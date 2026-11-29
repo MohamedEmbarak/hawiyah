@@ -15,7 +15,7 @@ Table: The packages of each way of use
 | Vue | `@hawiyah/vue` | Vue 3.5 or a later 3.x release. |
 | Angular | `@hawiyah/angular` | Angular 22 (`@angular/common`, `@angular/core` and `@angular/forms`) and RxJS 7.8 or a later 7.x release. |
 
-The seven packages share one version, and the current version is 0.3.0. It is published under the dist-tag next, so a command that names no version or tag installs the release that the dist-tag latest points to, which is an older one. The install command printed in the READMEs of the packages names no version and therefore installs that older release. Install both packages with the package manager of the project at the exact version 0.3.0 written after each package name; a dist-tag is not used, because the tag next moves to the next release. The install section of the home page of the guide generates the command of each package manager from the pinned version, and this page does not repeat it.
+The seven packages share one version, and the current version is 0.3.0. It is published under the dist-tags latest and next, so a command that names no version, such as the one in the READMEs of the packages, installs it. Writing the exact version 0.3.0 after each package name keeps a project on this version when a later release is published. The install section of the home page of the guide generates the command of each package manager from the pinned version, and this page does not repeat it.
 
 The packages are pre-1.0 releases, so a minor version may still change an API. Every adapter depends on `@hawiyah/core` at the same version, so installing the adapter installs it; install it directly only when application code imports its helpers.
 

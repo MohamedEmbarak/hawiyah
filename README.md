@@ -22,7 +22,7 @@ Reusable `PortalLayout` and `SecondaryNav` APIs are documented in each adapter's
 
 ## Development status
 
-Hawiyah is an **Apache 2.0 public source preview, version 0.3**. Seven packages support an **85-entry component catalog** across vanilla, React, Vue, and Angular: forms, interaction, content, Saudi service patterns, and 12 layout primitives. Version 0.3.0 is published on npm under the `@hawiyah` scope with the `next` dist-tag, and `latest` remains 0.2.1 until the guide documents 0.3; both are pre-1.0 release, so a minor version may still change APIs. Publication, a source directory, or a working demo does not establish production readiness.
+Hawiyah is an **Apache 2.0 public source preview, version 0.3**. Seven packages support an **85-entry component catalog** across vanilla, React, Vue, and Angular: forms, interaction, content, Saudi service patterns, and 12 layout primitives. Version 0.3.0 is published on npm under the `@hawiyah` scope with the `latest` and `next` dist-tags; it is a pre-1.0 release, so a minor version may still change APIs. Publication, a source directory, or a working demo does not establish production readiness.
 
 The [roadmap](docs/roadmap.md) separates planned scope, implemented work, and verified behavior. [components.json](components.json) provides the same distinctions in a form that tools and coding assistants can read. Exact framework coverage and verification must be checked there rather than inferred from the package names.
 

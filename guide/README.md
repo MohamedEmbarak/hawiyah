@@ -1241,9 +1241,7 @@ contract of `docs/components/README.md`.
   that it makes unneeded), a stronger check of claims, a harness for overlays and
   narrow widths, and keyboard outcome checks for every component with a
   controller.
-- npm: the dist-tag `latest` still names 0.2.1. Moving it to 0.3.0 is a separate
-  decision of the owner; when it moves, the sentence of Getting started that says
-  `latest` names an older release changes with it.
+- npm: the dist-tag `latest` names 0.3.0 since 29 November 2026, with `next`.
 
 ## Licence
 

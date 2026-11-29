@@ -966,11 +966,6 @@ built type declarations of each package.
   (`.hw-tab-bar`) without the `data-orientation` attribute that the React, Vue
   and Angular adapters write. The appearance and the accessibility tree are the
   same; a later release corrects it.
-- The README of each package gives its install command without a version
-  (`npm install @hawiyah/styles @hawiyah/<adapter>`). While 0.3.0 carries the
-  dist-tag `next` and `latest` names 0.2.1, that command installs 0.2.1, whose
-  API differs; `@next` or the exact version (`@0.3.0`) installs 0.3.0. The
-  defect ends when `latest` names 0.3.0.
 - `.hw-code` sets `overflow-wrap: anywhere`, so inside a cell of an
   auto-layout `.hw-table` a value breaks into fragments (`data-|varian|t`,
   `'prima|ry'` at 390 px).
