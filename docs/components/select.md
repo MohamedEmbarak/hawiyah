@@ -1,6 +1,6 @@
 # Select
 
-Select is a native select element with the Hawiyah styles and, when the application supplies them, a visible label, a hint, an error message and an empty first option that prompts the reader. The value stays a string, and the platform keeps the menu, the keyboard selection and the form submission.
+Select is a native select element with the Hawiyah styles and an optional visible label, hint, error message and empty first option that prompts the reader. The value stays a string, and the platform keeps the menu, the keyboard selection and the form submission.
 
 ## Example
 

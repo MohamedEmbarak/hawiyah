@@ -1,6 +1,6 @@
 # DataTable
 
-DataTable is a native table whose column headers can sort the rows: it keeps the caption, the scoped headers and the scroll wrapper of Table, sets `aria-sort` on the sortable headers and sorts in the locale that the application supplies. It has no paging, no editing and no remote data.
+DataTable is a native table whose column headers can sort the rows, in the locale that the application supplies. It keeps the caption, the scoped headers and the scroll wrapper of Table, sets `aria-sort` on the sortable headers, and has no paging, no editing and no remote data.
 
 ## Example
 

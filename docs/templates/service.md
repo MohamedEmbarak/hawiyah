@@ -1,6 +1,6 @@
 # Service
 
-The service template is the page of one service: a page header with the name of the service and the breadcrumb, the facts of the service, the documents it requires, its steps and the action that starts it.
+The service template is the page of one service, with a page header that holds the name of the service and the breadcrumb. It continues with the facts of the service, the documents it requires, its steps and the action that starts it.
 
 ## Example
 

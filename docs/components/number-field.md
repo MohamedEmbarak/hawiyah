@@ -1,6 +1,6 @@
 # NumberField
 
-NumberField is a numeric entry that renders a native number input with the Hawiyah styles and, when the application supplies them, a visible label, a hint and an error message. It keeps the native `min`, `max` and `step` constraints, and an empty input stays empty instead of becoming zero.
+NumberField is a numeric entry: a native number input with the Hawiyah styles and an optional visible label, hint and error message. It keeps the native `min`, `max` and `step` constraints, and an empty input stays empty instead of becoming zero.
 
 ## Example
 

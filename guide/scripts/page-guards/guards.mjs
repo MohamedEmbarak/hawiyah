@@ -11,7 +11,12 @@
 //              their own non-Arabic lang (a hyphenated word counts as its parts
 //              unless it is an hw- name or a name of vocabulary-allow.json), unless
 //              latin-allowlist.json lists the
-//              whole run (12 characters at least) with a reason.
+//              whole run (12 characters at least) with a reason;
+//   HWP-OG     a page with a canonical link has og:title, og:description and an
+//              og:url equal to the canonical; a page without one (the root and
+//              404 documents) has no Open Graph or Twitter tag;
+//   HWP-DESC   a meta description has at most 160 characters, and no two
+//              prerendered pages share one.
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -107,8 +112,15 @@ function allowed(allowlist, page, run) {
 /** The shortest text an allow-list entry may name. */
 export const MIN_ALLOWLIST_TEXT = 12;
 
-/** Checks one prerendered document. Returns findings { code, file, line, message }. */
-export function checkPage(file, html, { icons, allowlist = [], used = new Set() }) {
+/** The longest meta description (HWP-DESC). */
+export const MAX_DESCRIPTION = 160;
+const SOCIAL_TAG = /^(?:og|twitter):/;
+
+/**
+ * Checks one prerendered document. Returns findings { code, file, line, message }.
+ * `descriptions` collects meta description to files, for duplicateDescriptions().
+ */
+export function checkPage(file, html, { icons, allowlist = [], used = new Set(), descriptions = new Map() }) {
   const findings = [];
   const document = parse(html, { sourceCodeLocationInfo: true });
   const htmlElement = document.childNodes.find((node) => node.nodeName === 'html');
@@ -151,10 +163,43 @@ export function checkPage(file, html, { icons, allowlist = [], used = new Set() 
       if (arabic && !skip) latin(node, value, `${name}`);
     }
     if (tag === 'meta' && attr(node, 'name') === 'description' && arabic) latin(node, attr(node, 'content') ?? '', 'meta description');
+    if (tag === 'meta') {
+      const key = attr(node, 'property') ?? attr(node, 'name');
+      if (key === 'description' || (key && SOCIAL_TAG.test(key))) head.meta.push({ key, content: attr(node, 'content') ?? '', node });
+    }
+    if (tag === 'link' && attr(node, 'rel') === 'canonical') head.canonical ??= { href: attr(node, 'href') ?? '', node };
     for (const child of node.childNodes ?? []) visit(child, skip);
     if (node.content) visit(node.content, true);
   };
+  const head = { canonical: null, meta: [] };
   visit(document, false);
+  const content = (key) => head.meta.find((item) => item.key === key)?.content;
+  if (head.canonical) {
+    for (const key of ['og:title', 'og:description']) {
+      if (!content(key)) push('HWP-OG', head.canonical.node, `a page with a canonical link has no ${key}`);
+    }
+    const url = content('og:url');
+    if (url !== head.canonical.href) push('HWP-OG', head.canonical.node, `og:url is ${url === undefined ? 'missing' : `"${url}"`}, expected the canonical "${head.canonical.href}"`);
+  } else {
+    for (const item of head.meta.filter((entry) => SOCIAL_TAG.test(entry.key))) push('HWP-OG', item.node, `${item.key} on a page without a canonical link`);
+  }
+  for (const item of head.meta.filter((entry) => entry.key === 'description')) {
+    const length = [...item.content].length;
+    if (length > MAX_DESCRIPTION) push('HWP-DESC', item.node, `the meta description has ${length} characters, more than ${MAX_DESCRIPTION}; shorten the first sentence of the summary in its content source`);
+    const files = descriptions.get(item.content) ?? [];
+    files.push(file);
+    descriptions.set(item.content, files);
+  }
+  return findings;
+}
+
+/** HWP-DESC findings for meta descriptions that more than one page carries. */
+export function duplicateDescriptions(descriptions) {
+  const findings = [];
+  for (const [text, files] of descriptions) {
+    if (files.length < 2) continue;
+    findings.push({ code: 'HWP-DESC', file: files[0], line: 1, message: `the meta description "${text.slice(0, 60)}" is also the description of ${files.slice(1).join(', ')}; every page has its own` });
+  }
   return findings;
 }
 
@@ -211,7 +256,9 @@ export function runGuards({ guideDir, browserDir, allowlistFile }) {
   const used = new Set();
   const pages = htmlFiles(browserDir);
   const findings = [];
-  for (const page of pages) findings.push(...checkPage(page, readFileSync(join(browserDir, page), 'utf8'), { icons, allowlist, used }));
+  const descriptions = new Map();
+  for (const page of pages) findings.push(...checkPage(page, readFileSync(join(browserDir, page), 'utf8'), { icons, allowlist, used, descriptions }));
+  findings.push(...duplicateDescriptions(descriptions));
   findings.push(...checkSources(guideDir));
   // An entry that no run matches has outlived its reason.
   for (const entry of allowlist) {

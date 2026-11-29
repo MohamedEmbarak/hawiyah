@@ -1,6 +1,6 @@
 # PortalHeader
 
-PortalHeader is the header of a service portal: the identity of the product, the main navigation, an optional skip link and notice, and the actions of the application. Below 48rem the navigation collapses behind a menu button.
+PortalHeader is the header of a service portal: the product identity, the main navigation, an optional skip link and notice, and the actions of the application. Below 48rem the navigation collapses behind a menu button.
 
 ## Example
 

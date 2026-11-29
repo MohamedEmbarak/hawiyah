@@ -1,6 +1,6 @@
 # TreeView
 
-TreeView is a single-selection tree of nested items, such as the folders and documents of a case file, that a reader moves through by keyboard and expands or collapses level by level. The tree is one flat list of tree items in every adapter, and the application names the toggle of each branch.
+TreeView is a single-selection tree of nested items, such as the folders and documents of a case file. A reader moves through it by keyboard and expands or collapses it level by level; the tree is one flat list of tree items in every adapter, and the application names the toggle of each branch.
 
 ## Example
 

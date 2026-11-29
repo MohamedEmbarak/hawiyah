@@ -1,6 +1,6 @@
 # Rating
 
-Rating is a labelled group of native radio buttons for choosing a whole number of stars, and RatingDisplay shows a score, which may be fractional, without any input. The application supplies the label and the text of every star.
+Rating is a labelled group of native radio buttons for a whole number of stars, and RatingDisplay shows a score, which may be fractional, without any input. The application supplies the label and the text of every star.
 
 ## Example
 

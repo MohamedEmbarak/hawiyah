@@ -9,9 +9,23 @@ import { inlineText, navigation, pageModel, type Lang } from '../support/routes'
 // specific to one page stays in its own spec (pages/button.spec.ts, tabs/tabs.spec.ts).
 
 const TEXT = {
-  en: { frameworks: 'Framework', fullReference: 'Full reference', onThisPage: 'On this page', result: 'Result' },
-  ar: { frameworks: 'إطار العمل', fullReference: 'المرجع الكامل', onThisPage: 'في هذه الصفحة', result: 'النتيجة' },
+  en: {
+    frameworks: 'Framework',
+    fullReference: 'Full reference',
+    onThisPage: 'On this page',
+    result: 'Result',
+    referenceDescription: (name: string) => `API reference of ${name} for the four Hawiyah adapters: JavaScript, React, Vue and Angular.`,
+  },
+  ar: {
+    frameworks: 'إطار العمل',
+    fullReference: 'المرجع الكامل',
+    onThisPage: 'في هذه الصفحة',
+    result: 'النتيجة',
+    referenceDescription: (name: string) => `المرجع البرمجي لمكوّن ${name} في محوّلات هوية الأربعة: JavaScript وReact وVue وAngular.`,
+  },
 } as const;
+/** The meta description of a brief view: the first sentence of the summary (metaDescription in core/head.ts). */
+const firstSentence = (text: string) => /^.*?[.!?؟](?=\s|$)/su.exec(text)?.[0] ?? text;
 
 const FRAMEWORKS = ['JavaScript', 'React', 'Vue', 'Angular'];
 const PACKAGES = ['vanilla', 'react', 'vue', 'angular'];
@@ -41,7 +55,8 @@ for (const entry of navigation.pages) {
       test('brief view: outline, the first live group, its framework tabs and editor links', async ({ page }) => {
         await page.goto(`${lang}/components/${entry.id}/`);
         await hydrated(page);
-        await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', entry.summary[lang]);
+        await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', firstSentence(entry.summary[lang]));
+        await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', firstSentence(entry.summary[lang]));
         const article = page.locator('main article.hw-prose');
         await expect(article).toHaveAttribute('lang', lang);
         await expect(article.getByRole('heading', { level: 1 })).toHaveText(entry.title[lang]);
@@ -76,6 +91,7 @@ for (const entry of navigation.pages) {
       test('reference view: outline, content navigation, every live group with its framework tabs and editor links', async ({ page }) => {
         await page.goto(`${lang}/components/${entry.id}/reference/`);
         await hydrated(page);
+        await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', t.referenceDescription(entry.title[lang]));
         const article = page.locator('main article.hw-prose');
         await expect(article.getByRole('heading', { level: 1 })).toHaveText(entry.title[lang]);
         await expect(article.locator(':scope > h2')).toHaveText(h2.map((heading) => heading.text));

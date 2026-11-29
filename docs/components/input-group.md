@@ -1,6 +1,6 @@
 # InputGroup
 
-InputGroup joins a native control to a prefix, a suffix or both in one row; the joining is visual, and the addons are not part of the accessible name or description of the control. The label and the hint stay outside the row, and the addons remain ordinary content.
+InputGroup joins a native control to a prefix, a suffix or both in one row, and the joining is visual only. The addons are ordinary content and not part of the accessible name or description of the control, and the label and the hint stay outside the row.
 
 ## Example
 

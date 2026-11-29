@@ -1,6 +1,6 @@
 # NavigationDrawer
 
-NavigationDrawer is a modal drawer that holds the page navigation of an application: native page links and native group disclosures with the current page marked. It composes the modal drawer of the library, so Escape and the containment of focus follow the native dialog, and the closing click on the backdrop comes from the drawer.
+NavigationDrawer is a modal drawer with the page navigation of an application: native page links and native group disclosures with the current page marked. It composes the modal drawer of the library, so Escape and the containment of focus follow the native dialog, and the closing click on the backdrop comes from the drawer.
 
 ## Example
 

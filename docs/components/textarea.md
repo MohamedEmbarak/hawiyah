@@ -1,6 +1,6 @@
 # Textarea
 
-Textarea is a multiline text entry that renders a native textarea element with the Hawiyah styles and, when the application supplies them, a visible label, a hint and an error message. The value stays a string, and native textarea semantics and validation remain.
+Textarea is a multiline text entry: a native textarea element with the Hawiyah styles and an optional visible label, hint and error message. The value stays a string, and native textarea semantics and validation remain.
 
 ## Example
 

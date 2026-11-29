@@ -51,8 +51,8 @@
       "ar": "الأسس"
     },
     "intro": {
-      "en": "This page lists the design tokens of the installed `@hawiyah/tokens` package for colour, spacing, type, radius and motion, with their values in the default theme, and the icons of the installed `@hawiyah/styles` package.",
-      "ar": "تسرد هذه الصفحة رموز التصميم في حزمة `@hawiyah/tokens` المثبّتة للألوان والمسافات والخطوط والزوايا والحركة، مع قيمها في السمة الافتراضية، والأيقونات في حزمة `@hawiyah/styles` المثبّتة."
+      "en": "This page lists the design tokens of the installed `@hawiyah/tokens` package for colour, spacing, type, radius and motion, with their values in the default theme. It also lists the icons of the installed `@hawiyah/styles` package.",
+      "ar": "تسرد هذه الصفحة رموز التصميم في حزمة `@hawiyah/tokens` المثبّتة للألوان والمسافات والخطوط والزوايا والحركة، مع قيمها في السمة الافتراضية. وتسرد كذلك الأيقونات في حزمة `@hawiyah/styles` المثبّتة."
     },
     "sections": {
       "colour": {

@@ -1,6 +1,6 @@
 # Carousel
 
-Carousel shows one slide of a short sequence at a time and lets the reader move between the slides with previous and next controls and with one indicator for each slide. Navigation is manual, there is no autoplay, and the current position is announced politely.
+Carousel shows one slide of a short sequence at a time, with previous and next controls and one indicator for each slide. Navigation is manual, there is no autoplay, and the current position is announced politely.
 
 ## Example
 

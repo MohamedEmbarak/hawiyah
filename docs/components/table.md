@@ -1,6 +1,6 @@
 # Table
 
-Table presents data in rows and columns with native table semantics: a caption that names it, scoped column headers and an optional row header, inside a focusable wrapper that scrolls horizontally when the table is wider than its container. Filtering, sorting, pagination and fetching remain behaviour of the application.
+Table presents data in rows and columns with native table semantics: a caption that names it, scoped column headers and an optional row header. It sits inside a focusable wrapper that scrolls horizontally when the table is wider than its container, and filtering, sorting, pagination and fetching remain behaviour of the application.
 
 ## Example
 

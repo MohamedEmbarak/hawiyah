@@ -1,6 +1,6 @@
 # TextField
 
-TextField is a single-line text entry that renders a native input element with the Hawiyah styles and, when the application supplies them, a visible label, a hint and an error message. The value stays a string, and native input semantics and validation remain.
+TextField is a single-line text entry: a native input element with the Hawiyah styles and an optional visible label, hint and error message. The value stays a string, and native input semantics and validation remain.
 
 ## Example
 

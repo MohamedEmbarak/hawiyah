@@ -1,6 +1,6 @@
 # Slider
 
-Slider selects one number from a bounded range with a native range input, a visible label and, when the application supplies them, a hint, an error message and the current value as text. The value is a number, and the native range semantics and keyboard behaviour remain.
+Slider selects one number from a bounded range with a native range input, a visible label and an optional hint, error message and current value as text. The value is a number, and the native range semantics and keyboard behaviour remain.
 
 ## Example
 

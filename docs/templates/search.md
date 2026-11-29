@@ -1,6 +1,6 @@
 # Search results
 
-The template of a search results page shows the search field with the query, the count of results, the results as a list of links with summaries or as service cards, an empty state as a separate state, and pagination. The application runs the search and owns every text, every address and the page that is shown.
+The search results template shows the search field with the query, the count of results, the results and pagination, and an empty state as a separate state. The results are a list of links with summaries or service cards, and the application runs the search and owns every text, every address and the page that is shown.
 
 ## Example
 

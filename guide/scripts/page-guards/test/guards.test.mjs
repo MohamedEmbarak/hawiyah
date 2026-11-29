@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { checkPage, latinRuns, checkSources, iconRules, readAllowlist } from '../guards.mjs';
+import { checkPage, duplicateDescriptions, latinRuns, checkSources, iconRules, readAllowlist } from '../guards.mjs';
 
 const icons = iconRules(`
 .hw-icon[data-icon="copy-01"] { --hw-icon-image: url(a.svg); }
@@ -98,5 +98,37 @@ describe('template and text sources', () => {
       'HWP-SVG src/app/a.ts:2',
       'HWP-FONT src/app/a.ts:2',
     ]);
+  });
+});
+
+describe('Open Graph tags and meta descriptions', () => {
+  const canonical = 'https://example.org/hawiyah/en/components/button/';
+  const withHead = (head) => `<!doctype html><html lang="en" dir="ltr"><head><title>t</title>\n${head}\n</head><body></body></html>`;
+  const social = (url = canonical) => `<meta name="description" content="Button starts an action."><meta property="og:title" content="Button"><meta property="og:description" content="Button starts an action."><meta property="og:url" content="${url}">`;
+
+  it('accepts a page whose og:url equals its canonical, and a root page without either', () => {
+    expect(checkPage('en/components/button/index.html', withHead(`<link rel="canonical" href="${canonical}">${social()}`), { icons })).toEqual([]);
+    expect(checkPage('index.html', withHead('<meta name="robots" content="noindex">'), { icons })).toEqual([]);
+  });
+
+  it('rejects a missing og:title, a missing or different og:url, and Open Graph tags without a canonical', () => {
+    const missing = withHead(`<link rel="canonical" href="${canonical}"><meta property="og:description" content="d">`);
+    expect(checkPage('en/a/index.html', missing, { icons }).map((item) => item.message)).toEqual([
+      'a page with a canonical link has no og:title',
+      `og:url is missing, expected the canonical "${canonical}"`,
+    ]);
+    expect(codes(checkPage('en/a/index.html', withHead(`<link rel="canonical" href="${canonical}">${social('https://example.org/hawiyah/ar/')}`), { icons }))).toEqual(['HWP-OG:2']);
+    expect(codes(checkPage('404.html', withHead('<meta property="og:title" content="t"><meta name="twitter:card" content="summary">'), { icons }))).toEqual(['HWP-OG:2', 'HWP-OG:2']);
+  });
+
+  it('rejects a description over 160 characters and a description two pages share', () => {
+    const long = 'a'.repeat(161);
+    expect(codes(checkPage('en/a/index.html', withHead(`<meta name="description" content="${long}">`), { icons }))).toEqual(['HWP-DESC:2']);
+    expect(checkPage('en/a/index.html', withHead(`<meta name="description" content="${'ب'.repeat(160)}">`), { icons })).toEqual([]);
+    const descriptions = new Map();
+    for (const file of ['en/a/index.html', 'en/a/reference/index.html', 'en/b/index.html']) {
+      checkPage(file, withHead(`<meta name="description" content="${file === 'en/b/index.html' ? 'B.' : 'A.'}">`), { icons, descriptions });
+    }
+    expect(duplicateDescriptions(descriptions).map((item) => `${item.code} ${item.file}`)).toEqual(['HWP-DESC en/a/index.html']);
   });
 });

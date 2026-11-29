@@ -55,4 +55,29 @@ for (const lang of ['ar', 'en'] as const) {
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
     await expect(page.locator('h1')).toHaveText(lang === 'ar' ? 'المكوّنات' : 'Components');
   });
+
+  test(`Open Graph tags follow a client navigation (${lang})`, async ({ page }) => {
+    const site = 'https://mohamedembarak.github.io/hawiyah/';
+    const og = (property: string) => page.locator(`meta[property="${property}"]`);
+    await page.goto(`${lang}/components/`);
+    await hydrated(page);
+    await expect(og('og:url')).toHaveAttribute('content', `${site}${lang}/components/`);
+    await expect(og('og:title')).toHaveAttribute('content', lang === 'ar' ? 'المكوّنات' : 'Components');
+    await expect(og('og:type')).toHaveAttribute('content', 'article');
+    await expect(og('og:site_name')).toHaveAttribute('content', lang === 'ar' ? 'هوية' : 'Hawiyah');
+    await expect(og('og:locale')).toHaveAttribute('content', lang === 'ar' ? 'ar_SA' : 'en_US');
+    await expect(og('og:locale:alternate')).toHaveAttribute('content', lang === 'ar' ? 'en_US' : 'ar_SA');
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
+    await expect(og('og:image')).toHaveCount(0);
+    // A client navigation updates the tags in place: one og:url, equal to the new canonical.
+    await page.evaluate(() => ((window as unknown as { guideMarker: number }).guideMarker = 1));
+    await page.locator(`main a[href="${lang}/components/button/"]`).first().click();
+    await expect(page).toHaveURL(new RegExp(`/${lang}/components/button/?$`));
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${site}${lang}/components/button/`);
+    await expect(og('og:url')).toHaveCount(1);
+    await expect(og('og:url')).toHaveAttribute('content', `${site}${lang}/components/button/`);
+    await expect(og('og:title')).toHaveAttribute('content', lang === 'ar' ? 'زر' : 'Button');
+    await expect(og('og:description')).toHaveAttribute('content', (await page.locator('meta[name="description"]').getAttribute('content')) ?? '-');
+    expect(await page.evaluate(() => (window as unknown as { guideMarker?: number }).guideMarker)).toBe(1);
+  });
 }

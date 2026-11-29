@@ -1,6 +1,6 @@
 # SiteVerification
 
-SiteVerification is a native disclosure that stands above a site header and lets a reader open information about the site: its domain, its use of HTTPS and, where the application supplies one, a registration link. The component holds no wording of its own, and the application owns every label and value.
+SiteVerification is a native disclosure above a site header with information about the site: its domain, its use of HTTPS and an optional registration link. The component holds no wording of its own, and the application owns every label, every value and the registration link.
 
 ## Example
 

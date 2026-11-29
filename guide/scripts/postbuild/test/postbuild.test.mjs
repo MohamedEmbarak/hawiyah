@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { writeLicences } from "../licences.mjs";
 import { ROOT_NOSCRIPT, addRootNoscript, moveNotFound, removeClientShell, writePreviewFiles } from "../postbuild.mjs";
 import { checkPage, expectedDocuments, verifyRoutes } from "../verify-routes.mjs";
+import { SITEMAP_FILE, routePath, sitemapXml, writeSitemap } from "../sitemap.mjs";
 
 const guideDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const temps = [];
@@ -157,5 +158,75 @@ describe("verify-routes", () => {
     expect(checkPage(doc("en", { extra: robots }), { lang: "en", basePath: "/hawiyah/", preview: false })).toContain(
       "robots noindex meta outside a preview build",
     );
+  });
+});
+
+describe("sitemap", () => {
+  const origin = "https://example.org";
+  const canonical = (path) => `<link rel="canonical" href="${origin}/hawiyah/${path}">`;
+  /** A tree with the landing pages and the catalogue, each with its canonical, and the routes file Angular writes. */
+  function tree() {
+    const dir = temp();
+    const browser = join(dir, "browser");
+    write(browser, "index.html", root());
+    write(browser, "404/index.html", doc("ar"));
+    write(browser, "index.csr.html", "<html></html>");
+    const routes = ["/hawiyah", "/hawiyah/404"];
+    for (const lang of ["ar", "en"]) {
+      write(browser, `${lang}/index.html`, doc(lang, { extra: canonical(`${lang}/`) }));
+      write(browser, `${lang}/components/index.html`, doc(lang, { extra: canonical(`${lang}/components/`) }));
+      routes.push(`/hawiyah/${lang}`, `/hawiyah/${lang}/components`);
+    }
+    write(dir, "prerendered-routes.json", JSON.stringify({ routes: Object.fromEntries(routes.map((route) => [route, {}])) }));
+    moveNotFound(browser);
+    removeClientShell(browser);
+    addRootNoscript(browser);
+    return { browser, routesFile: join(dir, "prerendered-routes.json") };
+  }
+  const landing = [...catalogueOnly, { id: "landing", order: 10, paths: [""] }];
+  const verify = ({ browser, routesFile }) =>
+    verifyRoutes({ browserDir: browser, basePath: "/hawiyah/", preview: false, features: landing, manifest: null, prerenderedRoutesFile: routesFile, siteOrigin: origin });
+
+  it("reads a prerendered route as a base-relative page path", () => {
+    expect(routePath("/hawiyah", "/hawiyah/")).toBe("");
+    expect(routePath("/hawiyah/en/components/button", "/hawiyah/")).toBe("en/components/button/");
+    expect(routePath("/ar", "/")).toBe("ar/");
+  });
+
+  it("lists every language page with its hreflang alternates, without the root and the 404 document", () => {
+    const t = tree();
+    expect(writeSitemap({ browserDir: t.browser, routesFile: t.routesFile, siteOrigin: origin, basePath: "/hawiyah/" })).toBe(4);
+    const xml = readFileSync(join(t.browser, SITEMAP_FILE), "utf8");
+    expect([...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])).toEqual([
+      `${origin}/hawiyah/ar/`,
+      `${origin}/hawiyah/ar/components/`,
+      `${origin}/hawiyah/en/`,
+      `${origin}/hawiyah/en/components/`,
+    ]);
+    expect(xml).toContain(`<loc>${origin}/hawiyah/en/components/</loc>\n    <xhtml:link rel="alternate" hreflang="ar" href="${origin}/hawiyah/ar/components/"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${origin}/hawiyah/en/components/"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${origin}/hawiyah/"/>`);
+    expect(xml).not.toContain("404");
+    expect(verify(t)).toEqual({ documents: 6, pages: 6 });
+  });
+
+  it("escapes the addresses", () => {
+    expect(sitemapXml({ paths: ["en/a&b/"], siteOrigin: origin, basePath: "/" })).toContain(`<loc>${origin}/en/a&amp;b/</loc>`);
+  });
+
+  it("reports a missing sitemap, a <loc> that is not a route or not the canonical, and a page that is not listed", () => {
+    const t = tree();
+    expect(() => verify(t)).toThrow("sitemap.xml: missing");
+    writeSitemap({ browserDir: t.browser, routesFile: t.routesFile, siteOrigin: origin, basePath: "/hawiyah/" });
+    write(t.browser, "en/components/index.html", doc("en", { extra: canonical("en/catalogue/") }));
+    const xml = readFileSync(join(t.browser, SITEMAP_FILE), "utf8");
+    writeFileSync(join(t.browser, SITEMAP_FILE), xml.replace(`<loc>${origin}/hawiyah/ar/</loc>`, `<loc>${origin}/hawiyah/ar/old/</loc>`));
+    let message = "";
+    try {
+      verify(t);
+    } catch (error) {
+      message = error.message;
+    }
+    expect(message).toContain(`sitemap.xml: <loc> ${origin}/hawiyah/ar/old/ is not a prerendered route`);
+    expect(message).toContain(`sitemap.xml: <loc> ${origin}/hawiyah/en/components/ differs from the canonical of en/components/index.html (${origin}/hawiyah/en/catalogue/)`);
+    expect(message).toContain(`sitemap.xml: ar/index.html has the canonical ${origin}/hawiyah/ar/ and is not listed`);
   });
 });

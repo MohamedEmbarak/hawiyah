@@ -1,9 +1,10 @@
-// 404.html, removal of index.csr.html, licences, preview files, verification of the
-// prerendered routes.
+// 404.html, removal of index.csr.html, licences, preview files, sitemap.xml,
+// verification of the prerendered routes and of the sitemap.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { writeLicences } from "../postbuild/licences.mjs";
 import { addRootNoscript, moveNotFound, removeClientShell, writePreviewFiles } from "../postbuild/postbuild.mjs";
+import { writeSitemap } from "../postbuild/sitemap.mjs";
 import { verifyRoutes } from "../postbuild/verify-routes.mjs";
 
 export default {
@@ -25,6 +26,9 @@ export default {
         .map(([name, value]) => [name, String(value).match(/-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.tgz$/)?.[1] ?? value]));
       writePreviewFiles(browserDir, ctx.preview, versions);
     }
+    const routesFile = join(ctx.guideDir, ctx.outDir, "prerendered-routes.json");
+    const { siteOrigin } = JSON.parse(readFileSync(join(generatedDir, "build-info.json"), "utf8"));
+    const urls = writeSitemap({ browserDir, routesFile, siteOrigin, basePath: ctx.basePath });
     const manifestFile = join(generatedDir, "content", "manifest.json");
     const result = verifyRoutes({
       browserDir,
@@ -32,9 +36,10 @@ export default {
       preview: ctx.preview !== null,
       features: JSON.parse(readFileSync(join(generatedDir, "features.json"), "utf8")),
       manifest: existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : null,
-      prerenderedRoutesFile: join(ctx.guideDir, ctx.outDir, "prerendered-routes.json"),
+      prerenderedRoutesFile: routesFile,
+      siteOrigin,
     });
     ctx.summary.prerenderedPages = result.pages;
-    ctx.log(`${result.documents} documents verified (${result.pages} pages), ${licences.length} licence files`);
+    ctx.log(`${result.documents} documents verified (${result.pages} pages), ${licences.length} licence files, sitemap.xml with ${urls} URLs`);
   },
 };

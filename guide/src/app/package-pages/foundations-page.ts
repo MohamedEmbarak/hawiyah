@@ -4,7 +4,7 @@ import { HwContentNavigationComponent } from '@hawiyah/angular';
 import { BlocksContent } from '../content/blocks';
 import { CodeBlockIds } from '../content/code-block';
 import { InlineContent, inlineText } from '../content/inline';
-import { HeadService, documentTitle } from '../core/head';
+import { HeadService, documentTitle, metaDescription } from '../core/head';
 import { documentTexts } from '../documents/i18n';
 import { navigationItems } from '../features/component-pages/reference-page';
 import { shellTexts } from '../i18n/shell';
@@ -32,6 +32,6 @@ export class FoundationsPage {
   protected readonly items = computed(() => navigationItems(this.model.headings));
 
   constructor() {
-    this.head.set({ title: documentTitle(this.model.title, pick(shellTexts, this.model.lang).rootTitle), description: inlineText(this.model.summary), page: { lang: this.model.lang, path: 'foundations/' } });
+    this.head.set({ title: documentTitle(this.model.title, pick(shellTexts, this.model.lang).rootTitle), description: metaDescription(inlineText(this.model.summary)), page: { lang: this.model.lang, path: 'foundations/' } });
   }
 }

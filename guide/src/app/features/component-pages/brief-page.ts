@@ -6,7 +6,7 @@ import { BlocksContent } from '../../content/blocks';
 import { CodeBlockIds } from '../../content/code-block';
 import { InlineContent } from '../../content/inline';
 import type { Block } from '../../content/model';
-import { HeadService } from '../../core/head';
+import { HeadService, metaDescription } from '../../core/head';
 import { page as pageHref } from '../../core/links';
 import { PageExamples } from '../../examples/page-examples';
 import { pick } from '../../i18n/text';
@@ -50,7 +50,7 @@ export class BriefPage {
     const t = pick(componentPageTexts, data.page.lang);
     this.head.set({
       title: t.briefTitle(data.page.title),
-      description: data.entry.summary[data.page.lang],
+      description: metaDescription(data.entry.summary[data.page.lang]),
       page: { lang: data.page.lang, path: `components/${data.page.id}/` },
     });
   }

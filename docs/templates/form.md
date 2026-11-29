@@ -1,6 +1,6 @@
 # Service request form
 
-The template of a service request form: a page header, a form of text fields, a select, a radio group, a date picker and a file upload, the marking of required fields, a form-level error summary and the submit and cancel buttons. It is shown at rest and with validation errors.
+The template of a service request form: a page header and a form of text fields, a select, a radio group, a date picker and a file upload. It marks the required fields, has a form-level error summary and the submit and cancel buttons, and is shown at rest and with validation errors.
 
 ## Example
 

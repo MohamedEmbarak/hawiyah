@@ -2,6 +2,7 @@
 // and carries the language, direction, base href and hydration markers of its route.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { checkSitemap, prerenderedPaths } from "./sitemap.mjs";
 
 export const LANGS = ["ar", "en"];
 const DIR = { ar: "rtl", en: "ltr" };
@@ -80,10 +81,11 @@ export function checkPage(html, { lang, basePath, preview }) {
 }
 
 /**
- * @param {{ browserDir: string, basePath: string, preview: boolean, features: object[], manifest: object | null, prerenderedRoutesFile?: string }} options
+ * With siteOrigin, sitemap.xml is verified too (sitemap.mjs, checkSitemap).
+ * @param {{ browserDir: string, basePath: string, preview: boolean, features: object[], manifest: object | null, prerenderedRoutesFile?: string, siteOrigin?: string }} options
  * @returns {{ documents: number, pages: number }}
  */
-export function verifyRoutes({ browserDir, basePath, preview, features, manifest, prerenderedRoutesFile }) {
+export function verifyRoutes({ browserDir, basePath, preview, features, manifest, prerenderedRoutesFile, siteOrigin }) {
   const expected = expectedDocuments({ features, manifest });
   const problems = [];
   for (const doc of expected) {
@@ -110,6 +112,11 @@ export function verifyRoutes({ browserDir, basePath, preview, features, manifest
   if (prerenderedRoutesFile && existsSync(prerenderedRoutesFile)) {
     const listed = Object.keys(JSON.parse(readFileSync(prerenderedRoutesFile, "utf8")).routes ?? {}).length;
     if (listed !== expected.length) problems.push(`Angular prerendered ${listed} routes, expected ${expected.length}`);
+  }
+  if (siteOrigin !== undefined) {
+    const routes = prerenderedRoutesFile && existsSync(prerenderedRoutesFile) ? prerenderedPaths(prerenderedRoutesFile, basePath) : undefined;
+    const pages = expected.filter((d) => d.kind === "page" && existsSync(join(browserDir, d.file))).map((d) => d.file);
+    problems.push(...checkSitemap({ browserDir, siteOrigin, basePath, pages, routes }));
   }
   if (problems.length > 0) throw new Error(`verify-routes: ${problems.length} problem(s)\n  ${problems.join("\n  ")}`);
   return { documents: expected.length, pages: expected.filter((d) => d.kind === "page").length };

@@ -1,6 +1,6 @@
 # PortalLayout
 
-PortalLayout is the page shell of a portal: a header with a skip link and main navigation, an optional secondary navigation and breadcrumb, a focusable main container for the page content and a footer. The application supplies every text, destination and the page content.
+PortalLayout is the page shell of a portal, and the application supplies every text, destination and the page content. It has a header with a skip link and main navigation, an optional secondary navigation and breadcrumb, a focusable main container for the page content and a footer.
 
 ## Example
 

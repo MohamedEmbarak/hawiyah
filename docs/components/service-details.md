@@ -1,6 +1,6 @@
 # ServiceDetails
 
-ServiceDetails presents one service in full in an article: a heading with a description, a list of facts, a list of requirements, further content and one action. The application owns the requirements and the action.
+ServiceDetails presents one service in full in an article: a heading and a description, a list of facts, a list of requirements, further content and one action. The application owns the requirements and the action.
 
 ## Example
 

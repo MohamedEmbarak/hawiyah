@@ -1,6 +1,6 @@
 # ContentNavigation
 
-ContentNavigation is a navigation landmark of links to the sections of the current page, with nested entries and a marker on the section that the reader has reached. It scrolls to a section and reports the current one; the sections and their identifiers belong to the application.
+ContentNavigation is a navigation landmark of links to the sections of the page, with nested entries and a marker on the section that the reader has reached. It scrolls to a section and reports the current one; the sections and their identifiers belong to the application.
 
 ## Example
 

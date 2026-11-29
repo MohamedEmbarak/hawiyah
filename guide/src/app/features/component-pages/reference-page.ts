@@ -51,7 +51,7 @@ export class ReferencePage {
     const t = pick(componentPageTexts, data.page.lang);
     this.head.set({
       title: t.referenceTitle(data.page.title),
-      description: data.entry.summary[data.page.lang],
+      description: t.referenceDescription(data.page.title),
       page: { lang: data.page.lang, path: `components/${data.page.id}/reference/` },
     });
   }

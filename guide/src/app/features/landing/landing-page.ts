@@ -33,6 +33,6 @@ export class LandingPage {
   constructor() {
     const lang = inject(LocaleService).lang();
     const t = pick(landingTexts, lang);
-    inject(HeadService).set({ title: t.documentTitle, description: t.lead.body, page: { lang, path: '' } });
+    inject(HeadService).set({ title: t.documentTitle, description: t.lead.body, page: { lang, path: '' }, type: 'website' });
   }
 }

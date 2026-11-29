@@ -1,6 +1,6 @@
 # PortalFooter
 
-PortalFooter is the footer landmark of a portal page: it arranges a brand region with a description, groups of navigation links, a support section, a line of legal text, a list of legal links and a partner region. The application supplies every text and destination.
+PortalFooter is the footer landmark of a portal page, and the application supplies every text and destination in it. It arranges a brand region with a description, groups of navigation links, a support section, a line of legal text, a list of legal links and a partner region.
 
 ## Example
 

@@ -1,6 +1,6 @@
 # Combobox
 
-Combobox is an editable single-selection control: the reader types to filter a list of options and commits one of them, and the form receives the value of the committed option, not the typed text. The options are supplied by the application and are held locally.
+Combobox is an editable single-selection control: the reader types to filter a list of options and commits one of them. The form receives the value of the committed option, not the typed text, and the application supplies the options, which are held locally.
 
 ## Example
 

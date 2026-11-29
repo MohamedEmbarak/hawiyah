@@ -95,6 +95,8 @@ export interface ComponentPageTexts {
   readonly briefTitle: (name: string) => string;
   /** Document title of a reference view. */
   readonly referenceTitle: (name: string) => string;
+  /** Meta description of a reference view, distinct from the brief view's summary sentence. */
+  readonly referenceDescription: (name: string) => string;
 }
 
 export const componentPageTexts: Texts<ComponentPageTexts> = {
@@ -105,6 +107,7 @@ export const componentPageTexts: Texts<ComponentPageTexts> = {
     close: 'Close',
     briefTitle: (name) => `${name} · Hawiyah`,
     referenceTitle: (name) => `${name} reference · Hawiyah`,
+    referenceDescription: (name) => `API reference of ${name} for the four Hawiyah adapters: JavaScript, React, Vue and Angular.`,
   },
   ar: {
     onThisPage: 'في هذه الصفحة',
@@ -113,5 +116,6 @@ export const componentPageTexts: Texts<ComponentPageTexts> = {
     close: 'إغلاق',
     briefTitle: (name) => `${name} · هوية`,
     referenceTitle: (name) => `مرجع المكوّن: ${name} · هوية`,
+    referenceDescription: (name) => `المرجع البرمجي لمكوّن ${name} في محوّلات هوية الأربعة: JavaScript وReact وVue وAngular.`,
   },
 };

@@ -5,7 +5,7 @@ import { HwContentNavigationComponent } from '@hawiyah/angular';
 import { BlocksContent } from '../content/blocks';
 import { CodeBlockIds } from '../content/code-block';
 import { InlineContent } from '../content/inline';
-import { HeadService } from '../core/head';
+import { HeadService, metaDescription } from '../core/head';
 import { PageExamples } from '../examples/page-examples';
 import { navigationItems } from '../features/component-pages/reference-page';
 import { pick } from '../i18n/text';
@@ -45,7 +45,7 @@ export class DocumentPage {
     const t = pick(documentTexts, data.page.lang).kinds[data.kind];
     this.head.set({
       title: t.pageTitle(data.page.title),
-      description: data.entry.summary[data.page.lang],
+      description: metaDescription(data.entry.summary[data.page.lang]),
       page: { lang: data.page.lang, path: `${data.kind === 'guide' ? 'guides' : 'templates'}/${data.entry.slug}/` },
     });
   }

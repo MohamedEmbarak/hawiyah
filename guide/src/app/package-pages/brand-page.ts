@@ -5,7 +5,7 @@ import { BlocksContent } from '../content/blocks';
 import { CodeBlockIds } from '../content/code-block';
 import { InlineContent, inlineText } from '../content/inline';
 import { shellTexts } from '../i18n/shell';
-import { HeadService, documentTitle } from '../core/head';
+import { HeadService, documentTitle, metaDescription } from '../core/head';
 import { navigationItems } from '../features/component-pages/reference-page';
 import { pick } from '../i18n/text';
 import { documentTexts } from '../documents/i18n';
@@ -35,7 +35,7 @@ export class BrandPage {
   protected readonly items = computed(() => navigationItems(this.data.headings));
 
   constructor() {
-    this.head.set({ title: documentTitle(this.data.title, pick(shellTexts, this.data.lang).rootTitle), description: inlineText(this.data.summary), page: { lang: this.data.lang, path: 'brand/' } });
+    this.head.set({ title: documentTitle(this.data.title, pick(shellTexts, this.data.lang).rootTitle), description: metaDescription(inlineText(this.data.summary)), page: { lang: this.data.lang, path: 'brand/' } });
   }
 
   protected heading(id: string): string {

@@ -1,6 +1,6 @@
 # Home page
 
-The home page template of a service portal places a page header, a search field and a grid of service cards between the header with its navigation and the footer. The application supplies every text, destination and service.
+The home template of a service portal places a page header, a search field and a grid of service cards between the header with its navigation and the footer. The application supplies every text, destination and service.
 
 ## Example
 
