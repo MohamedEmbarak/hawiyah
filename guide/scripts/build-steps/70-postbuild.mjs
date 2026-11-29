@@ -1,9 +1,9 @@
-// 404.html, removal of index.csr.html, licences, preview files, sitemap.xml,
+// 404.html, removal of index.csr.html, skip links of the language pages, licences, preview files, sitemap.xml,
 // verification of the prerendered routes and of the sitemap.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { writeLicences } from "../postbuild/licences.mjs";
-import { addRootNoscript, moveNotFound, removeClientShell, writePreviewFiles } from "../postbuild/postbuild.mjs";
+import { addRootNoscript, moveNotFound, removeClientShell, rewriteSkipLinks, writePreviewFiles } from "../postbuild/postbuild.mjs";
 import { writeSitemap } from "../postbuild/sitemap.mjs";
 import { verifyRoutes } from "../postbuild/verify-routes.mjs";
 
@@ -18,6 +18,7 @@ export default {
     moveNotFound(browserDir);
     removeClientShell(browserDir);
     addRootNoscript(browserDir);
+    rewriteSkipLinks(browserDir);
     const licences = writeLicences({ guideDir: ctx.guideDir, browserDir, noticeFile: join(ctx.guideDir, "../NOTICE") });
     if (ctx.preview) {
       const manifest = JSON.parse(readFileSync(join(ctx.guideDir, "package.json"), "utf8"));

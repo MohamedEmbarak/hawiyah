@@ -4,16 +4,31 @@ import { Texts } from '../../i18n/text';
 /** The seven package names without scope, in the order of the packages section. */
 export type PackageKey = 'tokens' | 'styles' | 'core' | 'vanilla' | 'react' | 'vue' | 'angular';
 
+/** One entry of the questions section; code and package names in the answer stand between backticks. */
+export interface Question {
+  readonly q: string;
+  readonly a: string;
+}
+
 /** Landing strings (landing.textKeys). Pane texts follow the pane's language, all others the page language. */
 export interface LandingTexts {
   readonly documentTitle: string;
+  /** Meta description and og:description of the landing, with the number of catalogued components. */
+  readonly description: (n: number) => string;
   readonly lead: {
+    /** The statement: the phrases joined with spaces (h1 text, accessible name, JSON-LD description). */
     readonly statement: string;
-    readonly body: string;
+    /** The statement in its meaningful line breaks; each name stays inside one phrase. */
+    readonly phrases: readonly string[];
+    /** The subheadline, with the number of catalogued components. */
+    readonly body: (n: number) => string;
+    /** The one primary action of the first screen, to the getting started guide. */
+    readonly primary: string;
     readonly commandLabel: string;
     readonly version: (v: string) => string;
     readonly renderedBy: string;
-    readonly installLink: string;
+    /** The text link of the notes to the compliance section. */
+    readonly complianceLink: string;
     /** Group label of the framework selector of the lead. */
     readonly frameworkLabel: string;
     /** Visible text and accessible name of the button while the commands rotate. */
@@ -102,18 +117,30 @@ export interface LandingTexts {
     readonly validation: string;
     readonly dga: string;
   };
+  readonly questions: {
+    readonly heading: string;
+    readonly items: (pin: string) => readonly Question[];
+  };
 }
+
+const EN_PHRASES = ['Hawiyah is a UI component library', 'built to comply with', 'the DGA Platforms Code.'] as const;
+const AR_PHRASES = ['هوية مكتبة مكوّنات واجهات مبنية للامتثال', 'لكود المنصات الصادر عن', 'هيئة الحكومة الرقمية.'] as const;
 
 export const landingTexts: Texts<LandingTexts> = {
   en: {
-    documentTitle: 'Hawiyah',
+    documentTitle: 'Hawiyah · UI components built to comply with the DGA Platforms Code',
+    description: (n) =>
+      `Hawiyah is a UI component library built to comply with the DGA Platforms Code, with ${n} components for JavaScript, React, Vue and Angular in Arabic and English.`,
     lead: {
-      statement: 'Hawiyah is a UI component library built to comply with the DGA Platforms Code.',
-      body: 'Language, direction, colour mode and density are four independent attributes. Arabic and English use the same components, tokens and styles.',
+      statement: EN_PHRASES.join(' '),
+      phrases: EN_PHRASES,
+      body: (n) =>
+        `It provides ${n} components for JavaScript, React, Vue and Angular, in Arabic and English. Language, direction, colour mode and density are independent attributes of each container.`,
+      primary: 'Get started',
       commandLabel: 'Install command for the selected framework and package manager',
       version: (v) => `Version ${v}, Apache License 2.0.`,
       renderedBy: 'This page is rendered with',
-      installLink: 'Installation steps for each framework',
+      complianceLink: 'Compliance evidence',
       frameworkLabel: 'Framework of the install command',
       pause: 'Pause',
       pauseLabel: 'Pause the rotation of the install commands',
@@ -206,16 +233,55 @@ export const landingTexts: Texts<LandingTexts> = {
       validation: 'Validation and test evidence',
       dga: 'The DGA Platforms Code',
     },
+    questions: {
+      heading: 'Questions',
+      items: (pin) => [
+        {
+          q: 'Is Hawiyah an official DGA product?',
+          a: 'No. Hawiyah is built to comply with the DGA Platforms Code. It is not an official DGA product and holds no certification. Compliance is documented requirement by requirement, with test evidence and open items.',
+        },
+        {
+          q: 'Which frameworks does Hawiyah support?',
+          a: 'Plain JavaScript through `@hawiyah/styles` and `@hawiyah/vanilla`, and adapters for React, Vue and Angular. All four are built on the same tokens, styles and behaviour helpers.',
+        },
+        {
+          q: 'Is the API stable?',
+          a: `The seven packages share one version, currently ${pin}. It is a pre-1.0 release, so a minor version may still change APIs.`,
+        },
+        {
+          q: 'Do the components include their own text?',
+          a: 'No. The application supplies every label, message and accessible name, and the locale used for formatting.',
+        },
+        {
+          q: 'How are Arabic and right-to-left layouts handled?',
+          a: 'Set `lang` and `dir` on the application container. Direction is independent of language, and the styles use logical CSS, so the same components serve both directions.',
+        },
+        {
+          q: 'Does Hawiyah support the Umm al-Qura calendar?',
+          a: 'Calendar and DatePicker support the Gregorian and Umm al-Qura calendars with ISO date values. The supported Hijri range is 1343-01-01 to 1500-12-30 AH (1924-08-01 to 2077-11-16). Conversion outside it fails explicitly.',
+        },
+        {
+          q: 'Are the reset and the fonts included automatically?',
+          a: 'No. `styles.css` includes the tokens. `reset.css` and `fonts.css` are separate, opt-in imports.',
+        },
+        { q: 'Under which licence is Hawiyah published?', a: 'The Apache License 2.0.' },
+      ],
+    },
   },
   ar: {
-    documentTitle: 'هوية',
+    documentTitle: 'هوية · مكتبة مكوّنات واجهات مبنية للامتثال لكود المنصات',
+    description: (n) =>
+      `هوية مكتبة مكوّنات واجهات مبنية للامتثال لكود المنصات الصادر عن هيئة الحكومة الرقمية، تضم ${n} مكوّنًا لـ JavaScript وReact وVue وAngular بالعربية والإنجليزية.`,
     lead: {
-      statement: 'هوية مكتبة مكوّنات واجهات مبنية للامتثال لكود المنصات الصادر عن هيئة الحكومة الرقمية.',
-      body: 'اللغة والاتجاه ووضع الألوان والكثافة أربع خصائص مستقلة، وتستخدم العربية والإنجليزية المكوّنات ورموز التصميم والأنماط نفسها.',
+      statement: AR_PHRASES.join(' '),
+      phrases: AR_PHRASES,
+      body: (n) =>
+        `تضم ${n} مكوّنًا لـ JavaScript وReact وVue وAngular باللغتين العربية والإنجليزية، واللغة والاتجاه ووضع الألوان والكثافة فيها خصائص مستقلة تُضبط لكل حاوية.`,
+      primary: 'ابدأ الاستخدام',
       commandLabel: 'أمر التثبيت لإطار العمل ومدير الحزم المحدَّدَين',
       version: (v) => `الإصدار ${v}، بموجب ترخيص Apache 2.0.`,
       renderedBy: 'هذه الصفحة معروضة باستخدام',
-      installLink: 'خطوات التثبيت لكل إطار عمل',
+      complianceLink: 'أدلة الامتثال',
       frameworkLabel: 'إطار العمل لأمر التثبيت',
       pause: 'إيقاف مؤقت',
       pauseLabel: 'إيقاف مؤقت لتبديل أوامر التثبيت',
@@ -307,6 +373,40 @@ export const landingTexts: Texts<LandingTexts> = {
       coverage: 'التغطية',
       validation: 'التحقق وأدلة الاختبار',
       dga: 'كود المنصات لدى هيئة الحكومة الرقمية',
+    },
+    questions: {
+      heading: 'أسئلة شائعة',
+      items: (pin) => [
+        {
+          q: 'هل هوية منتج رسمي لهيئة الحكومة الرقمية؟',
+          a: 'لا. هوية مبنية للامتثال لكود المنصات، وليست منتجًا رسميًا للهيئة، ولا تحمل أي شهادة اعتماد. ويُوثَّق الامتثال لكل متطلب على حدة، مع أدلة الاختبار والبنود المفتوحة.',
+        },
+        {
+          q: 'ما أطر العمل التي تدعمها هوية؟',
+          a: 'JavaScript المجردة عبر الحزمتين `@hawiyah/styles` و`@hawiyah/vanilla`، ومحوّلات لـ React وVue وAngular، وتُبنى الأربعة على رموز التصميم والأنماط ومساعدات السلوك نفسها.',
+        },
+        {
+          q: 'هل الواجهة البرمجية مستقرة؟',
+          a: `تشترك الحزم السبع في رقم إصدار واحد، وهو حاليًا ${pin}، وهو إصدار سابق للإصدار 1.0، لذا قد يغيّر إصدار فرعي الواجهات البرمجية.`,
+        },
+        {
+          q: 'هل تتضمن المكوّنات نصوصًا خاصة بها؟',
+          a: 'لا. يوفّر التطبيق جميع التسميات والرسائل والأسماء الميسّرة، واللغة المحلية المستخدمة في التنسيق.',
+        },
+        {
+          q: 'كيف تُدعم العربية والتخطيط من اليمين إلى اليسار؟',
+          a: 'تُضبط الخاصيتان `lang` و`dir` على حاوية التطبيق، والاتجاه مستقل عن اللغة، وتستخدم الأنماط خصائص CSS المنطقية، فتخدم المكوّنات نفسها الاتجاهين.',
+        },
+        {
+          q: 'هل تدعم هوية تقويم أم القرى؟',
+          a: 'يدعم مكوّنا التقويم ومنتقي التاريخ التقويمين الميلادي وأم القرى بقيم تاريخ بصيغة ISO، والنطاق الهجري المدعوم من 1343-01-01 إلى 1500-12-30 هـ (من 1924-08-01 إلى 2077-11-16 م)، ويتوقف التحويل خارجه برسالة صريحة.',
+        },
+        {
+          q: 'هل تُضمَّن إعادة الضبط والخطوط تلقائيًا؟',
+          a: 'لا. يتضمن الملف `styles.css` رموز التصميم، أما `reset.css` و`fonts.css` فملفان اختياريان يُستوردان عند الحاجة.',
+        },
+        { q: 'بموجب أي ترخيص تُنشر هوية؟', a: 'بموجب ترخيص Apache 2.0.' },
+      ],
     },
   },
 };

@@ -246,7 +246,7 @@ for (const mode of ['light', 'dark'] as const) {
     guard.allowDocument404(/\/hawiyah\/en\/no-such-page\/$/);
     await page.goto('en/no-such-page/');
     await hydrated(page);
-    const wordmark = page.locator('.not-found > guide-wordmark');
+    const wordmark = page.locator('.not-found > a.home > guide-wordmark');
     await expect(wordmark).toHaveCount(1);
     expectArtworkAlone(await painted(wordmark, 'container'));
   });

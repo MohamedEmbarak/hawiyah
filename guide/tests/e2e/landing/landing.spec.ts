@@ -1,16 +1,19 @@
 import { test, expect, axe, presetMode } from '../support/fixtures';
-import { TEXT, choose, ready, type Lang } from './support';
+import { COMPONENT_COUNT, TEXT, choose, ready, type Lang } from './support';
 
-// The landing (landing.sections): the five sections in order, the two statements,
-// the two containers and their controls, the packages and the compliance statement,
-// and axe in both languages and both colour modes.
+// The landing (landing.sections): the six sections in order, the two statements, the
+// primary action, the two containers and their controls, the packages, the compliance
+// statement and the questions, the head (title, description, JSON-LD), the first
+// screen at 390 px, and axe in both languages and both colour modes.
+
+const FRAMEWORK_NAMES = ['JavaScript', 'React', 'Vue', 'Angular'];
 
 for (const lang of ['ar', 'en'] as const) {
   const t = TEXT[lang];
   const other: Lang = lang === 'ar' ? 'en' : 'ar';
 
   test.describe(`landing ${lang}`, () => {
-    test('prerendered document: language, title, one h1 and the five sections in order', async ({ request }) => {
+    test('prerendered document: language, title, one h1 and the six sections in order', async ({ request }) => {
       const response = await request.get(`${lang}/`);
       expect(response.status()).toBe(200);
       const html = await response.text();
@@ -20,6 +23,39 @@ for (const lang of ['ar', 'en'] as const) {
       expect(html).toContain('rel="canonical"');
       expect(html).not.toContain('http-equiv="refresh"');
       expect(html).toContain('npm install @hawiyah/styles@0.3.0 @hawiyah/angular@0.3.0');
+      const order = Array.from(html.matchAll(/<section\b[^>]*aria-labelledby="(lead|duo|install|packages|compliance|questions)-title"/g), (match) => match[1]);
+      expect(order).toEqual(['lead', 'duo', 'install', 'packages', 'compliance', 'questions']);
+    });
+
+    test('prerendered questions: the heading and eight questions with their answers, all shown', async ({ request }) => {
+      const html = await (await request.get(`${lang}/`)).text();
+      const section = /<section\b[^>]*aria-labelledby="questions-title"[^>]*>([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+      expect(section).toMatch(/<h2\b[^>]*id="questions-title"/);
+      expect(section.match(/<h3\b/g)).toHaveLength(8);
+      expect(section.match(/<p\b/g)).toHaveLength(8);
+      expect(section).not.toMatch(/<details\b|hidden|aria-expanded/);
+      const answers = Array.from(section.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g), (match) => match[1] ?? '');
+      expect(answers[2]).toContain('0.3.0');
+      // Code and package names are inline code, isolated left to right and not translated.
+      expect(section).toMatch(/<code\b(?=[^>]*class="hw-code")(?=[^>]*dir="ltr")(?=[^>]*translate="no")[^>]*>@hawiyah\/styles<\/code>/);
+    });
+
+    test('prerendered head: one SoftwareSourceCode data block in the page language', async ({ request }) => {
+      const html = await (await request.get(`${lang}/`)).text();
+      const blocks = Array.from(html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g), (match) => match[1] ?? '');
+      expect(blocks).toHaveLength(1);
+      const data = JSON.parse(blocks[0] ?? '') as Record<string, unknown>;
+      expect(data['@context']).toBe('https://schema.org');
+      expect(data['@type']).toBe('SoftwareSourceCode');
+      expect(data['version']).toBe('0.3.0');
+      expect(data['description']).toBe(t.statement);
+      expect(data['inLanguage']).toBe(lang);
+      expect(data['name']).toBe(lang === 'ar' ? 'هوية' : 'Hawiyah');
+      expect(data['codeRepository']).toBe('https://github.com/MohamedEmbarak/hawiyah');
+      expect(data['license']).toBe('https://www.apache.org/licenses/LICENSE-2.0');
+      const canonical = /<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/.exec(html)?.[1];
+      expect(data['url']).toBe(canonical);
+      expect(html).toMatch(/<meta\b[^>]*property="og:type"[^>]*content="website"/);
     });
 
     test('lead: the statement in both languages, the command and the notes', async ({ page }) => {
@@ -28,6 +64,18 @@ for (const lang of ['ar', 'en'] as const) {
       const h1 = page.locator('main h1');
       await expect(h1).toHaveText(t.statement);
       await expect(h1).toHaveAttribute('tabindex', '-1');
+      await expect(h1.locator('.phrase')).toHaveCount(3);
+      expect(await h1.evaluate((element) => getComputedStyle(element).textWrapStyle)).toBe('balance');
+      const description = await page.locator('meta[name="description"]').getAttribute('content');
+      expect(description?.startsWith(t.statement.replace(/\.$/, ''))).toBe(true);
+      if (lang === 'en') expect(description?.length).toBeLessThanOrEqual(160);
+      const subheadline = page.locator('main .lead > .say').first().locator('p[data-scale="body-lg"]');
+      await expect(subheadline).toContainText(String(COMPONENT_COUNT));
+      for (const name of FRAMEWORK_NAMES) await expect(subheadline).toContainText(name);
+      const primary = page.locator('main .lead a[data-variant="primary"]');
+      await expect(primary).toHaveCount(1);
+      await expect(primary).toHaveAccessibleName(t.primary);
+      await expect(primary).toHaveAttribute('href', `${lang}/guides/getting-started/`);
       const otherSay = page.locator('.say', { hasText: t.otherStatement });
       await expect(otherSay).toHaveAttribute('lang', other);
       await expect(otherSay).toHaveAttribute('dir', other === 'ar' ? 'rtl' : 'ltr');
@@ -39,11 +87,42 @@ for (const lang of ['ar', 'en'] as const) {
       await expect(lead.locator('.cell .hw-code-block-title')).toHaveText(t.terminal);
       await expect(lead.locator('.notes')).toContainText('0.3.0');
       await expect(lead.locator('.notes code')).toHaveText('@hawiyah/angular 0.3.0');
-      const link = lead.getByRole('link', { name: t.installLink });
-      await expect(link).toHaveAttribute('href', `${lang}/#install`);
+      await expect(lead.getByRole('link', { name: /#install|Installation steps|خطوات التثبيت/ })).toHaveCount(0);
+      const compliance = page.locator('guide-landing-compliance');
+      expect(await compliance.locator('p').first().evaluate((element) => getComputedStyle(element).textWrapStyle)).toBe('pretty');
+      const link = lead.getByRole('link', { name: t.complianceLink });
+      await expect(link).toHaveAttribute('href', `${lang}/#compliance`);
       await link.click();
-      await expect(page.locator('#install')).toBeInViewport();
-      await expect(page.locator('#install-title')).toBeFocused();
+      await expect(page.locator('#compliance-title')).toBeInViewport();
+      await expect(page.locator('#compliance-title')).toBeFocused();
+    });
+
+    for (const mode of ['light', 'dark'] as const) {
+      test(`first screen at 390x844 (${mode}): the primary action and the install command start inside it`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await presetMode(page, mode);
+        await page.goto(`${lang}/`);
+        await ready(page);
+        const primary = await page.locator('main .lead a[data-variant="primary"]').boundingBox();
+        expect(primary).not.toBeNull();
+        expect(primary!.y + primary!.height).toBeLessThanOrEqual(844);
+        const command = await page.locator('guide-landing-lead guide-landing-command').boundingBox();
+        expect(command).not.toBeNull();
+        expect(command!.y).toBeLessThan(844);
+      });
+    }
+
+    test('statement: three phrase lines at 1280, a capped line length at 760', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(`${lang}/`);
+      await ready(page);
+      const tops = await page.locator('main h1 .phrase').evaluateAll((spans) => spans.map((span) => (span as HTMLElement).offsetTop));
+      expect(new Set(tops).size).toBe(3);
+      await page.setViewportSize({ width: 760, height: 900 });
+      for (const say of await page.locator('main .lead > .say').all()) {
+        const box = await say.boundingBox();
+        expect(box!.width).toBeLessThanOrEqual(680);
+      }
     });
 
     test('containers: the page language first, own attributes, own texts', async ({ page }) => {

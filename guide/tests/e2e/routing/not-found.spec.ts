@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { test, expect, hydrated, markDocument, sameDocument } from '../support/fixtures';
 import { available } from '../support/routes';
 
@@ -16,7 +17,7 @@ for (const path of unknown) {
     await expect(page.locator('header')).toHaveCount(0);
     await expect(page.locator('img.nic-logo')).toHaveCount(1);
     expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).not.toMatch(/^"?Times/);
-    await expect(page).toHaveTitle('الصفحة غير موجودة · Page not found');
+    await expect(page).toHaveTitle('الصفحة غير موجودة · Page not found · هوية · Hawiyah');
   });
 }
 
@@ -32,12 +33,56 @@ test('at 390 px each language of the 404 heading is on its own line', async ({ p
   await expect(page.locator('h1 > span[aria-hidden="true"]')).toBeHidden();
 });
 
-test('the English link of the 404 page navigates within the application', async ({ page, guard }) => {
+/** The wordmark link and the two lists of destinations, one per language, as prerendered. */
+async function expectDestinations(page: Page) {
+  const home = page.locator('.not-found > a.home');
+  await expect(home).toHaveAccessibleName('هوية، الصفحة الرئيسية');
+  await expect(home).toHaveAttribute('href', 'ar/');
+  const lists = page.locator('.not-found > ul');
+  await expect(lists).toHaveCount(2);
+  for (const [index, lang, dir, homeName, componentsName] of [
+    [0, 'ar', 'rtl', 'الصفحة الرئيسية للدليل', 'المكوّنات'],
+    [1, 'en', 'ltr', 'Guide home page', 'Components'],
+  ] as const) {
+    const links = lists.nth(index).getByRole('link');
+    await expect(links).toHaveCount(2);
+    for (const [link, name, href] of [
+      [links.nth(0), homeName, `${lang}/`],
+      [links.nth(1), componentsName, `${lang}/components/`],
+    ] as const) {
+      await expect(link).toHaveAccessibleName(name);
+      await expect(link).toHaveAttribute('href', href);
+      await expect(link).toHaveAttribute('hreflang', lang);
+      await expect(link).toHaveAttribute('lang', lang);
+      await expect(link).toHaveAttribute('dir', dir);
+    }
+  }
+}
+
+test('the 404 page names its destinations in each language and links the wordmark', async ({ page, guard }) => {
+  guard.allowDocument404(/\/en\/no-such-page\/$/);
+  await page.goto('en/no-such-page/');
+  await hydrated(page);
+  await expectDestinations(page);
+});
+
+test('the Components link of the 404 page navigates within the application', async ({ page, guard }) => {
+  guard.allowDocument404(/\/ar\/no-such-page\/$/);
+  await page.goto('ar/no-such-page/');
+  await hydrated(page);
+  await markDocument(page);
+  await page.getByRole('link', { name: 'المكوّنات', exact: true }).click();
+  await expect(page).toHaveURL(/\/hawiyah\/ar\/components\/?$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  expect(await sameDocument(page)).toBe(true);
+});
+
+test('the English home link of the 404 page navigates within the application', async ({ page, guard }) => {
   guard.allowDocument404(/\/en\/no-such-page\/$/);
   await page.goto('en/no-such-page/');
   await hydrated(page);
   await markDocument(page);
-  await page.getByRole('link', { name: 'English' }).click();
+  await page.getByRole('link', { name: 'Guide home page' }).click();
   await expect(page).toHaveURL(available.landing ? /\/hawiyah\/en\/?$/ : /\/hawiyah\/en\/components\/?$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('header .hw-portal-notice')).toHaveCount(1);
@@ -55,8 +100,8 @@ test.describe('without script', () => {
     await expect(page.locator('h1')).toContainText('Page not found');
     await expect(page.locator('p[lang="ar"]', { hasText: 'لا يطابق العنوان' })).toHaveCount(1);
     await expect(page.locator('p[lang="en"]', { hasText: 'The address does not match' })).toHaveCount(1);
-    await expect(page.getByRole('link', { name: 'العربية' })).toHaveAttribute('href', 'ar/');
-    await expect(page.getByRole('link', { name: 'English' })).toHaveAttribute('href', 'en/');
+    await expect(page).toHaveTitle(/Hawiyah/);
+    await expectDestinations(page);
     const stylesheet = await page.evaluate(() => Array.from(document.styleSheets).some((sheet) => sheet.cssRules.length > 0));
     expect(stylesheet).toBe(true);
   });

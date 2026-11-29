@@ -30,12 +30,12 @@ for (const lang of ['en', 'ar'] as const) {
     await page.goto(`${lang}/`);
     await hydrated(page);
     await markDocument(page);
-    const link = page.locator('guide-landing-lead a[href$="#install"]');
-    await expect(link).toHaveAttribute('href', `${lang}/#install`);
+    const link = page.locator('guide-landing-lead a[href$="#compliance"]');
+    await expect(link).toHaveAttribute('href', `${lang}/#compliance`);
     await link.click();
-    await expect(page).toHaveURL(new RegExp(`/hawiyah/${lang}/?#install$`));
-    await expect(page.locator('#install')).toBeInViewport();
-    await expect(page.locator('#install-title')).toBeFocused();
+    await expect(page).toHaveURL(new RegExp(`/hawiyah/${lang}/?#compliance$`));
+    await expect(page.locator('#compliance')).toBeInViewport();
+    await expect(page.locator('#compliance-title')).toBeFocused();
     expect(await sameDocument(page)).toBe(true);
     expect(await scrolls(page)).toContain('instant');
     expect(await scrolls(page)).not.toContain('smooth');
@@ -75,9 +75,9 @@ test('without a reduced-motion preference the scroll is smooth', async ({ page }
   await recordScrolls(page);
   await page.goto('en/');
   await hydrated(page);
-  await page.locator('guide-landing-lead a[href$="#install"]').click();
-  await expect(page.locator('#install-title')).toBeFocused();
-  await expect(page.locator('#install')).toBeInViewport();
+  await page.locator('guide-landing-lead a[href$="#compliance"]').click();
+  await expect(page.locator('#compliance-title')).toBeFocused();
+  await expect(page.locator('#compliance')).toBeInViewport();
   expect(await scrolls(page)).toContain('smooth');
 });
 

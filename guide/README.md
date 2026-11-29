@@ -177,8 +177,10 @@ The proof has two halves, both over every prerendered page in both languages
   same two on the stage of a native result (it reproduces the result frame's
   document) and of a landing pane (it carries its own mode and theme), the
   sticky offset of the side navigation, the hidden install cell, the pause slot
-  and the reserved command of the landing, and the three animations of a
-  landing pane (only when the reader allows motion). A selector the stripper
+  and the reserved command of the landing, the three animations of a landing
+  pane (only when the reader allows motion), and the balanced wrapping of the
+  landing statement (`.say`, `text-wrap-style: balance`) and the pretty wrapping
+  of the landing body copy (`.flow`, `text-wrap-style: pretty`). A selector the stripper
   cannot handle (`:host`, `::slotted()`, `::part()`, `:nth-child(... of S)`), a
   rule type it does not know and a guide `@keyframes` with a package name
   (`hw-*`) fail the test.
@@ -437,7 +439,7 @@ lists the steps that ran; `scripts/test/build.test.mjs` asserts the plan.
 | `50-log-scan` | Scans the `ng build` log; any warning fails the build. |
 | `60-runtime` | Writes `<out>/browser/runtime/`: published, linked and bundled files, import map, manifest, fallback bundles. Checks the inputs of its esbuild runs. |
 | `62-editor-runtime` | Writes `<out>/browser/runtime/compilers/`. Checks the inputs of its esbuild run. |
-| `70-postbuild` | Writes `404.html`, removes `index.csr.html`, adds licences and preview files, writes `sitemap.xml` from `prerendered-routes.json` (every page of a language with its `ar`, `en` and `x-default` alternates; not the root document, `404.html` or a redirect), verifies the prerendered routes (`guides/:id` and `templates/:id` for the guides and templates of the content manifest, `components/:id` for the component pages) and verifies the sitemap: every `<loc>` is a prerendered route and equals the canonical of its page, and every page with a canonical is listed. |
+| `70-postbuild` | Writes `404.html`, removes `index.csr.html`, points the skip link of every language page with `main#main` at the page itself (`en/components/button/#main` in place of `#main`, which resolves against `<base href>` to the root document), adds licences and preview files, writes `sitemap.xml` from `prerendered-routes.json` (every page of a language with its `ar`, `en` and `x-default` alternates; not the root document, `404.html` or a redirect), verifies the prerendered routes (`guides/:id` and `templates/:id` for the guides and templates of the content manifest, `components/:id` for the component pages) and their skip links (the `href` of every language page with `main#main` is its path followed by `#main`) and verifies the sitemap: every `<loc>` is a prerendered route and equals the canonical of its page, and every page with a canonical is listed. |
 | `72-page-guards` | Icon and text guards over the prerendered pages and the guide sources: every `data-icon` value has a rule in the installed `@hawiyah/styles`; no `svg` element, icon-font class or emoji; on Arabic pages no run of four or more Latin-script words in reader text outside `code`, `kbd`, `pre`, `samp` and elements with their own non-Arabic `lang` (a hyphen joins the parts of one word only in an `hw-` name, such as the element `hw-mobile-top-bar` in a generated table caption, or a hyphenated name of `vocabulary-allow.json` such as `aria-label`; any other hyphenated word counts as its parts, and a hyphen or dash next to a space separates words), unless `scripts/page-guards/latin-allowlist.json` lists the whole run (12 characters at least) with a reason and `approvedBy` (an entry that matches nothing fails); every page with a canonical link has `og:title`, `og:description` and an `og:url` equal to the canonical, and the root and 404 documents have no Open Graph or Twitter tag; every meta description has at most 160 characters and no two pages share one. |
 | `75-llms` | Writes `<out>/browser/llms.txt` (production only): the component pages, the guides and the templates in both languages, and the brand and foundations pages when the build has them. |
 | `80-equivalence` | Runs the equivalence harness on every live group (production only); with `--pages`, on the groups of the named pages; with `--defer-equivalence` it does not run. It compares the four results at rest and after each step of the group's checks, asserts the documented outcome of each step, binds the keys of each keyboard table to the steps of the page's checks, and runs axe in every frame document at rest. |
@@ -1241,6 +1243,11 @@ contract of `docs/components/README.md`.
   that it makes unneeded), a stronger check of claims, a harness for overlays and
   narrow widths, and keyboard outcome checks for every component with a
   controller.
+- Skip link: in the 0.3.1 release, the server render of `hw-portal-header`
+  writes a document-relative skip link `href` when the document has a `<base>`
+  element. The guide then removes the rewrite of build step `70-postbuild`
+  (`rewriteSkipLinks` in `scripts/postbuild/postbuild.mjs`) and keeps the
+  verification of `verify-routes.mjs`.
 - npm: the dist-tag `latest` names 0.3.0 since 29 November 2026, with `next`.
 
 ## Licence

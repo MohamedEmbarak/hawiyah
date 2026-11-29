@@ -1,3 +1,8 @@
+:host {
+  /* The landing motion curve: one decelerating curve for its fades and moves. */
+  --guide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .choosers {
   display: grid;
   gap: var(--hw-space-4);
@@ -70,8 +75,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .stack.live > .cell {
     transition:
-      opacity var(--hw-duration-normal) var(--hw-ease-standard),
-      visibility var(--hw-duration-normal) var(--hw-ease-standard);
+      opacity var(--hw-duration-normal) var(--guide-ease),
+      visibility var(--hw-duration-normal) var(--guide-ease);
   }
 }
 

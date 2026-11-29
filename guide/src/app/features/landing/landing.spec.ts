@@ -6,6 +6,7 @@ import { ARABIC_SCRIPT } from '../../i18n/text';
 import { feature } from './feature';
 import { landingTexts } from './i18n';
 import { formatPaneDate, otherCalendarHint, paneLocale } from './pane';
+import { answerParts } from './questions';
 import { INITIAL_PANES, INSTALL, LandingState, describePane, paneOrder } from './state';
 
 type Tree = { readonly [key: string]: unknown };
@@ -22,8 +23,11 @@ function leaf(tree: Tree, path: string): unknown {
 }
 
 const sample = (value: unknown): string => {
-  if (typeof value === 'function') return (value as (...args: unknown[]) => string)('A', 'B', 'C', 'D', 'E');
-  return String(value);
+  if (typeof value === 'function') {
+    const result: unknown = (value as (...args: unknown[]) => unknown)('A', 'B', 'C', 'D', 'E');
+    return typeof result === 'string' ? result : JSON.stringify(result);
+  }
+  return Array.isArray(value) ? value.join(' ') : String(value);
 };
 
 function state(): LandingState {
@@ -57,8 +61,66 @@ describe('landing texts', () => {
     const all = paths(landingTexts.en as unknown as Tree).map((path) => sample(leaf(landingTexts.en as unknown as Tree, path)));
     for (const text of all) {
       expect(/certified|accredited|endorsed/i.test(text), text).toBe(false);
-      expect(/official/i.test(text.replace('not an official DGA product', '')), text).toBe(false);
+      expect(/official/i.test(text.replace('Is Hawiyah an official DGA product?', '').replace('not an official DGA product', '')), text).toBe(false);
     }
+  });
+
+  it('write the statement as its phrases joined with spaces', () => {
+    for (const lang of ['ar', 'en'] as const) {
+      const lead = landingTexts[lang].lead;
+      expect(lead.phrases).toHaveLength(3);
+      expect(lead.phrases.join(' ')).toBe(lead.statement);
+    }
+  });
+
+  it('give the landing a title with the brand first and a description of at most 160 characters', () => {
+    expect(landingTexts.en.documentTitle).toBe('Hawiyah · UI components built to comply with the DGA Platforms Code');
+    expect(landingTexts.ar.documentTitle.startsWith('هوية · ')).toBe(true);
+    const en = landingTexts.en.description(INSTALL.componentCount);
+    expect(en.startsWith(landingTexts.en.lead.statement.replace(/\.$/, ''))).toBe(true);
+    for (const lang of ['ar', 'en'] as const) {
+      // HWP-DESC (scripts/page-guards): at most 160 characters.
+      expect([...landingTexts[lang].description(INSTALL.componentCount)].length, lang).toBeLessThanOrEqual(160);
+      expect(landingTexts[lang].description(INSTALL.componentCount)).toContain(String(INSTALL.componentCount));
+      expect(landingTexts[lang].lead.body(INSTALL.componentCount)).toContain(String(INSTALL.componentCount));
+    }
+  });
+
+  it('answer the same eight questions in both languages, the version from the pin', () => {
+    const en = landingTexts.en.questions.items(INSTALL.pin);
+    const ar = landingTexts.ar.questions.items(INSTALL.pin);
+    expect(en).toHaveLength(8);
+    expect(ar).toHaveLength(8);
+    for (const item of [...en, ...ar]) {
+      expect(item.q.trim()).not.toBe('');
+      expect(item.a.trim()).not.toBe('');
+      // Every code run is closed.
+      expect(item.a.split('`').length % 2, item.a).toBe(1);
+    }
+    for (const item of ar) {
+      expect(ARABIC_SCRIPT.test(item.q), item.q).toBe(true);
+      expect(ARABIC_SCRIPT.test(item.a), item.a).toBe(true);
+    }
+    expect(en[2]?.a).toContain(INSTALL.pin);
+    expect(ar[2]?.a).toContain(INSTALL.pin);
+    for (const item of en) expect(/—/.test(item.q + item.a), item.a).toBe(false);
+  });
+});
+
+describe('answer parts', () => {
+  it('split an answer at its backticks into text and code runs', () => {
+    expect(answerParts('Set `lang` and `dir` on it.')).toEqual([
+      { text: 'Set ', code: false },
+      { text: 'lang', code: true },
+      { text: ' and ', code: false },
+      { text: 'dir', code: true },
+      { text: ' on it.', code: false },
+    ]);
+    expect(answerParts('`styles.css` first')).toEqual([
+      { text: 'styles.css', code: true },
+      { text: ' first', code: false },
+    ]);
+    expect(answerParts('No code.')).toEqual([{ text: 'No code.', code: false }]);
   });
 });
 

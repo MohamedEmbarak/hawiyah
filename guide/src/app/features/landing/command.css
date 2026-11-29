@@ -1,4 +1,7 @@
 :host {
+  /* The landing motion curve: one decelerating curve for its fades and moves. */
+  --guide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
   display: block;
   min-inline-size: 0;
 }
@@ -24,11 +27,11 @@
    that each change restarts the animation. */
 @media (prefers-reduced-motion: no-preference) {
   .live .cell[data-step='odd'] {
-    animation: command-fade-in-odd var(--hw-duration-normal) var(--hw-ease-standard);
+    animation: command-fade-in-odd var(--hw-duration-normal) var(--guide-ease);
   }
 
   .live .cell[data-step='even'] {
-    animation: command-fade-in-even var(--hw-duration-normal) var(--hw-ease-standard);
+    animation: command-fade-in-even var(--hw-duration-normal) var(--guide-ease);
   }
 }
 

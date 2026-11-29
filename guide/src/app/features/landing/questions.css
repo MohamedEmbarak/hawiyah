@@ -1,0 +1,11 @@
+/* Each question above its answer; the answers follow one another in the band body. */
+.entry {
+  display: grid;
+  gap: var(--hw-space-2);
+  min-inline-size: 0;
+}
+
+.entry > h3,
+.entry > p {
+  margin-block: 0;
+}

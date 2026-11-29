@@ -24,7 +24,12 @@ p {
   }
 }
 
-.languages {
+/* The wordmark link wraps the artwork without adding space around it. */
+.home {
+  display: inline-flex;
+}
+
+.destinations {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -34,6 +39,6 @@ p {
 }
 
 /* No list markers: the items are not list items (an inherited list-style-type would reach the package links). */
-.languages > li {
+.destinations > li {
   display: block;
 }

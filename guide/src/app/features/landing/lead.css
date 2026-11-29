@@ -9,21 +9,26 @@
   min-inline-size: 0;
 }
 
-/* The two statements face each other across a spine from 48em. */
-.spread {
-  display: grid;
-  gap: var(--hw-space-6);
-  min-inline-size: 0;
-}
-
+/* The statement and the subheadline keep a line length and wrap in balanced lines. */
 .say {
   display: grid;
   gap: var(--hw-space-3);
   align-content: start;
   min-inline-size: 0;
+  max-inline-size: 42.5rem;
+  text-wrap-style: balance;
 }
 
 .say > * {
+  margin-block: 0;
+}
+
+/* A phrase of the statement breaks only inside itself, so no name is split across lines. */
+.phrase {
+  display: inline-block;
+}
+
+.action {
   margin-block: 0;
 }
 
@@ -125,17 +130,32 @@
   margin-block: 0;
 }
 
+/* From 48em the two statements face each other across a spine, and the install block
+   spans the three columns below them. Below 48em the children stack in DOM order. */
 @media (min-width: 48em) {
-  .spread {
+  .lead {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: var(--hw-space-8);
+    grid-template-areas:
+      'say spine other'
+      'install install install';
+    column-gap: var(--hw-space-8);
+  }
+
+  .say:first-child {
+    grid-area: say;
   }
 
   .spine {
     display: flex;
+    grid-area: spine;
+  }
+
+  .say:last-child {
+    grid-area: other;
   }
 
   .install {
+    grid-area: install;
     justify-self: center;
     inline-size: min(100%, 40rem);
   }

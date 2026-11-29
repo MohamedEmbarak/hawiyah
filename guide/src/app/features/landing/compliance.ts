@@ -12,7 +12,7 @@ const DOCS = `${PROJECT_LINKS.repository}/blob/main/docs`;
 @Component({
   selector: 'guide-landing-compliance',
   imports: [HwCardComponent, HwLinkDirective],
-  template: `<section class="band" aria-labelledby="compliance-title"><div class="band-head"><h2 id="compliance-title" class="hw-type" data-scale="display-xs">{{ t().compliance.heading }}</h2></div><div class="band-body"><hw-card variant="outlined"><div class="statement"><p class="hw-type" data-scale="body-md">{{ t().compliance.statement }}</p><p class="hw-type" data-scale="body-md">{{ t().compliance.evidence }}</p><ul class="links">@for (link of links(); track link.href) {<li><a hwLink [external]="true" [href]="link.href">{{ link.text }}<span class="hw-sr-only"> {{ c().opensInNewTab }}</span></a></li>}</ul></div></hw-card></div></section>`,
+  template: `<section id="compliance" class="band" aria-labelledby="compliance-title"><div class="band-head"><h2 id="compliance-title" tabindex="-1" class="hw-type" data-scale="display-xs">{{ t().compliance.heading }}</h2></div><div class="band-body"><hw-card variant="outlined"><div class="statement"><p class="hw-type" data-scale="body-md">{{ t().compliance.statement }}</p><p class="hw-type" data-scale="body-md">{{ t().compliance.evidence }}</p><ul class="links">@for (link of links(); track link.href) {<li><a hwLink [external]="true" [href]="link.href">{{ link.text }}<span class="hw-sr-only"> {{ c().opensInNewTab }}</span></a></li>}</ul></div></hw-card></div></section>`,
   styleUrls: ['./landing.css', './compliance.css'],
 })
 export class LandingCompliance {

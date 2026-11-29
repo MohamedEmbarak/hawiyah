@@ -1,4 +1,7 @@
 :host {
+  /* The landing motion curve: one decelerating curve for its fades and moves. */
+  --guide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
   display: block;
   min-inline-size: 0;
 }
@@ -33,7 +36,8 @@
   min-inline-size: 0;
   padding: var(--hw-space-3);
   border: 1px solid var(--hw-color-border);
-  border-radius: var(--hw-radius-lg);
+  /* Concentric with the hw-card inside it: its radius plus the padding. */
+  border-radius: calc(var(--hw-radius-lg) + var(--hw-space-3));
   color: var(--hw-color-text);
   background-color: var(--hw-color-canvas);
   font-family: var(--hw-font-sans);
@@ -56,7 +60,7 @@
  */
 @media (prefers-reduced-motion: no-preference) {
   .stage {
-    animation: guide-pane-settle var(--hw-duration-slow) var(--hw-ease-standard) backwards;
+    animation: guide-pane-settle var(--hw-duration-slow) var(--guide-ease) backwards;
   }
 
   .stage.second {
@@ -64,12 +68,12 @@
   }
 
   .stage:is([data-rev$='1'], [data-rev$='3'], [data-rev$='5'], [data-rev$='7'], [data-rev$='9']) {
-    animation: guide-pane-change-odd var(--hw-duration-slow) var(--hw-ease-standard);
+    animation: guide-pane-change-odd var(--hw-duration-slow) var(--guide-ease);
   }
 
   .stage:is([data-rev$='2'], [data-rev$='4'], [data-rev$='6'], [data-rev$='8']),
   .stage:not([data-rev='0'])[data-rev$='0'] {
-    animation: guide-pane-change-even var(--hw-duration-slow) var(--hw-ease-standard);
+    animation: guide-pane-change-even var(--hw-duration-slow) var(--guide-ease);
   }
 }
 

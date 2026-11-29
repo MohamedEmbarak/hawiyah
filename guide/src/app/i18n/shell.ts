@@ -24,6 +24,9 @@ export interface ShellTexts {
   readonly previewBody: (sha: string) => string;
   readonly notFoundTitle: string;
   readonly notFoundBody: string;
+  /** The 404 page's links: the guide home page and the components of one language. */
+  readonly notFoundHome: string;
+  readonly notFoundComponents: string;
   readonly chooseLanguage: string;
   readonly languageName: string;
   readonly rootTitle: string;
@@ -55,6 +58,8 @@ export const shellTexts: Texts<ShellTexts> = {
       `Built from local package tarballs at commit ${sha}. This is not the published guide, and it does not use the packages on npm.`,
     notFoundTitle: 'Page not found',
     notFoundBody: 'The address does not match a page of this guide.',
+    notFoundHome: 'Guide home page',
+    notFoundComponents: 'Components',
     chooseLanguage: 'Choose a language',
     languageName: 'English',
     rootTitle: 'Hawiyah',
@@ -83,6 +88,8 @@ export const shellTexts: Texts<ShellTexts> = {
       `بُنيت من حزم محلية عند الإيداع ${sha}. هذه ليست النسخة المنشورة من الدليل، ولا تستخدم الحزم المنشورة على npm.`,
     notFoundTitle: 'الصفحة غير موجودة',
     notFoundBody: 'لا يطابق العنوان أي صفحة في هذا الدليل.',
+    notFoundHome: 'الصفحة الرئيسية للدليل',
+    notFoundComponents: 'المكوّنات',
     chooseLanguage: 'اختر اللغة',
     languageName: 'العربية',
     rootTitle: 'هوية',

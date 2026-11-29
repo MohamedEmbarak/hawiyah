@@ -18,6 +18,8 @@ function parts(page: Page, lang: Lang) {
   const lead = page.locator('guide-landing-lead');
   return {
     lead,
+    /** The primary action, the last focusable element before the block. */
+    primary: lead.locator('a[data-variant="primary"]'),
     rotator: lead.locator('.rotator'),
     selector: lead.getByRole('group', { name: t.leadFramework }),
     shown: lead.locator('.rotator .cell:not(.command-leave) pre'),
@@ -114,8 +116,8 @@ for (const lang of ['ar', 'en'] as const) {
       const p = await rotating(page, lang);
       await step(page);
       await expect(p.shown).toHaveText(command('vanilla'));
-      // From the heading before the block, Tab reaches the selector, then the button.
-      await page.locator('#lead-title').focus();
+      // From the primary action before the block, Tab reaches the selector, then the button.
+      await p.primary.focus();
       await page.keyboard.press('Tab');
       await expect(p.selector.locator('input:checked')).toBeFocused();
       await page.keyboard.press('Tab');
@@ -171,7 +173,7 @@ for (const lang of ['ar', 'en'] as const) {
       await step(page);
       await expect(p.shown).toHaveText(command('react'));
       // Keyboard focus holds, leaving continues.
-      await page.locator('#lead-title').focus();
+      await p.primary.focus();
       await page.keyboard.press('Tab');
       await expect(p.selector.locator('input:checked')).toBeFocused();
       await step(page);

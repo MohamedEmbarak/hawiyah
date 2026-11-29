@@ -1,5 +1,6 @@
 // Verifies the prerendered documents (build step 70): every expected file exists
-// and carries the language, direction, base href and hydration markers of its route.
+// and carries the language, direction, base href and hydration markers of its route,
+// and the skip link of every language page points at the page itself.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { checkSitemap, prerenderedPaths } from "./sitemap.mjs";
@@ -81,6 +82,22 @@ export function checkPage(html, { lang, basePath, preview }) {
 }
 
 /**
+ * Problems of the skip link of a language page (postbuild.mjs, rewriteSkipLinks):
+ * a page with main#main has a skip link whose href is its own base-relative path
+ * followed by #main.
+ * @param {string} html
+ * @param {string} file The document's path below the browser directory, as en/components/button/index.html.
+ */
+export function checkSkipLink(html, file) {
+  if (!/<main\b[^>]*\sid="main"/.test(html)) return [];
+  const link = /<a\b[^>]*\sclass="(?:[^"]*\s)?hw-skip-link(?:\s[^"]*)?"[^>]*>/.exec(html)?.[0];
+  if (!link) return ["main#main without a skip link"];
+  const href = /\shref="([^"]*)"/.exec(link)?.[1] ?? null;
+  const expected = `${file.replace(/index\.html$/, "")}#main`;
+  return href === expected ? [] : [`skip link href is ${href}, expected ${expected}`];
+}
+
+/**
  * With siteOrigin, sitemap.xml is verified too (sitemap.mjs, checkSitemap).
  * @param {{ browserDir: string, basePath: string, preview: boolean, features: object[], manifest: object | null, prerenderedRoutesFile?: string, siteOrigin?: string }} options
  * @returns {{ documents: number, pages: number }}
@@ -100,6 +117,7 @@ export function verifyRoutes({ browserDir, basePath, preview, features, manifest
       continue;
     }
     for (const p of checkPage(html, { lang: doc.lang, basePath, preview })) problems.push(`${doc.file}: ${p}`);
+    if (LANGS.some((lang) => doc.file.startsWith(`${lang}/`))) for (const p of checkSkipLink(html, doc.file)) problems.push(`${doc.file}: ${p}`);
     const refresh = /<noscript><meta http-equiv="refresh"[^>]*><\/noscript>/.test(html);
     if (doc.file === "index.html" && !refresh) problems.push("index.html: no <noscript> refresh to the default language");
     if (doc.file !== "index.html" && refresh) problems.push(`${doc.file}: <noscript> refresh outside the root document`);

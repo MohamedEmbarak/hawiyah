@@ -121,6 +121,26 @@ test.describe('motion allowed', () => {
     }
   });
 
+  test('the stage, the command cell and the install panel move on the one landing curve', async ({ page }) => {
+    await page.goto('en/');
+    await ready(page);
+    // Declared once the reader changed something: the chooser's listings and its command.
+    await choose(page.locator('#install').getByRole('group', { name: t.framework }), 'React');
+    const curve = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const timing = await page.evaluate(() => {
+      const style = (selector: string) => {
+        const element = document.querySelector(selector);
+        return element ? getComputedStyle(element) : null;
+      };
+      return {
+        stage: style('guide-landing-pane .stage')?.animationTimingFunction,
+        command: style('#install guide-landing-command .swap.live > .cell')?.animationTimingFunction,
+        panel: style('#install .stack.live > .cell')?.transitionTimingFunction,
+      };
+    });
+    expect(timing).toEqual({ stage: curve, command: curve, panel: `${curve}, ${curve}` });
+  });
+
   test('a container change replays only that container', async ({ page }) => {
     await page.addInitScript(() => {
       const starts: { name: string; lang: string | null }[] = [];

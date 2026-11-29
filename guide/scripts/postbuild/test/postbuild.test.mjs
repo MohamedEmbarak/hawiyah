@@ -4,8 +4,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { writeLicences } from "../licences.mjs";
-import { ROOT_NOSCRIPT, addRootNoscript, moveNotFound, removeClientShell, writePreviewFiles } from "../postbuild.mjs";
-import { checkPage, expectedDocuments, verifyRoutes } from "../verify-routes.mjs";
+import { ROOT_NOSCRIPT, addRootNoscript, moveNotFound, pagePath, removeClientShell, rewriteSkipLinks, writePreviewFiles } from "../postbuild.mjs";
+import { checkPage, checkSkipLink, expectedDocuments, verifyRoutes } from "../verify-routes.mjs";
 import { SITEMAP_FILE, routePath, sitemapXml, writeSitemap } from "../sitemap.mjs";
 
 const guideDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -62,6 +62,25 @@ describe("postbuild", () => {
     const html = readFileSync(join(dir, "index.html"), "utf8");
     expect(html.split(ROOT_NOSCRIPT)).toHaveLength(2);
     expect(html).toContain(`<script>prepaint()</script>${ROOT_NOSCRIPT}`);
+  });
+
+  it("points the skip link of every language page with main#main at the page itself, once", () => {
+    const dir = stage4aTree();
+    const shell = (lang) =>
+      doc(lang, { extra: "" }).replace("<app-root ng-version=\"22.2.3\" ngh=\"3\"></app-root>",
+        '<app-root ng-version="22.2.3" ngh="3"><header><a class="hw-skip-link" href="#main">Skip</a></header><main _ngcontent-hwg-c1="" id="main" tabindex="-1"></main></app-root>');
+    write(dir, "en/components/index.html", shell("en"));
+    write(dir, "ar/index.html", shell("ar"));
+    write(dir, "404/index.html", shell("ar"));
+    expect(rewriteSkipLinks(dir)).toBe(2);
+    expect(rewriteSkipLinks(dir)).toBe(0);
+    expect(readFileSync(join(dir, "en/components/index.html"), "utf8")).toContain('<a class="hw-skip-link" href="en/components/#main">');
+    expect(readFileSync(join(dir, "ar/index.html"), "utf8")).toContain('<a class="hw-skip-link" href="ar/#main">');
+    expect(readFileSync(join(dir, "ar/components/index.html"), "utf8")).not.toContain("hw-skip-link");
+    expect(readFileSync(join(dir, "404/index.html"), "utf8")).toContain('<a class="hw-skip-link" href="#main">');
+    write(dir, "en/components/index.html", shell("en").replace(/<header>.*<\/header>/, ""));
+    expect(() => rewriteSkipLinks(dir)).toThrow("en/components/index.html has main#main and no skip link");
+    expect(pagePath(join("en", "components", "button", "index.html"))).toBe("en/components/button/");
   });
 
   it("fails when the 404 route was not prerendered", () => {
@@ -150,6 +169,22 @@ describe("verify-routes", () => {
     expect(message).toContain("index.html: no <noscript> refresh to the default language");
     expect(message).toContain("extra.html: contains ngSkipHydration");
     expect(message).toContain("en/index.html: missing");
+  });
+
+  it("requires the skip link of a page with main#main to point at the page", () => {
+    const main = '<main id="main" tabindex="-1"></main>';
+    expect(checkSkipLink(`<a class="hw-skip-link" href="en/components/button/#main">Skip</a>${main}`, "en/components/button/index.html")).toEqual([]);
+    expect(checkSkipLink(`<a class="hw-skip-link" href="#main">Skip</a>${main}`, "en/index.html")).toEqual(["skip link href is #main, expected en/#main"]);
+    expect(checkSkipLink(main, "ar/index.html")).toEqual(["main#main without a skip link"]);
+    expect(checkSkipLink('<a class="hw-skip-link" href="#main">Skip</a>', "ar/index.html")).toEqual([]);
+    const dir = stage4aTree();
+    moveNotFound(dir);
+    removeClientShell(dir);
+    addRootNoscript(dir);
+    write(dir, "en/components/index.html", doc("en", { extra: "" }).replace("</app-root>", `<a class="hw-skip-link" href="#main">Skip</a>${main}</app-root>`));
+    expect(() => verifyRoutes({ browserDir: dir, basePath: "/hawiyah/", preview: false, features: catalogueOnly, manifest: null })).toThrow(
+      "en/components/index.html: skip link href is #main, expected en/components/#main",
+    );
   });
 
   it("requires the robots meta in preview builds only", () => {
