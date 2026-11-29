@@ -61,7 +61,7 @@ describe('landing texts', () => {
     const all = paths(landingTexts.en as unknown as Tree).map((path) => sample(leaf(landingTexts.en as unknown as Tree, path)));
     for (const text of all) {
       expect(/certified|accredited|endorsed/i.test(text), text).toBe(false);
-      expect(/official/i.test(text.replace('Is Hawiyah an official DGA product?', '').replace('not an official DGA product', '')), text).toBe(false);
+      expect(/official/i.test(text.replace('not an official DGA product', '')), text).toBe(false);
     }
   });
 

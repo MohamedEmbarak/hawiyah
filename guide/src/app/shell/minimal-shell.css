@@ -11,12 +11,6 @@
   padding-inline: var(--hw-space-4);
 }
 
-.attribution {
-  display: flex;
-  align-items: center;
-  gap: var(--hw-space-2);
-}
-
 .lines {
   display: flex;
   flex-direction: column;
@@ -27,26 +21,22 @@
   margin-block: 0;
 }
 
-.nic-logo {
-  display: block;
-  flex: none;
+/*
+ * The two lines are translations of each other, so they show the same form. Each form
+ * that is tested for fit (attribution-line.css) holds its text and, in the same grid
+ * cell, the other language's text, hidden: the form is as wide as the wider of the
+ * two, so it fits in one line only when it fits in the other.
+ */
+.pair {
+  display: grid;
 }
 
-:host-context([data-hw-mode='dark']) .nic-logo {
-  filter: brightness(0) invert(1);
+.pair > * {
+  grid-area: 1 / 1;
 }
 
-/* Forced colours: the artwork follows the system colour scheme, not the stored mode. */
-@media (forced-colors: active) and (prefers-color-scheme: light) {
-  :host-context([data-hw-mode]) .nic-logo {
-    filter: none;
-  }
-}
-
-@media (forced-colors: active) and (prefers-color-scheme: dark) {
-  :host-context([data-hw-mode]) .nic-logo {
-    filter: brightness(0) invert(1);
-  }
+.twin {
+  visibility: hidden;
 }
 
 main {

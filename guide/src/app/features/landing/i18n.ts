@@ -123,14 +123,24 @@ export interface LandingTexts {
   };
 }
 
-const EN_PHRASES = ['Hawiyah is a UI component library', 'built to comply with', 'the DGA Platforms Code.'] as const;
-const AR_PHRASES = ['هوية مكتبة مكوّنات واجهات مبنية للامتثال', 'لكود المنصات الصادر عن', 'هيئة الحكومة الرقمية.'] as const;
+/** The lead statements: the first sentence of the English compliance sentence and the first clause of the Arabic one, never reworded. */
+const EN_LEAD = `${compliance.en.split('. ')[0]}.`;
+const AR_LEAD = `${compliance.ar.split('،')[0]}.`;
+
+/** The statement in phrases that break only between each other: words 0-5, 6-9 and 10 on, in both languages. */
+function phrasesOf(statement: string): readonly string[] {
+  const words = statement.split(' ');
+  return [words.slice(0, 6), words.slice(6, 10), words.slice(10)].map((part) => part.join(' '));
+}
+
+const EN_PHRASES = phrasesOf(EN_LEAD);
+const AR_PHRASES = phrasesOf(AR_LEAD);
 
 export const landingTexts: Texts<LandingTexts> = {
   en: {
-    documentTitle: 'Hawiyah · UI components built to comply with the DGA Platforms Code',
+    documentTitle: `Hawiyah · UI components ${EN_PHRASES.slice(1).join(' ').slice(0, -1)}`,
     description: (n) =>
-      `Hawiyah is a UI component library built to comply with the DGA Platforms Code, with ${n} components for JavaScript, React, Vue and Angular in Arabic and English.`,
+      `${EN_LEAD.slice(0, -1)}, with ${n} components for JavaScript, React, Vue and Angular in Arabic and English.`,
     lead: {
       statement: EN_PHRASES.join(' '),
       phrases: EN_PHRASES,
@@ -237,8 +247,8 @@ export const landingTexts: Texts<LandingTexts> = {
       heading: 'Questions',
       items: (pin) => [
         {
-          q: 'Is Hawiyah an official DGA product?',
-          a: 'No. Hawiyah is built to comply with the DGA Platforms Code. It is not an official DGA product and holds no certification. Compliance is documented requirement by requirement, with test evidence and open items.',
+          q: 'Is Hawiyah a DGA product?',
+          a: `No. ${compliance.en} Compliance is documented requirement by requirement, with test evidence and open items.`,
         },
         {
           q: 'Which frameworks does Hawiyah support?',
@@ -269,9 +279,9 @@ export const landingTexts: Texts<LandingTexts> = {
     },
   },
   ar: {
-    documentTitle: 'هوية · مكتبة مكوّنات واجهات مبنية للامتثال لكود المنصات',
+    documentTitle: `هوية · ${AR_LEAD.split(' ').slice(1, 8).join(' ')}`,
     description: (n) =>
-      `هوية مكتبة مكوّنات واجهات مبنية للامتثال لكود المنصات الصادر عن هيئة الحكومة الرقمية، تضم ${n} مكوّنًا لـ JavaScript وReact وVue وAngular بالعربية والإنجليزية.`,
+      `${AR_LEAD.slice(0, -1)}، تضم ${n} مكوّنًا لـ JavaScript وReact وVue وAngular بالعربية والإنجليزية.`,
     lead: {
       statement: AR_PHRASES.join(' '),
       phrases: AR_PHRASES,
@@ -379,7 +389,7 @@ export const landingTexts: Texts<LandingTexts> = {
       items: (pin) => [
         {
           q: 'هل هوية منتج رسمي لهيئة الحكومة الرقمية؟',
-          a: 'لا. هوية مبنية للامتثال لكود المنصات، وليست منتجًا رسميًا للهيئة، ولا تحمل أي شهادة اعتماد. ويُوثَّق الامتثال لكل متطلب على حدة، مع أدلة الاختبار والبنود المفتوحة.',
+          a: `لا. ${compliance.ar} ويُوثَّق الامتثال لكل متطلب على حدة، مع أدلة الاختبار والبنود المفتوحة.`,
         },
         {
           q: 'ما أطر العمل التي تدعمها هوية؟',
