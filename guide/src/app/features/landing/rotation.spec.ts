@@ -136,7 +136,7 @@ describe('lead rotation', () => {
     expect(state.shown()).toBe('vanilla');
   });
 
-  it('pauses and resumes with the button; the period starts again on resume', () => {
+  it('pauses and resumes with the button; the step continues for the time it had left', () => {
     const { state, rotation } = running();
     vi.advanceTimersByTime(ROTATION_PERIOD - 100);
     rotation.toggle();
@@ -144,19 +144,78 @@ describe('lead rotation', () => {
     expect(state.rotation()).toBe('paused');
     expect(state.rotationControl()).toBe(true);
     expect(rotation.pending).toBe(false);
+    expect(rotation.progress()).toEqual({ run: 1, from: 0, running: false });
     vi.advanceTimersByTime(ROTATION_PERIOD * 5);
     expect(state.shown()).toBe(DEFAULT_FRAMEWORK);
     rotation.toggle();
     TestBed.tick();
     expect(state.rotation()).toBe('running');
-    vi.advanceTimersByTime(ROTATION_PERIOD - 1);
+    // The indicator continues from the time already spent, as the timer does.
+    expect(rotation.progress()).toEqual({ run: 2, from: ROTATION_PERIOD - 100, running: true });
+    vi.advanceTimersByTime(99);
     expect(state.shown()).toBe(DEFAULT_FRAMEWORK);
     vi.advanceTimersByTime(1);
     expect(state.shown()).toBe('vanilla');
+    // The next step starts from zero.
+    expect(rotation.progress()).toEqual({ run: 3, from: 0, running: true });
+  });
+
+  it('reports the progress of each step: from zero at each step, still while held, gone after the round', () => {
+    const { state, rotation } = setup();
+    rotation.attach(view.block);
+    TestBed.tick();
+    // Before the round and in the server render: no indicator.
+    expect(rotation.progress()).toBeNull();
+    view.intersect(1);
+    TestBed.tick();
+    expect(rotation.progress()).toEqual({ run: 1, from: 0, running: true });
+    vi.advanceTimersByTime(1000);
+    rotation.hold('pointer', true);
+    expect(rotation.progress()).toEqual({ run: 1, from: 0, running: false });
+    vi.advanceTimersByTime(ROTATION_PERIOD * 2);
+    rotation.hold('focus', true);
+    rotation.hold('pointer', false);
+    expect(rotation.progress()).toEqual({ run: 1, from: 0, running: false });
+    rotation.hold('focus', false);
+    expect(rotation.progress()).toEqual({ run: 2, from: 1000, running: true });
+    // Out of view and a hidden document hold it the same way.
+    vi.advanceTimersByTime(500);
+    view.intersect(0.2);
+    expect(rotation.progress()).toEqual({ run: 2, from: 1000, running: false });
+    view.intersect(1);
+    expect(rotation.progress()).toEqual({ run: 3, from: 1500, running: true });
+    vi.advanceTimersByTime(500);
+    view.setVisibility('hidden');
+    expect(rotation.progress()?.running).toBe(false);
+    view.setVisibility('visible');
+    expect(rotation.progress()).toEqual({ run: 4, from: 2000, running: true });
+    vi.advanceTimersByTime(ROTATION_PERIOD - 2000 - 1);
+    expect(state.shown()).toBe(DEFAULT_FRAMEWORK);
+    vi.advanceTimersByTime(1);
+    TestBed.tick();
+    expect(state.shown()).toBe('vanilla');
+    expect(rotation.progress()).toEqual({ run: 5, from: 0, running: true });
+    for (let i = 1; i < INSTALL.frameworks.length; i += 1) step();
+    expect(state.rotation()).toBe('done');
+    expect(rotation.progress()).toBeNull();
+  });
+
+  it('a round that starts while held shows the indicator at zero, standing still', () => {
+    const { state, rotation } = setup();
+    rotation.attach(view.block);
+    rotation.hold('pointer', true);
+    view.intersect(1);
+    TestBed.tick();
+    expect(state.rotation()).toBe('running');
+    expect(rotation.pending).toBe(false);
+    expect(rotation.progress()).toEqual({ run: 1, from: 0, running: false });
+    rotation.hold('pointer', false);
+    expect(rotation.progress()).toEqual({ run: 2, from: 0, running: true });
   });
 
   it('holds while the pointer or the focus is inside the block and continues after', () => {
     const { state, rotation } = running();
+    vi.advanceTimersByTime(ROTATION_PERIOD - 10);
     rotation.hold('pointer', true);
     vi.advanceTimersByTime(ROTATION_PERIOD * 3);
     expect(state.shown()).toBe(DEFAULT_FRAMEWORK);
@@ -166,7 +225,10 @@ describe('lead rotation', () => {
     expect(state.shown()).toBe(DEFAULT_FRAMEWORK);
     rotation.hold('focus', false);
     expect(state.rotation()).toBe('running');
-    step();
+    // The step continues for the 10 ms it had left.
+    vi.advanceTimersByTime(9);
+    expect(state.shown()).toBe(DEFAULT_FRAMEWORK);
+    vi.advanceTimersByTime(1);
     expect(state.shown()).toBe('vanilla');
   });
 
@@ -186,6 +248,7 @@ describe('lead rotation', () => {
       expect(state.rotation()).toBe('stopped');
       expect(state.rotationControl()).toBe(false);
       expect(rotation.pending).toBe(false);
+      expect(rotation.progress()).toBeNull();
       const shown = state.shown();
       rotation.toggle();
       rotation.hold('pointer', true);

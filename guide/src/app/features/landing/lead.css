@@ -38,29 +38,87 @@
 
 .install {
   display: grid;
-  gap: var(--hw-space-3);
+  gap: var(--hw-space-4);
   min-inline-size: 0;
 }
 
-/* The selector, the pause button and the listing. */
+/* The selector with the timing of the rotation, and the listing. */
 .rotator {
   display: grid;
-  gap: var(--hw-space-3);
+  gap: var(--hw-space-4);
   min-inline-size: 0;
 }
 
-/* The selector wraps inside itself; the pause button keeps its place at the end. */
+/* The selector first; the timing beside it when it has room, otherwise on a row of
+   its own below it, always ending at the end edge of the listing. */
 .bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--hw-space-2) var(--hw-space-3);
+  gap: var(--hw-space-3);
   min-inline-size: 0;
 }
 
-/* The pause button's slot (a guide wrapper): outside the round the button keeps its
-   space, so nothing moves when it goes. */
+/* The DGA profile gives the segment group an inline padding of one space-2 and no
+   visible frame, so the first and the last segment are the visible edges. The guide
+   wrapper takes that padding back on both sides, so the segments start at the start
+   edge of the listing and, when the group takes the full width (narrow screens), end
+   at its end edge. */
+.choice {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  margin-inline: calc(-1 * var(--hw-space-2));
+}
+
+/* Up to 576px (the breakpoint of the package's segment group) the group takes the
+   full width of its parent: the wrapper takes the full row, its padding included. */
+@media (max-width: 576px) {
+  .choice {
+    flex: 1 1 100%;
+  }
+}
+
+/* The progress line and the pause button: beside the selector while at least 12rem
+   remain, otherwise a full row below it. */
+.timing {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: var(--hw-space-3);
+  min-inline-size: 0;
+}
+
+/* The progress of the current step (aria-hidden): a thin line that fills from the
+   inline start over the period of a step (lead.ts animates the fill). The pause
+   button is the control; the line only shows the time. */
+.progress {
+  display: block;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: calc(var(--hw-space-1) / 2);
+  border-radius: var(--hw-radius-full);
+  background: var(--hw-color-border);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  inline-size: 0;
+  block-size: 100%;
+  background: var(--hw-color-segment-selected);
+}
+
+/* Outside the round the line and the pause button keep their space while they are
+   not shown, so nothing moves when they go. */
+.progress.off {
+  visibility: hidden;
+}
+
+/* The pause button's slot (a guide wrapper). */
+.pause {
+  flex: none;
+}
+
 .pause.off {
   visibility: hidden;
 }
@@ -112,9 +170,9 @@
   }
 }
 
-/* No rotation, so no pause button. */
+/* No rotation, so no progress line and no pause button. */
 @media (prefers-reduced-motion: reduce) {
-  .pause {
+  .timing {
     display: none;
   }
 }
@@ -130,15 +188,22 @@
   margin-block: 0;
 }
 
-/* From 48em the two statements face each other across a spine, and the install block
-   spans the three columns below them. Below 48em the children stack in DOM order. */
+/* From 48em the two statements face each other across a spine. The install block
+   stands in the page-language column below the statement, subheadline and primary
+   action, on their start edge; the spine and the other-language statement span both
+   rows (the second row takes any height the other statement adds, so the space
+   below the primary action stays the row gap). Below 48em the children stack in
+   DOM order. Up to 64em the columns are
+   narrow, so the gap around the spine is smaller and the four segments of the
+   selector keep one row. */
 @media (min-width: 48em) {
   .lead {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     grid-template-areas:
       'say spine other'
-      'install install install';
-    column-gap: var(--hw-space-8);
+      'install spine other';
+    column-gap: var(--hw-space-4);
   }
 
   .say:first-child {
@@ -156,11 +221,13 @@
 
   .install {
     grid-area: install;
-    justify-self: center;
-    inline-size: min(100%, 40rem);
+    align-content: start;
+    max-inline-size: 42.5rem;
   }
+}
 
-  .notes {
-    justify-content: center;
+@media (min-width: 64em) {
+  .lead {
+    column-gap: var(--hw-space-8);
   }
 }

@@ -6,14 +6,16 @@
   min-inline-size: 0;
 }
 
-/* The listing and the reserved height share one cell, so the height never changes. */
+/* The listing, the reserved height and the fading copy share one cell, so the height
+   never changes and the copy lies exactly over the listing. */
 .swap {
   display: grid;
   min-inline-size: 0;
 }
 
 .cell,
-.reserve {
+.reserve,
+.ghost {
   grid-area: 1 / 1;
   min-inline-size: 0;
 }
@@ -23,26 +25,31 @@
   visibility: hidden;
 }
 
-/* A change of the command fades the listing in again; the two names alternate so
-   that each change restarts the animation. */
+/* The copy of the previous command: above the listing (later in the cell), never a
+   pointer target and never part of a selection. */
+.ghost {
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The copy fades out over the listing, which stays fully opaque: only the text
+   changes visibly, as title bar and copy button are the same in both. */
 @media (prefers-reduced-motion: no-preference) {
-  .live .cell[data-step='odd'] {
-    animation: command-fade-in-odd var(--hw-duration-normal) var(--guide-ease);
-  }
-
-  .live .cell[data-step='even'] {
-    animation: command-fade-in-even var(--hw-duration-normal) var(--guide-ease);
+  .ghost {
+    animation: command-ghost-out var(--hw-duration-normal) var(--guide-ease) forwards;
   }
 }
 
-@keyframes command-fade-in-odd {
-  from {
-    opacity: 0;
+/* Under reduced motion no copy is made; should one exist when the preference
+   changes, it is not shown. */
+@media (prefers-reduced-motion: reduce) {
+  .ghost {
+    display: none;
   }
 }
 
-@keyframes command-fade-in-even {
-  from {
+@keyframes command-ghost-out {
+  to {
     opacity: 0;
   }
 }

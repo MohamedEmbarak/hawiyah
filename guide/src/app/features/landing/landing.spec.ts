@@ -1,8 +1,11 @@
 import { shellTexts } from '../../i18n/shell';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { CodeBlockIds } from '../../content/code-block';
 import { ModeService } from '../../core/mode';
 import { ARABIC_SCRIPT } from '../../i18n/text';
+import { LandingCommand } from './command';
 import { feature } from './feature';
 import { landingTexts } from './i18n';
 import { formatPaneDate, otherCalendarHint, paneLocale } from './pane';
@@ -209,5 +212,93 @@ describe('containers', () => {
     expect(otherCalendarHint('2026-12-20', 'en', 'gregory')).toMatch(/^Umm al-Qura: ⁨.*1448.*⁩$/);
     expect(otherCalendarHint('2026-12-20', 'ar', 'islamic-umalqura')).toMatch(/^بالتقويم الميلادي: ⁨/);
     expect(otherCalendarHint('', 'en', 'gregory')).toBe('No date selected');
+  });
+});
+
+@Component({
+  selector: 'guide-test-command-host',
+  imports: [LandingCommand],
+  template: `<guide-landing-command [text]="text()" [title]="'Terminal'" [live]="live()" />`,
+})
+class CommandHost {
+  readonly text = signal('npm install a');
+  readonly live = signal(false);
+}
+
+describe('landing command', () => {
+  const original = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+  /** The reader's motion preference, as window.matchMedia reports it. */
+  const setMotion = (allowed: boolean) => {
+    const matchMedia = (query: string) =>
+      ({ matches: allowed === query.includes('no-preference'), media: query, addEventListener: () => undefined, removeEventListener: () => undefined }) as unknown as MediaQueryList;
+    Object.defineProperty(window, 'matchMedia', { configurable: true, writable: true, value: matchMedia });
+  };
+  const render = () => {
+    TestBed.configureTestingModule({ imports: [CommandHost], providers: [CodeBlockIds] });
+    const fixture = TestBed.createComponent(CommandHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const change = (text: string) => {
+      fixture.componentInstance.text.set(text);
+      fixture.componentInstance.live.set(true);
+      fixture.detectChanges();
+    };
+    const ghosts = () => Array.from(root.querySelectorAll<HTMLElement>('.ghost'));
+    return { fixture, root, change, ghosts };
+  };
+
+  afterEach(() => {
+    if (original) Object.defineProperty(window, 'matchMedia', original);
+    else delete (window as { matchMedia?: unknown }).matchMedia;
+    TestBed.resetTestingModule();
+  });
+
+  it('keeps one listing whose text changes, with one inert copy of the previous text above it', () => {
+    setMotion(true);
+    const { root, change, ghosts } = render();
+    const listing = root.querySelector('.cell pre');
+    expect(ghosts()).toHaveLength(0);
+    change('npm install b');
+    expect(root.querySelector('.cell pre')).toBe(listing);
+    expect(listing?.textContent).toBe('npm install b\n');
+    expect(ghosts()).toHaveLength(1);
+    const ghost = ghosts()[0]!;
+    expect(ghost.getAttribute('aria-hidden')).toBe('true');
+    expect(ghost.hasAttribute('inert')).toBe(true);
+    expect(ghost.querySelector('pre')?.textContent).toBe('npm install a\n');
+    // The copy follows the listing in the cell, so it lies above it.
+    expect(ghost.previousElementSibling?.classList.contains('cell')).toBe(true);
+    // A quick second change replaces the copy: never two.
+    change('npm install c');
+    expect(ghosts()).toHaveLength(1);
+    expect(ghosts()[0]).not.toBe(ghost);
+    expect(ghosts()[0]!.querySelector('pre')?.textContent).toBe('npm install b\n');
+  });
+
+  it('removes the copy when its fade ends, and not on an animation inside it', () => {
+    setMotion(true);
+    const { fixture, change, ghosts } = render();
+    change('npm install b');
+    const ghost = ghosts()[0]!;
+    ghost.querySelector('pre')?.dispatchEvent(new Event('animationend', { bubbles: true }));
+    fixture.detectChanges();
+    expect(ghosts()).toHaveLength(1);
+    ghost.dispatchEvent(new Event('animationend', { bubbles: true }));
+    fixture.detectChanges();
+    expect(ghosts()).toHaveLength(0);
+  });
+
+  it('makes no copy on first render, before the first change is live, or under reduced motion', () => {
+    setMotion(true);
+    const first = render();
+    first.fixture.componentInstance.text.set('npm install b');
+    first.fixture.detectChanges();
+    expect(first.ghosts()).toHaveLength(0);
+    TestBed.resetTestingModule();
+    setMotion(false);
+    const reduced = render();
+    reduced.change('npm install b');
+    expect(reduced.ghosts()).toHaveLength(0);
+    expect(reduced.root.querySelectorAll('.cell pre')).toHaveLength(1);
   });
 });

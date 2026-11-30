@@ -1,21 +1,36 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { CodeBlockComponent } from '../../content/code-block';
 import type { CodeRun } from '../../content/model';
 
+interface Listing {
+  readonly text: string;
+  readonly lines: readonly (readonly CodeRun[])[];
+}
+
+/** The copy of the previous command that fades out above the listing. */
+interface Ghost {
+  readonly id: number;
+  readonly item: Listing;
+}
+
 /**
- * An install command in the packaged code block. One listing element stays in place
- * and only its text changes, so a screen reader keeps its reading position. When the
- * command changes after the reader chose another framework or package manager, or
- * the lead rotation moved on, the listing fades in again (two keyframes that
- * alternate with each change, so every change restarts the fade). Until the first
- * change, and under reduced motion, no animation exists. With reserve, a hidden copy
- * of the longest command shares the cell, so a command that needs a scroll bar and
- * one that does not keep the same height.
+ * An install command in the packaged code block. One listing element stays in place,
+ * fully opaque, and only its text changes, so a screen reader keeps its reading
+ * position. When the command changes after the reader chose another framework or
+ * package manager, or the lead rotation moved on, a copy of the previous listing
+ * (aria-hidden, inert, never a pointer target, never selected) lies in the same grid
+ * cell above it and fades out, then goes; title bar and copy button are the same in
+ * both, so only the text dissolves. Each change replaces the copy (keyed by its id),
+ * so a quick change restarts the fade and there is never more than one copy. Until
+ * the first change, and under reduced motion, no copy exists. With reserve, a hidden
+ * copy of the longest command shares the cell, so a command that needs a scroll bar
+ * and one that does not keep the same height.
  */
 @Component({
   selector: 'guide-landing-command',
   imports: [CodeBlockComponent],
-  template: `<div class="swap" [class.live]="live()">@if (reserved(); as r) {<guide-code-block class="reserve" aria-hidden="true" inert [title]="title()" [text]="r.text" [lines]="r.lines" />}<guide-code-block class="cell" [attr.data-step]="step() % 2 === 0 ? 'even' : 'odd'" [title]="title()" [text]="item().text" [lines]="item().lines" /></div>`,
+  template: `<div class="swap">@if (reserved(); as r) {<guide-code-block class="reserve" aria-hidden="true" inert [title]="title()" [text]="r.text" [lines]="r.lines" />}<guide-code-block class="cell" [title]="title()" [text]="item().text" [lines]="item().lines" />@for (g of ghosts(); track g.id) {<guide-code-block class="ghost" aria-hidden="true" inert [title]="title()" [text]="g.item.text" [lines]="g.item.lines" (animationend)="settled($event, g.id)" (animationcancel)="settled($event, g.id)" />}</div>`,
   styleUrl: './command.css',
 })
 export class LandingCommand {
@@ -28,15 +43,43 @@ export class LandingCommand {
   /** The longest text the listing may show; its height is reserved. */
   readonly reserve = input<string | null>(null);
 
+  private readonly view = inject(DOCUMENT).defaultView;
   protected readonly item = computed(() => listing(this.text()));
-  /** Counts the changes of the command; its parity selects the keyframes of the fade. */
-  protected readonly step = linkedSignal<string, number>({ source: this.text, computation: (_text, previous) => (previous ? previous.value + 1 : 0) });
   protected readonly reserved = computed(() => {
     const text = this.reserve();
     return text ? listing(text) : null;
   });
+
+  /**
+   * The copy of the listing the command had before its last change, while it fades;
+   * null on first render, while live is false, when the text did not change, under
+   * reduced motion, and once the fade has ended. Derived in the same change detection
+   * as the new text, so the new text is never shown alone before the copy covers it.
+   */
+  private readonly ghost = linkedSignal<{ readonly item: Listing; readonly live: boolean }, Ghost | null>({
+    source: () => ({ item: this.item(), live: this.live() }),
+    computation: (now, previous) => {
+      if (!previous || !now.live || previous.source.item.text === now.item.text || !this.motionAllowed()) return null;
+      return { id: (previous.value?.id ?? 0) + 1, item: previous.source.item };
+    },
+  });
+  protected readonly ghosts = computed(() => {
+    const ghost = this.ghost();
+    return ghost ? [ghost] : [];
+  });
+
+  /** The fade of the copy ended (or was cancelled): the copy goes. */
+  protected settled(event: Event, id: number): void {
+    if (event.target !== event.currentTarget) return;
+    if (this.ghost()?.id === id) this.ghost.set(null);
+  }
+
+  private motionAllowed(): boolean {
+    const view = this.view;
+    return !!view && typeof view.matchMedia === 'function' && view.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  }
 }
 
-function listing(text: string): { readonly text: string; readonly lines: readonly (readonly CodeRun[])[] } {
+function listing(text: string): Listing {
   return { text, lines: [[{ t: text }]] };
 }
