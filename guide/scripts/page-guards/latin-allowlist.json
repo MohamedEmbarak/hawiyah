@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "text": "IBM Plex Sans Arabic",
+    "reason": "The family name of the font that --hw-font-sans names first; a proper name, written as the tokens and the font files write it.",
+    "approvedBy": "lead",
+    "pages": [
+      "ar/guides/theming/index.html"
+    ]
+  }
+]

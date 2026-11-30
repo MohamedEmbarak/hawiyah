@@ -92,6 +92,62 @@ Table: Arabic terms of the guide
 | where (a condition), with (a prop that is given) | عندما، إذا؛ عند كتابة `href` | Never حيث, which names a place, and never ومع `href` at the start of a sentence. |
 | two-way binding | ربط ثنائي الاتجاه | اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة; ثنائي الاتجاه qualifies the binding, never the value or the selection. |
 | supplied (the Platforms Code files) | المزوَّدة | ورقة أنماط كود المنصات المزوَّدة. |
+| hydration | الإماهة | With (hydration) in Latin script on its first mention in a page: بعد الإماهة (hydration); the verb is written with a noun (تُجري إماهة الناتج، ويمكن إماهة الناتج). Never الترطيب, التنشيط في المتصفح or ربط الأحداث بالترميز المعروض على الخادم. Owner to confirm (alternative: الترطيب). |
+| server rendering, server-rendered markup | العرض على الخادم؛ الترميز المعروض على الخادم | As tabs.ar.md; never العرض من جهة الخادم. The client side remains من جهة العميل. Owner to confirm. |
+| modal, modality (of a dialog) | مشروط؛ نافذة مشروطة؛ العرض المشروط | As dialog.ar.md and date-picker.ar.md: يصبح الحوار مشروطًا; the native `dialog` supplies العرض المشروط (showModal). Never الحالة المشروطة. Owner to confirm. |
+| dialog (the native element, any dialog) | مربع الحوار، مربعات الحوار | الحوار alone names the component Dialog; never الحوارات or النافذة الحوارية. Owner to confirm. |
+| directive (Angular, Vue) | الموجّه، الموجّهات | As getting-started.ar.md: الموجّه `v-model`، موجّه من موجّهات نماذج Angular. A router is أداة التوجيه. Owner to confirm. |
+| router (client-side) | أداة التوجيه | Never موجّه, which is the directive; navigation-drawer.ar.md still writes الموجّه for the router. Owner to confirm. |
+| selector (CSS, Angular) | المحدِّد، المحدِّدات | With the kasra, which keeps it apart from المحدَّد (selected): محدِّد الأصناف، محدِّد الخصائص; (selector) in Latin script on its first mention in the Angular guide. The verb for a selector that matches stays تستهدف. Owner to confirm. |
+| specificity (CSS) | درجة الخصوصية | درجة خصوصية المحدِّد؛ ذات درجة خصوصية صفرية. Owner to confirm. |
+| hook (the `data-hw` attribute, a layout hook, a framework hook) | الخطّاف، الخطّافات | One word, as the English pages use one: الخطّاف `data-hw`، خطّاف للتخطيط، خطّاف المعرّفات في React، خطّاف الإزالة، خطّاف الإتلاف. Never نقطة ربط. Owner to confirm (alternative for the attribute: خاصية الربط). |
+| mapping (to the Platforms Code) | الربط؛ يربط ... بـ | As the Platforms Code reference section of every component page (مصادر ربط الزر بكود المنصات، درجة الثقة في كل ربط). Never المقابلة or جدول التقابل; المطابقة reads as conformance. Owner to confirm. |
+| release (a registration, a listener) | التحرير؛ يحرّر؛ دالة التحرير | A release of the packages is الإصدار (بوابة الإصدار). Owner to confirm. |
+| peer dependency | الاعتمادية النظيرة، الاعتماديات النظيرة | As the table of getting-started.ar.md. Owner to confirm. |
+| enhance, enhancement (vanilla) | يرقّي، الترقية | As getting-started.ar.md. The component pages write تهيّئ الدالة `createAccordion(root, options)` for the same English verb; a later pass aligns them. Owner to confirm. |
+| destroy (a controller, an Angular component) | يُتلف، الإتلاف؛ تابع الإتلاف | Owner to confirm. |
+| mount, unmount | التركيب؛ يُركَّب، إلغاء التركيب؛ يُلغى تركيب المكوّن | As getting-started.ar.md (لا يُركَّب متحكم vanilla في أشجارها). A sentence about mounting names the tree (في شجرة React). Owner to confirm. |
+| composition, compose (of published parts) | التركيب؛ تركيب الأجزاء المنشورة؛ التراكيب | Shares its word with mount; the guide names the object (تركيب الأجزاء, تركيب متحكم في شجرة). Owner to confirm (alternative for composition: التأليف بين الأجزاء). |
+| override (a token, a custom property) | إعادة التعريف؛ يعيد تعريف؛ قيم إعادة التعريف | As the heading إعادة تعريف الرموز. Never يستبدل قيمة, قيم بديلة, تجاوز or التعديلات for an override. Owner to confirm. |
+| viewport | نافذة العرض | As most layout component pages; never إطار العرض (a frame is الإطار) or منفذ العرض (المنفذ is the Vue slot). columns.ar.md, grid.ar.md and inline.ar.md still write إطار العرض. Owner to confirm. |
+| padding | الحشوة | As the layout component pages; never الحشو. Owner to confirm. |
+| gap (of a layout) | الفجوة | As sidebar.ar.md; never المسافة الفاصلة. Owner to confirm. |
+| cross axis, main axis | المحور المتقاطع، المحور الرئيسي | As center.ar.md, stack.ar.md and sidebar.ar.md; inline.ar.md still writes المحور المتعامد. Owner to confirm. |
+| breakpoint | نقطة التحوّل، نقاط التحوّل | As sidebar.ar.md and portal-header.ar.md; never نقطة التوقف. Owner to confirm. |
+| layout primitive, primitive | عنصر التخطيط الأساسي، عناصر التخطيط الأساسية؛ العنصر الأساسي | As the layout component pages; never مكوّنات التخطيط الأولية or العنصر الأولي. Owner to confirm. |
+| design token, semantic token | رمز التصميم، رموز التصميم؛ رموز التصميم الدلالية | As getting-started.ar.md; الرموز الدلالية after a first mention, as stack.ar.md. Owner to confirm. |
+| CSS custom property | خاصية CSS المخصّصة، خصائص CSS المخصّصة | Follows the frozen row CSS property; الخاصية المخصّصة after a first mention. Owner to confirm. |
+| forced colours (mode) | وضع الألوان القسرية | As the component pages; (forced-colors) in Latin script where a page names the media feature. Never الألوان المفروضة. Owner to confirm. |
+| fragment (of a URL), fragment link | معرّف الجزء؛ رابط بمعرّف الجزء | A bare fragment link: رابط يتكوّن من معرّف الجزء وحده. Never جزء المعرّف. Owner to confirm. |
+| bubbling (event) | حدث ينتشر إلى العناصر الأعلى | Never ينتشر صعودًا. Owner to confirm. |
+| ancestor (element) | عنصر سلف | العناصر الأعلى names the path of a bubbling event, not an ancestor. Owner to confirm. |
+| idempotent | لا يتغيّر أثره بتكرار استدعائه | A paraphrase; no single term. Owner to confirm. |
+| kebab-case | بأحرف صغيرة تفصل بين كلماته شرطات | As the component pages; PascalCase stays in Latin script. Owner to confirm. |
+| value control (Hawiyah) | مكوّن التحكم بالقيمة؛ مكوّن التحكم بالقيمة من هوية | As field.ar.md; never عنصر التحكم في القيمة. عنصر التحكم alone is the native control. Owner to confirm. |
+| composite control | عنصر التحكم المركّب | Owner to confirm. |
+| helper (of `@hawiyah/core`) | الدالة المساعدة، الدوال المساعدة | Never الأداة المساعدة. Owner to confirm. |
+| field of a class (Angular) | متغيّر في مكوّن التطبيق | Not حقل, which is the form field. Owner to confirm. |
+| dismiss | الإغلاق؛ يُغلق؛ زر الإغلاق | As alert.ar.md; never الصرف. Owner to confirm. |
+| compile, compilation | التصريف؛ يُصرَّف؛ المصرِّف | Not الترجمة البرمجية, which a reader takes for the translations that the packages never ship. Owner to confirm. |
+| catalogue entry, evidence entry, changelog entry | بند الفهرس؛ بند الأدلة؛ المدخل، المداخل | Never قيد for a catalogue entry. Owner to confirm. |
+| brand | العلامة التجارية | ألوان العلامة التجارية. العلامة alone is the brand mark of the portal header (portal-header.ar.md) or the required marker. Owner to confirm. |
+| companion colours (of a brand colour) | الألوان المرافقة | Never الألوان المصاحبة. Owner to confirm. |
+| profile (the dga profile, a density profile) | الملف التعريفي | الملف alone is a file: الملف التعريفي dga، ملف تعريفي صريح. Owner to confirm. |
+| foundation (of the tokens) | الأساس | أساس dga؛ ملف مرجع الأساس. The Figma file keeps its name, Foundations. Owner to confirm. |
+| hash (SHA-256) | البصمة، البصمات | Never قيم التجزئة. Owner to confirm. |
+| oracle (of a check) | مرجع التحقق | مرجع تحقق من نوع SHA-256؛ ضابط سلبي، أي مرجع تحقق خاطئ عمدًا. Owner to confirm. |
+| density values | الكثافة comfortable، الكثافة compact، الكثافة mobile | The value in Latin script, as the variant names; never الكثافة المضغوطة or كثافة الأجهزة المحمولة. Owner to confirm. |
+| pinned (a version, the Umm al-Qura table) | الإصدار المقيَّد؛ الجدول المثبَّت | الإصدار المقيَّد as getting-started.ar.md; the table and the HijriDate converter المثبَّت as calendar.ar.md. Owner to confirm. |
+| method, handler, ref | التابع، التوابع؛ المعالج، المعالجات؛ المرجع | (ref) in Latin script on the first mention of the React ref in a page. Owner to confirm. |
+| form model (Angular) | نموذج البيانات | النموذج remains the HTML form. Owner to confirm. |
+| scoped slot (Vue) | المنفذ ذو النطاق، المنافذ ذات النطاق | Follows the frozen row slot. Owner to confirm. |
+| standalone (Angular component or directive) | مستقل؛ مكوّن مستقل (standalone) | As getting-started.ar.md (الموجّهات المستقلة). Owner to confirm. |
+| alignment (with the Platforms Code), adaptation | المواءمة؛ التكييف، التكييفات | سجل المواءمة for docs/alignment.md; التكييف as the component pages. Owner to confirm. |
+| statuses of `components.json` | مخطَّط، مبني، مُتحقَّق منه | Owner to confirm. |
+| trigger (of a menu or a popover) | زر الفتح | As menu.ar.md and popover.ar.md. Owner to confirm. |
+| live region | المنطقة الحيّة، المناطق الحيّة | As toast-region.ar.md. Owner to confirm. |
+| bundler | أداة التجميع | As getting-started.ar.md. Owner to confirm. |
+| Gregorian, Hijri | ميلادي، هجري؛ التقويم الميلادي، تقويم أم القرى | As calendar.ar.md; هـ and م after a date in a table cell. Owner to confirm. |
 
 The rows from assistive technology to supplied are the reviewer's preferred forms
 from the review of the first two Arabic pages, adopted by the owner; one reading
@@ -99,6 +155,10 @@ by a native reader corrects them in one pass where it finds otherwise.
 
 The API terms from slot to type, the three terms for an HTML attribute, a prop
 and a CSS property, and the keyboard table caption are frozen for milestone 5.
+
+The rows from hydration to Gregorian, Hijri are the lead's harmonisation of the
+eleven guides of the first wave after launch (vanilla to alignment); each names
+the forms it replaces and stays open until the owner confirms it.
 
 ## Category labels
 
