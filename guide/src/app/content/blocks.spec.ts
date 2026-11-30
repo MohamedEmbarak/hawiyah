@@ -176,6 +176,14 @@ describe('BlocksContent', () => {
     const titles = Array.from(root.querySelectorAll('.hw-code-block-title')).map((title) => title.textContent);
     expect(titles).toContain('setup.ts');
     expect(titles).toContain('Code listing');
+    // A title written in the page source names code: English, not translated. The fallback is in the page language.
+    const bdis = Array.from(root.querySelectorAll('.hw-code-block-title bdi'));
+    const named = bdis.find((bdi) => bdi.textContent === 'setup.ts');
+    expect(named?.getAttribute('lang')).toBe('en');
+    expect(named?.getAttribute('translate')).toBe('no');
+    const fallback = bdis.find((bdi) => bdi.textContent === 'Code listing');
+    expect(fallback?.hasAttribute('lang')).toBe(false);
+    expect(fallback?.hasAttribute('translate')).toBe(false);
     const ids = Array.from(root.querySelectorAll('.hw-code-block-title')).map((title) => title.id);
     expect(new Set(ids).size).toBe(ids.length);
     const first = pres[0];

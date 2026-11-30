@@ -14,7 +14,7 @@
     {
       "kind": "html-attribute",
       "specification": "https://html.spec.whatwg.org/multipage/indices.html#attributes-3",
-      "names": ["accept", "autocomplete", "checked", "class", "dir", "disabled", "for", "form", "hidden", "href", "id", "inert", "lang", "max", "maxlength", "min", "minlength", "multiple", "name", "open", "pattern", "placeholder", "readonly", "required", "role", "step", "tabindex", "title", "type", "value"],
+      "names": ["accept", "autocomplete", "checked", "class", "dir", "disabled", "for", "form", "hidden", "href", "id", "inert", "lang", "max", "maxlength", "min", "minlength", "multiple", "name", "open", "pattern", "placeholder", "readonly", "required", "role", "step", "tabindex", "title", "type", "value", "enterkeyhint", "autocapitalize", "spellcheck", "list"],
       "values": {
         "type": ["button", "submit", "reset", "text", "email", "number", "password", "search", "tel", "url", "checkbox", "radio", "file", "date"],
         "dir": ["ltr", "rtl", "auto"]
@@ -71,6 +71,71 @@
       "kind": "vue-template",
       "specification": "https://vuejs.org/api/built-in-directives.html",
       "names": ["v-model", "v-if", "v-for", "v-bind", "v-on", "v-slot"]
+    },
+    {
+      "kind": "dom-event",
+      "specification": "https://html.spec.whatwg.org/multipage/indices.html#events-2",
+      "names": ["invalid", "reset"]
+    },
+    {
+      "kind": "dom-event",
+      "specification": "https://w3c.github.io/uievents/#event-type-blur",
+      "names": ["blur"]
+    },
+    {
+      "kind": "dom-member",
+      "specification": "https://dom.spec.whatwg.org/#dom-event-preventdefault",
+      "names": ["preventDefault"]
+    },
+    {
+      "kind": "dom-member",
+      "specification": "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#dom-cva-setcustomvalidity",
+      "names": ["setCustomValidity"]
+    },
+    {
+      "kind": "dom-member",
+      "specification": "https://html.spec.whatwg.org/multipage/system-state.html#the-navigator-object",
+      "names": ["navigator"]
+    },
+    {
+      "kind": "dom-member",
+      "specification": "https://console.spec.whatwg.org/#warn",
+      "names": ["console", "warn"]
+    },
+    {
+      "kind": "angular-template",
+      "specification": "https://angular.dev/api/core/Component#imports",
+      "names": ["imports"]
+    },
+    {
+      "kind": "angular-template",
+      "specification": "https://angular.dev/api/forms/NgModel",
+      "names": ["ngModel"]
+    },
+    {
+      "kind": "angular-template",
+      "specification": "https://angular.dev/api/forms/FormControlDirective",
+      "names": ["formControl"]
+    },
+    {
+      "kind": "angular-template",
+      "specification": "https://angular.dev/api/forms/FormControlName",
+      "names": ["formControlName"]
+    },
+    {
+      "kind": "angular-template",
+      "specification": "https://angular.dev/api/forms/NgForm#resetForm",
+      "names": ["resetForm"]
+    },
+    {
+      "kind": "angular-template",
+      "specification": "https://angular.dev/api/platform-browser/provideClientHydration",
+      "names": ["provideClientHydration"]
+    },
+    {
+      "kind": "angular-template",
+      "specification": "https://github.com/angular/angular/blob/main/packages/core/src/util/ng_dev_mode.ts",
+      "names": ["ngDevMode"]
     }
   ]
 }

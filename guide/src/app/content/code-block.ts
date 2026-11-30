@@ -52,12 +52,18 @@ export function trimTrailingLines(lines: readonly (readonly CodeRun[])[]): reado
 @Component({
   selector: 'guide-code-block',
   imports: [HwCopyButtonComponent],
-  template: `<figure class="hw-code-block"><figcaption class="hw-code-block-header"><span class="hw-code-block-title" [id]="titleId"><bdi dir="ltr">{{ title() }}</bdi></span><div class="hw-code-block-actions"><span class="copy"><hw-copy-button [text]="text()" [label]="t().copyCode" [copiedMessage]="t().copied" [failedMessage]="t().copyFailed" /></span></div></figcaption><pre class="hw-code-block-content" dir="ltr" translate="no" tabindex="0" role="group" [attr.aria-labelledby]="titleId"><code>@for (line of shown(); track $index) {@for (run of line; track $index) {@if (run.r) {<span [class]="tokenClass(run.r)">{{ run.t }}</span>} @else if (isBlank(run.t)) {{{ run.t }}} @else {<span class="run">{{ run.t }}</span>}}{{ newline }}}</code></pre></figure>`,
+  template: `<figure class="hw-code-block"><figcaption class="hw-code-block-header"><span class="hw-code-block-title" [id]="titleId"><bdi dir="ltr" [attr.lang]="titleLang()" [attr.translate]="titleLang() ? 'no' : null">{{ title() }}</bdi></span><div class="hw-code-block-actions"><span class="copy"><hw-copy-button [text]="text()" [label]="t().copyCode" [copiedMessage]="t().copied" [failedMessage]="t().copyFailed" /></span></div></figcaption><pre class="hw-code-block-content" dir="ltr" translate="no" tabindex="0" role="group" [attr.aria-labelledby]="titleId"><code>@for (line of shown(); track $index) {@for (run of line; track $index) {@if (run.r) {<span [class]="tokenClass(run.r)">{{ run.t }}</span>} @else if (isBlank(run.t)) {{{ run.t }}} @else {<span class="run">{{ run.t }}</span>}}{{ newline }}}</code></pre></figure>`,
   styleUrl: './code-block.css',
 })
 export class CodeBlockComponent {
   /** The visible title: a file name or a language name; callers pass the 'Code listing' text when there is none. */
   readonly title = input.required<string>();
+  /**
+   * The language of a title that names code, a file name or a language name written in
+   * the page source: 'en', so an Arabic page reads it as Latin text and does not translate
+   * it. Null for the 'Code listing' text, which is in the page language.
+   */
+  readonly titleLang = input<string | null>(null);
   /** The text the copy button copies. */
   readonly text = input.required<string>();
   readonly lines = input.required<readonly (readonly CodeRun[])[]>();

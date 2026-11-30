@@ -969,8 +969,8 @@ built type declarations of each package.
 - `.hw-code` sets `overflow-wrap: anywhere`, so inside a cell of an
   auto-layout `.hw-table` a value breaks into fragments (`data-|varian|t`,
   `'prima|ry'` at 390 px).
-- The PortalHeader skip link and the ContentNavigation links are rendered as a
-  bare `#id`; before hydration and without script, under a `<base href>` they
+- The AppShell, PortalHeader and PortalLayout skip links and the
+  ContentNavigation links are rendered as a bare `#id`; before hydration and without script, under a `<base href>` they
   open the base address with the fragment instead of the section of the page.
 - ContentNavigation (Angular): a pointer activation scrolls to the section but
   leaves focus on the link, so the next Tab goes to the next entry; a native
@@ -992,12 +992,29 @@ built type declarations of each package.
   the heading cannot be the focus target after a route change.
 - Alert: the title is an inline `strong` without a separator, so a title
   followed by text reads as one run (`NoteLight and ...`).
-- Tabs (Vue) declares no slot types for its panel and tab slots.
+- `@hawiyah/vue` declares no slot types for any component, among them the
+  `trigger`, `default` and `footer` slots of Dialog, the `title` and `content`
+  slots of Accordion, the `cell-<key>` slots of Table and DataTable, and the
+  panel and tab slots of Tabs.
 - Tabs (Angular) calls `preventDefault` on a keydown that hydration replays,
   and Angular reports `preventDefault called during event replay`.
 - The `@hawiyah/angular` README says that a plain activation of a packaged
   in-page link focuses the target; its Content navigation section says that
   only keyboard activation does, which is the behaviour.
+- The `@hawiyah/vanilla` README says that a plain activation of a
+  `createContentNavigation` link moves focus to its section; the controller
+  focuses the section only on keyboard activation, which is the behaviour of the
+  four adapters.
+- The `@hawiyah/angular` README (Validation state and the required marker) says
+  that a failed submission sets `aria-invalid` on every value control. Only
+  Combobox, DatePicker, MultiSelect, PinInput, TagInput and a required single
+  ToggleGroup set it, as the `@hawiyah/react` README lists; TextField, Textarea,
+  NumberField, PasswordField, SearchField, Select and the other controls are not
+  marked after a failed submission.
+- The `@hawiyah/react` and `@hawiyah/vue` READMEs do not state that unmounting
+  an open Dialog closes it and returns focus to the element that opened it when
+  that element is still connected, which both adapters do; the
+  `@hawiyah/angular` README states it for destruction.
 - Carousel (Vue) has `wrap`, default `true`; React and Angular have `loop`,
   default `false`.
 - `@hawiyah/vue` does not export the types `ButtonVariant` and `Orientation`
