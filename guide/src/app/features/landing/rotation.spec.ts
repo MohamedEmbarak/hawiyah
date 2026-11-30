@@ -339,4 +339,18 @@ describe('lead block', () => {
     expect(TestBed.inject(LandingState).rotation()).toBe('idle');
     expect(rotation.pending).toBe(false);
   });
+
+  it('reserves the height of the longest command of all package managers, whichever is chosen', () => {
+    TestBed.configureTestingModule({ imports: [LandingLead], providers: [LandingState, LandingRotation, CodeBlockIds] });
+    vi.spyOn(TestBed.inject(LandingRotation), 'attach').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(LandingLead);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const longest = INSTALL.managers.map(longestCommand).reduce((a, b) => (b.length > a.length ? b : a));
+    for (const manager of INSTALL.managers) {
+      TestBed.inject(LandingState).chooseManager(manager);
+      fixture.detectChanges();
+      expect(root.querySelector('.rotator .reserve pre')?.textContent).toBe(`${longest}\n`);
+    }
+  });
 });

@@ -26,14 +26,17 @@
 }
 
 /* The copy of the previous command: above the listing (later in the cell), never a
-   pointer target and never part of a selection. */
+   pointer target and never part of a selection. It is clipped to its listing body:
+   command.ts sets --guide-ghost-top to the height of the title bar, so the live title
+   bar and copy button are never covered. */
 .ghost {
   pointer-events: none;
   user-select: none;
+  clip-path: inset(var(--guide-ghost-top, 0px) 0 0 0);
 }
 
-/* The copy fades out over the listing, which stays fully opaque: only the text
-   changes visibly, as title bar and copy button are the same in both. */
+/* The copy fades out over the listing body, which stays fully opaque: only the text
+   changes visibly. */
 @media (prefers-reduced-motion: no-preference) {
   .ghost {
     animation: command-ghost-out var(--hw-duration-normal) var(--guide-ease) forwards;

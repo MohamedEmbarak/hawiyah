@@ -42,55 +42,71 @@
   min-inline-size: 0;
 }
 
-/* The selector with the timing of the rotation, and the listing. */
+/* The selector with the timing of the rotation, and the listing. The block is a size
+   container: where the timing goes follows its width (the bar rules below). */
 .rotator {
+  container: guide-lead-rotator / inline-size;
   display: grid;
-  gap: var(--hw-space-4);
   min-inline-size: 0;
 }
 
-/* The selector first; the timing beside it when it has room, otherwise on a row of
-   its own below it, always ending at the end edge of the listing. */
+/* Up to 32rem of block width the selector takes a full row and the timing takes the
+   space between the selector and the listing: a row of the pause button's height
+   (space-8), so selector and listing stand one space-8 apart whether the timing is
+   shown or not, and nothing is reserved beyond that space. */
 .bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--hw-space-3);
   min-inline-size: 0;
 }
 
 /* The DGA profile gives the segment group an inline padding of one space-2 and no
    visible frame, so the first and the last segment are the visible edges. The guide
    wrapper takes that padding back on both sides, so the segments start at the start
-   edge of the listing and, when the group takes the full width (narrow screens), end
-   at its end edge. */
+   edge of the listing and, when the group takes the full width (up to 576px, the
+   breakpoint of the package's segment group), end at its end edge. */
 .choice {
-  flex: 0 1 auto;
+  flex: 1 1 100%;
   min-inline-size: 0;
   margin-inline: calc(-1 * var(--hw-space-2));
 }
 
-/* Up to 576px (the breakpoint of the package's segment group) the group takes the
-   full width of its parent: the wrapper takes the full row, its padding included. */
-@media (max-width: 576px) {
-  .choice {
-    flex: 1 1 100%;
-  }
+/* The progress line and the pause button, ending at the end edge of the listing. The
+   row lies above the listing, so the focus ring of the pause button is drawn over
+   the listing's edge where the two meet. */
+.timing {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: var(--hw-space-8);
 }
 
-/* The progress line and the pause button: beside the selector while at least 12rem
-   remain, otherwise a full row below it. */
-.timing {
-  display: flex;
-  flex: 1 1 12rem;
-  align-items: center;
-  gap: var(--hw-space-3);
-  min-inline-size: 0;
+/* From 32rem of block width the timing stands beside the selector, at least 12rem
+   wide, and the listing follows one space-4 below the bar. */
+@container guide-lead-rotator (min-width: 32rem) {
+  .bar {
+    flex-wrap: nowrap;
+    column-gap: var(--hw-space-3);
+    margin-block-end: var(--hw-space-4);
+  }
+
+  .choice {
+    flex: 0 0 auto;
+  }
+
+  .timing {
+    flex: 1 1 12rem;
+  }
 }
 
 /* The progress of the current step (aria-hidden): a thin line that fills from the
    inline start over the period of a step (lead.ts animates the fill). The pause
-   button is the control; the line only shows the time. */
+   button is the control; the line only shows the time. The button's own inline
+   padding (space-3) is the space between the line and its label. */
 .progress {
   display: block;
   flex: 1 1 auto;
@@ -114,18 +130,23 @@
   visibility: hidden;
 }
 
-/* The pause button's slot (a guide wrapper). */
+/* The pause button's slot (a guide wrapper). It takes back the button's inline-end
+   padding (space-3, the padding of the package's small button), so the visible label
+   ends at the end edge of the listing. */
 .pause {
   flex: none;
+  margin-inline-end: calc(-1 * var(--hw-space-3));
 }
 
 .pause.off {
   visibility: hidden;
 }
 
-/* Both labels share one cell, so the button keeps one width. */
+/* Both labels share one cell, so the button keeps one width; each label ends at the
+   end of the cell. */
 .labels {
   display: inline-grid;
+  justify-items: end;
 }
 
 .labels > span {
@@ -170,13 +191,6 @@
   }
 }
 
-/* No rotation, so no progress line and no pause button. */
-@media (prefers-reduced-motion: reduce) {
-  .timing {
-    display: none;
-  }
-}
-
 .notes {
   display: flex;
   flex-wrap: wrap;
@@ -188,17 +202,23 @@
   margin-block: 0;
 }
 
+/* The package name and version break as one unit: an atomic inline box moves to the
+   next line whole instead of splitting the code chip. */
+.chip {
+  display: inline-block;
+}
+
 /* From 48em the two statements face each other across a spine. The install block
    stands in the page-language column below the statement, subheadline and primary
    action, on their start edge; the spine and the other-language statement span both
-   rows (the second row takes any height the other statement adds, so the space
-   below the primary action stays the row gap). Below 48em the children stack in
-   DOM order. Up to 64em the columns are
-   narrow, so the gap around the spine is smaller and the four segments of the
-   selector keep one row. */
+   rows (the second row takes any height the other statement adds, so the space below
+   the primary action stays the row gap). The page-language column keeps at least
+   22rem, the width of the selector's four segments on one row (about 21rem), so the
+   four segments fit on one row at the default text spacing; up to 64em the gap around
+   the spine is also smaller. Below 48em the children stack in DOM order. */
 @media (min-width: 48em) {
   .lead {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(min(100%, 22rem), 1fr) auto minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas:
       'say spine other'

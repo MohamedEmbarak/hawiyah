@@ -22,7 +22,7 @@ function parts(page: Page, lang: Lang) {
     primary: lead.locator('a[data-variant="primary"]'),
     rotator: lead.locator('.rotator'),
     selector: lead.getByRole('group', { name: t.leadFramework }),
-    shown: lead.locator('.rotator .cell:not(.command-leave) pre'),
+    shown: lead.locator('.rotator .cell pre'),
     pause: lead.getByRole('button', { name: t.pause }),
     resume: lead.getByRole('button', { name: t.resume }),
     control: lead.locator('.rotator .pause'),
@@ -100,7 +100,7 @@ for (const lang of ['ar', 'en'] as const) {
         expect(await checked(p.selector)).toBe(FRAMEWORKS.find((fw) => fw.id === id)!.label);
         // The Install section keeps the reader's framework (the default).
         await expect(p.install.getByRole('radio', { name: 'Angular' })).toBeChecked();
-        await expect(p.install.locator('ol.steps > li').first().locator('.cell:not(.command-leave) pre')).toHaveText(command('angular'));
+        await expect(p.install.locator('ol.steps > li').first().locator('.cell pre')).toHaveText(command('angular'));
         // Automatic changes are not announced.
         expect(await liveTexts(page)).toEqual(live);
       }
@@ -221,8 +221,11 @@ for (const lang of ['ar', 'en'] as const) {
       await settle(page);
       await expect(p.shown).toHaveText(command('vue'));
       await expect(p.control).toHaveClass(/\boff\b/);
+      // The progress line goes with the round.
+      await expect(p.lead.locator('.progress')).toHaveClass(/\boff\b/);
+      expect(await page.evaluate(() => document.getAnimations().some((a) => a.id === 'guide-rotation-progress'))).toBe(false);
       await expect(p.install.getByRole('radio', { name: 'Vue' })).toBeChecked();
-      await expect(p.install.locator('ol.steps > li').first().locator('.cell:not(.command-leave) pre')).toHaveText(command('vue'));
+      await expect(p.install.locator('ol.steps > li').first().locator('.cell pre')).toHaveText(command('vue'));
       await page.mouse.move(0, 0);
       await step(page);
       await step(page);
@@ -264,7 +267,7 @@ for (const lang of ['ar', 'en'] as const) {
       await step(page);
       await step(page);
       await expect(p.shown).toHaveText(command('react'));
-      await p.rotator.locator('.cell:not(.command-leave)').getByRole('button', { name: t.copy }).click();
+      await p.rotator.locator('.cell').getByRole('button', { name: t.copy }).click();
       await settle(page);
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(command('react'));
       await expect(p.control).toHaveClass(/\boff\b/);
@@ -292,10 +295,14 @@ for (const lang of ['ar', 'en'] as const) {
           expect(await box()).toEqual(first);
           expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
         }
-        // The command scrolls inside its listing; the selector stays inside the block.
+        // The command scrolls inside its listing; the segments, the copy button, the
+        // visible label of the pause button and the listing stay inside the block. (The
+        // boxes of the segment group and of the pause button are wider: the guide
+        // wrappers take back their transparent inline padding, so that the first segment
+        // starts at the start edge of the listing and the pause label ends at its end.)
         const fits = await p.rotator.evaluate((block) => {
           const outer = block.getBoundingClientRect();
-          return Array.from(block.querySelectorAll('fieldset, button, figure'), (node) => {
+          return Array.from(block.querySelectorAll('.hw-toggle-group > label, figure button, figure, .pause .labels > span'), (node) => {
             const r = node.getBoundingClientRect();
             return r.left >= outer.left - 0.5 && r.right <= outer.right + 0.5;
           }).every(Boolean);
@@ -304,15 +311,88 @@ for (const lang of ['ar', 'en'] as const) {
       });
     }
 
+    test('one start edge: statement, primary action, segments, listing and notes; the timing ends at the listing end; one rhythm', async ({ page }) => {
+      for (const width of [320, 390, 768, 1024, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        if (width === 320) {
+          await page.goto(`${lang}/`);
+          await ready(page);
+          await page.mouse.move(0, 0);
+          await expect(parts(page, lang).pause).toBeVisible();
+        }
+        const g = await page.evaluate((rtl) => {
+          const lead = document.querySelector('guide-landing-lead')!;
+          const box = (el: Element | null) => el!.getBoundingClientRect();
+          const start = (r: DOMRect) => (rtl ? r.right : r.left);
+          const end = (r: DOMRect) => (rtl ? r.left : r.right);
+          const segments = Array.from(lead.querySelectorAll('.rotator .hw-toggle-group > label'), (el) => el.getBoundingClientRect());
+          const first = segments[0]!;
+          const last = segments[segments.length - 1]!;
+          const terminal = box(lead.querySelector('.rotator .cell figure'));
+          const pause = box(lead.querySelector('.pause button'));
+          const label = box(lead.querySelector('.pause .labels > span:not(.off)'));
+          const progress = box(lead.querySelector('.progress'));
+          const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          return {
+            starts: [start(box(lead.querySelector('.say'))), start(box(lead.querySelector('.action a'))), start(first), start(terminal), start(box(lead.querySelector('.notes p')))],
+            segmentRows: new Set(segments.map((r) => Math.round(r.top))).size,
+            segmentsEnd: end(last),
+            fullWidthGroup: window.matchMedia('(max-width: 576px)').matches,
+            terminalEnd: end(terminal),
+            labelEnd: end(label),
+            // The progress line and the pause button share one row.
+            rowDelta: Math.abs(progress.top + progress.height / 2 - (pause.top + pause.height / 2)),
+            // Below 32rem of block width the timing lies between the selector and the listing.
+            stacked: box(lead.querySelector('.rotator')).width < 32 * rem,
+            pauseBelowSegments: pause.top >= first.bottom - 0.5,
+            pauseAboveTerminal: pause.bottom <= terminal.top + 0.5,
+            // The vertical rhythm: primary action to selector, selector to listing, listing to notes.
+            gaps: [first.top - box(lead.querySelector('.action a')).bottom, terminal.top - first.bottom, box(lead.querySelector('.notes')).top - box(lead.querySelector('.rotator')).bottom],
+            space4: rem,
+            scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          };
+        }, lang === 'ar');
+        const label = `${width} px`;
+        for (const edge of g.starts) expect(Math.abs(edge - g.starts[0]!), label).toBeLessThanOrEqual(1);
+        expect(g.segmentRows, label).toBe(1);
+        if (g.fullWidthGroup) expect(Math.abs(g.segmentsEnd - g.terminalEnd), label).toBeLessThanOrEqual(1);
+        // The visible label of the pause button ends at the end edge of the listing.
+        expect(Math.abs(g.labelEnd - g.terminalEnd), label).toBeLessThanOrEqual(1);
+        expect(g.rowDelta, label).toBeLessThanOrEqual(1);
+        expect(g.stacked, label).toBe(width <= 1024);
+        expect(g.pauseBelowSegments && g.pauseAboveTerminal, label).toBe(g.stacked);
+        // space-8 above the selector; between selector and listing space-8 when the timing
+        // lies there, otherwise space-4; space-4 above the notes.
+        const [above, between, below] = g.gaps.map((gap) => Math.round(gap));
+        expect([above, between, below], label).toEqual([g.space4 * 2, g.stacked ? g.space4 * 2 : g.space4, g.space4]);
+        expect(g.scroll, label).toBe(0);
+      }
+      // Once the round has ended (a reader's choice), the selector and the listing keep
+      // the same distance: the space of the timing is the space between them.
+      await page.setViewportSize({ width: 390, height: 900 });
+      const before = await page.evaluate(() => {
+        const lead = document.querySelector('guide-landing-lead')!;
+        return lead.querySelector('.rotator .cell figure')!.getBoundingClientRect().top - lead.querySelector('.rotator .hw-toggle-group > label')!.getBoundingClientRect().bottom;
+      });
+      await choose(parts(page, lang).selector, 'React');
+      await expect(parts(page, lang).control).toHaveClass(/\boff\b/);
+      const after = await page.evaluate(() => {
+        const lead = document.querySelector('guide-landing-lead')!;
+        return lead.querySelector('.rotator .cell figure')!.getBoundingClientRect().top - lead.querySelector('.rotator .hw-toggle-group > label')!.getBoundingClientRect().bottom;
+      });
+      expect(after).toBe(before);
+    });
+
     for (const mode of ['light', 'dark'] as const) {
       test(`axe while rotating and when stopped (${mode})`, async ({ page }) => {
         await presetMode(page, mode);
         const p = await rotating(page, lang);
         await step(page);
         await expect(p.shown).toHaveText(command('vanilla'));
-        // Let the fade end (CSS animations run on real time), hold the round with the
-        // pointer and let the clock run again: axe waits on timers.
-        await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+        // Let the fade end (CSS animations run on real time; the progress line of the
+        // step is left out), hold the round with the pointer and let the clock run
+        // again: axe waits on timers.
+        await page.waitForFunction(() => document.getAnimations().every((a) => a.id === 'guide-rotation-progress' || a.playState !== 'running'));
         await p.shown.hover();
         await page.clock.resume();
         await expect(p.pause).toBeVisible();
@@ -324,8 +404,20 @@ for (const lang of ['ar', 'en'] as const) {
         await choose(p.selector, 'React');
         await expect(p.control).toHaveClass(/\boff\b/);
         await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+        await expect(p.lead.locator('.ghost')).toHaveCount(0);
         expect(await axe(page)).toEqual([]);
       });
+    }
+  });
+
+  test(`the package name and version in the notes stay on one line (${lang})`, async ({ page }) => {
+    const chip = page.locator('guide-landing-lead .notes code');
+    for (const width of [320, 390, 768, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${lang}/`);
+      await expect(chip).toHaveText('@hawiyah/angular 0.3.0');
+      const tops = await chip.evaluate((el) => new Set([...el.getClientRects()].map((r) => Math.round(r.top))).size);
+      expect(tops, `${width}px`).toBe(1);
     }
   });
 

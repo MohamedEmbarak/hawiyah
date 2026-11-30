@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, computed, inject, input, linkedSignal } from '@angular/core';
 import { CodeBlockComponent } from '../../content/code-block';
 import type { CodeRun } from '../../content/model';
 
@@ -12,6 +12,8 @@ interface Listing {
 interface Ghost {
   readonly id: number;
   readonly item: Listing;
+  /** How far the reader had scrolled the listing along the line when it changed. */
+  readonly scroll: number;
 }
 
 /**
@@ -20,12 +22,14 @@ interface Ghost {
  * position. When the command changes after the reader chose another framework or
  * package manager, or the lead rotation moved on, a copy of the previous listing
  * (aria-hidden, inert, never a pointer target, never selected) lies in the same grid
- * cell above it and fades out, then goes; title bar and copy button are the same in
- * both, so only the text dissolves. Each change replaces the copy (keyed by its id),
- * so a quick change restarts the fade and there is never more than one copy. Until
- * the first change, and under reduced motion, no copy exists. With reserve, a hidden
- * copy of the longest command shares the cell, so a command that needs a scroll bar
- * and one that does not keep the same height.
+ * cell above it and fades out, then goes. The copy is clipped to the listing body
+ * (below its title bar), so the live title bar and copy button, with any state of
+ * the copy button, stay in view; and it is scrolled along the line as far as the
+ * listing was, so only the text dissolves. Each change replaces the copy (keyed by
+ * its id), so a quick change restarts the fade and there is never more than one
+ * copy. Until the first change, and under reduced motion, no copy exists. With
+ * reserve, a hidden copy of the longest command shares the cell, so a command that
+ * needs a scroll bar and one that does not keep the same height.
  */
 @Component({
   selector: 'guide-landing-command',
@@ -44,6 +48,7 @@ export class LandingCommand {
   readonly reserve = input<string | null>(null);
 
   private readonly view = inject(DOCUMENT).defaultView;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly item = computed(() => listing(this.text()));
   protected readonly reserved = computed(() => {
     const text = this.reserve();
@@ -60,13 +65,42 @@ export class LandingCommand {
     source: () => ({ item: this.item(), live: this.live() }),
     computation: (now, previous) => {
       if (!previous || !now.live || previous.source.item.text === now.item.text || !this.motionAllowed()) return null;
-      return { id: (previous.value?.id ?? 0) + 1, item: previous.source.item };
+      return { id: (previous.value?.id ?? 0) + 1, item: previous.source.item, scroll: this.listingScroll() };
     },
   });
   protected readonly ghosts = computed(() => {
     const ghost = this.ghost();
     return ghost ? [ghost] : [];
   });
+
+  constructor() {
+    // Once a new copy is in the page, before it is painted: it shows the scroll
+    // position of the listing, and its clip (--guide-ghost-top, read by command.css)
+    // starts where its listing body starts.
+    afterRenderEffect({
+      earlyRead: () => {
+        const ghost = this.ghost();
+        const element = ghost ? this.host.nativeElement.querySelector<HTMLElement>('.ghost') : null;
+        const scroller = element?.querySelector<HTMLElement>('pre') ?? null;
+        if (!ghost || !element || !scroller) return null;
+        return { element, scroller, scroll: ghost.scroll, top: scroller.getBoundingClientRect().top - element.getBoundingClientRect().top };
+      },
+      write: (read) => {
+        const copy = read();
+        if (!copy) return;
+        copy.scroller.scrollLeft = copy.scroll;
+        copy.element.style.setProperty('--guide-ghost-top', `${Math.max(0, copy.top)}px`);
+      },
+    });
+  }
+
+  /**
+   * The scroll position of the listing along the line. Read while the copy is derived,
+   * in the change detection that sets the new text and before the listing shows it.
+   */
+  private listingScroll(): number {
+    return this.host.nativeElement.querySelector<HTMLElement>('.cell pre')?.scrollLeft ?? 0;
+  }
 
   /** The fade of the copy ended (or was cancelled): the copy goes. */
   protected settled(event: Event, id: number): void {

@@ -9,6 +9,9 @@ import { landingTexts } from './i18n';
 import { LandingRotation, ROTATION_PERIOD, type RotationProgress } from './rotation';
 import { DEFAULT_MANAGER, FRAMEWORK_LABELS, INSTALL, LandingState, longestCommand } from './state';
 
+/** The id of the progress line's animation (document.getAnimations() lists it). */
+export const PROGRESS_ANIMATION = 'guide-rotation-progress';
+
 /**
  * Section 1: the statement in the page language with the subheadline and the one
  * primary action, a spine, the install block and the statement in the other language.
@@ -16,22 +19,21 @@ import { DEFAULT_MANAGER, FRAMEWORK_LABELS, INSTALL, LandingState, longestComman
  * block, on one start edge; the spine and the other-language statement span both
  * rows. The DOM order is the reading order on narrow screens. The install block holds
  * a framework selector, the timing of the rotation (a progress line and the pause
- * button, beside the selector when there is room, otherwise on a row of their own
- * below it) and the command of the selected framework for the current package
- * manager. Once hydrated and in view, the block shows each framework's command in
- * turn, one round (LandingRotation); the progress line fills over each step as the
- * step timer runs and stands still while the step is held or paused. Without
+ * button, beside the selector when the block is at least 32rem wide, otherwise in the
+ * space between the selector and the listing) and the command of the selected
+ * framework for the current package manager; the listing keeps the height of the
+ * longest command of all package managers. Once hydrated and in view, the block
+ * shows each framework's command in turn, one round (LandingRotation); the progress
+ * line fills over each step as the step timer runs and stands still while the step
+ * is held or paused. Without
  * JavaScript (@media (scripting: none)) the selector and the listing are replaced by
  * the list of all four commands; the prerendered markup is the hydrated markup, so
  * nothing is removed or skipped.
  */
-/** The id of the progress line's animation (document.getAnimations() lists it). */
-export const PROGRESS_ANIMATION = 'guide-rotation-progress';
-
 @Component({
   selector: 'guide-landing-lead',
   imports: [HwButtonDirective, HwDividerComponent, HwLinkDirective, HwToggleGroupComponent, LandingCommand],
-  template: `<section class="lead" aria-labelledby="lead-title"><div class="say"><h1 id="lead-title" tabindex="-1" class="hw-type" data-scale="display-sm">@for (p of t().lead.phrases; track $index) {{{ $first ? '' : ' ' }}<span class="phrase">{{ p }}</span>}</h1><p class="hw-type" data-scale="body-lg" data-tone="muted">{{ t().lead.body(count) }}</p><p class="action"><a hwButton variant="primary" [href]="startHref()">{{ t().lead.primary }}</a></p></div><span class="spine" aria-hidden="true"><hw-divider orientation="vertical" /></span><div class="install"><div #block class="rotator" (pointerenter)="rotation.hold('pointer', true)" (pointerleave)="rotation.hold('pointer', false)" (focusin)="focusEntered($event)" (focusout)="focusLeft($event)" (click)="clicked($event)"><p class="hw-sr-only">{{ t().lead.commandLabel }}</p><div class="bar"><div class="choice"><hw-toggle-group controlId="lead-framework" labelHidden [label]="t().lead.frameworkLabel" [options]="frameworkOptions" [value]="state.shown()" [disabled]="!live()" (valueChange)="state.chooseFramework($any($event))" /></div><div class="timing"><span class="progress" aria-hidden="true" [class.off]="!state.rotationControl()"><span #fill class="fill"></span></span><span class="pause" [class.off]="!state.rotationControl()"><button hwButton variant="ghost" size="sm" type="button" [attr.inert]="state.rotationControl() ? null : ''" [attr.aria-label]="paused() ? t().lead.resumeLabel : t().lead.pauseLabel" (click)="rotation.toggle()"><span class="labels" aria-hidden="true"><span [class.off]="paused()">{{ t().lead.pause }}</span><span [class.off]="!paused()">{{ t().lead.resume }}</span></span></button></span></div></div><guide-landing-command [text]="state.leadCommand()" [reserve]="reserve()" [title]="t().code.terminal" [live]="state.leadChanged()" /></div><div class="all" role="group" aria-labelledby="lead-all-title"><p id="lead-all-title" class="hw-type" data-scale="body-sm">{{ t().lead.allCommands }}</p><dl>@for (fw of frameworks; track fw) {<div class="entry"><dt class="hw-type" data-scale="body-sm">{{ labels[fw] }}</dt><dd><code class="hw-code" dir="ltr" translate="no">{{ allCommands[fw] }}</code></dd></div>}</dl></div><div class="notes"><p class="hw-type" data-scale="body-sm" data-tone="muted">{{ t().lead.version(pin) }} {{ t().lead.renderedBy }} <code class="hw-code" dir="ltr">&#64;hawiyah/angular {{ pin }}</code></p><p class="hw-type" data-scale="body-sm"><a hwLink [href]="complianceHref()">{{ t().lead.complianceLink }}</a></p></div></div><div class="say" [attr.lang]="other()" [attr.dir]="otherDir()"><p class="hw-type" data-scale="display-sm">@for (p of o().lead.phrases; track $index) {{{ $first ? '' : ' ' }}<span class="phrase">{{ p }}</span>}</p><p class="hw-type" data-scale="body-lg" data-tone="muted">{{ o().lead.body(count) }}</p></div></section>`,
+  template: `<section class="lead" aria-labelledby="lead-title"><div class="say"><h1 id="lead-title" tabindex="-1" class="hw-type" data-scale="display-sm">@for (p of t().lead.phrases; track $index) {{{ $first ? '' : ' ' }}<span class="phrase">{{ p }}</span>}</h1><p class="hw-type" data-scale="body-lg" data-tone="muted">{{ t().lead.body(count) }}</p><p class="action"><a hwButton variant="primary" [href]="startHref()">{{ t().lead.primary }}</a></p></div><span class="spine" aria-hidden="true"><hw-divider orientation="vertical" /></span><div class="install"><div #block class="rotator" (pointerenter)="rotation.hold('pointer', true)" (pointerleave)="rotation.hold('pointer', false)" (focusin)="focusEntered($event)" (focusout)="focusLeft($event)" (click)="clicked($event)"><p class="hw-sr-only">{{ t().lead.commandLabel }}</p><div class="bar"><div class="choice"><hw-toggle-group controlId="lead-framework" labelHidden [label]="t().lead.frameworkLabel" [options]="frameworkOptions" [value]="state.shown()" [disabled]="!live()" (valueChange)="state.chooseFramework($any($event))" /></div><div class="timing"><span class="progress" aria-hidden="true" [class.off]="!state.rotationControl()"><span #fill class="fill"></span></span><span class="pause" [class.off]="!state.rotationControl()"><button hwButton variant="ghost" size="sm" type="button" [attr.inert]="state.rotationControl() ? null : ''" [attr.aria-label]="paused() ? t().lead.resumeLabel : t().lead.pauseLabel" (click)="rotation.toggle()"><span class="labels" aria-hidden="true"><span [class.off]="paused()">{{ t().lead.pause }}</span><span [class.off]="!paused()">{{ t().lead.resume }}</span></span></button></span></div></div><guide-landing-command [text]="state.leadCommand()" [reserve]="reserve" [title]="t().code.terminal" [live]="state.leadChanged()" /></div><div class="all" role="group" aria-labelledby="lead-all-title"><p id="lead-all-title" class="hw-type" data-scale="body-sm">{{ t().lead.allCommands }}</p><dl>@for (fw of frameworks; track fw) {<div class="entry"><dt class="hw-type" data-scale="body-sm">{{ labels[fw] }}</dt><dd><code class="hw-code" dir="ltr" translate="no">{{ allCommands[fw] }}</code></dd></div>}</dl></div><div class="notes"><p class="hw-type" data-scale="body-sm" data-tone="muted">{{ t().lead.version(pin) }} {{ t().lead.renderedBy }} <span class="chip"><code class="hw-code" dir="ltr">&#64;hawiyah/angular {{ pin }}</code></span></p><p class="hw-type" data-scale="body-sm"><a hwLink [href]="complianceHref()">{{ t().lead.complianceLink }}</a></p></div></div><div class="say" [attr.lang]="other()" [attr.dir]="otherDir()"><p class="hw-type" data-scale="display-sm">@for (p of o().lead.phrases; track $index) {{{ $first ? '' : ' ' }}<span class="phrase">{{ p }}</span>}</p><p class="hw-type" data-scale="body-lg" data-tone="muted">{{ o().lead.body(count) }}</p></div></section>`,
   styleUrl: './lead.css',
 })
 export class LandingLead {
@@ -58,7 +60,8 @@ export class LandingLead {
   protected readonly frameworkOptions = INSTALL.frameworks.map((fw) => ({ value: fw, label: FRAMEWORK_LABELS[fw] }));
   /** The list without JavaScript shows the commands of the default package manager. */
   protected readonly allCommands = INSTALL.commands[DEFAULT_MANAGER];
-  protected readonly reserve = computed(() => longestCommand(this.state.manager()));
+  /** The longest command of all package managers, so a change of manager keeps the height too. */
+  protected readonly reserve = INSTALL.managers.map(longestCommand).reduce((a, b) => (b.length > a.length ? b : a));
   protected readonly paused = computed(() => this.state.rotation() === 'paused');
 
   /**
