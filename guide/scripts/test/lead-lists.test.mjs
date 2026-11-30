@@ -48,7 +48,7 @@ const PINS = {
   'scripts/content/claim-exceptions.json': '37517e5f3dc66819',
   'scripts/content/live-component-exceptions.json': '9924a5b8b5e71573',
   'scripts/content/marketing-terms.json': '9c68b16ef9d5c5c8',
-  'scripts/page-guards/latin-allowlist.json': '37517e5f3dc66819',
+  'scripts/page-guards/latin-allowlist.json': 'd9790fbe907d403e',
   'scripts/equivalence/keyboard-exceptions.json': 'e2cd8a4267419155',
   'scripts/equivalence/known-differences.json': 'd30afd4679b1e691',
   'scripts/equivalence/empty-elements.json': 'ec4ca3fe1b5a06cf',
