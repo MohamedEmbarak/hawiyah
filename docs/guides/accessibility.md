@@ -1,6 +1,6 @@
 # Accessibility
 
-Hawiyah supplies the behaviour of its components, such as keyboard operation, focus return, roles and states, and the application supplies every name, label, message, language and direction. The project works to WCAG 2.2 AA as its target, and this page states what the packages provide, what the application writes, and what the checks of this guide do and do not prove.
+Hawiyah supplies the behaviour of its components, and the application supplies every name, label, message, language and direction. The project works to WCAG 2.2 AA as its target, and this page states what the packages provide, what the application writes, and what the checks of this guide do and do not prove.
 
 ## Target and scope
 

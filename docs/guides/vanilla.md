@@ -1,6 +1,6 @@
 # JavaScript without a framework
 
-`@hawiyah/styles` and `@hawiyah/vanilla` are used on plain HTML: the application writes the semantic markup of a component, and `enhance()` attaches the controllers of the components that have one. This guide states what each package supplies, who owns the markup and how an enhancement is undone.
+`@hawiyah/styles` and `@hawiyah/vanilla` are used on plain HTML: the application writes the markup, and `enhance()` attaches the controllers. This guide states what each package supplies, who owns the markup and how an enhancement is undone.
 
 ## What the two packages supply
 

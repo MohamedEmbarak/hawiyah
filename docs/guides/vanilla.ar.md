@@ -1,6 +1,6 @@
 ---
 source:
-  summary: e8011c501eac
+  summary: 59318b0a86fe
   what-the-two-packages-supply: b1baf391a3f7
   loading-the-stylesheet: 5f885a5eb6a4
   markup-written-by-the-application: 0ec6b84deef3
@@ -12,7 +12,7 @@ source:
 ---
 # JavaScript دون إطار عمل
 
-تُستخدم `@hawiyah/styles` و`@hawiyah/vanilla` في صفحات HTML المجرّدة: يكتب التطبيق الترميز الدلالي للمكوّن، وتربط `enhance()` المتحكمات بالمكوّنات التي لها متحكم. ويبيّن هذا الدليل ما توفّره كل حزمة، ومن يملك الترميز، وكيف تُلغى الترقية.
+تُستخدم `@hawiyah/styles` و`@hawiyah/vanilla` في صفحات HTML المجرّدة: يكتب التطبيق الترميز، وتربط `enhance()` المتحكمات. ويبيّن هذا الدليل ما توفّره كل حزمة، ومن يملك الترميز، وكيف تُلغى الترقية.
 
 ## ما توفّره الحزمتان
 

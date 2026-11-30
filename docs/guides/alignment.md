@@ -1,6 +1,6 @@
 # DGA alignment
 
-This guide explains how the Hawiyah repository records the alignment of its components with the DGA Platforms Code, where each record lives, and which items remain open. The status of the library itself is stated in one wording, the compliance sentence of the guide, which appears in the footer and at the opening of the Platforms Code reference section of every component page, and this page does not repeat it.
+This guide explains how the Hawiyah repository records the alignment of its components with the DGA Platforms Code, and which items remain open. The status of the library itself is stated in one wording, the compliance sentence of the guide, which appears in the footer and at the opening of the Platforms Code reference section of every component page, and this page does not repeat it.
 
 ## What the guide states and what it leaves to a service
 

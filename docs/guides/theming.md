@@ -1,6 +1,6 @@
 # Themes and typography
 
-The appearance of Hawiyah is chosen with three HTML attributes, `data-hw-theme`, `data-hw-mode` and `data-hw-density`, set on an ancestor, and with semantic custom properties that an application may override. Fonts are an opt-in file, and the reading direction is a separate choice that does not depend on the language.
+The appearance of Hawiyah is chosen with the attributes `data-hw-theme`, `data-hw-mode` and `data-hw-density` on an ancestor, and with semantic custom properties. Fonts are an opt-in file, and the reading direction is a separate choice that does not depend on the language.
 
 ## Theme, mode and density
 
