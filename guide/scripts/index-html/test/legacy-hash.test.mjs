@@ -72,6 +72,14 @@ describe("mapLegacyHash", () => {
         expect(mapLegacyHash("#component/upload", lang, nothingBuilt)).toBe(`${lang}/components/`);
       });
 
+      it("maps the template 404 of the previous guide to not-found when it is built, else as before", () => {
+        const built = { ...withLanding, templates: ["not-found"], templateIndex: true };
+        expect(mapLegacyHash("#templates/404", lang, built)).toBe(`${lang}/templates/not-found/`);
+        expect(mapLegacyHash("#templates/404?preview=template", lang, built)).toBe(`${lang}/templates/not-found/`);
+        expect(mapLegacyHash("#templates/404", lang, { ...withLanding, templates: [], templateIndex: true })).toBe(`${lang}/templates/`);
+        expect(mapLegacyHash("#templates/404", lang, withLanding)).toBe(`${lang}/`);
+      });
+
       it("maps the bare #docs to Getting started when it is built, else as before", () => {
         expect(mapLegacyHash("#docs", lang, { ...withLanding, guides: ["getting-started"], guideIndex: true })).toBe(`${lang}/guides/getting-started/`);
         expect(mapLegacyHash("#docs", lang, { ...withLanding, guides: [], guideIndex: true })).toBe(`${lang}/guides/`);

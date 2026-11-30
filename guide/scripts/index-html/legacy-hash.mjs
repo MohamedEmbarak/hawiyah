@@ -17,7 +17,7 @@ export const LEGACY_FORMS = Object.freeze([
   { old: ["#brand"], target: "'<lang>/brand/' when the build has the brand page, else home" },
   { old: ["#layouts"], target: "home" },
   { old: ["#docs", "#docs/<topic>"], target: "'<lang>/guides/<topic>/' when the guide <topic> is built, else the guides page when the build has it, else home" },
-  { old: ["#templates", "#templates/<id>"], target: "'<lang>/templates/<id>/' when the template <id> is built, else the templates page when the build has it, else home" },
+  { old: ["#templates", "#templates/<id>"], target: "'<lang>/templates/<id>/' when the template <id> is built (404 is not-found), else the templates page when the build has it, else home" },
   { old: ["#discover", "#apply", "#workspace"], target: "home" },
   { old: ["any other hash"], target: "home" },
 ]);
@@ -77,6 +77,8 @@ export function mapLegacyHash(hash, lang, available) {
     var route = head === "docs" ? "guides" : "templates";
     // The bare #docs of the previous guide opened Getting started.
     var page = parts[1] || (head === "docs" ? "getting-started" : "");
+    // A page id starts with a letter, so the template 404 of the previous guide is not-found.
+    if (head === "templates" && page === "404") page = "not-found";
     for (var j = 0; j < ids.length; j += 1) {
       if (page !== "" && ids[j] === page) return lang + "/" + route + "/" + page + "/";
     }
