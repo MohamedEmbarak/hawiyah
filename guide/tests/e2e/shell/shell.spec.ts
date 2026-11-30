@@ -57,36 +57,22 @@ async function expectAccessibleSentence(line: Locator, sentence: string, message
 }
 
 /**
- * The geometry of an attribution line. The visible forms are those whose text sits in
- * the one-line window (.forms), judged by the centre line of the text: a form of class
- * fit paints only its first row, so a form that does not fit (its text moved to a lower
- * row) paints nothing. For the one expected form: whether it is one line box high and
- * fits its width; the window height against the line height; and the block size of
- * the line and of its logo.
+ * The geometry of an attribution line: the number of line boxes its sentence takes
+ * (distinct tops of its client rects), whether the sentence overflows its column, its
+ * font size, and the block size of the line and of the logo.
  */
-async function lineBox(line: Locator): Promise<{ visible: string[]; height: number; lineHeight: number; windowBlock: number; fits: boolean; lineBlock: number; logoBlock: number }> {
+async function lineBox(line: Locator): Promise<{ lines: number; overflows: boolean; fontSize: number; lineBlock: number; logoBlock: number }> {
   return line.evaluate((element) => {
-    const window = element.querySelector<HTMLElement>('.forms')!;
-    const lineHeight = parseFloat(getComputedStyle(window).lineHeight);
-    const frame = window.getBoundingClientRect();
-    const forms = Array.from(window.querySelectorAll<HTMLElement>('.form'));
-    const shown = forms.filter((form) => {
-      const rect = form.getBoundingClientRect();
-      const range = document.createRange();
-      range.selectNodeContents(form);
-      const text = range.getBoundingClientRect();
-      const centre = (text.top + text.bottom) / 2;
-      const bottom = form.classList.contains('fit') ? rect.top + lineHeight : rect.bottom;
-      return text.width > 0 && centre > Math.max(rect.top, frame.top) && centre < Math.min(bottom, frame.bottom);
-    });
-    const form = shown[0];
+    const text = element.querySelector<HTMLElement>('.text')!;
+    const fit = element.querySelector<HTMLElement>('.fit')!;
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const tops = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)));
     const logo = (element.closest('.attribution') ?? element).querySelector('img.nic-logo');
     return {
-      visible: shown.map((node) => ['full', 'short', 'name'].find((name) => node.classList.contains(name)) ?? '?'),
-      height: Math.round((form?.getBoundingClientRect().height ?? 0) * 10) / 10,
-      lineHeight,
-      windowBlock: Math.round(frame.height * 10) / 10,
-      fits: form ? form.scrollWidth <= form.clientWidth : false,
+      lines: tops.size,
+      overflows: range.getBoundingClientRect().width > fit.getBoundingClientRect().width + 0.5,
+      fontSize: parseFloat(getComputedStyle(text).fontSize),
       lineBlock: Math.round(element.getBoundingClientRect().height * 10) / 10,
       logoBlock: Math.round((logo?.getBoundingClientRect().height ?? 0) * 10) / 10,
     };
@@ -95,14 +81,6 @@ async function lineBox(line: Locator): Promise<{ visible: string[]; height: numb
 
 /** The text spacing of WCAG 1.4.12, applied to every element as a user style sheet would. */
 const TEXT_SPACING = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-block-end: 2em !important; }';
-
-/** One visible form, one line box high, inside a one-line window, and not cut off. */
-function expectOneLine(box: Awaited<ReturnType<typeof lineBox>>, label: string): void {
-  expect(box.visible, `${label}: one visible form`).toHaveLength(1);
-  expect(box.height, `${label}: one line box`).toBe(box.lineHeight);
-  expect(box.windowBlock, `${label}: a one-line window`).toBe(box.lineHeight);
-  expect(box.fits, `${label}: the form fits its width`).toBe(true);
-}
 
 for (const lang of ['ar', 'en'] as const) {
   const other = lang === 'ar' ? 'en' : 'ar';
@@ -116,10 +94,8 @@ for (const lang of ['ar', 'en'] as const) {
     test('shows the attribution line with the NIC image in the header notice', async ({ page }) => {
       const notice = page.locator('header .hw-portal-notice');
       const line = notice.locator('p.attribution');
+      await expect(line).toHaveText(ATTRIBUTION[lang]);
       await expectAccessibleSentence(line, ATTRIBUTION[lang]);
-      await expect(line.locator('.hw-sr-only')).toHaveText(ATTRIBUTION[lang]);
-      await expect(line.locator('.forms')).toHaveAttribute('aria-hidden', 'true');
-      await expect(line.locator('.forms .form')).toHaveCount(3);
       const logo = notice.locator('img.nic-logo');
       await expect(logo).toHaveAttribute('alt', '');
       await expect(logo).toHaveAttribute('src', 'assets/nic-logo.webp');
@@ -252,20 +228,13 @@ for (const lang of ['ar', 'en'] as const) {
   });
 }
 
-// The attribution line is one slim line at every width: the logo at 1.5rem, and the
-// longest form that fits on one line. In the bilingual shell both lines show the form
-// that fits in both languages.
+// The attribution line is the full sentence on one slim line at every width: the logo
+// at 1.5rem, and the sentence at body-sm (14px), or smaller where the line is narrower.
 const LINE_WIDTHS = [320, 390, 768, 1280, 1920] as const;
-type LineForms = Record<(typeof LINE_WIDTHS)[number], string>;
-const LINE_FORMS: Record<'ar' | 'en', LineForms> = {
-  en: { 320: 'name', 390: 'short', 768: 'full', 1280: 'full', 1920: 'full' },
-  ar: { 320: 'short', 390: 'short', 768: 'full', 1280: 'full', 1920: 'full' },
-};
-const MINIMAL_FORMS: LineForms = { 320: 'name', 390: 'short', 768: 'full', 1280: 'full', 1920: 'full' };
 
 for (const lang of ['ar', 'en'] as const) {
   for (const mode of ['light', 'dark'] as const) {
-    test(`the attribution line is one line from 320 to 1920 px (${lang}, ${mode})`, async ({ page }) => {
+    test(`the attribution line is the full sentence on one line from 320 to 1920 px (${lang}, ${mode})`, async ({ page }) => {
       await presetMode(page, mode);
       await page.goto(`${lang}/components/`);
       await hydrated(page);
@@ -274,51 +243,48 @@ for (const lang of ['ar', 'en'] as const) {
       for (const width of LINE_WIDTHS) {
         await page.setViewportSize({ width, height: 800 });
         const box = await lineBox(line);
-        expect(box.visible, `${width} px: the visible form`).toEqual([LINE_FORMS[lang][width]]);
-        expectOneLine(box, `${width} px`);
+        expect(box.lines, `${width} px: one line`).toBe(1);
+        expect(box.overflows, `${width} px: the sentence fits its column`).toBe(false);
+        expect(box.fontSize, `${width} px: never larger than body-sm`).toBeLessThanOrEqual(14);
         expect(box.logoBlock, `${width} px: the logo block size`).toBe(24);
         expect(box.lineBlock, `${width} px: the line is as tall as the logo`).toBe(24);
-        await expectAccessibleSentence(line, ATTRIBUTION[lang], `${width} px`);
+        await expect(line, `${width} px`).toHaveText(ATTRIBUTION[lang]);
       }
+      await page.setViewportSize({ width: 1920, height: 800 });
+      expect((await lineBox(line)).fontSize, 'body-sm where the sentence fits').toBe(14);
     });
   }
 
-  test(`the attribution line keeps a whole form on one line with the text spacing of WCAG 1.4.12 (${lang})`, async ({ page }) => {
+  test(`the attribution line wraps instead of cutting off with the text spacing of WCAG 1.4.12 (${lang})`, async ({ page }) => {
     await page.goto(`${lang}/components/`);
     await hydrated(page);
     await page.addStyleTag({ content: TEXT_SPACING });
     const line = page.locator('header .hw-portal-notice p.attribution');
     for (const width of LINE_WIDTHS) {
       await page.setViewportSize({ width, height: 800 });
-      expectOneLine(await lineBox(line), `${width} px with text spacing`);
+      expect((await lineBox(line)).overflows, `${width} px with text spacing`).toBe(false);
     }
   });
 }
 
-test('the root and 404 documents show the attribution on one line in each language', async ({ page, guard }) => {
+test('the root and 404 documents show the full attribution on one line in each language', async ({ page, guard }) => {
   guard.allowDocument404(/\/hawiyah\/en\/no-such-page\/$/);
   await keepRootDocument(page);
   for (const path of ['', 'en/no-such-page/']) {
     await page.goto(path);
     await hydrated(page);
-    for (const spacing of [false, true]) {
-      if (spacing) await page.addStyleTag({ content: TEXT_SPACING });
-      for (const width of LINE_WIDTHS) {
-        await page.setViewportSize({ width, height: 800 });
-        const shown: string[][] = [];
-        for (const lang of ['ar', 'en'] as const) {
-          const label = `${path || 'root'} ${width} px ${lang}${spacing ? ' with text spacing' : ''}`;
-          const line = page.locator(`.minimal .attribution p[lang="${lang}"]`);
-          await expectAccessibleSentence(line, ATTRIBUTION[lang], label);
-          const box = await lineBox(line);
-          if (!spacing) expect(box.visible, `${label}: the visible form`).toEqual([MINIMAL_FORMS[width]]);
-          expectOneLine(box, label);
-          expect(box.lineBlock, `${label}: one line`).toBe(box.lineHeight);
-          shown.push(box.visible);
-        }
-        expect(shown[0], `${path || 'root'} ${width} px${spacing ? ' with text spacing' : ''}: both lines show the same form`).toEqual(shown[1]);
-        expect(await page.locator('.minimal .attribution img.nic-logo').evaluate((img) => Math.round(img.getBoundingClientRect().height * 10) / 10), `${path || 'root'} ${width} px: the logo block size`).toBe(24);
+    for (const width of LINE_WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const lang of ['ar', 'en'] as const) {
+        const label = `${path || 'root'} ${width} px ${lang}`;
+        const line = page.locator(`.minimal .attribution p[lang="${lang}"]`);
+        await expect(line, label).toHaveText(ATTRIBUTION[lang]);
+        await expectAccessibleSentence(line, ATTRIBUTION[lang], label);
+        const box = await lineBox(line);
+        expect(box.lines, `${label}: one line`).toBe(1);
+        expect(box.overflows, `${label}: fits its column`).toBe(false);
       }
+      expect(await page.locator('.minimal .attribution img.nic-logo').evaluate((img) => Math.round(img.getBoundingClientRect().height * 10) / 10), `${path || 'root'} ${width} px: the logo block size`).toBe(24);
     }
   }
 });

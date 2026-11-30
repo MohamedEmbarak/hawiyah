@@ -21,24 +21,6 @@
   margin-block: 0;
 }
 
-/*
- * The two lines are translations of each other, so they show the same form. Each form
- * that is tested for fit (attribution-line.css) holds its text and, in the same grid
- * cell, the other language's text, hidden: the form is as wide as the wider of the
- * two, so it fits in one line only when it fits in the other.
- */
-.pair {
-  display: grid;
-}
-
-.pair > * {
-  grid-area: 1 / 1;
-}
-
-.twin {
-  visibility: hidden;
-}
-
 main {
   flex: 1 0 auto;
 }

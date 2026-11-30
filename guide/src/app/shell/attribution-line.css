@@ -2,36 +2,13 @@
  * The NIC attribution line, shared by the site header (guide-attribution) and the
  * bilingual shell of the root and 404 documents (guide-minimal-shell).
  *
- * The line is one line at every width: the logo at 1.5rem, then the longest visible
- * form of the text that fits on one line, in this order: the full sentence, the short
- * form, the organisation name. The full sentence is always the accessible text, once,
- * in a visually hidden span; the visible forms sit in one aria-hidden wrapper (.forms)
- * and cannot be selected, so a copy of the line gives the full sentence once.
- *
- * The choice is made by layout, not by fixed widths, so it follows the font, the root
- * font size and user text spacing (WCAG 1.4.12) as they are rendered:
- *   - .forms is a one-line window: a column whose overflow is clipped, with half a
- *     line of clip margin so the marks and descenders of the shown form are painted.
- *   - Each form of class fit is a wrapping flex row that starts with a zero-width,
- *     one-line-high marker (an empty span of class mark, not generated content, which
- *     the header does not allow). The text stays on the first row beside the
- *     marker only if it fits the width; otherwise it moves to a row two lines down
- *     (row-gap), which the clip-path hides. A form that fits is one line high, one
- *     that does not is three.
- *   - Each fit form has a block-end margin of minus three lines, so the next form
- *     starts two lines above the window after a form that fits, and in the same place
- *     after a form that does not. The first form that fits is in the window; the
- *     shorter forms after it are at least a line above it, so none of their glyphs
- *     reach the window.
- *   - The organisation name is the last resort. It fits at every width from 320 px at
- *     the default text size; only with user-enlarged text that it cannot fit does it
- *     wrap, so no content is lost (WCAG 1.4.4), and the window grows with it.
- * The choice is pure CSS, so the prerendered page and the hydrated page lay out the
- * same. In the bilingual shell of the root and 404 documents both lines show the same
- * form (minimal-shell.css).
- *
- * Below the width of the full sentence, sighted readers see a condensed form of this
- * non-essential attribution; the full sentence remains the accessible text.
+ * The full sentence on one line at every width, never shortened: the logo at 1.5rem,
+ * then the sentence at body-sm, or smaller when the line is narrower than the
+ * sentence. The font size is a share of the width of the text column (cqi of .fit),
+ * set per language from the rendered width of the sentence at 14px (en 631.3px,
+ * ar 425.8px) with a 4% margin; at 320px the English sentence is about 6px and the
+ * Arabic about 8.5px. The line is allowed to wrap, so text spacing set by the reader
+ * (WCAG 1.4.12) moves words to a second line instead of cutting them off.
  */
 
 .attribution {
@@ -42,37 +19,25 @@
   margin-block: 0;
 }
 
+.fit {
+  display: block;
+  container-type: inline-size;
+}
+
+/* 100% keeps body-sm when the sentence fits; 1400 / 631.3 = 2.22cqi less 4%. */
+.text {
+  font-size: min(100%, 2.13cqi);
+}
+
+/* 1400 / 425.8 = 3.29cqi less 4%. */
+.text:lang(ar) {
+  font-size: min(100%, 3.15cqi);
+}
+
 .nic-logo {
   display: block;
   block-size: 1.5rem;
   inline-size: auto;
-}
-
-.forms {
-  display: flex;
-  flex-direction: column;
-  min-block-size: 1lh;
-  overflow: clip;
-  overflow-clip-margin: 0.5lh;
-  user-select: none;
-}
-
-.form {
-  flex: none;
-}
-
-.form.fit {
-  display: flex;
-  flex-wrap: wrap;
-  row-gap: 1lh;
-  margin-block-end: -3lh;
-  white-space: nowrap;
-  clip-path: inset(-0.5lh -0.5lh calc(100% - 1.5lh) -0.5lh);
-}
-
-.mark {
-  inline-size: 0;
-  block-size: 1lh;
 }
 
 /* The artwork keeps its original colours in light mode and turns white in dark mode. */

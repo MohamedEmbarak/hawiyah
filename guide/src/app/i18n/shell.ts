@@ -2,12 +2,8 @@ import compliance from './compliance.json';
 import { Texts } from './text';
 
 export interface ShellTexts {
-  /** The full attribution sentence: the accessible text of the line at every width. */
+  /** The attribution sentence, shown in full at every width. */
   readonly attribution: string;
-  /** The shorter visible form of the attribution line, shown when the full sentence does not fit on one line. */
-  readonly attributionShort: string;
-  /** The organisation name alone, the visible form when the shorter form does not fit either. */
-  readonly attributionName: string;
   readonly skipLabel: string;
   readonly brandLabel: string;
   readonly menuLabel: string;
@@ -40,8 +36,6 @@ export interface ShellTexts {
 export const shellTexts: Texts<ShellTexts> = {
   en: {
     attribution: 'Developed by the Development Team in the National Platforms Sector — National Information Center',
-    attributionShort: 'Developed by the National Information Center',
-    attributionName: 'National Information Center',
     skipLabel: 'Skip to main content',
     brandLabel: 'Hawiyah, home page',
     menuLabel: 'Menu',
@@ -73,8 +67,6 @@ export const shellTexts: Texts<ShellTexts> = {
   },
   ar: {
     attribution: 'تم التطوير بواسطة فريق التطوير في قطاع المنصات الوطنية - مركز المعلومات الوطني',
-    attributionShort: 'تطوير مركز المعلومات الوطني',
-    attributionName: 'مركز المعلومات الوطني',
     skipLabel: 'الانتقال إلى المحتوى الرئيسي',
     brandLabel: 'هوية، الصفحة الرئيسية',
     menuLabel: 'القائمة',
