@@ -210,6 +210,20 @@ describe('checkParity', () => {
       expect(par8({ vanilla: `${blocks.vanilla}<h2>اسم النطاق: <bdi>Portal example</bdi></h2>` })).toEqual(['live block "primary" (vanilla) text has no Arabic script: "Portal example"']);
     });
 
+    // The Arabic page of the Contact template: an email address as the description of a
+    // DescriptionList item, in markup and as a string, needed an exception per address.
+    it('reads markup text and a string that is one email address as Latin by nature', () => {
+      const list = (description) => `<dl class="hw-description-list"><div><dt>البريد الإلكتروني</dt><dd>${description}</dd></div></dl>`;
+      const items = (description) => `<DescriptionList items={[{ term: 'البريد الإلكتروني', description: '${description}' }]} />`;
+      expect(par8({ vanilla: list('support@example.com'), react: items('support@example.com') })).toEqual([]);
+      expect(par8({ react: `<DescriptionList items={[{ term: 'الموقع', description: 'portal.example.test' }]} />` })).toEqual([]);
+      // Text around the address, or a name that is not an address, is still reader text.
+      expect(par8({ vanilla: list('Write to support@example.com'), react: items('Support desk') })).toEqual([
+        'live block "primary" (vanilla) text has no Arabic script: "Write to support@example.com"',
+        'live block "primary" (react) description has no Arabic script: "Support desk"',
+      ]);
+    });
+
     it('reads the value of a component as a token where the group writes it as the data-hw-value of an item', () => {
       const vanilla = '<button class="hw-tab" type="button" role="tab" data-hw-value="overview">نظرة عامة</button>';
       expect(par8({ vanilla, angular: '<hw-tabs label="تفاصيل الطلب"><hw-tab value="overview" label="نظرة عامة"><p>الطلب قيد المراجعة.</p></hw-tab></hw-tabs>' })).toEqual([]);
