@@ -1,7 +1,8 @@
-// Reads the live examples of docs/components/<id>.md and <id>.ar.md, completes
-// each block to a whole file per framework (the wrap helpers of the Angular
-// guide), precompiles React, Vue and Angular with the same compile core the
-// editor worker uses, and writes:
+// Reads the live examples of docs/components/<id>.md and <id>.ar.md, and of the
+// page templates in docs/templates/<id>.md and <id>.ar.md, completes each block
+// to a whole file per framework (the wrap helpers of the Angular guide),
+// precompiles React, Vue and Angular with the same compile core the editor
+// worker uses, and writes:
 //   public/data/catalog.json            components, categories, example titles
 //   public/data/examples/<id>.json      sources and precompiled modules
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
@@ -17,6 +18,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 const site = resolve(here, '../..');
 const repo = resolve(site, '..');
 const docsDir = join(repo, 'docs', 'components');
+const templatesDir = join(repo, 'docs', 'templates');
+
+/** The page templates, in the order of the list; the first one opens the guide. */
+const TEMPLATES = [
+  { id: 'service', en: 'Service page', ar: 'صفحة خدمة' },
+  { id: 'form', en: 'Service request form', ar: 'نموذج طلب خدمة' },
+  { id: 'home', en: 'Home page of a portal', ar: 'الصفحة الرئيسية لبوابة' },
+  { id: 'search', en: 'Search results', ar: 'نتائج البحث' },
+];
 const outDir = join(site, 'public', 'data');
 
 const LANG_OF_BLOCK = { html: 'vanilla', tsx: 'react', jsx: 'react', vue: 'vue' };
@@ -149,12 +159,33 @@ export function buildExamples({ log = console.log } = {}) {
   rmSync(join(outDir, 'examples'), { recursive: true, force: true });
   mkdirSync(join(outDir, 'examples'), { recursive: true });
   const available = new Set(readdirSync(docsDir).filter((f) => f.endsWith('.md')).map((f) => f.replace(/(\.ar)?\.md$/, '')));
+  const sources = [
+    ...TEMPLATES.map((template, rank) => ({
+      id: `template-${template.id}`,
+      name: template.en,
+      nameAr: template.ar,
+      category: 'templates',
+      rank,
+      doc: `docs/templates/${template.id}.md`,
+      enPath: join(templatesDir, `${template.id}.md`),
+      arPath: join(templatesDir, `${template.id}.ar.md`),
+    })),
+    ...catalogue.components.filter((entry) => available.has(entry.id)).map((entry) => ({
+      id: entry.id,
+      name: entry.name,
+      nameAr: entry.labelAr ?? entry.name,
+      category: entry.category,
+      rank: 0,
+      doc: `docs/components/${entry.id}.md`,
+      enPath: join(docsDir, `${entry.id}.md`),
+      arPath: join(docsDir, `${entry.id}.ar.md`),
+    })),
+  ];
   const components = [];
   let problemCount = 0;
-  for (const entry of catalogue.components) {
-    const enPath = join(docsDir, `${entry.id}.md`);
-    const arPath = join(docsDir, `${entry.id}.ar.md`);
-    if (!available.has(entry.id) || !existsSync(enPath) || !existsSync(arPath)) continue;
+  for (const entry of sources) {
+    const { enPath, arPath } = entry;
+    if (!existsSync(enPath) || !existsSync(arPath)) continue;
     const en = parsePage(readFileSync(enPath, 'utf8'));
     const ar = parsePage(readFileSync(arPath, 'utf8'));
     const arByName = new Map(ar.groups.map((g) => [g.name, g]));
@@ -184,16 +215,19 @@ export function buildExamples({ log = console.log } = {}) {
     components.push({
       id: entry.id,
       name: entry.name,
-      nameAr: entry.labelAr ?? entry.name,
+      nameAr: entry.nameAr,
       category: entry.category,
+      rank: entry.rank,
+      doc: entry.doc,
       examples: list,
     });
   }
   const version = JSON.parse(readFileSync(join(site, 'node_modules', '@hawiyah', 'styles', 'package.json'), 'utf8')).version;
   const order = Object.keys(categories.en);
-  components.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.name.localeCompare(b.name));
+  components.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || a.rank - b.rank || a.name.localeCompare(b.name));
   writeFileSync(join(outDir, 'catalog.json'), JSON.stringify({ version, categories, components }));
-  log(`examples: ${components.length} components, ${components.reduce((n, c) => n + c.examples.length, 0)} examples, ${problemCount} problems`);
+  const templateCount = components.filter((c) => c.category === 'templates').length;
+  log(`examples: ${components.length - templateCount} components and ${templateCount} templates, ${components.reduce((n, c) => n + c.examples.length, 0)} examples, ${problemCount} problems`);
   return { components, problemCount };
 }
 

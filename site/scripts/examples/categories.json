@@ -1,5 +1,6 @@
 {
   "en": {
+    "templates": "Page templates",
     "actions": "Actions",
     "forms": "Forms",
     "navigation": "Navigation",
@@ -12,6 +13,7 @@
     "platforms": "Platform components"
   },
   "ar": {
+    "templates": "قوالب الصفحات",
     "actions": "الإجراءات",
     "forms": "النماذج",
     "navigation": "التنقل",

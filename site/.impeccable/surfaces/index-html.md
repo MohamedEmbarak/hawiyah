@@ -5,27 +5,28 @@ primary_target: "index.html"
 related_targets: []
 ---
 
-# Guide: steps beside the editor
+# Guide: the editor first, the steps on call
 
-Scope: the whole public guide in `site/` (one page, no routing). Mode: operate (with a short reading column).
+Scope: the whole public guide in `site/` (one page, no routing). Mode: operate (with a short reading drawer).
 
-Audience and job: agency front-end developers who must follow the DGA Platforms Code. They pick their framework, install, see a component working and copy code that runs. Full reference stays in the GitHub Markdown.
+Audience and job: agency front-end developers who must follow the DGA Platforms Code. They pick their framework, install, see a component or a whole page working and copy code that runs. Full reference stays in the GitHub Markdown.
 
-Content: brief, five steps (install, import styles, use a component, language and direction, theme), one live editor fed by `docs/components/*.md` and `*.ar.md` live examples in four frameworks. Toggles: framework, language with direction, mode, density. No theme switch: the DGA palette is the default, with a hint that it can be customized.
+Content: a one-sentence brief, five steps (install, import styles, use a component, language and direction, theme), one live editor fed by the live examples of `docs/components/*.md` and `docs/templates/*.md` (with their `*.ar.md`) in four frameworks. Toggles: framework, language, direction, mode, density. No theme switch: the DGA palette is the default, with a hint that it can be customized.
 
 Constraints: Arabic first, English equal; light mode is the DGA default; formal compliance wording; packages pinned at 0.3.0; no restyling of `hw-` elements.
 
 ## Direction contract
 
-THESIS: The guide is a tutorial whose steps operate the editor: reaching a step puts the one live editor into the state that step explains. It refuses the category default of a docs site with a separate playground page and per-component routes.
+THESIS: The guide is the editor. It opens on a whole composed service page running live, with the code and the page it renders side by side. The five steps are a drawer the developer opens from one obvious button, and closes by clicking outside it to see the code: choosing a step puts the editor into the state that step explains. It refuses the category default of a docs site with a separate playground page and per-component routes, and it does not ask the reader to scroll a column to drive the editor.
 
-OWN-WORLD: The DGA Platforms Code light palette through Hawiyah tokens: white reading column, gray-50 editor field, green 1B8354 for the step rail, selection and primary action, gray-200 hairlines. IBM Plex Sans Arabic for interface text, IBM Plex Mono for code, the outlined هوية wordmark. Chrome is built from hw- components.
+OWN-WORLD: unchanged. The DGA Platforms Code light palette through Hawiyah tokens: white bars and drawer, gray-50 editor field, green 1B8354 for the open step, selection and the one primary action (the guide button), gray-200 hairlines. IBM Plex Sans Arabic for interface text, IBM Plex Mono for code, the outlined هوية wordmark. Chrome is built from hw- components; the drawer is the Hawiyah Drawer.
 
-STORY: The developer learns what Hawiyah is in one sentence, installs for their framework, imports the stylesheet once, picks any component from one dropdown, flips language, direction, mode and density, sees that DGA is the default theme and can be customized, copies working code, and follows links to the GitHub Markdown.
+STORY: The developer sees a service page in Arabic, right to left, already running beside its code. They search any component or page template by its Arabic or English name, flip language, direction, mode and density and watch the container line spell out the attributes that do it, switch framework, drag the split to give the preview or the code more room, and copy one file or all of them. When they need the setup, they press the guide button: the drawer shows the steps, a step shows the command or snippet, and closing the drawer rings the controls that step explains.
 
-FIRST VIEWPORT: Start side: a reading column (up to 34rem) with the headline, a one-sentence brief and the vertical rail of steps 1 to 5, the active step tinted and the steps already read marked; step 1 shows in full and the rail continues below the fold. End side: a sticky full-height editor in three bars, each beside what it changes: the component bar (component select with previous/next, example select, documentation link, theme hint), the preview settings bar over the preview (language, direction, mode, density), and the code bar (framework switch, file tabs, status, Copy) over the code. Primary action: the component select at the head of the editor.
-  Amended after the finish review. The user asked for "the simplest guide" with "a brief and an interactive ide", and for full documentation to be "forwarded towards the GitHub mds": the steps keep their command and snippet, so five full steps do not fit above the fold; the rail, the halo and the completed marks carry the sequence instead. The single toolbar became three bars because at 1440px one bar wrapped onto three rows.
+FIRST VIEWPORT: The editor fills the viewport under the portal header. One row of component controls (the guide button with its step count, previous, a searchable component picker with page templates first, next, example, documentation), one row of preview settings (language, direction, mode, density), the container line with the theme hint, then the code (framework, file tabs, status, Copy, Copy all) on the start side, a splitter, and the preview on the end side, each at full height. On a first visit the guide drawer is open over the editor. Primary action: the guide button; then the component picker.
 
-FORM: Steps beside the editor (split spine), position 2 on the second grounded list; seed:9a19149432901ab8. Signature move: the step in view drives the editor and haloes the control it explains; switching direction mirrors the preview, each element gliding to its mirrored place.
+FORM: Editor with a step drawer (workbench and modal side sheet). Signature move: closing the drawer on a step rings each control the step explains, one ring per control, and the guide button pulses once to show where the steps live; switching direction mirrors the preview.
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+Assumptions (marked, not confirmed by the user): the drawer opens by itself on the first visit only (remembered once closed) and on the header's "Get started" link; below 64rem the page stacks the preview first, then the settings, the container line and the code, because the published toggle groups take the full width on a phone; the rings show on wide screens only.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with a check at 1870, 1440, 1280, 1024 and 390 pixels in Arabic and English, and DESIGN.md updated to the shipped layout.

@@ -140,13 +140,13 @@ function writePreview(importMap) {
 
 // GitHub Pages serves 404.html for every missing address. The earlier guide had
 // one page per component, guide and template, under /<base>/<ar|en>/; links to
-// those pages still exist. A component page opens that component in the editor,
-// a guide or template page opens its Markdown file on GitHub, and every other
+// those pages still exist. A component or template page opens it in the editor,
+// a guide page opens its Markdown file on GitHub, and every other
 // address of the earlier guide opens this guide, in the language of the address.
 // Any other missing address shows a short message with a link.
 function writeNotFound() {
   const base = process.env.HAWIYAH_BASE_PATH ?? '/';
-  const docs = Object.fromEntries(['guides', 'templates'].map((kind) => [
+  const docs = Object.fromEntries(['guides'].map((kind) => [
     kind,
     readdirSync(join(repo, 'docs', kind)).filter((name) => name.endsWith('.md')).sort(),
   ]));
@@ -160,6 +160,7 @@ function writeNotFound() {
   try { localStorage.setItem('hawiyah.ui', lang); } catch {}
   let target = base;
   if (kind === 'components') target = base + '#component/' + id;
+  else if (kind === 'templates') target = base + '#component/template-' + id;
   else if (kind) {
     const file = [id + (lang === 'ar' ? '.ar' : '') + '.md', id + '.md'].find((name) => docs[kind].includes(name));
     if (file) target = 'https://github.com/MohamedEmbarak/hawiyah/blob/main/docs/' + kind + '/' + file;

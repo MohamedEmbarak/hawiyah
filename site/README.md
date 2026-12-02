@@ -6,16 +6,19 @@ product and holds no certification.
 
 The guide has one page and two parts:
 
-- a reading column of five steps (install, import the stylesheet, use a
-  component, set language and direction, set mode and density), and
-- a live editor beside it: pick any component and example from a list,
-  choose JavaScript, React, Vue or Angular, edit the code, and see the
-  result in Arabic or English, right to left or left to right, light or
-  dark, and in each density.
+- a live editor that fills the page: search any component or page
+  template by its Arabic or English name, choose JavaScript, React, Vue
+  or Angular, edit the code, and see the result beside it in Arabic or
+  English, right to left or left to right, light or dark, and in each
+  density; and
+- five steps (install, import the stylesheet, use a component, set
+  language and direction, set mode and density) in a drawer that the
+  "Getting started" button opens. It opens by itself on a first visit;
+  a click outside it, Escape or its close button closes it.
 
-As the reader moves through the steps, a ring highlights the editor
-controls that each step explains. The full documentation stays in the
-Markdown files on GitHub, and the guide links to them.
+When the drawer closes on a step, rings highlight the editor controls
+that the step explains. The full documentation stays in the Markdown
+files on GitHub, and the guide links to them.
 
 It opens in Arabic. The DGA palette is the default theme; the theme
 link explains how to customize it.

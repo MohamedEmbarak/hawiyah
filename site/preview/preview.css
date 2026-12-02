@@ -1,6 +1,9 @@
 /* Preview document: places the example; it never restyles an hw- element. */
+/* Quiet, thin scroll bars: the preview is a window onto the example, not a page of its own. */
 html {
   color-scheme: light;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 22%, transparent) transparent;
 }
 
 html[data-hw-mode='dark'] {
@@ -29,8 +32,9 @@ body {
   margin-inline: auto;
 }
 
+/* A phone-width example keeps a page margin, as in the earlier guide's frames. */
 #stage[data-width] {
-  padding: 0;
+  padding: var(--hw-space-5, 1.25rem);
   align-content: start;
 }
 

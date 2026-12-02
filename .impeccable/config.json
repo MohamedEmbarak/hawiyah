@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-01T14:44:46.650Z",
         "reason": "Claude: the match is .hw-content-nav-sublist .hw-content-nav-link::before in the published @hawiyah/styles sheet that this generated, gitignored preview document links; the guide never restyles hw- elements"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-02T11:58:43.212Z",
+        "reason": "Agent: static scan cannot resolve the Vite %BASE_URL% stylesheets, so headings read as unstyled 16px; the scan of the running page does not report it"
       }
     ]
   }

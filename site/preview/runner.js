@@ -5,6 +5,7 @@
 // Messages in:  { type: 'run', id, framework, code, css, html, env }
 //               { type: 'env', env }
 // Messages out: { type: 'ready' } | { type: 'ran', id, ms } | { type: 'error', id, message }
+//               { type: 'navigation', href }  (a link or form in the example, not followed)
 
 const app = document.getElementById('app');
 const stage = document.getElementById('stage');
@@ -26,6 +27,50 @@ function report(id, error) {
 
 window.addEventListener('error', (event) => report(current.id, event.error ?? event.message));
 window.addEventListener('unhandledrejection', (event) => report(current.id, event.reason));
+
+/* ------------------------------------------------------------------ links */
+
+// The examples link to pages of an agency portal ('/', '/requests',
+// 'https://example.com/...'). Following one would load another page into this
+// frame, or the guide itself with a second editor, so nothing in an example
+// navigates the frame; the page says so in its status line. A link to a
+// fragment of this document still scrolls to it.
+//
+// The click and submit listeners sit on the window in the bubble phase: they
+// run after the example's own handlers, so a component that reads
+// defaultPrevented (a drawer, a menu, content navigation) behaves as it ships.
+// The Navigation API, where the browser has it, also cancels what those two
+// miss: a handler that stopped propagation, or code that sets location itself.
+
+function staysHere(href) {
+  if (href.startsWith('#')) return true;
+  const url = new URL(href, window.location.href);
+  const here = window.location;
+  return url.hash !== '' && url.origin === here.origin && url.pathname === here.pathname && url.search === here.search;
+}
+
+window.addEventListener('click', (event) => {
+  if (event.defaultPrevented || !(event.target instanceof Element)) return;
+  const anchor = event.target.closest('a[href]');
+  const href = anchor?.getAttribute('href');
+  if (href == null || staysHere(href)) return;
+  event.preventDefault();
+  post({ type: 'navigation', href });
+});
+
+window.addEventListener('submit', (event) => {
+  if (event.defaultPrevented) return;
+  event.preventDefault();
+  post({ type: 'navigation', href: event.target instanceof HTMLFormElement ? event.target.getAttribute('action') ?? '' : '' });
+});
+
+window.navigation?.addEventListener('navigate', (event) => {
+  // A reload comes from the page after a failed run, and a traversal from the
+  // browser's own history: both stay allowed.
+  if (event.hashChange || !event.cancelable || event.navigationType === 'reload' || event.navigationType === 'traverse') return;
+  event.preventDefault();
+  post({ type: 'navigation', href: event.destination.url });
+});
 
 /* ------------------------------------------------------------------ env */
 

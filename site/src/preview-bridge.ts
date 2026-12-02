@@ -17,6 +17,8 @@ export interface RunPayload { framework: Framework; code?: string; css?: string;
 export interface PreviewEvents {
   ran(id: number, ms: number): void;
   error(id: number, message: string): void;
+  /** A link or form in the example that the runner did not follow. */
+  navigation(href: string): void;
 }
 
 export class PreviewBridge {
@@ -32,6 +34,7 @@ export class PreviewBridge {
       const data = event.data;
       if (data?.type === 'ready') this.markReady();
       if (data?.type === 'ran') this.events.ran(data.id, data.ms);
+      if (data?.type === 'navigation') this.events.navigation(String(data.href ?? ''));
       if (data?.type === 'error') {
         if (data.id === this.last) this.dirty = true;
         this.events.error(data.id, data.message);

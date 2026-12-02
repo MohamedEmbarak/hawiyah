@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>هوية · مكتبة مكوّنات مبنية للامتثال لكود المنصات</title>
-<meta name="description" content="دليل مختصر لمكتبة هوية: ثبّت الحزم، واستورد الأنماط، وجرّب أي مكوّن في محرر حي بـ JavaScript وReact وVue وAngular.">
+<meta name="description" content="دليل مختصر لمكتبة هوية: ثبّت الحزم، واستورد الأنماط، وجرّب أي مكوّن أو قالب صفحة في محرر حي بـ JavaScript وReact وVue وAngular.">
 <meta name="theme-color" content="#1B8354">
+<script>
+  // The guide never runs inside its own preview frame: preview/runner.js keeps
+  // example links from navigating it, and this stops anything that gets past.
+  if (window.frameElement && window.frameElement.id === 'preview') { window.stop(); document.documentElement.replaceChildren(); }
+</script>
 <link rel="icon" href="%BASE_URL%runtime/styles/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="%BASE_URL%runtime/styles/fonts.css">
 <link rel="stylesheet" href="%BASE_URL%runtime/styles/styles.css">
@@ -34,30 +39,33 @@
   </header>
 
   <main class="page" id="main">
-    <article class="guide" id="start" tabindex="-1" aria-labelledby="guide-title"></article>
-
-    <section class="bench" id="editor" tabindex="-1" aria-labelledby="bench-title">
-      <h2 class="visually-hidden" id="bench-title" data-t="editor">المحرر الحي</h2>
-      <div class="bench-bar">
-        <div class="hw-field pick-component" data-target="component">
-          <label class="hw-label" for="pick-component" data-t="component">المكوّن</label>
-          <div class="pick-row">
-            <button class="hw-button hw-icon-button" type="button" data-variant="secondary" data-size="md" id="prev" data-t-aria="previous" aria-label="المكوّن السابق"><span class="hw-icon" data-icon="arrow-right-02" aria-hidden="true"></span></button>
-            <select class="hw-select" id="pick-component"></select>
-            <button class="hw-button hw-icon-button" type="button" data-variant="secondary" data-size="md" id="next" data-t-aria="next" aria-label="المكوّن التالي"><span class="hw-icon" data-icon="arrow-left-02" aria-hidden="true"></span></button>
+    <div class="workspace" id="workspace">
+      <section class="bench" id="editor" tabindex="-1" aria-labelledby="bench-title">
+        <h1 class="visually-hidden" id="bench-title" data-t="editorHeading">هوية: المحرر الحي</h1>
+        <div class="bench-bar">
+          <button class="hw-button guide-toggle" type="button" data-variant="primary" data-size="md" id="guide-toggle" aria-haspopup="dialog" aria-controls="guide" aria-expanded="false"><span class="hw-icon" data-icon="right-to-left-list-bullet" aria-hidden="true"></span><span data-t="guideOpen">دليل البدء</span><span class="guide-count" id="guide-count">5 خطوات</span></button>
+          <button class="hw-button hw-icon-button" type="button" data-variant="secondary" data-size="md" id="prev" data-t-aria="previous" aria-label="المكوّن السابق"><span class="hw-icon" data-icon="arrow-right-02" aria-hidden="true"></span></button>
+          <div class="pick-component" data-target="component">
+            <label class="visually-hidden" for="pick-input" data-t="component">المكوّن</label>
+            <div class="hw-combobox pick-combobox" id="pick-combobox">
+              <span class="hw-icon pick-icon" data-icon="search-01" aria-hidden="true"></span>
+              <input class="hw-input" id="pick-input" type="text" data-hw-combobox-input aria-keyshortcuts="/" aria-describedby="pick-hint" spellcheck="false">
+              <kbd class="pick-key" aria-hidden="true">/</kbd>
+              <input type="hidden" data-hw-combobox-value>
+              <ul class="hw-listbox pick-list" data-hw-combobox-list></ul>
+            </div>
+            <span class="visually-hidden" id="pick-hint" data-t="pickHint">اكتب اسم المكوّن بالعربية أو الإنجليزية. المفتاح / ينقلك إلى هذا الحقل.</span>
           </div>
+          <button class="hw-button hw-icon-button" type="button" data-variant="secondary" data-size="md" id="next" data-t-aria="next" aria-label="المكوّن التالي"><span class="hw-icon" data-icon="arrow-left-02" aria-hidden="true"></span></button>
+          <div class="pick-example" data-target="example">
+            <label class="visually-hidden" for="pick-example" data-t="example">المثال</label>
+            <select class="hw-select" id="pick-example"></select>
+          </div>
+          <a class="hw-link docs-link" id="docs-link" href="https://github.com/MohamedEmbarak/hawiyah" target="_blank" rel="noopener"><span class="hw-icon" data-icon="book-open-01" aria-hidden="true"></span><span class="docs-link-text" data-t="docs">التوثيق</span></a>
         </div>
-        <div class="hw-field pick-example" data-target="example">
-          <label class="hw-label" for="pick-example" data-t="example">المثال</label>
-          <select class="hw-select" id="pick-example"></select>
-        </div>
-        <a class="hw-link docs-link" id="docs-link" href="https://github.com/MohamedEmbarak/hawiyah" target="_blank" rel="noopener"><span class="hw-icon" data-icon="book-open-01" aria-hidden="true"></span><span data-t="docs">التوثيق</span></a>
-        <a class="theme-chip" id="theme-chip" href="https://github.com/MohamedEmbarak/hawiyah/blob/main/docs/guides/theming.ar.md" target="_blank" rel="noopener"><span class="hw-icon" data-icon="paint-board" aria-hidden="true"></span><span data-t="theme">السمة: DGA، قابلة للتخصيص</span></a>
-      </div>
 
-      <div class="bench-view">
-        <div class="stage" data-target="preview">
-          <div class="stage-bar">
+        <div class="stage-bar">
+          <div class="env-cluster" role="group" data-t-aria="previewSettings" aria-label="إعدادات المعاينة">
             <fieldset class="hw-toggle-group env-group" data-hw="toggle-group" data-target="lang" id="group-lang">
               <legend class="visually-hidden" data-t="language">اللغة</legend>
             </fieldset>
@@ -71,34 +79,60 @@
               <legend class="visually-hidden" data-t="density">الكثافة</legend>
             </fieldset>
           </div>
-          <div class="stage-frame" id="stage-frame">
-            <iframe id="preview" title="المعاينة"></iframe>
+        </div>
+        <div class="env-line" data-target="env">
+          <span class="visually-hidden" data-t="envLabel">الحاوية</span>
+          <code class="env-code" id="env-code" dir="ltr"></code>
+          <a class="theme-chip" id="theme-chip" data-target="theme" href="https://github.com/MohamedEmbarak/hawiyah/blob/main/docs/guides/theming.ar.md" target="_blank" rel="noopener"><span class="hw-icon" data-icon="paint-board" aria-hidden="true"></span><span class="theme-chip-text" data-t="theme">DGA، قابلة للتخصيص</span></a>
+          <button class="hw-button hw-icon-button" type="button" data-variant="ghost" data-size="sm" id="copy-env" data-t-aria="copyEnv" aria-label="نسخ سطر الحاوية"><span class="hw-icon" data-icon="copy-01" aria-hidden="true"></span></button>
+        </div>
+
+        <div class="bench-view" id="bench-view">
+          <div class="code" data-target="code">
+            <div class="code-bar">
+              <fieldset class="hw-toggle-group env-group" data-hw="toggle-group" data-target="framework" id="group-framework">
+                <legend class="visually-hidden" data-t="framework">الإطار</legend>
+              </fieldset>
+              <div class="files" role="tablist" id="files" data-target="files" data-t-aria="files" aria-label="ملفات المثال"></div>
+              <span class="status" id="status" role="status" aria-live="polite"></span>
+              <button class="hw-button hw-icon-button" type="button" data-variant="ghost" data-size="sm" id="reset" data-t-aria="resetLabel" aria-label="استعادة الشيفرة الأصلية للمثال" hidden><span class="hw-icon" data-icon="reload" aria-hidden="true"></span></button>
+              <button class="hw-button" type="button" data-variant="secondary" data-size="sm" id="copy"><span class="hw-icon" data-icon="copy-01" aria-hidden="true"></span><span class="copy-text" id="copy-text">نسخ</span></button>
+              <button class="hw-button hw-icon-button" type="button" data-variant="ghost" data-size="sm" id="copy-all" data-t-aria="copyAll" aria-label="نسخ كل الملفات"><span class="hw-icon" data-icon="layers-01" aria-hidden="true"></span></button>
+            </div>
+            <div class="code-host" id="code-host" role="tabpanel" aria-labelledby="file-main"></div>
           </div>
-          <div class="run-error" id="run-error" hidden>
-            <div class="hw-alert" data-tone="danger" role="alert">
-              <div class="hw-alert-content"><p><strong id="run-error-title"></strong></p><pre class="run-error-text" id="run-error-text" dir="ltr"></pre></div>
+          <div class="splitter" id="splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="stage" aria-valuemin="25" aria-valuemax="80" aria-valuenow="50" data-t-aria="splitter" aria-label="حجم المعاينة"><span class="splitter-grip" aria-hidden="true"></span></div>
+          <div class="stage" id="stage" data-target="preview">
+            <div class="stage-frame" id="stage-frame">
+              <iframe id="preview" title="المعاينة"></iframe>
+              <p class="frame-note" id="frame-note" role="status"></p>
+            </div>
+            <div class="run-error" id="run-error" hidden>
+              <div class="hw-alert" data-tone="danger" role="alert">
+                <div class="hw-alert-content">
+                  <p class="run-error-title"><strong id="run-error-title"></strong></p>
+                  <p class="run-error-lead" data-t="compilerSaid">رسالة المترجم:</p>
+                  <pre class="run-error-text" id="run-error-text" dir="ltr" lang="en"></pre>
+                  <button class="hw-button" type="button" data-variant="secondary" data-size="sm" id="run-error-line" hidden><span class="hw-icon" data-icon="source-code" aria-hidden="true"></span><span id="run-error-line-text"></span></button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="code" data-target="code">
-          <div class="code-bar">
-            <fieldset class="hw-toggle-group env-group" data-hw="toggle-group" data-target="framework" id="group-framework">
-              <legend class="visually-hidden" data-t="framework">الإطار</legend>
-            </fieldset>
-            <div class="files" role="tablist" id="files" data-target="files" data-t-aria="files" aria-label="ملفات المثال"></div>
-            <span class="status" id="status" role="status" aria-live="polite"></span>
-            <button class="hw-button hw-icon-button" type="button" data-variant="ghost" data-size="sm" id="reset" data-t-aria="resetLabel" aria-label="استعادة الشيفرة الأصلية للمثال" title="استعادة الشيفرة الأصلية للمثال" hidden><span class="hw-icon" data-icon="reload" aria-hidden="true"></span></button>
-            <button class="hw-button" type="button" data-variant="secondary" data-size="sm" id="copy"><span class="hw-icon" data-icon="copy-01" aria-hidden="true"></span><span id="copy-text" data-t="copy">نسخ</span></button>
-          </div>
-          <div class="code-host" id="code-host" role="tabpanel" aria-labelledby="file-main"></div>
-        </div>
-      </div>
-      <div class="halo" id="halo" aria-hidden="true"></div>
-    </section>
-    <!-- More documentation and the footer: after the guide on wide screens, after the editor on narrow ones. -->
+        <div class="rings" id="rings" aria-hidden="true"></div>
+      </section>
+    </div>
+    <!-- More documentation and the footer, under the editor. -->
     <div class="tail" id="tail"></div>
   </main>
 </div>
+<dialog class="hw-dialog hw-drawer guide" id="guide" data-side="start" aria-labelledby="guide-title">
+  <header class="hw-dialog-header">
+    <h2 id="guide-title" data-t="heading">ابدأ بهوية في خمس خطوات</h2>
+    <button class="hw-button" type="button" data-variant="ghost" data-size="md" data-t-aria="guideClose" aria-label="أغلق الدليل" data-hw-dialog-close><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button>
+  </header>
+  <div class="hw-dialog-body guide-body" id="guide-body"></div>
+</dialog>
 <noscript><p class="noscript">يحتاج المحرر الحي إلى JavaScript. التوثيق الكامل متاح على <a href="https://github.com/MohamedEmbarak/hawiyah">GitHub</a>.</p></noscript>
 <script type="module" src="/src/main.ts"></script>
 </body>
