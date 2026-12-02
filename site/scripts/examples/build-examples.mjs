@@ -5,6 +5,9 @@
 // worker uses, and writes:
 //   public/data/catalog.json            components, categories, example titles
 //   public/data/examples/<id>.json      sources and precompiled modules
+// The docs write React and Vue in TypeScript. The JavaScript version of a file is
+// the same file with its types removed; it is stored (as `js`) only where the
+// editor cannot derive it itself, that is where the file has type annotations.
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -113,6 +116,34 @@ function unwrapFragment(source) {
   return source.replace(match[0], '\n' + body + '\n');
 }
 
+const VUE_TS_SCRIPT = '<script setup lang="ts">';
+
+/** Removes the types of a TypeScript source, keeping every line where it was. */
+function stripTypes(source, jsx) {
+  const out = sucrase.transform(source, {
+    transforms: jsx ? ['typescript', 'jsx'] : ['typescript'],
+    jsxRuntime: 'preserve',
+    keepUnusedImports: true,
+    disableESTransforms: true,
+    filePath: jsx ? 'App.tsx' : 'App.ts',
+  }).code;
+  const before = source.split('\n');
+  // Sucrase blanks the removed tokens in place; on a line it changed, close the gaps they leave.
+  return out
+    .split('\n')
+    .map((line, i) => (line === before[i] ? line : line.replace(/^(\s*)(.*?)\s*$/, (_, indent, rest) => indent + rest.replace(/ {2,}/g, ' ').replace(/ +([,;)\]])/g, '$1'))))
+    .join('\n');
+}
+
+/** The JavaScript version of a React or Vue file. */
+export function toJavaScript(framework, source) {
+  if (framework === 'react') return stripTypes(source, true);
+  return source.replace(/<script setup lang="ts">([\s\S]*?)<\/script>/, (_, body) => `<script setup>${stripTypes(body, false)}</script>`);
+}
+
+/** What the editor derives by itself: the same text, without lang="ts" on a Vue script. */
+export const plainJavaScript = (framework, source) => (framework === 'vue' ? source.replace(VUE_TS_SCRIPT, '<script setup>') : source);
+
 function wrapGroup(group) {
   const files = {};
   const problems = [];
@@ -126,6 +157,18 @@ function wrapGroup(group) {
     const wrapped = wrapAngular(group.blocks.angular, site, { className: 'App', selector: 'app-root' });
     if (wrapped.source) files.angular = { source: wrapped.source };
     else problems.push(`angular: ${wrapped.errors.map((e) => e.message).join('; ')}`);
+  }
+  for (const [framework, file] of Object.entries(files)) {
+    if (framework !== 'react' && framework !== 'vue') continue;
+    try {
+      const js = toJavaScript(framework, file.source);
+      if (js !== plainJavaScript(framework, file.source)) file.js = js;
+      // The JavaScript version has to run as it is shown.
+      if (framework === 'react') compileReact(sucrase, js, false);
+      else compileVue(sfc, sucrase, js);
+    } catch (error) {
+      problems.push(`${framework} (JavaScript): ${error.message}`);
+    }
   }
   for (const [framework, file] of Object.entries(files)) {
     try {

@@ -92,6 +92,7 @@ function languageOf(kind: SetupFile['language']): Extension {
     case 'html': return html();
     case 'vue': return vue();
     case 'tsx': return javascript({ jsx: true, typescript: true });
+    case 'jsx': return javascript({ jsx: true });
     case 'ts': return javascript({ typescript: true });
     case 'css': return css();
     default: return javascript();

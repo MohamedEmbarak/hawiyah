@@ -259,7 +259,7 @@ One institutional green on white and cool gray, with ink-dark text; a separate m
   3. **Container line:** the preview's root element written as code, the theme chip and a copy button.
   4. **View:** code first on the start side, a vertical splitter, then the preview on the end side, both at full height. The columns are `minmax(20rem, code share) auto minmax(18rem, preview share)`; the preview's share defaults to 50%, ranges 25 to 80%, and is remembered in `localStorage` under `hawiyah.split-columns`.
 - **Container queries on the bench:** at ≤56rem the theme chip keeps only its icon; at ≤52rem the documentation link keeps only its icon; at ≤40rem the bench and settings bars wrap and the guide button takes a full row. Text hidden this way stays in the accessible name.
-- **Container queries on the code pane:** at ≤52rem the file tabs move to a row of their own under the toolbar, right over the code they switch; at ≤50rem Copy hides its text visually and keeps its icon and file name.
+- **Container queries on the code pane:** at ≤60rem the file tabs and the code language switch move to a row of their own under the toolbar, right over the code they switch (a full-width `::after` breaks the rows); at ≤50rem Copy hides its text visually and keeps its icon and file name; at ≤36rem the status keeps its dot and its words stay for screen readers.
 - **Below 64rem:** one column. The bench becomes a flex column in this order: bench bar, preview (stage frame `min(34rem, 72svh)`), settings bar (with a top hairline), container line, code (`min(28rem, 70svh)`). The splitter and the rings are hidden. The `/` key hint is hidden without hover or below 40rem.
 - **Phone-width examples:** an example written for 390px renders in a column of that width at the full height of the preview, on the editor field, with hairlines on its inline sides.
 - **Rhythm:** the `--hw-space-*` scale (0.25 to 2.5rem); the tail's padding uses the fluid `guide-pad`; bar gaps 0.5 to 1rem.
@@ -313,7 +313,9 @@ The page places `hw-` elements and never restyles them. Page-owned classes (`.be
 - A 0.625rem white strip with hairlines on both inline sides and a centered 0.25rem pill grip in strong rule. On hover, focus or drag the grip grows from 2.5rem to 3.5rem and turns primary. It is a `separator` with values 25 to 80; arrow keys move it the way they point, Home and End jump to the limits, Enter and double-click reset to 50%. While dragging, the preview iframe ignores the pointer.
 
 ### Code bar and file tabs
-- A white bar (min 2.75rem) with the framework toggle group, the file tabs, the status, reset, Copy (with the file name in mono 12px) and Copy all.
+- A white bar (min 2.75rem) with the framework toggle group (Vanilla, React, Vue, Angular), the file tabs, the code language switch, the status, reset, Copy (with the file name in mono 12px) and Copy all.
+- **Code language switch:** a toggle group of TS and JS (TSX and JSX for React) that sets the extension of both files and shows the example in TypeScript or JavaScript. Angular is TypeScript only: its JS segment is disabled, and its tooltip and the group's name say so. The choice is remembered (`hawiyah.script`) and a link ends in `/js` for JavaScript.
+- The status fills the room left in its row, so the buttons after it keep to the end, and a long message ends in an ellipsis.
 - File tabs are mono 13px at 500, muted at rest, ink when selected, with a primary 2px underline that grows from scaleX(0) over 260ms. A small amber dot marks an edited file.
 - The status shows a dot (strong rule idle, primary ready, amber pulsing while loading or running, red on error) and its text.
 

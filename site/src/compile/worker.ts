@@ -5,7 +5,7 @@
 // (published as a classic script, so it is evaluated with new Function).
 import { CompileError, compileAngular, compileReact, compileVue } from './core.js';
 
-interface Request { id: number; base: string; framework: 'react' | 'vue' | 'angular'; source: string }
+interface Request { id: number; base: string; framework: 'react' | 'vue' | 'angular'; source: string; script: 'ts' | 'js' }
 
 const cache = new Map<string, Promise<unknown>>();
 
@@ -34,10 +34,10 @@ const typescript = (base: string) =>
   });
 
 self.addEventListener('message', async (event: MessageEvent<Request>) => {
-  const { id, base, framework, source } = event.data;
+  const { id, base, framework, source, script } = event.data;
   try {
     let result: { code: string; css?: string };
-    if (framework === 'react') result = { code: compileReact(await sucrase(base), source) };
+    if (framework === 'react') result = { code: compileReact(await sucrase(base), source, script !== 'js') };
     else if (framework === 'vue') result = compileVue(await sfc(base), await sucrase(base), source);
     else result = { code: compileAngular(await typescript(base), source) };
     self.postMessage({ type: 'done', id, ...result });

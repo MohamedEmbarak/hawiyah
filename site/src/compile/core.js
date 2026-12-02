@@ -24,14 +24,14 @@ function sucraseError(error) {
   return new CompileError(message, loc ? loc.line : 0, loc ? loc.column + 1 : 0);
 }
 
-/** App.tsx to an ES module (automatic JSX runtime). */
-export function compileReact(sucrase, source) {
+/** App.tsx, or App.jsx when typescript is false, to an ES module (automatic JSX runtime). */
+export function compileReact(sucrase, source, typescript = true) {
   try {
     return sucrase.transform(stripCssImports(source), {
-      transforms: ['typescript', 'jsx'],
+      transforms: typescript ? ['typescript', 'jsx'] : ['jsx'],
       jsxRuntime: 'automatic',
       production: true,
-      filePath: 'App.tsx',
+      filePath: typescript ? 'App.tsx' : 'App.jsx',
       disableESTransforms: true,
     }).code;
   } catch (error) {

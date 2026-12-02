@@ -6,7 +6,7 @@ export type Framework = 'vanilla' | 'react' | 'vue' | 'angular';
 
 export const FRAMEWORKS: readonly Framework[] = ['vanilla', 'react', 'vue', 'angular'];
 export const FRAMEWORK_NAME: Record<Framework, string> = {
-  vanilla: 'JavaScript',
+  vanilla: 'Vanilla',
   react: 'React',
   vue: 'Vue',
   angular: 'Angular',
@@ -44,7 +44,7 @@ const t = {
     showInEditor: 'اعرضها في المحرر',
 
     s1: 'ثبّت الحزم',
-    s1Body: 'يحتاج كل إطار إلى حزمتين: ورقة الأنماط `@hawiyah/styles` ومحوّل الإطار. اختر إطارك، وسيعرض المحرر كل مثال بهذا الإطار.',
+    s1Body: 'يحتاج كل إطار إلى حزمتين: ورقة الأنماط `@hawiyah/styles` ومحوّل الإطار. اختر إطارك، وسيعرض المحرر كل مثال بهذا الإطار، بلغة TypeScript أو JavaScript كما تختار بجانبه، عدا Angular فهو بـ TypeScript فقط.',
     s1Framework: 'إطار العمل',
     s1Requires: {
       vanilla: 'لا متطلبات أخرى.',
@@ -95,6 +95,8 @@ const t = {
     component: 'المكوّن',
     example: 'المثال',
     framework: 'الإطار',
+    script: 'لغة الشيفرة',
+    tsOnly: 'Angular يُكتب بـ TypeScript فقط',
     language: 'اللغة',
     direction: 'الاتجاه',
     mode: 'الوضع',
@@ -182,7 +184,7 @@ const t = {
     showInEditor: 'Show it in the editor',
 
     s1: 'Install the packages',
-    s1Body: 'Each framework needs two packages: the stylesheet `@hawiyah/styles` and one adapter. Choose your framework; the editor shows every example in that framework.',
+    s1Body: 'Each framework needs two packages: the stylesheet `@hawiyah/styles` and one adapter. Choose your framework; the editor shows every example in that framework, in TypeScript or JavaScript as you choose beside it, except Angular, which is TypeScript only.',
     s1Framework: 'Framework',
     s1Requires: {
       vanilla: 'Nothing else is required.',
@@ -233,6 +235,8 @@ const t = {
     component: 'Component',
     example: 'Example',
     framework: 'Framework',
+    script: 'Code language',
+    tsOnly: 'Angular is written in TypeScript only',
     language: 'Language',
     direction: 'Direction',
     mode: 'Mode',

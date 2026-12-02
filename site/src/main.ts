@@ -7,14 +7,15 @@ import {
   type Framework, type Lang, type Texts,
 } from './i18n';
 import { PreviewBridge, type PreviewEnv } from './preview-bridge';
-import { installCommand, MAIN_FILE, SETUP, type SetupFile } from './setup';
+import { installCommand, mainFile, scriptOf, setupFile, type Script, type SetupFile } from './setup';
 
 /* ------------------------------------------------------------------ data */
 
 interface ExampleMeta { id: string; title: Record<Lang, string>; width?: number }
 interface ComponentMeta { id: string; name: string; nameAr: string; category: string; doc?: string; examples: ExampleMeta[] }
 interface Catalog { version: string; categories: Record<Lang, Record<string, string>>; components: ComponentMeta[] }
-interface FileData { source: string; compiled?: string; css?: string }
+/** A main file in TypeScript; js is its JavaScript version where removing the types changes more than the Vue script tag. */
+interface FileData { source: string; js?: string; compiled?: string; css?: string }
 interface ComponentData {
   id: string;
   intro: Record<Lang, string | null>;
@@ -66,6 +67,8 @@ interface State {
   component: string;
   example: string;
   framework: Framework;
+  /** The language the code is shown in; Angular always shows TypeScript. */
+  script: Script;
   lang: Lang;
   dir: Dir;
   mode: Mode;
@@ -102,6 +105,7 @@ const state: State = {
   component: DEFAULT_COMPONENT,
   example: '',
   framework: (FRAMEWORKS as readonly string[]).includes(stored('framework') ?? '') ? (stored('framework') as Framework) : 'react',
+  script: stored('script') === 'js' ? 'js' : 'ts',
   lang: initialUi,
   dir: naturalDir(initialUi),
   mode: 'light',
@@ -111,9 +115,12 @@ const state: State = {
   split: clampSplit(Number(stored('split-columns')) || SPLIT.initial),
 };
 
-/** Edited sources, by component, example, framework and language. */
+/** The language the code is shown in now: Angular is TypeScript only. */
+const codeScript = () => scriptOf(state.framework, state.script);
+
+/** Edited sources, by component, example, framework, code language and language. */
 const edits = new Map<string, string>();
-const editKey = () => `${state.component}/${state.example}/${state.framework}/${state.lang}`;
+const editKey = () => `${state.component}/${state.example}/${state.framework}/${codeScript()}/${state.lang}`;
 
 let catalog: Catalog;
 let T: Texts = texts(state.ui);
@@ -215,11 +222,11 @@ function stepBlock(id: Step, body: string) {
   </li>`;
 }
 
-const setupLines = () => SETUP[state.framework].source.split('\n').filter((line) => line.includes('styles.css')).join('\n');
+const setupLines = () => setupFile(state.framework, state.script).source.split('\n').filter((line) => line.includes('styles.css')).join('\n');
 
 function renderGuide() {
   const c = current();
-  const setup = SETUP[state.framework];
+  const setup = setupFile(state.framework, state.script);
   guideBody.innerHTML = `
     <p class="guide-lead">${escapeHtml(T.lead)}</p>
     <ol class="steps">
@@ -289,7 +296,7 @@ function renderTail() {
 /** Updates the parts of the guide that follow the editor, without rebuilding it. */
 function syncGuideContent() {
   const c = current();
-  const setup = SETUP[state.framework];
+  const setup = setupFile(state.framework, state.script);
   const command = $('#command-text', guideBody);
   if (command) command.textContent = installCommand(state.framework, catalog.version);
   const requires = $('#requires', guideBody);
@@ -451,8 +458,23 @@ function radios(groupId: string, name: string, options: { value: string; label: 
   }
 }
 
+/** TS and JS (TSX and JSX for React); Angular offers TypeScript only, and says so. */
+function renderScriptGroup() {
+  const jsx = state.framework === 'react';
+  radios('group-script', 'script', [
+    { value: 'ts', label: jsx ? 'TSX' : 'TS', lang: 'en', aria: 'TypeScript' },
+    { value: 'js', label: jsx ? 'JSX' : 'JS', lang: 'en', aria: 'JavaScript' },
+  ], codeScript());
+  const tsOnly = state.framework === 'angular';
+  const js = $<HTMLInputElement>('#group-script input[value="js"]');
+  js.disabled = tsOnly;
+  js.closest('label')!.title = tsOnly ? T.tsOnly : 'JavaScript';
+  $('#group-script legend').textContent = tsOnly ? `${T.script}: ${T.tsOnly}` : T.script;
+}
+
 function renderToolbar() {
   radios('group-framework', 'framework', FRAMEWORKS.map((f) => ({ value: f, label: FRAMEWORK_NAME[f], lang: 'en' })), state.framework);
+  renderScriptGroup();
   radios('group-lang', 'lang', [
     { value: 'ar', label: T.langAr, lang: 'ar' },
     { value: 'en', label: T.langEn, lang: 'en' },
@@ -490,7 +512,7 @@ function syncToolbar() {
   docsLink.href = componentDoc(c);
   docsLink.setAttribute('aria-label', T.docsLabel(componentName(c)));
   docsLink.title = T.docsLabel(componentName(c));
-  for (const [name, value] of [['framework', state.framework], ['lang', state.lang], ['dir', state.dir], ['mode', state.mode], ['density', state.density]] as const) {
+  for (const [name, value] of [['framework', state.framework], ['script', codeScript()], ['lang', state.lang], ['dir', state.dir], ['mode', state.mode], ['density', state.density]] as const) {
     for (const input of bench.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)) input.checked = input.value === value;
   }
   const example = c.examples.find((e) => e.id === state.example);
@@ -585,11 +607,11 @@ const editor = createCodeEditor($('#code-host'), (source) => {
   scheduleRun();
 });
 
-const fileName = () => (state.file === 'main' ? MAIN_FILE[state.framework].name : SETUP[state.framework].name);
+const fileName = () => (state.file === 'main' ? mainFile(state.framework, state.script).name : setupFile(state.framework, state.script).name);
 
 function renderFiles() {
-  const main = MAIN_FILE[state.framework];
-  const setup = SETUP[state.framework];
+  const main = mainFile(state.framework, state.script);
+  const setup = setupFile(state.framework, state.script);
   files.innerHTML = `
     <button type="button" role="tab" class="file-tab" id="file-main" data-file="main" aria-selected="${state.file === 'main'}" tabindex="${state.file === 'main' ? 0 : -1}" lang="en">${main.name}${edits.has(editKey()) ? `<span class="edited-dot" title="${escapeHtml(T.edited)}"><span class="visually-hidden"> (${escapeHtml(T.edited)})</span></span>` : ''}</button>
     <button type="button" role="tab" class="file-tab" id="file-setup" data-file="setup" aria-selected="${state.file === 'setup'}" tabindex="${state.file === 'setup' ? 0 : -1}" lang="en" title="${escapeHtml(T.setup)}">${setup.name}</button>`;
@@ -601,21 +623,28 @@ function renderFiles() {
   copyButton.title = T.copyLabel(name);
 }
 
+/** The example's own main file in the code language shown: in JavaScript, the same file without its types. */
+function ownSource(file: FileData | undefined) {
+  if (!file) return '';
+  if (codeScript() === 'ts' || state.framework === 'vanilla') return file.source;
+  return file.js ?? (state.framework === 'vue' ? file.source.replace('<script setup lang="ts">', '<script setup>') : file.source);
+}
+
 /** The source of the main file as it runs now: edited, or the example's own. */
 async function mainSource() {
   const data = await loadComponent(state.component);
-  return edits.get(editKey()) ?? data.examples[state.example]?.[state.lang]?.[state.framework]?.source ?? '';
+  return edits.get(editKey()) ?? ownSource(data.examples[state.example]?.[state.lang]?.[state.framework]);
 }
 
 async function showCode() {
   renderFiles();
   if (state.file === 'setup') {
-    const setup = SETUP[state.framework];
+    const setup = setupFile(state.framework, state.script);
     editor.show(setup.source, setup.language, true, `${setup.name}, ${T.setup}`);
     resetButton.hidden = true;
     return;
   }
-  const main = MAIN_FILE[state.framework];
+  const main = mainFile(state.framework, state.script);
   editor.show(await mainSource(), main.language, false, main.name);
   resetButton.hidden = !edits.has(editKey());
   if (errorLine) editor.markError(errorLine);
@@ -745,7 +774,8 @@ async function run() {
   try {
     if (state.framework === 'vanilla') payload = { html: edited ?? file.source };
     else if (edited === undefined && file.compiled) payload = { code: file.compiled, css: file.css };
-    else payload = await compile(state.framework, edited ?? file.source);
+    // Unedited, both code languages run the same precompiled module: removing the types changes nothing at run time.
+    else payload = await compile(state.framework, edited ?? ownSource(file), codeScript());
   } catch (error) {
     if (ticket !== runSequence) return;
     if (error instanceof CompileFailure) showError(error.message, error.line);
@@ -766,18 +796,22 @@ function scheduleRun() {
 /* ------------------------------------------------------------------ selection */
 
 function writeHash() {
-  const hash = `#component/${state.component}/${state.example}/${state.framework}`;
+  const hash = `#component/${state.component}/${state.example}/${state.framework}${codeScript() === 'js' ? '/js' : ''}`;
   if (window.location.hash !== hash) history.replaceState(null, '', hash);
 }
 
 function readHash() {
-  const match = /^#component\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?(?:\/(vanilla|react|vue|angular))?/.exec(window.location.hash);
+  const match = /^#component\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?(?:\/(vanilla|react|vue|angular))?(?:\/(js))?/.exec(window.location.hash);
   if (!match) return false;
   const c = catalog.components.find((x) => x.id === match[1]);
   if (!c) return false;
   state.component = c.id;
   state.example = c.examples.some((e) => e.id === match[2]) ? match[2] : c.examples[0].id;
-  if (match[3]) state.framework = match[3] as Framework;
+  // A link that names the framework also says the code language: JavaScript when it ends in /js.
+  if (match[3]) {
+    state.framework = match[3] as Framework;
+    state.script = match[4] ? 'js' : 'ts';
+  }
   return true;
 }
 
@@ -819,12 +853,27 @@ function setFramework(framework: Framework) {
   if (state.framework === framework) return;
   state.framework = framework;
   store('framework', framework);
+  renderScriptGroup();
   clearError();
   syncToolbar();
   syncGuideContent();
   writeHash();
   void showCode().then(() => placeRings());
   void run();
+}
+
+function setScript(script: Script) {
+  if (codeScript() === script) return;
+  const editedBefore = edits.has(editKey());
+  state.script = script;
+  store('script', script);
+  clearError();
+  syncToolbar();
+  syncGuideContent();
+  writeHash();
+  void showCode().then(() => placeRings());
+  // Unedited code runs the same in both languages; an edit in either one has to run again.
+  if (editedBefore || edits.has(editKey())) void run();
 }
 
 function setLang(lang: Lang) {
@@ -847,7 +896,7 @@ function setEnv(patch: Partial<Pick<State, 'dir' | 'mode' | 'density'>>) {
 /* ------------------------------------------------------------------ rings */
 
 const STEP_TARGETS: Record<Step, string[]> = {
-  install: ['[data-target="framework"]'],
+  install: ['[data-target="framework"]', '[data-target="script"]'],
   styles: ['[data-target="files"]'],
   component: ['[data-target="component"]', '[data-target="example"]'],
   direction: ['[data-target="lang"]', '[data-target="dir"]', '[data-target="env"]'],
@@ -943,8 +992,8 @@ async function copyFile() {
 }
 
 async function copyAll() {
-  const main = MAIN_FILE[state.framework];
-  const setup = SETUP[state.framework];
+  const main = mainFile(state.framework, state.script);
+  const setup = setupFile(state.framework, state.script);
   const text = [headed(main.name, main.language, await mainSource()), headed(setup.name, setup.language, setup.source)].join('\n');
   const ok = await copyText(text);
   confirmButton(copyAllButton, ok);
@@ -976,6 +1025,7 @@ function wire() {
     const input = event.target as HTMLInputElement;
     if (input.type !== 'radio') return;
     if (input.name === 'framework') setFramework(input.value as Framework);
+    if (input.name === 'script') setScript(input.value as Script);
     if (input.name === 'lang') setLang(input.value as Lang);
     if (input.name === 'dir') setEnv({ dir: input.value as Dir });
     if (input.name === 'mode') setEnv({ mode: input.value as Mode });

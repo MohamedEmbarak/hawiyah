@@ -37,11 +37,12 @@ export function whenCompilerLoads(listener: (file: string) => void) {
   onLoading = listener;
 }
 
-export function compile(framework: 'react' | 'vue' | 'angular', source: string): Promise<Compiled> {
+/** Compiles a main file; script says whether a React file is TSX or JSX (a Vue file says it in its script tag). */
+export function compile(framework: 'react' | 'vue' | 'angular', source: string, script: 'ts' | 'js' = 'ts'): Promise<Compiled> {
   const id = ++next;
   const base = new URL(import.meta.env.BASE_URL, window.location.href).href;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
-    ensure().postMessage({ id, base, framework, source });
+    ensure().postMessage({ id, base, framework, source, script });
   });
 }
