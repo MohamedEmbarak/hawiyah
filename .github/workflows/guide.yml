@@ -1,9 +1,10 @@
 name: Guide
 
-# Checks and builds the new guide in guide/ from the published @hawiyah packages
+# Checks and builds the guide in guide/ from the published @hawiyah packages
 # and runs its script, unit and end-to-end tests. It deploys and publishes
-# nothing itself: pages.yml deploys the build artifact (guide-build) of a run on
-# main that passed every job, so the artifact keeps its name and contents.
+# nothing: GitHub Pages serves the simple guide in site/ instead (site.yml builds
+# it and pages.yml deploys it). The build artifact (guide-build) is shared by the
+# jobs below only.
 #
 # The paths below are every input of the guide build and its tests, as listed in
 # guide/build-inputs.json (the single source; guide/scripts/test/build-inputs.test.mjs

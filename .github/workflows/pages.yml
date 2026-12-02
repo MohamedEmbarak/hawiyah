@@ -1,13 +1,13 @@
 name: Deploy guide to GitHub Pages
 
-# Deploys the guide in guide/ that the workflow Guide (guide.yml) built and checked.
-# It runs when a run of Guide on main has passed every job, and deploys that run's
-# build artifact as it was checked: nothing is built again here. The artifact is
-# deployed only when its build-info.json says the build is deployable (a full
-# production build under /hawiyah/, without --pages, --docs or --only).
+# Deploys the simple guide in site/ that the workflow Site (site.yml) built and
+# checked. It runs when a run of Site on main has passed, and deploys that run's
+# build artifact as it was checked: nothing is built again here. The earlier
+# guide in guide/ is still checked by the workflow Guide (guide.yml) but is no
+# longer deployed.
 on:
   workflow_run:
-    workflows: [Guide]
+    workflows: [Site]
     types: [completed]
     branches: [main]
 
@@ -26,30 +26,30 @@ jobs:
       contents: read
       actions: read
     steps:
-      # The guide's scripts at the commit of the run, for the deployability check.
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-          sparse-checkout: |
-            /guide/
-          sparse-checkout-cone-mode: false
       - name: Download the checked build of the run
         uses: actions/download-artifact@v4
         with:
-          name: guide-build
-          path: guide
+          name: site-build
+          path: site/dist
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      # The check the job complete of guide.yml ran on the same artifact.
+      # The same check the job build of site.yml ran on this artifact.
       - name: The build is deployable
-        working-directory: guide
-        run: node scripts/build-scope.mjs --require-deployable --dir dist
+        working-directory: site
+        run: |
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/preview.html
+          test -f dist/data/catalog.json
+          grep -q 'src="/hawiyah/assets/' dist/index.html
+          grep -q '"/hawiyah/"' dist/404.html
+          if grep -Eq '(src|href)="/(assets|runtime)/' dist/index.html; then
+            echo "site: dist/index.html has an address outside /hawiyah/"; exit 1
+          fi
+          echo "site: dist/ is a production build under /hawiyah/"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: guide/dist/browser
+          path: site/dist
 
   deploy:
     needs: build

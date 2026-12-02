@@ -1,0 +1,49 @@
+/* Preview document: places the example; it never restyles an hw- element. */
+html {
+  color-scheme: light;
+}
+
+html[data-hw-mode='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100vh;
+  background: var(--hw-color-canvas);
+  color: var(--hw-color-text);
+  font-family: var(--hw-font-sans);
+}
+
+#stage {
+  box-sizing: border-box;
+  min-block-size: 100vh;
+  padding: clamp(1rem, 4vw, 3rem);
+  display: grid;
+  align-content: safe center;
+}
+
+#app {
+  inline-size: 100%;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+}
+
+#stage[data-width] {
+  padding: 0;
+  align-content: start;
+}
+
+#stage[data-width] #app {
+  max-inline-size: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--hw-color-primary) 22%, transparent);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}

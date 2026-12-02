@@ -22,33 +22,44 @@ same tarballs the package check verified.
 
 ## The public guide
 
-The guide has a page for each component, getting-started instructions, page
-templates, the foundations and the brand, in Arabic and English. Its source is
-`guide/` (Angular, outside the pnpm workspace); it installs the published
-`@hawiyah/*` packages at the version it pins, never the workspace sources, and
-renders every live example from them in vanilla JavaScript, React, Vue and
-Angular. [guide/README.md](../guide/README.md) describes its commands and checks.
-The earlier guide in `apps/playground` remains a local development entry point
-and is no longer deployed.
+The guide is one page: five short steps to install and use the packages, beside
+a live editor that runs any example of the 85 components in vanilla JavaScript,
+React, Vue or Angular, in Arabic or English, either direction, light or dark
+mode, and each density. Its source is `site/` (Vite, outside the pnpm
+workspace); it installs the published `@hawiyah/*` packages at the version it
+pins, never the workspace sources, and reads its examples from
+`docs/components/`. The component pages, guides and templates stay in Markdown
+under `docs/`, and the guide links to them. [site/README.md](../site/README.md)
+describes its commands.
+
+The earlier Angular guide in `guide/`, with a page for each component, guide
+and template, is still built and checked by the
+[Guide workflow](../.github/workflows/guide.yml) but is no longer deployed;
+[guide/README.md](../guide/README.md) describes its checks. The guide in
+`apps/playground` remains a local development entry point.
 
 GitHub Pages serves this project beneath `/hawiyah/`. A deployment must use that
-base path for scripts, styles, images, fonts and guide navigation. The
-documentation site does not perform npm publication.
+base path for scripts, styles, images, fonts and the preview frame. The
+documentation site does not perform npm publication. Its `404.html` sends the
+addresses of the earlier guide on to the new one: a component page opens that
+component in the editor, and a guide or template page opens its Markdown file
+on GitHub.
 
-The [Guide workflow](../.github/workflows/guide.yml) checks and builds the guide
-on every change to its inputs:
+The [Site workflow](../.github/workflows/site.yml) checks and builds the guide
+on every change to its inputs (`site/`, `docs/components/`, `docs/guides/`,
+`docs/templates/` and `components.json`):
 
 ```sh
-cd guide
+cd site
 npm ci
+npm run typecheck
 HAWIYAH_BASE_PATH=/hawiyah/ npm run build
 ```
 
-It compares every live example in four shards and runs the browser tests in eight
-shards on that one build. The [Pages workflow](../.github/workflows/pages.yml)
-runs when a run of the Guide workflow on `main` has passed every job, checks that
-the build is deployable, and deploys that run's build output through GitHub
-Pages without building it again.
+It then checks that every address of the build sits under `/hawiyah/`. The
+[Pages workflow](../.github/workflows/pages.yml) runs when a run of the Site
+workflow on `main` has passed, checks the build again, and deploys that run's
+build output through GitHub Pages without building it again.
 
 ## Continuous integration
 
@@ -70,7 +81,7 @@ pnpm test:browser
 
 It deploys and publishes nothing. The Pages and publish workflows do not wait
 for it, so check its result on the commit before merging to `main` or tagging a
-release. The Pages workflow waits for the Guide workflow only.
+release. The Pages workflow waits for the Site workflow only.
 
 ## Package contents
 

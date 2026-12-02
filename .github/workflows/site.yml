@@ -1,0 +1,96 @@
+name: Site
+
+# Checks and builds the simple guide in site/ from the published @hawiyah packages.
+# It deploys and publishes nothing itself: pages.yml deploys the build artifact
+# (site-build) of a run on main that passed, so the artifact keeps its name and
+# contents.
+#
+# The paths below are every input of the site build: site/, the component pages
+# in docs/components/ (the live examples), the guides and templates in docs/guides/
+# and docs/templates/ (the addresses that 404.html forwards to GitHub),
+# components.json (the catalog), and this file.
+on:
+  push:
+    paths:
+      - 'site/**'
+      - 'docs/components/**'
+      - 'docs/guides/**'
+      - 'docs/templates/**'
+      - 'components.json'
+      - '.github/workflows/site.yml'
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'docs/components/**'
+      - 'docs/guides/**'
+      - 'docs/templates/**'
+      - 'components.json'
+      - '.github/workflows/site.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HAWIYAH_BASE_PATH: /hawiyah/
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      # A sparse checkout holds only what the site build reads, as the path filters
+      # above. packages/ is absent, so the build cannot use the workspace sources.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /site/
+            /docs/components/
+            /docs/guides/
+            /docs/templates/
+            /components.json
+            /.github/workflows/site.yml
+          sparse-checkout-cone-mode: false
+      - name: The package sources are absent
+        run: |
+          for dir in packages apps examples guide; do
+            if [ -e "../$dir" ]; then echo "site: ../$dir is present in the sparse checkout"; exit 1; fi
+          done
+          echo "site: packages/, apps/, examples/ and guide/ are absent"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install the site's exact lockfile
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
+      # The deploy path: every page and runtime address must sit under /hawiyah/.
+      - name: The build is deployable
+        run: |
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/preview.html
+          test -f dist/data/catalog.json
+          grep -q 'src="/hawiyah/assets/' dist/index.html
+          grep -q '"/hawiyah/"' dist/404.html
+          if grep -Eq '(src|href)="/(assets|runtime)/' dist/index.html; then
+            echo "site: dist/index.html has an address outside /hawiyah/"; exit 1
+          fi
+          echo "site: dist/ is a production build under /hawiyah/"
+      - name: Upload the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-build
+          path: site/dist
+          if-no-files-found: error
+          retention-days: 3

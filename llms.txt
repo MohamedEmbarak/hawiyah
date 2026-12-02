@@ -6,7 +6,7 @@ Status: public 0.3 source preview under Apache-2.0. Seven packages support 85 ca
 
 ## Start here
 
-- [Interactive guide](https://mohamedembarak.github.io/hawiyah/): getting started, live examples, component APIs and lifecycle guidance.
+- [Interactive guide](https://mohamedembarak.github.io/hawiyah/): getting started in five steps and a live editor that runs every component example in vanilla JavaScript, React, Vue or Angular. Component APIs are in docs/components/ and lifecycle guidance in docs/guides/.
 - [Public repository](https://github.com/MohamedEmbarak/hawiyah): source, issues and contributions.
 - [Project guide](README.md): intent, package map, and current status.
 - [Arabic guide](README.ar.md): Arabic introduction and usage context.

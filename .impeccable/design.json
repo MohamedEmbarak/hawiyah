@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00Z",
+  "title": "Design System: Hawiyah Guide",
+  "extensions": {
+    "scope": "The one-page guide in site/. hw- components are styled by the published @hawiyah/styles package and are not redefined here.",
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Platforms Green", "canonical": "var(--hw-color-primary)", "tonalRamp": ["oklch(25% 0.06 157)", "oklch(35% 0.09 157)", "oklch(45% 0.11 157)", "oklch(53% 0.12 157)", "oklch(64% 0.12 157)", "oklch(76% 0.09 157)", "oklch(88% 0.05 157)", "oklch(97% 0.02 157)"] },
+      "primary-hover": { "role": "primary", "displayName": "Deep Platforms Green", "canonical": "var(--hw-color-primary-hover)" },
+      "primary-subtle": { "role": "primary", "displayName": "Mint Wash", "canonical": "var(--hw-color-primary-subtle)" },
+      "on-primary": { "role": "neutral", "displayName": "On Green", "canonical": "var(--hw-color-on-primary)" },
+      "canvas": { "role": "neutral", "displayName": "Cool Canvas", "canonical": "var(--hw-color-canvas)" },
+      "surface": { "role": "neutral", "displayName": "White Surface", "canonical": "var(--hw-color-surface)" },
+      "editor-field": { "role": "neutral", "displayName": "Editor Field", "canonical": "var(--hw-color-surface-muted)", "tonalRamp": ["oklch(20% 0.01 265)", "oklch(32% 0.02 265)", "oklch(44% 0.02 265)", "oklch(56% 0.02 265)", "oklch(68% 0.015 265)", "oklch(80% 0.01 265)", "oklch(90% 0.006 265)", "oklch(97% 0.003 265)"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "var(--hw-color-text)" },
+      "ink-muted": { "role": "neutral", "displayName": "Slate", "canonical": "var(--hw-color-text-muted)" },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "var(--hw-color-border)" },
+      "rule-strong": { "role": "neutral", "displayName": "Strong Rule", "canonical": "var(--hw-color-border-strong)" },
+      "warning": { "role": "tertiary", "displayName": "Amber", "canonical": "var(--hw-color-warning)" },
+      "danger": { "role": "tertiary", "displayName": "Red", "canonical": "var(--hw-color-danger)" },
+      "code-text": { "role": "neutral", "displayName": "Code Ink" },
+      "code-keyword": { "role": "tertiary", "displayName": "Keyword Brown" },
+      "code-tag": { "role": "tertiary", "displayName": "Tag Blue" },
+      "code-string": { "role": "tertiary", "displayName": "String Green" },
+      "code-attribute": { "role": "tertiary", "displayName": "Attribute Plum" },
+      "code-literal": { "role": "tertiary", "displayName": "Literal Red" },
+      "code-comment": { "role": "neutral", "displayName": "Comment Gray" },
+      "code-function": { "role": "tertiary", "displayName": "Function Green" },
+      "code-punctuation": { "role": "neutral", "displayName": "Punctuation Slate" },
+      "code-gutter": { "role": "neutral", "displayName": "Gutter Gray" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The guide's one headline." },
+      "lead": { "displayName": "Lead", "purpose": "The one-sentence brief, muted, max 60ch." },
+      "title": { "displayName": "Title", "purpose": "Step titles and the more-documentation heading." },
+      "body": { "displayName": "Body", "purpose": "Step prose, max 62ch." },
+      "label": { "displayName": "Label", "purpose": "Attribution, footer, install command text." },
+      "caption": { "displayName": "Caption", "purpose": "Theme chip, status, snippet file name." },
+      "code": { "displayName": "Code", "purpose": "Commands, snippets and file tabs." },
+      "editor": { "displayName": "Editor", "purpose": "The live CodeMirror editor." }
+    },
+    "shadows": [
+      { "name": "chip-lift", "value": "0 1px 2px rgb(16 24 40 / 0.06)", "purpose": "Theme chip at rest." },
+      { "name": "device-frame", "value": "0 12px 32px rgb(16 24 40 / 0.08), 0 2px 6px rgb(16 24 40 / 0.05)", "purpose": "The 390px phone frame for phone-width examples." },
+      { "name": "halo-ring", "value": "0 0 0 2px var(--hw-color-primary), 0 0 0 6px color-mix(in srgb, var(--hw-color-primary) 16%, transparent)", "purpose": "The halo around the control the step in view explains." },
+      { "name": "chip-hint-ring", "value": "0 0 0 4px color-mix(in srgb, var(--hw-color-primary) 14%, transparent)", "purpose": "Theme chip while step 5 is in view." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The one ease for every page motion." },
+      { "name": "halo-glide", "value": "520ms", "purpose": "Halo transform and size; fade-in 240ms; one 900ms outline pulse per new step." },
+      { "name": "step-tint", "value": "320ms", "purpose": "Step background, border, mark color and scale." },
+      { "name": "tab-underline", "value": "260ms", "purpose": "Selected file tab underline, scaleX from 0." },
+      { "name": "preview-leave", "value": "110ms ease-in", "purpose": "Old example fades and blurs 3px." },
+      { "name": "preview-enter", "value": "280ms", "purpose": "New example rises 6px and unblurs." },
+      { "name": "direction-mirror", "value": "560ms", "purpose": "FLIP of every preview box to its mirrored place on RTL/LTR switch." },
+      { "name": "look-change", "value": "260ms", "purpose": "View transition on mode or density change in the preview." },
+      { "name": "reduced-motion", "value": "instant", "purpose": "All of the above become instant under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "compact-steps", "value": "40rem" },
+      { "name": "code-pane-narrow", "value": "49rem (container query on the code pane)" },
+      { "name": "app-shell", "value": "64rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Step",
+      "kind": "custom",
+      "refersTo": "step-active",
+      "description": "A step of the rail; the step in view tints mint and fills its mark.",
+      "html": "<ol class=\"ds-steps\"><li class=\"ds-step ds-done\"><span class=\"ds-mark\">1</span><div><h3>Install the packages</h3><p>Pick your framework.</p></div></li><li class=\"ds-step ds-active\"><span class=\"ds-mark\">2</span><div><h3>Import the stylesheet once</h3><p>In your entry file.</p></div></li><li class=\"ds-step\"><span class=\"ds-mark\">3</span><div><h3>Use a component</h3></div></li></ol>",
+      "css": ".ds-steps { position: relative; display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif; color: #161616; } .ds-steps::before { content: ''; position: absolute; inset-block: 2rem; inset-inline-start: calc(0.75rem + 1.125rem - 1px); inline-size: 2px; background: #D2D6DB; } .ds-step { position: relative; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 1rem; padding-block: 1rem 1.25rem; padding-inline: 0.75rem 1.25rem; border: 1px solid transparent; border-radius: 1rem; transition: background-color 320ms cubic-bezier(0.16, 1, 0.3, 1), border-color 320ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-step:hover { border-color: #D2D6DB; } .ds-step h3 { margin: 0.3rem 0 0.4rem; font-size: 1.125rem; font-weight: 700; line-height: 1.5; } .ds-step p { margin: 0; line-height: 1.8; } .ds-mark { position: relative; z-index: 1; display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border: 2px solid #6C737F; border-radius: 50%; background: #fff; color: #384250; font-weight: 700; font-variant-numeric: tabular-nums; transition: all 320ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-active { background: #F3FCF6; border-color: color-mix(in srgb, #1B8354 28%, transparent); } .ds-active .ds-mark { border-color: #1B8354; background: #1B8354; color: #fff; transform: scale(1.06); } .ds-done .ds-mark { border-color: #1B8354; color: #1B8354; }"
+    },
+    {
+      "name": "Halo",
+      "kind": "custom",
+      "refersTo": "halo-ring",
+      "description": "The ring that travels to the editor control the step in view explains.",
+      "html": "<div class=\"ds-halo-host\"><button class=\"ds-halo-target\">React</button><span class=\"ds-halo\"></span></div>",
+      "css": ".ds-halo-host { position: relative; display: inline-block; padding: 1rem; } .ds-halo-target { padding: 0.5rem 1rem; border: 0; border-radius: 0.5rem; background: #161616; color: #fff; font: 600 0.875rem 'IBM Plex Sans', sans-serif; } .ds-halo-target:focus-visible { outline: 3px solid #161616; outline-offset: 2px; } .ds-halo { position: absolute; inset: 0.625rem; border-radius: 1rem; pointer-events: none; box-shadow: 0 0 0 2px #1B8354, 0 0 0 6px color-mix(in srgb, #1B8354 16%, transparent); transition: inset 520ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-halo-host:hover .ds-halo { inset: 0.5rem; }"
+    },
+    {
+      "name": "Theme Chip",
+      "kind": "chip",
+      "refersTo": "theme-chip",
+      "description": "Pill link saying DGA is the default theme and it can be customized.",
+      "html": "<a class=\"ds-chip\" href=\"#\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"8\" cy=\"10\" r=\"1.2\"/><circle cx=\"12\" cy=\"7.5\" r=\"1.2\"/><circle cx=\"16\" cy=\"10\" r=\"1.2\"/></svg><span>Theme: DGA, customizable</span></a>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding-block: 0.25rem; padding-inline: 0.5rem 0.75rem; border: 1px solid #D2D6DB; border-radius: 999px; background: #fff; color: #384250; font: 0.75rem 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif; white-space: nowrap; text-decoration: none; box-shadow: 0 1px 2px rgb(16 24 40 / 0.06); transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease, box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-chip svg { color: #1B8354; } .ds-chip:hover { color: #1B8354; border-color: color-mix(in srgb, #1B8354 45%, transparent); } .ds-chip:focus-visible { outline: 3px solid #161616; outline-offset: 2px; background: #F3FCF6; box-shadow: 0 0 0 4px color-mix(in srgb, #1B8354 14%, transparent); }"
+    },
+    {
+      "name": "Install Command",
+      "kind": "custom",
+      "refersTo": "command",
+      "description": "The install command on the editor field, with its copy button.",
+      "html": "<div class=\"ds-command\"><code>npm install @hawiyah/styles@0.3.0 @hawiyah/react@0.3.0</code><button type=\"button\" aria-label=\"Copy\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3\"/></svg></button></div>",
+      "css": ".ds-command { display: flex; align-items: center; gap: 0.25rem; padding-block: 0.25rem; padding-inline: 0.875rem 0.25rem; border: 1px solid #D2D6DB; border-radius: 0.5rem; background: #F3F4F6; direction: ltr; } .ds-command code { flex: 1; padding: 0.5rem 0; font: 0.8125rem/1.6 'IBM Plex Mono', monospace; color: #161616; overflow-wrap: anywhere; } .ds-command button { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border: 0; border-radius: 0.25rem; background: none; color: #384250; cursor: pointer; } .ds-command button:hover { background: #fff; color: #1B8354; } .ds-command button:focus-visible { outline: 3px solid #161616; outline-offset: 2px; }"
+    },
+    {
+      "name": "Snippet",
+      "kind": "card",
+      "refersTo": "snippet",
+      "description": "A short code sample with its file name in a white caption bar.",
+      "html": "<figure class=\"ds-snippet\"><figcaption>main.tsx</figcaption><pre><code>import '@hawiyah/styles/styles.css';</code></pre></figure>",
+      "css": ".ds-snippet { margin: 0; overflow: hidden; border: 1px solid #D2D6DB; border-radius: 0.5rem; background: #F3F4F6; direction: ltr; } .ds-snippet figcaption { padding: 0.375rem 0.875rem; border-block-end: 1px solid #D2D6DB; background: #fff; color: #384250; font: 0.75rem 'IBM Plex Mono', monospace; } .ds-snippet pre { margin: 0; padding: 0.75rem 0.875rem; font: 0.8125rem/1.7 'IBM Plex Mono', monospace; color: #161616; overflow-x: auto; } .ds-snippet:focus-within { border-color: #6C737F; }"
+    },
+    {
+      "name": "Code Bar with File Tabs",
+      "kind": "nav",
+      "refersTo": "file-tab-selected",
+      "description": "The white bar over the code: file tabs with a growing primary underline, and the status dot.",
+      "html": "<div class=\"ds-codebar\"><div class=\"ds-files\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">App.tsx</button><button role=\"tab\" aria-selected=\"false\">main.tsx</button></div><span class=\"ds-status\">Ready · 366 ms</span></div>",
+      "css": ".ds-codebar { display: flex; align-items: center; gap: 0.75rem; min-block-size: 2.75rem; padding-inline: 1rem 0.75rem; background: #fff; border-block-end: 1px solid #D2D6DB; direction: ltr; } .ds-files { display: flex; align-self: stretch; } .ds-files button { position: relative; padding: 0 0.875rem; border: 0; background: none; color: #384250; font: 500 0.8125rem/1 'IBM Plex Mono', monospace; cursor: pointer; transition: color 160ms ease; } .ds-files button::after { content: ''; position: absolute; inset-inline: 0.5rem; inset-block-end: -1px; block-size: 2px; border-radius: 2px; background: #1B8354; transform: scaleX(0); transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-files button:hover, .ds-files button[aria-selected='true'] { color: #161616; } .ds-files button[aria-selected='true']::after { transform: scaleX(1); } .ds-files button:focus-visible { outline: 3px solid #161616; outline-offset: -3px; } .ds-status { display: inline-flex; align-items: center; gap: 0.4rem; margin-inline-start: auto; color: #384250; font: 0.75rem 'IBM Plex Sans', sans-serif; font-variant-numeric: tabular-nums; } .ds-status::before { content: ''; inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: #1B8354; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Annotated Workbench",
+    "overview": "A reading column of five steps stands beside one live editor, and the step being read operates the bench: it puts the editor into the state the step explains and draws a green ring around the control it is talking about. The page is calm and institutional (white column, gray field, one green) so that the components in the preview carry the visual interest. Nothing on the page competes with the preview.\n\nDensity is that of a working tool, not a landing page: on wide screens the whole page is one viewport-tall app shell, with the guide column scrolling by itself and the editor fixed beside it. The voice is formal, Arabic first and English equal; both directions render from the same logical CSS.",
+    "keyCharacteristics": [
+      "DGA Platforms Code light palette through `--hw-color-*` variables; green is the only accent.",
+      "Page-owned chrome is flat hairline structure; the package components provide every control.",
+      "One easing curve for every page motion; every motion instant under reduced motion.",
+      "Logical properties throughout; code always reads left to right."
+    ],
+    "rules": [
+      { "name": "The One Green Rule", "body": "The primary is the only accent. It marks position and selection (the step in view, the selected tab, the halo, readiness); it is never decoration.", "section": "colors" },
+      { "name": "The Light Chrome Rule", "body": "The guide chrome is light only (`color-scheme: light`): the DGA palette is defined in light mode and is the default. Dark mode exists only inside the preview frame, set by the mode toggle. There is no theme switcher; the theme chip says DGA is the default and links to the theming guide.", "section": "colors" },
+      { "name": "The Isolated Code Rule", "body": "Package names, file names and commands stay in Latin script inside code, isolated (`unicode-bidi: isolate`) and left-aligned, so they read correctly inside Arabic sentences.", "section": "typography" },
+      { "name": "The Hairline Rule", "body": "Structure is drawn with 1px `hairline` borders on logical sides (`border-block-end`, `border-inline-end`), never with shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** place `hw-` elements as the published stylesheet renders them, and give the guide's own look only to page-owned classes.",
+      "**Do** reference `--hw-color-*`, `--hw-font-*`, `--hw-radius-*` and `--hw-space-*` variables rather than hex or raw values.",
+      "**Do** use the one ease, `cubic-bezier(0.16, 1, 0.3, 1)`, for every page motion: halo glide 520ms, step tint 320ms, tab underline 260ms, preview leave 110ms / enter 280ms, direction mirror 560ms; and make each instant under `prefers-reduced-motion`.",
+      "**Do** write logical CSS (`inline`/`block`, `inset-inline-*`); the halo is the only documented physical exception.",
+      "**Do** keep every new control beside what it changes, in the bar that owns it.",
+      "**Do** keep reading order equal to visual order at every width."
+    ],
+    "donts": [
+      "**Don't** restyle, override or wrap the look of any `hw-` element from page CSS.",
+      "**Don't** add dark mode or a theme switcher to the guide chrome; dark mode belongs to the preview frame.",
+      "**Don't** introduce a second accent color or a second display face.",
+      "**Don't** use shadow to separate regions; use the white-on-gray contrast and a hairline.",
+      "**Don't** let anything scroll the desktop shell; only the guide column and the code and preview panes scroll."
+    ]
+  }
+}

@@ -5,9 +5,11 @@ library built to comply with the DGA Platforms Code. Hawiyah is not an official
 DGA product and holds no certification; the guide documents compliance
 evidence and open items.
 
-The guide is an Angular application that is prerendered as static files for
-GitHub Pages under `/hawiyah/`. It is a standalone npm project outside the pnpm
-workspace and consumes only the published `@hawiyah/*` packages.
+The guide is an Angular application that is prerendered as static files
+under `/hawiyah/`. It is a standalone npm project outside the pnpm workspace
+and consumes only the published `@hawiyah/*` packages. GitHub Pages now serves
+the simple guide in [`site/`](../site/README.md) instead; the Guide workflow
+still builds and checks this one, and nothing deploys it.
 
 ## The honest-render rule
 

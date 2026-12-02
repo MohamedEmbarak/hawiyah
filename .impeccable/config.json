@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "site/public/preview.html"
+        ],
+        "createdAt": "2026-12-01T14:44:46.650Z",
+        "reason": "Claude: the match is .hw-content-nav-sublist .hw-content-nav-link::before in the published @hawiyah/styles sheet that this generated, gitignored preview document links; the guide never restyles hw- elements"
+      }
+    ]
+  }
+}
