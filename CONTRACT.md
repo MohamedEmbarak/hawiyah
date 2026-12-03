@@ -51,8 +51,8 @@ Hijri conversion.
 `isTypeaheadKey` (Menu and TreeView); `evaluateFileSelection`, `matchesFileAccept`,
 `isFileDrag` (FileDropzone); `prepareRemovalFocus` (focus after a control removes
 its own item); `getDateViolation` (DatePicker); `normalizePinInput` (PinInput);
-`getPortalBranchSummary` (PortalHeader); the types `FeedbackValue` and
-`ConsentChoice`. Their behaviour is specified in `packages/core/API.md`.
+`getPortalBranchSummary` (PortalHeader); `toggleFeedbackReason` (Feedback); the
+types `FeedbackValue` and `ConsentChoice`. Their behaviour is specified in `packages/core/API.md`.
 DOM utilities may be invoked by adapters but may not render into framework trees.
 
 ## Text and localisation

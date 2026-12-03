@@ -43,3 +43,20 @@ for(const framework of ['react','vue'])it(`${framework} verification has no inve
     expect(warn.mock.calls.some(call=>String(call[0]).startsWith('Hawiyah: SiteVerification requires "label"'))).toBe(true);
   }finally{warn.mockRestore();}
 });
+
+// Platforms Code checklist row 46: up to two secondary elements beside the stamp, outside the disclosure so they stay visible.
+for(const framework of ['react','vue'])it(`${framework} verification renders secondary actions after the disclosure only when they are given`,async()=>{
+  const share=()=>framework==='react'?h('a',{href:'/share'},'Share'):v('a',{href:'/share'},'Share');
+  const render=async(actions:boolean)=>framework==='react'
+    ?renderToString(h(ReactVerification,{...copy.en,actions:actions?share():undefined}))
+    :renderVue(createSSRApp({render:()=>v(VueVerification,{...copy.en},actions?{actions:share}:{})}));
+  const root=document.createElement('div');root.innerHTML=await render(true);
+  const aside=root.querySelector('aside')!,region=aside.querySelector(':scope > .hw-verification-actions')!;
+  expect([...aside.children].map(child=>child.localName)).toEqual(['details','div']);
+  expect(region.previousElementSibling?.localName).toBe('details');
+  expect(region.querySelector('a')?.getAttribute('href')).toBe('/share');
+  expect(aside.querySelector('details .hw-verification-actions')).toBeNull();
+  root.innerHTML=await render(false);
+  expect(root.querySelector('.hw-verification-actions')).toBeNull();
+  expect([...root.querySelector('aside')!.children].map(child=>child.localName)).toEqual(['details']);
+});

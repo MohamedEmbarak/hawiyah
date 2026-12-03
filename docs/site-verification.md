@@ -41,11 +41,29 @@ no `locale` input and no default wording; the former core helper
 `SiteVerificationLabels` and `SiteVerificationOptions` types. `domain`,
 `registrationHref` and `registrationNumber` are host-owned values.
 
-- React: `open` / `onOpenChange`, or `defaultOpen`; `mark` and ordinary children.
-- Vue: `v-model:open`, or `defaultOpen`; `mark` and default slots.
-- Angular: `[(open)]`; `[hwVerificationMark]` and default projected content.
+- React: `open` / `onOpenChange`, or `defaultOpen`; `mark`, `actions` and ordinary children.
+- Vue: `v-model:open`, or `defaultOpen`; `mark`, `actions` and default slots.
+- Angular: `[(open)]`; `[hwVerificationMark]`, `[hwVerificationActions]` and default projected content.
 - Vanilla: ordinary `<details open>` and its native `toggle` event. No controller
   or `enhance()` call is required for this component.
+
+The checklist allows at most two secondary elements beside the digital stamp,
+such as sharing or accessibility tools (row 46 in
+[the checklist review](dga-checklist-review.md)). They go in
+`div.hw-verification-actions`, the last child of the aside, after `details`: they
+stay visible while the disclosure is closed and sit at the inline end of its
+row. React and Vue render the region only when `actions` is given; Angular
+always renders it and the stylesheet hides it while nothing is projected. The
+component does not count the elements; keep to two.
+
+```html
+<aside class="hw-site-verification" aria-label="معلومات الموقع">
+  <details>…</details>
+  <div class="hw-verification-actions">
+    <a class="hw-link" href="/accessibility">أدوات الوصول</a>
+  </div>
+</aside>
+```
 
 The disclosure uses native keyboard and expanded-state semantics. Its links stay
 out of the tab sequence while collapsed; focus is visibly outlined. Domains and

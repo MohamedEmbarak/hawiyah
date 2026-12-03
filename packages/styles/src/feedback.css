@@ -21,3 +21,6 @@
 .hw-feedback .hw-feedback-icon { display: none; }
 .hw-feedback:is([data-choice-variant='icon'], [data-choice-variant='icon-text']) .hw-feedback-icon { display: inline-block; }
 .hw-feedback[data-choice-variant='icon'] .hw-feedback-actions .hw-button { min-inline-size: var(--hw-control-height); padding-inline: var(--hw-space-2); }
+/* Reasons for the current answer: a group of checkboxes before the comment field, without a box of its own. */
+.hw-feedback .hw-feedback-reasons { margin: 0; padding: 0; border: 0; min-inline-size: 0; gap: var(--hw-space-2); }
+.hw-feedback .hw-feedback-reasons > legend { padding: 0; margin-block-end: var(--hw-space-2); }

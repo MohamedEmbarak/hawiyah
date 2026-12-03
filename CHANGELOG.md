@@ -3,6 +3,21 @@
 All seven `@hawiyah/*` packages share one version. Versions below 1.0 may change
 APIs in a minor release; read the notes before upgrading.
 
+## Unreleased
+
+- SiteVerification takes up to two secondary elements beside the stamp, such
+  as a share link or a link to accessibility tools (Platforms Code checklist
+  row 46): the React `actions` prop, the Vue `actions` slot, Angular content
+  marked `hwVerificationActions`, or `div.hw-verification-actions` after
+  `details` in HTML. They stay visible while the disclosure is closed.
+- Feedback can offer specific reasons for each answer, as the Platforms Code
+  template guidance describes: `yesReasons` and `noReasons` (lists of
+  `{value, label}`) with the legend `reasonsLabel`, or authored fieldsets
+  marked `data-hw-feedback-reasons` in HTML. While either list is given,
+  `FeedbackValue` carries `reasons`, the checked values in list order, emptied
+  when the answer changes. Core adds `toggleFeedbackReason`; the vanilla
+  controller adds `setReasons`.
+
 ## 0.3.0 — 2026-11-18
 
 - Button groups keep their content width inside flex and grid containers.

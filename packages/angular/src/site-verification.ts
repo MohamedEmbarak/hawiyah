@@ -13,7 +13,11 @@ import {HwTexts} from './text';
       <ng-content />
       </div>
     </details>
+    <div class="hw-verification-actions"><ng-content select="[hwVerificationActions]" /></div>
   </aside>`})
+/** Content marked hwVerificationActions renders beside the stamp, after the disclosure, and stays visible while it is closed:
+ * secondary elements such as a share link or a link to accessibility tools, at most two. The stylesheet hides the region
+ * while nothing is projected. */
 export class HwSiteVerificationComponent {
   /** Every text is supplied by the application; httpsLabel includes the protocol name. */
   @Input({required:true}) label=''; @Input({required:true}) detailsLabel='';

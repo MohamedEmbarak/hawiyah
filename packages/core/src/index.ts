@@ -16,10 +16,13 @@ export type { AccordionMotion } from './accordion-motion.js';
 export type Direction = 'ltr' | 'rtl';
 export type Orientation = 'horizontal' | 'vertical';
 
-/** The value of Feedback. `helpful` is null until the reader has chosen. */
+/** The value of Feedback. `helpful` is null until the reader has chosen. `reasons` is present while Feedback offers
+ * reasons for either answer: the values of the checked reasons of the current answer, in list order. Choosing another
+ * answer empties it. */
 export interface FeedbackValue {
   helpful: boolean | null;
   comment: string;
+  reasons?: string[];
 }
 /** The choice CookieConsent reports through its consent action. */
 export type ConsentChoice = 'accepted' | 'rejected';
@@ -28,6 +31,13 @@ export interface Option {
   value: string;
   label: string;
   disabled?: boolean;
+}
+
+/** The checked Feedback reasons after the reader checks or unchecks `value`: values of `options`, in list order. */
+export function toggleFeedbackReason(options: readonly Option[], reasons: readonly string[] | undefined, value: string, checked: boolean): string[] {
+  const next = new Set(reasons ?? []);
+  if (checked) next.add(value); else next.delete(value);
+  return options.filter(option => next.has(option.value)).map(option => option.value);
 }
 
 export function filterOptions<T extends Option>(options: readonly T[], query: string): T[] {

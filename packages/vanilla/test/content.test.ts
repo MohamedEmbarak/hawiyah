@@ -52,6 +52,23 @@ describe('toggle groups and feedback', () => {
     const sent = vi.fn(); const quick = createFeedback(plain, { onFeedback: sent }); plain.querySelector<HTMLButtonElement>('[data-hw-value="no"]')!.click();
     expect(sent.mock.calls).toEqual([[{ helpful: false, comment: '' }]]); expect(plain.querySelector('[data-hw-feedback-status]')!.textContent).toBe('Thanks.'); quick.destroy();
   });
+  it('[FEEDBACK-07] authored reasons: the fieldset of the chosen answer is shown, the value lists its checked boxes in order, a new answer empties it, and reset and cleanup restore the authored state', async () => {
+    const reason = (value: string, label: string, checked = false) => `<label class="hw-choice"><input class="hw-checkbox" type="checkbox" name="reason" value="${value}"${checked ? ' checked' : ''}>${label}</label>`;
+    const form = mount(`<form><div class="hw-feedback" data-hw="feedback" role="group" aria-label="Helpful?" data-hw-success-message="Thanks."><div class="hw-feedback-actions"><button type="button" data-hw-value="yes" aria-pressed="false">Yes</button><button type="button" data-hw-value="no" aria-pressed="true">No</button></div><input type="hidden" name="helpful" value="no" data-hw-feedback-value><div class="hw-feedback-comment" data-hw-feedback-comment><fieldset class="hw-field hw-feedback-reasons" data-hw-feedback-reasons="yes"><legend class="hw-label">Why?</legend>${reason('clear', 'Clear')}${reason('quick', 'Quick')}</fieldset><fieldset class="hw-field hw-feedback-reasons" data-hw-feedback-reasons="no"><legend class="hw-label">Why?</legend>${reason('unclear', 'Unclear')}${reason('missing', 'Missing', true)}${reason('old', 'Out of date')}</fieldset><textarea></textarea><button type="button" data-hw-feedback-submit>Send</button></div><p role="status" data-hw-feedback-status></p></div></form>`);
+    const root = form.firstElementChild as HTMLElement; const before = root.outerHTML; const changed = vi.fn(); const controller = createFeedback(root, { onValueChange: changed });
+    const [yesSet, noSet] = [...root.querySelectorAll<HTMLFieldSetElement>('fieldset')]; const boxes = (set: Element) => [...set.querySelectorAll<HTMLInputElement>('input')];
+    expect(controller.value).toEqual({ helpful: false, comment: '', reasons: ['missing'] }); expect([yesSet!.hidden, noSet!.hidden]).toEqual([true, false]);
+    boxes(noSet!)[2]!.click(); boxes(noSet!)[0]!.click();
+    expect(changed.mock.calls.at(-1)).toEqual([{ helpful: false, comment: '', reasons: ['unclear', 'missing', 'old'] }]); expect(new FormData(form).getAll('reason')).toEqual(['unclear', 'missing', 'old']);
+    controller.select(true);
+    expect(changed.mock.calls.at(-1)).toEqual([{ helpful: true, comment: '', reasons: [] }]); expect([yesSet!.hidden, noSet!.hidden]).toEqual([false, true]); expect(boxes(noSet!).some(box => box.checked)).toBe(false);
+    boxes(yesSet!)[1]!.click(); expect(controller.value.reasons).toEqual(['quick']);
+    controller.setReasons(['clear', 'unknown', 'quick']); expect(controller.value.reasons).toEqual(['clear', 'quick']); expect(boxes(yesSet!).map(box => box.checked)).toEqual([true, true]);
+    root.setAttribute('aria-disabled', 'true'); await Promise.resolve(); expect(yesSet!.disabled).toBe(true); root.removeAttribute('aria-disabled'); await Promise.resolve();
+    changed.mockClear(); form.reset(); await Promise.resolve();
+    expect(controller.value).toEqual({ helpful: false, comment: '', reasons: ['missing'] }); expect(boxes(noSet!).map(box => box.checked)).toEqual([false, true, false]); expect(changed).toHaveBeenCalledOnce();
+    controller.select(true); boxes(yesSet!)[0]!.click(); controller.destroy(); expect(root.outerHTML).toBe(before); expect(boxes(noSet!).map(box => box.checked)).toEqual([false, true, false]);
+  });
 });
 
 describe('cookie consent', () => {
