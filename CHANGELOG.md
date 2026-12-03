@@ -3,6 +3,13 @@
 All seven `@hawiyah/*` packages share one version. Versions below 1.0 may change
 APIs in a minor release; read the notes before upgrading.
 
+## Unreleased
+
+- `pnpm release:packages` can publish the verified tarballs to a second
+  registry, such as a private mirror: `--registry <url>` with `--token-env
+  <NAME>`, the environment variable that holds that registry's token. The
+  [publication guide](docs/publication.md#publishing-a-release) describes it.
+
 ## 0.3.0 — 2026-11-18
 
 - Button groups keep their content width inside flex and grid containers.
