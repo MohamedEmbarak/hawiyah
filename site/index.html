@@ -47,14 +47,25 @@
           <button class="hw-button hw-icon-button" type="button" data-variant="secondary" data-size="md" id="prev" data-t-aria="previous" aria-label="المكوّن السابق"><span class="hw-icon" data-icon="arrow-right-02" aria-hidden="true"></span></button>
           <div class="pick-component" data-target="component">
             <label class="visually-hidden" for="pick-input" data-t="component">المكوّن</label>
-            <div class="hw-combobox pick-combobox" id="pick-combobox">
+            <div class="pick-field">
               <span class="hw-icon pick-icon" data-icon="search-01" aria-hidden="true"></span>
-              <input class="hw-input" id="pick-input" type="text" data-hw-combobox-input aria-keyshortcuts="/" aria-describedby="pick-hint" spellcheck="false">
+              <input class="hw-input pick-input" id="pick-input" type="text" role="combobox" aria-expanded="false" aria-controls="pick-listbox" aria-autocomplete="list" aria-keyshortcuts="/" aria-describedby="pick-hint" autocomplete="off" spellcheck="false">
               <kbd class="pick-key" aria-hidden="true">/</kbd>
-              <input type="hidden" data-hw-combobox-value>
-              <ul class="hw-listbox pick-list" data-hw-combobox-list></ul>
             </div>
-            <span class="visually-hidden" id="pick-hint" data-t="pickHint">اكتب اسم المكوّن بالعربية أو الإنجليزية. المفتاح / ينقلك إلى هذا الحقل.</span>
+            <span class="visually-hidden" id="pick-hint" data-t="pickHint">اكتب اسم المكوّن بالعربية أو الإنجليزية، أو تصفّح الفئات.</span>
+            <span class="visually-hidden pick-status" role="status"></span>
+            <!-- The categories beside the components of one of them; typing searches them all. -->
+            <div class="pick-panel" hidden>
+              <div class="pick-rail" role="tablist" aria-orientation="vertical" aria-label="الفئات"></div>
+              <div class="pick-pane" id="pick-pane" role="tabpanel">
+                <p class="pick-pane-head" id="pick-pane-head"></p>
+                <div class="pick-scroll">
+                  <ul class="pick-options" id="pick-listbox" role="listbox" aria-labelledby="pick-pane-head"></ul>
+                  <p class="pick-empty" hidden></p>
+                </div>
+              </div>
+              <p class="pick-keys" aria-hidden="true"></p>
+            </div>
           </div>
           <button class="hw-button hw-icon-button" type="button" data-variant="secondary" data-size="md" id="next" data-t-aria="next" aria-label="المكوّن التالي"><span class="hw-icon" data-icon="arrow-left-02" aria-hidden="true"></span></button>
           <div class="pick-example" data-target="example">

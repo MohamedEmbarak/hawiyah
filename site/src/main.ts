@@ -1,11 +1,12 @@
 import './styles/guide.css';
-import type { ComboboxController, DialogController } from '@hawiyah/vanilla';
+import type { DialogController } from '@hawiyah/vanilla';
 import { createCodeEditor } from './code-editor';
 import { compile, CompileFailure, whenCompilerLoads } from './compile/client';
 import {
   BLOB, docHref, escapeHtml, FRAMEWORK_NAME, FRAMEWORKS, REPO, rich, texts,
   type Framework, type Lang, type Texts,
 } from './i18n';
+import { createPicker, type Picker } from './picker';
 import { PreviewBridge, type PreviewEnv } from './preview-bridge';
 import { installCommand, mainFile, scriptOf, setupFile, type Script, type SetupFile } from './setup';
 
@@ -135,9 +136,7 @@ const tail = $('#tail');
 const bench = $('.bench');
 const benchView = $('#bench-view');
 const splitter = $('#splitter');
-const pickBox = $('#pick-combobox');
 const pickInput = $<HTMLInputElement>('#pick-input');
-const pickList = $('.pick-list', pickBox);
 const pickExample = $<HTMLSelectElement>('#pick-example');
 const docsLink = $<HTMLAnchorElement>('#docs-link');
 const settingsToggle = $<HTMLButtonElement>('#settings-toggle');
@@ -375,63 +374,22 @@ function chooseStep(next: Step | null) {
 
 /* ------------------------------------------------------------------ component picker */
 
-let picker: ComboboxController | null = null;
+// A search field over a category browser (picker.ts); created once the catalog is loaded.
+let picker: Picker;
 
-function optionHtml(c: ComponentMeta) {
-  const alt = state.ui === 'ar' && c.nameAr !== c.name ? c.name : '';
-  // The English name stays in the option's text, so a search in either language finds it.
-  return `<li class="hw-option pick-option" data-hw-value="${c.id}"><span class="pick-name">${escapeHtml(componentName(c))}</span>${
-    alt ? `<span class="visually-hidden"> · </span><span class="pick-alt" lang="en" dir="ltr">${escapeHtml(alt)}</span>` : ''
-  }</li>`;
-}
-
-function renderPicker() {
-  picker?.destroy();
-  const groups = new Map<string, ComponentMeta[]>();
-  for (const c of catalog.components) {
-    if (!groups.has(c.category)) groups.set(c.category, []);
-    groups.get(c.category)!.push(c);
-  }
-  pickList.innerHTML = [...groups.entries()]
-    .map(([category, list], index) => {
-      // Templates keep their order; components sort by their name in the guide's language.
-      const sorted = category === TEMPLATES ? list : list.slice().sort((a, b) => componentName(a).localeCompare(componentName(b), state.ui));
-      return `<li class="pick-group" role="group" aria-labelledby="pick-group-${index}">
-        <span class="pick-group-label" id="pick-group-${index}" aria-hidden="true">${escapeHtml(catalog.categories[state.ui][category] ?? category)}</span>
-        <ul class="pick-group-list" role="none">${sorted.map(optionHtml).join('')}</ul>
-      </li>`;
-    })
-    .join('') + `<li class="pick-empty" aria-hidden="true" hidden>${escapeHtml(T.noMatch)}</li>`;
-  picker = vanilla.createCombobox(pickBox, {
-    value: state.component,
-    getResultsMessage: (n) => T.results(n),
-    onValueChange(value) {
-      if (value && value !== state.component) void selectComponent(value);
-    },
-    onOpenChange(open) {
-      syncPickerGroups();
-      // Closed without a choice: show the current component again.
-      if (!open && picker && !picker.value) queueMicrotask(() => picker?.select(state.component));
-    },
-    onQueryChange: () => syncPickerGroups(),
+function createComponentPicker() {
+  picker = createPicker({
+    root: $('.pick-component'),
+    catalog: () => catalog,
+    lang: () => state.ui,
+    texts: () => T,
+    current: () => state.component,
+    onPick: (id) => void selectComponent(id),
   });
 }
 
-/** A group heading shows while one of its options does; the empty note shows when none does. */
-function syncPickerGroups() {
-  let any = false;
-  for (const group of pickList.querySelectorAll<HTMLElement>('.pick-group')) {
-    const visible = group.querySelector('.hw-option:not([hidden])') !== null;
-    group.hidden = !visible;
-    any ||= visible;
-  }
-  $('.pick-empty', pickList).hidden = any;
-}
-
-/** Components in the order of the list, for the previous and next buttons. */
-function orderedIds() {
-  return [...pickList.querySelectorAll<HTMLElement>('[data-hw-value]')].map((o) => o.dataset.hwValue!);
-}
+/** Components in browsing order, for the previous and next buttons. */
+const orderedIds = () => picker.order();
 
 /* ------------------------------------------------------------------ toolbar */
 
@@ -495,7 +453,7 @@ function renderToolbar() {
     { value: 'compact', label: T.compact },
     { value: 'mobile', label: T.mobile, title: T.mobileTitle },
   ], state.density);
-  renderPicker();
+  picker.render();
   renderExampleOptions();
 }
 
@@ -509,7 +467,7 @@ function renderExampleOptions() {
 }
 
 function syncToolbar() {
-  if (picker && picker.value !== state.component) picker.select(state.component);
+  picker.sync();
   pickExample.value = state.example;
   const c = current();
   docsLink.href = componentDoc(c);
@@ -1025,14 +983,12 @@ function wire() {
   pickExample.addEventListener('change', () => void selectComponent(state.component, pickExample.value));
   $('#prev').addEventListener('click', () => stepComponent(-1));
   $('#next').addEventListener('click', () => stepComponent(1));
-  // Focus selects the name, so typing starts a new search.
-  pickInput.addEventListener('focus', () => pickInput.select());
 
-  // "/" from anywhere outside a field goes to the component search.
+  // "/" from anywhere outside a field opens the component picker.
   document.addEventListener('keydown', (event) => {
     if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || isTyping(event.target)) return;
     event.preventDefault();
-    pickInput.focus();
+    picker.focus();
   });
 
   bench.addEventListener('change', (event) => {
@@ -1062,7 +1018,7 @@ function wire() {
       void copyText(installCommand(state.framework, catalog.version)).then((ok) => confirmButton(button, ok));
     }
     if (button.dataset.show === 'styles') closeGuide(() => selectFile('setup', true));
-    if (button.dataset.show === 'component') closeGuide(() => pickInput.focus());
+    if (button.dataset.show === 'component') closeGuide(() => picker.focus());
     if (button.dataset.action === 'flip') closeGuide(() => setEnv({ dir: state.dir === 'rtl' ? 'ltr' : 'rtl' }));
     if (button.dataset.action === 'mode') closeGuide(() => setEnv({ mode: state.mode === 'dark' ? 'light' : 'dark' }));
   });
@@ -1157,6 +1113,7 @@ async function start() {
   if (!linked) state.example = current().examples[0].id;
   translateStatic();
   enhance(document.getElementById('site-header')!);
+  createComponentPicker();
   renderToolbar();
   enhance(bench);
   syncToolbar();
