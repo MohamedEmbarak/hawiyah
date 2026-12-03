@@ -1,6 +1,6 @@
-import { observeFieldValue, observeFormReset, createCleanup, requireText, createComboboxState, getComboboxOptions, isDisabled, transitionCombobox } from '@hawiyah/core';
+import { observeFieldValue, observeFormReset, createCleanup, requireText, createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, transitionCombobox } from '@hawiyah/core';
 import type { ComboboxEvent, Option } from '@hawiyah/core';
-import { emit, ensureId, eventElement, nativeChange, remember, required, templated, text, validityMessage } from './dom.js';
+import { emit, ensureId, eventElement, keywords, nativeChange, remember, required, templated, text, validityMessage } from './dom.js';
 
 export interface ComboboxOptions {
   value?: string;
@@ -29,8 +29,9 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
   const list = required<HTMLElement>(root, '[data-hw-combobox-list]');
   if (input.localName !== 'input') throw new Error('Hawiyah: combobox input must be a native input.');
   const nodes = [...list.querySelectorAll<HTMLElement>('[data-hw-value]')];
+  // data-hw-keywords adds search terms that filtering matches; the option shows only its text.
   const items: Option[] = nodes.map(node => ({
-    value: node.dataset.hwValue ?? '', label: node.textContent?.trim() ?? '', disabled: isDisabled(node),
+    value: node.dataset.hwValue ?? '', label: node.textContent?.trim() ?? '', disabled: isDisabled(node), keywords: keywords(node),
   }));
   if (items.some(item => !item.value) || new Set(items.map(item => item.value)).size !== items.length) {
     throw new Error('Hawiyah: combobox option values must be non-empty and unique.');
@@ -166,12 +167,17 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     const keyboard = event as KeyboardEvent;
     if (composing || keyboard.isComposing || keyboard.altKey || keyboard.ctrlKey || keyboard.metaKey || !canOpen()) return;
     const key = keyboard.key;
-    if (key === 'ArrowDown' || key === 'ArrowUp' || (state.open && (key === 'Home' || key === 'End'))) {
+    if (key === 'ArrowDown' || key === 'ArrowUp' || (state.open && (key === 'PageDown' || key === 'PageUp'))) {
       keyboard.preventDefault();
-      send({ type: 'navigate', key });
-    } else if (key === 'Enter' && state.open && state.activeIndex >= 0) {
-      const active = getComboboxOptions(state, items)[state.activeIndex];
-      if (active && !active.disabled) { keyboard.preventDefault(); select(active.value); }
+      send({ type: 'navigate', key, pageSize: getListboxPageSize(list) });
+    } else if (key === 'Home' || key === 'End' || key === 'ArrowLeft' || key === 'ArrowRight') {
+      // The input is editable: the caret moves, and visual focus returns from the list to the input.
+      if (state.open && state.activeIndex >= 0) send({ type: 'deactivate' });
+    } else if (key === 'Enter') {
+      // The active option, else the best match of a typed query; otherwise Enter stays with the form.
+      refreshDisabled();
+      const option = getComboboxCommitOption(state, items);
+      if (option) { keyboard.preventDefault(); select(option.value); }
     } else if (key === 'Escape' && state.open) {
       keyboard.preventDefault();
       // Dismiss the child overlay before the surrounding native modal.

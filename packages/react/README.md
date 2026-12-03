@@ -284,12 +284,18 @@ close button, Escape or native dialog forms.
 ### Combobox
 
 The editable single-select input shares `transitionCombobox` and
-`getComboboxOptions` with other adapters. Arabic diacritics/alef variants and
-letter case are folded for searching, without changing labels or stored values.
-Opening a committed selection displays all options. Typing clears the committed
-selection; arrows/Home/End change the active option, and Enter or pointer click
-commits an enabled option. Focus stays in the input. Escape/Tab close the list;
-blur keeps the query without silently selecting.
+`getComboboxOptions` with other adapters. Letter case, diacritics, tatweel and
+the Arabic letter variants (أ إ آ ٱ, ؤ, ئ, ى, ة) are folded for searching,
+without changing labels or stored values. An option's `keywords` (an array of
+extra terms, such as `['modal', 'popup']` for Dialog) are matched and never
+rendered. Opening a committed selection displays all options. Typing clears the
+committed selection; the arrows move the active option, and PageDown/PageUp move
+it by the options the open list shows. Home, End and the horizontal arrows move
+the text caret and return visual focus to the input. Enter or a pointer click
+commits an enabled option; without an active option, Enter commits the best
+match of the typed query (the option whose label is the query, else the first
+enabled one). Focus stays in the input. Escape/Tab close the list; blur keeps the
+query without silently selecting.
 
 `name` belongs to a hidden native input containing the selected option value.
 Arbitrary text does not become a submitted value. `required` uses custom validity

@@ -665,9 +665,12 @@ Changed defaults and markup:
 ## Interaction guarantees
 
 - Combobox options preserve values and display labels. Search normalization is
-  shared with core and folds Arabic diacritics/alef variants. Typing clears the
-  committed value. Arrow keys/Home/End move the active option, Enter explicitly
-  commits, and Escape/Tab/blur close without silently selecting. Unmatched query text fails native required validation; composition input and modified editing shortcuts are preserved. The input keeps
+  shared with core and folds case, diacritics, tatweel and the Arabic letter
+  variants (أ إ آ ٱ, ؤ, ئ, ى, ة); an option's `keywords` are matched and never
+  rendered. Typing clears the committed value. Arrow keys move the active option,
+  PageDown/PageUp move it by the options the open list shows, Home/End move the
+  text caret, Enter commits the active option or, without one, the best match of
+  the typed query, and Escape/Tab/blur close without silently selecting. Unmatched query text fails native required validation; composition input and modified editing shortcuts are preserved. The input keeps
   focus through `aria-activedescendant`. Disabled options cannot be committed.
 - Tabs share core's wrapping navigation, skip disabled tabs, and follow RTL for
   horizontal arrows. Manual activation uses native button Enter/Space. Panels

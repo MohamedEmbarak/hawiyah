@@ -431,6 +431,7 @@ Table: Keyboard interaction of MultiSelect
 MultiSelect has no built-in text: the legend, the filter label, the placeholder, `emptyMessage`, `getResultsMessage`, `getSelectedMessage` and `requiredMessage` are written by the application in the language of the page. The group follows the direction of the page, and the packaged styles use logical properties.
 
 - Search folds letter case, Arabic diacritics and the variants of alef, so a query typed without them still matches; the labels and the submitted values are not changed.
+- After 0.3.0 (listed under Unreleased in the [changelog](../../CHANGELOG.md)), search also folds ة to ه and ى to ي, and an option takes extra search terms that filtering matches and the list never shows: `keywords` on an option in React, Vue and Angular, and `data-hw-keywords` on a `data-hw-option` label in markup, separated by spaces or by Latin or Arabic commas.
 - The option `value` is a machine value and is not translated, while the `label` is the text the reader sees and searches.
 - Write the count messages in the language of the page, with the count placed where the grammar requires it, for example with the placeholder {count} in the vanilla attributes.
 

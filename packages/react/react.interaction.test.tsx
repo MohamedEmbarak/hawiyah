@@ -110,7 +110,7 @@ describe('combobox', () => {
     const changed = vi.fn();
     await render(<form><Combobox {...comboTexts} label="City" name="city" options={options} value="riyadh" onValueChange={changed} /></form>);
     const control = container.querySelector<HTMLInputElement>('[role=combobox]')!;
-    await key(control, 'ArrowDown'); await key(control, 'End'); await key(control, 'Enter');
+    await key(control, 'ArrowDown'); await key(control, 'ArrowUp'); await key(control, 'Enter');
     expect(changed).toHaveBeenLastCalledWith('abha', options[2]);
     expect(control.value).toBe('الرِّياض');
     expect(new FormData(container.querySelector('form')!).get('city')).toBe('riyadh');

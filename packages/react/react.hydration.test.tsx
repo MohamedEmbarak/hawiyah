@@ -82,7 +82,7 @@ it('hydrates generated associations without recovery or node replacement and ret
     expect(container.querySelectorAll('[role=tabpanel]:not([hidden])')).toHaveLength(1);
 
     await act(async () => city.focus());
-    await act(async () => city.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true })));
+    await act(async () => city.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true })));
     expect(document.getElementById(city.getAttribute('aria-activedescendant')!)?.textContent).toBe('أبها');
     await act(async () => city.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })));
     expect(document.activeElement).toBe(city);

@@ -167,6 +167,17 @@ typing and the arrow keys, in the four adapters; the focus the controller gives
 the input after a pointer selection does not reopen it. The popup stays closed
 while the input is disabled or read-only.
 
+In an open list, PageDown and PageUp move the active option by the number of
+options the list shows; Home, End, ArrowLeft and ArrowRight move the text caret
+and return visual focus to the input. Enter commits the active option or,
+without one, the best match of the typed query: the option whose label is the
+query, else the first enabled one in the list. Give an option extra search terms
+with `data-hw-keywords` (`<li data-hw-value="dialog" data-hw-keywords="modal,
+popup">Dialog</li>`), separated by spaces or commas (Latin or Arabic); filtering
+matches them and the option shows only its text. MultiSelect reads the same
+attribute on `[data-hw-option]`. Searching folds case, diacritics, tatweel and
+the Arabic letter variants (أ إ آ ٱ, ؤ, ئ, ى, ة).
+
 `createMenu` gives the trigger focus before the action, then reports the
 activation in this order: `hw:change` with `{ value }` and `onAction(value)`,
 then the closing (`{ open: false }`, `onOpenChange`). A dialog that the action

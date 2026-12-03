@@ -33,10 +33,14 @@ must be separately importable; base components do not globally reset application
 
 ## Core intended exports (coordinate additions)
 
-`Direction = 'ltr' | 'rtl'`, `Option = {value: string; label: string; disabled?: boolean}`.
+`Direction = 'ltr' | 'rtl'`, `Option = {value: string; label: string; disabled?: boolean;
+keywords?: readonly string[]}`; keywords are matched by filtering and never displayed.
 `normalizeSearch(value: string): string`, `filterOptions(options, query): Option[]`.
 `getNextEnabledIndex(current, key, items, direction?, orientation?): number` where
 items have optional disabled, key is KeyboardEvent.key, orientation horizontal|vertical.
+`getPageEnabledIndex(current, key, items, pageSize)` and `getListboxPageSize(list)`
+(PageUp/PageDown in a list); `getComboboxCommitOption(state, options)` (Enter in a
+combobox).
 `formatNumber(value, options)`, `formatDate(value, options)` using Intl with a
 required `options.locale` and explicit calendar/numberingSystem/timeZone;
 `sortRows(rows, key, direction, locale)` with a required locale; never hand-code

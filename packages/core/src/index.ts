@@ -1,7 +1,11 @@
 import { requireLocale } from './locale.js';
 import { normalizeSearch } from './search.js';
+import { DEFAULT_LISTBOX_PAGE_SIZE, getPageEnabledIndex } from './listbox.js';
+import type { PageKey } from './listbox.js';
 
 export { normalizeSearch } from './search.js';
+export { DEFAULT_LISTBOX_PAGE_SIZE, getListboxPageSize, getPageEnabledIndex } from './listbox.js';
+export type { PageKey } from './listbox.js';
 export { createTypeahead, isTypeaheadKey } from './typeahead.js';
 export type { Typeahead, TypeaheadOptions } from './typeahead.js';
 export { getCalendarMonth, moveCalendarDate, isDateInRange, formatCalendarDate, getDateViolation } from './calendar.js';
@@ -28,11 +32,18 @@ export interface Option {
   value: string;
   label: string;
   disabled?: boolean;
+  /** Extra search terms, such as synonyms or abbreviations, that filtering matches. Never displayed. */
+  keywords?: readonly string[];
 }
 
+/**
+ * Options whose label, or whose keywords read in order as one run of words, contain the query,
+ * both folded by normalizeSearch. An empty query keeps every option.
+ */
 export function filterOptions<T extends Option>(options: readonly T[], query: string): T[] {
   const normalized = normalizeSearch(query);
-  return options.filter(option => normalizeSearch(option.label).includes(normalized));
+  return options.filter(option => normalizeSearch(option.label).includes(normalized)
+    || (!!option.keywords?.length && normalizeSearch(option.keywords.join(' ')).includes(normalized)));
 }
 
 export function getNextEnabledIndex(
@@ -100,11 +111,19 @@ export interface ComboboxState {
   readonly activeIndex: number;
 }
 
+/**
+ * `navigate` moves the active option: the arrows by one enabled option with wrapping, Home and End
+ * to the first and last, PageDown and PageUp by `pageSize` options (DEFAULT_LISTBOX_PAGE_SIZE when
+ * omitted) without wrapping. `deactivate` returns visual focus from the list to the input and
+ * leaves the list open. The packaged comboboxes are editable, so they leave Home and End to the
+ * text caret and send `deactivate` for them, as the WAI-ARIA combobox pattern describes.
+ */
 export type ComboboxEvent =
   | { type: 'input'; query: string }
   | { type: 'open' }
   | { type: 'close' }
-  | { type: 'navigate'; key: 'ArrowDown' | 'ArrowUp' | 'Home' | 'End' }
+  | { type: 'navigate'; key: 'ArrowDown' | 'ArrowUp' | 'Home' | 'End' | PageKey; pageSize?: number }
+  | { type: 'deactivate' }
   | { type: 'select'; value: string }
   | { type: 'reset'; value?: string };
 
@@ -133,12 +152,35 @@ export function transitionCombobox(
       const selected = options.find(option => option.value === event.value && !option.disabled);
       return selected ? { value: selected.value, query: selected.label, open: false, activeIndex: -1 } : state;
     }
-    case 'navigate': return {
-      ...state,
-      open: true,
-      activeIndex: getNextEnabledIndex(state.activeIndex, event.key, getComboboxOptions(state, options), 'ltr', 'vertical'),
-    };
+    case 'deactivate': return state.activeIndex === -1 ? state : { ...state, activeIndex: -1 };
+    case 'navigate': {
+      const visible = getComboboxOptions(state, options);
+      return {
+        ...state,
+        open: true,
+        activeIndex: event.key === 'PageDown' || event.key === 'PageUp'
+          ? getPageEnabledIndex(state.activeIndex, event.key, visible, event.pageSize ?? DEFAULT_LISTBOX_PAGE_SIZE)
+          : getNextEnabledIndex(state.activeIndex, event.key, visible, 'ltr', 'vertical'),
+      };
+    }
   }
+}
+
+/**
+ * The option that Enter commits in an open list: the active option; without one, while the
+ * reader has typed a query and no option is committed, the enabled match whose label equals the
+ * query once folded, else the first enabled match in the list. Undefined when there is none, or
+ * the active option is disabled: Enter is then left to the form.
+ */
+export function getComboboxCommitOption<T extends Option>(state: ComboboxState, options: readonly T[]): T | undefined {
+  if (!state.open) return undefined;
+  const visible = getComboboxOptions(state, options);
+  const active = state.activeIndex >= 0 ? visible[state.activeIndex] : undefined;
+  if (active) return active.disabled ? undefined : active;
+  const query = normalizeSearch(state.query);
+  if (state.value || !query) return undefined;
+  const enabled = visible.filter(option => !option.disabled);
+  return enabled.find(option => normalizeSearch(option.label) === query) ?? enabled[0];
 }
 
 export interface CleanupScope {

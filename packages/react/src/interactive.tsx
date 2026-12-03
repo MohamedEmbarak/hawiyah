@@ -1,6 +1,6 @@
 import { cloneElement, useEffect, useId, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode } from 'react';
-import { createComboboxState, getComboboxOptions, getDirection, getNextEnabledIndex, isDisabled, observeTabOverflow, transitionCombobox } from '@hawiyah/core';
+import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getDirection, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, transitionCombobox } from '@hawiyah/core';
 import type { ComboboxEvent, Option, Orientation } from '@hawiyah/core';
 import { assignRef, cx, Field, rootLabel, text, useControllable, useFieldControl, useFieldValueRef, validity } from './shared.js';
 import type { FieldDecoration, RootName } from './shared.js';
@@ -191,6 +191,7 @@ function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQ
   const requiredText = field.required ? text('Combobox', 'requiredMessage', requiredMessage, 'required is set') : undefined;
   const [state, setState] = useState(() => ({ ...createComboboxState(options, value ?? defaultValue), open: controlledOpen ?? defaultOpen }));
   const input = useRef<HTMLInputElement | null>(null);
+  const list = useRef<HTMLUListElement | null>(null);
   const presenceRef = useFieldValueRef((node: HTMLInputElement | null) => { input.current = node; assignRef(ref, node); });
   const [ancestorDisabled, setAncestorDisabled] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -277,18 +278,23 @@ function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQ
       onKeyDown={event => {
         onKeyDown?.(event);
         if (event.defaultPrevented || event.nativeEvent.isComposing || blocked()) return;
-        if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-          if (!open && (event.key === 'Home' || event.key === 'End')) return;
+        const key = event.key;
+        if (key === 'ArrowDown' || key === 'ArrowUp' || (open && (key === 'PageDown' || key === 'PageUp'))) {
           event.preventDefault();
-          dispatch({ type: 'navigate', key: event.key as 'ArrowDown' | 'ArrowUp' | 'Home' | 'End' });
-        } else if (event.key === 'Enter' && open && active && !active.disabled) {
-          event.preventDefault(); dispatch({ type: 'select', value: active.value });
+          dispatch({ type: 'navigate', key, pageSize: getListboxPageSize(list.current) });
+        } else if (key === 'Home' || key === 'End' || key === 'ArrowLeft' || key === 'ArrowRight') {
+          // The input is editable: the caret moves, and visual focus returns from the list to the input.
+          if (open && state.activeIndex >= 0) dispatch({ type: 'deactivate' });
+        } else if (key === 'Enter') {
+          // The active option, else the best match of a typed query; otherwise Enter stays with the form.
+          const option = getComboboxCommitOption(effectiveState, options);
+          if (option) { event.preventDefault(); dispatch({ type: 'select', value: option.value }); }
         } else if (event.key === 'Escape' && open) {
           event.preventDefault(); event.stopPropagation(); dispatch({ type: 'close' });
         } else if (event.key === 'Tab') dispatch({ type: 'close' });
       }} />
     <input type="hidden" name={name} form={form} value={selected} disabled={disabled} />
-    <ul className="hw-listbox" id={listId} role="listbox" aria-label={props['aria-label']} aria-labelledby={field['aria-labelledby']} hidden={!open}>
+    <ul ref={list} className="hw-listbox" id={listId} role="listbox" aria-label={props['aria-label']} aria-labelledby={field['aria-labelledby']} hidden={!open}>
       {results.map((option, index) => <li key={option.value} id={`${field.id}-option-${index}`} className="hw-option" role="option" aria-selected={selected === option.value} aria-disabled={option.disabled || undefined} data-active={state.activeIndex === index ? 'true' : undefined} data-state={state.activeIndex === index ? 'active' : undefined}
         onPointerDown={event => event.preventDefault()} onClick={() => { if (!option.disabled) { dispatch({ type: 'select', value: option.value }); refocusing.current = true; input.current?.focus(); refocusing.current = false; } }}>{option.label}</li>)}
       {!results.length && copy.empty && <li role="presentation" className="hw-hint">{copy.empty}</li>}

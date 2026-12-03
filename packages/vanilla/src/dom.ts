@@ -90,3 +90,7 @@ export function validityMessage(component: string, name: string, value: string |
 export function readOnly(root: HTMLElement, input?: HTMLInputElement): boolean {
   return root.dataset.hwReadonly === 'true' || root.getAttribute('aria-readonly') === 'true' || !!input?.readOnly;
 }
+/** The extra search terms of an option, `data-hw-keywords`, separated by spaces or by Latin or Arabic commas. */
+export function keywords(element: HTMLElement): string[] {
+  return (element.dataset.hwKeywords ?? '').split(/[\s,\u060C]+/u).filter(Boolean);
+}

@@ -8,16 +8,30 @@ build and consume these APIs through the workspace until an npm release is annou
 ## Core
 
 - `Direction = 'ltr' | 'rtl'`; `Orientation = 'horizontal' | 'vertical'`.
-- `Option = { value: string; label: string; disabled?: boolean }`.
-- `normalizeSearch(string)` folds Arabic diacritics/tatweel and alef variants,
-  Unicode compatibility forms, case and redundant whitespace. It does not alter
-  displayed text or values.
-- `filterOptions<T extends Option>(readonly T[], query): T[]` matches normalized
-  labels and preserves option objects, order and disabled options.
+- `Option = { value: string; label: string; disabled?: boolean; keywords?:
+  readonly string[] }`. `keywords` are extra search terms (synonyms,
+  abbreviations) that filtering matches; no adapter displays them.
+- `normalizeSearch(string)` folds Unicode compatibility forms, combining marks
+  (Arabic diacritics and Latin accents), tatweel, case and redundant whitespace,
+  and the Arabic letter variants: أ إ آ ٱ to ا, ؤ to و, ئ ى ی to ي, ة to ه and
+  ک to ك. It does not alter displayed text or values. Only Arabic letters are
+  replaced, so other scripts fold as they did before these variants were added.
+- `filterOptions<T extends Option>(readonly T[], query): T[]` keeps the options
+  whose normalized label, or whose normalized keywords read in order as one run
+  of words, contain the normalized query. It preserves option objects, order and
+  disabled options; an empty query keeps every option.
 - `getNextEnabledIndex(current, key, items, direction='ltr',
   orientation='horizontal')` wraps arrows, skips disabled options, supports
   Home/End, and returns -1 if none are enabled. Horizontal arrows follow visual
   direction; vertical arrows do not change with RTL. Unhandled keys keep current.
+- `getPageEnabledIndex(current, 'PageDown' | 'PageUp', items, pageSize)` moves
+  `pageSize` items towards the end or the start without wrapping, onto the
+  nearest enabled item at or before that point, else the nearest one past it.
+  Without a current item it counts from before the first item (PageDown) or after
+  the last (PageUp); it returns -1 if none are enabled.
+- `getListboxPageSize(list, fallback=DEFAULT_LISTBOX_PAGE_SIZE)` reads layout
+  only: the client height of the list over the height of its first rendered
+  `[role="option"]`, at least 1, or `fallback` (10) where nothing is laid out.
 - `formatNumber(value, { locale, ...Intl.NumberFormatOptions })`. `locale` is a
   required BCP 47 tag or priority list of tags (`string | string[]`).
 - `formatDate(Date|number|string, { locale, calendar='gregory',
@@ -45,11 +59,24 @@ build and consume these APIs through the workspace until an npm release is annou
   State is `{value, query, open, activeIndex}`; activeIndex addresses
   `getComboboxOptions(state, options)`. That helper returns all options while a
   committed value is present, and filters by query after editing. Events are `{type:'input', query}`,
-  `{type:'open'}`, `{type:'close'}`, `{type:'navigate', key}` (ArrowDown, ArrowUp,
-  Home, End), `{type:'select', value}`, `{type:'reset', value?}`. Input clears
-  committed value and opens; close resets activeIndex and preserves query;
-  only explicit select commits an enabled option. Adapters close on Escape,
-  Tab, blur and outside interaction, and reset to their initial value on form reset.
+  `{type:'open'}`, `{type:'close'}`, `{type:'navigate', key, pageSize?}` (ArrowDown,
+  ArrowUp, Home, End, PageDown, PageUp; `pageSize` applies to the last two and
+  defaults to 10), `{type:'deactivate'}`, `{type:'select', value}`,
+  `{type:'reset', value?}`. Input clears committed value and opens; close resets
+  activeIndex and preserves query; deactivate resets activeIndex and leaves the
+  list open; only explicit select commits an enabled option. Adapters close on
+  Escape, Tab, blur and outside interaction, and reset to their initial value on
+  form reset.
+- `getComboboxCommitOption(state, options)` is the option Enter commits in an
+  open list: the active option; without one, while the reader has typed a query
+  and nothing is committed, the enabled match whose label equals the folded
+  query, else the first enabled match. It is undefined when there is none or
+  the active option is disabled, and the adapters then leave Enter to the form.
+- The packaged comboboxes are editable and follow the WAI-ARIA combobox
+  pattern: ArrowDown and ArrowUp move the active option (and open a closed
+  list), PageDown and PageUp move it by `getListboxPageSize` of the list in an
+  open list, and Home, End, ArrowLeft and ArrowRight move the text caret and
+  send `deactivate`, so visual focus returns from the list to the input.
 
 ### Expanded pure helpers
 
@@ -193,7 +220,12 @@ stable string values and plain text labels; `aria-disabled="true"` skips them.
 The optional hidden input receives the selected value and a bubbling `change`.
 Query changes clear committed selection; blur retains the query without silently
 selecting. Escape closes without selecting; Tab closes and moves focus normally.
-Arrow/Home/End navigation uses `aria-activedescendant`, keeping input focus. The
+Arrow and PageUp/PageDown navigation uses `aria-activedescendant`, keeping input
+focus; Home, End, ArrowLeft and ArrowRight move the caret and clear the active
+option. Enter commits the active option, or without one the best match of a typed
+query (`getComboboxCommitOption`). `data-hw-keywords` on an option holds extra
+search terms separated by spaces or commas (Latin or Arabic); they are matched
+and never shown. The
 optional status node announces localized result counts (Arabic default); a
 missing status is generated and removed on destroy. Detail `{value, label}`;
 empty selection emits `{value:'', label:''}`. No multiselect/async/virtualization.

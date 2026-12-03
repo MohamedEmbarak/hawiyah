@@ -206,6 +206,12 @@
       "target": "fixture-host cases in tests/host (milestone 5)"
     },
     {
+      "file": "tests/browser/listbox-geometry.spec.ts",
+      "disposition": "move",
+      "reason": "Style fixture of combobox option rows and the list height variable (style-fixture.ts); no old-guide route.",
+      "target": "tests/host/listbox-geometry.spec.ts (milestone 6)"
+    },
+    {
       "file": "tests/browser/mobile-density.spec.ts",
       "disposition": "port",
       "reason": "Mobile density of components, exercised on the old-guide foundations page.",

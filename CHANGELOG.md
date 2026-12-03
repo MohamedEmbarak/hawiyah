@@ -3,6 +3,44 @@
 All seven `@hawiyah/*` packages share one version. Versions below 1.0 may change
 APIs in a minor release; read the notes before upgrading.
 
+## Unreleased
+
+- Combobox and listbox, in vanilla, React, Vue and Angular:
+  - **Option rows keep the control height.** `.hw-option` now sizes by its
+    border box, so a row is `--hw-control-height` (40px) tall with its padding
+    instead of 56px.
+  - **List height is a variable.** `.hw-listbox` reads
+    `--hw-listbox-max-block-size` (default `18rem`, unchanged), so an
+    application sizes the open list without restyling `hw-` classes.
+  - **Enter commits the best match.** With no active option, Enter commits the
+    option whose label is the typed query, else the first enabled match in the
+    list. Without a typed query or a match, or once an option is committed,
+    Enter is still left to the form. Core adds `getComboboxCommitOption`.
+  - **Page keys; Home and End stay with the caret.** In an open list, PageDown
+    and PageUp move the active option by the number of options the list shows
+    (10 where nothing is laid out), without wrapping. Following the WAI-ARIA
+    editable combobox pattern, Home, End, ArrowLeft and ArrowRight now move the
+    text caret and return visual focus from the list to the input, which stays
+    open. **Behaviour change:** Home and End no longer move the active option
+    to the first or last option; ArrowUp from the input still reaches the last.
+    Core adds `getPageEnabledIndex`, `getListboxPageSize`,
+    `DEFAULT_LISTBOX_PAGE_SIZE`, the `PageDown`/`PageUp` keys and `pageSize` of
+    the `navigate` event, and a `deactivate` event; `navigate` with Home and
+    End still moves to the first and last option for other callers. The Vue
+    Combobox now scrolls the active option into view, as the other adapters do.
+  - **Search keywords.** `Option` takes `keywords`, extra search terms such as
+    synonyms (`['modal', 'popup']` for Dialog) that `filterOptions` matches and
+    no adapter renders; in markup, `data-hw-keywords` on a combobox option or
+    a MultiSelect `data-hw-option`, separated by spaces or by Latin or Arabic
+    commas. React, Vue and Angular MultiSelect match them through the same
+    `Option`.
+- `normalizeSearch` folds teh marbuta (ة → ه), alef maksura (ى → ي) and the
+  Farsi forms of yeh and kaf (ی → ي, ک → ك), so «مدرسه» finds «مدرسة». Hamza
+  forms (أ إ آ → ا, ؤ → و, ئ → ي), alef wasla, diacritics and tatweel were
+  already folded and are now stated and tested. Only Arabic letters changed: a
+  test compares every other Basic Multilingual Plane character with the
+  previous folding.
+
 ## 0.3.0 — 2026-11-18
 
 - Button groups keep their content width inside flex and grid containers.

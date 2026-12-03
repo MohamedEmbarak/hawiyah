@@ -1,6 +1,6 @@
 import { cloneVNode, computed, defineComponent, h, isVNode, mergeProps, nextTick, onBeforeUnmount, onMounted, ref, useId, watch, watchEffect } from 'vue';
 import type { PropType, VNodeChild } from 'vue';
-import { createComboboxState, getComboboxOptions, getDirection, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocus, transitionCombobox } from '@hawiyah/core';
+import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getDirection, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocus, transitionCombobox } from '@hawiyah/core';
 import type { ComboboxEvent, Option, Orientation } from '@hawiyah/core';
 import { Button, decorate } from './forms.js';
 import { decorationProps, joinIds, needText, optionalText, rootLabel, useField, useFormReset, useValue, validity, withoutName } from './shared.js';
@@ -133,6 +133,7 @@ export const Combobox = defineComponent({
     const resultsText = (count: number) => { const get = needText('Combobox', 'getResultsMessage', props.getResultsMessage); return get ? optionalText(get(count)) : undefined; };
     const element = ref<HTMLInputElement>();
     const root = ref<HTMLElement>();
+    const list = ref<HTMLUListElement>();
     const state = ref({ ...createComboboxState(props.options, props.modelValue ?? props.defaultValue), open: props.defaultOpen });
     // A submission failed on the input (its invalid event); cleared once the validity is valid again or by a reset.
     const failed = ref(false);
@@ -158,6 +159,10 @@ export const Combobox = defineComponent({
       query: props.modelValue !== undefined && props.modelValue !== state.value.value ? createComboboxState(props.options, props.modelValue).query : state.value.query,
       open: !props.disabled && !ancestorDisabled.value && !props.readonly && (props.open ?? state.value.open) }));
     const results = computed(() => getComboboxOptions(effective.value, props.options));
+    // The active option stays in view while the keys move it, as in the other adapters.
+    watch([() => effective.value.open, () => state.value.activeIndex], ([open, index]) => {
+      if (open && index >= 0) element.value?.ownerDocument.getElementById(`${field.id.value}-option-${index}`)?.scrollIntoView?.({ block: 'nearest' });
+    }, { flush: 'post' });
     let lastEmitted: string | undefined;
     function dispatch(event: ComboboxEvent) {
       if (blocked() && event.type !== 'close' && event.type !== 'reset') return;
@@ -203,16 +208,23 @@ export const Combobox = defineComponent({
           onClick: (event: MouseEvent) => { if (!event.defaultPrevented && !open) dispatch({ type: 'open' }); },
           onKeydown: (event: KeyboardEvent) => {
             if (event.defaultPrevented || event.isComposing || blocked()) return;
-            if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-              if (!open && (event.key === 'Home' || event.key === 'End')) return;
-              event.preventDefault(); dispatch({ type: 'navigate', key: event.key as 'ArrowDown' | 'ArrowUp' | 'Home' | 'End' });
-            } else if (event.key === 'Enter' && open && active && !active.disabled) { event.preventDefault(); dispatch({ type: 'select', value: active.value }); }
+            const key = event.key;
+            if (key === 'ArrowDown' || key === 'ArrowUp' || (open && (key === 'PageDown' || key === 'PageUp'))) {
+              event.preventDefault(); dispatch({ type: 'navigate', key, pageSize: getListboxPageSize(list.value) });
+            } else if (key === 'Home' || key === 'End' || key === 'ArrowLeft' || key === 'ArrowRight') {
+              // The input is editable: the caret moves, and visual focus returns from the list to the input.
+              if (open && state.value.activeIndex >= 0) dispatch({ type: 'deactivate' });
+            } else if (key === 'Enter') {
+              // The active option, else the best match of a typed query; otherwise Enter stays with the form.
+              const option = getComboboxCommitOption(effective.value, props.options);
+              if (option) { event.preventDefault(); dispatch({ type: 'select', value: option.value }); }
+            }
             else if (event.key === 'Escape' && open) { event.preventDefault(); event.stopPropagation(); dispatch({ type: 'close' }); }
             else if (event.key === 'Tab') dispatch({ type: 'close' });
           },
         })),
         h('input', { type: 'hidden', name, form, disabled: props.disabled, value: effective.value.value }),
-        h('ul', { id: listId, role: 'listbox', class: 'hw-listbox', 'aria-label': attrs['aria-label'], 'aria-labelledby': field.controlAttrs.value['aria-labelledby'], hidden: !open }, [
+        h('ul', { ref: list, id: listId, role: 'listbox', class: 'hw-listbox', 'aria-label': attrs['aria-label'], 'aria-labelledby': field.controlAttrs.value['aria-labelledby'], hidden: !open }, [
           ...results.value.map((option, index) => h('li', { key: option.value, id: `${field.id.value}-option-${index}`, role: 'option', class: 'hw-option', 'aria-selected': effective.value.value === option.value, 'aria-disabled': option.disabled || undefined,
             'data-active': state.value.activeIndex === index ? 'true' : undefined, 'data-state': state.value.activeIndex === index ? 'active' : undefined,
             onPointerdown: (event: PointerEvent) => event.preventDefault(), onClick: () => { if (!option.disabled) { dispatch({ type: 'select', value: option.value }); refocusing = true; element.value?.focus(); refocusing = false; } },
