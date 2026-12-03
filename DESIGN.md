@@ -27,46 +27,46 @@ colors:
   code-gutter: "#4D5761"
 typography:
   lead:
-    fontFamily: "IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif"
+    fontFamily: "HawiyahRiyal, IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.75
   title:
-    fontFamily: "IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif"
+    fontFamily: "HawiyahRiyal, IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 700
     lineHeight: 1.5
   step-title:
-    fontFamily: "IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif"
+    fontFamily: "HawiyahRiyal, IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif"
     fontSize: "1rem"
     fontWeight: 700
     lineHeight: 1.5
   body:
-    fontFamily: "IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif"
+    fontFamily: "HawiyahRiyal, IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.8
   label:
-    fontFamily: "IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif"
+    fontFamily: "HawiyahRiyal, IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.75
   caption:
-    fontFamily: "IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif"
+    fontFamily: "HawiyahRiyal, IBM Plex Sans Arabic, IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma, Arial, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 400
   code:
-    fontFamily: "IBM Plex Mono, Hawiyah Code Arabic, SFMono-Regular, Consolas, monospace"
+    fontFamily: "HawiyahRiyal, IBM Plex Mono, Hawiyah Code Arabic, SFMono-Regular, Consolas, monospace"
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.7
   editor:
-    fontFamily: "IBM Plex Mono, Hawiyah Code Arabic, SFMono-Regular, Consolas, monospace"
+    fontFamily: "HawiyahRiyal, IBM Plex Mono, Hawiyah Code Arabic, SFMono-Regular, Consolas, monospace"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.75
   env:
-    fontFamily: "IBM Plex Mono, Hawiyah Code Arabic, SFMono-Regular, Consolas, monospace"
+    fontFamily: "HawiyahRiyal, IBM Plex Mono, Hawiyah Code Arabic, SFMono-Regular, Consolas, monospace"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 2.25
@@ -236,6 +236,7 @@ One institutional green on white and cool gray, with ink-dark text; a separate m
 
 **Body Font:** IBM Plex Sans Arabic (with IBM Plex Sans, Noto Sans Arabic, system fallbacks), from `--hw-font-sans`
 **Mono Font:** IBM Plex Mono (with Hawiyah Code Arabic for Arabic inside code), from `--hw-font-mono`
+**Symbol Font:** HawiyahRiyal, the Saudi riyal sign (U+20C1) and nothing else, first in both stacks so the symbol renders in any Hawiyah text; it never sets letters or digits
 
 **Character:** One humanist sans that is equally at home in Arabic and Latin, paired with its mono sibling; hierarchy comes from size and weight 700, never from a second display face. The page has no display headline of its own: the editor's `h1` is visually hidden, and the drawer's heading is the package dialog header.
 

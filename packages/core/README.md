@@ -12,14 +12,15 @@ See [API.md](./API.md) for the complete API and behavior contract. Locale, text
 direction, numbering system and calendar are independent settings.
 
 Core chooses no locale and holds no strings. Every helper that calls Intl
-(`formatNumber`, `formatDate`, `sortRows`, `getCalendarMonth`,
-`formatCalendarDate`) takes a required `locale`, a BCP 47 tag or a priority list
+(`formatNumber`, `formatRiyal`, `formatRiyalToParts`, `formatDate`, `sortRows`,
+`getCalendarMonth`, `formatCalendarDate`) takes a required `locale`, a BCP 47 tag or a priority list
 of tags from the application. There is no default and no fallback to a built-in
 locale or to the locale of the host: a missing locale is a type error and throws
 a `TypeError` at run time.
 
 ```ts
 formatNumber(1250, { locale: 'ar-SA' });
+formatRiyal(1250, { locale: 'ar-SA', maximumFractionDigits: 0 }); // "1,250 ⃁" with Intl's direction marks
 formatDate('2026-10-28T09:00:00+03:00', { locale: 'ar-SA', dateStyle: 'medium' });
 sortRows(rows, 'name', 'ascending', 'ar-SA');
 ```

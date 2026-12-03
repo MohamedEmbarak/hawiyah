@@ -488,6 +488,12 @@
       "target": "guide/tests/e2e/pages"
     },
     {
+      "file": "tests/browser/riyal-native.spec.ts",
+      "disposition": "move",
+      "reason": "Routed static origin serving the built styles package: the riyal face for a bare U+20C1 and the saudi-riyal icon; no old-guide route.",
+      "target": "tests/host/riyal-native.spec.ts (milestone 6)"
+    },
+    {
       "file": "tests/browser/riyal.spec.ts",
       "disposition": "port",
       "reason": "Riyal sign in the amount input, exercised in the old-guide input lab (#inputs).",

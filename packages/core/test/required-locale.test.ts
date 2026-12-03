@@ -14,13 +14,13 @@ describe('no default locale in core', () => {
     const fixture = fileURLToPath(new URL('./fixtures/required-locale.ts', import.meta.url));
     const program = ts.createProgram([fixture], { strict: true, noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], skipLibCheck: true, verbatimModuleSyntax: true, isolatedModules: true, resolveJsonModule: true, noUncheckedIndexedAccess: true, types: [] });
     const diagnostics = ts.getPreEmitDiagnostics(program).map(diagnostic => `${diagnostic.file?.fileName.split('/').pop() ?? ''}:${diagnostic.file && diagnostic.start !== undefined ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start).line + 1 : 0} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`);
-    // An accepted call under @ts-expect-error is reported as an unused directive, so an empty list proves all thirteen are rejected.
+    // An accepted call under @ts-expect-error is reported as an unused directive, so an empty list proves all seventeen are rejected.
     expect(diagnostics).toEqual([]);
-    expect(readFileSync(fixture, 'utf8').match(/^\/\/ @ts-expect-error/gm)).toHaveLength(13);
+    expect(readFileSync(fixture, 'utf8').match(/^\/\/ @ts-expect-error/gm)).toHaveLength(17);
   }, 60_000);
 
   it('refuses to run without a locale and never falls back to the host or to a built-in one', () => {
-    const loose = core as unknown as { formatNumber(value: number, options?: object): string; formatDate(value: number, options?: object): string; sortRows(rows: object[], key: string, direction: string, locale?: unknown): object[]; getCalendarMonth(options?: object): object; formatCalendarDate(value: string, options?: object): string };
+    const loose = core as unknown as { formatNumber(value: number, options?: object): string; formatRiyal(value: number, options?: object): string; formatRiyalToParts(value: number, options?: object): object[]; formatDate(value: number, options?: object): string; sortRows(rows: object[], key: string, direction: string, locale?: unknown): object[]; getCalendarMonth(options?: object): object; formatCalendarDate(value: string, options?: object): string };
     const missing = [undefined, null, '', '   ', [], [''], 0, {}];
     for (const locale of missing) {
       expect(() => loose.formatNumber(1, { locale }), String(JSON.stringify(locale))).toThrow(TypeError);
@@ -28,12 +28,16 @@ describe('no default locale in core', () => {
       expect(() => loose.sortRows([{ value: 1 }], 'value', 'ascending', locale)).toThrow(TypeError);
       expect(() => loose.getCalendarMonth({ month: '2026-01-01', locale })).toThrow(TypeError);
       expect(() => loose.formatCalendarDate('2026-01-01', { locale })).toThrow(TypeError);
+      expect(() => loose.formatRiyal(1, { locale })).toThrow(TypeError);
+      expect(() => loose.formatRiyalToParts(1, { locale })).toThrow(TypeError);
     }
     expect(() => loose.formatNumber(1)).toThrow('Hawiyah: formatNumber requires a locale from the application.');
     expect(() => loose.formatDate(0)).toThrow('Hawiyah: formatDate requires a locale from the application.');
     expect(() => loose.sortRows([], 'value', 'ascending')).toThrow('Hawiyah: sortRows requires a locale from the application.');
     expect(() => loose.getCalendarMonth()).toThrow('Hawiyah: getCalendarMonth requires a locale from the application.');
     expect(() => loose.formatCalendarDate('2026-01-01')).toThrow('Hawiyah: formatCalendarDate requires a locale from the application.');
+    expect(() => loose.formatRiyal(1)).toThrow('Hawiyah: formatRiyal requires a locale from the application.');
+    expect(() => loose.formatRiyalToParts(1)).toThrow('Hawiyah: formatRiyalToParts requires a locale from the application.');
   });
 
   it('gives the output of the former default when the caller passes ar-SA', () => {

@@ -5,7 +5,7 @@ source:
   themes: 737dec41412c
   density: c49126bcd424
   semantic-tokens: dae76c0e14cf
-  typography-and-fonts: c2fbe8e6a31c
+  typography-and-fonts: 051c1f89fee0
   language-and-direction: b1d625f6f6c9
   motion-and-contrast: c813a3e52b66
 ---
@@ -179,7 +179,7 @@ export const agencyVariables = createThemeVariables(
 
 ## الطباعة والخطوط
 
-تسمّي الرموز مجموعتين من الخطوط. تبدأ `--hw-font-sans` بالخط IBM Plex Sans Arabic، ويليه IBM Plex Sans وNoto Sans Arabic وSegoe UI وTahoma وArial. وتبدأ `--hw-font-mono` بالخط IBM Plex Mono، ثم بعائلة اسمها Hawiyah Code Arabic، ثم SFMono-Regular وConsolas. ويمتد سلّم أحجام النص من `--hw-text-xs` بقيمة 0.75rem إلى `--hw-text-7xl` بقيمة 4.5rem، وقيمة `--hw-text-md` هي 1rem، والأوزان هي `--hw-weight-regular` (400) و`--hw-weight-medium` (500) و`--hw-weight-semibold` (600) و`--hw-weight-bold` (700).
+تسمّي الرموز مجموعتين من الخطوط. تبدأ `--hw-font-sans` بالخط IBM Plex Sans Arabic، ويليه IBM Plex Sans وNoto Sans Arabic وSegoe UI وTahoma وArial. وتبدأ `--hw-font-mono` بالخط IBM Plex Mono، ثم بعائلة اسمها Hawiyah Code Arabic، ثم SFMono-Regular وConsolas. وتبدأ المجموعتان كلتاهما بالعائلة HawiyahRiyal، ولا تضمّ إلا رمز الريال السعودي (U+20C1)، فيظهر الرمز في أي نص تكتبه هوية، وتبقى الحروف والأرقام على خطوطها. ويمتد سلّم أحجام النص من `--hw-text-xs` بقيمة 0.75rem إلى `--hw-text-7xl` بقيمة 4.5rem، وقيمة `--hw-text-md` هي 1rem، والأوزان هي `--hw-weight-regular` (400) و`--hw-weight-medium` (500) و`--hw-weight-semibold` (600) و`--hw-weight-bold` (700).
 
 لا تجلب ورقة الأنماط أي خط للنصوص. وتحميل الخطوط قرار يعود إلى التطبيق، والملف `@hawiyah/styles/fonts.css` هو الطريقة الاختيارية لذلك. وهو ليس جزءًا من styles.css أبدًا.
 

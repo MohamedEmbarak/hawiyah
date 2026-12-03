@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-12-02T11:58:43.212Z",
         "reason": "Agent: static scan cannot resolve the Vite %BASE_URL% stylesheets, so headings read as unstyled 16px; the scan of the running page does not report it"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "packages/styles/test/fonts-and-code.test.ts"
+        ],
+        "createdAt": "2026-12-03T11:42:12.468Z",
+        "reason": "Claude: line 10 is the test's regex that parses @font-face descriptors; the detector reads the regex source as a font family. The file sets no styles."
       }
     ]
   }

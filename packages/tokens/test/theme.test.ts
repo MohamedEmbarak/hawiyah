@@ -81,6 +81,6 @@ describe('DGA default and explicit legacy theme contracts', () => {
     }
     expect(roles.every(role => (cssVariableNames as readonly string[]).includes(`--hw-color-code-${role}`))).toBe(true);
     expect((tokens.color as Record<string, string>)['code-keyword']).toBe('var(--hw-color-info)');
-    expect(tokens.font.mono.split(',').slice(0, 2).map(family => family.trim())).toEqual(['"IBM Plex Mono"', '"Hawiyah Code Arabic"']);
+    expect(tokens.font.mono.split(',').slice(0, 3).map(family => family.trim())).toEqual(['"HawiyahRiyal"', '"IBM Plex Mono"', '"Hawiyah Code Arabic"']);
   });
 });

@@ -134,6 +134,12 @@ for (const name of packageNames) {
       if (!packed.files.some(entry => entry.path === `dist/assets/icons/${file}`))
         throw new Error(`styles: missing icon asset or notice ${file} in consumer tarball`);
     }
+    // The riyal font, its licence and provenance, and every derivative the provenance records.
+    const riyalProvenance = JSON.parse(readFileSync(resolve(source, "src/assets/fonts/riyal-provenance.json"), "utf8"));
+    for (const path of [riyalProvenance.file, riyalProvenance.licenseFile, "riyal-provenance.json"].map(file => `dist/assets/fonts/${file}`)
+      .concat((riyalProvenance.derivatives ?? []).map(derivative => `dist/${derivative.path}`))) {
+      if (!packedPaths.has(path)) throw new Error(`styles: missing riyal asset or notice ${path} in consumer tarball`);
+    }
     // The opt-in fonts: every recorded file, the licence and the provenance record ship; every url() of
     // fonts.css is a packed file; styles.css declares no font but the riyal face and never loads fonts.css.
     const fontProvenance = JSON.parse(readFileSync(resolve(source, "src/assets/fonts/ibm-plex-provenance.json"), "utf8"));
@@ -280,6 +286,9 @@ assert.ok(wordmark.includes('<path')); assert.ok(!wordmark.includes('<text'));
 assert.equal(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/assets/hawiyah-loader.gif'))).subarray(0,6).toString(),'GIF89a');
 assert.ok(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/assets/fonts/riyal-LICENSE.txt')),'utf8').includes('SIL OPEN FONT LICENSE'));
 assert.equal(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/assets/fonts/riyal.woff2'))).subarray(0,4).toString(),'wOF2');
+const riyalSvg=fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/assets/saudi-riyal.svg')),'utf8');
+assert.ok(riyalSvg.includes('<path') && riyalSvg.includes('currentColor') && !riyalSvg.includes('<text'),'saudi-riyal.svg is the outlined symbol');
+assert.ok(flatCss.includes("assets/saudi-riyal.svg"),'styles.css maps data-icon="saudi-riyal" to the shipped SVG');
 // The fonts are opt-in: their own entry, every file it names present, and nothing of them in styles.css.
 const fontsEntry = new URL(import.meta.resolve('@hawiyah/styles/fonts.css'));
 const fontsCss = fs.readFileSync(fontsEntry,'utf8').replace(/\\/\\*[\\s\\S]*?\\*\\//g,'');

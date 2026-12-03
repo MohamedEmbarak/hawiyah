@@ -1,8 +1,8 @@
 // Generated from tokens.json. Do not edit by hand.
 export const tokens = {
   "font": {
-    "sans": "\"IBM Plex Sans Arabic\", \"IBM Plex Sans\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
-    "mono": "\"IBM Plex Mono\", \"Hawiyah Code Arabic\", \"SFMono-Regular\", Consolas, monospace"
+    "sans": "\"HawiyahRiyal\", \"IBM Plex Sans Arabic\", \"IBM Plex Sans\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
+    "mono": "\"HawiyahRiyal\", \"IBM Plex Mono\", \"Hawiyah Code Arabic\", \"SFMono-Regular\", Consolas, monospace"
   },
   "text": {
     "xs": "0.75rem",
@@ -820,8 +820,8 @@ export const themes = {
 export const themeFoundations = {
   "dga": {
     "font": {
-      "sans": "\"IBM Plex Sans Arabic\", \"IBM Plex Sans\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
-      "mono": "\"IBM Plex Mono\", \"Hawiyah Code Arabic\", \"SFMono-Regular\", Consolas, monospace"
+      "sans": "\"HawiyahRiyal\", \"IBM Plex Sans Arabic\", \"IBM Plex Sans\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
+      "mono": "\"HawiyahRiyal\", \"IBM Plex Mono\", \"Hawiyah Code Arabic\", \"SFMono-Regular\", Consolas, monospace"
     },
     "text": {
       "xs": "0.75rem",
@@ -959,8 +959,8 @@ export const themeFoundations = {
   },
   "hawiyah": {
     "font": {
-      "sans": "\"IBM Plex Sans Arabic\", \"IBM Plex Sans\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
-      "mono": "\"IBM Plex Mono\", \"Hawiyah Code Arabic\", \"SFMono-Regular\", Consolas, monospace"
+      "sans": "\"HawiyahRiyal\", \"IBM Plex Sans Arabic\", \"IBM Plex Sans\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
+      "mono": "\"HawiyahRiyal\", \"IBM Plex Mono\", \"Hawiyah Code Arabic\", \"SFMono-Regular\", Consolas, monospace"
     },
     "text": {
       "xs": "0.75rem",

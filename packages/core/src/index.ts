@@ -92,6 +92,34 @@ export function formatNumber(value: number | bigint, options: NumberFormatOption
   return new Intl.NumberFormat(locale, { ...format, numberingSystem: 'latn' }).format(value);
 }
 
+/** U+20C1 SAUDI RIYAL SIGN. @hawiyah/styles renders it with a bundled glyph wherever Hawiyah sets text. */
+export const SAUDI_RIYAL_SIGN = '⃁';
+
+/** Number options for an amount in Saudi riyals. The currency, its display and the style are fixed. */
+export interface RiyalFormatOptions extends Omit<Intl.NumberFormatOptions, 'style' | 'currency' | 'currencyDisplay' | 'unit' | 'unitDisplay'> {
+  /** BCP 47 tag, or a priority list of tags, handed to Intl. There is no default. */
+  locale: string | string[];
+}
+
+/** Formats an amount in Saudi riyals with the caller's locale and Latin digits, as parts.
+ * Intl decides where the currency and the number go and keeps its spacing and direction marks;
+ * only the currency part changes, from Intl's SAR label to U+20C1. Throws a TypeError without a locale. */
+export function formatRiyalToParts(value: number | bigint, options: RiyalFormatOptions): Intl.NumberFormatPart[] {
+  return riyalParts('formatRiyalToParts', value, options);
+}
+
+/** formatRiyalToParts joined into one string, such as "⃁ 1,250.00" for en or "1,250.00 ⃁" for ar-SA. */
+export function formatRiyal(value: number | bigint, options: RiyalFormatOptions): string {
+  return riyalParts('formatRiyal', value, options).map(part => part.value).join('');
+}
+
+function riyalParts(helper: string, value: number | bigint, options: RiyalFormatOptions): Intl.NumberFormatPart[] {
+  const { locale, ...format } = options ?? {};
+  requireLocale(helper, locale);
+  const formatter = new Intl.NumberFormat(locale, { ...format, style: 'currency', currency: 'SAR', currencyDisplay: 'symbol', numberingSystem: 'latn' });
+  return formatter.formatToParts(value).map(part => (part.type === 'currency' ? { type: 'currency', value: SAUDI_RIYAL_SIGN } : part));
+}
+
 /** Formats an instant with the caller's locale and Latin digits. Throws a TypeError without a locale.
  * The Gregorian calendar and the Asia/Riyadh time zone are defaults of the helper, not locale choices. */
 export function formatDate(value: Date | number | string, options: DateFormatOptions): string {

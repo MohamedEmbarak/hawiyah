@@ -1,8 +1,8 @@
 ---
 source:
   summary: 0400412c4c60
-  example: 985584730254
-  variants-and-states: 74717d08e86e
+  example: 87f9d79d3d71
+  variants-and-states: 108632bf3ac8
   api: 6159caf09fff
   accessibility: 266c7096a9db
   rtl-and-localisation: 9c55e1dd13c6
@@ -14,13 +14,13 @@ source:
 
 ## مثال
 
-يكتب الحقلُ المحيط بالمجموعة التسميةَ والنصَّ الإرشادي، وتسمّي التسمية عنصر الإدخال الأصلي داخلها. والبادئة واللاحقة ملحقان يذكران وحدة القيمة. وفي React لا يمنح الحقل عنصر الإدخال الأصلي إلا `for` الخاص بتسميته، فيكرّر عنصر الإدخال معرّف الحقل في `id` الخاص به، ويكتب `aria-describedby` الخاص به بنفسه.
+يكتب الحقلُ المحيط بالمجموعة التسميةَ والنصَّ الإرشادي، وتسمّي التسمية عنصر الإدخال الأصلي داخلها. والبادئة واللاحقة ملحقان يذكران وحدة القيمة. والبادئة هنا رمز الريال السعودي، أي المحرف U+20C1 في عنصر `span` بالصنف `hw-riyal` مخفيّ عن التقنيات المساعدة، لأن التسمية تذكر العملة؛ انظر [ملاحظات الريال السعودي](../saudi-riyal.md). وفي React لا يمنح الحقل عنصر الإدخال الأصلي إلا `for` الخاص بتسميته، فيكرّر عنصر الإدخال معرّف الحقل في `id` الخاص به، ويكتب `aria-describedby` الخاص به بنفسه.
 
 ```html live example=basic differences=input-group-adapter-attributes
 <div class="hw-field">
-  <label class="hw-label" for="basic-amount" id="basic-amount-label">المبلغ</label>
+  <label class="hw-label" for="basic-amount" id="basic-amount-label">المبلغ بالريال السعودي</label>
   <div class="hw-input-group">
-    <span class="hw-input-addon">ر.س</span>
+    <span class="hw-input-addon"><span class="hw-riyal" aria-hidden="true">⃁</span></span>
     <input class="hw-input" id="basic-amount" name="amount" inputmode="decimal" aria-describedby="basic-amount-hint">
     <span class="hw-input-addon">شهريًا</span>
   </div>
@@ -29,17 +29,17 @@ source:
 ```
 
 ```tsx live example=basic
-<Field controlId="basic-amount" label="المبلغ" hint="أدخل المبلغ دون رمز العملة.">
-  <InputGroup start="ر.س" end="شهريًا">
+<Field controlId="basic-amount" label="المبلغ بالريال السعودي" hint="أدخل المبلغ دون رمز العملة.">
+  <InputGroup start={<span className="hw-riyal" aria-hidden="true">⃁</span>} end="شهريًا">
     <input className="hw-input" id="basic-amount" name="amount" inputMode="decimal" aria-describedby="basic-amount-hint" />
   </InputGroup>
 </Field>
 ```
 
 ```vue live example=basic
-<Field control-id="basic-amount" label="المبلغ" hint="أدخل المبلغ دون رمز العملة." v-slot="field">
+<Field control-id="basic-amount" label="المبلغ بالريال السعودي" hint="أدخل المبلغ دون رمز العملة." v-slot="field">
   <InputGroup>
-    <template #prefix>ر.س</template>
+    <template #prefix><span class="hw-riyal" aria-hidden="true">⃁</span></template>
     <input class="hw-input" :id="field.id" name="amount" inputmode="decimal" :aria-describedby="field.describedby" />
     <template #suffix>شهريًا</template>
   </InputGroup>
@@ -47,7 +47,7 @@ source:
 ```
 
 ```ts live example=basic framework=angular
-template: `<hw-field #f controlId="basic-amount" label="المبلغ" hint="أدخل المبلغ دون رمز العملة."><hw-input-group><ng-container hwPrefix>ر.س</ng-container><input class="hw-input" [id]="f.controlId" name="amount" inputmode="decimal" [attr.aria-describedby]="f.descriptionIds"><ng-container hwSuffix>شهريًا</ng-container></hw-input-group></hw-field>`
+template: `<hw-field #f controlId="basic-amount" label="المبلغ بالريال السعودي" hint="أدخل المبلغ دون رمز العملة."><hw-input-group><ng-container hwPrefix><span class="hw-riyal" aria-hidden="true">⃁</span></ng-container><input class="hw-input" [id]="f.controlId" name="amount" inputmode="decimal" [attr.aria-describedby]="f.descriptionIds"><ng-container hwSuffix>شهريًا</ng-container></hw-input-group></hw-field>`
 ```
 
 ## الأشكال والحالات
@@ -58,33 +58,33 @@ template: `<hw-field #f controlId="basic-amount" label="المبلغ" hint="أد
 
 ```html live example=small differences=input-group-adapter-attributes
 <div class="hw-field">
-  <label class="hw-label" for="small-fee" id="small-fee-label">رسوم النسخة الواحدة</label>
+  <label class="hw-label" for="small-fee" id="small-fee-label">رسوم النسخة الواحدة بالريال السعودي</label>
   <div class="hw-input-group">
-    <span class="hw-input-addon">ر.س</span>
+    <span class="hw-input-addon"><span class="hw-riyal" aria-hidden="true">⃁</span></span>
     <input class="hw-input" id="small-fee" name="fee" inputmode="decimal" data-size="sm">
   </div>
 </div>
 ```
 
 ```tsx live example=small
-<Field controlId="small-fee" label="رسوم النسخة الواحدة">
-  <InputGroup start="ر.س">
+<Field controlId="small-fee" label="رسوم النسخة الواحدة بالريال السعودي">
+  <InputGroup start={<span className="hw-riyal" aria-hidden="true">⃁</span>}>
     <input className="hw-input" id="small-fee" name="fee" inputMode="decimal" data-size="sm" />
   </InputGroup>
 </Field>
 ```
 
 ```vue live example=small
-<Field control-id="small-fee" label="رسوم النسخة الواحدة" v-slot="field">
+<Field control-id="small-fee" label="رسوم النسخة الواحدة بالريال السعودي" v-slot="field">
   <InputGroup>
-    <template #prefix>ر.س</template>
+    <template #prefix><span class="hw-riyal" aria-hidden="true">⃁</span></template>
     <input class="hw-input" :id="field.id" name="fee" inputmode="decimal" data-size="sm" />
   </InputGroup>
 </Field>
 ```
 
 ```ts live example=small framework=angular
-template: `<hw-field #f controlId="small-fee" label="رسوم النسخة الواحدة"><hw-input-group><ng-container hwPrefix>ر.س</ng-container><input class="hw-input" [id]="f.controlId" name="fee" inputmode="decimal" data-size="sm"></hw-input-group></hw-field>`
+template: `<hw-field #f controlId="small-fee" label="رسوم النسخة الواحدة بالريال السعودي"><hw-input-group><ng-container hwPrefix><span class="hw-riyal" aria-hidden="true">⃁</span></ng-container><input class="hw-input" [id]="f.controlId" name="fee" inputmode="decimal" data-size="sm"></hw-input-group></hw-field>`
 ```
 
 ## الواجهة البرمجية

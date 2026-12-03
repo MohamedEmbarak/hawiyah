@@ -20,6 +20,14 @@ build and consume these APIs through the workspace until an npm release is annou
   direction; vertical arrows do not change with RTL. Unhandled keys keep current.
 - `formatNumber(value, { locale, ...Intl.NumberFormatOptions })`. `locale` is a
   required BCP 47 tag or priority list of tags (`string | string[]`).
+- `SAUDI_RIYAL_SIGN` is `'⃁'`. `formatRiyalToParts(value, { locale,
+  ...number options })` formats an amount in Saudi riyals as Intl parts with
+  Latin digits: Intl places the currency and keeps its spaces and direction
+  marks, and only the currency part changes, from Intl's SAR label to U+20C1.
+  English puts the sign before the number; `ar-SA` puts it after the number,
+  which shows to its left in right-to-left text. `formatRiyal` joins the parts
+  into one string. The style, the currency (`SAR`) and its display are fixed;
+  `locale` is required. See docs/saudi-riyal.md for the accessible pattern.
 - `formatDate(Date|number|string, { locale, calendar='gregory',
   timeZone='Asia/Riyadh', ...Intl.DateTimeFormatOptions })`. `locale` is
   required. The calendar and time zone defaults are not locale choices. Use ISO
@@ -27,8 +35,9 @@ build and consume these APIs through the workspace until an npm release is annou
   direction are independent. This general formatter uses the runtime's Intl
   calendar data; use `formatCalendarDate` below for canonical picker-compatible
   Hijri date-only formatting.
-- No default locale: `formatNumber`, `formatDate`, `sortRows`,
-  `getCalendarMonth` and `formatCalendarDate` have no built-in locale and never
+- No default locale: `formatNumber`, `formatRiyal`, `formatRiyalToParts`,
+  `formatDate`, `sortRows`, `getCalendarMonth` and `formatCalendarDate` have no
+  built-in locale and never
   fall back to the locale of the host. The options argument is required, a
   missing `locale` is a type error, and at run time a missing, empty or
   non-string locale throws `TypeError: Hawiyah: <helper> requires a locale from
