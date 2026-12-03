@@ -1,8 +1,8 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { formatNumber, formatRiyal, formatRiyalToParts, SAUDI_RIYAL_SIGN } from '../src/index.js';
 
-const RLM = '‏';
+const RLM = '\u200F';
 
 describe('Saudi riyal formatting', () => {
   it('names the Unicode sign, not the older rial sign', () => {
@@ -37,6 +37,21 @@ describe('Saudi riyal formatting', () => {
     expect(formatRiyal(12n, { locale: 'en' })).toMatch(/^⃁\s12\.00$/u);
     const number = formatRiyalToParts(1234.5, { locale: 'ar-SA' }).filter(part => ['integer', 'group', 'decimal', 'fraction'].includes(part.type)).map(part => part.value).join('');
     expect(number).toBe(formatNumber(1234.5, { locale: 'ar-SA', minimumFractionDigits: 2 }));
+  });
+
+  it('keeps direction marks that an ICU version places inside the currency label', () => {
+    const parts = (currency: string): Intl.NumberFormatPart[] => [
+      { type: 'integer', value: '5' }, { type: 'literal', value: '\u00A0' }, { type: 'currency', value: currency },
+    ];
+    const spy = vi.spyOn(Intl.NumberFormat.prototype, 'formatToParts');
+    try {
+      spy.mockReturnValueOnce(parts(`ر.س.${RLM}`));
+      expect(formatRiyal(5, { locale: 'ar-SA' })).toBe(`5\u00A0⃁${RLM}`);
+      spy.mockReturnValueOnce(parts(`${RLM}\u061Cر.س.\u200E`));
+      expect(formatRiyalToParts(5, { locale: 'ar-SA' }).at(-1)).toEqual({ type: 'currency', value: `${RLM}\u061C⃁\u200E` });
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('keeps the currency fixed to SAR whatever the options say', () => {

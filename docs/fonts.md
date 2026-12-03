@@ -61,7 +61,10 @@ Both stacks start with `HawiyahRiyal`, a face that holds U+20C1 alone and that
 `styles.css` declares itself, outside this opt-in file: the riyal sign is a
 symbol, not a text font. Its `unicode-range` keeps letters and digits out of it,
 and a browser downloads its 2.5 kB file only for a page that contains the sign.
-See [Saudi riyal display](saudi-riyal.md).
+An application that uses `@hawiyah/tokens/tokens.css` without `styles.css` has
+no such face: the browser skips the name and uses the next family, so the sign
+falls back to whatever font the system provides. See
+[Saudi riyal display](saudi-riyal.md).
 
 ## Licence and provenance
 

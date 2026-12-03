@@ -113,11 +113,19 @@ export function formatRiyal(value: number | bigint, options: RiyalFormatOptions)
   return riyalParts('formatRiyal', value, options).map(part => part.value).join('');
 }
 
+// Direction marks (LRM, RLM, ALM) at either end of Intl's currency label. Some ICU versions
+// put them inside the currency part rather than in literal parts; they stay around the sign.
+const CURRENCY_LABEL = /^([\u200E\u200F\u061C]*)[\s\S]*?([\u200E\u200F\u061C]*)$/u;
+
 function riyalParts(helper: string, value: number | bigint, options: RiyalFormatOptions): Intl.NumberFormatPart[] {
   const { locale, ...format } = options ?? {};
   requireLocale(helper, locale);
   const formatter = new Intl.NumberFormat(locale, { ...format, style: 'currency', currency: 'SAR', currencyDisplay: 'symbol', numberingSystem: 'latn' });
-  return formatter.formatToParts(value).map(part => (part.type === 'currency' ? { type: 'currency', value: SAUDI_RIYAL_SIGN } : part));
+  return formatter.formatToParts(value).map(part => {
+    if (part.type !== 'currency') return part;
+    const [, before = '', after = ''] = CURRENCY_LABEL.exec(part.value) ?? [];
+    return { type: 'currency', value: `${before}${SAUDI_RIYAL_SIGN}${after}` };
+  });
 }
 
 /** Formats an instant with the caller's locale and Latin digits. Throws a TypeError without a locale.
