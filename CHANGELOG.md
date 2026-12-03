@@ -17,6 +17,10 @@ APIs in a minor release; read the notes before upgrading.
   `FeedbackValue` carries `reasons`, the checked values in list order, emptied
   when the answer changes. Core adds `toggleFeedbackReason`; the vanilla
   controller adds `setReasons`.
+- `pnpm release:packages` can publish the verified tarballs to a second
+  registry, such as a private mirror: `--registry <url>` with `--token-env
+  <NAME>`, the environment variable that holds that registry's token. The
+  [publication guide](docs/publication.md#publishing-a-release) describes it.
 
 ## 0.3.0 — 2026-11-18
 
