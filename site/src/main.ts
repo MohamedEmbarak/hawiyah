@@ -140,6 +140,9 @@ const pickInput = $<HTMLInputElement>('#pick-input');
 const pickList = $('.pick-list', pickBox);
 const pickExample = $<HTMLSelectElement>('#pick-example');
 const docsLink = $<HTMLAnchorElement>('#docs-link');
+const settingsToggle = $<HTMLButtonElement>('#settings-toggle');
+/** Touch screens get the larger size of the small editor buttons. */
+const coarse = window.matchMedia('(pointer: coarse)');
 const envCode = $('#env-code');
 const files = $('#files');
 const status = $('#status');
@@ -518,6 +521,17 @@ function syncToolbar() {
   const example = c.examples.find((e) => e.id === state.example);
   frame.title = T.previewTitle(componentName(c), example?.title[state.ui] ?? '');
   renderEnvLine();
+  renderSettingsSummary();
+}
+
+/** On a phone the preview settings fold behind one row; the row says what is set. */
+function renderSettingsSummary() {
+  const density = { comfortable: T.comfortable, compact: T.compact, mobile: T.mobile }[state.density];
+  $('#settings-summary').textContent = [state.lang === 'ar' ? T.langAr : T.langEn, state.dir === 'rtl' ? T.rtl : T.ltr, state.mode === 'dark' ? T.dark : T.light, density].join(' · ');
+}
+
+function sizeForTouch() {
+  for (const id of ['reset', 'copy', 'copy-all', 'copy-env']) $(`#${id}`).dataset.size = coarse.matches ? 'md' : 'sm';
 }
 
 /* ------------------------------------------------------------------ container line */
@@ -1054,6 +1068,11 @@ function wire() {
   });
 
   guideToggle.addEventListener('click', () => openGuide());
+  settingsToggle.addEventListener('click', () => {
+    settingsToggle.setAttribute('aria-expanded', String(settingsToggle.getAttribute('aria-expanded') !== 'true'));
+  });
+  coarse.addEventListener('change', sizeForTouch);
+  sizeForTouch();
   guideToggle.addEventListener('animationend', () => guideToggle.classList.remove('is-pointed'));
   // The header's "Get started" link opens the guide.
   document.addEventListener('click', (event) => {

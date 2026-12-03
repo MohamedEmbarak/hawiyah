@@ -572,6 +572,11 @@ body {
   border-block-end: 1px solid var(--hw-color-border);
 }
 
+/* The row that folds the preview settings on a phone; wider screens show the settings themselves. */
+.settings-toggle {
+  display: none;
+}
+
 .env-cluster {
   display: flex;
   flex-wrap: wrap;
@@ -1048,10 +1053,95 @@ body {
   }
 }
 
-/* In a narrow code pane the status keeps its colored dot; its words stay for screen readers. */
+/* In a narrow code pane the status keeps its colored dot; its words stay for screen readers.
+   The framework and the TS/JS switch take a row each, as the segmented control does on a
+   phone, and the copy actions join the file tabs right over the code. */
 @container code (max-width: 36rem) {
   .status {
     font-size: 0;
+  }
+
+  .script-group {
+    order: 0;
+  }
+
+  .status,
+  .code-bar > .hw-button {
+    order: 2;
+  }
+}
+
+/* A phone: the segmented controls of the Platforms Code take the full width there, so the
+   four preview settings would stack into a tall block between the preview and its code.
+   They fold behind one row that names what is set, and the container line wraps. */
+@media (max-width: 36rem) {
+  .stage-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+  }
+
+  .settings-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 3rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    background: none;
+    color: var(--hw-color-text);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .settings-summary {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--hw-color-text-muted);
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .settings-chevron {
+    transition: rotate 240ms var(--ease-out);
+  }
+
+  .settings-toggle[aria-expanded='true'] .settings-chevron {
+    rotate: 180deg;
+  }
+
+  .settings-toggle[aria-expanded='false'] + .env-cluster {
+    display: none;
+  }
+
+  .env-cluster {
+    padding: 0.25rem 1rem 0.875rem;
+  }
+}
+
+/* Where the container line no longer fits, it wraps between attributes, never inside one. */
+@container bench (max-width: 50rem) {
+  .env-code {
+    padding-block: 0.375rem;
+    overflow-x: visible;
+    line-height: 1.75;
+    white-space: normal;
+  }
+
+  .env-code :is(.tk-attr, .tk-string) {
+    white-space: nowrap;
+  }
+}
+
+@media (pointer: coarse) {
+  .theme-chip {
+    min-block-size: 2.5rem;
   }
 }
 
@@ -1128,6 +1218,7 @@ body {
   .step,
   .step-mark,
   .step-chevron,
+  .settings-chevron,
   .file-tab::after,
   .frame-note,
   .splitter-grip {

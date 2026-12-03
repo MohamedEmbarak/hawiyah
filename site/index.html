@@ -65,7 +65,8 @@
         </div>
 
         <div class="stage-bar">
-          <div class="env-cluster" role="group" data-t-aria="previewSettings" aria-label="إعدادات المعاينة">
+          <button class="settings-toggle" type="button" id="settings-toggle" aria-expanded="false" aria-controls="env-cluster"><span class="hw-icon" data-icon="filter-horizontal" aria-hidden="true"></span><span data-t="previewSettings">إعدادات المعاينة</span><span class="settings-summary" id="settings-summary"></span><span class="hw-icon settings-chevron" data-icon="arrow-down-01" aria-hidden="true"></span></button>
+          <div class="env-cluster" id="env-cluster" role="group" data-t-aria="previewSettings" aria-label="إعدادات المعاينة">
             <fieldset class="hw-toggle-group env-group" data-hw="toggle-group" data-target="lang" id="group-lang">
               <legend class="visually-hidden" data-t="language">اللغة</legend>
             </fieldset>
