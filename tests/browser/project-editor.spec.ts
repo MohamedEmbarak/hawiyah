@@ -14,8 +14,12 @@ for(const [framework,languages] of Object.entries({react:['javascript','typescri
     const preview=page.frameLocator('.hw-ide-frame');
     await expect(preview.locator('.hw-toggle-group')).toHaveCount(6);
     await expect(preview.locator('.hw-toggle-group').first()).toBeVisible();
-    await preview.locator('input[type="radio"]').nth(1).check({force:true});
-    await expect(preview.locator('output')).toHaveText('second');
+    // The preview frame can still reload once after the editor reports ready, and a click on
+    // the frame being replaced is lost. Click again until the new value shows.
+    await expect(async()=>{
+      await preview.locator('input[type="radio"]').nth(1).check({force:true,timeout:5000});
+      await expect(preview.locator('output')).toHaveText('second',{timeout:2000});
+    }).toPass({timeout:30000});
     await expect(page.locator('[data-ide-editor="html"]')).toContainText(`@hawiyah/${framework}`);
     await page.locator('[data-ide-file="js"]').click();
     await expect(page.locator('[data-ide-editor="js"]')).toContainText("import './style.css'");
