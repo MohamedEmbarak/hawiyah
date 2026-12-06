@@ -122,6 +122,12 @@
       "target": "none: the old guide is removed in milestone 6"
     },
     {
+      "file": "tests/browser/drawer-spacing.spec.ts",
+      "disposition": "move",
+      "reason": "Style fixture of the documented Drawer markup and its body space under the header rule (style-fixture.ts); no old-guide route.",
+      "target": "tests/host/drawer-spacing.spec.ts (milestone 6)"
+    },
+    {
       "file": "tests/browser/editor-startup.spec.ts",
       "disposition": "retire",
       "reason": "Tests the startup acknowledgement of the old-guide editor preview.",

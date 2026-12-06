@@ -3,6 +3,16 @@
 All seven `@hawiyah/*` packages share one version. Versions below 1.0 may change
 APIs in a minor release; read the notes before upgrading.
 
+## Unreleased
+
+- The body of a Drawer no longer touches the rule under its header. The drawer
+  header ends in a border, while `.hw-dialog-body` has no top padding because a
+  plain dialog header has none, so the first line of the body sat against the
+  border in the documented markup and in the React, Vue and Angular drawers. A
+  `.hw-dialog-body` that directly follows the drawer header now opens with
+  `--hw-space-6`, the space the header leaves above its rule, on every side.
+  Plain dialogs and the Navigation Drawer keep their spacing.
+
 ## 0.3.0 — 2026-11-18
 
 - Button groups keep their content width inside flex and grid containers.
