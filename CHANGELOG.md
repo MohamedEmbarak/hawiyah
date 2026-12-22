@@ -49,6 +49,9 @@ APIs in a minor release; read the notes before upgrading.
   `formatRiyalToParts`, which keep Intl's SAR formatting with Latin digits and
   replace only the currency label. The InputGroup examples show the sign. See
   [Saudi riyal display](docs/saudi-riyal.md).
+- A version tag publishes only after the whole CI workflow has passed on the
+  tagged commit. CI also runs the portal, component and calendar suites of the
+  React, Vue and Angular example applications.
 - `pnpm release:packages` can publish the verified tarballs to a second
   registry, such as a private mirror: `--registry <url>` with `--token-env
   <NAME>`, the environment variable that holds that registry's token. The

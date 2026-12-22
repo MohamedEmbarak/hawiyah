@@ -63,8 +63,8 @@ build output through GitHub Pages without building it again.
 
 ## Continuous integration
 
-The [CI workflow](../.github/workflows/ci.yml) runs on every push and pull
-request, with read-only repository permissions; a newer run on the same ref
+The [CI workflow](../.github/workflows/ci.yml) runs on every branch push and
+pull request, with read-only repository permissions; a newer run on the same ref
 cancels the older one. It installs with the pinned pnpm and Node.js 24, then
 runs:
 
@@ -77,11 +77,15 @@ pnpm check:packages
 pnpm exec playwright install --with-deps chromium
 node scripts/prepare-demo.mjs
 pnpm test:browser
+pnpm test:host
 ```
 
-It deploys and publishes nothing. The Pages and publish workflows do not wait
-for it, so check its result on the commit before merging to `main` or tagging a
-release. The Pages workflow waits for the Site workflow only.
+A second job builds the React, Vue and Angular example applications and runs
+`pnpm test:portals` and `node tests/browser/framework-calendars.mjs` on them.
+
+It deploys and publishes nothing. The publish workflow runs all of it on the
+tagged commit and publishes only when it passes. The Pages workflow waits for
+the Site workflow only, so check the CI result before merging to `main`.
 
 ## Package contents
 
@@ -127,8 +131,9 @@ All seven packages share one version and release together.
    [changelog](../CHANGELOG.md), commit, and confirm the working tree is clean.
 4. Push the tag `v<version>` on the release commit, for example by creating a
    GitHub release. The [publish workflow](../.github/workflows/publish.yml)
-   checks that the tag matches the package version, repeats the build and
-   consumer check, and runs `node scripts/publish-packages.mjs --publish` with
+   first runs the whole CI workflow on the tagged commit and stops if it fails.
+   It then checks that the tag matches the package version, repeats the build
+   and consumer check, and runs `node scripts/publish-packages.mjs --publish` with
    npm provenance. It authenticates with the `NPM_TOKEN` repository secret: a
    granular npm token with read and write access to the `@hawiyah` scope and
    two-factor bypass enabled. Once the packages exist, a trusted publisher for

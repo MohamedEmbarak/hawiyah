@@ -1,16 +1,20 @@
 name: CI
 
 # Builds the packages and runs the unit, type, tarball and browser checks on
-# every push and pull request. It deploys and publishes nothing.
+# every branch push and pull request. The publish workflow calls it for a
+# version tag. It deploys and publishes nothing.
 on:
   push:
+    branches: ['**']
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # The workflow name keeps a call from the publish workflow in its own group.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -52,6 +56,39 @@ jobs:
         with:
           name: playwright-results
           # test-results/host/ (the fixture host) is inside test-results/.
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # The native React, Vue and Angular example applications in a browser.
+  frameworks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build packages
+        run: pnpm build:packages
+      - name: Build the example applications
+        run: for name in react vue angular; do pnpm exec vite build --config "examples/$name/vite.config.ts"; done
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Portal and component tests in the examples
+        id: portals
+        run: pnpm test:portals
+      - name: Calendar in three frameworks
+        if: ${{ !cancelled() && (steps.portals.outcome == 'success' || steps.portals.outcome == 'failure') }}
+        run: node tests/browser/framework-calendars.mjs
+      - name: Upload browser test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results-frameworks
           path: test-results/
           retention-days: 7
           if-no-files-found: ignore
