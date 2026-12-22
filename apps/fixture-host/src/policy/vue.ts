@@ -12,7 +12,7 @@ export const page = {
     h(Carousel, { ...carousel, defaultIndex: 1, slides }),
     h(TreeView, { ...files, defaultExpanded: ['documents'] }),
     h(Accordion, { items: questions }),
-    h(Dialog, dialog, { trigger: ({ open }: { open: () => void }) => h(Button, { onClick: open }, () => dialog.title), default: () => dialogText }),
+    h(Dialog, dialog, { trigger: ({ attrs }: { attrs: Record<string, unknown> }) => h(Button, attrs, () => dialog.title), default: () => dialogText }),
     h(Menu, { ...menu, triggerLabel: menuTrigger }),
     h(Combobox, city),
     h(DatePicker, { ...appointment, defaultValue: day }),

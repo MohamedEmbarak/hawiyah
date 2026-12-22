@@ -5,7 +5,7 @@ source:
   loading-the-stylesheet: d1567df55fcf
   without-a-build-step: b46ff2f3fd73
   markup-written-by-the-application: 2b18c42d3e22
-  components-with-a-controller: e078f389779c
+  components-with-a-controller: ff619564f1dd
   enhancing-and-undoing: 10ad14ca6117
   one-owner-for-each-subtree: faac552601d3
   text-locale-and-warnings: 48a0a5258292
@@ -87,7 +87,7 @@ document.querySelector('#updated').textContent = Hawiyah.formatCalendarDate('202
 | `data-hw="applied-filters"` | `createAppliedFilters` | [لوحة التصفية](../components/filter-panel.md) |
 | `data-hw="calendar"` | `createCalendar` | [تقويم](../components/calendar.md) |
 | `data-hw="carousel"` | `createCarousel` | [عارض شرائح](../components/carousel.md) |
-| `data-hw="checkbox-group"` | `createCheckboxGroup` | [مربع اختيار](../components/checkbox.md) |
+| `data-hw="checkbox-group"` | `createCheckboxGroup` | [مجموعة مربعات اختيار](../components/checkbox-group.md) |
 | `data-hw="combobox"` | `createCombobox` | [اختيار قابل للبحث](../components/combobox.md) |
 | `data-hw="content-navigation"` | `createContentNavigation` | [التنقل داخل الصفحة](../components/content-navigation.md) |
 | `data-hw="cookie-consent"` | `createCookieConsent` | [تفضيلات الخصوصية](../components/cookie-consent.md) |
@@ -97,7 +97,7 @@ document.querySelector('#updated').textContent = Hawiyah.formatCalendarDate('202
 | `data-hw="date-picker"` | `createDatePicker` | [اختيار تاريخ](../components/date-picker.md) |
 | `data-hw="dialog"` | `createDialog` | [حوار](../components/dialog.md) |
 | `data-hw="drawer"` | `createDrawer` | [لوحة جانبية](../components/drawer.md) |
-| `data-hw="error-summary"` | `createErrorSummary` | [حقل](../components/field.md) |
+| `data-hw="error-summary"` | `createErrorSummary` | [ملخص الأخطاء](../components/error-summary.md) |
 | `data-hw="feedback"` | `createFeedback` | [تقييم الصفحة](../components/feedback.md) |
 | `data-hw="file-dropzone"` | `createFileDropzone` | [إفلات الملفات](../components/file-dropzone.md) |
 | `data-hw="file-upload"` | `createFileUpload` | [رفع ملف](../components/file-upload.md) |
@@ -113,7 +113,7 @@ document.querySelector('#updated').textContent = Hawiyah.formatCalendarDate('202
 | `data-hw="pin-input"` | `createPinInput` | [رمز التحقق](../components/pin-input.md) |
 | `data-hw="popover"` | `createPopover` | [نافذة منبثقة](../components/popover.md) |
 | `data-hw="portal-header"` | `createPortalHeader` | [ترويسة المنصة](../components/portal-header.md) |
-| `data-hw="radio-group"` | `createRadioGroup` | [خيار واحد](../components/radio.md) |
+| `data-hw="radio-group"` | `createRadioGroup` | [مجموعة أزرار اختيار](../components/radio-group.md) |
 | `data-hw="range-slider"` | `createRangeSlider` | [نطاق رقمي](../components/range-slider.md) |
 | `data-hw="rating"` | `createRating` | [تقييم](../components/rating.md) |
 | `data-hw="results-view"` | `createResultsView` | [عرض النتائج](../components/results-view.md) |

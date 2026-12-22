@@ -74,7 +74,7 @@ Table: Hooks and factories of @hawiyah/vanilla
 | `data-hw="applied-filters"` | `createAppliedFilters` | [Filter panel](../components/filter-panel.md) |
 | `data-hw="calendar"` | `createCalendar` | [Calendar](../components/calendar.md) |
 | `data-hw="carousel"` | `createCarousel` | [Carousel](../components/carousel.md) |
-| `data-hw="checkbox-group"` | `createCheckboxGroup` | [Checkbox](../components/checkbox.md) |
+| `data-hw="checkbox-group"` | `createCheckboxGroup` | [Checkbox group](../components/checkbox-group.md) |
 | `data-hw="combobox"` | `createCombobox` | [Combobox](../components/combobox.md) |
 | `data-hw="content-navigation"` | `createContentNavigation` | [Content navigation](../components/content-navigation.md) |
 | `data-hw="cookie-consent"` | `createCookieConsent` | [Cookie consent](../components/cookie-consent.md) |
@@ -84,7 +84,7 @@ Table: Hooks and factories of @hawiyah/vanilla
 | `data-hw="date-picker"` | `createDatePicker` | [Date picker](../components/date-picker.md) |
 | `data-hw="dialog"` | `createDialog` | [Dialog](../components/dialog.md) |
 | `data-hw="drawer"` | `createDrawer` | [Drawer](../components/drawer.md) |
-| `data-hw="error-summary"` | `createErrorSummary` | [Field](../components/field.md) |
+| `data-hw="error-summary"` | `createErrorSummary` | [Error summary](../components/error-summary.md) |
 | `data-hw="feedback"` | `createFeedback` | [Feedback](../components/feedback.md) |
 | `data-hw="file-dropzone"` | `createFileDropzone` | [File dropzone](../components/file-dropzone.md) |
 | `data-hw="file-upload"` | `createFileUpload` | [File upload](../components/file-upload.md) |
@@ -100,7 +100,7 @@ Table: Hooks and factories of @hawiyah/vanilla
 | `data-hw="pin-input"` | `createPinInput` | [PIN input](../components/pin-input.md) |
 | `data-hw="popover"` | `createPopover` | [Popover](../components/popover.md) |
 | `data-hw="portal-header"` | `createPortalHeader` | [Portal header](../components/portal-header.md) |
-| `data-hw="radio-group"` | `createRadioGroup` | [Radio](../components/radio.md) |
+| `data-hw="radio-group"` | `createRadioGroup` | [Radio group](../components/radio-group.md) |
 | `data-hw="range-slider"` | `createRangeSlider` | [Range slider](../components/range-slider.md) |
 | `data-hw="rating"` | `createRating` | [Rating](../components/rating.md) |
 | `data-hw="results-view"` | `createResultsView` | [Results view](../components/results-view.md) |
