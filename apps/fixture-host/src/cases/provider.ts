@@ -99,7 +99,7 @@ const fixture: FixtureCase = {
         const text = words[current.value];
         return [
           vh('div', { 'data-part': 'page', lang: current.value, dir: direction(current.value) }, vh(VueDialog, { title: text.title }, {
-            trigger: ({ open }: { open: () => void }) => vh('button', { type: 'button', class: 'hw-button', 'data-variant': 'primary', 'data-size': 'md', 'data-open': '', onClick: open }, text.open),
+            trigger: ({ attrs }: { attrs: Record<string, unknown> }) => vh('button', { type: 'button', class: 'hw-button', 'data-variant': 'primary', 'data-size': 'md', 'data-open': '', ...attrs }, text.open),
             default: () => [
               vh('button', { type: 'button', class: 'hw-button', 'data-variant': 'secondary', 'data-size': 'md', 'data-change': '', onClick: () => { current.value = other(current.value); } }, text.change),
               vh(VuePagination, { label: text.pages, totalPages: TOTAL, defaultPage: PAGE }),
