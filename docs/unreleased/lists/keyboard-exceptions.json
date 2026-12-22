@@ -11,6 +11,12 @@
       "reason": "The keyboard table of IdentifierField documents the one focus stop of a native text input, as the installed packages describe it; its outcomes are not verified by the guide's checks.",
       "reference": "@hawiyah/angular README.md: \"The keys are those of a native text input.\"",
       "approvedBy": "lead"
+    },
+    {
+      "component": "portal-header",
+      "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of PortalHeader documents the native links and buttons of the header, its group headings and Escape, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
+      "reference": "@hawiyah/angular README.md: \"Optional top-level `groups` contain a label (a heading, `headingLevel` 2) and child links; one press on another group heading opens it and closes the open one.\"",
+      "approvedBy": "lead"
     }
   ],
   "remove": []

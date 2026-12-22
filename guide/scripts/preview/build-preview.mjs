@@ -254,6 +254,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const message = `${refusal ? "REFUSED" : "FAILED"} ${error instanceof Error ? error.message : String(error)}`;
     console.log(`preview: ${message}`);
     if (process.env.GITHUB_ACTIONS) console.log(annotation(message));
-    process.exit(1);
+    // Not process.exit(): it would cut off what a full pipe has not taken yet.
+    process.exitCode = 1;
   }
 }
