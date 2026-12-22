@@ -46,13 +46,24 @@ export async function hold(page: Page, button: Locator): Promise<number> {
   return (await box(button)).top - before.top;
 }
 
-/** Gives the focus to another window, and back. Playwright keeps every page focused; only the DevTools protocol of
- * Chromium can change that. */
-export async function openOtherWindow(page: Page): Promise<{ back(): Promise<void> }> {
-  const session = await page.context().newCDPSession(page);
-  await session.send('Emulation.setFocusEmulationEnabled', { enabled: false });
-  const other = await page.context().newPage();
-  await other.bringToFront();
-  await expect.poll(() => page.evaluate(() => document.hasFocus())).toBe(false);
-  return { back: async () => { await page.bringToFront(); await expect.poll(() => page.evaluate(() => document.hasFocus())).toBe(true); await other.close(); } };
+/** Gives the focus to another window, and back. Playwright keeps every page focused, which only the DevTools protocol of
+ * Chrome can end. In the other browsers, and in the small headless Chromium, which knows no second window, the page is
+ * told what Chrome reports: the element with the focus stays the active one and gets `focusout`, and
+ * document.hasFocus() is false. */
+export async function openOtherWindow(page: Page, browserName: string): Promise<{ back(): Promise<void> }> {
+  const focused = () => page.evaluate(() => document.hasFocus());
+  if (browserName === 'chromium') {
+    const session = await page.context().newCDPSession(page), other = await page.context().newPage();
+    await session.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+    await other.bringToFront();
+    if (await expect.poll(focused, { timeout: 1500 }).toBe(false).then(() => true, () => false))
+      return { back: async () => { await page.bringToFront(); await expect.poll(focused).toBe(true); await other.close(); } };
+    await other.close();
+  }
+  const report = (here: boolean) => page.evaluate((value) => {
+    Object.defineProperty(document, 'hasFocus', { configurable: true, value: () => value });
+    for (const type of value ? ['focus', 'focusin'] : ['blur', 'focusout']) document.activeElement!.dispatchEvent(new FocusEvent(type, { bubbles: type.length > 5 }));
+  }, here);
+  await report(false);
+  return { back: () => report(true) };
 }

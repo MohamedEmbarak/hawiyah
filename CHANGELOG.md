@@ -205,6 +205,8 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
   (default `true`, unchanged).
 - The size of every part of a component includes its padding and border, also on a
   page without `reset.css`. An open Popover was wider than a 320px viewport there.
+- The ring of the responsive Stepper shows the share of the steps in Safari too. It was
+  full there at every step.
 - An open Popover in a line of text no longer makes a narrow page scroll sideways.
   Browsers counted the place where the panel stood before it moved into view.
 - A click on the trigger of a Popover or a Menu focuses it. Safari does not focus a
@@ -214,7 +216,10 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
   `1` while the reader types.
 - Core `prepareRemovalFocus`: the returned function can be called after every
   render and acts when the item has gone, so an application may remove an item
-  after its server has answered.
+  after its server has answered, or after a dialog has asked for confirmation:
+  focus then moves to the neighbour once the dialog has closed. It used to stay
+  on the page's body. NotificationList, TagInput, Chip and FileUploadList follow it
+  in React, Vue and Angular; the first two gave up after one render before.
 - The registration link of SiteVerification uses `--hw-color-link`, which
   meets 4.5:1 on the muted surface in every theme; it measured 4.32:1 in the
   light DGA theme.

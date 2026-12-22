@@ -42,10 +42,10 @@
 @media print {
   .hw-stepper-responsive :is(.hw-step, .hw-stepper-ring)::before, .hw-stepper-responsive .hw-step::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   /* Chromium prints no mask that excludes a shape, so the check mark of a complete step stands in a ring instead of being cut out of the disc. */
-  .hw-stepper-responsive .hw-step:is([data-state='complete'], [data-state='completed'])::before { mask: url('./assets/icons/tick-02.svg') center / 1.25rem no-repeat, radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)) border-box; }
+  .hw-stepper-responsive .hw-step[data-state='complete']::before { mask: url('./assets/icons/tick-02.svg') center / 1.25rem no-repeat, radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)) border-box; }
   .hw-stepper-responsive :is(.hw-step, .hw-stepper-mobile) { break-inside: avoid; }
 }
 /* Forced colours paint every background in the colour of the page, so the disc around the cut-out check mark and the lines would be gone. */
 @media (forced-colors: active) {
-  .hw-stepper-responsive .hw-stepper .hw-step:is([data-state='complete'], [data-state='completed'])::before, .hw-stepper-responsive .hw-stepper .hw-step:not(:last-child)::after { border-color: CanvasText; background: CanvasText; forced-color-adjust: none; }
+  .hw-stepper-responsive .hw-stepper .hw-step[data-state='complete']::before, .hw-stepper-responsive .hw-stepper .hw-step:not(:last-child)::after { border-color: CanvasText; background: CanvasText; forced-color-adjust: none; }
 }

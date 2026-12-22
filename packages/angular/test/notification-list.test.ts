@@ -95,6 +95,17 @@ describe('NotificationList', () => {
     press('Fourth'); expect(root.querySelector('[data-hw-mark-read]')).toBeNull(); expect(document.activeElement).toBe(root.querySelector('section.hw-notification-list'));
   });
 
+  it('[FOCUS-04] an item that leaves only after a confirmation hands focus on once the dialog has closed', () => {
+    const { root, state, update } = page(`<hw-notification-list ${base} [items]="items" [getDismissLabel]="texts.dismiss" (dismissed)="seen.push($event)" />`, { items: three.slice(0, 3), texts, seen: [] as string[] });
+    const dismiss = (name: string) => root.querySelector<HTMLButtonElement>(`button[aria-label="Dismiss ${name}"]`)!;
+    const dialog = document.createElement('dialog'), confirm = document.createElement('button'); dialog.append(confirm); document.body.append(dialog);
+    dismiss('First').focus(); dismiss('First').click(); dialog.open = true; confirm.focus(); update();
+    state.items = three.slice(1, 3); update(); expect(document.activeElement).toBe(confirm);
+    dialog.open = false; dialog.dispatchEvent(new Event('close')); expect(document.activeElement).toBe(dismiss('Second'));
+    // The answer of a server: several checks later, with focus still on the control.
+    dismiss('Second').click(); update(); state.items = three.slice(2, 3); update(); expect(document.activeElement).toBe(dismiss('Third')); dialog.remove();
+  });
+
   it('[FOCUS-04] nothing moves while the application keeps the item', () => {
     const { root, update } = page(`<hw-notification-list ${base} [items]="items" [getDismissLabel]="texts.dismiss" (dismissed)="seen.push($event)" />`, { items: three, texts, seen: [] as string[] });
     const button = root.querySelector<HTMLButtonElement>('[data-hw-dismiss]')!; button.focus(); button.click(); update(); update();

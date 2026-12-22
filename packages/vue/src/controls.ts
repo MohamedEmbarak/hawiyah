@@ -3,7 +3,7 @@ import {
   defineComponent,
   h,
   mergeProps,
-  nextTick,
+  onUpdated,
   ref,
   watch,
   watchEffect,
@@ -622,6 +622,9 @@ export const TagInput = defineComponent({
     const remove = (value: string) => {
       if (!blocked()) model.set(model.value.value.filter((item) => item !== value));
     };
+    // After every render: the application may take the tag away only after a confirmation.
+    let removing: (() => void) | undefined;
+    onUpdated(() => removing?.());
     return () => {
       const { name, form, ...rest } = attrs;
       return decorate(
@@ -643,9 +646,8 @@ export const TagInput = defineComponent({
                     onClick: (event: MouseEvent) => {
                       if (blocked()) return;
                       // Focus moves to the remove button now at the same place, else the previous one, else the input.
-                      const restore = box.value ? prepareRemovalFocus(box.value, event.currentTarget as HTMLElement, { item: ".hw-chip", control: "button", fallback: element.value }) : undefined;
+                      if (box.value) removing = prepareRemovalFocus(box.value, event.currentTarget as HTMLElement, { item: ".hw-chip", control: "button", fallback: element.value });
                       remove(value);
-                      void nextTick(() => restore?.());
                     },
                   },
                   h('span', { class: 'hw-icon', 'data-icon': 'cancel-01', 'data-size': 'md', 'aria-hidden': 'true' }),

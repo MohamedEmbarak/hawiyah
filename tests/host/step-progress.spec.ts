@@ -37,9 +37,7 @@ for (const adapter of ADAPTERS) {
     await expect(root.getByRole('button', { name: 'Back' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(next).toBeFocused();
-    await page.keyboard.press('Tab');
-    expect(await root.evaluate((node) => node.contains(document.activeElement))).toBe(false);
-    await next.focus();
+    expect(await root.locator('.hw-stepper-responsive').evaluate((node) => node.querySelectorAll('a[href], button, input, select, textarea, [tabindex]').length)).toBe(0);
     await expect(root.locator('[aria-current="step"]')).toContainText('Documents');
     await page.keyboard.press('Enter');
     await expect(root.locator('[aria-current="step"]')).toHaveCount(1);
@@ -100,7 +98,8 @@ for (const adapter of ADAPTERS) {
     }
   });
 
-  test(`step-progress-views ${adapter} [sph-forced] forced colours keep the check mark of a complete step and the lines between the markers`, async ({ page }) => {
+  test(`step-progress-views ${adapter} [sph-forced] forced colours keep the check mark of a complete step and the lines between the markers`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'WebKit has no forced colours.');
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     await openCase(page, 'step-progress-views', { adapters: [adapter], lang: 'ar' });
     const step = section(page, adapter).locator('.hw-stepper-responsive[data-display="list"] .hw-step[data-state="complete"]').first(), ink = await step.evaluate((node) => {

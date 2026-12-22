@@ -234,11 +234,12 @@ export function NotificationList({ items, label, emptyMessage, onRead, getMarkRe
   const id = useId(); const named = hasText(props['aria-label']) || hasText(props['aria-labelledby']);
   const heading = named ? (hasText(label) ? label : undefined) : text('NotificationList', 'label', label);
   const copy = { empty: text('NotificationList', 'emptyMessage', emptyMessage), unread: text('NotificationList', 'unreadLabel', unreadLabel), markRead: onRead ? text('NotificationList', 'getMarkReadLabel', getMarkReadLabel, 'onRead is given') : undefined, dismiss: onDismiss ? text('NotificationList', 'getDismissLabel', getDismissLabel, 'onDismiss is given') : undefined };
-  const region = useRef<HTMLElement | null>(null); const pending = useRef<(() => void) | undefined>(undefined); const [request, setRequest] = useState(0);
-  useLayoutEffect(() => { pending.current?.(); pending.current = undefined; }, [request]);
+  const region = useRef<HTMLElement | null>(null); const pending = useRef<(() => void) | undefined>(undefined);
+  // Every render: the application may take the item away only after a confirmation or its server's answer.
+  useLayoutEffect(() => { pending.current?.(); });
   const act = (notify: (id: string) => void, control: string) => (event: React.MouseEvent<HTMLButtonElement>, itemId: string) => {
     if (region.current) pending.current = prepareRemovalFocus(region.current, event.currentTarget, { item: ':scope > ul > li', control, fallback: region.current });
-    try { notify(itemId); } finally { setRequest(value => value + 1); }
+    notify(itemId);
   };
   const read = onRead && act(onRead, '[data-hw-mark-read]'); const dismiss = onDismiss && act(onDismiss, '[data-hw-dismiss]');
   return <section {...props} ref={node => { region.current = node; assignRef(ref, node); }} tabIndex={props.tabIndex ?? (onRead || onDismiss ? -1 : undefined)} className={cx('hw-notification-list', className)} aria-labelledby={props['aria-labelledby'] ?? (heading && !hasText(props['aria-label']) ? `${id}-title` : undefined)}>{heading && <Heading id={`${id}-title`}>{heading}</Heading>}{items.length ? <ul>{items.map(item => { const markRead = !item.read && read ? copy.markRead?.(item) : undefined; return <li key={item.id} data-state={item.read ? 'read' : 'unread'}><ItemHeading>{item.href ? <Link href={item.href}>{item.title}</Link> : item.title}</ItemHeading>{!item.read && copy.unread && <Badge tone="info">{copy.unread}</Badge>}{item.description && <p>{item.description}</p>}{item.dateLabel && <time dateTime={item.dateTime}>{item.dateLabel}</time>}{markRead && <Button variant="ghost" data-hw-mark-read="" onClick={event => read!(event, item.id)}>{markRead}</Button>}{dismiss && <Button variant="ghost" data-hw-dismiss="" aria-label={copy.dismiss?.(item) || undefined} onClick={event => dismiss(event, item.id)}><span className="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true" /></Button>}</li>; })}</ul> : copy.empty && <p>{copy.empty}</p>}</section>;

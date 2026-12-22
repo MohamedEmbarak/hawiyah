@@ -331,6 +331,17 @@ describe('NotificationList', () => {
     await click(control('Dismiss C')); expect(document.activeElement).toBe(control('Dismiss A'));
     await click(control('Dismiss A')); expect(document.activeElement).toBe($('section'));
   });
+  it('[FOCUS-04] an item that leaves only after a confirmation hands focus on once the dialog has closed', async () => {
+    const list = async (titles: string[]) => render(<NotificationList {...listTexts} items={titles.map(title => ({ id: title, title }))} getDismissLabel={item => `Dismiss ${item.title}`} onDismiss={() => undefined} />);
+    const control = (title: string) => $<HTMLButtonElement>(`[aria-label="Dismiss ${title}"]`);
+    await list(['A', 'B', 'C']);
+    const dialog = document.createElement('dialog'), confirm = document.createElement('button'); dialog.append(confirm); document.body.append(dialog);
+    control('A').focus(); await click(control('A')); dialog.open = true; confirm.focus();
+    await list(['A', 'B', 'C']); await list(['B', 'C']); expect(document.activeElement).toBe(confirm);
+    dialog.open = false; dialog.dispatchEvent(new Event('close')); expect(document.activeElement).toBe(control('B'));
+    // The answer of a server: several renders later, with focus still on the control.
+    await click(control('B')); await list(['B', 'C']); await list(['C']); expect(document.activeElement).toBe(control('C')); dialog.remove();
+  });
   it('[TEXT-01] missing action texts: no mark-read button, a dismiss button without name, one warning each; [TEXT-02] not required without handlers', async () => {
     const List = untyped(NotificationList);
     await render(<NotificationList {...listTexts} items={fixture} />); expect(warnings()).toEqual([]);

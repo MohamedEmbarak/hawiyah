@@ -490,8 +490,9 @@ A control's own activation never drops keyboard focus to the document body.
   tag, the dismiss button of a notification, the remove button of a file) hands
   focus to the same control of the next item, else of the previous item, else to
   the component's primary control or its focusable container (core
-  `prepareRemovalFocus`), also when the application removes the item later, after
-  a server has answered. A component
+  `prepareRemovalFocus`), also when the application removes the item later: after
+  a server has answered, or after a dialog has asked for confirmation, in which
+  case focus moves once that dialog has closed. A component
   that is itself removed by the application (Alert, CookieConsent) moves no
   focus; the application places it.
 - A popup that closes returns focus to its trigger only when focus was inside
