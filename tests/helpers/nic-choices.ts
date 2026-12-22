@@ -4,7 +4,7 @@ export async function checkNicChoices(page: Page) {
   const readonly = page.locator('#nic-readonly');
   const radioA = page.locator('#nic-radio-a, #nic-radio-0');
   const radioB = page.locator('#nic-radio-b, #nic-radio-1');
-  const lockedRadio = page.locator('#nic-radio-readonly, #nic-radio-readonly-0').filter({visible:true});
+  const lockedRadio = page.locator('input#nic-radio-readonly, #nic-radio-readonly-0');
   await expect(check).toHaveCSS('width', '20px'); await expect(check).toHaveCSS('height','20px');
   await expect(check).toHaveCSS('appearance','none');
   await check.hover();
