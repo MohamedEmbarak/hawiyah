@@ -84,15 +84,3 @@
   .hw-search-option[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
   .hw-search-term, .hw-search-advanced > :is(a, button) { border-color: ButtonText; }
 }
-.hw-search-control > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-button-focus-color, var(--hw-color-focus-contrast));
-  outline-offset: calc(-1 * var(--hw-focus-width));
-}
-.hw-search-control > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):focus-visible:not(:hover) { background: transparent; }
-.hw-search-control > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):not(:disabled) { cursor: pointer; }
-.hw-search-control > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):disabled {
-  background: transparent; color: var(--hw-color-on-disabled); cursor: not-allowed;
-}
-@media (forced-colors: active) {
-  .hw-search-control > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):focus-visible { outline-color: Highlight; }
-}
