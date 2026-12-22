@@ -132,6 +132,12 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
 
 **Markup and styles**
 
+- **@hawiyah/styles** publishes whole files. `styles.css` holds everything, and
+  `components.css` the same rules without the tokens. `layout.css`, `icons.css`,
+  `code.css`, `prose.css`, `riyal.css`, `reset.css` and `fonts.css` stay for
+  single uses. Each is one flat file. `extended.css`, `password-field.css`,
+  `stepper.css` and `copy.css` are gone: `components.css` holds their rules, so
+  remove those imports.
 - A selected table row is `tr[data-selected]`; `tr[aria-selected]` is no longer
   styled.
 - Link has no `subtle` variant; use `neutral`. A step is `complete` or `current`
