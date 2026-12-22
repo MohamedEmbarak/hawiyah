@@ -73,7 +73,7 @@ same time as the others:
 |---|---|
 | `check` | `pnpm test` and `pnpm typecheck:playground` |
 | `packages` | `pnpm check:packages`, then the same with `--minimum` |
-| `browser` | `node scripts/prepare-demo.mjs` and `pnpm test:browser`, in three parts |
+| `browser` | `node scripts/prepare-demo.mjs` and `pnpm test:browser`, in six parts |
 | `engines` | `pnpm test:host` in Chromium, in Firefox and in WebKit (`HAWIYAH_HOST_BROWSERS`) |
 | `frameworks` | `pnpm test:portals` and `node tests/browser/framework-calendars.mjs` on the built React, Vue and Angular example applications |
 

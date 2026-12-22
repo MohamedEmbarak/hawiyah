@@ -1,19 +1,20 @@
 import { booleanAttribute, ChangeDetectorRef, Component, Directive, ElementRef, EventEmitter, forwardRef, HostListener, inject, Input, Output, signal, TemplateRef, ViewChild, type SimpleChanges } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
-import { createTypeahead, getDirection, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, observeReadonlyChoice, prepareToastDismissFocus, type Direction, type Option } from '@hawiyah/core';
+import { createTypeahead, getDirection, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, normalizeHeadingLevel, observeReadonlyChoice, prepareToastDismissFocus, type Direction, type HeadingLevel, type Option } from '@hawiyah/core';
 import { HwExpandedValueControl } from './advanced-controls';
 import { controlAria, fieldEnd, groupFocus } from './field-templates';
 import { HwDialogComponent } from './overlays';
 import { HwButtonDirective } from './presentation';
 import { dialogTemplate } from './dialog-template';
+import { headingTemplate } from './heading-template';
 import { forwardedAriaHost } from './host-attributes';
 import { HwObservedEmitter, injectIsBrowser, setConstraintValidity } from './platform';
 import { injectId } from './ids';
 import { HwTexts } from './text';
 import { HwNamedRoot } from './root-name';
 
-@Component({selector: 'hw-toggle-group', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwToggleGroupComponent), multi: true}], template: `<fieldset #group class="hw-toggle-group" [disabled]="disabled" [attr.data-hw-readonly]="readOnly || null" [attr.data-variant]="variant" ${controlAria} ${groupFocus}>@if (label) {<legend class="hw-label" [class.hw-sr-only]="labelHidden">{{ label }}@if (required) {<span class="hw-required-marker" aria-hidden="true"> *</span>}</legend>}@if (multiple) {<input type="hidden" disabled [attr.form]="form">@if (required) {<input #constraint type="checkbox" class="hw-sr-only" tabindex="-1" aria-hidden="true" [attr.form]="form" (invalid)="failed()" (focus)="focusOption()">}}@for (option of options; track option.value) {@if (multiple) {<button type="button" class="hw-button" data-variant="secondary" data-size="md" [disabled]="disabled || option.disabled" [attr.aria-disabled]="readOnly || null" [attr.aria-pressed]="selected(option.value)" (click)="toggle(option)" (blur)="touch()">{{ option.label }}</button>} @else {<label><input type="radio" [name]="name || controlId" [attr.form]="form" [value]="option.value" [checked]="selected(option.value)" [readOnly]="readOnly" [disabled]="disabled || option.disabled" [attr.aria-disabled]="readOnly || null" [required]="required" (invalid)="failed()" (change)="toggle(option)" (blur)="touch()">{{ option.label }}</label>}}${fieldEnd}@if (multiple) {@for (selected of submittedValues; track selected) {<input type="hidden" [name]="name" [attr.form]="form" [value]="selected" [disabled]="disabled">}}</fieldset>`})
+@Component({selector: 'hw-toggle-group', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwToggleGroupComponent), multi: true}], template: `<fieldset #group class="hw-toggle-group" [disabled]="disabled" [attr.data-hw-readonly]="readOnly || null" [attr.data-variant]="variant" ${controlAria} ${groupFocus}>@if (label) {<legend class="hw-label" [class.hw-sr-only]="labelHidden">{{ label }}@if (required) {<span class="hw-required-marker" aria-hidden="true"> *</span>}</legend>}@if (multiple) {<input type="hidden" disabled [attr.form]="form">@if (required) {<input #constraint type="checkbox" class="hw-sr-only" tabindex="-1" aria-hidden="true" [attr.form]="form" (focus)="focusOption()">}}@for (option of options; track option.value) {@if (multiple) {<button type="button" class="hw-button" data-variant="secondary" data-size="md" [disabled]="disabled || option.disabled" [attr.aria-disabled]="readOnly || null" [attr.aria-pressed]="selected(option.value)" (click)="toggle(option)" (blur)="touch()">{{ option.label }}</button>} @else {<label><input type="radio" [name]="name || controlId" [attr.form]="form" [value]="option.value" [checked]="selected(option.value)" [readOnly]="readOnly" [disabled]="disabled || option.disabled" [attr.aria-disabled]="readOnly || null" [required]="required" (change)="toggle(option)" (blur)="touch()">{{ option.label }}</label>}}${fieldEnd}@if (multiple) {@for (selected of submittedValues; track selected) {<input type="hidden" [name]="name" [attr.form]="form" [value]="selected" [disabled]="disabled">}}</fieldset>`})
 export class HwToggleGroupComponent extends HwExpandedValueControl<string | string[]> {
   /** Name of the group, rendered as its legend. Required unless aria-label or aria-labelledby names the group. */ @Input() override label = ''; protected readonly texts = new HwTexts('hw-toggle-group');
   override ngDoCheck() { super.ngDoCheck(); if (!this.named) this.texts.need('label', this.label); }
@@ -151,7 +152,7 @@ export class HwMenuTriggerDirective extends HwTriggerDirective {
 @Component({selector: 'hw-drawer', standalone: true, host: {...forwardedAriaHost, '[attr.title]': 'null'}, template: dialogTemplate('hwDrawerFooter', true)})
 export class HwDrawerComponent extends HwDialogComponent { @Input() side: 'start' | 'end' | 'bottom' = 'end'; protected override readonly texts = new HwTexts('hw-drawer'); }
 
-export interface HwToast { id: string; title?: string; message: string; tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger'; urgent?: boolean; dismissible?: boolean; }
+export interface HwToastMessage { id: string; title?: string; message: string; tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger'; urgent?: boolean; dismissible?: boolean; }
 @Component({selector: 'hw-toast-region', standalone: true, template: `
   <section #region class="hw-toast-region" tabindex="-1" [attr.data-variant]="variant" [attr.data-position]="position || null" [attr.aria-label]="texts.need('label', label)">
     @for (group of groups; track group) {
@@ -172,9 +173,9 @@ export class HwToastRegionComponent {
   @Input() variant: 'default' | 'inline' | 'banner' = 'default';
   @Input() position?: 'inline' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
   @Input({required: true}) label = '';
-  @Input() messages: readonly HwToast[] = [];
+  @Input() messages: readonly HwToastMessage[] = [];
   /** Accessible name of a toast's dismiss button. Required when (dismissed) is handled and a message is dismissible. */
-  @Input() getDismissLabel?: (message: HwToast) => string;
+  @Input() getDismissLabel?: (message: HwToastMessage) => string;
   protected readonly texts = new HwTexts('hw-toast-region');
   protected readonly hasDismissListener = signal(false);
   @Output() readonly dismissed: EventEmitter<string> = new HwObservedEmitter<string>(observed => this.hasDismissListener.set(observed));
@@ -183,7 +184,7 @@ export class HwToastRegionComponent {
   private pending?: () => void;
   get polite() { return this.messages.filter(message => !message.urgent); }
   get urgent() { return this.messages.filter(message => message.urgent); }
-  requestDismiss(toast: HwToast, event: Event) {
+  requestDismiss(toast: HwToastMessage, event: Event) {
     if (toast.dismissible === false || !this.dismissed.observed) return;
     const notice = (event.currentTarget as HTMLElement).closest<HTMLElement>('[data-hw-toast]');
     if (notice && this.region) this.pending = prepareToastDismissFocus(this.region.nativeElement, notice);
@@ -203,12 +204,12 @@ export class HwCollapsibleComponent {
 
 export interface HwTreeNode { id: string; label: string; disabled?: boolean; children?: readonly HwTreeNode[]; }
 interface HwVisibleTreeNode { node: HwTreeNode; level: number; parent?: string; position: number; total: number; disabled?: boolean; }
-@Component({selector: 'hw-tree-view', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwTreeViewComponent), multi: true}], template: `<ul class="hw-tree-view" role="tree" [attr.aria-label]="ariaLabel || (named ? label || null : texts.need('label', label))" [attr.aria-labelledby]="labelledBy" [attr.aria-disabled]="disabled" [attr.aria-describedby]="descriptionIds" [attr.aria-invalid]="invalid" [attr.dir]="direction || null" ${groupFocus}>@for (entry of visible; track entry.node.id) {<li role="treeitem" class="hw-tree-item" [attr.data-node]="entry.node.id" [attr.aria-level]="entry.level" [attr.aria-posinset]="entry.position" [attr.aria-setsize]="entry.total" [attr.aria-expanded]="entry.node.children?.length ? isExpanded(entry.node.id) : null" [attr.aria-selected]="value === entry.node.id" [attr.aria-disabled]="disabled || entry.node.disabled || null" [attr.aria-labelledby]="labelId(entry.node)" [style.--hw-tree-depth]="entry.level - 1" [tabIndex]="!disabled && !entry.node.disabled && focusId === entry.node.id ? 0 : -1" (focus)="focused = entry.node.id" (click)="select(entry.node)" (keydown)="keydown($event, entry)" (blur)="touch()">@if (entry.node.children?.length) {<button type="button" class="hw-tree-toggle" tabindex="-1" [disabled]="disabled || entry.node.disabled" [attr.aria-label]="isExpanded(entry.node.id) ? texts.call('getCollapseLabel', getCollapseLabel, [entry.node]) : texts.call('getExpandLabel', getExpandLabel, [entry.node])" (click)="$event.stopPropagation(); toggleNode(entry.node)"><span class="hw-icon" data-size="sm" aria-hidden="true" [attr.data-icon]="isExpanded(entry.node.id) ? 'minus-sign' : 'add-01'"></span></button>}<span [id]="labelId(entry.node)">{{ entry.node.label }}</span></li>}</ul><input type="hidden" [name]="name" [attr.form]="form" [value]="value" [disabled]="disabled">${fieldEnd}`})
+@Component({selector: 'hw-tree-view', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwTreeViewComponent), multi: true}], template: `<ul class="hw-tree-view" role="tree" [attr.aria-label]="ariaLabel || (named ? label || null : texts.need('label', label))" [attr.aria-labelledby]="labelledBy" [attr.aria-disabled]="disabled" [attr.aria-describedby]="descriptionIds" [attr.aria-invalid]="invalid" [attr.dir]="dir || null" ${groupFocus}>@for (entry of visible; track entry.node.id) {<li role="treeitem" class="hw-tree-item" [attr.data-node]="entry.node.id" [attr.aria-level]="entry.level" [attr.aria-posinset]="entry.position" [attr.aria-setsize]="entry.total" [attr.aria-expanded]="entry.node.children?.length ? isExpanded(entry.node.id) : null" [attr.aria-selected]="value === entry.node.id" [attr.aria-disabled]="disabled || entry.node.disabled || null" [attr.aria-labelledby]="labelId(entry.node)" [style.--hw-tree-depth]="entry.level - 1" [tabIndex]="!disabled && !entry.node.disabled && focusId === entry.node.id ? 0 : -1" (focus)="focused = entry.node.id" (click)="select(entry.node)" (keydown)="keydown($event, entry)" (blur)="touch()">@if (entry.node.children?.length) {<button type="button" class="hw-tree-toggle" tabindex="-1" [disabled]="disabled || entry.node.disabled" [attr.aria-label]="isExpanded(entry.node.id) ? texts.call('getCollapseLabel', getCollapseLabel, [entry.node]) : texts.call('getExpandLabel', getExpandLabel, [entry.node])" (click)="$event.stopPropagation(); toggleNode(entry.node)"><span class="hw-icon" data-size="sm" aria-hidden="true" [attr.data-icon]="isExpanded(entry.node.id) ? 'minus-sign' : 'add-01'"></span></button>}<span [id]="labelId(entry.node)">{{ entry.node.label }}</span></li>}</ul><input type="hidden" [name]="name" [attr.form]="form" [value]="value" [disabled]="disabled">${fieldEnd}`})
 export class HwTreeViewComponent extends HwExpandedValueControl<string> {
   /** Accessible name of the tree. Required unless aria-label, aria-labelledby or a surrounding hw-field names it. */ @Input() override label = ''; protected readonly texts = new HwTexts('hw-tree-view');
   /** Accessible names of the button that expands, and collapses, a branch. The button is for pointer and screen-reader activation and is not a tab stop. */
   @Input({required: true}) getExpandLabel!: (node: HwTreeNode) => string; @Input({required: true}) getCollapseLabel!: (node: HwTreeNode) => string;
-  override value = ''; protected emptyValue() { return ''; } @Input() items: readonly HwTreeNode[] = []; @Input() expanded: readonly string[] = []; @Input() direction?: Direction; @Output() readonly expandedChange = new EventEmitter<readonly string[]>(); private readonly host: ElementRef<HTMLElement> = inject(ElementRef); focused = '';
+  override value = ''; protected emptyValue() { return ''; } @Input() items: readonly HwTreeNode[] = []; @Input() expanded: readonly string[] = []; @Input() dir?: Direction; @Output() readonly expandedChange = new EventEmitter<readonly string[]>(); private readonly host: ElementRef<HTMLElement> = inject(ElementRef); focused = '';
   private readonly typeahead = createTypeahead();
   ngOnDestroy() { this.typeahead.reset(); }
   /** The label element of a node names its tree item, so the name of the toggle button is not part of it. */
@@ -223,7 +224,7 @@ export class HwTreeViewComponent extends HwExpandedValueControl<string> {
   private focus(id: string) { this.focused = id; this.changeDetector.detectChanges(); Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('[role="treeitem"]')).find(element => element.dataset['node'] === id)?.focus(); }
   keydown(event: KeyboardEvent, entry: HwVisibleTreeNode) {
     if (this.disabled || entry.node.disabled || event.altKey || event.ctrlKey || event.metaKey) return;
-    const entries = this.visible; const index = entries.findIndex(item => item.node.id === entry.node.id); const rtl = (this.direction ?? getDirection(this.host.nativeElement)) === 'rtl';
+    const entries = this.visible; const index = entries.findIndex(item => item.node.id === entry.node.id); const rtl = (this.dir ?? getDirection(this.host.nativeElement)) === 'rtl';
     if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) { event.preventDefault(); const next = getNextEnabledIndex(index, event.key, entries, 'ltr', 'vertical', false); if (entries[next]) this.focus(entries[next]!.node.id); }
     else if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) { event.preventDefault(); if (entry.node.children?.length) { if (!this.isExpanded(entry.node.id)) this.toggleNode(entry.node); else { const child = entries.slice(index + 1).find(item => item.parent === entry.node.id && !item.node.disabled); if (child) this.focus(child.node.id); } } }
     else if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) { event.preventDefault(); if (this.isExpanded(entry.node.id)) this.toggleNode(entry.node); else if (entry.parent) { const parent = entries.find(item => item.node.id === entry.parent); if (parent && !parent.node.disabled) this.focus(parent.node.id); } }
@@ -233,14 +234,14 @@ export class HwTreeViewComponent extends HwExpandedValueControl<string> {
   }
 }
 
-export interface HwSlide { id?: string; title?: string; content?: string; src?: string; alt?: string; }
+export interface HwCarouselSlide { id?: string; title?: string; content?: string; src?: string; alt?: string; }
 @Component({selector: 'hw-carousel', standalone: true, imports: [NgTemplateOutlet], template: `
   <section class="hw-carousel" data-hw-carousel-ready [style.--hw-carousel-index]="indexValue" role="region" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.aria-roledescription]="carouselDescription || null">
     <div class="hw-carousel-viewport hw-carousel-slides"><div class="hw-carousel-track">
       @for (slide of slides; track slide.id || $index; let index = $index) {
         <div class="hw-carousel-slide" role="group" [attr.aria-roledescription]="slideDescription || null" [attr.aria-label]="texts.call('getSlideLabel', getSlideLabel, [index + 1, slides.length])" [hidden]="index !== indexValue" [inert]="index !== indexValue" [attr.aria-hidden]="index !== indexValue ? 'true' : null">
           @if (slideTemplate) {<ng-container [ngTemplateOutlet]="slideTemplate" [ngTemplateOutletContext]="{$implicit: slide, index: index}" />} @else {
-            @if (slide.src) {<img [src]="slide.src" [alt]="slide.alt || ''">}@if (slide.title) {<h3>{{ slide.title }}</h3>}@if (slide.content) {<p>{{ slide.content }}</p>}
+            @if (slide.src) {<img [src]="slide.src" [alt]="slide.alt || ''">}@if (slide.title) {${headingTemplate('titleLevel', '{{ slide.title }}', ' class="hw-carousel-slide-title"')}}@if (slide.content) {<p>{{ slide.content }}</p>}
           }
         </div>
       }
@@ -252,9 +253,12 @@ export interface HwSlide { id?: string; title?: string; content?: string; src?: 
     </div>
   </section>`})
 export class HwCarouselComponent extends HwNamedRoot {
-  @Input() slides: readonly HwSlide[] = [];
-  @Input() slideTemplate?: TemplateRef<{$implicit: HwSlide; index: number}>;
+  @Input() slides: readonly HwCarouselSlide[] = [];
+  @Input() slideTemplate?: TemplateRef<{$implicit: HwCarouselSlide; index: number}>;
   @Input() index = 0;
+  /** Level of the slide titles, 1 to 6. */
+  @Input() headingLevel: HeadingLevel = 3;
+  protected get titleLevel() { return normalizeHeadingLevel(this.headingLevel, 3); }
   @Input({transform: booleanAttribute}) loop = false;
   @Input({transform: booleanAttribute}) showIndicators = true;
   /** Accessible name of the indicator group. Required unless showIndicators is off. */

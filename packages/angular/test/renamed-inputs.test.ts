@@ -25,8 +25,8 @@ it('[SHAPE-03][RENAME-02] the renamed and removed inputs, outputs and item field
     { code: 2353, message: `Object literal may only specify known properties, and '"state"' does not exist in type 'HwTimelineItem'` },
     { code: 2353, message: `Object literal may only specify known properties, and '"time"' does not exist in type 'HwTimelineItem'` },
     { code: 2322, message: `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'` },
-    { code: 2353, message: `Object literal may only specify known properties, and '"unread"' does not exist in type 'HwNotification'` },
-    { code: 2353, message: `Object literal may only specify known properties, and '"time"' does not exist in type 'HwNotification'` },
+    { code: 2353, message: `Object literal may only specify known properties, and '"unread"' does not exist in type 'HwNotificationItem'` },
+    { code: 2353, message: `Object literal may only specify known properties, and '"time"' does not exist in type 'HwNotificationItem'` },
     // The value of hw-feedback is {helpful, comment}.
     { code: 2322, message: `Type 'boolean' is not assignable to type 'FeedbackValue'` },
     { code: 8002, message: `Can't bind to 'current' since it isn't a known property of 'hw-carousel'` },

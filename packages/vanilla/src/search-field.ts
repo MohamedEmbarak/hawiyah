@@ -1,4 +1,5 @@
 import { createCleanup, observeFormReset, getSearchSuggestions, requireText, isDisabled, observeFieldValue, requestSearchDialogClose, type SearchSuggestionMatch } from '@hawiyah/core';
+import { markFailedSubmission } from './failed-submission.js';
 import { emit, ensureId, eventElement, nativeChange, readOnly, remember, required, templated, text, writeText } from './dom.js';
 
 export interface SearchFieldOptions {
@@ -25,6 +26,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
   const button = required<HTMLButtonElement>(root, '[data-hw-search-clear]');
   const scope = createCleanup(); const children = [...button.childNodes];
   const presence = observeFieldValue(input); scope.add(() => presence.destroy());
+  const mark = markFailedSubmission(input); scope.add(() => mark.destroy());
   remember(scope, button, ['type', 'class', 'hidden', 'disabled', 'aria-label', 'aria-controls']);
   scope.add(() => button.replaceChildren(...children));
   button.type = 'button'; button.classList.add('hw-search-clear');
@@ -187,7 +189,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
   configure(); renderBase();
   return {
     get value() { return input.value; }, clear,
-    setValue(value) { if (!scope.destroyed) { input.value = value; previous = value; close(); renderBase(); } },
+    setValue(value) { if (!scope.destroyed) { input.value = value; previous = value; close(); renderBase(); mark.refresh(); } },
     setSuggestions(items) { if (!scope.destroyed) { explicitSuggestions = [...items]; renderSuggestions(); } },
     destroy: () => scope.destroy(),
   };

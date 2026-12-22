@@ -11,7 +11,7 @@ export const mobileGuides: Record<string, GuideInput> = {
     lifecycle: ['Render the current route title and actions. Choose a heading level appropriate to the surrounding page.', 'Use backHref for an explicit destination, or provide a leading button wired to your router. No history.back behavior is assumed.', 'CSS wraps long titles/actions and accounts for safe areas. No controller or viewport listener is needed.'],
     api: [
       {name:'title / subtitle',type:'content',description:'Required title, optional subtitle.'},
-      {name:'variant / headingLevel',type:'main | internal / 1 | 2 | 3',description:'Internal is the default. Main uses a larger title; heading level defaults to 1.'},
+      {name:'variant / headingLevel',type:'main | internal / 1 | 2 | 3 | 4 | 5 | 6',description:'Internal is the default. Main uses a larger title; heading level defaults to 1.'},
       {name:'backHref / backLabel',type:'string',description:'Explicit back destination and its accessible name; backLabel is required when a back destination or action is given.'},
       {name:'leading / actions',type:'content slots',description:'React nodes; Vue named slots; Angular [hwTopBarLeading] / [hwTopBarActions]. Leading content replaces the built-in back link.'},
     ],
@@ -30,7 +30,7 @@ export const arabicMobileGuides: Record<string, GuideInput> = {
     lifecycle:['اعرض عنوان المسار الحالي وإجراءاته، واختر مستوى العنوان المناسب للصفحة.', 'استخدم backHref لوجهة رجوع واضحة، أو وفّر زرًا مرتبطًا بموجّه التطبيق. لا يُفترض الرجوع التلقائي في سجل المتصفح.', 'يلتف المحتوى الطويل وتُراعى المساحات الآمنة دون متحكّم أو مستمع لتغيّر العرض.'],
     api:[
       {name:'title / subtitle',type:'محتوى',description:'عنوان مطلوب ووصف اختياري.'},
-      {name:'variant / headingLevel',type:'main | internal / 1 | 2 | 3',description:'التنويع الافتراضي internal؛ يعرض main عنوانًا أكبر. مستوى العنوان الافتراضي 1.'},
+      {name:'variant / headingLevel',type:'main | internal / 1 | 2 | 3 | 4 | 5 | 6',description:'التنويع الافتراضي internal؛ يعرض main عنوانًا أكبر. مستوى العنوان الافتراضي 1.'},
       {name:'backHref / backLabel',type:'string',description:'وجهة الرجوع واسمه الميسّر؛ backLabel مطلوب عند تمرير وجهة رجوع أو إجراء رجوع.'},
       {name:'leading / actions',type:'فتحات محتوى',description:'عقد React أو فتحات Vue أو [hwTopBarLeading] و[hwTopBarActions] في Angular. يحل المحتوى الأمامي محل رابط الرجوع المدمج.'},
     ],

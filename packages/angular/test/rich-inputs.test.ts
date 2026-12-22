@@ -292,6 +292,17 @@ describe('hw-pin-input', () => {
     type(input, '987654321', 'insertFromPaste'); fixture.detectChanges(); expect(input.value).toBe('987654'); expect(changed.mock.calls).toEqual([['987654']]);
   });
 
+  it('[PININPUT-05] (completed) is emitted once, after the value change, when the reader fills the last digit; not for a reset, the application or a read-only input', async () => {
+    const seen: string[] = [], { fixture, input, form, update } = pin('[length]="4" [value]="value" [readOnly]="readOnly" (valueChange)="changed($event)" (completed)="done($event)"', { value: '1234', readOnly: false, changed: (value: string) => { seen.push(`change ${value}`); }, done: (value: string) => { seen.push(`complete ${value}`); } });
+    expect(seen).toEqual([]);
+    type(input, '123'); type(input, '1239', 'insertText'); fixture.detectChanges(); expect(seen.splice(0)).toEqual(['change 123', 'change 1239', 'complete 1239']);
+    type(input, '12397', 'insertText'); fixture.detectChanges(); expect(seen).toEqual([]);
+    type(input, '55-66', 'insertFromPaste'); fixture.detectChanges(); expect(seen.splice(0)).toEqual(['change 5566', 'complete 5566']);
+    form.reset(); await Promise.resolve(); fixture.detectChanges(); expect(seen.splice(0)).toEqual(['change 1234']);
+    update({ value: '12' }); update({ value: '4321' }); expect(input.value).toBe('4321'); expect(seen).toEqual([]);
+    update({ value: '12', readOnly: true }); type(input, '9999'); fixture.detectChanges(); expect(seen).toEqual([]);
+  });
+
   it('[INV-08][INV-03][INV-05] an incomplete code is invalid after blur, and after a failed submission, until it is complete, empty or the form resets', async () => {
     const { fixture, input, form } = pin('required');
     type(input, '123'); fixture.detectChanges(); expect(input.hasAttribute('aria-invalid')).toBe(false);

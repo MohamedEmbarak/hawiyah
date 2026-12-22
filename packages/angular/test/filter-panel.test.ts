@@ -29,7 +29,7 @@ beforeEach(() => { submissions.length = 0; document.addEventListener('submit', w
 afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren(); document.removeEventListener('submit', watch); });
 
 it('[fp-markup] renders the closed panel, its open group and its actions', () => {
-  const { root } = page(`<hw-filter-panel ${texts} [activeCount]="2" [getActiveMessage]="count" clearLabel="Clear" (apply)="noop()" (clear)="noop()"><hw-filter-group label="Status"><input name="q"></hw-filter-group></hw-filter-panel>`, { ...functions, noop: () => {} });
+  const { root } = page(`<hw-filter-panel ${texts} [activeCount]="2" [getActiveMessage]="count" clearLabel="Clear" (applied)="noop()" (cleared)="noop()"><hw-filter-group label="Status"><input name="q"></hw-filter-group></hw-filter-panel>`, { ...functions, noop: () => {} });
   const { form, toggle } = parts(root), id = toggle.getAttribute('aria-controls')!;
   expect(id).toMatch(/-content$/); expect(markup(form)).toBe(markup(panelMarkup.replaceAll('{id}', id)));
 });
@@ -57,19 +57,19 @@ it('[fp-count] shows the count as text of the toggle only above 0', () => {
 });
 it('[fp-apply] prevents the native submission, reports the form data and closes to the toggle first', async () => {
   const log: unknown[] = []; let toggle: HTMLElement;
-  const { root, update } = page(`<hw-filter-panel ${texts} open (openChange)="log.push($event)" (apply)="applied($event)"><input name="q" value="permit"><input name="off" disabled></hw-filter-panel>`, { log, applied: (data: FormData) => { log.push([...data], document.activeElement === toggle); } });
+  const { root, update } = page(`<hw-filter-panel ${texts} open (openChange)="log.push($event)" (applied)="applied($event)"><input name="q" value="permit"><input name="off" disabled></hw-filter-panel>`, { log, applied: (data: FormData) => { log.push([...data], document.activeElement === toggle); } });
   toggle = parts(root).toggle; await press(parts(root).actions()[0]!, update);
   expect(submissions).toEqual([true]); expect(log).toEqual([false, [['q', 'permit']], true]); expect(parts(root).form.dataset.open).toBe('false'); expect(document.activeElement).toBe(toggle);
 });
 it('[fp-apply-focus] lets the application move focus in its handler', () => {
-  const { root } = page(`<hw-filter-panel ${texts} open (apply)="results.focus()" /><h2 #results tabindex="-1">Results</h2>`); parts(root).form.requestSubmit(); expect(document.activeElement).toBe(root.querySelector('h2'));
+  const { root } = page(`<hw-filter-panel ${texts} open (applied)="results.focus()" /><h2 #results tabindex="-1">Results</h2>`); parts(root).form.requestSubmit(); expect(document.activeElement).toBe(root.querySelector('h2'));
 });
 it('[fp-apply-wide] leaves focus and the open state while the toggle is not displayed', () => {
-  wide(); const applied = vi.fn(); const { root, update } = page(`<hw-filter-panel ${texts} open (apply)="applied()"><input name="q"></hw-filter-panel>`, { applied });
+  wide(); const applied = vi.fn(); const { root, update } = page(`<hw-filter-panel ${texts} open (applied)="applied()"><input name="q"></hw-filter-panel>`, { applied });
   root.querySelector('input')!.focus(); parts(root).form.requestSubmit(); update(); expect(applied).toHaveBeenCalledTimes(1); expect(document.activeElement).toBe(root.querySelector('input')); expect(parts(root).form.dataset.open).toBe('true');
 });
 it('[fp-apply-outside] closes and leaves the focus outside the panel when the submission came from there', async () => {
-  const applied = vi.fn(); const { root, update } = page(`<hw-filter-panel ${texts} open (apply)="applied()" /><button type="button" (click)="submit()">Show results</button>`, { applied, submit: () => {} });
+  const applied = vi.fn(); const { root, update } = page(`<hw-filter-panel ${texts} open (applied)="applied()" /><button type="button" (click)="submit()">Show results</button>`, { applied, submit: () => {} });
   update({ submit: () => parts(root).form.requestSubmit() }); const outside = root.querySelector<HTMLElement>('hw-filter-panel + button')!;
   await press(outside, update); expect(applied).toHaveBeenCalledTimes(1); expect(parts(root).form.dataset.open).toBe('false'); expect(document.activeElement).toBe(outside);
 });
@@ -77,17 +77,17 @@ it('[fp-native] submits natively without an apply listener', () => {
   const { root, update } = page(`<hw-filter-panel ${texts} open action="/requests" />`); parts(root).form.requestSubmit(); update(); expect(submissions).toEqual([false]); expect(parts(root).form.dataset.open).toBe('true');
 });
 it('[fp-submit-prevented] does not apply a submission the application prevented', () => {
-  const applied = vi.fn(); const { root } = page(`<hw-filter-panel ${texts} open (apply)="applied()" />`, { applied });
+  const applied = vi.fn(); const { root } = page(`<hw-filter-panel ${texts} open (applied)="applied()" />`, { applied });
   root.addEventListener('submit', event => event.preventDefault(), true); parts(root).form.requestSubmit(); expect(applied).not.toHaveBeenCalled(); expect(parts(root).form.dataset.open).toBe('true');
 });
 it('[fp-clear] renders the clear button only while the listener is bound and resets nothing itself', async () => {
-  const cleared = vi.fn(); const { root, update } = page(`<hw-filter-panel ${texts} /><hw-filter-panel ${texts} clearLabel="Clear" (clear)="cleared($event)"><input name="q" value="applied"></hw-filter-panel>`, { cleared });
+  const cleared = vi.fn(); const { root, update } = page(`<hw-filter-panel ${texts} /><hw-filter-panel ${texts} clearLabel="Clear" (cleared)="cleared($event)"><input name="q" value="applied"></hw-filter-panel>`, { cleared });
   expect(parts(root).actions().map(button => button.textContent)).toEqual(['Apply', 'Apply', 'Clear']); const input = root.querySelector('input')!; input.value = 'typed';
   await press(parts(root).actions()[2]!, update); expect(cleared.mock.calls).toEqual([[undefined]]); expect(input.value).toBe('typed'); expect(submissions).toEqual([]);
 });
 it('[fp-invalid] opens the closed panel and the closed group around an invalid control before the event returns', async () => {
   const applied = vi.fn(), changes: string[] = [];
-  const { root } = page(`<hw-filter-panel ${texts} (apply)="applied()" (openChange)="changes.push('panel ' + $event)"><hw-filter-group label="Status" [open]="false" (openChange)="changes.push('group ' + $event)"><input name="q" required></hw-filter-group><hw-filter-group label="City" [open]="false"><input name="city"></hw-filter-group></hw-filter-panel>`, { applied, changes });
+  const { root } = page(`<hw-filter-panel ${texts} (applied)="applied()" (openChange)="changes.push('panel ' + $event)"><hw-filter-group label="Status" [open]="false" (openChange)="changes.push('group ' + $event)"><input name="q" required></hw-filter-group><hw-filter-group label="City" [open]="false"><input name="city"></hw-filter-group></hw-filter-panel>`, { applied, changes });
   parts(root).form.requestSubmit();
   expect(applied).not.toHaveBeenCalled(); expect(parts(root).form.dataset.open).toBe('true'); expect([...root.querySelectorAll('details')].map(group => group.open)).toEqual([true, false]);
   await settle(); expect(changes.sort()).toEqual(['group true', 'panel true']);
@@ -107,7 +107,7 @@ it('[fp-group-native] follows a disclosure the browser opens itself', async () =
   const { root, state } = page('<hw-filter-group label="Status" [(open)]="open" />', { open: false }); root.querySelector('details')!.open = true; await settle(); expect(state.open).toBe(true);
 });
 it('[fp-chips] renders the group on the host, and nothing without items', () => {
-  const { root, update } = page('<hw-applied-filters label="Applied filters" [items]="items" [getRemoveLabel]="name" (remove)="noop()" />', { ...functions, items: items.slice(0, 1), noop: () => {} }); const { list, chips } = parts(root);
+  const { root, update } = page('<hw-applied-filters label="Applied filters" [items]="items" [getRemoveLabel]="name" (removed)="noop()" />', { ...functions, items: items.slice(0, 1), noop: () => {} }); const { list, chips } = parts(root);
   expect(list.className).toBe('hw-applied-filters'); expect(list.getAttribute('role')).toBe('group'); expect(list.getAttribute('aria-label')).toBe('Applied filters'); expect(contentOf(list).map(node => markup(node as Element)).join('')).toBe(markup(chipsMarkup));
   update({ items: [] }); expect(contentOf(list)).toEqual([]); expect(list.className).toBe(''); expect(list.hasAttribute('role')).toBe(false); expect(list.hasAttribute('aria-label')).toBe(false);
   update({ items }); expect(list.getAttribute('aria-label')).toBe('Applied filters'); expect(chips()).toHaveLength(3);
@@ -119,7 +119,7 @@ it('[fp-chips-name] keeps a name the application writes on the host, and follows
 });
 const listPage = (initial: HwAppliedFilterItem[]) => {
   const log: string[] = [];
-  const view = page(`<hw-filter-panel ${texts}><hw-filter-group label="Status"><input id="first"></hw-filter-group></hw-filter-panel>@if (items.length || keep) {<hw-applied-filters label="Applied filters" [items]="items" [getRemoveLabel]="name" (remove)="removed($event)" />}`, { ...functions, items: initial, keep: true, removed(id: string) { log.push(id); this.items = this.items.filter(item => item.id !== id); } });
+  const view = page(`<hw-filter-panel ${texts}><hw-filter-group label="Status"><input id="first"></hw-filter-group></hw-filter-panel>@if (items.length || keep) {<hw-applied-filters label="Applied filters" [items]="items" [getRemoveLabel]="name" (removed)="removed($event)" />}`, { ...functions, items: initial, keep: true, removed(id: string) { log.push(id); this.items = this.items.filter(item => item.id !== id); } });
   return { ...view, log, ...parts(view.root) };
 };
 it('[fp-remove] reports the id and moves focus to the next chip, the previous one, then the toggle', async () => {
@@ -135,23 +135,23 @@ it('[fp-remove-unmount] also recovers focus when the application removes the who
   const { chips, toggle, update } = listPage(items.slice(0, 1)); update({ keep: false }); await press(chips()[0]!, update); expect(document.activeElement).toBe(toggle);
 });
 it('[fp-remove-remount] finds the panel again when the removal renders a new one', async () => {
-  const { root, update } = page(`@for (key of [items.length]; track key) {<hw-filter-panel ${texts} />}<hw-applied-filters label="Applied filters" [items]="items" [getRemoveLabel]="name" (remove)="items = []" />`, { ...functions, items: items.slice(0, 1) });
+  const { root, update } = page(`@for (key of [items.length]; track key) {<hw-filter-panel ${texts} />}<hw-applied-filters label="Applied filters" [items]="items" [getRemoveLabel]="name" (removed)="items = []" />`, { ...functions, items: items.slice(0, 1) });
   await press(parts(root).chips()[0]!, update); expect(document.activeElement).toBe(parts(root).toggle);
 });
 it('[fp-remove-late] recovers focus once a delayed removal is rendered, and not when the item stays', async () => {
-  const { root, update } = page('<hw-applied-filters label="Applied filters" [items]="items" [getRemoveLabel]="name" (remove)="noop()" />', { ...functions, items, noop: () => {} });
+  const { root, update } = page('<hw-applied-filters label="Applied filters" [items]="items" [getRemoveLabel]="name" (removed)="noop()" />', { ...functions, items, noop: () => {} });
   await press(parts(root).chips()[0]!, update); expect(document.activeElement!.getAttribute('aria-label')).toBe('Remove Approved'); update({ items: items.slice(1) }); expect(document.activeElement!.getAttribute('aria-label')).toBe('Remove Riyadh');
 });
 it('[fp-text] renders nothing for missing text and reports each once', () => {
   const warnings = missingTextWarnings();
-  const { root, update } = page('<hw-filter-panel filterLabel="" applyLabel="" [activeCount]="1" (clear)="noop()"><hw-filter-group label="" /></hw-filter-panel><hw-applied-filters [items]="items" (remove)="noop()" />', { items: items.slice(0, 1), noop: () => {} }); update();
+  const { root, update } = page('<hw-filter-panel filterLabel="" applyLabel="" [activeCount]="1" (cleared)="noop()"><hw-filter-group label="" /></hw-filter-panel><hw-applied-filters [items]="items" (removed)="noop()" />', { items: items.slice(0, 1), noop: () => {} }); update();
   const { form, toggle, list, chips } = parts(root);
   expect(form.hasAttribute('aria-label')).toBe(false); expect(toggle.textContent).toBe(''); expect(root.querySelector('.hw-filter-panel-count')).toBeNull(); expect(root.querySelector('.hw-filter-panel-actions')!.textContent).toBe(''); expect(root.querySelector('summary')!.textContent).toBe('');
   expect(list.hasAttribute('aria-label')).toBe(false); expect(chips()[0]!.hasAttribute('aria-label')).toBe(false);
   expect(warnings.map(message => /requires "([^"]+)"/.exec(message)![1]).sort()).toEqual(['applyLabel', 'clearLabel', 'filterLabel', 'getActiveMessage', 'getRemoveLabel', 'label', 'label', 'label']);
 });
 it('[fp-rtl] shows Arabic text as given and writes no direction', () => {
-  const { root } = page('<div dir="rtl"><hw-filter-panel label="تصفية الطلبات" filterLabel="تصفية" applyLabel="تطبيق" [activeCount]="2" [getActiveMessage]="count" /><hw-applied-filters label="عوامل التصفية" [items]="items" [getRemoveLabel]="name" (remove)="noop()" /></div>', { count: () => 'مرشحان', name: (item: HwAppliedFilterItem) => `إزالة ${item.label}`, items: [{ id: 'x', label: 'معتمد' }], noop: () => {} });
+  const { root } = page('<div dir="rtl"><hw-filter-panel label="تصفية الطلبات" filterLabel="تصفية" applyLabel="تطبيق" [activeCount]="2" [getActiveMessage]="count" /><hw-applied-filters label="عوامل التصفية" [items]="items" [getRemoveLabel]="name" (removed)="noop()" /></div>', { count: () => 'مرشحان', name: (item: HwAppliedFilterItem) => `إزالة ${item.label}`, items: [{ id: 'x', label: 'معتمد' }], noop: () => {} });
   const { form, toggle, chips } = parts(root); expect(form.getAttribute('aria-label')).toBe('تصفية الطلبات'); expect(toggle.textContent).toBe('تصفية مرشحان'); expect(chips()[0]!.getAttribute('aria-label')).toBe('إزالة معتمد'); expect(root.querySelectorAll('[dir]')).toHaveLength(1);
 });
 it('[fp-cleanup] stops listening for invalid controls when it is destroyed', () => {

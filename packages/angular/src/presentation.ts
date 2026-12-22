@@ -1,7 +1,8 @@
 import { booleanAttribute, Component, Directive, ElementRef, EventEmitter, HostListener, Input, Output, QueryList, TemplateRef, ViewChildren, inject, signal } from '@angular/core';
 import type { AfterViewInit, DoCheck, OnChanges, OnDestroy } from '@angular/core';
-import { createAccordionMotion } from '@hawiyah/core';
-import type { AccordionMotion } from '@hawiyah/core';
+import { createAccordionMotion, normalizeHeadingLevel } from '@hawiyah/core';
+import type { AccordionMotion, HeadingLevel } from '@hawiyah/core';
+import { headingTemplate } from './heading-template';
 import { NgTemplateOutlet } from '@angular/common';
 import { HwObservedEmitter, injectIsBrowser } from './platform';
 import { injectId } from './ids';
@@ -81,11 +82,11 @@ export class HwAccordionMotionDirective implements AfterViewInit, OnChanges, OnD
   initialOpen = false;
   @Input() hwAccordionOpen: boolean | undefined;
   @Input() hwAccordionGroup: string | undefined;
-  @Output() readonly hwAccordionChange = new EventEmitter<boolean>();
+  @Output() readonly hwAccordionOpenChange = new EventEmitter<boolean>();
   private get desired() { return this.localOpen; }
   private change = (open: boolean) => {
     // Reported before the motion, which closes the open item of the group: the opened item comes first.
-    this.localOpen = open; this.hwAccordionChange.emit(open);
+    this.localOpen = open; this.hwAccordionOpenChange.emit(open);
     this.motion?.setOpen(this.localOpen);
   };
   /** @internal The state the accordion holds, which differs when the application declined or limited a change. */
@@ -115,7 +116,7 @@ export class HwAccordionMotionDirective implements AfterViewInit, OnChanges, OnD
   @HostListener('toggle') toggle() { this.motion?.nativeToggle(); }
   ngOnDestroy() { this.motion?.destroy(); }
 }
-@Component({selector: 'hw-accordion', standalone: true, imports: [HwAccordionMotionDirective, NgTemplateOutlet], host: forwardedAriaHost, template: `<div class="hw-accordion" [attr.role]="ariaLabel || ariaLabelledby ? 'group' : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (item of items; track item.value; let index = $index) {<details class="hw-accordion-item" [hwAccordionOpen]="current.includes(item.value)" [hwAccordionGroup]="exclusive ? groupName : undefined" (hwAccordionChange)="request(item.value, $event)"><summary class="hw-accordion-trigger">@if (titleTemplate) {<ng-container [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.title }}</ng-container>}</summary><div class="hw-accordion-content">@if (contentTemplate) {<ng-container [ngTemplateOutlet]="contentTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.content }}</ng-container>}</div></details>}<ng-content /></div>`})
+@Component({selector: 'hw-accordion', standalone: true, imports: [HwAccordionMotionDirective, NgTemplateOutlet], host: forwardedAriaHost, template: `<div class="hw-accordion" [attr.role]="ariaLabel || ariaLabelledby ? 'group' : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (item of items; track item.value; let index = $index) {<details class="hw-accordion-item" [hwAccordionOpen]="current.includes(item.value)" [hwAccordionGroup]="exclusive ? groupName : undefined" (hwAccordionOpenChange)="request(item.value, $event)"><summary class="hw-accordion-trigger">@if (titleTemplate) {<ng-container [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.title }}</ng-container>}</summary><div class="hw-accordion-content">@if (contentTemplate) {<ng-container [ngTemplateOutlet]="contentTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.content }}</ng-container>}</div></details>}<ng-content /></div>`})
 export class HwAccordionComponent {
   @Input() items: readonly HwAccordionItem[] = [];
   /** Displays the title of each item in its summary; it must render text, which names the summary. */
@@ -224,8 +225,11 @@ export class HwDividerComponent {
 
 /** The host is the empty state. [hwEmptyIcon] projects a decorative icon before the title, [hwEmptyAction] an action after the content.
  * The icon region is always rendered, without whitespace, and the stylesheet hides it while it is empty. */
-@Component({selector: 'hw-empty-state', standalone: true, host: {class: 'hw-empty', '[attr.title]': 'null'}, template: `<span class="hw-empty-icon" aria-hidden="true"><ng-content select="[hwEmptyIcon]" /></span><h3>{{ title }}</h3>@if (description) {<p>{{ description }}</p>}<ng-content /><ng-content select="[hwEmptyAction]" />`})
+@Component({selector: 'hw-empty-state', standalone: true, host: {class: 'hw-empty', '[attr.title]': 'null'}, template: `<span class="hw-empty-icon" aria-hidden="true"><ng-content select="[hwEmptyIcon]" /></span>${headingTemplate('titleLevel', '{{ title }}')}@if (description) {<p>{{ description }}</p>}<ng-content /><ng-content select="[hwEmptyAction]" />`})
 export class HwEmptyStateComponent {
   @Input({required: true}) title = '';
   @Input() description = '';
+  /** Level of the title, 1 to 6. */
+  @Input() headingLevel: HeadingLevel = 3;
+  protected get titleLevel() { return normalizeHeadingLevel(this.headingLevel, 3); }
 }

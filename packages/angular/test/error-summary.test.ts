@@ -89,10 +89,10 @@ it('[es-details] opens the closed details around the field before focus moves', 
   click(links()[0]!); expect(root.querySelector('details')!.open).toBe(true); expect(seen.mock.calls).toEqual([[true]]); expect(document.activeElement).toBe(document.getElementById('name'));
 });
 it('[es-accordion] opens a closed accordion item through its own state and then focuses the field inside', async () => {
-  const toggled = vi.fn(); const { root, links, update } = view(`<hw-error-summary ${attributes} /><ng-template #inside><input id="name"></ng-template><hw-accordion [items]="sections" [contentTemplate]="inside" (toggled)="toggled($event)" />`, { sections: [{ value: 'a', title: 'More' }], toggled });
+  const expanded = vi.fn(); const { root, links, update } = view(`<hw-error-summary ${attributes} /><ng-template #inside><input id="name"></ng-template><hw-accordion [items]="sections" [contentTemplate]="inside" (expandedChange)="expanded($event)" />`, { sections: [{ value: 'a', title: 'More' }], expanded });
   expect(root.querySelector('.hw-accordion-content')!.hasAttribute('inert')).toBe(true);
   click(links()[0]!); update(); await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
-  expect(toggled.mock.calls).toEqual([[{ value: 'a', open: true }]]); expect(root.querySelector('summary')!.getAttribute('aria-expanded')).toBe('true'); expect(document.activeElement).toBe(document.getElementById('name'));
+  expect(expanded.mock.calls).toEqual([[['a']]]); expect(root.querySelector('summary')!.getAttribute('aria-expanded')).toBe('true'); expect(document.activeElement).toBe(document.getElementById('name'));
 });
 it('[es-link-missing] a link to a field that does not exist moves nothing and warns once', () => {
   const warnings = missingTextWarnings(); const { summary, links } = view(`<hw-error-summary ${attributes} />`); summary().focus();

@@ -1,5 +1,6 @@
-import { observeFieldValue, observeFormReset, sameValue, clampRange, createCleanup, filterOptions, formatNumber, isDisabled, normalizePinInput, normalizeSearch, prepareRemovalFocus, evaluateFileSelection, isFileDrag, requireText } from '@hawiyah/core';
-import { emit, ensureId, eventElement, keywords, nativeChange, readOnly, remember, required, templated, text, validityMessage, writeText } from './dom.js';
+import { observeFailedSubmission, observeFieldValue, observeFormReset, sameValue, clampRange, createCleanup, filterOptions, formatNumber, isDisabled, isNumberStepLimit, normalizePinInput, normalizeSearch, prepareRemovalFocus, evaluateFileSelection, isFileDrag, requireText, stepNumberInput } from '@hawiyah/core';
+import { markFailedSubmission } from './failed-submission.js';
+import { emit, ensureId, eventElement, keywords, named, nativeChange, readOnly, remember, required, templated, text, validityMessage, writeText } from './dom.js';
 
 export interface ValueController<T> { readonly value: T; destroy(): void }
 /** showLabel and hideLabel are required. showLabel: the option, else the toggle's authored aria-label or text, else data-hw-show-label
@@ -15,6 +16,7 @@ export function createPasswordField(root: HTMLElement, options: PasswordFieldOpt
   const button = required<HTMLButtonElement>(root, '[data-hw-password-toggle]');
   const scope = createCleanup();
   const presence = observeFieldValue(input); scope.add(() => presence.destroy());
+  const mark = markFailedSubmission(input); scope.add(() => mark.destroy());
   remember(scope, input, ['type']); remember(scope, button, ['aria-pressed', 'aria-label', 'aria-controls', 'type', 'disabled', 'class', 'data-toggle-variant']);
   const children = [...button.childNodes]; scope.add(() => button.replaceChildren(...children));
   const authored = button.getAttribute('aria-label')?.trim() || button.textContent?.trim() || undefined;
@@ -40,6 +42,62 @@ export function createPasswordField(root: HTMLElement, options: PasswordFieldOpt
   requireText('PasswordField', 'hideLabel', hide); render(); return { get visible() { return input.type === 'text'; }, toggle, destroy: () => scope.destroy() };
 }
 
+/** The step buttons are optional authored markup, both or neither. Their names: the authored aria-label or text, else the option,
+ * else data-hw-increment-label and data-hw-decrement-label on the root. */
+export interface NumberFieldOptions {
+  incrementLabel?: string; decrementLabel?: string;
+  /** Called with the number after each change: null while the field is empty or holds text that is not a number yet (also as hw:change detail {value}). */
+  onValueChange?: (value: number | null) => void;
+}
+export interface NumberFieldController extends ValueController<number | null> {
+  /** Writes the value without a notification. */
+  setValue(value: number | null): void;
+}
+export function createNumberField(root: HTMLElement, options: NumberFieldOptions = {}): NumberFieldController {
+  const input = required<HTMLInputElement>(root, '[data-hw-number-input]');
+  const increment = root.querySelector<HTMLButtonElement>('[data-hw-number-increment]'), decrement = root.querySelector<HTMLButtonElement>('[data-hw-number-decrement]');
+  const scope = createCleanup();
+  const presence = observeFieldValue(input); scope.add(() => presence.destroy());
+  const mark = markFailedSubmission(input); scope.add(() => mark.destroy());
+  const buttons = [{ button: increment, name: 'incrementLabel', direction: 'up' }, { button: decrement, name: 'decrementLabel', direction: 'down' }] as const;
+  const read = () => Number.isNaN(input.valueAsNumber) ? null : input.valueAsNumber;
+  let previous = read();
+  const render = () => {
+    for (const { button, direction } of buttons) {
+      if (!button) continue;
+      // Inherited fieldset disabled is native and must not become a stale own attribute.
+      button.disabled = input.disabled || input.getAttribute('aria-disabled') === 'true';
+      if (readOnly(root, input) || isNumberStepLimit(read(), direction, input)) button.setAttribute('aria-disabled', 'true'); else button.removeAttribute('aria-disabled');
+    }
+  };
+  const changed = () => {
+    render(); const value = read();
+    if (sameValue(value, previous)) return;
+    previous = value; emit(root, { value }); options.onValueChange?.(value);
+  };
+  for (const { button, name, direction } of buttons) {
+    if (!button) { if (increment || decrement) requireText('NumberField', name, undefined, 'the other step button is present'); continue; }
+    remember(scope, button, ['type', 'disabled', 'aria-disabled', 'aria-label']); button.type = 'button';
+    if (!named(button) && !button.textContent?.trim()) writeText(button, 'aria-label', 'NumberField', name, text(root, name, options[name]));
+    scope.listen(button, 'click', () => { if (!readOnly(root, input)) stepNumberInput(input, direction); });
+  }
+  scope.listen(input, 'input', changed); scope.listen(input, 'change', changed);
+  const reset = observeFormReset(input, () => { if (!scope.destroyed) changed(); }); scope.add(() => reset.destroy());
+  const Observer = input.ownerDocument.defaultView?.MutationObserver;
+  if (Observer) {
+    const observer = new Observer(render);
+    observer.observe(input, { attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'readonly', 'min', 'max', 'step'] });
+    observer.observe(root, { attributes: true, attributeFilter: ['data-hw-readonly', 'aria-readonly'] });
+    scope.add(() => observer.disconnect());
+  }
+  render();
+  return {
+    get value() { return read(); },
+    setValue(value) { if (scope.destroyed) return; input.value = value === null ? '' : String(value); previous = read(); presence.refresh(); mark.refresh(); render(); },
+    destroy: () => scope.destroy(),
+  };
+}
+
 /** The thumbs are named in markup (label or aria-label). */
 export interface RangeSliderOptions {
   min?: number; max?: number; onValueChange?: (value: [number, number]) => void;
@@ -55,6 +113,7 @@ export function createRangeSlider(root: HTMLElement, options: RangeSliderOptions
   const lower = required<HTMLInputElement>(root, '[data-hw-lower]');
   const upper = required<HTMLInputElement>(root, '[data-hw-upper]');
   const scope = createCleanup();
+  const mark = markFailedSubmission(root); scope.add(() => mark.destroy());
   const min = options.min ?? Math.max(Number(lower.min || 0), Number(upper.min || 0));
   const max = options.max ?? Math.min(Number(lower.max || 100), Number(upper.max || 100));
   let value = clampRange([lower.valueAsNumber, upper.valueAsNumber], min, max, 'lower');
@@ -110,6 +169,7 @@ export function createRating(root: HTMLElement, options: RatingOptions = {}): Ra
   const inputs = [...root.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
   if (!inputs.length) throw new Error('Hawiyah: Rating requires native radio inputs.');
   const scope = createCleanup();
+  const mark = markFailedSubmission(root); scope.add(() => mark.destroy());
   const selected = () => Number(inputs.find(input => input.checked)?.value ?? 0);
   let value = selected();
   const restore = () => inputs.forEach(input => { input.checked = Number(input.value) === value; });
@@ -138,7 +198,11 @@ export function createRating(root: HTMLElement, options: RatingOptions = {}): Ra
   return { get value() { return value; }, destroy: () => scope.destroy() };
 }
 
-export interface PinInputOptions { length?: number; onValueChange?: (value: string) => void }
+export interface PinInputOptions {
+  length?: number; onValueChange?: (value: string) => void;
+  /** The reader's change filled the last digit; `hw:change` carries `detail.complete`. Runs after the value change. */
+  onComplete?: (value: string) => void;
+}
 export type PinInputController = ValueController<string>;
 export function createPinInput(root: HTMLElement, options: PinInputOptions = {}): PinInputController {
   const input = required<HTMLInputElement>(root, '[data-hw-pin-input]');
@@ -159,8 +223,10 @@ export function createPinInput(root: HTMLElement, options: PinInputOptions = {})
   const notify = () => { if (input.value === last) return; last = input.value; emit(root, { value: last }); options.onValueChange?.(last); };
   const render = (announce = false, inputType?: string) => { input.value = normalizePinInput(input.value, length, last, inputType); presence.refresh(); slots.forEach((slot, index) => { slot.textContent = input.value[index] || ''; }); settleInvalid(); if (announce) notify(); else last = input.value; };
   scope.listen(input, 'compositionstart', () => { composing = true; });
-  scope.listen(input, 'compositionend', () => { composing = false; if (!isDisabled(input) && !input.readOnly) render(true); });
-  scope.listen(input, 'input', event => { if (!composing && !isDisabled(input) && !input.readOnly) render(true, (event as InputEvent).inputType); });
+  // The reader's own change: a reset reports the value and completes nothing.
+  const enter = (inputType?: string) => { const previous = last; render(true, inputType); if (last !== previous && last.length === length) { emit(root, { complete: last }); options.onComplete?.(last); } };
+  scope.listen(input, 'compositionend', () => { composing = false; if (!isDisabled(input) && !input.readOnly) enter(); });
+  scope.listen(input, 'input', event => { if (!composing && !isDisabled(input) && !input.readOnly) enter((event as InputEvent).inputType); });
   scope.listen(input, 'blur', () => { const size = input.value.length; incomplete = size > 0 && size < length; applyInvalid(); });
   scope.listen(input, 'invalid', () => { failed = true; applyInvalid(); });
   const reset = observeFormReset(input, () => { if (scope.destroyed) return; incomplete = false; failed = false; render(true); });
@@ -339,9 +405,28 @@ export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions
   filter(); showSelected(); return { get value() { return values(); }, destroy: () => scope.destroy() };
 }
 
+export interface FileUploadOptions {
+  /** Called with the held files after each change (also as hw:change detail {files}). */
+  onFilesChange?: (files: File[]) => void;
+}
+export interface FileUploadController { readonly files: File[]; destroy(): void }
+/** Reports the selection of an authored file input. A form reset that empties it reports [] once. */
+export function createFileUpload(root: HTMLElement, options: FileUploadOptions = {}): FileUploadController {
+  const input = required<HTMLInputElement>(root, 'input[type="file"]'), scope = createCleanup();
+  const presence = observeFieldValue(input); scope.add(() => presence.destroy());
+  const mark = markFailedSubmission(input); scope.add(() => mark.destroy());
+  const read = () => [...(input.files || [])]; let held = read();
+  const report = () => { const files = read(); if (sameValue(held, files)) return; held = files; emit(root, { files }); options.onFilesChange?.(files); };
+  scope.listen(input, 'change', report);
+  const reset = observeFormReset(input, () => { if (!scope.destroyed) report(); }); scope.add(() => reset.destroy());
+  return { get files() { return read(); }, destroy: () => scope.destroy() };
+}
+
 export interface FileDropzoneOptions {
-  maxSize?: number; onValueChange?: (files: File[]) => void;
-  /** Called once with the rejected files of a batch; the dropzone then holds no file. */
+  maxSize?: number;
+  /** Called with the held files after each change (also as hw:change detail {files}). */
+  onFilesChange?: (files: File[]) => void;
+  /** Called once with the rejected files of a batch (also as hw:change detail {reject}); the dropzone then holds no file. */
   onReject?: (files: File[]) => void;
   /** Status text after a selection (data-hw-selected-message="{count} …"). Required when [data-hw-file-status] exists. */
   getSelectedMessage?: (files: readonly File[]) => string;
@@ -350,7 +435,7 @@ export interface FileDropzoneOptions {
   /** Status when the browser cannot assign dropped files to the input (data-hw-unsupported-drop-message). Without it the status is left unchanged. */
   unsupportedDropMessage?: string;
 }
-export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptions = {}): ValueController<File[]> {
+export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptions = {}): FileUploadController {
   const input = required<HTMLInputElement>(root, '[data-hw-file-input]');
   const scope = createCleanup(); const status = root.querySelector<HTMLElement>('[data-hw-file-status]'); const initialText = status?.textContent;
   const presence = observeFieldValue(input); scope.add(() => presence.destroy());
@@ -369,17 +454,19 @@ export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptio
   if (status) requireText('FileDropzone', 'getSelectedMessage', options.getSelectedMessage ?? root.getAttribute('data-hw-selected-message'), 'a selection status is rendered');
   if (status) requireText('FileDropzone', 'unsupportedDropMessage', text(root, 'unsupportedDropMessage', options.unsupportedDropMessage), 'a selection status is rendered');
   if (restricted()) requireText('FileDropzone', 'getRejectedMessage', options.getRejectedMessage ?? root.getAttribute('data-hw-rejected-message'), 'accept or maxSize is set');
-  let rejection = false; let held = [...(input.files || [])];
+  let rejection = false; let failed = false; let held = [...(input.files || [])];
+  // A rejected batch, or a failed submission until the input is valid again or the form resets.
+  const applyInvalid = () => { if (rejection || failed) input.setAttribute('aria-invalid', 'true'); else if (authoredInvalid === null) input.removeAttribute('aria-invalid'); else input.setAttribute('aria-invalid', authoredInvalid); };
+  const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
   const restoreState = () => { if (rejection) root.setAttribute('data-state', 'error'); else if (authoredState === null) root.removeAttribute('data-state'); else root.setAttribute('data-state', authoredState); };
   const describe = (id?: string) => { const ids = [...new Set([...(authoredDescribedBy ?? '').split(/\s+/u).filter(Boolean), ...(id ? [id] : [])])]; if (ids.length) input.setAttribute('aria-describedby', ids.join(' ')); else input.removeAttribute('aria-describedby'); };
   const clearError = () => {
-    rejection = false; restoreState(); describe();
-    if (authoredInvalid === null) input.removeAttribute('aria-invalid'); else input.setAttribute('aria-invalid', authoredInvalid);
+    rejection = false; restoreState(); describe(); applyInvalid();
     createdError?.remove(); createdError = undefined;
     if (authoredError && !authoredErrorText.trim()) { authoredError.textContent = authoredErrorText; authoredError.removeAttribute('role'); }
   };
   const showError = (files: readonly File[]) => {
-    clearError(); rejection = true; restoreState(); input.setAttribute('aria-invalid', 'true');
+    clearError(); rejection = true; restoreState(); applyInvalid();
     if (authoredError && authoredErrorText.trim()) { describe(ensureId(scope, authoredError, 'file-error')); return; }
     const message = rejectedMessage(files);
     if (!requireText('FileDropzone', 'getRejectedMessage', message, restricted() ? 'accept or maxSize is set' : 'a selection was rejected')) return;
@@ -392,13 +479,14 @@ export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptio
     target.textContent = message!; target.setAttribute('role', 'alert'); describe(ensureId(scope, target, 'file-error'));
   };
   const announce = (rejectedFiles: File[]) => {
-    const value = [...(input.files || [])]; const rejected = rejectedFiles.length > 0; const changed = !sameValue(held, value); held = value;
+    const files = [...(input.files || [])]; const rejected = rejectedFiles.length > 0; const changed = !sameValue(held, files); held = files;
     if (status) {
-      const message = !rejected && value.length ? selectedMessage(value) : '';
-      status.textContent = !rejected && value.length > 0 && requireText('FileDropzone', 'getSelectedMessage', message, 'a selection status is rendered') ? message! : '';
+      const message = !rejected && files.length ? selectedMessage(files) : '';
+      status.textContent = !rejected && files.length > 0 && requireText('FileDropzone', 'getSelectedMessage', message, 'a selection status is rendered') ? message! : '';
     }
-    if (!rejected && !changed) return;
-    emit(root, { value, rejected, rejectedFiles }); if (rejected) options.onReject?.(rejectedFiles); if (changed) options.onValueChange?.(value);
+    // The rejection is reported before the emptied selection, in every adapter.
+    if (rejected) { emit(root, { reject: rejectedFiles }); options.onReject?.(rejectedFiles); }
+    if (changed) { emit(root, { files }); options.onFilesChange?.(files); }
   };
   const reject = (files: File[]) => { input.value = ''; presence.refresh(); showError(files); announce(files); };
   const blocked = () => isDisabled(input) || readOnly(root);
@@ -423,7 +511,7 @@ export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptio
   const reset = observeFormReset(input, () => {
     if (scope.destroyed) return;
     clearError(); if (status) status.textContent = '';
-    const value = [...(input.files || [])]; if (!sameValue(held, value)) { held = value; emit(root, { value, rejected: false, rejectedFiles: [] }); options.onValueChange?.(value); }
+    const files = [...(input.files || [])]; if (!sameValue(held, files)) { held = files; emit(root, { files }); options.onFilesChange?.(files); }
   });
   scope.add(() => reset.destroy());
   const authoredDisabled = input.getAttribute('aria-disabled');
@@ -431,5 +519,5 @@ export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptio
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) { const observer = new Observer(syncReadonly); observer.observe(root, { attributes: true, attributeFilter: ['data-hw-readonly', 'aria-readonly'] }); scope.add(() => observer.disconnect()); }
   syncReadonly();
-  return { get value() { return [...(input.files || [])]; }, destroy: () => scope.destroy() };
+  return { get files() { return [...(input.files || [])]; }, destroy: () => scope.destroy() };
 }

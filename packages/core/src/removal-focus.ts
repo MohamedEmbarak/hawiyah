@@ -12,9 +12,11 @@ function available(element: HTMLElement | null | undefined): element is HTMLElem
 }
 
 /** Keeps keyboard focus when a control removes its own item. Call at activation, before the item is
- * removed, and call the result once after the render that removed it: focus goes to the same control of
+ * removed, and call the result after the render that removed it: focus goes to the same control of
  * the next item, else of the previous one, else to `fallback`. Nothing happens unless focus was on the
- * control, the control is gone or unavailable, and focus was not placed elsewhere in the meantime. */
+ * control, the control is gone or unavailable, and focus was not placed elsewhere in the meantime.
+ * The result acts once. Calling it after earlier renders, while the control still has focus, is harmless:
+ * an application may remove the item only after its server has answered. */
 export function prepareRemovalFocus(container: HTMLElement, control: HTMLElement, options: RemovalFocusOptions): () => void {
   const idle = () => {};
   try {
@@ -30,10 +32,10 @@ export function prepareRemovalFocus(container: HTMLElement, control: HTMLElement
     let consumed = false;
     return () => {
       if (consumed) return;
-      consumed = true;
       try {
-        if (available(control) && container.contains(control)) return;
         const active = doc.activeElement;
+        if (available(control) && container.contains(control)) { consumed = !control.contains(active); return; }
+        consumed = true;
         if (active && active !== doc.body && active !== doc.documentElement && !item.contains(active)) return;
         for (const neighbor of neighbors) {
           if (!container.contains(neighbor)) continue;

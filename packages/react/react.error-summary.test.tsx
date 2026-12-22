@@ -99,9 +99,9 @@ it('[es-details] opens the closed details around the field before focus moves', 
   await click(links()[0]!); expect(container.querySelector('details')!.open).toBe(true); expect(openAtFocus).toBe(true); expect(document.activeElement).toBe(document.getElementById('name'));
 });
 it('[es-accordion] opens a closed accordion item through its own state and then focuses the field inside', async () => {
-  const onOpenChange = vi.fn();
-  await render(<>{ofSummary()}<Accordion items={[{ value: 'a', title: 'More', content: <input id="name" />, onOpenChange }]} /></>); expect(container.querySelector('.hw-accordion-content')!.hasAttribute('inert')).toBe(true);
-  await click(links()[0]!); await frame(); expect(onOpenChange.mock.calls).toEqual([[true]]); expect(container.querySelector('summary')!.getAttribute('aria-expanded')).toBe('true'); expect(document.activeElement).toBe(document.getElementById('name'));
+  const onExpandedChange = vi.fn();
+  await render(<>{ofSummary()}<Accordion items={[{ value: 'a', title: 'More', content: <input id="name" /> }]} onExpandedChange={onExpandedChange} /></>); expect(container.querySelector('.hw-accordion-content')!.hasAttribute('inert')).toBe(true);
+  await click(links()[0]!); await frame(); expect(onExpandedChange.mock.calls).toEqual([[['a']]]); expect(container.querySelector('summary')!.getAttribute('aria-expanded')).toBe('true'); expect(document.activeElement).toBe(document.getElementById('name'));
 });
 it('[es-link-missing] a link to a field that does not exist moves nothing and warns once', async () => {
   await render(ofSummary()); summary().focus();

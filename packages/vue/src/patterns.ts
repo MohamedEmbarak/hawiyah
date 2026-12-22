@@ -5,8 +5,8 @@ import { Badge, Card } from "./display.js";
 import { Link } from "./content.js";
 import type { DescriptionItem } from "./content.js";
 import { getFragmentHref, getPortalBranchSummary, prepareRemovalFocus, toggleOption } from "@hawiyah/core";
-import type { ConsentChoice, FeedbackValue, Option } from "@hawiyah/core";
-import { listener, listens, needText, optionalText, rootLabel, useBrandName, useFragmentLinks, useValue } from "./shared.js";
+import type { ConsentChoice, FeedbackValue, HeadingLevel, Option } from "@hawiyah/core";
+import { headingTag, listener, listens, needText, optionalText, rootLabel, useBrandName, useFragmentLinks, useValue } from "./shared.js";
 
 /** Service facts as a stacked description list; written inline so the markup does not follow DescriptionList's default variant. */
 function serviceFacts(metadata: readonly DescriptionItem[] | undefined) {
@@ -24,6 +24,8 @@ export const ServiceCard = defineComponent({
     actionLabel: String,
     category: String,
     metadata: Array as PropType<readonly DescriptionItem[]>,
+    /** Level of the title, 1 to 6. */
+    headingLevel: { type: Number as PropType<HeadingLevel>, default: 3 },
   },
   setup(props, { attrs, slots }) {
     return () =>
@@ -32,7 +34,7 @@ export const ServiceCard = defineComponent({
           slots.icon && h("div", { class: "hw-service-card-icon", "aria-hidden": "true" }, slots.icon()),
           h("div", {}, [
             props.category && h(Badge, {}, () => props.category),
-            h("h3", {}, props.title),
+            h(headingTag(props.headingLevel, 3), {}, props.title),
           ]),
         ],
         default: () => [
@@ -62,17 +64,19 @@ export const ServiceDetails = defineComponent({
     },
     /** Heading of the requirements; required when requirements has entries. */
     requirementsLabel: String,
+    /** Level of the title, 1 to 6; the requirements heading is one level below it. */
+    headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
   setup(props, { attrs, slots }) {
     return () =>
       h("article", mergeProps(attrs, { class: "hw-service-details" }), [
         h("header", {}, [
-          h("h2", {}, props.title),
+          h(headingTag(props.headingLevel, 2), {}, props.title),
           props.description && h("p", {}, props.description),
         ]),
         serviceFacts(props.metadata),
         props.requirements.length > 0 && h("section", {}, [
-          needText("ServiceDetails", "requirementsLabel", props.requirementsLabel, "requirements are given") && h("h3", {}, props.requirementsLabel),
+          needText("ServiceDetails", "requirementsLabel", props.requirementsLabel, "requirements are given") && h(headingTag(props.headingLevel, 2, 1), {}, props.requirementsLabel),
           h("ul", {}, props.requirements.map((item, index) => h("li", { key: index }, slots.requirement?.({ item, index }) ?? item))),
         ]),
         slots.default?.(),
@@ -80,12 +84,12 @@ export const ServiceDetails = defineComponent({
       ]);
   },
 });
-interface PortalNavLink {
+export interface PortalNavLink {
   label: string;
   href: string;
   current?: boolean;
 }
-export interface PortalLink extends PortalNavLink { groups?: readonly { label?: string; links: readonly PortalNavLink[] }[] }
+export interface PortalNavItem extends PortalNavLink { groups?: readonly { label?: string; links: readonly PortalNavLink[] }[] }
 export const PortalHeader = defineComponent({
   name: "HwPortalHeader",
   inheritAttrs: false,
@@ -94,7 +98,7 @@ export const PortalHeader = defineComponent({
     brandLabel: String,
     homeHref: { type: String, default: "/" },
     links: {
-      type: Array as PropType<readonly PortalLink[]>,
+      type: Array as PropType<readonly PortalNavItem[]>,
       default: () => [],
     },
     navigationLabel: { type: String, required: true },
@@ -105,6 +109,8 @@ export const PortalHeader = defineComponent({
     /** Open state of the navigation below 48rem (v-model:open); `defaultOpen` is the uncontrolled start. */
     open: { type: Boolean, default: undefined },
     defaultOpen: Boolean,
+    /** Level of the group labels in a branch of the navigation, 1 to 6. */
+    headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
   emits: { "update:open": (_value: boolean) => true },
   setup(props, { attrs, slots, emit }) {
@@ -131,7 +137,7 @@ export const PortalHeader = defineComponent({
       href: item.href, class: className,
       'aria-current': item.current ? 'page' : undefined, onClick: close,
     }, item.label);
-    function navigationItem(item: PortalLink) {
+    function navigationItem(item: PortalNavItem) {
       const groups = item.groups?.filter(group => group.links.length);
       if (!groups?.length) return h('li', { key: item.href }, link(item));
       const childCurrent = groups.some(group => group.links.some(child => child.current));
@@ -149,7 +155,7 @@ export const PortalHeader = defineComponent({
         h('div', { class: 'hw-portal-branch-panel' }, [
           link({...item, current: item.current && !childCurrent}, 'hw-link hw-portal-branch-overview'),
           ...groups.map(group => h('section', { class: 'hw-portal-branch-group' }, [
-            group.label && h('h2', group.label),
+            group.label && h(headingTag(props.headingLevel, 2), group.label),
             h('ul', group.links.map(child => h('li', { key: child.href }, link(child, 'hw-link')))),
           ])),
         ]),
@@ -214,6 +220,8 @@ export const PortalFooter = defineComponent({
     legalLinksLabel: String,
     supportLabel: String,
     externalLabel: { type: String, required: true },
+    /** Level of the headings of the link lists and of the support section, 1 to 6. */
+    headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
   setup(props, { attrs, slots }) {
     const brand = ref<HTMLElement>();
@@ -222,9 +230,9 @@ export const PortalFooter = defineComponent({
     return () => h('footer',mergeProps(attrs,{class:'hw-portal-footer'}),[
       h('div',{class:'hw-portal-footer-main'},[
         (optionalText(props.brand) || props.description || slots.brand) && h('div',{class:'hw-portal-footer-brand'},[(slots.brand || optionalText(props.brand)) && h('div',{ref:brand,class:'hw-portal-footer-brand-marks',role:optionalText(props.brandLabel)?'group':undefined,'aria-label':optionalText(props.brandLabel)},[slots.brand?.(),optionalText(props.brand) && h('strong',{},props.brand)]),props.description && h('p',{},props.description)]),
-        props.links.length > 0 && h('nav',{class:'hw-portal-footer-group','aria-label':needText('PortalFooter','navigationLabel',props.navigationLabel,'links are given')},[optionalText(props.navigationLabel) && h('h2',{},props.navigationLabel),linkList(props.links)]),
-        ...props.groups.filter(group=>group.links.length>0).map((group,index)=>h('nav',{class:'hw-portal-footer-group','aria-label':group.title,key:index},[h('h2',{},group.title),linkList(group.links)])),
-        slots.support && h('section',{class:'hw-portal-footer-support','aria-label':needText('PortalFooter','supportLabel',props.supportLabel,'support content is given')},[optionalText(props.supportLabel) && h('h2',{},props.supportLabel),h('div',{class:'hw-portal-footer-support-content'},slots.support())]),
+        props.links.length > 0 && h('nav',{class:'hw-portal-footer-group','aria-label':needText('PortalFooter','navigationLabel',props.navigationLabel,'links are given')},[optionalText(props.navigationLabel) && h(headingTag(props.headingLevel,2),{},props.navigationLabel),linkList(props.links)]),
+        ...props.groups.filter(group=>group.links.length>0).map((group,index)=>h('nav',{class:'hw-portal-footer-group','aria-label':group.title,key:index},[h(headingTag(props.headingLevel,2),{},group.title),linkList(group.links)])),
+        slots.support && h('section',{class:'hw-portal-footer-support','aria-label':needText('PortalFooter','supportLabel',props.supportLabel,'support content is given')},[optionalText(props.supportLabel) && h(headingTag(props.headingLevel,2),{},props.supportLabel),h('div',{class:'hw-portal-footer-support-content'},slots.support())]),
         slots.default && h('div',{class:'hw-portal-footer-extra'},slots.default()),
       ]),
       (props.copyright || props.legalLinks.length || slots.partners) && h('div',{class:'hw-portal-footer-bottom'},[
@@ -347,6 +355,8 @@ export const CookieConsent = defineComponent({
     policyHref: String,
     policyLabel: String,
     variant: String as PropType<"banner">,
+    /** Level of the title, 1 to 6. */
+    headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
     // The preferences action is rendered only while @preferences is bound.
     onPreferences: listener<[]>(),
   },
@@ -376,7 +386,7 @@ export const CookieConsent = defineComponent({
           hidden: !model.value.value,
         }),
         [
-          title && h("h2", { id: `${id}-title` }, title),
+          title && h(headingTag(props.headingLevel, 2), { id: `${id}-title` }, title),
           description && h("p", {}, description),
           props.policyHref && h(Link, { href: props.policyHref }, () => needText("CookieConsent", "policyLabel", props.policyLabel, "policyHref is set")),
           slots.default?.(),
@@ -418,6 +428,8 @@ export const NotificationList = defineComponent({
     unreadLabel: { type: String, required: true },
     getMarkReadLabel: Function as PropType<(item: NotificationItem) => string>,
     getDismissLabel: Function as PropType<(item: NotificationItem) => string>,
+    /** Level of the list heading, 1 to 6; the item titles are one level below it. */
+    headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
     // A listener is also a rendering input: the mark-read and dismiss actions are rendered only while @read / @dismiss is bound.
     onRead: listener<[id: string]>(), onDismiss: listener<[id: string]>(),
   },
@@ -444,22 +456,22 @@ export const NotificationList = defineComponent({
           "aria-labelledby": attrs["aria-labelledby"] ?? (heading && !optionalText(attrs["aria-label"]) ? `${id}-title` : undefined),
         }),
         [
-          heading && h("h2", { id: `${id}-title` }, heading),
+          heading && h(headingTag(props.headingLevel, 2), { id: `${id}-title` }, heading),
           props.items.length
             ? h(
                 "ul",
                 {},
-                props.items.map((item) => {
+                props.items.map((item, index) => {
                   const markRead = !item.read && listens(props.onRead) ? itemLabel("getMarkReadLabel", item, "a read listener is bound") : undefined;
                   return h(
                     "li",
                     { key: item.id, "data-state": item.read ? "read" : "unread" },
                     [
-                      h("h3", {}, item.href ? h(Link, { href: item.href }, () => item.title) : item.title),
+                      h(headingTag(props.headingLevel, 2, 1), {}, item.href ? h(Link, { href: item.href }, () => item.title) : item.title),
                       !item.read && unread && h(Badge, { tone: "info" }, () => unread),
                       item.description && h("p", {}, item.description),
                       item.dateLabel && h("time", { datetime: item.dateTime }, item.dateLabel),
-                      slots[item.id]?.({ item }),
+                      slots.item?.({ item, index }),
                       markRead &&
                         h(
                           Button,

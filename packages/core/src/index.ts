@@ -308,12 +308,16 @@ export function restoreFocusAfterClose(dialog: HTMLElement, element: HTMLElement
 }
 export { observeFieldValue } from './field-value.js';
 export { observeReadonlyChoice } from './readonly-choice.js';
+export { observeFailedSubmission } from './failed-submission.js';
+export type { FailedSubmissionObserver } from './failed-submission.js';
 export { observeFormReset, sameValue } from './form-reset.js';
 export type { FormResetObserver } from './form-reset.js';
 export type { FieldValueElement, FieldValueObserver } from './field-value.js';
 
 export * from './site-verification.js';
 export { normalizeRatingMax, normalizeRatingValue } from './rating.js';
+export { isNumberStepLimit, stepNumberInput } from './number-step.js';
+export type { NumberStepRules } from './number-step.js';
 export { getPaginationItems, normalizePaginationTotal, normalizePaginationPage } from './pagination.js';
 export type { PaginationItem } from './pagination.js';
 export { observeTabOverflow, getTabOverflowIndices } from './tab-overflow.js';
@@ -326,12 +330,14 @@ export { prepareToastDismissFocus } from './toast-focus.js';
 export { prepareRemovalFocus } from './removal-focus.js';
 export type { RemovalFocusOptions } from './removal-focus.js';
 export { getPortalBranchSummary } from './portal-branch.js';
+export { normalizeHeadingLevel } from './heading.js';
+export type { HeadingLevel } from './heading.js';
 export { hasText, requireText, resetTextWarnings, formatTextTemplate, warnInDevelopment } from './text.js';
 export { getFragmentHref, getFragmentId, bindFragmentLink } from './fragment-link.js';
 export type { FragmentLink, FragmentLinkOptions } from './fragment-link.js';
 
-export { fileUploadProgress } from './file-upload-state.js';
-export type { FileUploadItem, FileUploadLabels } from './file-upload-state.js';
+export { createFileUploadAnnouncer, fileUploadProgress } from './file-upload-state.js';
+export type { FileUploadItem, FileUploadStatus } from './file-upload-state.js';
 export { evaluateFileSelection, matchesFileAccept, isFileDrag } from './file-selection.js';
 export type { FileSelectionRules, FileRejectionReason, FileSelectionResult } from './file-selection.js';
 

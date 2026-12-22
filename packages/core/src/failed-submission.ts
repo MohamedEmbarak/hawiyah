@@ -1,0 +1,35 @@
+import { observeFormReset } from './form-reset.js';
+
+export interface FailedSubmissionObserver { refresh(): void; destroy(): void }
+
+const controls = 'input, select, textarea';
+
+/** Follows the failed submission of `control`, a native control or the element that groups several
+ * (CONTRACT.md "Validation state"). `report(true)` runs when a native `invalid` event fires, and
+ * `report(false)` when every enabled native control is valid after a value change, and after a form reset.
+ * A state that does not change can be reported again. Call `refresh` after a change that fires no event. */
+export function observeFailedSubmission(control: Element, report: (failed: boolean) => void): FailedSubmissionObserver {
+  const doc = control.ownerDocument;
+  const origin = typeof control.getRootNode === 'function' ? control.getRootNode() : doc;
+  if (!doc || typeof origin?.addEventListener !== 'function') return { refresh() {}, destroy() {} };
+  const natives = () => (control.matches(controls) ? [control] : Array.from(control.querySelectorAll(controls))) as HTMLInputElement[];
+  // A disabled control is not validated, whatever its validity still says.
+  const refresh = () => { if (natives().every(native => native.matches(':disabled') || native.validity?.valid !== false)) report(false); };
+  const failed = () => report(true);
+  // A radio becomes valid when another member of its group is chosen, and only that member fires the event.
+  const peer = (target: HTMLInputElement) => target.type === 'radio' && natives().some(native => native.type === 'radio' && native.name === target.name && native.form === target.form);
+  const changed = (event: Event) => {
+    const target = event.target as Node;
+    if (control.contains(target) || peer(target as HTMLInputElement)) refresh();
+  };
+  // The root is heard last: the listeners of the application and of a framework have set the value and the custom validity.
+  const targets: EventTarget[] = origin.nodeType !== 9 && !(origin.nodeType === 11 && 'host' in origin) ? [origin, doc] : [origin];
+  control.addEventListener('invalid', failed, true);
+  for (const target of targets) { target.addEventListener('input', changed); target.addEventListener('change', changed); }
+  const resets = observeFormReset(control, () => report(false));
+  return { refresh, destroy() {
+    control.removeEventListener('invalid', failed, true);
+    for (const target of targets) { target.removeEventListener('input', changed); target.removeEventListener('change', changed); }
+    resets.destroy();
+  } };
+}

@@ -71,3 +71,16 @@ describe('prepareRemovalFocus', () => {
     expect(document.activeElement).toBe(b);
   });
 });
+
+describe('prepareRemovalFocus over several renders', () => {
+  it('[REMOVAL-FOCUS-06] waits while the control keeps its focus, and gives up once focus has left it', () => {
+    const { root, item, remove, options } = list();
+    remove(0).focus();
+    const late = prepareRemovalFocus(root, remove(0), options); late(); late();
+    item(0).remove(); late();
+    expect(document.activeElement).toBe(remove(1));
+    const left = prepareRemovalFocus(root, remove(1), options); document.getElementById('elsewhere')!.focus(); left();
+    document.getElementById('elsewhere')!.blur(); item(1).remove(); left();
+    expect(document.activeElement).toBe(document.body);
+  });
+});

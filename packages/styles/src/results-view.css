@@ -36,8 +36,6 @@
 .hw-results-control > .hw-field > .hw-select { inline-size: auto; min-inline-size: 0; max-inline-size: 100%; }
 .hw-results > .hw-alert > .hw-alert-content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hw-space-3); }
 .hw-results > .hw-alert > .hw-alert-content > p { min-inline-size: 0; overflow-wrap: anywhere; }
-/* .hw-empty styles h2 and h3; here the heading may be deeper. */
-.hw-results > .hw-empty > :is(h2, h3, h4, h5, h6) { max-inline-size: 34rem; margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); }
 .hw-results-content { min-inline-size: 0; }
 /* Angular renders these regions always, without whitespace. */
 .hw-results-controls:empty, .hw-results-pagination:empty { display: none; }

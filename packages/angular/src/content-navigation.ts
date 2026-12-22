@@ -1,7 +1,8 @@
 import {booleanAttribute, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, Output, ViewChild, inject} from '@angular/core';
 import {NgTemplateOutlet} from '@angular/common';
-import {observeContentNavigation} from '@hawiyah/core';
-import type {ContentNavigationItem} from '@hawiyah/core';
+import {normalizeHeadingLevel, observeContentNavigation} from '@hawiyah/core';
+import type {ContentNavigationItem, HeadingLevel} from '@hawiyah/core';
+import {headingTemplate} from './heading-template';
 import {injectIsBrowser} from './platform';
 import {bindAngularFragmentLinks} from './fragment-links';
 import {HwTexts} from './text';
@@ -10,7 +11,7 @@ import {HwNamedRoot} from './root-name';
 export type {ContentNavigationItem} from '@hawiyah/core';
 @Component({selector: 'hw-content-navigation', standalone: true, imports: [NgTemplateOutlet], template: `
 <nav #navigation class="hw-content-nav" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-sticky]="sticky || null">
-  @if (showHeading && label) {<h2 class="hw-content-nav-heading">{{ label }}</h2>}
+  @if (showHeading && label) {${headingTemplate('titleLevel', '{{ label }}', ' class="hw-content-nav-heading"')}}
   <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{items: items, nested: false}" />
 </nav>
 <ng-template #list let-entries="items" let-nested="nested"><ul [class]="nested ? 'hw-content-nav-sublist' : 'hw-content-nav-list'">
@@ -25,6 +26,9 @@ export class HwContentNavigationComponent extends HwNamedRoot {
   /** Also write the reached section to the address bar with history.replaceState. Off by default, so hash-routed applications keep their route. */
   @Input({transform: booleanAttribute}) updateHash = false;
   @Input({transform: booleanAttribute}) showHeading = true;
+  /** Level of the heading, 1 to 6. */
+  @Input() headingLevel: HeadingLevel = 2;
+  protected get titleLevel() {return normalizeHeadingLevel(this.headingLevel, 2);}
   @Input({transform: booleanAttribute}) sticky = false;
   @Input() scrollRoot: HTMLElement | null = null;
   @Input() offset = 80;

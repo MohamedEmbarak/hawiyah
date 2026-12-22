@@ -1,9 +1,9 @@
-import { cloneElement, useEffect, useId, useRef, useState } from 'react';
-import type { ButtonHTMLAttributes, ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode } from 'react';
+import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import type { ButtonHTMLAttributes, ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, RefObject } from 'react';
 import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getDirection, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocusAfterClose, transitionCombobox } from '@hawiyah/core';
-import type { ComboboxEvent, Option, Orientation } from '@hawiyah/core';
-import { assignRef, cx, Field, rootLabel, text, useControllable, useFieldControl, useFieldValueRef, validity } from './shared.js';
-import type { FieldDecoration, RootName } from './shared.js';
+import type { ComboboxEvent, HeadingLevel, Option, Orientation } from '@hawiyah/core';
+import { assignRef, cx, Field, headingTag, rootLabel, text, useControllable, useControlRef, useFieldControl, useFieldValueRef, validity } from './shared.js';
+import type { FieldAppearance, FieldDecoration, RootName } from './shared.js';
 import { Button } from './forms.js';
 import { useFormReset } from './expanded-shared.js';
 
@@ -102,8 +102,37 @@ export interface DialogProps extends Omit<ComponentPropsWithRef<'dialog'>, 'open
   closeOnBackdrop?: boolean;
   /** Name of the header close button, which is always rendered. */
   closeLabel: string;
+  /** Level of the title, 1 to 6 (default 2). */
+  headingLevel?: HeadingLevel;
+  /** The element inside the dialog that takes focus on every opening. It wins over `autoFocus` on a control of the
+   * content; without either, the browser focuses the first control, which is the close button. */
+  initialFocus?: RefObject<HTMLElement | null>;
 }
-export function Dialog({ open: controlled, defaultOpen = false, onOpenChange, title, description, trigger, children, footer, closeOnBackdrop = true, closeLabel, ref, className, onCancel, onClose, onClick, onPointerDown, onPointerCancel, ...props }: DialogProps) {
+/** React answers `autoFocus` with a call to `focus()` when the control mounts, which has no effect inside a closed
+ * dialog, and writes no autofocus attribute that the browser could follow later. `watch` notes that call: it runs in the
+ * ref of the dialog's first child, before the content after it mounts, and the layout effect ends it in the same commit. */
+function useAutoFocus() {
+  const target = useRef<HTMLElement | null>(null); const known = useRef(new WeakSet<Element>()); const watched = useRef<HTMLElement[]>([]);
+  useLayoutEffect(() => { for (const control of watched.current.splice(0)) delete (control as Partial<HTMLElement>).focus; });
+  const watch = (dialog: HTMLElement | null | undefined) => {
+    if (!dialog || dialog.hasAttribute('open')) return;
+    for (const control of dialog.querySelectorAll<HTMLElement>('button, input, select, textarea')) {
+      if (known.current.has(control)) continue;
+      known.current.add(control); watched.current.push(control);
+      control.focus = () => { target.current = control; };
+    }
+  };
+  return { target, watch };
+}
+/** The attribute makes the browser choose `target` in its own focusing steps, so focus does not visit the close button first. */
+function showModal(dialog: HTMLDialogElement, target: HTMLElement | null | undefined) {
+  const inside = target && dialog.contains(target) ? target : undefined; const mark = inside && !inside.hasAttribute('autofocus');
+  if (mark) inside.setAttribute('autofocus', '');
+  try { dialog.showModal(); } finally { if (mark) inside.removeAttribute('autofocus'); }
+  if (inside && dialog.ownerDocument.activeElement !== inside) inside.focus();
+}
+export function Dialog({ open: controlled, defaultOpen = false, onOpenChange, title, description, trigger, children, footer, closeOnBackdrop = true, closeLabel, headingLevel, initialFocus, ref, className, onCancel, onClose, onClick, onPointerDown, onPointerCancel, ...props }: DialogProps) {
+  const Heading = headingTag(headingLevel, 2);
   const id = useId();
   const [open, setOpen] = useControllable(controlled, defaultOpen, onOpenChange);
   const [nativeCloseVersion, setNativeCloseVersion] = useState(0);
@@ -112,6 +141,7 @@ export function Dialog({ open: controlled, defaultOpen = false, onOpenChange, ti
   // The activated trigger. Safari does not focus a button that is clicked, so the browser has nothing to return to.
   const opener = useRef<HTMLElement | null>(null);
   const backdropStarted = useRef(false);
+  const autoFocus = useAutoFocus();
   const returnFocus = (node: HTMLDialogElement) => {
     restoreFocusAfterClose(node, opener.current ?? previousFocus.current, previousFocus.current);
     opener.current = null;
@@ -123,7 +153,7 @@ export function Dialog({ open: controlled, defaultOpen = false, onOpenChange, ti
     if (open && !node.open) {
       backdropStarted.current = false;
       previousFocus.current = node.ownerDocument.activeElement as HTMLElement | null;
-      node.showModal();
+      showModal(node, initialFocus?.current ?? autoFocus.target.current);
     } else if (!open && node.open) {
       backdropStarted.current = false;
       node.close();
@@ -168,14 +198,14 @@ export function Dialog({ open: controlled, defaultOpen = false, onOpenChange, ti
         const bounds = event.currentTarget.getBoundingClientRect();
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) close();
       }}>
-      <header className="hw-dialog-header"><h2 id={`${id}-title`}>{title}</h2><Button variant="ghost" aria-label={text('Dialog', 'closeLabel', closeLabel)} onClick={close}><span className="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true" /></Button></header>
+      <header className="hw-dialog-header" ref={header => autoFocus.watch(header?.parentElement)}><Heading id={`${id}-title`}>{title}</Heading><Button variant="ghost" aria-label={text('Dialog', 'closeLabel', closeLabel)} onClick={close}><span className="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true" /></Button></header>
       <div className="hw-dialog-body">{description && <p id={`${id}-description`}>{description}</p>}{typeof children === 'function' ? children(context) : children}</div>
       {footer && <footer className="hw-dialog-footer">{typeof footer === 'function' ? footer(context) : footer}</footer>}
     </dialog>
   </>;
 }
 
-interface ComboboxBaseProps extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'onChange' | 'type' | 'children' | 'required'>, FieldDecoration {
+interface ComboboxBaseProps extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'onChange' | 'type' | 'size' | 'children' | 'required'>, FieldDecoration, FieldAppearance {
   options: readonly Option[];
   value?: string;
   defaultValue?: string;
@@ -192,16 +222,15 @@ interface ComboboxBaseProps extends Omit<ComponentPropsWithRef<'input'>, 'value'
 }
 /** `requiredMessage` is the custom validity message of a required combobox without a selected option. */
 export type ComboboxProps = ComboboxBaseProps & ({ required?: false; requiredMessage?: string } | { required?: boolean; requiredMessage: string });
-function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQueryChange, open: controlledOpen, defaultOpen = false, onOpenChange, emptyMessage, getResultsMessage, requiredMessage, className, ref, onKeyDown, onFocus, onBlur, onClick, onInvalid, name, form, disabled, ...props }: Omit<ComboboxProps, keyof FieldDecoration>) {
+function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQueryChange, open: controlledOpen, defaultOpen = false, onOpenChange, emptyMessage, getResultsMessage, requiredMessage, className, ref, onKeyDown, onFocus, onBlur, onClick, name, form, disabled, size = 'md', variant = 'outline', ...props }: Omit<ComboboxProps, keyof FieldDecoration>) {
   const copy = { empty: text('Combobox', 'emptyMessage', emptyMessage), results: text('Combobox', 'getResultsMessage', getResultsMessage) };
-  const field = useFieldControl(props);
+  const [input, assign] = useControlRef(ref);
+  const field = useFieldControl(props, input);
   const requiredText = field.required ? text('Combobox', 'requiredMessage', requiredMessage, 'required is set') : undefined;
   const [state, setState] = useState(() => ({ ...createComboboxState(options, value ?? defaultValue), open: controlledOpen ?? defaultOpen }));
-  const input = useRef<HTMLInputElement | null>(null);
   const list = useRef<HTMLUListElement | null>(null);
-  const presenceRef = useFieldValueRef((node: HTMLInputElement | null) => { input.current = node; assignRef(ref, node); });
+  const presenceRef = useFieldValueRef(assign);
   const [ancestorDisabled, setAncestorDisabled] = useState(false);
-  const [failed, setFailed] = useState(false);
   const blocked = () => disabled || props.readOnly || !!(input.current && isDisabled(input.current));
   const requestedValue = value ?? state.value;
   const selected = options.some(option => option.value === requestedValue && !option.disabled) ? requestedValue : '';
@@ -248,11 +277,9 @@ function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQ
     setState(current => current.value === selected && current.query === previousLabel
       ? { ...current, query: nextLabel, activeIndex: -1 } : current);
   }, [options, selected]);
-  useEffect(() => {
-    const element = input.current;
-    if (!element) return;
-    element.setCustomValidity(validity('Combobox', 'requiredMessage', Boolean(field.required && !selected), requiredMessage));
-    if (element.validity.valid) setFailed(false);
+  // A layout effect: useFieldControl reads the validity in an effect of the same render.
+  useLayoutEffect(() => {
+    input.current?.setCustomValidity(validity('Combobox', 'requiredMessage', Boolean(field.required && !selected), requiredMessage));
   }, [field.required, selected, requiredMessage]);
   useFormReset(input, () => {
     const target = defaultValue;
@@ -260,7 +287,6 @@ function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQ
     // Controlled: rebuilt from the prop, so the text and the hidden input show the application's value.
     setState({ ...createComboboxState(latestOptions.current, value ?? target) });
     if (open) onOpenChange?.(false);
-    setFailed(false);
   });
   useEffect(() => {
     if (open && state.activeIndex >= 0) input.current?.ownerDocument.getElementById(`${field.id}-option-${state.activeIndex}`)?.scrollIntoView?.({ block: 'nearest' });
@@ -278,7 +304,7 @@ function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQ
     if (next.open !== open) onOpenChange?.(next.open);
   }
   return <div className="hw-combobox" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) dispatch({ type: 'close' }); }}>
-    <input {...props} {...field} aria-invalid={field['aria-invalid'] ?? (failed || undefined)} onInvalid={event => { onInvalid?.(event); setFailed(true); }} ref={presenceRef} form={form} disabled={disabled} className={cx('hw-input', className)} type="text" role="combobox" autoComplete="off" aria-autocomplete="list" aria-readonly={props.readOnly || undefined} aria-expanded={open} aria-controls={listId} aria-activedescendant={open && active && !active.disabled ? `${field.id}-option-${state.activeIndex}` : undefined}
+    <input {...props} {...field} ref={presenceRef} form={form} disabled={disabled} className={cx('hw-input', className)} data-size={size} data-variant={variant} type="text" role="combobox" autoComplete="off" aria-autocomplete="list" aria-readonly={props.readOnly || undefined} aria-expanded={open} aria-controls={listId} aria-activedescendant={open && active && !active.disabled ? `${field.id}-option-${state.activeIndex}` : undefined}
       value={query} onChange={event => { if (blocked()) { event.currentTarget.value = query; return; } dispatch({ type: 'input', query: event.currentTarget.value }); onQueryChange?.(event.currentTarget.value); }}
       onFocus={event => { onFocus?.(event); if (!event.defaultPrevented && !refocusing.current) dispatch({ type: 'open' }); }} onBlur={onBlur}
       onClick={event => { onClick?.(event); if (!event.defaultPrevented && !open) dispatch({ type: 'open' }); }}

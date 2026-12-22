@@ -181,8 +181,8 @@ describe('hw-breadcrumb', () => {
 });
 
 describe('hw-page-header', () => {
-  it('[PAGE-HEADER-01][layout-3] level chooses the heading element; out-of-range and fractional levels are clamped', () => {
-    const { root, update } = page(`<hw-page-header title="Services" /><hw-page-header title="Embedded" [level]="level" />`, { level: 2 as number });
+  it('[PAGE-HEADER-01][layout-3] headingLevel chooses the heading element; out-of-range and fractional levels are clamped', () => {
+    const { root, update } = page(`<hw-page-header title="Services" /><hw-page-header title="Embedded" [headingLevel]="level" />`, { level: 2 as number });
     const [first, second] = [...root.querySelectorAll('hw-page-header')];
     const heading = (host: Element) => host.querySelector('header.hw-page-header > .hw-page-header-main > div > :is(h1, h2, h3, h4, h5, h6)')!;
     expect(heading(first!).localName).toBe('h1'); expect(heading(second!).localName).toBe('h2'); expect(heading(second!).textContent).toBe('Embedded'); expect(second!.querySelector('h1')).toBeNull();

@@ -14,7 +14,7 @@ function optionalNumber(value: number | string | null | undefined): number | und
  * only while `status` is "empty". The application fetches, sorts and counts. Regions besides the content:
  * [hwResultsToolbar] (controls after the two selects), [hwResultsEmpty] (replaces the default empty message) and
  * [hwResultsPagination]. The host is a wrapper: aria-label, aria-labelledby and aria-describedby reach the section. */
-@Component({selector: 'hw-results-view', standalone: true, imports: [HwSelectComponent], host: {...forwardedAriaHost, '[attr.title]': 'null'}, template: `<section class="hw-results" [attr.data-status]="status" [attr.aria-label]="ariaLabel || null" [attr.aria-labelledby]="ariaLabelledby || (ariaLabel || !heading ? null : id + '-title')" [attr.aria-describedby]="ariaDescribedby || null"><div class="hw-results-header hw-toolbar">@if (heading; as text) {@switch (level) {@case (1) {<h1 class="hw-results-title" [id]="id + '-title'" tabindex="-1">{{ text }}</h1>}@case (3) {<h3 class="hw-results-title" [id]="id + '-title'" tabindex="-1">{{ text }}</h3>}@case (4) {<h4 class="hw-results-title" [id]="id + '-title'" tabindex="-1">{{ text }}</h4>}@case (5) {<h5 class="hw-results-title" [id]="id + '-title'" tabindex="-1">{{ text }}</h5>}@case (6) {<h6 class="hw-results-title" [id]="id + '-title'" tabindex="-1">{{ text }}</h6>}@default {<h2 class="hw-results-title" [id]="id + '-title'" tabindex="-1">{{ text }}</h2>}}}<p class="hw-results-status" role="status">{{ message }}</p><div class="hw-results-controls">@if (sortName; as name) {<hw-select class="hw-results-control" [controlId]="id + '-sort'" [label]="name" [options]="sortOptions" [value]="shownSort" (valueChange)="setSort($event)" />}@if (pageSizeName; as name) {<hw-select class="hw-results-control" [controlId]="id + '-page-size'" [label]="name" [options]="pageSizes" [value]="shownPageSize" (valueChange)="setPageSize($event)" />}<ng-content select="[hwResultsToolbar]" /></div></div>@if (status === 'error') {<div class="hw-alert" data-tone="danger" role="alert"><div class="hw-alert-content"><p>{{ texts.need('errorMessage', errorMessage, 'status is "error"') }}</p>@if (hasRetryListener()) {<button type="button" class="hw-button" data-variant="secondary" data-size="md" (click)="requestRetry($event)">{{ texts.need('retryLabel', retryLabel, 'a (retry) listener is bound') }}</button>}</div></div>}@if (status === 'empty') {<ng-content select="[hwResultsEmpty]"><div class="hw-empty">@if (emptyHeading; as text) {@switch (level) {@case (1) {<h2>{{ text }}</h2>}@case (3) {<h4>{{ text }}</h4>}@case (4) {<h5>{{ text }}</h5>}@case (5) {<h6>{{ text }}</h6>}@case (6) {<h6>{{ text }}</h6>}@default {<h3>{{ text }}</h3>}}}@if (emptyDescription) {<p>{{ emptyDescription }}</p>}</div></ng-content>}<div class="hw-results-content" [attr.aria-busy]="status === 'loading' ? 'true' : null" [attr.hidden]="status === 'empty' ? '' : null"><ng-content /></div><div class="hw-results-pagination"><ng-content select="[hwResultsPagination]" /></div></section>`})
+@Component({selector: 'hw-results-view', standalone: true, imports: [HwSelectComponent], host: {...forwardedAriaHost, '[attr.title]': 'null'}, template: `<section class="hw-results" [attr.data-status]="status" [attr.aria-label]="ariaLabel || null" [attr.aria-labelledby]="ariaLabelledby || (ariaLabel || !heading ? null : id + '-title')" [attr.aria-describedby]="ariaDescribedby || null"><div class="hw-results-header hw-toolbar">@if (heading; as text) {@switch (level) {@case (1) {<h1 class="hw-results-title" [id]="id + '-title'" tabindex="-1">{{ text }}</h1>}@case (3) {<h3 class="hw-results-title" [id]="id + '-title'" tabindex="-1">{{ text }}</h3>}@case (4) {<h4 class="hw-results-title" [id]="id + '-title'" tabindex="-1">{{ text }}</h4>}@case (5) {<h5 class="hw-results-title" [id]="id + '-title'" tabindex="-1">{{ text }}</h5>}@case (6) {<h6 class="hw-results-title" [id]="id + '-title'" tabindex="-1">{{ text }}</h6>}@default {<h2 class="hw-results-title" [id]="id + '-title'" tabindex="-1">{{ text }}</h2>}}}<p class="hw-results-status" role="status">{{ message }}</p><div class="hw-results-controls">@if (sortName; as name) {<hw-select class="hw-results-control" [controlId]="id + '-sort'" [label]="name" [options]="sortOptions" [value]="shownSort" (valueChange)="setSort($event)" />}@if (pageSizeName; as name) {<hw-select class="hw-results-control" [controlId]="id + '-page-size'" [label]="name" [options]="pageSizes" [value]="shownPageSize" (valueChange)="setPageSize($event)" />}<ng-content select="[hwResultsToolbar]" /></div></div>@if (status === 'error') {<div class="hw-alert" data-tone="danger" role="alert"><div class="hw-alert-content"><p>{{ texts.need('errorMessage', errorMessage, 'status is "error"') }}</p>@if (hasRetryListener()) {<button type="button" class="hw-button" data-variant="secondary" data-size="md" (click)="requestRetry($event)">{{ texts.need('retryLabel', retryLabel, 'a (retried) listener is bound') }}</button>}</div></div>}@if (status === 'empty') {<ng-content select="[hwResultsEmpty]"><div class="hw-empty">@if (emptyHeading; as text) {@switch (level) {@case (1) {<h2>{{ text }}</h2>}@case (3) {<h4>{{ text }}</h4>}@case (4) {<h5>{{ text }}</h5>}@case (5) {<h6>{{ text }}</h6>}@case (6) {<h6>{{ text }}</h6>}@default {<h3>{{ text }}</h3>}}}@if (emptyDescription) {<p>{{ emptyDescription }}</p>}</div></ng-content>}<div class="hw-results-content" [attr.aria-busy]="status === 'loading' ? 'true' : null" [attr.hidden]="status === 'empty' ? '' : null"><ng-content /></div><div class="hw-results-pagination"><ng-content select="[hwResultsPagination]" /></div></section>`})
 export class HwResultsViewComponent {
   @Input({alias: 'aria-label'}) ariaLabel: string | null = null;
   @Input({alias: 'aria-labelledby'}) ariaLabelledby: string | null = null;
@@ -33,7 +33,7 @@ export class HwResultsViewComponent {
   @Input() emptyDescription = '';
   /** Text of the alert while `status` is "error". Required then. */
   @Input() errorMessage = '';
-  /** Text of the button rendered in the alert while a (retry) listener is bound. Required then. */
+  /** Text of the button rendered in the alert while a (retried) listener is bound. Required then. */
   @Input() retryLabel = '';
   /** Visible label of the sort select, which is rendered when `sortOptions` has entries. */
   @Input() sortLabel = '';
@@ -49,13 +49,13 @@ export class HwResultsViewComponent {
   @Input({transform: optionalNumber}) pageSize?: number;
   @Output() readonly pageSizeChange = new EventEmitter<number>();
   protected readonly hasRetryListener = signal(false);
-  @Output() readonly retry: EventEmitter<void> = new HwObservedEmitter<void>(observed => this.hasRetryListener.set(observed));
+  @Output() readonly retried: EventEmitter<void> = new HwObservedEmitter<void>(observed => this.hasRetryListener.set(observed));
   protected readonly texts = new HwTexts('hw-results-view');
   protected readonly id = injectId('hw-results');
   protected pageSizes: readonly Option[] = [];
   private sizes: readonly number[] = [];
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
-  private retried?: () => void;
+  private afterRetry?: () => void;
 
   /** Focuses the heading: call it after a page change. */
   focus(options?: FocusOptions): void { this.titleElement?.focus(options); }
@@ -79,8 +79,8 @@ export class HwResultsViewComponent {
   // A retry usually leads to "loading", which removes the button that has focus.
   protected requestRetry(event: Event): void {
     const button = event.currentTarget as HTMLElement;
-    this.retried = prepareRemovalFocus(button.closest<HTMLElement>('.hw-results')!, button, {item: ':scope > .hw-alert', control: 'button', fallback: this.titleElement});
-    this.retry.emit();
+    this.afterRetry = prepareRemovalFocus(button.closest<HTMLElement>('.hw-results')!, button, {item: ':scope > .hw-alert', control: 'button', fallback: this.titleElement});
+    this.retried.emit();
   }
-  ngAfterViewChecked(): void { const retried = this.retried; if (retried && this.status !== 'error') { this.retried = undefined; retried(); } }
+  ngAfterViewChecked(): void { const retried = this.afterRetry; if (retried && this.status !== 'error') { this.afterRetry = undefined; retried(); } }
 }

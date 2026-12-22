@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { getStepProgressState } from '@hawiyah/core';
 import { forwardedAriaHost } from './host-attributes';
-import { HwStepperComponent, type HwStep } from './navigation';
+import { HwStepperComponent, type HwStepItem } from './navigation';
 import { HwNamedRoot } from './root-name';
 import { HwTexts } from './text';
 
@@ -15,7 +15,7 @@ import { HwTexts } from './text';
 })
 export class HwStepProgressComponent extends HwNamedRoot {
   protected readonly texts = new HwTexts('hw-step-progress');
-  @Input({ required: true }) items: readonly HwStep[] = [];
+  @Input({ required: true }) items: readonly HwStepItem[] = [];
   /** Value of the current step. */
   @Input() current?: string;
   /** Overrides current. -1 means not started; items.length means complete. */
@@ -25,7 +25,7 @@ export class HwStepProgressComponent extends HwNamedRoot {
   /** Visible text of the place in the sequence. `position` is 0 before the first step and `total` once all are complete. */
   @Input({ required: true }) getProgressLabel!: (position: number, total: number) => string;
   /** Text for the step after the current one. Not rendered on the last step. */
-  @Input() getNextLabel?: (item: HwStep) => string;
+  @Input() getNextLabel?: (item: HwStepItem) => string;
   /** Prints the two numbers inside the decorative ring, for example with the digits of the page; as given without it. */
   @Input() formatValue?: (value: number) => string;
   /** responsive shows the list from 60rem and the radial view below it; radial and list show one view at every width. */

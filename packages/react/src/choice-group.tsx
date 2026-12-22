@@ -29,13 +29,13 @@ interface ChoiceGroupState {
 /** The one fieldset of RadioGroup and CheckboxGroup. Internal: not exported from index.ts. */
 export function ChoiceGroup({ component, type, selected, choose, restore, message, ...props }: ChoiceGroupProps & ChoiceGroupState) {
   const { options, label, labelHidden = false, orientation = 'vertical', hint, error, name, form, required, readOnly, disabled, className, ref, ...native } = props;
-  const field = useFieldControl({ ...native, required });
+  const group = useRef<HTMLFieldSetElement | null>(null);
+  const field = useFieldControl({ ...native, required }, group);
   const generated = `hw-${useId()}`;
   // Inside a Field the group takes its id; the ids of the Field's own hint and error stay with the Field.
   const decorationId = useFieldId() === undefined ? field.id : generated;
   const labelledBy = hasText(label) ? native['aria-labelledby'] : field['aria-labelledby'];
   const legend = hasText(native['aria-label']) || hasText(labelledBy) ? label : text(component, 'label', label);
-  const group = useRef<HTMLFieldSetElement | null>(null);
   const [failed, setFailed] = useState(false);
   const inputs = () => Array.from(group.current?.querySelectorAll<HTMLInputElement>(`input[type="${type}"]`) ?? []);
   const inputName = type === 'radio' ? name || field.id : name || undefined;

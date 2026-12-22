@@ -89,10 +89,11 @@ not write an asterisk into `label`.
 
 **Validation state.** `aria-invalid="true"` is set exactly when the application
 passes a non-empty `error`, passes `aria-invalid`, a submission failed on the
-control (its `invalid` event fired; cleared when the value becomes valid or the
-form resets: Combobox, TagInput, MultiSelect on the fieldset and the filter input,
-PinInput, required ToggleGroup), or the component rejected a committed
+control (its `invalid` event fired; cleared when the value becomes valid, through
+the reader or the application, or the form resets), or the component rejected a committed
 value itself (an incomplete PinInput code left on blur, a FileDropzone rejection).
+This holds for every form control; on a group (RangeSlider, Rating, MultiSelect,
+ToggleGroup) the fieldset carries the attribute, on MultiSelect the filter input too.
 A required control that is still empty before any submission is not marked, and a
 missing message text never changes the state. The `invalid` event is not
 default-prevented, so the browser still focuses the control and shows its message.
@@ -201,19 +202,22 @@ Migration from 0.2, feedback, content and service patterns:
 
 ## Catalog
 
+A component that prints a heading takes `headingLevel`, 1 to 6; the default is in the
+tables, and the look does not change with the level.
+
 | Component | Composition and important props |
 | --- | --- |
 | `Button` | Native button; `variant="primary\|secondary\|ghost\|danger"`, `size="sm\|md\|lg"`, `loading` disables and sets busy. |
 | `Field` | `label`, `hint`, `error`, `required`, `controlId`; wrap one form control as children. |
-| `TextField` | Native input attributes plus `label`, `hint`, `error`; supports text/email/date/number/etc. |
-| `Textarea` | Native textarea plus label/hint/error. |
-| `Select` | Native select plus label/hint/error; `options: Option[]` or native option/optgroup children. Native `multiple` is supported. |
+| `TextField` | Native input attributes plus `label`, `hint`, `error`; `size` (`sm`, `md`, `lg`; default `md`) and `variant` (`outline`, `filled`; default `outline`), written as `data-size` and `data-variant` (the native `size` attribute is not offered); supports text/email/date/number/etc. |
+| `Textarea` | Native textarea plus label/hint/error, `size` and `variant` as for `TextField`. |
+| `Select` | Native select plus label/hint/error, `size` and `variant` as for `TextField`; `options: Option[]` or native option/optgroup children. Native `multiple` is supported. |
 | `Checkbox` | Native checkbox plus label/hint/error and `indeterminate`. |
 | `Radio` | Native radio plus label/hint/error; supply a shared `name` for a native group. |
 | `Switch` | Native checkbox with `role="switch"`, label/hint/error. |
 | `Tabs` | `items: {value,label,content,disabled?}[]`; the tab list is named by `label`, or by an `aria-label` / `aria-labelledby` prop, which is written on the tab list and not on `div.hw-tabs` (one of them is required; a missing name warns in development), `value`/`defaultValue`, `onValueChange`, `orientation`, `activationMode`, `overflow: menu/scroll` (default menu); `overflowLabel` names the overflow disclosure and is required unless `overflow="scroll"`. Horizontal compact containers move excess labels into a keyboard-accessible disclosure; vertical tabs remain visible. |
-| `Dialog` | Required `title` and `closeLabel` (name of the close button); `description`, `trigger`, `open`/`defaultOpen`, `onOpenChange`, `closeOnBackdrop`; children/footer can render from `{close}`. |
-| `Combobox` | Single selection from `Option[]`; label/hint/error, required `emptyMessage` and `getResultsMessage(count)`, `requiredMessage` with `required`, `value`/`defaultValue`, `onValueChange(value, option?)`, `onQueryChange(query)` (typed text only), `open`/`defaultOpen`, `onOpenChange`, native form attributes. |
+| `Dialog` | Required `title` (`headingLevel` 2) and `closeLabel` (name of the close button); `description`, `trigger`, `open`/`defaultOpen`, `onOpenChange`, `closeOnBackdrop`, `initialFocus`; children/footer can render from `{close}`. |
+| `Combobox` | Single selection from `Option[]`; label/hint/error, `size` and `variant` as for `TextField`, required `emptyMessage` and `getResultsMessage(count)`, `requiredMessage` with `required`, `value`/`defaultValue`, `onValueChange(value, option?)`, `onQueryChange(query)` (typed text only), `open`/`defaultOpen`, `onOpenChange`, native form attributes. |
 | `Accordion` | `items: {value,title,content,open?}[]`; the state is the array of open item values: `expanded`/`defaultExpanded`, `onExpandedChange(values)` (an item's `open` counts only while neither is given). `exclusive` uses a native details name group: opening an item reports once, with the one open item. |
 | `Card` | Native article; header/footer slots and body children. |
 | `Badge` | Static label; `tone="neutral\|success\|warning\|danger\|info"`, `variant="soft\|outline\|dot"`; [source and adaptations](../../docs/nic-badges.md). |
@@ -229,7 +233,7 @@ Migration from 0.2, feedback, content and service patterns:
 | `Tooltip` | Plain string `content`; one focusable React element as children. |
 | `FileUpload` | Native file input with label/hint/error; `accept`, `multiple`, native `onChange`, `onFilesChange(File[])`, optional children rendered after the input and before the hint (for example `FileUploadList`). A reset reports `[]` once when files were held. |
 | `Stepper` | `items: {value,label,description?,status?}[]`, `current`, required accessible `label`; required `completeLabel` and `upcomingLabel`, rendered visually hidden after the label of each complete and upcoming step (the current step has `aria-current="step"`). Status: complete/current/upcoming. Static progress, not navigation. |
-| `EmptyState` | Required `title`; optional `description`, decorative `icon` (in `span.hw-empty-icon`), `action` (last child), children. |
+| `EmptyState` | Required `title` (`headingLevel` 3); optional `description`, decorative `icon` (in `span.hw-empty-icon`), `action` (last child), children. |
 
 All prop interfaces, `TabItem`, `AccordionItem`, `TableColumn<Row>`,
 `BreadcrumbItem`, `StepItem`, and core `Option`, `Direction`, `Orientation` types
@@ -272,7 +276,19 @@ The wrapper invokes native `showModal()` and `close()`; it requires native modal
 dialog support. Native modality contains focus and makes the background inert.
 Escape requests closing; set `onCancel={event => event.preventDefault()}` to
 cancel that action. Backdrop closing defaults on and can be disabled.
-`autoFocus` on a child selects initial focus. Closing restores the prior focused
+`autoFocus` on a control of the content takes the first focus on every opening.
+`initialFocus`, a ref to an element inside the dialog, wins over it and also reaches
+an element that is not a form control or that mounts on its own after the dialog.
+Without either the browser focuses the first control, which is the close button:
+
+```tsx
+const name = useRef<HTMLInputElement>(null);
+<Dialog title="Edit" closeLabel="Close" initialFocus={name} trigger={<Button>Edit</Button>}>
+  <TextField ref={name} label="Name" />
+</Dialog>
+```
+
+Closing restores the prior focused
 element when it remains connected. The optional trigger is one button-like React
 element that forwards `onClick`; its original handler runs first and can prevent
 opening. You can also use a separate button with controlled `open`.
@@ -353,19 +369,19 @@ including forms associated through `form`.
 
 | Added control | API and behavior |
 | --- | --- |
-| `InputGroup` | `start`/`end` adornments and control children; surrounding `Field` supplies the accessible label. |
-| `PasswordField` | TextField props plus `visible`/`defaultVisible`, `onVisibleChange`, required `showLabel` and `hideLabel` (toggle name, and its text with `toggleVariant="text"`). Reveal preserves the native input and its value. The toggle notifies once per activation; a controlled `visible` keeps the application's state; a form reset hides the value. |
-| `SearchField` | String `value/defaultValue`, `onValueChange`, native `onChange`, required `clearLabel`; optional `suggestions` (then `getResultsMessage(count)` is required), `maxSuggestions` (8), `onSearch(query)`, `showSearchButton` (false; then `searchLabel`, the button name, is required). The input and its suggestion list are named by `label` or aria-label/aria-labelledby. Native input props/ref and field decoration are preserved. |
-| `NumberField` | Native number input with label/hint/error, min/max/step and normal React input events. Empty remains empty; it is not coerced to zero. |
+| `InputGroup` | `start`/`end` adornments and control children (an addon element exists only while its region has content); surrounding `Field` supplies the accessible label. |
+| `PasswordField` | TextField props (`size` also sizes the toggle) plus `visible`/`defaultVisible`, `onVisibleChange`, required `showLabel` and `hideLabel` (toggle name, and its text with `toggleVariant="text"`). Reveal preserves the native input and its value. The toggle notifies once per activation; a controlled `visible` keeps the application's state; a form reset hides the value. |
+| `SearchField` | String `value/defaultValue`, `onValueChange`, native `onChange`, required `clearLabel`; optional `suggestions` (then `getResultsMessage(count)` is required), `maxSuggestions` (8), `onSearch(query)`, `showSearchButton` (false; then `searchLabel`, the button name, is required). The input and its suggestion list are named by `label` or aria-label/aria-labelledby. Native input props/ref, field decoration, `size` (also of the search button) and `variant` are preserved. |
+| `NumberField` | `value?: number \| null`, `defaultValue` (`null`), `onValueChange(value: number \| null)` beside the native `onChange`; TextField props, min/max/step. `null` is the empty field and text that is not a number yet (`-`, `1e`), which stays in the input and is reported once. A reset reports the default once when it changed the value. `incrementLabel` and `decrementLabel` name the two step buttons, which are rendered while both are given (one alone warns and renders none): they call the input's own `stepUp()` / `stepDown()`, start an empty field from `min` or 0, carry `aria-disabled="true"` at a limit and on a read-only field, and are disabled with the field. |
 | `Slider` | Numeric value/defaultValue (empty value `(min + max) / 2`), `onValueChange`, min/max/step, `required` (marker only). `showValue` (default false) renders `output.hw-slider-value` after the input with `formatValue(value)`, else `String(value)`; `aria-valuetext` is set only when `formatValue` is given. One labelled native range. |
 | `RangeSlider` | Numeric `[lower,upper]` value/defaultValue (empty value `[min, max]`), `onValueChange`, min/max/step, `required` (marker in the legend only); required `lowerLabel`/`upperLabel`, optional group `label`. Markup: `fieldset.hw-field.hw-range-slider` > legend > two `label.hw-label` each wrapping its `input.hw-slider` > `output.hw-range-slider-value` only with `getRangeLabel(lower, upper)` (the whole visible text; no separator is written) > hint > error. `formatValue` gives each thumb its `aria-valuetext`; without it there is none. `lowerName`/`upperName` or repeated `name` submit both values. Native handles cannot cross. |
 | `Rating` | Numeric value/defaultValue, `onValueChange`, max (1–20, default 5), label/name/required, required `getRatingLabel(value,max)`; one native radio group. |
 | `RatingDisplay` | Numeric `value=0`, `max=5` (1–20), `showValue=true`, required `getValueLabel(value,max)`, which returns the complete accessible image name (for example the subject and the score); noninteractive fractional aggregate score. |
-| `PinInput` | String value/defaultValue, `onValueChange`, `length` (default 6), optional decorative `showSlots`; one accessible OTP input. Typed, pasted, dropped and autofilled text is normalised first (Arabic-Indic and Eastern Arabic digits to ASCII, separators removed) and then cut to `length`, so the input carries no `maxlength`; one more typed digit in a full code changes nothing. An incomplete code left on blur, or a failed submission, sets `aria-invalid` until the code is empty or complete or the form resets. |
+| `PinInput` | String value/defaultValue, `onValueChange`, `onComplete(value)` (once, after the value change, when the reader has entered the last digit), `length` (default 6), optional decorative `showSlots`; one accessible OTP input. Typed, pasted, dropped and autofilled text is normalised first (Arabic-Indic and Eastern Arabic digits to ASCII, separators removed) and then cut to `length`, so the input carries no `maxlength`; one more typed digit in a full code changes nothing. An incomplete code left on blur, or a failed submission, sets `aria-invalid` until the code is empty or complete or the form resets. |
 | `TagInput` | String array value/defaultValue, `onValueChange`, name, required, required `getRemoveLabel(tag)`, `requiredMessage` with `required` (explain the requirement in the hint). Markup: `div.hw-field` > label > `div.hw-tag-input` (`ul[role=list]` of `li.hw-chip` with the tag, a bare remove `button` and a hidden input; then the text input) > hint > error. Enter or comma commits a unique tag; there is no Add button. Empty Backspace removes the last tag and keeps focus in the input; a remove button moves focus to the next remove button, else the previous one, else the input. Read-only and disabled render the remove buttons disabled. |
 | `MultiSelect` | `label` (or aria-label / aria-labelledby; a missing name warns), options; string array value/defaultValue, `onValueChange`, name, required, required `searchLabel` (the visible label of the filter input), `emptyMessage` and `getResultsMessage(count)` (polite count of the options shown, after the reader filters), optional `getSelectedMessage(count)` (visible `p.hw-multi-select-selected[role=status]`), `placeholder`, `requiredMessage` with `required` (explain the minimum in the hint). Markup: `fieldset.hw-field.hw-multi-select` > legend (marker when required) > filter label and input > `div.hw-multi-select-options` of `label.hw-choice` rows > results status > selected status > hidden inputs > hint > error. Read-only checkboxes stay focusable with `aria-disabled="true"` and change nothing; filtered-out selections retain repeated form values. |
-| `Calendar` | ISO Gregorian value/defaultValue, `onValueChange`; month/defaultMonth (any ISO date inside the month), `onMonthChange` (once, when browsing or a form reset shows another month); required `locale`, `label`, `previousLabel`, `nextLabel` (and `rangeLabel` and `unsupportedMessage` with `calendar="islamic-umalqura"`; `unsupportedMessage` is announced by the status after the grid while the value cannot be shown); calendar/weekStartsOn, min/max, `isDateDisabled`, disabled/readOnly, optional form/name and `getDayLabel(value)`. |
-| `DatePicker` | Typed ISO text input plus Calendar in a native modal. Adds calendar/defaultCalendar, `onCalendarChange`, `calendarSwitchable` (default true; `false` renders no switch) and the required texts `locale`, `calendarLabel`, `openLabel`, `closeLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage` (`calendarSystemLabel`, `gregorianLabel` and `hijriLabel` while the switch is shown, `unavailableMessage` with `isDateDisabled(isoDate)`); optional `placeholder` and `getDayLabel(isoDate)`. The message for a typed date is one `p.hw-error` after the hint with `role="alert"` (the application's `error` wins and has no role); opening moves focus to the selected day, or today. |
+| `Calendar` | ISO Gregorian value/defaultValue, `onValueChange`; month/defaultMonth (any ISO date inside the month), `onMonthChange` (once, when browsing or a form reset shows another month); required `locale`, `label`, `previousLabel`, `nextLabel` (and `rangeLabel` and `unsupportedMessage` with `calendar="islamic-umalqura"`; `unsupportedMessage` is announced by the status after the grid while the value cannot be shown); calendar/weekStartsOn, min/max, `isDateDisabled`, disabled/readOnly, optional form/name and `getDayLabel(value)`. The month is a heading (`headingLevel` 3). |
+| `DatePicker` | Typed ISO text input (`size` and `variant` as for `TextField`) plus Calendar in a native modal. Adds calendar/defaultCalendar, `onCalendarChange`, `calendarSwitchable` (default true; `false` renders no switch) and the required texts `locale`, `calendarLabel`, `openLabel`, `closeLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage` (`calendarSystemLabel`, `gregorianLabel` and `hijriLabel` while the switch is shown, `unavailableMessage` with `isDateDisabled(isoDate)`); optional `placeholder`, `getDayLabel(isoDate)` and `headingLevel` (2, the dialog title; the month is one level below it). The message for a typed date is one `p.hw-error` after the hint with `role="alert"` (the application's `error` wins and has no role); opening moves focus to the selected day, or today. |
 | `FileDropzone` | Native file input props plus `onFilesChange(File[])` (called only when the list changed), `onReject(files)`, field `label`, required visible instruction `dropLabel`, `maxSize` (bytes), `readOnly`, `children` (rendered after the status, for example `FileUploadList`; the dropzone renders no file list itself), `getRejectedMessage(rejected)` required with `accept` or `maxSize`; optional `getSelectedMessage(files)`, which renders a visible `role="status"` paragraph after the input (empty until files are selected). Markup: `div.hw-field.hw-file-dropzone[data-state=dragging\|error]` > label > instruction > input > status > children > hint > error. A batch replaces the selection; a batch with any rejected file (type, size, or more than one file without `multiple`) leaves the dropzone empty, calls `onReject` once and shows `getRejectedMessage(rejected)` in `p.hw-error[role=alert]` with `aria-invalid` on the input until the next accepted batch or a reset; the application's `error` wins and has no role. A rejection sets no custom validity; server-side validation stays the application's task. File drags are always cancelled (`dropEffect` `none` while disabled or read-only). Read-only keeps the input enabled and focusable with `aria-disabled="true"`, blocks the chooser and drops, and keeps the chosen files in the form. No upload occurs automatically. |
 
 Native `TextField` input types retain their platform semantics: text/search/tel/url
@@ -475,17 +491,17 @@ applies a callback.
 | `Chip` | Text children, optional tone, `variant="soft\|outline"`, `size="sm\|lg"`, disabled; `onRemove` renders a plain remove button named by the then-required `removeLabel`. When a chip is removed while its button has focus, focus moves to the next chip's button, else the previous one; when the last chip goes the application places focus. |
 | `DescriptionList` | `items: {term,description,key?}[]`; native dl/dt/dd; `variant="stacked\|horizontal\|compact"` (stacked when not given). |
 | `Stat` | Required label/value; optional description/trend. `value` and `trend` accept nodes, for example the [riyal pattern](../../docs/saudi-riyal.md): `value={<bdi><span className="hw-riyal" aria-hidden="true" />120 <span className="hw-sr-only">ريال</span></bdi>}`. `tone="neutral\|success\|danger"`, `variant="plain"`, `trendTone="success\|danger"`. Values are formatted by the caller. |
-| `Timeline` | `items: {id,title,description?,dateTime?,dateLabel?,status?}[]`; status complete/current/upcoming; `dateLabel` is the visible date and `dateTime` its ISO value (no time element without `dateLabel`); named by `label` (or `aria-label` / `aria-labelledby`). |
+| `Timeline` | `items: {id,title,description?,dateTime?,dateLabel?,status?}[]`; status complete/current/upcoming; `dateLabel` is the visible date and `dateTime` its ISO value (no time element without `dateLabel`); named by `label` (or `aria-label` / `aria-labelledby`); `headingLevel` (3) for the titles. |
 | `Meter` | Native meter named by `label` (or `aria-label` / `aria-labelledby`); defaults `min` 0, `max` 100, `value` 0; `low` / `high` / `optimum` only when given. No visible label and no size option. |
 | `AvatarGroup` | Required items/label and `getOverflowLabel(count)`, max (default 5). Items use AvatarProps. |
 | `DataTable<Row>` | Required caption/rows/columns; columns have key/label/sortable/`cell(row,index)`/rowHeader (without `cell` the value is printed as text). Required `emptyMessage`; required `locale` (collation; no default, `"ar-SA"` gives the order of 0.2; without it rows stay in source order and a warning is logged); optional rowKey; the sort is two states, `sortKey`/`defaultSortKey`/`onSortKeyChange` (`''` = unsorted) and `sortDirection`/`defaultSortDirection` (`'ascending'`)/`onSortDirectionChange`, each notified only when it changes; `getSortLabel(column,direction)` (without it the button is named by the column label). Stable immutable localized sorting and native aria-sort headers; `div.hw-table-wrap.hw-data-table[role=region]` wraps `table.hw-table`. |
-| `ServiceCard` | Required title; description/category/icon/`metadata: {term,description}[]` (a `dl` only when it has entries), `href` with `actionLabel` or an `action` slot, body children. Card anatomy: header with `div.hw-service-card-icon`, category badge and h3; body; footer with the action. |
-| `ServiceDetails` | Required title; description/metadata/action and children; `requirements` (nodes) with the then-required `requirementsLabel`, rendered as a section only when it has entries; the action is in a footer. |
-| `PortalHeader` | Required `brand` (text, artwork or both), `navigationLabel` and `menuLabel`; optional `brandLabel` (accessible name of an artwork-only brand), `homeHref` (default `'/'`; an empty string renders the brand as a div, with `role="img"` when `brandLabel` is given), `links`, actions/notice and children; `open`/`defaultOpen`/`onOpenChange` for the menu below 48rem (close it after a client-side route change with `open`) (`notice` renders in `div.hw-portal-notice`, the first region after the skip link and before the brand, with no role or text requirement of its own; `actions` render in `div.hw-portal-header-actions`, which replaces `hw-portal-actions`; each container exists only when given); `mainId` adds a skip link and requires `skipLabel`. Navigation items are label/href/current. Optional top-level `groups` contain a label and child links. See [grouped navigation](../../docs/nic-portal-navigation.md). |
-| `PortalFooter` | Required `externalLabel` (screen-reader text of external links); optional brand/brandLabel/description/legal and children (`brandLabel` is written with `role="group"` on the brand marks, not on the description); `links` require `navigationLabel` (formerly `linksLabel`), `legalLinks` require `legalLinksLabel`, `support` requires `supportLabel`. |
+| `ServiceCard` | Required title (`headingLevel` 3); description/category/icon/`metadata: {term,description}[]` (a `dl` only when it has entries), `href` with `actionLabel` or an `action` slot, body children. Card anatomy: header with `div.hw-service-card-icon`, category badge and the title; body; footer with the action. |
+| `ServiceDetails` | Required title (`headingLevel` 2; the heading of the requirements is one level below it); description/metadata/action and children; `requirements` (nodes) with the then-required `requirementsLabel`, rendered as a section only when it has entries; the action is in a footer. |
+| `PortalHeader` | Required `brand` (text, artwork or both), `navigationLabel` and `menuLabel`; optional `brandLabel` (accessible name of an artwork-only brand), `homeHref` (default `'/'`; an empty string renders the brand as a div, with `role="img"` when `brandLabel` is given), `links`, actions/notice and children; `open`/`defaultOpen`/`onOpenChange` for the menu below 48rem (close it after a client-side route change with `open`) (`notice` renders in `div.hw-portal-notice`, the first region after the skip link and before the brand, with no role or text requirement of its own; `actions` render in `div.hw-portal-header-actions`, which replaces `hw-portal-actions`; each container exists only when given); `mainId` adds a skip link and requires `skipLabel`. Navigation items are label/href/current. Optional top-level `groups` contain a label (a heading, `headingLevel` 2) and child links. See [grouped navigation](../../docs/nic-portal-navigation.md). |
+| `PortalFooter` | Required `externalLabel` (screen-reader text of external links); `headingLevel` (2) for its headings; optional brand/brandLabel/description/copyright and children (`brandLabel` is written with `role="group"` on the brand marks, not on the description); `links` require `navigationLabel` (formerly `linksLabel`), `legalLinks` require `legalLinksLabel`, `support` requires `supportLabel`. |
 | `Feedback` | A `div[role=group]` named by the visible question `label` (or `aria-label` / `aria-labelledby`); two pressed-state choice buttons, then, after a choice, a comment textarea and a submit button. `value`/`defaultValue`/`onValueChange` for `FeedbackValue` `{helpful: boolean \| null, comment}`, `onFeedback(value)` on submit, `disabled`, `choiceVariant`; required `yesLabel`, `noLabel`, `commentLabel`, `submitLabel`, `successMessage`. Optional `yesReasons` and `noReasons` (`Option[]`) show the reasons of the chosen answer as checkboxes before the comment field, in a group named by `reasonsLabel` (required then); while either is given the value carries `reasons`, the checked values in list order, emptied when the answer changes. Nothing is sent anywhere and the component takes no part in form submission. |
-| `CookieConsent` | A region named by its `title` heading; required `description`, `acceptLabel`, `rejectLabel`; `open`/`defaultOpen` (true)/`onOpenChange`, `onConsent(choice: ConsentChoice)`; Accept (primary) and Reject (secondary) report the choice and close; optional `policyHref` with the then-required `policyLabel`; optional `onPreferences` with the then-required `preferencesLabel`, the last, ghost button, which only calls the handler; children render after the policy link. `variant="banner"` is fixed at the block end: it must not cover focused controls (WCAG 2.4.11), so give the page matching end padding while it is open. Persistence, cookie activation and focus after closing belong to the application. |
-| `NotificationList` | A section named by the visible `label` heading (or `aria-label` / `aria-labelledby` without one); items `{id,title,description?,href?,dateTime?,dateLabel?,read?}` render `li[data-state=unread\|read]` with an info badge showing the required `unreadLabel` on unread items. Required `emptyMessage`; `onRead(id)` with the then-required `getMarkReadLabel(item)` (text button on unread items); `onDismiss(id)` with the then-required `getDismissLabel(item)` (icon button). The list is application state: after an action focus moves to the same control of the next item, else the previous one, else the list. |
+| `CookieConsent` | A region named by its `title` heading (`headingLevel` 2); required `description`, `acceptLabel`, `rejectLabel`; `open`/`defaultOpen` (true)/`onOpenChange`, `onConsent(choice: ConsentChoice)`; Accept (primary) and Reject (secondary) report the choice and close; optional `policyHref` with the then-required `policyLabel`; optional `onPreferences` with the then-required `preferencesLabel`, the last, ghost button, which only calls the handler; children render after the policy link. `variant="banner"` is fixed at the block end: it must not cover focused controls (WCAG 2.4.11), so give the page matching end padding while it is open. Persistence, cookie activation and focus after closing belong to the application. |
+| `NotificationList` | A section named by the visible `label` heading (`headingLevel` 2, the item titles one level below it; or `aria-label` / `aria-labelledby` without a heading); items `{id,title,description?,href?,dateTime?,dateLabel?,read?}` render `li[data-state=unread\|read]` with an info badge showing the required `unreadLabel` on unread items. Required `emptyMessage`; `onRead(id)` with the then-required `getMarkReadLabel(item)` (text button on unread items); `onDismiss(id)` with the then-required `getDismissLabel(item)` (icon button). The list is application state: after an action focus moves to the same control of the next item, else the previous one, else the list. |
 
 Platform patterns are configurable ordinary content. Supply your own brand,
 service facts, legal text and links. They do not provide government seals, verified
@@ -518,7 +534,7 @@ composable for those integrations.
 | `AspectRatio` | Div with positive numeric ratio. |
 | `Section` | Semantic section with common layout props. |
 | `AppShell` | Supply `header`, `sidebar` and `footer` content around the main landmark; sidebar and main are direct children of `.hw-app-shell`. The skip link, whose text is the required `skipLabel`, focuses main. Set `mainId` to choose its target ID. |
-| `PageHeader` | Native header with the title in `h{level}` (`level` 1 to 6, default 1), description/breadcrumb/actions and children. |
+| `PageHeader` | Native header with the title (`headingLevel` 1), description, breadcrumb and actions; children follow the row of the title and the actions. |
 
 The first ten primitives accept shared `LayoutProps` and native attributes/refs.
 `gap` and `padding` accept token numbers 0–16 or CSS lengths, including responsive
@@ -568,17 +584,26 @@ of complete assistive-technology testing for every new pattern.
 portal shell with responsive navigation, breadcrumbs and footer; all of its texts are props.
 `PortalLayout` requires `skipLabel`, `menuLabel` and `navigationLabel` in every use,
 `secondaryLabel` with `secondaryNavigation`, `breadcrumbLabel` with `breadcrumbs` and
-`footerLabel` with `footerProps.links`.
+`footerLabel` with `footerProps.links`. The data of the header and the footer is in
+`headerProps` and `footerProps`, as in Vue and Angular.
 Run the React example with `?preview=portal` to use the native composed shell.
 
 The mobile and verification parts of the shell take their texts as props too:
 
 | Component | Required texts |
 | --- | --- |
-| `MobileTopBar` | `title`; `backLabel` with `backHref` (unless `leading` replaces the back link). |
-| `NavigationDrawer` | `navigationLabel` names the navigation landmark; `closeLabel` names the close button. Items are `NavigationDrawerItem` (`id`, `label`, `href?`, `icon?`, `current?`, `disabled?`, `expanded?`, `children?`); the group holding the current page and groups with `expanded: true` render open. The list is the one `SideNavigation` renders. |
-| `SiteVerification` | `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel`, `httpsDescription`; `registrationLabel` with `registrationHref`; `externalLabel` when that link opens in a new window (`registrationExternal`, on by default); both requirements are in the types. `actions` holds up to two secondary elements beside the stamp, such as a share link or a link to accessibility tools; they follow the disclosure and stay visible while it is closed. No `locale` prop: the application supplies every text. |
-| `FileUploadList` | `labels`: `selected`, `uploading`, `complete`, `error`, `remove`, `getProgressLabel(name)` and `getRemoveLabel(name)`. |
+| `MobileTopBar` | `title` (`headingLevel` 1); `backLabel` with `backHref` (unless `leading` replaces the back link). |
+| `NavigationDrawer` | `title` (`headingLevel` 2); `navigationLabel` names the navigation landmark; `closeLabel` names the close button. Items are `NavigationDrawerItem` (`id`, `label`, `href?`, `icon?`, `current?`, `disabled?`, `expanded?`, `children?`); the group holding the current page and groups with `expanded: true` render open. The list is the one `SideNavigation` renders. |
+| `SiteVerification` | `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel`, `httpsDescription`; `registrationLabel` with `registrationHref`; `externalLabel` when that link opens in a new window (`registrationExternal`, on by default); both requirements are in the types. The two checks have headings (`headingLevel` 2). `actions` holds up to two secondary elements beside the stamp, such as a share link or a link to accessibility tools; they follow the disclosure and stay visible while it is closed. No `locale` prop: the application supplies every text. |
+| `FileUploadList` | `label` (or aria-label / aria-labelledby) names the list. `selectedLabel`, `uploadingLabel`, `completeLabel`, `errorLabel`: each while a file has that status and no `message`; `getProgressLabel(name)` while a file is uploading; `removeLabel` and `getRemoveLabel(name)` with `onRemove(id)`; `retryLabel` and `getRetryLabel(name)` with `onRetry(id)`. |
+
+`FileUploadList` renders `files: { id, name, size?, href?, status, progress?, message?, removable? }[]`
+(`status` is `selected`, `uploading`, `complete` or `error`; `size` is ready text) and changes
+nothing itself: `onRemove(id)` and `onRetry(id)` ask the application, and each button
+exists only while its handler is given, the retry button only on a failed file. `removable:
+false` hides the remove button of one file. When the application removes the row, also
+after a server has answered, focus moves to the next remove button, else the previous
+one, else the list. A changed status is announced once, politely, with the name of its file.
 
 ## NIC card composition
 
@@ -633,7 +658,7 @@ configuration clear active-option state. No remote search service is called.
 
 `ContentNavigation` follows application-owned section IDs using nested
 `items: {id, label, disabled?, children?}[]`. The required `label` names the
-landmark and is the heading text; an `aria-label` or `aria-labelledby` passed to
+landmark and is the heading text (`headingLevel` 2); an `aria-label` or `aria-labelledby` passed to
 the component names the landmark instead, and no heading is printed without
 `label`. Options are `showHeading` (true), `sticky`
 (false), `scrollRoot` (null/window), `offset` (80px) and `updateHash` (false).

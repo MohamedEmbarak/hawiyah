@@ -41,6 +41,15 @@ describe('hw-dialog and hw-drawer', () => {
     update({ described: null }); expect(dialogs[2]!.hasAttribute('aria-describedby')).toBe(false); expect(dialogs[3]!.hasAttribute('aria-describedby')).toBe(false);
   });
 
+  it('[DIALOG-02][overlays-10] description is a paragraph at the start of the body that describes the native dialog; an aria-describedby of the application comes first', () => {
+    const { root, update } = page(`<hw-dialog title="Review" closeLabel="Close" [description]="text"><p>Body</p></hw-dialog><hw-drawer title="Filters" closeLabel="Close" [description]="text"><p>Body</p></hw-drawer>
+      <hw-navigation-drawer title="Menu" navigationLabel="Main" closeLabel="Close" [items]="[]" [description]="text" /><hw-dialog title="Own" closeLabel="Close" [description]="text" aria-describedby="note"><p id="note">Note</p></hw-dialog>`, { text: 'About' });
+    const dialogs = [...root.querySelectorAll('dialog')];
+    for (const dialog of dialogs.slice(0, 3)) { const text = document.getElementById(dialog.getAttribute('aria-describedby')!)!; expect(text.localName).toBe('p'); expect(text.textContent).toBe('About'); expect(text).toBe(dialog.querySelector('.hw-dialog-body')!.firstElementChild); }
+    expect(new Set(dialogs.map(dialog => dialog.getAttribute('aria-describedby'))).size).toBe(4); expect(dialogs[3]!.getAttribute('aria-describedby')).toBe('note'); expect(dialogs[3]!.textContent).toContain('About');
+    update({ text: '' }); for (const dialog of dialogs.slice(0, 3)) { expect(dialog.hasAttribute('aria-describedby')).toBe(false); expect(dialog.textContent).not.toContain('About'); }
+  });
+
   it('[overlays-10] the drawer is the dialog markup with its side and its own footer marker', () => {
     const { root } = page(`<hw-dialog title="Review" titleId="t" closeLabel="Close"><p>Body</p></hw-dialog><hw-drawer title="Review" titleId="t2" closeLabel="Close" side="bottom"><p>Body</p></hw-drawer>`);
     const [dialog, drawer] = [...root.querySelectorAll('dialog')];
@@ -51,7 +60,7 @@ describe('hw-dialog and hw-drawer', () => {
 });
 
 describe('hw-tooltip', () => {
-  const template = `<p id="more">More</p><button type="button" id="before">Before</button><hw-tooltip text="Opens the form" tooltipId="tip" class="own" id="wrapper" data-x="1"><button type="button" hwTooltipTrigger aria-describedby="more">New request</button></hw-tooltip><hw-tooltip text="A term" tooltipId="term"><span hwTooltipTrigger tabindex="0">Term</span></hw-tooltip><button type="button" id="after">After</button>`;
+  const template = `<p id="more">More</p><button type="button" id="before">Before</button><hw-tooltip content="Opens the form" tooltipId="tip" class="own" id="wrapper" data-x="1"><button type="button" hwTooltipTrigger aria-describedby="more">New request</button></hw-tooltip><hw-tooltip content="A term" tooltipId="term"><span hwTooltipTrigger tabindex="0">Term</span></hw-tooltip><button type="button" id="after">After</button>`;
 
   it('[TOOLTIP-01][ATTR-01][overlays-14] the host is the wrapper and the marked element the only tab stop', () => {
     const { root } = page(template);
@@ -70,7 +79,7 @@ describe('hw-tooltip', () => {
   });
 
   it('[TOOLTIP-02] an aria-describedby of the trigger is kept, before the tooltip id, static or bound', () => {
-    const { root, update } = page(`<hw-tooltip text="T" tooltipId="tip"><button type="button" hwTooltipTrigger aria-describedby="more">A</button></hw-tooltip><hw-tooltip text="T" tooltipId="tip2"><button type="button" hwTooltipTrigger [aria-describedby]="ids">B</button></hw-tooltip>`, { ids: 'one two' as string | null });
+    const { root, update } = page(`<hw-tooltip content="T" tooltipId="tip"><button type="button" hwTooltipTrigger aria-describedby="more">A</button></hw-tooltip><hw-tooltip content="T" tooltipId="tip2"><button type="button" hwTooltipTrigger [aria-describedby]="ids">B</button></hw-tooltip>`, { ids: 'one two' as string | null });
     const [first, second] = [...root.querySelectorAll('button')];
     expect(first!.getAttribute('aria-describedby')).toBe('more tip'); expect(second!.getAttribute('aria-describedby')).toBe('one two tip2');
     update({ ids: null }); expect(second!.getAttribute('aria-describedby')).toBe('tip2');

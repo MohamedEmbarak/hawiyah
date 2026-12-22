@@ -30,7 +30,7 @@
   margin-inline-start: .25em; vertical-align: -.125em;
   background: currentColor; mask: url('./assets/icons/link-square-02.svg') center / contain no-repeat;
 }
-.hw-link:is([data-variant='subtle'], [data-variant='neutral']) { --hw-link-rest: var(--hw-color-link-neutral); --hw-link-hover: var(--hw-color-link-neutral-hover); --hw-link-active: var(--hw-color-link-neutral-active); --hw-link-visited: var(--hw-color-link-neutral); color: var(--hw-link-rest); text-decoration: none; }
+.hw-link[data-variant='neutral'] { --hw-link-rest: var(--hw-color-link-neutral); --hw-link-hover: var(--hw-color-link-neutral-hover); --hw-link-active: var(--hw-color-link-neutral-active); --hw-link-visited: var(--hw-color-link-neutral); color: var(--hw-link-rest); text-decoration: none; }
 .hw-link:visited { color: var(--hw-link-visited); }
 .hw-link:hover { color: var(--hw-link-hover); text-decoration: underline; text-decoration-thickness: var(--hw-profile-link-hover-thickness, 2px); }
 .hw-link:focus-visible { color: var(--hw-link-rest); outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; }

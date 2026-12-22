@@ -1,16 +1,18 @@
 import {defineComponent,h,mergeProps,ref} from 'vue';
-import {needText} from './shared.js';
+import type {PropType} from 'vue';
+import type {HeadingLevel} from '@hawiyah/core';
+import {headingTag,needText} from './shared.js';
 
 export const SiteVerification=defineComponent({
   name:'HwSiteVerification',inheritAttrs:false,
-  props:{label:{type:String,required:true},detailsLabel:{type:String,required:true},domainLabel:{type:String,required:true},domainDescription:{type:String,required:true},httpsLabel:{type:String,required:true},httpsDescription:{type:String,required:true},registrationLabel:String,domain:String,registrationHref:String,registrationNumber:String,externalLabel:String,registrationExternal:{type:Boolean,default:true},open:{type:Boolean,default:undefined},defaultOpen:Boolean},
+  props:{label:{type:String,required:true},detailsLabel:{type:String,required:true},domainLabel:{type:String,required:true},domainDescription:{type:String,required:true},httpsLabel:{type:String,required:true},httpsDescription:{type:String,required:true},registrationLabel:String,domain:String,registrationHref:String,registrationNumber:String,externalLabel:String,registrationExternal:{type:Boolean,default:true},open:{type:Boolean,default:undefined},defaultOpen:Boolean,/** Level of the two check headings, 1 to 6. */headingLevel:{type:Number as PropType<HeadingLevel>,default:2}},
   emits:{'update:open':(_open:boolean)=>true},
   setup(props,{attrs,slots,emit}) {
     const localOpen=ref(props.defaultOpen);
     const icon=(name:string)=>h('span',{class:'hw-icon','data-icon':name,'aria-hidden':'true'});
     return ()=>{
       const expanded=props.open ?? localOpen.value,text=(name:'label'|'detailsLabel'|'domainLabel'|'domainDescription'|'httpsLabel'|'httpsDescription'|'registrationLabel'|'externalLabel',when?:string)=>needText('SiteVerification',name,props[name],when),label=text('label');
-      const check=(name:string,title:string|undefined,value:string|undefined,description:string|undefined)=>h('section',{},[icon(name),h('div',{},[h('h2',{},value?[title,' ',h('bdi',{},value)]:title),h('p',{},description)])]);
+      const check=(name:string,title:string|undefined,value:string|undefined,description:string|undefined)=>h('section',{},[icon(name),h('div',{},[h(headingTag(props.headingLevel,2),{},value?[title,' ',h('bdi',{},value)]:title),h('p',{},description)])]);
       // The actions slot holds secondary elements beside the stamp, at most two (a share link, a link to accessibility tools):
       // they follow the disclosure and stay visible while it is closed. The region is rendered only when the slot is given.
       return h('aside',mergeProps(attrs,{class:'hw-site-verification','aria-label':attrs['aria-label'] ?? label}),[h('details',{

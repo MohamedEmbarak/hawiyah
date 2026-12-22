@@ -56,14 +56,14 @@ jobs:
       - name: Verify them again on the oldest framework versions of the peer ranges
         run: pnpm check:packages --minimum
 
-  # The playground in Chromium, in three parts.
+  # The playground in Chromium, in six parts.
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -79,7 +79,7 @@ jobs:
       - name: Copy the guide's public assets
         run: node scripts/prepare-demo.mjs
       - name: Browser tests
-        run: pnpm test:browser --shard=${{ matrix.part }}/3
+        run: pnpm test:browser --shard=${{ matrix.part }}/6
       - name: Upload browser test report
         if: failure()
         uses: actions/upload-artifact@v7

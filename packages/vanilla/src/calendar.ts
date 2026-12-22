@@ -1,4 +1,4 @@
-import { hasText, requireText, observeFieldValue, observeFormReset, createCleanup, formatCalendarDate, getCalendarMonth, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, isDisabled, moveCalendarDate, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE, type CalendarMonth, type CalendarSystem } from '@hawiyah/core';
+import { hasText, requireText, observeFieldValue, observeFormReset, createCleanup, formatCalendarDate, getCalendarMonth, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, isDisabled, moveCalendarDate, normalizeHeadingLevel, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE, type CalendarMonth, type CalendarSystem, type HeadingLevel } from '@hawiyah/core';
 import { createTooltip } from './tooltip.js';
 import { createDialog } from './dialog.js';
 import { emit, ensureId, eventElement, named, nameRoot, nativeChange, readOnly, remember, required, text, validityMessage, writeContent, writeOptional, writeText } from './dom.js';
@@ -34,6 +34,8 @@ export interface CalendarOptions extends CalendarTexts {
   getDayLabel?: (value: string) => string;
   value?: string; month?: string; min?: string; max?: string; locale?: string; calendar?: CalendarSystem;
   weekStartsOn?: number; disabled?: boolean; readOnly?: boolean; name?: string;
+  /** Level of the month heading, 1 to 6 (default 3; data-hw-heading-level). */
+  headingLevel?: HeadingLevel;
   isDateDisabled?: (value: string) => boolean; onValueChange?: (value: string) => void;
   /** The reader moved to another month; month is an ISO date inside it. */
   onMonthChange?: (month: string) => void;
@@ -108,7 +110,7 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
     const header = document.createElement('div'); header.className = 'hw-calendar-header';
     const previous = button('previousLabel', 'previous');
     const next = button('nextLabel', 'next');
-    const heading = document.createElement('h3'); heading.id = titleId; heading.textContent = model.label; heading.setAttribute('aria-live', 'polite');
+    const heading = document.createElement(`h${normalizeHeadingLevel(options.headingLevel ?? root.dataset.hwHeadingLevel, 3)}`); heading.id = titleId; heading.textContent = model.label; heading.setAttribute('aria-live', 'polite');
     previous.disabled = disabled() || !model.hasPrevious;
     next.disabled = disabled() || !model.hasNext;
     const headingGroup = document.createElement('div'); headingGroup.className = 'hw-calendar-heading'; headingGroup.append(heading, info); header.append(previous, headingGroup, next); host.append(header);
@@ -216,7 +218,7 @@ export interface DatePickerTexts extends Omit<CalendarTexts, 'label'> {
   unavailableMessage?: string;
 }
 /** A BCP 47 `locale` (options.locale or data-hw-locale) is required: dates are formatted with Intl. Without it the picker warns in development, keeps the typed ISO value, its validation and the trigger, shows no formatted date and leaves the dialog calendar empty. */
-export interface DatePickerOptions extends DatePickerTexts { calendar?: CalendarSystem; /** False hides the calendar switch (data-hw-calendar-switchable="false"); true when omitted. */ calendarSwitchable?: boolean; locale?: string; getDayLabel?: (value: string) => string; onValueChange?: (value: string) => void; onCalendarChange?: (calendar: CalendarSystem) => void; isDateDisabled?: (value: string) => boolean }
+export interface DatePickerOptions extends DatePickerTexts { calendar?: CalendarSystem; /** False hides the calendar switch (data-hw-calendar-switchable="false"); true when omitted. */ calendarSwitchable?: boolean; locale?: string; getDayLabel?: (value: string) => string; onValueChange?: (value: string) => void; onCalendarChange?: (calendar: CalendarSystem) => void; isDateDisabled?: (value: string) => boolean; /** Level of the authored dialog title (default 2; data-hw-heading-level); the month heading is one level below it. */ headingLevel?: HeadingLevel }
 export interface DatePickerController extends CalendarController { show(): void; close(): void }
 export function createDatePicker(root: HTMLElement, options: DatePickerOptions = {}): DatePickerController {
   const locale = calendarLocale(root, options.locale, 'DatePicker');
@@ -318,7 +320,7 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
   const calendar = createCalendar(host, {
     value, get min() { return input.min || undefined; }, get max() { return input.max || undefined; }, locale, calendar: system, isDateDisabled: options.isDateDisabled, getDayLabel: options.getDayLabel,
     get label() { return dialog.getAttribute('aria-label') ?? undefined; }, get previousLabel() { return say('previousLabel'); }, get nextLabel() { return say('nextLabel'); }, get unsupportedMessage() { return say('unsupportedMessage'); },
-    get rangeLabel() { return say('rangeLabel'); },
+    get rangeLabel() { return say('rangeLabel'); }, headingLevel: normalizeHeadingLevel(options.headingLevel ?? root.dataset.hwHeadingLevel, 2, 1),
     onSelect(date) { if (blocked() || !isDateInRange(date, input.min || undefined, input.max || undefined)) return; input.value = date; nativeChange(input); modal.close(); },
     onCalendarChange(next) { validate(); emit(root, { calendar: next }); options.onCalendarChange?.(next); },
   });

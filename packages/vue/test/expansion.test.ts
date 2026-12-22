@@ -78,7 +78,7 @@ afterEach(() => {
 describe("expanded Vue controls", () => {
   it("normalizes pasted PIN digits, preserves empty numbers, and resets actual form values", async () => {
     const pin = ref("");
-    const number = ref<number | "">(10);
+    const number = ref<number | null>(10);
     const root = mount(
       defineComponent(
         () => () =>
@@ -111,7 +111,7 @@ describe("expanded Vue controls", () => {
       "123456",
     );
     await input(root.querySelector("input[name=amount]")!, "");
-    expect(number.value).toBe("");
+    expect(number.value).toBeNull();
     root.querySelector("form")!.reset();
     await Promise.resolve();
     await nextTick();

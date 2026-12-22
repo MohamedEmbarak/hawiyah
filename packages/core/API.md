@@ -201,7 +201,8 @@ then tab ID. `aria-orientation="vertical"` on tablist changes arrow keys.
 Options `{ closeOnBackdrop?: boolean, onOpenChange? }` (backdrop defaults true).
 Controller `{ open: boolean, show(trigger?), close(returnValue?), destroy }`.
 Native `showModal()` supplies modality, focus containment and Escape. A browser
-with native dialog support is required. `autofocus` chooses initial focus.
+with native dialog support is required. The control with `autofocus` takes the first
+focus on every opening, else the first control of the dialog.
 Open triggers use document-level delegation, so triggers may be outside root.
 Detail `{open}`. Destroy closes a dialog opened by the controller and restores
 the connected trigger. It leaves a dialog already open before enhancement open.
@@ -315,6 +316,41 @@ entries are pairwise `Object.is`. Adapters use it to notify the application
 only when a reset changed the value. `observeFieldValue` and
 `observeReadonlyChoice` use `observeFormReset` themselves.
 
+## Failed submission
+
+`observeFailedSubmission(control, report)` returns `{ refresh(), destroy() }` and
+follows reason 3 of CONTRACT.md "Validation state" for one native control or for the
+element that groups several. `report(true)` runs when a native `invalid` event
+fires on it; `report(false)` when every native control in it is valid after an
+`input` or `change` event, and after a form reset. The same state can be reported
+again, so the caller compares.
+
+- The events are heard at the root of the tree, after the listeners of the
+  application and of a framework, so a custom validity they clear counts. A radio
+  also follows the other members of its group.
+- `refresh()` checks once more after a change that fires no event: a value or a
+  custom validity written from script. It never reports `true`.
+- It writes no attribute and does not prevent the `invalid` event.
+
+## Number steps
+
+`stepNumberInput(input, 'up' | 'down')` steps a native number input with its own
+`stepUp()` / `stepDown()` and dispatches `input` and `change`, so the step is
+reported like typing. An empty input starts from `min`, or from 0. Nothing happens
+on a disabled or read-only input or at a limit. `isNumberStepLimit(value, direction,
+{min, max, step})` is true when no further step fits, which is when a step button
+carries `aria-disabled="true"`.
+
+## Upload list
+
+`fileUploadProgress(value)` bounds a percentage to 0 to 100 and returns
+`undefined` for unknown progress. `createFileUploadAnnouncer()` returns a function to
+call with every rendered state of the list, as `{id, name, status, text}` per file. It
+returns the files a live region should name: those whose status or text changed, and a
+new file that arrives failed. The first call, a removal and progress announce nothing;
+the same array comes back while nothing is new. `FileUploadItem` is the shape of one
+file: `{id, name, size?, href?, status, progress?, message?, removable?}`.
+
 ## Type-ahead
 
 `createTypeahead({timeout = 500}?)` returns `{ next(key, labels, current,
@@ -371,7 +407,9 @@ returned function stops it and removes the property.
 `prepareRemovalFocus(container, control, {item, control, fallback?})` keeps
 keyboard focus when a control removes its own item (a chip, a tag, a
 notification). Call it at activation, before the item is removed, and call the
-returned function once after the render that removed it.
+returned function after the render that removed it. It acts once. Calling it after
+earlier renders, while the control is still there and focused, changes nothing, so an
+application may remove the item only after its server has answered.
 
 - `item` is a selector evaluated on `container` for the items; the innermost
   one that contains the control is the item being removed. `control` is a
@@ -386,6 +424,15 @@ returned function once after the render that removed it.
   is connected (it must be focusable, for example with `tabindex="-1"`).
 - It never throws and never scrolls. `prepareToastDismissFocus` remains the
   helper of ToastRegion.
+
+## Heading levels
+
+`normalizeHeadingLevel(value, fallback, nested = 0)` returns the level of a heading
+that a component prints: `value` as a whole number from 1 to 6, or `fallback`, the
+component's default, when it is not a number. `nested` is the number of headings of the
+same component above this one, so `normalizeHeadingLevel(level, 2, 1)` is the level
+below the main heading; the result never passes 6. `HeadingLevel` is `1 | 2 | 3 | 4 |
+5 | 6`, the type of `headingLevel` in every adapter.
 
 ## Portal branch headings
 
@@ -520,10 +567,8 @@ Core holds no user-visible or accessible-name strings and no language registry.
 The registries `getCalendarLabels`, `fileUploadLabels` and
 `getSiteVerificationLabels` are removed, together with the transitional
 `RemovedExport` placeholders that kept their names for one step: importing any
-of them is now a build error. The types
-`FileUploadLabels` and `SiteVerificationLabels` remain as the shapes the
-application fills. `FileUploadLabels` is `{selected, uploading,
-complete, error, remove, getProgressLabel(name), getRemoveLabel(name)}`.
+of them is now a build error. The type `SiteVerificationLabels` remains as the
+shape the application fills.
 `SiteVerificationOptions` requires every label and has no `locale`.
 
 - `hasText(value)` is true for a string with a non-space character, a finite

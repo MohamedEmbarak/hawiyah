@@ -43,7 +43,7 @@
   border-block-start: var(--hw-profile-card-footer-border, 1px solid var(--hw-color-border));
 }
 .hw-card > :is(.hw-card-header, .hw-card-footer):empty { display: none; }
-.hw-card-title, .hw-card-header :where(h2, h3, h4) {
+.hw-card-title, .hw-card-header :where(h1, h2, h3, h4, h5, h6) {
   margin: 0;
   color: inherit;
   font-size: var(--hw-text-lg);

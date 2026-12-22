@@ -1,15 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { formatIdentifier, getIdentifierInputMode, getIdentifierViolation, hasText, normalizeIdentifier, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core';
 import type { IdentifierFormat } from '@hawiyah/core';
-import { TextField } from './forms.js';
 import type { TextFieldProps } from './forms.js';
 import { useFormReset } from './expanded-shared.js';
-import { assignRef, ControlField, cx, text, useControllable, useFieldControl } from './shared.js';
+import { assignRef, ControlField, cx, InputControl, text, useControllable, useFieldControl } from './shared.js';
 import type { FieldName } from './shared.js';
 
 export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
 /** The component writes the omitted attributes: the format decides them, and a maxlength would cut a pasted text. */
-type FixedAttributes = 'type' | 'value' | 'defaultValue' | 'onChange' | 'dir' | 'inputMode' | 'spellCheck' | 'autoCapitalize' | 'maxLength' | 'minLength' | 'pattern' | 'min' | 'max' | 'step';
+type FixedAttributes = 'size' | 'variant' | 'type' | 'value' | 'defaultValue' | 'onChange' | 'dir' | 'inputMode' | 'spellCheck' | 'autoCapitalize' | 'maxLength' | 'minLength' | 'pattern' | 'min' | 'max' | 'step';
 interface IdentifierFieldBaseProps extends Omit<TextFieldProps, FixedAttributes | 'label'> {
   /** The canonical identifier: Latin digits, upper-case letters, no separators. It can be incomplete or invalid. */
   value?: string; defaultValue?: string; onValueChange?: (value: string) => void;
@@ -24,7 +23,7 @@ export type IdentifierFieldProps = IdentifierFieldBaseProps & FieldName;
 
 /** An identity, registration or account number of a known format. */
 export function IdentifierField({ value, defaultValue = '', onValueChange, format, invalidMessage, label, hint, error, name, ref, className, onFocus, onBlur, onInvalid, onCompositionStart, onCompositionEnd, ...props }: IdentifierFieldProps) {
-  const field = useFieldControl(props); const input = useRef<HTMLInputElement | null>(null); const composing = useRef(false);
+  const input = useRef<HTMLInputElement | null>(null); const field = useFieldControl(props, input); const composing = useRef(false);
   const caption = hasText(label) ? label : hasText(props['aria-label']) || hasText(field['aria-labelledby']) ? undefined : text('IdentifierField', 'label', label);
   const message = text('IdentifierField', 'invalidMessage', invalidMessage);
   const normalize = (typed: string) => normalizeIdentifier(typed, format);
@@ -51,7 +50,7 @@ export function IdentifierField({ value, defaultValue = '', onValueChange, forma
   useEffect(() => { input.current?.setCustomValidity(violation ? message ?? ' ' : ''); }, [violation, message]);
   useEffect(() => { if (failed && input.current?.validity.valid) setFailed(false); });
   return <ControlField label={caption} hint={hint} error={error || (reported ? message : undefined)} errorRole={error ? undefined : 'alert'} required={props.required} controlId={props.id}>
-    <TextField {...props} ref={node => { input.current = node; assignRef(ref, node); }} className={cx('hw-identifier-field', className)} type="text" dir="ltr" inputMode={mode} spellCheck={false} autoCapitalize={mode === 'text' ? 'characters' : 'off'}
+    <InputControl {...props} ref={node => { input.current = node; assignRef(ref, node); }} className={cx('hw-identifier-field', className)} type="text" dir="ltr" inputMode={mode} spellCheck={false} autoCapitalize={mode === 'text' ? 'characters' : 'off'}
       name={grouped ? undefined : name} value={shown} aria-invalid={props['aria-invalid'] ?? (reported || failed ? true : undefined)}
       onChange={event => type(event.currentTarget)} onInvalid={event => { onInvalid?.(event); setFailed(true); }}
       onFocus={event => { onFocus?.(event); if (!props.readOnly) { rewriteInputText(event.currentTarget, normalize); setEditing(true); } }}

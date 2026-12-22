@@ -22,7 +22,7 @@ it('closes responsive navigation on Escape, selection, outside press and focus l
 });
 it('provides the portal shell and a matching focusable skip target', () => {
   const fixture = TestBed.createComponent(HwPortalLayoutComponent); fixture.componentRef.setInput('brand', 'هوية'); fixture.componentRef.setInput('breadcrumbs', [{ label: 'الخدمات' }]);
-  for (const [name, value] of Object.entries({ skipLabel: 'انتقل إلى المحتوى', menuLabel: 'القائمة', navigationLabel: 'التنقل الرئيسي', breadcrumbLabel: 'مسار التنقل', externalLabel: 'يفتح في نافذة جديدة' })) fixture.componentRef.setInput(name, value);
+  for (const [name, value] of Object.entries({ skipLabel: 'انتقل إلى المحتوى', menuLabel: 'القائمة', navigationLabel: 'التنقل الرئيسي', breadcrumbLabel: 'مسار التنقل', footerProps: { externalLabel: 'يفتح في نافذة جديدة' } })) fixture.componentRef.setInput(name, value);
   fixture.detectChanges();
   const host = fixture.nativeElement as HTMLElement; const main = host.querySelector('main')!;
   // Language and direction belong to the application: nothing is rendered unless dir is supplied.

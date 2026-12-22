@@ -100,7 +100,17 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
     input('getRejectedMessage', '(rejected: readonly File[]) => string', when('accept or a maximum size (maxSize) is set (vanilla: data-hw-rejected-message="{count} …")', 'يُضبط accept أو حد أقصى للحجم maxSize (في Vanilla: data-hw-rejected-message="{count} …")')),
     input('unsupportedDropMessage', text, ['Optional, vanilla only; without it the status is left unchanged when the browser cannot assign dropped files', 'اختياري، في Vanilla فقط؛ وبدونه تبقى الحالة دون تغيير عندما يتعذر على المتصفح إسناد الملفات المُفلتة']),
   ],
-  upload: [input('labels', 'FileUploadLabels { selected, uploading, complete, error, remove, getProgressLabel(name), getRemoveLabel(name) }', ['Required for the file upload list', 'مطلوب دائمًا لقائمة رفع الملفات'])],
+  upload: [
+    input('label', text, ['FileUploadList: required, or aria-label / aria-labelledby', 'في FileUploadList: مطلوب دائمًا، أو aria-label / aria-labelledby']),
+    input('selectedLabel / uploadingLabel / completeLabel / errorLabel', text, when('a file has that status and no message', 'يحمل ملف هذه الحالة دون رسالة')),
+    input('getProgressLabel', '(name: string) => string', when('a file is uploading', 'يكون ملف قيد الرفع')),
+    input('removeLabel / getRemoveLabel', `${text} / (name: string) => string`, when('a remove handler is bound', 'يُربط معالج للإزالة')),
+    input('retryLabel / getRetryLabel', `${text} / (name: string) => string`, when('a retry handler is bound', 'يُربط معالج لإعادة المحاولة')),
+  ],
+  'number-field': [
+    input('incrementLabel', text, when('the step buttons are shown; giving one label only shows none', 'يُعرض زرا الزيادة والإنقاص؛ ولا يظهر أي منهما عند تمرير اسم واحد')),
+    input('decrementLabel', text, when('the step buttons are shown; giving one label only shows none', 'يُعرض زرا الزيادة والإنقاص؛ ولا يظهر أي منهما عند تمرير اسم واحد')),
+  ],
   menu: [input('label', text, ['Required, or aria-label / aria-labelledby on the menu', 'مطلوب دائمًا، أو aria-label / aria-labelledby على القائمة']), input('triggerLabel', text, when('the adapter renders the trigger itself (Vue, Angular)', 'يعرض المحوّل زر الفتح بنفسه (Vue وAngular)'))],
   popover: [input('label', text, ['Required, or aria-label / aria-labelledby on the panel', 'مطلوب دائمًا، أو aria-label / aria-labelledby على اللوحة']), input('triggerLabel', text, when('the adapter renders the trigger itself (Vue, Angular)', 'يعرض المحوّل زر الفتح بنفسه (Vue وAngular)'))],
   'mobile-top-bar': [input('backLabel', text, when('a back destination or back action is given', 'تُمرَّر وجهة رجوع أو إجراء رجوع'))],

@@ -102,15 +102,16 @@ describe('required multiple toggle group', () => {
 });
 
 describe('events', () => {
-  it('[EVENT-01] every on<Name> callback has an hw:change key of the same name in its module', () => {
+  it('[EVENT-01] every on<Name> callback has an hw:change key of the same name', () => {
     const directory = join(process.cwd(), 'packages/vanilla/src'); const missing: string[] = [];
+    const read = (file: string) => readFileSync(join(directory, file), 'utf8');
     for (const file of readdirSync(directory)) {
-      const source = readFileSync(join(directory, file), 'utf8');
-      // The file controls (onReject, onRemove) have their own names; NavigationDrawer forwards the event of its dialog.
+      const source = read(file);
+      // A controller can report through the module it is built on: the choice groups, and NavigationDrawer on its dialog.
+      const sources = [source, ...[...source.matchAll(/from '\.\/([\w-]+)\.js'/gu)].map(([, name]) => read(`${name}.ts`))].join('\n');
       for (const [, name] of source.matchAll(/options\.on([A-Z]\w*)\?\.\(/gu)) {
-        if (['Reject', 'Remove'].includes(name!) || file === 'navigation-drawer.ts') continue;
         const detail = `${name![0]!.toLowerCase()}${name!.slice(1).replace(/Change$/u, '')}`;
-        if (![...source.matchAll(/emit\(\w+, ?\{([^}]*)\}?/gu)].some(([, keys]) => new RegExp(`\\b${detail}\\b`, 'u').test(keys!))) missing.push(`${file}: ${detail}`);
+        if (![...sources.matchAll(/emit\(\w+, ?\{([^}]*)\}?/gu)].some(([, keys]) => new RegExp(`\\b${detail}\\b`, 'u').test(keys!))) missing.push(`${file}: ${detail}`);
       }
     }
     expect(missing).toEqual([]);

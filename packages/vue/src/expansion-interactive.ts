@@ -14,10 +14,10 @@ import {
 } from "vue";
 import type { PropType, Ref, VNodeChild } from "vue";
 import { createTypeahead, getDirection, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, restoreFocus, observeReadonlyChoice, prepareToastDismissFocus } from "@hawiyah/core";
-import type { Option } from "@hawiyah/core";
+import type { HeadingLevel, Option } from "@hawiyah/core";
 import { Button, type ButtonVariant } from "./forms.js";
 import { Dialog } from "./interactive.js";
-import { joinIds, needText, optionalText, requiredMarker, rootLabel, textOf, useFormReset, useValue, validity, withoutName } from "./shared.js";
+import { joinIds, needText, optionalText, requiredMarker, rootLabel, textOf, useFailedSubmission, useFormReset, useValue, validity, withoutName } from "./shared.js";
 
 export const ToggleGroup = defineComponent({
   name: "HwToggleGroup",
@@ -52,8 +52,8 @@ export const ToggleGroup = defineComponent({
     const id = `hw-${useId()}`;
     const element = ref<HTMLInputElement>();
     const group = ref<HTMLFieldSetElement>();
-    // A submission failed on the group (the invalid event of a radio); cleared by a choice or a reset.
     const failed = ref(false);
+    useFailedSubmission(group, failed);
     let guards: ReturnType<typeof observeReadonlyChoice>[]=[];
     const bindGuards=()=>{guards.forEach(guard=>guard.destroy());guards=Array.from(group.value?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? [],observeReadonlyChoice);};
     onMounted(bindGuards);onUpdated(bindGuards);onBeforeUnmount(()=>guards.forEach(guard=>guard.destroy()));
@@ -69,7 +69,7 @@ export const ToggleGroup = defineComponent({
         radio.checked = radio.value === model.value.value;
       });
     };
-    useFormReset(element, () => { failed.value = false; model.set(props.defaultValue ?? empty()); }, syncRadios);
+    useFormReset(element, () => model.set(props.defaultValue ?? empty()), syncRadios);
     const submitted = computed(() => Array.isArray(model.value.value) ? model.value.value.filter(value => props.options.some(option => option.value === value && !option.disabled)) : []);
     // Toggle buttons take no part in constraint validation: a checkbox carries the constraint of a required multiple group.
     const constraint = ref<HTMLInputElement>();
@@ -147,10 +147,8 @@ export const ToggleGroup = defineComponent({
                       onClick: (event: MouseEvent) => {
                         if (props.readonly) event.preventDefault();
                       },
-                      onInvalid: () => { failed.value = true; },
                       onChange: () => {
                         if (!disabled && !props.readonly) {
-                          failed.value = false;
                           model.set(option.value);
                           void nextTick(syncRadios);
                         }
@@ -485,6 +483,8 @@ export const Drawer = defineComponent({
       default: "end",
     },
     closeOnBackdrop: { type: Boolean, default: true },
+    /** Level of the title, 1 to 6. */
+    headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
   emits: { "update:open": (_value: boolean) => true },
   setup(props, { attrs, slots, emit, expose }) {

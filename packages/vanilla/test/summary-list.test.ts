@@ -36,7 +36,7 @@ it('[sl-action] a button reports the item and the action once through the event 
   document.body.addEventListener('hw:change', event => events.push((event as CustomEvent).detail), { once: false });
   const list = createSummaryList(root, { onAction }); root.querySelector('a')!.click(); expect(onAction).not.toHaveBeenCalled();
   const button = root.querySelector('button')!; button.click();
-  expect(onAction.mock.calls).toEqual([[{ item: 'name', action: 'remove' }]]); expect(events).toEqual([{ item: 'name', action: 'remove' }]);
+  expect(onAction.mock.calls).toEqual([[{ item: 'name', action: 'remove' }]]); expect(events).toEqual([{ action: { item: 'name', action: 'remove' } }]);
   button.setAttribute('aria-disabled', 'true'); button.click(); expect(onAction).toHaveBeenCalledTimes(1); button.removeAttribute('aria-disabled');
   list.destroy(); button.click(); expect(onAction).toHaveBeenCalledTimes(1);
 });

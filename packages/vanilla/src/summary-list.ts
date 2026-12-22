@@ -6,7 +6,7 @@ export interface SummaryListOptions {
    * data-hw-action-label with {label}, {term} and {value}. Used where the markup has no aria-label, aria-labelledby or
    * .hw-sr-only text; required there. */
   getActionLabel?: (action: SummaryListAction, item: SummaryListItem) => string;
-  /** Called when a reader activates an authored button[data-hw-action] in a row with data-hw-item. When the page removes the
+  /** Called when a reader activates an authored button[data-hw-action] in a row with data-hw-item (also as hw:change detail {action}). When the page removes the
    * row in response, focus moves to the same action of the next row, else of the previous one, else to the list. */
   onAction?: (event: SummaryListActionEvent) => void;
 }
@@ -53,7 +53,7 @@ export function createSummaryList(root: HTMLElement, options: SummaryListOptions
     if (!item) { warnInDevelopment('SummaryList\u0000data-hw-item', 'Hawiyah: SummaryList found button[data-hw-action] in a row without data-hw-item, so the action is not reported.'); return; }
     const detail: SummaryListActionEvent = { item, action: button.dataset.hwAction! };
     restoreFocus = prepareSummaryListFocus(button);
-    emit(root, { ...detail }); options.onAction?.(detail); restoreFocus();
+    emit(root, { action: detail }); options.onAction?.(detail); restoreFocus();
   });
   return { refresh, destroy: () => scope.destroy() };
 }

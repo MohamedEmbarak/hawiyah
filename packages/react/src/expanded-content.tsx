@@ -1,15 +1,15 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, Key, ReactNode, HTMLAttributes, Ref } from 'react';
 import { getPortalBranchSummary, hasText, prepareRemovalFocus, sortRows, toggleOption } from '@hawiyah/core';
-import type { ConsentChoice, FeedbackValue, Option } from '@hawiyah/core';
+import type { ConsentChoice, FeedbackValue, HeadingLevel, Option } from '@hawiyah/core';
 import { Button, Textarea } from './forms.js';
 import type { ButtonProps } from './forms.js';
 import { Avatar, Badge, Card } from './display.js';
 import type { AvatarProps, CardProps } from './display.js';
-import { assignRef, cx, rootLabel, text, useBrandCheck, useControllable, useFragmentLink } from './shared.js';
+import { assignRef, cx, headingTag, rootLabel, text, useBrandCheck, useControllable, useFragmentLink } from './shared.js';
 import type { FieldName, RootName } from './shared.js';
 
-export interface LinkProps extends ComponentPropsWithRef<'a'> { external?: boolean; disabled?: boolean; variant?: 'default' | 'subtle' | 'neutral' | 'standalone'; 'data-variant'?: string }
+export interface LinkProps extends ComponentPropsWithRef<'a'> { external?: boolean; disabled?: boolean; variant?: 'default' | 'neutral' | 'standalone'; 'data-variant'?: string }
 export function Link({ external, disabled=false, variant, 'data-variant': dataVariant, className, target, rel, href, tabIndex, onClick, onAuxClick, ...props }: LinkProps) {
   const unavailable=disabled || props['aria-disabled']===true || props['aria-disabled']==='true';
   return <a {...props} className={cx('hw-link', className)} data-variant={variant ?? dataVariant} href={unavailable ? undefined : href} role={unavailable ? 'link' : props.role} aria-disabled={unavailable || undefined} tabIndex={unavailable ? -1 : tabIndex} target={external ? '_blank' : target} rel={external ? [rel, 'noopener', 'noreferrer'].filter(Boolean).join(' ') : rel} onClick={event=>{if(unavailable){event.preventDefault();event.stopPropagation();}else onClick?.(event);}} onAuxClick={event=>{if(unavailable){event.preventDefault();event.stopPropagation();}else onAuxClick?.(event);}} />;
@@ -37,8 +37,9 @@ export function DescriptionList({ items, variant, className, ...props }: Descrip
 export interface StatProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> { label: ReactNode; value: ReactNode; description?: ReactNode; trend?: ReactNode; tone?: 'neutral' | 'success' | 'danger'; variant?: 'plain'; trendTone?: 'success' | 'danger' }
 export function Stat({ label, value, description, trend, tone, variant, trendTone, children, className, ...props }: StatProps) { const data = props as Record<string, unknown>; return <div {...props} data-tone={tone ?? data['data-tone']} data-variant={variant ?? data['data-variant']} className={cx('hw-stat', className)}><span className="hw-stat-label">{label}</span><strong className="hw-stat-value">{value}</strong>{description && <p className="hw-stat-description">{description}</p>}{trend && <span className="hw-stat-trend" data-tone={trendTone}>{trend}</span>}{children}</div>; }
 export interface TimelineItem { id: string; title: ReactNode; description?: ReactNode; dateTime?: string; dateLabel?: ReactNode; status?: 'complete' | 'current' | 'upcoming' }
-export type TimelineProps = ComponentPropsWithRef<'ol'> & { items: readonly TimelineItem[] } & RootName;
-export function Timeline({ items, label, className, ...props }: TimelineProps) { return <ol {...props} className={cx('hw-timeline', className)} aria-label={rootLabel('Timeline', props, label)}>{items.map(item => <li key={item.id} className="hw-timeline-item" data-state={item.status} aria-current={item.status === 'current' ? 'step' : undefined}><h3>{item.title}</h3>{item.dateLabel && <time dateTime={item.dateTime}>{item.dateLabel}</time>}{item.description && <p>{item.description}</p>}</li>)}</ol>; }
+/** `headingLevel` is the level of the item titles, 1 to 6 (default 3). */
+export type TimelineProps = ComponentPropsWithRef<'ol'> & { items: readonly TimelineItem[]; headingLevel?: HeadingLevel } & RootName;
+export function Timeline({ items, label, headingLevel, className, ...props }: TimelineProps) { const Heading = headingTag(headingLevel, 3); return <ol {...props} className={cx('hw-timeline', className)} aria-label={rootLabel('Timeline', props, label)}>{items.map(item => <li key={item.id} className="hw-timeline-item" data-state={item.status} aria-current={item.status === 'current' ? 'step' : undefined}><Heading>{item.title}</Heading>{item.dateLabel && <time dateTime={item.dateTime}>{item.dateLabel}</time>}{item.description && <p>{item.description}</p>}</li>)}</ol>; }
 /** A native meter named by `label` (or aria-label / aria-labelledby); min 0, max 100, value 0 and no regions unless given. */
 export type MeterProps = ComponentPropsWithRef<'meter'> & RootName;
 export function Meter({ label, className, min = 0, max = 100, value = 0, ...props }: MeterProps) { return <meter {...props} min={min} max={max} value={value} aria-label={rootLabel('Meter', props, label)} className={cx('hw-meter', className)} />; }
@@ -63,14 +64,14 @@ export function DataTable<Row extends Record<string, unknown>>({ columns, rows, 
   const [key, setKey] = useControllable(sortKey, defaultSortKey ?? '', onSortKeyChange); const [direction, setDirection] = useControllable(sortDirection, defaultSortDirection ?? 'ascending', onSortDirectionChange); const sorted = key && collation ? sortRows(rows, key, direction, collation) : rows;
   return <div tabIndex={0} role="region" aria-labelledby={captionId} {...wrapperProps} className={cx('hw-table-wrap hw-data-table', wrapperProps?.className)}><table {...props} data-variant={variant ?? props['data-variant']} data-size={size ?? props['data-size']} className={cx('hw-table', className)}><caption id={captionId}>{caption}</caption><thead><tr>{columns.map(column => { const active = key === column.key; const next = active && direction === 'ascending' ? 'descending' : 'ascending'; return <th key={column.key} scope="col" aria-sort={column.sortable ? active ? direction : 'none' : undefined}>{column.sortable ? <Button variant="ghost" aria-label={getSortLabel?.(column, next) || undefined} onClick={() => { setKey(column.key); setDirection(next); }}>{column.label}<span className="hw-icon" data-size="sm" aria-hidden="true" data-icon={active ? direction === 'ascending' ? 'arrow-up-02' : 'arrow-down-02' : 'arrow-data-transfer-vertical'} /></Button> : column.label}</th>; })}</tr></thead><tbody>{sorted.length ? sorted.map((row, index) => <tr key={rowKey(row, index)}>{columns.map(column => { const content = column.cell ? column.cell(row, index) : String(row[column.key] ?? ''); return column.rowHeader ? <th key={column.key} scope="row">{content}</th> : <td key={column.key}>{content}</td>; })}</tr>) : <tr><td colSpan={columns.length || 1}>{empty}</td></tr>}</tbody></table></div>;
 }
-interface ServiceCardBaseProps extends Omit<CardProps, 'header' | 'footer' | 'title'> { title: ReactNode; description?: ReactNode; category?: ReactNode; metadata?: readonly DescriptionItem[]; icon?: ReactNode }
+interface ServiceCardBaseProps extends Omit<CardProps, 'header' | 'footer' | 'title'> { title: ReactNode; description?: ReactNode; category?: ReactNode; metadata?: readonly DescriptionItem[]; icon?: ReactNode; /** Level of the title, 1 to 6 (default 3). */ headingLevel?: HeadingLevel }
 /** With `href` and no `action`, the card renders its own action link named by `actionLabel`. */
 export type ServiceCardProps = ServiceCardBaseProps & ({ href?: undefined; action?: ReactNode; actionLabel?: string } | { href?: string; action: ReactNode; actionLabel?: string } | { href?: string; action?: ReactNode; actionLabel: string });
-export function ServiceCard({ title, description, href, action, actionLabel, category, metadata, icon, children, className, ...props }: ServiceCardProps) { return <Card {...props} className={cx('hw-service-card', className)} header={<>{icon && <div className="hw-service-card-icon" aria-hidden="true">{icon}</div>}<div>{category && <Badge>{category}</Badge>}<h3>{title}</h3></div></>} footer={action ?? (href && <Link href={href}>{text('ServiceCard', 'actionLabel', actionLabel, 'href is given without action')}</Link>)}>{description && <p>{description}</p>}{!!metadata?.length && <DescriptionList items={metadata} />}{children}</Card>; }
-interface ServiceDetailsBaseProps extends Omit<ComponentPropsWithRef<'article'>, 'title'> { title: ReactNode; description?: ReactNode; metadata?: readonly DescriptionItem[]; action?: ReactNode }
+export function ServiceCard({ title, description, href, action, actionLabel, category, metadata, icon, headingLevel, children, className, ...props }: ServiceCardProps) { const Heading = headingTag(headingLevel, 3); return <Card {...props} className={cx('hw-service-card', className)} header={<>{icon && <div className="hw-service-card-icon" aria-hidden="true">{icon}</div>}<div>{category && <Badge>{category}</Badge>}<Heading>{title}</Heading></div></>} footer={action ?? (href && <Link href={href}>{text('ServiceCard', 'actionLabel', actionLabel, 'href is given without action')}</Link>)}>{description && <p>{description}</p>}{!!metadata?.length && <DescriptionList items={metadata} />}{children}</Card>; }
+interface ServiceDetailsBaseProps extends Omit<ComponentPropsWithRef<'article'>, 'title'> { title: ReactNode; description?: ReactNode; metadata?: readonly DescriptionItem[]; action?: ReactNode; /** Level of the title, 1 to 6 (default 2); the requirements heading is one level below it. */ headingLevel?: HeadingLevel }
 /** `requirementsLabel` is the heading of the `requirements` list. */
 export type ServiceDetailsProps = ServiceDetailsBaseProps & ({ requirements?: undefined; requirementsLabel?: string } | { requirements?: readonly ReactNode[]; requirementsLabel: string });
-export function ServiceDetails({ title, description, metadata, requirements, requirementsLabel, action, children, className, ...props }: ServiceDetailsProps) { return <article {...props} className={cx('hw-service-details', className)}><header><h2>{title}</h2>{description && <p>{description}</p>}</header>{!!metadata?.length && <DescriptionList items={metadata} />}{!!requirements?.length && <section>{text('ServiceDetails', 'requirementsLabel', requirementsLabel, 'requirements are given') && <h3>{requirementsLabel}</h3>}<ul>{requirements.map((item, index) => <li key={index}>{item}</li>)}</ul></section>}{children}{action && <footer>{action}</footer>}</article>; }
+export function ServiceDetails({ title, description, metadata, requirements, requirementsLabel, action, headingLevel, children, className, ...props }: ServiceDetailsProps) { const Heading = headingTag(headingLevel, 2), Inner = headingTag(headingLevel, 2, 1); return <article {...props} className={cx('hw-service-details', className)}><header><Heading>{title}</Heading>{description && <p>{description}</p>}</header>{!!metadata?.length && <DescriptionList items={metadata} />}{!!requirements?.length && <section>{text('ServiceDetails', 'requirementsLabel', requirementsLabel, 'requirements are given') && <Inner>{requirementsLabel}</Inner>}<ul>{requirements.map((item, index) => <li key={index}>{item}</li>)}</ul></section>}{children}{action && <footer>{action}</footer>}</article>; }
 export interface PortalNavLink { label: ReactNode; href: string; current?: boolean }
 export interface PortalNavItem extends PortalNavLink { groups?: readonly { label?: string; links: readonly PortalNavLink[] }[] }
 export interface PortalHeaderBaseProps extends ComponentPropsWithRef<'header'> {
@@ -80,10 +81,13 @@ export interface PortalHeaderBaseProps extends ComponentPropsWithRef<'header'> {
   links?: readonly PortalNavItem[]; navigationLabel: string; menuLabel: string; navigationId?: string; actions?: ReactNode; notice?: ReactNode;
   /** The disclosure of the navigation below 48rem. */
   open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void;
+  /** Level of the group labels in a branch of the navigation, 1 to 6 (default 2). */
+  headingLevel?: HeadingLevel;
 }
 /** With `mainId` the header renders a skip link named by `skipLabel`. */
 export type PortalHeaderProps = PortalHeaderBaseProps & ({ mainId?: undefined; skipLabel?: string } | { mainId?: string; skipLabel: string });
-export function PortalHeader({ brand, homeHref = '/', brandLabel, links, navigationLabel, menuLabel, navigationId, mainId, skipLabel, actions, notice, open: controlled, defaultOpen = false, onOpenChange, children, className, onKeyDown, onBlur, ref, ...props }: PortalHeaderProps) {
+export function PortalHeader({ brand, homeHref = '/', brandLabel, links, navigationLabel, menuLabel, navigationId, mainId, skipLabel, actions, notice, open: controlled, defaultOpen = false, onOpenChange, headingLevel, children, className, onKeyDown, onBlur, ref, ...props }: PortalHeaderProps) {
+  const Heading = headingTag(headingLevel, 2);
   const copy = { navigation: text('PortalHeader', 'navigationLabel', navigationLabel), menu: text('PortalHeader', 'menuLabel', menuLabel), skip: mainId ? text('PortalHeader', 'skipLabel', skipLabel, 'mainId is set') : undefined };
   const skipLink = useFragmentLink(mainId); const brandRef = useBrandCheck('PortalHeader', brandLabel); const brandName = brandLabel?.trim() ? brandLabel : undefined;
   const id = useId(); const [open, setOpen] = useControllable(controlled, defaultOpen, onOpenChange);
@@ -139,7 +143,7 @@ export function PortalHeader({ brand, homeHref = '/', brandLabel, links, navigat
               pressed.current = null;
             }}>{item.label}</summary>
             <div className="hw-portal-branch-panel">{link({...item, current: item.current && !childCurrent}, true)}
-              {groups.map((group, i) => <section className="hw-portal-branch-group" key={i}>{group.label && <h2>{group.label}</h2>}
+              {groups.map((group, i) => <section className="hw-portal-branch-group" key={i}>{group.label && <Heading>{group.label}</Heading>}
                 <ul>{group.links.map(child => <li key={child.href}>{link(child)}</li>)}</ul>
               </section>)}
             </div>
@@ -152,10 +156,12 @@ export interface PortalFooterLink extends PortalNavLink { external?: boolean }
 export interface PortalFooterGroup { title: string; links: readonly PortalFooterLink[] }
 export interface PortalFooterBaseProps extends ComponentPropsWithRef<'footer'> {
   /** Application brand line: text, artwork or both. Artwork alone takes its accessible name from `brandLabel`. */
-  brand?: ReactNode; brandLabel?: string; description?: ReactNode; legal?: ReactNode;
+  brand?: ReactNode; brandLabel?: string; description?: ReactNode; copyright?: ReactNode;
   groups?: readonly PortalFooterGroup[]; partners?: ReactNode;
   /** Screen-reader text added to links marked external. */
   externalLabel: string;
+  /** Level of the headings of the link lists and of the support section, 1 to 6 (default 2). */
+  headingLevel?: HeadingLevel;
 }
 /** Each list or section is named by its own text: `navigationLabel` for `links`, `legalLinksLabel` for `legalLinks`, `supportLabel` for `support`. */
 export type PortalFooterProps = PortalFooterContentProps & ({ links?: undefined; navigationLabel?: string } | { links?: readonly PortalFooterLink[]; navigationLabel: string });
@@ -163,19 +169,20 @@ export type PortalFooterProps = PortalFooterContentProps & ({ links?: undefined;
 export type PortalFooterContentProps = PortalFooterBaseProps & { links?: readonly PortalFooterLink[] }
   & ({ legalLinks?: undefined; legalLinksLabel?: string } | { legalLinks?: readonly PortalFooterLink[]; legalLinksLabel: string })
   & ({ support?: undefined; supportLabel?: string } | { support?: ReactNode; supportLabel: string });
-export function PortalFooter({ brand, brandLabel, description, links, navigationLabel, legal, groups = [], legalLinks = [], legalLinksLabel, support, supportLabel, partners, externalLabel, children, className, ...props }: PortalFooterProps) {
+export function PortalFooter({ brand, brandLabel, description, links, navigationLabel, copyright, groups = [], legalLinks = [], legalLinksLabel, support, supportLabel, partners, externalLabel, headingLevel, children, className, ...props }: PortalFooterProps) {
+  const Heading = headingTag(headingLevel, 2);
   const copy = { navigation: links?.length ? text('PortalFooter', 'navigationLabel', navigationLabel, 'links are given') : undefined, legal: legalLinks.length ? text('PortalFooter', 'legalLinksLabel', legalLinksLabel, 'legalLinks are given') : undefined, support: support ? text('PortalFooter', 'supportLabel', supportLabel, 'support content is given') : undefined, external: text('PortalFooter', 'externalLabel', externalLabel) };
   const brandRef = useBrandCheck('PortalFooter', brandLabel); const brandName = brandLabel?.trim() ? brandLabel : undefined;
   const linkList = (items: readonly PortalFooterLink[]) => <ul className="hw-portal-footer-links">{items.map((item, index) => <li key={index}><Link href={item.href} external={item.external}>{item.label}{item.external && <><span className="hw-portal-footer-external hw-icon" data-icon="link-square-02" data-size="sm" aria-hidden="true" />{copy.external && <span className="hw-sr-only"> {copy.external}</span>}</>}</Link></li>)}</ul>;
   return <footer {...props} className={cx('hw-portal-footer', className)}>
     <div className="hw-portal-footer-main">
       {(brand || description) && <div className="hw-portal-footer-brand">{brand && <div ref={brandRef as Ref<HTMLDivElement>} className="hw-portal-footer-brand-marks" role={brandName ? 'group' : undefined} aria-label={brandName}>{brand}</div>}{description && <p>{description}</p>}</div>}
-      {!!links?.length && <nav className="hw-portal-footer-group" aria-label={copy.navigation}>{copy.navigation && <h2>{copy.navigation}</h2>}{linkList(links)}</nav>}
-      {groups.map((group, index) => group.links.length > 0 && <nav className="hw-portal-footer-group" aria-label={group.title} key={index}><h2>{group.title}</h2>{linkList(group.links)}</nav>)}
-      {support && <section className="hw-portal-footer-support" aria-label={copy.support}>{copy.support && <h2>{copy.support}</h2>}<div className="hw-portal-footer-support-content">{support}</div></section>}
+      {!!links?.length && <nav className="hw-portal-footer-group" aria-label={copy.navigation}>{copy.navigation && <Heading>{copy.navigation}</Heading>}{linkList(links)}</nav>}
+      {groups.map((group, index) => group.links.length > 0 && <nav className="hw-portal-footer-group" aria-label={group.title} key={index}><Heading>{group.title}</Heading>{linkList(group.links)}</nav>)}
+      {support && <section className="hw-portal-footer-support" aria-label={copy.support}>{copy.support && <Heading>{copy.support}</Heading>}<div className="hw-portal-footer-support-content">{support}</div></section>}
       {children && <div className="hw-portal-footer-extra">{children}</div>}
     </div>
-    {(legal || legalLinks.length > 0 || partners) && <div className="hw-portal-footer-bottom">{legal && <small>{legal}</small>}{legalLinks.length > 0 && <nav className="hw-portal-footer-legal" aria-label={copy.legal}>{linkList(legalLinks)}</nav>}{partners && <div className="hw-portal-footer-partners">{partners}</div>}</div>}
+    {(copyright || legalLinks.length > 0 || partners) && <div className="hw-portal-footer-bottom">{copyright && <small>{copyright}</small>}{legalLinks.length > 0 && <nav className="hw-portal-footer-legal" aria-label={copy.legal}>{linkList(legalLinks)}</nav>}{partners && <div className="hw-portal-footer-partners">{partners}</div>}</div>}
   </footer>;
 }
 export type { FeedbackValue, ConsentChoice } from '@hawiyah/core';
@@ -205,23 +212,25 @@ export function Feedback({ label, value, defaultValue = noFeedback, onValueChang
     <p role="status">{sent ? copy.success : null}</p>{children}
   </div>;
 }
-interface CookieConsentBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> { title: ReactNode; description: ReactNode; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; onConsent?: (choice: ConsentChoice) => void; acceptLabel: string; rejectLabel: string; variant?: 'banner' }
+interface CookieConsentBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> { title: ReactNode; description: ReactNode; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; onConsent?: (choice: ConsentChoice) => void; acceptLabel: string; rejectLabel: string; variant?: 'banner'; /** Level of the title, 1 to 6 (default 2). */ headingLevel?: HeadingLevel }
 /** `policyLabel` is the text of the policy link rendered with `policyHref`; `preferencesLabel` is the text of the button rendered with `onPreferences`. */
 export type CookieConsentProps = CookieConsentBaseProps & ({ policyHref?: undefined; policyLabel?: string } | { policyHref?: string; policyLabel: string }) & ({ onPreferences?: undefined; preferencesLabel?: string } | { onPreferences: () => void; preferencesLabel: string });
 /** Accept or Reject reports `onConsent(choice)` and closes; nothing is stored. The application places focus after it closes. */
-export function CookieConsent({ title, description, open: openProp, defaultOpen = true, onOpenChange, onConsent, acceptLabel, rejectLabel, policyHref, policyLabel, onPreferences, preferencesLabel, variant, children, className, ...props }: CookieConsentProps) {
+export function CookieConsent({ title, description, open: openProp, defaultOpen = true, onOpenChange, onConsent, acceptLabel, rejectLabel, policyHref, policyLabel, onPreferences, preferencesLabel, variant, headingLevel, children, className, ...props }: CookieConsentProps) {
+  const Heading = headingTag(headingLevel, 2);
   const id = useId(); const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange); const heading = text('CookieConsent', 'title', title);
   const choose = (choice: ConsentChoice) => { onConsent?.(choice); setOpen(false); };
-  return <section {...props} hidden={!open} data-variant={variant ?? (props as Record<string, unknown>)['data-variant']} className={cx('hw-cookie-consent', className)} aria-labelledby={props['aria-labelledby'] ?? (heading && !hasText(props['aria-label']) ? `${id}-title` : undefined)}>{heading && <h2 id={`${id}-title`}>{heading}</h2>}{hasText(description) ? <p>{description}</p> : text('CookieConsent', 'description', description)}{policyHref && <Link href={policyHref}>{text('CookieConsent', 'policyLabel', policyLabel, 'policyHref is set')}</Link>}{children}<div className="hw-button-group"><Button onClick={() => choose('accepted')}>{text('CookieConsent', 'acceptLabel', acceptLabel)}</Button><Button variant="secondary" onClick={() => choose('rejected')}>{text('CookieConsent', 'rejectLabel', rejectLabel)}</Button>{onPreferences && <Button variant="ghost" onClick={onPreferences}>{text('CookieConsent', 'preferencesLabel', preferencesLabel, 'onPreferences is given')}</Button>}</div></section>;
+  return <section {...props} hidden={!open} data-variant={variant ?? (props as Record<string, unknown>)['data-variant']} className={cx('hw-cookie-consent', className)} aria-labelledby={props['aria-labelledby'] ?? (heading && !hasText(props['aria-label']) ? `${id}-title` : undefined)}>{heading && <Heading id={`${id}-title`}>{heading}</Heading>}{hasText(description) ? <p>{description}</p> : text('CookieConsent', 'description', description)}{policyHref && <Link href={policyHref}>{text('CookieConsent', 'policyLabel', policyLabel, 'policyHref is set')}</Link>}{children}<div className="hw-button-group"><Button onClick={() => choose('accepted')}>{text('CookieConsent', 'acceptLabel', acceptLabel)}</Button><Button variant="secondary" onClick={() => choose('rejected')}>{text('CookieConsent', 'rejectLabel', rejectLabel)}</Button>{onPreferences && <Button variant="ghost" onClick={onPreferences}>{text('CookieConsent', 'preferencesLabel', preferencesLabel, 'onPreferences is given')}</Button>}</div></section>;
 }
 export interface NotificationItem { id: string; title: ReactNode; description?: ReactNode; href?: string; dateTime?: string; dateLabel?: ReactNode; read?: boolean }
-interface NotificationListBaseProps extends ComponentPropsWithRef<'section'> { items: readonly NotificationItem[]; emptyMessage: ReactNode; unreadLabel: string }
+interface NotificationListBaseProps extends ComponentPropsWithRef<'section'> { items: readonly NotificationItem[]; emptyMessage: ReactNode; unreadLabel: string; /** Level of the list heading, 1 to 6 (default 2); the item titles are one level below it. */ headingLevel?: HeadingLevel }
 /** `label` is the visible heading (or pass aria-label / aria-labelledby). `getMarkReadLabel(item)` is the text of the mark-read button rendered with `onRead`; `getDismissLabel(item)` names the dismiss button rendered with `onDismiss`. */
 export type NotificationListProps = NotificationListBaseProps & FieldName
   & ({ onRead?: undefined; getMarkReadLabel?: (item: NotificationItem) => string } | { onRead: (id: string) => void; getMarkReadLabel: (item: NotificationItem) => string })
   & ({ onDismiss?: undefined; getDismissLabel?: (item: NotificationItem) => string } | { onDismiss: (id: string) => void; getDismissLabel: (item: NotificationItem) => string });
 /** After an action, focus moves to the same control of the next item, else the previous one, else the list. */
-export function NotificationList({ items, label, emptyMessage, onRead, getMarkReadLabel, onDismiss, getDismissLabel, unreadLabel, className, ref, ...props }: NotificationListProps) {
+export function NotificationList({ items, label, emptyMessage, onRead, getMarkReadLabel, onDismiss, getDismissLabel, unreadLabel, headingLevel, className, ref, ...props }: NotificationListProps) {
+  const Heading = headingTag(headingLevel, 2), ItemHeading = headingTag(headingLevel, 2, 1);
   const id = useId(); const named = hasText(props['aria-label']) || hasText(props['aria-labelledby']);
   const heading = named ? (hasText(label) ? label : undefined) : text('NotificationList', 'label', label);
   const copy = { empty: text('NotificationList', 'emptyMessage', emptyMessage), unread: text('NotificationList', 'unreadLabel', unreadLabel), markRead: onRead ? text('NotificationList', 'getMarkReadLabel', getMarkReadLabel, 'onRead is given') : undefined, dismiss: onDismiss ? text('NotificationList', 'getDismissLabel', getDismissLabel, 'onDismiss is given') : undefined };
@@ -232,5 +241,5 @@ export function NotificationList({ items, label, emptyMessage, onRead, getMarkRe
     try { notify(itemId); } finally { setRequest(value => value + 1); }
   };
   const read = onRead && act(onRead, '[data-hw-mark-read]'); const dismiss = onDismiss && act(onDismiss, '[data-hw-dismiss]');
-  return <section {...props} ref={node => { region.current = node; assignRef(ref, node); }} tabIndex={props.tabIndex ?? (onRead || onDismiss ? -1 : undefined)} className={cx('hw-notification-list', className)} aria-labelledby={props['aria-labelledby'] ?? (heading && !hasText(props['aria-label']) ? `${id}-title` : undefined)}>{heading && <h2 id={`${id}-title`}>{heading}</h2>}{items.length ? <ul>{items.map(item => { const markRead = !item.read && read ? copy.markRead?.(item) : undefined; return <li key={item.id} data-state={item.read ? 'read' : 'unread'}><h3>{item.href ? <Link href={item.href}>{item.title}</Link> : item.title}</h3>{!item.read && copy.unread && <Badge tone="info">{copy.unread}</Badge>}{item.description && <p>{item.description}</p>}{item.dateLabel && <time dateTime={item.dateTime}>{item.dateLabel}</time>}{markRead && <Button variant="ghost" data-hw-mark-read="" onClick={event => read!(event, item.id)}>{markRead}</Button>}{dismiss && <Button variant="ghost" data-hw-dismiss="" aria-label={copy.dismiss?.(item) || undefined} onClick={event => dismiss(event, item.id)}><span className="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true" /></Button>}</li>; })}</ul> : copy.empty && <p>{copy.empty}</p>}</section>;
+  return <section {...props} ref={node => { region.current = node; assignRef(ref, node); }} tabIndex={props.tabIndex ?? (onRead || onDismiss ? -1 : undefined)} className={cx('hw-notification-list', className)} aria-labelledby={props['aria-labelledby'] ?? (heading && !hasText(props['aria-label']) ? `${id}-title` : undefined)}>{heading && <Heading id={`${id}-title`}>{heading}</Heading>}{items.length ? <ul>{items.map(item => { const markRead = !item.read && read ? copy.markRead?.(item) : undefined; return <li key={item.id} data-state={item.read ? 'read' : 'unread'}><ItemHeading>{item.href ? <Link href={item.href}>{item.title}</Link> : item.title}</ItemHeading>{!item.read && copy.unread && <Badge tone="info">{copy.unread}</Badge>}{item.description && <p>{item.description}</p>}{item.dateLabel && <time dateTime={item.dateTime}>{item.dateLabel}</time>}{markRead && <Button variant="ghost" data-hw-mark-read="" onClick={event => read!(event, item.id)}>{markRead}</Button>}{dismiss && <Button variant="ghost" data-hw-dismiss="" aria-label={copy.dismiss?.(item) || undefined} onClick={event => dismiss(event, item.id)}><span className="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true" /></Button>}</li>; })}</ul> : copy.empty && <p>{copy.empty}</p>}</section>;
 }

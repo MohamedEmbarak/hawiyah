@@ -2,11 +2,11 @@ import {computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onM
 import type {PropType} from 'vue';
 import {getSearchSuggestions, isDisabled, requestSearchDialogClose} from '@hawiyah/core';
 import {Button, decorate} from './forms.js';
-import {decorationProps, needText, optionalText, useField, useFormReset, useValue} from './shared.js';
+import {appearanceProps, decorationProps, needText, optionalText, useFailedSubmission, useField, useFormReset, useValue} from './shared.js';
 
 export const SearchField = defineComponent({
   name: 'HwSearchField', inheritAttrs: false,
-  props: {...decorationProps, modelValue: String, defaultValue:{type:String,default:''}, disabled:Boolean, readonly:Boolean,
+  props: {...decorationProps, ...appearanceProps, modelValue: String, defaultValue:{type:String,default:''}, disabled:Boolean, readonly:Boolean,
     clearLabel:{type:String,required:true}, suggestions:Array as PropType<readonly string[]>, maxSuggestions:{type:Number,default:8},
     getResultsMessage:Function as PropType<(count:number)=>string>,
     showSearchButton:Boolean,searchLabel:String,
@@ -14,6 +14,7 @@ export const SearchField = defineComponent({
   emits:{'update:modelValue':(_value:string)=>true,search:(_value:string)=>true},
   setup(props,{attrs,emit,expose}) {
     const field=useField(props,attrs),element=ref<HTMLInputElement>(),container=ref<HTMLElement>();
+    useFailedSubmission(element,field.failed);
     const model=useValue(()=>props.modelValue,props.defaultValue,value=>emit('update:modelValue',value));
     const opened=ref(false),active=ref(-1),composing=ref(false);let expectedValue:string|undefined;
     const close=()=>{opened.value=false;active.value=-1;};
@@ -52,7 +53,7 @@ export const SearchField = defineComponent({
       return decorate(props,field.id.value,[
       h('div',{class:'hw-input-group',ref:container},[
         h('div',{class:'hw-search-control'},[
-          h('input',mergeProps(attrs,field.controlAttrs.value,{ref:element,class:'hw-input',type:'search',value:model.value.value,disabled:props.disabled,readonly:props.readonly,
+          h('input',mergeProps(attrs,field.controlAttrs.value,{ref:element,class:'hw-input','data-size':props.size,'data-variant':props.variant,type:'search',value:model.value.value,disabled:props.disabled,readonly:props.readonly,
             autocomplete:attrs.autocomplete??(props.suggestions!==undefined?'off':undefined),role:props.suggestions!==undefined?'combobox':attrs.role,
             'aria-autocomplete':props.suggestions!==undefined?'list':attrs['aria-autocomplete'],'aria-expanded':props.suggestions!==undefined?expanded.value:attrs['aria-expanded'],'aria-controls':props.suggestions!==undefined?listId.value:attrs['aria-controls'],'aria-activedescendant':expanded.value && active.value>=0 && active.value<matches.value.length?`${listId.value}-${active.value}`:undefined,
             onInput:(event:Event)=>{if(event.defaultPrevented || !editable())return;write((event.target as HTMLInputElement).value);active.value=-1;opened.value=!composing.value;},
@@ -69,7 +70,7 @@ export const SearchField = defineComponent({
           h(Button,{class:'hw-search-clear',variant:'ghost',hidden:!model.value.value || props.readonly,disabled:props.disabled,'aria-label':needText('SearchField','clearLabel',props.clearLabel),'aria-controls':field.id.value,onPointerdown:(event:PointerEvent)=>{if(event.button===0)event.preventDefault();},onMousedown:(event:MouseEvent)=>{if(event.button===0)event.preventDefault();},onClick:()=>{if(editable()){write('');element.value?.focus();close();}}},()=>h('span',{class:'hw-search-clear-icon','aria-hidden':'true'})),
           props.suggestions!==undefined?h('div',{class:'hw-search-suggestions',id:listId.value,role:'listbox','aria-label':optionalText(props.label)??optionalText(attrs['aria-label'] as string|undefined),'aria-labelledby':optionalText(props.label)||optionalText(attrs['aria-label'])?undefined:attrs['aria-labelledby'],hidden:!expanded.value},matches.value.map((match,index)=>h('div',{class:'hw-search-option',dir:'auto',key:match.value,id:`${listId.value}-${index}`,role:'option','aria-selected':index===active.value,onPointerdown:(event:PointerEvent)=>{if(event.button===0)event.preventDefault();},onMousedown:(event:MouseEvent)=>{if(event.button===0)event.preventDefault();},onClick:()=>choose(index)},match.segments.map(segment=>segment.match?h('strong',segment.text):segment.text)))):null,
         ]),
-        props.showSearchButton?h(Button,{class:'hw-search-submit',disabled:props.disabled,'aria-label':needText('SearchField','searchLabel',props.searchLabel,'showSearchButton is on'),onClick:search},()=>h('span',{class:'hw-search-submit-icon','aria-hidden':'true'})):null,
+        props.showSearchButton?h(Button,{class:'hw-search-submit',size:props.size,disabled:props.disabled,'aria-label':needText('SearchField','searchLabel',props.searchLabel,'showSearchButton is on'),onClick:search},()=>h('span',{class:'hw-search-submit-icon','aria-hidden':'true'})):null,
       ]),
       props.suggestions!==undefined?h('span',{class:'hw-sr-only',role:'status','aria-live':'polite','aria-atomic':'true'},opened.value && !props.readonly && !props.disabled && !composing.value && model.value.value.trim()?resultsMessage(matches.value.length):undefined):null,
     ],'hw-search-field');

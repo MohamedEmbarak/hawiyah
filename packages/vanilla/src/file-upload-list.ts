@@ -1,61 +1,49 @@
-import { fileUploadProgress, requireText, type FileUploadItem, type FileUploadLabels } from '@hawiyah/core';
-import { writeContent, writeText } from './dom.js';
+import { createCleanup, createFileUploadAnnouncer, isDisabled, prepareRemovalFocus, type FileUploadItem, type FileUploadStatus } from '@hawiyah/core';
+import { emit, eventElement, named, remember, required, text, writeText } from './dom.js';
 
 export interface FileUploadListOptions {
-  items: readonly FileUploadItem[];
-  /** All text of the list, supplied by the application. Required. */
-  labels: FileUploadLabels;
-  disabled?: boolean;
+  /** Accessible name of the list, unless the markup names it. */
+  label?: string;
+  /** A remove button was activated: the application removes the row (also as hw:change detail {remove}). */
   onRemove?: (id: string) => void;
+  /** A retry button was activated: the application starts the upload again (also as hw:change detail {retry}). */
+  onRetry?: (id: string) => void;
 }
+export interface FileUploadListController { destroy(): void }
 
-export function createFileUploadList(root: HTMLElement, options: FileUploadListOptions) {
-  const original = Array.from(root.childNodes);
-  const list = root.ownerDocument.createElement('ul');
-  list.className = 'hw-upload-list';
-  root.replaceChildren(list);
-  requireText('FileUploadList', 'labels', options.labels);
-  const labels: Partial<FileUploadLabels> = options.labels ?? {};
-  let destroyed = false;
-  let disabled = !!options.disabled;
-  const render = (items: readonly FileUploadItem[]) => {
-    if (destroyed) return;
-    list.replaceChildren(...items.map(item => {
-      const row = root.ownerDocument.createElement('li');
-      row.className = 'hw-upload-item'; row.dataset.status = item.status;
-      if (item.message) row.dataset.message = 'true';
-      const name = root.ownerDocument.createElement('span');
-      name.className = 'hw-upload-name'; name.textContent = item.name;
-      const status = root.ownerDocument.createElement('span');
-      status.className = 'hw-upload-status'; status.setAttribute('role', 'status');
-      if (item.message) status.textContent = item.message; else writeContent(status, 'FileUploadList', `labels.${item.status}`, labels[item.status]); row.append(name, status);
-      if (item.status === 'uploading') {
-        const progress = root.ownerDocument.createElement('progress');
-        progress.max = 100;
-        const value = fileUploadProgress(item.progress);
-        if (value !== undefined) progress.value = value;
-        writeText(progress, 'aria-label', 'FileUploadList', 'labels.getProgressLabel', labels.getProgressLabel?.(item.name)); row.append(progress);
-      }
-      if (options.onRemove && item.removable !== false) {
-        const button = root.ownerDocument.createElement('button');
-        button.type = 'button'; button.className = 'hw-button'; button.dataset.variant = 'subtle';
-        writeContent(button, 'FileUploadList', 'labels.remove', labels.remove); button.disabled = disabled;
-        writeText(button, 'aria-label', 'FileUploadList', 'labels.getRemoveLabel', labels.getRemoveLabel?.(item.name));
-        button.addEventListener('click', () => {
-          if (!destroyed && !disabled && list.contains(button)) options.onRemove?.(item.id);
-        }); row.append(button);
-      }
-      return row;
+/** Enhances an authored list. The application writes the rows, with every text in them, and changes them; the controller
+ * reports the buttons, keeps keyboard focus when one disappears, and announces a changed `data-status` once. */
+export function createFileUploadList(root: HTMLElement, options: FileUploadListOptions = {}): FileUploadListController {
+  const list = required<HTMLElement>(root, '.hw-upload-list'), doc = root.ownerDocument, scope = createCleanup();
+  remember(scope, list, ['aria-label', 'tabindex']); if (!named(list)) writeText(list, 'aria-label', 'FileUploadList', 'label', text(root, 'label', options.label));
+  if (!list.hasAttribute('tabindex')) list.tabIndex = -1;
+  const region = doc.createElement('div'); region.className = 'hw-sr-only'; region.setAttribute('role', 'status'); root.append(region); scope.add(() => region.remove());
+  const announce = createFileUploadAnnouncer(); let announced: readonly FileUploadStatus[] = [], pending: (() => void) | undefined;
+  const render = () => {
+    pending?.();
+    const next = announce(Array.from(list.querySelectorAll<HTMLElement>(':scope > li[data-hw-file]'), row => ({
+      id: row.dataset.hwFile!, status: row.dataset.status as FileUploadItem['status'],
+      name: row.querySelector('.hw-upload-name')?.textContent?.trim() ?? '', text: row.querySelector('.hw-upload-status')?.textContent?.trim(),
+    })));
+    if (next === announced) return;
+    announced = next;
+    region.replaceChildren(...next.map(file => {
+      const line = doc.createElement('p'), name = doc.createElement('bdi'); name.textContent = file.name; line.append(name, ` ${file.text}`); return line;
     }));
   };
-  render(options.items);
-  return {
-    update: render,
-    setDisabled(value: boolean) {
-      if (destroyed) return;
-      disabled = value;
-      for (const button of list.querySelectorAll('button')) button.disabled = disabled;
-    },
-    destroy() { if (destroyed) return; destroyed = true; root.replaceChildren(...original); },
-  };
+  scope.listen(list, 'click', event => {
+    const button = eventElement(event)?.closest<HTMLElement>('[data-hw-remove], [data-hw-retry]'), id = button?.closest<HTMLElement>('li[data-hw-file]')?.dataset.hwFile;
+    if (!button || id === undefined || isDisabled(button)) return;
+    const retry = button.hasAttribute('data-hw-retry');
+    pending = prepareRemovalFocus(list, button, { item: ':scope > li', control: retry ? '[data-hw-retry]' : '[data-hw-remove]', fallback: list });
+    if (retry) { emit(root, { retry: id }); options.onRetry?.(id); } else { emit(root, { remove: id }); options.onRemove?.(id); }
+  });
+  render();
+  const Observer = doc.defaultView?.MutationObserver;
+  if (Observer) {
+    // Not the value of a progress bar: the list says when a status changes, not how far an upload is.
+    const observer = new Observer(render); observer.observe(list, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-status'] });
+    scope.add(() => observer.disconnect());
+  }
+  return { destroy: () => scope.destroy() };
 }

@@ -15,7 +15,7 @@ export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
   template: `<div class="hw-field">${fieldLabel}
     <input #input class="hw-input hw-identifier-field" type="text" dir="ltr" spellcheck="false" [id]="controlId" [attr.inputmode]="mode" [attr.autocapitalize]="mode === 'text' ? 'characters' : 'off'" [attr.name]="grouped ? null : name || null" [attr.form]="form" [value]="shown" [disabled]="disabled" [readOnly]="readOnly" [required]="required" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null"
       [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="labelledBy ?? (label && !ariaLabel ? decorationId + '-label' : null)" [attr.aria-describedby]="descriptionIds" [attr.aria-invalid]="invalid"
-      (input)="type($any($event.target))" (invalid)="failed()" (focus)="focused($event)" (blur)="blurred($event)" (compositionstart)="composing = true" (compositionend)="composing = false; type($any($event.target))">
+      (input)="type($any($event.target))" (focus)="focused($event)" (blur)="blurred($event)" (compositionstart)="composing = true" (compositionend)="composing = false; type($any($event.target))">
     @if (grouped && name) {<input type="hidden" [name]="name" [attr.form]="form" [disabled]="disabled" [value]="current">}
     ${fieldEnd}</div>`,
 })

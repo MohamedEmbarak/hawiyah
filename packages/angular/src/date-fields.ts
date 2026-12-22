@@ -17,7 +17,7 @@ import { HwTexts } from './text';
     <div class="hw-date-fields-inputs">@for (part of partNames; track part) {<label class="hw-date-fields-part" [attr.data-part]="part">
       @if (partLabel(part); as text) {<span class="hw-label">{{ text }}</span>}
       <input class="hw-input" type="text" inputmode="numeric" [id]="controlId + '-' + part" [attr.maxlength]="part === 'year' ? 4 : 2" [attr.form]="form" [readOnly]="readOnly" [attr.autocomplete]="partAutocomplete(part)" [attr.aria-required]="required || null" [attr.aria-invalid]="reported && shown.part === part || null" [value]="shown.parts[part]"
-        (input)="type(part, $any($event.target))" (invalid)="failed()" (compositionstart)="composing = true" (compositionend)="composing = false; type(part, $any($event.target))">
+        (input)="type(part, $any($event.target))" (compositionstart)="composing = true" (compositionend)="composing = false; type(part, $any($event.target))">
     </label>}</div>
     @if (name) {<input type="hidden" [name]="name" [attr.form]="form" [value]="shown.value">}
     @if (hint) {<p class="hw-hint" [id]="decorationId + '-hint'">{{ hint }}</p>}

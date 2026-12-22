@@ -1,7 +1,7 @@
 import { onMounted, onUpdated, onBeforeUnmount, computed, defineComponent, h, mergeProps, nextTick, ref, useId, watchEffect } from 'vue';
 import type { PropType, VNodeArrayChildren, VNodeChild } from 'vue';
 import { observeReadonlyChoice, type Option } from '@hawiyah/core';
-import { decorationProps, joinIds, provideField, requiredMarker, useField, useFormReset, useValue } from './shared.js';
+import { appearanceProps, decorationProps, joinIds, provideField, requiredMarker, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
 import type { FieldDecoration } from './shared.js';
 
 /** The look of a Button, also used by the packaged triggers of Menu and Popover. */
@@ -46,11 +46,12 @@ const valueProps = { ...decorationProps, modelValue: String, defaultValue: Strin
 function textControl(tag: 'input' | 'textarea' | 'select', className: string, name: string) {
   return defineComponent({
     name, inheritAttrs: false,
-    props: { ...valueProps, options: { type: Array as PropType<readonly Option[]>, default: () => [] } },
+    props: { ...valueProps, ...appearanceProps, options: { type: Array as PropType<readonly Option[]>, default: () => [] } },
     emits: { 'update:modelValue': (_value: string) => true },
     setup(props, { attrs, slots, emit, expose }) {
       const field = useField(props, attrs, true);
       const element = ref<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>();
+      useFailedSubmission(element, field.failed);
       // Without a value or prompt, let a native select choose its first enabled option.
       const initial = props.defaultValue ?? (tag === 'select' ? undefined : '');
       const model = useValue<string | undefined>(() => props.modelValue, initial, value => {
@@ -81,7 +82,7 @@ function textControl(tag: 'input' | 'textarea' | 'select', className: string, na
           selected: model.value.value === undefined ? undefined : model.value.value === option.value,
         }, option.label)), slotOptions] : undefined;
         const control = h(tag, mergeProps(attrs, field.controlAttrs.value, {
-          ref: element, class: className, placeholder: tag === 'select' ? undefined : props.placeholder,
+          ref: element, class: className, 'data-size': props.size, 'data-variant': props.variant, placeholder: tag === 'select' ? undefined : props.placeholder,
           ...(model.value.value === undefined ? {} : { value: model.value.value }),
           [tag === 'select' ? 'onChange' : 'onInput']: (event: Event) => {
             model.set((event.target as HTMLInputElement).value);
@@ -105,6 +106,7 @@ function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio' | 'sw
     setup(props, { attrs, slots, emit, expose }) {
       const field = useField(props, attrs);
       const element = ref<HTMLInputElement>();
+      useFailedSubmission(element, field.failed);
       const model = useValue(() => props.modelValue, props.defaultValue, value => emit('update:modelValue', normalize(value)));
       const syncDefault = () => {
         const input = element.value;
@@ -155,6 +157,7 @@ export const FileUpload = defineComponent({
   setup(props, { attrs, slots, emit, expose }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
+    useFailedSubmission(element, field.failed);
     // Files held after the last change: a reset notifies [] only when there were some.
     let held = 0;
     useFormReset(element, () => { if (held) emit('update:files', []); held = 0; });

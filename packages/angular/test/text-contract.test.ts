@@ -93,20 +93,20 @@ describe('text is supplied by the application', () => {
   it('hands every templated text function its documented arguments and renders exactly what it returns', () => {
     const calls: Record<string, unknown[][]> = {};
     const record = (name: string) => (...args: unknown[]) => { (calls[name] ??= []).push(args); return `${name}(${args.map(arg => typeof arg === 'object' && arg ? (arg as { id?: string; key?: string; name?: string }).id ?? (arg as { key?: string }).key ?? (arg as { name?: string }).name : arg).join(',')})`; };
-    const state = { record: Object.fromEntries(['page', 'gap', 'slide', 'rating', 'value', 'overflow', 'toast', 'notice', 'markRead', 'results', 'selected', 'matching', 'remove', 'sort', 'day', 'progress', 'removeFile', 'suggestions'].map(name => [name, record(name)])), dismissed: [] as string[] };
+    const state = { record: Object.fromEntries(['page', 'gap', 'slide', 'rating', 'value', 'overflow', 'toast', 'notice', 'markRead', 'results', 'selected', 'matching', 'remove', 'sort', 'day', 'progress', 'removeFile', 'retryFile', 'suggestions'].map(name => [name, record(name)])), dismissed: [] as string[] };
     const { fixture, root } = page(`
       <hw-pagination label="Pages" previousLabel="Previous" nextLabel="Next" jumpLabel="Jump" goLabel="Go" [getPageLabel]="record.page" [getGapLabel]="record.gap" [totalPages]="20" [page]="10" />
       <hw-carousel label="News" previousLabel="Previous" nextLabel="Next" indicatorsLabel="Slides" emptyLabel="None" [getSlideLabel]="record.slide" [slides]="[{id: 'a', title: 'A', content: 'First'}, {id: 'b', title: 'B', content: 'Second'}]" />
       <hw-rating label="Rate" [max]="3" [getRatingLabel]="record.rating" /><hw-rating-display [value]="2.5" [max]="4" [getValueLabel]="record.value" />
       <hw-avatar-group label="Team" [max]="1" [getOverflowLabel]="record.overflow" [items]="[{name: 'Sara Ali'}, {name: 'Omar Hassan'}, {name: 'Lina Saleh'}]" />
       <hw-toast-region label="Messages" [getDismissLabel]="record.toast" [messages]="[{id: 't1', message: 'Saved'}]" (dismissed)="dismissed.push($event)" />
-      <hw-notification-list label="Inbox" emptyMessage="None" unreadLabel="Unread" [getDismissLabel]="record.notice" [getMarkReadLabel]="record.markRead" (read)="dismissed.push($event)" [items]="[{id: 'n1', title: 'Approved'}]" (dismissed)="dismissed.push($event)" />
+      <hw-notification-list label="Inbox" emptyMessage="None" unreadLabel="Unread" [getDismissLabel]="record.notice" [getMarkReadLabel]="record.markRead" (markedRead)="dismissed.push($event)" [items]="[{id: 'n1', title: 'Approved'}]" (dismissed)="dismissed.push($event)" />
       <hw-combobox label="City" emptyMessage="None" [getResultsMessage]="record.results" [options]="[{value: 'r', label: 'Riyadh'}, {value: 'j', label: 'Jeddah'}]" />
       <hw-multi-select label="Cities" searchLabel="Filter" emptyMessage="None" [getSelectedMessage]="record.selected" [getResultsMessage]="record.matching" [options]="[{value: 'r', label: 'Riyadh'}]" [value]="['r']" />
       <hw-tag-input label="Tags" [getRemoveLabel]="record.remove" [value]="['alpha']" />
       <hw-data-table caption="Requests" emptyMessage="None" locale="en" [getSortLabel]="record.sort" sortKey="title" [columns]="[{key: 'title', label: 'Title', sortable: true}, {key: 'date', label: 'Date', sortable: true}]" [rows]="[{title: 'B', date: '2'}]" />
       <hw-calendar label="Date" locale="en" previousLabel="Previous" nextLabel="Next" value="2026-10-15" [getDayLabel]="record.day" />
-      <hw-file-upload-list [labels]="{selected: 'Selected', uploading: 'Uploading', complete: 'Done', error: 'Failed', remove: 'Remove', getProgressLabel: record.progress, getRemoveLabel: record.removeFile}" [items]="[{id: 'f1', name: 'plan.pdf', status: 'uploading', progress: 40}]" removable />
+      <hw-file-upload-list label="Files" uploadingLabel="Uploading" errorLabel="Failed" removeLabel="Remove" retryLabel="Try again" [getProgressLabel]="record.progress" [getRemoveLabel]="record.removeFile" [getRetryLabel]="record.retryFile" [files]="[{id: 'f1', name: 'plan.pdf', status: 'uploading', progress: 40}, {id: 'f2', name: 'map.pdf', status: 'error'}]" (removed)="dismissed.push($event)" (retried)="dismissed.push($event)" />
       <hw-search-field label="Find" clearLabel="Clear" searchLabel="Search" [getResultsMessage]="record.suggestions" [suggestions]="['Passport renewal', 'Passport status', 'Permit']" value="Pass" />`, state);
     const label = (selector: string) => root.querySelector(selector)!.getAttribute('aria-label');
     // Pagination: the page number; a gap receives its first and last hidden page.
@@ -133,9 +133,10 @@ describe('text is supplied by the application', () => {
     expect([...root.querySelectorAll('hw-data-table th button')].map(button => button.getAttribute('aria-label'))).toEqual(['sort(title,descending)', 'sort(date,ascending)']);
     // Calendar: the ISO date of the day.
     expect(calls['day']!.every(args => args.length === 1 && /^\d{4}-\d{2}-\d{2}$/.test(args[0] as string))).toBe(true); expect(label('[data-date="2026-10-15"]')).toBe('day(2026-10-15)');
-    // FileUploadList: the file name, for the progress bar and for the remove button.
+    // FileUploadList: the file name, for the progress bar and for the two buttons.
     expect(calls['progress']![0]).toEqual(['plan.pdf']); expect(label('hw-file-upload-list progress')).toBe('progress(plan.pdf)');
     expect(calls['removeFile']![0]).toEqual(['plan.pdf']); expect(label('hw-file-upload-list button')).toBe('removeFile(plan.pdf)'); expect(root.querySelector('hw-file-upload-list button')!.textContent).toBe('Remove');
+    expect(calls['retryFile']![0]).toEqual(['map.pdf']); expect(label('hw-file-upload-list [data-hw-retry]')).toBe('retryFile(map.pdf)');
     // Live regions: the number of matches, once the list is open.
     const combobox = root.querySelector<HTMLInputElement>('hw-combobox input[role=combobox]')!; combobox.dispatchEvent(new Event('focus')); fixture.detectChanges();
     expect(calls['results']!.at(-1)).toEqual([2]); expect(root.querySelector('hw-combobox [role=status]')!.textContent).toBe('results(2)');
@@ -219,7 +220,7 @@ describe('text is supplied by the application', () => {
   });
 
   it('never leaves an input named like a native attribute on the wrapper element', () => {
-    const { root } = page(`<hw-alert title="Check" role="alert">Body</hw-alert><hw-tooltip text="Hint" align="end" tooltipId="hint"><span hwTooltipTrigger tabindex="0">Target</span></hw-tooltip><hw-empty-state title="Nothing" /><hw-page-header title="Services" /><hw-mobile-top-bar title="Home" /><hw-service-details title="Permit" /><hw-dialog title="Review" closeLabel="Close" /><hw-popover label="Filters" triggerLabel="Filters" panelId="filters" /><hw-menu label="Actions" triggerLabel="Actions" panelId="actions" [items]="[]" />`);
+    const { root } = page(`<hw-alert title="Check" role="alert">Body</hw-alert><hw-tooltip content="Hint" align="end" tooltipId="hint"><span hwTooltipTrigger tabindex="0">Target</span></hw-tooltip><hw-empty-state title="Nothing" /><hw-page-header title="Services" /><hw-mobile-top-bar title="Home" /><hw-service-details title="Permit" /><hw-dialog title="Review" closeLabel="Close" /><hw-popover label="Filters" triggerLabel="Filters" panelId="filters" /><hw-menu label="Actions" triggerLabel="Actions" panelId="actions" [items]="[]" />`);
     // hw-alert is the alert itself: its role is the input, written on the host; its title input is still no tooltip.
     for (const host of root.children) { for (const name of ['title', 'role', 'align', 'id']) if (!(host.localName === 'hw-alert' && name === 'role')) expect(host.hasAttribute(name), `${host.localName} ${name}`).toBe(false); }
     expect(root.querySelector('.hw-alert')!.getAttribute('role')).toBe('alert'); expect(root.querySelector('.hw-alert strong')!.textContent).toBe('Check');
@@ -229,7 +230,7 @@ describe('text is supplied by the application', () => {
 
   it('draws generated ids from one source per application, scoped by APP_ID', () => {
     TestBed.configureTestingModule({ providers: [{ provide: APP_ID, useValue: 'docs' }] });
-    const { root } = page(`<hw-tooltip text="One"><span>A</span></hw-tooltip><hw-tooltip text="Two"><span>B</span></hw-tooltip><hw-popover label="Filters" triggerLabel="Filters" />`);
+    const { root } = page(`<hw-tooltip content="One"><span>A</span></hw-tooltip><hw-tooltip content="Two"><span>B</span></hw-tooltip><hw-popover label="Filters" triggerLabel="Filters" />`);
     expect([...root.querySelectorAll('[role=tooltip]')].map(node => node.id)).toEqual(['hw-tooltip-docs-1', 'hw-tooltip-docs-2']); expect(root.querySelector('.hw-popover-panel')!.id).toBe('hw-popover-docs-3');
     expect(TestBed.inject(hawiyah.HwIdSource).next('custom')).toBe('custom-docs-4');
   });
@@ -263,7 +264,7 @@ describe('brand', () => {
 
   it('passes through the layout and names footer artwork the same way', () => {
     const warnings = missingTextWarnings();
-    const { root } = page(`<hw-portal-layout brandLabel="Hawiyah home" skipLabel="Skip to content" menuLabel="Menu" navigationLabel="Main" externalLabel="opens in a new window"><svg hwBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" /></svg><p>Content</p></hw-portal-layout><hw-portal-layout id="both" brandLabel="Hawiyah home" skipLabel="Skip to content" menuLabel="Menu" navigationLabel="Main" externalLabel="opens in a new window"><svg hwBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" /></svg><svg hwFooterBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h4v4H0z" /></svg><p>Content</p></hw-portal-layout><hw-portal-footer brandLabel="Hawiyah" externalLabel="opens in a new window"><svg hwFooterBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" /></svg></hw-portal-footer>`);
+    const { root } = page(`<hw-portal-layout brandLabel="Hawiyah home" skipLabel="Skip to content" menuLabel="Menu" navigationLabel="Main" [footerProps]="{externalLabel: 'opens in a new window'}"><svg hwBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" /></svg><p>Content</p></hw-portal-layout><hw-portal-layout id="both" brandLabel="Hawiyah home" skipLabel="Skip to content" menuLabel="Menu" navigationLabel="Main" [footerProps]="{externalLabel: 'opens in a new window'}"><svg hwBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" /></svg><svg hwFooterBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h4v4H0z" /></svg><p>Content</p></hw-portal-layout><hw-portal-footer brandLabel="Hawiyah" externalLabel="opens in a new window"><svg hwFooterBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" /></svg></hw-portal-footer>`);
     TestBed.tick();
     const brand = root.querySelector('hw-portal-layout .hw-portal-brand')!; expect(brand.getAttribute('aria-label')).toBe('Hawiyah home'); expect(brand.textContent).toBe(''); expect(brand.querySelector('svg')).not.toBeNull();
     // Angular projects a node once: without its own [hwFooterBrand] copy the layout's footer brand block stays empty, and an empty block is not named.

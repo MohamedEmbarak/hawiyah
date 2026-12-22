@@ -5,9 +5,9 @@ import { HwTexts } from './text';
 import { InputValueSync } from './input-value';
 import { controlAria, controlFocus, fieldDescriptionIds, fieldEnd, fieldLabel } from './field-templates';
 import { forwardedAriaHost } from './host-attributes';
-import { afterNextRender, booleanAttribute, ChangeDetectorRef, Component, DestroyRef, Directive, EventEmitter, forwardRef, HostListener, inject, InjectionToken, Input, Output, ViewChild, ElementRef, type AfterViewInit, type DoCheck, type OnChanges, type OnInit, type SimpleChanges } from '@angular/core';
+import { afterEveryRender, afterNextRender, booleanAttribute, ChangeDetectorRef, Component, DestroyRef, Directive, EventEmitter, forwardRef, HostListener, inject, InjectionToken, Input, Output, ViewChild, ElementRef, type AfterViewInit, type DoCheck, type OnChanges, type OnInit, type SimpleChanges } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, observeFormReset, sameValue, transitionCombobox, type ComboboxEvent, type FormResetObserver, type Option } from '@hawiyah/core';
+import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, observeFailedSubmission, observeFormReset, sameValue, transitionCombobox, type ComboboxEvent, type FailedSubmissionObserver, type FormResetObserver, type Option } from '@hawiyah/core';
 
 /** What an hw-field offers to the Hawiyah value control declared inside it, and to application-written controls. */
 export interface HwFieldContext { readonly controlId: string; readonly label: string; readonly labelId: string | null; readonly descriptionIds: string | null; readonly required: boolean; readonly invalid: boolean }
@@ -25,8 +25,14 @@ export abstract class HwValueControl<T> implements ControlValueAccessor, OnInit,
     // No listener on the server: the form is observed after the first render in a browser.
     if (!injectIsBrowser()) return;
     let observer: FormResetObserver | undefined;
-    afterNextRender(() => { observer = observeFormReset(this.hostElement, () => this.resetFromForm()); });
-    inject(DestroyRef).onDestroy(() => observer?.destroy());
+    let submission: FailedSubmissionObserver | undefined;
+    afterNextRender(() => {
+      observer = observeFormReset(this.hostElement, () => this.resetFromForm());
+      submission = observeFailedSubmission(this.hostElement, failed => { if (failed !== this.submissionInvalid) { this.submissionInvalid = failed; this.changeDetector.markForCheck(); } });
+    });
+    // Sees a value or a custom validity that the application or the component wrote without an event.
+    afterEveryRender(() => { if (this.submissionInvalid) submission?.refresh(); });
+    inject(DestroyRef).onDestroy(() => { observer?.destroy(); submission?.destroy(); });
   }
   protected readonly hostElement: HTMLElement = inject(ElementRef).nativeElement;
   private readonly generatedId = injectId('hw-control');
@@ -89,7 +95,6 @@ export abstract class HwValueControl<T> implements ControlValueAccessor, OnInit,
   setDisabledState(disabled: boolean): void { this.disabled = disabled; this.changeDetector.markForCheck(); }
   update(value: T): void { if (this.disabled) return; this.value = value; this.onChange(value); this.valueChange.emit(value); this.settle(); }
   touch(): void { this.onTouched(); }
-  failed(): void { this.submissionInvalid = true; this.changeDetector.markForCheck(); }
   /** After a value change: a failed submission stays exposed until the native controls are valid again. */
   protected settle(): void { if (this.submissionInvalid && Array.from(this.hostElement.querySelectorAll<HTMLInputElement>('input, select, textarea')).every(control => control.validity?.valid !== false)) this.submissionInvalid = false; }
   /** Group controls: focus entered the fieldset from outside, or left it. Moving between two options emits nothing. */
@@ -127,7 +132,7 @@ export class HwFieldComponent implements HwFieldContext {
 
 @Component({ selector: 'hw-text-field', standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwTextFieldComponent), multi: true }],
-  template: `<div class="hw-field">${fieldLabel}<input #input class="hw-input" [attr.data-size]="size" [attr.data-variant]="visualVariant" [id]="controlId" [type]="type" [name]="name" [attr.form]="form" [disabled]="disabled" [required]="required" [readOnly]="readOnly" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete" [attr.inputmode]="inputmode || null" [attr.min]="min" [attr.max]="max" [attr.step]="step" [attr.minlength]="minLength" [attr.maxlength]="maxLength" [attr.pattern]="pattern" ${controlAria} (input)="typed($any($event.target).value)" ${controlFocus}>${fieldEnd}</div>` })
+  template: `<div class="hw-field">${fieldLabel}<input #input class="hw-input" [attr.data-size]="size" [attr.data-variant]="variant" [id]="controlId" [type]="type" [name]="name" [attr.form]="form" [disabled]="disabled" [required]="required" [readOnly]="readOnly" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null" [attr.inputmode]="inputmode || null" [attr.min]="min" [attr.max]="max" [attr.step]="step" [attr.minlength]="minLength" [attr.maxlength]="maxLength" [attr.pattern]="pattern" ${controlAria} (input)="typed($any($event.target).value)" ${controlFocus}>${fieldEnd}</div>` })
 export class HwTextFieldComponent extends HwValueControl<string> {
   override value = '';
   @ViewChild('input') input?: ElementRef<HTMLInputElement>;
@@ -139,10 +144,11 @@ export class HwTextFieldComponent extends HwValueControl<string> {
   override writeValue(value: string): void { super.writeValue(value); this.shown.force(); }
   protected override syncDom(): void { this.shown.force(); this.shown.apply(this.input?.nativeElement, this.value || ''); }
   @Input() size: 'sm' | 'md' | 'lg' = 'md';
-  @Input() visualVariant: 'outline' | 'filled' = 'outline';
+  @Input() variant: 'outline' | 'filled' = 'outline';
   @Input() type: 'text' | 'email' | 'password' | 'tel' | 'url' | 'search' | 'date' | 'datetime-local' | 'month' | 'week' | 'time' | 'number' | 'color' | 'range' = 'text';
   @Input() placeholder = '';
-  @Input() autocomplete = 'off';
+  /** The native token, such as 'name' or 'email'. No attribute is written without it. */
+  @Input() autocomplete = '';
   @Input() inputmode = '';
   @Input() min: string | number | null = null;
   @Input() max: string | number | null = null;
@@ -155,13 +161,13 @@ export class HwTextFieldComponent extends HwValueControl<string> {
 
 @Component({ selector: 'hw-textarea', standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwTextareaComponent), multi: true }],
-  template: `<div class="hw-field">${fieldLabel}<textarea #control class="hw-textarea" [attr.data-size]="size" [attr.data-variant]="visualVariant" [id]="controlId" [name]="name" [attr.form]="form" [value]="value || ''" [disabled]="disabled" [required]="required" [readOnly]="readOnly" [attr.rows]="rows" [attr.placeholder]="placeholder || null" [attr.maxlength]="maxLength" ${controlAria} (input)="update($any($event.target).value)" ${controlFocus}></textarea>${fieldEnd}</div>` })
+  template: `<div class="hw-field">${fieldLabel}<textarea #control class="hw-textarea" [attr.data-size]="size" [attr.data-variant]="variant" [id]="controlId" [name]="name" [attr.form]="form" [value]="value || ''" [disabled]="disabled" [required]="required" [readOnly]="readOnly" [attr.rows]="rows" [attr.placeholder]="placeholder || null" [attr.maxlength]="maxLength" ${controlAria} (input)="update($any($event.target).value)" ${controlFocus}></textarea>${fieldEnd}</div>` })
 export class HwTextareaComponent extends HwValueControl<string> {
   override value = '';
   @ViewChild('control') control?: ElementRef<HTMLTextAreaElement>;
   protected override syncDom(): void { if (this.control) this.control.nativeElement.value = this.value || ''; }
   @Input() size: 'sm' | 'md' | 'lg' = 'md';
-  @Input() visualVariant: 'outline' | 'filled' = 'outline';
+  @Input() variant: 'outline' | 'filled' = 'outline';
   /** Optional and without a default: the height comes from the stylesheet. */
   @Input() rows: number | null = null;
   @Input() placeholder = '';
@@ -172,12 +178,12 @@ export class HwTextareaComponent extends HwValueControl<string> {
 /** Options come from `options`, from projected option and optgroup elements, which follow them, or from both. */
 @Component({ selector: 'hw-select', standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwSelectComponent), multi: true }],
-  template: `<div class="hw-field">${fieldLabel}<select #control class="hw-select" [attr.data-size]="size" [attr.data-variant]="visualVariant" [id]="controlId" [name]="name" [attr.form]="form" [value]="value || ''" [disabled]="disabled" [required]="required" ${controlAria} (change)="update($any($event.target).value)" ${controlFocus}>@if (showPrompt) {<option value="">{{ placeholder }}</option>}@for (option of options; track option.value) {<option [value]="option.value" [disabled]="option.disabled ?? false" [selected]="option.value === value">{{ option.label }}</option>}<ng-content /></select>${fieldEnd}</div>` })
+  template: `<div class="hw-field">${fieldLabel}<select #control class="hw-select" [attr.data-size]="size" [attr.data-variant]="variant" [id]="controlId" [name]="name" [attr.form]="form" [value]="value || ''" [disabled]="disabled" [required]="required" ${controlAria} (change)="update($any($event.target).value)" ${controlFocus}>@if (showPrompt) {<option value="">{{ placeholder }}</option>}@for (option of options; track option.value) {<option [value]="option.value" [disabled]="option.disabled ?? false" [selected]="option.value === value">{{ option.label }}</option>}<ng-content /></select>${fieldEnd}</div>` })
 export class HwSelectComponent extends HwValueControl<string> {
   override value = '';
   @ViewChild('control') control?: ElementRef<HTMLSelectElement>;
   @Input() size: 'sm' | 'md' | 'lg' = 'md';
-  @Input() visualVariant: 'outline' | 'filled' = 'outline';
+  @Input() variant: 'outline' | 'filled' = 'outline';
   @Input() options: readonly Option[] = [];
   /** Text of the empty prompt option. Without it no prompt is rendered and the first option is selected, as in a native select.
    * Projected content is not visible to the component: with a projected empty option, leave `placeholder` unset. */
@@ -220,9 +226,11 @@ export class HwSwitchComponent extends HwValueControl<boolean> {
  * the list is positioned against it. Hint and error follow the box. */
 @Component({ selector: 'hw-combobox', standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwComboboxComponent), multi: true }],
-  template: `<div class="hw-field">${fieldLabel}<div class="hw-combobox"><input #input type="text" class="hw-input" role="combobox" aria-autocomplete="list" autocomplete="off" [id]="controlId" [attr.form]="form" [value]="state.query" [disabled]="disabled" [readOnly]="readOnly" [attr.aria-readonly]="readOnly || null" [required]="required" [attr.placeholder]="placeholder || null" [attr.aria-expanded]="state.open" [attr.aria-controls]="controlId + '-listbox'" [attr.aria-activedescendant]="state.open && state.activeIndex >= 0 ? controlId + '-option-' + state.activeIndex : null" ${controlAria} (invalid)="submissionInvalid = true" (input)="inputChanged($event)" (compositionstart)="composing = true" (compositionend)="compositionEnded($event)" (focus)="refocusing || dispatch({type: 'open'}); focusEvents.emit($event)" (click)="dispatch({type: 'open'})" (keydown)="keydown($event)" (blur)="blur($event)"><input type="hidden" [name]="name" [attr.form]="form" [value]="state.value" [disabled]="disabled"><ul #list class="hw-listbox" role="listbox" [id]="controlId + '-listbox'" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby ?? (ariaLabel || !label ? null : decorationId + '-label')" [hidden]="!state.open">@for (option of visibleOptions; track option.value; let i = $index) {<li class="hw-option" role="option" [id]="controlId + '-option-' + i" [attr.aria-selected]="state.value === option.value" [attr.aria-disabled]="option.disabled || null" [attr.data-active]="state.activeIndex === i ? '' : null" (mousedown)="$event.preventDefault()" (click)="select(option)">{{ option.label }}</li>}@if (visibleOptions.length === 0) {<li class="hw-hint" role="presentation">{{ texts.need('emptyMessage', emptyMessage) }}</li>}</ul><span class="hw-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ state.open ? texts.call('getResultsMessage', getResultsMessage, [visibleOptions.length]) : '' }}</span></div>${fieldEnd}</div>` })
+  template: `<div class="hw-field">${fieldLabel}<div class="hw-combobox"><input #input type="text" class="hw-input" [attr.data-size]="size" [attr.data-variant]="variant" role="combobox" aria-autocomplete="list" autocomplete="off" [id]="controlId" [attr.form]="form" [value]="state.query" [disabled]="disabled" [readOnly]="readOnly" [attr.aria-readonly]="readOnly || null" [required]="required" [attr.placeholder]="placeholder || null" [attr.aria-expanded]="state.open" [attr.aria-controls]="controlId + '-listbox'" [attr.aria-activedescendant]="state.open && state.activeIndex >= 0 ? controlId + '-option-' + state.activeIndex : null" ${controlAria} (input)="inputChanged($event)" (compositionstart)="composing = true" (compositionend)="compositionEnded($event)" (focus)="refocusing || dispatch({type: 'open'}); focusEvents.emit($event)" (click)="dispatch({type: 'open'})" (keydown)="keydown($event)" (blur)="blur($event)"><input type="hidden" [name]="name" [attr.form]="form" [value]="state.value" [disabled]="disabled"><ul #list class="hw-listbox" role="listbox" [id]="controlId + '-listbox'" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby ?? (ariaLabel || !label ? null : decorationId + '-label')" [hidden]="!state.open">@for (option of visibleOptions; track option.value; let i = $index) {<li class="hw-option" role="option" [id]="controlId + '-option-' + i" [attr.aria-selected]="state.value === option.value" [attr.aria-disabled]="option.disabled || null" [attr.data-active]="state.activeIndex === i ? '' : null" (mousedown)="$event.preventDefault()" (click)="select(option)">{{ option.label }}</li>}@if (visibleOptions.length === 0) {<li class="hw-hint" role="presentation">{{ texts.need('emptyMessage', emptyMessage) }}</li>}</ul><span class="hw-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ state.open ? texts.call('getResultsMessage', getResultsMessage, [visibleOptions.length]) : '' }}</span></div>${fieldEnd}</div>` })
 export class HwComboboxComponent extends HwValueControl<string> implements OnChanges, AfterViewInit {
   override value = '';
+  @Input() size: 'sm' | 'md' | 'lg' = 'md';
+  @Input() variant: 'outline' | 'filled' = 'outline';
   @Input({transform: booleanAttribute}) readOnly = false;
   @Input() options: readonly Option[] = [];
   @Input() placeholder = '';

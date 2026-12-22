@@ -30,7 +30,7 @@ function tooltip(t: Translate): Markup {
     vanilla: wrap(variants.map(([placement, align]) => `<span class="hw-tooltip-anchor" data-hw="tooltip"><span tabindex="0" data-hw-tooltip-trigger>${term} (${placement}/${align})</span><span class="hw-tooltip" role="tooltip" data-placement="${placement}" data-align="${align}" hidden>${tip}</span></span>`)),
     react: wrap(variants.map(([placement, align]) => `<Tooltip content="${tip}" placement="${placement}" align="${align}"><span tabIndex={0}>${term} (${placement}/${align})</span></Tooltip>`)).replace('class=', 'className=').replace('style="gap:4rem;padding:4rem;justify-content:center"', 'style={{gap:"4rem",padding:"4rem",justifyContent:"center"}}'),
     vue: wrap(variants.map(([placement, align]) => `<Tooltip content="${tip}" placement="${placement}" align="${align}"><span tabindex="0">${term} (${placement}/${align})</span></Tooltip>`)),
-    angular: wrap(variants.map(([placement, align]) => `<hw-tooltip text="${tip}" placement="${placement}" align="${align}"><span hwTooltipTrigger tabindex="0">${term} (${placement}/${align})</span></hw-tooltip>`)),
+    angular: wrap(variants.map(([placement, align]) => `<hw-tooltip content="${tip}" placement="${placement}" align="${align}"><span hwTooltipTrigger tabindex="0">${term} (${placement}/${align})</span></hw-tooltip>`)),
   };
 }
 

@@ -105,8 +105,8 @@ it('[es-details] opens the closed details around the field before focus moves', 
 });
 it('[es-accordion] opens a closed accordion item through its own state and then focuses the field inside', () => {
   create(`${empty('data-hw-title="Errors"')}<div class="hw-accordion"><details class="hw-accordion-item" data-hw-value="a"><summary>More</summary><div><input id="name"></div></details></div>`, { items });
-  const onOpenChange = vi.fn(); const accordion = createAccordion(document.querySelector<HTMLElement>('.hw-accordion')!, { onOpenChange }); expect(document.querySelector('details > div')!.hasAttribute('inert')).toBe(true);
-  click(links()[0]!); expect(onOpenChange.mock.calls).toEqual([['a', true]]); expect(document.querySelector('summary')!.getAttribute('aria-expanded')).toBe('true'); expect(document.activeElement).toBe(document.getElementById('name')); accordion.destroy();
+  const onExpandedChange = vi.fn(); const accordion = createAccordion(document.querySelector<HTMLElement>('.hw-accordion')!, { onExpandedChange }); expect(document.querySelector('details > div')!.hasAttribute('inert')).toBe(true);
+  click(links()[0]!); expect(onExpandedChange.mock.calls).toEqual([[['a']]]); expect(document.querySelector('summary')!.getAttribute('aria-expanded')).toBe('true'); expect(document.activeElement).toBe(document.getElementById('name')); accordion.destroy();
 });
 it('[es-link-missing] a link to a field that does not exist moves nothing and warns once', () => {
   create(empty('data-hw-title="Errors"'), { items }); expect(click(links()[0]!)).toBe(true); expect(click(links()[0]!)).toBe(true); expect(document.activeElement).toBe(summary()); expect(location.hash).toBe('');

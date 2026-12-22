@@ -16,7 +16,7 @@ beforeAll(() => {
 });
 afterEach(() => { vi.useRealTimers(); TestBed.resetTestingModule(); document.body.replaceChildren(); });
 
-const calendarText = 'locale="en-GB" direction="ltr" previousLabel="Previous month" nextLabel="Next month"';
+const calendarText = 'locale="en-GB" dir="ltr" previousLabel="Previous month" nextLabel="Next month"';
 const pickerText = 'locale="en-GB" calendarLabel="Choose a date" openLabel="Open calendar" closeLabel="Close" previousLabel="Previous month" nextLabel="Next month" calendarSystemLabel="Calendar system" gregorianLabel="Gregorian" hijriLabel="Hijri" rangeLabel="Supported dates" invalidMessage="Enter a valid date." unsupportedMessage="Choose a date from 1900-04-30."';
 /** Friday and Saturday. */
 const weekend = (value: string) => [5, 6].includes(new Date(`${value}T12:00:00Z`).getUTCDay());

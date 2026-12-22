@@ -9,7 +9,7 @@ const sorts = [{ value: 'new', label: 'Newest' }, { value: 'old', label: 'Oldest
 const texts = 'title="Requests" resultsMessage="24 requests" loadingMessage="Loading requests" emptyTitle="No requests" errorMessage="The requests could not be loaded."';
 const controls = 'sortLabel="Sort by" [sortOptions]="sorts" pageSizeLabel="Per page" [pageSizeOptions]="sizes"';
 // The same markup in the four adapters, inside the host. The hw-select host is the .hw-results-control, and it names its select with label[for] alone.
-const control = (id: string, label: string, options: string) => `<hw-select class="hw-results-control"><div class="hw-field"><label class="hw-label" id="{id}-${id}-label" for="{id}-${id}">${label}</label><select class="hw-select" id="{id}-${id}">${options}</select></div></hw-select>`;
+const control = (id: string, label: string, options: string) => `<hw-select class="hw-results-control"><div class="hw-field"><label class="hw-label" id="{id}-${id}-label" for="{id}-${id}">${label}</label><select class="hw-select" data-size="md" data-variant="outline" id="{id}-${id}">${options}</select></div></hw-select>`;
 const viewMarkup = `<section class="hw-results" data-status="ready" aria-labelledby="{id}-title"><div class="hw-results-header hw-toolbar"><h2 class="hw-results-title" id="{id}-title" tabindex="-1">Requests</h2><p class="hw-results-status" role="status">24 requests</p><div class="hw-results-controls">${control('sort', 'Sort by', '<option value="new">Newest</option><option value="old">Oldest</option>')}${control('page-size', 'Per page', '<option value="10">10</option><option value="25">25</option>')}<button hwresultstoolbar="">Grid</button></div></div><div class="hw-results-content"><ul></ul></div><div class="hw-results-pagination"><nav hwresultspagination=""></nav></div></section>`;
 const emptyMarkup = '<div class="hw-empty"><h3>No requests</h3><p>Change the filters.</p></div>';
 const alertMarkup = '<div class="hw-alert" data-tone="danger" role="alert"><div class="hw-alert-content"><p>The requests could not be loaded.</p><button type="button" class="hw-button" data-variant="secondary" data-size="md">Try again</button></div></div>';
@@ -19,7 +19,7 @@ function markup(source: Node | string): string {
   if (source.nodeType === Node.TEXT_NODE) return source.textContent!;
   if (source.nodeType !== Node.ELEMENT_NODE) return '';
   const element = source as Element, select = element.localName === 'select', host = element.localName === 'hw-select';
-  return `<${element.localName}${[...element.attributes].filter(({ name }) => !/^(?:data-hw-filled|_ng.*|ng-.*)$/.test(name) && !(select && /^(?:data-size|data-variant|name)$/.test(name)) && !(host && name !== 'class')).map(({ name, value }) => ` ${name}="${name === 'class' ? value.split(' ').sort().join(' ') : value}"`).sort().join('')}>${[...element.childNodes].map(markup).join('')}</${element.localName}>`;
+  return `<${element.localName}${[...element.attributes].filter(({ name }) => !/^(?:data-hw-filled|_ng.*|ng-.*)$/.test(name) && !(select && name === 'name') && !(host && name !== 'class')).map(({ name, value }) => ` ${name}="${name === 'class' ? value.split(' ').sort().join(' ') : value}"`).sort().join('')}>${[...element.childNodes].map(markup).join('')}</${element.localName}>`;
 }
 const parts = (root: HTMLElement) => ({
   section: root.querySelector<HTMLElement>('section')!, status: root.querySelector<HTMLElement>('.hw-results-status')!, heading: root.querySelector<HTMLElement>('.hw-results-title')!, content: root.querySelector<HTMLElement>('.hw-results-content')!,
@@ -62,13 +62,13 @@ it('[rv-empty] shows the default message, or the region that replaces it, only w
   expect(root.querySelector('.hw-empty')).toBeNull(); expect(root.querySelector('#own')!.parentElement).toBe(parts(root).section); expect(parts(root).status.textContent).toBe('No requests'); update({ status: 'ready' }); expect(root.querySelector('#own')).toBeNull();
 });
 it('[rv-error] shows the alert above the content, with a retry button only while the listener is bound', () => {
-  const retry = vi.fn(); const { root, update } = page(`<hw-results-view ${texts} [status]="status" retryLabel="Try again" (retry)="retry($event)"><ul></ul></hw-results-view>`, { retry, status: 'error' }); const { content } = parts(root);
+  const retry = vi.fn(); const { root, update } = page(`<hw-results-view ${texts} [status]="status" retryLabel="Try again" (retried)="retry($event)"><ul></ul></hw-results-view>`, { retry, status: 'error' }); const { content } = parts(root);
   expect(markup(root.querySelector('.hw-alert')!)).toBe(markup(alertMarkup)); expect(root.querySelector('.hw-alert')!.nextElementSibling).toBe(content); expect(content.querySelector('ul')).not.toBeNull();
   press(parts(root).retry(), update); expect(retry.mock.calls).toEqual([[undefined]]); update({ status: 'ready' }); expect(root.querySelector('.hw-alert')).toBeNull();
   expect(parts(page(`<hw-results-view ${texts} status="error" />`).root).retry()).toBeNull();
 });
 it('[rv-retry-focus] moves focus to the heading when the retry button is removed with the focus on it', () => {
-  const { root, update } = page(`<hw-results-view ${texts} [status]="status" retryLabel="Try again" (retry)="noop()"><input></hw-results-view>`, { status: 'error', noop: () => {} }); const { heading, retry } = parts(root);
+  const { root, update } = page(`<hw-results-view ${texts} [status]="status" retryLabel="Try again" (retried)="noop()"><input></hw-results-view>`, { status: 'error', noop: () => {} }); const { heading, retry } = parts(root);
   press(retry(), update); expect(document.activeElement).toBe(retry()); update({ status: 'loading' }); expect(document.activeElement).toBe(heading);
   update({ status: 'error' }); press(retry(), update); root.querySelector('input')!.focus(); update({ status: 'loading' }); expect(document.activeElement).toBe(root.querySelector('input'));
 });
@@ -107,7 +107,7 @@ it('[rv-focus] focus() focuses the heading, which is not a tab stop, and nothing
 });
 it('[rv-text] renders nothing for missing text and reports each once', () => {
   const warnings = missingTextWarnings();
-  const { root, update } = page('<hw-results-view title="" /><hw-results-view title="" status="loading" /><hw-results-view title="" status="empty" /><hw-results-view title="" status="error" (retry)="noop()" />', { noop: () => {} }); update();
+  const { root, update } = page('<hw-results-view title="" /><hw-results-view title="" status="loading" /><hw-results-view title="" status="empty" /><hw-results-view title="" status="error" (retried)="noop()" />', { noop: () => {} }); update();
   expect(root.querySelectorAll('h2, h3')).toHaveLength(0); expect([...root.querySelectorAll('section')].map(node => node.hasAttribute('aria-labelledby'))).toEqual([false, false, false, false]); expect(root.textContent).toBe('');
   expect(warnings.map(message => /requires "([^"]+)"/.exec(message)![1]).sort()).toEqual(['emptyTitle', 'errorMessage', 'loadingMessage', 'resultsMessage', 'retryLabel', 'title']);
 });

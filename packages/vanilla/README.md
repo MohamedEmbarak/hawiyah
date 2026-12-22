@@ -80,7 +80,7 @@ the whole string; the controller adds no words or punctuation to it.
 | `createCopyButton` | `label` (when the button has no `aria-label`, `aria-labelledby` or text), `copiedMessage`, `failedMessage` |
 | `createFeedback` | `successMessage` (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons="yes"]` and `[data-hw-feedback-reasons="no"]` groups of checkboxes inside `[data-hw-feedback-comment]`: the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
 | `createFileDropzone` | `getRejectedMessage(rejected)` when `accept` or `maxSize` is set (asked for at the moment of a rejection otherwise); when `[data-hw-file-status]` exists: `getSelectedMessage(files)`, `unsupportedDropMessage` |
-| `createFileUploadList` | `labels` (core `FileUploadLabels`, including `getProgressLabel(name)` and `getRemoveLabel(name)`) |
+| `createNumberField` | the names of authored step buttons, unless they have an `aria-label` or text: `incrementLabel`, `decrementLabel` |
 | `createMultiSelect` | `getResultsMessage(count)`; `requiredMessage` when required; optional `getSelectedMessage(count)` |
 | `createNavigationDrawer` | `navigationLabel` |
 | `createPagination` | `label`; with an items container `getPageLabel(page)`, `getGapLabel(start, end)`, `jumpLabel`, `goLabel` |
@@ -142,10 +142,12 @@ notifies `visible: false`), MultiSelect's filter and results status and TagInput
 draft are emptied, the dropzone's status and rejection are removed, and an
 `aria-invalid` set by a failed submission is removed.
 
-**Validation state.** Combobox (its input), TagInput (its input), MultiSelect (its
-search input and root), PinInput and ToggleGroup (its root) set
-`aria-invalid="true"` when a submission failed on them (the `invalid` event),
-until a valid value is chosen or the form resets. An authored `aria-invalid` is
+**Validation state.** Every form control sets `aria-invalid="true"` when a
+submission failed on it (the `invalid` event), until its value is valid or the form
+resets. The controllers do so for their input (MultiSelect for its search input and
+its root; Rating, RangeSlider and ToggleGroup on the root), and
+`enhance(root)` for the plain `.hw-input`, `.hw-textarea`, `.hw-select`,
+`.hw-checkbox`, `.hw-radio`, `.hw-switch` and `.hw-slider` fields it finds. An authored `aria-invalid` is
 kept and restored. A required control that was never submitted, or whose message
 text is missing, is not marked.
 
@@ -383,8 +385,9 @@ documented markup, correct application labels, and browser testing.
 
 The [HTML dialog specification](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element)
 is the modal authority: no manual removal of `open`, no custom focus trap, no
-`tabindex` on the dialog itself. Initial focus belongs on a suitable descendant
-(use `autofocus`). Dropdowns/tooltips inside dialogs must remain descendants of
+`tabindex` on the dialog itself. The first focus belongs on a suitable descendant:
+write `autofocus` on it, else the browser takes the first control, which is often the
+close button. Dropdowns/tooltips inside dialogs must remain descendants of
 the native dialog to participate in its top layer. Child combobox Escape consumes
 that key before the surrounding dialog is dismissed.
 
@@ -396,7 +399,9 @@ focus/hover, persistent hover over content, Escape, and descriptive text only.
 
 DatePicker provides a visible Gregorian/Hijri switch inside its native dialog,
 directly before the calendar root in the dialog body; a standalone Calendar has
-no switch (call `controller.setCalendar(system)` from your own control).
+no switch (call `controller.setCalendar(system)` from your own control). The month
+is a heading at level 3, or one level below the dialog title of a DatePicker;
+`headingLevel` (or `data-hw-heading-level`) changes it.
 A BCP 47 `locale` (`options.locale` or `data-hw-locale`) is required and only formats dates: month and weekday names come from Intl. Without it the controller does not throw; it warns in development and renders nothing that Intl would produce (see [Locale is supplied by the application](#locale-is-supplied-by-the-application)). Every word in the picker (trigger, navigation, switch and validation text) is application text; see the table above.
 The switch preserves the submitted Gregorian ISO date and keeps the dialog open.
 An associated live output (`aria-atomic="true"`) below the input shows the

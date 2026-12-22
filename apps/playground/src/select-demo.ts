@@ -142,18 +142,23 @@ export function selectNativeMarkup(example: SelectExample, controlled = false) {
   const reactValue = controlled
     ? "value={value} onChange={event => setValue(event.currentTarget.value)}"
     : `defaultValue={${JSON.stringify(kind === "multiple" ? initial : value)}}`;
-  const reactMode =
-    kind === "multiple"
-      ? " multiple size={4}"
-      : kind === "listbox"
-        ? " size={3}"
-        : "";
+  // The adapters use `size` for the density of the field, so a list with a row count is an ordinary native select.
+  const nativeJsx = () =>
+    nativeMarkup()
+      .replaceAll(" class=", " className=")
+      .replace(" for=", " htmlFor=")
+      .replace(" selected>", ">")
+      .replace(/ size="(\d+)"/, " size={$1}")
+      .replace("<select ", `<select defaultValue="${value}" `);
   return {
-    react: `<Select ${attributes} options={${data}}${placeholder ? ` placeholder="${content(placeholder)}"` : ""} ${reactValue}${reactMode} />`,
+    react:
+      kind === "listbox"
+        ? nativeJsx()
+        : `<Select ${attributes} options={${data}}${placeholder ? ` placeholder="${content(placeholder)}"` : ""} ${reactValue}${kind === "multiple" ? " multiple" : ""} />`,
     vue:
-      kind === "multiple"
+      kind === "multiple" || kind === "listbox"
         ? nativeMarkup()
-        : `<Select ${attributes} :options='${data}'${placeholder ? ` placeholder="${content(placeholder)}"` : ""} ${controlled ? 'v-model="value"' : `default-value="${value}"`}${kind === "listbox" ? ' :size="3"' : ""} />`,
+        : `<Select ${attributes} :options='${data}'${placeholder ? ` placeholder="${content(placeholder)}"` : ""} ${controlled ? 'v-model="value"' : `default-value="${value}"`} />`,
     angular:
       kind === "multiple" || kind === "listbox"
         ? nativeMarkup()

@@ -119,7 +119,7 @@ export function layoutProjectMarkup(id: LayoutId, framework: Framework, locale: 
       const details = t('Your latest request is in review.', 'طلبك الأخير قيد المراجعة.');
       if (framework === 'react') return `<PageHeader\n  title="${requests}"\n  description="${description}"\n  breadcrumb={${breadcrumb}}\n  actions={<button type="button" className="hw-button" aria-controls="request-details" aria-expanded={value} onClick={() => setValue(!value)}>${button}</button>}\n/>\n<p id="request-details" data-layout-details hidden={!value}>${details}</p>`;
       if (framework === 'vue') return `<PageHeader title="${requests}" description="${description}">\n  <template #breadcrumb>${breadcrumb}</template>\n  <template #actions><button type="button" class="hw-button" aria-controls="request-details" :aria-expanded="value" @click="value = !value">${button}</button></template>\n</PageHeader>\n<p id="request-details" data-layout-details :hidden="!value">${details}</p>`;
-      return `<hw-page-header title="${requests}" description="${description}">\n  ${breadcrumb.replace('<nav ', '<nav hwBreadcrumb ')}\n  <button type="button" class="hw-button" aria-controls="request-details" [attr.aria-expanded]="value" (click)="value = !value">${button}</button>\n</hw-page-header>\n<p id="request-details" data-layout-details [hidden]="!value">${details}</p>`;
+      return `<hw-page-header title="${requests}" description="${description}">\n  ${breadcrumb.replace('<nav ', '<nav hwBreadcrumb ')}\n  <button hwPageHeaderActions type="button" class="hw-button" aria-controls="request-details" [attr.aria-expanded]="value" (click)="value = !value">${button}</button>\n</hw-page-header>\n<p id="request-details" data-layout-details [hidden]="!value">${details}</p>`;
     }
   }
 }

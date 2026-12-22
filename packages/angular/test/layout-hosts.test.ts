@@ -151,7 +151,7 @@ describe('Angular layout hosts', () => {
   });
 
   it('[al-page-header] keeps the header element inside hw-page-header', () => {
-    const { root } = page(`<hw-page-header title="Services" description="Find a service" [gap]="4"><button type="button">Start</button></hw-page-header>`);
+    const { root } = page(`<hw-page-header title="Services" description="Find a service" [gap]="4"><button hwPageHeaderActions type="button">Start</button></hw-page-header>`);
     const host = root.querySelector('hw-page-header')!, header = host.firstElementChild!;
     expect(host.classList.contains('hw-page-header')).toBe(false); expect(host.hasAttribute('title')).toBe(false);
     expect(header.matches('header.hw-page-header')).toBe(true); expect(custom(header, '--hw-layout-gap')).toBe('var(--hw-space-4, 1rem)');

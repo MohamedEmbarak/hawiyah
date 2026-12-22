@@ -116,13 +116,13 @@ it('[SHAPE-03][content-display-16] type tests: status active and the Vue date fi
 
 it('[LINK-01][actions-7] native attributes land on a.hw-link; variant, current and external with the authored rel kept', () => {
   const host = mount(() => h('div', [
-    h(Link, { href: '/a', class: 'mine', 'aria-label': 'Annual report', hreflang: 'ar', download: '', variant: 'subtle', 'aria-current': 'page' }, () => 'A'),
+    h(Link, { href: '/a', class: 'mine', 'aria-label': 'Annual report', hreflang: 'ar', download: '', variant: 'neutral', 'aria-current': 'page' }, () => 'A'),
     h(Link, { href: 'https://example.org', external: true, rel: 'author' }, () => 'B'),
     h(Link, { href: 'https://example.org', external: true }, () => 'C'),
   ]));
   const [first, second, third] = [...host.querySelectorAll('a.hw-link')];
   expect(first!.classList.contains('mine')).toBe(true);
-  expect([first!.getAttribute('aria-label'), first!.getAttribute('hreflang'), first!.hasAttribute('download'), first!.getAttribute('data-variant'), first!.getAttribute('aria-current')]).toEqual(['Annual report', 'ar', true, 'subtle', 'page']);
+  expect([first!.getAttribute('aria-label'), first!.getAttribute('hreflang'), first!.hasAttribute('download'), first!.getAttribute('data-variant'), first!.getAttribute('aria-current')]).toEqual(['Annual report', 'ar', true, 'neutral', 'page']);
   expect([second!.getAttribute('target'), second!.getAttribute('rel')]).toEqual(['_blank', 'author noopener noreferrer']);
   expect(third!.getAttribute('rel')).toBe('noopener noreferrer');
 });

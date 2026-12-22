@@ -2,7 +2,7 @@ export * from './forms';
 export * from './navigation';
 export * from './overlays';
 export * from './presentation';
-export type { Direction, Orientation, Option } from '@hawiyah/core';
+export type { Direction, Orientation, Option, HeadingLevel } from '@hawiyah/core';
 export * from './advanced-controls';
 export * from './interactions';
 export * from './content';

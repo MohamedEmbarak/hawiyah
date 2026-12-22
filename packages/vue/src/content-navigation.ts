@@ -1,15 +1,15 @@
 import {defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import type {PropType, VNode} from 'vue';
 import {observeContentNavigation} from '@hawiyah/core';
-import type {ContentNavigationItem} from '@hawiyah/core';
-import {optionalText, rootLabel, useFragmentLinks} from './shared.js';
+import type {ContentNavigationItem, HeadingLevel} from '@hawiyah/core';
+import {headingTag, optionalText, rootLabel, useFragmentLinks} from './shared.js';
 
 export type {ContentNavigationItem} from '@hawiyah/core';
 export const ContentNavigation = defineComponent({
   name: 'HwContentNavigation', inheritAttrs: false,
   props: {
     items: {type: Array as PropType<readonly ContentNavigationItem[]>, required: true},
-    label: String, showHeading: {type: Boolean, default: true}, sticky: Boolean, updateHash: Boolean,
+    label: String, showHeading: {type: Boolean, default: true}, headingLevel: {type: Number as PropType<HeadingLevel>, default: 2}, sticky: Boolean, updateHash: Boolean,
     scrollRoot: {type: Object as PropType<HTMLElement | null>, default: null}, offset: {type: Number, default: 80},
   },
   emits: {'update:current': (_id: string) => true},
@@ -27,6 +27,6 @@ export const ContentNavigation = defineComponent({
       h(item.disabled ? 'span' : 'a', {class: 'hw-content-nav-link', 'data-hw-section': item.id, ...(item.disabled ? {role: 'link', 'aria-disabled': 'true'} : {href: `#${encodeURIComponent(item.id)}`, 'aria-current': current.value === item.id ? 'location' : undefined, onClick: (event: MouseEvent) => {keyboard = event.detail === 0;}})}, [h('span', {class: 'hw-content-nav-marker', 'aria-hidden': 'true'}), h('span', {class: 'hw-content-nav-label'}, item.label)]),
       item.children?.length ? renderItems(item.children, true) : null,
     ])));
-    return () => { const label = rootLabel('ContentNavigation', props.label, attrs); return h('nav', mergeProps(attrs, {ref: navigation, class: 'hw-content-nav', 'aria-label': label, 'data-sticky': props.sticky ? 'true' : undefined}), [props.showHeading && optionalText(props.label) ? h('h2', {class: 'hw-content-nav-heading'}, props.label) : null, renderItems(props.items)]); };
+    return () => { const label = rootLabel('ContentNavigation', props.label, attrs); return h('nav', mergeProps(attrs, {ref: navigation, class: 'hw-content-nav', 'aria-label': label, 'data-sticky': props.sticky ? 'true' : undefined}), [props.showHeading && optionalText(props.label) ? h(headingTag(props.headingLevel, 2), {class: 'hw-content-nav-heading'}, props.label) : null, renderItems(props.items)]); };
   },
 });

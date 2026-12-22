@@ -1,6 +1,6 @@
-import { booleanAttribute, AfterViewInit, ChangeDetectorRef, Component, Directive, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, PLATFORM_ID, ViewChild, inject } from '@angular/core';
+import { booleanAttribute, AfterContentChecked, AfterViewInit, ChangeDetectorRef, Component, Directive, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, PLATFORM_ID, ViewChild, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { restoreFocusAfterClose } from '@hawiyah/core';
+import { normalizeHeadingLevel, restoreFocusAfterClose, type HeadingLevel } from '@hawiyah/core';
 import { injectId } from './ids';
 import { HwTexts } from './text';
 import { dialogTemplate } from './dialog-template';
@@ -9,21 +9,28 @@ import { forwardedAriaHost } from './host-attributes';
 // The input named title is not a native tooltip on the wrapper element. aria-label, aria-labelledby and
 // aria-describedby written on the host are inputs: they reach the native dialog and leave the wrapper.
 @Component({ selector: 'hw-dialog', standalone: true, host: {...forwardedAriaHost, '[attr.title]': 'null'}, template: dialogTemplate('hwDialogFooter') })
-export class HwDialogComponent implements AfterViewInit, OnChanges, OnDestroy {
+export class HwDialogComponent implements AfterContentChecked, AfterViewInit, OnChanges, OnDestroy {
   @Input({required: true}) title = '';
   /** Replaces the title as the name of the dialog, or names it without reference to the title. */
   @Input({alias: 'aria-label'}) ariaLabel: string | null = null;
   @Input({alias: 'aria-labelledby'}) ariaLabelledby: string | null = null;
-  /** Id of the element that describes the dialog, usually a projected paragraph. */
+  /** Id of the element that describes the dialog, in place of `description`. */
   @Input({alias: 'aria-describedby'}) ariaDescribedby: string | null = null;
   @Input() titleId = injectId('hw-dialog-title');
+  /** Level of the title, 1 to 6. */
+  @Input() headingLevel: HeadingLevel = 2;
+  protected get titleLevel() { return normalizeHeadingLevel(this.headingLevel, 2); }
+  /** A paragraph at the start of the body that describes the dialog. */
+  @Input() description = '';
+  protected get descriptionId(): string { return `${this.titleId}-description`; }
   @Input({transform: booleanAttribute}) open = false;
   /** Accessible name of the header close button. */
   @Input({required: true}) closeLabel = '';
   @Input({transform: booleanAttribute}) closeOnBackdrop = true;
   @Output() readonly openChange = new EventEmitter<boolean>();
   @Output() readonly cancelled = new EventEmitter<void>();
-  @Output() readonly returnValue = new EventEmitter<string>();
+  /** The dialog closed; carries the `returnValue` of the native dialog. */
+  @Output() readonly closed = new EventEmitter<string>();
   @ViewChild('dialog') dialog?: ElementRef<HTMLDialogElement>;
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly changeDetector = inject(ChangeDetectorRef);
@@ -31,10 +38,13 @@ export class HwDialogComponent implements AfterViewInit, OnChanges, OnDestroy {
   /** The element that had focus before the dialog opened: the browser returns focus to it. */
   private previous: Element | null = null;
   private ready = false;
+  private changed = false;
   private backdropStarted = false;
   protected readonly texts = new HwTexts('hw-dialog');
   ngAfterViewInit(): void { this.ready = true; this.sync(); }
-  ngOnChanges(): void { this.sync(); }
+  ngOnChanges(): void { this.changed = true; }
+  /** The projected content of the same pass exists by now, so an [autofocus] that is created with the opening takes the first focus. */
+  ngAfterContentChecked(): void { if (this.changed) { this.changed = false; this.sync(); } }
   private sync(): void {
     if (!this.ready || !this.browser) return;
     const dialog = this.dialog!.nativeElement;
@@ -47,7 +57,7 @@ export class HwDialogComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
   show(trigger?: HTMLElement): void { this.open = true; this.sync(); if (trigger) this.trigger = trigger; this.openChange.emit(true); }
   close(value = ''): void { this.resetBackdrop(); if (this.browser) this.dialog?.nativeElement.close(value); else this.open = false; }
-  closed(): void { this.resetBackdrop(); this.open = false; this.openChange.emit(false); this.returnValue.emit(this.dialog?.nativeElement.returnValue ?? ''); this.returnFocus(); this.changeDetector.markForCheck(); }
+  protected nativeClosed(): void { this.resetBackdrop(); this.open = false; this.openChange.emit(false); this.closed.emit(this.dialog?.nativeElement.returnValue ?? ''); this.returnFocus(); this.changeDetector.markForCheck(); }
   private returnFocus(): void { if (this.dialog) restoreFocusAfterClose(this.dialog.nativeElement, this.trigger, this.previous); this.trigger = this.previous = null; }
   resetBackdrop(): void { this.backdropStarted = false; }
   cancelledBackdrop(): void { this.resetBackdrop(); this.cancelled.emit(); }
@@ -70,11 +80,11 @@ export class HwDialogComponent implements AfterViewInit, OnChanges, OnDestroy {
 
 // The host is the positioned wrapper; the one focusable element projected into it is marked hwTooltipTrigger.
 // The input named align is not the legacy presentational attribute of the wrapper element.
-@Component({ selector: 'hw-tooltip', standalone: true, host: {class: 'hw-tooltip-anchor', '[attr.align]': 'null', '(focusin)': 'focusEntered()', '(focusout)': 'focusLeft($event)', '(mouseenter)': 'pointerEntered()', '(mouseleave)': 'pointerLeft()', '(keydown)': 'escape($event)'}, template: `<ng-content /><span class="hw-tooltip" role="tooltip" [id]="tooltipId" [attr.data-placement]="placement" [attr.data-align]="align" [hidden]="!visible">{{ text }}</span>` })
+@Component({ selector: 'hw-tooltip', standalone: true, host: {class: 'hw-tooltip-anchor', '[attr.align]': 'null', '(focusin)': 'focusEntered()', '(focusout)': 'focusLeft($event)', '(mouseenter)': 'pointerEntered()', '(mouseleave)': 'pointerLeft()', '(keydown)': 'escape($event)'}, template: `<ng-content /><span class="hw-tooltip" role="tooltip" [id]="tooltipId" [attr.data-placement]="placement" [attr.data-align]="align" [hidden]="!visible">{{ content }}</span>` })
 export class HwTooltipComponent implements OnDestroy {
   @Input() placement: 'top' | 'bottom' | 'start' | 'end' = 'top';
   @Input() align: 'start' | 'center' | 'end' = 'start';
-  @Input({required: true}) text = '';
+  @Input({required: true}) content = '';
   /** Id of the tooltip element. Named tooltipId so that no id attribute is left on the wrapper element. */
   @Input() tooltipId = injectId('hw-tooltip');
   visible = false;
