@@ -1,0 +1,60 @@
+/* FilterPanel, FilterGroup and AppliedFilters. The markup of every adapter ({id} is the id of the form, or a generated one):
+
+   <form class="hw-filter-panel" method="get" aria-label="Filter requests" data-open="false">
+     <button type="button" class="hw-button hw-filter-panel-toggle" data-variant="outline" data-size="md" aria-expanded="false" aria-controls="{id}-content">
+       <span class="hw-icon" data-icon="filter-horizontal" aria-hidden="true"></span>Filter <span class="hw-filter-panel-count">2 active</span></button>
+     <div class="hw-filter-panel-content" id="{id}-content">
+       <details class="hw-filter-group" open>
+         <summary class="hw-filter-group-summary">Status</summary>
+         <div class="hw-filter-group-content">controls of the application</div>
+       </details>
+       <div class="hw-filter-panel-actions">
+         <button type="submit" class="hw-button" data-variant="primary" data-size="md">Apply</button>
+         <button type="button" class="hw-button" data-variant="ghost" data-size="md">Clear</button>
+       </div>
+     </div>
+   </form>
+
+   <div class="hw-applied-filters" role="group" aria-label="Applied filters">
+     <ul role="list"><li><span class="hw-chip" data-tone="neutral">Approved<button type="button" aria-label="Remove Approved">
+       <span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button></span></li></ul>
+   </div>
+
+   The count, the clear button and the remove buttons are optional. data-open is state only: below 48rem it decides
+   whether the content shows, from 48rem the content always shows and the toggle never does. */
+.hw-filter-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-4); min-inline-size: 0; margin: 0; color: var(--hw-color-text); font-family: var(--hw-font-sans); font-size: var(--hw-text-md); line-height: var(--hw-leading-normal); }
+.hw-filter-panel > .hw-filter-panel-toggle { justify-self: start; min-block-size: 2.75rem; max-inline-size: 100%; }
+.hw-filter-panel-toggle > .hw-icon { --hw-icon-size: 1.25rem; }
+/* The count takes the colour of the toggle label, so it keeps the contrast of the label in every theme. */
+.hw-filter-panel-count { padding: 0 var(--hw-space-2); border: 1px solid currentColor; border-radius: var(--hw-radius-full); font-size: var(--hw-text-xs); font-variant-numeric: tabular-nums; }
+.hw-filter-panel-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-4); min-inline-size: 0; }
+.hw-filter-panel-actions { display: flex; flex-wrap: wrap; gap: var(--hw-space-2); }
+/* display: none, not a visual hiding: the controls of a closed panel are out of the tab order. */
+@media (max-width: 47.999rem) {
+  .hw-filter-panel[data-open='false'] > .hw-filter-panel-content { display: none; }
+  /* Authored markup that no script has enhanced has no data-open: the content shows and an inert toggle does not. */
+  .hw-filter-panel:not([data-open]) > .hw-filter-panel-toggle { display: none; }
+}
+@media (min-width: 48rem) {
+  .hw-filter-panel > .hw-filter-panel-toggle { display: none; }
+}
+
+.hw-filter-group { min-inline-size: 0; border-block-end: 1px solid var(--hw-color-border); color: var(--hw-color-text); font-family: var(--hw-font-sans); }
+.hw-filter-group-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--hw-space-3); box-sizing: border-box; min-block-size: 2.75rem; padding-block: var(--hw-space-2); border-radius: var(--hw-radius-sm); font-size: var(--hw-text-md); font-weight: var(--hw-weight-medium); line-height: var(--hw-leading-heading); overflow-wrap: anywhere; list-style: none; cursor: pointer; }
+.hw-filter-group-summary::-webkit-details-marker { display: none; }
+.hw-filter-group-summary::after { content: ''; flex: none; inline-size: 1.25rem; block-size: 1.25rem; background: currentColor; mask: url('./assets/icons/arrow-down-01.svg') center / contain no-repeat; }
+.hw-filter-group[open] > .hw-filter-group-summary::after { rotate: 180deg; }
+.hw-filter-group-summary:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; }
+.hw-filter-group-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-3); min-inline-size: 0; padding-block: var(--hw-space-2) var(--hw-space-4); }
+
+.hw-applied-filters { display: block; min-inline-size: 0; }
+/* The Angular host stays in the document without its class while the list is empty. */
+:where(hw-applied-filters:not(.hw-applied-filters)) { display: none; }
+.hw-applied-filters > ul { display: flex; flex-wrap: wrap; gap: var(--hw-space-2); margin: 0; padding: 0; list-style: none; }
+.hw-applied-filters > ul > li { min-inline-size: 0; max-inline-size: 100%; }
+.hw-applied-filters .hw-chip { overflow-wrap: anywhere; }
+
+@media (forced-colors: active) {
+  .hw-filter-group-summary::after { background: CanvasText; forced-color-adjust: none; }
+  .hw-filter-group-summary:focus-visible { outline-color: Highlight; }
+}

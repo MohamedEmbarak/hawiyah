@@ -34,3 +34,7 @@ export type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from 
 export { ConfirmationPanel } from './confirmation-panel.js';
 export type { ConfirmationTone } from './confirmation-panel.js';
 export { StepProgress } from './step-progress.js';
+export { FilterPanel, FilterGroup, AppliedFilters } from './filter-panel.js';
+export type { AppliedFilterItem } from './filter-panel.js';
+export { ResultsView } from './results-view.js';
+export type { ResultsStatus } from './results-view.js';

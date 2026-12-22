@@ -1,0 +1,112 @@
+import { booleanAttribute, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, numberAttribute, Output, signal } from '@angular/core';
+import { closeFilterPanel, hasText, prepareAppliedFilterFocus } from '@hawiyah/core';
+import type { AppliedFilterItem } from '@hawiyah/core';
+import { hostHasName, injectHostAttribute } from './host-attributes';
+import { injectId } from './ids';
+import { HwObservedEmitter, injectIsBrowser } from './platform';
+import { HwNamedRoot } from './root-name';
+import { HwTexts } from './text';
+
+/** Call in an injection context: runs `reveal` when the browser reports an invalid control inside the host. The event
+ * does not bubble, so it is heard while it is captured. */
+function onInvalidInside(reveal: () => void): void {
+  if (!injectIsBrowser()) return;
+  const host: HTMLElement = inject(ElementRef).nativeElement;
+  host.addEventListener('invalid', reveal, true);
+  inject(DestroyRef).onDestroy(() => host.removeEventListener('invalid', reveal, true));
+}
+
+/** A native form around the filters of a list. It must not be placed inside another form. The application projects the
+ * controls and does the filtering. While an (apply) listener is bound it receives the data of the submitted form and the
+ * native submission is prevented. (clear) clears nothing by itself: the defaults of the form may be filters that are
+ * applied already, so the application resets its own state. */
+@Component({selector: 'hw-filter-panel', standalone: true, template: `<form class="hw-filter-panel" [attr.action]="action || null" [attr.method]="method" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-open]="open" (submit)="submit($event)"><button type="button" class="hw-button hw-filter-panel-toggle" data-variant="outline" data-size="md" [attr.aria-expanded]="open" [attr.aria-controls]="contentId" (click)="setOpen(!open)"><span class="hw-icon" data-icon="filter-horizontal" aria-hidden="true"></span>{{ texts.need('filterLabel', filterLabel) }}@if (activeMessage; as message) {{{ ' ' }}<span class="hw-filter-panel-count">{{ message }}</span>}</button><div class="hw-filter-panel-content" [id]="contentId"><ng-content /><div class="hw-filter-panel-actions"><button type="submit" class="hw-button" data-variant="primary" data-size="md">{{ texts.need('applyLabel', applyLabel) }}</button>@if (hasClearListener()) {<button type="button" class="hw-button" data-variant="ghost" data-size="md" (click)="clear.emit()">{{ texts.need('clearLabel', clearLabel, 'a clear listener is bound') }}</button>}</div></div></form>`})
+export class HwFilterPanelComponent extends HwNamedRoot {
+  /** Text of the toggle, shown below 48rem. */
+  @Input({required: true}) filterLabel = '';
+  /** Text shown in the toggle while activeCount is above 0. Required then. */
+  @Input() getActiveMessage?: (count: number) => string;
+  @Input({transform: numberAttribute}) activeCount = 0;
+  /** Text of the submit button. */
+  @Input({required: true}) applyLabel = '';
+  /** Text of the clear button, which is rendered while a (clear) listener is bound. Required then. */
+  @Input() clearLabel = '';
+  /** Address of the native submission, used while no (apply) listener is bound. */
+  @Input() action = '';
+  @Input() method: 'get' | 'post' = 'get';
+  /** Whether the content shows below 48rem. From 48rem it always shows. */
+  @Input({transform: booleanAttribute}) open = false;
+  @Output() readonly openChange = new EventEmitter<boolean>();
+  @Output() readonly apply = new EventEmitter<FormData>();
+  protected readonly hasClearListener = signal(false);
+  @Output() readonly clear: EventEmitter<void> = new HwObservedEmitter<void>(observed => this.hasClearListener.set(observed));
+  protected readonly texts = new HwTexts('hw-filter-panel');
+  protected readonly contentId = `${injectId('hw-filter-panel')}-content`;
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  constructor() {
+    super();
+    // Shown at once: the browser looks for a control it can focus as soon as the event has been dispatched.
+    onInvalidInside(() => { if (!this.open) { this.setOpen(true); this.changeDetector.detectChanges(); } });
+  }
+  protected get activeMessage(): string | null { return this.activeCount > 0 ? this.texts.call('getActiveMessage', this.getActiveMessage, [this.activeCount], 'activeCount is above 0') : null; }
+  protected setOpen(open: boolean): void { if (this.open === open) return; this.open = open; this.openChange.emit(open); }
+  protected submit(event: Event): void {
+    if (!this.apply.observed || event.defaultPrevented) return;
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    closeFilterPanel(form, () => this.setOpen(false));
+    this.apply.emit(data);
+  }
+}
+
+/** A native disclosure around the controls of one filter. It opens when the browser reports an invalid control inside it. */
+@Component({selector: 'hw-filter-group', standalone: true, template: `<details class="hw-filter-group" [attr.open]="open ? '' : null" (toggle)="toggled($event)"><summary class="hw-filter-group-summary">{{ texts.need('label', label) }}</summary><div class="hw-filter-group-content"><ng-content /></div></details>`})
+export class HwFilterGroupComponent {
+  /** Text of the summary. */
+  @Input({required: true}) label = '';
+  /** Open unless set to false. */
+  @Input({transform: booleanAttribute}) open = true;
+  @Output() readonly openChange = new EventEmitter<boolean>();
+  protected readonly texts = new HwTexts('hw-filter-group');
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  constructor() { onInvalidInside(() => { if (!this.open) { this.setOpen(true); this.changeDetector.detectChanges(); } }); }
+  protected toggled(event: Event): void { this.setOpen((event.currentTarget as HTMLDetailsElement).open); }
+  private setOpen(open: boolean): void { if (this.open === open) return; this.open = open; this.openChange.emit(open); }
+}
+
+export type HwAppliedFilterItem = AppliedFilterItem;
+/** The filters in use, as chips. The host is the group, and is hidden and unnamed while there are no items. The application
+ * removes the item. When that removes the button that had focus, focus goes to the next chip, else the previous one, else
+ * the toggle of the nearest hw-filter-panel while it is displayed, else the first control of that panel. */
+@Component({selector: 'hw-applied-filters', standalone: true, host: {'[class.hw-applied-filters]': 'items.length > 0'}, template: `@if (items.length) {<ul role="list">@for (item of items; track item.id) {<li><span class="hw-chip" data-tone="neutral">{{ item.label }}@if (hasRemoveListener()) {<button type="button" [attr.aria-label]="texts.call('getRemoveLabel', getRemoveLabel, [item], 'a remove listener is bound')" (click)="requestRemoval(item.id)"><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button>}</span></li>}</ul>}`})
+export class HwAppliedFiltersComponent {
+  /** Name of the group. Required unless aria-label or aria-labelledby is written on the host. */
+  @Input() label = '';
+  @Input({required: true}) items: readonly HwAppliedFilterItem[] = [];
+  /** Accessible name of the remove button of a chip, which is rendered while a (remove) listener is bound. Required then. */
+  @Input() getRemoveLabel?: (item: HwAppliedFilterItem) => string;
+  protected readonly hasRemoveListener = signal(false);
+  /** The id of the item to remove. */
+  @Output() readonly remove: EventEmitter<string> = new HwObservedEmitter<string>(observed => this.hasRemoveListener.set(observed));
+  protected readonly texts = new HwTexts('hw-applied-filters');
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly role = injectHostAttribute('role'); private readonly name = injectHostAttribute('aria-label');
+  private ownName: string | null = null;
+  private pending?: { id: string; focus: () => void };
+  // An aria-label or aria-labelledby the application writes on the host names the group before `label` does. The label
+  // of this component is not such a name: it is on the host since the last pass, or since the server render.
+  ngDoCheck(): void {
+    const shown = this.items.length > 0, current = this.host.getAttribute('aria-label');
+    const named = current === this.ownName || current === this.label ? hasText(this.host.getAttribute('aria-labelledby')) : hostHasName(this.host);
+    this.ownName = shown && !named ? this.texts.need('label', this.label) : null;
+    this.role.set(shown ? 'group' : null); this.name.set(this.ownName);
+  }
+  protected requestRemoval(id: string): void { this.pending = { id, focus: prepareAppliedFilterFocus(this.host) }; this.remove.emit(id); }
+  ngAfterViewChecked(): void {
+    const removal = this.pending;
+    if (removal && !this.items.some(item => item.id === removal.id)) { this.pending = undefined; removal.focus(); }
+  }
+  // The application may remove the whole list with its last item: the node is detached once the destroy hooks have run.
+  ngOnDestroy(): void { const removal = this.pending; if (removal) queueMicrotask(removal.focus); }
+}

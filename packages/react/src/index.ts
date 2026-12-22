@@ -23,3 +23,5 @@ export * from './file-upload-list.js';
 export * from './summary-list.js';
 export * from './confirmation-panel.js';
 export * from './step-progress.js';
+export * from './filter-panel.js';
+export * from './results-view.js';

@@ -23,3 +23,5 @@ export * from './confirmation-panel';
 export * from './step-progress';
 export { HwIdSource } from './ids';
 export { HwNamedRoot } from './root-name';
+export * from './filter-panel';
+export * from './results-view';
