@@ -28,6 +28,8 @@ APIs in a minor release; read the notes before upgrading.
   `.hw-dialog-body` that directly follows the drawer header now opens with
   `--hw-space-6`, the space the header leaves above its rule, on every side.
   Plain dialogs and the Navigation Drawer keep their spacing.
+- The mark of a required field stays on the line of the last word of its label. In
+  a narrow column, or with enlarged text, it could stand alone on the next line.
 - SiteVerification takes up to two secondary elements beside the stamp, such
   as a share link or a link to accessibility tools (Platforms Code checklist
   row 46): the React `actions` prop, the Vue `actions` slot, Angular content

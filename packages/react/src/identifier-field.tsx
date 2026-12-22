@@ -13,7 +13,7 @@ type FixedAttributes = 'type' | 'value' | 'defaultValue' | 'onChange' | 'dir' | 
 interface IdentifierFieldBaseProps extends Omit<TextFieldProps, FixedAttributes | 'label'> {
   /** The canonical identifier: Latin digits, upper-case letters, no separators. It can be incomplete or invalid. */
   value?: string; defaultValue?: string; onValueChange?: (value: string) => void;
-  /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters and groups.
+  /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters, groups and check.
    * It checks how the value is written, never that it was issued. */
   format: IdentifierFormat;
   /** Shown once focus left the field with a value that does not have the format, or after a failed submission. */

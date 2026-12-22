@@ -100,8 +100,8 @@ These are configurable application patterns, not identity or bank verification s
 | Data | UI recipe | Domain boundary |
 |---|---|---|
 | Phone | TextField with `type="tel"`, a visible country-code hint, and a stable label | Parse/normalize with the application's phone rules; verify ownership through the actual service |
-| Saudi IBAN | Text input in LTR direction, with a documented grouping example and copy/paste support | Preserve the value as a string; checksum or format checks do not prove account ownership or existence |
-| National ID / residency identifier | Text input with a numeric keyboard hint where applicable | Preserve identifiers as strings; application/server policy decides format and verification; do not use a numeric quantity control |
+| Saudi IBAN | IdentifierField with `format="iban"`: left to right, shown in groups while idle, copy and paste supported, its check digits verified | Preserve the value as a string; checksum or format checks do not prove account ownership or existence |
+| National ID, residency and commercial registration number | IdentifierField with `format="national-id"`, `"residency"` or `"commercial-registration"`: ten digits that start with 1, 2 or 7, a numeric keyboard, pasted separators and Arabic-Indic digits accepted | Preserve identifiers as strings; the format check says only how the number is written, the application and its server decide whether it exists and whom it belongs to; do not use a numeric quantity control |
 | Address | Separate, labelled address fields with suitable autocomplete hints and clear optionality | Address lookup/validation and any National Address integration belong to the selected service and backend |
 | One-time code | PinInput: one labelled input, paste support, one focus stop, optional decorative slots | Normalizing Arabic-Indic digits is text handling; authentication, expiry, attempts, and replay handling are server concerns |
 | Service amount | NumberField or text input selected according to the domain's precision requirements | Currency, precision, rounding, limits, and authoritative calculation belong to application rules |

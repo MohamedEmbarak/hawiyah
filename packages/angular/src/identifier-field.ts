@@ -24,7 +24,7 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
   protected emptyValue(): string { return ''; }
   /** Field label. Required unless aria-label, aria-labelledby or a surrounding hw-field names the input. */
   @Input() override label = '';
-  /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters and groups.
+  /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters, groups and check.
    * It checks how the value is written, never that it was issued. */
   @Input({ required: true }) format!: IdentifierFormat;
   /** Shown once focus left the field with a value that does not have the format, or after a failed submission. */

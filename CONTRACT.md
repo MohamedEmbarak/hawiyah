@@ -269,6 +269,12 @@ prevented, so the browser's own report remains.
   `<span class="hw-required-marker" aria-hidden="true"> *</span>`, as the last
   child of its `label.hw-label` or `legend.hw-label`. The marker is never the
   only carrier of the requirement.
+- A missing value is reported in one of two ways. Where one native control or
+  one group of radios holds the whole value (TextField, Select, DatePicker,
+  PinInput, IdentifierField), `required` is the native constraint and the
+  browser words the message. Where none does (Combobox, MultiSelect, TagInput,
+  CheckboxGroup, ToggleGroup with `multiple`, DateFields), the message is
+  `requiredMessage`, which is required under that condition.
 
 ## Controlled and observable state
 

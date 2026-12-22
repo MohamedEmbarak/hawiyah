@@ -3,7 +3,7 @@ import { emit, ensureId, named, remember, required, text, validityMessage, write
 import { createFieldMessage } from './field-message.js';
 
 export interface IdentifierFieldOptions {
-  /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters and groups:
+  /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters, groups and check:
    * the option, else data-hw-format with the name or the rule as JSON. Required. It checks how the value is written, never that it was issued. */
   format?: IdentifierFormat;
   /** The default value: the option, else data-hw-value, else the value of the authored input. */

@@ -25,7 +25,7 @@ describe('parseDateFields', () => {
     expect(parseDateFields(parts('x', '3', '1990'))).toEqual(refused('invalid', 'day'));
     expect(parseDateFields(parts('5', '13', '1990'))).toEqual(refused('invalid', 'month'));
     expect(parseDateFields(parts('45', '13', '1990'))).toEqual(refused('invalid', 'day'));
-    expect(parseDateFields(parts('31', '13', '1447'), { calendar: 'islamic-umalqura' })).toEqual(refused('invalid', 'day'));
+    expect(parseDateFields(parts('32', '13', '1447'), { calendar: 'islamic-umalqura' })).toEqual(refused('invalid', 'day'));
     expect(parseDateFields(parts('5', '3', '199o'))).toEqual(refused('invalid', 'year'));
     expect(parseDateFields(parts('5', '3', '0000'))).toEqual(refused('invalid', 'year'));
   });
@@ -36,6 +36,18 @@ describe('parseDateFields', () => {
     expect(last.month).toBe(1);
     expect(parseDateFields(parts(String(last.day), '1', '1447'), { calendar: 'islamic-umalqura' }).violation).toBe('');
     expect(parseDateFields(parts('31', '1', '1447'), { calendar: 'islamic-umalqura' })).toEqual(refused('invalid', 'day'));
+  });
+  it('takes the last day of every month of the Umm al-Qura table, a day 31 included', () => {
+    const long: string[] = []; let value = UMALQURA_MIN_DATE, months = 0;
+    for (; months < 158 * 12; months++) {
+      const next = months === 158 * 12 - 1 ? '' : moveCalendarDate(value, 1, 'month', 'islamic-umalqura'), last = next ? moveCalendarDate(next, -1, 'day') : UMALQURA_MAX_DATE;
+      const shown = getDateFieldParts(last, 'islamic-umalqura');
+      expect(parseDateFields(shown, { calendar: 'islamic-umalqura' })).toEqual({ value: last, violation: '', part: '' });
+      expect(parseDateFields({ ...shown, day: String(Number(shown.day) + 1) }, { calendar: 'islamic-umalqura' })).toEqual(refused('invalid', 'day'));
+      if (shown.day === '31') long.push(last);
+      value = next;
+    }
+    expect(long).toEqual(['1926-12-06', '1930-04-29', '1931-04-18']);
   });
   it('separates a year the Umm al-Qura calendar cannot show from an impossible date', () => {
     expect(parseDateFields(parts('1', '1', '1990'), { calendar: 'islamic-umalqura' })).toEqual(refused('unsupported', 'year'));

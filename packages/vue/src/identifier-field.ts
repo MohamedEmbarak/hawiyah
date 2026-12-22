@@ -12,7 +12,7 @@ export const IdentifierField = defineComponent({
     /** The canonical identifier: Latin digits, upper-case letters, no separators. It can be incomplete or invalid. */
     modelValue: String,
     defaultValue: { type: String, default: '' },
-    /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters and groups.
+    /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters, groups and check.
      * It checks how the value is written, never that it was issued. */
     format: { type: [String, Object] as PropType<IdentifierFormat>, required: true },
     /** Shown once focus left the field with a value that does not have the format, or after a failed submission. */

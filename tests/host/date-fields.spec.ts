@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { copyText, hold, openOtherWindow, rendered, typeAndSubmit, watchSubmissions } from './fields';
+import { copyText, hold, loneMarks, openOtherWindow, rendered, typeAndSubmit, watchSubmissions } from './fields';
 import { qualityCases } from './quality';
 import { ADAPTERS, box, openCase, section, type Adapter } from './support';
 
@@ -215,6 +215,52 @@ for (const adapter of ADAPTERS) {
     await expect.poll(lines).toEqual(['field-active', 'field-active', 'danger']);
   });
 
+  test(`[df-red] ${adapter}: an input turns red together with the message, not while the reader still types the date`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openCase(page, 'date-fields', { adapters: [adapter] });
+    /** The inputs whose border or line is red. */
+    const red = () => group(page, adapter, 'birth').evaluate((node) => {
+      const probe = node.appendChild(document.createElement('i'));
+      probe.style.color = 'var(--hw-color-danger)';
+      const danger = getComputedStyle(probe).color;
+      probe.remove();
+      return [...node.querySelectorAll('[data-part]')].filter((label) => {
+        const style = getComputedStyle(label.querySelector('.hw-input')!);
+        return style.borderTopColor === danger || style.backgroundImage.includes(danger);
+      }).map((label) => label.getAttribute('data-part'));
+    });
+    await typeDate(page, adapter, 'birth', '45', '3', '1990');
+    await rendered(page);
+    expect([await red(), await message(page, adapter, 'birth').count()], 'the date is complete and wrong, the focus is in the year').toEqual([[], 0]);
+    await page.keyboard.press('Tab');
+    await expect(message(page, adapter, 'birth')).toHaveCount(1);
+    await expect.poll(red).toEqual(['day']);
+    // A new day: the old message is gone, and the browser would keep the red of the input.
+    await part(page, adapter, 'birth', 'day').focus();
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.press('Delete');
+    await expect(message(page, adapter, 'birth')).toHaveCount(0);
+    expect(await red()).toEqual([]);
+    await page.keyboard.type('15');
+    await page.mouse.click(2, 2);
+    await rendered(page);
+    expect([await red(), await message(page, adapter, 'birth').count()]).toEqual([[], 0]);
+  });
+
+  test(`[df-message] ${adapter}: a date in a message is never broken at the end of a line`, async ({ page }) => {
+    for (const lang of LANGUAGES) {
+      await openCase(page, 'date-fields', { lang, adapters: [adapter], viewport: { width: 320, height: 800 } });
+      await fillDate(page, adapter, 'issued', '1', '1', '1100');
+      const dates = message(page, adapter, 'issued').locator('bdi');
+      await expect(dates).toHaveText(['1924-08-01', '2077-11-16']);
+      // The widths at which one of the two dates meets the end of the line.
+      for (let width = 320; width <= 480; width += 8) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await dates.evaluateAll((nodes) => nodes.map((node) => node.getClientRects().length)), `${lang} at ${width} px`).toEqual([1, 1]);
+      }
+    }
+  });
+
   test(`[df-narrow] ${adapter}: the three inputs stay in one row at 320 px and in a card of 16rem`, async ({ page }) => {
     for (const [lang, width] of [['en', 320], ['ar', 320], ['ar', 1280]] as const) {
       await openCase(page, 'date-fields', { lang, adapters: [adapter], viewport: { width, height: 800 } });
@@ -235,6 +281,7 @@ for (const adapter of ADAPTERS) {
     await openCase(page, 'date-fields', { lang: 'ar', adapters: [adapter], viewport: { width: 320, height: 800 } });
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'sideways overflow').toBeLessThanOrEqual(0);
+    expect(await loneMarks(section(page, adapter)), 'required marks on a line of their own').toEqual([]);
     for (const id of ['issued', 'expiry', 'entry', 'approved', 'return']) {
       // The year moves below the day and the month; in the card, whose padding grows too, each input has a row.
       expect(await rows(page, adapter, id), id).toBe(id === 'return' ? 3 : 2);

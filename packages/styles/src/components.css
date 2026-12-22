@@ -105,7 +105,8 @@
 :where(.hw-input, .hw-textarea, .hw-select):focus-visible { border-color: var(--hw-color-primary); }
 :where(.hw-input, .hw-textarea, .hw-select)[aria-invalid='true'] { border-color: var(--hw-color-danger); }
 @supports selector(:user-invalid) {
-  :where(.hw-input, .hw-textarea, .hw-select):user-invalid { border-color: var(--hw-color-danger); }
+  /* Not in DateFields: its inputs hold one value, and the group says when that value is wrong (aria-invalid). */
+  :where(.hw-input, .hw-textarea, .hw-select):user-invalid:where(:not(.hw-date-fields *)) { border-color: var(--hw-color-danger); }
 }
 :where(.hw-input, .hw-textarea, .hw-select):disabled { background: var(--hw-color-disabled); border-color: var(--hw-color-border); color: var(--hw-color-on-disabled); cursor: not-allowed; }
 :where(.hw-input, .hw-textarea)[readonly] { background: var(--hw-color-surface-muted); }
