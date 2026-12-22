@@ -119,6 +119,8 @@ function FieldLayout({ label, hint, error, errorRole, controlId, required, child
 }
 /** The control id of the surrounding Field; undefined without one. */
 export function useFieldId(): string | undefined { return useContext(FieldContext)?.id; }
+/** Whether a surrounding Field owns the id of the control, and with it the ids of its hint and error. */
+export function useInsideField(): boolean { return useContext(FieldContext) !== undefined; }
 export function useFieldControl(props: { id?: string; required?: boolean; 'aria-label'?: string; 'aria-labelledby'?: string; 'aria-describedby'?: string; 'aria-invalid'?: HTMLAttributes<HTMLElement>['aria-invalid'] }) {
   const field = useContext(FieldContext);
   const generated = useId();

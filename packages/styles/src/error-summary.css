@@ -1,0 +1,36 @@
+/* Error summary. One markup for every adapter. In Angular the root is the hw-error-summary host.
+   <div class="hw-error-summary" id="errors" role="group" tabindex="-1" aria-labelledby="errors-title">
+     <h2 class="hw-error-summary-title" id="errors-title">...</h2>
+     optional introductory text
+     <ul class="hw-error-summary-list"><li><a class="hw-link" href="#field-id">...</a></li></ul>
+   </div>
+   The root takes focus and reads its title, so it has no role="alert". */
+.hw-error-summary {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--hw-space-3);
+  min-inline-size: 0;
+  padding: var(--hw-space-4);
+  border: 1px solid var(--hw-color-danger);
+  border-inline-start-width: var(--hw-space-1);
+  border-radius: var(--hw-radius-md);
+  background: var(--hw-color-danger-subtle);
+  color: var(--hw-color-text);
+  font-family: var(--hw-font-sans);
+  font-size: var(--hw-text-md);
+  line-height: var(--hw-leading-normal);
+  overflow-wrap: anywhere;
+}
+.hw-error-summary[hidden] { display: none; }
+/* :focus, not :focus-visible: focus moves here from a script, often after a pointer pressed the submit button, and
+   the reader must see where it went. */
+.hw-error-summary:focus { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
+.hw-error-summary :where(p) { margin: 0; }
+.hw-error-summary-title { margin: 0; color: var(--hw-color-danger); font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-normal); }
+.hw-error-summary-list { display: grid; gap: var(--hw-space-1); margin: 0; padding-inline-start: var(--hw-space-5); }
+/* Each link is a target of at least 24px. */
+.hw-error-summary-list .hw-link { display: inline-block; min-block-size: 1.5rem; }
+@media (forced-colors: active) {
+  .hw-error-summary { border-color: CanvasText; }
+  .hw-error-summary:focus { outline-color: Highlight; }
+}

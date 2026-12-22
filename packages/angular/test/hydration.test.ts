@@ -2,7 +2,7 @@ import '@angular/compiler';
 import './fixtures/texts';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { type ApplicationRef } from '@angular/core';
+import { ChangeDetectorRef, type ApplicationRef } from '@angular/core';
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createHost, scenarios, type Scenario } from './fixtures/scenarios';
@@ -124,6 +124,12 @@ describe('Angular hydration of server-rendered components', () => {
     const { host, before } = await hydrate(scenarios.find(scenario => scenario.name === page.name)!);
     expect(errors).toEqual([]); expect(before.filter(element => !element.isConnected)).toEqual([]); expect(rendered(host.innerHTML)).toBe(rendered(/<ssr-host[^>]*>(.*)<\/ssr-host>/s.exec(page.html)![1]!));
     expect([...host.querySelectorAll('select')].map(select => select.value)).toEqual(['old', '25']);
+  });
+  it('[es-server] a hydrated error summary takes focus once and gives up its reference to the heading with the heading', async () => {
+    const { host } = await hydrate(scenarios.find(scenario => scenario.name === 'error summary')!); const [first, second] = [...host.querySelectorAll<HTMLElement>('hw-error-summary')];
+    expect(document.activeElement).toBe(first); expect([first!, second!].map(summary => summary.getAttribute('aria-labelledby'))).toEqual([first!, second!].map(summary => summary.firstElementChild!.id));
+    const page = application!.components[0]!; Object.assign(page.instance as object, { errors: [] }); page.injector.get(ChangeDetectorRef).markForCheck(); await application!.whenStable();
+    expect([first!, second!].map(summary => [summary.hidden, summary.childElementCount, summary.getAttribute('aria-labelledby')])).toEqual([[true, 0, null], [true, 0, null]]); expect(errors).toEqual([]);
   });
 
   it('keeps hydrated tabs interactive', async () => {

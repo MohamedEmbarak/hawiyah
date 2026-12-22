@@ -37,6 +37,8 @@ export interface Option {
   disabled?: boolean;
   /** Extra search terms, such as synonyms or abbreviations, that filtering matches. Never displayed. */
   keywords?: readonly string[];
+  /** Shown under the label by RadioGroup and CheckboxGroup; no other component renders it. */
+  description?: string;
 }
 
 /** The checked values of a list after the reader checks or unchecks `value`: values of `options`, in list order. */
@@ -337,3 +339,6 @@ export type { AppliedFilterItem } from './filter-panel.js';
 export * from './date-fields.js';
 export * from './identifier-field.js';
 export { rewriteInputText } from './input-text.js';
+export { setCheckboxGroupValidity } from './checkbox-group.js';
+export { getErrorTarget, getErrorSummaryEntries, focusErrorTarget, cancelMissingErrorLink } from './error-summary.js';
+export type { ErrorSummaryItem } from './error-summary.js';
