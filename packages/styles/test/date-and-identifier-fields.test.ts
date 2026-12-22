@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { birthDate, birthDateMarkup } from '../../core/test/fixtures/field-markup.js';
+import { sheet } from './cascade';
 
 const source = (path: string) => readFileSync(resolve(__dirname, '..', path), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const dates = source('src/components/date-fields.css'), identifier = source('src/components/identifier-field.css'), tokens = source('../tokens/dist/tokens.css');
@@ -33,9 +34,9 @@ describe('date-fields.css and identifier-field.css', () => {
     expect(lines.map(rule => [rule.selector, /--hw-color-[a-z-]+/.exec(rule.body)![0]])).toEqual([['.hw-date-fields:invalid .hw-input:where(:valid)', '--hw-color-field-active'], [".hw-date-fields[aria-invalid='true'] .hw-input:where(:not(:disabled))", '--hw-color-danger']]);
   });
   it('leaves the red of an input to the group, which marks it together with its message', () => {
-    const selectors = ['src/components.css', 'src/dga.css'].flatMap(path => rules(source(path))).flatMap(rule => rule.selector.split(/,\s*(?![^(]*\))/)).filter(selector => selector.includes(':user-invalid'));
-    // A filled input exists outside the group only.
-    const general = selectors.filter(selector => !selector.includes('@supports') && !selector.includes("[data-variant='filled']")); expect(general).toHaveLength(3);
+    const selectors = rules(sheet('field-control.css')).flatMap(rule => rule.selector.split(/,\s*(?![^(]*\))/)).filter(selector => selector.includes(':user-invalid'));
+    // A filled input exists outside the group only, and the line of autofill waits for the browser.
+    const general = selectors.filter(selector => !/@supports|\[data-variant='filled'\]|autofill/.test(selector)); expect(general).toHaveLength(3);
     document.body.innerHTML = `${birthDateMarkup}<input class="hw-input" id="other">`; const day = document.querySelector('fieldset .hw-input')!, other = document.querySelector('#other')!;
     for (const selector of general) { const rest = selector.replace(':user-invalid', '').replace(/:is\(:hover[^)]*\)/, ''); expect([selector, day.matches(rest), other.matches(rest)]).toEqual([selector, false, true]); }
   });
@@ -45,7 +46,7 @@ describe('date-fields.css and identifier-field.css', () => {
     expect([...group.querySelectorAll(rule!.selector)].map(node => node.textContent)).toEqual(['1900-01-01']);
   });
   it('keeps the required mark with the last word of a label', () => {
-    const [mark] = rules(source('src/nic-select.css')).filter(rule => rule.selector === '.hw-label > .hw-required-marker'); expect(mark!.body).toContain('white-space: nowrap;');
+    const [mark] = rules(sheet('field.css')).filter(rule => rule.selector === '.hw-label > .hw-required-marker'); expect(mark!.body).toContain('white-space: nowrap;');
     // The browser breaks a line behind the space, so the space belongs inside the element that does not wrap.
     document.body.innerHTML = birthDateMarkup; expect(document.querySelector('.hw-required-marker')!.textContent).toBe(' *');
   });
