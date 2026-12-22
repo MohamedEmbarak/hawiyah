@@ -142,6 +142,20 @@ All seven packages share one version and release together.
    The same script can publish from a maintainer machine logged in to npm.
 5. Merge the release commit to `main` only after the packages are on npm: the
    Pages guide deploys from `main` and tells readers to `npm install` them.
+6. To keep a private mirror (another Git host and npm registry) in step with
+   the release, push `main` and the tag to the mirror's Git remote, then
+   publish the same release to its registry from a clean checkout of the tag:
+
+   ```sh
+   pnpm release:packages --publish --registry <url> --token-env <NAME>
+   ```
+
+   `--registry` publishes to that registry instead of the one npm is
+   configured with, after the same build and checks. `--token-env` names the
+   environment variable that holds the registry token: npm reads it through a
+   generated config file that names only the variable, so the token is never
+   written to disk or passed as an argument. Without `--publish` this is a dry
+   run, and versions already on the mirror are skipped.
 
 A published version cannot be reused, even after `npm unpublish`. Fix a bad
 release with a new patch version, and use `npm deprecate` to warn consumers

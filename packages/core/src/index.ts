@@ -16,10 +16,13 @@ export type { AccordionMotion } from './accordion-motion.js';
 export type Direction = 'ltr' | 'rtl';
 export type Orientation = 'horizontal' | 'vertical';
 
-/** The value of Feedback. `helpful` is null until the reader has chosen. */
+/** The value of Feedback. `helpful` is null until the reader has chosen. `reasons` is present while Feedback offers
+ * reasons for either answer: the values of the checked reasons of the current answer, in list order. Choosing another
+ * answer empties it. */
 export interface FeedbackValue {
   helpful: boolean | null;
   comment: string;
+  reasons?: string[];
 }
 /** The choice CookieConsent reports through its consent action. */
 export type ConsentChoice = 'accepted' | 'rejected';
@@ -28,6 +31,13 @@ export interface Option {
   value: string;
   label: string;
   disabled?: boolean;
+}
+
+/** The checked Feedback reasons after the reader checks or unchecks `value`: values of `options`, in list order. */
+export function toggleFeedbackReason(options: readonly Option[], reasons: readonly string[] | undefined, value: string, checked: boolean): string[] {
+  const next = new Set(reasons ?? []);
+  if (checked) next.add(value); else next.delete(value);
+  return options.filter(option => next.has(option.value)).map(option => option.value);
 }
 
 export function filterOptions<T extends Option>(options: readonly T[], query: string): T[] {
@@ -80,6 +90,42 @@ export function formatNumber(value: number | bigint, options: NumberFormatOption
   const { locale, ...format } = options ?? {};
   requireLocale('formatNumber', locale);
   return new Intl.NumberFormat(locale, { ...format, numberingSystem: 'latn' }).format(value);
+}
+
+/** U+20C1 SAUDI RIYAL SIGN. @hawiyah/styles renders it with a bundled glyph wherever Hawiyah sets text. */
+export const SAUDI_RIYAL_SIGN = '⃁';
+
+/** Number options for an amount in Saudi riyals. The currency, its display and the style are fixed. */
+export interface RiyalFormatOptions extends Omit<Intl.NumberFormatOptions, 'style' | 'currency' | 'currencyDisplay' | 'unit' | 'unitDisplay'> {
+  /** BCP 47 tag, or a priority list of tags, handed to Intl. There is no default. */
+  locale: string | string[];
+}
+
+/** Formats an amount in Saudi riyals with the caller's locale and Latin digits, as parts.
+ * Intl decides where the currency and the number go and keeps its spacing and direction marks;
+ * only the currency part changes, from Intl's SAR label to U+20C1. Throws a TypeError without a locale. */
+export function formatRiyalToParts(value: number | bigint, options: RiyalFormatOptions): Intl.NumberFormatPart[] {
+  return riyalParts('formatRiyalToParts', value, options);
+}
+
+/** formatRiyalToParts joined into one string, such as "⃁ 1,250.00" for en or "1,250.00 ⃁" for ar-SA. */
+export function formatRiyal(value: number | bigint, options: RiyalFormatOptions): string {
+  return riyalParts('formatRiyal', value, options).map(part => part.value).join('');
+}
+
+// Direction marks (LRM, RLM, ALM) at either end of Intl's currency label. Some ICU versions
+// put them inside the currency part rather than in literal parts; they stay around the sign.
+const CURRENCY_LABEL = /^([\u200E\u200F\u061C]*)[\s\S]*?([\u200E\u200F\u061C]*)$/u;
+
+function riyalParts(helper: string, value: number | bigint, options: RiyalFormatOptions): Intl.NumberFormatPart[] {
+  const { locale, ...format } = options ?? {};
+  requireLocale(helper, locale);
+  const formatter = new Intl.NumberFormat(locale, { ...format, style: 'currency', currency: 'SAR', currencyDisplay: 'symbol', numberingSystem: 'latn' });
+  return formatter.formatToParts(value).map(part => {
+    if (part.type !== 'currency') return part;
+    const [, before = '', after = ''] = CURRENCY_LABEL.exec(part.value) ?? [];
+    return { type: 'currency', value: `${before}${SAUDI_RIYAL_SIGN}${after}` };
+  });
 }
 
 /** Formats an instant with the caller's locale and Latin digits. Throws a TypeError without a locale.

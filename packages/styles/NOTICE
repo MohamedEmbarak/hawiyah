@@ -32,6 +32,9 @@ licensed under the SIL Open Font License 1.1. The full license and
 reproducible provenance are included in dist/assets/fonts/riyal-LICENSE.txt
 and dist/assets/fonts/riyal-provenance.json (src/assets/fonts in the source
 repository). The symbol glyph is unchanged; its font family is renamed.
+dist/assets/saudi-riyal.svg draws the same glyph outline as one SVG path,
+scaled into a 24-unit square, under the same license; riyal-provenance.json
+records how it is made. Neither file is an official export of the symbol.
 
 The opt-in stylesheet dist/fonts.css loads IBM Plex Sans Arabic (400, 500,
 600, 700) and IBM Plex Mono (400), Copyright © 2017 IBM Corp. with Reserved

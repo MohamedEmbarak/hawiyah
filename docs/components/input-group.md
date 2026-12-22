@@ -4,13 +4,13 @@ InputGroup joins a native control to a prefix, a suffix or both in one row, and 
 
 ## Example
 
-The label and the hint are written by the field around the group, and the label names the native input inside it. The prefix and the suffix are addons that give the unit of the value. In React the field gives the native input nothing but the `for` of its label, so the input repeats the identifier of the field as its `id` and writes its own `aria-describedby`.
+The label and the hint are written by the field around the group, and the label names the native input inside it. The prefix and the suffix are addons that give the unit of the value. The prefix here is the Saudi riyal sign, the character U+20C1 in a `hw-riyal` span that is hidden from assistive technology, because the label already names the currency; see the [Saudi riyal notes](../saudi-riyal.md). In React the field gives the native input nothing but the `for` of its label, so the input repeats the identifier of the field as its `id` and writes its own `aria-describedby`.
 
 ```html live example=basic differences=input-group-adapter-attributes
 <div class="hw-field">
-  <label class="hw-label" for="basic-amount" id="basic-amount-label">Amount</label>
+  <label class="hw-label" for="basic-amount" id="basic-amount-label">Amount in Saudi riyals</label>
   <div class="hw-input-group">
-    <span class="hw-input-addon">SAR</span>
+    <span class="hw-input-addon"><span class="hw-riyal" aria-hidden="true">⃁</span></span>
     <input class="hw-input" id="basic-amount" name="amount" inputmode="decimal" aria-describedby="basic-amount-hint">
     <span class="hw-input-addon">per month</span>
   </div>
@@ -19,17 +19,17 @@ The label and the hint are written by the field around the group, and the label 
 ```
 
 ```tsx live example=basic
-<Field controlId="basic-amount" label="Amount" hint="Enter the amount without a currency symbol.">
-  <InputGroup start="SAR" end="per month">
+<Field controlId="basic-amount" label="Amount in Saudi riyals" hint="Enter the amount without a currency symbol.">
+  <InputGroup start={<span className="hw-riyal" aria-hidden="true">⃁</span>} end="per month">
     <input className="hw-input" id="basic-amount" name="amount" inputMode="decimal" aria-describedby="basic-amount-hint" />
   </InputGroup>
 </Field>
 ```
 
 ```vue live example=basic
-<Field control-id="basic-amount" label="Amount" hint="Enter the amount without a currency symbol." v-slot="field">
+<Field control-id="basic-amount" label="Amount in Saudi riyals" hint="Enter the amount without a currency symbol." v-slot="field">
   <InputGroup>
-    <template #prefix>SAR</template>
+    <template #prefix><span class="hw-riyal" aria-hidden="true">⃁</span></template>
     <input class="hw-input" :id="field.id" name="amount" inputmode="decimal" :aria-describedby="field.describedby" />
     <template #suffix>per month</template>
   </InputGroup>
@@ -37,7 +37,7 @@ The label and the hint are written by the field around the group, and the label 
 ```
 
 ```ts live example=basic framework=angular
-template: `<hw-field #f controlId="basic-amount" label="Amount" hint="Enter the amount without a currency symbol."><hw-input-group><ng-container hwPrefix>SAR</ng-container><input class="hw-input" [id]="f.controlId" name="amount" inputmode="decimal" [attr.aria-describedby]="f.descriptionIds"><ng-container hwSuffix>per month</ng-container></hw-input-group></hw-field>`
+template: `<hw-field #f controlId="basic-amount" label="Amount in Saudi riyals" hint="Enter the amount without a currency symbol."><hw-input-group><ng-container hwPrefix><span class="hw-riyal" aria-hidden="true">⃁</span></ng-container><input class="hw-input" [id]="f.controlId" name="amount" inputmode="decimal" [attr.aria-describedby]="f.descriptionIds"><ng-container hwSuffix>per month</ng-container></hw-input-group></hw-field>`
 ```
 
 ## Variants and states
@@ -48,33 +48,33 @@ The size of the row is the size of its control: `data-size` with the value `sm` 
 
 ```html live example=small differences=input-group-adapter-attributes
 <div class="hw-field">
-  <label class="hw-label" for="small-fee" id="small-fee-label">Fee per copy</label>
+  <label class="hw-label" for="small-fee" id="small-fee-label">Fee per copy in Saudi riyals</label>
   <div class="hw-input-group">
-    <span class="hw-input-addon">SAR</span>
+    <span class="hw-input-addon"><span class="hw-riyal" aria-hidden="true">⃁</span></span>
     <input class="hw-input" id="small-fee" name="fee" inputmode="decimal" data-size="sm">
   </div>
 </div>
 ```
 
 ```tsx live example=small
-<Field controlId="small-fee" label="Fee per copy">
-  <InputGroup start="SAR">
+<Field controlId="small-fee" label="Fee per copy in Saudi riyals">
+  <InputGroup start={<span className="hw-riyal" aria-hidden="true">⃁</span>}>
     <input className="hw-input" id="small-fee" name="fee" inputMode="decimal" data-size="sm" />
   </InputGroup>
 </Field>
 ```
 
 ```vue live example=small
-<Field control-id="small-fee" label="Fee per copy" v-slot="field">
+<Field control-id="small-fee" label="Fee per copy in Saudi riyals" v-slot="field">
   <InputGroup>
-    <template #prefix>SAR</template>
+    <template #prefix><span class="hw-riyal" aria-hidden="true">⃁</span></template>
     <input class="hw-input" :id="field.id" name="fee" inputmode="decimal" data-size="sm" />
   </InputGroup>
 </Field>
 ```
 
 ```ts live example=small framework=angular
-template: `<hw-field #f controlId="small-fee" label="Fee per copy"><hw-input-group><ng-container hwPrefix>SAR</ng-container><input class="hw-input" [id]="f.controlId" name="fee" inputmode="decimal" data-size="sm"></hw-input-group></hw-field>`
+template: `<hw-field #f controlId="small-fee" label="Fee per copy in Saudi riyals"><hw-input-group><ng-container hwPrefix><span class="hw-riyal" aria-hidden="true">⃁</span></ng-container><input class="hw-input" [id]="f.controlId" name="fee" inputmode="decimal" data-size="sm"></hw-input-group></hw-field>`
 ```
 
 ## API

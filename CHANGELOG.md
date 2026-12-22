@@ -12,6 +12,31 @@ APIs in a minor release; read the notes before upgrading.
   `.hw-dialog-body` that directly follows the drawer header now opens with
   `--hw-space-6`, the space the header leaves above its rule, on every side.
   Plain dialogs and the Navigation Drawer keep their spacing.
+- SiteVerification takes up to two secondary elements beside the stamp, such
+  as a share link or a link to accessibility tools (Platforms Code checklist
+  row 46): the React `actions` prop, the Vue `actions` slot, Angular content
+  marked `hwVerificationActions`, or `div.hw-verification-actions` after
+  `details` in HTML. They stay visible while the disclosure is closed.
+- Feedback can offer specific reasons for each answer, as the Platforms Code
+  template guidance describes: `yesReasons` and `noReasons` (lists of
+  `{value, label}`) with the legend `reasonsLabel`, or authored fieldsets
+  marked `data-hw-feedback-reasons` in HTML. While either list is given,
+  `FeedbackValue` carries `reasons`, the checked values in list order, emptied
+  when the answer changes. Core adds `toggleFeedbackReason`; the vanilla
+  controller adds `setReasons`.
+- The Saudi riyal sign (U+20C1) is native to the packages. `--hw-font-sans`
+  and `--hw-font-mono` name the bundled HawiyahRiyal face first, so the
+  character renders in any Hawiyah text, not only inside `.hw-riyal`; the face
+  serves every weight. `@hawiyah/styles/assets/saudi-riyal.svg` draws the same
+  outline for places that cannot hold text, and `.hw-icon[data-icon="saudi-riyal"]`
+  shows it as an icon. Core adds `SAUDI_RIYAL_SIGN`, `formatRiyal` and
+  `formatRiyalToParts`, which keep Intl's SAR formatting with Latin digits and
+  replace only the currency label. The InputGroup examples show the sign. See
+  [Saudi riyal display](docs/saudi-riyal.md).
+- `pnpm release:packages` can publish the verified tarballs to a second
+  registry, such as a private mirror: `--registry <url>` with `--token-env
+  <NAME>`, the environment variable that holds that registry's token. The
+  [publication guide](docs/publication.md#publishing-a-release) describes it.
 
 ## 0.3.0 — 2026-11-18
 

@@ -57,7 +57,8 @@ describe('opt-in fonts stylesheet',()=>{
     const tokens=JSON.parse(readFileSync(`${root}../tokens/tokens.json`,'utf8'));
     for(const mono of [tokens.foundation.font.mono.$value,tokens.themeFoundations.hawiyah.font.mono.$value]) {
       const families=mono.split(',').map((family:string)=>family.trim().replaceAll('"',''));
-      expect(families.slice(0,2)).toEqual(['IBM Plex Mono','Hawiyah Code Arabic']);
+      // The riyal face holds U+20C1 alone, so it comes first without changing any other character.
+      expect(families.slice(0,3)).toEqual(['HawiyahRiyal','IBM Plex Mono','Hawiyah Code Arabic']);
       expect(families.at(-1)).toBe('monospace');
       expect(families).not.toContain('IBM Plex Sans Arabic');
     }

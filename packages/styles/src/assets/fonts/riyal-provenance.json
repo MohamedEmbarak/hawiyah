@@ -43,5 +43,30 @@
     "nonEmptyContours": 2,
     "glyphCoordinatesAndAdvanceUnchanged": true,
     "notAnOfficialSvgExport": true
-  }
+  },
+  "derivatives": [
+    {
+      "file": "saudi-riyal.svg",
+      "path": "assets/saudi-riyal.svg",
+      "sha256": "b6ee4395752d93c9961028ada6e8e71305e25ae16ec0b872e4dcf4c102515449",
+      "bytes": 745,
+      "from": "riyal.woff2, glyph uni20C1",
+      "license": "SIL Open Font License 1.1, as for the font it is drawn from",
+      "modifications": [
+        "The two contours of uni20C1 are written as one SVG path; no point is added, moved or redrawn.",
+        "The outline is scaled uniformly and centred in a 24-unit square, filling 20 units of its taller side, and its y axis is turned from font units (up) to SVG units (down). Coordinates are rounded to three decimals.",
+        "fill=\"currentColor\": the symbol takes the text colour inline, and works as a CSS mask."
+      ],
+      "tools": {
+        "fontTools": "4.59.2",
+        "Brotli": "1.1.0"
+      },
+      "reproduction": {
+        "prerequisites": "Install fonttools==4.59.2 and Brotli==1.1.0. Save the Python script below as riyal-svg.py.",
+        "command": "python riyal-svg.py riyal.woff2 saudi-riyal.svg",
+        "pythonScript": "from fontTools.ttLib import TTFont\nfrom fontTools.pens.boundsPen import BoundsPen\nfrom fontTools.pens.svgPathPen import SVGPathPen\nfrom fontTools.pens.transformPen import TransformPen\nimport sys\n\nfont = TTFont(sys.argv[1])\nglyphs = font.getGlyphSet()\nglyph = glyphs[font.getBestCmap()[0x20C1]]\nbounds = BoundsPen(glyphs)\nglyph.draw(bounds)\nx0, y0, x1, y1 = bounds.bounds\n# A 24-unit square like the icon set: the outline fills 20 units of its taller side, centred,\n# with the y axis turned from font units (up) to SVG units (down). Outline points are not changed.\nscale = 20 / max(x1 - x0, y1 - y0)\ndx = (24 - (x1 - x0) * scale) / 2 - x0 * scale\ndy = (24 - (y1 - y0) * scale) / 2 + y1 * scale\npen = SVGPathPen(glyphs, ntos=lambda v: (\"%.3f\" % v).rstrip(\"0\").rstrip(\".\"))\nglyph.draw(TransformPen(pen, (scale, 0, 0, -scale, dx, dy)))\nsvg = '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"%s\"/></svg>\\n' % pen.getCommands()\nopen(sys.argv[2], \"w\", encoding=\"utf-8\", newline=\"\\n\").write(svg)\n"
+      },
+      "notAnOfficialSvgExport": true
+    }
+  ]
 }

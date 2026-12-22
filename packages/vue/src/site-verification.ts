@@ -11,7 +11,9 @@ export const SiteVerification=defineComponent({
     return ()=>{
       const expanded=props.open ?? localOpen.value,text=(name:'label'|'detailsLabel'|'domainLabel'|'domainDescription'|'httpsLabel'|'httpsDescription'|'registrationLabel'|'externalLabel',when?:string)=>needText('SiteVerification',name,props[name],when),label=text('label');
       const check=(name:string,title:string|undefined,value:string|undefined,description:string|undefined)=>h('section',{},[icon(name),h('div',{},[h('h2',{},value?[title,' ',h('bdi',{},value)]:title),h('p',{},description)])]);
-      return h('aside',mergeProps(attrs,{class:'hw-site-verification','aria-label':attrs['aria-label'] ?? label}),h('details',{
+      // The actions slot holds secondary elements beside the stamp, at most two (a share link, a link to accessibility tools):
+      // they follow the disclosure and stay visible while it is closed. The region is rendered only when the slot is given.
+      return h('aside',mergeProps(attrs,{class:'hw-site-verification','aria-label':attrs['aria-label'] ?? label}),[h('details',{
         open:expanded,onToggle:(event:Event)=>{const next=(event.currentTarget as HTMLDetailsElement).open;if(next!==expanded){localOpen.value=next;emit('update:open',next);}},
       },[
         h('summary',{onClick:(event:MouseEvent)=>{if(props.open!==undefined){event.preventDefault();emit('update:open',!props.open);}}},[slots.mark && h('span',{class:'hw-verification-mark'},slots.mark()),h('span',{},label),h('span',{class:'hw-verification-toggle'},[text('detailsLabel'),icon('arrow-down-01')])]),
@@ -22,7 +24,7 @@ export const SiteVerification=defineComponent({
           ]),
           props.registrationHref && h('p',{class:'hw-verification-registration'},h('a',{href:props.registrationHref,target:props.registrationExternal?'_blank':undefined,rel:props.registrationExternal?'noopener noreferrer':undefined},[text('registrationLabel','registrationHref is set'),props.registrationNumber && [' ',h('bdi',{},props.registrationNumber)],props.registrationExternal && text('externalLabel','registrationHref is set and registrationExternal is on') && h('span',{class:'hw-sr-only'},' '+props.externalLabel)])),slots.default?.(),
         ]),
-      ]));
+      ]),slots.actions && h('div',{class:'hw-verification-actions'},slots.actions())]);
     };
   },
 });

@@ -168,7 +168,7 @@ The package also exports the data it generates from: tokens and tokenNames for t
 
 ## Typography and fonts
 
-The tokens name two font stacks. `--hw-font-sans` starts with IBM Plex Sans Arabic and continues with IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma and Arial. `--hw-font-mono` starts with IBM Plex Mono, continues with a family named Hawiyah Code Arabic and then with SFMono-Regular and Consolas. The type scale runs from `--hw-text-xs` at 0.75rem to `--hw-text-7xl` at 4.5rem, with `--hw-text-md` at 1rem, and the weights are `--hw-weight-regular` (400), `--hw-weight-medium` (500), `--hw-weight-semibold` (600) and `--hw-weight-bold` (700).
+The tokens name two font stacks. `--hw-font-sans` starts with IBM Plex Sans Arabic and continues with IBM Plex Sans, Noto Sans Arabic, Segoe UI, Tahoma and Arial. `--hw-font-mono` starts with IBM Plex Mono, continues with a family named Hawiyah Code Arabic and then with SFMono-Regular and Consolas. Both stacks name HawiyahRiyal first: it holds the Saudi riyal sign (U+20C1) and nothing else, so the sign renders in any Hawiyah text while letters and digits keep their fonts. The type scale runs from `--hw-text-xs` at 0.75rem to `--hw-text-7xl` at 4.5rem, with `--hw-text-md` at 1rem, and the weights are `--hw-weight-regular` (400), `--hw-weight-medium` (500), `--hw-weight-semibold` (600) and `--hw-weight-bold` (700).
 
 The stylesheet fetches no text font. Loading fonts is a choice of the application, and the file `@hawiyah/styles/fonts.css` is the opt-in way to do it. It is never part of styles.css.
 

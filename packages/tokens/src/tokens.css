@@ -1,8 +1,8 @@
 /* Generated from tokens.json. Run pnpm --filter @hawiyah/tokens generate. */
 :where(:root) {
   color-scheme: light;
-  --hw-font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
-  --hw-font-mono: "IBM Plex Mono", "Hawiyah Code Arabic", "SFMono-Regular", Consolas, monospace;
+  --hw-font-sans: "HawiyahRiyal", "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --hw-font-mono: "HawiyahRiyal", "IBM Plex Mono", "Hawiyah Code Arabic", "SFMono-Regular", Consolas, monospace;
   --hw-text-xs: 0.75rem;
   --hw-text-sm: 0.875rem;
   --hw-text-md: 1rem;
@@ -482,8 +482,8 @@
 }
 
 :where([data-hw-theme="hawiyah"]) {
-  --hw-font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
-  --hw-font-mono: "IBM Plex Mono", "Hawiyah Code Arabic", "SFMono-Regular", Consolas, monospace;
+  --hw-font-sans: "HawiyahRiyal", "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --hw-font-mono: "HawiyahRiyal", "IBM Plex Mono", "Hawiyah Code Arabic", "SFMono-Regular", Consolas, monospace;
   --hw-text-xs: 0.75rem;
   --hw-text-sm: 0.875rem;
   --hw-text-md: 1rem;
@@ -824,8 +824,8 @@
 }
 
 :where([data-hw-theme="dga"], [data-hw-theme="custom"]) {
-  --hw-font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
-  --hw-font-mono: "IBM Plex Mono", "Hawiyah Code Arabic", "SFMono-Regular", Consolas, monospace;
+  --hw-font-sans: "HawiyahRiyal", "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --hw-font-mono: "HawiyahRiyal", "IBM Plex Mono", "Hawiyah Code Arabic", "SFMono-Regular", Consolas, monospace;
   --hw-text-xs: 0.75rem;
   --hw-text-sm: 0.875rem;
   --hw-text-md: 1rem;

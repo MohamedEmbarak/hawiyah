@@ -4,8 +4,8 @@ import { Button, Textarea } from "./forms.js";
 import { Badge, Card } from "./display.js";
 import { Link } from "./content.js";
 import type { DescriptionItem } from "./content.js";
-import { getFragmentHref, getPortalBranchSummary, prepareRemovalFocus } from "@hawiyah/core";
-import type { ConsentChoice, FeedbackValue } from "@hawiyah/core";
+import { getFragmentHref, getPortalBranchSummary, prepareRemovalFocus, toggleFeedbackReason } from "@hawiyah/core";
+import type { ConsentChoice, FeedbackValue, Option } from "@hawiyah/core";
 import { listener, listens, needText, optionalText, rootLabel, useBrandName, useFragmentLinks, useValue } from "./shared.js";
 
 /** Service facts as a stacked description list; written inline so the markup does not follow DescriptionList's default variant. */
@@ -251,6 +251,11 @@ export const Feedback = defineComponent({
     commentLabel: { type: String, required: true },
     submitLabel: { type: String, required: true },
     successMessage: { type: String, required: true },
+    // Optional reasons offered after each answer, as checkboxes before the comment field; while either list is given the
+    // value carries `reasons`. reasonsLabel, the legend, is required while the current answer has reasons.
+    yesReasons: Array as PropType<readonly Option[]>,
+    noReasons: Array as PropType<readonly Option[]>,
+    reasonsLabel: String,
     disabled: Boolean,
   },
   emits: {
@@ -271,13 +276,16 @@ export const Feedback = defineComponent({
       const question = named ? optionalText(props.label) : needText("Feedback", "label", props.label);
       const copy = { yes: needText("Feedback", "yesLabel", props.yesLabel), no: needText("Feedback", "noLabel", props.noLabel), comment: needText("Feedback", "commentLabel", props.commentLabel), submit: needText("Feedback", "submitLabel", props.submitLabel), success: needText("Feedback", "successMessage", props.successMessage) };
       const current = model.value.value;
+      // Reasons belong to one answer: choosing the other empties them.
+      const offersReasons = !!(props.yesReasons?.length || props.noReasons?.length), reasons = current.helpful === null ? undefined : (current.helpful ? props.yesReasons : props.noReasons);
+      const reasonsLegend = reasons?.length ? needText("Feedback", "reasonsLabel", props.reasonsLabel, "the current answer has reasons") : undefined;
       const choice = (helpful: boolean) => h(
         Button,
         {
           variant: "secondary",
           disabled: props.disabled,
           "aria-pressed": current.helpful === helpful,
-          onClick: () => { if (props.disabled || model.value.value.helpful === helpful) return; change({ ...model.value.value, helpful }); },
+          onClick: () => { if (props.disabled || model.value.value.helpful === helpful) return; change(offersReasons ? { ...model.value.value, helpful, reasons: [] } : { ...model.value.value, helpful }); },
         },
         () => [h('span', { class: 'hw-icon hw-feedback-icon', 'data-icon': helpful ? 'thumbs-up' : 'thumbs-down', 'aria-hidden': 'true' }), h('span', { class: 'hw-feedback-label' }, helpful ? copy.yes : copy.no)],
       );
@@ -289,6 +297,16 @@ export const Feedback = defineComponent({
           h("div", { class: "hw-feedback-actions" }, [choice(true), choice(false)]),
           current.helpful !== null &&
             h("div", { class: "hw-feedback-comment" }, [
+              reasons?.length ? h("fieldset", { class: "hw-field hw-feedback-reasons", disabled: props.disabled }, [
+                reasonsLegend && h("legend", { class: "hw-label" }, reasonsLegend),
+                ...reasons.map((option) => h("label", { class: "hw-choice", key: option.value }, [
+                  h("input", {
+                    class: "hw-checkbox", type: "checkbox", value: option.value, checked: !!current.reasons?.includes(option.value), disabled: option.disabled,
+                    onChange: (event: Event) => { if (!props.disabled) change({ ...model.value.value, reasons: toggleFeedbackReason(reasons, model.value.value.reasons, option.value, (event.currentTarget as HTMLInputElement).checked) }); },
+                  }),
+                  option.label,
+                ])),
+              ]) : null,
               h(Textarea, {
                 label: copy.comment,
                 modelValue: current.comment,

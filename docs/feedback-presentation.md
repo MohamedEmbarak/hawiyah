@@ -25,6 +25,15 @@ submit. The value is `{helpful: boolean | null, comment: string}` (core
 `[data-hw-feedback-comment]` block is left out. Nothing is sent anywhere; the
 application stores or transmits the answer.
 
+The Platforms Code template guidance describes feedback as Yes/No with optional
+specific reasons. `yesReasons` and `noReasons`, lists of `{value, label}`, show
+the reasons of the chosen answer as checkboxes in a `fieldset.hw-feedback-reasons`
+before the comment field, named by its legend `reasonsLabel` (required while the
+answer has reasons). While either list is given the value carries
+`reasons: string[]`, the checked values in list order; choosing the other answer
+empties it. In vanilla the reasons are authored fieldsets marked
+`data-hw-feedback-reasons="yes"` and `"no"` inside the comment step.
+
 These presentation options implement user-requested variants, not a claim of
 official certification. Thumbs are unchanged MIT Hugeicons assets from the
 existing pinned upstream revision. The supplied DGA icon library establishes

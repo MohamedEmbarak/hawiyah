@@ -1,10 +1,14 @@
 /* U+20C1 only: the application's normal Arabic/Latin font remains unchanged.
-   Source, license and reproducible subset steps accompany the font asset. */
+   Source, license and reproducible subset steps accompany the font asset.
+   --hw-font-sans and --hw-font-mono name this family first, so the character
+   renders wherever Hawiyah sets text; the browser downloads the file only when
+   a page contains U+20C1. One face serves every weight, so bold text never
+   gets a synthesized symbol. */
 @font-face {
   font-family: 'HawiyahRiyal';
   src: url('./assets/fonts/riyal.woff2') format('woff2');
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 900;
   font-display: swap;
   unicode-range: U+20C1;
 }
@@ -30,3 +34,9 @@
   font-size: var(--hw-riyal-input-size, 1.75rem);
   line-height: 1;
 }
+
+/* The same outline as an SVG, drawn from the font's glyph, for places that
+   cannot hold text: an icon slot, or a context without Hawiyah's styles where
+   the file serves as an image (assets/saudi-riyal.svg). It is an .hw-icon:
+   current text colour, icon sizing. Pair it with the currency name. */
+.hw-icon[data-icon='saudi-riyal'] { --hw-icon-image: url('./assets/saudi-riyal.svg'); }
