@@ -1,14 +1,15 @@
 import { observeFieldValue, observeFormReset } from '@hawiyah/core';
 import type { Option } from '@hawiyah/core';
-import { createCleanup, createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, observeFailedSubmission, requireText, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
+import { createCleanup, createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, observeFailedSubmission, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
 import type { ComboboxEvent } from '@hawiyah/core/internal';
-import { emit, ensureId, eventElement, keywords, nativeChange, remember, rememberValidity, required, templated, text, validityMessage } from './dom.js';
+import { emit, ensureId, eventElement, keywords, nativeChange, remember, rememberValidity, required, requireText, templated, text, validityMessage } from './dom.js';
+import { bindSettings } from './provider.js';
 
 export interface ComboboxOptions {
   value?: string;
   onValueChange?: (value: string) => void;
   /** Live-region announcement of the number of matches (data-hw-results-message="{count} …"). Required. */
-  getResultsMessage?: (count: number) => string;
+  getResultsMessage?: string | ((count: number) => string);
   /** Custom validity message while a required combobox has no selected option (data-hw-required-message). Required when the input is required. */
   requiredMessage?: string;
   /** Called with the new open state whenever the popup opens or closes (also as hw:change detail {open}). */
@@ -96,8 +97,9 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
   if (!state.value && originalInputValue && options.value === undefined) state = { ...state, query: originalInputValue };
   let composing = false;
   const refreshDisabled = () => nodes.forEach((node, index) => { items[index]!.disabled = isDisabled(node); });
+  bindSettings(scope, root, 'Combobox', () => render(!!status!.textContent));
   const resultsMessage = templated(root, 'getResultsMessage', options.getResultsMessage, (count: number) => ({ count }));
-  requireText('Combobox', 'getResultsMessage', options.getResultsMessage ?? root.getAttribute('data-hw-results-message'));
+  requireText('Combobox', 'getResultsMessage', text(root, 'getResultsMessage', options.getResultsMessage));
   if (input.required) requireText('Combobox', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set');
   const render = (announce = false) => {
     const visible = getComboboxOptions(state, items);

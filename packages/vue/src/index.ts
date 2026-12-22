@@ -96,3 +96,6 @@ export { RadioGroup } from './native-attributes.js';
 export { CheckboxGroup } from './native-attributes.js';
 export { ErrorSummary } from './native-attributes.js';
 export type { ErrorSummaryItem } from '@hawiyah/core';
+export { HawiyahProvider, createHawiyah } from './provider.js';
+export type { HawiyahOptions } from './provider.js';
+export type { HawiyahCommonTexts, HawiyahSettings, HawiyahTexts } from '@hawiyah/core';

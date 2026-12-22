@@ -140,9 +140,12 @@ The [versioning policy](../../docs/versioning.md) says what may change. The entr
 
 ## Vanilla
 
-`enhance(root?: ParentNode): () => void` initializes descendants (and the root,
-if it matches) with supported `data-hw` hooks, including tabs, dialog, combobox,
-tooltip and pagination. [The expansion contract](../vanilla/EXPANSION-API.md) lists
+`enhance(root?: ParentNode, options?: EnhanceOptions): () => void` initializes
+descendants (and the root, if it matches) with supported `data-hw` hooks, including
+tabs, dialog, combobox, tooltip and pagination. `options` are `HawiyahSettings`: the
+texts, the language and the calendar that the controllers in the root share (see
+[Application text](#application-text)). A second call with other values updates the
+controllers in place. [The expansion contract](../vanilla/EXPANSION-API.md) lists
 the additional control, calendar, disclosure and content hooks. Repeated
 enhancement shares existing controllers; each cleanup releases its registration.
 Only the last release destroys the controller. Direct controllers must be
@@ -465,6 +468,27 @@ production bundle is silent in the browser; where nothing replaced it and `proce
 does not exist (a page without a bundler) the build counts as development, and such
 a page can set `globalThis.__HAWIYAH_DEV__` to `true` or `false`.
 
+`HawiyahSettings` is what the provider of an adapter takes: `texts`, `locale` (one BCP
+47 tag) and `calendar` (`CalendarSystem`), all optional and without a default.
+`HawiyahTexts` is `HawiyahCommonTexts` with exceptions by component:
+
+```ts
+const texts: HawiyahTexts = {
+  closeLabel: 'Close',
+  getPageLabel: 'Page {page}',
+  components: { Dialog: { closeLabel: 'Close window' } },
+};
+```
+
+`HawiyahCommonTexts` has one key for each text that means the same in every
+component, named as the input at the component, and its comment says what the text is
+for and which values it has. A `get…` text is a string with the names of its values in
+braces or a function that receives those values in the order of the comment, as plain
+strings and numbers. The text at the component comes first, then the one for the
+component (named as React and Vue export it, in every adapter), then the common one;
+an empty string counts as not given. A name in braces that the text does not have
+stays as written and is reported once in development.
+
 `resetTextWarnings()` clears the once-only memory, for tests. `SiteVerificationLabels` is
 the shape of the texts of SiteVerification; every label is required.
 
@@ -525,7 +549,9 @@ import from it. The comment of each function in `src/` is its reference.
   (`createComboboxState`, `transitionCombobox`, `getComboboxOptions`,
   `getComboboxCommitOption`).
 - Text: `requireText`, `hasText`, `formatTextTemplate`, `warnInDevelopment`,
-  `checkLabelInName`, `checkDistinctName`, `normalizeHeadingLevel`.
+  `checkLabelInName`, `checkDistinctName`, `normalizeHeadingLevel`; `needText` and
+  `findText` (the text of a component, else that of the provider), `fillText` and
+  `inheritSettings` (a provider inside another).
 - Forms: `observeFailedSubmission`, `setOwnValidity` (keeps a custom validity of the
   application), `observeReadonlyChoice`, `setCheckboxGroupValidity`,
   `rewriteInputText`, `stepNumberInput`, `isNumberStepLimit`, `clampRange`,

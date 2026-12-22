@@ -9,7 +9,7 @@ import { HwLayout } from './layout';
 export class HwAppShellComponent extends HwLayout {
   @Input() mainId = 'main-content';
   /** Visible text of the skip link, which is always rendered. */
-  @Input({required: true}) skipLabel = '';
+  @Input() skipLabel = '';
   @Input() side: 'start' | 'end' = 'start';
   protected readonly texts = new HwTexts('hw-app-shell');
   constructor() { super(); bindAngularFragmentLinks(':scope > a.hw-skip-link'); }

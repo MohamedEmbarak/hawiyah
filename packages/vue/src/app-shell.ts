@@ -10,7 +10,7 @@ export const AppShell = defineComponent({
   props: {
     ...layoutProps,
     mainId: String,
-    skipLabel: { type: String, required: true },
+    skipLabel: String,
   },
   setup(props, { attrs, slots }) {
     const defaultMainId = `hw-shell-${useId()}-main`;

@@ -1,6 +1,7 @@
 import { getDirection } from '@hawiyah/core';
 import { createCleanup, getNextEnabledIndex, isDisabled, observeTabOverflow } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, remember, required, text, writeOptional, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 
 export interface TabsOptions {
   value?: string;
@@ -64,9 +65,13 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
   if (selected < 0) selected = tabs.findIndex(tab => !isDisabled(tab));
   const blocked = () => isDisabled(root) || tabs.every(isDisabled);
   const firstVisible = () => tabs.findIndex((tab, index) => !hidden.has(index) && !isDisabled(tab));
-  const render = (focusIndex = selected) => {
+  const nameOverflow = () => {
     const overflowLabel = text(root, 'overflowLabel', options.overflowLabel);
     if (overflowMode() === 'menu') writeText(summary, 'aria-label', 'Tabs', 'overflowLabel', overflowLabel, "overflow is 'menu'"); else writeOptional(summary, 'aria-label', overflowLabel);
+  };
+  bindSettings(scope, root, 'Tabs', nameOverflow);
+  const render = (focusIndex = selected) => {
+    nameOverflow();
     if (selected < 0 || isDisabled(tabs[selected]!)) selected = tabs.findIndex(tab => !isDisabled(tab));
     if (hidden.has(focusIndex) || focusIndex < 0 || isDisabled(tabs[focusIndex]!)) focusIndex = firstVisible();
     bar.dataset.hwOverflow = overflowMode(); list.dataset.hwOverflow = overflowMode();

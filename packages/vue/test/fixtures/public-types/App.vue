@@ -1,7 +1,7 @@
 <!-- Checked by public-types.test.ts with vue-tsc and strict templates. No test renders it. -->
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Accordion, Calendar, CheckboxGroup, Combobox, Dialog, Drawer, FileDropzone, FileUpload, Menu, MultiSelect, NavigationDrawer, Popover, RangeSlider, ResultsView, TagInput, TextField, ToggleGroup, TreeView } from '@hawiyah/vue';
+import { Accordion, Calendar, CheckboxGroup, Combobox, Dialog, Drawer, FileDropzone, FileUpload, HawiyahProvider, Menu, MultiSelect, NavigationDrawer, Popover, Pagination, RangeSlider, ResultsView, TagInput, TextField, ToggleGroup, TreeView } from '@hawiyah/vue';
 
 const given: readonly string[] = ['a'], options = [{ value: 'a', label: 'A' }], text = (value: unknown) => String(value);
 const values = ref<string[]>([]), value = ref('a'), either = ref<string | string[]>([]), several = ref(false), files = ref<File[]>([]), pair = ref<[number, number]>([0, 1]);
@@ -30,4 +30,8 @@ defineExpose({ use });
   <RangeSlider label="Fee" lower-label="From" upper-label="To" :model-value="[0, 1] as const" @update:model-value="pair = $event" />
   <FileUpload label="Files" @update:files="files = $event" />
   <FileDropzone label="Files" drop-label="Drop" @update:files="files = $event" @reject="files = $event" />
+  <HawiyahProvider :texts="{ closeLabel: 'Close', getPageLabel: 'Page {page}', getGapLabel: (start, end) => `${start.toFixed()} to ${end.toFixed()}`, components: { Dialog: { closeLabel: 'Close window' } } }" locale="en-GB" calendar="islamic-umalqura">
+    <Dialog title="Terms" />
+    <Pagination label="Results" :total-pages="9" get-page-label="Go to page {page}" />
+  </HawiyahProvider>
 </template>

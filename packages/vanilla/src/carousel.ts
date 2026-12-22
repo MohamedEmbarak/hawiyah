@@ -1,12 +1,13 @@
-import { createCleanup, isDisabled, requireText } from '@hawiyah/core/internal';
-import { emit, nameRoot, remember, templated, text, writeOptional, writeText, ownItems, buttonType, blocked, watchDisabled } from './dom.js';
+import { createCleanup, isDisabled } from '@hawiyah/core/internal';
+import { emit, nameRoot, remember, requireText, templated, text, writeOptional, writeText, ownItems, buttonType, blocked, watchDisabled } from './dom.js';
+import { bindSettings } from './provider.js';
 
 export interface CarouselOptions {
   index?: number; loop?: boolean; onIndexChange?: (index: number) => void;
   /** Accessible name of the root, unless the markup names it (data-hw-label). */
   label?: string;
   /** Name of each slide and indicator, and the live status text; position is one-based (data-hw-slide-label="{position} / {total}"). Required. */
-  getSlideLabel?: (position: number, total: number) => string;
+  getSlideLabel?: string | ((position: number, total: number) => string);
   /** Status text when there are no slides (data-hw-empty-label). Required. */
   emptyLabel?: string;
   /** Optional aria-roledescription of the root and of each slide; nothing is rendered without them. */
@@ -21,7 +22,7 @@ export function createCarousel(root: HTMLElement, options: CarouselOptions = {})
   const track = ownItems<HTMLElement>(root, '[data-hw-carousel-track], .hw-carousel-track')[0];
   const dots = ownItems<HTMLButtonElement>(root, '[data-hw-carousel-dot]');
   const dotIndexes = dots.map((dot, position) => Number(dot.dataset.hwCarouselDot || position));
-  const scope = createCleanup(); const initialText = status?.textContent;
+  const scope = createCleanup(); const initialText = status?.textContent; bindSettings(scope, root, 'Carousel', () => render());
   const previousDisabled = !!previous && isDisabled(previous), nextDisabled = !!next && isDisabled(next);
   const dotDisabled = dots.map(isDisabled), loop = options.loop ?? root.dataset.hwLoop === 'true';
   remember(scope, root, ['role', 'aria-roledescription', 'aria-label']);
@@ -38,7 +39,7 @@ export function createCarousel(root: HTMLElement, options: CarouselOptions = {})
   const slideLabel=templated(root,'getSlideLabel',options.getSlideLabel,(position:number,total:number)=>({position,total}));
   const label=(position:number)=>slideLabel(position+1,slides.length);
   const authored=new Set([...slides,...dots].filter(node=>node.hasAttribute('aria-label')));
-  requireText('Carousel','getSlideLabel',options.getSlideLabel??root.getAttribute('data-hw-slide-label'));requireText('Carousel','emptyLabel',text(root,'emptyLabel',options.emptyLabel));
+  requireText('Carousel','getSlideLabel',text(root,'getSlideLabel',options.getSlideLabel));requireText('Carousel','emptyLabel',text(root,'emptyLabel',options.emptyLabel));
   // At a bound the arrow stays focusable: aria-disabled only; the native attribute is for unavailability the reader did not cause.
   const disable=(button:HTMLElement|null,unavailable:boolean,bound=false)=>{if(!button)return;if(button.tagName==='BUTTON')(button as HTMLButtonElement).disabled=unavailable;button.setAttribute('aria-disabled',String(unavailable||bound));};
   const render=()=>{

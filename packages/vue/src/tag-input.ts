@@ -4,7 +4,7 @@ import { prepareRemovalFocus } from "@hawiyah/core";
 import { isDisabled, setOwnValidity } from "@hawiyah/core/internal";
 import { decorate } from "./field.js";
 import { Icon } from "./icon.js";
-import { textOf, useFailedSubmission, useField, useFormReset, useValue, validity } from "./shared.js";
+import { textOf, useFailedSubmission, useField, useFormReset, useSettings, useValue, validity } from "./shared.js";
 import { arrayProps } from "./value-props.js";
 
 export const TagInput = defineComponent({
@@ -13,7 +13,7 @@ export const TagInput = defineComponent({
   props: {
     ...arrayProps,
     requiredMessage: String,
-    getRemoveLabel: { type: Function as PropType<(tag: string) => string>, required: true },
+    getRemoveLabel: [String, Function] as PropType<string | ((tag: string) => string)>,
   },
   emits: { "update:modelValue": (_value: string[]) => true },
   setup(props, { attrs, emit, expose }) {
@@ -37,7 +37,8 @@ export const TagInput = defineComponent({
     });
     // A value of its own: a render for another reason leaves a custom validity of the application in place.
     const missing = computed(() => Boolean(field.controlAttrs.value.required && !model.value.value.length));
-    watchEffect(() => setOwnValidity(element.value, validity("TagInput", "requiredMessage", missing.value, props.requiredMessage, "required is set")), { flush: "post" });
+    const settings = useSettings();
+    watchEffect(() => setOwnValidity(element.value, validity("TagInput", "requiredMessage", missing.value, props.requiredMessage, "required is set", settings)), { flush: "post" });
     expose({ element, focus: () => element.value?.focus() });
     const remove = (value: string) => {
       if (!blocked()) model.set(model.asked().filter((item) => item !== value));

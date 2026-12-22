@@ -4,7 +4,7 @@ import type { ComponentPropsWithRef } from 'react';
 import type { Option } from '@hawiyah/core';
 import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
 import type { ComboboxEvent } from '@hawiyah/core/internal';
-import { cx, Field, isDecorated, text, useControlRef, useFieldControl, useFieldValueRef, validity } from './shared.js';
+import { cx, Field, isDecorated, text, useControlRef, useFieldControl, useFieldValueRef } from './shared.js';
 import type { FieldAppearance, FieldDecoration } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
@@ -21,10 +21,10 @@ interface ComboboxBaseProps extends Omit<ComponentPropsWithRef<'input'>, 'value'
   /** Shown in the list when nothing matches. */
   emptyMessage: string;
   /** Live-region announcement of the number of matches. */
-  getResultsMessage: (count: number) => string;
+  getResultsMessage?: string | ((count: number) => string);
 }
 /** `requiredMessage` is the custom validity message of a required combobox without a selected option. */
-export type ComboboxProps = ComboboxBaseProps & ({ required?: false; requiredMessage?: string } | { required?: boolean; requiredMessage: string });
+export type ComboboxProps = ComboboxBaseProps & { required?: boolean; requiredMessage?: string };
 function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQueryChange, open: controlledOpen, defaultOpen = false, onOpenChange, emptyMessage, getResultsMessage, requiredMessage, className, ref, onKeyDown, onFocus, onBlur, onClick, name, form, disabled, size = 'md', variant = 'outline', ...props }: Omit<ComboboxProps, keyof FieldDecoration>) {
   const copy = { empty: text('Combobox', 'emptyMessage', emptyMessage), results: text('Combobox', 'getResultsMessage', getResultsMessage) };
   const [input, assign] = useControlRef(ref);
@@ -82,8 +82,9 @@ function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQ
   }, [options, selected]);
   // A layout effect: useFieldControl reads the validity in an effect of the same render.
   useLayoutEffect(() => {
-    setOwnValidity(input.current, validity('Combobox', 'requiredMessage', Boolean(field.required && !selected), requiredMessage));
-  }, [field.required, selected, requiredMessage]);
+    // A missing message still blocks submission.
+    setOwnValidity(input.current, field.required && !selected ? requiredText ?? ' ' : '');
+  }, [field.required, selected, requiredText]);
   useFormReset(input, () => {
     const target = defaultValue;
     if (target !== selected) onValueChange?.(target, latestOptions.current.find(option => option.value === target));

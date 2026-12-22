@@ -6,7 +6,7 @@ import type { ChoiceGroupProps } from './choice-group.js';
 
 /** `value` holds the checked values, which onValueChange reports in option order. `required` means at least one;
  * `requiredMessage` is then the custom validity message of a group without a choice. */
-export type CheckboxGroupProps = ChoiceGroupProps & { value?: readonly string[]; defaultValue?: readonly string[]; onValueChange?: (value: string[]) => void } & ({ required?: false; requiredMessage?: string } | { required?: boolean; requiredMessage: string });
+export type CheckboxGroupProps = ChoiceGroupProps & { value?: readonly string[]; defaultValue?: readonly string[]; onValueChange?: (value: string[]) => void; required?: boolean; requiredMessage?: string };
 export function CheckboxGroup({ value, defaultValue = [], onValueChange, requiredMessage, ...props }: CheckboxGroupProps) {
   const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, next => onValueChange?.([...next]));
   // A missing message still blocks submission.

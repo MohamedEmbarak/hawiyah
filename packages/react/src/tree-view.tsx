@@ -8,7 +8,7 @@ import { cx, rootLabel, text, useControllable } from './shared.js';
 import type { RootName } from './shared.js';
 
 export interface TreeNode { id: string; label: ReactNode; disabled?: boolean; children?: readonly TreeNode[] }
-interface TreeViewBaseProps extends Omit<ComponentPropsWithRef<'ul'>, 'onChange' | 'defaultValue'> { items: readonly TreeNode[]; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; expanded?: readonly string[]; defaultExpanded?: readonly string[]; onExpandedChange?: (expanded: string[]) => void; disabled?: boolean; getExpandLabel: (node: TreeNode) => string; getCollapseLabel: (node: TreeNode) => string }
+interface TreeViewBaseProps extends Omit<ComponentPropsWithRef<'ul'>, 'onChange' | 'defaultValue'> { items: readonly TreeNode[]; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; expanded?: readonly string[]; defaultExpanded?: readonly string[]; onExpandedChange?: (expanded: string[]) => void; disabled?: boolean; /** Names of the button before a branch; in a string `{label}` is the text of the node. */ getExpandLabel?: string | ((node: TreeNode) => string); getCollapseLabel?: string | ((node: TreeNode) => string) }
 /** Named by `label`, or by an aria-label / aria-labelledby prop. */
 export type TreeViewProps = TreeViewBaseProps & RootName;
 export function TreeView({ items, label, value, getExpandLabel, getCollapseLabel, defaultValue = '', onValueChange, expanded, defaultExpanded = [], onExpandedChange, disabled, className, ...props }: TreeViewProps) {

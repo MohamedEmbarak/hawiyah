@@ -13,7 +13,7 @@ export interface PortalFooterBaseProps extends ComponentPropsWithRef<'footer'> {
   brand?: ReactNode; brandLabel?: string; description?: ReactNode; copyright?: ReactNode;
   groups?: readonly PortalFooterGroup[]; partners?: ReactNode;
   /** Screen-reader text added to links marked external. */
-  externalLabel: string;
+  externalLabel?: string;
   /** Level of the headings of the link lists and of the support section, 1 to 6 (default 2). */
   headingLevel?: HeadingLevel;
 }

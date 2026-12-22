@@ -10,7 +10,7 @@ import { cx, text, useControllable } from './shared.js';
 import type { FieldName } from './shared.js';
 export type { FeedbackValue } from '@hawiyah/core';
 
-interface FeedbackBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue'> { value?: FeedbackValue; defaultValue?: FeedbackValue; onValueChange?: (value: FeedbackValue) => void; onFeedback?: (value: FeedbackValue) => void; yesLabel: string; noLabel: string; commentLabel: string; submitLabel: string; successMessage: ReactNode; disabled?: boolean; choiceVariant?: 'text' | 'icon' | 'icon-text';
+interface FeedbackBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue'> { value?: FeedbackValue; defaultValue?: FeedbackValue; onValueChange?: (value: FeedbackValue) => void; onFeedback?: (value: FeedbackValue) => void; yesLabel?: string; noLabel?: string; commentLabel?: string; submitLabel?: string; successMessage: ReactNode; disabled?: boolean; choiceVariant?: 'text' | 'icon' | 'icon-text';
   /** Optional reasons offered after each answer, as checkboxes before the comment field. While either list is given the value carries `reasons`. */
   yesReasons?: readonly Option[]; noReasons?: readonly Option[];
   /** Legend of the reasons; required while the current answer has reasons. */

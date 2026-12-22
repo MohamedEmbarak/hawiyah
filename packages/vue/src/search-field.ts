@@ -3,13 +3,13 @@ import type {PropType} from 'vue';
 import {getSearchSuggestions, isDisabled, requestSearchDialogClose} from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import { decorate } from './field.js';
-import {appearanceProps, decorationProps, needText, optionalText, showHeldText, useFailedSubmission, useField, useFormReset, useValue} from './shared.js';
+import {appearanceProps, decorationProps, needText, optionalText, showHeldText, textOf, useFailedSubmission, useField, useFormReset, useValue} from './shared.js';
 
 export const SearchField = defineComponent({
   name: 'HwSearchField', inheritAttrs: false,
   props: {...decorationProps, ...appearanceProps, modelValue: String, defaultValue:{type:String,default:''}, disabled:Boolean, readonly:Boolean,
-    clearLabel:{type:String,required:true}, suggestions:Array as PropType<readonly string[]>, maxSuggestions:{type:Number,default:8},
-    getResultsMessage:Function as PropType<(count:number)=>string>,
+    clearLabel:String, suggestions:Array as PropType<readonly string[]>, maxSuggestions:{type:Number,default:8},
+    getResultsMessage:[String,Function] as PropType<string|((count:number)=>string)>,
     showSearchButton:Boolean,searchLabel:String,
   },
   emits:{'update:modelValue':(_value:string)=>true,search:(_value:string)=>true},
@@ -23,7 +23,7 @@ export const SearchField = defineComponent({
     const matches=computed(()=>getSearchSuggestions(model.value.value,props.suggestions??[],props.maxSuggestions));
     const expanded=computed(()=>opened.value && props.suggestions!==undefined && !props.readonly && !props.disabled && !composing.value && matches.value.length>0);
     const listId=computed(()=>`${field.id.value}-suggestions`);
-    const resultsMessage=(count:number)=>{const get=needText('SearchField','getResultsMessage',props.getResultsMessage,'suggestions are given');return get?optionalText(get(count)):undefined;};
+    const resultsMessage=(count:number)=>textOf('SearchField','getResultsMessage',props.getResultsMessage,[count],'suggestions are given');
     const write=(value:string)=>{expectedValue=value;model.set(value);};
     const search=()=>{if(!element.value || isDisabled(element.value) || composing.value)return;const query=model.value.value.trim();if(query)emit('search',query);close();};
     const choose=(index:number)=>{if(!editable() || composing.value)return;const match=matches.value[index];if(!match)return;write(match.value);element.value?.focus();close();};

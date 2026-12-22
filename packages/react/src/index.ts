@@ -161,3 +161,4 @@ export * from './identifier-field.js';
 export * from './radio-group.js';
 export * from './checkbox-group.js';
 export * from './error-summary.js';
+export * from './provider.js';

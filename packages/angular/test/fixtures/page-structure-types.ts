@@ -12,6 +12,7 @@ const picker = `${month} calendarSystemLabel="Calendar" gregorianLabel="Gregoria
 const layout = 'brand="Portal" skipLabel="Skip" menuLabel="Menu" navigationLabel="Main"';
 
 @Component({ selector: 'app-accepted', standalone: true, imports, template: `
+<hw-portal-layout ${layout} [footerProps]="{}" /><hw-portal-layout ${layout} />
 <hw-portal-layout ${layout} [headerProps]="header" [footerProps]="footer" footerLabel="Footer" [secondaryNavigation]="secondary" secondaryLabel="Section" [breadcrumbs]="[{label: 'Home'}]" breadcrumbLabel="Path" mainId="content" />
 <hw-page-header title="Services" [headingLevel]="2"><button type="button" hwPageHeaderActions>New</button></hw-page-header><hw-empty-state title="None" [headingLevel]="level" />
 <hw-description-list [items]="facts" [itemTemplate]="fact" /><ng-template #fact let-item let-index="index">{{ index }} {{ item.description }}</ng-template>
@@ -43,8 +44,6 @@ export class Accepted {
 <hw-portal-layout ${layout} [footerProps]="footer" [footerLinks]="[]" />
 <hw-portal-layout ${layout} [footerProps]="footer" [copyright]="'2026'" />
 <hw-portal-layout ${layout} [footerProps]="footer" [externalLabel]="'new window'" />
-<hw-portal-layout ${layout} [footerProps]="{}" />
-<hw-portal-layout ${layout} />
 <hw-stepper label="Progress" completeLabel="Complete" upcomingLabel="Upcoming" [items]="[{value: 'a', label: 'A', status: 'completed'}]" />
 <hw-stepper label="Progress" completeLabel="Complete" upcomingLabel="Upcoming" [items]="[{value: 'a', label: 'A', status: 'active'}]" />
 <a hwLink href="/a" variant="subtle">A</a>

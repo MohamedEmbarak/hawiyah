@@ -4,16 +4,16 @@ import type { HeadingLevel } from '@hawiyah/core';
 import { restoreFocusAfterClose } from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
-import { headingTag, needText, useValue } from './shared.js';
+import { dialogOwner, headingTag, needText, useTextOwner, useValue } from './shared.js';
 
 export const Dialog = defineComponent({
   name: 'HwDialog', inheritAttrs: false,
-  props: { open: { type: Boolean, default: undefined }, defaultOpen: Boolean, title: { type: String, required: true }, description: String, closeLabel: { type: String, required: true }, closeOnBackdrop: { type: Boolean, default: true },
+  props: { open: { type: Boolean, default: undefined }, defaultOpen: Boolean, title: { type: String, required: true }, description: String, closeLabel: String, closeOnBackdrop: { type: Boolean, default: true },
     /** Level of the title, 1 to 6. */
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 } },
   emits: { 'update:open': (_open: boolean) => true },
   setup(props, { attrs, slots, emit, expose }) {
-    const id = `hw-${useId()}`;
+    const id = `hw-${useId()}`, owner = useTextOwner(dialogOwner, 'Dialog');
     const element = ref<HTMLDialogElement>();
     const model = useValue(() => props.open, props.defaultOpen, value => emit('update:open', value));
     let previousFocus: HTMLElement | null = null;
@@ -54,7 +54,7 @@ export const Dialog = defineComponent({
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) close();
       },
     }), [
-      h('header', { class: 'hw-dialog-header' }, [h(headingTag(props.headingLevel, 2), { id: `${id}-title` }, props.title), h(Button, { variant: 'ghost', 'aria-label': needText('Dialog', 'closeLabel', props.closeLabel), onClick: close }, () => h(Icon, { name: 'cancel-01', size: 'md' }))]),
+      h('header', { class: 'hw-dialog-header' }, [h(headingTag(props.headingLevel, 2), { id: `${id}-title` }, props.title), h(Button, { variant: 'ghost', 'aria-label': needText(owner, 'closeLabel', props.closeLabel), onClick: close }, () => h(Icon, { name: 'cancel-01', size: 'md' }))]),
       h('div', { class: 'hw-dialog-body' }, [props.description && h('p', { id: `${id}-description` }, props.description), slots.default?.({ close })]),
       slots.footer && h('footer', { class: 'hw-dialog-footer' }, slots.footer({ close })),
     ])];

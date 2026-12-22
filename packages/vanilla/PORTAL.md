@@ -61,7 +61,8 @@ original attributes are restored. Use distinct main IDs for multiple shells.
 
 The header prints no text of its own. Each name comes from the markup first, then
 from a `data-hw-*` attribute on the header root, then from the controller option
-of the same name, which wins. When a required name is missing nothing is written
+of the same name, which wins; `menuLabel` can also come from the texts of `enhance`.
+When a required name is missing nothing is written
 and a development warning (`Hawiyah: PortalHeader requires "…"`) is logged once.
 
 | Input | Attribute | Required | Used for |

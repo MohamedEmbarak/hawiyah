@@ -17,11 +17,11 @@ export const Feedback = defineComponent({
     label: String,
     modelValue: Object as PropType<FeedbackValue>,
     defaultValue: { type: Object as PropType<FeedbackValue>, default: () => ({ helpful: null, comment: "" }) },
-    yesLabel: { type: String, required: true },
-    noLabel: { type: String, required: true },
+    yesLabel: String,
+    noLabel: String,
     // The comment field appears once a reader answers (run-time data), so both texts are needed in every use.
-    commentLabel: { type: String, required: true },
-    submitLabel: { type: String, required: true },
+    commentLabel: String,
+    submitLabel: String,
     successMessage: { type: String, required: true },
     // Optional reasons offered after each answer, as checkboxes before the comment field; while either list is given the
     // value carries `reasons`. reasonsLabel, the legend, is required while the current answer has reasons.

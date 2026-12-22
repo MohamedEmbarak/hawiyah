@@ -36,10 +36,12 @@ export function useChoiceGroup(props: ChoiceGroupProps, attrs: Record<string, un
   const field = useField({ get hint() { return props.hint; }, get error() { return props.error; }, get required() { return props.required; } }, attrs, true);
   const group = ref<HTMLFieldSetElement>();
   const inputs = () => [...group.value?.querySelectorAll<HTMLInputElement>(`input[type="${type}"]`) ?? []];
+  // Read while rendering, so that another text of the provider renders the group and reaches the inputs.
+  let validityText: string | undefined;
   let guards: ReturnType<typeof observeReadonlyChoice>[] = [];
   const release = () => { guards.forEach(guard => guard.destroy()); guards = []; };
   const validate = () => {
-    if (message) setCheckboxGroupValidity(inputs(), message(field.controlAttrs.value.required));
+    if (validityText !== undefined) setCheckboxGroupValidity(inputs(), validityText);
   };
   const refresh = () => { release(); if (props.readonly) guards = inputs().map(observeReadonlyChoice); validate(); };
   // The inputs show the state: after a reset, and after a choice that a controlled value did not follow.
@@ -51,6 +53,7 @@ export function useChoiceGroup(props: ChoiceGroupProps, attrs: Record<string, un
   useFormReset(group, restore, show);
   return () => {
     const { id, required, ...control } = field.controlAttrs.value;
+    validityText = message?.(required);
     // The label of a surrounding Field names the group only while it has no legend of its own.
     const labelledBy = hasText(props.label) ? attrs['aria-labelledby'] : control['aria-labelledby'];
     const name = type === 'radio' ? props.name || id : props.name || undefined;

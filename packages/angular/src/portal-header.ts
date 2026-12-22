@@ -50,7 +50,7 @@ export class HwPortalHeaderComponent {
   @Input() homeHref = '/';
   /** Id of the main landmark. The skip link is rendered only when it is set, and then needs skipLabel. */
   @Input() mainId = ''; @Input() skipLabel = '';
-  @Input({required: true}) menuLabel = ''; @Input({required: true}) navigationLabel = '';
+  @Input() menuLabel = ''; @Input({required: true}) navigationLabel = '';
   @Input() navigationId = injectId('hw-portal-navigation'); @Input() links: readonly HwPortalNavItem[] = [];
   protected readonly texts = new HwTexts('hw-portal-header');
   @ViewChild('brandElement') private brandElement?: ElementRef<HTMLElement>;

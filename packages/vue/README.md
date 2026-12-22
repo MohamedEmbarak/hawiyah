@@ -147,9 +147,13 @@ Hawiyah ships no built-in strings. Every text a component places itself
 live-region and validation messages, templated text) is a prop, and none has a
 default. Props that are always needed are declared `required: true`; props
 needed only when a feature is switched on (for example `requiredMessage` when
-`required` is set) are optional and checked at render time. Templated text is a
-function prop named `get…Label` or `get…Message`; it receives the data and
-returns the whole string, and the component adds nothing to it.
+`required` is set) are optional and checked at render time. A text that means the
+same in every component can be written once for the application, so its prop is
+optional as well; where the tables below call it required, it comes from the prop
+or from `createHawiyah`. Templated text is named `get…Label` or `get…Message`: a
+function that receives the data and returns the whole string, or a string with the
+names of the values in braces (`get-page-label="الصفحة {page}"`). The component adds
+nothing to it.
 
 When required text is missing the component renders nothing in its place: no
 text node, and the attribute is omitted rather than rendered empty. Structure
@@ -166,9 +170,60 @@ the legend of `MultiSelect`, and the field label of `DatePicker`, `FileDropzone`
 `aria-label`, `aria-labelledby` and (for fields) a parent `Field` label are all
 absent, and no empty `aria-label` is written. A `Spinner` marked
 `aria-hidden="true"` needs no name. Every other text marked required below is
-`required: true`.
+`required: true`, unless it is one of the common texts.
 
-The adapter chooses no locale. `locale` is only a formatting argument, required by
+### Common texts, language and calendar
+
+`createHawiyah` gives every component of the application the texts that mean the
+same everywhere, the `locale` and the `calendar`, so that each is written once:
+
+```ts
+import { createApp, ref } from "vue";
+import { createHawiyah, type HawiyahTexts } from "@hawiyah/vue";
+
+const texts = ref<HawiyahTexts>({
+  closeLabel: "إغلاق",
+  previousLabel: "السابق",
+  nextLabel: "التالي",
+  getPageLabel: "الصفحة {page}",
+  getResultsMessage: (count) => (count === 0 ? "لا توجد نتائج" : `عدد النتائج: ${count}`),
+  components: { Dialog: { closeLabel: "إغلاق النافذة" } },
+});
+
+createApp(App).use(createHawiyah({ texts, locale: "ar-SA", calendar: "islamic-umalqura" })).mount("#app");
+```
+
+```vue
+<!-- A part of the page in another language. -->
+<HawiyahProvider :texts="english" locale="en-GB">
+  <section lang="en" dir="ltr">…</section>
+</HawiyahProvider>
+```
+
+- The prop at a component comes first, then the text for that component under
+  `components`, then the common text. Where all three are missing, the development
+  warning names the component, the prop and the provider.
+- Each option of `createHawiyah` is a value, a ref or a getter. A change updates
+  everything that is shown, an open dialog included.
+- `HawiyahCommonTexts` lists the names with one sentence each. `label`, `title`,
+  `emptyMessage`, `navigationLabel` and the other texts that mean something else in
+  each component stay with the component.
+- A text with a value is a string with names in braces or a function. A function of
+  the provider receives the same values in the same order, as plain strings and
+  numbers: `getExpandLabel: (label) => …`, while the prop of `TreeView` receives the
+  node. Forms of plural need the function.
+- The provider fills texts and adds no part: a text that switches a part on, such as
+  `getSelectedMessage` of `FileDropzone`, is read from the component alone.
+- `HawiyahProvider` replaces each value that it gets as a whole; texts are not merged
+  with those of the application.
+- Neither renders an element nor writes `lang` or `dir`; set them on the page or on
+  the part of it. Theme and density of a part are `data-hw-theme` and
+  `data-hw-density`.
+- On a server, make the plugin with the application of each request, so that two
+  languages do not mix.
+
+The adapter chooses no locale. `locale` is only a formatting argument, needed, as a
+prop or from `createHawiyah`, by
 the components that format dates or sort text (`Calendar`, `DatePicker`,
 `DataTable`); there is no `ar-SA` or host default. Without it the component
 warns in development and renders nothing that `Intl` would have

@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps } from "vue";
 import type { PropType } from "vue";
 import { Avatar } from "./avatar.js";
-import { needText, optionalText, rootLabel } from "./shared.js";
+import { rootLabel, textOf } from "./shared.js";
 
 export interface AvatarItem {
   name: string;
@@ -17,16 +17,13 @@ export const AvatarGroup = defineComponent({
     items: { type: Array as PropType<readonly AvatarItem[]>, required: true },
     max: { type: Number, default: 5 },
     label: String,
-    getOverflowLabel: {
-      type: Function as PropType<(count: number) => string>,
-      required: true,
-    },
+    getOverflowLabel: [String, Function] as PropType<string | ((count: number) => string)>,
   },
   setup(props, { attrs }) {
     return () => {
       const rounded = Math.floor(props.max);
       const max = Number.isNaN(rounded) ? 5 : Math.max(0, rounded);
-      const overflowLabel = (count: number) => { const get = needText("AvatarGroup", "getOverflowLabel", props.getOverflowLabel); return get ? optionalText(get(count)) : undefined; };
+      const overflowLabel = (count: number) => textOf("AvatarGroup", "getOverflowLabel", props.getOverflowLabel, [count]);
       return h(
         "div",
         mergeProps(attrs, {

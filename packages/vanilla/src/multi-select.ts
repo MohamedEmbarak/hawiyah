@@ -1,6 +1,7 @@
 import { filterOptions, observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
-import { createCleanup, isDisabled, observeFailedSubmission, requireText, setOwnValidity } from '@hawiyah/core/internal';
-import { emit, eventElement, keywords, readOnly, remember, rememberValidity, required, templated, text, validityMessage } from './dom.js';
+import { createCleanup, isDisabled, observeFailedSubmission, setOwnValidity } from '@hawiyah/core/internal';
+import { emit, eventElement, keywords, readOnly, remember, rememberValidity, required, requireText, templated, text, validityMessage } from './dom.js';
+import { bindSettings } from './provider.js';
 import type { ValueController } from './value-controller.js';
 
 export interface MultiSelectOptions {
@@ -8,9 +9,9 @@ export interface MultiSelectOptions {
   /** Custom validity message while a required multi-select has no selection (data-hw-required-message). Required when required is set. */
   requiredMessage?: string;
   /** Live-region text with the number of rows shown after the reader filters (data-hw-results-message="{count} …"). Required. */
-  getResultsMessage?: (count: number) => string;
+  getResultsMessage?: string | ((count: number) => string);
   /** Text of an authored [data-hw-selected-status] element with the number of selected options (data-hw-selected-message="{count} …"). Optional. */
-  getSelectedMessage?: (count: number) => string;
+  getSelectedMessage?: string | ((count: number) => string);
 }
 export type MultiSelectController = ValueController<string[]>;
 export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions = {}): MultiSelectController {
@@ -18,6 +19,7 @@ export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions
   const items = [...root.querySelectorAll<HTMLElement>('[data-hw-option]')];
   const inputs = items.map(item => required<HTMLInputElement>(item, 'input[type="checkbox"]'));
   const scope = createCleanup();
+  bindSettings(scope, root, 'MultiSelect', () => filter(!!liveStatus.textContent));
   let status = root.querySelector<HTMLElement>('[data-hw-status]');
   if (!status) {
     status = root.ownerDocument.createElement('span'); status.className = 'hw-sr-only'; status.dataset.hwStatus = ''; root.append(status);
@@ -48,7 +50,7 @@ export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions
   };
   let selected = inputs.map(input => input.checked); let lastValue = values();
   const resultsMessage = templated(root, 'getResultsMessage', options.getResultsMessage, (count: number) => ({ count }));
-  requireText('MultiSelect', 'getResultsMessage', options.getResultsMessage ?? root.getAttribute('data-hw-results-message'));
+  requireText('MultiSelect', 'getResultsMessage', text(root, 'getResultsMessage', options.getResultsMessage));
   if (options.required ?? root.dataset.hwRequired === 'true') requireText('MultiSelect', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set');
   const filter = (announce = false) => {
     // Each option matches its text or its data-hw-keywords, as filterOptions does in the framework adapters.

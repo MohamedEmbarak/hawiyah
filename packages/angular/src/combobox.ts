@@ -26,7 +26,7 @@ export class HwComboboxComponent extends HwValueControl<string> implements OnCha
   /** Custom validity message while a required combobox has no selected option. Required when required is set. */
   @Input() requiredMessage = '';
   /** Live-region announcement of the number of matches. */
-  @Input({required: true}) getResultsMessage!: (count: number) => string;
+  @Input() getResultsMessage?: string | ((count: number) => string);
   /** Whether the list is open. A value written once is the initial state; the component then updates it, so [(open)] works.
    * Always closed while the control is disabled or read-only. */
   @Input({transform: booleanAttribute}) open = false;
@@ -35,6 +35,7 @@ export class HwComboboxComponent extends HwValueControl<string> implements OnCha
   /** The text of every accepted input event. Selecting an option, a reset and application writes do not emit it. */
   @Output() readonly queryChange = new EventEmitter<string>();
   protected readonly texts = new HwTexts('hw-combobox');
+  constructor() { super(); this.texts.watch(() => this.syncValidity()); }
   @ViewChild('input') private input?: ElementRef<HTMLInputElement>;
   @ViewChild('list') private list?: ElementRef<HTMLUListElement>;
   protected state = createComboboxState([]);
@@ -67,8 +68,7 @@ export class HwComboboxComponent extends HwValueControl<string> implements OnCha
   private get constrained(): boolean { return this.required && !this.disabled && !this.state.value; }
   /** A violated constraint without a message still blocks submission; it is exposed as invalid only after a failed submission. */
   private syncValidity(): void {
-    if (this.constrained) this.texts.need('requiredMessage', this.requiredMessage, 'required is set');
-    setConstraintValidity(this.input?.nativeElement, this.constrained, this.requiredMessage);
+    setConstraintValidity(this.input?.nativeElement, this.constrained, this.constrained ? this.texts.need('requiredMessage', this.requiredMessage, 'required is set') : null);
     // The text of a new selection is rendered after this call, so the native required state of the input is not read here.
     if (this.submissionInvalid && !this.constrained) this.submissionInvalid = false;
   }

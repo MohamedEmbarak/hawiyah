@@ -15,9 +15,9 @@ export interface CopyButtonProps extends Omit<ComponentPropsWithRef<'button'>, '
   /** Constant accessible name, and the visible text when `display` is "text". */
   label: string;
   /** Status text after a successful copy. */
-  copiedMessage: string;
+  copiedMessage?: string;
   /** Status text after any failure (denied, unavailable, failed, empty); the reason is in `onCopyResult`. */
-  failedMessage: string;
+  failedMessage?: string;
   display?: 'icon' | 'text';
   variant?: ButtonProps['variant'];
   size?: ButtonProps['size'];

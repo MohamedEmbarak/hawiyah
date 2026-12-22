@@ -1,5 +1,6 @@
-import { createCleanup, requireText, isDisabled, prepareToastDismissFocus } from '@hawiyah/core/internal';
-import { emit, eventElement, named, remember, templated, text, writeText } from './dom.js';
+import { createCleanup, isDisabled, prepareToastDismissFocus } from '@hawiyah/core/internal';
+import { emit, eventElement, named, remember, requireText, templated, text, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 
 /** Title of a toast for the `{title}` placeholder of data-hw-dismiss-label. */
 function toastTitle(toast: HTMLElement): string {
@@ -12,12 +13,13 @@ export interface ToastRegionOptions {
   /** Accessible name of the region (data-hw-label), unless the markup names it. Required. */
   label?: string;
   /** Accessible name of a toast's dismiss button that has no authored name (data-hw-dismiss-label="… {title}"). Required when a message can be dismissed. */
-  getDismissLabel?: (toast: HTMLElement) => string;
+  getDismissLabel?: string | ((toast: HTMLElement) => string);
   onDismiss?: (id: string) => void;
 }
 export interface ToastRegionController { dismiss(target: string | HTMLElement): void; destroy(): void }
 export function createToastRegion(root: HTMLElement, options: ToastRegionOptions = {}): ToastRegionController {
   const scope = createCleanup();
+  bindSettings(scope, root, 'ToastRegion', () => sync());
   remember(scope, root, ['role', 'aria-live', 'aria-label', 'tabindex', 'data-variant', 'data-position']);
   const originalRole = root.getAttribute('role');
   const originalLive = root.getAttribute('aria-live');

@@ -7,7 +7,7 @@ import type { TextFieldProps } from './text-field.js';
 import { assignRef, Field, text, useControllable } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
-export interface PasswordFieldProps extends Omit<TextFieldProps, 'type'> { visible?: boolean; defaultVisible?: boolean; onVisibleChange?: (visible: boolean) => void; showLabel: string; hideLabel: string; toggleVariant?: 'icon' | 'text' }
+export interface PasswordFieldProps extends Omit<TextFieldProps, 'type'> { visible?: boolean; defaultVisible?: boolean; onVisibleChange?: (visible: boolean) => void; showLabel?: string; hideLabel?: string; toggleVariant?: 'icon' | 'text' }
 export function PasswordField({ visible, defaultVisible = false, onVisibleChange, showLabel, hideLabel, toggleVariant = 'icon', label, hint, error, className, ref, ...props }: PasswordFieldProps) {
   const toggleName = { show: text('PasswordField', 'showLabel', showLabel), hide: text('PasswordField', 'hideLabel', hideLabel) };
   const id = useId(); const input = useRef<HTMLInputElement | null>(null); const [shown, setShown] = useControllable(visible, defaultVisible, onVisibleChange);

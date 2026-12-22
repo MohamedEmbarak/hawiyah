@@ -22,7 +22,8 @@ const required = (component: { props?: Record<string, { type?: unknown; required
 
 it('[SURFACE-05] the instance type of a component has every member that the component exposes', () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const found = Object.fromEntries(Object.entries(library).flatMap(([name, component]) => {
+  // createHawiyah is a function: it is no component.
+  const found = Object.fromEntries(Object.entries(library).filter(([, value]) => typeof value !== 'function').flatMap(([name, component]) => {
     const node = h(component as Component, required(component as Parameters<typeof required>[0])), container = document.createElement('div'); render(node, container);
     const members = Object.keys(node.component!.exposed ?? {}).sort(); render(null, container); return members.length ? [[name, members]] : [];
   }));

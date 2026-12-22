@@ -65,13 +65,17 @@ and none of them has a default label. The application passes every string:
   is projected content or data, as before.
 - Text that a component places itself is a named input. Strings are named
   `...Label` (names and visible labels) or `...Message` (status, live-region and
-  validation text). Templated text is a function input named `get...Label` or
-  `get...Message`; it receives the data and returns the whole string, and the
+  validation text). Templated text is an input named `get...Label` or
+  `get...Message`: a function that receives the data and returns the whole string, or
+  a string with the names of the values in braces (`getPageLabel="الصفحة {page}"`). The
   component adds no words or punctuation to it.
 - Text needed in every use is `@Input({ required: true })`, so a missing one is a
   template type error. Text needed only when a feature is switched on (an
   alert with a bound `(dismissed)`, a required combobox, a header with `mainId`) is an optional
-  input that is required under that condition. The tables below say which.
+  input that is required under that condition. The tables below say which. A text that
+  means the same in every component can be written once with `provideHawiyah`, so its
+  input is optional as well; where the tables call it required, it comes from the input
+  or from the provider.
 - When a required text is missing at run time, the component renders nothing in
   its place and omits the attribute; it does not invent a name or hide the
   control. In development it warns once per component and input through
@@ -83,8 +87,8 @@ and none of them has a default label. The application passes every string:
   `@hawiyah/core`, which hands it to `Intl`. There is no default locale. Calendar
   and DatePicker require it because month names, weekday names and the era come
   from `Intl`; DataTable requires it because text is sorted with a collator. The
-  input is named `locale` in all three and a template without it does not compile
-  (NG8008). A locale that is empty at run time is reported once like a missing
+  input is named `locale` in all three, and `provideHawiyah` can fill it. A locale
+  that is missing at run time is reported once like a missing
   text (`Hawiyah: hw-calendar requires "locale"`), and nothing that `Intl` would
   have produced is rendered: Calendar keeps its root element, hidden input, hint
   and error but renders no toolbar and no grid; DatePicker keeps its field,
@@ -105,6 +109,55 @@ and none of them has a default label. The application passes every string:
 pageLabel = (page: number) => `الصفحة ${page}`;
 gapLabel = (start: number, end: number) => `الصفحات من ${start} إلى ${end}`;
 ```
+
+### Common texts, language and calendar
+
+`provideHawiyah` gives every component below it the texts that mean the same
+everywhere, the `locale` and the `calendar`, so that each is written once. It goes
+into the `providers` of the application, of a route, or of a component or directive
+for a part of the page:
+
+```ts
+import { provideHawiyah, type HawiyahTexts } from '@hawiyah/angular';
+
+const texts: HawiyahTexts = {
+  closeLabel: 'إغلاق',
+  previousLabel: 'السابق',
+  nextLabel: 'التالي',
+  getPageLabel: 'الصفحة {page}',
+  getResultsMessage: count => (count === 0 ? 'لا توجد نتائج' : `عدد النتائج: ${count}`),
+  components: { Dialog: { closeLabel: 'إغلاق النافذة' } },
+};
+
+bootstrapApplication(App, {
+  providers: [provideHawiyah({ texts, locale: 'ar-SA', calendar: 'islamic-umalqura' })],
+});
+```
+
+- The input at a component comes first, then the text for that component under
+  `components`, then the common text. Where all three are missing, the development
+  warning names the component, the input and `provideHawiyah`. The keys of
+  `components` are the names without `Hw` and `Component`, the same in every adapter:
+  `Dialog` for `hw-dialog`.
+- Each option is a value or a signal. A change of the signal updates everything that
+  is shown, an open dialog included.
+- `provideHawiyah(() => ({ … }))` runs in the injection context of the provider and may
+  call `inject`. Use it on a server, where the configuration of the application is one
+  object for all requests and the language comes from the request:
+  `provideHawiyah(() => inject(LanguageService).settings())`.
+- `HawiyahCommonTexts` lists the names with one sentence each. `label`, `title`,
+  `emptyMessage`, `navigationLabel` and the other texts that mean something else in
+  each component stay with the component.
+- A text with a value is a string with names in braces or a function. A function of
+  the provider receives the same values in the same order, as plain strings and
+  numbers: `getExpandLabel: label => …`, while the input of `hw-tree-view` receives the
+  node. Forms of plural need the function.
+- The provider fills texts and adds no part: a text that switches a part on, such as
+  `getSelectedMessage` of `hw-file-dropzone`, is read from the component alone.
+- A provider below another replaces each value that it gets as a whole; texts are not
+  merged. The `providers` of a component reach the content that is projected into it.
+- It does not write `lang` or `dir`; set them on the page or on the part of it. Theme
+  and density of a part are `data-hw-theme` and `data-hw-density`.
 
 Inputs renamed in this release, without aliases: Combobox `validationMessage` →
 `requiredMessage` and `resultsMessage` → `getResultsMessage`; SearchField

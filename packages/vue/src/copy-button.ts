@@ -9,7 +9,7 @@ export const CopyButton = defineComponent({
   name: 'HwCopyButton', inheritAttrs: false,
   props: {
     text: { type: [String, Function] as PropType<string | (() => string)>, required: true },
-    label: { type: String, required: true }, copiedMessage: { type: String, required: true }, failedMessage: { type: String, required: true },
+    label: { type: String, required: true }, copiedMessage: String, failedMessage: String,
     display: { type: String as PropType<'icon' | 'text'>, default: 'icon' },
     variant: { type: String as PropType<'primary' | 'default' | 'secondary' | 'outline' | 'outline-white' | 'light' | 'danger' | 'ghost' | 'soft' | 'link'>, default: 'ghost' },
     size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' },

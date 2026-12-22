@@ -15,6 +15,7 @@ export const SiteVerification=defineComponent({
     const icon=(name:string)=>h(Icon,{name});
     return ()=>{
       const text=(name:'label'|'detailsLabel'|'domainLabel'|'domainDescription'|'httpsLabel'|'httpsDescription'|'registrationLabel'|'externalLabel',when?:string)=>needText('SiteVerification',name,props[name],when),label=text('label');
+      const external=props.registrationHref && props.registrationExternal ? text('externalLabel','registrationHref is set and registrationExternal is on') : undefined;
       const check=(name:string,title:string|undefined,value:string|undefined,description:string|undefined)=>h('section',{},[icon(name),h('div',{},[h(headingTag(props.headingLevel,2),{},value?[title,' ',h('bdi',{},value)]:title),h('p',{},description)])]);
       // The actions slot holds secondary elements beside the stamp, at most two (a share link, a link to accessibility tools):
       // they follow the disclosure and stay visible while it is closed. The region is rendered only when the slot is given.
@@ -27,7 +28,7 @@ export const SiteVerification=defineComponent({
             props.domain && check('link-04',text('domainLabel'),props.domain,text('domainDescription')),
             check('lock-password',text('httpsLabel'),undefined,text('httpsDescription')),
           ]),
-          props.registrationHref && h('p',{class:'hw-verification-registration'},h('a',{href:props.registrationHref,target:props.registrationExternal?'_blank':undefined,rel:props.registrationExternal?'noopener noreferrer':undefined},[text('registrationLabel','registrationHref is set'),props.registrationNumber && [' ',h('bdi',{},props.registrationNumber)],props.registrationExternal && text('externalLabel','registrationHref is set and registrationExternal is on') && h('span',{class:'hw-sr-only'},' '+props.externalLabel)])),slots.default?.(),
+          props.registrationHref && h('p',{class:'hw-verification-registration'},h('a',{href:props.registrationHref,target:props.registrationExternal?'_blank':undefined,rel:props.registrationExternal?'noopener noreferrer':undefined},[text('registrationLabel','registrationHref is set'),props.registrationNumber && [' ',h('bdi',{},props.registrationNumber)],external && h('span',{class:'hw-sr-only'},' '+external)])),slots.default?.(),
         ]),
       ]),slots.actions && h('div',{class:'hw-verification-actions'},slots.actions())]);
     };

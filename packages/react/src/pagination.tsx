@@ -15,10 +15,10 @@ function PaginationJumpInput({start, end}: {start: number; end: number}) {
 }
 interface PaginationBaseProps extends Omit<ComponentPropsWithRef<'nav'>, 'onChange'> {
   page?: number; defaultPage?: number; totalPages: number; onPageChange?: (page: number) => void;
-  previousLabel: string; nextLabel: string;
-  getPageLabel: (page: number) => string; formatPage?: (page: number) => ReactNode;
+  previousLabel?: string; nextLabel?: string;
+  getPageLabel?: string | ((page: number) => string); formatPage?: (page: number) => ReactNode;
   siblingCount?: number; disabled?: boolean; hideOnSinglePage?: boolean;
-  getGapLabel: (start: number, end: number) => string; jumpLabel: string; goLabel: string;
+  getGapLabel?: string | ((start: number, end: number) => string); jumpLabel?: string; goLabel?: string;
 }
 export type PaginationProps = PaginationBaseProps & RootName;
 export function Pagination({ page, defaultPage = 1, totalPages, onPageChange,

@@ -49,7 +49,8 @@ open one; the press itself closes nothing.
 ## Text is supplied by the application
 
 The shell ships no built-in strings and does not read `lang` or a locale. Every
-label above is application text; a missing required label renders nothing in
+label above is application text (`skipLabel`, `menuLabel` and `externalLabel` can
+come from `createHawiyah`); a missing required label renders nothing in
 its place (the attribute is omitted) and warns once in development with a
 `Hawiyah:` console message.
 

@@ -13,8 +13,8 @@ interface ToastRegionBaseProps extends ComponentPropsWithRef<'section'> {
   variant?: 'default' | 'inline' | 'banner';
   position?: 'inline' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
 }
-/** `getDismissLabel` names a toast's dismiss button and is required with `onDismiss`. */
-export type ToastRegionProps = ToastRegionBaseProps & RootName & ({ onDismiss?: undefined; getDismissLabel?: (message: ToastMessage) => string } | { onDismiss?: (id: string) => void; getDismissLabel: (message: ToastMessage) => string });
+/** `getDismissLabel` names a toast's dismiss button and is required with `onDismiss`. In a string `{title}` is the text of the title, or of the message without one. */
+export type ToastRegionProps = ToastRegionBaseProps & RootName & { onDismiss?: (id: string) => void; getDismissLabel?: string | ((message: ToastMessage) => string) };
 export function ToastRegion({ messages, onDismiss, label, getDismissLabel, variant, position, className, ref, ...props }: ToastRegionProps) {
   const name = rootLabel('ToastRegion', props, label); const dismissLabel = onDismiss ? text('ToastRegion', 'getDismissLabel', getDismissLabel, 'onDismiss is given') : undefined;
   const region = useRef<HTMLElement | null>(null);

@@ -14,7 +14,7 @@ export const Rating = defineComponent({
     ...ratingNumberProps,
     defaultValue: { type: Number, default: 0 },
     max: { type: Number, default: 5 },
-    getRatingLabel: { type: Function as PropType<(value: number, max: number) => string>, required: true },
+    getRatingLabel: [String, Function] as PropType<string | ((value: number, max: number) => string)>,
   },
   emits: { "update:modelValue": (_value: number) => true },
   setup(props, { attrs, emit }) {
@@ -113,7 +113,7 @@ export const RatingDisplay = defineComponent({
   props: {
     value: {type: Number, default: 0},
     max: {type: Number, default: 5}, showValue: {type: Boolean, default: true},
-    getValueLabel: Function as PropType<(value: number, max: number) => string>,
+    getValueLabel: [String, Function] as PropType<string | ((value: number, max: number) => string)>,
   },
   setup(props, {attrs}) {
     return () => {

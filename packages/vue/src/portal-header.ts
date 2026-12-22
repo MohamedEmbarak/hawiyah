@@ -23,7 +23,7 @@ export const PortalHeader = defineComponent({
       default: () => [],
     },
     navigationLabel: { type: String, required: true },
-    menuLabel: { type: String, required: true },
+    menuLabel: String,
     navigationId: String,
     mainId: String,
     skipLabel: String,
