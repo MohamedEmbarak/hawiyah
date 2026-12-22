@@ -7,12 +7,18 @@ import { fileURLToPath } from 'node:url';
 // adapters on one page for tests/host. It is not the public guide.
 const port = Number(process.env.HAWIYAH_HOST_PORT || 4190);
 
+// The suite opens a built page: live reload and the discovery of dependencies
+// would load it again while a test runs. React and the packages keep their
+// development checks.
+process.env.NODE_ENV = 'development';
+
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   plugins: [react(), vue()],
   server: { host: '127.0.0.1', port, strictPort: true },
   preview: { host: '127.0.0.1', port, strictPort: true },
-  build: { outDir: 'dist', emptyOutDir: true },
+  // One folder for each port, so that two runs side by side do not empty each other's page.
+  build: { outDir: `dist/${port}`, emptyOutDir: true, minify: false, reportCompressedSize: false, chunkSizeWarningLimit: 5000 },
   resolve: {
     dedupe: [
       '@angular/core',
@@ -26,5 +32,4 @@ export default defineConfig({
       'vue',
     ],
   },
-  esbuild: { tsconfigRaw: { compilerOptions: { experimentalDecorators: true, useDefineForClassFields: false } } },
 });

@@ -22,6 +22,10 @@ sets `body[data-fixture-ready="true"]` two frames after the last mount, or
 `body[data-fixture-error]` when a case fails to mount. `tests/host/support.ts`
 (`openCase`) waits for either.
 
+`pnpm test:host` builds this page once and serves the result, so nothing loads it
+again while a test runs. `pnpm --filter @hawiyah/fixture-host dev` serves it with
+live reload while you write a case.
+
 ## Writing a case
 
 A case module exports, as default, an object with one mount function per

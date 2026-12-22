@@ -26,8 +26,13 @@ export async function openCase(page: Page, id: string, options: OpenOptions = {}
   });
   if (options.viewport) await page.setViewportSize(options.viewport);
   const errors: string[] = [];
+  const output: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(`/?${params}`);
+  page.on('console', (message) => output.push(`${message.type()}: ${message.text()}`));
+  await page.goto(`/?${params}`).catch((error: Error) => {
+    // The report of a run shows the message only, so it carries what the page said.
+    throw new Error(`${error.message}\nConsole of the page: ${output.slice(-10).join(' | ') || 'empty'}`, { cause: error });
+  });
   await page.waitForFunction(() => document.body.dataset.fixtureReady === 'true' || document.body.dataset.fixtureError !== undefined);
   const failure = await page.evaluate(() => document.body.dataset.fixtureError ?? null);
   expect(failure, `fixture ${id} failed to mount`).toBeNull();

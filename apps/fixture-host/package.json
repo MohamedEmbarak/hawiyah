@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Browser test host that renders the workspace packages of Hawiyah with the four adapters on one page",
   "scripts": {
-    "dev": "vite --host 127.0.0.1"
+    "dev": "vite --host 127.0.0.1",
+    "serve": "vite build --logLevel warn && vite preview"
   },
   "dependencies": {
     "@angular/common": "22.2.3",
