@@ -209,10 +209,7 @@
 /* A pending action keeps the colours of its variant, so it does not read as switched off, and shows a ring.
    The ring takes the place and the size of the first icon, so neither the width nor the text moves. Without an
    icon it follows the text. A button that holds its own .hw-spinner shows that one alone. */
-.hw-button[aria-busy='true'] {
-  --_hw-busy-ring: currentColor;
-  --_hw-busy-motion: hw-spin var(--hw-duration-spinner, 0.7s) linear infinite;
-}
+.hw-button[aria-busy='true'] { --_hw-busy-ring: currentColor; }
 .hw-button[aria-busy='true']:is(:disabled, [aria-disabled='true']) {
   background: var(--hw-button-bg);
   border-color: var(--hw-button-border);
@@ -234,16 +231,13 @@
   object-position: -100vmax 0;
   forced-color-adjust: none;
   transform: none;
-  animation: var(--_hw-busy-motion);
+  animation: var(--hw-animation-busy);
 }
 .hw-button[aria-busy='true']:not(:has(.hw-spinner, > :is(svg, img, .hw-icon), > span > :is(svg, img, .hw-icon)))::after { content: ''; }
 .hw-button[aria-busy='true']:not(:has(.hw-spinner)) > svg:not(:is(svg, img, .hw-icon) ~ *) > *,
 .hw-button[aria-busy='true']:not(:has(.hw-spinner, > :is(svg, img, .hw-icon))) > span > svg:not(:is(svg, img, .hw-icon) ~ *) > * { display: none; }
 /* An icon-only button whose icon is a character has no room for both. */
 .hw-button:is(.hw-icon-button, [data-icon-only])[aria-busy='true']:not(:has(.hw-spinner, > :is(svg, img, .hw-icon), > span > :is(svg, img, .hw-icon))) { font-size: 0; }
-@media (prefers-reduced-motion: reduce) {
-  .hw-button[aria-busy='true'] { --_hw-busy-motion: none; }
-}
 @media (forced-colors: active) {
   /* Retain a visible keyboard indicator even while the key is held down. */
   .hw-button { border: 1px solid ButtonText; }

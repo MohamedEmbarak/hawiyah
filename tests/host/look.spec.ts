@@ -87,7 +87,7 @@ test.describe('LOOK-01 buttons and links', () => {
       expect(room.wraps, adapter).toBe(true); expect(room.above, adapter).toBeGreaterThanOrEqual(5); expect(room.below, adapter).toBeGreaterThanOrEqual(5);
     }
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    for (const adapter of ADAPTERS) for (const [name, selector, pseudo] of [['icon-md busy', '.hw-icon', undefined], ['primary busy', 'button', '::after']] as const) expect(await computed(at(page, adapter, name, selector), ['animation-name', 'border-inline-start-style'], pseudo), `${adapter} ${name}`).toEqual({ 'animation-name': 'none', 'border-inline-start-style': 'solid' });
+    for (const adapter of ADAPTERS) for (const [name, selector, pseudo] of [['icon-md busy', '.hw-icon', undefined], ['primary busy', 'button', '::after']] as const) expect(await computed(at(page, adapter, name, selector), ['animation-name', 'border-inline-start-style'], pseudo), `${adapter} ${name}`).toEqual({ 'animation-name': 'hw-pulse', 'border-inline-start-style': 'solid' });
   });
   for (const lang of languages) test(`LOOK-01 a joined group is a row with room and a column on a phone (${lang})`, async ({ page }) => {
     await openLook(page, 'LOOK-01', { lang });

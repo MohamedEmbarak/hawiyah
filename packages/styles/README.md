@@ -79,6 +79,8 @@ compiler, or CSS-in-JS runtime.
 | Disclosure | `hw-accordion`; `hw-accordion-item` on `details`; `hw-accordion-trigger` on `summary`; optional `hw-accordion-content` |
 | Popover and menu | `hw-popover`, `hw-popover-panel`, `hw-menu`, `hw-menu-content`, `hw-menu-item`; `data-align="start|end"` on the root; an open panel is moved by the controller-owned `--hw-panel-shift` to stay inside the viewport |
 | Status | `hw-progress`, `hw-skeleton`, `hw-spinner`, `hw-avatar`, `hw-divider` |
+| Mark on a corner | `hw-indicator-mark`; `data-dot`; `data-tone="danger|primary|neutral|info|success|warning"`; [shared rules](#rules-that-components-share) |
+| Colored surface | `data-on-color="true|false"` on the surface; what stands on it reads `--hw-on-color`, `--hw-on-color-hover` and `--hw-on-color-pressed`; [shared rules](#rules-that-components-share) |
 | Avatar options | `hw-avatar`; `data-size="40|64|80|120|sm|md|lg|xl"`, `data-variant="circle|square"`; [geometry and theme notes](../../docs/nic-avatars.md) |
 | Workflow | `hw-toolbar`, `hw-chip`, `hw-empty`, `hw-stepper`, `hw-step`, `hw-timeline`, `hw-upload`, `hw-tooltip` |
 | Step progress | `hw-stepper-responsive` with `data-display="responsive|radial|list"` and `data-tone="primary|neutral"` |
@@ -159,13 +161,64 @@ A state looks the same in every control, in both modes and in the three themes:
 | Unavailable | Text in `--hw-color-on-disabled`, the label of a choice too, and an edge in `--hw-color-border`. No opacity, and no box around a variant that has none, such as `ghost`. | `disabled`; `aria-disabled="true"` on a button |
 | Read-only | Text at full strength, the edge of an active field and a fill in `--hw-color-surface-hover`. Nothing answers the pointer. | `readonly` on a field or a choice, `aria-readonly="true"` on a slider, `data-hw-readonly="true"` on a toggle group or a rating |
 | Invalid | An edge in `--hw-color-danger`, which is dashed in forced colors. | `aria-invalid="true"` on the control, or on the `fieldset` of a group |
-| Busy | The colors of the button at rest and a turning ring, which stands still under reduced motion. The ring takes the place of the first icon, so nothing moves; without an icon it follows the text. | `aria-busy="true"` on a button |
+| Busy | The colors of the button at rest and a turning ring, which stands still and fades under reduced motion. The ring takes the place of the first icon, so nothing moves; without an icon it follows the text. | `aria-busy="true"` on a button |
 
 A control in a `fieldset` has no frame of the browser, and its `legend` stands above
 the controls as the label of a field does. An autofilled field keeps the fill, the text
 color and the line of the library. An attached button group without `data-orientation`
 stands as one column below 36rem when a button in it has text;
 `data-orientation="horizontal"` keeps the row.
+
+### Rules that components share
+
+**A mark on a corner.** `.hw-indicator-mark` puts a count, or with `data-dot` a dot, on the
+upper end corner of its parent, which keeps its size. It is red; `data-tone` takes `neutral`,
+`primary`, `info`, `success` or `warning`. The words belong to the name of the control:
+
+```html
+<button class="hw-button hw-icon-button" type="button" aria-label="Messages, 3 unread">
+  <span class="hw-icon" data-icon="message-01" aria-hidden="true"></span>
+  <span class="hw-indicator-mark" aria-hidden="true">3</span>
+</button>
+```
+
+**A colored surface.** `data-on-color="true"` on a hero or a bar in the brand color gives what
+stands on it three values: `--hw-on-color` for text, icons and focus rings,
+`--hw-on-color-hover` and `--hw-on-color-pressed` for the fill under the pointer. They are not
+set anywhere else, so a rule names its usual color as the fallback:
+
+```css
+.site-bar { background: var(--hw-color-primary); color: var(--hw-color-on-primary); }
+.site-bar-action { color: var(--hw-on-color, var(--hw-color-link)); }
+.site-bar-action:hover { background: var(--hw-on-color-hover, var(--hw-color-surface-hover)); }
+```
+
+The tints are black, because white text on the brand green falls below 4.5:1 under a white
+one. A dark neutral surface has the opposite need and sets the three from its own text color:
+
+```css
+.site-notice {
+  background: var(--hw-color-inverse);
+  color: var(--hw-color-on-inverse);
+  --hw-on-color: var(--hw-color-on-inverse);
+  --hw-on-color-hover: color-mix(in srgb, var(--hw-on-color) 20%, transparent);
+  --hw-on-color-pressed: color-mix(in srgb, var(--hw-on-color) 30%, transparent);
+}
+```
+
+The portal footer does this by itself. A light card on a colored surface takes the values
+back with `data-on-color="false"`; dialogs, menus, lists and tooltips that open there do so
+without it.
+
+**What stays at the edges of the window.** A sticky header, a bar at the bottom, the question
+about cookies and a floating button write their sizes to `html`: `--hw-sticky-offset`,
+`--hw-floating-offset`, `--hw-cookie-consent-size` and `--hw-floating-block-size`. The heading
+that a link leads to and the control that receives the focus then stop beside them, not under
+them (`scroll-padding`). Each is 0 until something writes it.
+
+**The page behind a modal dialog.** `data-hw-scroll-locked` on `html` keeps it still on the
+screen and leaves it whole on paper; the value `gutter` keeps the place of a scroll bar that
+takes space.
 
 ## Opt-in fonts
 
@@ -328,9 +381,24 @@ track (`--hw-ease-switch-track`) and thumb (`--hw-ease-switch`). Spinners use
 `--hw-duration-spinner: 1000ms` for a linear full rotation. Hawiyah keeps its original
 180 ms switch and 700 ms spinner defaults. Override these roles independently
 of generic durations. Reduced-motion preferences stop button/switch/field
-transitions and loading animations while preserving state and focus behavior.
+transitions while preserving state and focus behavior.
 The reference JSON records source nodes and the four-segment spinner mapping;
 these values do not establish universal DGA motion or visual parity.
+
+Every ring that says "busy", such as the spinner and the ring of a busy button, moves by one
+property, `--hw-animation-busy`. It turns with `--hw-duration-spinner`; under reduced motion
+the ring stands still and fades between full and 45% opacity over two seconds, so that it
+does not look like a drawing. Skeletons and a progress bar without a value do not move then.
+`--hw-animation-busy: none` stops the rings inside the element it is set on. For the whole
+page, name the parts with a theme of their own as well:
+
+```css
+:root, [data-hw-theme] { --hw-animation-busy: none; }
+```
+
+Set `--hw-duration-spinner` on the root or on an element with `data-hw-theme`, where the
+motion is put together. A motion of your own belongs into
+`@media (prefers-reduced-motion: no-preference)`.
 
 The NIC accordion profile uses 150 ms hover/focus color transitions and the
 separate `--hw-duration-accordion-indicator: 200ms` chevron role. Disclosure
