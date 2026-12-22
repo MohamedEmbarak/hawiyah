@@ -137,7 +137,8 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
       if (present && value && !isCalendarDateSupported(value, calendar)) wanted = unsupported!;
     }
     if (wanted !== statusText) { statusText = wanted; appendDateMessage(status, wanted); }
-    hidden.value = value; hidden.disabled = disabled();
+    // A form never submits a date that the calendar would not let the reader choose.
+    hidden.value = value && selectable(value) ? value : ''; hidden.disabled = disabled();
     if (focusAction) host.querySelector<HTMLElement>(`[data-hw-calendar-action="${focusAction}"]`)?.focus();
     else if (focusDate) [...host.querySelectorAll<HTMLElement>('[data-hw-date]')].find(node => node.dataset.hwDate === focused)?.focus();
   };

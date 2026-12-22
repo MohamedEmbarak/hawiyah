@@ -306,6 +306,12 @@ describe('hw-tree-view', () => {
     expect(blocked.node('x').querySelector<HTMLButtonElement>('button.hw-tree-toggle')!.disabled).toBe(true);
   });
 
+  it('[TREE-08] ArrowUp on the first item and ArrowDown on the last keep focus there', () => {
+    const { fixture, nodes } = tree(); const all = nodes(); all[0]!.focus();
+    expect(press(all[0]!, 'ArrowUp').defaultPrevented).toBe(true); fixture.detectChanges(); expect(active()).toBe(all[0]);
+    press(all[0]!, 'End'); fixture.detectChanges(); const last = active()!; expect(last).not.toBe(all[0]); press(last, 'ArrowDown'); fixture.detectChanges(); expect(active()).toBe(last);
+  });
+
   it('[TREE-04][STATE-01] the toggle expands without selecting, reports expanded once and leaves focus on the tree item', () => {
     const { fixture, node, nodes, changed, expandedChanged, host } = tree();
     node('services').querySelector<HTMLButtonElement>('button.hw-tree-toggle')!.click(); fixture.detectChanges();

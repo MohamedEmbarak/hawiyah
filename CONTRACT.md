@@ -36,8 +36,9 @@ must be separately importable; base components do not globally reset application
 `Direction = 'ltr' | 'rtl'`, `Option = {value: string; label: string; disabled?: boolean;
 keywords?: readonly string[]}`; keywords are matched by filtering and never displayed.
 `normalizeSearch(value: string): string`, `filterOptions(options, query): Option[]`.
-`getNextEnabledIndex(current, key, items, direction?, orientation?): number` where
-items have optional disabled, key is KeyboardEvent.key, orientation horizontal|vertical.
+`getNextEnabledIndex(current, key, items, direction?, orientation?, wrap = true): number` where
+items have optional disabled, key is KeyboardEvent.key, orientation horizontal|vertical;
+with `wrap` false an arrow key at either end returns `current`.
 `getPageEnabledIndex(current, key, items, pageSize)` and `getListboxPageSize(list)`
 (PageUp/PageDown in a list); `getComboboxCommitOption(state, options)` (Enter in a
 combobox).

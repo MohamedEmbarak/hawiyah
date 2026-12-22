@@ -5,6 +5,22 @@ APIs in a minor release; read the notes before upgrading.
 
 ## Unreleased
 
+- A form no longer submits a date that the Calendar rejects. The hidden input
+  of the vanilla, Vue and Angular Calendar is empty while the value is outside
+  `min` and `max`, outside the range of the shown calendar or refused by
+  `isDateDisabled`, as in React. The value itself, and what the change event
+  reports, stay as the application set them.
+- Menu (React and Vue): the trigger takes focus before the action runs, as in
+  vanilla and Angular. A dialog that the action opens returns focus to the
+  trigger, and an action that moves focus to a field now keeps it there. Space
+  activates a link item instead of scrolling the page.
+- TreeView: ArrowUp on the first item and ArrowDown on the last keep focus
+  where it is in every adapter; vanilla, Vue and Angular used to wrap to the
+  other end. Core `getNextEnabledIndex` takes `wrap` as its sixth argument
+  (default `true`, unchanged).
+- The registration link of SiteVerification uses `--hw-color-link`, which
+  meets 4.5:1 on the muted surface in every theme; it measured 4.32:1 in the
+  light DGA theme.
 - The body of a Drawer no longer touches the rule under its header. The drawer
   header ends in a border, while `.hw-dialog-body` has no top padding because a
   plain dialog header has none, so the first line of the body sat against the

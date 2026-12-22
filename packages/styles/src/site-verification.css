@@ -26,7 +26,7 @@
 .hw-verification-actions:empty { display: none; }
 .hw-site-verification:has(> .hw-verification-actions:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: var(--hw-space-4); padding-inline: max(var(--hw-portal-gutter, var(--hw-space-8)), (100% - var(--hw-content-max)) / 2); }
 .hw-site-verification:has(> .hw-verification-actions:not(:empty)) > details { max-inline-size: none; padding-inline: 0; margin-inline: 0; min-inline-size: 0; }
-.hw-verification-registration a { color: var(--hw-color-primary-text); text-underline-offset: .25em; overflow-wrap: anywhere; }
+.hw-verification-registration a { color: var(--hw-color-link); text-underline-offset: .25em; overflow-wrap: anywhere; }
 .hw-portal-masthead { min-inline-size: 0; }
 .hw-portal-masthead > .hw-portal-header, .hw-portal-masthead > hw-portal-header > .hw-portal-header { padding-inline: var(--hw-portal-gutter, var(--hw-space-8)); }
 .hw-portal-masthead > hw-portal-header { display: block; }

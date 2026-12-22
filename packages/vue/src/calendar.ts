@@ -87,6 +87,8 @@ export const Calendar = defineComponent({
       !isCalendarDateSupported(value, props.calendar) ||
       !isDateInRange(value, props.min, props.max) ||
       Boolean(props.isDateDisabled?.(value));
+    // A form never submits a date that the calendar would not let the reader choose.
+    const submitted = () => model.value.value && !blocked(model.value.value) ? model.value.value : "";
     const page = computed(() =>
       getCalendarMonth({
         month: month.value,
@@ -221,7 +223,7 @@ export const Calendar = defineComponent({
     }
     return () => {
       // No built-in locale: without the application's locale nothing that Intl would produce is rendered (no toolbar, weekdays or grid).
-      if (!needText("Calendar", "locale", props.locale)) return h("div", mergeProps(attrs, { class: "hw-calendar" }), [h("input", { ref: hidden, type: "hidden", name: attrs.name, form: attrs.form, value: model.value.value, disabled: props.disabled })]);
+      if (!needText("Calendar", "locale", props.locale)) return h("div", mergeProps(attrs, { class: "hw-calendar" }), [h("input", { ref: hidden, type: "hidden", name: attrs.name, form: attrs.form, value: submitted(), disabled: props.disabled })]);
       const unsupportedText = props.calendar === "islamic-umalqura" ? needText("Calendar", "unsupportedMessage", props.unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined;
       const previousAllowed = page.value.hasPrevious;
       const nextAllowed = page.value.hasNext;
@@ -231,7 +233,7 @@ export const Calendar = defineComponent({
           type: "hidden",
           name: attrs.name,
           form: attrs.form,
-          value: model.value.value,
+          value: submitted(),
           disabled: props.disabled,
         }),
         h("div", { class: "hw-calendar-toolbar" }, [

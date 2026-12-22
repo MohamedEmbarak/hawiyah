@@ -67,6 +67,12 @@ describe('Calendar', () => {
     await render(<Calendar {...calendarTexts} value="1900-01-01" />);
     expect(status().textContent).toBe('');
   });
+  it('[CALENDAR-08] a form never submits a date that the calendar rejects', async () => {
+    const submitted = () => new FormData(form()).get('date'); const show = (props: Partial<CalendarProps>) => render(<form><Cal {...calendarTexts} name="date" value="2026-10-30" {...props} /></form>);
+    await show({}); expect(submitted()).toBe('2026-10-30');
+    await show({ isDateDisabled: weekend }); expect(submitted()).toBe(''); await show({ max: '2026-10-29' }); expect(submitted()).toBe('');
+    await show({ value: '1900-01-01', calendar: 'islamic-umalqura', rangeLabel: 'Supported dates', unsupportedMessage: 'Not shown.' }); expect(submitted()).toBe('');
+  });
   it('[CALENDAR-07] a value beyond max keeps the month; a cleared value puts the tab stop back on today', async () => {
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-14T09:00:00Z')); let set!: (value: string) => void;
     function Controlled() { const [value, setValue] = useState('2026-10-20'); set = setValue; return <Calendar {...calendarTexts} value={value} onValueChange={setValue} max="2026-12-31" />; }

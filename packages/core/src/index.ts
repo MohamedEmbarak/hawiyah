@@ -62,6 +62,7 @@ export function getNextEnabledIndex(
   items: readonly { disabled?: boolean }[],
   direction: Direction = 'ltr',
   orientation: Orientation = 'horizontal',
+  wrap = true,
 ): number {
   const count = items.length;
   if (!count || items.every(item => item.disabled)) return -1;
@@ -80,7 +81,9 @@ export function getNextEnabledIndex(
     start = !Number.isInteger(current) || current < 0 || current >= count ? (delta === 1 ? -1 : count) : current;
   }
   for (let offset = 1; offset <= count; offset++) {
-    const candidate = ((start + delta * offset) % count + count) % count;
+    const position = start + delta * offset;
+    if (!wrap && (position < 0 || position >= count)) return current;
+    const candidate = (position % count + count) % count;
     if (!items[candidate]?.disabled) return candidate;
   }
   return -1;

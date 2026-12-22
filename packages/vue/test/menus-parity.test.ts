@@ -244,6 +244,28 @@ it('[FOCUS-06][nav-b-7] Popover: focus leaving to an outside element closes it o
   expect(document.activeElement!.id).toBe('after'); expect(changes.mock.calls).toEqual([[true], [false]]);
 });
 
+it('[MENU-08] the trigger has focus when the action runs, focus that the action moves stays, and the menu reports closing once', async () => {
+  const focused: (string | null)[] = []; const opened = vi.fn();
+  const host = mount(() => h('div', [menu({ 'onUpdate:open': opened, onAction: (value: string) => { focused.push(document.activeElement!.textContent); if (value === 'edit') document.getElementById('outside')!.focus(); } }), h('button', { id: 'outside' }, 'Outside')]));
+  const [edit, , help] = [...host.querySelectorAll<HTMLElement>('.hw-menu-item')];
+  trigger(host).click(); await settle(); opened.mockClear(); edit!.click(); await settle();
+  expect(focused).toEqual(['Actions']); expect(document.activeElement!.id).toBe('outside'); expect(opened.mock.calls).toEqual([[false]]);
+  trigger(host).click(); await settle(); help!.click(); await settle();
+  expect(focused).toEqual(['Actions', 'Actions']); expect(document.activeElement).toBe(trigger(host));
+});
+
+it('[MENU-09] Space activates a link item and does not scroll the page', async () => {
+  const action = vi.fn(); const host = mount(() => menu({ items: [{ value: 'help', label: 'Help', href: '#help' }], onAction: action }));
+  trigger(host).click(); await settle(); const event = await key(document.activeElement!, ' ');
+  expect(event.defaultPrevented).toBe(true); expect(action.mock.calls).toEqual([['help']]); expect(host.querySelector<HTMLElement>('[role=menu]')!.hidden).toBe(true);
+});
+
+it('[TREE-08] TreeView: ArrowUp on the first item and ArrowDown on the last keep focus there', async () => {
+  const host = mount(treeView); const all = [...host.querySelectorAll<HTMLElement>('[role=treeitem]')]; all[0]!.focus();
+  expect((await key(document.activeElement!, 'ArrowUp')).defaultPrevented).toBe(true); expect(document.activeElement).toBe(all[0]);
+  await key(document.activeElement!, 'End'); const last = document.activeElement; expect(last).not.toBe(all[0]); await key(last!, 'ArrowDown'); expect(document.activeElement).toBe(last);
+});
+
 it('[FOCUS-07][nav-b-7] Menu: focus moved by script outside closes it without moving focus back', async () => {
   const host = mount(() => h('div', [menu(), h('button', { id: 'after' }, 'After')]));
   trigger(host).click(); await settle();

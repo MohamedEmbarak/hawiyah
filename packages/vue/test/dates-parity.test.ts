@@ -74,6 +74,16 @@ it('[CALENDAR-05][R01] one status element after the grid holds unsupportedMessag
   expect(host.querySelectorAll('[role=status]')).toHaveLength(1);
 });
 
+it('[CALENDAR-08] a form never submits a date that the calendar rejects', async () => {
+  const props = ref<Record<string, unknown>>({});
+  const host = mount(() => h('form', [h(Calendar, { ...calendarText, name: 'date', modelValue: '2026-10-30', ...props.value })]));
+  const submitted = () => new FormData(host.querySelector('form')!).get('date');
+  expect(submitted()).toBe('2026-10-30');
+  props.value = { isDateDisabled: weekend }; await settle(); expect(submitted()).toBe('');
+  props.value = { max: '2026-10-29' }; await settle(); expect(submitted()).toBe('');
+  props.value = { modelValue: '1900-01-01', calendar: 'islamic-umalqura', rangeLabel: 'Supported dates', unsupportedMessage: 'Not shown.' }; await settle(); expect(submitted()).toBe('');
+});
+
 it('[CALENDAR-07] a value beyond max keeps the month; a cleared value puts the tab stop back on today', async () => {
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 14, 12));
   const value = ref('2026-10-20'); const host = mount(() => h(Calendar, { ...calendarText, max: '2026-12-31', modelValue: value.value, 'onUpdate:modelValue': (next: string) => { value.value = next; } }));

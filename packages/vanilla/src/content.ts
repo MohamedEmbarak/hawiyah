@@ -278,7 +278,7 @@ export function createTreeView(root: HTMLElement, options: TreeViewOptions = {})
     const key = event as KeyboardEvent; const item = eventElement(event)?.closest<HTMLElement>('[role="treeitem"]');
     if (!item || !items.includes(item) || blocked(root) || isDisabled(item) || key.altKey || key.ctrlKey || key.metaKey || key.isComposing) return;
     const current = visible(); const index = current.indexOf(item); const rtl = getDirection(root) === 'rtl'; const id = item.dataset.hwValue!;
-    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key.key)) { key.preventDefault(); const next = getNextEnabledIndex(index, key.key, current.map(item => ({disabled: isDisabled(item)})), 'ltr', 'vertical'); if (current[next]) focus(current[next]!.dataset.hwValue!); }
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key.key)) { key.preventDefault(); const next = getNextEnabledIndex(index, key.key, current.map(item => ({disabled: isDisabled(item)})), 'ltr', 'vertical', false); if (current[next]) focus(current[next]!.dataset.hwValue!); }
     else if (key.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) { key.preventDefault(); if (branches.has(item)) { if (!expanded.has(id)) toggle(id); else { const child = current.find(candidate => parent(candidate) === item && !isDisabled(candidate)); if (child) focus(child.dataset.hwValue!); } } }
     else if (key.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) { key.preventDefault(); if (branches.has(item) && expanded.has(id)) toggle(id); else { const ancestor = parent(item); if (ancestor) focus(ancestor.dataset.hwValue!); } }
     else if (key.key === 'Enter' || key.key === ' ') { key.preventDefault(); select(id); }

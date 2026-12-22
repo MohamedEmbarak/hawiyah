@@ -77,6 +77,12 @@ describe('hw-calendar', () => {
     update({ calendar: 'gregory', value: '1900-01-01' }); expect(status().textContent).toBe('');
   });
 
+  it('[CALENDAR-08] a form never submits a date that the calendar rejects', () => {
+    const show = (attributes: string, value = '2026-10-30') => submitted(page(`<form><hw-calendar label="Day" name="date" ${calendarText} value="${value}" ${attributes} /></form>`, { weekend }).root.querySelector('form')!);
+    expect(show('')).toEqual(['date=2026-10-30']); expect(show('[isDateDisabled]="weekend"')).toEqual(['date=']); expect(show('max="2026-10-29"')).toEqual(['date=']);
+    expect(show('calendar="islamic-umalqura" rangeLabel="Supported dates" unsupportedMessage="Not shown."', '1900-01-01')).toEqual(['date=']);
+  });
+
   it('[CALENDAR-07] a value beyond max keeps the month; a cleared value puts the tab stop back on today', () => {
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-14T09:00:00Z'));
     const { root, fixture, update } = page(`<hw-calendar label="Day" ${calendarText} max="2026-12-31" [value]="value" />`, { value: '2026-10-20' });

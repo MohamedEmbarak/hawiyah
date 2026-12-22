@@ -105,6 +105,21 @@ describe('Menu', () => {
     await openMenu({ onAction: value => { log.push(`action=${value}`); container.querySelector<HTMLElement>('#outside')!.focus(); }, onOpenChange: open => log.push(`open=${open}`) }); log.length = 0;
     await click(container.querySelector('[role=menuitem]')!); expect(log).toEqual(['action=archive', 'open=false']);
   });
+  it('[MENU-08] the trigger has focus when the action runs, and focus that the action moves stays where it went', async () => {
+    const focused: (string | null)[] = [];
+    await openMenu({ onAction: value => { focused.push(active().textContent); if (value === 'bookmark') container.querySelector<HTMLElement>('#outside')!.focus(); } });
+    await click(container.querySelectorAll('[role=menuitem]')[0]!); expect(focused).toEqual(['Actions']); expect(active().textContent).toBe('Actions');
+    await click(active()); await click(container.querySelectorAll('[role=menuitem]')[1]!); expect(focused).toEqual(['Actions', 'Actions']); expect(active().id).toBe('outside'); expect(menu().hasAttribute('hidden')).toBe(true);
+  });
+  it('[MENU-08] a menu that the application opened returns focus to its trigger too', async () => {
+    await openMenu({ defaultOpen: true }); await render(null);
+    await render(<Menu label="Actions" items={items} defaultOpen trigger={<Button>Actions</Button>} />); await click(container.querySelector('[role=menuitem]')!); expect(active().textContent).toBe('Actions');
+  });
+  it('[MENU-09] Space activates a link item and does not scroll the page', async () => {
+    const action = vi.fn(); await openMenu({ items: [{ value: 'help', label: 'Help', href: '#help' }], onAction: action });
+    container.querySelector('[role=menuitem]')!.addEventListener('click', event => event.preventDefault());
+    expect(press(active(), ' ').defaultPrevented).toBe(true); await act(async () => undefined); expect(action.mock.calls).toEqual([['help']]); expect(menu().hasAttribute('hidden')).toBe(true);
+  });
   it('[MENU-07] an Escape that the application has cancelled leaves the menu open', async () => {
     const changed = vi.fn(); await openMenu({ onOpenChange: changed }); changed.mockClear(); const item = active(); item.addEventListener('keydown', event => event.preventDefault());
     press(item, 'Escape'); await act(async () => undefined); expect(menu().hasAttribute('hidden')).toBe(false); expect(changed).not.toHaveBeenCalled();
@@ -186,6 +201,11 @@ describe('TreeView', () => {
     press(active(), 'p'); await act(async () => undefined); expect(active()).toBe(item('Payments'));
     press(active(), 'p'); press(active(), 'p'); await act(async () => undefined); expect(active()).toBe(item('Privacy'));
     expect(press(active(), 'x').defaultPrevented).toBe(false); expect(active()).toBe(item('Privacy'));
+  });
+  it('[TREE-08] ArrowUp on the first item and ArrowDown on the last keep focus there', async () => {
+    await render(<TreeView {...texts} items={items} />); act(() => item('Services').focus());
+    expect(press(active(), 'ArrowUp').defaultPrevented).toBe(true); expect(active()).toBe(item('Services'));
+    press(active(), 'End'); await act(async () => undefined); expect(active()).toBe(item('Privacy')); press(active(), 'ArrowDown'); await act(async () => undefined); expect(active()).toBe(item('Privacy'));
   });
   it('[TREE-01][nav-b-12] each item carries --hw-tree-depth and no inline padding', async () => {
     await render(<TreeView {...texts} items={items} defaultExpanded={['services']} />);

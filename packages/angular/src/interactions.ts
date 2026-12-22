@@ -173,7 +173,7 @@ export class HwTreeViewComponent extends HwExpandedValueControl<string> {
   keydown(event: KeyboardEvent, entry: HwVisibleTreeNode) {
     if (this.disabled || entry.node.disabled || event.altKey || event.ctrlKey || event.metaKey) return;
     const entries = this.visible; const index = entries.findIndex(item => item.node.id === entry.node.id); const rtl = (this.direction ?? getDirection(this.host.nativeElement)) === 'rtl';
-    if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) { event.preventDefault(); const next = getNextEnabledIndex(index, event.key, entries, 'ltr', 'vertical'); if (entries[next]) this.focus(entries[next]!.node.id); }
+    if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) { event.preventDefault(); const next = getNextEnabledIndex(index, event.key, entries, 'ltr', 'vertical', false); if (entries[next]) this.focus(entries[next]!.node.id); }
     else if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) { event.preventDefault(); if (entry.node.children?.length) { if (!this.isExpanded(entry.node.id)) this.toggleNode(entry.node); else { const child = entries.slice(index + 1).find(item => item.parent === entry.node.id && !item.node.disabled); if (child) this.focus(child.node.id); } } }
     else if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) { event.preventDefault(); if (this.isExpanded(entry.node.id)) this.toggleNode(entry.node); else if (entry.parent) { const parent = entries.find(item => item.node.id === entry.parent); if (parent && !parent.node.disabled) this.focus(parent.node.id); } }
     else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.select(entry.node); }

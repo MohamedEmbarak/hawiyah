@@ -147,6 +147,11 @@ describe('tree view', () => {
     expect(document.activeElement).toBe(root.querySelector('[data-hw-value="business"]'));
     expect([...root.querySelectorAll<HTMLElement>('[tabindex="0"]')].map(node => node.localName)).toEqual(['li']); controller.destroy();
   });
+  it('[TREE-08] ArrowUp on the first item and ArrowDown on the last keep focus there', () => {
+    const root = tree(); const controller = createTreeView(root); const first = root.querySelector<HTMLElement>('[role="treeitem"]')!; first.focus();
+    key(first, 'ArrowUp'); expect(document.activeElement).toBe(first);
+    key(first, 'ArrowRight'); key(first, 'End'); const last = document.activeElement!; expect(last).not.toBe(first); key(last, 'ArrowDown'); expect(document.activeElement).toBe(last); controller.destroy();
+  });
   it('[TREE-01] the flat list is indented by --hw-tree-depth and hides the rows of a collapsed branch', () => {
     const root = tree(); const before = root.outerHTML; const controller = createTreeView(root); const rows = () => [...root.querySelectorAll<HTMLElement>('[role=treeitem]')];
     expect(rows().map(item => [item.style.getPropertyValue('--hw-tree-depth'), item.style.paddingInlineStart, item.hidden])).toEqual([['0', '', false], ['1', '', true], ['1', '', true], ['0', '', false], ['0', '', false]]);

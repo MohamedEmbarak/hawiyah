@@ -51,6 +51,11 @@ describe('calendar parity', () => {
     controller.setValue('1900-01-01'); controller.setCalendar('gregory'); expect(status()).toHaveLength(1); expect(status()[0]!.textContent).toBe('');
     controller.destroy(); expect(status()).toHaveLength(0);
   });
+  it('[CALENDAR-08] a form never submits a date that the calendar rejects', () => {
+    const show = (attributes: string, options = {}) => { const form = mount(`<form><div data-hw-locale="en-GB" data-hw-name="date" aria-label="Date" ${attributes}></div></form>`) as HTMLFormElement; const controller = createCalendar(form.firstElementChild as HTMLElement, options); const value = new FormData(form).get('date'); controller.destroy(); return value; };
+    expect(show('data-hw-value="2026-10-30"')).toBe('2026-10-30'); expect(show('data-hw-value="2026-10-30"', { isDateDisabled: weekend })).toBe(''); expect(show('data-hw-value="2026-10-30" data-hw-max="2026-10-29"')).toBe('');
+    expect(show('data-hw-value="1900-01-01" data-hw-calendar="islamic-umalqura" data-hw-unsupported-message="Not shown."')).toBe('');
+  });
   it('[CALENDAR-07] a value beyond max keeps the month; a cleared value puts the tab stop back on today', () => {
     vi.useFakeTimers({ now: new Date('2026-10-14T09:00:00Z'), toFake: ['Date'] });
     const root = mount('<div data-hw-locale="en-GB" data-hw-value="2026-10-20" data-hw-max="2026-12-31" aria-label="Date"></div>'); const controller = createCalendar(root);

@@ -286,6 +286,7 @@ export const Menu = defineComponent({
     const items = new Map<number, HTMLElement>();
     const typeahead = createTypeahead();
     let openOnLast = false;
+    let acting = false;
     const close = (focus = true) => {
       typeahead.reset();
       open.set(false);
@@ -325,7 +326,7 @@ export const Menu = defineComponent({
           class: "hw-menu",
           onFocusout: (event: FocusEvent) => {
             const next = event.relatedTarget as Node | null;
-            if (open.value.value && next && !root.value?.contains(next))
+            if (open.value.value && !acting && next && !root.value?.contains(next))
               close(false);
           },
         }),
@@ -380,6 +381,10 @@ export const Menu = defineComponent({
                   close();
                 } else if (event.key === "Tab") {
                   close(false);
+                } else if (event.key === " " && !event.altKey && !event.ctrlKey && !event.metaKey && props.items[focused.value]?.href) {
+                  // A link ignores Space; a menu item does not.
+                  event.preventDefault();
+                  items.get(focused.value)?.click();
                 } else if (isTypeaheadKey(event)) {
                   const labels = props.items.map((_, index) => items.get(index)?.textContent ?? "");
                   const next = typeahead.next(event.key, labels, focused.value, (index) => Boolean(props.items[index]?.disabled));
@@ -415,8 +420,12 @@ export const Menu = defineComponent({
                       event.preventDefault();
                       return;
                     }
-                    emit("action", item.value);
-                    close();
+                    // The trigger takes focus before the action, so a dialog the action opens returns focus to it;
+                    // an action that moves focus elsewhere wins, and the menu closes once.
+                    acting = true;
+                    restoreFocus(trigger.value);
+                    try { emit("action", item.value); } finally { acting = false; }
+                    close(false);
                   },
                 },
                 item.label,
@@ -718,6 +727,7 @@ export const TreeView = defineComponent({
                     visible.value.map((item) => item.node),
                     "ltr",
                     "vertical",
+                    false,
                   );
                   if (next >= 0) focus(visible.value[next]!.node.id);
                 } else if (event.key === forward && branch) {
