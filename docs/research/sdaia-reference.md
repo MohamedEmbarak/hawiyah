@@ -148,7 +148,7 @@ release ships them.
    `reasons: string[]`, the checked values in list order; changing the answer
    empties it. In HTML the reasons are authored fieldsets marked
    `data-hw-feedback-reasons="yes"` and `"no"`, and the vanilla controller adds
-   `setReasons(reasons)`; core adds `toggleFeedbackReason`, which the adapters
+   `setReasons(reasons)`; core adds `toggleOption`, which the adapters
    share to keep list order. The comment field keeps the role of the free
    "other reason" text.
 

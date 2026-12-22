@@ -390,7 +390,7 @@ heading does not close the open branch before the click arrives.
   `helpful` is `null` until the reader has chosen. `reasons` is present while
   Feedback offers reasons for either answer: the values of the checked reasons
   of the current answer, in list order, emptied when the answer changes.
-  `toggleFeedbackReason(options, reasons, value, checked)` returns the reasons
+  `toggleOption(options, values, value, checked)` returns the reasons
   after the reader checks or unchecks `value`, as values of `options` in list
   order; values that are not options are dropped.
 - `ConsentChoice` is `'accepted' | 'rejected'`, the payload of the consent

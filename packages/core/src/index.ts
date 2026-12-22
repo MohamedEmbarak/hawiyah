@@ -39,9 +39,9 @@ export interface Option {
   keywords?: readonly string[];
 }
 
-/** The checked Feedback reasons after the reader checks or unchecks `value`: values of `options`, in list order. */
-export function toggleFeedbackReason(options: readonly Option[], reasons: readonly string[] | undefined, value: string, checked: boolean): string[] {
-  const next = new Set(reasons ?? []);
+/** The checked values of a list after the reader checks or unchecks `value`: values of `options`, in list order. */
+export function toggleOption(options: readonly Option[], values: readonly string[] | undefined, value: string, checked: boolean): string[] {
+  const next = new Set(values ?? []);
   if (checked) next.add(value); else next.delete(value);
   return options.filter(option => next.has(option.value)).map(option => option.value);
 }

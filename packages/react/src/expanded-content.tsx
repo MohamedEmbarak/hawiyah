@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, Key, ReactNode, HTMLAttributes, Ref } from 'react';
-import { getPortalBranchSummary, hasText, prepareRemovalFocus, sortRows, toggleFeedbackReason } from '@hawiyah/core';
+import { getPortalBranchSummary, hasText, prepareRemovalFocus, sortRows, toggleOption } from '@hawiyah/core';
 import type { ConsentChoice, FeedbackValue, Option } from '@hawiyah/core';
 import { Button, Textarea } from './forms.js';
 import type { ButtonProps } from './forms.js';
@@ -201,7 +201,7 @@ export function Feedback({ label, value, defaultValue = noFeedback, onValueChang
   return <div {...props} role="group" className={cx('hw-feedback', className)} data-choice-variant={choiceVariant} aria-labelledby={props['aria-labelledby'] ?? (question && !hasText(props['aria-label']) ? `${id}-label` : undefined)}>
     {question && <p id={`${id}-label`}>{question}</p>}
     <div className="hw-feedback-actions">{choice(true)}{choice(false)}</div>
-    {current.helpful !== null && <div className="hw-feedback-comment">{!!reasons?.length && <fieldset className="hw-field hw-feedback-reasons" disabled={disabled}>{reasonsLegend && <legend className="hw-label">{reasonsLegend}</legend>}{reasons.map(option => <label className="hw-choice" key={option.value}><input className="hw-checkbox" type="checkbox" value={option.value} checked={!!current.reasons?.includes(option.value)} disabled={option.disabled} onChange={event => { if (!disabled) change({ ...current, reasons: toggleFeedbackReason(reasons, current.reasons, option.value, event.currentTarget.checked) }); }} />{option.label}</label>)}</fieldset>}<Textarea label={copy.comment} value={current.comment} disabled={disabled} onChange={event => change({ ...current, comment: event.currentTarget.value })} /><Button disabled={disabled} onClick={() => { if (disabled) return; onFeedback?.(current); setSent(true); }}>{copy.submit}</Button></div>}
+    {current.helpful !== null && <div className="hw-feedback-comment">{!!reasons?.length && <fieldset className="hw-field hw-feedback-reasons" disabled={disabled}>{reasonsLegend && <legend className="hw-label">{reasonsLegend}</legend>}{reasons.map(option => <label className="hw-choice" key={option.value}><input className="hw-checkbox" type="checkbox" value={option.value} checked={!!current.reasons?.includes(option.value)} disabled={option.disabled} onChange={event => { if (!disabled) change({ ...current, reasons: toggleOption(reasons, current.reasons, option.value, event.currentTarget.checked) }); }} />{option.label}</label>)}</fieldset>}<Textarea label={copy.comment} value={current.comment} disabled={disabled} onChange={event => change({ ...current, comment: event.currentTarget.value })} /><Button disabled={disabled} onClick={() => { if (disabled) return; onFeedback?.(current); setSent(true); }}>{copy.submit}</Button></div>}
     <p role="status">{sent ? copy.success : null}</p>{children}
   </div>;
 }

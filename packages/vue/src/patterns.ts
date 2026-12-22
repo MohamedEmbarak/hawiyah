@@ -4,7 +4,7 @@ import { Button, Textarea } from "./forms.js";
 import { Badge, Card } from "./display.js";
 import { Link } from "./content.js";
 import type { DescriptionItem } from "./content.js";
-import { getFragmentHref, getPortalBranchSummary, prepareRemovalFocus, toggleFeedbackReason } from "@hawiyah/core";
+import { getFragmentHref, getPortalBranchSummary, prepareRemovalFocus, toggleOption } from "@hawiyah/core";
 import type { ConsentChoice, FeedbackValue, Option } from "@hawiyah/core";
 import { listener, listens, needText, optionalText, rootLabel, useBrandName, useFragmentLinks, useValue } from "./shared.js";
 
@@ -302,7 +302,7 @@ export const Feedback = defineComponent({
                 ...reasons.map((option) => h("label", { class: "hw-choice", key: option.value }, [
                   h("input", {
                     class: "hw-checkbox", type: "checkbox", value: option.value, checked: !!current.reasons?.includes(option.value), disabled: option.disabled,
-                    onChange: (event: Event) => { if (!props.disabled) change({ ...model.value.value, reasons: toggleFeedbackReason(reasons, model.value.value.reasons, option.value, (event.currentTarget as HTMLInputElement).checked) }); },
+                    onChange: (event: Event) => { if (!props.disabled) change({ ...model.value.value, reasons: toggleOption(reasons, model.value.value.reasons, option.value, (event.currentTarget as HTMLInputElement).checked) }); },
                   }),
                   option.label,
                 ])),

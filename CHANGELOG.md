@@ -22,7 +22,7 @@ APIs in a minor release; read the notes before upgrading.
   `{value, label}`) with the legend `reasonsLabel`, or authored fieldsets
   marked `data-hw-feedback-reasons` in HTML. While either list is given,
   `FeedbackValue` carries `reasons`, the checked values in list order, emptied
-  when the answer changes. Core adds `toggleFeedbackReason`; the vanilla
+  when the answer changes. Core adds `toggleOption`; the vanilla
   controller adds `setReasons`.
 - The Saudi riyal sign (U+20C1) is native to the packages. `--hw-font-sans`
   and `--hw-font-mono` name the bundled HawiyahRiyal face first, so the
