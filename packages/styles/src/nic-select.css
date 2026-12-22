@@ -50,4 +50,5 @@
   margin-block-start: var(--hw-profile-error-offset, 0);
 }
 
-.hw-label > .hw-required-marker { color: var(--hw-color-danger); }
+/* The mark stays on the line of the last word: its space is inside the element. */
+.hw-label > .hw-required-marker { color: var(--hw-color-danger); white-space: nowrap; }

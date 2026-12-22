@@ -1,0 +1,17 @@
+{
+  "add": [
+    {
+      "component": "date-fields",
+      "reason": "The keyboard table of DateFields documents the native focus order of its three inputs, as the installed packages describe it. tests/host/date-fields.spec.ts covers it in the browser; its outcomes are not verified by the guide's checks.",
+      "reference": "@hawiyah/angular README.md: \"Tab and Shift+Tab move through day, month and year; focus never moves to the next input by itself.\"",
+      "approvedBy": "lead"
+    },
+    {
+      "component": "identifier-field",
+      "reason": "The keyboard table of IdentifierField documents the one focus stop of a native text input, as the installed packages describe it; its outcomes are not verified by the guide's checks.",
+      "reference": "@hawiyah/angular README.md: \"The keys are those of a native text input.\"",
+      "approvedBy": "lead"
+    }
+  ],
+  "remove": []
+}

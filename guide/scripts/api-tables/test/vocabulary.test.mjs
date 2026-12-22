@@ -340,6 +340,25 @@ describe('the values of data-* attributes that the published modules read', () =
   });
 });
 
+// The fields of a named type were read and its values were not, so `upcoming`, the status of
+// a timeline item, failed as an invented name and pages wrote it without code formatting.
+describe('the values of a type that the API table prints by its name', () => {
+  const vocabulary = (id) => componentVocabulary(vocab, id, declared(id));
+  it('accepts a value of a field of an item, and refuses an invented one', () => {
+    const where = { scope: [], vocabulary: vocabulary('timeline'), linked: [] };
+    expect(judge(vocab, terms('upcoming')[0], where)).toBeNull();
+    expect(judge(vocab, terms("'upcoming'")[0], where)).toBeNull();
+    expect(judge(vocab, terms('postponed')[0], where)).toMatch(/^postponed is not a member of this component/);
+    expect(judge(vocab, terms("'postponed'")[0], where)).toMatch(/^"postponed" is not a value of a member type/);
+  });
+  it('takes no value from an attribute that a framework declares', () => {
+    // An avatar of the group has every attribute of a React span, so also each role.
+    const { values } = vocabulary('avatar-group');
+    expect(values.has('square')).toBe(true);
+    expect(values.has('columnheader')).toBe(false);
+  });
+});
+
 describe('vocabulary-exceptions.json', () => {
   const entry = { file: 'docs/components/tabs.md', text: 'closeLabel', reason: 'test', approvedBy: 'test' };
   it('an entry covers its finding', () => {

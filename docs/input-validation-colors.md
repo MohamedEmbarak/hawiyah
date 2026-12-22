@@ -20,7 +20,10 @@ submitted state if they want to delay displaying those errors.
 
 These styles apply to input, textarea and select, including filled variants,
 in vanilla, React, Vue and Angular. The three inputs of DateFields hold one value:
-their lines stay neutral until the whole date is valid. Each adapter tracks `data-hw-filled` on its own
+their lines stay neutral until the whole date is valid, and an input turns red
+together with the message, when focus leaves the group or after a failed
+submission. There the browser's `:user-invalid` alone colors nothing, because it
+would mark the day while the reader still types the year. Each adapter tracks `data-hw-filled` on its own
 native fields using the core `observeFieldValue(element)` lifecycle helper.
 Framework renders refresh controlled values; native input/change/reset events
 refresh uncontrolled values. Vanilla `enhance(root)` includes plain native fields;

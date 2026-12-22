@@ -47,7 +47,12 @@ export async function tabOrder(page: Page): Promise<string[]> {
     if (part === 'body' || part.includes('focus-start') || await next.evaluate((node, before) => node === before, last)) break;
     order.push(part); last = next;
   }
-  await page.evaluate(() => document.getElementById('focus-start')?.remove());
+  // Ends where it began, so that the next Tab enters the page again: Firefox does not come back by itself.
+  await page.evaluate(() => {
+    const start = document.getElementById('focus-start')!;
+    start.addEventListener('blur', () => setTimeout(() => start.remove()), { once: true });
+    start.focus();
+  });
   return order;
 }
 
