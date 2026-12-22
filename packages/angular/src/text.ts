@@ -1,3 +1,4 @@
+import { InjectionToken } from '@angular/core';
 import { hasText, requireText } from '@hawiyah/core';
 
 declare const ngDevMode: unknown;
@@ -15,6 +16,10 @@ export function reportUnnamedBrand(component: string, brand: Element | null | un
   if (brand.textContent?.trim() || brand.matches('[aria-label], [aria-labelledby]') || brand.querySelector('[aria-label], [aria-labelledby], img[alt]:not([alt=""])')) return;
   requireText(component, 'brandLabel', '', 'the brand has no text');
 }
+
+/** The component that reports a text missing from hw-stepper: hw-step-progress, when it renders the stepper, so that the
+ * application reads one report under the name it uses. */
+export const HW_STEPPER_OWNER = new InjectionToken<string>('HW_STEPPER_OWNER');
 
 export class HwTexts {
   constructor(private readonly component: string) {}

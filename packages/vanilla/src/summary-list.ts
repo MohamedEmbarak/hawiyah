@@ -1,8 +1,8 @@
-import { checkLabelInName, createCleanup, prepareSummaryListFocus, warnInDevelopment, type SummaryListAction, type SummaryListActionEvent, type SummaryListItem } from '@hawiyah/core';
+import { checkDistinctName, checkLabelInName, createCleanup, prepareSummaryListFocus, warnInDevelopment, type SummaryListAction, type SummaryListActionEvent, type SummaryListItem } from '@hawiyah/core';
 import { emit, eventElement, named, remember, templated, writeText } from './dom.js';
 
 export interface SummaryListOptions {
-  /** The full accessible name of a link or button in .hw-summary-actions; it contains the visible label. Else the template
+  /** The full accessible name of a link or button in .hw-summary-actions; it contains the visible label and names the row. Else the template
    * data-hw-action-label with {label}, {term} and {value}. Used where the markup has no aria-label, aria-labelledby or
    * .hw-sr-only text; required there. */
   getActionLabel?: (action: SummaryListAction, item: SummaryListItem) => string;
@@ -29,19 +29,21 @@ export function createSummaryList(root: HTMLElement, options: SummaryListOptions
   remember(scope, root, ['tabindex']); if (!root.hasAttribute('tabindex')) root.setAttribute('tabindex', '-1');
   const refresh = () => {
     if (scope.destroyed) return;
+    const names = new Map<string, unknown>();
     for (const control of root.querySelectorAll<HTMLElement>('.hw-summary-actions :is(a, button)')) {
       if (!own(control)) continue;
-      const label = words(control);
+      const label = words(control), row = control.closest<HTMLElement>('.hw-summary-row');
       if (!written.has(control)) {
-        if (control.hasAttribute('aria-label')) checkLabelInName('SummaryList', 'aria-label', label, control.getAttribute('aria-label')!);
-        if (named(control) || control.querySelector('.hw-sr-only')) continue;
+        // A name of the markup: an aria-label, or hidden text after the visible label. An aria-labelledby is not read.
+        const given = control.getAttribute('aria-label'), authored = given || (!named(control) && control.querySelector('.hw-sr-only') ? label : '');
+        if (authored) { checkLabelInName('SummaryList', 'aria-label', label, authored); checkDistinctName('SummaryList', given ? 'aria-label' : '.hw-sr-only', names, row, authored); }
+        if (authored || named(control)) continue;
         remember(scope, control, ['aria-label']); written.add(control);
       }
-      const row = control.closest<HTMLElement>('.hw-summary-row');
       const value = row?.querySelector<HTMLElement>('.hw-summary-value');
       const action: SummaryListAction = { value: control.dataset.hwAction ?? '', label, href: control.getAttribute('href') ?? undefined };
       const name = nameOf(action, { id: row?.dataset.hwItem ?? '', term: words(row?.querySelector('.hw-summary-term')), value: value?.dataset.missing === 'true' ? undefined : words(value) });
-      if (writeText(control, 'aria-label', 'SummaryList', 'getActionLabel', name, 'an item has actions')) checkLabelInName('SummaryList', 'getActionLabel', label, name!);
+      if (writeText(control, 'aria-label', 'SummaryList', 'getActionLabel', name, 'an item has actions')) { checkLabelInName('SummaryList', 'getActionLabel', label, name!); checkDistinctName('SummaryList', 'getActionLabel', names, row, name!); }
     }
     restoreFocus();
   };

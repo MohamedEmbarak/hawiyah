@@ -28,12 +28,12 @@ const fixture: FixtureCase = {
         <div class="hw-dialog-body"><p>${text.body}</p></div>
       </dialog>
       <input class="hw-input" aria-label="${text.field}">`);
-    return enhance(root).destroy;
+    return enhance(root);
   },
   react(root, { t }) {
     const text = texts(t);
     return mountReact(root, h('div', null,
-      h(ReactDialog, { title: text.title, closeLabel: text.close, trigger: h('button', { type: 'button', className: 'hw-button' }, text.open) }, h('p', null, text.body)),
+      h(ReactDialog, { title: text.title, closeLabel: text.close, trigger: h('button', { type: 'button' as const, className: 'hw-button' }, text.open) }, h('p', null, text.body)),
       h('input', { className: 'hw-input', 'aria-label': text.field })));
   },
   vue(root, { t }) {

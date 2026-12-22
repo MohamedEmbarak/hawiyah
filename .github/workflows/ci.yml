@@ -36,6 +36,8 @@ jobs:
         run: pnpm test
       - name: Typecheck the guide
         run: pnpm typecheck:playground
+      - name: Typecheck the pages of the browser tests
+        run: pnpm typecheck:fixtures
 
   # The packed tarballs in applications outside the workspace.
   packages:

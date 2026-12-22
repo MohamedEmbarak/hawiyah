@@ -9,6 +9,8 @@ export function text<T>(component: string, name: string, value: T | null | undef
 }
 /** The element of a printed heading: the level the application asked for, else the component's own; `nested` as in core normalizeHeadingLevel. */
 export const headingTag = (level: HeadingLevel | undefined, fallback: HeadingLevel, nested = 0) => `h${normalizeHeadingLevel(level, fallback, nested)}` as 'h2';
+/** The component that reports a text missing from Stepper: StepProgress, when it renders the Stepper, so that the application reads one report under the name it uses. */
+export const StepperOwner = createContext('Stepper');
 /** A root that needs an accessible name: `label`, or an aria-label / aria-labelledby the application passes. */
 export type RootName = { label: string } | { label?: string; 'aria-label': string } | { label?: string; 'aria-labelledby': string };
 /** A form field that needs a name: its visible `label`, or an aria-label / aria-labelledby on the control. */

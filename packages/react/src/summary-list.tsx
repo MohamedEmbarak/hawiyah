@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core';
+import { checkDistinctName, checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core';
 import type { SummaryListAction, SummaryListActionEvent, SummaryListItem as SummaryListItemOf } from '@hawiyah/core';
 import { cx, text } from './shared.js';
 
@@ -12,7 +12,7 @@ export interface SummaryListProps extends Omit<ComponentPropsWithRef<'dl'>, 'chi
   items: readonly SummaryListItem[];
   /** Text in place of an answer that has no value. */
   missingMessage: string;
-  /** The full accessible name of an action, such as "Change full name"; it contains the visible label. Required when an item has actions. */
+  /** The full accessible name of an action, such as "Change full name"; it contains the visible label and names the row. Required when an item has actions. */
   getActionLabel?: (action: SummaryListAction, item: SummaryListItem) => string;
   /** An action without `href` is a button that is rendered only with this handler. When the application removes the row in response,
    * focus moves to the same action of the next row, else of the previous one, else to the list. */
@@ -23,9 +23,10 @@ export interface SummaryListProps extends Omit<ComponentPropsWithRef<'dl'>, 'chi
 export function SummaryList({ items, missingMessage, getActionLabel, onAction, className, ...props }: SummaryListProps) {
   const restoreFocus = useRef<(() => void) | undefined>(undefined);
   useLayoutEffect(() => { restoreFocus.current?.(); });
+  const names = new Map<string, unknown>();
   const actionName = (action: SummaryListAction, item: SummaryListItem) => {
     const name = text('SummaryList', 'getActionLabel', getActionLabel, 'an item has actions')?.(action, item) || undefined;
-    if (name) checkLabelInName('SummaryList', 'getActionLabel', action.label, name);
+    if (name) { checkLabelInName('SummaryList', 'getActionLabel', action.label, name); checkDistinctName('SummaryList', 'getActionLabel', names, item.id, name); }
     return name;
   };
   return <dl {...props} className={cx('hw-summary-list', className)} tabIndex={props.tabIndex ?? (onAction ? -1 : undefined)}>{items.map(item => {

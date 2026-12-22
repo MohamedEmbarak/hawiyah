@@ -77,6 +77,15 @@ it('[sl-label-in-name] a full name without the visible label is reported once an
   expect(root.querySelector('a')!.getAttribute('aria-label')).toBe('Edit'); expect(warnings).toHaveLength(1); expect(warnings[0]).toContain('does not contain the visible label');
 });
 
+it('[sl-distinct-name] one name for the actions of two rows is reported once; a name that moved to another row is not', () => {
+  const warnings = missingTextWarnings();
+  const [first, second] = ['Full name', 'Phone'].map(term => ({ id: term, term, value: 'x', actions: [{ value: 'change', label: 'Change', href: '/x' }] })) as [SummaryListItem, SummaryListItem];
+  const { root, update } = page(`<hw-summary-list [items]="items" ${texts} />`, { items: [first, second], name }); update({ items: [{ ...first, term: 'Phone' }, { ...second, term: 'Fax' }] });
+  expect([...root.querySelectorAll('a')].map(link => link.getAttribute('aria-label'))).toEqual(['Change phone', 'Change fax']); expect(warnings).toEqual([]);
+  for (const label of ['Change', 'Change it']) update({ name: () => label });
+  expect(warnings).toEqual([expect.stringContaining('hw-summary-list "getActionLabel" gives the name "Change" to actions of more than one row')]);
+});
+
 it('[sl-rtl] Arabic answers keep the given direction and isolate Latin data', () => {
   const { root } = page(`<div dir="rtl"><hw-summary-list [items]="items" missingMessage="غير مدخل" [getActionLabel]="name" /></div>`, { name: (action: { label: string }, item: { term: string }) => `${action.label} ${item.term}`, items: [{ id: 'email', term: 'البريد الإلكتروني', value: 'sara@example.org', actions: [{ value: 'change', label: 'تغيير', href: '/email' }] }, { id: 'phone', term: 'الجوال' }] });
   expect(root.querySelector('bdi')!.textContent).toBe('sara@example.org'); expect(root.querySelector('a')!.getAttribute('aria-label')).toBe('تغيير البريد الإلكتروني');
