@@ -1,0 +1,37 @@
+import { prepareRemovalFocus } from './removal-focus.js';
+import { hasText, warnInDevelopment } from './text.js';
+
+/** One action of a summary row: a link when it has `href`, otherwise a button that reports `value`.
+ * `value` is unique in its row; `label` is the visible text. */
+export interface SummaryListAction { value: string; label: string; href?: string }
+/** One answer. `id` keys the row, so two items may not share one. An item whose `value` has no text is missing. */
+export interface SummaryListItem<Value = string> { id: string; term: string; value?: Value; actions?: readonly SummaryListAction[] }
+/** What an action button reports: the id of its item and the value of the action. */
+export interface SummaryListActionEvent { item: string; action: string }
+
+/** The actions a row shows: a link always, a button only while the application handles actions. */
+export function getSummaryListActions(actions: readonly SummaryListAction[] | null | undefined, handled: boolean): SummaryListAction[] {
+  return (actions ?? []).filter(action => action.href != null || handled);
+}
+
+/** Keeps keyboard focus when the application answers an action by removing its row or its button. Call at activation
+ * with the button, which carries `data-hw-action`, and call the result after every later render: the row may leave
+ * later, for example after a confirmation. Once the button is gone, focus goes to the same action of the next row,
+ * else of the previous one, else to the list, which has tabindex="-1" for it (prepareRemovalFocus). */
+export function prepareSummaryListFocus(button: HTMLElement): () => void {
+  const list = button.closest('dl');
+  if (!list) return () => {};
+  const action = (button.dataset.hwAction ?? '').replace(/["\\]/g, '\\$&');
+  const restore = prepareRemovalFocus(list, button, { item: '.hw-summary-row', control: `.hw-summary-actions > button[data-hw-action="${action}"]`, fallback: list });
+  return () => { if (!button.isConnected) restore(); };
+}
+
+const comparable = (text: string) => text.normalize('NFC').replace(/\s+/gu, ' ').trim().toLowerCase();
+
+/** Whether an accessible name contains the visible label, so that a reader who speaks the label reaches the
+ * control (WCAG 2.5.3). When it does not, warns once per component and input in development. */
+export function checkLabelInName(component: string, input: string, label: string, name: string): boolean {
+  if (!hasText(label) || comparable(name).includes(comparable(label))) return true;
+  warnInDevelopment(`${component}\u0000${input}\u0000label-in-name`, `Hawiyah: ${component} "${input}" returned "${name}", which does not contain the visible label "${label}". A reader who speaks the visible label cannot reach the control.`);
+  return false;
+}
