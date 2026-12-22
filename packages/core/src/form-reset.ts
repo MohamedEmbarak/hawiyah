@@ -11,10 +11,35 @@ export function sameValue(a: unknown, b: unknown): boolean {
 /** The form that owns `control` now: its own `form` for a listed element, else the form of the first
  * control inside it, else the closest form ancestor. Read at event time, so the `form` attribute,
  * a later association and a moved control are followed. */
-function owningForm(control: Element): Element | null {
+export function owningForm(control: Element): HTMLFormElement | null {
   if (control.matches('input, select, textarea, button, output')) return (control as HTMLInputElement).form;
   const inner = control.querySelector<HTMLInputElement>('input, select, textarea');
   return inner ? inner.form : control.closest('form');
+}
+
+/** Where the events of a control are heard before anything else hears them. The events of a form are not composed, so inside
+ * a shadow tree that is the shadow root. A tree that is not connected yet is heard at its own root and, once connected, at
+ * the document. Without a DOM that can listen (server rendering) there is no such place. */
+export function eventRoots(control: Element): EventTarget[] {
+  const doc = control.ownerDocument;
+  const origin = typeof control.getRootNode === 'function' ? control.getRootNode() : doc;
+  if (!doc || typeof origin?.addEventListener !== 'function') return [];
+  const detached = origin.nodeType !== 9 && !(origin.nodeType === 11 && 'host' in origin);
+  return detached && typeof doc.addEventListener === 'function' ? [origin, doc] : [origin];
+}
+
+/** Runs `run` for every `type` event of the form that owns `control` at that moment, before the handlers of the form. */
+export function observeFormEvent(control: Element, type: 'reset' | 'submit', run: (event: Event) => void): FormResetObserver {
+  const targets = eventRoots(control);
+  const seen = new WeakSet<Event>();
+  const listener = (event: Event) => {
+    if (seen.has(event)) return;
+    seen.add(event);
+    const form = owningForm(control);
+    if (form && event.target === form) run(event);
+  };
+  for (const target of targets) target.addEventListener(type, listener, true);
+  return { destroy() { for (const target of targets) target.removeEventListener(type, listener, true); } };
 }
 
 /** Runs `onReset` after a native reset of the form that owns `control`, once the browser has reset the
@@ -22,35 +47,16 @@ function owningForm(control: Element): Element | null {
  * the next microtask; a reset the reader activates is still being dispatched then, and is reported
  * before the next paint. Without a DOM that can listen (server rendering) the observer does nothing. */
 export function observeFormReset(control: Element, onReset: () => void): FormResetObserver {
-  const doc = control.ownerDocument;
-  const origin = typeof control.getRootNode === 'function' ? control.getRootNode() : doc;
-  if (!doc || typeof origin?.addEventListener !== 'function') return { destroy() {} };
-  // A reset event is not composed, so inside a shadow tree it is heard at the shadow root. A tree that
-  // is not connected yet is heard at its own root and, once connected, at the document.
-  const detached = origin.nodeType !== 9 && !(origin.nodeType === 11 && 'host' in origin);
-  const targets: EventTarget[] = detached && typeof doc.addEventListener === 'function' ? [origin, doc] : [origin];
-  const seen = new WeakSet<Event>();
   let destroyed = false;
   const settle = (event: Event) => { if (!destroyed && !event.defaultPrevented) onReset(); };
-  const listener = (event: Event) => {
-    if (destroyed || seen.has(event)) return;
-    seen.add(event);
-    const form = owningForm(control);
-    if (!form || event.target !== form) return;
-    queueMicrotask(() => {
-      // Phase 0: the dispatch is over and the browser has reset the controls already.
-      if (event.eventPhase === 0) { settle(event); return; }
-      const view = doc.defaultView;
-      let done = false;
-      const run = () => { if (!done) { done = true; settle(event); } };
-      if (typeof view?.requestAnimationFrame === 'function') view.requestAnimationFrame(run);
-      if (typeof view?.setTimeout === 'function') view.setTimeout(run, 0); else setTimeout(run, 0);
-    });
-  };
-  for (const target of targets) target.addEventListener('reset', listener, true);
-  return { destroy() {
-    if (destroyed) return;
-    destroyed = true;
-    for (const target of targets) target.removeEventListener('reset', listener, true);
-  } };
+  const observer = observeFormEvent(control, 'reset', event => queueMicrotask(() => {
+    // Phase 0: the dispatch is over and the browser has reset the controls already.
+    if (event.eventPhase === 0) { settle(event); return; }
+    const view = control.ownerDocument.defaultView;
+    let done = false;
+    const run = () => { if (!done) { done = true; settle(event); } };
+    if (typeof view?.requestAnimationFrame === 'function') view.requestAnimationFrame(run);
+    if (typeof view?.setTimeout === 'function') view.setTimeout(run, 0); else setTimeout(run, 0);
+  }));
+  return { destroy() { destroyed = true; observer.destroy(); } };
 }

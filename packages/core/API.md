@@ -11,18 +11,36 @@ The [versioning policy](../../docs/versioning.md) says what may change. The entr
 
 - `Direction = 'ltr' | 'rtl'`; `Orientation = 'horizontal' | 'vertical'`.
 - `Option = { value: string; label: string; disabled?: boolean; keywords?:
-  readonly string[]; description?: string }`. `keywords` are extra search terms (synonyms,
-  abbreviations) that filtering matches; no adapter displays them. `description` is a
-  second text: RadioGroup and CheckboxGroup show it under the label.
+  readonly string[]; description?: string; group?: string; icon?: IconName;
+  disabledReason?: string; exclusive?: boolean; divider?: { label?: string } }`.
+  `keywords` are extra search terms (synonyms, abbreviations) that filtering
+  matches; no adapter displays them. `description` is a second text: RadioGroup
+  and CheckboxGroup show it under the label. The table of a component says which
+  of the others it shows. `exclusive` is an answer that rules out all others, such as
+  "None of these": checking it clears them, and checking another one clears it.
+- `groupOptions<T extends { group?: string }>(readonly T[]): { label?: string;
+  options: T[] }[]` gathers the options of each `group` where the first of them
+  stands. Options without a group stay in their place, each run of them as an
+  entry without a `label`. A list shows its options in this order, and its keys
+  follow it: `groupOptions(options).flatMap(group => group.options)`.
 - `normalizeSearch(string)` folds Unicode compatibility forms, combining marks
   (Arabic diacritics and Latin accents), tatweel, case and redundant whitespace,
-  and the Arabic letter variants: أ إ آ ٱ to ا, ؤ to و, ئ ى ی to ي, ة to ه and
-  ک to ك. It does not alter displayed text or values. Only Arabic letters are
-  replaced, so other scripts fold as they did before these variants were added.
+  the Arabic letter variants: أ إ آ ٱ to ا, ؤ to و, ئ ى ی to ي, ة to ه and
+  ک to ك, and the Arabic-Indic and Persian digits to 0 to 9. It does not alter
+  displayed text or values. Only these letters and digits are replaced, so other
+  scripts fold as they did before these variants were added.
 - `filterOptions<T extends Option>(readonly T[], query): T[]` keeps the options
   whose normalized label, or whose normalized keywords read in order as one run
   of words, contain the normalized query. It preserves option objects, order and
   disabled options; an empty query keeps every option.
+- `getOptionSegments(label, query): { text: string; match: boolean }[]` cuts the
+  label of an option that `filterOptions` found, so that a template can mark the
+  match, for example in `<mark>`. The query counts as one text, and its first
+  place in the label is marked; a match by `keywords` marks nothing.
+  `getMatchSegments(text, query)` marks every place of every word of the query,
+  as the results of a search need it. Both compare as `normalizeSearch` folds and
+  return the original letters: the pieces joined are the text again, none is
+  empty, and a letter is never cut from its vowel marks or its tatweel.
 - `formatNumber(value, { locale, ...Intl.NumberFormatOptions })`. `locale` is a
   required BCP 47 tag or priority list of tags (`string | string[]`).
 - `SAUDI_RIYAL_SIGN` is `'⃁'`. `formatRiyalToParts(value, { locale,
@@ -355,6 +373,20 @@ place, such as a sticky header, is measured and left free, and the page's own
   of the current answer, in list order, emptied when the answer changes.
 - `ConsentChoice` is `'accepted' | 'rejected'`, the payload of the consent
   action of CookieConsent.
+- `ContentMount` is `'all' | 'visited' | 'active'`: when the content of a panel is
+  rendered. `all`: from the start. `visited`: when it is shown for the first time,
+  after which it stays. `active`: only while it is shown, so its local state is lost.
+- `FieldValidationIssue` is what is wrong with a value, by the name the browser gives
+  it: `valueMissing`, `typeMismatch`, `patternMismatch`, `tooLong`, `tooShort`,
+  `rangeUnderflow`, `rangeOverflow`, `stepMismatch` or `badInput`.
+- `NavigationLink<Label = string>` is `{label, href, current?, external?, disabled?,
+  icon?, description?, badge?, badgeLabel?, lang?}`, one link of a header, a footer or
+  another navigation; `NavigationLinkGroup` is `{label?, links}`. The table of a
+  component says which fields it shows.
+- `TypeScale` names the 14 sizes of the class `hw-type`, from `display-2xl` to `body-xs`.
+- `toneIcons` is the packaged icon of each tone, as an `IconName`: `info`, `success`,
+  `warning`, `danger` and `neutral`.
+- `HeadingLevelOption` is a `HeadingLevel`, or `false` for a title that need not be a heading.
 - `HeadingLevel` is `1 | 2 | 3 | 4 | 5 | 6`, the type of `headingLevel` in every adapter.
 - `IconName` is the type of every `icon` and of `name` in Icon: the packaged names, which an
   editor offers, and any other text for an icon of the application. The build writes the
@@ -403,13 +435,14 @@ motion) needs no hold.
 
 ## Local search suggestions
 
-A suggestion of SearchField matches when it contains the trimmed query, without
-regard to case, Arabic vowel and annotation marks, or the variants of alef. The
-first match is highlighted in a `strong` element, and the suggestion is shown as
-given. The general `normalizeSearch` folds more than this.
+A suggestion of SearchField matches when it contains the query as one text, both as
+`normalizeSearch` folds them: case, vowel marks, tatweel, digits, runs of white space
+and the variants of a letter make no difference. The first match is highlighted in a
+`strong` element, cut as `getOptionSegments` does it, and the suggestion is shown as
+given.
 
 Exact duplicates are removed and the order of the list is kept. An empty query and a
-query of marks only have no suggestions. `maxSuggestions` is floored and held inside
+query of marks or tatweel only have no suggestions. `maxSuggestions` is floored and held inside
 0 to 100, 8 for a value that is not a number. The filter is local: it has no network,
 ranking or remote dictionary.
 
@@ -484,8 +517,11 @@ published adapters depend on the exact version of core. An application does not
 import from it. The comment of each function in `src/` is its reference.
 
 - Lists: `getNextEnabledIndex` (arrows wrap in visual direction, Home and End, disabled
-  options are skipped), `getPageEnabledIndex`, `getListboxPageSize`,
-  `createTypeahead`, `isTypeaheadKey`, `toggleOption`, and the combobox state
+  options are skipped) and `getPageEnabledIndex`, whose last argument `isReachable` can
+  let disabled options in, `getListboxPageSize`,
+  `toggleOption` (list order, exclusive options, values that are not loaded),
+  `getSelectAllState`, `toggleAllOptions`, `createRovingFocus` (one tab stop for a
+  toolbar), `isRemoveKey`, `createTypeahead`, `isTypeaheadKey`, and the combobox state
   (`createComboboxState`, `transitionCombobox`, `getComboboxOptions`,
   `getComboboxCommitOption`).
 - Text: `requireText`, `hasText`, `formatTextTemplate`, `warnInDevelopment`,
@@ -495,6 +531,10 @@ import from it. The comment of each function in `src/` is its reference.
   `rewriteInputText`, `stepNumberInput`, `isNumberStepLimit`, `clampRange`,
   `isFileDrag`, `createFileUploadAnnouncer`, `observeFieldFocus`,
   `bindGroupLabel`, and the parts of DateFields and IdentifierField.
+- Checking a value: `getValidateOn` (when a field checks), `getValidationIssue`,
+  `getFirstInvalidControl`, `observeFormSubmit`, `observeRequiredMessage` (the words of
+  the application for a missing answer) and `groupClasses` (elements that stand for
+  several controls). `observeReadonlySelect` keeps the value of a read-only select.
 - Focus and lifecycle: `createCleanup`, `isDisabled`, `restoreFocus`,
   `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
   `getErrorTarget`, `focusErrorSummary` and the focus helpers of SummaryList and FilterPanel
@@ -504,6 +544,7 @@ import from it. The comment of each function in `src/` is its reference.
 - Links and lists of links: `bindFragmentLink`, `getFragmentHref`, `getFragmentId`,
   `isLinkNavigationHandled`, `observeContentNavigation`, `getNavigationItemKind`,
   `isNavigationGroupOpen`, `getNavigationCurrentId`, `getPortalBranchSummary`,
-  `normalizePaginationTotal`, `normalizePaginationPage`.
+  `normalizePaginationTotal`, `normalizePaginationPage`. The type `NavigationEntry` is
+  the next form of `NavigationItem`, with sections and actions; no component reads it yet.
 - State of one component: `createCopyFeedback`, `getStepProgressState`,
   `getSearchSuggestions`, `requestSearchDialogClose`.

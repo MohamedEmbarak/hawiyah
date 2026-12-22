@@ -74,5 +74,7 @@ describe('createTypeahead', () => {
     typeahead.reset();
     expect(typeahead.next('E', arabic, 0)).toBe(3);
     typeahead.reset();
+    expect(typeahead.next('١', ['2 rooms', '1 room'], -1)).toBe(1);
+    typeahead.reset();
   });
 });

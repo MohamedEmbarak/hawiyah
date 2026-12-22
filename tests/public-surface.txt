@@ -52,9 +52,12 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     getDateViolation
     getDirection
     getIdentifierViolation
+    getMatchSegments
     getNavigationGroupEntries
+    getOptionSegments
     getPaginationItems
     getStepProgress
+    groupOptions
     identifierFormats
     isCalendarDateSupported
     isDateInRange
@@ -74,6 +77,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     resetTextWarnings
     sameValue
     sortRows
+    toneIcons
   ./internal (for the adapters of the same version; its names are not part of the promise)
   ./package.json
 

@@ -86,6 +86,12 @@
       "target": "fixture-host cases in tests/host (milestone 5)"
     },
     {
+      "file": "tests/browser/core-values.spec.ts",
+      "disposition": "retire",
+      "reason": "Authored pages with the shared helpers of @hawiyah/core/internal; no old-guide route. The cases stand in tests/browser/core-values.ts, and the host suite runs them in the three engines.",
+      "target": "tests/host/core-values.spec.ts"
+    },
+    {
       "file": "tests/browser/dga-templates.spec.ts",
       "disposition": "retire",
       "reason": "Tests the old-guide page templates (service, FAQ, cookies, content, form).",

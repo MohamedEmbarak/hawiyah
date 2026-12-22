@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { filterOptions, normalizeSearch } from '../src/index.js';
-import { DEFAULT_LISTBOX_PAGE_SIZE, createComboboxState, getComboboxCommitOption, getListboxPageSize, getPageEnabledIndex, transitionCombobox } from '../src/internal.js';
+import { DEFAULT_LISTBOX_PAGE_SIZE, createComboboxState, getComboboxCommitOption, getListboxPageSize, getNextEnabledIndex, getPageEnabledIndex, transitionCombobox } from '../src/internal.js';
 import type { Option } from '../src/index.js';
 import type { ComboboxState } from '../src/internal.js';
 
-/** normalizeSearch before the Arabic letter variants were added: the oracle for every other script. */
+/** normalizeSearch before the Arabic letter variants and digits were added: the oracle for every other script. */
 const previousNormalizeSearch = (value: string) => value.normalize('NFKD')
   .replace(/[ً-ٰٟۖ-ۭـ]/gu, '')
   .replace(/[آأإٱ]/gu, 'ا')
@@ -35,8 +35,15 @@ describe('search folding', () => {
     expect(filterOptions(options, 'الاقصي').map(option => option.value)).toEqual(['mosque']);
     expect(options[0]!.label).toBe('مدرسة');
   });
-  it('folds every code point outside the newly folded Arabic letters exactly as before', () => {
-    const folded = /[ؤئةىکی]/u;
+  it('writes Arabic-Indic and Persian digits as Latin digits', () => {
+    expect(normalizeSearch('عام ١٤٤٧')).toBe('عام 1447');
+    expect(normalizeSearch('۰۱۲۳۴۵۶۷۸۹ ٠١٢٣٤٥٦٧٨٩')).toBe('0123456789 0123456789');
+    const years: Option[] = [{ value: 'latin', label: 'Year 1447' }, { value: 'arabic', label: 'عام ١٤٤٧' }, { value: 'other', label: '1448' }];
+    for (const query of ['1447', '١٤٤٧', '۱۴۴۷']) expect(filterOptions(years, query).map(option => option.value)).toEqual(['latin', 'arabic']);
+    expect(years[1]!.label).toBe('عام ١٤٤٧');
+  });
+  it('folds every code point outside the newly folded Arabic letters and digits exactly as before', () => {
+    const folded = /[ؤئةىکی٠-٩۰-۹]/u;
     const differences: string[] = [];
     for (let code = 0; code <= 0xffff; code++) {
       if (code >= 0xd800 && code <= 0xdfff) continue;
@@ -99,6 +106,28 @@ describe('paging', () => {
     expect(getPageEnabledIndex(-1, 'PageDown', [{ disabled: true }], 3)).toBe(-1);
     expect(getPageEnabledIndex(0, 'PageDown', items, 0)).toBe(1);
     expect(getPageEnabledIndex(0, 'PageDown', items, Number.NaN)).toBe(1);
+  });
+});
+
+describe('items that are unavailable and can be reached', () => {
+  const items = [{ disabled: true, reason: 'Closed on Friday' }, { disabled: true }, {}, { disabled: true, reason: 'No appointment left' }] as readonly { disabled?: boolean; reason?: string }[];
+  const explained = (item: { disabled?: boolean; reason?: string }) => !item.disabled || Boolean(item.reason);
+  const next = (current: number, key: string, isReachable?: (item: { disabled?: boolean; reason?: string }) => boolean) => getNextEnabledIndex(current, key, items, 'ltr', 'vertical', true, isReachable);
+  it('are passed over without a test of the list', () => {
+    for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) expect(next(2, key), key).toBe(2);
+    expect(getPageEnabledIndex(2, 'PageDown', items, 1)).toBe(2);
+    expect(getNextEnabledIndex(0, 'ArrowDown', [{ disabled: true }], 'ltr', 'vertical')).toBe(-1);
+  });
+  it('are stops of the arrow keys, Home, End and the page keys where the test says so', () => {
+    expect(['ArrowDown', 'ArrowUp', 'Home', 'End'].map(key => next(2, key, explained))).toEqual([3, 0, 0, 3]);
+    expect(next(0, 'ArrowDown', explained)).toBe(2);
+    expect(getPageEnabledIndex(2, 'PageDown', items, 1, explained)).toBe(3); expect(getPageEnabledIndex(3, 'PageUp', items, 2, explained)).toBe(2);
+  });
+  it('are all stops with a test that is always true, as in a menu, also when nothing is enabled', () => {
+    const all = [{ disabled: true }, { disabled: true }];
+    expect(getNextEnabledIndex(-1, 'ArrowDown', all, 'ltr', 'vertical', true, () => true)).toBe(0); expect(getNextEnabledIndex(0, 'ArrowDown', all, 'ltr', 'vertical', false, () => true)).toBe(1);
+    expect(getPageEnabledIndex(-1, 'PageDown', all, 5, () => true)).toBe(1);
+    expect(getNextEnabledIndex(0, 'ArrowDown', [], 'ltr', 'vertical', true, () => true)).toBe(-1); expect(getNextEnabledIndex(1, 'ArrowDown', all, 'ltr', 'vertical', true, () => false)).toBe(-1);
   });
 });
 

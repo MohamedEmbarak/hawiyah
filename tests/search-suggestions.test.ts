@@ -26,3 +26,13 @@ it('returns literal segments for hostile-looking strings and no suggestions for 
  for(const query of ['', '  ', 'َُِ'])expect(getSearchSuggestions(query,['anything'])).toEqual([]);
  for(const result of getSearchSuggestions('ا',['أَلف','إِدارة','آثار']))expect(result.segments.map(segment=>segment.text).join('')).toBe(result.value);
 });
+it.each([
+ ['مكتبه','مكتبة'],['على','علي'],['علي','على'],['مسوول','مسؤول'],['الرياض','الريـــاض'],['1447','١٤٤٧'],['١٤٤٧','1447'],['cafe','Café'],
+])('finds %s in %s and marks the original letters',(query,word)=>{
+ const value=`قبل ${word} بعد`;
+ expect(getSearchSuggestions(query,['غير ذلك',value])).toEqual([{value,segments:[{text:'قبل ',match:false},{text:word,match:true},{text:' بعد',match:false}]}]);
+});
+it('reads the query as one text, whatever stands between its words',()=>{
+ expect(getSearchSuggestions('وزارة   الصحه',['الصحة وزارة','وزارة  الصحة']).map(item=>item.segments)).toEqual([[{text:'وزارة  الصحة',match:true}]]);
+ expect(getSearchSuggestions('ـ',['ـ مثال'])).toEqual([]);
+});
