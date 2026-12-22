@@ -523,8 +523,10 @@ import from it. The comment of each function in `src/` is its reference.
   `rewriteInputText`, `stepNumberInput`, `isNumberStepLimit`, `clampRange`,
   `isFileDrag`, `createFileUploadAnnouncer`, `observeFieldFocus`,
   `bindGroupLabel`, and the parts of DateFields and IdentifierField.
-  `observeReadonlySelect`, `observeRequiredMessage`, `observeFormSubmit`,
-  `getValidateOn`, `getValidationIssue`, `getFirstInvalidControl`, `groupClasses`.
+- Checking a value: `getValidateOn` (when a field checks), `getValidationIssue`,
+  `getFirstInvalidControl`, `observeFormSubmit`, `observeRequiredMessage` (the words of
+  the application for a missing answer) and `groupClasses` (elements that stand for
+  several controls). `observeReadonlySelect` keeps the value of a read-only select.
 - Focus and lifecycle: `createCleanup`, `isDisabled`, `restoreFocus`,
   `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
   `getErrorTarget` and the focus helpers of SummaryList and FilterPanel
