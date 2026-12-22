@@ -91,6 +91,13 @@ export async function keyboardFocus(page: Page, locator: Locator): Promise<void>
   expect(await locator.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
 }
 
+/** A picture of an element that stands on whole pixels, so that its thin lines are not mixed with what is beside them. */
+export async function pixelPicture(locator: Locator): Promise<Buffer> {
+  await locator.scrollIntoViewIfNeeded();
+  await locator.evaluate((node: HTMLElement) => { const { x, y } = node.getBoundingClientRect(); node.style.translate = `${Math.round(x) - x}px ${Math.round(y) - y}px`; });
+  return locator.screenshot();
+}
+
 /** Colours (rgba strings) of the middle pixel row of a PNG screenshot, decoded in the page. */
 export async function middleRow(page: Page, png: Buffer): Promise<string[]> {
   return page.evaluate(async (source) => {

@@ -24,6 +24,16 @@ describe('the exports of the installed adapters', () => {
   });
 });
 
+describe('a page that shows the class of another page', () => {
+  it('is no second owner while its entry names that page and the page is there', () => {
+    // radio-group is no page of 0.3.0: targets.mjs gives an id without an entry create<Name>, <Name> and Hw<Name>Component.
+    const owners = (list, overrides) => checkOwnership(declarationContext(), list, UNOWNED_EXPORTS, overrides).owners.get('angular HwRadioGroupComponent');
+    expect(owners(ids())).toEqual(['radio']);
+    expect(owners([...ids(), 'radio-group'])).toEqual(['radio-group']);
+    expect(owners([...ids(), 'radio-group'], {})).toEqual(['radio', 'radio-group']);
+  });
+});
+
 describe('the ownership check fails', () => {
   it('on an export no page documents', () => {
     const result = checkOwnership(declarationContext(), ids().filter((id) => id !== 'rating'), UNOWNED_EXPORTS);
