@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { rendered } from './fields';
 import { ADAPTERS, box, computed, openCase, type Adapter } from './support';
 
 // field-size: what a browser paints of `size` and `variant`. A row of the case holds a TextField, an IdentifierField and
@@ -44,5 +45,28 @@ for (const adapter of ADAPTERS) {
     expect(large).toEqual(medium);
     expect(small[0]).toBe(legend);
     for (const label of small.slice(1)) expect(label).toBeLessThan(legend!);
+  });
+
+  for (const variant of VARIANTS) test(`[field-size-red] ${adapter}: an input of a DateFields (${variant}) turns red together with the message, not while the reader still types the date`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openCase(page, 'field-size', { adapters: [adapter] });
+    const root = page.locator(`#${adapter}-date-${variant}-md`), message = root.locator('[role="alert"]');
+    const red = () => root.evaluate((node) => {
+      const probe = node.appendChild(document.createElement('i'));
+      probe.style.color = 'var(--hw-color-danger)';
+      const danger = getComputedStyle(probe).color;
+      probe.remove();
+      return [...node.querySelectorAll('.hw-date-fields-part')].filter((part) => getComputedStyle(part.querySelector('.hw-input')!).borderTopColor === danger).map((part) => part.getAttribute('data-part'));
+    });
+    await root.locator('[data-part="day"] input').focus();
+    for (const [index, text] of ['45', '3', '1990'].entries()) {
+      if (index) await page.keyboard.press('Tab');
+      await page.keyboard.type(text);
+    }
+    await rendered(page);
+    expect([await red(), await message.count()], 'the date is complete and wrong, the focus is in the year').toEqual([[], 0]);
+    await page.keyboard.press('Tab');
+    await expect(message).toHaveCount(1);
+    await expect.poll(red).toEqual(['day']);
   });
 }

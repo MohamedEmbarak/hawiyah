@@ -34,9 +34,9 @@ describe('date-fields.css and identifier-field.css', () => {
   });
   it('leaves the red of an input to the group, which marks it together with its message', () => {
     const selectors = ['src/components.css', 'src/dga.css'].flatMap(path => rules(source(path))).flatMap(rule => rule.selector.split(/,\s*(?![^(]*\))/)).filter(selector => selector.includes(':user-invalid'));
-    // A filled input exists outside the group only.
-    const general = selectors.filter(selector => !selector.includes('@supports') && !selector.includes("[data-variant='filled']")); expect(general).toHaveLength(3);
+    const general = selectors.filter(selector => !selector.includes('@supports')); expect(general).toHaveLength(4);
     document.body.innerHTML = `${birthDateMarkup}<input class="hw-input" id="other">`; const day = document.querySelector('fieldset .hw-input')!, other = document.querySelector('#other')!;
+    for (const input of [day, other]) input.setAttribute('data-variant', 'filled');
     for (const selector of general) { const rest = selector.replace(':user-invalid', '').replace(/:is\(:hover[^)]*\)/, ''); expect([selector, day.matches(rest), other.matches(rest)]).toEqual([selector, false, true]); }
   });
   it('keeps a date of the message in one piece', () => {

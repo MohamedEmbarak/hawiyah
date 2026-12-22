@@ -330,6 +330,7 @@ are empty or hold no valid date), `calendar`, `setValue(value)`, which reports n
 `data-hw-day-label`, `data-hw-month-label` and `data-hw-year-label` name what the
 markup leaves without a name. With a name, a hidden input after the row holds the date.
 `disabled` belongs on the fieldset, `readonly` on the three inputs and `form` on them.
+`data-size` and `data-variant` of the fieldset apply to the inputs that state none.
 
 `createIdentifierField(root, options)` returns `value`, the number without spaces, and
 `setValue(value)`, which reports nothing, and `destroy()`. `data-hw-format` is

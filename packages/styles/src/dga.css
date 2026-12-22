@@ -160,7 +160,7 @@
 @supports selector(:user-invalid) {
   /* Not in DateFields, whose group says when its one value is wrong. */
   :is(.hw-input, .hw-textarea, .hw-select):user-invalid:where(:not(.hw-date-fields *)),
-  :is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled']:user-invalid { border-color: var(--hw-color-danger); background-image: linear-gradient(var(--hw-color-danger), var(--hw-color-danger)) var(--_hw-select-image,); }
+  :is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled']:user-invalid:where(:not(.hw-date-fields *)) { border-color: var(--hw-color-danger); background-image: linear-gradient(var(--hw-color-danger), var(--hw-color-danger)) var(--_hw-select-image,); }
   :is(.hw-input, .hw-textarea, .hw-select):user-invalid:where(:not(.hw-date-fields *)):is(:hover, :focus, :active) { border-color: var(--hw-color-danger); }
 }
 :is(.hw-input, .hw-textarea, .hw-select):disabled,
