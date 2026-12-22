@@ -40,3 +40,7 @@ export { ResultsView } from './results-view.js';
 export type { ResultsStatus } from './results-view.js';
 export { DateFields, IdentifierField } from './native-attributes.js';
 export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
+export { RadioGroup } from './native-attributes.js';
+export { CheckboxGroup } from './native-attributes.js';
+export { ErrorSummary } from './native-attributes.js';
+export type { ErrorSummaryItem } from '@hawiyah/core';

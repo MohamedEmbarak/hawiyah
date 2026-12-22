@@ -1,0 +1,15 @@
+/* Checkbox group. One markup for every adapter. Its rules are in radio-group.css, which holds the parts both groups
+   share; this file documents the markup.
+   <fieldset class="hw-field hw-checkbox-group" id="channels" data-orientation="vertical" aria-describedby="channels-hint channels-error" aria-invalid="true">
+     <legend class="hw-label">...<span class="hw-required-marker" aria-hidden="true"> *</span></legend>
+     <div class="hw-choice-list">
+       <label class="hw-choice" for="channels-0">
+         <input class="hw-checkbox" type="checkbox" id="channels-0" name="channels" value="mail" aria-labelledby="channels-0-label" aria-describedby="channels-0-description">
+         <span id="channels-0-label">...</span><span class="hw-choice-description" id="channels-0-description">...</span>
+       </label>
+       <label class="hw-choice" for="channels-1"><input class="hw-checkbox" type="checkbox" id="channels-1" name="channels" value="sms">...</label>
+     </div>
+     <p class="hw-hint" id="channels-hint">...</p>
+     <p class="hw-error" id="channels-error">...</p>
+   </fieldset>
+   No checkbox carries required: at least one is asked for, not each. */

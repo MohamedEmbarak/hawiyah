@@ -66,6 +66,15 @@ export type { DialogOptions, DialogController } from './dialog.js';
 export type { ComboboxOptions, ComboboxController } from './combobox.js';
 export type { TooltipOptions, TooltipController } from './tooltip.js';
 export type { PaginationOptions, PaginationController } from './pagination.js';
+import { createRadioGroup } from './radio-group.js';
+export { createRadioGroup };
+export type { RadioGroupOptions, RadioGroupController } from './radio-group.js';
+import { createCheckboxGroup } from './checkbox-group.js';
+export { createCheckboxGroup };
+export type { CheckboxGroupOptions, CheckboxGroupController } from './checkbox-group.js';
+import { createErrorSummary } from './error-summary.js';
+export { createErrorSummary };
+export type { ErrorSummaryOptions, ErrorSummaryController, ErrorSummaryItem } from './error-summary.js';
 
 type Controller = { destroy(): void };
 const registry = new WeakMap<HTMLElement, { controller: Controller; references: number }>();
@@ -92,6 +101,9 @@ const factories: Record<string, (element: HTMLElement) => Controller> = {
   'tree-view': createTreeView, carousel: createCarousel, 'data-table': createDataTable,
   'date-fields': createDateFields,
   'identifier-field': createIdentifierField,
+  'radio-group': createRadioGroup,
+  'checkbox-group': createCheckboxGroup,
+  'error-summary': createErrorSummary,
 };
 const selector = Object.keys(factories).map(name => `[data-hw="${name}"]`).join(', ');
 

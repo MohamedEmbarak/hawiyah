@@ -1,4 +1,4 @@
-import type {ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes} from 'vue';
+import type {ButtonHTMLAttributes, FieldsetHTMLAttributes, HTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes} from 'vue';
 import {Button as ButtonBase, Checkbox as CheckboxBase, Radio as RadioBase, Switch as SwitchBase, TextField as TextFieldBase, Textarea as TextareaBase, Select as SelectBase, FileUpload as FileUploadBase} from './forms.js';
 import {IconButton as IconButtonBase} from './content.js';
 import {PasswordField as PasswordFieldBase, SearchField as SearchFieldBase, NumberField as NumberFieldBase, Slider as SliderBase, PinInput as PinInputBase, TagInput as TagInputBase, MultiSelect as MultiSelectBase, FileDropzone as FileDropzoneBase} from './controls.js';
@@ -7,6 +7,11 @@ import {DatePicker as DatePickerBase} from './calendar.js';
 import {NavigationDrawer as NavigationDrawerBase} from './navigation-drawer.js';
 import {CopyButton as CopyButtonBase} from './copy-button.js';
 import {SideNavigation as SideNavigationBase} from './side-navigation.js';
+import {RadioGroup as RadioGroupBase} from './radio-group.js';
+import {CheckboxGroup as CheckboxGroupBase} from './checkbox-group.js';
+import {ErrorSummary as ErrorSummaryBase} from './error-summary.js';
+import {DateFields as DateFieldsBase} from './date-fields.js';
+import {IdentifierField as IdentifierFieldBase} from './identifier-field.js';
 
 // Vue forwards $attrs at runtime. Describe those native attributes to template
 // checkers without turning them into runtime props or consuming DOM listeners.
@@ -52,11 +57,13 @@ export const CopyButton = CopyButtonBase as WithNativeAttributes<typeof CopyButt
 // Every native attribute reaches the nav; aria-label or aria-labelledby names it in place of label.
 export const SideNavigation = SideNavigationBase as WithNativeAttributes<typeof SideNavigationBase, HTMLAttributes>;
 
-import type {FieldsetHTMLAttributes} from 'vue';
-import {DateFields as DateFieldsBase} from './date-fields.js';
-import {IdentifierField as IdentifierFieldBase} from './identifier-field.js';
 // Every native attribute reaches the fieldset; aria-label or aria-labelledby names it in place of label.
 export const DateFields = DateFieldsBase as WithNativeAttributes<typeof DateFieldsBase, FieldsetHTMLAttributes>;
 // The component writes dir, inputmode, spellcheck and autocapitalize itself, and the format takes the place of the native
 // constraints: a maxlength would cut a pasted text. Every other native attribute reaches the input.
 export const IdentifierField = IdentifierFieldBase as WithNativeAttributes<typeof IdentifierFieldBase, Omit<FixedInput, 'dir' | 'inputmode' | 'spellcheck' | 'autocapitalize' | 'maxlength' | 'minlength' | 'pattern' | 'min' | 'max' | 'step'>>;
+// Every native attribute reaches the fieldset; aria-label or aria-labelledby names it in place of label.
+export const RadioGroup = RadioGroupBase as WithNativeAttributes<typeof RadioGroupBase, FieldsetHTMLAttributes>;
+export const CheckboxGroup = CheckboxGroupBase as WithNativeAttributes<typeof CheckboxGroupBase, FieldsetHTMLAttributes>;
+// Every native attribute reaches the root; title is the heading of the summary, never a tooltip.
+export const ErrorSummary = ErrorSummaryBase as WithNativeAttributes<typeof ErrorSummaryBase, HTMLAttributes>;
