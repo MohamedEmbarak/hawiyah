@@ -22,9 +22,10 @@
 .hw-icon[data-icon='checkmark-circle-02'] { --hw-icon-image: url('./assets/icons/checkmark-circle-02.svg'); }
 .hw-icon[data-icon='thumbs-up'] { --hw-icon-image: url('./assets/icons/thumbs-up.svg'); }
 .hw-icon[data-icon='thumbs-down'] { --hw-icon-image: url('./assets/icons/thumbs-down.svg'); }
-/* Opt in only for semantic forward/back; physical directions retain their meaning.
-   The list matches directionalOptIn in assets/icons/provenance.json. */
-.hw-icon:is([data-icon='arrow-left-01'], [data-icon='arrow-right-01'], [data-icon='arrow-left-02'], [data-icon='arrow-right-02'], [data-icon='arrow-up-right-01'])[data-directional='true'] {
+/* An icon turns when its markup asks for it: for semantic forward and back, while a physical direction keeps its meaning.
+   The components ask for it for the arrows with directionalOptIn in assets/icons/provenance.json, and an application for
+   an arrow of its own. */
+.hw-icon.hw-icon[data-directional='true'] {
   --_hw-mirror: var(--_hw-rtl-only) scaleX(-1);
   transform: var(--_hw-mirror, none);
 }

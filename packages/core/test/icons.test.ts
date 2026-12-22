@@ -38,9 +38,10 @@ export const none: IconName = 7;
   for (const [name, file] of rules) { expect(file).toMatch(new RegExp(`/${name}\\.svg$`)); expect(existsSync(resolve(styles, file)), file).toBe(true); }
 }, 60_000);
 
-it('[ICON-02] the arrows that the stylesheet can turn are the ones that turn without being asked', () => {
-  const turning = [.../\.hw-icon:is\(([^)]*)\)\[data-directional='true'\]/.exec(css)![1]!.matchAll(/data-icon='([^']+)'/g)].map(match => match[1]!);
-  expect([...rules.keys()].filter(name => isDirectionalIcon(name)).sort()).toEqual(turning.sort());
+it('[ICON-02] the icons that turn without being asked are the arrows that the record of the artwork names', () => {
+  const { icons } = JSON.parse(readFileSync(resolve(styles, 'assets/icons/provenance.json'), 'utf8')) as { icons: { name: string; directionalOptIn: boolean }[] };
+  const turning = [...rules.keys()].filter(name => isDirectionalIcon(name)).sort();
+  expect(turning).toEqual(icons.filter(({ directionalOptIn }) => directionalOptIn).map(({ name }) => name).sort());
   expect(turning).toEqual(['arrow-left-01', 'arrow-left-02', 'arrow-right-01', 'arrow-right-02', 'arrow-up-right-01']);
   expect(isDirectionalIcon('arrow-left-01', false)).toBe(false); expect(isDirectionalIcon('own-arrow', true)).toBe(true); expect(isDirectionalIcon('own-arrow')).toBe(false);
 });

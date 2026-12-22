@@ -526,7 +526,8 @@ circles use `.hw-icon-background` around `.hw-icon`; they are not buttons.
 
 An icon and a Featured icon are authored markup as well. An icon beside a text is hidden;
 one that says something on its own has `role="img"` and an `aria-label` instead. The
-arrows to the left, to the right and out of the page take `data-directional="true"`:
+arrows to the left, to the right and out of the page, and an own arrow, take
+`data-directional="true"`:
 
 ```html
 <span class="hw-icon" data-icon="home-01" aria-hidden="true"></span>
