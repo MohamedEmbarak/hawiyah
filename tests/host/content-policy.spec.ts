@@ -51,7 +51,7 @@ function linker(): Plugin {
 // One build for the whole file: its tests stay in one worker.
 test.describe.configure({ mode: 'default' });
 let server: Awaited<ReturnType<typeof serve>>;
-const files = new Map<string, string | Uint8Array>([['page.css', '.request-cards { --hw-layout-columns: 3; }']]);
+const files = new Map<string, string | Uint8Array>([['page.css', '.request-cards { --hw-layout-columns: 3; } .corner { position: fixed; inset: 0 0 auto auto; padding: 8px; background: white; line-height: 0; z-index: 1; }']]);
 const find = (name: string) => files.get(name) ?? (existsSync(new URL(name, styles)) ? readFileSync(new URL(name, styles)) : undefined);
 test.beforeAll(async () => {
   test.setTimeout(180_000);
@@ -142,32 +142,39 @@ for (const adapter of ADAPTERS) {
   });
 }
 
-test('CONTENT-POLICY-04 vanilla: every controller starts under the policy without style attributes', async ({ page }) => {
+test('CONTENT-POLICY-04 vanilla: every controller starts and ends under the policy without style attributes', async ({ page }) => {
   const problems = await open(page, 'strict/vanilla/browser#hooks');
   await expect(page.locator('.hw-calendar-day').first()).toBeAttached();
   expect(await page.locator('[data-hw]').count()).toBeGreaterThan(45);
+  await page.evaluate(() => (window as unknown as { release: () => void }).release());
+  // The page is as it was written, with the value that it had set on each element.
+  expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('main *')].filter((element) => element.getAttribute('style') !== '--page-value: 1;' || element.style.length !== 1).map((element) => element.outerHTML))).toEqual([]);
   expect(await problems()).toEqual([]);
 });
 
-test('CONTENT-POLICY-07: files from another host need its name in the header, and its permission for the icons and the fonts', async ({ page }) => {
-  let permission = '';
+test('CONTENT-POLICY-07: files from another host need its name in the header, and its permission for the icons and the fonts', async ({ page, browserName }) => {
+  let permission = 'https://example.sa';
   const assets = await serve((path) => find(path.slice(1)), () => ({ 'access-control-allow-origin': permission, 'cache-control': 'no-store' }));
   const policy = CONTENT_POLICY.replaceAll("-src 'self'", `-src 'self' ${assets.address}`);
-  const site = await serve(() => html('vanilla', vanillaPage).replace(/ (href|src)="\//gu, ` $1="${assets.address}/`), () => ({ 'content-security-policy': policy }));
+  const icon = '<span class="corner"><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></span>';
+  const site = await serve(() => html('vanilla', vanillaPage + icon).replace(/ (href|src)="\//gu, ` $1="${assets.address}/`), () => ({ 'content-security-policy': policy }));
+  const look = () => page.locator('.corner').screenshot();
+  const fonts = () => page.evaluate(() => [...new Set([...document.fonts].map((font) => font.status))]);
   try {
+    await page.goto(site.address);
+    // WebKit loads a font without it.
+    if (browserName !== 'webkit') await expect.poll(fonts).toContain('error');
+    const without = await look();
+
     permission = site.address;
-    const problems = await watch(page), arrived: string[] = [], refused: string[] = [];
-    page.on('requestfinished', (request) => arrived.push(request.url()));
-    page.on('requestfailed', (request) => refused.push(request.url()));
-    const kinds = (addresses: string[]) => ['icons', 'fonts'].filter((kind) => addresses.some((address) => address.startsWith(`${assets.address}/assets/${kind}/`)));
+    const problems = await watch(page);
     await page.goto(site.address);
     await use(page);
-    await expect.poll(() => kinds(arrived)).toEqual(['icons', 'fonts']);
-    expect(refused).toEqual([]);
+    await expect.poll(fonts).toContain('loaded');
+    expect(await fonts()).not.toContain('error');
     expect(await problems()).toEqual([]);
-    permission = 'https://example.sa';
-    await page.reload();
-    await expect.poll(() => kinds(refused)).toEqual(['icons', 'fonts']);
+    // Last, because Playwright adds a style element of its own for a screenshot.
+    await expect.poll(async () => (await look()).equals(without), 'the icon looks as it does without the permission').toBe(false);
   } finally {
     await site.close();
     await assets.close();

@@ -194,14 +194,18 @@ describe('observe', () => {
 
   it('[ENHANCE-11] looks only inside its root, only when it is asked to, and no longer after its release', async () => {
     mount('<main></main><aside></aside>');
-    started(document); const release = started(get('main'), { observe: true });
+    const onError = vi.fn(), mistake = document.createElement('div'); mistake.dataset.hw = 'tabs';
+    started(document); const release = started(get('main'), { observe: true, onError });
     get('aside').innerHTML = tabs('a'); await settled();
     expect(getController(get('aside [data-hw]'), 'tabs')).toBeUndefined();
     get('main').innerHTML = tabs('b'); await settled();
     const element = get('main [data-hw]'); expect(getController(element, 'tabs')).toBeDefined();
+    // What has left again before the observer runs is not tried.
+    get('main').append(mistake); mistake.remove(); await settled();
     element.remove(); release(); await settled();
-    get('main').innerHTML = tabs('c'); await settled();
+    get('main').innerHTML = tabs('c'); get('main').append(mistake); await settled();
     expect([getController(element, 'tabs'), getController(get('main [data-hw]'), 'tabs')]).toEqual([undefined, undefined]);
+    expect(onError).not.toHaveBeenCalled();
   });
 
   it('[ENHANCE-12] starts the rest of the added content when the callback throws, and the error reaches the page', async () => {

@@ -39,13 +39,16 @@ ${button(dialog.title, 'data-hw-dialog-open="new-request"')}
 
 if (typeof document !== 'undefined') {
   const main = document.querySelector('main')!;
-  if (location.hash === '#hooks') main.innerHTML = Object.entries(hookMarkup).map(([name, markup]) => markup(name)).join('');
-  else if (!main.hasChildNodes()) {
+  if (location.hash === '#hooks') {
+    main.innerHTML = Object.entries(hookMarkup).map(([name, markup]) => markup(name)).join('');
+    // A value that the page sets itself, which every controller leaves there.
+    for (const element of main.querySelectorAll<HTMLElement>('*')) element.style.setProperty('--page-value', '1');
+  } else if (!main.hasChildNodes()) {
     // Without style attributes a script of the page sets the values that no controller sets.
     main.innerHTML = page.replaceAll(/ style="[^"]*"/gu, '');
     const set = (selector: string, styles: object) => { for (const [name, value] of Object.entries(styles)) main.querySelector<HTMLElement>(selector)!.style.setProperty(name, String(value)); };
     set('.hw-grid', layoutStyles({ columns: cells.length }));
     set('.hw-rating-star:nth-child(4) .hw-rating-fill', { '--hw-rating-fill': '50%' });
   }
-  enhance(document);
+  Object.assign(window, { release: enhance(document) });
 }

@@ -12,11 +12,11 @@ Content-Security-Policy: default-src 'self'; style-src 'self'; style-src-attr 'u
 
 Table: What each directive is for
 
-| Directive | Value | What it covers |
-| --- | --- | --- |
-| default-src | 'self' | Scripts, icons and fonts. The icons are images that the stylesheet uses as masks, so img-src applies to them, and font-src applies to the fonts. Both take this value when the header does not name them. |
-| style-src | 'self' | The stylesheet as a file. A `style` element in the page stays refused. |
-| style-src-attr | 'unsafe-inline' | The custom properties that a server writes into `style` attributes, which a later section lists. The value reaches attributes only. |
+| Directive | What it covers |
+| --- | --- |
+| default-src with the value 'self' | Scripts, icons and fonts. The icons are images that the stylesheet uses as masks, so img-src applies to them, and font-src applies to the fonts. Both take this value when the header does not name them. |
+| style-src with the value 'self' | The stylesheet as a file. A `style` element in the page stays refused. |
+| style-src-attr with the value 'unsafe-inline' | The custom properties that a server writes into `style` attributes, which a later section lists. The value reaches attributes only. |
 
 The application adds what its own parts need, such as the address of a service in connect-src. The directives base-uri, form-action and frame-ancestors do not take the value of default-src. No component needs them, so the application sets them as strictly as its pages allow.
 
@@ -24,10 +24,16 @@ The header describes the built application. The development servers of the frame
 
 ## Files from another host
 
-When the files come from another host, the policy names that host. Its answers also need the header Access-Control-Allow-Origin with the address of the site, because a browser loads a font, and an image that is used as a mask, from another host only with that permission.
+When the files come from another host, the policy of the page names that host.
 
-```text title="Response header"
+```text title="Response header of the page"
 Content-Security-Policy: default-src 'self' https://static.example.sa; style-src 'self' https://static.example.sa; style-src-attr 'unsafe-inline'
+```
+
+By their specifications, a font and an image that is used as a mask are loaded from another host only with the permission of that host. The answers with the files therefore name the address of the site.
+
+```text title="Response header of the files"
+Access-Control-Allow-Origin: https://www.example.sa
 ```
 
 ## What the components write
@@ -65,13 +71,19 @@ The application writes those values into its own stylesheet, on a class that it 
 <div class="hw-grid request-cards">…</div>
 ```
 
-The class sets both properties, so the page has no `style` attribute. In React the component receives the class in `className`, in Vue and Angular in `class`.
+The class sets both properties, so the page has no `style` attribute. A component in React, Vue or Angular receives the class in the same way as every element of that framework.
 
 An older browser that does not know the directive style-src-attr applies style-src to attributes, so it shows a page of the server in the same way, also with the first header.
 
 ## Checking a page
 
-A site that has no policy yet can send the same value in the header Content-Security-Policy-Report-Only. The browser then reports what the policy would refuse, and refuses nothing. In both cases the document receives an event for each refusal.
+A site that has no policy yet can send the same value in a header that only reports. The browser then names what the policy would refuse, and refuses nothing.
+
+```text title="Response header"
+Content-Security-Policy-Report-Only: default-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'
+```
+
+With either header the document receives an event for each refusal.
 
 ```js title="scripts/policy-report.js"
 document.addEventListener('securitypolicyviolation', event => {

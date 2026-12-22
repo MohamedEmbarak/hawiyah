@@ -47,12 +47,12 @@ document.querySelector('#updated').textContent = Hawiyah.formatCalendarDate('202
 
 Table: The files of a page without a build step
 
-| File | Place | Use |
-| --- | --- | --- |
-| styles.min.css | `@hawiyah/styles`, in dist | Every component and the tokens. The directory assets of the same package stands beside it and holds the icons and the fonts. |
-| hawiyah.min.js | `@hawiyah/vanilla`, in dist/browser | The controllers and the global object. |
-| reset.css | `@hawiyah/styles`, in dist | Optional: a reset for a new page whose base styling the application owns. |
-| fonts.css | `@hawiyah/styles`, in dist | Optional: the fonts that the tokens name. |
+| File | Use |
+| --- | --- |
+| `@hawiyah/styles/styles.min.css` | Every component and the tokens. It stands in the directory dist of its package, beside the directory assets, which holds the icons and the fonts. |
+| `@hawiyah/vanilla/browser/hawiyah.min.js` | The controllers and the global object. It stands in the directory dist/browser of its package. |
+| `@hawiyah/styles/reset.css` | Optional: a reset for a new page whose base styling the application owns. |
+| `@hawiyah/styles/fonts.css` | Optional: the fonts that the tokens name. |
 
 Each release on GitHub contains a zip archive with these files, the licences and one example page, for a team that does not use npm. Serve the files from the site of the page itself. A public content delivery network learns the address of every visitor and which page the visitor opens, and the content policy of the page has to allow it.
 
