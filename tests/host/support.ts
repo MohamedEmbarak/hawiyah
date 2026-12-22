@@ -91,13 +91,6 @@ export async function keyboardFocus(page: Page, locator: Locator): Promise<void>
   expect(await locator.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
 }
 
-/** A picture of an element that stands on whole pixels, so that its thin lines are not mixed with what is beside them. */
-export async function pixelPicture(locator: Locator): Promise<Buffer> {
-  await locator.scrollIntoViewIfNeeded();
-  await locator.evaluate((node: HTMLElement) => { const { x, y } = node.getBoundingClientRect(); node.style.translate = `${Math.round(x) - x}px ${Math.round(y) - y}px`; });
-  return locator.screenshot();
-}
-
 /** Colours (rgba strings) of the middle pixel row of a PNG screenshot, decoded in the page. */
 export async function middleRow(page: Page, png: Buffer): Promise<string[]> {
   return page.evaluate(async (source) => {
@@ -115,4 +108,17 @@ export async function middleRow(page: Page, png: Buffer): Promise<string[]> {
     for (let index = 0; index < data.length; index += 4) colours.push(`${data[index]},${data[index + 1]},${data[index + 2]},${data[index + 3]}`);
     return colours;
   }, png.toString('base64'));
+}
+
+/** A colour as the browser paints it on the page. Chromium gives the system colour Highlight an opacity of 80 % on Linux, which its computed value hides. */
+export async function paintedColour(page: Page, colour: string): Promise<string> {
+  const id = 'painted-colour';
+  await page.evaluate(([name, value]) => {
+    const probe = document.createElement('i'); probe.id = name!;
+    probe.style.cssText = `position: fixed; inset-block-start: 0; inset-inline-start: 0; z-index: 99999; inline-size: 16px; block-size: 16px; background: linear-gradient(${value}, ${value}), Canvas; forced-color-adjust: none`;
+    document.body.append(probe);
+  }, [id, colour]);
+  const row = await middleRow(page, await page.locator(`#${id}`).screenshot());
+  await page.locator(`#${id}`).evaluate((node) => node.remove());
+  return row[8]!;
 }
