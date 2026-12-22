@@ -1,0 +1,363 @@
+{
+  "id": "filter-panel",
+  "name": "FilterPanel",
+  "labelAr": "لوحة التصفية",
+  "category": "forms",
+  "description": "A form around the filters of a list that opens from a button on narrow screens; FilterGroup folds the controls of one filter, and AppliedFilters shows the filters in use as chips.",
+  "cssClasses": [
+    "hw-filter-panel",
+    "hw-filter-panel-toggle",
+    "hw-filter-panel-count",
+    "hw-filter-panel-content",
+    "hw-filter-panel-actions",
+    "hw-filter-group",
+    "hw-filter-group-summary",
+    "hw-filter-group-content",
+    "hw-applied-filters"
+  ],
+  "interaction": "interactive",
+  "sourceType": "interactive",
+  "planned": ["vanilla", "react", "vue", "angular"],
+  "built": ["vanilla", "react", "vue", "angular"],
+  "verified": ["vanilla", "react", "vue", "angular"],
+  "evidence": [
+    {
+      "adapter": "vanilla",
+      "kind": "behavior",
+      "source": "packages/vanilla/test/filter-panel.test.ts",
+      "tests": [
+        "[fp-markup] completes the authored panel to the markup of the other adapters",
+        "[fp-name] keeps an authored name, else takes the option, else data-hw-label",
+        "[fp-toggle] opens and closes from the toggle and reports each change once",
+        "[fp-count] shows the count as text of the toggle only above 0, from a function or a template",
+        "[fp-apply] prevents the native submission, reports the form data and closes to the toggle first",
+        "[fp-apply-wide] leaves focus and the open state while the toggle is not displayed",
+        "[fp-native] submits natively without an apply handler",
+        "[fp-submit-prevented] does not apply a submission the application prevented",
+        "[fp-clear] reports the authored clear button and resets nothing itself",
+        "[fp-invalid] opens the closed panel and the closed group around an invalid control",
+        "[fp-narrow] opens the closed panel when it would disappear around the focused control, and reports it once",
+        "[fp-group-name] names a group by its summary, unless the markup names it, and takes the name away again",
+        "[fp-chips] builds the chips of the other adapters from items, and is hidden without items",
+        "[fp-chips-authored] keeps the authored chips and names their buttons",
+        "[fp-remove] reports the id and moves focus to the next chip, the previous one, then the toggle",
+        "[fp-remove-wide] moves focus to the first control of the panel while the toggle is not displayed",
+        "[fp-remove-late] recovers focus after a delayed removal, and not when the item stays",
+        "[fp-text] writes nothing for missing text and reports each once",
+        "[fp-cleanup] destroy restores the authored markup, stops listening and allows a second controller"
+      ],
+      "scope": "Unit assertions in jsdom with a simulated layout: the markup and the names, opening and closing, the submission with and without a handler, invalid controls, the chips, and the place of focus after applying and removing.",
+      "command": "pnpm exec vitest run packages/vanilla/test/filter-panel.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "behavior",
+      "source": "packages/react/react.filter-panel.test.tsx",
+      "tests": [
+        "[fp-markup] renders the closed panel, its open group and its actions",
+        "[fp-name] is named by aria-label, else aria-labelledby, else label, and passes root attributes and the ref on",
+        "[fp-toggle] opens and closes from the toggle and reports each change once",
+        "[fp-count] shows the count as text of the toggle only above 0",
+        "[fp-apply] prevents the native submission, reports the form data and closes to the toggle first",
+        "[fp-apply-wide] leaves focus and the open state while the toggle is not displayed",
+        "[fp-native] submits natively without an apply handler",
+        "[fp-submit-prevented] does not apply a submission the application prevented",
+        "[fp-clear] renders the clear button only while the handler is bound and resets nothing itself",
+        "[fp-invalid] opens the closed panel and the closed group around an invalid control",
+        "[fp-narrow] opens the closed panel when it would disappear around the focused control, and reports it once",
+        "[fp-group] is open by default, toggles from the summary and reports each change once",
+        "[fp-chips] renders a named group of chips, and nothing without items",
+        "[fp-remove] reports the id and moves focus to the next chip, the previous one, then the toggle",
+        "[fp-remove-wide] moves focus to the first control of the panel while the toggle is not displayed",
+        "[fp-remove-late] recovers focus once a delayed removal is rendered, and not when the item stays",
+        "[fp-text] renders nothing for missing text and reports each once"
+      ],
+      "scope": "Unit assertions in jsdom with a simulated layout: the markup and the names, opening and closing, the submission with and without a handler, invalid controls, the chips, and the place of focus after applying and removing.",
+      "command": "pnpm exec vitest run packages/react/react.filter-panel.test.tsx",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "behavior",
+      "source": "packages/vue/test/filter-panel.test.ts",
+      "tests": [
+        "[fp-markup] renders the closed panel, its open group and its actions",
+        "[fp-name] is named by aria-label, else aria-labelledby, else label, and passes root attributes on",
+        "[fp-toggle] opens and closes from the toggle and reports each change once",
+        "[fp-count] shows the count as text of the toggle only above 0",
+        "[fp-apply] prevents the native submission, reports the form data and closes to the toggle first",
+        "[fp-apply-wide] leaves focus and the open state while the toggle is not displayed",
+        "[fp-native] submits natively without an apply listener",
+        "[fp-submit-prevented] does not apply a submission the application prevented",
+        "[fp-clear] renders the clear button only while the listener is bound and resets nothing itself",
+        "[fp-invalid] opens the closed panel and the closed group around an invalid control",
+        "[fp-narrow] opens the closed panel when it would disappear around the focused control, and reports it once",
+        "[fp-group] is open by default, toggles from the summary and reports each change once",
+        "[fp-chips] renders a named group of chips, and nothing without items",
+        "[fp-remove] reports the id and moves focus to the next chip, the previous one, then the toggle",
+        "[fp-remove-wide] moves focus to the first control of the panel while the toggle is not displayed",
+        "[fp-remove-late] recovers focus once a delayed removal is rendered, and not when the item stays",
+        "[fp-text] renders nothing for missing text and reports each once"
+      ],
+      "scope": "Unit assertions in jsdom with a simulated layout: the markup and the names, opening and closing, the submission with and without a handler, invalid controls, the chips, and the place of focus after applying and removing.",
+      "command": "pnpm exec vitest run packages/vue/test/filter-panel.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "angular",
+      "kind": "behavior",
+      "source": "packages/angular/test/filter-panel.test.ts",
+      "tests": [
+        "[fp-markup] renders the closed panel, its open group and its actions",
+        "[fp-name] takes aria-label, else aria-labelledby, else label, and leaves none on the host",
+        "[fp-toggle] opens and closes from the toggle and reports each change once",
+        "[fp-count] shows the count as text of the toggle only above 0",
+        "[fp-apply] prevents the native submission, reports the form data and closes to the toggle first",
+        "[fp-apply-wide] leaves focus and the open state while the toggle is not displayed",
+        "[fp-native] submits natively without an apply listener",
+        "[fp-submit-prevented] does not apply a submission the application prevented",
+        "[fp-clear] renders the clear button only while the listener is bound and resets nothing itself",
+        "[fp-invalid] opens the closed panel and the closed group around an invalid control before the event returns",
+        "[fp-narrow] opens the closed panel when it would disappear around the focused control, and reports it once",
+        "[fp-group] is open by default, toggles from the summary and reports each change once",
+        "[fp-chips] renders the group on the host, and nothing without items",
+        "[fp-remove] reports the id and moves focus to the next chip, the previous one, then the toggle",
+        "[fp-remove-wide] moves focus to the first control of the panel while the toggle is not displayed",
+        "[fp-remove-late] recovers focus once a delayed removal is rendered, and not when the item stays",
+        "[fp-text] renders nothing for missing text and reports each once"
+      ],
+      "scope": "Unit assertions in jsdom with a simulated layout: the markup and the names, opening and closing, the submission with and without a handler, invalid controls, the chips, and the place of focus after applying and removing.",
+      "command": "pnpm exec vitest run packages/angular/test/filter-panel.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "hydration",
+      "source": "packages/react/react.filter-panel.test.tsx",
+      "tests": [
+        "[fp-server] renders on the server and hydrates without a mismatch"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch.",
+      "command": "pnpm exec vitest run packages/react/react.filter-panel.test.tsx",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "hydration",
+      "source": "packages/vue/test/filter-panel.test.ts",
+      "tests": [
+        "[fp-server] renders on the server and hydrates without a mismatch"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch.",
+      "command": "pnpm exec vitest run packages/vue/test/filter-panel.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "angular",
+      "kind": "hydration",
+      "source": "packages/angular/test/hydration.test.ts",
+      "tests": [
+        "hydrates filter panel and applied filters in place",
+        "[fp-server] hydrates the filter panel in place, and the list of applied filters still follows its label and its items"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch; the nodes and the ids of the server are kept.",
+      "command": "pnpm exec vitest run packages/angular/test/hydration.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vanilla",
+      "kind": "browser-behavior",
+      "source": "tests/host/filter-panel.spec.ts",
+      "tests": [
+        "FILTER-PANEL-01 vanilla: below 48rem the keyboard opens and closes the panel, and a closed panel is one tab stop (en)",
+        "FILTER-PANEL-01 vanilla: below 48rem the keyboard opens and closes the panel, and a closed panel is one tab stop (ar)",
+        "FILTER-PANEL-02 vanilla: from 48rem the content of a closed panel shows and the toggle does not (en)",
+        "FILTER-PANEL-02 vanilla: from 48rem the content of a closed panel shows and the toggle does not (ar)",
+        "FILTER-PANEL-03 vanilla: removing filters with the keyboard moves focus from chip to chip, then to the panel (en)",
+        "FILTER-PANEL-03 vanilla: removing filters with the keyboard moves focus from chip to chip, then to the panel (ar)",
+        "FILTER-PANEL-05 vanilla: text of twice the size is neither cut off nor beside the page (en)",
+        "FILTER-PANEL-05 vanilla: text of twice the size is neither cut off nor beside the page (ar)",
+        "FILTER-PANEL-06 vanilla: the state outlives a resize, and a control with focus stays in the page",
+        "FILTER-PANEL-07 vanilla: applying with a click hands over the data, and closes the panel with focus on the toggle below 48rem",
+        "FILTER-PANEL-07 vanilla: applying with Enter in the field hands over the data, and closes the panel with focus on the toggle below 48rem",
+        "FILTER-PANEL-08 vanilla: submitting with the button shows, focuses and explains an invalid control in a closed panel and a closed group",
+        "FILTER-PANEL-09 vanilla: clearing leaves the controls to the application and focus on the button",
+        "FILTER-PANEL-10 vanilla: a group names the controls in it, and Tab passes a closed one",
+        "FILTER-PANEL-12 vanilla: without handlers the browser submits and resets the form",
+        "FILTER-PANEL-16 vanilla: a calendar that is open in the panel stays open, and closes to its button, when the window becomes narrower"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: the panel on both sides of 48rem and across a resize, also with a calendar open in it, applying with the pointer and the keyboard, an invalid control in a closed group, clearing, removing chips, the submission by the browser and text of 200 %. No other browser and no screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/filter-panel.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "browser-behavior",
+      "source": "tests/host/filter-panel.spec.ts",
+      "tests": [
+        "FILTER-PANEL-01 react: below 48rem the keyboard opens and closes the panel, and a closed panel is one tab stop (en)",
+        "FILTER-PANEL-01 react: below 48rem the keyboard opens and closes the panel, and a closed panel is one tab stop (ar)",
+        "FILTER-PANEL-02 react: from 48rem the content of a closed panel shows and the toggle does not (en)",
+        "FILTER-PANEL-02 react: from 48rem the content of a closed panel shows and the toggle does not (ar)",
+        "FILTER-PANEL-03 react: removing filters with the keyboard moves focus from chip to chip, then to the panel (en)",
+        "FILTER-PANEL-03 react: removing filters with the keyboard moves focus from chip to chip, then to the panel (ar)",
+        "FILTER-PANEL-05 react: text of twice the size is neither cut off nor beside the page (en)",
+        "FILTER-PANEL-05 react: text of twice the size is neither cut off nor beside the page (ar)",
+        "FILTER-PANEL-06 react: the state outlives a resize, and a control with focus stays in the page",
+        "FILTER-PANEL-07 react: applying with a click hands over the data, and closes the panel with focus on the toggle below 48rem",
+        "FILTER-PANEL-07 react: applying with Enter in the field hands over the data, and closes the panel with focus on the toggle below 48rem",
+        "FILTER-PANEL-08 react: submitting with the button shows, focuses and explains an invalid control in a closed panel and a closed group",
+        "FILTER-PANEL-09 react: clearing leaves the controls to the application and focus on the button",
+        "FILTER-PANEL-10 react: a group names the controls in it, and Tab passes a closed one",
+        "FILTER-PANEL-12 react: without handlers the browser submits and resets the form",
+        "FILTER-PANEL-16 react: a calendar that is open in the panel stays open, and closes to its button, when the window becomes narrower"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: the panel on both sides of 48rem and across a resize, also with a calendar open in it, applying with the pointer and the keyboard, an invalid control in a closed group, clearing, removing chips, the submission by the browser and text of 200 %. No other browser and no screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/filter-panel.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "browser-behavior",
+      "source": "tests/host/filter-panel.spec.ts",
+      "tests": [
+        "FILTER-PANEL-01 vue: below 48rem the keyboard opens and closes the panel, and a closed panel is one tab stop (en)",
+        "FILTER-PANEL-01 vue: below 48rem the keyboard opens and closes the panel, and a closed panel is one tab stop (ar)",
+        "FILTER-PANEL-02 vue: from 48rem the content of a closed panel shows and the toggle does not (en)",
+        "FILTER-PANEL-02 vue: from 48rem the content of a closed panel shows and the toggle does not (ar)",
+        "FILTER-PANEL-03 vue: removing filters with the keyboard moves focus from chip to chip, then to the panel (en)",
+        "FILTER-PANEL-03 vue: removing filters with the keyboard moves focus from chip to chip, then to the panel (ar)",
+        "FILTER-PANEL-05 vue: text of twice the size is neither cut off nor beside the page (en)",
+        "FILTER-PANEL-05 vue: text of twice the size is neither cut off nor beside the page (ar)",
+        "FILTER-PANEL-06 vue: the state outlives a resize, and a control with focus stays in the page",
+        "FILTER-PANEL-07 vue: applying with a click hands over the data, and closes the panel with focus on the toggle below 48rem",
+        "FILTER-PANEL-07 vue: applying with Enter in the field hands over the data, and closes the panel with focus on the toggle below 48rem",
+        "FILTER-PANEL-08 vue: submitting with the button shows, focuses and explains an invalid control in a closed panel and a closed group",
+        "FILTER-PANEL-09 vue: clearing leaves the controls to the application and focus on the button",
+        "FILTER-PANEL-10 vue: a group names the controls in it, and Tab passes a closed one",
+        "FILTER-PANEL-12 vue: without handlers the browser submits and resets the form",
+        "FILTER-PANEL-16 vue: a calendar that is open in the panel stays open, and closes to its button, when the window becomes narrower"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: the panel on both sides of 48rem and across a resize, also with a calendar open in it, applying with the pointer and the keyboard, an invalid control in a closed group, clearing, removing chips, the submission by the browser and text of 200 %. No other browser and no screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/filter-panel.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "angular",
+      "kind": "browser-behavior",
+      "source": "tests/host/filter-panel.spec.ts",
+      "tests": [
+        "FILTER-PANEL-01 angular: below 48rem the keyboard opens and closes the panel, and a closed panel is one tab stop (en)",
+        "FILTER-PANEL-01 angular: below 48rem the keyboard opens and closes the panel, and a closed panel is one tab stop (ar)",
+        "FILTER-PANEL-02 angular: from 48rem the content of a closed panel shows and the toggle does not (en)",
+        "FILTER-PANEL-02 angular: from 48rem the content of a closed panel shows and the toggle does not (ar)",
+        "FILTER-PANEL-03 angular: removing filters with the keyboard moves focus from chip to chip, then to the panel (en)",
+        "FILTER-PANEL-03 angular: removing filters with the keyboard moves focus from chip to chip, then to the panel (ar)",
+        "FILTER-PANEL-05 angular: text of twice the size is neither cut off nor beside the page (en)",
+        "FILTER-PANEL-05 angular: text of twice the size is neither cut off nor beside the page (ar)",
+        "FILTER-PANEL-06 angular: the state outlives a resize, and a control with focus stays in the page",
+        "FILTER-PANEL-07 angular: applying with a click hands over the data, and closes the panel with focus on the toggle below 48rem",
+        "FILTER-PANEL-07 angular: applying with Enter in the field hands over the data, and closes the panel with focus on the toggle below 48rem",
+        "FILTER-PANEL-08 angular: submitting with the button shows, focuses and explains an invalid control in a closed panel and a closed group",
+        "FILTER-PANEL-09 angular: clearing leaves the controls to the application and focus on the button",
+        "FILTER-PANEL-10 angular: a group names the controls in it, and Tab passes a closed one",
+        "FILTER-PANEL-12 angular: without handlers the browser submits and resets the form",
+        "FILTER-PANEL-13 angular: a submit listener on the host runs after apply; one in the capture phase prevents it",
+        "FILTER-PANEL-16 angular: a calendar that is open in the panel stays open, and closes to its button, when the window becomes narrower"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: the panel on both sides of 48rem and across a resize, also with a calendar open in it, applying with the pointer and the keyboard, an invalid control in a closed group, clearing, removing chips, the submission by the browser and text of 200 %. No other browser and no screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/filter-panel.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vanilla",
+      "kind": "browser-behavior",
+      "source": "tests/host/request-list.spec.ts",
+      "tests": [
+        "REQUEST-LIST-02 vanilla: at 320 px the panel opens, filters, counts and closes with the keyboard alone (en)",
+        "REQUEST-LIST-02 vanilla: at 320 px the panel opens, filters, counts and closes with the keyboard alone (ar)"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: a complete list of requests with the panel, the chips and ResultsView at 320 px, used with the keyboard alone. No other browser and no screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/request-list.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "browser-behavior",
+      "source": "tests/host/request-list.spec.ts",
+      "tests": [
+        "REQUEST-LIST-02 react: at 320 px the panel opens, filters, counts and closes with the keyboard alone (en)",
+        "REQUEST-LIST-02 react: at 320 px the panel opens, filters, counts and closes with the keyboard alone (ar)"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: a complete list of requests with the panel, the chips and ResultsView at 320 px, used with the keyboard alone. No other browser and no screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/request-list.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "browser-behavior",
+      "source": "tests/host/request-list.spec.ts",
+      "tests": [
+        "REQUEST-LIST-02 vue: at 320 px the panel opens, filters, counts and closes with the keyboard alone (en)",
+        "REQUEST-LIST-02 vue: at 320 px the panel opens, filters, counts and closes with the keyboard alone (ar)"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: a complete list of requests with the panel, the chips and ResultsView at 320 px, used with the keyboard alone. No other browser and no screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/request-list.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "angular",
+      "kind": "browser-behavior",
+      "source": "tests/host/request-list.spec.ts",
+      "tests": [
+        "REQUEST-LIST-02 angular: at 320 px the panel opens, filters, counts and closes with the keyboard alone (en)",
+        "REQUEST-LIST-02 angular: at 320 px the panel opens, filters, counts and closes with the keyboard alone (ar)"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: a complete list of requests with the panel, the chips and ResultsView at 320 px, used with the keyboard alone. No other browser and no screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/request-list.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    }
+  ],
+  "implementationSources": {
+    "react": [
+      "packages/react/src/filter-panel.tsx"
+    ],
+    "vue": [
+      "packages/vue/src/filter-panel.ts"
+    ],
+    "angular": [
+      "packages/angular/src/filter-panel.ts"
+    ],
+    "vanilla": [
+      "packages/vanilla/src/filter-panel.ts",
+      "packages/styles/src/filter-panel.css"
+    ],
+    "core": [
+      "packages/core/src/filter-panel.ts",
+      "packages/core/src/removal-focus.ts"
+    ]
+  },
+  "notes": [
+    "The application filters the list, keeps the values and removes a filter. The panel reports the submitted form, and the chips report the id of the filter to remove.",
+    "The panel opens and closes below a viewport width of 48rem; from that width its content always shows.",
+    "In Angular a (submit) listener on the host is called after the apply output. An application that checks the values itself listens in the capture phase.",
+    "Safari does not focus a button that is clicked with the mouse, so after a removal with the mouse focus does not move on there."
+  ],
+  "documentation": "https://mohamedembarak.github.io/hawiyah/#component/filter-panel"
+}

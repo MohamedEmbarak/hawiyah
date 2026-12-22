@@ -56,6 +56,14 @@ export const TARGET_OVERRIDES = {
     approvedBy: 'lead',
     reason: 'The list of selected files is exported as createFileUploadList by @hawiyah/vanilla, FileUploadList by @hawiyah/react and @hawiyah/vue and HwFileUploadListComponent by @hawiyah/angular 0.3.0; components.json has no id of its own for it, so the FileUpload page documents it after the upload field (vanilla: after the stylesheet table of hw-upload, since there is no createFileUpload).',
   },
+  'filter-panel': {
+    vanilla: ['createFilterPanel', 'createAppliedFilters'],
+    react: ['FilterPanel', 'FilterGroup', 'AppliedFilters'],
+    vue: ['FilterPanel', 'FilterGroup', 'AppliedFilters'],
+    angular: ['HwFilterPanelComponent', 'HwFilterGroupComponent', 'HwAppliedFiltersComponent'],
+    approvedBy: 'lead',
+    reason: 'FilterGroup (hw-filter-group) folds the controls of one filter inside the panel, and AppliedFilters (createAppliedFilters, hw-applied-filters) shows the filters that the panel applied; components.json has no id of its own for them, so the FilterPanel page documents the three.',
+  },
   'app-shell': {
     vanilla: ['createAppShell', 'createSkipLink'],
     approvedBy: 'lead',

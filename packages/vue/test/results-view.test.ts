@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createApp, createSSRApp, h, nextTick, ref, shallowRef } from 'vue';
+import { createApp, createSSRApp, Fragment, h, nextTick, ref, shallowRef } from 'vue';
 import type { App, Component, VNodeChild } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
@@ -74,6 +74,12 @@ it('[rv-empty] shows the default message, or the region that replaces it, only w
   await render(() => h(View, { ...texts, status: 'empty' }, own)); expect(find('.hw-empty')).toBeNull(); expect(find('#own').parentElement).toBe(section()); expect(status().textContent).toBe('No requests');
   await render(() => h(View, texts, own)); expect(find('#own')).toBeNull();
 });
+it('[rv-empty-slot] shows the default message while the slot shows nothing, as a slot with default content does', async () => {
+  const items = ref<string[]>([]), open = ref(false);
+  await render(() => h(View, { ...texts, status: 'empty' }, { empty: () => [open.value ? h('p', { id: 'own' }, 'Nothing here') : null, h(Fragment, items.value.map(item => h('p', item)))] }));
+  expect(find('.hw-empty > h3').textContent).toBe('No requests'); open.value = true; await nextTick(); expect(find('.hw-empty')).toBeNull(); expect(find('#own').parentElement).toBe(section());
+  open.value = false; await nextTick(); expect(find('#own')).toBeNull(); expect(find('.hw-empty > h3').textContent).toBe('No requests'); items.value = ['Search all requests']; await nextTick(); expect(find('.hw-empty')).toBeNull(); expect(find('section > p').textContent).toBe('Search all requests');
+});
 it('[rv-error] shows the alert above the content, with a retry button only while the listener is bound', async () => {
   const retry = vi.fn(); await render(() => h(View, { ...texts, status: 'error', retryLabel: 'Try again', onRetry: retry }, () => h('ul')));
   expect(markup(find('.hw-alert'))).toBe(markup(alertMarkup)); expect(find('.hw-alert').nextElementSibling).toBe(find('.hw-results-content')); expect(find('ul')).not.toBeNull();
@@ -99,6 +105,10 @@ it('[rv-page-size] reports the chosen size as a number, and shows a bound value 
   const change = vi.fn(); await render(() => h(View, { ...texts, ...sizes, defaultPageSize: 25, 'onUpdate:pageSize': change })); expect(select('page-size').value).toBe('25');
   await choose('page-size', '10'); expect(change.mock.calls).toEqual([[10]]); expect(select('page-size').value).toBe('10');
   const bound = vi.fn(); await render(() => h(View, { key: 'bound', ...texts, ...sizes, pageSize: 10, 'onUpdate:pageSize': bound })); await choose('page-size', '25'); expect(bound.mock.calls).toEqual([[25]]); expect(select('page-size').value).toBe('10');
+});
+it('[rv-page-size-format] shows a size as the application writes it, and still reports the number', async () => {
+  const change = vi.fn(); await render(() => h(View, { ...texts, ...sizes, formatPageSize: (size: number) => new Intl.NumberFormat('ar-SA-u-nu-arab').format(size), 'onUpdate:pageSize': change }));
+  expect([...select('page-size').options].map(option => [option.value, option.text])).toEqual([['10', '١٠'], ['25', '٢٥']]); await choose('page-size', '25'); expect(change.mock.calls).toEqual([[25]]);
 });
 it('[rv-controls] renders a select only with both its label and its options', async () => {
   await render(() => h(View, { ...texts, sortLabel: 'Sort by', sortOptions: [], pageSizeLabel: 'Per page' })); expect(container.querySelectorAll('select')).toHaveLength(0); expect(messages()).toEqual([]);

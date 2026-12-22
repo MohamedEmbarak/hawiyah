@@ -72,6 +72,8 @@ the whole string; the controller adds no words or punctuation to it.
 | `createContentNavigation` | `label` |
 | `createCopyButton` | `label` (when the button has no `aria-label`, `aria-labelledby` or text), `copiedMessage`, `failedMessage` |
 | `createFeedback` | `successMessage` (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons="yes"]` and `[data-hw-feedback-reasons="no"]` groups of checkboxes inside `[data-hw-feedback-comment]`: the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
+| `createFilterPanel` | `label` (when the form has no `aria-label` or `aria-labelledby`); `getActiveMessage(count)` (`data-hw-active-message="{count} …"`) while the count is above 0. The texts of the buttons are authored |
+| `createAppliedFilters` | `label` (when the root has no `aria-label` or `aria-labelledby`); `getRemoveLabel(item)` (`data-hw-remove-label="… {label}"`) for each remove button without a name or a text |
 | `createFileDropzone` | `getRejectedMessage(rejected)` when `accept` or `maxSize` is set (asked for at the moment of a rejection otherwise); when `[data-hw-file-status]` exists: `getSelectedMessage(files)`, `unsupportedDropMessage` |
 | `createFileUploadList` | `labels` (core `FileUploadLabels`, including `getProgressLabel(name)` and `getRemoveLabel(name)`) |
 | `createMultiSelect` | `getResultsMessage(count)`; `requiredMessage` when required; optional `getSelectedMessage(count)` |
@@ -79,6 +81,7 @@ the whole string; the controller adds no words or punctuation to it.
 | `createPagination` | `label`; with an items container `getPageLabel(page)`, `getGapLabel(start, end)`, `jumpLabel`, `goLabel` |
 | `createPasswordField` | `showLabel`, `hideLabel` |
 | `createRangeSlider` | `getRangeLabel(lower, upper)` (`data-hw-range-label="{lower} – {upper}"`) when the root contains `[data-hw-range-output]` |
+| `createResultsView` | the text of the current status: `resultsMessage`, `loadingMessage`, `emptyTitle` (else the authored heading of `.hw-empty`) or `errorMessage` (else the authored text of the alert). For the first status an authored text in `.hw-results-status` is enough |
 | `createPortalHeader` | `menuLabel`, `navigationLabel`; optional `brandLabel` (see [PORTAL.md](PORTAL.md)) |
 | `createSideNavigation` | `label` (when the nav has no `aria-label` or `aria-labelledby`) |
 | `createSearchField` | `clearLabel`; `getResultsMessage(count)` when suggestions are given |
@@ -334,6 +337,36 @@ as the reader left it. `destroy()` restores the authored attributes.
 the drawer is shown, so the group of the current page is open when the drawer
 opens, and its controller has the same `refresh()` for a current page that moves
 while the drawer is open.
+
+## FilterPanel and AppliedFilters
+
+`createFilterPanel(form, options?)` (registered as `data-hw="filter-panel"`)
+enhances an authored `form.hw-filter-panel`: the `button.hw-filter-panel-toggle`
+opens and closes the `div.hw-filter-panel-content` below 48rem, and each filter is a
+`details.hw-filter-group`. The form reads `data-open="true|false"`,
+`data-hw-label`, `data-hw-active-count` and `data-hw-active-message`; the clear
+button carries `data-hw-clear`. The buttons and the groups are native elements and
+keep their keys. `hw:change` reports `{ open }`, `{ clear: true }` and, while
+`onApply` is given, `{ apply }` with the form data. Without `onApply` the browser
+submits the form.
+
+`createAppliedFilters(root, options?)` (registered as `data-hw="applied-filters"`)
+shows the filters in use as chips. An authored entry is an `li` with the id of the
+filter in `data-hw-value`; the root reads `data-hw-label` and
+`data-hw-remove-label`. `hw:change` reports `{ remove }` with that id, and the
+application removes the entry.
+
+## ResultsView
+
+`createResultsView(root, options?)` (registered as `data-hw="results-view"`)
+enhances an authored `section.hw-results` and shows its parts for
+`data-status="ready|loading|empty|error"`. The section reads
+`data-hw-results-message`, `data-hw-loading-message`, `data-hw-empty-title` and
+`data-hw-error-message`. The selects carry `data-hw-results-sort` and
+`data-hw-results-page-size`. The button of the alert carries
+`data-hw-results-retry`, and an element that replaces `.hw-empty` carries
+`data-hw-results-empty`. The selects and the buttons are native elements and keep
+their keys. `hw:change` reports `{ sort }`, `{ pageSize }` and `{ retry: true }`.
 
 ## Client-side routing
 

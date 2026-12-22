@@ -96,6 +96,10 @@ it('[rv-page-size] reports the chosen size as a number, and shows a bound value 
   await choose('page-size', '10'); expect(change.mock.calls).toEqual([[10]]); expect(select('page-size').value).toBe('10');
   const bound = vi.fn(); await render(<ResultsView key="bound" {...texts} {...sizes} pageSize={10} onPageSizeChange={bound} />); await choose('page-size', '25'); expect(bound.mock.calls).toEqual([[25]]); expect(select('page-size').value).toBe('10');
 });
+it('[rv-page-size-format] shows a size as the application writes it, and still reports the number', async () => {
+  const change = vi.fn(); await render(<ResultsView {...texts} {...sizes} formatPageSize={size => new Intl.NumberFormat('ar-SA-u-nu-arab').format(size)} onPageSizeChange={change} />);
+  expect([...select('page-size').options].map(option => [option.value, option.text])).toEqual([['10', '١٠'], ['25', '٢٥']]); await choose('page-size', '25'); expect(change.mock.calls).toEqual([[25]]);
+});
 it('[rv-controls] renders a select only with both its label and its options', async () => {
   await render(<ResultsView {...texts} sortLabel="Sort by" sortOptions={[]} pageSizeLabel="Per page" />); expect(container.querySelectorAll('select')).toHaveLength(0); expect(warnings()).toEqual([]);
   await render(<ResultsView {...texts} sortOptions={sorts.sortOptions} pageSizeOptions={sizes.pageSizeOptions} />); expect(container.querySelectorAll('select')).toHaveLength(0); expect(find('.hw-results-controls')).toBeNull(); expect(warnings()).toEqual(['sortLabel', 'pageSizeLabel']);

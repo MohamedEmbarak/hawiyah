@@ -43,8 +43,11 @@ export class HwResultsViewComponent {
   @Output() readonly sortChange = new EventEmitter<string>();
   /** Visible label of the page size select, which is rendered when `pageSizeOptions` has entries. */
   @Input() pageSizeLabel = '';
-  @Input() set pageSizeOptions(sizes: readonly number[]) { this.sizes = sizes; this.pageSizes = sizes.map(size => ({value: String(size), label: String(size)})); }
+  @Input() set pageSizeOptions(sizes: readonly number[]) { this.sizes = sizes; this.setPageSizes(); }
   get pageSizeOptions(): readonly number[] { return this.sizes; }
+  /** Text of a page size in the select, for example in Arabic-Indic digits. Else the number in Latin digits. */
+  @Input() set formatPageSize(format: (pageSize: number) => string) { this.format = format; this.setPageSizes(); }
+  get formatPageSize(): (pageSize: number) => string { return this.format; }
   /** Without a value the first option is shown. */
   @Input({transform: optionalNumber}) pageSize?: number;
   @Output() readonly pageSizeChange = new EventEmitter<number>();
@@ -54,6 +57,7 @@ export class HwResultsViewComponent {
   protected readonly id = injectId('hw-results');
   protected pageSizes: readonly Option[] = [];
   private sizes: readonly number[] = [];
+  private format: (pageSize: number) => string = String;
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private retried?: () => void;
 
@@ -74,6 +78,7 @@ export class HwResultsViewComponent {
   // A value that no option carries shows the first option.
   protected get shownSort(): string { return this.sortOptions.some(option => option.value === this.sort) ? this.sort : this.sortOptions.find(option => !option.disabled)?.value ?? ''; }
   protected get shownPageSize(): string { return String(this.pageSize !== undefined && this.sizes.includes(this.pageSize) ? this.pageSize : this.sizes[0]); }
+  private setPageSizes(): void { this.pageSizes = this.sizes.map(size => ({value: String(size), label: this.format(size)})); }
   protected setSort(sort: string): void { if (sort === this.shownSort) return; this.sort = sort; this.sortChange.emit(sort); }
   protected setPageSize(value: string): void { if (value === this.shownPageSize) return; this.pageSize = Number(value); this.pageSizeChange.emit(this.pageSize); }
   // A retry usually leads to "loading", which removes the button that has focus.

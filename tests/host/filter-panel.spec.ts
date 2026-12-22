@@ -328,6 +328,21 @@ for (const adapter of ADAPTERS) {
     await page.keyboard.press('Enter');
     await expect.poll(() => isOpen(group)).toBe(true);
   });
+
+  test(`FILTER-PANEL-16 ${adapter}: a calendar that is open in the panel stays open, and closes to its button, when the window becomes narrower`, async ({ page }) => {
+    await openCase(page, 'filter-panel-native', { adapters: [adapter], viewport: WIDE });
+    const button = section(page, adapter).locator('.hw-date-picker button').first(), calendar = page.locator('dialog[open]');
+    // With the keyboard: a click gives a button no focus in WebKit.
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(calendar).toBeVisible();
+    await page.setViewportSize({ width: 640, height: 700 });
+    await expect(toggle(page, adapter)).toHaveAttribute('aria-expanded', 'true');
+    await expect(calendar).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(calendar).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
 }
 
 test('FILTER-PANEL-13 angular: a submit listener on the host runs after apply; one in the capture phase prevents it', async ({ page }) => {
