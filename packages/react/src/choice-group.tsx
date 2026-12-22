@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { hasText, observeReadonlyChoice, setCheckboxGroupValidity, type Option, type Orientation } from '@hawiyah/core';
-import { assignRef, cx, descriptionIds, requiredMarker, text, useFieldControl, useInsideField } from './shared.js';
+import { assignRef, cx, descriptionIds, requiredMarker, text, useFieldControl, useFieldId } from './shared.js';
 import type { FieldName } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
@@ -32,7 +32,7 @@ export function ChoiceGroup({ component, type, selected, choose, restore, messag
   const field = useFieldControl({ ...native, required });
   const generated = `hw-${useId()}`;
   // Inside a Field the group takes its id; the ids of the Field's own hint and error stay with the Field.
-  const decorationId = useInsideField() ? generated : field.id;
+  const decorationId = useFieldId() === undefined ? field.id : generated;
   const labelledBy = hasText(label) ? native['aria-labelledby'] : field['aria-labelledby'];
   const legend = hasText(native['aria-label']) || hasText(labelledBy) ? label : text(component, 'label', label);
   const group = useRef<HTMLFieldSetElement | null>(null);

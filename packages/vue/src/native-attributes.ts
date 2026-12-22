@@ -1,4 +1,4 @@
-import type {ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes} from 'vue';
+import type {ButtonHTMLAttributes, FieldsetHTMLAttributes, HTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes} from 'vue';
 import {Button as ButtonBase, Checkbox as CheckboxBase, Radio as RadioBase, Switch as SwitchBase, TextField as TextFieldBase, Textarea as TextareaBase, Select as SelectBase, FileUpload as FileUploadBase} from './forms.js';
 import {IconButton as IconButtonBase} from './content.js';
 import {PasswordField as PasswordFieldBase, SearchField as SearchFieldBase, NumberField as NumberFieldBase, Slider as SliderBase, PinInput as PinInputBase, TagInput as TagInputBase, MultiSelect as MultiSelectBase, FileDropzone as FileDropzoneBase} from './controls.js';
@@ -7,10 +7,11 @@ import {DatePicker as DatePickerBase} from './calendar.js';
 import {NavigationDrawer as NavigationDrawerBase} from './navigation-drawer.js';
 import {CopyButton as CopyButtonBase} from './copy-button.js';
 import {SideNavigation as SideNavigationBase} from './side-navigation.js';
-import type {FieldsetHTMLAttributes} from 'vue';
 import {RadioGroup as RadioGroupBase} from './radio-group.js';
 import {CheckboxGroup as CheckboxGroupBase} from './checkbox-group.js';
 import {ErrorSummary as ErrorSummaryBase} from './error-summary.js';
+import {DateFields as DateFieldsBase} from './date-fields.js';
+import {IdentifierField as IdentifierFieldBase} from './identifier-field.js';
 
 // Vue forwards $attrs at runtime. Describe those native attributes to template
 // checkers without turning them into runtime props or consuming DOM listeners.
@@ -56,9 +57,6 @@ export const CopyButton = CopyButtonBase as WithNativeAttributes<typeof CopyButt
 // Every native attribute reaches the nav; aria-label or aria-labelledby names it in place of label.
 export const SideNavigation = SideNavigationBase as WithNativeAttributes<typeof SideNavigationBase, HTMLAttributes>;
 
-import type {FieldsetHTMLAttributes} from 'vue';
-import {DateFields as DateFieldsBase} from './date-fields.js';
-import {IdentifierField as IdentifierFieldBase} from './identifier-field.js';
 // Every native attribute reaches the fieldset; aria-label or aria-labelledby names it in place of label.
 export const DateFields = DateFieldsBase as WithNativeAttributes<typeof DateFieldsBase, FieldsetHTMLAttributes>;
 // The component writes dir, inputmode, spellcheck and autocapitalize itself, and the format takes the place of the native
