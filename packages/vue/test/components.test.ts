@@ -55,9 +55,9 @@ describe('Vue controls', () => {
       h(Combobox, { ...comboboxText, label: 'Controlled', name: 'controlled', modelValue: 'a', options, 'onUpdate:modelValue': change }),
     ])));
     const inputs = host.querySelectorAll<HTMLInputElement>('[role=combobox]');
-    inputs[0]!.focus(); await key(inputs[0]!, 'ArrowDown'); await key(inputs[0]!, 'End'); await key(inputs[0]!, 'Enter');
+    inputs[0]!.focus(); await key(inputs[0]!, 'ArrowDown'); await key(inputs[0]!, 'ArrowUp'); await key(inputs[0]!, 'Enter');
     expect(inputs[0]!.value).toBe('Alpha'); expect(inputs[0]!.getAttribute('aria-expanded')).toBe('false');
-    inputs[1]!.focus(); await nextTick(); await key(inputs[1]!, 'End'); await key(inputs[1]!, 'Enter');
+    inputs[1]!.focus(); await nextTick(); await key(inputs[1]!, 'ArrowUp'); await key(inputs[1]!, 'Enter');
     expect(change).toHaveBeenCalledWith('b');
     expect(inputs[1]!.value).toBe('Alpha'); expect(host.querySelector<HTMLInputElement>('[name=controlled]')!.value).toBe('a');
     inputs[1]!.click(); await nextTick(); await key(inputs[1]!, 'Escape');

@@ -1,5 +1,5 @@
-import { observeFieldValue, observeFormReset, sameValue, clampRange, createCleanup, formatNumber, isDisabled, normalizePinInput, normalizeSearch, prepareRemovalFocus, evaluateFileSelection, isFileDrag, requireText } from '@hawiyah/core';
-import { emit, ensureId, eventElement, nativeChange, readOnly, remember, required, templated, text, validityMessage, writeText } from './dom.js';
+import { observeFieldValue, observeFormReset, sameValue, clampRange, createCleanup, filterOptions, formatNumber, isDisabled, normalizePinInput, normalizeSearch, prepareRemovalFocus, evaluateFileSelection, isFileDrag, requireText } from '@hawiyah/core';
+import { emit, ensureId, eventElement, keywords, nativeChange, readOnly, remember, required, templated, text, validityMessage, writeText } from './dom.js';
 
 export interface ValueController<T> { readonly value: T; destroy(): void }
 /** showLabel and hideLabel are required. showLabel: the option, else the toggle's authored aria-label or text, else data-hw-show-label
@@ -309,7 +309,8 @@ export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions
   requireText('MultiSelect', 'getResultsMessage', options.getResultsMessage ?? root.getAttribute('data-hw-results-message'));
   if (options.required ?? root.dataset.hwRequired === 'true') requireText('MultiSelect', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set');
   const filter = (announce = false) => {
-    const query = normalizeSearch(search.value); let count = 0; items.forEach(item => { item.hidden = !normalizeSearch(item.textContent || '').includes(query); if (!item.hidden) count++; });
+    // Each option matches its text or its data-hw-keywords, as filterOptions does in the framework adapters.
+    let count = 0; items.forEach(item => { item.hidden = !filterOptions([{ value: '', label: item.textContent || '', keywords: keywords(item) }], search.value).length; if (!item.hidden) count++; });
     if (announce) { const message = resultsMessage(count); liveStatus.textContent = requireText('MultiSelect', 'getResultsMessage', message) ? message! : ''; }
     validate();
   };

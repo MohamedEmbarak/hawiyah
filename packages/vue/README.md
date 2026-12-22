@@ -271,8 +271,12 @@ Migration notes for feedback, content and service patterns (breaking, 0.3.0):
 
 `Field` associates one control; use a native fieldset and legend for groups.
 Combobox is local, editable, single selection: editing clears the submitted value,
-arrow keys skip disabled options, Enter commits explicitly, Escape/Tab/blur/outside
-close without committing. `name` is attached to a hidden input containing the
+arrow keys skip disabled options, PageDown/PageUp move the active option by the
+options the open list shows, Home/End move the text caret, Enter commits the
+active option or, without one, the best match of the typed query, and
+Escape/Tab/blur/outside close without committing. An option's `keywords` are
+extra search terms that are matched and never rendered; searching folds the
+Arabic letter variants (أ إ آ ٱ, ؤ, ئ, ى, ة) as well as case and diacritics. `name` is attached to a hidden input containing the
 selected option value. Required validation checks selection, not merely typed text.
 Readonly comboboxes never open or change selection. Tabs use roving focus and
 RTL-aware horizontal arrows; manual mode selects through native Enter/Space.

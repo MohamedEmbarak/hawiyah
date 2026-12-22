@@ -1,0 +1,45 @@
+/** Page Down and Page Up in a list whose options are the `items`. */
+export type PageKey = 'PageDown' | 'PageUp';
+
+/** Options moved by Page Down and Page Up where the list has no layout to measure. */
+export const DEFAULT_LISTBOX_PAGE_SIZE = 10;
+
+/**
+ * Moves `current` by `pageSize` items towards the end (PageDown) or the start (PageUp), without
+ * wrapping, onto the nearest enabled item at or before that point, else the nearest one past it.
+ * Without a current item, PageDown counts from before the first item and PageUp from after the
+ * last, as ArrowDown and ArrowUp do. Returns -1 when no item is enabled.
+ */
+export function getPageEnabledIndex(
+  current: number,
+  key: PageKey,
+  items: readonly { disabled?: boolean }[],
+  pageSize: number,
+): number {
+  const count = items.length;
+  if (!count || items.every(item => item.disabled)) return -1;
+  const delta = key === 'PageDown' ? 1 : -1;
+  const step = Number.isFinite(pageSize) && pageSize >= 1 ? Math.floor(pageSize) : 1;
+  const from = !Number.isInteger(current) || current < 0 || current >= count ? (delta === 1 ? -1 : count) : current;
+  const target = Math.min(count - 1, Math.max(0, from + delta * step));
+  // Back towards the current item first, so a move never goes further than one page.
+  for (let index = target; index !== from; index -= delta) if (!items[index]?.disabled) return index;
+  for (let index = target + delta; index >= 0 && index < count; index += delta) if (!items[index]?.disabled) return index;
+  return from >= 0 && from < count ? from : -1;
+}
+
+/**
+ * The number of options that one page of a scrolling list shows: the visible block size of
+ * `list` over the block size of its first rendered `[role="option"]`, at least 1. Hidden
+ * options are skipped. Without layout (a closed list, server rendering, a DOM without layout)
+ * it returns `fallback`. Reads layout only; it changes nothing.
+ */
+export function getListboxPageSize(list: Element | null | undefined, fallback = DEFAULT_LISTBOX_PAGE_SIZE): number {
+  const viewport = list?.clientHeight ?? 0;
+  if (!list || !(viewport > 0)) return fallback;
+  for (const option of list.querySelectorAll('[role="option"]')) {
+    const row = option.getBoundingClientRect().height;
+    if (row > 0) return Math.max(1, Math.floor(viewport / row));
+  }
+  return fallback;
+}

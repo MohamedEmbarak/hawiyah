@@ -7,7 +7,7 @@ import { controlAria, controlFocus, fieldDescriptionIds, fieldEnd, fieldLabel, f
 import { forwardedAriaHost } from './host-attributes';
 import { afterNextRender, booleanAttribute, ChangeDetectorRef, Component, DestroyRef, Directive, EventEmitter, forwardRef, HostListener, inject, InjectionToken, Input, Output, ViewChild, ElementRef, type AfterViewInit, type DoCheck, type OnChanges, type OnInit, type SimpleChanges } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
-import { createComboboxState, getComboboxOptions, isDisabled, observeFormReset, sameValue, transitionCombobox, type ComboboxEvent, type FormResetObserver, type Option } from '@hawiyah/core';
+import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, observeFormReset, sameValue, transitionCombobox, type ComboboxEvent, type FormResetObserver, type Option } from '@hawiyah/core';
 
 /** What an hw-field offers to the Hawiyah value control declared inside it, and to application-written controls. */
 export interface HwFieldContext { readonly controlId: string; readonly label: string; readonly labelId: string | null; readonly descriptionIds: string | null; readonly required: boolean; readonly invalid: boolean }
@@ -231,7 +231,7 @@ export class HwRadioGroupComponent extends HwValueControl<string> {
  * the list is positioned against it. Hint and error follow the box. */
 @Component({ selector: 'hw-combobox', standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwComboboxComponent), multi: true }],
-  template: `<div class="hw-field">${fieldLabel}<div class="hw-combobox"><input #input type="text" class="hw-input" role="combobox" aria-autocomplete="list" autocomplete="off" [id]="controlId" [attr.form]="form" [value]="state.query" [disabled]="disabled" [readOnly]="readOnly" [attr.aria-readonly]="readOnly || null" [required]="required" [attr.placeholder]="placeholder || null" [attr.aria-expanded]="state.open" [attr.aria-controls]="controlId + '-listbox'" [attr.aria-activedescendant]="state.open && state.activeIndex >= 0 ? controlId + '-option-' + state.activeIndex : null" ${controlAria} (invalid)="submissionInvalid = true" (input)="inputChanged($event)" (compositionstart)="composing = true" (compositionend)="compositionEnded($event)" (focus)="refocusing || dispatch({type: 'open'}); focusEvents.emit($event)" (click)="dispatch({type: 'open'})" (keydown)="keydown($event)" (blur)="blur($event)"><input type="hidden" [name]="name" [attr.form]="form" [value]="state.value" [disabled]="disabled"><ul class="hw-listbox" role="listbox" [id]="controlId + '-listbox'" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby ?? (ariaLabel || !label ? null : decorationId + '-label')" [hidden]="!state.open">@for (option of visibleOptions; track option.value; let i = $index) {<li class="hw-option" role="option" [id]="controlId + '-option-' + i" [attr.aria-selected]="state.value === option.value" [attr.aria-disabled]="option.disabled || null" [attr.data-active]="state.activeIndex === i ? '' : null" (mousedown)="$event.preventDefault()" (click)="select(option)">{{ option.label }}</li>}@if (visibleOptions.length === 0) {<li class="hw-hint" role="presentation">{{ texts.need('emptyMessage', emptyMessage) }}</li>}</ul><span class="hw-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ state.open ? texts.call('getResultsMessage', getResultsMessage, [visibleOptions.length]) : '' }}</span></div>${fieldEnd}</div>` })
+  template: `<div class="hw-field">${fieldLabel}<div class="hw-combobox"><input #input type="text" class="hw-input" role="combobox" aria-autocomplete="list" autocomplete="off" [id]="controlId" [attr.form]="form" [value]="state.query" [disabled]="disabled" [readOnly]="readOnly" [attr.aria-readonly]="readOnly || null" [required]="required" [attr.placeholder]="placeholder || null" [attr.aria-expanded]="state.open" [attr.aria-controls]="controlId + '-listbox'" [attr.aria-activedescendant]="state.open && state.activeIndex >= 0 ? controlId + '-option-' + state.activeIndex : null" ${controlAria} (invalid)="submissionInvalid = true" (input)="inputChanged($event)" (compositionstart)="composing = true" (compositionend)="compositionEnded($event)" (focus)="refocusing || dispatch({type: 'open'}); focusEvents.emit($event)" (click)="dispatch({type: 'open'})" (keydown)="keydown($event)" (blur)="blur($event)"><input type="hidden" [name]="name" [attr.form]="form" [value]="state.value" [disabled]="disabled"><ul #list class="hw-listbox" role="listbox" [id]="controlId + '-listbox'" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby ?? (ariaLabel || !label ? null : decorationId + '-label')" [hidden]="!state.open">@for (option of visibleOptions; track option.value; let i = $index) {<li class="hw-option" role="option" [id]="controlId + '-option-' + i" [attr.aria-selected]="state.value === option.value" [attr.aria-disabled]="option.disabled || null" [attr.data-active]="state.activeIndex === i ? '' : null" (mousedown)="$event.preventDefault()" (click)="select(option)">{{ option.label }}</li>}@if (visibleOptions.length === 0) {<li class="hw-hint" role="presentation">{{ texts.need('emptyMessage', emptyMessage) }}</li>}</ul><span class="hw-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ state.open ? texts.call('getResultsMessage', getResultsMessage, [visibleOptions.length]) : '' }}</span></div>${fieldEnd}</div>` })
 export class HwComboboxComponent extends HwValueControl<string> implements OnChanges, AfterViewInit {
   override value = '';
   @Input({transform: booleanAttribute}) readOnly = false;
@@ -252,6 +252,7 @@ export class HwComboboxComponent extends HwValueControl<string> implements OnCha
   @Output() readonly queryChange = new EventEmitter<string>();
   protected readonly texts = new HwTexts('hw-combobox');
   @ViewChild('input') input?: ElementRef<HTMLInputElement>;
+  @ViewChild('list') list?: ElementRef<HTMLUListElement>;
   state = createComboboxState([]);
   composing = false;
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -313,12 +314,17 @@ export class HwComboboxComponent extends HwValueControl<string> implements OnCha
   blur(event: FocusEvent): void { this.dispatch({type: 'close'}); this.touch(); this.blurEvents.emit(event); }
   keydown(event: KeyboardEvent): void {
     if (event.isComposing || this.composing || event.altKey || event.ctrlKey || event.metaKey || this.blocked) return;
-    if (['ArrowDown', 'ArrowUp'].includes(event.key) || (this.state.open && ['Home', 'End'].includes(event.key))) {
-      event.preventDefault(); this.dispatch({type: 'navigate', key: event.key as 'ArrowDown' | 'ArrowUp' | 'Home' | 'End'});
+    const key = event.key;
+    if (key === 'ArrowDown' || key === 'ArrowUp' || (this.state.open && (key === 'PageDown' || key === 'PageUp'))) {
+      event.preventDefault(); this.dispatch({type: 'navigate', key, pageSize: getListboxPageSize(this.list?.nativeElement)});
       this.changeDetector.detectChanges();
       this.input?.nativeElement.ownerDocument.getElementById(`${this.controlId}-option-${this.state.activeIndex}`)?.scrollIntoView?.({block: 'nearest'});
-    } else if (event.key === 'Enter' && this.state.open) {
-      const option = this.visibleOptions[this.state.activeIndex]; if (option && !option.disabled) { event.preventDefault(); this.select(option); }
+    } else if (key === 'Home' || key === 'End' || key === 'ArrowLeft' || key === 'ArrowRight') {
+      // The input is editable: the caret moves, and visual focus returns from the list to the input.
+      if (this.state.open && this.state.activeIndex >= 0) this.dispatch({type: 'deactivate'});
+    } else if (key === 'Enter') {
+      // The active option, else the best match of a typed query; otherwise Enter stays with the form.
+      const option = getComboboxCommitOption(this.state, this.options); if (option) { event.preventDefault(); this.select(option); }
     } else if (event.key === 'Escape' && this.state.open) { event.preventDefault(); event.stopPropagation(); this.dispatch({type: 'close'}); }
     else if (event.key === 'Tab') this.dispatch({type: 'close'});
   }
