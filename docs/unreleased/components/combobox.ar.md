@@ -3,7 +3,7 @@ source:
   summary: 6648bb75ecb5
   example: feef9bf56861
   variants-and-states: 4a0492a3a18c
-  api: 8fe1e2aa9cae
+  api: 73c270e8a7a2
   accessibility: fe779a179a3e
   rtl-and-localisation: dab43d34ebe1
   platforms-code-reference: 000de27159db
@@ -328,7 +328,7 @@ export class ExampleComponent {
 | `onOpenChange` | `(open: boolean) => void` | `false` | — |
 | `onQueryChange` | `(query: string) => void` | `false` | — |
 
-تهيّئ الدالة `createCombobox(root, options)` عنصرًا بالصنف `hw-combobox`، وتفعل الدالة `enhance()` ذلك للعنصر الذي يحمل `data-hw="combobox"`. والترميز هو الواجهة البرمجية: اكتب داخل الجذر عنصر إدخال أصليًا يحمل `data-hw-combobox-input`، وعنصر إدخال مخفيًا يحمل `data-hw-combobox-value` ويحمل `name` حقل النموذج، وعنصر `ul` يحمل `data-hw-combobox-list` ويحمل كل بند فيه قيمة `data-hw-value` فريدة غير فارغة (ولا يمكن تثبيت البند الذي يحمل `aria-disabled="true"`)، وعند الحاجة عنصر حالة يحمل `data-hw-combobox-status`. ويجوز أن يحمل البند أيضًا `data-hw-keywords`، وهي كلمات بحث إضافية تفصل بينها مسافات أو فواصل لاتينية أو عربية، مثل «نافذة، مربع حوار» على بند Dialog: تطابقها التصفية، ولا يعرض البند إلا نصه. واكتب تسمية `hw-field` ونصه الإرشادي وخطأه حول الجذر لا داخله، لتُفتح القائمة مباشرة تحت عنصر الإدخال. و`getResultsMessage` نص مطلوب، يُمرَّر خيارًا أو في الخاصية `data-hw-results-message`، ويحلّ فيه الرمز النائب {count} محل عدد النتائج؛ و`requiredMessage` مطلوب عندما يحمل عنصر الإدخال `required`. وتضبط `value` التحديد الأولي. وتُستدعى `onValueChange` و`onOpenChange` و`onQueryChange` عند إجراءات القارئ، ويُرسَل الحدث `hw:change` على الجذر بالتغييرات نفسها، وفي تفاصيله القيمة الجديدة مع تسميتها، أو حالة الفتح، أو نص البحث؛ فتحقّق من احتواء التفاصيل على قيمة قبل قراءتها. وليس للمتحكم خيار لرسالة القائمة الفارغة. ويحتوي الكائن المُرجَع على `value` و`open` و`select` و`show` و`close` و`destroy`.
+تهيّئ الدالة `createCombobox(root, options)` عنصرًا بالصنف `hw-combobox`، وتفعل الدالة `enhance()` ذلك للعنصر الذي يحمل `data-hw="combobox"`. والترميز هو الواجهة البرمجية: اكتب داخل الجذر عنصر إدخال أصليًا يحمل `data-hw-combobox-input`، وعنصر إدخال مخفيًا يحمل `data-hw-combobox-value` ويحمل `name` حقل النموذج، وعنصر `ul` يحمل `data-hw-combobox-list` ويحمل كل بند فيه قيمة `data-hw-value` فريدة غير فارغة (ولا يمكن تثبيت البند الذي يحمل `aria-disabled="true"`)، وعند الحاجة عنصر حالة يحمل `data-hw-combobox-status`. وتضبط الخاصيتان `data-size` (`sm` أو `md` أو `lg`) و`data-variant` (`outline` أو `filled`) على عنصر الإدخال الأصلي حجمه ومظهره؛ ودونهما يكون الحقل بالحجم المتوسط وبالمظهر ذي الإطار. ويجوز أن يحمل البند أيضًا `data-hw-keywords`، وهي كلمات بحث إضافية تفصل بينها مسافات أو فواصل لاتينية أو عربية، مثل «نافذة، مربع حوار» على بند Dialog: تطابقها التصفية، ولا يعرض البند إلا نصه. واكتب تسمية `hw-field` ونصه الإرشادي وخطأه حول الجذر لا داخله، لتُفتح القائمة مباشرة تحت عنصر الإدخال. و`getResultsMessage` نص مطلوب، يُمرَّر خيارًا أو في الخاصية `data-hw-results-message`، ويحلّ فيه الرمز النائب {count} محل عدد النتائج؛ و`requiredMessage` مطلوب عندما يحمل عنصر الإدخال `required`. وتضبط `value` التحديد الأولي. وتُستدعى `onValueChange` و`onOpenChange` و`onQueryChange` عند إجراءات القارئ، ويُرسَل الحدث `hw:change` على الجذر بالتغييرات نفسها، وفي تفاصيله القيمة الجديدة مع تسميتها، أو حالة الفتح، أو نص البحث؛ فتحقّق من احتواء التفاصيل على قيمة قبل قراءتها. وليس للمتحكم خيار لرسالة القائمة الفارغة. ويحتوي الكائن المُرجَع على `value` و`open` و`select` و`show` و`close` و`destroy`.
 
 ### React
 
@@ -351,6 +351,8 @@ export class ExampleComponent {
 | `error` | `ReactNode` | `false` | — |
 | `required` | `boolean` | `false` | — |
 | `requiredMessage` | `string` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 الخاصية `options` والنصان `emptyMessage` و`getResultsMessage` مطلوبة، لأن المكوّن لا يحتوي على كلمات خاصة به. ولكل خيار `value` و`label`، و`disabled` و`keywords` عند الحاجة؛ و`keywords` مصفوفة كلمات بحث إضافية تطابقها التصفية ولا تعرضها القائمة أبدًا. وتجعل `value` مع `onValueChange` الاختيار متحكَّمًا فيه: طبّق القيمة التي تُبلغ عنها `onValueChange`، بما فيها السلسلة النصية الفارغة عندما يعدّل القارئ التحديد؛ وتتركه `defaultValue` غير متحكَّم فيه. وتتلقى `onQueryChange` النص المكتوب فقط، ولا تتلقى أبدًا تحديدًا ولا إعادة تعيين ولا قيمة يكتبها التطبيق. وتتحكم `open` و`defaultOpen` و`onOpenChange` في القائمة، ولا تُبلغ `onOpenChange` إلا عن إجراءات القارئ. والخصائص `label` و`hint` و`error` محتوى React قابل للعرض، وتوضع في حقل محيط؛ وتحتاج `required` إلى `requiredMessage`. وتخص `name` عنصر إدخال مخفيًا يحمل القيمة المحدَّدة. وتصل خصائص عنصر الإدخال الأصلي الأخرى، ومنها `form` و`disabled` و`readOnly` و`ref`، إلى عنصر الإدخال النصي. ودون `label` امنح عنصر الإدخال اسمًا ميسّرًا بالخاصية `aria-label` أو `aria-labelledby`.
 
@@ -374,6 +376,8 @@ export class ExampleComponent {
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | `'outline'` |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `update:open` | event | `(open: boolean) => void` | `false` | — |
 | `update:query` | event | `(query: string) => void` | `false` | — |
@@ -402,6 +406,8 @@ export class ExampleComponent {
 | `readOnly` | input | `boolean` | `false` | `false` |
 | `options` | input | `readonly Option[]` | `false` | `[]` |
 | `placeholder` | input | `string` | `false` | `''` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | input | `'outline' \| 'filled'` | `false` | `'outline'` |
 | `emptyMessage` | input | `string` | `true` | — |
 | `requiredMessage` | input | `string` | `false` | `''` |
 | `getResultsMessage` | input | `(count: number) => string` | `true` | — |

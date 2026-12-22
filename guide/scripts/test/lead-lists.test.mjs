@@ -41,7 +41,7 @@ const PINS = {
   'scripts/api-tables/exclusions.json': 'b90c2dabf88c6668',
   'scripts/api-tables/defaults.json': '3b28cdd0835770a5',
   'scripts/api-tables/vocabulary-exceptions.json': 'df3489e2983ada44',
-  'scripts/api-tables/targets.mjs TARGET_OVERRIDES': 'ca23ff5818a6f4bb',
+  'scripts/api-tables/targets.mjs TARGET_OVERRIDES': 'acf91486cb240b4f',
   'scripts/api-tables/targets.mjs VUE_SLOT_PATTERNS': '1a3e723ebc631429',
   'scripts/api-tables/targets.mjs UNOWNED_EXPORTS': '4f53cda18c2baa0c',
   'scripts/content/arabic-exceptions.json': '39231a34951b2255',

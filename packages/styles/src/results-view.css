@@ -1,4 +1,5 @@
-/* ResultsView. The markup of every adapter ({id} is the id of the section, or a generated one):
+/* ResultsView. The markup of every adapter. {id} is the id that an application gives the section in React or Vue, else a
+   generated one: an id in Angular stays on the host, and in vanilla the application writes the ids of the selects itself.
 
    <section class="hw-results" data-status="ready" aria-labelledby="{id}-title">
      <div class="hw-results-header hw-toolbar">
@@ -19,9 +20,9 @@
    </section>
 
    The alert exists only while data-status is "error", the empty message (or the region that replaces it) only while it is
-   "empty", when the content and the pagination are hidden. aria-busy is present only while it is "loading". The headings
-   follow the level of the title. In Angular the .hw-results-control is the hw-select host, which names its select with
-   label[for] alone. */
+   "empty", when the content and the pagination are hidden; in vanilla they are in the markup and get hidden. aria-busy is
+   present only while it is "loading". The headings follow the level of the title. In Angular the .hw-results-control is the
+   hw-select host, which names its select with label[for] alone. */
 /* align-content: beside a taller column of a grid the rows keep their height. */
 .hw-results { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--hw-space-4); min-inline-size: 0; color: var(--hw-color-text); font-family: var(--hw-font-sans); font-size: var(--hw-text-md); line-height: var(--hw-leading-normal); }
 .hw-results-header { align-items: baseline; justify-content: start; min-inline-size: 0; }
@@ -30,8 +31,9 @@
 /* Never display: none, also without text: a live region that appears together with its text is not announced. The space it
    asks for does not depend on the text, so the controls stay where they are when the text changes. */
 .hw-results-status { flex: 1 1 10rem; min-inline-size: 0; margin: 0; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; }
-/* The empty message shows the same words as a heading, and beside an alert there is no text. */
-.hw-results[data-status='empty'] > .hw-results-header > .hw-results-status, .hw-results-status:empty { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* An empty message shows the same words as a heading, and beside an alert there is no text. A region that replaces the
+   message and turns out to be empty leaves the text in view. */
+.hw-results[data-status='empty']:has(> :not(.hw-results-header, .hw-alert, .hw-results-content, .hw-results-pagination, :empty)) > .hw-results-header > .hw-results-status, .hw-results-status:empty { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .hw-results-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-3); min-inline-size: 0; max-inline-size: 100%; margin-inline-start: auto; }
 .hw-results-control { min-inline-size: 0; max-inline-size: 100%; }
 .hw-results-control > .hw-field { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); }
@@ -41,4 +43,7 @@
 .hw-results-content { min-inline-size: 0; }
 /* Angular renders these regions always, without whitespace. */
 .hw-results-controls:empty, .hw-results-pagination:empty { display: none; }
+/* A pagination stands as far below the content as it does on its own, with the gap of the view as a part of that distance.
+   The view ends with it. */
+.hw-results-pagination .hw-pagination { margin-block: max(0px, var(--hw-profile-page-margin, 0px) - var(--hw-space-4)) 0; }
 @media (forced-colors: active) { .hw-results-title:focus-visible { outline-color: Highlight; } }

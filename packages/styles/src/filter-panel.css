@@ -1,4 +1,5 @@
-/* FilterPanel, FilterGroup and AppliedFilters. The markup of every adapter ({id} is the id of the form, or a generated one):
+/* FilterPanel, FilterGroup and AppliedFilters. The markup of every adapter. {id} and {group} are the ids that an application
+   gives the form and the group in React or Vue, else generated ones: an id in Angular stays on the host.
 
    <form class="hw-filter-panel" method="get" aria-label="Filter requests" data-open="false">
      <button type="button" class="hw-button hw-filter-panel-toggle" data-variant="outline" data-size="md" aria-expanded="false" aria-controls="{id}-content">

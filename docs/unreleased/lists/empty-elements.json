@@ -13,6 +13,20 @@
       "reason": "@hawiyah/angular always renders div.hw-confirmation-actions, which the stylesheet hides while nothing is projected into it; React and Vue render the region only when it has content.",
       "reference": "@hawiyah/angular README.md: \"ConfirmationPanel (`hw-confirmation-panel`) always renders `div.hw-confirmation-content` and `div.hw-confirmation-actions`, and the stylesheet hides a region while it is empty.\"",
       "approvedBy": "lead"
+    },
+    {
+      "component": "results-view",
+      "class": "hw-results-controls",
+      "reason": "@hawiyah/angular always renders div.hw-results-controls, which the stylesheet hides while nothing is in it; React and Vue render the region only with content.",
+      "reference": "@hawiyah/angular README.md: \"ResultsView (`hw-results-view`) always renders `div.hw-results-controls` and `div.hw-results-pagination`, and the stylesheet hides a region while it is empty.\"",
+      "approvedBy": "lead"
+    },
+    {
+      "component": "results-view",
+      "class": "hw-results-pagination",
+      "reason": "@hawiyah/angular always renders div.hw-results-pagination, which the stylesheet hides while nothing is in it; React and Vue render the region only with content.",
+      "reference": "@hawiyah/angular README.md: \"ResultsView (`hw-results-view`) always renders `div.hw-results-controls` and `div.hw-results-pagination`, and the stylesheet hides a region while it is empty.\"",
+      "approvedBy": "lead"
     }
   ],
   "remove": []

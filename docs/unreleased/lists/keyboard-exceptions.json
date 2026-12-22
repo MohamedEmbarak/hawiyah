@@ -29,6 +29,18 @@
       "reason": "The keyboard table of StepProgress states that the progress is no tab stop, as the installed packages describe it; its outcomes are not verified by the guide's checks.",
       "reference": "@hawiyah/vanilla README.md: \"It holds no interactive element, so it takes no focus, and it dispatches no event.\"",
       "approvedBy": "lead"
+    },
+    {
+      "component": "filter-panel",
+      "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of FilterPanel documents the native buttons, summaries and fields of the panel and the buttons of the chips, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
+      "reference": "@hawiyah/vanilla README.md: \"Native buttons, fields, select, file input, progress, and details/summary accordions work without this package.\"",
+      "approvedBy": "lead"
+    },
+    {
+      "component": "results-view",
+      "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of ResultsView documents its native selects and buttons, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
+      "reference": "@hawiyah/vanilla README.md: \"Native buttons, fields, select, file input, progress, and details/summary accordions work without this package.\"",
+      "approvedBy": "lead"
     }
   ],
   "remove": []
