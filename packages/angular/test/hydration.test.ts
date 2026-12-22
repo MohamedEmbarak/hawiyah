@@ -19,7 +19,8 @@ beforeAll(() => {
   // jsdom implements neither modal dialogs nor layout observers; hydration does not depend on them.
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
   HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open'); this.dispatchEvent(new Event('close')); };
-});
+  // The server renders every scenario: 8 to 12 s on a busy computer, against a default limit of 10 s.
+}, 60_000);
 afterEach(() => { application?.destroy(); application = undefined; vi.restoreAllMocks(); });
 
 /** Loads a server-rendered page into the document and starts the same application on it. */

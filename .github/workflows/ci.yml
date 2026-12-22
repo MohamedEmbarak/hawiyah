@@ -38,6 +38,8 @@ jobs:
         run: pnpm typecheck:playground
       - name: Verify package tarballs in a clean consumer
         run: pnpm check:packages
+      - name: Verify them again on the oldest framework versions of the peer ranges
+        run: pnpm check:packages --minimum
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
       - name: Copy the guide's public assets

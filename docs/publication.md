@@ -74,6 +74,7 @@ pnpm build:packages
 pnpm test
 pnpm typecheck:playground
 pnpm check:packages
+pnpm check:packages --minimum
 pnpm exec playwright install --with-deps chromium
 node scripts/prepare-demo.mjs
 pnpm test:browser
@@ -191,6 +192,7 @@ suggest official ownership or certification. Read [DGA alignment](alignment.md)
 before making a deployment-specific compliance statement.
 
 Track changes to types, exports, behavior, CSS contracts, and adapter support.
-Breaking changes need migration instructions. The [validation record](validation.md)
+The [versioning policy](versioning.md) says what a patch, a minor and a major
+may contain. Breaking changes need migration instructions. The [validation record](validation.md)
 distinguishes passing checks from remaining evaluation; keep that distinction in
 release notes and package descriptions.

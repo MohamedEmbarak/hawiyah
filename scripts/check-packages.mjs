@@ -173,6 +173,18 @@ for (const name of packageNames) {
     `${manifest.name}: ${packed.entryCount} files, ${Math.round(packed.size / 1024)} kB packed`,
   );
 }
+// "--minimum" installs the oldest framework versions the peer ranges allow instead of the current ones.
+const minimum = process.argv.includes("--minimum");
+const oldest = (name, peer) => {
+  const { peerDependencies } = JSON.parse(readFileSync(resolve(root, "packages", name, "package.json"), "utf8"));
+  const version = /^\^(\d+\.\d+\.\d+)$/.exec(peerDependencies[peer])?.[1];
+  if (!version) throw new Error(`${name}: cannot read the oldest ${peer} from "${peerDependencies[peer]}"`);
+  return version;
+};
+const frameworks = minimum
+  ? { react: oldest("react", "react"), vue: oldest("vue", "vue"), angular: oldest("angular", "@angular/core"), rxjs: oldest("angular", "rxjs") }
+  : { react: "19.3.1", vue: "3.5.44", angular: "22.2.3", rxjs: "^7.8.2" };
+console.log(`Consumer frameworks: ${Object.entries(frameworks).map(([name, version]) => `${name} ${version}`).join(", ")}`);
 const consumer = resolve(checkRoot, "consumer");
 mkdirSync(consumer);
 writeFileSync(
@@ -182,15 +194,15 @@ writeFileSync(
     private: true,
     type: "module",
     dependencies: {
-      react: "19.3.1",
-      "react-dom": "19.3.1",
-      vue: "3.5.44",
-      "@vue/server-renderer": "3.5.44",
-      "@angular/core": "22.2.3",
-      "@angular/common": "22.2.3",
-      "@angular/forms": "22.2.3",
-      "@angular/compiler": "22.2.3",
-      rxjs: "^7.8.2",
+      react: frameworks.react,
+      "react-dom": frameworks.react,
+      vue: frameworks.vue,
+      "@vue/server-renderer": frameworks.vue,
+      "@angular/core": frameworks.angular,
+      "@angular/common": frameworks.angular,
+      "@angular/forms": frameworks.angular,
+      "@angular/compiler": frameworks.angular,
+      rxjs: frameworks.rxjs,
       "@types/react": "^19.0.0",
       "@types/react-dom": "^19.0.0",
     },
