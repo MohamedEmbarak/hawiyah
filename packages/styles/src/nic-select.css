@@ -55,4 +55,5 @@
 :is(.hw-field, .hw-date-picker, .hw-range-slider) > .hw-error { margin-block-start: var(--hw-profile-error-offset, 0); }
 .hw-multi-select > .hw-error { margin-block-start: calc(var(--hw-space-3) + var(--hw-profile-error-offset, 0px)); }
 
-.hw-label > .hw-required-marker { color: var(--hw-color-danger); }
+/* The mark stays on the line of the last word: its space is inside the element. */
+.hw-label > .hw-required-marker { color: var(--hw-color-danger); white-space: nowrap; }

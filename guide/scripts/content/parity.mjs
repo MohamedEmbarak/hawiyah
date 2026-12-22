@@ -11,7 +11,8 @@ import { sameDocument } from './kinds.mjs';
 // the token names of TOKEN_NAMES), unless arabic-exceptions.json lists the text
 // with a reason. A value that is Latin by nature is not reader text: the value of an
 // input or component of type email, url, tel or number (LATIN_VALUE_TYPES), a
-// value without any letter, and markup text that is one host name (HOST_NAME). Only
+// value without any letter, a shown value that is one number with capital letters
+// (LETTERED_NUMBER), and markup text that is one host name (HOST_NAME). Only
 // reader text is judged: the value of a bound attribute
 // (EXPRESSION_ATTRIBUTE) is an expression, of which only the string literals count; the
 // value of a component that its group writes as an option value or as the data-hw-value
@@ -124,6 +125,11 @@ const HIDDEN_VALUE_TYPES = new Set(['checkbox', 'radio', 'hidden', 'color', 'ran
  * default-value, the Angular value).
  */
 export const LATIN_VALUE_TYPES = new Set(['email', 'url', 'tel', 'number']);
+/**
+ * A shown value that is one number with capital letters, such as an IBAN: Latin by
+ * nature, as a value without any letter is. Without a digit it is a word (OPEN).
+ */
+export const LETTERED_NUMBER = /^(?=.*\d)[A-Z\d]+$/;
 /**
  * Whether the value of an element is shown to the reader as text, from its tag and
  * its type attribute: a component (React or Vue name, custom element) passes the value
@@ -427,7 +433,7 @@ export function checkParity(en, ar, sources) {
         const component = name?.kind === 'attribute' && isComponentTag(elementOf(context.list, context.list.lastIndexOf(name, context.index)).tag);
         // The value of a component that the group writes as the value of an option, a check box or a radio button is an option value.
         if (component && SHOWN_VALUE_NAMES.has(bare) && reading.options.has(reference)) return;
-        const reader = name && (READER_NAMES.has(bare) || READER_SUFFIX.test(bare.replace(/-/g, '')) || shownValue(context.list, context.index, name, bare)
+        const reader = name && (READER_NAMES.has(bare) || READER_SUFFIX.test(bare.replace(/-/g, '')) || (shownValue(context.list, context.index, name, bare) && !LETTERED_NUMBER.test(text))
           // The name of a component is a field name unless the group reads it as reader text (the name of an Avatar).
           || (component && bare === 'name' && reading.reader.has(reference)));
         const phrase = !TOKEN_NAMES.has(bare) && LATIN_PHRASE.test(text);

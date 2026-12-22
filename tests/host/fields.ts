@@ -33,6 +33,14 @@ export const typeAndSubmit = (input: Locator, text: string): Promise<void> => in
   node.form!.requestSubmit();
 }, text);
 
+/** The labels whose required mark stands on another line than the end of the label. */
+export const loneMarks = (area: Locator): Promise<string[]> => area.locator('.hw-label > .hw-required-marker').evaluateAll((marks) => marks.filter((mark) => {
+  const text = mark.previousSibling as Text, end = text.data.trimEnd().length, letter = document.createRange();
+  letter.setStart(text, end - 1);
+  letter.setEnd(text, end);
+  return Math.abs(letter.getBoundingClientRect().bottom - mark.getBoundingClientRect().bottom) > 2;
+}).map((mark) => mark.parentElement!.textContent!));
+
 /** Two frames, in which an adapter would have rendered a change. */
 export const rendered = (page: Page): Promise<void> => page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
 
