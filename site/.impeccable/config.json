@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-12-03T06:20:44.710Z",
         "reason": "Agent: static scan cannot resolve the Vite %BASE_URL% stylesheets, so headings read as unstyled 16px; the scan of the running page does not report it"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "hawiyahriyal",
+        "files": [
+          "public/runtime/styles/riyal.css"
+        ],
+        "createdAt": "2026-12-03T13:05:58.393Z",
+        "reason": "Claude: HawiyahRiyal is the U+20C1-only glyph font of the published @hawiyah/styles 0.3.0 riyal.css, copied into the generated, gitignored runtime; the guide never restyles hw- elements"
       }
     ]
   }

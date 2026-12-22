@@ -114,10 +114,26 @@ components:
     rounded: "0.3125rem"
     padding: "0 0.375rem"
     width: "1.5rem"
-  picker-group-label:
-    textColor: "{colors.ink-muted}"
-    typography: "{typography.caption}"
-    padding: "0.5rem 0.75rem 0.25rem"
+  picker-panel:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.md}"
+    width: "50rem"
+    height: "32rem"
+  picker-tab:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    height: "2.25rem"
+    padding: "0.25rem 0.75rem"
+  picker-tab-selected:
+    backgroundColor: "{colors.primary-subtle}"
+    textColor: "{colors.primary}"
+  picker-row:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    height: "2.5rem"
+    padding: "0.25rem 0.625rem"
+  picker-row-current:
+    textColor: "{colors.primary}"
   splitter:
     backgroundColor: "{colors.surface}"
     width: "0.625rem"
@@ -190,7 +206,7 @@ components:
 
 # Design System: Hawiyah Guide
 
-Scope: the one-page public guide in `site/` only. Hawiyah is a component library built to comply with the DGA Platforms Code; it is not an official DGA product and holds no certification. Every `hw-` component on the page (portal header, buttons, combobox and listbox, selects, toggle groups, links, badge, alert, dialog and drawer, icons) is styled by the published `@hawiyah/styles` package, pinned at one exact version; this document does not redefine any of it. Color, type and radius values above resolve from that stylesheet's `--hw-*` variables under `data-hw-theme="dga"` and `data-hw-mode="light"`; the page refers to the variables, never the hex. The exceptions are the syntax colors, which are literal in the CodeMirror highlight style and in the container line.
+Scope: the one-page public guide in `site/` only. Hawiyah is a component library built to comply with the DGA Platforms Code; it is not an official DGA product and holds no certification. Every `hw-` component on the page (portal header, buttons, inputs, selects, toggle groups, links, badge, alert, dialog and drawer, icons) is styled by the published `@hawiyah/styles` package, pinned at one exact version; this document does not redefine any of it. Color, type and radius values above resolve from that stylesheet's `--hw-*` variables under `data-hw-theme="dga"` and `data-hw-mode="light"`; the page refers to the variables, never the hex. The exceptions are the syntax colors, which are literal in the CodeMirror highlight style and in the container line.
 
 ## Overview
 
@@ -220,7 +236,7 @@ One institutional green on white and cool gray, with ink-dark text; a separate m
 - **Cool Canvas** (`canvas`): page background; also the preview document's body.
 - **White Surface** (`surface`): the bench bar, the settings bar, the code bar, the preview stage, the splitter, the documentation tail, command lines and snippets, step marks at rest.
 - **Editor Field** (`editor-field`, `--hw-color-surface-muted`): the bench behind everything, the container line, the code pane, inline code, the `/` key hint, the closed step's hover, the gutter around a phone-width preview (`--code-ground` aliases it).
-- **Ink** (`ink`) and **Slate** (`ink-muted`): body text, and secondary text (lead, notes, footer, inactive tabs, chip text, status, group labels, English alternates in the picker).
+- **Ink** (`ink`) and **Slate** (`ink-muted`): body text, and secondary text (lead, notes, footer, inactive tabs, chip text, status, the picker's pane heading, category counts and second names).
 - **Hairline** (`hairline`) and **Strong Rule** (`rule-strong`): 1px dividers between every bar and pane; the strong rule draws resting step-mark rings, the resting splitter grip, the idle status dot and scrollbars.
 - **Amber / Red** (`warning`, `danger`): status dot while loading or running, the edited-file dot; errors, the error line in the editor (danger 9%) and its bold gutter number.
 
@@ -244,7 +260,7 @@ One institutional green on white and cool gray, with ink-dark text; a separate m
 - **Step title** (700, 16px, 1.5): the accordion triggers in the drawer.
 - **Lead** (400, 15px, 1.75, muted, pretty wrap): the one-sentence brief at the top of the drawer.
 - **Body** (400, 16px, 1.8): step prose and the tail's paragraph (max 62ch). The generous line height serves Arabic.
-- **Label** (13px): attribution, footer, install command text, the frame note. **Caption** (12px): theme chip, status, the step count pill (600), picker group labels (600) and English alternates, snippet file name.
+- **Label** (13px): attribution, footer, install command text, the frame note. **Caption** (12px): theme chip, status, the step count pill (600), picker category counts, second names, category pills and key hints, snippet file name.
 - **Code** (mono, 13px, 1.7) in commands, snippets and file tabs (500); **Editor** (mono, 14px, 1.75) in the live editor; **Env** (mono, 12px, line box 2.25) in the container line; inline code at 0.84em with a hairline box.
 
 ### Named Rules
@@ -304,7 +320,13 @@ The page places `hw-` elements and never restyles them. Page-owned classes (`.be
 - Positioned with physical `left`/`top` at 0 and the `translate` property from `getBoundingClientRect()` offsets (the entrance animates `transform`): the documented physical exception to logical CSS.
 
 ### Component picker
-- A package combobox with a search icon at the start, a `/` keycap hint at the end (hidden while focused, without hover, or below 40rem), and a listbox of components and page templates in groups. Group labels are sticky captions on the raised surface; each option shows its Arabic name with the English name as a muted alternate at the end. `/` focuses the field.
+- A search field over a category browser (`site/src/picker.ts`), the guide's table of contents. The field keeps the search icon at the start and a `/` keycap hint at the end (hidden while focused, without hover, or below 40rem); it is a WAI-ARIA combobox whose focus never leaves it while the list follows with `aria-activedescendant`.
+- **Panel:** clicking the field or pressing `/` opens a non-modal panel under it, 50rem wide and 32rem tall at most, kept on screen and above the room left under the field. Raised surface, hairline border, `md` radius, `--hw-shadow-lg`. It enters from 0.375rem above with opacity over 140ms and the ease-out curve; reduced motion makes it instant. One height for every category and search, so it never jumps under the pointer.
+- **Rail:** a vertical tab list of the categories, each with its count: page templates, then platform components (the Platforms Code's patterns), set apart by a gap from the building blocks (forms, actions, navigation, overlays, feedback, content, data display, disclosure, layout). The selected tab is mint wash with primary text at 600; hover is the editor field.
+- **Pane:** a muted caption heading (the category, or the number of results), then the rows: 40px, `sm` radius, a tick slot at the start, the name, and at the end the English name in the Arabic guide. Browsing, a category runs down two columns; the current component carries the tick and primary text at 600. The row Enter would open has the editor-field tint, plus an inset 2px focus ring while the keyboard drives the list.
+- **Search:** typing searches every category by Arabic and English names, the API name in words, the category in both languages, and a synonym list (`site/src/synonyms.ts`: other libraries' names and everyday Arabic terms). Case, diacritics, hamza forms, ة/ه and ى/ي, the Arabic article and spaces are folded. Results are ranked in one column, each with its category as a hairline pill; a result found by another word shows that word as its second name. The rail turns into "All results" and the categories with their match counts, and choosing one narrows the results.
+- **Keys:** up and down move through the rows, Enter shows the active row (while searching, the top match), Page Up and Page Down change the category, Escape clears the search and then closes. Tab reaches the selected category; arrows, Home and End move between categories, and Enter returns to the field. A footer row of keycaps names these keys where there is hover.
+- **Narrow screens** (below 47rem): the panel takes the full width and the full height left under the field, which first scrolls to the top of the screen; the categories become a scrolling row of pill chips over the rows (two columns only where 14rem each fit), and a search keeps only the chips with results.
 
 ### Container line
 - The preview's root element as live code: `<html lang dir data-hw-theme data-hw-mode data-hw-density>` in the env type on the editor field, colored with the code palette. A changed value flashes primary 24% and fades over 1200ms. The theme chip and a ghost copy button sit at its end.

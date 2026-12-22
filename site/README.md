@@ -6,8 +6,9 @@ product and holds no certification.
 
 The guide has one page and two parts:
 
-- a live editor that fills the page: search any component or page
-  template by its Arabic or English name, choose vanilla, React, Vue or
+- a live editor that fills the page: browse the components and page
+  templates by category, or search them by their Arabic or English name or
+  a word other libraries use (`src/synonyms.ts`), choose vanilla, React, Vue or
   Angular, in TypeScript or JavaScript (Angular is TypeScript only), edit
   the code, and see the result beside it in Arabic or
   English, right to left or left to right, light or dark, and in each
