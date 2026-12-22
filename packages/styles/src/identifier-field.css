@@ -1,0 +1,14 @@
+/* IdentifierField: one input for an identity, registration or account number. Every adapter renders:
+
+   <div class="hw-field">
+     <label class="hw-label" id="{id}-label" for="{id}">{label}<span class="hw-required-marker" aria-hidden="true"> *</span></label>
+     <input class="hw-input hw-identifier-field" id="{id}" type="text" dir="ltr" inputmode="numeric|text"
+            spellcheck="false" autocapitalize="off|characters" aria-labelledby="{id}-label" aria-describedby="{id}-hint {id}-error">
+     <input type="hidden" name="{name}" value="{the value without spaces}">
+     <p class="hw-hint" id="{id}-hint">{hint}</p>
+     <p class="hw-error" id="{id}-error" role="alert">{invalidMessage}</p>
+   </div>
+
+   The hidden input exists only for a format with groups and with a name, which is then not on the visible input.
+   inputmode is "text" and autocapitalize "characters" when the format can hold a letter. */
+.hw-identifier-field { font-variant-numeric: tabular-nums; }

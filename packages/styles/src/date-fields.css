@@ -1,0 +1,33 @@
+/* DateFields: a known date typed into a day, a month and a year. Every adapter renders:
+
+   <fieldset class="hw-field hw-date-fields" id="{id}" aria-describedby="{id}-hint {id}-error">
+     <legend class="hw-label">{label}<span class="hw-required-marker" aria-hidden="true"> *</span></legend>
+     <div class="hw-date-fields-inputs">
+       <label class="hw-date-fields-part" data-part="day">
+         <span class="hw-label">{dayLabel}</span>
+         <input class="hw-input" id="{id}-day" type="text" inputmode="numeric" maxlength="2">
+       </label>
+       (the same for month, and for year with maxlength 4)
+     </div>
+     <input type="hidden" name="{name}" value="YYYY-MM-DD">
+     <p class="hw-hint" id="{id}-hint">{hint}</p>
+     <p class="hw-error" id="{id}-error" role="alert">{message}</p>
+   </fieldset>
+
+   The hidden input exists with a name only. aria-invalid is on the input to correct, and on the fieldset for an
+   error of the application, which names no input. A hidden label adds hw-sr-only to the legend. */
+.hw-date-fields { margin: 0; padding: 0; border: 0; }
+.hw-date-fields > legend { padding: 0; margin-block-end: var(--hw-space-2); }
+/* The inputs follow the page direction; the largest layout is 18rem wide, the content width of a 320px page. */
+.hw-date-fields-inputs { display: flex; flex-wrap: wrap; align-items: end; gap: var(--hw-space-2); min-inline-size: 0; }
+.hw-date-fields-part { display: grid; gap: var(--hw-space-1); flex: 0 1 var(--hw-date-fields-part-size, 5rem); min-inline-size: 0; }
+.hw-date-fields-part[data-part='year'] { flex-basis: var(--hw-date-fields-year-size, 7rem); }
+.hw-date-fields-part > .hw-label { font-weight: var(--hw-weight-regular); overflow-wrap: anywhere; }
+.hw-date-fields-part > .hw-input { direction: ltr; font-variant-numeric: tabular-nums; text-align: center; }
+.hw-date-fields[aria-invalid='true'] .hw-input:where(:not(:disabled)) {
+  border-color: var(--hw-color-danger);
+  background-image: linear-gradient(var(--hw-color-danger), var(--hw-color-danger));
+}
+@media (forced-colors: active) {
+  .hw-date-fields[aria-invalid='true'] .hw-input { border-style: dashed; background-image: none; }
+}

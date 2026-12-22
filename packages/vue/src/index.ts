@@ -29,3 +29,5 @@ export { ContentNavigation } from './content-navigation.js';
 export type { ContentNavigationItem } from './content-navigation.js';
 
 export { FileUploadList } from './file-upload-list.js';
+export { DateFields, IdentifierField } from './native-attributes.js';
+export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';

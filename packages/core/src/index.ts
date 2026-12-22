@@ -323,3 +323,6 @@ export { bindLinkNavigation, isLinkNavigationHandled } from './link-navigation.j
 export type { LinkNavigation, LinkNavigationOptions, LinkNavigationTarget } from './link-navigation.js';
 export { getNavigationItemKind, getNavigationGroupEntries, isNavigationGroupOpen, getNavigationCurrentId, revealNavigationCurrent } from './navigation-list.js';
 export type { NavigationItem, NavigationItemKind } from './navigation-list.js';
+export * from './date-fields.js';
+export * from './identifier-field.js';
+export { rewriteInputText } from './input-text.js';

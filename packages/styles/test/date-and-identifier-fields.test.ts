@@ -1,0 +1,29 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { birthDate, birthDateMarkup } from '../../core/test/fixtures/field-markup.js';
+
+const source = (path: string) => readFileSync(resolve(__dirname, '..', path), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const dates = source('src/date-fields.css'), identifier = source('src/identifier-field.css'), tokens = source('../tokens/dist/tokens.css');
+const rules = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector!.trim(), body: body! }));
+afterEach(() => document.body.replaceChildren());
+
+describe('date-fields.css and identifier-field.css', () => {
+  it('marks the inputs of a group with an error of the application, and leaves a disabled group as a disabled input is', () => {
+    document.body.innerHTML = birthDateMarkup; const group = document.querySelector('fieldset')!, day = group.querySelector('input')!;
+    const danger = rules(dates).filter(rule => rule.body.includes('border-color: var(--hw-color-danger)')); expect(danger).toHaveLength(1);
+    const marked = () => danger.some(rule => day.matches(rule.selector));
+    expect(marked()).toBe(false); group.setAttribute('aria-invalid', 'true'); expect(marked()).toBe(true); group.disabled = true; expect(marked()).toBe(false);
+  });
+  it('shows the error without color in forced colors', () => {
+    const [forced] = rules(dates.slice(dates.indexOf('@media (forced-colors: active)')).replace(/^[^{]*\{/, '')); expect(forced!.body).toContain('border-style: dashed;'); expect(forced!.body).toContain('background-image: none;');
+    // The rule for every mode must not outweigh it, or its colored line stays.
+    const weight = (selector: string) => (selector.replace(/:where\((?:[^()]|\([^()]*\))*\)/g, '').match(/\.[\w-]+|\[[^\]]*\]|:[\w-]+/g) ?? []).length;
+    for (const rule of rules(dates.slice(0, dates.indexOf('@media (forced-colors: active)')))) if (rule.body.includes('background-image')) expect(weight(rule.selector)).toBeLessThanOrEqual(weight(forced!.selector));
+  });
+  it('uses logical properties and declared tokens only', () => {
+    const css = `${dates}\n${identifier}`;
+    expect(css).not.toMatch(/(?:^|[;\s{])(?:(?:margin|padding|border|inset)-(?:left|right|top|bottom)|left|right|top|bottom|width|height|(?:min|max)-(?:width|height))\s*:/); expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+    for (const [, name, fallback] of css.matchAll(/var\((--hw-[a-z0-9-]+)(,?)/g)) expect(fallback === ',' || tokens.includes(`${name}:`), name).toBe(true);
+  });
+});
