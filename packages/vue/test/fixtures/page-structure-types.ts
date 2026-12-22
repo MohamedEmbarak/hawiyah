@@ -1,6 +1,6 @@
 // Type fixture for page-structure.test.ts. It is compiled, never run: every value marked with @ts-expect-error must be
 // rejected by the compiler (an unused marker is itself an error), and every unmarked value must compile.
-import type { DataTable, DataTableColumn, Dialog, Drawer, EmptyState, HeadingLevel, Link, MobileTopBar, PageHeader, PinInput, PortalLayout, PortalLayoutFooterProps, PortalLayoutHeaderProps, PortalNavItem, Rating, SecondaryNavItem, StepItem } from '../../src/index.js';
+import type { CalendarSystem, Combobox, DataTable, DataTableColumn, Dialog, Direction, Drawer, EmptyState, FileUploadItem, FileUploadList, HeadingLevel, Link, MobileTopBar, NumberField, Option, Orientation, PageHeader, PasswordField, PinInput, PortalLayout, PortalLayoutFooterProps, PortalLayoutHeaderProps, PortalNavItem, Rating, SearchField, SecondaryNavItem, Select, StepItem, Textarea, TextField } from '../../src/index.js';
 
 type Props<Component extends abstract new (...args: never) => { $props: unknown }> = InstanceType<Component>['$props'];
 const layout = { brand: 'Portal', skipLabel: 'Skip', menuLabel: 'Menu', navigationLabel: 'Main' };
@@ -9,6 +9,9 @@ const headerProps: PortalLayoutHeaderProps = { homeHref: '/en', links: [link], n
 const footerProps: PortalLayoutFooterProps = { externalLabel: 'new window', copyright: '2026', links: [{ label: 'About', href: '/about', external: true }], legalLinks: [{ label: 'Privacy', href: '/privacy' }], legalLinksLabel: 'Legal' };
 const level: HeadingLevel = 6;
 const column: DataTableColumn = { key: 'name', label: 'Name' };
+const options: Option[] = [{ value: 'a', label: 'A' }];
+const uploads: FileUploadItem[] = [{ id: 'a', name: 'a.pdf', size: '2 KB', href: '/a.pdf', status: 'error', message: 'Too large', removable: false }];
+export const shared: { direction: Direction; orientation: Orientation; calendar: CalendarSystem } = { direction: 'rtl', orientation: 'vertical', calendar: 'islamic-umalqura' };
 
 export const accepted = {
   layout: { ...layout, headerProps, footerProps, footerLabel: 'Footer', secondaryNavigation: [{ label: 'A', href: '/a', icon: 'home-06' }], secondaryLabel: 'Section', breadcrumbs: [{ label: 'Home' }], breadcrumbLabel: 'Path', mainId: 'content' } satisfies Props<typeof PortalLayout>,
@@ -21,6 +24,14 @@ export const accepted = {
   table: { caption: 'Rows', emptyMessage: 'None', locale: 'en', rows: [], columns: [column] } satisfies Props<typeof DataTable>,
   steps: [{ value: 'a', label: 'A', status: 'complete' }, { value: 'b', label: 'B', status: 'current' }, { value: 'c', label: 'C', status: 'upcoming' }] satisfies StepItem[],
   link: { href: '/a', variant: 'neutral' } satisfies Props<typeof Link>,
+  number: { label: 'Seats', modelValue: null, defaultValue: 3, 'onUpdate:modelValue': (value: number | null) => { void value; }, incrementLabel: 'More', decrementLabel: 'Fewer', min: 1, size: 'sm', variant: 'filled' } satisfies Props<typeof NumberField>,
+  text: { label: 'Name', size: 'lg', variant: 'filled' } satisfies Props<typeof TextField>,
+  area: { label: 'Notes', size: 'sm', variant: 'outline' } satisfies Props<typeof Textarea>,
+  select: { label: 'City', size: 'lg', variant: 'filled' } satisfies Props<typeof Select>,
+  password: { label: 'Password', showLabel: 'Show', hideLabel: 'Hide', size: 'sm', variant: 'filled' } satisfies Props<typeof PasswordField>,
+  search: { label: 'Search', searchLabel: 'Search', clearLabel: 'Clear', size: 'lg', variant: 'filled' } satisfies Props<typeof SearchField>,
+  combobox: { label: 'City', options, emptyMessage: 'None', getResultsMessage: (count: number) => `${count}`, size: 'sm', variant: 'filled' } satisfies Props<typeof Combobox>,
+  files: { label: 'Documents', files: uploads, errorLabel: 'Failed', onRemove: (id: string) => { void id; }, removeLabel: 'Remove', getRemoveLabel: (name: string) => name, onRetry: (id: string) => { void id; }, retryLabel: 'Try again', getRetryLabel: (name: string) => name } satisfies Props<typeof FileUploadList>,
 };
 export const rejected = {
   // @ts-expect-error [PAGE-HEADER-01] level was renamed headingLevel
@@ -47,4 +58,16 @@ export const rejected = {
   completed: { value: 'a', label: 'A', status: 'completed' } satisfies StepItem,
   // @ts-expect-error [LEGACY-01] the running step is current
   active: { value: 'a', label: 'A', status: 'active' } satisfies StepItem,
+  // @ts-expect-error [nf-type] the empty value is null
+  number: { label: 'Seats', modelValue: '' } satisfies Props<typeof NumberField>,
+  // @ts-expect-error [field-size] the native size attribute is not offered
+  text: { label: 'Name', size: 4 } satisfies Props<typeof TextField>,
+  // @ts-expect-error [field-size] the native size attribute is not offered
+  select: { label: 'City', size: 4 } satisfies Props<typeof Select>,
+  // @ts-expect-error [ful-type] items was renamed files
+  items: { label: 'Documents', files: [], items: [] } satisfies Props<typeof FileUploadList>,
+  // @ts-expect-error [ful-type] each text is a prop of its own
+  labels: { label: 'Documents', files: [], labels: { remove: 'Remove' } } satisfies Props<typeof FileUploadList>,
+  // @ts-expect-error [ful-type] a remove button exists while the event has a listener
+  removable: { label: 'Documents', files: [], removable: true } satisfies Props<typeof FileUploadList>,
 };

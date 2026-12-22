@@ -1,6 +1,6 @@
 import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, watch, watchEffect } from 'vue';
 import type { PropType } from 'vue';
-import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, normalizeDateFieldText, observeFieldValue, parseDateFields, rewriteInputText, splitDateMessage } from '@hawiyah/core';
+import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, normalizeDateFieldText, observeFieldValue, parseDateFields, rewriteInputText, setOwnValidity, splitDateMessage } from '@hawiyah/core';
 import type { CalendarSystem, DateFieldPart, DateFieldParts, DateFieldsDraft, DateFieldsViolation } from '@hawiyah/core';
 import { decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
 
@@ -49,6 +49,7 @@ export const DateFields = defineComponent({
     const state = computed(() => getDateFieldsState(model.value.value, draft.value, options.value));
     // Shown once focus left the group with it, or after a failed submission; an unshown value is reported at once.
     const committed = ref<DateFieldsViolation>('');
+    // Kept here and not by useFailedSubmission: Vue applies the rule after the event, and only then is the validity right.
     const failed = ref(false);
     const reported = computed(() => state.value.violation !== '' && (failed.value || state.value.unshown || committed.value === state.value.violation));
     const message = computed(() => {
@@ -83,7 +84,7 @@ export const DateFields = defineComponent({
     });
     watchEffect(() => {
       const inputs = DATE_FIELD_PARTS.map(part => input(part));
-      inputs.forEach((target, index) => target?.setCustomValidity(state.value.part === DATE_FIELD_PARTS[index] ? message.value ?? ' ' : ''));
+      inputs.forEach((target, index) => setOwnValidity(target, state.value.part === DATE_FIELD_PARTS[index] ? message.value ?? ' ' : ''));
       if (failed.value && inputs.every(target => target?.validity.valid)) failed.value = false;
     }, { flush: 'post' });
     useFieldFocus(element, { leave: () => { if (!props.readonly) committed.value = state.value.violation === 'empty' ? '' : state.value.violation; } });
@@ -119,7 +120,7 @@ export const DateFields = defineComponent({
             // No maxlength: the browser would cut a pasted ' 15' before the space is removed.
             id: `${id.value}-${part}`, class: 'hw-input', type: 'text', inputmode: 'numeric',
             form: props.form, readonly: props.readonly, autocomplete: getDateFieldAutocomplete(props.autocomplete, part, props.calendar),
-            'aria-required': needed.value || undefined, 'aria-invalid': reported.value && state.value.part === part ? true : undefined,
+            'aria-required': needed.value || undefined, 'aria-invalid': (reported.value ? state.value.part === part : failed.value) || undefined,
             value: state.value.parts[part],
             onInput: (event: Event) => type(part, event.target as HTMLInputElement),
             onInvalid: () => { failed.value = true; },

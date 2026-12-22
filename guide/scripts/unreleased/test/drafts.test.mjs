@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { linkModules } from '../check.mjs';
-import { DRAFTS_DIR, DRAFTS_ROOT, draftFiles, mergeCatalog, readDocumentDrafts, readDrafts, stageDrafts } from '../drafts.mjs';
+import { DRAFTS_DIR, DRAFTS_ROOT, draftFiles, mergeCatalog, readDocumentDrafts, readDrafts, readListDrafts, stageDrafts } from '../drafts.mjs';
 import { promote } from '../promote.mjs';
 
 const guideDir = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
@@ -105,6 +105,37 @@ describe('pages that wait for a release', () => {
       'guides/theming has no theming.ar.md',
       'templates/index.json lists login, which has no page',
     ]);
+  });
+
+  it("holds changes of the lead's lists, places them beside the pages and promotes them", () => {
+    const list = 'guide/scripts/equivalence/vanilla-hooks.json', exceptions = 'guide/scripts/api-tables/vocabulary-exceptions.json';
+    write(list, JSON.stringify([{ component: 'tabs', attribute: 'data-a', reason: 'old' }, { component: 'card', attribute: 'data-b', reason: 'kept' }, { component: 'menu', attribute: 'data-c', reason: 'gone' }]));
+    write(exceptions, JSON.stringify({ $comment: 'c', entries: [] }));
+    write(join(DRAFTS_ROOT, 'lists', 'vanilla-hooks.json'), JSON.stringify({ add: [{ component: 'tabs', attribute: 'data-a', reason: 'new' }, { component: 'field', attribute: 'data-d', reason: 'added' }], remove: [{ component: 'menu', attribute: 'data-c' }] }));
+    write(join(DRAFTS_ROOT, 'lists', 'vocabulary-exceptions.json'), JSON.stringify({ add: [{ file: 'docs/components/field.md', text: 'x' }] }));
+    expect(promote(root)).toEqual([]);
+    expect(JSON.parse(text(list)).map(({ component, reason }) => `${component} ${reason}`)).toEqual(['tabs new', 'card kept', 'field added']);
+    expect(JSON.parse(text(exceptions))).toEqual({ $comment: 'c', entries: [{ file: 'docs/components/field.md', text: 'x' }] });
+    expect(readdirSync(join(root, DRAFTS_ROOT, 'lists'))).toEqual([]);
+  });
+
+  it('gives the known differences of the coming version its number', () => {
+    const list = 'guide/scripts/equivalence/known-differences.json', old = { id: 'a', source: 'CHANGELOG.md, 0.3.0, Known defects in 0.3.0: Old' };
+    write(list, JSON.stringify([old]));
+    write('guide/package.json', JSON.stringify({ dependencies: { '@hawiyah/styles': '1.0.0' } }));
+    write(join(DRAFTS_ROOT, 'lists', 'known-differences.json'), JSON.stringify({ add: [{ id: 'b', source: 'CHANGELOG.md, Unreleased, Known defects: New' }] }));
+    promote(root);
+    expect(JSON.parse(text(list))).toEqual([old, { id: 'b', source: 'CHANGELOG.md, 1.0.0, Known defects in 1.0.0: New' }]);
+  });
+
+  it('reports a list that is none of the lead, another field in it and a removal of an entry that is not there', () => {
+    write('guide/scripts/equivalence/angular-hosts.json', '[]');
+    write(join(DRAFTS_ROOT, 'lists', 'other.json'), '{}');
+    write(join(DRAFTS_ROOT, 'lists', 'angular-hosts.json'), JSON.stringify({ entries: [], remove: [{ component: 'tag', element: 'hw-tag' }] }));
+    expect(readListDrafts(root).problems).toEqual(['lists/angular-hosts.json holds "add" and "remove" only, not entries', expect.stringMatching(/^lists\/other\.json is none of known-differences\.json, /)]);
+    rmSync(join(root, DRAFTS_ROOT, 'lists', 'other.json'));
+    write(join(DRAFTS_ROOT, 'lists', 'angular-hosts.json'), JSON.stringify({ remove: [{ component: 'tag', element: 'hw-tag' }] }));
+    expect(() => stageDrafts(root, root)).toThrow('removes ["tag","hw-tag"], which');
   });
 
   it('changes nothing when no page waits', () => {

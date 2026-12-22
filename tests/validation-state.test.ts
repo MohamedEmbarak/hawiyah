@@ -26,6 +26,8 @@ interface Control {
   props?: Props;
   /** The element that carries aria-invalid; the native control by default. */
   target?: string;
+  /** The element that carries an error of the application, where a failed submission marks another one. */
+  group?: string;
   /** What the reader does to make the control valid. */
   fix(host: HTMLElement): void;
   /** A value the application sets to make it valid: absent for a native selection, `undefined` props for the empty state. */
@@ -62,7 +64,12 @@ const controls: Record<string, Control> = {
     vanilla: '<fieldset class="hw-multi-select" data-hw="multi-select" data-hw-required="true" data-hw-results-message="{count}" data-hw-required-message="Choose one."><legend>Field</legend><input class="hw-input" type="search" aria-label="Search" data-hw-multiselect-search><label data-hw-option><input class="hw-checkbox" type="checkbox" name="field" value="a">Alpha</label></fieldset>', fix: pick('input[type=checkbox]'), value: { empty: [], valid: ['a'] } },
   Checkbox: { react: 'Checkbox', vue: 'Checkbox', angular: 'hw-checkbox', vanilla: `<label class="hw-choice"><input class="hw-checkbox" type="checkbox" ${common} required>Field</label>`, fix: pick('#field'), value: { empty: false, valid: true, react: 'checked' } },
   Switch: { react: 'Switch', vue: 'Switch', angular: 'hw-switch', vanilla: `<label class="hw-choice"><input class="hw-switch" type="checkbox" role="switch" ${common} required>Field</label>`, fix: pick('#field'), value: { empty: false, valid: true, react: 'checked' } },
-  RadioGroup: { angular: 'hw-radio-group', props: { options }, target: 'fieldset', vanilla: '', fix: pick('input[type=radio]'), value: { empty: '', valid: 'a' } },
+  RadioGroup: { react: 'RadioGroup', vue: 'RadioGroup', angular: 'hw-radio-group', props: { options }, target: 'fieldset', vanilla: `<fieldset class="hw-field hw-radio-group" data-hw="radio-group"><legend>Field</legend>${options.map(option => `<label class="hw-choice"><input class="hw-radio" type="radio" name="field" value="${option.value}" required>${option.label}</label>`).join('')}</fieldset>`, fix: pick('input[type=radio]'), value: { empty: '', valid: 'a' } },
+  CheckboxGroup: { react: 'CheckboxGroup', vue: 'CheckboxGroup', angular: 'hw-checkbox-group', props: { options, requiredMessage: 'Choose one.' }, target: 'fieldset', vanilla: `<fieldset class="hw-field hw-checkbox-group" data-hw="checkbox-group" data-hw-required="true" data-hw-required-message="Choose one."><legend>Field</legend>${options.map(option => `<label class="hw-choice"><input class="hw-checkbox" type="checkbox" name="field" value="${option.value}">${option.label}</label>`).join('')}</fieldset>`, fix: pick('input[type=checkbox]'), value: { empty: [], valid: ['a'] } },
+  DateFields: { react: 'DateFields', vue: 'DateFields', angular: 'hw-date-fields', props: { dayLabel: 'Day', monthLabel: 'Month', yearLabel: 'Year', requiredMessage: 'Enter the date.', incompleteMessage: 'Complete the date.', invalidMessage: 'Enter a valid date.' }, target: '[data-part="day"] input, [data-hw-part="day"]', group: 'fieldset',
+    vanilla: `<fieldset class="hw-field hw-date-fields" data-hw="date-fields" data-hw-name="field" data-hw-required="true" data-hw-required-message="Enter the date." data-hw-incomplete-message="Complete the date." data-hw-invalid-message="Enter a valid date."><legend>Field</legend>${['day', 'month', 'year'].map(part => `<label>${part}<input class="hw-input" data-hw-part="${part}"></label>`).join('')}</fieldset>`,
+    fix: host => [...host.querySelectorAll<HTMLInputElement>('input:not([type=hidden])')].forEach((input, index) => type(input, ['5', '3', '2026'][index]!)), value: { empty: '', valid: '2026-03-05' } },
+  IdentifierField: { react: 'IdentifierField', vue: 'IdentifierField', angular: 'hw-identifier-field', props: { format: { length: 10, characters: 'digits' }, invalidMessage: 'Enter ten digits.' }, vanilla: `<div data-hw="identifier-field" data-hw-format='{"length":10,"characters":"digits"}' data-hw-invalid-message="Enter ten digits.">${label}<input class="hw-input" ${common} required data-hw-identifier-input></div>`, fix: typed('1012345678'), value: { empty: '', valid: '1012345678' } },
   Rating: { react: 'Rating', vue: 'Rating', angular: 'hw-rating', props: { getRatingLabel: String }, target: 'fieldset', vanilla: `<fieldset class="hw-rating" data-hw="rating"><legend>Field</legend>${[1, 2, 3].map(value => `<label><input class="hw-radio" type="radio" name="field" value="${value}" required aria-label="${value}"></label>`).join('')}</fieldset>`, fix: pick('input[value="2"]'), value: { empty: 0, valid: 2 } },
   ToggleGroup: { react: 'ToggleGroup', vue: 'ToggleGroup', angular: 'hw-toggle-group', props: { options }, target: 'fieldset', vanilla: `<fieldset class="hw-toggle-group" data-hw="toggle-group"><legend>Field</legend>${options.map(option => `<label><input type="radio" name="field" value="${option.value}" required>${option.label}</label>`).join('')}</fieldset>`, fix: pick('input[value=a]'), value: { empty: '', valid: 'a' } },
   Slider: { react: 'Slider', vue: 'Slider', angular: 'hw-slider', custom: true, vanilla: `${label}<input class="hw-slider" type="range" ${common}>`, fix: accept('input') },
@@ -101,7 +108,7 @@ async function mount(adapter: Adapter, control: Control, initial: Props = {}): P
   return { form, set: async () => {}, settle: async run => { run(); await Promise.resolve(); await Promise.resolve(); } };
 }
 /** The state on each element that carries it. */
-const state = (view: View, control: Control) => [...new Set([...view.form.querySelectorAll(control.target ?? '#field')].map(element => element.getAttribute('aria-invalid')))];
+const state = (view: View, control: Control, target = control.target ?? '#field') => [...new Set([...view.form.querySelectorAll(target)].map(element => element.getAttribute('aria-invalid')))];
 const submit = (view: View, control: Control) => view.settle(() => { if (control.custom) for (const input of view.form.querySelectorAll('input')) input.setCustomValidity('The server refused this value.'); view.form.requestSubmit(); });
 
 for (const adapter of ['react', 'vue', 'angular', 'vanilla'] as const) describe(`${adapter} form controls`, () => {
@@ -110,10 +117,36 @@ for (const adapter of ['react', 'vue', 'angular', 'vanilla'] as const) describe(
     const view = await mount(adapter, control); expect(state(view, control)).toEqual([null]);
     const prevented: boolean[] = []; view.form.addEventListener('invalid', failure => { prevented.push(failure.defaultPrevented); }, true);
     await submit(view, control); expect(state(view, control)).toEqual(['true']); expect(prevented.length).toBeGreaterThan(0); expect(prevented).not.toContain(true);
+    expect([...view.form.querySelectorAll('[aria-invalid="true"]')].filter(element => !element.matches(control.target ?? '#field'))).toEqual([]);
     await view.settle(() => control.fix(view.form)); expect(state(view, control)).toEqual([null]);
     await view.settle(() => view.form.reset()); expect(state(view, control)).toEqual([null]);
     await submit(view, control); expect(state(view, control)).toEqual(['true']);
     await view.settle(() => view.form.reset()); expect(state(view, control)).toEqual([null]);
+  });
+  it.each(table)('[validation-custom] %s counts a custom validity of the application, until the application withdraws it', async (_name, control) => {
+    const view = await mount(adapter, control, { required: undefined }), natives = () => view.form.querySelectorAll<HTMLInputElement>('input:not([type=hidden]), select, textarea');
+    const withdraw = () => { for (const native of natives()) native.setCustomValidity(''); }; view.form.addEventListener('input', withdraw); view.form.addEventListener('change', withdraw);
+    await view.settle(() => { for (const native of natives()) native.setCustomValidity('Already used.'); view.form.requestSubmit(); }); expect(state(view, control)).toEqual(['true']);
+    const failures = vi.fn(); view.form.addEventListener('invalid', failures, true); await view.settle(() => view.form.requestSubmit()); expect(failures).toHaveBeenCalled(); expect(state(view, control)).toEqual(['true']);
+    await view.settle(() => control.fix(view.form)); expect(state(view, control)).toEqual([null]);
+  });
+  // ToggleGroup blocks the submission with a checkbox of its own, which the application never sees.
+  it.each(table.filter(([name]) => name !== 'ToggleGroup'))('[validation-own] %s keeps a custom validity of the application while its own rule holds', async (_name, control) => {
+    const view = await mount(adapter, control), natives = () => [...view.form.querySelectorAll<HTMLInputElement>('input:not([type=hidden]), select, textarea')];
+    await view.settle(() => control.fix(view.form)); await view.settle(() => { for (const native of natives()) native.setCustomValidity('Already used.'); });
+    await view.set({ hint: 'Another hint' }); await view.settle(() => natives()[0]!.dispatchEvent(new Event('change', { bubbles: true })));
+    expect(new Set(natives().map(native => native.validationMessage))).toEqual(new Set(['Already used.']));
+  });
+  it.each(table)('[validation-cleanup] %s leaves no listener on the document after it is removed', async (_name, control) => {
+    const held = new Set<string>(), ids = new Map<unknown, number>(); let added = 0;
+    const note = (type: string, listener: unknown, options: unknown) => { if (!ids.has(listener)) ids.set(listener, ids.size); return `${type} ${ids.get(listener)} ${typeof options === 'object' ? Boolean((options as AddEventListenerOptions | null)?.capture) : Boolean(options)}`; };
+    const { addEventListener: add, removeEventListener: remove } = document;
+    // React listens for selectionchange once per document and keeps it.
+    vi.spyOn(document, 'addEventListener').mockImplementation((type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => { if (type !== 'selectionchange') { added++; const entry = note(type, listener, options); held.add(entry); if (typeof options === 'object') options.signal?.addEventListener('abort', () => held.delete(entry)); } add.call(document, type, listener, options); });
+    vi.spyOn(document, 'removeEventListener').mockImplementation((type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions) => { held.delete(note(type, listener, options)); remove.call(document, type, listener, options); });
+    const view = await mount(adapter, control, adapter === 'vanilla' ? {} : { label: undefined, 'aria-label': 'Field' });
+    await submit(view, control); await view.set({ error: 'Not accepted' }); expect(added).toBeGreaterThan(0);
+    for (const stop of stops.splice(0)) await stop(); TestBed.resetTestingModule(); expect([...held]).toEqual([]);
   });
   if (adapter === 'vanilla') return;
   it.each(table.filter(([, control]) => control.value))('[validation-value] %s becomes valid through a value the application sets', async (_name, control) => {
@@ -123,9 +156,17 @@ for (const adapter of ['react', 'vue', 'angular', 'vanilla'] as const) describe(
     await view.set({ [name]: control.value!.valid }); expect(state(view, control)).toEqual([null]);
   });
   it.each(table)('[validation-application] %s is invalid for an application error and for an explicit aria-invalid', async (_name, control) => {
-    const view = await mount(adapter, control, { error: 'Not accepted' }); expect(state(view, control)).toEqual(['true']);
-    await view.set({ error: undefined }); expect(state(view, control)).toEqual([null]);
-    await view.set({ 'aria-invalid': true }); expect(state(view, control)).toEqual(['true']);
+    const view = await mount(adapter, control, { error: 'Not accepted' }), read = () => state(view, control, control.group); expect(read()).toEqual(['true']);
+    await view.set({ error: undefined }); expect(read()).toEqual([null]);
+    await view.set({ 'aria-invalid': true }); expect(read()).toEqual(['true']);
+    await view.set({ error: 'Not accepted', 'aria-invalid': false }); expect(read()).toEqual(['true']);
+  });
+  it.each(table)('[validation-late-error] %s without a visible label still follows its form when an error puts it into a wrapper', async (_name, control) => {
+    const view = await mount(adapter, control, { label: undefined, 'aria-label': 'Field' });
+    await submit(view, control); await view.set({ error: 'Not accepted' }); expect(state(view, control)).toEqual(['true']);
+    await view.settle(() => control.fix(view.form)); await view.set({ error: undefined }); expect(state(view, control)).toEqual([null]);
+    await view.settle(() => view.form.reset()); await submit(view, control); expect(state(view, control)).toEqual(['true']);
+    await view.settle(() => view.form.reset()); expect(state(view, control)).toEqual([null]);
   });
 });
 
@@ -145,4 +186,10 @@ it('[validation-value] vanilla controllers with a silent setValue end a failed s
   const read = () => ['#field', '#query'].map(selector => form.querySelector(selector)!.getAttribute('aria-invalid'));
   form.requestSubmit(); expect(read()).toEqual(['true', 'true']);
   number.setValue(2); search.setValue('text'); expect(read()).toEqual([null, null]);
+});
+it('[validation-value] a vanilla ToggleGroup ends a failed submission when the application selects an option', () => {
+  const form = document.createElement('form'); document.body.append(form); form.addEventListener('submit', submitted => submitted.preventDefault()); form.innerHTML = controls.ToggleGroup!.vanilla;
+  const group = form.querySelector('fieldset')!, controller = vanilla.createToggleGroup(group); stops.push(() => controller.destroy());
+  form.requestSubmit(); expect(group.getAttribute('aria-invalid')).toBe('true');
+  controller.select('a'); expect(form.checkValidity()).toBe(true); expect(group.getAttribute('aria-invalid')).toBeNull();
 });

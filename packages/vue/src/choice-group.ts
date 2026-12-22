@@ -34,9 +34,10 @@ export function useChoiceGroup(props: ChoiceGroupProps, attrs: Record<string, un
   // Without the label: useField would name the control by a label element, and here the legend does that.
   const field = useField({ get hint() { return props.hint; }, get error() { return props.error; }, get required() { return props.required; } }, attrs, true);
   const group = ref<HTMLFieldSetElement>();
-  // A submission failed on an input of the group; cleared once every input is valid again, or by a reset.
-  const failed = ref(false);
   const inputs = () => [...group.value?.querySelectorAll<HTMLInputElement>(`input[type="${type}"]`) ?? []];
+  // A submission failed on an input of the group; cleared once every input is valid again, or by a reset. Kept here and not
+  // by useFailedSubmission: a choice that a controlled value does not follow is taken back after the event.
+  const { failed } = field;
   let guards: ReturnType<typeof observeReadonlyChoice>[] = [];
   const release = () => { guards.forEach(guard => guard.destroy()); guards = []; };
   const validate = () => {
@@ -58,7 +59,7 @@ export function useChoiceGroup(props: ChoiceGroupProps, attrs: Record<string, un
     const legend = hasText(attrs['aria-label']) || hasText(labelledBy) ? optionalText(props.label) : needText(component, 'label', props.label);
     return h('fieldset', mergeProps(attrs, {
       ref: group, class: `hw-field hw-${type}-group`, id, disabled: props.disabled, 'data-orientation': props.orientation,
-      'aria-labelledby': labelledBy, 'aria-describedby': control['aria-describedby'], 'aria-invalid': failed.value ? true : control['aria-invalid'],
+      'aria-labelledby': labelledBy, 'aria-describedby': control['aria-describedby'], 'aria-invalid': control['aria-invalid'],
     }), [
       legend ? h('legend', { class: props.labelHidden ? 'hw-label hw-sr-only' : 'hw-label' }, [legend, required ? requiredMarker() : null]) : null,
       h('div', { class: 'hw-choice-list' }, props.options.map((option, index) => {

@@ -360,6 +360,7 @@ export * from './date-fields.js';
 export * from './identifier-field.js';
 export { rewriteInputText } from './input-text.js';
 export { setCheckboxGroupValidity } from './checkbox-group.js';
+export { setOwnValidity } from './own-validity.js';
 export { getErrorTarget, getErrorSummaryEntries, focusErrorTarget, cancelMissingErrorLink } from './error-summary.js';
 export type { ErrorSummaryItem } from './error-summary.js';
 export { bindGroupLabel, observeFieldFocus } from './field-focus.js';

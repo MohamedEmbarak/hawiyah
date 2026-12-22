@@ -1,5 +1,5 @@
-import { bindGroupLabel, createCleanup, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, observeFieldFocus, observeFieldValue, observeFormReset, parseDateFields, requireText, rewriteInputText, splitDateMessage, type CalendarSystem, type DateFieldPart, type DateFieldParts, type DateFieldsDraft, type DateFieldsViolation } from '@hawiyah/core';
-import { emit, ensureId, named, nameRoot, remember, required as find, text, validityMessage, writeText } from './dom.js';
+import { bindGroupLabel, createCleanup, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, observeFailedSubmission, observeFieldFocus, observeFieldValue, observeFormReset, parseDateFields, requireText, rewriteInputText, setOwnValidity, splitDateMessage, type CalendarSystem, type DateFieldPart, type DateFieldParts, type DateFieldsDraft, type DateFieldsViolation } from '@hawiyah/core';
+import { emit, ensureId, named, nameRoot, remember, rememberValidity, required as find, text, validityMessage, writeText } from './dom.js';
 import { createFieldMessage } from './field-message.js';
 
 /** Each text is also read from `data-hw-<kebab-name>` on the root. */
@@ -48,10 +48,10 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
   if (!hasText(root.querySelector('legend')?.textContent)) nameRoot(root, 'DateFields', say('label'));
   const originalTexts = texts(), originalInvalid = new Map(all.map(input => [input, input.getAttribute('aria-invalid')]));
   for (const part of DATE_FIELD_PARTS) {
-    const input = inputs[part], validity = input.validity.customError ? input.validationMessage : '';
+    const input = inputs[part];
     const presence = observeFieldValue(input); scope.add(() => presence.destroy());
     remember(scope, input, ['id', 'type', 'inputmode', 'maxlength', 'autocomplete', 'required', 'aria-required', 'aria-invalid', 'aria-label']);
-    scope.add(() => { input.setCustomValidity(validity); input.value = originalTexts[part]; });
+    rememberValidity(scope, input); scope.add(() => { input.value = originalTexts[part]; });
     if (!input.id) input.id = `${id}-${part}`;
     input.type = 'text'; input.inputMode = 'numeric';
     // A maxlength would cut a pasted text before its spaces and direction marks are removed.
@@ -95,13 +95,13 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
       const input = inputs[part], token = getDateFieldAutocomplete(autocomplete, part, system);
       if (input.value !== state.parts[part]) input.value = state.parts[part];
       if (autocomplete !== undefined) { if (token) input.setAttribute('autocomplete', token); else input.removeAttribute('autocomplete'); }
-      input.setCustomValidity(state.part === part ? said : '');
+      setOwnValidity(input, state.part === part ? said : '');
     }
     if (failed && all.every(input => input.validity.valid)) failed = false;
     const reported = state.violation !== '' && (failed || state.unshown || committed === state.violation);
     for (const part of DATE_FIELD_PARTS) {
       const authored = originalInvalid.get(inputs[part]);
-      if (reported && state.part === part) inputs[part].setAttribute('aria-invalid', 'true');
+      if (reported ? state.part === part : failed) inputs[part].setAttribute('aria-invalid', 'true');
       else if (authored) inputs[part].setAttribute('aria-invalid', authored); else inputs[part].removeAttribute('aria-invalid');
     }
     showMessage(reported ? said : undefined);
@@ -129,12 +129,13 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
     const input = inputs[part];
     scope.listen(input, 'input', () => type(part)); scope.listen(input, 'change', () => type(part));
     scope.listen(input, 'compositionstart', () => { composing = true; }); scope.listen(input, 'compositionend', () => { composing = false; type(part); });
-    scope.listen(input, 'invalid', () => { failed = true; render(); });
   }
   const focus = observeFieldFocus(root, { leave() {
     if (inputs.day.readOnly) return;
     const { violation } = read(); committed = violation === 'empty' ? '' : violation; render();
   } });
+  const submission = observeFailedSubmission(root, next => { if (next !== failed) { failed = next; render(); } });
+  scope.add(() => submission.destroy());
   const label = bindGroupLabel(root, () => inputs.day.focus());
   scope.add(() => { focus.destroy(); label.destroy(); });
   const resets = observeFormReset(inputs.day, () => {

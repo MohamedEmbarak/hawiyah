@@ -33,13 +33,13 @@ type Adapter = typeof adapters[number] | 'vanilla';
 /** The rows an application without a framework writes. */
 function write(list: HTMLElement, state: State) {
   const element = (tag: string, className: string, text?: string) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
-  const rows = new Map(Array.from(list.children, row => [(row as HTMLElement).dataset['hwFile']!, row as HTMLElement]));
+  const rows = new Map(Array.from(list.children, row => [(row as HTMLElement).dataset['hwFile']!, row as HTMLElement])), words = { ...texts, ...state.texts };
   for (const file of state.files) {
     const row = rows.get(file.id) ?? list.appendChild(document.createElement('li')); rows.delete(file.id);
-    row.className = 'hw-upload-item'; row.dataset['hwFile'] = file.id; if (row.dataset['status'] !== file.status) row.dataset['status'] = file.status;
+    row.className = 'hw-upload-item'; row.dataset['hwFile'] = file.id; row.toggleAttribute('data-message', Boolean(file.message)); if (row.dataset['status'] !== file.status) row.dataset['status'] = file.status;
     const button = (kind: 'remove' | 'retry') => { const node = row.querySelector<HTMLButtonElement>(`[data-hw-${kind}]`) ?? element('button', `hw-button hw-upload-${kind}`, texts[`${kind}Label`]) as HTMLButtonElement; node.type = 'button'; node.dataset['variant'] = 'ghost'; node.dataset['size'] = 'sm'; node.setAttribute(`data-hw-${kind}`, ''); node.setAttribute('aria-label', (kind === 'remove' ? texts.getRemoveLabel : texts.getRetryLabel)(file.name)); node.disabled = !!state.disabled; return node; };
     if (!row.firstChild) { const name = element('span', 'hw-upload-name'); name.append(element('bdi', '', file.name)); row.append(name, element('span', 'hw-upload-status')); if (state.onRemove && file.removable !== false) row.append(button('remove')); }
-    const status = row.querySelector('.hw-upload-status')!, text = file.message ?? texts[`${file.status}Label`]; if (status.textContent !== text) status.textContent = text;
+    const status = row.querySelector('.hw-upload-status')!, text = file.message ?? words[`${file.status}Label`]!; if (status.textContent !== text) status.textContent = text;
     const retry = row.querySelector('[data-hw-retry]'); if (state.onRetry && file.status === 'error') { if (!retry) status.after(button('retry')); } else retry?.remove();
   }
   for (const row of rows.values()) row.remove();
@@ -141,6 +141,14 @@ describe.each([...adapters, 'vanilla'] as const)('%s keeps focus and announces',
     await view.set({ files: [{ ...start[0]!, status: 'complete' }, start[1]!] }); expect(said(view)).toEqual(['a.pdf Uploaded']); expect(region.querySelector('bdi')!.textContent).toBe('a.pdf');
     const line = region.firstElementChild; await view.set({ files: [{ ...start[0]!, status: 'complete' }, start[1]!] }); expect(region.firstElementChild).toBe(line);
     await view.set({ files: [start[1]!] }); expect(said(view)).toEqual([]);
+  });
+  it('[ful-announce] says a changed message, and nothing when only the words change with the language', async () => {
+    const start: FileUploadItem[] = [{ id: 'a', name: 'a.pdf', status: 'uploading' }, { id: 'b', name: 'b.pdf', status: 'complete' }, { id: 'c', name: 'c.pdf', status: 'error', message: 'No connection' }], view = await mount(adapter, { files: start });
+    const done: FileUploadItem[] = [{ ...start[0]!, status: 'complete' }, start[1]!, start[2]!]; await view.set({ files: done }); expect(said(view)).toEqual(['a.pdf Uploaded']);
+    const arabic = { uploadingLabel: 'جارٍ الرفع', completeLabel: 'اكتمل الرفع', errorLabel: 'تعذر الرفع' }; await view.set({ texts: arabic });
+    expect(rows(view).map(row => row.querySelector('.hw-upload-status')!.textContent)).toEqual(['اكتمل الرفع', 'اكتمل الرفع', 'No connection']); expect(said(view)).toEqual([]);
+    await view.set({ files: [done[0]!, done[1]!, { ...done[2]!, message: 'الملف كبير' }] }); expect(said(view)).toEqual(['c.pdf الملف كبير']);
+    await view.set({ files: [done[0]!, done[1]!, { ...done[2]!, message: undefined }] }); expect(said(view)).toEqual(['c.pdf تعذر الرفع']);
   });
   it('[ful-disabled] keeps the buttons and ignores them while the list is disabled', async () => {
     const removed = vi.fn(), retried = vi.fn(); const view = await mount(adapter, { files: failed('a'), disabled: true, onRemove: removed, onRetry: retried });

@@ -86,7 +86,7 @@
   {
     "component": "combobox",
     "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of Combobox documents the input and the keys of its list of options, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
-    "reference": "@hawiyah/angular README.md: \"Arrow keys/Home/End move the active option, Enter explicitly commits, and Escape/Tab/blur close without silently selecting.\"",
+    "reference": "@hawiyah/angular README.md: \"Escape/Tab/blur close without silently selecting.\"",
     "approvedBy": "lead"
   },
   {
@@ -158,7 +158,7 @@
   {
     "component": "tree-view",
     "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of TreeView documents the roving focus of the tree items and their arrow, Home, End, Enter and Space keys, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
-    "reference": "@hawiyah/angular README.md: \"Roving focus, RTL arrows, Home/End, Enter/Space selection, and type-ahead over the visible nodes (as in Menu).\"",
+    "reference": "@hawiyah/angular README.md: \"RTL arrows, Home/End, Enter/Space selection, and type-ahead over the visible nodes (as in Menu).\"",
     "approvedBy": "lead"
   },
   {

@@ -147,6 +147,8 @@ describe('known differences', () => {
     // The quoted text must be in that subsection, not in the next one.
     expect(changelogSourceError('CHANGELOG.md, 0.4.0, Known defects in 0.4.0: Something else', CHANGELOG)).toMatch(/is not in CHANGELOG\.md ## 0\.4\.0 Known defects in 0\.4\.0/);
     expect(changelogSourceError(entry.source, null)).toBe('CHANGELOG.md cannot be read');
+    // The coming version has no number yet.
+    expect(changelogSourceError('CHANGELOG.md, Unreleased, Known defects: The tab bar', `## Unreleased\n\n### Known defects\n\n- The tab bar\n  is new.\n\n${CHANGELOG}`)).toBeNull();
   });
 
   it('accept an ignore list on a structure entry and reject a malformed one', () => {

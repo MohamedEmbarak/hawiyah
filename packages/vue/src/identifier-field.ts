@@ -1,6 +1,6 @@
 import { computed, defineComponent, h, mergeProps, nextTick, onUpdated, ref, watch, watchEffect } from 'vue';
 import type { PropType } from 'vue';
-import { formatIdentifier, getIdentifierInputMode, getIdentifierViolation, normalizeIdentifier, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core';
+import { formatIdentifier, getIdentifierInputMode, getIdentifierViolation, normalizeIdentifier, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core';
 import type { IdentifierFormat } from '@hawiyah/core';
 import { decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
 
@@ -12,7 +12,7 @@ export const IdentifierField = defineComponent({
     /** The canonical identifier: Latin digits, upper-case letters, no separators. It can be incomplete or invalid. */
     modelValue: String,
     defaultValue: { type: String, default: '' },
-    /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters and groups.
+    /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters, groups and check.
      * It checks how the value is written, never that it was issued. */
     format: { type: [String, Object] as PropType<IdentifierFormat>, required: true },
     /** Shown once focus left the field with a value that does not have the format, or after a failed submission. */
@@ -35,7 +35,8 @@ export const IdentifierField = defineComponent({
     const editing = ref(false);
     const shown = computed(() => draft.value !== undefined && normalize(draft.value) === current.value ? draft.value : editing.value ? current.value : formatIdentifier(current.value, props.format));
     const committed = ref(false);
-    const failed = ref(false);
+    // Kept here and not by useFailedSubmission: Vue applies the rule after the event, and only then is the validity right.
+    const { failed } = field;
     const reported = computed(() => violation.value !== '' && (committed.value || failed.value));
     const show = () => { if (element.value && element.value.value !== shown.value) element.value.value = shown.value; };
     let composing = false;
@@ -61,7 +62,7 @@ export const IdentifierField = defineComponent({
     }, show);
     watchEffect(() => {
       const message = needText('IdentifierField', 'invalidMessage', props.invalidMessage);
-      element.value?.setCustomValidity(violation.value ? message ?? ' ' : '');
+      setOwnValidity(element.value, violation.value ? message ?? ' ' : '');
     }, { flush: 'post' });
     // After every render, because the browser's own `required` follows the value and the attribute, not the violation.
     onUpdated(() => { if (failed.value && element.value?.validity.valid) failed.value = false; });
@@ -79,7 +80,7 @@ export const IdentifierField = defineComponent({
         h('input', mergeProps(attrs, control, {
           ref: element, class: 'hw-input hw-identifier-field', type: 'text', dir: 'ltr', inputmode: mode, spellcheck: 'false', autocapitalize: mode === 'text' ? 'characters' : 'off',
           name: grouped ? undefined : props.name, form: props.form, disabled: props.disabled, readonly: props.readonly, value: shown.value,
-          'aria-describedby': joinIds(describedBy, error && `${decoration}-error`), 'aria-invalid': invalid ?? (reported.value || failed.value ? true : undefined),
+          'aria-describedby': joinIds(describedBy, error && `${decoration}-error`), 'aria-invalid': reported.value ? true : invalid,
           onInput: (event: Event) => type(event.target as HTMLInputElement),
           onInvalid: () => { failed.value = true; },
           onCompositionstart: () => { composing = true; },

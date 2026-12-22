@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createFileUploadAnnouncer, type FileUploadStatus } from '../src/index.js';
 
-const file = (id: string, status: FileUploadStatus['status'], text = status as string, name = `${id}.pdf`): FileUploadStatus => ({ id, name, status, text });
+const file = (id: string, status: FileUploadStatus['status'], message?: string, name = `${id}.pdf`): FileUploadStatus => ({ id, name, status, text: message ?? status, message });
 const ids = (files: readonly FileUploadStatus[]) => files.map(item => `${item.id}:${item.text}`);
 
 describe('createFileUploadAnnouncer', () => {
@@ -15,6 +15,12 @@ describe('createFileUploadAnnouncer', () => {
     const announce = createFileUploadAnnouncer(); announce([file('a', 'uploading', '1 of 8 MB')]);
     expect(announce([file('a', 'uploading', '2 of 8 MB')])).toEqual([]);
     expect(ids(announce([file('a', 'error', 'No connection')]))).toEqual(['a:No connection']); expect(ids(announce([file('a', 'error', 'Too large')]))).toEqual(['a:Too large']);
+  });
+  it('[ful-announce] says nothing when only the status texts change, and keeps no text that is no longer shown', () => {
+    const announce = createFileUploadAnnouncer(), said = (text: string): FileUploadStatus[] => [{ id: 'a', name: 'a.pdf', status: 'complete', text }, { id: 'b', name: 'b.pdf', status: 'complete', text, message: '' }];
+    announce([file('a', 'uploading'), said('Uploaded')[1]!]); expect(ids(announce(said('Uploaded')))).toEqual(['a:Uploaded']); expect(announce(said('Envoyé'))).toEqual([]);
+    // A message that leaves is news: the file shows its status text again.
+    announce([file('c', 'complete', 'Checking')]); expect(ids(announce([file('c', 'complete')]))).toEqual(['c:complete']);
   });
   it('names a new file only when it arrives failed, and drops a file that has left', () => {
     const announce = createFileUploadAnnouncer(); announce([]);

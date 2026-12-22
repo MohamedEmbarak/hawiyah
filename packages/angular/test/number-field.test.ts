@@ -42,6 +42,13 @@ it('[nf-steps] renders the two named buttons around the input, and only the inpu
   expect([button('decrement'), button('increment')].map(item => [item.type, item.getAttribute('aria-label'), item.dataset.variant, item.dataset.size, item.querySelector('[aria-hidden=true]')!.getAttribute('data-icon')])).toEqual([['button', 'One fewer', 'secondary', 'lg', 'minus-sign'], ['button', 'One more', 'secondary', 'lg', 'add-01']]);
   update({ more: '', fewer: '' }); expect(root.querySelector('button')).toBeNull(); expect(root.querySelector('.hw-number-field-control')).toBeNull(); expect(root.querySelector('input')!.value).toBe('2'); expect(warnings()).toEqual([]);
 });
+it('[nf-steps] still follows its form when the buttons appear after the first render', async () => {
+  const changed = vi.fn(); const { root, fixture, update } = mount(`<form ngNoForm (submit)="$event.preventDefault()"><hw-number-field label="Seats" required [incrementLabel]="more" [decrementLabel]="fewer" (valueChange)="changed($event)" /></form>`, { changed, more: '', fewer: '' });
+  update({ more: 'One more', fewer: 'One fewer' }); const form = root.querySelector('form')!, input = root.querySelector('input')!, submit = () => { form.requestSubmit(); fixture.detectChanges(); };
+  submit(); expect(input.getAttribute('aria-invalid')).toBe('true'); type(fixture, input, '7'); expect(input.hasAttribute('aria-invalid')).toBe(false);
+  form.reset(); await Promise.resolve(); fixture.detectChanges(); expect(changed.mock.calls).toEqual([[7], [null]]); expect(input.value).toBe('');
+  submit(); expect(input.getAttribute('aria-invalid')).toBe('true');
+});
 it('[nf-step-change] steps by step, reports each change once and fires the native change', () => {
   const changed = vi.fn(), native = vi.fn(); const { input, press, button } = mount(`<hw-number-field label="Rate" [min]="0" [step]="0.1" [value]="0.1" (valueChange)="changed($event)" ${labels} />`, { changed }); input.addEventListener('change', native);
   button('increment').focus(); press('increment'); press('increment'); press('decrement'); expect(changed.mock.calls).toEqual([[0.2], [0.3], [0.2]]); expect(input.value).toBe('0.2'); expect(native).toHaveBeenCalledTimes(3); expect(document.activeElement).toBe(button('increment'));

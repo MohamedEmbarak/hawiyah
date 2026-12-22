@@ -1,7 +1,7 @@
-import { hasText, requireText, observeFieldValue, observeFormReset, createCleanup, formatCalendarDate, getCalendarMonth, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, isDisabled, moveCalendarDate, normalizeHeadingLevel, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE, type CalendarMonth, type CalendarSystem, type HeadingLevel } from '@hawiyah/core';
+import { hasText, requireText, observeFailedSubmission, observeFieldValue, observeFormReset, createCleanup, formatCalendarDate, getCalendarMonth, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, isDisabled, moveCalendarDate, normalizeHeadingLevel, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE, setOwnValidity, type CalendarMonth, type CalendarSystem, type HeadingLevel } from '@hawiyah/core';
 import { createTooltip } from './tooltip.js';
 import { createDialog } from './dialog.js';
-import { emit, ensureId, eventElement, named, nameRoot, nativeChange, readOnly, remember, required, text, validityMessage, writeContent, writeOptional, writeText } from './dom.js';
+import { emit, ensureId, eventElement, named, nameRoot, nativeChange, readOnly, remember, rememberValidity, required, text, validityMessage, writeContent, writeOptional, writeText } from './dom.js';
 
 // Isolate displayed ISO dates from surrounding RTL prose without changing values.
 function appendDateMessage(node: HTMLElement, message: string) {
@@ -225,7 +225,7 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
   const say = (name: keyof DatePickerTexts) => text(root, name, options[name]);
   const input = required<HTMLInputElement>(root, '[data-hw-date-input]'); const trigger = required<HTMLButtonElement>(root, '[data-hw-date-trigger]');
   const dialog = required<HTMLDialogElement>(root, '[data-hw-date-dialog]'); const host = required<HTMLElement>(dialog, '[data-hw-date-calendar]');
-  const scope = createCleanup(); const validity = input.validity.customError ? input.validationMessage : ''; const originalValue = input.value;
+  const scope = createCleanup(); const originalValue = input.value;
   const presence = observeFieldValue(input); scope.add(() => presence.destroy());
   let value = isDateInRange(input.value) ? input.value : ''; let lastNotifiedValue = value; let draft = input.value; let editing = false; let renderedValue = input.value;
   remember(scope, input, ['type', 'name', 'aria-describedby', 'aria-invalid', 'aria-haspopup', 'aria-expanded', 'aria-controls']);
@@ -243,7 +243,7 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
   const control = input.parentElement;
   if (control && control === trigger.parentElement && control !== root) { remember(scope, control, ['class']); control.classList.add('hw-date-picker-control'); }
   input.setAttribute('aria-haspopup', 'dialog'); input.setAttribute('aria-controls', dialogId); input.removeAttribute('aria-expanded'); trigger.setAttribute('aria-expanded', 'false');
-  scope.add(() => { input.setCustomValidity(validity); input.value = originalValue; });
+  rememberValidity(scope, input); scope.add(() => { input.value = originalValue; });
   const display = root.ownerDocument.createElement('output'); display.className = 'hw-sr-only hw-date-picker-value'; display.dataset.hwDateDisplay = ''; display.setAttribute('aria-live', 'polite'); display.setAttribute('aria-atomic', 'true'); if (input.id) display.setAttribute('for', input.id);
   root.append(display); scope.add(() => display.remove());
   const displayId = ensureId(scope, display, 'date-display');
@@ -278,7 +278,7 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
     if (next) input.setAttribute('aria-describedby', next); else input.removeAttribute('aria-describedby');
   };
   // A failed submission marks the field until it is valid again or the form resets.
-  let failed = false; scope.listen(input, 'invalid', () => { failed = true; validate(); });
+  let failed = false; const submission = observeFailedSubmission(input, next => { if (next !== failed) { failed = next; validate(); } }); scope.add(() => submission.destroy());
   remember(scope, dialog, ['aria-label']); remember(scope, host, ['aria-labelledby']);
   if (!named(dialog)) writeText(dialog, 'aria-label', 'DatePicker', 'calendarLabel', say('calendarLabel'));
   else if (!named(host) && dialog.hasAttribute('aria-labelledby')) host.setAttribute('aria-labelledby', dialog.getAttribute('aria-labelledby')!);
@@ -304,7 +304,7 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
     const violation = getDateViolation(draft, { min: input.min || undefined, max: input.max || undefined, calendar: calendar.calendar, isDateDisabled: options.isDateDisabled });
     const supported = violation === '';
     const message = violation === 'unsupported' ? say('unsupportedMessage') : violation === 'unavailable' ? say('unavailableMessage') : violation === 'invalid' ? say('invalidMessage') : undefined;
-    input.setCustomValidity(violation === '' ? validity : violation === 'unsupported' ? validityMessage('DatePicker', 'unsupportedMessage', message) : violation === 'unavailable' ? validityMessage('DatePicker', 'unavailableMessage', message, 'isDateDisabled is given') : validityMessage('DatePicker', 'invalidMessage', message));
+    setOwnValidity(input, violation === '' ? '' : violation === 'unsupported' ? validityMessage('DatePicker', 'unsupportedMessage', message) : violation === 'unavailable' ? validityMessage('DatePicker', 'unavailableMessage', message, 'isDateDisabled is given') : validityMessage('DatePicker', 'invalidMessage', message));
     if (failed && input.validity.valid) failed = false;
     showMessage(violation !== '' && hasText(message) ? message : undefined);
     if (!supported || failed) input.setAttribute('aria-invalid', 'true'); else if (originalInvalid === null) input.removeAttribute('aria-invalid'); else input.setAttribute('aria-invalid', originalInvalid);

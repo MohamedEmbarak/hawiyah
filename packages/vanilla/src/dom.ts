@@ -1,4 +1,4 @@
-import { formatTextTemplate, hasText, requireText, type CleanupScope } from '@hawiyah/core';
+import { formatTextTemplate, hasText, requireText, setOwnValidity, type CleanupScope } from '@hawiyah/core';
 
 let nextId = 0;
 
@@ -10,6 +10,12 @@ export function remember(scope: CleanupScope, element: Element, names: string[])
       else element.setAttribute(name, value);
     }
   });
+}
+
+/** Gives the input back the custom validity it had before the component, which sets its own with `setOwnValidity`. */
+export function rememberValidity(scope: CleanupScope, input: HTMLInputElement): void {
+  const original = input.validity?.customError ? input.validationMessage : '';
+  scope.add(() => { setOwnValidity(input, ''); input.setCustomValidity(original); });
 }
 
 export function ensureId(scope: CleanupScope, element: HTMLElement, prefix: string): string {

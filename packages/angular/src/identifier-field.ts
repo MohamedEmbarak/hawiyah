@@ -24,7 +24,7 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
   protected emptyValue(): string { return ''; }
   /** Field label. Required unless aria-label, aria-labelledby or a surrounding hw-field names the input. */
   @Input() override label = '';
-  /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters and groups.
+  /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters, groups and check.
    * It checks how the value is written, never that it was issued. */
   @Input({ required: true }) format!: IdentifierFormat;
   /** Shown once focus left the field with a value that does not have the format, or after a failed submission. */
@@ -89,12 +89,18 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
     }
     this.validatorChanged();
   }
-  ngAfterViewChecked(): void { this.settle(); }
+  // The rule only: the base class ends a failed submission after the render, and asks for the render that shows it.
+  ngAfterViewChecked(): void { this.constrain(); }
   protected override settle(): void {
+    this.constrain();
+    // The input can still show the value before this one, so only a custom validity of the application is read from it.
+    // `required` has no effect on an input that cannot be edited.
+    const valid = this.violation === '' && !this.input?.nativeElement.validity?.customError;
+    if (valid && (this.current || !this.required || this.readOnly || this.disabled)) this.submissionInvalid = false;
+  }
+  private constrain(): void {
     const { violation } = this;
     setConstraintValidity(this.input?.nativeElement, violation !== '', violation && this.texts.need('invalidMessage', this.invalidMessage));
-    // Not read from the input, which can still show the value before this one. `required` has no effect on an input that cannot be edited.
-    if (violation === '' && (this.current || !this.required || this.readOnly || this.disabled)) this.submissionInvalid = false;
   }
   override writeValue(value: string | null): void { this.draft = undefined; this.committed = false; super.writeValue(value); }
   protected override afterReset(): void { this.draft = undefined; this.committed = false; }

@@ -593,17 +593,17 @@ The mobile and verification parts of the shell take their texts as props too:
 | Component | Required texts |
 | --- | --- |
 | `MobileTopBar` | `title` (`headingLevel` 1); `backLabel` with `backHref` (unless `leading` replaces the back link). |
-| `NavigationDrawer` | `title` (`headingLevel` 2); `navigationLabel` names the navigation landmark; `closeLabel` names the close button. Items are `NavigationDrawerItem` (`id`, `label`, `href?`, `icon?`, `current?`, `disabled?`, `expanded?`, `children?`); the group holding the current page and groups with `expanded: true` render open. The list is the one `SideNavigation` renders. |
+| `NavigationDrawer` | `title` (`headingLevel` 2); `navigationLabel` names the navigation landmark; `closeLabel` names the close button. Items are `NavigationDrawerItem` (`id`, `label`, `href?`, `icon?`, `current?`, `disabled?`, `expanded?`, `children?`); the group holding the current page and groups with `expanded: true` render open. The list is the one `SideNavigation` renders. The other props are those of `Drawer`, such as `description` and `initialFocus`. |
 | `SiteVerification` | `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel`, `httpsDescription`; `registrationLabel` with `registrationHref`; `externalLabel` when that link opens in a new window (`registrationExternal`, on by default); both requirements are in the types. The two checks have headings (`headingLevel` 2). `actions` holds up to two secondary elements beside the stamp, such as a share link or a link to accessibility tools; they follow the disclosure and stay visible while it is closed. No `locale` prop: the application supplies every text. |
 | `FileUploadList` | `label` (or aria-label / aria-labelledby) names the list. `selectedLabel`, `uploadingLabel`, `completeLabel`, `errorLabel`: each while a file has that status and no `message`; `getProgressLabel(name)` while a file is uploading; `removeLabel` and `getRemoveLabel(name)` with `onRemove(id)`; `retryLabel` and `getRetryLabel(name)` with `onRetry(id)`. |
 
 `FileUploadList` renders `files: { id, name, size?, href?, status, progress?, message?, removable? }[]`
-(`status` is `selected`, `uploading`, `complete` or `error`; `size` is ready text) and changes
-nothing itself: `onRemove(id)` and `onRetry(id)` ask the application, and each button
+(the type `FileUploadItem`; `status` is `selected`, `uploading`, `complete` or `error`; `size` is ready text)
+and changes nothing itself: `onRemove(id)` and `onRetry(id)` ask the application, and each button
 exists only while its handler is given, the retry button only on a failed file. `removable:
 false` hides the remove button of one file. When the application removes the row, also
 after a server has answered, focus moves to the next remove button, else the previous
-one, else the list. A changed status is announced once, politely, with the name of its file.
+one, else the list. A changed status or message is announced once, politely, with the name of its file.
 
 ## NIC card composition
 

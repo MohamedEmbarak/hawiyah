@@ -42,8 +42,8 @@ export function parseDateFields(parts: DateFieldParts, options: DateFieldsOption
   if (!day) return refuse('incomplete', 'day');
   if (!month) return refuse('incomplete', 'month');
   if (/^\d{0,3}$/u.test(year)) return refuse('incomplete', 'year');
-  // No month has more days, so this day is wrong whatever the month is.
-  if (!/^\d{1,2}$/u.test(day) || Number(day) < 1 || Number(day) > (calendar === 'gregory' ? 31 : 30)) return refuse('invalid', 'day');
+  // No month has more days, so this day is wrong whatever the month is. Three months of the Umm al-Qura table have a day 31 too.
+  if (!/^\d{1,2}$/u.test(day) || Number(day) < 1 || Number(day) > 31) return refuse('invalid', 'day');
   if (!/^\d{1,2}$/u.test(month) || Number(month) < 1 || Number(month) > 12) return refuse('invalid', 'month');
   if (!/^\d{4}$/u.test(year) || Number(year) < 1) return refuse('invalid', 'year');
   if (calendar === 'islamic-umalqura' && (Number(year) < UMALQURA_FIRST_YEAR || Number(year) > UMALQURA_LAST_YEAR)) return refuse('unsupported', 'year');
