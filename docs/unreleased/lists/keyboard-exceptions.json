@@ -1,0 +1,29 @@
+{
+  "add": [
+    {
+      "component": "radio-group",
+      "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of RadioGroup documents the native radio inputs of the group, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
+      "reference": "@hawiyah/react README.md: \"One choice from a visible list, as native radios in a fieldset.\"",
+      "approvedBy": "lead"
+    },
+    {
+      "component": "checkbox-group",
+      "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of CheckboxGroup documents the native checkboxes of the group, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
+      "reference": "@hawiyah/vanilla README.md: \"The native inputs hold the state.\"",
+      "approvedBy": "lead"
+    },
+    {
+      "component": "error-summary",
+      "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of ErrorSummary documents the links to the fields, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
+      "reference": "@hawiyah/vanilla README.md: \"A link opens the closed `details` around its field, scrolls the field into view with its label and focuses the control, or the checked radio of a group.\"",
+      "approvedBy": "lead"
+    },
+    {
+      "component": "portal-header",
+      "reason": "The guide launches with keyboard outcome checks for Tabs only (the owner's decision of 22 November 2026). The keyboard table of PortalHeader documents the native links and buttons of the header, its group headings and Escape, as the installed packages describe them; its outcomes are not yet verified by the guide's checks.",
+      "reference": "@hawiyah/angular README.md: \"Optional top-level `groups` contain a label (a heading, `headingLevel` 2) and child links; one press on another group heading opens it and closes the open one.\"",
+      "approvedBy": "lead"
+    }
+  ],
+  "remove": []
+}

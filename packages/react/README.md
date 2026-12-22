@@ -55,8 +55,9 @@ are associated with the control in the order application ids, Field ids, hint id
 error id, and errors set `aria-invalid`. Required native controls retain browser
 constraint validation. `Field` provides label/description context for one
 control; use the same `controlId` and input `id` if choosing your own identifier.
-`Radio` is a single option: compose a group with a native `fieldset` and `legend`,
-as for related checkboxes.
+`Radio` and `Checkbox` are single options; `RadioGroup` and `CheckboxGroup` render a
+whole group with its legend. For another layout, compose single options in a native
+`fieldset` with a `legend`.
 
 ### Forms: reset, required marker and validation
 
@@ -214,6 +215,8 @@ tables, and the look does not change with the level.
 | `Select` | Native select plus label/hint/error, `size` and `variant` as for `TextField`; `options: Option[]` or native option/optgroup children. Native `multiple` is supported. |
 | `Checkbox` | Native checkbox plus label/hint/error and `indeterminate`. |
 | `Radio` | Native radio plus label/hint/error; supply a shared `name` for a native group. |
+| `RadioGroup` | One choice from a visible list, as native radios in a fieldset. `options: Option[]`, whose `description` is shown under the label of the option and describes its radio; `label` (the legend; required unless `aria-label`, `aria-labelledby` or a surrounding `Field` names the group), `labelHidden` (hides the legend visually; it stays the name), hint/error, `required`, `orientation="vertical\|horizontal"` (default `vertical`), `name` (generated without one), `form`, `disabled`, `readOnly`; `value`/`defaultValue` (`''` while nothing is chosen), `onValueChange(value)`. Every other attribute and the ref reach `fieldset.hw-field.hw-radio-group`. |
+| `CheckboxGroup` | Any number of choices: the props of `RadioGroup` with `string[]` values, reported in the order of the options. `required` means at least one and then needs `requiredMessage`, the validation text of a group without a choice, which the first enabled checkbox holds. The checkboxes share `name`, which is not generated: a form submits one entry for each checked option that is enabled. |
 | `Switch` | Native checkbox with `role="switch"`, label/hint/error. |
 | `Tabs` | `items: {value,label,content,disabled?}[]`; the tab list is named by `label`, or by an `aria-label` / `aria-labelledby` prop, which is written on the tab list and not on `div.hw-tabs` (one of them is required; a missing name warns in development), `value`/`defaultValue`, `onValueChange`, `orientation`, `activationMode`, `overflow: menu/scroll` (default menu); `overflowLabel` names the overflow disclosure and is required unless `overflow="scroll"`. Horizontal compact containers move excess labels into a keyboard-accessible disclosure; vertical tabs remain visible. |
 | `Dialog` | Required `title` (`headingLevel` 2) and `closeLabel` (name of the close button); `description`, `trigger`, `open`/`defaultOpen`, `onOpenChange`, `closeOnBackdrop`, `initialFocus`; children/footer can render from `{close}`. |
@@ -222,6 +225,7 @@ tables, and the look does not change with the level.
 | `Card` | Native article; header/footer slots and body children. |
 | `Badge` | Static label; `tone="neutral\|success\|warning\|danger\|info"`, `variant="soft\|outline\|dot"`; [source and adaptations](../../docs/nic-badges.md). |
 | `Alert` | `tone="info\|success\|warning\|danger"`, `variant="outline\|minimal"`, optional text `title`, children. Default role is status (danger: alert); set `role="status"` for a danger message rendered with the page. `onDismiss` renders a ghost close button (`button.hw-alert-dismiss`) named by the then-required `closeLabel`. The alert never hides itself: the application removes it and moves focus to the element the message was about or to the heading of the surrounding region, never leaving it on the body. |
+| `ErrorSummary` | Lists what stopped a form from being sent and leads to each field. Required `title` (its heading and accessible name, `headingLevel` 2) and `items: {fieldId,message}[]`, which the application builds and empties; `fieldId` is the id of the control, or of the group or wrapper that holds it. Nothing is rendered while `items` is empty. Children stand between the title and the list. `autoFocus` (true) moves focus to the summary when `items` goes from none to some; call `focus()` of its ref after a repeated failed submission. Both show it from its title on. A link opens the closed `details` around its field, scrolls the field into view with its label, also below a sticky header, and focuses the control, or the checked radio of a group; the address stays as it is. |
 | `Table<Row>` | `caption`, `columns: {key,label,cell?(row,index),rowHeader?}[]` (without `cell` the row value under `key` is printed as text), `rows`, `rowKey(row,index)` (default: the index), `wrapperProps`, `emptyMessage` (required with `columns`); alternatively native table children. |
 | `Pagination` | `totalPages`, `page`/`defaultPage`, `onPageChange`; at the first or last page the previous / next arrow is `aria-disabled="true"`, keeps focus and ignores activation (`disabled` only with `disabled`); required `label`, `previousLabel`, `nextLabel`, `getPageLabel(page)`; optional `formatPage`; `siblingCount` (default 1), `disabled`, `hideOnSinglePage` (default false). Ellipsis disclosures use the required `getGapLabel(start,end)`, `jumpLabel`, `goLabel`; gaps above 100 pages use bounded integer entry. Parent fetches/slices data; no navigation or scrolling is imposed. |
 | `Breadcrumb` | `items: {label,href?,current?,disabled?}[]`, required `label`. The current item is text (`span[aria-current=page]`, never a link): the first item with `current`, else the last item. |

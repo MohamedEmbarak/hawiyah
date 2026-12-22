@@ -77,9 +77,11 @@ the whole string; the controller adds no words or punctuation to it.
 | `createDateFields` | `incompleteMessage`, `invalidMessage`; `requiredMessage` when the group is required; `unsupportedMessage` while the calendar is `islamic-umalqura`; `label` (when the group has no legend, `aria-label` or `aria-labelledby`), `dayLabel`, `monthLabel`, `yearLabel` (when the input has no label) |
 | `createIdentifierField` | `invalidMessage`; `label` (when the input has no label, `aria-label` or `aria-labelledby`) |
 | `createCarousel` | `label`, `getSlideLabel(position, total)` (one-based), `emptyLabel`; optional `carouselDescription`, `slideDescription` |
+| `createCheckboxGroup` | `requiredMessage` when the group is required; `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createCombobox` | `getResultsMessage(count)`; `requiredMessage` when the input is required |
 | `createContentNavigation` | `label` |
 | `createCopyButton` | `label` (when the button has no `aria-label`, `aria-labelledby` or text), `copiedMessage`, `failedMessage` |
+| `createErrorSummary` | `title` (when no `.hw-error-summary-title` is authored); the `message` of each item |
 | `createFeedback` | `successMessage` (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons="yes"]` and `[data-hw-feedback-reasons="no"]` groups of checkboxes inside `[data-hw-feedback-comment]`: the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
 | `createFileDropzone` | `getRejectedMessage(rejected)` when `accept` or `maxSize` is set (asked for at the moment of a rejection otherwise); when `[data-hw-file-status]` exists: `getSelectedMessage(files)`, `unsupportedDropMessage` |
 | `createFileUploadList` | `label`, unless the list has an `aria-label` or `aria-labelledby`; every text of a row is authored markup |
@@ -88,6 +90,7 @@ the whole string; the controller adds no words or punctuation to it.
 | `createNavigationDrawer` | `navigationLabel` |
 | `createPagination` | `label`; with an items container `getPageLabel(page)`, `getGapLabel(start, end)`, `jumpLabel`, `goLabel` |
 | `createPasswordField` | `showLabel`, `hideLabel` |
+| `createRadioGroup` | `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createRangeSlider` | `getRangeLabel(lower, upper)` (`data-hw-range-label="{lower} – {upper}"`) when the root contains `[data-hw-range-output]` |
 | `createPortalHeader` | `menuLabel`, `navigationLabel`; optional `brandLabel` (see [PORTAL.md](PORTAL.md)) |
 | `createSideNavigation` | `label` (when the nav has no `aria-label` or `aria-labelledby`) |
@@ -226,6 +229,24 @@ that blocks the submission. Read-only is `data-hw-readonly="true"`. See
 [EXPANSION-API.md](EXPANSION-API.md) for RangeSlider, TagInput, PinInput,
 MultiSelect, PasswordField and FileDropzone.
 
+**RadioGroup and CheckboxGroup.** `createRadioGroup` (`data-hw="radio-group"`) and
+`createCheckboxGroup` (`data-hw="checkbox-group"`) work on an authored
+`fieldset.hw-field.hw-radio-group` or `fieldset.hw-field.hw-checkbox-group`:
+`legend.hw-label, div.hw-choice-list > label.hw-choice > input.hw-radio` or
+`input.hw-checkbox`, then the text, `p.hw-hint, p.hw-error`.
+`data-orientation="horizontal"` on the fieldset places the options side by side and
+wraps them. An option with a description holds its label in a `span` and the
+description in `span.hw-choice-description`; the input names the first in
+`aria-labelledby` and the second in `aria-describedby`.
+The native inputs hold the state. `value` is the value of the checked radio, or `''`,
+and for checkboxes the list of the checked values in document order; `setValue()`
+writes it, and the option `value` replaces the authored choice, after a form reset
+too. Radios without a `name` take the id of the root. Radios carry `required`
+themselves; `data-hw-required="true"` with `data-hw-required-message` on a checkbox
+group asks for at least one option, and the first enabled checkbox then holds the
+message as its custom validity. `data-hw-readonly="true"` makes either group
+read-only.
+
 Changed in this release:
 
 | Controller | Before | Now | Migration |
@@ -310,6 +331,27 @@ checked when the controller is created. `status` is one of `copied`, `denied`,
 example by selecting the value. Focus stays on the button. The controller returns
 `{ state, copy(), destroy() }`; `destroy()` restores every authored attribute and
 the status text. `CopyStatus` and `CopyResult` are re-exported as types.
+
+## ErrorSummary
+
+`createErrorSummary(root, options?)` (registered as `data-hw="error-summary"`) lists
+what stopped a form from being sent and leads to each field. The root is
+`div.hw-error-summary`; a text in it stays between the heading and the list. An
+authored `.hw-error-summary-title` names the summary; without one the controller
+writes the heading from `title` (`data-hw-title`) at `headingLevel`
+(`data-hw-heading-level`, 2).
+
+- `update(items)` shows one link for each `{ fieldId, message }`, and an empty list
+  hides the root. `fieldId` is the id of the control, or of the group or wrapper that
+  holds it. A list that the page wrote works too:
+  `ul.hw-error-summary-list > li > a.hw-link[href="#field-id"]`.
+- The summary takes focus when it goes from no errors to some;
+  `data-hw-auto-focus="false"` turns this off. Call `focus()` after a repeated failed
+  submission. Both show the summary from its title on, also below a sticky header.
+- A link opens the closed `details` around its field, scrolls the field into view with
+  its label and focuses the control, or the checked radio of a group. The address
+  stays as it is. A link to an id that is not in the page does nothing and warns once
+  in development.
 
 ## SummaryList
 

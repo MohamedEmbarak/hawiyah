@@ -2,7 +2,7 @@ import { missingTextWarnings } from './fixtures/texts';
 import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import type { ErrorSummaryItem, HwErrorSummaryComponent } from '@hawiyah/angular';
-import { afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, expect, it, onTestFinished, vi } from 'vitest';
 import { attributesOf, markup, page } from './fixtures/page';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
@@ -23,6 +23,11 @@ function click(link: HTMLElement, init: MouseEventInit = {}): boolean {
   link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }));
   return taken;
 }
+/** jsdom has no layout and no scrollIntoView: a summary that takes focus counts as out of view. */
+const watchScrolling = () => {
+  const scrolled: Element[] = []; HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) { scrolled.push(this); };
+  onTestFinished(() => { Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView'); }); return scrolled;
+};
 
 it('[es-markup] renders the documented markup with Arabic text in a right-to-left page', () => {
   const { summary, root } = view(`<div dir="rtl"><hw-error-summary id="errors" class="extra" ${attributes}><p>صحح الحقول التالية</p></hw-error-summary></div>`);
@@ -35,6 +40,10 @@ it('[es-heading] headingLevel chooses the element, which names the summary throu
   const { root } = view(`@for (level of [1, 2, 3, 4, 5, 6]; track level) {<hw-error-summary ${attributes} [headingLevel]="$any(level)" [autoFocus]="false" />}`);
   const hosts = [...root.querySelectorAll('hw-error-summary')]; expect(hosts.map(host => host.firstElementChild!.localName)).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
   for (const host of hosts) { expect(host.firstElementChild!.id).toBeTruthy(); expect(host.getAttribute('aria-labelledby')).toBe(host.firstElementChild!.id); expect(host.firstElementChild!.className).toBe('hw-error-summary-title'); }
+});
+it('[es-heading-range] a heading level that HTML does not have becomes the nearest one', () => {
+  const { root } = view(`@for (level of levels; track $index) {<hw-error-summary ${attributes} [headingLevel]="$any(level)" [autoFocus]="false" />}`, { levels: [9, 0, 3.7, Number.NaN] });
+  expect([...root.querySelectorAll('hw-error-summary')].map(host => host.firstElementChild!.localName)).toEqual(['h6', 'h1', 'h3', 'h2']);
 });
 it('[es-empty] renders nothing without items: the host is empty and hidden', () => {
   const { summary } = view(`<hw-error-summary ${attributes}><p>Intro</p></hw-error-summary>`, { items: [] });
@@ -68,6 +77,11 @@ it('[es-no-autofocus] leaves focus alone with autoFocus false; focus() focuses t
   let component!: HwErrorSummaryComponent; const keep = (value: HwErrorSummaryComponent) => { component = value; };
   const { summary } = view(`<hw-error-summary #summary ${attributes} autoFocus="false" /><button (click)="keep(summary)"></button>`, { keep }); expect(document.activeElement).toBe(document.body);
   document.querySelector('button')!.click(); component.focus(); expect(document.activeElement).toBe(summary());
+});
+it('[es-scroll] shows the summary from its start when it takes focus, by itself and on request', () => {
+  const scrolled = watchScrolling(); let component!: HwErrorSummaryComponent;
+  const { summary } = view(`<hw-error-summary #summary ${attributes} /><button (click)="keep(summary)"></button>`, { keep: (value: HwErrorSummaryComponent) => { component = value; } }); expect(scrolled).toEqual([summary()]);
+  document.querySelector('button')!.click(); component.focus(); expect(scrolled).toEqual([summary(), summary()]); expect(document.activeElement).toBe(summary());
 });
 it('[es-link] activating a link focuses the control and leaves the address to the application', () => {
   const { links } = view(`<hw-error-summary ${attributes} /><input id="name">`);

@@ -9,8 +9,9 @@ they share. The [versioning policy](../../docs/versioning.md) says what may chan
 
 - `Direction = 'ltr' | 'rtl'`; `Orientation = 'horizontal' | 'vertical'`.
 - `Option = { value: string; label: string; disabled?: boolean; keywords?:
-  readonly string[] }`. `keywords` are extra search terms (synonyms,
-  abbreviations) that filtering matches; no adapter displays them.
+  readonly string[]; description?: string }`. `keywords` are extra search terms (synonyms,
+  abbreviations) that filtering matches; no adapter displays them. `description` is a
+  second text: RadioGroup and CheckboxGroup show it under the label.
 - `normalizeSearch(string)` folds Unicode compatibility forms, combining marks
   (Arabic diacritics and Latin accents), tatweel, case and redundant whitespace,
   and the Arabic letter variants: أ إ آ ٱ to ا, ؤ to و, ئ ى ی to ي, ة to ه and
@@ -468,6 +469,21 @@ opened it, and that control has gone.
   is connected (it must be focusable, for example with `tabindex="-1"`).
 - It never throws and never scrolls. `prepareToastDismissFocus` remains the
   helper of ToastRegion.
+
+## Focus on an error
+
+`focusErrorTarget(element)` does what a link of ErrorSummary does with the field it
+names: it opens the closed `details` around it, scrolls the whole field into view and
+focuses its first available control, or the checked radio of a group. Use it for an
+error list of the application's own.
+
+- The label of the field is in view afterwards: what stays on the screen over that
+  place, such as a sticky header, is measured and left free, and the page's own
+  `scroll-padding` counts.
+- `focusErrorSummary(summary)` moves focus to a summary and shows it from its title on,
+  unless all of it is in view already. ErrorSummary uses it when its errors appear and
+  for `focus()`. The native `focus()` alone does not suffice: WebKit, the engine of
+  Safari, does not scroll to a summary that has just appeared above the reader.
 
 ## Heading levels
 

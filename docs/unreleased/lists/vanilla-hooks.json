@@ -1,0 +1,12 @@
+{
+  "add": [
+    {
+      "component": "error-summary",
+      "attribute": "data-hw-auto-focus",
+      "reason": "createErrorSummary of @hawiyah/vanilla reads from data-hw-auto-focus whether the summary takes focus when its errors appear, where React, Vue and Angular take autoFocus as a prop or an input and write no attribute; the stylesheet does not select it.",
+      "reference": "@hawiyah/vanilla README.md: \"`data-hw-auto-focus=\"false\"` turns this off.\"",
+      "approvedBy": "lead"
+    }
+  ],
+  "remove": []
+}

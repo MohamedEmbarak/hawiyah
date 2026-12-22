@@ -24,7 +24,7 @@ const cases: Case[] = [
   { name: 'Select', tag: 'hw-select', attributes: 'name="f" placeholder="Choose" [options]="cities"', initial: '', changed: 'jeddah', given: "'riyadh'", start: 'riyadh', change: host => choose(host.querySelector('select')!, 'jeddah') },
   { name: 'Checkbox', tag: 'hw-checkbox', attributes: 'name="f" label="Agree"', initial: false, changed: true, given: 'true', start: true, change: host => host.querySelector('input')!.click() },
   { name: 'Switch', tag: 'hw-switch', attributes: 'name="f" label="Notify"', initial: false, changed: true, given: 'true', start: true, change: host => host.querySelector('input')!.click() },
-  { name: 'RadioGroup', tag: 'hw-radio-group', attributes: 'name="f" [options]="cities"', initial: '', changed: 'jeddah', given: "'riyadh'", start: 'riyadh', change: host => host.querySelectorAll('input')[1]!.click() },
+  { name: 'RadioGroup', tag: 'hw-radio-group', attributes: 'name="f" label="City" [options]="cities"', initial: '', changed: 'jeddah', given: "'riyadh'", start: 'riyadh', change: host => host.querySelectorAll('input')[1]!.click() },
   { name: 'NumberField', tag: 'hw-number-field', attributes: 'name="f"', initial: null, changed: 7, given: '3', start: 3, change: host => type(host.querySelector('input')!, '7') },
   { name: 'Slider', tag: 'hw-slider', attributes: 'name="f"', initial: 0, changed: 70, given: '35', start: 35, change: host => type(host.querySelector('input')!, '70') },
   { name: 'RangeSlider', tag: 'hw-range-slider', attributes: 'lowerName="low" upperName="high" lowerLabel="Minimum" upperLabel="Maximum"', initial: [0, 100], changed: [30, 100], given: '[20, 80]', start: [20, 80], change: host => type(host.querySelector('input')!, '30') },
@@ -165,7 +165,7 @@ describe('native form reset with Angular Forms', () => {
 
   it('[RESET-10] a control that Angular Forms does not reset keeps its value: the component writes what it holds back to the DOM', async () => {
     class Host { changed = vi.fn(); text = new FormControl('first'); check = new FormControl(true); cities = cities; city = new FormControl('jeddah'); }
-    const view = mount(Host, `<form><hw-text-field name="text" [formControl]="text" (valueChange)="changed('text')" /><hw-checkbox name="check" label="Agree" [formControl]="check" (valueChange)="changed('check')" /><hw-radio-group name="city" [options]="cities" [formControl]="city" (valueChange)="changed('city')" /></form>`);
+    const view = mount(Host, `<form><hw-text-field name="text" [formControl]="text" (valueChange)="changed('text')" /><hw-checkbox name="check" label="Agree" [formControl]="check" (valueChange)="changed('check')" /><hw-radio-group name="city" label="City" [options]="cities" [formControl]="city" (valueChange)="changed('city')" /></form>`);
     await view.reset();
     expect(view.submitted()).toEqual(['text=first', 'check=on', 'city=jeddah']); expect(view.fixture.componentInstance.text.value).toBe('first'); expect(view.fixture.componentInstance.changed).not.toHaveBeenCalled();
   });

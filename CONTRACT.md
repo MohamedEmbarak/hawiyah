@@ -37,7 +37,8 @@ must be separately importable; base components do not globally reset application
 ## Core intended exports (coordinate additions)
 
 `Direction = 'ltr' | 'rtl'`, `Option = {value: string; label: string; disabled?: boolean;
-keywords?: readonly string[]}`; keywords are matched by filtering and never displayed.
+keywords?: readonly string[]; description?: string}`; keywords are matched by filtering and
+never displayed, and `description` is shown under the label by RadioGroup and CheckboxGroup.
 `normalizeSearch(value: string): string`, `filterOptions(options, query): Option[]`.
 `getNextEnabledIndex(current, key, items, direction?, orientation?, wrap = true): number` where
 items have optional disabled, key is KeyboardEvent.key, orientation horizontal|vertical;
@@ -294,6 +295,9 @@ prevented, so the browser's own report remains.
   `multiple` group renders one unnamed checkbox, hidden visually and from
   assistive technology, that blocks the submission, hands the focus to the first
   option and carries `requiredMessage`, which is required under that condition.
+- A required CheckboxGroup needs at least one option. No checkbox carries `required`:
+  the first enabled one carries `requiredMessage` as its custom validity while none is
+  checked.
 - A required control with a visible label shows one marker,
   `<span class="hw-required-marker" aria-hidden="true"> *</span>`, as the last
   child of its `label.hw-label` or `legend.hw-label`. The marker is never the
@@ -321,7 +325,7 @@ whose controllers write the name of the month, take the option or
 `data-hw-heading-level`.
 
 - The default is 1 for PageHeader and MobileTopBar; 2 for Dialog, Drawer,
-  NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation,
+  NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation, ErrorSummary,
   PortalHeader (the groups of a branch), PortalFooter, SiteVerification,
   CookieConsent, NotificationList and ServiceDetails; 3 for EmptyState, Timeline,
   ServiceCard, Calendar (the month) and the slide titles of the Angular Carousel.

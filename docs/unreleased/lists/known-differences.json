@@ -1,0 +1,29 @@
+{
+  "add": [
+    {
+      "id": "radio-group-adapter-attributes",
+      "component": "radio-group",
+      "aspect": "structure",
+      "description": "Vue and Angular set a choice of RadioGroup as a property of the input, so a chosen option has no checked attribute there, while the vanilla markup and React write one. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree, which holds the state of every option, and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, Unreleased, Known defects: RadioGroup and CheckboxGroup (Vue, Angular) set a choice as a property of the input, so a chosen option has no `checked` attribute",
+      "approvedBy": "lead"
+    },
+    {
+      "id": "checkbox-group-adapter-attributes",
+      "component": "checkbox-group",
+      "aspect": "structure",
+      "description": "Vue and Angular set a choice of CheckboxGroup as a property of the input, so a chosen option has no checked attribute there, while the vanilla markup and React write one; only the vanilla fieldset carries the data-hw-required and data-hw-required-message hooks that createCheckboxGroup reads. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree, which holds the state of every option, and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, Unreleased, Known defects: RadioGroup and CheckboxGroup (Vue, Angular) set a choice as a property of the input, so a chosen option has no `checked` attribute",
+      "approvedBy": "lead"
+    },
+    {
+      "id": "error-summary-field-attributes",
+      "component": "error-summary",
+      "aspect": "structure",
+      "description": "The text fields of the example forms keep the attributes in which the adapters of TextField differ: React and Vue write aria-labelledby on the input, Vue also an empty value, and Angular type=\"text\". In the form that is checked after a submission, Angular and the vanilla markup also hold the hidden root of the summary, which React and Vue render with the first error. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full, and the groups without a text field are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: TextField: React and Vue write `aria-labelledby` on the input next to the `for` of its label",
+      "approvedBy": "lead"
+    }
+  ],
+  "remove": []
+}

@@ -137,6 +137,11 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
 - Link has no `subtle` variant; use `neutral`. A step is `complete` or `current`
   in the stylesheet; `completed` and `active` no longer match.
 - The month of the Vue Calendar is a heading, as in the other adapters.
+- The options of the Angular `hw-radio-group` stand in `div.hw-choice-list`, so
+  `fieldset > label.hw-choice` no longer matches: use `.hw-radio-group .hw-choice`. The
+  fieldset has the class `hw-radio-group` and the id of the control, and the frame that
+  browsers draw around a fieldset is gone. A group without a name warns once in
+  development.
 
 ### Added to existing components
 
@@ -296,6 +301,13 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
   already folded and are now stated and tested. Only Arabic letters changed: a
   test compares every other Basic Multilingual Plane character with the
   previous folding.
+
+### Known defects
+
+- RadioGroup and CheckboxGroup (Vue, Angular) set a choice as a property of the
+  input, so a chosen option has no `checked` attribute; React and the vanilla
+  markup have one. The state, the submitted values and a native reset are the
+  same.
 
 ## 0.3.0 — 2026-11-18
 

@@ -19,11 +19,31 @@
 /* start: the click target of a choice ends with its text, not at the edge of the page. */
 .hw-choice-list { display: grid; justify-items: start; gap: var(--hw-space-2); min-inline-size: 0; }
 [data-orientation='horizontal'] > .hw-choice-list { display: flex; flex-wrap: wrap; align-items: start; gap: var(--hw-space-2) var(--hw-space-6); }
-.hw-choice-list > .hw-choice { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
-.hw-choice-list > .hw-choice:has(> :disabled) { color: var(--hw-color-text-muted); cursor: not-allowed; }
-.hw-choice-list > .hw-choice:has(> [aria-disabled='true']) { cursor: default; }
-/* The description sits under the label, and the input stays beside the first line. */
-.hw-choice-list > .hw-choice:has(> .hw-choice-description) { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); row-gap: var(--hw-space-1); align-content: center; }
+/* An option stands in the list itself or, as the single control of React and Vue renders it, in a hw-field of its own.
+   The input stands beside the first line of its label. The padding gives a label of one line the height of a control and
+   keeps the same room around a longer option. */
+.hw-choice-list .hw-choice { align-items: start; min-inline-size: 0; max-inline-size: 100%; padding-block: calc((var(--hw-control-height) - 1em * var(--hw-leading-normal)) / 2); line-height: var(--hw-leading-normal); overflow-wrap: anywhere; }
+.hw-choice-list .hw-choice > :is(.hw-radio, .hw-checkbox) { margin-block: calc((1em * var(--hw-leading-normal) - 1.25rem) / 2); font: inherit; }
+/* A browser that reports an empty group scrolls to its first option, no further than it must. With this room the legend
+   comes into view too. */
+.hw-choice-list .hw-choice > :is(.hw-radio, .hw-checkbox) { scroll-margin-block-start: calc(var(--hw-control-height) + var(--hw-space-4)); }
+/* The description sits under the label. */
+.hw-choice-list .hw-choice:has(> .hw-choice-description) { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); row-gap: var(--hw-space-1); }
 .hw-choice-description { grid-column: 2; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); line-height: var(--hw-leading-normal); }
-/* The state is also written in hw-error and in aria-invalid; the border only points at it. */
-:is(.hw-radio-group, .hw-checkbox-group)[aria-invalid='true'] :is(.hw-radio, .hw-checkbox):not(:checked, :disabled) { border-color: var(--hw-color-danger); }
+
+/* States of the options. Disabled: the mark and the texts in the colour of disabled text. Read-only: the edge and the
+   fill of a read-only field, and the texts stay as they are. */
+.hw-choice-list .hw-choice:has(> :disabled) { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+.hw-choice-list .hw-choice:has(> :disabled) > .hw-choice-description { color: inherit; }
+.hw-choice-list .hw-choice > :is(.hw-radio, .hw-checkbox):disabled { --hw-choice-mark: var(--hw-color-on-disabled); color: var(--hw-color-on-disabled); }
+.hw-choice-list .hw-choice:has(> [aria-disabled='true']:not(:disabled)) { cursor: default; }
+.hw-choice-list .hw-choice > :is(.hw-radio, .hw-checkbox)[aria-disabled='true']:not(:disabled) { border-color: var(--hw-color-border-strong); background: color-mix(in srgb, var(--hw-color-text) 8%, var(--hw-color-surface)); }
+/* Error: the edge of every option, also of a chosen one. It is written in hw-error and in aria-invalid too. A theme with
+   the controls of the platform has no edge to colour and gets a line around them. */
+:is(.hw-radio-group, .hw-checkbox-group)[aria-invalid='true'] .hw-choice > :is(.hw-radio, .hw-checkbox):not(:disabled) { border-color: var(--hw-color-danger); box-shadow: var(--hw-dga-on, 0 0 0 1px var(--hw-color-danger)) var(--hw-dga-off, none); }
+@media (forced-colors: active) {
+  .hw-choice-list .hw-choice:has(> :disabled) { color: GrayText; }
+  /* Red cannot show an error here: a dashed line stands for it, as at a text field. */
+  :is(.hw-radio-group, .hw-checkbox-group)[aria-invalid='true'] .hw-choice > :is(.hw-radio, .hw-checkbox):not(:disabled) { outline: 1px dashed CanvasText; outline-offset: var(--hw-focus-offset); }
+  :is(.hw-radio-group, .hw-checkbox-group)[aria-invalid='true'] .hw-choice > :is(.hw-radio, .hw-checkbox):focus-visible { outline: var(--hw-focus-width) dashed Highlight; }
+}
