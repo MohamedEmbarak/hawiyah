@@ -1,0 +1,21 @@
+{
+  "add": [
+    {
+      "id": "date-fields-adapter-attributes",
+      "component": "date-fields",
+      "aspect": "structure",
+      "description": "The vanilla markup carries the data-hw-* attributes that createDateFields reads, and React and Vue write a value attribute on the three inputs where vanilla and Angular set the property only. An attribute that the vanilla result writes cannot be ignored, so the structure aspect is left out of the groups that name this entry. The accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, Unreleased, Known defects: DateFields renders different attributes in each adapter",
+      "approvedBy": "lead"
+    },
+    {
+      "id": "identifier-field-adapter-attributes",
+      "component": "identifier-field",
+      "aspect": "structure",
+      "description": "The vanilla markup carries the data-hw-* attributes that createIdentifierField reads, React, Vue and Angular write aria-labelledby on the input where the vanilla markup names it with for, and React and Vue write a value attribute where Angular sets the property only. An attribute that the vanilla result writes cannot be ignored, so the structure aspect is left out of the groups that name this entry. The accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, Unreleased, Known defects: IdentifierField renders different attributes in each adapter",
+      "approvedBy": "lead"
+    }
+  ],
+  "remove": []
+}

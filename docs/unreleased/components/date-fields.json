@@ -1,0 +1,268 @@
+{
+  "id": "date-fields",
+  "name": "DateFields",
+  "labelAr": "حقول التاريخ",
+  "category": "forms",
+  "description": "Day, month and year of a known date as three text inputs of one labelled group, with an ISO Gregorian value.",
+  "cssClasses": [
+    "hw-date-fields",
+    "hw-date-fields-inputs",
+    "hw-date-fields-part"
+  ],
+  "interaction": "interactive",
+  "sourceType": "interactive",
+  "planned": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "built": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "verified": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "evidence": [
+    {
+      "adapter": "vanilla",
+      "kind": "behavior",
+      "source": "packages/vanilla/test/date-fields.test.ts",
+      "tests": [
+        "[df-value] reports the ISO date once the three texts are a date, and an empty string once they are none",
+        "[df-digits] turns Arabic and Persian digits into Latin digits and keeps the caret",
+        "[df-stay] never moves focus to the next input",
+        "[df-commit] reports a violation when focus leaves the group, on the input to correct, until the draft changes",
+        "[df-range] reports a date outside min and max with invalidMessage and never submits it",
+        "[df-calendar] writes a valid value in the new calendar and reports texts that become a date",
+        "[df-unsupported] names a date outside the Umm al-Qura table, also one the application holds",
+        "[df-required] blocks an empty submission with requiredMessage and marks the group after it only",
+        "[df-error] keeps the error of the application in place of its own message, and writes into an authored slot",
+        "[df-reset] a form reset restores the default and reports it once",
+        "[df-reset] clears rejected texts when the default is empty, and reports nothing",
+        "[df-readonly] submits the date a read-only group shows, also outside min and max",
+        "[df-readonly] reports nothing when the reader passes through a read-only group",
+        "[df-autofill] splits bday for the Gregorian calendar and accepts three filled inputs"
+      ],
+      "scope": "Unit assertions in jsdom: the ISO value of the three texts in both calendars, digits, the message on the input to correct, limits, required and read-only groups, form reset and the autofill tokens.",
+      "command": "pnpm exec vitest run packages/vanilla/test/date-fields.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "behavior",
+      "source": "packages/react/react.date-fields.test.tsx",
+      "tests": [
+        "[df-value] reports the ISO date once the three texts are a date, and an empty string once they are none",
+        "[df-digits] turns Arabic and Persian digits into Latin digits and keeps the caret",
+        "[df-stay] never moves focus to the next input",
+        "[df-commit] reports a violation when focus leaves the group, on the input to correct, until the draft changes",
+        "[df-range] reports a date outside min and max with invalidMessage and never submits it",
+        "[df-calendar] writes a valid value in the new calendar and reports texts that become a date",
+        "[df-unsupported] names a date outside the Umm al-Qura table, also one the application holds",
+        "[df-required] blocks an empty submission with requiredMessage and marks the group after it only",
+        "[df-error] shows the error of the application on the group and before its own message",
+        "[df-reset] a form reset restores the default and reports it once",
+        "[df-reset] clears rejected texts when the default is empty, and reports nothing",
+        "[df-readonly] submits the date a read-only group shows, also outside min and max",
+        "[df-readonly] reports nothing when the reader passes through a read-only group",
+        "[df-autofill] splits bday for the Gregorian calendar and accepts three filled inputs"
+      ],
+      "scope": "Unit assertions in jsdom: the ISO value of the three texts in both calendars, digits, the message on the input to correct, limits, required and read-only groups, form reset and the autofill tokens.",
+      "command": "pnpm exec vitest run packages/react/react.date-fields.test.tsx",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "hydration",
+      "source": "packages/react/react.date-fields.test.tsx",
+      "tests": [
+        "[df-ssr] renders on the server and hydrates without a mismatch"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch.",
+      "command": "pnpm exec vitest run packages/react/react.date-fields.test.tsx",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "behavior",
+      "source": "packages/vue/test/date-fields.test.ts",
+      "tests": [
+        "[df-value] reports the ISO date once the three texts are a date, and an empty string once they are none",
+        "[df-digits] turns Arabic and Persian digits into Latin digits and keeps the caret",
+        "[df-stay] never moves focus to the next input",
+        "[df-commit] reports a violation when focus leaves the group, on the input to correct, until the draft changes",
+        "[df-range] reports a date outside min and max with invalidMessage and never submits it",
+        "[df-calendar] writes a valid value in the new calendar and reports texts that become a date",
+        "[df-unsupported] names a date outside the Umm al-Qura table, also one the application holds",
+        "[df-required] blocks an empty submission with requiredMessage and marks the group after it only",
+        "[df-error] shows the error of the application on the group and before its own message",
+        "[df-reset] a form reset restores the default and reports it once",
+        "[df-reset] clears rejected texts when the default is empty, and reports nothing",
+        "[df-readonly] submits the date a read-only group shows, also outside min and max",
+        "[df-readonly] reports nothing when the reader passes through a read-only group",
+        "[df-autofill] splits bday for the Gregorian calendar and accepts three filled inputs"
+      ],
+      "scope": "Unit assertions in jsdom: the ISO value of the three texts in both calendars, digits, the message on the input to correct, limits, required and read-only groups, form reset and the autofill tokens.",
+      "command": "pnpm exec vitest run packages/vue/test/date-fields.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "hydration",
+      "source": "packages/vue/test/date-fields.test.ts",
+      "tests": [
+        "[df-ssr] renders on the server and hydrates without a mismatch"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch.",
+      "command": "pnpm exec vitest run packages/vue/test/date-fields.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "angular",
+      "kind": "behavior",
+      "source": "packages/angular/test/date-fields.test.ts",
+      "tests": [
+        "[df-value] reports the ISO date once the three texts are a date, and an empty string once they are none",
+        "[df-digits] turns Arabic and Persian digits into Latin digits and keeps the caret",
+        "[df-stay] never moves focus to the next input",
+        "[df-commit] reports a violation when focus leaves the group, on the input to correct, until the draft changes",
+        "[df-range] reports a date outside min and max with invalidMessage and never submits it",
+        "[df-calendar] writes a valid value in the new calendar and reports texts that become a date",
+        "[df-unsupported] names a date outside the Umm al-Qura table, also one the application holds",
+        "[df-required] blocks an empty submission with requiredMessage and marks the group after it only",
+        "[df-error] shows the error of the application on the group and before its own message",
+        "[df-reset] a form reset restores the default and reports it once",
+        "[df-reset] clears rejected texts when the default is empty, and reports nothing",
+        "[df-readonly] submits the date a read-only group shows, also outside min and max",
+        "[df-readonly] reports nothing when the reader passes through a read-only group",
+        "[df-autofill] splits bday for the Gregorian calendar and accepts three filled inputs",
+        "[df-forms] writes, reports and validates through a form control"
+      ],
+      "scope": "Unit assertions in jsdom: the ISO value of the three texts in both calendars, digits, the message on the input to correct, limits, required and read-only groups, form reset and the autofill tokens. A form control writes, reports and validates the value.",
+      "command": "pnpm exec vitest run packages/angular/test/date-fields.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vanilla",
+      "kind": "browser-behavior",
+      "source": "tests/host/date-fields.spec.ts",
+      "tests": [
+        "[df-keys] vanilla: Tab follows day, month, year in both directions and the arrows stay in an input",
+        "[df-press] vanilla: a message that appears when focus leaves takes no click from the button below",
+        "[df-label] vanilla: the label of a Field leads to the day, the label of an input to that input without a message",
+        "[df-submit] vanilla: Enter submits ISO dates, and an impossible date leads back to the input to correct",
+        "[df-reset] vanilla: the reset button brings back the dates and takes the messages away",
+        "[df-autofill] vanilla: the inputs carry the three birthday tokens and take texts that are written without focus",
+        "[df-red] vanilla: an input turns red together with the message, not while the reader still types the date",
+        "[df-message] vanilla: a date in a message is never broken at the end of a line",
+        "[df-narrow] vanilla: the three inputs stay in one row at 320 px and in a card of 16rem",
+        "[df-text-size] vanilla: text of 200 % keeps every date readable at 320 px"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: Tab order, a press on a button while a message appears, the label of a surrounding Field, native submission and reset, the autofill tokens, an input that turns red together with its message, a date in a message that no line breaks, and the row of inputs at 320 px and with text of 200 %. No browser filled a stored birthday, and no screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/date-fields.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "browser-behavior",
+      "source": "tests/host/date-fields.spec.ts",
+      "tests": [
+        "[df-keys] react: Tab follows day, month, year in both directions and the arrows stay in an input",
+        "[df-press] react: a message that appears when focus leaves takes no click from the button below",
+        "[df-label] react: the label of a Field leads to the day, the label of an input to that input without a message",
+        "[df-submit] react: Enter submits ISO dates, and an impossible date leads back to the input to correct",
+        "[df-reset] react: the reset button brings back the dates and takes the messages away",
+        "[df-autofill] react: the inputs carry the three birthday tokens and take texts that are written without focus",
+        "[df-red] react: an input turns red together with the message, not while the reader still types the date",
+        "[df-message] react: a date in a message is never broken at the end of a line",
+        "[df-narrow] react: the three inputs stay in one row at 320 px and in a card of 16rem",
+        "[df-text-size] react: text of 200 % keeps every date readable at 320 px"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: Tab order, a press on a button while a message appears, the label of a surrounding Field, native submission and reset, the autofill tokens, an input that turns red together with its message, a date in a message that no line breaks, and the row of inputs at 320 px and with text of 200 %. No browser filled a stored birthday, and no screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/date-fields.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "browser-behavior",
+      "source": "tests/host/date-fields.spec.ts",
+      "tests": [
+        "[df-keys] vue: Tab follows day, month, year in both directions and the arrows stay in an input",
+        "[df-press] vue: a message that appears when focus leaves takes no click from the button below",
+        "[df-label] vue: the label of a Field leads to the day, the label of an input to that input without a message",
+        "[df-submit] vue: Enter submits ISO dates, and an impossible date leads back to the input to correct",
+        "[df-reset] vue: the reset button brings back the dates and takes the messages away",
+        "[df-autofill] vue: the inputs carry the three birthday tokens and take texts that are written without focus",
+        "[df-red] vue: an input turns red together with the message, not while the reader still types the date",
+        "[df-message] vue: a date in a message is never broken at the end of a line",
+        "[df-narrow] vue: the three inputs stay in one row at 320 px and in a card of 16rem",
+        "[df-text-size] vue: text of 200 % keeps every date readable at 320 px"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: Tab order, a press on a button while a message appears, the label of a surrounding Field, native submission and reset, the autofill tokens, an input that turns red together with its message, a date in a message that no line breaks, and the row of inputs at 320 px and with text of 200 %. No browser filled a stored birthday, and no screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/date-fields.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "angular",
+      "kind": "browser-behavior",
+      "source": "tests/host/date-fields.spec.ts",
+      "tests": [
+        "[df-keys] angular: Tab follows day, month, year in both directions and the arrows stay in an input",
+        "[df-press] angular: a message that appears when focus leaves takes no click from the button below",
+        "[df-label] angular: the label of a Field leads to the day, the label of an input to that input without a message",
+        "[df-submit] angular: Enter submits ISO dates, and an impossible date leads back to the input to correct",
+        "[df-reset] angular: the reset button brings back the dates and takes the messages away",
+        "[df-autofill] angular: the inputs carry the three birthday tokens and take texts that are written without focus",
+        "[df-red] angular: an input turns red together with the message, not while the reader still types the date",
+        "[df-message] angular: a date in a message is never broken at the end of a line",
+        "[df-narrow] angular: the three inputs stay in one row at 320 px and in a card of 16rem",
+        "[df-text-size] angular: text of 200 % keeps every date readable at 320 px"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: Tab order, a press on a button while a message appears, the label of a surrounding Field, native submission and reset, the autofill tokens, an input that turns red together with its message, a date in a message that no line breaks, and the row of inputs at 320 px and with text of 200 %. No browser filled a stored birthday, and no screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/date-fields.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    }
+  ],
+  "implementationSources": {
+    "react": [
+      "packages/react/src/date-fields.tsx"
+    ],
+    "vue": [
+      "packages/vue/src/date-fields.ts"
+    ],
+    "angular": [
+      "packages/angular/src/date-fields.ts"
+    ],
+    "vanilla": [
+      "packages/vanilla/src/date-fields.ts",
+      "packages/styles/src/date-fields.css"
+    ],
+    "core": [
+      "packages/core/src/date-fields.ts",
+      "packages/core/src/input-text.ts",
+      "packages/core/src/field-focus.ts"
+    ]
+  },
+  "notes": [
+    "The order is day, month and year in both languages, and focus never moves to the next input by itself.",
+    "The value is empty while the three texts are no date; the texts stay visible."
+  ],
+  "documentation": "https://mohamedembarak.github.io/hawiyah/#component/date-fields"
+}

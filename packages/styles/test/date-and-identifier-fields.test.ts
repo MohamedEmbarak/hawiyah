@@ -32,6 +32,23 @@ describe('date-fields.css and identifier-field.css', () => {
     const lines = rules(dates.slice(0, dates.indexOf('@media (forced-colors: active)'))).filter(rule => rule.body.includes('background-image'));
     expect(lines.map(rule => [rule.selector, /--hw-color-[a-z-]+/.exec(rule.body)![0]])).toEqual([['.hw-date-fields:invalid .hw-input:where(:valid)', '--hw-color-field-active'], [".hw-date-fields[aria-invalid='true'] .hw-input:where(:not(:disabled))", '--hw-color-danger']]);
   });
+  it('leaves the red of an input to the group, which marks it together with its message', () => {
+    const selectors = ['src/components.css', 'src/dga.css'].flatMap(path => rules(source(path))).flatMap(rule => rule.selector.split(/,\s*(?![^(]*\))/)).filter(selector => selector.includes(':user-invalid'));
+    // A filled input exists outside the group only.
+    const general = selectors.filter(selector => !selector.includes('@supports') && !selector.includes("[data-variant='filled']")); expect(general).toHaveLength(3);
+    document.body.innerHTML = `${birthDateMarkup}<input class="hw-input" id="other">`; const day = document.querySelector('fieldset .hw-input')!, other = document.querySelector('#other')!;
+    for (const selector of general) { const rest = selector.replace(':user-invalid', '').replace(/:is\(:hover[^)]*\)/, ''); expect([selector, day.matches(rest), other.matches(rest)]).toEqual([selector, false, true]); }
+  });
+  it('keeps a date of the message in one piece', () => {
+    const [rule] = rules(dates).filter(({ body }) => body.includes('white-space: nowrap;')); document.body.innerHTML = birthDateMarkup; const group = document.querySelector('fieldset')!;
+    group.insertAdjacentHTML('beforeend', '<p class="hw-error" role="alert">From <bdi dir="ltr">1900-01-01</bdi></p><p class="hw-error"><bdi>A text of the application</bdi></p>');
+    expect([...group.querySelectorAll(rule!.selector)].map(node => node.textContent)).toEqual(['1900-01-01']);
+  });
+  it('keeps the required mark with the last word of a label', () => {
+    const [mark] = rules(source('src/nic-select.css')).filter(rule => rule.selector === '.hw-label > .hw-required-marker'); expect(mark!.body).toContain('white-space: nowrap;');
+    // The browser breaks a line behind the space, so the space belongs inside the element that does not wrap.
+    document.body.innerHTML = birthDateMarkup; expect(document.querySelector('.hw-required-marker')!.textContent).toBe(' *');
+  });
   it('uses logical properties and declared tokens only', () => {
     const css = `${dates}\n${identifier}`;
     expect(css).not.toMatch(/(?:^|[;\s{])(?:(?:margin|padding|border|inset)-(?:left|right|top|bottom)|left|right|top|bottom|width|height|(?:min|max)-(?:width|height))\s*:/); expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);

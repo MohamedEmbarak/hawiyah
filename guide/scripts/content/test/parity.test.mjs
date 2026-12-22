@@ -121,6 +121,10 @@ describe('checkParity', () => {
     expect(live('angular', '<hw-text-field label="البريد الإلكتروني" type="email" value="applicant" /><hw-text-field label="الموقع" [type]="\'url\'" [value]="\'example.com\'" />')).toEqual([]);
     // A value without any letter needs no Arabic letter.
     expect(live('react', '<TextField label="المبلغ" defaultValue="1,250.00" />')).toEqual([]);
+    // Nor does one number with capital letters, such as an IBAN; a word in capital letters does.
+    expect(live('vanilla', '<input class="hw-input" type="text" value="SA5300000000001234567890">')).toEqual([]);
+    expect(live('react', '<IdentifierField label="رقم الآيبان" defaultValue="SA5300000000001234567890" />')).toEqual([]);
+    expect(live('react', '<TextField label="الحالة" defaultValue="OPEN" />')).toEqual(['live block "primary" (react) defaultValue']);
     // A text value in English still fails, in each form.
     expect(live('vanilla', '<input class="hw-input" name="org" type="text" value="Example Company">')).toEqual(['live block "primary" (vanilla) value']);
     expect(live('react', '<TextField label="الجهة" defaultValue="Example" />')).toEqual(['live block "primary" (react) defaultValue']);
