@@ -71,8 +71,9 @@ name may go.
 ## Core intended exports (coordinate additions)
 
 Public, from `@hawiyah/core`: `Direction = 'ltr' | 'rtl'`, `Option = {value: string; label:
-string; disabled?: boolean; keywords?: readonly string[]}`; keywords are matched by
-filtering and never displayed. `normalizeSearch(value: string): string`,
+string; disabled?: boolean; keywords?: readonly string[]; description?: string}`; keywords are
+matched by filtering and never displayed, and `description` is shown under the label by
+RadioGroup and CheckboxGroup. `normalizeSearch(value: string): string`,
 `filterOptions(options, query): Option[]`.
 `formatNumber(value, options)`, `formatDate(value, options)` using Intl with a
 required `options.locale` and explicit calendar/numberingSystem/timeZone;
@@ -328,6 +329,9 @@ prevented, so the browser's own report remains.
   `multiple` group renders one unnamed checkbox, hidden visually and from
   assistive technology, that blocks the submission, hands the focus to the first
   option and carries `requiredMessage`, which is required under that condition.
+- A required CheckboxGroup needs at least one option. No checkbox carries `required`:
+  the first enabled one carries `requiredMessage` as its custom validity while none is
+  checked.
 - A required control with a visible label shows one marker,
   `<span class="hw-required-marker" aria-hidden="true"> *</span>`, as the last
   child of its `label.hw-label` or `legend.hw-label`. The marker is never the
@@ -365,7 +369,7 @@ whose controllers write the name of the month, and ErrorSummary without an autho
 heading take the option or `data-hw-heading-level`.
 
 - The default is 1 for PageHeader, MobileTopBar and ConfirmationPanel; 2 for Dialog, Drawer,
-  NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation,
+  NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation, ErrorSummary,
   PortalHeader (the groups of a branch), PortalFooter, SiteVerification,
   CookieConsent, NotificationList, ResultsView and ServiceDetails; 3 for EmptyState, Timeline,
   ServiceCard, SummaryCard, Calendar (the month) and the slide titles of the Angular Carousel.

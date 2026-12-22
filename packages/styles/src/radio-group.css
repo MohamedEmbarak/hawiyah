@@ -19,8 +19,13 @@
 /* start: the click target of a choice ends with its text, not at the edge of the page. */
 .hw-choice-list { display: grid; justify-items: start; gap: var(--hw-space-2); min-inline-size: 0; }
 [data-orientation='horizontal'] > .hw-choice-list { display: flex; flex-wrap: wrap; align-items: start; gap: var(--hw-space-2) var(--hw-space-6); }
-.hw-choice-list > .hw-choice { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
-/* The description sits under the label, and the input stays beside the first line. */
-.hw-choice-list > .hw-choice:has(> .hw-choice-description) { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); row-gap: var(--hw-space-1); align-content: center; }
+/* An option stands in the list itself or, as the single control of React and Vue renders it, in a hw-field of its own.
+   The place of the input beside the first line and the states are those of a single choice (nic-choices.css). */
+.hw-choice-list .hw-choice { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+/* A browser that reports an empty group scrolls to its first option, no further than it must. With this room the legend
+   comes into view too. */
+.hw-choice-list .hw-choice > :is(.hw-radio, .hw-checkbox) { scroll-margin-block-start: calc(var(--hw-control-height) + var(--hw-space-4)); }
+/* The description sits under the label. */
+.hw-choice-list .hw-choice:has(> .hw-choice-description) { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); row-gap: var(--hw-space-1); align-content: center; }
 .hw-choice-description { grid-column: 2; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); line-height: var(--hw-leading-normal); }
 /* Disabled, read-only and error: nic-choices.css. The error is also written in hw-error and in aria-invalid. */

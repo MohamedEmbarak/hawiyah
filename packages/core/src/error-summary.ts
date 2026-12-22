@@ -41,7 +41,57 @@ function reveal(element: Element): void {
   for (const details of closed) {
     ([...details.children].find(child => child.localName === 'summary') as HTMLElement | undefined)?.click();
     details.open = true;
+    // An accordion that still opens would move the field away from the place it is scrolled to.
+    for (const animation of details.getAnimations?.() ?? []) try { animation.finish(); } catch { /* one without an end */ }
   }
+}
+
+/** Px between what the reader is led to and the edge above it. */
+const room = 8;
+
+/** What is on top at a point of the viewport, in the document or shadow root of `element`; null without layout. */
+const hit = (element: Element, x: number, y: number): Element | null => (element.getRootNode() as Document | ShadowRoot).elementFromPoint?.(x, y) ?? null;
+
+/** The lower edge of what stays on the screen over the start of `element`, such as a sticky header; 0 without one. */
+function getCover(element: Element): number {
+  const view = element.ownerDocument.defaultView!; const { left, right, top } = element.getBoundingClientRect(); const inset = Math.min(16, (right - left) / 2);
+  let edge = 0;
+  // Three points: a bar can be narrower than the page.
+  for (const x of [left + inset, (left + right) / 2, right - inset]) {
+    for (let node = hit(element, x, top + 1); node && !element.contains(node) && !node.contains(element); node = node.parentElement) {
+      if (/sticky|fixed/.test(view.getComputedStyle(node).position)) edge = Math.max(edge, node.getBoundingClientRect().bottom);
+    }
+  }
+  return edge;
+}
+
+/** Scrolls `element` to the start of the visible area. A sticky header covers that place unless the page sets
+ * scroll-padding for it: `element` then goes below the header. */
+function showStart(element: HTMLElement): void {
+  const view = element.ownerDocument.defaultView;
+  if (!view || typeof element.scrollIntoView !== 'function') return;
+  const { style } = element; const authored = style.scrollMarginBlockStart;
+  let margin = Math.max(room, Number.parseFloat(view.getComputedStyle(element).scrollMarginBlockStart) || 0);
+  // One turn for each bar: a second one can stand below the first.
+  for (let turn = 0; turn < 4; turn++) {
+    style.scrollMarginBlockStart = `${margin}px`;
+    element.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
+    const cover = getCover(element), { top } = element.getBoundingClientRect();
+    // Below something that fills the screen, such as a panel at its side, nothing would be seen.
+    if (cover <= top || cover > view.innerHeight - 48) break;
+    margin += cover + room - top;
+  }
+  style.scrollMarginBlockStart = authored;
+  if (!element.getAttribute('style')) element.removeAttribute('style');
+}
+
+/** Moves focus to the summary and shows it from its title on, unless all of it is in view. The browser's own scrolling
+ * is not enough: WebKit leaves it out for a summary that has just appeared above the reader, and a sticky header can
+ * cover the title. */
+export function focusErrorSummary(summary: HTMLElement): void {
+  summary.focus({ preventScroll: true });
+  const { left, right, top, bottom } = summary.getBoundingClientRect();
+  if (![top + 1, bottom - 1].every(y => summary.contains(hit(summary, (left + right) / 2, y)))) showStart(summary);
 }
 
 /** The errors with a key for a keyed list, made of the field and the place among the errors of that field. An error then
@@ -55,8 +105,8 @@ export function getErrorSummaryEntries(items: readonly ErrorSummaryItem[]): (Err
 }
 
 /** What a link of ErrorSummary does with the element it names: opens the closed `details` around the field, scrolls the
- * whole field into view, so that its label is seen, and focuses getErrorTarget(element). An element without an
- * available control takes focus itself, until it loses it. */
+ * whole field into view, so that its label is seen, also below a sticky header, and focuses getErrorTarget(element). An
+ * element without an available control takes focus itself, until it loses it. */
 export function focusErrorTarget(element: HTMLElement): void {
   const view = element.ownerDocument.defaultView;
   const move = () => {
@@ -64,9 +114,10 @@ export function focusErrorTarget(element: HTMLElement): void {
     const target = control ?? element;
     reveal(target);
     // The outermost field: a group inside a Field takes its label from there.
-    let field = target.closest('.hw-field');
-    for (let outer = field; outer; outer = outer.parentElement?.closest('.hw-field') ?? null) field = outer;
-    (field?.contains(element) ? field : element).scrollIntoView?.({ block: 'start', behavior: 'instant' as ScrollBehavior });
+    let field = target.closest<HTMLElement>('.hw-field');
+    for (let outer = field; outer; outer = outer.parentElement?.closest<HTMLElement>('.hw-field') ?? null) field = outer;
+    // An Angular host has no box of its own to scroll to (display: contents).
+    showStart(field && (field.contains(element) || view?.getComputedStyle(element).display === 'contents') ? field : element);
     if (control || element.matches(focusable)) { target.focus(); return; }
     const restore = () => element.removeAttribute('tabindex');
     element.setAttribute('tabindex', '-1');
