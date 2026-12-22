@@ -4,14 +4,17 @@ import { resolve } from 'node:path';
 /** The source of a stylesheet without its comments. */
 export const sheet = (name: string) => readFileSync(resolve(import.meta.dirname, '../src', name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-function list(selectors: string): string[] {
+/** The parts of a list, separated by commas outside parentheses. */
+export function list(selectors: string): string[] {
   const parts = ['']; let depth = 0;
   for (const letter of selectors) { depth += letter === '(' ? 1 : letter === ')' ? -1 : 0; if (letter === ',' && !depth) parts.push(''); else parts[parts.length - 1] += letter; }
   return parts.map(part => part.trim());
 }
 /** Classes, attributes and pseudo-classes weigh 100, types and pseudo-elements 1. */
-function specificity(selector: string): number {
+export function specificity(selector: string): number {
   let inner = 0;
+  // A quoted value is part of its attribute, not a type of its own.
+  selector = selector.replace(/(['"]).*?\1/g, '');
   // :is, :not and :has weigh as much as their heaviest argument, :where nothing.
   const outer = selector.replace(/:(is|not|has|where)\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g, (_, name: string, argument: string) => { if (name !== 'where') inner += Math.max(...list(argument).map(specificity)); return ''; });
   return inner + 100 * (outer.match(/[.[]|(?<!:):(?!:)/g) ?? []).length + (outer.match(/(?<![\w.:[=-])[a-z][\w-]*|::[\w-]+/g) ?? []).length;

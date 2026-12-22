@@ -108,11 +108,11 @@ Table: Control sizes of each density in rem
 | --- | --- | --- | --- |
 | `--hw-control-height` | 2.5 | 2 | 2.5 |
 | `--hw-control-height-sm` | 2 | 1.5 | 2 |
-| `--hw-control-height-lg` | 2.5 | 2.5 | 2.75 |
+| `--hw-control-height-lg` | 2.75 | 2.5 | 2.75 |
 | `--hw-control-field-min-height` | 0 | 0 | 2.75 |
 | `--hw-density-gap` | 1 | 0.75 | 1 |
 
-At a root size of 16 px the comfortable default button is 40 px high, the compact one 32 px and the large mobile one 44 px. The mobile density is an explicit profile that all four adapters share: single-line text fields and selects have a minimum height of 44 px, and the viewport width never selects it. Textareas are not given the 44 px minimum; they keep a minimum height of their own and can be resized vertically. Compact and small controls may need extra spacing around them where touch is the main input.
+At a root size of 16 px the default button is 40 px high and the large one 44 px in the comfortable and in the mobile density, and 32 px and 40 px in the compact one. The mobile density is an explicit profile that all four adapters share: single-line text fields and selects have a minimum height of 44 px, and the viewport width never selects it. Textareas are not given the 44 px minimum; they keep a minimum height of their own and can be resized vertically. Compact and small controls may need extra spacing around them where touch is the main input.
 
 ## Semantic tokens
 
@@ -129,6 +129,18 @@ Table: Groups of the tokens of @hawiyah/tokens
 | duration, ease | Motion timing; the component styles respect reduced motion. |
 | focus, z, content | The focus ring, the stacking levels and the width of content. |
 
+A state of a control has roles of its own, so that it looks the same in every component and can be told from the state at rest in both modes.
+
+Table: Roles of the states of a control
+
+| Property | Purpose |
+| --- | --- |
+| `--hw-color-surface-hover` | The fill of a control or a row under the pointer, and of a read-only field. In dark mode `--hw-color-surface-muted` has the value of a card, so it cannot show a state there. |
+| `--hw-color-primary-subtle-hover` | The same step for a soft button, a pressed icon button and a selected option, whose fill at rest is `--hw-color-primary-subtle`. |
+| `--hw-color-border`, `--hw-color-on-disabled` | The edge and the text of a disabled control. |
+| `--hw-color-danger` | The edge of an invalid control. |
+| `--hw-focus-width`, `--hw-focus-offset` | The width of the focus ring and its distance from the control, 2px each. Where controls are joined, the ring lies inside the edge. |
+
 An application brand is written as overrides of the public --hw-color-* properties on a boundary of its own. The variables whose names start with --hw-palette- are internal to the package and are not overridden.
 
 ```css title="src/agency-theme.css"
@@ -138,18 +150,19 @@ An application brand is written as overrides of the public --hw-color-* properti
   --hw-color-primary-hover: #12458b;
   --hw-color-primary-active: #103c78;
   --hw-color-primary-subtle: #eaf2ff;
+  --hw-color-primary-subtle-hover: #d6e5ff;
   --hw-color-primary-text: #134585;
   --hw-color-on-primary: #fff;
 }
 ```
 
-A brand colour needs its companions. The hover, active, subtle, text and on-primary roles above belong together, and the application checks their contrast against the requirements that apply to its content, in light and in dark mode, because the package cannot check a colour that the application chooses.
+A brand colour needs its companions. The hover, active, subtle, subtle-hover, text and on-primary roles above belong together, and the application checks their contrast against the requirements that apply to its content, in light and in dark mode, because the package cannot check a colour that the application chooses.
 
 The package redeclares the colour roles on every element that carries `data-hw-theme` or `data-hw-mode`, so the second selector of the listing restates the brand inside a nested mode. The listing sets one value for both modes; an application with a separate dark palette adds a `[data-hw-mode="dark"]` rule with the dark values.
 
 ### Variables in code
 
-The function createThemeVariables(overrides?, options?) of `@hawiyah/tokens` returns a complete plain object of the public CSS variables. It needs no DOM and can run during server rendering. The options default to the dga theme, light mode and comfortable density, and custom starts from the DGA profile. Keys that are not variable names are ignored. The returned object is applied as a style object or as a server-rendered style attribute. The example overrides three roles only; the other companions stay at the DGA values, and an application that changes the brand sets the six roles of the listing above.
+The function createThemeVariables(overrides?, options?) of `@hawiyah/tokens` returns a complete plain object of the public CSS variables. It needs no DOM and can run during server rendering. The options default to the dga theme, light mode and comfortable density, and custom starts from the DGA profile. Keys that are not variable names are ignored. The returned object is applied as a style object or as a server-rendered style attribute. The example overrides three roles only; the other companions stay at the DGA values, and an application that changes the brand sets the seven roles of the listing above.
 
 ```ts title="src/theme.ts"
 import { createThemeVariables } from '@hawiyah/tokens';

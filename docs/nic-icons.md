@@ -58,6 +58,12 @@ appearance should explicitly pass `variant="primary"`. Ordinary Button defaults
 are unchanged. Vanilla recipes explicitly set their variant and use native
 `disabled` / `aria-busy` attributes.
 
+Changed on 2026-12-22: `lg` is 44px in comfortable density; a loading button keeps the
+colors of its variant, also when it is pressed, and its icon becomes a ring; and a
+pressed button has a primary edge and a deeper tint under the pointer, so that it does
+not look like a button that is only pointed at. An icon beside the text of an ordinary
+Button is 20px, and 16px in `sm`, in every theme.
+
 Use `aria-pressed` in React/Vue/HTML and `pressed` in Angular for an
 application-controlled toggle. Its selected appearance stays readable on hover
 and focus; disabled styling wins. Applications update the selected value.

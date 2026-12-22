@@ -267,6 +267,8 @@ leaves it as written. Hide it only where the option texts make the purpose
 visible, as in a toolbar.
 Use `.hw-button-group` with `data-variant="attached"` and optional
 `data-orientation="vertical"` for independent joined actions; it needs no controller.
+Without `data-orientation` a joined group with text stands as one column below 36rem;
+`data-orientation="horizontal"` keeps the row.
 
 
 Popover uses normal Tab and closes on outside press, on Escape with focus inside

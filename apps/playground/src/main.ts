@@ -370,8 +370,8 @@ function applySettings() {
   document.documentElement.dataset.hwDensity = state.density;
   document.documentElement.style.colorScheme = state.mode;
   const custom = state.mode === 'dark'
-    ? {primary:'#A4BCFD', 'primary-hover':'#B2CCFF', 'primary-active':'#C7D7FE', 'on-primary':'#101828', 'primary-subtle':'#1D2939', 'primary-text':'#B2CCFF'}
-    : {primary:'#293B8F', 'primary-hover':'#1D2C70', 'primary-active':'#18245C', 'on-primary':'#FFFFFF', 'primary-subtle':'#DADFF7', 'primary-text':'#293B8F'};
+    ? {primary:'#A4BCFD', 'primary-hover':'#B2CCFF', 'primary-active':'#C7D7FE', 'on-primary':'#101828', 'primary-subtle':'#1D2939', 'primary-subtle-hover':'#293B52', 'primary-text':'#B2CCFF'}
+    : {primary:'#293B8F', 'primary-hover':'#1D2C70', 'primary-active':'#18245C', 'on-primary':'#FFFFFF', 'primary-subtle':'#DADFF7', 'primary-subtle-hover':'#C3CBF1', 'primary-text':'#293B8F'};
   for (const [key, value] of Object.entries(custom)) {
     if (state.theme === 'custom') document.documentElement.style.setProperty('--hw-color-' + key, value);
     else document.documentElement.style.removeProperty('--hw-color-' + key);
@@ -716,6 +716,7 @@ app.addEventListener("click", async (event) => {
         "primary",
         "primary-hover",
         "primary-subtle",
+        "primary-subtle-hover",
         "text",
         "canvas",
         "surface",

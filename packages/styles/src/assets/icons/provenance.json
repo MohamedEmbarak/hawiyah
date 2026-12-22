@@ -730,6 +730,12 @@
       "change": "Geometry unchanged; fixed width/height and stroke color removed, and the Platforms Code text colors set in an embedded style for native select backgrounds."
     },
     {
+      "file": "../select-down-disabled.svg",
+      "derivedFrom": "arrow-down-01",
+      "upstreamUrl": "https://raw.githubusercontent.com/hugeicons/hugeicons/35c0b0b6ca286617b581e3383e5cbe2232ddb7d6/icons/arrow-down-01.svg",
+      "change": "Geometry unchanged; fixed width/height removed, and the stroke set to the Platforms Code color of disabled text for the native background of an unavailable select."
+    },
+    {
       "file": "../select-up.svg",
       "derivedFrom": "arrow-up-01",
       "upstreamUrl": "https://raw.githubusercontent.com/hugeicons/hugeicons/35c0b0b6ca286617b581e3383e5cbe2232ddb7d6/icons/arrow-up-01.svg",

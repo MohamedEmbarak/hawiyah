@@ -66,6 +66,10 @@ visibility. Forced colors preserve the display silhouette and fractional fill,
 while existing input focus/selection outlines remain visible. Reduced motion
 removes color/fill transitions. No official DGA certification is claimed.
 
+Changed on 2026-12-22: the stars of a disabled rating are gray, the selected stars of a
+read-only one keep their color on `--hw-color-surface-hover`, and the stars of an invalid
+one have a red edge.
+
 ## Validation
 
 Twenty-six focused helper, adapter, form, reset and SSR checks pass, including

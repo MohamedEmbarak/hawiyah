@@ -20,12 +20,13 @@ async function featuredGeometry(root: Locator) {
 async function iconGeometry(root: Locator, density = 'comfortable') {
   await root.evaluate((el, density) => el.setAttribute('data-hw-density', density), density);
   const buttons = root.locator('.hw-icon-button'); await expect(buttons).toHaveCount(7);
-  const heights = density === 'compact' ? [24,32,32,40,32,32,32] : density === 'mobile' ? [32,40,40,44,40,40,40] : [32,40,40,40,40,40,40];
+  const heights = density === 'compact' ? [24,32,32,40,32,32,32] : [32,40,40,44,40,40,40];
   for (let i = 0; i < 7; i++) {
     const button = buttons.nth(i), glyph = button.locator('.hw-icon,svg').first();
     const b = (await button.boundingBox())!, g = (await glyph.boundingBox())!;
     expect(b.width).toBe(heights[i]); expect(b.height).toBe(heights[i]);
-    expect(g.width).toBe(i === 0 ? 16 : 20); expect(g.height).toBe(i === 0 ? 16 : 20);
+    // The icon of the busy button is a ring that turns: its own size is measured, not the box of a rotated square.
+    for (const side of ['width','height']) await expect(glyph).toHaveCSS(side, i === 0 ? '16px' : '20px');
     expect(Math.abs(b.x+b.width/2-g.x-g.width/2)).toBeLessThan(1);
     expect(Math.abs(b.y+b.height/2-g.y-g.height/2)).toBeLessThan(1);
   }
@@ -36,8 +37,10 @@ async function iconGeometry(root: Locator, density = 'comfortable') {
 }
 async function stateChecks(root: Locator) {
   const buttons = root.locator('.hw-icon-button');
-  const selected = buttons.nth(4); await selected.evaluate(async el => {await Promise.all(el.getAnimations().map(animation=>animation.finished.catch(()=>{})));}); const colors = await selected.evaluate(el => ({background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color}));
-  await selected.hover(); await expect(selected).toHaveCSS('background-color',colors.background); await expect(selected).toHaveCSS('color',colors.color);
+  // A pressed button has the edge of a chosen control, and a deeper tint of its own under the pointer.
+  const selected = buttons.nth(4), token = (name: string) => selected.evaluate((el, name) => {const probe=document.createElement('i');probe.style.color=`var(--hw-color-${name})`;el.append(probe);const {color}=getComputedStyle(probe);probe.remove();return color;}, name);
+  await expect(selected).toHaveCSS('border-top-color',await token('primary')); await expect(selected).toHaveCSS('background-color',await token('primary-subtle'));
+  await selected.hover(); await expect(selected).toHaveCSS('background-color',await token('primary-subtle-hover')); await root.page().mouse.move(0,0);
   await buttons.first().press('Tab'); await buttons.first().focus(); await expect(buttons.first()).toHaveCSS('outline-style','solid');
   await root.evaluate(el => el.style.setProperty('--hw-icon-size','18px')); await expect(buttons.first().locator('.hw-icon,svg').first()).toHaveCSS('width','18px');
   await root.evaluate(el => el.style.removeProperty('--hw-icon-size'));

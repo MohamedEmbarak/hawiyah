@@ -129,6 +129,25 @@ respect hidden/disabled/invalid states, and be checked in Arabic/English,
 RTL/LTR, light/dark, both densities, keyboard and forced-colors modes. The reset
 stays a separate opt-in entry point.
 
+### States of the controls
+
+A state looks the same in every control, in both modes and in the three themes:
+
+| State | Look | Set by |
+| --- | --- | --- |
+| Under the pointer | A fill in `--hw-color-surface-hover`, or in `--hw-color-primary-subtle-hover` where the fill at rest is `--hw-color-primary-subtle`. | `:hover` |
+| Focused | A ring of `--hw-focus-width` (2px) that stands `--hw-focus-offset` (2px) away from the control. Where controls are joined, as in a toggle group, it lies inside the edge. A text field that can be edited shows a line at its bottom edge instead in the DGA theme. | `:focus-visible` |
+| Unavailable | Text in `--hw-color-on-disabled`, the label of a choice too, and an edge in `--hw-color-border`. No opacity, and no box around a variant that has none, such as `ghost`. | `disabled`; `aria-disabled="true"` on a button |
+| Read-only | Text at full strength, the edge of an active field and a fill in `--hw-color-surface-hover`. Nothing answers the pointer. | `readonly` on a field or a choice, `aria-readonly="true"` on a slider, `data-hw-readonly="true"` on a toggle group or a rating |
+| Invalid | An edge in `--hw-color-danger`, which is dashed in forced colors. | `aria-invalid="true"` on the control, or on the `fieldset` of a group |
+| Busy | The colors of the button at rest and a turning ring, which stands still under reduced motion. The ring takes the place of the first icon, so nothing moves; without an icon it follows the text. | `aria-busy="true"` on a button |
+
+A control in a `fieldset` has no frame of the browser, and its `legend` stands above
+the controls as the label of a field does. An autofilled field keeps the fill, the text
+color and the line of the library. An attached button group without `data-orientation`
+stands as one column below 36rem when a button in it has text;
+`data-orientation="horizontal"` keeps the row.
+
 ## Opt-in fonts
 
 `fonts.css` loads IBM Plex Sans Arabic (400, 500, 600, 700) and IBM Plex Mono
@@ -205,6 +224,7 @@ Only `arrow-left-01`, `arrow-right-01`, `arrow-left-02`, `arrow-right-02` and
 The CSS alpha mask uses `currentColor` and defaults to
 `1.5rem` (24px at the usual root size). Set the scoped `--hw-icon-size` variable
 to change rendered size; icon size does not establish an accessible touch target.
+An icon beside the text of a button is 20px, and 16px in a small button.
 Provide a visible label or an accessible name on the containing control; these
 decorative spans must remain `aria-hidden="true"`.
 

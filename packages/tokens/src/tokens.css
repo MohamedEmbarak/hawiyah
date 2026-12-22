@@ -93,8 +93,8 @@
   --hw-content-max: 80rem;
   --hw-content-gutter: 2rem;
   --hw-content-gutter-mobile: 1rem;
-  --hw-focus-width: 3px;
-  --hw-focus-offset: 3px;
+  --hw-focus-width: 2px;
+  --hw-focus-offset: 2px;
   --hw-z-sticky: 10;
   --hw-z-popover: 30;
   --hw-z-tooltip: 40;
@@ -116,6 +116,7 @@
   --hw-palette-light-surface: #FFFFFF;
   --hw-palette-light-surface-raised: #FFFFFF;
   --hw-palette-light-surface-muted: #F3F4F6;
+  --hw-palette-light-surface-hover: #F3F4F6;
   --hw-palette-light-text: #161616;
   --hw-palette-light-text-muted: #384250;
   --hw-palette-light-text-subtle: #4D5761;
@@ -126,6 +127,7 @@
   --hw-palette-light-primary-active: #14573a;
   --hw-palette-light-on-primary: #FFFFFF;
   --hw-palette-light-primary-subtle: #F3FCF6;
+  --hw-palette-light-primary-subtle-hover: #DFF6E7;
   --hw-palette-light-primary-text: #1B8354;
   --hw-palette-light-focus: #161616;
   --hw-palette-light-success: #067647;
@@ -230,6 +232,7 @@
   --hw-palette-dark-surface: #1F2A37;
   --hw-palette-dark-surface-raised: #1F2A37;
   --hw-palette-dark-surface-muted: #1F2A37;
+  --hw-palette-dark-surface-hover: #384250;
   --hw-palette-dark-text: #FFFFFF;
   --hw-palette-dark-text-muted: #F3F4F6;
   --hw-palette-dark-text-subtle: #E5E7EB;
@@ -240,6 +243,7 @@
   --hw-palette-dark-primary-active: #14573a;
   --hw-palette-dark-on-primary: #FFFFFF;
   --hw-palette-dark-primary-subtle: #1B83541A;
+  --hw-palette-dark-primary-subtle-hover: #104631;
   --hw-palette-dark-primary-text: #54C08A;
   --hw-palette-dark-focus: #FFFFFF;
   --hw-palette-dark-success: #47CD89;
@@ -271,7 +275,7 @@
   --hw-palette-dark-focus-contrast: #ffffff;
   --hw-palette-dark-card-border: #d2d6db;
   --hw-palette-dark-action-default: #0c111b;
-  --hw-palette-dark-action-default-hover: #1f2a37;
+  --hw-palette-dark-action-default-hover: #384250;
   --hw-palette-dark-action-default-active: #4d5761;
   --hw-palette-dark-on-action-default: #ffffff;
   --hw-palette-dark-action-secondary: #384250;
@@ -344,6 +348,7 @@
   --hw-color-surface: var(--hw-palette-light-surface);
   --hw-color-surface-raised: var(--hw-palette-light-surface-raised);
   --hw-color-surface-muted: var(--hw-palette-light-surface-muted);
+  --hw-color-surface-hover: var(--hw-palette-light-surface-hover);
   --hw-color-text: var(--hw-palette-light-text);
   --hw-color-text-muted: var(--hw-palette-light-text-muted);
   --hw-color-text-subtle: var(--hw-palette-light-text-subtle);
@@ -354,6 +359,7 @@
   --hw-color-primary-active: var(--hw-palette-light-primary-active);
   --hw-color-on-primary: var(--hw-palette-light-on-primary);
   --hw-color-primary-subtle: var(--hw-palette-light-primary-subtle);
+  --hw-color-primary-subtle-hover: var(--hw-palette-light-primary-subtle-hover);
   --hw-color-primary-text: var(--hw-palette-light-primary-text);
   --hw-color-focus: var(--hw-palette-light-focus);
   --hw-color-success: var(--hw-palette-light-success);
@@ -469,7 +475,7 @@
   --hw-color-code-function: var(--hw-color-text);
   --hw-control-height: 2.5rem;
   --hw-control-height-sm: 2rem;
-  --hw-control-height-lg: 2.5rem;
+  --hw-control-height-lg: 2.75rem;
   --hw-control-padding-inline: 1rem;
   --hw-control-field-min-height: 0px;
   --hw-density-gap: 1rem;
@@ -574,8 +580,8 @@
   --hw-content-max: 78rem;
   --hw-content-gutter: 1.5rem;
   --hw-content-gutter-mobile: 1rem;
-  --hw-focus-width: 3px;
-  --hw-focus-offset: 3px;
+  --hw-focus-width: 2px;
+  --hw-focus-offset: 2px;
   --hw-z-sticky: 10;
   --hw-z-popover: 30;
   --hw-z-tooltip: 40;
@@ -597,6 +603,7 @@
   --hw-palette-light-surface: #ffffff;
   --hw-palette-light-surface-raised: #ffffff;
   --hw-palette-light-surface-muted: #f0f1eb;
+  --hw-palette-light-surface-hover: #f0f1eb;
   --hw-palette-light-text: #142d30;
   --hw-palette-light-text-muted: #4c6264;
   --hw-palette-light-text-subtle: #5c7071;
@@ -607,6 +614,7 @@
   --hw-palette-light-primary-active: #004740;
   --hw-palette-light-on-primary: #ffffff;
   --hw-palette-light-primary-subtle: #c8e7dd;
+  --hw-palette-light-primary-subtle-hover: #a2e0d5;
   --hw-palette-light-primary-text: #005b56;
   --hw-palette-light-focus: #156bcd;
   --hw-palette-light-success: #176447;
@@ -638,7 +646,7 @@
   --hw-palette-light-focus-contrast: #156bcd;
   --hw-palette-light-card-border: #758e8c;
   --hw-palette-light-action-default: #142d30;
-  --hw-palette-light-action-default-hover: #142d30;
+  --hw-palette-light-action-default-hover: #283c3c;
   --hw-palette-light-action-default-active: #142d30;
   --hw-palette-light-on-action-default: #ffffff;
   --hw-palette-light-action-secondary: #ffffff;
@@ -711,6 +719,7 @@
   --hw-palette-dark-surface: #172728;
   --hw-palette-dark-surface-raised: #213334;
   --hw-palette-dark-surface-muted: #283c3c;
+  --hw-palette-dark-surface-hover: #283c3c;
   --hw-palette-dark-text: #eef6f1;
   --hw-palette-dark-text-muted: #b9cdca;
   --hw-palette-dark-text-subtle: #9cb5b2;
@@ -721,6 +730,7 @@
   --hw-palette-dark-primary-active: #b9ede2;
   --hw-palette-dark-on-primary: #073a35;
   --hw-palette-dark-primary-subtle: #1a4540;
+  --hw-palette-dark-primary-subtle-hover: #005650;
   --hw-palette-dark-primary-text: #a2e0d5;
   --hw-palette-dark-focus: #8abfff;
   --hw-palette-dark-success: #93dfae;
@@ -752,7 +762,7 @@
   --hw-palette-dark-focus-contrast: #8abfff;
   --hw-palette-dark-card-border: #748f8b;
   --hw-palette-dark-action-default: #e8f4ed;
-  --hw-palette-dark-action-default-hover: #e8f4ed;
+  --hw-palette-dark-action-default-hover: #c8e7dd;
   --hw-palette-dark-action-default-active: #e8f4ed;
   --hw-palette-dark-on-action-default: #142d30;
   --hw-palette-dark-action-secondary: #172728;
@@ -916,8 +926,8 @@
   --hw-content-max: 80rem;
   --hw-content-gutter: 2rem;
   --hw-content-gutter-mobile: 1rem;
-  --hw-focus-width: 3px;
-  --hw-focus-offset: 3px;
+  --hw-focus-width: 2px;
+  --hw-focus-offset: 2px;
   --hw-z-sticky: 10;
   --hw-z-popover: 30;
   --hw-z-tooltip: 40;
@@ -939,6 +949,7 @@
   --hw-palette-light-surface: #FFFFFF;
   --hw-palette-light-surface-raised: #FFFFFF;
   --hw-palette-light-surface-muted: #F3F4F6;
+  --hw-palette-light-surface-hover: #F3F4F6;
   --hw-palette-light-text: #161616;
   --hw-palette-light-text-muted: #384250;
   --hw-palette-light-text-subtle: #4D5761;
@@ -949,6 +960,7 @@
   --hw-palette-light-primary-active: #14573a;
   --hw-palette-light-on-primary: #FFFFFF;
   --hw-palette-light-primary-subtle: #F3FCF6;
+  --hw-palette-light-primary-subtle-hover: #DFF6E7;
   --hw-palette-light-primary-text: #1B8354;
   --hw-palette-light-focus: #161616;
   --hw-palette-light-success: #067647;
@@ -1053,6 +1065,7 @@
   --hw-palette-dark-surface: #1F2A37;
   --hw-palette-dark-surface-raised: #1F2A37;
   --hw-palette-dark-surface-muted: #1F2A37;
+  --hw-palette-dark-surface-hover: #384250;
   --hw-palette-dark-text: #FFFFFF;
   --hw-palette-dark-text-muted: #F3F4F6;
   --hw-palette-dark-text-subtle: #E5E7EB;
@@ -1063,6 +1076,7 @@
   --hw-palette-dark-primary-active: #14573a;
   --hw-palette-dark-on-primary: #FFFFFF;
   --hw-palette-dark-primary-subtle: #1B83541A;
+  --hw-palette-dark-primary-subtle-hover: #104631;
   --hw-palette-dark-primary-text: #54C08A;
   --hw-palette-dark-focus: #FFFFFF;
   --hw-palette-dark-success: #47CD89;
@@ -1094,7 +1108,7 @@
   --hw-palette-dark-focus-contrast: #ffffff;
   --hw-palette-dark-card-border: #d2d6db;
   --hw-palette-dark-action-default: #0c111b;
-  --hw-palette-dark-action-default-hover: #1f2a37;
+  --hw-palette-dark-action-default-hover: #384250;
   --hw-palette-dark-action-default-active: #4d5761;
   --hw-palette-dark-on-action-default: #ffffff;
   --hw-palette-dark-action-secondary: #384250;
@@ -1171,6 +1185,7 @@
   --hw-color-surface: var(--hw-palette-light-surface);
   --hw-color-surface-raised: var(--hw-palette-light-surface-raised);
   --hw-color-surface-muted: var(--hw-palette-light-surface-muted);
+  --hw-color-surface-hover: var(--hw-palette-light-surface-hover);
   --hw-color-text: var(--hw-palette-light-text);
   --hw-color-text-muted: var(--hw-palette-light-text-muted);
   --hw-color-text-subtle: var(--hw-palette-light-text-subtle);
@@ -1181,6 +1196,7 @@
   --hw-color-primary-active: var(--hw-palette-light-primary-active);
   --hw-color-on-primary: var(--hw-palette-light-on-primary);
   --hw-color-primary-subtle: var(--hw-palette-light-primary-subtle);
+  --hw-color-primary-subtle-hover: var(--hw-palette-light-primary-subtle-hover);
   --hw-color-primary-text: var(--hw-palette-light-primary-text);
   --hw-color-focus: var(--hw-palette-light-focus);
   --hw-color-success: var(--hw-palette-light-success);
@@ -1302,6 +1318,7 @@
   --hw-color-surface: var(--hw-palette-dark-surface);
   --hw-color-surface-raised: var(--hw-palette-dark-surface-raised);
   --hw-color-surface-muted: var(--hw-palette-dark-surface-muted);
+  --hw-color-surface-hover: var(--hw-palette-dark-surface-hover);
   --hw-color-text: var(--hw-palette-dark-text);
   --hw-color-text-muted: var(--hw-palette-dark-text-muted);
   --hw-color-text-subtle: var(--hw-palette-dark-text-subtle);
@@ -1312,6 +1329,7 @@
   --hw-color-primary-active: var(--hw-palette-dark-primary-active);
   --hw-color-on-primary: var(--hw-palette-dark-on-primary);
   --hw-color-primary-subtle: var(--hw-palette-dark-primary-subtle);
+  --hw-color-primary-subtle-hover: var(--hw-palette-dark-primary-subtle-hover);
   --hw-color-primary-text: var(--hw-palette-dark-primary-text);
   --hw-color-focus: var(--hw-palette-dark-focus);
   --hw-color-success: var(--hw-palette-dark-success);
@@ -1433,6 +1451,7 @@
     --hw-color-surface: light-dark(var(--hw-palette-light-surface), var(--hw-palette-dark-surface));
     --hw-color-surface-raised: light-dark(var(--hw-palette-light-surface-raised), var(--hw-palette-dark-surface-raised));
     --hw-color-surface-muted: light-dark(var(--hw-palette-light-surface-muted), var(--hw-palette-dark-surface-muted));
+    --hw-color-surface-hover: light-dark(var(--hw-palette-light-surface-hover), var(--hw-palette-dark-surface-hover));
     --hw-color-text: light-dark(var(--hw-palette-light-text), var(--hw-palette-dark-text));
     --hw-color-text-muted: light-dark(var(--hw-palette-light-text-muted), var(--hw-palette-dark-text-muted));
     --hw-color-text-subtle: light-dark(var(--hw-palette-light-text-subtle), var(--hw-palette-dark-text-subtle));
@@ -1443,6 +1462,7 @@
     --hw-color-primary-active: light-dark(var(--hw-palette-light-primary-active), var(--hw-palette-dark-primary-active));
     --hw-color-on-primary: light-dark(var(--hw-palette-light-on-primary), var(--hw-palette-dark-on-primary));
     --hw-color-primary-subtle: light-dark(var(--hw-palette-light-primary-subtle), var(--hw-palette-dark-primary-subtle));
+    --hw-color-primary-subtle-hover: light-dark(var(--hw-palette-light-primary-subtle-hover), var(--hw-palette-dark-primary-subtle-hover));
     --hw-color-primary-text: light-dark(var(--hw-palette-light-primary-text), var(--hw-palette-dark-primary-text));
     --hw-color-focus: light-dark(var(--hw-palette-light-focus), var(--hw-palette-dark-focus));
     --hw-color-success: light-dark(var(--hw-palette-light-success), var(--hw-palette-dark-success));
@@ -1562,7 +1582,7 @@
 :where([data-hw-density="comfortable"]) {
   --hw-control-height: 2.5rem;
   --hw-control-height-sm: 2rem;
-  --hw-control-height-lg: 2.5rem;
+  --hw-control-height-lg: 2.75rem;
   --hw-control-padding-inline: 1rem;
   --hw-control-field-min-height: 0px;
   --hw-density-gap: 1rem;

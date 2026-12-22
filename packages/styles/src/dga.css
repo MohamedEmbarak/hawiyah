@@ -62,7 +62,7 @@
 
 /* Button symbols form 2:5126 / 2:5246 / 2:5366: 40/32/24px,
    padding 16/12/8px, gap4, radius4. Public comfortable sizes map to
-   40/32/40; compact maps to32/24/40. Density tokens own the heights. */
+   40/32/44; compact maps to32/24/40. Density tokens own the heights. */
 .hw-button {
   gap: var(--hw-profile-button-gap, var(--hw-space-2));
   padding-block: var(--hw-profile-button-padding-block, var(--hw-space-2));
@@ -79,7 +79,8 @@
 .hw-button { --hw-button-control-height: var(--hw-control-height); }
 .hw-button[data-size='sm'] { --hw-button-control-height: var(--hw-control-height-sm); }
 .hw-button[data-size='lg'] { --hw-button-control-height: var(--hw-control-height-lg); }
-.hw-button:is(:not([data-size]), [data-size]) { padding-block: clamp(0px, calc((var(--hw-button-control-height) - 1em * var(--hw-profile-button-leading, var(--hw-leading-heading)) - 2px) / 2), var(--hw-profile-button-padding-block, var(--hw-space-2))); }
+/* The space above and below one line stays when the label wraps, so its lines do not touch the edges. */
+.hw-button:is(:not([data-size]), [data-size]) { padding-block: clamp(0px, calc((var(--hw-button-control-height) - 1em * var(--hw-profile-button-leading, var(--hw-leading-heading)) - 2px) / 2), var(--hw-space-2)); }
 .hw-button[data-icon-only], .hw-button.hw-icon-button { padding-inline: 0; }
 .hw-button[data-variant='danger'] {
   --hw-button-bg: var(--hw-color-danger-background, var(--hw-color-danger));
@@ -100,7 +101,7 @@
    Nonempty valid values use green, including prefilled values; user-invalid
    or explicit application errors use danger. Blur hides the active underline.
    It is the DGA focus indicator, without a duplicate
-   outer ring. Read-only fields keep a single inset keyboard indicator.
+   outer ring. Read-only fields have the ring instead of the underline.
    NIC global.css 2431–2648 supersedes the earlier Figma input timing:
    500ms ease, pressed line50%, padding16 and no focus shadow. Original
    Figma measurements remain recorded in dga-foundations.json. */
@@ -132,18 +133,18 @@
   padding-inline: var(--hw-profile-field-padding-start, var(--hw-space-4)) var(--hw-profile-field-padding-end, var(--hw-space-4));
   font-size: var(--hw-profile-field-font-lg, var(--hw-text-lg));
 }
-/* One focus treatment: DGA's active underline, or an inset legacy border.
-   Read-only fields have no active underline, so retain an inset focus cue. */
+/* One focus treatment: DGA's active underline, or the ring of the other controls. Read-only fields have no active
+   underline, so they show the ring in every theme. It keeps its distance, so the edge of an error stays in view. */
 :is(.hw-input, .hw-textarea, .hw-select):focus-visible {
-  outline: var(--hw-dga-on, 2px solid var(--hw-color-focus)) var(--hw-dga-off, none);
-  outline-offset: -2px;
+  outline: var(--hw-dga-on, var(--hw-focus-width) solid var(--hw-color-focus)) var(--hw-dga-off, none);
+  outline-offset: var(--hw-focus-offset);
 }
-:is(.hw-input, .hw-textarea)[readonly]:focus-visible {
-  outline: 2px solid var(--hw-color-focus);
-}
-:is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled'] { background-color: var(--hw-color-surface-muted); background-image: linear-gradient(var(--hw-color-field-active), var(--hw-color-field-active)) var(--_hw-select-image,); background-repeat: no-repeat; background-position: center bottom var(--_hw-select-position,); background-size: 0% 2px var(--_hw-select-size,); }
+:is(.hw-input, .hw-textarea)[readonly]:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus); }
+/* A field joined with an addon or a button has its ring inside the edge. */
+.hw-input-group > :is(.hw-input, .hw-select):focus-visible { outline-offset: calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
+:is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled'] { background-color: var(--hw-color-surface-hover); background-image: linear-gradient(var(--hw-color-field-active), var(--hw-color-field-active)) var(--_hw-select-image,); background-repeat: no-repeat; background-position: center bottom var(--_hw-select-position,); background-size: 0% 2px var(--_hw-select-size,); }
 :is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled']:focus:not(:disabled, [readonly]) { background-size: var(--hw-profile-field-focus-line, 0% 2px) var(--_hw-select-size,); }
-:is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled']:active:not(:disabled, [readonly]) { background-size: var(--hw-profile-field-pressed-line, 0% 2px) var(--_hw-select-size,); background-color: var(--hw-dga-on, var(--hw-color-field-background)) var(--hw-dga-off, var(--hw-color-surface-muted)); }
+:is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled']:active:not(:disabled, [readonly]) { background-size: var(--hw-profile-field-pressed-line, 0% 2px) var(--_hw-select-size,); background-color: var(--hw-dga-on, var(--hw-color-field-background)) var(--hw-dga-off, var(--hw-color-surface-hover)); }
 :is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled']:focus-visible { border-color: var(--hw-dga-on, var(--hw-color-border-strong)) var(--hw-dga-off, var(--hw-color-field-active)); }
 /* Presence is adapter-owned; validity stays native. Empty optional fields must
    not imply success. Explicit application errors take precedence below. */
@@ -163,16 +164,21 @@
   :is(.hw-input, .hw-textarea, .hw-select):user-invalid:is(:hover, :focus, :active) { border-color: var(--hw-color-danger); }
 }
 :is(.hw-input, .hw-textarea, .hw-select):disabled,
-:is(.hw-input, .hw-textarea)[readonly] { background-size: 0% 2px; box-shadow: none; }
-:is(.hw-input, .hw-textarea, .hw-select):disabled { border-color: var(--hw-color-border); background-color: var(--hw-dga-on, var(--hw-color-disabled)) var(--hw-dga-off, transparent); }
-:is(.hw-input, .hw-textarea)[readonly] { background-color: var(--hw-dga-on, var(--hw-color-surface-muted)) var(--hw-dga-off, transparent); }
+:is(.hw-input, .hw-textarea)[readonly] { background-size: 0% 2px var(--_hw-select-size,); box-shadow: none; }
+/* Unavailable: a quiet edge and quiet text. The browser would fade a select once more. */
+:is(.hw-input, .hw-textarea, .hw-select):disabled { border-color: var(--hw-color-border); background-color: var(--hw-dga-on, var(--hw-color-disabled)) var(--hw-dga-off, transparent); opacity: 1; }
+:is(.hw-input, .hw-textarea):disabled::placeholder { color: var(--hw-color-on-disabled); }
+/* Read-only: the edge and the text of an editable field on a muted fill. The placeholder is darker on that fill. */
+:is(.hw-input, .hw-textarea)[readonly] { background-color: var(--hw-color-surface-hover); }
+:is(.hw-input, .hw-textarea)[data-variant='filled'][readonly]:where(:not([aria-invalid='true'])) { border-color: var(--hw-color-border-strong); }
+:is(.hw-input, .hw-textarea):is([readonly], [data-variant='filled']):not(:disabled)::placeholder { color: var(--hw-color-text-subtle); }
 /* Textarea form5:47724:96px high, padding12/16. User resizing remains native. */
 .hw-textarea { min-block-size: var(--hw-profile-textarea-height, 7.5rem); padding: var(--hw-profile-textarea-padding, var(--hw-space-2) var(--hw-space-3)); }
 /* Fit the requested density without clipping translated or zoomed text. */
 :is(.hw-input, .hw-select) { --hw-field-height: max(var(--hw-control-height), var(--hw-control-field-min-height, 0px)); }
 :is(.hw-input, .hw-select)[data-size='sm'] { --hw-field-height: max(var(--hw-control-height-sm), var(--hw-control-field-min-height, 0px)); }
 :is(.hw-input, .hw-select)[data-size='lg'] { --hw-field-height: max(var(--hw-control-height-lg), var(--hw-control-field-min-height, 0px)); }
-:is(.hw-input, .hw-select):is(:not([data-size]), [data-size]) { min-block-size: var(--hw-field-height); padding-block: clamp(0px, calc((var(--hw-field-height) - 1em * var(--hw-profile-field-leading, var(--hw-leading-normal)) - 2px) / 2), var(--hw-profile-field-padding-block, var(--hw-space-2))); }
+:is(.hw-input, .hw-select):is(:not([data-size]), [data-size]) { min-block-size: var(--hw-field-height); --_hw-field-padding: clamp(0px, calc((var(--hw-field-height) - 1em * var(--hw-profile-field-leading, var(--hw-leading-normal)) - 2px) / 2), var(--hw-profile-field-padding-block, var(--hw-space-2))); padding-block: var(--_hw-field-padding); }
 :is(.hw-input, .hw-select)[data-size='sm'] { line-height: max(1em, min(calc(1em * var(--hw-profile-field-leading, var(--hw-leading-normal))), calc(var(--hw-field-height) - 2px))); }
 .hw-label { font-size: var(--hw-profile-label-font, var(--hw-text-sm)); }
 .hw-label, .hw-hint, .hw-error { line-height: var(--hw-profile-label-leading, var(--hw-leading-normal)); }
@@ -305,7 +311,7 @@
 }
 @media (forced-colors: active) {
   :is(.hw-input, .hw-textarea, .hw-select) { border-color: ButtonText; background-image: none; }
-  :is(.hw-input, .hw-textarea, .hw-select):focus { border-color: Highlight; box-shadow: none; outline: 2px solid Highlight; outline-offset: -2px; }
+  :is(.hw-input, .hw-textarea, .hw-select):focus { border-color: Highlight; box-shadow: none; outline: var(--hw-focus-width) solid Highlight; outline-offset: var(--hw-focus-offset); }
   :is(.hw-input, .hw-textarea, .hw-select)[aria-invalid='true'] { border-style: dashed; }
   :is(.hw-input, .hw-textarea, .hw-select):disabled { border-color: GrayText; color: GrayText; }
   .hw-portal-footer { border-block-start: 1px solid CanvasText; }

@@ -21,6 +21,12 @@ application errors are red. An explicit error wins over native validity.
 Blurring hides the line. Read-only and forced-colors fields retain visible
 keyboard focus. Reduced motion disables the underline transition.
 
+Changed on 2026-12-22: a read-only field keeps the strong border and readable text on
+`--hw-color-surface-hover`, does not answer to the pointer, and has a 2px ring 2px away
+from it (inside its edge in a joined group); a disabled field has `--hw-color-border` and
+`--hw-color-on-disabled` without an opacity; an addon takes the edge of its field in every
+state; and a value filled in by the browser keeps the colors of the field and its line.
+
 ## Composition
 
 Place the label and hint outside the joined group; keep native text/select

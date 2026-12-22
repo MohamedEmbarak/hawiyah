@@ -20,10 +20,7 @@
 .hw-choice-list { display: grid; justify-items: start; gap: var(--hw-space-2); min-inline-size: 0; }
 [data-orientation='horizontal'] > .hw-choice-list { display: flex; flex-wrap: wrap; align-items: start; gap: var(--hw-space-2) var(--hw-space-6); }
 .hw-choice-list > .hw-choice { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
-.hw-choice-list > .hw-choice:has(> :disabled) { color: var(--hw-color-text-muted); cursor: not-allowed; }
-.hw-choice-list > .hw-choice:has(> [aria-disabled='true']) { cursor: default; }
 /* The description sits under the label, and the input stays beside the first line. */
 .hw-choice-list > .hw-choice:has(> .hw-choice-description) { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); row-gap: var(--hw-space-1); align-content: center; }
 .hw-choice-description { grid-column: 2; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); line-height: var(--hw-leading-normal); }
-/* The state is also written in hw-error and in aria-invalid; the border only points at it. */
-:is(.hw-radio-group, .hw-checkbox-group)[aria-invalid='true'] :is(.hw-radio, .hw-checkbox):not(:checked, :disabled) { border-color: var(--hw-color-danger); }
+/* Disabled, read-only and error: nic-choices.css. The error is also written in hw-error and in aria-invalid. */

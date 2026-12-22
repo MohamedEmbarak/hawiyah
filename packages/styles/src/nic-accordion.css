@@ -49,7 +49,7 @@
   transition: color var(--hw-profile-accordion-surface-duration, 0ms) ease-in-out,
     background-color var(--hw-profile-accordion-surface-duration, 0ms) ease-in-out;
 }
-.hw-accordion-trigger:hover { --hw-accordion-trigger-background: var(--hw-color-surface-muted); }
+.hw-accordion-trigger:hover { --hw-accordion-trigger-background: var(--hw-color-surface-hover); }
 .hw-accordion-trigger:focus {
   background: var(--hw-dga-on, var(--hw-accordion-trigger-background)) var(--hw-dga-off, var(--hw-color-accordion-focus));
 }

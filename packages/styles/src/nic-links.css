@@ -26,9 +26,14 @@
 /* Hosts may supply their own decorative indicator using data-hw-external-icon.
    A class-less link inside .hw-prose is marked the same way (prose.css). */
 :is(.hw-link, .hw-portal-header a, :where(.hw-prose) :where(a:not([class])):not(:where(.hw-prose [class] *)))[target='_blank']:not([data-hw-external-icon='none']):not(:has([data-hw-external-icon], .hw-portal-footer-external))::after {
-  content: ''; display: inline-block; flex: none; inline-size: 1em; block-size: 1em;
-  margin-inline-start: .25em; vertical-align: -.125em;
-  background: currentColor; mask: url('./assets/icons/link-square-02.svg') center / contain no-repeat;
+  /* The no-break space joins the arrow to the last word, so the arrow never stands alone on a line. The arrow is
+     decoration, so its text alternative is empty. The colour fills the square of the mask alone: WebKit leaves the
+     rest of an inline box unmasked. */
+  content: '\00a0'; content: '\00a0' / '';
+  --_hw-arrow-side: var(--_hw-rtl-only) left;
+  flex: none; padding-inline-end: 1em;
+  background: linear-gradient(currentColor, currentColor) var(--_hw-arrow-side, right) center / 1em 1em no-repeat;
+  mask: url('./assets/icons/link-square-02.svg') var(--_hw-arrow-side, right) center / 1em 1em no-repeat;
 }
 .hw-link:is([data-variant='subtle'], [data-variant='neutral']) { --hw-link-rest: var(--hw-color-link-neutral); --hw-link-hover: var(--hw-color-link-neutral-hover); --hw-link-active: var(--hw-color-link-neutral-active); --hw-link-visited: var(--hw-color-link-neutral); color: var(--hw-link-rest); text-decoration: none; }
 .hw-link:visited { color: var(--hw-link-visited); }
@@ -37,6 +42,8 @@
 .hw-link:active { color: var(--hw-link-active); }
 .hw-link:is(.hw-link-icon, [data-variant='standalone']):is(:hover, :active) { text-decoration: none; }
 .hw-link[aria-disabled='true'], .hw-link[aria-disabled='true']:is(:hover, :active, :visited) { color: var(--hw-color-on-disabled); text-decoration: underline; cursor: not-allowed; }
+/* A variant without an underline has none when it is unavailable either. */
+.hw-link[data-variant]:not([data-variant='default'])[aria-disabled='true'] { text-decoration: none; }
 .hw-breadcrumb { line-height: 1.5rem; }
 .hw-breadcrumb :is(ol, ul), .hw-breadcrumb li { gap: var(--hw-profile-breadcrumb-gap, var(--hw-space-2)); }
 .hw-breadcrumb a { color: var(--hw-color-link-neutral); transition: color var(--hw-profile-breadcrumb-duration, 0ms) ease; }
@@ -51,7 +58,7 @@
 .hw-breadcrumb li + li::before { content: var(--hw-profile-breadcrumb-separator, '/'); flex: none; inline-size: var(--hw-profile-breadcrumb-size, auto); block-size: var(--hw-profile-breadcrumb-size, auto); margin-inline: var(--hw-profile-breadcrumb-margin, 0px); border-block-start: var(--hw-profile-breadcrumb-border, 0px) solid currentColor; border-inline-end: var(--hw-profile-breadcrumb-border, 0px) solid currentColor; transform: rotate(calc(var(--_hw-inline-sign, 1) * var(--hw-profile-breadcrumb-angle, 0deg))); color: var(--hw-color-text-subtle); }
 @media (prefers-reduced-motion: reduce) { .hw-breadcrumb a { transition: none; } }
 @media (forced-colors: active) {
-  :is(.hw-link, .hw-portal-header a, :where(.hw-prose) :where(a:not([class])):not(:where(.hw-prose [class] *)))[target='_blank']::after { background: LinkText; forced-color-adjust: none; }
+  :is(.hw-link, .hw-portal-header a, :where(.hw-prose) :where(a:not([class])):not(:where(.hw-prose [class] *)))[target='_blank']::after { color: LinkText; forced-color-adjust: none; }
   .hw-link, .hw-link[data-variant] { --hw-link-rest: LinkText; --hw-link-hover: LinkText; --hw-link-active: LinkText; --hw-link-visited: VisitedText; color: LinkText; }
   .hw-breadcrumb a { color: LinkText; }
   .hw-link:visited { color: VisitedText; }

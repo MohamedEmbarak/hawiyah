@@ -52,6 +52,7 @@ explicit dark fallbacks but do not support every nested combination. Internal
   --hw-color-primary-hover: #12458b;
   --hw-color-primary-active: #103c78;
   --hw-color-primary-subtle: #eaf2ff;
+  --hw-color-primary-subtle-hover: #d6e5ff;
   --hw-color-primary-text: #134585;
   --hw-color-on-primary: #fff;
 }
@@ -71,6 +72,13 @@ ordinary attribute selectors can override them without `!important`.
 | `control`, `density` | Control heights, inline padding, layout gap and table cell density |
 | `duration`, `ease` | Motion timing; component CSS respects reduced motion |
 | `focus`, `z`, `content` | Focus ring, stacking levels and content width |
+
+`--hw-color-surface-hover` is the fill of a control or a row under the pointer and of a
+read-only field. `--hw-color-surface-muted` equals the surface of a card in the dark DGA
+palette, so it is no hover fill. `--hw-color-primary-subtle-hover` is the same step for
+what has the fill `--hw-color-primary-subtle`; a brand that sets the one sets the other.
+The focus ring is 2px wide (`--hw-focus-width`) and stands 2px away from the control
+(`--hw-focus-offset`).
 
 ## Source and generation
 
@@ -108,8 +116,8 @@ implemented and is not a certification or complete component-parity claim.
 
 `theme: 'hawiyah'` preserves the original palette and foundation metrics. Shared
 control densities use the reference sizes in both profiles: comfortable defaults
-to 40px (`sm`:32px, `lg`:40px), compact to 32px (`sm`:24px, `lg`:40px). Existing
-`lg` is retained as an alias for the reference large size. Custom profiles inherit
+to 40px (`sm`:32px, `lg`:44px), the sizes of the mobile button set, and compact to
+32px (`sm`:24px, `lg`:40px), the sizes of the web source. Custom profiles inherit
 DGA; callers who need the old palette should explicitly select `hawiyah`.
 
 The shared light subtle-text role uses Neutral/600 so text remains readable on

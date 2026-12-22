@@ -10,6 +10,6 @@
 .hw-mobile-top-bar-actions { margin-inline-start: auto; }
 .hw-mobile-top-bar :is(a, button) { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-inline-size: 2.75rem; min-block-size: 2.75rem; white-space: normal; overflow-wrap: anywhere; }
 .hw-mobile-top-bar-back { color: inherit; text-decoration: none; border-radius: var(--hw-radius-sm); }
-.hw-mobile-top-bar-back:hover { background: var(--hw-color-surface-muted); }
+.hw-mobile-top-bar-back:hover { background: var(--hw-color-surface-hover); }
 .hw-mobile-top-bar :is(a, button):focus-visible { outline: 2px solid var(--hw-color-focus); outline-offset: -2px; }
 @media (forced-colors: active) { .hw-mobile-top-bar :is(a, button):focus-visible { outline-color: Highlight; } }

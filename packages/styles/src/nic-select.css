@@ -3,6 +3,7 @@
 :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
   --hw-profile-select-down: , url('./assets/select-down.svg');
   --hw-profile-select-up: , url('./assets/select-up.svg');
+  --hw-profile-select-disabled: , url('./assets/select-down-disabled.svg');
   --hw-profile-select-size: , 18px 18px;
   --hw-profile-select-position-ltr: , right 10px center;
   --hw-profile-select-position-rtl: , left 12px center;
@@ -19,6 +20,7 @@
 :where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
   --hw-profile-select-down: initial;
   --hw-profile-select-up: initial;
+  --hw-profile-select-disabled: initial;
   --hw-profile-select-size: initial;
   --hw-profile-select-position-ltr: initial;
   --hw-profile-select-position-rtl: initial;
@@ -42,12 +44,15 @@
     font-size: var(--hw-profile-select-font, inherit);
   }
   select.hw-select:where(:not([multiple]):is(:not([size]), [size='0'], [size='1'])):focus { --_hw-select-image: var(--hw-profile-select-up,); }
+  select.hw-select:where(:not([multiple]):is(:not([size]), [size='0'], [size='1'])):disabled { --_hw-select-image: var(--hw-profile-select-disabled,); }
 }
-.hw-field > .hw-hint { color: var(--hw-color-field-helper, var(--hw-color-text-muted)); font-size: var(--hw-profile-helper-size, var(--hw-text-sm)); }
-.hw-field > .hw-error {
+/* The groups and compositions that are no hw-field of their own take the same size and colour. */
+:is(.hw-field, .hw-date-picker, .hw-rating, .hw-range-slider, .hw-toggle-group) > .hw-hint { color: var(--hw-color-field-helper, var(--hw-color-text-muted)); font-size: var(--hw-profile-helper-size, var(--hw-text-sm)); }
+:is(.hw-field, .hw-date-picker, .hw-rating, .hw-range-slider, .hw-toggle-group) > .hw-error {
   color: var(--hw-color-field-error-text, var(--hw-color-danger));
   font-size: var(--hw-profile-error-size, var(--hw-text-sm));
-  margin-block-start: var(--hw-profile-error-offset, 0);
 }
+:is(.hw-field, .hw-date-picker, .hw-range-slider) > .hw-error { margin-block-start: var(--hw-profile-error-offset, 0); }
+.hw-multi-select > .hw-error { margin-block-start: calc(var(--hw-space-3) + var(--hw-profile-error-offset, 0px)); }
 
 .hw-label > .hw-required-marker { color: var(--hw-color-danger); }

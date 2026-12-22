@@ -53,12 +53,13 @@ describe('controls that stay focusable while unavailable',()=>{
     const arrow=declarations(carousel,`.hw-button.hw-carousel-arrow[aria-disabled='true']:focus-visible`);
     expect(arrow).toContain('opacity: 1;'); expect(token(arrow,'background')).toBe('disabled'); expect(token(arrow,'color')).toBe('on-disabled');
     const page=declarations(pagination,`.hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible`);
-    expect(page).toContain('opacity: 1;'); expect(token(page,'outline')).toBe('focus-contrast');
+    // No state of the pagination is faded, so its ring needs no opacity of its own.
+    expect(pagination).not.toMatch(/opacity:/); expect(token(page,'outline')).toBe('focus-contrast');
     // The general rule must outrank the rule that removes the outline of a disabled button.
     expect(buttons.indexOf(`.hw-button[aria-disabled='true']:focus-visible {`)).toBeGreaterThan(buttons.indexOf(`.hw-button:is(:disabled, [aria-disabled='true']) {`));
   });
   for(const mode of modes) it(`${mode.name}: the focus ring reaches 3:1 on every page surface`,()=>{
-    for(const surface of ['surface','canvas','surface-muted','surface-raised']) expect(ratio(mode.color('focus-contrast'),mode.color(surface),mode.color('surface')),surface).toBeGreaterThanOrEqual(3);
+    for(const surface of ['surface','canvas','surface-muted','surface-hover','surface-raised']) expect(ratio(mode.color('focus-contrast'),mode.color(surface),mode.color('surface')),surface).toBeGreaterThanOrEqual(3);
   });
   it('keeps system colours for unavailable arrows and their focus ring in forced colours',()=>{
     expect(forced(carousel)).toContain(`.hw-carousel-arrow:is(:disabled, [aria-disabled='true'])::before { background: GrayText; }`);
@@ -107,7 +108,7 @@ describe('tree toggle and tree indentation',()=>{
     expect(declarations(extended,`:is(.hw-tree-item, .hw-tree-view [role='treeitem'])`)).toContain('padding-inline-start: calc(var(--hw-space-2) + var(--hw-tree-depth, 0) * var(--hw-tree-indent));');
   });
   const glyph=token(toggle,'color'),hover=token(declarations(extended,'.hw-tree-toggle:hover:not(:disabled)'),'background'),selected=token(declarations(extended,`:is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-selected='true']`),'background');
-  it('names its colours with semantic tokens',()=>{expect(glyph).toBe('text-muted');expect(hover).toBe('surface-muted');expect(selected).toBe('primary-subtle');});
+  it('names its colours with semantic tokens',()=>{expect(glyph).toBe('text-muted');expect(hover).toBe('surface-hover');expect(selected).toBe('primary-subtle');});
   for(const mode of modes) it(`${mode.name}: the toggle glyph reaches 3:1 at rest, on hover and on a selected item`,()=>{
     for(const background of ['surface',hover!,selected!]) expect(ratio(mode.color(glyph!),mode.color(background),mode.color('surface')),background).toBeGreaterThanOrEqual(3);
   });

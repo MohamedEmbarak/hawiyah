@@ -113,8 +113,8 @@ export const tokens = {
     "gutter-mobile": "1rem"
   },
   "focus": {
-    "width": "3px",
-    "offset": "3px"
+    "width": "2px",
+    "offset": "2px"
   },
   "z": {
     "sticky": 10,
@@ -142,6 +142,7 @@ export const tokens = {
     "surface": "#FFFFFF",
     "surface-raised": "#FFFFFF",
     "surface-muted": "#F3F4F6",
+    "surface-hover": "#F3F4F6",
     "text": "#161616",
     "text-muted": "#384250",
     "text-subtle": "#4D5761",
@@ -152,6 +153,7 @@ export const tokens = {
     "primary-active": "#14573a",
     "on-primary": "#FFFFFF",
     "primary-subtle": "#F3FCF6",
+    "primary-subtle-hover": "#DFF6E7",
     "primary-text": "#1B8354",
     "focus": "#161616",
     "success": "#067647",
@@ -269,7 +271,7 @@ export const tokens = {
   "control": {
     "height": "2.5rem",
     "height-sm": "2rem",
-    "height-lg": "2.5rem",
+    "height-lg": "2.75rem",
     "padding-inline": "1rem",
     "field-min-height": "0px"
   },
@@ -294,6 +296,7 @@ export const themes = {
         "surface": "#ffffff",
         "surface-raised": "#ffffff",
         "surface-muted": "#f0f1eb",
+        "surface-hover": "#f0f1eb",
         "text": "#142d30",
         "text-muted": "#4c6264",
         "text-subtle": "#5c7071",
@@ -304,6 +307,7 @@ export const themes = {
         "primary-active": "#004740",
         "on-primary": "#ffffff",
         "primary-subtle": "#c8e7dd",
+        "primary-subtle-hover": "#a2e0d5",
         "primary-text": "#005b56",
         "focus": "#156bcd",
         "success": "#176447",
@@ -335,7 +339,7 @@ export const themes = {
         "focus-contrast": "#156bcd",
         "card-border": "#758e8c",
         "action-default": "#142d30",
-        "action-default-hover": "#142d30",
+        "action-default-hover": "#283c3c",
         "action-default-active": "#142d30",
         "on-action-default": "#ffffff",
         "action-secondary": "#ffffff",
@@ -425,6 +429,7 @@ export const themes = {
         "surface": "#172728",
         "surface-raised": "#213334",
         "surface-muted": "#283c3c",
+        "surface-hover": "#283c3c",
         "text": "#eef6f1",
         "text-muted": "#b9cdca",
         "text-subtle": "#9cb5b2",
@@ -435,6 +440,7 @@ export const themes = {
         "primary-active": "#b9ede2",
         "on-primary": "#073a35",
         "primary-subtle": "#1a4540",
+        "primary-subtle-hover": "#005650",
         "primary-text": "#a2e0d5",
         "focus": "#8abfff",
         "success": "#93dfae",
@@ -466,7 +472,7 @@ export const themes = {
         "focus-contrast": "#8abfff",
         "card-border": "#748f8b",
         "action-default": "#e8f4ed",
-        "action-default-hover": "#e8f4ed",
+        "action-default-hover": "#c8e7dd",
         "action-default-active": "#e8f4ed",
         "on-action-default": "#142d30",
         "action-secondary": "#172728",
@@ -558,6 +564,7 @@ export const themes = {
         "surface": "#FFFFFF",
         "surface-raised": "#FFFFFF",
         "surface-muted": "#F3F4F6",
+        "surface-hover": "#F3F4F6",
         "text": "#161616",
         "text-muted": "#384250",
         "text-subtle": "#4D5761",
@@ -568,6 +575,7 @@ export const themes = {
         "primary-active": "#14573a",
         "on-primary": "#FFFFFF",
         "primary-subtle": "#F3FCF6",
+        "primary-subtle-hover": "#DFF6E7",
         "primary-text": "#1B8354",
         "focus": "#161616",
         "success": "#067647",
@@ -689,6 +697,7 @@ export const themes = {
         "surface": "#1F2A37",
         "surface-raised": "#1F2A37",
         "surface-muted": "#1F2A37",
+        "surface-hover": "#384250",
         "text": "#FFFFFF",
         "text-muted": "#F3F4F6",
         "text-subtle": "#E5E7EB",
@@ -699,6 +708,7 @@ export const themes = {
         "primary-active": "#14573a",
         "on-primary": "#FFFFFF",
         "primary-subtle": "#1B83541A",
+        "primary-subtle-hover": "#104631",
         "primary-text": "#54C08A",
         "focus": "#FFFFFF",
         "success": "#47CD89",
@@ -730,7 +740,7 @@ export const themes = {
         "focus-contrast": "#ffffff",
         "card-border": "#d2d6db",
         "action-default": "#0c111b",
-        "action-default-hover": "#1f2a37",
+        "action-default-hover": "#384250",
         "action-default-active": "#4d5761",
         "on-action-default": "#ffffff",
         "action-secondary": "#384250",
@@ -932,8 +942,8 @@ export const themeFoundations = {
       "gutter-mobile": "1rem"
     },
     "focus": {
-      "width": "3px",
-      "offset": "3px"
+      "width": "2px",
+      "offset": "2px"
     },
     "z": {
       "sticky": 10,
@@ -1071,8 +1081,8 @@ export const themeFoundations = {
       "gutter-mobile": "1rem"
     },
     "focus": {
-      "width": "3px",
-      "offset": "3px"
+      "width": "2px",
+      "offset": "2px"
     },
     "z": {
       "sticky": 10,
@@ -1103,7 +1113,7 @@ export const densities = {
     "control": {
       "height": "2.5rem",
       "height-sm": "2rem",
-      "height-lg": "2.5rem",
+      "height-lg": "2.75rem",
       "padding-inline": "1rem",
       "field-min-height": "0px"
     },
@@ -1304,6 +1314,7 @@ export const tokenNames = {
     "surface": "--hw-color-surface",
     "surface-raised": "--hw-color-surface-raised",
     "surface-muted": "--hw-color-surface-muted",
+    "surface-hover": "--hw-color-surface-hover",
     "text": "--hw-color-text",
     "text-muted": "--hw-color-text-muted",
     "text-subtle": "--hw-color-text-subtle",
@@ -1314,6 +1325,7 @@ export const tokenNames = {
     "primary-active": "--hw-color-primary-active",
     "on-primary": "--hw-color-on-primary",
     "primary-subtle": "--hw-color-primary-subtle",
+    "primary-subtle-hover": "--hw-color-primary-subtle-hover",
     "primary-text": "--hw-color-primary-text",
     "focus": "--hw-color-focus",
     "success": "--hw-color-success",
@@ -1564,6 +1576,7 @@ export const cssVariableNames = [
   "--hw-color-surface",
   "--hw-color-surface-raised",
   "--hw-color-surface-muted",
+  "--hw-color-surface-hover",
   "--hw-color-text",
   "--hw-color-text-muted",
   "--hw-color-text-subtle",
@@ -1574,6 +1587,7 @@ export const cssVariableNames = [
   "--hw-color-primary-active",
   "--hw-color-on-primary",
   "--hw-color-primary-subtle",
+  "--hw-color-primary-subtle-hover",
   "--hw-color-primary-text",
   "--hw-color-focus",
   "--hw-color-success",
