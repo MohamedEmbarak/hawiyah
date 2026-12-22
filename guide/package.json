@@ -22,6 +22,7 @@
     "test:unit": "node scripts/build.mjs --generate-only && ng test --no-watch",
     "test:e2e": "playwright test --project=prod",
     "check:page": "node scripts/check-page.mjs",
+    "check:unreleased": "node scripts/unreleased/check.mjs",
     "test:page": "node scripts/test-page.mjs",
     "test:check-page": "GUIDE_BUILD_TESTS=1 vitest run --config vitest.scripts.config.ts",
     "serve": "node scripts/serve.mjs",

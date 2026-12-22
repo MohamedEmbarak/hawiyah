@@ -11,6 +11,7 @@ on:
       - 'packages/**'
       - 'guide/**'
       - 'docs/components/**'
+      - 'docs/unreleased/components/**'
       - '.github/workflows/guide-preview.yml'
 
 permissions:
