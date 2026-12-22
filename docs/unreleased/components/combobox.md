@@ -341,8 +341,8 @@ Table: Props of Combobox
 | `error` | `ReactNode` | `false` | — |
 | `required` | `boolean` | `false` | — |
 | `requiredMessage` | `string` | `false` | — |
-| `size` | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
-| `variant` | `'outline' \| 'filled'` | `false` | `'outline'` |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 
 `options` and the two texts `emptyMessage` and `getResultsMessage` are required, because the component contains no words of its own. Each option has a `value`, a `label` and, optionally, `disabled` and `keywords`, an array of extra search terms that filtering matches and the list never renders. `value` with `onValueChange` makes the combobox controlled: apply `onValueChange`, including its empty string when the reader edits the selection; `defaultValue` leaves it uncontrolled. `onQueryChange` receives the typed text only, never a selection, a reset or an application write. `open`, `defaultOpen` and `onOpenChange` control the list, and `onOpenChange` reports the reader's actions only. `label`, `hint` and `error` are renderable content and are placed in a surrounding field; `required` needs `requiredMessage`. `name` belongs to a hidden input that holds the selected value. The other props of a native input, including `form`, `disabled`, `readOnly` and `ref`, reach the text input. Without `label`, give the input an accessible name with `aria-label` or `aria-labelledby`.
 

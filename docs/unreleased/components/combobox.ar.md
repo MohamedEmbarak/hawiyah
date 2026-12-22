@@ -3,7 +3,7 @@ source:
   summary: 6648bb75ecb5
   example: feef9bf56861
   variants-and-states: 4a0492a3a18c
-  api: 73c270e8a7a2
+  api: d2543f2c7f68
   accessibility: fe779a179a3e
   rtl-and-localisation: dab43d34ebe1
   platforms-code-reference: 000de27159db
@@ -351,8 +351,8 @@ export class ExampleComponent {
 | `error` | `ReactNode` | `false` | — |
 | `required` | `boolean` | `false` | — |
 | `requiredMessage` | `string` | `false` | — |
-| `size` | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
-| `variant` | `'outline' \| 'filled'` | `false` | `'outline'` |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 
 الخاصية `options` والنصان `emptyMessage` و`getResultsMessage` مطلوبة، لأن المكوّن لا يحتوي على كلمات خاصة به. ولكل خيار `value` و`label`، و`disabled` و`keywords` عند الحاجة؛ و`keywords` مصفوفة كلمات بحث إضافية تطابقها التصفية ولا تعرضها القائمة أبدًا. وتجعل `value` مع `onValueChange` الاختيار متحكَّمًا فيه: طبّق القيمة التي تُبلغ عنها `onValueChange`، بما فيها السلسلة النصية الفارغة عندما يعدّل القارئ التحديد؛ وتتركه `defaultValue` غير متحكَّم فيه. وتتلقى `onQueryChange` النص المكتوب فقط، ولا تتلقى أبدًا تحديدًا ولا إعادة تعيين ولا قيمة يكتبها التطبيق. وتتحكم `open` و`defaultOpen` و`onOpenChange` في القائمة، ولا تُبلغ `onOpenChange` إلا عن إجراءات القارئ. والخصائص `label` و`hint` و`error` محتوى React قابل للعرض، وتوضع في حقل محيط؛ وتحتاج `required` إلى `requiredMessage`. وتخص `name` عنصر إدخال مخفيًا يحمل القيمة المحدَّدة. وتصل خصائص عنصر الإدخال الأصلي الأخرى، ومنها `form` و`disabled` و`readOnly` و`ref`، إلى عنصر الإدخال النصي. ودون `label` امنح عنصر الإدخال اسمًا ميسّرًا بالخاصية `aria-label` أو `aria-labelledby`.
 
