@@ -1,6 +1,6 @@
 import { Comment, computed, Fragment, h, inject, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId } from 'vue';
 import { observeFieldValue, observeFormReset, sameValue, type FieldValueObserver, type FormResetObserver, type HeadingLevel } from '@hawiyah/core';
-import { bindFragmentLink, hasText, normalizeHeadingLevel, observeFailedSubmission, requireText, type FailedSubmissionObserver, type FragmentLink, type FragmentLinkOptions } from '@hawiyah/core/internal';
+import { bindFragmentLink, hasText, normalizeHeadingLevel, observeFailedSubmission, observeFieldFocus, requireText, type FailedSubmissionObserver, type FieldFocusHandlers, type FieldFocusObserver, type FragmentLink, type FragmentLinkOptions } from '@hawiyah/core/internal';
 import type { ComputedRef, InjectionKey, PropType, Ref, VNode } from 'vue';
 
 export interface FieldDecoration { label?: string; hint?: string; error?: string; required?: boolean }
@@ -63,11 +63,19 @@ export function useFormReset(element: Ref<Element | undefined>, reset: () => voi
   onUpdated(() => presence?.refresh());
   onBeforeUnmount(() => { resets?.destroy(); presence?.destroy(); });
 }
+/** Calls the handlers when focus came into the element or left it (core `observeFieldFocus`). Nothing runs on the server. */
+export function useFieldFocus(element: Ref<HTMLElement | undefined>, handlers: FieldFocusHandlers) {
+  let observer: FieldFocusObserver | undefined;
+  onMounted(() => { if (element.value) observer = observeFieldFocus(element.value, handlers); });
+  onBeforeUnmount(() => observer?.destroy());
+}
 /** The one required marker of a label.hw-label or legend.hw-label (convention required-marker). */
 export function requiredMarker(): VNode { return h('span', { class: 'hw-required-marker', 'aria-hidden': 'true' }, ' *'); }
 // Hawiyah ships no built-in strings: every text below comes from the application.
 /** Required text: the value when it is usable, otherwise undefined after a one-time development warning. */
 export function needText<T>(component: string, name: string, value: T, when?: string): T | undefined { return requireText(component, name, value, when) ? value : undefined; }
+/** The component that reports a text missing from Stepper: StepProgress, when it renders the Stepper, so that the application reads one report under the name it uses. */
+export const stepperOwner: InjectionKey<string> = Symbol('hawiyah-stepper-owner');
 /** Optional text: the value when it is usable, otherwise undefined, with no warning. */
 export function optionalText<T>(value: T): T | undefined { return hasText(value) ? value : undefined; }
 /** Required templated text: calls the application's function with the documented arguments; nothing when the function or its result is missing. */

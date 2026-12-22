@@ -19,8 +19,8 @@ export const birthDate = {
 export const birthDateMarkup = '<fieldset aria-describedby="dob-hint" class="hw-field hw-date-fields" id="dob">'
   + '<legend class="hw-label">تاريخ الميلاد<span aria-hidden="true" class="hw-required-marker"> *</span></legend>'
   + '<div class="hw-date-fields-inputs">'
-  + ([['day', 'اليوم', 2], ['month', 'الشهر', 2], ['year', 'السنة', 4]] as const).map(([part, label, length]) =>
-    `<label class="hw-date-fields-part" data-part="${part}"><span class="hw-label">${label}</span><input aria-required="true" class="hw-input" id="dob-${part}" inputmode="numeric" maxlength="${length}" type="text"></input></label>`).join('')
+  + ([['day', 'اليوم'], ['month', 'الشهر'], ['year', 'السنة']] as const).map(([part, label]) =>
+    `<label class="hw-date-fields-part" data-part="${part}"><span class="hw-label">${label}</span><input aria-required="true" class="hw-input" id="dob-${part}" inputmode="numeric" type="text"></input></label>`).join('')
   + '</div><input name="dob" type="hidden"></input><p class="hw-hint" id="dob-hint">مثال: 5 3 1990</p></fieldset>';
 
 /** Text of an account number in Arabic. */

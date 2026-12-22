@@ -479,14 +479,14 @@ import from it. The comment of each function in `src/` is its reference.
   (`createComboboxState`, `transitionCombobox`, `getComboboxOptions`,
   `getComboboxCommitOption`).
 - Text: `requireText`, `hasText`, `formatTextTemplate`, `warnInDevelopment`,
-  `normalizeHeadingLevel`.
+  `checkLabelInName`, `checkDistinctName`, `normalizeHeadingLevel`.
 - Forms: `observeFailedSubmission`, `observeReadonlyChoice`, `setCheckboxGroupValidity`,
   `rewriteInputText`, `stepNumberInput`, `isNumberStepLimit`, `clampRange`,
-  `isFileDrag`, `createFileUploadAnnouncer`, and the parts of DateFields and
-  IdentifierField.
+  `isFileDrag`, `createFileUploadAnnouncer`, `observeFieldFocus`,
+  `bindGroupLabel`, and the parts of DateFields and IdentifierField.
 - Focus and lifecycle: `createCleanup`, `isDisabled`, `restoreFocus`,
-  `restoreFocusAfterClose`, `prepareToastDismissFocus`, `getErrorTarget` and the focus
-  helpers of SummaryList and FilterPanel.
+  `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
+  `getErrorTarget` and the focus helpers of SummaryList and FilterPanel.
 - Layout: `keepPanelInView`, `observeTabOverflow`, `getTabOverflowIndices`,
   `createAccordionMotion`, `revealNavigationCurrent`.
 - Links and lists of links: `bindFragmentLink`, `getFragmentHref`, `getFragmentId`,

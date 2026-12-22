@@ -1,7 +1,7 @@
 import type { StepProgressItem } from '@hawiyah/core';
 import { createCleanup, getStepProgressState, requireText } from '@hawiyah/core/internal';
 import { nameRoot, named, remember, required, templated, text } from './dom.js';
-import { createStepper } from './stepper.js';
+import { bindStepper } from './stepper.js';
 
 /** One authored li.hw-step: `value` is its data-hw-value and `label` the text of its first element, or its own text without one. */
 export interface StepProgressStep extends StepProgressItem { label: string }
@@ -53,7 +53,7 @@ export function createStepProgress(root: HTMLElement, options: StepProgressOptio
     return { value: hwValue ?? '', label: labelOf(step), status: status === 'complete' || status === 'current' || status === 'upcoming' ? status : undefined };
   });
   const indexOf = (value: string) => steps().findIndex(step => step.value === value);
-  // The list keeps its own attributes when it has them. A missing text is reported here first and once more by Stepper.
+  // The list keeps its own attributes when it has them. A missing text is reported once, also for the list.
   const given = (name: 'label' | 'completeLabel' | 'upcomingLabel') => text(root, name, options[name]) ?? text(list, name);
   const label = given('label'), completeLabel = given('completeLabel'), upcomingLabel = given('upcomingLabel');
   if (!named(list)) requireText('StepProgress', 'label', label);
@@ -78,7 +78,7 @@ export function createStepProgress(root: HTMLElement, options: StepProgressOptio
   const parts = [part('.hw-stepper-position', 'p', 'hw-stepper-position'), part('strong', 'strong'), part('.hw-stepper-next', 'p', 'hw-stepper-next')];
 
   const requested = options.activeIndex ?? (options.current === undefined ? undefined : indexOf(options.current));
-  const stepper = createStepper(list, { activeIndex: requested, label, completeLabel, upcomingLabel });
+  const stepper = bindStepper(list, { activeIndex: requested, label, completeLabel, upcomingLabel }, 'StepProgress');
   scope.add(() => stepper.destroy());
   const state = () => getStepProgressState(steps(), undefined, stepper.activeIndex);
   // The value of the step at stepper.activeIndex, by which refresh() finds it again.

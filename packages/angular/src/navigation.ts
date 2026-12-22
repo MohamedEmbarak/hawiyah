@@ -2,7 +2,7 @@ import { booleanAttribute, ChangeDetectorRef, Component, ContentChildren, Elemen
 import { observeAngularFieldPresence } from './field-presence';
 import { injectIsBrowser } from './platform';
 import { injectId } from './ids';
-import { HwTexts } from './text';
+import { HW_STEPPER_OWNER, HwTexts } from './text';
 import { HwNamedRoot } from './root-name';
 import { getDirection, getPaginationItems, type Direction, type Orientation } from '@hawiyah/core';
 import { getNextEnabledIndex, normalizePaginationPage, normalizePaginationTotal, observeTabOverflow } from '@hawiyah/core/internal';
@@ -219,7 +219,7 @@ export class HwPaginationComponent extends HwNamedRoot {
 export interface HwStepItem { value: string; label: string; description?: string; status?: 'complete' | 'current' | 'upcoming' }
 @Component({ selector: 'hw-stepper', standalone: true, template: `<ol class="hw-stepper" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (step of items; track step.value; let i = $index) {<li class="hw-step" [attr.aria-current]="state(i) === 'current' ? 'step' : null" [attr.data-state]="state(i)"><span>{{ step.label }}</span>@if (stateText(i); as text) {<span class="hw-sr-only" data-hw-step-status>{{ text }}</span>}@if (step.description) {<p class="hw-hint">{{ step.description }}</p>}</li>}</ol>` })
 export class HwStepperComponent extends HwNamedRoot {
-  protected readonly texts = new HwTexts('hw-stepper');
+  protected readonly texts = new HwTexts(inject(HW_STEPPER_OWNER, { optional: true }) ?? 'hw-stepper');
   @Input() items: readonly HwStepItem[] = [];
   /** Value of the current step. This is a progress indicator, not navigation. Without it and without activeIndex no step is current. */
   @Input() current?: string;

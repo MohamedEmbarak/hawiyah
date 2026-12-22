@@ -3,7 +3,7 @@ import type { PropType } from 'vue';
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@hawiyah/core';
 import { getIdentifierInputMode, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
 import type { IdentifierFormat } from '@hawiyah/core';
-import { decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFormReset, useValue } from './shared.js';
+import { decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
 
 /** An identity, registration or account number of a known format. Attributes reach the input. */
 export const IdentifierField = defineComponent({
@@ -52,6 +52,10 @@ export const IdentifierField = defineComponent({
       // Vue renders nothing when the application keeps its value.
       void nextTick(show);
     };
+    useFieldFocus(element, {
+      enter: () => { if (props.readonly) return; if (!composing) rewriteInputText(element.value!, normalize); editing.value = true; },
+      leave: () => { editing.value = false; if (!props.readonly) committed.value = violation.value !== ''; },
+    });
     useFormReset(element, () => {
       const initial = normalize(props.defaultValue); if (initial !== current.value) model.set(initial);
       draft.value = undefined; committed.value = false; failed.value = false;
@@ -79,8 +83,6 @@ export const IdentifierField = defineComponent({
           'aria-describedby': joinIds(describedBy, error && `${decoration}-error`), 'aria-invalid': invalid ?? (reported.value || failed.value ? true : undefined),
           onInput: (event: Event) => type(event.target as HTMLInputElement),
           onInvalid: () => { failed.value = true; },
-          onFocus: (event: Event) => { if (!props.readonly) { rewriteInputText(event.target as HTMLInputElement, normalize); editing.value = true; } },
-          onBlur: () => { editing.value = false; if (!props.readonly) committed.value = violation.value !== ''; },
           onCompositionstart: () => { composing = true; },
           onCompositionend: (event: Event) => { composing = false; type(event.target as HTMLInputElement); },
         })),

@@ -1,11 +1,11 @@
 'use client';
-import { createElement, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { getPaginationItems } from '@hawiyah/core';
 import { createAccordionMotion, normalizePaginationPage, normalizePaginationTotal } from '@hawiyah/core/internal';
 import type { HeadingLevel } from '@hawiyah/core';
 import type { AccordionMotion } from '@hawiyah/core/internal';
 import type { ComponentPropsWithRef, HTMLAttributes, Key, ReactNode } from 'react';
-import { assignRef, cx, headingTag, rootLabel, text, useControllable, useFieldValueRef } from './shared.js';
+import { assignRef, cx, headingTag, rootLabel, StepperOwner, text, useControllable, useFieldValueRef } from './shared.js';
 import type { RootName } from './shared.js';
 import { Button } from './forms.js';
 
@@ -244,10 +244,11 @@ interface StepperBaseProps extends ComponentPropsWithRef<'ol'> {
 }
 export type StepperProps = StepperBaseProps & RootName;
 export function Stepper({ items, current, activeIndex, completeLabel, upcomingLabel, label, className, ...props }: StepperProps) {
-  const stateText = { complete: text('Stepper', 'completeLabel', completeLabel), upcoming: text('Stepper', 'upcomingLabel', upcomingLabel), current: undefined };
+  const owner = useContext(StepperOwner);
+  const stateText = { complete: text(owner, 'completeLabel', completeLabel), upcoming: text(owner, 'upcomingLabel', upcomingLabel), current: undefined };
   const requested = activeIndex ?? items.findIndex(item => item.value === current);
   const index = Number.isInteger(requested) && requested >= -1 && requested <= items.length ? requested : -1;
-  return <ol {...props} className={cx('hw-stepper', className)} aria-label={rootLabel('Stepper', props, label)}>{items.map((item, itemIndex) => {
+  return <ol {...props} className={cx('hw-stepper', className)} aria-label={rootLabel(owner, props, label)}>{items.map((item, itemIndex) => {
     const status = item.status ?? (itemIndex === index ? 'current' : index > itemIndex ? 'complete' : 'upcoming');
     return <li key={item.value} className="hw-step" data-state={status} aria-current={status === 'current' ? 'step' : undefined}><span>{item.label}</span>{stateText[status] && <span className="hw-sr-only" data-hw-step-status="">{stateText[status]}</span>}{item.description && <p className="hw-hint">{item.description}</p>}</li>;
   })}</ol>;

@@ -1,10 +1,10 @@
 import { Component, ElementRef, forwardRef, Input, ViewChild, type AfterViewChecked, type OnChanges, type SimpleChanges } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier, type IdentifierFormat, type IdentifierViolation } from '@hawiyah/core';
-import { getIdentifierInputMode, isDisabled, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
+import { getIdentifierInputMode, isDisabled, observeFieldFocus, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
 import { HwExpandedValueControl } from './advanced-controls';
-import { fieldEnd, fieldLabel } from './field-templates';
-import { setConstraintValidity } from './platform';
+import { controlFocus, fieldEnd, fieldLabel } from './field-templates';
+import { observeHost, setConstraintValidity } from './platform';
 import { HwTexts } from './text';
 
 export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
@@ -16,7 +16,7 @@ export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
   template: `<div class="hw-field">${fieldLabel}
     <input #input class="hw-input hw-identifier-field" type="text" dir="ltr" spellcheck="false" [id]="controlId" [attr.inputmode]="mode" [attr.autocapitalize]="mode === 'text' ? 'characters' : 'off'" [attr.name]="grouped ? null : name || null" [attr.form]="form" [value]="shown" [disabled]="disabled" [readOnly]="readOnly" [required]="required" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null"
       [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="labelledBy ?? (label && !ariaLabel ? decorationId + '-label' : null)" [attr.aria-describedby]="descriptionIds" [attr.aria-invalid]="invalid"
-      (input)="type($any($event.target))" (focus)="focused($event)" (blur)="blurred($event)" (compositionstart)="composing = true" (compositionend)="composing = false; type($any($event.target))">
+      (input)="type($any($event.target))" ${controlFocus} (compositionstart)="composing = true" (compositionend)="composing = false; type($any($event.target))">
     @if (grouped && name) {<input type="hidden" [name]="name" [attr.form]="form" [disabled]="disabled" [value]="current">}
     ${fieldEnd}</div>`,
 })
@@ -41,6 +41,17 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
   private committed = false;
   private validatorChanged: () => void = () => {};
 
+  constructor() {
+    super();
+    observeHost(host => observeFieldFocus(host, {
+      enter: () => {
+        if (this.readOnly) return;
+        if (this.input && !this.composing) rewriteInputText(this.input.nativeElement, this.normalize);
+        this.editing = true; this.changeDetector.markForCheck();
+      },
+      leave: () => { this.editing = false; if (!this.readOnly) this.committed = this.violation !== ''; this.changeDetector.markForCheck(); },
+    }));
+  }
   override ngDoCheck(): void {
     super.ngDoCheck(); if (!this.named) this.texts.need('label', this.label);
     // Before the view is rendered: settled after it, a value that the application corrected would keep aria-invalid.
@@ -67,14 +78,8 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
     if (!getIdentifierViolation(next, this.format)) this.committed = false;
     if (next !== this.current) this.update(next);
     if (input.value !== this.shown) input.value = this.shown;
-  }
-  protected focused(event: FocusEvent): void {
-    if (!this.readOnly) { rewriteInputText(event.target as HTMLInputElement, this.normalize); this.editing = true; }
-    this.focusEvents.emit(event);
-  }
-  protected blurred(event: FocusEvent): void {
-    this.editing = false; if (!this.readOnly) this.committed = this.violation !== '';
-    this.touch(); this.blurEvents.emit(event);
+    // Enter can follow before Angular renders, as from a barcode scanner: a form reads the number in the hidden input.
+    this.changeDetector.detectChanges();
   }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['value']) {

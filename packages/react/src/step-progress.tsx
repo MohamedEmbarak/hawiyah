@@ -3,7 +3,7 @@ import type { ComponentPropsWithRef, CSSProperties } from 'react';
 import { getStepProgressState } from '@hawiyah/core/internal';
 import { Stepper } from './display.js';
 import type { StepItem } from './display.js';
-import { cx, rootLabel, text } from './shared.js';
+import { cx, rootLabel, StepperOwner, text } from './shared.js';
 import type { RootName } from './shared.js';
 
 interface StepProgressBaseProps<Item extends StepItem> extends Omit<ComponentPropsWithRef<'div'>, 'children'> {
@@ -37,7 +37,7 @@ export function StepProgress<Item extends StepItem = StepItem>({ items, current,
   const position = text('StepProgress', 'getProgressLabel', getProgressLabel)?.(state.position, state.total);
   const next = state.next && getNextLabel?.(state.next);
   return <div {...props} className={cx('hw-stepper-responsive', className)} data-display={display} data-tone={tone}>
-    <Stepper items={items} current={current} activeIndex={activeIndex} completeLabel={complete} upcomingLabel={upcoming} aria-label={name} aria-labelledby={labelledby} />
+    <StepperOwner value="StepProgress"><Stepper items={items} current={current} activeIndex={activeIndex} completeLabel={complete} upcomingLabel={upcoming} aria-label={name} aria-labelledby={labelledby} /></StepperOwner>
     <div className="hw-stepper-mobile" role="group" aria-label={name} aria-labelledby={labelledby}>
       <span className="hw-stepper-ring" aria-hidden="true" style={{ '--hw-step-progress': `${state.progress}%` } as CSSProperties}>{`${formatValue(state.position)}/${formatValue(state.total)}`}</span>
       <div className="hw-stepper-summary">

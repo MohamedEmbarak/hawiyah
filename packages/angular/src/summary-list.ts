@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { AfterViewChecked, Component, EventEmitter, Input, Output, TemplateRef, signal } from '@angular/core';
+import { AfterViewChecked, Component, DoCheck, EventEmitter, Input, Output, TemplateRef, signal } from '@angular/core';
 import type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
-import { checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core/internal';
+import { checkDistinctName, checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core/internal';
 import { forwardedAriaHost } from './host-attributes';
 import { injectId } from './ids';
 import { HwObservedEmitter } from './platform';
@@ -14,7 +14,7 @@ export type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from 
   selector: 'hw-summary-list', standalone: true, imports: [NgTemplateOutlet], host: forwardedAriaHost,
   template: `<dl class="hw-summary-list" [attr.tabindex]="hasActionListener() ? -1 : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (item of items; track item.id; let index = $index) {<div class="hw-summary-row"><dt class="hw-summary-term">{{ item.term }}</dt>@if (hasText(item.value)) {<dd class="hw-summary-value">@if (valueTemplate) {<ng-container [ngTemplateOutlet]="valueTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<bdi>{{ item.value }}</bdi>}</dd>} @else {<dd class="hw-summary-value" data-missing="true">{{ texts.need('missingMessage', missingMessage, 'an item has no value') }}</dd>}@if (actionsOf(item); as actions) {<dd class="hw-summary-actions">@for (action of actions; track action.value) {@if (action.href != null) {<a class="hw-link" [attr.href]="action.href" [attr.aria-label]="actionName(action, item)">{{ action.label }}</a>} @else {<button type="button" class="hw-button" data-variant="link" [attr.data-hw-action]="action.value" [attr.aria-label]="actionName(action, item)" (click)="activate(item, action, $event)">{{ action.label }}</button>}}</dd>}</div>}</dl>`,
 })
-export class HwSummaryListComponent implements AfterViewChecked {
+export class HwSummaryListComponent implements DoCheck, AfterViewChecked {
   /** Written on the host, these reach the dl; the host keeps none of them. */
   @Input({ alias: 'aria-label' }) ariaLabel: string | null = null;
   @Input({ alias: 'aria-labelledby' }) ariaLabelledby: string | null = null;
@@ -23,7 +23,7 @@ export class HwSummaryListComponent implements AfterViewChecked {
   @Input({ required: true }) items: readonly SummaryListItem[] = [];
   /** Text in place of an answer that has no value. */
   @Input({ required: true }) missingMessage = '';
-  /** The full accessible name of an action; it contains the visible label. Required when an item has actions. */
+  /** The full accessible name of an action; it contains the visible label and names the row. Required when an item has actions. */
   @Input() getActionLabel?: (action: SummaryListAction, item: SummaryListItem) => string;
   /** Shows the value of every item that has one, with the context {$implicit: item, index}. It is not wrapped in bdi. */
   @Input() valueTemplate?: TemplateRef<{ $implicit: SummaryListItem; index: number }>;
@@ -44,9 +44,11 @@ export class HwSummaryListComponent implements AfterViewChecked {
     this.action.emit({ item: item.id, action: action.value });
   }
   ngAfterViewChecked(): void { this.restoreFocus?.(); }
+  private readonly names = new Map<string, unknown>();
+  ngDoCheck(): void { this.names.clear(); }
   protected actionName(action: SummaryListAction, item: SummaryListItem): string | null {
     const name = this.texts.call('getActionLabel', this.getActionLabel, [action, item], 'an item has actions');
-    if (name) checkLabelInName('hw-summary-list', 'getActionLabel', action.label, name);
+    if (name) { checkLabelInName('hw-summary-list', 'getActionLabel', action.label, name); checkDistinctName('hw-summary-list', 'getActionLabel', this.names, item.id, name); }
     return name;
   }
 }

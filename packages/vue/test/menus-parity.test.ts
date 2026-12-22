@@ -275,8 +275,8 @@ it('[FOCUS-07][nav-b-7] Menu: focus moved by script outside closes it without mo
 
 it('[FOCUS-08] a focusout without relatedTarget leaves Popover and Menu open and notifies nothing', async () => {
   const changes = vi.fn();
-  const host = mount(() => h('div', [menu({ 'onUpdate:open': changes }), h(Popover, { label: 'Help', triggerLabel: 'Help', 'onUpdate:open': changes }, () => h('button', 'Inside'))]));
-  trigger(host).click(); host.querySelector<HTMLButtonElement>('.hw-popover > button')!.click(); await settle(); changes.mockClear();
+  const host = mount(() => h('div', [menu({ 'onUpdate:open': changes }), h(Popover, { label: 'Help', triggerLabel: 'Help', defaultOpen: true, 'onUpdate:open': changes }, () => h('button', 'Inside'))]));
+  trigger(host).click(); await settle(); changes.mockClear();
   for (const node of [host.querySelector('.hw-menu-item')!, host.querySelector('.hw-popover-panel button')!]) node.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
   await settle();
   expect(changes).not.toHaveBeenCalled();

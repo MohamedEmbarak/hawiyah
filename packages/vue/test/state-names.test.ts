@@ -184,12 +184,18 @@ describe('popover and menu', () => {
     render(() => h('div', [h(Popover, { label: 'Help', disabled: true, 'onUpdate:open': changed }, { trigger }), h(Menu, { label: 'Actions', disabled: true, items, 'onUpdate:open': changed }, { trigger })]));
     await click('[role="button"]', 0); await click('[role="button"]', 1); expect(changed).not.toHaveBeenCalled(); expect(Array.from(container.querySelectorAll('[role="button"]'), item => item.getAttribute('aria-expanded'))).toEqual(['false', 'false']);
   });
+  it('[TRIGGER-08] a click focuses the trigger of a popup, so that Escape closes it in browsers that do not focus a clicked button', async () => {
+    render(() => h('div', [h(Popover, { label: 'Help' }, { trigger: own }), h(Menu, { label: 'Actions', triggerLabel: 'Actions', items })])); const [help, actions] = container.querySelectorAll<HTMLElement>('button[aria-expanded]');
+    expect(document.activeElement).toBe(document.body); help!.click(); await nextTick(); expect(document.activeElement).toBe(help); expect(help!.getAttribute('aria-expanded')).toBe('true');
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await nextTick(); expect(help!.getAttribute('aria-expanded')).toBe('false'); expect(document.activeElement).toBe(help);
+    actions!.click(); await nextTick(); expect(document.activeElement!.getAttribute('role')).toBe('menuitem'); actions!.click(); await nextTick(); expect(document.activeElement).toBe(actions);
+  });
   it('[PANEL-01] align is written to data-align, start by default', () => {
     render(() => h('div', [h(Popover, { label: 'Help', triggerLabel: 'Help' }), h(Popover, { label: 'Help', triggerLabel: 'Help', align: 'end' }), h(Menu, { label: 'Actions', triggerLabel: 'Actions', items, align: 'end' })]));
     expect(Array.from(container.querySelectorAll<HTMLElement>('.hw-popover, .hw-menu'), item => item.dataset.align)).toEqual(['start', 'end', 'end']);
   });
   it('[PANEL-02] an open panel beyond the viewport is shifted back; closing removes the shift', async () => {
-    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320); render(() => h(Popover, { label: 'Help' }, { trigger: own })); const panel = container.querySelector<HTMLElement>('.hw-popover-panel')!; panel.getBoundingClientRect = () => ({ left: 100, right: 388, width: 288 }) as DOMRect;
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320); render(() => h(Popover, { label: 'Help' }, { trigger: own })); const panel = container.querySelector<HTMLElement>('.hw-popover-panel')!; panel.getBoundingClientRect = () => ({ width: 288 }) as DOMRect; panel.parentElement!.getBoundingClientRect = () => ({ left: 100, right: 180 }) as DOMRect;
     await click('button'); expect(panel.style.getPropertyValue('--hw-panel-shift')).toBe('-76px'); await click('button'); expect(panel.hasAttribute('style')).toBe(false);
   });
 });

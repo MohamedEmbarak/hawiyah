@@ -148,11 +148,10 @@ describe('Popover', () => {
     const changed = vi.fn(); await openPopover({ onOpenChange: changed }); changed.mockClear();
     await event(container.querySelector('input')!, 'focusout', { relatedTarget: null }); expect(panel().hidden).toBe(false); expect(changed).not.toHaveBeenCalled();
   });
-  it('[FOCUS-05][nav-b-8] Escape with focus outside does nothing to the popover', async () => {
-    const changed = vi.fn(); await openPopover({ onOpenChange: changed }); changed.mockClear();
-    const after = container.querySelector<HTMLElement>('#after')!; act(() => after.focus());
+  it('[FOCUS-05][nav-b-8] Escape with focus outside does nothing to a popover that the application opened', async () => {
+    const changed = vi.fn();
     await render(<><Popover label="Filters" trigger={<Button>Filters</Button>} open onOpenChange={changed}><label><input type="checkbox" /> New</label></Popover><button id="after">After</button></>);
-    act(() => after.focus()); press(after, 'Escape'); await act(async () => undefined);
+    const after = container.querySelector<HTMLElement>('#after')!; act(() => after.focus()); press(after, 'Escape'); await act(async () => undefined);
     expect(panel().hidden).toBe(false); expect(active()).toBe(after); expect(changed).not.toHaveBeenCalled();
   });
   it('[POPOVER-01] Escape from the panel or the trigger closes and focuses the trigger, also when opened by the open state', async () => {

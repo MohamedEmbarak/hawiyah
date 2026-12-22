@@ -2,7 +2,7 @@ import { booleanAttribute, ChangeDetectorRef, Component, Directive, ElementRef, 
 import { NgTemplateOutlet } from '@angular/common';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { getDirection, type Direction, type HeadingLevel, type Option } from '@hawiyah/core';
-import { createTypeahead, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, normalizeHeadingLevel, observeReadonlyChoice, prepareToastDismissFocus } from '@hawiyah/core/internal';
+import { createTypeahead, focusClickedTrigger, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, normalizeHeadingLevel, observeReadonlyChoice, prepareToastDismissFocus } from '@hawiyah/core/internal';
 import { HwExpandedValueControl } from './advanced-controls';
 import { controlAria, fieldEnd, groupFocus } from './field-templates';
 import { HwDialogComponent } from './overlays';
@@ -47,7 +47,7 @@ export class HwToggleGroupComponent extends HwExpandedValueControl<string | stri
   protected toggle(option: Option) { if (option.disabled) return; this.update(this.multiple ? this.selected(option.value) ? this.selectedValues.filter(value => value !== option.value) : [...this.selectedValues, option.value] : option.value); this.validity(); }
 }
 
-@Component({selector: 'hw-popover', standalone: true, template: `<div class="hw-popover" [attr.data-align]="align"><ng-content select="[hwPopoverTrigger]" />@if (!ownTrigger) {<button #trigger class="hw-button" type="button" [attr.data-variant]="triggerVariant" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="toggle()">{{ texts.need('triggerLabel', triggerLabel, 'no hwPopoverTrigger is given') }}</button>}<div #panel class="hw-popover-panel" role="region" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open"><ng-content /></div></div>`})
+@Component({selector: 'hw-popover', standalone: true, template: `<div class="hw-popover" [attr.data-align]="align"><ng-content select="[hwPopoverTrigger]" />@if (!ownTrigger) {<button #trigger class="hw-button" type="button" [attr.data-variant]="triggerVariant" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="press()">{{ texts.need('triggerLabel', triggerLabel, 'no hwPopoverTrigger is given') }}</button>}<div #panel class="hw-popover-panel" role="region" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open"><ng-content /></div></div>`})
 export class HwPopoverComponent extends HwNamedRoot {
   /** Id of the panel. Named panelId so that no id attribute is left on the wrapper element. */
   @Input() panelId = injectId('hw-popover');
@@ -79,6 +79,8 @@ export class HwPopoverComponent extends HwNamedRoot {
   protected openedByBinding = false;
   ngOnChanges(changes: SimpleChanges) { this.openedByBinding = Boolean(changes['open']) && this.open && !this.settled; this.settled = this.open; if (this.disabled) this.close(); }
   toggle() { if (this.open) this.close(); else this.show(); }
+  /** @internal The click of the trigger. */
+  press() { focusClickedTrigger(this.opener); this.toggle(); }
   show() { if (this.disabled) return; this.open = this.settled = true; this.changeDetector.markForCheck(); this.openChange.emit(true); }
   close(restore = false) { if (!this.open) return; this.open = this.settled = false; this.changeDetector.markForCheck(); this.openChange.emit(false); if (restore) this.opener?.focus(); }
   @HostListener('document:pointerdown', ['$event']) protected outside(event: Event) { if (!this.host.nativeElement.contains(event.target as Node)) this.close(); }
@@ -94,7 +96,7 @@ export class HwPopoverComponent extends HwNamedRoot {
 
 /** `value` is what (action) reports; an item with `href` is a link that also navigates. */
 export interface HwMenuItem { value: string; label: string; disabled?: boolean; href?: string; }
-@Component({selector: 'hw-menu', standalone: true, template: `<div class="hw-menu" [attr.data-align]="align"><ng-content select="[hwMenuTrigger]" />@if (!ownTrigger) {<button #trigger type="button" class="hw-button" [attr.data-variant]="triggerVariant" aria-haspopup="menu" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="toggle()" (keydown)="triggerKey($event)">{{ texts.need('triggerLabel', triggerLabel, 'no hwMenuTrigger is given') }}</button>}<div #panel class="hw-menu-content" role="menu" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open" (keydown)="keydown($event)">@for (item of items; track item.value; let index = $index) {@if (item.href) {<a class="hw-menu-item" role="menuitem" [attr.href]="item.disabled ? null : item.href" [attr.aria-disabled]="item.disabled || null" [tabIndex]="index === active ? 0 : -1" (focus)="active = index" (click)="choose(item, $event)">{{ item.label }}</a>} @else {<button type="button" role="menuitem" class="hw-menu-item" [disabled]="item.disabled" [tabIndex]="index === active ? 0 : -1" (focus)="active = index" (click)="choose(item, $event)">{{ item.label }}</button>}}</div></div>`})
+@Component({selector: 'hw-menu', standalone: true, template: `<div class="hw-menu" [attr.data-align]="align"><ng-content select="[hwMenuTrigger]" />@if (!ownTrigger) {<button #trigger type="button" class="hw-button" [attr.data-variant]="triggerVariant" aria-haspopup="menu" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="press()" (keydown)="triggerKey($event)">{{ texts.need('triggerLabel', triggerLabel, 'no hwMenuTrigger is given') }}</button>}<div #panel class="hw-menu-content" role="menu" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open" (keydown)="keydown($event)">@for (item of items; track item.value; let index = $index) {@if (item.href) {<a class="hw-menu-item" role="menuitem" [attr.href]="item.disabled ? null : item.href" [attr.aria-disabled]="item.disabled || null" [tabIndex]="index === active ? 0 : -1" (focus)="active = index" (click)="choose(item, $event)">{{ item.label }}</a>} @else {<button type="button" role="menuitem" class="hw-menu-item" [disabled]="item.disabled" [tabIndex]="index === active ? 0 : -1" (focus)="active = index" (click)="choose(item, $event)">{{ item.label }}</button>}}</div></div>`})
 export class HwMenuComponent extends HwPopoverComponent {
   @Input() items: readonly HwMenuItem[] = []; @Output() readonly action = new EventEmitter<string>(); protected active = -1;
   protected override readonly texts = new HwTexts('hw-menu');
@@ -138,13 +140,13 @@ export abstract class HwTriggerDirective {
 }
 /** Marks the application's own button, a direct child of hw-popover, as its trigger: it gets aria-expanded, aria-controls
  * and the disabled state, toggles the panel and takes focus back. The packaged button is then not rendered. */
-@Directive({selector: 'button[hwPopoverTrigger]', standalone: true, host: {'[attr.aria-expanded]': 'popup.open', '[attr.aria-controls]': 'popup.panelId', '(click)': 'popup.toggle()'}})
+@Directive({selector: 'button[hwPopoverTrigger]', standalone: true, host: {'[attr.aria-expanded]': 'popup.open', '[attr.aria-controls]': 'popup.panelId', '(click)': 'popup.press()'}})
 export class HwPopoverTriggerDirective extends HwTriggerDirective {
   protected readonly popup = inject(HwPopoverComponent);
   constructor() { super(); this.popup.useTrigger(this.element); }
 }
 /** The same for hw-menu: also aria-haspopup, and ArrowDown and ArrowUp open the menu. */
-@Directive({selector: 'button[hwMenuTrigger]', standalone: true, host: {'aria-haspopup': 'menu', '[attr.aria-expanded]': 'popup.open', '[attr.aria-controls]': 'popup.panelId', '(click)': 'popup.toggle()', '(keydown)': 'popup.triggerKey($event)'}})
+@Directive({selector: 'button[hwMenuTrigger]', standalone: true, host: {'aria-haspopup': 'menu', '[attr.aria-expanded]': 'popup.open', '[attr.aria-controls]': 'popup.panelId', '(click)': 'popup.press()', '(keydown)': 'popup.triggerKey($event)'}})
 export class HwMenuTriggerDirective extends HwTriggerDirective {
   protected readonly popup = inject(HwMenuComponent);
   constructor() { super(); this.popup.useTrigger(this.element); }

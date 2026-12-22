@@ -1,5 +1,5 @@
 import { observeFieldValue, observeFormReset, parseDateFields, type CalendarSystem, type DateFieldPart, type DateFieldParts, type DateFieldsViolation } from '@hawiyah/core';
-import { createCleanup, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, requireText, rewriteInputText, splitDateMessage, type DateFieldsDraft } from '@hawiyah/core/internal';
+import { bindGroupLabel, createCleanup, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, observeFieldFocus, requireText, rewriteInputText, splitDateMessage, type DateFieldsDraft } from '@hawiyah/core/internal';
 import { emit, ensureId, named, nameRoot, remember, required as find, text, validityMessage, writeText } from './dom.js';
 import { createFieldMessage } from './field-message.js';
 
@@ -54,7 +54,9 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
     remember(scope, input, ['id', 'type', 'inputmode', 'maxlength', 'autocomplete', 'required', 'aria-required', 'aria-invalid', 'aria-label']);
     scope.add(() => { input.setCustomValidity(validity); input.value = originalTexts[part]; });
     if (!input.id) input.id = `${id}-${part}`;
-    input.type = 'text'; input.inputMode = 'numeric'; input.maxLength = part === 'year' ? 4 : 2;
+    input.type = 'text'; input.inputMode = 'numeric';
+    // A maxlength would cut a pasted text before its spaces and direction marks are removed.
+    input.removeAttribute('maxlength');
     // The three inputs are one required date: the browser would ask for each one in its own words.
     input.required = false; if (needed) input.setAttribute('aria-required', 'true');
     if (!named(input) && ![...input.labels ?? []].some(label => hasText(label.textContent))) writeText(input, 'aria-label', 'DateFields', `${part}Label`, say(`${part}Label`));
@@ -130,10 +132,12 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
     scope.listen(input, 'compositionstart', () => { composing = true; }); scope.listen(input, 'compositionend', () => { composing = false; type(part); });
     scope.listen(input, 'invalid', () => { failed = true; render(); });
   }
-  scope.listen(root, 'focusout', event => {
-    if (root.contains((event as FocusEvent).relatedTarget as Node | null) || inputs.day.readOnly) return;
+  const focus = observeFieldFocus(root, { leave() {
+    if (inputs.day.readOnly) return;
     const { violation } = read(); committed = violation === 'empty' ? '' : violation; render();
-  });
+  } });
+  const label = bindGroupLabel(root, () => inputs.day.focus());
+  scope.add(() => { focus.destroy(); label.destroy(); });
   const resets = observeFormReset(inputs.day, () => {
     if (scope.destroyed) return;
     held = initial.value; draft = initial.draft; committed = ''; failed = false; follow();

@@ -19,6 +19,9 @@
 .hw-stepper-responsive[data-display='radial'] .hw-stepper-mobile { display: flex; }
 .hw-stepper-responsive[data-display='list'] .hw-stepper { display: flex; }
 .hw-stepper-responsive[data-display='list'] .hw-stepper-mobile { display: none; }
+/* The summary moves below the ring when enlarged text leaves too little space beside it. */
+.hw-stepper-responsive[data-display] .hw-stepper-mobile { flex-wrap: wrap; }
+.hw-stepper-responsive[data-display] .hw-stepper-summary { flex: 1 1 8rem; overflow-wrap: anywhere; }
 /* components.css removes the line between the steps of a plain Stepper below 40rem, where this list is still vertical. */
 .hw-stepper-responsive[data-display='list'] .hw-step:not(:last-child)::after { display: block; }
 
@@ -34,3 +37,15 @@
   --hw-step-complete-connector: var(--hw-color-inverse);
 }
 .hw-stepper-responsive[data-tone='neutral'] .hw-stepper-ring { --hw-color-primary: var(--hw-color-inverse); }
+
+/* The ring, the markers and the lines are backgrounds, which a browser leaves out on paper unless it is told not to. */
+@media print {
+  .hw-stepper-responsive :is(.hw-step, .hw-stepper-ring)::before, .hw-stepper-responsive .hw-step::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Chromium prints no mask that excludes a shape, so the check mark of a complete step stands in a ring instead of being cut out of the disc. */
+  .hw-stepper-responsive .hw-step:is([data-state='complete'], [data-state='completed'])::before { mask: url('./assets/icons/tick-02.svg') center / 1.25rem no-repeat, radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)) border-box; }
+  .hw-stepper-responsive :is(.hw-step, .hw-stepper-mobile) { break-inside: avoid; }
+}
+/* Forced colours paint every background in the colour of the page, so the disc around the cut-out check mark and the lines would be gone. */
+@media (forced-colors: active) {
+  .hw-stepper-responsive .hw-stepper .hw-step:is([data-state='complete'], [data-state='completed'])::before, .hw-stepper-responsive .hw-stepper .hw-step:not(:last-child)::after { border-color: CanvasText; background: CanvasText; forced-color-adjust: none; }
+}

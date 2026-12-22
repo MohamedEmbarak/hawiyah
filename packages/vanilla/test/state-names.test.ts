@@ -65,9 +65,15 @@ describe('popover and menu panel', () => {
     const menu = mount('<div class="hw-menu"><button type="button" data-hw-trigger>More</button><div data-hw-panel role="menu" aria-label="More" hidden><button role="menuitem" type="button">Edit</button></div></div>');
     const menus = createMenu(menu, { align: 'end' }); expect(menu.dataset.align).toBe('end'); menus.destroy(); expect(menu.hasAttribute('data-align')).toBe(false);
   });
+  it('[TRIGGER-08] a click focuses the trigger of a popup, so that Escape closes it in browsers that do not focus a clicked button', () => {
+    const root = popover(); const controller = createPopover(root); const trigger = root.querySelector('button')!; expect(document.activeElement).toBe(document.body); trigger.click(); expect(document.activeElement).toBe(trigger); expect(controller.open).toBe(true);
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); expect(controller.open).toBe(false); expect(document.activeElement).toBe(trigger); controller.destroy();
+    const menu = mount('<div class="hw-menu"><button type="button" data-hw-trigger>More</button><div data-hw-panel role="menu" aria-label="More" hidden><button role="menuitem" type="button">Edit</button></div></div>'); const menus = createMenu(menu); const more = menu.querySelector('button')!;
+    more.click(); expect(document.activeElement!.getAttribute('role')).toBe('menuitem'); more.click(); expect(menus.open).toBe(false); expect(document.activeElement).toBe(more); menus.destroy();
+  });
   it('[PANEL-02] an open panel beyond the viewport is shifted back; closing removes the shift', () => {
     const root = popover(); const panel = root.querySelector<HTMLElement>('[data-hw-panel]')!; const before = root.outerHTML;
-    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320); panel.getBoundingClientRect = () => ({ left: 100, right: 388, width: 288 }) as DOMRect;
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320); panel.getBoundingClientRect = () => ({ width: 288 }) as DOMRect; panel.parentElement!.getBoundingClientRect = () => ({ left: 100, right: 180 }) as DOMRect;
     const controller = createPopover(root); expect(panel.hasAttribute('style')).toBe(false);
     controller.show(); expect(panel.style.getPropertyValue('--hw-panel-shift')).toBe('-76px');
     controller.close(); expect(panel.hasAttribute('style')).toBe(false); controller.show(); controller.destroy(); expect(panel.hasAttribute('style')).toBe(false); panel.hidden = true; expect(root.outerHTML).toBe(before);

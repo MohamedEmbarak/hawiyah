@@ -71,10 +71,10 @@ same time as the others:
 
 | Job | What it runs |
 |---|---|
-| `check` | `pnpm test` and `pnpm typecheck:playground` |
+| `check` | `pnpm test`, `pnpm typecheck:playground` and `pnpm typecheck:fixtures` |
 | `packages` | `pnpm check:packages`, then the same with `--minimum` |
 | `browser` | `node scripts/prepare-demo.mjs` and `pnpm test:browser`, in six parts |
-| `engines` | `pnpm test:host` in Chromium, in Firefox and in WebKit (`HAWIYAH_HOST_BROWSERS`) |
+| `engines` | `pnpm test:host` in Chromium, in Firefox and in WebKit (`HAWIYAH_HOST_BROWSERS`), each in two parts |
 | `frameworks` | `pnpm test:portals` and `node tests/browser/framework-calendars.mjs` on the built React, Vue and Angular example applications |
 
 A browser test that fails is named on the page of the run.

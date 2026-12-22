@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetTextWarnings } from '@hawiyah/core';
 import { account, accountMarkup, fieldMarkup } from '../../core/test/fixtures/field-markup.js';
+import { leaveWindow, press, release } from '../../core/test/fixtures/press.js';
 import { createIdentifierField, enhance, type IdentifierFieldController, type IdentifierFieldOptions } from '../src/index.js';
 
 const controllers: IdentifierFieldController[] = [];
@@ -48,12 +49,27 @@ describe('IdentifierField', () => {
     expect((events.mock.calls[0]![0] as CustomEvent).detail).toEqual({ value: iban }); expect(events.mock.calls[0]![0].target).toBe(root); document.removeEventListener('hw:change', events);
   });
 
-  it('[if-groups] shows groups while idle and the plain value while editing, with the caret on the same character', () => {
+  it('[if-groups] shows groups while idle and the plain value while editing, with the caret on the same character', async () => {
     const { changed } = setup({ value: iban }); expect(input().value).toBe(grouped);
-    input().setSelectionRange(7, 7); input().focus(); expect(input().value).toBe(iban); expect(input().selectionStart).toBe(6);
+    input().setSelectionRange(7, 7); input().focus(); await settle(); expect(input().value).toBe(iban); expect(input().selectionStart).toBe(6);
     type(`${iban.slice(0, 6)} 9${iban.slice(6)}`, 8); expect([input().value, input().selectionStart]).toEqual([`${iban.slice(0, 6)}9${iban.slice(6)}`, 7]);
     type(iban); leave(); expect(input().value).toBe(grouped); expect(changed).toHaveBeenLastCalledWith(iban);
     write(iban); expect(input().value).toBe(grouped);
+  });
+
+  it('[if-select] keeps the characters that a script selects with the focus', async () => {
+    setup({ value: iban }); input().focus(); input().setSelectionRange(5, 9); await settle(); expect([input().value, input().selectionStart, input().selectionEnd]).toEqual([iban, 4, 8]);
+  });
+
+  it('[if-press] changes its text and shows its message only when a press is over', async () => {
+    const { form } = setup({ value: iban }); form.insertAdjacentHTML('beforeend', '<button type="button">التالي</button>'); const next = form.querySelector('button')!;
+    press(input()); await settle(); expect(input().value).toBe(grouped); input().setSelectionRange(12, 12); await release(input()); expect([input().value, input().selectionStart]).toEqual([iban, 10]);
+    type('SA03'); press(next); expect(message()).toBeNull(); await release(next); expect(message()!.textContent).toBe(account.invalidMessage);
+  });
+
+  it('[if-window] reports nothing and keeps the plain text when another window takes the focus', async () => {
+    setup(); type('SA038'); await settle(); const focused = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    leaveWindow(input()); expect([input().value, message()]).toEqual(['SA038', null]); focused.mockRestore(); leave(); expect(message()).not.toBeNull();
   });
 
   it('[if-excess] keeps characters that do not belong, and those too many', () => {

@@ -14,7 +14,7 @@ import {
 } from "vue";
 import type { PropType, Ref, VNodeChild } from "vue";
 import { getDirection } from "@hawiyah/core";
-import { createTypeahead, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, restoreFocus, observeReadonlyChoice, prepareToastDismissFocus } from "@hawiyah/core/internal";
+import { createTypeahead, focusClickedTrigger, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, restoreFocus, observeReadonlyChoice, prepareToastDismissFocus } from "@hawiyah/core/internal";
 import type { HeadingLevel, Option } from "@hawiyah/core";
 import { Button, type ButtonVariant } from "./forms.js";
 import { Dialog } from "./interactive.js";
@@ -239,7 +239,7 @@ export const Popover = defineComponent({
       ...(props.disabled ? { disabled: true } : {}),
       "aria-expanded": model.value.value,
       "aria-controls": id,
-      onClick: () => { if (!props.disabled) model.set(!model.value.value); },
+      onClick: () => { if (!props.disabled) { focusClickedTrigger(trigger()); model.set(!model.value.value); } },
     });
     return () =>
       h(

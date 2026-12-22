@@ -3,13 +3,13 @@ import { getStepProgressState } from '@hawiyah/core/internal';
 import { forwardedAriaHost } from './host-attributes';
 import { HwStepperComponent, type HwStepItem } from './navigation';
 import { HwNamedRoot } from './root-name';
-import { HwTexts } from './text';
+import { HW_STEPPER_OWNER, HwTexts } from './text';
 
 /** Where the reader is in a sequence of steps: the Stepper list, or a ring with the current and the next step. It moves
  * nothing by itself. The host is the root. `label`, or an aria-label or aria-labelledby written on the host, names the
  * list and the group of the radial view, one of which is displayed. */
 @Component({
-  selector: 'hw-step-progress', standalone: true, imports: [HwStepperComponent],
+  selector: 'hw-step-progress', standalone: true, imports: [HwStepperComponent], viewProviders: [{ provide: HW_STEPPER_OWNER, useValue: 'hw-step-progress' }],
   host: { ...forwardedAriaHost, class: 'hw-stepper-responsive', '[attr.data-display]': 'display', '[attr.data-tone]': 'tone' },
   template: `@if (state; as state) {<hw-stepper [items]="items" [current]="current" [activeIndex]="activeIndex" [completeLabel]="texts.need('completeLabel', completeLabel) ?? ''" [upcomingLabel]="texts.need('upcomingLabel', upcomingLabel) ?? ''" [aria-label]="rootName" [aria-labelledby]="ariaLabelledby" [aria-describedby]="ariaDescribedby" /><div class="hw-stepper-mobile" role="group" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby"><span class="hw-stepper-ring" aria-hidden="true" [style.--hw-step-progress]="state.progress + '%'">{{ print(state.position) }}/{{ print(state.total) }}</span><div class="hw-stepper-summary">@if (texts.call('getProgressLabel', getProgressLabel, [state.position, state.total]); as text) {<p class="hw-stepper-position">{{ text }}</p>}@if (state.current) {<strong>{{ state.current.label }}</strong>}@if (state.next && getNextLabel?.(state.next); as text) {<p class="hw-stepper-next">{{ text }}</p>}</div></div>}`,
 })

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetTextWarnings } from '@hawiyah/core';
 import { birthDate, birthDateMarkup, fieldMarkup } from '../../core/test/fixtures/field-markup.js';
+import { leaveWindow, press, release } from '../../core/test/fixtures/press.js';
 import { createDateFields, enhance, type DateFieldsController, type DateFieldsOptions } from '../src/index.js';
 
 const controllers: DateFieldsController[] = [];
@@ -64,6 +65,13 @@ describe('DateFields', () => {
     expect([year.value, year.selectionStart]).toEqual(['1690', 2]);
   });
 
+  it('[df-paste] removes an authored maxlength, which cuts a pasted text before its spaces and marks are removed', () => {
+    const { changed } = setup({}, '', legend + row.replaceAll('data-hw-part', 'maxlength="2" data-hw-part'));
+    expect(['day', 'month', 'year'].filter(part => input(part).hasAttribute('maxlength'))).toEqual([]);
+    typeDate(' 15', '\u200f3', '1990 '); expect(texts()).toEqual(['15', '3', '1990']); expect(changed.mock.calls).toEqual([['1990-03-15']]);
+    controllers.pop()!.destroy(); expect(input('day').getAttribute('maxlength')).toBe('2');
+  });
+
   it('[df-compose] leaves a composed text alone until its composition ends', () => {
     setup(); const day = input('day');
     day.focus(); day.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true })); write(day, '\u0661'); expect(day.value).toBe('\u0661');
@@ -86,6 +94,23 @@ describe('DateFields', () => {
     // The same mistake made again is reported when focus leaves again, not while it is typed.
     type('day', '31'); leave(); expect(message()).not.toBeNull(); type('day', '28'); type('day', '31'); expect(message()).toBeNull(); expect(invalidParts()).toEqual([]);
     for (const part of ['day', 'month', 'year']) write(input(part), ''); leave(); expect(message()).toBeNull();
+  });
+
+  it('[df-press] keeps its message back until a press outside is over, and for a press on the label of another input', async () => {
+    const { form } = setup(); form.insertAdjacentHTML('beforeend', '<button type="button">التالي</button>'); const next = form.querySelector('button')!, label = input('month').labels![0]!;
+    type('day', '31'); press(label); expect(document.activeElement).toBe(document.body); await release(label, input('month')); expect(message()).toBeNull();
+    press(next); expect(message()).toBeNull(); await release(next); expect(message()!.textContent).toBe(birthDate.incompleteMessage); expect(invalidParts()).toEqual(['month']);
+  });
+
+  it('[df-window] reports nothing when another window takes the focus', () => {
+    setup(); type('day', '31'); const focused = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    leaveWindow(input('day')); expect(message()).toBeNull(); focused.mockRestore(); leave(); expect(message()).not.toBeNull();
+  });
+
+  it('[df-label] a click on a label that names the group moves focus to the first input, until it is destroyed', () => {
+    mount(`<div class="hw-field"><label class="hw-label" for="dob">تاريخ الميلاد</label><fieldset class="hw-field hw-date-fields" id="dob" data-hw="date-fields">${row}</fieldset></div>`);
+    const controller = createDateFields(document.querySelector('fieldset')!, messages), label = document.querySelector('label')!;
+    label.click(); expect(document.activeElement).toBe(input('day')); leave(); controller.destroy(); label.click(); expect(document.activeElement).toBe(document.body);
   });
 
   it('[df-range] reports a date outside min and max with invalidMessage and never submits it', async () => {

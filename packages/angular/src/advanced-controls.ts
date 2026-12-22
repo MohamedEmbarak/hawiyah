@@ -482,7 +482,12 @@ export class HwDatePickerComponent extends HwExpandedValueControl<string> implem
   protected override syncDom() { const input = this.dateInput?.nativeElement; if (input) input.value = this.displayedDate; }
   private get blocked() { return this.disabled || this.readOnly || !this.dateInput || isDisabled(this.dateInput.nativeElement); }
   ngAfterViewInit(): void { this.syncValidity(); }
-  protected edit(value: string): void { if (this.blocked) return; this.draft = value; if (!value || isDateInRange(value)) super.update(value); this.syncValidity(); }
+  protected edit(value: string): void {
+    if (this.blocked) return;
+    this.draft = value; if (!value || isDateInRange(value)) super.update(value); this.syncValidity();
+    // Enter can follow before Angular renders, as from a barcode scanner: a form reads the date in the hidden input.
+    this.changeDetector.detectChanges();
+  }
   protected override update(value: string): void { if (this.disabled || this.readOnly || value && !isDateInRange(value)) return; this.draft = value; super.update(value); this.syncValidity(); }
   protected inputKeydown(event: KeyboardEvent) { if (!event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.key === 'ArrowDown' && !this.blocked) { event.preventDefault(); this.openCalendar(this.dateInput!.nativeElement); } }
   protected openCalendar(trigger: HTMLElement) { if (this.blocked) return; this.dialog?.show(trigger); this.pickerCalendar?.focusSelected(); }

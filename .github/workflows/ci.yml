@@ -36,6 +36,8 @@ jobs:
         run: pnpm test
       - name: Typecheck the guide
         run: pnpm typecheck:playground
+      - name: Typecheck the pages of the browser tests
+        run: pnpm typecheck:fixtures
 
   # The packed tarballs in applications outside the workspace.
   packages:
@@ -89,7 +91,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # The fixture host in the three browser engines.
+  # The fixture host in the three browser engines, each in two parts.
   engines:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -97,6 +99,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
+        part: [1, 2]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -110,14 +113,14 @@ jobs:
       - name: Install the browser
         run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - name: Fixture host tests
-        run: pnpm test:host
+        run: pnpm test:host --shard=${{ matrix.part }}/2
         env:
           HAWIYAH_HOST_BROWSERS: ${{ matrix.browser }}
       - name: Upload browser test report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-results-${{ matrix.browser }}
+          name: playwright-results-${{ matrix.browser }}-${{ matrix.part }}
           path: test-results/
           retention-days: 7
           if-no-files-found: ignore

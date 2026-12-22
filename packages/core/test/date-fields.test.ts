@@ -25,6 +25,8 @@ describe('parseDateFields', () => {
     expect(parseDateFields(parts('0', '3', '1990'))).toEqual(refused('invalid', 'day'));
     expect(parseDateFields(parts('x', '3', '1990'))).toEqual(refused('invalid', 'day'));
     expect(parseDateFields(parts('5', '13', '1990'))).toEqual(refused('invalid', 'month'));
+    expect(parseDateFields(parts('45', '13', '1990'))).toEqual(refused('invalid', 'day'));
+    expect(parseDateFields(parts('31', '13', '1447'), { calendar: 'islamic-umalqura' })).toEqual(refused('invalid', 'day'));
     expect(parseDateFields(parts('5', '3', '199o'))).toEqual(refused('invalid', 'year'));
     expect(parseDateFields(parts('5', '3', '0000'))).toEqual(refused('invalid', 'year'));
   });
@@ -111,6 +113,8 @@ it('rewriteInputText keeps the caret behind the same characters and leaves an un
   input.value = '1 2 \u0663'; input.setSelectionRange(4, 4);
   expect(rewriteInputText(input, normalizeDateFieldText)).toBe('123');
   expect([input.value, input.selectionStart, input.selectionEnd]).toEqual(['123', 2, 2]);
+  input.value = '1 2 3'; input.setSelectionRange(2, 5, 'backward'); rewriteInputText(input, normalizeDateFieldText);
+  expect([input.selectionStart, input.selectionEnd, input.selectionDirection]).toEqual([1, 3, 'backward']);
   input.value = ' 45 '; input.setSelectionRange(1, 4); input.blur();
   const select = input.setSelectionRange; let selected = 0; input.setSelectionRange = () => { selected++; };
   rewriteInputText(input, normalizeDateFieldText); input.setSelectionRange = select;

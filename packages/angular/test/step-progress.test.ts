@@ -60,12 +60,11 @@ it('[sp-name] an aria-label or aria-labelledby written on the host names both vi
   expect(names).toEqual([[undefined, undefined, 'Own', 'Own'], [undefined, undefined, 'heading', 'heading']]);
 });
 
-it('[sp-missing-text] a missing text renders nothing in its place and warns once', () => {
+it('[sp-missing-text] a missing text renders nothing in its place and warns once, under the name of this component and not of the Stepper inside it', () => {
   const warnings = missingTextWarnings();
   const { root, update } = page(`<hw-step-progress [items]="items" [current]="current" />`, { items, current: 'documents' }); update({ current: 'review' });
   expect(root.querySelector('[aria-label], .hw-sr-only, p')).toBeNull(); expect(radial(root)).toEqual(['75%', '3/4', 'Review']);
-  const own = warnings.filter(message => message.startsWith('Hawiyah: hw-step-progress '));
-  expect(own.map(message => /requires "(\w+)"/.exec(message)![1]).sort()).toEqual(['completeLabel', 'getProgressLabel', 'label', 'upcomingLabel']);
+  expect(warnings.map(message => /^Hawiyah: ([\w-]+ requires "\w+")/.exec(message)?.[1]).sort()).toEqual(['completeLabel', 'getProgressLabel', 'label', 'upcomingLabel'].map(name => `hw-step-progress requires "${name}"`));
 });
 
 it('[sp-rtl] Arabic texts are printed as given and no direction is set', () => {
