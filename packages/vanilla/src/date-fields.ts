@@ -54,6 +54,9 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
     const input = inputs[part];
     const presence = observeFieldValue(input); scope.add(() => presence.destroy());
     remember(scope, input, ['id', 'type', 'inputmode', 'maxlength', 'autocomplete', 'required', 'aria-required', 'aria-invalid', 'aria-label']);
+    remember(scope, input, ['data-size', 'data-variant']);
+    // The size and the variant are written once, on the group.
+    for (const look of ['data-size', 'data-variant']) { const value = root.getAttribute(look); if (value && !input.hasAttribute(look)) input.setAttribute(look, value); }
     rememberValidity(scope, input); scope.add(() => { input.value = originalTexts[part]; });
     if (!input.id) input.id = `${id}-${part}`;
     input.type = 'text'; input.inputMode = 'numeric';

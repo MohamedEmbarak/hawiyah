@@ -19,6 +19,7 @@ import { FileDropzone as FileDropzoneBase } from './file-dropzone.js';
 import { Combobox as ComboboxBase } from './combobox.js';
 import { Dialog as DialogBase } from './dialog.js';
 import { Drawer as DrawerBase } from './drawer.js';
+import { Menu as MenuBase } from './menu.js';
 import { Popover as PopoverBase } from './popover.js';
 import { ToggleGroup as ToggleGroupBase } from './toggle-group.js';
 import { Calendar as CalendarBase } from './calendar.js';
@@ -82,7 +83,7 @@ export const Combobox = ComboboxBase as unknown as WithNativeAttributes<typeof C
 
 export const DatePicker = DatePickerBase as unknown as WithNativeAttributes<typeof DatePickerBase, Pick<InputHTMLAttributes, 'id' | 'name' | 'form' | 'autocomplete'>, NativeElement<HTMLInputElement>>;
 
-export const NavigationDrawer = NavigationDrawerBase as unknown as WithNativeAttributes<typeof NavigationDrawerBase, Pick<HTMLAttributes, 'id'>, Overlay & Pick<ModalOverlay, 'element'>>;
+export const NavigationDrawer = NavigationDrawerBase as unknown as WithNativeAttributes<typeof NavigationDrawerBase, Pick<HTMLAttributes, 'id'>, ModalOverlay>;
 
 // class and style go to the root span; every other native attribute and listener goes to the button.
 export const CopyButton = CopyButtonBase as unknown as WithNativeAttributes<typeof CopyButtonBase, Omit<ButtonHTMLAttributes, 'type' | 'aria-label'>, Focusable>;
@@ -103,6 +104,7 @@ export const ErrorSummary = ErrorSummaryBase as unknown as WithNativeAttributes<
 export const Dialog = DialogBase as unknown as WithExposed<typeof DialogBase, ModalOverlay>;
 export const Drawer = DrawerBase as unknown as WithExposed<typeof DrawerBase, ModalOverlay>;
 export const Popover = PopoverBase as unknown as WithExposed<typeof PopoverBase, Overlay>;
+export const Menu = MenuBase as unknown as WithExposed<typeof MenuBase, Overlay>;
 export const Calendar = CalendarBase as unknown as WithExposed<typeof CalendarBase, Focusable>;
 export const ConfirmationPanel = ConfirmationPanelBase as unknown as WithExposed<typeof ConfirmationPanelBase, Focusable>;
 // With `multiple` the value is a list and without it a string, so a strict template takes a string ref or a list ref.

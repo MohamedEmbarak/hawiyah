@@ -42,3 +42,16 @@ it('[sl-focus-dialog] a list inside a dialog does not wait for that dialog', () 
   const last = document.getElementById('last')!; last.focus(); const restore = prepareSummaryListFocus(last); last.closest('.hw-summary-row')!.remove(); restore();
   expect(document.activeElement).toBe(list);
 });
+
+it('[sl-focus-click] a clicked button that the browser did not focus, as in Safari, takes focus at once, and focus moves on from there', () => {
+  const row = (id: string) => `<div class="hw-summary-row"><dd class="hw-summary-actions"><button data-hw-action="remove" id="${id}">Remove</button></dd></div>`;
+  document.body.innerHTML = `<dl tabindex="-1">${row('north')}${row('south')}</dl>`;
+  const list = document.querySelector('dl')!, north = document.getElementById('north')!;
+  // Safari focuses the closest ancestor that can take focus, which is the list, or nothing.
+  for (const place of [list, document.body]) {
+    if (place === list) list.focus(); else (document.activeElement as HTMLElement).blur();
+    expect(document.activeElement).toBe(place); prepareSummaryListFocus(north); expect(document.activeElement).toBe(north);
+  }
+  list.focus(); const restore = prepareSummaryListFocus(north); north.closest('.hw-summary-row')!.remove(); restore();
+  expect(document.activeElement!.id).toBe('south');
+});

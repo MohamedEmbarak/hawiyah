@@ -133,13 +133,17 @@ the whole string; the controller adds no words or punctuation to it.
 | --- | --- |
 | `createCalendar` | `label`, `previousLabel`, `nextLabel`, `rangeLabel`; `unsupportedMessage` while the calendar is `islamic-umalqura`; optional `getDayLabel(value)`; `locale` is required |
 | `createDatePicker` | `calendarLabel`, `openLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage`; `calendarSystemLabel`, `gregorianLabel`, `hijriLabel` while the switch is shown (`calendarSwitchable`, or `data-hw-calendar-switchable="false"` to leave it out); `unavailableMessage` when `isDateDisabled` is given; `locale` is required |
-| `createDateFields` | `incompleteMessage`, `invalidMessage`; `requiredMessage` when the group is required; `unsupportedMessage` while the calendar is `islamic-umalqura`; `label` (when the group has no legend, `aria-label` or `aria-labelledby`), `dayLabel`, `monthLabel`, `yearLabel` (when the input has no label) |
+| `createDateFields` | `incompleteMessage`, `invalidMessage`; `requiredMessage` when the group is required; `unsupportedMessage` while the calendar is `islamic-umalqura`; `label` (when the group has no legend, `aria-label` or `aria-labelledby`), `dayLabel`, `monthLabel`, `yearLabel` (when the input has no label). The inputs take `data-size` and `data-variant` of the fieldset unless they state their own |
 | `createIdentifierField` | `invalidMessage`; `label` (when the input has no label, `aria-label` or `aria-labelledby`) |
 | `createCarousel` | `label`, `getSlideLabel(position, total)` (one-based), `emptyLabel`; optional `carouselDescription`, `slideDescription` |
+| `createCheckboxGroup` | `requiredMessage` when the group is required; `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createCombobox` | `getResultsMessage(count)`; `requiredMessage` when the input is required |
 | `createContentNavigation` | `label` |
 | `createCopyButton` | `label` (when the button has no `aria-label`, `aria-labelledby` or text), `copiedMessage`, `failedMessage` |
+| `createErrorSummary` | `title` (when no `.hw-error-summary-title` is authored); the `message` of each item |
 | `createFeedback` | `successMessage` (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons="yes"]` and `[data-hw-feedback-reasons="no"]` groups of checkboxes inside `[data-hw-feedback-comment]`: the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
+| `createFilterPanel` | `label` (when the form has no `aria-label` or `aria-labelledby`); `getActiveMessage(count)` (`data-hw-active-message="{count} …"`) while the count is above 0. The texts of the buttons are authored |
+| `createAppliedFilters` | `label` (when the root has no `aria-label` or `aria-labelledby`); `getRemoveLabel(item)` (`data-hw-remove-label="… {label}"`) for each remove button without a name or a text |
 | `createFileDropzone` | `getRejectedMessage(rejected)` when `accept` or `maxSize` is set (asked for at the moment of a rejection otherwise); when `[data-hw-file-status]` exists: `getSelectedMessage(files)`, `unsupportedDropMessage` |
 | `createFileUploadList` | `label`, unless the list has an `aria-label` or `aria-labelledby`; every text of a row is authored markup |
 | `createNumberField` | the names of authored step buttons, unless they have an `aria-label` or text: `incrementLabel`, `decrementLabel` |
@@ -147,7 +151,9 @@ the whole string; the controller adds no words or punctuation to it.
 | `createNavigationDrawer` | `navigationLabel` |
 | `createPagination` | `label`; with an items container `getPageLabel(page)`, `getGapLabel(start, end)`, `jumpLabel`, `goLabel` |
 | `createPasswordField` | `showLabel`, `hideLabel` |
+| `createRadioGroup` | `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createRangeSlider` | `getRangeLabel(lower, upper)` (`data-hw-range-label="{lower} – {upper}"`) when the root contains `[data-hw-range-output]` |
+| `createResultsView` | the text of the current status: `resultsMessage`, `loadingMessage`, `emptyTitle` (else the authored heading of `.hw-empty`) or `errorMessage` (else the authored text of the alert). For the first status an authored text in `.hw-results-status` is enough |
 | `createPortalHeader` | `menuLabel`, `navigationLabel`; optional `brandLabel` (see [PORTAL.md](PORTAL.md)) |
 | `createSideNavigation` | `label` (when the nav has no `aria-label` or `aria-labelledby`) |
 | `createSearchField` | `clearLabel`; `getResultsMessage(count)` when suggestions are given |
@@ -285,6 +291,24 @@ that blocks the submission. Read-only is `data-hw-readonly="true"`. See
 [EXPANSION-API.md](EXPANSION-API.md) for RangeSlider, TagInput, PinInput,
 MultiSelect, PasswordField and FileDropzone.
 
+**RadioGroup and CheckboxGroup.** `createRadioGroup` (`data-hw="radio-group"`) and
+`createCheckboxGroup` (`data-hw="checkbox-group"`) work on an authored
+`fieldset.hw-field.hw-radio-group` or `fieldset.hw-field.hw-checkbox-group`:
+`legend.hw-label, div.hw-choice-list > label.hw-choice > input.hw-radio` or
+`input.hw-checkbox`, then the text, `p.hw-hint, p.hw-error`.
+`data-orientation="horizontal"` on the fieldset places the options side by side and
+wraps them. An option with a description holds its label in a `span` and the
+description in `span.hw-choice-description`; the input names the first in
+`aria-labelledby` and the second in `aria-describedby`.
+The native inputs hold the state. `value` is the value of the checked radio, or `''`,
+and for checkboxes the list of the checked values in document order; `setValue()`
+writes it, and the option `value` replaces the authored choice, after a form reset
+too. Radios without a `name` take the id of the root. Radios carry `required`
+themselves; `data-hw-required="true"` with `data-hw-required-message` on a checkbox
+group asks for at least one option, and the first enabled checkbox then holds the
+message as its custom validity. `data-hw-readonly="true"` makes either group
+read-only.
+
 Changed in this release:
 
 | Controller | Before | Now | Migration |
@@ -370,6 +394,27 @@ example by selecting the value. Focus stays on the button. The controller return
 `{ state, copy(), destroy() }`; `destroy()` restores every authored attribute and
 the status text. `CopyStatus` and `CopyResult` are re-exported as types.
 
+## ErrorSummary
+
+`createErrorSummary(root, options?)` (registered as `data-hw="error-summary"`) lists
+what stopped a form from being sent and leads to each field. The root is
+`div.hw-error-summary`; a text in it stays between the heading and the list. An
+authored `.hw-error-summary-title` names the summary; without one the controller
+writes the heading from `title` (`data-hw-title`) at `headingLevel`
+(`data-hw-heading-level`, 2).
+
+- `update(items)` shows one link for each `{ fieldId, message }`, and an empty list
+  hides the root. `fieldId` is the id of the control, or of the group or wrapper that
+  holds it. A list that the page wrote works too:
+  `ul.hw-error-summary-list > li > a.hw-link[href="#field-id"]`.
+- The summary takes focus when it goes from no errors to some;
+  `data-hw-auto-focus="false"` turns this off. Call `focus()` after a repeated failed
+  submission. Both show the summary from its title on, also below a sticky header.
+- A link opens the closed `details` around its field, scrolls the field into view with
+  its label and focuses the control, or the checked radio of a group. The address
+  stays as it is. A link to an id that is not in the page does nothing and warns once
+  in development.
+
 ## SummaryList
 
 `createSummaryList(root, options?)` (registered as `data-hw="summary-list"`) names
@@ -435,6 +480,36 @@ as the reader left it. `destroy()` restores the authored attributes.
 the drawer is shown, so the group of the current page is open when the drawer
 opens, and its controller has the same `refresh()` for a current page that moves
 while the drawer is open.
+
+## FilterPanel and AppliedFilters
+
+`createFilterPanel(form, options?)` (registered as `data-hw="filter-panel"`)
+enhances an authored `form.hw-filter-panel`: the `button.hw-filter-panel-toggle`
+opens and closes the `div.hw-filter-panel-content` below 48rem, and each filter is a
+`details.hw-filter-group`. The form reads `data-open="true|false"`,
+`data-hw-label`, `data-hw-active-count` and `data-hw-active-message`; the clear
+button carries `data-hw-clear`. The buttons and the groups are native elements and
+keep their keys. `hw:change` reports `{ open }`, `{ clear: true }` and, while
+`onApply` is given, `{ apply }` with the form data. Without `onApply` the browser
+submits the form.
+
+`createAppliedFilters(root, options?)` (registered as `data-hw="applied-filters"`)
+shows the filters in use as chips. An authored entry is an `li` with the id of the
+filter in `data-hw-value`; the root reads `data-hw-label` and
+`data-hw-remove-label`. `hw:change` reports `{ remove }` with that id, and the
+application removes the entry.
+
+## ResultsView
+
+`createResultsView(root, options?)` (registered as `data-hw="results-view"`)
+enhances an authored `section.hw-results` and shows its parts for
+`data-status="ready|loading|empty|error"`. The section reads
+`data-hw-results-message`, `data-hw-loading-message`, `data-hw-empty-title` and
+`data-hw-error-message`. The selects carry `data-hw-results-sort` and
+`data-hw-results-page-size`. The button of the alert carries
+`data-hw-results-retry`, and an element that replaces `.hw-empty` carries
+`data-hw-results-empty`. The selects and the buttons are native elements and keep
+their keys. `hw:change` reports `{ sort }`, `{ pageSize }` and `{ retry: true }`.
 
 ## Client-side routing
 

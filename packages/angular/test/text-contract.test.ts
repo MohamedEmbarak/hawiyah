@@ -180,15 +180,15 @@ describe('text is supplied by the application', () => {
 
   it('renders no empty label, legend or placeholder where optional field text is absent', () => {
     const warnings = missingTextWarnings();
-    const fields = `<hw-text-field controlId="text" /><hw-textarea controlId="area" /><hw-select controlId="select" [options]="[]" /><hw-combobox controlId="combo" [options]="[]" ${withText.combobox} /><hw-password-field controlId="password" ${withText.passwordField} /><hw-number-field controlId="number" /><hw-pin-input controlId="pin" /><hw-tag-input controlId="tags" ${withText.tagInput} /><hw-search-field controlId="search" label="Find" ${withText.searchField} /><hw-radio-group controlId="radio" [options]="[{value: 'a', label: 'A'}]" /><hw-range-slider controlId="range" ${withText.rangeSlider} /><hw-rating controlId="rating" ${withText.rating} /><hw-multi-select controlId="multi" [options]="[]" ${withText.multiSelect} />`;
+    const fields = `<hw-text-field controlId="text" /><hw-textarea controlId="area" /><hw-select controlId="select" [options]="[]" /><hw-combobox controlId="combo" [options]="[]" ${withText.combobox} /><hw-password-field controlId="password" ${withText.passwordField} /><hw-number-field controlId="number" /><hw-pin-input controlId="pin" /><hw-tag-input controlId="tags" ${withText.tagInput} /><hw-search-field controlId="search" label="Find" ${withText.searchField} /><hw-radio-group controlId="radio" label="Branch" [options]="[{value: 'a', label: 'A'}]" /><hw-range-slider controlId="range" ${withText.rangeSlider} /><hw-rating controlId="rating" ${withText.rating} /><hw-multi-select controlId="multi" [options]="[]" ${withText.multiSelect} />`;
     const { root } = page(fields);
     expect([...root.querySelectorAll('label, legend')].filter(label => !label.textContent!.trim())).toEqual([]);
-    // What remains is required text: the search field label, the two thumb labels and the visible label of the filter input.
-    expect([...root.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent)).toEqual(['Find', 'Minimum', 'Maximum', 'Search options']);
+    // What remains is required text: the labels of the search field and the radio group, the two thumb labels and the visible label of the filter input.
+    expect([...root.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent)).toEqual(['Find', 'Branch', 'Minimum', 'Maximum', 'Search options']);
     expect([...root.querySelectorAll('[placeholder]')].map(node => node.getAttribute('placeholder'))).toEqual([]);
     expect(warnings).toEqual([]);
     // The same fields with their text: one label or legend each, and the placeholder as written.
-    const named = page(fields.replace(/ controlId="(\w+)"/g, ' controlId="named-$1" label="Field $1" placeholder="Hint $1"').replace(' label="Find"', '')).root;
+    const named = page(fields.replace(/ controlId="(\w+)"/g, ' controlId="named-$1" label="Field $1" placeholder="Hint $1"').replace(/ label="(?:Find|Branch)"/g, '')).root;
     expect([...named.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent!.trim())).toEqual(['Field text', 'Field area', 'Field select', 'Field combo', 'Field password', 'Field number', 'Field pin', 'Field tags', 'Field search', 'Field radio', 'Field range', 'Minimum', 'Maximum', 'Field rating', 'Field multi', 'Search options']);
     expect(named.querySelector('hw-search-field input')!.getAttribute('placeholder')).toBe('Hint search'); expect(named.querySelector('hw-password-field input')!.getAttribute('placeholder')).toBe('Hint password'); expect(named.querySelector('hw-tag-input input')!.getAttribute('placeholder')).toBe('Hint tags');
   });

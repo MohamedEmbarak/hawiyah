@@ -1,4 +1,4 @@
-import { defineComponent, h, mergeProps, ref } from "vue";
+import { defineComponent, h, mergeProps, nextTick, ref } from "vue";
 import type { PropType } from "vue";
 import { normalizeRatingMax, normalizeRatingValue } from "@hawiyah/core";
 import { isDisabled } from "@hawiyah/core/internal";
@@ -27,12 +27,14 @@ export const Rating = defineComponent({
       props.defaultValue,
       (v) => emit("update:modelValue", v),
     );
-    useFormReset(element, () => model.set(props.defaultValue), () => {
+    // The radios show the state: after a reset, and after a choice that a controlled value did not follow.
+    const syncRadios = () => {
       const current = Math.floor(normalizeRatingValue(model.value.value, normalizeRatingMax(props.max)));
       element.value?.closest("fieldset")?.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach(input => {
         input.checked = Number(input.value) === current;
       });
-    });
+    };
+    useFormReset(element, () => model.set(props.defaultValue), syncRadios);
     return () => {
       const count = normalizeRatingMax(props.max);
       const current = Math.floor(normalizeRatingValue(model.value.value, count));
@@ -81,6 +83,7 @@ export const Rating = defineComponent({
                   onChange: (event: Event) => {
                     if (!props.readonly && !isDisabled(event.currentTarget as HTMLInputElement))
                       model.set(index + 1);
+                    void nextTick(syncRadios);
                   },
                 }),
                 h("span", { "aria-hidden": "true" }, "★"),

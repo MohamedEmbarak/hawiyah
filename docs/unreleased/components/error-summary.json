@@ -1,0 +1,30 @@
+{
+  "id": "error-summary",
+  "name": "ErrorSummary",
+  "labelAr": "ملخص الأخطاء",
+  "category": "feedback",
+  "description": "List of the errors that stopped the submission of a form, with a link to each field.",
+  "cssClasses": [
+    "hw-error-summary",
+    "hw-error-summary-title",
+    "hw-error-summary-list"
+  ],
+  "interaction": "interactive",
+  "sourceType": "interactive",
+  "planned": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "built": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "verified": [],
+  "evidence": [],
+  "notes": [],
+  "documentation": "https://mohamedembarak.github.io/hawiyah/#component/error-summary"
+}

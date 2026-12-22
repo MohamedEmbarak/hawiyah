@@ -1,0 +1,30 @@
+{
+  "id": "checkbox-group",
+  "name": "CheckboxGroup",
+  "labelAr": "مجموعة مربعات اختيار",
+  "category": "forms",
+  "description": "Any number of choices from a visible list of native checkboxes in a labelled group, which can require at least one.",
+  "cssClasses": [
+    "hw-checkbox-group",
+    "hw-choice-list",
+    "hw-choice-description"
+  ],
+  "interaction": "interactive",
+  "sourceType": "interactive",
+  "planned": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "built": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "verified": [],
+  "evidence": [],
+  "notes": [],
+  "documentation": "https://mohamedembarak.github.io/hawiyah/#component/checkbox-group"
+}

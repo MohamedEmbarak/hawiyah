@@ -11,8 +11,9 @@ The [versioning policy](../../docs/versioning.md) says what may change. The entr
 
 - `Direction = 'ltr' | 'rtl'`; `Orientation = 'horizontal' | 'vertical'`.
 - `Option = { value: string; label: string; disabled?: boolean; keywords?:
-  readonly string[] }`. `keywords` are extra search terms (synonyms,
-  abbreviations) that filtering matches; no adapter displays them.
+  readonly string[]; description?: string }`. `keywords` are extra search terms (synonyms,
+  abbreviations) that filtering matches; no adapter displays them. `description` is a
+  second text: RadioGroup and CheckboxGroup show it under the label.
 - `normalizeSearch(string)` folds Unicode compatibility forms, combining marks
   (Arabic diacritics and Latin accents), tatweel, case and redundant whitespace,
   and the Arabic letter variants: أ إ آ ٱ to ا, ؤ to و, ئ ى ی to ي, ة to ه and
@@ -345,6 +346,10 @@ names: it opens the closed `details` around it, scrolls the whole field into vie
 focuses its first available control, or the checked radio of a group. Use it for an
 error list of the application's own.
 
+The label of the field is in view afterwards: what stays on the screen over that
+place, such as a sticky header, is measured and left free, and the page's own
+`scroll-padding` counts.
+
 ## Shared value types
 
 - `FeedbackValue` is `{ helpful: boolean | null; comment: string; reasons?: string[] }`;
@@ -493,7 +498,7 @@ import from it. The comment of each function in `src/` is its reference.
 - Focus and lifecycle: `createCleanup`, `undoOnError` (runs a factory and destroys the
   scopes it has opened when it throws), `isDisabled`, `restoreFocus`,
   `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
-  `getErrorTarget` and the focus helpers of SummaryList and FilterPanel
+  `getErrorTarget`, `focusErrorSummary` and the focus helpers of SummaryList and FilterPanel
   (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it).
 - Layout: `keepPanelInView`, `observeTabOverflow`, `getTabOverflowIndices`,
   `createAccordionMotion`, `revealNavigationCurrent`.

@@ -29,7 +29,7 @@ export function useField(props: FieldDecoration, attrs: Record<string, unknown>,
   const labelId = computed(() => props.label ? `${decorationId.value}-label` : parent?.value.labelId);
   const describedby = computed(() => joinIds(attrs['aria-describedby'], parent?.value.describedby,
     props.hint && `${decorationId.value}-hint`, props.error && `${decorationId.value}-error`));
-  // Written by useFailedSubmission; a component that keeps this state itself leaves it false.
+  // Written by useFailedSubmission; a component that marks its own parts, such as DateFields, leaves it false.
   const failed = ref(false);
   const controlAttrs = computed(() => ({ id: id.value, 'aria-labelledby': attrs['aria-labelledby'] ?? (attrs['aria-label'] ? undefined : labelId.value),
     'aria-describedby': describedby.value, 'aria-invalid': props.error || parent?.value.invalid || failed.value ? true : attrs['aria-invalid'],
@@ -55,19 +55,29 @@ function followElement(element: Ref<Element | undefined>, attach: (current: Elem
   onBeforeUnmount(() => detach?.());
 }
 /** Keeps `failed` true from the `invalid` event of the control or group in `element` until it is valid again or its
- * form resets (CONTRACT.md "Validation state"). The check after each render sees a value the application wrote. */
+ * form resets (CONTRACT.md "Validation state"). The check after each render sees a value the application wrote. The check of
+ * a value change waits for the render, which applies the rule of the component or takes a refused value back. */
 export function useFailedSubmission(element: Ref<Element | undefined>, failed: Ref<boolean>) {
   let observer: FailedSubmissionObserver | undefined;
-  followElement(element, current => { const next = observer = observeFailedSubmission(current, value => { failed.value = value; }); return () => next.destroy(); });
+  followElement(element, current => { const next = observer = observeFailedSubmission(current, value => { failed.value = value; }, check => { void nextTick(check); }); return () => next.destroy(); });
   onUpdated(() => { if (failed.value) observer?.refresh(); });
 }
 export function useValue<T>(read: () => T | undefined, initial: T, emit: (value: T) => void) {
   const local = ref(initial) as Ref<T>;
   const value = computed(() => read() === undefined ? local.value : read() as T);
-  const sync = (next: T) => { local.value = next; };
+  // A bound value follows a change in the next render, or not at all when the application does not accept it.
+  let pending: { value: T } | undefined;
+  /** The value asked for last: a second change in the same task builds on it instead of the value that is still shown. */
+  const asked = () => pending ? pending.value : value.value;
+  const sync = (next: T) => { pending = undefined; local.value = next; };
   // Notifies only for a change: arrays and tuples are compared by content (core sameValue).
-  const set = (next: T) => { const changed = !sameValue(next, value.value); sync(next); if (changed) emit(next); };
-  return { value, set, sync };
+  const set = (next: T) => {
+    const changed = !sameValue(next, asked()); local.value = next;
+    if (!changed) return;
+    pending = { value: next }; emit(next);
+    void nextTick(() => { pending = undefined; });
+  };
+  return { value, asked, set, sync };
 }
 /** The listeners that write the held text back when the application refuses what the reader typed: the bound value then
  * stays as it was, so no render does it. Text in composition waits for its end, because a write would break it off. */

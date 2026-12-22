@@ -84,7 +84,7 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
     lifecycle: ['اعرض بطاقة لكل خدمة معروفة، واستخدم معرّف خدمة ثابتًا عند عرض مجموعة بطاقات.', 'تتنقل الروابط بصورة عادية. تغيّر التوفر أو الرسوم أو المدة التقديرية هو تحديث لبيانات التطبيق.', 'لا توجد وحدة لجلب البيانات أو إرسال الطلبات تحتاج إلى تهيئة أو إنهاء.'],
     accessibility: ['امنح رابط الإجراء اسمًا مميزًا عندما تكرر عدة بطاقات عبارة «عرض الخدمة».', 'أبقِ الروابط والأزرار منفصلة؛ ولا تغلف البطاقة كلها برابط إن كانت تتضمن عناصر تفاعلية أخرى.', 'أضف aria-hidden="true" إلى أيقونات الخدمة الزخرفية فقط.'],
     variants: ['افتراضية', 'مميّزة', 'مختصرة'],
-    frameworkNotes: 'يستخدم React الخصائص title وdescription وcategory وmetadata وicon وaction. ويستخدم Vue الخصائص title وdescription وbadge وmetadata مع فتحتي icon وaction. يتطلب hw-service-card في Angular الخاصيتين title وhref، ويوفّر category وduration وfee وvariant.',
+    frameworkNotes: 'تستخدم React وVue وAngular الخصائص title وdescription وcategory وmetadata؛ وتسبق شارة التصنيف العنوان، وتقع الأيقونة في div.hw-service-card-icon. يمرّر React الخاصيتين icon وaction، ويستخدم Vue فتحتي icon وaction، ويُسقط Angular عنصرين يحملان hwServiceIcon وhwServiceAction. ولا يظهر رابط الإجراء الذي تعرضه البطاقة بنفسها إلا مع href.',
     limitations: ['تعرض البطاقة المعلومات التي يقدّمها التطبيق؛ ولا تتحقق من الأهلية ولا تضمن مدة إنجاز الخدمة.'],
   }),
   'service-details': localize('service-details', {
@@ -104,7 +104,7 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
     lifecycle: ['اعرض سجل الخدمة ومتطلباتها قبل جمع بيانات الطلب.', 'استبدل المحتوى عند تغيير المسار أو الخدمة، وحافظ على تسلسل واضح للعناوين، وانقل التركيز إلى عنوان الصفحة الجديدة عبر الموجّه.', 'لا يسجّل هذا التركيب أي مراقبين أو متحكّمات لعناصر الصفحة.'],
     accessibility: ['استخدم قوائم حقيقية للمتطلبات وقوائم وصفية للمعلومات ذات التسميات.', 'اجعل روابط المساعدة واضحة، واذكر المستندات المطلوبة نصيًا بدل الاعتماد على الأيقونات أو اللون وحدهما.'],
     variants: ['معلومات في قائمة وصفية', 'متطلبات مع إجراء', 'أقسام إضافية يملكها التطبيق'],
-    frameworkNotes: 'يعرض React عنصر article باستخدام metadata وrequirements وaction. ويعرض Vue عنصر section باستخدام items وفتحة action. يقبل hw-service-details في Angular الخصائص details وrequirements؛ ومرّر الإجراءات المخصّصة ضمن محتواه.',
+    frameworkNotes: 'يعرض كل محوّل العنصر article.hw-service-details باستخدام metadata وقسم متطلبات اختياري، ويضع الإجراء في تذييله. يمرّر React الخاصية action، ويستخدم Vue فتحة action، ويُسقط Angular عنصرًا يحمل hwServiceAction.',
     limitations: ['يجب أن تأتي ضوابط الأهلية والسياسة الحالية وبيانات الخدمة المعتمدة من الجهة المالكة للخدمة.'],
   }),
   'portal-header': localize('portal-header', {

@@ -45,7 +45,7 @@ export type { FileUploadStatus } from './file-upload-state.js';
 export { isFileDrag } from './file-selection.js';
 export { createCopyFeedback, copyFeedbackIcons, COPY_FEEDBACK_DURATION } from './copy.js';
 export type { CopyFeedbackOptions, CopyFeedback } from './copy.js';
-export { getErrorTarget, getErrorSummaryEntries, cancelMissingErrorLink } from './error-summary.js';
+export { getErrorTarget, getErrorSummaryEntries, focusErrorSummary, cancelMissingErrorLink } from './error-summary.js';
 export { getSummaryListActions, prepareSummaryListFocus, checkLabelInName, checkDistinctName } from './summary-list.js';
 export { confirmationIcons } from './confirmation-panel.js';
 export { getStepProgressState } from './step-progress.js';

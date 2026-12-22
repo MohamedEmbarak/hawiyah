@@ -66,8 +66,8 @@ it('[sl-focus] focus that the reader or the application placed elsewhere stays t
   people.value = people.value.filter(row => row.id !== 'b'); await nextTick(); expect(document.activeElement).toBe(container.querySelector('input'));
 });
 
-it('[sl-rich] the value slot receives item and index and is not wrapped in bdi; an item without a value stays missing', () => {
-  const container = mount(() => h(SummaryList, { ...texts, items: [{ id: 'files', term: 'Files', value: 'plan.pdf' }, { id: 'blank', term: 'Blank', value: '  ' }] }, { value: ({ item, index }: { item: SummaryListItem; index: number }) => h('ul', h('li', `${index} ${item.value}`)) }));
+it('[sl-rich] the item slot shows the value: it receives item and index and is not wrapped in bdi; an item without a value stays missing', () => {
+  const container = mount(() => h(SummaryList, { ...texts, items: [{ id: 'files', term: 'Files', value: 'plan.pdf' }, { id: 'blank', term: 'Blank', value: '  ' }] }, { item: ({ item, index }: { item: SummaryListItem; index: number }) => h('ul', h('li', `${index} ${item.value}`)) }));
   expect([...container.querySelectorAll('.hw-summary-value')].map(value => html(value))).toEqual(['<ul><li>0 plan.pdf</li></ul>', 'Not provided']);
 });
 

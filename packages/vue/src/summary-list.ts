@@ -3,10 +3,11 @@ import type { PropType } from 'vue';
 import { checkDistinctName, checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core/internal';
 import type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
 import { listener, listens, needText, textOf } from './shared.js';
+import { headingTag } from './shared.js';
 
 export type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
 
-/** The answers a reader checks before submitting, each with the links or buttons that change it. The #value slot shows
+/** The answers a reader checks before submitting, each with the links or buttons that change it. The #item slot shows
  * the value of every item that has one; its content is not wrapped in bdi. */
 export const SummaryList = defineComponent({
   name: 'HwSummaryList', inheritAttrs: false,
@@ -35,7 +36,7 @@ export const SummaryList = defineComponent({
       return h('div', { key: item.id, class: 'hw-summary-row' }, [
         h('dt', { class: 'hw-summary-term' }, item.term),
         hasText(item.value)
-          ? h('dd', { class: 'hw-summary-value' }, slots.value?.({ item, index }) ?? [h('bdi', {}, item.value)])
+          ? h('dd', { class: 'hw-summary-value' }, slots.item?.({ item, index }) ?? [h('bdi', {}, item.value)])
           : h('dd', { class: 'hw-summary-value', 'data-missing': 'true' }, needText('SummaryList', 'missingMessage', props.missingMessage, 'an item has no value')),
         actions.length > 0 && h('dd', { class: 'hw-summary-actions' }, actions.map(action => action.href != null
           ? h('a', { key: action.value, class: 'hw-link', href: action.href, 'aria-label': actionName(action, item) }, action.label)
@@ -61,7 +62,7 @@ export const SummaryCard = defineComponent({
       const named = hasText(attrs['aria-label']) || hasText(attrs['aria-labelledby']);
       return h('section', mergeProps(attrs, { class: 'hw-card hw-summary-card', 'aria-labelledby': heading && !named ? titleId : attrs['aria-labelledby'] }), [
         (heading || slots.actions) && h('div', { class: 'hw-summary-card-header' }, [
-          heading && h(`h${props.headingLevel}`, { class: 'hw-summary-card-title', id: titleId }, heading),
+          heading && h(headingTag(props.headingLevel, 3), { class: 'hw-summary-card-title', id: titleId }, heading),
           slots.actions && h('div', { class: 'hw-summary-card-actions' }, slots.actions()),
         ]),
         slots.default?.(),

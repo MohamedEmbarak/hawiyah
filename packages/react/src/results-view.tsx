@@ -9,6 +9,7 @@ import { useFormReset } from './expanded-shared.js';
 import { Button } from './button.js';
 import { Select } from './select.js';
 import { cx, text, useControllable } from './shared.js';
+import { headingTag } from './shared.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
 interface ResultsViewBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> {
@@ -36,13 +37,15 @@ interface ResultsViewBaseProps extends Omit<ComponentPropsWithRef<'section'>, 't
   /** Visible label of the page size select, which is rendered when `pageSizeOptions` has entries. */
   pageSizeLabel?: string;
   pageSizeOptions?: readonly number[];
+  /** Text of a page size in the select, for example in Arabic-Indic digits. Else the number in Latin digits. */
+  formatPageSize?: (pageSize: number) => string;
   pageSize?: number;
   /** Else the first option. */
   defaultPageSize?: number;
   onPageSizeChange?: (pageSize: number) => void;
   /** Controls after the two selects, such as a view switch. */
   toolbar?: ReactNode;
-  /** Replaces the default empty message. */
+  /** Replaces the default empty message, unless it is null or false. */
   empty?: ReactNode;
   /** Shown below the content, and hidden with it. */
   pagination?: ReactNode;
@@ -52,7 +55,7 @@ export type ResultsViewProps = ResultsViewBaseProps & ({ onRetry?: undefined; re
 /** The states around a list: loading, none, failed, sorted, paged. The content and the pagination stay mounted in every
  * state and are hidden only while `status` is "empty". The application fetches, sorts and counts. `ref` receives the
  * section, whose `focus()` focuses the heading: call it after a page change. */
-export function ResultsView({ title, headingLevel = 2, status = 'ready', resultsMessage, loadingMessage, emptyTitle, emptyDescription, errorMessage, retryLabel, onRetry, sortLabel, sortOptions, sort: controlledSort, defaultSort, onSortChange, pageSizeLabel, pageSizeOptions, pageSize: controlledPageSize, defaultPageSize, onPageSizeChange, toolbar, empty, pagination, children, className, ref, ...props }: ResultsViewProps) {
+export function ResultsView({ title, headingLevel = 2, status = 'ready', resultsMessage, loadingMessage, emptyTitle, emptyDescription, errorMessage, retryLabel, onRetry, sortLabel, sortOptions, sort: controlledSort, defaultSort, onSortChange, pageSizeLabel, pageSizeOptions, formatPageSize = String, pageSize: controlledPageSize, defaultPageSize, onPageSizeChange, toolbar, empty, pagination, children, className, ref, ...props }: ResultsViewProps) {
   const generated = useId(), id = props.id ?? `hw-results-${generated}`;
   const firstSort = sortOptions?.find(option => !option.disabled)?.value ?? '', firstPageSize = pageSizeOptions?.[0] ?? 0;
   const [heldSort, setSort] = useControllable(controlledSort, defaultSort ?? firstSort, onSortChange);
@@ -74,7 +77,7 @@ export function ResultsView({ title, headingLevel = 2, status = 'ready', results
   const retry = () => { if (root.current) retried.current = prepareRemovalFocus(root.current, document.activeElement as HTMLElement, { item: ':scope > .hw-alert', control: 'button', fallback: heading.current }); onRetry?.(); };
 
   const name = text('ResultsView', 'title', title), named = hasText(props['aria-label']) || hasText(props['aria-labelledby']);
-  const Heading = `h${headingLevel}` as 'h2', EmptyHeading = `h${Math.min(headingLevel + 1, 6)}` as 'h3';
+  const Heading = headingTag(headingLevel, 2), EmptyHeading = headingTag(headingLevel, 2, 1);
   const emptyName = status === 'empty' ? text('ResultsView', 'emptyTitle', emptyTitle, 'status is "empty"') : undefined;
   const message = status === 'ready' ? text('ResultsView', 'resultsMessage', resultsMessage, 'status is "ready"') : status === 'loading' ? text('ResultsView', 'loadingMessage', loadingMessage, 'status is "loading"') : emptyName;
   const sortName = sortOptions?.length ? text('ResultsView', 'sortLabel', sortLabel, 'sortOptions is given') : undefined;
@@ -86,7 +89,7 @@ export function ResultsView({ title, headingLevel = 2, status = 'ready', results
       <p className="hw-results-status" role="status">{message}</p>
       {(sortName || pageSizeName || toolbar) && <div className="hw-results-controls">
         {sortName && <div className="hw-results-control"><Select id={`${id}-sort`} label={sortName} options={sortOptions} value={sort} onChange={event => setSort(event.currentTarget.value)} /></div>}
-        {pageSizeName && <div className="hw-results-control"><Select id={`${id}-page-size`} label={pageSizeName} options={pageSizeOptions!.map(size => ({ value: String(size), label: String(size) }))} value={String(pageSize)} onChange={event => setPageSize(Number(event.currentTarget.value))} /></div>}
+        {pageSizeName && <div className="hw-results-control"><Select id={`${id}-page-size`} label={pageSizeName} options={pageSizeOptions!.map(size => ({ value: String(size), label: formatPageSize(size) }))} value={String(pageSize)} onChange={event => setPageSize(Number(event.currentTarget.value))} /></div>}
         {toolbar}
       </div>}
     </div>

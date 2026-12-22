@@ -74,7 +74,9 @@ name may go.
   helper functions stay inside the package. Angular also exports `HW_FIELD`,
   `HwFieldContext` and `HwIdSource` for controls that the application writes.
 - React: every module with a component or a hook starts with `'use client'`. The entry
-  has no directive, so a React server build can import it.
+  has no directive, so a React server build can import it. A `ref` is the principal
+  native element of the component, for a field the control itself. `focus()` of the ref of
+  ConfirmationPanel and of ResultsView focuses the heading, as `focus()` does in Vue and Angular.
 - Vue: a template ref has the members that the component passes to `expose()`, and
   `InstanceType<typeof X>` has their types.
 - Angular: inputs, outputs, the methods the README documents and the members of
@@ -89,8 +91,9 @@ name may go.
 ## Core intended exports (coordinate additions)
 
 Public, from `@hawiyah/core`: `Direction = 'ltr' | 'rtl'`, `Option = {value: string; label:
-string; disabled?: boolean; keywords?: readonly string[]}`; keywords are matched by
-filtering and never displayed. `normalizeSearch(value: string): string`,
+string; disabled?: boolean; keywords?: readonly string[]; description?: string}`; keywords are
+matched by filtering and never displayed, and `description` is shown under the label by
+RadioGroup and CheckboxGroup. `normalizeSearch(value: string): string`,
 `filterOptions(options, query): Option[]`.
 `formatNumber(value, options)`, `formatDate(value, options)` using Intl with a
 required `options.locale` and explicit calendar/numberingSystem/timeZone;
@@ -140,7 +143,8 @@ strings.
   controllers an option that is passed explicitly replaces the authored name of
   an inner control: SearchField `clearLabel`, PasswordField `showLabel` and
   PortalHeader `brandLabel`; without the option the authored `aria-label` or text
-  of that control is its name.
+  of that control is its name. The messages of ResultsView belong to its status: an
+  option, an attribute or `setStatus` replaces the authored text of that status.
 - Text needed in every use is required: a required prop in React types,
   `@Input({ required: true })` in Angular, `required: true` in Vue. Text needed
   only when a prop, slot, handler or attribute switches a feature on is required
@@ -201,7 +205,9 @@ strings.
   and DataTable, which collates text, require it. A component that only shows
   a value prints what the application's function returns (Slider and RangeSlider
   `formatValue`, RangeSlider `getRangeLabel(lower, upper)`) or the value as
-  given, and writes no separator between two values.
+  given, and writes no separator between two values. The one exception is a figure
+  that is hidden from assistive technology and stands beside a text that says the
+  same: the ring of StepProgress and the score of RatingDisplay, such as `2/5`.
 - A missing locale is treated like missing text: a type error in React and
   Angular, and in every adapter `requireText(component, 'locale', locale)` warns
   in development before a helper would be called. The component then renders
@@ -343,6 +349,9 @@ prevented, so the browser's own report remains.
   `multiple` group renders one unnamed checkbox, hidden visually and from
   assistive technology, that blocks the submission, hands the focus to the first
   option and carries `requiredMessage`, which is required under that condition.
+- A required CheckboxGroup needs at least one option. No checkbox carries `required`:
+  the first enabled one carries `requiredMessage` as its custom validity while none is
+  checked.
 - A required control with a visible label shows one marker,
   `<span class="hw-required-marker" aria-hidden="true"> *</span>`, as the last
   child of its `label.hw-label` or `legend.hw-label`. The marker is never the
@@ -357,13 +366,17 @@ prevented, so the browser's own report remains.
 ## Field size and variant
 
 TextField, Textarea, Select and the fields built on them (PasswordField,
-NumberField, SearchField, Combobox, DatePicker) take `size` (`sm`, `md`, `lg`;
+NumberField, SearchField, Combobox, DatePicker, IdentifierField, DateFields) take `size` (`sm`, `md`, `lg`;
 default `md`) and `variant` (`outline`, `filled`; default `outline`) in React, Vue
 and Angular. The control always renders them as `data-size` and `data-variant`,
 the defaults included, as Button does; a button inside the field (the step
 buttons, the password toggle, the search submit) follows the size. The native
 `size` attribute, a width in characters, is not offered. Vanilla markup writes
 the two attributes.
+
+DateFields renders them on its fieldset and on each of its three inputs, whose labels
+follow the size. `createDateFields` gives the two of an authored fieldset to the
+inputs that state none of their own.
 
 The optional regions of InputGroup are `start` and `end` in every adapter, and an
 addon element exists only while its region has content.
@@ -372,17 +385,17 @@ addon element exists only while its region has content.
 
 A component that prints a heading takes `headingLevel`, 1 to 6, in React, Vue and
 Angular. Authored vanilla markup holds its own headings; Calendar and DatePicker,
-whose controllers write the name of the month, take the option or
-`data-hw-heading-level`.
+whose controllers write the name of the month, and ErrorSummary without an authored
+heading take the option or `data-hw-heading-level`.
 
-- The default is 1 for PageHeader and MobileTopBar; 2 for Dialog, Drawer,
-  NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation,
+- The default is 1 for PageHeader, MobileTopBar and ConfirmationPanel; 2 for Dialog, Drawer,
+  NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation, ErrorSummary,
   PortalHeader (the groups of a branch), PortalFooter, SiteVerification,
-  CookieConsent, NotificationList and ServiceDetails; 3 for EmptyState, Timeline,
-  ServiceCard, Calendar (the month) and the slide titles of the Angular Carousel.
+  CookieConsent, NotificationList, ResultsView and ServiceDetails; 3 for EmptyState, Timeline,
+  ServiceCard, SummaryCard, Calendar (the month) and the slide titles of the Angular Carousel.
 - A heading under another one of the same component is one level below it: the
   items of NotificationList, the requirements of ServiceDetails, the month of
-  DatePicker. No level passes 6.
+  DatePicker, the empty message of ResultsView. No level passes 6.
 - Core `normalizeHeadingLevel` settles the level in every adapter. The stylesheet
   gives the heading of a component one look at all six levels, so the level
   follows the outline of the page and never the design.
@@ -393,13 +406,14 @@ A list component takes data. Where an application displays more than the fields 
 an item, it writes one slot or template for all items, which receives the item and
 its index; there is no slot for one id or value.
 
-- Vue: `#item="{ item, index }"` on DescriptionList, Timeline and
-  NotificationList; `#tab` and `#panel` with the same two values on Tabs.
+- Vue: `#item="{ item, index }"` on DescriptionList, Timeline,
+  NotificationList and SummaryList; `#tab` and `#panel` with the same two values on Tabs.
 - Angular: the input `itemTemplate`, whose context is `$implicit` (the item) and
-  `index`, on the same three. The tabs are `hw-tab` elements with projected panels.
+  `index`, on the same four. The tabs are `hw-tab` elements with projected panels.
 - React: the fields of an item (`title`, `description`, `content`, `label`) are nodes,
   so an item carries its own content.
-- In DescriptionList the content stands in place of the description; in Timeline
+- In DescriptionList the content stands in place of the description, in SummaryList in
+  place of the value of every item that has one; in Timeline
   and NotificationList it follows the fields of the item and comes before its
   buttons. The component keeps the list, the item element, its state and its key.
 - A table has one slot per column instead: `cell-<key>` in Vue, `cell` of the
@@ -408,7 +422,7 @@ its index; there is no slot for one id or value.
 ## Controlled and observable state
 
 Every piece of state other than the value (`open`, `visible`, `expanded`,
-`query`, `page`, `index`, `month`, `calendar`, `current`, `sortKey`,
+`query`, `page`, `pageSize`, `index`, `month`, `calendar`, `current`, `sort`, `sortKey`,
 `sortDirection`) has one name in the four adapters
 and three members derived from it.
 
@@ -451,9 +465,18 @@ and three members derived from it.
   none: the component applies the reader's change and reports it. An Angular
   application that must veto a change writes the previous value back in
   `(<state>Change)`, or binds `[(<state>)]` and corrects its own field.
-- A vanilla controller method that changes state (`show`, `close`, `setOpen`,
-  `toggle`) notifies like an interaction; the framework adapters stay silent
-  when the application changes the bound state.
+- A second change before the first is rendered builds on the first, also when
+  the state is bound: two branches of a TreeView that open in one task are both
+  open.
+- The framework adapters stay silent when the application changes the bound
+  state. A method that the application calls reports the change like an
+  interaction does, in every adapter that has one: `show`, `close`, `setOpen` and
+  `toggle` of a vanilla controller, the `show` and `close` that Vue exposes, and
+  those of the Angular components. It reports once and at once, and a call that
+  changes nothing reports nothing. React has no such methods: the ref of Dialog is
+  the native dialog, whose `close()` reports with the native `close` event.
+- `disabled` closes an open Popover or Menu, and one that the application opens
+  while it is disabled stays closed. Both report `false` once.
 - An action is not state and is named by its verb with the same payload in
   every adapter (Menu `action`, CookieConsent `consent`, Feedback `feedback`,
   PinInput `complete`, which reports the code once when the reader has entered its
@@ -509,7 +532,7 @@ Something that happened in the component is a past participle.
 | `markedRead` | `hw-notification-list` | the id of the notification |
 | `preferencesRequested` | `hw-cookie-consent` | nothing |
 | `cancelled` | `hw-dialog`, `hw-drawer` | nothing; the reader pressed Escape |
-| `closed` | `hw-dialog`, `hw-drawer` | the `returnValue` of the native dialog |
+| `closed` | `hw-dialog`, `hw-drawer` | the `returnValue` of the native dialog, whoever closed it |
 
 An action with a name of its own has the same noun in every adapter.
 
@@ -536,6 +559,14 @@ and returns focus to it. A click focuses the trigger, also in Safari, which does
 not focus a clicked button, so that Escape and Tab start there. Vue and Angular
 render a packaged button only without one, and only then is `triggerLabel`
 required.
+
+Dialog, Drawer and NavigationDrawer take it in the same places: React through
+`trigger`, Vue through the same slot, vanilla through
+`[data-hw-dialog-open="<id>"]` anywhere in the document. In Angular the
+application's own button calls `show(trigger?)`. React and Vue write
+`aria-haspopup="dialog"` on it; elsewhere the application does. No adapter writes
+`aria-expanded`: a modal dialog hides its trigger while it is open, so `open` of
+the Vue slot is the state and nothing more.
 
 `align` (`start`, the default, or `end`; `data-align` on the root) is the edge of
 the trigger that the panel lines up with, in the direction of the text. An open
@@ -575,8 +606,8 @@ A control's own activation never drops keyboard focus to the document body.
 
 ## In-page links
 
-Packaged in-page links (the AppShell, PortalHeader and PortalLayout skip links
-and ContentNavigation links) are rendered as a bare `#id` on the server and on
+Packaged in-page links (the AppShell, PortalHeader and PortalLayout skip links,
+ContentNavigation links and the links of ErrorSummary) are rendered as a bare `#id` on the server and on
 the first client render. In the browser the adapter binds each link with
 `bindFragmentLink`: from the reader's first interaction the href resolves to the
 current document under any `<base href>`, including after client-side route
@@ -590,7 +621,7 @@ read the location during server rendering.
 ## Routed links
 
 Packaged links (Breadcrumb, NavigationDrawer, SideNavigation, SecondaryNav,
-PortalHeader, PortalFooter, Card, ServiceCard, Link) are plain `a[href]` anchors
+PortalHeader, PortalFooter, Card, ServiceCard, SummaryList, Link) are plain `a[href]` anchors
 in every adapter and stay so: pages work without script, and "open in new tab"
 and "copy link" keep working. No adapter depends on a router. An application with
 a client-side router calls core `bindLinkNavigation(root, {navigate, base?})`
