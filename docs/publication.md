@@ -81,7 +81,9 @@ pnpm test:browser
 pnpm test:host
 ```
 
-A second job builds the React, Vue and Angular example applications and runs
+A job for each of Firefox and WebKit builds the packages and runs
+`pnpm test:host` in that browser (`HAWIYAH_HOST_BROWSERS`). A further job builds
+the React, Vue and Angular example applications and runs
 `pnpm test:portals` and `node tests/browser/framework-calendars.mjs` on them.
 
 It deploys and publishes nothing. The publish workflow runs all of it on the

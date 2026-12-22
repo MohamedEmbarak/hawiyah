@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const examples = [{ name: 'react', port: 4174 }, { name: 'angular', port: 4175 }, { name: 'vue', port: 4176 }].filter(example => !process.argv[2] || process.argv[2] === example.name);
 if (!examples.length) throw new Error('Optional framework must be react, angular or vue.');
 const servers = [];
-let browser;
+let browser, running = '';
 const responds = async url => { try { return (await fetch(url)).ok; } catch { return false; } };
 try {
   for (const example of examples) {
@@ -23,6 +23,7 @@ try {
   }
   browser = await chromium.launch({ headless: true, executablePath: process.env.HAWIYAH_CHROMIUM || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined), args: ['--no-sandbox'] });
   for (const example of examples) {
+    running = example.name;
     const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
     const page = await context.newPage();
     const errors = []; page.on('pageerror', error => errors.push(error.message));
@@ -97,6 +98,10 @@ try {
     console.log(`${example.name}: calendar switching, canonical labels, keyboard selection, reopening, invalid-range submission, mobile RTL/dark layout and scoped axe passed`);
     await context.close();
   }
+} catch (error) {
+  // On GitHub the page of the run shows this line without the log.
+  if (process.env.GITHUB_ACTIONS) console.log(`::error title=Calendar script (${running || 'start'})::${`${error.stack ?? error}`.slice(0, 3000).replace(/\u001b\[[0-9;]*m/g, '').replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A')}`);
+  throw error;
 } finally {
   await browser?.close();
   for (const server of servers) server.kill('SIGTERM');

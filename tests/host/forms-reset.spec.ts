@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openCase, section } from './support';
 
-// RESET-12: a real click and Enter on a reset button in Chromium: after the next
+// RESET-12: a real click and Enter on a reset button: after the next
 // frame data-hw-filled, the shown value and FormData agree with the reset target
 // for a static vanilla fixture (text field, range slider, toggle group); a reset
 // prevented by a later listener changes nothing.
@@ -31,7 +31,7 @@ async function change(page: Page): Promise<void> {
 }
 
 for (const activation of ['click', 'Enter'] as const) {
-  test(`RESET-12 vanilla: a reset by ${activation === 'click' ? 'a real click' : 'Enter'} restores the shown value, data-hw-filled and FormData`, async ({ page }) => {
+  test(`RESET-12 vanilla: a reset by ${activation === 'click' ? 'a real click' : 'Enter'} restores the shown value, data-hw-filled and FormData`, async ({ page, browserName }) => {
     await openCase(page, 'RESET-12', { adapters: ['vanilla'] });
     const target = await state(page);
     expect(target.filled).toBe('false');
@@ -51,7 +51,8 @@ for (const activation of ['click', 'Enter'] as const) {
       await page.keyboard.press('Enter');
     }
     expect(await state(page)).toEqual(target);
-    await expect(reset).toBeFocused();
+    // Safari leaves the focus where it was when a button is clicked.
+    if (browserName !== 'webkit' || activation === 'Enter') await expect(reset).toBeFocused();
   });
 
   test(`RESET-12 vanilla: a reset by ${activation === 'click' ? 'a real click' : 'Enter'} that a later listener prevents changes nothing`, async ({ page }) => {

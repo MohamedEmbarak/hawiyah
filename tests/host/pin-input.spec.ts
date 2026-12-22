@@ -17,7 +17,16 @@ async function clear(page: Page, input: Locator): Promise<void> {
   await expect(input).toHaveValue('');
 }
 
-test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+/** Copies the text as a reader does, with the keyboard from another field: no browser asks for a permission then. */
+async function copy(page: Page, text: string): Promise<void> {
+  await page.evaluate((value) => {
+    const source = document.getElementById('copy-source') ?? document.body.appendChild(Object.assign(document.createElement('textarea'), { id: 'copy-source' }));
+    (source as HTMLTextAreaElement).value = value;
+    (source as HTMLTextAreaElement).select();
+  }, text);
+  await expect(page.locator('#copy-source')).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+C');
+}
 
 for (const adapter of ADAPTERS) {
   test(`PININPUT-03 ${adapter}: clipboard paste and inserted text normalise the three codes alike`, async ({ page }) => {
@@ -26,7 +35,8 @@ for (const adapter of ADAPTERS) {
     await expect(input).not.toHaveAttribute('maxlength');
     for (const [code, expected] of cases) {
       await clear(page, input);
-      await page.evaluate((text) => navigator.clipboard.writeText(text), code);
+      await copy(page, code);
+      await input.focus();
       await page.keyboard.press('ControlOrMeta+V');
       await expect(input, `paste ${code}`).toHaveValue(expected);
       await clear(page, input);

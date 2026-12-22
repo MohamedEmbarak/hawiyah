@@ -62,6 +62,39 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # The fixture host in the other two browser engines.
+  engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build packages
+        run: pnpm build:packages
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - name: Fixture host tests
+        run: pnpm test:host
+        env:
+          HAWIYAH_HOST_BROWSERS: ${{ matrix.browser }}
+      - name: Upload browser test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results-${{ matrix.browser }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
   # The native React, Vue and Angular example applications in a browser.
   frameworks:
     runs-on: ubuntu-latest
