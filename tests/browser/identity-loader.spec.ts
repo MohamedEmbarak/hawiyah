@@ -22,7 +22,7 @@ for (const locale of ['ar', 'en']) for (const mode of ['light', 'dark']) {
     await expect(logo).toContainText(locale === 'ar' ? 'جارٍ تحميل تفاصيل الطلب' : 'Loading request details');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect.poll(() => logo.locator('img:visible').evaluate((img: HTMLImageElement) => img.currentSrc.slice(0, 40))).toMatch(/^data:image\/svg\+xml;base64,/);
-    await expect(frame.locator('.hw-spinner')).toHaveCSS('animation-name', 'none');
+    await expect(frame.locator('.hw-spinner')).toHaveCSS('animation-name', 'hw-pulse');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await expect.poll(() => logo.locator('img:visible').evaluate((img: HTMLImageElement) => img.currentSrc.slice(0, 40))).toMatch(/^data:image\/gif;base64,/);
     await expect(page.locator('.hw-ide-status')).toHaveAttribute('data-state', 'ready');
