@@ -33,7 +33,8 @@ export const ConfirmationPanel = defineComponent({
       const named = hasText(attrs['aria-label']) || hasText(attrs['aria-labelledby']);
       const label = hasText(props.reference) ? needText('ConfirmationPanel', 'referenceLabel', props.referenceLabel, 'reference is given') : undefined;
       const value = hasText(props.referenceLabel) ? needText('ConfirmationPanel', 'reference', props.reference, 'referenceLabel is given') : optionalText(props.reference);
-      const copyLabel = optionalText(props.copyLabel);
+      // Without a reference there is no copy button, so its texts are not needed.
+      const copyLabel = value && optionalText(props.copyLabel);
       const copiedMessage = copyLabel && needText('ConfirmationPanel', 'copiedMessage', props.copiedMessage, 'copyLabel is given');
       const failedMessage = copyLabel && needText('ConfirmationPanel', 'failedMessage', props.failedMessage, 'copyLabel is given');
       return h('section', mergeProps(attrs, { class: 'hw-confirmation', 'data-tone': props.tone, 'aria-labelledby': heading && !named ? titleId : attrs['aria-labelledby'] }), [

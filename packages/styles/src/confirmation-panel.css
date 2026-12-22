@@ -71,6 +71,10 @@
   background: var(--hw-color-surface-muted);
   color: var(--hw-color-text-muted);
 }
+/* The button has space of its own around the icon: with the padding of the box, the icon would stand further from the end than the label from the start. */
+.hw-confirmation-reference > .hw-copy { margin-inline-end: calc(var(--hw-space-2) * -1); }
+/* The message of a refused copy is a part of the box: the button stays beside the reference, and the message goes below both where it does not fit. */
+.hw-confirmation-reference > .hw-copy:where([data-state='failed']) { display: contents; }
 .hw-confirmation-reference-value { min-inline-size: 0; color: var(--hw-color-heading); font-size: var(--hw-text-lg); font-weight: var(--hw-weight-bold); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* Next steps are paragraphs and lists: they read from the start edge. */
 .hw-confirmation-content { inline-size: 100%; max-inline-size: 34rem; min-inline-size: 0; margin-block-start: var(--hw-space-3); overflow-wrap: anywhere; text-align: start; }

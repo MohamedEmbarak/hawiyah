@@ -74,6 +74,10 @@ compiler, or CSS-in-JS runtime.
 | Popover and menu | `hw-popover`, `hw-popover-panel`, `hw-menu`, `hw-menu-content`, `hw-menu-item`; `data-align="start|end"` on the root; an open panel is moved by the controller-owned `--hw-panel-shift` to stay inside the viewport |
 | Status | `hw-progress`, `hw-skeleton`, `hw-spinner`, `hw-avatar`, `hw-divider` |
 | Avatar options | `hw-avatar`; `data-size="40|64|80|120|sm|md|lg|xl"`, `data-variant="circle|square"`; [geometry and theme notes](../../docs/nic-avatars.md) |
+| Filter panel | `hw-filter-panel` on the `form`, with `data-open="true|false"`, the state of the content below 48rem |
+| Filter panel parts | `hw-filter-panel-toggle`, `hw-filter-panel-count`, `hw-filter-panel-content`, `hw-filter-panel-actions`; `hw-filter-group` on `details`, `hw-filter-group-summary`, `hw-filter-group-content`; `hw-applied-filters` around the list of chips |
+| Results view | `hw-results` on the `section`, with `data-status="ready|loading|empty|error"` |
+| Results view parts | `hw-results-header`, `hw-results-title`, `hw-results-status`, `hw-results-controls`, `hw-results-control`, `hw-results-content`, `hw-results-pagination` |
 | Workflow | `hw-toolbar`, `hw-chip`, `hw-empty`, `hw-stepper`, `hw-step`, `hw-timeline`, `hw-upload`, `hw-tooltip` |
 | Step progress | `hw-stepper-responsive` with `data-display="responsive|radial|list"` and `data-tone="primary|neutral"` |
 | Step progress parts | `hw-stepper-mobile`, `hw-stepper-ring` (`--hw-step-progress` sets its fill), `hw-stepper-summary` |
@@ -277,7 +281,9 @@ compositions. `hw-service-container` provides the 1280px content region;
 `hw-form-layout` supports a desktop progress column and a single-column mobile
 flow. `hw-stepper-responsive` groups the desktop list with a mobile summary;
 `hw-stepper-ring` uses `--hw-step-progress` for its decorative progress ring.
-Provide an accessible current/total label alongside that ring.
+Provide an accessible current/total label alongside that ring:
+`hw-stepper-summary` holds the place in the sequence (`hw-stepper-position`), the
+current step in a `strong` element and the next step (`hw-stepper-next`).
 
 Keep source order meaningful: progress summary, form, then contextual guidance.
 Portal headers/footers retain their public `hw-portal-*` classes. The adapters

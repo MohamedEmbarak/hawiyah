@@ -20,13 +20,13 @@ for (const type of TYPES) {
   it(`[${type === 'radio' ? 'rg' : 'cg'}-css-line] ${type}: the control starts with the label and is centred on its first line`, () => {
     const value = group(type); expect(value('plain', 'label', 'align-items')).toBe('start');
     // Label and control take the same line height for the sum; a label of one line is as high as a control.
-    expect(value('plain', 'input', 'margin-block')).toMatch(/^calc\(\(.+ - 1\.25rem\) \/ 2\)$/); expect(value('plain', 'label', 'padding-block')).toMatch(/^calc\(\(var\(--hw-control-height\) - .+\) \/ 2\)$/);
+    expect(value('plain', 'input', 'margin-block')).toMatch(/^calc\(\(1lh - .+\) \/ 2\)$/); expect(value('plain', 'label', 'padding-block')).toMatch(/^calc\(\(var\(--hw-control-height\) - .+\) \/ 2\)$/);
   });
   it(`[${type === 'radio' ? 'rg' : 'cg'}-css-states] ${type}: a disabled option is dimmed as a whole, and a read-only one differs from an editable one and keeps its text`, () => {
     const value = group(type);
     expect(value('disabled', 'label', 'color')).toBe('var(--hw-color-on-disabled)'); expect(value('disabled', 'label', 'cursor')).toBe('not-allowed'); expect(value('disabled', 'description', 'color')).toBe('inherit');
     expect(value('disabled', 'label', 'color', FORCED)).toBe('GrayText');
-    expect(value('readonly', 'input', 'border-color')).toBe('var(--hw-color-border-strong)'); expect(value('readonly', 'input', 'background')).not.toBe(value('plain', 'input', 'background'));
+    expect(value('readonly', 'input', 'border')).toBe('1px solid var(--hw-color-border-strong)'); expect(value('readonly', 'input', 'background')).not.toBe(value('plain', 'input', 'background'));
     expect(value('readonly', 'label', 'color')).toBe(value('plain', 'label', 'color')); expect(value('readonly', 'label', 'cursor')).toBe('default');
   });
   it(`[${type === 'radio' ? 'rg' : 'cg'}-css-error] ${type}: every enabled option of an invalid group shows the error, a chosen one too, and by a dashed line in forced colours`, () => {

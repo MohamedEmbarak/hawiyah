@@ -39,6 +39,38 @@
       "description": "The text fields of the example forms keep the attributes in which the adapters of TextField differ: React and Vue write aria-labelledby on the input, Vue also an empty value, and Angular type=\"text\". In the form that is checked after a submission, Angular and the vanilla markup also hold the hidden root of the summary, which React and Vue render with the first error. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full, and the groups without a text field are compared in full. Removed when the guide pins a release in which the four results agree.",
       "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: TextField: React and Vue write `aria-labelledby` on the input next to the `for` of its label",
       "approvedBy": "lead"
+    },
+    {
+      "id": "confirmation-panel-adapter-markup",
+      "component": "confirmation-panel",
+      "aspect": "structure",
+      "description": "The copy button of ConfirmationPanel is CopyButton: in Angular it is its host element hw-copy-button, compared as div, where the vanilla markup, React and Vue render span.hw-copy, and only the vanilla result carries the data-hw-text, data-hw-copied-message and data-hw-failed-message attributes that createCopyButton reads, the two messages by a name it builds from its options, so vanilla-hooks.json cannot list them. No single vanilla markup equals the three, so the structure aspect is left out of the group that names this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: CopyButton (Angular): the host element `hw-copy-button` is the root",
+      "approvedBy": "lead"
+    },
+    {
+      "id": "step-progress-adapter-markup",
+      "component": "step-progress",
+      "aspect": "structure",
+      "description": "StepProgress holds a Stepper: createStepper writes data-active-index on the list, and only the vanilla result carries data-hw-value on the steps and the data-hw-label, data-hw-complete-label, data-hw-upcoming-label, data-hw-progress-label and data-hw-next-label attributes from which createStepProgress reads its texts, a name it builds from its options, so vanilla-hooks.json cannot list them. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: Stepper (vanilla): `createStepper` writes the index it uses as `data-active-index` on the list",
+      "approvedBy": "lead"
+    },
+    {
+      "id": "filter-panel-adapter-attributes",
+      "component": "filter-panel",
+      "aspect": "structure",
+      "description": "The fields in the panel keep the attributes in which the adapters differ: Vue writes an id on label.hw-choice, aria-labelledby and data-hw-filled on a checkbox, React and Vue write aria-labelledby on Select and TextField, and Angular writes data-size and data-variant and sets the checked state and the value as a property. Only the vanilla result carries the data-hw-clear and data-hw-value hooks. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: Checkbox (Vue) writes an `id` on `label.hw-choice`, `aria-labelledby` on the input pointing to that label",
+      "approvedBy": "lead"
+    },
+    {
+      "id": "results-view-adapter-attributes",
+      "component": "results-view",
+      "aspect": "structure",
+      "description": "The selects keep the attributes in which the adapters differ: React and Vue write aria-labelledby, Vue writes a value and a selected attribute, and Angular writes data-size, data-variant and an empty name. The vanilla pagination carries data-hw-page on each control, and its controller writes aria-disabled=\"false\" on them. In the group with placeholders the Angular Skeleton is its host element, compared as div. Only the vanilla result carries the hooks that createResultsView and createPagination read. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: Select: React and Vue write `aria-labelledby` on the select next to the `for` of its label",
+      "approvedBy": "lead"
     }
   ],
   "remove": []

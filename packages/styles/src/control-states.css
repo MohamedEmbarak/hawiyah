@@ -103,7 +103,7 @@ select.hw-select:is(:autofill, :-webkit-autofill) { --_hw-autofill-fill: transpa
   .hw-tag-input:has([aria-invalid='true']),
   .hw-pin-input:has(input[aria-invalid='true']) > .hw-pin-slots > span { border-style: dashed; }
   :is(.hw-checkbox, .hw-radio, .hw-switch, .hw-slider)[aria-invalid='true'],
-  :is(.hw-radio-group, .hw-checkbox-group, .hw-range-slider)[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']) { outline: 1px dashed CanvasText; outline-offset: var(--hw-focus-offset); }
+  :is(.hw-radio-group, .hw-checkbox-group, .hw-range-slider)[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):not(:disabled) { outline: 1px dashed CanvasText; outline-offset: var(--hw-focus-offset); }
   .hw-rating[aria-invalid='true'] > label:not(:has(input:focus-visible)) { outline: 1px dashed CanvasText; outline-offset: -1px; }
   :is(.hw-checkbox, .hw-radio, .hw-switch, .hw-slider)[aria-invalid='true']:focus-visible,
   :is(.hw-radio-group, .hw-checkbox-group, .hw-range-slider)[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):focus-visible { outline: var(--hw-focus-width) dashed Highlight; }

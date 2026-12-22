@@ -146,9 +146,26 @@ for (const adapter of ADAPTERS) {
       // Between the lines of the header too: a status without text takes no line of its own.
       const title = await box(header(page, adapter).locator('.hw-results-title')), controls = await box(header(page, adapter).locator('.hw-results-controls'));
       if (viewport === NARROW && /empty|error/.test(state)) expect(Math.round(controls.top - title.bottom), state).toBe(12);
+      // The space a pagination has on its own counts once, and none of it is left below, where the view ends.
+      const pages = root(page, adapter).locator('.hw-pagination');
+      if (await pages.isVisible()) {
+        const buttons = await box(pages), content = await box(root(page, adapter).locator('.hw-results-content'));
+        expect([Math.round(buttons.top - content.bottom), Math.round((await box(root(page, adapter))).bottom - buttons.bottom)], state).toEqual([40, 0]);
+      }
       await section(page, adapter).locator('.fixture-root').evaluate((node) => { (node as HTMLElement).style.cssText = 'display: grid; grid-template-rows: 1600px'; });
       expect(await distances(), `${state} in a row of 1600 px`).toEqual(before);
     }
+  });
+
+  test(`RESULTS-VIEW-10 ${adapter}: the text of the status is in view while no empty message shows`, async ({ page }) => {
+    await openCase(page, 'results-view-empty', { adapters: [adapter], viewport: WIDE });
+    const width = async () => (await box(status(page, adapter))).width, text = 'No request matches the filters';
+    await expect(status(page, adapter)).toHaveText(text);
+    expect(await width(), 'the message says the same').toBe(1);
+    // As when a region of the application takes its place and renders nothing.
+    await root(page, adapter).locator('.hw-empty').evaluate((message) => { message.remove(); });
+    expect(await width()).toBeGreaterThan(100);
+    expect(await clipped(page, adapter)).toEqual([]);
   });
 }
 
