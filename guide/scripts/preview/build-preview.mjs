@@ -8,8 +8,8 @@
 // copies guide/ to .artifacts/guide-preview/guide/ and the other files of the
 // working tree beside it (so that '..' of the copy is the repository, as the
 // content pipeline and the registry check expect), points the copy's seven
-// @hawiyah dependencies at the tarballs, places the component pages that wait for a
-// release (docs/unreleased/components/), installs, confirms that the strict
+// @hawiyah dependencies at the tarballs, places the pages that wait for a release
+// (docs/unreleased/), installs, confirms that the strict
 // registry check rejects the copy, and builds it with --preview <commit>.
 // The repository's guide/package.json and package-lock.json are never modified:
 // every write happens in the copy.
@@ -200,7 +200,7 @@ function main() {
   prepareCopy(paths.copyDir, tarballs);
   const drafts = stageDrafts(paths.repoDir, paths.previewRoot);
   console.log(`preview: copied the guide to ${relative(guideDir, paths.copyDir)} and ${count} repository files beside it`);
-  console.log(`preview: ${drafts.length} component page(s) of docs/unreleased/components${drafts.length ? `: ${drafts.join(", ")}` : ""}`);
+  console.log(`preview: ${drafts.length} page(s) of docs/unreleased${drafts.length ? `: ${drafts.join(", ")}` : ""}`);
 
   // (4) Install in the copy.
   const install = run("npm", ["install", "--no-audit", "--no-fund"], { cwd: paths.copyDir });

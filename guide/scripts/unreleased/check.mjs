@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Checks the component pages of docs/unreleased/components/ against the packages
-// of the working tree, without a build of the guide:
+// Checks the pages of docs/unreleased/ against the packages of the working tree,
+// without a build of the guide:
 //
-//   npm run check:unreleased -- [<id> …]
+//   npm run check:unreleased -- [<id> | guide:<id> | template:<id> …]
 //
 // Needs 'pnpm build:packages' at the repository root and 'npm ci' in guide/. The
 // repository is copied to .artifacts/unreleased/ with the drafts in place; the copy
@@ -48,11 +48,11 @@ function main(argv) {
   rmSync(root, { recursive: true, force: true });
   const listing = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: repoDir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (listing.status !== 0) throw new Error('git ls-files failed; the check needs a git working tree');
-  copyRepositoryFiles(repoDir, root, repositoryFiles(listing.stdout, repoDir).filter((file) => !file.startsWith('apps/playground/src/generated/')));
+  copyRepositoryFiles(repoDir, root, repositoryFiles(listing.stdout, repoDir));
   copyGuide(guideDir, join(root, 'guide'));
   const drafts = stageDrafts(repoDir, root);
   const unknown = argv.filter((id) => !drafts.includes(id));
-  if (unknown.length) throw new Error(`docs/unreleased/components has no page ${unknown.join(', ')}; it has ${drafts.join(', ') || 'none'}`);
+  if (unknown.length) throw new Error(`docs/unreleased has no page ${unknown.join(', ')}; it has ${drafts.join(', ') || 'none'}`);
   linkModules(join(guideDir, 'node_modules'), modules);
   copyPackages(join(modules, '@hawiyah'));
   const failed = [];
