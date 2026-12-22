@@ -12,6 +12,10 @@
 // it (file-upload, app-shell). A further export that is not exported is a
 // problem of step 30.
 //
+// shownBeside names the page that documents the same exports as its own: while
+// that page is published, this one only shows them and does not count as a
+// second owner (ownership.mjs).
+//
 // These lists are the lead's: every entry
 // carries approvedBy and a reason, writers propose entries in their result
 // files and never edit them, and scripts/api-tables/test/lists.test.mjs fails on
@@ -28,8 +32,9 @@ export const TARGET_OVERRIDES = {
   },
   radio: {
     angular: ['HwRadioGroupComponent'],
+    shownBeside: 'radio-group',
     approvedBy: 'lead',
-    reason: '@hawiyah/angular 0.3.0 exports no HwRadioComponent or HwRadioDirective; its radio buttons are rendered by HwRadioGroupComponent (hw-radio-group) from its options input.',
+    reason: '@hawiyah/angular exports no HwRadioComponent or HwRadioDirective; its radio buttons are rendered by HwRadioGroupComponent (hw-radio-group) from its options input. The page radio-group documents that class as soon as it is published.',
   },
   tooltip: {
     angular: ['HwTooltipComponent', 'HwTooltipTriggerDirective'],
