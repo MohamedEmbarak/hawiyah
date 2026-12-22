@@ -2,7 +2,8 @@ export interface FieldFocusHandlers {
   /** Focus is in the field, and the browser has placed the caret or the selection. */
   enter?: () => void;
   /** Focus goes away, and the press that takes it has ended. Runs before the click of that press, so what it writes into the
-   * form is submitted by the button that was pressed. Always before `leave`. */
+   * form is submitted by the button that was pressed. Always before `leave`. React and Vue render a state that it changes
+   * before the click too; Angular does so only with `detectChanges()`. */
   release?: () => void;
   /** Focus has left the field. */
   leave?: () => void;

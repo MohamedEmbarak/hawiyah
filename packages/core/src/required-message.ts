@@ -15,8 +15,9 @@ const isSameGroup = (control: RequiredControl, other: RequiredControl) => contro
  *
  * `inputs` is read again at every check, so a live collection such as `root.getElementsByTagName('input')` follows options
  * that come and go. A radio button stands for its whole group, that is every one with its name and its form, because the
- * browser shows the message of the first of them. Call `refresh` after each render: a value that a script writes fires no
- * event. `destroy` takes the messages of this observer back. In the document of a server nothing happens.
+ * browser shows the message of the first of them. Call `refresh` with each render, as observeReadonlySelect says: a value
+ * that a script writes fires no event. `destroy` takes the messages of this observer back. In the document of a server
+ * nothing happens.
  */
 export function observeRequiredMessage(inputs: Iterable<RequiredControl>, getMessage: () => string | null | undefined): { refresh(): void; destroy(): void } {
   // Angular creates it on the server too, where a list of elements cannot be iterated.
