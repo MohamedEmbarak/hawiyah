@@ -300,8 +300,9 @@ test.describe('LOOK-03 choices and groups', () => {
 for (const id of ['LOOK-01', 'LOOK-02', 'LOOK-03']) {
   for (const mode of modes) test(`${id} the text of every state is readable for axe (${mode})`, async ({ page }) => {
     await openCase(page, id, { mode });
-    // WCAG leaves out what is unavailable. axe knows that of a control and its label, not of the tags in a field.
-    const { violations } = await new AxeBuilder({ page }).include('#fixture').exclude('[data-look="tags disabled"] li').withRules(['color-contrast', 'target-size']).analyze();
+    // WCAG leaves out what is unavailable. axe knows that of a control and its label, not of the tags in a field or of the unit
+    // beside it. Whether it measures the unit at all depends on the width of the group, which follows the fonts of the machine.
+    const { violations } = await new AxeBuilder({ page }).include('#fixture').exclude('[data-look="tags disabled"] li').exclude('[data-look="amount disabled"] .hw-input-addon').withRules(['color-contrast', 'target-size']).analyze();
     expect(violations.map((rule) => ({ rule: rule.id, nodes: rule.nodes.map((node) => `${node.target.join(' ')} ${node.failureSummary}`) }))).toEqual([]);
   });
   for (const lang of languages) test(`${id} fits 320 px in every theme and density (${lang})`, async ({ page }) => {
