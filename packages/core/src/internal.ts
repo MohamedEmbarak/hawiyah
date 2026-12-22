@@ -50,7 +50,7 @@ export { getSummaryListActions, prepareSummaryListFocus, checkLabelInName, check
 export { confirmationIcons } from './confirmation-panel.js';
 export { getStepProgressState } from './step-progress.js';
 export type { StepProgressState } from './step-progress.js';
-export { closeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from './filter-panel.js';
+export { closeFilterPanel, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from './filter-panel.js';
 export { DATE_FIELD_PARTS, normalizeDateFieldText, getDateFieldsState, splitDateMessage, getDateFieldAutocomplete } from './date-fields.js';
 export type { DateFieldsDraft, DateFieldsStateOptions, DateFieldsState } from './date-fields.js';
 export { resolveIdentifierFormat, getIdentifierInputMode } from './identifier-field.js';

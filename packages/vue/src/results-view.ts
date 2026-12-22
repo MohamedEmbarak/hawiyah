@@ -8,10 +8,10 @@ import { Button, Select } from './forms.js';
 import { listener, listens, needText, useValue } from './shared.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
-/** The states around a list: loading, none, failed, sorted, paged. The content stays mounted in every state and is hidden
- * only while `status` is "empty". The application fetches, sorts and counts. Slots: the content, `toolbar` (controls after
- * the two selects), `empty` (replaces the default empty message) and `pagination`. The exposed `focus()` focuses the
- * heading: call it after a page change. */
+/** The states around a list: loading, none, failed, sorted, paged. The content and the pagination stay mounted in every
+ * state and are hidden only while `status` is "empty". The application fetches, sorts and counts. Slots: the content,
+ * `toolbar` (controls after the two selects), `empty` (replaces the default empty message) and `pagination`. The exposed
+ * `focus()` focuses the heading: call it after a page change. */
 export const ResultsView = defineComponent({
   name: 'HwResultsView', inheritAttrs: false,
   props: {
@@ -86,7 +86,7 @@ export const ResultsView = defineComponent({
         ]) : null,
         status === 'empty' ? slots.empty?.() ?? h('div', { key: 'empty', class: 'hw-empty' }, [emptyName && h(`h${Math.min(level + 1, 6)}`, emptyName), props.emptyDescription && h('p', props.emptyDescription)]) : null,
         h('div', { key: 'content', class: 'hw-results-content', 'aria-busy': status === 'loading' || undefined, hidden: status === 'empty' }, slots.default?.()),
-        slots.pagination && h('div', { key: 'pagination', class: 'hw-results-pagination' }, slots.pagination()),
+        slots.pagination && h('div', { key: 'pagination', class: 'hw-results-pagination', hidden: status === 'empty' }, slots.pagination()),
       ]);
     };
   },

@@ -50,6 +50,7 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
   const header = title.closest<HTMLElement>('.hw-results-header') ?? root;
   const alert = root.querySelector<HTMLElement>(':scope > .hw-alert');
   const empty = root.querySelector<HTMLElement>(':scope > [data-hw-results-empty], :scope > .hw-empty');
+  const pagination = root.querySelector<HTMLElement>(':scope > .hw-results-pagination');
   const alertText = alert?.querySelector<HTMLElement>('.hw-alert-content > p');
   // A region of the application says what it wants; the default message shows the text that is announced.
   const emptyHeading = empty?.matches('[data-hw-results-empty]') ? undefined : empty?.querySelector<HTMLElement>('h1, h2, h3, h4, h5, h6');
@@ -57,7 +58,7 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
   const pageSizeSelect = header.querySelector<HTMLSelectElement>('select[data-hw-results-page-size]');
   const scope = createCleanup();
   remember(scope, root, ['data-status', 'aria-labelledby']); remember(scope, title, ['tabindex']); remember(scope, live, ['role']); remember(scope, content, ['aria-busy', 'hidden']);
-  for (const element of [alert, empty]) if (element) remember(scope, element, ['hidden', 'role']);
+  for (const element of [alert, empty, pagination]) if (element) remember(scope, element, ['hidden', 'role']);
   for (const element of [live, alertText, emptyHeading]) if (element) { const nodes = [...element.childNodes]; scope.add(() => element.replaceChildren(...nodes)); }
   for (const select of [sortSelect, pageSizeSelect]) if (select) { const { value } = select; scope.add(() => { select.value = value; }); }
 
@@ -89,7 +90,7 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
     if (status === 'empty' && emptyHeading) write(emptyHeading);
     if (alert) alert.hidden = status !== 'error';
     if (empty) empty.hidden = status !== 'empty';
-    content.hidden = status === 'empty';
+    content.hidden = status === 'empty'; if (pagination) pagination.hidden = status === 'empty';
     if (status === 'loading') content.setAttribute('aria-busy', 'true'); else content.removeAttribute('aria-busy');
     // A retry usually leads to "loading", which hides the button that has focus.
     if (status !== 'error') { retried?.(); retried = undefined; }

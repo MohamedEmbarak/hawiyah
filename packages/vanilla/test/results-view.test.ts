@@ -45,11 +45,11 @@ it('[rv-name] is named by its heading, or by a name the markup gives', () => {
   view({}, authored({ attributes: ' aria-label="Own name"' })); expect(section().getAttribute('aria-label')).toBe('Own name'); expect(section().hasAttribute('aria-labelledby')).toBe(false);
   view({}, authored({ attributes: ' aria-labelledby="other"' })); expect(section().getAttribute('aria-labelledby')).toBe('other');
 });
-it('[rv-status] changes only the text of one status element and leaves the content and the pagination', () => {
+it('[rv-status] changes only the text of one status element and leaves the content and the pagination, hidden while empty', () => {
   const controller = view(), status = live(), list = find('ul'), nav = find('nav'), content = find('.hw-results-content'), seen: unknown[] = [];
   for (const current of ['ready', 'loading', 'ready', 'error', 'empty'] as const) {
     controller.setStatus(current); expect(controller.status).toBe(current); expect(container.querySelectorAll('[role="status"]')).toHaveLength(1); expect(live()).toBe(status); expect(content.contains(list)).toBe(true); expect(section().contains(nav)).toBe(true);
-    seen.push([section().dataset.status, status.textContent, content.getAttribute('aria-busy'), content.hidden, find('.hw-alert').hidden, find('.hw-empty').hidden]);
+    expect(find('.hw-results-pagination').hidden).toBe(content.hidden); seen.push([section().dataset.status, status.textContent, content.getAttribute('aria-busy'), content.hidden, find('.hw-alert').hidden, find('.hw-empty').hidden]);
   }
   expect(seen).toEqual([['ready', '24 requests', null, false, true, true], ['loading', 'Loading requests', 'true', false, true, true], ['ready', '24 requests', null, false, true, true], ['error', '', null, false, false, true], ['empty', 'No requests', null, true, true, false]]); expect(events).toEqual([]); expect(warnings()).toEqual([]);
 });

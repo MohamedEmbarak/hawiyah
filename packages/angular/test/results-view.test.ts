@@ -47,12 +47,12 @@ it('[rv-heading] renders the level given and the empty heading one below it, at 
   const { root, update } = page(`<hw-results-view ${texts} [headingLevel]="level" status="empty" />`, { level: 1 });
   for (const [level, below] of [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 6]]) { update({ level }); expect(root.querySelector(`h${level}.hw-results-title`)!.id).toBe(root.querySelector('section')!.getAttribute('aria-labelledby')); expect(root.querySelector(`.hw-empty > h${below}`)!.textContent).toBe('No requests'); }
 });
-it('[rv-status] changes only the text of one status element and keeps the content and the pagination rendered', () => {
+it('[rv-status] changes only the text of one status element and keeps the content and the pagination rendered, hidden while empty', () => {
   const { root, update } = page(`<hw-results-view ${texts} [status]="status"><ul><li>1</li></ul><nav hwResultsPagination></nav></hw-results-view>`, { status: 'ready' });
   const { section, status, content } = parts(root), list = root.querySelector('ul'), nav = root.querySelector('nav'), seen: unknown[] = [];
   for (const current of ['ready', 'loading', 'ready', 'error', 'empty']) {
     update({ status: current }); expect(root.querySelectorAll('[role="status"]')).toHaveLength(1); expect(parts(root).status).toBe(status); expect(content.contains(list)).toBe(true); expect(root.contains(nav)).toBe(true);
-    seen.push([section.dataset.status, status.textContent, content.getAttribute('aria-busy'), content.hidden]);
+    expect(root.querySelector<HTMLElement>('.hw-results-pagination')!.hidden).toBe(content.hidden); seen.push([section.dataset.status, status.textContent, content.getAttribute('aria-busy'), content.hidden]);
   }
   expect(seen).toEqual([['ready', '24 requests', null, false], ['loading', 'Loading requests', 'true', false], ['ready', '24 requests', null, false], ['error', '', null, false], ['empty', 'No requests', null, true]]);
 });

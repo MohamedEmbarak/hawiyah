@@ -489,7 +489,8 @@ import from it. The comment of each function in `src/` is its reference.
   `bindGroupLabel`, and the parts of DateFields and IdentifierField.
 - Focus and lifecycle: `createCleanup`, `isDisabled`, `restoreFocus`,
   `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
-  `getErrorTarget` and the focus helpers of SummaryList and FilterPanel.
+  `getErrorTarget` and the focus helpers of SummaryList and FilterPanel
+  (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it).
 - Layout: `keepPanelInView`, `observeTabOverflow`, `getTabOverflowIndices`,
   `createAccordionMotion`, `revealNavigationCurrent`.
 - Links and lists of links: `bindFragmentLink`, `getFragmentHref`, `getFragmentId`,

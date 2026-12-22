@@ -43,13 +43,14 @@ interface ResultsViewBaseProps extends Omit<ComponentPropsWithRef<'section'>, 't
   toolbar?: ReactNode;
   /** Replaces the default empty message. */
   empty?: ReactNode;
+  /** Shown below the content, and hidden with it. */
   pagination?: ReactNode;
 }
 /** `retryLabel` names the button rendered in the alert with `onRetry`. */
 export type ResultsViewProps = ResultsViewBaseProps & ({ onRetry?: undefined; retryLabel?: string } | { onRetry?: () => void; retryLabel: string });
-/** The states around a list: loading, none, failed, sorted, paged. The content stays mounted in every state and is hidden
- * only while `status` is "empty". The application fetches, sorts and counts. `ref` receives the section, whose `focus()`
- * focuses the heading: call it after a page change. */
+/** The states around a list: loading, none, failed, sorted, paged. The content and the pagination stay mounted in every
+ * state and are hidden only while `status` is "empty". The application fetches, sorts and counts. `ref` receives the
+ * section, whose `focus()` focuses the heading: call it after a page change. */
 export function ResultsView({ title, headingLevel = 2, status = 'ready', resultsMessage, loadingMessage, emptyTitle, emptyDescription, errorMessage, retryLabel, onRetry, sortLabel, sortOptions, sort: controlledSort, defaultSort, onSortChange, pageSizeLabel, pageSizeOptions, pageSize: controlledPageSize, defaultPageSize, onPageSizeChange, toolbar, empty, pagination, children, className, ref, ...props }: ResultsViewProps) {
   const generated = useId(), id = props.id ?? `hw-results-${generated}`;
   const firstSort = sortOptions?.find(option => !option.disabled)?.value ?? '', firstPageSize = pageSizeOptions?.[0] ?? 0;
@@ -91,6 +92,6 @@ export function ResultsView({ title, headingLevel = 2, status = 'ready', results
     {status === 'error' && <Alert tone="danger"><p>{text('ResultsView', 'errorMessage', errorMessage, 'status is "error"')}</p>{onRetry && <Button variant="secondary" onClick={retry}>{text('ResultsView', 'retryLabel', retryLabel, 'onRetry is given')}</Button>}</Alert>}
     {status === 'empty' && (empty || <div className="hw-empty">{emptyName && <EmptyHeading>{emptyName}</EmptyHeading>}{emptyDescription && <p>{emptyDescription}</p>}</div>)}
     <div className="hw-results-content" aria-busy={status === 'loading' || undefined} hidden={status === 'empty'}>{children}</div>
-    {pagination && <div className="hw-results-pagination">{pagination}</div>}
+    {pagination && <div className="hw-results-pagination" hidden={status === 'empty'}>{pagination}</div>}
   </section>;
 }

@@ -54,13 +54,13 @@ it('[rv-heading] renders the level given and the empty heading one below it, at 
   await render(<ResultsView {...texts} headingLevel={3} status="empty" />); expect(find('h3.hw-results-title')).not.toBeNull(); expect(find('.hw-empty > h4').textContent).toBe('No requests');
   await render(<ResultsView {...texts} headingLevel={6} status="empty" />); expect(find('h6.hw-results-title')).not.toBeNull(); expect(find('.hw-empty > h6').textContent).toBe('No requests');
 });
-it('[rv-status] changes only the text of one status element and keeps the content and the pagination mounted', async () => {
+it('[rv-status] changes only the text of one status element and keeps the content and the pagination mounted, hidden while empty', async () => {
   const view = (current: ResultsStatus) => <ResultsView {...texts} status={current} pagination={<nav />}><ul><li>1</li></ul></ResultsView>;
   await render(view('ready')); const live = status(), list = find('ul'), nav = find('nav'), content = find('.hw-results-content');
   const seen: unknown[] = [];
   for (const current of ['ready', 'loading', 'ready', 'error', 'empty'] as const) {
     await render(view(current)); expect(container.querySelectorAll('[role="status"]')).toHaveLength(1); expect(status()).toBe(live); expect(find('ul')).toBe(list); expect(find('nav')).toBe(nav);
-    seen.push([section().dataset.status, live.textContent, content.getAttribute('aria-busy'), content.hidden]);
+    expect(find('.hw-results-pagination').hidden).toBe(content.hidden); seen.push([section().dataset.status, live.textContent, content.getAttribute('aria-busy'), content.hidden]);
   }
   expect(seen).toEqual([['ready', '24 requests', null, false], ['loading', 'Loading requests', 'true', false], ['ready', '24 requests', null, false], ['error', '', null, false], ['empty', 'No requests', null, true]]); expect(warnings()).toEqual([]);
 });

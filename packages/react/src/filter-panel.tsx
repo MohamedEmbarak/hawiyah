@@ -1,8 +1,8 @@
 'use client';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, SubmitEvent } from 'react';
-import { closeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
 import type { AppliedFilterItem } from '@hawiyah/core';
+import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
 import { Chip } from './expanded-content.js';
 import { Button } from './forms.js';
 import { assignRef, cx, rootLabel, text, useControllable } from './shared.js';
@@ -12,13 +12,14 @@ export type { AppliedFilterItem } from '@hawiyah/core';
 
 /** The open state of an element that may show it before React renders: the browser opens details by itself (find in page),
  * and after an invalid event it looks at once for a control it can focus. `follow` writes the state to the element and
- * reports it. When the application keeps its value, the element shows that value again after the render. */
+ * reports it. It reads the layout too: until then Safari cannot focus a control in what has just been opened. When the
+ * application keeps its value, the element shows that value again after the render. */
 function useDisclosure<T extends HTMLElement>(controlled: boolean | undefined, defaultOpen: boolean, onOpenChange: ((open: boolean) => void) | undefined, write: (element: T, open: boolean) => void) {
   const [open, setOpen] = useControllable(controlled, defaultOpen, onOpenChange);
   const latest = useRef({ open, write }); latest.current = { open, write };
   const [followed, setFollowed] = useState<{ element: T } | undefined>(undefined);
   useEffect(() => { if (followed) latest.current.write(followed.element, latest.current.open); }, [followed]);
-  return { open, setOpen, follow: (element: T, next: boolean) => { write(element, next); setOpen(next); setFollowed({ element }); } };
+  return { open, setOpen, follow: (element: T, next: boolean) => { write(element, next); element.getBoundingClientRect(); setOpen(next); setFollowed({ element }); } };
 }
 
 interface FilterPanelBaseProps extends Omit<ComponentPropsWithRef<'form'>, 'action' | 'method'> {
@@ -60,12 +61,18 @@ export function FilterPanel({ label, filterLabel, activeCount = 0, getActiveMess
     closeFilterPanel(form, () => setOpen(false));
     onApply(data);
   };
+  // The window became narrower while a control of a closed panel had focus.
+  const content = useRef<HTMLDivElement>(null), reveal = useRef(follow); reveal.current = follow;
+  useEffect(() => {
+    const form = content.current!.parentElement as HTMLFormElement, observer = observeFilterPanel(form, () => reveal.current(form, true));
+    return () => observer.destroy();
+  }, []);
   const cleared = useRef<(() => void) | undefined>(undefined);
   useLayoutEffect(() => { if (!onClear) { cleared.current?.(); cleared.current = undefined; } }, [onClear]);
   return <form {...props} className={cx('hw-filter-panel', className)} action={action} method={method} aria-label={rootLabel('FilterPanel', props, label)} data-open={open} onSubmit={submit}
     onInvalidCapture={event => { onInvalidCapture?.(event); if (event.currentTarget.dataset.open !== 'true') follow(event.currentTarget, true); }}>
     <Button variant="outline" className="hw-filter-panel-toggle" aria-expanded={open} aria-controls={contentId} onClick={() => setOpen(!open)}><span className="hw-icon" data-icon="filter-horizontal" aria-hidden="true" />{text('FilterPanel', 'filterLabel', filterLabel)}{active && <> <span className="hw-filter-panel-count">{active}</span></>}</Button>
-    <div className="hw-filter-panel-content" id={contentId}>
+    <div ref={content} className="hw-filter-panel-content" id={contentId}>
       {children}
       <div className="hw-filter-panel-actions">
         <Button type="submit">{text('FilterPanel', 'applyLabel', applyLabel)}</Button>
@@ -83,13 +90,15 @@ export interface FilterGroupProps extends Omit<ComponentPropsWithRef<'details'>,
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
-/** A native disclosure around the controls of one filter. It opens when the browser reports an invalid control inside it. */
+/** A native disclosure around the controls of one filter: a group that `label` names, unless an aria-label or
+ * aria-labelledby prop does. It opens when the browser reports an invalid control inside it. */
 export function FilterGroup({ label, open: controlled, defaultOpen = true, onOpenChange, onToggle, onInvalidCapture, children, className, ...props }: FilterGroupProps) {
+  const generated = useId(), labelId = `${props.id ?? `hw-filter-group-${generated}`}-label`;
   const { open, setOpen, follow } = useDisclosure<HTMLDetailsElement>(controlled, defaultOpen, onOpenChange, (details, next) => { if (details.open !== next) details.open = next; });
-  return <details {...props} className={cx('hw-filter-group', className)} open={open}
+  return <details {...props} className={cx('hw-filter-group', className)} aria-labelledby={props['aria-labelledby'] ?? (hasText(props['aria-label']) ? undefined : labelId)} open={open}
     onToggle={event => { onToggle?.(event); const details = event.currentTarget; if (details.open !== open) follow(details, details.open); }}
     onInvalidCapture={event => { onInvalidCapture?.(event); if (!event.currentTarget.open) follow(event.currentTarget, true); }}>
-    <summary className="hw-filter-group-summary" onClick={event => { event.preventDefault(); setOpen(!open); }}>{text('FilterGroup', 'label', label)}</summary>
+    <summary className="hw-filter-group-summary" id={labelId} onClick={event => { event.preventDefault(); setOpen(!open); }}>{text('FilterGroup', 'label', label)}</summary>
     <div className="hw-filter-group-content">{children}</div>
   </details>;
 }
