@@ -1,5 +1,5 @@
-import type { Page } from '@playwright/test';
-import { openCase, section, type Adapter, type OpenOptions } from './support';
+import type { Locator, Page } from '@playwright/test';
+import { computed, openCase, section, type Adapter, type OpenOptions } from './support';
 
 /** What the reader sees of one control. Colours are flat: an alpha colour is laid on what is under it. */
 export interface Look {
@@ -87,4 +87,18 @@ export async function rings(page: Page, adapter: Adapter, controls: readonly (re
     return { name, style: style.outlineStyle, width: style.outlineWidth, offset: style.outlineOffset, around: [window.hwLook.flat(style.outlineColor, around), around], inside: [window.hwLook.flat(style.outlineColor, inside), inside] };
   }), controls);
   return Object.fromEntries(found.map(({ name, around, inside, ...ring }) => [name, { ...ring, around: ratio(around[0]!, around[1]!), inside: ratio(inside[0]!, inside[1]!) }]));
+}
+
+/** The colours that the browser painted across the starting edge of an element, halfway down, 3px on each side. They are
+    pixels of the screen: a line that starts between two CSS pixels would lose its colour in a scaled picture. */
+export async function paintedEdge(page: Page, element: Locator): Promise<string[]> {
+  await element.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = (await element.boundingBox())!, { direction } = await computed(element, ['direction']);
+  const image = await page.screenshot({ scale: 'device', clip: { x: Math.round(direction === 'rtl' ? x + width : x) - 3, y: Math.round(y + height / 2), width: 6, height: 1 } });
+  return page.evaluate(async (data) => {
+    const bitmap = await createImageBitmap(await (await fetch(data)).blob()), context = Object.assign(document.createElement('canvas'), { width: bitmap.width, height: 1 }).getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const { data: pixels } = context.getImageData(0, 0, bitmap.width, 1);
+    return Array.from({ length: bitmap.width }, (_, index) => `rgb(${[...pixels.slice(index * 4, index * 4 + 3)].join(', ')})`);
+  }, `data:image/png;base64,${image.toString('base64')}`);
 }
