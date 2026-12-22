@@ -1,8 +1,8 @@
 import { createElement, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createAccordionMotion, getPaginationItems, normalizePaginationPage, normalizePaginationTotal } from '@hawiyah/core';
-import type { AccordionMotion } from '@hawiyah/core';
+import type { AccordionMotion, HeadingLevel } from '@hawiyah/core';
 import type { ComponentPropsWithRef, HTMLAttributes, Key, ReactNode } from 'react';
-import { assignRef, cx, rootLabel, text, useControllable, useFieldValueRef } from './shared.js';
+import { assignRef, cx, headingTag, rootLabel, text, useControllable, useFieldValueRef } from './shared.js';
 import type { RootName } from './shared.js';
 import { Button } from './forms.js';
 
@@ -235,5 +235,5 @@ export function Stepper({ items, current, activeIndex, completeLabel, upcomingLa
     return <li key={item.value} className="hw-step" data-state={status} aria-current={status === 'current' ? 'step' : undefined}><span>{item.label}</span>{stateText[status] && <span className="hw-sr-only" data-hw-step-status="">{stateText[status]}</span>}{item.description && <p className="hw-hint">{item.description}</p>}</li>;
   })}</ol>;
 }
-export interface EmptyStateProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> { title: ReactNode; description?: ReactNode; icon?: ReactNode; action?: ReactNode }
-export function EmptyState({ title, description, icon, action, children, className, ...props }: EmptyStateProps) { return <div {...props} className={cx('hw-empty', className)}>{icon && <span className="hw-empty-icon" aria-hidden="true">{icon}</span>}<h3>{title}</h3>{description && <p>{description}</p>}{children}{action}</div>; }
+export interface EmptyStateProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> { title: ReactNode; description?: ReactNode; icon?: ReactNode; action?: ReactNode; /** Level of the title, 1 to 6 (default 3). */ headingLevel?: HeadingLevel }
+export function EmptyState({ title, description, icon, action, headingLevel, children, className, ...props }: EmptyStateProps) { const Heading = headingTag(headingLevel, 3); return <div {...props} className={cx('hw-empty', className)}>{icon && <span className="hw-empty-icon" aria-hidden="true">{icon}</span>}<Heading>{title}</Heading>{description && <p>{description}</p>}{children}{action}</div>; }

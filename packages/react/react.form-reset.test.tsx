@@ -36,7 +36,7 @@ it('[RESET-01][fields-basic-8] uncontrolled controls show, submit and hold their
     <Select name="select" label="المدينة" options={options} defaultValue="b" />
     <Checkbox name="check" label="موافق" defaultChecked />
     <Switch name="switch" label="تنبيهات" />
-    <NumberField name="number" label="العدد" defaultValue="3" />
+    <NumberField name="number" label="العدد" defaultValue={3} />
     <Slider name="slider" label="المستوى" defaultValue={30} />
     <RangeSlider name="range" label="النطاق" lowerLabel="الأدنى" upperLabel="الأعلى" min={10} max={90} />
     <ToggleGroup name="view" label="العرض" options={options} defaultValue="a" />

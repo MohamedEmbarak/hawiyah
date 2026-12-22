@@ -74,6 +74,7 @@
 .hw-page-header :is(h1, h2), .hw-page-header :where(.hw-page-header-main > div, .hw-page-header-content) > :is(h3, h4, h5, h6) { margin: 0; font-size: clamp(var(--hw-text-xl), 3vw, var(--hw-text-3xl)); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
 .hw-page-header p { max-inline-size: 65ch; margin-block: var(--hw-space-2) 0; color: var(--hw-color-text-muted); }
 .hw-page-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-3); }
+.hw-page-header-actions:empty { display: none; }
 @media (min-width: 40rem) {
   :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header) {
     --hw-layout-current-gap: var(--hw-layout-gap-sm, var(--hw-layout-gap));
@@ -138,7 +139,7 @@
    to the browser, because an author rule would otherwise override its display: none. */
 :where(
   hw-field, hw-text-field, hw-textarea, hw-select, hw-checkbox, hw-switch, hw-radio-group, hw-number-field, hw-slider, hw-range-slider,
-  hw-combobox, hw-password-field, hw-search-field, hw-pin-input, hw-tag-input, hw-multi-select, hw-file-dropzone, hw-file-upload,
+  hw-combobox, hw-password-field, hw-search-field, hw-pin-input, hw-tag-input, hw-multi-select, hw-file-dropzone, hw-file-upload, hw-file-upload-list,
   hw-calendar, hw-date-picker, hw-accordion, hw-collapsible,
   hw-tree-view, hw-tabs, hw-secondary-nav, hw-pagination, hw-breadcrumb, hw-stepper, hw-service-details,
   hw-progress, hw-meter, hw-description-list, hw-timeline, hw-notification-list, hw-feedback

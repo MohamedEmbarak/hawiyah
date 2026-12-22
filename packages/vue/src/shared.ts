@@ -1,11 +1,15 @@
-import { computed, h, inject, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId } from 'vue';
-import { bindFragmentLink, hasText, observeFieldValue, observeFormReset, requireText, sameValue, type FieldValueObserver, type FormResetObserver, type FragmentLink, type FragmentLinkOptions } from '@hawiyah/core';
+import { Comment, computed, Fragment, h, inject, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId } from 'vue';
+import { bindFragmentLink, hasText, normalizeHeadingLevel, observeFailedSubmission, observeFieldValue, observeFormReset, requireText, sameValue, type FailedSubmissionObserver, type FieldValueObserver, type FormResetObserver, type FragmentLink, type FragmentLinkOptions, type HeadingLevel } from '@hawiyah/core';
 import type { ComputedRef, InjectionKey, PropType, Ref, VNode, VNodeChild } from 'vue';
 
 export interface FieldDecoration { label?: string; hint?: string; error?: string; required?: boolean }
 export const decorationProps = { label: String, hint: String, error: String, required: { type: Boolean, default: undefined } } as const;
+/** Density and look of a text control, rendered as data-size and data-variant. The native `size` is not offered. */
+export const appearanceProps = { size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' }, variant: { type: String as PropType<'outline' | 'filled'>, default: 'outline' } } as const;
 interface FieldContext { id: string; labelId?: string; describedby?: string; invalid?: boolean; required?: boolean }
 const fieldKey: InjectionKey<ComputedRef<FieldContext>> = Symbol('hawiyah-field');
+/** The element of a printed heading: the level the application asked for, else the component's own; `nested` as in core normalizeHeadingLevel. */
+export const headingTag = (level: HeadingLevel | undefined, fallback: HeadingLevel, nested = 0) => `h${normalizeHeadingLevel(level, fallback, nested)}`;
 export function provideField(value: ComputedRef<FieldContext>) { provide(fieldKey, value); }
 export function joinIds(...values: unknown[]): string | undefined {
   const ids = values.filter(Boolean).flatMap(value => String(value).trim().split(/\s+/)).filter(Boolean);
@@ -20,10 +24,20 @@ export function useField(props: FieldDecoration, attrs: Record<string, unknown>,
   const labelId = computed(() => props.label ? `${decorationId.value}-label` : parent?.value.labelId);
   const describedby = computed(() => joinIds(attrs['aria-describedby'], parent?.value.describedby,
     props.hint && `${decorationId.value}-hint`, props.error && `${decorationId.value}-error`));
+  // Written by useFailedSubmission; a component that keeps this state itself leaves it false.
+  const failed = ref(false);
   const controlAttrs = computed(() => ({ id: id.value, 'aria-labelledby': attrs['aria-labelledby'] ?? (attrs['aria-label'] ? undefined : labelId.value),
-    'aria-describedby': describedby.value, 'aria-invalid': props.error || parent?.value.invalid ? true : attrs['aria-invalid'],
+    'aria-describedby': describedby.value, 'aria-invalid': props.error || parent?.value.invalid || failed.value ? true : attrs['aria-invalid'],
     required: props.required ?? parent?.value.required }));
-  return { id, decorationId, decorated, controlAttrs };
+  return { id, decorationId, decorated, controlAttrs, failed };
+}
+/** Keeps `failed` true from the `invalid` event of the control or group in `element` until it is valid again or its
+ * form resets (CONTRACT.md "Validation state"). The check after each render sees a value the application wrote. */
+export function useFailedSubmission(element: Ref<Element | undefined>, failed: Ref<boolean>) {
+  let observer: FailedSubmissionObserver | undefined;
+  onMounted(() => { if (element.value) observer = observeFailedSubmission(element.value, next => { failed.value = next; }); });
+  onUpdated(() => { if (failed.value) observer?.refresh(); });
+  onBeforeUnmount(() => observer?.destroy());
 }
 export function useValue<T>(read: () => T | undefined, initial: T, emit: (value: T) => void) {
   const local = ref(initial) as Ref<T>;
@@ -64,6 +78,12 @@ export function validity(component: string, name: string, invalid: boolean, mess
 export function listener<A extends unknown[]>() { return [Function, Array] as PropType<((...args: A) => void) | ((...args: A) => void)[]>; }
 /** Whether a listener declared with listener() is bound. */
 export function listens(handler: unknown): boolean { return typeof handler === 'function' || (Array.isArray(handler) && handler.length > 0); }
+/** Whether slot content renders anything. A v-if that is false leaves a comment in the slot. */
+export function hasContent(content: unknown): boolean {
+  if (Array.isArray(content)) return content.some(hasContent);
+  if (!isVNode(content)) return content != null && typeof content !== 'boolean' && content !== '';
+  return content.type === Fragment ? hasContent(content.children) : content.type !== Comment;
+}
 /** Accessible name of a component root. An aria-label or aria-labelledby from the application satisfies the requirement. */
 export function rootLabel(component: string, value: string | undefined, attrs: Record<string, unknown>, name = 'label'): string | undefined {
   if (hasText(attrs['aria-label'])) return String(attrs['aria-label']);

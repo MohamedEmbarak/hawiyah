@@ -36,7 +36,7 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
   <a class="hw-button" href="./services/license">View license renewal</a>
 </article>`,
     api: [
-      { name: 'title / description', type: 'heading and descriptive content', description: 'Describe one service. Adapter title props render an h3; vanilla markup may use the appropriate heading level.' },
+      { name: 'title / description', type: 'heading and descriptive content', description: 'Describe one service. The adapters render the title as a heading at headingLevel, 1 to 6 (default 3); vanilla markup uses the element you choose.' },
       { name: 'href / actionLabel', type: 'string', description: 'Native destination and its action text; actionLabel is required when the card renders its own action link. Navigation and route loading belong to the application.' },
       { name: 'data-variant', type: 'featured | compact', description: 'Featured adds emphasis; compact reduces spacing. Pass as a data attribute where the adapter does not expose this as a typed prop.' },
       { name: 'metadata', type: '{ term, description }[]', description: 'Service facts as term/description pairs in every adapter, rendered as dl.hw-description-list.' },
@@ -44,7 +44,7 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
     lifecycle: ['Render a card for each known service; use a stable service ID when rendering a collection.', 'Links navigate normally. Changing availability, fees or processing estimates is an application data update.', 'There is no fetch or submission controller to initialize or destroy.'],
     accessibility: ['Give the action a specific accessible name when multiple cards repeat “View service”.', 'Keep nested links and buttons separate; do not wrap the whole card in a link when it already contains interactive controls.', 'Mark purely decorative service icons aria-hidden="true".'],
     variants: ['Default', 'Featured', 'Compact'], related: ['service-details', 'grid', 'badge'],
-    frameworkNotes: 'React, Vue and Angular use title, description, category and metadata; the category badge precedes the h3 and the icon sits in div.hw-service-card-icon. React passes icon and action, Vue uses icon/action slots, and Angular projects an element marked hwServiceAction. The packaged action is a link rendered only with href.',
+    frameworkNotes: 'React, Vue and Angular use title, description, category and metadata; the category badge precedes the title and the icon sits in div.hw-service-card-icon. React passes icon and action, Vue uses icon/action slots, and Angular projects an element marked hwServiceAction. The packaged action is a link rendered only with href.',
     limitations: ['Displays caller-supplied information; it does not check eligibility or guarantee service completion times.'], source: contentSource,
   },
   'service-details': {
@@ -128,8 +128,8 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
 </div>`,
     api: [
       { name: 'brand / lang / dir / mainId', type: 'content / string', description: 'Brand content is required; brandLabel names an artwork-only brand. lang and dir are rendered only when the application supplies them. Generated mainId connects the skip link to the focusable main; explicit IDs must be unique.' },
-      { name: 'React headerProps / footerProps', type: 'PortalHeaderProps / PortalFooterProps', description: 'headerProps configures links, homeHref, actions and notice. footerProps configures links, navigationLabel, legalLinksLabel, supportLabel, externalLabel and other footer props. Top-level skipLabel, menuLabel and navigationLabel are required; the types also require footerLabel when footerProps.links is given.' },
-      { name: 'Vue / Angular links / footerLinks', type: 'readonly { label, href, current?, icon? }[]', description: 'These adapters expose homeHref, links, footerLinks, copyright, skipLabel, menuLabel, navigationLabel and footerLabel directly. Vue slots: logo/actions/footer/default. Angular projection: [hwBrand]/[hwPortalActions]/[hwPortalFooter]/default.' },
+      { name: 'headerProps / footerProps', type: 'PortalLayoutHeaderProps / PortalLayoutFooterProps (Hw prefix in Angular)', description: 'One shape in every adapter. headerProps configures homeHref, links, navigationId and headingLevel; React also takes actions and notice there. footerProps configures links, groups, legalLinks, description, copyright and the required externalLabel. Top-level skipLabel, menuLabel and navigationLabel are required; footerLabel is required when footerProps.links is given.' },
+      { name: 'Vue slots / Angular projection', type: 'application content', description: 'Vue slots: brand, notice, actions, footer, support, partners and default. Angular projection: [hwBrand], [hwPortalNotice], [hwPortalActions], [hwFooterBrand], [hwFooterSupport], [hwFooterPartners], [hwPortalFooter] and default.' },
       { name: 'secondaryNavigation / breadcrumbs', type: 'readonly item arrays', description: 'Optional navigation and breadcrumb collections. secondaryLabel and breadcrumbLabel are required when their collections are given. Breadcrumb items use label/href; React/Vue also accept current.' },
       { name: 'Vanilla .hw-portal-layout', type: 'semantic HTML', description: 'Compose the shared classes with one main landmark and enhance only the marked header. The embedded gallery substitutes a section for main to avoid nesting page landmarks.' },
     ],
@@ -150,12 +150,12 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
       { name: 'brand / description', type: 'content', description: 'Optional identity and context; avoid duplicating a long navigation or application form in the footer.' },
       { name: 'links', type: '{ label, href }[]', description: 'Native supporting links. Provide a real destination rather than placeholder policy URLs in production.' },
       { name: 'navigationLabel', type: 'string', description: 'Names the footer navigation in every adapter; required when links are given.' },
-      { name: 'legal / copyright', type: 'content', description: 'React exposes legal; Vue and Angular expose copyright. Add other legal content through normal children or projection.' },
+      { name: 'copyright', type: 'content', description: 'The copyright line, in every adapter. Add other legal content through normal children or projection.' },
     ],
     lifecycle: ['Render after the page content. Footer links continue to use ordinary browser or router navigation.', 'Update policy or support links from platform configuration; there is no component selection state.', 'No enhancement or cleanup is required for static footer content.'],
     accessibility: ['Use footer and a named nav landmark; distinguish its label from primary navigation.', 'Ensure link text describes the policy or destination and remains visible in high contrast mode.'],
     variants: ['Grouped navigation', 'Support and policy links', 'Brand and partner slots', 'Legacy flat links'], related: ['portal-header', 'app-shell', 'link'],
-    frameworkNotes: 'All adapters accept groups (title and links) and legalLinks. React adds support and partners nodes; Vue uses logo/support/partners slots; Angular uses hwFooterBrand/hwFooterSupport/hwFooterPartners projection. Existing flat links, descriptions, legal/copyright and default content remain supported. External links accept external=true and require an accessible externalLabel. legalLinksLabel and supportLabel are required when legal links or support content are given; the support section is rendered only with support content. See docs/nic-footer.md.',
+    frameworkNotes: 'All adapters accept groups (title and links) and legalLinks. React adds support and partners nodes; Vue uses logo/support/partners slots; Angular uses hwFooterBrand/hwFooterSupport/hwFooterPartners projection. Existing flat links, descriptions, copyright and default content remain supported. External links accept external=true and require an accessible externalLabel. legalLinksLabel and supportLabel are required when legal links or support content are given; the support section is rendered only with support content. See docs/nic-footer.md.',
     source: contentSource,
   },
   feedback: {
@@ -216,7 +216,7 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
     lifecycle: ['Render from the notification collection, using stable IDs across updates.', 'Fetch or subscribe to data outside the component; reconcile read/dismiss actions into application state.', 'Preserve focus when an item is removed. Unsubscribe from application-owned polling or sockets when the owning view is destroyed; this static list has no vanilla enhancement controller.'],
     accessibility: ['Expose unread in text as well as background color.', 'Use time with a machine-readable datetime when an actual timestamp is known; supply the visible label as text.', 'Avoid making an entire continually changing inbox an assertive live region. Announce meaningful new arrivals separately.'],
     variants: ['Read and unread items', 'Empty state', 'Application-owned actions'], related: ['badge', 'toast-region', 'empty'],
-    frameworkNotes: 'Items use id, title, description, href, read, dateTime and dateLabel in every adapter. React reports onRead(id) and onDismiss(id), Vue emits read and dismiss, Angular emits (read) and (dismissed); getMarkReadLabel and getDismissLabel name the actions. The parent updates the collection.',
+    frameworkNotes: 'Items use id, title, description, href, read, dateTime and dateLabel in every adapter. React reports onRead(id) and onDismiss(id), Vue emits read and dismiss, Angular emits (markedRead) and (dismissed); getMarkReadLabel and getDismissLabel name the actions. The parent updates the collection.',
     limitations: ['No push service, unread-count persistence or background subscription is supplied.'], source: contentSource,
   },
   container: {
@@ -347,11 +347,11 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
     <div class="hw-page-header-actions"><a class="hw-button" href="./services">Start a request</a></div>
   </div>
 </header>`,
-    api: [{ name: 'title / description', type: 'content', description: 'Required title and optional description. React and Angular render an h1; Vue level chooses a heading level from 1 to 6.' }, { name: 'breadcrumb', type: 'React node / Vue slot / Angular [hwBreadcrumb]', description: 'Optional full-width location context. Supply semantic breadcrumb navigation.' }, { name: 'actions', type: 'React node / Vue slot / Angular default content', description: 'A wrapping group of page-level actions; avoid fixed widths for translated labels.' }, gap],
+    api: [{ name: 'title / description', type: 'content', description: 'Required title and optional description. headingLevel, 1 to 6, sets the level of the title (default 1).' }, { name: 'breadcrumb', type: 'React node / Vue slot / Angular [hwBreadcrumb]', description: 'Optional full-width location context. Supply semantic breadcrumb navigation.' }, { name: 'actions', type: 'React node / Vue slot / Angular [hwPageHeaderActions]', description: 'A wrapping group of page-level actions; avoid fixed widths for translated labels.' }, gap],
     lifecycle: ['Render from the current route title and action availability.', 'Update the title and actions together after navigation. Router focus and document.title remain application responsibilities.', 'The layout wraps actions as width changes and has no event listeners or destruction step.'],
-    accessibility: ['Prefer one page-level h1. Use a lower heading in an embedded composition when the adapter supports it or use vanilla markup.', 'Keep the primary action specific to the page and preserve visible labels.', 'If a sticky header exists, give anchored/focused headings enough scroll margin.'],
+    accessibility: ['Prefer one page-level h1. Use a deeper headingLevel in an embedded composition.', 'Keep the primary action specific to the page and preserve visible labels.', 'If a sticky header exists, give anchored/focused headings enough scroll margin.'],
     variants: ['Title only', 'Description and actions', 'Breadcrumb row'], related: ['breadcrumb', 'button-group', 'app-shell'],
-    frameworkNotes: 'React PageHeader accepts title, description, breadcrumb and actions nodes. Vue accepts title, description and level with breadcrumb/actions slots. Angular hw-page-header accepts title and description, projecting [hwBreadcrumb] and default content for actions. React PageHeader currently exposes native header props rather than the full shared LayoutProps interface; set CSS variables through style for its spacing.',
+    frameworkNotes: 'React PageHeader accepts title, description, headingLevel, breadcrumb and actions. Vue accepts title, description and headingLevel with breadcrumb/actions slots. Angular hw-page-header accepts title, description and headingLevel, projecting [hwBreadcrumb] and [hwPageHeaderActions]. Any other content follows the title row in every adapter. React PageHeader currently exposes native header props rather than the full shared LayoutProps interface; set CSS variables through style for its spacing.',
     source: 'packages/react/src/expanded-layout.tsx',
   },
 };

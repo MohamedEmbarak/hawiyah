@@ -4,7 +4,7 @@ import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App } 
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
 import { Table, type TableColumn } from '../src/display.js';
-import { DataTable, type DataColumn } from '../src/content.js';
+import { DataTable, type DataTableColumn } from '../src/content.js';
 import { AppShell, PageHeader } from '../src/layout.js';
 
 let app: App | undefined;
@@ -63,10 +63,10 @@ it('[TABLE-02] Table: the wrapper is a region named by the caption only while a 
   expect(wrapper.hasAttribute('role')).toBe(false); expect(wrapper.hasAttribute('aria-labelledby')).toBe(false); expect(host.querySelector('caption')).toBeNull();
 });
 
-it('[SHAPE-03][RENAME-02] TableColumn and DataColumn take `label`; TableColumn has no `header`', () => {
+it('[SHAPE-03][RENAME-02] TableColumn and DataTableColumn take `label`; TableColumn has no `header`', () => {
   expectTypeOf<TableColumn>().toHaveProperty('label');
   expectTypeOf<TableColumn>().not.toHaveProperty('header');
-  expectTypeOf<DataColumn>().toHaveProperty('cell');
+  expectTypeOf<DataTableColumn>().toHaveProperty('cell');
   // @ts-expect-error `header` was renamed to `label`.
   const old: TableColumn = { key: 'name', header: 'Service' };
   expect(old.key).toBe('name');
@@ -118,7 +118,7 @@ it('[RICH-01][RICH-02][SHAPE-01] DataTable: cell slot and column cell render ins
   expect(host.querySelector('tbody tr td > a[href="/a"]')).not.toBeNull();
   expect([...host.querySelectorAll('tbody tr')][1]!.children[1]!.textContent).toBe('');
   app!.unmount(); document.body.replaceChildren();
-  const slotted = mount(() => h(DataTable, { caption: 'Services', emptyMessage: 'None', locale: 'en', rows, columns: [...columns] }, { 'cell-name': ({ row, column }: { row: Record<string, unknown>; column: DataColumn }) => [h('span', { class: 'hw-badge' }, column.label), h('a', { href: `#${row.id}` }, String(row.name))] }));
+  const slotted = mount(() => h(DataTable, { caption: 'Services', emptyMessage: 'None', locale: 'en', rows, columns: [...columns] }, { 'cell-name': ({ row, column }: { row: Record<string, unknown>; column: DataTableColumn }) => [h('span', { class: 'hw-badge' }, column.label), h('a', { href: `#${row.id}` }, String(row.name))] }));
   expect(slotted.querySelector('tbody th[scope=row] > .hw-badge + a')!.textContent).toBe('Passport');
 });
 
@@ -137,9 +137,9 @@ it('[DATA-TABLE-02] DataTable: the wrapper has hw-table-wrap and hw-data-table, 
   expect(wrapper.getAttribute('aria-labelledby')).toBe(host.querySelector('caption')!.id);
 });
 
-it('[PAGE-HEADER-01][layout-3] level picks the heading; it is truncated and clamped to 1..6', async () => {
+it('[PAGE-HEADER-01][layout-3] headingLevel picks the heading; it is truncated and clamped to 1..6', async () => {
   const level = ref<number>(2);
-  const host = mount(() => h(PageHeader, { title: 'Services', level: level.value }));
+  const host = mount(() => h(PageHeader, { title: 'Services', headingLevel: level.value as 1 }));
   expect(host.querySelector('h2')!.textContent).toBe('Services'); expect(host.querySelector('h1')).toBeNull();
   for (const [value, tag] of [[0, 'H1'], [9, 'H6'], [2.5, 'H2'], [Number.NaN, 'H1']] as const) {
     level.value = value; await nextTick();
@@ -158,8 +158,8 @@ it('[RICH-01][layout-3] the #title slot renders a rich title inside the heading 
   expect(warnings().filter(message => message.includes('title'))).toHaveLength(1);
 });
 
-it('[SSR-01][layout-3] server HTML with level 3 equals the first client render', async () => {
-  const { server, host, mismatches } = await hydrates(() => h(PageHeader, { title: 'Services', level: 3 }));
+it('[SSR-01][layout-3] server HTML with headingLevel 3 equals the first client render', async () => {
+  const { server, host, mismatches } = await hydrates(() => h(PageHeader, { title: 'Services', headingLevel: 3 }));
   expect(mismatches).toEqual([]); expect(host.innerHTML).toBe(server); expect(server).toContain('<h3>Services</h3>');
 });
 

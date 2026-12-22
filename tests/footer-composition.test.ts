@@ -34,7 +34,7 @@ function inspect(html:string) {
   expect(root.textContent).toContain('المساعدة والتواصل');
 }
 it('React footer preserves legacy content while server-rendering named groups, support and legal links',()=>{
-  inspect(renderReact(r(ReactFooter,{...names,brand:r('span',null,'هوية'),description:'Example',links:legacy,groups,legalLinks:legal,legal:'2026',externalLabel:'New window',support:r('button',{type:'button'},'Help'),partners:r('img',{src:'/example.svg',alt:'Example partner'})},'Legacy content')));
+  inspect(renderReact(r(ReactFooter,{...names,brand:r('span',null,'هوية'),description:'Example',links:legacy,groups,legalLinks:legal,copyright:'2026',externalLabel:'New window',support:r('button',{type:'button'},'Help'),partners:r('img',{src:'/example.svg',alt:'Example partner'})},'Legacy content')));
 });
 it('Vue footer preserves legacy content and slots with the same grouped navigation semantics',async()=>{
   inspect(await renderVue(createSSRApp({render:()=>h(VueFooter,{...names,brand:'هوية',description:'Example',links:legacy,groups,legalLinks:legal,copyright:'2026',externalLabel:'New window'}, {default:()=> 'Legacy content',support:()=>h('button',{type:'button'},'Help'),partners:()=>h('img',{src:'/example.svg',alt:'Example partner'})})})));

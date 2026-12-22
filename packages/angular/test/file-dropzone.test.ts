@@ -10,14 +10,13 @@ afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren();
 
 const pdf = (name = 'b.pdf', size = 1) => new File(['x'.repeat(size)], name, { type: 'application/pdf' });
 const txt = (name = 'c.txt') => new File(['x'], name, { type: 'text/plain' });
-const uploads = { selected: 'Selected', uploading: 'Uploading', complete: 'Uploaded', error: 'Failed', remove: 'Remove', getProgressLabel: (name: string) => `Uploading ${name}`, getRemoveLabel: (name: string) => `Remove ${name}` };
 const shape = (element: Element) => [...element.children].map(child => `${child.localName}${child.className ? `.${child.className.split(' ').join('.')}` : ''}`);
 const settle = async (fixture: { detectChanges(): void }) => { await Promise.resolve(); await Promise.resolve(); fixture.detectChanges(); };
 
 /** jsdom has neither a file chooser nor DataTransfer: the input's file list is a property the test owns, and FormData reads it through the test. */
 function dropzone(attributes: string, state: Record<string, unknown> = {}, content = '') {
   const changed = vi.fn(), rejected = vi.fn(), selected = (files: readonly File[]) => `${files.length} selected`, message = (files: readonly File[]) => `Not accepted: ${files.map(file => file.name).join(', ')}`;
-  const view = page(`<form><hw-file-dropzone controlId="docs" name="docs" dropLabel="Drop files here" ${attributes} (valueChange)="changed($event)" (rejected)="rejected($event)">${content}</hw-file-dropzone></form>`, { changed, rejected, selected, message, uploads, ...state });
+  const view = page(`<form><hw-file-dropzone controlId="docs" name="docs" dropLabel="Drop files here" ${attributes} (valueChange)="changed($event)" (rejected)="rejected($event)">${content}</hw-file-dropzone></form>`, { changed, rejected, selected, message, ...state });
   const root = view.root.querySelector<HTMLElement>('div.hw-file-dropzone')!, input = root.querySelector<HTMLInputElement>('input[type=file]')!;
   let held: File[] = [], text = '';
   Object.defineProperty(input, 'files', { configurable: true, get: () => held, set: (value: ArrayLike<File>) => { held = Array.from(value); } });
@@ -116,7 +115,7 @@ describe('hw-file-dropzone rejection message', () => {
 
 describe('hw-file-dropzone structure and reset', () => {
   it('[FILEDROPZONE-05][FILEDROPZONE-06][MSG-02][REQ-01][files-6][R08] one root with label, instruction, input, status, projected content, hint and error; no file list', () => {
-    const f = dropzone('label="Documents" required hint="Hint" error="Error" aria-describedby="note" capture="environment" form="outer" [getSelectedMessage]="selected"', {}, '<hw-file-upload-list [items]="[{id: \'f1\', name: \'plan.pdf\', status: \'complete\'}]" [labels]="uploads" />');
+    const f = dropzone('label="Documents" required hint="Hint" error="Error" aria-describedby="note" capture="environment" form="outer" [getSelectedMessage]="selected"', {}, '<hw-file-upload-list label="Uploaded documents" completeLabel="Uploaded" [files]="[{id: \'f1\', name: \'plan.pdf\', status: \'complete\'}]" />');
     expect(f.zone.className).toBe('hw-field hw-file-dropzone'); expect(f.zone.parentElement!.localName).toBe('hw-file-dropzone'); expect(f.zone.hasAttribute('aria-disabled')).toBe(false);
     expect(shape(f.zone)).toEqual(['label.hw-label', 'p.hw-file-dropzone-instruction', 'input.hw-input', 'p', 'hw-file-upload-list', 'p.hw-hint', 'p.hw-error']);
     expect(f.zone.querySelector('label')!.textContent).toBe('Documents *'); expect(f.zone.querySelector('label')!.getAttribute('for')).toBe('docs'); expect(f.zone.querySelector('.hw-file-dropzone-instruction')!.id).toBe('docs-instruction');

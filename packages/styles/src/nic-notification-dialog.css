@@ -68,7 +68,7 @@
     background-color: var(--_hw-notice-ink);
     mask: var(--_hw-notice-symbol) center / contain no-repeat;
   }
-  & > .hw-dialog-header > :is(h1, h2, h3) { grid-column: 2; grid-row: 1; align-self: start; margin: 0; font-size: 1.125rem; font-weight: 600; overflow-wrap: anywhere; }
+  & > .hw-dialog-header > :is(h1, h2, h3, h4, h5, h6) { grid-column: 2; grid-row: 1; align-self: start; margin: 0; font-size: 1.125rem; font-weight: 600; overflow-wrap: anywhere; }
   & > .hw-dialog-header > button {
     grid-column: 3; grid-row: 1 / span 2; align-self: start; justify-self: end;
     display: grid; place-items: center; gap: 0; inline-size: 40px; min-inline-size: 40px;

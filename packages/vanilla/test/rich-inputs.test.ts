@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { resetTextWarnings } from '@hawiyah/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createCombobox, createFileDropzone, createMultiSelect, createPasswordField, createPinInput, createSearchField, createTagInput } from '../src/index.js';
+import { createCombobox, createFileDropzone, createFileUpload, createMultiSelect, createPasswordField, createPinInput, createSearchField, createTagInput } from '../src/index.js';
 
 // Vanilla fixtures of the cross-adapter cases of the rich inputs and the file dropzone, on the documented markup.
 let warn: ReturnType<typeof vi.spyOn>;
@@ -213,6 +213,17 @@ describe('PIN input', () => {
     type(input, '98765432', 'insertFromPaste'); expect(input.value).toBe('987654'); controller.destroy();
   });
 
+  it('[PININPUT-05] onComplete and detail.complete report the code once, after the value change, when the reader fills the last digit; not for a reset or a read-only input', async () => {
+    const form = mount(pin('value="123456"')) as HTMLFormElement; const root = form.firstElementChild as HTMLElement; const input = root.querySelector<HTMLInputElement>('input')!; const seen: string[] = []; const events = vi.fn(); root.addEventListener('hw:change', events);
+    const controller = createPinInput(root, { onValueChange: value => seen.push(`change ${value}`), onComplete: value => seen.push(`complete ${value}`) }); expect(seen).toEqual([]);
+    type(input, '12345'); type(input, '123459'); expect(seen.splice(0)).toEqual(['change 12345', 'change 123459', 'complete 123459']); expect(details(events)).toEqual([{ value: '12345' }, { value: '123459' }, { complete: '123459' }]);
+    type(input, '1234597'); expect(seen).toEqual([]);
+    type(input, '55-66-77', 'insertFromPaste'); expect(seen.splice(0)).toEqual(['change 556677', 'complete 556677']);
+    form.reset(); await Promise.resolve(); expect(seen.splice(0)).toEqual(['change 123456']);
+    input.dispatchEvent(new CompositionEvent('compositionstart')); type(input, '99'); input.value = '998877'; input.dispatchEvent(new CompositionEvent('compositionend')); expect(seen.splice(0)).toEqual(['change 998877', 'complete 998877']);
+    input.readOnly = true; type(input, '111111'); expect(seen).toEqual([]); controller.destroy();
+  });
+
   it('[INV-08] [INV-03] [INV-05] marks an incomplete code after blur or a failed submission until complete, empty or reset', async () => {
     const form = mount(pin('required')) as HTMLFormElement; const root = form.firstElementChild as HTMLElement; const controller = createPinInput(root); const input = root.querySelector<HTMLInputElement>('input')!;
     input.focus(); type(input, '123'); expect(input.hasAttribute('aria-invalid')).toBe(false); input.blur(); expect(input.getAttribute('aria-invalid')).toBe('true');
@@ -272,37 +283,39 @@ const dropzone = (attributes = '', input = 'accept=".pdf,.png" multiple', extra 
 function setup(attributes?: string, input?: string, extra?: string, options = {}) {
   const form = mount(dropzone(attributes, input, extra)) as HTMLFormElement; const root = form.firstElementChild as HTMLElement; const field = root.querySelector<HTMLInputElement>('[data-hw-file-input]')!; const files = stubFiles(field);
   const value = vi.fn(); const reject = vi.fn(); const changed = vi.fn(); root.addEventListener('hw:change', changed);
-  const controller = createFileDropzone(root, { onValueChange: value, onReject: reject, ...options });
+  const controller = createFileDropzone(root, { onFilesChange: value, onReject: reject, ...options });
   return { form, root, field, files, value, reject, changed, controller };
 }
 
 describe('file dropzone', () => {
   it('[FILEDROPZONE-01] a chooser batch with one mismatched file holds nothing and notifies the rejection once', () => {
     const { field, files, value, reject, changed, controller } = setup(); const text = new File(['x'], 'c.txt', { type: 'text/plain' });
-    files.choose([pdf(), text]); expect(controller.value).toEqual([]); expect(field.value).toBe(''); expect(reject.mock.calls).toEqual([[[text]]]); expect(value).not.toHaveBeenCalled();
-    expect(details(changed)).toEqual([{ value: [], rejected: true, rejectedFiles: [text] }]); controller.destroy();
+    files.choose([pdf(), text]); expect(controller.files).toEqual([]); expect(field.value).toBe(''); expect(reject.mock.calls).toEqual([[[text]]]); expect(value).not.toHaveBeenCalled();
+    expect(details(changed)).toEqual([{ reject: [text] }]); controller.destroy();
   });
 
   it('[FILEDROPZONE-02] two files dropped on a single-file dropzone are both rejected', () => {
     const { root, reject, controller } = setup('', 'accept=".pdf"'); const files = [pdf('a.pdf'), pdf('b.pdf')];
-    drag(root, 'drop', files); expect(controller.value).toEqual([]); expect(reject.mock.calls).toEqual([[files]]); controller.destroy();
+    drag(root, 'drop', files); expect(controller.files).toEqual([]); expect(reject.mock.calls).toEqual([[files]]); controller.destroy();
   });
 
   it('[FILEDROPZONE-03] an accepted drop assigns the files and notifies once; a rejected batch then empties and notifies [] once', () => {
     const { root, value, reject, controller } = setup(); const accepted = [pdf('a.pdf'), pdf('b.pdf')];
-    drag(root, 'drop', accepted); expect(controller.value).toEqual(accepted); expect(value.mock.calls).toEqual([[accepted]]); expect(root.querySelector('[data-hw-file-status]')!.textContent).toBe('2 selected');
-    const text = new File(['x'], 'c.txt', { type: 'text/plain' }); drag(root, 'drop', [text]); expect(controller.value).toEqual([]); expect(value.mock.calls).toEqual([[accepted], [[]]]); expect(reject.mock.calls).toEqual([[[text]]]); controller.destroy();
+    drag(root, 'drop', accepted); expect(controller.files).toEqual(accepted); expect(value.mock.calls).toEqual([[accepted]]); expect(root.querySelector('[data-hw-file-status]')!.textContent).toBe('2 selected');
+    const text = new File(['x'], 'c.txt', { type: 'text/plain' }); drag(root, 'drop', [text]); expect(controller.files).toEqual([]); expect(value.mock.calls).toEqual([[accepted], [[]]]); expect(reject.mock.calls).toEqual([[[text]]]); controller.destroy();
   });
 
   it('[FILEDROPZONE-13] a rejected batch that replaces held files reports the rejection before the empty value', () => {
-    const { root, value, reject, controller } = setup(); drag(root, 'drop', [pdf('a.pdf')]); drag(root, 'drop', [new File(['x'], 'c.txt', { type: 'text/plain' })]);
+    const { root, value, reject, changed, controller } = setup(); drag(root, 'drop', [pdf('a.pdf')]); drag(root, 'drop', [new File(['x'], 'c.txt', { type: 'text/plain' })]);
     expect(value.mock.calls.map(([files]) => files.length)).toEqual([1, 0]); expect(reject).toHaveBeenCalledTimes(1);
+    // One detail for each event: a rejection names the rejected files and nothing else.
+    expect(details(changed).map(detail => Object.keys(detail as object))).toEqual([['files'], ['reject'], ['files']]);
     expect(reject.mock.invocationCallOrder[0]).toBeLessThan(value.mock.invocationCallOrder[1]!); controller.destroy();
   });
 
   it('[FILEDROPZONE-04] [TEXT-02] maxSize rejects a larger file; getRejectedMessage is required only with accept or maxSize', () => {
-    const big = pdf('big.pdf', 10); const limited = setup('data-hw-max-size="5"', 'multiple'); limited.files.choose([big]); expect(limited.controller.value).toEqual([]); expect(limited.reject.mock.calls).toEqual([[[big]]]); limited.controller.destroy();
-    const open = setup('', 'multiple'); open.files.choose([big]); expect(open.controller.value).toEqual([big]); open.controller.destroy(); expect(warn).not.toHaveBeenCalled();
+    const big = pdf('big.pdf', 10); const limited = setup('data-hw-max-size="5"', 'multiple'); limited.files.choose([big]); expect(limited.controller.files).toEqual([]); expect(limited.reject.mock.calls).toEqual([[[big]]]); limited.controller.destroy();
+    const open = setup('', 'multiple'); open.files.choose([big]); expect(open.controller.files).toEqual([big]); open.controller.destroy(); expect(warn).not.toHaveBeenCalled();
     const markup = (attributes: string) => `<div ${attributes}><input type="file" data-hw-file-input aria-label="File"></div>`;
     createFileDropzone(mount(markup(''))).destroy(); expect(warn).not.toHaveBeenCalled();
     createFileDropzone(mount(markup('data-hw-max-size="5"'))).destroy(); expect(warn).toHaveBeenCalledTimes(1); expect(String(warn.mock.calls[0]![0])).toMatch(/^Hawiyah: FileDropzone requires "getRejectedMessage" when accept or maxSize is set/);
@@ -349,10 +362,10 @@ describe('file dropzone', () => {
     for (const [attributes, input] of [['', 'disabled'], ['data-hw-readonly="true"', '']] as const) {
       const { root, value, reject, controller } = setup(attributes, input); const { event, transfer } = drag(root, 'dragover');
       expect(event.defaultPrevented).toBe(true); expect(transfer.dropEffect).toBe('none'); expect(root.getAttribute('data-state')).not.toBe('dragging');
-      const drop = drag(root, 'drop', [pdf()]); expect(drop.event.defaultPrevented).toBe(true); expect(controller.value).toEqual([]); expect(value).not.toHaveBeenCalled(); expect(reject).not.toHaveBeenCalled(); controller.destroy();
+      const drop = drag(root, 'drop', [pdf()]); expect(drop.event.defaultPrevented).toBe(true); expect(controller.files).toEqual([]); expect(value).not.toHaveBeenCalled(); expect(reject).not.toHaveBeenCalled(); controller.destroy();
     }
-    const nested = mount(`<form><fieldset>${dropzone().replace('<form>', '').replace('</form>', '')}</fieldset></form>`); const root = nested.querySelector<HTMLElement>('[data-hw=file-dropzone]')!; stubFiles(root.querySelector('input')!); const value = vi.fn(); const controller = createFileDropzone(root, { onValueChange: value });
-    drag(root, 'dragover'); nested.querySelector('fieldset')!.disabled = true; const drop = drag(root, 'drop', [pdf()]); expect(drop.event.defaultPrevented).toBe(true); expect(controller.value).toEqual([]); expect(value).not.toHaveBeenCalled(); controller.destroy();
+    const nested = mount(`<form><fieldset>${dropzone().replace('<form>', '').replace('</form>', '')}</fieldset></form>`); const root = nested.querySelector<HTMLElement>('[data-hw=file-dropzone]')!; stubFiles(root.querySelector('input')!); const value = vi.fn(); const controller = createFileDropzone(root, { onFilesChange: value });
+    drag(root, 'dragover'); nested.querySelector('fieldset')!.disabled = true; const drop = drag(root, 'drop', [pdf()]); expect(drop.event.defaultPrevented).toBe(true); expect(controller.files).toEqual([]); expect(value).not.toHaveBeenCalled(); controller.destroy();
   });
 
   it('[RO-01] [RO-02] [RO-03] [RO-04] [RO-05] read-only keeps the input focusable with aria-disabled, blocks the chooser and keeps the selection', async () => {
@@ -360,8 +373,8 @@ describe('file dropzone', () => {
     root.dataset.hwReadonly = 'true'; await Promise.resolve();
     expect(field.disabled).toBe(false); expect(field.getAttribute('aria-disabled')).toBe('true'); expect(field.hasAttribute('aria-readonly')).toBe(false); expect(field.name).toBe('documents'); field.focus(); expect(document.activeElement).toBe(field);
     const click = new MouseEvent('click', { bubbles: true, cancelable: true }); field.dispatchEvent(click); expect(click.defaultPrevented).toBe(true); expect(key(field, ' ').defaultPrevented).toBe(true);
-    drag(root, 'drop', [pdf('other.pdf')]); expect(controller.value).toEqual(chosen); expect(value).not.toHaveBeenCalled();
-    root.removeAttribute('data-hw-readonly'); await Promise.resolve(); expect(field.hasAttribute('aria-disabled')).toBe(false); root.dataset.hwReadonly = 'true'; await Promise.resolve(); expect(field.getAttribute('aria-disabled')).toBe('true'); expect(controller.value).toEqual(chosen);
+    drag(root, 'drop', [pdf('other.pdf')]); expect(controller.files).toEqual(chosen); expect(value).not.toHaveBeenCalled();
+    root.removeAttribute('data-hw-readonly'); await Promise.resolve(); expect(field.hasAttribute('aria-disabled')).toBe(false); root.dataset.hwReadonly = 'true'; await Promise.resolve(); expect(field.getAttribute('aria-disabled')).toBe('true'); expect(controller.files).toEqual(chosen);
     controller.destroy(); expect(field.hasAttribute('aria-disabled')).toBe(false);
   });
 
@@ -369,6 +382,15 @@ describe('file dropzone', () => {
     const { form, root, files, value, changed, controller } = setup();
     form.reset(); await Promise.resolve(); expect(value).not.toHaveBeenCalled(); expect(changed).not.toHaveBeenCalled();
     files.choose([pdf()]); value.mockClear(); changed.mockClear(); form.reset(); await Promise.resolve();
-    expect(controller.value).toEqual([]); expect(root.querySelector('[data-hw-file-status]')!.textContent).toBe(''); expect(value.mock.calls).toEqual([[[]]]); expect(details(changed)).toEqual([{ value: [], rejected: false, rejectedFiles: [] }]); controller.destroy();
+    expect(controller.files).toEqual([]); expect(root.querySelector('[data-hw-file-status]')!.textContent).toBe(''); expect(value.mock.calls).toEqual([[[]]]); expect(details(changed)).toEqual([{ files: [] }]); controller.destroy();
   });
+});
+
+it('[files-upload] FileUpload reports its files as the state "files", and [] once after a reset', async () => {
+  const form = mount('<form><div class="hw-field hw-upload" data-hw="file-upload"><label class="hw-label" for="plans">Plans</label><input class="hw-input" type="file" id="plans" name="plans" multiple></div></form>') as HTMLFormElement;
+  const root = form.firstElementChild as HTMLElement, files = stubFiles(root.querySelector('input')!), changed = vi.fn(), events = vi.fn(); root.addEventListener('hw:change', events);
+  const controller = createFileUpload(root, { onFilesChange: changed }), chosen = [pdf('a.pdf'), pdf('b.pdf')];
+  files.choose(chosen); expect(controller.files).toEqual(chosen); expect(changed.mock.calls).toEqual([[chosen]]); expect(details(events)).toEqual([{ files: chosen }]);
+  form.reset(); await Promise.resolve(); expect(changed.mock.calls).toEqual([[chosen], [[]]]); form.reset(); await Promise.resolve(); expect(changed).toHaveBeenCalledTimes(2);
+  controller.destroy(); files.choose(chosen); expect(changed).toHaveBeenCalledTimes(2);
 });

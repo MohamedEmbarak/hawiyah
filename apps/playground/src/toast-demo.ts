@@ -170,7 +170,7 @@ function dismissLabel(message${typed ? ': ToastMessage' : ''}) {
     names: {html: 'app.component.ts', css: 'style.css', js: entry}, host: '<app-root></app-root>', entry,
     files: {css,
       html: `import { Component } from '@angular/core';
-import { HwButtonDirective, HwToastRegionComponent, type HwToast } from '@hawiyah/angular';
+import { HwButtonDirective, HwToastRegionComponent, type HwToastMessage } from '@hawiyah/angular';
 
 @Component({
   selector: 'app-root', standalone: true, imports: [HwToastRegionComponent, HwButtonDirective],
@@ -184,9 +184,9 @@ import { HwButtonDirective, HwToastRegionComponent, type HwToast } from '@hawiya
   </main>\`,
 })
 export class AppComponent {
-  readonly initial: HwToast[] = ${source};
+  readonly initial: HwToastMessage[] = ${source};
   messages = this.initial;
-  dismissLabel = (message: HwToast) => ${titlePrefix} + (message.title ?? message.id);
+  dismissLabel = (message: HwToastMessage) => ${titlePrefix} + (message.title ?? message.id);
   dismiss(id: string) {
     this.messages = this.messages.filter(message => message.id !== id || message.dismissible === false);
   }

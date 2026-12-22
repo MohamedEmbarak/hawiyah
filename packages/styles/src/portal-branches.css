@@ -29,7 +29,7 @@
 }
 .hw-portal-branch-panel .hw-portal-branch-overview { grid-column: 1 / -1; justify-self: start; }
 .hw-portal-branch-group { min-inline-size: 0; }
-.hw-portal-branch-group > h2 { margin: 0 0 var(--hw-space-2); font-size: 1rem; }
+.hw-portal-branch-group > :is(h1, h2, h3, h4, h5, h6) { margin: 0 0 var(--hw-space-2); font-size: 1rem; }
 .hw-portal-header nav .hw-portal-branch-group > ul {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-1);
   margin: 0; padding: 0; list-style: none;

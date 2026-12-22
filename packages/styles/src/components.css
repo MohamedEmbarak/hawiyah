@@ -206,7 +206,7 @@
 .hw-dialog::backdrop { background: var(--hw-color-overlay); backdrop-filter: blur(3px); }
 .hw-dialog[open] { animation: hw-dialog-in var(--hw-duration-normal) var(--hw-ease-standard); }
 .hw-dialog-header { display: flex; align-items: start; justify-content: space-between; gap: var(--hw-space-4); padding: var(--hw-space-6) var(--hw-space-6) var(--hw-space-4); }
-.hw-dialog-header :where(h1, h2, h3) { margin: 0; color: var(--hw-color-text); font-size: var(--hw-text-xl); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
+.hw-dialog-header :where(h1, h2, h3, h4, h5, h6) { margin: 0; color: var(--hw-color-text); font-size: var(--hw-text-xl); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
 .hw-dialog-body { padding: 0 var(--hw-space-6) var(--hw-space-6); }
 .hw-dialog-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--hw-space-3); padding: var(--hw-space-4) var(--hw-space-6); border-block-start: 1px solid var(--hw-color-border); background: var(--hw-color-surface-muted); }
 /* A footer region that is always rendered (Angular projection) takes no space while it is empty. */
@@ -226,7 +226,7 @@
 /* Content surfaces */
 .hw-card { min-inline-size: 0; border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); color: var(--hw-color-text); box-shadow: var(--hw-shadow-sm); }
 .hw-card-header { display: flex; align-items: start; justify-content: space-between; gap: var(--hw-space-4); padding: var(--hw-space-5) var(--hw-space-5) 0; }
-.hw-card-header :where(h2, h3, h4) { margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
+.hw-card-header :where(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
 .hw-card-body { padding: var(--hw-space-5); }
 .hw-card-footer { border-end-start-radius: var(--hw-radius-lg); border-end-end-radius: var(--hw-radius-lg); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hw-space-3); padding: var(--hw-space-4) var(--hw-space-5); border-block-start: 1px solid var(--hw-color-border); }
 .hw-badge, .hw-chip { --hw-tone: var(--hw-color-text-muted); --hw-tone-bg: var(--hw-color-surface-muted); display: inline-flex; align-items: center; gap: var(--hw-space-1); max-inline-size: 100%; padding: 0.125rem var(--hw-space-2); border: 1px solid transparent; border-radius: var(--hw-radius-full); background: var(--hw-tone-bg); color: var(--hw-tone); font-size: var(--hw-text-xs); font-weight: var(--hw-weight-medium); line-height: 1.65; vertical-align: middle; }
@@ -270,9 +270,9 @@
 .hw-step { position: relative; display: flex; align-items: center; flex: 1; gap: var(--hw-space-3); min-inline-size: 0; font-size: var(--hw-text-sm); counter-increment: hw-step; }
 .hw-step::before { content: counter(hw-step); display: inline-grid; flex: none; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border: 1px solid var(--hw-color-border-strong); border-radius: var(--hw-radius-full); background: var(--hw-color-surface); color: var(--hw-color-text-muted); font-variant-numeric: tabular-nums; font-weight: var(--hw-weight-semibold); }
 .hw-step:not(:last-child)::after { content: ''; flex: 1; min-inline-size: var(--hw-space-4); block-size: 1px; background: var(--hw-color-border); }
-.hw-step[aria-current='step'], .hw-step[data-state='active'] { color: var(--hw-color-primary-text); font-weight: var(--hw-weight-semibold); }
-.hw-step[aria-current='step']::before, .hw-step[data-state='active']::before { border-color: var(--hw-color-primary); background: var(--hw-color-primary); color: var(--hw-color-on-primary); box-shadow: 0 0 0 4px var(--hw-color-primary-subtle); }
-.hw-step[data-state='complete']::before, .hw-step[data-state='completed']::before { content: ''; mask: url('./assets/icons/tick-02.svg') center / 1.25rem no-repeat exclude, linear-gradient(#000 0 0); border-color: var(--hw-color-primary); background: var(--hw-color-primary); color: var(--hw-color-on-primary); }
+.hw-step[aria-current='step'], .hw-step[data-state='current'] { color: var(--hw-color-primary-text); font-weight: var(--hw-weight-semibold); }
+.hw-step[aria-current='step']::before, .hw-step[data-state='current']::before { border-color: var(--hw-color-primary); background: var(--hw-color-primary); color: var(--hw-color-on-primary); box-shadow: 0 0 0 4px var(--hw-color-primary-subtle); }
+.hw-step[data-state='complete']::before { content: ''; mask: url('./assets/icons/tick-02.svg') center / 1.25rem no-repeat exclude, linear-gradient(#000 0 0); border-color: var(--hw-color-primary); background: var(--hw-color-primary); color: var(--hw-color-on-primary); }
 .hw-step[data-state='error']::before { content: ''; mask: url('./assets/icons/exclamation-mark.svg') center / 1.25rem no-repeat exclude, linear-gradient(#000 0 0); border-color: var(--hw-color-danger); background: var(--hw-color-danger); color: var(--hw-color-on-primary); }
 .hw-timeline { margin: 0; padding: 0; color: var(--hw-color-text); list-style: none; }
 .hw-timeline > li { position: relative; padding-inline-start: var(--hw-space-8); padding-block-end: var(--hw-space-6); }
@@ -287,8 +287,8 @@
 .hw-empty > :is(.hw-empty-icon, span[aria-hidden='true']:first-child) > :is(svg, .hw-icon) { inline-size: 100%; block-size: 100%; }
 /* Same selector as the tile, so an empty icon region (Angular renders it always) is hidden. */
 .hw-empty > :is(.hw-empty-icon, span[aria-hidden='true']:first-child):empty { display: none; }
-.hw-empty :where(h2, h3, p) { max-inline-size: 34rem; margin: 0; }
-.hw-empty :where(h2, h3) { font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); }
+.hw-empty :where(h1, h2, h3, h4, h5, h6, p) { max-inline-size: 34rem; margin: 0; }
+.hw-empty :where(h1, h2, h3, h4, h5, h6) { font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); }
 .hw-empty p { color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
 .hw-upload { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--hw-space-3); padding: var(--hw-space-8) var(--hw-space-5); border: 1.5px dashed var(--hw-color-border-strong); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); color: var(--hw-color-text); text-align: center; }
 .hw-upload:focus-within, .hw-upload[data-state='dragging'] { border-color: var(--hw-color-primary); background: var(--hw-color-primary-subtle); }

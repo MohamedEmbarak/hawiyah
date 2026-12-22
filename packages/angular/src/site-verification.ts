@@ -1,4 +1,6 @@
 import {Component,Input,Output,EventEmitter} from '@angular/core';
+import {normalizeHeadingLevel,type HeadingLevel} from '@hawiyah/core';
+import {headingTemplate} from './heading-template';
 import {HwTexts} from './text';
 
 @Component({selector:'hw-site-verification',standalone:true,template:`
@@ -6,8 +8,8 @@ import {HwTexts} from './text';
     <details [open]="open" (toggle)="toggled($event)">
       <summary><span class="hw-verification-mark"><ng-content select="[hwVerificationMark]" /></span><span>{{texts.need('label', label)}}</span><span class="hw-verification-toggle">{{texts.need('detailsLabel', detailsLabel)}}<span class="hw-icon" data-icon="arrow-down-01" aria-hidden="true"></span></span></summary>
       <div class="hw-verification-content"><div class="hw-verification-checks">
-        @if(domain){<section><span class="hw-icon" data-icon="link-04" aria-hidden="true"></span><div><h2>{{texts.need('domainLabel', domainLabel)}} <bdi>{{domain}}</bdi></h2><p>{{texts.need('domainDescription', domainDescription)}}</p></div></section>}
-        <section><span class="hw-icon" data-icon="lock-password" aria-hidden="true"></span><div><h2>{{texts.need('httpsLabel', httpsLabel)}}</h2><p>{{texts.need('httpsDescription', httpsDescription)}}</p></div></section>
+        @if(domain){<section><span class="hw-icon" data-icon="link-04" aria-hidden="true"></span><div>${headingTemplate('titleLevel',"{{texts.need('domainLabel', domainLabel)}} <bdi>{{domain}}</bdi>")}<p>{{texts.need('domainDescription', domainDescription)}}</p></div></section>}
+        <section><span class="hw-icon" data-icon="lock-password" aria-hidden="true"></span><div>${headingTemplate('titleLevel',"{{texts.need('httpsLabel', httpsLabel)}}")}<p>{{texts.need('httpsDescription', httpsDescription)}}</p></div></section>
       </div>
       @if(registrationHref){<p class="hw-verification-registration"><a [href]="registrationHref" [attr.target]="registrationExternal ? '_blank' : null" [attr.rel]="registrationExternal ? 'noopener noreferrer' : null">{{texts.need('registrationLabel', registrationLabel, 'registrationHref is set')}} @if(registrationNumber){<bdi>{{registrationNumber}}</bdi>}@if(registrationExternal){@if(texts.need('externalLabel', externalLabel, 'registrationHref is set and registrationExternal is on'); as external){<span class="hw-sr-only"> {{external}}</span>}}</a></p>}
       <ng-content />
@@ -26,6 +28,9 @@ export class HwSiteVerificationComponent {
   /** registrationLabel is required when registrationHref is set, externalLabel when the link is also external. */
   @Input() registrationHref=''; @Input() registrationLabel=''; @Input() registrationNumber='';
   @Input() registrationExternal=true; @Input() externalLabel='';
+  /** Level of the two check headings, 1 to 6. */
+  @Input() headingLevel:HeadingLevel=2;
+  protected get titleLevel(){return normalizeHeadingLevel(this.headingLevel,2);}
   protected readonly texts=new HwTexts('hw-site-verification');
   @Input() open=false; @Output() readonly openChange=new EventEmitter<boolean>();
   toggled(event:Event){const next=(event.currentTarget as HTMLDetailsElement).open;if(next!==this.open){this.open=next;this.openChange.emit(next);}}

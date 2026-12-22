@@ -1,7 +1,8 @@
 import { booleanAttribute, Component, Directive, ElementRef, EventEmitter, HostListener, Input, Output, TemplateRef, inject, signal } from '@angular/core';
 import type { AfterViewInit, DoCheck, OnChanges, OnDestroy } from '@angular/core';
-import { createAccordionMotion } from '@hawiyah/core';
-import type { AccordionMotion } from '@hawiyah/core';
+import { createAccordionMotion, normalizeHeadingLevel } from '@hawiyah/core';
+import type { AccordionMotion, HeadingLevel } from '@hawiyah/core';
+import { headingTemplate } from './heading-template';
 import { NgTemplateOutlet } from '@angular/common';
 import { HwObservedEmitter, injectIsBrowser } from './platform';
 import { injectId } from './ids';
@@ -207,8 +208,11 @@ export class HwDividerComponent {
 
 /** The host is the empty state. [hwEmptyIcon] projects a decorative icon before the title, [hwEmptyAction] an action after the content.
  * The icon region is always rendered, without whitespace, and the stylesheet hides it while it is empty. */
-@Component({selector: 'hw-empty-state', standalone: true, host: {class: 'hw-empty', '[attr.title]': 'null'}, template: `<span class="hw-empty-icon" aria-hidden="true"><ng-content select="[hwEmptyIcon]" /></span><h3>{{ title }}</h3>@if (description) {<p>{{ description }}</p>}<ng-content /><ng-content select="[hwEmptyAction]" />`})
+@Component({selector: 'hw-empty-state', standalone: true, host: {class: 'hw-empty', '[attr.title]': 'null'}, template: `<span class="hw-empty-icon" aria-hidden="true"><ng-content select="[hwEmptyIcon]" /></span>${headingTemplate('titleLevel', '{{ title }}')}@if (description) {<p>{{ description }}</p>}<ng-content /><ng-content select="[hwEmptyAction]" />`})
 export class HwEmptyStateComponent {
   @Input({required: true}) title = '';
   @Input() description = '';
+  /** Level of the title, 1 to 6. */
+  @Input() headingLevel: HeadingLevel = 3;
+  protected get titleLevel() { return normalizeHeadingLevel(this.headingLevel, 3); }
 }

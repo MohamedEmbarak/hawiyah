@@ -16,7 +16,7 @@
 .hw-verification-checks { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap: var(--hw-space-6); }
 .hw-verification-checks > section { display: flex; align-items: start; gap: var(--hw-space-3); min-inline-size: 0; }
 .hw-verification-checks > section > .hw-icon { flex: none; color: var(--hw-color-primary-text); margin-block-start: 2px; }
-.hw-verification-checks h2 { margin: 0 0 var(--hw-space-2); font-size: var(--hw-text-md); line-height: var(--hw-leading-heading); font-weight: var(--hw-weight-semibold); }
+.hw-verification-checks :is(h1, h2, h3, h4, h5, h6) { margin: 0 0 var(--hw-space-2); font-size: var(--hw-text-md); line-height: var(--hw-leading-heading); font-weight: var(--hw-weight-semibold); }
 .hw-verification-checks p { margin: 0; }
 .hw-site-verification bdi { direction: ltr; overflow-wrap: anywhere; }
 .hw-verification-registration { margin: var(--hw-space-4) 0 0; }

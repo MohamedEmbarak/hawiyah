@@ -77,6 +77,8 @@ code is ignored. The length is `length`, else an authored `maxlength`, else 6;
 the controller removes `maxlength` while it is active (restored by `destroy()`)
 and keeps `pattern`, `inputmode` and `required`. An incomplete code is
 `aria-invalid="true"` after focus leaves it, until it is empty or complete.
+`onComplete(value)` and `hw:change` with `detail.complete` report the code once, after
+the value change, when the reader has entered the last digit; not after a reset.
 
 MultiSelect uses actual checkboxes; filtered selections remain checked and
 submitted. Native fieldset disabled works normally. The search input is named by
@@ -93,6 +95,29 @@ text, else `data-hw-show-label`) and `hideLabel` (`data-hw-hide-label`).
 `createPasswordField` returns `visible`, `toggle()` and `destroy()` and takes
 `onVisibleChange(visible)`; `hw:change` carries `{ visible }`. A form reset hides
 the value and notifies `false` when it was visible.
+
+NumberField is a native number input in a `[data-hw="number-field"]` root; its two step
+buttons are optional authored markup, both or neither:
+
+```html
+<div class="hw-field" data-hw="number-field">
+  <label class="hw-label" for="seats">Seats</label>
+  <div class="hw-number-field-control">
+    <button type="button" class="hw-button hw-number-field-decrement" data-variant="secondary" data-size="md" data-hw-number-decrement aria-label="One fewer seat"><span class="hw-icon" data-icon="minus-sign" data-size="md" aria-hidden="true"></span></button>
+    <input class="hw-input hw-number-field" id="seats" name="seats" type="number" min="1" max="20" data-size="md" data-variant="outline" data-hw-number-input>
+    <button type="button" class="hw-button hw-number-field-increment" data-variant="secondary" data-size="md" data-hw-number-increment aria-label="One more seat"><span class="hw-icon" data-icon="add-01" data-size="md" aria-hidden="true"></span></button>
+  </div>
+</div>
+```
+
+`createNumberField(root, { incrementLabel, decrementLabel, onValueChange })` returns
+`value`, `setValue(value)` (silent) and `destroy()`. The value is `number | null`:
+`null` is the empty field and text that is not a number yet, which stays in the input.
+A button without a name of its own takes the option, else `data-hw-increment-label` or
+`data-hw-decrement-label` on the root. The buttons call the input's own `stepUp()` and
+`stepDown()` and report through its `input` and `change` events; an empty field starts
+from `min`, or 0. At a limit and on a read-only field a button has
+`aria-disabled="true"` and keeps focus; it is disabled with the field.
 
 For required MultiSelect selection, set `data-hw-required="true"` on its root or
 pass `{ required: true, requiredMessage: 'Choose at least one service.' }` to
@@ -163,8 +188,9 @@ accept/multiple/disabled come from the input. Each chosen or dropped batch is
 checked with core `evaluateFileSelection`: a batch with any file of another type,
 above the size limit, or with more than one file on an input without `multiple`
 is rejected as a whole. The input is then emptied, `onReject(files)` is called
-once and `hw:change` carries `{ value, rejected: true, rejectedFiles }`;
-`onValueChange` fires only when the held files changed. An accepted drop assigns
+once and `hw:change` carries `{ reject: files }`, the rejected files.
+`onFilesChange(files)` and `hw:change` with `{ files }` follow only when the held
+files changed; the controller reads them as `files`. An accepted drop assigns
 the drop's own file list to the input. Server-side validation stays the
 application's task. `[data-hw-file-status]` carries only `getSelectedMessage(files)`
 and `unsupportedDropMessage`. A rejection is written with
@@ -181,6 +207,38 @@ a drop changes nothing. `data-hw-readonly="true"` keeps the input focusable,
 writes `aria-disabled="true"` on it and blocks the chooser; the chosen files
 still submit. The dropzone renders no file list; compose FileUploadList inside
 it. The template attributes receive `{count}`.
+
+`createFileUpload(root, { onFilesChange })` reports a plain file input
+(`<div class="hw-field hw-upload" data-hw="file-upload">` with the label and
+`input[type=file]`): `hw:change` carries `{ files }`, a reset that empties the input
+reports `[]` once, and the controller has `files` and `destroy()`.
+
+FileUploadList is authored markup. The application writes the rows with every text in
+them and changes them; each part except the name and the status is optional:
+
+```html
+<div class="hw-file-upload-list" data-hw="file-upload-list">
+  <ul class="hw-upload-list" role="list" aria-label="Your documents">
+    <li class="hw-upload-item" data-hw-file="plan" data-status="error" data-message="true">
+      <span class="hw-upload-name"><a class="hw-link" href="/files/plan.pdf"><bdi>plan.pdf</bdi></a></span>
+      <span class="hw-file-size">1.2 MB</span>
+      <span class="hw-upload-status">The connection was lost.</span>
+      <button type="button" class="hw-button hw-upload-retry" data-variant="ghost" data-size="sm" data-hw-retry aria-label="Try again: plan.pdf">Try again</button>
+      <button type="button" class="hw-button hw-upload-remove" data-variant="ghost" data-size="sm" data-hw-remove aria-label="Remove plan.pdf">Remove</button>
+    </li>
+  </ul>
+</div>
+```
+
+`data-status` is `selected`, `uploading`, `complete` or `error`; `data-message="true"`
+marks a status text that is a message of the application and keeps it visible. A row that
+is uploading holds `<progress max="100" value="45" aria-label="Uploading plan.pdf">`.
+`createFileUploadList(root, { label, onRemove, onRetry })` reports the buttons
+(`onRemove(id)`, `onRetry(id)`; `hw:change` with `{ removed: id }` or `{ retried: id }`)
+and removes nothing itself. When the application removes the row, also later, focus goes
+to the next remove button, else the previous one, else the list. A changed `data-status`
+is announced once in a polite region that the controller adds. `label` (or
+`data-hw-label`) names the list when the markup does not.
 
 DatePicker includes a labelled Gregorian/Hijri selector, rendered directly before
 the calendar root in the dialog body; a standalone Calendar has none (call
@@ -204,7 +262,10 @@ There is no civil arithmetic fallback or claim of current official-service parit
 Direct Calendar options include `value`, `month`, `min`, `max`, `locale`, `calendar`,
 `weekStartsOn`, `disabled`, `readOnly`, `name`, `isDateDisabled`, `onValueChange`,
 `onSelect`, and `onCalendarChange`, plus the texts `label`, `previousLabel`,
-`nextLabel`, `rangeLabel`, `unsupportedMessage` and the optional `getDayLabel(value)`. `locale` (or
+`nextLabel`, `rangeLabel`, `unsupportedMessage` and the optional `getDayLabel(value)`.
+The month is a heading: `headingLevel` (or `data-hw-heading-level`), 1 to 6, is its
+level in a Calendar (default 3) and the level of your dialog title in a DatePicker
+(default 2), where the month is one level below it. `locale` (or
 `data-hw-locale`) is required; month and weekday names come from Intl for it.
 Without it the controller does not throw: it warns in development and renders
 no switch, toolbar or grid (DatePicker keeps its input, validation and trigger
@@ -417,6 +478,8 @@ button-based demos or scroll the document.
 
 InputGroup groups `.hw-input-addon` with native `.hw-input`. Password/Search/Number
 use password/search/number inputs (NumberField delegates step/min/max/empty).
+`.hw-input`, `.hw-textarea` and `.hw-select` take `data-size="sm|md|lg"` and
+`data-variant="outline|filled"`; write the same `data-size` on a button inside the field.
 Slider is a labelled range input; Rating is a labelled native radio group.
 
 Rating selection uses authored integer radio values. A non-interactive fractional

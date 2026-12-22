@@ -4,7 +4,7 @@ export type { FieldProps, FieldDecoration } from './shared.js';
 export * from './forms.js';
 export * from './interactive.js';
 export * from './display.js';
-export type { Direction, Orientation, Option } from '@hawiyah/core';
+export type { Direction, Orientation, Option, HeadingLevel } from '@hawiyah/core';
 export * from './expanded-controls.js';
 export * from './calendar.js';
 export * from './expanded-interactive.js';

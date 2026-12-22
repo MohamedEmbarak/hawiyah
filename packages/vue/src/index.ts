@@ -10,14 +10,14 @@ export { Calendar } from './calendar.js';
 export { ToggleGroup, Popover, Menu, Drawer, ToastRegion, Collapsible, TreeView, Carousel } from './expansion-interactive.js';
 export type { MenuItem, ToastMessage, TreeNode, CarouselSlide } from './expansion-interactive.js';
 export { Link, ButtonGroup, Chip, DescriptionList, Stat, Timeline, Meter, AvatarGroup, DataTable } from './content.js';
-export type { DescriptionItem, TimelineItem, AvatarItem, DataColumn } from './content.js';
+export type { DescriptionItem, TimelineItem, AvatarItem, DataTableColumn } from './content.js';
 export { ServiceCard, ServiceDetails, PortalHeader, PortalFooter, Feedback, CookieConsent, NotificationList } from './patterns.js';
-export type { PortalLink, PortalFooterLink, PortalFooterGroup, FeedbackValue, ConsentChoice, NotificationItem } from './patterns.js';
+export type { PortalNavLink, PortalNavItem, PortalFooterLink, PortalFooterGroup, FeedbackValue, ConsentChoice, NotificationItem } from './patterns.js';
 export { Container, Stack, Inline, Grid, Columns, Sidebar, Center, Spacer, AspectRatio, Section, AppShell, PageHeader } from './layout.js';
 export { SecondaryNav, PortalLayout } from './portal.js';
-export type { LayoutProps, Responsive } from '@hawiyah/core';
+export type { LayoutProps, Responsive, HeadingLevel } from '@hawiyah/core';
 
-export type { SecondaryNavItem } from './portal.js';
+export type { SecondaryNavItem, PortalLayoutHeaderProps, PortalLayoutFooterProps } from './portal.js';
 export { MobileTopBar } from './mobile-top-bar.js';
 
 export type { NavigationDrawerItem } from './navigation-drawer.js';

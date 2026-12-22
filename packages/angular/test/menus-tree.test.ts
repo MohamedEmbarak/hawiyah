@@ -273,7 +273,7 @@ describe('hw-tree-view', () => {
   ];
   function tree(attributes = '', state: Record<string, unknown> = {}) {
     const changed = vi.fn(), expandedChanged = vi.fn();
-    const view = page(`<hw-tree-view label="Sections" controlId="tree" direction="ltr" ${withText.treeView} [items]="items" ${attributes} (valueChange)="changed($event)" (expandedChange)="expandedChanged($event)" /><button type="button" id="after">After</button>`, { text, items, changed, expandedChanged, ...state });
+    const view = page(`<hw-tree-view label="Sections" controlId="tree" dir="ltr" ${withText.treeView} [items]="items" ${attributes} (valueChange)="changed($event)" (expandedChange)="expandedChanged($event)" /><button type="button" id="after">After</button>`, { text, items, changed, expandedChanged, ...state });
     const host = view.root.querySelector('hw-tree-view')!;
     return { ...view, changed, expandedChanged, host, list: host.querySelector<HTMLElement>('ul[role=tree]')!, nodes: () => [...host.querySelectorAll<HTMLElement>('li[role=treeitem]')], node: (id: string) => [...host.querySelectorAll<HTMLElement>('li[role=treeitem]')].find(element => element.dataset['node'] === id)! };
   }
@@ -381,7 +381,7 @@ describe('hw-tree-view', () => {
 
   it('[RESET-01][nav-b-17] the hidden input carries form and the value; a native reset returns the value and the tab stop', async () => {
     const focused = vi.fn(), blurred = vi.fn();
-    const view = page(`<form id="outer"></form><form><hw-tree-view label="Sections" name="section" form="outer" direction="ltr" ${withText.treeView} [items]="items" value="about" (focused)="focused($event)" (blurred)="blurred($event)" /></form><button type="button" id="after">After</button>`, { text, items, focused, blurred });
+    const view = page(`<form id="outer"></form><form><hw-tree-view label="Sections" name="section" form="outer" dir="ltr" ${withText.treeView} [items]="items" value="about" (focused)="focused($event)" (blurred)="blurred($event)" /></form><button type="button" id="after">After</button>`, { text, items, focused, blurred });
     const host = view.root.querySelector('hw-tree-view')!, hidden = host.querySelector<HTMLInputElement>('input[type=hidden]')!, outer = view.root.querySelector<HTMLFormElement>('#outer')!;
     const node = (id: string) => [...host.querySelectorAll<HTMLElement>('li[role=treeitem]')].find(element => element.dataset['node'] === id)!;
     expect(hidden.getAttribute('form')).toBe('outer'); expect(new FormData(outer).get('section')).toBe('about');

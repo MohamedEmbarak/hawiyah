@@ -24,7 +24,7 @@
 .hw-portal-footer { row-gap: var(--hw-profile-footer-row-gap, var(--hw-space-8)); }
 .hw-portal-footer .hw-portal-footer-main { margin-inline: auto; max-inline-size: var(--hw-content-max); }
 .hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-support) { display: block; min-inline-size: 0; }
-.hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-support) > h2 {
+.hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-support) > :is(h1, h2, h3, h4, h5, h6) {
   margin: 0 0 var(--hw-profile-footer-title-gap, var(--hw-space-4));
   padding-block-end: var(--hw-profile-footer-title-gap, 0px);
   border-block-end: var(--hw-profile-footer-title-border, 0px) solid color-mix(in srgb, currentColor 30%, transparent);
@@ -65,7 +65,7 @@
 .hw-portal-footer-bottom:not(:has(> small, > p, > nav, > .hw-portal-footer-partners:not(:empty))) { display: none; }
 @media (forced-colors: active) {
   .hw-portal-footer { background: Canvas; color: CanvasText; --hw-profile-footer-link-hover-opacity: 1; }
-  .hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-support) > h2, .hw-portal-footer .hw-portal-footer-bottom { border-color: CanvasText; }
+  .hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-support) > :is(h1, h2, h3, h4, h5, h6), .hw-portal-footer .hw-portal-footer-bottom { border-color: CanvasText; }
   .hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-legal, .hw-portal-footer-support) a:not(.hw-button) { color: LinkText; }
   .hw-portal-footer a:hover { opacity: 1; }
   .hw-portal-footer :is(a, button):focus-visible { outline-color: Highlight; }

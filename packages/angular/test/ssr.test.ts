@@ -127,7 +127,7 @@ describe('Angular server rendering', () => {
   });
 
   it('lets the application choose the ids of nested parts and leaves none on a wrapper element', async () => {
-    const { html, errors } = await render({ name: 'ids', covers: [], template: `<hw-tooltip text="Hint" tooltipId="hint"><span hwTooltipTrigger tabindex="0">Target</span></hw-tooltip><hw-popover label="Filters" triggerLabel="Filters" panelId="filters"><p>Body</p></hw-popover><hw-menu label="Actions" triggerLabel="Actions" panelId="actions" [items]="[{value: 'edit', label: 'Edit'}]" /><hw-calendar label="Date" locale="en-SA" calendar="islamic-umalqura" previousLabel="Previous month" nextLabel="Next month" rangeLabel="Supported dates" unsupportedMessage="Outside the supported range" rangeTooltipId="range" value="2024-03-11" /><hw-navigation-drawer title="Menu" titleId="drawer-title" navigationLabel="Main" closeLabel="Close" [items]="[]" /><hw-portal-layout brand="Portal" navigationId="site-navigation" mainId="site-main" skipLabel="Skip" menuLabel="Menu" navigationLabel="Main" externalLabel="external" [links]="[{label: 'Home', href: 'https://example.org/'}]" />` });
+    const { html, errors } = await render({ name: 'ids', covers: [], template: `<hw-tooltip content="Hint" tooltipId="hint"><span hwTooltipTrigger tabindex="0">Target</span></hw-tooltip><hw-popover label="Filters" triggerLabel="Filters" panelId="filters"><p>Body</p></hw-popover><hw-menu label="Actions" triggerLabel="Actions" panelId="actions" [items]="[{value: 'edit', label: 'Edit'}]" /><hw-calendar label="Date" locale="en-SA" calendar="islamic-umalqura" previousLabel="Previous month" nextLabel="Next month" rangeLabel="Supported dates" unsupportedMessage="Outside the supported range" rangeTooltipId="range" value="2024-03-11" /><hw-navigation-drawer title="Menu" titleId="drawer-title" navigationLabel="Main" closeLabel="Close" [items]="[]" /><hw-portal-layout brand="Portal" mainId="site-main" skipLabel="Skip" menuLabel="Menu" navigationLabel="Main" [headerProps]="{navigationId: 'site-navigation', links: [{label: 'Home', href: 'https://example.org/'}]}" [footerProps]="{externalLabel: 'external'}" />` });
     expect(errors).toEqual([]);
     for (const id of ['hint', 'filters', 'actions', 'range', 'drawer-title', 'site-navigation', 'site-main']) expect(html.match(new RegExp(`\\sid="${id}"`, 'g')), id).toHaveLength(1);
     expect(html).toMatch(/<span[^>]*role="tooltip"[^>]*id="range"/); expect(html).toMatch(/<h2[^>]*id="drawer-title"/); expect(html).toMatch(/<nav[^>]*id="site-navigation"/);
@@ -211,10 +211,10 @@ describe('Angular server rendering', () => {
     const files = await render(named('file upload and dropzone with projected content'));
     expect(files.errors).toEqual([]);
     const upload = hostsOf(files.html, 'hw-file-upload')[0]!.content, zone = hostsOf(files.html, 'hw-file-dropzone')[0]!.content;
-    expect(upload).toMatch(/^<div class="hw-field hw-upload"><label[^>]*>Documents<span[^>]*> \*<\/span><\/label><input[^>]*><hw-file-upload-list>.*<\/hw-file-upload-list><\/div>$/s);
+    expect(upload).toMatch(/^<div class="hw-field hw-upload"><label[^>]*>Documents<span[^>]*> \*<\/span><\/label><input[^>]*><hw-file-upload-list[^>]*>.*<\/hw-file-upload-list><\/div>$/s);
     expect(upload).toMatch(/<input[^>]*capture="environment"[^>]*form="outer"/); expect(upload).not.toMatch(/<input[^>]*\saccept=/);
     // The dropzone on the server: read-only without disabled, an empty status, no file list, no error and no invalid state.
-    expect(zone).toMatch(/^<div class="hw-field hw-file-dropzone" data-hw-readonly="true"><label[^>]*>Attachments<\/label><p class="hw-file-dropzone-instruction"[^>]*>Drop files here<\/p><input[^>]*><p role="status"><\/p><hw-file-upload-list>/);
+    expect(zone).toMatch(/^<div class="hw-field hw-file-dropzone" data-hw-readonly="true"><label[^>]*>Attachments<\/label><p class="hw-file-dropzone-instruction"[^>]*>Drop files here<\/p><input[^>]*><p role="status"><\/p><hw-file-upload-list[^>]*>/);
     expect(zone).toMatch(/<input[^>]*accept="\.pdf"[^>]*aria-disabled="true"/); expect(zone).not.toMatch(/hw-error|aria-invalid|<input[^>]*\sdisabled|data-state/);
   });
 
@@ -321,6 +321,18 @@ describe('Angular server rendering', () => {
     expect(plainBrand!.content).toMatch(/<div class="hw-portal-brand"><span>Plain<\/span><\/div>/); expect(plainBrand!.content).toMatch(/<nav[^>]*data-open="false"/);
     expect(linked!.content).toMatch(/<a aria-label="Linked" class="hw-portal-brand" href="https:\/\/example.org\/"><span[^>]*hwbrand=""/);
     expect(canonical(shell.html)).toMatch(/<h3>Embedded<\/h3><p>Inside a page<\/p>/); expect(hostsOf(shell.html, 'hw-page-header')[0]!.content).not.toMatch(/<h1/);
+  });
+
+  it('[HEADING-04][ITEM-CONTENT-05][PORTAL-LAYOUT-04] renders the heading levels, the item templates and the parts of the portal layout', async () => {
+    const { html, errors } = await render(named('heading levels, item templates and portal layout parts'));
+    expect(errors).toEqual([]);
+    const bare = html.replace(/<!--.*?-->/g, ''), headings = [...bare.matchAll(/<(h[1-6])\b[^>]*>(.*?)<\/\1>/g)].map(match => `${match[1]} ${match[2]}`);
+    expect(headings).toEqual(['h3 Popular', 'h1 Requests', 'h4 Sent', 'h6 Messages', 'h6 Approved', 'h2 No drafts', 'h5 Permit', 'h6 Requirements', 'h4 One', 'h3 Footer links', 'h3 Services', 'h3 Help and contact', 'h3 Edit', 'h4 Filters']);
+    expect([...bare.matchAll(/<span class="line">(.*?)<\/span>/g)].map(match => match[1])).toEqual(['0. Fee', '0. sent', '0. n1']); expect(bare).toMatch(/<dd><span class="line">0\. Fee<\/span><\/dd>/);
+    expect(canonical(html)).toMatch(/<a aria-label="[^"]*" class="hw-portal-brand" href="https:\/\/example.org\/en">|<a class="hw-portal-brand" href="https:\/\/example.org\/en">/); expect(bare).toMatch(/<nav[^>]*id="parts-navigation"/);
+    const footer = hostsOf(bare, 'hw-portal-footer')[0]!.content; for (const text of ['Demonstration.', '2026', 'https://example.org/contact', 'opens in a new window', 'aria-label="Policies"', 'Call 199099', 'alt="Partner"', 'More']) expect(footer).toContain(text);
+    expect(bare).toMatch(/<\/button><\/div><\/div><p>Below the title<\/p><\/header>/);
+    expect(bare).toMatch(/<div class="hw-dialog-body"><p[^>]*id="([^"]+)"[^>]*>Changes are saved at once\.<\/p><input[^>]*autofocus/);
   });
 
   it('[SSR-01][ATTR-05][nav-b-1][E08] renders named roots, link items and tree toggles, and starts no type-ahead timer on the server', async () => {

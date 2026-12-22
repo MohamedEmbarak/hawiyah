@@ -68,11 +68,11 @@ function inputGroup(t: Translate): Example {
   const symbol = '<span class="hw-riyal" aria-hidden="true">⃁</span>';
   const attributes = 'id="service-fee" name="fee" type="number" dir="ltr" min="0" step="0.05" required';
   return {
-    initialValue: "'25.00'", stateType: 'string', componentImports: 'InputGroup, TextField',
+    initialValue: "'25.00'", stateType: 'string', componentImports: 'InputGroup, TextField', angularImports: 'HwInputGroupComponent, HwInputStartDirective',
     vanilla: `<label class="hw-label" for="service-fee">${label}</label>\n<div class="hw-input-group"><span class="hw-input-addon">${symbol}</span><input class="hw-input" ${attributes} value="25.00"></div>`,
     react: `<label className="hw-label" htmlFor="service-fee">${label}</label>\n<InputGroup start={${symbol.replace('class=', 'className=')}}>\n  <TextField ${attributes} value={value} onChange={event => setValue(event.currentTarget.value)} />\n</InputGroup>`,
-    vue: `<label class="hw-label" for="service-fee">${label}</label>\n<InputGroup>\n  <template #prefix>${symbol}</template>\n  <TextField ${attributes} default-value="25.00" v-model="value" />\n</InputGroup>`,
-    angular: `<label class="hw-label" for="service-fee">${label}</label>\n<hw-input-group>\n  ${symbol.replace('<span ', '<span hwPrefix ')}\n  <input #amount class="hw-input" ${attributes} [value]="value" (input)="value = amount.value">\n</hw-input-group>`,
+    vue: `<label class="hw-label" for="service-fee">${label}</label>\n<InputGroup>\n  <template #start>${symbol}</template>\n  <TextField ${attributes} default-value="25.00" v-model="value" />\n</InputGroup>`,
+    angular: `<label class="hw-label" for="service-fee">${label}</label>\n<hw-input-group>\n  ${symbol.replace('<span ', '<span hwInputStart ')}\n  <input #amount class="hw-input" ${attributes} [value]="value" (input)="value = amount.value">\n</hw-input-group>`,
     output: {label: t('Current amount', 'المبلغ الحالي'), initial: '25.00', react: "value || '—'", vue: "value || '—'", angular: "value || '—'"},
     display: "output.value = String(new FormData(form).get('fee') || '—');",
   };
@@ -98,14 +98,16 @@ function password(t: Translate): Example {
 function numberField(t: Translate): Example {
   const label = t('Requested seats', 'المقاعد المطلوبة');
   const hint = t('Choose a whole number from 1 to 20.', 'اختر عددًا صحيحًا من 1 إلى 20.');
+  const more = t('One more seat', 'زيادة مقعد'), fewer = t('One fewer seat', 'إنقاص مقعد');
+  const step = (kind: 'decrement' | 'increment', icon: string, name: string) => `<button class="hw-button hw-number-field-${kind}" type="button" data-variant="secondary" data-hw-number-${kind} aria-label="${name}"><span class="hw-icon" data-icon="${icon}" data-size="md" aria-hidden="true"></span></button>`;
   const capacity = t('Available seats', 'المقاعد المتاحة'), waitlist = t('Waitlist', 'قائمة الانتظار');
   return {
-    initialValue: '2', stateType: "number | ''", angularStateType: 'number | null',
-    vanilla: `<div class="hw-field"><label class="hw-label" for="seats">${label}</label><input class="hw-input hw-number-field" id="seats" name="seats" type="number" min="1" max="20" step="1" required value="2" aria-describedby="seats-hint"><p class="hw-hint" id="seats-hint">${hint}</p></div>\n<label class="hw-field"><span class="hw-label">${capacity}</span><input class="hw-input hw-number-field" name="capacity" type="number" readonly value="12"></label>\n<label class="hw-field"><span class="hw-label">${waitlist}</span><input class="hw-input hw-number-field" name="waitlist" type="number" disabled value="4"></label>`,
-    react: `<NumberField name="seats" label="${label}" hint="${hint}" min={1} max={20} step={1} required\n  value={value} onChange={event => setValue(event.currentTarget.value === '' ? '' : event.currentTarget.valueAsNumber)} />\n<NumberField name="capacity" label="${capacity}" readOnly value={12} />\n<NumberField name="waitlist" label="${waitlist}" disabled value={4} />`,
-    vue: `<NumberField name="seats" label="${label}" hint="${hint}" :min="1" :max="20" :step="1" required :default-value="2" v-model="value" />\n<NumberField name="capacity" label="${capacity}" readonly :default-value="12" />\n<NumberField name="waitlist" label="${waitlist}" disabled :default-value="4" />`,
-    angular: `<hw-number-field name="seats" label="${label}" hint="${hint}" [min]="1" [max]="20" [step]="1" required [(value)]="value" />\n<hw-number-field name="capacity" label="${capacity}" readOnly [value]="12" />\n<hw-number-field name="waitlist" label="${waitlist}" disabled [value]="4" />`,
-    output: {label: t('Current request', 'العدد المطلوب حاليًا'), initial: '2', react: "value === '' ? '—' : value", vue: "value === '' ? '—' : value", angular: "value ?? '—'"},
+    initialValue: '2', stateType: 'number | null',
+    vanilla: `<div class="hw-field" data-hw="number-field"><label class="hw-label" for="seats">${label}</label><div class="hw-number-field-control">${step('decrement', 'minus-sign', fewer)}<input class="hw-input hw-number-field" id="seats" name="seats" type="number" min="1" max="20" step="1" required value="2" aria-describedby="seats-hint" data-hw-number-input>${step('increment', 'add-01', more)}</div><p class="hw-hint" id="seats-hint">${hint}</p></div>\n<label class="hw-field"><span class="hw-label">${capacity}</span><input class="hw-input hw-number-field" name="capacity" type="number" readonly value="12"></label>\n<label class="hw-field"><span class="hw-label">${waitlist}</span><input class="hw-input hw-number-field" name="waitlist" type="number" disabled value="4"></label>`,
+    react: `<NumberField name="seats" label="${label}" hint="${hint}" min={1} max={20} step={1} required\n  incrementLabel="${more}" decrementLabel="${fewer}" defaultValue={2} value={value} onValueChange={setValue} />\n<NumberField name="capacity" label="${capacity}" readOnly value={12} />\n<NumberField name="waitlist" label="${waitlist}" disabled value={4} />`,
+    vue: `<NumberField name="seats" label="${label}" hint="${hint}" :min="1" :max="20" :step="1" required\n  increment-label="${more}" decrement-label="${fewer}" :default-value="2" v-model="value" />\n<NumberField name="capacity" label="${capacity}" readonly :default-value="12" />\n<NumberField name="waitlist" label="${waitlist}" disabled :default-value="4" />`,
+    angular: `<hw-number-field name="seats" label="${label}" hint="${hint}" [min]="1" [max]="20" [step]="1" required\n  incrementLabel="${more}" decrementLabel="${fewer}" [(value)]="value" />\n<hw-number-field name="capacity" label="${capacity}" readOnly [value]="12" />\n<hw-number-field name="waitlist" label="${waitlist}" disabled [value]="4" />`,
+    output: {label: t('Current request', 'العدد المطلوب حاليًا'), initial: '2', react: "value ?? '—'", vue: "value ?? '—'", angular: "value ?? '—'"},
     display: "output.value = String(new FormData(form).get('seats') || '—');",
   };
 }

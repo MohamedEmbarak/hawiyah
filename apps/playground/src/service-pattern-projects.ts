@@ -98,7 +98,7 @@ scope.signal.addEventListener('abort', () => consent.destroy(), {once:true});`,
   <Button variant="secondary" data-review-choice @click="open = true; status = '—'">${reopen}</Button>`,
     angularState:'open = true;',
     angular: `<hw-cookie-consent title="${title}" ${attrs} acceptLabel="${accept}" rejectLabel="${reject}" preferencesLabel="${prefs}" [(open)]="open"
-    (consent)="status = $event === 'accepted' ? '${accepted}' : '${rejected}'" (preferences)="status = '${description}'" />
+    (consent)="status = $event === 'accepted' ? '${accepted}' : '${rejected}'" (preferencesRequested)="status = '${description}'" />
   <button hwButton type="button" variant="secondary" data-review-choice (click)="open = true; status = '—'">${reopen}</button>`,
   };
 }
@@ -153,7 +153,7 @@ function dismiss(id${typed ? ': string' : ''}) { items.value = items.value.filte
   markReadLabel = (item: {title: string}) => '${mark} — ' + item.title;
   dismissLabel = (item: {title: string}) => '${dismiss} — ' + item.title;
   dismiss(id: string) { this.items = this.items.filter(item => item.id !== id); }`,
-    angular:`<hw-notification-list label="${label}" [items]="items" emptyMessage="${empty}" unreadLabel="${unread}" [getMarkReadLabel]="markReadLabel" (read)="markRead($event)" [getDismissLabel]="dismissLabel" (dismissed)="dismiss($event)" />
+    angular:`<hw-notification-list label="${label}" [items]="items" emptyMessage="${empty}" unreadLabel="${unread}" [getMarkReadLabel]="markReadLabel" (markedRead)="markRead($event)" [getDismissLabel]="dismissLabel" (dismissed)="dismiss($event)" />
   <div class="hw-inline"><button hwButton type="button" data-mark-all (click)="markRead()">${all}</button><button hwButton type="button" variant="secondary" data-clear-list (click)="items = []; status = '${cleared}'">${clear}</button></div>`,
   };
 }

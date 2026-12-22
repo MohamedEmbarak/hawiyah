@@ -28,7 +28,9 @@ with `footerProps.links`. `footerProps` carries the footer content and its texts
 under the `PortalFooter` names: the required `externalLabel`, and `legalLinksLabel`
 or `supportLabel` with `legalLinks` or `support`. `headerProps` accepts the
 remaining header API (`homeHref`, `links`, `navigationId`, `actions`,
-`notice`, `open` / `defaultOpen` / `onOpenChange`). `mainId` is generated with React `useId` unless supplied.
+`notice`, `open` / `defaultOpen` / `onOpenChange`). Both take `headingLevel` (default 2)
+for the headings they print. Their types are exported as `PortalLayoutHeaderProps` and
+`PortalLayoutFooterProps`; Vue and Angular use the same shape. `mainId` is generated with React `useId` unless supplied.
 `headerProps.notice` renders in `div.hw-portal-notice`, a direct child of the header
 between the skip link and the brand; it is application content with no role and no
 text requirement. Actions render in `div.hw-portal-header-actions`, which replaces

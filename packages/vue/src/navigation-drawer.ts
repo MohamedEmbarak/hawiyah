@@ -4,7 +4,7 @@ import { Drawer } from './expansion-interactive.js';
 import { needText } from './shared.js';
 
 import { getNavigationGroupEntries, getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen } from '@hawiyah/core';
-import type { NavigationItem } from '@hawiyah/core';
+import type { HeadingLevel, NavigationItem } from '@hawiyah/core';
 
 /** One entry of NavigationDrawer and SideNavigation: the fields of core NavigationItem. */
 export interface NavigationDrawerItem extends NavigationItem { children?: readonly NavigationDrawerItem[] }
@@ -31,13 +31,14 @@ export const NavigationDrawer = defineComponent({
     navigationLabel: { type: String, required: true }, closeLabel: { type: String, required: true },
     open: { type: Boolean, default: undefined }, defaultOpen: Boolean, closeOnBackdrop: { type: Boolean, default: true },
     side: { type: String as PropType<'start' | 'end'>, default: 'start' }, description: String,
+    headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
   emits: { 'update:open': (_value: boolean) => true },
   setup(props, { attrs, slots, emit, expose }) {
     const drawer = ref<{ show(): void; close(): void; element: HTMLDialogElement }>();
     expose({ show: () => drawer.value?.show(), close: () => drawer.value?.close(), element: computed(() => drawer.value?.element) });
     return () => h(Drawer, { ...attrs,
-      ref: drawer, title: props.title, description: props.description, open: props.open, defaultOpen: props.defaultOpen,
+      ref: drawer, title: props.title, description: props.description, headingLevel: props.headingLevel, open: props.open, defaultOpen: props.defaultOpen,
       closeLabel: needText('NavigationDrawer', 'closeLabel', props.closeLabel) as string, closeOnBackdrop: props.closeOnBackdrop, side: props.side, class: ['hw-navigation-drawer', attrs.class],
       'onUpdate:open': (value: boolean) => emit('update:open', value),
     }, {

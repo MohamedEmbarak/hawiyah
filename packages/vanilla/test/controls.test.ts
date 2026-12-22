@@ -106,9 +106,9 @@ describe('native control enhancements', () => {
   });
   it('rejects oversized or mismatched dropped files without pretending to upload them', () => {
     const root = mount('<div class="hw-field hw-file-dropzone"><input type="file" data-hw-file-input accept=".pdf"><p data-hw-file-status role="status"></p></div>');
-    const changed = vi.fn(); const rejectedFiles = vi.fn(); const rejectedMessage = vi.fn((files: readonly File[]) => `Not attached: ${files.map(file => file.name).join(' ')}`); const controller = createFileDropzone(root, { maxSize: 2, onValueChange: changed, onReject: rejectedFiles, getRejectedMessage: rejectedMessage, getSelectedMessage: files => `${files.length} attached`, unsupportedDropMessage: 'Use the file chooser.' });
+    const changed = vi.fn(); const rejectedFiles = vi.fn(); const rejectedMessage = vi.fn((files: readonly File[]) => `Not attached: ${files.map(file => file.name).join(' ')}`); const controller = createFileDropzone(root, { maxSize: 2, onFilesChange: changed, onReject: rejectedFiles, getRejectedMessage: rejectedMessage, getSelectedMessage: files => `${files.length} attached`, unsupportedDropMessage: 'Use the file chooser.' });
     const event = new Event('drop', { bubbles: true, cancelable: true }); Object.defineProperty(event, 'dataTransfer', { value: { files: [new File(['four'], 'sample.pdf', { type: 'application/pdf' })] } }); root.dispatchEvent(event);
-    expect(controller.value).toEqual([]); expect(changed).not.toHaveBeenCalled(); expect(rejectedFiles).toHaveBeenCalledWith([expect.objectContaining({ name: 'sample.pdf' })]); expect(rejectedMessage).toHaveBeenCalledWith([expect.objectContaining({ name: 'sample.pdf' })]);
+    expect(controller.files).toEqual([]); expect(changed).not.toHaveBeenCalled(); expect(rejectedFiles).toHaveBeenCalledWith([expect.objectContaining({ name: 'sample.pdf' })]); expect(rejectedMessage).toHaveBeenCalledWith([expect.objectContaining({ name: 'sample.pdf' })]);
     expect(root.querySelector('[role=status]')!.textContent).toBe(''); expect(root.querySelector('.hw-error[role=alert]')!.textContent).toBe('Not attached: sample.pdf'); controller.destroy(); expect(root.querySelector('.hw-error')).toBeNull();
   });
 });

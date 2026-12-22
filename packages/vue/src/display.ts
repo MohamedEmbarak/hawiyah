@@ -1,9 +1,9 @@
 import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, watch } from 'vue';
 import { createAccordionMotion, getPaginationItems, normalizePaginationPage, normalizePaginationTotal, observeFieldValue, type FieldValueObserver } from '@hawiyah/core';
-import type { AccordionMotion } from '@hawiyah/core';
+import type { AccordionMotion, HeadingLevel } from '@hawiyah/core';
 import type { PropType, VNodeChild } from 'vue';
 import { Button } from './forms.js';
-import { listener, listens, needText, optionalText, rootLabel, useValue } from './shared.js';
+import { headingTag, listener, listens, needText, optionalText, rootLabel, useValue } from './shared.js';
 
 export interface AccordionItem { value: string; title: string; content?: VNodeChild; open?: boolean }
 const AccordionDetail = defineComponent({
@@ -241,6 +241,6 @@ export const Stepper = defineComponent({
   })); },
 });
 export const EmptyState = defineComponent({
-  name: 'HwEmptyState', inheritAttrs: false, props: { title: { type: String, required: true }, description: String },
-  setup(props, { attrs, slots }) { return () => h('div', mergeProps(attrs, { class: 'hw-empty' }), [slots.icon && h('span', { class: 'hw-empty-icon', 'aria-hidden': 'true' }, slots.icon()), h('h3', {}, props.title), props.description && h('p', {}, props.description), slots.default?.(), slots.action?.()]); },
+  name: 'HwEmptyState', inheritAttrs: false, props: { title: { type: String, required: true }, description: String, headingLevel: { type: Number as PropType<HeadingLevel>, default: 3 } },
+  setup(props, { attrs, slots }) { return () => h('div', mergeProps(attrs, { class: 'hw-empty' }), [slots.icon && h('span', { class: 'hw-empty-icon', 'aria-hidden': 'true' }, slots.icon()), h(headingTag(props.headingLevel, 3), {}, props.title), props.description && h('p', {}, props.description), slots.default?.(), slots.action?.()]); },
 });

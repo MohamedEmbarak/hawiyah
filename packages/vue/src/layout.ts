@@ -3,8 +3,8 @@ import type {HTMLAttributes} from 'vue';
 import { defineComponent, h, mergeProps, ref, useId } from "vue";
 import type { PropType } from "vue";
 import { getFragmentHref, layoutStyles } from "@hawiyah/core";
-import { needText, useFragmentLinks } from "./shared.js";
-import type { LayoutProps } from "@hawiyah/core";
+import { headingTag, needText, useFragmentLinks } from "./shared.js";
+import type { HeadingLevel, LayoutProps } from "@hawiyah/core";
 
 const layoutProps = {
   as: { type: String, default: "div" },
@@ -96,7 +96,7 @@ export const PageHeader = defineComponent({
     ...layoutProps,
     title: String,
     description: String,
-    level: { type: Number, default: 1 },
+    headingLevel: { type: Number as PropType<HeadingLevel>, default: 1 },
   },
   setup(props, { attrs, slots }) {
     return () =>
@@ -110,7 +110,7 @@ export const PageHeader = defineComponent({
           slots.breadcrumb?.(),
           h("div", { class: "hw-page-header-main" }, [
             h("div", {}, [
-              h(`h${Math.min(6, Math.max(1, Math.trunc(Number(props.level)) || 1))}`, {}, slots.title?.() ?? needText("PageHeader", "title", props.title)),
+              h(headingTag(props.headingLevel, 1), {}, slots.title?.() ?? needText("PageHeader", "title", props.title)),
               props.description && h("p", {}, props.description),
             ]),
             slots.actions &&

@@ -21,12 +21,15 @@ import {
   UMALQURA_MIN_DATE,
   UMALQURA_MAX_DATE,
   moveCalendarDate,
+  normalizeHeadingLevel,
 } from "@hawiyah/core";
-import type { CalendarDay, CalendarSystem } from "@hawiyah/core";
+import type { CalendarDay, CalendarSystem, HeadingLevel } from "@hawiyah/core";
 import { Button, decorate } from "./forms.js";
 import { Dialog, Tooltip } from "./interactive.js";
 import {
+  appearanceProps,
   decorationProps,
+  headingTag,
   joinIds,
   needText,
   optionalText,
@@ -59,6 +62,8 @@ const calendarProps = {
   rangeLabel: String,
   getDayLabel: Function as PropType<(value: string) => string>,
   isDateDisabled: Function as PropType<(value: string) => boolean>,
+  /** Level of the month heading, 1 to 6. */
+  headingLevel: { type: Number as PropType<HeadingLevel>, default: 3 },
 } as const;
 export const Calendar = defineComponent({
   name: "HwCalendar",
@@ -249,7 +254,7 @@ export const Calendar = defineComponent({
             () => optionalText(props.previousLabel),
           ),
           h("div", { class: "hw-calendar-heading" }, [
-            h("span", { "aria-live": "polite", "aria-atomic": "true" }, page.value.label),
+            h(headingTag(props.headingLevel, 3), { "aria-live": "polite", "aria-atomic": "true" }, page.value.label),
             props.calendar === "islamic-umalqura" && h(Tooltip, { class: "hw-calendar-info", content: [needText("Calendar", "rangeLabel", props.rangeLabel, "calendar is 'islamic-umalqura'"), `\u2066${UMALQURA_MIN_DATE} – ${UMALQURA_MAX_DATE}\u2069`].filter(Boolean).join(" ") }, () => h("span", { tabindex: 0, role: "img", class: "hw-calendar-info-icon hw-tooltip-trigger", "aria-label": optionalText(props.rangeLabel) }, h("span", { "aria-hidden": "true" }, "i"))),
           ]),
           h(
@@ -363,6 +368,7 @@ export const DatePicker = defineComponent({
   props: {
     ...calendarProps,
     ...decorationProps,
+    ...appearanceProps,
     calendar: { type: String as PropType<CalendarSystem>, default: undefined },
     calendarSwitchable: { type: Boolean, default: true },
     label: String,
@@ -377,6 +383,8 @@ export const DatePicker = defineComponent({
     invalidMessage: { type: String, required: true },
     unavailableMessage: String,
     placeholder: String,
+    /** Level of the dialog title, 1 to 6; the month heading is one level below it. */
+    headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
   emits: {
     "update:modelValue": (_value: string) => true,
@@ -470,6 +478,8 @@ export const DatePicker = defineComponent({
                 "aria-haspopup": "dialog",
                 "aria-controls": `${field.id.value}-dialog`,
                 class: "hw-input",
+                "data-size": props.size,
+                "data-variant": props.variant,
                 value: shown.value,
                 min: minimum.value,
                 max: maximum.value,
@@ -529,6 +539,7 @@ export const DatePicker = defineComponent({
               },
               title: needText("DatePicker", "calendarLabel", props.calendarLabel) as string,
               closeLabel: needText("DatePicker", "closeLabel", props.closeLabel) as string,
+              headingLevel: props.headingLevel,
             },
             () => [
               h("div", { class: "hw-calendar-options" }, [props.calendarSwitchable && h("div", { class: "hw-calendar-system hw-calendar-switch", role: "radiogroup", "aria-label": needText("DatePicker", "calendarSystemLabel", props.calendarSystemLabel), "data-calendar": calendarSystem.value.value },
@@ -541,6 +552,7 @@ export const DatePicker = defineComponent({
               h(Calendar, {
                 ...(Object.fromEntries(Object.keys(calendarProps).map(key => [key, props[key as keyof typeof calendarProps]])) as { locale: string; label: string; previousLabel: string; nextLabel: string }),
                 calendar: calendarSystem.value.value,
+                headingLevel: normalizeHeadingLevel(props.headingLevel, 2, 1),
                 key: opening.value,
                 month:
                   open.value && isDateInRange(model.value.value, props.min, props.max)

@@ -15,7 +15,7 @@ const fixture: FixtureCase = {
       standalone: true,
       imports: [HwTooltipComponent, HwTooltipTriggerDirective],
       styles: [':host { display: grid; grid-template-columns: repeat(3, max-content); gap: 9rem 14rem; padding: 6rem 12rem; }'],
-      template: `@for (combination of combinations; track combination.id) {<hw-tooltip [attr.data-fixture-tooltip]="combination.id" [text]="text" [placement]="combination.placement" [align]="combination.align" [tooltipId]="'tooltip-' + combination.id"><button hwTooltipTrigger type="button" class="hw-button" data-variant="secondary">{{ label }} {{ combination.id }}</button></hw-tooltip>}`,
+      template: `@for (combination of combinations; track combination.id) {<hw-tooltip [attr.data-fixture-tooltip]="combination.id" [content]="text" [placement]="combination.placement" [align]="combination.align" [tooltipId]="'tooltip-' + combination.id"><button hwTooltipTrigger type="button" class="hw-button" data-variant="secondary">{{ label }} {{ combination.id }}</button></hw-tooltip>}`,
     })
     class FixtureTooltip {
       text = t('Opens the request form', 'يفتح نموذج الطلب');

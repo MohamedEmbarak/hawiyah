@@ -31,7 +31,7 @@ export function createStepper(element: HTMLOListElement, options: StepperOptions
   // State text of complete and upcoming steps: authored [data-hw-step-status] children keep their original text for destroy(); created spans are removed.
   const authoredStatus = new Map<HTMLElement, string | null>(); const createdStatus = new Set<HTMLElement>();
   const declared = element.getAttribute('data-active-index');
-  let activeIndex = options.activeIndex ?? (declared !== null && declared.trim() !== '' ? Number(declared) : steps().findIndex(step => step.getAttribute('aria-current') === 'step' || ['current', 'active'].includes(step.dataset.state ?? '')));
+  let activeIndex = options.activeIndex ?? (declared !== null && declared.trim() !== '' ? Number(declared) : steps().findIndex(step => step.getAttribute('aria-current') === 'step' || step.dataset.state === 'current'));
   const refresh = () => {
     if (destroyed) return;
     const items = steps();

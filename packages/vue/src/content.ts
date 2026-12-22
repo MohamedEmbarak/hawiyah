@@ -1,13 +1,14 @@
 import { defineComponent, h, mergeProps, onUnmounted, ref, useId } from "vue";
 import type { PropType, VNodeChild } from "vue";
 import { prepareRemovalFocus, sortRows } from "@hawiyah/core";
+import type { HeadingLevel } from "@hawiyah/core";
 import { Button } from "./forms.js";
 import { Avatar } from "./display.js";
-import { listener, listens, needText, optionalText, rootLabel, useValue } from "./shared.js";
+import { headingTag, listener, listens, needText, optionalText, rootLabel, useValue } from "./shared.js";
 
 export const Link = defineComponent({
   name: 'HwLink', inheritAttrs: false,
-  props: {href:String,disabled:Boolean,external:Boolean,variant:String as PropType<'default'|'subtle'|'neutral'|'standalone'>},
+  props: {href:String,disabled:Boolean,external:Boolean,variant:String as PropType<'default'|'neutral'|'standalone'>},
   setup(props,{attrs,slots}) {
     return ()=>{
       const unavailable=props.disabled || attrs['aria-disabled']===true || attrs['aria-disabled']==='true';
@@ -140,7 +141,7 @@ export const DescriptionList = defineComponent({
           h("div", { key: index }, [
             h("dt", {}, item.term),
             h("dd", {}, [
-              slots[`item:${index}`]?.({ item }) ?? item.description,
+              slots.item?.({ item, index }) ?? item.description,
             ]),
           ]),
         ),
@@ -191,13 +192,15 @@ export const Timeline = defineComponent({
   props: {
     items: { type: Array as PropType<readonly TimelineItem[]>, required: true },
     label: String,
+    /** Level of the item titles, 1 to 6. */
+    headingLevel: { type: Number as PropType<HeadingLevel>, default: 3 },
   },
   setup(props, { attrs, slots }) {
     return () =>
       h(
         "ol",
         mergeProps(attrs, { class: "hw-timeline", "aria-label": rootLabel("Timeline", props.label, attrs) }),
-        props.items.map((item) =>
+        props.items.map((item, index) =>
           h(
             "li",
             {
@@ -207,11 +210,11 @@ export const Timeline = defineComponent({
               "aria-current": item.status === "current" ? "step" : undefined,
             },
             [
-              h("h3", {}, item.title),
+              h(headingTag(props.headingLevel, 3), {}, item.title),
               item.dateLabel &&
                 h("time", { datetime: item.dateTime }, item.dateLabel),
               item.description && h("p", {}, item.description),
-              slots[item.id]?.({ item }),
+              slots.item?.({ item, index }),
             ],
           ),
         ),
@@ -297,7 +300,7 @@ export const AvatarGroup = defineComponent({
     };
   },
 });
-export interface DataColumn {
+export interface DataTableColumn {
   key: string;
   label: string;
   sortable?: boolean;
@@ -312,7 +315,7 @@ export const DataTable = defineComponent({
     size: String as PropType<'sm' | 'md' | 'lg'>,
     wrapperProps: Object as PropType<Record<string, unknown>>,
     emptyMessage: {type: String, required: true},
-    columns: { type: Array as PropType<readonly DataColumn[]>, required: true },
+    columns: { type: Array as PropType<readonly DataTableColumn[]>, required: true },
     rows: {
       type: Array as PropType<readonly Record<string, unknown>[]>,
       required: true,
@@ -330,7 +333,7 @@ export const DataTable = defineComponent({
       (row: Record<string, unknown>, index: number) => string | number
     >,
     getSortLabel: Function as PropType<
-      (column: DataColumn, direction: "ascending" | "descending") => string
+      (column: DataTableColumn, direction: "ascending" | "descending") => string
     >,
   },
   emits: {

@@ -1,14 +1,16 @@
 import {useEffect, useImperativeHandle, useRef, useState} from 'react';
 import type {ComponentPropsWithRef, ReactNode, RefObject} from 'react';
 import {hasText, observeContentNavigation} from '@hawiyah/core';
-import type {ContentNavigationItem} from '@hawiyah/core';
-import {cx, rootLabel, useFragmentLink} from './shared.js';
+import type {ContentNavigationItem, HeadingLevel} from '@hawiyah/core';
+import {cx, headingTag, rootLabel, useFragmentLink} from './shared.js';
 import type {RootName} from './shared.js';
 
 export type {ContentNavigationItem} from '@hawiyah/core';
 interface ContentNavigationBaseProps extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {
   items: readonly ContentNavigationItem[];
   showHeading?: boolean;
+  /** Level of the heading, 1 to 6 (default 2). */
+  headingLevel?: HeadingLevel;
   sticky?: boolean;
   scrollRoot?: HTMLElement | null;
   offset?: number;
@@ -28,8 +30,8 @@ function ContentNavigationLink({item, current, observer, updateHash}: {item: Con
 }
 
 /** Local section navigation; the application owns section elements and their IDs. */
-export function ContentNavigation({items, label, showHeading = true, sticky = false, scrollRoot = null, offset = 80, updateHash = false, onCurrentChange, className, ref, ...props}: ContentNavigationProps) {
-  const name = rootLabel('ContentNavigation', props, label);
+export function ContentNavigation({items, label, showHeading = true, headingLevel, sticky = false, scrollRoot = null, offset = 80, updateHash = false, onCurrentChange, className, ref, ...props}: ContentNavigationProps) {
+  const name = rootLabel('ContentNavigation', props, label); const Heading = headingTag(headingLevel, 2);
   const navigation = useRef<HTMLElement>(null);
   const observer = useRef<Observer | undefined>(undefined);
   const latest = useRef({items, scrollRoot, offset, onCurrentChange}); latest.current = {items, scrollRoot, offset, onCurrentChange};
@@ -46,6 +48,6 @@ export function ContentNavigation({items, label, showHeading = true, sticky = fa
     {!!item.children?.length && renderItems(item.children, true)}
   </li>)}</ul>;
   return <nav {...props} ref={navigation} className={cx('hw-content-nav', className)} aria-label={name} data-sticky={sticky || undefined}>
-    {showHeading && hasText(label) && <h2 className="hw-content-nav-heading">{label}</h2>}{renderItems(items)}
+    {showHeading && hasText(label) && <Heading className="hw-content-nav-heading">{label}</Heading>}{renderItems(items)}
   </nav>;
 }

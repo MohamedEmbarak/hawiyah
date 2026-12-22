@@ -1,12 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
-import { bindFragmentLink, getFragmentHref, hasText, observeFieldValue, requireText, sameValue, type FieldValueElement, type FieldValueObserver, type FragmentLinkOptions } from '@hawiyah/core';
-import type { ComponentPropsWithRef, Dispatch, HTMLAttributes, ReactNode, Ref, SetStateAction } from 'react';
+import { bindFragmentLink, getFragmentHref, hasText, normalizeHeadingLevel, observeFailedSubmission, observeFieldValue, requireText, sameValue, type FailedSubmissionObserver, type FieldValueElement, type FieldValueObserver, type FragmentLinkOptions, type HeadingLevel } from '@hawiyah/core';
+import type { ComponentPropsWithRef, Dispatch, HTMLAttributes, ReactNode, Ref, RefObject, SetStateAction } from 'react';
 
 export const cx = (...classes: (string | undefined | false)[]) => classes.filter(Boolean).join(' ');
 /** Text the application must supply. Missing text warns once in development and renders nothing. */
 export function text<T>(component: string, name: string, value: T | null | undefined, when?: string): T | undefined {
   return requireText(component, name, value, when) ? value as T : undefined;
 }
+/** The element of a printed heading: the level the application asked for, else the component's own; `nested` as in core normalizeHeadingLevel. */
+export const headingTag = (level: HeadingLevel | undefined, fallback: HeadingLevel, nested = 0) => `h${normalizeHeadingLevel(level, fallback, nested)}` as 'h2';
 /** A root that needs an accessible name: `label`, or an aria-label / aria-labelledby the application passes. */
 export type RootName = { label: string } | { label?: string; 'aria-label': string } | { label?: string; 'aria-labelledby': string };
 /** A form field that needs a name: its visible `label`, or an aria-label / aria-labelledby on the control. */
@@ -60,6 +62,25 @@ export function useFieldValueRef<T extends FieldValueElement>(ref: Ref<T> | unde
     };
   }, [ref]);
 }
+/** Whether a submission failed on the control or group in `element`: from its `invalid` event until it is valid
+ * again or its form resets (CONTRACT.md "Validation state"). The check after each render sees a value or a
+ * custom validity that the component or the application has just written. */
+export function useFailedSubmission(element: RefObject<Element | null>): boolean {
+  const [failed, setFailed] = useState(false);
+  const observer = useRef<FailedSubmissionObserver | undefined>(undefined);
+  useEffect(() => {
+    if (!element.current) return;
+    const current = observeFailedSubmission(element.current, setFailed); observer.current = current;
+    return () => current.destroy();
+  }, [element]);
+  useEffect(() => { if (failed) observer.current?.refresh(); });
+  return failed;
+}
+/** The component's own ref to its native control, and the callback that fills it and the application's `ref`. */
+export function useControlRef<T extends Element>(ref: Ref<T> | undefined) {
+  const element = useRef<T | null>(null);
+  return [element, useCallback((node: T | null): void | (() => void) => { element.current = node; if (typeof ref === 'function') return ref(node); assignRef(ref, node); }, [ref])] as const;
+}
 export function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
   if (typeof ref === 'function') ref(value);
   else if (ref) ref.current = value;
@@ -77,6 +98,8 @@ export interface FieldDecoration {
   hint?: ReactNode;
   error?: ReactNode;
 }
+/** Density and look of a text control, rendered as data-size and data-variant. The native `size` is not offered. */
+export interface FieldAppearance { size?: 'sm' | 'md' | 'lg'; variant?: 'outline' | 'filled' }
 interface FieldContextValue { id: string; labelId?: string; description?: string; invalid: boolean; required?: boolean }
 const FieldContext = createContext<FieldContextValue | undefined>(undefined);
 /** Space-separated id list in the given order, without duplicates; undefined when empty. */
@@ -117,14 +140,23 @@ function FieldLayout({ label, hint, error, errorRole, controlId, required, child
     </div>
   </FieldContext.Provider>;
 }
-export function useFieldControl(props: { id?: string; required?: boolean; 'aria-label'?: string; 'aria-labelledby'?: string; 'aria-describedby'?: string; 'aria-invalid'?: HTMLAttributes<HTMLElement>['aria-invalid'] }) {
+/** The native input of a field: id, name, description and invalid state from the surrounding Field, and value presence. */
+export function InputControl(props: ComponentPropsWithRef<'input'>) {
+  const [element, assign] = useControlRef(props.ref);
+  const field = useFieldControl(props, element);
+  const ref = useFieldValueRef(assign);
+  return <input {...props} {...field} ref={ref} className={cx('hw-input', props.className)} />;
+}
+/** `element` is the native control: a failed submission on it is part of the returned aria-invalid. */
+export function useFieldControl(props: { id?: string; required?: boolean; 'aria-label'?: string; 'aria-labelledby'?: string; 'aria-describedby'?: string; 'aria-invalid'?: HTMLAttributes<HTMLElement>['aria-invalid'] }, element: RefObject<Element | null>) {
   const field = useContext(FieldContext);
   const generated = useId();
+  const failed = useFailedSubmission(element);
   return {
     id: props.id ?? field?.id ?? `hw-input-${generated}`,
     required: props.required ?? field?.required,
     'aria-labelledby': props['aria-labelledby'] ?? (props['aria-label'] ? undefined : field?.labelId),
     'aria-describedby': descriptionIds(props['aria-describedby'], field?.description),
-    'aria-invalid': props['aria-invalid'] ?? (field?.invalid || undefined),
+    'aria-invalid': failed || (props['aria-invalid'] ?? (field?.invalid || undefined)),
   };
 }

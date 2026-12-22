@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { booleanAttribute, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { getNavigationGroupEntries, getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen, type NavigationItem } from '@hawiyah/core';
+import { getNavigationGroupEntries, getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen, type HeadingLevel, type NavigationItem } from '@hawiyah/core';
 import { HwDrawerComponent } from './interactions';
 import { injectId } from './ids';
 import { navigationListTemplate } from './navigation-list';
@@ -11,7 +11,7 @@ import { HwTexts } from './text';
 export interface HwNavigationDrawerItem extends NavigationItem { children?: readonly HwNavigationDrawerItem[]; }
 // The input named title is not a native tooltip on the wrapper element.
 @Component({ selector: 'hw-navigation-drawer', standalone: true, imports: [HwDrawerComponent, NgTemplateOutlet], host: { class: 'hw-navigation-drawer-host', '[attr.title]': 'null' }, template: `
-  <hw-drawer #drawer [title]="title" [titleId]="titleId" [open]="open" [side]="side" [closeLabel]="closeLabel" [closeOnBackdrop]="closeOnBackdrop" (openChange)="changed($event)">
+  <hw-drawer #drawer [title]="title" [titleId]="titleId" [description]="description" [headingLevel]="headingLevel" [open]="open" [side]="side" [closeLabel]="closeLabel" [closeOnBackdrop]="closeOnBackdrop" (openChange)="changed($event)">
     <div class="hw-navigation-drawer-user"><ng-content select="[hwNavigationDrawerUser]" /></div>
     <nav class="hw-navigation-drawer-nav" [attr.aria-label]="texts.need('navigationLabel', navigationLabel)" (click)="routeActivation($event)"><ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: items }" /></nav>
     <div hwDrawerFooter><ng-content select="[hwNavigationDrawerFooter]" /></div>
@@ -22,6 +22,10 @@ export class HwNavigationDrawerComponent {
   @Input() items: readonly HwNavigationDrawerItem[] = [];
   /** Id of the drawer title, which names the dialog. Generated when omitted. */
   @Input() titleId = injectId('hw-navigation-drawer-title');
+  /** A paragraph at the start of the body that describes the dialog. */
+  @Input() description = '';
+  /** Level of the title, 1 to 6. */
+  @Input() headingLevel: HeadingLevel = 2;
   /** Name of the navigation landmark. */
   @Input({ required: true }) navigationLabel = '';
   /** Accessible name of the close button. */

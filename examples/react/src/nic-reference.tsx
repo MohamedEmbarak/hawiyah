@@ -21,7 +21,7 @@ export function NicReferenceExample() {
     </section><section data-testid="chrome-showcase" onClick={event => { if ((event.target as Element).closest('a[href]')) event.preventDefault(); }}>
       <PortalHeader brand="هوية" homeHref="/" mainId="nic-demo-main" skipLabel={t('انتقل إلى المحتوى', 'Skip to content')} menuLabel={t('القائمة', 'Menu')} navigationLabel={t('التنقل الرئيسي', 'Main navigation')} links={[{label:t('الخدمات','Services'),href:'/services',current:true},{label:t('طلباتي','My requests'),href:'/requests'}]} actions={<Button>{t('تسجيل الدخول','Sign in')}</Button>} />
       <section id="nic-demo-main" tabIndex={-1}><h2>{t('محتوى الصفحة','Page content')}</h2></section>
-      <PortalFooter brand="هوية" navigationLabel={t('روابط التذييل', 'Footer links')} externalLabel={t('يفتح في نافذة جديدة', 'opens in a new window')} description={t('منصة توضيحية','Example platform')} links={[{label:t('الخصوصية','Privacy'),href:'/privacy'},{label:t('تواصل معنا','Contact'),href:'/contact'}]} legal="2026" />
+      <PortalFooter brand="هوية" navigationLabel={t('روابط التذييل', 'Footer links')} externalLabel={t('يفتح في نافذة جديدة', 'opens in a new window')} description={t('منصة توضيحية','Example platform')} links={[{label:t('الخصوصية','Privacy'),href:'/privacy'},{label:t('تواصل معنا','Contact'),href:'/contact'}]} copyright="2026" />
     </section>
     <section data-testid="choices-showcase" className="hw-stack">
       <Checkbox id="nic-check" label="Checkbox" /><Checkbox id="nic-mixed" label="Mixed" indeterminate />

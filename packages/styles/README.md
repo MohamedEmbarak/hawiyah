@@ -79,11 +79,13 @@ compiler, or CSS-in-JS runtime.
 Defaults are primary/medium buttons, comfortable density, light mode, and the
 DGA reference theme. Select `data-hw-theme="hawiyah"` for the original palette. Use `data-hw-density="compact"` to reduce control and
 table spacing. Compact and small controls may require additional hit-area spacing
-for touch-heavy applications. Step states are `active`, `complete` (or `completed`),
-and `error`; current steps should also use `aria-current="step"`. Steps include a
+for touch-heavy applications. Step states (`data-state`) are `complete`, `current`,
+`upcoming` and `error`; the current step should also use `aria-current="step"`. Steps include a
 CSS counter circle, so their content should contain the label without another
 visible number. Timelines style direct list items. Upload supports
 `data-state="dragging|error"`; drop behavior belongs to application code.
+The heading of a component has one look at all six levels, so choose `h1` to `h6` from
+the outline of the page.
 
 `hw-stack` and `hw-cluster` accept the scoped `--hw-gap` property. This is a
 layout customization hook, not a global design token. Components otherwise use

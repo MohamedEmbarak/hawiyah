@@ -15,7 +15,8 @@ conversion or an arithmetic Hijri fallback for the reference provider.
 
 - `.hw-button` data-variant=primary|default|secondary|outline|outline-white|light|danger|ghost|soft|link data-size=sm|md|lg
 - `.hw-field`, `.hw-label`, `.hw-input`, `.hw-textarea`, `.hw-select`,
-  `.hw-hint`, `.hw-error`, `.hw-checkbox`, `.hw-radio`, `.hw-switch`
+  `.hw-hint`, `.hw-error`, `.hw-checkbox`, `.hw-radio`, `.hw-switch`;
+  `.hw-input`, `.hw-textarea` and `.hw-select` data-size=sm|md|lg data-variant=outline|filled
 - `.hw-tabs`, `.hw-tab-list`, `.hw-tab`, `.hw-tab-panel`
 - `.hw-dialog` (native dialog), `.hw-dialog-header`, `.hw-dialog-body`,
   `.hw-dialog-footer`, `.hw-combobox`, `.hw-listbox`, `.hw-option`
@@ -54,7 +55,9 @@ Hijri conversion.
 `revealNavigationCurrent` (the list NavigationDrawer and SideNavigation share): all below.
 `observeFormReset`, `sameValue` (native form reset); `createTypeahead`,
 `isTypeaheadKey` (Menu and TreeView); `evaluateFileSelection`, `matchesFileAccept`,
-`isFileDrag` (FileDropzone); `prepareRemovalFocus` (focus after a control removes
+`isFileDrag` (FileDropzone); `fileUploadProgress`, `createFileUploadAnnouncer`
+(FileUploadList); `stepNumberInput`, `isNumberStepLimit` (NumberField);
+`observeFailedSubmission` (validation state); `prepareRemovalFocus` (focus after a control removes
 its own item); `getDateViolation` (DatePicker); `normalizePinInput` (PinInput);
 `getPortalBranchSummary` (PortalHeader); `toggleOption` (Feedback); the
 types `FeedbackValue` and `ConsentChoice`. Their behaviour is specified in `packages/core/API.md`.
@@ -97,7 +100,7 @@ strings.
   `required: true` and checks it at render; Angular declares `label` as an
   optional input and checks it at render, because the host forwards the two
   attributes (see Angular hosts); vanilla uses authored markup.
-- An optional action (dismiss, mark as read, preferences) is rendered only while
+- An optional action (dismiss, mark as read, preferences, remove or retry a file) is rendered only while
   the application has bound its handler, and its text is required under that
   condition. An optional status whose text is a function (FileDropzone
   `getSelectedMessage`) is rendered only when the function is supplied.
@@ -248,6 +251,12 @@ exactly when one of these holds, and the attribute is absent otherwise:
    component checks itself (DatePicker: malformed, out of range, unsupported or
    unavailable; PinInput: an incomplete code; FileDropzone: a rejected file).
 
+Reason 3 holds for every form control, whether or not the component checks a
+constraint itself: a native constraint and a custom validity the application sets
+count alike, the value can become valid through the reader or through the
+application, and a group ends with its last invalid control. Core
+`observeFailedSubmission` is the one observer.
+
 It is never set because a required control is still empty before a submission,
 and never because a message text is missing. The `invalid` event is not
 prevented, so the browser's own report remains.
@@ -269,6 +278,57 @@ prevented, so the browser's own report remains.
   child of its `label.hw-label` or `legend.hw-label`. The marker is never the
   only carrier of the requirement.
 
+## Field size and variant
+
+TextField, Textarea, Select and the fields built on them (PasswordField,
+NumberField, SearchField, Combobox, DatePicker) take `size` (`sm`, `md`, `lg`;
+default `md`) and `variant` (`outline`, `filled`; default `outline`) in React, Vue
+and Angular. The control always renders them as `data-size` and `data-variant`,
+the defaults included, as Button does; a button inside the field (the step
+buttons, the password toggle, the search submit) follows the size. The native
+`size` attribute, a width in characters, is not offered. Vanilla markup writes
+the two attributes.
+
+The optional regions of InputGroup are `start` and `end` in every adapter, and an
+addon element exists only while its region has content.
+
+## Heading levels
+
+A component that prints a heading takes `headingLevel`, 1 to 6, in React, Vue and
+Angular. Authored vanilla markup holds its own headings; Calendar and DatePicker,
+whose controllers write the name of the month, take the option or
+`data-hw-heading-level`.
+
+- The default is 1 for PageHeader and MobileTopBar; 2 for Dialog, Drawer,
+  NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation,
+  PortalHeader (the groups of a branch), PortalFooter, SiteVerification,
+  CookieConsent, NotificationList and ServiceDetails; 3 for EmptyState, Timeline,
+  ServiceCard, Calendar (the month) and the slide titles of the Angular Carousel.
+- A heading under another one of the same component is one level below it: the
+  items of NotificationList, the requirements of ServiceDetails, the month of
+  DatePicker. No level passes 6.
+- Core `normalizeHeadingLevel` settles the level in every adapter. The stylesheet
+  gives the heading of a component one look at all six levels, so the level
+  follows the outline of the page and never the design.
+
+## Item content
+
+A list component takes data. Where an application displays more than the fields of
+an item, it writes one slot or template for all items, which receives the item and
+its index; there is no slot for one id or value.
+
+- Vue: `#item="{ item, index }"` on DescriptionList, Timeline and
+  NotificationList; `#tab` and `#panel` with the same two values on Tabs.
+- Angular: the input `itemTemplate`, whose context is `$implicit` (the item) and
+  `index`, on the same three. The tabs are `hw-tab` elements with projected panels.
+- React: the fields of an item (`title`, `description`, `content`, `label`) are nodes,
+  so an item carries its own content.
+- In DescriptionList the content stands in place of the description; in Timeline
+  and NotificationList it follows the fields of the item and comes before its
+  buttons. The component keeps the list, the item element, its state and its key.
+- A table has one slot per column instead: `cell-<key>` in Vue, `cell` of the
+  column in React and Angular.
+
 ## Controlled and observable state
 
 Every piece of state other than the value (`open`, `visible`, `expanded`,
@@ -287,7 +347,15 @@ and three members derived from it.
   same name (`onQueryChange`, `update:query`, `(queryChange)`).
 - The value keeps its own names: `value`, `defaultValue`, `onValueChange`
   (React); `modelValue`, `defaultValue`, `update:modelValue` (Vue); `value`,
-  `valueChange` and ControlValueAccessor (Angular).
+  `valueChange` and ControlValueAccessor (Angular). The empty value of NumberField
+  is `null` in every adapter; text that is not a number yet stays in the input and
+  counts as `null`.
+- The files of FileUpload and FileDropzone are the state `files`: `onFilesChange(files)`
+  in React and vanilla (`detail.files`), `update:files` in Vue. A rejected batch is
+  the action `reject` with the rejected files as its whole payload (`onReject(files)`,
+  `@reject`, `(rejected)`, `detail.reject`). One exception: Angular keeps `value`,
+  `valueChange` and ControlValueAccessor for the files, because they are its value
+  in Angular Forms.
 - A notification fires once per change with the new value, after the state
   changed, and not when the application changes a controlled prop. Controlled
   and uncontrolled state render the same DOM on the server.
@@ -300,21 +368,84 @@ and three members derived from it.
   `toggle`) notifies like an interaction; the framework adapters stay silent
   when the application changes the bound state.
 - An action is not state and is named by its verb with the same payload in
-  every adapter (Menu `action`, CookieConsent `consent`, Feedback `feedback`).
+  every adapter (Menu `action`, CookieConsent `consent`, Feedback `feedback`,
+  PinInput `complete`, which reports the code once when the reader has entered its
+  last digit, after the value change).
+
+## Angular outputs
+
+The name of an output follows one of three rules. None is the name of a native
+event: a listener for `(close)` or `(search)` would also hear the event of an
+element inside the component. `packages/angular/test/outputs.test.ts` compares the
+tables with the package.
+
+State is `<state>Change`, so `[(<state>)]` applies wherever the state is an input
+too. `queryChange` and the `currentChange` of ContentNavigation report state that
+is only observable.
+
+| Output | Components | Value |
+| --- | --- | --- |
+| `valueChange` | the value controls, `hw-tabs`, `hw-feedback` | the value |
+| `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-portal-header`, `hw-cookie-consent`, `hw-site-verification` | `boolean` |
+| `visibleChange` | `hw-password-field` | `boolean` |
+| `queryChange` | `hw-combobox` | the text of the filter |
+| `currentChange` | `hw-content-navigation`, `hw-carousel` | the id of the section; the index of the slide |
+| `expandedChange` | `hw-tree-view` | the ids of the open branches |
+| `sortKeyChange` | `hw-data-table` | the key of the column |
+| `sortDirectionChange` | `hw-data-table` | `'ascending'` or `'descending'` |
+| `pageChange` | `hw-pagination` | the page number |
+| `monthChange` | `hw-calendar` | an ISO date inside the month |
+| `calendarChange` | `hw-date-picker` | the `CalendarSystem` |
+| `hwAccordionChange` | `details[hwAccordionOpen]` | `boolean`, the state of `hwAccordionOpen`; the directive keeps its prefix |
+
+Something that happened in the component is a past participle.
+
+| Output | Components | Value |
+| --- | --- | --- |
+| `focused` | the value controls | the `FocusEvent` |
+| `blurred` | the value controls | the `FocusEvent` |
+| `activated` | `hw-icon-button` | the `MouseEvent` of the button |
+| `searched` | `hw-search-field` | the submitted text, without outer spaces |
+| `completed` | `hw-pin-input` | the code |
+| `rejected` | `hw-file-dropzone` | the rejected files |
+| `removed` | `hw-chip`, `hw-file-upload-list` | nothing; the id of the file |
+| `retried` | `hw-file-upload-list` | the id of the file |
+| `dismissed` | `hw-alert`, `hw-toast-region`, `hw-notification-list` | nothing; the id of the message or notification |
+| `markedRead` | `hw-notification-list` | the id of the notification |
+| `preferencesRequested` | `hw-cookie-consent` | nothing |
+| `cancelled` | `hw-dialog`, `hw-drawer` | nothing; the reader pressed Escape |
+| `closed` | `hw-dialog`, `hw-drawer` | the `returnValue` of the native dialog |
+| `toggled` | `hw-accordion` | the `value` of the item and its `open` state |
+
+An action with a name of its own has the same noun in every adapter.
+
+| Output | Components | Value |
+| --- | --- | --- |
+| `action` | `hw-menu` | the `value` of the item |
+| `consent` | `hw-cookie-consent` | the `ConsentChoice` |
+| `feedback` | `hw-feedback` | the `FeedbackValue` |
+| `copyResult` | `hw-copy-button` | the `CopyResult` |
+
+The optional actions of "Text and localisation" are rendered only while their
+output is bound: `removed`, `retried`, `dismissed`, `markedRead` and
+`preferencesRequested`.
 
 ## Unavailable controls and focus
 
 A control's own activation never drops keyboard focus to the document body.
 
 - A control that stays in the DOM but becomes unavailable through its own
-  activation (the previous or next arrow of Carousel and Pagination at a bound)
+  activation (the previous or next arrow of Carousel and Pagination at a bound,
+  a step button of NumberField at `min` or `max`)
   carries `aria-disabled="true"`, stays focusable with a visible focus
   indicator, keeps its name and ignores activation. The `disabled` attribute
   remains for unavailability the reader did not cause on that control.
 - A control that its own activation removes (the remove button of a chip or a
-  tag, the dismiss button of a notification) hands focus to the same control of
-  the next item, else of the previous item, else to the component's primary
-  control or its focusable container (core `prepareRemovalFocus`). A component
+  tag, the dismiss button of a notification, the remove button of a file) hands
+  focus to the same control of the next item, else of the previous item, else to
+  the component's primary control or its focusable container (core
+  `prepareRemovalFocus`), also when the application removes the item later, after
+  a server has answered. A component
   that is itself removed by the application (Alert, CookieConsent) moves no
   focus; the application places it.
 - A popup that closes returns focus to its trigger only when focus was inside
@@ -323,6 +454,10 @@ A control's own activation never drops keyboard focus to the document body.
 - Read-only is not disabled: a read-only control keeps its place in the tab
   order, its name and its value in `FormData`, and cannot be changed by
   pointer, keyboard, paste or drop.
+- Dialog and Drawer leave the first focus to the browser: the control with
+  `autofocus` in the content (`autoFocus` in React), else the first control,
+  which is the close button. React also takes `initialFocus`, a ref to the
+  element, which wins over `autoFocus`.
 
 ## In-page links
 

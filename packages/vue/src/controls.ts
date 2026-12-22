@@ -8,11 +8,11 @@ import {
   watch,
   watchEffect,
 } from "vue";
-import type { PropType } from "vue";
-import { clampRange, evaluateFileSelection, filterOptions, isDisabled, isFileDrag, normalizePinInput, normalizeRatingMax, normalizeRatingValue, prepareRemovalFocus } from "@hawiyah/core";
-import type { Option } from "@hawiyah/core";
+import type { PropType, VNode } from "vue";
+import { clampRange, evaluateFileSelection, filterOptions, hasText, isDisabled, isFileDrag, isNumberStepLimit, normalizePinInput, normalizeRatingMax, normalizeRatingValue, prepareRemovalFocus, stepNumberInput } from "@hawiyah/core";
+import type { NumberStepRules, Option } from "@hawiyah/core";
 import { Button, TextField, decorate } from "./forms.js";
-import { decorationProps, joinIds, needText, optionalText, requiredMarker, textOf, useField, useFormReset, useValue, validity } from "./shared.js";
+import { appearanceProps, decorationProps, hasContent, joinIds, needText, optionalText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset, useValue, validity } from "./shared.js";
 
 const textProps = {
   ...decorationProps,
@@ -34,7 +34,8 @@ const numberProps = {
   /** Text of a value for assistive technology (aria-valuetext) and for the shown value; no adapter formats numbers itself. */
   formatValue: Function as PropType<(value: number) => string>,
 } as const;
-const { formatValue: _ratingHasNoFormat, ...ratingNumberProps } = numberProps;
+// A rating counts from 1 in whole stars.
+const { formatValue: _ratingHasNoFormat, min: _ratingHasNoMin, step: _ratingHasNoStep, ...ratingNumberProps } = numberProps;
 const arrayProps = {
   ...decorationProps,
   modelValue: Array as PropType<readonly string[]>,
@@ -45,15 +46,17 @@ const arrayProps = {
   disabled: Boolean,
   readonly: Boolean,
 } as const;
+/** An addon element exists only with content: a slot whose v-if is false renders nothing. */
+const inputAddon = (content: VNode[] | undefined) => hasContent(content) ? h("span", { class: "hw-input-addon" }, content) : null;
 export const InputGroup = defineComponent({
   name: "HwInputGroup",
   inheritAttrs: false,
   setup(_, { attrs, slots }) {
     return () =>
       h("div", mergeProps(attrs, { class: "hw-input-group" }), [
-        slots.prefix && h("span", { class: "hw-input-addon" }, slots.prefix()),
+        inputAddon(slots.start?.()),
         slots.default?.(),
-        slots.suffix && h("span", { class: "hw-input-addon" }, slots.suffix()),
+        inputAddon(slots.end?.()),
       ]);
   },
 });
@@ -62,6 +65,7 @@ export const PasswordField = defineComponent({
   inheritAttrs: false,
   props: {
     ...textProps,
+    ...appearanceProps,
     showLabel: { type: String, required: true },
     hideLabel: { type: String, required: true },
     toggleVariant: { type: String as PropType<'icon' | 'text'>, default: 'icon' },
@@ -76,6 +80,7 @@ export const PasswordField = defineComponent({
   setup(props, { attrs, emit, expose }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
+    useFailedSubmission(element, field.failed);
     const shown = useValue(() => props.visible, props.defaultVisible, (value) => emit("update:visible", value));
     const model = useValue(
       () => props.modelValue,
@@ -101,6 +106,8 @@ export const PasswordField = defineComponent({
               mergeProps(attrs, field.controlAttrs.value, {
                 ref: element,
                 class: "hw-input",
+                "data-size": props.size,
+                "data-variant": props.variant,
                 type: shown.value.value ? "text" : "password",
                 value: model.value.value,
                 disabled: props.disabled,
@@ -116,6 +123,7 @@ export const PasswordField = defineComponent({
                   {
                     variant: "ghost",
                     class: "hw-password-toggle",
+                    size: props.size,
                     "data-toggle-variant": props.toggleVariant,
                     disabled: props.disabled,
                     "aria-label": shown.value.value
@@ -140,48 +148,75 @@ export const NumberField = defineComponent({
   inheritAttrs: false,
   props: {
     ...decorationProps,
-    modelValue: [Number, String] as PropType<number | "">,
-    defaultValue: {
-      type: [Number, String] as PropType<number | "">,
-      default: "",
-    },
+    ...appearanceProps,
+    /** The empty value is null: an empty field, or text that is not a number yet. */
+    modelValue: { type: Number as PropType<number | null>, default: undefined },
+    defaultValue: { type: Number as PropType<number | null>, default: null },
     disabled: Boolean,
     readonly: Boolean,
+    /** Accessible names of the step buttons, which are rendered while both are given. */
+    incrementLabel: String,
+    decrementLabel: String,
   },
-  emits: { "update:modelValue": (_value: number | "") => true },
+  emits: { "update:modelValue": (_value: number | null) => true },
   setup(props, { attrs, emit, expose }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
+    useFailedSubmission(element, field.failed);
     const model = useValue(
       () => props.modelValue,
       props.defaultValue,
       (v) => emit("update:modelValue", v),
     );
+    const held = () => model.value.value ?? null;
+    const read = (input: HTMLInputElement) => (Number.isNaN(input.valueAsNumber) ? null : input.valueAsNumber);
+    // Vue writes the value on every render. While the input already holds the number, its own text is kept: '1.0', '-' and '1e'.
+    const shown = () => (element.value && read(element.value) === held() ? element.value.value : String(held() ?? ""));
     useFormReset(element, () => model.set(props.defaultValue), () => {
-      if (element.value) element.value.value = String(model.value.value);
+      if (element.value) element.value.value = shown();
     });
     expose({ element, focus: () => element.value?.focus() });
-    return () =>
-      decorate(
+    const step = (direction: "up" | "down", label: string) =>
+      h(
+        Button,
+        {
+          class: `hw-number-field-${direction === "up" ? "increment" : "decrement"}`,
+          variant: "secondary",
+          size: props.size,
+          disabled: props.disabled,
+          "aria-disabled": props.readonly || isNumberStepLimit(held(), direction, attrs as NumberStepRules) || undefined,
+          "aria-label": label,
+          onClick: () => { if (element.value) stepNumberInput(element.value, direction); },
+        },
+        () => h("span", { class: "hw-icon", "data-icon": direction === "up" ? "add-01" : "minus-sign", "data-size": "md", "aria-hidden": "true" }),
+      );
+    return () => {
+      const steps = hasText(props.incrementLabel) || hasText(props.decrementLabel);
+      const increment = steps ? needText("NumberField", "incrementLabel", props.incrementLabel, "decrementLabel is given") : undefined;
+      const decrement = steps ? needText("NumberField", "decrementLabel", props.decrementLabel, "incrementLabel is given") : undefined;
+      const control = h(
+        "input",
+        mergeProps(attrs, field.controlAttrs.value, {
+          ref: element,
+          class: "hw-input hw-number-field",
+          "data-size": props.size,
+          "data-variant": props.variant,
+          type: "number",
+          disabled: props.disabled,
+          readonly: props.readonly,
+          value: shown(),
+          onInput: (event: Event) => {
+            if (props.disabled || props.readonly) return;
+            model.set(read(event.target as HTMLInputElement));
+          },
+        }),
+      );
+      return decorate(
         props,
         field.id.value,
-        h(
-          "input",
-          mergeProps(attrs, field.controlAttrs.value, {
-            ref: element,
-            class: "hw-input hw-number-field",
-            type: "number",
-            disabled: props.disabled,
-            readonly: props.readonly,
-            value: model.value.value,
-            onInput: (event: Event) => {
-              if (props.disabled || props.readonly) return;
-              const value = (event.target as HTMLInputElement).valueAsNumber;
-              model.set(Number.isNaN(value) ? "" : value);
-            },
-          }),
-        ),
+        increment && decrement ? h("div", { class: "hw-number-field-control" }, [step("down", decrement), control, step("up", increment)]) : control,
       );
+    };
   },
 });
 export const Slider = defineComponent({
@@ -192,6 +227,7 @@ export const Slider = defineComponent({
   setup(props, { attrs, emit, expose }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
+    useFailedSubmission(element, field.failed);
     // Empty value: the midpoint, as a native range input without a value.
     const target = () => props.defaultValue ?? (props.min + props.max) / 2;
     const model = useValue(
@@ -269,6 +305,8 @@ export const RangeSlider = defineComponent({
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
     const upper = ref<HTMLInputElement>();
+    const group = ref<HTMLElement>();
+    useFailedSubmission(group, field.failed);
     const target = (): readonly [number, number] => props.defaultValue ?? [props.min, props.max];
     const model = useValue(
       () => props.modelValue,
@@ -294,6 +332,7 @@ export const RangeSlider = defineComponent({
       return h(
         "fieldset",
         mergeProps(attrs, {
+          ref: group,
           class: "hw-field hw-range-slider",
           disabled: props.disabled,
           "aria-describedby": field.controlAttrs.value["aria-describedby"],
@@ -370,6 +409,8 @@ export const Rating = defineComponent({
   setup(props, { attrs, emit }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
+    const group = ref<HTMLElement>();
+    useFailedSubmission(group, field.failed);
     const model = useValue(
       () => props.modelValue,
       props.defaultValue,
@@ -387,11 +428,12 @@ export const Rating = defineComponent({
       return h(
         "fieldset",
         mergeProps(attrs, {
+          ref: group,
           class: "hw-field hw-rating",
           disabled: props.disabled,
           "data-hw-readonly": props.readonly || undefined,
           "aria-describedby": field.controlAttrs.value["aria-describedby"],
-          "aria-invalid": props.error ? true : undefined,
+          "aria-invalid": field.controlAttrs.value["aria-invalid"],
         }),
         [
           props.label && h("legend", { class: "hw-label" }, [props.label, props.required && requiredMarker()]),
@@ -835,6 +877,7 @@ export const FileDropzone = defineComponent({
   setup(props, { attrs, emit, slots, expose }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
+    useFailedSubmission(element, field.failed);
     const root = ref<HTMLElement>();
     const dragging = ref(false);
     const selection = ref<File[]>([]);

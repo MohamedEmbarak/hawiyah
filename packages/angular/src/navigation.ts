@@ -23,7 +23,7 @@ export class HwTabComponent {
 }
 
 @Component({ selector: 'hw-tabs', standalone: true,
-  template: `<div class="hw-tabs"><div #tabBar class="hw-tab-bar" [attr.data-hw-overflow]="overflow" [attr.data-orientation]="orientation">
+  template: `<div class="hw-tabs" [attr.dir]="dir || null"><div #tabBar class="hw-tab-bar" [attr.data-hw-overflow]="overflow" [attr.data-orientation]="orientation">
   <div class="hw-tab-list" [attr.data-hw-overflow]="overflow" role="tablist" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.aria-orientation]="orientation" [attr.aria-hidden]="hiddenTabs.length === tabs?.length || null">@for (tab of tabs; track tab.value; let i = $index) {<button #tabButton class="hw-tab" type="button" role="tab" [id]="tabId(i)" [attr.aria-controls]="panelId(i)" [attr.aria-selected]="activeValue === tab.value" [attr.data-hw-overflow-hidden]="hiddenTabs.includes(i) ? 'true' : null" [attr.aria-hidden]="hiddenTabs.includes(i) || null" [disabled]="tab.disabled" [tabIndex]="!hiddenTabs.includes(i) && focusValue === tab.value ? 0 : -1" (click)="select(tab.value)" (focus)="focusedValue = tab.value" (keydown)="keydown($event, i)">{{ tab.label }}</button>}</div>
   <details #overflowDetails class="hw-tabs-overflow" [hidden]="!hiddenTabs.length" (keydown)="overflowKey($event)"><summary class="hw-tab-overflow-trigger" [attr.aria-label]="overflow === 'menu' ? texts.need('overflowLabel', overflowLabel, 'overflow is menu') : null" [attr.data-active]="overflowActive || null">…</summary><div class="hw-tab-overflow-menu">@for (i of hiddenTabs; track i) {@if (tabs.get(i); as tab) {<button type="button" class="hw-tab-overflow-item" [attr.data-hw-overflow-value]="tab.value" [disabled]="tab.disabled" [attr.aria-pressed]="tab.value === activeValue" (click)="overflowSelect(tab.value)">{{ tab.label }}</button>}}</div></details>
   </div><ng-content /></div>` })
@@ -31,7 +31,7 @@ export class HwTabsComponent extends HwNamedRoot {
   @Input() id = injectId('hw-tabs');
   @Input() value = '';
   @Input() orientation: Orientation = 'horizontal';
-  @Input() direction?: Direction;
+  @Input() dir?: Direction;
   @Input() activationMode: 'automatic' | 'manual' = 'automatic';
   @Input() overflow: 'menu' | 'scroll' = 'menu';
   /** Accessible name of the overflow disclosure. Required unless overflow is 'scroll'. */
@@ -110,7 +110,7 @@ export class HwTabsComponent extends HwNamedRoot {
     const keys = this.orientation === 'vertical' ? ['ArrowUp', 'ArrowDown', 'Home', 'End'] : ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
     if (!keys.includes(event.key)) return;
     event.preventDefault();
-    const next = getNextEnabledIndex(index, event.key, this.tabs.map((tab, i) => ({disabled: tab.disabled || this.hiddenTabs.includes(i)})), this.direction ?? getDirection(this.host.nativeElement), this.orientation);
+    const next = getNextEnabledIndex(index, event.key, this.tabs.map((tab, i) => ({disabled: tab.disabled || this.hiddenTabs.includes(i)})), this.dir ?? getDirection(this.host.nativeElement), this.orientation);
     const tab = this.tabs.get(next); if (!tab) return;
     this.focusedValue = tab.value; this.buttons.get(next)?.nativeElement.focus();
     if (this.activationMode === 'automatic') this.select(tab.value);
@@ -216,11 +216,11 @@ export class HwPaginationComponent extends HwNamedRoot {
 }
 
 /** `value` keys the step; `current` of the stepper names the current step by it. */
-export interface HwStep { value: string; label: string; description?: string; status?: 'complete' | 'current' | 'upcoming' }
+export interface HwStepItem { value: string; label: string; description?: string; status?: 'complete' | 'current' | 'upcoming' }
 @Component({ selector: 'hw-stepper', standalone: true, template: `<ol class="hw-stepper" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (step of items; track step.value; let i = $index) {<li class="hw-step" [attr.aria-current]="state(i) === 'current' ? 'step' : null" [attr.data-state]="state(i)"><span>{{ step.label }}</span>@if (stateText(i); as text) {<span class="hw-sr-only" data-hw-step-status>{{ text }}</span>}@if (step.description) {<p class="hw-hint">{{ step.description }}</p>}</li>}</ol>` })
 export class HwStepperComponent extends HwNamedRoot {
   protected readonly texts = new HwTexts('hw-stepper');
-  @Input() items: readonly HwStep[] = [];
+  @Input() items: readonly HwStepItem[] = [];
   /** Value of the current step. This is a progress indicator, not navigation. Without it and without activeIndex no step is current. */
   @Input() current?: string;
   /** Overrides current. -1 means not started; items.length means complete. */

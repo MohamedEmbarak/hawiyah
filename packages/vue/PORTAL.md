@@ -11,34 +11,39 @@ import '@hawiyah/styles/styles.css';
 const links = [{ label: 'الخدمات', href: '/services', current: true }];
 </script>
 <template>
-  <PortalLayout dir="rtl" brand="هوية" :links="links" :secondary-navigation="links"
+  <PortalLayout dir="rtl" brand="هوية" :header-props="{ homeHref: '/', links }" :secondary-navigation="links"
     :breadcrumbs="[{ label: 'الرئيسية', href: '/' }, { label: 'الخدمات', current: true }]"
-    :footer-links="[{ label: 'الخصوصية', href: '/privacy' }]"
     skip-label="انتقل إلى المحتوى" menu-label="القائمة" navigation-label="التنقل الرئيسي"
     secondary-label="التنقل الثانوي" breadcrumb-label="مسار التنقل" footer-label="روابط التذييل"
-    :footer-props="{ externalLabel: 'يفتح في نافذة جديدة' }">
+    :footer-props="{ externalLabel: 'يفتح في نافذة جديدة', links: [{ label: 'الخصوصية', href: '/privacy' }] }">
     <h1>الخدمات</h1>
   </PortalLayout>
 </template>
 ```
 
-Props: `brand`, `brandLabel`, `homeHref`, `links`, `secondaryNavigation`, `footerLinks`,
-`breadcrumbs`, `copyright`, `mainId`, `dir`, `footerProps` (further `PortalFooter`
-props such as `externalLabel`, `legalLinksLabel`, `supportLabel`). Required text:
+Props: `brand`, `brandLabel`, `headerProps`, `footerProps`, `secondaryNavigation`,
+`breadcrumbs`, `mainId`, `dir` and the texts. `headerProps` carries the data of
+`PortalHeader`: `homeHref`, `links`, `navigationId`, `headingLevel`, and `open`,
+`defaultOpen` and `onUpdate:open` for the mobile menu. `footerProps` carries the
+data and texts of `PortalFooter`: `links`, `groups`, `legalLinks`,
+`legalLinksLabel`, `supportLabel`, `description`, `copyright`, `externalLabel` and
+`headingLevel`. Their types are `PortalLayoutHeaderProps` and
+`PortalLayoutFooterProps`; React and Angular use the same shape. Required text:
 `skipLabel`, `menuLabel` and `navigationLabel` always; `secondaryLabel` when
 `secondaryNavigation` is given; `breadcrumbLabel` when `breadcrumbs` are given;
-`footerLabel` (the footer's `navigationLabel`) when `footerLinks` are given; and
+`footerLabel` (the footer's `navigationLabel`) when `footerProps.links` are given; and
 `footerProps.externalLabel` always, because footer links may be marked external.
-`mainId` uses Vue `useId` by default. Slots: `brand`, `notice`, `actions`, `footer`, default
-(page content). `notice` and `actions` are forwarded to the header.
+`mainId` uses Vue `useId` by default. Slots: `brand`, `notice`, `actions`, `support`,
+`partners`, `footer` and default (page content). `notice` and `actions` are forwarded
+to the header, `support`, `partners` and `footer` to the footer, and `brand` to both.
 
 `PortalHeader` alone also takes `v-model:open` / `defaultOpen`: the open state of
 the navigation below 48rem. The toggle, Escape (focus returns to the toggle), an
 outside press, focus leaving the header and a navigation link each change it
 once, and a controlled value is followed as given, so an application can close
-the menu after a client-side route change. `PortalLayout` does not pass `open`
-to its header in 0.3.0; compose `PortalHeader` directly where the state is
-needed. In the menu, one press on another group heading opens it and closes the
+the menu after a client-side route change. In `PortalLayout` the same state is
+`:header-props="{ open, 'onUpdate:open': value => open = value }"`. In the menu, one
+press on another group heading opens it and closes the
 open one; the press itself closes nothing.
 
 ## Text is supplied by the application

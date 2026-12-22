@@ -64,7 +64,7 @@ it('passes the documented arguments to templated texts and adds nothing to the r
     <Pagination {...pageTexts} getPageLabel={page} totalPages={2} />
     <Rating label="التقييم" max={3} getRatingLabel={rating} />
     <DataTable caption="الطلبات" locale="ar-SA" emptyMessage="لا توجد سجلات" getSortLabel={sort} columns={[{ key: 'name', label: 'الاسم', sortable: true }]} rows={[{ name: 'أ' }]} />
-    <FileUploadList items={[{ id: 'one', name: 'a.pdf', status: 'uploading', progress: 40 }]} labels={{ selected: 'جاهز', uploading: 'جارٍ الرفع', complete: 'اكتمل', error: 'تعذر', remove: 'إزالة', getProgressLabel: progress, getRemoveLabel: name => `إزالة ${name}` }} />
+    <FileUploadList label="المستندات" files={[{ id: 'one', name: 'a.pdf', status: 'uploading', progress: 40 }]} uploadingLabel="جارٍ الرفع" getProgressLabel={progress} />
   </>);
   expect(slide).toHaveBeenCalledWith(1, 2); expect(slide).toHaveBeenCalledWith(2, 2); expect(slide).not.toHaveBeenCalledWith(0, 2);
   expect(container.querySelector('.hw-carousel-slide')!.getAttribute('aria-label')).toBe('1/2');

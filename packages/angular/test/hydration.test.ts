@@ -135,7 +135,7 @@ describe('Angular hydration of server-rendered components', () => {
   }
 
   // Milestone 3: dates, overlays, disclosure, data, navigation, menus and shell.
-  for (const name of ['calendar and date picker with predicate, status and names', 'tables with cell templates', 'named roots, menu links and tree toggles', 'portal header open, brand without a link and page header level', 'dialog and drawer, closed and open', 'tooltip, popover and menu', 'accordion and collapsible', 'service content, feedback and consent', 'button, link and icon button', 'cards, badges and feedback', 'avatars and rating display', 'tables and lists']) {
+  for (const name of ['calendar and date picker with predicate, status and names', 'tables with cell templates', 'named roots, menu links and tree toggles', 'portal header open, brand without a link and page header level', 'heading levels, item templates and portal layout parts', 'dialog and drawer, closed and open', 'tooltip, popover and menu', 'accordion and collapsible', 'service content, feedback and consent', 'button, link and icon button', 'cards, badges and feedback', 'avatars and rating display', 'tables and lists']) {
     it(`[ATTR-05][SSR-01][SSR-02][SSR-03][SSR-04][STATE-05][RICH-04] the first client render of ${name} is the server markup`, async () => {
       const page = pages.find(entry => entry.name === name)!;
       const server = plain(/<ssr-host[^>]*>(.*)<\/ssr-host>/s.exec(page.html)![1]!);

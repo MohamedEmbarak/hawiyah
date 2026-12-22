@@ -23,15 +23,15 @@ function key(element: Element, key: string) { element.dispatchEvent(new Keyboard
 
 describe('Angular native component behavior', () => {
   for (const component of [HwTextFieldComponent, HwTextareaComponent, HwSelectComponent]) {
-    it(`forwards changing size and visualVariant inputs in ${component.name}`, () => {
-      const fixture = TestBed.createComponent<{size:string; visualVariant:string}>(component);
+    it(`forwards changing size and variant inputs in ${component.name}`, () => {
+      const fixture = TestBed.createComponent<{size:string; variant:string}>(component);
       fixture.componentRef.setInput('label', 'الخدمة');
-      fixture.componentRef.setInput('size', 'sm'); fixture.componentRef.setInput('visualVariant', 'filled');
+      fixture.componentRef.setInput('size', 'sm'); fixture.componentRef.setInput('variant', 'filled');
       fixture.detectChanges();
       const control = fixture.nativeElement.querySelector('input, textarea, select') as HTMLElement;
       expect(control.dataset.size).toBe('sm'); expect(control.dataset.variant).toBe('filled');
       expect(fixture.nativeElement.querySelector(`label[for="${control.id}"]`)).not.toBeNull();
-      fixture.componentRef.setInput('size', 'lg'); fixture.componentRef.setInput('visualVariant', 'outline');
+      fixture.componentRef.setInput('size', 'lg'); fixture.componentRef.setInput('variant', 'outline');
       fixture.detectChanges();
       expect(control.dataset.size).toBe('lg'); expect(control.dataset.variant).toBe('outline');
     });
@@ -100,7 +100,7 @@ describe('Angular native component behavior', () => {
 
   it('navigates RTL tabs with disabled skipping and manual activation', () => {
     class Host { tab = 'one'; }
-    const fixture = host(Host, `<hw-tabs ${withText.tabs} label="Sections" direction="rtl" activationMode="manual" [(value)]="tab"><hw-tab value="one" label="One">First</hw-tab><hw-tab value="two" label="Two" [disabled]="true">Second</hw-tab><hw-tab value="three" label="Three">Third</hw-tab></hw-tabs>`);
+    const fixture = host(Host, `<hw-tabs ${withText.tabs} label="Sections" dir="rtl" activationMode="manual" [(value)]="tab"><hw-tab value="one" label="One">First</hw-tab><hw-tab value="two" label="Two" [disabled]="true">Second</hw-tab><hw-tab value="three" label="Three">Third</hw-tab></hw-tabs>`);
     const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLButtonElement>;
     tabs[0]!.focus(); key(tabs[0]!, 'ArrowLeft'); fixture.detectChanges();
     expect(fixture.nativeElement.ownerDocument.activeElement).toBe(tabs[2]);
