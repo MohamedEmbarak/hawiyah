@@ -2,11 +2,11 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef } from 'react';
 import { parseDateFields } from '@hawiyah/core';
-import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, rewriteInputText, splitDateMessage } from '@hawiyah/core/internal';
+import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, rewriteInputText, setOwnValidity, splitDateMessage } from '@hawiyah/core/internal';
 import type { CalendarSystem, DateFieldPart, DateFieldsViolation } from '@hawiyah/core';
 import type { DateFieldsDraft } from '@hawiyah/core/internal';
 import { useFieldFocus, useFormReset } from './expanded-shared.js';
-import { assignRef, cx, descriptionIds, requiredMarker, text, useControllable, useFieldControl, useFieldId, useFieldValueRef } from './shared.js';
+import { assignRef, cx, descriptionIds, requiredMarker, text, useControllable, useFailedSubmission, useFieldControl, useFieldId, useFieldValueRef } from './shared.js';
 import type { FieldDecoration, FieldName } from './shared.js';
 
 interface DateFieldsBaseProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'defaultValue' | 'onChange'>, Omit<FieldDecoration, 'label'> {
@@ -56,7 +56,7 @@ export function DateFields({ value, defaultValue = '', onValueChange, label, lab
   const options = { calendar, min, max, required: needed, readOnly };
   const state = getDateFieldsState(held, draft, options);
   // Shown once focus left the group with it, or after a failed submission; an unshown value is reported at once.
-  const [committed, commit] = useState<DateFieldsViolation>(''); const [failed, setFailed] = useState(false);
+  const [committed, commit] = useState<DateFieldsViolation>(''); const failed = useFailedSubmission(group);
   const reported = state.violation !== '' && (failed || state.unshown || committed === state.violation);
   const message = state.violation === '' ? undefined : messages[state.violation];
   const shownError = error || (reported && message ? splitDateMessage(message).map((part, index) => part.date ? <bdi key={index} dir="ltr">{part.text}</bdi> : part.text) : undefined);
@@ -71,23 +71,23 @@ export function DateFields({ value, defaultValue = '', onValueChange, label, lab
   };
   useFieldFocus(group, { leave: () => { if (!readOnly) commit(state.violation === 'empty' ? '' : state.violation); } });
   useEffect(() => { const label = bindGroupLabel(group.current!, () => day.current?.focus()); return () => label.destroy(); }, []);
-  useFormReset(day, () => { setDraft(undefined); hold(defaultValue); commit(''); setFailed(false); });
+  useFormReset(day, () => { setDraft(undefined); hold(defaultValue); commit(''); });
   // Another value of the application ends the draft, so that its texts do not return with a later value. The reader did not commit that value.
   useLayoutEffect(() => { if (draft?.value !== held) { setDraft(undefined); commit(''); } }, [held]);
   // Texts that were no date before can be one under new rules, and the other way round.
   useEffect(() => { if (draft && state.parts === draft.parts && state.value !== held) write(draft.parts, state.value); }, [calendar, min, max]);
-  useEffect(() => { for (const part of DATE_FIELD_PARTS) inputs.current[part]?.setCustomValidity(state.part === part ? message ?? ' ' : ''); }, [state.part, message]);
-  useEffect(() => { if (failed && DATE_FIELD_PARTS.every(part => inputs.current[part]?.validity.valid)) setFailed(false); });
+  // A layout effect: useFailedSubmission reads the validity in an effect of the same render.
+  useLayoutEffect(() => { for (const part of DATE_FIELD_PARTS) setOwnValidity(inputs.current[part], state.part === part ? message ?? ' ' : ''); }, [state.part, message]);
   return <fieldset {...props} ref={node => { group.current = node; assignRef(ref, node); }} id={id} className={cx('hw-field hw-date-fields', className)}
     aria-labelledby={props['aria-labelledby'] ?? (legend !== undefined ? undefined : field['aria-labelledby'])}
     aria-describedby={descriptionIds(field['aria-describedby'], hint ? `${decoration}-hint` : undefined, shownError ? `${decoration}-error` : undefined)}
-    aria-invalid={field['aria-invalid'] ?? (error ? true : undefined)}>
+    aria-invalid={error ? true : field['aria-invalid']}>
     {legend !== undefined && <legend className={labelHidden ? 'hw-label hw-sr-only' : 'hw-label'}>{legend}{needed && requiredMarker}</legend>}
     <div className="hw-date-fields-inputs">{DATE_FIELD_PARTS.map(part => <label key={part} className="hw-date-fields-part" data-part={part}>
       {labels[part] !== undefined && <span className="hw-label">{labels[part]}</span>}
       <PartInput ref={node => { inputs.current[part] = node; if (part === 'day') day.current = node; }} id={`${id}-${part}`} form={form} readOnly={readOnly} autoComplete={getDateFieldAutocomplete(autoComplete, part, calendar)}
-        aria-required={needed || undefined} aria-invalid={reported && state.part === part ? true : undefined} value={state.parts[part]}
-        onChange={event => type(part, event.currentTarget)} onInvalid={() => setFailed(true)}
+        aria-required={needed || undefined} aria-invalid={(reported ? state.part === part : failed) || undefined} value={state.parts[part]}
+        onChange={event => type(part, event.currentTarget)}
         onCompositionStart={() => { composing.current = true; }} onCompositionEnd={event => { composing.current = false; type(part, event.currentTarget); }} />
     </label>)}</div>
     {name && <input type="hidden" name={name} form={form} value={state.value} />}

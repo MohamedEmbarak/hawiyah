@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { cascade, sheet } from './cascade.js';
 
@@ -20,6 +22,12 @@ it('[sp-display] exactly one view is displayed at any width, so the name is anno
     // Pages that write these classes by hand keep the switch by width.
     expect(shown('', media)).toEqual([media.length ? '[role=group]' : 'ol']);
   }
+});
+
+it('[sp-ring] no stop of a conic gradient is a min(), a max() or a clamp(): WebKit takes such a stop as 100%, so the ring was full at every step', () => {
+  // A stop below 0% or above 100% needs no limit: it draws an empty or a full ring in every browser.
+  const gradients = readdirSync(resolve(import.meta.dirname, '../src')).filter(name => name.endsWith('.css')).flatMap(name => [...sheet(name).matchAll(/conic-gradient\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g)].map(([gradient]) => gradient));
+  expect(gradients.length).toBeGreaterThan(0); expect(gradients.filter(gradient => /\b(?:min|max|clamp)\(/.test(gradient))).toEqual([]);
 });
 
 it('[sp-connector] the list view keeps the line between its steps on a narrow screen', () => {

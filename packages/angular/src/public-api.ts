@@ -13,6 +13,7 @@ export { HwDateFieldsComponent } from './date-fields';
 export { HwIdentifierFieldComponent } from './identifier-field';
 export type { IdentifierFormat, IdentifierFormatRule } from './identifier-field';
 export { HwFileUploadListComponent } from './file-upload-list';
+export type { HwFileUploadItem } from './file-upload-list';
 export { HwErrorSummaryComponent } from './error-summary';
 export type { ErrorSummaryItem } from './error-summary';
 
@@ -36,7 +37,7 @@ export type { HwNavigationDrawerItem } from './navigation-drawer';
 export { HwSideNavigationComponent } from './side-navigation';
 export type { HwSideNavigationItem } from './side-navigation';
 export { HwContentNavigationComponent } from './content-navigation';
-export type { ContentNavigationItem } from './content-navigation';
+export type { HwContentNavigationItem } from './content-navigation';
 export { HwMobileTopBarComponent } from './mobile-top-bar';
 export { HwPortalLayoutComponent, HwSecondaryNavComponent } from './portal';
 export type { HwPortalLayoutFooterProps, HwPortalLayoutHeaderProps, HwSecondaryNavItem } from './portal';

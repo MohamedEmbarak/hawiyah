@@ -142,11 +142,10 @@ for (const adapter of ADAPTERS) {
   });
 
   test(`[if-window] ${adapter}: a look at another window leaves an unfinished number alone`, async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'Only the DevTools protocol of Chromium can take the focus from a window.');
     await openCase(page, 'identifier-field', { adapters: [adapter] });
     const account = field(page, adapter, 'account');
     await account.fill('SA85 11');
-    const window = await openOtherWindow(page);
+    const window = await openOtherWindow(page, browserName);
     await expect(message(page, adapter, 'account')).toHaveCount(0);
     await expect(account).toHaveValue('SA8511');
     await window.back();

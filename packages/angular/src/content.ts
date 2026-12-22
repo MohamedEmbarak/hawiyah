@@ -437,5 +437,6 @@ export class HwNotificationListComponent extends HwNamedRoot implements AfterVie
     this.pending = region ? prepareRemovalFocus(region, event.currentTarget as HTMLElement, {item: ':scope > ul > li', control: output === this.markedRead ? '[data-hw-mark-read]' : '[data-hw-dismiss]', fallback: region}) : undefined;
     output.emit(item.id);
   }
-  ngAfterViewChecked(): void { this.pending?.(); this.pending = undefined; }
+  /** After every check: the application may take the item away only after a confirmation or its server's answer. */
+  ngAfterViewChecked(): void { this.pending?.(); }
 }

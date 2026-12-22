@@ -74,12 +74,15 @@ the whole string; the controller adds no words or punctuation to it.
 | --- | --- |
 | `createCalendar` | `label`, `previousLabel`, `nextLabel`, `rangeLabel`; `unsupportedMessage` while the calendar is `islamic-umalqura`; optional `getDayLabel(value)`; `locale` is required |
 | `createDatePicker` | `calendarLabel`, `openLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage`; `calendarSystemLabel`, `gregorianLabel`, `hijriLabel` while the switch is shown (`calendarSwitchable`, or `data-hw-calendar-switchable="false"` to leave it out); `unavailableMessage` when `isDateDisabled` is given; `locale` is required |
+| `createDateFields` | `incompleteMessage`, `invalidMessage`; `requiredMessage` when the group is required; `unsupportedMessage` while the calendar is `islamic-umalqura`; `label` (when the group has no legend, `aria-label` or `aria-labelledby`), `dayLabel`, `monthLabel`, `yearLabel` (when the input has no label) |
+| `createIdentifierField` | `invalidMessage`; `label` (when the input has no label, `aria-label` or `aria-labelledby`) |
 | `createCarousel` | `label`, `getSlideLabel(position, total)` (one-based), `emptyLabel`; optional `carouselDescription`, `slideDescription` |
 | `createCombobox` | `getResultsMessage(count)`; `requiredMessage` when the input is required |
 | `createContentNavigation` | `label` |
 | `createCopyButton` | `label` (when the button has no `aria-label`, `aria-labelledby` or text), `copiedMessage`, `failedMessage` |
 | `createFeedback` | `successMessage` (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons="yes"]` and `[data-hw-feedback-reasons="no"]` groups of checkboxes inside `[data-hw-feedback-comment]`: the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
 | `createFileDropzone` | `getRejectedMessage(rejected)` when `accept` or `maxSize` is set (asked for at the moment of a rejection otherwise); when `[data-hw-file-status]` exists: `getSelectedMessage(files)`, `unsupportedDropMessage` |
+| `createFileUploadList` | `label`, unless the list has an `aria-label` or `aria-labelledby`; every text of a row is authored markup |
 | `createNumberField` | the names of authored step buttons, unless they have an `aria-label` or text: `incrementLabel`, `decrementLabel` |
 | `createMultiSelect` | `getResultsMessage(count)`; `requiredMessage` when required; optional `getSelectedMessage(count)` |
 | `createNavigationDrawer` | `navigationLabel` |
@@ -92,6 +95,8 @@ the whole string; the controller adds no words or punctuation to it.
 | `createSkipLink` | the link's own text (`skipLabel`) |
 | `createTreeView` | `getExpandLabel(node)`, `getCollapseLabel(node)` (or `data-hw-expand-label` / `data-hw-collapse-label` with `{label}`), unless the toggle has an authored `aria-label` |
 | `createStepper` | `label`, `completeLabel`, `upcomingLabel` (each step's visually hidden state text: a `span.hw-sr-only[data-hw-step-status]` created after the label, or an authored `[data-hw-step-status]` child; none on the current step) |
+| `createStepProgress` | `label`, `completeLabel`, `upcomingLabel`, `getProgressLabel(position, total)` (`position` is 0 before the first step); optional `getNextLabel(item)` |
+| `createSummaryList` | `getActionLabel(action, item)` for each link or button of a row that has no name in the markup |
 | `createTabs` | `overflowLabel` when overflow is `menu` |
 | `createTagInput` | `getRemoveLabel(tag)`; `requiredMessage` when required |
 | `createToastRegion` | `label`; `getDismissLabel(toast)` (the toast element; template attribute `{title}`) for dismissible toasts |
@@ -305,6 +310,26 @@ checked when the controller is created. `status` is one of `copied`, `denied`,
 example by selecting the value. Focus stays on the button. The controller returns
 `{ state, copy(), destroy() }`; `destroy()` restores every authored attribute and
 the status text. `CopyStatus` and `CopyResult` are re-exported as types.
+
+## SummaryList
+
+`createSummaryList(root, options?)` (registered as `data-hw="summary-list"`) names
+the links and buttons of a list of answers and binds its buttons. The links and
+buttons are native elements and keep their keys. A button reports the
+`data-hw-item` of its row and its own `data-hw-action` with `hw:change` and
+`onAction`. When the application removes the row, focus moves on to the next one.
+
+## ConfirmationPanel
+
+ConfirmationPanel (`hw-confirmation`) is static markup without a controller. Only
+its copy button is enhanced: the CopyButton markup with `data-hw-text`,
+`data-hw-copied-message` and `data-hw-failed-message` on the `span.hw-copy`.
+
+## StepProgress
+
+`createStepProgress(root, options?)` (registered as `data-hw="step-progress"`)
+keeps the Stepper list and the ring on the same step. It holds no interactive
+element, so it takes no focus, and it dispatches no event.
 
 ## SideNavigation
 

@@ -19,6 +19,7 @@ export { observeReadonlyChoice } from './readonly-choice.js';
 export { observeFailedSubmission } from './failed-submission.js';
 export type { FailedSubmissionObserver } from './failed-submission.js';
 export { rewriteInputText } from './input-text.js';
+export { setOwnValidity } from './own-validity.js';
 export { setCheckboxGroupValidity } from './checkbox-group.js';
 export { normalizeHeadingLevel } from './heading.js';
 export { createAccordionMotion } from './accordion-motion.js';

@@ -12,6 +12,7 @@ not compile. Until the release such pages stay here, in the same three folders:
 | `guides/<id>.md`, `templates/<id>.md` and their `.ar.md` | A changed guide or template, or a new one. |
 | `guides/index.json`, `templates/index.json` | The new list of pages, when it changes. |
 | `guides/glossary.md` | The glossary, when it changes. |
+| `lists/<name>.json` | Changes of a list of the lead, such as `known-differences.json` of `guide/scripts/equivalence/`, that only the coming version needs: `{ "add": [], "remove": [] }`. `add` holds whole entries; one with the key of a present entry replaces it. `remove` holds the key fields of entries that are no longer needed. A known difference of the coming version cites `CHANGELOG.md, Unreleased, Known defects: <text>`; the release gives that section its number. |
 
 A page of a published component, guide or template replaces the published page at
 the release. Start from the published page and write it for the coming version,

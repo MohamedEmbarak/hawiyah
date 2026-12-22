@@ -1,8 +1,8 @@
 import { observeFieldValue, observeFormReset } from '@hawiyah/core';
-import { createCleanup, requireText, createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, transitionCombobox } from '@hawiyah/core/internal';
+import { createCleanup, requireText, createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, transitionCombobox, observeFailedSubmission, setOwnValidity } from '@hawiyah/core/internal';
 import type { Option } from '@hawiyah/core';
 import type { ComboboxEvent } from '@hawiyah/core/internal';
-import { emit, ensureId, eventElement, keywords, nativeChange, remember, required, templated, text, validityMessage } from './dom.js';
+import { emit, ensureId, eventElement, keywords, nativeChange, remember, rememberValidity, required, templated, text, validityMessage } from './dom.js';
 
 export interface ComboboxOptions {
   value?: string;
@@ -65,12 +65,11 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
   const originalInputValue = input.value;
   const originalHiddenValue = hidden?.value;
   const originalHiddenDisabled = hidden?.disabled ?? false;
-  const originalCustomValidity = input.validity.customError ? input.validationMessage : '';
   // Hidden inputs reflect their value property to the HTML attribute.
   if (hidden) remember(scope, hidden, ['value', 'disabled']);
+  rememberValidity(scope, input);
   scope.add(() => {
     input.value = originalInputValue;
-    input.setCustomValidity(originalCustomValidity);
     if (hidden) hidden.value = originalHiddenValue ?? '';
   });
   input.setAttribute('role', 'combobox');
@@ -107,9 +106,9 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     input.value = state.query;
     presence.refresh();
     if (input.readOnly) input.setAttribute('aria-readonly', 'true'); else input.removeAttribute('aria-readonly');
-    input.setCustomValidity(input.required && !state.value && !isDisabled(input)
+    setOwnValidity(input, input.required && !state.value && !isDisabled(input)
       ? validityMessage('Combobox', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set')
-      : originalCustomValidity);
+      : '');
     if (failed && input.validity.valid) { failed = false; applyInvalid(); }
     input.setAttribute('aria-expanded', String(state.open));
     list.hidden = !state.open;
@@ -204,7 +203,7 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     const target = event.target as Node | null;
     if (!target || !root.contains(target)) close();
   });
-  scope.listen(input, 'invalid', () => { failed = true; applyInvalid(); });
+  const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
   const reset = observeFormReset(input, () => { failed = false; applyInvalid(); send({ type: 'reset', value: initialValue }); });
   scope.add(() => reset.destroy());
   const Observer = input.ownerDocument.defaultView?.MutationObserver;

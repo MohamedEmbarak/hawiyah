@@ -1,4 +1,4 @@
-import { defineComponent, h, mergeProps, nextTick, onMounted, onBeforeUnmount, ref, useId } from "vue";
+import { defineComponent, h, mergeProps, onMounted, onBeforeUnmount, onUpdated, ref, useId } from "vue";
 import type { PropType, VNodeArrayChildren } from "vue";
 import { Button, Textarea } from "./forms.js";
 import { Badge, Card } from "./display.js";
@@ -439,9 +439,12 @@ export const NotificationList = defineComponent({
     const region = ref<HTMLElement>();
     const itemLabel = (name: "getMarkReadLabel" | "getDismissLabel", item: NotificationItem, when: string) => { const get = needText("NotificationList", name, props[name], when); return get ? optionalText(get(item)) : undefined; };
     // After an action, focus goes to the same control of the next item, else the previous one, else the list.
+    let pending: (() => void) | undefined;
+    // After every render: the application may take the item away only after a confirmation or its server's answer.
+    onUpdated(() => pending?.());
     const act = (event: MouseEvent, control: string, notify: () => void) => {
-      const recover = region.value ? prepareRemovalFocus(region.value, event.currentTarget as HTMLElement, { item: ":scope > ul > li", control, fallback: region.value }) : undefined;
-      try { notify(); } finally { if (recover) void nextTick(recover); }
+      if (region.value) pending = prepareRemovalFocus(region.value, event.currentTarget as HTMLElement, { item: ":scope > ul > li", control, fallback: region.value });
+      notify();
     };
     return () => {
       const named = !!optionalText(attrs["aria-label"]) || !!optionalText(attrs["aria-labelledby"]);

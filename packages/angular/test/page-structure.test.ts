@@ -167,7 +167,7 @@ describe('names without an old form', () => {
   });
 });
 
-it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01] removed names are compile errors in an application template', () => {
+it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-size][ful-type] removed names are compile errors in an application template', () => {
   const fixture = resolve(import.meta.dirname, 'fixtures/page-structure-types.ts');
   const options = { strict: true, noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts'], skipLibCheck: true, experimentalDecorators: true, types: [], strictTemplates: true };
   const program = new NgtscProgram([fixture], options, ts.createCompilerHost(options));
@@ -184,14 +184,25 @@ it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01] removed names are 
     `Can't bind to 'externalLabel' since it isn't a known property of 'hw-portal-layout'`,
     `Can't bind to 'footerLinks' since it isn't a known property of 'hw-portal-layout'`,
     `Can't bind to 'homeHref' since it isn't a known property of 'hw-portal-layout'`,
+    `Can't bind to 'items' since it isn't a known property of 'hw-file-upload-list'`,
+    `Can't bind to 'labels' since it isn't a known property of 'hw-file-upload-list'`,
     `Can't bind to 'level' since it isn't a known property of 'hw-page-header'`,
     `Can't bind to 'links' since it isn't a known property of 'hw-portal-layout'`,
+    `Can't bind to 'removable' since it isn't a known property of 'hw-file-upload-list'`,
+    `Can't bind to 'size' since it isn't a known property of 'hw-input-group'`,
+    `Can't bind to 'text' since it isn't a known property of 'hw-tooltip'`,
+    `Can't bind to 'visualVariant' since it isn't a known property of 'hw-select'`,
+    `Can't bind to 'visualVariant' since it isn't a known property of 'hw-text-field'`,
+    `Can't bind to 'visualVariant' since it isn't a known property of 'hw-textarea'`,
     `Property 'externalLabel' is missing in type '{}' but required in type 'HwPortalLayoutFooterProps'`,
+    `Required input 'files' from component HwFileUploadListComponent must be specified`,
     `Required input 'footerProps' from component HwPortalLayoutComponent must be specified`,
     `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"completed"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"subtle"' is not assignable to type '"default" | "neutral" | "standalone" | undefined'`,
+    `Type '4' is not assignable to type '"sm" | "md" | "lg"'`,
     `Type '7' is not assignable to type 'HeadingLevel'`,
+    `Type 'string' is not assignable to type 'number'`,
   ]);
 }, 240_000);
 vi.setConfig({ testTimeout: 30_000 });

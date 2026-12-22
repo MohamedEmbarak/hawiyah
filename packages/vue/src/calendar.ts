@@ -14,13 +14,13 @@ import {
   getCalendarMonth,
   getDateViolation,
   getDirection,
-  isDateInRange,
   isCalendarDateSupported,
-  UMALQURA_MIN_DATE,
-  UMALQURA_MAX_DATE,
+  isDateInRange,
   moveCalendarDate,
+  UMALQURA_MAX_DATE,
+  UMALQURA_MIN_DATE,
 } from "@hawiyah/core";
-import { hasText, isDisabled, normalizeHeadingLevel } from "@hawiyah/core/internal";
+import { hasText, isDisabled, normalizeHeadingLevel, setOwnValidity } from "@hawiyah/core/internal";
 import type { CalendarDay, CalendarSystem, HeadingLevel } from "@hawiyah/core";
 import { Button, decorate } from "./forms.js";
 import { Dialog, Tooltip } from "./interactive.js";
@@ -451,9 +451,7 @@ export const DatePicker = defineComponent({
     // The application supplies every message. A missing one still blocks submission (a single-space custom validity).
     const validationText = computed(() => validationProblem.value ? needText("DatePicker", validationProblem.value, props[validationProblem.value], validationProblem.value === "unavailableMessage" ? "isDateDisabled is given" : undefined) : undefined);
     const validationMessage = computed(() => validationProblem.value ? validationText.value ?? " " : "");
-    watchEffect(() =>
-      element.value?.setCustomValidity(validationMessage.value),
-    );
+    watchEffect(() => setOwnValidity(element.value, validationMessage.value));
     // A failed submission (the input's invalid event) marks the input until it is valid again or the form resets.
     const failed = ref(false);
     watch([validationMessage, draft], () => {

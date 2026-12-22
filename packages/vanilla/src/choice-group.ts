@@ -1,6 +1,6 @@
 import { observeFormReset, sameValue } from '@hawiyah/core';
 import { createCleanup, hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
-import { emit, ensureId, nameRoot, readOnly, remember, text } from './dom.js';
+import { emit, ensureId, nameRoot, readOnly, remember, rememberValidity, text } from './dom.js';
 
 interface ChoiceGroupState {
   component: string;
@@ -25,9 +25,10 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   const authoredInvalid = root.getAttribute('aria-invalid');
   if (!hasText(root.querySelector('legend')?.textContent)) nameRoot(root, component, text(root, 'label', label));
   const authored = new Map(inputs.map(input => {
-    const { checked } = input, custom = input.validity?.customError ? input.validationMessage : '';
+    const { checked } = input;
     remember(scope, input, ['name', 'readonly', 'aria-disabled']);
-    scope.add(() => { input.checked = checked; if (message !== undefined) input.setCustomValidity(custom); });
+    if (message !== undefined) rememberValidity(scope, input);
+    scope.add(() => { input.checked = checked; });
     return [input, { readOnly: input.readOnly, unavailable: input.getAttribute('aria-disabled') }] as const;
   }));
   // Radios without a name are no group: each would keep its own choice.

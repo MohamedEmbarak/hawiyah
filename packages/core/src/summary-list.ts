@@ -17,28 +17,12 @@ export function getSummaryListActions(actions: readonly SummaryListAction[] | nu
 /** Keeps keyboard focus when the application answers an action by removing its row or its button. Call at activation
  * with the button, which carries `data-hw-action`, and call the result after every later render: the row may leave
  * later, for example after a confirmation. Once the button is gone, focus goes to the same action of the next row,
- * else of the previous one, else to the list, which has tabindex="-1" for it (prepareRemovalFocus). While a dialog
- * outside the list, such as that confirmation, still holds focus, this waits until the dialog has closed: the dialog
- * would return focus to the button, which is gone. */
+ * else of the previous one, else to the list, which has tabindex="-1" for it (prepareRemovalFocus). */
 export function prepareSummaryListFocus(button: HTMLElement): () => void {
   const list = button.closest('dl');
   if (!list) return () => {};
   const action = (button.dataset.hwAction ?? '').replace(/["\\]/g, '\\$&');
-  const restore = prepareRemovalFocus(list, button, { item: '.hw-summary-row', control: `.hw-summary-actions > button[data-hw-action="${action}"]`, fallback: list });
-  let settled = false;
-  const settle = () => {
-    if (settled) return;
-    const active = list.ownerDocument.activeElement as HTMLElement | null, dialog = active?.closest('dialog');
-    if (dialog && !dialog.contains(list)) {
-      // Added once, however many renders come before the dialog closes.
-      if (dialog.open) { dialog.addEventListener('close', settle, { once: true }); return; }
-      // A closed dialog holds focus until the next frame.
-      active!.blur();
-    }
-    settled = true;
-    restore();
-  };
-  return () => { if (!button.isConnected) settle(); };
+  return prepareRemovalFocus(list, button, { item: '.hw-summary-row', control: `.hw-summary-actions > button[data-hw-action="${action}"]`, fallback: list });
 }
 
 const comparable = (text: string) => text.normalize('NFC').replace(/\s+/gu, ' ').trim().toLowerCase();

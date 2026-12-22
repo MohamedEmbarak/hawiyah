@@ -1,10 +1,10 @@
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier, observeFieldValue, observeFormReset, type IdentifierFormat } from '@hawiyah/core';
-import { createCleanup, getIdentifierInputMode, hasText, observeFieldFocus, requireText, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
-import { emit, ensureId, named, remember, required, text, validityMessage, writeText } from './dom.js';
+import { createCleanup, getIdentifierInputMode, hasText, observeFailedSubmission, observeFieldFocus, requireText, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
+import { emit, ensureId, named, remember, rememberValidity, required, text, validityMessage, writeText } from './dom.js';
 import { createFieldMessage } from './field-message.js';
 
 export interface IdentifierFieldOptions {
-  /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters and groups:
+  /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters, groups and check:
    * the option, else data-hw-format with the name or the rule as JSON. Required. It checks how the value is written, never that it was issued. */
   format?: IdentifierFormat;
   /** The default value: the option, else data-hw-value, else the value of the authored input. */
@@ -33,11 +33,11 @@ export function createIdentifierField(root: HTMLElement, options: IdentifierFiel
   const grouped = Boolean(resolveIdentifierFormat(format).groups?.length), mode = getIdentifierInputMode(format);
   const normalize = (typed: string) => normalizeIdentifier(typed, format);
   const scope = createCleanup();
-  const validity = input.validity.customError ? input.validationMessage : '', originalValue = input.value, originalInvalid = input.getAttribute('aria-invalid');
+  const originalValue = input.value, originalInvalid = input.getAttribute('aria-invalid');
   const presence = observeFieldValue(input); scope.add(() => presence.destroy());
   const id = ensureId(scope, input, 'identifier-field');
   remember(scope, input, ['type', 'name', 'class', 'dir', 'inputmode', 'spellcheck', 'autocapitalize', 'maxlength', 'aria-invalid', 'aria-label']);
-  scope.add(() => { input.setCustomValidity(validity); input.value = originalValue; });
+  rememberValidity(scope, input); scope.add(() => { input.value = originalValue; });
   if (!named(input) && ![...input.labels ?? []].some(label => hasText(label.textContent))) writeText(input, 'aria-label', 'IdentifierField', 'label', text(root, 'label', options.label));
   const message = text(root, 'invalidMessage', options.invalidMessage); requireText('IdentifierField', 'invalidMessage', message);
   input.type = 'text'; input.dir = 'ltr'; input.classList.add('hw-identifier-field');
@@ -57,7 +57,7 @@ export function createIdentifierField(root: HTMLElement, options: IdentifierFiel
     const shown = editing ? current : formatIdentifier(current, format);
     if (!composing && input.value !== shown) input.value = shown;
     const violation = getIdentifierViolation(current, format);
-    input.setCustomValidity(violation ? validityMessage('IdentifierField', 'invalidMessage', message) : '');
+    setOwnValidity(input, violation ? validityMessage('IdentifierField', 'invalidMessage', message) : '');
     if (failed && input.validity.valid) failed = false;
     const reported = violation !== '' && (committed || failed);
     if (reported || failed) input.setAttribute('aria-invalid', 'true'); else if (originalInvalid === null) input.removeAttribute('aria-invalid'); else input.setAttribute('aria-invalid', originalInvalid);
@@ -82,7 +82,8 @@ export function createIdentifierField(root: HTMLElement, options: IdentifierFiel
     leave() { editing = false; if (!input.readOnly) committed = getIdentifierViolation(current, format) !== ''; render(); },
   });
   scope.add(() => focus.destroy());
-  scope.listen(input, 'invalid', () => { failed = true; render(); });
+  const submission = observeFailedSubmission(input, next => { if (next !== failed) { failed = next; render(); } });
+  scope.add(() => submission.destroy());
   const resets = observeFormReset(input, () => { if (scope.destroyed) return; current = initial; committed = false; failed = false; render(); notify(); });
   scope.add(() => resets.destroy());
   const Observer = root.ownerDocument.defaultView?.MutationObserver;

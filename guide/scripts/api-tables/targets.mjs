@@ -61,6 +61,13 @@ export const TARGET_OVERRIDES = {
     approvedBy: 'lead',
     reason: '@hawiyah/vanilla 0.3.0 binds the skip link that an app shell renders (a.hw-skip-link with data-hw="skip-link") with createSkipLink; the React, Vue and Angular AppShell render and bind that link themselves, and the portal header binds its own. createSkipLink takes no options, so it adds no row; the page names it in its caption. The page exists because PortalHeader binds its skip link without the hook, and it stays inside the keyboard rule: Tab reaches the link, Enter moves focus to the target.',
   },
+  'summary-list': {
+    react: ['SummaryList', 'SummaryCard'],
+    vue: ['SummaryList', 'SummaryCard'],
+    angular: ['HwSummaryListComponent', 'HwSummaryCardComponent'],
+    approvedBy: 'lead',
+    reason: 'SummaryCard (hw-summary-card) groups a SummaryList under a heading; components.json has no id of its own for it, so the SummaryList page documents both.',
+  },
 };
 
 /**

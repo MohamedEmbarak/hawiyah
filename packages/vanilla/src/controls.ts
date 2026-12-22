@@ -1,7 +1,7 @@
 import { observeFieldValue, observeFormReset, sameValue, filterOptions, formatNumber, normalizePinInput, normalizeSearch, prepareRemovalFocus, evaluateFileSelection } from '@hawiyah/core';
-import { observeFailedSubmission, clampRange, createCleanup, isDisabled, isNumberStepLimit, isFileDrag, requireText, stepNumberInput } from '@hawiyah/core/internal';
+import { observeFailedSubmission, clampRange, createCleanup, isDisabled, isNumberStepLimit, isFileDrag, requireText, stepNumberInput, setOwnValidity } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
-import { emit, ensureId, eventElement, keywords, named, nativeChange, readOnly, remember, required, templated, text, validityMessage, writeText } from './dom.js';
+import { emit, ensureId, eventElement, keywords, named, nativeChange, readOnly, remember, rememberValidity, required, templated, text, validityMessage, writeText } from './dom.js';
 
 export interface ValueController<T> { readonly value: T; destroy(): void }
 /** showLabel and hideLabel are required. showLabel: the option, else the toggle's authored aria-label or text, else data-hw-show-label
@@ -229,7 +229,7 @@ export function createPinInput(root: HTMLElement, options: PinInputOptions = {})
   scope.listen(input, 'compositionend', () => { composing = false; if (!isDisabled(input) && !input.readOnly) enter(); });
   scope.listen(input, 'input', event => { if (!composing && !isDisabled(input) && !input.readOnly) enter((event as InputEvent).inputType); });
   scope.listen(input, 'blur', () => { const size = input.value.length; incomplete = size > 0 && size < length; applyInvalid(); });
-  scope.listen(input, 'invalid', () => { failed = true; applyInvalid(); });
+  const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
   const reset = observeFormReset(input, () => { if (scope.destroyed) return; incomplete = false; failed = false; render(true); });
   scope.add(() => reset.destroy());
   render(); return { get value() { return input.value; }, destroy: () => scope.destroy() };
@@ -252,10 +252,11 @@ export function createTagInput(root: HTMLElement, options: TagInputOptions = {})
   let value = [...initial]; let composing = false;
   const scope = createCleanup(); const children = [...host.childNodes]; const originalInput = input.value;
   const presence = observeFieldValue(input); scope.add(() => presence.destroy());
-  const originalValidity = input.validity.customError ? input.validationMessage : ''; const requiredValue = input.required;
+  const requiredValue = input.required;
   const name = options.name ?? root.dataset.hwName ?? input.name;
   remember(scope, host, ['role']); remember(scope, input, ['name', 'required', 'aria-required', 'aria-invalid']);
-  scope.add(() => { host.replaceChildren(...children); input.value = originalInput; input.setCustomValidity(originalValidity); });
+  scope.add(() => { host.replaceChildren(...children); input.value = originalInput; });
+  rememberValidity(scope, input);
   host.setAttribute('role', 'list'); host.replaceChildren(); input.removeAttribute('name'); input.required = false; if (requiredValue) input.setAttribute('aria-required', 'true');
   const removeLabel = templated(root, 'getRemoveLabel', options.getRemoveLabel, (tag: string) => ({ tag }));
   requireText('TagInput', 'getRemoveLabel', options.getRemoveLabel ?? root.getAttribute('data-hw-remove-label'));
@@ -293,7 +294,7 @@ export function createTagInput(root: HTMLElement, options: TagInputOptions = {})
       if (hidden) syncDisabled(hidden);
     });
     while (host.children.length > value.length) host.lastElementChild!.remove();
-    input.setCustomValidity(requiredValue && !value.length && input.getAttribute('aria-disabled') !== 'true' ? validityMessage('TagInput', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set') : originalValidity);
+    setOwnValidity(input, requiredValue && !value.length && input.getAttribute('aria-disabled') !== 'true' ? validityMessage('TagInput', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set') : '');
     if (failed && input.validity.valid) { failed = false; applyInvalid(); }
   };
   const notify = () => { render(); emit(root, { value: [...value] }); options.onValueChange?.([...value]); };
@@ -313,7 +314,7 @@ export function createTagInput(root: HTMLElement, options: TagInputOptions = {})
     else if (key.key === 'Backspace' && !input.value && value.length) { key.preventDefault(); remove(value.at(-1)!); }
   });
   scope.listen(input, 'paste', event => { if (isDisabled(input) || readOnly(root, input)) return; const text = (event as ClipboardEvent).clipboardData?.getData('text') || ''; if (/[,\n]/u.test(text)) { event.preventDefault(); text.split(/[,\n]/u).forEach(add); } });
-  scope.listen(input, 'invalid', () => { failed = true; applyInvalid(); });
+  const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
   const reset = observeFormReset(input, () => {
     if (scope.destroyed) return;
     const previous = value; value = [...initial]; input.value = ''; failed = false; applyInvalid(); render();
@@ -359,10 +360,9 @@ export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions
   const presence = observeFieldValue(search); scope.add(() => presence.destroy());
   items.forEach(item => remember(scope, item, ['hidden']));
   const originalQuery = search.value; scope.add(() => { search.value = originalQuery; });
-  const originalValidity = search.validity.customError ? search.validationMessage : '';
   const originalDisabled = inputs.map(input => input.getAttribute('aria-disabled'));
   remember(scope, search, ['aria-required', 'aria-invalid']); remember(scope, root, ['aria-invalid']); inputs.forEach(input => remember(scope, input, ['aria-disabled']));
-  scope.add(() => search.setCustomValidity(originalValidity));
+  rememberValidity(scope, search);
   // A failed submission marks the filter input and the root invalid until a selection makes it valid or the form resets.
   const authoredInvalid = [search.getAttribute('aria-invalid'), root.getAttribute('aria-invalid')] as const; let failed = false;
   const applyInvalid = () => [search, root].forEach((element, index) => { const authored = authoredInvalid[index]; if (failed) element.setAttribute('aria-invalid', 'true'); else if (authored == null) element.removeAttribute('aria-invalid'); else element.setAttribute('aria-invalid', authored); });
@@ -373,7 +373,7 @@ export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions
     const requiredSelection = options.required ?? root.dataset.hwRequired === 'true';
     if (requiredSelection) search.setAttribute('aria-required', 'true'); else search.removeAttribute('aria-required');
     inputs.forEach((input, index) => { const value = readOnly(root) ? 'true' : originalDisabled[index]; if (value != null) input.setAttribute('aria-disabled', value); else input.removeAttribute('aria-disabled'); });
-    search.setCustomValidity(requiredSelection && !isDisabled(search) && !values().length ? validityMessage('MultiSelect', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set') : originalValidity);
+    setOwnValidity(search, requiredSelection && !isDisabled(search) && !values().length ? validityMessage('MultiSelect', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set') : '');
     if (failed && search.validity.valid) { failed = false; applyInvalid(); }
   };
   let selected = inputs.map(input => input.checked); let lastValue = values();
@@ -387,7 +387,8 @@ export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions
     validate();
   };
   scope.listen(search, 'input', () => filter(true));
-  scope.listen(search, 'invalid', () => { failed = true; applyInvalid(); });
+  // The whole group: a choice, which can make the filter input valid, happens beside it.
+  const submission = observeFailedSubmission(root, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
   scope.listen(root, 'click', event => { const target = eventElement(event); if (readOnly(root) && target?.matches('input[type="checkbox"], label')) event.preventDefault(); });
   scope.listen(root, 'change', event => { const index = inputs.indexOf(event.target as HTMLInputElement); if (index < 0) return; if (readOnly(root) || isDisabled(inputs[index]!)) { inputs[index]!.checked = selected[index]!; return; } selected = inputs.map(input => input.checked); validate(); showSelected(); const value = values(); lastValue = value; emit(root, { value }); options.onValueChange?.(value); });
   const reset = observeFormReset(search, () => {

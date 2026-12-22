@@ -1,11 +1,11 @@
 import { cloneVNode, computed, defineComponent, h, isVNode, mergeProps, nextTick, onBeforeUnmount, onMounted, ref, useId, watch, watchEffect } from 'vue';
 import type { PropType, VNodeChild } from 'vue';
 import { getDirection } from '@hawiyah/core';
-import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocusAfterClose, transitionCombobox } from '@hawiyah/core/internal';
+import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocusAfterClose, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
 import type { HeadingLevel, Option, Orientation } from '@hawiyah/core';
 import type { ComboboxEvent } from '@hawiyah/core/internal';
 import { Button, decorate } from './forms.js';
-import { appearanceProps, decorationProps, headingTag, joinIds, needText, optionalText, rootLabel, useField, useFormReset, useValue, validity, withoutName } from './shared.js';
+import { appearanceProps, decorationProps, headingTag, joinIds, needText, optionalText, rootLabel, useFailedSubmission, useField, useFormReset, useValue, validity, withoutName } from './shared.js';
 
 export interface TabItem { value: string; label: string; content?: VNodeChild; disabled?: boolean }
 export const Tabs = defineComponent({
@@ -139,11 +139,10 @@ export const Combobox = defineComponent({
     const field = useField(props, attrs);
     const resultsText = (count: number) => { const get = needText('Combobox', 'getResultsMessage', props.getResultsMessage); return get ? optionalText(get(count)) : undefined; };
     const element = ref<HTMLInputElement>();
+    useFailedSubmission(element, field.failed);
     const root = ref<HTMLElement>();
     const list = ref<HTMLUListElement>();
     const state = ref({ ...createComboboxState(props.options, props.modelValue ?? props.defaultValue), open: props.defaultOpen });
-    // A submission failed on the input (its invalid event); cleared once the validity is valid again or by a reset.
-    const failed = ref(false);
     const ancestorDisabled = ref(false);
     const blocked = () => props.disabled || props.readonly || !!(element.value && isDisabled(element.value));
     let disabledObserver: MutationObserver | undefined;
@@ -187,11 +186,10 @@ export const Combobox = defineComponent({
     watch(() => props.options, options => {
       if (effective.value.value) state.value = { ...createComboboxState(options, effective.value.value), open: state.value.open };
     });
-    watchEffect(() => {
-      element.value?.setCustomValidity(validity('Combobox', 'requiredMessage', Boolean(field.controlAttrs.value.required && !effective.value.value), props.requiredMessage, 'required is set'));
-      if (failed.value && element.value?.validity.valid) failed.value = false;
-    }, { flush: 'post' });
-    useFormReset(element, () => { failed.value = false; dispatch({ type: 'reset', value: props.defaultValue }); }, () => {
+    // A value of its own: a render for another reason leaves a custom validity of the application in place.
+    const missing = computed(() => Boolean(field.controlAttrs.value.required && !effective.value.value));
+    watchEffect(() => setOwnValidity(element.value, validity('Combobox', 'requiredMessage', missing.value, props.requiredMessage, 'required is set')), { flush: 'post' });
+    useFormReset(element, () => dispatch({ type: 'reset', value: props.defaultValue }), () => {
       if (element.value) element.value.value = effective.value.query;
     });
     // The focus the component itself gives the input after a selection does not reopen the list.
@@ -209,7 +207,6 @@ export const Combobox = defineComponent({
       return decorate(props, field.id.value, h('div', { ref: root, class: 'hw-combobox', onFocusout: (event: FocusEvent) => { if (!root.value?.contains(event.relatedTarget as Node | null)) dispatch({ type: 'close' }); } }, [
         h('input', mergeProps(inputAttrs, field.controlAttrs.value, { ref: element, form, disabled: props.disabled, readonly: props.readonly, class: 'hw-input', 'data-size': props.size, 'data-variant': props.variant, type: 'text', role: 'combobox', autocomplete: 'off', 'aria-autocomplete': 'list', 'aria-readonly': props.readonly || undefined, 'aria-expanded': open, 'aria-controls': listId,
           'aria-activedescendant': open && active && !active.disabled ? `${field.id.value}-option-${state.value.activeIndex}` : undefined, value: query,
-          'aria-invalid': failed.value ? true : field.controlAttrs.value['aria-invalid'], onInvalid: () => { failed.value = true; },
           onInput: (event: Event) => { const input = event.target as HTMLInputElement; if (blocked()) { input.value = query; return; } const nextQuery = input.value; dispatch({ type: 'input', query: nextQuery }); emit('update:query', nextQuery); },
           onFocus: (event: FocusEvent) => { if (!event.defaultPrevented && !refocusing) dispatch({ type: 'open' }); },
           onClick: (event: MouseEvent) => { if (!event.defaultPrevented && !open) dispatch({ type: 'open' }); },

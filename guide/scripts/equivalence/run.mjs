@@ -155,13 +155,14 @@ function ignoreErrors(entry, at) {
 /** The repository CHANGELOG.md, which every known difference must cite. */
 export const CHANGELOG_FILE = resolve(GUIDE_DIR, '..', 'CHANGELOG.md');
 
-const SOURCE_FORM = /^CHANGELOG\.md, (\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?), ([^,:]+?): (.+)$/;
+const SOURCE_FORM = /^CHANGELOG\.md, (Unreleased|\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?), ([^,:]+?): (.+)$/;
 const squeeze = (text) => text.replace(/\s+/g, ' ').trim();
 
 /**
  * Checks a source "CHANGELOG.md, <version>, <section>: <text of the entry>"
  * against the CHANGELOG text: the version has a "## <version>" section, it holds
- * a heading "<section>", and the quoted text appears in that subsection.
+ * a heading "<section>", and the quoted text appears in that subsection. A
+ * difference of the coming version cites "Unreleased, Known defects".
  * Returns an error message or null.
  */
 export function changelogSourceError(source, changelog) {

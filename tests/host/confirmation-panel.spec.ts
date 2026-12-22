@@ -61,15 +61,20 @@ for (const adapter of ADAPTERS) {
     await expect(root.getByRole('region')).toContainText('روابي التجارية');
   });
 
-  test(`confirmation-panel ${adapter} [cph-copy] the copy button writes the reference to the clipboard, says so and keeps focus`, async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  test(`confirmation-panel ${adapter} [cph-copy] the copy button writes the reference to the clipboard, says so and keeps focus`, async ({ page, context, browserName }) => {
+    // Firefox and WebKit let a page write after a key or a click, and know no permission of this name.
+    if (browserName === 'chromium') await context.grantPermissions(['clipboard-write']);
+    // The text counts once the browser has taken it: no engine lets a page read the clipboard without asking the reader.
+    await page.addInitScript(() => {
+      const write = navigator.clipboard.writeText.bind(navigator.clipboard);
+      navigator.clipboard.writeText = async (text) => { await write(text); document.documentElement.dataset.copied = text; };
+    });
     await openCase(page, 'confirmation-panel', { adapters: [adapter] });
-    await page.evaluate(() => navigator.clipboard.writeText('before'));
     const button = copy(page, adapter), message = section(page, adapter).locator('.hw-copy-message');
     await button.focus();
     await page.keyboard.press('Enter');
     await expect(message).toHaveText('Request number copied');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(REFERENCE);
+    await expect(page.locator('html')).toHaveAttribute('data-copied', REFERENCE);
     await expect(button).toBeFocused();
     await expect(button.locator('.hw-icon')).toHaveAttribute('data-icon', 'tick-02');
     // The message is announced and not shown, so the panel does not move.
@@ -78,7 +83,7 @@ for (const adapter of ADAPTERS) {
     await expect(button.locator('.hw-icon')).toHaveAttribute('data-icon', 'copy-01');
   });
 
-  test(`confirmation-panel ${adapter} [cph-copy-denied] a refused copy shows its message inside the panel at 320 px, and the reference can be selected by hand`, async ({ page }) => {
+  test(`confirmation-panel ${adapter} [cph-copy-denied] a refused copy shows its message inside the panel at 320 px, and the reference can be selected by hand`, async ({ page, browserName }) => {
     await page.addInitScript(() => { navigator.clipboard.writeText = () => Promise.reject(new DOMException('Write permission denied.', 'NotAllowedError')); });
     for (const lang of ['en', 'ar'] as const) {
       await openCase(page, 'confirmation-panel', { adapters: [adapter], lang, viewport: { width: 320, height: 800 } });
@@ -89,7 +94,8 @@ for (const adapter of ADAPTERS) {
       const [outer, inner] = [await box(root.locator('.hw-confirmation-reference')), await box(message)];
       expect(inner.left).toBeGreaterThanOrEqual(outer.left); expect(inner.right).toBeLessThanOrEqual(outer.right); expect(inner.bottom).toBeLessThanOrEqual(outer.bottom);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${lang}: sideways overflow`).toBeLessThanOrEqual(0);
-      await expect(button).toBeFocused();
+      // Safari does not focus a button that is clicked.
+      if (browserName !== 'webkit') await expect(button).toBeFocused();
       const value = root.locator('.hw-confirmation-reference-value');
       await value.dblclick({ position: { x: 4, y: 8 } });
       await page.keyboard.press('Shift+End');
@@ -125,7 +131,8 @@ for (const adapter of ADAPTERS) {
     for (const id of ['confirmation-panel', 'confirmation-panel-tones']) {
       await openCase(page, id, { adapters: [adapter] });
       expect(await section(page, adapter).locator('.hw-confirmation-content').last().evaluate((node) => {
-        const frame = node.getBoundingClientRect(); return [node.firstElementChild!.getBoundingClientRect().top - frame.top, frame.bottom - node.lastElementChild!.getBoundingClientRect().bottom];
+        const frame = node.getBoundingClientRect();
+        return [node.firstElementChild!.getBoundingClientRect().top - frame.top, frame.bottom - node.lastElementChild!.getBoundingClientRect().bottom].map((gap) => Math.abs(Math.round(gap)));
       }), id).toEqual([0, 0]);
     }
   });

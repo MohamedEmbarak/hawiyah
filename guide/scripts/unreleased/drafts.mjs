@@ -9,6 +9,7 @@
 //   components/<id>.ar.md   the Arabic page
 //   guides/, templates/     <id>.md and <id>.ar.md; index.json when the list of pages changed
 //   guides/glossary.md      the glossary, when it changed
+//   lists/<name>.json       changes of a lead's list that only the coming version needs
 //
 // A page of a published component, guide or template replaces the published page.
 // The preview build (scripts/preview/build-preview.mjs) and check:unreleased place
@@ -24,6 +25,20 @@ const FILE = /^([a-z][a-z0-9]*(?:-[a-z0-9]+)*)(\.json|\.md|\.ar\.md)$/;
 const REQUIRED = ['id', 'name', 'labelAr', 'category', 'description', 'cssClasses', 'interaction', 'sourceType', 'planned', 'built'];
 /** The page lists that have an index.json, and the files beside them that are no page. */
 const LISTS = [{ dir: 'guides', kind: 'guide', single: ['glossary.md'] }, { dir: 'templates', kind: 'template', single: [] }];
+/** The lead's lists whose entries can wait: the folder below guide/scripts, and the fields that identify an entry. */
+const LEAD_LISTS = {
+  'known-differences': { dir: 'equivalence', key: ['id'] },
+  'empty-elements': { dir: 'equivalence', key: ['component', 'class'] },
+  'vanilla-hooks': { dir: 'equivalence', key: ['component', 'attribute'] },
+  'angular-hosts': { dir: 'equivalence', key: ['component', 'element'] },
+  'keyboard-exceptions': { dir: 'equivalence', key: ['component', 'key'] },
+  defaults: { dir: 'api-tables', key: ['id', 'framework', 'name'] },
+  'vocabulary-exceptions': { dir: 'api-tables', key: ['file', 'text'] },
+  'arabic-exceptions': { dir: 'content', key: ['file', 'text'] },
+  'claim-exceptions': { dir: 'content', key: ['file', 'text'] },
+  'live-component-exceptions': { dir: 'content', key: ['file', 'example'] },
+  'latin-allowlist': { dir: 'page-guards', key: ['text'] },
+};
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
@@ -97,6 +112,37 @@ export function readDocumentDrafts(repoDir) {
   return { documents, extra, problems };
 }
 
+/** The changes of the lead's lists: { lists: [{ from, to, add, remove, key }], problems }. `add` holds whole entries, and one
+ * with the key of a present entry replaces it. `remove` holds the key of entries that the coming version makes needless. */
+export function readListDrafts(repoDir) {
+  const dir = join(repoDir, DRAFTS_ROOT, 'lists');
+  const problems = [];
+  const lists = [];
+  for (const file of existsSync(dir) ? readdirSync(dir).sort() : []) {
+    const list = LEAD_LISTS[file.replace(/\.json$/, '')];
+    if (!list || !file.endsWith('.json')) { problems.push(`lists/${file} is none of ${Object.keys(LEAD_LISTS).map((name) => `${name}.json`).join(', ')}`); continue; }
+    const { add = [], remove = [], ...rest } = readJson(join(dir, file));
+    if (Object.keys(rest).length) problems.push(`lists/${file} holds "add" and "remove" only, not ${Object.keys(rest).join(', ')}`);
+    lists.push({ from: join(DRAFTS_ROOT, 'lists', file), to: join('guide', 'scripts', list.dir, file), add, remove, key: (entry) => JSON.stringify(list.key.map((field) => entry[field] ?? null)) });
+  }
+  return { lists, problems };
+}
+
+/** A lead's list with the changes that waited for the version. A removal without an entry fails: the list has changed since. */
+export function mergeList(current, { to, add, remove, key }) {
+  const entries = [...(Array.isArray(current) ? current : current.entries)];
+  for (const entry of remove) {
+    const own = entries.findIndex((item) => key(item) === key(entry));
+    if (own < 0) throw new Error(`docs/unreleased/lists removes ${key(entry)}, which ${to} does not hold`);
+    entries.splice(own, 1);
+  }
+  for (const entry of add) {
+    const own = entries.findIndex((item) => key(item) === key(entry));
+    if (own >= 0) entries[own] = entry; else entries.push(entry);
+  }
+  return Array.isArray(current) ? entries : { ...current, entries };
+}
+
 /** The catalogue with the drafts' entries: a published component keeps its place, a new one follows the last entry of its category. */
 export function mergeCatalog(catalog, entries) {
   const components = [...catalog.components];
@@ -113,7 +159,8 @@ export function mergeCatalog(catalog, entries) {
 export function draftFiles(repoDir) {
   const components = readDrafts(repoDir);
   const lists = readDocumentDrafts(repoDir);
-  const problems = [...components.problems.map((problem) => `components/${problem}`), ...lists.problems];
+  const lead = readListDrafts(repoDir);
+  const problems = [...components.problems.map((problem) => `components/${problem}`), ...lists.problems, ...lead.problems];
   if (problems.length) throw new Error(`docs/unreleased: ${problems.join('; ')}`);
   const pages = (dir, file) => ({ from: join(DRAFTS_ROOT, dir, file), to: join('docs', dir, file) });
   return {
@@ -125,16 +172,18 @@ export function draftFiles(repoDir) {
       ...lists.extra.map(({ dir, file }) => pages(dir, file)),
     ],
     entryFiles: components.drafts.filter(({ entry }) => entry).map(({ id }) => join(DRAFTS_DIR, `${id}.json`)),
+    lists: lead.lists,
   };
 }
 
 /** Writes the drafts of `repoDir` into `targetDir`, which holds components.json and docs/. Returns the keys of the pages, as check:page takes them. */
 export function stageDrafts(repoDir, targetDir) {
-  const { keys, entries, files } = draftFiles(repoDir);
+  const { keys, entries, files, lists } = draftFiles(repoDir);
   for (const { from, to } of files) {
     mkdirSync(join(targetDir, to, '..'), { recursive: true });
     writeFileSync(join(targetDir, to), readFileSync(join(repoDir, from)));
   }
   if (entries.length) writeFileSync(join(targetDir, 'components.json'), `${JSON.stringify(mergeCatalog(readCatalog(targetDir), entries), null, 2)}\n`);
+  for (const list of lists) writeFileSync(join(targetDir, list.to), `${JSON.stringify(mergeList(readJson(join(targetDir, list.to)), list), null, 2)}\n`);
   return keys;
 }

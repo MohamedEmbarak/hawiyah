@@ -18,7 +18,7 @@ import { HwTexts } from './text';
     @if (label) {<legend class="hw-label" [class.hw-sr-only]="labelHidden">{{ label }}@if (required) {<span class="hw-required-marker" aria-hidden="true"> *</span>}</legend>}
     <div class="hw-date-fields-inputs">@for (part of partNames; track part) {<label class="hw-date-fields-part" [attr.data-part]="part">
       @if (partLabel(part); as text) {<span class="hw-label">{{ text }}</span>}
-      <input class="hw-input" type="text" inputmode="numeric" [id]="controlId + '-' + part" [attr.form]="form" [readOnly]="readOnly" [attr.autocomplete]="partAutocomplete(part)" [attr.aria-required]="required || null" [attr.aria-invalid]="reported && shown.part === part || null" [value]="shown.parts[part]"
+      <input class="hw-input" type="text" inputmode="numeric" [id]="controlId + '-' + part" [attr.form]="form" [readOnly]="readOnly" [attr.autocomplete]="partAutocomplete(part)" [attr.aria-required]="required || null" [attr.aria-invalid]="(reported ? shown.part === part : submissionInvalid) || null" [value]="shown.parts[part]"
         (input)="type(part, $any($event.target))" (compositionstart)="composing = true" (compositionend)="composing = false; type(part, $any($event.target))">
     </label>}</div>
     @if (name) {<input type="hidden" [name]="name" [attr.form]="form" [value]="shown.value">}
@@ -117,11 +117,12 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
     if (this.draft && (changes['calendar'] || changes['min'] || changes['max'])) queueMicrotask(() => this.follow());
     this.validatorChanged();
   }
-  ngAfterViewChecked(): void { this.settle(); }
-  protected override settle(): void {
+  // The rules only: the base class ends a failed submission after the render, and asks for the render that shows it.
+  ngAfterViewChecked(): void { this.constrain(); }
+  protected override settle(): void { this.constrain(); super.settle(); }
+  private constrain(): void {
     const { part } = this.state;
     for (const name of DATE_FIELD_PARTS) setConstraintValidity(this.input(name), part === name, part === name ? this.message : '');
-    super.settle();
   }
   override writeValue(value: string | null): void { this.draft = undefined; this.committed = ''; super.writeValue(value); }
   protected override afterReset(): void { this.draft = undefined; this.committed = ''; this.validatorChanged(); }

@@ -91,7 +91,8 @@ for (const adapter of ADAPTERS) {
       await page.keyboard.press('ControlOrMeta+V');
       await expect(input, JSON.stringify(text)).toHaveValue(expected);
     }
-    await page.keyboard.press('Shift+Tab');
+    // Not Shift+Tab, which leaves the page here: Firefox then keeps the input as the active element.
+    await page.mouse.click(2, 2);
     await expect(message(page, adapter, 'birth')).toHaveText('أدخل تاريخًا صحيحًا من 1900-01-01 إلى 2026-12-31.');
     await expect(part(page, adapter, 'birth', 'day')).toHaveAttribute('aria-invalid', 'true');
   });
@@ -123,11 +124,10 @@ for (const adapter of ADAPTERS) {
   });
 
   test(`[df-window] ${adapter}: a look at another window leaves an unfinished date alone`, async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'Only the DevTools protocol of Chromium can take the focus from a window.');
     await openCase(page, 'date-fields', { adapters: [adapter] });
     await part(page, adapter, 'travel', 'day').click();
     await page.keyboard.type('12');
-    const other = await openOtherWindow(page);
+    const other = await openOtherWindow(page, browserName);
     await expect(message(page, adapter, 'travel')).toHaveCount(0);
     await other.back();
     await expect(part(page, adapter, 'travel', 'day')).toBeFocused();
@@ -184,7 +184,7 @@ for (const adapter of ADAPTERS) {
   test(`[df-autofill] ${adapter}: the inputs carry the three birthday tokens and take texts that are written without focus`, async ({ page }) => {
     await openCase(page, 'date-fields', { adapters: [adapter] });
     const tokens = section(page, adapter).locator('.hw-input[autocomplete]');
-    expect(await tokens.evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).autocomplete))).toEqual(['bday-day', 'bday-month', 'bday-year']);
+    expect(await tokens.evaluateAll((inputs) => inputs.map((input) => input.getAttribute('autocomplete')))).toEqual(['bday-day', 'bday-month', 'bday-year']);
     // As a browser fills: past the value that React keeps on the element, one input after the other, without focus.
     await tokens.evaluateAll((inputs) => inputs.forEach((input, index) => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, ['05', '03', '1990'][index]);

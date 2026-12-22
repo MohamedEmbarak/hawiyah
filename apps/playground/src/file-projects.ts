@@ -189,7 +189,7 @@ window.addEventListener('pagehide', () => { listeners.abort(); selectedList.dest
     const jsx = typed ? 'tsx' : 'jsx';
     const html = `import { useState } from 'react';
 import { Button, FileUploadList, ${component} } from '@hawiyah/react';
-${typed ? "import type { FileUploadItem } from '@hawiyah/core';" : ''}
+${typed ? "import type { FileUploadItem } from '@hawiyah/react';" : ''}
 
 ${formDataHelper}
 
@@ -220,7 +220,7 @@ export default function App() {
     const html = `<script setup${typed ? ' lang="ts"' : ''}>
 import { ref, computed } from 'vue';
 import { Button, FileUploadList, ${component} } from '@hawiyah/vue';
-${typed ? "import type { FileUploadItem } from '@hawiyah/core';" : ''}
+${typed ? "import type { FileUploadItem } from '@hawiyah/vue';" : ''}
 const transfers = ref${typed ? '<FileUploadItem[]>' : ''}(${statusItems});
 function removeTransfer(id${typed ? ': string' : ''}) { transfers.value = transfers.value.filter(item => item.id !== id); }
 function retryTransfer(id${typed ? ': string' : ''}) { transfers.value = transfers.value.map(item => item.id === id ? {...item, status: 'uploading', message: undefined} : item); }
@@ -259,7 +259,7 @@ function reset() {
 
   const html = `import { Component } from '@angular/core';
 import { HwButtonDirective, HwFileUploadListComponent, Hw${component}Component } from '@hawiyah/angular';
-import type { FileUploadItem } from '@hawiyah/core';
+import type { HwFileUploadItem } from '@hawiyah/angular';
 
 ${formDataHelper}
 
@@ -276,7 +276,7 @@ ${formDataHelper}
     removeLabel="${statusText.remove}" [getRemoveLabel]="removeName" (removed)="removeTransfer($event)" retryLabel="${statusText.retry}" [getRetryLabel]="retryName" (retried)="retryTransfer($event)" /></section>\`,
 })
 export class AppComponent {
-  transfers: FileUploadItem[] = ${statusItems};
+  transfers: HwFileUploadItem[] = ${statusItems};
   progressName = ${nameFunction(statusText.uploading)};
   removeName = ${nameFunction(statusText.remove)};
   retryName = ${nameFunction(statusText.retry)};
@@ -284,7 +284,7 @@ export class AppComponent {
   retryTransfer(id: string) { this.transfers = this.transfers.map(item => item.id === id ? {...item, status: 'uploading', message: undefined} : item); }
   files: ${drop ? '' : 'readonly '}File[] = [];
   removeSelectedFile = removeSelectedFile;
-  get selectedItems(): FileUploadItem[] { return this.files.map((file, index) => ({id: String(index), name: file.name, status: 'selected'})); }
+  get selectedItems(): HwFileUploadItem[] { return this.files.map((file, index) => ({id: String(index), name: file.name, status: 'selected'})); }
   disabled = false;
   submitted = '—';${drop ? `
   selectionMessage = ${selectedMessage};

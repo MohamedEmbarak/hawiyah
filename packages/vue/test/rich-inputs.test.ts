@@ -388,6 +388,14 @@ it('[FOCUS-04][rich-inputs-8] removing a focused chip moves focus to the next, e
   expect(host.querySelectorAll('li')).toHaveLength(0); expect(document.activeElement).toBe(input);
 });
 
+it('[FOCUS-04] a tag that the application takes away later hands focus to the next one, else to the text input', async () => {
+  const tags = ref(['a', 'b']);
+  const host = mount(() => h(TagInput, { ...tagInputText, label: 'Tags', getRemoveLabel: (tag: string) => `Remove ${tag}`, modelValue: tags.value }));
+  const show = async (next: string[]) => { tags.value = next; await nextTick(); }; const remove = (tag: string) => host.querySelector<HTMLButtonElement>(`[aria-label="Remove ${tag}"]`)!;
+  remove('a').focus(); remove('a').click(); await show(['a', 'b']); expect(document.activeElement).toBe(remove('a')); await show(['b']); expect(document.activeElement).toBe(remove('b'));
+  remove('b').click(); await show(['b']); await show([]); expect(document.activeElement).toBe(host.querySelector('.hw-tag-input > input'));
+});
+
 it('[RO-02][rich-inputs-8] read-only TagInput: remove buttons are present and disabled; keys and clicks change nothing', async () => {
   const changed = vi.fn();
   const host = mount(() => h(TagInput, { ...tagInputText, label: 'Tags', readonly: true, defaultValue: ['a'], 'onUpdate:modelValue': changed }));

@@ -165,6 +165,6 @@ export function useFieldControl(props: { id?: string; required?: boolean; 'aria-
     required: props.required ?? field?.required,
     'aria-labelledby': props['aria-labelledby'] ?? (props['aria-label'] ? undefined : field?.labelId),
     'aria-describedby': descriptionIds(props['aria-describedby'], field?.description),
-    'aria-invalid': failed || (props['aria-invalid'] ?? (field?.invalid || undefined)),
+    'aria-invalid': failed || field?.invalid || props['aria-invalid'],
   };
 }

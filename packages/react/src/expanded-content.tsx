@@ -216,7 +216,7 @@ export function Feedback({ label, value, defaultValue = noFeedback, onValueChang
 }
 interface CookieConsentBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> { title: ReactNode; description: ReactNode; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; onConsent?: (choice: ConsentChoice) => void; acceptLabel: string; rejectLabel: string; variant?: 'banner'; /** Level of the title, 1 to 6 (default 2). */ headingLevel?: HeadingLevel }
 /** `policyLabel` is the text of the policy link rendered with `policyHref`; `preferencesLabel` is the text of the button rendered with `onPreferences`. */
-export type CookieConsentProps = CookieConsentBaseProps & ({ policyHref?: undefined; policyLabel?: string } | { policyHref?: string; policyLabel: string }) & ({ onPreferences?: undefined; preferencesLabel?: string } | { onPreferences: () => void; preferencesLabel: string });
+export type CookieConsentProps = CookieConsentBaseProps & ({ policyHref?: undefined; policyLabel?: string } | { policyHref?: string; policyLabel: string }) & ({ onPreferences?: undefined; preferencesLabel?: string } | { onPreferences?: () => void; preferencesLabel: string });
 /** Accept or Reject reports `onConsent(choice)` and closes; nothing is stored. The application places focus after it closes. */
 export function CookieConsent({ title, description, open: openProp, defaultOpen = true, onOpenChange, onConsent, acceptLabel, rejectLabel, policyHref, policyLabel, onPreferences, preferencesLabel, variant, headingLevel, children, className, ...props }: CookieConsentProps) {
   const Heading = headingTag(headingLevel, 2);
@@ -228,19 +228,20 @@ export interface NotificationItem { id: string; title: ReactNode; description?: 
 interface NotificationListBaseProps extends ComponentPropsWithRef<'section'> { items: readonly NotificationItem[]; emptyMessage: ReactNode; unreadLabel: string; /** Level of the list heading, 1 to 6 (default 2); the item titles are one level below it. */ headingLevel?: HeadingLevel }
 /** `label` is the visible heading (or pass aria-label / aria-labelledby). `getMarkReadLabel(item)` is the text of the mark-read button rendered with `onRead`; `getDismissLabel(item)` names the dismiss button rendered with `onDismiss`. */
 export type NotificationListProps = NotificationListBaseProps & FieldName
-  & ({ onRead?: undefined; getMarkReadLabel?: (item: NotificationItem) => string } | { onRead: (id: string) => void; getMarkReadLabel: (item: NotificationItem) => string })
-  & ({ onDismiss?: undefined; getDismissLabel?: (item: NotificationItem) => string } | { onDismiss: (id: string) => void; getDismissLabel: (item: NotificationItem) => string });
+  & ({ onRead?: undefined; getMarkReadLabel?: (item: NotificationItem) => string } | { onRead?: (id: string) => void; getMarkReadLabel: (item: NotificationItem) => string })
+  & ({ onDismiss?: undefined; getDismissLabel?: (item: NotificationItem) => string } | { onDismiss?: (id: string) => void; getDismissLabel: (item: NotificationItem) => string });
 /** After an action, focus moves to the same control of the next item, else the previous one, else the list. */
 export function NotificationList({ items, label, emptyMessage, onRead, getMarkReadLabel, onDismiss, getDismissLabel, unreadLabel, headingLevel, className, ref, ...props }: NotificationListProps) {
   const Heading = headingTag(headingLevel, 2), ItemHeading = headingTag(headingLevel, 2, 1);
   const id = useId(); const named = hasText(props['aria-label']) || hasText(props['aria-labelledby']);
   const heading = named ? (hasText(label) ? label : undefined) : text('NotificationList', 'label', label);
   const copy = { empty: text('NotificationList', 'emptyMessage', emptyMessage), unread: text('NotificationList', 'unreadLabel', unreadLabel), markRead: onRead ? text('NotificationList', 'getMarkReadLabel', getMarkReadLabel, 'onRead is given') : undefined, dismiss: onDismiss ? text('NotificationList', 'getDismissLabel', getDismissLabel, 'onDismiss is given') : undefined };
-  const region = useRef<HTMLElement | null>(null); const pending = useRef<(() => void) | undefined>(undefined); const [request, setRequest] = useState(0);
-  useLayoutEffect(() => { pending.current?.(); pending.current = undefined; }, [request]);
+  const region = useRef<HTMLElement | null>(null); const pending = useRef<(() => void) | undefined>(undefined);
+  // Every render: the application may take the item away only after a confirmation or its server's answer.
+  useLayoutEffect(() => { pending.current?.(); });
   const act = (notify: (id: string) => void, control: string) => (event: React.MouseEvent<HTMLButtonElement>, itemId: string) => {
     if (region.current) pending.current = prepareRemovalFocus(region.current, event.currentTarget, { item: ':scope > ul > li', control, fallback: region.current });
-    try { notify(itemId); } finally { setRequest(value => value + 1); }
+    notify(itemId);
   };
   const read = onRead && act(onRead, '[data-hw-mark-read]'); const dismiss = onDismiss && act(onDismiss, '[data-hw-dismiss]');
   return <section {...props} ref={node => { region.current = node; assignRef(ref, node); }} tabIndex={props.tabIndex ?? (onRead || onDismiss ? -1 : undefined)} className={cx('hw-notification-list', className)} aria-labelledby={props['aria-labelledby'] ?? (heading && !hasText(props['aria-label']) ? `${id}-title` : undefined)}>{heading && <Heading id={`${id}-title`}>{heading}</Heading>}{items.length ? <ul>{items.map(item => { const markRead = !item.read && read ? copy.markRead?.(item) : undefined; return <li key={item.id} data-state={item.read ? 'read' : 'unread'}><ItemHeading>{item.href ? <Link href={item.href}>{item.title}</Link> : item.title}</ItemHeading>{!item.read && copy.unread && <Badge tone="info">{copy.unread}</Badge>}{item.description && <p>{item.description}</p>}{item.dateLabel && <time dateTime={item.dateTime}>{item.dateLabel}</time>}{markRead && <Button variant="ghost" data-hw-mark-read="" onClick={event => read!(event, item.id)}>{markRead}</Button>}{dismiss && <Button variant="ghost" data-hw-dismiss="" aria-label={copy.dismiss?.(item) || undefined} onClick={event => dismiss(event, item.id)}><span className="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true" /></Button>}</li>; })}</ul> : copy.empty && <p>{copy.empty}</p>}</section>;

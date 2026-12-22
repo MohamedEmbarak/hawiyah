@@ -273,7 +273,9 @@ submits the application's value again.
 ## Validation state and messages
 
 `aria-invalid="true"` is on the native control (on the fieldset of a group)
-exactly when one of these holds, and the attribute is absent otherwise:
+exactly when one of these holds, and the attribute is absent otherwise.
+DateFields marks the input to correct for reasons 3 and 4, and its fieldset for
+reasons 1 and 2, which name no input:
 
 1. the application passes a non-empty `error`;
 2. the application passes an explicit `aria-invalid`;
@@ -282,13 +284,23 @@ exactly when one of these holds, and the attribute is absent otherwise:
    the form resets;
 4. the reader committed a non-empty value that violates a constraint the
    component checks itself (DatePicker: malformed, out of range, unsupported or
-   unavailable; PinInput: an incomplete code; FileDropzone: a rejected file).
+   unavailable; DateFields: incomplete, no such date, out of range or
+   unsupported; IdentifierField: not the format; PinInput: an incomplete code;
+   FileDropzone: a rejected file).
+
+An `error`, a failed submission and a violation win over an explicit
+`aria-invalid` of `false`.
 
 Reason 3 holds for every form control, whether or not the component checks a
 constraint itself: a native constraint and a custom validity the application sets
 count alike, the value can become valid through the reader or through the
 application, and a group ends with its last invalid control. Core
-`observeFailedSubmission` is the one observer.
+`observeFailedSubmission` is the shared observer.
+
+A rule the component checks itself blocks the submission through the custom
+validity of its input. While the rule is broken, its message stands in place of
+one the application has set. When the rule holds again, the component withdraws
+its own message only (core `setOwnValidity`).
 
 It is never set because a required control is still empty before a submission,
 and never because a message text is missing. The `invalid` event is not
@@ -519,8 +531,9 @@ A control's own activation never drops keyboard focus to the document body.
   tag, the dismiss button of a notification, the remove button of a file) hands
   focus to the same control of the next item, else of the previous item, else to
   the component's primary control or its focusable container (core
-  `prepareRemovalFocus`), also when the application removes the item later, after
-  a server has answered. A component
+  `prepareRemovalFocus`), also when the application removes the item later: after
+  a server has answered, or after a dialog has asked for confirmation, in which
+  case focus moves once that dialog has closed. A component
   that is itself removed by the application (Alert, CookieConsent) moves no
   focus; the application places it.
 - A popup that closes returns focus to its trigger only when focus was inside

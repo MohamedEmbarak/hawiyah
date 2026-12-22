@@ -36,6 +36,12 @@ it('[nf-empty] holds null while empty or half typed, and reports it once without
   await act(() => { input.dispatchEvent(new Event('input', { bubbles: true })); }); expect(changed).toHaveBeenCalledOnce(); expect(writes).toEqual([]);
   await type(input, '-5'); expect(changed.mock.calls).toEqual([[null], [-5]]); expect(writes).toEqual([]); expect(native_).toHaveBeenCalled();
 });
+it('[nf-empty] an uncontrolled field that was emptied stays empty when it renders again', async () => {
+  const changed = vi.fn(), field = (hint: string) => <NumberField label="Seats" hint={hint} defaultValue={3} max={3} {...labels} onValueChange={changed} />;
+  const { input, button, render } = await mount(field('One')); const more = () => button('increment').getAttribute('aria-disabled'); expect(more()).toBe('true');
+  await type(input, ''); expect(changed.mock.calls).toEqual([[null]]); expect(more()).toBeNull();
+  await render(field('Two')); expect(input.value).toBe(''); expect(changed).toHaveBeenCalledOnce();
+});
 it('[nf-typed] keeps 1.0 while 1.05 is typed', async () => {
   function Host() { const [value, setValue] = useState<number | null>(null); return <NumberField label="Rate" step="any" value={value} onValueChange={setValue} />; }
   const { input } = await mount(<Host />);
@@ -46,6 +52,14 @@ it('[nf-controlled] follows the bound value without a notification, and shows it
   await press('increment'); expect(changed.mock.calls).toEqual([[4]]); expect(input.value).toBe('3');
   await render(<NumberField label="Seats" value={8} onValueChange={changed} {...labels} />); expect(input.value).toBe('8');
   await render(<NumberField label="Seats" value={null} onValueChange={changed} {...labels} />); expect(input.value).toBe(''); expect(changed).toHaveBeenCalledOnce();
+});
+it('[nf-controlled] shows the bound value again after each refused change, typed or stepped', async () => {
+  const changed = vi.fn(); const { input, press, render } = await mount(<NumberField label="Seats" value={3} onValueChange={changed} {...labels} />);
+  for (const [value, text, stepped] of [[3, '3', 4], [null, '', 0]] as const) {
+    await render(<NumberField label="Seats" value={value} onValueChange={changed} {...labels} />); changed.mockClear();
+    await type(input, '5'); expect(input.value).toBe(text); await press('increment'); expect(input.value).toBe(text); await type(input, '7'); expect(input.value).toBe(text);
+    expect(changed.mock.calls).toEqual([[5], [stepped], [7]]);
+  }
 });
 it('[nf-reset] reports the default once and submits the value', async () => {
   const changed = vi.fn(); const { container, input, press } = await mount(<form><NumberField label="Seats" name="seats" defaultValue={2} onValueChange={changed} {...labels} /></form>);
@@ -60,6 +74,14 @@ it('[nf-steps] renders the two named buttons around the input, and only the inpu
   expect([...control.children]).toEqual([button('decrement'), input, button('increment')]);
   expect([button('decrement'), button('increment')].map(item => [item.type, item.getAttribute('aria-label'), item.dataset.variant, item.dataset.size, item.querySelector('[aria-hidden=true]')!.getAttribute('data-icon')])).toEqual([['button', 'One fewer', 'secondary', 'lg', 'minus-sign'], ['button', 'One more', 'secondary', 'lg', 'add-01']]);
   await render(<NumberField label="Seats" size="lg" defaultValue={2} />); expect(container.querySelector('button')).toBeNull(); expect(container.querySelector('.hw-number-field-control')).toBeNull(); expect(warnings()).toEqual([]);
+});
+it('[nf-steps] still follows its form when the buttons appear after the first render', async () => {
+  const changed = vi.fn(), content = (steps: boolean) => <form onSubmit={event => event.preventDefault()}><NumberField label="Seats" required onValueChange={changed} {...(steps ? labels : {})} /></form>;
+  const { container, render } = await mount(content(false)); await render(content(true));
+  const form = container.querySelector('form')!, input = container.querySelector('input')!, submit = () => act(() => form.requestSubmit());
+  await submit(); expect(input.getAttribute('aria-invalid')).toBe('true'); await type(input, '7'); expect(input.hasAttribute('aria-invalid')).toBe(false);
+  await act(async () => { form.reset(); await Promise.resolve(); }); expect(changed.mock.calls).toEqual([[7], [null]]); expect(input.value).toBe('');
+  await submit(); expect(input.getAttribute('aria-invalid')).toBe('true');
 });
 it('[nf-step-change] steps by step, reports each change once and fires the native change', async () => {
   const changed = vi.fn(), native_ = vi.fn(); const { input, press, button } = await mount(<NumberField label="Rate" min={0} step={0.1} defaultValue={0.1} onChange={native_} onValueChange={changed} {...labels} />);

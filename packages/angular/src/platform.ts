@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { afterNextRender, DestroyRef, ElementRef, EventEmitter, inject, PLATFORM_ID } from '@angular/core';
+import { setOwnValidity } from '@hawiyah/core/internal';
 
 /** Call in an injection context. Server rendering stays declarative: measurement, motion,
  * document listeners and choice guards start only in the browser, during hydration. */
@@ -15,15 +16,10 @@ export function observeHost(start: (host: HTMLElement) => { destroy(): void }): 
   inject(DestroyRef).onDestroy(() => observer?.destroy());
 }
 
-/** Constraint validation exists only in browsers; a server DOM has no setCustomValidity. */
-export function setCustomValidity(element: HTMLInputElement | undefined, message: string): void {
-  if (typeof element?.setCustomValidity === 'function') element.setCustomValidity(message);
-}
-
 /** Validation never depends on text: a constraint whose message the application did not
  * supply still blocks submission, with a single space as its custom validity. */
 export function setConstraintValidity(element: HTMLInputElement | undefined, violated: boolean, message: string | null | undefined): void {
-  setCustomValidity(element, violated ? message?.trim() ? message : ' ' : '');
+  setOwnValidity(element, violated ? message?.trim() ? message : ' ' : '');
 }
 
 /** Angular output subscriptions are independent of component inputs. Notify the

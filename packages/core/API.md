@@ -316,9 +316,11 @@ reader types, compared with `normalizeSearch`.
 `prepareRemovalFocus(container, control, {item, control, fallback?})` keeps
 keyboard focus when a control removes its own item (a chip, a tag, a
 notification). Call it at activation, before the item is removed, and call the
-returned function after the render that removed it. It acts once. Calling it after
-earlier renders, while the control is still there and focused, changes nothing, so an
-application may remove the item only after its server has answered.
+returned function after every later render. It acts once, when the item has gone, so an
+application may remove the item only after its server has answered, or after a dialog
+has asked for confirmation. While such a dialog, outside the container, holds focus,
+the function waits until it has closed: a dialog returns focus to the control that
+opened it, and that control has gone.
 
 - `item` is a selector evaluated on `container` for the items; the innermost
   one that contains the control is the item being removed. `control` is a
@@ -480,8 +482,8 @@ import from it. The comment of each function in `src/` is its reference.
   `getComboboxCommitOption`).
 - Text: `requireText`, `hasText`, `formatTextTemplate`, `warnInDevelopment`,
   `checkLabelInName`, `checkDistinctName`, `normalizeHeadingLevel`.
-- Forms: `observeFailedSubmission`, `observeReadonlyChoice`, `setCheckboxGroupValidity`,
-  `rewriteInputText`, `stepNumberInput`, `isNumberStepLimit`, `clampRange`,
+- Forms: `observeFailedSubmission`, `observeReadonlyChoice`, `setOwnValidity`,
+  `setCheckboxGroupValidity`, `rewriteInputText`, `stepNumberInput`, `isNumberStepLimit`, `clampRange`,
   `isFileDrag`, `createFileUploadAnnouncer`, `observeFieldFocus`,
   `bindGroupLabel`, and the parts of DateFields and IdentifierField.
 - Focus and lifecycle: `createCleanup`, `isDisabled`, `restoreFocus`,

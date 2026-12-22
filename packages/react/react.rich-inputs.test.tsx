@@ -503,13 +503,13 @@ it('[SSR-01][STATE-05][SSR-03] server HTML equals the first client render; no in
   await act(async () => root.unmount());
 });
 
-it('[RENAME-02][TEXT-01][TEXT-02][NAME-04] removed and required props are type errors', () => {
+it('[RENAME-02][TEXT-01][TEXT-02][NAME-04][nf-type][field-size][ful-type] removed and required props are type errors', () => {
   // jsdom gives import.meta.url no file scheme; Vitest runs from the repository root.
   const fixture = resolve('packages/react/fixtures/rich-inputs-types.tsx');
   const program = ts.createProgram([fixture], { strict: true, noEmit: true, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], skipLibCheck: true, isolatedModules: true });
   const diagnostics = ts.getPreEmitDiagnostics(program).map(diagnostic => `${diagnostic.file?.fileName.split('/').pop() ?? ''}:${diagnostic.file && diagnostic.start !== undefined ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start).line + 1 : 0} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`);
   expect(diagnostics).toEqual([]);
-  expect(readFileSync(fixture, 'utf8').match(/{\/\* @ts-expect-error/g)).toHaveLength(4);
+  expect(readFileSync(fixture, 'utf8').match(/{\/\* @ts-expect-error/g)).toHaveLength(14);
 }, 60_000);
 
 void (null as unknown as TagInputProps);

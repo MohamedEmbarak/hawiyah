@@ -15,7 +15,7 @@ export { ServiceCard, ServiceDetails, PortalHeader, PortalFooter, Feedback, Cook
 export type { PortalNavLink, PortalNavItem, PortalFooterLink, PortalFooterGroup, FeedbackValue, ConsentChoice, NotificationItem } from './patterns.js';
 export { Container, Stack, Inline, Grid, Columns, Sidebar, Center, Spacer, AspectRatio, Section, AppShell, PageHeader } from './layout.js';
 export { SecondaryNav, PortalLayout } from './portal.js';
-export type { LayoutProps, Responsive, HeadingLevel } from '@hawiyah/core';
+export type { CalendarSystem, Direction, FileUploadItem, HeadingLevel, LayoutProps, Option, Orientation, Responsive } from '@hawiyah/core';
 
 export type { SecondaryNavItem, PortalLayoutHeaderProps, PortalLayoutFooterProps } from './portal.js';
 export { MobileTopBar } from './mobile-top-bar.js';
