@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 // Package test host: renders the built workspace packages (dist) with the four
 // adapters on one page for tests/host. It is not the public guide.
-const port = Number(process.env.HAWIYAH_HOST_PORT || 4190);
+const port = Number(process.env.HAWIYAH_HOST_PORT || 4195);
 
 // The suite opens a built page: live reload and the discovery of dependencies
 // would load it again while a test runs. React and the packages keep their

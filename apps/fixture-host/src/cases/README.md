@@ -72,7 +72,7 @@ pnpm build:packages
 pnpm test:host -- --output <directory outside the repository>
 ```
 
-`HAWIYAH_HOST_PORT` changes the port (4190 by default), `HAWIYAH_CHROMIUM`
+`HAWIYAH_HOST_PORT` changes the port (4195 by default), `HAWIYAH_CHROMIUM`
 names a Chromium executable, and `HAWIYAH_HOST_BROWSERS` names the browsers to
 run in, for example `firefox,webkit` (`chromium` by default). CI runs all three. In CI the results are written to
 `test-results/host`.

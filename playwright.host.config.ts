@@ -3,7 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 // Package browser tests on the fixture host (apps/fixture-host), which renders
 // the built workspace packages with the four adapters on one page. Run
 // `pnpm build:packages` first; each run builds the page of the host anew. Locally, pass --output outside the repository.
-const port = Number(process.env.HAWIYAH_HOST_PORT || 4190);
+// Not 4190: browsers that follow the port list of the Fetch standard, such as Firefox, refuse to open it.
+const port = Number(process.env.HAWIYAH_HOST_PORT || 4195);
 // `pnpm test:host -- --output <dir>` hands the option to Playwright after a
 // literal `--`, where Playwright does not read it; honour it here.
 const outputFlag = process.argv.lastIndexOf('--output');
