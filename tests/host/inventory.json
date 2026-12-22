@@ -80,16 +80,16 @@
       "target": "guide/tests/e2e (editor runtime of work package 4c.1) and guide/tests/e2e/frames"
     },
     {
-      "file": "tests/browser/core-values.spec.ts",
-      "disposition": "retire",
-      "reason": "Authored pages with the shared helpers of @hawiyah/core/internal; no old-guide route. The cases stand in tests/browser/core-values.ts, and the host suite runs them in the three engines.",
-      "target": "tests/host/core-values.spec.ts"
-    },
-    {
       "file": "tests/browser/custom-date-input.spec.ts",
       "disposition": "port",
       "reason": "Custom date popup and ISO submission, exercised in the old-guide input lab (#inputs).",
       "target": "fixture-host cases in tests/host (milestone 5)"
+    },
+    {
+      "file": "tests/browser/core-values.spec.ts",
+      "disposition": "retire",
+      "reason": "Authored pages with the shared helpers of @hawiyah/core/internal; no old-guide route. The cases stand in tests/browser/core-values.ts, and the host suite runs them in the three engines.",
+      "target": "tests/host/core-values.spec.ts"
     },
     {
       "file": "tests/browser/dga-templates.spec.ts",

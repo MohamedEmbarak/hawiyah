@@ -44,7 +44,7 @@ export type { FragmentLink, FragmentLinkOptions } from './fragment-link.js';
 export { isLinkNavigationHandled } from './link-navigation.js';
 export { getNavigationItemKind, isNavigationGroupOpen, getNavigationCurrentId, revealNavigationCurrent } from './navigation-list.js';
 export type { NavigationItemKind } from './navigation-list.js';
-export type { NavigationEntry } from './navigation-list.js';
+export type { NavigationEntry } from './navigation-entry.js';
 export { getSearchSuggestions, requestSearchDialogClose } from './search-suggestions.js';
 export type { SearchSuggestionMatch, SearchSuggestionSegment } from './search-suggestions.js';
 export { getPortalBranchSummary } from './portal-branch.js';

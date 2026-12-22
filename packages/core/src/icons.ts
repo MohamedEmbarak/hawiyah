@@ -1,26 +1,43 @@
-/**
- * The name of an icon, as `data-icon` takes it. The editor offers the packaged ones; any other text is accepted too, for an
- * icon that the application adds with a rule of its own for `--hw-icon-image`. A test compares the names with the stylesheet.
- */
-export type IconName =
-  | 'add-01' | 'alert-02' | 'arrow-data-transfer-vertical' | 'arrow-down-01' | 'arrow-down-02' | 'arrow-left-01'
-  | 'arrow-left-02' | 'arrow-right-01' | 'arrow-right-02' | 'arrow-up-01' | 'arrow-up-02' | 'arrow-up-right-01'
-  | 'book-open-01' | 'briefcase-01' | 'building-03' | 'calendar-03' | 'cancel-01' | 'cancel-circle'
-  | 'certificate-01' | 'checkmark-circle-02' | 'clock-01' | 'code' | 'copy-01' | 'download-01' | 'exclamation-mark'
-  | 'file-01' | 'filter-horizontal' | 'folder-01' | 'github' | 'globe-02' | 'grid-view' | 'home-01'
-  | 'information-circle' | 'layers-01' | 'left-to-right-list-bullet' | 'link-04' | 'link-square-02' | 'location-01'
-  | 'lock-password' | 'menu-01' | 'message-01' | 'minus-sign' | 'minus-sign-circle' | 'moon-02' | 'paint-board'
-  | 'play' | 'reload' | 'right-to-left-list-bullet' | 'saudi-riyal' | 'search-01' | 'shield-01' | 'sorting-05'
-  | 'source-code' | 'sparkles' | 'star' | 'sun-03' | 'thumbs-down' | 'thumbs-up' | 'tick-02' | 'translate'
-  | 'upload-01' | 'view' | 'view-off-slash'
-  | (string & {});
+// What the icon of every adapter shares: its name, its direction and the development check of its artwork.
+import { directionalIcons } from './icon-names.js';
+import type { PackagedIconName } from './icon-names.js';
+import { development, warnInDevelopment } from './text.js';
 
-/** The packaged icon of each tone, the same in every component that shows what kind of message it is. The icon is decoration
- * beside a text that says so in words. */
-export const toneIcons = {
-  info: 'information-circle',
-  success: 'checkmark-circle-02',
-  warning: 'alert-02',
-  danger: 'cancel-circle',
-  neutral: 'minus-sign-circle',
-} as const satisfies Readonly<Record<string, IconName>>;
+/** The name of an icon, as `data-icon` takes it. An editor offers the packaged names. Any other text is accepted for an
+ * icon of the application: a class or an attribute rule that sets `--hw-icon-image`. */
+export type IconName = PackagedIconName | (string & {});
+
+/** Whether an icon turns with the direction of the page. Without the word of the application the arrows do that point to
+ * the left, to the right or out of the page. */
+export function isDirectionalIcon(name: string, directional?: boolean): boolean {
+  return directional ?? directionalIcons.includes(name);
+}
+
+/** The names that were looked at, for each page: a page shows many icons with few names. */
+const looked = new WeakMap<Document, Set<string>>();
+/** How long a stylesheet may still be on its way after the page has loaded, as in a development server. */
+const STYLES_DELAY = 1000;
+
+/** Development only: says once that an icon has no artwork, or that the page has no stylesheet for icons. An adapter
+ * calls it after mounting and after each change of the name. */
+export function checkIcon(component: string, icon: Element | null | undefined): void {
+  const page = icon?.ownerDocument, view = page?.defaultView;
+  if (!icon?.isConnected || !page || !view || !development()) return;
+  const name = icon.getAttribute('data-icon') ?? '', names = looked.get(page) ?? new Set<string>();
+  looked.set(page, names);
+  // A page without a width is not laid out, as in a unit test, and says nothing about the styles of the application.
+  if (names.has(name) || !page.documentElement.clientWidth) return;
+  names.add(name);
+  const style = view.getComputedStyle(icon), drawn = () => Boolean(style.getPropertyValue('--hw-icon-image').trim());
+  if (drawn()) return;
+  const look = () => view.setTimeout(() => {
+    names.delete(name);
+    // An icon that is gone, or has another name by now, says nothing about this one.
+    if (!icon.isConnected || icon.getAttribute('data-icon') !== name || drawn()) return;
+    // Every rule for .hw-icon writes this value, and nothing else on a page is likely to.
+    if ((style.getPropertyValue('mask-repeat') || style.getPropertyValue('-webkit-mask-repeat')).includes('no-repeat'))
+      warnInDevelopment(`icon\u0000${name}`, `Hawiyah: ${component} has no artwork for "${name}". Use a packaged name, which the type IconName lists, or set --hw-icon-image for this name in a CSS rule of the application.`);
+    else warnInDevelopment('icon styles', `Hawiyah: ${component} finds no styles for icons on this page, so none is drawn. Import @hawiyah/styles/styles.css once in the application.`);
+  }, STYLES_DELAY);
+  if (page.readyState === 'complete') look(); else view.addEventListener('load', look, { once: true });
+}

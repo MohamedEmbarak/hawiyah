@@ -368,16 +368,9 @@ error list of the application's own.
   of the current answer, in list order, emptied when the answer changes.
 - `ConsentChoice` is `'accepted' | 'rejected'`, the payload of the consent
   action of CookieConsent.
-- `HeadingLevel` is `1 | 2 | 3 | 4 | 5 | 6`, the type of `headingLevel` in every adapter.
-  `HeadingLevelOption` adds `false` for a title that need not be a heading.
 - `ContentMount` is `'all' | 'visited' | 'active'`: when the content of a panel is
   rendered. `all`: from the start. `visited`: when it is shown for the first time,
   after which it stays. `active`: only while it is shown, so its local state is lost.
-- `IconName` is the name of an icon as `data-icon` takes it. An editor offers the
-  packaged names, and every other text is accepted for an icon of the application.
-  `toneIcons` is the packaged icon of each tone: `info`, `success`, `warning`,
-  `danger` and `neutral`.
-- `TypeScale` names the 14 sizes of the class `hw-type`, from `display-2xl` to `body-xs`.
 - `FieldValidationIssue` is what is wrong with a value, by the name the browser gives
   it: `valueMissing`, `typeMismatch`, `patternMismatch`, `tooLong`, `tooShort`,
   `rangeUnderflow`, `rangeOverflow`, `stepMismatch` or `badInput`.
@@ -385,6 +378,11 @@ error list of the application's own.
   icon?, description?, badge?, badgeLabel?, lang?}`, one link of a header, a footer or
   another navigation; `NavigationLinkGroup` is `{label?, links}`. The table of a
   component says which fields it shows.
+- `TypeScale` names the 14 sizes of the class `hw-type`, from `display-2xl` to `body-xs`.
+- `toneIcons` is the packaged icon of each tone, as an `IconName`: `info`, `success`,
+  `warning`, `danger` and `neutral`.
+- `HeadingLevelOption` is a `HeadingLevel`, or `false` for a title that need not be a heading.
+- `HeadingLevel` is `1 | 2 | 3 | 4 | 5 | 6`, the type of `headingLevel` in every adapter.
 
 ## Content navigation
 
@@ -514,8 +512,8 @@ import from it. The comment of each function in `src/` is its reference.
   options are skipped) and `getPageEnabledIndex`, whose last argument `isReachable` can
   let disabled options in, `getListboxPageSize`,
   `toggleOption` (list order, exclusive options, values that are not loaded),
-  `getSelectAllState`, `toggleAllOptions`,
-  `createTypeahead`, `isTypeaheadKey`, and the combobox state
+  `getSelectAllState`, `toggleAllOptions`, `createRovingFocus` (one tab stop for a
+  toolbar), `isRemoveKey`, `createTypeahead`, `isTypeaheadKey`, and the combobox state
   (`createComboboxState`, `transitionCombobox`, `getComboboxOptions`,
   `getComboboxCommitOption`).
 - Text: `requireText`, `hasText`, `formatTextTemplate`, `warnInDevelopment`,
@@ -531,7 +529,6 @@ import from it. The comment of each function in `src/` is its reference.
   `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
   `getErrorTarget` and the focus helpers of SummaryList and FilterPanel
   (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it).
-  `createRovingFocus` (one tab stop for a toolbar), `isRemoveKey`.
 - Layout: `keepPanelInView`, `observeTabOverflow`, `getTabOverflowIndices`,
   `createAccordionMotion`, `revealNavigationCurrent`.
 - Links and lists of links: `bindFragmentLink`, `getFragmentHref`, `getFragmentId`,

@@ -25,7 +25,7 @@ it('[SHARED-TYPE-01] the shared types accept and refuse what fixtures/shared-typ
   expect(diagnostics).toEqual([]);
 }, 60_000);
 
-it('[SHARED-TYPE-02] IconName names every icon of the stylesheet and no other: a new icon is added in packages/core/src/icons.ts', () => {
+it('[SHARED-TYPE-02] IconName names every icon of the stylesheet and no other', () => {
   const ruled = [...new Set([...styles('styles.css').matchAll(/\[data-icon=['"]([^'"]+)['"]\]\s*\{\s*--hw-icon-image/g)].map(match => match[1]!))].sort();
   expect(names('icons.ts', 'IconName')).toEqual(ruled);
   const { icons } = JSON.parse(styles('assets/icons/provenance.json')) as { icons: { name: string }[] };
