@@ -1,6 +1,6 @@
 import { defineComponent, h, mergeProps, onUpdated, useId } from 'vue';
 import type { PropType } from 'vue';
-import { checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core';
+import { checkDistinctName, checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core';
 import type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
 import { listener, listens, needText, textOf } from './shared.js';
 
@@ -15,7 +15,7 @@ export const SummaryList = defineComponent({
     items: { type: Array as PropType<readonly SummaryListItem[]>, required: true },
     /** Text in place of an answer that has no value. */
     missingMessage: { type: String, required: true },
-    /** The full accessible name of an action; it contains the visible label. Required when an item has actions. */
+    /** The full accessible name of an action; it contains the visible label and names the row. Required when an item has actions. */
     getActionLabel: Function as PropType<(action: SummaryListAction, item: SummaryListItem) => string>,
     // An action without href is a button that is rendered only while @action is bound. When the application removes the row in response,
     // focus moves to the same action of the next row, else of the previous one, else to the list.
@@ -24,12 +24,13 @@ export const SummaryList = defineComponent({
   setup(props, { attrs, slots, emit }) {
     let restoreFocus: (() => void) | undefined;
     onUpdated(() => restoreFocus?.());
+    const names = new Map<string, unknown>();
     const actionName = (action: SummaryListAction, item: SummaryListItem) => {
       const name = textOf('SummaryList', 'getActionLabel', props.getActionLabel, [action, item], 'an item has actions');
-      if (name) checkLabelInName('SummaryList', 'getActionLabel', action.label, name);
+      if (name) { checkLabelInName('SummaryList', 'getActionLabel', action.label, name); checkDistinctName('SummaryList', 'getActionLabel', names, item.id, name); }
       return name;
     };
-    return () => h('dl', mergeProps(attrs, { class: 'hw-summary-list', tabindex: attrs.tabindex ?? (listens(props.onAction) ? -1 : undefined) }), props.items.map((item, index) => {
+    return () => (names.clear(), h('dl', mergeProps(attrs, { class: 'hw-summary-list', tabindex: attrs.tabindex ?? (listens(props.onAction) ? -1 : undefined) }), props.items.map((item, index) => {
       const actions = getSummaryListActions(item.actions, listens(props.onAction));
       return h('div', { key: item.id, class: 'hw-summary-row' }, [
         h('dt', { class: 'hw-summary-term' }, item.term),
@@ -40,7 +41,7 @@ export const SummaryList = defineComponent({
           ? h('a', { key: action.value, class: 'hw-link', href: action.href, 'aria-label': actionName(action, item) }, action.label)
           : h('button', { key: action.value, type: 'button', class: 'hw-button', 'data-variant': 'link', 'data-hw-action': action.value, 'aria-label': actionName(action, item), onClick: (event: MouseEvent) => { restoreFocus = prepareSummaryListFocus(event.currentTarget as HTMLElement); emit('action', { item: item.id, action: action.value }); } }, action.label))),
       ]);
-    }));
+    })));
   },
 });
 

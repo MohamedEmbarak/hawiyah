@@ -54,11 +54,11 @@ it('[sp-name] names written in the markup are kept', () => {
   const progress = createStepProgress(root); expect(root.querySelector('[aria-label]')).toBeNull(); expect(warn).not.toHaveBeenCalled(); progress.destroy();
 });
 
-it('[sp-missing-text] a missing text renders nothing in its place and warns once', () => {
+it('[sp-missing-text] a missing text renders nothing in its place and warns once, under the name of this component and not of the Stepper inside it', () => {
   const root = setup(authored('')); const progress = createStepProgress(root, { current: 'documents' }); progress.setCurrent('review');
   expect(root.querySelector('[aria-label], .hw-sr-only, p')).toBeNull(); expect(radial(root)).toEqual(['75%', '3/4', 'Review']);
-  const own = warn.mock.calls.map(([message]: unknown[]) => String(message)).filter((message: string) => message.startsWith('Hawiyah: StepProgress '));
-  expect(own.map((message: string) => /requires "(\w+)"/.exec(message)![1]).sort()).toEqual(['completeLabel', 'getProgressLabel', 'label', 'upcomingLabel']); progress.destroy();
+  const reported = warn.mock.calls.map(([message]: unknown[]) => String(message)).filter((message: string) => message.startsWith('Hawiyah:'));
+  expect(reported.map((message: string) => /^Hawiyah: (\w+ requires "\w+")/.exec(message)?.[1]).sort()).toEqual(['completeLabel', 'getProgressLabel', 'label', 'upcomingLabel'].map(name => `StepProgress requires "${name}"`)); progress.destroy();
 });
 
 it('[sp-cleanup] [sp-rtl] enhance() fills the Arabic server markup, and cleanup restores it so that it can be enhanced again', () => {

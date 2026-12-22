@@ -1,9 +1,9 @@
-import { defineComponent, h, mergeProps } from 'vue';
+import { defineComponent, h, mergeProps, provide } from 'vue';
 import type { PropType } from 'vue';
 import { getStepProgressState } from '@hawiyah/core';
 import { Stepper } from './display.js';
 import type { StepItem } from './display.js';
-import { needText, optionalText, rootLabel, textOf, withoutName } from './shared.js';
+import { needText, optionalText, rootLabel, stepperOwner, textOf, withoutName } from './shared.js';
 
 /** Where the reader is in a sequence of steps: the Stepper list, or a ring with the current and the next step. It moves nothing by itself. */
 export const StepProgress = defineComponent({
@@ -29,6 +29,7 @@ export const StepProgress = defineComponent({
     tone: { type: String as PropType<'primary' | 'neutral'>, default: 'primary' },
   },
   setup(props, { attrs }) {
+    provide(stepperOwner, 'StepProgress');
     return () => {
       const naming = { 'aria-label': rootLabel('StepProgress', props.label, attrs), 'aria-labelledby': attrs['aria-labelledby'] as string | undefined };
       // The empty string keeps a missing text a text for the inner Stepper, which renders nothing for it either.

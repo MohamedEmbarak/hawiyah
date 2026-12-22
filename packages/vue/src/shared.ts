@@ -54,6 +54,8 @@ export type RenderContent = VNodeChild;
 // Hawiyah ships no built-in strings: every text below comes from the application.
 /** Required text: the value when it is usable, otherwise undefined after a one-time development warning. */
 export function needText<T>(component: string, name: string, value: T, when?: string): T | undefined { return requireText(component, name, value, when) ? value : undefined; }
+/** The component that reports a text missing from Stepper: StepProgress, when it renders the Stepper, so that the application reads one report under the name it uses. */
+export const stepperOwner: InjectionKey<string> = Symbol('hawiyah-stepper-owner');
 /** Optional text: the value when it is usable, otherwise undefined, with no warning. */
 export function optionalText<T>(value: T): T | undefined { return hasText(value) ? value : undefined; }
 /** Required templated text: calls the application's function with the documented arguments; nothing when the function or its result is missing. */

@@ -20,7 +20,10 @@ export interface StepperController {
 }
 
 /** Updates existing semantic list items; does not add navigation or replace content. */
-export function createStepper(element: HTMLOListElement, options: StepperOptions = {}): StepperController {
+export function createStepper(element: HTMLOListElement, options: StepperOptions = {}): StepperController { return bindStepper(element, options, 'Stepper'); }
+
+/** createStepper for a component that holds a Stepper: `owner` is the name under which a missing text is reported, once. Not exported from the package. */
+export function bindStepper(element: HTMLOListElement, options: StepperOptions, owner: string): StepperController {
   const saved = new Map<HTMLElement, Map<string, string | null>>();
   let destroyed = false;
   const steps = () => Array.from(element.children).filter((child): child is HTMLLIElement => child.tagName === 'LI' && child.classList.contains('hw-step'));
@@ -37,7 +40,7 @@ export function createStepper(element: HTMLOListElement, options: StepperOptions
     const items = steps();
     activeIndex = Number.isInteger(activeIndex) && activeIndex >= -1 && activeIndex <= items.length ? activeIndex : -1;
     element.dataset.activeIndex = String(activeIndex);
-    nameRoot(element, 'Stepper', text(element, 'label', options.label));
+    nameRoot(element, owner, text(element, 'label', options.label));
     items.forEach((step, index) => {
       remember(step, ['data-state', 'aria-current']);
       const explicit = step.dataset.status;
@@ -47,7 +50,7 @@ export function createStepper(element: HTMLOListElement, options: StepperOptions
       else step.removeAttribute('aria-current');
       const name = state === 'complete' ? 'completeLabel' : state === 'upcoming' ? 'upcomingLabel' : undefined;
       const value = name && text(element, name, options[name]);
-      const wanted = name && requireText('Stepper', name, value) ? value as string : undefined;
+      const wanted = name && requireText(owner, name, value) ? value as string : undefined;
       let status = step.querySelector<HTMLElement>(':scope > [data-hw-step-status]');
       if (status && !createdStatus.has(status)) {
         if (!authoredStatus.has(status)) authoredStatus.set(status, status.textContent);

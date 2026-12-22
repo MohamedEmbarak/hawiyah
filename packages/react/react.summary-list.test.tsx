@@ -89,6 +89,14 @@ it('[sl-label-in-name] a full name without the visible label is reported once an
   expect(container.querySelector('a')!.getAttribute('aria-label')).toBe('Edit'); expect(warnings('getActionLabel')).toHaveLength(1); expect(warnings('getActionLabel')[0]).toContain('does not contain the visible label');
 });
 
+it('[sl-distinct-name] one name for the actions of two rows is reported once; a name that moved to another row is not', async () => {
+  const [name, phone] = ['Full name', 'Phone'].map(term => ({ id: term, term, value: 'x', actions: [{ value: 'change', label: 'Change', href: '/x' }] })) as [SummaryListItem, SummaryListItem];
+  const { container, render } = await mount(<SummaryList {...texts} items={[name, phone]} />); await render(<SummaryList {...texts} items={[{ ...name, term: 'Phone' }, { ...phone, term: 'Fax' }]} />);
+  expect([...container.querySelectorAll('a')].map(link => link.getAttribute('aria-label'))).toEqual(['Change phone', 'Change fax']); expect(warn).not.toHaveBeenCalled();
+  for (const label of ['Change', 'Change it']) await render(<SummaryList {...texts} items={[name, phone]} getActionLabel={() => label} />);
+  expect(warnings('getActionLabel')).toEqual([expect.stringContaining('gives the name "Change" to actions of more than one row')]);
+});
+
 it('[sl-rtl] Arabic answers keep the given direction and isolate Latin data', async () => {
   const { container } = await mount(<div dir="rtl"><SummaryList missingMessage="غير مدخل" getActionLabel={(action, item) => `${action.label} ${item.term}`} items={[{ id: 'email', term: 'البريد الإلكتروني', value: 'sara@example.org', actions: [{ value: 'change', label: 'تغيير', href: '/email' }] }, { id: 'phone', term: 'الجوال' }]} /></div>);
   expect(container.querySelector('bdi')!.textContent).toBe('sara@example.org'); expect(container.querySelector('a')!.getAttribute('aria-label')).toBe('تغيير البريد الإلكتروني');

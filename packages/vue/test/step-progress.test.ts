@@ -63,11 +63,11 @@ it('[sp-name] an aria-label or aria-labelledby of the application names both vie
   expect(names).toEqual([[null, 'Own', 'Own'], [null, 'heading', 'heading']]); expect(warn).not.toHaveBeenCalled();
 });
 
-it('[sp-missing-text] a missing text renders nothing in its place and warns once', async () => {
+it('[sp-missing-text] a missing text renders nothing in its place and warns once, under the name of this component and not of the Stepper inside it', async () => {
   const current = ref('documents'); const container = mount(() => h(StepProgress as never, { items, current: current.value })); current.value = 'review'; await nextTick();
   expect(container.querySelector('[aria-label], .hw-sr-only, p')).toBeNull(); expect(radial(container)).toEqual(['75%', '3/4', 'Review']);
-  const own = warn.mock.calls.map(([message]: unknown[]) => String(message)).filter((message: string) => message.startsWith('Hawiyah: StepProgress '));
-  expect(own.map((message: string) => /requires "(\w+)"/.exec(message)![1]).sort()).toEqual(['completeLabel', 'getProgressLabel', 'label', 'upcomingLabel']);
+  const reported = warn.mock.calls.map(([message]: unknown[]) => String(message)).filter((message: string) => message.startsWith('Hawiyah:'));
+  expect(reported.map((message: string) => /^Hawiyah: (\w+ requires "\w+")/.exec(message)?.[1]).sort()).toEqual(['completeLabel', 'getProgressLabel', 'label', 'upcomingLabel'].map(name => `StepProgress requires "${name}"`));
 });
 
 it('[sp-rtl] Arabic texts are printed as given and no direction is set', () => {

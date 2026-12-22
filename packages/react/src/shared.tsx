@@ -7,6 +7,8 @@ export const cx = (...classes: (string | undefined | false)[]) => classes.filter
 export function text<T>(component: string, name: string, value: T | null | undefined, when?: string): T | undefined {
   return requireText(component, name, value, when) ? value as T : undefined;
 }
+/** The component that reports a text missing from Stepper: StepProgress, when it renders the Stepper, so that the application reads one report under the name it uses. */
+export const StepperOwner = createContext('Stepper');
 /** A root that needs an accessible name: `label`, or an aria-label / aria-labelledby the application passes. */
 export type RootName = { label: string } | { label?: string; 'aria-label': string } | { label?: string; 'aria-labelledby': string };
 /** A form field that needs a name: its visible `label`, or an aria-label / aria-labelledby on the control. */

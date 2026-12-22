@@ -75,6 +75,17 @@ it('[sl-label-in-name] a written or authored name without the visible label is r
   resetTextWarnings(); warn.mockClear(); root.querySelector('a')!.setAttribute('aria-label', 'Edit name'); createSummaryList(root).destroy(); expect(warnings('does not contain the visible label')).toHaveLength(1);
 });
 
+it('[sl-distinct-name] one name for the actions of two rows is reported once, whether generated or authored; a name that moved to another row is not', () => {
+  const row = (term: string, action = '<a class="hw-link" href="#x">Change</a>') => `<div class="hw-summary-row"><dt class="hw-summary-term">${term}</dt><dd class="hw-summary-value">x</dd><dd class="hw-summary-actions">${action}</dd></div>`;
+  const root = setup(`<dl class="hw-summary-list" data-hw-action-label="{label} {term}">${row('name')}${row('phone')}</dl>`), list = createSummaryList(root), [first, second] = [...root.querySelectorAll('dt')];
+  first!.textContent = 'phone'; second!.textContent = 'fax'; list.refresh(); expect(names(root)).toEqual(['Change phone', 'Change fax']); expect(warn).not.toHaveBeenCalled();
+  second!.textContent = 'phone'; list.refresh(); list.refresh(); list.destroy(); expect(warnings('to actions of more than one row')).toEqual([expect.stringContaining('"getActionLabel" gives the name "Change phone"')]);
+  for (const authored of ['<a href="#x" aria-label="Change it">Change</a>', '<a href="#x">Change<span class="hw-sr-only"> it</span></a>']) {
+    resetTextWarnings(); warn.mockClear(); createSummaryList(setup(`<dl class="hw-summary-list">${row('name', authored)}${row('phone', authored)}</dl>`)).destroy();
+    expect(warnings('gives the name "Change it" to actions of more than one row')).toHaveLength(1);
+  }
+});
+
 it('[sl-cleanup] [sl-rtl] enhance() binds the Arabic list once, and cleanup restores the markup so that it can be enhanced again', () => {
   const root = setup('<dl dir="rtl" class="hw-summary-list" data-hw="summary-list" data-hw-action-label="{label} {term}"><div class="hw-summary-row" data-hw-item="email"><dt class="hw-summary-term">البريد الإلكتروني</dt><dd class="hw-summary-value"><bdi>sara@example.org</bdi></dd><dd class="hw-summary-actions"><button type="button" class="hw-button" data-hw-action="change">تغيير</button></dd></div></dl>');
   const before = root.cloneNode(true); const listener = vi.fn(); root.addEventListener('hw:change', listener);
