@@ -5,6 +5,38 @@ APIs in a minor release; read the notes before upgrading.
 
 ## Unreleased
 
+### New components
+
+Each exists in React, Vue, Angular and vanilla with the same markup. The
+application supplies every text.
+
+- **DateFields** asks for a known date, such as a date of birth, in three inputs
+  for day, month and year, Gregorian or Umm al-Qura, and submits one ISO date. A
+  message names the input to correct.
+- **IdentifierField** takes a number of a known format: `iban` (the Saudi IBAN
+  with its check digits), `national-id`, `residency` and
+  `commercial-registration` (ten digits that start with 1, 2 and 7), or a rule of
+  the application. It accepts pasted separators and Arabic digits, shows long
+  numbers in groups while idle and submits the plain value.
+- **RadioGroup** and **CheckboxGroup** are native groups with a legend, a hint, an
+  error and options that can carry a description. CheckboxGroup can require at
+  least one option. Angular had the radio group already.
+- **ErrorSummary** lists what stopped a form from being sent, takes focus when it
+  appears and leads to each field.
+- **SummaryList** and **SummaryCard** show the answers of a request before it is
+  sent, with a way to change each one.
+- **ConfirmationPanel** closes a request with its reference number, a button that
+  copies it, and what happens next.
+- **StepProgress** shows the Stepper on wide screens and the radial progress of
+  the Platforms Code on narrow ones.
+- **FilterPanel**, **FilterGroup** and **AppliedFilters** hold the filters of a
+  list in one native form: behind a toggle on narrow screens, always visible on
+  wide ones, with the filters in use as removable chips.
+- **ResultsView** holds the heading, the status text, sorting, page size and
+  pagination of a list, and its loading, empty and error states.
+
+### Changes and fixes
+
 - A form no longer submits a date that the Calendar rejects. The hidden input
   of the vanilla, Vue and Angular Calendar is empty while the value is outside
   `min` and `max`, outside the range of the shown calendar or refused by
