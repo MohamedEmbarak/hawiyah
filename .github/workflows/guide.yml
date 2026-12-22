@@ -61,7 +61,7 @@ jobs:
       # guide/build-inputs.json, as the path filters above. packages/, apps/,
       # examples/ and the other root files are absent, so a read of them fails
       # here instead of passing silently.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             /guide/
@@ -81,7 +81,7 @@ jobs:
       # The runner context is not available in the job's env block.
       - name: Set the test output directory
         run: echo "GUIDE_TEST_OUTPUT=$RUNNER_TEMP/guide-e2e" >> "$GITHUB_ENV"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -117,7 +117,7 @@ jobs:
           npx playwright test --project=prod --list --reporter=json > .cache/e2e/list.json
       # Uploaded before the development build and the unit tests rewrite src/generated/.
       - name: Upload the build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: guide-build
           path: |
@@ -135,7 +135,7 @@ jobs:
         run: npm run test:unit
       - name: Upload failure records
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: guide-failure-build
           path: |
@@ -157,7 +157,7 @@ jobs:
       run:
         working-directory: guide
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             /guide/
@@ -174,7 +174,7 @@ jobs:
             if [ -e "../$dir" ]; then echo "guide: ../$dir is present in the sparse checkout"; exit 1; fi
           done
           echo "guide: packages/, apps/ and examples/ are absent"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -184,7 +184,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Download the build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: guide-build
           path: guide
@@ -192,7 +192,7 @@ jobs:
         run: node scripts/equivalence/run.mjs --shard ${{ matrix.shard }}/4 --report .cache/equivalence/shard-${{ matrix.shard }}.json
       - name: Upload the shard report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: guide-equivalence-${{ matrix.shard }}
           path: guide/.cache/equivalence
@@ -212,7 +212,7 @@ jobs:
       run:
         working-directory: guide
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             /guide/
@@ -233,7 +233,7 @@ jobs:
         run: |
           echo "GUIDE_TEST_OUTPUT=$RUNNER_TEMP/guide-e2e" >> "$GITHUB_ENV"
           echo "PLAYWRIGHT_JSON_OUTPUT_FILE=$RUNNER_TEMP/guide-e2e-report/report.json" >> "$GITHUB_ENV"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -243,14 +243,14 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Download the build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: guide-build
           path: guide
       - name: End-to-end tests, shard ${{ matrix.shard }} of 8
         run: npx playwright test --project=prod --shard=${{ matrix.shard }}/8 --reporter=line,json
       - name: Upload the shard report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: guide-e2e-${{ matrix.shard }}
           path: |
@@ -260,7 +260,7 @@ jobs:
           retention-days: 7
       - name: Upload failure records
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: guide-failure-e2e-${{ matrix.shard }}
           path: ${{ runner.temp }}/guide-e2e
@@ -276,7 +276,7 @@ jobs:
       run:
         working-directory: guide
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             /guide/
@@ -302,7 +302,7 @@ jobs:
         run: |
           echo "guide: build $BUILD, equivalence $EQUIVALENCE, e2e $E2E"
           [ "$BUILD" = success ] && [ "$EQUIVALENCE" = success ] && [ "$E2E" = success ]
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -310,18 +310,18 @@ jobs:
       - name: Install the guide's exact lockfile
         run: npm ci
       - name: Download the build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: guide-build
           path: guide
       - name: Download the equivalence reports
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: guide-equivalence-*
           path: ${{ runner.temp }}/equivalence-shards
           merge-multiple: true
       - name: Download the browser test reports
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: guide-e2e-*
           path: ${{ runner.temp }}/e2e-shards

@@ -33,7 +33,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env['CI']),
   retries: 0,
   workers: process.env['CI'] ? 2 : 2,
-  reporter: 'line',
+  // On GitHub each failure is also an annotation, which the page of the run shows without its log.
+  reporter: process.env['GITHUB_ACTIONS'] ? [['line'], ['github']] : 'line',
   timeout: 60_000,
   use: {
     trace: 'off',

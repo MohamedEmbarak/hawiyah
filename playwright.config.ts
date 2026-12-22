@@ -5,7 +5,8 @@ export default defineConfig({
   testDir: "./tests/browser",
   fullyParallel: true,
   retries: 0,
-  reporter: "list",
+  // On GitHub each failure is also an annotation, which the page of the run shows without its log.
+  reporter: process.env.GITHUB_ACTIONS ? [["list"], ["github"]] : "list",
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     screenshot: "only-on-failure",
