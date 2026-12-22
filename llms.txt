@@ -30,7 +30,7 @@ Status: public 0.3 source preview under Apache-2.0. Seven packages support 85 ca
 - [Design principles](docs/design-principles.md): Arabic and English design, semantics, understandable states, and complete journeys.
 - [DGA alignment](docs/alignment.md): verified facts, guidance, design choices, and unresolved evidence.
 - [DGA reference and migration](docs/dga-reference.md): 2026-10-29 supplied snapshot identities, source nodes, light/dark semantic values, template guidance, and migration; export date is not an official release version.
-- [Roadmap](docs/roadmap.md): implementation phases and acceptance gates.
+- [Roadmap](docs/roadmap.md): what 1.0 contains and its release gates.
 - [Validation](docs/validation.md): tested versions, exact passing-check scope, browser setup, and remaining evaluation.
 - [Publication](docs/publication.md): public source, Pages deployment, and the npm release process.
 

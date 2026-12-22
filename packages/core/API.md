@@ -1,9 +1,9 @@
-# Behavior contracts (0.2)
+# Behavior contracts
 
 Frameworks own their rendered trees. Core exports pure utilities and optional DOM
 lifecycle helpers; it does not render components. Vanilla enhances existing markup.
-This is the public 0.2 source preview. Package publication remains disabled;
-build and consume these APIs through the workspace until an npm release is announced.
+Adapters document their own props and events; this page specifies the behavior
+they share. The [versioning policy](../../docs/versioning.md) says what may change.
 
 ## Core
 
