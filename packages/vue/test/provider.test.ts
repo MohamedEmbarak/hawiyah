@@ -197,11 +197,11 @@ it('[vue-provider-locale] gives the language and the calendar to every component
   const early = () => container.querySelector('#early [role="status"]')!.textContent; expect(early()).toBe(english.unsupportedMessage);
   // The day that has the focus keeps it, although the other calendar shows it in another row.
   const day = (system: 'gregory' | 'islamic-umalqura', date = '2026-03-15') => formatCalendarDate(date, { locale: 'ar-SA', calendar: system, dateStyle: 'full' }), focused = () => document.activeElement!.getAttribute('aria-label');
-  const focus = (label: string) => all('.hw-calendar-day').find(button => button.getAttribute('aria-label') === label)!.focus();
+  const focus = (label: string, part = '') => all(`${part} .hw-calendar-day`).find(button => button.getAttribute('aria-label') === label)!.focus();
   focus(day('islamic-umalqura'));
   calendar.value = 'gregory'; await nextTick(); expect(systems()).toEqual(['gregory', 'gregory']); expect(early()).toBe(''); expect(focused()).toBe(day('gregory'));
   // So does a day that is not in the month of the value there: the other calendar shows the month of that day.
-  focus(day('gregory', '2026-03-31')); calendar.value = 'islamic-umalqura'; await nextTick(); expect(focused()).toBe(day('islamic-umalqura', '2026-03-31')); calendar.value = 'gregory'; await nextTick();
+  for (const part of ['.hw-calendar', '.hw-date-picker']) { focus(day('gregory', '2026-03-31'), part); calendar.value = 'islamic-umalqura'; await nextTick(); expect(focused(), part).toBe(day('islamic-umalqura', '2026-03-31')); calendar.value = 'gregory'; await nextTick(); }
   // The reader's own choice stays when the provider changes.
   container.querySelector<HTMLElement>('.hw-calendar-switch input[value="islamic-umalqura"]')!.click(); await nextTick(); expect(systems()).toEqual(['islamic-umalqura', 'gregory']);
   calendar.value = 'islamic-umalqura'; await nextTick(); calendar.value = 'gregory'; await nextTick(); expect(systems()).toEqual(['islamic-umalqura', 'gregory']);

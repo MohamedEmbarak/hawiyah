@@ -222,12 +222,13 @@ it('[vanilla-provider-locale] gives the language and the calendar to every contr
   const day = (system: 'gregory' | 'islamic-umalqura', date = '2026-03-15') => formatCalendarDate(date, { locale: 'ar-SA', calendar: system, dateStyle: 'full' }), focused = () => document.activeElement!.getAttribute('aria-label');
   root.querySelector<HTMLElement>('[data-hw-date="2026-03-15"]')!.focus(); expect(focused()).toBe(day('islamic-umalqura'));
   expect(years()).toEqual(['1447', '2026']); expect(system()).toBe('islamic-umalqura'); expect(texts(root, '[data-hw-range-output]')).toEqual([[1000, 2000].map(value => formatNumber(value, { locale: 'ar-SA' })).join(' to ')]);
-  const second = start(root, give('gregory')); first(); expect(years()).toEqual(['2026', '2026']); expect(system()).toBe('gregory'); expect(early()).toBe(''); expect(focused()).toBe(day('gregory'));
+  let last = start(root, give('gregory')); first(); expect(years()).toEqual(['2026', '2026']); expect(system()).toBe('gregory'); expect(early()).toBe(''); expect(focused()).toBe(day('gregory'));
+  const change = (calendar: 'gregory' | 'islamic-umalqura') => { const next = start(root, give(calendar)); last(); last = next; };
+  // So does a day that is not in the month of the value there: the other calendar shows the month of that day.
+  for (const part of ['.hw-calendar', '.hw-date-picker']) { root.querySelector<HTMLElement>(`${part} [data-hw-date="2026-03-31"]`)!.focus(); change('islamic-umalqura'); expect(focused(), part).toBe(day('islamic-umalqura', '2026-03-31')); change('gregory'); }
   // The reader's own choice stays when the calendar of the page changes.
   root.querySelector<HTMLElement>('.hw-calendar-switch input[value="islamic-umalqura"]')!.click(); expect(system()).toBe('islamic-umalqura');
-  // A day with the focus that is not in the month of the value there keeps it as well: the other calendar shows the month of that day.
-  root.querySelector<HTMLElement>('[data-hw-date="2026-03-31"]')!.focus();
-  const third = start(root, give('islamic-umalqura')); second(); expect(focused()).toBe(day('islamic-umalqura', '2026-03-31')); start(root, give('gregory')); third(); expect(system()).toBe('islamic-umalqura');
+  change('islamic-umalqura'); change('gregory'); expect(system()).toBe('islamic-umalqura');
   expect(warnings()).toEqual([]);
 });
 

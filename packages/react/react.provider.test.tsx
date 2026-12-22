@@ -178,11 +178,11 @@ it('[react-provider-locale] gives the language and the calendar to every compone
   const early = () => container.querySelector('#early [role="status"]')!.textContent; expect(early()).toBe(english.unsupportedMessage);
   // The day that has the focus keeps it, although the other calendar shows it in another row.
   const day = (calendar: 'gregory' | 'islamic-umalqura', date = '2026-03-15') => formatCalendarDate(date, { locale: 'ar-SA', calendar, dateStyle: 'full' }), focused = () => document.activeElement!.getAttribute('aria-label');
-  const focus = (label: string) => act(() => all('.hw-calendar-day').find(button => button.getAttribute('aria-label') === label)!.focus());
+  const focus = (label: string, part = '') => act(() => all(`${part} .hw-calendar-day`).find(button => button.getAttribute('aria-label') === label)!.focus());
   focus(day('islamic-umalqura'));
   await render(page('gregory')); expect(systems()).toEqual(['gregory', 'gregory']); expect(early()).toBe(''); expect(focused()).toBe(day('gregory'));
   // So does a day that is not in the month of the value there: the other calendar shows the month of that day.
-  focus(day('gregory', '2026-03-31')); await render(page('islamic-umalqura')); expect(focused()).toBe(day('islamic-umalqura', '2026-03-31')); await render(page('gregory'));
+  for (const part of ['.hw-calendar', '.hw-date-picker']) { focus(day('gregory', '2026-03-31'), part); await render(page('islamic-umalqura')); expect(focused(), part).toBe(day('islamic-umalqura', '2026-03-31')); await render(page('gregory')); }
   // The reader's own choice stays when the provider changes.
   await click(container.querySelector('.hw-calendar-switch input[value="islamic-umalqura"]')); expect(systems()).toEqual(['islamic-umalqura', 'gregory']);
   await render(page('islamic-umalqura')); await render(page('gregory')); expect(systems()).toEqual(['islamic-umalqura', 'gregory']);
