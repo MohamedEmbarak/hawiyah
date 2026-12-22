@@ -1,8 +1,8 @@
 import { afterEach, expect, it } from 'vitest';
-import { cascade, sheet } from './cascade';
+import { cascade, sheet, sheets } from './cascade';
 
 // The options of a radio group and of a checkbox group, with the rules of the single controls that apply to them too.
-const css = [...sheet('styles.css').matchAll(/@import '\.\/([\w-]+\.css)';/g)].map(match => sheet(match[1]!)).join('\n');
+const css = sheets.map(sheet).join('\n');
 const FORCED = '(forced-colors: active)';
 const TYPES = ['radio', 'checkbox'] as const;
 const option = (type: string, state: string, input: string) => `<label class="hw-choice" data-state="${state}"><input class="hw-${type}" type="${type}" ${input}><span>Label</span><span class="hw-choice-description">Description</span></label>`;
