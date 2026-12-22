@@ -238,18 +238,24 @@ assert.equal(typeof vanilla.enhance,'function');
 assert.ok(tokens.tokens);
 assert.ok(renderToString(React.createElement(react.Button,null,'Continue')).includes('hw-button'));
 assert.ok((await renderVue(createSSRApp({render:()=>h(vue.Button,{},()=> 'Continue')}))).includes('hw-button'));
-for (const name of ['DatePicker','Calendar','Grid','Stack','Menu','TreeView','DataTable','ServiceCard','PortalHeader','PortalLayout','SecondaryNav','MobileTopBar','NavigationDrawer','PasswordField','SearchField','Rating','Stepper','CopyButton','SideNavigation']) {
+for (const name of ['DatePicker','Calendar','Grid','Stack','Menu','TreeView','DataTable','ServiceCard','PortalHeader','PortalLayout','SecondaryNav','MobileTopBar','NavigationDrawer','PasswordField','SearchField','Rating','Stepper','CopyButton','SideNavigation',
+  'SummaryList','SummaryCard','ConfirmationPanel','StepProgress','FilterPanel','FilterGroup','AppliedFilters','ResultsView','DateFields','IdentifierField','RadioGroup','CheckboxGroup','ErrorSummary']) {
   assert.ok(react[name], 'React missing '+name); assert.ok(vue[name], 'Vue missing '+name);
   assert.ok(angular['Hw'+name+'Component'], 'Angular missing '+name);
 }
 assert.equal(typeof vanilla.createCalendar,'function');
 assert.equal(typeof vanilla.createTreeView,'function');
 assert.equal(typeof vanilla.createPortalHeader,'function');
-for (const name of ['createNavigationDrawer','createStepper','createRating','createPasswordField','createSearchField','createCopyButton','createSideNavigation']) assert.equal(typeof vanilla[name],'function');
-for (const name of ['copyText','createCopyFeedback','bindLinkNavigation','isLinkNavigationHandled','getNavigationItemKind','getNavigationGroupEntries','isNavigationGroupOpen','getNavigationCurrentId','revealNavigationCurrent','observeContentNavigation','getDateViolation','observeFormReset','sameValue','prepareRemovalFocus','createTypeahead','isTypeaheadKey','getPortalBranchSummary','evaluateFileSelection']) assert.equal(typeof core[name],'function','core missing '+name);
+for (const name of ['createNavigationDrawer','createStepper','createRating','createPasswordField','createSearchField','createCopyButton','createSideNavigation',
+  'createSummaryList','createStepProgress','createFilterPanel','createAppliedFilters','createResultsView','createDateFields','createIdentifierField','createRadioGroup','createCheckboxGroup','createErrorSummary']) assert.equal(typeof vanilla[name],'function');
+for (const name of ['copyText','createCopyFeedback','bindLinkNavigation','isLinkNavigationHandled','getNavigationItemKind','getNavigationGroupEntries','isNavigationGroupOpen','getNavigationCurrentId','revealNavigationCurrent','observeContentNavigation','getDateViolation','observeFormReset','sameValue','prepareRemovalFocus','createTypeahead','isTypeaheadKey','getPortalBranchSummary','evaluateFileSelection',
+  'getSummaryListActions','prepareSummaryListFocus','checkLabelInName','getStepProgress','getStepProgressState','closeFilterPanel','prepareAppliedFilterFocus','prepareFilterClearFocus',
+  'parseDateFields','getDateFieldParts','resolveIdentifierFormat','normalizeIdentifier','formatIdentifier','getIdentifierViolation','setCheckboxGroupValidity','getErrorTarget','getErrorSummaryEntries','focusErrorTarget']) assert.equal(typeof core[name],'function','core missing '+name);
 for (const name of ['HwTooltipTriggerDirective','HwLinkDirective']) assert.equal(typeof angular[name],'function','Angular missing '+name);
 assert.ok(angular.HW_FIELD, 'Angular missing HW_FIELD');
 assert.deepEqual(core.copyFeedbackIcons,{idle:'copy-01',copied:'tick-02',failed:'alert-02'});
+assert.deepEqual(Object.keys(core.confirmationIcons),['success','info','warning']);
+assert.deepEqual(Object.keys(core.identifierFormats),['iban','national-id','residency','commercial-registration']);
 // Nothing touches the clipboard on a server: no Clipboard API there, so a copy reports that and writes nothing.
 assert.equal(await core.copyText('نص'),'unavailable');
 const copyText = {text:'pnpm add @hawiyah/styles',label:'نسخ الأمر',copiedMessage:'تم النسخ',failedMessage:'تعذر النسخ'};
