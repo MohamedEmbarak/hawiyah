@@ -199,6 +199,7 @@ template: `<hw-site-verification
 | الخاصية | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- |
 | `mark` | `ReactNode` | `false` | — |
+| `actions` | `ReactNode` | `false` | — |
 | `open` | `boolean` | `false` | — |
 | `defaultOpen` | `boolean` | `false` | `false` |
 | `onOpenChange` | `(open: boolean) => void` | `false` | — |
@@ -239,6 +240,7 @@ template: `<hw-site-verification
 | `defaultOpen` | prop | `boolean` | `false` | `false` |
 | `update:open` | event | `(open: boolean) => void` | `false` | — |
 | `mark` | slot | — | `false` | — |
+| `actions` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
 
 الخصائص المطلوبة هي `label` و`detailsLabel` و`domainLabel` و`domainDescription` و`httpsLabel` و`httpsDescription`؛ وتكون `registrationLabel` مطلوبة عند كتابة `registrationHref`، وتكون `externalLabel` مطلوبة عندما تنطبق `registrationExternal`، وهي مفعّلة افتراضيًا. ولا تُعرض مجموعة النطاق إلا عند كتابة `domain`. وتتحكم الخاصية `open` في عنصر الإظهار والإخفاء، ويُرسل المكوّن الحدث `update:open` بالحالة المطلوبة، فيربطها `v-model` بالوسيط `open`، وتضبط `defaultOpen` حالة عنصر غير متحكَّم فيه. ويملأ المنفذ `mark` المنطقة التي قبل التسمية، ويُعرض المنفذ الافتراضي في نهاية اللوحة، بعد رابط التسجيل. وتصل خصائص HTML التي ليست خصائص للمكوّن، مثل `aria-label`، إلى عنصر `aside`. ويسرد الجدول المنفذين `mark` و`default` لأن الإصدار المنشور يقرؤهما؛ ولا يعرّف التصريح نوع أي منفذ.
@@ -264,6 +266,7 @@ template: `<hw-site-verification
 | `open` | input | `boolean` | `false` | `false` |
 | `openChange` | output | `boolean` | `false` | — |
 | `[hwVerificationMark]` | content | — | `false` | — |
+| `[hwVerificationActions]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
 
 يُطبَّق `HwSiteVerificationComponent` على `hw-site-verification`، ويعرض عنصر `aside` داخل العنصر المضيف. والمُدخلات `label` و`detailsLabel` و`domainLabel` و`domainDescription` و`httpsLabel` و`httpsDescription` نصوص مطلوبة، ولا يوجد مُدخل للإعدادات المحلية. ولا تُعرض مجموعة النطاق إلا عندما لا يكون `domain` فارغًا. ويعرض `registrationHref` غير الفارغ رابط التسجيل، ويحتاج إلى `registrationLabel`؛ وعندما يكون `registrationExternal` مفعّلًا، وهذه قيمته الافتراضية، يُفتح الرابط في نافذة جديدة ويحتاج إلى `externalLabel`. والمُدخل `open` هو حالة عنصر الإظهار والإخفاء، ويُكتب `[(open)]` للربط ثنائي الاتجاه، ويُرسل المُخرج `openChange` الحالة الجديدة عندما يفتح القارئ العنصر أو يغلقه. ويملأ المحتوى الذي يحمل `hwVerificationMark` منطقة الشعار قبل التسمية، ويُعرض المحتوى الآخر في نهاية اللوحة، بعد رابط التسجيل.
