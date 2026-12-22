@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import type { HeadingLevel, SiteVerificationOptions } from '@hawiyah/core';
+import { Icon } from './icon.js';
 import { cx, headingTag, text } from './shared.js';
 
 interface SiteVerificationBaseProps extends ComponentPropsWithRef<'aside'>, Omit<SiteVerificationOptions, 'registrationHref' | 'registrationLabel' | 'externalLabel' | 'registrationExternal'> {
@@ -25,11 +26,11 @@ export function SiteVerification({label, detailsLabel, domainLabel, domainDescri
   const expanded=open ?? localOpen;
   return <aside {...props} className={cx('hw-site-verification',className)} aria-label={props['aria-label'] ?? copy.label}>
     <details open={expanded} onToggle={event=>{const next=event.currentTarget.open;if(next!==expanded){setLocalOpen(next);onOpenChange?.(next);}}}>
-      <summary onClick={event=>{if(open!==undefined){event.preventDefault();onOpenChange?.(!open);}}}>{mark && <span className="hw-verification-mark">{mark}</span>}<span>{copy.label}</span><span className="hw-verification-toggle">{copy.detailsLabel}<span className="hw-icon" data-icon="arrow-down-01" aria-hidden="true" /></span></summary>
+      <summary onClick={event=>{if(open!==undefined){event.preventDefault();onOpenChange?.(!open);}}}>{mark && <span className="hw-verification-mark">{mark}</span>}<span>{copy.label}</span><span className="hw-verification-toggle">{copy.detailsLabel}<Icon name="arrow-down-01" /></span></summary>
       <div className="hw-verification-content">
         <div className="hw-verification-checks">
-          {domain && <section><span className="hw-icon" data-icon="link-04" aria-hidden="true" /><div><Heading>{copy.domainLabel} <bdi>{domain}</bdi></Heading><p>{copy.domainDescription}</p></div></section>}
-          <section><span className="hw-icon" data-icon="lock-password" aria-hidden="true" /><div><Heading>{copy.httpsLabel}</Heading><p>{copy.httpsDescription}</p></div></section>
+          {domain && <section><Icon name="link-04" /><div><Heading>{copy.domainLabel} <bdi>{domain}</bdi></Heading><p>{copy.domainDescription}</p></div></section>}
+          <section><Icon name="lock-password" /><div><Heading>{copy.httpsLabel}</Heading><p>{copy.httpsDescription}</p></div></section>
         </div>
         {registrationHref && <p className="hw-verification-registration"><a href={registrationHref} target={registrationExternal ? '_blank' : undefined} rel={registrationExternal ? 'noopener noreferrer' : undefined}>{copy.registrationLabel}{registrationNumber && <> <bdi>{registrationNumber}</bdi></>}{registrationExternal && copy.externalLabel && <span className="hw-sr-only"> {copy.externalLabel}</span>}</a></p>}
         {children}

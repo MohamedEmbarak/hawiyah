@@ -165,6 +165,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Drawer
     EmptyState
     ErrorSummary
+    FeaturedIcon
     Feedback
     Field
     FileDropzone
@@ -173,6 +174,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     FilterGroup
     FilterPanel
     Grid
+    Icon
     IconButton
     IdentifierField
     Inline
@@ -268,6 +270,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Drawer
     EmptyState
     ErrorSummary
+    FeaturedIcon
     Feedback
     Field
     FileDropzone
@@ -276,6 +279,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     FilterGroup
     FilterPanel
     Grid
+    Icon
     IconButton
     IdentifierField
     Inline
@@ -373,6 +377,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwDrawerComponent
     HwEmptyStateComponent
     HwErrorSummaryComponent
+    HwFeaturedIconComponent
     HwFeedbackComponent
     HwFieldComponent
     HwFileDropzoneComponent
@@ -382,6 +387,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwFilterPanelComponent
     HwGridComponent
     HwIconButtonComponent
+    HwIconComponent
     HwIdSource
     HwIdentifierFieldComponent
     HwInlineComponent

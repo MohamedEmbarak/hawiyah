@@ -1,6 +1,7 @@
 import { defineComponent, h, mergeProps, useId } from "vue";
 import type { PropType, VNodeChild } from "vue";
 import { sortRows } from "@hawiyah/core";
+import { Icon } from "./icon.js";
 import { needText, optionalText, useValue } from "./shared.js";
 
 export interface DataTableColumn {
@@ -105,11 +106,9 @@ export const DataTable = defineComponent({
                         },
                         [
                           column.label,
-                          h("span", {
-                            class: "hw-icon",
-                            "data-size": "sm",
-                            "aria-hidden": "true",
-                            "data-icon": active
+                          h(Icon, {
+                            size: "sm",
+                            name: active
                               ? direction.value.value === "ascending"
                                 ? "arrow-up-02"
                                 : "arrow-down-02"

@@ -74,7 +74,8 @@ describe('Angular hydration of server-rendered components', () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboard });
     try {
       const page = pages.find(entry => entry.name === 'copy button')!;
-      const server = [...page.html.matchAll(/<hw-copy-button[^>]*>(.*?)<\/hw-copy-button>/g)].map(match => match[1]!.replace(/<!--.*?-->/g, ''));
+      // ngh is the note of Angular for the hydration of a component inside, here the icon.
+      const server = [...page.html.matchAll(/<hw-copy-button[^>]*>(.*?)<\/hw-copy-button>/g)].map(match => match[1]!.replace(/<!--.*?-->| ngh="\d+"/g, ''));
       const { host } = await hydrate(scenarios.find(scenario => scenario.name === 'copy button')!);
       const buttons = [...host.querySelectorAll<HTMLElement>('hw-copy-button')];
       expect(errors).toEqual([]); expect(buttons.map(button => button.innerHTML.replace(/<!--.*?-->/g, ''))).toEqual(server);

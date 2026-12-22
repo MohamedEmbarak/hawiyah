@@ -13,14 +13,14 @@ afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren();
 
 const reference = 'referenceLabel="Reference number" reference="HW-1024"';
 const copy = 'copyLabel="Copy the reference number" copiedMessage="Copied" failedMessage="Copy failed"';
-const copyMarkup = '<span class="hw-copy" data-state="idle"><button type="button" class="hw-button hw-icon-button" data-variant="ghost" data-size="md" aria-label="Copy the reference number"><span class="hw-icon" data-icon="copy-01" aria-hidden="true"></span></button><span class="hw-copy-message" role="status" aria-live="polite" aria-atomic="true"></span></span>';
+const copyMarkup = '<span class="hw-copy" data-state="idle"><button type="button" class="hw-button hw-icon-button" data-variant="ghost" data-size="md" aria-label="Copy the reference number"><hw-icon class="hw-icon" data-icon="copy-01" aria-hidden="true"></hw-icon></button><span class="hw-copy-message" role="status" aria-live="polite" aria-atomic="true"></span></span>';
 
 it('[cp-markup] renders the documented section, named by its heading', () => {
   const { root } = page(`<hw-confirmation-panel title="Request sent" description="We sent a copy to your email." ${reference} ${copy}><p>We reply within three days.</p><a hwConfirmationActions href="/requests">My requests</a></hw-confirmation-panel>`);
   const id = root.querySelector('h1')!.id; expect(id).not.toBe('');
   // The host of the copy button is the root of CopyButton: it stands where the other adapters render span.hw-copy.
   expect(markup(root.querySelector('section')!).replace(/<hw-copy-button( [^>]*)>/, '<span class="hw-copy" data-state="idle">').replace('</hw-copy-button>', '</span>')).toBe(markup(
-    `<section class="hw-confirmation" data-tone="success" aria-labelledby="${id}"><span class="hw-confirmation-icon"><span class="hw-icon" data-icon="checkmark-circle-02" aria-hidden="true"></span></span>`
+    `<section class="hw-confirmation" data-tone="success" aria-labelledby="${id}"><span class="hw-confirmation-icon"><hw-icon class="hw-icon" data-icon="checkmark-circle-02" aria-hidden="true"></hw-icon></span>`
     + `<h1 class="hw-confirmation-title" id="${id}" tabindex="-1">Request sent</h1><p class="hw-confirmation-description">We sent a copy to your email.</p>`
     + `<p class="hw-confirmation-reference"><span>Reference number</span> <bdi class="hw-confirmation-reference-value">HW-1024</bdi>${copyMarkup}</p>`
     + '<div class="hw-confirmation-content"><p>We reply within three days.</p></div><div class="hw-confirmation-actions"><a hwconfirmationactions="" href="/requests">My requests</a></div></section>'));

@@ -1,6 +1,7 @@
 import {defineComponent,h,mergeProps,ref} from 'vue';
 import type {PropType} from 'vue';
 import type {HeadingLevel} from '@hawiyah/core';
+import {Icon} from './icon.js';
 import {headingTag,needText} from './shared.js';
 
 export const SiteVerification=defineComponent({
@@ -9,7 +10,7 @@ export const SiteVerification=defineComponent({
   emits:{'update:open':(_open:boolean)=>true},
   setup(props,{attrs,slots,emit}) {
     const localOpen=ref(props.defaultOpen);
-    const icon=(name:string)=>h('span',{class:'hw-icon','data-icon':name,'aria-hidden':'true'});
+    const icon=(name:string)=>h(Icon,{name});
     return ()=>{
       const expanded=props.open ?? localOpen.value,text=(name:'label'|'detailsLabel'|'domainLabel'|'domainDescription'|'httpsLabel'|'httpsDescription'|'registrationLabel'|'externalLabel',when?:string)=>needText('SiteVerification',name,props[name],when),label=text('label');
       const check=(name:string,title:string|undefined,value:string|undefined,description:string|undefined)=>h('section',{},[icon(name),h('div',{},[h(headingTag(props.headingLevel,2),{},value?[title,' ',h('bdi',{},value)]:title),h('p',{},description)])]);

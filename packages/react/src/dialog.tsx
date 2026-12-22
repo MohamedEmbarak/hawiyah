@@ -3,6 +3,7 @@ import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState } fro
 import type { ButtonHTMLAttributes, ComponentPropsWithRef, ReactElement, ReactNode, RefObject } from 'react';
 import type { HeadingLevel } from '@hawiyah/core';
 import { restoreFocusAfterClose } from '@hawiyah/core/internal';
+import { Icon } from './icon.js';
 import { assignRef, cx, headingTag, text, useControllable } from './shared.js';
 import { Button } from './button.js';
 
@@ -114,7 +115,7 @@ export function Dialog({ open: controlled, defaultOpen = false, onOpenChange, ti
         const bounds = event.currentTarget.getBoundingClientRect();
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) close();
       }}>
-      <header className="hw-dialog-header" ref={header => autoFocus.watch(header?.parentElement)}><Heading id={`${id}-title`}>{title}</Heading><Button variant="ghost" aria-label={text('Dialog', 'closeLabel', closeLabel)} onClick={close}><span className="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true" /></Button></header>
+      <header className="hw-dialog-header" ref={header => autoFocus.watch(header?.parentElement)}><Heading id={`${id}-title`}>{title}</Heading><Button variant="ghost" aria-label={text('Dialog', 'closeLabel', closeLabel)} onClick={close}><Icon name="cancel-01" size="md" /></Button></header>
       <div className="hw-dialog-body">{description && <p id={`${id}-description`}>{description}</p>}{typeof children === 'function' ? children(context) : children}</div>
       {footer && <footer className="hw-dialog-footer">{typeof footer === 'function' ? footer(context) : footer}</footer>}
     </dialog>

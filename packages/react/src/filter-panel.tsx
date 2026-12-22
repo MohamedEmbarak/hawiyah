@@ -5,6 +5,7 @@ import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
 import { Chip } from './chip.js';
 import { Button } from './button.js';
+import { Icon } from './icon.js';
 import { assignRef, cx, rootLabel, text, useControllable } from './shared.js';
 import type { RootName } from './shared.js';
 
@@ -71,7 +72,7 @@ export function FilterPanel({ label, filterLabel, activeCount = 0, getActiveMess
   useLayoutEffect(() => { if (!onClear) { cleared.current?.(); cleared.current = undefined; } }, [onClear]);
   return <form {...props} className={cx('hw-filter-panel', className)} action={action} method={method} aria-label={rootLabel('FilterPanel', props, label)} data-open={open} onSubmit={submit}
     onInvalidCapture={event => { onInvalidCapture?.(event); if (event.currentTarget.dataset.open !== 'true') follow(event.currentTarget, true); }}>
-    <Button variant="outline" className="hw-filter-panel-toggle" aria-expanded={open} aria-controls={contentId} onClick={() => setOpen(!open)}><span className="hw-icon" data-icon="filter-horizontal" aria-hidden="true" />{text('FilterPanel', 'filterLabel', filterLabel)}{active && <> <span className="hw-filter-panel-count">{active}</span></>}</Button>
+    <Button variant="outline" className="hw-filter-panel-toggle" aria-expanded={open} aria-controls={contentId} onClick={() => setOpen(!open)}><Icon name="filter-horizontal" />{text('FilterPanel', 'filterLabel', filterLabel)}{active && <> <span className="hw-filter-panel-count">{active}</span></>}</Button>
     <div ref={content} className="hw-filter-panel-content" id={contentId}>
       {children}
       <div className="hw-filter-panel-actions">

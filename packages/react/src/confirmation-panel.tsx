@@ -4,6 +4,7 @@ import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react';
 import { confirmationIcons, hasText } from '@hawiyah/core/internal';
 import type { ConfirmationTone } from '@hawiyah/core';
 import { CopyButton } from './copy-button.js';
+import { Icon } from './icon.js';
 import { cx, text } from './shared.js';
 
 export type { ConfirmationTone } from '@hawiyah/core';
@@ -41,7 +42,7 @@ export function ConfirmationPanel({ title, headingLevel = 1, description, tone =
   const copied = hasText(copyLabel) ? text('ConfirmationPanel', 'copiedMessage', copiedMessage, 'copyLabel is given') : undefined;
   const failed = hasText(copyLabel) ? text('ConfirmationPanel', 'failedMessage', failedMessage, 'copyLabel is given') : undefined;
   return <section {...props} ref={root} className={cx('hw-confirmation', className)} data-tone={tone} aria-labelledby={props['aria-labelledby'] ?? (heading && !hasText(props['aria-label']) ? titleId : undefined)}>
-    <span className="hw-confirmation-icon"><span className="hw-icon" data-icon={confirmationIcons[tone]} aria-hidden="true" /></span>
+    <span className="hw-confirmation-icon"><Icon name={confirmationIcons[tone]} /></span>
     {heading && <Heading ref={headingNode} className="hw-confirmation-title" id={titleId} tabIndex={-1}>{heading}</Heading>}
     {hasText(description) && <p className="hw-confirmation-description">{description}</p>}
     {hasText(value) && <p className="hw-confirmation-reference">{label && <><span>{label}</span>{' '}</>}<bdi className="hw-confirmation-reference-value">{value}</bdi>{copied && failed && <CopyButton text={value!} label={copyLabel!} copiedMessage={copied} failedMessage={failed} />}</p>}

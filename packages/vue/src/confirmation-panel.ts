@@ -3,6 +3,7 @@ import type { PropType } from 'vue';
 import { confirmationIcons, hasText } from '@hawiyah/core/internal';
 import type { ConfirmationTone } from '@hawiyah/core';
 import { CopyButton } from './copy-button.js';
+import { Icon } from './icon.js';
 import { needText, optionalText } from './shared.js';
 
 export type { ConfirmationTone } from '@hawiyah/core';
@@ -36,7 +37,7 @@ export const ConfirmationPanel = defineComponent({
       const copiedMessage = copyLabel && needText('ConfirmationPanel', 'copiedMessage', props.copiedMessage, 'copyLabel is given');
       const failedMessage = copyLabel && needText('ConfirmationPanel', 'failedMessage', props.failedMessage, 'copyLabel is given');
       return h('section', mergeProps(attrs, { class: 'hw-confirmation', 'data-tone': props.tone, 'aria-labelledby': heading && !named ? titleId : attrs['aria-labelledby'] }), [
-        h('span', { class: 'hw-confirmation-icon' }, h('span', { class: 'hw-icon', 'data-icon': confirmationIcons[props.tone], 'aria-hidden': 'true' })),
+        h('span', { class: 'hw-confirmation-icon' }, h(Icon, { name: confirmationIcons[props.tone] })),
         heading && h(`h${props.headingLevel}`, { ref: headingNode, class: 'hw-confirmation-title', id: titleId, tabindex: -1 }, heading),
         hasText(props.description) && h('p', { class: 'hw-confirmation-description' }, props.description),
         value && h('p', { class: 'hw-confirmation-reference' }, [

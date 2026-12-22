@@ -1,8 +1,10 @@
 'use client';
 import { useId } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
+import type { IconName } from '@hawiyah/core';
 import { Breadcrumb } from './breadcrumb.js';
 import type { BreadcrumbItem } from './breadcrumb.js';
+import { Icon } from './icon.js';
 import { PortalHeader } from './portal-header.js';
 import { PortalFooter } from './portal-footer.js';
 import type { PortalHeaderBaseProps, PortalNavLink } from './portal-header.js';
@@ -10,11 +12,11 @@ import type { PortalFooterContentProps, PortalFooterProps } from './portal-foote
 import { cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 
-export interface SecondaryNavItem extends PortalNavLink { /** Decorative icon name from the Hawiyah icon stylesheet. */ icon?: string }
+export interface SecondaryNavItem extends PortalNavLink { /** Decorative icon name from the Hawiyah icon stylesheet. */ icon?: IconName }
 export type SecondaryNavProps = ComponentPropsWithRef<'nav'> & { items: readonly SecondaryNavItem[]; variant?: 'default' | 'mobile' } & RootName;
 /** Ordinary page links: Tab navigates links, without tablist/menu keyboard semantics. */
 export function SecondaryNav({ items, label, variant = 'default', className, ...props }: SecondaryNavProps) {
-  return <nav {...props} className={cx('hw-secondary-nav', className)} aria-label={rootLabel('SecondaryNav', props, label)} data-variant={variant}><ul>{items.map((item, index) => <li key={index}><a href={item.href} aria-current={item.current ? 'page' : undefined}>{variant === 'mobile' && item.icon && <span className="hw-icon" data-icon={item.icon} aria-hidden="true" />}<span>{item.label}</span></a></li>)}</ul></nav>;
+  return <nav {...props} className={cx('hw-secondary-nav', className)} aria-label={rootLabel('SecondaryNav', props, label)} data-variant={variant}><ul>{items.map((item, index) => <li key={index}><a href={item.href} aria-current={item.current ? 'page' : undefined}>{variant === 'mobile' && item.icon && <Icon name={item.icon} />}<span>{item.label}</span></a></li>)}</ul></nav>;
 }
 /** The header of PortalLayout takes the props of PortalHeader; the brand, its name and the texts below are those of the layout. */
 export type PortalLayoutHeaderProps = Omit<PortalHeaderBaseProps, 'brand' | 'brandLabel' | 'navigationLabel' | 'menuLabel'>;

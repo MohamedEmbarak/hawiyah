@@ -4,6 +4,7 @@ import { hasText, isNumberStepLimit, stepNumberInput } from "@hawiyah/core/inter
 import type { NumberStepRules } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { decorate } from "./field.js";
+import { Icon } from "./icon.js";
 import { appearanceProps, decorationProps, needText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
 
 export const NumberField = defineComponent({
@@ -51,7 +52,7 @@ export const NumberField = defineComponent({
           "aria-label": label,
           onClick: () => { if (element.value) stepNumberInput(element.value, direction); },
         },
-        () => h("span", { class: "hw-icon", "data-icon": direction === "up" ? "add-01" : "minus-sign", "data-size": "md", "aria-hidden": "true" }),
+        () => h(Icon, { name: direction === "up" ? "add-01" : "minus-sign", size: "md" }),
       );
     return () => {
       const steps = hasText(props.incrementLabel) || hasText(props.decrementLabel);

@@ -2,6 +2,7 @@ import { defineComponent, h, mergeProps, onBeforeUnmount, ref } from 'vue';
 import type { PropType } from 'vue';
 import { copyFeedbackIcons, createCopyFeedback } from '@hawiyah/core/internal';
 import type { CopyFeedbackState, CopyResult } from '@hawiyah/core';
+import { Icon } from './icon.js';
 import { needText } from './shared.js';
 
 export const CopyButton = defineComponent({
@@ -31,7 +32,7 @@ export const CopyButton = defineComponent({
       // The style key is passed only when the application gave one: the server renderer writes style="" for a key that is present but undefined.
       const { class: className, style, ...native } = attrs;
       const textDisplay = props.display === 'text';
-      const icon = h('span', { class: 'hw-icon', 'data-icon': copyFeedbackIcons[state.value], 'aria-hidden': 'true' });
+      const icon = h(Icon, { name: copyFeedbackIcons[state.value] });
       return h('span', { class: ['hw-copy', className], ...(style === undefined ? {} : { style }), 'data-state': state.value }, [
         h('button', mergeProps(native, { ref: button, type: 'button', class: textDisplay ? 'hw-button' : 'hw-button hw-icon-button', 'data-variant': props.variant, 'data-size': props.size, 'aria-label': textDisplay ? undefined : label, disabled: props.disabled, onClick: () => { void feedback.copy(); } }), textDisplay && label !== undefined ? [icon, label] : [icon]),
         h('span', { class: 'hw-copy-message', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, state.value === 'copied' ? copied : state.value === 'failed' ? failed : undefined),

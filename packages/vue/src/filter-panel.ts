@@ -4,6 +4,7 @@ import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
 import { Chip } from './chip.js';
 import { Button } from './button.js';
+import { Icon } from './icon.js';
 import { listener, listens, needText, rootLabel, textOf, useValue } from './shared.js';
 
 export type { AppliedFilterItem } from '@hawiyah/core';
@@ -69,7 +70,7 @@ export const FilterPanel = defineComponent({
       const active = props.activeCount > 0 ? textOf('FilterPanel', 'getActiveMessage', props.getActiveMessage, [props.activeCount], 'activeCount is above 0') : undefined;
       return h('form', mergeProps(attrs, { ref: root, class: 'hw-filter-panel', action: props.action, method: props.method, 'aria-label': rootLabel('FilterPanel', props.label, attrs), 'data-open': String(open.value), onSubmit: submit, onInvalidCapture: reveal }), [
         h(Button, { variant: 'outline', class: 'hw-filter-panel-toggle', 'aria-expanded': open.value, 'aria-controls': contentId, onClick: () => setOpen(!open.value) }, () => [
-          h('span', { class: 'hw-icon', 'data-icon': 'filter-horizontal', 'aria-hidden': 'true' }), needText('FilterPanel', 'filterLabel', props.filterLabel),
+          h(Icon, { name: 'filter-horizontal' }), needText('FilterPanel', 'filterLabel', props.filterLabel),
           active && [' ', h('span', { class: 'hw-filter-panel-count' }, active)],
         ]),
         h('div', { class: 'hw-filter-panel-content', id: contentId }, [

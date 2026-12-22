@@ -59,7 +59,7 @@ compiler, or CSS-in-JS runtime.
 | Family | Classes and attributes |
 | --- | --- |
 | Actions | `hw-button`; `data-variant="primary|default|secondary|outline|outline-white|light|danger|ghost|soft|link"`; `data-size="sm|md|lg"`; `data-icon-only` |
-| Icons | `hw-icon-button`; `data-shape="square|circle"`; `hw-icon-background` with `data-size="xs|md|xl"` |
+| Icons | `hw-icon` with `data-icon` and `data-size="sm|md|lg|xl|2xl"`; `hw-icon-button`; `data-shape="square|circle"`; `hw-icon-background` with `data-size="xs|md|xl"`; `hw-icon-background` with `data-variant="featured"`, `data-size="sm|md|lg|xl"`, `data-tone`, `data-style="light|outline|dark"`, `data-shape="square"` ([Featured icon](../../docs/dga-featured-icons.md)) |
 | Forms | `hw-field`, `hw-label`, `hw-input`, `hw-textarea`, `hw-select`, `hw-hint`, `hw-error`; `aria-invalid="true"` |
 | Date fields | `hw-date-fields` on the `fieldset`, `hw-date-fields-inputs` around the three labels |
 | Date field parts | `hw-date-fields-part` on each label; `data-part="day|month|year"`; `--hw-date-fields-part-size` (5rem) and `--hw-date-fields-year-size` (7rem) set the widths |
@@ -206,9 +206,9 @@ are embedded in the SVG; Aref Ruqaa is not a runtime dependency or a font reques
 ## Curated interface icons
 
 The shared stylesheet includes 62 self-hosted Hugeicons Stroke Rounded icons.
-They work in vanilla, React, Vue and Angular without a renderer dependency; each
-framework owns the ordinary `span` it renders. In React use `className` in place
-of `class` in this example:
+React and Vue render one with `Icon`, Angular with `hw-icon`; the type `IconName`
+of `@hawiyah/core` lists the names. The markup is the same everywhere, and HTML
+writes it by hand:
 
 ```html
 <button type="button" class="hw-button hw-icon-button" data-variant="ghost" aria-label="بحث">
@@ -238,7 +238,15 @@ commit recorded with its SHA-256 in `assets/icons/provenance.json`:
 Only `arrow-left-01`, `arrow-right-01`, `arrow-left-02`, `arrow-right-02` and
 `arrow-up-right-01` mirror in right-to-left, and only with `data-directional="true"`
 (their `directionalOptIn` in the provenance file). The two text-direction icons,
-`play` and the brand mark keep their physical orientation.
+`play` and the brand mark keep their physical orientation. The components write the
+attribute for these five on their own.
+
+An icon of the application is a CSS rule that sets `--hw-icon-image`. Any single-colour
+SVG or PNG with a transparent ground serves; the mask draws it in the colour of the text:
+
+```css
+.hw-icon[data-icon='stamp'] { --hw-icon-image: url('./stamp.svg'); }
+```
 
 The CSS alpha mask uses `currentColor` and defaults to
 `1.5rem` (24px at the usual root size). Set the scoped `--hw-icon-size` variable
@@ -252,7 +260,9 @@ inside framework wrappers. Target dimensions follow the selected density;
 `--hw-icon-size` still overrides the artwork. Use `data-shape="circle"` for a round
 action. Background icons are noninteractive decoration: `.hw-icon-background`
 uses 48px circles; `data-size="xs"` uses 30px and `xl` remains 48px as in the source.
-Set `data-size="sm|md|lg|xl|2xl"` on `.hw-icon` for 14/20/24/30/48px artwork.
+Set `data-size="sm|md|lg|xl|2xl"` on `.hw-icon` for 14/20/24/30/48px artwork. Above
+24px the Platforms Code asks for the Featured icon, so the components offer the first
+three sizes.
 Keep the wrapper hidden for decoration or give it meaningful image semantics.
 
 Only left/right arrows with `data-directional="true"` mirror in RTL. Use this for

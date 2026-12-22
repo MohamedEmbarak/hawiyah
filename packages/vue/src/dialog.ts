@@ -3,6 +3,7 @@ import type { PropType } from 'vue';
 import type { HeadingLevel } from '@hawiyah/core';
 import { restoreFocusAfterClose } from '@hawiyah/core/internal';
 import { Button } from './button.js';
+import { Icon } from './icon.js';
 import { headingTag, needText, useValue } from './shared.js';
 
 export const Dialog = defineComponent({
@@ -51,7 +52,7 @@ export const Dialog = defineComponent({
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) close();
       },
     }), [
-      h('header', { class: 'hw-dialog-header' }, [h(headingTag(props.headingLevel, 2), { id: `${id}-title` }, props.title), h(Button, { variant: 'ghost', 'aria-label': needText('Dialog', 'closeLabel', props.closeLabel), onClick: close }, () => h('span', { class: 'hw-icon', 'data-icon': 'cancel-01', 'data-size': 'md', 'aria-hidden': 'true' }))]),
+      h('header', { class: 'hw-dialog-header' }, [h(headingTag(props.headingLevel, 2), { id: `${id}-title` }, props.title), h(Button, { variant: 'ghost', 'aria-label': needText('Dialog', 'closeLabel', props.closeLabel), onClick: close }, () => h(Icon, { name: 'cancel-01', size: 'md' }))]),
       h('div', { class: 'hw-dialog-body' }, [props.description && h('p', { id: `${id}-description` }, props.description), slots.default?.({ close })]),
       slots.footer && h('footer', { class: 'hw-dialog-footer' }, slots.footer({ close })),
     ])];

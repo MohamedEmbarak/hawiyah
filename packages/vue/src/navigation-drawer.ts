@@ -1,6 +1,7 @@
 import { computed, defineComponent, h, ref } from 'vue';
 import type { PropType, VNodeChild } from 'vue';
 import { Drawer } from './drawer.js';
+import { Icon } from './icon.js';
 import { needText } from './shared.js';
 
 import { getNavigationGroupEntries } from '@hawiyah/core';
@@ -10,7 +11,7 @@ import type { HeadingLevel, NavigationItem } from '@hawiyah/core';
 /** One entry of NavigationDrawer and SideNavigation: the fields of core NavigationItem. */
 export interface NavigationDrawerItem extends NavigationItem { children?: readonly NavigationDrawerItem[] }
 function label(item: NavigationDrawerItem): VNodeChild[] {
-  return [item.icon && h('span', { class: 'hw-icon', 'data-icon': item.icon, 'aria-hidden': 'true' }), h('span', { class: 'hw-navigation-drawer-label' }, item.label)];
+  return [item.icon && h(Icon, { name: item.icon }), h('span', { class: 'hw-navigation-drawer-label' }, item.label)];
 }
 /** The list of NavigationDrawer and SideNavigation (internal; not exported from the package entry). A group's open
  * attribute is the pure isNavigationGroupOpen value: Vue patches it only when that value changes, so the reader's toggles stand. */

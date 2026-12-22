@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { prepareToastDismissFocus } from '@hawiyah/core/internal';
 import { Button } from './button.js';
+import { Icon } from './icon.js';
 import { assignRef, cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 
@@ -35,7 +36,7 @@ export function ToastRegion({ messages, onDismiss, label, getDismissLabel, varia
         // Even a rejected request gets a commit boundary and discards its snapshot.
         setRequest(previous => previous + 1);
       }
-    }}><span className="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true" /></Button>}
+    }}><Icon name="cancel-01" size="md" /></Button>}
   </article>;
   return <section {...props} ref={element => {region.current = element; assignRef(ref, element);}} className={cx('hw-toast-region', className)} tabIndex={props.tabIndex ?? -1} aria-label={name} data-variant={presentation} data-position={position ?? data['data-position']}>
     <div role="status" aria-live="polite" aria-relevant="additions text" data-hw-live="polite">{messages.filter(message => !message.urgent).map(render)}</div>

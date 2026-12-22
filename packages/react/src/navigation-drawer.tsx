@@ -3,15 +3,16 @@ import { useEffect, useImperativeHandle, useRef } from 'react';
 import type { ComponentPropsWithRef, MouseEvent, ReactNode } from 'react';
 import { getNavigationGroupEntries } from '@hawiyah/core';
 import { getNavigationCurrentId, getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen, revealNavigationCurrent } from '@hawiyah/core/internal';
-import type { NavigationItem } from '@hawiyah/core';
+import type { IconName, NavigationItem } from '@hawiyah/core';
 import { Drawer } from './drawer.js';
 import type { DrawerProps } from './drawer.js';
+import { Icon } from './icon.js';
 import { cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 
 /** One item model for NavigationDrawer and SideNavigation. `expanded` opens a group; the group that holds the current page opens by itself. */
 export interface NavigationDrawerItem extends NavigationItem {
-  id: string; label: string; href?: string; icon?: string; current?: boolean;
+  id: string; label: string; href?: string; icon?: IconName; current?: boolean;
   disabled?: boolean; expanded?: boolean; children?: readonly NavigationDrawerItem[];
 }
 /** The same item model; one array feeds SideNavigation and NavigationDrawer. */
@@ -25,7 +26,7 @@ export interface NavigationDrawerProps extends Omit<DrawerProps, 'children' | 's
 }
 
 function label(item: NavigationItem) {
-  return <>{item.icon && <span className="hw-icon" data-icon={item.icon} aria-hidden="true" />}<span className="hw-navigation-drawer-label">{item.label}</span></>;
+  return <>{item.icon && <Icon name={item.icon} />}<span className="hw-navigation-drawer-label">{item.label}</span></>;
 }
 /** The list of NavigationDrawer and SideNavigation. Groups are native disclosures; `open` is written only when its computed value changes, so the reader's own toggles stand. */
 function entries(items: readonly NavigationItem[]): ReactNode {

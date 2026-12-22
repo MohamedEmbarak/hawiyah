@@ -1,6 +1,7 @@
 import { defineComponent, h, mergeProps, ref } from "vue";
 import type { PropType } from "vue";
 import type { HeadingLevel } from "@hawiyah/core";
+import { Icon } from "./icon.js";
 import { headingTag, needText, optionalText, useBrandName } from "./shared.js";
 import type { PortalNavLink } from "./portal-header.js";
 
@@ -23,7 +24,7 @@ export const PortalFooter = defineComponent({
   setup(props, { attrs, slots }) {
     const brand = ref<HTMLElement>();
     useBrandName("PortalFooter", () => brand.value);
-    const linkList = (items: readonly PortalFooterLink[]) => h('ul', {class:'hw-portal-footer-links'}, items.map((link,index) => h('li', {key:index}, h('a', {href:link.href,target:link.external?'_blank':undefined,rel:link.external?'noopener noreferrer':undefined}, [link.label,link.external && h('span',{class:'hw-portal-footer-external hw-icon','data-icon':'link-square-02','data-size':'sm','aria-hidden':'true'}),link.external && needText('PortalFooter','externalLabel',props.externalLabel) && h('span',{class:'hw-sr-only'},' '+props.externalLabel)]))));
+    const linkList = (items: readonly PortalFooterLink[]) => h('ul', {class:'hw-portal-footer-links'}, items.map((link,index) => h('li', {key:index}, h('a', {href:link.href,target:link.external?'_blank':undefined,rel:link.external?'noopener noreferrer':undefined}, [link.label,link.external && h(Icon,{class:'hw-portal-footer-external',name:'link-square-02',size:'sm'}),link.external && needText('PortalFooter','externalLabel',props.externalLabel) && h('span',{class:'hw-sr-only'},' '+props.externalLabel)]))));
     return () => h('footer',mergeProps(attrs,{class:'hw-portal-footer'}),[
       h('div',{class:'hw-portal-footer-main'},[
         (optionalText(props.brand) || props.description || slots.brand) && h('div',{class:'hw-portal-footer-brand'},[(slots.brand || optionalText(props.brand)) && h('div',{ref:brand,class:'hw-portal-footer-brand-marks',role:optionalText(props.brandLabel)?'group':undefined,'aria-label':optionalText(props.brandLabel)},[slots.brand?.(),optionalText(props.brand) && h('strong',{},props.brand)]),props.description && h('p',{},props.description)]),
