@@ -35,9 +35,15 @@ const settle = async () => { await Promise.resolve(); await Promise.resolve(); }
 
 describe('DateFields', () => {
   it('[df-markup] completes the authored inputs to the documented markup', () => {
-    const { group } = setup({ name: 'dob', required: true }, 'aria-describedby="dob-hint"', `<legend class="hw-label">تاريخ الميلاد<span class="hw-required-marker" aria-hidden="true"> *</span></legend>${row}<p class="hw-hint" id="dob-hint">مثال: 5 3 1990</p>`);
+    const { group } = setup({ name: 'dob', required: true }, 'aria-describedby="dob-hint" data-size="md" data-variant="outline"', `<legend class="hw-label">تاريخ الميلاد<span class="hw-required-marker" aria-hidden="true"> *</span></legend>${row}<p class="hw-hint" id="dob-hint">مثال: 5 3 1990</p>`);
     expect(fieldMarkup(group)).toBe(birthDateMarkup);
     expect(['day', 'month', 'year'].map(part => input(part).labels![0]!.textContent)).toEqual(['اليوم', 'الشهر', 'السنة']); expect(warnings()).toEqual([]);
+  });
+
+  it('[field-appearance] gives the size and the variant of the group to the inputs that state none, and takes them back', () => {
+    const looks = () => ['day', 'month', 'year'].map(part => [input(part).dataset.size, input(part).dataset.variant]);
+    setup({}, 'data-size="lg" data-variant="filled"'); expect(looks()).toEqual(Array(3).fill(['lg', 'filled'])); controllers.pop()!.destroy(); expect(looks()).toEqual(Array(3).fill([undefined, undefined]));
+    input('day').dataset.size = 'sm'; controllers.push(createDateFields(document.querySelector('fieldset')!, birthDate)); expect(looks()).toEqual([['sm', 'filled'], ['lg', 'filled'], ['lg', 'filled']]);
   });
 
   it('[df-name] names the group and its inputs from the options where the markup has no name', () => {

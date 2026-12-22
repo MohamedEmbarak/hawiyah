@@ -1,4 +1,4 @@
-import { defineComponent, h, mergeProps, onMounted, onBeforeUnmount, onUpdated, ref, useId } from "vue";
+import { defineComponent, h, mergeProps, nextTick, onMounted, onBeforeUnmount, onUpdated, ref, useId } from "vue";
 import type { PropType, VNodeArrayChildren } from "vue";
 import { Button, Textarea } from "./forms.js";
 import { Badge, Card } from "./display.js";
@@ -196,7 +196,7 @@ export const PortalHeader = defineComponent({
           },
           [slots.brand?.(), optionalText(props.brand) && h("span", {}, props.brand)],
         ),
-        props.links.length > 0 && h('button', { ref: trigger, type: 'button', class: 'hw-button hw-portal-menu-toggle', 'aria-expanded': open.value.value, 'aria-controls': props.navigationId ?? `${id}-navigation`, onClick: () => { branch.value = undefined; open.set(!open.value.value); } }, [h('span', { class: 'hw-icon', 'data-icon': open.value.value ? 'cancel-01' : 'menu-01', 'aria-hidden': 'true' }), needText('PortalHeader', 'menuLabel', props.menuLabel)]),
+        props.links.length > 0 && h('button', { ref: trigger, type: 'button', class: 'hw-button hw-portal-menu-toggle', 'aria-expanded': open.value.value, 'aria-controls': props.navigationId ?? `${id}-navigation`, onClick: () => { branch.value = undefined; open.set(!open.asked()); } }, [h('span', { class: 'hw-icon', 'data-icon': open.value.value ? 'cancel-01' : 'menu-01', 'aria-hidden': 'true' }), needText('PortalHeader', 'menuLabel', props.menuLabel)]),
         props.links.length > 0 && h(
           "nav",
           { id: props.navigationId ?? `${id}-navigation`, "aria-label": needText("PortalHeader", "navigationLabel", props.navigationLabel), 'data-open': String(open.value.value) },
@@ -294,7 +294,7 @@ export const Feedback = defineComponent({
           variant: "secondary",
           disabled: props.disabled,
           "aria-pressed": current.helpful === helpful,
-          onClick: () => { if (props.disabled || model.value.value.helpful === helpful) return; change(offersReasons ? { ...model.value.value, helpful, reasons: [] } : { ...model.value.value, helpful }); },
+          onClick: () => { const held = model.asked(); if (props.disabled || held.helpful === helpful) return; change(offersReasons ? { ...held, helpful, reasons: [] } : { ...held, helpful }); },
         },
         () => [h('span', { class: 'hw-icon hw-feedback-icon', 'data-icon': helpful ? 'thumbs-up' : 'thumbs-down', 'aria-hidden': 'true' }), h('span', { class: 'hw-feedback-label' }, helpful ? copy.yes : copy.no)],
       );
@@ -311,7 +311,13 @@ export const Feedback = defineComponent({
                 ...reasons.map((option) => h("label", { class: "hw-choice", key: option.value }, [
                   h("input", {
                     class: "hw-checkbox", type: "checkbox", value: option.value, checked: !!current.reasons?.includes(option.value), disabled: option.disabled,
-                    onChange: (event: Event) => { if (!props.disabled) change({ ...model.value.value, reasons: toggleOption(reasons, model.value.value.reasons, option.value, (event.currentTarget as HTMLInputElement).checked) }); },
+                    onChange: (event: Event) => {
+                      if (props.disabled) return;
+                      const box = event.currentTarget as HTMLInputElement;
+                      change({ ...model.asked(), reasons: toggleOption(reasons, model.asked().reasons, option.value, box.checked) });
+                      // A choice that a controlled value did not follow is taken back.
+                      void nextTick(() => { box.checked = !!model.value.value.reasons?.includes(option.value); });
+                    },
                   }),
                   option.label,
                 ])),
@@ -319,7 +325,7 @@ export const Feedback = defineComponent({
               h(Textarea, {
                 label: copy.comment,
                 modelValue: current.comment,
-                "onUpdate:modelValue": (comment: string) => change({ ...model.value.value, comment }),
+                "onUpdate:modelValue": (comment: string) => change({ ...model.asked(), comment }),
                 disabled: props.disabled,
               }),
               h(

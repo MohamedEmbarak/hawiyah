@@ -126,7 +126,7 @@ export const PasswordField = defineComponent({
                     "aria-pressed": shown.value.value,
                     "aria-controls": field.id.value,
                     onClick: () => {
-                      if (element.value && !isDisabled(element.value)) shown.set(!shown.value.value);
+                      if (element.value && !isDisabled(element.value)) shown.set(!shown.asked());
                     },
                   },
                   () => props.toggleVariant === 'text' ? (shown.value.value ? optionalText(props.hideLabel) : optionalText(props.showLabel)) : h('span', { class: 'hw-password-icon', 'aria-hidden': 'true' }),
@@ -310,7 +310,8 @@ export const RangeSlider = defineComponent({
       target(),
       (v) => emit("update:modelValue", [...v]),
     );
-    useFormReset(element, () => model.set(target()), () => {
+    // The thumbs show the value: after a reset, and after a change that a controlled value did not follow.
+    const show = () => {
       const lower = element.value, high = upper.value;
       if (!lower || !high) return;
       const values = clampRange([...model.value.value], props.min, props.max, "lower");
@@ -318,7 +319,8 @@ export const RangeSlider = defineComponent({
       lower.max = String(props.max); high.min = String(props.min);
       lower.value = String(values[0]); high.value = String(values[1]);
       lower.max = String(values[1]); high.min = String(values[0]);
-    });
+    };
+    useFormReset(element, () => model.set(target()), show);
     return () => {
       const values = clampRange(
         [...model.value.value],
@@ -367,9 +369,10 @@ export const RangeSlider = defineComponent({
                     input.value = String(values[index]);
                     return;
                   }
-                  const next: [number, number] = [values[0], values[1]];
+                  const next = clampRange([...model.asked()], props.min, props.max, "lower");
                   next[index] = input.valueAsNumber;
                   model.set(clampRange(next, props.min, props.max, side));
+                  void nextTick(show);
                 },
               }),
             ]),
@@ -413,12 +416,14 @@ export const Rating = defineComponent({
       props.defaultValue,
       (v) => emit("update:modelValue", v),
     );
-    useFormReset(element, () => model.set(props.defaultValue), () => {
+    // The radios show the state: after a reset, and after a choice that a controlled value did not follow.
+    const syncRadios = () => {
       const current = Math.floor(normalizeRatingValue(model.value.value, normalizeRatingMax(props.max)));
       element.value?.closest("fieldset")?.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach(input => {
         input.checked = Number(input.value) === current;
       });
-    });
+    };
+    useFormReset(element, () => model.set(props.defaultValue), syncRadios);
     return () => {
       const count = normalizeRatingMax(props.max);
       const current = Math.floor(normalizeRatingValue(model.value.value, count));
@@ -467,6 +472,7 @@ export const Rating = defineComponent({
                   onChange: (event: Event) => {
                     if (!props.readonly && !isDisabled(event.currentTarget as HTMLInputElement))
                       model.set(index + 1);
+                    void nextTick(syncRadios);
                   },
                 }),
                 h("span", { "aria-hidden": "true" }, "★"),
@@ -521,23 +527,22 @@ export const PinInput = defineComponent({
     const element = ref<HTMLInputElement>();
     const normalizedLength = () => Math.max(1, Math.floor(props.length) || 6);
     const normalize = (value: string) => normalizePinInput(value, normalizedLength());
-    // aria-invalid: focus left an incomplete code, or a submission failed on the input.
+    // Focus left an incomplete code.
     const incomplete = ref(false);
-    const failed = ref(false);
     const model = useValue(
       () => props.modelValue,
       normalize(props.defaultValue),
       (v) => emit("update:modelValue", v),
     );
-    useFormReset(element, () => { incomplete.value = false; failed.value = false; model.set(normalize(props.defaultValue)); }, () => {
+    useFormReset(element, () => { incomplete.value = false; model.set(normalize(props.defaultValue)); }, () => {
       if (element.value) element.value.value = normalize(model.value.value);
     });
     const heldText = showHeldText(element, () => normalize(model.value.value));
     watch(() => model.value.value, () => {
       const code = normalize(model.value.value);
       if (!code || code.length === normalizedLength()) incomplete.value = false;
-      if (failed.value && element.value?.validity.valid) failed.value = false;
     }, { flush: "post" });
+    useFailedSubmission(element, field.failed);
     expose({ element, focus: () => element.value?.focus() });
     return () => {
       const length = normalizedLength();
@@ -557,7 +562,7 @@ export const PinInput = defineComponent({
             value: normalize(model.value.value),
             disabled: props.disabled,
             readonly: props.readonly,
-            "aria-invalid": incomplete.value || failed.value ? true : field.controlAttrs.value["aria-invalid"],
+            "aria-invalid": incomplete.value ? true : field.controlAttrs.value["aria-invalid"],
             onInput: (event: Event) => {
               if (props.disabled || props.readonly) return;
               const input = event.target as HTMLInputElement;
@@ -573,7 +578,6 @@ export const PinInput = defineComponent({
               const code = normalize(model.value.value);
               incomplete.value = code.length > 0 && code.length < length;
             },
-            onInvalid: () => { failed.value = true; },
           }, heldText),
         ),
       );
@@ -613,7 +617,7 @@ export const TagInput = defineComponent({
     watchEffect(() => setOwnValidity(element.value, validity("TagInput", "requiredMessage", missing.value, props.requiredMessage, "required is set")), { flush: "post" });
     expose({ element, focus: () => element.value?.focus() });
     const remove = (value: string) => {
-      if (!blocked()) model.set(model.value.value.filter((item) => item !== value));
+      if (!blocked()) model.set(model.asked().filter((item) => item !== value));
     };
     // After every render: the application may take the tag away only after a confirmation.
     let removing: (() => void) | undefined;
@@ -678,12 +682,12 @@ export const TagInput = defineComponent({
                 if ((event.key === "Enter" || event.key === ",") && query.value.trim()) {
                   event.preventDefault();
                   const value = query.value.trim();
-                  if (value && !model.value.value.includes(value))
-                    model.set([...model.value.value, value]);
+                  if (value && !model.asked().includes(value))
+                    model.set([...model.asked(), value]);
                   query.value = "";
                 } else if (event.key === "Backspace" && !query.value) {
                   // Focus stays in the text input.
-                  const last = model.value.value.at(-1);
+                  const last = model.asked().at(-1);
                   if (last) { event.preventDefault(); remove(last); }
                 }
               },
@@ -725,7 +729,8 @@ export const MultiSelect = defineComponent({
       (v) => emit("update:modelValue", [...v]),
     );
     // Keep caller state intact; only known, enabled choices count or submit.
-    const selected = computed(() => model.value.value.filter(value => props.options.some(option => option.value === value && !option.disabled)));
+    const available = (value: string) => props.options.some(option => option.value === value && !option.disabled);
+    const selected = computed(() => model.value.value.filter(available));
     useFormReset(element, () => {
       query.value = "";
       announce.value = false;
@@ -796,13 +801,16 @@ export const MultiSelect = defineComponent({
                     onChange: (event: Event) => {
                       if (props.disabled || props.readonly || option.disabled)
                         return;
+                      const box = event.target as HTMLInputElement, kept = model.asked().filter(available);
                       model.set(
-                        (event.target as HTMLInputElement).checked
-                          ? [...selected.value, option.value]
-                          : selected.value.filter(
+                        box.checked
+                          ? [...kept, option.value]
+                          : kept.filter(
                               (value) => value !== option.value,
                             ),
                       );
+                      // A choice that a controlled value did not follow is taken back.
+                      void nextTick(() => { box.checked = selected.value.includes(option.value); });
                     },
                   }),
                   option.label,

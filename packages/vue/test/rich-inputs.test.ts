@@ -427,15 +427,16 @@ it('[PININPUT-02] one more typed character keeps the full code and notifies noth
   expect(input.value).toBe('9876'); expect(events).toEqual(['9876']);
 });
 
-it('[PININPUT-05] complete is emitted once, after the value change, when the reader fills the last digit; not for a reset or the application', async () => {
-  const events: string[] = []; const value = ref<string | undefined>(undefined);
-  const host = mount(() => h('form', [h(PinInput, { label: 'Code', length: 4, defaultValue: '1234', modelValue: value.value, 'onUpdate:modelValue': (next: string) => { events.push(`change ${next}`); }, onComplete: (code: string) => { events.push(`complete ${code}`); } })]));
+it('[PININPUT-05] complete is emitted once, after the value change, when the reader fills the last digit; not for a reset, the application or a read-only input', async () => {
+  const events: string[] = []; const value = ref<string | undefined>(undefined), locked = ref(false);
+  const host = mount(() => h('form', [h(PinInput, { label: 'Code', length: 4, defaultValue: '1234', modelValue: value.value, readonly: locked.value, 'onUpdate:modelValue': (next: string) => { events.push(`change ${next}`); }, onComplete: (code: string) => { events.push(`complete ${code}`); } })]));
   const input = host.querySelector('input')!; expect(events).toEqual([]);
   type(input, '123'); await nextTick(); type(input, '1239', 'insertText'); await nextTick(); expect(events.splice(0)).toEqual(['change 123', 'change 1239', 'complete 1239']);
   type(input, '12397', 'insertText'); await nextTick(); expect(events).toEqual([]);
   type(input, '55-66', 'insertFromPaste'); await nextTick(); expect(events.splice(0)).toEqual(['change 5566', 'complete 5566']);
   host.querySelector('form')!.reset(); await nextTick(); expect(events.splice(0)).toEqual(['change 1234']);
   value.value = '12'; await nextTick(); value.value = '4321'; await nextTick(); expect(input.value).toBe('4321'); expect(events).toEqual([]);
+  value.value = '12'; locked.value = true; await nextTick(); type(input, '9999'); await nextTick(); expect(events).toEqual([]);
 });
 
 it('[INV-08][INV-03][INV-05][rich-inputs-12] an incomplete code is invalid after blur, after a failed submission, until complete, empty or reset', async () => {

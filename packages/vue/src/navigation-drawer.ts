@@ -36,8 +36,8 @@ export const NavigationDrawer = defineComponent({
   },
   emits: { 'update:open': (_value: boolean) => true },
   setup(props, { attrs, slots, emit, expose }) {
-    const drawer = ref<{ show(): void; close(): void; element: HTMLDialogElement }>();
-    expose({ show: () => drawer.value?.show(), close: () => drawer.value?.close(), element: computed(() => drawer.value?.element) });
+    const drawer = ref<{ show(trigger?: HTMLElement | Event): void; close(): void; element: HTMLDialogElement }>();
+    expose({ show: (trigger?: HTMLElement | Event) => drawer.value?.show(trigger), close: () => drawer.value?.close(), element: computed(() => drawer.value?.element) });
     return () => h(Drawer, { ...attrs,
       ref: drawer, title: props.title, description: props.description, headingLevel: props.headingLevel, open: props.open, defaultOpen: props.defaultOpen,
       closeLabel: needText('NavigationDrawer', 'closeLabel', props.closeLabel) as string, closeOnBackdrop: props.closeOnBackdrop, side: props.side, class: ['hw-navigation-drawer', attrs.class],

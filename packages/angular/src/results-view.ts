@@ -6,6 +6,7 @@ import { forwardedAriaHost } from './host-attributes';
 import { injectId } from './ids';
 import { HwObservedEmitter } from './platform';
 import { HwTexts } from './text';
+import { normalizeHeadingLevel } from '@hawiyah/core/internal';
 
 export type HwResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
 function optionalNumber(value: number | string | null | undefined): number | undefined { return value === null || value === undefined ? undefined : numberAttribute(value); }
@@ -60,7 +61,7 @@ export class HwResultsViewComponent {
   /** Focuses the heading: call it after a page change. */
   focus(options?: FocusOptions): void { this.titleElement?.focus(options); }
   private get titleElement(): HTMLElement | null { return this.host.querySelector(':scope > section > .hw-results-header > .hw-results-title'); }
-  protected get level(): number { return Math.min(6, Math.max(1, Math.trunc(this.headingLevel) || 2)); }
+  protected get level(): number { return normalizeHeadingLevel(this.headingLevel, 2); }
   protected get heading(): string | null { return this.texts.need('title', this.title); }
   protected get emptyHeading(): string | null { return this.texts.need('emptyTitle', this.emptyTitle, 'status is "empty"'); }
   // The alert announces an error itself.

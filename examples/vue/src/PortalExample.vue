@@ -18,7 +18,7 @@ const links = computed(() => [{ label: t('الخدمات', 'Services'), href: '#
       {id:'home',label:t('الرئيسية','Home'),href:'#portal-content',current:true,icon:'home-01'},
       {id:'services',label:t('الخدمات','Services'),children:[{id:'directory',label:t('دليل الخدمات','Service directory'),href:'#services'},{id:'contact',label:t('تواصل معنا','Contact us'),href:'#contact'}]},
       {id:'disabled',label:t('قريبًا','Coming soon'),href:'#disabled',disabled:true}]">
-      <template #trigger="{open}"><Button data-testid="navigation-drawer-trigger" @click="open">{{ t('فتح التنقل','Open navigation') }}</Button></template><template #user><p>{{ t('مرحبًا بك في هوية','Welcome to Hawiyah') }}</p></template>
+      <template #trigger="{attrs}"><Button data-testid="navigation-drawer-trigger" v-bind="attrs">{{ t('فتح التنقل','Open navigation') }}</Button></template><template #user><p>{{ t('مرحبًا بك في هوية','Welcome to Hawiyah') }}</p></template>
     </NavigationDrawer></section>
     <SecondaryNav variant="mobile" :label="t('تنقل الجوال', 'Mobile navigation')" :items="[
       {label:t('الرئيسية','Home'),href:'#portal-content',current:true,icon:'home-01'},

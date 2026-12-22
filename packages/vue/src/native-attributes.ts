@@ -3,7 +3,7 @@ import {Button as ButtonBase, Checkbox as CheckboxBase, Radio as RadioBase, Swit
 import {IconButton as IconButtonBase} from './content.js';
 import {PasswordField as PasswordFieldBase, SearchField as SearchFieldBase, NumberField as NumberFieldBase, Slider as SliderBase, PinInput as PinInputBase, TagInput as TagInputBase, MultiSelect as MultiSelectBase, FileDropzone as FileDropzoneBase} from './controls.js';
 import {Combobox as ComboboxBase, Dialog as DialogBase} from './interactive.js';
-import {Drawer as DrawerBase, Popover as PopoverBase, ToggleGroup as ToggleGroupBase} from './expansion-interactive.js';
+import {Drawer as DrawerBase, Menu as MenuBase, Popover as PopoverBase, ToggleGroup as ToggleGroupBase} from './expansion-interactive.js';
 import {Calendar as CalendarBase, DatePicker as DatePickerBase} from './calendar.js';
 import {NavigationDrawer as NavigationDrawerBase} from './navigation-drawer.js';
 import {CopyButton as CopyButtonBase} from './copy-button.js';
@@ -64,7 +64,7 @@ export const Combobox = ComboboxBase as unknown as WithNativeAttributes<typeof C
 
 export const DatePicker = DatePickerBase as unknown as WithNativeAttributes<typeof DatePickerBase, Pick<InputHTMLAttributes, 'id' | 'name' | 'form' | 'autocomplete'>, NativeElement<HTMLInputElement>>;
 
-export const NavigationDrawer = NavigationDrawerBase as unknown as WithNativeAttributes<typeof NavigationDrawerBase, Pick<HTMLAttributes, 'id'>, Overlay & Pick<ModalOverlay, 'element'>>;
+export const NavigationDrawer = NavigationDrawerBase as unknown as WithNativeAttributes<typeof NavigationDrawerBase, Pick<HTMLAttributes, 'id'>, ModalOverlay>;
 
 // class and style go to the root span; every other native attribute and listener goes to the button.
 export const CopyButton = CopyButtonBase as unknown as WithNativeAttributes<typeof CopyButtonBase, Omit<ButtonHTMLAttributes, 'type' | 'aria-label'>, Focusable>;
@@ -85,6 +85,7 @@ export const ErrorSummary = ErrorSummaryBase as unknown as WithNativeAttributes<
 export const Dialog = DialogBase as unknown as WithExposed<typeof DialogBase, ModalOverlay>;
 export const Drawer = DrawerBase as unknown as WithExposed<typeof DrawerBase, ModalOverlay>;
 export const Popover = PopoverBase as unknown as WithExposed<typeof PopoverBase, Overlay>;
+export const Menu = MenuBase as unknown as WithExposed<typeof MenuBase, Overlay>;
 export const Calendar = CalendarBase as unknown as WithExposed<typeof CalendarBase, Focusable>;
 export const ConfirmationPanel = ConfirmationPanelBase as unknown as WithExposed<typeof ConfirmationPanelBase, Focusable>;
 // With `multiple` the value is a list and without it a string, so a strict template takes a string ref or a list ref.

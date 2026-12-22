@@ -10,12 +10,19 @@ const dates = 'locale="en-SA" calendarLabel="Choose a date" openLabel="Open" clo
 const fields: [string, string][] = [
   ['hw-text-field', ''], ['hw-textarea', ''], ['hw-select', '[options]="[]"'], ['hw-password-field', 'showLabel="Show" hideLabel="Hide"'], ['hw-number-field', ''], ['hw-search-field', 'clearLabel="Clear" searchLabel="Search"'],
   ['hw-combobox', '[options]="[]" emptyMessage="None" [getResultsMessage]="text"'], ['hw-date-picker', dates],
+  ['hw-identifier-field', 'format="national-id" invalidMessage="Invalid"'],
 ];
 it.each(fields)('[field-appearance] %s renders size and variant, defaults included, and no native size', (tag, attributes) => {
   const control = (root: Element) => root.querySelector<HTMLElement>('input:not([type=hidden]), textarea, select')!, text = String;
   const plain = control(page(`<${tag} label="Field" ${attributes} />`, { text }).root); expect([plain.dataset['size'], plain.dataset['variant']]).toEqual(['md', 'outline']);
   const { root, update } = page(`<${tag} label="Field" ${attributes} [size]="size" [variant]="variant" />`, { text, size: 'sm', variant: 'filled' }); const bound = control(root);
   expect([bound.dataset['size'], bound.dataset['variant']]).toEqual(['sm', 'filled']); update({ size: 'lg', variant: 'outline' }); expect([bound.dataset['size'], bound.dataset['variant']]).toEqual(['lg', 'outline']); expect(bound.hasAttribute('size')).toBe(false); expect(bound.hasAttribute('variant')).toBe(false);
+});
+it('[field-appearance] hw-date-fields writes both on the group and on each of its three inputs', () => {
+  const texts = 'label="Date" dayLabel="Day" monthLabel="Month" yearLabel="Year" incompleteMessage="Incomplete" invalidMessage="Invalid" name="date"', looks = (root: Element) => [...root.querySelectorAll<HTMLElement>('fieldset, input:not([type=hidden])')].map(element => [element.dataset['size'], element.dataset['variant']].join(' '));
+  expect(looks(page(`<hw-date-fields ${texts} />`).root)).toEqual(Array(4).fill('md outline'));
+  const { root, update } = page(`<hw-date-fields ${texts} [size]="size" [variant]="variant" />`, { size: 'sm', variant: 'filled' }); expect(looks(root)).toEqual(Array(4).fill('sm filled'));
+  update({ size: 'lg' }); expect(looks(root)).toEqual(Array(4).fill('lg filled')); expect(root.querySelector('fieldset[size], input[size], [type=hidden][data-size]')).toBeNull();
 });
 it('[field-appearance] sizes the buttons inside a field with it, and leaves other controls without the attributes', () => {
   const { root } = page('<hw-password-field label="Password" showLabel="Show" hideLabel="Hide" size="lg" /><hw-search-field label="Search" clearLabel="Clear" searchLabel="Search" showSearchButton size="lg" /><hw-pin-input label="Code" />');

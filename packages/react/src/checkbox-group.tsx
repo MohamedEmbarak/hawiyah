@@ -10,6 +10,6 @@ export type CheckboxGroupProps = ChoiceGroupProps & { value?: readonly string[];
 export function CheckboxGroup({ value, defaultValue = [], onValueChange, requiredMessage, ...props }: CheckboxGroupProps) {
   const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, next => onValueChange?.([...next]));
   // A missing message still blocks submission.
-  return <ChoiceGroup {...props} component="CheckboxGroup" type="checkbox" selected={selected} choose={(option, checked) => setSelected(toggleOption(props.options, selected, option, checked))} restore={() => setSelected(defaultValue)}
+  return <ChoiceGroup {...props} component="CheckboxGroup" type="checkbox" selected={selected} choose={(option, checked) => setSelected(held => toggleOption(props.options, held, option, checked))} restore={() => setSelected(defaultValue)}
     message={required => required ? text('CheckboxGroup', 'requiredMessage', requiredMessage, 'required is set') ?? ' ' : ''} />;
 }

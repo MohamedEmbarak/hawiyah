@@ -44,7 +44,7 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
     lifecycle: ['Render a card for each known service; use a stable service ID when rendering a collection.', 'Links navigate normally. Changing availability, fees or processing estimates is an application data update.', 'There is no fetch or submission controller to initialize or destroy.'],
     accessibility: ['Give the action a specific accessible name when multiple cards repeat “View service”.', 'Keep nested links and buttons separate; do not wrap the whole card in a link when it already contains interactive controls.', 'Mark purely decorative service icons aria-hidden="true".'],
     variants: ['Default', 'Featured', 'Compact'], related: ['service-details', 'grid', 'badge'],
-    frameworkNotes: 'React, Vue and Angular use title, description, category and metadata; the category badge precedes the title and the icon sits in div.hw-service-card-icon. React passes icon and action, Vue uses icon/action slots, and Angular projects an element marked hwServiceAction. The packaged action is a link rendered only with href.',
+    frameworkNotes: 'React, Vue and Angular use title, description, category and metadata; the category badge precedes the title and the icon sits in div.hw-service-card-icon. React passes icon and action, Vue uses icon/action slots, and Angular projects elements marked hwServiceIcon and hwServiceAction. The packaged action is a link rendered only with href.',
     limitations: ['Displays caller-supplied information; it does not check eligibility or guarantee service completion times.'], source: contentSource,
   },
   'service-details': {

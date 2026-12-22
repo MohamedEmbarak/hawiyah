@@ -6,6 +6,7 @@ import type { Option } from '@hawiyah/core';
 import { Alert } from './display.js';
 import { Button, Select } from './forms.js';
 import { listener, listens, needText, useValue } from './shared.js';
+import { headingTag } from './shared.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
 /** The states around a list: loading, none, failed, sorted, paged. The content and the pagination stay mounted in every
@@ -63,7 +64,7 @@ export const ResultsView = defineComponent({
       (emit as (event: string) => void)('retry');
     };
     return () => {
-      const id = String(attrs.id ?? `hw-results-${generated}`), { status } = props, level = props.headingLevel;
+      const id = String(attrs.id ?? `hw-results-${generated}`), { status } = props;
       const title = needText('ResultsView', 'title', props.title), named = hasText(attrs['aria-label']) || hasText(attrs['aria-labelledby']);
       const emptyName = status === 'empty' ? needText('ResultsView', 'emptyTitle', props.emptyTitle, 'status is "empty"') : undefined;
       const message = status === 'ready' ? needText('ResultsView', 'resultsMessage', props.resultsMessage, 'status is "ready"') : status === 'loading' ? needText('ResultsView', 'loadingMessage', props.loadingMessage, 'status is "loading"') : emptyName;
@@ -71,7 +72,7 @@ export const ResultsView = defineComponent({
       const pageSizeName = props.pageSizeOptions.length ? needText('ResultsView', 'pageSizeLabel', props.pageSizeLabel, 'pageSizeOptions is given') : undefined;
       return h('section', mergeProps(attrs, { ref: root, class: 'hw-results', 'data-status': status, 'aria-labelledby': attrs['aria-labelledby'] ?? (named || !title ? undefined : `${id}-title`) }), [
         h('div', { class: 'hw-results-header hw-toolbar' }, [
-          title && h(`h${level}`, { ref: heading, class: 'hw-results-title', id: `${id}-title`, tabindex: -1 }, title),
+          title && h(headingTag(props.headingLevel, 2), { ref: heading, class: 'hw-results-title', id: `${id}-title`, tabindex: -1 }, title),
           // The alert announces an error itself.
           h('p', { class: 'hw-results-status', role: 'status' }, message),
           (sortName || pageSizeName || slots.toolbar) && h('div', { class: 'hw-results-controls' }, [
@@ -84,7 +85,7 @@ export const ResultsView = defineComponent({
           h('p', needText('ResultsView', 'errorMessage', props.errorMessage, 'status is "error"')),
           listens(props.onRetry) && h(Button, { variant: 'secondary', onClick: retry }, () => needText('ResultsView', 'retryLabel', props.retryLabel, 'a retry listener is bound')),
         ]) : null,
-        status === 'empty' ? slots.empty?.() ?? h('div', { key: 'empty', class: 'hw-empty' }, [emptyName && h(`h${Math.min(level + 1, 6)}`, emptyName), props.emptyDescription && h('p', props.emptyDescription)]) : null,
+        status === 'empty' ? slots.empty?.() ?? h('div', { key: 'empty', class: 'hw-empty' }, [emptyName && h(headingTag(props.headingLevel, 2, 1), emptyName), props.emptyDescription && h('p', props.emptyDescription)]) : null,
         h('div', { key: 'content', class: 'hw-results-content', 'aria-busy': status === 'loading' || undefined, hidden: status === 'empty' }, slots.default?.()),
         slots.pagination && h('div', { key: 'pagination', class: 'hw-results-pagination', hidden: status === 'empty' }, slots.pagination()),
       ]);

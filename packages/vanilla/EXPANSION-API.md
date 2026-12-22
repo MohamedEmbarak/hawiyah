@@ -330,6 +330,7 @@ are empty or hold no valid date), `calendar`, `setValue(value)`, which reports n
 `data-hw-day-label`, `data-hw-month-label` and `data-hw-year-label` name what the
 markup leaves without a name. With a name, a hidden input after the row holds the date.
 `disabled` belongs on the fieldset, `readonly` on the three inputs and `form` on them.
+`data-size` and `data-variant` of the fieldset apply to the inputs that state none.
 
 `createIdentifierField(root, options)` returns `value`, the number without spaces, and
 `setValue(value)`, which reports nothing, and `destroy()`. `data-hw-format` is
@@ -675,7 +676,8 @@ fetched or executed.
 
 The generated popup sits inside `.hw-search-control`, with `.hw-search-suggestions`
 listbox and `.hw-search-option` rows. Only opt-in fields receive combobox roles,
-expanded/active-descendant state and disabled native browser autocomplete. Match
+expanded/active-descendant state and `autocomplete="off"`, unless the input has
+an `autocomplete` of its own. Match
 segments are created with text nodes and `strong`, including strings that resemble
 HTML. The listbox is named by the field label. A separate polite status reports available results. Empty queries and zero
 matches never display an empty popup.

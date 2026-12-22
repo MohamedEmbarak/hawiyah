@@ -10,7 +10,7 @@ import type { FieldName } from './shared.js';
 
 export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
 /** The component writes the omitted attributes: the format decides them, and a maxlength would cut a pasted text. */
-type FixedAttributes = 'size' | 'variant' | 'type' | 'value' | 'defaultValue' | 'onChange' | 'dir' | 'inputMode' | 'spellCheck' | 'autoCapitalize' | 'maxLength' | 'minLength' | 'pattern' | 'min' | 'max' | 'step';
+type FixedAttributes = 'type' | 'value' | 'defaultValue' | 'onChange' | 'dir' | 'inputMode' | 'spellCheck' | 'autoCapitalize' | 'maxLength' | 'minLength' | 'pattern' | 'min' | 'max' | 'step';
 interface IdentifierFieldBaseProps extends Omit<TextFieldProps, FixedAttributes | 'label'> {
   /** The canonical identifier: Latin digits, upper-case letters, no separators. It can be incomplete or invalid. */
   value?: string; defaultValue?: string; onValueChange?: (value: string) => void;
@@ -24,8 +24,8 @@ interface IdentifierFieldBaseProps extends Omit<TextFieldProps, FixedAttributes 
 export type IdentifierFieldProps = IdentifierFieldBaseProps & FieldName;
 
 /** An identity, registration or account number of a known format. */
-export function IdentifierField({ value, defaultValue = '', onValueChange, format, invalidMessage, label, hint, error, name, ref, className, onCompositionStart, onCompositionEnd, ...props }: IdentifierFieldProps) {
-  const input = useRef<HTMLInputElement | null>(null); const field = useFieldControl(props, input); const composing = useRef(false);
+export function IdentifierField({ value, defaultValue = '', onValueChange, format, invalidMessage, label, hint, error, name, ref, className, onCompositionStart, onCompositionEnd, size = 'md', variant = 'outline', ...props }: IdentifierFieldProps) {
+  const input = useRef<HTMLInputElement | null>(null); const field = useFieldControl(props); const composing = useRef(false);
   const caption = hasText(label) ? label : hasText(props['aria-label']) || hasText(field['aria-labelledby']) ? undefined : text('IdentifierField', 'label', label);
   const message = text('IdentifierField', 'invalidMessage', invalidMessage);
   const normalize = (typed: string) => normalizeIdentifier(typed, format);
@@ -57,6 +57,7 @@ export function IdentifierField({ value, defaultValue = '', onValueChange, forma
   useLayoutEffect(() => { setOwnValidity(input.current, violation ? message ?? ' ' : ''); }, [violation, message]);
   return <ControlField label={caption} hint={hint} error={error || (reported ? message : undefined)} errorRole={error ? undefined : 'alert'} required={props.required} controlId={props.id}>
     <InputControl {...props} ref={node => { input.current = node; assignRef(ref, node); }} className={cx('hw-identifier-field', className)} type="text" dir="ltr" inputMode={mode} spellCheck={false} autoCapitalize={mode === 'text' ? 'characters' : 'off'}
+      data-size={size} data-variant={variant}
       name={grouped ? undefined : name} value={shown} aria-invalid={reported ? true : props['aria-invalid']}
       onChange={event => type(event.currentTarget)}
       onCompositionStart={event => { onCompositionStart?.(event); composing.current = true; }} onCompositionEnd={event => { onCompositionEnd?.(event); composing.current = false; type(event.currentTarget); }} />
