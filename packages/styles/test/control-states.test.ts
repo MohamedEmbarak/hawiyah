@@ -16,6 +16,22 @@ const tinted = [
   ['<div class="hw-multi-select-options"><label data-is="hover"><input type="checkbox" checked>Health</label></div>', 'label'], ['<div class="hw-search-option" aria-selected="true"><strong>Ri</strong>yadh</div>', 'strong', 'div'],
   ['<details class="hw-portal-branch" data-current="true"><summary data-is="hover">Services</summary></details>', 'summary'], ['<nav class="hw-secondary-nav"><a aria-current="page" data-is="hover">Home</a></nav>', 'a'],
 ] as const;
+const focus = 'data-is="focus-visible focus"';
+/** Every control whose ring stands apart from it. */
+const apart = [
+  ...variants.map(variant => [`<button class="hw-button" data-variant="${variant}" ${focus}>Send</button>`, 'button']), [`<button class="hw-button" aria-disabled="true" ${focus}>Send</button>`, 'button'],
+  [`<input class="hw-checkbox" type="checkbox" ${focus}>`, 'input'], [`<input class="hw-radio" type="radio" ${focus}>`, 'input'], [`<input class="hw-switch" type="checkbox" role="switch" ${focus}>`, 'input'],
+  [`<input class="hw-slider" type="range" ${focus}>`, 'input'], [`<input class="hw-input" readonly ${focus}>`, 'input'], [`<textarea class="hw-textarea" readonly ${focus}></textarea>`, 'textarea'],
+  [`<div class="hw-tag-input" data-is="focus-within"></div>`, 'div'], [`<fieldset class="hw-rating"><label><input type="radio" ${focus}></label></fieldset>`, 'label'], [`<a class="hw-link" href="#" ${focus}>Guide</a>`, 'a'],
+  [`<div class="hw-prose"><a href="#" ${focus}>Guide</a></div>`, 'a'], [`<nav class="hw-breadcrumb"><a href="#" ${focus}>Home</a></nav>`, 'a'], [`<button class="hw-search-term" ${focus}>Licence</button>`, 'button'],
+  ...['item', 'arrow'].map(part => [`<nav class="hw-pagination"><button class="hw-button hw-pagination-${part}" data-variant="ghost" ${focus}></button></nav>`, 'button']), [`<nav class="hw-pagination"><button class="hw-button hw-pagination-arrow" data-variant="ghost" aria-disabled="true" ${focus}></button></nav>`, 'button'],
+] as [html: string, selector: string][];
+/** Every joined control, whose ring lies inside its edge. */
+const joined = [
+  ...['', 'data-variant="outline"'].flatMap(variant => [[`<fieldset class="hw-toggle-group" ${variant}><label><input type="radio" ${focus}>Day</label></fieldset>`, 'label'], [`<fieldset class="hw-toggle-group" ${variant}><button class="hw-button" aria-pressed="false" ${focus}>Day</button></fieldset>`, 'button']]),
+  [`<div class="hw-button-group" data-variant="attached"><button class="hw-button" ${focus}>Day</button></div>`, 'button'], [`<div class="hw-input-group"><input class="hw-input" readonly ${focus}></div>`, 'input'],
+  [`<div class="hw-input-group"><button class="hw-button" ${focus}>Check</button></div>`, 'button'], [`<button class="hw-calendar-day" ${focus}>1</button>`, 'button'],
+] as [html: string, selector: string][];
 const button = (variant: string, more = '') => show(`<button class="hw-button" data-variant="${variant}" ${more}>Send</button>`, 'button')[0]!;
 /** The smallest distance of two fills that is seen, see look.ts. */
 const seen = 3.9, outside = ['solid', '2px', '2px'], inside = ['solid', '2px', 'calc(-1 * (2px + 2px))'], along = ['solid', '2px', 'calc(-1 * 2px)'];
@@ -65,25 +81,14 @@ describe.each(palettes.map(look => [look.name, look] as const))('%s', (_, look) 
     expect([icon(''), icon('data-size="lg"'), icon('data-size="sm"')]).toEqual(['1.25rem', '1.25rem', '1rem']);
   });
   it('[ring] there is one focus ring: 2px, away from the control, and inside the edge where controls are joined', () => {
-    const focus = 'data-is="focus-visible focus"';
-    for (const [html, selector] of [
-      ...variants.map(variant => [`<button class="hw-button" data-variant="${variant}" ${focus}>Send</button>`, 'button']),
-      [`<input class="hw-checkbox" type="checkbox" ${focus}>`, 'input'], [`<input class="hw-radio" type="radio" ${focus}>`, 'input'], [`<input class="hw-switch" type="checkbox" role="switch" ${focus}>`, 'input'],
-      [`<input class="hw-slider" type="range" ${focus}>`, 'input'], [`<input class="hw-input" readonly ${focus}>`, 'input'], [`<textarea class="hw-textarea" readonly ${focus}></textarea>`, 'textarea'],
-      [`<div class="hw-tag-input" data-is="focus-within"></div>`, 'div'], [`<fieldset class="hw-rating"><label><input type="radio" ${focus}></label></fieldset>`, 'label'], [`<a class="hw-link" href="#" ${focus}>Guide</a>`, 'a'],
-    ] as const) expect(ring(show(html!, selector!)[0]!), html).toEqual(outside);
-    for (const [html, selector] of [
-      ...['', 'data-variant="outline"'].flatMap(variant => [[`<fieldset class="hw-toggle-group" ${variant}><label><input type="radio" ${focus}>Day</label></fieldset>`, 'label'], [`<fieldset class="hw-toggle-group" ${variant}><button class="hw-button" aria-pressed="false" ${focus}>Day</button></fieldset>`, 'button']]),
-      [`<div class="hw-button-group" data-variant="attached"><button class="hw-button" ${focus}>Day</button></div>`, 'button'], [`<div class="hw-input-group"><input class="hw-input" readonly ${focus}></div>`, 'input'],
-      [`<div class="hw-input-group"><button class="hw-button" ${focus}>Check</button></div>`, 'button'], [`<button class="hw-calendar-day" ${focus}>1</button>`, 'button'],
-    ] as const) expect(ring(show(html!, selector!)[0]!), html).toEqual(inside);
+    for (const [html, selector] of apart) expect(ring(show(html, selector)[0]!), html).toEqual(outside);
+    for (const [html, selector] of joined) expect(ring(show(html, selector)[0]!), html).toEqual(inside);
     // The calendar button of static markup is no .hw-button, and Angular gives it no variant. The focus adds no fill.
     for (const [control, part] of [['date-picker', 'class="hw-date-picker-trigger"'], ['date-picker', 'class="hw-button hw-date-picker-trigger"'], ['date-picker', 'class="hw-button hw-date-picker-trigger" data-variant="ghost"'], ['search', 'class="hw-button hw-search-clear" data-variant="ghost"']]) {
       const [button] = show(`<div class="hw-${control}-control"><input class="hw-input"><button ${part} ${focus}></button></div>`, 'button'); expect(ring(button!), part).toEqual(along); expect(look.style(button!, 'background-color'), part).toBe('transparent');
     }
   });
   it('[ring] the ring is seen on what is under it, also on the fill of a chosen segment, a chosen day and a joined button', () => {
-    const focus = 'data-is="focus-visible focus"';
     for (const [html, selector] of [
       ...['', 'data-variant="outline"'].flatMap(variant => ['', 'checked'].map(chosen => [`<fieldset class="hw-toggle-group" ${variant}><label><input type="radio" ${chosen} ${focus}>Day</label></fieldset>`, 'label'])),
       ['<fieldset class="hw-toggle-group" data-hw-readonly="true"><label><input type="radio" checked readonly data-is="focus-visible focus">Day</label></fieldset>', 'label'],
@@ -130,7 +135,7 @@ describe.each(palettes.map(look => [look.name, look] as const))('%s', (_, look) 
     // The value is above the largest one, so the button that raises it is unavailable.
     for (const [field, step] of [['aria-invalid="true"', 'aria-disabled="true"'], ['data-is="user-invalid"', '']]) for (const part of parts(field!, step)) expect(look.style(part, 'border-color'), field).toBe(color('danger'));
     const locked = 'aria-disabled="true"'; for (const part of parts('readonly', locked, locked)) expect(look.style(part, 'border-color')).toBe(color('border-strong'));
-    const focus = 'data-is="focus-visible focus"', [less, , more] = parts('', focus, focus); for (const button of [less, more]) expect(ring(button!)).toEqual(inside);
+    const [less, , more] = parts('', focus, focus); for (const button of [less, more]) expect(ring(button!)).toEqual(inside);
     expect(ring(parts(`readonly ${focus}`)[1]!)).toEqual(inside);
   });
   it('[choice-states] checkbox, radio and switch tell editable, read-only, unavailable and in error apart', () => {
@@ -217,6 +222,15 @@ describe('a brand of the application', () => {
       const [red, green, share] = blue.style(show(html, selector)[0]!, 'color').match(/[\da-f]{2}/gi)!.map(value => Number.parseInt(value, 16));
       expect(share, html).toBeGreaterThan(green! + 20); expect(green, html).toBeGreaterThan(red!);
     }
+  });
+});
+
+describe('the focus tokens of the application', () => {
+  it('[ring] every ring takes its width and its distance from the two tokens', () => {
+    const wide = palette('custom', 'light', [], { '--hw-focus-width': '3px', '--hw-focus-offset': '4px' });
+    const ring = ([html, selector]: [string, string]) => ['outline-width', 'outline-offset'].map(property => wide.style(show(html, selector)[0]!, property));
+    for (const control of apart) expect(ring(control), control[0]).toEqual(['3px', '4px']);
+    for (const control of joined) expect(ring(control), control[0]).toEqual(['3px', 'calc(-1 * (4px + 3px))']);
   });
 });
 

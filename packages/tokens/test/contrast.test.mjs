@@ -76,8 +76,8 @@ for (const [name, theme] of Object.entries(source.themes)) {
     test(`${name} ${mode}: the fills of hover and read-only differ from the box under them and keep their text readable`, () => {
       const on = (foreground, background) => Math.min(...['canvas', 'surface', 'surface-raised'].map(surface => ratio(color[foreground], color[background], color[surface])));
       for (const text of ['text', 'text-muted', 'text-subtle', 'link-hover', 'link-neutral', 'on-action-secondary']) assert.ok(on(text, 'surface-hover') >= 4.5, `${text}/surface-hover: ${on(text, 'surface-hover').toFixed(2)}:1`);
-      // The label of a soft or a pressed button takes the link colour while its tint is one step stronger.
-      assert.ok(on('link', 'primary-subtle-hover') >= 4.5, `link/primary-subtle-hover: ${on('link', 'primary-subtle-hover').toFixed(2)}:1`);
+      // The stylesheets mix a deeper shade of primary-text for a label on this fill; control-states.test.ts measures it.
+      assert.ok(on('text', 'primary-subtle-hover') >= 4.5, `text/primary-subtle-hover: ${on('text', 'primary-subtle-hover').toFixed(2)}:1`);
       for (const line of ['border-strong', 'focus', 'focus-contrast']) assert.ok(on(line, 'surface-hover') >= 3, `${line}/surface-hover: ${on(line, 'surface-hover').toFixed(2)}:1`);
       // The smallest step of the source is neutral-100 on white, 1.10:1. Less than 1.08:1 is not seen.
       const steps = [

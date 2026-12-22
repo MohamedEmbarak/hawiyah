@@ -35,9 +35,9 @@
 .hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page'] { border-color: var(--hw-profile-page-current-border, var(--hw-color-border)); }
 .hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page']::after { background: var(--hw-color-on-disabled); }
 .hw-pagination:has(.hw-pagination-item:disabled) .hw-pagination-ellipsis { color: var(--hw-color-on-disabled); }
-.hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page]):focus-visible:not(:disabled, [aria-disabled='true']) { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; background: var(--hw-color-surface-hover); }
+.hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page]):focus-visible:not(:disabled, [aria-disabled='true']) { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); background: var(--hw-color-surface-hover); }
 /* An arrow at the first or last page, and an unavailable gap trigger, stay focusable and keep the ring. */
-.hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; }
+.hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
 .hw-pagination-arrow::before { content: ''; inline-size: 18px; block-size: 18px; background: currentColor; mask: url('./assets/icons/arrow-right-01.svg') center / contain no-repeat; transform: scaleX(var(--_hw-inline-sign, 1)); }
 .hw-pagination-arrow[data-hw-previous]::before { transform: scaleX(calc(-1 * var(--_hw-inline-sign, 1))); }
 .hw-pagination-gap { position: static; }

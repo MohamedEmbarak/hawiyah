@@ -48,7 +48,7 @@ describe('controls that stay focusable while unavailable',()=>{
     expect(pagination).not.toMatch(/hw-pagination-arrow:disabled/);
   });
   it('draws the focus ring of an aria-disabled button, carousel arrow and pagination arrow at full opacity',()=>{
-    expect(declarations(buttons,`.hw-button[aria-disabled='true']:focus-visible`)).toBe('outline: 2px solid var(--hw-button-focus-color); outline-offset: 2px;');
+    expect(declarations(buttons,`.hw-button[aria-disabled='true']:focus-visible`)).toBe('outline: var(--hw-focus-width) solid var(--hw-button-focus-color); outline-offset: var(--hw-focus-offset);');
     expect(declarations(buttons,'.hw-button')).toContain('--hw-button-focus-color: var(--hw-color-focus-contrast);');
     const arrow=declarations(carousel,`.hw-button.hw-carousel-arrow[aria-disabled='true']:focus-visible`);
     expect(arrow).toContain('opacity: 1;'); expect(token(arrow,'background')).toBe('disabled'); expect(token(arrow,'color')).toBe('on-disabled');
