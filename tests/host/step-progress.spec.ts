@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { qualityCases } from './quality';
-import { ADAPTERS, box, computed, knownGap, middleRow, openCase, section, type Adapter } from './support';
+import { ADAPTERS, box, computed, knownGap, middleRow, openCase, paintedColour, section, type Adapter } from './support';
 
 // The vanilla Stepper reads and writes data-active-index on its list: with it an HTML author states the current step
 // (docs/components/stepper.md). React, Vue and Angular take the same number as activeIndex and write no attribute.
@@ -138,14 +138,14 @@ for (const adapter of ADAPTERS) {
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     await openCase(page, 'step-progress-views', { adapters: [adapter] });
     const rings = section(page, adapter).locator('.hw-stepper-ring');
-    const [filled, empty] = await rings.first().evaluate((node) => ['Highlight', 'Canvas'].map((name) => {
-      const probe = document.createElement('i'); probe.style.color = name; node.append(probe);
-      const channels = getComputedStyle(probe).color.match(/\d+/g)!.slice(0, 3); probe.remove(); return `${channels.join(',')},255`;
-    }));
+    const [filled, empty] = [await paintedColour(page, 'Highlight'), await paintedColour(page, 'Canvas')];
+    // Two steps of rounding can differ by one in a colour with opacity.
+    const near = (one: string, other: string) => one.split(',').every((channel, index) => Math.abs(Number(channel) - Number(other.split(',')[index])) <= 2);
+    const named = (row: string[]) => [row[2]!, row.at(-3)!].map((colour) => near(colour, filled) ? 'filled' : near(colour, empty) ? 'empty' : colour);
     const [part, full] = [await middleRow(page, await rings.nth(0).screenshot()), await middleRow(page, await rings.nth(1).screenshot())];
     // Step 2 of 5 fills the right side; the circle at the edge is there on both sides.
-    expect([part[2], part.at(-3)], 'step 2 of 5').toEqual([empty, filled]); expect([full[2], full.at(-3)], 'complete').toEqual([filled, filled]);
-    for (const edge of [part[0], part.at(-1), full[0], full.at(-1)]) expect(contrast(edge!, empty!), `circle ${edge}`).toBeGreaterThanOrEqual(3);
+    expect(named(part), `step 2 of 5, ${filled} on ${empty}`).toEqual(['empty', 'filled']); expect(named(full), 'complete').toEqual(['filled', 'filled']);
+    for (const edge of [part[0], part.at(-1), full[0], full.at(-1)]) expect(contrast(edge!, empty), `circle ${edge}`).toBeGreaterThanOrEqual(3);
   });
 
   test(`step-progress-views ${adapter} [sph-print] paper keeps the ring, the markers, the check mark and the lines`, async ({ page }) => {

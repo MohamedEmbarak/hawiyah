@@ -12,7 +12,7 @@
 import { angularClassMembers, classDeclaration } from './declarations-angular.mjs';
 import { FRAMEWORKS } from './members.mjs';
 import { resolveExport } from './program.mjs';
-import { targetsFor } from './targets.mjs';
+import { TARGET_OVERRIDES, targetsFor } from './targets.mjs';
 
 /** The component, directive and controller factory exports of each adapter, sorted. */
 export function componentExports(context) {
@@ -45,15 +45,19 @@ export function componentExports(context) {
  * @param {any} context createDeclarationProgram() result
  * @param {string[]} ids the page ids of components.json
  * @param {{ framework: string, name: string, approvedBy?: string, reason?: string }[]} unowned UNOWNED_EXPORTS
+ * @param {Record<string, { shownBeside?: string }>} overrides TARGET_OVERRIDES
  * @returns {{ exports: Record<string, string[]>, owners: Map<string, string[]>, problems: string[] }}
  */
-export function checkOwnership(context, ids, unowned = []) {
+export function checkOwnership(context, ids, unowned = [], overrides = TARGET_OVERRIDES) {
   const exists = (framework, name) => resolveExport(context, framework, name) !== null;
   const owners = new Map();
   for (const id of ids) {
     const targets = targetsFor(id, exists);
+    const other = overrides[id]?.shownBeside;
+    const documented = other && ids.includes(other) ? targetsFor(other, exists) : null;
     for (const framework of FRAMEWORKS) {
       for (const name of new Set(targets[framework])) {
+        if (documented?.[framework].includes(name)) continue;
         const key = `${framework} ${name}`;
         if (!owners.has(key)) owners.set(key, []);
         owners.get(key).push(id);
