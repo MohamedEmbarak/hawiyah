@@ -106,6 +106,25 @@ describe('Angular hydration of server-rendered components', () => {
     expect([...shells[0]!.children].map(child => child.localName)).toEqual(['a', 'div', 'aside', 'main', 'div']); expect(shells[1]!.querySelector('.hw-app-shell-sidebar')!.childElementCount).toBe(0); expect(shells[1]!.getAttribute('data-side')).toBe('end');
   });
 
+  // The server markup of a page and the hydrated markup, for the two components; a first client render changes neither.
+  const rendered = (html: string) => html.replace(/<!--.*?-->/gs, '').replace(/ (?:ngh|data-hw-filled)="[^"]*"/g, '');
+  it('[fp-server] hydrates the filter panel in place, and the list of applied filters still follows its label and its items', async () => {
+    const page = pages.find(entry => entry.name === 'filter panel and applied filters')!;
+    const { host, before } = await hydrate(scenarios.find(scenario => scenario.name === page.name)!);
+    expect(errors).toEqual([]); expect(before.filter(element => !element.isConnected)).toEqual([]); expect(rendered(host.innerHTML)).toBe(rendered(/<ssr-host[^>]*>(.*)<\/ssr-host>/s.exec(page.html)![1]!));
+    const [list, own] = [...host.querySelectorAll('hw-applied-filters')], state = application!.components[0]!.instance as { listName: string; filters: unknown[]; log: unknown[] };
+    // The host is OnPush: a click on Clear, which it listens to, is what renders it again.
+    const update = async () => { const { length } = state.log; host.querySelector<HTMLButtonElement>('.hw-filter-panel-actions button[type="button"]')!.click(); expect(state.log.length).toBe(length + 1); await application!.whenStable(); };
+    state.listName = 'Active filters'; await update(); expect(list!.getAttribute('aria-label')).toBe('Active filters'); expect(own!.getAttribute('aria-label')).toBe('Read only');
+    state.filters = []; await update(); expect(list!.hasAttribute('aria-label')).toBe(false); expect(list!.hasAttribute('role')).toBe(false); expect(own!.getAttribute('aria-label')).toBe('Read only');
+  });
+  it('[rv-server] hydrates the results view in place, with the selected options', async () => {
+    const page = pages.find(entry => entry.name === 'results view')!;
+    const { host, before } = await hydrate(scenarios.find(scenario => scenario.name === page.name)!);
+    expect(errors).toEqual([]); expect(before.filter(element => !element.isConnected)).toEqual([]); expect(rendered(host.innerHTML)).toBe(rendered(/<ssr-host[^>]*>(.*)<\/ssr-host>/s.exec(page.html)![1]!));
+    expect([...host.querySelectorAll('select')].map(select => select.value)).toEqual(['old', '25']);
+  });
+
   it('keeps hydrated tabs interactive', async () => {
     const { host } = await hydrate(scenarios.find(scenario => scenario.name === 'tabs')!);
     const tabs = [...host.querySelector('hw-tabs')!.querySelectorAll<HTMLButtonElement>('[role="tab"]')];

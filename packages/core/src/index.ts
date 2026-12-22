@@ -323,3 +323,5 @@ export { bindLinkNavigation, isLinkNavigationHandled } from './link-navigation.j
 export type { LinkNavigation, LinkNavigationOptions, LinkNavigationTarget } from './link-navigation.js';
 export { getNavigationItemKind, getNavigationGroupEntries, isNavigationGroupOpen, getNavigationCurrentId, revealNavigationCurrent } from './navigation-list.js';
 export type { NavigationItem, NavigationItemKind } from './navigation-list.js';
+export { closeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from './filter-panel.js';
+export type { AppliedFilterItem } from './filter-panel.js';

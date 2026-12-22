@@ -20,3 +20,5 @@ export * from './site-verification.js';
 export * from './content-navigation.js';
 
 export * from './file-upload-list.js';
+export * from './filter-panel.js';
+export * from './results-view.js';

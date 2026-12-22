@@ -29,3 +29,7 @@ export { ContentNavigation } from './content-navigation.js';
 export type { ContentNavigationItem } from './content-navigation.js';
 
 export { FileUploadList } from './file-upload-list.js';
+export { FilterPanel, FilterGroup, AppliedFilters } from './filter-panel.js';
+export type { AppliedFilterItem } from './filter-panel.js';
+export { ResultsView } from './results-view.js';
+export type { ResultsStatus } from './results-view.js';

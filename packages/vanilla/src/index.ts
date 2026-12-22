@@ -21,6 +21,8 @@ import { createSideNavigation } from './side-navigation.js';
 export { createSideNavigation };
 export type { SideNavigationOptions, SideNavigationController } from './side-navigation.js';
 import { createCopyButton } from './copy-button.js';
+import { createFilterPanel, createAppliedFilters } from './filter-panel.js';
+import { createResultsView } from './results-view.js';
 export { createCopyButton };
 export type { CopyButtonOptions, CopyButtonController } from './copy-button.js';
 export type { CopyStatus, CopyResult } from '@hawiyah/core';
@@ -59,6 +61,8 @@ const factories: Record<string, (element: HTMLElement) => Controller> = {
   accordion: createAccordion,
   'navigation-drawer': element => createNavigationDrawer(element as HTMLDialogElement),
   'side-navigation': createSideNavigation, 'copy-button': createCopyButton,
+  'filter-panel': element => createFilterPanel(element as HTMLFormElement), 'applied-filters': createAppliedFilters,
+  'results-view': createResultsView,
   'portal-header': createPortalHeader,
   'skip-link': element => createSkipLink(element as HTMLAnchorElement),
   tabs: createTabs, dialog: element => createDialog(element as HTMLDialogElement), combobox: createCombobox,
@@ -118,3 +122,7 @@ export function enhance(root?: ParentNode): () => void {
 
 export { createFileUploadList } from './file-upload-list.js';
 export type { FileUploadListOptions } from './file-upload-list.js';
+export { createFilterPanel, createAppliedFilters };
+export type { FilterPanelOptions, FilterPanelController, AppliedFiltersOptions, AppliedFiltersController, AppliedFilterItem } from './filter-panel.js';
+export { createResultsView };
+export type { ResultsStatus, ResultsViewOptions, ResultsViewController } from './results-view.js';

@@ -50,5 +50,7 @@
 @import './tooltip-placement.css';
 
 @import './code.css';
+@import './filter-panel.css';
+@import './results-view.css';
 /* Last: its flow rules space the components placed inside .hw-prose. */
 @import './prose.css';

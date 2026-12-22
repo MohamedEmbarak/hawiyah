@@ -141,6 +141,7 @@
   hw-combobox, hw-password-field, hw-search-field, hw-pin-input, hw-tag-input, hw-multi-select, hw-file-dropzone, hw-file-upload,
   hw-calendar, hw-date-picker, hw-accordion, hw-collapsible,
   hw-tree-view, hw-tabs, hw-secondary-nav, hw-pagination, hw-breadcrumb, hw-stepper, hw-service-details,
+  hw-filter-panel, hw-filter-group, hw-results-view,
   hw-progress, hw-meter, hw-description-list, hw-timeline, hw-notification-list, hw-feedback
 ):where(:not([hidden])) { display: block; }
 /* Wide content scrolls inside these hosts instead of widening a narrow parent. */

@@ -1,0 +1,94 @@
+import { useId, useImperativeHandle, useLayoutEffect, useRef } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
+import { hasText, prepareRemovalFocus } from '@hawiyah/core';
+import type { Option } from '@hawiyah/core';
+import { Alert } from './display.js';
+import { useFormReset } from './expanded-shared.js';
+import { Button, Select } from './forms.js';
+import { cx, text, useControllable } from './shared.js';
+
+export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
+interface ResultsViewBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> {
+  /** Text of the heading, which names the section unless an aria-label or aria-labelledby prop does. */
+  title: string;
+  /** Level of the heading. The heading of the empty message is one level below it. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  status?: ResultsStatus;
+  /** Status text while `status` is "ready", with the count in it. Required then. */
+  resultsMessage?: string;
+  /** Status text while `status` is "loading". Required then. */
+  loadingMessage?: string;
+  /** Heading of the empty message, also announced while `status` is "empty". Required then. */
+  emptyTitle?: string;
+  emptyDescription?: string;
+  /** Text of the alert while `status` is "error". Required then. */
+  errorMessage?: string;
+  /** Visible label of the sort select, which is rendered when `sortOptions` has entries. */
+  sortLabel?: string;
+  sortOptions?: readonly Option[];
+  sort?: string;
+  /** Else the first option that is not disabled. */
+  defaultSort?: string;
+  onSortChange?: (sort: string) => void;
+  /** Visible label of the page size select, which is rendered when `pageSizeOptions` has entries. */
+  pageSizeLabel?: string;
+  pageSizeOptions?: readonly number[];
+  pageSize?: number;
+  /** Else the first option. */
+  defaultPageSize?: number;
+  onPageSizeChange?: (pageSize: number) => void;
+  /** Controls after the two selects, such as a view switch. */
+  toolbar?: ReactNode;
+  /** Replaces the default empty message. */
+  empty?: ReactNode;
+  pagination?: ReactNode;
+}
+/** `retryLabel` names the button rendered in the alert with `onRetry`. */
+export type ResultsViewProps = ResultsViewBaseProps & ({ onRetry?: undefined; retryLabel?: string } | { onRetry?: () => void; retryLabel: string });
+/** The states around a list: loading, none, failed, sorted, paged. The content stays mounted in every state and is hidden
+ * only while `status` is "empty". The application fetches, sorts and counts. `ref` receives the section, whose `focus()`
+ * focuses the heading: call it after a page change. */
+export function ResultsView({ title, headingLevel = 2, status = 'ready', resultsMessage, loadingMessage, emptyTitle, emptyDescription, errorMessage, retryLabel, onRetry, sortLabel, sortOptions, sort: controlledSort, defaultSort, onSortChange, pageSizeLabel, pageSizeOptions, pageSize: controlledPageSize, defaultPageSize, onPageSizeChange, toolbar, empty, pagination, children, className, ref, ...props }: ResultsViewProps) {
+  const generated = useId(), id = props.id ?? `hw-results-${generated}`;
+  const firstSort = sortOptions?.find(option => !option.disabled)?.value ?? '', firstPageSize = pageSizeOptions?.[0] ?? 0;
+  const [heldSort, setSort] = useControllable(controlledSort, defaultSort ?? firstSort, onSortChange);
+  const [heldPageSize, setPageSize] = useControllable(controlledPageSize, defaultPageSize ?? firstPageSize, onPageSizeChange);
+  // A value that no option carries shows the first option, also after a form reset.
+  const shownSort = (value?: string) => value !== undefined && sortOptions?.some(option => option.value === value) ? value : firstSort;
+  const shownPageSize = (value?: number) => value !== undefined && pageSizeOptions?.includes(value) ? value : firstPageSize;
+  const sort = shownSort(heldSort), pageSize = shownPageSize(heldPageSize);
+  const root = useRef<HTMLElement>(null), heading = useRef<HTMLHeadingElement>(null);
+  useImperativeHandle(ref, () => Object.assign(root.current!, { focus: (options?: FocusOptions) => heading.current?.focus(options) }), []);
+  useFormReset(root, () => {
+    const initialSort = shownSort(defaultSort), initialPageSize = shownPageSize(defaultPageSize);
+    if (initialSort !== sort) setSort(initialSort);
+    if (initialPageSize !== pageSize) setPageSize(initialPageSize);
+  });
+  // A retry usually leads to "loading", which removes the button that has focus; so does a retry that takes the handler away.
+  const retried = useRef<(() => void) | undefined>(undefined);
+  useLayoutEffect(() => { if (status !== 'error' || !onRetry) { retried.current?.(); retried.current = undefined; } }, [status, onRetry]);
+  const retry = () => { if (root.current) retried.current = prepareRemovalFocus(root.current, document.activeElement as HTMLElement, { item: ':scope > .hw-alert', control: 'button', fallback: heading.current }); onRetry?.(); };
+
+  const name = text('ResultsView', 'title', title), named = hasText(props['aria-label']) || hasText(props['aria-labelledby']);
+  const Heading = `h${headingLevel}` as 'h2', EmptyHeading = `h${Math.min(headingLevel + 1, 6)}` as 'h3';
+  const emptyName = status === 'empty' ? text('ResultsView', 'emptyTitle', emptyTitle, 'status is "empty"') : undefined;
+  const message = status === 'ready' ? text('ResultsView', 'resultsMessage', resultsMessage, 'status is "ready"') : status === 'loading' ? text('ResultsView', 'loadingMessage', loadingMessage, 'status is "loading"') : emptyName;
+  const sortName = sortOptions?.length ? text('ResultsView', 'sortLabel', sortLabel, 'sortOptions is given') : undefined;
+  const pageSizeName = pageSizeOptions?.length ? text('ResultsView', 'pageSizeLabel', pageSizeLabel, 'pageSizeOptions is given') : undefined;
+  return <section {...props} ref={root} className={cx('hw-results', className)} data-status={status} aria-labelledby={props['aria-labelledby'] ?? (named || !name ? undefined : `${id}-title`)}>
+    <div className="hw-results-header hw-toolbar">
+      {name && <Heading ref={heading} className="hw-results-title" id={`${id}-title`} tabIndex={-1}>{name}</Heading>}
+      {/* The alert announces an error itself. */}
+      <p className="hw-results-status" role="status">{message}</p>
+      {(sortName || pageSizeName || toolbar) && <div className="hw-results-controls">
+        {sortName && <div className="hw-results-control"><Select id={`${id}-sort`} label={sortName} options={sortOptions} value={sort} onChange={event => setSort(event.currentTarget.value)} /></div>}
+        {pageSizeName && <div className="hw-results-control"><Select id={`${id}-page-size`} label={pageSizeName} options={pageSizeOptions!.map(size => ({ value: String(size), label: String(size) }))} value={String(pageSize)} onChange={event => setPageSize(Number(event.currentTarget.value))} /></div>}
+        {toolbar}
+      </div>}
+    </div>
+    {status === 'error' && <Alert tone="danger"><p>{text('ResultsView', 'errorMessage', errorMessage, 'status is "error"')}</p>{onRetry && <Button variant="secondary" onClick={retry}>{text('ResultsView', 'retryLabel', retryLabel, 'onRetry is given')}</Button>}</Alert>}
+    {status === 'empty' && (empty || <div className="hw-empty">{emptyName && <EmptyHeading>{emptyName}</EmptyHeading>}{emptyDescription && <p>{emptyDescription}</p>}</div>)}
+    <div className="hw-results-content" aria-busy={status === 'loading' || undefined} hidden={status === 'empty'}>{children}</div>
+    {pagination && <div className="hw-results-pagination">{pagination}</div>}
+  </section>;
+}

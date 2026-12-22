@@ -1,0 +1,44 @@
+/* ResultsView. The markup of every adapter ({id} is the id of the section, or a generated one):
+
+   <section class="hw-results" data-status="ready" aria-labelledby="{id}-title">
+     <div class="hw-results-header hw-toolbar">
+       <h2 class="hw-results-title" id="{id}-title" tabindex="-1">Requests</h2>
+       <p class="hw-results-status" role="status">24 requests</p>
+       <div class="hw-results-controls">
+         <div class="hw-results-control"><div class="hw-field"><label class="hw-label" for="{id}-sort" id="{id}-sort-label">Sort by</label>
+           <select class="hw-select" id="{id}-sort" aria-labelledby="{id}-sort-label">options</select></div></div>
+         <div class="hw-results-control">the same with {id}-page-size</div>
+         the toolbar region
+       </div>
+     </div>
+     <div class="hw-alert" data-tone="danger" role="alert"><div class="hw-alert-content"><p>message</p>
+       <button type="button" class="hw-button" data-variant="secondary" data-size="md">Try again</button></div></div>
+     <div class="hw-empty"><h3>No requests</h3><p>description</p></div>
+     <div class="hw-results-content" aria-busy="true">the content</div>
+     <div class="hw-results-pagination">the pagination region</div>
+   </section>
+
+   The alert exists only while data-status is "error", the empty message (or the region that replaces it) only while it is
+   "empty", when the content is hidden. aria-busy is present only while it is "loading". The headings follow the level of
+   the title. In Angular the .hw-results-control is the hw-select host, which names its select with
+   label[for] alone. */
+.hw-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-4); min-inline-size: 0; color: var(--hw-color-text); font-family: var(--hw-font-sans); font-size: var(--hw-text-md); line-height: var(--hw-leading-normal); }
+.hw-results-header { justify-content: start; min-inline-size: 0; }
+.hw-results-title { min-inline-size: 0; margin: 0; border-radius: var(--hw-radius-sm); color: var(--hw-color-heading, var(--hw-color-text)); font-size: var(--hw-text-xl); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); overflow-wrap: anywhere; }
+.hw-results-title:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; }
+/* Never display: none, also without text: a live region that appears together with its text is not announced. */
+.hw-results-status { min-inline-size: 0; margin: 0; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; }
+/* The empty message shows the same words as a heading. */
+.hw-results[data-status='empty'] > .hw-results-header > .hw-results-status { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.hw-results-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-3); min-inline-size: 0; max-inline-size: 100%; margin-inline-start: auto; }
+.hw-results-control { min-inline-size: 0; max-inline-size: 100%; }
+.hw-results-control > .hw-field { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); }
+.hw-results-control > .hw-field > .hw-select { inline-size: auto; min-inline-size: 0; max-inline-size: 100%; }
+.hw-results > .hw-alert > .hw-alert-content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hw-space-3); }
+.hw-results > .hw-alert > .hw-alert-content > p { min-inline-size: 0; overflow-wrap: anywhere; }
+/* .hw-empty styles h2 and h3; here the heading may be deeper. */
+.hw-results > .hw-empty > :is(h2, h3, h4, h5, h6) { max-inline-size: 34rem; margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); }
+.hw-results-content { min-inline-size: 0; }
+/* Angular renders these regions always, without whitespace. */
+.hw-results-controls:empty, .hw-results-pagination:empty { display: none; }
+@media (forced-colors: active) { .hw-results-title:focus-visible { outline-color: Highlight; } }
