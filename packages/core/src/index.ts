@@ -2,6 +2,8 @@
 // adapters use is in internal.ts, the entry @hawiyah/core/internal. A name added here stays for the whole major version.
 import { requireLocale } from './locale.js';
 
+export { announce } from './announce.js';
+export type { CloseRequest, FocusTarget } from './dialog.js';
 export { getDirection } from './direction.js';
 export type { Direction, Orientation } from './direction.js';
 export { filterOptions } from './options.js';
@@ -98,6 +100,8 @@ export { observeFormReset, sameValue } from './form-reset.js';
 export type { FormResetObserver } from './form-reset.js';
 export type { SiteVerificationLabels, SiteVerificationOptions } from './site-verification.js';
 export { normalizeRatingMax, normalizeRatingValue } from './rating.js';
+export { observeOverflow } from './overflow.js';
+export type { OverflowEdges, OverflowObserver, OverflowOptions } from './overflow.js';
 export { getPaginationItems } from './pagination.js';
 export type { PaginationItem } from './pagination.js';
 export type { ContentMount } from './content-mount.js';
@@ -105,6 +109,7 @@ export type { HeadingLevelOption } from './heading.js';
 export type { ContentNavigationItem } from './content-navigation.js';
 export { prepareRemovalFocus } from './removal-focus.js';
 export type { RemovalFocusOptions } from './removal-focus.js';
+export { reserveBottomSpace } from './reserve-space.js';
 export type { HeadingLevel } from './heading.js';
 export type { IconName } from './icons.js';
 export { resetTextWarnings } from './text.js';

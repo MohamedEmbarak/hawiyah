@@ -374,6 +374,12 @@ place, such as a sticky header, is measured and left free, and the page's own
   `helpful` is `null` until the reader has chosen. `reasons` is present while
   Feedback offers reasons for either answer: the values of the checked reasons
   of the current answer, in list order, emptied when the answer changes.
+- `CloseRequest` is `{ reason, event, defaultPrevented, preventDefault() }`: a dialog is
+  about to close because the reader asked for it. `reason` is `'escape'`, `'backdrop'`,
+  `'close-button'` or `'swipe'`, and `event` the native event. `preventDefault()` keeps
+  the dialog open.
+- `FocusTarget` is `HTMLElement | null | (() => HTMLElement | null)`: where the focus goes
+  when a dialog opens or has closed. A function is asked at that moment.
 - `ConsentChoice` is `'accepted' | 'rejected'`, the payload of the consent
   action of CookieConsent.
 - `ContentMount` is `'all' | 'visited' | 'active'`: when the content of a panel is
@@ -449,14 +455,60 @@ query of marks or tatweel only have no suggestions. `maxSuggestions` is floored 
 0 to 100, 8 for a value that is not a number. The filter is local: it has no network,
 ranking or remote dictionary.
 
-Escape closes an open suggestion list first, and then the modal dialog around the
-input, unless that dialog has `closedby="none"`.
+Escape closes an open suggestion list first, then a panel that is open in the modal
+dialog around the input, and then that dialog, unless it has `closedby="none"`.
 
 ## Toast dismissal
 
 When the dismissed toast held the focus, the focus goes to the next enabled dismiss
 button, else to the nearest previous one, else to the labelled region. A request that
 the application refuses, and focus that it placed elsewhere, are left alone.
+
+## Announcements
+
+`announce(message, { politeness? })` says a text to screen readers that nobody can see.
+It is for news that can only be heard, for example the new order of a list. A message
+that everybody sees has a region of its own, as in Alert and ToastRegion, and is not
+repeated here.
+
+- `politeness` is `'polite'` by default: the text waits until the reader pauses, and
+  those that come within 150 ms are said as one. `'assertive'` comes at once, interrupts,
+  and drops the polite texts that still wait.
+- The same text can be said again. An empty text says nothing.
+- The text is in the language of the page. One in another language belongs on the page,
+  where it can have `lang`.
+- The first call adds two hidden regions to the end of `body`, with `role="status"` and
+  `role="alert"`, and fills them 100 ms later, so that a screen reader knows them before.
+  The text goes away after five seconds. While a modal dialog is open the regions stand
+  inside it, because some screen readers read nothing outside. Their class `hw-sr-only`
+  needs the stylesheet.
+- On a server nothing happens.
+
+## Overflow of a scrolling area
+
+`observeOverflow(element, { axis?, onChange? }?)` says which edges of a scrolling area
+hide something. It returns `{ refresh(), destroy() }`.
+
+- `onChange` gets `'none'`, `'start'`, `'end'` or `'both'`, in the direction of the text:
+  at once, then whenever the answer changes. `axis` is `'inline'`, the default, for an
+  area that scrolls sideways, or `'block'`.
+- It follows the scroll position, the size of the element and of its children, and
+  children that come or go. `refresh()` measures again in the next frame.
+- With the axis `inline` two lengths stand on the element for the stylesheet:
+  `--hw-table-visible-size`, the width of the visible part, and `--hw-table-header-size`,
+  the height of the header of a table inside. `destroy()` removes them.
+- Nothing is reported while the element has no box, and nothing happens on a server.
+
+## Space for a bar at the bottom
+
+`reserveBottomSpace(element)` publishes the height of a bar that stays at the bottom of
+the window, so that floating buttons, messages and the control that has the focus can
+keep clear of it. Call it when the bar is in the document. The returned function releases
+the space.
+
+- The largest height of all registered bars is `--hw-floating-offset` on the root element.
+  It follows the size of the bars. A bar that is not shown counts as 0.
+- On a server nothing happens.
 
 ## Application text
 
@@ -565,8 +617,18 @@ import from it. The comment of each function in `src/` is its reference.
   `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
   `getErrorTarget`, `focusErrorSummary` and the focus helpers of SummaryList and FilterPanel
   (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it).
+- Open panels: `placePanel` (beside the trigger, inside the window), `openInTopLayer`,
+  `observeOutsidePress`, `watchCloseRequest` (Escape and the Back gesture, the last panel
+  first) and `createHoverTimer` (when a tooltip opens and closes, with the long press).
+  `placePanel` takes the place of `keepPanelInView`.
+- Modal dialogs: `openWithFocus`, `lockPageScroll`, `getOpenModal`, `observeOpenModal`,
+  `observeVisibleArea` (the on-screen keyboard), `observeScrollableBody` (a stop for the
+  keyboard) and `prepareAnnouncer` (the regions of `announce`, in advance).
+- Gestures: `createSwipe` turns pages, `bindSwipeDismiss` pushes an element over its edge.
 - Layout: `keepPanelInView`, `observeTabOverflow`, `getTabOverflowIndices`,
   `createAccordionMotion`, `revealNavigationCurrent`.
+- Rows that do not fit: `observeItemOverflow` says which entries belong into a menu and
+  takes the place of `observeTabOverflow`; `revealInline` brings an entry into view.
 - Links and lists of links: `bindFragmentLink`, `getFragmentHref`, `getFragmentId`,
   `isLinkNavigationHandled`, `observeContentNavigation`, `getNavigationItemKind`,
   `isNavigationGroupOpen`, `getNavigationCurrentId`, `getPortalBranchSummary`,

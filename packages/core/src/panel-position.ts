@@ -4,7 +4,9 @@ const GUTTER = 8;
 /** Keeps an open panel inside the viewport. The panel is a child of the positioned root that carries `data-align`.
  * The horizontal shift is measured now and again when the window is resized, and written to `--hw-panel-shift`,
  * which the stylesheet applies as `translate`. Call it once the panel is visible, never while rendering; the
- * returned function stops it and removes the shift. */
+ * returned function stops it and removes the shift.
+ *
+ * `placePanel` in panel.ts takes its place: it also chooses the side and works in the top layer. No new caller. */
 export function keepPanelInView(panel: HTMLElement): () => void {
   const page = panel.ownerDocument.documentElement;
   const view = panel.ownerDocument.defaultView;

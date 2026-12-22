@@ -1,8 +1,10 @@
 // Used by the adapters of the same version. There is no promise between versions: a name here can change or go in any
 // release. The published adapters depend on this exact version of @hawiyah/core, so the two always fit. An application
 // imports from @hawiyah/core. Both entries export from the same modules, so state such as the text warnings exists once.
+export { prepareAnnouncer } from './announce.js';
 export { createCleanup } from './cleanup.js';
 export type { CleanupScope } from './cleanup.js';
+export { openWithFocus } from './dialog.js';
 export { isDisabled, restoreFocus, restoreFocusAfterClose } from './focus.js';
 export { hasText, requireText, formatTextTemplate, warnInDevelopment } from './text.js';
 export { groupClasses } from './group-classes.js';
@@ -33,8 +35,15 @@ export { rewriteInputText } from './input-text.js';
 export { setCheckboxGroupValidity } from './checkbox-group.js';
 export { normalizeHeadingLevel } from './heading.js';
 export { checkIcon, isDirectionalIcon } from './icons.js';
+export { createHoverTimer } from './hover-timer.js';
+export type { HoverTimer, HoverTimerOptions } from './hover-timer.js';
 export { createAccordionMotion } from './accordion-motion.js';
 export type { AccordionMotion } from './accordion-motion.js';
+export { observeItemOverflow, revealInline } from './overflow.js';
+export type { ItemOverflowObserver } from './overflow.js';
+export { getOpenModal, lockPageScroll, observeOpenModal } from './page-lock.js';
+export { observeOutsidePress, openInTopLayer, placePanel, watchCloseRequest } from './panel.js';
+export type { PanelAlign, PanelAnchor, PanelOptions, PanelPlacement } from './panel.js';
 export { keepPanelInView } from './panel-position.js';
 export { focusClickedTrigger } from './trigger-focus.js';
 export { observeTabOverflow, getTabOverflowIndices } from './tab-overflow.js';
@@ -59,6 +68,8 @@ export { createCopyFeedback, copyFeedbackIcons, COPY_FEEDBACK_DURATION } from '.
 export type { CopyFeedbackOptions, CopyFeedback } from './copy.js';
 export { getErrorTarget, getErrorSummaryEntries, focusErrorSummary, cancelMissingErrorLink } from './error-summary.js';
 export { getSummaryListActions, prepareSummaryListFocus, checkLabelInName, checkDistinctName } from './summary-list.js';
+export { bindSwipeDismiss, createSwipe } from './swipe.js';
+export type { SwipeDismissOptions, SwipeOptions } from './swipe.js';
 export { confirmationIcons } from './confirmation-panel.js';
 export { getStepProgressState } from './step-progress.js';
 export type { StepProgressState } from './step-progress.js';
@@ -68,3 +79,4 @@ export type { DateFieldsDraft, DateFieldsStateOptions, DateFieldsState } from '.
 export { resolveIdentifierFormat, getIdentifierInputMode } from './identifier-field.js';
 export { bindGroupLabel, observeFieldFocus } from './field-focus.js';
 export type { FieldFocusHandlers, FieldFocusObserver } from './field-focus.js';
+export { observeScrollableBody, observeVisibleArea } from './visible-area.js';

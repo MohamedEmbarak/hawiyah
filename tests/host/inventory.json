@@ -74,6 +74,12 @@
       "target": "tests/host/code-block.spec.ts (milestone 6)"
     },
     {
+      "file": "tests/browser/core-panels.spec.ts",
+      "disposition": "retire",
+      "reason": "Authored pages with the shared helpers of @hawiyah/core and @hawiyah/core/internal for panels, dialogs and gestures; no old-guide route. The cases stand in tests/browser/core-panels.ts, and the host suite runs them in the three engines.",
+      "target": "tests/host/core-panels.spec.ts"
+    },
+    {
       "file": "tests/browser/component-ide.spec.ts",
       "disposition": "retire",
       "reason": "Tests the old-guide editor (HTML, CSS and JavaScript edits, sandbox).",
