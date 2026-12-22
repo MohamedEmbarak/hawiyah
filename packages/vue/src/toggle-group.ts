@@ -3,7 +3,7 @@ import type { PropType } from "vue";
 import { observeReadonlyChoice } from "@hawiyah/core/internal";
 import type { Option } from "@hawiyah/core";
 import { Button } from "./button.js";
-import { joinIds, needText, optionalText, requiredMarker, useFailedSubmission, useFormReset, useValue, validity } from "./shared.js";
+import { joinIds, needText, optionalText, requiredMarker, useFailedSubmission, useFormReset, useSettings, useValue, validity } from "./shared.js";
 
 export const ToggleGroup = defineComponent({
   name: "HwToggleGroup",
@@ -58,9 +58,9 @@ export const ToggleGroup = defineComponent({
     useFormReset(element, () => model.set(props.defaultValue ?? empty()), syncRadios);
     const submitted = computed(() => Array.isArray(model.value.value) ? model.value.value.filter(value => props.options.some(option => option.value === value && !option.disabled)) : []);
     // Toggle buttons take no part in constraint validation: a checkbox carries the constraint of a required multiple group.
-    const constraint = ref<HTMLInputElement>();
+    const constraint = ref<HTMLInputElement>(), settings = useSettings();
     watchEffect(() => {
-      constraint.value?.setCustomValidity(validity("ToggleGroup", "requiredMessage", Boolean(!props.disabled && !submitted.value.length), props.requiredMessage, "multiple and required are set"));
+      constraint.value?.setCustomValidity(validity("ToggleGroup", "requiredMessage", Boolean(!props.disabled && !submitted.value.length), props.requiredMessage, "multiple and required are set", settings));
       if (constraint.value && failed.value && constraint.value.validity.valid) failed.value = false;
     }, { flush: "post" });
     return () => {

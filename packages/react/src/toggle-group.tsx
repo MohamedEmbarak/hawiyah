@@ -11,7 +11,7 @@ import { useFormReset } from './expanded-shared.js';
 type ToggleBase = Omit<ComponentPropsWithRef<'fieldset'>, 'defaultValue' | 'onChange'> & FieldName & { options: readonly Option[]; hint?: ReactNode; error?: ReactNode; /** Single selection: every radio is required. Multiple: at least one option, with `requiredMessage`. */ required?: boolean; name?: string; form?: string; readOnly?: boolean; variant?: 'segmented' | 'outline'; /** Hides the legend visually; it stays the accessible name of the group. */ labelHidden?: boolean };
 type SingleToggleGroupProps = ToggleBase & { multiple?: false; requiredMessage?: undefined; value?: string; defaultValue?: string; onValueChange?: (value: string) => void };
 /** `requiredMessage` is the custom validity message of a required multiple group without an option. */
-type MultipleToggleGroupProps = ToggleBase & { multiple: true; value?: readonly string[]; defaultValue?: readonly string[]; onValueChange?: (value: string[]) => void } & ({ required?: false; requiredMessage?: string } | { required?: boolean; requiredMessage: string });
+type MultipleToggleGroupProps = ToggleBase & { multiple: true; value?: readonly string[]; defaultValue?: readonly string[]; onValueChange?: (value: string[]) => void; requiredMessage?: string };
 export type ToggleGroupProps = SingleToggleGroupProps | MultipleToggleGroupProps;
 export function ToggleGroup(props: ToggleGroupProps) {
   const { options, label, labelHidden = false, hint, error, required, requiredMessage, name, form, readOnly, variant = 'segmented', multiple, value, defaultValue, onValueChange: _onValueChange, className, disabled, ref, ...native } = props;

@@ -26,7 +26,7 @@ export class HwToastRegionComponent {
   @Input({required: true}) label = '';
   @Input() messages: readonly HwToastMessage[] = [];
   /** Accessible name of a toast's dismiss button. Required when (dismissed) is handled and a message is dismissible. */
-  @Input() getDismissLabel?: (message: HwToastMessage) => string;
+  @Input() getDismissLabel?: string | ((message: HwToastMessage) => string);
   protected readonly texts = new HwTexts('hw-toast-region');
   protected readonly hasDismissListener = signal(false);
   @Output() readonly dismissed: EventEmitter<string> = new HwObservedEmitter<string>(observed => this.hasDismissListener.set(observed));

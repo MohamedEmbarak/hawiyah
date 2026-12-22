@@ -36,13 +36,15 @@ export function useChoiceGroup(props: ChoiceGroupProps, attrs: Record<string, un
   const field = useField({ get hint() { return props.hint; }, get error() { return props.error; }, get required() { return props.required; } }, attrs, true);
   const group = ref<HTMLFieldSetElement>();
   const inputs = () => [...group.value?.querySelectorAll<HTMLInputElement>(`input[type="${type}"]`) ?? []];
+  // Read while rendering, so that another text of the provider renders the group and reaches the inputs.
+  let validityText: string | undefined;
   // A submission failed on an input of the group; cleared once every input is valid again, or by a reset. Kept here and not
   // by useFailedSubmission: a choice that a controlled value does not follow is taken back after the event.
   const { failed } = field;
   let guards: ReturnType<typeof observeReadonlyChoice>[] = [];
   const release = () => { guards.forEach(guard => guard.destroy()); guards = []; };
   const validate = () => {
-    if (message) setCheckboxGroupValidity(inputs(), message(field.controlAttrs.value.required));
+    if (validityText !== undefined) setCheckboxGroupValidity(inputs(), validityText);
     // A disabled group is not validated, and the `required` of its radios stays.
     if (failed.value && inputs().every(input => input.matches(':disabled') || input.validity.valid)) failed.value = false;
   };
@@ -54,6 +56,7 @@ export function useChoiceGroup(props: ChoiceGroupProps, attrs: Record<string, un
   useFormReset(group, () => { failed.value = false; restore(); }, show);
   return () => {
     const { id, required, ...control } = field.controlAttrs.value;
+    validityText = message?.(required);
     // The label of a surrounding Field names the group only while it has no legend of its own.
     const labelledBy = hasText(props.label) ? attrs['aria-labelledby'] : control['aria-labelledby'];
     const name = type === 'radio' ? props.name || id : props.name || undefined;

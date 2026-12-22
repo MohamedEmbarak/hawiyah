@@ -2,7 +2,7 @@ import { defineComponent, h, mergeProps, onUpdated, ref, shallowRef, watchPostEf
 import { fileUploadProgress, prepareRemovalFocus, type FileUploadItem } from '@hawiyah/core';
 import { createFileUploadAnnouncer, type FileUploadStatus } from '@hawiyah/core/internal';
 import { Button } from './button.js';
-import { listener, listens, needText, optionalText, rootLabel, textOf } from './shared.js';
+import { listener, listens, needText, optionalText, rootLabel, textOf, useSettings } from './shared.js';
 
 /** The files are application state: a button reports the id, and the application changes `files`.
  * A button that disappears hands focus to the same button of the next file, else of the previous one, else to the list. */
@@ -17,10 +17,10 @@ export const FileUploadList = defineComponent({
     selectedLabel: String, uploadingLabel: String, completeLabel: String, errorLabel: String,
     /** Texts of the two buttons, and their accessible names, which also name the file. */
     removeLabel: String, retryLabel: String,
-    getRemoveLabel: Function as PropType<(name: string) => string>,
-    getRetryLabel: Function as PropType<(name: string) => string>,
+    getRemoveLabel: [String, Function] as PropType<string | ((name: string) => string)>,
+    getRetryLabel: [String, Function] as PropType<string | ((name: string) => string)>,
     /** Accessible name of the progress bar of one file. Required while a file is uploading. */
-    getProgressLabel: Function as PropType<(name: string) => string>,
+    getProgressLabel: [String, Function] as PropType<string | ((name: string) => string)>,
     disabled: Boolean,
     // A listener is also a rendering input: a button is rendered only while @remove / @retry is bound.
     onRemove: listener<[id: string]>(), onRetry: listener<[id: string]>(),
@@ -28,7 +28,7 @@ export const FileUploadList = defineComponent({
   setup(props, { attrs, emit }) {
     const list = ref<HTMLElement>(), announced = shallowRef<readonly FileUploadStatus[]>([]), announce = createFileUploadAnnouncer();
     let pending: (() => void) | undefined;
-    const need = (name: string, value: string | undefined, when: string) => needText('FileUploadList', name, value, when);
+    const settings = useSettings(), need = (name: string, value: string | undefined, when: string) => needText('FileUploadList', name, value, when, settings);
     const statusText = (file: FileUploadItem) => optionalText(file.message) ?? need(`${file.status}Label`, props[`${file.status}Label`], `a file has the status "${file.status}" and no message`);
     // After every render: the application may take the file away only after its server has answered.
     onUpdated(() => pending?.());

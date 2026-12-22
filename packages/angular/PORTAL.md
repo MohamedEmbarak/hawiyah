@@ -20,7 +20,7 @@ header: HwPortalLayoutHeaderProps = { homeHref: '/', links: this.links };
 footer: HwPortalLayoutFooterProps = { externalLabel: 'يفتح في نافذة جديدة', links: [{ label: 'الخصوصية', href: '/privacy' }] };
 ```
 
-Inputs: `brand`, `brandLabel`, `headerProps`, `footerProps` (required),
+Inputs: `brand`, `brandLabel`, `headerProps`, `footerProps`,
 `secondaryNavigation`, `breadcrumbs`, `mainId`, `dir` and the texts below.
 `headerProps` carries the data of `hw-portal-header`: `homeHref`, `links`,
 `navigationId` and `headingLevel`. `footerProps` carries the data and texts of
@@ -35,6 +35,7 @@ The layout has no default text, language or direction.
 - Required in every use: `skipLabel` (the layout always has a main target, so its
   skip link is always rendered), `menuLabel`, `navigationLabel` and
   `footerProps.externalLabel` (screen-reader text added to footer links marked `external`).
+  All but `navigationLabel` can come from `provideHawiyah` instead.
 - Required with the data that switches the part on: `secondaryLabel` with
   `secondaryNavigation`, `breadcrumbLabel` with `breadcrumbs`, `footerLabel` with
   `footerProps.links`.

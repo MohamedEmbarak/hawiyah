@@ -15,14 +15,14 @@ interface FileUploadListBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'ch
   /** Status texts. Each is needed only while a file has that status and no `message`. */
   selectedLabel?: string; uploadingLabel?: string; completeLabel?: string; errorLabel?: string;
   /** Accessible name of the progress bar of one file. Required while a file is uploading. */
-  getProgressLabel?: (name: string) => string;
+  getProgressLabel?: string | ((name: string) => string);
   disabled?: boolean;
 }
 /** `label` names the list. A button exists only while its handler is given: `removeLabel` and `retryLabel` are the texts,
- * `getRemoveLabel(name)` and `getRetryLabel(name)` the accessible names, which also name the file. */
+ * `getRemoveLabel(name)` and `getRetryLabel(name)` the accessible names, which also name the file (`{name}` in a string). */
 export type FileUploadListProps = FileUploadListBaseProps & RootName
-  & ({ onRemove?: undefined; removeLabel?: string; getRemoveLabel?: (name: string) => string } | { onRemove?: (id: string) => void; removeLabel: string; getRemoveLabel: (name: string) => string })
-  & ({ onRetry?: undefined; retryLabel?: string; getRetryLabel?: (name: string) => string } | { onRetry?: (id: string) => void; retryLabel: string; getRetryLabel: (name: string) => string });
+  & { onRemove?: (id: string) => void; removeLabel?: string; getRemoveLabel?: string | ((name: string) => string) }
+  & { onRetry?: (id: string) => void; retryLabel?: string; getRetryLabel?: string | ((name: string) => string) };
 
 /** The files are application state: a button reports the id, and the application changes `files`.
  * A button that disappears hands focus to the same button of the next file, else of the previous one, else to the list. */

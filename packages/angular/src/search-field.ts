@@ -19,10 +19,10 @@ export class HwSearchFieldComponent extends HwExpandedValueControl<string> {
   // The field label names the input unless aria-label, aria-labelledby or a surrounding hw-field does.
   override ngDoCheck(): void { super.ngDoCheck(); if (!this.named) this.texts.need('label', this.label); }
   @Input() size: 'sm' | 'md' | 'lg' = 'md'; @Input() variant: 'outline' | 'filled' = 'outline';
-  @Input() placeholder = ''; @Input() autocomplete = 'off'; @Input({transform: booleanAttribute}) autofocus = false; /** Accessible name of the clear button. */ @Input({required: true}) clearLabel = ''; /** Accessible name of the search button. Required when showSearchButton is on. */ @Input() searchLabel = '';
+  @Input() placeholder = ''; @Input() autocomplete = 'off'; @Input({transform: booleanAttribute}) autofocus = false; /** Accessible name of the clear button. */ @Input() clearLabel = ''; /** Accessible name of the search button. Required when showSearchButton is on. */ @Input() searchLabel = '';
   @Input() suggestions?: readonly string[]; @Input() maxSuggestions = 8;
   /** Live-region announcement of the suggestion count. Required when suggestions are given. */
-  @Input() getResultsMessage?: (count: number) => string;
+  @Input() getResultsMessage?: string | ((count: number) => string);
   protected readonly texts = new HwTexts('hw-search-field');
   /** The search button is rendered only on request; Enter runs the search without it. */
   @Input({transform: booleanAttribute}) showSearchButton = false;

@@ -28,10 +28,11 @@ export function hasText(value: unknown): boolean {
 
 /** Returns whether `value` is usable text. When it is not, warns once per
  * component and input in development and stays silent in production builds.
+ * `provider` is named in the warning when it could give the text for every component.
  * It never substitutes a string: the caller renders nothing in its place. */
-export function requireText(component: string, name: string, value: unknown, when?: string): boolean {
+export function requireText(component: string, name: string, value: unknown, when?: string, provider?: string): boolean {
   if (hasText(value)) return true;
-  warnInDevelopment(`${component}\u0000${name}`, `Hawiyah: ${component} requires "${name}"${when ? ` when ${when}` : ''}. Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.`);
+  warnInDevelopment(`${component}\u0000${name}`, `Hawiyah: ${component} requires "${name}"${when ? ` when ${when}` : ''}. Hawiyah ships no built-in strings, so the application supplies this text${provider ? `, at the component or once in ${provider}` : ''}; nothing is rendered in its place.`);
   return false;
 }
 
@@ -48,9 +49,13 @@ export function resetTextWarnings(): void {
   reported.clear();
 }
 
-/** Fills `{name}` placeholders in an application-supplied template, for adapters that
- * read templated text from markup (`data-hw-page-label="Page {page}"`). Unknown
- * placeholders are kept as written; no words are added. */
-export function formatTextTemplate(template: string, values: Readonly<Record<string, string | number>>): string {
-  return template.replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, (token, name: string) => Object.hasOwn(values, name) ? String(values[name]) : token);
+/** Fills `{name}` placeholders in an application-supplied template, such as
+ * "Page {page}". Unknown placeholders are kept as written, and `unknown` is called
+ * with each of them; no words are added. */
+export function formatTextTemplate(template: string, values: Readonly<Record<string, string | number>>, unknown?: (name: string) => void): string {
+  return template.replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, (token, name: string) => {
+    if (Object.hasOwn(values, name)) return String(values[name]);
+    unknown?.(name);
+    return token;
+  });
 }

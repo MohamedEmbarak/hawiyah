@@ -11,6 +11,9 @@ const destroy = enhance(document.querySelector('#application'));
 destroy();
 ```
 
+A second argument gives the texts, the language and the calendar that the controllers
+in the root share; see [Common texts, language and calendar](#common-texts-language-and-calendar).
+
 See [the behavior contract](../core/API.md) for exact markup and direct typed
 controllers. Repeated `enhance` calls are reference counted; the final cleanup
 restores attributes and original input values, removes generated nodes and
@@ -56,6 +59,7 @@ application. The first source that has text is used:
    template attribute named after the input without `get`, whose `{placeholders}`
    the controller fills (`getPageLabel` →
    `data-hw-page-label="Page {page}"`).
+4. The text of the nearest `enhance`, when it means the same in every component.
 
 An authored name of a root or landmark is never replaced. Three options replace
 the authored name of an inner control when they are passed explicitly:
@@ -67,8 +71,9 @@ name from its authored `aria-label` or text before the icon replaces that text.
 the controller renders nothing in its place (no text node, the attribute is
 omitted) and warns once per component and input in
 development (`Hawiyah: <Component> requires "<name>" …`). A validation
-constraint without its message still blocks submission. Function inputs return
-the whole string; the controller adds no words or punctuation to it.
+constraint without its message still blocks submission. An option named `get…`
+is a function that returns the whole string, or a string with the same
+`{placeholders}` as its attribute; the controller adds no words or punctuation to it.
 
 | Controller | Text inputs (required unless noted) |
 | --- | --- |
@@ -92,7 +97,7 @@ the whole string; the controller adds no words or punctuation to it.
 | `createPortalHeader` | `menuLabel`, `navigationLabel`; optional `brandLabel` (see [PORTAL.md](PORTAL.md)) |
 | `createSideNavigation` | `label` (when the nav has no `aria-label` or `aria-labelledby`) |
 | `createSearchField` | `clearLabel`; `getResultsMessage(count)` when suggestions are given |
-| `createSkipLink` | the link's own text (`skipLabel`) |
+| `createSkipLink` | `skipLabel`, when the link has no text of its own |
 | `createTreeView` | `getExpandLabel(node)`, `getCollapseLabel(node)` (or `data-hw-expand-label` / `data-hw-collapse-label` with `{label}`), unless the toggle has an authored `aria-label` |
 | `createStepper` | `label`, `completeLabel`, `upcomingLabel` (each step's visually hidden state text: a `span.hw-sr-only[data-hw-step-status]` created after the label, or an authored `[data-hw-step-status]` child; none on the current step) |
 | `createStepProgress` | `label`, `completeLabel`, `upcomingLabel`, `getProgressLabel(position, total)` (`position` is 0 before the first step); optional `getNextLabel(item)` |
@@ -102,6 +107,49 @@ the whole string; the controller adds no words or punctuation to it.
 | `createToastRegion` | `label`; `getDismissLabel(toast)` (the toast element; template attribute `{title}`) for dismissible toasts |
 | `createToggleGroup` | `requiredMessage` for a required multiple group |
 
+### Common texts, language and calendar
+
+`enhance` gives every controller in its root the texts that mean the same
+everywhere, the `locale` and the `calendar`, so that each is written once:
+
+```js
+const arabic = {
+  closeLabel: 'إغلاق',
+  copiedMessage: 'تم النسخ',
+  getPageLabel: 'الصفحة {page}',
+  getResultsMessage: count => (count === 0 ? 'لا توجد نتائج' : `عدد النتائج: ${count}`),
+  components: { CopyButton: { copiedMessage: 'تم نسخ الأمر' } },
+};
+let stop = enhance(document, { texts: arabic, locale: 'ar-SA', calendar: 'islamic-umalqura' });
+```
+
+- They are the last source: the markup, the option and the attribute come first, then
+  the text for that component under `components`, then the common text. The keys of
+  `components` are the names of the controllers without `create`.
+- `HawiyahCommonTexts` lists the names with one sentence each. `label`,
+  `emptyLabel`, `navigationLabel` and the other texts that mean something else in each
+  component stay with the component.
+- A function receives the values that a string has names for, in the same order, as
+  plain strings and numbers: `getExpandLabel: label => …`. Forms of plural need the
+  function.
+- They fill texts and add no part: an optional text that switches a part on, such as
+  `getSelectedMessage`, is read from the component alone.
+- A second `enhance` inside gives a part of the page another language or calendar.
+  Each value that it gets replaces the outer one as a whole; texts are not merged. A
+  controller that you create yourself inside the root reads them too.
+- To change them while the page is shown, enhance the same root with the new values
+  and release the first call. The controllers stay, so an open dialog stays open and
+  writes its texts again:
+
+  ```js
+  const next = enhance(document, { texts: english, locale: 'en-GB' });
+  stop();
+  stop = next;
+  ```
+
+- `enhance` does not write `lang` or `dir`; set them on the page or on the part of it.
+  Theme and density of a part are `data-hw-theme` and `data-hw-density`.
+
 Renamed in this release (no aliases): combobox `invalidSelectionMessage` →
 `requiredMessage`; search field `resultsMessage` → `getResultsMessage`;
 dropzone `getStatusMessage(files, rejected)` → `getSelectedMessage(files)` and
@@ -110,7 +158,7 @@ dropzone `getStatusMessage(files, rejected)` → `getSelectedMessage(files)` and
 
 ## Locale is supplied by the application
 
-No controller chooses a locale, reads `lang` or falls back to the host locale. A controller that formats a number or a date, or sorts text, takes `locale` (a BCP 47 tag, as `options.locale` or `data-hw-locale` on the controller root) whenever that feature is used. Without it the controller warns once in development (`Hawiyah: <Component> requires "locale"`), it does not throw, and the feature renders unformatted or unsorted.
+No controller chooses a locale, reads `lang` or falls back to the host locale. A controller that formats a number or a date, or sorts text, takes `locale` (a BCP 47 tag, as `options.locale`, `data-hw-locale` on the controller root or `locale` of the nearest `enhance`) whenever that feature is used. Without it the controller warns once in development (`Hawiyah: <Component> requires "locale"`), it does not throw, and the feature renders unformatted or unsorted.
 
 | Controller | `locale` is required | Without it |
 | --- | --- | --- |

@@ -21,20 +21,20 @@ export class HwPaginationComponent extends HwNamedRoot {
   constructor() { super(); observeAngularFieldPresence(); }
   @Input() page = 1;
   @Input() totalPages = 1;
-  @Input({required: true}) previousLabel = '';
-  @Input({required: true}) nextLabel = '';
+  @Input() previousLabel = '';
+  @Input() nextLabel = '';
   /** Accessible name of a page button. */
-  @Input({required: true}) getPageLabel!: (page: number) => string;
+  @Input() getPageLabel?: string | ((page: number) => string);
   @Input() formatPage: (page: number) => string = String;
   @Input() siblingCount = 1;
   @Input({transform: booleanAttribute}) disabled = false;
   @Input({transform: booleanAttribute}) hideOnSinglePage = false;
   /** Accessible name of a gap disclosure; start and end are the first and last hidden page. */
-  @Input({required: true}) getGapLabel!: (start: number, end: number) => string;
+  @Input() getGapLabel?: string | ((start: number, end: number) => string);
   /** Label of the page-number input inside a long gap. */
-  @Input({required: true}) jumpLabel = '';
+  @Input() jumpLabel = '';
   /** Text of the button that submits the page number. */
-  @Input({required: true}) goLabel = '';
+  @Input() goLabel = '';
   protected readonly texts = new HwTexts('hw-pagination');
   @Output() readonly pageChange = new EventEmitter<number>();
   @ViewChild('root') private root?: ElementRef<HTMLElement>;

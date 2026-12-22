@@ -35,10 +35,11 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
   /** Hides the legend visually; it stays the accessible name of the group. */
   @Input({ transform: booleanAttribute }) labelHidden = false;
   /** Visible labels of the three inputs. */
-  @Input({ required: true }) dayLabel = '';
-  @Input({ required: true }) monthLabel = '';
-  @Input({ required: true }) yearLabel = '';
-  @Input() calendar: CalendarSystem = 'gregory';
+  @Input() dayLabel = '';
+  @Input() monthLabel = '';
+  @Input() yearLabel = '';
+  /** Without it the calendar of provideHawiyah, else the Gregorian. */
+  @Input() calendar?: CalendarSystem;
   /** Inclusive bounds, Gregorian ISO dates. A date outside them is reported with `invalidMessage`. */
   @Input() min = '';
   @Input() max = '';
@@ -51,6 +52,7 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
   /** For a date outside the Umm al-Qura table. Required with that calendar. */
   @Input() unsupportedMessage = '';
   protected readonly texts = new HwTexts('hw-date-fields');
+  private get system(): CalendarSystem { return this.texts.shared('calendar', this.calendar) ?? 'gregory'; }
   protected readonly partNames = DATE_FIELD_PARTS;
   protected composing = false;
   private draft?: DateFieldsDraft;
@@ -65,9 +67,11 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
       const { violation } = this.state; this.committed = violation === 'empty' ? '' : violation; this.changeDetector.markForCheck();
     } }));
     observeHost(host => bindGroupLabel(host.querySelector('fieldset')!, () => this.focus()));
+    // As a change of an input does. Not while the view of the application is being rendered: its form reads the new state in the next render.
+    this.texts.watch(() => queueMicrotask(() => { this.follow(); this.constrain(); this.validatorChanged(); this.changeDetector.markForCheck(); }));
   }
   override ngDoCheck(): void { super.ngDoCheck(); if (!this.named) this.texts.need('label', this.label); }
-  private get rules(): DateFieldsStateOptions { return { calendar: this.calendar, min: this.min || undefined, max: this.max || undefined, required: this.required, readOnly: this.readOnly }; }
+  private get rules(): DateFieldsStateOptions { return { calendar: this.system, min: this.min || undefined, max: this.max || undefined, required: this.required, readOnly: this.readOnly }; }
   protected get state(): DateFieldsState { return getDateFieldsState(this.value, this.draft, this.rules); }
   protected get reported(): boolean { const { violation, unshown } = this.state; return violation !== '' && (this.submissionInvalid || unshown || this.committed === violation); }
   /** The application's message for the violated rule, or '' when it supplied none. */
@@ -81,7 +85,7 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
   /** An error of the application names no input, so the group carries it; a violation is marked on the input to correct. */
   protected override get invalid(): true | null { return this.error || this.ariaInvalid || this.field?.invalid ? true : null; }
   protected partLabel(part: DateFieldPart): string | null { return this.texts.need(`${part}Label`, part === 'day' ? this.dayLabel : part === 'month' ? this.monthLabel : this.yearLabel); }
-  protected partAutocomplete(part: DateFieldPart): string | null { return getDateFieldAutocomplete(this.autocomplete, part, this.calendar) ?? null; }
+  protected partAutocomplete(part: DateFieldPart): string | null { return getDateFieldAutocomplete(this.autocomplete, part, this.system) ?? null; }
   private input(part: DateFieldPart): HTMLInputElement | undefined { return this.hostElement.querySelector<HTMLInputElement>(`[data-part="${part}"] input`) ?? undefined; }
   focus(): void { const day = this.input('day'); if (day && !isDisabled(day)) day.focus(); }
 
@@ -97,7 +101,7 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
     this.changeDetector.detectChanges();
   }
   private write(parts: DateFieldParts, value: string): void {
-    this.draft = { parts, value, calendar: this.calendar };
+    this.draft = { parts, value, calendar: this.system };
     if (value !== this.value) { this.value = value; this.onChange(value); this.valueChange.emit(value); }
     this.settle(); this.validatorChanged(); this.changeDetector.markForCheck();
   }
@@ -133,7 +137,7 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
     const { violation, part, parts, unshown } = this.state, actual = unshown ? this.value : parts;
     if (violation === 'empty') return { required: true };
     if (violation === 'incomplete') return { dateIncomplete: { part, actual } };
-    if (violation === 'unsupported') return { calendarUnsupported: { calendar: this.calendar, min: UMALQURA_MIN_DATE, max: UMALQURA_MAX_DATE, actual } };
+    if (violation === 'unsupported') return { calendarUnsupported: { calendar: this.system, min: UMALQURA_MIN_DATE, max: UMALQURA_MAX_DATE, actual } };
     return violation ? { calendarDate: { part, actual, min: this.min, max: this.max } } : null;
   }
   registerOnValidatorChange(fn: () => void): void { this.validatorChanged = fn; }

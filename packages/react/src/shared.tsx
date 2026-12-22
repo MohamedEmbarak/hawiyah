@@ -1,13 +1,32 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
-import { observeFieldValue, sameValue, type FieldValueElement, type FieldValueObserver, type HeadingLevel } from '@hawiyah/core';
-import { bindFragmentLink, getFragmentHref, hasText, normalizeHeadingLevel, observeFailedSubmission, requireText, type FailedSubmissionObserver, type FragmentLinkOptions } from '@hawiyah/core/internal';
+import { createContext, isValidElement, use, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
+import { observeFieldValue, sameValue, type FieldValueElement, type FieldValueObserver, type HawiyahSettings, type HeadingLevel } from '@hawiyah/core';
+import { bindFragmentLink, findText, getFragmentHref, hasText, needText, normalizeHeadingLevel, observeFailedSubmission, requireText, type FailedSubmissionObserver, type FoundText, type FragmentLinkOptions, type TextReader } from '@hawiyah/core/internal';
 import type { ComponentPropsWithRef, Dispatch, HTMLAttributes, ReactNode, Ref, RefObject, SetStateAction } from 'react';
 
 export const cx = (...classes: (string | undefined | false)[]) => classes.filter(Boolean).join(' ');
-/** Text the application must supply. Missing text warns once in development and renders nothing. */
-export function text<T>(component: string, name: string, value: T | null | undefined, when?: string): T | undefined {
-  return requireText(component, name, value, when) ? value as T : undefined;
+/** What the nearest HawiyahProvider holds. */
+export const HawiyahContext = createContext<HawiyahSettings | undefined>(undefined);
+/** The words of rendered content, for a text with names in braces: an element has those of its children. */
+function words(content: unknown): string {
+  if (Array.isArray(content)) return content.map(words).join('');
+  if (isValidElement<{ children?: ReactNode }>(content)) return words(content.props.children);
+  return typeof content === 'string' || typeof content === 'number' ? String(content) : '';
+}
+const reader = (settings?: HawiyahSettings): TextReader => ({ settings, provider: 'HawiyahProvider', words });
+/** Text the application must supply: at the component, or once in HawiyahProvider. Missing text warns once in development
+ * and renders nothing. Of a text with a value it returns the function. It reads the provider with `use`, so it is called
+ * while rendering, also inside a condition or a loop, and never in an effect or a handler. */
+export function text<T>(component: string, name: string, value: T, when?: string): FoundText<T> | undefined {
+  return needText(reader(use(HawiyahContext)), component, name, value, when);
+}
+/** `text` for a text that is optional: no warning. */
+export function sharedText<T>(component: string, name: string, value: T): FoundText<T> | undefined {
+  return findText(reader(use(HawiyahContext)), component, name, value);
+}
+/** A text that adds a part to the component. It is read from the component alone, so that a provider never adds one. */
+export function ownText<T>(component: string, name: string, value: T): FoundText<T> | undefined {
+  return findText(reader(), component, name, value);
 }
 /** The element of a printed heading: the level the application asked for, else the component's own; `nested` as in core normalizeHeadingLevel. */
 export const headingTag = (level: HeadingLevel | undefined, fallback: HeadingLevel, nested = 0) => `h${normalizeHeadingLevel(level, fallback, nested)}` as 'h2';
@@ -22,11 +41,6 @@ export function rootLabel(component: string, props: { 'aria-label'?: string; 'ar
   if (hasText(props['aria-label'])) return props['aria-label'];
   if (hasText(props['aria-labelledby'])) return hasText(label) ? label : undefined;
   return text(component, name, label);
-}
-/** Custom validity for a failed constraint. A missing message still blocks submission. */
-export function validity(component: string, name: string, invalid: boolean, message: string | undefined): string {
-  if (!invalid) return '';
-  return text(component, name, message) ?? ' ';
 }
 /** Binds a packaged in-page link once mounted. The rendered href stays the bare "#id". */
 export function useFragmentLink(id: string | undefined, options: Omit<FragmentLinkOptions, 'id'> = {}) {

@@ -5,6 +5,8 @@ export { createCleanup } from './cleanup.js';
 export type { CleanupScope } from './cleanup.js';
 export { isDisabled, restoreFocus, restoreFocusAfterClose } from './focus.js';
 export { hasText, requireText, formatTextTemplate, warnInDevelopment } from './text.js';
+export { findText, needText, fillText, inheritSettings } from './shared-texts.js';
+export type { FoundText, TextReader } from './shared-texts.js';
 export { toggleOption } from './options.js';
 export { DEFAULT_LISTBOX_PAGE_SIZE, getListboxPageSize, getNextEnabledIndex, getPageEnabledIndex } from './listbox.js';
 export type { PageKey } from './listbox.js';

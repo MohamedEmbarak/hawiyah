@@ -6,13 +6,13 @@ import type { RootName } from './shared.js';
 
 interface CarouselBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'onChange'> {
   slides: readonly ReactNode[]; index?: number; defaultIndex?: number;
-  onIndexChange?: (index: number) => void; previousLabel: string; nextLabel: string;
+  onIndexChange?: (index: number) => void; previousLabel?: string; nextLabel?: string;
   /** Name of each slide and indicator and the live status; `position` is one-based. */
-  getSlideLabel: (position: number, total: number) => string; loop?: boolean;
+  getSlideLabel?: string | ((position: number, total: number) => string); loop?: boolean;
   emptyLabel: string; carouselDescription?: string; slideDescription?: string;
 }
 /** `indicatorsLabel` names the indicator group and is required unless `showIndicators` is false. */
-export type CarouselProps = CarouselBaseProps & RootName & ({ showIndicators: false; indicatorsLabel?: string } | { showIndicators?: boolean; indicatorsLabel: string });
+export type CarouselProps = CarouselBaseProps & RootName & { showIndicators?: boolean; indicatorsLabel?: string };
 export function Carousel({ slides, label, index, defaultIndex = 0, onIndexChange,
   previousLabel, nextLabel, getSlideLabel, loop = false, showIndicators = true, indicatorsLabel, emptyLabel,
   carouselDescription, slideDescription, className, style, ...props

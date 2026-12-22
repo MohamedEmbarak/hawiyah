@@ -6,7 +6,7 @@ import { cx, text } from './shared.js';
 
 interface ChipBaseProps extends ComponentPropsWithRef<'span'> { disabled?: boolean; tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info'; variant?: 'soft' | 'outline'; size?: 'sm' | 'lg' }
 /** `removeLabel` names the remove button rendered with `onRemove`. */
-export type ChipProps = ChipBaseProps & ({ onRemove?: undefined; removeLabel?: string } | { onRemove?: () => void; removeLabel: string });
+export type ChipProps = ChipBaseProps & { onRemove?: () => void; removeLabel?: string };
 /** Removing a chip whose button has focus moves focus to the next (else previous) chip's button; with no chip left the application places it. */
 export function Chip({ onRemove, removeLabel, disabled, tone = 'neutral', variant, size, children, className, ...props }: ChipProps) {
   const pending = useRef<(() => void) | undefined>(undefined);

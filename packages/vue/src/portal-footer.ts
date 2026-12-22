@@ -16,14 +16,14 @@ export const PortalFooter = defineComponent({
     navigationLabel: String,
     legalLinksLabel: String,
     supportLabel: String,
-    externalLabel: { type: String, required: true },
+    externalLabel: String,
     /** Level of the headings of the link lists and of the support section, 1 to 6. */
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
   setup(props, { attrs, slots }) {
     const brand = ref<HTMLElement>();
     useBrandName("PortalFooter", () => brand.value);
-    const linkList = (items: readonly PortalFooterLink[]) => h('ul', {class:'hw-portal-footer-links'}, items.map((link,index) => h('li', {key:index}, h('a', {href:link.href,target:link.external?'_blank':undefined,rel:link.external?'noopener noreferrer':undefined}, [link.label,link.external && h('span',{class:'hw-portal-footer-external hw-icon','data-icon':'link-square-02','data-size':'sm','aria-hidden':'true'}),link.external && needText('PortalFooter','externalLabel',props.externalLabel) && h('span',{class:'hw-sr-only'},' '+props.externalLabel)]))));
+    const linkList = (items: readonly PortalFooterLink[]) => h('ul', {class:'hw-portal-footer-links'}, items.map((link,index) => { const external = link.external ? needText('PortalFooter','externalLabel',props.externalLabel) : undefined; return h('li', {key:index}, h('a', {href:link.href,target:link.external?'_blank':undefined,rel:link.external?'noopener noreferrer':undefined}, [link.label,link.external && h('span',{class:'hw-portal-footer-external hw-icon','data-icon':'link-square-02','data-size':'sm','aria-hidden':'true'}),external && h('span',{class:'hw-sr-only'},' '+external)])); }));
     return () => h('footer',mergeProps(attrs,{class:'hw-portal-footer'}),[
       h('div',{class:'hw-portal-footer-main'},[
         (optionalText(props.brand) || props.description || slots.brand) && h('div',{class:'hw-portal-footer-brand'},[(slots.brand || optionalText(props.brand)) && h('div',{ref:brand,class:'hw-portal-footer-brand-marks',role:optionalText(props.brandLabel)?'group':undefined,'aria-label':optionalText(props.brandLabel)},[slots.brand?.(),optionalText(props.brand) && h('strong',{},props.brand)]),props.description && h('p',{},props.description)]),

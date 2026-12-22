@@ -120,10 +120,14 @@ places on its own elements (accessible names, labels of internal controls,
 headings it renders, live-region and validation messages) is a prop, and the
 primary content (button text, bodies, item labels) is children or data. Props for
 text that is always needed are required in the types; text needed only with a
-feature (for example `skipLabel` with `PortalHeader` `mainId`, or
-`requiredMessage` with `required`) is required through a union on that prop.
-Texts that depend on data are functions named `get…Label` / `get…Message`; they
-receive the data and return the complete string, and the component adds no words.
+feature (for example `breadcrumbLabel` with `PortalLayout` `breadcrumbs`) is
+required through a union on that prop. A text that means the same in every
+component can be written once in `HawiyahProvider`, so the types leave its prop
+optional; where the tables below call it required, it comes from the prop or from
+the provider. Texts that depend on data are named `get…Label` / `get…Message`: a
+function that receives the data and returns the complete string, or a string with
+the names of the values in braces (`getPageLabel="الصفحة {page}"`). The component
+adds no words.
 
 When a required text is missing or empty, the component renders nothing in its
 place (no text node, no empty attribute) and warns once per component and prop
@@ -134,10 +138,54 @@ A missing message never changes `aria-invalid`; it stays what it would be with t
 message present. No component reads `lang`, the document language or
 `navigator.language`; `dir` is read only from the DOM.
 
+### Common texts, language and calendar
+
+`HawiyahProvider` gives every component below it the texts that mean the same
+everywhere, the `locale` and the `calendar`, so that each is written once:
+
+```tsx
+import { HawiyahProvider, type HawiyahTexts } from '@hawiyah/react';
+
+const texts: HawiyahTexts = {
+  closeLabel: 'إغلاق',
+  previousLabel: 'السابق',
+  nextLabel: 'التالي',
+  getPageLabel: 'الصفحة {page}',
+  getResultsMessage: count => (count === 0 ? 'لا توجد نتائج' : `عدد النتائج: ${count}`),
+  components: { Dialog: { closeLabel: 'إغلاق النافذة' } },
+};
+
+<HawiyahProvider texts={texts} locale="ar-SA" calendar="islamic-umalqura">…</HawiyahProvider>
+```
+
+- The prop at a component comes first, then the text for that component under
+  `components`, then the common text. Where all three are missing, the development
+  warning names the component, the prop and the provider.
+- `HawiyahCommonTexts` lists the names with one sentence each. `label`, `title`,
+  `emptyMessage`, `navigationLabel` and the other texts that mean something else in
+  each component stay with the component.
+- A text with a value is a string with names in braces or a function. A function of
+  the provider receives the same values in the same order, as plain strings and
+  numbers: `getExpandLabel: label => …`, while the prop of `TreeView` receives the
+  node. Forms of plural need the function.
+- The provider fills texts and adds no part: a text that switches a part on, such as
+  `getSelectedMessage` of `FileDropzone`, is read from the component alone.
+- A provider inside another gives a part of the page another language or calendar.
+  Each value that it gets replaces the outer one as a whole; texts are not merged.
+- New `texts` or a new `locale` update everything that is shown, an open dialog
+  included. Keep the object outside the component or in state, since a new object
+  on each render updates every component that reads it.
+- The provider renders no element and does not write `lang` or `dir`; set them on
+  the page or on the part of it. Theme and density of a part are `data-hw-theme`
+  and `data-hw-density`.
+- On a server each request renders its own provider, so two languages do not mix. A
+  server component may render it when `texts` holds strings only.
+
 The adapter chooses no locale and calls no `Intl` API itself. `locale` (one BCP 47
-tag) is a required prop of every component that formats a date or sorts text:
+tag) is needed, as a prop or from `HawiyahProvider`, by every component that formats
+a date or sorts text:
 `Calendar` and `DatePicker` (month, weekday and date names) and `DataTable`
-(collation of sorted columns). Omitting it is a type error; at run time a missing
+(collation of sorted columns). At run time a missing
 `locale` warns once like a missing text and the feature renders unformatted or
 unsorted (Calendar renders its named root without toolbar, weekdays or grid;
 DatePicker shows the ISO value; DataTable keeps the source order). Numbers in

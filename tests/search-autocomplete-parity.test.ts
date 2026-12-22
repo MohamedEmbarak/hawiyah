@@ -8,6 +8,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {createApp,createSSRApp,h,nextTick,reactive} from 'vue';
 import {renderToString} from 'vue/server-renderer';
 import {afterEach,beforeAll,expect,it,vi} from 'vitest';
+import {resetTextWarnings} from '@hawiyah/core';
 import {SearchField as ReactSearch} from '../packages/react/src/search-field';
 import {SearchField as VueSearch} from '../packages/vue/src/search-field';
 
@@ -52,7 +53,8 @@ for(const adapter of ['react','vue','angular']){
     if(adapter==='react')expect(m.forwarded.current).toBe(m.input());if(adapter==='vue'){expect(m.instance.element).toBe(m.input());expect(typeof m.instance.focus).toBe('function');}if(adapter==='angular')expect(typeof m.instance.focus).toBe('function');
   });
   it(`${adapter}: missing texts leave the buttons unnamed and the live region empty`,async()=>{
-    const warn=vi.spyOn(console,'warn').mockImplementation(()=>{});
+    // React and Vue name the component alike, and each text is reported once.
+    resetTextWarnings();const warn=vi.spyOn(console,'warn').mockImplementation(()=>{});
     const m=await mount(adapter,{},false,{});await m.run(()=>m.input().focus());
     expect(m.list().querySelectorAll('[role="option"]')).toHaveLength(2);
     expect(m.host.querySelector('[role="status"]')?.textContent??'').toBe('');

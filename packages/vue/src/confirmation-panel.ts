@@ -19,7 +19,7 @@ export const ConfirmationPanel = defineComponent({
     tone: { type: String as PropType<ConfirmationTone>, default: 'success' },
     /** Used together: the label of the reference and the reference itself. */
     referenceLabel: String, reference: String,
-    /** Given together, these three texts add a button that copies the reference. */
+    /** `copyLabel` adds a button that copies the reference and then needs the other two. */
     copyLabel: String, copiedMessage: String, failedMessage: String,
   },
   setup(props, { attrs, slots, expose }) {

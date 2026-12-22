@@ -30,7 +30,7 @@ export class HwPortalFooterComponent {
   /** legalLinksLabel is required when legalLinks are given, supportLabel when [hwFooterSupport] content is projected. */
   @Input() legalLinksLabel = ''; @Input() supportLabel = '';
   /** Screen-reader text appended to links marked external. */
-  @Input({required: true}) externalLabel = '';
+  @Input() externalLabel = '';
   protected readonly texts = new HwTexts('hw-portal-footer');
   /** The support heading and its section are shown only while the application projects support content. */
   protected hasSupport = false;

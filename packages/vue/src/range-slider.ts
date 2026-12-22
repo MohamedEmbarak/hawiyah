@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, ref } from "vue";
 import type { PropType } from "vue";
 import { clampRange, isDisabled } from "@hawiyah/core/internal";
-import { needText, requiredMarker, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { needText, ownText, requiredMarker, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
 import { numberProps } from "./value-props.js";
 
 export const RangeSlider = defineComponent({
@@ -17,8 +17,9 @@ export const RangeSlider = defineComponent({
     },
     lowerLabel: { type: String, required: true },
     upperLabel: { type: String, required: true },
-    /** Visible text of the whole range; without it no output is rendered. */
-    getRangeLabel: Function as PropType<(lower: number, upper: number) => string>,
+    /** Visible text of the whole range; without it no output is rendered. In a string `{lower}` and `{upper}` are the
+     * values as `formatValue` prints them. */
+    getRangeLabel: [String, Function] as PropType<string | ((lower: number, upper: number) => string)>,
     name: String,
     lowerName: String,
     upperName: String,
@@ -53,6 +54,8 @@ export const RangeSlider = defineComponent({
         props.max,
         "lower",
       );
+      const rangeLabel = ownText("RangeSlider", "getRangeLabel", props.getRangeLabel) as ((lower: number | string, upper: number | string) => string) | undefined;
+      const printed = (value: number) => typeof props.getRangeLabel === "string" ? props.formatValue?.(value) ?? value : value;
       return h(
         "fieldset",
         mergeProps(attrs, {
@@ -101,8 +104,8 @@ export const RangeSlider = defineComponent({
               }),
             ]),
           ),
-          props.getRangeLabel &&
-            h("output", { class: "hw-range-slider-value", for: `${field.id.value}-lower ${field.id.value}-upper` }, props.getRangeLabel(values[0], values[1])),
+          rangeLabel &&
+            h("output", { class: "hw-range-slider-value", for: `${field.id.value}-lower ${field.id.value}-upper` }, rangeLabel(printed(values[0]), printed(values[1]))),
           props.hint &&
             h(
               "p",

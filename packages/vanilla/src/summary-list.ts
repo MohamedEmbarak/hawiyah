@@ -1,12 +1,13 @@
 import type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
 import { checkDistinctName, checkLabelInName, createCleanup, prepareSummaryListFocus, warnInDevelopment } from '@hawiyah/core/internal';
 import { emit, eventElement, named, remember, templated, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 
 export interface SummaryListOptions {
   /** The full accessible name of a link or button in .hw-summary-actions; it contains the visible label and names the row. Else the template
    * data-hw-action-label with {label}, {term} and {value}. Used where the markup has no aria-label, aria-labelledby or
    * .hw-sr-only text; required there. */
-  getActionLabel?: (action: SummaryListAction, item: SummaryListItem) => string;
+  getActionLabel?: string | ((action: SummaryListAction, item: SummaryListItem) => string);
   /** Called when a reader activates an authored button[data-hw-action] in a row with data-hw-item (also as hw:change detail {action}). When the page removes the
    * row in response, focus moves to the same action of the next row, else of the previous one, else to the list. */
   onAction?: (event: SummaryListActionEvent) => void;
@@ -23,6 +24,7 @@ const words = (element: Element | null | undefined) => (element?.textContent ?? 
 /** Binds the actions of an authored dl.hw-summary-list. A list without buttons, whose links are named in the markup, needs no controller. */
 export function createSummaryList(root: HTMLElement, options: SummaryListOptions = {}): SummaryListController {
   const scope = createCleanup();
+  bindSettings(scope, root, 'SummaryList', () => refresh());
   const own = (element: Element) => element.closest('.hw-summary-list, [data-hw="summary-list"]') === root;
   const nameOf = templated(root, 'getActionLabel', options.getActionLabel, (action, item) => ({ label: action.label, term: item.term, value: item.value ?? '' }));
   const written = new Set<Element>();

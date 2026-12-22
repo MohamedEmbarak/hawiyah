@@ -5,7 +5,7 @@ import type { CalendarDay, CalendarSystem, HeadingLevel } from "@hawiyah/core";
 import { hasText } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { Tooltip } from "./tooltip.js";
-import { headingTag, needText, optionalText, rootLabel, useFormReset, useValue } from "./shared.js";
+import { calendarOwner, headingTag, needText, optionalText, ownText, rootLabel, sharedText, useFormReset, useSettings, useTextOwner, useValue } from "./shared.js";
 
 export function dateMessage(message: string) {
   return message.split(/([0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2})/u).map(part =>
@@ -17,17 +17,18 @@ export const calendarProps = {
   defaultValue: { type: String, default: "" },
   min: String,
   max: String,
-  locale: { type: String, required: true },
-  calendar: { type: String as PropType<CalendarSystem>, default: "gregory" },
+  locale: String,
+  /** Without it the calendar of the provider, else the Gregorian. */
+  calendar: String as PropType<CalendarSystem>,
   weekStartsOn: { type: Number, default: 0 },
   disabled: Boolean,
   readonly: Boolean,
   label: String,
-  previousLabel: { type: String, required: true },
-  nextLabel: { type: String, required: true },
+  previousLabel: String,
+  nextLabel: String,
   unsupportedMessage: String,
   rangeLabel: String,
-  getDayLabel: Function as PropType<(value: string) => string>,
+  getDayLabel: [String, Function] as PropType<string | ((value: string) => string)>,
   isDateDisabled: Function as PropType<(value: string) => boolean>,
   /** Level of the month heading, 1 to 6. */
   headingLevel: { type: Number as PropType<HeadingLevel>, default: 3 },
@@ -46,6 +47,9 @@ export const Calendar = defineComponent({
     "update:month": (_value: string) => true,
   },
   setup(props, { attrs, emit, expose }) {
+    const owner = useTextOwner(calendarOwner, "Calendar"), settings = useSettings();
+    const locale = computed(() => sharedText(owner, "locale", props.locale, settings));
+    const system = computed(() => sharedText(owner, "calendar", props.calendar, settings) ?? "gregory");
     const model = useValue(
       () => props.modelValue,
       props.defaultValue,
@@ -66,7 +70,7 @@ export const Calendar = defineComponent({
     const buttons = new Map<string, HTMLButtonElement>();
     const hidden = ref<HTMLInputElement>();
     const blocked = (value: string) =>
-      !isCalendarDateSupported(value, props.calendar) ||
+      !isCalendarDateSupported(value, system.value) ||
       !isDateInRange(value, props.min, props.max) ||
       Boolean(props.isDateDisabled?.(value));
     // A form never submits a date that the calendar would not let the reader choose.
@@ -77,8 +81,8 @@ export const Calendar = defineComponent({
         value: valid(model.value.value),
         min: props.min,
         max: props.max,
-        locale: props.locale,
-        calendar: props.calendar,
+        locale: locale.value!,
+        calendar: system.value,
         weekStartsOn: props.weekStartsOn,
         fixedWeeks: true,
       }),
@@ -119,8 +123,8 @@ export const Calendar = defineComponent({
     );
     useFormReset(hidden, () => {
       // The first month again, without one the month of today; compared before the value changes.
-      const first = firstMonth(props.defaultValue) ?? (hasText(props.locale) ? getCalendarMonth({ min: props.min, max: props.max, locale: props.locale, calendar: props.calendar }).days.find((day) => !day.outside)!.value : undefined);
-      const moved = first && hasText(props.locale) && !inShownMonth(first);
+      const first = firstMonth(props.defaultValue) ?? (locale.value ? getCalendarMonth({ min: props.min, max: props.max, locale: locale.value, calendar: system.value }).days.find((day) => !day.outside)!.value : undefined);
+      const moved = first && locale.value && !inShownMonth(first);
       restored = props.defaultValue;
       model.set(props.defaultValue);
       if (props.month === undefined) { if (moved) month.set(first); else month.sync(first); }
@@ -128,7 +132,7 @@ export const Calendar = defineComponent({
     });
     expose({
       focus: () => {
-        if (hasText(props.locale) && focusValue.value) buttons.get(focusValue.value)?.focus();
+        if (locale.value && focusValue.value) buttons.get(focusValue.value)?.focus();
       },
     });
     function move(
@@ -137,18 +141,19 @@ export const Calendar = defineComponent({
       unit: "day" | "month" | "year",
     ) {
       try {
-        return moveCalendarDate(value, amount, unit, props.calendar);
+        return moveCalendarDate(value, amount, unit, system.value);
       } catch (error) {
         if (error instanceof RangeError) return undefined;
         throw error;
       }
     }
     function dateLabel(day: CalendarDay) {
-      if (props.getDayLabel) return optionalText(props.getDayLabel(day.value));
-      return isCalendarDateSupported(day.value, props.calendar)
+      const get = ownText(owner, "getDayLabel", props.getDayLabel);
+      if (get) return optionalText(get(day.value));
+      return isCalendarDateSupported(day.value, system.value)
         ? formatCalendarDate(day.value, {
-            locale: props.locale,
-            calendar: props.calendar,
+            locale: locale.value!,
+            calendar: system.value,
             dateStyle: "full",
           })
         : day.value;
@@ -203,8 +208,11 @@ export const Calendar = defineComponent({
     }
     return () => {
       // No built-in locale: without the application's locale nothing that Intl would produce is rendered (no toolbar, weekdays or grid).
-      if (!needText("Calendar", "locale", props.locale)) return h("div", mergeProps(attrs, { class: "hw-calendar" }), [h("input", { ref: hidden, type: "hidden", name: attrs.name, form: attrs.form, value: submitted(), disabled: props.disabled })]);
-      const unsupportedText = props.calendar === "islamic-umalqura" ? needText("Calendar", "unsupportedMessage", props.unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined;
+      if (!needText(owner, "locale", props.locale)) return h("div", mergeProps(attrs, { class: "hw-calendar" }), [h("input", { ref: hidden, type: "hidden", name: attrs.name, form: attrs.form, value: submitted(), disabled: props.disabled })]);
+      const hijri = system.value === "islamic-umalqura";
+      const unsupportedText = hijri ? needText(owner, "unsupportedMessage", props.unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined;
+      const rangeText = hijri ? needText(owner, "rangeLabel", props.rangeLabel, "calendar is 'islamic-umalqura'") : undefined;
+      const previousText = needText(owner, "previousLabel", props.previousLabel), nextText = needText(owner, "nextLabel", props.nextLabel);
       const previousAllowed = page.value.hasPrevious;
       const nextAllowed = page.value.hasNext;
       return h("div", mergeProps(attrs, { class: "hw-calendar" }), [
@@ -221,27 +229,27 @@ export const Calendar = defineComponent({
             Button,
             {
               variant: "ghost",
-              "aria-label": needText("Calendar", "previousLabel", props.previousLabel),
+              "aria-label": previousText,
               class: "hw-calendar-prev",
               disabled: props.disabled || !previousAllowed,
               onClick: () => month.set(page.value.previous),
             },
-            () => optionalText(props.previousLabel),
+            () => previousText,
           ),
           h("div", { class: "hw-calendar-heading" }, [
             h(headingTag(props.headingLevel, 3), { "aria-live": "polite", "aria-atomic": "true" }, page.value.label),
-            props.calendar === "islamic-umalqura" && h(Tooltip, { class: "hw-calendar-info", content: [needText("Calendar", "rangeLabel", props.rangeLabel, "calendar is 'islamic-umalqura'"), `\u2066${UMALQURA_MIN_DATE} – ${UMALQURA_MAX_DATE}\u2069`].filter(Boolean).join(" ") }, () => h("span", { tabindex: 0, role: "img", class: "hw-calendar-info-icon hw-tooltip-trigger", "aria-label": optionalText(props.rangeLabel) }, h("span", { "aria-hidden": "true" }, "i"))),
+            hijri && h(Tooltip, { class: "hw-calendar-info", content: [rangeText, `\u2066${UMALQURA_MIN_DATE} – ${UMALQURA_MAX_DATE}\u2069`].filter(Boolean).join(" ") }, () => h("span", { tabindex: 0, role: "img", class: "hw-calendar-info-icon hw-tooltip-trigger", "aria-label": rangeText }, h("span", { "aria-hidden": "true" }, "i"))),
           ]),
           h(
             Button,
             {
               variant: "ghost",
-              "aria-label": needText("Calendar", "nextLabel", props.nextLabel),
+              "aria-label": nextText,
               class: "hw-calendar-next",
               disabled: props.disabled || !nextAllowed,
               onClick: () => month.set(page.value.next),
             },
-            () => optionalText(props.nextLabel),
+            () => nextText,
           ),
         ]),
         h(
@@ -249,7 +257,7 @@ export const Calendar = defineComponent({
           {
             class: "hw-calendar-grid",
             role: "grid",
-            "aria-label": rootLabel("Calendar", props.label, attrs),
+            "aria-label": rootLabel(owner, props.label, attrs, owner === "Calendar" ? "label" : "calendarLabel"),
             "aria-readonly": props.readonly || undefined,
           },
           [

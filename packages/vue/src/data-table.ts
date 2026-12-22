@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, useId } from "vue";
 import type { PropType, VNodeChild } from "vue";
 import { sortRows } from "@hawiyah/core";
-import { needText, optionalText, useValue } from "./shared.js";
+import { needText, optionalText, ownText, useValue } from "./shared.js";
 
 export interface DataTableColumn {
   key: string;
@@ -31,12 +31,12 @@ export const DataTable = defineComponent({
       type: String as PropType<"ascending" | "descending">,
       default: "ascending",
     },
-    locale: { type: String, required: true },
+    locale: String,
     rowKey: Function as PropType<
       (row: Record<string, unknown>, index: number) => string | number
     >,
-    getSortLabel: Function as PropType<
-      (column: DataTableColumn, direction: "ascending" | "descending") => string
+    getSortLabel: [String, Function] as PropType<
+      string | ((column: DataTableColumn, direction: "ascending" | "descending") => string)
     >,
   },
   emits: {
@@ -97,7 +97,7 @@ export const DataTable = defineComponent({
                         "button",
                         {
                           type: "button",
-                          "aria-label": optionalText(props.getSortLabel?.(column, next)),
+                          "aria-label": optionalText(ownText("DataTable", "getSortLabel", props.getSortLabel)?.(column, next)),
                           onClick: () => {
                             key.set(column.key);
                             direction.set(next);

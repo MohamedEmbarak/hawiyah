@@ -24,9 +24,9 @@ export class HwSummaryListComponent implements DoCheck, AfterViewChecked {
   /** The answers. `id` keys the row, so two items may not share one. */
   @Input({ required: true }) items: readonly HwSummaryListItem[] = [];
   /** Text in place of an answer that has no value. */
-  @Input({ required: true }) missingMessage = '';
+  @Input() missingMessage = '';
   /** The full accessible name of an action; it contains the visible label and names the row. Required when an item has actions. */
-  @Input() getActionLabel?: (action: HwSummaryListAction, item: HwSummaryListItem) => string;
+  @Input() getActionLabel?: string | ((action: HwSummaryListAction, item: HwSummaryListItem) => string);
   /** Shows the value of every item that has one, with the context {$implicit: item, index}. It is not wrapped in bdi. */
   @Input() valueTemplate?: TemplateRef<{ $implicit: HwSummaryListItem; index: number }>;
   protected readonly hasActionListener = signal(false);

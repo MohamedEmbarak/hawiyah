@@ -13,7 +13,7 @@ interface HwVisibleTreeNode { node: HwTreeNode; level: number; parent?: string; 
 export class HwTreeViewComponent extends HwExpandedValueControl<string> {
   /** Accessible name of the tree. Required unless aria-label, aria-labelledby or a surrounding hw-field names it. */ @Input() override label = ''; protected readonly texts = new HwTexts('hw-tree-view');
   /** Accessible names of the button that expands, and collapses, a branch. The button is for pointer and screen-reader activation and is not a tab stop. */
-  @Input({required: true}) getExpandLabel!: (node: HwTreeNode) => string; @Input({required: true}) getCollapseLabel!: (node: HwTreeNode) => string;
+  @Input() getExpandLabel?: string | ((node: HwTreeNode) => string); @Input() getCollapseLabel?: string | ((node: HwTreeNode) => string);
   override value = ''; protected emptyValue() { return ''; } @Input() items: readonly HwTreeNode[] = []; @Input() expanded: readonly string[] = []; @Input() dir?: Direction; @Output() readonly expandedChange = new EventEmitter<string[]>(); private readonly host: ElementRef<HTMLElement> = inject(ElementRef); protected focused = '';
   private readonly typeahead = createTypeahead();
   ngOnDestroy() { this.typeahead.reset(); }

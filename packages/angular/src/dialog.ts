@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import type { HeadingLevel } from '@hawiyah/core';
 import { normalizeHeadingLevel, restoreFocusAfterClose } from '@hawiyah/core/internal';
 import { injectId } from './ids';
-import { HwTexts } from './text';
+import { HW_TEXT_OWNER, HwTexts } from './text';
 import { dialogTemplate } from './dialog-template';
 import { forwardedAriaHost } from './host-attributes';
 
@@ -26,7 +26,7 @@ export class HwDialogComponent implements AfterContentChecked, AfterViewInit, On
   protected get descriptionId(): string { return `${this.titleId}-description`; }
   @Input({transform: booleanAttribute}) open = false;
   /** Accessible name of the header close button. */
-  @Input({required: true}) closeLabel = '';
+  @Input() closeLabel = '';
   @Input({transform: booleanAttribute}) closeOnBackdrop = true;
   @Output() readonly openChange = new EventEmitter<boolean>();
   @Output() readonly cancelled = new EventEmitter<void>();
@@ -41,7 +41,7 @@ export class HwDialogComponent implements AfterContentChecked, AfterViewInit, On
   private ready = false;
   private changed = false;
   private backdropStarted = false;
-  protected readonly texts = new HwTexts('hw-dialog');
+  protected readonly texts = new HwTexts(inject(HW_TEXT_OWNER, { optional: true }) ?? 'hw-dialog');
   ngAfterViewInit(): void { this.ready = true; this.sync(); }
   ngOnChanges(): void { this.changed = true; }
   /** The projected content of the same pass exists by now, so an [autofocus] that is created with the opening takes the first focus. */

@@ -48,7 +48,7 @@ interface ResultsViewBaseProps extends Omit<ComponentPropsWithRef<'section'>, 't
   pagination?: ReactNode;
 }
 /** `retryLabel` names the button rendered in the alert with `onRetry`. */
-export type ResultsViewProps = ResultsViewBaseProps & ({ onRetry?: undefined; retryLabel?: string } | { onRetry?: () => void; retryLabel: string });
+export type ResultsViewProps = ResultsViewBaseProps & { onRetry?: () => void; retryLabel?: string };
 /** The states around a list: loading, none, failed, sorted, paged. The content and the pagination stay mounted in every
  * state and are hidden only while `status` is "empty". The application fetches, sorts and counts. `ref` receives the
  * section, whose `focus()` focuses the heading: call it after a page change. */

@@ -1,7 +1,8 @@
 import { formatNumber, observeFormReset, sameValue } from '@hawiyah/core';
 import { clampRange, createCleanup, isDisabled, requireText } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
-import { emit, readOnly, remember, required, templated } from './dom.js';
+import { emit, readOnly, remember, required, templated, text } from './dom.js';
+import { bindSettings } from './provider.js';
 import type { ValueController } from './value-controller.js';
 
 /** The thumbs are named in markup (label or aria-label). */
@@ -12,13 +13,14 @@ export interface RangeSliderOptions {
   /** Text of one thumb's value, written as its aria-valuetext. Without it the inputs have no aria-valuetext. */
   formatValue?: (value: number) => string;
   /** Visible text of a [data-hw-range-output] element (data-hw-range-label="{lower} – {upper}"). Required when the output is present. */
-  getRangeLabel?: (lower: number, upper: number) => string;
+  getRangeLabel?: string | ((lower: number, upper: number) => string);
 }
 export type RangeSliderController = ValueController<[number, number]>;
 export function createRangeSlider(root: HTMLElement, options: RangeSliderOptions = {}): RangeSliderController {
   const lower = required<HTMLInputElement>(root, '[data-hw-lower]');
   const upper = required<HTMLInputElement>(root, '[data-hw-upper]');
   const scope = createCleanup();
+  bindSettings(scope, root, 'RangeSlider', () => render());
   const mark = markFailedSubmission(root); scope.add(() => mark.destroy());
   const min = options.min ?? Math.max(Number(lower.min || 0), Number(upper.min || 0));
   const max = options.max ?? Math.min(Number(lower.max || 100), Number(upper.max || 100));
@@ -27,7 +29,7 @@ export function createRangeSlider(root: HTMLElement, options: RangeSliderOptions
   const readonlyState = () => { for (const input of [lower, upper]) { if (readOnly(root)) input.setAttribute('aria-readonly', 'true'); else input.removeAttribute('aria-readonly'); } };
   const output = root.querySelector<HTMLOutputElement>('[data-hw-range-output]');
   const originalText = output?.textContent; if (output) scope.add(() => { output.textContent = originalText ?? ''; });
-  const shown = (number: number) => { const locale = options.locale ?? root.dataset.hwLocale; return options.formatValue ? options.formatValue(number) : locale ? formatNumber(number, { locale }) : String(number); };
+  const shown = (number: number) => { const locale = text(root, 'locale', options.locale); return options.formatValue ? options.formatValue(number) : locale ? formatNumber(number, { locale }) : String(number); };
   const rangeLabel = templated(root, 'getRangeLabel', options.getRangeLabel, (low: number, high: number) => ({ lower: shown(low), upper: shown(high) }));
   const render = () => {
     lower.max = String(value[1]);

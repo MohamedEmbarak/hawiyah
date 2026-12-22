@@ -17,7 +17,7 @@ interface SiteVerificationBaseProps extends ComponentPropsWithRef<'aside'>, Omit
 }
 /** `registrationLabel` is required with `registrationHref`; `externalLabel`, the screen-reader text of a registration link
  * that opens in a new window, is required with it too unless `registrationExternal` (on by default) is false. */
-export type SiteVerificationProps = SiteVerificationBaseProps & ({ registrationHref?: undefined; registrationLabel?: string; registrationExternal?: boolean; externalLabel?: string } | { registrationHref?: string; registrationLabel: string; registrationExternal: false; externalLabel?: string } | { registrationHref?: string; registrationLabel: string; registrationExternal?: true; externalLabel: string });
+export type SiteVerificationProps = SiteVerificationBaseProps & { registrationExternal?: boolean; externalLabel?: string } & ({ registrationHref?: undefined; registrationLabel?: string } | { registrationHref?: string; registrationLabel: string });
 export function SiteVerification({label, detailsLabel, domainLabel, domainDescription, httpsLabel, httpsDescription, registrationLabel, externalLabel, registrationExternal=true, domain, registrationHref, registrationNumber, mark, actions, open, defaultOpen=false, onOpenChange, headingLevel, children, className, ...props}: SiteVerificationProps) {
   const Heading=headingTag(headingLevel,2);
   const name=(key:string,value:string|undefined,when?:string)=>text('SiteVerification',key,value,when),[localOpen,setLocalOpen]=useState(defaultOpen);

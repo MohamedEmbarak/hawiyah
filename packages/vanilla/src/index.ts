@@ -118,6 +118,10 @@ import { createErrorSummary } from './error-summary.js';
 export { createErrorSummary };
 export type { ErrorSummaryOptions, ErrorSummaryController, ErrorSummaryItem } from './error-summary.js';
 
+import { provideSettings, type EnhanceOptions } from './provider.js';
+export type { EnhanceOptions } from './provider.js';
+export type { HawiyahCommonTexts, HawiyahSettings, HawiyahTexts } from '@hawiyah/core';
+
 type Controller = { destroy(): void };
 const registry = new WeakMap<HTMLElement, { controller: Controller; references: number }>();
 const factories: Record<string, (element: HTMLElement) => Controller> = {
@@ -154,14 +158,16 @@ const selector = Object.keys(factories).map(name => `[data-hw="${name}"]`).join(
 const ownValidity = ['checkbox-group', 'combobox', 'date-fields', 'date-picker', 'file-dropzone', 'identifier-field', 'multi-select', 'pin-input', 'radio-group', 'range-slider', 'rating', 'tag-input', 'toggle-group'].map(name => `[data-hw="${name}"]`).join(', ');
 const nativeControls = '.hw-input, .hw-textarea, .hw-select, .hw-checkbox, .hw-radio, .hw-switch, .hw-slider';
 
-/** Enhance existing semantic HTML; call the returned function before removing it. */
-export function enhance(root?: ParentNode): () => void {
+/** Enhance existing semantic HTML; call the returned function before removing it. The options give the common texts, the
+ * language and the calendar once for every controller in the root. */
+export function enhance(root?: ParentNode, options: EnhanceOptions = {}): () => void {
   const target = root ?? (typeof document === 'undefined' ? undefined : document);
   if (!target) return () => {};
   const elements = [...target.querySelectorAll<HTMLElement>(selector)];
   if ('matches' in target && typeof target.matches === 'function' && target.matches(selector)) elements.unshift(target as HTMLElement);
   const acquired: HTMLElement[] = [];
   const fields: { destroy(): void }[] = [];
+  const withdraw = provideSettings(target, options);
   let destroyed = false;
   const release = () => {
     if (destroyed) return;
@@ -175,6 +181,7 @@ export function enhance(root?: ParentNode): () => void {
       registry.delete(element);
       try { entry.controller.destroy(); } catch (error) { if (!failed) firstError = error; failed = true; }
     }
+    withdraw();
     if (failed) throw firstError;
   };
   try {

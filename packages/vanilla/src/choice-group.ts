@@ -1,6 +1,7 @@
 import { observeFormReset, sameValue } from '@hawiyah/core';
 import { createCleanup, hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
 import { emit, ensureId, nameRoot, readOnly, remember, rememberValidity, text } from './dom.js';
+import { bindSettings } from './provider.js';
 
 interface ChoiceGroupState {
   component: string;
@@ -9,7 +10,7 @@ interface ChoiceGroupState {
   /** Values given by the application: shown first, and restored by a form reset. */
   initial?: readonly string[];
   /** Custom validity of a required checkbox group without a choice. */
-  message?: string;
+  message?: () => string;
   onChange: (values: string[]) => void;
 }
 export interface ChoiceGroup { readonly values: string[]; setValues(values: readonly string[]): void; destroy(): void }
@@ -21,6 +22,7 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   });
   if (!inputs.length) throw new Error(`Hawiyah: ${component} requires native ${type === 'radio' ? 'radio' : 'checkbox'} inputs.`);
   const scope = createCleanup();
+  bindSettings(scope, root, component, () => settle());
   remember(scope, root, ['aria-label', 'aria-invalid']);
   const authoredInvalid = root.getAttribute('aria-invalid');
   if (!hasText(root.querySelector('legend')?.textContent)) nameRoot(root, component, text(root, 'label', label));
@@ -41,7 +43,7 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   let values = read();
   let failed = false;
   const settle = () => {
-    if (message !== undefined) setCheckboxGroupValidity(inputs, message);
+    if (message !== undefined) setCheckboxGroupValidity(inputs, message());
     // A disabled group is not validated, and the `required` of its radios stays.
     if (failed && inputs.every(input => input.matches(':disabled') || input.validity.valid)) failed = false;
     if (failed) root.setAttribute('aria-invalid', 'true');

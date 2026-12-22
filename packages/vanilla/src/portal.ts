@@ -1,5 +1,6 @@
 import { createCleanup, getPortalBranchSummary, hasText, isDisabled, requireText } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, named, remember, required, text, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 import { createSkipLink } from './skip-link.js';
 
 export interface PortalHeaderOptions {
@@ -18,9 +19,10 @@ export function createPortalHeader(root: HTMLElement, options: PortalHeaderOptio
   const trigger = required<HTMLButtonElement>(root, '[data-hw-portal-toggle]');
   const navigation = required<HTMLElement>(root, '[data-hw-portal-navigation]');
   const scope = createCleanup();
+  const write = bindSettings(scope, root, 'PortalHeader');
   remember(scope, trigger, ['aria-expanded', 'aria-controls']);
   remember(scope, navigation, ['data-open', 'aria-label']); remember(scope, trigger, ['aria-label']);
-  if (!named(trigger) && !hasText(trigger.textContent)) writeText(trigger, 'aria-label', 'PortalHeader', 'menuLabel', text(root, 'menuLabel', options.menuLabel));
+  if (!named(trigger) && !hasText(trigger.textContent)) write(() => writeText(trigger, 'aria-label', 'PortalHeader', 'menuLabel', text(root, 'menuLabel', options.menuLabel)));
   if (!named(navigation)) writeText(navigation, 'aria-label', 'PortalHeader', 'navigationLabel', text(root, 'navigationLabel', options.navigationLabel));
   const brand = [...root.querySelectorAll<HTMLElement>('.hw-portal-brand')].find(node => node.closest('[data-hw="portal-header"]') === root || !node.closest('[data-hw="portal-header"]'));
   if (brand) {

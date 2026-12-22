@@ -180,7 +180,9 @@ it('names the layout and drawer inputs in their warnings', async () => {
   ]) });
   await nextTick();
   const messages = hawiyahWarnings(warn);
-  for (const name of ['secondaryLabel', 'breadcrumbLabel', 'footerLabel', 'footerProps.externalLabel']) expect(messages.some(message => message.startsWith(`Hawiyah: PortalLayout requires "${name}"`))).toBe(true);
+  for (const name of ['secondaryLabel', 'breadcrumbLabel', 'footerLabel']) expect(messages.some(message => message.startsWith(`Hawiyah: PortalLayout requires "${name}"`))).toBe(true);
+  // `footerProps` are the props of PortalFooter, which reports a text that is missing in them.
+  expect(messages.some(message => message.startsWith('Hawiyah: PortalFooter requires "externalLabel"'))).toBe(true);
   expect(messages.some(message => message.startsWith('Hawiyah: Drawer requires "closeLabel"'))).toBe(true);
 });
 
@@ -232,12 +234,8 @@ it('accepts aria-label in place of a root label and warns once for an unnamed ro
 
 it('requires the Feedback comment texts in every use, before a reader answers', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const props = (Feedback as unknown as { props: Record<string, { required?: boolean }> }).props;
-  expect(props.commentLabel!.required).toBe(true); expect(props.submitLabel!.required).toBe(true);
   const root = mount({ render: () => h(loose(Feedback), { label: 'Was this page helpful?', yesLabel: 'Yes', noLabel: 'No', successMessage: 'Thank you' }) });
-  // Vue reports the missing props at mount; no answer has been chosen yet.
-  const vue = warn.mock.calls.map(call => String(call[0]));
-  for (const name of ['commentLabel', 'submitLabel']) expect(vue.some(message => message.includes(`Missing required prop: "${name}"`))).toBe(true);
+  // Both are missing at mount; no answer has been chosen yet.
   expect(hawiyahWarnings(warn).map(message => message.split('.')[0])).toEqual(['Hawiyah: Feedback requires "commentLabel"', 'Hawiyah: Feedback requires "submitLabel"']);
   // Choosing an answer shows the field and the button with nothing in place of the missing texts.
   root.querySelector<HTMLButtonElement>('.hw-feedback-actions button')!.click(); await nextTick();

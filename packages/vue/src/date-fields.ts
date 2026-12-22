@@ -4,7 +4,7 @@ import { observeFieldValue, parseDateFields } from '@hawiyah/core';
 import type { CalendarSystem, DateFieldPart, DateFieldParts, DateFieldsViolation } from '@hawiyah/core';
 import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, normalizeDateFieldText, rewriteInputText, setOwnValidity, splitDateMessage } from '@hawiyah/core/internal';
 import type { DateFieldsDraft } from '@hawiyah/core/internal';
-import { decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
+import { decorationProps, joinIds, needText, optionalText, requiredMarker, sharedText, useField, useFieldFocus, useFormReset, useSettings, useValue } from './shared.js';
 
 /** A known date, such as a birth date, typed as day, month and year. Attributes reach the fieldset. */
 export const DateFields = defineComponent({
@@ -17,10 +17,11 @@ export const DateFields = defineComponent({
     /** Hides the legend visually; it stays the accessible name of the group. */
     labelHidden: Boolean,
     /** Visible labels of the three inputs. */
-    dayLabel: { type: String, required: true },
-    monthLabel: { type: String, required: true },
-    yearLabel: { type: String, required: true },
-    calendar: { type: String as PropType<CalendarSystem>, default: 'gregory' },
+    dayLabel: String,
+    monthLabel: String,
+    yearLabel: String,
+    /** Without it the calendar of the provider, else the Gregorian. */
+    calendar: String as PropType<CalendarSystem>,
     /** Inclusive bounds, Gregorian ISO dates. A date outside them is reported with `invalidMessage`. */
     min: String,
     max: String,
@@ -40,6 +41,8 @@ export const DateFields = defineComponent({
   },
   emits: { 'update:modelValue': (_value: string) => true },
   setup(props, { attrs, emit, expose }) {
+    const settings = useSettings();
+    const calendar = computed(() => sharedText('DateFields', 'calendar', props.calendar, settings) ?? 'gregory');
     const field = useField(props, attrs, true);
     const id = field.id;
     const element = ref<HTMLFieldSetElement>();
@@ -47,7 +50,7 @@ export const DateFields = defineComponent({
     const model = useValue(() => props.modelValue, props.defaultValue, value => emit('update:modelValue', value));
     const draft = shallowRef<DateFieldsDraft>();
     const needed = computed(() => Boolean(field.controlAttrs.value.required));
-    const options = computed(() => ({ calendar: props.calendar, min: props.min, max: props.max, required: needed.value, readOnly: props.readonly }));
+    const options = computed(() => ({ calendar: calendar.value, min: props.min, max: props.max, required: needed.value, readOnly: props.readonly }));
     const state = computed(() => getDateFieldsState(model.value.value, draft.value, options.value));
     // Shown once focus left the group with it, or after a failed submission; an unshown value is reported at once.
     const committed = ref<DateFieldsViolation>('');
@@ -56,16 +59,16 @@ export const DateFields = defineComponent({
     const reported = computed(() => state.value.violation !== '' && (failed.value || state.value.unshown || committed.value === state.value.violation));
     const message = computed(() => {
       const { violation } = state.value;
-      if (violation === 'empty') return needText('DateFields', 'requiredMessage', props.requiredMessage, 'required is set');
+      if (violation === 'empty') return needText('DateFields', 'requiredMessage', props.requiredMessage, 'required is set', settings);
       if (violation === 'incomplete') return needText('DateFields', 'incompleteMessage', props.incompleteMessage);
       if (violation === 'invalid') return needText('DateFields', 'invalidMessage', props.invalidMessage);
-      return violation === 'unsupported' ? needText('DateFields', 'unsupportedMessage', props.unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined;
+      return violation === 'unsupported' ? needText('DateFields', 'unsupportedMessage', props.unsupportedMessage, "calendar is 'islamic-umalqura'", settings) : undefined;
     });
     // The bound value follows with the next render, but a script can fill the next input before it: until then this is the state.
     let written: DateFieldsDraft | undefined;
     const write = (parts: DateFieldParts, value: string) => {
       const before = written ? written.value : model.value.value;
-      draft.value = written = { parts, value, calendar: props.calendar }; void nextTick(() => { written = undefined; });
+      draft.value = written = { parts, value, calendar: calendar.value }; void nextTick(() => { written = undefined; });
       model.sync(value); if (value !== before) emit('update:modelValue', value);
     };
     let composing = false;
@@ -81,7 +84,7 @@ export const DateFields = defineComponent({
     // Another value of the application ends the draft, so that its texts do not return with a later value. The reader did not commit that value.
     watch(() => model.value.value, value => { if (draft.value?.value !== value) { draft.value = undefined; committed.value = ''; } });
     // Texts that were no date before can be one under new rules, and the other way round.
-    watch(() => [props.calendar, props.min, props.max], () => {
+    watch(() => [calendar.value, props.min, props.max], () => {
       if (draft.value && state.value.parts === draft.value.parts && state.value.value !== model.value.value) write(draft.value.parts, state.value.value);
     });
     watchEffect(() => {
@@ -121,7 +124,7 @@ export const DateFields = defineComponent({
           h('input', {
             // No maxlength: the browser would cut a pasted ' 15' before the space is removed.
             id: `${id.value}-${part}`, class: 'hw-input', type: 'text', inputmode: 'numeric',
-            form: props.form, readonly: props.readonly, autocomplete: getDateFieldAutocomplete(props.autocomplete, part, props.calendar),
+            form: props.form, readonly: props.readonly, autocomplete: getDateFieldAutocomplete(props.autocomplete, part, calendar.value),
             'aria-required': needed.value || undefined, 'aria-invalid': (reported.value ? state.value.part === part : failed.value) || undefined,
             value: state.value.parts[part],
             onInput: (event: Event) => type(part, event.target as HTMLInputElement),

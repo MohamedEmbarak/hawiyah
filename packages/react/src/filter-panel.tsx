@@ -24,9 +24,9 @@ function useDisclosure<T extends HTMLElement>(controlled: boolean | undefined, d
 
 interface FilterPanelBaseProps extends Omit<ComponentPropsWithRef<'form'>, 'action' | 'method'> {
   /** Text of the toggle, shown below 48rem. */
-  filterLabel: string;
+  filterLabel?: string;
   /** Text of the submit button. */
-  applyLabel: string;
+  applyLabel?: string;
   /** Address of the native submission, used while `onApply` is not given. */
   action?: string;
   method?: 'get' | 'post';
@@ -37,10 +37,10 @@ interface FilterPanelBaseProps extends Omit<ComponentPropsWithRef<'form'>, 'acti
   /** The form was submitted. Receives its data; the native submission is prevented while this is given. */
   onApply?: (data: FormData) => void;
 }
-/** `getActiveMessage` returns the text shown in the toggle while `activeCount` is above 0. */
-type ActiveCount = { activeCount?: undefined; getActiveMessage?: (count: number) => string } | { activeCount?: number; getActiveMessage: (count: number) => string };
+/** `getActiveMessage` is the text shown in the toggle while `activeCount` is above 0. */
+type ActiveCount = { activeCount?: number; getActiveMessage?: string | ((count: number) => string) };
 /** `clearLabel` names the button rendered with `onClear`. */
-type ClearAction = { onClear?: undefined; clearLabel?: string } | { onClear?: () => void; clearLabel: string };
+type ClearAction = { onClear?: () => void; clearLabel?: string };
 /** Named by `label`, or by an aria-label / aria-labelledby prop. */
 export type FilterPanelProps = FilterPanelBaseProps & RootName & ActiveCount & ClearAction;
 /** A native form around the filters of a list. It must not be placed inside another form. The application supplies the
@@ -105,7 +105,7 @@ export function FilterGroup({ label, open: controlled, defaultOpen = true, onOpe
 
 interface AppliedFiltersBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'role'> { items: readonly AppliedFilterItem[] }
 /** Named by `label`, or by an aria-label / aria-labelledby prop. `getRemoveLabel` names the button rendered in each chip with `onRemove`. */
-export type AppliedFiltersProps = AppliedFiltersBaseProps & RootName & ({ onRemove?: undefined; getRemoveLabel?: (item: AppliedFilterItem) => string } | { onRemove?: (id: string) => void; getRemoveLabel: (item: AppliedFilterItem) => string });
+export type AppliedFiltersProps = AppliedFiltersBaseProps & RootName & { onRemove?: (id: string) => void; getRemoveLabel?: string | ((item: AppliedFilterItem) => string) };
 /** The filters in use, as chips; nothing is rendered without items. The application removes the item. When that removes the
  * button that had focus, focus goes to the next chip, else the previous one, else the toggle of the nearest FilterPanel
  * while it is displayed, else the first control of that panel. */

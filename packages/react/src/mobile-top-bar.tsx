@@ -8,7 +8,7 @@ interface MobileTopBarBaseProps extends Omit<ComponentPropsWithRef<'header'>, 't
   headingLevel?: HeadingLevel; leading?: ReactNode; actions?: ReactNode;
 }
 /** `backLabel` names the back link rendered with `backHref` (unless `leading` replaces it). */
-export type MobileTopBarProps = MobileTopBarBaseProps & ({ backHref?: undefined; backLabel?: string } | { backHref?: string; backLabel: string });
+export type MobileTopBarProps = MobileTopBarBaseProps & { backHref?: string; backLabel?: string };
 /** Page chrome in normal flow. The application owns navigation and action behavior. */
 export function MobileTopBar({ title, subtitle, variant = 'internal', headingLevel, backHref, backLabel, leading, actions, children, className, ...props }: MobileTopBarProps) {
   const Heading = headingTag(headingLevel, 1);

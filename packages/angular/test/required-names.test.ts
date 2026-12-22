@@ -26,7 +26,6 @@ it('[NAME-04][RENAME-01] makes the removed inputs and the missing required input
     { code: 8002, message: `Can't bind to 'addLabel' since it isn't a known property of 'hw-tag-input'` },
     { code: 8002, message: `Can't bind to 'describedBy' since it isn't a known property of 'hw-text-field'` },
     { code: 8008, message: `Required input 'options' from component HwToggleGroupComponent must be specified` },
-    { code: 8008, message: `Required input 'getResultsMessage' from component HwMultiSelectComponent must be specified` },
   ]);
 }, 120_000);
 

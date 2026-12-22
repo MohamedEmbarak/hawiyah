@@ -64,7 +64,8 @@ with authored rows as a native `table.hw-table`.
 
 The tables have no text and no locale of their own. DataTable requires
 `emptyMessage` and `locale` (vanilla: the `locale` option or `data-hw-locale`
-when a column is sortable); `getSortLabel(column, direction)` is optional. Table
+when a column is sortable), of which the provider can give the locale;
+`getSortLabel(column, direction)` is optional. Table
 requires `emptyMessage` when it renders rows from `columns`. Without a locale,
 DataTable keeps rows in their source order and warns in development. Values
 and numeric output remain unchanged.

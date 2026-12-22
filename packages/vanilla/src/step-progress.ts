@@ -1,6 +1,7 @@
 import type { StepProgressItem } from '@hawiyah/core';
-import { createCleanup, getStepProgressState, requireText } from '@hawiyah/core/internal';
-import { nameRoot, named, remember, required, templated, text } from './dom.js';
+import { createCleanup, getStepProgressState, hasText } from '@hawiyah/core/internal';
+import { nameRoot, named, ownText, remember, required, requireText, templated, text } from './dom.js';
+import { bindSettings } from './provider.js';
 import { bindStepper } from './stepper.js';
 
 /** One authored li.hw-step: `value` is its data-hw-value and `label` the text of its first element, or its own text without one. */
@@ -18,9 +19,9 @@ export interface StepProgressOptions {
   /** Visually hidden state text of an upcoming step (data-hw-upcoming-label). Required. */
   upcomingLabel?: string;
   /** Text of the place in the sequence (template data-hw-progress-label with {position} and {total}). Required. */
-  getProgressLabel?: (position: number, total: number) => string;
+  getProgressLabel?: string | ((position: number, total: number) => string);
   /** Text for the step after the current one (template data-hw-next-label with {label} and {value}). Not rendered on the last step. */
-  getNextLabel?: (item: StepProgressStep) => string;
+  getNextLabel?: string | ((item: StepProgressStep) => string);
   /** Prints the two numbers inside the decorative ring; as given without it. */
   formatValue?: (value: number) => string;
 }
@@ -54,10 +55,11 @@ export function createStepProgress(root: HTMLElement, options: StepProgressOptio
   });
   const indexOf = (value: string) => steps().findIndex(step => step.value === value);
   // The list keeps its own attributes when it has them. A missing text is reported once, also for the list.
-  const given = (name: 'label' | 'completeLabel' | 'upcomingLabel') => text(root, name, options[name]) ?? text(list, name);
-  const label = given('label'), completeLabel = given('completeLabel'), upcomingLabel = given('upcomingLabel');
+  bindSettings(scope, root, 'StepProgress');
+  const given = (name: 'label' | 'completeLabel' | 'upcomingLabel') => { const own = ownText(root, name, options[name]); return hasText(own) ? own : text(list, name); };
+  const label = given('label');
   if (!named(list)) requireText('StepProgress', 'label', label);
-  requireText('StepProgress', 'completeLabel', completeLabel); requireText('StepProgress', 'upcomingLabel', upcomingLabel);
+  requireText('StepProgress', 'completeLabel', given('completeLabel')); requireText('StepProgress', 'upcomingLabel', given('upcomingLabel'));
   remember(scope, group, ['role', 'aria-label']); remember(scope, ring, ['aria-hidden', 'style']);
   if (!group.hasAttribute('role')) group.setAttribute('role', 'group');
   if (!ring.hasAttribute('aria-hidden')) ring.setAttribute('aria-hidden', 'true');
@@ -78,7 +80,7 @@ export function createStepProgress(root: HTMLElement, options: StepProgressOptio
   const parts = [part('.hw-stepper-position', 'p', 'hw-stepper-position'), part('strong', 'strong'), part('.hw-stepper-next', 'p', 'hw-stepper-next')];
 
   const requested = options.activeIndex ?? (options.current === undefined ? undefined : indexOf(options.current));
-  const stepper = bindStepper(list, { activeIndex: requested, label, completeLabel, upcomingLabel }, 'StepProgress');
+  const stepper = bindStepper(list, { activeIndex: requested, label, get completeLabel() { return given('completeLabel'); }, get upcomingLabel() { return given('upcomingLabel'); } }, 'StepProgress');
   scope.add(() => stepper.destroy());
   const state = () => getStepProgressState(steps(), undefined, stepper.activeIndex);
   // The value of the step at stepper.activeIndex, by which refresh() finds it again.

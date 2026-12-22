@@ -12,14 +12,14 @@ export interface PortalHeaderBaseProps extends ComponentPropsWithRef<'header'> {
   /** Application brand: text, artwork or both. Artwork alone takes its accessible name from `brandLabel`. */
   /** `homeHref` is the brand's home link (default '/'); an empty string renders the brand as a div. */
   brand: ReactNode; homeHref?: string; brandLabel?: string;
-  links?: readonly PortalNavItem[]; navigationLabel: string; menuLabel: string; navigationId?: string; actions?: ReactNode; notice?: ReactNode;
+  links?: readonly PortalNavItem[]; navigationLabel: string; menuLabel?: string; navigationId?: string; actions?: ReactNode; notice?: ReactNode;
   /** The disclosure of the navigation below 48rem. */
   open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void;
   /** Level of the group labels in a branch of the navigation, 1 to 6 (default 2). */
   headingLevel?: HeadingLevel;
 }
 /** With `mainId` the header renders a skip link named by `skipLabel`. */
-export type PortalHeaderProps = PortalHeaderBaseProps & ({ mainId?: undefined; skipLabel?: string } | { mainId?: string; skipLabel: string });
+export type PortalHeaderProps = PortalHeaderBaseProps & { mainId?: string; skipLabel?: string };
 export function PortalHeader({ brand, homeHref = '/', brandLabel, links, navigationLabel, menuLabel, navigationId, mainId, skipLabel, actions, notice, open: controlled, defaultOpen = false, onOpenChange, headingLevel, children, className, onKeyDown, onBlur, ref, ...props }: PortalHeaderProps) {
   const Heading = headingTag(headingLevel, 2);
   const copy = { navigation: text('PortalHeader', 'navigationLabel', navigationLabel), menu: text('PortalHeader', 'menuLabel', menuLabel), skip: mainId ? text('PortalHeader', 'skipLabel', skipLabel, 'mainId is set') : undefined };

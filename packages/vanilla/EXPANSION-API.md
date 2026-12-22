@@ -15,7 +15,9 @@ text. A text that a controller places on an element it creates is taken from the
 authored markup first, then from `data-hw-<kebab-name>` on the controller root
 (a template attribute such as `data-hw-page-label="Page {page}"` for a function
 input `getPageLabel(page)`), then from the controller option of the same name,
-which wins. A missing required text renders nothing and logs one development
+which wins. A text that means the same in every component, `locale` and `calendar`
+can be given once instead, with `enhance(root, { texts, locale, calendar })`. A
+missing required text renders nothing and logs one development
 warning; a validation constraint without its message
 still blocks submission. The examples below pass every required text; see the
 [package README](README.md) for the full list.
@@ -270,7 +272,8 @@ an ISO date inside it) and `onCalendarChange`, plus the texts `label`, `previous
 The month is a heading: `headingLevel` (or `data-hw-heading-level`), 1 to 6, is its
 level in a Calendar (default 3) and the level of your dialog title in a DatePicker
 (default 2), where the month is one level below it. `locale` (or
-`data-hw-locale`) is required; month and weekday names come from Intl for it.
+`data-hw-locale`, else that of `enhance`) is required; month and weekday names come
+from Intl for it.
 Without it the controller does not throw: it warns in development and renders
 no switch, toolbar or grid (DatePicker keeps its input, validation and trigger
 and shows no formatted date).
@@ -400,7 +403,7 @@ position buttons; see [carousel source/API notes](../../docs/nic-carousel.md);
 and `hw:change` `{ index }` report a change, and `data-hw-loop="true"` (`loop`)
 makes the arrows wrap;
 there is no autoplay. DataTable sorts existing tbody rows immutably and restores
-their original order on cleanup. `locale` (or `data-hw-locale`) controls collation and is required when a
+their original order on cleanup. `locale` (or `data-hw-locale`, else that of `enhance`) controls collation and is required when a
 column is sortable; without it the controller warns in development, updates
 `aria-sort` and emits as usual, and keeps the source order. A header activation
 sorts ascending, or descending when that column is already ascending;

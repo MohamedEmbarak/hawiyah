@@ -12,9 +12,9 @@ export interface SummaryListProps extends Omit<ComponentPropsWithRef<'dl'>, 'chi
   /** The answers. `id` keys the row, so two items may not share one. */
   items: readonly SummaryListItem[];
   /** Text in place of an answer that has no value. */
-  missingMessage: string;
-  /** The full accessible name of an action, such as "Change full name"; it contains the visible label and names the row. Required when an item has actions. */
-  getActionLabel?: (action: SummaryListAction, item: SummaryListItem) => string;
+  missingMessage?: string;
+  /** The full accessible name of an action, such as "Change full name" or "{label} {term}"; it contains the visible label and names the row. Required when an item has actions. */
+  getActionLabel?: string | ((action: SummaryListAction, item: SummaryListItem) => string);
   /** An action without `href` is a button that is rendered only with this handler. When the application removes the row in response,
    * focus moves to the same action of the next row, else of the previous one, else to the list. */
   onAction?: (event: SummaryListActionEvent) => void;

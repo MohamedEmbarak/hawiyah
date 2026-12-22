@@ -14,9 +14,9 @@ export const SummaryList = defineComponent({
     /** `id` keys the row, so two items may not share one. */
     items: { type: Array as PropType<readonly SummaryListItem[]>, required: true },
     /** Text in place of an answer that has no value. */
-    missingMessage: { type: String, required: true },
+    missingMessage: String,
     /** The full accessible name of an action; it contains the visible label and names the row. Required when an item has actions. */
-    getActionLabel: Function as PropType<(action: SummaryListAction, item: SummaryListItem) => string>,
+    getActionLabel: [String, Function] as PropType<string | ((action: SummaryListAction, item: SummaryListItem) => string)>,
     // An action without href is a button that is rendered only while @action is bound. When the application removes the row in response,
     // focus moves to the same action of the next row, else of the previous one, else to the list.
     onAction: listener<[event: SummaryListActionEvent]>(),

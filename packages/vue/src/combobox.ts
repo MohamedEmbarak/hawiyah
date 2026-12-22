@@ -4,18 +4,19 @@ import type { Option } from '@hawiyah/core';
 import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
 import type { ComboboxEvent } from '@hawiyah/core/internal';
 import { decorate } from './field.js';
-import { appearanceProps, decorationProps, needText, optionalText, useFailedSubmission, useField, useFormReset, validity } from './shared.js';
+import { appearanceProps, decorationProps, needText, textOf, useFailedSubmission, useField, useFormReset, useSettings, validity } from './shared.js';
 
 export const Combobox = defineComponent({
   name: 'HwCombobox', inheritAttrs: false,
   props: { ...decorationProps, ...appearanceProps, options: { type: Array as PropType<readonly Option[]>, required: true }, modelValue: String, defaultValue: { type: String, default: '' }, disabled: Boolean, readonly: Boolean,
     /** Controlled popup state when not undefined (v-model:open); `defaultOpen` is the uncontrolled start. */
     open: { type: Boolean, default: undefined }, defaultOpen: Boolean,
-    emptyMessage: { type: String, required: true }, getResultsMessage: { type: Function as PropType<(count: number) => string>, required: true }, requiredMessage: String },
+    emptyMessage: { type: String, required: true }, getResultsMessage: [String, Function] as PropType<string | ((count: number) => string)>, requiredMessage: String },
   emits: { 'update:modelValue': (_value: string) => true, 'update:open': (_open: boolean) => true, 'update:query': (_query: string) => true },
   setup(props, { attrs, emit, expose }) {
     const field = useField(props, attrs);
-    const resultsText = (count: number) => { const get = needText('Combobox', 'getResultsMessage', props.getResultsMessage); return get ? optionalText(get(count)) : undefined; };
+    const settings = useSettings();
+    const resultsText = (count: number) => textOf('Combobox', 'getResultsMessage', props.getResultsMessage, [count]);
     const element = ref<HTMLInputElement>();
     useFailedSubmission(element, field.failed);
     const root = ref<HTMLElement>();
@@ -66,7 +67,7 @@ export const Combobox = defineComponent({
     });
     // A value of its own: a render for another reason leaves a custom validity of the application in place.
     const missing = computed(() => Boolean(field.controlAttrs.value.required && !effective.value.value));
-    watchEffect(() => setOwnValidity(element.value, validity('Combobox', 'requiredMessage', missing.value, props.requiredMessage, 'required is set')), { flush: 'post' });
+    watchEffect(() => setOwnValidity(element.value, validity('Combobox', 'requiredMessage', missing.value, props.requiredMessage, 'required is set', settings)), { flush: 'post' });
     useFormReset(element, () => dispatch({ type: 'reset', value: props.defaultValue }), () => {
       if (element.value) element.value.value = effective.value.query;
     });

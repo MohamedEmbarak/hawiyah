@@ -14,7 +14,7 @@ export type HwFeedbackValue = FeedbackValue;
 export class HwFeedbackComponent extends HwNamedRoot {
   @Input() choiceVariant: 'text' | 'icon' | 'icon-text' = 'text';
   /** The two answers; the label of the comment field and the text of the submit button, shown once an answer exists; the status text after a submit. `label` is the question, which also names the group. */
-  @Input({required: true}) yesLabel = ''; @Input({required: true}) noLabel = ''; @Input({required: true}) commentLabel = ''; @Input({required: true}) submitLabel = ''; @Input({required: true}) successMessage = '';
+  @Input() yesLabel = ''; @Input() noLabel = ''; @Input() commentLabel = ''; @Input() submitLabel = ''; @Input({required: true}) successMessage = '';
   /** Optional reasons offered after each answer, as checkboxes before the comment field; while either list is given the value
    * carries `reasons`, emptied when the answer changes. `reasonsLabel`, the legend, is required while the current answer has reasons. */
   @Input() yesReasons: readonly Option[] = []; @Input() noReasons: readonly Option[] = []; @Input() reasonsLabel = '';

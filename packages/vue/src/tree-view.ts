@@ -24,8 +24,8 @@ export const TreeView = defineComponent({
       default: () => [],
     },
     disabled: Boolean,
-    getExpandLabel: { type: Function as PropType<(node: TreeNode) => string>, required: true },
-    getCollapseLabel: { type: Function as PropType<(node: TreeNode) => string>, required: true },
+    getExpandLabel: [String, Function] as PropType<string | ((node: TreeNode) => string)>,
+    getCollapseLabel: [String, Function] as PropType<string | ((node: TreeNode) => string)>,
   },
   emits: {
     "update:modelValue": (_value: string) => true,

@@ -46,9 +46,6 @@ it('[SHAPE-03][RENAME-02] the renamed and removed inputs, outputs and item field
     { code: 8002, message: `Can't bind to 'visible' since it isn't a known property of 'hw-cookie-consent'` },
     // hw-link is removed: the link is a[hwLink].
     { code: 8001, message: `'hw-link' is not a known element:\n1` },
-    { code: 8008, message: `Required inputs 'completeLabel', 'upcomingLabel' from component HwStepperComponent must be specified` },
-    { code: 8008, message: `Required inputs 'getExpandLabel', 'getCollapseLabel' from component HwTreeViewComponent must be specified` },
-    { code: 8008, message: `Required inputs 'commentLabel', 'submitLabel' from component HwFeedbackComponent must be specified` },
     { code: 8008, message: `Required input 'description' from component HwCookieConsentComponent must be specified` },
   ]);
 }, 120_000);

@@ -1,12 +1,13 @@
 import { normalizeSearch, observeFieldValue, observeFormReset, prepareRemovalFocus, sameValue } from '@hawiyah/core';
-import { createCleanup, isDisabled, observeFailedSubmission, requireText, setOwnValidity } from '@hawiyah/core/internal';
-import { emit, eventElement, readOnly, remember, rememberValidity, required, templated, text, validityMessage, writeText } from './dom.js';
+import { createCleanup, isDisabled, observeFailedSubmission, setOwnValidity } from '@hawiyah/core/internal';
+import { emit, eventElement, readOnly, remember, rememberValidity, required, requireText, templated, text, validityMessage, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 import type { ValueController } from './value-controller.js';
 
 export interface TagInputOptions {
   value?: readonly string[]; name?: string; onValueChange?: (values: string[]) => void;
-  /** Accessible name of a tag's remove button (data-hw-remove-label="… {tag}"). Required. */
-  getRemoveLabel?: (tag: string) => string;
+  /** Accessible name of a tag's remove button (data-hw-remove-label="… {tag}", or {label} as in the other components). Required. */
+  getRemoveLabel?: string | ((tag: string) => string);
   /** Custom validity message while a required tag input is empty (data-hw-required-message). Required when the input is required. */
   requiredMessage?: string;
 }
@@ -19,6 +20,7 @@ export function createTagInput(root: HTMLElement, options: TagInputOptions = {})
   const initial = [...new Set((source as string[]).map(value => value.trim()).filter(Boolean))];
   let value = [...initial]; let composing = false;
   const scope = createCleanup(); const children = [...host.childNodes]; const originalInput = input.value;
+  bindSettings(scope, root, 'TagInput', () => render());
   const presence = observeFieldValue(input); scope.add(() => presence.destroy());
   const requiredValue = input.required;
   const name = options.name ?? root.dataset.hwName ?? input.name;
@@ -26,8 +28,8 @@ export function createTagInput(root: HTMLElement, options: TagInputOptions = {})
   scope.add(() => { host.replaceChildren(...children); input.value = originalInput; });
   rememberValidity(scope, input);
   host.setAttribute('role', 'list'); host.replaceChildren(); input.removeAttribute('name'); input.required = false; if (requiredValue) input.setAttribute('aria-required', 'true');
-  const removeLabel = templated(root, 'getRemoveLabel', options.getRemoveLabel, (tag: string) => ({ tag }));
-  requireText('TagInput', 'getRemoveLabel', options.getRemoveLabel ?? root.getAttribute('data-hw-remove-label'));
+  const removeLabel = templated(root, 'getRemoveLabel', options.getRemoveLabel, (tag: string) => ({ label: tag, tag }));
+  requireText('TagInput', 'getRemoveLabel', text(root, 'getRemoveLabel', options.getRemoveLabel));
   if (requiredValue) requireText('TagInput', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set');
   // A failed submission marks the input invalid until its validity is valid again or the form resets.
   const authoredInvalid = input.getAttribute('aria-invalid'); let failed = false;

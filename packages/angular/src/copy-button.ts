@@ -13,9 +13,9 @@ export class HwCopyButtonComponent {
   /** The constant accessible name, and the visible text when display is "text". It does not change with the state. */
   @Input({ required: true }) label = '';
   /** Status text after a successful copy, announced politely. */
-  @Input({ required: true }) copiedMessage = '';
+  @Input() copiedMessage = '';
   /** Status text after any failure, announced politely and shown beside the button. */
-  @Input({ required: true }) failedMessage = '';
+  @Input() failedMessage = '';
   @Input() display: 'icon' | 'text' = 'icon';
   @Input() variant: 'primary' | 'default' | 'secondary' | 'outline' | 'outline-white' | 'light' | 'danger' | 'ghost' | 'soft' | 'link' = 'ghost';
   @Input() size: 'sm' | 'md' | 'lg' = 'md';

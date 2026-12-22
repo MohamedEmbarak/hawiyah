@@ -5,7 +5,7 @@ import { formatCalendarDate, getCalendarMonth, getDirection, isCalendarDateSuppo
 import type { CalendarSystem, HeadingLevel } from '@hawiyah/core';
 import { Button } from './button.js';
 import { Tooltip } from './tooltip.js';
-import { cx, headingTag, rootLabel, text, useControllable } from './shared.js';
+import { cx, headingTag, ownText, rootLabel, sharedText, text, useControllable } from './shared.js';
 import type { RootName } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
@@ -19,18 +19,20 @@ interface CalendarBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'defa
   /** An ISO date in the shown month. */
   month?: string; defaultMonth?: string; onMonthChange?: (month: string) => void;
   /** BCP 47 tag for the month, weekday and date names that Intl prints. */
-  min?: string; max?: string; locale: string; weekStartsOn?: number;
+  min?: string; max?: string; locale?: string; weekStartsOn?: number;
   isDateDisabled?: (value: string) => boolean; disabled?: boolean; readOnly?: boolean;
-  previousLabel: string; nextLabel: string; getDayLabel?: (value: string) => string;
+  previousLabel?: string; nextLabel?: string; getDayLabel?: string | ((value: string) => string);
   name?: string; form?: string;
   /** Level of the month heading, 1 to 6 (default 3). */
   headingLevel?: HeadingLevel;
 }
 /** `rangeLabel` names the supported-range information and `unsupportedMessage` announces a value the Umm al-Qura calendar cannot show; both are required with that calendar. */
-export type CalendarProps = CalendarBaseProps & RootName & ({ calendar?: 'gregory'; rangeLabel?: string; unsupportedMessage?: string } | { calendar?: CalendarSystem; rangeLabel: string; unsupportedMessage: string });
-export function Calendar({ value, defaultValue = '', onValueChange, month, defaultMonth, onMonthChange, min, max, locale, calendar = 'gregory', weekStartsOn = 0, isDateDisabled, disabled, readOnly, label, previousLabel, nextLabel, rangeLabel, unsupportedMessage, getDayLabel, name, form, headingLevel, className, ...props }: CalendarProps) {
+export type CalendarProps = CalendarBaseProps & RootName & { calendar?: CalendarSystem; rangeLabel?: string; unsupportedMessage?: string };
+/** The calendar of Calendar and of DatePicker; `component` is the one whose texts it reads. Internal: not exported from index.ts. */
+export function CalendarPanel({ component, value, defaultValue = '', onValueChange, month, defaultMonth, onMonthChange, min, max, locale, calendar: ownCalendar, weekStartsOn = 0, isDateDisabled, disabled, readOnly, label, previousLabel, nextLabel, rangeLabel, unsupportedMessage, getDayLabel, name, form, headingLevel, className, ...props }: CalendarProps & { component: string }) {
   const Heading = headingTag(headingLevel, 3);
-  const tag = text('Calendar', 'locale', locale); const names = { label: rootLabel('Calendar', props, label), previous: text('Calendar', 'previousLabel', previousLabel), next: text('Calendar', 'nextLabel', nextLabel), range: calendar === 'islamic-umalqura' ? text('Calendar', 'rangeLabel', rangeLabel, "calendar is 'islamic-umalqura'") : undefined, unsupported: calendar === 'islamic-umalqura' ? text('Calendar', 'unsupportedMessage', unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined };
+  const calendar = sharedText(component, 'calendar', ownCalendar) ?? 'gregory';
+  const tag = text(component, 'locale', locale); const names = { label: rootLabel(component, props, label, component === 'Calendar' ? 'label' : 'calendarLabel'), previous: text(component, 'previousLabel', previousLabel), next: text(component, 'nextLabel', nextLabel), range: calendar === 'islamic-umalqura' ? text(component, 'rangeLabel', rangeLabel, "calendar is 'islamic-umalqura'") : undefined, unsupported: calendar === 'islamic-umalqura' ? text(component, 'unsupportedMessage', unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined, day: ownText(component, 'getDayLabel', getDayLabel) };
   const id = useId(); const nativeValue = useRef<HTMLInputElement | null>(null); const [selected, select] = useControllable(value, defaultValue, onValueChange);
   // Only another month is reported, and not one that follows a value.
   const following = useRef(false);
@@ -56,7 +58,7 @@ export function Calendar({ value, defaultValue = '', onValueChange, month, defau
   useEffect(() => { if (shouldFocus.current && focused) { const button = buttons.current.get(focused); if (button) { button.focus(); shouldFocus.current = false; } } }, [focused, model?.label]);
   const hidden = <input ref={nativeValue} type="hidden" name={name} form={form} value={isCalendarDateSupported(selected, calendar) && isDateInRange(selected, min, max) && !isDateDisabled?.(selected) ? selected : ''} disabled={disabled} />;
   if (!model || tag === undefined) return <section {...props} className={cx('hw-calendar', className)} aria-label={names.label} data-calendar={calendar}>{hidden}</section>;
-  const fullLabel = (date: string) => getDayLabel?.(date) ?? (isCalendarDateSupported(date, calendar) ? formatCalendarDate(date, { locale: tag, calendar, dateStyle: 'full' }) : date);
+  const fullLabel = (date: string) => names.day?.(date) ?? (isCalendarDateSupported(date, calendar) ? formatCalendarDate(date, { locale: tag, calendar, dateStyle: 'full' }) : date);
   function navigate(current: string, key: string, shift: boolean, direction: string) {
     if (!model) return;
     try {
@@ -82,3 +84,4 @@ export function Calendar({ value, defaultValue = '', onValueChange, month, defau
     {hidden}
   </section>;
 }
+export function Calendar(props: CalendarProps) { return <CalendarPanel {...props} component="Calendar" />; }

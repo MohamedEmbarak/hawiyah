@@ -23,10 +23,10 @@ interface ConfirmationPanelBaseProps extends Omit<ComponentPropsWithoutRef<'sect
   actions?: ReactNode;
   ref?: Ref<ConfirmationPanelHandle>;
 }
-/** `referenceLabel` and `reference` are used together. `copyLabel`, `copiedMessage` and `failedMessage` together add a button that copies the reference. */
+/** `referenceLabel` and `reference` are used together. `copyLabel` adds a button that copies the reference and then needs `copiedMessage` and `failedMessage`. */
 export type ConfirmationPanelProps = ConfirmationPanelBaseProps
   & ({ referenceLabel?: undefined; reference?: undefined } | { referenceLabel: string; reference: string })
-  & ({ copyLabel?: undefined; copiedMessage?: undefined; failedMessage?: undefined } | { copyLabel: string; copiedMessage: string; failedMessage: string });
+  & { copyLabel?: string; copiedMessage?: string; failedMessage?: string };
 
 /** The outcome of a submission, its reference and what happens next (`children`). The panel never takes focus by itself; the ref carries `focus()`. */
 export function ConfirmationPanel({ title, headingLevel = 1, description, tone = 'success', referenceLabel, reference, copyLabel, copiedMessage, failedMessage, actions, children, className, ref, ...props }: ConfirmationPanelProps) {

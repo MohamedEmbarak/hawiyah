@@ -173,6 +173,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     FilterGroup
     FilterPanel
     Grid
+    HawiyahProvider
     IconButton
     IdentifierField
     Inline
@@ -276,6 +277,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     FilterGroup
     FilterPanel
     Grid
+    HawiyahProvider
     IconButton
     IdentifierField
     Inline
@@ -333,6 +335,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     ToggleGroup
     Tooltip
     TreeView
+    createHawiyah
 
 @hawiyah/angular
   .
@@ -444,3 +447,4 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwTooltipComponent
     HwTooltipTriggerDirective
     HwTreeViewComponent
+    provideHawiyah
