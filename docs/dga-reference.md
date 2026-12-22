@@ -94,8 +94,10 @@ Shared control height tokens now apply to both DGA and Hawiyah themes. At the de
 
 | Density | Default size | Small (`sm`) | Large (`lg`) |
 |---|---|---|---|
-| `comfortable` | 40 px | 32 px | 40 px |
+| `comfortable` | 40 px | 32 px | 44 px |
 | `compact` | 32 px | 24 px | 40 px |
+
+Since 2026-12-22 the large size of `comfortable` is 44 px instead of 40 px, which was also its default size. The three sizes of `comfortable` are those of the mobile button set below, and the three of `compact` are those that the web source declares.
 
 Review existing layouts and touch targets when adopting these sizes; a control height alone does not establish complete target-size compliance.
 

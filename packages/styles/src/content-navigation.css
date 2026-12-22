@@ -18,7 +18,7 @@
 }
 .hw-content-nav-marker { position: absolute; inset-inline-start: 0; inset-block: 0; inline-size: 3px; border-radius: 9999px; background: transparent; }
 .hw-content-nav-link[aria-current='location'] .hw-content-nav-marker { background: var(--hw-color-primary-text); }
-.hw-content-nav-link:hover:where(:not([aria-disabled='true'])) { background: var(--hw-color-surface-muted); text-decoration: none; }
+.hw-content-nav-link:hover:where(:not([aria-disabled='true'])) { background: var(--hw-color-surface-hover); text-decoration: none; }
 .hw-content-nav-link:hover:where(:not([aria-disabled='true'])) .hw-content-nav-marker { background: var(--hw-color-content-nav-marker-hover, var(--hw-color-text-subtle)); }
 .hw-content-nav-link:focus { background: var(--hw-color-border); color: var(--hw-color-text); }
 .hw-content-nav-link:focus:not([aria-current='location']) .hw-content-nav-marker { visibility: hidden; }

@@ -69,7 +69,7 @@
 /* The remove action owns its states: a generic .hw-button hover, focus or
    active fill would put the dark glyph on the primary green. */
 .hw-upload-item > .hw-button.hw-upload-remove:not(:disabled, [aria-disabled='true']):is(:hover, :focus-visible, :active) {
-  border-radius: var(--hw-radius-sm); background: var(--hw-color-surface-muted); box-shadow: none;
+  border-radius: var(--hw-radius-sm); background: var(--hw-color-surface-hover); box-shadow: none;
   color: var(--hw-color-text);
 }
 .hw-upload-item > .hw-button.hw-upload-remove::before {

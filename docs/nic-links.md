@@ -53,6 +53,10 @@ substitutions have received official approval.
 - The guide displays all four principal variants and includes project imports
   and actual adapter APIs. Demo destinations remain inside the preview.
 
+Changed on 2026-12-22: a disabled `neutral`, `subtle` or `standalone` link has no
+underline, as at rest, although the source underlines every disabled link; and a no-break
+space joins the arrow of an external link to its last word.
+
 `--hw-color-link`, `link-hover`, `link-active`, `link-visited`, `link-neutral`,
 `link-neutral-hover`, `link-neutral-active` and `breadcrumb-current` are additive
 semantic tokens (all with the `--hw-color-` prefix). Hawiyah's original palette and

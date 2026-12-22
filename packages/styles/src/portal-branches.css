@@ -15,8 +15,9 @@
   transition: transform var(--hw-duration-fast) var(--hw-ease-standard);
 }
 .hw-portal-branch[open] > summary::after { transform: rotate(180deg); }
-.hw-portal-branch > summary:hover, .hw-portal-branch[open] > summary { background: var(--hw-color-surface-muted); }
+.hw-portal-branch > summary:hover, .hw-portal-branch[open] > summary { background: var(--hw-color-surface-hover); }
 .hw-portal-branch[data-current='true'] > summary { color: var(--hw-color-primary-text); font-weight: var(--hw-weight-semibold); }
+.hw-portal-branch[data-current='true'] > summary:hover, .hw-portal-branch[data-current='true'][open] > summary { color: var(--_hw-primary-text-deep); }
 .hw-portal-branch > summary:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: -2px; }
 .hw-portal-branch-panel {
   box-sizing: border-box; position: absolute; z-index: var(--hw-z-popover, 10);

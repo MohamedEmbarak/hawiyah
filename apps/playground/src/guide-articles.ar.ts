@@ -28,7 +28,7 @@ const samples: Record<string, readonly string[]> = {
   ],
   "theming": [
     "<main data-hw-theme=\"dga\" data-hw-mode=\"dark\"\n      data-hw-density=\"comfortable\" lang=\"ar\" dir=\"rtl\">\n  <!-- Components inherit this context. -->\n</main>",
-    "[data-hw-theme=\"custom\"] {\n  --hw-color-primary: #293b8f;\n  --hw-color-primary-hover: #1d2c70;\n  --hw-color-on-primary: #ffffff;\n  --hw-color-primary-subtle: #dadff7;\n  --hw-color-primary-text: #293b8f;\n  --hw-radius-md: 0.5rem;\n}"
+    "[data-hw-theme=\"custom\"] {\n  --hw-color-primary: #293b8f;\n  --hw-color-primary-hover: #1d2c70;\n  --hw-color-on-primary: #ffffff;\n  --hw-color-primary-subtle: #dadff7;\n  --hw-color-primary-subtle-hover: #c3cbf1;\n  --hw-color-primary-text: #293b8f;\n  --hw-radius-md: 0.5rem;\n}"
   ],
   "layouts": [
     "<main class=\"hw-container\">\n  <section class=\"hw-stack\" style=\"--hw-layout-gap:var(--hw-space-6)\">\n    <header class=\"hw-page-header\"><h1>الخدمات</h1></header>\n    <div class=\"hw-grid\" style=\"--hw-layout-columns:auto-fit;--hw-layout-min-item:18rem\">\n      <article class=\"hw-card\"><div class=\"hw-card-body\">خدمة أولى</div></article>\n      <article class=\"hw-card\"><div class=\"hw-card-body\">خدمة ثانية</div></article>\n    </div>\n  </section>\n</main>",

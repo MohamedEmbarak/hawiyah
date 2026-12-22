@@ -47,7 +47,7 @@
   content: ''; position: absolute; inset-inline: var(--hw-profile-tab-inset, var(--hw-space-3));
   inset-block-end: 1px; block-size: 3px; border-radius: 9999px; background: transparent;
 }
-.hw-tab:hover:not(:disabled, [aria-disabled='true']), .hw-tab-overflow-trigger:hover { background: var(--hw-color-surface-muted); }
+.hw-tab:hover:not(:disabled, [aria-disabled='true']), .hw-tab-overflow-trigger:hover { background: var(--hw-color-surface-hover); }
 .hw-tab:active:not(:disabled, [aria-disabled='true']), .hw-tab-overflow-trigger:active { background: var(--hw-color-action-secondary-hover); }
 .hw-tab:is(:hover, :active):not(:disabled, [aria-disabled='true'])::after, .hw-tab-overflow-trigger:is(:hover, :active)::after { background: var(--hw-profile-tab-hover-line, transparent); }
 .hw-tab[aria-selected='true'], .hw-tab[aria-selected='true']:is(:hover, :active), .hw-tab-overflow-trigger[data-active='true'], .hw-tab-overflow-trigger[data-active='true']:is(:hover, :active) {
@@ -75,7 +75,7 @@
   padding: 8px 16px; border: 0; border-radius: 4px; background: transparent; color: inherit;
   font: inherit; font-size: 14px; text-align: start; white-space: normal; overflow-wrap: anywhere; cursor: pointer;
 }
-.hw-tab-overflow-item:hover:not(:disabled) { background: var(--hw-color-surface-muted); }
+.hw-tab-overflow-item:hover:not(:disabled) { background: var(--hw-color-surface-hover); }
 .hw-tab-overflow-item[aria-pressed='true'] { font-weight: 700; box-shadow: inset calc(3px * var(--_hw-inline-sign, 1)) 0 var(--hw-color-primary); }
 .hw-tab-overflow-item:disabled { color: var(--hw-color-on-disabled); cursor: not-allowed; }
 .hw-tab-overflow-item:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: -2px; }

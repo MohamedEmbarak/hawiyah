@@ -45,3 +45,8 @@ height, and the input receives the shared track, thumb and focus styles rather
 than text-field styling. Motion timing remains unchanged. Read-only choices must
 remain visibly distinguishable and keyboard focus must remain visible, including
 in forced-colors mode.
+
+Changed on 2026-12-22: read-only has one look in every control, which differs from
+editable and from disabled: text at full strength, the edge of an active field and the
+fill `--hw-color-surface-hover`, without an answer to the pointer. The thumb of a
+read-only slider is hollow, and a selected segment, day or star keeps its edge.

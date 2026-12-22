@@ -73,6 +73,30 @@ for (const [name, theme] of Object.entries(source.themes)) {
         assert.ok(marker >= 3, `primary-text/surface-muted: ${marker.toFixed(2)}:1`);
       }
     });
+    test(`${name} ${mode}: the fills of hover and read-only differ from the box under them and keep their text readable`, () => {
+      const on = (foreground, background) => Math.min(...['canvas', 'surface', 'surface-raised'].map(surface => ratio(color[foreground], color[background], color[surface])));
+      for (const text of ['text', 'text-muted', 'text-subtle', 'link-hover', 'link-neutral', 'on-action-secondary']) assert.ok(on(text, 'surface-hover') >= 4.5, `${text}/surface-hover: ${on(text, 'surface-hover').toFixed(2)}:1`);
+      // The label of a soft or a pressed button takes the link colour while its tint is one step stronger.
+      assert.ok(on('link', 'primary-subtle-hover') >= 4.5, `link/primary-subtle-hover: ${on('link', 'primary-subtle-hover').toFixed(2)}:1`);
+      for (const line of ['border-strong', 'focus', 'focus-contrast']) assert.ok(on(line, 'surface-hover') >= 3, `${line}/surface-hover: ${on(line, 'surface-hover').toFixed(2)}:1`);
+      // The smallest step of the source is neutral-100 on white, 1.10:1. Less than 1.08:1 is not seen.
+      const steps = [
+        ...['surface', 'surface-raised'].flatMap(under => ['surface-hover', 'primary-subtle-hover', 'action-default-hover'].map(fill => [fill, under])),
+        ['primary-subtle-hover', 'primary-subtle'],
+      ];
+      for (const [fill, under] of steps) {
+        const flat = '#' + rgb(color[under], rgb(color.surface)).map(value => Math.round(value * 255).toString(16).padStart(2, '0')).join('');
+        const measured = ratio(color[fill], flat);
+        assert.ok(measured >= 1.08, `${fill}/${under}: ${measured.toFixed(2)}:1`);
+      }
+    });
+    test(`${name} ${mode}: every hover colour differs from the colour at rest`, () => {
+      const steps = Object.keys(color).filter(key => key.endsWith('-hover') && color[key.slice(0, -6)]);
+      assert.ok(steps.length >= 11, `${steps.length} steps`);
+      // Recorded in the source: danger is the darker red already, and the hawiyah links change their underline alone.
+      const same = steps.filter(key => color[key].toLowerCase() === color[key.slice(0, -6)].toLowerCase());
+      assert.deepEqual(same, name === 'hawiyah' ? ['link-hover'] : mode === 'light' ? ['danger-hover'] : []);
+    });
     test(`${name} ${mode}: control and focus boundaries meet 3:1`, () => {
       for (const foreground of ['border-strong', 'focus', 'carousel-dot-border', 'rating-outline', 'rating-fill', 'search-clear']) {
         for (const background of ['canvas', 'surface', ...(foreground === 'carousel-dot-border' ? ['carousel-dot', 'carousel-dot-hover'] : [])]) {

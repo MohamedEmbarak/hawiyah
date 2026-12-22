@@ -75,6 +75,8 @@ labels and visible focus. No source tab transition duration is declared, so no
 animated tab transition is inferred. Dark, original, custom, reduced-motion and
 forced-color modes preserve accessible cues. Hajj and site-specific Bootstrap/
 event integrations are excluded. This is not official DGA certification.
+Since 2026-12-22 the hover fill is `--hw-color-surface-hover`, which is Neutral 100 in
+light mode as before and `#384250` in dark mode, where the former fill equals a card.
 
 ## Validation
 

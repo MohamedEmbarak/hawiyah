@@ -70,6 +70,8 @@ the same semantic colors in original/custom themes. Dark and forced-color
 states preserve current and keyboard focus cues. No source animation duration
 is inferred for browser-managed smooth scrolling. Hajj, source navbar markup,
 global ID-prefix behavior and official certification claims remain excluded.
+Since 2026-12-22 the hover fill is `--hw-color-surface-hover`, which is Neutral 100 in
+light mode as before and `#384250` in dark mode, where the former fill equals a card.
 
 ## Validation
 

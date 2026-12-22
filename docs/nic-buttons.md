@@ -43,6 +43,13 @@ use native disabled semantics; outline variants keep transparent backgrounds.
 `type="button"` in every adapter, so a button submits its form only with
 `type="submit"`. Preserve a useful label while an operation is pending.
 
+Changed on 2026-12-22: the line of `outline` and `outline-white` is the border of the
+button instead of an outline around it, so both are as high as the other families; the
+2px focus ring stands 2px away from every button; a disabled `outline` has the edge of a
+disabled field, and a disabled `ghost` or `link` gains no fill; a button with
+`aria-busy="true"` keeps the colors of its variant and shows a ring in place of its icon,
+or after its text when it has none.
+
 Use light and outline-white on a suitably dark surface. Color contrast depends
 on that backdrop; they are not substitutes for primary on a white page.
 
@@ -59,6 +66,9 @@ on that backdrop; they are not substitutes for primary on a white page.
   inherits 6px vertical padding and 20px line height, so declarations alone do
   not prove a rendered 24px button. This task aligns families and states without
   changing shared field heights or claiming exact source size parity.
+  Since 2026-12-22 the comfortable `lg` is 44px instead of 40px, which was its default
+  size too: comfortable is now 32/40/44px, the sizes of the source's mobile button set,
+  and compact stays 24/32/40px, the sizes that `.btn` declares.
 - No Bootstrap globals, global margins or external script dependencies are added.
 
 Live native fixtures: `?preview=nic` in each framework example. The shared

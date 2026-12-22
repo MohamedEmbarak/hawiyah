@@ -33,6 +33,9 @@
   min-inline-size: 1.75rem;
   font-size: var(--hw-riyal-input-size, 1.75rem);
   line-height: 1;
+  /* The glyph sits low in its line box; this centres it on the digits of the field. */
+  position: relative;
+  inset-block-start: -0.107em;
 }
 
 /* The same outline as an SVG, drawn from the font's glyph, for places that
