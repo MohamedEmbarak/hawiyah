@@ -122,7 +122,7 @@ for snapshot scope and unmapped source areas.
 Container reads `--hw-content-max`, `--hw-content-gutter`, and
 `--hw-content-gutter-mobile` from the selected theme. Inspect the
 [token source](../packages/tokens/tokens.json) and
-[layout styles](../packages/styles/src/layout.css) for current runtime values
+[layout styles](../packages/styles/src/components/layout.css) for current runtime values
 and gutter thresholds. Container and service/form reflow thresholds are
 implementation choices, separate from the shared `sm`/`md`/`lg`/`xl` steps;
 they must not be inferred from the reference frame widths.

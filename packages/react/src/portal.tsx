@@ -1,10 +1,12 @@
 'use client';
 import { useId } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { Breadcrumb } from './display.js';
-import type { BreadcrumbItem } from './display.js';
-import { PortalHeader, PortalFooter } from './expanded-content.js';
-import type { PortalHeaderBaseProps, PortalFooterContentProps, PortalFooterProps, PortalNavLink } from './expanded-content.js';
+import { Breadcrumb } from './breadcrumb.js';
+import type { BreadcrumbItem } from './breadcrumb.js';
+import { PortalHeader } from './portal-header.js';
+import { PortalFooter } from './portal-footer.js';
+import type { PortalHeaderBaseProps, PortalNavLink } from './portal-header.js';
+import type { PortalFooterContentProps, PortalFooterProps } from './portal-footer.js';
 import { cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 

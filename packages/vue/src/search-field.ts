@@ -1,7 +1,8 @@
 import {computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import type {PropType} from 'vue';
 import {getSearchSuggestions, isDisabled, requestSearchDialogClose} from '@hawiyah/core/internal';
-import {Button, decorate} from './forms.js';
+import { Button } from './button.js';
+import { decorate } from './field.js';
 import {appearanceProps, decorationProps, needText, optionalText, showHeldText, useFailedSubmission, useField, useFormReset, useValue} from './shared.js';
 
 export const SearchField = defineComponent({

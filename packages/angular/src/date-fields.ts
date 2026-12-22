@@ -2,7 +2,7 @@ import { booleanAttribute, Component, forwardRef, Input, type AfterViewChecked, 
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
 import { parseDateFields, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE, type CalendarSystem, type DateFieldPart, type DateFieldParts, type DateFieldsViolation } from '@hawiyah/core';
 import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, isDisabled, normalizeDateFieldText, observeFieldFocus, rewriteInputText, splitDateMessage, type DateFieldsDraft, type DateFieldsState, type DateFieldsStateOptions } from '@hawiyah/core/internal';
-import { HwExpandedValueControl } from './advanced-controls';
+import { HwExpandedValueControl } from './value-control';
 import { groupFocus } from './field-templates';
 import { observeHost, setConstraintValidity } from './platform';
 import { HwTexts } from './text';

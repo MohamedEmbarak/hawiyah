@@ -1,0 +1,53 @@
+.hw-date-picker:not(.hw-field) { display: flex; align-items: end; gap: var(--hw-space-2); }
+.hw-date-picker > :is(.hw-field, .hw-input) { flex: 1; min-inline-size: 0; }
+.hw-date-picker:not(.hw-field) { flex-wrap: wrap; }
+.hw-date-picker > :is(.hw-input-group, .hw-date-picker-value, .hw-error) { flex: 0 0 100%; min-inline-size: 0; }
+.hw-date-picker-value { overflow-wrap: anywhere; }
+.hw-date-picker .hw-dialog { inline-size: min(26rem, calc(100vw - 2rem)); white-space: normal; }
+.hw-date-picker .hw-dialog-header { align-items: center; }
+.hw-date-picker .hw-dialog-header > :is(h1, h2, h3, h4, h5, h6) { min-inline-size: 0; overflow-wrap: anywhere; }
+.hw-date-picker .hw-dialog-header > .hw-button { flex: none; min-inline-size: 2.75rem; min-block-size: 2.75rem; }
+.hw-date-picker .hw-dialog .hw-calendar { inline-size: 100%; margin-inline: auto; padding: 0; border: 0; background: transparent; }
+.hw-date-picker .hw-dialog-body > .hw-field { margin-block-end: var(--hw-space-3); }
+@media (max-width: 25rem) {
+  .hw-date-picker :is(.hw-dialog-header, .hw-dialog-body) { padding-inline: var(--hw-space-3); }
+}
+/* Compact custom date field. Native input density and focus remain authoritative. */
+.hw-date-picker-control { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; inline-size: 100%; }
+.hw-date-picker-control > .hw-input { inline-size: 100%; min-inline-size: 0; padding-inline-end: 3rem; border-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); }
+.hw-date-picker-control > .hw-date-picker-trigger { position: absolute; inset-inline-end: 0.125rem; inset-block: 0.125rem; inline-size: 2.5rem; min-block-size: 0; padding: 0; margin: 0; border: 0; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text-muted); box-shadow: none; }
+.hw-date-picker-control > .hw-date-picker-trigger:hover:not(:disabled) { background: var(--hw-color-surface-hover); color: var(--hw-color-text); }
+.hw-date-picker-trigger:disabled { cursor: not-allowed; }
+.hw-date-picker-icon { display: inline-block; inline-size: 1.25rem; block-size: 1.25rem; background: currentColor; -webkit-mask: var(--hw-date-picker-icon, url('../assets/icons/calendar-03.svg')) center / contain no-repeat; mask: var(--hw-date-picker-icon, url('../assets/icons/calendar-03.svg')) center / contain no-repeat; }
+.hw-date-picker > .hw-date-picker-control { flex: 0 0 100%; }
+@media (forced-colors: active) {
+  .hw-date-picker-icon { forced-color-adjust: none; background: ButtonText; }
+  .hw-date-picker-trigger:disabled > .hw-date-picker-icon { background: GrayText; }
+}
+/* Compact chrome; retain 44px day targets and six week rows without layout shifts. */
+.hw-date-picker .hw-dialog { inline-size: min(24rem, calc(100vw - 2rem)); }
+.hw-date-picker .hw-dialog-header { padding: var(--hw-space-3) var(--hw-space-4) var(--hw-space-2); gap: var(--hw-space-2); }
+.hw-date-picker .hw-dialog-header > :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); }
+.hw-date-picker .hw-dialog-body { padding: 0 var(--hw-space-4) var(--hw-space-3); }
+.hw-date-picker .hw-dialog-body > .hw-field { margin-block-end: 0; }
+.hw-date-picker > .hw-hint { color: var(--hw-color-field-helper, var(--hw-color-text-muted)); font-size: var(--hw-profile-helper-size, var(--hw-text-sm)); }
+.hw-date-picker > .hw-error {
+  color: var(--hw-color-field-error-text, var(--hw-color-danger));
+  font-size: var(--hw-profile-error-size, var(--hw-text-sm));
+}
+.hw-date-picker > .hw-error { margin-block-start: var(--hw-profile-error-offset, 0); }
+/* A button inside the frame of a field has no room for a ring outside, so its ring runs along its own edge. One
+   adapter gives it a variant, another none, and static markup no .hw-button: the whole ring is set here, and the
+   focus adds no fill. */
+.hw-date-picker-control > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):focus-visible {
+  outline: var(--hw-focus-width) solid var(--hw-button-focus-color, var(--hw-color-focus-contrast));
+  outline-offset: calc(-1 * var(--hw-focus-width));
+}
+.hw-date-picker-control > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):focus-visible:not(:hover) { background: transparent; }
+.hw-date-picker-control > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):not(:disabled) { cursor: pointer; }
+.hw-date-picker-control > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):disabled {
+  background: transparent; color: var(--hw-color-on-disabled); cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  .hw-date-picker-control > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):focus-visible { outline-color: Highlight; }
+}

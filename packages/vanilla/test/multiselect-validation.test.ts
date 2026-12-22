@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { createMultiSelect } from '../src/controls.js';
+import { createMultiSelect } from '../src/multi-select.js';
 const cleanup: (() => void)[] = [];
 afterEach(() => { cleanup.splice(0).forEach(destroy => destroy()); document.body.replaceChildren(); });
 function mount(attributes = '', selected = '') {

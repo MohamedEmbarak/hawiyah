@@ -1,0 +1,100 @@
+/* ConfirmationPanel: the outcome of a submission, its reference and what happens next. One markup in the four adapters:
+   <section class="hw-confirmation" data-tone="success" aria-labelledby="sent-title">
+     <span class="hw-confirmation-icon"><span class="hw-icon" data-icon="checkmark-circle-02" aria-hidden="true"></span></span>
+     <h1 class="hw-confirmation-title" id="sent-title" tabindex="-1">Request sent</h1>
+     <p class="hw-confirmation-description">We sent a copy to your email.</p>
+     <p class="hw-confirmation-reference"><span>Reference number</span> <bdi class="hw-confirmation-reference-value">HW-1024</bdi>
+       <span class="hw-copy" data-hw="copy-button" data-hw-text="HW-1024">the CopyButton markup</span></p>
+     <div class="hw-confirmation-content"><p>We reply within three working days.</p></div>
+     <div class="hw-confirmation-actions"><a class="hw-link" href="/requests">My requests</a></div>
+   </section>
+   Icons by tone: success checkmark-circle-02, info information-circle, warning alert-02. The markup is static: the
+   page focuses the heading after it navigated or replaced the form, and only the copy button takes a controller. */
+.hw-confirmation {
+  --hw-confirmation-color: var(--hw-color-success);
+  --hw-confirmation-background: var(--hw-color-success-subtle);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--hw-space-3);
+  min-inline-size: 0;
+  padding: var(--hw-space-12) var(--hw-space-6);
+  border: 1px solid var(--hw-color-border);
+  border-radius: var(--hw-radius-lg);
+  background: var(--hw-color-surface);
+  color: var(--hw-color-text);
+  font-family: var(--hw-font-sans);
+  font-size: var(--hw-text-md);
+  line-height: var(--hw-leading-normal);
+  text-align: center;
+}
+.hw-confirmation[data-tone='info'] { --hw-confirmation-color: var(--hw-color-info); --hw-confirmation-background: var(--hw-color-info-subtle); }
+.hw-confirmation[data-tone='warning'] { --hw-confirmation-color: var(--hw-color-warning); --hw-confirmation-background: var(--hw-color-warning-subtle); }
+.hw-confirmation-icon {
+  --hw-icon-context-size: 2.5rem;
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  border-radius: 50%;
+  background: var(--hw-confirmation-background);
+  color: var(--hw-confirmation-color);
+}
+.hw-confirmation-title {
+  max-inline-size: 34rem;
+  margin: 0;
+  color: var(--hw-color-heading);
+  font-size: var(--hw-text-2xl);
+  font-weight: var(--hw-weight-bold);
+  line-height: var(--hw-leading-heading);
+  overflow-wrap: anywhere;
+}
+/* The page focuses the heading; a reader who came by pointer sees no frame around it. */
+.hw-confirmation-title:focus { outline: none; }
+.hw-confirmation-title:focus-visible { border-radius: var(--hw-radius-xs); outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 4px; }
+.hw-confirmation-description { max-inline-size: 34rem; margin: 0; color: var(--hw-color-text-muted); overflow-wrap: anywhere; }
+.hw-confirmation-reference {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hw-space-1) var(--hw-space-2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: var(--hw-space-2) var(--hw-space-4);
+  /* The muted surface of the dark theme is the surface of the panel, and paper has no background at all. */
+  border: 1px solid var(--hw-color-border);
+  border-radius: var(--hw-radius-md);
+  background: var(--hw-color-surface-muted);
+  color: var(--hw-color-text-muted);
+}
+.hw-confirmation-reference-value { min-inline-size: 0; color: var(--hw-color-heading); font-size: var(--hw-text-lg); font-weight: var(--hw-weight-bold); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* Next steps are paragraphs and lists: they read from the start edge. */
+.hw-confirmation-content { inline-size: 100%; max-inline-size: 34rem; min-inline-size: 0; margin-block-start: var(--hw-space-3); overflow-wrap: anywhere; text-align: start; }
+/* A plain heading stays below the title in size at every width. */
+.hw-confirmation-content :where(h1, h2, h3, h4, h5, h6) { margin: 0 0 var(--hw-space-2); color: var(--hw-color-heading); font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
+/* The panel sets the space around the content. */
+.hw-confirmation-content > :first-child { margin-block-start: 0; }
+.hw-confirmation-content > :last-child { margin-block-end: 0; }
+.hw-confirmation-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--hw-space-3); min-inline-size: 0; margin-block-start: var(--hw-space-3); }
+/* Angular always renders both regions. */
+:is(.hw-confirmation-content, .hw-confirmation-actions):empty { display: none; }
+@media (max-width: 39.999rem) {
+  .hw-confirmation { padding: var(--hw-space-8) var(--hw-space-4); }
+  .hw-confirmation-title { font-size: var(--hw-text-xl); }
+}
+@media print {
+  /* A printed panel is the receipt: it keeps the mark of the outcome, which is a background, and leaves out the copy
+   button and the actions, which have no use on paper. */
+  .hw-confirmation { break-inside: avoid; }
+  .hw-confirmation-icon { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hw-confirmation-reference .hw-copy, .hw-confirmation-actions { display: none; }
+}
+@media (forced-colors: active) {
+  .hw-confirmation, .hw-confirmation-reference { border: 1px solid CanvasText; }
+  .hw-confirmation-icon { border: 1px solid CanvasText; }
+  .hw-confirmation-title:focus-visible { outline-color: Highlight; }
+}

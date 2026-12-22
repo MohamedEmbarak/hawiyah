@@ -1,7 +1,7 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { sheet } from './cascade';
+import { sheet, sheets } from './cascade';
 import { palette } from './look';
 
 const palettes = [palette('dga', 'light'), palette('dga', 'dark'), palette('hawiyah', 'light'), palette('hawiyah', 'dark')];
@@ -209,7 +209,7 @@ describe('forced colours', () => {
 });
 
 describe('the sheets', () => {
-  const directory = resolve(import.meta.dirname, '../src'), rules = readdirSync(directory).filter(name => name.endsWith('.css')).flatMap(name => [...sheet(name).matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(match => ({ name, selector: match[1]!.trim(), body: match[2]! })));
+  const directory = resolve(import.meta.dirname, '../src'), rules = sheets.flatMap(name => [...sheet(name).matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(match => ({ name, selector: match[1]!.trim(), body: match[2]! })));
   it('[surface-hover] no fill of the pointer or of read-only is the static muted surface, which a dark card hides', () => {
     const wrong = rules.filter(rule => /:hover|:active|\[readonly\]|readonly='true'|\[data-active\]/.test(rule.selector) && rule.body.includes('--hw-color-surface-muted') || /--[\w-]*hover[\w-]*\s*:[^;]*--hw-color-surface-muted/.test(rule.body));
     expect(wrong.map(rule => `${rule.name}: ${rule.selector}`)).toEqual([]);
@@ -217,7 +217,7 @@ describe('the sheets', () => {
   });
   it('[disabled] opacity marks no unavailable control. The arrows and dots of the carousel keep the recorded value', () => {
     const faded = rules.filter(rule => /(?<!:not\([^)]*)(:disabled|\[aria-disabled='true'\])/.test(rule.selector) && /(?:^|;)\s*opacity\s*:\s*(?:0?\.\d|var)/.test(rule.body));
-    expect([...new Set(faded.map(rule => rule.name))]).toEqual(['nic-carousel.css']);
+    expect([...new Set(faded.map(rule => rule.name))]).toEqual(['carousel.css']);
   });
   it('[select-disabled] the chevron of an unavailable select is recorded with its source', () => {
     const icons = JSON.parse(readFileSync(resolve(directory, 'assets/icons/provenance.json'), 'utf8')) as Record<string, unknown>;

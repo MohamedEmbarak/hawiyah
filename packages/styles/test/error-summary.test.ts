@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync(fileURLToPath(new URL('../src/error-summary.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = readFileSync(fileURLToPath(new URL('../src/components/error-summary.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const tokens = JSON.parse(readFileSync(fileURLToPath(new URL('../../tokens/tokens.json', import.meta.url)), 'utf8')) as { themes: Record<string, Record<string, { color: Record<string, { $value: string }> }>> };
 const physical = /(?:^|[;\s{])(?:(?:margin|padding|border)-(?:left|right|top|bottom)|left|right|top|bottom|width|height|text-align:\s*(?:left|right))\s*:/;
 // The subtle background is translucent in one theme: it is composited on the surface below it first.

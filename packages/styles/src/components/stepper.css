@@ -1,0 +1,90 @@
+.hw-stepper { display: flex; gap: var(--hw-space-4); margin: 0; padding: 0; color: var(--hw-color-text-muted); list-style: none; counter-reset: hw-step; }
+.hw-step { position: relative; display: flex; align-items: center; flex: 1; gap: var(--hw-space-3); min-inline-size: 0; font-size: var(--hw-text-sm); counter-increment: hw-step; }
+.hw-step::before { content: counter(hw-step); display: inline-grid; flex: none; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border: 1px solid var(--hw-color-border-strong); border-radius: var(--hw-radius-full); background: var(--hw-color-surface); color: var(--hw-color-text-muted); font-variant-numeric: tabular-nums; font-weight: var(--hw-weight-semibold); }
+.hw-step:not(:last-child)::after { content: ''; flex: 1; min-inline-size: var(--hw-space-4); block-size: 1px; background: var(--hw-color-border); }
+.hw-step[aria-current='step'], .hw-step[data-state='current'] { color: var(--hw-color-primary-text); font-weight: var(--hw-weight-semibold); }
+.hw-step[aria-current='step']::before, .hw-step[data-state='current']::before { border-color: var(--hw-color-primary); background: var(--hw-color-primary); color: var(--hw-color-on-primary); box-shadow: 0 0 0 4px var(--hw-color-primary-subtle); }
+.hw-step[data-state='complete']::before { content: ''; mask: url('../assets/icons/tick-02.svg') center / 1.25rem no-repeat exclude, linear-gradient(#000 0 0); border-color: var(--hw-color-primary); background: var(--hw-color-primary); color: var(--hw-color-on-primary); }
+.hw-step[data-state='error']::before { content: ''; mask: url('../assets/icons/exclamation-mark.svg') center / 1.25rem no-repeat exclude, linear-gradient(#000 0 0); border-color: var(--hw-color-danger); background: var(--hw-color-danger); color: var(--hw-color-on-primary); }
+@media (max-width: 40rem) {
+  .hw-stepper { flex-direction: column; gap: var(--hw-space-3); }
+  .hw-step:not(:last-child)::after { display: none; }
+}
+@media (forced-colors: active) and (prefers-reduced-motion: reduce) {
+  .hw-step[aria-current='step']::before { border: 3px solid Highlight; }
+}
+:where(.hw-stepper-responsive, .hw-stepper-mobile) { box-sizing: border-box; min-inline-size: 0; font-family: var(--hw-font-sans); }
+/* Form progress card desktop2:17331 (40px padding, radius16), mobile
+   2:17587 (16inline/24block). Radial302:28486/28048:64px diameter,
+   88% inner radius (~4px ring), text14/20; summary gap4 and text12/18.
+   A visible count/current label is required; the ring itself is decorative. */
+.hw-stepper-responsive { padding: 2.5rem; border-radius: 1rem; background: var(--hw-color-canvas); color: var(--hw-color-heading); }
+.hw-stepper-responsive .hw-stepper { flex-direction: column; gap: 0; }
+.hw-stepper-responsive .hw-step { position: relative; align-items: start; flex: none; min-block-size: 5rem; gap: 1rem; padding-block-end: 1.5rem; line-height: 1.5; }
+.hw-stepper-responsive .hw-step:last-child { min-block-size: 2rem; padding-block-end: 0; }
+.hw-stepper-responsive .hw-step::before { position: relative; z-index: 1; inline-size: 2rem; block-size: 2rem; box-shadow: none; }
+.hw-stepper-responsive .hw-step:not(:last-child)::after { position: absolute; inset-inline-start: calc(1rem - 1px); inset-block: 2rem 0; inline-size: 2px; min-inline-size: 0; block-size: auto; }
+.hw-stepper-responsive .hw-step[data-state='complete']::after { background: var(--hw-color-primary); }
+.hw-stepper-responsive .hw-step[data-state='complete']::before { border-color: var(--hw-color-primary); background: var(--hw-color-primary); color: var(--hw-color-on-primary); }
+.hw-stepper-mobile { display: none; align-items: center; gap: 0.5rem; }
+.hw-stepper-ring { position: relative; isolation: isolate; display: grid; flex: 0 0 4rem; place-items: center; inline-size: 4rem; block-size: 4rem; border-radius: 50%; color: var(--hw-color-text-muted); font-size: 0.875rem; line-height: 1.42857143; font-variant-numeric: tabular-nums; }
+.hw-stepper-ring::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: conic-gradient(var(--hw-color-primary) var(--hw-step-progress, 25%), var(--hw-color-border) 0); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); }
+.hw-stepper-summary, .hw-stepper-mobile-content { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: 0; padding-inline-end: 1rem; }
+:is(.hw-stepper-summary, .hw-stepper-mobile-content) strong { color: var(--hw-color-heading); font-size: 0.875rem; line-height: 1.42857143; font-weight: var(--hw-weight-semibold); }
+:is(.hw-stepper-summary, .hw-stepper-mobile-content) :is(p, small, span) { margin: 0; color: var(--hw-color-text-muted); font-size: 0.75rem; line-height: 1.5; }
+@media (max-width: 59.999rem) {
+  .hw-stepper-responsive { padding: 1.5rem 1rem; }
+  .hw-stepper-responsive .hw-stepper { display: none; }
+  .hw-stepper-mobile { display: flex; }
+}
+@media (forced-colors: active) {
+  .hw-stepper-ring::before { background: none; mask: none; border: 4px solid CanvasText; border-block-start-color: Highlight; }
+  .hw-stepper-responsive .hw-step::before { border-color: CanvasText; }
+  .hw-stepper-responsive .hw-step[aria-current='step']::before { outline: 2px solid Highlight; outline-offset: 2px; }
+}
+/* State hooks are shared by static HTML and all native adapters. Defaults preserve
+   the original marker treatments; consumers can scope these variables per list. */
+.hw-step {
+  color: var(--hw-step-upcoming-color, var(--hw-color-text-muted));
+  font-weight: var(--hw-step-upcoming-weight, inherit);
+}
+.hw-step::before {
+  border-color: var(--hw-step-upcoming-border, var(--hw-color-border-strong));
+  background: var(--hw-step-upcoming-background, var(--hw-color-surface));
+  color: var(--hw-step-upcoming-marker-color, var(--hw-color-text-muted));
+}
+.hw-step:not(:last-child)::after { background: var(--hw-step-upcoming-connector, var(--hw-color-border)); }
+.hw-step[data-state='complete'] {
+  color: var(--hw-step-complete-color, var(--hw-color-text-muted));
+  font-weight: var(--hw-step-complete-weight, inherit);
+}
+.hw-step[data-state='complete']::before {
+  border-color: var(--hw-step-complete-border, var(--hw-color-primary));
+  background: var(--hw-step-complete-background, var(--hw-color-primary));
+  color: var(--hw-step-complete-marker-color, var(--hw-color-primary-text));
+}
+.hw-step[data-state='complete']:not(:last-child)::after { background: var(--hw-step-complete-connector, var(--hw-color-border)); }
+.hw-step:is([aria-current='step'], [data-state='current']) {
+  color: var(--hw-step-current-color, var(--hw-color-primary-text));
+  font-weight: var(--hw-step-current-weight, var(--hw-weight-semibold));
+}
+.hw-step:is([aria-current='step'], [data-state='current'])::before {
+  border-color: var(--hw-step-current-border, var(--hw-color-primary));
+  background: var(--hw-step-current-background, var(--hw-color-primary));
+  color: var(--hw-step-current-marker-color, var(--hw-color-on-primary));
+  box-shadow: var(--hw-step-current-ring, 0 0 0 4px var(--hw-color-primary-subtle));
+}
+.hw-step:is([aria-current='step'], [data-state='current']):not(:last-child)::after { background: var(--hw-step-current-connector, var(--hw-color-border)); }
+/* The form sidebar retains its filled complete marker and vertical connector. */
+.hw-stepper-responsive .hw-step[data-state='complete']::before {
+  border-color: var(--hw-step-complete-border, var(--hw-color-primary));
+  background: var(--hw-step-complete-background, var(--hw-color-primary));
+  color: var(--hw-step-complete-marker-color, var(--hw-color-on-primary));
+}
+.hw-stepper-responsive .hw-step[data-state='complete']:not(:last-child)::after { background: var(--hw-step-complete-connector, var(--hw-color-primary)); }
+.hw-stepper-responsive .hw-step:is([aria-current='step'], [data-state='current'])::before { box-shadow: var(--hw-step-current-ring, none); }
+@media (forced-colors: active) {
+  .hw-stepper .hw-step::before, .hw-stepper-responsive .hw-stepper .hw-step::before { border-color: CanvasText; }
+  .hw-stepper .hw-step:is([aria-current='step'], [data-state='current'])::before { border: 3px solid Highlight; box-shadow: none; }
+  .hw-stepper-responsive .hw-stepper .hw-step:is([aria-current='step'], [data-state='current'])::before { outline: 2px solid Highlight; outline-offset: 2px; box-shadow: none; }
+}

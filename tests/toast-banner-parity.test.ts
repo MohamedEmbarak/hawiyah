@@ -8,9 +8,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createApp, createSSRApp, h, nextTick, ref } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { ToastRegion as ReactToast } from '../packages/react/src/expanded-interactive';
-import { ToastRegion as VueToast } from '../packages/vue/src/expansion-interactive';
-import { createToastRegion } from '../packages/vanilla/src/disclosures';
+import { ToastRegion as ReactToast } from '../packages/react/src/toast-region';
+import { ToastRegion as VueToast } from '../packages/vue/src/toast-region';
+import { createToastRegion } from '../packages/vanilla/src/toast-region';
 import { prepareToastDismissFocus } from '../packages/core/src/toast-focus';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;

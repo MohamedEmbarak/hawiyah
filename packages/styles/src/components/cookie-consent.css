@@ -1,0 +1,11 @@
+.hw-cookie-consent { display: grid; gap: var(--hw-space-3); padding: var(--hw-space-5); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface-raised); box-shadow: var(--hw-shadow-md); }
+.hw-cookie-consent :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); }
+.hw-cookie-consent p { margin: 0; max-inline-size: 75ch; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
+.hw-cookie-consent > .hw-button-group { margin-block-start: var(--hw-space-2); }
+.hw-cookie-consent[data-variant='banner'] { position: fixed; z-index: var(--hw-z-toast); inset-inline: var(--hw-space-4); inset-block-end: var(--hw-space-4); max-inline-size: var(--hw-content-max); margin-inline: auto; }
+@media (max-width: 39.999rem) {
+  .hw-cookie-consent .hw-button-group { display: grid; inline-size: 100%; }
+}
+@media (forced-colors: active) {
+  .hw-cookie-consent { border-color: CanvasText; }
+}

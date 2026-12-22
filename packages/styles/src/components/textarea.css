@@ -1,0 +1,11 @@
+.hw-textarea { min-block-size: 7.5rem; resize: vertical; }
+:where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
+  --hw-profile-textarea-height: 6rem;
+  --hw-profile-textarea-padding: 0.75rem 1rem;
+}
+:where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
+  --hw-profile-textarea-height: initial;
+  --hw-profile-textarea-padding: initial;
+}
+/* Textarea form5:47724:96px high, padding12/16. User resizing remains native. */
+.hw-textarea { min-block-size: var(--hw-profile-textarea-height, 7.5rem); padding: var(--hw-profile-textarea-padding, var(--hw-space-2) var(--hw-space-3)); }

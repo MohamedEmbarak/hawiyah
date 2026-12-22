@@ -32,7 +32,7 @@ describe('menu', () => {
     expect(details.filter(detail => !('open' in (detail as object)))).toEqual([{ action: 'edit' }, { action: 'help' }]); controller.destroy();
   });
   it('[SHAPE-03] [STATE-06] MenuOptions has onAction and onOpenChange and no onSelect; hw:change carries {open}', () => {
-    const declaration = source('disclosures.ts').match(/export interface MenuOptions \{[^}]*\}/u)![0];
+    const declaration = source('menu.ts').match(/export interface MenuOptions \{[^}]*\}/u)![0];
     expect(declaration).toContain('onAction'); expect(declaration).toContain('onOpenChange'); expect(declaration).not.toContain('onSelect');
     const root = menu(); const opened = vi.fn(); const details: unknown[] = []; root.addEventListener('hw:change', event => details.push((event as CustomEvent).detail));
     const controller = createMenu(root, { onOpenChange: opened }); controller.show(); controller.close();
@@ -185,6 +185,6 @@ describe('tree view', () => {
     const controller = createTreeView(root, { expanded: ['business'] });
     expect([...root.querySelectorAll('[role=treeitem]')].map(item => [item.getAttribute('aria-level'), item.getAttribute('aria-posinset'), item.getAttribute('aria-setsize'), item.getAttribute('aria-expanded')])).toEqual([['1', '1', '3', 'true'], ['2', '1', '2', null], ['2', '2', '2', null], ['1', '2', '3', null], ['1', '3', '3', null]]);
     expect(controller.expanded).toEqual(['business']); controller.toggle('business'); expect(details).toEqual([{ expanded: [] }]);
-    expect(source('content.ts').match(/export interface TreeViewOptions \{[\s\S]*?\n\}/u)![0]).not.toContain('expandedValues'); controller.destroy();
+    expect(source('tree-view.ts').match(/export interface TreeViewOptions \{[\s\S]*?\n\}/u)![0]).not.toContain('expandedValues'); controller.destroy();
   });
 });

@@ -3,7 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { formatCalendarDate, resetTextWarnings } from '@hawiyah/core';
-import { Calendar, DatePicker } from '../src/calendar.js';
+import { Calendar } from '../src/calendar.js';
+import { DatePicker } from '../src/date-picker.js';
 import { calendarText, datePickerText } from './texts.js';
 
 let app: App | undefined;

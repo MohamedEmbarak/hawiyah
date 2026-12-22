@@ -6,8 +6,8 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createApp, h, nextTick, ref } from 'vue';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { AvatarGroup as ReactAvatarGroup } from '../packages/react/src/expanded-content';
-import { AvatarGroup as VueAvatarGroup } from '../packages/vue/src/content';
+import { AvatarGroup as ReactAvatarGroup } from '../packages/react/src/avatar-group';
+import { AvatarGroup as VueAvatarGroup } from '../packages/vue/src/avatar-group';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const cleanups: Array<() => void | Promise<void>> = [];

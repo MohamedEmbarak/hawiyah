@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { birthDate, birthDateMarkup } from '../../core/test/fixtures/field-markup.js';
 
 const source = (path: string) => readFileSync(resolve(__dirname, '..', path), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const dates = source('src/date-fields.css'), identifier = source('src/identifier-field.css'), tokens = source('../tokens/dist/tokens.css');
+const dates = source('src/components/date-fields.css'), identifier = source('src/components/identifier-field.css'), tokens = source('../tokens/dist/tokens.css');
 const rules = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector!.trim(), body: body! }));
 afterEach(() => document.body.replaceChildren());
 

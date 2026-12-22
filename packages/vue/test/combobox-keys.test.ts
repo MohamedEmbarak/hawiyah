@@ -1,7 +1,7 @@
 import { createApp, h, nextTick, type App } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Option } from '@hawiyah/core';
-import { Combobox } from '../src/interactive.js';
+import { Combobox } from '../src/combobox.js';
 import { comboboxText } from './texts.js';
 
 const apps: App[] = [];

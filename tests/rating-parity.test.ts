@@ -10,8 +10,8 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {createApp, createSSRApp, h, nextTick, reactive} from 'vue';
 import {renderToString} from 'vue/server-renderer';
 import {afterEach, beforeAll, expect, it, vi} from 'vitest';
-import {Rating as ReactRating, RatingDisplay as ReactRatingDisplay} from '../packages/react/src/expanded-controls';
-import {Rating as VueRating, RatingDisplay as VueRatingDisplay} from '../packages/vue/src/controls';
+import { Rating as ReactRating, RatingDisplay as ReactRatingDisplay } from '../packages/react/src/rating';
+import { Rating as VueRating, RatingDisplay as VueRatingDisplay } from '../packages/vue/src/rating';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const cleanup: Array<() => void | Promise<void>> = [];

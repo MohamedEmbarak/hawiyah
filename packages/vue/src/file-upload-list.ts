@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, onUpdated, ref, shallowRef, watchPostEffect, type PropType } from 'vue';
 import { fileUploadProgress, prepareRemovalFocus, type FileUploadItem } from '@hawiyah/core';
 import { createFileUploadAnnouncer, type FileUploadStatus } from '@hawiyah/core/internal';
-import { Button } from './forms.js';
+import { Button } from './button.js';
 import { listener, listens, needText, optionalText, rootLabel, textOf } from './shared.js';
 
 /** The files are application state: a button reports the id, and the application changes `files`.

@@ -3,7 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
-import { NotificationList, type NotificationItem } from '../src/patterns.js';
+import { NotificationList } from '../src/notification-list.js';
+import type { NotificationItem } from '../src/notification-list.js';
 
 let app: App | undefined;
 let warn: ReturnType<typeof vi.spyOn>;

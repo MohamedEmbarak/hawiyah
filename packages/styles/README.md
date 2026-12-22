@@ -23,14 +23,23 @@ directory as it is (for example, copy `dist/styles.css` together with
 <link rel="stylesheet" href="/vendor/hawiyah/reset.css">
 ```
 
-`reset.css` and `fonts.css` remain separate, opt-in files. For existing
-references the package also exports ten of the source files of `styles.css`:
-`components.css`, `extended.css`, `icons.css`, `layout.css`, `password-field.css`,
-`stepper.css`, `riyal.css`, `code.css`, `prose.css` and `copy.css`. They do not
-include the tokens, so load `@hawiyah/tokens/tokens.css` first when using one on
-its own. Do not combine them with `styles.css`, which already contains them. The
-other source files are internal: `@hawiyah/styles` exports the entries above and
-`assets/` only.
+`reset.css` and `fonts.css` remain separate, opt-in files. Six more files hold parts
+of `styles.css`, for a page that loads `@hawiyah/tokens/tokens.css` itself or uses
+one part alone:
+
+| File | What it holds |
+| --- | --- |
+| `components.css` | Every component: `styles.css` without the tokens |
+| `layout.css` | The layout components (Container, Stack, Grid and the others), AppShell and PageHeader |
+| `icons.css` | The packaged icons |
+| `riyal.css` | The riyal sign and its font |
+| `code.css` | Inline code, keys and code blocks |
+| `prose.css` | Authored text in `hw-prose` |
+
+Each needs the tokens first. Do not combine them with `styles.css`, which already
+contains them. In the repository, `src/components` holds one sheet for each
+component and `src/components.css` joins them; these sheets are not published on
+their own.
 CSS custom properties provide theming without a framework, utility-class
 compiler, or CSS-in-JS runtime.
 

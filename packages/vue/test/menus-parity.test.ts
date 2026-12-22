@@ -3,8 +3,10 @@ import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
-import { Menu, Popover, TreeView } from '../src/expansion-interactive.js';
-import { Dialog } from '../src/interactive.js';
+import { Menu } from '../src/menu.js';
+import { Popover } from '../src/popover.js';
+import { TreeView } from '../src/tree-view.js';
+import { Dialog } from '../src/dialog.js';
 
 let app: App | undefined;
 let warn: ReturnType<typeof vi.spyOn>;

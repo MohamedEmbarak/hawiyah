@@ -1,0 +1,10 @@
+.hw-range-slider { display: grid; gap: var(--hw-density-gap); margin: 0; padding: 0; border: 0; }
+.hw-range-slider legend { padding: 0; margin-block-end: var(--hw-space-2); }
+.hw-range-slider :is(label, output) { font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; }
+.hw-range-slider output { display: block; color: var(--hw-color-text-muted); }
+.hw-range-slider > .hw-hint { color: var(--hw-color-field-helper, var(--hw-color-text-muted)); font-size: var(--hw-profile-helper-size, var(--hw-text-sm)); }
+.hw-range-slider > .hw-error {
+  color: var(--hw-color-field-error-text, var(--hw-color-danger));
+  font-size: var(--hw-profile-error-size, var(--hw-text-sm));
+}
+.hw-range-slider > .hw-error { margin-block-start: var(--hw-profile-error-offset, 0); }

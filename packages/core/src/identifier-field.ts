@@ -1,4 +1,4 @@
-import { normalizeDigits } from './controls.js';
+import { normalizeDigits } from './digits.js';
 
 /** The form of an identifier. It says how a value is written, never that the value was issued, or to whom: a
  * matching number does not verify a person, a business or an account. */

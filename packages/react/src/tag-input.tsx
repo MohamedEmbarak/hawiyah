@@ -1,0 +1,22 @@
+'use client';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { prepareRemovalFocus } from '@hawiyah/core';
+import { isDisabled, setOwnValidity } from '@hawiyah/core/internal';
+import type { TextFieldProps } from './text-field.js';
+import { assignRef, Field, InputControl, text, useControllable } from './shared.js';
+import type { FieldAppearance } from './shared.js';
+import { useFormReset } from './expanded-shared.js';
+
+interface TagInputBaseProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'onChange' | 'required' | keyof FieldAppearance> { value?: readonly string[]; defaultValue?: readonly string[]; onValueChange?: (value: string[]) => void; getRemoveLabel: (tag: string) => string }
+/** `requiredMessage` is the custom validity message of a required tag input without tags. */
+export type TagInputProps = TagInputBaseProps & ({ required?: false; requiredMessage?: string } | { required?: boolean; requiredMessage: string });
+export function TagInput({ value, defaultValue = [], onValueChange, getRemoveLabel, requiredMessage, label, hint, error, name, ref, onKeyDown, className, ...props }: TagInputProps) {
+  const removeLabel = text('TagInput', 'getRemoveLabel', getRemoveLabel); const requiredText = props.required ? text('TagInput', 'requiredMessage', requiredMessage, 'required is set') : undefined; const composing = useRef(false); const id = useId(); const input = useRef<HTMLInputElement | null>(null); const box = useRef<HTMLDivElement | null>(null); const restoreFocus = useRef<(() => void) | undefined>(undefined); const [query, setQuery] = useState(''); const [tags, setTags] = useControllable<readonly string[]>(value, defaultValue, next => onValueChange?.([...next]));
+  useFormReset(input, () => { setTags(defaultValue); setQuery(''); });
+  // A layout effect: InputControl reads the validity in its effect of the same render.
+  useLayoutEffect(() => { setOwnValidity(input.current, props.required && !tags.length ? requiredText ?? ' ' : ''); }, [props.required, tags.length, requiredText]);
+  // Focus leaves a removed chip for the next remove button, else the previous one, else the text input.
+  useLayoutEffect(() => { restoreFocus.current?.(); });
+  const blocked = props.disabled || props.readOnly;
+  return <Field label={label} hint={hint} error={error} required={props.required} controlId={props.id ?? id}><div className="hw-tag-input" ref={box}><ul role="list">{tags.map(tag => <li className="hw-chip" key={tag}>{tag}<button type="button" disabled={blocked} aria-label={removeLabel?.(tag) || undefined} onClick={event => { if (blocked || !input.current || isDisabled(input.current)) return; if (box.current) restoreFocus.current = prepareRemovalFocus(box.current, event.currentTarget, { item: '.hw-chip', control: 'button', fallback: input.current }); setTags(tags.filter(item => item !== tag)); }}><span className="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true" /></button><input type="hidden" name={name} form={props.form} value={tag} disabled={props.disabled} /></li>)}</ul><InputControl {...props} required={false} aria-required={props.required ? true : props['aria-required']} ref={node => { input.current = node; assignRef(ref, node); }} className={className} type="text" value={query} onChange={event => setQuery(event.currentTarget.value)} onCompositionStart={event => { composing.current = true; props.onCompositionStart?.(event); }} onCompositionEnd={event => { composing.current = false; props.onCompositionEnd?.(event); }} onKeyDown={event => { onKeyDown?.(event); if (event.defaultPrevented || props.disabled || props.readOnly || isDisabled(event.currentTarget) || composing.current || event.nativeEvent.isComposing || event.ctrlKey || event.altKey || event.metaKey) return; if ((event.key === 'Enter' || event.key === ',') && query.trim()) { event.preventDefault(); const tag = query.trim(); if (tag && !tags.includes(tag)) setTags([...tags, tag]); setQuery(''); } else if (event.key === 'Backspace' && !query && tags.length) { event.preventDefault(); setTags(tags.slice(0, -1)); } }} /></div></Field>;
+}

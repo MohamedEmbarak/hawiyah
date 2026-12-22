@@ -1,5 +1,5 @@
 import {afterEach,expect,it} from 'vitest';
-import {createPasswordField} from '../src/controls.js';
+import { createPasswordField } from '../src/password-field.js';
 afterEach(()=>document.body.replaceChildren());
 it('defaults to a labelled eye and preserves values, readonly reveal, effective disabled state and cleanup',async()=>{
   document.body.innerHTML='<form><fieldset><div data-hw="password-field"><label for="password">Password</label><div class="hw-password-control"><input id="password" name="password" data-hw-password-input type="password" readonly value="secret"><button data-hw-password-toggle>Original</button></div></div></fieldset></form>';

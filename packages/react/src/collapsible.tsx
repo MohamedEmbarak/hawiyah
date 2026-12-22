@@ -1,0 +1,11 @@
+'use client';
+import { useId } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
+import { cx, useControllable } from './shared.js';
+
+/** `label` is the content of the summary. */
+export interface CollapsibleProps extends Omit<ComponentPropsWithRef<'details'>, 'open' | 'onToggle'> { label: ReactNode; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; disabled?: boolean }
+export function Collapsible({ label, open: controlled, defaultOpen = false, onOpenChange, disabled, children, className, ...props }: CollapsibleProps) {
+  const id = useId(); const [open, setOpen] = useControllable(controlled, defaultOpen, onOpenChange);
+  return <details {...props} className={cx('hw-collapsible', className)} open={open} onToggle={event => { if (!disabled) setOpen(event.currentTarget.open); }}><summary aria-disabled={disabled || undefined} aria-controls={`${id}-content`} onClick={event => { event.preventDefault(); if (!disabled) setOpen(!open); }}>{label}</summary><div id={`${id}-content`}>{children}</div></details>;
+}

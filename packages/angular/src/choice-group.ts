@@ -1,7 +1,7 @@
 import { booleanAttribute, Directive, Input } from '@angular/core';
 import { sameValue, type Option, type Orientation } from '@hawiyah/core';
 import { controlAria, fieldEnd, groupFocus } from './field-templates';
-import { HwValueControl } from './forms';
+import { HwValueControl } from './value-control';
 import { injectIsBrowser } from './platform';
 
 /** The one template of hw-radio-group and hw-checkbox-group. Internal: not exported from public-api.ts.

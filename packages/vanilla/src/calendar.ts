@@ -1,12 +1,11 @@
-import { formatCalendarDate, getCalendarMonth, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate, observeFieldValue, observeFormReset, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '@hawiyah/core';
+import { formatCalendarDate, getCalendarMonth, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate, observeFormReset, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '@hawiyah/core';
 import type { CalendarMonth, CalendarSystem, HeadingLevel } from '@hawiyah/core';
-import { createCleanup, hasText, isDisabled, normalizeHeadingLevel, observeFailedSubmission, requireText, setOwnValidity } from '@hawiyah/core/internal';
+import { createCleanup, hasText, isDisabled, normalizeHeadingLevel, requireText } from '@hawiyah/core/internal';
 import { createTooltip } from './tooltip.js';
-import { createDialog } from './dialog.js';
-import { emit, ensureId, eventElement, named, nameRoot, nativeChange, readOnly, remember, rememberValidity, required, text, validityMessage, writeContent, writeOptional, writeText } from './dom.js';
+import { emit, ensureId, eventElement, nameRoot, nativeChange, readOnly, remember, text, writeContent, writeOptional, writeText } from './dom.js';
 
 // Isolate displayed ISO dates from surrounding RTL prose without changing values.
-function appendDateMessage(node: HTMLElement, message: string) {
+export function appendDateMessage(node: HTMLElement, message: string) {
   node.replaceChildren();
   for (const part of message.split(/([0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2})/u)) {
     if (/^[0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2}$/u.test(part)) {
@@ -25,7 +24,7 @@ export interface CalendarTexts {
 }
 /** A BCP 47 `locale` (options.locale or data-hw-locale) is required: month and weekday names come from Intl. Without it the controller warns in development and renders nothing that Intl would produce. */
 // Month and weekday names come from Intl, so a locale is required; the document language is never read and nothing falls back to a built-in or host locale.
-function calendarLocale(root: HTMLElement, locale: string | undefined, component: 'Calendar' | 'DatePicker', report = true): string | undefined {
+export function calendarLocale(root: HTMLElement, locale: string | undefined, component: 'Calendar' | 'DatePicker', report = true): string | undefined {
   const value = locale ?? root.dataset.hwLocale;
   if (hasText(value)) return value;
   if (report) requireText(component, 'locale', value);
@@ -51,9 +50,9 @@ export interface CalendarController {
 }
 
 // Calendars nested in a DatePicker dialog: the dialog's calendarLabel already reports a missing name, so the calendar does not warn again.
-const pickerCalendars = new WeakSet<Element>();
+export const pickerCalendars = new WeakSet<Element>();
 // The picker asks its calendar to restart from the selected day at each opening; not part of the public controller.
-const pickerOpenings = new WeakMap<Element, () => void>();
+export const pickerOpenings = new WeakMap<Element, () => void>();
 export function createCalendar(root: HTMLElement, options: CalendarOptions = {}): CalendarController {
   const scope = createCleanup(); const document = root.ownerDocument;
   // The DatePicker reports its own missing locale, so its nested calendar does not warn again.
@@ -204,170 +203,4 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
   }
   const Observer = document.defaultView?.MutationObserver; if (Observer) { const observer = new Observer(() => { if (!scope.destroyed) render(); }); observer.observe(root, { attributes: true, attributeFilter: ['data-hw-disabled', 'aria-disabled', 'data-hw-readonly', 'aria-readonly'] }); scope.add(() => observer.disconnect()); }
   render(); return { get value() { return value; }, get calendar() { return calendar; }, select, setValue, setMonth, setCalendar, destroy: () => scope.destroy() };
-}
-
-/** Text the date picker places on the elements it creates. Each is also read from `data-hw-<kebab-name>` on the root. */
-export interface DatePickerTexts extends Omit<CalendarTexts, 'label'> {
-  /** Accessible name of the Gregorian / Hijri switch that the picker renders in its dialog, and its two texts. Required while calendarSwitchable is true. */
-  calendarSystemLabel?: string; gregorianLabel?: string; hijriLabel?: string;
-  /** Dialog title and accessible name of the calendar, unless the dialog is named in markup. */
-  calendarLabel?: string;
-  /** Accessible name of the trigger, unless the trigger has its own aria-label or text. */
-  openLabel?: string;
-  /** Validation message for malformed or out-of-range typed input. */
-  invalidMessage?: string;
-  /** Validation message for a typed date that isDateDisabled rejects. Required when isDateDisabled is given. */
-  unavailableMessage?: string;
-}
-/** A BCP 47 `locale` (options.locale or data-hw-locale) is required: dates are formatted with Intl. Without it the picker warns in development, keeps the typed ISO value, its validation and the trigger, shows no formatted date and leaves the dialog calendar empty. */
-export interface DatePickerOptions extends DatePickerTexts { calendar?: CalendarSystem; /** False hides the calendar switch (data-hw-calendar-switchable="false"); true when omitted. */ calendarSwitchable?: boolean; locale?: string; getDayLabel?: (value: string) => string; onValueChange?: (value: string) => void; onCalendarChange?: (calendar: CalendarSystem) => void; isDateDisabled?: (value: string) => boolean; /** Level of the authored dialog title (default 2; data-hw-heading-level); the month heading is one level below it. */ headingLevel?: HeadingLevel }
-export interface DatePickerController extends CalendarController { show(): void; close(): void }
-export function createDatePicker(root: HTMLElement, options: DatePickerOptions = {}): DatePickerController {
-  const locale = calendarLocale(root, options.locale, 'DatePicker');
-  const say = (name: keyof DatePickerTexts) => text(root, name, options[name]);
-  const input = required<HTMLInputElement>(root, '[data-hw-date-input]'); const trigger = required<HTMLButtonElement>(root, '[data-hw-date-trigger]');
-  const dialog = required<HTMLDialogElement>(root, '[data-hw-date-dialog]'); const host = required<HTMLElement>(dialog, '[data-hw-date-calendar]');
-  const scope = createCleanup(); const originalValue = input.value;
-  const presence = observeFieldValue(input); scope.add(() => presence.destroy());
-  let value = isDateInRange(input.value) ? input.value : ''; let lastNotifiedValue = value; let draft = input.value; let editing = false; let renderedValue = input.value;
-  remember(scope, input, ['type', 'name', 'aria-describedby', 'aria-invalid', 'aria-haspopup', 'aria-expanded', 'aria-controls']);
-  const originalInvalid = input.getAttribute('aria-invalid');
-  const canonical = input.ownerDocument.createElement('input'); canonical.type = 'hidden'; canonical.name = input.name;
-  const synchronizeSubmission = () => { canonical.value = value; canonical.disabled = input.disabled; const form = input.getAttribute('form'); if (form) canonical.setAttribute('form', form); else canonical.removeAttribute('form'); };
-  input.type = 'text'; input.name = ''; root.append(canonical); scope.add(() => canonical.remove());
-  const dialogId = ensureId(scope, dialog, 'date-picker');
-  remember(scope, trigger, ['aria-haspopup', 'aria-controls', 'aria-expanded', 'disabled']); trigger.setAttribute('aria-haspopup', 'dialog'); trigger.setAttribute('aria-controls', dialogId);
-  remember(scope, trigger, ['class', 'aria-label']);
-  const originalTriggerContent = [...trigger.childNodes]; scope.add(() => trigger.replaceChildren(...originalTriggerContent));
-  if (!hasText(trigger.getAttribute('aria-label'))) writeText(trigger, 'aria-label', 'DatePicker', 'openLabel', trigger.textContent?.trim() || say('openLabel'));
-  trigger.classList.add('hw-date-picker-trigger');
-  const icon = input.ownerDocument.createElement('span'); icon.className = 'hw-date-picker-icon'; icon.setAttribute('aria-hidden', 'true'); trigger.replaceChildren(icon);
-  const control = input.parentElement;
-  if (control && control === trigger.parentElement && control !== root) { remember(scope, control, ['class']); control.classList.add('hw-date-picker-control'); }
-  input.setAttribute('aria-haspopup', 'dialog'); input.setAttribute('aria-controls', dialogId); input.removeAttribute('aria-expanded'); trigger.setAttribute('aria-expanded', 'false');
-  rememberValidity(scope, input); scope.add(() => { input.value = originalValue; });
-  const display = root.ownerDocument.createElement('output'); display.className = 'hw-sr-only hw-date-picker-value'; display.dataset.hwDateDisplay = ''; display.setAttribute('aria-live', 'polite'); display.setAttribute('aria-atomic', 'true'); if (input.id) display.setAttribute('for', input.id);
-  root.append(display); scope.add(() => display.remove());
-  const displayId = ensureId(scope, display, 'date-display');
-  // aria-describedby: the application's ids, the formatted date while it shows one, the authored hint and error ids, the produced message.
-  const authoredIds = [...new Set((input.getAttribute('aria-describedby') || '').split(/\s+/u).filter(Boolean))];
-  const fieldPart = (id: string) => { const node = input.ownerDocument.getElementById(id); return !!node && root.contains(node) && node.matches('.hw-hint, .hw-error, [data-hw-error]'); };
-  // The message the picker produces: written into an authored [data-hw-error], else into a p.hw-error it creates after the hint.
-  const slot = root.querySelector<HTMLElement>('[data-hw-error]'); const slotContent = slot ? [...slot.childNodes] : []; const slotRole = slot?.getAttribute('role') ?? null;
-  const applicationError = [...root.querySelectorAll<HTMLElement>('.hw-error')].find(node => node !== slot && hasText(node.textContent));
-  let created: HTMLElement | undefined; let messageId = ''; let shownMessage = '';
-  if (slot) { remember(scope, slot, ['role', 'id']); scope.add(() => slot.replaceChildren(...slotContent)); }
-  scope.add(() => created?.remove());
-  const showMessage = (message?: string) => {
-    if (applicationError) return;
-    if (message === undefined) {
-      if (!messageId) return;
-      if (slot) { slot.replaceChildren(...slotContent); if (slotRole === null) slot.removeAttribute('role'); else slot.setAttribute('role', slotRole); } else { created?.remove(); created = undefined; }
-      messageId = ''; shownMessage = ''; return;
-    }
-    let target = slot ?? created;
-    if (!target) {
-      target = created = input.ownerDocument.createElement('p'); target.className = 'hw-error';
-      const hint = root.querySelector('.hw-hint'); if (hint) hint.after(target); else root.append(target);
-    }
-    if (!target.id) target.id = input.id && !input.ownerDocument.getElementById(`${input.id}-error`) ? `${input.id}-error` : ensureId(scope, target, 'date-error');
-    target.setAttribute('role', 'alert'); messageId = target.id;
-    if (shownMessage !== message) { shownMessage = message; appendDateMessage(target, message); }
-  };
-  const describe = (formatted: boolean) => {
-    const ids = [...authoredIds.filter(id => !fieldPart(id)), ...(formatted ? [displayId] : []), ...authoredIds.filter(fieldPart), ...(messageId ? [messageId] : [])];
-    const next = [...new Set(ids)].join(' ');
-    if (next) input.setAttribute('aria-describedby', next); else input.removeAttribute('aria-describedby');
-  };
-  // A failed submission marks the field until it is valid again or the form resets.
-  let failed = false; const submission = observeFailedSubmission(input, next => { if (next !== failed) { failed = next; validate(); } }); scope.add(() => submission.destroy());
-  remember(scope, dialog, ['aria-label']); remember(scope, host, ['aria-labelledby']);
-  if (!named(dialog)) writeText(dialog, 'aria-label', 'DatePicker', 'calendarLabel', say('calendarLabel'));
-  else if (!named(host) && dialog.hasAttribute('aria-labelledby')) host.setAttribute('aria-labelledby', dialog.getAttribute('aria-labelledby')!);
-  requireText('DatePicker', 'invalidMessage', say('invalidMessage')); requireText('DatePicker', 'unsupportedMessage', say('unsupportedMessage'));
-  if (options.isDateDisabled) requireText('DatePicker', 'unavailableMessage', say('unavailableMessage'), 'isDateDisabled is given');
-  const modal = createDialog(dialog); scope.add(() => modal.destroy());
-  const system = options.calendar ?? (root.dataset.hwCalendar === 'islamic-umalqura' ? 'islamic-umalqura' : 'gregory');
-  const blocked = () => isDisabled(input) || input.readOnly;
-  // The Gregorian / Hijri switch belongs to the picker: directly before the calendar root in the dialog body.
-  const optionsRow = input.ownerDocument.createElement('div'); optionsRow.className = 'hw-calendar-options';
-  const systemGroup = input.ownerDocument.createElement('div'); systemGroup.className = 'hw-calendar-system hw-calendar-switch'; systemGroup.setAttribute('role', 'radiogroup');
-  const switchable = options.calendarSwitchable ?? root.dataset.hwCalendarSwitchable !== 'false';
-  if (switchable) {
-    writeText(systemGroup, 'aria-label', 'DatePicker', 'calendarSystemLabel', say('calendarSystemLabel'), 'calendarSwitchable is true');
-    for (const [id, name] of [['gregory', 'gregorianLabel'], ['islamic-umalqura', 'hijriLabel']] as const) {
-      const label = input.ownerDocument.createElement('label'); const radio = input.ownerDocument.createElement('input'); radio.type = 'radio'; radio.name = `${dialogId}-system`; radio.setAttribute('form', ''); radio.value = id; radio.dataset.hwCalendarSystem = ''; const caption = input.ownerDocument.createElement('span'); writeContent(caption, 'DatePicker', name, say(name), 'calendarSwitchable is true'); label.append(radio, caption); systemGroup.append(label);
-    }
-    optionsRow.append(systemGroup); host.before(optionsRow); scope.add(() => optionsRow.remove());
-  }
-  const syncSystem = () => { systemGroup.dataset.calendar = calendar.calendar; systemGroup.querySelectorAll<HTMLInputElement>('input').forEach(radio => { radio.checked = radio.value === calendar.calendar; radio.disabled = blocked(); }); };
-  scope.listen(systemGroup, 'change', event => { const target = eventElement(event) as HTMLInputElement | null; if (target?.checked && !blocked()) calendar.setCalendar(target.value as CalendarSystem); });
-  const validate = () => {
-    const violation = getDateViolation(draft, { min: input.min || undefined, max: input.max || undefined, calendar: calendar.calendar, isDateDisabled: options.isDateDisabled });
-    const supported = violation === '';
-    const message = violation === 'unsupported' ? say('unsupportedMessage') : violation === 'unavailable' ? say('unavailableMessage') : violation === 'invalid' ? say('invalidMessage') : undefined;
-    setOwnValidity(input, violation === '' ? '' : violation === 'unsupported' ? validityMessage('DatePicker', 'unsupportedMessage', message) : violation === 'unavailable' ? validityMessage('DatePicker', 'unavailableMessage', message, 'isDateDisabled is given') : validityMessage('DatePicker', 'invalidMessage', message));
-    if (failed && input.validity.valid) failed = false;
-    showMessage(violation !== '' && hasText(message) ? message : undefined);
-    if (!supported || failed) input.setAttribute('aria-invalid', 'true'); else if (originalInvalid === null) input.removeAttribute('aria-invalid'); else input.setAttribute('aria-invalid', originalInvalid);
-    trigger.disabled = blocked(); synchronizeSubmission(); syncSystem();
-    const formatted = value && locale !== undefined && isCalendarDateSupported(value, calendar.calendar) ? formatCalendarDate(value, { locale, calendar: calendar.calendar, dateStyle: 'full' }) : '';
-    display.hidden = !formatted; if (display.textContent !== formatted) display.textContent = formatted;
-    describe(!!formatted);
-    renderedValue = !editing && draft && supported && locale !== undefined ? formatCalendarDate(draft, { locale, calendar: calendar.calendar, dateStyle: 'medium' }) : draft;
-    input.value = renderedValue;
-    presence.refresh();
-  };
-  pickerCalendars.add(host); scope.add(() => pickerCalendars.delete(host));
-  const calendar = createCalendar(host, {
-    value, get min() { return input.min || undefined; }, get max() { return input.max || undefined; }, locale, calendar: system, isDateDisabled: options.isDateDisabled, getDayLabel: options.getDayLabel,
-    get label() { return dialog.getAttribute('aria-label') ?? undefined; }, get previousLabel() { return say('previousLabel'); }, get nextLabel() { return say('nextLabel'); }, get unsupportedMessage() { return say('unsupportedMessage'); },
-    get rangeLabel() { return say('rangeLabel'); }, headingLevel: normalizeHeadingLevel(options.headingLevel ?? root.dataset.hwHeadingLevel, 2, 1),
-    onSelect(date) { if (blocked() || !isDateInRange(date, input.min || undefined, input.max || undefined)) return; input.value = date; nativeChange(input); modal.close(); },
-    onCalendarChange(next) { validate(); emit(root, { calendar: next }); options.onCalendarChange?.(next); },
-  });
-  scope.add(() => calendar.destroy());
-  scope.listen(host, 'hw:change', event => event.stopPropagation());
-  const acceptDraft = () => {
-    if (scope.destroyed) return;
-    if (blocked()) { validate(); return; }
-    if (input.value === renderedValue) return;
-    draft = input.value;
-    if (!draft || isDateInRange(draft)) { value = draft; calendar.setValue(value); }
-    validate();
-    if (lastNotifiedValue !== value) { lastNotifiedValue = value; emit(root, { value }); options.onValueChange?.(value); }
-  };
-  const show = (origin: HTMLElement = trigger) => { if (scope.destroyed || blocked()) return; pickerOpenings.get(host)?.(); modal.show(origin); trigger.setAttribute('aria-expanded', 'true'); host.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')?.focus(); };
-  scope.listen(trigger, 'click', event => { event.preventDefault(); show(); });
-  scope.listen(input, 'keydown', event => { const key = event as KeyboardEvent; if (!key.defaultPrevented && !key.isComposing && !key.ctrlKey && !key.metaKey && !key.shiftKey && key.key === 'ArrowDown' && !blocked()) { key.preventDefault(); show(input); } });
-  scope.listen(dialog, 'click', event => { if (eventElement(event)?.closest('[data-hw-date-close]')) { event.preventDefault(); modal.close(); } });
-  scope.listen(dialog, 'close', () => trigger.setAttribute('aria-expanded', 'false'));
-  scope.listen(input, 'input', acceptDraft); scope.listen(input, 'change', acceptDraft);
-  scope.listen(input, 'focus', () => { if (!blocked()) { editing = true; validate(); input.select(); } });
-  scope.listen(input, 'blur', () => { editing = false; validate(); });
-  const resets = observeFormReset(input, () => {
-    if (scope.destroyed) return;
-    draft = input.defaultValue; value = isDateInRange(draft) ? draft : ''; failed = false;
-    calendar.setValue(value); validate(); modal.close();
-    if (lastNotifiedValue !== value) { lastNotifiedValue = value; emit(root, { value }); options.onValueChange?.(value); }
-  });
-  scope.add(() => resets.destroy());
-  const Observer = input.ownerDocument.defaultView?.MutationObserver;
-  if (Observer) {
-    const observer = new Observer(records => {
-      const renames = records.filter(record => record.attributeName === 'name');
-      const name = input.getAttribute('name');
-      // Ignore our own nonempty-name -> empty-name mutation. Explicit caller
-      // clears (oldValue is already empty) still remove the submission name.
-      if (renames.length && (name !== '' || renames.some(record => record.oldValue === ''))) {
-        canonical.name = name ?? ''; if (name !== '') input.name = '';
-      }
-      if (records.some(record => record.attributeName === 'min' || record.attributeName === 'max')) calendar.setValue(value);
-      validate(); if (blocked()) modal.close();
-    });
-    observer.observe(input, { attributes: true, attributeOldValue: true, attributeFilter: ['disabled', 'readonly', 'min', 'max', 'form', 'name'] });
-    scope.add(() => observer.disconnect());
-  }
-  validate();
-  return { get value() { return value; }, get calendar() { return calendar.calendar; }, select: calendar.select, setValue(next) { if (!next || isDateInRange(next)) { value = next; draft = next; lastNotifiedValue = next; calendar.setValue(next); validate(); } }, setMonth: calendar.setMonth, setCalendar: calendar.setCalendar, show: () => show(), close: () => modal.close(), destroy: () => scope.destroy() };
 }

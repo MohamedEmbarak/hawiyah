@@ -1,15 +1,10 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
+import { sheet, sheets } from './cascade';
 
-const source = fileURLToPath(new URL('../src/', import.meta.url));
-const selectors = readdirSync(source).filter(file => file.endsWith('.css')).flatMap(file => {
-  const css = readFileSync(source + file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  return [...css.matchAll(/([^{};]+)\{/g)].map(match => ({ file, selector: match[1].trim().replace(/\s+/g, ' ') }));
-});
-// Prose and the reset style each element of authored text; these components hold headings that the application writes.
-const authored = /^(?:prose|reset)\.css$/;
+const selectors = sheets.flatMap(file => [...sheet(file).matchAll(/([^{};]+)\{/g)].map(match => ({ file, selector: match[1].trim().replace(/\s+/g, ' ') })));
+// Prose styles each element of authored text; these components hold headings that the application writes.
+const authored = /^prose\.css$/;
 const written = /\.hw-(?:alert|toast|popover-panel|service-aside|search-terms)\b/;
 
 it('[HEADING-05] a rule for the heading of a component names all six heading elements, so its look does not depend on the level', () => {

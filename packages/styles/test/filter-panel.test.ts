@@ -1,8 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
+import { sheet } from './cascade';
 
-const source = readFileSync(resolve(import.meta.dirname, '../src/filter-panel.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const source = ['filter-panel.css', 'filter-group.css', 'applied-filters.css'].map(sheet).join('\n');
 /** The stylesheet as it applies at one viewport width. jsdom evaluates no media query. */
 function at(rem: number): string {
   return source.replace(/@media \((max|min)-width: ([\d.]+)rem\) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/g, (_, side: string, limit: string, rules: string) => (side === 'max' ? rem <= Number(limit) : rem >= Number(limit)) ? rules : '').replace(/@media \(forced-colors: active\) \{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '');

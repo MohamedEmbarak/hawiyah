@@ -1,5 +1,5 @@
 import { createThemeVariables, type ColorMode, type Theme } from '../../tokens/src/index';
-import { list, sheet, specificity } from './cascade';
+import { list, sheet, sheets, specificity } from './cascade';
 
 /* The look that the stylesheets give to a control in one palette, computed from the sheets and the token source. jsdom
    resolves neither specificity nor custom properties, so this file does: the branch of the theme, light-dark(), the
@@ -14,7 +14,7 @@ type Channels = [number, number, number];
 const inner = [1, 2, 3, 4].reduce(text => String.raw`(?:[^()]|\(${text}*\))`, '[^()]') + '*';
 const calls = (name: string) => new RegExp(String.raw`${name}\((${inner})\)`, 'g');
 const states = /(?<!forced-colors):(hover|active|focus-visible|focus-within|focus|user-invalid|autofill|-webkit-autofill)(?![\w-])/g;
-const source = [...sheet('styles.css').matchAll(/@import '\.\/([\w-]+\.css)';/g)].map(match => sheet(match[1]!)).join('\n').replace(states, '[data-is~=$1]');
+const source = sheets.map(sheet).join('\n').replace(states, '[data-is~=$1]');
 
 /** The parts of a value, separated by spaces outside parentheses. */
 const words = (value: string) => list(value.replaceAll(',', '\0').replace(/\s+/g, ',')).map(part => part.replaceAll(',', ' ').replaceAll('\0', ','));

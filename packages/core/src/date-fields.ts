@@ -1,5 +1,5 @@
 import { getDateViolation, type CalendarSystem } from './calendar.js';
-import { normalizeDigits } from './controls.js';
+import { normalizeDigits } from './digits.js';
 import { convertCalendarDate, getCalendarDateParts } from './saudi-calendar.js';
 import { UMALQURA_FIRST_YEAR, UMALQURA_LAST_YEAR } from './ummalqura-data.js';
 

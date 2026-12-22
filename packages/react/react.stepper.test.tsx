@@ -2,8 +2,8 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it } from 'vitest';
-import { Stepper } from './src/display.js';
-import type { StepItem } from './src/display.js';
+import { Stepper } from './src/stepper.js';
+import type { StepItem } from './src/stepper.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const roots: ReturnType<typeof createRoot>[] = [];
