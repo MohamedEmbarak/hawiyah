@@ -303,7 +303,7 @@ export class ExampleComponent {
 
 ## API
 
-In every framework the list is at most `18rem` tall and scrolls beyond it. Set the custom property `--hw-listbox-max-block-size` on the combobox or on any ancestor, for example `style="--hw-listbox-max-block-size: 12rem"`, to change that height without restyling the `hw-` classes. An option row is as tall as a control and grows only when its label wraps.
+In every framework the list is at most 18rem tall and scrolls beyond it. Set the custom property `--hw-listbox-max-block-size` on the combobox or on any ancestor, for example to 12rem, to change that height without restyling the list. An option row is as tall as a control and grows only when its label wraps.
 
 ### JavaScript
 
@@ -318,7 +318,7 @@ Table: Options of createCombobox
 | `onOpenChange` | `(open: boolean) => void` | `false` | — |
 | `onQueryChange` | `(query: string) => void` | `false` | — |
 
-`createCombobox(root, options)` enhances an element with the class `hw-combobox`; `enhance()` does so for `data-hw="combobox"`. The markup is the API: inside the root write a native input with `data-hw-combobox-input`, a hidden input with `data-hw-combobox-value` that carries the `name` of the form field, a `ul` with `data-hw-combobox-list` whose items carry a unique non-empty `data-hw-value` (an item with `aria-disabled="true"` cannot be committed), and, optionally, a status element with `data-hw-combobox-status`. An item may also carry `data-hw-keywords`, extra search terms separated by spaces or by Latin or Arabic commas, such as `modal, popup` on a Dialog item: filtering matches them, and the item shows only its text. Write the `hw-field` label, hint and error around the root, not inside it, so that the list opens directly under the input. `getResultsMessage` is required text, given as the option or as the attribute `data-hw-results-message`, in which the placeholder {count} stands for the number of results; `requiredMessage` is required when the input is `required`. `value` sets the initial selection. `onValueChange`, `onOpenChange` and `onQueryChange` are called for the reader's actions, and the same changes are dispatched as `hw:change` on the root with a detail of the new value with its label, the open state or the query text; test whether the detail holds a value before reading it. The controller has no option for an empty-list message. The returned object has `value`, `open`, `select`, `show`, `close` and `destroy`.
+`createCombobox(root, options)` enhances an element with the class `hw-combobox`; `enhance()` does so for `data-hw="combobox"`. The markup is the API: inside the root write a native input with `data-hw-combobox-input`, a hidden input with `data-hw-combobox-value` that carries the `name` of the form field, a `ul` with `data-hw-combobox-list` whose items carry a unique non-empty `data-hw-value` (an item with `aria-disabled="true"` cannot be committed), and, optionally, a status element with `data-hw-combobox-status`. An item may also carry `data-hw-keywords`, extra search terms separated by spaces or by Latin or Arabic commas, such as "modal, popup" on a Dialog item: filtering matches them, and the item shows only its text. Write the `hw-field` label, hint and error around the root, not inside it, so that the list opens directly under the input. `getResultsMessage` is required text, given as the option or as the attribute `data-hw-results-message`, in which the placeholder {count} stands for the number of results; `requiredMessage` is required when the input is `required`. `value` sets the initial selection. `onValueChange`, `onOpenChange` and `onQueryChange` are called for the reader's actions, and the same changes are dispatched as `hw:change` on the root with a detail of the new value with its label, the open state or the query text; test whether the detail holds a value before reading it. The controller has no option for an empty-list message. The returned object has `value`, `open`, `select`, `show`, `close` and `destroy`.
 
 ### React
 
@@ -435,7 +435,7 @@ Table: Keyboard interaction of Combobox
 The combobox has no built-in text: the label, the hint, the error, the placeholder, `emptyMessage`, `getResultsMessage` and `requiredMessage` are written by the application in the language of the page. The element follows the direction of the page, and the packaged styles use logical properties.
 
 - Searching folds letter case, diacritics, tatweel and the Arabic letter variants: أ إ آ ٱ to ا, ؤ to و, ئ and ى to ي, and ة to ه. A query typed without them still matches, for example مدرسه finds مدرسة; the labels and the stored values are not changed.
-- `keywords` (in markup `data-hw-keywords`) are folded the same way, so write synonyms in each language the readers search in, such as `modal` and `نافذة` for a Dialog option.
+- `keywords` (in markup `data-hw-keywords`) are folded the same way, so write synonyms in each language the readers search in, such as "modal" and "نافذة" for a Dialog option.
 - The option `value` is a machine value and is not translated, while the `label` is the text the reader sees and searches.
 - The arrow keys are vertical and act the same in a right-to-left page.
 - Write the results message in the language of the page, using the count, for example with the placeholder {count} in the vanilla attribute.
