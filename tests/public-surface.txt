@@ -37,6 +37,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     SaudiUmalquraCalendar
     UMALQURA_MAX_DATE
     UMALQURA_MIN_DATE
+    announce
     bindLinkNavigation
     convertCalendarDate
     copyText
@@ -73,8 +74,10 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     normalizeSearch
     observeFieldValue
     observeFormReset
+    observeOverflow
     parseDateFields
     prepareRemovalFocus
+    reserveBottomSpace
     resetTextWarnings
     sameValue
     sortRows
