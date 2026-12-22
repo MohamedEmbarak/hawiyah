@@ -50,7 +50,8 @@ export interface RangeSliderOptions {
   /** Visible text of a [data-hw-range-output] element (data-hw-range-label="{lower} – {upper}"). Required when the output is present. */
   getRangeLabel?: (lower: number, upper: number) => string;
 }
-export function createRangeSlider(root: HTMLElement, options: RangeSliderOptions = {}): ValueController<[number, number]> {
+export type RangeSliderController = ValueController<[number, number]>;
+export function createRangeSlider(root: HTMLElement, options: RangeSliderOptions = {}): RangeSliderController {
   const lower = required<HTMLInputElement>(root, '[data-hw-lower]');
   const upper = required<HTMLInputElement>(root, '[data-hw-upper]');
   const scope = createCleanup();
@@ -104,7 +105,8 @@ export function createRangeSlider(root: HTMLElement, options: RangeSliderOptions
 
 export interface RatingOptions { onValueChange?: (value: number) => void }
 /** Native radios own selection, keyboard navigation and form values. Enhancement adds readonly guards. */
-export function createRating(root: HTMLElement, options: RatingOptions = {}): ValueController<number> {
+export type RatingController = ValueController<number>;
+export function createRating(root: HTMLElement, options: RatingOptions = {}): RatingController {
   const inputs = [...root.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
   if (!inputs.length) throw new Error('Hawiyah: Rating requires native radio inputs.');
   const scope = createCleanup();
@@ -137,7 +139,8 @@ export function createRating(root: HTMLElement, options: RatingOptions = {}): Va
 }
 
 export interface PinInputOptions { length?: number; onValueChange?: (value: string) => void }
-export function createPinInput(root: HTMLElement, options: PinInputOptions = {}): ValueController<string> {
+export type PinInputController = ValueController<string>;
+export function createPinInput(root: HTMLElement, options: PinInputOptions = {}): PinInputController {
   const input = required<HTMLInputElement>(root, '[data-hw-pin-input]');
   const length = options.length ?? (input.maxLength > 0 ? input.maxLength : 6);
   if (!Number.isInteger(length) || length < 1) throw new RangeError('Hawiyah: PIN length must be positive.');
@@ -172,7 +175,8 @@ export interface TagInputOptions {
   /** Custom validity message while a required tag input is empty (data-hw-required-message). Required when the input is required. */
   requiredMessage?: string;
 }
-export function createTagInput(root: HTMLElement, options: TagInputOptions = {}): ValueController<string[]> & { add(value: string): void; remove(value: string): void } {
+export interface TagInputController extends ValueController<string[]> { add(value: string): void; remove(value: string): void }
+export function createTagInput(root: HTMLElement, options: TagInputOptions = {}): TagInputController {
   const input = required<HTMLInputElement>(root, '[data-hw-tag-input]');
   const host = required<HTMLElement>(root, '[data-hw-tags]');
   const source: unknown = options.value ?? JSON.parse(root.dataset.hwValue || '[]');
@@ -270,7 +274,8 @@ export interface MultiSelectOptions {
   /** Text of an authored [data-hw-selected-status] element with the number of selected options (data-hw-selected-message="{count} …"). Optional. */
   getSelectedMessage?: (count: number) => string;
 }
-export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions = {}): ValueController<string[]> {
+export type MultiSelectController = ValueController<string[]>;
+export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions = {}): MultiSelectController {
   const search = required<HTMLInputElement>(root, '[data-hw-multiselect-search]');
   const items = [...root.querySelectorAll<HTMLElement>('[data-hw-option]')];
   const inputs = items.map(item => required<HTMLInputElement>(item, 'input[type="checkbox"]'));

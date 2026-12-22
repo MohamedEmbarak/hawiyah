@@ -1,25 +1,25 @@
 // Compiled by renamed-inputs.test.ts with the Angular compiler; no test imports it.
 // Current holds the names of 0.3.0 and compiles; each line of Removed uses one renamed or removed name and does not.
 import { Component } from '@angular/core';
-import { HwAccordionComponent, HwAlertComponent, HwAvatarGroupComponent, HwButtonDirective, HwButtonGroupComponent, HwCalendarComponent, HwCarouselComponent, HwChipComponent, HwCollapsibleComponent, HwCookieConsentComponent, HwDataTableComponent, HwDescriptionListComponent, HwDialogComponent, HwDrawerComponent, HwFeedbackComponent, HwIconButtonComponent, HwLinkDirective, HwMenuComponent, HwMeterComponent, HwNotificationListComponent, HwPageHeaderComponent, HwPopoverComponent, HwPortalHeaderComponent, HwProgressComponent, HwServiceCardComponent, HwServiceDetailsComponent, HwSkeletonComponent, HwSpinnerComponent, HwStatComponent, HwStepperComponent, HwTableComponent, HwTimelineComponent, HwTooltipComponent, HwTooltipTriggerDirective, HwTreeViewComponent } from '@hawiyah/angular';
+import { HwAccordionComponent, HwAlertComponent, HwAvatarGroupComponent, HwButtonDirective, HwButtonGroupComponent, HwCalendarComponent, HwCarouselComponent, HwChipComponent, HwCollapsibleComponent, HwCookieConsentComponent, HwDataTableComponent, HwDescriptionListComponent, HwDialogComponent, HwDrawerComponent, HwFeedbackComponent, HwIconButtonComponent, HwLinkDirective, HwMenuComponent, HwMenuTriggerDirective, HwMeterComponent, HwNotificationListComponent, HwPageHeaderComponent, HwPopoverComponent, HwPopoverTriggerDirective, HwPortalHeaderComponent, HwProgressComponent, HwServiceCardComponent, HwServiceDetailsComponent, HwSkeletonComponent, HwSpinnerComponent, HwStatComponent, HwStepperComponent, HwTableComponent, HwTimelineComponent, HwTooltipComponent, HwTooltipTriggerDirective, HwTreeViewComponent } from '@hawiyah/angular';
 import type { HwAccordionItem, HwAvatarItem, HwBreadcrumbItem, HwConsentChoice, HwDataColumn, HwFeedbackValue, HwMenuItem, HwNotification, HwStep, HwTableColumn, HwTimelineItem, HwTreeNode } from '@hawiyah/angular';
 
-const imports = [HwAccordionComponent, HwAlertComponent, HwAvatarGroupComponent, HwButtonDirective, HwButtonGroupComponent, HwCalendarComponent, HwCarouselComponent, HwChipComponent, HwCollapsibleComponent, HwCookieConsentComponent, HwDataTableComponent, HwDescriptionListComponent, HwDialogComponent, HwDrawerComponent, HwFeedbackComponent, HwIconButtonComponent, HwLinkDirective, HwMenuComponent, HwMeterComponent, HwNotificationListComponent, HwPageHeaderComponent, HwPopoverComponent, HwPortalHeaderComponent, HwProgressComponent, HwServiceCardComponent, HwServiceDetailsComponent, HwSkeletonComponent, HwSpinnerComponent, HwStatComponent, HwStepperComponent, HwTableComponent, HwTimelineComponent, HwTooltipComponent, HwTooltipTriggerDirective, HwTreeViewComponent];
+const imports = [HwAccordionComponent, HwAlertComponent, HwAvatarGroupComponent, HwButtonDirective, HwButtonGroupComponent, HwCalendarComponent, HwCarouselComponent, HwChipComponent, HwCollapsibleComponent, HwCookieConsentComponent, HwDataTableComponent, HwDescriptionListComponent, HwDialogComponent, HwDrawerComponent, HwFeedbackComponent, HwIconButtonComponent, HwLinkDirective, HwMenuComponent, HwMenuTriggerDirective, HwMeterComponent, HwNotificationListComponent, HwPageHeaderComponent, HwPopoverComponent, HwPopoverTriggerDirective, HwPortalHeaderComponent, HwProgressComponent, HwServiceCardComponent, HwServiceDetailsComponent, HwSkeletonComponent, HwSpinnerComponent, HwStatComponent, HwStepperComponent, HwTableComponent, HwTimelineComponent, HwTooltipComponent, HwTooltipTriggerDirective, HwTreeViewComponent];
 // A type alias: an interface has no index signature and so is not a Record<string, unknown>.
 type Request = { id: string; title: string };
 
 @Component({ selector: 'app-current', standalone: true, imports, template: `
-<hw-accordion aria-label="Questions" [items]="questions" [titleTemplate]="title" [contentTemplate]="title" (toggled)="opened($event.value, $event.open)" /><ng-template #title let-item let-index="index">{{ index }} {{ item.title }}</ng-template>
+<hw-accordion aria-label="Questions" [items]="questions" [titleTemplate]="title" [contentTemplate]="title" [(expanded)]="expanded" /><ng-template #title let-item let-index="index">{{ index }} {{ item.title }}</ng-template>
 <hw-stepper aria-label="Progress" completeLabel="Complete" upcomingLabel="Not started" [items]="steps" current="review" [activeIndex]="1" />
 <hw-data-table caption="Requests" emptyMessage="None" locale="en" [columns]="columns" [rows]="rows" [rowKey]="key" [(sortKey)]="sortKey" [(sortDirection)]="sortDirection" />
 <hw-table aria-label="Requests" emptyMessage="None" [columns]="plain" [rows]="rows" [rowKey]="key" />
 <hw-menu aria-label="Actions" triggerLabel="Actions" triggerVariant="ghost" [items]="actions" (action)="chosen($event)" [(open)]="open" />
-<hw-popover aria-labelledby="heading" triggerLabel="Filters" triggerVariant="secondary" />
+<hw-popover aria-labelledby="heading" triggerLabel="Filters" triggerVariant="secondary" /><hw-popover label="Help" align="end"><button hwButton hwPopoverTrigger disabled>Help</button></hw-popover><hw-menu label="Actions" [items]="actions"><button type="button" hwMenuTrigger>Actions</button></hw-menu>
 <hw-tree-view aria-label="Sections" [items]="nodes" [(expanded)]="expanded" [getExpandLabel]="name" [getCollapseLabel]="name" />
 <hw-dialog title="Review" closeLabel="Close" aria-describedby="note" [aria-labelledby]="'heading'" /><hw-drawer title="Filters" closeLabel="Close" [aria-describedby]="'note'" aria-label="Filter" />
 <hw-tooltip text="Hint"><button type="button" hwTooltipTrigger aria-describedby="note">Target</button></hw-tooltip>
 <hw-calendar aria-label="Day" locale="en" previousLabel="Previous" nextLabel="Next" unsupportedMessage="Out of range" [isDateDisabled]="rejected" />
-<hw-carousel aria-labelledby="heading" previousLabel="Previous" nextLabel="Next" emptyLabel="None" [getSlideLabel]="slide" />
+<hw-carousel aria-labelledby="heading" previousLabel="Previous" nextLabel="Next" emptyLabel="None" [getSlideLabel]="slide" [(index)]="index" />
 <hw-collapsible label="More" disabled />
 <hw-page-header title="Services" [level]="2" />
 <hw-portal-header menuLabel="Menu" navigationLabel="Main" [(open)]="open" />
@@ -39,14 +39,15 @@ export class Current {
   questions: HwAccordionItem[] = [{ value: 'fees', title: 'Fees' }]; steps: HwStep[] = [{ value: 'review', label: 'Review' }]; actions: HwMenuItem[] = [{ value: 'edit', label: 'Edit', href: '#edit' }];
   nodes: HwTreeNode[] = []; expanded: readonly string[] = []; trail: HwBreadcrumbItem[] = [{ label: 'Home', href: '/', current: true }];
   columns: HwDataColumn<Request>[] = [{ key: 'id', label: 'Reference', sortable: true }]; plain: HwTableColumn<Request>[] = [{ key: 'id', label: 'Reference', rowHeader: true }]; rows: Request[] = [];
-  sortKey = 'id'; sortDirection: 'ascending' | 'descending' = 'ascending'; open = false; facts = [{ term: 'Fee', description: 'No fee' }];
+  sortKey = 'id'; sortDirection: 'ascending' | 'descending' = 'ascending'; open = false; index = 0; facts = [{ term: 'Fee', description: 'No fee' }];
   key = (row: Request, index: number) => row.id + index; name = (node: HwTreeNode) => node.label; slide = (position: number, total: number) => `${position}/${total}`; rejected = (value: string) => value === '';
-  opened(value: string, open: boolean) { return value + open; } chosen(value: string) { return value; }
+  chosen(value: string) { return value; }
 }
 
 @Component({ selector: 'app-removed', standalone: true, imports, template: `
 <hw-accordion [items]="[{id: 'fees', title: 'Fees', content: 'No fee'}]" />
-<hw-accordion [items]="[]" (toggled)="seen($event.id)" />
+<hw-accordion [items]="[]" (toggled)="seen($event.value)" />
+<hw-carousel label="News" previousLabel="Previous" nextLabel="Next" emptyLabel="None" [getSlideLabel]="slide" [current]="1" />
 <hw-stepper label="Progress" completeLabel="Complete" upcomingLabel="Not started" [steps]="[]" />
 <hw-stepper label="Progress" completeLabel="Complete" upcomingLabel="Not started" [items]="[]" [current]="1" />
 <hw-stepper label="Progress" [items]="[]" />
@@ -75,4 +76,4 @@ export class Current {
 <hw-link href="/x">Text</hw-link>
 <hw-feedback label="Helpful?" yesLabel="Yes" noLabel="No" successMessage="Thanks" />
 <hw-cookie-consent title="Cookies" acceptLabel="Accept" rejectLabel="Reject" />` })
-export class Removed { count = (count: number) => String(count); expanded: readonly string[] = []; name = (node: HwTreeNode) => node.label; seen(value: unknown) { return value; } }
+export class Removed { count = (count: number) => String(count); expanded: readonly string[] = []; name = (node: HwTreeNode) => node.label; slide = (position: number) => String(position); seen(value: unknown) { return value; } }

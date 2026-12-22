@@ -1,5 +1,5 @@
 import { createCleanup, createTypeahead, type ConsentChoice, type FeedbackValue, getDirection, isTypeaheadKey, observeFormReset, sameValue, hasText, getNextEnabledIndex, isDisabled, observeReadonlyChoice, normalizeDigits, requireText, sortRows, warnInDevelopment } from '@hawiyah/core';
-import { emit, ensureId, eventElement, named, nameRoot, nativeChange, readOnly, remember, templated, text, writeOptional, writeText } from './dom.js';
+import { emit, ensureId, eventElement, named, nameRoot, nativeChange, readOnly, remember, templated, text, validityMessage, writeOptional, writeText } from './dom.js';
 import type { ValueController } from './controls.js';
 
 function blocked(root: HTMLElement): boolean { return isDisabled(root) || root.dataset.hwDisabled === 'true'; }
@@ -14,7 +14,13 @@ function ownItems<T extends HTMLElement>(root: HTMLElement, selector: string): T
   return [...root.querySelectorAll<T>(selector)].filter(item => { const owner = item.closest('[data-hw]'); return !owner || owner === root || !root.contains(owner); });
 }
 
-export interface ToggleGroupOptions { multiple?: boolean; name?: string; value?: string | readonly string[]; onValueChange?: (value: string | string[]) => void }
+export interface ToggleGroupOptions {
+  multiple?: boolean; name?: string; value?: string | readonly string[]; onValueChange?: (value: string | string[]) => void;
+  /** A multiple group needs at least one option (data-hw-required="true"). The radios of a single group carry the native attribute. */
+  required?: boolean;
+  /** Custom validity message while a required multiple group has no option (data-hw-required-message). Required when required is set. */
+  requiredMessage?: string;
+}
 export interface ToggleGroupController extends ValueController<string | string[]> { select(value: string): void }
 export function createToggleGroup(root: HTMLElement, options: ToggleGroupOptions = {}): ToggleGroupController {
   const multiple = options.multiple ?? root.dataset.hwMultiple === 'true';
@@ -39,7 +45,28 @@ export function createToggleGroup(root: HTMLElement, options: ToggleGroupOptions
   const name = options.name ?? root.dataset.hwName; const hiddenValues = multiple && name ? root.ownerDocument.createElement('span') : undefined;
   if (hiddenValues) { hiddenValues.hidden = true; root.append(hiddenValues); scope.add(() => hiddenValues.remove()); }
   const getValue = (): string | string[] => multiple ? [...values] : values[0] ?? '';
-  const render = () => { items.forEach(item => { const frozen=readOnly(root) || !multiple && originalReadOnly[radios.indexOf(item as HTMLInputElement)]; if(!multiple)(item as HTMLInputElement).readOnly=Boolean(frozen); if(frozen){if(!readonlyMarked.has(item))originalAria.set(item,item.getAttribute('aria-disabled'));readonlyMarked.add(item);item.setAttribute('aria-disabled','true');}else if(readonlyMarked.delete(item)){if(originalAria.get(item)===null)item.removeAttribute('aria-disabled');else item.setAttribute('aria-disabled',originalAria.get(item)!);} if (multiple) item.setAttribute('aria-pressed', String(values.includes(itemValue(item)))); else (item as HTMLInputElement).checked = values.includes(itemValue(item)); }); if (hiddenValues) { hiddenValues.replaceChildren(); values.forEach(value => { const input = root.ownerDocument.createElement('input'); input.type = 'hidden'; input.name = name!; input.value = value; const item=items.find(item=>itemValue(item)===value)!; input.disabled = blocked(root) || (readOnly(root) ? item.matches(':disabled') || originalAria.get(item)==='true' : isDisabled(item)); hiddenValues.append(input); }); } guards.forEach(guard=>guard.refresh()); };
+  // A disabled option is not submitted; in a frozen group aria-disabled comes from the group, not from the option.
+  const submits = (value: string) => { const item = items.find(item => itemValue(item) === value)!; return !(readOnly(root) ? item.matches(':disabled') || originalAria.get(item) === 'true' : isDisabled(item)); };
+  // Toggle buttons take no part in constraint validation: this checkbox carries the constraint of a required multiple group.
+  let constraint: HTMLInputElement | undefined; let failed = false;
+  const validate = () => {
+    const needed = multiple && (options.required ?? root.dataset.hwRequired === 'true');
+    if (needed && !constraint) {
+      constraint = root.ownerDocument.createElement('input'); constraint.type = 'checkbox'; constraint.className = 'hw-sr-only'; constraint.tabIndex = -1; constraint.setAttribute('aria-hidden', 'true');
+      if (buttons[0]) buttons[0].before(constraint); else root.append(constraint);
+      const added = constraint; scope.add(() => added.remove());
+      scope.listen(added, 'invalid', () => { failed = true; root.setAttribute('aria-invalid', 'true'); });
+      scope.listen(added, 'focus', () => buttons.find(button => !isDisabled(button))?.focus());
+    }
+    if (!constraint) return;
+    constraint.disabled = blocked(root);
+    constraint.setCustomValidity(needed && !constraint.disabled && !values.some(submits) ? validityMessage('ToggleGroup', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'multiple and required are set') : '');
+    if (failed && constraint.validity.valid) { failed = false; clearInvalid(); }
+  };
+  const render = () => { items.forEach(item => { const frozen=readOnly(root) || !multiple && originalReadOnly[radios.indexOf(item as HTMLInputElement)]; if(!multiple)(item as HTMLInputElement).readOnly=Boolean(frozen); if(frozen){if(!readonlyMarked.has(item))originalAria.set(item,item.getAttribute('aria-disabled'));readonlyMarked.add(item);item.setAttribute('aria-disabled','true');}else if(readonlyMarked.delete(item)){if(originalAria.get(item)===null)item.removeAttribute('aria-disabled');else item.setAttribute('aria-disabled',originalAria.get(item)!);} if (multiple) item.setAttribute('aria-pressed', String(values.includes(itemValue(item)))); else (item as HTMLInputElement).checked = values.includes(itemValue(item)); }); if (hiddenValues) { hiddenValues.replaceChildren(); values.forEach(value => { const input = root.ownerDocument.createElement('input'); input.type = 'hidden'; input.name = name!; input.value = value; input.disabled = blocked(root) || !submits(value); hiddenValues.append(input); }); } guards.forEach(guard=>guard.refresh()); validate(); };
+  // A failed submission marks the group invalid until an option is chosen or the form resets.
+  remember(scope, root, ['aria-invalid']); const authoredInvalid = root.getAttribute('aria-invalid');
+  const clearInvalid = () => { if (authoredInvalid === null) root.removeAttribute('aria-invalid'); else root.setAttribute('aria-invalid', authoredInvalid); };
   const select = (value: string) => {
     const item = items.find(item => itemValue(item) === value);
     if (scope.destroyed || !item || blocked(root) || isDisabled(item) || readOnly(root)) { if (!scope.destroyed) render(); return; }
@@ -53,18 +80,15 @@ export function createToggleGroup(root: HTMLElement, options: ToggleGroupOptions
     if (multiple) event.preventDefault(); select(itemValue(item));
   });
   if (!multiple) scope.listen(root, 'click', event => { if (blocked(root) || readOnly(root)) event.preventDefault(); });
-  // A failed submission marks the group invalid until an option is chosen or the form resets.
-  remember(scope, root, ['aria-invalid']); const authoredInvalid = root.getAttribute('aria-invalid');
-  const clearInvalid = () => { if (authoredInvalid === null) root.removeAttribute('aria-invalid'); else root.setAttribute('aria-invalid', authoredInvalid); };
   if (!multiple) { radios.forEach(radio => scope.listen(radio, 'invalid', () => root.setAttribute('aria-invalid', 'true'))); scope.listen(root, 'change', () => { if (values.length) clearInvalid(); }); }
   const reset = observeFormReset(radios[0] ?? root, () => {
     if (scope.destroyed) return;
-    if (!multiple) clearInvalid();
+    if (!multiple || failed) clearInvalid(); failed = false;
     const previous = values; values = [...initial]; render();
     if (!sameValue(previous, values)) { const result = getValue(); emit(root, { value: result }); options.onValueChange?.(result); }
   });
   scope.add(() => reset.destroy());
-  const ReadonlyObserver=root.ownerDocument.defaultView?.MutationObserver; if(ReadonlyObserver){const observer=new ReadonlyObserver(render);observer.observe(root,{attributes:true,attributeFilter:['data-hw-readonly','aria-readonly']});scope.add(()=>observer.disconnect());}
+  const ReadonlyObserver=root.ownerDocument.defaultView?.MutationObserver; if(ReadonlyObserver){const observer=new ReadonlyObserver(render);observer.observe(root,{attributes:true,attributeFilter:['data-hw-readonly','aria-readonly','data-hw-required']});scope.add(()=>observer.disconnect());}
   watchDisabled(scope, root, render); render(); return { get value() { return getValue(); }, select, destroy: () => scope.destroy() };
 }
 
@@ -172,24 +196,21 @@ export function createFeedback(root: HTMLElement, options: FeedbackOptions = {})
 }
 
 export interface CookieConsentOptions {
-  /** Initial visibility; true when omitted, false when storageKey holds a stored choice. */
+  /** Initial visibility; true when omitted. Nothing is stored: the application passes false while it holds a choice. */
   open?: boolean; onOpenChange?: (open: boolean) => void;
-  onConsent?: (choice: ConsentChoice) => void; storageKey?: string;
+  onConsent?: (choice: ConsentChoice) => void;
 }
 export interface CookieConsentController { readonly open: boolean; setOpen(open: boolean): void; choose(choice: ConsentChoice): void; destroy(): void }
 export function createCookieConsent(root: HTMLElement, options: CookieConsentOptions = {}): CookieConsentController {
   const scope = createCleanup(); remember(scope, root, ['hidden']);
   const buttons = ownItems<HTMLElement>(root, '[data-hw-consent]'); buttons.forEach(button => buttonType(scope, button));
   let open = options.open ?? true;
-  // Persistence is opt-in. Storage can be denied by browser privacy settings.
-  if (options.storageKey) { try { const stored = root.ownerDocument.defaultView?.localStorage.getItem(options.storageKey); if (stored === 'accepted' || stored === 'rejected') open = false; } catch { /* Keep the consent UI usable without storage. */ } }
   const setOpen = (next: boolean) => {
     if (scope.destroyed || open === next) return;
     open = next; root.hidden = !open; emit(root, { open }); options.onOpenChange?.(open);
   };
   const choose = (choice: ConsentChoice) => {
     if (scope.destroyed || blocked(root) || (choice !== 'accepted' && choice !== 'rejected')) return;
-    if (options.storageKey) { try { root.ownerDocument.defaultView?.localStorage.setItem(options.storageKey, choice); } catch { /* The caller still receives the choice. */ } }
     emit(root, { consent: choice }); options.onConsent?.(choice); setOpen(false);
   };
   scope.listen(root, 'click', event => { const button = eventElement(event)?.closest<HTMLElement>('[data-hw-consent]'); if (!button || !buttons.includes(button) || isDisabled(button)) return; const choice = button.dataset.hwConsent; if (choice === 'accepted' || choice === 'rejected') { event.preventDefault(); choose(choice); } });
@@ -266,7 +287,7 @@ export function createTreeView(root: HTMLElement, options: TreeViewOptions = {})
   };
   const focus = (next: string) => { if (scope.destroyed || blocked(root)) return; const item = visible().find(item => item.dataset.hwValue === next && !isDisabled(item)); if (!item) return; focused = next; render(); item.focus(); };
   const select = (next: string) => { const item = visible().find(item => item.dataset.hwValue === next); if (scope.destroyed || !item || blocked(root) || readOnly(root) || isDisabled(item) || next === value) return; value = next; focused = next; render(); emit(root, { value }); options.onValueChange?.(value); };
-  const toggle = (next: string) => { const item = items.find(item => item.dataset.hwValue === next); if (scope.destroyed || !item || !branches.has(item) || blocked(root) || isDisabled(item)) return; const closing = expanded.has(next); const restoreFocus = closing && within(items.find(candidate => candidate.contains(root.ownerDocument.activeElement)), item); if (closing) expanded.delete(next); else expanded.add(next); const focusedItem = items.find(item => item.dataset.hwValue === focused); if (closing && within(focusedItem, item)) focused = next; render(); if (restoreFocus) item.focus(); emit(root, { value, expanded: [...expanded] }); options.onExpandedChange?.([...expanded]); };
+  const toggle = (next: string) => { const item = items.find(item => item.dataset.hwValue === next); if (scope.destroyed || !item || !branches.has(item) || blocked(root) || isDisabled(item)) return; const closing = expanded.has(next); const restoreFocus = closing && within(items.find(candidate => candidate.contains(root.ownerDocument.activeElement)), item); if (closing) expanded.delete(next); else expanded.add(next); const focusedItem = items.find(item => item.dataset.hwValue === focused); if (closing && within(focusedItem, item)) focused = next; render(); if (restoreFocus) item.focus(); emit(root, { expanded: [...expanded] }); options.onExpandedChange?.([...expanded]); };
   const typeahead = createTypeahead(); scope.add(() => typeahead.reset());
   scope.listen(root, 'focusin', event => { const item = eventElement(event)?.closest<HTMLElement>('[role="treeitem"]'); if (item && items.includes(item) && !isDisabled(item)) { focused = item.dataset.hwValue!; render(); } });
   scope.listen(root, 'click', event => {
@@ -288,7 +309,7 @@ export function createTreeView(root: HTMLElement, options: TreeViewOptions = {})
 }
 
 export interface CarouselOptions {
-  index?: number; loop?: boolean; onValueChange?: (index: number) => void;
+  index?: number; loop?: boolean; onIndexChange?: (index: number) => void;
   /** Accessible name of the root, unless the markup names it (data-hw-label). */
   label?: string;
   /** Name of each slide and indicator, and the live status text; position is one-based (data-hw-slide-label="{position} / {total}"). Required. */
@@ -335,7 +356,7 @@ export function createCarousel(root: HTMLElement, options: CarouselOptions = {})
     dots.forEach((dot,position)=>{const target=dotIndexes[position] ?? -1;const valid=Number.isInteger(target)&&target>=0&&target<slides.length;disable(dot,dotDisabled[position]||blocked(root)||!valid);if(target===index&&valid)dot.setAttribute('aria-current','true');else dot.removeAttribute('aria-current');if(!authored.has(dot)){if(valid)writeText(dot,'aria-label','Carousel','getSlideLabel',label(target));else dot.removeAttribute('aria-label');}});
     if(status){const message=slides.length?label(index):text(root,'emptyLabel',options.emptyLabel);status.textContent=requireText('Carousel',slides.length?'getSlideLabel':'emptyLabel',message)?message!:'';}
   };
-  const select=(nextIndex:number)=>{if(scope.destroyed||blocked(root)||!slides.length||!Number.isFinite(nextIndex))return;const rounded=Math.floor(nextIndex);const bounded=loop?((rounded%slides.length)+slides.length)%slides.length:Math.max(0,Math.min(slides.length-1,rounded));if(bounded===index)return;index=bounded;render();emit(root,{value:index,index});options.onValueChange?.(index);};
+  const select=(nextIndex:number)=>{if(scope.destroyed||blocked(root)||!slides.length||!Number.isFinite(nextIndex))return;const rounded=Math.floor(nextIndex);const bounded=loop?((rounded%slides.length)+slides.length)%slides.length:Math.max(0,Math.min(slides.length-1,rounded));if(bounded===index)return;index=bounded;render();emit(root,{index});options.onIndexChange?.(index);};
   if(previous)scope.listen(previous,'click',event=>{event.preventDefault();if(!isDisabled(previous))select(index-1);});
   if(next)scope.listen(next,'click',event=>{event.preventDefault();if(!isDisabled(next))select(index+1);});
   dots.forEach((dot,position)=>scope.listen(dot,'click',event=>{event.preventDefault();if(!isDisabled(dot))select(dotIndexes[position] ?? Number.NaN);}));
@@ -345,7 +366,8 @@ export function createCarousel(root: HTMLElement, options: CarouselOptions = {})
 export type SortDirection = 'ascending' | 'descending';
 /** `locale` (or data-hw-locale on the root) collates text when sorting and is required when the table has a [data-hw-sort] button. Without it the controller warns in development, updates aria-sort and emits as usual, and keeps the rows in their source order. */
 export interface DataTableOptions { locale?: string; onSortKeyChange?: (key: string) => void; onSortDirectionChange?: (direction: SortDirection) => void }
-export interface DataTableController { readonly sortKey: string | null; readonly sortDirection: SortDirection | null; sort(key: string, direction?: SortDirection): void; destroy(): void }
+/** `sortKey` and `sortDirection` are '' while the table is not sorted. */
+export interface DataTableController { readonly sortKey: string; readonly sortDirection: SortDirection | ''; sort(key: string, direction?: SortDirection): void; destroy(): void }
 export function createDataTable(root: HTMLElement, options: DataTableOptions = {}): DataTableController {
   const table = root.tagName === 'TABLE' ? root as HTMLTableElement : root.querySelector<HTMLTableElement>('table');
   if (!table || !table.tBodies.length) throw new Error('Hawiyah: a data table requires a native table and tbody.');
@@ -357,21 +379,21 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
   bodies.forEach(({body, children}) => scope.add(() => { const added = [...body.childNodes].filter(node => !children.includes(node)); body.replaceChildren(...children, ...added); }));
   const locale = () => { const value = options.locale ?? root.dataset.hwLocale; return hasText(value) ? value : undefined; };
   if (buttons.length) requireText('DataTable', 'locale', locale(), 'a column is sortable');
-  let sortKey: string | null = null; let sortDirection: SortDirection | null = null;
+  let sortKey = ''; let sortDirection: SortDirection | '' = '';
   const sort = (key: string, direction?: SortDirection) => {
     const header = headers.find(header => header.dataset.hwKey === key); const button = buttons.find(button => button.dataset.hwSort === key);
     if (scope.destroyed || blocked(root) || !header || !button || isDisabled(button)) return;
     const previousKey = sortKey; const previousDirection = sortDirection;
-    sortDirection = direction ?? (sortKey === key && sortDirection === 'ascending' ? 'descending' : 'ascending'); sortKey = key;
-    headers.forEach(header => { if (buttons.some(button => button.dataset.hwSort === header.dataset.hwKey)) header.setAttribute('aria-sort', header.dataset.hwKey === key ? sortDirection! : 'none'); });
+    const nextDirection = sortDirection = direction ?? (sortKey === key && sortDirection === 'ascending' ? 'descending' : 'ascending'); sortKey = key;
+    headers.forEach(header => { if (buttons.some(button => button.dataset.hwSort === header.dataset.hwKey)) header.setAttribute('aria-sort', header.dataset.hwKey === key ? nextDirection : 'none'); });
     const collation = locale(); if (collation !== undefined) bodies.forEach(({body, rows}) => {
       const currentRows = [...body.rows]; const ordered = [...rows.filter(row => currentRows.includes(row)), ...currentRows.filter(row => !rows.includes(row))];
       const records = ordered.map(row => { const cell = row.cells[header.cellIndex]; const raw = cell?.dataset.hwSortValue ?? cell?.textContent?.trim() ?? ''; const numeric = Number(normalizeDigits(raw).replace(/[,٬\s]/gu, '').replace(/٫/gu, '.')); return { row, value: header.dataset.hwType === 'number' ? raw && Number.isFinite(numeric) ? numeric : null : raw }; });
-      sortRows(records, 'value', sortDirection!, collation).forEach(record => body.append(record.row));
+      sortRows(records, 'value', nextDirection, collation).forEach(record => body.append(record.row));
     });
     emit(root, { sortKey, sortDirection });
     if (previousKey !== key) options.onSortKeyChange?.(key);
-    if (previousDirection !== sortDirection) options.onSortDirectionChange?.(sortDirection!);
+    if (previousDirection !== nextDirection) options.onSortDirectionChange?.(nextDirection);
   };
   scope.listen(table, 'click', event => { const button = eventElement(event)?.closest<HTMLElement>('[data-hw-sort]'); if (button && buttons.includes(button)) { event.preventDefault(); sort(button.dataset.hwSort!); } });
   return { get sortKey() { return sortKey; }, get sortDirection() { return sortDirection; }, sort, destroy: () => scope.destroy() };

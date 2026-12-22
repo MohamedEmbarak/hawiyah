@@ -25,3 +25,8 @@ section[data-adapter] {
   gap: 1rem;
   align-items: start;
 }
+.fixture-ends {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+}

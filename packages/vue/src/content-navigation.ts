@@ -12,11 +12,11 @@ export const ContentNavigation = defineComponent({
     label: String, showHeading: {type: Boolean, default: true}, sticky: Boolean, updateHash: Boolean,
     scrollRoot: {type: Object as PropType<HTMLElement | null>, default: null}, offset: {type: Number, default: 80},
   },
-  emits: {'currentChange': (_id: string) => true},
+  emits: {'update:current': (_id: string) => true},
   setup(props, {attrs, emit}) {
     const navigation = ref<HTMLElement>(); const current = ref('');
     let observer: ReturnType<typeof observeContentNavigation> | undefined;
-    onMounted(() => {observer = observeContentNavigation({navigation: navigation.value!, getItems: () => props.items, getScrollRoot: () => props.scrollRoot, offset: () => props.offset, onCurrentChange: id => {current.value = id; emit('currentChange', id);}});});
+    onMounted(() => {observer = observeContentNavigation({navigation: navigation.value!, getItems: () => props.items, getScrollRoot: () => props.scrollRoot, offset: () => props.offset, onCurrentChange: id => {current.value = id; emit('update:current', id);}});});
     watch(() => [props.items, props.scrollRoot, props.offset], () => observer?.refresh(), {deep: true, flush: 'post'});
     onBeforeUnmount(() => observer?.destroy());
     // Links are packaged fragment links: "#id" as rendered, resolved against the current document from the

@@ -53,24 +53,24 @@ function output(label: string, expression: string, framework: 'react' | 'vue' | 
   const value = framework === 'vanilla' ? '—' : framework === 'react' ? `{${expression}}` : `{{ ${expression} }}`;
   return `<p>${label} <output aria-label="${label}" data-project-selection>${value}</output></p>`;
 }
-const selectionScript = (typed: boolean) => `
+const selectionScript = (typed: boolean, key: 'value' | 'action') => `
 const selection = root.querySelector('[data-project-selection]');
 const onSelection = (event${typed ? ': Event' : ''}) => {
-  if (selection instanceof HTMLOutputElement && event instanceof CustomEvent && typeof event.detail?.value === 'string') {
-    selection.value = event.detail.value;
+  if (selection instanceof HTMLOutputElement && event instanceof CustomEvent && typeof event.detail?.${key} === 'string') {
+    selection.value = event.detail.${key};
   }
 };
 root.addEventListener('hw:change', onSelection);
 window.addEventListener('pagehide', () => root.removeEventListener('hw:change', onSelection), {once: true});
 `;
-function withSelection(sample: Markup, label: string, typed: boolean): Markup {
+function withSelection(sample: Markup, label: string, typed: boolean, key: 'value' | 'action' = 'value'): Markup {
   return {
     react: sample.react + '\n' + output(label, "value || '—'", 'react'),
     vue: sample.vue + '\n' + output(label, "value || '—'", 'vue'),
     angular: sample.angular + '\n' + output(label, "value || '—'", 'angular'),
     vanilla: sample.vanilla + '\n' + output(label, '', 'vanilla'),
     initialValue: "''", angularMember: sample.angularMember,
-    vanillaScript: selectionScript(typed),
+    vanillaScript: selectionScript(typed, key),
   };
 }
 
@@ -92,7 +92,7 @@ function menu(t: Translate, typed: boolean): Markup {
     vue: `<Menu label="${label}" trigger-label="${label}" :items='${data}' @action="value = $event" />`,
     angular: `<hw-menu label="${label}" triggerLabel="${label}" [items]="actions" (action)="value = $event" />`,
     angularMember: `\n  readonly actions = ${data};`,
-  }, t('Last action ID', 'معرّف آخر إجراء'), typed);
+  }, t('Last action ID', 'معرّف آخر إجراء'), typed, 'action');
 }
 
 function drawer(t: Translate): Markup {

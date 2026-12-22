@@ -34,7 +34,7 @@ const fixture: FixtureCase = {
   },
   vue(root, { t }) {
     const text = texts(t);
-    return mountVue(root, { render: () => vh(VueCarousel, { ...text, slides: text.slides.map((slide, index) => ({ id: `slide-${index}`, content: vh('p', slide) })), wrap: false }) });
+    return mountVue(root, { render: () => vh(VueCarousel, { ...text, slides: text.slides.map((slide, index) => ({ id: `slide-${index}`, content: vh('p', slide) })) }) });
   },
   angular(root, { t }) {
     const text = texts(t);

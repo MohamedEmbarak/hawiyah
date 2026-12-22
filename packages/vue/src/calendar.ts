@@ -44,7 +44,6 @@ function dateMessage(message: string) {
 const calendarProps = {
   modelValue: String,
   defaultValue: { type: String, default: "" },
-  month: String,
   min: String,
   max: String,
   locale: { type: String, required: true },
@@ -63,7 +62,12 @@ const calendarProps = {
 export const Calendar = defineComponent({
   name: "HwCalendar",
   inheritAttrs: false,
-  props: calendarProps,
+  props: {
+    ...calendarProps,
+    /** An ISO date in the shown month. */
+    month: String,
+    defaultMonth: String,
+  },
   emits: {
     "update:modelValue": (_value: string) => true,
     "update:month": (_value: string) => true,
@@ -79,7 +83,12 @@ export const Calendar = defineComponent({
     // The month follows only a value inside min and max.
     const shown = (value: string | undefined) =>
       value && isDateInRange(value, props.min, props.max) ? value : undefined;
-    const month = ref(valid(props.month) ?? shown(model.value.value));
+    const firstMonth = (value: string) => props.defaultMonth ?? shown(value);
+    const month = useValue<string | undefined>(
+      () => props.month,
+      firstMonth(model.value.value),
+      (v) => { if (v) emit("update:month", v); },
+    );
     const focused = ref<string>();
     const buttons = new Map<string, HTMLButtonElement>();
     const hidden = ref<HTMLInputElement>();
@@ -91,7 +100,7 @@ export const Calendar = defineComponent({
     const submitted = () => model.value.value && !blocked(model.value.value) ? model.value.value : "";
     const page = computed(() =>
       getCalendarMonth({
-        month: month.value,
+        month: valid(month.value.value),
         value: valid(model.value.value),
         min: props.min,
         max: props.max,
@@ -114,36 +123,34 @@ export const Calendar = defineComponent({
           ?.value ??
         page.value.days.find((day) => !blocked(day.value))?.value,
     );
-    function changeMonth(value: string) {
-      month.value = value;
-      emit("update:month", value);
-    }
+    const inShownMonth = (value: string) =>
+      page.value.days.some((day) => day.value === value && !day.outside);
     function focusDate(value: string) {
       if (props.min && value < props.min) value = props.min;
       if (props.max && value > props.max) value = props.max;
       if (blocked(value)) return;
       focused.value = value;
-      if (!page.value.days.some((day) => day.value === value && !day.outside))
-        changeMonth(value);
+      if (!inShownMonth(value)) month.set(value);
       void nextTick(() => buttons.get(value)?.focus());
     }
-    watch(
-      () => props.month,
-      (value) => {
-        if (valid(value)) month.value = value;
-      },
-    );
+    let restored: string | undefined;
     watch(
       () => props.modelValue,
       (value) => {
-        // A new value is the new tab stop.
+        // A new value is the new tab stop. An uncontrolled month follows it and reports nothing,
+        // unless a bound value only takes back the default that a reset restored.
         focused.value = valid(value);
-        if (shown(value)) month.value = value;
+        if (shown(value) && value !== restored) month.sync(value);
+        restored = undefined;
       },
     );
     useFormReset(hidden, () => {
+      // The first month again, without one the month of today; compared before the value changes.
+      const first = firstMonth(props.defaultValue) ?? (hasText(props.locale) ? getCalendarMonth({ min: props.min, max: props.max, locale: props.locale, calendar: props.calendar }).days.find((day) => !day.outside)!.value : undefined);
+      const moved = first && hasText(props.locale) && !inShownMonth(first);
+      restored = props.defaultValue;
       model.set(props.defaultValue);
-      month.value = valid(props.month) ?? valid(props.defaultValue);
+      if (props.month === undefined) { if (moved) month.set(first); else month.sync(first); }
       focused.value = undefined;
     });
     expose({
@@ -244,7 +251,7 @@ export const Calendar = defineComponent({
               "aria-label": needText("Calendar", "previousLabel", props.previousLabel),
               class: "hw-calendar-prev",
               disabled: props.disabled || !previousAllowed,
-              onClick: () => changeMonth(page.value.previous),
+              onClick: () => month.set(page.value.previous),
             },
             () => optionalText(props.previousLabel),
           ),
@@ -259,7 +266,7 @@ export const Calendar = defineComponent({
               "aria-label": needText("Calendar", "nextLabel", props.nextLabel),
               class: "hw-calendar-next",
               disabled: props.disabled || !nextAllowed,
-              onClick: () => changeMonth(page.value.next),
+              onClick: () => month.set(page.value.next),
             },
             () => optionalText(props.nextLabel),
           ),
@@ -338,7 +345,7 @@ export const Calendar = defineComponent({
                               ) {
                                 model.set(day.value);
                                 focused.value = day.value;
-                                if (day.outside) changeMonth(day.value);
+                                if (day.outside) month.set(day.value);
                               }
                             },
                           },
@@ -364,13 +371,15 @@ export const DatePicker = defineComponent({
     ...calendarProps,
     ...decorationProps,
     calendar: { type: String as PropType<CalendarSystem>, default: undefined },
+    defaultCalendar: { type: String as PropType<CalendarSystem>, default: "gregory" },
+    /** False hides the calendar switch; its three texts are then not required. */
     calendarSwitchable: { type: Boolean, default: true },
     label: String,
     unsupportedMessage: { type: String, required: true },
     rangeLabel: { type: String, required: true },
-    calendarSystemLabel: { type: String, required: true },
-    gregorianLabel: { type: String, required: true },
-    hijriLabel: { type: String, required: true },
+    calendarSystemLabel: String,
+    gregorianLabel: String,
+    hijriLabel: String,
     calendarLabel: { type: String, required: true },
     openLabel: { type: String, required: true },
     closeLabel: { type: String, required: true },
@@ -389,7 +398,7 @@ export const DatePicker = defineComponent({
     const open = ref(false);
     const calendarSystem = useValue(
       () => props.calendar,
-      "gregory" as CalendarSystem,
+      props.defaultCalendar,
       (v) => emit("update:calendar", v),
     );
     const model = useValue(
@@ -531,10 +540,10 @@ export const DatePicker = defineComponent({
               closeLabel: needText("DatePicker", "closeLabel", props.closeLabel) as string,
             },
             () => [
-              h("div", { class: "hw-calendar-options" }, [props.calendarSwitchable && h("div", { class: "hw-calendar-system hw-calendar-switch", role: "radiogroup", "aria-label": needText("DatePicker", "calendarSystemLabel", props.calendarSystemLabel), "data-calendar": calendarSystem.value.value },
+              props.calendarSwitchable && h("div", { class: "hw-calendar-options" }, [h("div", { class: "hw-calendar-system hw-calendar-switch", role: "radiogroup", "aria-label": needText("DatePicker", "calendarSystemLabel", props.calendarSystemLabel, "calendarSwitchable is true"), "data-calendar": calendarSystem.value.value },
                 (["gregory", "islamic-umalqura"] as const).map(system => h("label", { key: system }, [
                   h("input", { type: "radio", name: `${field.id.value}-calendar-system`, form: "", value: system, checked: calendarSystem.value.value === system, disabled: props.disabled || props.readonly, onChange: async (event: Event) => { const group = (event.target as HTMLInputElement).closest('.hw-calendar-switch'); calendarSystem.set(system); await nextTick(); group?.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach(radio => { radio.checked = radio.value === calendarSystem.value.value; }); } }),
-                  h("span", {}, system === "gregory" ? needText("DatePicker", "gregorianLabel", props.gregorianLabel) : needText("DatePicker", "hijriLabel", props.hijriLabel)),
+                  h("span", {}, system === "gregory" ? needText("DatePicker", "gregorianLabel", props.gregorianLabel, "calendarSwitchable is true") : needText("DatePicker", "hijriLabel", props.hijriLabel, "calendarSwitchable is true")),
                 ]))),
 
               ]),
@@ -542,10 +551,6 @@ export const DatePicker = defineComponent({
                 ...(Object.fromEntries(Object.keys(calendarProps).map(key => [key, props[key as keyof typeof calendarProps]])) as { locale: string; label: string; previousLabel: string; nextLabel: string }),
                 calendar: calendarSystem.value.value,
                 key: opening.value,
-                month:
-                  open.value && isDateInRange(model.value.value, props.min, props.max)
-                    ? model.value.value
-                    : props.month,
                 label: props.calendarLabel as string,
                 // Not a control of the surrounding form: only the picker resets it.
                 form: "",

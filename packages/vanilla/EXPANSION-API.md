@@ -2,7 +2,9 @@
 
 All roots below use `data-hw` and the matching `.hw-*` class. `enhance(root)`
 discovers them; direct `create{Name}` controllers return idempotent `destroy()`.
-Selection/change controllers bubble `hw:change` with their value. Supply visible
+Every option `on<Name>` has a bubbling `hw:change` event whose `detail` key is
+`<name>` (a state without "Change": `onValueChange` is `detail.value`, `onAction`
+is `detail.action`). Supply visible
 labels, hint/error IDs, native input names and disabled/required state.
 Static/native recipes at the end require no enhancement.
 
@@ -30,9 +32,10 @@ Search fields can opt into an inset clear action:
 </div>
 ```
 
-`createSearchField(root, { clearLabel, getResultsMessage, onValueChange })` returns `value`,
+`createSearchField(root, { clearLabel, getResultsMessage, onValueChange, onSearch })` returns `value`,
 `clear()`, `setValue(value)`, `setSuggestions(items)` and `destroy()`. Clear emits native input/change
-and one `hw:change`; setValue synchronizes silently. Read-only and disabled
+and one `hw:change` `{ value }`; `onSearch(query)` and `{ search: query }` report a
+submitted query; setValue synchronizes silently. Read-only and disabled
 fields cannot be cleared. Search submission belongs to the application form.
 See [search field behavior](../../docs/search-field.md).
 
@@ -203,14 +206,17 @@ There is no civil arithmetic fallback or claim of current official-service parit
 
 Direct Calendar options include `value`, `month`, `min`, `max`, `locale`, `calendar`,
 `weekStartsOn`, `disabled`, `readOnly`, `name`, `isDateDisabled`, `onValueChange`,
-`onSelect`, and `onCalendarChange`, plus the texts `label`, `previousLabel`,
+`onSelect`, `onMonthChange` (once, when browsing or a form reset shows another month;
+an ISO date inside it) and `onCalendarChange`, plus the texts `label`, `previousLabel`,
 `nextLabel`, `rangeLabel`, `unsupportedMessage` and the optional `getDayLabel(value)`. `locale` (or
 `data-hw-locale`) is required; month and weekday names come from Intl for it.
 Without it the controller does not throw: it warns in development and renders
 no switch, toolbar or grid (DatePicker keeps its input, validation and trigger
 and shows no formatted date).
 DatePicker takes the same texts except `label`, and adds `calendarSystemLabel`,
-`gregorianLabel`, `hijriLabel` (its switch), `calendarLabel`,
+`gregorianLabel`, `hijriLabel` (its switch; not needed with
+`calendarSwitchable: false` or `data-hw-calendar-switchable="false"`, which render
+none), `calendarLabel`,
 `openLabel` (unless the trigger has its own text or `aria-label`),
 `invalidMessage` and, with `isDateDisabled`, `unavailableMessage`. Its controller has `value`, `calendar`,
 `select`, silent `setValue`, `setMonth`, `setCalendar`, and `destroy`. DatePicker
@@ -241,8 +247,12 @@ when the value changes. The composed picker emits one public value event.
 
 A single group's empty value is `''`, a multiple group's `[]`. In single mode
 `required` on the radios applies; a failed submission sets `aria-invalid="true"`
-on the root until an option is chosen or the form resets. `required` is not
-enforced in multiple mode; use MultiSelect or the application's own error.
+on the root until an option is chosen or the form resets. A multiple group is
+required with `data-hw-required="true"` (or the option `required`) and
+`data-hw-required-message` (`requiredMessage`), the validation text: the
+controller then adds one unnamed checkbox, hidden visually and from assistive
+technology, that blocks the submission while nothing is chosen and hands the
+focus to the first option. `destroy()` removes it.
 Hint and error are `p` elements after the options, referenced by the root's
 `aria-describedby`.
 Set `data-hw-readonly="true"` on the group to prevent pointer/keyboard selection
@@ -268,11 +278,15 @@ the next enabled item whose label starts with the typed text, which is forgotten
 key without a match keeps its default action. `createMenu(root, { onAction,
 onOpenChange })`: `onAction(value)` reports an activated item's `data-hw-value`
 once (a link item then navigates natively; a disabled item reports nothing) and
-`hw:change` carries `{ value }`; `onOpenChange(open)` and `hw:change` `{ open }`
+`hw:change` carries `{ action: value }`; `onOpenChange(open)` and `hw:change` `{ open }`
 report the state. The trigger takes focus before `onAction` runs, so a dialog the
-action opens returns focus to it. Drawer reuses native Dialog.
+action opens returns focus to it. `data-align="end"` on the root of a popover or
+menu (or the option `align`) lines the panel up with the end edge of the trigger;
+the default is `start`. An open panel is never wider than the viewport and is
+shifted back inside it on opening and on resize. Drawer reuses native Dialog.
 Toast messages are caller-owned and have no automatic expiration; each dismiss
-button hides its closest `[data-hw-toast]`. Urgent messages can have role=alert;
+button hides its closest `[data-hw-toast]` and reports `onDismiss(id)` and
+`hw:change` `{ dismiss: id }`. Urgent messages can have role=alert;
 the region defaults to polite status.
 
 ```html
@@ -306,7 +320,8 @@ toggle has an authored `aria-label`, which stays when neither is given. Its
 or collapses without selecting, also in a read-only tree, and focuses the item.
 The `expanded` option (`readonly string[]`) sets the initial expansion; the
 controller exposes `expanded`, `onExpandedChange(expanded)` reports changes and
-`hw:change` carries `{ value, expanded }`. Arrows follow RTL expansion direction and visible
+`hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and
+`{ value }`. Arrows follow RTL expansion direction and visible
 nodes; Enter/Space selects. Type-ahead follows the Menu rules over the visible
 nodes. Carousel protects inactive slides with hidden/inert
 state and announces position with `getSlideLabel(position, total)` (one-based;
@@ -318,6 +333,9 @@ of a carousel that does not loop, the arrow gets `aria-disabled="true"` instead 
 for fewer than two slides, an authored `disabled` or a disabled root. Optional `[data-hw-carousel-track]` and
 `[data-hw-carousel-dot="0"]` markers enable the shared sliding track and authored
 position buttons; see [carousel source/API notes](../../docs/nic-carousel.md);
+`index` or `data-hw-index` is the initial slide (zero-based), `onIndexChange(index)`
+and `hw:change` `{ index }` report a change, and `data-hw-loop="true"` (`loop`)
+makes the arrows wrap;
 there is no autoplay. DataTable sorts existing tbody rows immutably and restores
 their original order on cleanup. `locale` (or `data-hw-locale`) controls collation and is required when a
 column is sortable; without it the controller warns in development, updates
@@ -325,7 +343,7 @@ column is sortable; without it the controller warns in development, updates
 sorts ascending, or descending when that column is already ascending;
 `onSortKeyChange(key)` fires when the column changed, then
 `onSortDirectionChange(direction)` when the direction changed, and `hw:change`
-carries `{ sortKey, sortDirection }`. Optional
+carries `{ sortKey, sortDirection }`, each `''` while the table is unsorted. Optional
 cell `data-hw-sort-value` overrides displayed text.
 
 Feedback is a named group (`role="group"` labelled by its question) with two
@@ -351,9 +369,9 @@ application) inside `div.hw-button-group`. Accept or Reject reports
 `onConsent(choice)` and `hw:change` `{ consent }`, then closes: the root gets
 `hidden`, `onOpenChange(false)` and `hw:change` `{ open: false }`. The controller
 has `open`, `setOpen(open)`, `choose(choice)` and `destroy()`; `options.open`
-(default true) is the initial state. It does not enable scripts or persist
-consent without application code; the optional `storageKey` enables local
-persistence and a stored choice starts it closed. After it closes, send focus to
+(default true) is the initial state. It does not enable scripts or store
+consent: the application stores the choice, and passes `open: false` or renders
+no banner while it has one. After it closes, send focus to
 the element the page continues with, such as the main heading.
 
 DataTable header buttons can include `<span class="hw-table-sort-icon" aria-hidden="true"></span>`
@@ -592,8 +610,8 @@ Each banner contains `.hw-toast-icon[aria-hidden="true"]`, `.hw-toast-content`
 and an optional `button.hw-toast-dismiss[data-hw-dismiss]`. Identify the notice
 with `data-hw-toast="id"` or `id="id" data-hw-toast`. A notice marked
 `data-hw-dismissible="false"` stays visible and its authored close action is
-hidden. Dismissal hides the owned notice, emits `hw:change` with `{dismissed}`
-and reports `onDismiss`. If the dismissed notice held focus, the next available
+hidden. Dismissal hides the owned notice, emits `hw:change` with `{dismiss: id}`
+and reports `onDismiss(id)`. If the dismissed notice held focus, the next available
 close button receives focus, followed by the nearest preceding button or the
 region. The controller restores authored attributes on teardown. The host owns
 message creation, expiry policy and removal.

@@ -11,7 +11,7 @@ const press = (button: HTMLElement) => { const event = new KeyboardEvent('keydow
 describe('carousel and pagination arrows at a bound', () => {
   const carousel = (attrs = '', slides = 3) => mount(`<section class="hw-carousel" data-hw="carousel" aria-label="Featured" data-hw-slide-label="{position} of {total}" data-hw-empty-label="No slides" ${attrs}>${Array.from({ length: slides }, (_, index) => `<article data-hw-slide>Slide ${index + 1}</article>`).join('')}<button class="hw-button hw-carousel-arrow" type="button" data-hw-previous aria-label="Previous slide"></button><button class="hw-button hw-carousel-arrow" type="button" data-hw-next aria-label="Next slide"></button></section>`);
   it('[FOCUS-01] [FOCUS-02] [FOCUS-03] carousel: Next keeps focus and becomes aria-disabled on the last slide', () => {
-    const root = carousel(); const changed = vi.fn(); const controller = createCarousel(root, { onValueChange: changed });
+    const root = carousel(); const changed = vi.fn(); const controller = createCarousel(root, { onIndexChange: changed });
     const next = root.querySelector<HTMLButtonElement>('[data-hw-next]')!; const previous = root.querySelector<HTMLButtonElement>('[data-hw-previous]')!;
     next.focus(); press(next); press(next);
     expect(document.activeElement).toBe(next); expect(next.getAttribute('aria-disabled')).toBe('true'); expect(next.hasAttribute('disabled')).toBe(false); expect(next.getAttribute('aria-label')).toBe('Next slide');
@@ -51,6 +51,9 @@ describe('data table', () => {
     button.click(); expect(keys).toHaveBeenCalledTimes(1); expect(directions.mock.calls).toEqual([['ascending'], ['descending']]);
     expect(details).toEqual([{ sortKey: 'name', sortDirection: 'ascending' }, { sortKey: 'name', sortDirection: 'descending' }]); controller.destroy();
   });
+  it('[EVENT-02] an unsorted table reports empty strings, as the framework adapters do', () => {
+    const controller = createDataTable(table().querySelector<HTMLElement>('table')!); expect(controller.sortKey).toBe(''); expect(controller.sortDirection).toBe(''); controller.destroy();
+  });
   it('[SHAPE-01] the authored table and data table render the header and cell text of the shared fixture', () => {
     const wrap = table(); const release = enhance(wrap);
     expect([...wrap.querySelectorAll('thead th')].map(cell => cell.textContent)).toEqual(['Name', 'Count']);
@@ -85,10 +88,10 @@ describe('accordion', () => {
     expect([fees!.open, time!.open]).toEqual([false, true]); expect([...root.querySelectorAll('summary')].map(node => node.textContent!.trim())).toEqual(['Fees policy', 'Time']); controller.destroy();
   });
   it('[RICH-02] [SHAPE-02] a link in the title does not toggle; the title text toggles and reports the item value', () => {
-    const root = accordion(); const changed = vi.fn(); const controller = createAccordion(root, { onOpenChange: changed }); const fees = root.querySelector('details')!;
+    const root = accordion(); const changed = vi.fn(); const controller = createAccordion(root, { onExpandedChange: changed }); const fees = root.querySelector('details')!;
     const link = fees.querySelector<HTMLAnchorElement>('summary a')!; link.addEventListener('click', event => event.preventDefault()); link.click();
     expect(fees.open).toBe(false); expect(changed).not.toHaveBeenCalled();
-    fees.querySelector('summary')!.click(); expect(fees.open).toBe(true); expect(changed).toHaveBeenCalledWith('fees', true); controller.destroy();
+    fees.querySelector('summary')!.click(); expect(fees.open).toBe(true); expect(changed.mock.calls).toEqual([[['time', 'fees']]]); controller.destroy();
   });
 });
 

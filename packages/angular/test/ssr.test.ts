@@ -228,7 +228,7 @@ describe('Angular server rendering', () => {
     const [single, multiple] = hostsOf(groups.html, 'hw-toggle-group').map(host => host.content);
     expect(single).toMatch(/^<fieldset[^>]*aria-describedby="([^" ]+)-hint \1-error"[^>]*aria-invalid="true"[^>]*><legend class="hw-label">City<span aria-hidden="true" class="hw-required-marker"> \*<\/span><\/legend><label><input[^>]*form="outer"[^>]*name="city"[^>]*required=""[^>]*>Riyadh<\/label>/);
     expect(single).toMatch(/<p class="hw-hint" id="[^"]+">Hint<\/p><p class="hw-error" id="[^"]+">Error<\/p><\/fieldset>$/);
-    expect(multiple).toMatch(/<legend class="hw-label">Cities<\/legend><input disabled="" form="outer" type="hidden"><button aria-pressed="true" class="hw-button" data-size="md" data-variant="secondary" type="button">Riyadh<\/button>/);
+    expect(multiple).toMatch(/<legend class="hw-label">Cities<span aria-hidden="true" class="hw-required-marker"> \*<\/span><\/legend><input disabled="" form="outer" type="hidden"><input aria-hidden="true" class="hw-sr-only" form="outer" tabindex="-1" type="checkbox"><button aria-pressed="true" class="hw-button" data-size="md" data-variant="secondary" type="button">Riyadh<\/button>/);
     expect(multiple).toMatch(/<p class="hw-error" id="[^"]+">Error<\/p><input form="outer" name="cities" type="hidden" value="riyadh"><\/fieldset>$/);
   });
 
@@ -332,7 +332,7 @@ describe('Angular server rendering', () => {
     expect(errors).toEqual([]); expect(delays).not.toContain(500);
     for (const tag of ['hw-popover', 'hw-menu', 'hw-tabs', 'hw-secondary-nav', 'hw-tree-view', 'hw-content-navigation', 'hw-carousel']) for (const host of hostsOf(html, tag)) expect(host.attributes, tag).not.toMatch(/\saria-(label|labelledby|describedby)=/);
     const [popover, bound] = hostsOf(html, 'hw-popover');
-    expect(popover!.content).toMatch(/^<div class="hw-popover"><button[^>]*aria-expanded="true"[^>]*data-variant="ghost"/); expect(popover!.content).toMatch(/<div[^>]*aria-labelledby="popover-heading"[^>]*class="hw-popover-panel"[^>]*role="region"/);
+    expect(popover!.content).toMatch(/^<div class="hw-popover" data-align="start"><button[^>]*aria-expanded="true"[^>]*data-variant="ghost"/); expect(popover!.content).toMatch(/<div[^>]*aria-labelledby="popover-heading"[^>]*class="hw-popover-panel"[^>]*role="region"/);
     expect(bound!.content).toMatch(/<div[^>]*aria-describedby="root-note"[^>]*aria-label="Bound filters"[^>]*class="hw-popover-panel"[^>]*hidden=""/); expect(bound!.content).toMatch(/<button[^>]*data-variant="secondary"/);
     const menu = hostsOf(html, 'hw-menu')[0]!.content;
     expect(menu).toMatch(/<div[^>]*aria-label="Actions"[^>]*class="hw-menu-content"[^>]*role="menu"/); expect(menu).not.toMatch(/hw-menu-panel|<ul|<li/);

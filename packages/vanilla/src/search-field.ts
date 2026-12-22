@@ -152,7 +152,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
       event.preventDefault(); active = key.key === 'ArrowDown' ? (active + 1) % matches.length : (active < 0 ? matches.length - 1 : (active + matches.length - 1) % matches.length); updateActive();
     } else if (key.key === 'Enter') {
       if (open && active >= 0 && !blocked()) { event.preventDefault(); choose(active); }
-      else { const query = input.value.trim(); close(); if (query) options.onSearch?.(query); }
+      else { const query = input.value.trim(); close(); if (query) { emit(root, { search: query }); options.onSearch?.(query); } }
     }
   });
   const optionFrom = (event: Event) => {

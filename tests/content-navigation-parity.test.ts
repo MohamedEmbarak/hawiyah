@@ -36,7 +36,7 @@ async function mount(adapter:string,initial:Partial<State>={}){
     sync=async()=>{await act(()=>root.render(r(ReactNavigation,{...state,onCurrentChange:changed,ref:forwarded,id:'consumer-nav',className:'consumer-class'})));};
     flush=async()=>{await act(async()=>{await new Promise(resolve=>setTimeout(resolve,35));});};
   }else if(adapter==='vue'){
-    const model=reactive({...state}),app=createApp({render:()=>h(VueNavigation,{...model,onCurrentChange:changed,id:'consumer-nav',class:'consumer-class'})});app.mount(host);dispose=async()=>app.unmount();
+    const model=reactive({...state}),app=createApp({render:()=>h(VueNavigation,{...model,'onUpdate:current':changed,id:'consumer-nav',class:'consumer-class'})});app.mount(host);dispose=async()=>app.unmount();
     sync=async()=>{Object.assign(model,state);await nextTick();};flush=async()=>{await new Promise(resolve=>setTimeout(resolve,35));await nextTick();};
   }else{
     const fixture=TestBed.createComponent(HwContentNavigationComponent);host.append(fixture.nativeElement);fixture.componentInstance.currentChange.subscribe(changed);dispose=async()=>fixture.destroy();

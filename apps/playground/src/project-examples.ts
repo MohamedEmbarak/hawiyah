@@ -281,6 +281,8 @@ export function projectExample(
     angular = cardActionMarkup(locale, 'angular');
   } else if (id === "accordion") {
     state = true;
+    initialValue = "[]";
+    customStateType = "string[]";
     const items = [
       {
         value: "first",
@@ -296,9 +298,9 @@ export function projectExample(
         content: t("3 working days", "3 أيام عمل"),
       },
     ];
-    react = `<Accordion exclusive items={${JSON.stringify(items)}.map(item => ({...item, onOpenChange: open => setValue(item.value + ':' + open)}))} /><output>{value}</output>`;
-    vue = `<Accordion exclusive :items='${JSON.stringify(items)}' @toggle="(itemValue, open) => value = itemValue + ':' + open" /><output>{{ value }}</output>`;
-    angular = `<hw-accordion exclusive [items]="items" (toggled)="value = $event.value + ':' + $event.open" /><output>{{ value }}</output>`;
+    react = `<Accordion exclusive items={${JSON.stringify(items)}} expanded={value} onExpandedChange={setValue} /><output>{value.join(', ')}</output>`;
+    vue = `<Accordion exclusive :items='${JSON.stringify(items)}' v-model:expanded="value" /><output>{{ value.join(', ') }}</output>`;
+    angular = `<hw-accordion exclusive [items]="items" [(expanded)]="value" /><output>{{ value.join(', ') }}</output>`;
     angularMember = `\n  items = ${JSON.stringify(items)};`;
   } else if (id === "table") {
     const caption = t("Applications", "الطلبات"),

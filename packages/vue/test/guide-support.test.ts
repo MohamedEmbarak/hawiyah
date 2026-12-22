@@ -295,7 +295,7 @@ async function contentNavigation(onCurrentChange: (id: string) => void) {
   (window as { onscrollend?: unknown }).onscrollend = null;
   cleanups.push(() => { delete (window as { onscrollend?: unknown }).onscrollend; for (const [element, key] of [[window, 'scrollY'], [window, 'innerHeight'], [document.documentElement, 'scrollHeight'], [document.body, 'scrollHeight']] as const) delete (element as unknown as Record<string, unknown>)[key]; });
   const tops = [0, 500, 1000, 1500, 2400], heights = [500, 500, 500, 900, 600];
-  const root = mount(() => h('div', [h(ContentNavigation, { label: 'في هذه الصفحة', items: sections.map(id => ({ id, label: id })), onCurrentChange }), ...sections.map(id => h('section', { key: id, id }))]));
+  const root = mount(() => h('div', [h(ContentNavigation, { label: 'في هذه الصفحة', items: sections.map(id => ({ id, label: id })), 'onUpdate:current': onCurrentChange }), ...sections.map(id => h('section', { key: id, id }))]));
   const rect = (element: Element, top: () => number, height: number) => { (element as HTMLElement).getBoundingClientRect = () => ({ top: top(), bottom: top() + height, left: 0, right: 300, x: 0, y: top(), height, width: 300, toJSON() {} }) as DOMRect; };
   rect(root.querySelector('nav')!, () => 0, 100);
   sections.forEach((id, index) => rect(document.getElementById(id)!, () => tops[index]! - y, heights[index]!));

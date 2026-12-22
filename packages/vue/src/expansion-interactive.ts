@@ -10,13 +10,14 @@ import {
   ref,
   useId,
   watch,
+  watchEffect,
 } from "vue";
-import type { PropType, VNodeChild } from "vue";
-import { createTypeahead, getDirection, getNextEnabledIndex, isTypeaheadKey, restoreFocus, observeReadonlyChoice, prepareToastDismissFocus } from "@hawiyah/core";
+import type { PropType, Ref, VNodeChild } from "vue";
+import { createTypeahead, getDirection, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, restoreFocus, observeReadonlyChoice, prepareToastDismissFocus } from "@hawiyah/core";
 import type { Option } from "@hawiyah/core";
 import { Button, type ButtonVariant } from "./forms.js";
 import { Dialog } from "./interactive.js";
-import { joinIds, needText, optionalText, requiredMarker, rootLabel, textOf, useFormReset, useValue, withoutName } from "./shared.js";
+import { joinIds, needText, optionalText, requiredMarker, rootLabel, textOf, useFormReset, useValue, validity, withoutName } from "./shared.js";
 
 export const ToggleGroup = defineComponent({
   name: "HwToggleGroup",
@@ -27,8 +28,10 @@ export const ToggleGroup = defineComponent({
     label: String,
     hint: String,
     error: String,
-    /** Single selection: every radio is required. Not enforced in multiple mode. */
+    /** Single selection: every radio is required. Multiple: at least one option, with `requiredMessage`. */
     required: Boolean,
+    /** Custom validity message while a required multiple group has no option. */
+    requiredMessage: String,
     name: String,
     form: String,
     modelValue: [String, Array] as PropType<string | readonly string[]>,
@@ -67,6 +70,13 @@ export const ToggleGroup = defineComponent({
       });
     };
     useFormReset(element, () => { failed.value = false; model.set(props.defaultValue ?? empty()); }, syncRadios);
+    const submitted = computed(() => Array.isArray(model.value.value) ? model.value.value.filter(value => props.options.some(option => option.value === value && !option.disabled)) : []);
+    // Toggle buttons take no part in constraint validation: a checkbox carries the constraint of a required multiple group.
+    const constraint = ref<HTMLInputElement>();
+    watchEffect(() => {
+      constraint.value?.setCustomValidity(validity("ToggleGroup", "requiredMessage", Boolean(!props.disabled && !submitted.value.length), props.requiredMessage, "multiple and required are set"));
+      if (constraint.value && failed.value && constraint.value.validity.valid) failed.value = false;
+    }, { flush: "post" });
     return () => {
       // A forwarded aria-label or aria-labelledby names the group; otherwise `label` is required text.
       const legend = optionalText(attrs["aria-label"]) || optionalText(attrs["aria-labelledby"])
@@ -81,9 +91,16 @@ export const ToggleGroup = defineComponent({
           "aria-invalid": props.error || failed.value ? true : attrs["aria-invalid"],
         }),
         [
-          legend ? h("legend", { class: props.labelHidden ? "hw-label hw-sr-only" : "hw-label" }, [legend, props.required && !props.multiple && requiredMarker()]) : null,
+          legend ? h("legend", { class: props.labelHidden ? "hw-label hw-sr-only" : "hw-label" }, [legend, props.required && requiredMarker()]) : null,
           props.multiple
             ? h("input", { ref: element, type: "hidden", form: props.form, disabled: true })
+            : null,
+          props.multiple && props.required
+            ? h("input", {
+                ref: constraint, type: "checkbox", class: "hw-sr-only", tabindex: -1, "aria-hidden": "true", form: props.form,
+                onInvalid: () => { failed.value = true; },
+                onFocus: () => group.value?.querySelector<HTMLElement>("button:not(:disabled)")?.focus(),
+              })
             : null,
           ...props.options.map((option, index) => {
             const selected = props.multiple
@@ -145,8 +162,8 @@ export const ToggleGroup = defineComponent({
           }),
           props.hint && h("p", { class: "hw-hint", id: `${id}-hint` }, props.hint),
           props.error && h("p", { class: "hw-error", id: `${id}-error` }, props.error),
-          ...(props.multiple && Array.isArray(model.value.value)
-            ? model.value.value.filter(value=>props.options.some(option=>option.value===value && !option.disabled)).map((value) =>
+          ...(props.multiple
+            ? submitted.value.map((value) =>
                 h("input", {
                   type: "hidden",
                   name: props.name,
@@ -161,6 +178,14 @@ export const ToggleGroup = defineComponent({
     };
   },
 });
+/** Shifts the open panel back inside the viewport after it is rendered and on resize. */
+function usePanelInView(panel: Ref<HTMLElement | undefined>, open: () => boolean, align: () => string) {
+  let release: (() => void) | undefined;
+  const place = () => { release?.(); release = open() && panel.value ? keepPanelInView(panel.value) : undefined; };
+  onMounted(place);
+  watch([open, align], place, { flush: "post" });
+  onBeforeUnmount(() => release?.());
+}
 export const Popover = defineComponent({
   name: "HwPopover",
   inheritAttrs: false,
@@ -173,12 +198,16 @@ export const Popover = defineComponent({
     open: { type: Boolean, default: undefined },
     defaultOpen: Boolean,
     disabled: Boolean,
+    /** The edge of the trigger that the panel lines up with. */
+    align: { type: String as PropType<"start" | "end">, default: "start" },
   },
   emits: { "update:open": (_value: boolean) => true },
   setup(props, { attrs, slots, emit, expose }) {
     const id = `hw-${useId()}`;
     const root = ref<HTMLElement>();
-    const trigger = ref<HTMLButtonElement>();
+    const panel = ref<HTMLElement>();
+    // The trigger may be the application's own element, so it is found through the panel it controls.
+    const trigger = () => root.value?.querySelector<HTMLElement>(`[aria-controls="${id}"]`);
     const model = useValue(
       () => props.open,
       props.defaultOpen,
@@ -186,8 +215,9 @@ export const Popover = defineComponent({
     );
     const close = (focus = false) => {
       model.set(false);
-      if (focus) restoreFocus(trigger.value);
+      if (focus) restoreFocus(trigger());
     };
+    usePanelInView(panel, () => model.value.value, () => props.align);
     const outside = (event: Event) => {
       if (model.value.value && !root.value?.contains(event.target as Node))
         close();
@@ -205,12 +235,20 @@ export const Popover = defineComponent({
         if (!props.disabled) model.set(true);
       },
     });
+    // `disabled` is left out while false, so that the disabled state of the application's own element stands.
+    const triggerAttrs = () => ({
+      ...(props.disabled ? { disabled: true } : {}),
+      "aria-expanded": model.value.value,
+      "aria-controls": id,
+      onClick: () => { if (!props.disabled) model.set(!model.value.value); },
+    });
     return () =>
       h(
         "div",
         mergeProps(withoutName(attrs), {
           ref: root,
           class: "hw-popover",
+          "data-align": props.align,
           onKeydown: (event: KeyboardEvent) => {
             if (event.key === "Escape" && model.value.value && !event.defaultPrevented) {
               event.preventDefault();
@@ -226,23 +264,15 @@ export const Popover = defineComponent({
           },
         }),
         [
-          h(
+          slots.trigger?.({ attrs: triggerAttrs(), open: model.value.value }) ?? h(
             "button",
-            {
-              ref: trigger,
-              type: "button",
-              class: "hw-button",
-              "data-variant": props.triggerVariant,
-              disabled: props.disabled,
-              "aria-expanded": model.value.value,
-              "aria-controls": id,
-              onClick: () => model.set(!model.value.value),
-            },
-            slots.trigger?.() ?? needText("Popover", "triggerLabel", props.triggerLabel, "no trigger slot is given"),
+            { type: "button", class: "hw-button", "data-variant": props.triggerVariant, ...triggerAttrs() },
+            needText("Popover", "triggerLabel", props.triggerLabel, "no trigger slot is given"),
           ),
           h(
             "div",
             {
+              ref: panel,
               id,
               class: "hw-popover-panel",
               role: "region",
@@ -275,12 +305,16 @@ export const Menu = defineComponent({
     open: { type: Boolean, default: undefined },
     defaultOpen: Boolean,
     disabled: Boolean,
+    /** The edge of the trigger that the menu lines up with. */
+    align: { type: String as PropType<"start" | "end">, default: "start" },
   },
   emits: { "update:open": (_value: boolean) => true, action: (_value: string) => true },
   setup(props, { attrs, emit, slots }) {
     const id = `hw-${useId()}`;
     const root = ref<HTMLElement>();
-    const trigger = ref<HTMLButtonElement>();
+    const panel = ref<HTMLElement>();
+    // The trigger may be the application's own element, so it is found through the menu it controls.
+    const trigger = () => root.value?.querySelector<HTMLElement>(`[aria-controls="${id}"]`);
     const open = useValue(() => props.open, props.defaultOpen, (v) => emit("update:open", v));
     const focused = ref(0);
     const items = new Map<number, HTMLElement>();
@@ -290,8 +324,9 @@ export const Menu = defineComponent({
     const close = (focus = true) => {
       typeahead.reset();
       open.set(false);
-      if (focus) restoreFocus(trigger.value);
+      if (focus) restoreFocus(trigger());
     };
+    usePanelInView(panel, () => open.value.value, () => props.align);
     const show = (last = false) => {
       if (props.disabled) return;
       openOnLast = last;
@@ -318,12 +353,27 @@ export const Menu = defineComponent({
       typeahead.reset();
       root.value?.ownerDocument.removeEventListener("pointerdown", outside);
     });
+    // `disabled` is left out while false, so that the disabled state of the application's own element stands.
+    const triggerAttrs = () => ({
+      ...(props.disabled ? { disabled: true } : {}),
+      "aria-haspopup": "menu" as const,
+      "aria-expanded": open.value.value,
+      "aria-controls": id,
+      onClick: () => (open.value.value ? close() : show()),
+      onKeydown: (event: KeyboardEvent) => {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          show(event.key === "ArrowUp");
+        }
+      },
+    });
     return () =>
       h(
         "div",
         mergeProps(withoutName(attrs), {
           ref: root,
           class: "hw-menu",
+          "data-align": props.align,
           onFocusout: (event: FocusEvent) => {
             const next = event.relatedTarget as Node | null;
             if (open.value.value && !acting && next && !root.value?.contains(next))
@@ -331,30 +381,15 @@ export const Menu = defineComponent({
           },
         }),
         [
-          h(
+          slots.trigger?.({ attrs: triggerAttrs(), open: open.value.value }) ?? h(
             "button",
-            {
-              ref: trigger,
-              class: "hw-button",
-              type: "button",
-              "data-variant": props.triggerVariant,
-              disabled: props.disabled,
-              "aria-haspopup": "menu",
-              "aria-expanded": open.value.value,
-              "aria-controls": id,
-              onClick: () => (open.value.value ? close() : show()),
-              onKeydown: (event: KeyboardEvent) => {
-                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                  event.preventDefault();
-                  show(event.key === "ArrowUp");
-                }
-              },
-            },
-            slots.trigger?.() ?? needText("Menu", "triggerLabel", props.triggerLabel, "no trigger slot is given"),
+            { type: "button", class: "hw-button", "data-variant": props.triggerVariant, ...triggerAttrs() },
+            needText("Menu", "triggerLabel", props.triggerLabel, "no trigger slot is given"),
           ),
           h(
             "div",
             {
+              ref: panel,
               id,
               class: "hw-menu-content",
               role: "menu",
@@ -423,7 +458,7 @@ export const Menu = defineComponent({
                     // The trigger takes focus before the action, so a dialog the action opens returns focus to it;
                     // an action that moves focus elsewhere wins, and the menu closes once.
                     acting = true;
-                    restoreFocus(trigger.value);
+                    restoreFocus(trigger());
                     try { emit("action", item.value); } finally { acting = false; }
                     close(false);
                   },
@@ -539,16 +574,16 @@ export const Collapsible = defineComponent({
   inheritAttrs: false,
   props: {
     label: { type: String, required: true },
-    modelValue: { type: Boolean, default: undefined },
-    defaultValue: Boolean,
+    open: { type: Boolean, default: undefined },
+    defaultOpen: Boolean,
     disabled: Boolean,
   },
-  emits: { "update:modelValue": (_value: boolean) => true },
+  emits: { "update:open": (_value: boolean) => true },
   setup(props, { attrs, slots, emit }) {
     const model = useValue(
-      () => props.modelValue,
-      props.defaultValue,
-      (v) => emit("update:modelValue", v),
+      () => props.open,
+      props.defaultOpen,
+      (v) => emit("update:open", v),
     );
     return () =>
       h(
@@ -797,8 +832,8 @@ export const Carousel = defineComponent({
       required: true,
     },
     label: String,
-    modelValue: Number,
-    defaultValue: { type: Number, default: 0 },
+    index: Number,
+    defaultIndex: { type: Number, default: 0 },
     previousLabel: { type: String, required: true },
     nextLabel: { type: String, required: true },
     showIndicators: { type: Boolean, default: true },
@@ -807,14 +842,14 @@ export const Carousel = defineComponent({
     carouselDescription: String,
     slideDescription: String,
     getSlideLabel: { type: Function as PropType<(position: number, total: number) => string>, required: true },
-    wrap: { type: Boolean, default: true },
+    loop: Boolean,
   },
-  emits: { "update:modelValue": (_value: number) => true },
+  emits: { "update:index": (_value: number) => true },
   setup(props, { attrs, slots, emit }) {
     const model = useValue(
-      () => props.modelValue,
-      props.defaultValue,
-      (v) => emit("update:modelValue", v),
+      () => props.index,
+      props.defaultIndex,
+      (v) => emit("update:index", v),
     );
     const slideLabel = (position: number, total: number) => textOf("Carousel", "getSlideLabel", props.getSlideLabel, [position, total]);
     return () => {
@@ -824,7 +859,7 @@ export const Carousel = defineComponent({
       const select = (requested: number) => {
         if (!total || !Number.isFinite(requested)) return;
         const rounded = Math.floor(requested);
-        const next = props.wrap ? ((rounded % total) + total) % total : Math.max(0, Math.min(total - 1, rounded));
+        const next = props.loop ? ((rounded % total) + total) % total : Math.max(0, Math.min(total - 1, rounded));
         if (next !== current) model.set(next);
       };
       return h(
@@ -851,14 +886,14 @@ export const Carousel = defineComponent({
                 inert: index !== current ? true : undefined,
                 "aria-hidden": index !== current ? "true" : undefined,
               },
-              [slots[slide.id]?.() ?? slide.content],
+              [slots.slide?.({ item: slide, index }) ?? slide.content],
             ),
           )), !total && h("p", {class: "hw-carousel-empty"}, needText("Carousel", "emptyLabel", props.emptyLabel))]),
           h("div", { class: "hw-carousel-controls" }, [
             props.showIndicators && total > 0 && h("div", {class: "hw-carousel-pagination", role: "group", "aria-label": needText("Carousel", "indicatorsLabel", props.indicatorsLabel, "showIndicators is on")}, props.slides.map((slide, index) => h("button", {class: "hw-carousel-dot", key: slide.id, type: "button", "aria-label": slideLabel(index + 1, total), "aria-current": index === current ? "true" : undefined, onClick: () => select(index)}))),
             h("div", {class: "hw-carousel-arrows"}, [
-              h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-previous": "", "aria-label": needText("Carousel", "previousLabel", props.previousLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.wrap && current === 0 ? "true" : undefined, onClick: () => select(current - 1)}),
-              h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-next": "", "aria-label": needText("Carousel", "nextLabel", props.nextLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.wrap && current === total - 1 ? "true" : undefined, onClick: () => select(current + 1)}),
+              h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-previous": "", "aria-label": needText("Carousel", "previousLabel", props.previousLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.loop && current === 0 ? "true" : undefined, onClick: () => select(current - 1)}),
+              h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-next": "", "aria-label": needText("Carousel", "nextLabel", props.nextLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.loop && current === total - 1 ? "true" : undefined, onClick: () => select(current + 1)}),
             ]),
             h(
               "span",

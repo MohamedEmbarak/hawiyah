@@ -35,6 +35,9 @@ export interface CalendarOptions extends CalendarTexts {
   value?: string; month?: string; min?: string; max?: string; locale?: string; calendar?: CalendarSystem;
   weekStartsOn?: number; disabled?: boolean; readOnly?: boolean; name?: string;
   isDateDisabled?: (value: string) => boolean; onValueChange?: (value: string) => void;
+  /** The reader moved to another month; month is an ISO date inside it. */
+  onMonthChange?: (month: string) => void;
+  /** A day was chosen, also when it is the current value. */
   onSelect?: (value: string) => void;
   onCalendarChange?: (calendar: CalendarSystem) => void;
 }
@@ -55,7 +58,7 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
     // No locale: no switch, toolbar, grid or status and no core call; the authored root is left untouched.
     let value = options.value ?? root.dataset.hwValue ?? ''; let calendar: CalendarSystem = options.calendar ?? (root.dataset.hwCalendar === 'islamic-umalqura' ? 'islamic-umalqura' : 'gregory');
     const setValue = (date: string) => { if (!scope.destroyed && (!date || isDateInRange(date))) value = date; };
-    const select = (date: string) => { if (scope.destroyed || !isDateInRange(date, options.min ?? root.dataset.hwMin, options.max ?? root.dataset.hwMax) || options.isDateDisabled?.(date)) return; const changed = value !== date; value = date; if (changed) { emit(root, { value }); options.onValueChange?.(value); } options.onSelect?.(value); };
+    const select = (date: string) => { if (scope.destroyed || !isDateInRange(date, options.min ?? root.dataset.hwMin, options.max ?? root.dataset.hwMax) || options.isDateDisabled?.(date)) return; const changed = value !== date; value = date; if (changed) { emit(root, { value }); options.onValueChange?.(value); } emit(root, { select: value }); options.onSelect?.(value); };
     const setCalendar = (system: CalendarSystem) => { if (scope.destroyed || calendar === system) return; calendar = system; emit(root, { calendar }); options.onCalendarChange?.(calendar); };
     return { get value() { return value; }, get calendar() { return calendar; }, select, setValue, setMonth: () => {}, setCalendar, destroy: () => scope.destroy() };
   }
@@ -68,7 +71,8 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
   const weekStartsOn = options.weekStartsOn ?? Number(root.dataset.hwWeekStartsOn || 0);
   const initial = options.value ?? root.dataset.hwValue ?? '';
   let value = isDateInRange(initial, min, max) ? initial : '';
-  let month = options.month ?? root.dataset.hwMonth ?? (value || undefined);
+  const firstMonth = () => options.month ?? root.dataset.hwMonth ?? (value || undefined);
+  let month = firstMonth();
   let focused = value;
   const disabled = () => !!options.disabled || root.dataset.hwDisabled === 'true' || root.getAttribute('aria-disabled') === 'true';
   const readonly = () => !!options.readOnly || readOnly(root);
@@ -86,7 +90,7 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
   const infoRange = document.createElement('bdi'); infoRange.dir = 'ltr'; infoRange.textContent = `${UMALQURA_MIN_DATE} – ${UMALQURA_MAX_DATE}`;
   if (hasText(range)) infoPanel.append(infoLabel, ' ', infoRange); else infoPanel.append(infoRange); info.append(infoButton, infoPanel);
   const infoTooltip = createTooltip(info); scope.add(() => infoTooltip.destroy());
-  scope.listen(info, 'keydown', event => { if ((event as KeyboardEvent).key === 'Escape' && !infoPanel.hidden) { event.preventDefault(); event.stopPropagation(); infoTooltip.hide(); } });
+  scope.listen(info, 'keydown', event => { if ((event as KeyboardEvent).key === 'Escape' && !infoPanel.hidden) { event.preventDefault(); event.stopPropagation(); infoTooltip.close(); } });
   let model: CalendarMonth;
   const button = (name: 'previousLabel' | 'nextLabel', action: string) => { const node = document.createElement('button'); node.type = 'button'; node.className = `hw-button hw-calendar-${action === 'previous' ? 'prev' : 'next'}`; const label = say(name); writeText(node, 'aria-label', 'Calendar', name, label); node.dataset.variant = 'ghost'; node.dataset.hwCalendarAction = action; node.textContent = hasText(label) ? label! : ''; return node; };
   const render = (focusDate?: string, focusAction?: string) => {
@@ -128,7 +132,7 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
       body.append(row);
     }
     grid.append(body); host.append(grid);
-    info.hidden = calendar !== 'islamic-umalqura'; infoTooltip.hide();
+    info.hidden = calendar !== 'islamic-umalqura'; infoTooltip.close();
     let wanted = '';
     if (calendar === 'islamic-umalqura') {
       const unsupported = say('unsupportedMessage');
@@ -142,13 +146,17 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
     if (focusAction) host.querySelector<HTMLElement>(`[data-hw-calendar-action="${focusAction}"]`)?.focus();
     else if (focusDate) [...host.querySelectorAll<HTMLElement>('[data-hw-date]')].find(node => node.dataset.hwDate === focused)?.focus();
   };
+  // The month is reported when the reader reaches another one, not when it follows a value.
+  const reportMonth = (previous: string | undefined, date: string) => { if (month !== previous) { emit(root, { month: date }); options.onMonthChange?.(date); } };
+  const visit = (date: string, focusDate?: string, focusAction?: string) => { const previous = month; month = date; render(focusDate, focusAction); reportMonth(previous, date); };
   const select = (date: string) => {
     if (scope.destroyed || disabled() || readonly() || !selectable(date)) return;
-    const changed = value !== date; value = date; focused = date; month = date; render(date);
+    const changed = value !== date; const previous = month; value = date; focused = date; month = date; render(date);
     if (changed) { emit(root, { value }); options.onValueChange?.(value); if (hidden.name) nativeChange(hidden); }
-    options.onSelect?.(value);
+    reportMonth(previous, date);
+    emit(root, { select: value }); options.onSelect?.(value);
   };
-  const setMonth = (date: string) => { if (scope.destroyed || !isDateInRange(date)) return; month = date; render(); };
+  const setMonth = (date: string) => { if (scope.destroyed || !isDateInRange(date)) return; visit(date); };
   // A new value is the new tab stop; the month follows only a value inside min and max.
   const setValue = (date: string) => { if (scope.destroyed || date && !isDateInRange(date)) return; refreshBounds(); value = date; focused = date; if (date && isDateInRange(date, min, max)) month = date; render(); };
   // Each opening of a picker starts from the selected day, else from today: the focus memory and the month of the last opening are dropped.
@@ -157,7 +165,7 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
   scope.listen(host, 'click', event => {
     const target = eventElement(event)?.closest<HTMLElement>('button'); if (!target || isDisabled(target)) return;
     if (target.dataset.hwDate) select(target.dataset.hwDate);
-    else if (target.dataset.hwCalendarAction) { const action = target.dataset.hwCalendarAction; month = action === 'previous' ? model.previous : model.next; focused = ''; render(undefined, action); }
+    else if (target.dataset.hwCalendarAction) { const action = target.dataset.hwCalendarAction; focused = ''; visit(action === 'previous' ? model.previous : model.next, undefined, action); }
   });
   scope.listen(host, 'keydown', event => {
     const key = event as KeyboardEvent; const target = eventElement(event)?.closest<HTMLElement>('[data-hw-date]');
@@ -176,16 +184,17 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
         if (weekEdge && count >= 6 || !weekEdge && ((min && candidate < min) || (max && candidate > max))) return;
         candidate = moveCalendarDate(candidate, key.key === 'Home' ? 1 : key.key === 'End' ? -1 : amount < 0 ? -1 : 1, 'day', calendar);
       }
-      if (!selectable(candidate)) return; month = candidate; focused = candidate; render(candidate);
+      if (!selectable(candidate)) return; focused = candidate; visit(candidate, candidate);
     } catch (error) { if (!(error instanceof RangeError)) throw error; }
   });
   // The calendar of a DatePicker is no control of the surrounding form; the picker resets it.
   if (!pickerCalendars.has(root)) {
     const resets = observeFormReset(hidden.name ? hidden : root, () => {
       if (scope.destroyed) return; refreshBounds();
-      const target = isDateInRange(initial, min, max) ? initial : ''; const changed = value !== target;
-      value = target; month = value || options.month || root.dataset.hwMonth; focused = value; render();
+      const target = isDateInRange(initial, min, max) ? initial : ''; const changed = value !== target; const previous = month;
+      value = target; const first = firstMonth(); month = first; focused = value; render();
       if (changed) { emit(root, { value }); options.onValueChange?.(value); }
+      reportMonth(previous, first ?? month!);
     });
     scope.add(() => resets.destroy());
   }
@@ -195,7 +204,7 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
 
 /** Text the date picker places on the elements it creates. Each is also read from `data-hw-<kebab-name>` on the root. */
 export interface DatePickerTexts extends Omit<CalendarTexts, 'label'> {
-  /** Accessible name of the Gregorian / Hijri switch that the picker renders in its dialog. */
+  /** Accessible name of the Gregorian / Hijri switch that the picker renders in its dialog, and its two texts. Required while calendarSwitchable is true. */
   calendarSystemLabel?: string; gregorianLabel?: string; hijriLabel?: string;
   /** Dialog title and accessible name of the calendar, unless the dialog is named in markup. */
   calendarLabel?: string;
@@ -207,7 +216,7 @@ export interface DatePickerTexts extends Omit<CalendarTexts, 'label'> {
   unavailableMessage?: string;
 }
 /** A BCP 47 `locale` (options.locale or data-hw-locale) is required: dates are formatted with Intl. Without it the picker warns in development, keeps the typed ISO value, its validation and the trigger, shows no formatted date and leaves the dialog calendar empty. */
-export interface DatePickerOptions extends DatePickerTexts { calendar?: CalendarSystem; locale?: string; getDayLabel?: (value: string) => string; onValueChange?: (value: string) => void; onCalendarChange?: (calendar: CalendarSystem) => void; isDateDisabled?: (value: string) => boolean }
+export interface DatePickerOptions extends DatePickerTexts { calendar?: CalendarSystem; /** False hides the calendar switch (data-hw-calendar-switchable="false"); true when omitted. */ calendarSwitchable?: boolean; locale?: string; getDayLabel?: (value: string) => string; onValueChange?: (value: string) => void; onCalendarChange?: (calendar: CalendarSystem) => void; isDateDisabled?: (value: string) => boolean }
 export interface DatePickerController extends CalendarController { show(): void; close(): void }
 export function createDatePicker(root: HTMLElement, options: DatePickerOptions = {}): DatePickerController {
   const locale = calendarLocale(root, options.locale, 'DatePicker');
@@ -278,11 +287,15 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
   const blocked = () => isDisabled(input) || input.readOnly;
   // The Gregorian / Hijri switch belongs to the picker: directly before the calendar root in the dialog body.
   const optionsRow = input.ownerDocument.createElement('div'); optionsRow.className = 'hw-calendar-options';
-  const systemGroup = input.ownerDocument.createElement('div'); systemGroup.className = 'hw-calendar-system hw-calendar-switch'; systemGroup.setAttribute('role', 'radiogroup'); writeText(systemGroup, 'aria-label', 'DatePicker', 'calendarSystemLabel', say('calendarSystemLabel'));
-  for (const [id, name] of [['gregory', 'gregorianLabel'], ['islamic-umalqura', 'hijriLabel']] as const) {
-    const label = input.ownerDocument.createElement('label'); const radio = input.ownerDocument.createElement('input'); radio.type = 'radio'; radio.name = `${dialogId}-system`; radio.setAttribute('form', ''); radio.value = id; radio.dataset.hwCalendarSystem = ''; const caption = input.ownerDocument.createElement('span'); writeContent(caption, 'DatePicker', name, say(name)); label.append(radio, caption); systemGroup.append(label);
+  const systemGroup = input.ownerDocument.createElement('div'); systemGroup.className = 'hw-calendar-system hw-calendar-switch'; systemGroup.setAttribute('role', 'radiogroup');
+  const switchable = options.calendarSwitchable ?? root.dataset.hwCalendarSwitchable !== 'false';
+  if (switchable) {
+    writeText(systemGroup, 'aria-label', 'DatePicker', 'calendarSystemLabel', say('calendarSystemLabel'), 'calendarSwitchable is true');
+    for (const [id, name] of [['gregory', 'gregorianLabel'], ['islamic-umalqura', 'hijriLabel']] as const) {
+      const label = input.ownerDocument.createElement('label'); const radio = input.ownerDocument.createElement('input'); radio.type = 'radio'; radio.name = `${dialogId}-system`; radio.setAttribute('form', ''); radio.value = id; radio.dataset.hwCalendarSystem = ''; const caption = input.ownerDocument.createElement('span'); writeContent(caption, 'DatePicker', name, say(name), 'calendarSwitchable is true'); label.append(radio, caption); systemGroup.append(label);
+    }
+    optionsRow.append(systemGroup); host.before(optionsRow); scope.add(() => optionsRow.remove());
   }
-  optionsRow.append(systemGroup); host.before(optionsRow); scope.add(() => optionsRow.remove());
   const syncSystem = () => { systemGroup.dataset.calendar = calendar.calendar; systemGroup.querySelectorAll<HTMLInputElement>('input').forEach(radio => { radio.checked = radio.value === calendar.calendar; radio.disabled = blocked(); }); };
   scope.listen(systemGroup, 'change', event => { const target = eventElement(event) as HTMLInputElement | null; if (target?.checked && !blocked()) calendar.setCalendar(target.value as CalendarSystem); });
   const validate = () => {

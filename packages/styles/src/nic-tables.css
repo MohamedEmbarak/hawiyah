@@ -48,12 +48,12 @@ th[aria-sort='descending'] .hw-table-sort-icon::before { mask-image: url('./asse
 .hw-table tbody tr:hover { background: var(--hw-color-table-row-hover, var(--hw-color-canvas)); }
 .hw-table tbody tr:nth-child(odd):hover { background: var(--hw-color-table-row-hover-odd, var(--hw-color-canvas)); }
 /* Selection stays visible while hovering, including on striped rows. */
-.hw-table tbody tr[aria-selected='true'],
-.hw-table[data-variant='striped'] tbody tr[aria-selected='true'] { background: var(--hw-color-primary-subtle); }
+.hw-table tbody tr:is([data-selected=''], [data-selected='true']),
+.hw-table[data-variant='striped'] tbody tr:is([data-selected=''], [data-selected='true']) { background: var(--hw-color-primary-subtle); }
 .hw-table[data-variant='striped'] tbody tr:hover { background: var(--hw-color-table-row-hover, var(--hw-color-canvas)); }
 .hw-table[data-variant='striped'] tbody tr:nth-child(odd):hover { background: var(--hw-color-table-row-hover-odd, var(--hw-color-canvas)); }
-.hw-table tbody tr[aria-selected='true']:hover,
-.hw-table[data-variant='striped'] tbody tr[aria-selected='true']:hover { background: var(--hw-color-primary-subtle); }
+.hw-table tbody tr:is([data-selected=''], [data-selected='true']):hover,
+.hw-table[data-variant='striped'] tbody tr:is([data-selected=''], [data-selected='true']):hover { background: var(--hw-color-primary-subtle); }
 /* Existing size extensions remain explicit, with row height as a minimum. */
 .hw-table[data-size='sm'] { --hw-table-cell-height: var(--hw-profile-table-small-height, auto); --hw-table-cell-padding: var(--hw-profile-table-small-padding, var(--hw-space-2) var(--hw-space-5)); }
 .hw-table[data-size='lg'] { --hw-table-cell-height: var(--hw-profile-table-large-height, auto); --hw-table-cell-padding: var(--hw-profile-table-large-padding, var(--hw-space-5)); }
@@ -64,5 +64,5 @@ th[aria-sort='descending'] .hw-table-sort-icon::before { mask-image: url('./asse
 }
 @media (forced-colors: active) {
   .hw-table-wrap, .hw-table :is(th, td) { border-color: CanvasText; }
-  .hw-table tbody tr[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .hw-table tbody tr:is([data-selected=''], [data-selected='true']) { outline: 2px solid Highlight; outline-offset: -2px; }
 }

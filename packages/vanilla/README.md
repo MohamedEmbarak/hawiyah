@@ -19,6 +19,13 @@ listeners, and closes dialogs that this controller opened. Call direct controlle
 DOM structure/options are fixed per controller; destroy before replacing them.
 Disabled option attributes may change while a controller is active.
 
+Every notification has one name in three places: the option `on<Name>`, the
+bubbling `hw:change` event whose `detail` key is `<name>` (a state without
+"Change"), and for a state the controller member. `onExpandedChange` is
+`detail.expanded` and `controller.expanded`; `onAction` is `detail.action`;
+`onDismiss` is `detail.dismiss`. Every controller `create<Name>` returns
+`<Name>Controller` and takes `<Name>Options`, both exported.
+
 The [expansion markup contract](./EXPANSION-API.md) covers password visibility,
 range and PIN inputs, tag editing, checkbox MultiSelect, file dropzone, calendar
 and date picker, toggle group, popover, menu, drawer, toast region, tree, carousel,
@@ -66,7 +73,7 @@ the whole string; the controller adds no words or punctuation to it.
 | Controller | Text inputs (required unless noted) |
 | --- | --- |
 | `createCalendar` | `label`, `previousLabel`, `nextLabel`, `rangeLabel`; `unsupportedMessage` while the calendar is `islamic-umalqura`; optional `getDayLabel(value)`; `locale` is required |
-| `createDatePicker` | `calendarLabel`, `openLabel`, `previousLabel`, `nextLabel`, `calendarSystemLabel`, `gregorianLabel`, `hijriLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage`; `unavailableMessage` when `isDateDisabled` is given; `locale` is required |
+| `createDatePicker` | `calendarLabel`, `openLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage`; `calendarSystemLabel`, `gregorianLabel`, `hijriLabel` while the switch is shown (`calendarSwitchable`, or `data-hw-calendar-switchable="false"` to leave it out); `unavailableMessage` when `isDateDisabled` is given; `locale` is required |
 | `createCarousel` | `label`, `getSlideLabel(position, total)` (one-based), `emptyLabel`; optional `carouselDescription`, `slideDescription` |
 | `createCombobox` | `getResultsMessage(count)`; `requiredMessage` when the input is required |
 | `createContentNavigation` | `label` |
@@ -88,6 +95,7 @@ the whole string; the controller adds no words or punctuation to it.
 | `createTabs` | `overflowLabel` when overflow is `menu` |
 | `createTagInput` | `getRemoveLabel(tag)`; `requiredMessage` when required |
 | `createToastRegion` | `label`; `getDismissLabel(toast)` (the toast element; template attribute `{title}`) for dismissible toasts |
+| `createToggleGroup` | `requiredMessage` for a required multiple group |
 
 Renamed in this release (no aliases): combobox `invalidSelectionMessage` →
 `requiredMessage`; search field `resultsMessage` → `getResultsMessage`;
@@ -119,8 +127,8 @@ control then carries `aria-invalid="true"`. A required control with a visible
 label shows one marker as the last child of its `label.hw-label` or
 `legend.hw-label`: `<span class="hw-required-marker" aria-hidden="true"> *</span>`.
 The marker is never the only carrier: text-like controls keep `required`, radio
-groups keep it on each radio, and MultiSelect and TagInput explain the
-requirement in their hint. No controller adds or removes the marker. A Slider is a
+groups keep it on each radio, and MultiSelect, TagInput and a multiple
+ToggleGroup explain the requirement in their hint. No controller adds or removes the marker. A Slider is a
 labelled range input; the application writes its own output next to it.
 
 **Native form reset.** A reset of the owning form (also through the `form`
@@ -135,7 +143,7 @@ draft are emptied, the dropzone's status and rejection are removed, and an
 `aria-invalid` set by a failed submission is removed.
 
 **Validation state.** Combobox (its input), TagInput (its input), MultiSelect (its
-search input and root), PinInput and a single-mode ToggleGroup (its root) set
+search input and root), PinInput and ToggleGroup (its root) set
 `aria-invalid="true"` when a submission failed on them (the `invalid` event),
 until a valid value is chosen or the form resets. An authored `aria-invalid` is
 kept and restored. A required control that was never submitted, or whose message
@@ -179,12 +187,17 @@ attribute on `[data-hw-option]`. Searching folds case, diacritics, tatweel and
 the Arabic letter variants (أ إ آ ٱ, ؤ, ئ, ى, ة).
 
 `createMenu` gives the trigger focus before the action, then reports the
-activation in this order: `hw:change` with `{ value }` and `onAction(value)`,
+activation in this order: `hw:change` with `{ action: value }` and `onAction(value)`,
 then the closing (`{ open: false }`, `onOpenChange`). A dialog that the action
 opens therefore returns focus to the trigger when it closes; an action that
 moves focus elsewhere keeps it there. An Escape that a control inside a popover
 or menu panel, or the application, has cancelled (`preventDefault`) leaves the
 panel open.
+
+`createPopover` and `createMenu` keep an open panel inside the viewport (core
+`keepPanelInView`): it is shifted on opening and on resize, in both directions
+of text. `data-align="end"` on the root (or the option `align`) lines the panel
+up with the end edge of the trigger instead of the start edge.
 
 `createTreeView` sets the indentation of each row (`--hw-tree-depth`, from the
 authored `aria-level`), so authored markup shows every level at one indent until
@@ -200,7 +213,9 @@ before it is inserted into the document; a panel outside the root is rejected.
 (no class, span or `data-selected`), empty value `''`, `required` on the radios.
 Multiple mode: `button.hw-button[type=button][data-variant=secondary][data-size=md][data-hw-value][aria-pressed]`,
 empty value `[]`, values submitted as hidden inputs under `data-hw-name`;
-`required` is not enforced there. Read-only is `data-hw-readonly="true"`. See
+`data-hw-required="true"` with `data-hw-required-message` asks for at least one
+option, through a visually hidden unnamed checkbox that the controller adds and
+that blocks the submission. Read-only is `data-hw-readonly="true"`. See
 [EXPANSION-API.md](EXPANSION-API.md) for RangeSlider, TagInput, PinInput,
 MultiSelect, PasswordField and FileDropzone.
 
@@ -271,7 +286,7 @@ button beside the visible value it copies. Author the icon form or the text form
 | `copiedMessage` | `data-hw-copied-message` | Required. Status text after a successful copy. |
 | `failedMessage` | `data-hw-failed-message` | Required. Status text after any failure. |
 | `feedbackDuration` | `data-hw-feedback-duration` | Milliseconds the copied state lasts; not a finite number above zero means 3000. |
-| `onCopyResult(result)` | | Called once per activation that still counts, before the bubbling `hw:change` with detail `{ status, text }`. |
+| `onCopyResult(result)` | | Called once per activation that still counts, before the bubbling `hw:change` with detail `{ copyResult: { status, text } }`. |
 
 Variant, size, `disabled` and the display form are authored markup. The controller
 writes `data-state` (`idle`, `copied`, `failed`) on the root, follows the state with
@@ -420,7 +435,7 @@ selection, required validation, form reset and focus return remain connected.
 Scope limits: no asynchronous or virtualized selection, multilevel menus,
 tree drag-and-drop, remote file uploads, data-grid editing, autoplay carousel,
 tracking implementation, or legacy dialog polyfill. Dropzone selects native local
-files; CookieConsent only reports a choice, with persistence explicitly opt-in.
+files; CookieConsent only reports a choice, which the application stores.
 Pagination preserves native href navigation. Live assistive-technology testing
 is still needed before production claims.
 
