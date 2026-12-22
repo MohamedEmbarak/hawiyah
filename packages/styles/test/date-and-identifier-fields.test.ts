@@ -21,6 +21,17 @@ describe('date-fields.css and identifier-field.css', () => {
     const weight = (selector: string) => (selector.replace(/:where\((?:[^()]|\([^()]*\))*\)/g, '').match(/\.[\w-]+|\[[^\]]*\]|:[\w-]+/g) ?? []).length;
     for (const rule of rules(dates.slice(0, dates.indexOf('@media (forced-colors: active)')))) if (rule.body.includes('background-image')) expect(weight(rule.selector)).toBeLessThanOrEqual(weight(forced!.selector));
   });
+  it('shrinks the inputs before the year moves to a second row, and keeps their largest widths', () => {
+    const part = rules(dates).find(rule => rule.selector === '.hw-date-fields-part')!.body, year = rules(dates).find(rule => rule.selector.startsWith(".hw-date-fields-part[data-part='year']"))!.body;
+    const size = (body: string) => Number(/, ([\d.]+)rem\)/.exec(body)![1]), factor = Number(/flex: 1 1 calc\(var\(--_hw-part-size\) \* ([\d.]+)\)/.exec(part)![1]);
+    expect(part).toContain('max-inline-size: var(--_hw-part-size);'); expect(part).toContain('min-inline-size: 0;');
+    // In rem with two gaps of --hw-space-2: a page of 320px has 18rem of content, a card of 16rem has 13.75rem.
+    const row = 2 * size(part) + size(year) + 1; expect(row).toBe(18); expect((row - 1) * factor + 1).toBeLessThanOrEqual(13.75);
+  });
+  it('keeps the line of the inputs neutral while the date is not valid, before the rules for an error', () => {
+    const lines = rules(dates.slice(0, dates.indexOf('@media (forced-colors: active)'))).filter(rule => rule.body.includes('background-image'));
+    expect(lines.map(rule => [rule.selector, /--hw-color-[a-z-]+/.exec(rule.body)![0]])).toEqual([['.hw-date-fields:invalid .hw-input:where(:valid)', '--hw-color-field-active'], [".hw-date-fields[aria-invalid='true'] .hw-input:where(:not(:disabled))", '--hw-color-danger']]);
+  });
   it('uses logical properties and declared tokens only', () => {
     const css = `${dates}\n${identifier}`;
     expect(css).not.toMatch(/(?:^|[;\s{])(?:(?:margin|padding|border|inset)-(?:left|right|top|bottom)|left|right|top|bottom|width|height|(?:min|max)-(?:width|height))\s*:/); expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);

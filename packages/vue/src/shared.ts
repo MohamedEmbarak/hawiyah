@@ -1,5 +1,5 @@
 import { Comment, computed, Fragment, h, inject, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId } from 'vue';
-import { bindFragmentLink, hasText, normalizeHeadingLevel, observeFailedSubmission, observeFieldValue, observeFormReset, requireText, sameValue, type FailedSubmissionObserver, type FieldValueObserver, type FormResetObserver, type FragmentLink, type FragmentLinkOptions, type HeadingLevel } from '@hawiyah/core';
+import { bindFragmentLink, hasText, normalizeHeadingLevel, observeFailedSubmission, observeFieldFocus, observeFieldValue, observeFormReset, requireText, sameValue, type FailedSubmissionObserver, type FieldFocusHandlers, type FieldFocusObserver, type FieldValueObserver, type FormResetObserver, type FragmentLink, type FragmentLinkOptions, type HeadingLevel } from '@hawiyah/core';
 import type { ComputedRef, InjectionKey, PropType, Ref, VNode, VNodeChild } from 'vue';
 
 export interface FieldDecoration { label?: string; hint?: string; error?: string; required?: boolean }
@@ -61,6 +61,12 @@ export function useFormReset(element: Ref<Element | undefined>, reset: () => voi
   });
   onUpdated(() => presence?.refresh());
   onBeforeUnmount(() => { resets?.destroy(); presence?.destroy(); });
+}
+/** Calls the handlers when focus came into the element or left it (core `observeFieldFocus`). Nothing runs on the server. */
+export function useFieldFocus(element: Ref<HTMLElement | undefined>, handlers: FieldFocusHandlers) {
+  let observer: FieldFocusObserver | undefined;
+  onMounted(() => { if (element.value) observer = observeFieldFocus(element.value, handlers); });
+  onBeforeUnmount(() => observer?.destroy());
 }
 /** The one required marker of a label.hw-label or legend.hw-label (convention required-marker). */
 export function requiredMarker(): VNode { return h('span', { class: 'hw-required-marker', 'aria-hidden': 'true' }, ' *'); }

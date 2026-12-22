@@ -192,6 +192,9 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
   and Vue focus now also returns to a trigger that Safari did not focus when it
   was clicked; the Vue `show()` of Dialog and Drawer takes that element, as in
   vanilla and Angular. Core exports `restoreFocusAfterClose`.
+- DatePicker in Angular submits the date that was typed last, also when Enter follows
+  before Angular has rendered, as from a barcode scanner. The form used to send the
+  earlier date or none.
 - Menu (React and Vue): the trigger takes focus before the action runs, as in
   vanilla and Angular. A dialog that the action opens returns focus to the
   trigger, and an action that moves focus to a field now keeps it there. Space

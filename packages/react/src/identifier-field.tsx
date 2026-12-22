@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { formatIdentifier, getIdentifierInputMode, getIdentifierViolation, hasText, normalizeIdentifier, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core';
 import type { IdentifierFormat } from '@hawiyah/core';
 import type { TextFieldProps } from './forms.js';
-import { useFormReset } from './expanded-shared.js';
+import { useFieldFocus, useFormReset } from './expanded-shared.js';
 import { assignRef, ControlField, cx, InputControl, text, useControllable, useFieldControl } from './shared.js';
 import type { FieldName } from './shared.js';
 
@@ -22,7 +22,7 @@ interface IdentifierFieldBaseProps extends Omit<TextFieldProps, FixedAttributes 
 export type IdentifierFieldProps = IdentifierFieldBaseProps & FieldName;
 
 /** An identity, registration or account number of a known format. */
-export function IdentifierField({ value, defaultValue = '', onValueChange, format, invalidMessage, label, hint, error, name, ref, className, onFocus, onBlur, onInvalid, onCompositionStart, onCompositionEnd, ...props }: IdentifierFieldProps) {
+export function IdentifierField({ value, defaultValue = '', onValueChange, format, invalidMessage, label, hint, error, name, ref, className, onInvalid, onCompositionStart, onCompositionEnd, ...props }: IdentifierFieldProps) {
   const input = useRef<HTMLInputElement | null>(null); const field = useFieldControl(props, input); const composing = useRef(false);
   const caption = hasText(label) ? label : hasText(props['aria-label']) || hasText(field['aria-labelledby']) ? undefined : text('IdentifierField', 'label', label);
   const message = text('IdentifierField', 'invalidMessage', invalidMessage);
@@ -44,6 +44,10 @@ export function IdentifierField({ value, defaultValue = '', onValueChange, forma
     if (next !== current) hold(next);
     if (!getIdentifierViolation(next, format)) commit(false);
   };
+  useFieldFocus(input, {
+    enter: () => { if (props.readOnly) return; if (!composing.current) rewriteInputText(input.current!, normalize); setEditing(true); },
+    leave: () => { setEditing(false); if (!props.readOnly) commit(violation !== ''); },
+  });
   useFormReset(input, () => { if (initial !== current) hold(initial); setDraft(undefined); commit(false); setFailed(false); });
   // The reader did not commit a value that the application gives.
   useLayoutEffect(() => { if (typed.current !== current) { typed.current = current; commit(false); } }, [current]);
@@ -53,8 +57,6 @@ export function IdentifierField({ value, defaultValue = '', onValueChange, forma
     <InputControl {...props} ref={node => { input.current = node; assignRef(ref, node); }} className={cx('hw-identifier-field', className)} type="text" dir="ltr" inputMode={mode} spellCheck={false} autoCapitalize={mode === 'text' ? 'characters' : 'off'}
       name={grouped ? undefined : name} value={shown} aria-invalid={props['aria-invalid'] ?? (reported || failed ? true : undefined)}
       onChange={event => type(event.currentTarget)} onInvalid={event => { onInvalid?.(event); setFailed(true); }}
-      onFocus={event => { onFocus?.(event); if (!props.readOnly) { rewriteInputText(event.currentTarget, normalize); setEditing(true); } }}
-      onBlur={event => { onBlur?.(event); setEditing(false); if (!props.readOnly) commit(violation !== ''); }}
       onCompositionStart={event => { onCompositionStart?.(event); composing.current = true; }} onCompositionEnd={event => { onCompositionEnd?.(event); composing.current = false; type(event.currentTarget); }} />
     {grouped && name && <input type="hidden" name={name} form={props.form} disabled={props.disabled} value={current} />}
   </ControlField>;

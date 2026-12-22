@@ -6,11 +6,11 @@ export function rewriteInputText(input: HTMLInputElement, normalize: (text: stri
   const next = normalize(text);
   if (next === text) return next;
   // A form fills an input that has no focus too, and Safari moves the focus to an input whose selection is set.
-  const { selectionStart: start, selectionEnd: end } = input;
+  const { selectionStart: start, selectionEnd: end, selectionDirection: direction } = input;
   const focused = (input.getRootNode() as Document | ShadowRoot).activeElement === input;
   input.value = next;
   if (focused && start !== null && end !== null) {
-    input.setSelectionRange(normalize(text.slice(0, start)).length, normalize(text.slice(0, end)).length);
+    input.setSelectionRange(normalize(text.slice(0, start)).length, normalize(text.slice(0, end)).length, direction ?? undefined);
   }
   return next;
 }

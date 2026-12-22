@@ -33,3 +33,12 @@ it('renders malformed external values as invalid drafts without passing them to 
   expect(input.value).toBe('not-a-date'); expect(input.checkValidity()).toBe(false);
   expect((fixture.nativeElement.querySelector('input[type=hidden]') as HTMLInputElement).value).toBe('');
 });
+
+it('[date-enter] submits the last digit when Enter follows before the next rendering, as from a barcode scanner', () => {
+  const fixture = TestBed.createComponent(HwDatePickerComponent); supplyText(fixture, text.datePicker); const form = document.createElement('form'); document.body.append(form); form.append(fixture.nativeElement);
+  fixture.componentRef.setInput('name', 'date'); fixture.detectChanges(); const input = form.querySelector<HTMLInputElement>('input[type=text]')!; input.focus();
+  // An unfinished text keeps the last complete date; the input is invalid meanwhile, so nothing is sent.
+  for (const [typed, submitted, valid] of [['2026-10-1', '', false], ['2026-10-15', '2026-10-15', true], ['2026-10-1', '2026-10-15', false], ['', '', true]] as const) {
+    input.value = typed; input.dispatchEvent(new Event('input', { bubbles: true })); expect(new FormData(form).get('date')).toBe(submitted); expect(form.checkValidity()).toBe(valid);
+  }
+});

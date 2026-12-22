@@ -362,3 +362,5 @@ export { rewriteInputText } from './input-text.js';
 export { setCheckboxGroupValidity } from './checkbox-group.js';
 export { getErrorTarget, getErrorSummaryEntries, focusErrorTarget, cancelMissingErrorLink } from './error-summary.js';
 export type { ErrorSummaryItem } from './error-summary.js';
+export { bindGroupLabel, observeFieldFocus } from './field-focus.js';
+export type { FieldFocusHandlers, FieldFocusObserver } from './field-focus.js';

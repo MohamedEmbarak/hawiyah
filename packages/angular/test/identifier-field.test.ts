@@ -7,6 +7,7 @@ import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { HwIdentifierFieldComponent } from '@hawiyah/angular';
 import { account, accountMarkup, fieldMarkup } from '../../core/test/fixtures/field-markup';
+import { leaveWindow, press, release } from '../../core/test/fixtures/press';
 import { page } from './fixtures/page';
 import { missingTextWarnings } from './fixtures/texts';
 
@@ -29,6 +30,7 @@ const type = (view: View, text: string, caret?: number) => { input().focus(); wr
 const leave = (view: View) => { input().blur(); view.fixture.detectChanges(); };
 const submitted = (form: HTMLFormElement) => new FormData(form).getAll('iban');
 const message = () => document.querySelector('.hw-error');
+const settle = async (view: View) => { await Promise.resolve(); view.fixture.detectChanges(); };
 
 describe('hw-identifier-field', () => {
   it('[if-markup] renders the documented markup', () => {
@@ -52,12 +54,28 @@ describe('hw-identifier-field', () => {
     expect(input().value).toBe(iban); expect(view.changed.mock.calls).toEqual([[iban]]); expect(submitted(view.form)).toEqual([iban]); expect(input().validity.valid).toBe(true);
   });
 
-  it('[if-groups] shows groups while idle and the plain value while editing, with the caret on the same character', () => {
+  it('[if-groups] shows groups while idle and the plain value while editing, with the caret on the same character', async () => {
     const view = setup(`format="iban" value="${iban}"`); expect(input().value).toBe(grouped);
-    input().setSelectionRange(7, 7); input().focus(); view.fixture.detectChanges(); expect(input().value).toBe(iban); expect(input().selectionStart).toBe(6);
+    input().setSelectionRange(7, 7); input().focus(); await settle(view); expect(input().value).toBe(iban); expect(input().selectionStart).toBe(6);
     type(view, `${iban.slice(0, 6)} 9${iban.slice(6)}`, 8); expect([input().value, input().selectionStart]).toEqual([`${iban.slice(0, 6)}9${iban.slice(6)}`, 7]);
     type(view, iban); leave(view); expect(input().value).toBe(grouped); expect(view.changed).toHaveBeenLastCalledWith(iban);
     write(iban); view.fixture.detectChanges(); expect(input().value).toBe(grouped);
+  });
+
+  it('[if-select] keeps the characters that a script selects with the focus', async () => {
+    const view = setup(`format="iban" value="${iban}"`);
+    input().focus(); input().setSelectionRange(5, 9); await settle(view); expect([input().value, input().selectionStart, input().selectionEnd]).toEqual([iban, 4, 8]);
+  });
+
+  it('[if-press] changes its text and shows its message only when a press is over', async () => {
+    const view = page(`<hw-identifier-field ${texted} format="iban" value="${iban}" /><button>التالي</button>`), next = view.root.querySelector('button')!;
+    press(input()); await settle(view); expect(input().value).toBe(grouped); input().setSelectionRange(12, 12); await release(input()); view.fixture.detectChanges(); expect([input().value, input().selectionStart]).toEqual([iban, 10]);
+    type(view, 'SA03'); press(next); view.fixture.detectChanges(); expect(message()).toBeNull(); await release(next); view.fixture.detectChanges(); expect(message()!.textContent).toBe(account.invalidMessage);
+  });
+
+  it('[if-window] reports nothing and keeps the plain text when another window takes the focus', async () => {
+    const view = setup(); type(view, 'SA038'); await settle(view); const focused = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    leaveWindow(input()); view.fixture.detectChanges(); expect([input().value, message()]).toEqual(['SA038', null]); focused.mockRestore(); leave(view); expect(message()).not.toBeNull();
   });
 
   it('[if-excess] keeps characters that do not belong, and those too many', () => {
@@ -92,6 +110,10 @@ describe('hw-identifier-field', () => {
     type(view, 'SA0'); expect(message()!.textContent).toBe(account.invalidMessage); expect(check()).toBe(false); expect(input().validationMessage).toBe(account.invalidMessage);
     type(view, iban); expect(check()).toBe(true); expect(input().hasAttribute('aria-invalid')).toBe(false); expect(message()).toBeNull();
     type(view, ''); check(); expect(input().getAttribute('aria-invalid')).toBe('true'); view.form.reset(); await Promise.resolve(); await Promise.resolve(); view.fixture.detectChanges(); expect(input().hasAttribute('aria-invalid')).toBe(false); expect(input().validity.valueMissing).toBe(true);
+  });
+
+  it('[if-enter] submits the last character when Enter follows before the next rendering', () => {
+    const view = setup('format="iban" name="iban"'); type(view, iban.slice(0, -1)); write(iban); expect(submitted(view.form)).toEqual([iban]);
   });
 
   it('[if-refill] clears a failed submission when a complete value arrives at once, pasted or from the application', () => {

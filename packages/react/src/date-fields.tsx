@@ -1,9 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef } from 'react';
-import { DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, parseDateFields, rewriteInputText, splitDateMessage } from '@hawiyah/core';
+import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, parseDateFields, rewriteInputText, splitDateMessage } from '@hawiyah/core';
 import type { CalendarSystem, DateFieldPart, DateFieldsDraft, DateFieldsViolation } from '@hawiyah/core';
-import { useFormReset } from './expanded-shared.js';
-import { cx, descriptionIds, requiredMarker, text, useControllable, useFieldControl, useFieldId, useFieldValueRef } from './shared.js';
+import { useFieldFocus, useFormReset } from './expanded-shared.js';
+import { assignRef, cx, descriptionIds, requiredMarker, text, useControllable, useFieldControl, useFieldId, useFieldValueRef } from './shared.js';
 import type { FieldDecoration, FieldName } from './shared.js';
 
 interface DateFieldsBaseProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'defaultValue' | 'onChange'>, Omit<FieldDecoration, 'label'> {
@@ -29,11 +29,12 @@ export type DateFieldsProps = DateFieldsBaseProps & FieldName
 
 function PartInput(props: ComponentPropsWithRef<'input'>) {
   const ref = useFieldValueRef(props.ref);
+  // No maxlength: the browser would cut a pasted ' 15' before the space is removed.
   return <input {...props} ref={ref} className="hw-input" type="text" inputMode="numeric" />;
 }
 
 /** A known date, such as a birth date, typed as day, month and year. */
-export function DateFields({ value, defaultValue = '', onValueChange, label, labelHidden = false, dayLabel, monthLabel, yearLabel, calendar = 'gregory', min, max, name, form, required, readOnly, autoComplete, requiredMessage, incompleteMessage, invalidMessage, unsupportedMessage, hint, error, className, onBlur, ...props }: DateFieldsProps) {
+export function DateFields({ value, defaultValue = '', onValueChange, label, labelHidden = false, dayLabel, monthLabel, yearLabel, calendar = 'gregory', min, max, name, form, required, readOnly, autoComplete, requiredMessage, incompleteMessage, invalidMessage, unsupportedMessage, hint, error, ref, className, ...props }: DateFieldsProps) {
   const field = useFieldControl({ ...props, required }); const generated = `hw-date-fields-${useId()}`; const outer = useFieldId(); const id = props.id ?? outer ?? generated;
   // {id}-hint and {id}-error can be those of the surrounding Field.
   const decoration = outer === undefined ? id : generated;
@@ -45,7 +46,7 @@ export function DateFields({ value, defaultValue = '', onValueChange, label, lab
     incomplete: text('DateFields', 'incompleteMessage', incompleteMessage), invalid: text('DateFields', 'invalidMessage', invalidMessage),
     unsupported: calendar === 'islamic-umalqura' ? text('DateFields', 'unsupportedMessage', unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined,
   };
-  const inputs = useRef<Record<DateFieldPart, HTMLInputElement | null>>({ day: null, month: null, year: null }); const day = useRef<HTMLInputElement | null>(null);
+  const group = useRef<HTMLFieldSetElement | null>(null); const inputs = useRef<Record<DateFieldPart, HTMLInputElement | null>>({ day: null, month: null, year: null }); const day = useRef<HTMLInputElement | null>(null);
   const composing = useRef(false);
   const [held, hold] = useControllable(value, defaultValue, onValueChange);
   const [draft, setDraft] = useState<DateFieldsDraft>();
@@ -65,6 +66,8 @@ export function DateFields({ value, defaultValue = '', onValueChange, label, lab
     write(parts, next.value);
     if (next.violation !== committed) commit('');
   };
+  useFieldFocus(group, { leave: () => { if (!readOnly) commit(state.violation === 'empty' ? '' : state.violation); } });
+  useEffect(() => { const label = bindGroupLabel(group.current!, () => day.current?.focus()); return () => label.destroy(); }, []);
   useFormReset(day, () => { setDraft(undefined); hold(defaultValue); commit(''); setFailed(false); });
   // Another value of the application ends the draft, so that its texts do not return with a later value. The reader did not commit that value.
   useLayoutEffect(() => { if (draft?.value !== held) { setDraft(undefined); commit(''); } }, [held]);
@@ -72,15 +75,14 @@ export function DateFields({ value, defaultValue = '', onValueChange, label, lab
   useEffect(() => { if (draft && state.parts === draft.parts && state.value !== held) write(draft.parts, state.value); }, [calendar, min, max]);
   useEffect(() => { for (const part of DATE_FIELD_PARTS) inputs.current[part]?.setCustomValidity(state.part === part ? message ?? ' ' : ''); }, [state.part, message]);
   useEffect(() => { if (failed && DATE_FIELD_PARTS.every(part => inputs.current[part]?.validity.valid)) setFailed(false); });
-  return <fieldset {...props} id={id} className={cx('hw-field hw-date-fields', className)}
+  return <fieldset {...props} ref={node => { group.current = node; assignRef(ref, node); }} id={id} className={cx('hw-field hw-date-fields', className)}
     aria-labelledby={props['aria-labelledby'] ?? (legend !== undefined ? undefined : field['aria-labelledby'])}
     aria-describedby={descriptionIds(field['aria-describedby'], hint ? `${decoration}-hint` : undefined, shownError ? `${decoration}-error` : undefined)}
-    aria-invalid={field['aria-invalid'] ?? (error ? true : undefined)}
-    onBlur={event => { onBlur?.(event); if (!readOnly && !event.currentTarget.contains(event.relatedTarget)) commit(state.violation === 'empty' ? '' : state.violation); }}>
+    aria-invalid={field['aria-invalid'] ?? (error ? true : undefined)}>
     {legend !== undefined && <legend className={labelHidden ? 'hw-label hw-sr-only' : 'hw-label'}>{legend}{needed && requiredMarker}</legend>}
     <div className="hw-date-fields-inputs">{DATE_FIELD_PARTS.map(part => <label key={part} className="hw-date-fields-part" data-part={part}>
       {labels[part] !== undefined && <span className="hw-label">{labels[part]}</span>}
-      <PartInput ref={node => { inputs.current[part] = node; if (part === 'day') day.current = node; }} id={`${id}-${part}`} form={form} maxLength={part === 'year' ? 4 : 2} readOnly={readOnly} autoComplete={getDateFieldAutocomplete(autoComplete, part, calendar)}
+      <PartInput ref={node => { inputs.current[part] = node; if (part === 'day') day.current = node; }} id={`${id}-${part}`} form={form} readOnly={readOnly} autoComplete={getDateFieldAutocomplete(autoComplete, part, calendar)}
         aria-required={needed || undefined} aria-invalid={reported && state.part === part ? true : undefined} value={state.parts[part]}
         onChange={event => type(part, event.currentTarget)} onInvalid={() => setFailed(true)}
         onCompositionStart={() => { composing.current = true; }} onCompositionEnd={event => { composing.current = false; type(part, event.currentTarget); }} />

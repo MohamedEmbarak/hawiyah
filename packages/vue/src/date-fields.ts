@@ -1,8 +1,8 @@
 import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, watch, watchEffect } from 'vue';
 import type { PropType } from 'vue';
-import { DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, normalizeDateFieldText, observeFieldValue, parseDateFields, rewriteInputText, splitDateMessage } from '@hawiyah/core';
+import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, normalizeDateFieldText, observeFieldValue, parseDateFields, rewriteInputText, splitDateMessage } from '@hawiyah/core';
 import type { CalendarSystem, DateFieldPart, DateFieldParts, DateFieldsDraft, DateFieldsViolation } from '@hawiyah/core';
-import { decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFormReset, useValue } from './shared.js';
+import { decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
 
 /** A known date, such as a birth date, typed as day, month and year. Attributes reach the fieldset. */
 export const DateFields = defineComponent({
@@ -86,14 +86,20 @@ export const DateFields = defineComponent({
       inputs.forEach((target, index) => target?.setCustomValidity(state.value.part === DATE_FIELD_PARTS[index] ? message.value ?? ' ' : ''));
       if (failed.value && inputs.every(target => target?.validity.valid)) failed.value = false;
     }, { flush: 'post' });
+    useFieldFocus(element, { leave: () => { if (!props.readonly) committed.value = state.value.violation === 'empty' ? '' : state.value.violation; } });
     useFormReset(element, () => { draft.value = undefined; committed.value = ''; failed.value = false; model.set(props.defaultValue); }, () => {
       for (const part of DATE_FIELD_PARTS) { const target = input(part); if (target) target.value = state.value.parts[part]; }
     });
+    const focus = () => input('day')?.focus();
     let presence: ReturnType<typeof observeFieldValue>[] = [];
-    onMounted(() => { presence = DATE_FIELD_PARTS.flatMap(part => { const target = input(part); return target ? [observeFieldValue(target)] : []; }); });
+    let label: ReturnType<typeof bindGroupLabel> | undefined;
+    onMounted(() => {
+      presence = DATE_FIELD_PARTS.flatMap(part => { const target = input(part); return target ? [observeFieldValue(target)] : []; });
+      if (element.value) label = bindGroupLabel(element.value, focus);
+    });
     onUpdated(() => presence.forEach(observer => observer.refresh()));
-    onBeforeUnmount(() => presence.forEach(observer => observer.destroy()));
-    expose({ element, focus: () => input('day')?.focus() });
+    onBeforeUnmount(() => { presence.forEach(observer => observer.destroy()); label?.destroy(); });
+    expose({ element, focus });
     return () => {
       const { 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, 'aria-invalid': invalid } = field.controlAttrs.value;
       const named = optionalText(attrs['aria-label']) || optionalText(attrs['aria-labelledby']) || (!props.label && labelledBy);
@@ -105,15 +111,13 @@ export const DateFields = defineComponent({
         ref: element, id: id.value, class: 'hw-field hw-date-fields', disabled: props.disabled,
         'aria-labelledby': attrs['aria-labelledby'] ?? (props.label ? undefined : labelledBy),
         'aria-describedby': joinIds(describedBy, shown && errorId), 'aria-invalid': invalid,
-        onFocusout: (event: FocusEvent) => {
-          if (!props.readonly && !element.value?.contains(event.relatedTarget as Node | null)) committed.value = state.value.violation === 'empty' ? '' : state.value.violation;
-        },
       }), [
         legend && h('legend', { class: props.labelHidden ? 'hw-label hw-sr-only' : 'hw-label' }, [legend, needed.value && requiredMarker()]),
         h('div', { class: 'hw-date-fields-inputs' }, DATE_FIELD_PARTS.map(part => h('label', { key: part, class: 'hw-date-fields-part', 'data-part': part }, [
           labels[part] && h('span', { class: 'hw-label' }, labels[part]),
           h('input', {
-            id: `${id.value}-${part}`, class: 'hw-input', type: 'text', inputmode: 'numeric', maxlength: part === 'year' ? 4 : 2,
+            // No maxlength: the browser would cut a pasted ' 15' before the space is removed.
+            id: `${id.value}-${part}`, class: 'hw-input', type: 'text', inputmode: 'numeric',
             form: props.form, readonly: props.readonly, autocomplete: getDateFieldAutocomplete(props.autocomplete, part, props.calendar),
             'aria-required': needed.value || undefined, 'aria-invalid': reported.value && state.value.part === part ? true : undefined,
             value: state.value.parts[part],

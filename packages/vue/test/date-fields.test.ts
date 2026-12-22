@@ -3,6 +3,7 @@ import { renderToString } from '@vue/server-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetTextWarnings } from '@hawiyah/core';
 import { birthDate, birthDateMarkup, fieldMarkup } from '../../core/test/fixtures/field-markup.js';
+import { leaveWindow, press, release } from '../../core/test/fixtures/press.js';
 import { DateFields, Field } from '../src/index.js';
 
 const apps: App[] = [];
@@ -83,6 +84,22 @@ describe('DateFields', () => {
     // The same mistake made again is reported when focus leaves again, not while it is typed.
     await type('day', '31'); await leave(); expect(message()).not.toBeNull(); await type('day', '28'); await type('day', '31'); expect(message()).toBeNull(); expect(invalidParts()).toEqual([]);
     for (const part of ['day', 'month', 'year']) write(input(part), ''); await nextTick(); await leave(); expect(message()).toBeNull();
+  });
+
+  it('[df-press] keeps its message back until a press outside is over, and for a press on the label of another input', async () => {
+    const { host } = await mount(() => [h(DateFields, birthDate), h('button', 'التالي')]); const next = host.querySelector('button')!, label = input('month').labels![0]!;
+    await type('day', '31'); press(label); expect(document.activeElement).toBe(document.body); await release(label, input('month')); expect(message()).toBeNull();
+    press(next); await nextTick(); expect(message()).toBeNull(); await release(next); expect(message()!.textContent).toBe(birthDate.incompleteMessage); expect(invalidParts()).toEqual(['month']);
+  });
+
+  it('[df-window] reports nothing when another window takes the focus', async () => {
+    await mount(() => h(DateFields, birthDate)); await type('day', '31'); const focused = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    leaveWindow(input('day')); await nextTick(); expect(message()).toBeNull(); focused.mockRestore(); await leave(); expect(message()).not.toBeNull();
+  });
+
+  it('[df-label] a click on the label of a surrounding Field moves focus to the first input', async () => {
+    const { label: _label, ...unnamed } = birthDate; await mount(() => h(Field, { label: 'تاريخ الانتهاء' }, () => h(DateFields, unnamed)));
+    document.querySelector('label')!.click(); expect(document.activeElement).toBe(input('day'));
   });
 
   it('[df-range] reports a date outside min and max with invalidMessage and never submits it', async () => {

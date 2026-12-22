@@ -351,6 +351,35 @@ new file that arrives failed. The first call, a removal and progress announce no
 the same array comes back while nothing is new. `FileUploadItem` is the shape of one
 file: `{id, name, size?, href?, status, progress?, message?, removable?}`.
 
+## Focus of a typed field
+
+`observeFieldFocus(field: HTMLElement, { enter?, leave? })` returns `{ destroy() }`.
+It tells a field, or a group of inputs, that focus came or went, at a moment
+when the field can change its text or its height.
+
+- `enter` is called once the browser has placed the caret or the selection, in
+  the next microtask: a script or a password manager that focuses an input and
+  selects its text keeps that selection. A field that holds the focus already
+  when the observer starts gets the call too.
+- `leave` is called at once when the keyboard or a script moves focus away, and
+  not for a move from one input of the group to another.
+- During a press both wait until its click has been sent. A press moves focus
+  when it starts and places the caret and clicks when it ends: a text rewritten
+  in between gets the caret at another character, and a message that appears in
+  between moves a button away from the pointer that presses it.
+- There is no call when the click brings focus back, as the label of another
+  input of the group does, or when another window takes the focus while the
+  input stays the active element of its document.
+- A press whose `mouseup` does not reach the page, as after a drag or on the
+  open list of a `select`, ends with `dragend`, `contextmenu`, a pointer that
+  moves without a button, or a key.
+
+`bindGroupLabel(group: HTMLElement, focus: () => void)` returns `{ destroy() }`.
+It calls `focus` for a click on a `label` whose `for` is the id of `group`: a
+browser passes such a click on to an input, but not to a `fieldset`. A prevented
+click, and a link or a control inside the label, are left alone. DateFields moves
+focus to the day this way when a Field names it.
+
 ## Type-ahead
 
 `createTypeahead({timeout = 500}?)` returns `{ next(key, labels, current,
