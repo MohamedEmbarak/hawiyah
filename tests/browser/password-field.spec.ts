@@ -29,8 +29,9 @@ for (const locale of ['ar', 'en'] as const) {
       expect(toggleBox.x + toggleBox.width).toBeLessThanOrEqual(inputBox.x + inputBox.width + 1);
       expect(toggleBox.y).toBeGreaterThanOrEqual(inputBox.y);
       expect(toggleBox.y + toggleBox.height).toBeLessThanOrEqual(inputBox.y + inputBox.height + 1);
-      expect(iconBox.width).toBe(24);
-      expect(iconBox.height).toBe(24);
+      // The size of every icon at the end of a field.
+      expect(iconBox.width).toBe(20);
+      expect(iconBox.height).toBe(20);
       expect(toggleBox.width).toBeGreaterThanOrEqual(24);
       expect(toggleBox.height).toBeGreaterThanOrEqual(24);
       expect(locale === 'ar' ? toggleBox.x < inputBox.x + inputBox.width / 2 : toggleBox.x > inputBox.x + inputBox.width / 2).toBe(true);

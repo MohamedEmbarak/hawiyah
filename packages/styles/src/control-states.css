@@ -25,6 +25,15 @@
   background: transparent; color: var(--hw-color-on-disabled); cursor: not-allowed;
 }
 
+/* The step buttons of a number field are joined with it: each ring stays inside its own part, and the three parts have
+   one edge, also in a read-only field and in an error. */
+.hw-number-field-control > :is(.hw-input, .hw-button):focus-visible { outline-offset: calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
+.hw-number-field-control:has(> .hw-input[readonly]:not(:disabled)) > .hw-button { --hw-button-disabled-border: var(--hw-color-border-strong); }
+.hw-number-field-control:has(> .hw-input[aria-invalid='true']:not(:disabled)) > .hw-button { --hw-button-border: var(--hw-color-danger); --hw-button-disabled-border: var(--hw-color-danger); }
+@supports selector(:user-invalid) {
+  .hw-number-field-control:has(> .hw-input:user-invalid) > .hw-button { --hw-button-border: var(--hw-color-danger); --hw-button-disabled-border: var(--hw-color-danger); }
+}
+
 /* The name of a chosen file is drawn by the browser. Its button follows the height of the field, so a file field is as
    high as its neighbours. */
 .hw-input[type='file'] {
@@ -34,6 +43,16 @@
 }
 .hw-input[type='file']::file-selector-button { box-sizing: border-box; block-size: var(--_hw-file-button); padding-block: 0; }
 .hw-input[type='file']:disabled::file-selector-button { background: transparent; color: inherit; cursor: inherit; }
+/* A file field knows no readonly attribute: a read-only one is locked with aria-disabled and keeps its place in the tab order. */
+.hw-input[type='file'][aria-disabled='true']:not(:disabled) { background-color: var(--hw-color-surface-hover); background-size: 0% 2px; cursor: default; }
+.hw-input[type='file'][aria-disabled='true']:not(:disabled, [aria-invalid='true']) { border-color: var(--hw-color-border-strong); }
+.hw-input[type='file'][aria-disabled='true']:not(:disabled)::file-selector-button { background: transparent; color: inherit; cursor: inherit; }
+/* The upload area has a file button with a frame and colours of its own: the field keeps the height of the others and
+   the one look of what is unavailable, and so does the frame of the area. */
+.hw-upload .hw-input[type='file'] { --_hw-file-button: max(1.5em, var(--hw-control-height-sm)); }
+.hw-upload input[type='file']:disabled { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+.hw-upload input[type='file']:disabled::file-selector-button { border-color: var(--hw-color-border); background: transparent; color: inherit; cursor: inherit; }
+:is(.hw-upload, .hw-file-dropzone):has(input[type='file']:disabled) { border-color: var(--hw-color-border); }
 /* A native date or time field is 2px higher than the others in Chromium without this. */
 .hw-input::-webkit-datetime-edit-fields-wrapper { padding-block: 0; }
 /* WebKit pads a select that it draws itself, as in a theme without a chevron. Such a select has no padding of its own
@@ -78,6 +97,7 @@ select.hw-select:is(:autofill, :-webkit-autofill) { --_hw-autofill-fill: transpa
 @media (forced-colors: active) {
   /* Red cannot show an error here, so the edge of every invalid control is dashed, as the edge of a text field is. */
   .hw-input-group:has(> [aria-invalid='true']) > .hw-input-addon,
+  .hw-number-field-control:has(> [aria-invalid='true']) > .hw-button,
   .hw-toggle-group[aria-invalid='true'] > :is(button, label),
   .hw-multi-select[aria-invalid='true'],
   .hw-tag-input:has([aria-invalid='true']),
@@ -89,8 +109,8 @@ select.hw-select:is(:autofill, :-webkit-autofill) { --_hw-autofill-fill: transpa
   :is(.hw-radio-group, .hw-checkbox-group, .hw-range-slider)[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):focus-visible { outline: var(--hw-focus-width) dashed Highlight; }
   :is(.hw-date-picker-control, .hw-password-control, .hw-search-control) > :is(.hw-date-picker-trigger, .hw-password-toggle[data-toggle-variant='icon'], .hw-search-clear):focus-visible { outline-color: Highlight; }
   .hw-input[type='file']::file-selector-button { border: 1px solid ButtonText; }
-  .hw-input[type='file']:disabled::file-selector-button { border-color: GrayText; }
-  .hw-multi-select:disabled { border-color: GrayText; }
+  :is(.hw-input, .hw-upload input)[type='file']:disabled::file-selector-button { border-color: GrayText; }
+  .hw-multi-select:disabled, :is(.hw-upload, .hw-file-dropzone):has(input[type='file']:disabled) { border-color: GrayText; }
   .hw-multi-select-options > label:has(input:disabled) { color: GrayText; }
   .hw-tag-input:has(> input:disabled) .hw-chip { --hw-tone: GrayText; }
   .hw-tag-input:has(input:disabled), .hw-pin-input:has(input:disabled) > .hw-pin-slots > span { border-color: GrayText; color: GrayText; }
