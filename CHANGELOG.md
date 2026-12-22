@@ -242,6 +242,8 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
   `.hw-dialog-body` that directly follows the drawer header now opens with
   `--hw-space-6`, the space the header leaves above its rule, on every side.
   Plain dialogs and the Navigation Drawer keep their spacing.
+- The mark of a required field stays on the line of the last word of its label. In
+  a narrow column, or with enlarged text, it could stand alone on the next line.
 - SiteVerification takes up to two secondary elements beside the stamp, such
   as a share link or a link to accessibility tools (Platforms Code checklist
   row 46): the React `actions` prop, the Vue `actions` slot, Angular content
@@ -301,6 +303,20 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
   already folded and are now stated and tested. Only Arabic letters changed: a
   test compares every other Basic Multilingual Plane character with the
   previous folding.
+
+### Known defects
+
+- DateFields renders different attributes in each adapter: the vanilla markup
+  carries the `data-hw-*` attributes that `createDateFields` reads, and React
+  and Vue write a `value` attribute on the three inputs, also an empty one,
+  where vanilla and Angular set the property only. The accessibility tree and
+  the appearance are the same.
+- IdentifierField renders different attributes in each adapter: the vanilla
+  markup carries the `data-hw-*` attributes that `createIdentifierField`
+  reads, React, Vue and Angular write `aria-labelledby` on the input where the
+  vanilla markup names it with `for`, and React and Vue write a `value`
+  attribute, also an empty one, where Angular sets the property only. The
+  accessibility tree and the appearance are the same.
 
 ## 0.3.0 — 2026-11-18
 

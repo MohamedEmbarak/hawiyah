@@ -25,6 +25,8 @@
 .hw-date-fields-part[data-part='year'] { --_hw-part-size: var(--hw-date-fields-year-size, 7rem); }
 .hw-date-fields-part > .hw-label { font-weight: var(--hw-weight-regular); overflow-wrap: anywhere; }
 .hw-date-fields-part > .hw-input { direction: ltr; font-variant-numeric: tabular-nums; text-align: center; }
+/* A date inside the message of the component stays in one piece: a browser breaks a line behind a hyphen. */
+.hw-date-fields [role='alert'] > bdi { white-space: nowrap; }
 /* An input of an incomplete or wrong date is not valid by itself, so its line stays neutral until the date is one. */
 .hw-date-fields:invalid .hw-input:where(:valid) { background-image: linear-gradient(var(--hw-color-field-active), var(--hw-color-field-active)); }
 .hw-date-fields[aria-invalid='true'] .hw-input:where(:not(:disabled)) {
