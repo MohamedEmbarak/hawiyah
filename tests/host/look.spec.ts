@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { looks, openLook, ratio, rings, tokens, wear } from './look';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { looks, openLook, paintedEdge, ratio, rings, tokens, wear } from './look';
 import { ADAPTERS, computed, openCase, section, type Adapter } from './support';
 
 const modes = ['light', 'dark'] as const, themes = ['dga', 'hawiyah', 'custom'] as const, languages = ['en', 'ar'] as const;
@@ -265,6 +265,22 @@ test.describe('LOOK-03 choices and groups', () => {
         expect(found.heights.length, where).toBe(1);
         if (boxed) expect(Math.abs(found.box! - (found.group - found.label - 8)), where).toBeLessThanOrEqual(1.5); else expect(found.box, where).toBeNull();
       }
+    }
+  });
+  for (const lang of languages) test(`LOOK-03 a line stands between two segments, and none where a row begins (${lang})`, async ({ page }) => {
+    await openLook(page, 'LOOK-03', { lang });
+    const { border } = await tokens(page, 'border'), channels = (color: string) => color.match(/\d+/g)!.map(Number);
+    const lined = async (segment: Locator) => (await paintedEdge(page, segment)).some((color) => channels(color).every((value, index) => Math.abs(value - channels(border!)[index]!) <= 3));
+    for (const adapter of ADAPTERS) for (const name of ['segments rest', 'several rest']) {
+      const group = at(page, adapter, name, 'fieldset'), segments = group.locator('> :is(label, button)'), third = segments.nth(2);
+      // The chosen segment has no line beside it, so the first one is the only one chosen.
+      await segments.nth(name.startsWith('several') ? 1 : 0).click(); await page.mouse.move(0, 0);
+      expect(await lined(third), `${adapter} ${name} in a row`).toBe(true);
+      await group.evaluate((node) => { node.closest<HTMLElement>('[data-look]')!.style.inlineSize = '11rem'; });
+      const [second, below] = [await segments.nth(1).boundingBox(), await third.boundingBox()]; expect(below!.y, `${adapter} ${name}`).toBeGreaterThanOrEqual(second!.y + second!.height);
+      expect(await lined(third), `${adapter} ${name} at the start of a row`).toBe(false);
+      await group.locator('legend').evaluate((legend) => legend.classList.add('hw-sr-only'));
+      expect(await lined(third), `${adapter} ${name} without a visible label`).toBe(false);
     }
   });
   for (const mode of modes) test(`LOOK-03 the ring of a choice lies outside, the ring of a segment inside its edge (${mode})`, async ({ page }) => {

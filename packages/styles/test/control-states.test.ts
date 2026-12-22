@@ -54,6 +54,12 @@ describe.each(palettes.map(look => [look.name, look] as const))('%s', (_, look) 
       expect(look.ratio(look.style(label!, 'color'), fill), html).toBeGreaterThanOrEqual(4.5); expect(look.distance(fill), html).toBeGreaterThanOrEqual(seen);
     }
   });
+  it('[pagination-off] an unavailable pagination marks the current page as quietly as its number', () => {
+    const [page, gap] = show('<nav class="hw-pagination"><button class="hw-button hw-pagination-item" data-variant="ghost" aria-current="page" disabled>3</button><span class="hw-pagination-ellipsis">…</span></nav>', 'button', 'span');
+    expect([look.style(page!, 'color'), look.style(page!, 'background-color', '::after'), look.style(gap!, 'color')]).toEqual([1, 2, 3].map(() => color('on-disabled')));
+    // The mark is a line in one theme and an edge in the other.
+    expect(look.style(page!, 'border-color')).toBe(look.name.startsWith('dga') ? 'transparent' : color('border'));
+  });
   it('[button-icon] an icon beside a label is 20px, 16px in a small button', () => {
     const icon = (size: string) => look.style(show(`<button class="hw-button" ${size}><span class="hw-icon"></span>Send</button>`, '.hw-icon')[0]!, 'inline-size');
     expect([icon(''), icon('data-size="lg"'), icon('data-size="sm"')]).toEqual(['1.25rem', '1.25rem', '1rem']);
@@ -98,10 +104,34 @@ describe.each(palettes.map(look => [look.name, look] as const))('%s', (_, look) 
       for (const more of ['', ' readonly']) { const [control] = show(`${element}${variant}${more}>`, 'input, textarea'); expect(look.ratio(look.style(control!, 'color', '::placeholder'), look.style(control!, 'background-color')), `${at}${more} placeholder`).toBeGreaterThanOrEqual(4.5); }
     }
   });
+  it('[file-off] an unavailable file field is quiet in the upload area and in the drop zone too, frame and button included', () => {
+    for (const area of ['hw-upload', 'hw-file-dropzone']) for (const name of ['class="hw-input"', '']) {
+      const [zone, field] = show(`<div class="${area}"><input ${name} type="file" disabled></div>`, 'div', 'input'), at = `${area} ${name}`;
+      expect(look.style(zone!, 'border-color'), at).toBe(color('border'));
+      if (name) expect([look.style(field!, 'color'), look.style(field!, 'border-color'), look.style(field!, 'color', '::file-selector-button')], at).toEqual([color('on-disabled'), color('border'), color('on-disabled')]);
+      if (area === 'hw-upload') expect(['color', 'border-color', 'background-color'].map(property => look.style(field!, property, '::file-selector-button')), at).toEqual([color('on-disabled'), color('border'), 'transparent']);
+    }
+  });
+  it('[file-readonly] a read-only file field has the look of a read-only text field, and its button asks for nothing', () => {
+    const [field, text] = show('<div class="hw-file-dropzone" data-hw-readonly="true"><input class="hw-input" type="file" aria-disabled="true"></div><input class="hw-input" readonly>', 'input[type=file]', 'input[readonly]');
+    for (const property of ['background-color', 'border-color', 'color']) expect(look.style(field!, property), property).toBe(look.style(text!, property));
+    expect([look.style(field!, 'background-color', '::file-selector-button'), look.style(field!, 'color', '::file-selector-button'), look.style(field!, 'cursor')]).toEqual(['transparent', color('text'), 'default']);
+    for (const [more, edge] of [['data-is="hover"', 'border-strong'], ['data-is="focus"', 'border-strong'], ['aria-invalid="true" data-is="hover"', 'danger']]) {
+      const [state] = show(`<div class="hw-file-dropzone"><input class="hw-input" type="file" aria-disabled="true" ${more}></div>`, 'input'); expect(look.style(state!, 'border-color'), more).toBe(color(edge!));
+    }
+  });
   it('[addon] the addon of an input group has the edge of its field in every state', () => {
     const edges = (more: string) => show(`<div class="hw-input-group"><input class="hw-input" ${more}><span class="hw-input-addon">SAR</span></div>`, 'input', 'span').map(part => look.style(part, 'border-color'));
     for (const more of ['', 'data-is="hover"', 'data-is="focus"', 'readonly', 'disabled', 'aria-invalid="true"', 'aria-invalid="true" data-is="hover"', 'aria-invalid="true" data-is="focus"']) { const [field, addon] = edges(more); expect(addon, more || 'rest').toBe(field); }
     const [addon] = show('<div class="hw-input-group"><input class="hw-input" disabled><span class="hw-input-addon">SAR</span></div>', 'span'); expect(look.style(addon!, 'color')).toBe(color('on-disabled'));
+  });
+  it('[number-joined] the step buttons of a number field share the edge of an invalid and of a read-only field, and each ring stays inside its part', () => {
+    const parts = (field: string, step = '', button = '') => show(`<div class="hw-number-field-control"><button class="hw-button" data-variant="secondary" ${button}></button><input class="hw-input" type="number" ${field}><button class="hw-button" data-variant="secondary" ${step}></button></div>`, 'button', 'input', 'button + input + button');
+    // The value is above the largest one, so the button that raises it is unavailable.
+    for (const [field, step] of [['aria-invalid="true"', 'aria-disabled="true"'], ['data-is="user-invalid"', '']]) for (const part of parts(field!, step)) expect(look.style(part, 'border-color'), field).toBe(color('danger'));
+    const locked = 'aria-disabled="true"'; for (const part of parts('readonly', locked, locked)) expect(look.style(part, 'border-color')).toBe(color('border-strong'));
+    const focus = 'data-is="focus-visible focus"', [less, , more] = parts('', focus, focus); for (const button of [less, more]) expect(ring(button!)).toEqual(inside);
+    expect(ring(parts(`readonly ${focus}`)[1]!)).toEqual(inside);
   });
   it('[choice-states] checkbox, radio and switch tell editable, read-only, unavailable and in error apart', () => {
     for (const [name, type] of [['checkbox', 'checkbox'], ['radio', 'radio'], ['switch', 'checkbox']]) for (const checked of ['', 'checked']) {
@@ -191,6 +221,16 @@ describe('a brand of the application', () => {
 });
 
 describe('forced colours', () => {
+  it('[forced-pagination] the current page of an unavailable pagination has the colour of unavailable text', () => {
+    const [page] = show('<nav class="hw-pagination"><button class="hw-button hw-pagination-item" data-variant="ghost" aria-current="page" disabled>3</button></nav>', 'button');
+    expect([forced.style(page!, 'outline-color'), forced.style(page!, 'background-color', '::after')]).toEqual(['GrayText', 'GrayText']);
+  });
+  it('[forced-file] an unavailable upload area has the colour of unavailable text on its frame and on its button', () => {
+    for (const area of ['hw-upload', 'hw-file-dropzone']) {
+      const [zone, field] = show(`<div class="${area}"><input class="hw-input" type="file" disabled></div>`, 'div', 'input');
+      expect([forced.style(zone!, 'border-color'), forced.style(field!, 'border-color', '::file-selector-button')], area).toEqual(['GrayText', 'GrayText']);
+    }
+  });
   it('[forced-chosen] the label of a chosen segment has the pair of the selection, without the plate of the browser', () => {
     for (const html of ['<label><input type="radio" checked>Day</label>', '<button class="hw-button" aria-pressed="true">Day</button>']) {
       const [segment] = show(`<fieldset class="hw-toggle-group">${html}</fieldset>`, 'fieldset > *');
@@ -203,6 +243,7 @@ describe('forced colours', () => {
     for (const variant of ['', 'data-variant="outline"']) dashed(`<fieldset class="hw-toggle-group" ${variant} aria-invalid="true"><label><input type="radio">Day</label></fieldset>`, 'label');
     dashed('<fieldset class="hw-field hw-multi-select" aria-invalid="true"></fieldset>', 'fieldset'); dashed('<div class="hw-tag-input"><input aria-invalid="true"></div>', 'div');
     dashed('<div class="hw-input-group"><input class="hw-input" aria-invalid="true"><span class="hw-input-addon">SAR</span></div>', 'span');
+    dashed('<div class="hw-number-field-control"><button class="hw-button"></button><input class="hw-input" aria-invalid="true"></div>', 'button');
     dashed('<div class="hw-pin-input"><input aria-invalid="true"><div class="hw-pin-slots"><span>1</span></div></div>', 'span');
     dashed('<fieldset class="hw-field hw-rating" aria-invalid="true"><label><input type="radio"></label></fieldset>', 'label');
   });

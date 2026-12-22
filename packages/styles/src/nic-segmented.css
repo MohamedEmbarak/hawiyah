@@ -48,6 +48,9 @@
   border-width: var(--hw-profile-segment-group-border, 1px);
   background: var(--hw-profile-segment-group-background, var(--hw-color-surface-muted));
 }
+/* The line between two segments stands just outside the second one, and the group cuts it off where a row begins. */
+.hw-toggle-group:not([data-variant='outline'], [aria-invalid='true']) { clip-path: var(--hw-dga-on, none) var(--hw-dga-off, inset(-100vmax var(--_hw-segment-cut, 0.5rem))); }
+.hw-toggle-group:has(> legend:not(.hw-sr-only)) { --_hw-segment-cut: 0px; }
 /* A group with its label in view is a field in a form: it starts at the edge of the other fields.
    A theme that draws a box around the segments draws it behind the content of the fieldset. The legend
    is no part of that content, so the label stands above the box. */
@@ -71,7 +74,7 @@
 }
 .hw-toggle-group:not([data-variant='outline']) > :is(button,label):first-of-type { border-start-start-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); border-end-start-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); }
 .hw-toggle-group:not([data-variant='outline']) > :is(button,label):last-of-type { border-start-end-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); border-end-end-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); }
-.hw-toggle-group:not([data-variant='outline']) > :is(button,label) + :is(button,label)::before { content:''; pointer-events:none; position:absolute; inset-block:0; inset-inline-start:0; inline-size:var(--hw-profile-segment-separator,0px); background:var(--hw-color-border); }
+.hw-toggle-group:not([data-variant='outline']) > :is(button,label) + :is(button,label)::before { content:''; pointer-events:none; position:absolute; inset-block:0; inset-inline-start:calc(-1 * var(--hw-profile-segment-separator,0px)); inline-size:var(--hw-profile-segment-separator,0px); background:var(--hw-color-border); }
 .hw-toggle-group:not([data-variant='outline']) > :is(button,label):hover:not(:disabled,[aria-disabled='true'],:has(input:disabled,input[readonly]),[aria-pressed='true'],:has(input:checked)) { background:var(--hw-dga-on,transparent) var(--hw-dga-off,var(--hw-color-segment-hover)); color:var(--hw-dga-on,var(--hw-color-primary-text)) var(--hw-dga-off,var(--hw-color-text)); }
 .hw-toggle-group:not([data-variant='outline']) > :is([aria-pressed='true'],label:has(input:checked)) {
   background:var(--hw-color-segment-selected); color:var(--hw-color-on-segment-selected);
@@ -131,6 +134,7 @@
 @media (prefers-reduced-motion:reduce) { .hw-toggle-group.hw-toggle-group > :is(button,label) { transition:none; } }
 @media (forced-colors:active) {
   .hw-toggle-group:not([data-variant='outline']) > :is(button,label) { background:Canvas; color:CanvasText; border:1px solid ButtonText; }
+  .hw-toggle-group:not([data-variant='outline']) > :is(button,label) + :is(button,label)::before { content:none; }
   /* The browser paints a plate in the page colour behind text, which hides a label in the selection colours. */
   .hw-toggle-group:is([data-variant],:not([data-variant])) > :is([aria-pressed='true'],label:has(input:checked)) { forced-color-adjust:none; background:Highlight; color:HighlightText; border-color:Highlight; box-shadow:none; outline:2px solid Highlight; outline-offset:-2px; }
   .hw-toggle-group:is([data-variant],:not([data-variant])) > :is(button:focus-visible,label:has(input:focus-visible)) { outline:2px solid Highlight; outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }

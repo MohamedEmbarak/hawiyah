@@ -31,6 +31,10 @@
 }
 .hw-pagination .hw-button:is(:disabled, [aria-disabled='true']) { color: var(--hw-color-on-disabled); background: transparent; border-color: transparent; cursor: not-allowed; }
 .hw-pagination .hw-pagination-gap-trigger[aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+/* An unavailable pagination still marks the current page, as quietly as its number. */
+.hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page'] { border-color: var(--hw-profile-page-current-border, var(--hw-color-border)); }
+.hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page']::after { background: var(--hw-color-on-disabled); }
+.hw-pagination:has(.hw-pagination-item:disabled) .hw-pagination-ellipsis { color: var(--hw-color-on-disabled); }
 .hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page]):focus-visible:not(:disabled, [aria-disabled='true']) { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; background: var(--hw-color-surface-hover); }
 /* An arrow at the first or last page, and an unavailable gap trigger, stay focusable and keep the ring. */
 .hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; }
@@ -72,5 +76,7 @@
   .hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible { outline-color: Highlight; }
   .hw-pagination [aria-current='page'] { outline: 2px solid Highlight; outline-offset: -2px; }
   .hw-pagination [aria-current='page']::after { background: Highlight; forced-color-adjust: none; }
+  .hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page'] { outline-color: GrayText; }
+  .hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page']::after { background: GrayText; }
   .hw-pagination-menu { border-color: CanvasText; }
 }
