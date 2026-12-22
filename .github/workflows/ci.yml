@@ -1,8 +1,8 @@
 name: CI
 
 # Builds the packages and runs the unit, type, tarball and browser checks on
-# every branch push and pull request. The publish workflow calls it for a
-# version tag. It deploys and publishes nothing.
+# every branch push and pull request, in jobs that run at the same time. The
+# publish workflow calls it for a version tag. It deploys and publishes nothing.
 on:
   push:
     branches: ['**']
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       # Uses the pnpm version pinned in package.json "packageManager".
@@ -36,40 +36,67 @@ jobs:
         run: pnpm test
       - name: Typecheck the guide
         run: pnpm typecheck:playground
+
+  # The packed tarballs in applications outside the workspace.
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build packages
+        run: pnpm build:packages
       - name: Verify package tarballs in a clean consumer
         run: pnpm check:packages
       - name: Verify them again on the oldest framework versions of the peer ranges
         run: pnpm check:packages --minimum
+
+  # The playground in Chromium, in three parts.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build packages
+        run: pnpm build:packages
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
       - name: Copy the guide's public assets
         run: node scripts/prepare-demo.mjs
       - name: Browser tests
-        id: browser
-        run: pnpm test:browser
-      # Runs after the browser tests whether they passed or failed (not when an
-      # earlier step failed or the job was cancelled), so both results are seen.
-      - name: Fixture host tests
-        if: ${{ !cancelled() && (steps.browser.outcome == 'success' || steps.browser.outcome == 'failure') }}
-        run: pnpm test:host
+        run: pnpm test:browser --shard=${{ matrix.part }}/3
       - name: Upload browser test report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-results
-          # test-results/host/ (the fixture host) is inside test-results/.
+          name: playwright-results-${{ matrix.part }}
           path: test-results/
           retention-days: 7
           if-no-files-found: ignore
 
-  # The fixture host in the other two browser engines.
+  # The fixture host in the three browser engines.
   engines:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        browser: [firefox, webkit]
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -116,6 +143,8 @@ jobs:
       - name: Portal and component tests in the examples
         id: portals
         run: pnpm test:portals
+      # Runs after the portal tests whether they passed or failed (not when an
+      # earlier step failed or the job was cancelled), so both results are seen.
       - name: Calendar in three frameworks
         if: ${{ !cancelled() && (steps.portals.outcome == 'success' || steps.portals.outcome == 'failure') }}
         run: node tests/browser/framework-calendars.mjs

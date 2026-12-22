@@ -65,26 +65,19 @@ build output through GitHub Pages without building it again.
 
 The [CI workflow](../.github/workflows/ci.yml) runs on every branch push and
 pull request, with read-only repository permissions; a newer run on the same ref
-cancels the older one. It installs with the pinned pnpm and Node.js 24, then
-runs:
+cancels the older one. Every job installs with the pinned pnpm and Node.js 24,
+builds the packages with `pnpm build:packages`, and then runs its own part at the
+same time as the others:
 
-```sh
-pnpm install --frozen-lockfile
-pnpm build:packages
-pnpm test
-pnpm typecheck:playground
-pnpm check:packages
-pnpm check:packages --minimum
-pnpm exec playwright install --with-deps chromium
-node scripts/prepare-demo.mjs
-pnpm test:browser
-pnpm test:host
-```
+| Job | What it runs |
+|---|---|
+| `check` | `pnpm test` and `pnpm typecheck:playground` |
+| `packages` | `pnpm check:packages`, then the same with `--minimum` |
+| `browser` | `node scripts/prepare-demo.mjs` and `pnpm test:browser`, in three parts |
+| `engines` | `pnpm test:host` in Chromium, in Firefox and in WebKit (`HAWIYAH_HOST_BROWSERS`) |
+| `frameworks` | `pnpm test:portals` and `node tests/browser/framework-calendars.mjs` on the built React, Vue and Angular example applications |
 
-A job for each of Firefox and WebKit builds the packages and runs
-`pnpm test:host` in that browser (`HAWIYAH_HOST_BROWSERS`). A further job builds
-the React, Vue and Angular example applications and runs
-`pnpm test:portals` and `node tests/browser/framework-calendars.mjs` on them.
+A browser test that fails is named on the page of the run.
 
 It deploys and publishes nothing. The publish workflow runs all of it on the
 tagged commit and publishes only when it passes. The Pages workflow waits for

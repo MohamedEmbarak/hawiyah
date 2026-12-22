@@ -43,7 +43,7 @@ A gate that has not run stays listed as open.
 | Packages | Clean consumer of the packed tarballs, on the current framework versions and on the oldest supported ones | CI, every push |
 | Angular ahead-of-time build and prerendering | The Guide preview build with the packages of the branch | CI, on a pull request |
 | Publication | A version tag publishes only what passed the whole CI on that commit | Enforced by the publish workflow |
-| Firefox and WebKit | The host suite in both browsers | Open |
+| Firefox and WebKit | The host suite in both browsers | CI, every push, for the components that have a case |
 | Screen readers, in Arabic and English | NVDA on Windows, VoiceOver on macOS and iOS, by a person | Open |
 | Real phones | An iPhone and an Android phone: keyboards, autofill, dialogs, filters | Open |
 | Arabic terminology | Review of component names and pages by a native reader | Open |
