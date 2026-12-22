@@ -1,4 +1,4 @@
-import { normalizeDigits } from './controls.js';
+import { normalizeDigits } from './digits.js';
 
 // Signs and letters that stand for themselves: ASCII and the Arabic letters without a variant. Lists fold every label on
 // every key, and most of a label is made of these.
