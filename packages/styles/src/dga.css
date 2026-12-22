@@ -270,7 +270,7 @@
 .hw-stepper-responsive .hw-step:is([data-state='complete'], [data-state='completed'])::before { border-color: var(--hw-color-primary); background: var(--hw-color-primary); color: var(--hw-color-on-primary); }
 .hw-stepper-mobile { display: none; align-items: center; gap: 0.5rem; }
 .hw-stepper-ring { position: relative; isolation: isolate; display: grid; flex: 0 0 4rem; place-items: center; inline-size: 4rem; block-size: 4rem; border-radius: 50%; color: var(--hw-color-text-muted); font-size: 0.875rem; line-height: 1.42857143; font-variant-numeric: tabular-nums; }
-.hw-stepper-ring::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: conic-gradient(var(--hw-color-primary) clamp(0%, var(--hw-step-progress, 25%), 100%), var(--hw-color-border) 0); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); }
+.hw-stepper-ring::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: conic-gradient(var(--hw-color-primary) var(--hw-step-progress, 25%), var(--hw-color-border) 0); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); }
 .hw-stepper-summary, .hw-stepper-mobile-content { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: 0; padding-inline-end: 1rem; }
 :is(.hw-stepper-summary, .hw-stepper-mobile-content) strong { color: var(--hw-color-heading); font-size: 0.875rem; line-height: 1.42857143; font-weight: var(--hw-weight-semibold); }
 :is(.hw-stepper-summary, .hw-stepper-mobile-content) :is(p, small, span) { margin: 0; color: var(--hw-color-text-muted); font-size: 0.75rem; line-height: 1.5; }
@@ -309,7 +309,8 @@
   :is(.hw-input, .hw-textarea, .hw-select)[aria-invalid='true'] { border-style: dashed; }
   :is(.hw-input, .hw-textarea, .hw-select):disabled { border-color: GrayText; color: GrayText; }
   .hw-portal-footer { border-block-start: 1px solid CanvasText; }
-  .hw-stepper-ring::before { background: none; mask: none; border: 4px solid CanvasText; border-block-start-color: Highlight; }
+  /* Forced colours leave out a gradient, so the ring brings its own: a thin circle, thick up to the current step. */
+  .hw-stepper-ring::before { border: 1px solid CanvasText; background: conic-gradient(Highlight var(--hw-step-progress, 25%), Canvas 0) border-box; forced-color-adjust: none; }
   .hw-stepper-responsive .hw-step::before { border-color: CanvasText; }
   .hw-stepper-responsive .hw-step[aria-current='step']::before { outline: 2px solid Highlight; outline-offset: 2px; }
 }

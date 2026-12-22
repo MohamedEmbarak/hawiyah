@@ -161,4 +161,20 @@ for (const adapter of ADAPTERS) {
     await expect(action(page, adapter, 'Remove north branch')).toBeFocused();
     await expect(list(page, adapter, 'branches').locator('.hw-summary-row')).toHaveCount(2);
   });
+
+  test(`summary-list-remove ${adapter} [slh-remove-click] after a click focus moves as it does after a key, also where the browser does not focus a clicked button`, async ({ page }) => {
+    await openCase(page, 'summary-list-remove', { adapters: [adapter] });
+    // Safari does not focus a button that is clicked. Without the default action of the press, no browser does.
+    await page.evaluate(() => document.addEventListener('mousedown', (event) => event.preventDefault()));
+    await action(page, adapter, 'Remove lease contract').click();
+    await expect(action(page, adapter, 'Remove photo of the front')).toBeFocused();
+    const dialog = page.getByRole('dialog');
+    await action(page, adapter, 'Remove north branch').click();
+    await dialog.getByRole('button', { name: 'Keep the branch' }).click();
+    await expect(action(page, adapter, 'Remove north branch')).toBeFocused();
+    await action(page, adapter, 'Remove north branch').click();
+    await dialog.getByRole('button', { name: 'Remove the branch' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(action(page, adapter, 'Remove south branch')).toBeFocused();
+  });
 }

@@ -85,6 +85,8 @@ the whole string; the controller adds no words or punctuation to it.
 | `createSkipLink` | the link's own text (`skipLabel`) |
 | `createTreeView` | `getExpandLabel(node)`, `getCollapseLabel(node)` (or `data-hw-expand-label` / `data-hw-collapse-label` with `{label}`), unless the toggle has an authored `aria-label` |
 | `createStepper` | `label`, `completeLabel`, `upcomingLabel` (each step's visually hidden state text: a `span.hw-sr-only[data-hw-step-status]` created after the label, or an authored `[data-hw-step-status]` child; none on the current step) |
+| `createStepProgress` | `label`, `completeLabel`, `upcomingLabel`, `getProgressLabel(position, total)` (`position` is 0 before the first step); optional `getNextLabel(item)` |
+| `createSummaryList` | `getActionLabel(action, item)` for each link or button of a row that has no name in the markup |
 | `createTabs` | `overflowLabel` when overflow is `menu` |
 | `createTagInput` | `getRemoveLabel(tag)`; `requiredMessage` when required |
 | `createToastRegion` | `label`; `getDismissLabel(toast)` (the toast element; template attribute `{title}`) for dismissible toasts |
@@ -288,6 +290,26 @@ checked when the controller is created. `status` is one of `copied`, `denied`,
 example by selecting the value. Focus stays on the button. The controller returns
 `{ state, copy(), destroy() }`; `destroy()` restores every authored attribute and
 the status text. `CopyStatus` and `CopyResult` are re-exported as types.
+
+## SummaryList
+
+`createSummaryList(root, options?)` (registered as `data-hw="summary-list"`) names
+the links and buttons of a list of answers and binds its buttons. The links and
+buttons are native elements and keep their keys. A button reports the
+`data-hw-item` of its row and its own `data-hw-action` with `hw:change` and
+`onAction`. When the application removes the row, focus moves on to the next one.
+
+## ConfirmationPanel
+
+ConfirmationPanel (`hw-confirmation`) is static markup without a controller. Only
+its copy button is enhanced: the CopyButton markup with `data-hw-text`,
+`data-hw-copied-message` and `data-hw-failed-message` on the `span.hw-copy`.
+
+## StepProgress
+
+`createStepProgress(root, options?)` (registered as `data-hw="step-progress"`)
+keeps the Stepper list and the ring on the same step. It holds no interactive
+element, so it takes no focus, and it dispatches no event.
 
 ## SideNavigation
 

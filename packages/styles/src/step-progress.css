@@ -10,11 +10,12 @@
        </div>
      </div>
    </div>
-   createStepProgress (data-hw="step-progress" on the root) reads the value of a step from data-hw-value on its li.
+   createStepProgress (data-hw="step-progress" on the root) reads the value of a step from data-hw-value on its li. It
+   fills the ring and the summary, whether they are empty or already hold the parts above.
    The look of the list, the ring and the summary and the switch at 60rem live in dga.css and stepper.css, which also
-   serve pages that use those classes by hand. The ring fills clockwise from the top in either direction, and in forced
-   colours it is a plain border: both come from dga.css. Exactly one version is displayed at any width, so only one is
-   in the accessibility tree. */
+   serve pages that use those classes by hand. The ring fills clockwise from the top in either direction, also in forced
+   colours: both come from dga.css. Exactly one version is displayed at any width, so only one is in the accessibility
+   tree. */
 .hw-stepper-responsive[data-display='radial'] .hw-stepper { display: none; }
 .hw-stepper-responsive[data-display='radial'] .hw-stepper-mobile { display: flex; }
 .hw-stepper-responsive[data-display='list'] .hw-stepper { display: flex; }
@@ -22,6 +23,8 @@
 /* The summary moves below the ring when enlarged text leaves too little space beside it. */
 .hw-stepper-responsive[data-display] .hw-stepper-mobile { flex-wrap: wrap; }
 .hw-stepper-responsive[data-display] .hw-stepper-summary { flex: 1 1 8rem; overflow-wrap: anywhere; }
+/* The numbers of these two lines keep their width, so the words do not move with the step. */
+.hw-stepper-position, .hw-stepper-next { font-variant-numeric: tabular-nums; }
 /* components.css removes the line between the steps of a plain Stepper below 40rem, where this list is still vertical. */
 .hw-stepper-responsive[data-display='list'] .hw-step:not(:last-child)::after { display: block; }
 
@@ -37,6 +40,17 @@
   --hw-step-complete-connector: var(--hw-color-inverse);
 }
 .hw-stepper-responsive[data-tone='neutral'] .hw-stepper-ring { --hw-color-primary: var(--hw-color-inverse); }
+
+/* The filled part of the ring must stand out from the rest (WCAG 1.4.11, 3:1). In dark mode the primary colour is as
+   light as the border, so the ring takes the two colours of the Progress bar there. */
+.hw-stepper-mobile { --_hw-ring-value: var(--hw-color-primary); --_hw-ring-track: var(--hw-color-border); }
+@supports (color: light-dark(white, black)) {
+  .hw-stepper-mobile { --_hw-ring-value: light-dark(var(--hw-color-primary), var(--hw-color-primary-text)); --_hw-ring-track: light-dark(var(--hw-color-border), color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-surface))); }
+}
+@supports not (color: light-dark(white, black)) {
+  :where([data-hw-mode='dark']) .hw-stepper-mobile { --_hw-ring-value: var(--hw-color-primary-text); --_hw-ring-track: color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-surface)); }
+}
+.hw-stepper-ring { --hw-color-primary: var(--_hw-ring-value); --hw-color-border: var(--_hw-ring-track); }
 
 /* The ring, the markers and the lines are backgrounds, which a browser leaves out on paper unless it is told not to. */
 @media print {
