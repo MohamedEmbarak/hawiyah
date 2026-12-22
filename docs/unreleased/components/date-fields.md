@@ -469,7 +469,7 @@ Table: Options of createDateFields
 
 `createDateFields(root, options)` takes a `fieldset` with three inputs marked `data-hw-part`, whose value is day, month or year; `enhance()` creates the same controller for `data-hw="date-fields"`. The markup supplies the `legend`, the label of each input, the marker of a required group and the hint, whose id stands in `aria-describedby` of the `fieldset`. Each label carries the name of its input in `data-part`, by which the stylesheet makes the year wider.
 
-Every option except `onValueChange` can also be written on the `fieldset` as `data-hw-<name>` in kebab case, as the examples do; an option that is passed to the factory wins. `calendar` is `gregory` unless it is set. `value` falls back to `data-hw-value` and then to the texts in the inputs, and `required` also to the native attribute of an input. `label`, `dayLabel`, `monthLabel` and `yearLabel` name the group or an input only where the markup gives it no name. A read-only group has `readonly` on its three inputs, and a disabled one has `disabled` on the `fieldset`.
+Every option except `onValueChange` can also be written on the `fieldset` as `data-hw-<name>` in kebab case, as the examples do; an option that is passed to the factory wins. `calendar` is `gregory` unless it is set. `value` falls back to `data-hw-value` and then to the texts in the inputs, and `required` also to the native attribute of an input. `label`, `dayLabel`, `monthLabel` and `yearLabel` name the group or an input only where the markup gives it no name. A read-only group has `readonly` on its three inputs, and a disabled one has `disabled` on the `fieldset`. `data-size` and `data-variant` on the `fieldset` set the size (`sm`, `md` or `lg`) and the appearance (`outline` or `filled`) of the three inputs; without them the group is medium and outline.
 
 `name` adds a hidden input with the ISO date after the row of inputs; the three inputs need no name of their own. A message is written into an element of the group marked `data-hw-error`, or into a new paragraph after the hint. While the group holds an `hw-error` paragraph with text of the application, the controller writes no message. It removes a `maxlength` from the inputs, because the browser would cut a pasted text before its spaces are removed.
 
@@ -505,6 +505,8 @@ Table: Props of DateFields
 | `requiredMessage` | `string` | `false` | — |
 | `calendar` | `'gregory' \| 'islamic-umalqura'` | `false` | `'gregory'` |
 | `unsupportedMessage` | `string` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 DateFields holds an ISO string. Use `value` with `onValueChange` for a controlled group, or `defaultValue` for an uncontrolled one. `onValueChange` receives the empty string as soon as the texts are no valid date, and it is not called for a value that the application sets.
 
@@ -541,6 +543,8 @@ Table: Props, events and slots of DateFields
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 `v-model` binds the ISO string, and `defaultValue` sets the initial value of an uncontrolled group. `label` is required unless `aria-label`, `aria-labelledby` or a surrounding [Field](./field.md) names the group. `requiredMessage` is required with `required`, and `unsupportedMessage` with the Umm al-Qura calendar.
 
@@ -581,6 +585,8 @@ Table: Inputs, outputs and content of hw-date-fields
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | input | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 `HwDateFieldsComponent` (`hw-date-fields`) holds the ISO string. Bind `[(value)]`, or use the component as a form control with `ngModel` or `formControl`. `label` is required unless `aria-label`, `aria-labelledby` or a surrounding `hw-field` names the group. `requiredMessage` is required with `required`, and `unsupportedMessage` with the Umm al-Qura calendar. `controlId` sets the id of the `fieldset`.
 
