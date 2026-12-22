@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { markup, qualityCases } from './quality';
-import { accessibilityTree, clipped, doubleTextSize, expectFocus, findRoles, inChromium, NARROW, reported, tabOrder, WIDE } from './request-parts';
+import { accessibilityTree, clipped, doubleTextSize, expectFocus, findRoles, focusedPart, inChromium, NARROW, reported, tabOrder, WIDE } from './request-parts';
 import { ADAPTERS, box, openCase, section, type Adapter } from './support';
 
 const toggle = (page: Page, adapter: Adapter) => section(page, adapter).locator('.hw-filter-panel-toggle');
@@ -165,7 +165,8 @@ for (const adapter of ADAPTERS) {
   });
 
   test(`FILTER-PANEL-06 ${adapter}: the control gets its focus back when the browser drops it before the narrower width is reported`, async ({ page }) => {
-    // Chrome does so now and then, once anything has read a style in between. Here the report is late every time.
+    // Chrome does so now and then, once anything has read a style in between. Here the report is late every time. The other
+    // engines may keep the focus until the report, and then the panel opens around the control.
     await page.addInitScript(() => {
       const Native = window.ResizeObserver;
       window.ResizeObserver = class extends Native { constructor(callback: ResizeObserverCallback) { super((entries, observer) => { setTimeout(() => callback(entries, observer), 100); }); } };
@@ -175,7 +176,7 @@ for (const adapter of ADAPTERS) {
     await number(page, adapter).fill('REQ-10');
     await page.setViewportSize({ width: 640, height: 450 });
     await expect(toggle(page, adapter)).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('body'), 'the browser dropped the focus').toHaveAttribute('data-dropped', 'number');
+    if (inChromium(page)) await expect(page.locator('body'), 'the browser dropped the focus').toHaveAttribute('data-dropped', 'number');
     await expect(number(page, adapter)).toBeFocused();
     await page.keyboard.type('08');
     await expect(number(page, adapter)).toHaveValue('REQ-1008');
@@ -201,8 +202,9 @@ for (const adapter of ADAPTERS) {
 
       await openCase(page, 'filter-panel', { adapters: [adapter], viewport: WIDE });
       await submit();
-      // Safari leaves the focus where it was when a button is clicked.
-      await expectFocus(page, how === 'Enter in the field' ? 'number' : how === 'a click' && browserName === 'webkit' ? 'body' : 'apply');
+      // Safari leaves the focus where it was when a button is clicked, WebKit on Linux moves it to the button.
+      const focus = how === 'Enter in the field' ? ['number'] : how === 'a click' && browserName === 'webkit' ? ['body', 'apply'] : ['apply'];
+      await expect.poll(async () => focus.includes(await focusedPart(page))).toBe(true);
       expect(await reported(page, adapter)).toEqual([{ apply: data }]);
       expect(new URL(page.url()).searchParams.get('case'), 'no native submission').toBe('filter-panel');
     });
