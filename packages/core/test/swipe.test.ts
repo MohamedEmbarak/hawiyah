@@ -70,6 +70,9 @@ describe('createSwipe', () => {
     // A touch that never became a swipe ends silently.
     send(target, 'pointerdown', [200, 50, 0]); send(target, 'pointercancel', [200, 50, 50]); swipe(target, [[200, 50, 0], [203, 50, 50]]); expect(turns).toEqual([0, 0]);
   });
+  it('[SWIPE-03] ends a swipe whose end the browser never told with the next press of the same pointer, and follows that', () => {
+    const { target, turns } = pages(); send(target, 'pointerdown', [200, 50, 0], { pointerType: 'pen' }); send(target, 'pointermove', [100, 50, 100], { pointerType: 'pen' }); swipe(target, slowly([200, 50], [100, 50]), { pointerType: 'pen' }); expect(turns).toEqual([0, 1]);
+  });
   it('[SWIPE-03] follows the finger outside of the area, and only the finger that began', () => {
     const { target, turns } = pages(); send(target, 'pointerdown', [200, 50, 0]); send(target, 'pointermove', [180, 50, 100]); send(document.body, 'pointermove', [500, 50, 150], { pointerId: 2 }); send(document.body, 'pointermove', [100, 50, 300]); send(document.body, 'pointerup', [100, 50, 600]); expect(turns).toEqual([1]);
   });
@@ -78,6 +81,15 @@ describe('createSwipe', () => {
     swipe(target, slowly([200, 50], [100, 50])); expect(click(target).defaultPrevented).toBe(true); expect(heard).toHaveBeenCalledTimes(1); click(target); expect(heard).toHaveBeenCalledTimes(2);
     // Also after a swipe that returned; and a browser that sends no click costs nothing.
     swipe(target, slowly([200, 50], [180, 50])); click(target); expect(heard).toHaveBeenCalledTimes(2); swipe(target, slowly([200, 50], [180, 50])); vi.advanceTimersByTime(400); click(target); expect(heard).toHaveBeenCalledTimes(3);
+  });
+  it('[SWIPE-06] keeps the browser from dragging a link or an image away under a pen, and leaves a finger that rests to it', () => {
+    const pen = { pointerType: 'pen' }; const drag = (target: EventTarget) => { const event = new Event('dragstart', { bubbles: true, cancelable: true }); target.dispatchEvent(event); return !event.defaultPrevented; };
+    for (const markup of ['<a href="#">Link</a>', '<img alt="">', '<a href="#" draggable="false">Link</a>']) {
+      const { target, turns } = pages(markup); expect(drag(target), markup).toBe(true); send(target, 'pointerdown', [200, 50, 0], pen); expect(drag(target), markup).toBe(false); send(target, 'pointermove', [100, 50, 100], pen); expect(drag(target.firstChild ?? target), markup).toBe(false); send(target, 'pointerup', [100, 50, 400], pen); expect(turns).toEqual([1]); expect(drag(target), markup).toBe(true);
+      send(target, 'pointerdown', [200, 50, 0]); expect(drag(target), markup).toBe(true); send(target, 'pointercancel', [200, 50, 600]); expect(turns).toEqual([1]);
+    }
+    // What the application made draggable itself wins. The swipe returns, because nobody tells it any more where the pen is.
+    const { target, turns } = pages('<div draggable="true">Card</div>'); send(target, 'pointerdown', [200, 50, 0], pen); send(target, 'pointermove', [150, 50, 50], pen); expect(drag(target)).toBe(true); expect(turns).toEqual([0]); send(target, 'pointermove', [100, 50, 100], pen); send(target, 'pointerup', [100, 50, 400], pen); expect(turns).toEqual([0]);
   });
   it('[SWIPE-05] ends in the middle of a swipe with the item in view, and leaves nothing behind', () => {
     const left = countListeners(); const { target, turns, control } = pages(); send(target, 'pointerdown', [200, 50, 0]); send(target, 'pointermove', [100, 50, 100]); control.destroy(); control.destroy(); expect(turns).toEqual([0]); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0);

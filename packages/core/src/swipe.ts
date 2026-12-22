@@ -92,7 +92,13 @@ function trackSwipe(area: HTMLElement, handlers: SwipeHandlers): () => void {
       finish({ x, y, speedX: speed(first!.x, event.clientX), speedY: speed(first!.y, event.clientY) }, event);
     });
     listen('pointercancel', (_, own) => { if (own) finish(); });
-    listen('pointerdown', (event, own) => { if (!own) { taken.add(event); finish(); } });
+    // A second finger ends the swipe and begins none. The same pointer begins anew: the end of its last press got lost.
+    listen('pointerdown', (event, own) => { if (!own) taken.add(event); finish(); });
+    // Under a pen most browsers drag a link or an image away, as under a mouse, and Chromium then sends no end for the pen.
+    // The swipe goes first. What the application made draggable itself goes before it.
+    if (down.pointerType === 'pen') press.listen(document, 'dragstart', event => {
+      if ((event.target as Element).matches?.('[draggable="true"]')) finish(); else event.preventDefault();
+    }, true);
   });
   scope.add(() => { endPress?.(); endClickWait?.(); });
   return scope.destroy;
@@ -115,7 +121,8 @@ export interface SwipeOptions {
  * sideways than up or down. It turns by one item after a fifth of the width or when it ends faster than 0.3 pixels per
  * millisecond, in the direction of the text, and otherwise returns; a second finger or a browser that starts to scroll
  * returns it too. It leaves fields, sliders, `[data-hw-no-swipe]`, selected text, a swipe area inside and everything that
- * can still scroll sideways alone. Links and buttons work, but the click that ends a swipe is held back.
+ * can still scroll sideways alone. Links and buttons work, but the click that ends a swipe is held back, and a pen drags no
+ * link and no image away.
  *
  * It needs `touch-action: pan-y pinch-zoom` on `viewport`.
  */

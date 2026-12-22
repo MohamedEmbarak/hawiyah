@@ -190,6 +190,8 @@ export function corePanelCases() {
 
     test('[MODAL-12] what is announced stands in the modal in front, also in one that the application opened itself', async ({ page }) => {
       await open(page, dialogs); const status = page.locator('[data-hw-announcer][role="status"]'); const parent = () => status.evaluate(element => element.parentElement!.id || element.parentElement!.localName); await page.evaluate(() => window.core.announce('Saved')); await expect(status).toHaveText('Saved'); expect(await parent()).toBe('body'); expect(await box(status)).toMatchObject({ width: 1, height: 1 });
+      // A text that is younger than 150 ms when the regions move is said again with the next one, because nobody can have heard it.
+      await page.waitForTimeout(200);
       await page.locator('#lower').evaluate(dialog => { (dialog as HTMLDialogElement).showModal(); window.core.announce('Added'); }); expect(await parent()).toBe('lower'); await expect(status).toHaveText('Added'); await lock(page, '#upper'); expect(await parent()).toBe('upper'); await close(page, '#upper'); expect(await parent()).toBe('lower'); await close(page, '#lower'); expect(await parent()).toBe('body');
     });
 
@@ -222,13 +224,16 @@ export function corePanelCases() {
       await page.evaluate(() => window.scrollTo(0, 0)); await page.touchscreen.tap(start, 100); await logged(page, 'click');
     });
 
-    test('[SWIPE-20] a pen turns the page too, and nobody hears the click that ends its movement', async ({ page }) => {
-      await open(page, '<div id="viewport" style="touch-action:pan-y pinch-zoom;width:400px;height:200px;background:#eee"><a id="link" href="#opened" style="display:block;height:200px">Slide</a></div>');
-      await page.evaluate(() => { window.core.createSwipe(document.querySelector('#viewport')!, { getIndex: () => 0, getCount: () => 3, canMove: () => true, onMove: () => {}, onEnd: direction => window.log.push(String(direction)) }); document.addEventListener('click', event => window.log.push(`click ${(event.target as Element).id}`)); });
-      // A finger that has moved brings no click in this browser. A pen does, to the area that holds the pointer at the end.
+    test('[SWIPE-20] a pen turns the page too, over a link and an image, and nobody hears the click that ends its movement', async ({ page }) => {
       const session = await page.context().newCDPSession(page); const pen = (type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', x: number) => session.send('Input.dispatchMouseEvent', { type, x, y: 100, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'pen' });
-      await pen('mousePressed', 300); for (const x of [290, 270, 230, 150]) await pen('mouseMoved', x); await pen('mouseReleased', 150); await settle(page); await logged(page, '1'); expect(page.url()).not.toContain('#opened');
-      await pen('mousePressed', 300); await pen('mouseReleased', 300); await logged(page, 'click link'); await expect(page).toHaveURL(/#opened$/);
+      for (const slide of ['<a id="slide" href="#opened" style="display:block;height:200px">Slide</a>', '<img id="slide" alt="" src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'200\'/%3E" style="display:block;width:400px;height:200px">']) {
+        await open(page, `<div id="viewport" style="touch-action:pan-y pinch-zoom;width:400px;height:200px;background:#eee">${slide}</div>`);
+        await page.evaluate(() => { window.core.createSwipe(document.querySelector('#viewport')!, { getIndex: () => 0, getCount: () => 3, canMove: () => true, onMove: () => {}, onEnd: direction => window.log.push(String(direction)) }); document.addEventListener('pointerdown', event => window.log.push(event.pointerType)); document.addEventListener('click', event => window.log.push(`click ${(event.target as Element).id}`)); });
+        // Outside of Windows the browser would drag the link and the image away here, as it does under a mouse. A finger that
+        // has moved brings no click in this browser; a pen does, to the area that holds the pointer at the end.
+        await pen('mousePressed', 300); for (const x of [290, 270, 230, 150]) await pen('mouseMoved', x); await pen('mouseReleased', 150); await settle(page); await logged(page, 'pen', '1'); expect(page.url()).not.toContain('#opened');
+        await pen('mousePressed', 300); await pen('mouseReleased', 300); await logged(page, 'pen', 'click slide');
+      }
     });
 
     test('[SWIPE-20] a second finger ends the swipe', async ({ page }) => {
