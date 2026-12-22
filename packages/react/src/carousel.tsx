@@ -21,18 +21,21 @@ export function Carousel({ slides, label, index, defaultIndex = 0, onIndexChange
   const slideLabel = (number: number) => copy.slide?.(number + 1, total) || undefined;
   const [stored, setIndex] = useControllable(index, defaultIndex, onIndexChange);
   const total = slides.length;
-  const current = Math.max(0, Math.min(total - 1, Number.isFinite(stored) ? Math.floor(stored) : 0));
-  const select = (requested: number) => {
-    if (!total || !Number.isFinite(requested)) return;
-    const rounded = Math.floor(requested);
-    const next = loop ? ((rounded % total) + total) % total : Math.max(0, Math.min(total - 1, rounded));
-    if (next !== current) setIndex(next);
+  const shown = (held: number) => Math.max(0, Math.min(total - 1, Number.isFinite(held) ? Math.floor(held) : 0));
+  const current = shown(stored);
+  const select = (request: (from: number) => number) => {
+    if (!total) return;
+    setIndex(held => {
+      const from = shown(held), requested = request(from);
+      const next = loop ? ((requested % total) + total) % total : Math.max(0, Math.min(total - 1, requested));
+      return next === from ? held : next;
+    });
   };
   return <section {...props} className={cx('hw-carousel', className)} data-hw-carousel-ready="" style={{...style, '--hw-carousel-index': current} as CSSProperties} role="region" aria-roledescription={carouselDescription || undefined} aria-label={copy.label}>
     <div className="hw-carousel-viewport hw-carousel-slides"><div className="hw-carousel-track">{slides.map((slide, number) => <div className="hw-carousel-slide" key={number} role="group" aria-roledescription={slideDescription || undefined} aria-label={slideLabel(number)} hidden={current !== number} inert={current !== number} aria-hidden={current !== number ? 'true' : undefined}>{slide}</div>)}</div>{!total && copy.empty && <p className="hw-carousel-empty">{copy.empty}</p>}</div>
     <div className="hw-carousel-controls hw-inline">
-      {showIndicators && total > 0 && <div className="hw-carousel-pagination" role="group" aria-label={copy.indicators}>{slides.map((_, number) => <button className="hw-carousel-dot" key={number} type="button" aria-label={slideLabel(number)} aria-current={number === current ? 'true' : undefined} onClick={() => select(number)} />)}</div>}
-      <div className="hw-carousel-arrows"><Button className="hw-carousel-arrow" variant="secondary" type="button" data-hw-previous="" aria-label={copy.previous} disabled={total < 2} aria-disabled={total > 1 && !loop && current === 0 ? true : undefined} onClick={() => select(current - 1)} /><Button className="hw-carousel-arrow" variant="secondary" type="button" data-hw-next="" aria-label={copy.next} disabled={total < 2} aria-disabled={total > 1 && !loop && current === total - 1 ? true : undefined} onClick={() => select(current + 1)} /></div>
+      {showIndicators && total > 0 && <div className="hw-carousel-pagination" role="group" aria-label={copy.indicators}>{slides.map((_, number) => <button className="hw-carousel-dot" key={number} type="button" aria-label={slideLabel(number)} aria-current={number === current ? 'true' : undefined} onClick={() => select(() => number)} />)}</div>}
+      <div className="hw-carousel-arrows"><Button className="hw-carousel-arrow" variant="secondary" type="button" data-hw-previous="" aria-label={copy.previous} disabled={total < 2} aria-disabled={total > 1 && !loop && current === 0 ? true : undefined} onClick={() => select(from => from - 1)} /><Button className="hw-carousel-arrow" variant="secondary" type="button" data-hw-next="" aria-label={copy.next} disabled={total < 2} aria-disabled={total > 1 && !loop && current === total - 1 ? true : undefined} onClick={() => select(from => from + 1)} /></div>
       <span className="hw-carousel-status hw-sr-only" role="status" aria-live="polite">{total ? slideLabel(current) : copy.empty}</span>
     </div>
   </section>;

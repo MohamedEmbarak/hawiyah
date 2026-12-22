@@ -15,6 +15,6 @@
 .hw-slider-value { display: block; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; }
 @media (forced-colors: active) {
   :is(.hw-slider, .hw-range-slider input[type='range']):not([aria-readonly='true']) { appearance: auto; }
-  .hw-slider[aria-invalid='true'], .hw-range-slider[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']) { outline: 1px dashed CanvasText; outline-offset: var(--hw-focus-offset); }
+  .hw-slider[aria-invalid='true'], .hw-range-slider[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):not(:disabled) { outline: 1px dashed CanvasText; outline-offset: var(--hw-focus-offset); }
   .hw-slider[aria-invalid='true']:focus-visible, .hw-range-slider[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):focus-visible { outline: var(--hw-focus-width) dashed Highlight; }
 }

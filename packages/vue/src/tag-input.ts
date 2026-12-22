@@ -39,7 +39,7 @@ export const TagInput = defineComponent({
     watchEffect(() => setOwnValidity(element.value, validity("TagInput", "requiredMessage", missing.value, props.requiredMessage, "required is set")), { flush: "post" });
     expose({ element, focus: () => element.value?.focus() });
     const remove = (value: string) => {
-      if (!blocked()) model.set(model.value.value.filter((item) => item !== value));
+      if (!blocked()) model.set(model.asked().filter((item) => item !== value));
     };
     // After every render: the application may take the tag away only after a confirmation.
     let removing: (() => void) | undefined;
@@ -104,12 +104,12 @@ export const TagInput = defineComponent({
                 if ((event.key === "Enter" || event.key === ",") && query.value.trim()) {
                   event.preventDefault();
                   const value = query.value.trim();
-                  if (value && !model.value.value.includes(value))
-                    model.set([...model.value.value, value]);
+                  if (value && !model.asked().includes(value))
+                    model.set([...model.asked(), value]);
                   query.value = "";
                 } else if (event.key === "Backspace" && !query.value) {
                   // Focus stays in the text input.
-                  const last = model.value.value.at(-1);
+                  const last = model.asked().at(-1);
                   if (last) { event.preventDefault(); remove(last); }
                 }
               },

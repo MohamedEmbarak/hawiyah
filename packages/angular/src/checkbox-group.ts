@@ -21,7 +21,6 @@ export class HwCheckboxGroupComponent extends HwChoiceGroup<string[], readonly s
   override writeValue(value: readonly string[] | null): void { super.writeValue(value ?? []); }
   override ngDoCheck(): void {
     super.ngDoCheck();
-    if (!this.named) this.texts.need('label', this.label);
     if (this.required) this.texts.need('requiredMessage', this.requiredMessage, 'required is set');
   }
   ngAfterViewChecked(): void { this.validate(); }

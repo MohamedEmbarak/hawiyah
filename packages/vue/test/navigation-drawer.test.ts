@@ -19,7 +19,7 @@ it('composes native drawer/groups with disabled entries, route cancellation and 
     { id: 'disabled', label: 'غير متاح', href: '#blocked', disabled: true },
     { id: 'disabled-group', label: 'Disabled group', disabled: true, children: [{ id: 'hidden', label: 'Hidden', href: '#hidden' }] },
   ], onClick: (event: MouseEvent) => { if (prevent) event.preventDefault(); } }, {
-    trigger: ({ open }: { open: () => void }) => h('button', { onClick: open }, 'Open'),
+    trigger: ({ attrs }: { attrs: Record<string, unknown> }) => h('button', attrs, 'Open'),
     user: () => h('p', {}, 'حساب المستخدم'), footer: () => h('p', {}, 'Footer'),
   }) }); apps.push(app); app.mount(container);
   const trigger = container.querySelector('button')!; trigger.focus(); trigger.click(); await nextTick();

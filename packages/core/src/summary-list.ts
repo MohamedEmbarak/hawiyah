@@ -1,5 +1,6 @@
 import { prepareRemovalFocus } from './removal-focus.js';
 import { hasText, warnInDevelopment } from './text.js';
+import { focusClickedTrigger } from './trigger-focus.js';
 
 /** One action of a summary row: a link when it has `href`, otherwise a button that reports `value`.
  * `value` is unique in its row; `label` is the visible text. */
@@ -21,6 +22,8 @@ export function getSummaryListActions(actions: readonly SummaryListAction[] | nu
 export function prepareSummaryListFocus(button: HTMLElement): () => void {
   const list = button.closest('dl');
   if (!list) return () => {};
+  // Safari does not focus a button that is clicked, and focus moves on from the focused button only.
+  focusClickedTrigger(button);
   const action = (button.dataset.hwAction ?? '').replace(/["\\]/g, '\\$&');
   return prepareRemovalFocus(list, button, { item: '.hw-summary-row', control: `.hw-summary-actions > button[data-hw-action="${action}"]`, fallback: list });
 }

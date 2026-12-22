@@ -58,13 +58,13 @@ it('[rg-orientation] writes the orientation and hides the legend visually on req
   expect(group().dataset['orientation']).toBe('horizontal'); expect(group().firstElementChild!.className).toBe('hw-label hw-sr-only'); expect(group().firstElementChild!.textContent).toBe('طريقة الاستلام');
 });
 it('[rg-name-attribute] an aria-label or aria-labelledby names the group: no legend and no warning', () => {
-  const { root } = view(`<h2 id="heading">Delivery</h2><hw-radio-group aria-label="Delivery" [options]="options" /><hw-radio-group aria-labelledby="heading" [options]="options" />`);
+  const warnings = missingTextWarnings(); const { root } = view(`<h2 id="heading">Delivery</h2><hw-radio-group aria-label="Delivery" [options]="options" /><hw-radio-group aria-labelledby="heading" [options]="options" />`);
   const groups = [...root.querySelectorAll('fieldset')];
-  expect(groups.map(item => item.querySelector('legend'))).toEqual([null, null]); expect(groups[0]!.getAttribute('aria-label')).toBe('Delivery'); expect(groups[1]!.getAttribute('aria-labelledby')).toBe('heading');
+  expect(groups.map(item => item.querySelector('legend'))).toEqual([null, null]); expect(groups[0]!.getAttribute('aria-label')).toBe('Delivery'); expect(groups[1]!.getAttribute('aria-labelledby')).toBe('heading'); expect(warnings).toEqual([]);
 });
-it('[rg-missing-label] a missing label renders no legend; label stays optional here, as before, so nothing is reported', () => {
-  const warnings = missingTextWarnings(); const { root } = view('<hw-radio-group [options]="options" />');
-  expect(root.querySelector('legend')).toBeNull(); expect(root.querySelector('fieldset[aria-label], fieldset[aria-labelledby]')).toBeNull(); expect(warnings).toEqual([]);
+it('[rg-missing-label] a missing label renders no legend and warns once', () => {
+  const warnings = missingTextWarnings(); const { root } = view('<hw-radio-group [options]="options" /><hw-radio-group [options]="options" />');
+  expect(root.querySelector('legend')).toBeNull(); expect(root.querySelector('fieldset[aria-label], fieldset[aria-labelledby]')).toBeNull(); expect(warnings.map(message => message.split('.')[0])).toEqual(['Hawiyah: hw-radio-group requires "label"']);
 });
 it('[rg-choose] a click chooses one option and reports it once', async () => {
   const changed = vi.fn(); const { click, checked, submitted } = view(`<form><hw-radio-group ${attributes} (valueChange)="changed($event)" /></form>`, { changed });

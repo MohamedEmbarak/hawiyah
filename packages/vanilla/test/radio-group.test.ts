@@ -86,6 +86,11 @@ it('[rg-describe] keeps the authored descriptions and an authored aria-invalid',
   create(`<form>${markup({ input: 'required', attributes: 'aria-describedby="note delivery-error" aria-invalid="true"', end: '<p class="hw-error" id="delivery-error">Error</p>' })}</form>`);
   await click(1); expect(group().getAttribute('aria-describedby')).toBe('note delivery-error'); expect(group().getAttribute('aria-invalid')).toBe('true');
 });
+it('[rg-invalid-application] an aria-invalid that the application sets later stays through a change and a reset, until the application removes it', async () => {
+  create(`<form>${markup()}</form>`); group().setAttribute('aria-invalid', 'true');
+  await click(0); expect(group().getAttribute('aria-invalid')).toBe('true'); await reset(); expect(group().getAttribute('aria-invalid')).toBe('true');
+  group().removeAttribute('aria-invalid'); await click(1); expect(group().hasAttribute('aria-invalid')).toBe(false);
+});
 it('[rg-readonly] a read-only group keeps its value in the form and refuses pointer and keyboard, then edits again', async () => {
   const onValueChange = vi.fn(); create(`<form>${markup({ attributes: 'data-hw-readonly="true"' })}</form>`, { value: 'post', onValueChange });
   expect(radios().every(radio => radio.readOnly && radio.getAttribute('aria-disabled') === 'true')).toBe(true); expect(radios()[0]!.disabled).toBe(false);

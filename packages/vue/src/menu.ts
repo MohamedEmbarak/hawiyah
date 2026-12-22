@@ -3,7 +3,7 @@ import type { PropType } from "vue";
 import { createTypeahead, getNextEnabledIndex, isTypeaheadKey, restoreFocus } from "@hawiyah/core/internal";
 import type { ButtonVariant } from "./button.js";
 import { needText, rootLabel, useValue, withoutName } from "./shared.js";
-import { usePanelInView } from "./panel.js";
+import { usePanelInView, useClosedWhileDisabled } from "./panel.js";
 
 export interface MenuItem {
   value: string;
@@ -28,13 +28,14 @@ export const Menu = defineComponent({
     align: { type: String as PropType<"start" | "end">, default: "start" },
   },
   emits: { "update:open": (_value: boolean) => true, action: (_value: string) => true },
-  setup(props, { attrs, emit, slots }) {
+  setup(props, { attrs, emit, slots, expose }) {
     const id = `hw-${useId()}`;
     const root = ref<HTMLElement>();
     const panel = ref<HTMLElement>();
     // The trigger may be the application's own element, so it is found through the menu it controls.
     const trigger = () => root.value?.querySelector<HTMLElement>(`[aria-controls="${id}"]`);
     const open = useValue(() => props.open, props.defaultOpen, (v) => emit("update:open", v));
+    const shown = computed(() => open.value.value && !props.disabled);
     const focused = ref(0);
     const items = new Map<number, HTMLElement>();
     const typeahead = createTypeahead();
@@ -45,21 +46,25 @@ export const Menu = defineComponent({
       open.set(false);
       if (focus) restoreFocus(trigger());
     };
-    usePanelInView(panel, () => open.value.value, () => props.align);
+    usePanelInView(panel, () => shown.value, () => props.align);
     const show = (last = false) => {
       if (props.disabled) return;
       openOnLast = last;
       open.set(true);
     };
+    expose({
+      close: () => { if (open.asked()) close(); },
+      show: () => show(),
+    });
     // Whenever the menu opens (a press, a key or the application's state) the first enabled item, or the
     // last one after ArrowUp, becomes active and takes focus after the render; nothing runs on the server.
-    watch(() => open.value.value, (isOpen) => {
+    watch(shown, (isOpen) => {
       if (!isOpen) { typeahead.reset(); return; }
       focused.value = getNextEnabledIndex(-1, openOnLast ? "End" : "Home", props.items);
       openOnLast = false;
       items.get(focused.value)?.focus();
     }, { flush: "post" });
-    watch(() => props.disabled, (disabled) => { if (disabled && open.value.value) close(false); });
+    useClosedWhileDisabled(() => props.disabled && open.value.value, () => close(false));
     const active = computed(() => props.items[focused.value] && !props.items[focused.value]!.disabled ? focused.value : getNextEnabledIndex(-1, "Home", props.items));
     const outside = (event: Event) => {
       if (open.value.value && !root.value?.contains(event.target as Node))
@@ -76,9 +81,9 @@ export const Menu = defineComponent({
     const triggerAttrs = () => ({
       ...(props.disabled ? { disabled: true } : {}),
       "aria-haspopup": "menu" as const,
-      "aria-expanded": open.value.value,
+      "aria-expanded": shown.value,
       "aria-controls": id,
-      onClick: () => (open.value.value ? close() : show()),
+      onClick: () => (open.asked() ? close() : show()),
       onKeydown: (event: KeyboardEvent) => {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
@@ -100,7 +105,7 @@ export const Menu = defineComponent({
           },
         }),
         [
-          slots.trigger?.({ attrs: triggerAttrs(), open: open.value.value }) ?? h(
+          slots.trigger?.({ attrs: triggerAttrs(), open: shown.value }) ?? h(
             "button",
             { type: "button", class: "hw-button", "data-variant": props.triggerVariant, ...triggerAttrs() },
             needText("Menu", "triggerLabel", props.triggerLabel, "no trigger slot is given"),
@@ -114,7 +119,7 @@ export const Menu = defineComponent({
               role: "menu",
               "aria-label": rootLabel("Menu", props.label, attrs),
               "aria-labelledby": attrs["aria-labelledby"],
-              hidden: !open.value.value,
+              hidden: !shown.value,
               onKeydown: (event: KeyboardEvent) => {
                 if (event.isComposing) return;
                 if (

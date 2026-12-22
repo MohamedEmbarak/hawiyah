@@ -276,7 +276,7 @@ it('[PININPUT-01][PININPUT-02][rich-inputs-12] separators and Arabic-Indic digit
   expect(input.value).toBe('987654'); expect(changed.mock.calls).toEqual([['987654']]);
 });
 
-it('[PININPUT-05] onComplete runs once, after the value change, when the reader fills the last digit; not for a reset or the application', async () => {
+it('[PININPUT-05] onComplete runs once, after the value change, when the reader fills the last digit; not for a reset, the application or a read-only input', async () => {
   const seen: string[] = []; const pin = (props: Partial<PinInputProps>, key?: string) => <form><PinInput key={key} id="pin" label="الرمز" length={4} onValueChange={value => seen.push(`change ${value}`)} onComplete={value => seen.push(`complete ${value}`)} {...props} /></form>;
   const { host, form, render } = await mount(pin({ defaultValue: '1234' })); const input = q(host, '#pin'); expect(seen).toEqual([]);
   await act(async () => { setValue(input, '123'); }); await act(async () => { setValue(input, '1239'); }); expect(seen.splice(0)).toEqual(['change 123', 'change 1239', 'complete 1239']);
@@ -284,6 +284,7 @@ it('[PININPUT-05] onComplete runs once, after the value change, when the reader 
   await act(async () => { setValue(input, '55-66', 'insertFromPaste'); }); expect(seen.splice(0)).toEqual(['change 5566', 'complete 5566']);
   await reset(form); expect(seen.splice(0)).toEqual(['change 1234']);
   await render(pin({ value: '12' }, 'controlled')); await render(pin({ value: '1234' }, 'controlled')); expect(seen).toEqual([]);
+  await render(pin({ defaultValue: '12', readOnly: true }, 'locked')); const locked = q(host, '#pin'); await act(async () => { setValue(locked, '9999'); }); expect(seen).toEqual([]); expect(locked.value).toBe('12');
 });
 
 it('[INV-08][INV-03][INV-05][RESET-01][RESET-07][rich-inputs-12] an incomplete PIN is invalid after blur or a failed submission until complete, empty or reset', async () => {

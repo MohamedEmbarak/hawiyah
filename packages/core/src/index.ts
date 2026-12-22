@@ -123,4 +123,9 @@ export type { DateFieldPart, DateFieldParts, DateFieldsViolation, DateFieldsOpti
 export { identifierFormats, normalizeIdentifier, formatIdentifier, getIdentifierViolation } from './identifier-field.js';
 export type { IdentifierFormatRule, IdentifierFormatName, IdentifierFormat, IdentifierViolation } from './identifier-field.js';
 export { focusErrorTarget } from './error-summary.js';
+export * from './date-fields.js';
+export * from './identifier-field.js';
+export { rewriteInputText } from './input-text.js';
+export { setCheckboxGroupValidity } from './checkbox-group.js';
+export { setOwnValidity } from './own-validity.js';
 export type { ErrorSummaryItem } from './error-summary.js';

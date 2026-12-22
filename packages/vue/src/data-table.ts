@@ -99,8 +99,9 @@ export const DataTable = defineComponent({
                           type: "button",
                           "aria-label": optionalText(props.getSortLabel?.(column, next)),
                           onClick: () => {
+                            const again = key.asked() === column.key && direction.asked() === "ascending";
                             key.set(column.key);
-                            direction.set(next);
+                            direction.set(again ? "descending" : "ascending");
                           },
                         },
                         [

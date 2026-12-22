@@ -60,8 +60,9 @@ export function Pagination({ page, defaultPage = 1, totalPages, onPageChange,
     const next = normalizePaginationPage(requested, total);
     close();
     if (gap) {gap.querySelector<HTMLElement>('summary')?.focus(); pendingFocus.current = next !== current ? next : null;}
-    if (next !== current) setPage(next);
+    setPage(held => next === normalizePaginationPage(held, total) ? held : next);
   };
+  const step = (by: number) => { if (!blocked()) { close(); setPage(held => { const from = normalizePaginationPage(held, total), next = normalizePaginationPage(from + by, total); return next === from ? held : next; }); } };
   const jump = (node: HTMLElement, start: number, end: number) => {
     const input = node.querySelector<HTMLInputElement>('input');
     if(!input || blocked()) return;
@@ -76,7 +77,7 @@ export function Pagination({ page, defaultPage = 1, totalPages, onPageChange,
     const details = (event.target as HTMLElement).closest<HTMLDetailsElement>('.hw-pagination-gap[open]');
     if (details) {event.preventDefault(); details.open = false; details.querySelector<HTMLElement>('summary')?.focus();}
   }}>
-    <button className="hw-button hw-pagination-arrow" data-variant="ghost" data-hw-previous="" type="button" aria-label={copy.previous} disabled={disabled} aria-disabled={!disabled && current === 1 ? true : undefined} onClick={() => select(current - 1)} />
+    <button className="hw-button hw-pagination-arrow" data-variant="ghost" data-hw-previous="" type="button" aria-label={copy.previous} disabled={disabled} aria-disabled={!disabled && current === 1 ? true : undefined} onClick={() => step(-1)} />
     {items.map(item => typeof item === 'number' ? <button key={item} className="hw-button hw-pagination-item" data-variant="ghost" data-hw-page={item} type="button" disabled={disabled} aria-label={copy.page?.(item) || undefined} aria-current={item === current ? 'page' : undefined} onClick={() => select(item)}>{formatPage(item)}</button> :
       disabled ? <span key={'gap-' + item.start} className="hw-pagination-ellipsis" aria-hidden="true">…</span> :
       <details key={'gap-' + item.start} className="hw-pagination-gap" onToggle={event => {if(blocked()) syncInherited();else if(event.currentTarget.open) close(event.currentTarget);}}>
@@ -86,6 +87,6 @@ export function Pagination({ page, defaultPage = 1, totalPages, onPageChange,
           <div className="hw-pagination-jump" onKeyDown={event => {if(event.key === 'Enter') {event.preventDefault(); jump(event.currentTarget, item.start, item.end);}}}><label className="hw-label">{copy.jump}<PaginationJumpInput start={item.start} end={item.end} /></label><button type="button" className="hw-button" data-hw-jump-submit="" onClick={event => jump(event.currentTarget.parentElement!, item.start, item.end)}>{copy.go}</button></div>}
         </div>
       </details>)}
-    <button className="hw-button hw-pagination-arrow" data-variant="ghost" data-hw-next="" type="button" aria-label={copy.next} disabled={disabled} aria-disabled={!disabled && current === total ? true : undefined} onClick={() => select(current + 1)} />
+    <button className="hw-button hw-pagination-arrow" data-variant="ghost" data-hw-next="" type="button" aria-label={copy.next} disabled={disabled} aria-disabled={!disabled && current === total ? true : undefined} onClick={() => step(1)} />
   </nav>;
 }

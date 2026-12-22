@@ -3,7 +3,7 @@ source:
   summary: 57f4ac18e1b5
   example: 5a970c620204
   variants-and-states: 2c51cd884a26
-  api: 068ddfba0ea0
+  api: df03bfbf0bd1
   accessibility: 06c42d130be5
   rtl-and-localisation: e84147998fae
   platforms-code-reference: 8e1ca74f634d
@@ -479,7 +479,7 @@ template: `<div class="hw-stack">
 
 تهيّئ الدالة `createDateFields(root, options)` عنصر `fieldset` فيه ثلاثة عناصر إدخال تحمل الخاصية `data-hw-part`، وقيمتها day أو month أو year؛ وتفعل الدالة `enhance()` ذلك للعنصر الذي يحمل `data-hw="date-fields"`. ويوفّر الترميز عنصر `legend`، وتسمية كل عنصر إدخال، وعلامة المجموعة المطلوبة، والنص الإرشادي الذي يُكتب معرّفه في الخاصية `aria-describedby` لعنصر `fieldset`. وتحمل كل تسمية اسم عنصر إدخالها في `data-part`، وبه تجعل ورقة الأنماط السنة أعرض.
 
-يمكن كتابة كل خيار سوى `onValueChange` على عنصر `fieldset` أيضًا بالصيغة `data-hw-<name>`، ويُكتب الاسم فيها بأحرف صغيرة تفصل بين كلماته شرطات، كما في الأمثلة؛ والخيار المُمرَّر إلى الدالة المُنشئة هو الغالب. و`calendar` هو `gregory` ما لم يُضبط. وتُقرأ `value` بعد الخيار من `data-hw-value` ثم من نصوص عناصر الإدخال، وتُقرأ `required` أيضًا من الخاصية الأصلية لعنصر إدخال. ولا تسمّي `label` و`dayLabel` و`monthLabel` و`yearLabel` المجموعة أو عنصر الإدخال إلا إذا لم يسمِّه الترميز. وفي المجموعة المخصّصة للقراءة فقط تحمل عناصر الإدخال الثلاثة الخاصية `readonly`، وفي المجموعة المعطَّلة يحمل عنصر `fieldset` الخاصية `disabled`.
+يمكن كتابة كل خيار سوى `onValueChange` على عنصر `fieldset` أيضًا بالصيغة `data-hw-<name>`، ويُكتب الاسم فيها بأحرف صغيرة تفصل بين كلماته شرطات، كما في الأمثلة؛ والخيار المُمرَّر إلى الدالة المُنشئة هو الغالب. و`calendar` هو `gregory` ما لم يُضبط. وتُقرأ `value` بعد الخيار من `data-hw-value` ثم من نصوص عناصر الإدخال، وتُقرأ `required` أيضًا من الخاصية الأصلية لعنصر إدخال. ولا تسمّي `label` و`dayLabel` و`monthLabel` و`yearLabel` المجموعة أو عنصر الإدخال إلا إذا لم يسمِّه الترميز. وفي المجموعة المخصّصة للقراءة فقط تحمل عناصر الإدخال الثلاثة الخاصية `readonly`، وفي المجموعة المعطَّلة يحمل عنصر `fieldset` الخاصية `disabled`. وتضبط الخاصيتان `data-size` و`data-variant` على عنصر `fieldset` حجم عناصر الإدخال الثلاثة (`sm` أو `md` أو `lg`) ومظهرها (`outline` أو `filled`)؛ ودونهما تكون المجموعة بالحجم المتوسط وبالمظهر ذي الإطار.
 
 تضيف `name` بعد صف عناصر الإدخال عنصر إدخال مخفيًا يحمل التاريخ بصيغة ISO؛ ولا تحتاج عناصر الإدخال الثلاثة إلى اسم خاص بها. وتُكتب الرسالة في عنصر من المجموعة يحمل الخاصية `data-hw-error`، وإلا ففي فقرة جديدة بعد النص الإرشادي. وما دامت في المجموعة فقرة بالصنف `hw-error` فيها نص من التطبيق، لا يكتب المتحكم رسالة. ويزيل المتحكم الخاصية `maxlength` من عناصر الإدخال، لأن المتصفح يقتطع بها النص الملصق قبل إزالة مسافاته.
 
@@ -515,6 +515,8 @@ template: `<div class="hw-stack">
 | `requiredMessage` | `string` | `false` | — |
 | `calendar` | `'gregory' \| 'islamic-umalqura'` | `false` | `'gregory'` |
 | `unsupportedMessage` | `string` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 تحمل DateFields سلسلة نصية لتاريخ بصيغة ISO. مرّر `value` مع `onValueChange` لمجموعة متحكَّم فيها، أو `defaultValue` لمجموعة غير متحكَّم فيها. ويتلقّى `onValueChange` السلسلة النصية الفارغة حالما لا تعود النصوص تاريخًا صحيحًا، ولا يُستدعى لقيمة يضبطها التطبيق.
 
@@ -551,6 +553,8 @@ template: `<div class="hw-stack">
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 يربط `v-model` السلسلة النصية للتاريخ بصيغة ISO، وتضبط الخاصية `defaultValue` القيمة الأولية لمجموعة غير متحكَّم فيها. و`label` مطلوبة ما لم تسمِّ `aria-label` أو `aria-labelledby` أو المكوّن [حقل](./field.md) المحيط بها المجموعةَ. و`requiredMessage` مطلوبة مع `required`، و`unsupportedMessage` مع تقويم أم القرى.
 
@@ -591,6 +595,8 @@ template: `<div class="hw-stack">
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | input | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 يحمل `HwDateFieldsComponent` (`hw-date-fields`) السلسلة النصية للتاريخ بصيغة ISO. اربط `[(value)]` ربطًا ثنائي الاتجاه، أو استخدم المكوّن عنصرَ تحكم في النموذج مع `ngModel` أو `formControl`. والمُدخل `label` مطلوب ما لم تسمِّ `aria-label` أو `aria-labelledby` أو عنصر `hw-field` محيط المجموعةَ. والمُدخل `requiredMessage` مطلوب مع `required`، و`unsupportedMessage` مع تقويم أم القرى. ويضبط `controlId` معرّف عنصر `fieldset`.
 

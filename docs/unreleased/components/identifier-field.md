@@ -410,7 +410,7 @@ Table: Options of createIdentifierField
 | `label` | `string` | `false` | — |
 | `onValueChange` | `(value: string) => void` | `false` | — |
 
-`createIdentifierField(root, options)` takes an element with the class `hw-field` that holds a native input marked `data-hw-identifier-input`; `enhance()` creates the same controller for `data-hw="identifier-field"`. The markup supplies the label, the marker of a required field and the hint, whose id stands in `aria-describedby` of the input. `name`, `form`, `required`, `disabled` and `readonly` are attributes of the input.
+`createIdentifierField(root, options)` takes an element with the class `hw-field` that holds a native input marked `data-hw-identifier-input`; `enhance()` creates the same controller for `data-hw="identifier-field"`. The markup supplies the label, the marker of a required field and the hint, whose id stands in `aria-describedby` of the input. `name`, `form`, `required`, `disabled` and `readonly` are attributes of the input. So are `data-size` (`sm`, `md` or `lg`) and `data-variant` (`outline` or `filled`), which set its size and its appearance; without them the field is medium and outline.
 
 `format` is required: without it, or with an unknown name, the factory throws an error. It is read once, from the option or from `data-hw-format`, which holds the name of a format or a rule as JSON. `invalidMessage` is also read from `data-hw-invalid-message`, `value` from `data-hw-value` and then from the input, and `label` from `data-hw-label`. `label` names the input only where the markup gives it no name.
 
@@ -436,6 +436,8 @@ Table: Props of IdentifierField
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 IdentifierField holds a string. Use `value` with `onValueChange` for a controlled field, or `defaultValue` for an uncontrolled one. `onValueChange` receives every change, also of an incomplete number, and it is not called for a value that the application sets.
 
@@ -462,6 +464,8 @@ Table: Props, events and slots of IdentifierField
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 `v-model` binds the string, and `defaultValue` sets the initial value of an uncontrolled field. `update:modelValue` reports every change, also of an incomplete number. `label` is required unless `aria-label`, `aria-labelledby` or a surrounding [Field](./field.md) names the input.
 
@@ -494,6 +498,8 @@ Table: Inputs, outputs and content of hw-identifier-field
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | input | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 `HwIdentifierFieldComponent` (`hw-identifier-field`) holds the string. Bind `[(value)]`, or use the component as a form control with `ngModel` or `formControl`. `label` is required unless `aria-label`, `aria-labelledby` or a surrounding `hw-field` names the input. `controlId` sets the id of the input. `focused` and `blurred` report the focus of the input, and `focus()` moves focus to it.
 

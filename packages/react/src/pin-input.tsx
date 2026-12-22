@@ -14,6 +14,6 @@ export function PinInput({ value, defaultValue = '', onValueChange, onComplete, 
   useFormReset(input, () => { setStored(normalize(defaultValue)); setIncomplete(false); });
   // No maxlength: the browser would cut a pasted '123 456' before the separators are removed.
   return <Field label={label} hint={hint} error={error} required={props.required} controlId={props.id ?? id} className="hw-pin-input"><InputControl {...props} ref={node => { input.current = node; assignRef(ref, node); }} className={className} type="text" inputMode="numeric" autoComplete="one-time-code" pattern={`[0-9]{${count}}`} value={current} aria-invalid={incomplete ? true : props['aria-invalid']}
-    onChange={event => { const next = normalize(event.currentTarget.value, current, (event.nativeEvent as InputEvent).inputType); if (!next || next.length === count) setIncomplete(false); setStored(next); if (next !== current && next.length === count) onComplete?.(next); }}
+    onChange={event => { if (props.readOnly) return; const next = normalize(event.currentTarget.value, current, (event.nativeEvent as InputEvent).inputType); if (!next || next.length === count) setIncomplete(false); setStored(next); if (next !== current && next.length === count) onComplete?.(next); }}
     onBlur={event => { onBlur?.(event); setIncomplete(current.length > 0 && current.length < count); }} />{showSlots && <span aria-hidden="true" className="hw-pin-slots">{Array.from({ length: count }, (_, index) => <span key={index}>{current[index] || '·'}</span>)}</span>}</Field>;
 }

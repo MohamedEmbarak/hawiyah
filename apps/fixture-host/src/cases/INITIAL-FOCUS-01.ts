@@ -36,7 +36,7 @@ const fixture: FixtureCase = {
     const field = (name: string, label: string, attributes: Record<string, unknown> = {}) => vh('label', { class: 'hw-field' }, [vh('span', { class: 'hw-label' }, label), vh('input', { class: 'hw-input', name, ...attributes })]);
     return mountVue(root, {
       render: () => vh(VueDialog, { title: text.title, closeLabel: text.close }, {
-        trigger: ({ open }: { open: () => void }) => vh(VueButton, { onClick: open }, () => text.open),
+        trigger: ({ attrs }: { attrs: Record<string, unknown> }) => vh(VueButton, attrs, () => text.open),
         default: () => [field('name', text.name), field('phone', text.phone, { autofocus: true })],
       }),
     });

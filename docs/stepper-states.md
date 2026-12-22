@@ -136,5 +136,6 @@ states. Keep contrast sufficient in all themes; retain numbers/check marks and
 system-color current marker. Layout remains logical for RTL/LTR and follows the
 existing responsive rules. State changes introduce no animation. This is an
 API/style extension, not evidence of official DGA certification or a new visual
-parity claim. The separately composed mobile progress ring remains application
-owned and must be updated alongside the list when used.
+parity claim. A mobile progress ring that is composed separately remains application
+owned and must be updated alongside the list. StepProgress composes the list and the
+ring and keeps both on the same step.

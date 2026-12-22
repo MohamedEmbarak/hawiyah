@@ -75,7 +75,9 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
       status = input.ownerDocument.createElement('div'); status.className = 'hw-sr-only'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true');
       popupHost.append(list); root.append(status);
     }
-    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-expanded', String(open)); input.setAttribute('aria-controls', list.id); input.setAttribute('autocomplete', 'off');
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-expanded', String(open)); input.setAttribute('aria-controls', list.id);
+    // The browser shows no second list, unless the application has written an autocomplete of its own.
+    if (!input.hasAttribute('autocomplete')) input.setAttribute('autocomplete', 'off');
   };
   scope.add(() => { list?.remove(); status?.remove(); restoreAria(); });
   const renderBase = () => {

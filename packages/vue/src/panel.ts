@@ -10,3 +10,8 @@ export function usePanelInView(panel: Ref<HTMLElement | undefined>, open: () => 
   watch([open, align], place, { flush: "post" });
   onBeforeUnmount(() => release?.());
 }
+/** A disabled popup is closed and says so, whether `disabled` or the open state came last. */
+export function useClosedWhileDisabled(blocked: () => boolean, close: () => void) {
+  onMounted(() => { if (blocked()) close(); });
+  watch(blocked, (now) => { if (now) close(); });
+}
