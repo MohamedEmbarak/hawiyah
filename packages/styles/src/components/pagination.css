@@ -43,6 +43,8 @@
   font-weight: 400; line-height: 1; text-decoration: none; cursor: pointer;
   transition: background-color var(--hw-duration-pagination) ease, color var(--hw-duration-pagination) ease;
 }
+/* The height of a page is fixed, so its text gets all of it, also at twice its size. */
+.hw-pagination .hw-button:is(.hw-pagination-item, .hw-pagination-arrow) { padding-block: 0; }
 .hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, [data-hw-page]):is(:hover, :active):not(:disabled, [aria-disabled='true']) { background: var(--hw-color-surface-hover); color: var(--hw-color-text); box-shadow: none; }
 .hw-pagination :is(.hw-pagination-item, [data-hw-page])[aria-current='page'] { color: var(--hw-color-text); font-weight: var(--hw-profile-page-weight, var(--hw-weight-semibold)); background: var(--hw-profile-page-current-bg, var(--hw-color-primary-subtle)); border-color: var(--hw-profile-page-current-border, var(--hw-color-primary)); }
 .hw-pagination :is(.hw-pagination-item, [data-hw-page])[aria-current='page']::after {
