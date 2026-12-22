@@ -10,7 +10,7 @@ const items: HwAppliedFilterItem[] = [{ id: 'a', label: 'Approved' }, { id: 'b',
 const functions = { count: (count: number) => `${count} active`, name: (item: HwAppliedFilterItem) => `Remove ${item.label}` };
 const texts = 'label="Filter requests" filterLabel="Filter" applyLabel="Apply"';
 // The same markup in the four adapters, inside the hosts of the panel and of the group.
-const panelMarkup = '<form class="hw-filter-panel" method="get" aria-label="Filter requests" data-open="false"><button type="button" class="hw-button hw-filter-panel-toggle" data-variant="outline" data-size="md" aria-expanded="false" aria-controls="{id}"><span class="hw-icon" data-icon="filter-horizontal" aria-hidden="true"></span>Filter <span class="hw-filter-panel-count">2 active</span></button><div class="hw-filter-panel-content" id="{id}"><hw-filter-group label="Status"><details class="hw-filter-group" open=""><summary class="hw-filter-group-summary">Status</summary><div class="hw-filter-group-content"><input name="q"></div></details></hw-filter-group><div class="hw-filter-panel-actions"><button type="submit" class="hw-button" data-variant="primary" data-size="md">Apply</button><button type="button" class="hw-button" data-variant="ghost" data-size="md">Clear</button></div></div></form>';
+const panelMarkup = '<form class="hw-filter-panel" method="get" aria-label="Filter requests" data-open="false"><button type="button" class="hw-button hw-filter-panel-toggle" data-variant="outline" data-size="md" aria-expanded="false" aria-controls="{id}"><span class="hw-icon" data-icon="filter-horizontal" aria-hidden="true"></span>Filter <span class="hw-filter-panel-count">2 active</span></button><div class="hw-filter-panel-content" id="{id}"><hw-filter-group label="Status"><details class="hw-filter-group" aria-labelledby="{group}" open=""><summary class="hw-filter-group-summary" id="{group}">Status</summary><div class="hw-filter-group-content"><input name="q"></div></details></hw-filter-group><div class="hw-filter-panel-actions"><button type="submit" class="hw-button" data-variant="primary" data-size="md">Apply</button><button type="button" class="hw-button" data-variant="ghost" data-size="md">Clear</button></div></div></form>';
 const chipsMarkup = '<ul role="list"><li><span class="hw-chip" data-tone="neutral">Approved<button type="button" aria-label="Remove Approved"><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button></span></li></ul>';
 const parts = (root: HTMLElement) => ({
   form: root.querySelector<HTMLFormElement>('form')!, toggle: root.querySelector<HTMLButtonElement>('.hw-filter-panel-toggle')!, list: root.querySelector<HTMLElement>('hw-applied-filters')!,
@@ -19,19 +19,23 @@ const parts = (root: HTMLElement) => ({
 const settle = () => new Promise(resolve => setTimeout(resolve, 5));
 const press = async (element: HTMLElement, update: () => void) => { element.focus(); element.click(); update(); await settle(); update(); };
 /** jsdom evaluates no media query: from 48rem the stylesheet hides the toggle, which is what this rule does. */
-const wide = () => { const sheet = document.createElement('style'); sheet.textContent = '.hw-filter-panel-toggle { display: none; }'; document.body.append(sheet); };
+const wide = () => { const sheet = document.createElement('style'); sheet.dataset.width = ''; sheet.textContent = '.hw-filter-panel-toggle { display: none; }'; document.body.append(sheet); };
+/** The window becomes narrower than 48rem: the toggle shows, and the content only while the panel is open. jsdom has no
+ * layout, so the callbacks stand for the observer that reports the new size of the toggle. */
+const observers = new Set<() => void>();
+const narrow = () => { document.querySelector('style[data-width]')!.textContent = '.hw-filter-panel:not([data-open="true"]) > .hw-filter-panel-content { display: none; }'; for (const resized of observers) resized(); };
 /** Whether each submission was prevented when it left the component. Prevents all of them, because jsdom cannot navigate. */
 const submissions: boolean[] = [];
 const watch = (event: Event) => { submissions.push(event.defaultPrevented); event.preventDefault(); };
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
-beforeEach(() => { submissions.length = 0; document.addEventListener('submit', watch); });
-afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren(); document.removeEventListener('submit', watch); });
+beforeEach(() => { submissions.length = 0; document.addEventListener('submit', watch); observers.clear(); vi.stubGlobal('ResizeObserver', class { constructor(private readonly callback: () => void) {} observe() { observers.add(this.callback); } disconnect() { observers.delete(this.callback); } }); });
+afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren(); document.removeEventListener('submit', watch); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 it('[fp-markup] renders the closed panel, its open group and its actions', () => {
   const { root } = page(`<hw-filter-panel ${texts} [activeCount]="2" [getActiveMessage]="count" clearLabel="Clear" (apply)="noop()" (clear)="noop()"><hw-filter-group label="Status"><input name="q"></hw-filter-group></hw-filter-panel>`, { ...functions, noop: () => {} });
   const { form, toggle } = parts(root), id = toggle.getAttribute('aria-controls')!;
-  expect(id).toMatch(/-content$/); expect(markup(form)).toBe(markup(panelMarkup.replaceAll('{id}', id)));
+  expect(id).toMatch(/-content$/); expect(markup(form)).toBe(markup(panelMarkup.replaceAll('{id}', id).replaceAll('{group}', root.querySelector('summary')!.id)));
 });
 it('[fp-name] takes aria-label, else aria-labelledby, else label, and leaves none on the host', () => {
   const { root } = page('<hw-filter-panel aria-label="Own name" label="Other" filterLabel="Filter" applyLabel="Apply" id="filters" class="extra" action="/requests" method="post" /><hw-filter-panel aria-labelledby="heading" filterLabel="Filter" applyLabel="Apply" />');
@@ -98,10 +102,30 @@ it('[fp-invalid-script] opens before the event returns and reports each change o
   parts(root).form.requestSubmit(); expect([parts(root).form.dataset.open, root.querySelector('details')!.open]).toEqual(['true', true]);
   update(); await settle(); expect(changes.sort()).toEqual(['group true', 'panel true']); expect(parts(root).form.dataset.open).toBe('true');
 });
+it('[fp-invalid-layout] reads the layout while the event is dispatched, once the panel and the group are open: Safari needs it to focus the control', () => {
+  const { root } = page(`<hw-filter-panel ${texts}><hw-filter-group label="Status" [open]="false"><input required></hw-filter-group></hw-filter-panel>`), read: unknown[] = [];
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(() => { read.push([parts(root).form.dataset.open, root.querySelector('details')!.open]); return {} as DOMRect; });
+  root.querySelector('input')!.dispatchEvent(new Event('invalid', { cancelable: true })); expect(read.at(-1)).toEqual(['true', true]);
+});
+it('[fp-narrow] opens the closed panel when it would disappear around the focused control, and reports it once', () => {
+  const changes: boolean[] = []; wide();
+  const { root, update, fixture } = page(`<hw-filter-panel ${texts} (openChange)="changes.push($event)"><input name="q"></hw-filter-panel>`, { changes }), { form, toggle } = parts(root), input = root.querySelector('input')!;
+  // Without a turn of the application: the browser drops the focus at the end of the same frame.
+  input.focus(); narrow(); expect(form.dataset.open).toBe('true'); expect(toggle.getAttribute('aria-expanded')).toBe('true'); expect(changes).toEqual([true]); expect(document.activeElement).toBe(input); narrow(); expect(changes).toEqual([true]);
+  toggle.click(); update(); toggle.focus(); narrow(); expect(changes).toEqual([true, false]); expect(form.dataset.open).toBe('false');
+  expect(observers.size).toBe(1); fixture.destroy(); expect(observers.size).toBe(0);
+});
 it('[fp-group] is open by default, toggles from the summary and reports each change once', async () => {
   const changes: boolean[] = []; const { root, update } = page('<hw-filter-group label="Status" (openChange)="changes.push($event)"><input></hw-filter-group>', { changes });
   const group = root.querySelector('details')!, summary = root.querySelector('summary')!;
   expect(group.open).toBe(true); await press(summary, update); expect(group.open).toBe(false); await press(summary, update); expect(group.open).toBe(true); expect(changes).toEqual([false, true]);
+});
+it('[fp-group-name] is a group named by its summary, unless the host names it', () => {
+  const { root } = page('<hw-filter-group label="Status" /><hw-filter-group label="Date" aria-label="Date of the request" aria-describedby="hint" /><hw-filter-group label="Fee" aria-labelledby="heading fee" />');
+  const names = [...root.querySelectorAll('details')].map(group => [group.getAttribute('aria-label'), group.getAttribute('aria-labelledby'), group.getAttribute('aria-describedby')]), first = root.querySelector('summary')!.id;
+  expect(first).toMatch(/-label$/); expect(new Set([...root.querySelectorAll('summary')].map(summary => summary.id)).size).toBe(3);
+  expect(names).toEqual([[null, first, null], ['Date of the request', null, 'hint'], [null, 'heading fee', null]]);
+  for (const host of root.querySelectorAll('hw-filter-group')) expect([...host.attributes].filter(({ name }) => name.startsWith('aria-'))).toEqual([]);
 });
 it('[fp-group-native] follows a disclosure the browser opens itself', async () => {
   const { root, state } = page('<hw-filter-group label="Status" [(open)]="open" />', { open: false }); root.querySelector('details')!.open = true; await settle(); expect(state.open).toBe(true);

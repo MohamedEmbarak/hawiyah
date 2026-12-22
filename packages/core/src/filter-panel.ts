@@ -32,6 +32,27 @@ export function closeFilterPanel(panel: HTMLElement, close: () => void): void {
   if (!active || active === panel.ownerDocument.body || panel.contains(active)) toggle.focus();
 }
 
+/** The content of a closed panel leaves the page when the toggle starts to show: the reader zooms in, or turns the device.
+ * When focus is in that content, `reveal` is called and has to open the panel at once: the browser drops the focus of a
+ * control that is no longer displayed. Chrome may do so before it reports the size of the toggle, and then the control gets
+ * its focus back. A panel that closes while the toggle shows stays closed: whoever closes it places the focus. */
+export function observeFilterPanel(panel: HTMLElement, reveal: () => void): { destroy(): void } {
+  const toggle = panel.querySelector<HTMLElement>('.hw-filter-panel-toggle'), Observer = panel.ownerDocument.defaultView?.ResizeObserver;
+  if (!toggle || !Observer) return { destroy() {} };
+  const concealed = () => { const content = panel.querySelector('.hw-filter-panel-content'); return content && displayedToggle(panel) && !isRendered(content) ? content : undefined; };
+  let shown = false, dropped: HTMLElement | undefined;
+  const leave = (event: FocusEvent) => { const control = event.target as HTMLElement; dropped = concealed()?.contains(control) ? control : undefined; };
+  const observer = new Observer(() => {
+    const starts = !shown, control = dropped, content = concealed(), active = (panel.getRootNode() as Document | ShadowRoot).activeElement;
+    shown = Boolean(displayedToggle(panel)); dropped = undefined;
+    if (!starts || !content) return;
+    if (content.contains(active)) reveal();
+    else if (control && (!active || active === panel.ownerDocument.body)) { reveal(); control.focus(); }
+  });
+  observer.observe(toggle); panel.addEventListener('focusout', leave);
+  return { destroy() { observer.disconnect(); panel.removeEventListener('focusout', leave); } };
+}
+
 /** Call when the clear button is activated, and the result once after a render without that button: an application may offer
  * it only while filters are in use. Focus that was on it goes to the submit button beside it. */
 export function prepareFilterClearFocus(button: HTMLElement): () => void {

@@ -332,5 +332,5 @@ export { confirmationIcons } from './confirmation-panel.js';
 export type { ConfirmationTone } from './confirmation-panel.js';
 export { getStepProgress, getStepProgressState } from './step-progress.js';
 export type { StepProgressItem, StepProgressState } from './step-progress.js';
-export { closeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from './filter-panel.js';
+export { closeFilterPanel, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from './filter-panel.js';
 export type { AppliedFilterItem } from './filter-panel.js';

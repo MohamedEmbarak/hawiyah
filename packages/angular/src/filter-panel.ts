@@ -1,19 +1,20 @@
 import { booleanAttribute, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, numberAttribute, Output, signal } from '@angular/core';
-import { closeFilterPanel, hasText, prepareAppliedFilterFocus } from '@hawiyah/core';
+import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus } from '@hawiyah/core';
 import type { AppliedFilterItem } from '@hawiyah/core';
-import { hostHasName, injectHostAttribute } from './host-attributes';
+import { forwardedAriaHost, hostHasName, injectHostAttribute } from './host-attributes';
 import { injectId } from './ids';
 import { HwObservedEmitter, injectIsBrowser } from './platform';
 import { HwNamedRoot } from './root-name';
 import { HwTexts } from './text';
 
 /** Call in an injection context: runs `reveal` when the browser reports an invalid control inside the host. The event
- * does not bubble, so it is heard while it is captured. */
+ * does not bubble, so it is heard while it is captured. The layout is read then, because until that Safari cannot focus a
+ * control in what has just been opened. */
 function onInvalidInside(reveal: () => void): void {
   if (!injectIsBrowser()) return;
-  const host: HTMLElement = inject(ElementRef).nativeElement;
-  host.addEventListener('invalid', reveal, true);
-  inject(DestroyRef).onDestroy(() => host.removeEventListener('invalid', reveal, true));
+  const host: HTMLElement = inject(ElementRef).nativeElement, invalid = () => { reveal(); host.getBoundingClientRect(); };
+  host.addEventListener('invalid', invalid, true);
+  inject(DestroyRef).onDestroy(() => host.removeEventListener('invalid', invalid, true));
 }
 
 /** A native form around the filters of a list. It must not be placed inside another form. The application projects the
@@ -43,11 +44,14 @@ export class HwFilterPanelComponent extends HwNamedRoot {
   protected readonly texts = new HwTexts('hw-filter-panel');
   protected readonly contentId = `${injectId('hw-filter-panel')}-content`;
   private readonly changeDetector = inject(ChangeDetectorRef);
-  constructor() {
-    super();
-    // Shown at once: the browser looks for a control it can focus as soon as the event has been dispatched.
-    onInvalidInside(() => { if (!this.open) { this.setOpen(true); this.changeDetector.detectChanges(); } });
-  }
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement; private readonly browser = injectIsBrowser();
+  private observer?: ReturnType<typeof observeFilterPanel>;
+  // Shown at once: the browser looks for a control it can focus as soon as the event has been dispatched.
+  private readonly reveal = () => { if (!this.open) { this.setOpen(true); this.changeDetector.detectChanges(); } };
+  constructor() { super(); onInvalidInside(this.reveal); }
+  // The window became narrower while a control of a closed panel had focus.
+  ngAfterViewInit(): void { if (this.browser) this.observer = observeFilterPanel(this.host.querySelector('form')!, this.reveal); }
+  ngOnDestroy(): void { this.observer?.destroy(); }
   protected get activeMessage(): string | null { return this.activeCount > 0 ? this.texts.call('getActiveMessage', this.getActiveMessage, [this.activeCount], 'activeCount is above 0') : null; }
   protected setOpen(open: boolean): void { if (this.open === open) return; this.open = open; this.openChange.emit(open); }
   protected submit(event: Event): void {
@@ -60,15 +64,20 @@ export class HwFilterPanelComponent extends HwNamedRoot {
   }
 }
 
-/** A native disclosure around the controls of one filter. It opens when the browser reports an invalid control inside it. */
-@Component({selector: 'hw-filter-group', standalone: true, template: `<details class="hw-filter-group" [attr.open]="open ? '' : null" (toggle)="toggled($event)"><summary class="hw-filter-group-summary">{{ texts.need('label', label) }}</summary><div class="hw-filter-group-content"><ng-content /></div></details>`})
+/** A native disclosure around the controls of one filter: a group that `label` names, unless an aria-label or
+ * aria-labelledby on the host does. It opens when the browser reports an invalid control inside it. */
+@Component({selector: 'hw-filter-group', standalone: true, host: forwardedAriaHost, template: `<details class="hw-filter-group" [attr.aria-label]="ariaLabel || null" [attr.aria-labelledby]="ariaLabelledby || (ariaLabel ? null : labelId)" [attr.aria-describedby]="ariaDescribedby || null" [attr.open]="open ? '' : null" (toggle)="toggled($event)"><summary class="hw-filter-group-summary" [id]="labelId">{{ texts.need('label', label) }}</summary><div class="hw-filter-group-content"><ng-content /></div></details>`})
 export class HwFilterGroupComponent {
+  @Input({alias: 'aria-label'}) ariaLabel: string | null = null;
+  @Input({alias: 'aria-labelledby'}) ariaLabelledby: string | null = null;
+  @Input({alias: 'aria-describedby'}) ariaDescribedby: string | null = null;
   /** Text of the summary. */
   @Input({required: true}) label = '';
   /** Open unless set to false. */
   @Input({transform: booleanAttribute}) open = true;
   @Output() readonly openChange = new EventEmitter<boolean>();
   protected readonly texts = new HwTexts('hw-filter-group');
+  protected readonly labelId = `${injectId('hw-filter-group')}-label`;
   private readonly changeDetector = inject(ChangeDetectorRef);
   constructor() { onInvalidInside(() => { if (!this.open) { this.setOpen(true); this.changeDetector.detectChanges(); } }); }
   protected toggled(event: Event): void { this.setOpen((event.currentTarget as HTMLDetailsElement).open); }

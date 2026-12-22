@@ -1,6 +1,6 @@
-import { defineComponent, h, mergeProps, nextTick, onUnmounted, onUpdated, ref, useId } from 'vue';
+import { defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUnmounted, onUpdated, ref, useId } from 'vue';
 import type { PropType } from 'vue';
-import { closeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core';
+import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core';
 import type { AppliedFilterItem } from '@hawiyah/core';
 import { Chip } from './content.js';
 import { Button } from './forms.js';
@@ -51,17 +51,23 @@ export const FilterPanel = defineComponent({
     onUpdated(() => { if (!listens(props.onClear)) { cleared?.(); cleared = undefined; } });
     const clear = (event: MouseEvent) => { cleared = prepareFilterClearFocus(event.currentTarget as HTMLElement); act('clear'); };
     // Written before the render, also for a submission from script: the browser looks for a control it can focus as soon as
-    // the event has been dispatched. When the application keeps its value, the element shows that value again.
-    const reveal = (event: Event) => {
-      const form = event.currentTarget as HTMLFormElement;
-      if (form.dataset.open === 'true') return;
-      form.dataset.open = 'true'; setOpen(true);
+    // the event has been dispatched, and Safari finds none in what has just been opened until the layout has been read.
+    // When the application keeps its value, the element shows that value again.
+    const root = ref<HTMLFormElement>();
+    const reveal = () => {
+      const form = root.value;
+      if (!form || form.dataset.open === 'true') return;
+      form.dataset.open = 'true'; form.getBoundingClientRect(); setOpen(true);
       void nextTick(() => { form.dataset.open = String(open.value); });
     };
+    // The window became narrower while a control of a closed panel had focus.
+    let observer: ReturnType<typeof observeFilterPanel> | undefined;
+    onMounted(() => { if (root.value) observer = observeFilterPanel(root.value, reveal); });
+    onBeforeUnmount(() => observer?.destroy());
     return () => {
       const contentId = `${attrs.id ?? `hw-filter-panel-${generated}`}-content`;
       const active = props.activeCount > 0 ? textOf('FilterPanel', 'getActiveMessage', props.getActiveMessage, [props.activeCount], 'activeCount is above 0') : undefined;
-      return h('form', mergeProps(attrs, { class: 'hw-filter-panel', action: props.action, method: props.method, 'aria-label': rootLabel('FilterPanel', props.label, attrs), 'data-open': String(open.value), onSubmit: submit, onInvalidCapture: reveal }), [
+      return h('form', mergeProps(attrs, { ref: root, class: 'hw-filter-panel', action: props.action, method: props.method, 'aria-label': rootLabel('FilterPanel', props.label, attrs), 'data-open': String(open.value), onSubmit: submit, onInvalidCapture: reveal }), [
         h(Button, { variant: 'outline', class: 'hw-filter-panel-toggle', 'aria-expanded': open.value, 'aria-controls': contentId, onClick: () => setOpen(!open.value) }, () => [
           h('span', { class: 'hw-icon', 'data-icon': 'filter-horizontal', 'aria-hidden': 'true' }), needText('FilterPanel', 'filterLabel', props.filterLabel),
           active && [' ', h('span', { class: 'hw-filter-panel-count' }, active)],
@@ -78,7 +84,8 @@ export const FilterPanel = defineComponent({
   },
 });
 
-/** A native disclosure around the controls of one filter. It opens when the browser reports an invalid control inside it. */
+/** A native disclosure around the controls of one filter: a group that `label` names, unless an aria-label or
+ * aria-labelledby does. It opens when the browser reports an invalid control inside it. */
 export const FilterGroup = defineComponent({
   name: 'HwFilterGroup', inheritAttrs: false,
   props: {
@@ -88,6 +95,7 @@ export const FilterGroup = defineComponent({
   },
   emits: { 'update:open': (_open: boolean) => true },
   setup(props, { attrs, slots, emit }) {
+    const generated = useId();
     const { value: open, set: setOpen } = useValue(() => props.open, props.defaultOpen, next => emit('update:open', next));
     // The browser opens details by itself (find in page). When the application keeps its value, the element shows that value again.
     const toggled = (event: Event) => {
@@ -96,15 +104,18 @@ export const FilterGroup = defineComponent({
       setOpen(details.open);
       void nextTick(() => { if (details.open !== open.value) details.open = open.value; });
     };
-    // Opened before the render, as in FilterPanel.
+    // Opened, and the layout read, before the render, as in FilterPanel.
     const reveal = (event: Event) => {
       const details = event.currentTarget as HTMLDetailsElement;
-      if (!details.open) { details.open = true; toggled(event); }
+      if (!details.open) { details.open = true; details.getBoundingClientRect(); toggled(event); }
     };
-    return () => h('details', mergeProps(attrs, { class: 'hw-filter-group', open: open.value, onToggle: toggled, onInvalidCapture: reveal }), [
-      h('summary', { class: 'hw-filter-group-summary', onClick: (event: MouseEvent) => { event.preventDefault(); setOpen(!open.value); } }, needText('FilterGroup', 'label', props.label)),
-      h('div', { class: 'hw-filter-group-content' }, slots.default?.()),
-    ]);
+    return () => {
+      const labelId = `${attrs.id ?? `hw-filter-group-${generated}`}-label`;
+      return h('details', mergeProps(attrs, { class: 'hw-filter-group', 'aria-labelledby': attrs['aria-labelledby'] ?? (hasText(attrs['aria-label']) ? undefined : labelId), open: open.value, onToggle: toggled, onInvalidCapture: reveal }), [
+        h('summary', { class: 'hw-filter-group-summary', id: labelId, onClick: (event: MouseEvent) => { event.preventDefault(); setOpen(!open.value); } }, needText('FilterGroup', 'label', props.label)),
+        h('div', { class: 'hw-filter-group-content' }, slots.default?.()),
+      ]);
+    };
   },
 });
 

@@ -1,4 +1,4 @@
-import { closeFilterPanel, createCleanup, prepareAppliedFilterFocus, requireText, type AppliedFilterItem } from '@hawiyah/core';
+import { closeFilterPanel, createCleanup, observeFilterPanel, prepareAppliedFilterFocus, requireText, type AppliedFilterItem } from '@hawiyah/core';
 import { emit, ensureId, eventElement, named, nameRoot, remember, required, templated, text, writeText } from './dom.js';
 
 export type { AppliedFilterItem } from '@hawiyah/core';
@@ -22,8 +22,9 @@ export interface FilterPanelOptions {
 }
 export interface FilterPanelController { readonly open: boolean; setOpen(open: boolean): void; setActiveCount(count: number): void; destroy(): void }
 
-/** Enhances an authored form.hw-filter-panel, which must not be inside another form. Its FilterGroups are native details;
- * one that is closed is opened when the browser reports an invalid control inside it. */
+/** Enhances an authored form.hw-filter-panel, which must not be inside another form. Its FilterGroups are native details,
+ * named by their summary unless the markup names them; one that is closed is opened when the browser reports an invalid
+ * control inside it. */
 export function createFilterPanel(form: HTMLFormElement, options: FilterPanelOptions = {}): FilterPanelController {
   const toggle = required<HTMLButtonElement>(form, '.hw-filter-panel-toggle');
   const content = required<HTMLElement>(form, '.hw-filter-panel-content');
@@ -32,6 +33,11 @@ export function createFilterPanel(form: HTMLFormElement, options: FilterPanelOpt
   nameRoot(form, 'FilterPanel', text(form, 'label', options.label));
   if (!toggle.hasAttribute('type')) toggle.type = 'button';
   toggle.setAttribute('aria-controls', ensureId(scope, content, 'filter-panel'));
+  // Without a name the controls in a group would not say which filter they belong to.
+  for (const group of form.querySelectorAll<HTMLElement>('.hw-filter-group')) {
+    const summary = group.querySelector<HTMLElement>(':scope > summary');
+    if (summary && !named(group)) { remember(scope, group, ['aria-labelledby']); group.setAttribute('aria-labelledby', ensureId(scope, summary, 'filter-group')); }
+  }
   const activeMessage = templated(form, 'getActiveMessage', options.getActiveMessage, (count: number) => ({ count }));
   const authored = [...toggle.childNodes];
   let count = toggle.querySelector<HTMLElement>('.hw-filter-panel-count');
@@ -69,10 +75,14 @@ export function createFilterPanel(form: HTMLFormElement, options: FilterPanelOpt
     emit(form, { apply: data }); options.onApply(data);
   });
   // The event does not bubble, so it is heard while it is captured, before the browser looks for a control it can focus.
+  // Safari finds none in what has just been opened until the layout has been read.
   scope.listen(form, 'invalid', event => {
     setOpen(true);
     for (let group = eventElement(event)?.closest<HTMLDetailsElement>('details'); group && form.contains(group); group = group.parentElement?.closest('details')) group.open = true;
+    form.getBoundingClientRect();
   }, true);
+  // The window became narrower while a control of a closed panel had focus.
+  const observer = observeFilterPanel(form, () => setOpen(true)); scope.add(() => observer.destroy());
   return { get open() { return open; }, setOpen, setActiveCount, destroy: () => scope.destroy() };
 }
 
