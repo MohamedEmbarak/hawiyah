@@ -115,6 +115,24 @@ for (const adapter of ['react', 'vue', 'angular', 'vanilla'] as const) describe(
     await submit(view, control); expect(state(view, control)).toEqual(['true']);
     await view.settle(() => view.form.reset()); expect(state(view, control)).toEqual([null]);
   });
+  it.each(table)('[validation-custom] %s counts a custom validity of the application, until the application withdraws it', async (_name, control) => {
+    const view = await mount(adapter, control, { required: undefined }), natives = () => view.form.querySelectorAll<HTMLInputElement>('input:not([type=hidden]), select, textarea');
+    const withdraw = () => { for (const native of natives()) native.setCustomValidity(''); }; view.form.addEventListener('input', withdraw); view.form.addEventListener('change', withdraw);
+    await view.settle(() => { for (const native of natives()) native.setCustomValidity('Already used.'); view.form.requestSubmit(); }); expect(state(view, control)).toEqual(['true']);
+    const failures = vi.fn(); view.form.addEventListener('invalid', failures, true); await view.settle(() => view.form.requestSubmit()); expect(failures).toHaveBeenCalled(); expect(state(view, control)).toEqual(['true']);
+    await view.settle(() => control.fix(view.form)); expect(state(view, control)).toEqual([null]);
+  });
+  it.each(table)('[validation-cleanup] %s leaves no listener on the document after it is removed', async (_name, control) => {
+    const held = new Set<string>(), ids = new Map<unknown, number>(); let added = 0;
+    const note = (type: string, listener: unknown, options: unknown) => { if (!ids.has(listener)) ids.set(listener, ids.size); return `${type} ${ids.get(listener)} ${typeof options === 'object' ? Boolean((options as AddEventListenerOptions | null)?.capture) : Boolean(options)}`; };
+    const { addEventListener: add, removeEventListener: remove } = document;
+    // React listens for selectionchange once per document and keeps it.
+    vi.spyOn(document, 'addEventListener').mockImplementation((type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => { if (type !== 'selectionchange') { added++; const entry = note(type, listener, options); held.add(entry); if (typeof options === 'object') options.signal?.addEventListener('abort', () => held.delete(entry)); } add.call(document, type, listener, options); });
+    vi.spyOn(document, 'removeEventListener').mockImplementation((type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions) => { held.delete(note(type, listener, options)); remove.call(document, type, listener, options); });
+    const view = await mount(adapter, control, adapter === 'vanilla' ? {} : { label: undefined, 'aria-label': 'Field' });
+    await submit(view, control); await view.set({ error: 'Not accepted' }); expect(added).toBeGreaterThan(0);
+    for (const stop of stops.splice(0)) await stop(); TestBed.resetTestingModule(); expect([...held]).toEqual([]);
+  });
   if (adapter === 'vanilla') return;
   it.each(table.filter(([, control]) => control.value))('[validation-value] %s becomes valid through a value the application sets', async (_name, control) => {
     const name = adapter === 'react' ? control.value!.react ?? 'value' : adapter === 'vue' ? 'modelValue' : 'value';
@@ -126,6 +144,14 @@ for (const adapter of ['react', 'vue', 'angular', 'vanilla'] as const) describe(
     const view = await mount(adapter, control, { error: 'Not accepted' }); expect(state(view, control)).toEqual(['true']);
     await view.set({ error: undefined }); expect(state(view, control)).toEqual([null]);
     await view.set({ 'aria-invalid': true }); expect(state(view, control)).toEqual(['true']);
+    await view.set({ error: 'Not accepted', 'aria-invalid': false }); expect(state(view, control)).toEqual(['true']);
+  });
+  it.each(table)('[validation-late-error] %s without a visible label still follows its form when an error puts it into a wrapper', async (_name, control) => {
+    const view = await mount(adapter, control, { label: undefined, 'aria-label': 'Field' });
+    await submit(view, control); await view.set({ error: 'Not accepted' }); expect(state(view, control)).toEqual(['true']);
+    await view.settle(() => control.fix(view.form)); await view.set({ error: undefined }); expect(state(view, control)).toEqual([null]);
+    await view.settle(() => view.form.reset()); await submit(view, control); expect(state(view, control)).toEqual(['true']);
+    await view.settle(() => view.form.reset()); expect(state(view, control)).toEqual([null]);
   });
 });
 
@@ -145,4 +171,10 @@ it('[validation-value] vanilla controllers with a silent setValue end a failed s
   const read = () => ['#field', '#query'].map(selector => form.querySelector(selector)!.getAttribute('aria-invalid'));
   form.requestSubmit(); expect(read()).toEqual(['true', 'true']);
   number.setValue(2); search.setValue('text'); expect(read()).toEqual([null, null]);
+});
+it('[validation-value] a vanilla ToggleGroup ends a failed submission when the application selects an option', () => {
+  const form = document.createElement('form'); document.body.append(form); form.addEventListener('submit', submitted => submitted.preventDefault()); form.innerHTML = controls.ToggleGroup!.vanilla;
+  const group = form.querySelector('fieldset')!, controller = vanilla.createToggleGroup(group); stops.push(() => controller.destroy());
+  form.requestSubmit(); expect(group.getAttribute('aria-invalid')).toBe('true');
+  controller.select('a'); expect(form.checkValidity()).toBe(true); expect(group.getAttribute('aria-invalid')).toBeNull();
 });

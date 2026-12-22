@@ -208,6 +208,8 @@ export const NumberField = defineComponent({
           onInput: (event: Event) => {
             if (props.disabled || props.readonly) return;
             model.set(read(event.target as HTMLInputElement));
+            // A refused change leaves the bound value as it was, so no render writes it back.
+            void nextTick(() => { if (element.value && read(element.value) !== held()) element.value.value = shown(); });
           },
         }),
       );
@@ -595,9 +597,8 @@ export const TagInput = defineComponent({
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
     const box = ref<HTMLElement>();
+    useFailedSubmission(element, field.failed);
     const query = ref("");
-    // A submission failed on the text input; cleared once the validity is valid again or by a reset.
-    const failed = ref(false);
     let composing = false;
     const blocked = () => props.disabled || props.readonly || !!element.value && isDisabled(element.value);
     const model = useValue(
@@ -607,17 +608,13 @@ export const TagInput = defineComponent({
     );
     useFormReset(element, () => {
       query.value = "";
-      failed.value = false;
       model.set(props.defaultValue);
     }, () => {
       if (element.value) element.value.value = "";
     });
-    watchEffect(() => {
-      element.value?.setCustomValidity(
-        validity("TagInput", "requiredMessage", Boolean(field.controlAttrs.value.required && !model.value.value.length), props.requiredMessage, "required is set"),
-      );
-      if (failed.value && element.value?.validity.valid) failed.value = false;
-    }, { flush: "post" });
+    // A value of its own: a render for another reason leaves a custom validity of the application in place.
+    const missing = computed(() => Boolean(field.controlAttrs.value.required && !model.value.value.length));
+    watchEffect(() => element.value?.setCustomValidity(validity("TagInput", "requiredMessage", missing.value, props.requiredMessage, "required is set")), { flush: "post" });
     expose({ element, focus: () => element.value?.focus() });
     const remove = (value: string) => {
       if (!blocked()) model.set(model.value.value.filter((item) => item !== value));
@@ -670,10 +667,8 @@ export const TagInput = defineComponent({
               value: query.value,
               required: undefined,
               "aria-required": field.controlAttrs.value.required || undefined,
-              "aria-invalid": failed.value ? true : field.controlAttrs.value["aria-invalid"],
               disabled: props.disabled,
               readonly: props.readonly,
-              onInvalid: () => { failed.value = true; },
               onInput: (event: Event) => {
                 query.value = (event.target as HTMLInputElement).value;
               },
@@ -720,11 +715,10 @@ export const MultiSelect = defineComponent({
   setup(props, { attrs, emit }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
+    useFailedSubmission(element, field.failed);
     const query = ref("");
     // The results status stays empty until the reader filters, and again after a reset.
     const announce = ref(false);
-    // A submission failed on the filter input; cleared once the validity is valid again or by a reset.
-    const failed = ref(false);
     // Renders the option rows anew after a reset, so that their checked state is the held value again.
     const resetCount = ref(0);
     const model = useValue(
@@ -737,24 +731,20 @@ export const MultiSelect = defineComponent({
     useFormReset(element, () => {
       query.value = "";
       announce.value = false;
-      failed.value = false;
       model.set(props.defaultValue);
     }, () => {
       if (element.value) element.value.value = "";
       resetCount.value++;
     });
-    watchEffect(() => {
-      element.value?.setCustomValidity(
-        validity("MultiSelect", "requiredMessage", Boolean(field.controlAttrs.value.required && !props.disabled && !selected.value.length), props.requiredMessage, "required is set"),
-      );
-      if (failed.value && element.value?.validity.valid) failed.value = false;
-    }, { flush: "post" });
+    // A value of its own: a render for another reason leaves a custom validity of the application in place.
+    const missing = computed(() => Boolean(field.controlAttrs.value.required && !props.disabled && !selected.value.length));
+    watchEffect(() => element.value?.setCustomValidity(validity("MultiSelect", "requiredMessage", missing.value, props.requiredMessage, "required is set")), { flush: "post" });
     return () => {
       const options = filterOptions(props.options, query.value);
       const { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, name, form, ...inputAttrs } = attrs;
       const legend = optionalText(ariaLabel) || optionalText(ariaLabelledby) ? optionalText(props.label) : needText("MultiSelect", "label", props.label);
       const searchLabel = needText("MultiSelect", "searchLabel", props.searchLabel);
-      const invalid = failed.value ? true : field.controlAttrs.value["aria-invalid"];
+      const invalid = field.controlAttrs.value["aria-invalid"];
       return h(
         "fieldset",
         {
@@ -783,7 +773,6 @@ export const MultiSelect = defineComponent({
               "aria-invalid": invalid,
               disabled: props.disabled,
               value: query.value,
-              onInvalid: () => { failed.value = true; },
               onInput: (event: Event) => {
                 query.value = (event.target as HTMLInputElement).value;
                 announce.value = true;

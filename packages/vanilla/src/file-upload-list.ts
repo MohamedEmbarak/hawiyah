@@ -21,10 +21,10 @@ export function createFileUploadList(root: HTMLElement, options: FileUploadListO
   const announce = createFileUploadAnnouncer(); let announced: readonly FileUploadStatus[] = [], pending: (() => void) | undefined;
   const render = () => {
     pending?.();
-    const next = announce(Array.from(list.querySelectorAll<HTMLElement>(':scope > li[data-hw-file]'), row => ({
-      id: row.dataset.hwFile!, status: row.dataset.status as FileUploadItem['status'],
-      name: row.querySelector('.hw-upload-name')?.textContent?.trim() ?? '', text: row.querySelector('.hw-upload-status')?.textContent?.trim(),
-    })));
+    const next = announce(Array.from(list.querySelectorAll<HTMLElement>(':scope > li[data-hw-file]'), row => {
+      const text = row.querySelector('.hw-upload-status')?.textContent?.trim();
+      return { id: row.dataset.hwFile!, status: row.dataset.status as FileUploadItem['status'], name: row.querySelector('.hw-upload-name')?.textContent?.trim() ?? '', text, message: row.hasAttribute('data-message') ? text : undefined };
+    }));
     if (next === announced) return;
     announced = next;
     region.replaceChildren(...next.map(file => {

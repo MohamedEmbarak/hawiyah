@@ -214,7 +214,7 @@ export function Feedback({ label, value, defaultValue = noFeedback, onValueChang
 }
 interface CookieConsentBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> { title: ReactNode; description: ReactNode; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; onConsent?: (choice: ConsentChoice) => void; acceptLabel: string; rejectLabel: string; variant?: 'banner'; /** Level of the title, 1 to 6 (default 2). */ headingLevel?: HeadingLevel }
 /** `policyLabel` is the text of the policy link rendered with `policyHref`; `preferencesLabel` is the text of the button rendered with `onPreferences`. */
-export type CookieConsentProps = CookieConsentBaseProps & ({ policyHref?: undefined; policyLabel?: string } | { policyHref?: string; policyLabel: string }) & ({ onPreferences?: undefined; preferencesLabel?: string } | { onPreferences: () => void; preferencesLabel: string });
+export type CookieConsentProps = CookieConsentBaseProps & ({ policyHref?: undefined; policyLabel?: string } | { policyHref?: string; policyLabel: string }) & ({ onPreferences?: undefined; preferencesLabel?: string } | { onPreferences?: () => void; preferencesLabel: string });
 /** Accept or Reject reports `onConsent(choice)` and closes; nothing is stored. The application places focus after it closes. */
 export function CookieConsent({ title, description, open: openProp, defaultOpen = true, onOpenChange, onConsent, acceptLabel, rejectLabel, policyHref, policyLabel, onPreferences, preferencesLabel, variant, headingLevel, children, className, ...props }: CookieConsentProps) {
   const Heading = headingTag(headingLevel, 2);
@@ -226,8 +226,8 @@ export interface NotificationItem { id: string; title: ReactNode; description?: 
 interface NotificationListBaseProps extends ComponentPropsWithRef<'section'> { items: readonly NotificationItem[]; emptyMessage: ReactNode; unreadLabel: string; /** Level of the list heading, 1 to 6 (default 2); the item titles are one level below it. */ headingLevel?: HeadingLevel }
 /** `label` is the visible heading (or pass aria-label / aria-labelledby). `getMarkReadLabel(item)` is the text of the mark-read button rendered with `onRead`; `getDismissLabel(item)` names the dismiss button rendered with `onDismiss`. */
 export type NotificationListProps = NotificationListBaseProps & FieldName
-  & ({ onRead?: undefined; getMarkReadLabel?: (item: NotificationItem) => string } | { onRead: (id: string) => void; getMarkReadLabel: (item: NotificationItem) => string })
-  & ({ onDismiss?: undefined; getDismissLabel?: (item: NotificationItem) => string } | { onDismiss: (id: string) => void; getDismissLabel: (item: NotificationItem) => string });
+  & ({ onRead?: undefined; getMarkReadLabel?: (item: NotificationItem) => string } | { onRead?: (id: string) => void; getMarkReadLabel: (item: NotificationItem) => string })
+  & ({ onDismiss?: undefined; getDismissLabel?: (item: NotificationItem) => string } | { onDismiss?: (id: string) => void; getDismissLabel: (item: NotificationItem) => string });
 /** After an action, focus moves to the same control of the next item, else the previous one, else the list. */
 export function NotificationList({ items, label, emptyMessage, onRead, getMarkReadLabel, onDismiss, getDismissLabel, unreadLabel, headingLevel, className, ref, ...props }: NotificationListProps) {
   const Heading = headingTag(headingLevel, 2), ItemHeading = headingTag(headingLevel, 2, 1);

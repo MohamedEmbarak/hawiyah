@@ -31,7 +31,7 @@ export const FileUploadList = defineComponent({
     const statusText = (file: FileUploadItem) => optionalText(file.message) ?? need(`${file.status}Label`, props[`${file.status}Label`], `a file has the status "${file.status}" and no message`);
     // After every render: the application may take the file away only after its server has answered.
     onUpdated(() => pending?.());
-    watchPostEffect(() => { announced.value = announce(props.files.map(file => ({ id: file.id, name: file.name, status: file.status, text: statusText(file) }))); });
+    watchPostEffect(() => { announced.value = announce(props.files.map(file => ({ id: file.id, name: file.name, status: file.status, text: statusText(file), message: file.message }))); });
     const act = (event: MouseEvent, control: string, notify: () => void) => {
       if (list.value) pending = prepareRemovalFocus(list.value, event.currentTarget as HTMLElement, { item: ':scope > li', control, fallback: list.value });
       notify();

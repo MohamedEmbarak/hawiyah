@@ -255,7 +255,7 @@ Reason 3 holds for every form control, whether or not the component checks a
 constraint itself: a native constraint and a custom validity the application sets
 count alike, the value can become valid through the reader or through the
 application, and a group ends with its last invalid control. Core
-`observeFailedSubmission` is the one observer.
+`observeFailedSubmission` is the shared observer.
 
 It is never set because a required control is still empty before a submission,
 and never because a message text is missing. The `invalid` event is not

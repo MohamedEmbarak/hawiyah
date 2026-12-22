@@ -8,7 +8,7 @@ import {bindAngularFragmentLinks} from './fragment-links';
 import {HwTexts} from './text';
 import {HwNamedRoot} from './root-name';
 
-export type {ContentNavigationItem} from '@hawiyah/core';
+export type HwContentNavigationItem = ContentNavigationItem;
 @Component({selector: 'hw-content-navigation', standalone: true, imports: [NgTemplateOutlet], template: `
 <nav #navigation class="hw-content-nav" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-sticky]="sticky || null">
   @if (showHeading && label) {${headingTemplate('titleLevel', '{{ label }}', ' class="hw-content-nav-heading"')}}
@@ -22,7 +22,7 @@ export type {ContentNavigationItem} from '@hawiyah/core';
   </li>}
 </ul></ng-template>`})
 export class HwContentNavigationComponent extends HwNamedRoot {
-  @Input({required: true}) items: readonly ContentNavigationItem[] = [];
+  @Input({required: true}) items: readonly HwContentNavigationItem[] = [];
   /** Also write the reached section to the address bar with history.replaceState. Off by default, so hash-routed applications keep their route. */
   @Input({transform: booleanAttribute}) updateHash = false;
   @Input({transform: booleanAttribute}) showHeading = true;

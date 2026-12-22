@@ -236,9 +236,9 @@ is uploading holds `<progress max="100" value="45" aria-label="Uploading plan.pd
 `createFileUploadList(root, { label, onRemove, onRetry })` reports the buttons
 (`onRemove(id)`, `onRetry(id)`; `hw:change` with `{ removed: id }` or `{ retried: id }`)
 and removes nothing itself. When the application removes the row, also later, focus goes
-to the next remove button, else the previous one, else the list. A changed `data-status`
-is announced once in a polite region that the controller adds. `label` (or
-`data-hw-label`) names the list when the markup does not.
+to the next remove button, else the previous one, else the list. A changed `data-status`,
+or a changed message, is announced once in a polite region that the controller adds.
+`label` (or `data-hw-label`) names the list when the markup does not.
 
 DatePicker includes a labelled Gregorian/Hijri selector, rendered directly before
 the calendar root in the dialog body; a standalone Calendar has none (call

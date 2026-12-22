@@ -1,5 +1,5 @@
 import { Comment, computed, Fragment, h, inject, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId } from 'vue';
-import { bindFragmentLink, hasText, normalizeHeadingLevel, observeFailedSubmission, observeFieldValue, observeFormReset, requireText, sameValue, type FailedSubmissionObserver, type FieldValueObserver, type FormResetObserver, type FragmentLink, type FragmentLinkOptions, type HeadingLevel } from '@hawiyah/core';
+import { bindFragmentLink, hasText, normalizeHeadingLevel, observeFailedSubmission, observeFieldValue, observeFormReset, requireText, sameValue, type FailedSubmissionObserver, type FieldValueObserver, type FragmentLink, type FragmentLinkOptions, type HeadingLevel } from '@hawiyah/core';
 import type { ComputedRef, InjectionKey, PropType, Ref, VNode, VNodeChild } from 'vue';
 
 export interface FieldDecoration { label?: string; hint?: string; error?: string; required?: boolean }
@@ -31,13 +31,24 @@ export function useField(props: FieldDecoration, attrs: Record<string, unknown>,
     required: props.required ?? parent?.value.required }));
   return { id, decorationId, decorated, controlAttrs, failed };
 }
+/** Runs `attach` for the element in `element` after mount, and again after a render that replaced it: a control moves
+ * into a wrapper when its first label, hint, error or step button appears. `attach` returns the function that ends it. */
+function followElement(element: Ref<Element | undefined>, attach: (current: Element) => () => void) {
+  let current: Element | undefined, detach: (() => void) | undefined;
+  const sync = () => {
+    if (element.value === current) return;
+    detach?.(); current = element.value; detach = current && attach(current);
+  };
+  onMounted(sync);
+  onUpdated(sync);
+  onBeforeUnmount(() => detach?.());
+}
 /** Keeps `failed` true from the `invalid` event of the control or group in `element` until it is valid again or its
  * form resets (CONTRACT.md "Validation state"). The check after each render sees a value the application wrote. */
 export function useFailedSubmission(element: Ref<Element | undefined>, failed: Ref<boolean>) {
   let observer: FailedSubmissionObserver | undefined;
-  onMounted(() => { if (element.value) observer = observeFailedSubmission(element.value, next => { failed.value = next; }); });
+  followElement(element, current => { const next = observer = observeFailedSubmission(current, value => { failed.value = value; }); return () => next.destroy(); });
   onUpdated(() => { if (failed.value) observer?.refresh(); });
-  onBeforeUnmount(() => observer?.destroy());
 }
 export function useValue<T>(read: () => T | undefined, initial: T, emit: (value: T) => void) {
   const local = ref(initial) as Ref<T>;
@@ -52,15 +63,12 @@ export function useValue<T>(read: () => T | undefined, initial: T, emit: (value:
  * so that a bound modelValue whose update was ignored is shown and submitted again. Nothing runs on the server. */
 export function useFormReset(element: Ref<Element | undefined>, reset: () => void, show?: () => void) {
   let presence: FieldValueObserver | undefined;
-  let resets: FormResetObserver | undefined;
-  onMounted(() => {
-    const control = element.value;
-    if (!control) return;
-    resets = observeFormReset(control, () => { reset(); void nextTick(() => show?.()); });
-    if (control.matches('input, textarea, select')) presence = observeFieldValue(control as HTMLInputElement);
+  followElement(element, control => {
+    const resets = observeFormReset(control, () => { reset(); void nextTick(() => show?.()); });
+    presence = control.matches('input, textarea, select') ? observeFieldValue(control as HTMLInputElement) : undefined;
+    return () => { resets.destroy(); presence?.destroy(); };
   });
   onUpdated(() => presence?.refresh());
-  onBeforeUnmount(() => { resets?.destroy(); presence?.destroy(); });
 }
 /** The one required marker of a label.hw-label or legend.hw-label (convention required-marker). */
 export function requiredMarker(): VNode { return h('span', { class: 'hw-required-marker', 'aria-hidden': 'true' }, ' *'); }

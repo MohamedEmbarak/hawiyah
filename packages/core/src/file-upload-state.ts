@@ -24,11 +24,13 @@ export interface FileUploadStatus {
   name: string;
   status: FileUploadItem['status'];
   text?: string;
+  message?: string;
 }
 
 /** The files the live region of an upload list names. Call the result with every rendered state of the list: the first
- * call only records it, a later one returns the files whose status changed, and the ones that arrived already failed.
- * The same array comes back while there is nothing new to say, so progress is never announced. */
+ * call only records it, a later one returns the files whose status or message changed, and the ones that arrived already
+ * failed. The same array comes back while there is nothing new to say, so progress is never announced, nor are the same
+ * states in another language. */
 export function createFileUploadAnnouncer(): (files: readonly FileUploadStatus[]) => readonly FileUploadStatus[] {
   let known: ReadonlyMap<string, FileUploadStatus> | undefined, current: readonly FileUploadStatus[] = [];
   return files => {
@@ -39,11 +41,12 @@ export function createFileUploadAnnouncer(): (files: readonly FileUploadStatus[]
       const previous = before.get(file.id);
       if (!file.text) return false;
       if (!previous || previous.name !== file.name) return file.status === 'error';
-      return previous.status !== file.status || (file.status !== 'uploading' && previous.text !== file.text);
+      return previous.status !== file.status || (file.status !== 'uploading' && (previous.message || '') !== (file.message || ''));
     });
-    if (changed.length) current = changed;
-    // The region does not go on naming a file that has left the list.
-    else if (current.some(file => !now.has(file.id))) current = current.filter(file => now.has(file.id));
+    if (changed.length) return current = changed;
+    // The region keeps no file that has left the list, and no words that the list no longer shows.
+    const kept = current.filter(file => { const shown = now.get(file.id); return shown?.name === file.name && shown.text === file.text; });
+    if (kept.length < current.length) current = kept;
     return current;
   };
 }

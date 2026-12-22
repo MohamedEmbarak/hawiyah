@@ -2,10 +2,12 @@
 // with @ts-expect-error must be rejected by the compiler (an unused marker is itself an error),
 // and every unmarked element must compile.
 import { createRef } from 'react';
-import { Dialog, Drawer, EmptyState, Link, MobileTopBar, PageHeader, PinInput, PortalLayout, SecondaryNav, Stepper, Timeline } from '../src/index.js';
+import { CookieConsent, Dialog, Drawer, EmptyState, Link, MobileTopBar, NotificationList, PageHeader, PinInput, PortalLayout, SecondaryNav, Stepper, Timeline } from '../src/index.js';
 import type { HeadingLevel, PortalLayoutFooterProps, PortalLayoutHeaderProps, PortalLayoutProps, StepperProps } from '../src/index.js';
 
 const field = createRef<HTMLInputElement>();
+declare const allowed: boolean;
+const byId = (id: string) => { void id; };
 const level: HeadingLevel = 6;
 const header: PortalLayoutHeaderProps = { homeHref: '/en', links: [{ label: 'Home', href: '/en' }], actions: <button>Sign in</button>, notice: <p>Notice</p>, headingLevel: 3 };
 const footer: PortalLayoutFooterProps = { externalLabel: 'new window', copyright: '2026', links: [{ label: 'About', href: '/about' }], legalLinks: [{ label: 'Privacy', href: '/privacy' }], legalLinksLabel: 'Legal' };
@@ -24,6 +26,8 @@ export const accepted = <>
   <SecondaryNav label="Section" items={[{ label: 'A', href: '/a', icon: 'home-06' }]} />
   <Stepper label="Progress" items={steps} completeLabel="Complete" upcomingLabel="Upcoming" />
   <Link href="/a" variant="neutral">A</Link>
+  <NotificationList label="Inbox" emptyMessage="None" unreadLabel="Unread" items={[]} headingLevel={3} onRead={allowed ? byId : undefined} getMarkReadLabel={item => String(item.title)} onDismiss={allowed ? byId : undefined} getDismissLabel={item => String(item.title)} />
+  <CookieConsent title="Cookies" description="Optional" acceptLabel="Accept" rejectLabel="Reject" headingLevel={3} onPreferences={allowed ? () => {} : undefined} preferencesLabel="Settings" />
 </>;
 
 export const rejected = <>

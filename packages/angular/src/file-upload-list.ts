@@ -4,6 +4,7 @@ import { HwObservedEmitter } from './platform';
 import { HwNamedRoot } from './root-name';
 import { HwTexts } from './text';
 
+export type HwFileUploadItem = FileUploadItem;
 /** The files are application state: (removed) and (retried) report the id, and the application changes `files`.
  * A button that disappears hands focus to the same button of the next file, else of the previous one, else to the list. */
 @Component({
@@ -21,7 +22,7 @@ import { HwTexts } from './text';
 })
 export class HwFileUploadListComponent extends HwNamedRoot implements DoCheck, AfterViewChecked {
   /** `label`, or an aria-label or aria-labelledby on the host, names the list. */
-  @Input({ required: true }) files: readonly FileUploadItem[] = [];
+  @Input({ required: true }) files: readonly HwFileUploadItem[] = [];
   /** Status texts. Each is needed only while a file has that status and no `message`. */
   @Input() selectedLabel = '';
   @Input() uploadingLabel = '';
@@ -49,7 +50,7 @@ export class HwFileUploadListComponent extends HwNamedRoot implements DoCheck, A
   protected statusText(file: FileUploadItem): string | null {
     return file.message || this.texts.need(`${file.status}Label`, this[`${file.status}Label`], `a file has the status "${file.status}" and no message`);
   }
-  ngDoCheck(): void { this.announced = this.announce(this.files.map(file => ({ id: file.id, name: file.name, status: file.status, text: this.statusText(file) ?? undefined }))); }
+  ngDoCheck(): void { this.announced = this.announce(this.files.map(file => ({ id: file.id, name: file.name, status: file.status, text: this.statusText(file) ?? undefined, message: file.message }))); }
   protected act(output: EventEmitter<string>, file: FileUploadItem, event: Event): void {
     const list = this.list?.nativeElement;
     this.pending = list ? prepareRemovalFocus(list, event.currentTarget as HTMLElement, { item: ':scope > li', control: output === this.retried ? '[data-hw-retry]' : '[data-hw-remove]', fallback: list }) : undefined;

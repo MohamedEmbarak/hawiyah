@@ -1,6 +1,7 @@
 import { createCleanup, createTypeahead, type ConsentChoice, type FeedbackValue, getDirection, isTypeaheadKey, observeFormReset, sameValue, hasText, getNextEnabledIndex, isDisabled, observeReadonlyChoice, normalizeDigits, requireText, sortRows, warnInDevelopment } from '@hawiyah/core';
 import { emit, ensureId, eventElement, named, nameRoot, nativeChange, readOnly, remember, templated, text, writeOptional, writeText } from './dom.js';
 import type { ValueController } from './controls.js';
+import { markFailedSubmission } from './failed-submission.js';
 
 function blocked(root: HTMLElement): boolean { return isDisabled(root) || root.dataset.hwDisabled === 'true'; }
 function buttonType(scope: ReturnType<typeof createCleanup>, element: HTMLElement): void {
@@ -39,7 +40,7 @@ export function createToggleGroup(root: HTMLElement, options: ToggleGroupOptions
   const name = options.name ?? root.dataset.hwName; const hiddenValues = multiple && name ? root.ownerDocument.createElement('span') : undefined;
   if (hiddenValues) { hiddenValues.hidden = true; root.append(hiddenValues); scope.add(() => hiddenValues.remove()); }
   const getValue = (): string | string[] => multiple ? [...values] : values[0] ?? '';
-  const render = () => { items.forEach(item => { const frozen=readOnly(root) || !multiple && originalReadOnly[radios.indexOf(item as HTMLInputElement)]; if(!multiple)(item as HTMLInputElement).readOnly=Boolean(frozen); if(frozen){if(!readonlyMarked.has(item))originalAria.set(item,item.getAttribute('aria-disabled'));readonlyMarked.add(item);item.setAttribute('aria-disabled','true');}else if(readonlyMarked.delete(item)){if(originalAria.get(item)===null)item.removeAttribute('aria-disabled');else item.setAttribute('aria-disabled',originalAria.get(item)!);} if (multiple) item.setAttribute('aria-pressed', String(values.includes(itemValue(item)))); else (item as HTMLInputElement).checked = values.includes(itemValue(item)); }); if (hiddenValues) { hiddenValues.replaceChildren(); values.forEach(value => { const input = root.ownerDocument.createElement('input'); input.type = 'hidden'; input.name = name!; input.value = value; const item=items.find(item=>itemValue(item)===value)!; input.disabled = blocked(root) || (readOnly(root) ? item.matches(':disabled') || originalAria.get(item)==='true' : isDisabled(item)); hiddenValues.append(input); }); } guards.forEach(guard=>guard.refresh()); };
+  const render = () => { items.forEach(item => { const frozen=readOnly(root) || !multiple && originalReadOnly[radios.indexOf(item as HTMLInputElement)]; if(!multiple)(item as HTMLInputElement).readOnly=Boolean(frozen); if(frozen){if(!readonlyMarked.has(item))originalAria.set(item,item.getAttribute('aria-disabled'));readonlyMarked.add(item);item.setAttribute('aria-disabled','true');}else if(readonlyMarked.delete(item)){if(originalAria.get(item)===null)item.removeAttribute('aria-disabled');else item.setAttribute('aria-disabled',originalAria.get(item)!);} if (multiple) item.setAttribute('aria-pressed', String(values.includes(itemValue(item)))); else (item as HTMLInputElement).checked = values.includes(itemValue(item)); }); if (hiddenValues) { hiddenValues.replaceChildren(); values.forEach(value => { const input = root.ownerDocument.createElement('input'); input.type = 'hidden'; input.name = name!; input.value = value; const item=items.find(item=>itemValue(item)===value)!; input.disabled = blocked(root) || (readOnly(root) ? item.matches(':disabled') || originalAria.get(item)==='true' : isDisabled(item)); hiddenValues.append(input); }); } guards.forEach(guard=>guard.refresh()); mark.refresh(); };
   const select = (value: string) => {
     const item = items.find(item => itemValue(item) === value);
     if (scope.destroyed || !item || blocked(root) || isDisabled(item) || readOnly(root)) { if (!scope.destroyed) render(); return; }
@@ -53,13 +54,9 @@ export function createToggleGroup(root: HTMLElement, options: ToggleGroupOptions
     if (multiple) event.preventDefault(); select(itemValue(item));
   });
   if (!multiple) scope.listen(root, 'click', event => { if (blocked(root) || readOnly(root)) event.preventDefault(); });
-  // A failed submission marks the group invalid until an option is chosen or the form resets.
-  remember(scope, root, ['aria-invalid']); const authoredInvalid = root.getAttribute('aria-invalid');
-  const clearInvalid = () => { if (authoredInvalid === null) root.removeAttribute('aria-invalid'); else root.setAttribute('aria-invalid', authoredInvalid); };
-  if (!multiple) { radios.forEach(radio => scope.listen(radio, 'invalid', () => root.setAttribute('aria-invalid', 'true'))); scope.listen(root, 'change', () => { if (values.length) clearInvalid(); }); }
+  const mark = markFailedSubmission(root); scope.add(() => mark.destroy());
   const reset = observeFormReset(radios[0] ?? root, () => {
     if (scope.destroyed) return;
-    if (!multiple) clearInvalid();
     const previous = values; values = [...initial]; render();
     if (!sameValue(previous, values)) { const result = getValue(); emit(root, { value: result }); options.onValueChange?.(result); }
   });

@@ -345,10 +345,12 @@ carries `aria-disabled="true"`.
 
 `fileUploadProgress(value)` bounds a percentage to 0 to 100 and returns
 `undefined` for unknown progress. `createFileUploadAnnouncer()` returns a function to
-call with every rendered state of the list, as `{id, name, status, text}` per file. It
-returns the files a live region should name: those whose status or text changed, and a
-new file that arrives failed. The first call, a removal and progress announce nothing;
-the same array comes back while nothing is new. `FileUploadItem` is the shape of one
+call with every rendered state of the list, as `{id, name, status, text, message?}` per
+file: `text` is what the row shows, `message` the part of it that is the application's
+message. It returns the files a live region should name: those whose status or message
+changed, and a new file that arrives failed. The first call, a removal, progress and
+status texts in another language announce nothing; the same array comes back while
+nothing is new. `FileUploadItem` is the shape of one
 file: `{id, name, size?, href?, status, progress?, message?, removable?}`.
 
 ## Type-ahead

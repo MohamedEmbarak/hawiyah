@@ -225,7 +225,7 @@ export function createPinInput(root: HTMLElement, options: PinInputOptions = {})
   scope.listen(input, 'compositionend', () => { composing = false; if (!isDisabled(input) && !input.readOnly) enter(); });
   scope.listen(input, 'input', event => { if (!composing && !isDisabled(input) && !input.readOnly) enter((event as InputEvent).inputType); });
   scope.listen(input, 'blur', () => { const size = input.value.length; incomplete = size > 0 && size < length; applyInvalid(); });
-  scope.listen(input, 'invalid', () => { failed = true; applyInvalid(); });
+  const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
   const reset = observeFormReset(input, () => { if (scope.destroyed) return; incomplete = false; failed = false; render(true); });
   scope.add(() => reset.destroy());
   render(); return { get value() { return input.value; }, destroy: () => scope.destroy() };
