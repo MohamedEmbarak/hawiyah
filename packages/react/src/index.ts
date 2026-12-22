@@ -20,3 +20,6 @@ export * from './site-verification.js';
 export * from './content-navigation.js';
 
 export * from './file-upload-list.js';
+export * from './summary-list.js';
+export * from './confirmation-panel.js';
+export * from './step-progress.js';

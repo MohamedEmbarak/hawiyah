@@ -18,5 +18,8 @@ export * from './site-verification';
 export * from './content-navigation';
 
 export * from './file-upload-list';
+export * from './summary-list';
+export * from './confirmation-panel';
+export * from './step-progress';
 export { HwIdSource } from './ids';
 export { HwNamedRoot } from './root-name';

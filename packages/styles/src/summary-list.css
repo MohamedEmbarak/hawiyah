@@ -1,0 +1,92 @@
+/* SummaryList and SummaryCard: the answers a reader checks before submitting. One markup in the four adapters:
+   <section class="hw-card hw-summary-card" aria-labelledby="applicant-title">
+     <div class="hw-summary-card-header">
+       <h3 class="hw-summary-card-title" id="applicant-title">Applicant</h3>
+       <div class="hw-summary-card-actions"><a class="hw-link" href="/applicant">Change applicant</a></div>
+     </div>
+     <dl class="hw-summary-list" tabindex="-1">
+       <div class="hw-summary-row">
+         <dt class="hw-summary-term">Full name</dt>
+         <dd class="hw-summary-value"><bdi>Sara Ali</bdi></dd>
+         <dd class="hw-summary-actions">
+           <a class="hw-link" href="/name" aria-label="Change full name">Change</a>
+           <button type="button" class="hw-button" data-variant="link" data-hw-action="remove" aria-label="Remove full name">Remove</button>
+         </dd>
+       </div>
+       <div class="hw-summary-row">
+         <dt class="hw-summary-term">Phone</dt>
+         <dd class="hw-summary-value" data-missing="true">Not provided</dd>
+       </div>
+     </dl>
+   </section>
+   Rich content of a value is written without bdi. A list with buttons has tabindex="-1", so that it can take focus when
+   the last row with an action is removed. createSummaryList (data-hw="summary-list" on the dl) binds the buttons
+   that carry data-hw-action in a row with data-hw-item="name". */
+:where(.hw-summary-list, .hw-summary-card) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  font-family: var(--hw-font-sans);
+  font-size: var(--hw-text-md);
+  line-height: var(--hw-leading-normal);
+}
+.hw-summary-list { margin: 0; color: var(--hw-color-text); }
+.hw-summary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: var(--hw-space-1) var(--hw-space-5);
+  padding-block: var(--hw-space-4);
+  border-block-end: 1px solid var(--hw-color-border);
+}
+/* Fixed shares keep the columns of all rows aligned, also of a row without actions. */
+.hw-summary-list:has(.hw-summary-actions) > .hw-summary-row { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2fr); }
+.hw-summary-term { margin: 0; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); overflow-wrap: anywhere; }
+.hw-summary-value { min-inline-size: 0; margin: 0; font-weight: var(--hw-weight-medium); overflow-wrap: anywhere; }
+.hw-summary-value[data-missing='true'] { color: var(--hw-color-text-muted); font-weight: var(--hw-weight-regular); }
+.hw-summary-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--hw-space-1) var(--hw-space-4); min-inline-size: 0; margin: 0; }
+/* A link and a button beside each other have one look and one target height. */
+.hw-summary-actions > :is(.hw-link, .hw-button) {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  font-size: var(--hw-text-sm);
+  font-weight: var(--hw-weight-medium);
+  line-height: var(--hw-leading-normal);
+  text-align: start;
+  text-underline-offset: 0.2em;
+}
+.hw-summary-actions > .hw-button { --hw-button-fg: var(--hw-color-link); }
+@media (pointer: coarse) {
+  .hw-summary-actions > :is(.hw-link, .hw-button) { min-inline-size: 2.75rem; min-block-size: 2.75rem; }
+}
+
+/* The card surface is .hw-card. Its regions here are direct children, so the card owns the padding and the gap that
+   the card slots own in the themes without card padding. */
+.hw-summary-card { gap: var(--hw-profile-card-gap, var(--hw-space-4)); padding: var(--hw-profile-card-padding, var(--hw-space-5)); }
+.hw-summary-card-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hw-space-2) var(--hw-space-4); min-inline-size: 0; }
+.hw-summary-card-title {
+  min-inline-size: 0;
+  margin: 0;
+  color: inherit;
+  font-size: var(--hw-text-lg);
+  font-weight: var(--hw-profile-card-heading-weight, var(--hw-weight-semibold));
+  line-height: var(--hw-profile-card-heading-leading, var(--hw-leading-heading));
+  overflow-wrap: anywhere;
+}
+.hw-summary-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2) var(--hw-space-4); min-inline-size: 0; }
+/* Angular always renders the region of the projected actions. */
+.hw-summary-card-actions:empty { display: none; }
+.hw-summary-card .hw-summary-list > .hw-summary-row:first-child { padding-block-start: 0; }
+.hw-summary-card .hw-summary-list > .hw-summary-row:last-child { padding-block-end: 0; border-block-end: 0; }
+
+@media (max-width: 39.999rem) {
+  .hw-summary-list > .hw-summary-row, .hw-summary-list:has(.hw-summary-actions) > .hw-summary-row { grid-template-columns: minmax(0, 1fr); }
+  .hw-summary-actions { justify-content: start; }
+}
+@media (forced-colors: active) {
+  .hw-summary-row { border-color: CanvasText; }
+  .hw-summary-actions > .hw-button { color: LinkText; }
+}

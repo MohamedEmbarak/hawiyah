@@ -1,0 +1,59 @@
+import { checkLabelInName, createCleanup, prepareSummaryListFocus, warnInDevelopment, type SummaryListAction, type SummaryListActionEvent, type SummaryListItem } from '@hawiyah/core';
+import { emit, eventElement, named, remember, templated, writeText } from './dom.js';
+
+export interface SummaryListOptions {
+  /** The full accessible name of a link or button in .hw-summary-actions; it contains the visible label. Else the template
+   * data-hw-action-label with {label}, {term} and {value}. Used where the markup has no aria-label, aria-labelledby or
+   * .hw-sr-only text; required there. */
+  getActionLabel?: (action: SummaryListAction, item: SummaryListItem) => string;
+  /** Called when a reader activates an authored button[data-hw-action] in a row with data-hw-item. When the page removes the
+   * row in response, focus moves to the same action of the next row, else of the previous one, else to the list. */
+  onAction?: (event: SummaryListActionEvent) => void;
+}
+export interface SummaryListController {
+  /** Names the actions of rows that were added or changed after creation. Call it also after a row was removed later than
+   * in onAction, so that focus moves on. */
+  refresh(): void;
+  destroy(): void;
+}
+
+const words = (element: Element | null | undefined) => (element?.textContent ?? '').replace(/\s+/gu, ' ').trim();
+
+/** Binds the actions of an authored dl.hw-summary-list. A list without buttons, whose links are named in the markup, needs no controller. */
+export function createSummaryList(root: HTMLElement, options: SummaryListOptions = {}): SummaryListController {
+  const scope = createCleanup();
+  const own = (element: Element) => element.closest('.hw-summary-list, [data-hw="summary-list"]') === root;
+  const nameOf = templated(root, 'getActionLabel', options.getActionLabel, (action, item) => ({ label: action.label, term: item.term, value: item.value ?? '' }));
+  const written = new Set<Element>();
+  let restoreFocus = () => {};
+  remember(scope, root, ['tabindex']); if (!root.hasAttribute('tabindex')) root.setAttribute('tabindex', '-1');
+  const refresh = () => {
+    if (scope.destroyed) return;
+    for (const control of root.querySelectorAll<HTMLElement>('.hw-summary-actions :is(a, button)')) {
+      if (!own(control)) continue;
+      const label = words(control);
+      if (!written.has(control)) {
+        if (control.hasAttribute('aria-label')) checkLabelInName('SummaryList', 'aria-label', label, control.getAttribute('aria-label')!);
+        if (named(control) || control.querySelector('.hw-sr-only')) continue;
+        remember(scope, control, ['aria-label']); written.add(control);
+      }
+      const row = control.closest<HTMLElement>('.hw-summary-row');
+      const value = row?.querySelector<HTMLElement>('.hw-summary-value');
+      const action: SummaryListAction = { value: control.dataset.hwAction ?? '', label, href: control.getAttribute('href') ?? undefined };
+      const name = nameOf(action, { id: row?.dataset.hwItem ?? '', term: words(row?.querySelector('.hw-summary-term')), value: value?.dataset.missing === 'true' ? undefined : words(value) });
+      if (writeText(control, 'aria-label', 'SummaryList', 'getActionLabel', name, 'an item has actions')) checkLabelInName('SummaryList', 'getActionLabel', label, name!);
+    }
+    restoreFocus();
+  };
+  refresh();
+  scope.listen(root, 'click', event => {
+    const button = eventElement(event)?.closest<HTMLButtonElement>('button[data-hw-action]');
+    if (!button || !own(button) || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
+    const item = button.closest<HTMLElement>('.hw-summary-row')?.dataset.hwItem;
+    if (!item) { warnInDevelopment('SummaryList\u0000data-hw-item', 'Hawiyah: SummaryList found button[data-hw-action] in a row without data-hw-item, so the action is not reported.'); return; }
+    const detail: SummaryListActionEvent = { item, action: button.dataset.hwAction! };
+    restoreFocus = prepareSummaryListFocus(button);
+    emit(root, { ...detail }); options.onAction?.(detail); restoreFocus();
+  });
+  return { refresh, destroy: () => scope.destroy() };
+}

@@ -20,6 +20,13 @@ export type { NavigationDrawerOptions, NavigationDrawerController } from './navi
 import { createSideNavigation } from './side-navigation.js';
 export { createSideNavigation };
 export type { SideNavigationOptions, SideNavigationController } from './side-navigation.js';
+import { createStepProgress } from './step-progress.js';
+export { createStepProgress };
+export type { StepProgressOptions, StepProgressController, StepProgressStep } from './step-progress.js';
+import { createSummaryList } from './summary-list.js';
+export { createSummaryList };
+export type { SummaryListOptions, SummaryListController } from './summary-list.js';
+export type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
 import { createCopyButton } from './copy-button.js';
 export { createCopyButton };
 export type { CopyButtonOptions, CopyButtonController } from './copy-button.js';
@@ -55,6 +62,8 @@ type Controller = { destroy(): void };
 const registry = new WeakMap<HTMLElement, { controller: Controller; references: number }>();
 const factories: Record<string, (element: HTMLElement) => Controller> = {
   'content-navigation': createContentNavigation,
+  'summary-list': createSummaryList,
+  'step-progress': createStepProgress,
   stepper: element => createStepper(element as HTMLOListElement),
   accordion: createAccordion,
   'navigation-drawer': element => createNavigationDrawer(element as HTMLDialogElement),

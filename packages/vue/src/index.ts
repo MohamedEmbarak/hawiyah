@@ -29,3 +29,8 @@ export { ContentNavigation } from './content-navigation.js';
 export type { ContentNavigationItem } from './content-navigation.js';
 
 export { FileUploadList } from './file-upload-list.js';
+export { SummaryList, SummaryCard } from './summary-list.js';
+export type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from './summary-list.js';
+export { ConfirmationPanel } from './confirmation-panel.js';
+export type { ConfirmationTone } from './confirmation-panel.js';
+export { StepProgress } from './step-progress.js';

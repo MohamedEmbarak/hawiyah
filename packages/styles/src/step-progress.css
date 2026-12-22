@@ -1,0 +1,36 @@
+/* StepProgress: the Stepper list and its compact radial view of the same steps. One markup in the four adapters:
+   <div class="hw-stepper-responsive" data-display="responsive" data-tone="primary">
+     <ol class="hw-stepper" aria-label="Application progress">the Stepper markup</ol>
+     <div class="hw-stepper-mobile" role="group" aria-label="Application progress">
+       <span class="hw-stepper-ring" aria-hidden="true" style="--hw-step-progress: 50%">2/4</span>
+       <div class="hw-stepper-summary">
+         <p class="hw-stepper-position">Step 2 of 4</p>
+         <strong>Documents</strong>
+         <p class="hw-stepper-next">Next: Review</p>
+       </div>
+     </div>
+   </div>
+   createStepProgress (data-hw="step-progress" on the root) reads the value of a step from data-hw-value on its li.
+   The look of the list, the ring and the summary and the switch at 60rem live in dga.css and stepper.css, which also
+   serve pages that use those classes by hand. The ring fills clockwise from the top in either direction, and in forced
+   colours it is a plain border: both come from dga.css. Exactly one version is displayed at any width, so only one is
+   in the accessibility tree. */
+.hw-stepper-responsive[data-display='radial'] .hw-stepper { display: none; }
+.hw-stepper-responsive[data-display='radial'] .hw-stepper-mobile { display: flex; }
+.hw-stepper-responsive[data-display='list'] .hw-stepper { display: flex; }
+.hw-stepper-responsive[data-display='list'] .hw-stepper-mobile { display: none; }
+/* components.css removes the line between the steps of a plain Stepper below 40rem, where this list is still vertical. */
+.hw-stepper-responsive[data-display='list'] .hw-step:not(:last-child)::after { display: block; }
+
+/* The neutral tone replaces the brand colour of the markers, the connectors and the ring. */
+.hw-stepper-responsive[data-tone='neutral'] {
+  --hw-step-current-color: var(--hw-color-heading);
+  --hw-step-current-border: var(--hw-color-inverse);
+  --hw-step-current-background: var(--hw-color-inverse);
+  --hw-step-current-marker-color: var(--hw-color-on-inverse);
+  --hw-step-complete-border: var(--hw-color-inverse);
+  --hw-step-complete-background: var(--hw-color-inverse);
+  --hw-step-complete-marker-color: var(--hw-color-on-inverse);
+  --hw-step-complete-connector: var(--hw-color-inverse);
+}
+.hw-stepper-responsive[data-tone='neutral'] .hw-stepper-ring { --hw-color-primary: var(--hw-color-inverse); }
