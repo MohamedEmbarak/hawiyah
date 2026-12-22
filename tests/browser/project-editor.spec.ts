@@ -177,9 +177,10 @@ async function checkNativeInteraction(component: string, preview: FrameLocator) 
     const items = preview.locator('details');
     await items.first().locator('summary').press('Enter');
     await expect(items.first()).toHaveAttribute('open','');
-    await expect(preview.locator('output').first()).toHaveText('first:true');
+    await expect(preview.locator('output').first()).toHaveText('first');
     await items.nth(1).locator('summary').press('Enter');
     await expect(items.nth(1)).toHaveAttribute('open',''); await expect(items.first()).not.toHaveAttribute('open','');
+    await expect(preview.locator('output').first()).toHaveText('second');
   } else if (component === 'tabs') {
     const example = preview.locator('[data-tabs-demo="basic"]');
     const tabs = example.getByRole('tab');

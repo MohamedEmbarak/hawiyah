@@ -28,13 +28,13 @@ describe('hw-accordion', () => {
 
   it('[RICH-02] a click on a link inside a rich title does not toggle the item; a click on the title text does', () => {
     const toggled = vi.fn();
-    const { root, fixture } = page(`<hw-accordion [items]="items" [titleTemplate]="title" (toggled)="toggled($event)" />${templates}`, { items, toggled });
+    const { root, fixture } = page(`<hw-accordion [items]="items" [titleTemplate]="title" (expandedChange)="toggled($event)" />${templates}`, { items, toggled });
     const second = root.querySelectorAll<HTMLDetailsElement>('details')[1]!;
     const link = second.querySelector('summary a')!; link.addEventListener('click', event => event.preventDefault());
     (link as HTMLElement).click(); fixture.detectChanges(); expect(second.open).toBe(false); expect(toggled).not.toHaveBeenCalled();
     second.querySelector<HTMLElement>('summary .text')!.click(); fixture.detectChanges(); expect(second.open).toBe(true);
-    // [SHAPE-02] the notification carries the value of the item.
-    expect(toggled).toHaveBeenCalledExactlyOnceWith({ value: 'time', open: true });
+    // [SHAPE-02] the notification carries the values of the open items.
+    expect(toggled).toHaveBeenCalledExactlyOnceWith(['fees', 'time']);
   });
 
   it('[SHAPE-01] the shared item shape {value, title, content, open} renders text, and content may be left to a template', () => {
@@ -87,7 +87,7 @@ describe('hw-carousel', () => {
   const slides = [{ id: 'a', title: 'One' }, { id: 'b', title: 'Two' }, { id: 'c', title: 'Three' }];
   const mount = (attributes = '', state: Record<string, unknown> = {}) => {
     const changed = vi.fn();
-    const view = page(`<hw-carousel label="Highlights" ${withText.carousel} [slides]="slides" ${attributes} (currentChange)="changed($event)" />`, { text, slides, changed, ...state });
+    const view = page(`<hw-carousel label="Highlights" ${withText.carousel} [slides]="slides" ${attributes} (indexChange)="changed($event)" />`, { text, slides, changed, ...state });
     return { ...view, changed, previous: view.root.querySelector<HTMLButtonElement>('[data-hw-previous]')!, next: view.root.querySelector<HTMLButtonElement>('[data-hw-next]')! };
   };
 

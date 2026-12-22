@@ -186,7 +186,7 @@ it('[TOGGLE-GROUP-06] a bound single value whose notification the application ig
 it('[TOGGLE-GROUP-01][TOGGLE-GROUP-04][TOGGLE-GROUP-05][MSG-01][actions-9][E02][actions-5] ToggleGroup markup', async () => {
   const { host } = await mount(<div>
     <ToggleGroup id="single" name="view" form="f" label="العرض" options={options} hint="تلميح" error="خطأ" aria-describedby="extra" />
-    <ToggleGroup id="multiple" multiple name="tags" form="f" label="الوسوم" options={options} defaultValue={['a']} hint="تلميح" error="خطأ" required />
+    <ToggleGroup id="multiple" multiple name="tags" form="f" label="الوسوم" options={options} defaultValue={['a']} hint="تلميح" error="خطأ" required requiredMessage="اختر وسمًا واحدًا على الأقل." />
   </div>);
   const single = q(host, '#single');
   expect(single.hasAttribute('name')).toBe(false); expect(single.hasAttribute('form')).toBe(false);
@@ -197,11 +197,11 @@ it('[TOGGLE-GROUP-01][TOGGLE-GROUP-04][TOGGLE-GROUP-05][MSG-01][actions-9][E02][
   const hint = single.querySelector('.hw-hint')!.id, error = single.querySelector('.hw-error')!.id;
   expect(single.getAttribute('aria-describedby')).toBe(`extra ${hint} ${error}`); expect(single.getAttribute('aria-invalid')).toBe('true');
   const multiple = q(host, '#multiple');
-  expect(children(multiple)).toEqual(['legend.hw-label', 'input', 'button.hw-button', 'button.hw-button', 'p.hw-hint', 'p.hw-error', 'input']);
+  expect(children(multiple)).toEqual(['legend.hw-label', 'input', 'input.hw-sr-only', 'button.hw-button', 'button.hw-button', 'p.hw-hint', 'p.hw-error', 'input']);
   const probe = multiple.children[1] as HTMLInputElement;
   expect([probe.type, probe.disabled, probe.getAttribute('form')]).toEqual(['hidden', true, 'f']);
   for (const button of Array.from(multiple.querySelectorAll('button'))) expect([button.dataset.variant, button.dataset.size, button.type, button.hasAttribute('aria-pressed')]).toEqual(['secondary', 'md', 'button', true]);
-  expect(multiple.querySelector('legend .hw-required-marker')).toBeNull();
+  expect(multiple.querySelector('legend .hw-required-marker')).not.toBeNull();
   expect((multiple.lastElementChild as HTMLInputElement).value).toBe('a');
 });
 

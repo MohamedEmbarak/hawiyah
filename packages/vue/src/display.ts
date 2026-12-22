@@ -5,44 +5,52 @@ import type { PropType, VNodeChild } from 'vue';
 import { Button } from './forms.js';
 import { listener, listens, needText, optionalText, rootLabel, useValue } from './shared.js';
 
-export interface AccordionItem { value: string; title: string; content?: VNodeChild; open?: boolean }
+export interface AccordionItem { value: string; title: string; content?: VNodeChild; /** Initially open; read only when neither `expanded` nor `defaultExpanded` is given. */ open?: boolean }
 const AccordionDetail = defineComponent({
-  props: { title: { type: String, required: true }, open: { type: Boolean, default: undefined }, name: String },
+  props: { title: { type: String, required: true }, open: Boolean, name: String },
   emits: { change: (_open: boolean) => true },
   setup(props, { slots, emit }) {
     const details = ref<HTMLDetailsElement>();
     const content = ref<HTMLElement>();
-    const open = ref(props.open ?? false);
-    const initialOpen = open.value;
+    const initialOpen = props.open;
     let motion: AccordionMotion | undefined;
-    const change = (next: boolean) => { open.value = next; emit('change', next); };
+    const change = (next: boolean) => emit('change', next);
     const setupMotion = () => {
       motion?.destroy();
       if (props.name) details.value!.setAttribute('name', props.name); else details.value!.removeAttribute('name');
       motion = createAccordionMotion(details.value!, content.value!, change);
-      motion.setOpen(open.value, true);
+      motion.setOpen(props.open, true);
     };
     onMounted(setupMotion);
     watch(() => props.name, () => { if (details.value) setupMotion(); }, { flush: 'post' });
-    // Preserve the native-details contract: open initializes the item and a
-    // changed prop updates it, while user toggles still work without a listener.
-    watch(() => props.open, next => { open.value = next ?? false; });
-    watch(open, next => motion?.setOpen(next), { flush: 'post' });
+    watch(() => props.open, next => motion?.setOpen(next), { flush: 'post' });
     onBeforeUnmount(() => motion?.destroy());
     return () => h('details', { ref: details, class: 'hw-accordion-item', name: props.name, open: initialOpen, onToggle: () => motion?.nativeToggle() }, [
       // A link, button or form control inside a rich title acts on its own and does not toggle the item.
-      h('summary', { class: 'hw-accordion-trigger', onClick: (event: MouseEvent) => { if ((event.target as Element).closest('a,button,input,select,textarea')) return; event.preventDefault(); change(!open.value); } }, slots.title?.() ?? props.title),
+      h('summary', { class: 'hw-accordion-trigger', onClick: (event: MouseEvent) => { if ((event.target as Element).closest('a,button,input,select,textarea')) return; event.preventDefault(); change(!props.open); } }, slots.title?.() ?? props.title),
       h('div', { ref: content, class: 'hw-accordion-content' }, slots.default?.()),
     ]);
   },
 });
 export const Accordion = defineComponent({
   name: 'HwAccordion', inheritAttrs: false,
-  props: { items: { type: Array as PropType<readonly AccordionItem[]>, required: true }, exclusive: Boolean },
-  emits: { toggle: (_value: string, _open: boolean) => true },
+  props: {
+    items: { type: Array as PropType<readonly AccordionItem[]>, required: true },
+    /** At most one item is open: opening one reports `[value]` once. */
+    exclusive: Boolean,
+    /** Values of the open items. */
+    expanded: Array as PropType<readonly string[]>,
+    defaultExpanded: Array as PropType<readonly string[]>,
+  },
+  emits: { 'update:expanded': (_value: string[]) => true },
   setup(props, { attrs, slots, emit }) {
     const group = `hw-${useId()}`;
-    return () => h('div', mergeProps(attrs, { class: 'hw-accordion' }), props.items.map((item, index) => h(AccordionDetail, { key: item.value, title: item.title, name: props.exclusive ? group : undefined, open: item.open, onChange: (next: boolean) => emit('toggle', item.value, next) }, { default: () => slots.content?.({ item, index }) ?? item.content, ...(slots.title ? { title: () => slots.title!({ item, index }) } : {}) })));
+    const model = useValue<readonly string[] | undefined>(() => props.expanded, props.defaultExpanded, value => emit('update:expanded', [...value!]));
+    // Until an item is toggled, the items with `open` are open, also those that arrive later.
+    const current = computed(() => { const values = model.value.value ?? props.items.filter(item => item.open).map(item => item.value); return props.exclusive ? values.slice(0, 1) : values; });
+    // A peer that closes because another item opened asks for a state that is already held: one change, one report.
+    const request = (value: string, open: boolean) => { if (open !== current.value.includes(value)) model.set(open ? props.exclusive ? [value] : [...current.value, value] : current.value.filter(other => other !== value)); };
+    return () => h('div', mergeProps(attrs, { class: 'hw-accordion' }), props.items.map((item, index) => h(AccordionDetail, { key: item.value, title: item.title, name: props.exclusive ? group : undefined, open: current.value.includes(item.value), onChange: (next: boolean) => request(item.value, next) }, { default: () => slots.content?.({ item, index }) ?? item.content, ...(slots.title ? { title: () => slots.title!({ item, index }) } : {}) })));
   },
 });
 export const Card = defineComponent({
@@ -100,7 +108,7 @@ const PaginationJumpInput = defineComponent({
 export const Pagination = defineComponent({
   name: 'HwPagination', inheritAttrs: false,
   props: {
-    modelValue: Number, defaultValue: {type: Number, default: 1}, totalPages: {type: Number, required: true},
+    page: Number, defaultPage: {type: Number, default: 1}, totalPages: {type: Number, required: true},
     label: String, previousLabel: {type: String, required: true}, nextLabel: {type: String, required: true},
     getPageLabel: {type: Function as PropType<(page: number) => string>, required: true},
     formatPage: {type: Function as PropType<(page: number) => string>, default: String}, siblingCount: {type: Number, default: 1},
@@ -108,9 +116,9 @@ export const Pagination = defineComponent({
     getGapLabel: {type: Function as PropType<(start: number, end: number) => string>, required: true},
     jumpLabel: {type: String, required: true}, goLabel: {type: String, required: true},
   },
-  emits: {'update:modelValue': (_value: number) => true},
+  emits: {'update:page': (_value: number) => true},
   setup(props, {attrs, emit}) {
-    const model = useValue(() => props.modelValue, props.defaultValue, value => emit('update:modelValue', value));
+    const model = useValue(() => props.page, props.defaultPage, value => emit('update:page', value));
     const root = ref<HTMLElement>(); const total = computed(() => normalizePaginationTotal(props.totalPages)), current = computed(() => normalizePaginationPage(model.value.value, total.value));
     let pendingFocus: number | null = null; let ancestorObserver: MutationObserver | undefined;
     const close = (except?: HTMLDetailsElement) => root.value?.querySelectorAll<HTMLDetailsElement>('.hw-pagination-gap[open]').forEach(details => {if(details !== except) details.open = false;});

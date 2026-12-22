@@ -97,6 +97,7 @@ Milestone helpers shared by the four adapters, each documented in [API.md](./API
 | `normalizePinInput(raw, length, previous?, inputType?)` | Digits of a one-time code, normalized before the length is applied. |
 | `getPortalBranchSummary(target, scope)` | The branch heading a press landed on in PortalHeader. |
 | `FeedbackValue`, `ConsentChoice` | Value types shared by Feedback and CookieConsent. |
+| `keepPanelInView(panel)` | The open panel of Popover and Menu stays inside the viewport; returns the function that stops it. |
 | `toggleOption(options, values, value, checked)` | The checked values of a list, in list order, after one is checked or unchecked. |
 
 ```ts

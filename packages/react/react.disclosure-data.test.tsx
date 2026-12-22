@@ -59,7 +59,7 @@ describe('Tooltip', () => {
 });
 
 describe('Accordion', () => {
-  const items = (changed = vi.fn()) => [{ value: 'faq-1', title: <><span className="hw-icon" data-icon="help-circle" aria-hidden="true" />Fees <a href="#fees">details</a></>, content: <><p>Paragraph</p><a href="#more">More</a></>, onOpenChange: changed }];
+  const items = () => [{ value: 'faq-1', title: <><span className="hw-icon" data-icon="help-circle" aria-hidden="true" />Fees <a href="#fees">details</a></>, content: <><p>Paragraph</p><a href="#more">More</a></> }];
   it('[RICH-01][disclosure-data-3] rich title and content render inside the summary and the content region', async () => {
     await render(<Accordion items={items()} />);
     expect(container.querySelector('summary.hw-accordion-trigger a[href="#fees"]')).not.toBeNull(); expect(container.querySelector('summary.hw-accordion-trigger .hw-icon')).not.toBeNull();
@@ -67,10 +67,10 @@ describe('Accordion', () => {
   });
   it('[RICH-02][SHAPE-02] a click on the title link does not toggle; a click on the title text toggles and notifies with the item', async () => {
     const changed = vi.fn();
-    await render(<Accordion items={items(changed)} />);
+    await render(<Accordion items={items()} onExpandedChange={changed} />);
     container.querySelector('a[href="#fees"]')!.addEventListener('click', event => event.preventDefault());
     await click(container.querySelector('a[href="#fees"]')!); expect(changed).not.toHaveBeenCalled();
-    await click(container.querySelector('summary')!); expect(changed).toHaveBeenCalledWith(true); expect(container.querySelector('details')!.open).toBe(true);
+    await click(container.querySelector('summary')!); expect(changed).toHaveBeenCalledExactlyOnceWith(['faq-1']); expect(container.querySelector('details')!.open).toBe(true);
   });
   it('[SHAPE-01] one fixture {value, title, content, open} renders the text and open state', async () => {
     await render(<Accordion items={[{ value: 'a', title: 'A', content: 'Alpha', open: true }, { value: 'b', title: 'B', content: 'Beta' }]} />);

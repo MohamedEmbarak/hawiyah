@@ -1,18 +1,23 @@
-import { createCleanup, createTypeahead, requireText, getNextEnabledIndex, isDisabled, isTypeaheadKey, restoreFocus, prepareToastDismissFocus } from '@hawiyah/core';
+import { createCleanup, createTypeahead, keepPanelInView, requireText, getNextEnabledIndex, isDisabled, isTypeaheadKey, restoreFocus, prepareToastDismissFocus } from '@hawiyah/core';
 import { createDialog, type DialogController, type DialogOptions } from './dialog.js';
 import { emit, ensureId, eventElement, named, remember, required, templated, text, writeText } from './dom.js';
 
-export interface PopoverOptions { onOpenChange?: (open: boolean) => void; focusOnOpen?: boolean }
+export interface PopoverOptions {
+  onOpenChange?: (open: boolean) => void; focusOnOpen?: boolean;
+  /** The edge of the trigger that the panel lines up with (data-align on the root); 'start' without it. */
+  align?: 'start' | 'end';
+}
 export interface PopoverController { readonly open: boolean; show(): void; close(restore?: boolean): void; destroy(): void }
 export function createPopover(root: HTMLElement, options: PopoverOptions = {}): PopoverController {
   const trigger = required<HTMLElement>(root, '[data-hw-trigger]');
   const panel = required<HTMLElement>(root, '[data-hw-panel]');
   const scope = createCleanup();
-  remember(scope, trigger, ['aria-expanded', 'aria-controls']); remember(scope, panel, ['hidden', 'role', 'tabindex']);
+  remember(scope, trigger, ['aria-expanded', 'aria-controls']); remember(scope, panel, ['hidden', 'role', 'tabindex']); remember(scope, root, ['data-align']);
+  if (options.align) root.dataset.align = options.align;
   trigger.setAttribute('aria-controls', ensureId(scope, panel, 'popover'));
   if (!panel.hasAttribute('role')) panel.setAttribute('role', 'region');
-  let open = !panel.hidden;
-  const render = () => { panel.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); };
+  let open = !panel.hidden; let release: (() => void) | undefined; scope.add(() => release?.());
+  const render = () => { panel.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); release?.(); release = open ? keepPanelInView(panel) : undefined; };
   const close = (restore = false) => { if (scope.destroyed || !open) return; open = false; render(); if (restore) restoreFocus(trigger); emit(root, { open }); options.onOpenChange?.(open); };
   const show = () => {
     if (scope.destroyed || open || isDisabled(trigger)) return; open = true; render();
@@ -29,14 +34,15 @@ export function createPopover(root: HTMLElement, options: PopoverOptions = {}): 
   return { get open() { return open; }, show, close, destroy() { if (scope.destroyed) return; if (open && panel.contains(root.ownerDocument.activeElement)) restoreFocus(trigger); scope.destroy(); } };
 }
 
-export interface MenuOptions { onAction?: (value: string) => void; onOpenChange?: (open: boolean) => void }
-export function createMenu(root: HTMLElement, options: MenuOptions = {}): PopoverController {
+export interface MenuOptions { onAction?: (value: string) => void; onOpenChange?: (open: boolean) => void; align?: PopoverOptions['align'] }
+export type MenuController = PopoverController;
+export function createMenu(root: HTMLElement, options: MenuOptions = {}): MenuController {
   const trigger = required<HTMLElement>(root, '[data-hw-trigger]'); const panel = required<HTMLElement>(root, '[data-hw-panel]');
   const items = [...panel.querySelectorAll<HTMLElement>('[role="menuitem"]')]; const scope = createCleanup();
   remember(scope, trigger, ['aria-haspopup']); remember(scope, panel, ['role']); trigger.setAttribute('aria-haspopup', 'menu'); panel.setAttribute('role', 'menu');
   items.forEach(item => { remember(scope, item, ['tabindex']); item.tabIndex = -1; });
   const typeahead = createTypeahead(); scope.add(() => typeahead.reset());
-  const disclosure = createPopover(root, { onOpenChange: open => { if (!open) typeahead.reset(); options.onOpenChange?.(open); } });
+  const disclosure = createPopover(root, { align: options.align, onOpenChange: open => { if (!open) typeahead.reset(); options.onOpenChange?.(open); } });
   const focus = (index: number) => { if (index < 0) return; items.forEach((item, position) => { item.tabIndex = position === index ? 0 : -1; }); items[index]!.focus(); };
   const navigate = (current: number, key: string) => focus(getNextEnabledIndex(current, key, items.map(item => ({ disabled: isDisabled(item) })), 'ltr', 'vertical'));
   scope.listen(trigger, 'keydown', event => { const key = event as KeyboardEvent; if (isDisabled(trigger) || key.altKey || key.ctrlKey || key.metaKey) return; if (['ArrowDown', 'ArrowUp'].includes(key.key)) { event.preventDefault(); disclosure.show(); navigate(-1, key.key); } });
@@ -50,11 +56,13 @@ export function createMenu(root: HTMLElement, options: MenuOptions = {}): Popove
     else if (isTypeaheadKey(key)) { const next = typeahead.next(key.key, items.map(item => item.textContent ?? ''), current, index => isDisabled(items[index]!)); if (next >= 0) { event.preventDefault(); focus(next); } }
   });
   // The trigger takes focus before the action, so a dialog the action opens returns focus to it; an action that moves focus elsewhere wins.
-  scope.listen(panel, 'click', event => { const item = eventElement(event)?.closest<HTMLElement>('[role="menuitem"]'); if (!item || !items.includes(item)) return; if (isDisabled(item)) { event.preventDefault(); return; } const value = item.dataset.hwValue ?? item.textContent?.trim() ?? ''; restoreFocus(trigger); emit(root, { value }); options.onAction?.(value); disclosure.close(true); });
+  scope.listen(panel, 'click', event => { const item = eventElement(event)?.closest<HTMLElement>('[role="menuitem"]'); if (!item || !items.includes(item)) return; if (isDisabled(item)) { event.preventDefault(); return; } const value = item.dataset.hwValue ?? item.textContent?.trim() ?? ''; restoreFocus(trigger); emit(root, { action: value }); options.onAction?.(value); disclosure.close(true); });
   return { get open() { return disclosure.open; }, show() { disclosure.show(); navigate(-1, 'ArrowDown'); }, close: disclosure.close, destroy() { disclosure.destroy(); scope.destroy(); } };
 }
 
-export function createDrawer(dialog: HTMLDialogElement, options: DialogOptions = {}): DialogController { return createDialog(dialog, options); }
+export type DrawerOptions = DialogOptions;
+export type DrawerController = DialogController;
+export function createDrawer(dialog: HTMLDialogElement, options: DrawerOptions = {}): DrawerController { return createDialog(dialog, options); }
 
 /** Title of a toast for the `{title}` placeholder of data-hw-dismiss-label. */
 function toastTitle(toast: HTMLElement): string {
@@ -70,7 +78,8 @@ export interface ToastRegionOptions {
   getDismissLabel?: (toast: HTMLElement) => string;
   onDismiss?: (id: string) => void;
 }
-export function createToastRegion(root: HTMLElement, options: ToastRegionOptions = {}): { dismiss(target: string | HTMLElement): void; destroy(): void } {
+export interface ToastRegionController { dismiss(target: string | HTMLElement): void; destroy(): void }
+export function createToastRegion(root: HTMLElement, options: ToastRegionOptions = {}): ToastRegionController {
   const scope = createCleanup();
   remember(scope, root, ['role', 'aria-live', 'aria-label', 'tabindex', 'data-variant', 'data-position']);
   const originalRole = root.getAttribute('role');
@@ -160,7 +169,7 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
     const recover = prepareToastDismissFocus(root, toast);
     toast.hidden = true;
     const id = toast.id || toast.dataset.hwToast || '';
-    try { emit(root, {dismissed: id}); options.onDismiss?.(id); } finally { recover(); }
+    try { emit(root, {dismiss: id}); options.onDismiss?.(id); } finally { recover(); }
   };
   scope.listen(root, 'click', event => {
     const button = eventElement(event)?.closest<HTMLElement>('[data-hw-dismiss]');

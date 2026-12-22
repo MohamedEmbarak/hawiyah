@@ -46,11 +46,11 @@ async function states(table: Locator) {
   const rows=table.locator('tbody tr');
   await rows.nth(1).hover();await expect(rows.nth(1)).toHaveCSS('background-color','rgb(243, 244, 246)');
   await rows.first().hover();await expect(rows.first()).toHaveCSS('background-color','rgb(245, 245, 246)');
-  await rows.first().evaluate(el=>el.setAttribute('aria-selected','true'));
+  await rows.first().evaluate(el=>el.setAttribute('data-selected','true'));
   const selected=await rows.first().evaluate(el=>getComputedStyle(el).backgroundColor);
   expect(selected).not.toBe('rgb(245, 245, 246)');
   await rows.nth(1).hover();await expect(rows.first()).toHaveCSS('background-color',selected);
-  await rows.first().evaluate(el=>el.removeAttribute('aria-selected'));
+  await rows.first().evaluate(el=>el.removeAttribute('data-selected'));
   for(const [size,height] of [['sm',40],['lg',56]] as const){
     await table.evaluate((el,size)=>el.setAttribute('data-size',size),size);
     expect((await rows.first().boundingBox())!.height).toBeCloseTo(height,0);

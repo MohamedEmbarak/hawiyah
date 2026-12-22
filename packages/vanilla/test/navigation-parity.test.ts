@@ -29,7 +29,7 @@ describe('menu', () => {
     controller.show(); root.querySelector<HTMLElement>('[data-hw-value="archive"]')!.click(); expect(action).toHaveBeenCalledTimes(1);
     controller.show(); const link = root.querySelector<HTMLAnchorElement>('a')!; link.addEventListener('click', event => event.preventDefault()); link.click();
     expect(action.mock.calls).toEqual([['edit'], ['help']]); expect(link.getAttribute('href')).toBe('#help');
-    expect(details.filter(detail => 'value' in (detail as object))).toEqual([{ value: 'edit' }, { value: 'help' }]); controller.destroy();
+    expect(details.filter(detail => !('open' in (detail as object)))).toEqual([{ action: 'edit' }, { action: 'help' }]); controller.destroy();
   });
   it('[SHAPE-03] [STATE-06] MenuOptions has onAction and onOpenChange and no onSelect; hw:change carries {open}', () => {
     const declaration = source('disclosures.ts').match(/export interface MenuOptions \{[^}]*\}/u)![0];
@@ -180,11 +180,11 @@ describe('tree view', () => {
     key(first, 'l'); expect(document.activeElement!.getAttribute('data-hw-value')).toBe('letters'); key(document.activeElement!, 'l'); expect(document.activeElement!.getAttribute('data-hw-value')).toBe('lists');
     vi.advanceTimersByTime(600); const miss = key(document.activeElement!, 'z'); expect(miss.defaultPrevented).toBe(false); expect(document.activeElement!.getAttribute('data-hw-value')).toBe('lists'); controller.destroy();
   });
-  it('[SHAPE-01] [STATE-06] [SHAPE-03] the expanded option and state: levels, positions and hw:change {value, expanded}', () => {
+  it('[SHAPE-01] [STATE-06] [SHAPE-03] the expanded option and state: levels, positions and hw:change {expanded}', () => {
     const root = tree(); const details: unknown[] = []; root.addEventListener('hw:change', event => details.push((event as CustomEvent).detail));
     const controller = createTreeView(root, { expanded: ['business'] });
     expect([...root.querySelectorAll('[role=treeitem]')].map(item => [item.getAttribute('aria-level'), item.getAttribute('aria-posinset'), item.getAttribute('aria-setsize'), item.getAttribute('aria-expanded')])).toEqual([['1', '1', '3', 'true'], ['2', '1', '2', null], ['2', '2', '2', null], ['1', '2', '3', null], ['1', '3', '3', null]]);
-    expect(controller.expanded).toEqual(['business']); controller.toggle('business'); expect(details).toEqual([{ value: '', expanded: [] }]);
+    expect(controller.expanded).toEqual(['business']); controller.toggle('business'); expect(details).toEqual([{ expanded: [] }]);
     expect(source('content.ts').match(/export interface TreeViewOptions \{[\s\S]*?\n\}/u)![0]).not.toContain('expandedValues'); controller.destroy();
   });
 });

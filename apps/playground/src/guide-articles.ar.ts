@@ -126,7 +126,7 @@ const articles: Record<string, string> = {
 {{code:1}}
 <h2 id="models-slots-refs">القيم وفتحات المحتوى والمراجع</h2>
 <ul>
-<li>تستخدم حقول النص والاختيار وCombobox والتبويبات وترقيم الصفحات <code>v-model</code>. قيمة Checkbox وSwitch منطقية، بينما يستخدم Dialog الصيغة <code>v-model:open</code>.</li>
+<li>تستخدم حقول النص والاختيار وCombobox والتبويبات <code>v-model</code>. قيمة Checkbox وSwitch منطقية، بينما يستخدم ترقيم الصفحات الصيغة <code>v-model:page</code> ويستخدم Dialog الصيغة <code>v-model:open</code>.</li>
 <li>إذا أردت أن يدير المكون حالته الداخلية، اترك <code>v-model</code> واستخدم <code>defaultValue</code> أو <code>defaultOpen</code>. مرّر <code>defaultValue</code> مع <code>v-model</code> عندما ينبغي أن تسترجع إعادة التعيين قيمة غير فارغة.</li>
 <li>تمر سمات HTML ومستمعات الأحداث إلى عنصر التحكم الرئيسي. تندمج أصناف CSS، وتحتفظ المعالجات الداخلية بمستمعات التطبيق.</li>
 <li>تُتيح الحقول <code>element</code> و<code>focus()</code> عبر مراجع القالب. يتيح Dialog الخصائص والدوال <code>element</code> و<code>show()</code> و<code>close()</code>.</li>

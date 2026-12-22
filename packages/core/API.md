@@ -246,7 +246,7 @@ restores the input's original custom validity.
 
 Tooltip root: `data-hw="tooltip"`, one `[data-hw-tooltip-trigger]`, and one
 `[role="tooltip"]` with plain descriptive text and `hidden`. Controller
-`{show(), hide(), destroy()}`. Opens on hover/focus, closes on Escape/blur/outside,
+`{show(), close(), destroy()}`. Opens on hover/focus, closes on Escape/blur/outside,
 and remains open while pointer is over the tooltip. No interactive tooltip content.
 
 Pagination root: `data-hw="pagination"`, native buttons with `data-hw-page="1"`
@@ -355,6 +355,16 @@ it may be created during server rendering. `normalizeSearch` is unchanged.
   trimmed; an empty list matches every file.
 - `isFileDrag(transfer)` is true when `transfer.types` contains `'Files'`.
   A dropzone cancels `dragover` for such drags only.
+
+## Panel position
+
+`keepPanelInView(panel: HTMLElement)` keeps the open panel of a Popover or a
+Menu inside the viewport. Call it when the panel becomes visible, in the browser
+only; it measures the panel, measures again on window `resize`, and writes the
+horizontal shift in pixels to `--hw-panel-shift` on the panel, which the
+stylesheet applies as `translate`. A panel that fits gets no property. A panel
+wider than the viewport keeps its inline-start edge visible, in RTL too. The
+returned function stops it and removes the property.
 
 ## Focus after a removal
 

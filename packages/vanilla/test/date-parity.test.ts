@@ -76,7 +76,7 @@ describe('calendar parity', () => {
   });
   it('[RESET-01] [RESET-02] [RESET-03] [RESET-06] a native reset restores the authored value and notifies once when it changed', async () => {
     const form = mount('<form><div data-hw-locale="en-GB" data-hw-value="2026-10-28" data-hw-name="day" aria-label="Date"></div></form>') as HTMLFormElement;
-    const root = form.firstElementChild as HTMLElement; const changed = vi.fn(); const events = vi.fn(); root.addEventListener('hw:change', events);
+    const root = form.firstElementChild as HTMLElement; const changed = vi.fn(); const events = vi.fn(); root.addEventListener('hw:change', event => { if ('value' in (event as CustomEvent).detail) events(); });
     const controller = createCalendar(root, { onValueChange: changed });
     controller.select('2026-11-05'); changed.mockClear(); events.mockClear();
     const prevent = (event: Event) => event.preventDefault(); form.addEventListener('reset', prevent); form.reset(); await Promise.resolve();

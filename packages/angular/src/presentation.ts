@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, Directive, ElementRef, EventEmitter, HostListener, Input, Output, TemplateRef, inject, signal } from '@angular/core';
+import { booleanAttribute, Component, Directive, ElementRef, EventEmitter, HostListener, Input, Output, QueryList, TemplateRef, ViewChildren, inject, signal } from '@angular/core';
 import type { AfterViewInit, DoCheck, OnChanges, OnDestroy } from '@angular/core';
 import { createAccordionMotion } from '@hawiyah/core';
 import type { AccordionMotion } from '@hawiyah/core';
@@ -69,7 +69,8 @@ export class HwAlertComponent {
   protected readonly texts = new HwTexts('hw-alert');
 }
 
-/** `value` keys the item and is what (toggled) reports; `title` is plain text also when a title template displays the item. */
+/** `value` keys the item and is what `expanded` lists; `title` is plain text also when a title template displays the item.
+ * `open` is the initial state, read only while `expanded` is not given. */
 export interface HwAccordionItem { value: string; title: string; content?: string; open?: boolean }
 @Directive({selector: 'details[hwAccordionOpen]', standalone: true, host: { '[attr.open]': 'initialOpen ? "" : null' }})
 export class HwAccordionMotionDirective implements AfterViewInit, OnChanges, OnDestroy {
@@ -83,9 +84,12 @@ export class HwAccordionMotionDirective implements AfterViewInit, OnChanges, OnD
   @Output() readonly hwAccordionChange = new EventEmitter<boolean>();
   private get desired() { return this.localOpen; }
   private change = (open: boolean) => {
-    this.localOpen = open; this.motion?.setOpen(open);
-    this.hwAccordionChange.emit(open);
+    // Reported before the motion, which closes the open item of the group: the opened item comes first.
+    this.localOpen = open; this.hwAccordionChange.emit(open);
+    this.motion?.setOpen(this.localOpen);
   };
+  /** @internal The state the accordion holds, which differs when the application declined or limited a change. */
+  follow(open: boolean) { if (open !== this.localOpen) { this.localOpen = open; this.motion?.setOpen(open); } }
   ngAfterViewInit() { this.setupMotion(); }
   ngOnChanges(changes: import('@angular/core').SimpleChanges) {
     if (changes['hwAccordionOpen']) this.localOpen = this.hwAccordionOpen ?? false;
@@ -111,7 +115,7 @@ export class HwAccordionMotionDirective implements AfterViewInit, OnChanges, OnD
   @HostListener('toggle') toggle() { this.motion?.nativeToggle(); }
   ngOnDestroy() { this.motion?.destroy(); }
 }
-@Component({selector: 'hw-accordion', standalone: true, imports: [HwAccordionMotionDirective, NgTemplateOutlet], host: forwardedAriaHost, template: `<div class="hw-accordion" [attr.role]="ariaLabel || ariaLabelledby ? 'group' : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (item of items; track item.value; let index = $index) {<details class="hw-accordion-item" [hwAccordionOpen]="item.open" [hwAccordionGroup]="exclusive ? groupName : undefined" (hwAccordionChange)="toggled.emit({value: item.value, open: $event})"><summary class="hw-accordion-trigger">@if (titleTemplate) {<ng-container [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.title }}</ng-container>}</summary><div class="hw-accordion-content">@if (contentTemplate) {<ng-container [ngTemplateOutlet]="contentTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.content }}</ng-container>}</div></details>}<ng-content /></div>`})
+@Component({selector: 'hw-accordion', standalone: true, imports: [HwAccordionMotionDirective, NgTemplateOutlet], host: forwardedAriaHost, template: `<div class="hw-accordion" [attr.role]="ariaLabel || ariaLabelledby ? 'group' : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (item of items; track item.value; let index = $index) {<details class="hw-accordion-item" [hwAccordionOpen]="current.includes(item.value)" [hwAccordionGroup]="exclusive ? groupName : undefined" (hwAccordionChange)="request(item.value, $event)"><summary class="hw-accordion-trigger">@if (titleTemplate) {<ng-container [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.title }}</ng-container>}</summary><div class="hw-accordion-content">@if (contentTemplate) {<ng-container [ngTemplateOutlet]="contentTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.content }}</ng-container>}</div></details>}<ng-content /></div>`})
 export class HwAccordionComponent {
   @Input() items: readonly HwAccordionItem[] = [];
   /** Displays the title of each item in its summary; it must render text, which names the summary. */
@@ -122,9 +126,22 @@ export class HwAccordionComponent {
   @Input({alias: 'aria-label'}) ariaLabel: string | null = null;
   @Input({alias: 'aria-labelledby'}) ariaLabelledby: string | null = null;
   @Input({alias: 'aria-describedby'}) ariaDescribedby: string | null = null;
+  /** At most one item is open: opening one reports `[value]` once. */
   @Input({transform: booleanAttribute}) exclusive = false;
   @Input() groupName = injectId('hw-accordion');
-  @Output() readonly toggled = new EventEmitter<{value: string; open: boolean}>();
+  /** Values of the open items. Until it is given or an item is toggled, the items with `open` are open. */
+  @Input() expanded?: readonly string[];
+  @Output() readonly expandedChange = new EventEmitter<string[]>();
+  get current(): readonly string[] { const values = this.expanded ?? this.items.filter(item => item.open).map(item => item.value); return this.exclusive ? values.slice(0, 1) : values; }
+  /** A peer that closes because another item opened asks for a state that is already held: one change, one report. */
+  protected request(value: string, open: boolean) {
+    const current = this.current;
+    if (open === current.includes(value)) return;
+    const next = open ? this.exclusive ? [value] : [...current, value] : current.filter(other => other !== value);
+    this.expanded = next; this.expandedChange.emit(next);
+  }
+  @ViewChildren(HwAccordionMotionDirective) private readonly details?: QueryList<HwAccordionMotionDirective>;
+  ngAfterViewChecked() { const current = this.current; this.details?.forEach((details, index) => details.follow(current.includes(this.items[index]!.value))); }
 }
 
 export type HwTableRow = Record<string, unknown>;

@@ -262,7 +262,7 @@
 .hw-table th { font-weight: var(--hw-weight-semibold); white-space: nowrap; }
 .hw-table tbody tr:last-child > * { border-block-end: 0; }
 .hw-table tbody tr:hover { background: var(--hw-color-canvas); }
-.hw-table tr[aria-selected='true'] { background: var(--hw-color-primary-subtle); }
+.hw-table tr:is([data-selected=''], [data-selected='true']) { background: var(--hw-color-primary-subtle); }
 .hw-table [data-numeric] { font-variant-numeric: tabular-nums; text-align: end; }
 .hw-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hw-space-3); }
 .hw-toolbar > .hw-input, .hw-toolbar > .hw-combobox { flex: 1 1 16rem; }

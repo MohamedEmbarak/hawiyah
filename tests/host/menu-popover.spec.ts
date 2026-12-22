@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { ADAPTERS, computed, openCase, section } from './support';
+import { expect, test, type Locator } from '@playwright/test';
+import { ADAPTERS, box, computed, openCase, section } from './support';
 
 // MENU-04: with the default examples, the packaged Vue and Angular triggers of
 // Menu and Popover have the same computed background.
@@ -51,4 +51,33 @@ for (const adapter of ADAPTERS) {
     const own = await measure(adapter);
     for (const other of ADAPTERS.filter((name) => name !== adapter)) expect(own, `${adapter} against ${other}`).toEqual(await measure(other));
   });
+}
+
+// PANEL-01: at 320px the open panel stays inside the viewport, on opening and
+// after a resize, in both directions, and the page gains no horizontal scroll.
+for (const adapter of ADAPTERS) {
+  for (const lang of ['en', 'ar'] as const) {
+    test(`PANEL-01 ${adapter}: an open panel stays inside a 320px viewport (${lang})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openCase(page, 'PANEL-01', { lang, viewport: { width: 320, height: 1200 } });
+      const inside = async (panel: Locator) => {
+        await expect.poll(async () => { const { left, right } = await box(panel); return left >= 0 && right <= 320; }).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      };
+      for (const [root, content] of [['.hw-menu', '[role="menu"]'], ['.hw-popover', '.hw-popover-panel']] as const) {
+        const trigger = section(page, adapter).locator(`${root} button[aria-expanded]`);
+        const panel = section(page, adapter).locator(`${root} ${content}`);
+        await trigger.click();
+        await expect(panel).toBeVisible();
+        await expect(trigger).toHaveAttribute('aria-controls', (await panel.getAttribute('id'))!);
+        await inside(panel);
+        await page.setViewportSize({ width: 900, height: 1200 });
+        await page.setViewportSize({ width: 320, height: 1200 });
+        await inside(panel);
+        await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+        await expect(trigger).toBeFocused();
+      }
+    });
+  }
 }

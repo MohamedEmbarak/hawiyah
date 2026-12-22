@@ -1,19 +1,19 @@
-import { booleanAttribute, ChangeDetectorRef, Component, ElementRef, EventEmitter, forwardRef, HostListener, inject, Input, Output, signal, TemplateRef, ViewChild, type SimpleChanges } from '@angular/core';
+import { booleanAttribute, ChangeDetectorRef, Component, Directive, ElementRef, EventEmitter, forwardRef, HostListener, inject, Input, Output, signal, TemplateRef, ViewChild, type SimpleChanges } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
-import { createTypeahead, getDirection, getNextEnabledIndex, isTypeaheadKey, observeReadonlyChoice, prepareToastDismissFocus, type Direction, type Option } from '@hawiyah/core';
+import { createTypeahead, getDirection, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, observeReadonlyChoice, prepareToastDismissFocus, type Direction, type Option } from '@hawiyah/core';
 import { HwExpandedValueControl } from './advanced-controls';
 import { controlAria, fieldEnd, groupFocus } from './field-templates';
 import { HwDialogComponent } from './overlays';
-import type { HwButtonDirective } from './presentation';
+import { HwButtonDirective } from './presentation';
 import { dialogTemplate } from './dialog-template';
 import { forwardedAriaHost } from './host-attributes';
-import { HwObservedEmitter, injectIsBrowser } from './platform';
+import { HwObservedEmitter, injectIsBrowser, setConstraintValidity } from './platform';
 import { injectId } from './ids';
 import { HwTexts } from './text';
 import { HwNamedRoot } from './root-name';
 
-@Component({selector: 'hw-toggle-group', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwToggleGroupComponent), multi: true}], template: `<fieldset #group class="hw-toggle-group" [disabled]="disabled" [attr.data-hw-readonly]="readOnly || null" [attr.data-variant]="variant" ${controlAria} ${groupFocus}>@if (label) {<legend class="hw-label" [class.hw-sr-only]="labelHidden">{{ label }}@if (required && !multiple) {<span class="hw-required-marker" aria-hidden="true"> *</span>}</legend>}@if (multiple) {<input type="hidden" disabled [attr.form]="form">}@for (option of options; track option.value) {@if (multiple) {<button type="button" class="hw-button" data-variant="secondary" data-size="md" [disabled]="disabled || option.disabled" [attr.aria-disabled]="readOnly || null" [attr.aria-pressed]="selected(option.value)" (click)="toggle(option)" (blur)="touch()">{{ option.label }}</button>} @else {<label><input type="radio" [name]="name || controlId" [attr.form]="form" [value]="option.value" [checked]="selected(option.value)" [readOnly]="readOnly" [disabled]="disabled || option.disabled" [attr.aria-disabled]="readOnly || null" [required]="required" (invalid)="failed()" (change)="toggle(option)" (blur)="touch()">{{ option.label }}</label>}}${fieldEnd}@if (multiple) {@for (selected of submittedValues; track selected) {<input type="hidden" [name]="name" [attr.form]="form" [value]="selected" [disabled]="disabled">}}</fieldset>`})
+@Component({selector: 'hw-toggle-group', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwToggleGroupComponent), multi: true}], template: `<fieldset #group class="hw-toggle-group" [disabled]="disabled" [attr.data-hw-readonly]="readOnly || null" [attr.data-variant]="variant" ${controlAria} ${groupFocus}>@if (label) {<legend class="hw-label" [class.hw-sr-only]="labelHidden">{{ label }}@if (required) {<span class="hw-required-marker" aria-hidden="true"> *</span>}</legend>}@if (multiple) {<input type="hidden" disabled [attr.form]="form">@if (required) {<input #constraint type="checkbox" class="hw-sr-only" tabindex="-1" aria-hidden="true" [attr.form]="form" (invalid)="failed()" (focus)="focusOption()">}}@for (option of options; track option.value) {@if (multiple) {<button type="button" class="hw-button" data-variant="secondary" data-size="md" [disabled]="disabled || option.disabled" [attr.aria-disabled]="readOnly || null" [attr.aria-pressed]="selected(option.value)" (click)="toggle(option)" (blur)="touch()">{{ option.label }}</button>} @else {<label><input type="radio" [name]="name || controlId" [attr.form]="form" [value]="option.value" [checked]="selected(option.value)" [readOnly]="readOnly" [disabled]="disabled || option.disabled" [attr.aria-disabled]="readOnly || null" [required]="required" (invalid)="failed()" (change)="toggle(option)" (blur)="touch()">{{ option.label }}</label>}}${fieldEnd}@if (multiple) {@for (selected of submittedValues; track selected) {<input type="hidden" [name]="name" [attr.form]="form" [value]="selected" [disabled]="disabled">}}</fieldset>`})
 export class HwToggleGroupComponent extends HwExpandedValueControl<string | string[]> {
   /** Name of the group, rendered as its legend. Required unless aria-label or aria-labelledby names the group. */ @Input() override label = ''; protected readonly texts = new HwTexts('hw-toggle-group');
   override ngDoCheck() { super.ngDoCheck(); if (!this.named) this.texts.need('label', this.label); }
@@ -23,65 +23,91 @@ export class HwToggleGroupComponent extends HwExpandedValueControl<string | stri
   @ViewChild('group') group?: ElementRef<HTMLFieldSetElement>;
   private guarded: HTMLInputElement[]=[]; private guards: ReturnType<typeof observeReadonlyChoice>[]=[];
   private readonly browser = injectIsBrowser();
-  ngAfterViewChecked() { if (!this.browser) return; const inputs=Array.from(this.group?.nativeElement.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? []); if(inputs.length!==this.guarded.length || inputs.some((input,index)=>input!==this.guarded[index])) {this.guards.forEach(guard=>guard.destroy());this.guarded=inputs;this.guards=inputs.map(observeReadonlyChoice);} else this.guards.forEach(guard=>guard.refresh()); }
+  /** Custom validity message while a required multiple group has no option. Required when multiple and required are set. */
+  @Input() requiredMessage = '';
+  // Toggle buttons take no part in constraint validation: a checkbox carries the constraint of a required multiple group.
+  @ViewChild('constraint') constraint?: ElementRef<HTMLInputElement>;
+  private get constrained() { return this.multiple && this.required && !this.disabled && !this.submittedValues.length; }
+  private constrain() { if (this.constrained) this.texts.need('requiredMessage', this.requiredMessage, 'multiple and required are set'); setConstraintValidity(this.constraint?.nativeElement, this.constrained, this.requiredMessage); }
+  private validity() { this.constrain(); if (this.multiple && this.submissionInvalid && !this.constrained) this.submissionInvalid = false; }
+  protected focusOption() { this.group?.nativeElement.querySelector<HTMLElement>('button:not(:disabled)')?.focus(); }
+  ngOnChanges() { this.validity(); }
+  override writeValue(value: string | string[] | null) { super.writeValue(value); this.validity(); }
+  override setDisabledState(value: boolean) { super.setDisabledState(value); this.validity(); }
+  protected override afterReset() { this.validity(); }
+  ngAfterViewChecked() { if (!this.browser) return; this.constrain(); const inputs=Array.from(this.group?.nativeElement.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? []); if(inputs.length!==this.guarded.length || inputs.some((input,index)=>input!==this.guarded[index])) {this.guards.forEach(guard=>guard.destroy());this.guarded=inputs;this.guards=inputs.map(observeReadonlyChoice);} else this.guards.forEach(guard=>guard.refresh()); }
   ngOnDestroy(){this.guards.forEach(guard=>guard.destroy());}
   // The empty value of a multiple group is [] and never '': a reset then reports an array, and an untouched group reports nothing.
   override ngOnInit() { if (this.multiple && !Array.isArray(this.value)) this.value = this.selectedValues; super.ngOnInit(); }
   protected override syncDom() { this.group?.nativeElement.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach(radio => { radio.checked = this.selected(radio.value); }); }
   get submittedValues(){return this.selectedValues.filter(value=>this.options.some(option=>option.value===value && !option.disabled));}
   selected(value: string) { return this.selectedValues.includes(value); }
-  toggle(option: Option) { if (option.disabled) return; this.update(this.multiple ? this.selected(option.value) ? this.selectedValues.filter(value => value !== option.value) : [...this.selectedValues, option.value] : option.value); }
+  toggle(option: Option) { if (option.disabled) return; this.update(this.multiple ? this.selected(option.value) ? this.selectedValues.filter(value => value !== option.value) : [...this.selectedValues, option.value] : option.value); this.validity(); }
 }
 
-@Component({selector: 'hw-popover', standalone: true, template: `<div class="hw-popover"><button #trigger class="hw-button" type="button" [attr.data-variant]="triggerVariant" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="toggle()">{{ texts.need('triggerLabel', triggerLabel) }}</button><div #panel class="hw-popover-panel" role="region" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open"><ng-content /></div></div>`})
+@Component({selector: 'hw-popover', standalone: true, template: `<div class="hw-popover" [attr.data-align]="align"><ng-content select="[hwPopoverTrigger]" />@if (!ownTrigger) {<button #trigger class="hw-button" type="button" [attr.data-variant]="triggerVariant" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="toggle()">{{ texts.need('triggerLabel', triggerLabel, 'no hwPopoverTrigger is given') }}</button>}<div #panel class="hw-popover-panel" role="region" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open"><ng-content /></div></div>`})
 export class HwPopoverComponent extends HwNamedRoot {
   /** Id of the panel. Named panelId so that no id attribute is left on the wrapper element. */
   @Input() panelId = injectId('hw-popover');
-  /** Visible text of the trigger button, which this component always renders. */
-  @Input({required: true}) triggerLabel = '';
-  /** Look of the trigger button. A disclosure trigger is rarely the primary action of a view. */
+  /** Visible text of the packaged trigger button. Required unless the application's own button has the trigger directive. */
+  @Input() triggerLabel = '';
+  /** Look of the packaged trigger button. A disclosure trigger is rarely the primary action of a view. */
   @Input() triggerVariant: HwButtonDirective['variant'] = 'secondary';
+  /** The edge of the trigger that the panel lines up with. */
+  @Input() align: 'start' | 'end' = 'start';
+  /** The application's own button, which registers itself; the packaged one is rendered only without it. */
+  protected ownTrigger?: HTMLElement;
+  /** @internal Called by the trigger directives. */
+  useTrigger(trigger: HTMLElement) { this.ownTrigger = trigger; this.changeDetector.markForCheck(); }
+  /** @internal A trigger that has already replaced the destroyed one stays. */
+  dropTrigger(trigger: HTMLElement) { if (this.ownTrigger !== trigger) return; this.ownTrigger = undefined; this.changeDetector.markForCheck(); }
   protected readonly texts = new HwTexts('hw-popover');
   @Input({transform: booleanAttribute}) disabled = false; @Input({transform: booleanAttribute}) open = false; @Output() readonly openChange = new EventEmitter<boolean>(); @ViewChild('trigger') trigger?: ElementRef<HTMLButtonElement>; @ViewChild('panel') panel?: ElementRef<HTMLElement>;
   protected readonly host: ElementRef<HTMLElement> = inject(ElementRef); protected readonly changeDetector = inject(ChangeDetectorRef);
+  protected readonly browser = injectIsBrowser();
+  protected get opener(): HTMLElement | undefined { return this.ownTrigger ?? this.trigger?.nativeElement; }
+  private placed = ''; private release?: () => void;
+  /** Shifts the panel back inside the viewport once it is rendered open; the shift goes when it closes. */
+  protected place() { const next = this.open ? this.align : ''; if (!this.browser || next === this.placed) return; this.release?.(); this.placed = next; this.release = next && this.panel ? keepPanelInView(this.panel.nativeElement) : undefined; }
+  ngAfterViewChecked() { this.place(); }
+  ngOnDestroy() { this.release?.(); }
   /** The open state the component itself last produced; a different bound value was written by the application. */
   private settled = false;
   /** True during ngOnChanges when the application, not the reader, opened the popup. */
   protected openedByBinding = false;
   ngOnChanges(changes: SimpleChanges) { this.openedByBinding = Boolean(changes['open']) && this.open && !this.settled; this.settled = this.open; if (this.disabled) this.close(); }
   toggle() { if (this.open) this.close(); else this.show(); }
-  show() { if (this.disabled) return; this.open = this.settled = true; this.openChange.emit(true); }
-  close(restore = false) { if (!this.open) return; this.open = this.settled = false; this.openChange.emit(false); if (restore) this.trigger?.nativeElement.focus(); }
+  show() { if (this.disabled) return; this.open = this.settled = true; this.changeDetector.markForCheck(); this.openChange.emit(true); }
+  close(restore = false) { if (!this.open) return; this.open = this.settled = false; this.changeDetector.markForCheck(); this.openChange.emit(false); if (restore) this.opener?.focus(); }
   @HostListener('document:pointerdown', ['$event']) outside(event: Event) { if (!this.host.nativeElement.contains(event.target as Node)) this.close(); }
   /** Focus moved to an element outside trigger and panel: the popup closes and focus stays where it went. Focus that goes nowhere closes nothing. */
   @HostListener('focusout', ['$event']) left(event: FocusEvent) { const next = event.relatedTarget as Node | null; if (next && !this.host.nativeElement.contains(next)) this.close(); }
   @HostListener('document:keydown.escape', ['$event']) escape(event: Event) { if (this.open && !event.defaultPrevented && this.host.nativeElement.contains(event.target as Node) && !this.nestedOpen(event.target as Element)) { event.preventDefault(); event.stopPropagation(); this.close(true); } }
   /** An open popover or menu between the target and this host takes the Escape first: one level closes per key. */
   private nestedOpen(target: Element) {
-    for (let node = target.parentElement?.closest('hw-popover, hw-menu'); node && node !== this.host.nativeElement; node = node.parentElement?.closest('hw-popover, hw-menu')) if (node.querySelector(':scope > div > button[aria-expanded="true"]')) return true;
+    for (let node = target.parentElement?.closest('hw-popover, hw-menu'); node && node !== this.host.nativeElement; node = node.parentElement?.closest('hw-popover, hw-menu')) if (node.querySelector(':scope > div > .hw-popover-panel:not([hidden]), :scope > div > .hw-menu-content:not([hidden])')) return true;
     return false;
   }
 }
 
 /** `value` is what (action) reports; an item with `href` is a link that also navigates. */
 export interface HwMenuItem { value: string; label: string; disabled?: boolean; href?: string; }
-@Component({selector: 'hw-menu', standalone: true, template: `<div class="hw-menu"><button #trigger type="button" class="hw-button" [attr.data-variant]="triggerVariant" aria-haspopup="menu" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="toggle()" (keydown)="triggerKey($event)">{{ texts.need('triggerLabel', triggerLabel) }}</button><div #panel class="hw-menu-content" role="menu" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open" (keydown)="keydown($event)">@for (item of items; track item.value; let index = $index) {@if (item.href) {<a class="hw-menu-item" role="menuitem" [attr.href]="item.disabled ? null : item.href" [attr.aria-disabled]="item.disabled || null" [tabIndex]="index === active ? 0 : -1" (focus)="active = index" (click)="choose(item, $event)">{{ item.label }}</a>} @else {<button type="button" role="menuitem" class="hw-menu-item" [disabled]="item.disabled" [tabIndex]="index === active ? 0 : -1" (focus)="active = index" (click)="choose(item, $event)">{{ item.label }}</button>}}</div></div>`})
+@Component({selector: 'hw-menu', standalone: true, template: `<div class="hw-menu" [attr.data-align]="align"><ng-content select="[hwMenuTrigger]" />@if (!ownTrigger) {<button #trigger type="button" class="hw-button" [attr.data-variant]="triggerVariant" aria-haspopup="menu" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="toggle()" (keydown)="triggerKey($event)">{{ texts.need('triggerLabel', triggerLabel, 'no hwMenuTrigger is given') }}</button>}<div #panel class="hw-menu-content" role="menu" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open" (keydown)="keydown($event)">@for (item of items; track item.value; let index = $index) {@if (item.href) {<a class="hw-menu-item" role="menuitem" [attr.href]="item.disabled ? null : item.href" [attr.aria-disabled]="item.disabled || null" [tabIndex]="index === active ? 0 : -1" (focus)="active = index" (click)="choose(item, $event)">{{ item.label }}</a>} @else {<button type="button" role="menuitem" class="hw-menu-item" [disabled]="item.disabled" [tabIndex]="index === active ? 0 : -1" (focus)="active = index" (click)="choose(item, $event)">{{ item.label }}</button>}}</div></div>`})
 export class HwMenuComponent extends HwPopoverComponent {
   @Input() items: readonly HwMenuItem[] = []; @Output() readonly action = new EventEmitter<string>(); active = -1;
   protected override readonly texts = new HwTexts('hw-menu');
   private readonly typeahead = createTypeahead();
-  private readonly browser = injectIsBrowser();
   private pendingFocus = false;
   /** Opened by the application: the first enabled item is the active one, and takes focus after the render unless the menu started open. */
   override ngOnChanges(changes: SimpleChanges) {
     super.ngOnChanges(changes);
     if (this.openedByBinding && this.open) { this.active = getNextEnabledIndex(-1, 'Home', this.items, 'ltr', 'vertical'); this.pendingFocus = this.browser && !changes['open']!.firstChange; }
   }
-  ngAfterViewChecked() { if (!this.pendingFocus) return; this.pendingFocus = false; if (this.open) this.panel?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitem"]')[this.active]?.focus(); }
-  ngOnDestroy() { this.typeahead.reset(); }
+  override ngAfterViewChecked() { super.ngAfterViewChecked(); if (!this.pendingFocus) return; this.pendingFocus = false; if (this.open) this.panel?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitem"]')[this.active]?.focus(); }
+  override ngOnDestroy() { super.ngOnDestroy(); this.typeahead.reset(); }
   override close(restore = false) { this.typeahead.reset(); super.close(restore); }
   override show() { if (this.disabled) return; super.show(); this.active = getNextEnabledIndex(-1, 'Home', this.items, 'ltr', 'vertical'); this.focusActive(); }
-  private focusActive() { this.changeDetector.detectChanges(); this.panel?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitem"]')[this.active]?.focus(); }
+  private focusActive() { this.changeDetector.detectChanges(); this.place(); this.panel?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitem"]')[this.active]?.focus(); }
   triggerKey(event: KeyboardEvent) { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); this.show(); if (event.key === 'ArrowUp') { this.active = getNextEnabledIndex(-1, 'End', this.items, 'ltr', 'vertical'); this.focusActive(); } } }
   keydown(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -94,7 +120,32 @@ export class HwMenuComponent extends HwPopoverComponent {
   }
   /** A disabled link item does not navigate; an enabled one reports its value, closes the menu and then navigates natively.
    * The trigger takes focus before the action, so a dialog the action opens returns focus to it; an action that moves focus elsewhere wins. */
-  choose(item: HwMenuItem, event?: Event) { if (this.disabled || item.disabled) { event?.preventDefault(); return; } this.trigger?.nativeElement.focus(); this.action.emit(item.value); this.close(true); }
+  choose(item: HwMenuItem, event?: Event) { if (this.disabled || item.disabled) { event?.preventDefault(); return; } this.opener?.focus(); this.action.emit(item.value); this.close(true); }
+}
+
+/** What both trigger directives share: the disabled state, written last because hwButton writes the same attribute. */
+@Directive()
+export abstract class HwTriggerDirective {
+  protected abstract readonly popup: HwPopoverComponent;
+  protected readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly button = inject(HwButtonDirective, {self: true, optional: true});
+  /** The button's own disabled state, beside the one of the popup; `[attr.disabled]` on it is not supported. */
+  @Input({transform: booleanAttribute}) disabled = false;
+  ngAfterViewChecked() { const disabled = this.popup.disabled || this.disabled || !!this.button?.loading; if (this.element.hasAttribute('disabled') !== disabled) { if (disabled) this.element.setAttribute('disabled', ''); else this.element.removeAttribute('disabled'); } }
+  ngOnDestroy() { this.popup.dropTrigger(this.element); }
+}
+/** Marks the application's own button, a direct child of hw-popover, as its trigger: it gets aria-expanded, aria-controls
+ * and the disabled state, toggles the panel and takes focus back. The packaged button is then not rendered. */
+@Directive({selector: 'button[hwPopoverTrigger]', standalone: true, host: {'[attr.aria-expanded]': 'popup.open', '[attr.aria-controls]': 'popup.panelId', '(click)': 'popup.toggle()'}})
+export class HwPopoverTriggerDirective extends HwTriggerDirective {
+  protected readonly popup = inject(HwPopoverComponent);
+  constructor() { super(); this.popup.useTrigger(this.element); }
+}
+/** The same for hw-menu: also aria-haspopup, and ArrowDown and ArrowUp open the menu. */
+@Directive({selector: 'button[hwMenuTrigger]', standalone: true, host: {'aria-haspopup': 'menu', '[attr.aria-expanded]': 'popup.open', '[attr.aria-controls]': 'popup.panelId', '(click)': 'popup.toggle()', '(keydown)': 'popup.triggerKey($event)'}})
+export class HwMenuTriggerDirective extends HwTriggerDirective {
+  protected readonly popup = inject(HwMenuComponent);
+  constructor() { super(); this.popup.useTrigger(this.element); }
 }
 
 @Component({selector: 'hw-drawer', standalone: true, host: {...forwardedAriaHost, '[attr.title]': 'null'}, template: dialogTemplate('hwDrawerFooter', true)})
@@ -203,7 +254,7 @@ export interface HwSlide { id?: string; title?: string; content?: string; src?: 
 export class HwCarouselComponent extends HwNamedRoot {
   @Input() slides: readonly HwSlide[] = [];
   @Input() slideTemplate?: TemplateRef<{$implicit: HwSlide; index: number}>;
-  @Input() current = 0;
+  @Input() index = 0;
   @Input({transform: booleanAttribute}) loop = false;
   @Input({transform: booleanAttribute}) showIndicators = true;
   /** Accessible name of the indicator group. Required unless showIndicators is off. */
@@ -219,15 +270,15 @@ export class HwCarouselComponent extends HwNamedRoot {
   /** Accessible name of a slide and of its indicator, and the live status text; position is one-based. */
   @Input({required: true}) getSlideLabel!: (position: number, total: number) => string;
   protected readonly texts = new HwTexts('hw-carousel');
-  @Output() readonly currentChange = new EventEmitter<number>();
-  get indexValue() { return Math.max(0, Math.min(this.slides.length - 1, Number.isFinite(this.current) ? Math.floor(this.current) : 0)); }
+  @Output() readonly indexChange = new EventEmitter<number>();
+  get indexValue() { return Math.max(0, Math.min(this.slides.length - 1, Number.isFinite(this.index) ? Math.floor(this.index) : 0)); }
   select(requested: number) {
     const total = this.slides.length;
     if (!total || !Number.isFinite(requested)) return;
     const rounded = Math.floor(requested);
     const next = this.loop ? ((rounded % total) + total) % total : Math.max(0, Math.min(total - 1, rounded));
     if (next === this.indexValue) return;
-    this.current = next; this.currentChange.emit(next);
+    this.index = next; this.indexChange.emit(next);
   }
   move(amount: number) { this.select(this.indexValue + amount); }
 }

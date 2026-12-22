@@ -37,6 +37,8 @@ boundary, not a simulated implementation.
 - InputGroup uses `.hw-input-group` and `.hw-input-addon`.
 - ToggleGroup: native radio group for single selection; buttons with aria-pressed
   for multiple selection. `.hw-toggle-group`; data-variant=segmented|outline.
+  `required` asks for at least one option in both modes; a multiple group then
+  needs `requiredMessage`.
 - MultiSelect: searchable checkbox list, explicit label, a visible filter label,
   checked values; name produces repeated native form values. The required
   `getResultsMessage(count)` fills a polite status after the reader filters.
@@ -55,6 +57,7 @@ boundary, not a simulated implementation.
   other label from the application. Values are ISO Gregorian dates.
 - DatePicker: editable Gregorian ISO text plus accessible labelled dialog Calendar;
   display calendar can be gregory or islamic-umalqura. No handwritten conversions.
+  `calendarSwitchable` (default true) shows the switch and its three texts.
   The custom calendar is the only picker popup. Malformed drafts stay visible and
   invalid; a hidden named input submits canonical ISO. See docs/date-input.md.
 - FileDropzone: honor the native input's effective disabled state, including an
@@ -71,7 +74,9 @@ boundary, not a simulated implementation.
   nothing. Menu: items {value,label,disabled?,href?}, menu/menuitem keyboard
   semantics, Home/End/ArrowUp/ArrowDown, type-ahead, focus return; the trigger
   has focus when the action runs, so a dialog it opens returns focus there. Both
-  close when focus moves outside them and leave a default-prevented Escape alone. Drawer composes native modal dialog
+  close when focus moves outside them and leave a default-prevented Escape alone.
+  The trigger is the application's own element (see CONTRACT.md "Triggers and
+  panels"); `align=start|end` places the panel, which stays inside the viewport. Drawer composes native modal dialog
   with data-side=start|end|bottom and proper focus behavior. Dialog/Drawer backdrop
   dismissal requires a primary pointer gesture that starts and ends outside the
   panel. Content drags, cancelled gestures and prevented events do not dismiss it;
@@ -87,7 +92,8 @@ boundary, not a simulated implementation.
   rows and warns in development about a toggle without a child item. No
   drag/drop claim.
 - Carousel: previous/next buttons and current slide status, no autoplay by
-  default. At a bound the arrow is `aria-disabled="true"` and keeps focus.
+  default. State `index` (zero-based); `loop` is false by default. At a bound the
+  arrow is `aria-disabled="true"` and keeps focus.
 - ContentNavigation: semantic nested section links with scroll-following current
   state, a configurable offset and an optional bounded scroll root. Keep IDs and
   content application-owned. Ordinary selection scrolls locally without changing

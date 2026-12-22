@@ -86,7 +86,7 @@ it('calls templated text functions with the documented arguments', async () => {
   const getDismissLabel = vi.fn((message: { message: string }) => `Dismiss ${message.message}`);
   const parent = { id: 'parent', label: 'Parent', children: [{ id: 'child', label: 'Child' }] };
   const root = mount({ render: () => h('div', [
-    h(Pagination, { label: 'Pages', previousLabel: 'Previous page', nextLabel: 'Next page', jumpLabel: 'Go to page', goLabel: 'Go', totalPages: 20, defaultValue: 10, getPageLabel, getGapLabel }),
+    h(Pagination, { label: 'Pages', previousLabel: 'Previous page', nextLabel: 'Next page', jumpLabel: 'Go to page', goLabel: 'Go', totalPages: 20, defaultPage: 10, getPageLabel, getGapLabel }),
     h(Carousel, { label: 'Highlights', previousLabel: 'Previous slide', nextLabel: 'Next slide', indicatorsLabel: 'Choose a slide', emptyLabel: 'No slides', getSlideLabel, slides: [{ id: 'a', content: 'One' }, { id: 'b', content: 'Two' }] }),
     h(Rating, { label: 'Score', max: 3, getRatingLabel }),
     h(RatingDisplay, { value: 2, max: 5, getValueLabel }),

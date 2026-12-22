@@ -28,7 +28,9 @@ conversion or an arithmetic Hijri fallback for the reference provider.
 - `.hw-toolbar`, `.hw-chip`, `.hw-empty`, `.hw-stepper`, `.hw-step`, `.hw-timeline`
 - `.hw-upload`, `.hw-tooltip`, `.hw-sr-only`, `.hw-stack`, `.hw-cluster`, `.hw-container`
 
-CSS handles native disabled/invalid, aria-selected/expanded, data-state. Reset
+CSS handles native disabled/invalid, aria-selected/expanded, data-state. A selected
+table row carries `data-selected` (present, or `true`) on its `tr`: `aria-selected`
+belongs to rows of a grid or a treegrid, which a plain table is not. Reset
 must be separately importable; base components do not globally reset applications.
 
 ## Core intended exports (coordinate additions)
@@ -221,10 +223,11 @@ submits the application's value again.
   Vanilla: the values authored in the markup when the controller was created.
 - Read-only and disabled controls are reset like editable ones.
 - Secondary state returns to its initial state at the same moment, with a
-  notification only where it changed: popups close, a query or draft is
-  cleared, PasswordField returns to hidden, file lists are emptied, custom
-  validity is recomputed and an `aria-invalid` set by a failed submission is
-  removed.
+  notification only where it changed: popups close, a calendar shows its first
+  month (the given one, else that of the value, else that of today) unless the
+  month is controlled, a query or draft is cleared, PasswordField returns to
+  hidden, file lists are emptied, custom validity is recomputed and an
+  `aria-invalid` set by a failed submission is removed.
 - Timing. The state is settled one microtask after a reset started from script
   (`form.reset()`), and before the next paint after a reset the reader
   activates, because the browser resets the controls only after that event has
@@ -264,6 +267,11 @@ prevented, so the browser's own report remains.
   application's `error` wins when both exist.
 - Status that is not an error is never in `.hw-error`: it is a
   `role="status"` element that exists, empty, from the first render.
+- A required ToggleGroup needs at least one option. Radios carry `required`
+  themselves; toggle buttons take no part in constraint validation, so a
+  `multiple` group renders one unnamed checkbox, hidden visually and from
+  assistive technology, that blocks the submission, hands the focus to the first
+  option and carries `requiredMessage`, which is required under that condition.
 - A required control with a visible label shows one marker,
   `<span class="hw-required-marker" aria-hidden="true"> *</span>`, as the last
   child of its `label.hw-label` or `legend.hw-label`. The marker is never the
@@ -272,7 +280,8 @@ prevented, so the browser's own report remains.
 ## Controlled and observable state
 
 Every piece of state other than the value (`open`, `visible`, `expanded`,
-`query`, `page`, `sortKey`, `sortDirection`) has one name in the four adapters
+`query`, `page`, `index`, `month`, `calendar`, `current`, `sortKey`,
+`sortDirection`) has one name in the four adapters
 and three members derived from it.
 
 - React: `<state>`, `default<State>`, `on<State>Change(value)`; controlled when
@@ -284,7 +293,17 @@ and three members derived from it.
 - Vanilla: option `on<State>Change(value)`, the event `hw:change` on the
   controller root with `detail.<state>`, and a controller member to read or set it.
 - State that is only observable has the notification member alone, under the
-  same name (`onQueryChange`, `update:query`, `(queryChange)`).
+  same name (`onQueryChange`, `update:query`, `(queryChange)`): `query` of
+  Combobox and `current` of ContentNavigation.
+- A state that several items share is one array on the component, not a flag on
+  each item: `expanded` of Accordion and TreeView holds the values of the open
+  items. `open` on an accordion item is its initial state, read only while
+  neither `expanded` nor `defaultExpanded` is given and no item has been opened
+  or closed. Opening an item of an `exclusive` accordion is one change: it
+  reports once, with the one open item.
+- A calendar system that no control of the component can change is a plain input:
+  `calendar` is a state of DatePicker, whose switch `calendarSwitchable` (default
+  true) shows, and an input of Calendar.
 - The value keeps its own names: `value`, `defaultValue`, `onValueChange`
   (React); `modelValue`, `defaultValue`, `update:modelValue` (Vue); `value`,
   `valueChange` and ControlValueAccessor (Angular).
@@ -301,6 +320,26 @@ and three members derived from it.
   when the application changes the bound state.
 - An action is not state and is named by its verb with the same payload in
   every adapter (Menu `action`, CookieConsent `consent`, Feedback `feedback`).
+  It has one channel on the component; an item carries data, not a callback.
+- Nothing is stored. A component reports a choice, and the application keeps it
+  (CookieConsent).
+
+## Triggers and panels
+
+Popover and Menu take the application's own element as their trigger: React
+through `trigger`, Vue through the slot `#trigger="{ attrs, open }"`, whose
+element binds `attrs`, Angular through `button[hwPopoverTrigger]` or
+`button[hwMenuTrigger]` projected into the component, vanilla through
+`[data-hw-trigger]`. The component keeps `aria-expanded`, `aria-controls`,
+`aria-haspopup` (Menu) and its own `disabled` on that element, adds the listeners
+and returns focus to it. Vue and Angular render a packaged button only without
+one, and only then is `triggerLabel` required.
+
+`align` (`start`, the default, or `end`; `data-align` on the root) is the edge of
+the trigger that the panel lines up with, in the direction of the text. An open
+panel stays inside the viewport from 320 px: it is never wider than the viewport,
+and core `keepPanelInView` shifts it back inside on opening and on resize. The
+helper runs in the browser only and uses no dependency.
 
 ## Unavailable controls and focus
 
@@ -391,7 +430,17 @@ Groups are native `details`; there is no tree role and no roving focus.
 
 `enhance(root?: ParentNode): () => void` initializes data-hw='tabs|dialog|combobox|...'.
 Each controller also exported for direct use with cleanup. Native static elements
-and details work without JavaScript. The core and vanilla API guides define behavior markup shared by framework adapters.
+and details work without JavaScript.
+
+Every option `on<Name>` of a controller has one `hw:change` detail key: `<name>`
+without "on", and for a state also without "Change" (`onExpandedChange` is
+`detail.expanded`, `onAction` is `detail.action`, `onDismiss` is `detail.dismiss`,
+`onCopyResult` is `detail.copyResult`). The payload is the one the option receives.
+Every controller `create<Name>` returns the exported type `<Name>Controller` and
+takes the exported type `<Name>Options`. A popup, a dialog and a tooltip open with
+`show()` and close with `close()`.
+
+The core and vanilla API guides define behavior markup shared by framework adapters.
 
 ## Shared component scope
 

@@ -31,7 +31,7 @@ export function paginationNativeMarkup(locale: Locale,kind: PaginationDemoKind='
   const common=`label="${copy.label}" previousLabel="${copy.previous}" nextLabel="${copy.next}" jumpLabel="${copy.jumpLabel}" goLabel="${copy.goLabel}"${kind==='disabled'?' disabled':''}`;
   return {
     react:`<Pagination ${common} totalPages={${copy.total}} ${controlled?'page={value} onPageChange={setValue}':`defaultPage={${copy.page}}`} getPageLabel={page => '${copy.pageLabel} ' + page} getGapLabel={(start, end) => ${copy.gapExpression}} />`,
-    vue:`<Pagination ${common} :total-pages="${copy.total}" ${controlled?'v-model="value"':`:default-value="${copy.page}"`} :get-page-label="page => '${copy.pageLabel} ' + page" :get-gap-label="(start, end) => ${copy.gapExpression}" />`,
+    vue:`<Pagination ${common} :total-pages="${copy.total}" ${controlled?'v-model:page="value"':`:default-page="${copy.page}"`} :get-page-label="page => '${copy.pageLabel} ' + page" :get-gap-label="(start, end) => ${copy.gapExpression}" />`,
     angular:`<hw-pagination ${common} [totalPages]="${copy.total}" ${controlled?'[(page)]="value"':`[page]="${copy.page}"`} [getPageLabel]="pageLabel" [getGapLabel]="gapLabel" />`,
     angularMember:`\n  pageLabel = (page: number) => '${copy.pageLabel} ' + page;\n  gapLabel = (start: number, end: number) => ${copy.gapExpression};`,
   };

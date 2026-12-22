@@ -208,7 +208,7 @@ it('[TEXT-01][R24] Menu without triggerLabel and trigger slot: empty trigger, on
 });
 
 it('[TEXT-02] triggerLabel is not required when the trigger slot is given (Menu and Popover)', () => {
-  const host = mount(() => h('div', [h(Menu, { label: 'Actions', items }, { trigger: () => 'More' }), h(Popover, { label: 'Help' }, { trigger: () => '?', default: () => 'Body' })]));
+  const host = mount(() => h('div', [h(Menu, { label: 'Actions', items }, { trigger: ({ attrs }: { attrs: Record<string, unknown> }) => h('button', { type: 'button', ...attrs }, 'More') }), h(Popover, { label: 'Help' }, { trigger: ({ attrs }: { attrs: Record<string, unknown> }) => h('button', { type: 'button', ...attrs }, '?'), default: () => 'Body' })]));
   expect(trigger(host).textContent).toBe('More');
   expect(warnings()).toEqual([]);
 });
