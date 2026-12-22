@@ -77,6 +77,13 @@ ordinary attribute selectors can override them without `!important`.
 read-only field. `--hw-color-surface-muted` equals the surface of a card in the dark DGA
 palette, so it is no hover fill. `--hw-color-primary-subtle-hover` is the same step for
 what has the fill `--hw-color-primary-subtle`; a brand that sets the one sets the other.
+`--hw-color-surface-subtle` is a second name of `--hw-color-surface-hover`, for a grey area
+that does not react: a group label, a track, a muted panel. On a grey panel
+(`--hw-color-surface-muted`) the fill of a hovered or current row is
+`--hw-color-surface-muted-hover`: white in the light DGA palette, one step up in the dark one.
+The filled look of a field and of its list has two strengths,
+`--hw-color-field-background-lighter` and `--hw-color-field-background-darker`. A
+placeholder or a hint in `--hw-color-field-helper` keeps 4.5:1 on both.
 The focus ring is 2px wide (`--hw-focus-width`) and stands 2px away from the control
 (`--hw-focus-offset`).
 
@@ -158,6 +165,9 @@ track (`--hw-ease-switch-track`) and thumb (`--hw-ease-switch`). Spinners use
 `--hw-duration-spinner: 1000ms` for a linear full rotation. Hawiyah keeps its original
 180 ms switch and 700 ms spinner defaults. Override these roles independently
 of generic durations. Reduced-motion preferences stop button/switch/field
-transitions and loading animations while preserving state and focus behavior.
+transitions while preserving state and focus behavior; a ring that says "busy"
+stands still and fades. Override the spinner duration on the root or on an
+element with `data-hw-theme`: the styles package builds `--hw-animation-busy`
+from it there.
 The reference JSON records source nodes and the four-segment spinner mapping;
 these values do not establish universal DGA motion or visual parity.

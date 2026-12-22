@@ -243,7 +243,7 @@ assert.ok(tokens.tokens);
 assert.ok(renderToString(React.createElement(react.Button,null,'Continue')).includes('hw-button'));
 assert.ok((await renderVue(createSSRApp({render:()=>h(vue.Button,{},()=> 'Continue')}))).includes('hw-button'));
 for (const name of ['DatePicker','Calendar','Grid','Stack','Menu','TreeView','DataTable','ServiceCard','PortalHeader','PortalLayout','SecondaryNav','MobileTopBar','NavigationDrawer','PasswordField','SearchField','Rating','Stepper','CopyButton','SideNavigation',
-  'SummaryList','SummaryCard','ConfirmationPanel','StepProgress','FilterPanel','FilterGroup','AppliedFilters','ResultsView','DateFields','IdentifierField','RadioGroup','CheckboxGroup','ErrorSummary']) {
+  'SummaryList','SummaryCard','ConfirmationPanel','StepProgress','FilterPanel','FilterGroup','AppliedFilters','ResultsView','DateFields','IdentifierField','RadioGroup','CheckboxGroup','ErrorSummary','Icon','FeaturedIcon']) {
   assert.ok(react[name], 'React missing '+name); assert.ok(vue[name], 'Vue missing '+name);
   assert.ok(angular['Hw'+name+'Component'], 'Angular missing '+name);
 }

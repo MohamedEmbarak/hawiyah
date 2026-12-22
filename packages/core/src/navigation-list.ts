@@ -1,8 +1,9 @@
 // One page-navigation list feeds NavigationDrawer and SideNavigation. Adapters render it;
 // the rules that must not differ between them live here.
+import type { IconName } from './icons.js';
 
 export interface NavigationItem {
-  id: string; label: string; href?: string; icon?: string; current?: boolean; disabled?: boolean;
+  id: string; label: string; href?: string; icon?: IconName; current?: boolean; disabled?: boolean;
   /** Opens the group when it does not hold the current page. Ignored on an entry without children. */
   expanded?: boolean;
   children?: readonly NavigationItem[];

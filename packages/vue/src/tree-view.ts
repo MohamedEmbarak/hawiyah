@@ -2,6 +2,7 @@ import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, re
 import type { PropType } from "vue";
 import { getDirection } from "@hawiyah/core";
 import { createTypeahead, getNextEnabledIndex, isTypeaheadKey } from "@hawiyah/core/internal";
+import { Icon } from "./icon.js";
 import { rootLabel, textOf, useValue } from "./shared.js";
 
 export interface TreeNode {
@@ -202,7 +203,7 @@ export const TreeView = defineComponent({
                       focus(row.node.id);
                     },
                   },
-                  h('span', { class: 'hw-icon', 'data-icon': isOpen ? 'minus-sign' : 'add-01', 'data-size': 'sm', 'aria-hidden': 'true' }),
+                  h(Icon, { name: isOpen ? 'minus-sign' : 'add-01', size: 'sm' }),
                 ),
               h("span", { id: labelId(row.node) }, row.node.label),
             ],

@@ -158,3 +158,8 @@ easing, CSS ease for the track) and a 700 ms spinner cycle. Custom starts from
 DGA. Reduced motion removes transitions/animations rather than delaying state
 changes; it is an accessibility adaptation, not a property proven by Figma.
 All four adapters use shared CSS and continue to own their DOM. Hajj is excluded.
+
+Changed on 2026-12-23: a ring that says "busy" does not stop under reduced motion any
+more; it stands still and fades over two seconds (`--hw-animation-busy`). That property
+is put together on the root and on elements with `data-hw-theme`, so
+`--hw-duration-spinner` is overridden there. Elsewhere `--hw-animation-busy` itself is.

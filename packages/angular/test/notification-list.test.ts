@@ -13,7 +13,7 @@ const fixture: Item[] = [{ id: 'a', title: 'Ready', href: '/x', description: 'D'
 const three: Item[] = [{ id: 'a', title: 'First' }, { id: 'b', title: 'Second' }, { id: 'c', title: 'Third', read: true }, { id: 'd', title: 'Fourth' }];
 const texts = { markRead: (item: Item) => `Mark ${item.title} as read`, dismiss: (item: Item) => `Dismiss ${item.title}` };
 const base = 'label="Notifications" emptyMessage="No notifications" unreadLabel="Unread"';
-const icon = '<span aria-hidden="true" class="hw-icon" data-icon="cancel-01" data-size="md"></span>';
+const icon = '<hw-icon aria-hidden="true" class="hw-icon" data-icon="cancel-01" data-size="md" size="md"></hw-icon>';
 
 // The Angular side of tests/notification-list-parity.test.ts: the same case ids and assertions on the DOM.
 describe('NotificationList', () => {

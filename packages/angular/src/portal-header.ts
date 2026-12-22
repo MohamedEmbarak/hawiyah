@@ -4,6 +4,7 @@ import type { HeadingLevel } from '@hawiyah/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { headingTemplate } from './heading-template';
 import { bindAngularFragmentLinks } from './fragment-links';
+import { HwIconComponent } from './icon';
 import { injectId } from './ids';
 import { HwTexts, reportUnnamedBrand } from './text';
 
@@ -11,12 +12,12 @@ export interface HwPortalNavLink { label: string; href: string; current?: boolea
 export interface HwPortalNavItem extends HwPortalNavLink {
   groups?: readonly { label?: string; links: readonly HwPortalNavLink[] }[];
 }
-@Component({selector: 'hw-portal-header', standalone: true, imports: [NgTemplateOutlet], template: `<header class="hw-portal-header">
+@Component({selector: 'hw-portal-header', standalone: true, imports: [HwIconComponent, NgTemplateOutlet], template: `<header class="hw-portal-header">
   @if (mainId) {<a class="hw-skip-link" [attr.href]="fragment(mainId)">{{ texts.need('skipLabel', skipLabel, 'mainId is set') }}</a>}
   <div class="hw-portal-notice"><ng-content select="[hwPortalNotice]" /></div>
   <ng-template #brandContent><ng-content select="[hwBrand]" />@if (brand) {<span>{{ brand }}</span>}</ng-template>@if (homeHref) {<a #brandElement class="hw-portal-brand" [attr.href]="homeHref" [attr.aria-label]="brandLabel || null"><ng-container [ngTemplateOutlet]="brandContent" /></a>} @else {<div #brandElement class="hw-portal-brand" [attr.role]="brandLabel ? 'img' : null" [attr.aria-label]="brandLabel || null"><ng-container [ngTemplateOutlet]="brandContent" /></div>}
   @if (links.length) {
-    <button #menuToggle class="hw-button hw-portal-menu-toggle" type="button" [attr.aria-expanded]="open" [attr.aria-controls]="navigationId" (click)="toggleMenu()"><span class="hw-icon" [attr.data-icon]="open ? 'cancel-01' : 'menu-01'" aria-hidden="true"></span>{{ texts.need('menuLabel', menuLabel) }}</button>
+    <button #menuToggle class="hw-button hw-portal-menu-toggle" type="button" [attr.aria-expanded]="open" [attr.aria-controls]="navigationId" (click)="toggleMenu()"><hw-icon [name]="open ? 'cancel-01' : 'menu-01'" />{{ texts.need('menuLabel', menuLabel) }}</button>
     <nav [id]="navigationId" [attr.aria-label]="texts.need('navigationLabel', navigationLabel)" [attr.data-open]="open"><ul>
       @for (item of links; track item.href) {<li>
         @if (hasGroups(item)) {

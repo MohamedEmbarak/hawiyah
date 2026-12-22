@@ -102,6 +102,7 @@ export type { ContentNavigationItem } from './content-navigation.js';
 export { prepareRemovalFocus } from './removal-focus.js';
 export type { RemovalFocusOptions } from './removal-focus.js';
 export type { HeadingLevel } from './heading.js';
+export type { IconName } from './icons.js';
 export { resetTextWarnings } from './text.js';
 export { fileUploadProgress } from './file-upload-state.js';
 export type { FileUploadItem } from './file-upload-state.js';

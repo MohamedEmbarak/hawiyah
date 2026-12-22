@@ -3,6 +3,7 @@ import type { PropType } from "vue";
 import { toggleOption } from "@hawiyah/core/internal";
 import type { FeedbackValue, Option } from "@hawiyah/core";
 import { Button } from "./button.js";
+import { Icon } from "./icon.js";
 import { Textarea } from "./textarea.js";
 import { needText, optionalText, useValue } from "./shared.js";
 export type { FeedbackValue } from "@hawiyah/core";
@@ -58,7 +59,7 @@ export const Feedback = defineComponent({
           "aria-pressed": current.helpful === helpful,
           onClick: () => { const held = model.asked(); if (props.disabled || held.helpful === helpful) return; change(offersReasons ? { ...held, helpful, reasons: [] } : { ...held, helpful }); },
         },
-        () => [h('span', { class: 'hw-icon hw-feedback-icon', 'data-icon': helpful ? 'thumbs-up' : 'thumbs-down', 'aria-hidden': 'true' }), h('span', { class: 'hw-feedback-label' }, helpful ? copy.yes : copy.no)],
+        () => [h(Icon, { class: 'hw-feedback-icon', name: helpful ? 'thumbs-up' : 'thumbs-down' }), h('span', { class: 'hw-feedback-label' }, helpful ? copy.yes : copy.no)],
       );
       return h(
         "div",

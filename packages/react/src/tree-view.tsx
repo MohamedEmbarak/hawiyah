@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react';
 import { getDirection } from '@hawiyah/core';
 import { createTypeahead, isTypeaheadKey } from '@hawiyah/core/internal';
+import { Icon } from './icon.js';
 import { cx, rootLabel, text, useControllable } from './shared.js';
 import type { RootName } from './shared.js';
 
@@ -23,5 +24,5 @@ export function TreeView({ items, label, value, getExpandLabel, getCollapseLabel
     if (['ArrowUp', 'ArrowDown', 'Home', 'End', forward, backward, 'Enter', ' '].includes(event.key)) event.preventDefault();
     if (event.key === 'ArrowDown') focus(enabled[Math.min(enabled.length - 1, position + 1)]?.node.id); else if (event.key === 'ArrowUp') focus(enabled[Math.max(0, position - 1)]?.node.id); else if (event.key === 'Home') focus(enabled[0]?.node.id); else if (event.key === 'End') focus(enabled.at(-1)?.node.id); else if (event.key === forward && node.children?.length) { if (!opened.includes(node.id)) expand(node, true); else focus(node.children.find(child => !child.disabled)?.id); } else if (event.key === backward) { if (node.children?.length && opened.includes(node.id)) expand(node, false); else if (parent) focus(parent); } else if (event.key === 'Enter' || event.key === ' ') select(node.id);
     else if (!event.nativeEvent.isComposing && isTypeaheadKey(event)) { const next = typeahead.current.next(event.key, visible.map(item => nodes.current.get(item.node.id)?.querySelector(`[id="${id}-${encodeURIComponent(item.node.id)}"]`)?.textContent ?? ''), visible.findIndex(item => item.node.id === node.id), index => Boolean(disabled || visible[index]?.node.disabled)); if (next >= 0) { event.preventDefault(); focus(visible[next]!.node.id); } }
-  }}>{node.children?.length ? <button type="button" className="hw-tree-toggle" tabIndex={-1} disabled={disabled || node.disabled} aria-label={(opened.includes(node.id) ? toggleLabel.collapse : toggleLabel.expand)?.(node) || undefined} onClick={event => { event.stopPropagation(); expand(node); focus(node.id); }}><span className="hw-icon" data-size="sm" aria-hidden="true" data-icon={opened.includes(node.id) ? 'minus-sign' : 'add-01'} /></button> : null}<span id={`${id}-${encodeURIComponent(node.id)}`}>{node.label}</span></li>)}</ul>;
+  }}>{node.children?.length ? <button type="button" className="hw-tree-toggle" tabIndex={-1} disabled={disabled || node.disabled} aria-label={(opened.includes(node.id) ? toggleLabel.collapse : toggleLabel.expand)?.(node) || undefined} onClick={event => { event.stopPropagation(); expand(node); focus(node.id); }}><Icon name={opened.includes(node.id) ? 'minus-sign' : 'add-01'} size="sm" /></button> : null}<span id={`${id}-${encodeURIComponent(node.id)}`}>{node.label}</span></li>)}</ul>;
 }

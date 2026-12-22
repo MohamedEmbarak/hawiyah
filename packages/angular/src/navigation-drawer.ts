@@ -3,6 +3,7 @@ import { booleanAttribute, Component, EventEmitter, Input, Output, ViewChild } f
 import { getNavigationGroupEntries, type HeadingLevel, type NavigationItem } from '@hawiyah/core';
 import { getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen } from '@hawiyah/core/internal';
 import { HwDrawerComponent } from './drawer';
+import { HwIconComponent } from './icon';
 import { injectId } from './ids';
 import { navigationListTemplate } from './navigation-list';
 import { HwTexts } from './text';
@@ -11,7 +12,7 @@ import { HwTexts } from './text';
  * `expanded` is true or when a link inside it is the current page. */
 export interface HwNavigationDrawerItem extends NavigationItem { children?: readonly HwNavigationDrawerItem[]; }
 // The input named title is not a native tooltip on the wrapper element.
-@Component({ selector: 'hw-navigation-drawer', standalone: true, imports: [HwDrawerComponent, NgTemplateOutlet], host: { class: 'hw-navigation-drawer-host', '[attr.title]': 'null' }, template: `
+@Component({ selector: 'hw-navigation-drawer', standalone: true, imports: [HwDrawerComponent, HwIconComponent, NgTemplateOutlet], host: { class: 'hw-navigation-drawer-host', '[attr.title]': 'null' }, template: `
   <hw-drawer #drawer [title]="title" [titleId]="titleId" [description]="description" [headingLevel]="headingLevel" [open]="open" [side]="side" [closeLabel]="closeLabel" [closeOnBackdrop]="closeOnBackdrop" (openChange)="changed($event)">
     <div class="hw-navigation-drawer-user"><ng-content select="[hwNavigationDrawerUser]" /></div>
     <nav class="hw-navigation-drawer-nav" [attr.aria-label]="texts.need('navigationLabel', navigationLabel)" (click)="routeActivation($event)"><ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: items }" /></nav>

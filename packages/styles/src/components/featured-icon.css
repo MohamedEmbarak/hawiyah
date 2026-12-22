@@ -9,7 +9,9 @@
 .hw-icon-background[data-size='xs'] { inline-size:1.875rem; min-inline-size:1.875rem; block-size:1.875rem; --hw-icon-context-size:0.875rem; }
 /* Source md and xl backgrounds are both 48px; size the artwork separately. */
 .hw-icon-background[data-size='xl'] { inline-size:3rem; min-inline-size:3rem; block-size:3rem; }
-/* Featured icon is the Figma composition; NIC icon-bg sizing above remains available. */
+/* Featured icon is the Figma composition; NIC icon-bg sizing above remains available. The tones have the names of the
+   library and, for markup written by hand, those of the Figma file too: `brand` is `primary`, the look without a tone,
+   and `error` is `danger`. */
 .hw-icon-background[data-variant='featured'] {
   --hw-featured-size: 2.5rem; --hw-icon-context-size: 1.25rem;
   --hw-featured-radius: .25rem; --hw-featured-outline-radius: .5rem;
@@ -24,7 +26,7 @@
 .hw-icon-background[data-variant='featured'][data-shape='square'] { border-radius:var(--hw-featured-radius); }
 .hw-icon-background[data-variant='featured'][data-tone='neutral'] { --hw-featured-color:var(--hw-color-text-muted); --hw-featured-background:var(--hw-color-surface-muted); }
 .hw-icon-background[data-variant='featured'][data-tone='success'] { --hw-featured-color:var(--hw-color-success); --hw-featured-background:var(--hw-color-success-subtle); }
-.hw-icon-background[data-variant='featured'][data-tone='error'] { --hw-featured-color:var(--hw-color-danger); --hw-featured-background:var(--hw-color-danger-subtle); }
+.hw-icon-background[data-variant='featured']:is([data-tone='danger'], [data-tone='error']) { --hw-featured-color:var(--hw-color-danger); --hw-featured-background:var(--hw-color-danger-subtle); }
 .hw-icon-background[data-variant='featured'][data-tone='warning'] { --hw-featured-color:var(--hw-color-warning); --hw-featured-background:var(--hw-color-warning-subtle); }
 .hw-icon-background[data-variant='featured'][data-tone='info'] { --hw-featured-color:var(--hw-color-info); --hw-featured-background:var(--hw-color-info-subtle); }
 .hw-icon-background[data-variant='featured'][data-style='outline'] { background:transparent; border:1px solid var(--hw-featured-color); }

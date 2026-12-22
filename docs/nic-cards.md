@@ -52,6 +52,9 @@ dark focus uses white to retain contrast; these are explicit adaptations of
 the source's fixed light hover/black focus rules. Forced-colors uses system
 colors. Cards do not add motion.
 
+Changed on 2026-12-23: the dark border of a card is that of other boxes, `#6C737F`.
+The former `#D2D6DB` was nearly as strong as the text of the card.
+
 Real consumer examples are available at `?preview=nic`. Scoped browser checks
 cover RTL/LTR, 320/390/768/1440px, slot spacing, typography, hover/focus,
 disabled/reactive links, keyboard navigation, original/custom themes and axe.

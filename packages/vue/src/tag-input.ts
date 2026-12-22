@@ -3,6 +3,7 @@ import type { PropType } from "vue";
 import { prepareRemovalFocus } from "@hawiyah/core";
 import { isDisabled, setOwnValidity } from "@hawiyah/core/internal";
 import { decorate } from "./field.js";
+import { Icon } from "./icon.js";
 import { textOf, useFailedSubmission, useField, useFormReset, useValue, validity } from "./shared.js";
 import { arrayProps } from "./value-props.js";
 
@@ -69,7 +70,7 @@ export const TagInput = defineComponent({
                       remove(value);
                     },
                   },
-                  h('span', { class: 'hw-icon', 'data-icon': 'cancel-01', 'data-size': 'md', 'aria-hidden': 'true' }),
+                  h(Icon, { name: 'cancel-01', size: 'md' }),
                 ),
                 h("input", {
                   type: "hidden",

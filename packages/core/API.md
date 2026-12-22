@@ -356,6 +356,9 @@ place, such as a sticky header, is measured and left free, and the page's own
 - `ConsentChoice` is `'accepted' | 'rejected'`, the payload of the consent
   action of CookieConsent.
 - `HeadingLevel` is `1 | 2 | 3 | 4 | 5 | 6`, the type of `headingLevel` in every adapter.
+- `IconName` is the type of every `icon` and of `name` in Icon: the packaged names, which an
+  editor offers, and any other text for an icon of the application. The build writes the
+  names from the files in `packages/styles/src/assets/icons`.
 
 ## Content navigation
 

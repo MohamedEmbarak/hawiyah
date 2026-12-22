@@ -22,6 +22,7 @@ export { setOwnValidity } from './own-validity.js';
 export { rewriteInputText } from './input-text.js';
 export { setCheckboxGroupValidity } from './checkbox-group.js';
 export { normalizeHeadingLevel } from './heading.js';
+export { checkIcon, isDirectionalIcon } from './icons.js';
 export { createAccordionMotion } from './accordion-motion.js';
 export type { AccordionMotion } from './accordion-motion.js';
 export { keepPanelInView } from './panel-position.js';
