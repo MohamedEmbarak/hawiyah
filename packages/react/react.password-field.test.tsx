@@ -9,7 +9,7 @@ it('defaults to a labelled decorative eye, preserves readonly values/focus, bloc
   const container = document.createElement('div'); document.body.append(container); const root = createRoot(container); roots.push(root);
   await act(() => root.render(<form><fieldset><PasswordField label="Password" showLabel="Show password" hideLabel="Hide password" name="password" defaultValue="secret" readOnly /></fieldset></form>));
   const input = container.querySelector('input')!; const toggle = container.querySelector('button')!; const fieldset = container.querySelector('fieldset')!;
-  expect(toggle.dataset.toggleVariant).toBe('icon'); expect(toggle.textContent).toBe(''); expect(toggle.querySelector('[aria-hidden=true]')).not.toBeNull(); expect(toggle.getAttribute('aria-controls')).toBe(input.id); expect(toggle.getAttribute('aria-label')).toBe('Show password');
+  expect(toggle.dataset.toggleVariant).toBe('icon'); expect(toggle.textContent).toBe(''); expect(toggle.querySelector('[aria-hidden=true]')).not.toBeNull(); expect(toggle.getAttribute('aria-controls')).toBe(input.id); expect(toggle.getAttribute('aria-label')).toBe('Show password'); expect(input.hasAttribute('autocomplete')).toBe(false);
   toggle.focus(); await act(() => toggle.click()); expect(input.type).toBe('text'); expect(input.value).toBe('secret'); expect(document.activeElement).toBe(toggle); expect(toggle.getAttribute('aria-label')).toBe('Hide password'); expect(toggle.getAttribute('aria-pressed')).toBe('true');
   fieldset.disabled = true; await act(() => toggle.dispatchEvent(new MouseEvent('click', {bubbles:true}))); expect(input.type).toBe('text'); fieldset.disabled = false;
   expect(new FormData(container.querySelector('form')!).get('password')).toBe('secret');

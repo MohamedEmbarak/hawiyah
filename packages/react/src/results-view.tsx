@@ -8,6 +8,7 @@ import { Alert } from './display.js';
 import { useFormReset } from './expanded-shared.js';
 import { Button, Select } from './forms.js';
 import { cx, text, useControllable } from './shared.js';
+import { headingTag } from './shared.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
 interface ResultsViewBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> {
@@ -73,7 +74,7 @@ export function ResultsView({ title, headingLevel = 2, status = 'ready', results
   const retry = () => { if (root.current) retried.current = prepareRemovalFocus(root.current, document.activeElement as HTMLElement, { item: ':scope > .hw-alert', control: 'button', fallback: heading.current }); onRetry?.(); };
 
   const name = text('ResultsView', 'title', title), named = hasText(props['aria-label']) || hasText(props['aria-labelledby']);
-  const Heading = `h${headingLevel}` as 'h2', EmptyHeading = `h${Math.min(headingLevel + 1, 6)}` as 'h3';
+  const Heading = headingTag(headingLevel, 2), EmptyHeading = headingTag(headingLevel, 2, 1);
   const emptyName = status === 'empty' ? text('ResultsView', 'emptyTitle', emptyTitle, 'status is "empty"') : undefined;
   const message = status === 'ready' ? text('ResultsView', 'resultsMessage', resultsMessage, 'status is "ready"') : status === 'loading' ? text('ResultsView', 'loadingMessage', loadingMessage, 'status is "loading"') : emptyName;
   const sortName = sortOptions?.length ? text('ResultsView', 'sortLabel', sortLabel, 'sortOptions is given') : undefined;

@@ -76,7 +76,6 @@ export const ToggleGroup = defineComponent({
     const constraint = ref<HTMLInputElement>();
     watchEffect(() => {
       constraint.value?.setCustomValidity(validity("ToggleGroup", "requiredMessage", Boolean(!props.disabled && !submitted.value.length), props.requiredMessage, "multiple and required are set"));
-      if (constraint.value && failed.value && constraint.value.validity.valid) failed.value = false;
     }, { flush: "post" });
     return () => {
       // A forwarded aria-label or aria-labelledby names the group; otherwise `label` is required text.
@@ -99,7 +98,6 @@ export const ToggleGroup = defineComponent({
           props.multiple && props.required
             ? h("input", {
                 ref: constraint, type: "checkbox", class: "hw-sr-only", tabindex: -1, "aria-hidden": "true", form: props.form,
-                onInvalid: () => { failed.value = true; },
                 onFocus: () => group.value?.querySelector<HTMLElement>("button:not(:disabled)")?.focus(),
               })
             : null,
@@ -120,11 +118,9 @@ export const ToggleGroup = defineComponent({
                     "aria-disabled": props.readonly || undefined,
                     onClick: () => {
                       if (disabled || props.readonly) return;
-                      const values = Array.isArray(model.value.value)
-                        ? model.value.value
-                        : [];
+                      const held = model.asked(), values = Array.isArray(held) ? held : [];
                       model.set(
-                        selected
+                        values.includes(option.value)
                           ? values.filter((value) => value !== option.value)
                           : [...values, option.value],
                       );
@@ -185,6 +181,11 @@ function usePanelInView(panel: Ref<HTMLElement | undefined>, open: () => boolean
   watch([open, align], place, { flush: "post" });
   onBeforeUnmount(() => release?.());
 }
+/** A disabled popup is closed and says so, whether `disabled` or the open state came last. */
+function useClosedWhileDisabled(blocked: () => boolean, close: () => void) {
+  onMounted(() => { if (blocked()) close(); });
+  watch(blocked, (now) => { if (now) close(); });
+}
 export const Popover = defineComponent({
   name: "HwPopover",
   inheritAttrs: false,
@@ -212,16 +213,17 @@ export const Popover = defineComponent({
       props.defaultOpen,
       (v) => emit("update:open", v),
     );
+    const shown = computed(() => model.value.value && !props.disabled);
     const close = (focus = false) => {
       model.set(false);
       if (focus) restoreFocus(trigger());
     };
-    usePanelInView(panel, () => model.value.value, () => props.align);
+    usePanelInView(panel, () => shown.value, () => props.align);
     const outside = (event: Event) => {
       if (model.value.value && !root.value?.contains(event.target as Node))
         close();
     };
-    watch(() => props.disabled, (disabled) => { if (disabled && model.value.value) close(); });
+    useClosedWhileDisabled(() => props.disabled && model.value.value, close);
     onMounted(() =>
       root.value?.ownerDocument.addEventListener("pointerdown", outside),
     );
@@ -229,7 +231,7 @@ export const Popover = defineComponent({
       root.value?.ownerDocument.removeEventListener("pointerdown", outside),
     );
     expose({
-      close: () => close(true),
+      close: () => { if (model.asked()) close(true); },
       show: () => {
         if (!props.disabled) model.set(true);
       },
@@ -237,9 +239,9 @@ export const Popover = defineComponent({
     // `disabled` is left out while false, so that the disabled state of the application's own element stands.
     const triggerAttrs = () => ({
       ...(props.disabled ? { disabled: true } : {}),
-      "aria-expanded": model.value.value,
+      "aria-expanded": shown.value,
       "aria-controls": id,
-      onClick: () => { if (!props.disabled) { focusClickedTrigger(trigger()); model.set(!model.value.value); } },
+      onClick: () => { if (!props.disabled) { focusClickedTrigger(trigger()); model.set(!model.asked()); } },
     });
     return () =>
       h(
@@ -263,7 +265,7 @@ export const Popover = defineComponent({
           },
         }),
         [
-          slots.trigger?.({ attrs: triggerAttrs(), open: model.value.value }) ?? h(
+          slots.trigger?.({ attrs: triggerAttrs(), open: shown.value }) ?? h(
             "button",
             { type: "button", class: "hw-button", "data-variant": props.triggerVariant, ...triggerAttrs() },
             needText("Popover", "triggerLabel", props.triggerLabel, "no trigger slot is given"),
@@ -277,7 +279,7 @@ export const Popover = defineComponent({
               role: "region",
               "aria-label": rootLabel("Popover", props.label, attrs),
               "aria-labelledby": attrs["aria-labelledby"],
-              hidden: !model.value.value,
+              hidden: !shown.value,
             },
             slots.default?.({ close: () => close(true) }),
           ),
@@ -308,13 +310,14 @@ export const Menu = defineComponent({
     align: { type: String as PropType<"start" | "end">, default: "start" },
   },
   emits: { "update:open": (_value: boolean) => true, action: (_value: string) => true },
-  setup(props, { attrs, emit, slots }) {
+  setup(props, { attrs, emit, slots, expose }) {
     const id = `hw-${useId()}`;
     const root = ref<HTMLElement>();
     const panel = ref<HTMLElement>();
     // The trigger may be the application's own element, so it is found through the menu it controls.
     const trigger = () => root.value?.querySelector<HTMLElement>(`[aria-controls="${id}"]`);
     const open = useValue(() => props.open, props.defaultOpen, (v) => emit("update:open", v));
+    const shown = computed(() => open.value.value && !props.disabled);
     const focused = ref(0);
     const items = new Map<number, HTMLElement>();
     const typeahead = createTypeahead();
@@ -325,21 +328,25 @@ export const Menu = defineComponent({
       open.set(false);
       if (focus) restoreFocus(trigger());
     };
-    usePanelInView(panel, () => open.value.value, () => props.align);
+    usePanelInView(panel, () => shown.value, () => props.align);
     const show = (last = false) => {
       if (props.disabled) return;
       openOnLast = last;
       open.set(true);
     };
+    expose({
+      close: () => { if (open.asked()) close(); },
+      show: () => show(),
+    });
     // Whenever the menu opens (a press, a key or the application's state) the first enabled item, or the
     // last one after ArrowUp, becomes active and takes focus after the render; nothing runs on the server.
-    watch(() => open.value.value, (isOpen) => {
+    watch(shown, (isOpen) => {
       if (!isOpen) { typeahead.reset(); return; }
       focused.value = getNextEnabledIndex(-1, openOnLast ? "End" : "Home", props.items);
       openOnLast = false;
       items.get(focused.value)?.focus();
     }, { flush: "post" });
-    watch(() => props.disabled, (disabled) => { if (disabled && open.value.value) close(false); });
+    useClosedWhileDisabled(() => props.disabled && open.value.value, () => close(false));
     const active = computed(() => props.items[focused.value] && !props.items[focused.value]!.disabled ? focused.value : getNextEnabledIndex(-1, "Home", props.items));
     const outside = (event: Event) => {
       if (open.value.value && !root.value?.contains(event.target as Node))
@@ -356,9 +363,9 @@ export const Menu = defineComponent({
     const triggerAttrs = () => ({
       ...(props.disabled ? { disabled: true } : {}),
       "aria-haspopup": "menu" as const,
-      "aria-expanded": open.value.value,
+      "aria-expanded": shown.value,
       "aria-controls": id,
-      onClick: () => (open.value.value ? close() : show()),
+      onClick: () => (open.asked() ? close() : show()),
       onKeydown: (event: KeyboardEvent) => {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
@@ -380,7 +387,7 @@ export const Menu = defineComponent({
           },
         }),
         [
-          slots.trigger?.({ attrs: triggerAttrs(), open: open.value.value }) ?? h(
+          slots.trigger?.({ attrs: triggerAttrs(), open: shown.value }) ?? h(
             "button",
             { type: "button", class: "hw-button", "data-variant": props.triggerVariant, ...triggerAttrs() },
             needText("Menu", "triggerLabel", props.triggerLabel, "no trigger slot is given"),
@@ -394,7 +401,7 @@ export const Menu = defineComponent({
               role: "menu",
               "aria-label": rootLabel("Menu", props.label, attrs),
               "aria-labelledby": attrs["aria-labelledby"],
-              hidden: !open.value.value,
+              hidden: !shown.value,
               onKeydown: (event: KeyboardEvent) => {
                 if (event.isComposing) return;
                 if (
@@ -594,7 +601,10 @@ export const Collapsible = defineComponent({
           open: model.value.value,
           onToggle: (event: Event) => {
             const element = event.target as HTMLDetailsElement;
-            if (element.open !== model.value.value) model.set(element.open);
+            if (element.open === model.value.value) return;
+            model.set(element.open);
+            // An application that keeps its value changes no prop, so no render closes the element again.
+            void nextTick(() => { if (element.open !== model.value.value) element.open = model.value.value; });
           },
         }),
         [
@@ -692,9 +702,9 @@ export const TreeView = defineComponent({
     };
     const toggle = (id: string) =>
       expanded.set(
-        expanded.value.value.includes(id)
-          ? expanded.value.value.filter((value) => value !== id)
-          : [...expanded.value.value, id],
+        expanded.asked().includes(id)
+          ? expanded.asked().filter((value) => value !== id)
+          : [...expanded.asked(), id],
       );
     return () =>
       h(
@@ -855,14 +865,14 @@ export const Carousel = defineComponent({
     const slideLabel = (position: number, total: number) => textOf("Carousel", "getSlideLabel", props.getSlideLabel, [position, total]);
     return () => {
       const total = props.slides.length;
-      const stored = model.value.value;
-      const current = Math.max(0, Math.min(total - 1, Number.isFinite(stored) ? Math.floor(stored) : 0));
+      const shown = (held: number) => Math.max(0, Math.min(total - 1, Number.isFinite(held) ? Math.floor(held) : 0));
+      const current = shown(model.value.value);
       const select = (requested: number) => {
-        if (!total || !Number.isFinite(requested)) return;
-        const rounded = Math.floor(requested);
-        const next = props.loop ? ((rounded % total) + total) % total : Math.max(0, Math.min(total - 1, rounded));
-        if (next !== current) model.set(next);
+        if (!total) return;
+        const next = props.loop ? ((requested % total) + total) % total : Math.max(0, Math.min(total - 1, requested));
+        if (next !== shown(model.asked())) model.set(next);
       };
+      const step = (by: number) => select(shown(model.asked()) + by);
       return h(
         "section",
         mergeProps(attrs, {
@@ -893,8 +903,8 @@ export const Carousel = defineComponent({
           h("div", { class: "hw-carousel-controls" }, [
             props.showIndicators && total > 0 && h("div", {class: "hw-carousel-pagination", role: "group", "aria-label": needText("Carousel", "indicatorsLabel", props.indicatorsLabel, "showIndicators is on")}, props.slides.map((slide, index) => h("button", {class: "hw-carousel-dot", key: slide.id, type: "button", "aria-label": slideLabel(index + 1, total), "aria-current": index === current ? "true" : undefined, onClick: () => select(index)}))),
             h("div", {class: "hw-carousel-arrows"}, [
-              h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-previous": "", "aria-label": needText("Carousel", "previousLabel", props.previousLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.loop && current === 0 ? "true" : undefined, onClick: () => select(current - 1)}),
-              h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-next": "", "aria-label": needText("Carousel", "nextLabel", props.nextLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.loop && current === total - 1 ? "true" : undefined, onClick: () => select(current + 1)}),
+              h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-previous": "", "aria-label": needText("Carousel", "previousLabel", props.previousLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.loop && current === 0 ? "true" : undefined, onClick: () => step(-1)}),
+              h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-next": "", "aria-label": needText("Carousel", "nextLabel", props.nextLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.loop && current === total - 1 ? "true" : undefined, onClick: () => step(1)}),
             ]),
             h(
               "span",

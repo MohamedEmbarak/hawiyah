@@ -77,11 +77,15 @@ export class HwPopoverComponent extends HwNamedRoot {
   private settled = false;
   /** True during ngOnChanges when the application, not the reader, opened the popup. */
   protected openedByBinding = false;
-  ngOnChanges(changes: SimpleChanges) { this.openedByBinding = Boolean(changes['open']) && this.open && !this.settled; this.settled = this.open; if (this.disabled) this.close(); }
+  ngOnChanges(changes: SimpleChanges) {
+    this.openedByBinding = Boolean(changes['open']) && this.open && !this.settled; this.settled = this.open;
+    // Closed by `disabled`. The report follows this change detection, in which the application may have shown the state already.
+    if (this.disabled && this.open) { this.open = this.settled = false; queueMicrotask(() => this.openChange.emit(false)); }
+  }
   toggle() { if (this.open) this.close(); else this.show(); }
   /** @internal The click of the trigger. */
   press() { focusClickedTrigger(this.opener); this.toggle(); }
-  show() { if (this.disabled) return; this.open = this.settled = true; this.changeDetector.markForCheck(); this.openChange.emit(true); }
+  show() { if (this.disabled || this.open) return; this.open = this.settled = true; this.changeDetector.markForCheck(); this.openChange.emit(true); }
   close(restore = false) { if (!this.open) return; this.open = this.settled = false; this.changeDetector.markForCheck(); this.openChange.emit(false); if (restore) this.opener?.focus(); }
   @HostListener('document:pointerdown', ['$event']) protected outside(event: Event) { if (!this.host.nativeElement.contains(event.target as Node)) this.close(); }
   /** Focus moved to an element outside trigger and panel: the popup closes and focus stays where it went. Focus that goes nowhere closes nothing. */
@@ -104,7 +108,7 @@ export class HwMenuComponent extends HwPopoverComponent {
   private pendingFocus = false;
   /** Opened by the application: the first enabled item is the active one, and takes focus after the render unless the menu started open. */
   override ngOnChanges(changes: SimpleChanges) {
-    super.ngOnChanges(changes);
+    super.ngOnChanges(changes); if (!this.open) this.typeahead.reset();
     if (this.openedByBinding && this.open) { this.active = getNextEnabledIndex(-1, 'Home', this.items, 'ltr', 'vertical'); this.pendingFocus = this.browser && !changes['open']!.firstChange; }
   }
   override ngAfterViewChecked() { super.ngAfterViewChecked(); if (!this.pendingFocus) return; this.pendingFocus = false; if (this.open) this.panel?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitem"]')[this.active]?.focus(); }

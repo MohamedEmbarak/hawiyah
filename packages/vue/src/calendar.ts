@@ -6,6 +6,7 @@ import { hasText, isDisabled, normalizeHeadingLevel, setOwnValidity } from "@haw
 import { Button, decorate } from "./forms.js";
 import { Dialog, Tooltip } from "./interactive.js";
 import { appearanceProps, decorationProps, headingTag, joinIds, needText, optionalText, rootLabel, useField, useFormReset, useValue } from "./shared.js";
+import { showHeldText, useFailedSubmission } from "./shared.js";
 
 function dateMessage(message: string) {
   return message.split(/([0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2})/u).map(part =>
@@ -422,17 +423,13 @@ export const DatePicker = defineComponent({
     const validationText = computed(() => validationProblem.value ? needText("DatePicker", validationProblem.value, props[validationProblem.value], validationProblem.value === "unavailableMessage" ? "isDateDisabled is given" : undefined) : undefined);
     const validationMessage = computed(() => validationProblem.value ? validationText.value ?? " " : "");
     watchEffect(() => setOwnValidity(element.value, validationMessage.value));
-    // A failed submission (the input's invalid event) marks the input until it is valid again or the form resets.
-    const failed = ref(false);
-    watch([validationMessage, draft], () => {
-      if (failed.value && element.value?.validity.valid) failed.value = false;
-    }, { flush: "post" });
+    useFailedSubmission(element, field.failed);
     const shown = computed(() => !editing.value && draft.value && !validationMessage.value && hasText(props.locale) && isCalendarDateSupported(draft.value, calendarSystem.value.value) ? formatCalendarDate(draft.value, { locale: props.locale, calendar: calendarSystem.value.value, dateStyle: "medium" }) : draft.value);
+    const heldText = showHeldText(element, () => shown.value);
     useFormReset(element, () => {
       model.set(props.defaultValue);
       draft.value = props.modelValue ?? props.defaultValue;
       editing.value = false;
-      failed.value = false;
       open.value = false;
     }, () => { if (element.value) element.value.value = shown.value; });
     expose({ element, focus: () => element.value?.focus() });
@@ -460,7 +457,7 @@ export const DatePicker = defineComponent({
                 max: maximum.value,
                 disabled: props.disabled,
                 readonly: props.readonly,
-                "aria-invalid": props.error || failed.value || validationMessage.value
+                "aria-invalid": validationMessage.value
                   ? true
                   : field.controlAttrs.value["aria-invalid"],
                 "aria-describedby": joinIds(
@@ -469,14 +466,15 @@ export const DatePicker = defineComponent({
                   field.controlAttrs.value["aria-describedby"],
                   !props.error && validationText.value && `${field.id.value}-error`,
                 ),
-                onInvalid: () => { failed.value = true; },
                 onKeydown: (event: KeyboardEvent) => {
                   if (!event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.key === "ArrowDown" && !blocked()) { event.preventDefault(); show(); }
                 },
                 onFocus: (event: FocusEvent) => { if (!blocked()) { (event.target as HTMLInputElement).value = draft.value; (event.target as HTMLInputElement).select(); editing.value = true; } },
                 onBlur: () => { editing.value = false; },
+                onCompositionend: heldText.onCompositionend,
                 onInput: (event: Event) => {
                   if (!blocked()) commit((event.target as HTMLInputElement).value);
+                  heldText.onInput(event);
                 },
               }),
             ),

@@ -1,0 +1,48 @@
+import { expect, test, type Page } from '@playwright/test';
+import { ADAPTERS, box, computed, openCase, type Adapter } from './support';
+
+// field-size: what a browser paints of `size` and `variant`. A row of the case holds a TextField, an IdentifierField and
+// a DateFields of one size and one variant.
+const SIZES = ['sm', 'md', 'lg'] as const, VARIANTS = ['outline', 'filled'] as const;
+type Variant = (typeof VARIANTS)[number]; type Size = (typeof SIZES)[number];
+const LOOK = ['background-color', 'border-top-color', 'border-top-width', 'border-start-start-radius', 'font-size', 'line-height', 'padding-block-start', 'padding-block-end'];
+
+/** The height and the look of the visible inputs of one field. */
+async function inputs(page: Page, adapter: Adapter, field: 'text' | 'identifier' | 'date', variant: Variant, size: Size) {
+  const root = page.locator(`#${adapter}-${field}-${variant}-${size}`), found = field === 'date' ? await root.locator('.hw-date-fields-part > input').all() : [root];
+  return Promise.all(found.map(async (input) => ({ height: (await box(input)).height, ...(await computed(input, LOOK)) })));
+}
+
+for (const adapter of ADAPTERS) {
+  test(`[field-size] ${adapter}: IdentifierField and DateFields have the height and the background of a TextField of the same size and variant`, async ({ page }) => {
+    await openCase(page, 'field-size', { adapters: [adapter] });
+    const heights: Record<string, number[]> = {}, backgrounds: Record<string, Set<string>> = {};
+    for (const variant of VARIANTS) {
+      for (const size of SIZES) {
+        const [text] = await inputs(page, adapter, 'text', variant, size);
+        expect(await inputs(page, adapter, 'identifier', variant, size), `identifier ${variant} ${size}`).toEqual([text]);
+        expect(await inputs(page, adapter, 'date', variant, size), `date ${variant} ${size}`).toEqual([text, text, text]);
+        (heights[variant] ??= []).push(text!.height);
+        (backgrounds[variant] ??= new Set()).add((text as Record<string, unknown>)['background-color'] as string);
+      }
+    }
+    // The comparison above would hold for fields that ignore both, so a size and a variant must make a difference. In the
+    // DGA theme of the page a large field is as tall as a medium one.
+    expect(heights.outline![0]).toBeLessThan(heights.outline![1]!);
+    expect(heights.outline![1]).toBeLessThanOrEqual(heights.outline![2]!);
+    expect(heights.filled).toEqual(heights.outline);
+    expect([...backgrounds.outline!, ...backgrounds.filled!]).toHaveLength(2);
+    expect([...backgrounds.outline!]).not.toEqual([...backgrounds.filled!]);
+  });
+
+  test(`[field-size-labels] ${adapter}: the labels of the day, the month and the year follow a small DateFields and never outgrow its legend`, async ({ page }) => {
+    await openCase(page, 'field-size', { adapters: [adapter] });
+    const sizes = (size: Size) => page.locator(`#${adapter}-date-outline-${size} .hw-label`).evaluateAll((labels) => labels.map((label) => parseFloat(getComputedStyle(label).fontSize)));
+    const [small, medium, large] = [await sizes('sm'), await sizes('md'), await sizes('lg')];
+    const [legend] = medium;
+    expect(medium).toEqual([legend, legend, legend, legend]);
+    expect(large).toEqual(medium);
+    expect(small[0]).toBe(legend);
+    for (const label of small.slice(1)) expect(label).toBeLessThan(legend!);
+  });
+}

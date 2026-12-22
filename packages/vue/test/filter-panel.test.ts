@@ -203,7 +203,7 @@ it('[fp-remove-late] recovers focus once a delayed removal is rendered, and not 
 it('[fp-text] renders nothing for missing text and reports each once', async () => {
   const view = () => [h(loose(FilterPanel), { activeCount: 1, onClear: () => {} }, () => h(loose(FilterGroup))), h(AppliedFilters, { items: items.slice(0, 1), onRemove: () => {} })];
   await render(view); await render(() => view());
-  expect(form().hasAttribute('aria-label')).toBe(false); expect(toggle().textContent).toBe(''); expect(find('.hw-filter-panel-count')).toBeNull(); expect(find('.hw-filter-panel-actions').textContent).toBe(''); expect(find('summary').textContent).toBe('');
+  expect(form().hasAttribute('aria-label')).toBe(false); expect(toggle().textContent).toBe(''); expect(find('.hw-filter-panel-count')).toBeNull(); expect(find('.hw-filter-panel-actions').textContent).toBe(''); expect(find('summary').textContent).toBe(''); expect(find('details').hasAttribute('aria-labelledby')).toBe(false);
   expect(find('.hw-applied-filters').hasAttribute('aria-label')).toBe(false); expect(chipButtons()[0]!.hasAttribute('aria-label')).toBe(false);
   expect(warnings().sort()).toEqual(['applyLabel', 'clearLabel', 'filterLabel', 'getActiveMessage', 'getRemoveLabel', 'label', 'label', 'label', 'removeLabel']);
 });

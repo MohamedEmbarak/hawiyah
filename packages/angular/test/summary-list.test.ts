@@ -58,8 +58,8 @@ it('[sl-focus] focus that the reader or the application placed elsewhere stays t
   update({ items: people.filter(row => row.id !== 'b') }); expect(document.activeElement).toBe(root.querySelector('input'));
 });
 
-it('[sl-rich] valueTemplate receives item and index and is not wrapped in bdi; an item without a value stays missing', () => {
-  const { root } = page(`<ng-template #value let-item let-index="index"><ul><li>{{ index }} {{ item.value }}</li></ul></ng-template><hw-summary-list [items]="items" [valueTemplate]="value" ${texts} />`, { name, items: [{ id: 'files', term: 'Files', value: 'plan.pdf' }, { id: 'blank', term: 'Blank', value: '  ' }] });
+it('[sl-rich] itemTemplate shows the value: it receives item and index and is not wrapped in bdi; an item without a value stays missing', () => {
+  const { root } = page(`<ng-template #value let-item let-index="index"><ul><li>{{ index }} {{ item.value }}</li></ul></ng-template><hw-summary-list [items]="items" [itemTemplate]="value" ${texts} />`, { name, items: [{ id: 'files', term: 'Files', value: 'plan.pdf' }, { id: 'blank', term: 'Blank', value: '  ' }] });
   expect([...root.querySelectorAll('.hw-summary-value')].map(value => markup(value))).toEqual(['<dd class="hw-summary-value"><ul><li>0 plan.pdf</li></ul></dd>', '<dd class="hw-summary-value" data-missing="true">Not provided</dd>']);
 });
 

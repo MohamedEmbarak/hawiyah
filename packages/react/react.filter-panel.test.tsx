@@ -202,7 +202,7 @@ it('[fp-text] renders nothing for missing text and reports each once', async () 
   const Panel = FilterPanel as unknown as (props: Record<string, unknown>) => ReactNode, Group = FilterGroup as unknown as typeof Panel, Applied = AppliedFilters as unknown as typeof Panel;
   const node = <><Panel activeCount={1} onClear={() => {}}><Group /></Panel><Applied items={items.slice(0, 1)} onRemove={() => {}} /></>;
   await render(node); await render(node);
-  expect(form().hasAttribute('aria-label')).toBe(false); expect(toggle().textContent).toBe(''); expect(find('.hw-filter-panel-count')).toBeNull(); expect(find('.hw-filter-panel-actions').textContent).toBe(''); expect(find('summary').textContent).toBe('');
+  expect(form().hasAttribute('aria-label')).toBe(false); expect(toggle().textContent).toBe(''); expect(find('.hw-filter-panel-count')).toBeNull(); expect(find('.hw-filter-panel-actions').textContent).toBe(''); expect(find('summary').textContent).toBe(''); expect(find('details').hasAttribute('aria-labelledby')).toBe(false);
   expect(find('.hw-applied-filters').hasAttribute('aria-label')).toBe(false); expect(chipButtons()[0]!.hasAttribute('aria-label')).toBe(false);
   expect(warnings().sort()).toEqual(['applyLabel', 'clearLabel', 'filterLabel', 'getActiveMessage', 'getRemoveLabel', 'label', 'label', 'label', 'removeLabel']);
 });

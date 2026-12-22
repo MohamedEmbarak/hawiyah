@@ -2,7 +2,7 @@ import { h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref } f
 import type { PropType, VNode } from 'vue';
 import type { Option, Orientation } from '@hawiyah/core';
 import { hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
-import { decorationProps, needText, optionalText, requiredMarker, useField, useFormReset } from './shared.js';
+import { decorationProps, needText, optionalText, requiredMarker, useFailedSubmission, useField, useFormReset } from './shared.js';
 
 /** Props shared by RadioGroup and CheckboxGroup. Native attributes go to the fieldset. */
 export const choiceGroupProps = {
@@ -36,22 +36,19 @@ export function useChoiceGroup(props: ChoiceGroupProps, attrs: Record<string, un
   const field = useField({ get hint() { return props.hint; }, get error() { return props.error; }, get required() { return props.required; } }, attrs, true);
   const group = ref<HTMLFieldSetElement>();
   const inputs = () => [...group.value?.querySelectorAll<HTMLInputElement>(`input[type="${type}"]`) ?? []];
-  // A submission failed on an input of the group; cleared once every input is valid again, or by a reset. Kept here and not
-  // by useFailedSubmission: a choice that a controlled value does not follow is taken back after the event.
-  const { failed } = field;
   let guards: ReturnType<typeof observeReadonlyChoice>[] = [];
   const release = () => { guards.forEach(guard => guard.destroy()); guards = []; };
   const validate = () => {
     if (message) setCheckboxGroupValidity(inputs(), message(field.controlAttrs.value.required));
-    // A disabled group is not validated, and the `required` of its radios stays.
-    if (failed.value && inputs().every(input => input.matches(':disabled') || input.validity.valid)) failed.value = false;
   };
   const refresh = () => { release(); if (props.readonly) guards = inputs().map(observeReadonlyChoice); validate(); };
   // The inputs show the state: after a reset, and after a choice that a controlled value did not follow.
   const show = () => { for (const input of inputs()) input.checked = selected().includes(input.value); validate(); };
   onMounted(refresh); onUpdated(refresh); onBeforeUnmount(release);
+  // After `refresh`, so that its check after a render sees the validity that `refresh` has set.
+  useFailedSubmission(group, field.failed);
   // A reset is not a reader action: read-only and disabled groups reset too.
-  useFormReset(group, () => { failed.value = false; restore(); }, show);
+  useFormReset(group, restore, show);
   return () => {
     const { id, required, ...control } = field.controlAttrs.value;
     // The label of a surrounding Field names the group only while it has no legend of its own.
@@ -72,7 +69,6 @@ export function useChoiceGroup(props: ChoiceGroupProps, attrs: Record<string, un
             checked: selected().includes(option.value), required: type === 'radio' && required ? true : undefined, disabled: props.disabled || option.disabled,
             readonly: props.readonly || undefined, 'aria-disabled': props.readonly || undefined,
             'aria-labelledby': described ? `${inputId}-label` : undefined, 'aria-describedby': described ? `${inputId}-description` : undefined,
-            onInvalid: () => { failed.value = true; },
             onChange: (event: Event) => {
               if (props.readonly) return;
               choose(option.value, (event.currentTarget as HTMLInputElement).checked);

@@ -628,7 +628,8 @@ fetched or executed.
 
 The generated popup sits inside `.hw-search-control`, with `.hw-search-suggestions`
 listbox and `.hw-search-option` rows. Only opt-in fields receive combobox roles,
-expanded/active-descendant state and disabled native browser autocomplete. Match
+expanded/active-descendant state and `autocomplete="off"`, unless the input has
+an `autocomplete` of its own. Match
 segments are created with text nodes and `strong`, including strings that resemble
 HTML. The listbox is named by the field label. A separate polite status reports available results. Empty queries and zero
 matches never display an empty popup.

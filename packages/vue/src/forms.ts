@@ -101,6 +101,9 @@ export const TextField = textControl('input', 'hw-input', 'HwTextField');
 export const Textarea = textControl('textarea', 'hw-textarea', 'HwTextarea');
 export const Select = textControl('select', 'hw-select', 'HwSelect');
 
+/** Lets a bound radio show its value again. A choice takes the mark from another radio of the group, which gets no event. */
+const boundRadios = new WeakMap<Element, () => void>();
+
 function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio' | 'switch', normalize: (value: boolean | string) => Value) {
   return defineComponent({
     name: `Hw${kind[0]!.toUpperCase()}${kind.slice(1)}`, inheritAttrs: false,
@@ -111,6 +114,17 @@ function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio' | 'sw
       const element = ref<HTMLInputElement>();
       useFailedSubmission(element, field.failed);
       const model = useValue(() => props.modelValue, props.defaultValue, value => emit('update:modelValue', normalize(value)));
+      const show = () => { if (element.value) element.value.checked = kind === 'radio' ? model.value.value === props.value : Boolean(model.value.value); };
+      // An application that does not accept the choice changes no prop, so no render takes the mark back.
+      const choose = (event: Event) => {
+        if (props.readonly) return;
+        const input = event.target as HTMLInputElement;
+        model.set(kind === 'radio' ? props.value : input.checked);
+        void nextTick(() => {
+          show();
+          if (kind === 'radio') for (const peer of (input.getRootNode() as ParentNode).querySelectorAll<HTMLInputElement>('input[type="radio"]')) if (peer.name === input.name && peer.form === input.form) boundRadios.get(peer)?.();
+        });
+      };
       const syncDefault = () => {
         const input = element.value;
         if (kind !== 'radio' || !input) return;
@@ -128,11 +142,10 @@ function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio' | 'sw
         // so an unchecked sibling cannot replace the selected default.
         if ((checked ?? peers[0]) === input) model.set(restored);
         else model.sync(restored);
-      }, () => {
-        if (element.value) element.value.checked = kind === 'radio' ? model.value.value === props.value : Boolean(model.value.value);
-      });
+      }, show);
       let readonlyGuard: ReturnType<typeof observeReadonlyChoice> | undefined;
       onMounted(() => { if (element.value) readonlyGuard = observeReadonlyChoice(element.value); syncDefault(); });
+      onMounted(() => { if (element.value && kind === 'radio') boundRadios.set(element.value, () => { if (props.modelValue !== undefined) show(); }); });
       onUpdated(() => { readonlyGuard?.refresh(); syncDefault(); });
       onBeforeUnmount(() => readonlyGuard?.destroy());
       watchEffect(() => { if (element.value) element.value.indeterminate = kind === 'checkbox' && props.indeterminate; });
@@ -141,7 +154,7 @@ function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio' | 'sw
         h('label', { class: 'hw-choice', for: field.id.value, id: props.label ? `${field.id.value}-label` : undefined }, [
           h('input', mergeProps(attrs, field.controlAttrs.value, { ref: element, class: `hw-${kind}`, type: kind === 'radio' ? 'radio' : 'checkbox', role: kind === 'switch' ? 'switch' : attrs.role,
             readOnly: props.readonly, 'aria-disabled': props.readonly || attrs['aria-disabled'], value: props.value, checked: kind === 'radio' ? model.value.value === props.value : Boolean(model.value.value),
-            onChange: (event: Event) => { if (!props.readonly) model.set(kind === 'radio' ? props.value : (event.target as HTMLInputElement).checked); } })),
+            onChange: choose })),
           props.label ?? slots.default?.(),
         ]),
         props.hint && h('p', { class: 'hw-hint', id: `${field.id.value}-hint` }, props.hint),
