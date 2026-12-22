@@ -189,15 +189,16 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
   const setValue = (date: string) => { if (scope.destroyed || date && !isDateInRange(date)) return; refreshBounds(); value = date; focused = date; if (date && isDateInRange(date, min, max)) month = date; render(); };
   // Each opening of a picker starts from the selected day, else from today: the focus memory and the month of the last opening are dropped.
   if (picker) { pickerOpenings.set(root, () => { if (scope.destroyed) return; refreshBounds(); focused = value; month = value && isDateInRange(value, min, max) ? value : undefined; render(); }); scope.add(() => pickerOpenings.delete(root)); }
-  const show = (system: CalendarSystem) => { calendar = system; refreshBounds(); month = value && isDateInRange(value, min, max) ? value : month; };
-  const setCalendar = (system: CalendarSystem) => { if (scope.destroyed) return; chosen = true; if (calendar === system) return; show(system); render(); emit(root, { calendar }); options.onCalendarChange?.(calendar); };
+  const setCalendar = (system: CalendarSystem) => { if (scope.destroyed) return; chosen = true; if (calendar === system) return; calendar = system; refreshBounds(); month = value && isDateInRange(value, min, max) ? value : month; render(); emit(root, { calendar }); options.onCalendarChange?.(calendar); };
   // Other settings of `enhance`: the days are drawn again, and what has focus keeps it.
   refresh = () => {
     locale = calendarLocale(root, options.locale, 'Calendar', false) ?? locale;
     if (picker && unnamed) writeOptional(root, 'aria-label', say('label'));
-    const system = calendarSystem(root, options.calendar); if (!chosen && system !== calendar) show(system);
     nameRange();
     const active = document.activeElement as HTMLElement | null, within = host.contains(active) ? active!.dataset : undefined;
+    // Another calendar shows the month of the day that has the focus, else of the value that is shown, else of the first day shown.
+    const system = calendarSystem(root, options.calendar);
+    if (!chosen && system !== calendar) { calendar = system; month = within?.hwDate ?? (model.days.some(day => day.value === value && !day.outside) ? value : month); }
     render(within?.hwDate, within?.hwCalendarAction); if (within && active === infoButton) infoButton.focus();
   };
   scope.listen(host, 'click', event => {

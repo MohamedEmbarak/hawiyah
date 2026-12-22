@@ -315,6 +315,8 @@ export const Calendar = defineComponent({
                             tabindex: focusValue.value === day.value ? 0 : -1,
                             onFocus: () => {
                               focused.value = day.value;
+                              // Another calendar shows the month of this day, so that it keeps the focus.
+                              if (!day.outside) month.sync(day.value);
                             },
                             onKeydown: (event: KeyboardEvent) =>
                               keyboard(event, day.value, week * 7 + dayIndex),
@@ -340,7 +342,7 @@ export const Calendar = defineComponent({
           ],
         ),
         // One status element from the first render, so a later message is announced and a month change repeats nothing.
-        h("p", { role: "status", class: "hw-sr-only" }, unsupportedText && model.value.value && !isCalendarDateSupported(model.value.value, props.calendar) ? dateMessage(unsupportedText) : undefined),
+        h("p", { role: "status", class: "hw-sr-only" }, unsupportedText && model.value.value && !isCalendarDateSupported(model.value.value, system.value) ? dateMessage(unsupportedText) : undefined),
       ]);
     };
   },

@@ -181,13 +181,20 @@ it('[angular-provider-parts] adds no part to a component, because only a text at
 it('[angular-provider-locale] gives the language and the calendar to every component that has them, and one at the component comes first', async () => {
   const calendar = signal<'gregory' | 'islamic-umalqura'>('islamic-umalqura');
   const fixture = await mount(`<hw-data-table caption="Names" emptyMessage="x" [columns]="[{ key: 'name', label: 'Name' }]" [rows]="[{ name: 'ز' }, { name: 'أ' }, { name: 'ب' }]" sortKey="name" />
-    <hw-calendar label="One" value="2026-03-15" /><hw-calendar label="Two" value="2026-03-15" calendar="gregory" locale="en-GB" />
+    <hw-calendar label="One" value="2026-03-15" /><hw-calendar label="Two" value="2026-03-15" calendar="gregory" locale="en-GB" /><hw-calendar id="early" label="Three" value="1900-01-01" />
     <hw-date-picker label="Date" invalidMessage="x" value="2026-03-15" /><hw-date-picker label="Date" invalidMessage="x" calendar="gregory" />`, [provideHawiyah({ texts: english, locale: 'ar-SA', calendar })]);
   expect(all('tbody td').slice(0, 3).map(cell => cell.textContent)).toEqual(['أ', 'ب', 'ز']);
   expect(all('.hw-calendar-heading [aria-live]').slice(0, 2).map(heading => heading.textContent)).toEqual([month('ar-SA', 'islamic-umalqura'), month('en-GB')]);
   const systems = () => all('.hw-calendar-switch').map(group => group.dataset['calendar']);
   expect(systems()).toEqual(['islamic-umalqura', 'gregory']);
-  calendar.set('gregory'); await fixture.whenStable(); expect(systems()).toEqual(['gregory', 'gregory']);
+  const early = () => root.querySelector('#early [role="status"]')!.textContent!.trim(); expect(early()).toBe(english.unsupportedMessage);
+  // The day that has the focus keeps it, although the other calendar shows it in another row.
+  const day = (system: 'gregory' | 'islamic-umalqura', date = '2026-03-15') => formatCalendarDate(date, { locale: 'ar-SA', calendar: system, dateStyle: 'full' }), focused = () => document.activeElement!.getAttribute('aria-label');
+  const focus = (label: string) => all('.hw-calendar-day').find(button => button.getAttribute('aria-label') === label)!.focus();
+  focus(day('islamic-umalqura'));
+  calendar.set('gregory'); await fixture.whenStable(); expect(systems()).toEqual(['gregory', 'gregory']); expect(early()).toBe(''); expect(focused()).toBe(day('gregory'));
+  // So does a day that is not in the month of the value there: the other calendar shows the month of that day.
+  focus(day('gregory', '2026-03-31')); calendar.set('islamic-umalqura'); await fixture.whenStable(); expect(focused()).toBe(day('islamic-umalqura', '2026-03-31')); calendar.set('gregory'); await fixture.whenStable();
   // The reader's own choice stays when the provider changes.
   root.querySelector<HTMLElement>('.hw-calendar-switch input[value="islamic-umalqura"]')!.click(); await fixture.whenStable(); expect(systems()).toEqual(['islamic-umalqura', 'gregory']);
   calendar.set('islamic-umalqura'); await fixture.whenStable(); calendar.set('gregory'); await fixture.whenStable(); expect(systems()).toEqual(['islamic-umalqura', 'gregory']);

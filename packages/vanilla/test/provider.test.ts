@@ -212,16 +212,22 @@ it('[vanilla-provider-markup] what the markup says stays, and nothing is added t
 
 it('[vanilla-provider-locale] gives the language and the calendar to every controller, and one at the component comes first', () => {
   const fields = (attributes = '') => `<fieldset data-hw="date-fields" data-hw-value="2026-03-15" data-hw-incomplete-message="x" data-hw-invalid-message="x" ${attributes}><legend>Date</legend><input data-hw-part="day"><input data-hw-part="month"><input data-hw-part="year"></fieldset>`;
-  const root = mount(`${calendar('data-hw-value="2026-03-15"')}${calendar('data-hw-value="2026-03-15" data-hw-calendar="gregory" data-hw-locale="en-GB"')}${picker()}${fields()}${fields('data-hw-calendar="gregory"')}
+  const root = mount(`${calendar('data-hw-value="2026-03-15"')}${calendar('data-hw-value="2026-03-15" data-hw-calendar="gregory" data-hw-locale="en-GB"')}${calendar('id="early" data-hw-value="1900-01-01"')}${picker()}${fields()}${fields('data-hw-calendar="gregory"')}
     <div data-hw="range-slider" data-hw-range-label="{lower} to {upper}"><input type="range" max="5000" data-hw-lower value="1000" aria-label="From"><input type="range" max="5000" data-hw-upper value="2000" aria-label="To"><output data-hw-range-output></output></div>`);
   const give = (system: 'gregory' | 'islamic-umalqura') => ({ texts: english, locale: 'ar-SA', calendar: system });
   const first = start(root, give('islamic-umalqura')), years = () => [...root.querySelectorAll<HTMLInputElement>('[data-hw-part="year"]')].map(input => input.value), system = () => root.querySelector<HTMLElement>('.hw-calendar-switch')!.dataset.calendar;
-  expect(texts(root, '[data-hw="calendar"] h3')).toEqual([month('ar-SA', 'islamic-umalqura'), month('en-GB')]);
+  expect(texts(root, '[data-hw="calendar"] h3').slice(0, 2)).toEqual([month('ar-SA', 'islamic-umalqura'), month('en-GB')]);
+  const early = () => root.querySelector('#early [role="status"]')?.textContent ?? ''; expect(early()).toBe(english.unsupportedMessage);
+  // The day that has the focus keeps it, although the other calendar shows it in another row.
+  const day = (system: 'gregory' | 'islamic-umalqura', date = '2026-03-15') => formatCalendarDate(date, { locale: 'ar-SA', calendar: system, dateStyle: 'full' }), focused = () => document.activeElement!.getAttribute('aria-label');
+  root.querySelector<HTMLElement>('[data-hw-date="2026-03-15"]')!.focus(); expect(focused()).toBe(day('islamic-umalqura'));
   expect(years()).toEqual(['1447', '2026']); expect(system()).toBe('islamic-umalqura'); expect(texts(root, '[data-hw-range-output]')).toEqual([[1000, 2000].map(value => formatNumber(value, { locale: 'ar-SA' })).join(' to ')]);
-  const second = start(root, give('gregory')); first(); expect(years()).toEqual(['2026', '2026']); expect(system()).toBe('gregory');
+  const second = start(root, give('gregory')); first(); expect(years()).toEqual(['2026', '2026']); expect(system()).toBe('gregory'); expect(early()).toBe(''); expect(focused()).toBe(day('gregory'));
   // The reader's own choice stays when the calendar of the page changes.
   root.querySelector<HTMLElement>('.hw-calendar-switch input[value="islamic-umalqura"]')!.click(); expect(system()).toBe('islamic-umalqura');
-  const third = start(root, give('islamic-umalqura')); second(); start(root, give('gregory')); third(); expect(system()).toBe('islamic-umalqura');
+  // A day with the focus that is not in the month of the value there keeps it as well: the other calendar shows the month of that day.
+  root.querySelector<HTMLElement>('[data-hw-date="2026-03-31"]')!.focus();
+  const third = start(root, give('islamic-umalqura')); second(); expect(focused()).toBe(day('islamic-umalqura', '2026-03-31')); start(root, give('gregory')); third(); expect(system()).toBe('islamic-umalqura');
   expect(warnings()).toEqual([]);
 });
 

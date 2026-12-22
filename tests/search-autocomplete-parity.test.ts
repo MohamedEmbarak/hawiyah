@@ -8,7 +8,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {createApp,createSSRApp,h,nextTick,reactive} from 'vue';
 import {renderToString} from 'vue/server-renderer';
 import {afterEach,beforeAll,expect,it,vi} from 'vitest';
-import {resetTextWarnings} from '@hawiyah/core';
+import {resetTextWarnings} from '../packages/core/dist/index.js';
 import {SearchField as ReactSearch} from '../packages/react/src/search-field';
 import {SearchField as VueSearch} from '../packages/vue/src/search-field';
 

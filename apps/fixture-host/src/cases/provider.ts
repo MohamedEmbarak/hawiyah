@@ -1,7 +1,8 @@
 // provider: the common texts, the language and the calendar given once. The page starts in the language of the case, and a
 // part beside it is in the other one. A dialog of the page holds a pagination and a calendar, whose texts all come from
 // the provider, and a button that gives the page the other language while the dialog is open. The words of the
-// application itself, such as the title and the labels, are at the components and follow its own state.
+// application itself, such as the title and the labels, are at the components and follow its own state. In vanilla the
+// buttons that the markup already holds are among them.
 import { Component, computed, signal } from '@angular/core';
 import { HwCalendarComponent, HwDialogComponent, HwPaginationComponent, provideHawiyah } from '@hawiyah/angular';
 import type { HawiyahSettings } from '@hawiyah/core';
@@ -47,18 +48,19 @@ const content = (lang: Language) => {
   };
 };
 const words = { en: content('en'), ar: content('ar') };
-const TOTAL = 12, PAGE = 6, DATE = '2026-10-28';
+// Six of 400 pages: one gap lists its pages, the other asks for a number.
+const TOTAL = 400, PAGE = 6, DATE = '2026-10-28';
 
 const fixture: FixtureCase = {
   vanilla(root, { lang }) {
     const text = words[lang], beside = other(lang);
-    const pagination = (label: string) => `<nav class="hw-pagination" data-hw="pagination" data-hw-total="${TOTAL}" data-hw-current="${PAGE}" aria-label="${label}"><button class="hw-button hw-pagination-arrow" data-variant="ghost" type="button" data-hw-page="previous" data-hw-previous></button><span class="hw-pagination-items" data-hw-pagination-items></span><button class="hw-button hw-pagination-arrow" data-variant="ghost" type="button" data-hw-page="next" data-hw-next></button></nav>`;
+    const pagination = ({ pages, settings: { texts } }: typeof text) => `<nav class="hw-pagination" data-hw="pagination" data-hw-total="${TOTAL}" data-hw-current="${PAGE}" aria-label="${pages}"><button class="hw-button hw-pagination-arrow" data-variant="ghost" type="button" data-hw-page="previous" data-hw-previous aria-label="${texts!.previousLabel}"></button><span class="hw-pagination-items" data-hw-pagination-items></span><button class="hw-button hw-pagination-arrow" data-variant="ghost" type="button" data-hw-page="next" data-hw-next aria-label="${texts!.nextLabel}"></button></nav>`;
     html(
       root,
       `<div data-part="page" lang="${lang}" dir="${direction(lang)}"><button class="hw-button" type="button" data-variant="primary" data-size="md" data-open data-hw-dialog-open="vanilla-provider">${text.open}</button>
 <dialog class="hw-dialog" id="vanilla-provider" data-hw="dialog" aria-labelledby="vanilla-provider-title"><header class="hw-dialog-header"><h2 id="vanilla-provider-title">${text.title}</h2><button class="hw-button" type="button" data-variant="ghost" data-size="md" aria-label="${text.close}" data-hw-dialog-close><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button></header>
-<div class="hw-dialog-body"><button class="hw-button" type="button" data-variant="secondary" data-size="md" data-change>${text.change}</button>${pagination(text.pages)}<div class="hw-calendar" data-hw="calendar" data-hw-value="${DATE}" aria-label="${text.calendar}"></div></div></dialog></div>
-<div data-part="other" lang="${beside}" dir="${direction(beside)}">${pagination(words[beside].pages)}</div>`.replaceAll('\n', ''),
+<div class="hw-dialog-body"><button class="hw-button" type="button" data-variant="secondary" data-size="md" data-change>${text.change}</button>${pagination(text)}<div class="hw-calendar" data-hw="calendar" data-hw-value="${DATE}" aria-label="${text.calendar}"></div></div></dialog></div>
+<div data-part="other" lang="${beside}" dir="${direction(beside)}">${pagination(words[beside])}</div>`.replaceAll('\n', ''),
     );
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-part="${name}"]`)!, page = part('page');
     let current = lang, stop = enhance(page, text.settings);
@@ -69,7 +71,7 @@ const fixture: FixtureCase = {
       const next = words[current];
       page.lang = current; page.dir = direction(current);
       page.querySelector('[data-open]')!.textContent = next.open; page.querySelector('h2')!.textContent = next.title; page.querySelector('[data-change]')!.textContent = next.change;
-      for (const [selector, name] of [['[data-hw-dialog-close]', next.close], ['nav', next.pages], ['.hw-calendar', next.calendar]] as const) page.querySelector(selector)!.setAttribute('aria-label', name);
+      for (const [selector, name] of [['[data-hw-dialog-close]', next.close], ['nav', next.pages], ['.hw-calendar', next.calendar], ['[data-hw-previous]', next.settings.texts!.previousLabel!], ['[data-hw-next]', next.settings.texts!.nextLabel!]] as const) page.querySelector(selector)!.setAttribute('aria-label', name);
       const release = enhance(page, next.settings);
       stop(); stop = release;
     });

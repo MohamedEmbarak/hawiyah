@@ -186,7 +186,7 @@ it('[vue-provider-locale] gives the language and the calendar to every component
   const calendar = ref<'gregory' | 'islamic-umalqura'>('islamic-umalqura');
   await mount(() => [
     h(DataTable, { caption: 'Names', emptyMessage: 'x', columns: [{ key: 'name', label: 'Name' }], rows: [{ name: 'ز' }, { name: 'أ' }, { name: 'ب' }], sortKey: 'name' }),
-    h(Calendar, { label: 'One', modelValue: '2026-03-15' }), h(Calendar, { label: 'Two', modelValue: '2026-03-15', calendar: 'gregory', locale: 'en-GB' }),
+    h(Calendar, { label: 'One', modelValue: '2026-03-15' }), h(Calendar, { label: 'Two', modelValue: '2026-03-15', calendar: 'gregory', locale: 'en-GB' }), h(Calendar, { id: 'early', label: 'Three', modelValue: '1900-01-01' }),
     h(DatePicker, { label: 'Date', invalidMessage: 'x', defaultValue: '2026-03-15' }), h(DatePicker, { label: 'Date', invalidMessage: 'x', defaultCalendar: 'gregory' }),
   ], { texts: english, locale: 'ar-SA', calendar });
   const month = (locale: string, system: 'gregory' | 'islamic-umalqura') => getCalendarMonth({ month: '2026-03-15', locale, calendar: system, fixedWeeks: true }).label;
@@ -194,7 +194,14 @@ it('[vue-provider-locale] gives the language and the calendar to every component
   expect(all('.hw-calendar-heading [aria-live]').slice(0, 2).map(heading => heading.textContent)).toEqual([month('ar-SA', 'islamic-umalqura'), month('en-GB', 'gregory')]);
   const systems = () => all('.hw-calendar-switch').map(group => group.dataset.calendar);
   expect(systems()).toEqual(['islamic-umalqura', 'gregory']);
-  calendar.value = 'gregory'; await nextTick(); expect(systems()).toEqual(['gregory', 'gregory']);
+  const early = () => container.querySelector('#early [role="status"]')!.textContent; expect(early()).toBe(english.unsupportedMessage);
+  // The day that has the focus keeps it, although the other calendar shows it in another row.
+  const day = (system: 'gregory' | 'islamic-umalqura', date = '2026-03-15') => formatCalendarDate(date, { locale: 'ar-SA', calendar: system, dateStyle: 'full' }), focused = () => document.activeElement!.getAttribute('aria-label');
+  const focus = (label: string) => all('.hw-calendar-day').find(button => button.getAttribute('aria-label') === label)!.focus();
+  focus(day('islamic-umalqura'));
+  calendar.value = 'gregory'; await nextTick(); expect(systems()).toEqual(['gregory', 'gregory']); expect(early()).toBe(''); expect(focused()).toBe(day('gregory'));
+  // So does a day that is not in the month of the value there: the other calendar shows the month of that day.
+  focus(day('gregory', '2026-03-31')); calendar.value = 'islamic-umalqura'; await nextTick(); expect(focused()).toBe(day('islamic-umalqura', '2026-03-31')); calendar.value = 'gregory'; await nextTick();
   // The reader's own choice stays when the provider changes.
   container.querySelector<HTMLElement>('.hw-calendar-switch input[value="islamic-umalqura"]')!.click(); await nextTick(); expect(systems()).toEqual(['islamic-umalqura', 'gregory']);
   calendar.value = 'islamic-umalqura'; await nextTick(); calendar.value = 'gregory'; await nextTick(); expect(systems()).toEqual(['islamic-umalqura', 'gregory']);

@@ -6,14 +6,14 @@ const dialog = (page: Page, adapter: Adapter) => section(page, adapter).locator(
 
 const WORDS = {
   en: {
-    pages: ['Previous', 'Page 1', 'Pages 2 to 4', 'Page 5', 'Page 6', 'Page 7', 'Pages 8 to 11', 'Page 12', 'Go to page', 'Go', 'Next'],
+    pages: ['Previous', 'Page 1', 'Pages 2 to 4', 'Page 2', 'Page 3', 'Page 4', 'Page 5', 'Page 6', 'Page 7', 'Pages 8 to 399', 'Go to page', 'Go', 'Page 400', 'Next'],
     month: 'October 2026',
     months: ['Previous month', 'Next month'],
     close: 'Close the window',
     day: 'Wednesday, 28 October 2026',
   },
   ar: {
-    pages: ['السابق', 'الصفحة 1', 'الصفحات من 2 إلى 4', 'الصفحة 5', 'الصفحة 6', 'الصفحة 7', 'الصفحات من 8 إلى 11', 'الصفحة 12', 'الانتقال إلى صفحة', 'انتقال', 'التالي'],
+    pages: ['السابق', 'الصفحة 1', 'الصفحات من 2 إلى 4', 'الصفحة 2', 'الصفحة 3', 'الصفحة 4', 'الصفحة 5', 'الصفحة 6', 'الصفحة 7', 'الصفحات من 8 إلى 399', 'الانتقال إلى صفحة', 'انتقال', 'الصفحة 400', 'التالي'],
     month: 'جمادى الأولى 1448 هـ',
     months: ['الشهر السابق', 'الشهر التالي'],
     close: 'إغلاق النافذة',
@@ -23,10 +23,10 @@ const WORDS = {
 type Language = keyof typeof WORDS;
 const other = (lang: Language): Language => (lang === 'ar' ? 'en' : 'ar');
 
-/** The texts that a pagination puts on its own parts, in reading order. */
+/** The texts on the parts of a pagination, in reading order, with those inside its closed gaps. */
 const pages = (page: Page, adapter: Adapter, name: 'page' | 'other') =>
   part(page, adapter, name).locator('.hw-pagination').evaluate((root) =>
-    [...root.querySelectorAll('button, input, .hw-sr-only, label')]
+    [...root.querySelectorAll('button, summary, label')]
       .map((node) => (node.getAttribute('aria-label') ?? node.textContent ?? '').trim())
       .filter((text) => text !== ''));
 
@@ -79,7 +79,7 @@ for (const adapter of ADAPTERS) {
     const change = () => dialog(page, adapter).locator('[data-change]').evaluate((node) => (node as HTMLElement).click());
     const focused = () => page.evaluate(() => (document.activeElement?.getAttribute('aria-label') ?? '').trim());
     for (const [selector, name] of [['.hw-calendar [aria-selected="true"] button', 'day'], ['.hw-pagination [aria-current="page"]', 'page']] as const) {
-      const at = (lang: Language) => (name === 'day' ? WORDS[lang].day : WORDS[lang].pages[4]);
+      const at = (lang: Language) => (name === 'day' ? WORDS[lang].day : WORDS[lang].pages[7]);
       await dialog(page, adapter).locator(selector).focus();
       await expect.poll(focused).toBe(at('en'));
       await change();
