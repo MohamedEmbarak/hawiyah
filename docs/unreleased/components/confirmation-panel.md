@@ -256,14 +256,13 @@ Table: Props of ConfirmationPanel
 | `description` | `ReactNode` | `false` | — |
 | `tone` | `'success' \| 'info' \| 'warning'` | `false` | `'success'` |
 | `actions` | `ReactNode` | `false` | — |
-| `ref` | `Ref<ConfirmationPanelHandle>` | `false` | — |
 | `referenceLabel` | `string` | `false` | — |
 | `reference` | `string` | `false` | — |
 | `copyLabel` | `string` | `false` | — |
 | `copiedMessage` | `string` | `false` | — |
 | `failedMessage` | `string` | `false` | — |
 
-`title` is the heading of the panel and names the section; `headingLevel` sets the level of that heading. `description` renders in a paragraph after it. `referenceLabel` and `reference` are given together, and so are `copyLabel`, `copiedMessage` and `failedMessage`, which add the copy button to a reference; the declaration refuses a part of either set without the rest. The children are the content, which says what happens next, and `actions` follow it. `ref` receives a `ConfirmationPanelHandle`. Its method `focus()` moves focus to the heading, and its field element holds the `section`, or null before the panel is rendered. An `aria-label` or `aria-labelledby` replaces the name that the heading gives. The other props of a native `section` reach the panel.
+`title` is the heading of the panel and names the section; `headingLevel` sets the level of that heading. `description` renders in a paragraph after it. `referenceLabel` and `reference` are given together, and so are `copyLabel`, `copiedMessage` and `failedMessage`, which add the copy button to a reference; the declaration refuses a part of either set without the rest. The children are the content, which says what happens next, and `actions` follow it. `ref` receives the section, whose `focus()` moves focus to the heading. An `aria-label` or `aria-labelledby` replaces the name that the heading gives. The other props of a native `section` reach the panel.
 
 ### Vue
 
@@ -337,7 +336,7 @@ function onSent(number: string): void {
 
 ```tsx title="React"
 const [number, setNumber] = useState('');
-const panel = useRef<ConfirmationPanelHandle>(null);
+const panel = useRef<HTMLElement>(null);
 
 useEffect(() => {
   if (number) panel.current?.focus();

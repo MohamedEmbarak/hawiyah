@@ -2,8 +2,8 @@
 source:
   summary: 5f4406216cae
   example: cadefc3b0755
-  variants-and-states: 9eea19e2ad3d
-  api: 7891d4f9d9e2
+  variants-and-states: 44b47b4a8b04
+  api: a5b323334d9f
   accessibility: 93029613d7da
   rtl-and-localisation: 50814b39d383
   platforms-code-reference: 9fe6a3e679d9
@@ -254,7 +254,7 @@ createSummaryList(list, {
 
 ### محتوى مخصّص للإجابة
 
-يمكن أن تضمّ الإجابة أكثر من نص عادي، مثل رابط إلى الملف الذي أرفقه القارئ. ففي React تقبل `value` في البند أي محتوى قابل للعرض؛ وفي Vue يعرض المنفذ `value`، وفي Angular يعرض `valueTemplate`، كل إجابة لها قيمة، ويتلقى كل منهما بندها. وتعزل القائمة الإجابة النصية عن اتجاه الصفحة، وتترك المحتوى المخصّص كما هو، ولذلك تكتب الأمثلة اسم الملف في عنصر `bdi`.
+يمكن أن تضمّ الإجابة أكثر من نص عادي، مثل رابط إلى الملف الذي أرفقه القارئ. ففي React تقبل `value` في البند أي محتوى قابل للعرض؛ وفي Vue يعرض المنفذ `item`، وفي Angular يعرض `itemTemplate`، كل إجابة لها قيمة، ويتلقى كل منهما بندها. وتعزل القائمة الإجابة النصية عن اتجاه الصفحة، وتترك المحتوى المخصّص كما هو، ولذلك تكتب الأمثلة اسم الملف في عنصر `bdi`.
 
 ```html live example=content static
 <dl class="hw-summary-list">
@@ -281,7 +281,7 @@ createSummaryList(list, {
     { id: 'plan', term: 'مخطط الموقع', value: 'مخطط الموقع.pdf' },
   ]"
 >
-  <template #value="{ item }"><Link :href="'/requests/new/files/' + item.id"><bdi>{{ item.value }}</bdi></Link></template>
+  <template #item="{ item }"><Link :href="'/requests/new/files/' + item.id"><bdi>{{ item.value }}</bdi></Link></template>
 </SummaryList>
 ```
 
@@ -289,7 +289,7 @@ createSummaryList(list, {
 template: `<ng-template #file let-item><a hwLink [href]="'/requests/new/files/' + item.id"><bdi>{{ item.value }}</bdi></a></ng-template>
 <hw-summary-list
   missingMessage="لم تُدخَل إجابة"
-  [valueTemplate]="file"
+  [itemTemplate]="file"
   [items]="[
     { id: 'lease', term: 'عقد الإيجار', value: 'عقد الإيجار.pdf' },
     { id: 'plan', term: 'مخطط الموقع', value: 'مخطط الموقع.pdf' },
@@ -340,13 +340,13 @@ template: `<ng-template #file let-item><a hwLink [href]="'/requests/new/files/' 
 | `missingMessage` | prop | `string` | `true` | — |
 | `getActionLabel` | prop | `(action: SummaryListAction, item: SummaryListItem) => string` | `false` | — |
 | `onAction` | prop | `((event: SummaryListActionEvent) => void) \| ((event: SummaryListActionEvent) => void)[]` | `false` | — |
-| `value` | slot | — | `false` | — |
+| `item` | slot | — | `false` | — |
 | `SummaryCard title` | prop | `string` | `true` | — |
 | `SummaryCard headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `3` |
 | `SummaryCard actions` | slot | — | `false` | — |
 | `SummaryCard default` | slot | — | `false` | — |
 
-تعمل `items` و`missingMessage` و`getActionLabel` كما تعمل في React؛ والحقل `value` للبند سلسلة نصية. واستمع إلى حدث الإجراء بمعالج، يسرده التصريح خاصيةً باسم `onAction` (ويُكتب @action في القالب): فالمستمع المربوط يعرض الإجراءات التي ليس لها `href` أزرارًا، ويتلقى الكائن نفسه كما في React. ويعرض المنفذ `value` كل إجابة لها قيمة بدلًا من عنصر `bdi`، ويتلقى البند ورقم ترتيبه؛ ويبقى نص `missingMessage` للإجابة الغائبة. وتصل الخصائص الأخرى إلى عنصر `dl`.
+تعمل `items` و`missingMessage` و`getActionLabel` كما تعمل في React؛ والحقل `value` للبند سلسلة نصية. واستمع إلى حدث الإجراء بمعالج، يسرده التصريح خاصيةً باسم `onAction` (ويُكتب @action في القالب): فالمستمع المربوط يعرض الإجراءات التي ليس لها `href` أزرارًا، ويتلقى الكائن نفسه كما في React. ويعرض المنفذ `item` كل إجابة لها قيمة بدلًا من عنصر `bdi`، ويتلقى البند ورقم ترتيبه؛ ويبقى نص `missingMessage` للإجابة الغائبة. وتصل الخصائص الأخرى إلى عنصر `dl`.
 
 وتأخذ SummaryCard الخاصيتين `title` و`headingLevel`. ويقع المنفذ `actions` بجانب العنوان، ويليه المنفذ الافتراضي، وفيه القائمة. وتحلّ `aria-label` أو `aria-labelledby` محلّ الاسم الذي يعطيه العنوان، وتصل الخصائص الأخرى إلى عنصر `section`.
 
@@ -362,7 +362,7 @@ template: `<ng-template #file let-item><a hwLink [href]="'/requests/new/files/' 
 | `items` | input | `readonly HwSummaryListItem[]` | `true` | — |
 | `missingMessage` | input | `string` | `true` | — |
 | `getActionLabel` | input | `(action: HwSummaryListAction, item: HwSummaryListItem) => string` | `false` | — |
-| `valueTemplate` | input | `TemplateRef<{ $implicit: HwSummaryListItem; index: number }>` | `false` | — |
+| `itemTemplate` | input | `TemplateRef<{ $implicit: HwSummaryListItem; index: number }>` | `false` | — |
 | `action` | output | `HwSummaryListActionEvent` | `false` | — |
 | `hw-summary-card aria-label` | input | `string \| null` | `false` | `null` |
 | `hw-summary-card aria-labelledby` | input | `string \| null` | `false` | `null` |
@@ -372,7 +372,7 @@ template: `<ng-template #file let-item><a hwLink [href]="'/requests/new/files/' 
 | `hw-summary-card [hwSummaryCardActions]` | content | — | `false` | — |
 | `hw-summary-card *` | content | — | `false` | — |
 
-يعرض `HwSummaryListComponent` (`hw-summary-list`) عنصر `dl` داخل العنصر المضيف. وتعمل `items` و`missingMessage` و`getActionLabel` كما تعمل في React؛ والحقل `value` للبند سلسلة نصية. والإجراء الذي ليس له `href` زر يُعرض ما دام مستمع مربوطًا بالمُخرج `action`، الذي يُرسل الكائن نفسه كما في React. ويعرض `valueTemplate` كل إجابة لها قيمة بدلًا من عنصر `bdi`؛ ويضمّ سياقه البند قيمةً ضمنية، ورقم ترتيبه. وإذا كُتبت `aria-label` أو `aria-labelledby` أو `aria-describedby` على العنصر المضيف، سمّت عنصر `dl` أو وصفته، ولا يحتفظ العنصر المضيف بأي منها.
+يعرض `HwSummaryListComponent` (`hw-summary-list`) عنصر `dl` داخل العنصر المضيف. وتعمل `items` و`missingMessage` و`getActionLabel` كما تعمل في React؛ والحقل `value` للبند سلسلة نصية. والإجراء الذي ليس له `href` زر يُعرض ما دام مستمع مربوطًا بالمُخرج `action`، الذي يُرسل الكائن نفسه كما في React. ويعرض `itemTemplate` كل إجابة لها قيمة بدلًا من عنصر `bdi`؛ ويضمّ سياقه البند قيمةً ضمنية، ورقم ترتيبه. وإذا كُتبت `aria-label` أو `aria-labelledby` أو `aria-describedby` على العنصر المضيف، سمّت عنصر `dl` أو وصفته، ولا يحتفظ العنصر المضيف بأي منها.
 
 ويعرض `HwSummaryCardComponent` (`hw-summary-card`) عنصر `section` داخل العنصر المضيف. ويقع المحتوى الذي يحمل `hwSummaryCardActions` بجانب العنوان، ويليه المحتوى الآخر، مثل القائمة. وتُعرض منطقة الإجراءات دائمًا، وتخفيها ورقة الأنماط ما دامت فارغة. وتصل مُدخلات ARIA الثلاثة إلى عنصر `section`، وتحلّ فيه `aria-label` أو `aria-labelledby` محلّ الاسم الذي يعطيه العنوان؛ ويبقى `id` أو `class` على العنصر المضيف.
 
