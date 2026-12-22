@@ -206,9 +206,6 @@ template: `<hw-feedback
 | `commentLabel` | `string` | `true` | — |
 | `submitLabel` | `string` | `true` | — |
 | `successMessage` | `ReactNode` | `true` | — |
-| `yesReasons` | `readonly Option[]` | `false` | — |
-| `noReasons` | `readonly Option[]` | `false` | — |
-| `reasonsLabel` | `string` | `false` | — |
 | `disabled` | `boolean` | `false` | — |
 | `choiceVariant` | `'text' \| 'icon' \| 'icon-text'` | `false` | `'text'` |
 | `aria-label` | `string` | `false` | — |
@@ -232,9 +229,6 @@ template: `<hw-feedback
 | `commentLabel` | prop | `string` | `true` | — |
 | `submitLabel` | prop | `string` | `true` | — |
 | `successMessage` | prop | `string` | `true` | — |
-| `yesReasons` | prop | `readonly Option[]` | `false` | — |
-| `noReasons` | prop | `readonly Option[]` | `false` | — |
-| `reasonsLabel` | prop | `string` | `false` | — |
 | `disabled` | prop | `boolean` | `false` | `false` |
 | `update:modelValue` | event | `(value: FeedbackValue) => void` | `false` | — |
 | `feedback` | event | `(value: FeedbackValue) => void` | `false` | — |
@@ -258,9 +252,6 @@ template: `<hw-feedback
 | `commentLabel` | input | `string` | `true` | — |
 | `submitLabel` | input | `string` | `true` | — |
 | `successMessage` | input | `string` | `true` | — |
-| `yesReasons` | input | `readonly Option[]` | `false` | `[]` |
-| `noReasons` | input | `readonly Option[]` | `false` | `[]` |
-| `reasonsLabel` | input | `string` | `false` | `''` |
 | `value` | input | `HwFeedbackValue` | `false` | `{ helpful: null, comment: '' }` |
 | `disabled` | input | `boolean` | `false` | `false` |
 | `valueChange` | output | `FeedbackValue` | `false` | — |

@@ -26,6 +26,7 @@ import { checkLeadLists, readLeadLists } from './lists.mjs';
 import { DEFAULT_DEFAULTS, DEFAULT_EXCLUSIONS, FRAMEWORKS, createReaders, declaredMembers } from './members.mjs';
 import { generatedNote, stylesVersion } from './notes.mjs';
 import { TARGET_OVERRIDES } from './targets.mjs';
+import { readUnreleased, unreleasedNames, unreleasedProblems } from './unreleased.mjs';
 import { DEFAULT_VOCABULARY_EXCEPTIONS, VOCAB_CODE, checkVocabulary, createVocabularyContext, readVocabularyExceptions } from './vocabulary.mjs';
 
 export { formatFinding };
@@ -56,11 +57,12 @@ export function memberCache(readers) {
 
 /**
  * Checks the API tables of the given page models.
- * @param {{ pages: { id: string, lang: string, page: any }[], readers: any, members?: (id: string) => any }} input
+ * @param {{ pages: { id: string, lang: string, page: any }[], readers: any, members?: (id: string) => any, unreleased?: any }} input
  */
 export function checkPages(input) {
   const { pages, readers } = input;
   const declared = input.members ?? memberCache(readers);
+  const unreleased = input.unreleased ?? readUnreleased();
   const version = stylesVersion(readers.nodeModules);
   const findings = [];
   const seen = new Set();
@@ -69,6 +71,7 @@ export function checkPages(input) {
     seen.add(item.message);
     findings.push(item);
   };
+  for (const problem of unreleasedProblems(unreleased)) findings.push(finding('scripts/api-tables/unreleased.json', problem));
   const stats = { tables: 0, rows: 0, stylesheetRows: 0, excluded: 0 };
   for (const { id, lang, page } of pages) {
     // A guide or a template has no API section.
@@ -114,7 +117,7 @@ export function checkPages(input) {
       }
       // A stylesheet table compares no required flag, except on the rows of a further controller (file-upload).
       const checkRequired = decl.source !== 'stylesheet' || decl.members.some((member) => member.controller);
-      findings.push(...compareTable(rows, decl.members, { file, label: spec.label, checkRequired }));
+      findings.push(...compareTable(rows, decl.members, { file, label: spec.label, checkRequired, unreleased: unreleasedNames(unreleased, id, spec.framework) }));
     }
   }
   return { findings, ...stats };

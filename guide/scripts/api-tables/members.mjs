@@ -19,7 +19,7 @@
 // published file declares is not compared in that column: native attributes of
 // exclusions.json; it is counted in the success line of step 30.
 import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { angularMembers } from './declarations-angular.mjs';
 import { reactMembers } from './declarations-react.mjs';
@@ -118,7 +118,7 @@ export function createReaders(options) {
 function installedText(readers, path) {
   if (!readers.fileCache.has(path)) {
     const file = resolve(readers.nodeModules, path);
-    const inside = file.startsWith(resolve(readers.nodeModules, '@hawiyah') + '/');
+    const inside = file.startsWith(resolve(readers.nodeModules, '@hawiyah') + sep);
     readers.fileCache.set(path, inside && existsSync(file) ? readFileSync(file, 'utf8') : null);
   }
   return readers.fileCache.get(path);

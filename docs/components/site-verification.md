@@ -189,7 +189,6 @@ Table: Props of SiteVerification
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
 | `mark` | `ReactNode` | `false` | — |
-| `actions` | `ReactNode` | `false` | — |
 | `open` | `boolean` | `false` | — |
 | `defaultOpen` | `boolean` | `false` | `false` |
 | `onOpenChange` | `(open: boolean) => void` | `false` | — |
@@ -230,7 +229,6 @@ Table: Props, events and slots of SiteVerification
 | `defaultOpen` | prop | `boolean` | `false` | `false` |
 | `update:open` | event | `(open: boolean) => void` | `false` | — |
 | `mark` | slot | — | `false` | — |
-| `actions` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
 
 The required props are `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel` and `httpsDescription`; `registrationLabel` is required when `registrationHref` is set, and `externalLabel` is required when `registrationExternal`, which is on by default, applies. The domain group renders only when `domain` is set. `open` controls the disclosure, and the component emits `update:open` with the requested state, so that `v-model` binds it with the argument `open`, and `defaultOpen` sets the state of an uncontrolled one. The `mark` slot fills the region before the label, and the default slot is rendered at the end of the panel, after the registration link. The attributes that are not props, such as `aria-label`, fall through to the `aside`. The table lists the `mark` and `default` slots because the published build reads them; the declaration types no slot.
@@ -256,7 +254,6 @@ Table: Inputs, outputs and content of hw-site-verification
 | `open` | input | `boolean` | `false` | `false` |
 | `openChange` | output | `boolean` | `false` | — |
 | `[hwVerificationMark]` | content | — | `false` | — |
-| `[hwVerificationActions]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
 
 `HwSiteVerificationComponent` applies to `hw-site-verification` and renders the `aside` inside the host element. `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel` and `httpsDescription` are required text, and there is no input for a locale. The domain group renders only when `domain` is not empty. A non-empty `registrationHref` renders the registration link and needs `registrationLabel`; with `registrationExternal` on, which is its default, the link opens in a new window and needs `externalLabel`. `open` is the state of the disclosure, written as `[(open)]` for two-way binding, and `openChange` emits the new state when the reader toggles it. Content marked `hwVerificationMark` fills the mark region before the label, and the other content is rendered at the end of the panel, after the registration link.
