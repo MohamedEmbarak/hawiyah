@@ -16,9 +16,11 @@ const isSameGroup = (control: RequiredControl, other: RequiredControl) => contro
  * `inputs` is read again at every check, so a live collection such as `root.getElementsByTagName('input')` follows options
  * that come and go. A radio button stands for its whole group, that is every one with its name and its form, because the
  * browser shows the message of the first of them. Call `refresh` after each render: a value that a script writes fires no
- * event. `destroy` takes the messages of this observer back.
+ * event. `destroy` takes the messages of this observer back. In the document of a server nothing happens.
  */
 export function observeRequiredMessage(inputs: Iterable<RequiredControl>, getMessage: () => string | null | undefined): { refresh(): void; destroy(): void } {
+  // Angular creates it on the server too, where a list of elements cannot be iterated.
+  if (typeof inputs[Symbol.iterator] !== 'function') return { refresh() {}, destroy() {} };
   // `shown` is what the browser answers once the message is set: it tells ours from one of the application. Firefox shortens it.
   const written = new Map<RequiredControl, { message: string; shown: string }>();
   let destroyed = false, first: RequiredControl | undefined, stop = () => {};
@@ -47,7 +49,11 @@ export function observeRequiredMessage(inputs: Iterable<RequiredControl>, getMes
     for (const control of [...written.keys()]) if (!controls.has(control)) clear(control);
     for (const control of controls) {
       if (!hasText(message) || !control.willValidate || !control.validity.valueMissing) { clear(control); continue; }
-      if (isOurs(control) ? written.get(control)!.message === message : control.validity.customError) continue;
+      if (!isOurs(control)) {
+        // The application has set a text since. That is noted now, because a disabled control does not tell whose text it has.
+        written.delete(control);
+        if (control.validity.customError) continue;
+      } else if (written.get(control)!.message === message) continue;
       control.setCustomValidity(message!);
       written.set(control, { message: message!, shown: control.validationMessage });
     }

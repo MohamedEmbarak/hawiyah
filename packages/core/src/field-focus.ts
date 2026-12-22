@@ -61,7 +61,7 @@ export function observeFieldFocus(field: HTMLElement, { enter, release, leave }:
   };
   const press = (event: Event) => {
     const label = getClickedLabel(event);
-    pressed = true; mayReturn = field.contains(event.composedPath()[0] as Node) || Boolean(label && field.contains(label.control ?? page.getElementById(label.htmlFor)));
+    pressed = true; mayReturn = field.contains(event.composedPath()[0] as Node) || Boolean(label && field.contains(label.control ?? (label.getRootNode() as Document | ShadowRoot).getElementById(label.htmlFor)));
     for (const type of ends) page.addEventListener(type, end, true);
   };
   field.addEventListener('focusin', moved); field.addEventListener('focusout', moved); page.addEventListener('mousedown', press, true);

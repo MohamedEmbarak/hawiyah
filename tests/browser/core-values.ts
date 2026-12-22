@@ -52,7 +52,7 @@ const city = (page: Page) => page.locator('#city').inputValue();
 const isOpen = (page: Page) => page.locator('#city').evaluate((node) => CSS.supports('selector(:open)') && node.matches(':open'));
 
 const bar = (content: string) => `<button id="before">Before</button><div id="bar" role="toolbar" aria-label="Text">${content}</div><button id="after">After</button>`;
-const rove = (page: Page) => page.evaluate(() => { (globalThis as Fixture).core.createRovingFocus(document.getElementById('bar')!); });
+const rove = (page: Page, orientation?: 'horizontal' | 'vertical') => page.evaluate((orientation) => { (globalThis as Fixture).core.createRovingFocus(document.getElementById('bar')!, { orientation }); }, orientation);
 const three = '<button id="a">A</button><button id="b">B</button><button id="c">C</button>';
 async function path(page: Page, ...keys: string[]) { const ids: unknown[] = []; for (const key of keys) { await page.keyboard.press(key); ids.push(await focusedId(page)); } return ids; }
 
@@ -187,11 +187,39 @@ export function coreValueCases() {
     expect(await path(page, 'ArrowLeft', 'ArrowLeft')).toEqual(['text', 'a']);
   });
 
+  test('[CORE-VALUES-15] every arrow leaves a read-only text field, in which not every browser moves a caret', async ({ page }) => {
+    await openPage(page, bar('<button id="a">A</button><input id="text" value="abc" readonly aria-label="Number"><button id="c">C</button>')); await rove(page);
+    await page.locator('#a').focus(); expect(await path(page, 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft')).toEqual(['text', 'c', 'text', 'a']);
+    await page.locator('#text').click(); expect(await path(page, 'ArrowRight')).toEqual(['c']);
+  });
+
+  test('[CORE-VALUES-15] a number field keeps the arrows while its text is no number, and steps from nothing', async ({ page }) => {
+    const content = bar('<button id="a">A</button><input id="count" type="number" aria-label="Count"><button id="c">C</button>');
+    await openPage(page, content); await rove(page); await page.locator('#count').focus(); expect(await path(page, 'ArrowRight', 'ArrowLeft')).toEqual(['c', 'count']);
+    await page.keyboard.type('1e'); expect(await page.locator('#count').inputValue()).toBe(''); expect(await path(page, 'ArrowLeft', 'ArrowRight')).toEqual(['count', 'count']);
+    await openPage(page, content); await rove(page, 'vertical'); await page.locator('#count').focus();
+    expect(await path(page, 'ArrowUp')).toEqual(['count']); expect(await page.locator('#count').inputValue()).toBe('1');
+  });
+
   test('[CORE-VALUES-16] a control that a stylesheet hides at another width gives the tab stop away', async ({ page }) => {
     await page.setViewportSize({ width: 900, height: 600 });
     await openPage(page, `<style>@media (max-width: 600px) { #a { display: none } }</style>${bar(three)}`); await rove(page);
     await page.locator('#before').focus(); await page.setViewportSize({ width: 400, height: 600 });
     await expect.poll(() => page.locator('#b').getAttribute('tabindex')).toBe('0'); expect(await path(page, 'Tab')).toEqual(['b']);
+  });
+
+  test('[CORE-VALUES-19] a control that has moved into the menu of the toolbar gives its tab stop away', async ({ page }) => {
+    await openPage(page, `<style>[data-hw-overflow-hidden='true'] { position: absolute; visibility: hidden }</style>${bar(three)}`); await rove(page);
+    await page.locator('#c').focus(); await page.locator('#before').focus();
+    await page.locator('#c').evaluate((node) => { node.setAttribute('data-hw-overflow-hidden', 'true'); node.setAttribute('aria-hidden', 'true'); node.setAttribute('tabindex', '-1'); });
+    expect(await path(page, 'Tab', 'ArrowRight', 'Tab')).toEqual(['b', 'a', 'after']);
+  });
+
+  test('[CORE-VALUES-20] a text that the browser cannot read is not called a missing answer', async ({ page }) => {
+    await openPage(page, '<input id="count" type="number" required aria-label="Count">');
+    const issue = () => page.locator('#count').evaluate((node) => (globalThis as Fixture).core.getValidationIssue((node as HTMLInputElement).validity));
+    expect(await issue()).toBe('valueMissing'); await page.locator('#count').focus(); await page.keyboard.type('1e'); expect(await issue()).toBe('badInput');
+    await page.keyboard.press('Backspace'); expect(await issue()).toBeUndefined();
   });
 
   test.describe('with a finger', () => {
