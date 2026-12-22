@@ -141,6 +141,12 @@ All seven packages share one version and release together.
    interrupted release resumes by running it again. Prerelease versions such
    as `0.3.0-beta.1` publish under the `next` dist-tag and leave `latest` alone.
    The same script can publish from a maintainer machine logged in to npm.
+
+   A last job adds `hawiyah-<version>.zip` to the GitHub release of the tag: the
+   script, the stylesheet, the icons, the fonts, the licences and an example page
+   for teams without npm. `check:packages` makes the archive from the verified
+   packages and unpacks it again. When the tag has no release yet, the job creates
+   a draft, which a maintainer publishes.
 5. Merge the release commit to `main` only after the packages are on npm: the
    Pages guide deploys from `main` and tells readers to `npm install` them.
 6. To keep a private mirror (another Git host and npm registry) in step with

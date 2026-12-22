@@ -54,7 +54,7 @@ export function createCopyButton(root: HTMLElement, options: CopyButtonOptions =
     getText: source,
     getDuration: () => { const value = root.getAttribute('data-hw-feedback-duration'); return options.feedbackDuration ?? (value === null ? undefined : Number(value)); },
     onStateChange: render,
-    onResult: result => { options.onCopyResult?.(result); emit(root, { copyResult: result }); },
+    onResult: result => { options.onCopyResult?.(result); emit<'CopyButton'>(root, { copyResult: result }); },
   });
   scope.add(() => feedback.destroy());
   render('idle');

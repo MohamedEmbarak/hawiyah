@@ -96,7 +96,7 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
     if (index < 0 || isDisabled(tabs[index]!)) return;
     const changed = selected !== index;
     selected = index; details.open = false; render();
-    if (changed) { emit(root, { value }); options.onValueChange?.(value); }
+    if (changed) { emit<'Tabs'>(root, { value }); options.onValueChange?.(value); }
   };
   scope.listen(list, 'click', event => {
     const tab = eventElement(event)?.closest<HTMLElement>('[role="tab"]');

@@ -101,7 +101,7 @@ Load the styles through the consuming application's package setup:
 import '@hawiyah/styles/styles.css';
 ```
 
-`styles.css` is one flat file that includes the tokens, so a page can also link it directly without a bundler. The reset is optional; import `@hawiyah/styles/reset.css` before the component stylesheet if the application needs it. The [behavior contract](packages/core/API.md) and [vanilla expansion guide](packages/vanilla/EXPANSION-API.md) document enhancement APIs and markup. A framework adapter owns its rendered DOM; do not run vanilla enhancement over React, Vue, or Angular component trees.
+`styles.css` is one flat file that includes the tokens, so a page can also link it directly without a bundler. A page without a build step links `styles.min.css`, the same rules in less space, and the script [`hawiyah.min.js`](packages/vanilla/README.md#without-a-build-step); each release on GitHub has both in one zip. The reset is optional; import `@hawiyah/styles/reset.css` before the component stylesheet if the application needs it. The [behavior contract](packages/core/API.md) and [vanilla expansion guide](packages/vanilla/EXPANSION-API.md) document enhancement APIs and markup. A framework adapter owns its rendered DOM; do not run vanilla enhancement over React, Vue, or Angular component trees.
 
 The React adapter uses ordinary controlled inputs. Components contain no text of their own, so the application passes the label and every other text, and the locale where a component formats dates or numbers or sorts text:
 

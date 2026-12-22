@@ -56,7 +56,7 @@ export function createSummaryList(root: HTMLElement, options: SummaryListOptions
     if (!item) { warnInDevelopment('SummaryList\u0000data-hw-item', 'Hawiyah: SummaryList found button[data-hw-action] in a row without data-hw-item, so the action is not reported.'); return; }
     const detail: SummaryListActionEvent = { item, action: button.dataset.hwAction! };
     restoreFocus = prepareSummaryListFocus(button);
-    emit(root, { action: detail }); options.onAction?.(detail); restoreFocus();
+    emit<'SummaryList'>(root, { action: detail }); options.onAction?.(detail); restoreFocus();
   });
   return { refresh, destroy: () => scope.destroy() };
 }

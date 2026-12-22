@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps } from "vue";
 import type { PropType, VNodeChild } from "vue";
 import { Button } from "./button.js";
-import { needText, optionalText, rootLabel, textOf, useValue } from "./shared.js";
+import { cssValue, needText, optionalText, rootLabel, textOf, useValue } from "./shared.js";
 
 export interface CarouselSlide {
   id: string;
@@ -51,7 +51,7 @@ export const Carousel = defineComponent({
         mergeProps(attrs, {
           class: "hw-carousel",
           "data-hw-carousel-ready": "",
-          style: { "--hw-carousel-index": current },
+          ...cssValue("--hw-carousel-index", current),
           role: "region",
           "aria-roledescription": optionalText(props.carouselDescription),
           "aria-label": rootLabel("Carousel", props.label, attrs),

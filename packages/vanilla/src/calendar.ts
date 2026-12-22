@@ -61,8 +61,8 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
     // No locale: no switch, toolbar, grid or status and no core call; the authored root is left untouched.
     let value = options.value ?? root.dataset.hwValue ?? ''; let calendar: CalendarSystem = options.calendar ?? (root.dataset.hwCalendar === 'islamic-umalqura' ? 'islamic-umalqura' : 'gregory');
     const setValue = (date: string) => { if (!scope.destroyed && (!date || isDateInRange(date))) value = date; };
-    const select = (date: string) => { if (scope.destroyed || !isDateInRange(date, options.min ?? root.dataset.hwMin, options.max ?? root.dataset.hwMax) || options.isDateDisabled?.(date)) return; const changed = value !== date; value = date; if (changed) { emit(root, { value }); options.onValueChange?.(value); } emit(root, { select: value }); options.onSelect?.(value); };
-    const setCalendar = (system: CalendarSystem) => { if (scope.destroyed || calendar === system) return; calendar = system; emit(root, { calendar }); options.onCalendarChange?.(calendar); };
+    const select = (date: string) => { if (scope.destroyed || !isDateInRange(date, options.min ?? root.dataset.hwMin, options.max ?? root.dataset.hwMax) || options.isDateDisabled?.(date)) return; const changed = value !== date; value = date; if (changed) { emit<'Calendar'>(root, { value }); options.onValueChange?.(value); } emit<'Calendar'>(root, { select: value }); options.onSelect?.(value); };
+    const setCalendar = (system: CalendarSystem) => { if (scope.destroyed || calendar === system) return; calendar = system; emit<'Calendar'>(root, { calendar }); options.onCalendarChange?.(calendar); };
     return { get value() { return value; }, get calendar() { return calendar; }, select, setValue, setMonth: () => {}, setCalendar, destroy: () => scope.destroy() };
   }
   const locale: string = resolved;
@@ -150,21 +150,21 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
     else if (focusDate) [...host.querySelectorAll<HTMLElement>('[data-hw-date]')].find(node => node.dataset.hwDate === focused)?.focus();
   };
   // The month is reported when the reader reaches another one, not when it follows a value.
-  const reportMonth = (previous: string | undefined, date: string) => { if (month !== previous) { emit(root, { month: date }); options.onMonthChange?.(date); } };
+  const reportMonth = (previous: string | undefined, date: string) => { if (month !== previous) { emit<'Calendar'>(root, { month: date }); options.onMonthChange?.(date); } };
   const visit = (date: string, focusDate?: string, focusAction?: string) => { const previous = month; month = date; render(focusDate, focusAction); reportMonth(previous, date); };
   const select = (date: string) => {
     if (scope.destroyed || disabled() || readonly() || !selectable(date)) return;
     const changed = value !== date; const previous = month; value = date; focused = date; month = date; render(date);
-    if (changed) { emit(root, { value }); options.onValueChange?.(value); if (hidden.name) nativeChange(hidden); }
+    if (changed) { emit<'Calendar'>(root, { value }); options.onValueChange?.(value); if (hidden.name) nativeChange(hidden); }
     reportMonth(previous, date);
-    emit(root, { select: value }); options.onSelect?.(value);
+    emit<'Calendar'>(root, { select: value }); options.onSelect?.(value);
   };
   const setMonth = (date: string) => { if (scope.destroyed || !isDateInRange(date)) return; visit(date); };
   // A new value is the new tab stop; the month follows only a value inside min and max.
   const setValue = (date: string) => { if (scope.destroyed || date && !isDateInRange(date)) return; refreshBounds(); value = date; focused = date; if (date && isDateInRange(date, min, max)) month = date; render(); };
   // Each opening of a picker starts from the selected day, else from today: the focus memory and the month of the last opening are dropped.
   if (pickerCalendars.has(root)) { pickerOpenings.set(root, () => { if (scope.destroyed) return; refreshBounds(); focused = value; month = value && isDateInRange(value, min, max) ? value : undefined; render(); }); scope.add(() => pickerOpenings.delete(root)); }
-  const setCalendar = (system: CalendarSystem) => { if (scope.destroyed || calendar === system) return; calendar = system; refreshBounds(); month = value && isDateInRange(value, min, max) ? value : month; render(); emit(root, { calendar }); options.onCalendarChange?.(calendar); };
+  const setCalendar = (system: CalendarSystem) => { if (scope.destroyed || calendar === system) return; calendar = system; refreshBounds(); month = value && isDateInRange(value, min, max) ? value : month; render(); emit<'Calendar'>(root, { calendar }); options.onCalendarChange?.(calendar); };
   scope.listen(host, 'click', event => {
     const target = eventElement(event)?.closest<HTMLElement>('button'); if (!target || isDisabled(target)) return;
     if (target.dataset.hwDate) select(target.dataset.hwDate);
@@ -196,7 +196,7 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
       if (scope.destroyed) return; refreshBounds();
       const target = isDateInRange(initial, min, max) ? initial : ''; const changed = value !== target; const previous = month;
       value = target; const first = firstMonth(); month = first; focused = value; render();
-      if (changed) { emit(root, { value }); options.onValueChange?.(value); }
+      if (changed) { emit<'Calendar'>(root, { value }); options.onValueChange?.(value); }
       reportMonth(previous, first ?? month!);
     });
     scope.add(() => resets.destroy());

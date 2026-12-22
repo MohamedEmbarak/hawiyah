@@ -111,8 +111,8 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
   const sync = () => {
     if (scope.destroyed) return;
     const sort = selected(sortSelect), pageSize = selected(pageSizeSelect);
-    if (sort !== current.sort) { current.sort = sort; emit(root, { sort }); options.onSortChange?.(sort); }
-    if (pageSize !== current.pageSize) { current.pageSize = pageSize; const size = Number(pageSize); emit(root, { pageSize: size }); options.onPageSizeChange?.(size); }
+    if (sort !== current.sort) { current.sort = sort; emit<'ResultsView'>(root, { sort }); options.onSortChange?.(sort); }
+    if (pageSize !== current.pageSize) { current.pageSize = pageSize; const size = Number(pageSize); emit<'ResultsView'>(root, { pageSize: size }); options.onPageSizeChange?.(size); }
   };
   render();
   for (const select of [sortSelect, pageSizeSelect]) if (select) scope.listen(select, 'change', sync);
@@ -125,7 +125,7 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
     const button = eventElement(event)?.closest<HTMLElement>('[data-hw-results-retry]');
     if (!button || !alert.contains(button)) return;
     retried = prepareRemovalFocus(root, button, { item: ':scope > .hw-alert', control: '[data-hw-results-retry]', fallback: title });
-    emit(root, { retry: true }); options.onRetry?.();
+    emit<'ResultsView'>(root, { retry: true }); options.onRetry?.();
   });
   return {
     get status() { return status; }, setStatus,

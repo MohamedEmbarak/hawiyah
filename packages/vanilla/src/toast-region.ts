@@ -106,7 +106,7 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
     const recover = prepareToastDismissFocus(root, toast);
     toast.hidden = true;
     const id = toast.id || toast.dataset.hwToast || '';
-    try { emit(root, {dismiss: id}); options.onDismiss?.(id); } finally { recover(); }
+    try { emit<'ToastRegion'>(root, {dismiss: id}); options.onDismiss?.(id); } finally { recover(); }
   };
   scope.listen(root, 'click', event => {
     const button = eventElement(event)?.closest<HTMLElement>('[data-hw-dismiss]');

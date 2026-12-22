@@ -1,7 +1,7 @@
 // Used by the adapters of the same version. There is no promise between versions: a name here can change or go in any
 // release. The published adapters depend on this exact version of @hawiyah/core, so the two always fit. An application
 // imports from @hawiyah/core. Both entries export from the same modules, so state such as the text warnings exists once.
-export { createCleanup } from './cleanup.js';
+export { createCleanup, undoOnError } from './cleanup.js';
 export type { CleanupScope } from './cleanup.js';
 export { isDisabled, restoreFocus, restoreFocusAfterClose } from './focus.js';
 export { hasText, requireText, formatTextTemplate, warnInDevelopment } from './text.js';

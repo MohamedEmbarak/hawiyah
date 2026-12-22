@@ -60,20 +60,20 @@ export function createFilterPanel(form: HTMLFormElement, options: FilterPanelOpt
   const render = () => { form.dataset.open = String(open); toggle.setAttribute('aria-expanded', String(open)); };
   const setOpen = (next: boolean) => {
     if (scope.destroyed || next === open) return;
-    open = next; render(); emit(form, { open }); options.onOpenChange?.(open);
+    open = next; render(); emit<'FilterPanel'>(form, { open }); options.onOpenChange?.(open);
   };
   render();
   scope.listen(toggle, 'click', () => setOpen(!open));
   scope.listen(form, 'click', event => {
     const clear = eventElement(event)?.closest('[data-hw-clear]');
-    if (clear && form.contains(clear)) { emit(form, { clear: true }); options.onClear?.(); }
+    if (clear && form.contains(clear)) { emit<'FilterPanel'>(form, { clear: true }); options.onClear?.(); }
   });
   scope.listen(form, 'submit', event => {
     if (!options.onApply || event.defaultPrevented) return;
     event.preventDefault();
     const data = new FormData(form);
     closeFilterPanel(form, () => setOpen(false));
-    emit(form, { apply: data }); options.onApply(data);
+    emit<'FilterPanel'>(form, { apply: data }); options.onApply(data);
   });
   // The event does not bubble, so it is heard while it is captured, before the browser looks for a control it can focus.
   // Safari finds none in what has just been opened until the layout has been read.
@@ -164,7 +164,7 @@ export function createAppliedFilters(root: HTMLElement, options: AppliedFiltersO
     if (!button || !entry || !root.contains(button)) return;
     const id = entry.dataset.hwValue ?? '';
     pending = { control: button, focus: prepareAppliedFilterFocus(root) };
-    emit(root, { remove: id }); options.onRemove?.(id); settle();
+    emit<'AppliedFilters'>(root, { remove: id }); options.onRemove?.(id); settle();
   });
   // The application may take an authored item out of the document later, or without the controller.
   const Observer = doc.defaultView?.MutationObserver;

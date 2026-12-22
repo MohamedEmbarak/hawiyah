@@ -1,4 +1,4 @@
-import { bindFragmentLink, requireText, type FragmentLink } from '@hawiyah/core/internal';
+import { bindFragmentLink, createCleanup, requireText, type FragmentLink } from '@hawiyah/core/internal';
 
 export interface SkipLinkController {
   /** Moves to the target as a plain activation would. False when the target does not exist. */
@@ -19,10 +19,7 @@ export function createSkipLink(link: HTMLAnchorElement): SkipLinkController {
   let entry = bindings.get(link);
   if (entry) entry.references++;
   else { entry = { binding: bindFragmentLink(link), references: 1 }; bindings.set(link, entry); }
-  const held = entry;
-  let destroyed = false;
-  return {
-    activate: () => !destroyed && held.binding.activate(),
-    destroy() { if (destroyed) return; destroyed = true; if (--held.references === 0) { bindings.delete(link); held.binding.destroy(); } },
-  };
+  const held = entry, scope = createCleanup();
+  scope.add(() => { if (--held.references === 0) { bindings.delete(link); held.binding.destroy(); } });
+  return { activate: () => !scope.destroyed && held.binding.activate(), destroy: () => scope.destroy() };
 }

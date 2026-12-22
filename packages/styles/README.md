@@ -14,11 +14,12 @@ The published `styles.css` is one flat stylesheet: the build inlines the tokens
 from `@hawiyah/tokens/tokens.css` and every component file in source order, so it
 contains no `@import` and a page can link it directly, without a bundler. Fonts
 and icons are referenced relative to the file, so serve the package's `dist`
-directory as it is (for example, copy `dist/styles.css` together with
-`dist/assets/`):
+directory as it is (for example, copy `dist/styles.min.css` together with
+`dist/assets/`). `styles.min.css` has the rules of `styles.css` without its comments
+and spaces, for a page that no build step makes smaller:
 
 ```html
-<link rel="stylesheet" href="/vendor/hawiyah/styles.css">
+<link rel="stylesheet" href="/vendor/hawiyah/styles.min.css">
 <!-- Optional, only for a new application whose base styling you own: -->
 <link rel="stylesheet" href="/vendor/hawiyah/reset.css">
 ```
@@ -290,6 +291,24 @@ Portal headers/footers retain their public `hw-portal-*` classes. The adapters
 provide responsive disclosure behavior; vanilla uses `createPortalHeader` or
 `enhance`. Template content, validation and integrations remain application responsibilities.
 The Figma-derived examples are available in the guide's template gallery.
+
+### Content policy
+
+A content security policy needs no exception for the stylesheet: it is a file, its icons
+and fonts are files beside it, and it holds no address with data in it. What a component
+hands to it on the server stands in a `style` attribute, as custom properties only:
+
+| Component | Custom properties |
+| --- | --- |
+| Layout components, AppShell and PageHeader | `--hw-layout-*` |
+| Carousel | `--hw-carousel-index` |
+| RatingDisplay | `--hw-rating-fill` |
+| StepProgress | `--hw-step-progress` |
+| TreeView | `--hw-tree-depth` |
+
+The smallest header is `default-src 'self'; style-src 'self'; style-src-attr
+'unsafe-inline'`. A site that refuses attributes as well sets the layout values in its own
+stylesheet, on a class of its own: `.request-cards { --hw-layout-columns: 3; }`.
 
 ### Opt-in mobile control sizing
 

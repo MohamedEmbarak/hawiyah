@@ -1,5 +1,6 @@
 import { createCleanup, formatTextTemplate, hasText, isDisabled, requireText, setOwnValidity } from '@hawiyah/core/internal';
 import type { CleanupScope } from '@hawiyah/core/internal';
+import type { ChangeDetails } from './change-details.js';
 
 let nextId = 0;
 
@@ -34,7 +35,9 @@ export function required<T extends HTMLElement>(root: ParentNode, selector: stri
   return element;
 }
 
-export function emit(element: HTMLElement, detail: Record<string, unknown>): void {
+/** Sends `hw:change` from the root of a controller. The component in the type, `emit<'Tabs'>(root, { value })`, says what
+ * the options of its controller can report; without it no detail is accepted. */
+export function emit<Component extends keyof ChangeDetails = never>(element: HTMLElement, detail: ChangeDetails[Component]): void {
   const CustomEventConstructor = element.ownerDocument.defaultView?.CustomEvent;
   if (CustomEventConstructor) element.dispatchEvent(new CustomEventConstructor('hw:change', { bubbles: true, detail }));
 }

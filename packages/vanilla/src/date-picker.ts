@@ -124,7 +124,7 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
     get label() { return dialog.getAttribute('aria-label') ?? undefined; }, get previousLabel() { return say('previousLabel'); }, get nextLabel() { return say('nextLabel'); }, get unsupportedMessage() { return say('unsupportedMessage'); },
     get rangeLabel() { return say('rangeLabel'); }, headingLevel: normalizeHeadingLevel(options.headingLevel ?? root.dataset.hwHeadingLevel, 2, 1),
     onSelect(date) { if (blocked() || !isDateInRange(date, input.min || undefined, input.max || undefined)) return; input.value = date; nativeChange(input); modal.close(); },
-    onCalendarChange(next) { validate(); emit(root, { calendar: next }); options.onCalendarChange?.(next); },
+    onCalendarChange(next) { validate(); emit<'DatePicker'>(root, { calendar: next }); options.onCalendarChange?.(next); },
   });
   scope.add(() => calendar.destroy());
   scope.listen(host, 'hw:change', event => event.stopPropagation());
@@ -135,7 +135,7 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
     draft = input.value;
     if (!draft || isDateInRange(draft)) { value = draft; calendar.setValue(value); }
     validate();
-    if (lastNotifiedValue !== value) { lastNotifiedValue = value; emit(root, { value }); options.onValueChange?.(value); }
+    if (lastNotifiedValue !== value) { lastNotifiedValue = value; emit<'DatePicker'>(root, { value }); options.onValueChange?.(value); }
   };
   const show = (origin: HTMLElement = trigger) => { if (scope.destroyed || blocked()) return; pickerOpenings.get(host)?.(); modal.show(origin); trigger.setAttribute('aria-expanded', 'true'); host.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')?.focus(); };
   scope.listen(trigger, 'click', event => { event.preventDefault(); show(); });
@@ -149,7 +149,7 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
     if (scope.destroyed) return;
     draft = input.defaultValue; value = isDateInRange(draft) ? draft : ''; failed = false;
     calendar.setValue(value); validate(); modal.close();
-    if (lastNotifiedValue !== value) { lastNotifiedValue = value; emit(root, { value }); options.onValueChange?.(value); }
+    if (lastNotifiedValue !== value) { lastNotifiedValue = value; emit<'DatePicker'>(root, { value }); options.onValueChange?.(value); }
   });
   scope.add(() => resets.destroy());
   const Observer = input.ownerDocument.defaultView?.MutationObserver;

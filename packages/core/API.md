@@ -121,10 +121,13 @@ The [versioning policy](../../docs/versioning.md) says what may change. The entr
 
 ## Vanilla
 
-`enhance(root?: ParentNode): () => void` initializes descendants (and the root,
-if it matches) with supported `data-hw` hooks, including tabs, dialog, combobox,
-tooltip and pagination. [The expansion contract](../vanilla/EXPANSION-API.md) lists
-the additional control, calendar, disclosure and content hooks. Repeated
+`enhance(root?: ParentNode, options?: EnhanceOptions): () => void` initializes
+descendants (and the root, if it matches) with supported `data-hw` hooks, including
+tabs, dialog, combobox, tooltip and pagination.
+[The expansion contract](../vanilla/EXPANSION-API.md) lists the additional control,
+calendar, disclosure and content hooks. An element whose markup has a mistake stays as
+it was written and all others start; [the package README](../vanilla/README.md#start)
+describes the options `onError` and `observe`, and `getController`. Repeated
 enhancement shares existing controllers; each cleanup releases its registration.
 Only the last release destroys the controller. Direct controllers must be
 destroyed by their owner; all `destroy()` methods are idempotent. Cleanup restores
@@ -487,7 +490,8 @@ import from it. The comment of each function in `src/` is its reference.
   `rewriteInputText`, `stepNumberInput`, `isNumberStepLimit`, `clampRange`,
   `isFileDrag`, `createFileUploadAnnouncer`, `observeFieldFocus`,
   `bindGroupLabel`, and the parts of DateFields and IdentifierField.
-- Focus and lifecycle: `createCleanup`, `isDisabled`, `restoreFocus`,
+- Focus and lifecycle: `createCleanup`, `undoOnError` (runs a factory and destroys the
+  scopes it has opened when it throws), `isDisabled`, `restoreFocus`,
   `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
   `getErrorTarget` and the focus helpers of SummaryList and FilterPanel
   (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it).

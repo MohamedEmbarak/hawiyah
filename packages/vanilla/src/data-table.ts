@@ -30,7 +30,7 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
       const records = ordered.map(row => { const cell = row.cells[header.cellIndex]; const raw = cell?.dataset.hwSortValue ?? cell?.textContent?.trim() ?? ''; const numeric = Number(normalizeDigits(raw).replace(/[,٬\s]/gu, '').replace(/٫/gu, '.')); return { row, value: header.dataset.hwType === 'number' ? raw && Number.isFinite(numeric) ? numeric : null : raw }; });
       sortRows(records, 'value', nextDirection, collation).forEach(record => body.append(record.row));
     });
-    emit(root, { sortKey, sortDirection });
+    emit<'DataTable'>(root, { sortKey, sortDirection });
     if (previousKey !== key) options.onSortKeyChange?.(key);
     if (previousDirection !== nextDirection) options.onSortDirectionChange?.(nextDirection);
   };

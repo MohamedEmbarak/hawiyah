@@ -80,7 +80,7 @@ export function createContentNavigation(root: HTMLElement, options: ContentNavig
     offset: () => options.offset ?? Number(root.dataset.hwOffset ?? 80),
     onCurrentChange(id) {
       if (scope.destroyed) return;
-      current = id; render(); emit(root, { current: id }); options.onCurrentChange?.(id);
+      current = id; render(); emit<'ContentNavigation'>(root, { current: id }); options.onCurrentChange?.(id);
     },
   });
   scope.add(observer.destroy);

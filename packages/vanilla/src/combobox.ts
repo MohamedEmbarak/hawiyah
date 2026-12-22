@@ -138,10 +138,10 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     const previousValue = state.value; const previousOpen = state.open;
     state = transitionCombobox(state, event, items);
     render(event.type === 'input' || event.type === 'open');
-    if (previousOpen !== state.open) { emit(root, { open: state.open }); options.onOpenChange?.(state.open); }
+    if (previousOpen !== state.open) { emit<'Combobox'>(root, { open: state.open }); options.onOpenChange?.(state.open); }
     if (previousValue !== state.value) {
       if (hidden) nativeChange(hidden);
-      emit(root, { value: state.value, label: state.value ? state.query : '' });
+      emit<'Combobox'>(root, { value: state.value, label: state.value ? state.query : '' });
       options.onValueChange?.(state.value);
     }
   };
@@ -149,7 +149,7 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
   const show = () => { if (canOpen()) send({ type: 'open' }); };
   const close = () => send({ type: 'close' });
   const select = (value: string) => { if (canOpen()) send({ type: 'select', value }); };
-  const query = () => { const text = input.value; send({ type: 'input', query: text }); if (!scope.destroyed) { emit(root, { query: text }); options.onQueryChange?.(text); } };
+  const query = () => { const text = input.value; send({ type: 'input', query: text }); if (!scope.destroyed) { emit<'Combobox'>(root, { query: text }); options.onQueryChange?.(text); } };
   scope.listen(input, 'input', event => {
     if (!canOpen()) { render(); return; }
     if (!composing && !(event as InputEvent).isComposing && canOpen()) query();
