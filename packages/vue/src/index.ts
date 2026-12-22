@@ -38,3 +38,5 @@ export { FilterPanel, FilterGroup, AppliedFilters } from './filter-panel.js';
 export type { AppliedFilterItem } from './filter-panel.js';
 export { ResultsView } from './results-view.js';
 export type { ResultsStatus } from './results-view.js';
+export { DateFields, IdentifierField } from './native-attributes.js';
+export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';

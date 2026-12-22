@@ -334,3 +334,6 @@ export { getStepProgress, getStepProgressState } from './step-progress.js';
 export type { StepProgressItem, StepProgressState } from './step-progress.js';
 export { closeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from './filter-panel.js';
 export type { AppliedFilterItem } from './filter-panel.js';
+export * from './date-fields.js';
+export * from './identifier-field.js';
+export { rewriteInputText } from './input-text.js';

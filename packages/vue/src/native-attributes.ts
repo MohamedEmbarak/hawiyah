@@ -51,3 +51,12 @@ export const NavigationDrawer = NavigationDrawerBase as WithNativeAttributes<typ
 export const CopyButton = CopyButtonBase as WithNativeAttributes<typeof CopyButtonBase, Omit<ButtonHTMLAttributes, 'type' | 'aria-label'>>;
 // Every native attribute reaches the nav; aria-label or aria-labelledby names it in place of label.
 export const SideNavigation = SideNavigationBase as WithNativeAttributes<typeof SideNavigationBase, HTMLAttributes>;
+
+import type {FieldsetHTMLAttributes} from 'vue';
+import {DateFields as DateFieldsBase} from './date-fields.js';
+import {IdentifierField as IdentifierFieldBase} from './identifier-field.js';
+// Every native attribute reaches the fieldset; aria-label or aria-labelledby names it in place of label.
+export const DateFields = DateFieldsBase as WithNativeAttributes<typeof DateFieldsBase, FieldsetHTMLAttributes>;
+// The component writes dir, inputmode, spellcheck and autocapitalize itself, and the format takes the place of the native
+// constraints: a maxlength would cut a pasted text. Every other native attribute reaches the input.
+export const IdentifierField = IdentifierFieldBase as WithNativeAttributes<typeof IdentifierFieldBase, Omit<FixedInput, 'dir' | 'inputmode' | 'spellcheck' | 'autocapitalize' | 'maxlength' | 'minlength' | 'pattern' | 'min' | 'max' | 'step'>>;

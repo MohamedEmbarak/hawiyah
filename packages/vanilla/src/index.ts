@@ -33,6 +33,13 @@ import { createResultsView } from './results-view.js';
 export { createCopyButton };
 export type { CopyButtonOptions, CopyButtonController } from './copy-button.js';
 export type { CopyStatus, CopyResult } from '@hawiyah/core';
+import { createDateFields } from './date-fields.js';
+export { createDateFields };
+export type { DateFieldsOptions, DateFieldsController } from './date-fields.js';
+import { createIdentifierField } from './identifier-field.js';
+export { createIdentifierField };
+export type { IdentifierFieldOptions, IdentifierFieldController } from './identifier-field.js';
+export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
 export { createPortalHeader };
 export type { PortalHeaderOptions, PortalHeaderController } from './portal.js';
 import { createDialog } from './dialog.js';
@@ -83,6 +90,8 @@ const factories: Record<string, (element: HTMLElement) => Controller> = {
   calendar: createCalendar, 'date-picker': createDatePicker,
   'toggle-group': createToggleGroup, feedback: createFeedback, 'cookie-consent': createCookieConsent,
   'tree-view': createTreeView, carousel: createCarousel, 'data-table': createDataTable,
+  'date-fields': createDateFields,
+  'identifier-field': createIdentifierField,
 };
 const selector = Object.keys(factories).map(name => `[data-hw="${name}"]`).join(', ');
 

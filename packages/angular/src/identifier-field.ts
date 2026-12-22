@@ -1,0 +1,105 @@
+import { Component, ElementRef, forwardRef, Input, ViewChild, type AfterViewChecked, type OnChanges, type SimpleChanges } from '@angular/core';
+import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
+import { formatIdentifier, getIdentifierInputMode, getIdentifierViolation, isDisabled, normalizeIdentifier, resolveIdentifierFormat, rewriteInputText, type IdentifierFormat, type IdentifierViolation } from '@hawiyah/core';
+import { HwExpandedValueControl } from './advanced-controls';
+import { fieldEnd, fieldLabel } from './field-templates';
+import { setConstraintValidity } from './platform';
+import { HwTexts } from './text';
+
+export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
+/** An identity, registration or account number of a known format. The value is the canonical identifier: Latin digits,
+ * upper-case letters, no separators. It can be incomplete or invalid; as a validator it then reports `identifier`. */
+@Component({
+  selector: 'hw-identifier-field', standalone: true,
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwIdentifierFieldComponent), multi: true }, { provide: NG_VALIDATORS, useExisting: forwardRef(() => HwIdentifierFieldComponent), multi: true }],
+  template: `<div class="hw-field">${fieldLabel}
+    <input #input class="hw-input hw-identifier-field" type="text" dir="ltr" spellcheck="false" [id]="controlId" [attr.inputmode]="mode" [attr.autocapitalize]="mode === 'text' ? 'characters' : 'off'" [attr.name]="grouped ? null : name || null" [attr.form]="form" [value]="shown" [disabled]="disabled" [readOnly]="readOnly" [required]="required" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null"
+      [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="labelledBy ?? (label && !ariaLabel ? decorationId + '-label' : null)" [attr.aria-describedby]="descriptionIds" [attr.aria-invalid]="invalid"
+      (input)="type($any($event.target))" (invalid)="failed()" (focus)="focused($event)" (blur)="blurred($event)" (compositionstart)="composing = true" (compositionend)="composing = false; type($any($event.target))">
+    @if (grouped && name) {<input type="hidden" [name]="name" [attr.form]="form" [disabled]="disabled" [value]="current">}
+    ${fieldEnd}</div>`,
+})
+export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> implements OnChanges, AfterViewChecked, Validator {
+  override value = '';
+  protected emptyValue(): string { return ''; }
+  /** Field label. Required unless aria-label, aria-labelledby or a surrounding hw-field names the input. */
+  @Input() override label = '';
+  /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters and groups.
+   * It checks how the value is written, never that it was issued. */
+  @Input({ required: true }) format!: IdentifierFormat;
+  /** Shown once focus left the field with a value that does not have the format, or after a failed submission. */
+  @Input({ required: true }) invalidMessage = '';
+  @Input() placeholder = '';
+  @Input() autocomplete = '';
+  @ViewChild('input') input?: ElementRef<HTMLInputElement>;
+  protected readonly texts = new HwTexts('hw-identifier-field');
+  protected composing = false;
+  private draft?: string;
+  private typed?: string;
+  private editing = false;
+  private committed = false;
+  private validatorChanged: () => void = () => {};
+
+  override ngDoCheck(): void {
+    super.ngDoCheck(); if (!this.named) this.texts.need('label', this.label);
+    // Before the view is rendered: settled after it, a value that the application corrected would keep aria-invalid.
+    if (this.submissionInvalid) this.settle();
+  }
+  private readonly normalize = (typed: string): string => normalizeIdentifier(typed, this.format);
+  protected get current(): string { return this.normalize(this.value ?? ''); }
+  protected get mode(): 'numeric' | 'text' { return getIdentifierInputMode(this.format); }
+  protected get grouped(): boolean { return Boolean(resolveIdentifierFormat(this.format).groups?.length); }
+  /** Follows from texts alone, so a format object written inline in the template changes nothing. */
+  protected get shown(): string { const { current, draft } = this; return draft !== undefined && this.normalize(draft) === current ? draft : this.editing ? current : formatIdentifier(current, this.format); }
+  private get violation(): IdentifierViolation { return getIdentifierViolation(this.current, this.format); }
+  private get reported(): boolean { return (this.committed || this.submissionInvalid) && this.violation !== ''; }
+  override get shownError(): string { return this.error || (this.reported ? this.texts.need('invalidMessage', this.invalidMessage) ?? '' : ''); }
+  override get invalid(): true | null { return super.invalid || this.reported ? true : null; }
+  focus(): void { const input = this.input?.nativeElement; if (input && !isDisabled(input)) input.focus(); }
+
+  protected type(input: HTMLInputElement): void {
+    // A composed text is rewritten when its composition ends, so that the input method keeps its place.
+    if (this.composing) this.draft = input.value; else { rewriteInputText(input, this.normalize); this.draft = undefined; }
+    // A browser fills the field without focus: then the value is shown in groups at once.
+    this.editing = (input.getRootNode() as Document | ShadowRoot).activeElement === input;
+    const next = this.typed = this.normalize(input.value);
+    if (!getIdentifierViolation(next, this.format)) this.committed = false;
+    if (next !== this.current) this.update(next);
+    if (input.value !== this.shown) input.value = this.shown;
+  }
+  protected focused(event: FocusEvent): void {
+    if (!this.readOnly) { rewriteInputText(event.target as HTMLInputElement, this.normalize); this.editing = true; }
+    this.focusEvents.emit(event);
+  }
+  protected blurred(event: FocusEvent): void {
+    this.editing = false; if (!this.readOnly) this.committed = this.violation !== '';
+    this.touch(); this.blurEvents.emit(event);
+  }
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['value']) {
+      // Held canonical, so that a form reset restores, compares and reports the canonical value.
+      this.value = this.current;
+      // The reader did not commit a value that the application gives.
+      if (this.value !== this.typed) { this.typed = this.value; this.committed = false; }
+    }
+    this.validatorChanged();
+  }
+  ngAfterViewChecked(): void { this.settle(); }
+  protected override settle(): void {
+    const { violation } = this;
+    setConstraintValidity(this.input?.nativeElement, violation !== '', violation && this.texts.need('invalidMessage', this.invalidMessage));
+    // Not read from the input, which can still show the value before this one. `required` has no effect on an input that cannot be edited.
+    if (violation === '' && (this.current || !this.required || this.readOnly || this.disabled)) this.submissionInvalid = false;
+  }
+  override writeValue(value: string | null): void { this.draft = undefined; this.committed = false; super.writeValue(value); }
+  protected override afterReset(): void { this.draft = undefined; this.committed = false; }
+  protected override syncDom(): void { if (this.input) this.input.nativeElement.value = this.shown; }
+
+  validate(control: AbstractControl): ValidationErrors | null {
+    if (this.disabled || control.disabled || this.readOnly) return null;
+    if (this.required && !this.current) return { required: true };
+    const { violation } = this;
+    return violation ? { identifier: { violation, actual: this.current } } : null;
+  }
+  registerOnValidatorChange(fn: () => void): void { this.validatorChanged = fn; }
+}
