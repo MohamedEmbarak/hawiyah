@@ -50,6 +50,13 @@ evidence as `file:line`), read through `knownGap(id)` in `support.ts`.
 Playwright then fails once the defect is fixed, and the marker and the entry
 are removed together.
 
+A component gets the shared checks of `tests/host/quality.ts` with one line,
+`qualityCases('<case>')`: axe in Arabic and English, light and dark; 320 px
+without sideways scrolling and with targets of at least 24 px; the same markup
+and height in the four adapters; a visible focus indicator, in forced colours
+too; no endless animation under reduced motion. `prepare` opens a panel first,
+and each exception names its reason at the call.
+
 `tests/host/inventory.json` records the disposition of every spec in
 `tests/browser` (move, port or retire); `tests/host-inventory.test.ts` keeps it
 complete.
