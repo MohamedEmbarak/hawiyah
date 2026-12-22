@@ -54,7 +54,9 @@ for (const adapter of ADAPTERS) {
 }
 
 // PANEL-01: at 320px the open panel stays inside the viewport, on opening and
-// after a resize, in both directions, and the page gains no horizontal scroll.
+// after a resize, in both directions, and the page gains no horizontal scroll:
+// at the ends of a row and inside a line of text. Escape closes what a click has
+// opened, also in the browsers that do not focus a clicked button.
 for (const adapter of ADAPTERS) {
   for (const lang of ['en', 'ar'] as const) {
     test(`PANEL-01 ${adapter}: an open panel stays inside a 320px viewport (${lang})`, async ({ page }) => {
@@ -64,7 +66,7 @@ for (const adapter of ADAPTERS) {
         await expect.poll(async () => { const { left, right } = await box(panel); return left >= 0 && right <= 320; }).toBe(true);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
       };
-      for (const [root, content] of [['.hw-menu', '[role="menu"]'], ['.hw-popover', '.hw-popover-panel']] as const) {
+      for (const [root, content] of [['.hw-menu', '[role="menu"]'], ['.fixture-ends .hw-popover', '.hw-popover-panel'], ['.fixture-line .hw-popover', '.hw-popover-panel']] as const) {
         const trigger = section(page, adapter).locator(`${root} button[aria-expanded]`);
         const panel = section(page, adapter).locator(`${root} ${content}`);
         await trigger.click();

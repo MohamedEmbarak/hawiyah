@@ -1,4 +1,4 @@
-import { createCleanup, createTypeahead, keepPanelInView, requireText, getNextEnabledIndex, isDisabled, isTypeaheadKey, restoreFocus, prepareToastDismissFocus } from '@hawiyah/core';
+import { createCleanup, createTypeahead, focusClickedTrigger, keepPanelInView, requireText, getNextEnabledIndex, isDisabled, isTypeaheadKey, restoreFocus, prepareToastDismissFocus } from '@hawiyah/core';
 import { createDialog, type DialogController, type DialogOptions } from './dialog.js';
 import { emit, ensureId, eventElement, named, remember, required, templated, text, writeText } from './dom.js';
 
@@ -24,7 +24,7 @@ export function createPopover(root: HTMLElement, options: PopoverOptions = {}): 
     if (options.focusOnOpen) { const focus = panel.querySelector<HTMLElement>('input:not(:disabled), button:not(:disabled), a[href], select:not(:disabled), textarea:not(:disabled), [tabindex="0"]'); if (focus) focus.focus(); else { panel.tabIndex = -1; panel.focus(); } }
     emit(root, { open }); options.onOpenChange?.(open);
   };
-  scope.listen(trigger, 'click', event => { if (isDisabled(trigger)) return; event.preventDefault(); if (open) close(); else show(); });
+  scope.listen(trigger, 'click', event => { if (isDisabled(trigger)) return; event.preventDefault(); focusClickedTrigger(trigger); if (open) close(); else show(); });
   scope.listen(root, 'click', event => { if (eventElement(event)?.closest('[data-hw-close]')) { event.preventDefault(); close(true); } });
   // An Escape that a control inside the panel has used for itself (default-prevented) is not the popover's.
   scope.listen(root, 'keydown', event => { if ((event as KeyboardEvent).key === 'Escape' && open && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); close(true); } });

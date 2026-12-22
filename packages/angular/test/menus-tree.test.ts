@@ -226,11 +226,10 @@ describe('hw-popover', () => {
     expect(panel.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
   });
 
-  it('[FOCUS-05][nav-b-8] Escape pressed outside the popover does nothing to it and moves no focus', () => {
-    const { fixture, trigger, panel, before, opened } = popover();
-    trigger.click(); fixture.detectChanges(); before.focus();
+  it('[FOCUS-05][nav-b-8] Escape pressed outside a popover that the application opened does nothing to it and moves no focus', () => {
+    const { fixture, panel, before, opened } = popover('[(open)]="open"', { open: true }); before.focus();
     const escape = press(before, 'Escape'); fixture.detectChanges();
-    expect(panel.hidden).toBe(false); expect(active()).toBe(before); expect(opened.mock.calls).toEqual([[true]]); expect(escape.defaultPrevented).toBe(false);
+    expect(panel.hidden).toBe(false); expect(active()).toBe(before); expect(opened).not.toHaveBeenCalled(); expect(escape.defaultPrevented).toBe(false);
   });
 
   it('[POPOVER-01] Escape from the panel or from the trigger closes the popover and focuses the trigger, also when the application opened it', () => {

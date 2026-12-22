@@ -464,8 +464,10 @@ element binds `attrs`, Angular through `button[hwPopoverTrigger]` or
 `button[hwMenuTrigger]` projected into the component, vanilla through
 `[data-hw-trigger]`. The component keeps `aria-expanded`, `aria-controls`,
 `aria-haspopup` (Menu) and its own `disabled` on that element, adds the listeners
-and returns focus to it. Vue and Angular render a packaged button only without
-one, and only then is `triggerLabel` required.
+and returns focus to it. A click focuses the trigger, also in Safari, which does
+not focus a clicked button, so that Escape and Tab start there. Vue and Angular
+render a packaged button only without one, and only then is `triggerLabel`
+required.
 
 `align` (`start`, the default, or `end`; `data-align` on the root) is the edge of
 the trigger that the panel lines up with, in the direction of the text. An open

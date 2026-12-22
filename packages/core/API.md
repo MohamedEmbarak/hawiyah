@@ -395,12 +395,18 @@ it may be created during server rendering. `normalizeSearch` is unchanged.
 ## Panel position
 
 `keepPanelInView(panel: HTMLElement)` keeps the open panel of a Popover or a
-Menu inside the viewport. Call it when the panel becomes visible, in the browser
+Menu inside the viewport. The panel is a child of the positioned root, whose
+`data-align` it reads. Call it when the panel becomes visible, in the browser
 only; it measures the panel, measures again on window `resize`, and writes the
 horizontal shift in pixels to `--hw-panel-shift` on the panel, which the
 stylesheet applies as `translate`. A panel that fits gets no property. A panel
 wider than the viewport keeps its inline-start edge visible, in RTL too. The
 returned function stops it and removes the property.
+
+`focusClickedTrigger(trigger)` focuses the element that opened a popup, unless
+focus is in it already. Call it in the click handler, before the state changes:
+Safari does not focus a clicked button, and the Escape or Tab that follows would
+not reach the popup.
 
 ## Focus after a removal
 

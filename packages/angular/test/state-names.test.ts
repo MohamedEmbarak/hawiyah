@@ -159,11 +159,17 @@ describe('popover and menu', () => {
       expect(Array.from(view.root.querySelectorAll('button'), button => button.className)).toEqual([first ? 'two' : 'one']); expect(warnings).toEqual([]); vi.restoreAllMocks();
     }
   });
+  it('[TRIGGER-08] a click focuses the trigger of a popup, so that Escape closes it in browsers that do not focus a clicked button', () => {
+    const view = page(`${popover}<hw-menu label="Actions" triggerLabel="Actions" [items]="items" />`, { items: [{ value: 'edit', label: 'Edit' }] }); const [help, actions] = view.root.querySelectorAll<HTMLElement>('button[aria-expanded]');
+    expect(document.activeElement).toBe(document.body); help!.click(); view.update({}); expect(document.activeElement).toBe(help); expect(help!.getAttribute('aria-expanded')).toBe('true');
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); view.update({}); expect(help!.getAttribute('aria-expanded')).toBe('false'); expect(document.activeElement).toBe(help);
+    actions!.click(); view.update({}); expect(document.activeElement!.getAttribute('role')).toBe('menuitem'); actions!.click(); view.update({}); expect(document.activeElement).toBe(actions);
+  });
   it('[PANEL-01] align is written to data-align, start by default', () => {
     const view = page('<hw-popover label="Help" triggerLabel="Help" /><hw-popover label="Help" triggerLabel="Help" align="end" /><hw-menu label="Actions" triggerLabel="Actions" align="end" />'); expect(Array.from(view.root.querySelectorAll<HTMLElement>('.hw-popover, .hw-menu'), item => item.dataset['align'])).toEqual(['start', 'end', 'end']);
   });
   it('[PANEL-02] an open panel beyond the viewport is shifted back; closing removes the shift', () => {
-    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320); const view = page(popover); const panel = view.root.querySelector<HTMLElement>('.hw-popover-panel')!; panel.getBoundingClientRect = () => ({ left: 100, right: 388, width: 288 }) as DOMRect;
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320); const view = page(popover); const panel = view.root.querySelector<HTMLElement>('.hw-popover-panel')!; panel.getBoundingClientRect = () => ({ width: 288 }) as DOMRect; panel.parentElement!.getBoundingClientRect = () => ({ left: 100, right: 180 }) as DOMRect;
     click(view, '.own'); expect(panel.style.getPropertyValue('--hw-panel-shift')).toBe('-76px'); click(view, '.own'); expect(panel.hasAttribute('style')).toBe(false);
   });
 });

@@ -13,7 +13,7 @@ import {
   watchEffect,
 } from "vue";
 import type { PropType, Ref, VNodeChild } from "vue";
-import { createTypeahead, getDirection, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, restoreFocus, observeReadonlyChoice, prepareToastDismissFocus } from "@hawiyah/core";
+import { createTypeahead, focusClickedTrigger, getDirection, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, restoreFocus, observeReadonlyChoice, prepareToastDismissFocus } from "@hawiyah/core";
 import type { HeadingLevel, Option } from "@hawiyah/core";
 import { Button, type ButtonVariant } from "./forms.js";
 import { Dialog } from "./interactive.js";
@@ -238,7 +238,7 @@ export const Popover = defineComponent({
       ...(props.disabled ? { disabled: true } : {}),
       "aria-expanded": model.value.value,
       "aria-controls": id,
-      onClick: () => { if (!props.disabled) model.set(!model.value.value); },
+      onClick: () => { if (!props.disabled) { focusClickedTrigger(trigger()); model.set(!model.value.value); } },
     });
     return () =>
       h(

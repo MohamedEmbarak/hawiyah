@@ -35,6 +35,149 @@ application supplies every text.
 - **ResultsView** holds the heading, the status text, sorting, page size and
   pagination of a list, and its loading, empty and error states.
 
+### Breaking changes
+
+1.0 gives one thing one name in every adapter. The type checker of an
+application finds most old names. These it does not find: a listener with an
+unknown name in an Angular template, and an old slot name in a Vue template. A
+Vue template reports a removed prop only with `strictTemplates`. Search for them.
+
+**State and events**
+
+- **Accordion** has one state, `expanded`: the values of the open items. React
+  takes `expanded`, `defaultExpanded` and `onExpandedChange`, Vue
+  `v-model:expanded` and `defaultExpanded`, Angular `[(expanded)]`, and vanilla
+  `onExpandedChange`, `detail.expanded`, `expanded` and `setExpanded(values)`.
+  This replaces the Vue `toggle` event, the Angular `(toggled)` output, the
+  vanilla `onOpenChange(value, open)` and `setOpen(value, open)`, and
+  `defaultOpen` and `onOpenChange` on a React item. `open` on an item is its
+  initial state, in React too. An `exclusive` accordion reports once, with the
+  item that is open now. In Angular, `details[hwAccordionOpen]` reports
+  `(hwAccordionOpenChange)`, so `[(hwAccordionOpen)]` works.
+- **Carousel** has the state `index` in every adapter: `v-model:index` and
+  `defaultIndex` in Vue, `[(index)]` in Angular, `onIndexChange` with
+  `detail.index` in vanilla. `loop` exists in every adapter and is off by
+  default; the Vue `wrap`, which was on by default, is gone. Vue renders the
+  slides through one slot, `#slide="{ item, index }"`.
+- **Calendar**: `month` in Vue is controlled, with `defaultMonth` for the first
+  month. In every adapter the month is reported once, and only when another month
+  is shown. A form reset returns to the first month. The Vue DatePicker no longer
+  takes `month`.
+- **NumberField**: the empty value is `null` in every adapter. React takes
+  `value` and `defaultValue` as `number | null` and reports `onValueChange`
+  beside the native `onChange`; Vue no longer uses `''`. Text that is not a
+  number yet (`-`, `1e`) stays in the input and is reported as `null` once.
+- **ToggleGroup**: `required` with `multiple` is enforced and needs
+  `requiredMessage`.
+- **Menu** in React: an item has no `onSelect`; `onAction(value)` reports every
+  item.
+- **Vue**: Collapsible takes `v-model:open` and `defaultOpen`, Pagination
+  `v-model:page` and `defaultPage`, and ContentNavigation emits
+  `update:current`.
+- **Angular outputs** follow one rule, which CONTRACT.md states with a table of
+  every output. NotificationList `(read)` is `(markedRead)`, CookieConsent
+  `(preferences)` is `(preferencesRequested)`, FileUploadList `(remove)` is
+  `(removed)`, and Dialog and Drawer `(returnValue)` is `(closed)`, which still
+  carries the return value.
+- **Vanilla events**: the `hw:change` detail key is the name of the option
+  without "on". Menu carries `detail.action` (was `value`), ToastRegion
+  `detail.dismiss` (was `dismissed`), CopyButton `detail.copyResult` (was
+  `status` and `text`), and FileDropzone `detail.files` and `detail.reject` (were
+  `value`, `rejected` and `rejectedFiles`). An expansion in TreeView carries
+  `detail.expanded` without `detail.value`.
+- **Vanilla controllers**: `sortKey` and `sortDirection` of `createDataTable`
+  are `''` while the table is unsorted (they were `null`), the tooltip controller
+  has `close()` instead of `hide()`, FileDropzone has `files` and `onFilesChange`,
+  and `createCookieConsent` has no `storageKey`: the application stores the
+  choice.
+
+**Content and options**
+
+- **PortalLayout** has one shape in React, Vue and Angular. Header data goes into
+  `headerProps` and footer data into `footerProps`, which is required with its
+  `externalLabel`. Vue and Angular drop the top-level `homeHref`, `links`,
+  `footerLinks` and `copyright`; Angular also drops `externalLabel` and
+  `navigationId`.
+- **PageHeader**: `level` is `headingLevel`. Its content follows the row of the
+  title and the actions in every adapter. Angular projects an action only from
+  `[hwPageHeaderActions]`.
+- **FileUploadList**: `files` replaces `items`, `label` names the list, and flat
+  texts replace the `labels` object and the core type `FileUploadLabels`. A
+  button exists only while its handler is bound, so the `removable` input is
+  gone; `removable: false` on a file still hides its button. The vanilla
+  `createFileUploadList` enhances a list that the page wrote instead of rendering
+  one.
+- **Popover and Menu** in Vue: the `#trigger` slot is the whole trigger and
+  receives `{ attrs, open }`; it was the content of the packaged button.
+- **One slot for the items of a list in Vue**: DescriptionList, Timeline and
+  NotificationList take `#item="{ item, index }"` in place of `item:<index>` and
+  of a slot for each item id. Tabs takes `#tab` and `#panel` with the same two
+  values in place of `tab:<value>` and `<value>`.
+- **InputGroup**: the regions are `start` and `end`: the Vue slots `start` and
+  `end`, and `[hwInputStart]` and `[hwInputEnd]` in Angular, whose `size` input
+  did nothing and is gone.
+- **Fields** take `size` (`sm`, `md`, `lg`) and `variant` (`outline`, `filled`)
+  in React, Vue and Angular; the Angular `visualVariant` is `variant`. The native
+  `size` attribute is not offered: use a native `select` for a visible row count.
+- **Names**: PortalFooter in React takes `copyright` instead of `legal`. In
+  Angular, Tooltip takes `content` instead of `text`, and `direction` of
+  Calendar, DatePicker, Tabs and TreeView is `dir`. The Angular data types carry
+  the shared name after the `Hw` prefix, for example `HwNotificationItem` and
+  `HwToastMessage`. The Vue types `PortalLink` and `DataColumn` are
+  `PortalNavItem` and `DataTableColumn`.
+- **TextField** in Angular writes `autocomplete` only when the application passes
+  it; it used to write `off`.
+- **Options that did nothing are gone**: `min` and `step` of the Vue Rating, and
+  `groups` of SecondaryNavItem in React and Vue.
+
+**Markup and styles**
+
+- A selected table row is `tr[data-selected]`; `tr[aria-selected]` is no longer
+  styled.
+- Link has no `subtle` variant; use `neutral`. A step is `complete` or `current`
+  in the stylesheet; `completed` and `active` no longer match.
+- The month of the Vue Calendar is a heading, as in the other adapters.
+
+### Added to existing components
+
+- **Every field** marks itself after a failed submission: `aria-invalid="true"`
+  until the value is valid or the form is reset, in every adapter. In HTML,
+  `enhance()` does this for plain fields too. Core exports
+  `observeFailedSubmission`.
+- **NumberField** shows two step buttons with `incrementLabel` and
+  `decrementLabel`. They call the native `stepUp()` and `stepDown()`, start an
+  empty field from `min` or 0 and keep focus at a limit. HTML pages use
+  `createNumberField` or `data-hw="number-field"`.
+- **PinInput** reports a complete code once: `onComplete` in React and vanilla,
+  `complete` in Vue, `(completed)` in Angular.
+- **FileUploadList** shows the `size` of a file and a link to it (`href`), and a
+  failed file can be tried again (`onRetry`, `@retry`, `(retried)`). Focus moves
+  to the next remove button when a file is removed, also after a server has
+  answered, and a changed status is announced once with the name of its file.
+- **Vanilla file input**: `createFileUpload` reports a plain file input the way
+  FileDropzone does.
+- **Popover and Menu** take the application's own trigger element in Vue
+  (`#trigger`) and Angular (`button[hwPopoverTrigger]`, `button[hwMenuTrigger]`),
+  and `align="start"` or `"end"`. An open panel stays inside the viewport from
+  320px, in both directions.
+- **Dialog and Drawer**: `autoFocus` on a control inside a React dialog works, and
+  React takes `initialFocus`, a ref to the element that receives focus at every
+  opening. In Angular a control with `autofocus` that is created together with the
+  opening takes the focus too. `description` exists in Angular as well.
+- **DatePicker**: `calendarSwitchable` hides the calendar switch, whose three
+  texts are then not required. Vue gains `defaultCalendar`.
+- **Heading levels**: every component that prints a heading takes `headingLevel`,
+  1 to 6, with the level of 0.3.0 as the default. A heading inside a component
+  stands one level below its title. It looks the same at every level.
+- **`itemTemplate` in Angular** displays each item of DescriptionList, Timeline
+  and NotificationList with a template of the application.
+- **PortalFooter regions**: the support and partner regions are the slots
+  `support` and `partners` in Vue, and content marked `hwFooterSupport` and
+  `hwFooterPartners` in Angular.
+- **Vanilla**: Calendar reports the shown month (`onMonthChange`) and a chosen day
+  (`detail.select`), and SearchField a submitted query (`detail.search`). Every
+  controller has exported `<Name>Controller` and `<Name>Options` types.
+
 ### Changes and fixes
 
 - A form no longer submits a date that the Calendar rejects. The hidden input
@@ -57,6 +200,18 @@ application supplies every text.
   where it is in every adapter; vanilla, Vue and Angular used to wrap to the
   other end. Core `getNextEnabledIndex` takes `wrap` as its sixth argument
   (default `true`, unchanged).
+- The size of every part of a component includes its padding and border, also on a
+  page without `reset.css`. An open Popover was wider than a 320px viewport there.
+- An open Popover in a line of text no longer makes a narrow page scroll sideways.
+  Browsers counted the place where the panel stood before it moved into view.
+- A click on the trigger of a Popover or a Menu focuses it. Safari does not focus a
+  clicked button, so Escape did not close the Popover there.
+- Rating keeps an `aria-invalid` that the application sets in React and Vue, and
+  its `aria-describedby` in React. NumberField in Vue no longer rewrites `1.0` to
+  `1` while the reader types.
+- Core `prepareRemovalFocus`: the returned function can be called after every
+  render and acts when the item has gone, so an application may remove an item
+  after its server has answered.
 - The registration link of SiteVerification uses `--hw-color-link`, which
   meets 4.5:1 on the muted surface in every theme; it measured 4.32:1 in the
   light DGA theme.
