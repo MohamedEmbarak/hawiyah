@@ -1,0 +1,33 @@
+<!-- Checked by public-types.test.ts with vue-tsc and strict templates. No test renders it. -->
+<script setup lang="ts">
+import { ref } from 'vue';
+import { Accordion, Calendar, CheckboxGroup, Combobox, Dialog, Drawer, FileDropzone, FileUpload, MultiSelect, NavigationDrawer, Popover, RangeSlider, ResultsView, TagInput, TextField, ToggleGroup, TreeView } from '@hawiyah/vue';
+
+const given: readonly string[] = ['a'], options = [{ value: 'a', label: 'A' }], text = (value: unknown) => String(value);
+const values = ref<string[]>([]), value = ref('a'), either = ref<string | string[]>([]), several = ref(false), files = ref<File[]>([]), pair = ref<[number, number]>([0, 1]);
+
+const field = ref<InstanceType<typeof TextField>>(), city = ref<InstanceType<typeof Combobox>>(), month = ref<InstanceType<typeof Calendar>>(), results = ref<InstanceType<typeof ResultsView>>();
+const dialog = ref<InstanceType<typeof Dialog>>(), drawer = ref<InstanceType<typeof Drawer>>(), menu = ref<InstanceType<typeof NavigationDrawer>>(), note = ref<InstanceType<typeof Popover>>();
+function use(event: Event, trigger: HTMLElement) {
+  field.value?.focus(); field.value?.element?.setSelectionRange(0, 1); city.value?.show(); city.value?.close(); month.value?.focus(); results.value?.focus({ preventScroll: true });
+  dialog.value?.show(trigger); dialog.value?.show(event); dialog.value?.close(); dialog.value?.element?.showModal(); drawer.value?.show(); drawer.value?.close(); menu.value?.show(); menu.value?.close(); note.value?.show(); note.value?.close();
+}
+defineExpose({ use });
+</script>
+
+<template>
+  <TreeView label="Sections" :items="[]" :get-expand-label="text" :get-collapse-label="text" :expanded="given" @update:expanded="values = $event" />
+  <TreeView v-model:expanded="values" label="Sections" :items="[]" :get-expand-label="text" :get-collapse-label="text" />
+  <Accordion :items="[]" :expanded="given" @update:expanded="values = $event" />
+  <MultiSelect label="Sites" search-label="Filter" empty-message="None" :get-results-message="text" :options="options" :model-value="given" @update:model-value="values = $event" />
+  <MultiSelect v-model="values" label="Sites" search-label="Filter" empty-message="None" :get-results-message="text" :options="options" />
+  <TagInput label="Tags" :get-remove-label="text" :model-value="given" @update:model-value="values = $event" />
+  <CheckboxGroup label="Sites" :options="options" :model-value="given" @update:model-value="values = $event" />
+  <ToggleGroup label="Days" multiple :options="options" :model-value="given" @update:model-value="values = $event" />
+  <ToggleGroup v-model="values" label="Days" multiple :options="options" />
+  <ToggleGroup v-model="value" label="Day" :options="options" />
+  <ToggleGroup v-model="either" label="Days" :multiple="several" :options="options" />
+  <RangeSlider label="Fee" lower-label="From" upper-label="To" :model-value="[0, 1] as const" @update:model-value="pair = $event" />
+  <FileUpload label="Files" @update:files="files = $event" />
+  <FileDropzone label="Files" drop-label="Drop" @update:files="files = $event" @reject="files = $event" />
+</template>

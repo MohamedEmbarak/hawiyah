@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createFileUploadAnnouncer, type FileUploadStatus } from '../src/index.js';
+import { createFileUploadAnnouncer, type FileUploadStatus } from '../src/internal.js';
 
 const file = (id: string, status: FileUploadStatus['status'], text = status as string, name = `${id}.pdf`): FileUploadStatus => ({ id, name, status, text });
 const ids = (files: readonly FileUploadStatus[]) => files.map(item => `${item.id}:${item.text}`);

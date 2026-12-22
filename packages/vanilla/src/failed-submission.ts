@@ -1,4 +1,4 @@
-import { observeFailedSubmission } from '@hawiyah/core';
+import { observeFailedSubmission } from '@hawiyah/core/internal';
 
 const marks = new WeakMap<Element, { references: number; refresh(): void; release(): void }>();
 

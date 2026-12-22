@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { AfterViewChecked, Component, EventEmitter, Input, Output, TemplateRef, signal } from '@angular/core';
-import { checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus, type SummaryListAction, type SummaryListActionEvent, type SummaryListItem } from '@hawiyah/core';
+import type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
+import { checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core/internal';
 import { forwardedAriaHost } from './host-attributes';
 import { injectId } from './ids';
 import { HwObservedEmitter } from './platform';

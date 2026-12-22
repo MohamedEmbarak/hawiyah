@@ -1,5 +1,7 @@
+'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { formatIdentifier, getIdentifierInputMode, getIdentifierViolation, hasText, normalizeIdentifier, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core';
+import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@hawiyah/core';
+import { getIdentifierInputMode, hasText, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
 import type { IdentifierFormat } from '@hawiyah/core';
 import type { TextFieldProps } from './forms.js';
 import { useFormReset } from './expanded-shared.js';

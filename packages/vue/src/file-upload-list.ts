@@ -1,5 +1,6 @@
 import { defineComponent, h, mergeProps, onUpdated, ref, shallowRef, watchPostEffect, type PropType } from 'vue';
-import { createFileUploadAnnouncer, fileUploadProgress, prepareRemovalFocus, type FileUploadItem, type FileUploadStatus } from '@hawiyah/core';
+import { fileUploadProgress, prepareRemovalFocus, type FileUploadItem } from '@hawiyah/core';
+import { createFileUploadAnnouncer, type FileUploadStatus } from '@hawiyah/core/internal';
 import { Button } from './forms.js';
 import { listener, listens, needText, optionalText, rootLabel, textOf } from './shared.js';
 

@@ -1,6 +1,7 @@
+'use client';
 import { useId, useImperativeHandle, useRef } from 'react';
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react';
-import { confirmationIcons, hasText } from '@hawiyah/core';
+import { confirmationIcons, hasText } from '@hawiyah/core/internal';
 import type { ConfirmationTone } from '@hawiyah/core';
 import { CopyButton } from './copy-button.js';
 import { cx, text } from './shared.js';

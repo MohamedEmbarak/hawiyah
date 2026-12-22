@@ -1,5 +1,7 @@
+'use client';
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
-import { bindFragmentLink, getFragmentHref, hasText, normalizeHeadingLevel, observeFailedSubmission, observeFieldValue, requireText, sameValue, type FailedSubmissionObserver, type FieldValueElement, type FieldValueObserver, type FragmentLinkOptions, type HeadingLevel } from '@hawiyah/core';
+import { observeFieldValue, sameValue, type FieldValueElement, type FieldValueObserver, type HeadingLevel } from '@hawiyah/core';
+import { bindFragmentLink, getFragmentHref, hasText, normalizeHeadingLevel, observeFailedSubmission, requireText, type FailedSubmissionObserver, type FragmentLinkOptions } from '@hawiyah/core/internal';
 import type { ComponentPropsWithRef, Dispatch, HTMLAttributes, ReactNode, Ref, RefObject, SetStateAction } from 'react';
 
 export const cx = (...classes: (string | undefined | false)[]) => classes.filter(Boolean).join(' ');
@@ -110,9 +112,9 @@ export function descriptionIds(...values: (string | undefined)[]): string | unde
 export interface FieldProps extends ComponentPropsWithRef<'div'>, FieldDecoration {
   controlId?: string;
   required?: boolean;
-  /** @internal Set by a component for a message it produced itself; the application's `error` has no role. */
-  errorRole?: 'alert';
 }
+/** The field of a component that reports a message of its own: that message is an alert, the application's `error` has no role. */
+export interface ReportingFieldProps extends FieldProps { errorRole?: 'alert' }
 /** The one required marker, last child of label.hw-label or legend.hw-label. */
 export const requiredMarker = <span className="hw-required-marker" aria-hidden="true"> *</span>;
 /** A label and description provider for a single Hawiyah form control. */
@@ -120,11 +122,12 @@ export function Field(props: FieldProps) {
   return <FieldLayout {...props} />;
 }
 /** A decorated native control can add its own helpers inside a surrounding Field. */
-export function ControlField(props: FieldProps) {
+export function ControlField(props: ReportingFieldProps) {
   const parent = useContext(FieldContext);
   return <FieldLayout {...props} parent={parent} />;
 }
-function FieldLayout({ label, hint, error, errorRole, controlId, required, children, className, parent, ...props }: FieldProps & {parent?: FieldContextValue}) {
+/** The markup of a field, for the components of the package. An application writes Field. */
+export function FieldLayout({ label, hint, error, errorRole, controlId, required, children, className, parent, ...props }: ReportingFieldProps & {parent?: FieldContextValue}) {
   const generatedId = useId();
   const id = controlId ?? parent?.id ?? `hw-field-${generatedId}`;
   const decorationId = parent ? `hw-field-${generatedId}` : id;

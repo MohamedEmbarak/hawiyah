@@ -1,3 +1,4 @@
+'use client';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import type { HeadingLevel } from '@hawiyah/core';
 import { cx, headingTag, text } from './shared.js';

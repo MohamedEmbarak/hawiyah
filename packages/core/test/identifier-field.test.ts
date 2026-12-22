@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatIdentifier, getIdentifierInputMode, getIdentifierViolation, identifierFormats, normalizeIdentifier, type IdentifierFormat, type IdentifierFormatRule } from '../src/index.js';
+import { formatIdentifier, getIdentifierViolation, identifierFormats, normalizeIdentifier, type IdentifierFormat, type IdentifierFormatRule } from '../src/index.js';
+import { getIdentifierInputMode } from '../src/internal.js';
 
 const reference: IdentifierFormatRule = { length: 10, prefix: ['1', '2'], characters: 'digits' };
 const permit: IdentifierFormatRule = { length: { min: 5, max: 8 }, prefix: ['EV'], characters: 'digits', groups: [2, 3, 3] };

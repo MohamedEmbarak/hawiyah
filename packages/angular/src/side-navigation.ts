@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { afterNextRender, booleanAttribute, Component, ElementRef, inject, Injector, Input } from '@angular/core';
-import { getNavigationCurrentId, getNavigationGroupEntries, getNavigationItemKind, isNavigationGroupOpen, revealNavigationCurrent } from '@hawiyah/core';
+import { getNavigationGroupEntries } from '@hawiyah/core';
+import { getNavigationCurrentId, getNavigationItemKind, isNavigationGroupOpen, revealNavigationCurrent } from '@hawiyah/core/internal';
 import type { HwNavigationDrawerItem } from './navigation-drawer';
 import { navigationListTemplate } from './navigation-list';
 import { HwTexts } from './text';

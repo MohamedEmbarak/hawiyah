@@ -1,6 +1,7 @@
 import { booleanAttribute, Component, forwardRef, Input, type AfterViewChecked, type OnChanges, type SimpleChanges } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
-import { DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, isDisabled, normalizeDateFieldText, parseDateFields, rewriteInputText, splitDateMessage, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE, type CalendarSystem, type DateFieldPart, type DateFieldParts, type DateFieldsDraft, type DateFieldsState, type DateFieldsStateOptions, type DateFieldsViolation } from '@hawiyah/core';
+import { parseDateFields, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE, type CalendarSystem, type DateFieldPart, type DateFieldParts, type DateFieldsViolation } from '@hawiyah/core';
+import { DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, isDisabled, normalizeDateFieldText, rewriteInputText, splitDateMessage, type DateFieldsDraft, type DateFieldsState, type DateFieldsStateOptions } from '@hawiyah/core/internal';
 import { HwExpandedValueControl } from './advanced-controls';
 import { setConstraintValidity } from './platform';
 import { HwTexts } from './text';
@@ -67,9 +68,9 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
       : violation === 'invalid' ? this.texts.need('invalidMessage', this.invalidMessage) : violation === 'unsupported' ? this.texts.need('unsupportedMessage', this.unsupportedMessage, "calendar is 'islamic-umalqura'") : null) ?? '';
   }
   protected get messageParts() { return splitDateMessage(this.message); }
-  override get shownError(): string { return this.error || (this.reported ? this.message : ''); }
+  protected override get shownError(): string { return this.error || (this.reported ? this.message : ''); }
   /** An error of the application names no input, so the group carries it; a violation is marked on the input to correct. */
-  override get invalid(): true | null { return this.error || this.ariaInvalid || this.field?.invalid ? true : null; }
+  protected override get invalid(): true | null { return this.error || this.ariaInvalid || this.field?.invalid ? true : null; }
   protected partLabel(part: DateFieldPart): string | null { return this.texts.need(`${part}Label`, part === 'day' ? this.dayLabel : part === 'month' ? this.monthLabel : this.yearLabel); }
   protected partAutocomplete(part: DateFieldPart): string | null { return getDateFieldAutocomplete(this.autocomplete, part, this.calendar) ?? null; }
   private input(part: DateFieldPart): HTMLInputElement | undefined { return this.hostElement.querySelector<HTMLInputElement>(`[data-part="${part}"] input`) ?? undefined; }

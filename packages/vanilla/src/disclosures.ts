@@ -1,4 +1,4 @@
-import { createCleanup, createTypeahead, keepPanelInView, requireText, getNextEnabledIndex, isDisabled, isTypeaheadKey, restoreFocus, prepareToastDismissFocus } from '@hawiyah/core';
+import { createCleanup, createTypeahead, keepPanelInView, requireText, getNextEnabledIndex, isDisabled, isTypeaheadKey, restoreFocus, prepareToastDismissFocus } from '@hawiyah/core/internal';
 import { createDialog, type DialogController, type DialogOptions } from './dialog.js';
 import { emit, ensureId, eventElement, named, remember, required, templated, text, writeText } from './dom.js';
 

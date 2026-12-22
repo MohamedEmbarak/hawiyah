@@ -1,6 +1,7 @@
+'use client';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, SubmitEvent } from 'react';
-import { closeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core';
+import { closeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
 import type { AppliedFilterItem } from '@hawiyah/core';
 import { Chip } from './expanded-content.js';
 import { Button } from './forms.js';

@@ -1,4 +1,4 @@
-import { createCleanup, isDisabled, restoreFocusAfterClose } from '@hawiyah/core';
+import { createCleanup, isDisabled, restoreFocusAfterClose } from '@hawiyah/core/internal';
 import { emit, eventElement } from './dom.js';
 
 export interface DialogOptions {

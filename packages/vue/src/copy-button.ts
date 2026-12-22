@@ -1,6 +1,6 @@
 import { defineComponent, h, mergeProps, onBeforeUnmount, ref } from 'vue';
 import type { PropType } from 'vue';
-import { copyFeedbackIcons, createCopyFeedback } from '@hawiyah/core';
+import { copyFeedbackIcons, createCopyFeedback } from '@hawiyah/core/internal';
 import type { CopyFeedbackState, CopyResult } from '@hawiyah/core';
 import { needText } from './shared.js';
 

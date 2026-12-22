@@ -1,5 +1,6 @@
 import {Component,Input,Output,EventEmitter} from '@angular/core';
-import {normalizeHeadingLevel,type HeadingLevel} from '@hawiyah/core';
+import type {HeadingLevel} from '@hawiyah/core';
+import {normalizeHeadingLevel} from '@hawiyah/core/internal';
 import {headingTemplate} from './heading-template';
 import {HwTexts} from './text';
 
@@ -33,5 +34,5 @@ export class HwSiteVerificationComponent {
   protected get titleLevel(){return normalizeHeadingLevel(this.headingLevel,2);}
   protected readonly texts=new HwTexts('hw-site-verification');
   @Input() open=false; @Output() readonly openChange=new EventEmitter<boolean>();
-  toggled(event:Event){const next=(event.currentTarget as HTMLDetailsElement).open;if(next!==this.open){this.open=next;this.openChange.emit(next);}}
+  protected toggled(event:Event){const next=(event.currentTarget as HTMLDetailsElement).open;if(next!==this.open){this.open=next;this.openChange.emit(next);}}
 }

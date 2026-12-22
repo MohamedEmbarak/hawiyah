@@ -1,6 +1,7 @@
 import { computed, defineComponent, h, mergeProps, nextTick, onUpdated, ref, watch, watchEffect } from 'vue';
 import type { PropType } from 'vue';
-import { formatIdentifier, getIdentifierInputMode, getIdentifierViolation, normalizeIdentifier, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core';
+import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@hawiyah/core';
+import { getIdentifierInputMode, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
 import type { IdentifierFormat } from '@hawiyah/core';
 import { decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFormReset, useValue } from './shared.js';
 

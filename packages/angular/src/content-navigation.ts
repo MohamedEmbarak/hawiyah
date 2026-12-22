@@ -1,6 +1,6 @@
 import {booleanAttribute, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, Output, ViewChild, inject} from '@angular/core';
 import {NgTemplateOutlet} from '@angular/common';
-import {normalizeHeadingLevel, observeContentNavigation} from '@hawiyah/core';
+import {normalizeHeadingLevel, observeContentNavigation} from '@hawiyah/core/internal';
 import type {ContentNavigationItem, HeadingLevel} from '@hawiyah/core';
 import {headingTemplate} from './heading-template';
 import {injectIsBrowser} from './platform';
@@ -33,11 +33,11 @@ export class HwContentNavigationComponent extends HwNamedRoot {
   @Input() scrollRoot: HTMLElement | null = null;
   @Input() offset = 80;
   @Output() readonly currentChange = new EventEmitter<string>();
-  @ViewChild('navigation') navigation?: ElementRef<HTMLElement>;
+  @ViewChild('navigation') private navigation?: ElementRef<HTMLElement>;
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly browser = injectIsBrowser();
   private observer?: ReturnType<typeof observeContentNavigation>;
-  current = '';
+  protected current = '';
   protected keyboard = false;
   protected readonly texts = new HwTexts('hw-content-navigation');
   /** The links keep the bare "#id" a server can know; in the browser core keeps each one resolving to the
@@ -47,7 +47,7 @@ export class HwContentNavigationComponent extends HwNamedRoot {
     const component = this;
     bindAngularFragmentLinks('a.hw-content-nav-link', () => ({navigate: id => component.observer?.navigate(id, {focus: component.keyboard}) ?? false, get updateHash() {return component.updateHash;}}));
   }
-  fragment(id: string): string {return `#${encodeURIComponent(id)}`;}
+  protected fragment(id: string): string {return `#${encodeURIComponent(id)}`;}
   /** Remembers whether the activation came from the keyboard, which moves focus to the section. It returns nothing:
    * Angular cancels an event whose template listener returns false, and a cancelled click is never handed on. */
   protected noteActivation(event: MouseEvent): void {this.keyboard = event.detail === 0;}

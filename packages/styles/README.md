@@ -23,11 +23,14 @@ directory as it is (for example, copy `dist/styles.css` together with
 <link rel="stylesheet" href="/vendor/hawiyah/reset.css">
 ```
 
-`reset.css` remains a separate, opt-in file. The individual source files
-(`components.css`, `extended.css`, `icons.css` and the others) still ship beside
-the entry as `@hawiyah/styles/<file>.css` for existing references; they do not
+`reset.css` and `fonts.css` remain separate, opt-in files. For existing
+references the package also exports ten of the source files of `styles.css`:
+`components.css`, `extended.css`, `icons.css`, `layout.css`, `password-field.css`,
+`stepper.css`, `riyal.css`, `code.css`, `prose.css` and `copy.css`. They do not
 include the tokens, so load `@hawiyah/tokens/tokens.css` first when using one on
-its own. Do not combine them with `styles.css`, which already contains them.
+its own. Do not combine them with `styles.css`, which already contains them. The
+other source files are internal: `@hawiyah/styles` exports the entries above and
+`assets/` only.
 CSS custom properties provide theming without a framework, utility-class
 compiler, or CSS-in-JS runtime.
 

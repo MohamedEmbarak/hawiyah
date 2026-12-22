@@ -1,5 +1,6 @@
 import { afterEveryRender, booleanAttribute, Component, ElementRef, inject, Input, type DoCheck } from '@angular/core';
-import { cancelMissingErrorLink, focusErrorTarget, getErrorSummaryEntries, getFragmentHref, hasText, type ErrorSummaryItem } from '@hawiyah/core';
+import { focusErrorTarget, type ErrorSummaryItem } from '@hawiyah/core';
+import { cancelMissingErrorLink, getErrorSummaryEntries, getFragmentHref, hasText } from '@hawiyah/core/internal';
 import { bindAngularFragmentLinks } from './fragment-links';
 import { injectHostAttribute } from './host-attributes';
 import { injectId } from './ids';

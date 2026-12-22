@@ -1,4 +1,5 @@
-import { checkLabelInName, createCleanup, prepareSummaryListFocus, warnInDevelopment, type SummaryListAction, type SummaryListActionEvent, type SummaryListItem } from '@hawiyah/core';
+import type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
+import { checkLabelInName, createCleanup, prepareSummaryListFocus, warnInDevelopment } from '@hawiyah/core/internal';
 import { emit, eventElement, named, remember, templated, writeText } from './dom.js';
 
 export interface SummaryListOptions {

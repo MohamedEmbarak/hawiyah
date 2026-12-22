@@ -1,6 +1,7 @@
 import { h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue';
 import type { PropType, VNode } from 'vue';
-import { hasText, observeReadonlyChoice, setCheckboxGroupValidity, type Option, type Orientation } from '@hawiyah/core';
+import type { Option, Orientation } from '@hawiyah/core';
+import { hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
 import { decorationProps, needText, optionalText, requiredMarker, useField, useFormReset } from './shared.js';
 
 /** Props shared by RadioGroup and CheckboxGroup. Native attributes go to the fieldset. */

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getCalendarDateParts, getDateFieldAutocomplete, getDateFieldParts, getDateFieldsState, moveCalendarDate, normalizeDateFieldText, parseDateFields, rewriteInputText, splitDateMessage, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '../src/index.js';
+import { getCalendarDateParts, getDateFieldParts, moveCalendarDate, parseDateFields, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '../src/index.js';
+import { getDateFieldAutocomplete, getDateFieldsState, normalizeDateFieldText, rewriteInputText, splitDateMessage } from '../src/internal.js';
 
 const parts = (day: string, month: string, year: string) => ({ day, month, year });
 const refused = (violation: string, part: string) => ({ value: '', violation, part });

@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
-import { getPortalBranchSummary } from '../src/index.js';
+import { getPortalBranchSummary } from '../src/internal.js';
 
 afterEach(() => { document.body.replaceChildren(); });
 

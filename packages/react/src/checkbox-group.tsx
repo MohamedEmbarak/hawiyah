@@ -1,4 +1,5 @@
-import { toggleOption } from '@hawiyah/core';
+'use client';
+import { toggleOption } from '@hawiyah/core/internal';
 import { text, useControllable } from './shared.js';
 import { ChoiceGroup } from './choice-group.js';
 import type { ChoiceGroupProps } from './choice-group.js';

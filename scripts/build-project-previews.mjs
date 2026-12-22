@@ -6,12 +6,16 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const generated = new URL("../apps/playground/src/generated/", import.meta.url);
 await mkdir(generated, { recursive: true });
 for (const framework of ["react", "vue", "angular"]) {
-  const aliases = Object.fromEntries(
-    ["core", "react", "vue", "angular"].map((name) => [
-      `@hawiyah/${name}`,
-      `${root}packages/${name}/dist/${name === "angular" ? "fesm2022/hawiyah-angular.mjs" : "index.js"}`,
-    ]),
-  );
+  const aliases = {
+    // First, because the alias of @hawiyah/core also takes every path below it.
+    "@hawiyah/core/internal": `${root}packages/core/dist/internal.js`,
+    ...Object.fromEntries(
+      ["core", "react", "vue", "angular"].map((name) => [
+        `@hawiyah/${name}`,
+        `${root}packages/${name}/dist/${name === "angular" ? "fesm2022/hawiyah-angular.mjs" : "index.js"}`,
+      ]),
+    ),
+  };
   const output = await build({
     configFile: false,
     root,

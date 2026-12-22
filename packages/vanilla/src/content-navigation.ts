@@ -1,4 +1,5 @@
-import { bindFragmentLink, createCleanup, getFragmentId, isDisabled, observeContentNavigation, type ContentNavigationItem, type FragmentLink } from '@hawiyah/core';
+import type { ContentNavigationItem } from '@hawiyah/core';
+import { bindFragmentLink, createCleanup, getFragmentId, isDisabled, observeContentNavigation, type FragmentLink } from '@hawiyah/core/internal';
 import { emit, eventElement, nameRoot, remember, text } from './dom.js';
 
 export interface ContentNavigationOptions {

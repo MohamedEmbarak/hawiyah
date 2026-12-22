@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { closeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '../src/index.js';
+import { closeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '../src/internal.js';
 
 const chip = (id: string) => `<li data-id="${id}"><span class="hw-chip">${id}<button type="button" id="remove-${id}">x</button></span></li>`;
 const list = (...ids: string[]) => `<div class="hw-applied-filters"><ul>${ids.map(chip).join('')}</ul></div>`;

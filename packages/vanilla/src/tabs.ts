@@ -1,4 +1,5 @@
-import { createCleanup, getDirection, getNextEnabledIndex, isDisabled, observeTabOverflow } from '@hawiyah/core';
+import { getDirection } from '@hawiyah/core';
+import { createCleanup, getNextEnabledIndex, isDisabled, observeTabOverflow } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, remember, required, text, writeOptional, writeText } from './dom.js';
 
 export interface TabsOptions {

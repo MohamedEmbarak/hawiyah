@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
-import { getStepProgress, getStepProgressState } from '@hawiyah/core';
+import { getStepProgress } from '@hawiyah/core';
+import { getStepProgressState } from '@hawiyah/core/internal';
 
 it('[sp-percentage] includes the current step, is clamped to 0..100 and is 0 without steps', () => {
   expect([getStepProgress(0, 4), getStepProgress(1, 4), getStepProgress(3, 4)]).toEqual([25, 50, 100]);

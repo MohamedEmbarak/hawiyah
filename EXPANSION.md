@@ -160,26 +160,30 @@ Gregorian date strings. Weeks contain seven days. weekStartsOn defaults Sunday 0
 `isDateInRange(value,min?,max?)` validates actual dates and bounds.
 Use pinned @internationalized/date for date-only arithmetic with Hawiyah’s published-reference Umm al-Qura provider. Month starts come from the versioned HijriDate table, never hand-written astronomical approximations or implicit runtime fallback. See docs/date-calendars.md for provenance and limits.
 `normalizeDigits(value)` converts Arabic-Indic and Eastern Arabic digits.
-`clampRange([lower,upper],min,max,changed:'lower'|'upper')` returns numeric pair.
 `sortRows(rows,key,direction:'ascending'|'descending',locale)` immutable stable sort;
 `locale` (`string | string[]`) is required and has no default. `formatNumber(value,
 {locale,...})` and `formatDate(value,{locale,...})` likewise require `locale`; a
 missing locale is a type error and throws a TypeError at run time.
+`copyText(text): Promise<'copied'|'denied'|'unavailable'|'failed'|'empty'>` writes
+to the clipboard inside the call only.
+`bindLinkNavigation(root,{navigate,base?})` returns `{destroy()}`: one delegated
+click listener that hands plain same-origin link activations to the application's
+router. `NavigationItem = {id,label,href?,icon?,current?,disabled?,expanded?,
+children?}`; `getNavigationGroupEntries(item)` is pure.
+
+For the adapters only, from `@hawiyah/core/internal`:
+`clampRange([lower,upper],min,max,changed:'lower'|'upper')` returns numeric pair.
 `requireText(component,name,value,when?)` and `hasText(value)` report missing
 application text in development; `formatTextTemplate(template,values)` fills
 `{name}` placeholders in application templates. `getFragmentHref(id,documentUrl?,
 baseUrl?)`, `getFragmentId(href)` and `bindFragmentLink(link,options?)` keep
 packaged in-page links on the current document under `<base href>`.
-`copyText(text): Promise<'copied'|'denied'|'unavailable'|'failed'|'empty'>` writes
-to the clipboard inside the call only. `createCopyFeedback({getText,getDuration?,
+`createCopyFeedback({getText,getDuration?,
 onStateChange,onResult?,write?})` returns `{state,status,copy(),reset(),destroy()}`
 with state `idle|copied|failed`; `copyFeedbackIcons` names the icon per state.
-`bindLinkNavigation(root,{navigate,base?})` returns `{destroy()}`: one delegated
-click listener that hands plain same-origin link activations to the application's
-router; `isLinkNavigationHandled(event)` tells a component that such a click went
-ahead. `NavigationItem = {id,label,href?,icon?,current?,disabled?,expanded?,
-children?}`; `getNavigationItemKind(item)` returns `disabled|group|link|text`,
-`getNavigationGroupEntries(item)`, `isNavigationGroupOpen(item)` and
+`isLinkNavigationHandled(event)` tells a component that a click went ahead to the
+router. `getNavigationItemKind(item)` returns `disabled|group|link|text`,
+`isNavigationGroupOpen(item)` and
 `getNavigationCurrentId(items)` are pure, and `revealNavigationCurrent(nav)`
 scrolls the current link into view inside the navigation's own scroll box.
 `observeContentNavigation` keeps the target of `navigate()` current while the

@@ -1,6 +1,7 @@
 import { booleanAttribute, AfterContentChecked, AfterViewInit, ChangeDetectorRef, Component, Directive, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, PLATFORM_ID, ViewChild, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { normalizeHeadingLevel, restoreFocusAfterClose, type HeadingLevel } from '@hawiyah/core';
+import type { HeadingLevel } from '@hawiyah/core';
+import { normalizeHeadingLevel, restoreFocusAfterClose } from '@hawiyah/core/internal';
 import { injectId } from './ids';
 import { HwTexts } from './text';
 import { dialogTemplate } from './dialog-template';
@@ -31,7 +32,7 @@ export class HwDialogComponent implements AfterContentChecked, AfterViewInit, On
   @Output() readonly cancelled = new EventEmitter<void>();
   /** The dialog closed; carries the `returnValue` of the native dialog. */
   @Output() readonly closed = new EventEmitter<string>();
-  @ViewChild('dialog') dialog?: ElementRef<HTMLDialogElement>;
+  /** @internal Read by hw-date-picker. */ @ViewChild('dialog') dialog?: ElementRef<HTMLDialogElement>;
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly changeDetector = inject(ChangeDetectorRef);
   private trigger: HTMLElement | null = null;
@@ -59,16 +60,16 @@ export class HwDialogComponent implements AfterContentChecked, AfterViewInit, On
   close(value = ''): void { this.resetBackdrop(); if (this.browser) this.dialog?.nativeElement.close(value); else this.open = false; }
   protected nativeClosed(): void { this.resetBackdrop(); this.open = false; this.openChange.emit(false); this.closed.emit(this.dialog?.nativeElement.returnValue ?? ''); this.returnFocus(); this.changeDetector.markForCheck(); }
   private returnFocus(): void { if (this.dialog) restoreFocusAfterClose(this.dialog.nativeElement, this.trigger, this.previous); this.trigger = this.previous = null; }
-  resetBackdrop(): void { this.backdropStarted = false; }
-  cancelledBackdrop(): void { this.resetBackdrop(); this.cancelled.emit(); }
-  backdropStart(event: PointerEvent): void {
+  protected resetBackdrop(): void { this.backdropStarted = false; }
+  protected cancelledBackdrop(): void { this.resetBackdrop(); this.cancelled.emit(); }
+  protected backdropStart(event: PointerEvent): void {
     this.resetBackdrop();
     const dialog = this.dialog?.nativeElement;
     if (!dialog || event.defaultPrevented || event.button !== 0 || event.target !== dialog) return;
     const bounds = dialog.getBoundingClientRect();
     this.backdropStarted = event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom;
   }
-  backdrop(event: MouseEvent): void {
+  protected backdrop(event: MouseEvent): void {
     const started = this.backdropStarted; this.resetBackdrop();
     const dialog = this.dialog?.nativeElement;
     if (!dialog || event.defaultPrevented || !started || !this.closeOnBackdrop || event.target !== dialog) return;
@@ -87,7 +88,7 @@ export class HwTooltipComponent implements OnDestroy {
   @Input({required: true}) content = '';
   /** Id of the tooltip element. Named tooltipId so that no id attribute is left on the wrapper element. */
   @Input() tooltipId = injectId('hw-tooltip');
-  visible = false;
+  protected visible = false;
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private hovered = false;
@@ -101,7 +102,7 @@ export class HwTooltipComponent implements OnDestroy {
     doc.addEventListener('keydown', this.escape);
     doc.addEventListener('pointerdown', this.outside);
   }
-  hide() {
+  private hide() {
     clearTimeout(this.hideTimer);
     if (!this.visible) return;
     this.visible = false;
@@ -110,22 +111,22 @@ export class HwTooltipComponent implements OnDestroy {
     doc.removeEventListener('pointerdown', this.outside);
     this.changeDetector.markForCheck();
   }
-  pointerEntered() { this.hovered = true; this.show(); }
-  pointerLeft() {
+  protected pointerEntered() { this.hovered = true; this.show(); }
+  protected pointerLeft() {
     this.hovered = false;
     if (!this.focused) this.hideTimer = setTimeout(() => this.hide(), 120);
   }
-  focusEntered() { this.focused = true; this.show(); }
-  focusLeft(event: FocusEvent) {
+  protected focusEntered() { this.focused = true; this.show(); }
+  protected focusLeft(event: FocusEvent) {
     if (this.host.nativeElement.contains(event.relatedTarget as Node | null)) return;
     this.focused = false;
     if (!this.hovered) this.hide();
   }
-  readonly escape = (event: KeyboardEvent) => {
+  protected readonly escape = (event: KeyboardEvent) => {
     if (!this.visible || event.key !== 'Escape' || event.defaultPrevented) return;
     event.preventDefault(); event.stopPropagation(); this.hide();
   };
-  readonly outside = (event: Event) => { if (!this.host.nativeElement.contains(event.target as Node)) this.hide(); };
+  private readonly outside = (event: Event) => { if (!this.host.nativeElement.contains(event.target as Node)) this.hide(); };
   ngOnDestroy() { this.hide(); }
 }
 
@@ -135,5 +136,5 @@ export class HwTooltipComponent implements OnDestroy {
 export class HwTooltipTriggerDirective {
   private readonly tooltip = inject(HwTooltipComponent);
   @Input({alias: 'aria-describedby'}) describedBy: string | null = null;
-  get ids(): string { return [...new Set(`${this.describedBy ?? ''} ${this.tooltip.tooltipId}`.trim().split(/\s+/))].join(' '); }
+  protected get ids(): string { return [...new Set(`${this.describedBy ?? ''} ${this.tooltip.tooltipId}`.trim().split(/\s+/))].join(' '); }
 }

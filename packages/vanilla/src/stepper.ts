@@ -1,4 +1,4 @@
-import { requireText } from '@hawiyah/core';
+import { requireText } from '@hawiyah/core/internal';
 import { nameRoot, text } from './dom.js';
 
 export interface StepperOptions {

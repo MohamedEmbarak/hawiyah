@@ -63,13 +63,13 @@ and real link navigation, including modifiers. Adding
 Destroy restores original item-host children, authored attributes and listeners.
 `select()` retains its strict integer/range contract and does not emit on no-ops.
 
-The core helpers `normalizePaginationTotal`, `normalizePaginationPage` and
-`getPaginationItems` keep native props finite and bounded. Totals normalize to
-positive safe integers; pages clamp to the current total. Windows contain
-numbers and inclusive `{start,end}` gap ranges; they never allocate the whole
-result set. Vanilla retains strict positive-safe-integer validation of its
-configured total. Neither adapter fetches results, changes the browser URL nor
-automatically scrolls the host application. Demo actions stay within their example.
+The core helper `getPaginationItems` returns the page window and keeps the props
+finite and bounded. Totals normalize to positive safe integers; pages clamp to
+the current total. Windows contain numbers and inclusive `{start,end}` gap
+ranges; they never allocate the whole result set. Vanilla retains strict
+positive-safe-integer validation of its configured total. Neither adapter fetches
+results, changes the browser URL nor automatically scrolls the host application.
+Demo actions stay within their example.
 
 ## Themes and adaptations
 

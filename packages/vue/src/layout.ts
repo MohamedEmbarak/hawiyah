@@ -2,7 +2,8 @@ import type {WithNativeAttributes} from './native-attributes.js';
 import type {HTMLAttributes} from 'vue';
 import { defineComponent, h, mergeProps, ref, useId } from "vue";
 import type { PropType } from "vue";
-import { getFragmentHref, layoutStyles } from "@hawiyah/core";
+import { layoutStyles } from "@hawiyah/core";
+import { getFragmentHref } from "@hawiyah/core/internal";
 import { headingTag, needText, useFragmentLinks } from "./shared.js";
 import type { HeadingLevel, LayoutProps } from "@hawiyah/core";
 

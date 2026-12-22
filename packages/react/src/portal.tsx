@@ -1,3 +1,4 @@
+'use client';
 import { useId } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { Breadcrumb } from './display.js';

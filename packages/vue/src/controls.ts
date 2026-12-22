@@ -9,8 +9,10 @@ import {
   watchEffect,
 } from "vue";
 import type { PropType, VNode } from "vue";
-import { clampRange, evaluateFileSelection, filterOptions, hasText, isDisabled, isFileDrag, isNumberStepLimit, normalizePinInput, normalizeRatingMax, normalizeRatingValue, prepareRemovalFocus, stepNumberInput } from "@hawiyah/core";
-import type { NumberStepRules, Option } from "@hawiyah/core";
+import { evaluateFileSelection, filterOptions, normalizePinInput, normalizeRatingMax, normalizeRatingValue, prepareRemovalFocus } from "@hawiyah/core";
+import { clampRange, hasText, isDisabled, isFileDrag, isNumberStepLimit, stepNumberInput } from "@hawiyah/core/internal";
+import type { Option } from "@hawiyah/core";
+import type { NumberStepRules } from "@hawiyah/core/internal";
 import { Button, TextField, decorate } from "./forms.js";
 import { appearanceProps, decorationProps, hasContent, joinIds, needText, optionalText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset, useValue, validity } from "./shared.js";
 
@@ -300,7 +302,7 @@ export const RangeSlider = defineComponent({
     upperName: String,
     form: String,
   },
-  emits: { "update:modelValue": (_value: readonly [number, number]) => true },
+  emits: { "update:modelValue": (_value: [number, number]) => true },
   setup(props, { attrs, emit }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
@@ -311,7 +313,7 @@ export const RangeSlider = defineComponent({
     const model = useValue(
       () => props.modelValue,
       target(),
-      (v) => emit("update:modelValue", v),
+      (v) => emit("update:modelValue", [...v]),
     );
     useFormReset(element, () => model.set(target()), () => {
       const lower = element.value, high = upper.value;
@@ -590,7 +592,7 @@ export const TagInput = defineComponent({
     requiredMessage: String,
     getRemoveLabel: { type: Function as PropType<(tag: string) => string>, required: true },
   },
-  emits: { "update:modelValue": (_value: readonly string[]) => true },
+  emits: { "update:modelValue": (_value: string[]) => true },
   setup(props, { attrs, emit, expose }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
@@ -603,7 +605,7 @@ export const TagInput = defineComponent({
     const model = useValue(
       () => props.modelValue,
       props.defaultValue,
-      (v) => emit("update:modelValue", v),
+      (v) => emit("update:modelValue", [...v]),
     );
     useFormReset(element, () => {
       query.value = "";
@@ -716,7 +718,7 @@ export const MultiSelect = defineComponent({
     getSelectedMessage: Function as PropType<(count: number) => string>,
     requiredMessage: String,
   },
-  emits: { "update:modelValue": (_value: readonly string[]) => true },
+  emits: { "update:modelValue": (_value: string[]) => true },
   setup(props, { attrs, emit }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
@@ -730,7 +732,7 @@ export const MultiSelect = defineComponent({
     const model = useValue(
       () => props.modelValue,
       props.defaultValue,
-      (v) => emit("update:modelValue", v),
+      (v) => emit("update:modelValue", [...v]),
     );
     // Keep caller state intact; only known, enabled choices count or submit.
     const selected = computed(() => model.value.value.filter(value => props.options.some(option => option.value === value && !option.disabled)));

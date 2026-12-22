@@ -1,3 +1,4 @@
+'use client';
 import { useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import type { HeadingLevel, SiteVerificationOptions } from '@hawiyah/core';

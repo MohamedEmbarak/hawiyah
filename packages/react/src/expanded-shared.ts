@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useReducer, useRef } from 'react';
 import type { RefObject } from 'react';
 import { observeFormReset } from '@hawiyah/core';

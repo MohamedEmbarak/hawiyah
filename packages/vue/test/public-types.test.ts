@@ -1,0 +1,44 @@
+// @vitest-environment jsdom
+// What an application can type: the members of a template ref, and the lists of the events.
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import ts from 'typescript';
+import { h, render, type Component } from 'vue';
+import { afterEach, expect, it, vi } from 'vitest';
+import * as library from '@hawiyah/vue';
+
+afterEach(() => vi.restoreAllMocks());
+const control = ['element', 'focus'], overlay = ['close', 'show'];
+/** The members each component passes to expose(); a component that is not listed exposes none. */
+const exposed: Record<string, string[]> = {
+  ...Object.fromEntries(['Button', 'Checkbox', 'DateFields', 'DatePicker', 'FileDropzone', 'FileUpload', 'IdentifierField', 'NumberField', 'PasswordField', 'PinInput', 'Radio', 'SearchField', 'Select', 'Slider', 'Switch', 'TagInput', 'TextField', 'Textarea'].map(name => [name, control])),
+  ...Object.fromEntries(['Calendar', 'ConfirmationPanel', 'CopyButton', 'ErrorSummary', 'IconButton', 'ResultsView'].map(name => [name, ['focus']])),
+  Combobox: ['close', 'element', 'focus', 'show'], Dialog: ['close', 'element', 'show'], Drawer: ['close', 'element', 'show'], NavigationDrawer: ['close', 'element', 'show'], Popover: overlay,
+};
+/** A value for each required prop, which is enough for every component to render. */
+const values = new Map<unknown, unknown>([[Array, []], [Function, String], [Number, 1], [Object, {}], [String, 'x']]), named: Record<string, string> = { locale: 'en-GB', format: 'iban' };
+const required = (component: { props?: Record<string, { type?: unknown; required?: boolean }> }) => Object.fromEntries(Object.entries(component.props ?? {}).filter(([, prop]) => prop?.required).map(([name, prop]) => [name, named[name] ?? values.get([prop.type].flat()[0])]));
+
+it('[SURFACE-05] the instance type of a component has every member that the component exposes', () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const found = Object.fromEntries(Object.entries(library).flatMap(([name, component]) => {
+    const node = h(component as Component, required(component as Parameters<typeof required>[0])), container = document.createElement('div'); render(node, container);
+    const members = Object.keys(node.component!.exposed ?? {}).sort(); render(null, container); return members.length ? [[name, members]] : [];
+  }));
+  expect(found).toEqual(exposed);
+  // The compiler reads the same list: a name that is not a member of the instance type is an error.
+  const file = resolve('packages/vue/test/exposed.generated.ts').replaceAll('\\', '/');
+  const source = `import type * as library from '@hawiyah/vue';\n${Object.entries(found).map(([name, members]) => `export type ${name} = Pick<InstanceType<typeof library.${name}>, ${(members as string[]).map(member => `'${member}'`).join(' | ')}>;`).join('\n')}\n`;
+  const options: ts.CompilerOptions = { strict: true, noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], types: [], skipLibCheck: true };
+  const host = ts.createCompilerHost(options), { fileExists, readFile, getSourceFile } = host;
+  host.fileExists = name => name === file || fileExists(name); host.readFile = name => name === file ? source : readFile(name);
+  host.getSourceFile = (name, ...rest) => name === file ? ts.createSourceFile(name, source, ts.ScriptTarget.ES2022, true) : getSourceFile(name, ...rest);
+  expect(ts.getPreEmitDiagnostics(ts.createProgram([file], options, host)).map(diagnostic => ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ').slice(0, 200))).toEqual([]);
+}, 120_000);
+
+it('[SURFACE-06] a strict template takes a list event into a list the application may change, and a template ref calls the exposed methods', () => {
+  const cli = createRequire(import.meta.url).resolve('vue-tsc/bin/vue-tsc.js');
+  let report = ''; try { execFileSync(process.execPath, [cli, '--noEmit', '--pretty', 'false', '-p', resolve('packages/vue/test/fixtures/public-types/tsconfig.json')], { encoding: 'utf8' }); } catch (error) { report = String((error as { stdout?: string }).stdout ?? error); }
+  expect(report).toBe('');
+}, 120_000);

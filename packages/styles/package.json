@@ -18,7 +18,16 @@
     "./styles.css": "./dist/styles.css",
     "./reset.css": "./dist/reset.css",
     "./fonts.css": "./dist/fonts.css",
-    "./*.css": "./dist/*.css",
+    "./components.css": "./dist/components.css",
+    "./extended.css": "./dist/extended.css",
+    "./icons.css": "./dist/icons.css",
+    "./layout.css": "./dist/layout.css",
+    "./password-field.css": "./dist/password-field.css",
+    "./stepper.css": "./dist/stepper.css",
+    "./riyal.css": "./dist/riyal.css",
+    "./code.css": "./dist/code.css",
+    "./prose.css": "./dist/prose.css",
+    "./copy.css": "./dist/copy.css",
     "./assets/*": "./dist/assets/*"
   },
   "dependencies": {

@@ -1,5 +1,6 @@
 import { afterEveryRender, DestroyRef, ElementRef, inject } from '@angular/core';
-import { observeReadonlyChoice, observeFieldValue, type FieldValueElement, type FieldValueObserver } from '@hawiyah/core';
+import { observeFieldValue, type FieldValueElement, type FieldValueObserver } from '@hawiyah/core';
+import { observeReadonlyChoice } from '@hawiyah/core/internal';
 
 /** Share value-presence tracking with projected native inputs; Angular owns rendering. */
 export function observeAngularFieldPresence(): void {

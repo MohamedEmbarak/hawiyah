@@ -1,4 +1,4 @@
-import { createCleanup, revealNavigationCurrent } from '@hawiyah/core';
+import { createCleanup, revealNavigationCurrent } from '@hawiyah/core/internal';
 import { nameRoot, remember, text } from './dom.js';
 import { followCurrentGroups, guardDisabledRows } from './navigation-drawer.js';
 

@@ -1,7 +1,10 @@
+'use client';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef } from 'react';
-import { DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, parseDateFields, rewriteInputText, splitDateMessage } from '@hawiyah/core';
-import type { CalendarSystem, DateFieldPart, DateFieldsDraft, DateFieldsViolation } from '@hawiyah/core';
+import { parseDateFields } from '@hawiyah/core';
+import { DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, rewriteInputText, splitDateMessage } from '@hawiyah/core/internal';
+import type { CalendarSystem, DateFieldPart, DateFieldsViolation } from '@hawiyah/core';
+import type { DateFieldsDraft } from '@hawiyah/core/internal';
 import { useFormReset } from './expanded-shared.js';
 import { cx, descriptionIds, requiredMarker, text, useControllable, useFieldControl, useFieldId, useFieldValueRef } from './shared.js';
 import type { FieldDecoration, FieldName } from './shared.js';

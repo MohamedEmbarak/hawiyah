@@ -1,4 +1,5 @@
-import { createCleanup, getPaginationItems, isDisabled, requireText } from '@hawiyah/core';
+import { getPaginationItems } from '@hawiyah/core';
+import { createCleanup, isDisabled, requireText } from '@hawiyah/core/internal';
 import { emit, eventElement, nameRoot, remember, templated, text, writeContent, writeText } from './dom.js';
 
 export interface PaginationOptions {

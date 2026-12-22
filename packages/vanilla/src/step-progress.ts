@@ -1,4 +1,5 @@
-import { createCleanup, getStepProgressState, requireText, type StepProgressItem } from '@hawiyah/core';
+import type { StepProgressItem } from '@hawiyah/core';
+import { createCleanup, getStepProgressState, requireText } from '@hawiyah/core/internal';
 import { nameRoot, named, remember, required, templated, text } from './dom.js';
 import { createStepper } from './stepper.js';
 

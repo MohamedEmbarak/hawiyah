@@ -34,35 +34,64 @@ table row carries `data-selected` (present, or `true`) on its `tr`: `aria-select
 belongs to rows of a grid or a treegrid, which a plain table is not. Reset
 must be separately importable; base components do not globally reset applications.
 
+## What is public
+
+An application imports from the entry points of the packages, and a name it can
+import stays for a whole major version. An entry point therefore exports only what
+an application has a documented reason to use. `tests/public-surface.txt` lists the
+entry points and every name they export at run time, and
+`tests/public-surface.test.ts` compares it with the builds, so a change of the surface
+is a changed line in review. [The versioning policy](docs/versioning.md) says when a
+name may go.
+
+- `@hawiyah/core` has two entries. `@hawiyah/core` is public.
+  `@hawiyah/core/internal` is for the adapters of the same version: there is no promise
+  between its versions, and a published adapter depends on the exact version of core.
+  Both export from the same modules, so a state such as the memory of the text
+  warnings exists once. A type that a public prop, event or option uses is public.
+- React, Vue and Angular export components and directives with the types of their
+  props, items and values. Shared base types, base classes, template strings and
+  helper functions stay inside the package. Angular also exports `HW_FIELD`,
+  `HwFieldContext` and `HwIdSource` for controls that the application writes.
+- React: every module with a component or a hook starts with `'use client'`. The entry
+  has no directive, so a React server build can import it.
+- Vue: a template ref has the members that the component passes to `expose()`, and
+  `InstanceType<typeof X>` has their types.
+- Angular: inputs, outputs, the methods the README documents and the members of
+  Angular Forms are public. A member that only a template uses is `protected`, a
+  member that only its class uses is `private`, and a member that another class of
+  the package calls carries `@internal`, which keeps it out of the declarations.
+- A list that a component takes is `readonly`. A list that it reports belongs to the
+  application, which may change it.
+- `@hawiyah/styles` exports `styles.css`, `reset.css`, `fonts.css`, the part files that
+  its README names, and `assets/*`.
+
 ## Core intended exports (coordinate additions)
 
-`Direction = 'ltr' | 'rtl'`, `Option = {value: string; label: string; disabled?: boolean;
-keywords?: readonly string[]}`; keywords are matched by filtering and never displayed.
-`normalizeSearch(value: string): string`, `filterOptions(options, query): Option[]`.
-`getNextEnabledIndex(current, key, items, direction?, orientation?, wrap = true): number` where
-items have optional disabled, key is KeyboardEvent.key, orientation horizontal|vertical;
-with `wrap` false an arrow key at either end returns `current`.
-`getPageEnabledIndex(current, key, items, pageSize)` and `getListboxPageSize(list)`
-(PageUp/PageDown in a list); `getComboboxCommitOption(state, options)` (Enter in a
-combobox).
+Public, from `@hawiyah/core`: `Direction = 'ltr' | 'rtl'`, `Option = {value: string; label:
+string; disabled?: boolean; keywords?: readonly string[]}`; keywords are matched by
+filtering and never displayed. `normalizeSearch(value: string): string`,
+`filterOptions(options, query): Option[]`.
 `formatNumber(value, options)`, `formatDate(value, options)` using Intl with a
 required `options.locale` and explicit calendar/numberingSystem/timeZone;
 `sortRows(rows, key, direction, locale)` with a required locale; never hand-code
-Hijri conversion.
-`requireText`, `hasText`, `formatTextTemplate` report and format application text;
-`getFragmentHref`, `getFragmentId`, `bindFragmentLink` serve in-page links (both below).
-`copyText`, `createCopyFeedback` (CopyButton); `bindLinkNavigation`,
-`isLinkNavigationHandled` (routed links); `getNavigationItemKind`,
-`getNavigationGroupEntries`, `isNavigationGroupOpen`, `getNavigationCurrentId`,
-`revealNavigationCurrent` (the list NavigationDrawer and SideNavigation share): all below.
-`observeFormReset`, `sameValue` (native form reset); `createTypeahead`,
-`isTypeaheadKey` (Menu and TreeView); `evaluateFileSelection`, `matchesFileAccept`,
-`isFileDrag` (FileDropzone); `fileUploadProgress`, `createFileUploadAnnouncer`
-(FileUploadList); `stepNumberInput`, `isNumberStepLimit` (NumberField);
-`observeFailedSubmission` (validation state); `prepareRemovalFocus` (focus after a control removes
-its own item); `getDateViolation` (DatePicker); `normalizePinInput` (PinInput);
-`getPortalBranchSummary` (PortalHeader); `toggleOption` (Feedback); the
-types `FeedbackValue` and `ConsentChoice`. Their behaviour is specified in `packages/core/API.md`.
+Hijri conversion. `copyText`, `bindLinkNavigation` (routed links) and
+`getNavigationGroupEntries` (the list NavigationDrawer and SideNavigation share): all below.
+`observeFormReset`, `sameValue` (native form reset); `observeFieldValue` (a filled native
+field); `evaluateFileSelection`, `matchesFileAccept`, `fileUploadProgress` (files);
+`prepareRemovalFocus` (focus after a control removes its own item);
+`focusErrorTarget` (focus on a field with an error); `getDateViolation`, `parseDateFields`,
+`getIdentifierViolation` and `normalizePinInput` (values that a server checks again); the
+types `FeedbackValue` and `ConsentChoice`. `packages/core/API.md` specifies them.
+
+Internal, from `@hawiyah/core/internal`: what only the adapters call, such as
+`getNextEnabledIndex(current, key, items, direction?, orientation?, wrap = true): number` where
+items have optional disabled, key is KeyboardEvent.key, orientation horizontal|vertical;
+with `wrap` false an arrow key at either end returns `current`.
+`requireText`, `hasText` and `formatTextTemplate` report and format application text;
+`getFragmentHref`, `getFragmentId` and `bindFragmentLink` serve in-page links (both below).
+The last section of `packages/core/API.md` lists them by purpose. A new helper starts here,
+and moves to the public entry when a document tells an application to use it.
 DOM utilities may be invoked by adapters but may not render into framework trees.
 
 ## Text and localisation
@@ -106,7 +135,7 @@ strings.
   the application has bound its handler, and its text is required under that
   condition. An optional status whose text is a function (FileDropzone
   `getSelectedMessage`) is rendered only when the function is supplied.
-- Adapters call `requireText(component, name, value, when?)` from `@hawiyah/core`
+- Adapters call `requireText(component, name, value, when?)` from `@hawiyah/core/internal`
   where a required text would be rendered. It warns once per component and input
   in development and does nothing in production builds; it is safe during server
   rendering. The warning names the component as its adapter exposes it: the
@@ -390,6 +419,9 @@ and three members derived from it.
   every adapter (Menu `action`, CookieConsent `consent`, Feedback `feedback`,
   PinInput `complete`, which reports the code once when the reader has entered its
   last digit, after the value change).
+  It has one channel on the component; an item carries data, not a callback.
+- Nothing is stored. A component reports a choice, and the application keeps it
+  (CookieConsent).
 
 ## Angular outputs
 
@@ -452,9 +484,6 @@ An action with a name of its own has the same noun in every adapter.
 The optional actions of "Text and localisation" are rendered only while their
 output is bound: `cleared`, `removed`, `retried`, `dismissed`, `markedRead`,
 `preferencesRequested` and the `action` of SummaryList.
-  It has one channel on the component; an item carries data, not a callback.
-- Nothing is stored. A component reports a choice, and the application keeps it
-  (CookieConsent).
 
 ## Triggers and panels
 

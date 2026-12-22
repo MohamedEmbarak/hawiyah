@@ -12,7 +12,7 @@ export function choiceGroupTemplate(type: 'radio' | 'checkbox'): string {
 
 /** What both groups share. Internal too: a consumer sees its inputs through the two components. */
 @Directive()
-export abstract class HwChoiceGroup<T> extends HwValueControl<T> {
+export abstract class HwChoiceGroup<T extends Given, Given = T> extends HwValueControl<T, Given> {
   /** `description` is shown under the label of an option and describes its input. */
   @Input() options: readonly Option[] = [];
   @Input({transform: booleanAttribute}) readOnly = false;

@@ -1,4 +1,5 @@
-import { copyFeedbackIcons, createCleanup, createCopyFeedback, hasText, requireText, type CopyFeedbackState, type CopyResult } from '@hawiyah/core';
+import type { CopyFeedbackState, CopyResult } from '@hawiyah/core';
+import { copyFeedbackIcons, createCleanup, createCopyFeedback, hasText, requireText } from '@hawiyah/core/internal';
 import { emit, named, remember, required, text, writeContent, writeText } from './dom.js';
 
 /** Texts are required; text, label and the messages fall back to `data-hw-*` attributes on the root (see README). */

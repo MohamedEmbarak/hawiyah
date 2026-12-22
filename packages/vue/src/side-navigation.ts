@@ -1,6 +1,6 @@
 import { computed, defineComponent, h, mergeProps, onMounted, ref, watch } from 'vue';
 import type { PropType } from 'vue';
-import { getNavigationCurrentId, revealNavigationCurrent } from '@hawiyah/core';
+import { getNavigationCurrentId, revealNavigationCurrent } from '@hawiyah/core/internal';
 import { navigationList } from './navigation-drawer.js';
 import type { NavigationDrawerItem } from './navigation-drawer.js';
 import { rootLabel } from './shared.js';

@@ -1,6 +1,7 @@
 import { createSearchField } from './search-field.js';
 import { markFailedSubmission } from './failed-submission.js';
-import { observeReadonlyChoice, observeFieldValue, type FieldValueElement } from '@hawiyah/core';
+import { observeFieldValue, type FieldValueElement } from '@hawiyah/core';
+import { observeReadonlyChoice } from '@hawiyah/core/internal';
 import { createTabs } from './tabs.js';
 import { createContentNavigation } from './content-navigation.js';
 export { createContentNavigation };

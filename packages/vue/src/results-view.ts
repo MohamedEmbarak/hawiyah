@@ -1,6 +1,7 @@
 import { defineComponent, h, mergeProps, onUpdated, ref, useId } from 'vue';
 import type { PropType } from 'vue';
-import { hasText, prepareRemovalFocus } from '@hawiyah/core';
+import { prepareRemovalFocus } from '@hawiyah/core';
+import { hasText } from '@hawiyah/core/internal';
 import type { Option } from '@hawiyah/core';
 import { Alert } from './display.js';
 import { Button, Select } from './forms.js';

@@ -14,15 +14,13 @@ import {
   getCalendarMonth,
   getDateViolation,
   getDirection,
-  hasText,
   isDateInRange,
-  isDisabled,
   isCalendarDateSupported,
   UMALQURA_MIN_DATE,
   UMALQURA_MAX_DATE,
   moveCalendarDate,
-  normalizeHeadingLevel,
 } from "@hawiyah/core";
+import { hasText, isDisabled, normalizeHeadingLevel } from "@hawiyah/core/internal";
 import type { CalendarDay, CalendarSystem, HeadingLevel } from "@hawiyah/core";
 import { Button, decorate } from "./forms.js";
 import { Dialog, Tooltip } from "./interactive.js";

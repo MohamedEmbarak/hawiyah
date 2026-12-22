@@ -1,6 +1,9 @@
+'use client';
 import { createElement, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { createAccordionMotion, getPaginationItems, normalizePaginationPage, normalizePaginationTotal } from '@hawiyah/core';
-import type { AccordionMotion, HeadingLevel } from '@hawiyah/core';
+import { getPaginationItems } from '@hawiyah/core';
+import { createAccordionMotion, normalizePaginationPage, normalizePaginationTotal } from '@hawiyah/core/internal';
+import type { HeadingLevel } from '@hawiyah/core';
+import type { AccordionMotion } from '@hawiyah/core/internal';
 import type { ComponentPropsWithRef, HTMLAttributes, Key, ReactNode } from 'react';
 import { assignRef, cx, headingTag, rootLabel, text, useControllable, useFieldValueRef } from './shared.js';
 import type { RootName } from './shared.js';

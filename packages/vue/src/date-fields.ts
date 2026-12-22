@@ -1,7 +1,9 @@
 import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, watch, watchEffect } from 'vue';
 import type { PropType } from 'vue';
-import { DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, normalizeDateFieldText, observeFieldValue, parseDateFields, rewriteInputText, splitDateMessage } from '@hawiyah/core';
-import type { CalendarSystem, DateFieldPart, DateFieldParts, DateFieldsDraft, DateFieldsViolation } from '@hawiyah/core';
+import { observeFieldValue, parseDateFields } from '@hawiyah/core';
+import { DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, normalizeDateFieldText, rewriteInputText, splitDateMessage } from '@hawiyah/core/internal';
+import type { CalendarSystem, DateFieldPart, DateFieldParts, DateFieldsViolation } from '@hawiyah/core';
+import type { DateFieldsDraft } from '@hawiyah/core/internal';
 import { decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFormReset, useValue } from './shared.js';
 
 /** A known date, such as a birth date, typed as day, month and year. Attributes reach the fieldset. */

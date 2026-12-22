@@ -4,7 +4,8 @@ import { Button, Textarea } from "./forms.js";
 import { Badge, Card } from "./display.js";
 import { Link } from "./content.js";
 import type { DescriptionItem } from "./content.js";
-import { getFragmentHref, getPortalBranchSummary, prepareRemovalFocus, toggleOption } from "@hawiyah/core";
+import { prepareRemovalFocus } from "@hawiyah/core";
+import { getFragmentHref, getPortalBranchSummary, toggleOption } from "@hawiyah/core/internal";
 import type { ConsentChoice, FeedbackValue, HeadingLevel, Option } from "@hawiyah/core";
 import { headingTag, listener, listens, needText, optionalText, rootLabel, useBrandName, useFragmentLinks, useValue } from "./shared.js";
 

@@ -11,7 +11,8 @@ interface Directive { selectors: string[][]; inputs: Record<string, unknown>; ou
 type Declared = { selector: string; value: boolean; inputs: string[]; outputs: string[] };
 const declared: Declared[] = Object.values(library).flatMap(type => {
   if (typeof type !== 'function') return [];
-  const value = type.prototype instanceof library.HwValueControl; const component = reflectComponentType(type as Type<unknown>);
+  // The value controls are the components that Angular Forms can write to.
+  const value = typeof type.prototype.writeValue === 'function'; const component = reflectComponentType(type as Type<unknown>);
   if (component) return [{ selector: component.selector, value, inputs: component.inputs.map(input => input.templateName), outputs: component.outputs.map(output => output.templateName) }];
   const directive = (type as unknown as { ɵdir?: Directive }).ɵdir; const [tag, attribute] = directive?.selectors[0] ?? [];
   return directive && tag !== undefined ? [{ selector: `${tag}[${attribute}]`, value, inputs: Object.keys(directive.inputs), outputs: Object.values(directive.outputs) }] : [];

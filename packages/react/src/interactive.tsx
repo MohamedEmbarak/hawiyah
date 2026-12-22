@@ -1,7 +1,10 @@
+'use client';
 import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode, RefObject } from 'react';
-import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getDirection, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocusAfterClose, transitionCombobox } from '@hawiyah/core';
-import type { ComboboxEvent, HeadingLevel, Option, Orientation } from '@hawiyah/core';
+import { getDirection } from '@hawiyah/core';
+import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocusAfterClose, transitionCombobox } from '@hawiyah/core/internal';
+import type { HeadingLevel, Option, Orientation } from '@hawiyah/core';
+import type { ComboboxEvent } from '@hawiyah/core/internal';
 import { assignRef, cx, Field, headingTag, rootLabel, text, useControllable, useControlRef, useFieldControl, useFieldValueRef, validity } from './shared.js';
 import type { FieldAppearance, FieldDecoration, RootName } from './shared.js';
 import { Button } from './forms.js';

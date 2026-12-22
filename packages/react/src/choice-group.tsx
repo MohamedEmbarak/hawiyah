@@ -1,6 +1,8 @@
+'use client';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { hasText, observeReadonlyChoice, setCheckboxGroupValidity, type Option, type Orientation } from '@hawiyah/core';
+import type { Option, Orientation } from '@hawiyah/core';
+import { hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
 import { assignRef, cx, descriptionIds, requiredMarker, text, useFieldControl, useFieldId } from './shared.js';
 import type { FieldName } from './shared.js';
 import { useFormReset } from './expanded-shared.js';

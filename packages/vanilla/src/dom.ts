@@ -1,4 +1,4 @@
-import { formatTextTemplate, hasText, requireText, type CleanupScope } from '@hawiyah/core';
+import { formatTextTemplate, hasText, requireText, type CleanupScope } from '@hawiyah/core/internal';
 
 let nextId = 0;
 

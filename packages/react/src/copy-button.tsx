@@ -1,7 +1,9 @@
+'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef } from 'react';
-import { copyFeedbackIcons, createCopyFeedback } from '@hawiyah/core';
-import type { CopyFeedback, CopyFeedbackState, CopyResult } from '@hawiyah/core';
+import { copyFeedbackIcons, createCopyFeedback } from '@hawiyah/core/internal';
+import type { CopyFeedbackState, CopyResult } from '@hawiyah/core';
+import type { CopyFeedback } from '@hawiyah/core/internal';
 import type { ButtonProps } from './forms.js';
 import { cx, text } from './shared.js';
 

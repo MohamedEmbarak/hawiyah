@@ -1,6 +1,6 @@
 import {defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import type {PropType, VNode} from 'vue';
-import {observeContentNavigation} from '@hawiyah/core';
+import {observeContentNavigation} from '@hawiyah/core/internal';
 import type {ContentNavigationItem, HeadingLevel} from '@hawiyah/core';
 import {headingTag, optionalText, rootLabel, useFragmentLinks} from './shared.js';
 

@@ -1,6 +1,7 @@
+'use client';
 import {useEffect, useImperativeHandle, useRef, useState} from 'react';
 import type {ComponentPropsWithRef, ReactNode, RefObject} from 'react';
-import {hasText, observeContentNavigation} from '@hawiyah/core';
+import {hasText, observeContentNavigation} from '@hawiyah/core/internal';
 import type {ContentNavigationItem, HeadingLevel} from '@hawiyah/core';
 import {cx, headingTag, rootLabel, useFragmentLink} from './shared.js';
 import type {RootName} from './shared.js';

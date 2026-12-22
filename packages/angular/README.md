@@ -181,6 +181,15 @@ not bubble: use `(focused)` and `(blurred)`. Other native attributes
 cannot be set on Hawiyah controls in 0.3.0: use a native input with the `hw-`
 classes inside `hw-field`.
 
+The public members of a component class are its inputs, its outputs, the members
+of Angular Forms and these methods: `show()` and `close()` of Dialog, Drawer and
+NavigationDrawer; `show()`, `close()` and `toggle()` of Popover and Menu;
+`close()` of PortalHeader; and `focus()` of SearchField, DateFields,
+IdentifierField, IconButton, CopyButton, ErrorSummary, ConfirmationPanel and
+ResultsView. Every other member is `protected` or `private`, so a template
+reference or a `viewChild` cannot read it. To focus another control, focus the
+element whose id is its `controlId`.
+
 ### Attributes on wrapper hosts
 
 A value control is a wrapper element around the native control it renders. Four
@@ -385,7 +394,7 @@ development under its selector. With `aria-labelledby` and `label` together, bot
 are written.
 
 Wrapper components forward `aria-label`, `aria-labelledby` and `aria-describedby`
-as inputs of those names (`HwNamedRoot`) to the element that needs them and keep
+as inputs of those names to the element that needs them and keep
 none on the host, on the server too. Write them as attributes or bind them as
 `[aria-label]="expr"`; `[attr.aria-label]` on a wrapper host is not supported.
 
@@ -522,8 +531,7 @@ which is required only then, and styled by `triggerVariant` (default
 
 `align` (`start` by default, or `end`) is the edge of the trigger that the panel
 lines up with. An open panel is never wider than the viewport and moves back
-inside it on opening and on resize (core `keepPanelInView`), in both directions
-of text.
+inside it on opening and on resize, in both directions of text.
 
 ### Changed in 0.3.0 outside form controls
 
@@ -780,13 +788,12 @@ this family: `{id}-title` (NotificationList, CookieConsent) and `{id}-label`
 
 Packaged in-page links (the AppShell, PortalHeader and PortalLayout skip links
 and the ContentNavigation links) are rendered as the bare `#id`, on the server
-and on the first client render. In the browser each link is bound with core
-`bindFragmentLink`: from the reader's first interaction its `href` resolves to
-the current document under any `<base href>`, a plain activation scrolls to and
-focuses the target without writing the URL, and modified clicks keep browser
-behaviour with the corrected address.
-`NgModel` delivers its value in a microtask after the first render, so a
-calendar bound through `ngModel` rebuilds its day grid once after hydration;
+and on the first client render. In the browser, from the reader's first
+interaction, the `href` of each link resolves to the current document under any
+`<base href>`, a plain activation scrolls to and focuses the target without
+writing the URL, and modified clicks keep browser behaviour with the corrected
+address. `NgModel` delivers its value in a microtask after the first render, so
+a calendar bound through `ngModel` rebuilds its day grid once after hydration;
 `[(value)]` and reactive forms do not.
 
 Evidence: `packages/angular/test/ssr.test.ts` renders every export with minimal

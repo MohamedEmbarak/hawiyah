@@ -1,5 +1,6 @@
 import { AfterViewChecked, Component, DoCheck, ElementRef, EventEmitter, Input, Output, ViewChild, booleanAttribute, signal } from '@angular/core';
-import { createFileUploadAnnouncer, fileUploadProgress, prepareRemovalFocus, type FileUploadItem, type FileUploadStatus } from '@hawiyah/core';
+import { fileUploadProgress, prepareRemovalFocus, type FileUploadItem } from '@hawiyah/core';
+import { createFileUploadAnnouncer, type FileUploadStatus } from '@hawiyah/core/internal';
 import { HwObservedEmitter } from './platform';
 import { HwNamedRoot } from './root-name';
 import { HwTexts } from './text';

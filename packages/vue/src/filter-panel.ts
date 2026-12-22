@@ -1,6 +1,6 @@
 import { defineComponent, h, mergeProps, nextTick, onUnmounted, onUpdated, ref, useId } from 'vue';
 import type { PropType } from 'vue';
-import { closeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core';
+import { closeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
 import type { AppliedFilterItem } from '@hawiyah/core';
 import { Chip } from './content.js';
 import { Button } from './forms.js';

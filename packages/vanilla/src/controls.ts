@@ -1,4 +1,5 @@
-import { observeFailedSubmission, observeFieldValue, observeFormReset, sameValue, clampRange, createCleanup, filterOptions, formatNumber, isDisabled, isNumberStepLimit, normalizePinInput, normalizeSearch, prepareRemovalFocus, evaluateFileSelection, isFileDrag, requireText, stepNumberInput } from '@hawiyah/core';
+import { observeFieldValue, observeFormReset, sameValue, filterOptions, formatNumber, normalizePinInput, normalizeSearch, prepareRemovalFocus, evaluateFileSelection } from '@hawiyah/core';
+import { observeFailedSubmission, clampRange, createCleanup, isDisabled, isNumberStepLimit, isFileDrag, requireText, stepNumberInput } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
 import { emit, ensureId, eventElement, keywords, named, nativeChange, readOnly, remember, required, templated, text, validityMessage, writeText } from './dom.js';
 

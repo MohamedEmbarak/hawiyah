@@ -1,4 +1,5 @@
-import { createCleanup, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, observeFieldValue, observeFormReset, parseDateFields, requireText, rewriteInputText, splitDateMessage, type CalendarSystem, type DateFieldPart, type DateFieldParts, type DateFieldsDraft, type DateFieldsViolation } from '@hawiyah/core';
+import { observeFieldValue, observeFormReset, parseDateFields, type CalendarSystem, type DateFieldPart, type DateFieldParts, type DateFieldsViolation } from '@hawiyah/core';
+import { createCleanup, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, requireText, rewriteInputText, splitDateMessage, type DateFieldsDraft } from '@hawiyah/core/internal';
 import { emit, ensureId, named, nameRoot, remember, required as find, text, validityMessage, writeText } from './dom.js';
 import { createFieldMessage } from './field-message.js';
 

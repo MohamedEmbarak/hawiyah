@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createTypeahead, isTypeaheadKey } from '../src/index.js';
+import { createTypeahead, isTypeaheadKey } from '../src/internal.js';
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });

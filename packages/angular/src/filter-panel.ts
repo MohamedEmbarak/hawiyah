@@ -1,5 +1,5 @@
 import { booleanAttribute, ChangeDetectorRef, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, numberAttribute, Output, signal } from '@angular/core';
-import { closeFilterPanel, hasText, prepareAppliedFilterFocus } from '@hawiyah/core';
+import { closeFilterPanel, hasText, prepareAppliedFilterFocus } from '@hawiyah/core/internal';
 import type { AppliedFilterItem } from '@hawiyah/core';
 import { hostHasName, injectHostAttribute } from './host-attributes';
 import { injectId } from './ids';

@@ -1,5 +1,6 @@
-import { createAccordionMotion, createCleanup, sameValue } from '@hawiyah/core';
-import type { AccordionMotion } from '@hawiyah/core';
+import { sameValue } from '@hawiyah/core';
+import { createAccordionMotion, createCleanup } from '@hawiyah/core/internal';
+import type { AccordionMotion } from '@hawiyah/core/internal';
 import { emit } from './dom.js';
 
 export interface AccordionOptions {

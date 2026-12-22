@@ -1,6 +1,8 @@
+'use client';
 import { useEffect, useId, useRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { cancelMissingErrorLink, focusErrorTarget, getErrorSummaryEntries, getFragmentHref, hasText, type ErrorSummaryItem } from '@hawiyah/core';
+import { focusErrorTarget, type ErrorSummaryItem } from '@hawiyah/core';
+import { cancelMissingErrorLink, getErrorSummaryEntries, getFragmentHref, hasText } from '@hawiyah/core/internal';
 import { assignRef, cx, text, useFragmentLink } from './shared.js';
 
 export type { ErrorSummaryItem } from '@hawiyah/core';
