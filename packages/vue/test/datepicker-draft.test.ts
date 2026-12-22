@@ -20,3 +20,10 @@ it('retains malformed drafts without publishing them and validates ranges on a f
   await edit(''); expect(values.at(-1)).toBe(''); expect(input.validity.valueMissing).toBe(true);
   form.reset(); await Promise.resolve(); await nextTick(); await nextTick(); expect(input.value).toBe(formatCalendarDate('2026-10-15', { locale: 'ar-SA', calendar: 'islamic-umalqura', dateStyle: 'medium' })); expect(new FormData(form).get('date')).toBe('2026-10-15'); expect(container.querySelector<HTMLInputElement>('.hw-calendar-switch input:checked')!.value).toBe('islamic-umalqura');
 });
+it('[DATE-REFUSED] shows the bound value again when the application does not accept a typed date, and keeps text that is no date yet', async () => {
+  const container = document.createElement('div'); document.body.append(container); const values: string[] = [];
+  const app = createApp({ render: () => h(DatePicker, { ...datePickerText, locale: 'en-SA', label: 'Date', modelValue: '2026-10-15', 'onUpdate:modelValue': (value: string) => values.push(value) }) }); apps.push(app); app.mount(container);
+  const input = container.querySelector<HTMLInputElement>('input[type=text]')!; const edit = async (value: string) => { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); await nextTick(); await nextTick(); };
+  input.focus(); await edit('2026-10-'); expect(input.value).toBe('2026-10-'); expect(values).toEqual([]);
+  await edit('2026-10-20'); expect(values).toEqual(['2026-10-20']); expect(input.value).toBe('2026-10-15');
+});

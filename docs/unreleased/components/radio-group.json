@@ -1,0 +1,30 @@
+{
+  "id": "radio-group",
+  "name": "RadioGroup",
+  "labelAr": "مجموعة أزرار اختيار",
+  "category": "forms",
+  "description": "One choice from a visible list of native radio inputs in a labelled group, with an optional description for each option.",
+  "cssClasses": [
+    "hw-radio-group",
+    "hw-choice-list",
+    "hw-choice-description"
+  ],
+  "interaction": "interactive",
+  "sourceType": "interactive",
+  "planned": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "built": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "verified": [],
+  "evidence": [],
+  "notes": [],
+  "documentation": "https://mohamedembarak.github.io/hawiyah/#component/radio-group"
+}

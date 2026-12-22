@@ -1,13 +1,13 @@
-import { focusErrorTarget, type ErrorSummaryItem } from '@hawiyah/core';
-import { bindFragmentLink, cancelMissingErrorLink, createCleanup, getErrorSummaryEntries, getFragmentHref, hasText, requireText, type FragmentLink } from '@hawiyah/core/internal';
+import { focusErrorTarget, type ErrorSummaryItem, type HeadingLevel } from '@hawiyah/core';
+import { bindFragmentLink, cancelMissingErrorLink, createCleanup, focusErrorSummary, getErrorSummaryEntries, getFragmentHref, hasText, normalizeHeadingLevel, requireText, type FragmentLink } from '@hawiyah/core/internal';
 import { ensureId, named, remember, text } from './dom.js';
 
 export type { ErrorSummaryItem } from '@hawiyah/core';
 export interface ErrorSummaryOptions {
-  /** Heading and accessible name: this option, else data-hw-title, else the authored .hw-error-summary-title. */
+  /** Heading and accessible name when no .hw-error-summary-title is authored: this option, else data-hw-title. */
   title?: string;
   /** Level of the heading when none is authored (data-hw-heading-level). 2 by default. */
-  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  headingLevel?: HeadingLevel;
   /** Moves focus to the summary when it goes from no errors to some (data-hw-auto-focus="false" turns it off). */
   autoFocus?: boolean;
   /** Replaces the authored list. */
@@ -16,7 +16,7 @@ export interface ErrorSummaryOptions {
 export interface ErrorSummaryController {
   /** Shows these errors instead of the current ones; an empty list hides the summary. */
   update(items: readonly ErrorSummaryItem[]): void;
-  /** For a repeated failed submission with the same errors. */
+  /** For a repeated failed submission with the same errors. Shows the summary from its title on. */
   focus(): void;
   destroy(): void;
 }
@@ -34,10 +34,9 @@ export function createErrorSummary(root: HTMLElement, options: ErrorSummaryOptio
   if (!root.hasAttribute('role')) root.setAttribute('role', 'group');
   if (!root.hasAttribute('tabindex')) root.setAttribute('tabindex', '-1');
   const authoredTitle = root.querySelector<HTMLElement>('.hw-error-summary-title');
-  const titleText = text(root, 'title', options.title) ?? authoredTitle?.textContent;
+  const titleText = hasText(authoredTitle?.textContent) ? authoredTitle!.textContent : text(root, 'title', options.title);
   if (requireText('ErrorSummary', 'title', titleText)) {
-    const level = options.headingLevel ?? Number(root.dataset.hwHeadingLevel);
-    const title = authoredTitle ?? document.createElement(`h${[1, 2, 3, 4, 5, 6].includes(level) ? level : 2}`);
+    const title = authoredTitle ?? document.createElement(`h${normalizeHeadingLevel(options.headingLevel ?? root.dataset.hwHeadingLevel, 2)}`);
     if (!authoredTitle) { title.className = 'hw-error-summary-title'; root.prepend(title); scope.add(() => title.remove()); }
     else if (title.textContent !== titleText) { const children = [...title.childNodes]; scope.add(() => title.replaceChildren(...children)); }
     if (title.textContent !== titleText) title.textContent = titleText!;
@@ -61,7 +60,7 @@ export function createErrorSummary(root: HTMLElement, options: ErrorSummaryOptio
   const show = (some: boolean) => {
     const appeared = !filled && some;
     filled = some; root.hidden = !some;
-    if (appeared && autoFocus) root.focus();
+    if (appeared && autoFocus) focusErrorSummary(root);
   };
   // Links of this controller. An error keeps its link across updates, so that a changed message, or an earlier error
   // that leaves, does not take focus from it.
@@ -87,5 +86,5 @@ export function createErrorSummary(root: HTMLElement, options: ErrorSummaryOptio
   };
   if (options.items) update(options.items);
   else show(hasText(host.textContent));
-  return { update, focus: () => { if (!scope.destroyed) root.focus(); }, destroy: () => scope.destroy() };
+  return { update, focus: () => { if (!scope.destroyed) focusErrorSummary(root); }, destroy: () => scope.destroy() };
 }

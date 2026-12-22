@@ -3,7 +3,7 @@ source:
   summary: 06eec1376378
   example: e863047bd6d5
   variants-and-states: 2f86d2c14b9f
-  api: 3dcef3fd4856
+  api: d1baf1a92c9a
   accessibility: de14dba8b837
   rtl-and-localisation: 84c917fc38d1
   platforms-code-reference: a304118edb23
@@ -420,7 +420,7 @@ template: `<hw-identifier-field
 | `label` | `string` | `false` | — |
 | `onValueChange` | `(value: string) => void` | `false` | — |
 
-تهيّئ الدالة `createIdentifierField(root, options)` عنصرًا بالصنف `hw-field` فيه عنصر إدخال أصلي يحمل الخاصية `data-hw-identifier-input`؛ وتفعل الدالة `enhance()` ذلك للعنصر الذي يحمل `data-hw="identifier-field"`. ويوفّر الترميز التسمية، وعلامة الحقل المطلوب، والنص الإرشادي الذي يُكتب معرّفه في الخاصية `aria-describedby` لعنصر الإدخال. و`name` و`form` و`required` و`disabled` و`readonly` خصائص لعنصر الإدخال.
+تهيّئ الدالة `createIdentifierField(root, options)` عنصرًا بالصنف `hw-field` فيه عنصر إدخال أصلي يحمل الخاصية `data-hw-identifier-input`؛ وتفعل الدالة `enhance()` ذلك للعنصر الذي يحمل `data-hw="identifier-field"`. ويوفّر الترميز التسمية، وعلامة الحقل المطلوب، والنص الإرشادي الذي يُكتب معرّفه في الخاصية `aria-describedby` لعنصر الإدخال. و`name` و`form` و`required` و`disabled` و`readonly` خصائص لعنصر الإدخال. وكذلك `data-size` (`sm` أو `md` أو `lg`) و`data-variant` (`outline` أو `filled`)، وهما تضبطان حجمه ومظهره؛ ودونهما يكون الحقل بالحجم المتوسط وبالمظهر ذي الإطار.
 
 `format` مطلوبة: فإذا غابت، أو كان الاسم غير معروف، أطلقت الدالة المُنشئة خطأً. وتُقرأ مرة واحدة، من الخيار أو من `data-hw-format`، التي تحمل اسم صيغة أو قاعدة مكتوبة بصيغة JSON. وتُقرأ `invalidMessage` أيضًا من `data-hw-invalid-message`، وتُقرأ `value` من `data-hw-value` ثم من عنصر الإدخال، وتُقرأ `label` من `data-hw-label`. ولا تسمّي `label` عنصر الإدخال إلا إذا لم يسمِّه الترميز.
 
@@ -446,6 +446,8 @@ template: `<hw-identifier-field
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 تحمل IdentifierField سلسلة نصية. مرّر `value` مع `onValueChange` لحقل متحكَّم فيه، أو `defaultValue` لحقل غير متحكَّم فيه. ويتلقّى `onValueChange` كل تغيير، وإن كان الرقم ناقصًا، ولا يُستدعى لقيمة يضبطها التطبيق.
 
@@ -472,6 +474,8 @@ template: `<hw-identifier-field
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 يربط `v-model` السلسلة النصية، وتضبط الخاصية `defaultValue` القيمة الأولية لحقل غير متحكَّم فيه. ويُبلِّغ الحدث `update:modelValue` عن كل تغيير، وإن كان الرقم ناقصًا. و`label` مطلوبة ما لم تسمِّ `aria-label` أو `aria-labelledby` أو المكوّن [حقل](./field.md) المحيط به عنصرَ الإدخال.
 
@@ -504,6 +508,8 @@ template: `<hw-identifier-field
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | input | `'outline' \| 'filled'` | `false` | `'outline'` |
 
 يحمل `HwIdentifierFieldComponent` (`hw-identifier-field`) السلسلة النصية. اربط `[(value)]` ربطًا ثنائي الاتجاه، أو استخدم المكوّن عنصرَ تحكم في النموذج مع `ngModel` أو `formControl`. والمُدخل `label` مطلوب ما لم تسمِّ `aria-label` أو `aria-labelledby` أو عنصر `hw-field` محيط عنصرَ الإدخال. ويضبط `controlId` معرّف عنصر الإدخال. ويُرسَل `focused` و`blurred` عندما يدخل التركيز عنصر الإدخال وعندما يغادره، وتنقل `focus()` التركيز إليه.
 

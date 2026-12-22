@@ -122,9 +122,14 @@ label:has(> :is(.hw-checkbox, .hw-radio)) { position: relative; isolation: isola
 /* start: the click target of a choice ends with its text, not at the edge of the page. */
 .hw-choice-list { display: grid; justify-items: start; gap: var(--hw-space-2); min-inline-size: 0; }
 [data-orientation='horizontal'] > .hw-choice-list { display: flex; flex-wrap: wrap; align-items: start; gap: var(--hw-space-2) var(--hw-space-6); }
-.hw-choice-list > .hw-choice { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
-/* The description sits under the label, and the input stays beside the first line. */
-.hw-choice-list > .hw-choice:has(> .hw-choice-description) { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); row-gap: var(--hw-space-1); align-content: center; }
+/* An option stands in the list itself or, as the single control of React and Vue renders it, in a hw-field of its own.
+   The place of the input beside the first line and the states are those of a single choice. */
+.hw-choice-list .hw-choice { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+/* A browser that reports an empty group scrolls to its first option, no further than it must. With this room the legend
+   comes into view too. */
+.hw-choice-list .hw-choice > :is(.hw-radio, .hw-checkbox) { scroll-margin-block-start: calc(var(--hw-control-height) + var(--hw-space-4)); }
+/* The description sits under the label. */
+.hw-choice-list .hw-choice:has(> .hw-choice-description) { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); row-gap: var(--hw-space-1); align-content: center; }
 .hw-choice-description { grid-column: 2; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); line-height: var(--hw-leading-normal); }
 /* The error is also written in hw-error and in aria-invalid. */
 /* Checkbox group. One markup for every adapter. It shares the rules of the radio group.
@@ -142,6 +147,6 @@ label:has(> :is(.hw-checkbox, .hw-radio)) { position: relative; isolation: isola
    </fieldset>
    No checkbox carries required: at least one is asked for, not each. */
 @media (forced-colors: active) {
-  .hw-checkbox[aria-invalid='true'], .hw-radio[aria-invalid='true'], .hw-switch[aria-invalid='true'], .hw-radio-group[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']), .hw-checkbox-group[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']) { outline: 1px dashed CanvasText; outline-offset: var(--hw-focus-offset); }
+  .hw-checkbox[aria-invalid='true'], .hw-radio[aria-invalid='true'], .hw-switch[aria-invalid='true'], .hw-radio-group[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):not(:disabled), .hw-checkbox-group[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):not(:disabled) { outline: 1px dashed CanvasText; outline-offset: var(--hw-focus-offset); }
   .hw-checkbox[aria-invalid='true']:focus-visible, .hw-radio[aria-invalid='true']:focus-visible, .hw-switch[aria-invalid='true']:focus-visible, .hw-radio-group[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):focus-visible, .hw-checkbox-group[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):focus-visible { outline: var(--hw-focus-width) dashed Highlight; }
 }

@@ -72,7 +72,7 @@ same time as the others:
 | Job | What it runs |
 |---|---|
 | `check` | `pnpm test`, `pnpm typecheck:playground` and `pnpm typecheck:fixtures` |
-| `packages` | `pnpm check:packages`, then the same with `--minimum` |
+| `packages` | `pnpm check:packages`, `node scripts/check-next.mjs` (a Next.js application with the packed React package), then `pnpm check:packages --minimum` |
 | `browser` | `node scripts/prepare-demo.mjs` and `pnpm test:browser`, in six parts |
 | `engines` | `pnpm test:host` in Chromium, in Firefox and in WebKit (`HAWIYAH_HOST_BROWSERS`), each in two parts |
 | `frameworks` | `pnpm test:portals` and `node tests/browser/framework-calendars.mjs` on the built React, Vue and Angular example applications |

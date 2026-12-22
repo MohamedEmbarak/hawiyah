@@ -9,6 +9,7 @@
      <p class="hw-error" id="{id}-error" role="alert">{invalidMessage}</p>
    </div>
 
+   data-size and data-variant are on the visible input, as on every field.
    The hidden input exists only for a format with groups and with a name, which is then not on the visible input.
    inputmode is "text" and autocapitalize "characters" when the format can hold a letter. */
 .hw-identifier-field { font-variant-numeric: tabular-nums; }

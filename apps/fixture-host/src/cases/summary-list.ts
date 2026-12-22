@@ -103,7 +103,7 @@ const fixture: FixtureCase = {
           }),
           vh(VueSummaryCard, { title: text.filesTitle }, () =>
             vh(VueSummaryList, { items: text.files, missingMessage, getActionLabel, onAction: () => undefined }, {
-              value: ({ item }: { item: SummaryListItem }) => [vh(VueLink, { href: `#file-${item.id}` }, () => vh('bdi', item.value)), ' ', vh('small', text.size)],
+              item: ({ item }: { item: SummaryListItem }) => [vh(VueLink, { href: `#file-${item.id}` }, () => vh('bdi', item.value)), ' ', vh('small', text.size)],
             }),
           ),
           vh(VueSummaryList, { items: text.request, missingMessage }),
@@ -123,7 +123,7 @@ const fixture: FixtureCase = {
         </hw-summary-card>
         <hw-summary-card [title]="text.filesTitle">
           <ng-template #file let-item><a hwLink [href]="'#file-' + item.id"><bdi>{{ item.value }}</bdi></a>&ngsp;<small>{{ text.size }}</small></ng-template>
-          <hw-summary-list [items]="text.files" [missingMessage]="text.missingMessage" [getActionLabel]="text.getActionLabel" [valueTemplate]="file" (action)="act()" />
+          <hw-summary-list [items]="text.files" [missingMessage]="text.missingMessage" [getActionLabel]="text.getActionLabel" [itemTemplate]="file" (action)="act()" />
         </hw-summary-card>
         <hw-summary-list [items]="text.request" [missingMessage]="text.missingMessage" />
       </div>`,

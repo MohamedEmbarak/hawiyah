@@ -15,7 +15,7 @@ export class HwMenuComponent extends HwPopoverComponent {
   private pendingFocus = false;
   /** Opened by the application: the first enabled item is the active one, and takes focus after the render unless the menu started open. */
   override ngOnChanges(changes: SimpleChanges) {
-    super.ngOnChanges(changes);
+    super.ngOnChanges(changes); if (!this.open) this.typeahead.reset();
     if (this.openedByBinding && this.open) { this.active = getNextEnabledIndex(-1, 'Home', this.items, 'ltr', 'vertical'); this.pendingFocus = this.browser && !changes['open']!.firstChange; }
   }
   override ngAfterViewChecked() { super.ngAfterViewChecked(); if (!this.pendingFocus) return; this.pendingFocus = false; if (this.open) this.panel?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitem"]')[this.active]?.focus(); }

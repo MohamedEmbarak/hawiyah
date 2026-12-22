@@ -6,6 +6,7 @@ import { forwardedAriaHost } from './host-attributes';
 import { injectId } from './ids';
 import { HwObservedEmitter } from './platform';
 import { HwTexts } from './text';
+import { normalizeHeadingLevel } from '@hawiyah/core/internal';
 
 export type HwResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
 function optionalNumber(value: number | string | null | undefined): number | undefined { return value === null || value === undefined ? undefined : numberAttribute(value); }
@@ -43,8 +44,11 @@ export class HwResultsViewComponent {
   @Output() readonly sortChange = new EventEmitter<string>();
   /** Visible label of the page size select, which is rendered when `pageSizeOptions` has entries. */
   @Input() pageSizeLabel = '';
-  @Input() set pageSizeOptions(sizes: readonly number[]) { this.sizes = sizes; this.pageSizes = sizes.map(size => ({value: String(size), label: String(size)})); }
+  @Input() set pageSizeOptions(sizes: readonly number[]) { this.sizes = sizes; this.setPageSizes(); }
   get pageSizeOptions(): readonly number[] { return this.sizes; }
+  /** Text of a page size in the select, for example in Arabic-Indic digits. Else the number in Latin digits. */
+  @Input() set formatPageSize(format: (pageSize: number) => string) { this.format = format; this.setPageSizes(); }
+  get formatPageSize(): (pageSize: number) => string { return this.format; }
   /** Without a value the first option is shown. */
   @Input({transform: optionalNumber}) pageSize?: number;
   @Output() readonly pageSizeChange = new EventEmitter<number>();
@@ -54,13 +58,14 @@ export class HwResultsViewComponent {
   protected readonly id = injectId('hw-results');
   protected pageSizes: readonly Option[] = [];
   private sizes: readonly number[] = [];
+  private format: (pageSize: number) => string = String;
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private afterRetry?: () => void;
 
   /** Focuses the heading: call it after a page change. */
   focus(options?: FocusOptions): void { this.titleElement?.focus(options); }
   private get titleElement(): HTMLElement | null { return this.host.querySelector(':scope > section > .hw-results-header > .hw-results-title'); }
-  protected get level(): number { return Math.min(6, Math.max(1, Math.trunc(this.headingLevel) || 2)); }
+  protected get level(): number { return normalizeHeadingLevel(this.headingLevel, 2); }
   protected get heading(): string | null { return this.texts.need('title', this.title); }
   protected get emptyHeading(): string | null { return this.texts.need('emptyTitle', this.emptyTitle, 'status is "empty"'); }
   // The alert announces an error itself.
@@ -74,6 +79,7 @@ export class HwResultsViewComponent {
   // A value that no option carries shows the first option.
   protected get shownSort(): string { return this.sortOptions.some(option => option.value === this.sort) ? this.sort : this.sortOptions.find(option => !option.disabled)?.value ?? ''; }
   protected get shownPageSize(): string { return String(this.pageSize !== undefined && this.sizes.includes(this.pageSize) ? this.pageSize : this.sizes[0]); }
+  private setPageSizes(): void { this.pageSizes = this.sizes.map(size => ({value: String(size), label: this.format(size)})); }
   protected setSort(sort: string): void { if (sort === this.shownSort) return; this.sort = sort; this.sortChange.emit(sort); }
   protected setPageSize(value: string): void { if (value === this.shownPageSize) return; this.pageSize = Number(value); this.pageSizeChange.emit(this.pageSize); }
   // A retry usually leads to "loading", which removes the button that has focus.

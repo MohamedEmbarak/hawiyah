@@ -14,7 +14,6 @@
 :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
   --hw-profile-page-size: 40px;
   --hw-profile-page-radius: 0px;
-  --hw-profile-page-margin: 40px;
   --hw-profile-page-current-bg: transparent;
   --hw-profile-page-current-border: transparent;
   --hw-profile-page-underline: 3px;
@@ -24,7 +23,6 @@
 :where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
   --hw-profile-page-size: initial;
   --hw-profile-page-radius: initial;
-  --hw-profile-page-margin: initial;
   --hw-profile-page-current-bg: initial;
   --hw-profile-page-current-border: initial;
   --hw-profile-page-underline: initial;

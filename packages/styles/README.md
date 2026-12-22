@@ -61,11 +61,13 @@ compiler, or CSS-in-JS runtime.
 | Actions | `hw-button`; `data-variant="primary|default|secondary|outline|outline-white|light|danger|ghost|soft|link"`; `data-size="sm|md|lg"`; `data-icon-only` |
 | Icons | `hw-icon-button`; `data-shape="square|circle"`; `hw-icon-background` with `data-size="xs|md|xl"` |
 | Forms | `hw-field`, `hw-label`, `hw-input`, `hw-textarea`, `hw-select`, `hw-hint`, `hw-error`; `aria-invalid="true"` |
-| Date fields | `hw-date-fields` on the `fieldset`, `hw-date-fields-inputs` around the three labels |
+| Date fields | `hw-date-fields` on the `fieldset`, `hw-date-fields-inputs` around the three labels; `data-size` and `data-variant` on the `fieldset` and on each `hw-input` |
 | Date field parts | `hw-date-fields-part` on each label; `data-part="day|month|year"`; `--hw-date-fields-part-size` (5rem) and `--hw-date-fields-year-size` (7rem) set the widths |
 | Identifier field | `hw-identifier-field` on the `hw-input` |
 | Search | `hw-search-field`, `hw-search-control`, `hw-search-clear`, `hw-search-suggestions`, `hw-search-option`, `hw-search-submit`; composition: `hw-search-form`, `hw-search-terms`, `hw-search-term`, `hw-search-advanced`; active option uses `aria-selected="true"` |
 | Choices | `hw-choice` on a label; `hw-checkbox`, `hw-radio`, `hw-switch` on native inputs |
+| Choice groups | `hw-radio-group` and `hw-checkbox-group` on a `fieldset` with `hw-field`; `data-orientation="vertical|horizontal"` |
+| Choice group parts | `hw-choice-list` around the options; `hw-choice-description` on the text under the label of an option |
 | Tabs | `hw-tabs`, `hw-tab-list`, `hw-tab`, `hw-tab-panel`; `aria-selected`; optional vertical `aria-orientation` |
 | Tab overflow | `hw-tab-bar`, `hw-tabs-overflow` (`details`), `hw-tab-overflow-trigger` (`summary`), `hw-tab-overflow-menu`, `hw-tab-overflow-item`; controller-owned `data-hw-overflow-hidden`; [source and keyboard notes](../../docs/nic-tabs.md) |
 | Content navigation | `hw-content-nav`, `hw-content-nav-heading`, `hw-content-nav-list`, `hw-content-nav-sublist`, `hw-content-nav-link`, `hw-content-nav-marker`, `hw-content-nav-label`; `aria-current="location"`; optional `data-sticky="true"`, `--hw-content-nav-top`, `--hw-content-nav-bottom-reserve`, `--hw-content-nav-indent` |
@@ -73,6 +75,7 @@ compiler, or CSS-in-JS runtime.
 | Combobox | `hw-combobox`, `hw-input`, `hw-listbox`, `hw-option`; `data-active` for keyboard focus, `aria-selected` for committed selection; `--hw-listbox-max-block-size` sets the height of the open list (default `18rem`), and an option row is `--hw-control-height` tall, padding included, unless its label wraps |
 | Surfaces | `hw-card`, `hw-card-header`, `hw-card-body`, `hw-card-footer` |
 | Feedback | `hw-badge` and `hw-alert`; `data-tone="neutral|success|warning|danger|info"` (neutral is badge default); badges support `data-variant="soft|outline|dot"` and `hw-badges` wrapping groups; [source notes](../../docs/nic-badges.md) |
+| Error summary | `hw-error-summary`, with `hw-error-summary-title` on its heading and `hw-error-summary-list` on its list of links |
 | Data | `hw-table-wrap`, `hw-table`, `hw-pagination`, `hw-breadcrumb`; native table semantics, `aria-current="page"`; `data-numeric` on numeric cells; `data-selected` on the `tr` of a selected row |
 | Pagination | `hw-pagination-item`, `hw-pagination-arrow`, `hw-pagination-gap` (`details`), `hw-pagination-gap-trigger` (`summary`), `hw-pagination-menu`, `hw-pagination-jump`; [source and keyboard notes](../../docs/nic-pagination.md) |
 | Rating | `hw-rating` for native integer radios; `hw-rating-display`, `hw-rating-stars`, `hw-rating-star`, `hw-rating-fill`, `hw-rating-score` for non-interactive fractional scores; [source and accessibility notes](../../docs/nic-rating.md) |
@@ -80,6 +83,10 @@ compiler, or CSS-in-JS runtime.
 | Popover and menu | `hw-popover`, `hw-popover-panel`, `hw-menu`, `hw-menu-content`, `hw-menu-item`; `data-align="start|end"` on the root; an open panel is moved by the controller-owned `--hw-panel-shift` to stay inside the viewport |
 | Status | `hw-progress`, `hw-skeleton`, `hw-spinner`, `hw-avatar`, `hw-divider` |
 | Avatar options | `hw-avatar`; `data-size="40|64|80|120|sm|md|lg|xl"`, `data-variant="circle|square"`; [geometry and theme notes](../../docs/nic-avatars.md) |
+| Filter panel | `hw-filter-panel` on the `form`, with `data-open="true|false"`, the state of the content below 48rem |
+| Filter panel parts | `hw-filter-panel-toggle`, `hw-filter-panel-count`, `hw-filter-panel-content`, `hw-filter-panel-actions`; `hw-filter-group` on `details`, `hw-filter-group-summary`, `hw-filter-group-content`; `hw-applied-filters` around the list of chips |
+| Results view | `hw-results` on the `section`, with `data-status="ready|loading|empty|error"` |
+| Results view parts | `hw-results-header`, `hw-results-title`, `hw-results-status`, `hw-results-controls`, `hw-results-control`, `hw-results-content`, `hw-results-pagination` |
 | Workflow | `hw-toolbar`, `hw-chip`, `hw-empty`, `hw-stepper`, `hw-step`, `hw-timeline`, `hw-upload`, `hw-tooltip` |
 | Step progress | `hw-stepper-responsive` with `data-display="responsive|radial|list"` and `data-tone="primary|neutral"` |
 | Step progress parts | `hw-stepper-mobile`, `hw-stepper-ring` (`--hw-step-progress` sets its fill), `hw-stepper-summary` |
@@ -283,7 +290,9 @@ compositions. `hw-service-container` provides the 1280px content region;
 `hw-form-layout` supports a desktop progress column and a single-column mobile
 flow. `hw-stepper-responsive` groups the desktop list with a mobile summary;
 `hw-stepper-ring` uses `--hw-step-progress` for its decorative progress ring.
-Provide an accessible current/total label alongside that ring.
+Provide an accessible current/total label alongside that ring:
+`hw-stepper-summary` holds the place in the sequence (`hw-stepper-position`), the
+current step in a `strong` element and the next step (`hw-stepper-next`).
 
 Keep source order meaningful: progress summary, form, then contextual guidance.
 Portal headers/footers retain their public `hw-portal-*` classes. The adapters

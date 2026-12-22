@@ -7,7 +7,6 @@
 @import './components/breadcrumb.css';
 @import './components/chip.css';
 @import './components/switch.css';
-@import './components/choice-control.css';
 @import './components/dialog.css';
 @import './components/combobox.css';
 @import './components/option-row.css';
@@ -23,7 +22,6 @@
 @import './components/meter.css';
 @import './components/progress.css';
 @import './components/spinner.css';
-@import './components/slider.css';
 @import './components/tree-view.css';
 @import './components/collapsible.css';
 @import './components/notification-list.css';
@@ -68,6 +66,8 @@
 @import './components/layout.css';
 @import './components/drawer.css';
 @import './components/feedback.css';
+@import './components/choice-control.css';
+@import './components/slider.css';
 @import './components/field.css';
 @import './components/file-upload.css';
 @import './components/field-control.css';

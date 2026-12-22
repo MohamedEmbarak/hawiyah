@@ -29,6 +29,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
 
 @hawiyah/core
   .
+    DATE_FIELD_PARTS
     SAUDI_RIYAL_SIGN
     SaudiUmalquraCalendar
     UMALQURA_MAX_DATE
@@ -48,9 +49,12 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     formatRiyalToParts
     getCalendarDateParts
     getCalendarMonth
+    getDateFieldAutocomplete
     getDateFieldParts
+    getDateFieldsState
     getDateViolation
     getDirection
+    getIdentifierInputMode
     getIdentifierViolation
     getNavigationGroupEntries
     getPaginationItems
@@ -61,6 +65,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     layoutStyles
     matchesFileAccept
     moveCalendarDate
+    normalizeDateFieldText
     normalizeDigits
     normalizeIdentifier
     normalizePinInput
@@ -72,8 +77,13 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     parseDateFields
     prepareRemovalFocus
     resetTextWarnings
+    resolveIdentifierFormat
+    rewriteInputText
     sameValue
+    setCheckboxGroupValidity
+    setOwnValidity
     sortRows
+    splitDateMessage
   ./internal (for the adapters of the same version; its names are not part of the promise)
   ./package.json
 

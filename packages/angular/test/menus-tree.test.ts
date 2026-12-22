@@ -74,10 +74,10 @@ describe('hw-menu', () => {
     expect(panel.hidden).toBe(true); expect(active()).toBe(item); expect(opened.mock.calls).toEqual([[true], [false], [true], [false]]);
   });
 
-  it('[MENU-02] a disabled menu has a disabled trigger; disabling an open menu closes it and reports false once', () => {
+  it('[MENU-02] a disabled menu has a disabled trigger; disabling an open menu closes it and reports false once', async () => {
     const { fixture, trigger, panel, opened, update } = menu('[items]="items" [disabled]="disabled"', { disabled: false });
     trigger.click(); fixture.detectChanges(); expect(panel.hidden).toBe(false);
-    update({ disabled: true }); update();
+    update({ disabled: true }); await Promise.resolve(); update();
     expect(trigger.disabled).toBe(true); expect(panel.hidden).toBe(true); expect(opened.mock.calls).toEqual([[true], [false]]);
   });
 
@@ -256,11 +256,11 @@ describe('hw-popover', () => {
     expect(panel.hidden).toBe(false); expect(active()).toBe(inside); expect(opened.mock.calls).toEqual([[true]]);
   });
 
-  it('[POPOVER-03] a disabled popover has a disabled trigger and is closed; an open one closes with one notification; content can close it', () => {
+  it('[POPOVER-03] a disabled popover has a disabled trigger and is closed; an open one closes with one notification; content can close it', async () => {
     const { fixture, trigger, panel, opened, update, host } = popover('[disabled]="disabled"', { disabled: false });
     trigger.click(); fixture.detectChanges(); host.querySelector<HTMLElement>('#done')!.click(); fixture.detectChanges();
     expect(panel.hidden).toBe(true); expect(active()).toBe(trigger); expect(opened.mock.calls).toEqual([[true], [false]]);
-    trigger.click(); fixture.detectChanges(); update({ disabled: true }); update();
+    trigger.click(); fixture.detectChanges(); update({ disabled: true }); await Promise.resolve(); update();
     expect(trigger.disabled).toBe(true); expect(panel.hidden).toBe(true); expect(opened.mock.calls).toEqual([[true], [false], [true], [false]]);
   });
 });

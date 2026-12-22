@@ -12,11 +12,13 @@ const luminance = (rgb: number[]) => rgb.map(value => value <= 0.04045 ? value /
 const ratio = (foreground: string, background: string, surface: string) => { const back = channels(background, channels(surface)); const [low, high] = [luminance(channels(foreground, back)), luminance(back)].sort((a, b) => a - b); return (high! + 0.05) / (low! + 0.05); };
 
 describe('[es-css] error summary', () => {
-  it('uses logical properties and semantic tokens, shows focus from a script, and keeps the hidden root hidden', () => {
+  it('uses logical properties and semantic tokens, has one border on every side, shows focus from a script, and keeps the hidden root hidden', () => {
     expect(css).not.toMatch(physical); expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
-    expect(css).toContain('border: 1px solid var(--hw-color-danger);'); expect(css).toContain('border-inline-start-width: var(--hw-space-1);'); expect(css).toContain('background: var(--hw-color-danger-subtle);');
+    expect(css).toContain('border: 1px solid var(--hw-color-danger);'); expect(css).not.toMatch(/border-(?:inline|block)/); expect(css).toContain('background: var(--hw-color-danger-subtle);');
     expect(css).toContain('.hw-error-summary:focus { outline: var(--hw-focus-width) solid var(--hw-color-focus);'); expect(css).toContain('.hw-error-summary[hidden] { display: none; }');
     expect(css.slice(css.indexOf('@media (forced-colors: active)'))).toContain('border-color: CanvasText;');
+    // The mark of the list stands beside the last line of an inline-block, unless the link starts at the top of its line.
+    expect(css).toMatch(/\.hw-error-summary-list \.hw-link \{[^}]*display: inline-block;[^}]*vertical-align: top;/);
   });
   for (const [name, theme] of Object.entries(tokens.themes).filter(([key]) => !key.startsWith('$'))) for (const [mode, { color }] of Object.entries(theme)) {
     it(`${name} ${mode}: text, title and links reach 4.5:1 on the background, and the border 3:1`, () => {

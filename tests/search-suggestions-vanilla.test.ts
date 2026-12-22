@@ -68,6 +68,11 @@ it('leaves no-suggestion search fields unchanged and restores generated semantic
 it('announces zero matches without displaying a popup and removes optional semantics when its declaration is removed',async()=>{
  const {root,input}=setup({},'data-hw-suggestions="[]"');type(input,'nothing');expect(list(root).hidden).toBe(true);expect(root.querySelector('[role="status"]')!.textContent).toBe('0 اقتراحات متاحة');root.removeAttribute('data-hw-suggestions');await Promise.resolve();expect(root.querySelector('[role="listbox"]')).toBeNull();expect(input.hasAttribute('role')).toBe(false);expect(input.hasAttribute('autocomplete')).toBe(false);
 });
+it('keeps an autocomplete of the application beside its suggestions, and restores it',()=>{
+ document.body.innerHTML='<div class="hw-search-field" data-hw-results-message="{count}"><input type="search" aria-label="Search" autocomplete="on" data-hw-search-input><button data-hw-search-clear>Clear</button></div>';
+ const root=document.querySelector<HTMLElement>('.hw-search-field')!,input=root.querySelector('input')!,controller=createSearchField(root,{suggestions:['Permits']});cleanups.push(controller.destroy);
+ expect(input.getAttribute('role')).toBe('combobox');expect(input.getAttribute('autocomplete')).toBe('on');controller.destroy();expect(input.hasAttribute('role')).toBe(false);expect(input.getAttribute('autocomplete')).toBe('on');
+});
 it('names the clear button from its authored text, which the icon then replaces',()=>{
  const warn=vi.spyOn(console,'warn').mockImplementation(()=>{});
  try{

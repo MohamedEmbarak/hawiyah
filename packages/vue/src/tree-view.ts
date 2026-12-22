@@ -83,9 +83,9 @@ export const TreeView = defineComponent({
     };
     const toggle = (id: string) =>
       expanded.set(
-        expanded.value.value.includes(id)
-          ? expanded.value.value.filter((value) => value !== id)
-          : [...expanded.value.value, id],
+        expanded.asked().includes(id)
+          ? expanded.asked().filter((value) => value !== id)
+          : [...expanded.asked(), id],
       );
     return () =>
       h(

@@ -33,7 +33,9 @@ export const Dialog = defineComponent({
     }, { flush: 'post' });
     onBeforeUnmount(() => { if (element.value?.open) { element.value.close(); returnFocus(); } });
     expose({ element, show, close });
-    return () => [slots.trigger?.({ open: show }), h('dialog', mergeProps(attrs, {
+    // The shape of the Popover and Menu slot. A modal dialog hides its trigger, so nothing on it says whether the dialog is open.
+    const triggerAttrs = { 'aria-haspopup': 'dialog' as const, onClick: (event: MouseEvent) => show(event) };
+    return () => [slots.trigger?.({ attrs: triggerAttrs, open: model.value.value }), h('dialog', mergeProps(attrs, {
       ref: element, class: 'hw-dialog', 'aria-labelledby': attrs['aria-labelledby'] ?? `${id}-title`, 'aria-describedby': attrs['aria-describedby'] ?? (props.description ? `${id}-description` : undefined),
       onCancel: (event: Event) => { backdropStarted = false; if (!event.defaultPrevented) { event.preventDefault(); close(); } },
       // The event comes in a later task: a dialog that is open again by then has not closed.

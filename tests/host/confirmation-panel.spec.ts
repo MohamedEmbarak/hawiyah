@@ -83,7 +83,7 @@ for (const adapter of ADAPTERS) {
     await expect(button.locator('.hw-icon')).toHaveAttribute('data-icon', 'copy-01');
   });
 
-  test(`confirmation-panel ${adapter} [cph-copy-denied] a refused copy shows its message inside the panel at 320 px, and the reference can be selected by hand`, async ({ page, browserName }) => {
+  test(`confirmation-panel ${adapter} [cph-copy-denied] a refused copy shows its message inside the panel at 320 px, below the reference and its button, and the reference can be selected by hand`, async ({ page, browserName }) => {
     await page.addInitScript(() => { navigator.clipboard.writeText = () => Promise.reject(new DOMException('Write permission denied.', 'NotAllowedError')); });
     for (const lang of ['en', 'ar'] as const) {
       await openCase(page, 'confirmation-panel', { adapters: [adapter], lang, viewport: { width: 320, height: 800 } });
@@ -97,6 +97,15 @@ for (const adapter of ADAPTERS) {
       // Safari does not focus a button that is clicked.
       if (browserName !== 'webkit') await expect(button).toBeFocused();
       const value = root.locator('.hw-confirmation-reference-value');
+      // The button stays in the line of the reference, and the message stands in the middle below both.
+      const [number, control] = [await box(value), await box(button)];
+      expect(Math.abs((number.top + number.bottom) / 2 - (control.top + control.bottom) / 2), `${lang}: one line`).toBeLessThanOrEqual(2);
+      expect(inner.top).toBeGreaterThanOrEqual(control.bottom); expect(Math.abs((inner.left + inner.right) / 2 - (outer.left + outer.right) / 2), `${lang}: middle`).toBeLessThanOrEqual(1);
+      // With space for one line, the label and the message stand alike from the two ends of the box.
+      await page.setViewportSize({ width: 1280, height: 800 });
+      const [wide, label, end] = [await box(root.locator('.hw-confirmation-reference')), await box(root.locator('.hw-confirmation-reference > span').first()), await box(message)];
+      const ends = lang === 'ar' ? [wide.right - label.right, end.left - wide.left] : [label.left - wide.left, wide.right - end.right];
+      expect(Math.abs(ends[0]! - ends[1]!), `${lang}: ${ends}`).toBeLessThanOrEqual(1);
       await value.dblclick({ position: { x: 4, y: 8 } });
       await page.keyboard.press('Shift+End');
       expect(await page.evaluate(() => getSelection()!.toString().length)).toBeGreaterThan(0);
@@ -115,6 +124,12 @@ for (const adapter of ADAPTERS) {
           expect(Math.abs(middle(await box(panel.locator(part))) - middle(await box(panel))), `${lang} ${width} ${part}`).toBeLessThan(1);
         const size = async (level: 1 | 2) => parseFloat((await computed(panel.getByRole('heading', { level }), ['font-size']))['font-size']!);
         expect(await size(2), `${lang} ${width}: heading of the content`).toBeLessThan(await size(1));
+        // In one line, the label and the icon of the copy button stand alike from the two ends of their box.
+        if (width === 1280) {
+          const [frame, label, icon] = [await box(panel.locator('.hw-confirmation-reference')), await box(panel.locator('.hw-confirmation-reference > span').first()), await box(panel.locator('.hw-copy .hw-icon'))];
+          const gaps = lang === 'ar' ? [frame.right - label.right, icon.left - frame.left] : [label.left - frame.left, frame.right - icon.right];
+          expect(Math.abs(gaps[0]! - gaps[1]!), `${lang}: ${gaps}`).toBeLessThanOrEqual(3);
+        }
         // The first character of the content heading stands at the start edge of the content.
         const edge = await panel.locator('.hw-confirmation-content').evaluate((node) => {
           const range = document.createRange(), text = node.querySelector('h2')!.firstChild!; range.setStart(text, 0); range.setEnd(text, 1);

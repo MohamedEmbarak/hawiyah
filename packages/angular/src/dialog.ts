@@ -56,10 +56,13 @@ export class HwDialogComponent implements AfterContentChecked, AfterViewInit, On
       dialog.showModal();
     } else if (!this.open && dialog.open) { this.resetBackdrop(); dialog.close(); }
   }
-  show(trigger?: HTMLElement): void { this.open = true; this.sync(); if (trigger) this.trigger = trigger; this.openChange.emit(true); }
-  close(value = ''): void { this.resetBackdrop(); if (this.browser) this.dialog?.nativeElement.close(value); else this.open = false; }
+  /** Opens the dialog and reports it; focus returns to `trigger`, or to the element that had it, when the dialog closes. */
+  show(trigger?: HTMLElement): void { const opened = !this.open; this.open = true; this.sync(); if (trigger) this.trigger = trigger; if (opened) this.openChange.emit(true); }
+  close(value = ''): void { this.resetBackdrop(); if (this.browser) this.dialog?.nativeElement.close(value); this.report(); }
+  /** Only a dialog that was open until now has news for the application: a close that it bound itself is not reported back. */
+  private report(): void { if (!this.open) return; this.open = false; this.openChange.emit(false); this.changeDetector.markForCheck(); }
   /** The native event comes in a later task: a dialog that is open again by then has not closed. */
-  protected nativeClosed(): void { if (this.dialog?.nativeElement.open) return; this.resetBackdrop(); this.open = false; this.openChange.emit(false); this.closed.emit(this.dialog?.nativeElement.returnValue ?? ''); this.returnFocus(); this.changeDetector.markForCheck(); }
+  protected nativeClosed(): void { if (this.dialog?.nativeElement.open) return; this.resetBackdrop(); this.report(); this.closed.emit(this.dialog?.nativeElement.returnValue ?? ''); this.returnFocus(); this.changeDetector.markForCheck(); }
   private returnFocus(): void { if (this.dialog) restoreFocusAfterClose(this.dialog.nativeElement, this.trigger, this.previous); this.trigger = this.previous = null; }
   protected resetBackdrop(): void { this.backdropStarted = false; }
   protected cancelledBackdrop(): void { this.resetBackdrop(); this.cancelled.emit(); }

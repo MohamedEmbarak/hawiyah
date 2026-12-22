@@ -80,6 +80,10 @@ it('[rv-page-size] reports the chosen size as a number and follows the bound val
   const change = vi.fn(); const { root, update, state } = page(`<hw-results-view ${texts} ${controls} [(pageSize)]="size" (pageSizeChange)="change($event)" />`, { sorts, sizes, size: 25, change }); const select = parts(root).select('page-size');
   expect(select.value).toBe('25'); choose(select, '10', update); expect(change.mock.calls).toEqual([[10]]); expect(state.size).toBe(10); update({ size: 25 }); expect(select.value).toBe('25'); expect(change).toHaveBeenCalledTimes(1);
 });
+it('[rv-page-size-format] shows a size as the application writes it, and still reports the number', () => {
+  const change = vi.fn(), arabic = (size: number) => new Intl.NumberFormat('ar-SA-u-nu-arab').format(size); const { root, update } = page(`<hw-results-view ${texts} ${controls} [formatPageSize]="format" (pageSizeChange)="change($event)" />`, { sorts, sizes, format: arabic, change }); const select = parts(root).select('page-size'), shown = () => [...select.options].map(option => [option.value, option.text]);
+  expect(shown()).toEqual([['10', '١٠'], ['25', '٢٥']]); choose(select, '25', update); expect(change.mock.calls).toEqual([[25]]); update({ sizes: [25, 50] }); expect(shown()).toEqual([['25', '٢٥'], ['50', '٥٠']]); update({ format: String }); expect(shown()).toEqual([['25', '25'], ['50', '50']]); expect(select.value).toBe('25');
+});
 it('[rv-controls] renders a select only with both its label and its options', () => {
   const warnings = missingTextWarnings();
   const { root } = page(`<hw-results-view ${texts} sortLabel="Sort by" [sortOptions]="[]" pageSizeLabel="Per page" />`); expect(root.querySelectorAll('select')).toHaveLength(0); expect(warnings).toEqual([]);
