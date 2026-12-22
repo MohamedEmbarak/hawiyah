@@ -181,8 +181,8 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     FilterGroup
     FilterPanel
     Grid
-    Icon
     HawiyahProvider
+    Icon
     IconButton
     IdentifierField
     Inline
@@ -287,8 +287,8 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     FilterGroup
     FilterPanel
     Grid
-    Icon
     HawiyahProvider
+    Icon
     IconButton
     IdentifierField
     Inline
