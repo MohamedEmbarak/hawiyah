@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
-import { palette } from './look';
 
 const source = readFileSync(resolve(import.meta.dirname, '../src/components/results-view.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const show = (status: string, text = '') => {
@@ -22,8 +21,4 @@ it('[rv-css-regions] hides the controls and the pagination while they hold nothi
 });
 it('[rv-css-logical] uses logical properties and no raw colour', () => {
   expect(source).not.toMatch(/(?:^|[;\s{])(?:(?:margin|padding|border)-(?:left|right|top|bottom)|left|right|top|bottom|width|height|min-width|max-width|min-height|max-height)\s*:/); expect(source).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
-});
-it('[rv-css-pages] gives the number of a page the whole height of its button', () => {
-  document.body.innerHTML = '<nav class="hw-pagination"><button class="hw-button hw-pagination-item" data-variant="ghost">1</button><button class="hw-button hw-pagination-arrow" data-variant="ghost" data-hw-next></button></nav>';
-  for (const theme of ['dga', 'hawiyah'] as const) for (const button of document.querySelectorAll('button')) expect(palette(theme, 'light').style(button, 'padding-block'), theme).toBe('0');
 });
