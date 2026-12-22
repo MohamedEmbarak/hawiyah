@@ -137,7 +137,7 @@
 /* Angular wrapper hosts: a box around the native root the component renders. A hidden host is left
    to the browser, because an author rule would otherwise override its display: none. */
 :where(
-  hw-field, hw-text-field, hw-textarea, hw-select, hw-checkbox, hw-switch, hw-radio-group, hw-number-field, hw-slider, hw-range-slider,
+  hw-field, hw-text-field, hw-textarea, hw-select, hw-checkbox, hw-switch, hw-radio-group, hw-checkbox-group, hw-number-field, hw-slider, hw-range-slider,
   hw-combobox, hw-password-field, hw-search-field, hw-pin-input, hw-tag-input, hw-multi-select, hw-file-dropzone, hw-file-upload,
   hw-calendar, hw-date-picker, hw-accordion, hw-collapsible,
   hw-tree-view, hw-tabs, hw-secondary-nav, hw-pagination, hw-breadcrumb, hw-stepper, hw-service-details,

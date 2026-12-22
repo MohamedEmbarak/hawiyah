@@ -3,7 +3,7 @@ import { injectIsBrowser, setConstraintValidity, writeFiles } from './platform';
 import { injectId } from './ids';
 import { HwTexts } from './text';
 import { InputValueSync } from './input-value';
-import { controlAria, controlFocus, fieldDescriptionIds, fieldEnd, fieldLabel, fieldLegend, groupFocus } from './field-templates';
+import { controlAria, controlFocus, fieldDescriptionIds, fieldEnd, fieldLabel } from './field-templates';
 import { forwardedAriaHost } from './host-attributes';
 import { afterNextRender, booleanAttribute, ChangeDetectorRef, Component, DestroyRef, Directive, EventEmitter, forwardRef, HostListener, inject, InjectionToken, Input, Output, ViewChild, ElementRef, type AfterViewInit, type DoCheck, type OnChanges, type OnInit, type SimpleChanges } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
@@ -214,17 +214,6 @@ export class HwSwitchComponent extends HwValueControl<boolean> {
   @Input() submitValue: string | null = null;
   @ViewChild('control') control?: ElementRef<HTMLInputElement>;
   protected override syncDom(): void { if (this.control) this.control.nativeElement.checked = Boolean(this.value); }
-}
-
-/** A whole group of radio options in a fieldset. A single option has no component: use a native input with the hw-radio class. */
-@Component({ selector: 'hw-radio-group', standalone: true,
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwRadioGroupComponent), multi: true }],
-  template: `<fieldset class="hw-field" [disabled]="disabled" ${controlAria} ${groupFocus}>${fieldLegend}@for (option of options; track option.value; let i = $index) {<label class="hw-choice" [for]="controlId + '-' + i"><input class="hw-radio" type="radio" [id]="controlId + '-' + i" [name]="name || controlId" [attr.form]="form" [value]="option.value" [checked]="value === option.value" [disabled]="disabled || (option.disabled ?? false)" [required]="required" [readOnly]="readOnly" [attr.aria-disabled]="readOnly || null" (change)="!readOnly && update(option.value)" (blur)="touch()">{{ option.label }}</label>}${fieldEnd}</fieldset>` })
-export class HwRadioGroupComponent extends HwValueControl<string> {
-  @Input({transform: booleanAttribute}) readOnly = false;
-  override value = '';
-  @Input() options: readonly Option[] = [];
-  protected override syncDom(): void { this.hostElement.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach(radio => { radio.checked = radio.value === this.value; }); }
 }
 
 /** The field is div.hw-field; div.hw-combobox wraps only the input, the hidden input, the list and the status, because

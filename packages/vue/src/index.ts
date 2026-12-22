@@ -29,3 +29,7 @@ export { ContentNavigation } from './content-navigation.js';
 export type { ContentNavigationItem } from './content-navigation.js';
 
 export { FileUploadList } from './file-upload-list.js';
+export { RadioGroup } from './native-attributes.js';
+export { CheckboxGroup } from './native-attributes.js';
+export { ErrorSummary } from './native-attributes.js';
+export type { ErrorSummaryItem } from '@hawiyah/core';

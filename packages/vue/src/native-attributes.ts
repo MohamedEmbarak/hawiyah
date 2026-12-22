@@ -7,6 +7,10 @@ import {DatePicker as DatePickerBase} from './calendar.js';
 import {NavigationDrawer as NavigationDrawerBase} from './navigation-drawer.js';
 import {CopyButton as CopyButtonBase} from './copy-button.js';
 import {SideNavigation as SideNavigationBase} from './side-navigation.js';
+import type {FieldsetHTMLAttributes} from 'vue';
+import {RadioGroup as RadioGroupBase} from './radio-group.js';
+import {CheckboxGroup as CheckboxGroupBase} from './checkbox-group.js';
+import {ErrorSummary as ErrorSummaryBase} from './error-summary.js';
 
 // Vue forwards $attrs at runtime. Describe those native attributes to template
 // checkers without turning them into runtime props or consuming DOM listeners.
@@ -51,3 +55,8 @@ export const NavigationDrawer = NavigationDrawerBase as WithNativeAttributes<typ
 export const CopyButton = CopyButtonBase as WithNativeAttributes<typeof CopyButtonBase, Omit<ButtonHTMLAttributes, 'type' | 'aria-label'>>;
 // Every native attribute reaches the nav; aria-label or aria-labelledby names it in place of label.
 export const SideNavigation = SideNavigationBase as WithNativeAttributes<typeof SideNavigationBase, HTMLAttributes>;
+// Every native attribute reaches the fieldset; aria-label or aria-labelledby names it in place of label.
+export const RadioGroup = RadioGroupBase as WithNativeAttributes<typeof RadioGroupBase, FieldsetHTMLAttributes>;
+export const CheckboxGroup = CheckboxGroupBase as WithNativeAttributes<typeof CheckboxGroupBase, FieldsetHTMLAttributes>;
+// Every native attribute reaches the root; title is the heading of the summary, never a tooltip.
+export const ErrorSummary = ErrorSummaryBase as WithNativeAttributes<typeof ErrorSummaryBase, HTMLAttributes>;

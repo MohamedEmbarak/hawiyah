@@ -37,6 +37,8 @@ export interface Option {
   disabled?: boolean;
   /** Extra search terms, such as synonyms or abbreviations, that filtering matches. Never displayed. */
   keywords?: readonly string[];
+  /** Shown under the label by RadioGroup and CheckboxGroup; no other component renders it. */
+  description?: string;
 }
 
 /** The checked values of a list after the reader checks or unchecks `value`: values of `options`, in list order. */
@@ -323,3 +325,6 @@ export { bindLinkNavigation, isLinkNavigationHandled } from './link-navigation.j
 export type { LinkNavigation, LinkNavigationOptions, LinkNavigationTarget } from './link-navigation.js';
 export { getNavigationItemKind, getNavigationGroupEntries, isNavigationGroupOpen, getNavigationCurrentId, revealNavigationCurrent } from './navigation-list.js';
 export type { NavigationItem, NavigationItemKind } from './navigation-list.js';
+export { setCheckboxGroupValidity } from './checkbox-group.js';
+export { getErrorTarget, getErrorSummaryEntries, focusErrorTarget, cancelMissingErrorLink } from './error-summary.js';
+export type { ErrorSummaryItem } from './error-summary.js';

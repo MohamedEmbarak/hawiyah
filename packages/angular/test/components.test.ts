@@ -116,7 +116,7 @@ describe('Angular native component behavior', () => {
     Component({standalone: true, imports: [hawiyah.HwRadioGroupComponent], template: `<form><hw-radio-group controlId="branch" label="Branch" name="branch" hint="Hint" error="Error" required [options]="cities" [(value)]="branch" /></form>`})(Host);
     const fixture = TestBed.createComponent(Host); fixture.detectChanges();
     const form: HTMLFormElement = fixture.nativeElement.querySelector('form'), fieldset = form.querySelector('hw-radio-group > fieldset.hw-field')!;
-    expect([...fieldset.children].map(child => `${child.localName}.${child.className}`)).toEqual(['legend.hw-label', 'label.hw-choice', 'label.hw-choice', 'p.hw-hint', 'p.hw-error']);
+    expect([...fieldset.children].map(child => `${child.localName}.${child.className}`)).toEqual(['legend.hw-label', 'div.hw-choice-list', 'p.hw-hint', 'p.hw-error']);
     expect(fieldset.querySelector('legend')!.textContent).toBe('Branch *'); expect(fieldset.getAttribute('aria-describedby')).toBe('branch-hint branch-error'); expect(fieldset.getAttribute('aria-invalid')).toBe('true');
     const radios = [...fieldset.querySelectorAll<HTMLInputElement>('label.hw-choice > input.hw-radio[type=radio]')];
     expect(radios.map(radio => [radio.id, radio.name, radio.required, radio.checked])).toEqual([['branch-0', 'branch', true, false], ['branch-1', 'branch', true, true]]);
