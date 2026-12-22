@@ -11,6 +11,7 @@ on:
     branches: ['feature/**']
     paths:
       - 'docs/unreleased/**'
+      - 'guide/scripts/preview/**'
       - 'guide/scripts/unreleased/**'
       - '.github/workflows/guide-preview.yml'
   pull_request:
