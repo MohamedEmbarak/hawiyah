@@ -1,0 +1,19 @@
+{
+  "add": [
+    {
+      "component": "confirmation-panel",
+      "class": "hw-confirmation-content",
+      "reason": "@hawiyah/angular always renders div.hw-confirmation-content, which the stylesheet hides while nothing is projected into it; React and Vue render the region only when it has content.",
+      "reference": "@hawiyah/angular README.md: \"ConfirmationPanel (`hw-confirmation-panel`) always renders `div.hw-confirmation-content` and `div.hw-confirmation-actions`, and the stylesheet hides a region while it is empty.\"",
+      "approvedBy": "lead"
+    },
+    {
+      "component": "confirmation-panel",
+      "class": "hw-confirmation-actions",
+      "reason": "@hawiyah/angular always renders div.hw-confirmation-actions, which the stylesheet hides while nothing is projected into it; React and Vue render the region only when it has content.",
+      "reference": "@hawiyah/angular README.md: \"ConfirmationPanel (`hw-confirmation-panel`) always renders `div.hw-confirmation-content` and `div.hw-confirmation-actions`, and the stylesheet hides a region while it is empty.\"",
+      "approvedBy": "lead"
+    }
+  ],
+  "remove": []
+}

@@ -38,8 +38,10 @@ export function ConfirmationPanel({ title, headingLevel = 1, description, tone =
   const Heading = `h${headingLevel}` as 'h1';
   const label = hasText(reference) ? text('ConfirmationPanel', 'referenceLabel', referenceLabel, 'reference is given') : undefined;
   const value = hasText(referenceLabel) ? text('ConfirmationPanel', 'reference', reference, 'referenceLabel is given') : reference;
-  const copied = hasText(copyLabel) ? text('ConfirmationPanel', 'copiedMessage', copiedMessage, 'copyLabel is given') : undefined;
-  const failed = hasText(copyLabel) ? text('ConfirmationPanel', 'failedMessage', failedMessage, 'copyLabel is given') : undefined;
+  // Without a reference there is no copy button, so its texts are not needed.
+  const copyable = hasText(value) && hasText(copyLabel);
+  const copied = copyable ? text('ConfirmationPanel', 'copiedMessage', copiedMessage, 'copyLabel is given') : undefined;
+  const failed = copyable ? text('ConfirmationPanel', 'failedMessage', failedMessage, 'copyLabel is given') : undefined;
   return <section {...props} ref={root} className={cx('hw-confirmation', className)} data-tone={tone} aria-labelledby={props['aria-labelledby'] ?? (heading && !hasText(props['aria-label']) ? titleId : undefined)}>
     <span className="hw-confirmation-icon"><span className="hw-icon" data-icon={confirmationIcons[tone]} aria-hidden="true" /></span>
     {heading && <Heading ref={headingNode} className="hw-confirmation-title" id={titleId} tabIndex={-1}>{heading}</Heading>}

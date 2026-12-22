@@ -61,6 +61,11 @@ it('[cp-copy] the button copies the reference and reports in its own status; it 
   expect(messages()).toEqual([expect.stringMatching(/^Hawiyah: ConfirmationPanel requires "failedMessage" when copyLabel is given/)]);
 });
 
+it('[cp-copy-alone] a panel without a reference has no copy button and asks for none of its texts', async () => {
+  const { container } = await mount(<Untyped title="Request sent" copyLabel="Copy" />);
+  expect(container.querySelector('button, .hw-confirmation-reference')).toBeNull(); expect(warn).not.toHaveBeenCalled();
+});
+
 it('[cp-missing-text] a missing title or half of the reference renders nothing in its place and warns once', async () => {
   const { container, render } = await mount(<Untyped referenceLabel="Reference number" />); await render(<Untyped referenceLabel="Reference number" />);
   expect(container.querySelector('h1, .hw-confirmation-reference')).toBeNull(); expect(container.querySelector('section')!.hasAttribute('aria-labelledby')).toBe(false);

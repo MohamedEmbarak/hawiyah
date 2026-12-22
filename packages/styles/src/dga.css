@@ -310,7 +310,8 @@
   :is(.hw-input, .hw-textarea, .hw-select)[aria-invalid='true'] { border-style: dashed; }
   :is(.hw-input, .hw-textarea, .hw-select):disabled { border-color: GrayText; color: GrayText; }
   .hw-portal-footer { border-block-start: 1px solid CanvasText; }
-  .hw-stepper-ring::before { background: none; mask: none; border: 4px solid CanvasText; border-block-start-color: Highlight; }
+  /* Forced colours leave out a gradient, so the ring brings its own: a thin circle, thick up to the current step. */
+  .hw-stepper-ring::before { border: 1px solid CanvasText; background: conic-gradient(Highlight var(--hw-step-progress, 25%), Canvas 0) border-box; forced-color-adjust: none; }
   .hw-stepper-responsive .hw-step::before { border-color: CanvasText; }
   .hw-stepper-responsive .hw-step[aria-current='step']::before { outline: 2px solid Highlight; outline-offset: 2px; }
 }

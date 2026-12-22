@@ -15,6 +15,22 @@
       "description": "The vanilla markup carries the data-hw-* attributes that createIdentifierField reads, React, Vue and Angular write aria-labelledby on the input where the vanilla markup names it with for, and React and Vue write a value attribute where Angular sets the property only. An attribute that the vanilla result writes cannot be ignored, so the structure aspect is left out of the groups that name this entry. The accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
       "source": "CHANGELOG.md, Unreleased, Known defects: IdentifierField renders different attributes in each adapter",
       "approvedBy": "lead"
+    },
+    {
+      "id": "confirmation-panel-adapter-markup",
+      "component": "confirmation-panel",
+      "aspect": "structure",
+      "description": "The copy button of ConfirmationPanel is CopyButton: in Angular it is its host element hw-copy-button, compared as div, where the vanilla markup, React and Vue render span.hw-copy, and only the vanilla result carries the data-hw-text, data-hw-copied-message and data-hw-failed-message attributes that createCopyButton reads, the two messages by a name it builds from its options, so vanilla-hooks.json cannot list them. No single vanilla markup equals the three, so the structure aspect is left out of the group that names this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: CopyButton (Angular): the host element `hw-copy-button` is the root",
+      "approvedBy": "lead"
+    },
+    {
+      "id": "step-progress-adapter-markup",
+      "component": "step-progress",
+      "aspect": "structure",
+      "description": "StepProgress holds a Stepper: createStepper writes data-active-index on the list, and only the vanilla result carries data-hw-value on the steps and the data-hw-label, data-hw-complete-label, data-hw-upcoming-label, data-hw-progress-label and data-hw-next-label attributes from which createStepProgress reads its texts, a name it builds from its options, so vanilla-hooks.json cannot list them. No single vanilla markup equals the three, so the structure aspect is left out of the groups that name this entry; the accessibility tree and the rendering are compared in full. Removed when the guide pins a release in which the four results agree.",
+      "source": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: Stepper (vanilla): `createStepper` writes the index it uses as `data-active-index` on the list",
+      "approvedBy": "lead"
     }
   ],
   "remove": []

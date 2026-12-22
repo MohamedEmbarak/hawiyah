@@ -1,0 +1,12 @@
+{
+  "add": [
+    {
+      "component": "summary-list",
+      "attribute": "data-hw-item",
+      "reason": "createSummaryList of @hawiyah/vanilla reads the id of a row from data-hw-item on its element, where React, Vue and Angular take the id as a field of the item and write no attribute; the stylesheet does not select it.",
+      "reference": "@hawiyah/vanilla README.md: \"A button reports the `data-hw-item` of its row and its own `data-hw-action` with `hw:change` and `onAction`.\"",
+      "approvedBy": "lead"
+    }
+  ],
+  "remove": []
+}
