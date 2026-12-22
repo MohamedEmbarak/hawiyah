@@ -1,6 +1,6 @@
 import { defineComponent, h, mergeProps, provide } from 'vue';
 import type { PropType } from 'vue';
-import { getStepProgressState } from '@hawiyah/core';
+import { getStepProgressState } from '@hawiyah/core/internal';
 import { Stepper } from './display.js';
 import type { StepItem } from './display.js';
 import { needText, optionalText, rootLabel, stepperOwner, textOf, withoutName } from './shared.js';

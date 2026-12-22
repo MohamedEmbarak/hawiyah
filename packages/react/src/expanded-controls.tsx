@@ -1,10 +1,12 @@
+'use client';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react';
-import { clampRange, evaluateFileSelection, filterOptions, hasText, isDisabled, isFileDrag, isNumberStepLimit, normalizePinInput, normalizeRatingMax, normalizeRatingValue, observeReadonlyChoice, prepareRemovalFocus, stepNumberInput, setOwnValidity } from '@hawiyah/core';
+import { evaluateFileSelection, filterOptions, normalizePinInput, normalizeRatingMax, normalizeRatingValue, prepareRemovalFocus } from '@hawiyah/core';
 import type { Option } from '@hawiyah/core';
+import { clampRange, hasText, isDisabled, isFileDrag, isNumberStepLimit, observeReadonlyChoice, setOwnValidity, stepNumberInput } from '@hawiyah/core/internal';
 import { Button, TextField } from './forms.js';
 import type { TextFieldProps } from './forms.js';
-import { assignRef, ControlField, cx, descriptionIds, Field, InputControl, requiredMarker, text, useControllable, useControlRef, useFailedSubmission, useFieldControl } from './shared.js';
+import { assignRef, ControlField, cx, descriptionIds, Field, FieldLayout, InputControl, requiredMarker, text, useControllable, useControlRef, useFailedSubmission, useFieldControl } from './shared.js';
 import type { FieldAppearance, FieldDecoration, FieldName } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
@@ -155,7 +157,7 @@ export function FileDropzone({ onFilesChange, onReject, dropLabel, getRejectedMe
   };
   const evaluate = (batch: File[]) => evaluateFileSelection(batch, { accept: props.accept, multiple: props.multiple, maxSize });
   // The application's `error` wins; a rejection is announced once through role=alert.
-  return <Field className={cx('hw-file-dropzone', className)} data-state={dragging ? 'dragging' : rejected.length || error ? 'error' : undefined} data-hw-readonly={readOnly ? 'true' : undefined} label={label} hint={hint} error={error || rejection} errorRole={!error && rejection ? 'alert' : undefined} required={props.required} controlId={controlId}
+  return <FieldLayout className={cx('hw-file-dropzone', className)} data-state={dragging ? 'dragging' : rejected.length || error ? 'error' : undefined} data-hw-readonly={readOnly ? 'true' : undefined} label={label} hint={hint} error={error || rejection} errorRole={!error && rejection ? 'alert' : undefined} required={props.required} controlId={controlId}
     onDragOver={event => { if (!isFileDrag(event.dataTransfer)) return; event.preventDefault(); const blocked = unavailable(); event.dataTransfer.dropEffect = blocked ? 'none' : 'copy'; setDragging(!blocked); }}
     onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
     onDrop={event => { event.preventDefault(); setDragging(false); if (unavailable() || !input.current) return; const incoming = Array.from(event.dataTransfer.files); const result = evaluate(incoming); if (result.rejected.length) { reject(result.rejected); return; } if (!incoming.length) return; try { input.current.files = event.dataTransfer.files; } catch { return; } if (input.current.files?.length !== incoming.length) return; input.current.dispatchEvent(new Event('change', { bubbles: true })); }}>
@@ -165,5 +167,5 @@ export function FileDropzone({ onFilesChange, onReject, dropLabel, getRejectedMe
       onChange={event => { if (unavailable()) return; onChange?.(event); const next = Array.from(event.currentTarget.files ?? []); const result = evaluate(next); if (result.rejected.length) { reject(result.rejected); return; } setRejected([]); if (!next.length && !files.length) return; setFiles(next); onFilesChange?.(next); }} />
     {getSelectedMessage && <p role="status">{files.length ? getSelectedMessage(files) || undefined : undefined}</p>}
     {children}
-  </Field>;
+  </FieldLayout>;
 }

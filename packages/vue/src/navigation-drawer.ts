@@ -3,7 +3,8 @@ import type { PropType, VNodeChild } from 'vue';
 import { Drawer } from './expansion-interactive.js';
 import { needText } from './shared.js';
 
-import { getNavigationGroupEntries, getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen } from '@hawiyah/core';
+import { getNavigationGroupEntries } from '@hawiyah/core';
+import { getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen } from '@hawiyah/core/internal';
 import type { HeadingLevel, NavigationItem } from '@hawiyah/core';
 
 /** One entry of NavigationDrawer and SideNavigation: the fields of core NavigationItem. */

@@ -1,5 +1,5 @@
 import { afterEveryRender, DestroyRef, ElementRef, inject } from '@angular/core';
-import { bindFragmentLink, type FragmentLink, type FragmentLinkOptions } from '@hawiyah/core';
+import { bindFragmentLink, type FragmentLink, type FragmentLinkOptions } from '@hawiyah/core/internal';
 
 /** Binds the packaged in-page links of the calling component. Call in an injection context.
  * The template renders the bare "#id", which is all a server can know and what hydration

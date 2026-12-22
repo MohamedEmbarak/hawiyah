@@ -13,7 +13,8 @@ import {
   watchEffect,
 } from "vue";
 import type { PropType, Ref, VNodeChild } from "vue";
-import { createTypeahead, focusClickedTrigger, getDirection, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, restoreFocus, observeReadonlyChoice, prepareToastDismissFocus } from "@hawiyah/core";
+import { getDirection } from "@hawiyah/core";
+import { createTypeahead, focusClickedTrigger, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, restoreFocus, observeReadonlyChoice, prepareToastDismissFocus } from "@hawiyah/core/internal";
 import type { HeadingLevel, Option } from "@hawiyah/core";
 import { Button, type ButtonVariant } from "./forms.js";
 import { Dialog } from "./interactive.js";
@@ -47,7 +48,7 @@ export const ToggleGroup = defineComponent({
       default: "segmented",
     },
   },
-  emits: { "update:modelValue": (_value: string | readonly string[]) => true },
+  emits: { "update:modelValue": (_value: string | string[]) => true },
   setup(props, { attrs, emit }) {
     const id = `hw-${useId()}`;
     const element = ref<HTMLInputElement>();
@@ -61,7 +62,7 @@ export const ToggleGroup = defineComponent({
     const model = useValue(
       () => props.modelValue,
       props.defaultValue ?? empty(),
-      (v) => emit("update:modelValue", v),
+      (v) => emit("update:modelValue", typeof v === "string" ? v : [...v]),
     );
     // The radios show the state: after a reset, and after a choice that a controlled value did not follow.
     const syncRadios = () => {
@@ -637,7 +638,7 @@ export const TreeView = defineComponent({
   },
   emits: {
     "update:modelValue": (_value: string) => true,
-    "update:expanded": (_value: readonly string[]) => true,
+    "update:expanded": (_value: string[]) => true,
   },
   setup(props, { attrs, emit }) {
     const model = useValue(
@@ -648,7 +649,7 @@ export const TreeView = defineComponent({
     const expanded = useValue(
       () => props.expanded,
       props.defaultExpanded,
-      (v) => emit("update:expanded", v),
+      (v) => emit("update:expanded", [...v]),
     );
     const focused = ref("");
     const elements = new Map<string, HTMLElement>();

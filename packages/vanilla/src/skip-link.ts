@@ -1,4 +1,4 @@
-import { bindFragmentLink, requireText, type FragmentLink } from '@hawiyah/core';
+import { bindFragmentLink, requireText, type FragmentLink } from '@hawiyah/core/internal';
 
 export interface SkipLinkController {
   /** Moves to the target as a plain activation would. False when the target does not exist. */

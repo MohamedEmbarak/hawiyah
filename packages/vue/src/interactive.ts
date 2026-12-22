@@ -1,7 +1,9 @@
 import { cloneVNode, computed, defineComponent, h, isVNode, mergeProps, nextTick, onBeforeUnmount, onMounted, ref, useId, watch, watchEffect } from 'vue';
 import type { PropType, VNodeChild } from 'vue';
-import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getDirection, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocusAfterClose, transitionCombobox, setOwnValidity } from '@hawiyah/core';
-import type { ComboboxEvent, HeadingLevel, Option, Orientation } from '@hawiyah/core';
+import { getDirection } from '@hawiyah/core';
+import type { HeadingLevel, Option, Orientation } from '@hawiyah/core';
+import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocusAfterClose, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
+import type { ComboboxEvent } from '@hawiyah/core/internal';
 import { Button, decorate } from './forms.js';
 import { appearanceProps, decorationProps, headingTag, joinIds, needText, optionalText, rootLabel, useFailedSubmission, useField, useFormReset, useValue, validity, withoutName } from './shared.js';
 

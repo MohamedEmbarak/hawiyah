@@ -1,6 +1,7 @@
+'use client';
 import { useId, useLayoutEffect, useRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { checkDistinctName, checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core';
+import { checkDistinctName, checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core/internal';
 import type { SummaryListAction, SummaryListActionEvent, SummaryListItem as SummaryListItemOf } from '@hawiyah/core';
 import { cx, text } from './shared.js';
 

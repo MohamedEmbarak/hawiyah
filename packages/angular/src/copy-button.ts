@@ -1,5 +1,6 @@
 import { booleanAttribute, ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, numberAttribute, Output, Renderer2, ViewChild } from '@angular/core';
-import { copyFeedbackIcons, createCopyFeedback, type CopyFeedbackState, type CopyResult } from '@hawiyah/core';
+import type { CopyFeedbackState, CopyResult } from '@hawiyah/core';
+import { copyFeedbackIcons, createCopyFeedback } from '@hawiyah/core/internal';
 import { HwTexts } from './text';
 
 export type { CopyResult, CopyStatus } from '@hawiyah/core';
@@ -23,7 +24,7 @@ export class HwCopyButtonComponent {
   @Input({ transform: booleanAttribute }) disabled = false;
   /** Once per activation whose result still counts: status is copied, denied, unavailable, failed or empty. */
   @Output() readonly copyResult = new EventEmitter<CopyResult>();
-  @ViewChild('button') button?: ElementRef<HTMLButtonElement>;
+  @ViewChild('button') private button?: ElementRef<HTMLButtonElement>;
   protected readonly texts = new HwTexts('hw-copy-button');
   protected readonly icons = copyFeedbackIcons;
   protected state: CopyFeedbackState = 'idle';

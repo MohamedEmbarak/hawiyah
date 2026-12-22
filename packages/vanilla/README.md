@@ -54,7 +54,7 @@ application. The first source that has text is used:
 3. An attribute on the controller root: `data-hw-<kebab-name>` for a string input
    (`overflowLabel` → `data-hw-overflow-label`) and, for a function input, a
    template attribute named after the input without `get`, whose `{placeholders}`
-   are filled with core `formatTextTemplate` (`getPageLabel` →
+   the controller fills (`getPageLabel` →
    `data-hw-page-label="Page {page}"`).
 
 An authored name of a root or landmark is never replaced. Three options replace
@@ -65,7 +65,7 @@ name from its authored `aria-label` or text before the icon replaces that text.
 
 `enhance()` therefore works from markup alone. When a required text is missing
 the controller renders nothing in its place (no text node, the attribute is
-omitted) and core `requireText` warns once per component and input in
+omitted) and warns once per component and input in
 development (`Hawiyah: <Component> requires "<name>" …`). A validation
 constraint without its message still blocks submission. Function inputs return
 the whole string; the controller adds no words or punctuation to it.
@@ -110,7 +110,7 @@ dropzone `getStatusMessage(files, rejected)` → `getSelectedMessage(files)` and
 
 ## Locale is supplied by the application
 
-No controller chooses a locale, reads `lang` or falls back to the host locale. A controller that formats a number or a date, or sorts text, takes `locale` (a BCP 47 tag, as `options.locale` or `data-hw-locale` on the controller root) whenever that feature is used. Without it core `requireText` warns once in development (`Hawiyah: <Component> requires "locale"`), the controller does not throw, and the feature renders unformatted or unsorted.
+No controller chooses a locale, reads `lang` or falls back to the host locale. A controller that formats a number or a date, or sorts text, takes `locale` (a BCP 47 tag, as `options.locale` or `data-hw-locale` on the controller root) whenever that feature is used. Without it the controller warns once in development (`Hawiyah: <Component> requires "locale"`), it does not throw, and the feature renders unformatted or unsorted.
 
 | Controller | `locale` is required | Without it |
 | --- | --- | --- |
@@ -201,10 +201,10 @@ moves focus elsewhere keeps it there. An Escape that a control inside a popover
 or menu panel, or the application, has cancelled (`preventDefault`) leaves the
 panel open.
 
-`createPopover` and `createMenu` keep an open panel inside the viewport (core
-`keepPanelInView`): it is shifted on opening and on resize, in both directions
-of text. `data-align="end"` on the root (or the option `align`) lines the panel
-up with the end edge of the trigger instead of the start edge.
+`createPopover` and `createMenu` keep an open panel inside the viewport: it is
+shifted on opening and on resize, in both directions of text. `data-align="end"`
+on the root (or the option `align`) lines the panel up with the end edge of the
+trigger instead of the start edge.
 
 `createTreeView` sets the indentation of each row (`--hw-tree-depth`, from the
 authored `aria-level`), so authored markup shows every level at one indent until
@@ -242,7 +242,7 @@ Changed in this release:
 | DataTable | `onSortChange({ key, direction })`; `hw:change` detail `{ value, key, direction }` | `onSortKeyChange(key)`, `onSortDirectionChange(direction)`; detail `{ sortKey, sortDirection }` | `event.detail.key` -> `event.detail.sortKey`; `event.detail.direction` -> `event.detail.sortDirection` |
 | Carousel, Pagination | previous / next got `disabled` at the first / last slide or page | `aria-disabled="true"` at a bound; the arrow keeps focus | style `[aria-disabled='true']` as well as `:disabled` |
 | Stepper | complete and upcoming steps had no text equivalent | `completeLabel` and `upcomingLabel` (`data-hw-complete-label`, `data-hw-upcoming-label`) are required and rendered as hidden state text | add both attributes to the list; remove hand-written state suffixes |
-| Menu | `createMenu(root, { onSelect })`; type-ahead did not cycle on a repeated letter | `onAction(value)` and `onOpenChange(open)`; type-ahead from core `createTypeahead` | `onSelect: fn` -> `onAction: fn` |
+| Menu | `createMenu(root, { onSelect })`; type-ahead did not cycle on a repeated letter | `onAction(value)` and `onOpenChange(open)`; a repeated letter cycles through its items | `onSelect: fn` -> `onAction: fn` |
 | TreeView | option `expandedValues`, `controller.expandedValues`, `hw:change` `detail.expandedValues`; `button[data-hw-tree-toggle]` with a fixed authored `aria-label`; an unmatched letter was cancelled | `expanded` in the three places; `button.hw-tree-toggle` named by `getExpandLabel` / `getCollapseLabel`; unmatched keys keep their default | `expandedValues` -> `expanded`; add `class="hw-tree-toggle"` and `data-hw-expand-label="… {label}" data-hw-collapse-label="… {label}"` |
 | TreeView | child items nested in `ul[role="group"]` inside their parent `li[role="treeitem"]` | one flat list, parent first: every item is a child of the root and carries `aria-level` below the first level; the controller hides the rows of a collapsed branch and throws for a nested tree item | move each child `li` out of its group to follow its parent, add `aria-level="2"` (3, …), remove the `ul[role="group"]` |
 | Feedback | `value: string`; `onValueChange(string)`; `getStatusMessage`; status on the choice | `value: FeedbackValue` (`{ helpful, comment }`); `onValueChange(FeedbackValue)`; `onFeedback`; authored comment step; status after submit | `detail.value === 'yes'` -> `detail.value.helpful === true`; `getStatusMessage` -> `successMessage`; add the `[data-hw-feedback-comment]` block, or leave it out to report on the choice |
@@ -253,15 +253,15 @@ Changed in this release:
 ## Skip links and in-page links
 
 Packaged in-page links keep `href="#id"` in markup. `createSkipLink(link)`
-(registered as `data-hw="skip-link"`) and `createContentNavigation` bind them with
-core `bindFragmentLink`: on interaction the href resolves to the current document
-under any `<base href>`, and a plain activation scrolls to the target and moves
-focus to it without writing the URL fragment. `createContentNavigation` accepts
-`updateHash` (`data-hw-update-hash="true"`) to write the resolved URL with
-`history.replaceState`. A skip link inside `[data-hw="portal-header"]` is bound by
-the header and shares one binding with `enhance()`.
-In `createContentNavigation` an activation reports one change; the marker does
-not step through the sections a smooth scroll passes.
+(registered as `data-hw="skip-link"`) and `createContentNavigation` bind them: on
+interaction the href resolves to the current document under any `<base href>`,
+and a plain activation scrolls to the target and moves focus to it without
+writing the URL fragment. `createContentNavigation` accepts `updateHash`
+(`data-hw-update-hash="true"`) to write the resolved URL with
+`history.replaceState`. A skip link inside `[data-hw="portal-header"]` is bound
+by the header and shares one binding with `enhance()`. In
+`createContentNavigation` an activation reports one change; the marker does not
+step through the sections a smooth scroll passes.
 
 ```html
 <a class="hw-skip-link" data-hw="skip-link" href="#main-content">Skip to main content</a>

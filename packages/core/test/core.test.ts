@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  createCleanup, createComboboxState, filterOptions, formatDate, formatNumber,
-  getComboboxOptions, getNextEnabledIndex, normalizeSearch, transitionCombobox,
-} from '../src/index.js';
+import { filterOptions, formatDate, formatNumber, normalizeSearch } from '../src/index.js';
+import { createCleanup, createComboboxState, getComboboxOptions, getNextEnabledIndex, transitionCombobox } from '../src/internal.js';
 
 const cities = [
   { value: 'riyadh', label: 'الرِّيَاض' },

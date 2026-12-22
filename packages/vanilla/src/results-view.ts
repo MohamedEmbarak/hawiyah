@@ -1,4 +1,5 @@
-import { createCleanup, hasText, observeFormReset, prepareRemovalFocus, requireText } from '@hawiyah/core';
+import { observeFormReset, prepareRemovalFocus } from '@hawiyah/core';
+import { createCleanup, hasText, requireText } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, named, remember, required, text, writeContent } from './dom.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';

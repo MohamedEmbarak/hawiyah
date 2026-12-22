@@ -1,6 +1,8 @@
+'use client';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { formatIdentifier, getIdentifierInputMode, getIdentifierViolation, hasText, normalizeIdentifier, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core';
+import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@hawiyah/core';
 import type { IdentifierFormat } from '@hawiyah/core';
+import { getIdentifierInputMode, hasText, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
 import type { TextFieldProps } from './forms.js';
 import { useFieldFocus, useFormReset } from './expanded-shared.js';
 import { assignRef, ControlField, cx, InputControl, text, useControllable, useFailedSubmission, useFieldControl } from './shared.js';

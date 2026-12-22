@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { hasText, requireText } from '@hawiyah/core';
+import { hasText, requireText } from '@hawiyah/core/internal';
 
 declare const ngDevMode: unknown;
 // Angular production builds define ngDevMode as false, which removes the report entirely.

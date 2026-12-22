@@ -1,7 +1,8 @@
 import { booleanAttribute, Component, Directive, ElementRef, EventEmitter, HostListener, Input, Output, QueryList, TemplateRef, ViewChildren, inject, signal } from '@angular/core';
 import type { AfterViewInit, DoCheck, OnChanges, OnDestroy } from '@angular/core';
-import { createAccordionMotion, normalizeHeadingLevel } from '@hawiyah/core';
-import type { AccordionMotion, HeadingLevel } from '@hawiyah/core';
+import { createAccordionMotion, normalizeHeadingLevel } from '@hawiyah/core/internal';
+import type { HeadingLevel } from '@hawiyah/core';
+import type { AccordionMotion } from '@hawiyah/core/internal';
 import { headingTemplate } from './heading-template';
 import { NgTemplateOutlet } from '@angular/common';
 import { HwObservedEmitter, injectIsBrowser } from './platform';
@@ -46,7 +47,7 @@ export class HwCardComponent {
   @Input() target: string | undefined;
   @Input() rel: string | undefined;
   @Input({transform: booleanAttribute}) disabled = false;
-  guard(event: MouseEvent) { if (this.disabled) { event.preventDefault(); event.stopPropagation(); } }
+  protected guard(event: MouseEvent) { if (this.disabled) { event.preventDefault(); event.stopPropagation(); } }
 }
 
 /** The host is the badge: class, id and attributes written on it are on the styled element. */
@@ -79,7 +80,7 @@ export class HwAccordionMotionDirective implements AfterViewInit, OnChanges, OnD
   private readonly browser = injectIsBrowser();
   private motion?: AccordionMotion;
   private localOpen = false;
-  initialOpen = false;
+  protected initialOpen = false;
   @Input() hwAccordionOpen: boolean | undefined;
   @Input() hwAccordionGroup: string | undefined;
   @Output() readonly hwAccordionOpenChange = new EventEmitter<boolean>();
@@ -107,13 +108,13 @@ export class HwAccordionMotionDirective implements AfterViewInit, OnChanges, OnD
     this.motion = createAccordionMotion(this.element, this.element.querySelector<HTMLElement>(':scope > .hw-accordion-content')!, this.change);
     this.motion.setOpen(this.desired, true);
   }
-  @HostListener('click', ['$event']) click(event: MouseEvent) {
+  @HostListener('click', ['$event']) protected click(event: MouseEvent) {
     const target = event.target as Element;
     if (target.closest('summary')?.parentElement !== this.element) return;
     if (target.closest('a,button,input,select,textarea')) return;
     event.preventDefault(); this.change(!this.desired);
   }
-  @HostListener('toggle') toggle() { this.motion?.nativeToggle(); }
+  @HostListener('toggle') protected toggle() { this.motion?.nativeToggle(); }
   ngOnDestroy() { this.motion?.destroy(); }
 }
 @Component({selector: 'hw-accordion', standalone: true, imports: [HwAccordionMotionDirective, NgTemplateOutlet], host: forwardedAriaHost, template: `<div class="hw-accordion" [attr.role]="ariaLabel || ariaLabelledby ? 'group' : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (item of items; track item.value; let index = $index) {<details class="hw-accordion-item" [hwAccordionOpen]="current.includes(item.value)" [hwAccordionGroup]="exclusive ? groupName : undefined" (hwAccordionOpenChange)="request(item.value, $event)"><summary class="hw-accordion-trigger">@if (titleTemplate) {<ng-container [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.title }}</ng-container>}</summary><div class="hw-accordion-content">@if (contentTemplate) {<ng-container [ngTemplateOutlet]="contentTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.content }}</ng-container>}</div></details>}<ng-content /></div>`})
@@ -133,7 +134,7 @@ export class HwAccordionComponent {
   /** Values of the open items. Until it is given or an item is toggled, the items with `open` are open. */
   @Input() expanded?: readonly string[];
   @Output() readonly expandedChange = new EventEmitter<string[]>();
-  get current(): readonly string[] { const values = this.expanded ?? this.items.filter(item => item.open).map(item => item.value); return this.exclusive ? values.slice(0, 1) : values; }
+  protected get current(): readonly string[] { const values = this.expanded ?? this.items.filter(item => item.open).map(item => item.value); return this.exclusive ? values.slice(0, 1) : values; }
   /** A peer that closes because another item opened asks for a state that is already held: one change, one report. */
   protected request(value: string, open: boolean) {
     const current = this.current;
@@ -163,7 +164,7 @@ export class HwTableComponent<Row extends HwTableRow = HwTableRow> implements Do
   @Input() rows: readonly Row[] = [];
   /** Identity of a row for rendering; without it rows are tracked by index. */
   @Input() rowKey?: (row: Row, index: number) => string | number;
-  trackRow(index: number, row: Row): string | number { return this.rowKey ? this.rowKey(row, index) : index; }
+  protected trackRow(index: number, row: Row): string | number { return this.rowKey ? this.rowKey(row, index) : index; }
   @Input() variant?: 'default' | 'striped' | 'bordered';
   @Input() size?: 'sm' | 'md' | 'lg';
   /** Text of the single cell rendered when there are no rows. */
@@ -209,7 +210,7 @@ export class HwAvatarComponent implements DoCheck {
   private imageSrc = '';
   @Input() set src(value: string) { this.imageSrc = value; this.imageFailed = false; }
   get src(): string { return this.imageSrc; }
-  imageFailed = false;
+  protected imageFailed = false;
   get initials(): string { return this.suppliedInitials ?? this.name.trim().split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0] ?? '').join(''); }
   // Not host bindings: the role and name an application wrote come back while the image is shown.
   private readonly roleAttribute = injectHostAttribute('role');

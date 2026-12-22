@@ -1,11 +1,12 @@
 import { afterEveryRender, booleanAttribute, Component, ElementRef, inject, Input, type DoCheck } from '@angular/core';
-import { cancelMissingErrorLink, focusErrorTarget, getErrorSummaryEntries, getFragmentHref, hasText, type ErrorSummaryItem } from '@hawiyah/core';
+import { focusErrorTarget, type ErrorSummaryItem } from '@hawiyah/core';
+import { cancelMissingErrorLink, getErrorSummaryEntries, getFragmentHref, hasText } from '@hawiyah/core/internal';
 import { bindAngularFragmentLinks } from './fragment-links';
 import { injectHostAttribute } from './host-attributes';
 import { injectId } from './ids';
 import { HwTexts } from './text';
 
-export type { ErrorSummaryItem } from '@hawiyah/core';
+export type HwErrorSummaryItem = ErrorSummaryItem;
 
 /** Lists what is wrong in a form and leads to each field. The application builds `items` and empties it. The host is the
  * root: it is hidden while there is nothing to list, and an aria-label or aria-labelledby the application writes on it
@@ -16,7 +17,7 @@ export class HwErrorSummaryComponent implements DoCheck {
   /** Heading and accessible name of the summary. */
   @Input({required: true}) title = '';
   /** One link per error. */
-  @Input({required: true}) items: readonly ErrorSummaryItem[] = [];
+  @Input({required: true}) items: readonly HwErrorSummaryItem[] = [];
   @Input() headingLevel: 1 | 2 | 3 | 4 | 5 | 6 = 2;
   /** Moves focus to the summary when `items` goes from none to some. */
   @Input({transform: booleanAttribute}) autoFocus = true;

@@ -1,7 +1,10 @@
+'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, MouseEvent } from 'react';
-import type { FileUploadItem, FileUploadStatus } from '@hawiyah/core';
-import { createFileUploadAnnouncer, fileUploadProgress, prepareRemovalFocus } from '@hawiyah/core';
+import type { FileUploadItem } from '@hawiyah/core';
+import type { FileUploadStatus } from '@hawiyah/core/internal';
+import { fileUploadProgress, prepareRemovalFocus } from '@hawiyah/core';
+import { createFileUploadAnnouncer } from '@hawiyah/core/internal';
 import { Button } from './forms.js';
 import { cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';

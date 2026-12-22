@@ -1,4 +1,4 @@
-import { hasText, type CleanupScope } from '@hawiyah/core';
+import { hasText, type CleanupScope } from '@hawiyah/core/internal';
 import { ensureId, remember } from './dom.js';
 
 /** The error message a field controller produces, with its id in the aria-describedby of `described`. It is written

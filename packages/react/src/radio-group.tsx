@@ -1,3 +1,4 @@
+'use client';
 import { useControllable } from './shared.js';
 import { ChoiceGroup } from './choice-group.js';
 import type { ChoiceGroupProps } from './choice-group.js';

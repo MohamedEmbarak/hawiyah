@@ -1,4 +1,6 @@
-import { createCleanup, formatIdentifier, getIdentifierInputMode, getIdentifierViolation, hasText, normalizeIdentifier, observeFailedSubmission, observeFieldFocus, observeFieldValue, observeFormReset, requireText, resolveIdentifierFormat, rewriteInputText, setOwnValidity, type IdentifierFormat } from '@hawiyah/core';
+import { formatIdentifier, getIdentifierViolation, normalizeIdentifier, observeFieldValue, observeFormReset } from '@hawiyah/core';
+import type { IdentifierFormat } from '@hawiyah/core';
+import { createCleanup, getIdentifierInputMode, hasText, observeFailedSubmission, observeFieldFocus, requireText, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
 import { emit, ensureId, named, remember, rememberValidity, required, text, validityMessage, writeText } from './dom.js';
 import { createFieldMessage } from './field-message.js';
 

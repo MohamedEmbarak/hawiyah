@@ -1,6 +1,9 @@
 import { Comment, computed, Fragment, h, inject, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId } from 'vue';
-import { bindFragmentLink, hasText, normalizeHeadingLevel, observeFailedSubmission, observeFieldFocus, observeFieldValue, observeFormReset, requireText, sameValue, type FailedSubmissionObserver, type FieldFocusHandlers, type FieldFocusObserver, type FieldValueObserver, type FragmentLink, type FragmentLinkOptions, type HeadingLevel } from '@hawiyah/core';
-import type { ComputedRef, InjectionKey, PropType, Ref, VNode, VNodeChild } from 'vue';
+import type { ComputedRef, InjectionKey, PropType, Ref, VNode } from 'vue';
+import { observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
+import type { FieldValueObserver, HeadingLevel } from '@hawiyah/core';
+import { bindFragmentLink, hasText, normalizeHeadingLevel, observeFailedSubmission, observeFieldFocus, requireText } from '@hawiyah/core/internal';
+import type { FailedSubmissionObserver, FieldFocusHandlers, FieldFocusObserver, FragmentLink, FragmentLinkOptions } from '@hawiyah/core/internal';
 
 export interface FieldDecoration { label?: string; hint?: string; error?: string; required?: boolean }
 export const decorationProps = { label: String, hint: String, error: String, required: { type: Boolean, default: undefined } } as const;
@@ -78,7 +81,6 @@ export function useFieldFocus(element: Ref<HTMLElement | undefined>, handlers: F
 }
 /** The one required marker of a label.hw-label or legend.hw-label (convention required-marker). */
 export function requiredMarker(): VNode { return h('span', { class: 'hw-required-marker', 'aria-hidden': 'true' }, ' *'); }
-export type RenderContent = VNodeChild;
 // Hawiyah ships no built-in strings: every text below comes from the application.
 /** Required text: the value when it is usable, otherwise undefined after a one-time development warning. */
 export function needText<T>(component: string, name: string, value: T, when?: string): T | undefined { return requireText(component, name, value, when) ? value : undefined; }

@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { booleanAttribute, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { getNavigationGroupEntries, getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen, type HeadingLevel, type NavigationItem } from '@hawiyah/core';
+import { getNavigationGroupEntries, type HeadingLevel, type NavigationItem } from '@hawiyah/core';
+import { getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen } from '@hawiyah/core/internal';
 import { HwDrawerComponent } from './interactions';
 import { injectId } from './ids';
 import { navigationListTemplate } from './navigation-list';
@@ -35,14 +36,14 @@ export class HwNavigationDrawerComponent {
   @Input({ transform: booleanAttribute }) open = false;
   @Input({ transform: booleanAttribute }) closeOnBackdrop = true;
   @Output() readonly openChange = new EventEmitter<boolean>();
-  @ViewChild('drawer') drawer?: HwDrawerComponent;
-  changed(open: boolean) { this.open = open; this.openChange.emit(open); }
+  @ViewChild('drawer') private drawer?: HwDrawerComponent;
+  protected changed(open: boolean) { this.open = open; this.openChange.emit(open); }
   show(trigger?: HTMLElement) { this.drawer?.show(trigger); }
   close() { this.drawer?.close(); }
   protected readonly kind = getNavigationItemKind; protected readonly entries = getNavigationGroupEntries; protected readonly isOpen = isNavigationGroupOpen;
   /** Closes after a link was followed: by the browser, or by the application's router through core bindLinkNavigation,
    * which prevents the default although the navigation went ahead. Returns nothing, so Angular never cancels the click. */
-  routeActivation(event: MouseEvent): void {
+  protected routeActivation(event: MouseEvent): void {
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
     if (!link || !(event.currentTarget as Element).contains(link) || link.closest('[aria-disabled="true"], [inert]')) return;
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;

@@ -1,4 +1,5 @@
-import { createCleanup, createTypeahead, type ConsentChoice, type FeedbackValue, getDirection, isTypeaheadKey, observeFormReset, sameValue, hasText, getNextEnabledIndex, isDisabled, observeReadonlyChoice, normalizeDigits, requireText, sortRows, warnInDevelopment } from '@hawiyah/core';
+import { type ConsentChoice, type FeedbackValue, getDirection, observeFormReset, sameValue, normalizeDigits, sortRows } from '@hawiyah/core';
+import { createCleanup, createTypeahead, isTypeaheadKey, hasText, getNextEnabledIndex, isDisabled, observeReadonlyChoice, requireText, warnInDevelopment } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, named, nameRoot, nativeChange, readOnly, remember, templated, text, validityMessage, writeOptional, writeText } from './dom.js';
 import type { ValueController } from './controls.js';
 import { markFailedSubmission } from './failed-submission.js';

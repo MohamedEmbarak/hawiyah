@@ -1,6 +1,8 @@
+'use client';
 import { useEffect, useImperativeHandle, useRef } from 'react';
 import type { ComponentPropsWithRef, MouseEvent, ReactNode } from 'react';
-import { getNavigationCurrentId, getNavigationGroupEntries, getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen, revealNavigationCurrent } from '@hawiyah/core';
+import { getNavigationGroupEntries } from '@hawiyah/core';
+import { getNavigationCurrentId, getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen, revealNavigationCurrent } from '@hawiyah/core/internal';
 import type { NavigationItem } from '@hawiyah/core';
 import { Drawer } from './expanded-interactive.js';
 import type { DrawerProps } from './expanded-interactive.js';

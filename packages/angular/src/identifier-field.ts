@@ -1,6 +1,7 @@
 import { Component, ElementRef, forwardRef, Input, ViewChild, type AfterViewChecked, type OnChanges, type SimpleChanges } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
-import { formatIdentifier, getIdentifierInputMode, getIdentifierViolation, isDisabled, normalizeIdentifier, observeFieldFocus, resolveIdentifierFormat, rewriteInputText, type IdentifierFormat, type IdentifierViolation } from '@hawiyah/core';
+import { formatIdentifier, getIdentifierViolation, normalizeIdentifier, type IdentifierFormat, type IdentifierViolation } from '@hawiyah/core';
+import { getIdentifierInputMode, isDisabled, observeFieldFocus, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
 import { HwExpandedValueControl } from './advanced-controls';
 import { controlFocus, fieldEnd, fieldLabel } from './field-templates';
 import { observeHost, setConstraintValidity } from './platform';
@@ -31,7 +32,7 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
   @Input({ required: true }) invalidMessage = '';
   @Input() placeholder = '';
   @Input() autocomplete = '';
-  @ViewChild('input') input?: ElementRef<HTMLInputElement>;
+  @ViewChild('input') private input?: ElementRef<HTMLInputElement>;
   protected readonly texts = new HwTexts('hw-identifier-field');
   protected composing = false;
   private draft?: string;
@@ -64,8 +65,8 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
   protected get shown(): string { const { current, draft } = this; return draft !== undefined && this.normalize(draft) === current ? draft : this.editing ? current : formatIdentifier(current, this.format); }
   private get violation(): IdentifierViolation { return getIdentifierViolation(this.current, this.format); }
   private get reported(): boolean { return (this.committed || this.submissionInvalid) && this.violation !== ''; }
-  override get shownError(): string { return this.error || (this.reported ? this.texts.need('invalidMessage', this.invalidMessage) ?? '' : ''); }
-  override get invalid(): true | null { return super.invalid || this.reported ? true : null; }
+  protected override get shownError(): string { return this.error || (this.reported ? this.texts.need('invalidMessage', this.invalidMessage) ?? '' : ''); }
+  protected override get invalid(): true | null { return super.invalid || this.reported ? true : null; }
   focus(): void { const input = this.input?.nativeElement; if (input && !isDisabled(input)) input.focus(); }
 
   protected type(input: HTMLInputElement): void {

@@ -1,4 +1,4 @@
-import { createCleanup, isLinkNavigationHandled, type CleanupScope } from '@hawiyah/core';
+import { createCleanup, isLinkNavigationHandled, type CleanupScope } from '@hawiyah/core/internal';
 import { createDrawer } from './disclosures.js';
 import type { DialogController, DialogOptions } from './dialog.js';
 import { eventElement, named, remember, text, writeText } from './dom.js';

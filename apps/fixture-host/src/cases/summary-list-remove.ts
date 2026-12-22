@@ -2,7 +2,8 @@
 // is required and has only a link, so it is passed over when focus moves on. The second list asks first, in a dialog, and
 // the application removes the row in the same turn in which it closes the dialog, while focus is still inside it.
 import { Component, signal } from '@angular/core';
-import { HwButtonDirective, HwDialogComponent, HwSummaryCardComponent, HwSummaryListComponent, type SummaryListActionEvent, type SummaryListItem } from '@hawiyah/angular';
+import { HwButtonDirective, HwDialogComponent, HwSummaryCardComponent, HwSummaryListComponent, type HwSummaryListActionEvent } from '@hawiyah/angular';
+import type { SummaryListItem } from '@hawiyah/core';
 import { Button, Dialog, SummaryCard, SummaryList } from '@hawiyah/react';
 import { createDialog, createSummaryList } from '@hawiyah/vanilla';
 import { Button as VueButton, Dialog as VueDialog, SummaryCard as VueSummaryCard, SummaryList as VueSummaryList } from '@hawiyah/vue';
@@ -102,8 +103,8 @@ const fixture: FixtureCase = {
         const confirm = () => { branches.value = without(branches.value, pending.value!); pending.value = undefined; };
         return () =>
           vh('div', { class: 'hw-stack' }, [
-            vh(VueSummaryCard, { title: text.filesTitle }, () => vh(VueSummaryList, { items: files.value, missingMessage, getActionLabel, onAction: ({ item }: SummaryListActionEvent) => { files.value = without(files.value, item); } })),
-            vh(VueSummaryCard, { title: text.branchesTitle }, () => vh(VueSummaryList, { items: branches.value, missingMessage, getActionLabel, onAction: ({ item }: SummaryListActionEvent) => { pending.value = item; } })),
+            vh(VueSummaryCard, { title: text.filesTitle }, () => vh(VueSummaryList, { items: files.value, missingMessage, getActionLabel, onAction: ({ item }: HwSummaryListActionEvent) => { files.value = without(files.value, item); } })),
+            vh(VueSummaryCard, { title: text.branchesTitle }, () => vh(VueSummaryList, { items: branches.value, missingMessage, getActionLabel, onAction: ({ item }: HwSummaryListActionEvent) => { pending.value = item; } })),
             vh(VueDialog, { open: pending.value !== undefined, 'onUpdate:open': (open: boolean) => { if (!open) pending.value = undefined; }, title: text.question, closeLabel: text.close }, {
               default: () => vh('p', text.consequence),
               footer: () => [vh(VueButton, { variant: 'secondary', onClick: () => { pending.value = undefined; } }, () => text.keep), vh(VueButton, { variant: 'danger', onClick: confirm }, () => text.confirm)],
@@ -132,7 +133,7 @@ const fixture: FixtureCase = {
       files = signal<SummaryListItem[]>(text.files);
       branches = signal<SummaryListItem[]>(text.branches);
       pending = signal<string | undefined>(undefined);
-      removeFile({ item }: SummaryListActionEvent) { this.files.update((items) => without(items, item)); }
+      removeFile({ item }: HwSummaryListActionEvent) { this.files.update((items) => without(items, item)); }
       confirm() { this.branches.update((items) => without(items, this.pending()!)); this.pending.set(undefined); }
     }
     return mountAngular(root, FixtureSummaryListRemove);

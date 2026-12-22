@@ -1,6 +1,6 @@
 import { defineComponent } from 'vue';
 import type { PropType } from 'vue';
-import { toggleOption } from '@hawiyah/core';
+import { toggleOption } from '@hawiyah/core/internal';
 import { useChoiceGroup, choiceGroupProps } from './choice-group.js';
 import { useValue, validity } from './shared.js';
 

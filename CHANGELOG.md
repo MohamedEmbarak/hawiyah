@@ -213,7 +213,7 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
   clicked button, so Escape did not close the Popover there.
 - A field that checks a rule itself, such as DatePicker, Combobox or a required
   TagInput, no longer removes a custom validity that the application has set on
-  its input when its own rule holds. Core exports `setOwnValidity` for it.
+  its input when its own rule holds.
 - Rating keeps an `aria-invalid` that the application sets in React and Vue, and
   its `aria-describedby` in React. NumberField in Vue no longer rewrites `1.0` to
   `1` while the reader types.

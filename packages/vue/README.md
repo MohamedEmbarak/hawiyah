@@ -48,9 +48,19 @@ does not access browser globals. Vue 3.5+ and native `<dialog>` support are requ
 A server-rendered open dialog becomes modal after mounting.
 
 Native attributes and event listeners fall through to the primary control. Classes
-are merged, and internal event handlers preserve consumer listeners. Field controls
-expose `element` and `focus()` through a Vue template ref; `Button` does too.
-`Dialog` exposes `element`, `show()` and `close()`. `Combobox` adds `show()` and `close()`.
+are merged, and internal event handlers preserve consumer listeners.
+
+A template ref of a component has the members in this table, and
+`InstanceType<typeof X>` has their types, as in
+`useTemplateRef<InstanceType<typeof TextField>>('name')`:
+
+| Components | Members |
+| --- | --- |
+| `Button`, `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `NumberField`, `PasswordField`, `SearchField`, `Slider`, `PinInput`, `TagInput`, `FileUpload`, `FileDropzone`, `DatePicker`, `DateFields`, `IdentifierField` | `element`, the native element that holds the control, and `focus()` |
+| `Combobox` | `element`, `focus()`, `show()`, `close()` |
+| `Dialog`, `Drawer`, `NavigationDrawer` | `element`, the native `dialog`, `show()` and `close()` |
+| `Popover` | `show()`, `close()` |
+| `Calendar`, `ConfirmationPanel`, `CopyButton`, `ErrorSummary`, `IconButton`, `ResultsView` | `focus()` |
 
 Text inputs, select, combobox and tabs use `v-model`; omitting it
 uses internal state initialized by `defaultValue`. Every other state is named:
@@ -144,7 +154,7 @@ returns the whole string, and the component adds nothing to it.
 When required text is missing the component renders nothing in its place: no
 text node, and the attribute is omitted rather than rendered empty. Structure
 and behaviour are unchanged, a failed constraint still blocks submission, and
-core `requireText` warns once per component and prop in development
+the component warns once per prop in development
 (`Hawiyah: <Component> requires "<prop>"…`). Production builds do not warn.
 `label` on a component names its root; an `aria-label` or `aria-labelledby`
 passed to the root satisfies it. Such root names (`AvatarGroup`, `Breadcrumb`, `ButtonGroup`,
@@ -152,7 +162,7 @@ passed to the root satisfies it. Such root names (`AvatarGroup`, `Breadcrumb`, `
 `SecondaryNav`, `SideNavigation`, `Spinner`, `Stepper`, `Tabs`, `Timeline`, `ToastRegion`, `ToggleGroup`, `TreeView`,
 the menu of `Menu`, the panel of `Popover`,
 the legend of `MultiSelect`, and the field label of `DatePicker`, `FileDropzone` and `SearchField`) are declared without
-`required: true` and checked at render: `requireText` warns only when `label`,
+`required: true` and checked at render: the warning comes only when `label`,
 `aria-label`, `aria-labelledby` and (for fields) a parent `Field` label are all
 absent, and no empty `aria-label` is written. A `Spinner` marked
 `aria-hidden="true"` needs no name. Every other text marked required below is
@@ -161,7 +171,7 @@ absent, and no empty `aria-label` is written. A `Spinner` marked
 The adapter chooses no locale. `locale` is only a formatting argument, required by
 the components that format dates or sort text (`Calendar`, `DatePicker`,
 `DataTable`); there is no `ar-SA` or host default. Without it the component
-warns through `requireText` and renders nothing that `Intl` would have
+warns in development and renders nothing that `Intl` would have
 produced: `Calendar` keeps its root and hidden input but renders no toolbar,
 weekdays or grid; `DatePicker` keeps the ISO text as typed and shows no
 formatted date; `DataTable` keeps the rows in their source order. Nothing in
@@ -169,10 +179,9 @@ this package calls `Intl`, `toLocaleString` or `localeCompare` itself.
 
 Packaged in-page links (the `AppShell`, `PortalHeader` and `PortalLayout` skip
 links and `ContentNavigation` links) render `href="#id"` on the server and on
-first render. After mounting they are bound with core `bindFragmentLink`, so
-from the first interaction they resolve against the current document under any
-`<base href>`; a plain activation scrolls to the target and focuses it without
-writing the URL fragment.
+first render. From the first interaction after mounting they resolve against the
+current document under any `<base href>`; a plain activation scrolls to the
+target and focuses it without writing the URL fragment.
 
 Migration notes for the required locale (breaking): `DataTable` requires
 `locale` (it defaulted to `ar-SA`); `Stat` no longer formats numbers and has no
@@ -430,8 +439,7 @@ listeners, so nothing else is needed on the element:
 ```
 
 An open panel stays inside the viewport: it is never wider than the viewport and
-moves back inside on opening and on resize (core `keepPanelInView`), in both
-directions of text.
+moves back inside on opening and on resize, in both directions of text.
 
 Popover is a disclosure, not a focus trap. Menu is for commands/navigation;
 TreeView does not claim drag-and-drop. Toast and notification dismissal is
@@ -610,7 +618,7 @@ configuration clear active-option state. No remote search service is called.
 `items: {id, label, disabled?, children?}[]`. Options are a required `label` (the
 landmark name and heading text, `headingLevel` 2), `showHeading` (true), `sticky` (false),
 `scrollRoot` (null/window), `offset` (80px) and `updateHash` (false; when true the
-resolved URL is written with `history.replaceState`). `@update:current="onCurrentChange"` reports the current section ID, which the application can observe but not set. Links render `href="#id"` and are bound with core `bindFragmentLink`. Ordinary
+resolved URL is written with `history.replaceState`). `@update:current="onCurrentChange"` reports the current section ID, which the application can observe but not set. Links render `href="#id"` and follow the current document under a `<base href>`. Ordinary
 activation scrolls without changing the URL by default; keyboard activation also focuses
 the target. Modified anchor clicks retain browser behavior. Disabled entries
 remain noninteractive text links; no section content is created or hidden.
@@ -630,9 +638,9 @@ sections a smooth scroll passes, and stays on the target the reader chose.
 
 ### Copy button
 
-`CopyButton` copies a value with the asynchronous Clipboard API (core
-`createCopyFeedback`); it never reads the clipboard and has no `execCommand`
-fallback. Place it beside the visible value it copies.
+`CopyButton` copies a value with the asynchronous Clipboard API; it never reads
+the clipboard and has no `execCommand` fallback. Place it beside the visible
+value it copies.
 
 ```vue
 <script setup>

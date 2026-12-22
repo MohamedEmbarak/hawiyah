@@ -1,9 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  DEFAULT_LISTBOX_PAGE_SIZE, createComboboxState, filterOptions, getComboboxCommitOption, getListboxPageSize,
-  getPageEnabledIndex, normalizeSearch, transitionCombobox,
-} from '../src/index.js';
-import type { ComboboxState, Option } from '../src/index.js';
+import { filterOptions, normalizeSearch } from '../src/index.js';
+import { DEFAULT_LISTBOX_PAGE_SIZE, createComboboxState, getComboboxCommitOption, getListboxPageSize, getPageEnabledIndex, transitionCombobox } from '../src/internal.js';
+import type { Option } from '../src/index.js';
+import type { ComboboxState } from '../src/internal.js';
 
 /** normalizeSearch before the Arabic letter variants were added: the oracle for every other script. */
 const previousNormalizeSearch = (value: string) => value.normalize('NFKD')

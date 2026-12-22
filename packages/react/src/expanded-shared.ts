@@ -1,7 +1,10 @@
+'use client';
 import { useEffect, useReducer, useRef } from 'react';
 import type { RefObject } from 'react';
-import { observeFieldFocus, observeFormReset } from '@hawiyah/core';
-import type { FieldFocusHandlers, FormResetObserver } from '@hawiyah/core';
+import { observeFormReset } from '@hawiyah/core';
+import type { FormResetObserver } from '@hawiyah/core';
+import { observeFieldFocus } from '@hawiyah/core/internal';
+import type { FieldFocusHandlers } from '@hawiyah/core/internal';
 /** Runs `reset` after a native reset of the control's form has been applied, then renders the component once more,
  * so that controlled props are written to the DOM again. Attached after mount; nothing runs on the server. */
 export function useFormReset(node: RefObject<Element | null>, reset?: () => void) {

@@ -1,6 +1,8 @@
+'use client';
 import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, ComponentPropsWithRef, CSSProperties, ReactElement, ReactNode } from 'react';
-import { createTypeahead, focusClickedTrigger, getDirection, getNextEnabledIndex, hasText, isTypeaheadKey, keepPanelInView, observeReadonlyChoice, prepareToastDismissFocus, restoreFocus } from '@hawiyah/core';
+import { getDirection } from '@hawiyah/core';
+import { createTypeahead, focusClickedTrigger, getNextEnabledIndex, hasText, isTypeaheadKey, keepPanelInView, observeReadonlyChoice, prepareToastDismissFocus, restoreFocus } from '@hawiyah/core/internal';
 import type { Option } from '@hawiyah/core';
 import { Button } from './forms.js';
 import { Dialog } from './interactive.js';
@@ -10,9 +12,9 @@ import type { FieldName, RootName } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
 type ToggleBase = Omit<ComponentPropsWithRef<'fieldset'>, 'defaultValue' | 'onChange'> & FieldName & { options: readonly Option[]; hint?: ReactNode; error?: ReactNode; /** Single selection: every radio is required. Multiple: at least one option, with `requiredMessage`. */ required?: boolean; name?: string; form?: string; readOnly?: boolean; variant?: 'segmented' | 'outline'; /** Hides the legend visually; it stays the accessible name of the group. */ labelHidden?: boolean };
-export type SingleToggleGroupProps = ToggleBase & { multiple?: false; requiredMessage?: undefined; value?: string; defaultValue?: string; onValueChange?: (value: string) => void };
+type SingleToggleGroupProps = ToggleBase & { multiple?: false; requiredMessage?: undefined; value?: string; defaultValue?: string; onValueChange?: (value: string) => void };
 /** `requiredMessage` is the custom validity message of a required multiple group without an option. */
-export type MultipleToggleGroupProps = ToggleBase & { multiple: true; value?: readonly string[]; defaultValue?: readonly string[]; onValueChange?: (value: string[]) => void } & ({ required?: false; requiredMessage?: string } | { required?: boolean; requiredMessage: string });
+type MultipleToggleGroupProps = ToggleBase & { multiple: true; value?: readonly string[]; defaultValue?: readonly string[]; onValueChange?: (value: string[]) => void } & ({ required?: false; requiredMessage?: string } | { required?: boolean; requiredMessage: string });
 export type ToggleGroupProps = SingleToggleGroupProps | MultipleToggleGroupProps;
 export function ToggleGroup(props: ToggleGroupProps) {
   const { options, label, labelHidden = false, hint, error, required, requiredMessage, name, form, readOnly, variant = 'segmented', multiple, value, defaultValue, onValueChange: _onValueChange, className, disabled, ref, ...native } = props;

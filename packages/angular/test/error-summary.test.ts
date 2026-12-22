@@ -1,14 +1,14 @@
 import { missingTextWarnings } from './fixtures/texts';
 import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
-import type { ErrorSummaryItem, HwErrorSummaryComponent } from '@hawiyah/angular';
+import type { HwErrorSummaryItem, HwErrorSummaryComponent } from '@hawiyah/angular';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { attributesOf, markup, page } from './fixtures/page';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
 afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren(); });
 
-const items: readonly ErrorSummaryItem[] = [{ fieldId: 'name', message: 'أدخل الاسم' }, { fieldId: 'delivery', message: 'اختر طريقة الاستلام' }];
+const items: readonly HwErrorSummaryItem[] = [{ fieldId: 'name', message: 'أدخل الاسم' }, { fieldId: 'delivery', message: 'اختر طريقة الاستلام' }];
 type State = Record<string, unknown>;
 const attributes = 'title="تعذر إرسال الطلب" [items]="items"';
 function view(template: string, state: State = {}) {

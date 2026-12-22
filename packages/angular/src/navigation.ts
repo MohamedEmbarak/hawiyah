@@ -4,7 +4,8 @@ import { injectIsBrowser } from './platform';
 import { injectId } from './ids';
 import { HW_STEPPER_OWNER, HwTexts } from './text';
 import { HwNamedRoot } from './root-name';
-import { getDirection, getNextEnabledIndex, getPaginationItems, normalizePaginationPage, normalizePaginationTotal, observeTabOverflow, type Direction, type Orientation } from '@hawiyah/core';
+import { getDirection, getPaginationItems, type Direction, type Orientation } from '@hawiyah/core';
+import { getNextEnabledIndex, normalizePaginationPage, normalizePaginationTotal, observeTabOverflow } from '@hawiyah/core/internal';
 
 /** Renders its own panel, so projected content stays in the view that declares it and
  * the tabset can be hydrated after server rendering. */
@@ -13,11 +14,11 @@ export class HwTabComponent {
   @Input({required: true}) value = '';
   @Input({required: true}) label = '';
   @Input({transform: booleanAttribute}) disabled = false;
-  /** Panel identity and visibility, assigned by the owning tabset once it has ordered its tabs. */
+  /** @internal Panel identity and visibility, assigned by the owning tabset once it has ordered its tabs. */
   readonly panelId = signal('');
-  readonly tabId = signal('');
-  readonly active = signal(false);
-  /** Notify the owning tabset when projected input state changes. */
+  /** @internal */ readonly tabId = signal('');
+  /** @internal */ readonly active = signal(false);
+  /** @internal Notifies the owning tabset when projected input state changes. */
   readonly stateChanges = new EventEmitter<void>();
   ngOnChanges(): void {this.stateChanges.emit();}
 }
@@ -37,10 +38,10 @@ export class HwTabsComponent extends HwNamedRoot {
   /** Accessible name of the overflow disclosure. Required unless overflow is 'scroll'. */
   @Input() overflowLabel = '';
   @Output() readonly valueChange = new EventEmitter<string>();
-  @ContentChildren(HwTabComponent) tabs!: QueryList<HwTabComponent>;
-  @ViewChildren('tabButton') buttons!: QueryList<ElementRef<HTMLButtonElement>>;
-  @ViewChild('tabBar') tabBar?: ElementRef<HTMLElement>;
-  @ViewChild('overflowDetails') overflowDetails?: ElementRef<HTMLDetailsElement>;
+  @ContentChildren(HwTabComponent) protected tabs!: QueryList<HwTabComponent>;
+  @ViewChildren('tabButton') private buttons!: QueryList<ElementRef<HTMLButtonElement>>;
+  @ViewChild('tabBar') private tabBar?: ElementRef<HTMLElement>;
+  @ViewChild('overflowDetails') private overflowDetails?: ElementRef<HTMLDetailsElement>;
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly browser = injectIsBrowser();
@@ -51,11 +52,11 @@ export class HwTabsComponent extends HwNamedRoot {
   private tabSubscriptions: Array<{unsubscribe(): void}> = [];
   private tabsSubscription?: {unsubscribe(): void};
   private outside = (event: Event) => {if (!this.tabBar?.nativeElement.contains(event.target as Node)) this.closeOverflow();};
-  hiddenTabs: number[] = [];
-  focusedValue = '';
-  get activeValue(): string { return this.tabs?.find(tab => tab.value === this.value && !tab.disabled)?.value ?? this.tabs?.find(tab => !tab.disabled)?.value ?? ''; }
-  get focusValue(): string { const visible = this.tabs?.filter((tab, index) => !tab.disabled && !this.hiddenTabs.includes(index)) ?? []; return visible.find(tab => tab.value === this.focusedValue)?.value ?? visible.find(tab => tab.value === this.activeValue)?.value ?? visible[0]?.value ?? ''; }
-  get overflowActive(): boolean {return this.hiddenTabs.some(index => this.tabs?.get(index)?.value === this.activeValue);}
+  protected hiddenTabs: number[] = [];
+  protected focusedValue = '';
+  protected get activeValue(): string { return this.tabs?.find(tab => tab.value === this.value && !tab.disabled)?.value ?? this.tabs?.find(tab => !tab.disabled)?.value ?? ''; }
+  protected get focusValue(): string { const visible = this.tabs?.filter((tab, index) => !tab.disabled && !this.hiddenTabs.includes(index)) ?? []; return visible.find(tab => tab.value === this.focusedValue)?.value ?? visible.find(tab => tab.value === this.activeValue)?.value ?? visible[0]?.value ?? ''; }
+  protected get overflowActive(): boolean {return this.hiddenTabs.some(index => this.tabs?.get(index)?.value === this.activeValue);}
   ngAfterContentInit(): void {
     const bind = () => {
       this.tabSubscriptions.forEach(subscription => subscription.unsubscribe());
@@ -99,13 +100,13 @@ export class HwTabsComponent extends HwNamedRoot {
     else {const focusedElement = this.host.nativeElement.ownerDocument.activeElement; if (focusedElement?.getAttribute('data-hw-overflow-hidden') === 'true' && this.tabBar?.nativeElement.contains(focusedElement)) this.overflowDetails?.nativeElement.querySelector('summary')?.focus();}
   }
   ngOnDestroy(): void {this.overflowObserver?.destroy();this.tabsSubscription?.unsubscribe();this.tabSubscriptions.forEach(subscription => subscription.unsubscribe()); this.host.nativeElement.ownerDocument.removeEventListener('click', this.outside);}
-  closeOverflow(): void {if (this.overflowDetails) this.overflowDetails.nativeElement.open = false;}
-  overflowSelect(value: string): void {if (!this.tabs.find(tab => tab.value === value && !tab.disabled)) return; this.select(value); this.closeOverflow(); this.overflowDetails?.nativeElement.querySelector('summary')?.focus();}
-  overflowKey(event: KeyboardEvent): void {if (event.key === 'Escape' && this.overflowDetails?.nativeElement.open) {event.preventDefault(); this.closeOverflow(); this.overflowDetails.nativeElement.querySelector('summary')?.focus();}}
-  tabId(index: number): string { return `${this.id}-tab-${index}`; }
-  panelId(index: number): string { return `${this.id}-panel-${index}`; }
-  select(value: string): void { if (!this.tabs.find(tab => tab.value === value && !tab.disabled)) return; this.value = value; this.focusedValue = value; this.syncPanels(); this.valueChange.emit(value); }
-  keydown(event: KeyboardEvent, index: number): void {
+  private closeOverflow(): void {if (this.overflowDetails) this.overflowDetails.nativeElement.open = false;}
+  protected overflowSelect(value: string): void {if (!this.tabs.find(tab => tab.value === value && !tab.disabled)) return; this.select(value); this.closeOverflow(); this.overflowDetails?.nativeElement.querySelector('summary')?.focus();}
+  protected overflowKey(event: KeyboardEvent): void {if (event.key === 'Escape' && this.overflowDetails?.nativeElement.open) {event.preventDefault(); this.closeOverflow(); this.overflowDetails.nativeElement.querySelector('summary')?.focus();}}
+  protected tabId(index: number): string { return `${this.id}-tab-${index}`; }
+  protected panelId(index: number): string { return `${this.id}-panel-${index}`; }
+  protected select(value: string): void { if (!this.tabs.find(tab => tab.value === value && !tab.disabled)) return; this.value = value; this.focusedValue = value; this.syncPanels(); this.valueChange.emit(value); }
+  protected keydown(event: KeyboardEvent, index: number): void {
     if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
     const keys = this.orientation === 'vertical' ? ['ArrowUp', 'ArrowDown', 'Home', 'End'] : ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
     if (!keys.includes(event.key)) return;
@@ -124,7 +125,7 @@ export class HwBreadcrumbComponent extends HwNamedRoot {
   @Input() items: readonly HwBreadcrumbItem[] = [];
   protected readonly texts = new HwTexts('hw-breadcrumb');
   /** The first item flagged current, else the last item. It is text: never a link and never a tab stop. */
-  get currentIndex(): number { const flagged = this.items.findIndex(item => item.current); return flagged === -1 ? this.items.length - 1 : flagged; }
+  protected get currentIndex(): number { const flagged = this.items.findIndex(item => item.current); return flagged === -1 ? this.items.length - 1 : flagged; }
 }
 
 @Component({ selector: 'hw-pagination', standalone: true, template: `<nav #root class="hw-pagination" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-disabled]="disabled || null" [hidden]="hideOnSinglePage && total === 1" (keydown)="key($event)" (click)="guardClick($event)">
@@ -159,15 +160,14 @@ export class HwPaginationComponent extends HwNamedRoot {
   @Input({required: true}) goLabel = '';
   protected readonly texts = new HwTexts('hw-pagination');
   @Output() readonly pageChange = new EventEmitter<number>();
-  @ViewChild('root') root?: ElementRef<HTMLElement>;
+  @ViewChild('root') private root?: ElementRef<HTMLElement>;
   private pendingFocus = false;
   private ancestorObserver?: MutationObserver;
   private outside = (event: Event) => {if(this.root && !this.root.nativeElement.contains(event.target as Node)) this.close();};
-  get total(): number { return normalizePaginationTotal(this.totalPages); }
-  get current(): number { return normalizePaginationPage(this.page, this.total); }
-  get entries() { return getPaginationItems(this.current, this.total, this.siblingCount).map(item => typeof item === 'number' ? {page: item, start: 0, end: 0} : {page: 0, ...item}); }
-  get pages(): number[] { return this.entries.map(item => item.page); }
-  gapPages(item: {start: number; end: number}): number[] { return item.end - item.start < 100 ? Array.from({length: item.end - item.start + 1}, (_, index) => item.start + index) : []; }
+  protected get total(): number { return normalizePaginationTotal(this.totalPages); }
+  protected get current(): number { return normalizePaginationPage(this.page, this.total); }
+  protected get entries() { return getPaginationItems(this.current, this.total, this.siblingCount).map(item => typeof item === 'number' ? {page: item, start: 0, end: 0} : {page: 0, ...item}); }
+  protected gapPages(item: {start: number; end: number}): number[] { return item.end - item.start < 100 ? Array.from({length: item.end - item.start + 1}, (_, index) => item.start + index) : []; }
   private close(except?: HTMLDetailsElement) { this.root?.nativeElement.querySelectorAll<HTMLDetailsElement>('.hw-pagination-gap[open]').forEach(details => {if(details !== except) details.open = false;}); }
   private blocked() { return this.disabled || !!this.root?.nativeElement.querySelector<HTMLButtonElement>(':scope > [data-hw-page]')?.matches(':disabled'); }
   private syncInherited() {
@@ -188,31 +188,31 @@ export class HwPaginationComponent extends HwNamedRoot {
   }
   ngOnDestroy() { this.root?.nativeElement.ownerDocument.removeEventListener('click', this.outside);this.ancestorObserver?.disconnect(); }
   ngOnChanges() { this.close(); }
-  guardClick(event: MouseEvent) { if(this.blocked()) {event.preventDefault();event.stopPropagation();this.syncInherited();} }
+  protected guardClick(event: MouseEvent) { if(this.blocked()) {event.preventDefault();event.stopPropagation();this.syncInherited();} }
   ngAfterViewChecked() { this.syncInherited();if(this.pendingFocus) {this.pendingFocus = false; this.root?.nativeElement.querySelector<HTMLElement>('[aria-current="page"]')?.focus();} }
-  toggled(event: Event) { const details = event.currentTarget as HTMLDetailsElement; if(this.blocked()) this.syncInherited();else if(details.open) this.close(details); }
-  key(event: KeyboardEvent) {
+  protected toggled(event: Event) { const details = event.currentTarget as HTMLDetailsElement; if(this.blocked()) this.syncInherited();else if(details.open) this.close(details); }
+  protected key(event: KeyboardEvent) {
     if(this.blocked() && ['Enter',' '].includes(event.key)) {event.preventDefault();this.syncInherited();return;}
     if(event.defaultPrevented || event.key !== 'Escape') return;
     const details = (event.target as HTMLElement).closest<HTMLDetailsElement>('.hw-pagination-gap[open]');
     if(details) {event.preventDefault(); details.open = false; details.querySelector<HTMLElement>('summary')?.focus();}
   }
-  select(page: number, gap?: HTMLDetailsElement | null): void {
+  protected select(page: number, gap?: HTMLDetailsElement | null): void {
     if(this.blocked() || !Number.isFinite(page)) return;
     const next = normalizePaginationPage(page, this.total), changed = next !== this.current; this.close();
     if(gap) {gap.querySelector<HTMLElement>('summary')?.focus(); this.pendingFocus = changed;}
     if(changed) {this.page = next; this.pageChange.emit(next);}
   }
-  gapSelect(event: Event, page: number) { this.select(page, (event.currentTarget as HTMLElement).closest('details')); }
-  jump(node: HTMLElement, item: {start: number; end: number}) {
+  protected gapSelect(event: Event, page: number) { this.select(page, (event.currentTarget as HTMLElement).closest('details')); }
+  protected jump(node: HTMLElement, item: {start: number; end: number}) {
     const input = node.querySelector<HTMLInputElement>('input');
     if(!input || this.blocked())return;
     input.dataset.hwJumpTouched='true';
     if(input.checkValidity() && Number.isInteger(input.valueAsNumber) && input.valueAsNumber >= item.start && input.valueAsNumber <= item.end) {input.removeAttribute('aria-invalid');this.select(input.valueAsNumber, node.closest('details'));}
     else {input.setAttribute('aria-invalid','true');input.reportValidity();}
   }
-  jumpInput(event: Event) {const input=event.currentTarget as HTMLInputElement;if(input.dataset.hwJumpTouched==='true'){if(input.checkValidity())input.removeAttribute('aria-invalid');else input.setAttribute('aria-invalid','true');}}
-  jumpKey(event: Event, node: HTMLElement, item: {start: number; end: number}) { event.preventDefault(); this.jump(node, item); }
+  protected jumpInput(event: Event) {const input=event.currentTarget as HTMLInputElement;if(input.dataset.hwJumpTouched==='true'){if(input.checkValidity())input.removeAttribute('aria-invalid');else input.setAttribute('aria-invalid','true');}}
+  protected jumpKey(event: Event, node: HTMLElement, item: {start: number; end: number}) { event.preventDefault(); this.jump(node, item); }
 }
 
 /** `value` keys the step; `current` of the stepper names the current step by it. */
@@ -227,11 +227,11 @@ export class HwStepperComponent extends HwNamedRoot {
   @Input() activeIndex?: number;
   /** State text of a complete step and of an upcoming step, for readers who do not see the check mark and the colour. */
   @Input({required: true}) completeLabel = ''; @Input({required: true}) upcomingLabel = '';
-  state(index: number): 'complete' | 'current' | 'upcoming' {
+  protected state(index: number): 'complete' | 'current' | 'upcoming' {
     const requested = this.activeIndex ?? this.items.findIndex(item => item.value === this.current);
     const active = Number.isInteger(requested) && requested >= -1 && requested <= this.items.length ? requested : -1;
     return this.items[index]?.status ?? (index === active ? 'current' : index < active ? 'complete' : 'upcoming');
   }
   /** The current step is exposed by aria-current; the other two states by their text. */
-  stateText(index: number): string | null { const state = this.state(index); return state === 'complete' ? this.texts.need('completeLabel', this.completeLabel) : state === 'upcoming' ? this.texts.need('upcomingLabel', this.upcomingLabel) : null; }
+  protected stateText(index: number): string | null { const state = this.state(index); return state === 'complete' ? this.texts.need('completeLabel', this.completeLabel) : state === 'upcoming' ? this.texts.need('upcomingLabel', this.upcomingLabel) : null; }
 }

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { checkDistinctName, checkLabelInName, getSummaryListActions, resetTextWarnings } from '@hawiyah/core';
+import { resetTextWarnings } from '@hawiyah/core';
+import { checkDistinctName, checkLabelInName, getSummaryListActions } from '@hawiyah/core/internal';
 
 let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => { resetTextWarnings(); warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); });

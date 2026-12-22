@@ -10,6 +10,7 @@
     "skipLibCheck": true,
     "declaration": true,
     "declarationMap": true,
+    "stripInternal": true,
     "sourceMap": true
   },
   "angularCompilerOptions": { "strictTemplates": true, "compilationMode": "partial" },

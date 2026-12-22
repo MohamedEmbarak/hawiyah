@@ -1,3 +1,38 @@
+import type { Direction, Orientation } from './direction.js';
+
+export function getNextEnabledIndex(
+  current: number,
+  key: string,
+  items: readonly { disabled?: boolean }[],
+  direction: Direction = 'ltr',
+  orientation: Orientation = 'horizontal',
+  wrap = true,
+): number {
+  const count = items.length;
+  if (!count || items.every(item => item.disabled)) return -1;
+  let delta: number;
+  let start: number;
+  if (key === 'Home') { delta = 1; start = -1; }
+  else if (key === 'End') { delta = -1; start = count; }
+  else {
+    if (orientation === 'vertical') {
+      if (key !== 'ArrowDown' && key !== 'ArrowUp') return current;
+      delta = key === 'ArrowDown' ? 1 : -1;
+    } else {
+      if (key !== 'ArrowRight' && key !== 'ArrowLeft') return current;
+      delta = (key === 'ArrowRight' ? 1 : -1) * (direction === 'rtl' ? -1 : 1);
+    }
+    start = !Number.isInteger(current) || current < 0 || current >= count ? (delta === 1 ? -1 : count) : current;
+  }
+  for (let offset = 1; offset <= count; offset++) {
+    const position = start + delta * offset;
+    if (!wrap && (position < 0 || position >= count)) return current;
+    const candidate = (position % count + count) % count;
+    if (!items[candidate]?.disabled) return candidate;
+  }
+  return -1;
+}
+
 /** Page Down and Page Up in a list whose options are the `items`. */
 export type PageKey = 'PageDown' | 'PageUp';
 

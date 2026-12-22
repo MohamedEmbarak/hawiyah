@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { afterNextRender, DestroyRef, ElementRef, EventEmitter, inject, PLATFORM_ID } from '@angular/core';
-import { setOwnValidity } from '@hawiyah/core';
+import { setOwnValidity } from '@hawiyah/core/internal';
 
 /** Call in an injection context. Server rendering stays declarative: measurement, motion,
  * document listeners and choice guards start only in the browser, during hydration. */

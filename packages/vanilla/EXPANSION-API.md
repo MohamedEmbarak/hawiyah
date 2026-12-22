@@ -16,7 +16,7 @@ authored markup first, then from `data-hw-<kebab-name>` on the controller root
 (a template attribute such as `data-hw-page-label="Page {page}"` for a function
 input `getPageLabel(page)`), then from the controller option of the same name,
 which wins. A missing required text renders nothing and logs one development
-warning through core `requireText`; a validation constraint without its message
+warning; a validation constraint without its message
 still blocks submission. The examples below pass every required text; see the
 [package README](README.md) for the full list.
 
@@ -332,8 +332,8 @@ Use `.hw-button-group` with `data-variant="attached"` and optional
 
 Popover uses normal Tab and closes on outside press, on Escape with focus inside
 it (focus returns to the trigger) and when focus leaves it (focus is not moved).
-Menu adds roving ArrowUp/Down/Home/End over enabled items and type-ahead (core
-`createTypeahead`): one printable character without Ctrl, Meta or Alt moves to
+Menu adds roving ArrowUp/Down/Home/End over enabled items and type-ahead: one
+printable character without Ctrl, Meta or Alt moves to
 the next enabled item whose label starts with the typed text, which is forgotten
 500 ms after the last key or when the menu closes; a repeated letter cycles, and a
 key without a match keeps its default action. `createMenu(root, { onAction,
@@ -582,13 +582,13 @@ for window scrolling; an explicit `scrollRoot` option, including `null`, overrid
 it. The default offset is 80px; an explicit option overrides `data-hw-offset`.
 A configured root that has not mounted does not fall back to scrolling the page.
 The navigation is named by its own `aria-label`/`aria-labelledby`, else `label`
-(`data-hw-label`). Its links keep `href="#id"` in markup and are bound with core
-`bindFragmentLink`: on interaction the href resolves to the current document
-under any `<base href>`. The URL fragment is not written unless `updateHash`
-(`data-hw-update-hash="true"`) is set, which writes it with `history.replaceState`.
-An activation reports one change: while the scroll it started is in progress the
-target stays current, so the marker does not step through the sections a smooth
-scroll passes. Wheel, touch or a scrolling key hands the marker back to measurement.
+(`data-hw-label`). Its links keep `href="#id"` in markup; on interaction the href
+resolves to the current document under any `<base href>`. The URL fragment is
+not written unless `updateHash` (`data-hw-update-hash="true"`) is set, which
+writes it with `history.replaceState`. An activation reports one change: while
+the scroll it started is in progress the target stays current, so the marker
+does not step through the sections a smooth scroll passes. Wheel, touch or a
+scrolling key hands the marker back to measurement.
 
 The controller preserves authored list/anchor structure, derives destinations
 from `data-hw-section` or decoded fragment-only hrefs, and marks the current link

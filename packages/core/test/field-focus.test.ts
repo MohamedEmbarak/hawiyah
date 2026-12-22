@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bindGroupLabel, observeFieldFocus } from '../src/index.js';
+import { bindGroupLabel, observeFieldFocus } from '../src/internal.js';
 
 const observers: { destroy(): void }[] = [];
 beforeEach(() => {

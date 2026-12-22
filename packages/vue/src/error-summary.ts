@@ -1,6 +1,7 @@
 import { computed, defineComponent, h, mergeProps, onMounted, ref, useId, watch } from 'vue';
 import type { PropType } from 'vue';
-import { cancelMissingErrorLink, focusErrorTarget, getErrorSummaryEntries, getFragmentHref, hasText, type ErrorSummaryItem } from '@hawiyah/core';
+import { focusErrorTarget, type ErrorSummaryItem } from '@hawiyah/core';
+import { cancelMissingErrorLink, getErrorSummaryEntries, getFragmentHref, hasText } from '@hawiyah/core/internal';
 import { needText, useFragmentLinks } from './shared.js';
 
 /** Lists what is wrong in a form and leads to each field. The application builds `items` and empties it. The default

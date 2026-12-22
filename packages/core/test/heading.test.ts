@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeHeadingLevel } from '../src/index.js';
+import { normalizeHeadingLevel } from '../src/internal.js';
 
 describe('normalizeHeadingLevel', () => {
   it('[HEADING-01] keeps 1 to 6, limits other numbers and falls back for anything that is not a number', () => {

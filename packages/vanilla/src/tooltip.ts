@@ -1,4 +1,4 @@
-import { createCleanup, isDisabled } from '@hawiyah/core';
+import { createCleanup, isDisabled } from '@hawiyah/core/internal';
 import { ensureId, remember, required } from './dom.js';
 
 export interface TooltipOptions { hideDelay?: number; placement?: 'top' | 'bottom' | 'start' | 'end'; align?: 'start' | 'center' | 'end' }

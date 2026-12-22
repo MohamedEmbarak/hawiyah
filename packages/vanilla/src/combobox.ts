@@ -1,5 +1,7 @@
-import { observeFailedSubmission, observeFieldValue, observeFormReset, createCleanup, requireText, createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, transitionCombobox, setOwnValidity } from '@hawiyah/core';
-import type { ComboboxEvent, Option } from '@hawiyah/core';
+import { observeFieldValue, observeFormReset } from '@hawiyah/core';
+import type { Option } from '@hawiyah/core';
+import { createCleanup, createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, observeFailedSubmission, requireText, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
+import type { ComboboxEvent } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, keywords, nativeChange, remember, rememberValidity, required, templated, text, validityMessage } from './dom.js';
 
 export interface ComboboxOptions {

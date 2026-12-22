@@ -1,6 +1,8 @@
+'use client';
 import { useId, useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { hasText, prepareRemovalFocus } from '@hawiyah/core';
+import { prepareRemovalFocus } from '@hawiyah/core';
+import { hasText } from '@hawiyah/core/internal';
 import type { Option } from '@hawiyah/core';
 import { Alert } from './display.js';
 import { useFormReset } from './expanded-shared.js';

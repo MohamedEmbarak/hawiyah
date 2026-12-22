@@ -1,6 +1,8 @@
+'use client';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, Key, ReactNode, HTMLAttributes, Ref } from 'react';
-import { getPortalBranchSummary, hasText, prepareRemovalFocus, sortRows, toggleOption } from '@hawiyah/core';
+import { prepareRemovalFocus, sortRows } from '@hawiyah/core';
+import { getPortalBranchSummary, hasText, toggleOption } from '@hawiyah/core/internal';
 import type { ConsentChoice, FeedbackValue, HeadingLevel, Option } from '@hawiyah/core';
 import { Button, Textarea } from './forms.js';
 import type { ButtonProps } from './forms.js';

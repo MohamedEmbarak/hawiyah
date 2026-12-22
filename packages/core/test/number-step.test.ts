@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { isNumberStepLimit, stepNumberInput } from '../src/index.js';
+import { isNumberStepLimit, stepNumberInput } from '../src/internal.js';
 
 afterEach(() => { document.body.replaceChildren(); });
 const field = (attributes: string) => {

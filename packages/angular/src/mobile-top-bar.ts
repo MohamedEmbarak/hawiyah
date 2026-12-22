@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
-import { normalizeHeadingLevel, type HeadingLevel } from '@hawiyah/core';
+import type { HeadingLevel } from '@hawiyah/core';
+import { normalizeHeadingLevel } from '@hawiyah/core/internal';
 import { headingTemplate } from './heading-template';
 import { HwTexts } from './text';
 

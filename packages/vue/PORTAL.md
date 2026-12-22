@@ -87,13 +87,12 @@ slot is given. Reading and tab order: skip link, notice, brand, menu toggle,
 navigation, actions. Its skip link is
 rendered only when `mainId` names a target; `skipLabel` is then required. The
 skip link is a packaged fragment link: it is rendered as `href="#id"` on the
-server and on first render, is bound with core `bindFragmentLink` after mounting,
-and from the first interaction resolves against the current document under any
-`<base href>`. Escape returns focus to the toggle; selection, outside press and
-focus leaving close the mobile disclosure. Tab is native. Desktop links remain
-visible. `SecondaryNav` uses `items`, a `label` (or `aria-label` /
-`aria-labelledby`) and ordinary page links with `aria-current`, not menu/tablist
-semantics.
+server and on first render, and from the first interaction after mounting it
+resolves against the current document under any `<base href>`. Escape returns
+focus to the toggle; selection, outside press and focus leaving close the mobile
+disclosure. Tab is native. Desktop links remain visible. `SecondaryNav` uses
+`items`, a `label` (or `aria-label` / `aria-labelledby`) and ordinary page links
+with `aria-current`, not menu/tablist semantics.
 
 The 48rem mobile breakpoint is Hawiyah policy. Shared tokens preserve DGA, Hawiyah
 and custom themes. The shell introduces no animations. Source-informed

@@ -17,7 +17,8 @@ version of each. From 1.0.0 they follow [semantic versioning](https://semver.org
 ## What the API is
 
 - What the entry points of the packages export, with its types. A path or a
-  symbol marked internal is not part of it.
+  symbol marked internal is not part of it, such as `@hawiyah/core/internal`,
+  which the adapters of the same version share.
 - Props, inputs, events, models, slots, projection markers and refs.
 - The `hw-` classes, `data-hw-*` hooks and `--hw-` variables that the
   documentation names, and the documented HTML of the vanilla recipes.

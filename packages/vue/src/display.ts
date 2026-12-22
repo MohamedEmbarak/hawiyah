@@ -1,6 +1,8 @@
 import { computed, defineComponent, h, inject, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, watch } from 'vue';
-import { createAccordionMotion, getPaginationItems, normalizePaginationPage, normalizePaginationTotal, observeFieldValue, type FieldValueObserver } from '@hawiyah/core';
-import type { AccordionMotion, HeadingLevel } from '@hawiyah/core';
+import { getPaginationItems, observeFieldValue, type FieldValueObserver } from '@hawiyah/core';
+import { createAccordionMotion, normalizePaginationPage, normalizePaginationTotal } from '@hawiyah/core/internal';
+import type { HeadingLevel } from '@hawiyah/core';
+import type { AccordionMotion } from '@hawiyah/core/internal';
 import type { PropType, VNodeChild } from 'vue';
 import { Button } from './forms.js';
 import { headingTag, listener, listens, needText, optionalText, rootLabel, stepperOwner, useValue } from './shared.js';

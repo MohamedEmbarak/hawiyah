@@ -1,8 +1,10 @@
+'use client';
 import { Children, isValidElement, useEffect, useId, useRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { assignRef, cx, ControlField, Field, InputControl, useControlRef, useFieldControl, useFieldValueRef } from './shared.js';
 import type { FieldAppearance, FieldDecoration } from './shared.js';
-import { observeReadonlyChoice, isDisabled, type Option } from '@hawiyah/core';
+import type { Option } from '@hawiyah/core';
+import { observeReadonlyChoice, isDisabled } from '@hawiyah/core/internal';
 import { useFormReset } from './expanded-shared.js';
 
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {

@@ -1,3 +1,4 @@
+'use client';
 import { createElement, useId } from 'react';
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react';
 import { layoutStyles } from '@hawiyah/core';

@@ -1,7 +1,8 @@
 import { computed, defineComponent, h, mergeProps, nextTick, onUpdated, ref, watch, watchEffect } from 'vue';
 import type { PropType } from 'vue';
-import { formatIdentifier, getIdentifierInputMode, getIdentifierViolation, normalizeIdentifier, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core';
+import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@hawiyah/core';
 import type { IdentifierFormat } from '@hawiyah/core';
+import { getIdentifierInputMode, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
 import { decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
 
 /** An identity, registration or account number of a known format. Attributes reach the input. */

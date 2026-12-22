@@ -1,4 +1,5 @@
-import { createCleanup, observeFormReset, getSearchSuggestions, requireText, isDisabled, observeFieldValue, requestSearchDialogClose, type SearchSuggestionMatch } from '@hawiyah/core';
+import { observeFormReset, observeFieldValue } from '@hawiyah/core';
+import { createCleanup, getSearchSuggestions, requireText, isDisabled, requestSearchDialogClose, type SearchSuggestionMatch } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
 import { emit, ensureId, eventElement, nativeChange, readOnly, remember, required, templated, text, writeText } from './dom.js';
 

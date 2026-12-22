@@ -1,4 +1,5 @@
-import { closeFilterPanel, createCleanup, prepareAppliedFilterFocus, requireText, type AppliedFilterItem } from '@hawiyah/core';
+import type { AppliedFilterItem } from '@hawiyah/core';
+import { closeFilterPanel, createCleanup, prepareAppliedFilterFocus, requireText } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, named, nameRoot, remember, required, templated, text, writeText } from './dom.js';
 
 export type { AppliedFilterItem } from '@hawiyah/core';

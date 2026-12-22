@@ -1,4 +1,5 @@
-import { bindFragmentLink, cancelMissingErrorLink, createCleanup, focusErrorTarget, getErrorSummaryEntries, getFragmentHref, hasText, requireText, type ErrorSummaryItem, type FragmentLink } from '@hawiyah/core';
+import { focusErrorTarget, type ErrorSummaryItem } from '@hawiyah/core';
+import { bindFragmentLink, cancelMissingErrorLink, createCleanup, getErrorSummaryEntries, getFragmentHref, hasText, requireText, type FragmentLink } from '@hawiyah/core/internal';
 import { ensureId, named, remember, text } from './dom.js';
 
 export type { ErrorSummaryItem } from '@hawiyah/core';

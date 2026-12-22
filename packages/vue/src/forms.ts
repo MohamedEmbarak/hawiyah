@@ -1,6 +1,7 @@
 import { onMounted, onUpdated, onBeforeUnmount, computed, defineComponent, h, mergeProps, nextTick, ref, useId, watchEffect } from 'vue';
 import type { PropType, VNodeArrayChildren, VNodeChild } from 'vue';
-import { observeReadonlyChoice, type Option } from '@hawiyah/core';
+import type { Option } from '@hawiyah/core';
+import { observeReadonlyChoice } from '@hawiyah/core/internal';
 import { appearanceProps, decorationProps, joinIds, provideField, requiredMarker, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
 import type { FieldDecoration } from './shared.js';
 

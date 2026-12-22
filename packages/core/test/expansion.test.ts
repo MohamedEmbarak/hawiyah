@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { clampRange, convertCalendarDate, formatCalendarDate, getCalendarDateParts, getCalendarMonth, isCalendarDateSupported, isDateInRange, moveCalendarDate, normalizeDigits, normalizePinInput, sortRows, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '../src/index.js';
+import { convertCalendarDate, formatCalendarDate, getCalendarDateParts, getCalendarMonth, isCalendarDateSupported, isDateInRange, moveCalendarDate, normalizeDigits, normalizePinInput, sortRows, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '../src/index.js';
+import { clampRange } from '../src/internal.js';
 
 describe('expanded shared controls', () => {
   it('normalizes both Arabic digit sets without changing other characters', () => {

@@ -1,44 +1,11 @@
-import {
-  computed,
-  defineComponent,
-  h,
-  mergeProps,
-  nextTick,
-  ref,
-  watch,
-  watchEffect,
-} from "vue";
+import { computed, defineComponent, h, mergeProps, nextTick, ref, watch, watchEffect } from "vue";
 import type { PropType } from "vue";
-import {
-  formatCalendarDate,
-  getCalendarMonth,
-  getDateViolation,
-  getDirection,
-  hasText,
-  isCalendarDateSupported,
-  isDateInRange,
-  isDisabled,
-  moveCalendarDate,
-  normalizeHeadingLevel,
-  setOwnValidity,
-  UMALQURA_MAX_DATE,
-  UMALQURA_MIN_DATE,
-} from "@hawiyah/core";
+import { formatCalendarDate, getCalendarMonth, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from "@hawiyah/core";
 import type { CalendarDay, CalendarSystem, HeadingLevel } from "@hawiyah/core";
+import { hasText, isDisabled, normalizeHeadingLevel, setOwnValidity } from "@hawiyah/core/internal";
 import { Button, decorate } from "./forms.js";
 import { Dialog, Tooltip } from "./interactive.js";
-import {
-  appearanceProps,
-  decorationProps,
-  headingTag,
-  joinIds,
-  needText,
-  optionalText,
-  rootLabel,
-  useField,
-  useFormReset,
-  useValue,
-} from "./shared.js";
+import { appearanceProps, decorationProps, headingTag, joinIds, needText, optionalText, rootLabel, useField, useFormReset, useValue } from "./shared.js";
 
 function dateMessage(message: string) {
   return message.split(/([0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2})/u).map(part =>

@@ -1,4 +1,4 @@
-import { createCleanup, getPortalBranchSummary, hasText, isDisabled, requireText } from '@hawiyah/core';
+import { createCleanup, getPortalBranchSummary, hasText, isDisabled, requireText } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, named, remember, required, text, writeText } from './dom.js';
 import { createSkipLink } from './skip-link.js';
 

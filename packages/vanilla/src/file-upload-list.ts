@@ -1,4 +1,5 @@
-import { createCleanup, createFileUploadAnnouncer, isDisabled, prepareRemovalFocus, type FileUploadItem, type FileUploadStatus } from '@hawiyah/core';
+import { prepareRemovalFocus, type FileUploadItem } from '@hawiyah/core';
+import { createCleanup, createFileUploadAnnouncer, isDisabled, type FileUploadStatus } from '@hawiyah/core/internal';
 import { emit, eventElement, named, remember, required, text, writeText } from './dom.js';
 
 export interface FileUploadListOptions {

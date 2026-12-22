@@ -1,6 +1,7 @@
 import { afterNextRender, booleanAttribute, ChangeDetectorRef, Component, Directive, ElementRef, EventEmitter, HostAttributeToken, HostListener, Input, Output, Renderer2, TemplateRef, ViewChild, inject, signal } from '@angular/core';
 import type { AfterViewChecked, DoCheck, OnDestroy } from '@angular/core';
-import { getPortalBranchSummary, normalizeHeadingLevel, prepareRemovalFocus, sortRows, toggleOption } from '@hawiyah/core';
+import { prepareRemovalFocus, sortRows } from '@hawiyah/core';
+import { getPortalBranchSummary, normalizeHeadingLevel, toggleOption } from '@hawiyah/core/internal';
 import type { ConsentChoice, FeedbackValue, HeadingLevel, Option } from '@hawiyah/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { HwAvatarComponent, HwBadgeComponent } from './presentation';
@@ -80,7 +81,7 @@ export class HwIconButtonComponent extends HwNamedRoot {
   @Input() pressed: boolean | null = null; @Input() variant = 'ghost'; @Input() size = 'md'; @Input() shape: 'square' | 'circle' = 'square';
   @Input() form?: string | null; @Input() name = ''; @Input() value = ''; @Input() controls = '';
   @Input({transform: (value: unknown) => value == null ? null : booleanAttribute(value)}) expanded: boolean | null = null; @Input() hasPopup: 'true' | 'false' | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog' | null = null;
-  @Output() readonly activated = new EventEmitter<MouseEvent>(); @ViewChild('button') button?: ElementRef<HTMLButtonElement>;
+  @Output() readonly activated = new EventEmitter<MouseEvent>(); @ViewChild('button') private button?: ElementRef<HTMLButtonElement>;
   focus() { this.button?.nativeElement.focus(); }
 }
 /** The host is the group. role and aria-label are written only while the component has a value for them: an aria-label or
@@ -146,10 +147,10 @@ export class HwAvatarGroupComponent implements DoCheck {
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly role = injectHostAttribute('role'); private readonly name = injectHostAttribute('aria-label');
   ngDoCheck(): void { this.role.set('group'); this.name.set(this.label || null); if (!this.label && !hostHasName(this.host)) this.texts.need('label', this.label); }
-  get visibleItems() {
+  protected get visibleItems() {
     const rounded = Math.floor(this.max);
     return this.items.slice(0, Number.isNaN(rounded) ? 5 : Math.max(0, rounded));
-  } get remaining() { return this.items.length - this.visibleItems.length; } }
+  } protected get remaining() { return this.items.length - this.visibleItems.length; } }
 @Component({selector: 'hw-data-table', standalone: true, imports: [NgTemplateOutlet], host: forwardedAriaHost, template: `<div class="hw-table-wrap hw-data-table" tabindex="0" role="region" [attr.aria-labelledby]="captionId"><table class="hw-table" [attr.data-variant]="variant" [attr.data-size]="size" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby"><caption [id]="captionId">{{ caption }}</caption><thead><tr>@for (column of columns; track column.key) {<th scope="col" [attr.aria-sort]="sortKey === column.key ? sortDirection : (column.sortable ? 'none' : null)">@if (column.sortable) {<button type="button" [attr.aria-label]="getSortLabel ? getSortLabel(column, nextDirection(column.key)) || null : null" (click)="sort(column.key)">{{ column.label }}<span class="hw-icon" data-size="sm" aria-hidden="true" [attr.data-icon]="sortKey === column.key ? (sortDirection === 'ascending' ? 'arrow-up-02' : 'arrow-down-02') : 'arrow-data-transfer-vertical'"></span></button>} @else {<ng-container>{{ column.label }}</ng-container>}</th>}</tr></thead><tbody>@for (row of sortedRows; track trackRow($index, row); let index = $index) {<tr>${tableCells}</tr>} @empty {<tr><td [attr.colspan]="columns.length || 1">{{ texts.need('emptyMessage', emptyMessage) }}</td></tr>}</tbody></table></div>${tableCell}`})
 export class HwDataTableComponent<Row extends HwDataTableRow = HwDataTableRow> {
   protected readonly captionId = injectId('hw-data-table-caption');
@@ -160,17 +161,17 @@ export class HwDataTableComponent<Row extends HwDataTableRow = HwDataTableRow> {
   @Input({alias: 'aria-describedby'}) ariaDescribedby: string | null = null;
   /** Identity of a row for rendering; without it rows are tracked by index, and sorting rewrites the rows in place. */
   @Input() rowKey?: (row: Row, index: number) => string | number;
-  trackRow(index: number, row: Row): string | number { return this.rowKey ? this.rowKey(row, index) : index; }
+  protected trackRow(index: number, row: Row): string | number { return this.rowKey ? this.rowKey(row, index) : index; }
   @Input({required: true}) caption = ''; @Input() columns: readonly HwDataTableColumn<Row>[] = []; @Input() rows: readonly Row[] = []; /** BCP 47 tag handed to core sortRows. There is no default: without it the rows keep their source order. */ @Input({required: true}) locale = ''; /** Text of the single cell rendered when there are no rows. */ @Input({required: true}) emptyMessage = ''; @Input() sortKey = ''; @Input() sortDirection: 'ascending' | 'descending' = 'ascending'; @Output() readonly sortKeyChange = new EventEmitter<string>(); @Output() readonly sortDirectionChange = new EventEmitter<'ascending' | 'descending'>();
   @Input() variant?: 'default' | 'striped' | 'bordered';
   @Input() size?: 'sm' | 'md' | 'lg';
   /** Optional accessible name of a sort button; direction is the order the button will apply. Without it the button is named by the column label and aria-sort carries the state. */
   @Input() getSortLabel?: (column: HwDataTableColumn<Row>, direction: 'ascending' | 'descending') => string;
   protected readonly texts = new HwTexts('hw-data-table');
-  nextDirection(key: string): 'ascending' | 'descending' { return this.sortKey === key && this.sortDirection === 'ascending' ? 'descending' : 'ascending'; }
-  get sortedRows(): readonly Row[] { return this.sortKey && this.texts.need('locale', this.locale) ? sortRows(this.rows, this.sortKey, this.sortDirection, this.locale) : this.rows; }
+  protected nextDirection(key: string): 'ascending' | 'descending' { return this.sortKey === key && this.sortDirection === 'ascending' ? 'descending' : 'ascending'; }
+  protected get sortedRows(): readonly Row[] { return this.sortKey && this.texts.need('locale', this.locale) ? sortRows(this.rows, this.sortKey, this.sortDirection, this.locale) : this.rows; }
   /** The key is reported when it changed, then the direction when it changed. */
-  sort(key: string): void { const direction = this.nextDirection(key); if (this.sortKey !== key) { this.sortKey = key; this.sortKeyChange.emit(key); } if (this.sortDirection !== direction) { this.sortDirection = direction; this.sortDirectionChange.emit(direction); } }
+  protected sort(key: string): void { const direction = this.nextDirection(key); if (this.sortKey !== key) { this.sortKey = key; this.sortKeyChange.emit(key); } if (this.sortDirection !== direction) { this.sortDirection = direction; this.sortDirectionChange.emit(direction); } }
 }
 
 // The input named title is not a native tooltip on the wrapper element.
@@ -259,14 +260,14 @@ export class HwPortalHeaderComponent {
   @Input({transform: booleanAttribute}) open = false;
   @Output() readonly openChange = new EventEmitter<boolean>();
   private setOpen(next: boolean): void { if (this.open === next) return; this.open = next; this.openChange.emit(next); }
-  branch?: HTMLDetailsElement;
+  protected branch?: HTMLDetailsElement;
   /** The branch heading under a press that has not produced its click yet: that click opens it and closes the others. */
   private pressed: HTMLElement | null = null;
-  @ViewChild('menuToggle') menuToggle?: ElementRef<HTMLButtonElement>;
+  @ViewChild('menuToggle') private menuToggle?: ElementRef<HTMLButtonElement>;
   private readonly host = inject(ElementRef<HTMLElement>);
-  hasGroups(item: HwPortalNavItem) { return item.groups?.some(group => group.links.length); }
-  hasCurrentChild(item: HwPortalNavItem) { return item.groups?.some(group => group.links.some(link => link.current)); }
-  toggleBranch(event: MouseEvent, details: HTMLDetailsElement) {
+  protected hasGroups(item: HwPortalNavItem) { return item.groups?.some(group => group.links.length); }
+  protected hasCurrentChild(item: HwPortalNavItem) { return item.groups?.some(group => group.links.some(link => link.current)); }
+  protected toggleBranch(event: MouseEvent, details: HTMLDetailsElement) {
     event.preventDefault();
     this.branch = this.branch === details ? undefined : details;
     this.pressed = null;
@@ -275,8 +276,8 @@ export class HwPortalHeaderComponent {
   close() { this.branch = undefined; this.setOpen(false); }
   /** Returns nothing: Angular cancels an event whose template listener returns false. */
   protected toggleMenu(): void { this.branch = undefined; this.setOpen(!this.open); }
-  @HostListener('document:pointercancel') released() { this.pressed = null; }
-  @HostListener('keydown', ['$event']) keydown(event: KeyboardEvent) {
+  @HostListener('document:pointercancel') protected released() { this.pressed = null; }
+  @HostListener('keydown', ['$event']) protected keydown(event: KeyboardEvent) {
     this.pressed = null;
     if (event.defaultPrevented || event.key !== 'Escape') return;
     if (this.branch?.isConnected) {
@@ -287,14 +288,14 @@ export class HwPortalHeaderComponent {
       event.preventDefault(); event.stopPropagation(); this.close(); this.menuToggle?.nativeElement.focus();
     }
   }
-  @HostListener('document:pointerdown', ['$event']) outside(event: PointerEvent) {
+  @HostListener('document:pointerdown', ['$event']) protected outside(event: PointerEvent) {
     const target = event.target as Node;
     // A press on a branch heading closes nothing by itself: the heading would move away before its click.
     this.pressed = getPortalBranchSummary(event.target, this.host.nativeElement);
     if (!this.pressed && !this.branch?.contains(target)) this.branch = undefined;
     if (!this.host.nativeElement.contains(target)) this.setOpen(false);
   }
-  @HostListener('focusout', ['$event']) focusout(event: FocusEvent) {
+  @HostListener('focusout', ['$event']) protected focusout(event: FocusEvent) {
     const target = (event.relatedTarget ?? this.host.nativeElement.ownerDocument.activeElement) as Node | null;
     if (!this.pressed?.contains(target) && !this.branch?.contains(target)) this.branch = undefined;
     if (!this.host.nativeElement.contains(target)) this.setOpen(false);
@@ -361,11 +362,11 @@ export class HwFeedbackComponent extends HwNamedRoot {
   @Output() readonly valueChange = new EventEmitter<HwFeedbackValue>();
   /** The value when the reader submits. */
   @Output() readonly feedback = new EventEmitter<HwFeedbackValue>();
-  readonly id = injectId('hw-feedback');
+  protected readonly id = injectId('hw-feedback');
   protected sent = false;
   protected get question(): string | null { return this.ariaLabel || this.ariaLabelledby ? this.label || null : this.texts.need('label', this.label); }
   private change(value: HwFeedbackValue): void { this.sent = false; this.value = value; this.valueChange.emit(value); }
-  choose(helpful: boolean): void { if (!this.disabled && this.value.helpful !== helpful) this.change(this.yesReasons?.length || this.noReasons?.length ? {...this.value, helpful, reasons: []} : {...this.value, helpful}); }
+  protected choose(helpful: boolean): void { if (!this.disabled && this.value.helpful !== helpful) this.change(this.yesReasons?.length || this.noReasons?.length ? {...this.value, helpful, reasons: []} : {...this.value, helpful}); }
   protected reason(value: string, checked: boolean): void { if (!this.disabled) this.change({...this.value, reasons: toggleOption(this.reasons, this.value.reasons, value, checked)}); }
   protected comment(comment: string): void { if (!this.disabled && comment !== this.value.comment) this.change({...this.value, comment}); }
   protected submit(): void { if (this.disabled) return; this.feedback.emit(this.value); this.sent = true; }

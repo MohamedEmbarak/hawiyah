@@ -4,7 +4,8 @@
 // whose rows have a link and a button; custom content is not isolated by the component, so the case puts the Latin file
 // name in bdi. A list without actions stands outside a card. SummaryList has no error and no disabled part.
 import { Component } from '@angular/core';
-import { HwLinkDirective, HwSummaryCardComponent, HwSummaryListComponent, type SummaryListItem } from '@hawiyah/angular';
+import { HwLinkDirective, HwSummaryCardComponent, HwSummaryListComponent } from '@hawiyah/angular';
+import type { SummaryListItem } from '@hawiyah/core';
 import { Link, SummaryCard, SummaryList } from '@hawiyah/react';
 import { enhance } from '@hawiyah/vanilla';
 import { Link as VueLink, SummaryCard as VueSummaryCard, SummaryList as VueSummaryList } from '@hawiyah/vue';

@@ -1,4 +1,6 @@
-import { hasText, requireText, observeFailedSubmission, observeFieldValue, observeFormReset, createCleanup, formatCalendarDate, getCalendarMonth, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, isDisabled, moveCalendarDate, normalizeHeadingLevel, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE, setOwnValidity, type CalendarMonth, type CalendarSystem, type HeadingLevel } from '@hawiyah/core';
+import { formatCalendarDate, getCalendarMonth, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate, observeFieldValue, observeFormReset, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '@hawiyah/core';
+import type { CalendarMonth, CalendarSystem, HeadingLevel } from '@hawiyah/core';
+import { createCleanup, hasText, isDisabled, normalizeHeadingLevel, observeFailedSubmission, requireText, setOwnValidity } from '@hawiyah/core/internal';
 import { createTooltip } from './tooltip.js';
 import { createDialog } from './dialog.js';
 import { emit, ensureId, eventElement, named, nameRoot, nativeChange, readOnly, remember, rememberValidity, required, text, validityMessage, writeContent, writeOptional, writeText } from './dom.js';

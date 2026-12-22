@@ -81,6 +81,9 @@ for (const name of packageNames) {
           throw new Error(`${name}: unknown workspace dependency ${dependency}`);
         manifest[section][dependency] = workspaceVersions[dependency];
       }
+  // The adapters import @hawiyah/core/internal, which promises nothing between versions, so each is packed with exactly this core.
+  if (["vanilla", "react", "vue", "angular"].includes(name) && manifest.dependencies["@hawiyah/core"] !== workspaceVersions["@hawiyah/core"])
+    throw new Error(`${name}: must depend on exactly @hawiyah/core ${workspaceVersions["@hawiyah/core"]}, found ${manifest.dependencies["@hawiyah/core"]}`);
   delete manifest.devDependencies;
   delete manifest.scripts;
   if (release) delete manifest.private;
@@ -221,6 +224,7 @@ import fs from 'node:fs';
 import '@angular/compiler';
 import * as tokens from '@hawiyah/tokens';
 import * as core from '@hawiyah/core';
+import * as internal from '@hawiyah/core/internal';
 import * as vanilla from '@hawiyah/vanilla';
 import * as react from '@hawiyah/react';
 import * as vue from '@hawiyah/vue';
@@ -248,13 +252,18 @@ assert.equal(typeof vanilla.createTreeView,'function');
 assert.equal(typeof vanilla.createPortalHeader,'function');
 for (const name of ['createNavigationDrawer','createStepper','createRating','createPasswordField','createSearchField','createCopyButton','createSideNavigation',
   'createSummaryList','createStepProgress','createFilterPanel','createAppliedFilters','createResultsView','createDateFields','createIdentifierField','createRadioGroup','createCheckboxGroup','createErrorSummary']) assert.equal(typeof vanilla[name],'function');
-for (const name of ['copyText','createCopyFeedback','bindLinkNavigation','isLinkNavigationHandled','getNavigationItemKind','getNavigationGroupEntries','isNavigationGroupOpen','getNavigationCurrentId','revealNavigationCurrent','observeContentNavigation','getDateViolation','observeFormReset','sameValue','prepareRemovalFocus','createTypeahead','isTypeaheadKey','getPortalBranchSummary','evaluateFileSelection',
-  'getSummaryListActions','prepareSummaryListFocus','checkLabelInName','getStepProgress','getStepProgressState','closeFilterPanel','prepareAppliedFilterFocus','prepareFilterClearFocus',
-  'parseDateFields','getDateFieldParts','resolveIdentifierFormat','normalizeIdentifier','formatIdentifier','getIdentifierViolation','setCheckboxGroupValidity','getErrorTarget','getErrorSummaryEntries','focusErrorTarget']) assert.equal(typeof core[name],'function','core missing '+name);
+for (const name of ['copyText','bindLinkNavigation','getNavigationGroupEntries','getDateViolation','observeFormReset','sameValue','prepareRemovalFocus','evaluateFileSelection',
+  'getStepProgress','parseDateFields','getDateFieldParts','normalizeIdentifier','formatIdentifier','getIdentifierViolation','focusErrorTarget']) assert.equal(typeof core[name],'function','core missing '+name);
+// What only the adapters use has its own entry, which promises nothing between versions.
+for (const name of ['createCopyFeedback','isLinkNavigationHandled','getNavigationItemKind','isNavigationGroupOpen','getNavigationCurrentId','revealNavigationCurrent','observeContentNavigation','createTypeahead',
+  'isTypeaheadKey','getPortalBranchSummary','getSummaryListActions','prepareSummaryListFocus','checkLabelInName','getStepProgressState','closeFilterPanel','prepareAppliedFilterFocus',
+  'prepareFilterClearFocus','resolveIdentifierFormat','setCheckboxGroupValidity','getErrorTarget','getErrorSummaryEntries']) {
+  assert.equal(typeof internal[name],'function','core/internal missing '+name); assert.ok(!(name in core),name+' must not be a public name of core');
+}
 for (const name of ['HwTooltipTriggerDirective','HwLinkDirective']) assert.equal(typeof angular[name],'function','Angular missing '+name);
 assert.ok(angular.HW_FIELD, 'Angular missing HW_FIELD');
-assert.deepEqual(core.copyFeedbackIcons,{idle:'copy-01',copied:'tick-02',failed:'alert-02'});
-assert.deepEqual(Object.keys(core.confirmationIcons),['success','info','warning']);
+assert.deepEqual(internal.copyFeedbackIcons,{idle:'copy-01',copied:'tick-02',failed:'alert-02'});
+assert.deepEqual(Object.keys(internal.confirmationIcons),['success','info','warning']);
 assert.deepEqual(Object.keys(core.identifierFormats),['iban','national-id','residency','commercial-registration']);
 // Nothing touches the clipboard on a server: no Clipboard API there, so a copy reports that and writes nothing.
 assert.equal(await core.copyText('نص'),'unavailable');
@@ -292,7 +301,7 @@ assert.ok(!flatCss.includes('Optional application reset'), 'reset.css must stay 
 assert.equal(new URL(import.meta.resolve('@hawiyah/styles')).href,cssEntry.href);
 for (const [,,url] of flatCss.matchAll(/url\\(\\s*(['"]?)([^'")]+)\\1\\s*\\)/g))
   if (!/^(?:[a-z][a-z0-9+.-]*:|\\/|#)/i.test(url)) assert.ok(fs.existsSync(new URL(url.replace(/[?#].*$/,''),cssEntry)),'styles.css references missing '+url);
-for (const [file,marker] of [['components.css','.hw-button'],['extended.css','.hw-calendar'],['layout.css','.hw-grid'],['password-field.css','.hw-password-icon'],['stepper.css','--hw-step-current'],['riyal.css','U+20C1'],['reset.css','box-sizing']]) {
+for (const [file,marker] of [['components.css','.hw-button'],['extended.css','.hw-calendar'],['icons.css','.hw-icon'],['layout.css','.hw-grid'],['password-field.css','.hw-password-icon'],['stepper.css','--hw-step-current'],['riyal.css','U+20C1'],['reset.css','box-sizing']]) {
   if (file !== 'reset.css') assert.ok(flatCss.includes(marker));
   assert.ok(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/'+file)),'utf8').includes(marker));
 }
@@ -321,6 +330,8 @@ assert.ok(!/IBMPlex|fonts\\.css/.test(flatCss),'styles.css must not load the opt
 assert.ok(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/assets/fonts/ibm-plex-LICENSE.txt')),'utf8').includes('SIL OPEN FONT LICENSE Version 1.1'));
 assert.ok(JSON.parse(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/assets/fonts/ibm-plex-provenance.json')),'utf8')).packages.every(pack => pack.license === 'OFL-1.1'));
 for (const [file,marker] of [['code.css','.hw-code-block'],['prose.css','.hw-prose'],['copy.css','.hw-copy']]) { assert.ok(flatCss.includes(marker)); assert.ok(fs.readFileSync(new URL(import.meta.resolve('@hawiyah/styles/'+file)),'utf8').includes(marker)); }
+// Only the named entries resolve: the other source files of styles.css are internal.
+for (const file of ['button.css','nic-buttons.css']) assert.throws(() => import.meta.resolve('@hawiyah/styles/'+file),{code:'ERR_PACKAGE_PATH_NOT_EXPORTED'},'@hawiyah/styles/'+file+' must not resolve');
 assert.deepEqual(warnings,[],'The consumer left a required text or locale unsupplied');
 console.log('Clean tarball consumer: ESM, SSR, Angular APF, CSS exports passed.');
 `,
@@ -328,7 +339,7 @@ console.log('Clean tarball consumer: ESM, SSR, Angular APF, CSS exports passed.'
 console.log(run("node", ["smoke.mjs"], consumer).trim());
 writeFileSync(
   resolve(consumer, "types.ts"),
-  `import * as core from '@hawiyah/core';\nimport * as vanilla from '@hawiyah/vanilla';\nimport * as react from '@hawiyah/react';\nimport * as vue from '@hawiyah/vue';\nimport * as angular from '@hawiyah/angular';\nconst options: core.Option[] = [{value:'a',label:'A'}];\ncore.filterOptions(options,'a');\nvoid [vanilla.enhance,react.Button,vue.Button,angular];\n`,
+  `import * as core from '@hawiyah/core';\nimport * as internal from '@hawiyah/core/internal';\nimport * as vanilla from '@hawiyah/vanilla';\nimport * as react from '@hawiyah/react';\nimport * as vue from '@hawiyah/vue';\nimport * as angular from '@hawiyah/angular';\nconst options: core.Option[] = [{value:'a',label:'A'}];\ncore.filterOptions(options,'a');\nconst scope: internal.CleanupScope = internal.createCleanup();\nvoid [scope,vanilla.enhance,react.Button,vue.Button,angular];\n`,
 );
 run(
   process.execPath,
@@ -381,7 +392,11 @@ for (const check of [
         formats: ["es"],
         fileName: "minimal",
       },
-      rolldownOptions: { external: (id) => /^react(?:-dom)?(?:\/|$)/.test(id) },
+      rolldownOptions: {
+        external: (id) => /^react(?:-dom)?(?:\/|$)/.test(id),
+        // A browser bundle has no use for 'use client'. The React plugin of Vite hides the same warning.
+        onwarn: (warning, show) => { if (warning.code !== "MODULE_LEVEL_DIRECTIVE") show(warning); },
+      },
     },
   });
   const code = readdirSync(output)

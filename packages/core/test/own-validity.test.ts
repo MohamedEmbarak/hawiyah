@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { setCheckboxGroupValidity, setOwnValidity } from '../src/index.js';
+import { setCheckboxGroupValidity, setOwnValidity } from '../src/internal.js';
 
 const input = (type = 'text') => Object.assign(document.createElement('input'), { type });
 

@@ -3,7 +3,8 @@ import { injectHostAttribute } from './host-attributes';
 import { bindAngularFragmentLinks } from './fragment-links';
 import { HwTexts } from './text';
 import { NgStyle } from '@angular/common';
-import { layoutStyles, normalizeHeadingLevel, type HeadingLevel, type LayoutSpacing, type Responsive } from '@hawiyah/core';
+import { layoutStyles, type HeadingLevel, type LayoutSpacing, type Responsive } from '@hawiyah/core';
+import { normalizeHeadingLevel } from '@hawiyah/core/internal';
 import { headingTemplate } from './heading-template';
 
 /** Responsive sizing is expressed as CSS custom properties; no viewport script. */
@@ -20,7 +21,7 @@ export abstract class HwLayout {
   @Input() maxWidth?: string;
   @Input() sidebarWidth?: string;
   @Input() ratio?: number;
-  get styles(): Record<string, string | number> { return layoutStyles(this); }
+  protected get styles(): Record<string, string | number> { return layoutStyles(this); }
 }
 
 // The host element is the layout box: it carries the hw- class and the layout custom properties, and the

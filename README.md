@@ -45,7 +45,7 @@ The guide's interface is in Arabic and English. Its preview shows each example i
 |---|---|
 | `@hawiyah/tokens` | Design values and semantic theme variables |
 | `@hawiyah/styles` | Component CSS, layout helpers, and a separately imported reset |
-| `@hawiyah/core` | Framework-independent behavior, text-requirement checks, and formatting helpers that take the application's locale |
+| `@hawiyah/core` | Framework-independent formatting, date, form and file helpers that take the application's locale, and the behavior the adapters share |
 | `@hawiyah/vanilla` | HTML enhancement controllers with cleanup |
 | `@hawiyah/react` | React components using the shared foundation |
 | `@hawiyah/vue` | Vue components using the shared foundation |

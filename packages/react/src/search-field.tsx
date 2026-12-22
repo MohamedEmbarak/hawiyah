@@ -1,5 +1,6 @@
+'use client';
 import {useCallback, useEffect, useId, useRef, useState} from 'react';
-import {getSearchSuggestions, isDisabled, requestSearchDialogClose} from '@hawiyah/core';
+import {getSearchSuggestions, isDisabled, requestSearchDialogClose} from '@hawiyah/core/internal';
 import {Button, TextField} from './forms.js';
 import type {TextFieldProps} from './forms.js';
 import {assignRef, Field, text as copy, useControllable} from './shared.js';

@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
-import { prepareSummaryListFocus } from '../src/index.js';
+import { prepareSummaryListFocus } from '../src/internal.js';
 
 afterEach(() => { document.body.replaceChildren(); });
 

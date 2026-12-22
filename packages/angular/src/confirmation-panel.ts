@@ -1,5 +1,6 @@
 import { Component, ElementRef, Input, ViewChild } from '@angular/core';
-import { confirmationIcons, hasText, type ConfirmationTone } from '@hawiyah/core';
+import type { ConfirmationTone } from '@hawiyah/core';
+import { confirmationIcons, hasText } from '@hawiyah/core/internal';
 import { HwCopyButtonComponent } from './copy-button';
 import { forwardedAriaHost } from './host-attributes';
 import { injectId } from './ids';

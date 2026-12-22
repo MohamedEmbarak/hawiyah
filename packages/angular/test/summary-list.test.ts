@@ -3,14 +3,14 @@ import './fixtures/texts';
 import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
-import type { SummaryListActionEvent, SummaryListItem } from '@hawiyah/angular';
+import type { HwSummaryListActionEvent, HwSummaryListItem } from '@hawiyah/angular';
 import { attributesOf, markup, page } from './fixtures/page';
 import { missingTextWarnings } from './fixtures/texts';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
 afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren(); vi.restoreAllMocks(); });
 
-const items: SummaryListItem[] = [
+const items: HwSummaryListItem[] = [
   { id: 'name', term: 'Full name', value: 'Sara Ali', actions: [{ value: 'change', label: 'Change', href: '/name' }, { value: 'remove', label: 'Remove' }] },
   { id: 'phone', term: 'Phone' },
 ];
@@ -32,7 +32,7 @@ it('[sl-root] forwards the three aria attributes to the dl and keeps class and i
 });
 
 it('[sl-action] a button reports the item and the action once; it exists only while a listener is bound, a link always', () => {
-  const events: SummaryListActionEvent[] = [];
+  const events: HwSummaryListActionEvent[] = [];
   const { root } = page(`<hw-summary-list [items]="items" ${texts} (action)="events.push($event)" />`, { items, name, events });
   root.querySelector('a')!.addEventListener('click', event => event.preventDefault());
   root.querySelector('a')!.click(); expect(events).toEqual([]);
@@ -42,8 +42,8 @@ it('[sl-action] a button reports the item and the action once; it exists only wh
 });
 
 it('[sl-focus] when the application removes the row, focus moves to the same action of the next row, else the previous one, else to the list', () => {
-  const people: SummaryListItem[] = ['a', 'b', 'c'].map(id => ({ id, term: id.toUpperCase(), value: id, actions: [{ value: 'change', label: 'Change' }, { value: 'remove', label: 'Remove' }] }));
-  const { root, state, update } = page(`<hw-summary-list [items]="items" ${texts} (action)="act($event)" />`, { name, items: people, act(this: { items: SummaryListItem[] }, { item, action }: SummaryListActionEvent) { if (action === 'remove' && item !== 'c') this.items = this.items.filter(row => row.id !== item); } });
+  const people: HwSummaryListItem[] = ['a', 'b', 'c'].map(id => ({ id, term: id.toUpperCase(), value: id, actions: [{ value: 'change', label: 'Change' }, { value: 'remove', label: 'Remove' }] }));
+  const { root, state, update } = page(`<hw-summary-list [items]="items" ${texts} (action)="act($event)" />`, { name, items: people, act(this: { items: HwSummaryListItem[] }, { item, action }: HwSummaryListActionEvent) { if (action === 'remove' && item !== 'c') this.items = this.items.filter(row => row.id !== item); } });
   const button = (label: string) => root.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
   const press = (label: string) => { button(label).focus(); button(label).click(); update(); return document.activeElement; };
   expect(press('Change a')).toBe(button('Change a')); expect(press('Remove a')).toBe(button('Remove b')); expect(press('Remove b')).toBe(button('Remove c'));
@@ -52,7 +52,7 @@ it('[sl-focus] when the application removes the row, focus moves to the same act
 });
 
 it('[sl-focus] focus that the reader or the application placed elsewhere stays there', () => {
-  const people: SummaryListItem[] = ['a', 'b', 'c'].map(id => ({ id, term: id.toUpperCase(), value: id, actions: [{ value: 'change', label: 'Change' }, { value: 'remove', label: 'Remove' }] }));
+  const people: HwSummaryListItem[] = ['a', 'b', 'c'].map(id => ({ id, term: id.toUpperCase(), value: id, actions: [{ value: 'change', label: 'Change' }, { value: 'remove', label: 'Remove' }] }));
   const { root, update } = page(`<input><hw-summary-list [items]="items" ${texts} (action)="last = $event" />`, { name, items: people, last: undefined });
   const button = root.querySelector<HTMLButtonElement>('button[aria-label="Remove b"]')!; button.focus(); button.click(); root.querySelector('input')!.focus();
   update({ items: people.filter(row => row.id !== 'b') }); expect(document.activeElement).toBe(root.querySelector('input'));
@@ -79,7 +79,7 @@ it('[sl-label-in-name] a full name without the visible label is reported once an
 
 it('[sl-distinct-name] one name for the actions of two rows is reported once; a name that moved to another row is not', () => {
   const warnings = missingTextWarnings();
-  const [first, second] = ['Full name', 'Phone'].map(term => ({ id: term, term, value: 'x', actions: [{ value: 'change', label: 'Change', href: '/x' }] })) as [SummaryListItem, SummaryListItem];
+  const [first, second] = ['Full name', 'Phone'].map(term => ({ id: term, term, value: 'x', actions: [{ value: 'change', label: 'Change', href: '/x' }] })) as [HwSummaryListItem, HwSummaryListItem];
   const { root, update } = page(`<hw-summary-list [items]="items" ${texts} />`, { items: [first, second], name }); update({ items: [{ ...first, term: 'Phone' }, { ...second, term: 'Fax' }] });
   expect([...root.querySelectorAll('a')].map(link => link.getAttribute('aria-label'))).toEqual(['Change phone', 'Change fax']); expect(warnings).toEqual([]);
   for (const label of ['Change', 'Change it']) update({ name: () => label });

@@ -1,6 +1,6 @@
 import { defineComponent, h, mergeProps, ref, useId } from 'vue';
 import type { PropType } from 'vue';
-import { confirmationIcons, hasText } from '@hawiyah/core';
+import { confirmationIcons, hasText } from '@hawiyah/core/internal';
 import type { ConfirmationTone } from '@hawiyah/core';
 import { CopyButton } from './copy-button.js';
 import { needText, optionalText } from './shared.js';

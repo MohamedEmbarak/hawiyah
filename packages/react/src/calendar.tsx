@@ -1,11 +1,13 @@
+'use client';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef } from 'react';
-import { formatCalendarDate, getCalendarMonth, getDateViolation, hasText, getDirection, isCalendarDateSupported, isDateInRange, isDisabled, moveCalendarDate, normalizeHeadingLevel, UMALQURA_MIN_DATE, UMALQURA_MAX_DATE, setOwnValidity } from '@hawiyah/core';
+import { formatCalendarDate, getCalendarMonth, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '@hawiyah/core';
 import type { CalendarSystem, HeadingLevel } from '@hawiyah/core';
+import { hasText, isDisabled, normalizeHeadingLevel, setOwnValidity } from '@hawiyah/core/internal';
 import { Button, TextField } from './forms.js';
 import type { TextFieldProps } from './forms.js';
 import { Dialog, Tooltip } from './interactive.js';
-import { assignRef, cx, Field, headingTag, rootLabel, text, useControllable } from './shared.js';
+import { assignRef, cx, FieldLayout, headingTag, rootLabel, text, useControllable } from './shared.js';
 import type { FieldName, RootName } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
@@ -114,7 +116,7 @@ export function DatePicker({ value, defaultValue = '', onValueChange, min, max, 
   const blocked = () => props.disabled || props.readOnly || !input.current || isDisabled(input.current);
   const show = () => { if (!blocked()) { setMonth(isDateInRange(selected, min, max) ? selected : undefined); setOpening(count => count + 1); setOpen(true); } };
   const commit = (date: string) => { const canonical = !date || isDateInRange(date); setDraft(canonical && value !== undefined ? value : date); if (canonical) select(date); };
-  return <Field label={label} hint={hint} error={error || (message ? dateMessage(message) : undefined)} errorRole={!error && message ? 'alert' : undefined} required={props.required} controlId={props.id ?? id} className={cx('hw-date-picker', className)}>
+  return <FieldLayout label={label} hint={hint} error={error || (message ? dateMessage(message) : undefined)} errorRole={!error && message ? 'alert' : undefined} required={props.required} controlId={props.id ?? id} className={cx('hw-date-picker', className)}>
     <div className="hw-date-picker-control">
       <TextField {...props} ref={node => { input.current = node; assignRef(ref, node); }} type="text" min={min} max={max} inputMode="text" aria-haspopup="dialog" aria-controls={dialogId} aria-invalid={error || invalid ? true : props['aria-invalid']} aria-describedby={[props['aria-describedby'], formatted ? formattedId : undefined].filter(Boolean).join(' ') || undefined} value={displayed} onFocus={event => { if (!blocked()) { event.currentTarget.value = draft; event.currentTarget.select(); setEditing(true); } onFocus?.(event); }} onBlur={event => { setEditing(false); onBlur?.(event); }} onChange={event => { if (!blocked()) commit(event.currentTarget.value); }} onKeyDown={event => { onKeyDown?.(event); if (!event.defaultPrevented && !event.nativeEvent.isComposing && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.key === 'ArrowDown' && !blocked()) { event.preventDefault(); show(); } }} />
     <Dialog ref={dialog} id={dialogId} open={open} onOpenChange={next => { if (!next || !blocked()) setOpen(next); }} title={copy.calendar} headingLevel={headingLevel} closeLabel={copy.close as string} trigger={<Button className="hw-date-picker-trigger" variant="ghost" disabled={props.disabled || props.readOnly} aria-label={copy.open} aria-controls={dialogId} aria-expanded={open} onClick={show}><span className="hw-date-picker-icon" aria-hidden="true" /></Button>}>
@@ -125,5 +127,5 @@ export function DatePicker({ value, defaultValue = '', onValueChange, min, max, 
     </div>
     <input type="hidden" name={name} form={props.form} disabled={props.disabled} value={isDateInRange(selected) ? selected : ''} />
     <output id={formattedId} htmlFor={props.id ?? id} className="hw-sr-only hw-date-picker-value" aria-live="polite" aria-atomic="true" hidden={!formatted}>{formatted}</output>
-  </Field>;
+  </FieldLayout>;
 }

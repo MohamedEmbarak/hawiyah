@@ -37,6 +37,7 @@ Status: public 0.3 source preview under Apache-2.0. Seven packages support 85 ca
 ## Implementation rules
 
 - Packages: @hawiyah/tokens, @hawiyah/styles, @hawiyah/core, @hawiyah/vanilla, @hawiyah/react, @hawiyah/vue, @hawiyah/angular.
+- Import from the package entries only. @hawiyah/core/internal is shared by the adapters of one version and has no promise between versions. @hawiyah/styles exports styles.css, reset.css, fonts.css and the part files its README names, not one file per component.
 - Use public exports, hw- CSS classes, and --hw- tokens. Do not invent exports or edit generated dist files.
 - Default foundation is dga; use data-hw-theme="dga" explicitly or data-hw-theme="hawiyah" for the opt-in Signature theme. Custom overrides are application-owned. Mode: data-hw-mode="light|dark". Density: data-hw-density="comfortable|compact|mobile".
 - All 23 supplied DGA snapshots are decoded locally; the former six-file transfer limit is resolved. Verified serialization formats are fig-kiwi v101/v106 with raw-DEFLATE schema and Zstandard message. No standalone web Components Library was supplied. All 40 selected Foundations references match; imported caches require exact identity/mode mapping. Native Mobile/Home/Search observations cover representative frames only. Do not infer exhaustive visual parity, prototype playback, mobile dark-mode coverage, asset rights, or certification. See docs/dga-source-inventory.md and docs/dga-audit-followup.md. Hajj is application-specific and excluded from Hawiyah scope and backlog.

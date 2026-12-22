@@ -1,4 +1,5 @@
-import { createCleanup, hasText, observeFormReset, observeReadonlyChoice, sameValue, setCheckboxGroupValidity } from '@hawiyah/core';
+import { observeFormReset, sameValue } from '@hawiyah/core';
+import { createCleanup, hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
 import { emit, ensureId, nameRoot, readOnly, remember, rememberValidity, text } from './dom.js';
 
 interface ChoiceGroupState {

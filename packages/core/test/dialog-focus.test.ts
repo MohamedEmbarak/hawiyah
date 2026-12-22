@@ -1,5 +1,5 @@
 import { beforeEach, expect, it } from 'vitest';
-import { restoreFocusAfterClose } from '../src/index.js';
+import { restoreFocusAfterClose } from '../src/internal.js';
 
 let dialog: HTMLDialogElement; let opener: HTMLButtonElement; let field: HTMLInputElement; let other: HTMLButtonElement;
 beforeEach(() => {

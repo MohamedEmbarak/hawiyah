@@ -40,6 +40,12 @@ Styles are never imported implicitly. When consuming this repository's workspace
 instead of npm, build the packages before importing their exports. Importing and server-rendering this package require no browser globals.
 Stable associations use React `useId`, including during hydration.
 
+Every module that holds a component starts with `'use client'`. In a framework with
+React Server Components, such as the Next.js App Router, a server component can
+import and render these components and passes them serializable props; a component
+that passes a function, such as `onValueChange` or `getResultsMessage`, is a client
+component of the application.
+
 ## Common conventions
 
 Native attributes, events, `className`, ARIA attributes and React 19 `ref` props
@@ -299,8 +305,8 @@ close button, Escape or native dialog forms.
 
 ### Combobox
 
-The editable single-select input shares `transitionCombobox` and
-`getComboboxOptions` with other adapters. Letter case, diacritics, tatweel and
+The editable single-select input filters and moves the active option by the same
+rules in the four adapters. Letter case, diacritics, tatweel and
 the Arabic letter variants (أ إ آ ٱ, ؤ, ئ, ى, ة) are folded for searching,
 without changing labels or stored values. An option's `keywords` (an array of
 extra terms, such as `['modal', 'popup']` for Dialog) are matched and never
@@ -478,7 +484,7 @@ const [messages, setMessages] = useState([
 
 Popover/Menu trigger elements must forward native button event and ARIA props.
 An open panel is never wider than the viewport and moves back inside it on
-opening and on resize (core `keepPanelInView`), in both directions of text.
+opening and on resize, in both directions of text.
 TreeView is a single-selection navigation structure, without drag/drop or virtual
 rows. Caller-owned items and toast messages remain unchanged until the caller
 applies a callback.
@@ -666,12 +672,12 @@ the component names the landmark instead, and no heading is printed without
 scrolls without changing the URL (with `updateHash` the resolved URL is written
 with `history.replaceState`); keyboard activation also focuses the target.
 Links render as `#id` on the server and on the first client render; once mounted,
-`bindFragmentLink` from `@hawiyah/core` keeps them pointing at the current
-document under a `<base href>`. Skip links in `AppShell`, `PortalHeader` and
-`PortalLayout` are bound the same way. Modified anchor clicks retain browser behavior. Disabled entries
-remain noninteractive text links; no section content is created or hidden.
-An activation reports one change: the marker goes to the chosen section and does
-not step through the sections a smooth scroll passes.
+they keep pointing at the current document under a `<base href>`. Skip links in
+`AppShell`, `PortalHeader` and `PortalLayout` do the same. Modified anchor
+clicks retain browser behavior. Disabled entries remain noninteractive text
+links; no section content is created or hidden. An activation reports one
+change: the marker goes to the chosen section and does not step through the
+sections a smooth scroll passes.
 
 ```tsx
 import {ContentNavigation} from '@hawiyah/react';
