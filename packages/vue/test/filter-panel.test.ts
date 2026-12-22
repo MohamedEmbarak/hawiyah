@@ -25,10 +25,12 @@ let container: HTMLElement; let app: App | undefined; let warn: ReturnType<typeo
 let content: ReturnType<typeof shallowRef<() => VNodeChild>>;
 const messages = () => (warn.mock.calls as unknown[][]).map(call => String(call[0]));
 const warnings = () => messages().filter(message => message.startsWith('Hawiyah:')).map(message => /requires "[^"]+"/.exec(message)![0].slice(10, -1));
-/** Renders the content, or replaces what is rendered now. */
+/** Renders the content, or replaces what is rendered now. The clock moves on after the first render: Vue drops an event of the
+ * millisecond in which a listener was attached when another listener has seen it first, such as the one on the form. */
 async function render(view: () => VNodeChild) {
   if (app) { content.value = view; await nextTick(); return; }
   content = shallowRef(view); app = createApp({ render: () => content.value!() }); app.mount(container); await nextTick();
+  const rendered = Date.now(); while (Date.now() === rendered) await settle();
 }
 const find = <T extends HTMLElement = HTMLElement>(selector: string) => container.querySelector<T>(selector)!;
 const form = () => find<HTMLFormElement>('form');

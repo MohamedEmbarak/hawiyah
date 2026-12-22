@@ -58,8 +58,8 @@ A template ref of a component has the members in this table, and
 | --- | --- |
 | `Button`, `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `NumberField`, `PasswordField`, `SearchField`, `Slider`, `PinInput`, `TagInput`, `FileUpload`, `FileDropzone`, `DatePicker`, `DateFields`, `IdentifierField` | `element`, the native element that holds the control, and `focus()` |
 | `Combobox` | `element`, `focus()`, `show()`, `close()` |
-| `Dialog`, `Drawer`, `NavigationDrawer` | `element`, the native `dialog`, `show()` and `close()` |
-| `Popover` | `show()`, `close()` |
+| `Dialog`, `Drawer`, `NavigationDrawer` | `element`, the native `dialog`, `show(trigger?)` and `close()` |
+| `Popover`, `Menu` | `show()`, `close()` |
 | `Calendar`, `ConfirmationPanel`, `CopyButton`, `ErrorSummary`, `IconButton`, `ResultsView` | `focus()` |
 
 Text inputs, select, combobox and tabs use `v-model`; omitting it

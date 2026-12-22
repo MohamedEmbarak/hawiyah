@@ -44,7 +44,9 @@ function mount({ view, props, state, start }: Case, controlled = true, accept = 
   const app = createApp({ render: () => h(view, { ...props, ...(controlled ? { [state]: value.value } : { [initial]: start }), [`onUpdate:${state}`]: (next: unknown) => { heard.push(next); if (accept) value.value = next; } }) });
   apps.push(app); app.mount(container);
 }
-const settled = async () => { await nextTick(); await nextTick(); };
+/** Waits for the render, and until the clock has moved: Vue drops an event of the millisecond in which a listener was attached
+ * when another listener has seen it first, such as the one on the root of Pagination. No reader is that fast, a test is. */
+const settled = async () => { await nextTick(); await nextTick(); const rendered = Date.now(); while (Date.now() === rendered) await new Promise(resolve => setTimeout(resolve)); };
 
 describe.each(Object.entries(cases))('%s', (_, item) => {
   it.each([true, false])('[TWO-01] the second of two changes in one task builds on the first (controlled: %s)', async controlled => {
