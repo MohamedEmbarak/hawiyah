@@ -39,6 +39,16 @@ for (const Component of [Dialog, Drawer]) {
     await act(() => dialog.close()); await settled(); expect(document.activeElement).toBe(opener);
   });
 
+  it(`[dialog-reopen] a ${Component.name} that opens again before the close event arrives stays open`, async () => {
+    const container = document.createElement('div'); document.body.append(container);
+    const root = createRoot(container); roots.push(root); const asked: boolean[] = [];
+    const render = (open: boolean) => act(() => root.render(<Component title="Review" closeLabel="Close" open={open} onOpenChange={value => { asked.push(value); }} />));
+    await render(true); const dialog = container.querySelector('dialog')!; expect(dialog.open).toBe(true);
+    await render(false); expect(dialog.open).toBe(false);
+    await render(true); expect(dialog.open).toBe(true);
+    await settled(); expect(dialog.open).toBe(true); expect(asked).toEqual([]);
+  });
+
   it(`[dialog-focus] focus that moves on before the close event of a ${Component.name} arrives stays`, async () => {
     const { dialog, field } = await mount(Component);
     await act(() => dialog.dispatchEvent(new Event('cancel', { cancelable: true })));

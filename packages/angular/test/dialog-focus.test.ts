@@ -31,6 +31,16 @@ for (const Component of [HwDialogComponent, HwDrawerComponent]) {
     field.focus(); fixture.componentInstance.show(opener); dialog.close(); await settled(); expect(document.activeElement).toBe(opener);
   });
 
+  it(`[dialog-reopen] ${Component.name} that opens again before the close event arrives stays open`, async () => {
+    const { fixture, dialog } = create(); const asked: boolean[] = [], open = (value: boolean) => { fixture.componentRef.setInput('open', value); fixture.detectChanges(); };
+    fixture.componentInstance.openChange.subscribe(value => asked.push(value));
+    open(true); expect(dialog.open).toBe(true);
+    open(false); expect(dialog.open).toBe(false);
+    open(true); expect(dialog.open).toBe(true);
+    await settled(); expect(dialog.open).toBe(true); expect(asked).toEqual([]);
+    dialog.close(); await settled(); expect(dialog.open).toBe(false); expect(asked).toEqual([false]);
+  });
+
   it(`[dialog-focus] focus that moves on before the close event of ${Component.name} arrives stays`, async () => {
     const { fixture, dialog } = create();
     opener.focus(); fixture.componentInstance.show(opener); dialog.close(); field.focus(); await settled(); expect(document.activeElement).toBe(field);

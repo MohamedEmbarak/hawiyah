@@ -30,7 +30,8 @@ export async function expectFocus(page: Page, part: string, message?: string): P
   await expect.poll(() => focusedPart(page), message).toBe(part);
 }
 
-/** The parts that Tab reaches, from the start of the page to its end. */
+/** The parts that Tab reaches, from the start of the page to its end. Behind the last one Firefox leaves the page and
+ * keeps that part as the active element. */
 export async function tabOrder(page: Page): Promise<string[]> {
   await page.evaluate(() => {
     const start = document.createElement('button');
@@ -39,11 +40,12 @@ export async function tabOrder(page: Page): Promise<string[]> {
     start.focus();
   });
   const total = await page.locator('button, input, select, summary, [tabindex="0"]').count(), order: string[] = [];
+  let last = await page.evaluateHandle(() => document.activeElement);
   for (let step = 0; step < total; step++) {
     await page.keyboard.press('Tab');
-    const part = await focusedPart(page);
-    if (part === 'body' || part.includes('focus-start')) break;
-    order.push(part);
+    const next = await page.evaluateHandle(() => document.activeElement), part = await focusedPart(page);
+    if (part === 'body' || part.includes('focus-start') || await next.evaluate((node, before) => node === before, last)) break;
+    order.push(part); last = next;
   }
   await page.evaluate(() => document.getElementById('focus-start')?.remove());
   return order;

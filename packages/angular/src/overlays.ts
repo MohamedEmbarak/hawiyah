@@ -58,7 +58,8 @@ export class HwDialogComponent implements AfterContentChecked, AfterViewInit, On
   }
   show(trigger?: HTMLElement): void { this.open = true; this.sync(); if (trigger) this.trigger = trigger; this.openChange.emit(true); }
   close(value = ''): void { this.resetBackdrop(); if (this.browser) this.dialog?.nativeElement.close(value); else this.open = false; }
-  protected nativeClosed(): void { this.resetBackdrop(); this.open = false; this.openChange.emit(false); this.closed.emit(this.dialog?.nativeElement.returnValue ?? ''); this.returnFocus(); this.changeDetector.markForCheck(); }
+  /** The native event comes in a later task: a dialog that is open again by then has not closed. */
+  protected nativeClosed(): void { if (this.dialog?.nativeElement.open) return; this.resetBackdrop(); this.open = false; this.openChange.emit(false); this.closed.emit(this.dialog?.nativeElement.returnValue ?? ''); this.returnFocus(); this.changeDetector.markForCheck(); }
   private returnFocus(): void { if (this.dialog) restoreFocusAfterClose(this.dialog.nativeElement, this.trigger, this.previous); this.trigger = this.previous = null; }
   protected resetBackdrop(): void { this.backdropStarted = false; }
   protected cancelledBackdrop(): void { this.resetBackdrop(); this.cancelled.emit(); }

@@ -107,7 +107,8 @@ export const Dialog = defineComponent({
     return () => [slots.trigger?.({ open: show }), h('dialog', mergeProps(attrs, {
       ref: element, class: 'hw-dialog', 'aria-labelledby': attrs['aria-labelledby'] ?? `${id}-title`, 'aria-describedby': attrs['aria-describedby'] ?? (props.description ? `${id}-description` : undefined),
       onCancel: (event: Event) => { backdropStarted = false; if (!event.defaultPrevented) { event.preventDefault(); close(); } },
-      onClose: () => { backdropStarted = false; if (model.value.value) close(); returnFocus(); },
+      // The event comes in a later task: a dialog that is open again by then has not closed.
+      onClose: () => { if (element.value?.open) return; backdropStarted = false; if (model.value.value) close(); returnFocus(); },
       onPointerdown: (event: PointerEvent) => {
         const bounds = element.value!.getBoundingClientRect();
         backdropStarted = !event.defaultPrevented && event.button === 0 && event.target === event.currentTarget &&

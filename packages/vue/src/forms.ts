@@ -1,8 +1,8 @@
 import { onMounted, onUpdated, onBeforeUnmount, computed, defineComponent, h, mergeProps, nextTick, ref, useId, watchEffect } from 'vue';
-import type { PropType, VNodeArrayChildren, VNodeChild } from 'vue';
+import type { PropType, Ref, VNodeArrayChildren, VNodeChild } from 'vue';
 import type { Option } from '@hawiyah/core';
 import { observeReadonlyChoice } from '@hawiyah/core/internal';
-import { appearanceProps, decorationProps, joinIds, provideField, requiredMarker, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
+import { appearanceProps, decorationProps, isDecorated, joinIds, provideField, requiredMarker, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
 import type { FieldDecoration } from './shared.js';
 
 /** The look of a Button, also used by the packaged triggers of Menu and Popover. */
@@ -34,13 +34,14 @@ export const Field = defineComponent({
 });
 
 /** `produced` is a message the component itself produces (a violated constraint): it fills the one p.hw-error
- * with role=alert when the application gives no `error`, whose text always wins and has no role. */
+ * with role=alert when the application gives no `error`, whose text always wins and has no role. A component that can
+ * produce one passes '' while there is none, so that its wrapper stands from the start. */
 export function decorate(props: FieldDecoration, id: string, content: VNodeChild, extraClass?: string, decorationId = id, produced?: VNodeChild) {
-  if (!props.label && !props.hint && !props.error && !extraClass && !produced) return content;
+  if (!extraClass && produced === undefined && !isDecorated()) return content;
   return h('div', { class: ['hw-field', extraClass] }, [
     props.label && h('label', { class: 'hw-label', id: `${decorationId}-label`, for: id }, [props.label, props.required && requiredMarker()]), content,
     props.hint && h('p', { class: 'hw-hint', id: `${decorationId}-hint` }, props.hint),
-    (props.error || produced) && h('p', { class: 'hw-error', id: `${decorationId}-error`, role: props.error ? undefined : 'alert' }, [props.error || produced] as VNodeArrayChildren),
+    Boolean(props.error || produced) && h('p', { class: 'hw-error', id: `${decorationId}-error`, role: props.error ? undefined : 'alert' }, [props.error || produced] as VNodeArrayChildren),
   ]);
 }
 const valueProps = { ...decorationProps, modelValue: String, defaultValue: String, placeholder: String } as const;
@@ -74,6 +75,7 @@ function textControl(tag: 'input' | 'textarea' | 'select', className: string, na
         else if (element.value) element.value.value = model.value.value ?? '';
       });
       expose({ element, focus: () => element.value?.focus() });
+      const heldText = tag === 'select' ? {} : showHeldText(element as Ref<HTMLInputElement | undefined>, () => model.value.value ?? '');
       return () => {
         const slotOptions = tag === 'select' ? slots.default?.() : undefined;
         const hasEmptyOption = props.options.some(option => option.value === '') || slotOptions?.some(node => node.type === 'option' && node.props?.value === '');
@@ -89,7 +91,7 @@ function textControl(tag: 'input' | 'textarea' | 'select', className: string, na
             model.set((event.target as HTMLInputElement).value);
             if (tag === 'select') void syncSelect();
           },
-        }), options);
+        }, heldText), options);
         return decorate(props, field.id.value, control, undefined, field.decorationId.value);
       };
     },

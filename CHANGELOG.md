@@ -142,8 +142,7 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
 
 - **Every field** marks itself after a failed submission: `aria-invalid="true"`
   until the value is valid or the form is reset, in every adapter. In HTML,
-  `enhance()` does this for plain fields too. Core exports
-  `observeFailedSubmission`.
+  `enhance()` does this for plain fields too.
 - **NumberField** shows two step buttons with `incrementLabel` and
   `decrementLabel`. They call the native `stepUp()` and `stepDown()`, start an
   empty field from `min` or 0 and keep focus at a limit. HTML pages use
@@ -191,7 +190,18 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
   took the reader out of the next field and lost what they typed there. In React
   and Vue focus now also returns to a trigger that Safari did not focus when it
   was clicked; the Vue `show()` of Dialog and Drawer takes that element, as in
-  vanilla and Angular. Core exports `restoreFocusAfterClose`.
+  vanilla and Angular. For the same reason a Vue or Angular dialog that was
+  closed and opened again at once, as between two steps of one question, was
+  closed a second time; it now stays open.
+- A field without a visible label keeps its control when its first hint or error
+  appears. In React and Vue the message brought a wrapper with it, which replaced
+  the input: the reader lost focus and caret while typing, and a value the
+  application did not hold. The wrapper now stands from the first render as soon
+  as `label`, `hint` or `error` is passed, also while it is `undefined`. DatePicker
+  in Vue always has it, because it can show a message of its own.
+- Vue: TextField, Textarea, PasswordField, SearchField, PinInput and Slider show
+  the bound value again when the application refuses what the reader typed, as in
+  React. Text that is still being composed stays until the composition ends.
 - DatePicker in Angular submits the date that was typed last, also when Enter follows
   before Angular has rendered, as from a barcode scanner. The form used to send the
   earlier date or none.
@@ -201,8 +211,7 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
   activates a link item instead of scrolling the page.
 - TreeView: ArrowUp on the first item and ArrowDown on the last keep focus
   where it is in every adapter; vanilla, Vue and Angular used to wrap to the
-  other end. Core `getNextEnabledIndex` takes `wrap` as its sixth argument
-  (default `true`, unchanged).
+  other end.
 - The size of every part of a component includes its padding and border, also on a
   page without `reset.css`. An open Popover was wider than a 320px viewport there.
 - The ring of the responsive Stepper shows the share of the steps in Safari too. It was
@@ -243,8 +252,7 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
   `{value, label}`) with the legend `reasonsLabel`, or authored fieldsets
   marked `data-hw-feedback-reasons` in HTML. While either list is given,
   `FeedbackValue` carries `reasons`, the checked values in list order, emptied
-  when the answer changes. Core adds `toggleOption`; the vanilla
-  controller adds `setReasons`.
+  when the answer changes. The vanilla controller adds `setReasons`.
 - The Saudi riyal sign (U+20C1) is native to the packages. `--hw-font-sans`
   and `--hw-font-mono` name the bundled HawiyahRiyal face first, so the
   character renders in any Hawiyah text, not only inside `.hw-riyal`; the face
@@ -271,7 +279,7 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
   - **Enter commits the best match.** With no active option, Enter commits the
     option whose label is the typed query, else the first enabled match in the
     list. Without a typed query or a match, or once an option is committed,
-    Enter is still left to the form. Core adds `getComboboxCommitOption`.
+    Enter is still left to the form.
   - **Page keys; Home and End stay with the caret.** In an open list, PageDown
     and PageUp move the active option by the number of options the list shows
     (10 where nothing is laid out), without wrapping. Following the WAI-ARIA
@@ -279,11 +287,8 @@ Vue template reports a removed prop only with `strictTemplates`. Search for them
     text caret and return visual focus from the list to the input, which stays
     open. **Behaviour change:** Home and End no longer move the active option
     to the first or last option; ArrowUp from the input still reaches the last.
-    Core adds `getPageEnabledIndex`, `getListboxPageSize`,
-    `DEFAULT_LISTBOX_PAGE_SIZE`, the `PageDown`/`PageUp` keys and `pageSize` of
-    the `navigate` event, and a `deactivate` event; `navigate` with Home and
-    End still moves to the first and last option for other callers. The Vue
-    Combobox now scrolls the active option into view, as the other adapters do.
+    The Vue Combobox now scrolls the active option into view, as the other
+    adapters do.
   - **Search keywords.** `Option` takes `keywords`, extra search terms such as
     synonyms (`['modal', 'popup']` for Dialog) that `filterOptions` matches and
     no adapter renders; in markup, `data-hw-keywords` on a combobox option or

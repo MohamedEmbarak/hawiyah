@@ -6,7 +6,7 @@ import type { Option } from '@hawiyah/core';
 import { clampRange, hasText, isDisabled, isFileDrag, isNumberStepLimit, observeReadonlyChoice, setOwnValidity, stepNumberInput } from '@hawiyah/core/internal';
 import { Button, TextField } from './forms.js';
 import type { TextFieldProps } from './forms.js';
-import { assignRef, ControlField, cx, descriptionIds, Field, FieldLayout, InputControl, requiredMarker, text, useControllable, useControlRef, useFailedSubmission, useFieldControl } from './shared.js';
+import { assignRef, ControlField, cx, descriptionIds, Field, FieldLayout, InputControl, isDecorated, requiredMarker, text, useControllable, useControlRef, useFailedSubmission, useFieldControl } from './shared.js';
 import type { FieldAppearance, FieldDecoration, FieldName } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
@@ -30,7 +30,8 @@ export interface NumberFieldProps extends Omit<TextFieldProps, 'type' | 'value' 
   /** Accessible names of the step buttons, which are rendered while both are given. */
   incrementLabel?: string; decrementLabel?: string;
 }
-export function NumberField({ value, defaultValue = null, onValueChange, incrementLabel, decrementLabel, onChange, label, hint, error, className, ref, ...props }: NumberFieldProps) {
+export function NumberField(all: NumberFieldProps) {
+  const { value, defaultValue = null, onValueChange, incrementLabel, decrementLabel, onChange, label, hint, error, className, ref, ...props } = all;
   const input = useRef<HTMLInputElement | null>(null); const [current, setCurrent] = useControllable(value, defaultValue, onValueChange);
   useFormReset(input, () => setCurrent(defaultValue));
   const steps = hasText(incrementLabel) || hasText(decrementLabel);
@@ -39,7 +40,7 @@ export function NumberField({ value, defaultValue = null, onValueChange, increme
   const control = <TextField {...props} ref={node => { input.current = node; assignRef(ref, node); }} type="number" className={cx('hw-number-field', className)} value={current ?? ''} onChange={event => { onChange?.(event); const next = event.currentTarget.valueAsNumber; setCurrent(Number.isNaN(next) ? null : next); }} />;
   const button = (direction: 'up' | 'down', name: string) => <Button className={`hw-number-field-${direction === 'up' ? 'increment' : 'decrement'}`} variant="secondary" size={props.size} disabled={props.disabled} aria-disabled={props.readOnly || isNumberStepLimit(current, direction, props) || undefined} aria-label={name} onClick={() => { if (input.current) stepNumberInput(input.current, direction); }}><span className="hw-icon" data-icon={direction === 'up' ? 'add-01' : 'minus-sign'} data-size="md" aria-hidden="true" /></Button>;
   const content = increment && decrement ? <div className="hw-number-field-control">{button('down', decrement)}{control}{button('up', increment)}</div> : control;
-  if (label == null && hint == null && error == null) return content;
+  if (!isDecorated(all)) return content;
   return <ControlField label={label} hint={hint} error={error} required={props.required} controlId={props.id}>{content}</ControlField>;
 }
 export interface SliderProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'onChange' | keyof FieldAppearance> { value?: number; defaultValue?: number; onValueChange?: (value: number) => void; showValue?: boolean; formatValue?: (value: number) => string }

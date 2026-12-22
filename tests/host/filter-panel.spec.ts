@@ -14,8 +14,11 @@ const isOpen = (group: Locator) => group.evaluate((node) => (node as HTMLDetails
 /** Reads the text of the browser's own validation message, which is not part of the document. */
 const validationMessage = async (page: Page) => findRoles(await accessibilityTree(page), 'alert').map((node) => node.name);
 
+/** Opens or closes the panel. Angular renders after the click has been handled, and until then a control in it takes no focus. */
+const openPanel = async (page: Page, adapter: Adapter) => { await toggle(page, adapter).click(); await expect(content(page, adapter)).toBeVisible(); };
+const closePanel = async (page: Page, adapter: Adapter) => { await toggle(page, adapter).click(); await expect(content(page, adapter)).toBeHidden(); };
 // Below 48rem the content is reached through the toggle.
-const show = async (page: Page, adapter: Adapter) => { if (await toggle(page, adapter).isVisible()) await toggle(page, adapter).click(); };
+const show = async (page: Page, adapter: Adapter) => { if (await toggle(page, adapter).isVisible()) await openPanel(page, adapter); };
 // The existing Angular fields set checked and value as properties and write their size, their variant and autocomplete="off"
 // on the control. FILTER-PANEL-14 compares every other element with nothing left out.
 qualityCases('filter-panel', { prepare: show, ignoreAttributes: ['checked', 'value', 'autocomplete', 'data-size', 'data-variant'] });
@@ -115,7 +118,7 @@ for (const adapter of ADAPTERS) {
 
     test(`FILTER-PANEL-05 ${adapter}: text of twice the size is neither cut off nor beside the page (${lang})`, async ({ page }) => {
       await openCase(page, 'filter-panel', { lang, adapters: [adapter], viewport: NARROW });
-      await toggle(page, adapter).click();
+      await openPanel(page, adapter);
       await doubleTextSize(page);
       // 640 px at 200 % are the 320 px of a zoomed page.
       for (const width of [1280, 640]) {
@@ -130,12 +133,12 @@ for (const adapter of ADAPTERS) {
 
   test(`FILTER-PANEL-06 ${adapter}: the state outlives a resize, and a control with focus stays in the page`, async ({ page }) => {
     await openCase(page, 'filter-panel', { adapters: [adapter], viewport: NARROW });
-    await toggle(page, adapter).click();
+    await openPanel(page, adapter);
     await page.setViewportSize(WIDE);
     await expect(toggle(page, adapter)).toBeHidden();
     await page.setViewportSize(NARROW);
     await expect(content(page, adapter), 'still open').toBeVisible();
-    await toggle(page, adapter).click();
+    await closePanel(page, adapter);
     // The toggle has focus and leaves the page: the next tab stop is the first one of the panel.
     await page.setViewportSize(WIDE);
     await page.keyboard.press('Tab');
@@ -153,7 +156,7 @@ for (const adapter of ADAPTERS) {
     expect(await reported(page, adapter)).toEqual([{ open: true }, { open: false }, { open: true }]);
 
     // Without focus in it the panel closes, as its state says.
-    await toggle(page, adapter).click();
+    await closePanel(page, adapter);
     await page.setViewportSize(WIDE);
     await chips(page, adapter).nth(0).focus();
     await page.setViewportSize(NARROW);
@@ -189,7 +192,7 @@ for (const adapter of ADAPTERS) {
         await page.keyboard.press('Enter');
       };
       await openCase(page, 'filter-panel', { adapters: [adapter], viewport: NARROW });
-      await toggle(page, adapter).click();
+      await openPanel(page, adapter);
       await submit();
       await expectFocus(page, 'toggle');
       await expect(toggle(page, adapter)).toBeInViewport();
@@ -208,13 +211,12 @@ for (const adapter of ADAPTERS) {
   for (const how of ['a script', 'the button'] as const) {
     test(`FILTER-PANEL-08 ${adapter}: submitting with ${how} shows, focuses and explains an invalid control in a closed panel and a closed group`, async ({ page }) => {
       await openCase(page, 'filter-panel', { adapters: [adapter], viewport: NARROW });
-      await toggle(page, adapter).click();
+      await openPanel(page, adapter);
       await number(page, adapter).fill('42');
       await groups(page, adapter).nth(1).locator('summary').click();
       expect(await isOpen(groups(page, adapter).nth(1))).toBe(false);
       if (how === 'a script') {
-        await toggle(page, adapter).click();
-        await expect(content(page, adapter)).toBeHidden();
+        await closePanel(page, adapter);
         await page.evaluate(() => { (document.activeElement as HTMLElement).blur(); document.querySelector<HTMLFormElement>('.hw-filter-panel')!.requestSubmit(); });
       } else await section(page, adapter).locator('.hw-filter-panel [type="submit"]').click();
       await expect(number(page, adapter)).toBeFocused();
@@ -232,10 +234,10 @@ for (const adapter of ADAPTERS) {
 
   test(`FILTER-PANEL-08 ${adapter}: with several invalid controls the first one gets the focus, and all of them can be reached`, async ({ page }) => {
     await openCase(page, 'filter-panel', { adapters: [adapter], viewport: NARROW });
-    await toggle(page, adapter).click();
+    await openPanel(page, adapter);
     await number(page, adapter).fill('42');
     for (const index of [0, 1]) await groups(page, adapter).nth(index).locator('summary').click();
-    await toggle(page, adapter).click();
+    await closePanel(page, adapter);
     await page.evaluate(() => {
       document.querySelector<HTMLInputElement>('[value="documents"]')!.setCustomValidity('Choose another status.');
       document.querySelector<HTMLFormElement>('.hw-filter-panel')!.requestSubmit();
@@ -246,7 +248,7 @@ for (const adapter of ADAPTERS) {
 
   test(`FILTER-PANEL-09 ${adapter}: clearing leaves the controls to the application and focus on the button`, async ({ page }) => {
     await openCase(page, 'filter-panel', { adapters: [adapter], viewport: NARROW });
-    await toggle(page, adapter).click();
+    await openPanel(page, adapter);
     const clear = section(page, adapter).locator('.hw-filter-panel-actions [type="button"]');
     await clear.focus();
     await page.keyboard.press('Enter');
@@ -291,7 +293,7 @@ for (const adapter of ADAPTERS) {
 
   test(`FILTER-PANEL-12 ${adapter}: without handlers the browser submits and resets the form`, async ({ page }) => {
     await openCase(page, 'filter-panel-native', { adapters: [adapter], viewport: NARROW });
-    await toggle(page, adapter).click();
+    await openPanel(page, adapter);
     const search = section(page, adapter).locator('input[name="q"]'), status = section(page, adapter).locator('input[name="status"]');
     await search.fill('address');
     await groups(page, adapter).nth(1).locator('summary').click();

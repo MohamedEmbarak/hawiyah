@@ -42,6 +42,18 @@ for (const Component of [Dialog, Drawer]) {
     controller.value!.show(opener); await nextTick(); dialog.close(); await settled(); expect(document.activeElement).toBe(opener);
   });
 
+  it(`[dialog-reopen] a ${Component.name} that opens again before the close event arrives stays open`, async () => {
+    const open = ref(true); const asked: boolean[] = [];
+    const container = document.createElement('div'); document.body.append(container);
+    const app = createApp({ render: () => h(Component, { title: 'Review', closeLabel: 'Close', open: open.value, 'onUpdate:open': (value: boolean) => { asked.push(value); open.value = value; } }) });
+    apps.push(app); app.mount(container); await nextTick();
+    const dialog = container.querySelector('dialog')!; expect(dialog.open).toBe(true);
+    open.value = false; await nextTick(); expect(dialog.open).toBe(false);
+    open.value = true; await nextTick(); expect(dialog.open).toBe(true);
+    await settled(); expect(dialog.open).toBe(true); expect(asked).toEqual([]);
+    dialog.close(); await settled(); expect(dialog.open).toBe(false); expect(asked).toEqual([false]);
+  });
+
   it(`[dialog-focus] focus that moves on before the close event of a ${Component.name} arrives stays`, async () => {
     const { dialog, field } = await mount(Component);
     dialog.dispatchEvent(new Event('cancel', { cancelable: true })); await nextTick();

@@ -543,7 +543,7 @@ export const DatePicker = defineComponent({
         ]),
         undefined,
         field.id.value,
-        props.error || !validationText.value ? undefined : dateMessage(validationText.value),
+        props.error || !validationText.value ? '' : dateMessage(validationText.value),
       ));
   },
 });

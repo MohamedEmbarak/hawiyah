@@ -1,7 +1,7 @@
 'use client';
 import { Children, isValidElement, useEffect, useId, useRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { assignRef, cx, ControlField, Field, InputControl, useControlRef, useFieldControl, useFieldValueRef } from './shared.js';
+import { assignRef, cx, ControlField, Field, InputControl, isDecorated, useControlRef, useFieldControl, useFieldValueRef } from './shared.js';
 import type { FieldAppearance, FieldDecoration } from './shared.js';
 import type { Option } from '@hawiyah/core';
 import { observeReadonlyChoice, isDisabled } from '@hawiyah/core/internal';
@@ -16,9 +16,10 @@ export function Button({ variant = 'primary', size = 'md', loading, disabled, ty
   return <button {...props} type={type} disabled={disabled || loading} aria-busy={loading || props['aria-busy']} className={cx('hw-button', className)} data-variant={variant} data-size={size}>{children}</button>;
 }
 export interface TextFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'size'>, FieldDecoration, FieldAppearance {}
-export function TextField({ label, hint, error, size = 'md', variant = 'outline', ...props }: TextFieldProps) {
+export function TextField(all: TextFieldProps) {
+  const { label, hint, error, size = 'md', variant = 'outline', ...props } = all;
   const control = <InputControl {...props} data-size={size} data-variant={variant} />;
-  if (label == null && hint == null && error == null) return control;
+  if (!isDecorated(all)) return control;
   return <ControlField label={label} hint={hint} error={error} required={props.required} controlId={props.id}>{control}</ControlField>;
 }
 export interface TextareaProps extends ComponentPropsWithRef<'textarea'>, FieldDecoration, FieldAppearance {}
@@ -28,8 +29,9 @@ function TextareaControl({ size = 'md', variant = 'outline', ...props }: Omit<Te
   const ref = useFieldValueRef(assign);
   return <textarea {...props} {...field} ref={ref} className={cx('hw-textarea', props.className)} data-size={size} data-variant={variant} />;
 }
-export function Textarea({ label, hint, error, ...props }: TextareaProps) {
-  if (label == null && hint == null && error == null) return <TextareaControl {...props} />;
+export function Textarea(all: TextareaProps) {
+  const { label, hint, error, ...props } = all;
+  if (!isDecorated(all)) return <TextareaControl {...props} />;
   return <ControlField label={label} hint={hint} error={error} required={props.required} controlId={props.id}><TextareaControl {...props} /></ControlField>;
 }
 export interface SelectProps extends Omit<ComponentPropsWithRef<'select'>, 'size'>, FieldDecoration, FieldAppearance { options?: readonly Option[]; placeholder?: string }
@@ -42,8 +44,9 @@ function SelectControl({ options, children, placeholder, size = 'md', variant = 
   const hasEmptyOption = options?.some(option => option.value === '') || Children.toArray(children).some(child => isValidElement<{value?: string}>(child) && child.type === 'option' && child.props.value === '');
   return <select {...props} {...field} ref={ref} className={cx('hw-select', props.className)} data-size={size} data-variant={variant}>{placeholder && !props.multiple && !hasEmptyOption && <option value="">{placeholder}</option>}{options?.map(option => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}{children}</select>;
 }
-export function Select({ label, hint, error, ...props }: SelectProps) {
-  if (label == null && hint == null && error == null) return <SelectControl {...props} />;
+export function Select(all: SelectProps) {
+  const { label, hint, error, ...props } = all;
+  if (!isDecorated(all)) return <SelectControl {...props} />;
   return <ControlField label={label} hint={hint} error={error} required={props.required} controlId={props.id}><SelectControl {...props} /></ControlField>;
 }
 export interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'type'>, FieldDecoration { indeterminate?: boolean }

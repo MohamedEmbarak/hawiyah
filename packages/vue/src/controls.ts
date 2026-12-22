@@ -5,7 +5,7 @@ import type { Option } from "@hawiyah/core";
 import { clampRange, hasText, isDisabled, isFileDrag, isNumberStepLimit, setOwnValidity, stepNumberInput } from "@hawiyah/core/internal";
 import type { NumberStepRules } from "@hawiyah/core/internal";
 import { Button, decorate } from "./forms.js";
-import { appearanceProps, decorationProps, hasContent, joinIds, needText, optionalText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset, useValue, validity } from "./shared.js";
+import { appearanceProps, decorationProps, hasContent, joinIds, needText, optionalText, requiredMarker, showHeldText, textOf, useFailedSubmission, useField, useFormReset, useValue, validity } from "./shared.js";
 
 const textProps = {
   ...decorationProps,
@@ -83,6 +83,7 @@ export const PasswordField = defineComponent({
     useFormReset(element, () => { model.set(props.defaultValue); shown.set(false); }, () => {
       if (element.value) { element.value.value = model.value.value; element.value.type = shown.value.value ? "text" : "password"; }
     });
+    const heldText = showHeldText(element, () => model.value.value);
     expose({ element, focus: () => element.value?.focus() });
     return () =>
       decorate(
@@ -109,7 +110,7 @@ export const PasswordField = defineComponent({
                   if (!props.disabled && !props.readonly)
                     model.set((event.target as HTMLInputElement).value);
                 },
-              }),
+              }, heldText),
             ),
             h(
                   Button,
@@ -233,6 +234,7 @@ export const Slider = defineComponent({
     useFormReset(element, () => model.set(target()), () => {
       if (element.value) element.value.value = String(model.value.value);
     });
+    const heldText = showHeldText(element, () => String(model.value.value));
     expose({ element, focus: () => element.value?.focus() });
     return () => {
       const value = model.value.value;
@@ -269,7 +271,7 @@ export const Slider = defineComponent({
               }
               model.set(input.valueAsNumber);
             },
-          }),
+          }, heldText),
         ), props.showValue && h("output", { class: "hw-slider-value", for: field.id.value }, text ?? String(value))],
       );
     };
@@ -530,6 +532,7 @@ export const PinInput = defineComponent({
     useFormReset(element, () => { incomplete.value = false; failed.value = false; model.set(normalize(props.defaultValue)); }, () => {
       if (element.value) element.value.value = normalize(model.value.value);
     });
+    const heldText = showHeldText(element, () => normalize(model.value.value));
     watch(() => model.value.value, () => {
       const code = normalize(model.value.value);
       if (!code || code.length === normalizedLength()) incomplete.value = false;
@@ -571,7 +574,7 @@ export const PinInput = defineComponent({
               incomplete.value = code.length > 0 && code.length < length;
             },
             onInvalid: () => { failed.value = true; },
-          }),
+          }, heldText),
         ),
       );
     };

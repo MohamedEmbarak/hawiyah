@@ -21,6 +21,13 @@ it('[dialog-focus] a closed dialog returns focus to the button that opened it, f
   controller.destroy();
 });
 
+it('[dialog-reopen] a dialog that opens again before the close event arrives stays open', async () => {
+  const { opener, dialog } = parts(); const asked: boolean[] = [], controller = createDialog(dialog, { onOpenChange: open => asked.push(open) });
+  controller.show(opener); controller.close(); controller.show(opener); expect(asked).toEqual([true, false, true]);
+  await settled(); expect(dialog.open).toBe(true); expect(asked).toEqual([true, false, true]);
+  controller.close(); await settled(); expect(document.activeElement).toBe(opener); controller.destroy();
+});
+
 it('[dialog-focus] focus that moves on before the close event arrives stays', async () => {
   const { opener, dialog, field } = parts(); const controller = createDialog(dialog);
   opener.focus(); opener.click(); dialog.close(); field.focus(); await settled(); expect(document.activeElement).toBe(field);

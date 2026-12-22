@@ -1,4 +1,4 @@
-import { Comment, computed, Fragment, h, inject, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId } from 'vue';
+import { Comment, computed, Fragment, getCurrentInstance, h, inject, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId } from 'vue';
 import type { ComputedRef, InjectionKey, PropType, Ref, VNode } from 'vue';
 import { observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
 import type { FieldValueObserver, HeadingLevel } from '@hawiyah/core';
@@ -21,7 +21,6 @@ export function joinIds(...values: unknown[]): string | undefined {
 export function useField(props: FieldDecoration, attrs: Record<string, unknown>, separateNestedHelpers = false) {
   const generated = `hw-${useId()}`;
   const parent = inject(fieldKey, undefined);
-  const decorated = computed(() => Boolean(props.label || props.hint || props.error));
   const id = computed(() => String(attrs.id ?? parent?.value.id ?? generated));
   const decorationId = computed(() => separateNestedHelpers && parent ? generated : id.value);
   const labelId = computed(() => props.label ? `${decorationId.value}-label` : parent?.value.labelId);
@@ -32,10 +31,16 @@ export function useField(props: FieldDecoration, attrs: Record<string, unknown>,
   const controlAttrs = computed(() => ({ id: id.value, 'aria-labelledby': attrs['aria-labelledby'] ?? (attrs['aria-label'] ? undefined : labelId.value),
     'aria-describedby': describedby.value, 'aria-invalid': props.error || parent?.value.invalid || failed.value ? true : attrs['aria-invalid'],
     required: props.required ?? parent?.value.required }));
-  return { id, decorationId, decorated, controlAttrs, failed };
+  return { id, decorationId, controlAttrs, failed };
 }
-/** Runs `attach` for the element in `element` after mount, and again after a render that replaced it: a control moves
- * into a wrapper when its first label, hint, error or step button appears. `attach` returns the function that ends it. */
+/** Whether the application passes a label, a hint or an error, an empty one included. The control then has its wrapper from
+ * the first render: a wrapper that came with the first message would replace the control and take its focus. Called in render. */
+export function isDecorated(): boolean {
+  const given = getCurrentInstance()?.vnode.props;
+  return Boolean(given && ('label' in given || 'hint' in given || 'error' in given));
+}
+/** Runs `attach` for the element in `element` after mount, and again after a render that replaced it, as the first step
+ * button of a NumberField does. `attach` returns the function that ends it. */
 function followElement(element: Ref<Element | undefined>, attach: (current: Element) => () => void) {
   let current: Element | undefined, detach: (() => void) | undefined;
   const sync = () => {
@@ -60,6 +65,15 @@ export function useValue<T>(read: () => T | undefined, initial: T, emit: (value:
   // Notifies only for a change: arrays and tuples are compared by content (core sameValue).
   const set = (next: T) => { const changed = !sameValue(next, value.value); sync(next); if (changed) emit(next); };
   return { value, set, sync };
+}
+/** The listeners that write the held text back when the application refuses what the reader typed: the bound value then
+ * stays as it was, so no render does it. Text in composition waits for its end, because a write would break it off. */
+export function showHeldText(element: Ref<HTMLInputElement | HTMLTextAreaElement | undefined>, held: () => string) {
+  const show = (event: Event) => {
+    if ((event as InputEvent).isComposing) return;
+    void nextTick(() => { if (element.value && element.value.value !== held()) element.value.value = held(); });
+  };
+  return { onInput: show, onCompositionend: show };
 }
 /** Native form reset (CONTRACT.md "Native form reset"): `reset` sets the reset target after the browser has
  * reset the form's controls, and `show` writes the held value back to the native controls on the next tick,

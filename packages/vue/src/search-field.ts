@@ -2,7 +2,7 @@ import {computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onM
 import type {PropType} from 'vue';
 import {getSearchSuggestions, isDisabled, requestSearchDialogClose} from '@hawiyah/core/internal';
 import {Button, decorate} from './forms.js';
-import {appearanceProps, decorationProps, needText, optionalText, useFailedSubmission, useField, useFormReset, useValue} from './shared.js';
+import {appearanceProps, decorationProps, needText, optionalText, showHeldText, useFailedSubmission, useField, useFormReset, useValue} from './shared.js';
 
 export const SearchField = defineComponent({
   name: 'HwSearchField', inheritAttrs: false,
@@ -27,6 +27,7 @@ export const SearchField = defineComponent({
     const search=()=>{if(!element.value || isDisabled(element.value) || composing.value)return;const query=model.value.value.trim();if(query)emit('search',query);close();};
     const choose=(index:number)=>{if(!editable() || composing.value)return;const match=matches.value[index];if(!match)return;write(match.value);element.value?.focus();close();};
     useFormReset(element,()=>{close();composing.value=false;model.set(props.defaultValue);},()=>{if(element.value)element.value.value=model.value.value;});
+    const heldText=showHeldText(element,()=>model.value.value);
     expose({element,focus:()=>{if(element.value && !isDisabled(element.value))element.value.focus();}});
     watch(model.value,()=>{active.value=-1;});
     watch(()=>props.modelValue,value=>{if(value!==expectedValue)close();expectedValue=undefined;});
@@ -66,7 +67,7 @@ export const SearchField = defineComponent({
               if(editable() && matches.value.length && (event.key==='ArrowDown' || event.key==='ArrowUp')){event.preventDefault();opened.value=true;active.value=event.key==='ArrowDown'?(active.value+1)%matches.value.length:(active.value<=0?matches.value.length-1:active.value-1);return;}
               if(event.key==='Enter'){if(expanded.value && active.value>=0){event.preventDefault();choose(active.value);}else search();}
             },
-          })),
+          },heldText)),
           h(Button,{class:'hw-search-clear',variant:'ghost',hidden:!model.value.value || props.readonly,disabled:props.disabled,'aria-label':needText('SearchField','clearLabel',props.clearLabel),'aria-controls':field.id.value,onPointerdown:(event:PointerEvent)=>{if(event.button===0)event.preventDefault();},onMousedown:(event:MouseEvent)=>{if(event.button===0)event.preventDefault();},onClick:()=>{if(editable()){write('');element.value?.focus();close();}}},()=>h('span',{class:'hw-search-clear-icon','aria-hidden':'true'})),
           props.suggestions!==undefined?h('div',{class:'hw-search-suggestions',id:listId.value,role:'listbox','aria-label':optionalText(props.label)??optionalText(attrs['aria-label'] as string|undefined),'aria-labelledby':optionalText(props.label)||optionalText(attrs['aria-label'])?undefined:attrs['aria-labelledby'],hidden:!expanded.value},matches.value.map((match,index)=>h('div',{class:'hw-search-option',dir:'auto',key:match.value,id:`${listId.value}-${index}`,role:'option','aria-selected':index===active.value,onPointerdown:(event:PointerEvent)=>{if(event.button===0)event.preventDefault();},onMousedown:(event:MouseEvent)=>{if(event.button===0)event.preventDefault();},onClick:()=>choose(index)},match.segments.map(segment=>segment.match?h('strong',segment.text):segment.text)))):null,
         ]),

@@ -112,6 +112,7 @@ for (const adapter of ADAPTERS) {
       const toggle = section(page, adapter).locator('.hw-filter-panel-toggle'), label = t('Filter', 'تصفية');
       await tabTo(page, 'toggle');
       await page.keyboard.press('Enter');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
       expect(await tabOrder(page)).toEqual(['toggle', ...PANEL, ...RESULTS]);
       await toggle.focus();
       await tabTo(page, 'approved');

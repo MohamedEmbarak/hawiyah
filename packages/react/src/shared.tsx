@@ -102,6 +102,9 @@ export interface FieldDecoration {
   hint?: ReactNode;
   error?: ReactNode;
 }
+/** Whether the application passes a label, a hint or an error, an empty one included. The control then has its wrapper from
+ * the first render: a wrapper that came with the first message would replace the control and take its focus and its text. */
+export const isDecorated = (props: FieldDecoration) => 'label' in props || 'hint' in props || 'error' in props;
 /** Density and look of a text control, rendered as data-size and data-variant. The native `size` is not offered. */
 export interface FieldAppearance { size?: 'sm' | 'md' | 'lg'; variant?: 'outline' | 'filled' }
 interface FieldContextValue { id: string; labelId?: string; description?: string; invalid: boolean; required?: boolean }

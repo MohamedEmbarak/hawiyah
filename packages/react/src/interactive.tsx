@@ -5,7 +5,7 @@ import { getDirection } from '@hawiyah/core';
 import type { HeadingLevel, Option, Orientation } from '@hawiyah/core';
 import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocusAfterClose, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
 import type { ComboboxEvent } from '@hawiyah/core/internal';
-import { assignRef, cx, Field, headingTag, rootLabel, text, useControllable, useControlRef, useFieldControl, useFieldValueRef, validity } from './shared.js';
+import { assignRef, cx, Field, headingTag, isDecorated, rootLabel, text, useControllable, useControlRef, useFieldControl, useFieldValueRef, validity } from './shared.js';
 import type { FieldAppearance, FieldDecoration, RootName } from './shared.js';
 import { Button } from './forms.js';
 import { useFormReset } from './expanded-shared.js';
@@ -338,9 +338,10 @@ function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQ
     <span id={statusId} className="hw-sr-only" role="status" aria-live="polite" aria-atomic="true">{open ? copy.results?.(results.length) : ''}</span>
   </div>;
 }
-export function Combobox({ label, hint, error, ...props }: ComboboxProps) {
+export function Combobox(all: ComboboxProps) {
+  const { label, hint, error, ...props } = all;
   const id = useId();
-  if (label == null && hint == null && error == null) return <ComboboxControl {...props} />;
+  if (!isDecorated(all)) return <ComboboxControl {...props} />;
   return <Field label={label} hint={hint} error={error} required={props.required} controlId={props.id ?? id}><ComboboxControl {...props} /></Field>;
 }
 
