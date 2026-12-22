@@ -42,6 +42,13 @@ application supplies every text.
   `min` and `max`, outside the range of the shown calendar or refused by
   `isDateDisabled`, as in React. The value itself, and what the change event
   reports, stay as the application set them.
+- Dialog, Drawer and NavigationDrawer: focus that moves on while the dialog
+  closes stays where it is. The browser reports the closing in a later task, and
+  vanilla, Vue and Angular then moved focus to the button a second time, which
+  took the reader out of the next field and lost what they typed there. In React
+  and Vue focus now also returns to a trigger that Safari did not focus when it
+  was clicked; the Vue `show()` of Dialog and Drawer takes that element, as in
+  vanilla and Angular. Core exports `restoreFocusAfterClose`.
 - Menu (React and Vue): the trigger takes focus before the action runs, as in
   vanilla and Angular. A dialog that the action opens returns focus to the
   trigger, and an action that moves focus to a field now keeps it there. Space

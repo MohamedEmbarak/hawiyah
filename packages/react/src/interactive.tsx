@@ -1,6 +1,6 @@
 import { cloneElement, useEffect, useId, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, ComponentPropsWithRef, HTMLAttributes, ReactElement, ReactNode } from 'react';
-import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getDirection, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, transitionCombobox } from '@hawiyah/core';
+import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getDirection, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocusAfterClose, transitionCombobox } from '@hawiyah/core';
 import type { ComboboxEvent, Option, Orientation } from '@hawiyah/core';
 import { assignRef, cx, Field, rootLabel, text, useControllable, useFieldControl, useFieldValueRef, validity } from './shared.js';
 import type { FieldDecoration, RootName } from './shared.js';
@@ -109,7 +109,13 @@ export function Dialog({ open: controlled, defaultOpen = false, onOpenChange, ti
   const [nativeCloseVersion, setNativeCloseVersion] = useState(0);
   const dialog = useRef<HTMLDialogElement | null>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
+  // The activated trigger. Safari does not focus a button that is clicked, so the browser has nothing to return to.
+  const opener = useRef<HTMLElement | null>(null);
   const backdropStarted = useRef(false);
+  const returnFocus = (node: HTMLDialogElement) => {
+    restoreFocusAfterClose(node, opener.current ?? previousFocus.current, previousFocus.current);
+    opener.current = null;
+  };
   const close = () => { backdropStarted.current = false; setOpen(false); };
   useEffect(() => {
     const node = dialog.current;
@@ -121,7 +127,7 @@ export function Dialog({ open: controlled, defaultOpen = false, onOpenChange, ti
     } else if (!open && node.open) {
       backdropStarted.current = false;
       node.close();
-      if (previousFocus.current?.isConnected) previousFocus.current.focus();
+      returnFocus(node);
     }
   }, [open, nativeCloseVersion]);
   useEffect(() => {
@@ -129,19 +135,20 @@ export function Dialog({ open: controlled, defaultOpen = false, onOpenChange, ti
     return () => {
       if (node?.open) {
         node.close();
-        if (previousFocus.current?.isConnected) previousFocus.current.focus();
+        returnFocus(node);
       }
     };
   }, []);
   const context = { close };
   return <>
-    {trigger && cloneElement(trigger, { onClick: event => { trigger.props.onClick?.(event); if (!event.defaultPrevented) setOpen(true); }, 'aria-haspopup': 'dialog' })}
+    {trigger && cloneElement(trigger, { onClick: event => { trigger.props.onClick?.(event); if (!event.defaultPrevented) { opener.current = event.currentTarget; setOpen(true); } }, 'aria-haspopup': 'dialog' })}
     <dialog {...props} ref={node => { dialog.current = node; assignRef(ref, node); }} className={cx('hw-dialog', className)} aria-labelledby={props['aria-labelledby'] ?? `${id}-title`} aria-describedby={props['aria-describedby'] ?? (description ? `${id}-description` : undefined)}
       onCancel={event => { backdropStarted.current = false; onCancel?.(event); if (!event.defaultPrevented) { event.preventDefault(); close(); } }}
       onClose={event => {
         backdropStarted.current = false;
         onClose?.(event);
         if (open && !event.currentTarget.open) {
+          returnFocus(event.currentTarget);
           close();
           if (controlled !== undefined) setNativeCloseVersion(version => version + 1);
         }

@@ -293,6 +293,18 @@ export function restoreFocus(element: HTMLElement | null | undefined): boolean {
   element.focus({ preventScroll: true });
   return element.ownerDocument.activeElement === element;
 }
+
+/**
+ * Returns focus to `element` once a dialog has closed. The browser itself puts focus back on the element that had it
+ * before the dialog opened (`previous`) and reports the closing in a later task. By then the reader, or the
+ * application, can have moved on, for example to the field beside the button. Focus that is not on `previous`, not in
+ * the dialog and not lost on the page therefore stays where it is.
+ */
+export function restoreFocusAfterClose(dialog: HTMLElement, element: HTMLElement | null | undefined, previous: Element | null | undefined = element): boolean {
+  const { activeElement: active, body, documentElement } = dialog.ownerDocument;
+  const unclaimed = !active || active === body || active === documentElement || active === previous || dialog.contains(active);
+  return unclaimed && restoreFocus(element);
+}
 export { observeFieldValue } from './field-value.js';
 export { observeReadonlyChoice } from './readonly-choice.js';
 export { observeFormReset, sameValue } from './form-reset.js';

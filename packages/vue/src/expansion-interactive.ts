@@ -454,12 +454,12 @@ export const Drawer = defineComponent({
   emits: { "update:open": (_value: boolean) => true },
   setup(props, { attrs, slots, emit, expose }) {
     const dialog = ref<{
-      show: () => void;
+      show: (trigger?: HTMLElement) => void;
       close: () => void;
       element: HTMLDialogElement;
     }>();
     expose({
-      show: () => dialog.value?.show(),
+      show: (trigger?: HTMLElement) => dialog.value?.show(trigger),
       close: () => dialog.value?.close(),
       element: computed(() => dialog.value?.element),
     });

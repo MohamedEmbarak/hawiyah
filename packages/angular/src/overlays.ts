@@ -1,6 +1,6 @@
 import { booleanAttribute, AfterViewInit, ChangeDetectorRef, Component, Directive, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, PLATFORM_ID, ViewChild, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { restoreFocus } from '@hawiyah/core';
+import { restoreFocusAfterClose } from '@hawiyah/core';
 import { injectId } from './ids';
 import { HwTexts } from './text';
 import { dialogTemplate } from './dialog-template';
@@ -28,6 +28,8 @@ export class HwDialogComponent implements AfterViewInit, OnChanges, OnDestroy {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly changeDetector = inject(ChangeDetectorRef);
   private trigger: HTMLElement | null = null;
+  /** The element that had focus before the dialog opened: the browser returns focus to it. */
+  private previous: Element | null = null;
   private ready = false;
   private backdropStarted = false;
   protected readonly texts = new HwTexts('hw-dialog');
@@ -39,12 +41,14 @@ export class HwDialogComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (this.open && !dialog.open) {
       this.resetBackdrop();
       this.trigger = dialog.ownerDocument.activeElement as HTMLElement | null;
+      this.previous = this.trigger;
       dialog.showModal();
     } else if (!this.open && dialog.open) { this.resetBackdrop(); dialog.close(); }
   }
   show(trigger?: HTMLElement): void { this.open = true; this.sync(); if (trigger) this.trigger = trigger; this.openChange.emit(true); }
   close(value = ''): void { this.resetBackdrop(); if (this.browser) this.dialog?.nativeElement.close(value); else this.open = false; }
-  closed(): void { this.resetBackdrop(); this.open = false; this.openChange.emit(false); this.returnValue.emit(this.dialog?.nativeElement.returnValue ?? ''); restoreFocus(this.trigger); this.trigger = null; this.changeDetector.markForCheck(); }
+  closed(): void { this.resetBackdrop(); this.open = false; this.openChange.emit(false); this.returnValue.emit(this.dialog?.nativeElement.returnValue ?? ''); this.returnFocus(); this.changeDetector.markForCheck(); }
+  private returnFocus(): void { if (this.dialog) restoreFocusAfterClose(this.dialog.nativeElement, this.trigger, this.previous); this.trigger = this.previous = null; }
   resetBackdrop(): void { this.backdropStarted = false; }
   cancelledBackdrop(): void { this.resetBackdrop(); this.cancelled.emit(); }
   backdropStart(event: PointerEvent): void {
@@ -61,7 +65,7 @@ export class HwDialogComponent implements AfterViewInit, OnChanges, OnDestroy {
     const bounds = dialog.getBoundingClientRect();
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) this.close();
   }
-  ngOnDestroy(): void { if (this.dialog?.nativeElement.open) this.dialog.nativeElement.close(); restoreFocus(this.trigger); }
+  ngOnDestroy(): void { if (this.dialog?.nativeElement.open) this.dialog.nativeElement.close(); this.returnFocus(); }
 }
 
 // The host is the positioned wrapper; the one focusable element projected into it is marked hwTooltipTrigger.

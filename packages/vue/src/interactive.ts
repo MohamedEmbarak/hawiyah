@@ -1,6 +1,6 @@
 import { cloneVNode, computed, defineComponent, h, isVNode, mergeProps, nextTick, onBeforeUnmount, onMounted, ref, useId, watch, watchEffect } from 'vue';
 import type { PropType, VNodeChild } from 'vue';
-import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getDirection, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocus, transitionCombobox } from '@hawiyah/core';
+import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getDirection, getListboxPageSize, getNextEnabledIndex, isDisabled, observeTabOverflow, restoreFocusAfterClose, transitionCombobox } from '@hawiyah/core';
 import type { ComboboxEvent, Option, Orientation } from '@hawiyah/core';
 import { Button, decorate } from './forms.js';
 import { decorationProps, joinIds, needText, optionalText, rootLabel, useField, useFormReset, useValue, validity, withoutName } from './shared.js';
@@ -83,9 +83,12 @@ export const Dialog = defineComponent({
     const element = ref<HTMLDialogElement>();
     const model = useValue(() => props.open, props.defaultOpen, value => emit('update:open', value));
     let previousFocus: HTMLElement | null = null;
+    // The activated trigger. Safari does not focus a button that is clicked, so the browser has nothing to return to.
+    let opener: HTMLElement | null = null;
     let backdropStarted = false;
     const close = () => { backdropStarted = false; model.set(false); };
-    const show = () => { backdropStarted = false; model.set(true); };
+    const show = (trigger?: HTMLElement | Event) => { backdropStarted = false; opener = (trigger instanceof Event ? trigger.currentTarget as HTMLElement | null : trigger) ?? null; model.set(true); };
+    const returnFocus = () => { if (element.value) restoreFocusAfterClose(element.value, opener ?? previousFocus, previousFocus); opener = null; };
     watchEffect(() => {
       const dialog = element.value;
       if (!dialog) return;
@@ -93,14 +96,14 @@ export const Dialog = defineComponent({
         backdropStarted = false;
         previousFocus = dialog.ownerDocument.activeElement as HTMLElement | null;
         dialog.showModal();
-      } else if (!model.value.value && dialog.open) { backdropStarted = false; dialog.close(); restoreFocus(previousFocus); }
+      } else if (!model.value.value && dialog.open) { backdropStarted = false; dialog.close(); returnFocus(); }
     }, { flush: 'post' });
-    onBeforeUnmount(() => { if (element.value?.open) { element.value.close(); restoreFocus(previousFocus); } });
+    onBeforeUnmount(() => { if (element.value?.open) { element.value.close(); returnFocus(); } });
     expose({ element, show, close });
     return () => [slots.trigger?.({ open: show }), h('dialog', mergeProps(attrs, {
       ref: element, class: 'hw-dialog', 'aria-labelledby': attrs['aria-labelledby'] ?? `${id}-title`, 'aria-describedby': attrs['aria-describedby'] ?? (props.description ? `${id}-description` : undefined),
       onCancel: (event: Event) => { backdropStarted = false; if (!event.defaultPrevented) { event.preventDefault(); close(); } },
-      onClose: () => { backdropStarted = false; if (model.value.value) close(); restoreFocus(previousFocus); },
+      onClose: () => { backdropStarted = false; if (model.value.value) close(); returnFocus(); },
       onPointerdown: (event: PointerEvent) => {
         const bounds = element.value!.getBoundingClientRect();
         backdropStarted = !event.defaultPrevented && event.button === 0 && event.target === event.currentTarget &&
