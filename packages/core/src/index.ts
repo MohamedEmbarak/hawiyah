@@ -337,3 +337,5 @@ export type { AppliedFilterItem } from './filter-panel.js';
 export * from './date-fields.js';
 export * from './identifier-field.js';
 export { rewriteInputText } from './input-text.js';
+export { bindGroupLabel, observeFieldFocus } from './field-focus.js';
+export type { FieldFocusHandlers, FieldFocusObserver } from './field-focus.js';

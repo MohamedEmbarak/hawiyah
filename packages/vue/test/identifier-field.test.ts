@@ -3,6 +3,7 @@ import { renderToString } from '@vue/server-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetTextWarnings } from '@hawiyah/core';
 import { account, accountMarkup, fieldMarkup } from '../../core/test/fixtures/field-markup.js';
+import { leaveWindow, press, release } from '../../core/test/fixtures/press.js';
 import { Field, IdentifierField } from '../src/index.js';
 
 const apps: App[] = [];
@@ -52,6 +53,22 @@ describe('IdentifierField', () => {
     await type(`${iban.slice(0, 6)} 9${iban.slice(6)}`, 8); expect([input().value, input().selectionStart]).toEqual([`${iban.slice(0, 6)}9${iban.slice(6)}`, 7]);
     await type(iban); await leave(); expect(input().value).toBe(grouped); expect(changed).toHaveBeenLastCalledWith(iban);
     write(iban); await settle(); expect(input().value).toBe(grouped);
+  });
+
+  it('[if-select] keeps the characters that a script selects with the focus', async () => {
+    await mount(() => h(IdentifierField, { ...account, format: 'iban', defaultValue: iban }));
+    input().focus(); input().setSelectionRange(5, 9); await settle(); expect([input().value, input().selectionStart, input().selectionEnd]).toEqual([iban, 4, 8]);
+  });
+
+  it('[if-press] changes its text and shows its message only when a press is over', async () => {
+    const { host } = await mount(() => [h(IdentifierField, { ...account, format: 'iban', defaultValue: iban }), h('button', 'التالي')]); const next = host.querySelector('button')!;
+    press(input()); await settle(); expect(input().value).toBe(grouped); input().setSelectionRange(12, 12); await release(input()); expect([input().value, input().selectionStart]).toEqual([iban, 10]);
+    await type('SA03'); press(next); await settle(); expect(message()).toBeNull(); await release(next); expect(message()!.textContent).toBe(account.invalidMessage);
+  });
+
+  it('[if-window] reports nothing and keeps the plain text when another window takes the focus', async () => {
+    await mount(() => h(IdentifierField, { ...account, format: 'iban' })); await type('SA038'); const focused = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    leaveWindow(input()); await settle(); expect([input().value, message()]).toEqual(['SA038', null]); focused.mockRestore(); await leave(); expect(message()).not.toBeNull();
   });
 
   it('[if-excess] keeps characters that do not belong, and those too many', async () => {

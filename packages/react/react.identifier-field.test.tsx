@@ -5,6 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetTextWarnings } from '@hawiyah/core';
 import { account, accountMarkup, fieldMarkup } from '../core/test/fixtures/field-markup.js';
+import { leaveWindow, press, release } from '../core/test/fixtures/press.js';
 import { Field, IdentifierField, type IdentifierFieldProps } from './src/index.js';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -57,6 +58,22 @@ describe('IdentifierField', () => {
     await type(`${iban.slice(0, 6)} 9${iban.slice(6)}`, 8); expect([input().value, input().selectionStart]).toEqual([`${iban.slice(0, 6)}9${iban.slice(6)}`, 7]);
     await type(iban); await leave(); expect(input().value).toBe(grouped); expect(changed).toHaveBeenLastCalledWith(iban);
     await act(async () => write(iban)); expect(input().value).toBe(grouped);
+  });
+
+  it('[if-select] keeps the characters that a script selects with the focus', async () => {
+    await mount(<IdentifierField {...account} format="iban" defaultValue={iban} />);
+    await act(async () => { input().focus(); input().setSelectionRange(5, 9); }); expect([input().value, input().selectionStart, input().selectionEnd]).toEqual([iban, 4, 8]);
+  });
+
+  it('[if-press] changes its text and shows its message only when a press is over', async () => {
+    const { host } = await mount(<><IdentifierField {...account} format="iban" defaultValue={iban} /><button>التالي</button></>); const next = host.querySelector('button')!;
+    await act(async () => press(input())); expect(input().value).toBe(grouped); input().setSelectionRange(12, 12); await act(() => release(input())); expect([input().value, input().selectionStart]).toEqual([iban, 10]);
+    await type('SA03'); await act(async () => press(next)); expect(message()).toBeNull(); await act(() => release(next)); expect(message()!.textContent).toBe(account.invalidMessage);
+  });
+
+  it('[if-window] reports nothing and keeps the plain text when another window takes the focus', async () => {
+    await mount(<IdentifierField {...account} format="iban" />); await type('SA038'); const focused = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    await act(async () => { leaveWindow(input()); }); expect([input().value, message()]).toEqual(['SA038', null]); focused.mockRestore(); await leave(); expect(message()).not.toBeNull();
   });
 
   it('[if-excess] keeps characters that do not belong, and those too many', async () => {

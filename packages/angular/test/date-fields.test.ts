@@ -7,6 +7,7 @@ import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { HwDateFieldsComponent } from '@hawiyah/angular';
 import { birthDate, birthDateMarkup, fieldMarkup } from '../../core/test/fixtures/field-markup';
+import { leaveWindow, press, release } from '../../core/test/fixtures/press';
 import { page } from './fixtures/page';
 import { missingTextWarnings } from './fixtures/texts';
 
@@ -89,6 +90,23 @@ describe('hw-date-fields', () => {
     for (const part of ['day', 'month', 'year']) write(input(part), ''); view.fixture.detectChanges(); leave(view); expect(message()).toBeNull();
   });
 
+  it('[df-press] keeps its message back until a press outside is over, and for a press on the label of another input', async () => {
+    const blurred = vi.fn(); const view = page<Record<string, unknown>>(`<hw-date-fields ${texted} (blurred)="blurred()" /><button>التالي</button>`, { blurred }); const next = view.root.querySelector('button')!, label = input('month').labels![0]!;
+    type(view, 'day', '31'); press(label); expect(document.activeElement).toBe(document.body); await release(label, input('month')); view.fixture.detectChanges(); expect(message()).toBeNull();
+    blurred.mockClear(); press(next); view.fixture.detectChanges(); expect(message()).toBeNull(); expect(blurred).toHaveBeenCalledTimes(1);
+    await release(next); view.fixture.detectChanges(); expect(message()!.textContent).toBe(incompleteMessage); expect(invalidParts()).toEqual(['month']);
+  });
+
+  it('[df-window] reports nothing when another window takes the focus', () => {
+    const view = setup(); type(view, 'day', '31'); const focused = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    leaveWindow(input('day')); view.fixture.detectChanges(); expect(message()).toBeNull(); focused.mockRestore(); leave(view); expect(message()).not.toBeNull();
+  });
+
+  it('[df-label] a click on the label of a surrounding field moves focus to the first input', () => {
+    const { root } = page(`<hw-field label="تاريخ الانتهاء"><hw-date-fields ${parts} /></hw-field>`);
+    root.querySelector('label')!.click(); expect(document.activeElement).toBe(input('day'));
+  });
+
   it('[df-range] reports a date outside min and max with invalidMessage and never submits it', () => {
     const view = setup('name="dob" min="1900-01-01" max="2026-10-15"');
     typeDate(view, '16', '10', '2026'); leave(view);
@@ -136,6 +154,10 @@ describe('hw-date-fields', () => {
     type(view, 'day', '5'); expect(invalidParts()).toEqual(['month']); expect(message()!.textContent).toBe(incompleteMessage);
     type(view, 'month', '3'); type(view, 'year', '1990'); expect(message()).toBeNull(); expect(invalidParts()).toEqual([]); expect(form.checkValidity()).toBe(true);
     type(view, 'day', ''); form.checkValidity(); fixture.detectChanges(); expect(message()).not.toBeNull(); form.reset(); await settle(view); expect(message()).toBeNull(); expect(invalidParts()).toEqual([]); expect(input('day').validationMessage).toBe(requiredMessage);
+  });
+
+  it('[df-enter] submits the last digit when Enter follows before the next rendering', () => {
+    const { form, ...view } = setup('name="dob"'); typeDate(view, '5', '3', '199'); write(input('year'), '1990'); expect(submitted(form)).toBe('1990-03-05');
   });
 
   it('[df-error] shows the error of the application on the group and before its own message', () => {

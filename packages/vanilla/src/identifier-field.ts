@@ -1,4 +1,4 @@
-import { createCleanup, formatIdentifier, getIdentifierInputMode, getIdentifierViolation, hasText, normalizeIdentifier, observeFieldValue, observeFormReset, requireText, resolveIdentifierFormat, rewriteInputText, type IdentifierFormat } from '@hawiyah/core';
+import { createCleanup, formatIdentifier, getIdentifierInputMode, getIdentifierViolation, hasText, normalizeIdentifier, observeFieldFocus, observeFieldValue, observeFormReset, requireText, resolveIdentifierFormat, rewriteInputText, type IdentifierFormat } from '@hawiyah/core';
 import { emit, ensureId, named, remember, required, text, validityMessage, writeText } from './dom.js';
 import { createFieldMessage } from './field-message.js';
 
@@ -76,8 +76,11 @@ export function createIdentifierField(root: HTMLElement, options: IdentifierFiel
   };
   scope.listen(input, 'input', type); scope.listen(input, 'change', type);
   scope.listen(input, 'compositionstart', () => { composing = true; }); scope.listen(input, 'compositionend', () => { composing = false; type(); });
-  scope.listen(input, 'focus', () => { if (!input.readOnly) { rewriteInputText(input, normalize); editing = true; render(); } });
-  scope.listen(input, 'blur', () => { editing = false; if (!input.readOnly) committed = getIdentifierViolation(current, format) !== ''; render(); });
+  const focus = observeFieldFocus(input, {
+    enter() { if (input.readOnly) return; if (!composing) rewriteInputText(input, normalize); editing = true; render(); },
+    leave() { editing = false; if (!input.readOnly) committed = getIdentifierViolation(current, format) !== ''; render(); },
+  });
+  scope.add(() => focus.destroy());
   scope.listen(input, 'invalid', () => { failed = true; render(); });
   const resets = observeFormReset(input, () => { if (scope.destroyed) return; current = initial; committed = false; failed = false; render(); notify(); });
   scope.add(() => resets.destroy());

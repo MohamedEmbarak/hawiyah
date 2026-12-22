@@ -52,7 +52,8 @@ Hijri conversion.
 `isLinkNavigationHandled` (routed links); `getNavigationItemKind`,
 `getNavigationGroupEntries`, `isNavigationGroupOpen`, `getNavigationCurrentId`,
 `revealNavigationCurrent` (the list NavigationDrawer and SideNavigation share): all below.
-`observeFormReset`, `sameValue` (native form reset); `createTypeahead`,
+`observeFormReset`, `sameValue` (native form reset); `observeFieldFocus`,
+`bindGroupLabel` (the focus of DateFields and IdentifierField); `createTypeahead`,
 `isTypeaheadKey` (Menu and TreeView); `evaluateFileSelection`, `matchesFileAccept`,
 `isFileDrag` (FileDropzone); `prepareRemovalFocus` (focus after a control removes
 its own item); `getDateViolation` (DatePicker); `normalizePinInput` (PinInput);

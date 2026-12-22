@@ -1,8 +1,9 @@
 import { booleanAttribute, Component, forwardRef, Input, type AfterViewChecked, type OnChanges, type SimpleChanges } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
-import { DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, isDisabled, normalizeDateFieldText, parseDateFields, rewriteInputText, splitDateMessage, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE, type CalendarSystem, type DateFieldPart, type DateFieldParts, type DateFieldsDraft, type DateFieldsState, type DateFieldsStateOptions, type DateFieldsViolation } from '@hawiyah/core';
+import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, isDisabled, normalizeDateFieldText, observeFieldFocus, parseDateFields, rewriteInputText, splitDateMessage, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE, type CalendarSystem, type DateFieldPart, type DateFieldParts, type DateFieldsDraft, type DateFieldsState, type DateFieldsStateOptions, type DateFieldsViolation } from '@hawiyah/core';
 import { HwExpandedValueControl } from './advanced-controls';
-import { setConstraintValidity } from './platform';
+import { groupFocus } from './field-templates';
+import { observeHost, setConstraintValidity } from './platform';
 import { HwTexts } from './text';
 
 /** A known date, such as a birth date, typed as day, month and year. The value is the Gregorian ISO date in either
@@ -11,12 +12,12 @@ import { HwTexts } from './text';
 @Component({
   selector: 'hw-date-fields', standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwDateFieldsComponent), multi: true }, { provide: NG_VALIDATORS, useExisting: forwardRef(() => HwDateFieldsComponent), multi: true }],
-  template: `<fieldset class="hw-field hw-date-fields" [id]="controlId" [disabled]="disabled" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="labelledBy" [attr.aria-describedby]="descriptionIds" [attr.aria-invalid]="invalid" (focusin)="entered($event)" (focusout)="leave($event)">
+  template: `<fieldset class="hw-field hw-date-fields" [id]="controlId" [disabled]="disabled" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="labelledBy" [attr.aria-describedby]="descriptionIds" [attr.aria-invalid]="invalid" ${groupFocus}>
     @let shown = state;
     @if (label) {<legend class="hw-label" [class.hw-sr-only]="labelHidden">{{ label }}@if (required) {<span class="hw-required-marker" aria-hidden="true"> *</span>}</legend>}
     <div class="hw-date-fields-inputs">@for (part of partNames; track part) {<label class="hw-date-fields-part" [attr.data-part]="part">
       @if (partLabel(part); as text) {<span class="hw-label">{{ text }}</span>}
-      <input class="hw-input" type="text" inputmode="numeric" [id]="controlId + '-' + part" [attr.maxlength]="part === 'year' ? 4 : 2" [attr.form]="form" [readOnly]="readOnly" [attr.autocomplete]="partAutocomplete(part)" [attr.aria-required]="required || null" [attr.aria-invalid]="reported && shown.part === part || null" [value]="shown.parts[part]"
+      <input class="hw-input" type="text" inputmode="numeric" [id]="controlId + '-' + part" [attr.form]="form" [readOnly]="readOnly" [attr.autocomplete]="partAutocomplete(part)" [attr.aria-required]="required || null" [attr.aria-invalid]="reported && shown.part === part || null" [value]="shown.parts[part]"
         (input)="type(part, $any($event.target))" (invalid)="failed()" (compositionstart)="composing = true" (compositionend)="composing = false; type(part, $any($event.target))">
     </label>}</div>
     @if (name) {<input type="hidden" [name]="name" [attr.form]="form" [value]="shown.value">}
@@ -56,6 +57,14 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
   private committed: DateFieldsViolation = '';
   private validatorChanged: () => void = () => {};
 
+  constructor() {
+    super();
+    observeHost(host => observeFieldFocus(host, { leave: () => {
+      if (this.readOnly) return;
+      const { violation } = this.state; this.committed = violation === 'empty' ? '' : violation; this.changeDetector.markForCheck();
+    } }));
+    observeHost(host => bindGroupLabel(host.querySelector('fieldset')!, () => this.focus()));
+  }
   override ngDoCheck(): void { super.ngDoCheck(); if (!this.named) this.texts.need('label', this.label); }
   private get rules(): DateFieldsStateOptions { return { calendar: this.calendar, min: this.min || undefined, max: this.max || undefined, required: this.required, readOnly: this.readOnly }; }
   protected get state(): DateFieldsState { return getDateFieldsState(this.value, this.draft, this.rules); }
@@ -75,6 +84,7 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
   private input(part: DateFieldPart): HTMLInputElement | undefined { return this.hostElement.querySelector<HTMLInputElement>(`[data-part="${part}"] input`) ?? undefined; }
   focus(): void { const day = this.input('day'); if (day && !isDisabled(day)) day.focus(); }
 
+  // The inputs have no maxlength: the browser would cut a pasted ' 15' before the space is removed.
   protected type(part: DateFieldPart, input: HTMLInputElement): void {
     // A composed text is rewritten when its composition ends, so that the input method keeps its place.
     const typed = this.composing ? input.value : rewriteInputText(input, normalizeDateFieldText), shown = this.state.parts;
@@ -82,17 +92,17 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
     const parts = { ...shown, [part]: typed }, next = parseDateFields(parts, this.rules);
     if (next.violation !== this.committed) this.committed = '';
     this.write(parts, next.value);
+    // Enter can follow before Angular renders, as from a barcode scanner: a form reads the date in the hidden input.
+    this.changeDetector.detectChanges();
   }
   private write(parts: DateFieldParts, value: string): void {
     this.draft = { parts, value, calendar: this.calendar };
     if (value !== this.value) { this.value = value; this.onChange(value); this.valueChange.emit(value); }
     this.settle(); this.validatorChanged(); this.changeDetector.markForCheck();
   }
-  protected leave(event: FocusEvent): void {
-    if ((event.currentTarget as Node).contains(event.relatedTarget as Node | null)) return;
-    const { violation } = this.state;
-    if (!this.readOnly) this.committed = violation === 'empty' ? '' : violation;
-    this.touch(); this.blurEvents.emit(event);
+  protected override left(event: FocusEvent): void {
+    if (!(event.currentTarget as Node).contains(event.relatedTarget as Node | null)) this.touch();
+    super.left(event);
   }
   /** Texts that were no date before can be one under new rules, and the other way round. */
   private follow(): void {
