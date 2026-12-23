@@ -17,6 +17,13 @@ import { brotliCompressSync, gzipSync } from "node:zlib";
 import { build } from "vite";
 import { writeBrowserArchive } from "./browser-archive.mjs";
 import { hashTree, manifestPath } from "./dist-manifest.mjs";
+
+// The page of a run shows annotations without a sign-in, the log only with one: the reason of a failure is written as an annotation too.
+process.on("uncaughtException", (error) => {
+  console.error(error);
+  if (process.env.GITHUB_ACTIONS) console.log(`::error title=Package check::${error.message.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")}`);
+  process.exit(1);
+});
 const root = fileURLToPath(new URL("../", import.meta.url));
 const checkRoot = resolve(root, ".artifacts/package-check");
 rmSync(checkRoot, { recursive: true, force: true });
@@ -30,7 +37,8 @@ function run(cmd, args, cwd = checkRoot) {
   });
   if (result.error || result.status !== 0) {
     console.error(result.stdout, result.stderr);
-    throw result.error || new Error(`${cmd} failed (${result.status})`);
+    const output = `${result.stdout ?? ""}${result.stderr ?? ""}`.trim();
+    throw result.error || new Error(`${cmd} ${args[0] ?? ""} failed (${result.status})\n${output.slice(-1500)}`);
   }
   return result.stdout;
 }
