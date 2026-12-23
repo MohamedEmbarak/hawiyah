@@ -51,7 +51,7 @@ export const sectionLinks = (t: T): SectionLink[] => [
   { label: t('Overview', 'نظرة عامة'), href: '#overview', icon: 'grid-view' },
   { label: t('Requests', 'الطلبات'), href: '#requests', icon: 'file-01', badge: '3', badgeLabel: t('3 open', '3 مفتوحة') },
   { label: t('Appointments', 'المواعيد'), href: '#appointments', icon: 'calendar-03' },
-  { label: t('Payments and invoices', 'المدفوعات والفواتير'), href: '#payments', icon: 'briefcase-01' },
+  { label: t('Payments, invoices and refunds', 'المدفوعات والفواتير والمبالغ المستردة'), href: '#payments', icon: 'briefcase-01' },
   { label: t('Documents', 'المستندات'), href: '#documents', icon: 'folder-01', current: true },
   { label: t('Regulations', 'الأنظمة'), href: 'https://example.test/', icon: 'book-open-01', external: true },
   { label: t('Contact', 'التواصل'), href: '#contact', icon: 'message-01' },
