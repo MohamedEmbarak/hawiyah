@@ -77,7 +77,7 @@ compiler, or CSS-in-JS runtime.
 | Surfaces | `hw-card`, `hw-card-header`, `hw-card-body`, `hw-card-footer` |
 | Feedback | `hw-badge` and `hw-alert`; `data-tone="neutral|success|warning|danger|info"` (neutral is badge default); badges support `data-variant="soft|outline|dot"` and `hw-badges` wrapping groups; [source notes](../../docs/nic-badges.md) |
 | Error summary | `hw-error-summary`, with `hw-error-summary-title` on its heading and `hw-error-summary-list` on its list of links |
-| Data | `hw-table-wrap`, `hw-table`, `hw-pagination`, `hw-breadcrumb`; native table semantics, `aria-current="page"`; `data-numeric` on numeric cells; `data-selected` on the `tr` of a selected row |
+| Data | `hw-table-wrap`, `hw-table`, `hw-pagination`, `hw-breadcrumb`; native table semantics, `aria-current="page"`; the parts and attributes of a table: [Table profile](#table-profile) |
 | Pagination | `hw-pagination-item`, `hw-pagination-arrow`, `hw-pagination-gap` (`details`), `hw-pagination-gap-trigger` (`summary`), `hw-pagination-menu`, `hw-pagination-jump`; [source and keyboard notes](../../docs/nic-pagination.md) |
 | Rating | `hw-rating` for native integer radios; `hw-rating-display`, `hw-rating-stars`, `hw-rating-star`, `hw-rating-fill`, `hw-rating-score` for non-interactive fractional scores; [source and accessibility notes](../../docs/nic-rating.md) |
 | Disclosure | `hw-accordion`; `hw-accordion-item` on `details`; `hw-accordion-trigger` on `summary`; optional `hw-accordion-content` |
@@ -145,8 +145,8 @@ surface, because the DGA dark palette gives surface and surface-muted one value.
 spinners and skeletons need suitable surrounding loading announcements. A tooltip
 must supplement an accessible control name. Its wrapper uses `data-hw="tooltip"`
 and must have room for the positioned tooltip; adapters do not promise collision
-avoidance. Make horizontally overflowing table wrappers keyboard focusable with an
-accessible label when scrolling is needed.
+avoidance. A table area that scrolls has to be a tab stop with a name: write both, and
+`data-hw="data-table"` takes them away while nothing is hidden.
 
 All layout uses logical inline/block properties. Focus rings remain visible in
 both directions. Reduced-motion preferences remove animation and transitions;
@@ -441,19 +441,33 @@ in `docs/nic-accordion.md`.
 ### Table profile
 
 `.hw-table` inside `.hw-table-wrap` uses NIC-informed 48px minimum cells,
-8px/16px padding and an 8px outer radius in the DGA/custom profile.
-`data-variant="striped|bordered"` and `data-size="sm|lg"` remain explicit
-Hawiyah extensions. Use `.hw-table-heading` only for the optional 12px/18px
-medium-weight heading composition. `--hw-color-table-row-hover` and
-`--hw-color-table-row-hover-odd` are themeable semantic colors. Native table
-markup needs captions, scoped headers and a named focusable overflow wrapper;
-CSS does not add these semantics or selection behavior; it styles a row that
-carries `data-selected` (present, or `true`), in forced colors too. See
-[table evidence](../../docs/nic-tables.md).
+8px/16px padding and an 8px outer radius in the DGA/custom profile. The top of
+`src/components/table.css` and `data-table.css` holds the whole markup.
 
-For vanilla sorting, place `<span class="hw-table-sort-icon" aria-hidden="true"></span>`
-inside the header button. Its decorative indicator follows `aria-sort` on the
-native `th`; the controller supplies that semantic state.
+| On | Attributes, classes and lengths |
+| --- | --- |
+| `.hw-table-wrap` | `data-overflow="none\|start\|end\|both"` for the shadows (written by core), `data-container="false"`, `data-responsive="stack"` with `data-stack-at="md\|lg"`, `data-max-height="true"` with `--hw-table-max-block-size` |
+| `.hw-table` | `data-variant="striped"`, `data-size="sm\|lg"`, `data-dividers="columns\|grid\|none"`, `data-layout="fixed"` with `--hw-table-min-size`, `data-sticky-header`, `data-sticky-footer`, `data-loading`, `data-clickable-rows` |
+| `col`, `th` | `--hw-table-column-size` on a `col`, `--hw-table-column-min-size` on a `th` |
+| `th`, `td` | `data-numeric`, `data-align="start\|center\|end"`, `data-nowrap`, `data-sticky="start\|end"`, `data-wrap` on a heading |
+| `tr` | `data-selected` (present, or `true`), also in forced colors; `.hw-table-group`, `.hw-table-details` |
+| Content of a cell | `.hw-table-actions`, `.hw-table-missing`, `.hw-table-reason`, `.hw-table-cell-label` (shown in stacked rows), `.hw-table-empty` |
+| Heading | `.hw-table-heading` with `.hw-table-heading-label` and `.hw-table-heading-actions` beside a control; `.hw-table-heading-compact` for text of 12px/18px |
+| Around it | `.hw-data-table`, `.hw-table-toolbar`, `.hw-table-tools`, `.hw-table-bulk[data-active]`, `.hw-table-selected`, `.hw-table-bulk-actions`, `.hw-table-footer` |
+
+`--hw-table-sticky-offset` moves a header that stays at the top of the page below a bar
+of the application, `--hw-table-control-inline-size` is the width of the columns for the
+box and the details button, and `--hw-table-surface` the color under a column that stays
+in view where the table has no surface of its own. `--hw-color-table-row-hover` and
+`--hw-color-table-row-hover-odd` are themeable semantic colors. Native table markup needs
+captions, scoped headers and, while it scrolls, a named focusable area; CSS adds none of
+these semantics and no behavior. See [table evidence](../../docs/nic-tables.md).
+
+For vanilla sorting, place
+`<span class="hw-icon" data-size="sm" data-icon="arrow-data-transfer-vertical" aria-hidden="true"></span>`
+inside the header button; the controller changes the icon with the order. The older
+`<span class="hw-table-sort-icon" aria-hidden="true"></span>` follows `aria-sort` on the
+native `th` by CSS alone and still works.
 
 The DGA Select indicator follows focus and writing direction. Multiple selects,
 visible-row listboxes and forced colors use the native indicator treatment.

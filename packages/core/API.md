@@ -89,10 +89,11 @@ The [versioning policy](../../docs/versioning.md) says what may change. The entr
   digits. When a typed character (`inputType === 'insertText'`) would exceed the
   length and `previous` is given, `previous` is returned. Adapters therefore set
   no native `maxlength` on the input.
-- `sortRows(rows, key, 'ascending'|'descending', locale)` returns a stable
-  immutable sort; numbers compare numerically, strings use Intl.Collator for the
-  required `locale` (`string | string[]`, no default), and missing values remain
-  last in either direction.
+- `sortRows(rows, by, 'ascending'|'descending', locale)` returns a stable
+  immutable sort. `by` is a key of the rows or a function `(row) => value` for a value
+  that is not in the row as such. Numbers and dates compare by value, strings use
+  Intl.Collator for the required `locale` (`string | string[]`, no default), and
+  missing values and invalid dates remain last in either direction.
 - `CalendarSystem = 'gregory'|'islamic-umalqura'`.
 - `getCalendarDateParts(iso, calendar?)` returns `{year,month,day}`;
   `convertCalendarDate(parts, calendar?)` returns Gregorian `YYYY-MM-DD`.
@@ -506,6 +507,21 @@ hide something. It returns `{ refresh(), destroy() }`.
   the height of the header of a table inside. `destroy()` removes them.
 - Nothing is reported while the element has no box, and nothing happens on a server.
 
+## A row that leads to its entry
+
+`bindRowLinks(table)` lets a press anywhere in a row of an authored table follow the link
+of that row: the one with `data-hw-row-link`, else the first link in the row header cell.
+It returns `{ destroy() }`. The tables of the adapters use it for `clickableRows`.
+
+- The press is passed on as a click of the link, so a router that listens there handles
+  it. With Ctrl or Cmd, and with the middle button, the link opens in a new tab.
+- Nothing is passed on when somebody has prevented the event, when the press was on a
+  control or in a cell that chooses or opens the row, and when the reader has just marked
+  text. A row without a link does not react and is reported once in development.
+- The row takes no role, no tab stop and no key: the link stays what the keyboard and
+  assistive technology use.
+- On a server nothing happens.
+
 ## Space for a bar at the bottom
 
 `reserveBottomSpace(element)` publishes the height of a bar that stays at the bottom of
@@ -642,5 +658,12 @@ import from it. The comment of each function in `src/` is its reference.
   `isNavigationGroupOpen`, `getNavigationCurrentId`, `getPortalBranchSummary`,
   `normalizePaginationTotal`, `normalizePaginationPage`. The type `NavigationEntry` is
   the next form of `NavigationItem`, with sections and actions; no component reads it yet.
+- Tables: `getTableColumns` (which columns a table can draw), `arrangeTableRows` (groups and
+  order), `getTableRowOptions` (rows as entries for the helpers of lists),
+  `getTableCellName`, `getTableRowAttributes`, `getTableMinSize`, `isMissingValue`,
+  `getTableSortValue`, `getNextSortDirection`, `getSortIcon`, `createSortReport` (when the
+  message about a sort is due), `observeTableArea` (the shadows, the tab stop and the sizes
+  of what stays in view), `observeTableBulk` (focus after the bar for chosen rows goes),
+  `checkTableVariant` and `checkTableRowKey` (warnings).
 - State of one component: `createCopyFeedback`, `getStepProgressState`,
   `getSearchSuggestions`, `requestSearchDialogClose`.

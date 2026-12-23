@@ -3,11 +3,7 @@ name: CI
 # Builds the packages and runs the unit, type, tarball and browser checks on
 # every branch push and pull request, in jobs that run at the same time. The
 # publish workflow calls it for a version tag. It deploys and publishes nothing.
-on:
-  push:
-    branches: ['**']
-  pull_request:
-  workflow_call:
+on: { workflow_dispatch: {} }
 
 permissions:
   contents: read

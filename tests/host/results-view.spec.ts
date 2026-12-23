@@ -72,7 +72,7 @@ for (const adapter of ADAPTERS) {
 
   test(`RESULTS-VIEW-04 ${adapter}: the keyboard changes the selects, which keep focus and pass a disabled option`, async ({ page }) => {
     await openCase(page, 'results-view', { adapters: [adapter], viewport: WIDE });
-    expect(await tabOrder(page)).toEqual(['sort', 'page size', 'toolbar', 'table', 'page previous', 'page 1', 'page 2', 'page 3', 'page next']);
+    expect(await tabOrder(page)).toEqual(['sort', 'page size', 'toolbar', 'page previous', 'page 1', 'page 2', 'page 3', 'page next']);
     await select(page, adapter, 0).focus();
     for (let press = 0; press < 4; press++) await page.keyboard.press('ArrowDown');
     await expect(select(page, adapter, 0)).toHaveValue('number');
