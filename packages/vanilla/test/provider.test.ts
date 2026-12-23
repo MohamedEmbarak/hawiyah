@@ -68,7 +68,7 @@ it('[vanilla-provider-owner] reads and reports the texts of the calendar in a da
   expect(names(root, '.hw-calendar-prev')).toEqual(['Earlier month']); expect(warnings()).toEqual([]); release();
   start(root);
   const reports = warnings().map(message => message.match(/^Hawiyah: (\w+) requires "(\w+)"/)!.slice(1).join('.'));
-  expect([...new Set(reports)].sort()).toEqual(['calendarLabel', 'calendarSystemLabel', 'gregorianLabel', 'hijriLabel', 'nextLabel', 'openLabel', 'previousLabel', 'supportedRangeLabel', 'unsupportedMessage'].map(name => `DatePicker.${name}`));
+  expect([...new Set(reports)].sort()).toEqual(['calendarLabel', 'calendarSystemLabel', 'gregorianLabel', 'hijriLabel', 'nextLabel', 'openLabel', 'previousLabel', 'unsupportedMessage'].map(name => `DatePicker.${name}`));
 });
 
 it('[vanilla-provider-owner] reads and reports the skip link of a portal header under the header, and another one under its own name', () => {
@@ -108,10 +108,10 @@ it('[vanilla-provider-change] a second enhance with another language reaches eve
   const state = () => [root.querySelector('.hw-calendar-heading h3')!.textContent, root.querySelector('.hw-date-picker-value')!.textContent, root.querySelector<HTMLInputElement>('[data-hw-date-input]')!.value];
   const shown = (locale: string) => [month(locale), ...(['full', 'medium'] as const).map(dateStyle => formatCalendarDate('2026-03-15', { locale, calendar: 'gregory', dateStyle }))];
   const day = root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!; day.focus();
-  expect(dialog.open).toBe(true); expect(day.dataset.hwDate).toBe('2026-03-15'); expect(state()).toEqual(shown('en-GB')); expect(messages(root)).toEqual(Array(6).fill(english.requiredMessage));
+  expect(dialog.open).toBe(true); expect(day.dataset.date).toBe('2026-03-15'); expect(state()).toEqual(shown('en-GB')); expect(messages(root)).toEqual(Array(6).fill(english.requiredMessage));
   expect(root.querySelector('[data-hw-combobox-status]')!.textContent).toBe('1 results');
   start(root, { texts: arabic, locale: 'ar-SA' }); first();
-  expect(dialog.open).toBe(true); expect((document.activeElement as HTMLElement).dataset.hwDate).toBe('2026-03-15'); expect(root.contains(document.activeElement)).toBe(true);
+  expect(dialog.open).toBe(true); expect((document.activeElement as HTMLElement).dataset.date).toBe('2026-03-15'); expect(root.contains(document.activeElement)).toBe(true);
   expect(names(root, 'dialog, [data-hw-date-calendar], [data-hw-date-trigger], .hw-calendar-switch, .hw-calendar-prev, .hw-calendar-next')).toEqual([arabic.openLabel, arabic.calendarLabel, arabic.calendarSystemLabel, arabic.calendarLabel, arabic.previousLabel, arabic.nextLabel]);
   expect(texts(root, '.hw-calendar-switch label')).toEqual([arabic.gregorianLabel, arabic.hijriLabel]);
   expect(names(root, '[data-hw-part]')).toEqual([arabic.dayLabel, arabic.monthLabel, arabic.yearLabel]);
@@ -184,7 +184,7 @@ it('[vanilla-provider-late] a language that comes after the page draws the calen
   root.addEventListener('hw:change', changes); start(root, { texts: english, locale: 'en-GB', calendar: 'islamic-umalqura' }); first();
   expect(texts(root, '.hw-calendar h3, [data-hw-date-calendar] h3')).toEqual([month('en-GB', 'islamic-umalqura'), month('en-GB', 'islamic-umalqura')]); expect(changes).not.toHaveBeenCalled();
   expect(root.querySelector<HTMLInputElement>('.hw-calendar-switch input:checked')!.value).toBe('islamic-umalqura');
-  root.querySelector<HTMLElement>('[data-hw-date-trigger]')!.click(); expect((document.activeElement as HTMLElement).dataset.hwDate).toBe('2026-03-15');
+  root.querySelector<HTMLElement>('[data-hw-date-trigger]')!.click(); expect((document.activeElement as HTMLElement).dataset.date).toBe('2026-03-15');
 });
 
 it('[vanilla-provider-release] the settings end with their enhance, and the ones around it count again', () => {
@@ -254,12 +254,12 @@ it('[vanilla-provider-locale] gives the language and the calendar to every contr
   const early = () => root.querySelector('#early [role="status"]')?.textContent ?? ''; expect(early()).toBe(english.unsupportedMessage);
   // The day that has the focus keeps it, although the other calendar shows it in another row.
   const day = (system: 'gregory' | 'islamic-umalqura', date = '2026-03-15') => formatCalendarDate(date, { locale: 'ar-SA', calendar: system, dateStyle: 'full' }), focused = () => document.activeElement!.getAttribute('aria-label');
-  root.querySelector<HTMLElement>('[data-hw-date="2026-03-15"]')!.focus(); expect(focused()).toBe(day('islamic-umalqura'));
+  root.querySelector<HTMLElement>('[data-date="2026-03-15"]')!.focus(); expect(focused()).toBe(day('islamic-umalqura'));
   expect(years()).toEqual(['1447', '2026']); expect(system()).toBe('islamic-umalqura'); expect(texts(root, '[data-hw-range-output]')).toEqual([[1000, 2000].map(value => formatNumber(value, { locale: 'ar-SA' })).join(' to ')]);
   let last = start(root, give('gregory')); first(); expect(years()).toEqual(['2026', '2026']); expect(system()).toBe('gregory'); expect(early()).toBe(''); expect(focused()).toBe(day('gregory'));
   const change = (calendar: 'gregory' | 'islamic-umalqura') => { const next = start(root, give(calendar)); last(); last = next; };
   // So does a day that is not in the month of the value there: the other calendar shows the month of that day.
-  for (const part of ['.hw-calendar', '.hw-date-picker']) { root.querySelector<HTMLElement>(`${part} [data-hw-date="2026-03-31"]`)!.focus(); change('islamic-umalqura'); expect(focused(), part).toBe(day('islamic-umalqura', '2026-03-31')); change('gregory'); }
+  for (const part of ['.hw-calendar', '.hw-date-picker']) { root.querySelector<HTMLElement>(`${part} [data-date="2026-03-31"]`)!.focus(); change('islamic-umalqura'); expect(focused(), part).toBe(day('islamic-umalqura', '2026-03-31')); change('gregory'); }
   // The reader's own choice stays when the calendar of the page changes.
   root.querySelector<HTMLElement>('.hw-calendar-switch input[value="islamic-umalqura"]')!.click(); expect(system()).toBe('islamic-umalqura');
   change('islamic-umalqura'); change('gregory'); expect(system()).toBe('islamic-umalqura');
@@ -269,7 +269,7 @@ it('[vanilla-provider-locale] gives the language and the calendar to every contr
 it('[vanilla-provider-locale] hands its value to a calendar and a date field that the application created itself', () => {
   const root = mount(`<div class="hw-calendar" aria-label="Calendar"></div>${picker().replace(' data-hw="date-picker"', '')}`), first = start(root, { texts: english, locale: 'en-GB' });
   const one = createCalendar(root.querySelector('.hw-calendar')!, { value: '2026-03-15', getDayLabel: 'Day {value}' }), two = createDatePicker(root.querySelector('.hw-date-picker')!, { getDayLabel: value => `Choose ${value}` });
-  expect(names(root, '[data-hw-date="2026-03-15"]')).toEqual(['Day 2026-03-15', 'Choose 2026-03-15']);
+  expect(names(root, '[data-date="2026-03-15"]')).toEqual(['Day 2026-03-15', 'Choose 2026-03-15']);
   one.setValue('2026-04-02'); start(root, { texts: arabic, locale: 'ar-SA' }); first();
   expect([one.value, two.value]).toEqual(['2026-04-02', '2026-03-15']); expect(texts(root, '.hw-calendar h3')[0]).toBe(getCalendarMonth({ month: '2026-04-02', locale: 'ar-SA', calendar: 'gregory', fixedWeeks: true }).label); expect(names(root, '.hw-calendar-next')).toEqual([arabic.nextLabel, arabic.nextLabel]);
   one.destroy(); two.destroy(); expect(root.querySelector('.hw-calendar')!.childElementCount).toBe(0);

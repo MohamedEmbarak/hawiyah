@@ -152,15 +152,15 @@ describe('the texts, the language and the calendar of a later enhance', () => {
 
   it('[ENHANCE-15] a calendar that waits for its language takes the right one after a wrong one, and leaves nothing of a start that fails', () => {
     const waiting = (name: Name, id: string, more = '') => hookMarkup[name]!(id).replace(' data-hw-locale="en-GB"', more);
-    mount(`${waiting('calendar', 'a')}${waiting('date-picker', 'b')}${waiting('calendar', 'c', ' data-hw-month="2026-13-01"')}`);
-    const before = written(document.body), drawn = () => [...document.querySelectorAll('.hw-calendar')].map(calendar => calendar.querySelectorAll('.hw-calendar-content h3').length), onError = vi.fn();
+    mount(`${waiting('calendar', 'a')}${waiting('date-picker', 'b')}${waiting('calendar', 'c', ' data-hw-weekday-format="tiny"')}`);
+    const before = written(document.body), drawn = () => [...document.querySelectorAll('.hw-calendar')].map(calendar => calendar.querySelectorAll('.hw-calendar-months h3').length), onError = vi.fn();
     const release = started(document), second = started(document, { locale: wrong, onError });
     expect(onError.mock.calls.map(([, { name }]) => name)).toEqual(['calendar', 'date-picker', 'calendar']);
-    expect([drawn(), document.querySelector('.hw-calendar-content')]).toEqual([[0, 0, 0], null]);
-    // The month of the third calendar is no month, which shows when it is drawn.
+    expect([drawn(), document.querySelector('.hw-calendar-months')]).toEqual([[0, 0, 0], null]);
+    // Intl has no weekday format of that name, which shows when the third calendar is drawn.
     second(); onError.mockClear(); const third = started(document, { locale: right, onError });
-    expect(onError.mock.calls).toEqual([[expect.any(RangeError), { element: get('[data-hw-month]'), name: 'calendar' }]]);
-    expect([drawn(), document.querySelectorAll('.hw-calendar-content').length]).toEqual([[1, 1, 0], 2]);
+    expect(onError.mock.calls).toEqual([[expect.any(RangeError), { element: get('[data-hw-weekday-format]'), name: 'calendar' }]]);
+    expect([drawn(), document.querySelectorAll('.hw-calendar-months').length]).toEqual([[1, 1, 0], 2]);
     third(); release(); expect(written(document.body)).toEqual(before);
   });
 

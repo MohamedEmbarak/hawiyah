@@ -157,8 +157,10 @@ export function drawCalendar(scope: CleanupScope, root: HTMLElement, options: Ca
   const inLimits = (date: string) => { const { min, max } = rules(); return isDateInRange(date, min, max) ? date : ''; };
   const firstMonth = () => { const given = options.month ?? root.dataset.hwMonth ?? ''; return isDateInRange(given) ? given : inLimits(part.anchor()); };
   // `month` is the day by which the first shown month was asked for, `first` the first day of the month that is drawn there.
-  let month = firstMonth(), focused = part.anchor(), first = '', displayed: number = count;
+  let month = firstMonth(), first = '', displayed: number = count;
   const shownDay = () => month || first;
+  // The day that had the focus last. Without one the view finds the tab stop: the chosen day, when it can be chosen.
+  let focused = '';
   // What the status says about one press. It goes with another value, another month and the end of a choice of two days.
   let said: { reason?: string; chosen?: string; month: string; start?: string } | undefined;
 
@@ -229,8 +231,8 @@ export function drawCalendar(scope: CleanupScope, root: HTMLElement, options: Ca
   function drawDay({ day, refused, tabStop, preview, empty }: CalendarCell, holder: HTMLTableCellElement, days: Column['days']) {
     if (empty) return;
     mark(holder, 'aria-selected', String(day.selected)); mark(holder, 'data-range', day.range); mark(holder, 'data-preview', preview);
-    const button = days.get(day.value) ?? create('button', 'hw-calendar-day', holder); days.set(day.value, button); button.type = 'button';
-    mark(button, 'data-date', day.value); mark(button, 'data-outside', day.outside); mark(button, 'data-content', Boolean(options.renderDay)); writeOptional(button, 'aria-label', dayLabel(day.value, day) ?? nameOf(day.value));
+    let button = days.get(day.value); if (!button) { button = create('button', 'hw-calendar-day', holder); button.type = 'button'; days.set(day.value, button); }
+    mark(button, 'data-date', day.value); mark(button, 'data-outside', day.outside); mark(button, 'data-content', Boolean(options.renderDay)); mark(button, 'aria-label', dayLabel(day.value, day) || nameOf(day.value));
     mark(button, 'aria-current', day.today && 'date'); mark(button, 'aria-disabled', refused && !day.disabled); mark(button, 'tabindex', tabStop ? 0 : -1); button.disabled = day.disabled;
     if (!options.renderDay) { rewrite(button, day.label, () => { button.textContent = day.label; }); return; }
     if (!button.firstChild) { create('span', 'hw-calendar-day-number', button); create('span', 'hw-calendar-day-content', button); }
@@ -292,7 +294,7 @@ export function drawCalendar(scope: CleanupScope, root: HTMLElement, options: Ca
     parts.columns.forEach((column, index) => { const month = months[index]; if (!month) column.root.remove(); else { drawMonth(column, month, weekdays); if (!column.root.parentElement) parts!.months.append(column.root); } });
     for (const [button, name, allowed] of [[parts.previous, 'previousLabel', hasPrevious], [parts.next, 'nextLabel', hasNext]] as const) {
       // `disabled` would take the focus from the button that has just shown the last month.
-      writeText(button, 'aria-label', owner, name, say(name)); button.disabled = blocked; mark(button, 'aria-disabled', !blocked && !allowed);
+      mark(button, 'aria-label', requireText(owner, name, say(name)) && say(name)); button.disabled = blocked; mark(button, 'aria-disabled', !blocked && !allowed);
     }
     drawSelects(parts, current);
     // The name of the region for keys is the name of the calendar and the month. Inside it there are only controls and live
@@ -354,11 +356,11 @@ export function drawCalendar(scope: CleanupScope, root: HTMLElement, options: Ca
   };
   // The calendar of a DatePicker is no control of the surrounding form; the picker resets it. Each opening starts from the
   // selected day, else from today: the focus memory and the month of the last opening are dropped.
-  if (picker) { pickerOpenings.set(root, () => { focused = part.anchor(); month = inLimits(focused); said = undefined; draw(); }); scope.add(() => pickerOpenings.delete(root)); } else {
+  if (picker) { pickerOpenings.set(root, () => { focused = ''; month = inLimits(part.anchor()); said = undefined; draw(); }); scope.add(() => pickerOpenings.delete(root)); } else {
     const resets = observeFormReset(root, () => {
       if (scope.destroyed) return;
-      const before = shownDay(), tell = part.reset(rules()); month = firstMonth(); focused = part.anchor(); said = undefined; draw();
-      tell(); report(before && shownDay() && getCalendarPage(shownDay(), before, { calendar }) === undefined ? undefined : shownDay() || undefined);
+      const before = shownDay(), tell = part.reset(rules()); month = firstMonth(); focused = ''; said = undefined; draw();
+      const now = firstMonth() || first; tell(); if (now && (!before || getCalendarPage(now, before, { calendar }) !== undefined)) report(now);
     });
     scope.add(() => resets.destroy());
   }
@@ -368,7 +370,7 @@ export function drawCalendar(scope: CleanupScope, root: HTMLElement, options: Ca
     draw,
     /** The value came from the application: it is the new tab stop, and the months show it. */
     adopt() {
-      const day = part.anchor(); focused = day; said = undefined;
+      const day = part.anchor(); focused = ''; said = undefined;
       if (inLimits(day) && (displayed === 1 || !shownDay() || getCalendarPage(day, shownDay(), { calendar, displayed }) !== undefined)) month = day;
       draw();
     },

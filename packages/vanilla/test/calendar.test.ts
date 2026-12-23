@@ -8,15 +8,15 @@ function mount(markup: string): HTMLElement { document.body.innerHTML = markup; 
 function key(node: HTMLElement, key: string, extra: KeyboardEventInit = {}) { node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...extra })); }
 
 describe('calendar', () => {
-  it('navigates RTL weeks, skips disabled dates, submits ISO and resets to the original value', async () => {
+  it('navigates RTL weeks, reaches unavailable days, submits ISO and resets to the original value', async () => {
     const form = mount('<form><div data-hw="calendar" dir="rtl" data-hw-name="appointment" data-hw-value="2026-10-28"></div></form>') as HTMLFormElement;
     const root = form.firstElementChild as HTMLElement; const before = root.outerHTML;
-    const controller = createCalendar(root, { locale: 'en-GB', min: '2026-10-26', max: '2026-11-03', isDateDisabled: date => date === '2026-10-29' });
-    const current = root.querySelector<HTMLElement>('[data-hw-date="2026-10-28"]')!; current.focus(); key(current, 'ArrowLeft');
-    expect((document.activeElement as HTMLElement).dataset.hwDate).toBe('2026-10-30');
+    const controller = createCalendar(root, { locale: 'en-GB', min: '2026-10-26', max: '2026-11-03', isDateDisabled: date => date === '2026-10-29', unavailableMessage: 'Not {date}.' });
+    const current = root.querySelector<HTMLElement>('[data-date="2026-10-28"]')!; current.focus(); key(current, 'ArrowLeft');
+    expect((document.activeElement as HTMLElement).dataset.date).toBe('2026-10-29');
     key(document.activeElement as HTMLElement, 'Home');
-    expect((document.activeElement as HTMLElement).dataset.hwDate).toBe('2026-10-26');
-    root.querySelector<HTMLButtonElement>('[data-hw-date="2026-10-30"]')!.click();
+    expect((document.activeElement as HTMLElement).dataset.date).toBe('2026-10-26');
+    root.querySelector<HTMLButtonElement>('[data-date="2026-10-30"]')!.click();
     expect(controller.value).toBe('2026-10-30'); expect(new FormData(form).get('appointment')).toBe('2026-10-30');
     controller.select('2026-10-29'); expect(controller.value).toBe('2026-10-30');
     form.reset(); await Promise.resolve(); expect(controller.value).toBe('2026-10-28');
@@ -27,22 +27,22 @@ describe('calendar', () => {
     const changed = vi.fn(); const controller = createCalendar(root, { locale: 'en-GB', onValueChange: changed });
     controller.setCalendar('islamic-umalqura');
     expect(controller.value).toBe('2029-08-11');
-    expect([...root.querySelectorAll('bdi[dir=ltr]')].map(node => node.textContent)).toEqual(['1924-08-01 – 2077-11-16']);
-    expect(root.querySelector('[data-hw-date="2029-08-11"]')!.textContent).toBe('1');
-    expect(root.querySelector('[data-hw-date="2029-08-11"]')!.getAttribute('aria-label')).toContain('1451');
-    expect(root.querySelectorAll('[data-selected]')).toHaveLength(1);
+    expect(root.querySelector('.hw-calendar-info [role=tooltip]')!.textContent).toBe('\u20661924-08-01 – 2077-11-16\u2069');
+    expect(root.querySelector('[data-date="2029-08-11"]')!.textContent).toBe('1');
+    expect(root.querySelector('[data-date="2029-08-11"]')!.getAttribute('aria-label')).toContain('1451');
+    expect(root.querySelectorAll('[aria-selected=true]')).toHaveLength(1);
     controller.setCalendar('gregory');
-    expect(root.querySelector('[data-hw-date="2029-08-11"]')!.textContent).toBe('11');
+    expect(root.querySelector('[data-date="2029-08-11"]')!.textContent).toBe('11');
     expect(changed).not.toHaveBeenCalled(); controller.destroy();
   });
   it('keeps unsupported boundary cells blank, blocks crossing bounds, and respects readonly', () => {
     const root = mount('<div data-hw="calendar" data-hw-calendar="islamic-umalqura" data-hw-value="1924-08-01" data-hw-readonly="true"></div>');
     const controller = createCalendar(root, { locale: 'en' });
-    expect(root.querySelector<HTMLButtonElement>('[data-hw-calendar-action="previous"]')!.disabled).toBe(true);
-    const first = root.querySelector<HTMLElement>('[data-hw-date="1924-08-01"]')!; first.focus(); key(first, 'PageUp');
+    expect(root.querySelector('.hw-calendar-prev')!.getAttribute('aria-disabled')).toBe('true');
+    const first = root.querySelector<HTMLElement>('[data-date="1924-08-01"]')!; first.focus(); key(first, 'PageUp');
     expect(document.activeElement).toBe(first);
     controller.select('1924-08-02'); expect(controller.value).toBe('1924-08-01');
-    expect(root.querySelector('[data-hw-date="1924-07-31"]')).toBeNull(); controller.destroy();
+    expect(root.querySelector('[data-date="1924-07-31"]')).toBeNull(); controller.destroy();
   });
 });
 
@@ -61,7 +61,7 @@ describe('date picker', () => {
     (root.querySelector('.hw-calendar-switch input[value="islamic-umalqura"]') as HTMLInputElement).click();
     expect(dialog.open).toBe(true); expect(input.value).toBe(formatCalendarDate('2029-08-11', { calendar: 'islamic-umalqura', locale: 'en-GB', dateStyle: 'medium' })); expect(dialog.showModal).toHaveBeenCalledTimes(1);
     const display = root.querySelector<HTMLOutputElement>('[data-hw-date-display]')!; expect(display.textContent).toContain('1451'); expect(input.getAttribute('aria-describedby')).toContain(display.id);
-    root.querySelector<HTMLButtonElement>('[data-hw-date="2029-08-12"]')!.click();
+    root.querySelector<HTMLButtonElement>('[data-date="2029-08-12"]')!.click();
     expect(input.value).toBe(formatCalendarDate('2029-08-12', { calendar: 'islamic-umalqura', locale: 'en-GB', dateStyle: 'medium' })); expect(dialog.open).toBe(false); expect(document.activeElement).toBe(trigger);
     controller.destroy(); expect(root.outerHTML).toBe(before);
   });
@@ -76,12 +76,12 @@ describe('date picker', () => {
     const { root, input, trigger } = picker(); const cleanup = enhance(root);
     input.value = '2029-08-13'; input.dispatchEvent(new Event('change', { bubbles: true })); trigger.click();
     expect(root.querySelectorAll('.hw-calendar-grid')).toHaveLength(1);
-    expect(root.querySelector('[data-selected]')?.getAttribute('data-hw-date')).toBe('2029-08-13'); cleanup();
+    expect(root.querySelector('[aria-selected=true] > button')?.getAttribute('data-date')).toBe('2029-08-13'); cleanup();
   });
   it('reports native edits once and closes when confirming the already selected date', () => {
     const { root, input, trigger, dialog } = picker(); const changed = vi.fn(); const bubbled = vi.fn(); root.addEventListener('hw:change', bubbled); const controller = createDatePicker(root, { onValueChange: changed });
     input.value = '2029-08-13'; input.dispatchEvent(new Event('change', { bubbles: true })); expect(changed).toHaveBeenCalledExactlyOnceWith('2029-08-13');
-    trigger.click(); root.querySelector<HTMLButtonElement>('[data-hw-date="2029-08-13"]')!.click(); expect(dialog.open).toBe(false); expect(changed).toHaveBeenCalledTimes(1);
+    trigger.click(); root.querySelector<HTMLButtonElement>('[data-date="2029-08-13"]')!.click(); expect(dialog.open).toBe(false); expect(changed).toHaveBeenCalledTimes(1);
     const values = bubbled.mock.calls.filter(call => (call[0] as CustomEvent).detail.value); expect(values).toHaveLength(1); controller.destroy();
   });
   it('updates the associated date display on typing, blank values and native form reset', async () => {
@@ -112,7 +112,7 @@ describe('date picker', () => {
 
   it('refreshes calendar availability when native min/max attributes change', async () => {
     const { root, input } = picker('2026-10-15'); const controller = createDatePicker(root);
-    const day = (value: string) => root.querySelector<HTMLButtonElement>(`[data-hw-date="${value}"]`)!;
+    const day = (value: string) => root.querySelector<HTMLButtonElement>(`[data-date="${value}"]`)!;
     expect(day('2026-10-14').disabled).toBe(false);
     input.min = '2026-10-15'; input.max = '2026-10-16'; await Promise.resolve();
     expect(day('2026-10-14').disabled).toBe(true); expect(day('2026-10-17').disabled).toBe(true); expect(day('2026-10-16').disabled).toBe(false);

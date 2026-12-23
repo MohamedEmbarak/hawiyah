@@ -563,7 +563,7 @@ is only observable.
 | `sortChange` | `hw-results-view` | the `value` of the sort option |
 | `pageChange` | `hw-pagination` | the page number |
 | `pageSizeChange` | `hw-results-view` | the number of results on a page |
-| `monthChange` | `hw-calendar` | an ISO date inside the month |
+| `monthChange` | `hw-calendar`, `hw-range-calendar` | an ISO date inside the first shown month |
 | `calendarChange` | `hw-date-picker` | the `CalendarSystem` |
 | `hwAccordionOpenChange` | `details[hwAccordionOpen]` | `boolean` |
 
@@ -682,7 +682,7 @@ Where it goes:
 
 - a group: the checked radio, else the first enabled control; the filter input of
   MultiSelect, the day of DateFields, the first answer of Feedback;
-- Calendar, TreeView and Tabs: the day, row or tab in the tab order;
+- Calendar, RangeCalendar, TreeView and Tabs: the day, row or tab in the tab order;
 - Popover and Menu: the trigger; Collapsible and FilterGroup: the summary;
 - PageHeader, ResultsView and ConfirmationPanel: the title, which is no tab stop;
   ErrorSummary: the summary itself.

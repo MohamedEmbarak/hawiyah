@@ -76,16 +76,16 @@ test("native date picker switches reference calendars without changing the ISO d
   await expect(dialog).toBeVisible();
   const system = dialog.locator("[data-hw-calendar-system]:checked");
   await expect(system).toHaveValue("islamic-umalqura");
-  await expect(dialog.locator('[data-hw-date="2026-10-28"]')).toHaveAttribute(
+  await expect(dialog.locator('[data-date="2026-10-28"]')).toHaveAttribute(
     "data-selected",
     "",
   );
   await dialog.locator("input[value=gregory]").check();
   await expect(picker.locator("input[type=hidden][name=appointment]")).toHaveValue("2026-10-28");
-  await expect(dialog.locator('[data-hw-date="2026-10-28"]')).toHaveText("28");
+  await expect(dialog.locator('[data-date="2026-10-28"]')).toHaveText("28");
   await dialog.locator("input[value=islamic-umalqura]").check();
   await expect(picker.locator("input[type=hidden][name=appointment]")).toHaveValue("2026-10-28");
-  await expect(dialog.locator('[data-hw-date="2026-10-28"]')).toHaveText("17");
+  await expect(dialog.locator('[data-date="2026-10-28"]')).toHaveText("17");
   const scan = await new AxeBuilder({ page })
     .include("[data-hw-date-dialog]")
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])

@@ -59,7 +59,7 @@ it("restores a rejected calendar selection and applies an accepted selection to 
   await chooseHijri();
   expect(changes).toHaveBeenCalledWith("islamic-umalqura");
   expect((root.querySelector('.hw-calendar-switch input:checked') as HTMLInputElement).value).toBe("gregory");
-  expect(root.querySelector(".hw-calendar-toolbar")!.textContent).toContain(
+  expect(root.querySelector(".hw-calendar-heading")!.textContent).toContain(
     "October 2026",
   );
   expect(root.querySelector<HTMLInputElement>("input[type=text]")!.value).toBe(
@@ -69,7 +69,7 @@ it("restores a rejected calendar selection and applies an accepted selection to 
   await nextTick();
   await chooseHijri();
   expect((root.querySelector('.hw-calendar-switch input:checked') as HTMLInputElement).value).toBe("islamic-umalqura");
-  expect(root.querySelector(".hw-calendar-toolbar")!.textContent).toContain(
+  expect(root.querySelector(".hw-calendar-heading")!.textContent).toContain(
     "1448 AH",
   );
   expect(root.querySelector<HTMLInputElement>("input[type=text]")!.value).toBe(

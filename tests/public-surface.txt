@@ -51,6 +51,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     getCalendarDateParts
     getCalendarMonth
     getDateFieldParts
+    getDateRangeViolation
     getDateViolation
     getDirection
     getIdentifierViolation
@@ -118,6 +119,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     createPopover
     createPortalHeader
     createRadioGroup
+    createRangeCalendar
     createRangeSlider
     createRating
     createResultsView
@@ -209,6 +211,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Progress
     Radio
     RadioGroup
+    RangeCalendar
     RangeSlider
     Rating
     RatingDisplay
@@ -315,6 +318,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Progress
     Radio
     RadioGroup
+    RangeCalendar
     RangeSlider
     Rating
     RatingDisplay
@@ -427,6 +431,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwPortalLayoutComponent
     HwProgressComponent
     HwRadioGroupComponent
+    HwRangeCalendarComponent
     HwRangeSliderComponent
     HwRatingComponent
     HwRatingDisplayComponent

@@ -175,7 +175,9 @@ describe('locale is supplied by the application', () => {
   it('formats the calendar with the application locale, with output unchanged for ar-SA', () => {
     const root = mount(`<div data-hw="calendar" data-hw-locale="ar-SA" ${calendarTexts}></div>`); const controller = createCalendar(root, { value: '2026-11-11' });
     expect(root.querySelector('h3')!.textContent).toBe(getCalendarMonth({ locale: 'ar-SA', month: '2026-11-11', value: '2026-11-11', calendar: 'gregory', weekStartsOn: 0, fixedWeeks: true }).label);
-    expect(root.querySelector('.hw-calendar-range')!.textContent).toBe('Supported range 1924-08-01 – 2077-11-16'); expect(warn).not.toHaveBeenCalled();
+    expect(root.querySelector('.hw-calendar-info')).toBeNull(); expect(warn).not.toHaveBeenCalled();
+    // Only the Hijri calendar has a supported range to tell of. The dates stay together from left to right in a text from right to left.
+    controller.setCalendar('islamic-umalqura'); expect(root.querySelector('.hw-calendar-info [role=tooltip]')!.textContent).toBe('Supported range \u20661924-08-01 – 2077-11-16\u2069');
     controller.destroy();
   });
 

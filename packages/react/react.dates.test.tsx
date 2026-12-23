@@ -32,16 +32,16 @@ beforeEach(() => { resetTextWarnings(); warn = vi.spyOn(console, 'warn').mockImp
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); warn.mockRestore(); vi.useRealTimers(); });
 
 describe('Calendar', () => {
-  it('[CALENDAR-01][dates-2] rejected days are disabled buttons and never the tab stop', async () => {
+  it('[CALENDAR-01][dates-2] rejected days say that they cannot be chosen and are never the tab stop', async () => {
     await render(<Calendar {...calendarTexts} defaultMonth="2026-10-01" isDateDisabled={weekend} />);
     const rejected = Array.from(container.querySelectorAll<HTMLButtonElement>('button.hw-calendar-day')).filter(button => weekend(button.dataset.date!));
     expect(rejected.length).toBeGreaterThan(0);
-    expect(rejected.every(button => button.disabled && button.tabIndex !== 0)).toBe(true);
+    expect(rejected.every(button => button.getAttribute('aria-disabled') === 'true' && !button.disabled && button.tabIndex !== 0)).toBe(true);
   });
-  it('[CALENDAR-02][dates-2] arrow keys skip rejected days in the direction of travel', async () => {
+  it('[CALENDAR-02][dates-2] arrow keys go to the exact day, also when it is rejected', async () => {
     await render(<Calendar {...calendarTexts} defaultValue="2026-10-29" isDateDisabled={weekend} />);
     act(() => day('2026-10-29').focus()); await key(day('2026-10-29'), 'ArrowRight');
-    expect((document.activeElement as HTMLElement).dataset.date).toBe('2026-11-01');
+    expect((document.activeElement as HTMLElement).dataset.date).toBe('2026-10-30');
     await key(document.activeElement!, 'ArrowLeft');
     expect((document.activeElement as HTMLElement).dataset.date).toBe('2026-10-29');
   });
@@ -59,7 +59,7 @@ describe('Calendar', () => {
     expect(container.querySelector('button.hw-calendar-day[tabindex="0"]')!.getAttribute('data-date')).toBe('2026-10-01');
   });
   it('[CALENDAR-05][R01] one status after the grid announces a value the Umm al-Qura calendar cannot show', async () => {
-    const status = () => container.querySelector('table.hw-calendar-grid + p.hw-sr-only[role=status]')!;
+    const status = () => container.querySelector('.hw-calendar-months + p.hw-calendar-message[role=status]')!;
     await render(<Calendar {...calendarTexts} calendar="islamic-umalqura" supportedRangeLabel="Supported dates" unsupportedMessage="Not shown before 1924-08-01." value="1900-01-01" />);
     expect(status().textContent).toBe('Not shown before 1924-08-01.'); expect(status().querySelector('bdi[dir=ltr]')!.textContent).toBe('1924-08-01');
     await render(<Calendar {...calendarTexts} calendar="islamic-umalqura" supportedRangeLabel="Supported dates" unsupportedMessage="Not shown before 1924-08-01." value="2026-10-28" />);
@@ -104,7 +104,7 @@ describe('Calendar', () => {
   });
   it('[SSR-01][R01] the server HTML contains the empty status and equals the first client render', async () => {
     const node = <Calendar {...calendarTexts} defaultValue="2026-10-28" />;
-    const html = renderToString(node); expect(html).toContain('<p role="status" class="hw-sr-only"></p>');
+    const html = renderToString(node); expect(html).toContain('<p class="hw-calendar-message" role="status"></p>');
     await act(async () => root.unmount()); const errors = vi.fn(); const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     container.innerHTML = html; await act(async () => { root = hydrateRoot(container, node, { onRecoverableError: errors }); });
     expect(errors).not.toHaveBeenCalled(); expect(error).not.toHaveBeenCalled(); error.mockRestore();
@@ -246,7 +246,7 @@ describe('DatePicker', () => {
     const changed = vi.fn();
     await render(<form><DatePicker {...pickerTexts} label="Date" name="date" onValueChange={changed} /></form>);
     text().focus(); await edit(text(), '2026-10-28'); act(() => text().blur()); changed.mockClear();
-    expect(container.querySelector('.hw-calendar input[type=hidden]')!.getAttribute('form')).toBe('');
+    expect(container.querySelectorAll('.hw-calendar :is(input, select)')).toHaveLength(0);
     await reset(form());
     expect(changed.mock.calls).toEqual([['']]);
   });
@@ -291,10 +291,10 @@ describe('DatePicker', () => {
     const shown = () => container.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.dataset.date; const active = () => (document.activeElement as HTMLElement).dataset.date;
     const buttons = () => [container.querySelector<HTMLButtonElement>('.hw-calendar-prev')!, container.querySelector<HTMLButtonElement>('.hw-calendar-next')!];
     await render(<DatePicker key="past" {...pickerTexts} label="Date" min="1900-01-01" max="2008-12-31" />);
-    await act(async () => container.querySelector<HTMLButtonElement>('.hw-date-picker-trigger')!.click()); expect(shown()).toBe('2008-12-01'); expect(active()).toBe('2008-12-01'); expect(buttons().map(button => button.disabled)).toEqual([false, true]);
+    await act(async () => container.querySelector<HTMLButtonElement>('.hw-date-picker-trigger')!.click()); expect(shown()).toBe('2008-12-01'); expect(active()).toBe('2008-12-01'); expect(buttons().map(button => button.getAttribute('aria-disabled'))).toEqual([null, 'true']);
     await act(async () => buttons()[0]!.click()); expect(shown()).toBe('2008-11-01');
     await render(<DatePicker key="future" {...pickerTexts} label="Date" min="2027-01-01" />);
-    await act(async () => container.querySelector<HTMLButtonElement>('.hw-date-picker-trigger')!.click()); expect(shown()).toBe('2027-01-01'); expect(active()).toBe('2027-01-01'); expect(buttons().map(button => button.disabled)).toEqual([true, false]);
+    await act(async () => container.querySelector<HTMLButtonElement>('.hw-date-picker-trigger')!.click()); expect(shown()).toBe('2027-01-01'); expect(active()).toBe('2027-01-01'); expect(buttons().map(button => button.getAttribute('aria-disabled'))).toEqual(['true', null]);
     await act(async () => buttons()[1]!.click()); expect(shown()).toBe('2027-02-01');
   });
   it('[DATE-PICKER-14] switching the calendar system keeps the month when the value is outside min and max', async () => {

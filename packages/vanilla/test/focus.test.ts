@@ -34,7 +34,8 @@ const controls: Row[] = [
   ['createFileUpload', '<div><input type="file" aria-label="x"></div>', 'input'], ['createFileDropzone', '<div><input type="file" data-hw-file-input aria-label="x"></div>', 'input'],
   ['createDatePicker', '<div data-hw-invalid-message="i"><div><input type="date" aria-label="x" data-hw-date-input><button type="button" data-hw-date-trigger></button></div><dialog data-hw-date-dialog><div data-hw-date-calendar></div></dialog></div>', '[data-hw-date-input]'],
   ['createDateFields', '<fieldset data-hw-incomplete-message="i" data-hw-invalid-message="i"><legend>x</legend><input data-hw-part="day"><input data-hw-part="month"><input data-hw-part="year"></fieldset>', '[data-hw-part=day]'],
-  ['createCalendar', calendar, '[data-hw-date="2026-03-15"]'],
+  ['createCalendar', calendar, '[data-date="2026-03-15"]'],
+  ['createRangeCalendar', '<div aria-label="x" data-hw-start-message="s" data-hw-start="2026-03-15" data-hw-end="2026-04-02"></div>', '[data-date="2026-03-15"]'],
   ['createRadioGroup', choices('radio'), '[value=c]'], ['createCheckboxGroup', choices('checkbox'), '[value=b]'],
   ['createToggleGroup', choices('radio'), '[value=c]'], ['createToggleGroup', '<div data-hw-multiple="true" data-hw-required="true" data-hw-required-message="r"><button data-hw-value="a" disabled>A</button><button data-hw-value="b">B</button></div>', 'button:not(:disabled)'],
   ['createRating', '<fieldset><legend>x</legend><input type="radio" name="r" value="1"><input type="radio" name="r" value="2" checked></fieldset>', '[value="2"]'],
@@ -85,6 +86,6 @@ describe('vanilla controllers and focus', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     container.innerHTML = calendar; const root = container.firstElementChild as HTMLElement, made = library.createCalendar(root); ends.push(() => made.destroy());
     made.focus(); expect(document.activeElement).toBe(document.body);
-    ends.push(library.enhance(container, { texts: english, locale: 'en-GB' })); made.focus(); expect(document.activeElement).toBe(container.querySelector('[data-hw-date="2026-03-15"]'));
+    ends.push(library.enhance(container, { texts: english, locale: 'en-GB' })); made.focus(); expect(document.activeElement).toBe(container.querySelector('[data-date="2026-03-15"]'));
   });
 });

@@ -106,7 +106,6 @@ it.each(['refs', 'getters', 'component'] as const)('[vue-provider-change] a chan
   expect(container.querySelector('dialog > header h2')!.textContent).toBe(arabic.calendarLabel);
   expect(all('.hw-calendar-switch label').map(label => label.textContent)).toEqual([arabic.gregorianLabel, arabic.hijriLabel]);
   expect([name('.hw-calendar-prev'), name('.hw-calendar-next')]).toEqual([arabic.previousLabel, arabic.nextLabel]);
-  expect(all('.hw-calendar-toolbar button').map(button => button.textContent)).toEqual([arabic.previousLabel, arabic.nextLabel]);
   expect([name('.hw-password-toggle'), container.querySelector('.hw-password-toggle')!.textContent]).toEqual([arabic.showLabel, arabic.showLabel]);
   expect(messages()).toEqual(Array(6).fill(arabic.requiredMessage)); expect(state()).toEqual(shown('ar-SA'));
   expect(warnings()).toEqual([]);

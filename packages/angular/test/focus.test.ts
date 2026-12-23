@@ -27,7 +27,7 @@ function mount([name, element, , content = 'x']: Row, extra = '', atOnce = false
   const tag = element.split(' ')[0];
   class Host {
     options = [{ value: 'a', label: 'First', disabled: true }, { value: 'b', label: 'Second' }, { value: 'c', label: 'Third' }]; value: unknown; disabled = false;
-    nodes = [{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }]; branches = ['a']; actions = [{ value: 'a', label: 'A' }]; errors = [{ fieldId: 'a', message: 'm' }]; chosen = ['c']; tags = ['one']; terms = ['one'];
+    nodes = [{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }]; branches = ['a']; actions = [{ value: 'a', label: 'A' }]; errors = [{ fieldId: 'a', message: 'm' }]; chosen = ['c']; tags = ['one']; terms = ['one']; stay = ['2026-03-15', '2026-04-02'];
     it!: Handle; ngAfterViewInit() { if (atOnce) this.it.focus(); }
   }
   ViewChild('it')(Host.prototype, 'it');
@@ -52,7 +52,8 @@ const controls: Row[] = [
   ['HwRatingComponent', 'hw-rating label="x" [value]="3"', 'input[value="3"]'], ['HwRangeSliderComponent', 'hw-range-slider label="x" lowerLabel="l" upperLabel="u"', 'input[type=range]'],
   ['HwMultiSelectComponent', 'hw-multi-select label="x" [options]="options" emptyMessage="e" searchLabel="s"', 'input[type=search], input[type=text]'],
   ['HwFeedbackComponent', 'hw-feedback label="x" successMessage="s"', '.hw-feedback-actions button'],
-  ['HwCalendarComponent', 'hw-calendar label="x" value="2026-03-15"', '[data-date="2026-03-15"]'], ['HwTreeViewComponent', 'hw-tree-view label="x" [items]="nodes" [expanded]="branches" value="b"', '[role=treeitem]:nth-child(2)'],
+  ['HwCalendarComponent', 'hw-calendar label="x" value="2026-03-15"', '[data-date="2026-03-15"]'], ['HwRangeCalendarComponent', 'hw-range-calendar label="x" startMessage="s" [value]="stay"', '[data-date="2026-03-15"]'],
+  ['HwTreeViewComponent', 'hw-tree-view label="x" [items]="nodes" [expanded]="branches" value="b"', '[role=treeitem]:nth-child(2)'],
   ['HwPopoverComponent', 'hw-popover label="x" triggerLabel="open"', 'button'], ['HwMenuComponent', 'hw-menu label="x" [items]="actions" triggerLabel="open"', 'button'],
 ];
 /** Controls that have no `disabled`, or keep the focus while they are: a summary is where the reader learns of the state. */

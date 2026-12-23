@@ -88,8 +88,8 @@ export interface CalendarSelection {
   /** What the status says about the choice the reader made, and what it asks for while one is under way. */
   chosenMessage?: () => string | undefined;
   prompt?: () => string | undefined;
-  /** Puts the value back with the form. */
-  reset?: () => void;
+  /** Puts the value back with the form. Returns what is asked for, which an application that holds the value gives later. */
+  reset?: () => { chosen: string; anchor: string };
   /** The hidden input, for the form it belongs to. */
   field: Ref<HTMLInputElement | undefined>;
 }
@@ -105,7 +105,8 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
   const inLimits = (value: string) => isDateInRange(value, props.min, props.max) ? value : undefined;
   const firstMonth = (value: string) => props.defaultMonth ?? inLimits(value);
   const month = useValue<string | undefined>(() => props.month, firstMonth(selection.anchor()), (value) => { if (value) reportMonth(value); });
-  const focused = ref<string | undefined>(isDateInRange(selection.anchor()) ? selection.anchor() : undefined);
+  // The day that had the focus last. Without one the view finds the tab stop: the chosen day, when it can be chosen.
+  const focused = ref<string>();
   const shownMonths = ref(2), displayed = computed(() => props.visibleMonths === 2 ? shownMonths.value : 1);
   const view = computed(() => getCalendarView({ ...rules(), locale: locale.value!, month: month.value.value, value: selection.anchor(), range: selection.range?.(), reached: selection.reached?.(), weekStartsOn: props.weekStartsOn, weekdayFormat: props.weekdayFormat, months: props.visibleMonths, displayed: displayed.value, focused: focused.value, disabled: props.disabled, loading: props.loading }));
   const first = computed(() => view.value.months[0]!.first);
@@ -126,14 +127,13 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
     if (value === known) return;
     known = value;
     // A value of the application is the new tab stop; the months follow only a day that they do not show.
-    const day = selection.anchor(); focused.value = isDateInRange(day) ? day : undefined;
+    const day = selection.anchor(); focused.value = undefined;
     if (inLimits(day) && (!locale.value || displayed.value === 1 || getCalendarPage(day, first.value, { calendar: system.value, displayed: displayed.value }) !== undefined)) month.sync(day);
   });
   const resetNode = computed(() => selection.reset && (selection.field.value ?? root.value));
   useFormReset(resetNode, () => {
-    selection.reset!(); message.value = undefined;
-    const day = selection.anchor(), start = firstMonth(day) ?? (locale.value ? getCalendarView({ min: props.min, max: props.max, locale: locale.value, calendar: system.value }).months[0]!.first : undefined);
-    known = selection.chosen(); focused.value = undefined;
+    const { chosen, anchor } = selection.reset!(), start = firstMonth(anchor) ?? (locale.value ? getCalendarView({ min: props.min, max: props.max, locale: locale.value, calendar: system.value }).months[0]!.first : undefined);
+    known = chosen; focused.value = undefined; message.value = undefined;
     // The first month again, without one the month of today.
     if (props.month !== undefined) return;
     if (locale.value && start) show(() => start); else month.sync(start);
@@ -190,7 +190,7 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
       "data-date": day.value,
       "data-outside": day.outside ? "true" : undefined,
       "data-content": slots.day ? "true" : undefined,
-      "aria-label": dayLabel ? optionalText(dayLabel(day.value, day)) : fullDate(day.value),
+      "aria-label": dayLabel?.(day.value, day) || fullDate(day.value),
       "aria-current": day.today ? "date" : undefined,
       "aria-disabled": refused && !day.disabled ? "true" : undefined,
       disabled: day.disabled,
@@ -318,7 +318,7 @@ export const Calendar = defineComponent({
       choose: (date) => { if (owner !== "Calendar" && date === model.value.value) emit("update:modelValue", date); else model.set(date); return date; },
       chosenMessage: () => model.value.value ? optionalText(props.getSelectedMessage?.(model.value.value)) : undefined,
       // The calendar of a picker is no control of the form around it: the picker resets it.
-      reset: owner === "Calendar" ? () => model.set(props.defaultValue) : undefined,
+      reset: owner === "Calendar" ? () => { model.set(props.defaultValue); return { chosen: props.defaultValue, anchor: props.defaultValue }; } : undefined,
       field,
     });
     expose(handle);

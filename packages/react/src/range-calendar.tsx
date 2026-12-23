@@ -39,16 +39,17 @@ export function RangeCalendar({ value, defaultValue = noRange, onValueChange, st
   const { min, max, minDays, maxDays, allowUnavailable, isDateDisabled, disabledDates, disabledWeekdays } = props;
   const rules = { calendar: sharedText('RangeCalendar', 'calendar', props.calendar) ?? 'gregory', min, max, minDays, maxDays, allowUnavailable, isDateDisabled, disabledDates, disabledWeekdays };
   const prompt = text('RangeCalendar', 'startMessage', startMessage);
-  const active = useRef(false); active.current = pending !== undefined;
-  const drop = () => { setPending(undefined); setReached(undefined); };
-  useEffect(() => { const observer = observeRangeChoice(root.current!, { active: () => active.current, reach: setReached, drop }); return () => observer.destroy(); }, [root]);
+  // The first day at once: the last one can be pressed before the next render.
+  const first = useRef(pending); first.current = pending;
+  const hold = (day?: string) => { first.current = day; setPending(day); setReached(undefined); }, drop = () => hold();
+  useEffect(() => { const observer = observeRangeChoice(root.current!, { active: () => first.current !== undefined, reach: setReached, drop }); return () => observer.destroy(); }, [root]);
   const chosenOf = ([start, end]: DateRange) => ({ chosen: `${start}/${end}`, anchor: start || end });
   // A form never submits a range that the calendar would not let the reader choose.
   const [start, end] = getDateRangeViolation(range, rules) === '' ? range : noRange;
   function choose(date: string) {
-    const next = selectRangeDate({ value: range, pending }, date);
+    const next = selectRangeDate({ value: range, pending: first.current }, date);
     if (next.complete && getDateRangeViolation(next.value, rules) !== '') return false;
-    setPending(next.pending); setReached(undefined);
+    hold(next.pending);
     if (!next.complete) return undefined;
     setRange(next.value); return chosenOf(next.value).chosen;
   }

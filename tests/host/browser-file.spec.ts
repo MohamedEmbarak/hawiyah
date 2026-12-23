@@ -69,8 +69,8 @@ for (const policy of Object.keys(policies)) {
     const date = page.getByRole('textbox', { name: 'تاريخ الموعد' });
     await date.fill('2026-03-12');
     await page.getByRole('button', { name: 'فتح التقويم' }).click();
-    await expect(page.locator('[data-hw-date="2026-03-12"]')).toBeFocused();
-    await page.locator('[data-hw-date="2026-03-15"]').click();
+    await expect(page.locator('[data-date="2026-03-12"]')).toBeFocused();
+    await page.locator('[data-date="2026-03-15"]').click();
     await expect(page.locator('input[name="appointment"]')).toHaveValue('2026-03-15');
 
     expect(await problems()).toEqual([]);

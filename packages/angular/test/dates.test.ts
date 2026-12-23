@@ -16,7 +16,7 @@ beforeAll(() => {
 });
 afterEach(() => { vi.useRealTimers(); TestBed.resetTestingModule(); document.body.replaceChildren(); });
 
-const calendarText = 'locale="en-GB" dir="ltr" previousLabel="Previous month" nextLabel="Next month"';
+const calendarText = 'locale="en-GB" dir="ltr" previousLabel="Previous month" nextLabel="Next month" unavailableMessage="Choose a working day."';
 const pickerText = 'locale="en-GB" calendarLabel="Choose a date" openLabel="Open calendar" closeLabel="Close" previousLabel="Previous month" nextLabel="Next month" calendarSystemLabel="Calendar system" gregorianLabel="Gregorian" hijriLabel="Hijri" supportedRangeLabel="Supported dates" invalidMessage="Enter a valid date." unsupportedMessage="Choose a date from 1900-04-30."';
 /** Friday and Saturday. */
 const weekend = (value: string) => [5, 6].includes(new Date(`${value}T12:00:00Z`).getUTCDay());
@@ -28,27 +28,27 @@ const submitted = (form: HTMLFormElement) => [...new FormData(form).entries()].m
 async function reset(form: HTMLFormElement, fixture: { detectChanges(): void }) { form.reset(); await Promise.resolve(); await Promise.resolve(); fixture.detectChanges(); }
 
 describe('hw-calendar', () => {
-  it('[CALENDAR-01][dates-2] days that isDateDisabled rejects are disabled buttons and never the tab stop', () => {
+  it('[CALENDAR-01][dates-2] days that isDateDisabled rejects say that they cannot be chosen and are never the tab stop', () => {
     const { root } = page(`<hw-calendar label="Day" ${calendarText} value="2026-10-30" [isDateDisabled]="weekend" />`, { weekend });
     const days = [...root.querySelectorAll<HTMLButtonElement>('.hw-calendar-day')];
     expect(days.length).toBe(42);
-    for (const button of days) { expect(button.disabled, button.dataset['date']).toBe(weekend(button.dataset['date']!)); if (button.disabled) expect(button.tabIndex).toBe(-1); }
+    for (const button of days) { const rejected = weekend(button.dataset['date']!); expect(button.getAttribute('aria-disabled'), button.dataset['date']).toBe(rejected ? 'true' : null); expect(button.disabled).toBe(false); if (rejected) expect(button.tabIndex).toBe(-1); }
     // The selected day is rejected: the tab stop is the first available day of the month instead.
     expect(root.querySelectorAll('.hw-calendar-day[tabindex="0"]')).toHaveLength(1); expect(root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.dataset['date']).toBe('2026-10-01');
   });
 
-  it('[CALENDAR-02][dates-2] an arrow key passes over rejected days in the direction of travel', () => {
+  it('[CALENDAR-02][dates-2] an arrow key goes to the exact day, also when it is rejected', () => {
     const { root, fixture } = page(`<hw-calendar label="Day" ${calendarText} value="2026-10-29" [isDateDisabled]="weekend" />`, { weekend });
     day(root, '2026-10-29').focus(); press(day(root, '2026-10-29'), 'ArrowRight'); fixture.detectChanges();
-    expect((document.activeElement as HTMLElement).dataset['date']).toBe('2026-11-01');
+    expect((document.activeElement as HTMLElement).dataset['date']).toBe('2026-10-30');
     press(document.activeElement!, 'ArrowLeft'); fixture.detectChanges();
     expect((document.activeElement as HTMLElement).dataset['date']).toBe('2026-10-29');
   });
 
-  it('[CALENDAR-02] an arrow key does not move when the next available day is beyond max', () => {
+  it('[CALENDAR-02] an arrow key does not leave the last day before max', () => {
     const { root, fixture } = page(`<hw-calendar label="Day" ${calendarText} value="2026-10-29" max="2026-10-31" [isDateDisabled]="weekend" />`, { weekend });
-    day(root, '2026-10-29').focus(); press(day(root, '2026-10-29'), 'ArrowRight'); fixture.detectChanges();
-    expect((document.activeElement as HTMLElement).dataset['date']).toBe('2026-10-29');
+    day(root, '2026-10-31').focus(); press(day(root, '2026-10-31'), 'ArrowRight'); fixture.detectChanges();
+    expect((document.activeElement as HTMLElement).dataset['date']).toBe('2026-10-31');
   });
 
   it('[CALENDAR-03] a click and Enter on a rejected day change nothing and notify nothing', () => {
@@ -70,8 +70,8 @@ describe('hw-calendar', () => {
 
   it('[CALENDAR-05][R01] one status element after the grid announces a value the Umm al-Qura calendar cannot show', () => {
     const { root, update } = page(`<hw-calendar label="Day" ${calendarText} supportedRangeLabel="Supported dates" unsupportedMessage="Choose a date from 1900-04-30." [calendar]="calendar" [value]="value" />`, { calendar: 'islamic-umalqura', value: '1900-01-01' });
-    const status = () => root.querySelector('table.hw-calendar-grid + p[role=status]')!;
-    expect(root.querySelectorAll('[role=status]')).toHaveLength(1); expect(status().className).toBe('hw-sr-only');
+    const status = () => root.querySelector('.hw-calendar-months + p[role=status]')!;
+    expect(root.querySelectorAll('[role=status]')).toHaveLength(1); expect(status().className).toBe('hw-calendar-message');
     expect(status().textContent).toBe('Choose a date from 1900-04-30.'); expect(status().querySelector('bdi[dir=ltr]')!.textContent).toBe('1900-04-30');
     update({ value: '2026-10-28' }); expect(status().childNodes.length ? [...status().childNodes].every(node => node.nodeType === Node.COMMENT_NODE) : true).toBe(true); expect(status().textContent).toBe('');
     update({ calendar: 'gregory', value: '1900-01-01' }); expect(status().textContent).toBe('');
@@ -93,7 +93,7 @@ describe('hw-calendar', () => {
   it('[CALENDAR-07] a value beyond max keeps the month; a cleared value puts the tab stop back on today', () => {
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-14T09:00:00Z'));
     const { root, fixture, update } = page(`<hw-calendar label="Day" ${calendarText} max="2026-12-31" [value]="value" />`, { value: '2026-10-20' });
-    const shown = () => root.querySelector<HTMLElement>('.hw-calendar-day[data-outside="false"]')!.getAttribute('data-date'); const tab = () => root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.getAttribute('data-date');
+    const shown = () => root.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.getAttribute('data-date'); const tab = () => root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.getAttribute('data-date');
     update({ value: '2027-01-05' }); expect(shown()).toBe('2026-10-01'); expect(tab()).toBe('2026-10-14');
     update({ value: '2026-10-20' }); day(root, '2026-10-22').focus(); press(document.activeElement!, 'ArrowRight'); fixture.detectChanges(); expect(document.activeElement).toBe(day(root, '2026-10-23'));
     update({ value: '' }); expect(tab()).toBe('2026-10-14');
@@ -122,7 +122,7 @@ describe('hw-calendar', () => {
     expect(submitted(form)).toEqual(['day=2026-11-05']); expect(changed).toHaveBeenCalledTimes(1);
     await reset(form, fixture);
     expect(submitted(form)).toEqual(['day=2026-10-28']); expect(changed).toHaveBeenCalledTimes(2); expect(changed).toHaveBeenLastCalledWith('2026-10-28');
-    expect(day(root, '2026-10-28').dataset['selected']).toBe('true'); expect(day(root, '2026-10-28').tabIndex).toBe(0); expect(root.querySelector('h3')!.textContent).toContain('October');
+    expect(day(root, '2026-10-28').parentElement!.getAttribute('aria-selected')).toBe('true'); expect(day(root, '2026-10-28').tabIndex).toBe(0); expect(root.querySelector('h3')!.textContent).toContain('October');
     await reset(form, fixture); expect(changed).toHaveBeenCalledTimes(2);
   });
 
@@ -152,7 +152,7 @@ describe('hw-date-picker', () => {
     expect(view.changed).toHaveBeenLastCalledWith('2026-10-30'); expect(view.form.checkValidity()).toBe(false);
     view.edit('2026-10-29'); expect(view.input.hasAttribute('aria-invalid')).toBe(false); expect(view.error()).toBeNull(); expect(view.form.checkValidity()).toBe(true);
     // The calendar of the picker gets the predicate.
-    expect(day(view.host, '2026-10-30').disabled).toBe(true); expect(day(view.host, '2026-10-29').disabled).toBe(false);
+    expect(day(view.host, '2026-10-30').getAttribute('aria-disabled')).toBe('true'); expect(day(view.host, '2026-10-29').hasAttribute('aria-disabled')).toBe(false);
   });
 
   it('[INV-08] a date that breaks two constraints reports them in one order: outside min and max before unavailable', () => {
@@ -279,7 +279,7 @@ describe('hw-date-picker', () => {
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-14T09:00:00Z'));
     const view = picker('max="2026-12-31"'); const trigger = view.host.querySelector<HTMLButtonElement>('.hw-date-picker-trigger')!;
     const open = () => { trigger.click(); view.fixture.detectChanges(); }; const close = () => { view.dialog.close(); view.fixture.detectChanges(); };
-    const shown = () => view.dialog.querySelector<HTMLElement>('.hw-calendar-day[data-outside="false"]')!.getAttribute('data-date');
+    const shown = () => view.dialog.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.getAttribute('data-date');
     view.edit('2027-01-05'); open(); expect(shown()).toBe('2026-10-01'); expect(document.activeElement).toBe(day(view.dialog, '2026-10-14')); close();
     view.edit('2026-03-20'); open(); expect(shown()).toBe('2026-03-01'); close();
     view.edit(''); open(); expect(shown()).toBe('2026-10-01');
@@ -289,9 +289,9 @@ describe('hw-date-picker', () => {
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-14T09:00:00Z'));
     const check = (attributes: string, start: string, disabled: boolean[], towards: number, after: string) => {
       const view = picker(attributes); view.host.querySelector<HTMLButtonElement>('.hw-date-picker-trigger')!.click(); view.fixture.detectChanges();
-      const shown = () => view.dialog.querySelector<HTMLElement>('.hw-calendar-day[data-outside="false"]')!.getAttribute('data-date');
+      const shown = () => view.dialog.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.getAttribute('data-date');
       const buttons = [view.dialog.querySelector<HTMLButtonElement>('.hw-calendar-prev')!, view.dialog.querySelector<HTMLButtonElement>('.hw-calendar-next')!];
-      expect(shown()).toBe(start); expect(document.activeElement).toBe(day(view.dialog, start)); expect(buttons.map(button => button.disabled)).toEqual(disabled);
+      expect(shown()).toBe(start); expect(document.activeElement).toBe(day(view.dialog, start)); expect(buttons.map(button => button.getAttribute('aria-disabled') === 'true')).toEqual(disabled);
       buttons[towards]!.click(); view.fixture.detectChanges(); expect(shown()).toBe(after);
       TestBed.resetTestingModule(); document.body.replaceChildren();
     };
@@ -310,7 +310,7 @@ describe('hw-date-picker', () => {
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-14T09:00:00Z'));
     const view = picker('[value]="value"', { value: '2026-10-20' }); view.host.querySelector<HTMLButtonElement>('.hw-date-picker-trigger')!.click(); view.fixture.detectChanges();
     view.update({ value: '2026-12-25' });
-    expect(view.dialog.querySelector<HTMLElement>('.hw-calendar-day[data-outside="false"]')!.getAttribute('data-date')).toBe('2026-12-01'); expect(view.dialog.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.getAttribute('data-date')).toBe('2026-12-25');
+    expect(view.dialog.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.getAttribute('data-date')).toBe('2026-12-01'); expect(view.dialog.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.getAttribute('data-date')).toBe('2026-12-25');
   });
 
   it('[DATE-PICKER-07][R03] the output announces the full date with the weekday, and is empty and hidden without a date it can show', () => {
@@ -381,7 +381,7 @@ describe('hw-date-picker', () => {
 
   it('[DATE-PICKER-09] the calendar inside the picker is not a control of the surrounding form: one notification with the reset target', async () => {
     const view = picker();
-    expect(view.host.querySelector<HTMLInputElement>('hw-calendar input[type=hidden]')!.getAttribute('form')).toBe('');
+    expect(view.host.querySelectorAll('hw-calendar :is(input, select)')).toHaveLength(0);
     view.edit('2026-11-05'); expect(view.changed).toHaveBeenCalledTimes(1);
     await view.reset();
     expect(view.changed).toHaveBeenCalledTimes(2); expect(view.changed).toHaveBeenLastCalledWith(''); expect(view.input.value).toBe(''); expect(submitted(view.form)).toEqual(['date=']);
@@ -396,28 +396,28 @@ describe('hw-date-picker', () => {
 });
 
 describe('names of hw-calendar and hw-date-picker', () => {
-  it('[NAME-01][NAME-02][NAME-03][ATTR-03][E08] label, aria-label or aria-labelledby names the grid; the host keeps none of the attributes', () => {
+  it('[NAME-01][NAME-02][NAME-03][ATTR-03][E08] label, aria-label or aria-labelledby names the calendar; the host keeps none of the attributes', () => {
     const { root, update } = page(`<h2 id="heading">Heading</h2><p id="note">Note</p>
       <hw-calendar label="Day" ${calendarText} hint="Working days" />
       <hw-calendar aria-label="Static name" aria-describedby="note" ${calendarText} />
       <hw-calendar aria-labelledby="heading" ${calendarText} />
       <hw-calendar [aria-label]="name" ${calendarText} />
       <hw-field label="Appointment"><hw-calendar ${calendarText} /></hw-field>`, { name: 'Bound name' });
-    const hosts = [...root.querySelectorAll('hw-calendar')], grids = hosts.map(host => host.querySelector('table.hw-calendar-grid')!);
+    const hosts = [...root.querySelectorAll('hw-calendar')], names = hosts.map(host => host.querySelector('section.hw-calendar')!), regions = hosts.map(host => host.querySelector('[role=application]')!);
     for (const host of hosts) for (const name of ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid']) expect(host.hasAttribute(name), name).toBe(false);
-    expect(grids[0]!.getAttribute('aria-label')).toBe('Day'); expect(grids[0]!.hasAttribute('aria-labelledby')).toBe(false); expect(grids[0]!.getAttribute('aria-describedby')).toBe(hosts[0]!.querySelector('.hw-hint')!.id);
-    expect(grids[1]!.getAttribute('aria-label')).toBe('Static name'); expect(grids[1]!.getAttribute('aria-describedby')).toBe('note');
-    expect(grids[2]!.getAttribute('aria-labelledby')).toBe('heading'); expect(grids[2]!.hasAttribute('aria-label')).toBe(false);
-    expect(grids[3]!.getAttribute('aria-label')).toBe('Bound name'); update({ name: 'Other name' }); expect(grids[3]!.getAttribute('aria-label')).toBe('Other name');
-    // [NAME-05] inside a field the grid is named by the label of the field.
-    expect(grids[4]!.getAttribute('aria-labelledby')).toBe(root.querySelector('hw-field label')!.id);
+    expect(names[0]!.getAttribute('aria-label')).toBe('Day'); expect(names[0]!.hasAttribute('aria-labelledby')).toBe(false); expect(regions[0]!.getAttribute('aria-describedby')).toBe(hosts[0]!.querySelector('.hw-hint')!.id);
+    expect(names[1]!.getAttribute('aria-label')).toBe('Static name'); expect(regions[1]!.getAttribute('aria-describedby')).toBe('note');
+    expect(names[2]!.getAttribute('aria-labelledby')).toBe('heading'); expect(names[2]!.hasAttribute('aria-label')).toBe(false); expect(regions[2]!.getAttribute('aria-labelledby')).toBe(`heading ${names[2]!.querySelector('h3')!.id}`);
+    expect(names[3]!.getAttribute('aria-label')).toBe('Bound name'); update({ name: 'Other name' }); expect(names[3]!.getAttribute('aria-label')).toBe('Other name');
+    // [NAME-05] inside a field the calendar is named by the label of the field.
+    expect(names[4]!.getAttribute('aria-labelledby')).toBe(root.querySelector('hw-field label')!.id);
   });
 
-  it('[NAME-04][E08] a calendar with neither label nor forwarded name has an unnamed grid and warns once', () => {
+  it('[NAME-04][E08] a calendar with neither label nor forwarded name has no name and warns once', () => {
     const warnings = missingTextWarnings();
     const { root, update } = page(`<hw-calendar ${calendarText} />`);
     update();
-    expect(root.querySelector('table')!.hasAttribute('aria-label')).toBe(false); expect(root.querySelector('table')!.hasAttribute('aria-labelledby')).toBe(false);
+    expect(root.querySelector('section')!.hasAttribute('aria-label')).toBe(false); expect(root.querySelector('section')!.hasAttribute('aria-labelledby')).toBe(false); expect(root.querySelector('[role=application]')!.getAttribute('aria-labelledby')).toBe(root.querySelector('h3')!.id);
     expect(warnings.map(warning => warning.split('.')[0])).toEqual(['Hawiyah: hw-calendar requires "label"']);
   });
 

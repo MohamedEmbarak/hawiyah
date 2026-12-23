@@ -8,6 +8,7 @@ import type { CalendarSlots } from "./calendar.js";
 import { calendarOwner, needText, optionalText, useTextOwner, useValue } from "./shared.js";
 
 const textOf = ([start, end]: DateRange) => `${start}/${end}`;
+const anchorOf = ([start, end]: DateRange) => start || end;
 /** A calendar in which the reader chooses the first and the last day of a range. */
 export const RangeCalendar = defineComponent({
   name: "HwRangeCalendar",
@@ -50,7 +51,7 @@ export const RangeCalendar = defineComponent({
     const drop = () => { pending.value = undefined; reached.value = undefined; };
     const { render, rules, root, handle } = useCalendar(owner, props, { attrs, slots }, (value) => emit("update:month", value), {
       chosen: () => textOf(model.value.value),
-      anchor: () => model.value.value[0] || model.value.value[1],
+      anchor: () => anchorOf(model.value.value),
       range: () => ({ value: model.value.value, pending: pending.value }),
       reached: () => reached.value,
       limits: () => ({ minDays: props.minDays, maxDays: props.maxDays, allowUnavailable: props.allowUnavailable }),
@@ -63,7 +64,7 @@ export const RangeCalendar = defineComponent({
       },
       chosenMessage: () => model.value.value[0] ? optionalText(props.getSelectedMessage?.(model.value.value)) : undefined,
       prompt: () => { const text = needText(owner, "startMessage", props.startMessage); return pending.value ? text : undefined; },
-      reset: owner === "RangeCalendar" ? () => { drop(); model.set(props.defaultValue); } : undefined,
+      reset: owner === "RangeCalendar" ? () => { drop(); model.set(props.defaultValue); return { chosen: textOf(props.defaultValue), anchor: anchorOf(props.defaultValue) }; } : undefined,
       field,
     });
     let observer: { destroy(): void } | undefined;

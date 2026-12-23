@@ -27,11 +27,11 @@ const day = (host: ParentNode, date: string) => [...host.querySelectorAll<HTMLBu
 const key = (target: Element, name: string) => target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
 const picker = (props: Record<string, unknown> = {}) => h(DatePicker, { ...datePickerText, label: 'Date', name: 'date', ...props });
 
-it('[CALENDAR-01][dates-2] days the predicate rejects are disabled buttons and never the tab stop', () => {
+it('[CALENDAR-01][dates-2] days the predicate rejects say that they cannot be chosen and are never the tab stop', () => {
   const host = mount(() => h(Calendar, { ...calendarText, month: '2026-10-01', isDateDisabled: weekend }));
   const rejected = [...host.querySelectorAll<HTMLButtonElement>('button.hw-calendar-day')].filter(button => weekend(button.getAttribute('aria-label') ? isoOf(button) : ''));
   expect(rejected.length).toBeGreaterThan(0);
-  for (const button of rejected) { expect(button.disabled).toBe(true); expect(button.tabIndex).toBe(-1); }
+  for (const button of rejected) { expect(button.getAttribute('aria-disabled')).toBe('true'); expect(button.disabled).toBe(false); expect(button.tabIndex).toBe(-1); }
 });
 function isoOf(button: HTMLButtonElement) {
   const label = button.getAttribute('aria-label')!;
@@ -39,11 +39,11 @@ function isoOf(button: HTMLButtonElement) {
   return '';
 }
 
-it('[CALENDAR-02][dates-2] arrows skip rejected days in the direction of travel', async () => {
+it('[CALENDAR-02][dates-2] arrows go to the exact day, also when it is rejected', async () => {
   const host = mount(() => h(Calendar, { ...calendarText, defaultValue: '2026-10-29', isDateDisabled: weekend }));
   key(day(host, '2026-10-29'), 'ArrowRight'); await settle();
-  expect(document.activeElement).toBe(day(host, '2026-11-01'));
-  key(day(host, '2026-11-01'), 'ArrowLeft'); await settle();
+  expect(document.activeElement).toBe(day(host, '2026-10-30'));
+  key(day(host, '2026-10-30'), 'ArrowLeft'); await settle();
   expect(document.activeElement).toBe(day(host, '2026-10-29'));
 });
 
@@ -68,7 +68,7 @@ it('[CALENDAR-04][dates-6] an empty calendar puts the tab stop on today, else on
 it('[CALENDAR-05][R01] one status element after the grid holds unsupportedMessage only while the value cannot be shown', async () => {
   const value = ref('1900-01-01'); const system = ref<'gregory' | 'islamic-umalqura'>('islamic-umalqura');
   const host = mount(() => h(Calendar, { ...calendarText, locale: 'en-US', modelValue: value.value, calendar: system.value }));
-  const status = () => host.querySelector('table.hw-calendar-grid + p.hw-sr-only[role=status]')!;
+  const status = () => host.querySelector('.hw-calendar-months + p.hw-calendar-message[role=status]')!;
   expect(status().textContent).toBe(calendarText.unsupportedMessage);
   value.value = '2026-10-28'; await nextTick(); expect(status().textContent).toBe('');
   value.value = '1900-01-01'; system.value = 'gregory'; await nextTick(); expect(status().textContent).toBe('');
@@ -232,7 +232,7 @@ it('[SSR-01][dates-7][R01] server HTML has no produced error, holds the empty ca
   const render = () => h('div', [picker({ locale: 'en-US', defaultValue: '2026-10-28' }), h(Calendar, { ...calendarText, defaultValue: '2026-10-28' })]);
   const html = await renderToString(createSSRApp(defineComponent(() => render)));
   expect(html).not.toContain('hw-error');
-  expect(html).toContain('<p role="status" class="hw-sr-only"></p>');
+  expect(html).toContain('<p class="hw-calendar-message" role="status"></p>');
   const host = document.createElement('div'); host.innerHTML = html; document.body.append(host);
   const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
   app = createSSRApp(defineComponent(() => render)); app.mount(host); await nextTick();
@@ -328,7 +328,7 @@ it('[CALENDAR-15] name and form belong to the hidden input of a calendar, not to
 it('[DATE-PICKER-09][dates-5] the calendar nested in the picker does not notify or change the picker on reset', async () => {
   const changes = vi.fn();
   const host = mount(() => h('form', picker({ locale: 'en-US', 'onUpdate:modelValue': changes })));
-  expect(host.querySelector<HTMLInputElement>('.hw-calendar input[type=hidden]')!.getAttribute('form')).toBe('');
+  expect(host.querySelectorAll('.hw-calendar :is(input, select)')).toHaveLength(0);
   await type(host.querySelector<HTMLInputElement>('input.hw-input')!, '2026-10-28'); changes.mockClear();
   host.querySelector('form')!.reset(); await settle();
   expect(changes.mock.calls).toEqual([['']]);
@@ -382,11 +382,11 @@ it('[DATE-PICKER-13] a window without today opens inside it: the grid has a tab 
   const heading = () => host.querySelector('.hw-calendar-heading')!.textContent; const month = (date: string) => formatCalendarDate(date, { locale: 'en-US', calendar: 'gregory', month: 'long', year: 'numeric' } as never);
   const buttons = () => [host.querySelector<HTMLButtonElement>('.hw-calendar-prev')!, host.querySelector<HTMLButtonElement>('.hw-calendar-next')!];
   host.querySelector<HTMLButtonElement>('.hw-date-picker-trigger')!.click(); await settle();
-  expect(heading()).toContain(month('2008-12-01')); expect(document.activeElement).toBe(day(host, '2008-12-01')); expect(buttons().map(button => button.disabled)).toEqual([false, true]);
+  expect(heading()).toContain(month('2008-12-01')); expect(document.activeElement).toBe(day(host, '2008-12-01')); expect(buttons().map(button => button.getAttribute('aria-disabled'))).toEqual([null, 'true']);
   buttons()[0]!.click(); await settle(); expect(heading()).toContain(month('2008-11-01'));
   bounds.value = { min: '2027-01-01', max: '' }; version.value++; await settle();
   host.querySelector<HTMLButtonElement>('.hw-date-picker-trigger')!.click(); await settle();
-  expect(heading()).toContain(month('2027-01-01')); expect(document.activeElement).toBe(day(host, '2027-01-01')); expect(buttons().map(button => button.disabled)).toEqual([true, false]);
+  expect(heading()).toContain(month('2027-01-01')); expect(document.activeElement).toBe(day(host, '2027-01-01')); expect(buttons().map(button => button.getAttribute('aria-disabled'))).toEqual(['true', null]);
   buttons()[1]!.click(); await settle(); expect(heading()).toContain(month('2027-02-01'));
 });
 

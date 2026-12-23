@@ -326,12 +326,12 @@ it('renders no Intl output from Calendar and DatePicker without a locale, and th
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const value = '2026-11-11';
   const root = mount({ render: () => h('div', [
-    h(loose(Calendar), { ...calendarText, locale: undefined, defaultValue: value }),
+    h(loose(Calendar), { ...calendarText, locale: undefined, defaultValue: value, name: 'day' }),
     h(loose(DatePicker), { ...datePickerText, label: 'Date', locale: undefined, defaultValue: value }),
   ]) });
   await nextTick();
   const calendar = root.querySelector('.hw-calendar')!;
-  expect(calendar.querySelector('table, .hw-calendar-toolbar')).toBeNull();
+  expect(calendar.querySelector('table, button, .hw-calendar-months')).toBeNull();
   expect(calendar.querySelector<HTMLInputElement>('input[type=hidden]')!.value).toBe(value);
   const input = root.querySelector<HTMLInputElement>('.hw-date-picker input.hw-input')!;
   expect(input.value).toBe(value);
@@ -346,7 +346,7 @@ it('renders no Intl output from Calendar and DatePicker without a locale, and th
   await nextTick();
   const month = getCalendarMonth({ month: value, value, locale: 'ar-SA', calendar: 'gregory', weekStartsOn: 0, fixedWeeks: true });
   expect(localized.querySelector('.hw-calendar-heading [aria-live]')!.textContent).toBe(month.label);
-  expect([...localized.querySelector('.hw-calendar')!.querySelectorAll('thead th')].map(cell => cell.textContent)).toEqual(month.weekdays);
+  expect([...localized.querySelector('.hw-calendar')!.querySelectorAll('thead th .hw-sr-only')].map(cell => cell.textContent)).toEqual(month.weekdays);
   expect(localized.querySelector('[id$="-formatted"]')!.textContent).toBe(formatCalendarDate(value, { locale: 'ar-SA', calendar: 'gregory', dateStyle: 'full' }));
   expect(localized.querySelector<HTMLInputElement>('.hw-date-picker input.hw-input')!.value).toBe(formatCalendarDate(value, { locale: 'ar-SA', calendar: 'gregory', dateStyle: 'medium' }));
 });

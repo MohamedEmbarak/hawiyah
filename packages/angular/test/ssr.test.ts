@@ -140,7 +140,7 @@ describe('Angular server rendering', () => {
     const { html, errors } = await render({ name: 'no locale', covers: [], template: template('') });
     // The only reports are the three development warnings: nothing throws and core is never called without a locale.
     expect(errors.map(error => error.split('. ')[0]).sort()).toEqual(['console.warn: Hawiyah: hw-calendar requires "locale"', 'console.warn: Hawiyah: hw-data-table requires "locale"', 'console.warn: Hawiyah: hw-date-picker requires "locale"']);
-    expect(html).not.toMatch(/hw-calendar-toolbar|hw-calendar-grid|<th scope="col">/); expect(html.match(/<div class="hw-field hw-calendar"/g)).toHaveLength(2);
+    expect(html).not.toMatch(/hw-calendar-months|hw-calendar-grid|<th scope="col">/); expect(html.match(/<section [^>]*class="hw-calendar"/g)).toHaveLength(2);
     expect(html).toMatch(/<input type="hidden"[^>]*name="day"[^>]*value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"[^>]*name="date"[^>]*value="2024-03-11"/);
     expect(html).toMatch(/<output[^>]*hidden=""[^>]*><\/output>/); expect(html).toMatch(/<input[^>]*type="text"[^>]*value="2024-03-11"/);
     expect([...html.replace(/<!--.*?-->/g, '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(match => match[1])).toEqual(['b', 'c', 'a']); expect(html).toMatch(/<th[^>]*aria-sort="ascending"/);
@@ -271,15 +271,15 @@ describe('Angular server rendering', () => {
     expect(errors).toEqual([]);
     for (const tag of ['hw-calendar', 'hw-date-picker']) for (const host of hostsOf(html, tag)) expect(host.attributes, tag).not.toMatch(/\saria-(label|labelledby|describedby|invalid)=/);
     const [named1, hijri] = hostsOf(html, 'hw-calendar');
-    expect(named1!.content).toMatch(/<table[^>]*aria-describedby="calendar-note [^"]*-hint"[^>]*aria-label="Day"[^>]*class="hw-calendar-grid"/); expect(named1!.content).toMatch(/<\/table><p class="hw-sr-only" role="status"><\/p>/);
+    expect(named1!.content).toMatch(/<section[^>]*aria-label="Day"[^>]*class="hw-calendar"/); expect(named1!.content).toMatch(/<div[^>]*aria-describedby="calendar-note [^"]*-hint"[^>]*class="hw-calendar-months"[^>]*role="application"/); expect(named1!.content).toMatch(/<\/table><\/div><\/div><p class="hw-calendar-message" role="status"><\/p>/);
     // Friday 2024-03-15 is rejected by the predicate on the server as on the client.
-    expect(named1!.content).toMatch(/<button[^>]*data-date="2024-03-15"[^>]*disabled=""/); expect(named1!.content).not.toMatch(/<button[^>]*data-date="2024-03-14"[^>]*disabled=""/);
-    expect(hijri!.content).toMatch(/<table[^>]*aria-labelledby="calendar-heading"/); expect(hijri!.content).not.toMatch(/<table[^>]*aria-label=/);
-    expect(hijri!.content).toMatch(/<p class="hw-sr-only" role="status">Choose a date from <bdi dir="ltr">1900-04-30<\/bdi>\.<\/p>/);
+    expect(named1!.content).toMatch(/<button[^>]*aria-disabled="true"[^>]*data-date="2024-03-15"/); expect(named1!.content).not.toMatch(/<button[^>]*aria-disabled="true"[^>]*data-date="2024-03-14"/);
+    expect(hijri!.content).toMatch(/<section[^>]*aria-labelledby="calendar-heading"/); expect(hijri!.content).not.toMatch(/<section[^>]*aria-label=/);
+    expect(hijri!.content).toMatch(/<p class="hw-calendar-message" role="status">Choose a date from <bdi dir="ltr">1900-04-30<\/bdi>\.<\/p>/);
     expect(hijri!.content).toMatch(/<span[^>]*aria-describedby="[^"]*-range"[^>]*aria-label="Supported dates"[^>]*class="hw-tooltip-trigger hw-calendar-info-icon"[^>]*role="img"[^>]*tabindex="0"/);
     const [picker, withError] = hostsOf(html, 'hw-date-picker');
     expect(picker!.content).not.toMatch(/class="hw-error"/); expect(picker!.content).not.toMatch(/<label class="hw-label"/); expect(picker!.content).toMatch(/<input[^>]*aria-label="Appointment"[^>]*type="text"/); expect(picker!.content).not.toMatch(/<input[^>]*aria-invalid=[^>]*type="text"/);
-    expect(picker!.content).toMatch(/aria-label="Day 2024-03-11"/); expect(picker!.content).toMatch(/<input[^>]*form=""[^>]*type="hidden"/);
+    expect(picker!.content).toMatch(/aria-label="Day 2024-03-11"/); expect(picker!.content.match(/<input[^>]*type="hidden"/g) ?? []).toHaveLength(1);
     expect(withError!.content.match(/class="hw-error"/g)).toHaveLength(1); expect(withError!.content).toMatch(/<p class="hw-error" id="[^"]*-error">Choose another date<\/p>/); expect(withError!.content).toMatch(/<span aria-hidden="true" class="hw-required-marker"> \*<\/span><\/label>/);
   });
 

@@ -117,7 +117,7 @@ it('[angular-provider-change] a change of the texts and the language reaches eve
   texts.set(arabic); locale.set('ar-SA'); await fixture.whenStable();
   expect(root.querySelector('dialog')).toBe(dialog); expect(dialog.open).toBe(true); expect(document.activeElement).toBe(day);
   expect(name('dialog > header button')).toBe(arabic.closeLabel);
-  expect(root.querySelector('dialog > header h2')!.textContent).toBe(arabic.calendarLabel); expect(name('.hw-calendar-grid')).toBe(arabic.calendarLabel);
+  expect(root.querySelector('dialog > header h2')!.textContent).toBe(arabic.calendarLabel); expect(name('.hw-calendar')).toBe(arabic.calendarLabel);
   expect(all('.hw-calendar-switch label').map(label => label.textContent)).toEqual([arabic.gregorianLabel, arabic.hijriLabel]);
   expect([name('.hw-calendar-prev'), name('.hw-calendar-next')]).toEqual([arabic.previousLabel, arabic.nextLabel]);
   expect([name('.hw-password-toggle'), root.querySelector('.hw-password-toggle')!.textContent!.trim()]).toEqual([arabic.showLabel, arabic.showLabel]);

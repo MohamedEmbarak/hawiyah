@@ -364,7 +364,7 @@ describe("Vue calendars and interactions", () => {
       ),
     );
     const selected = root.querySelector<HTMLButtonElement>(
-      "[data-selected=true]",
+      "[aria-selected=true] > button",
     )!;
     selected.focus();
     await key(selected, "ArrowRight");
@@ -383,9 +383,8 @@ describe("Vue calendars and interactions", () => {
     await nextTick();
     expect(value.value).toBe("2024-03-05");
     expect(
-      root.querySelector<HTMLButtonElement>('[aria-label="Next month"]')!
-        .disabled,
-    ).toBe(true);
+      root.querySelector('[aria-label="Next month"]')!.getAttribute("aria-disabled"),
+    ).toBe("true");
   });
   it("switches Gregorian and Saudi Umm al-Qura while preserving ISO selection and reopens its month", async () => {
     nativeDialog();
@@ -419,13 +418,13 @@ describe("Vue calendars and interactions", () => {
     expect(
       root.querySelector<HTMLInputElement>(".hw-date-picker > input[type=hidden]")!.value,
     ).toBe("2024-03-11");
-    expect(root.querySelector(".hw-calendar-toolbar")!.textContent).toContain(
+    expect(root.querySelector(".hw-calendar-heading")!.textContent).toContain(
       "Ramadan",
     );
     root.querySelector<HTMLButtonElement>('[aria-label="Next month"]')!.click();
     await nextTick();
     expect(
-      root.querySelector(".hw-calendar-toolbar")!.textContent,
+      root.querySelector(".hw-calendar-heading")!.textContent,
     ).not.toContain("Ramadan");
     root
       .querySelector("dialog")!
@@ -435,13 +434,13 @@ describe("Vue calendars and interactions", () => {
       .querySelector<HTMLButtonElement>('[aria-label="Open calendar"]')!
       .click();
     await nextTick();
-    expect(root.querySelector(".hw-calendar-toolbar")!.textContent).toContain(
+    expect(root.querySelector(".hw-calendar-heading")!.textContent).toContain(
       "Ramadan",
     );
     (root.querySelector('.hw-calendar-switch input[value="gregory"]') as HTMLInputElement).click();
     await nextTick();
     expect(value.value).toBe("2024-03-11");
-    expect(root.querySelector(".hw-calendar-toolbar")!.textContent).toContain(
+    expect(root.querySelector(".hw-calendar-heading")!.textContent).toContain(
       "March 2024",
     );
   });
@@ -458,27 +457,25 @@ describe("Vue calendars and interactions", () => {
       ),
     );
     const first = root.querySelector<HTMLButtonElement>(
-      "[data-selected=true]",
+      "[aria-selected=true] > button",
     )!;
     expect(first.textContent).toBe("1");
     expect(first.getAttribute("aria-label")).toContain("1343 AH");
     expect(first.getAttribute("aria-label")).toContain("Muharram 1");
     expect(
-      root.querySelector<HTMLButtonElement>('[aria-label="Previous month"]')!
-        .disabled,
-    ).toBe(true);
+      root.querySelector('[aria-label="Previous month"]')!.getAttribute("aria-disabled"),
+    ).toBe("true");
     first.focus();
     await key(first, "PageUp");
     await key(first, "ArrowLeft");
     expect(document.activeElement).toBe(first);
     value.value = UMALQURA_MAX_DATE;
     await nextTick();
-    const last = root.querySelector<HTMLButtonElement>("[data-selected=true]")!;
+    const last = root.querySelector<HTMLButtonElement>("[aria-selected=true] > button")!;
     last.focus();
     expect(
-      root.querySelector<HTMLButtonElement>('[aria-label="Next month"]')!
-        .disabled,
-    ).toBe(true);
+      root.querySelector('[aria-label="Next month"]')!.getAttribute("aria-disabled"),
+    ).toBe("true");
     await key(last, "PageDown");
     await key(last, "ArrowRight");
     expect(document.activeElement).toBe(last);

@@ -55,6 +55,7 @@ const controls: Row[] = [
   ['MultiSelect', props => <H.MultiSelect {...props} label="x" options={options} emptyMessage="e" />, 'input[type=search], input[type=text]', 'fieldset'],
   ['Feedback', props => <H.Feedback {...props} label="x" successMessage="s" />, '.hw-feedback-actions button', '.hw-feedback'],
   ['Calendar', props => <H.Calendar {...props as object} label="x" value="2026-03-15" />, '[data-date="2026-03-15"]', '.hw-calendar'],
+  ['RangeCalendar', props => <H.RangeCalendar {...props as object} label="x" startMessage="s" value={['2026-03-15', '2026-04-02']} />, '[data-date="2026-03-15"]', '.hw-calendar'],
   ['TreeView', props => <H.TreeView {...props} label="x" items={branch} defaultExpanded={['a']} value="b" />, '[role=treeitem]:nth-child(2)', '[role=tree]'],
   ['Popover', props => <H.Popover {...props} label="x" trigger={<button type="button">open</button>}>x</H.Popover>, 'button', '.hw-popover'],
   ['Menu', props => <H.Menu {...props} label="x" items={[{ value: 'a', label: 'A' }]} trigger={<button type="button">open</button>} />, 'button', '.hw-menu'],

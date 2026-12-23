@@ -133,8 +133,8 @@ describe('text is supplied by the application', () => {
     // DataTable: the column and the direction the button will apply.
     expect(calls['sort']).toContainEqual([{ key: 'title', label: 'Title', sortable: true }, 'descending']); expect(calls['sort']).toContainEqual([{ key: 'date', label: 'Date', sortable: true }, 'ascending']);
     expect([...root.querySelectorAll('hw-data-table th button')].map(button => button.getAttribute('aria-label'))).toEqual(['sort(title,descending)', 'sort(date,ascending)']);
-    // Calendar: the ISO date of the day.
-    expect(calls['day']!.every(args => args.length === 1 && /^\d{4}-\d{2}-\d{2}$/.test(args[0] as string))).toBe(true); expect(label('[data-date="2026-10-15"]')).toBe('day(2026-10-15)');
+    // Calendar: the ISO date of the day and its state.
+    expect(calls['day']!.every(args => args.length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(args[0] as string) && (args[1] as { value: string }).value === args[0])).toBe(true); expect(label('[data-date="2026-10-15"]')).toMatch(/^day\(2026-10-15/);
     // FileUploadList: the file name, for the progress bar and for the two buttons.
     expect(calls['progress']![0]).toEqual(['plan.pdf']); expect(label('hw-file-upload-list progress')).toBe('progress(plan.pdf)');
     expect(calls['removeFile']![0]).toEqual(['plan.pdf']); expect(label('hw-file-upload-list button')).toBe('removeFile(plan.pdf)'); expect(root.querySelector('hw-file-upload-list button')!.textContent).toBe('Remove');
@@ -360,16 +360,16 @@ describe('locale is supplied by the application', () => {
     const warnings = missingTextWarnings();
     const { fixture, root } = page(`<hw-calendar label="Date" locale="" previousLabel="Previous" nextLabel="Next" name="day" value="2026-10-15" hint="Working days" /><hw-date-picker ${pickerText} locale="" name="date" value="2026-10-15" />`);
     fixture.detectChanges(); fixture.detectChanges();
-    // Calendar: the root, its hidden input and its hint stay; no toolbar, weekday row, grid or status.
+    // Calendar: the root, its hidden input and its hint stay; no month, grid or status.
     const calendar = root.querySelector('hw-calendar .hw-calendar')!;
-    expect(calendar.querySelector('.hw-calendar-toolbar, table, th, h3, button, [role=status]')).toBeNull(); expect(calendar.querySelector('.hw-hint')!.textContent).toBe('Working days');
+    expect(calendar.querySelector('.hw-calendar-months, table, th, h3, button, [role=status]')).toBeNull(); expect(calendar.querySelector('.hw-hint')!.textContent).toBe('Working days');
     expect(calendar.querySelector<HTMLInputElement>('input[type=hidden]')!.name).toBe('day'); expect(calendar.querySelector<HTMLInputElement>('input[type=hidden]')!.value).toBe('2026-10-15');
     // DatePicker: field, input, hidden input, trigger and dialog as usual; the ISO date stays as typed, no formatted date, an empty nested calendar.
     const picker = root.querySelector('hw-date-picker')!, input = picker.querySelector<HTMLInputElement>('input[type=text]')!, hidden = picker.querySelector<HTMLInputElement>(':scope > .hw-date-picker > input[type=hidden]')!;
     expect(picker.querySelector('label')!.textContent).toBe('Date'); expect(input.value).toBe('2026-10-15'); expect(hidden.value).toBe('2026-10-15');
     expect(picker.querySelector('.hw-date-picker-trigger')!.getAttribute('aria-label')).toBe('Open calendar'); expect(picker.querySelector('dialog')).not.toBeNull();
     const output = picker.querySelector('output')!; expect(output.textContent).toBe(''); expect(output.hidden).toBe(true); expect(input.getAttribute('aria-describedby') ?? '').not.toContain('-formatted');
-    expect(picker.querySelector('hw-calendar .hw-calendar')).not.toBeNull(); expect(picker.querySelector('hw-calendar :is(.hw-calendar-toolbar, table)')).toBeNull();
+    expect(picker.querySelector('hw-calendar .hw-calendar')).not.toBeNull(); expect(picker.querySelector('hw-calendar :is(.hw-calendar-months, table)')).toBeNull();
     // Value, form participation and events are unchanged.
     input.value = '2026-11-01'; input.dispatchEvent(new Event('input', { bubbles: true })); fixture.detectChanges();
     expect(hidden.value).toBe('2026-11-01'); expect(input.value).toBe('2026-11-01'); expect(input.validity.valid).toBe(true);
@@ -382,7 +382,7 @@ describe('locale is supplied by the application', () => {
     const { root } = page(`<hw-calendar label="Date" locale="ar-SA" previousLabel="Previous" nextLabel="Next" value="2026-10-15" /><hw-date-picker ${pickerText} locale="ar-SA" name="date" value="2026-10-15" /><hw-calendar id="english" label="Date" locale="en-GB" previousLabel="Previous" nextLabel="Next" value="2026-10-15" />`);
     const month = (locale: string) => getCalendarMonth({ month: '2026-10-15', value: '2026-10-15', locale, calendar: 'gregory', weekStartsOn: 0, fixedWeeks: true });
     const arabic = root.querySelector('hw-calendar')!;
-    expect(arabic.querySelector('h3')!.textContent).toBe(month('ar-SA').label); expect([...arabic.querySelectorAll('th')].map(cell => cell.textContent)).toEqual(month('ar-SA').weekdays);
+    expect(arabic.querySelector('h3')!.textContent).toBe(month('ar-SA').label); expect([...arabic.querySelectorAll('th .hw-sr-only')].map(cell => cell.textContent)).toEqual(month('ar-SA').weekdays);
     expect([...arabic.querySelectorAll('.hw-calendar-day')].map(day => day.textContent)).toEqual(month('ar-SA').days.map(day => day.label));
     expect(arabic.querySelector('[data-date="2026-10-15"]')!.getAttribute('aria-label')).toBe(formatCalendarDate('2026-10-15', { locale: 'ar-SA', calendar: 'gregory', dateStyle: 'full' }));
     const picker = root.querySelector('hw-date-picker')!;

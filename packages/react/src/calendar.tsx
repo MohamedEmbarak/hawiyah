@@ -107,7 +107,8 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
   const quiet = useRef(false);
   const firstMonth = (date: string) => defaultMonth ?? (isDateInRange(date, min, max) ? date : undefined);
   const [visibleMonth, setMonth] = useControllable<string | undefined>(month, firstMonth(anchor), next => { if (next && !quiet.current) onMonthChange?.(next); });
-  const [focused, setFocused] = useState<string | undefined>(isDateInRange(anchor) ? anchor : undefined);
+  // The day that had the focus last. Without one the view finds the tab stop: the chosen day, when it can be chosen.
+  const [focused, setFocused] = useState<string | undefined>(undefined);
   const [displayedMonths, setDisplayed] = useState<number | undefined>(undefined), displayed = visibleMonths === 2 ? displayedMonths ?? 2 : 1;
   const view = tag === undefined ? undefined : getCalendarView({ ...rules, locale: tag, month: visibleMonth, value: anchor, range, reached, weekStartsOn, weekdayFormat, months: visibleMonths, displayed, focused, disabled, loading });
   const first = view?.months[0]!.first ?? '';
@@ -130,11 +131,11 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
     if (known.current === chosen) return;
     known.current = chosen;
     // A value of the application is the new tab stop, also under a controlled month; the months follow only a day inside min and max that they do not show.
-    setFocused(isDateInRange(anchor) ? anchor : undefined);
+    setFocused(undefined);
     if (month === undefined && isDateInRange(anchor, min, max) && (!view || displayed === 1 || getCalendarPage(anchor, first, { calendar, displayed }) !== undefined)) follow(anchor);
   }, [chosen]);
   useFormReset({ get current() { return onReset ? field?.current ?? root.current : null; } }, () => {
-    const back = onReset!(); known.current = back.chosen; setFocused(back.anchor || undefined); setMessage(undefined);
+    const back = onReset!(); known.current = back.chosen; setFocused(undefined); setMessage(undefined);
     // The first month again, without one the month of today; a bound value that takes the default back does not move it.
     if (month !== undefined) return;
     const start = firstMonth(back.anchor) ?? (tag === undefined ? undefined : getCalendarView({ min, max, locale: tag, calendar }).months[0]!.first);
@@ -190,7 +191,7 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
   function dayButton(cell: CalendarCell, column: number) {
     const { day, refused, tabStop } = cell;
     return <button type="button" className="hw-calendar-day" data-date={day.value} data-outside={day.outside || undefined} data-content={renderDay ? true : undefined}
-      aria-label={names.day?.(day.value, day) ?? fullDate(day.value)} aria-current={day.today ? 'date' : undefined} aria-disabled={(refused && !day.disabled) || undefined} disabled={day.disabled} tabIndex={tabStop ? 0 : -1}
+      aria-label={names.day?.(day.value, day) || fullDate(day.value)} aria-current={day.today ? 'date' : undefined} aria-disabled={(refused && !day.disabled) || undefined} disabled={day.disabled} tabIndex={tabStop ? 0 : -1}
       ref={node => { if (node) buttons.current.set(day.value, node); else buttons.current.delete(day.value); }}
       onFocus={() => {
         inGrid.current = true; wanted.current = undefined; setFocused(day.value); setMessage(held => held?.reason !== undefined && held.reason !== day.value ? undefined : held);

@@ -11,36 +11,36 @@ beforeEach(() => { resetTextWarnings(); warn = vi.spyOn(console, 'warn').mockImp
 afterEach(() => { document.body.innerHTML = ''; vi.useRealTimers(); vi.restoreAllMocks(); });
 function mount(markup: string): HTMLElement { document.body.innerHTML = markup; return document.body.firstElementChild as HTMLElement; }
 function key(node: Element, key: string) { node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); }
-const active = () => (document.activeElement as HTMLElement).dataset.hwDate;
+const active = () => (document.activeElement as HTMLElement).dataset.date;
 const weekend = (date: string) => [5, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay());
 const warnings = (name: string) => warn.mock.calls.filter(([message]: unknown[]) => String(message).includes(`"${name}"`)).length;
 
 describe('calendar parity', () => {
-  it('[CALENDAR-01] rejected days are disabled buttons and none is the tab stop', () => {
+  it('[CALENDAR-01] rejected days keep out of the tab order and say that they cannot be chosen', () => {
     const root = mount('<div data-hw-locale="en-GB" data-hw-month="2026-10-01" aria-label="Date"></div>');
     const controller = createCalendar(root, { isDateDisabled: weekend });
-    const rejected = [...root.querySelectorAll<HTMLButtonElement>('.hw-calendar-day')].filter(day => weekend(day.dataset.hwDate!));
+    const rejected = [...root.querySelectorAll<HTMLButtonElement>('.hw-calendar-day')].filter(day => weekend(day.dataset.date!));
     expect(rejected.length).toBeGreaterThan(0);
-    rejected.forEach(day => { expect(day.disabled).toBe(true); expect(day.tabIndex).toBe(-1); }); controller.destroy();
+    rejected.forEach(day => { expect(day.getAttribute('aria-disabled')).toBe('true'); expect(day.disabled).toBe(false); expect(day.tabIndex).toBe(-1); }); controller.destroy();
   });
-  it('[CALENDAR-02] arrows skip rejected days in the direction of travel', () => {
+  it('[CALENDAR-02] arrows go to the exact day, also when it is rejected', () => {
     const root = mount('<div data-hw-locale="en-GB" data-hw-value="2026-10-29" aria-label="Date"></div>');
     const controller = createCalendar(root, { isDateDisabled: weekend });
-    root.querySelector<HTMLElement>('[data-hw-date="2026-10-29"]')!.focus(); key(document.activeElement!, 'ArrowRight');
-    expect(active()).toBe('2026-11-01'); key(document.activeElement!, 'ArrowLeft'); expect(active()).toBe('2026-10-29'); controller.destroy();
+    root.querySelector<HTMLElement>('[data-date="2026-10-29"]')!.focus(); key(document.activeElement!, 'ArrowRight');
+    expect(active()).toBe('2026-10-30'); key(document.activeElement!, 'ArrowLeft'); expect(active()).toBe('2026-10-29'); controller.destroy();
   });
   it('[CALENDAR-03] click and Enter on a rejected day change nothing and notify nothing', () => {
     const root = mount('<div data-hw-locale="en-GB" data-hw-value="2026-10-29" aria-label="Date"></div>');
     const changed = vi.fn(); const controller = createCalendar(root, { isDateDisabled: weekend, onValueChange: changed }); root.addEventListener('hw:change', changed);
-    const day = root.querySelector<HTMLButtonElement>('[data-hw-date="2026-10-30"]')!; day.click(); key(day, 'Enter'); controller.select('2026-10-30');
+    const day = root.querySelector<HTMLButtonElement>('[data-date="2026-10-30"]')!; day.click(); key(day, 'Enter'); controller.select('2026-10-30');
     expect(controller.value).toBe('2026-10-29'); expect(changed).not.toHaveBeenCalled(); controller.destroy();
   });
   it('[CALENDAR-04] an empty calendar puts the tab stop on today, else on the first available day of the month', () => {
     vi.useFakeTimers({ now: new Date('2026-10-14T09:00:00Z'), toFake: ['Date'] });
     let root = mount('<div data-hw-locale="en-GB" aria-label="Date"></div>'); let controller = createCalendar(root);
-    expect(root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.dataset.hwDate).toBe('2026-10-14'); controller.destroy();
+    expect(root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.dataset.date).toBe('2026-10-14'); controller.destroy();
     root = mount('<div data-hw-locale="en-GB" aria-label="Date"></div>'); controller = createCalendar(root, { isDateDisabled: date => date === '2026-10-14' });
-    expect(root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.dataset.hwDate).toBe('2026-10-01'); controller.destroy();
+    expect(root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.dataset.date).toBe('2026-10-01'); controller.destroy();
   });
   it('[CALENDAR-05] one status after the grid holds unsupportedMessage only while the Hijri calendar cannot show the value', () => {
     const root = mount('<div data-hw-locale="en" data-hw-calendar="islamic-umalqura" data-hw-value="1900-01-01" aria-label="Date" data-hw-unsupported-message="Choose a date from 1924-08-01."></div>');
@@ -59,9 +59,9 @@ describe('calendar parity', () => {
   it('[CALENDAR-07] a value beyond max keeps the month; a cleared value puts the tab stop back on today', () => {
     vi.useFakeTimers({ now: new Date('2026-10-14T09:00:00Z'), toFake: ['Date'] });
     const root = mount('<div data-hw-locale="en-GB" data-hw-value="2026-10-20" data-hw-max="2026-12-31" aria-label="Date"></div>'); const controller = createCalendar(root);
-    const shown = () => root.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.dataset.hwDate; const tab = () => root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.dataset.hwDate;
+    const shown = () => root.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.dataset.date; const tab = () => root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.dataset.date;
     controller.setValue('2027-01-05'); expect(shown()).toBe('2026-10-01'); expect(tab()).toBe('2026-10-14');
-    controller.setValue('2026-10-20'); root.querySelector<HTMLElement>('[data-hw-date="2026-10-22"]')!.focus(); key(document.activeElement!, 'ArrowRight'); expect(active()).toBe('2026-10-23');
+    controller.setValue('2026-10-20'); root.querySelector<HTMLElement>('[data-date="2026-10-22"]')!.focus(); key(document.activeElement!, 'ArrowRight'); expect(active()).toBe('2026-10-23');
     controller.setValue(''); expect(tab()).toBe('2026-10-14'); controller.destroy();
   });
   it('[CALENDAR-06] a standalone calendar renders no calendar-system switch', () => {
@@ -83,7 +83,7 @@ describe('calendar parity', () => {
     expect(controller.value).toBe('2026-11-05'); form.removeEventListener('reset', prevent);
     form.reset(); await Promise.resolve();
     expect(controller.value).toBe('2026-10-28'); expect(new FormData(form).get('day')).toBe('2026-10-28');
-    expect(root.querySelector('[data-hw-date="2026-10-28"]')!.hasAttribute('data-selected')).toBe(true);
+    expect(root.querySelector('[data-date="2026-10-28"]')!.parentElement!.getAttribute('aria-selected')).toBe('true');
     expect(changed.mock.calls).toEqual([['2026-10-28']]); expect(events).toHaveBeenCalledTimes(1);
     form.reset(); await Promise.resolve(); expect(changed).toHaveBeenCalledTimes(1); controller.destroy();
   });
@@ -180,20 +180,20 @@ describe('date picker parity', () => {
   it('[DATE-PICKER-12] the shown month comes only from a value inside min and max', () => {
     vi.useFakeTimers({ now: new Date('2026-10-14T09:00:00Z'), toFake: ['Date'] });
     const { root, input, trigger } = picker({ input: 'max="2026-12-31"' }); const controller = createDatePicker(root);
-    const shown = () => root.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.dataset.hwDate;
+    const shown = () => root.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.dataset.date;
     type(input, '2027-01-05'); trigger.click(); expect(shown()).toBe('2026-10-01'); expect(active()).toBe('2026-10-14'); controller.close();
     type(input, '2026-03-20'); trigger.click(); expect(shown()).toBe('2026-03-01'); controller.close();
     type(input, ''); trigger.click(); expect(shown()).toBe('2026-10-01'); controller.destroy();
   });
   it('[DATE-PICKER-13] a window without today opens inside it: the grid has a tab stop and the month buttons lead towards the window', () => {
     vi.useFakeTimers({ now: new Date('2026-10-14T09:00:00Z'), toFake: ['Date'] });
-    const shown = (root: HTMLElement) => root.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.dataset.hwDate;
+    const shown = (root: HTMLElement) => root.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.dataset.date;
     const buttons = (root: HTMLElement) => [root.querySelector<HTMLButtonElement>('.hw-calendar-prev')!, root.querySelector<HTMLButtonElement>('.hw-calendar-next')!];
     let { root, trigger } = picker({ input: 'min="1900-01-01" max="2008-12-31"' }); let controller = createDatePicker(root);
-    trigger.click(); expect(shown(root)).toBe('2008-12-01'); expect(active()).toBe('2008-12-01'); expect(buttons(root).map(button => button.disabled)).toEqual([false, true]);
+    trigger.click(); expect(shown(root)).toBe('2008-12-01'); expect(active()).toBe('2008-12-01'); expect(buttons(root).map(button => button.getAttribute('aria-disabled'))).toEqual([null, 'true']);
     buttons(root)[0]!.click(); expect(shown(root)).toBe('2008-11-01'); controller.destroy();
     ({ root, trigger } = picker({ input: 'min="2027-01-01"' })); controller = createDatePicker(root);
-    trigger.click(); expect(shown(root)).toBe('2027-01-01'); expect(active()).toBe('2027-01-01'); expect(buttons(root).map(button => button.disabled)).toEqual([true, false]);
+    trigger.click(); expect(shown(root)).toBe('2027-01-01'); expect(active()).toBe('2027-01-01'); expect(buttons(root).map(button => button.getAttribute('aria-disabled'))).toEqual(['true', null]);
     buttons(root)[1]!.click(); expect(shown(root)).toBe('2027-02-01'); controller.destroy();
   });
   it('[DATE-PICKER-14] switching the calendar system keeps the month when the value is outside min and max', () => {
@@ -201,13 +201,13 @@ describe('date picker parity', () => {
     const { root, input, trigger, dialog } = picker({ input: 'max="2026-12-31"' }); const controller = createDatePicker(root);
     type(input, '2027-01-05'); trigger.click();
     const hijri = dialog.querySelector<HTMLInputElement>('input[value="islamic-umalqura"]')!; hijri.checked = true; hijri.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.dataset.hwDate).toBe('2026-10-14'); controller.destroy();
+    expect(root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.dataset.date).toBe('2026-10-14'); controller.destroy();
   });
   it('[DATE-PICKER-15] a value changed while the dialog is open moves the month and the tab stop when it is inside min and max', () => {
     vi.useFakeTimers({ now: new Date('2026-10-14T09:00:00Z'), toFake: ['Date'] });
     const { root, trigger } = picker({ value: '2026-10-20' }); const controller = createDatePicker(root); trigger.click();
     controller.setValue('2026-12-25');
-    expect(root.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.dataset.hwDate).toBe('2026-12-01'); expect(root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.dataset.hwDate).toBe('2026-12-25'); controller.destroy();
+    expect(root.querySelector<HTMLElement>('.hw-calendar-day:not([data-outside])')!.dataset.date).toBe('2026-12-01'); expect(root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.dataset.date).toBe('2026-12-25'); controller.destroy();
   });
   it('[CALENDAR-06] [DATE-PICKER-06] the picker owns one switch before its calendar and one status', () => {
     const { root, dialog } = picker({ value: '1900-01-01' }); const changed = vi.fn(); root.addEventListener('hw:change', event => changed((event as CustomEvent).detail));
@@ -232,7 +232,7 @@ describe('date picker parity', () => {
   });
   it('[DATE-PICKER-08] getDayLabel names every day button of the picker calendar', () => {
     const { root, trigger } = picker({ value: '2026-10-28' }); const controller = createDatePicker(root, { getDayLabel: date => `Day ${date}` }); trigger.click();
-    root.querySelectorAll<HTMLElement>('.hw-calendar-day').forEach(day => expect(day.getAttribute('aria-label')).toBe(`Day ${day.dataset.hwDate}`)); controller.destroy();
+    root.querySelectorAll<HTMLElement>('.hw-calendar-day').forEach(day => expect(day.getAttribute('aria-label')).toBe(`Day ${day.dataset.date}`)); controller.destroy();
   });
   it('[RESET-01] [RESET-02] [RESET-03] [RESET-06] a native reset restores the authored date and notifies once', async () => {
     const { form, root, input } = picker({ value: '2026-10-28' }); const changed = vi.fn(); const controller = createDatePicker(root, { onValueChange: changed });

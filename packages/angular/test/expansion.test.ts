@@ -133,7 +133,7 @@ describe('Angular expansion behavior', () => {
     const first = fixture.nativeElement.querySelector('[data-date="1924-08-01"]') as HTMLButtonElement;
     // The day name is Intl's full date for the locale; the adapter adds no words or punctuation of its own.
     expect(first.getAttribute('aria-label')).toBe(formatCalendarDate('1924-08-01', { calendar: 'islamic-umalqura', locale: 'en', dateStyle: 'full' })); expect(first.getAttribute('aria-label')).toContain('Muharram 1, 1343');
-    expect((fixture.nativeElement.querySelector('[aria-label="Previous month"]') as HTMLButtonElement).disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('[aria-label="Previous month"]').getAttribute('aria-disabled')).toBe('true');
     first.focus(); key(first, 'ArrowLeft'); fixture.detectChanges(); expect(document.activeElement).toBe(first);
     key(first, 'PageUp'); fixture.detectChanges(); expect(document.activeElement).toBe(first);
   });
@@ -148,17 +148,17 @@ describe('Angular expansion behavior', () => {
     const previous = fixture.nativeElement.querySelector('[aria-label="Previous month"]') as HTMLButtonElement;
     const next = fixture.nativeElement.querySelector('[aria-label="Next month"]') as HTMLButtonElement;
     next.click(); fixture.detectChanges();
-    expect(next.disabled).toBe(true);
+    expect(next.getAttribute('aria-disabled')).toBe('true');
     expect(fixture.nativeElement.querySelector('.hw-calendar-day:not(:disabled)')).not.toBeNull();
     previous.click(); fixture.detectChanges(); previous.click(); fixture.detectChanges();
-    expect(previous.disabled).toBe(true);
+    expect(previous.getAttribute('aria-disabled')).toBe('true');
     expect(fixture.nativeElement.querySelector('.hw-calendar-day:not(:disabled)')).not.toBeNull();
     fixture.componentRef.setInput('value', '2026-10-15');
     fixture.componentRef.setInput('min', '2026-10-14');
     fixture.componentRef.setInput('max', '2026-10-16');
     fixture.detectChanges();
     next.click(); fixture.detectChanges();
-    expect(previous.disabled).toBe(true); expect(next.disabled).toBe(true);
+    expect([previous, next].map(button => button.getAttribute('aria-disabled'))).toEqual(['true', 'true']);
   });
 
   it('invalidates unsupported Hijri dates without rewriting ISO values and restores native validity in Gregorian mode', () => {

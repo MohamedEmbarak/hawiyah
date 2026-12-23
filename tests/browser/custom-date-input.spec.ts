@@ -28,8 +28,8 @@ for (const locale of ['ar', 'en']) {
     await form.locator('input[type=reset]').click(); await input.focus(); await expect(input).toHaveValue('2026-10-28');
     await input.evaluate(node => { (node as HTMLInputElement).min = '2026-10-20'; (node as HTMLInputElement).max = '2026-10-28'; });
     await input.press('ArrowDown');
-    await expect(dialog.locator('[data-hw-date="2026-10-19"]')).toBeDisabled();
-    await expect(dialog.locator('[data-hw-date="2026-10-29"]')).toBeDisabled();
+    await expect(dialog.locator('[data-date="2026-10-19"]')).toBeDisabled();
+    await expect(dialog.locator('[data-date="2026-10-29"]')).toBeDisabled();
     await page.screenshot({ path: testInfo.outputPath(`custom-input-${locale}.png`) });
     await page.keyboard.press('Escape');
     for (const route of ['#component/date-picker', '#']) {

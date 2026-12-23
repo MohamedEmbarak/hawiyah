@@ -20,15 +20,15 @@ describe('calendar month', () => {
   const calendar = () => mount('<div data-hw-locale="en-GB" data-hw-value="2026-10-28" aria-label="Date"></div>');
   it('[MONTH-01] browsing reports each new month once; a move inside the month reports none', () => {
     const root = calendar(); const month = vi.fn(); const list = details(root); const controller = createCalendar(root, { onMonthChange: month });
-    root.querySelector<HTMLElement>('[data-hw-calendar-action="next"]')!.click(); expect(month.mock.calls).toEqual([['2026-11-01']]); expect(list).toEqual([{ month: '2026-11-01' }]);
-    root.querySelector<HTMLElement>('[data-hw-calendar-action="previous"]')!.click(); expect(month).toHaveBeenLastCalledWith('2026-10-01'); month.mockClear();
-    root.querySelector<HTMLElement>('[data-hw-date="2026-10-30"]')!.focus(); key(document.activeElement!, 'ArrowRight'); expect(month).not.toHaveBeenCalled();
+    root.querySelector<HTMLElement>('.hw-calendar-next')!.click(); expect(month.mock.calls).toEqual([['2026-11-01']]); expect(list).toEqual([{ month: '2026-11-01' }]);
+    root.querySelector<HTMLElement>('.hw-calendar-prev')!.click(); expect(month).toHaveBeenLastCalledWith('2026-10-01'); month.mockClear();
+    root.querySelector<HTMLElement>('[data-date="2026-10-30"]')!.focus(); key(document.activeElement!, 'ArrowRight'); expect(month).not.toHaveBeenCalled();
     key(document.activeElement!, 'ArrowRight'); expect(month.mock.calls).toEqual([['2026-11-01']]); controller.destroy();
   });
   it('[MONTH-02] choosing a day of the shown month reports the value only; an outside day reports both', () => {
     const root = calendar(); const list = details(root); const controller = createCalendar(root);
-    root.querySelector<HTMLElement>('[data-hw-date="2026-10-15"]')!.click(); expect(list).toEqual([{ value: '2026-10-15' }, { select: '2026-10-15' }]); list.length = 0;
-    root.querySelector<HTMLElement>('[data-hw-date="2026-11-01"]')!.click(); expect(list).toEqual([{ value: '2026-11-01' }, { month: '2026-11-01' }, { select: '2026-11-01' }]); controller.destroy();
+    root.querySelector<HTMLElement>('[data-date="2026-10-15"]')!.click(); expect(list).toEqual([{ value: '2026-10-15' }, { select: '2026-10-15' }]); list.length = 0;
+    root.querySelector<HTMLElement>('[data-date="2026-11-01"]')!.click(); expect(list).toEqual([{ value: '2026-11-01' }, { month: '2026-11-01' }, { select: '2026-11-01' }]); controller.destroy();
   });
   it('[MONTH-03] setMonth notifies like an interaction; a value the application writes reports nothing', () => {
     const root = calendar(); const month = vi.fn(); const controller = createCalendar(root, { onMonthChange: month });
@@ -42,7 +42,7 @@ describe('calendar month', () => {
       ['December 2026', '2026-12-01', { value: '2030-01-15', max: '2027-06-30' }], ['December 2026', '2026-12-01', {}],
     ] as const) {
       const form = mount('<form><div data-hw-locale="en-GB" aria-label="Date"></div></form>') as HTMLFormElement; const root = form.firstElementChild as HTMLElement; const month = vi.fn(); const controller = createCalendar(root, { ...options, name: 'date', onMonthChange: month });
-      const heading = () => root.querySelector('h3')!.textContent; expect(heading()).toBe(first); root.querySelector<HTMLElement>('[data-hw-calendar-action="next"]')!.click(); root.querySelectorAll<HTMLElement>('[data-hw-date]:not([data-outside])')[9]!.click(); expect(month).toHaveBeenCalledOnce();
+      const heading = () => root.querySelector('h3')!.textContent; expect(heading()).toBe(first); root.querySelector<HTMLElement>('.hw-calendar-next')!.click(); root.querySelectorAll<HTMLElement>('.hw-calendar-day:not([data-outside])')[9]!.click(); expect(month).toHaveBeenCalledOnce();
       form.reset(); await settle(); expect(heading()).toBe(first); expect(month.mock.calls.slice(1)).toEqual([[reported]]); form.reset(); await settle(); expect(month).toHaveBeenCalledTimes(2); controller.destroy();
     }
   });

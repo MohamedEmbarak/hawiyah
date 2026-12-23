@@ -57,13 +57,13 @@ it('keeps range handles ordered and resets custom controls with an external form
   const form = new FormData(container.querySelector('form')!);
   expect(form.get('from')).toBe('20'); expect(form.get('to')).toBe('70'); expect(form.get('query')).toBe('start'); expect(form.getAll('modes')).toEqual(['a']);
 });
-it('navigates calendar dates in RTL, skips disabled days, and uses Hijri month arithmetic', async () => {
-  await render(<Calendar {...calendarTexts} dir="rtl" locale="en-SA" calendar="islamic-umalqura" defaultValue="2026-10-28" min="2026-01-01" max="2027-12-31" isDateDisabled={date => date === '2026-10-29'} />);
+it('navigates calendar dates in RTL, reaches days that cannot be chosen, and uses Hijri month arithmetic', async () => {
+  await render(<Calendar {...calendarTexts} dir="rtl" locale="en-SA" calendar="islamic-umalqura" defaultValue="2026-10-28" min="2026-01-01" max="2027-12-31" isDateDisabled={date => date === '2026-10-29'} unavailableMessage="Not free." unsupportedMessage="Not shown." />);
   const selected = container.querySelector<HTMLButtonElement>('[data-date="2026-10-28"]')!;
   await act(async () => selected.focus()); await key(selected, 'ArrowLeft');
-  expect((document.activeElement as HTMLElement).dataset.date).toBe('2026-10-30');
+  expect((document.activeElement as HTMLElement).dataset.date).toBe('2026-10-29');
   await key(document.activeElement!, 'PageDown');
-  expect((document.activeElement as HTMLElement).dataset.date).toBe(moveCalendarDate('2026-10-30', 1, 'month', 'islamic-umalqura'));
+  expect((document.activeElement as HTMLElement).dataset.date).toBe(moveCalendarDate('2026-10-29', 1, 'month', 'islamic-umalqura'));
   expect(container.querySelectorAll('.hw-calendar-day[tabindex="0"]')).toHaveLength(1);
   await key(document.activeElement!, 'Home');
   expect(document.activeElement?.closest('td')?.cellIndex).toBe(0);
@@ -80,12 +80,12 @@ it('recenters externally updated calendar selection while respecting an explicit
 it('stops Hijri month and keyboard navigation at the authoritative table boundaries', async () => {
   await render(<Calendar {...calendarTexts} value={UMALQURA_MIN_DATE} month={UMALQURA_MIN_DATE} calendar="islamic-umalqura" locale="en-SA" />);
   const first = container.querySelector<HTMLButtonElement>(`[data-date="${UMALQURA_MIN_DATE}"]`)!;
-  expect(container.querySelector<HTMLButtonElement>('[aria-label="Previous month"]')!.disabled).toBe(true);
+  expect(container.querySelector('[aria-label="Previous month"]')!.getAttribute('aria-disabled')).toBe('true');
   expect(first.getAttribute('aria-label')).toContain('1343');
   await act(async () => first.focus()); await key(first, 'PageUp'); expect(document.activeElement).toBe(first);
   await render(<Calendar {...calendarTexts} value={UMALQURA_MAX_DATE} month={UMALQURA_MAX_DATE} calendar="islamic-umalqura" locale="en-SA" />);
   const last = container.querySelector<HTMLButtonElement>(`[data-date="${UMALQURA_MAX_DATE}"]`)!;
-  expect(container.querySelector<HTMLButtonElement>('[aria-label="Next month"]')!.disabled).toBe(true);
+  expect(container.querySelector('[aria-label="Next month"]')!.getAttribute('aria-disabled')).toBe('true');
   expect(last.getAttribute('aria-label')).toContain('1500');
   await act(async () => last.focus()); await key(last, 'PageDown'); expect(document.activeElement).toBe(last);
 });
@@ -119,7 +119,7 @@ it('preserves an unsupported ISO date while explicitly limiting its Hijri displa
   expect(container.querySelector('[role=status]')?.textContent).toContain(UMALQURA_MIN_DATE);
   expect([...container.querySelectorAll('[role=status] bdi[dir=ltr]')].map(node => node.textContent)).toEqual([UMALQURA_MIN_DATE, UMALQURA_MAX_DATE]);
   expect(container.querySelectorAll('[role=gridcell][aria-selected=true]')).toHaveLength(0);
-  expect(container.querySelector<HTMLButtonElement>('[aria-label="Previous month"]')!.disabled).toBe(true);
+  expect(container.querySelector('[aria-label="Previous month"]')!.getAttribute('aria-disabled')).toBe('true');
   await act(async () => { (container.querySelector('.hw-calendar-switch input[value="gregory"]') as HTMLInputElement).click(); });
   expect(container.querySelector('[data-date="1900-01-01"]')?.closest('td')?.getAttribute('aria-selected')).toBe('true');
   expect(new FormData(container.querySelector('form')!).get('date')).toBe('1900-01-01');

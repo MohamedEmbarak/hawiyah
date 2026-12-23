@@ -115,6 +115,7 @@ export abstract class HwCalendarBase<T extends Given, Given = T> extends HwExpan
   protected get rangeDescription(): string { return getSupportedRangeText(this.texts.shared('supportedRangeLabel', this.supportedRangeLabel)); }
   protected get rules(): DateRangeRules & {calendar: CalendarSystem; min?: string; max?: string} { return {calendar: this.system, min: this.min || undefined, max: this.max || undefined, isDateDisabled: this.isDateDisabled, disabledDates: this.disabledDates, disabledWeekdays: this.disabledWeekdays}; }
 
+  /** The day that had the focus last. Without one the view finds the tab stop: the chosen day, when it can be chosen. */
   private focused = ''; private held = false; private shownMonths = 2;
   private get displayed() { return this.visibleMonths === 2 ? this.shownMonths : 1; }
   protected get view(): CalendarView | null {
@@ -134,7 +135,7 @@ export abstract class HwCalendarBase<T extends Given, Given = T> extends HwExpan
   }
   private fullDate(value: string): string { const locale = this.language; return locale ? getCalendarDayName(value, {locale, calendar: this.system}) : value; }
   /** The application's name for the day, otherwise the full date; no words are added. */
-  protected dayName(day: CalendarDayState): string | null { return this.getDayLabel ? this.texts.own('getDayLabel', this.getDayLabel, [day.value, day]) : this.fullDate(day.value); }
+  protected dayName(day: CalendarDayState): string { return (this.getDayLabel && this.texts.own('getDayLabel', this.getDayLabel, [day.value, day])) || this.fullDate(day.value); }
 
   /** What the status says about one press. It goes with another value, another month and the end of a choice of two days. */
   private said?: {reason?: string; chosen?: string; month: string; start?: string};
@@ -162,7 +163,7 @@ export abstract class HwCalendarBase<T extends Given, Given = T> extends HwExpan
   private inLimits(day: string): string { return isDateInRange(day, this.min || undefined, this.max || undefined) ? day : ''; }
   /** A value of the application is the new tab stop, and the months show it. */
   private adopt(follow = true) {
-    const day = this.anchor, {shown, displayed} = this; this.known = this.chosen; this.said = undefined; this.focused = isDateInRange(day) ? day : '';
+    const day = this.anchor, {shown, displayed} = this; this.known = this.chosen; this.said = undefined; this.focused = '';
     if (!follow || !this.inLimits(day)) return;
     // Two months that show the day already stay where they are.
     if (shown && displayed > 1 && getCalendarPage(day, shown, {calendar: this.system, displayed}) === undefined) return;
@@ -173,7 +174,7 @@ export abstract class HwCalendarBase<T extends Given, Given = T> extends HwExpan
   /** The first month again: the initial one, else the month of the value inside min and max, else the month of today. */
   protected override afterReset() {
     const day = this.anchor, locale = this.language, {calendar, min, max} = this.rules;
-    this.known = this.chosen; this.said = undefined; this.focused = isDateInRange(day) ? day : '';
+    this.known = this.chosen; this.said = undefined; this.focused = '';
     const start = this.initialMonth || this.inLimits(day) || (locale ? getCalendarView({calendar, min, max, locale}).months[0]!.first : '');
     if (locale) this.show(() => start); else this.month = start;
   }
@@ -182,7 +183,7 @@ export abstract class HwCalendarBase<T extends Given, Given = T> extends HwExpan
   /** The day in the tab order. */
   protected override focusTarget() { return this.hostElement.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]'); }
   /** @internal Called by a picker. Each opening starts from the selected day, else from today; the month follows only a value inside min and max. */
-  focusSelected() { const day = this.anchor; this.month = this.inLimits(day); this.focused = isDateInRange(day) ? day : ''; this.said = undefined; this.changeDetector.detectChanges(); this.focus(); }
+  focusSelected() { this.month = this.inLimits(this.anchor); this.focused = ''; this.said = undefined; this.changeDetector.detectChanges(); this.focus(); }
   /** Asks for another month, from the one asked for last: two presses in one task move two months. */
   private show(find: (shown: string) => string | undefined) {
     const shown = this.shown, next = shown ? find(shown) : undefined;

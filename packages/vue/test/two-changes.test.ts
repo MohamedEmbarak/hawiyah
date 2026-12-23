@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, shallowRef } from 'vue';
 import type { App, Component } from 'vue';
-import { Accordion, Calendar, Carousel, CheckboxGroup, Collapsible, Combobox, DataTable, DateFields, Feedback, FilterGroup, FilterPanel, Menu, MultiSelect, Pagination, PasswordField, Popover, PortalHeader, RangeSlider, SiteVerification, TagInput, ToggleGroup, TreeView } from '../src/index.js';
+import { Accordion, Calendar, Carousel, CheckboxGroup, Collapsible, Combobox, DataTable, DateFields, Feedback, FilterGroup, FilterPanel, Menu, MultiSelect, Pagination, PasswordField, Popover, PortalHeader, RangeCalendar, RangeSlider, SiteVerification, TagInput, ToggleGroup, TreeView } from '../src/index.js';
 import type { FeedbackValue } from '../src/index.js';
 import { reach } from '../../core/test/fixtures/reader-focus.js';
 
@@ -85,6 +85,7 @@ describe('a switch and a step', () => {
     PortalHeader: { view: PortalHeader, state: 'open', start: false, props: { brand: 'Portal', navigationLabel: 'Main', menuLabel: 'Menu', links: [{ label: 'Home', href: '#home' }] }, changes: [click('.hw-portal-menu-toggle'), click('.hw-portal-menu-toggle')], reports: [true, false], alone: true, shown: () => all('.hw-portal-menu-toggle')[0]!.getAttribute('aria-expanded') === 'true' },
     Carousel: { view: Carousel, state: 'index', start: 0, props: { label: 'News', ...names, indicatorsLabel: 'Slides', emptyLabel: 'None', getSlideLabel: String, slides: ['A', 'B', 'C'].map(id => ({ id, content: id })) }, changes: [click('[data-hw-next]'), click('[data-hw-next]')], reports: [1, 2], alone: 1, shown: () => all('.hw-carousel-slide').findIndex(slide => !slide.hidden) },
     Calendar: { view: Calendar, state: 'month', start: '2026-01-15', props: { label: 'Date', locale: 'en-GB', ...names }, changes: [click('.hw-calendar-next'), click('.hw-calendar-next')], reports: ['2026-02-01', '2026-03-01'], alone: '2026-02-01', shown: shownMonth },
+    RangeCalendar: { view: RangeCalendar, state: 'month', start: '2026-01-15', props: { label: 'Date', startMessage: 'Choose the last day.', locale: 'en-GB', ...names }, changes: [click('.hw-calendar-next'), click('.hw-calendar-next')], reports: ['2026-02-01', '2026-03-01'], alone: '2026-02-01', shown: shownMonth },
     Pagination: { view: Pagination, state: 'page', start: 1, props: { label: 'Pages', ...names, getPageLabel: String, getGapLabel: (start: number, end: number) => `${start} to ${end}`, jumpLabel: 'Page', goLabel: 'Go', totalPages: 5 }, changes: [click('[data-hw-next]'), click('[data-hw-next]')], reports: [2, 3], alone: 2, shown: () => Number(all('[aria-current="page"]')[0]!.textContent) },
     DataTable: { view: DataTable, state: 'sortDirection', start: 'ascending', props: { caption: 'Requests', locale: 'en-GB', emptyMessage: 'None', columns: [{ key: 'name', label: 'Name', sortable: true }], rows: [{ name: 'A' }], defaultSortKey: 'name' }, changes: [click('th button'), click('th button')], reports: ['descending', 'ascending'], alone: 'descending', shown: () => all('th')[0]!.getAttribute('aria-sort') },
   };
