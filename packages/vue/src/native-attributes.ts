@@ -201,8 +201,10 @@ interface Entries<Item> {
   ToastRegion: { $props: { messages: readonly Item[]; getDismissLabel?: EntryText<Item> } };
   TreeView: { $props: { items: readonly Item[]; getExpandLabel?: EntryText<Item>; getCollapseLabel?: EntryText<Item> } };
 }
+/** The props of a component with the types that know the entry. It is mapped, so an editor still shows the comment of each prop. */
+type EntryProps<Props, Own> = { [Name in keyof Props]: Name extends keyof Own ? Own[Name] : Props[Name] };
 type OfEntries<Component extends AnyComponent, Own extends { $props: object }, Exposed, Attributes> = Omit<InstanceType<Component>, keyof Own> & Omit<Own, '$props'> & Exposed & {
-  $props: Omit<InstanceType<Component>['$props'], keyof Own['$props']> & Own['$props'] & Omit<Attributes, keyof InstanceType<Component>['$props']>;
+  $props: EntryProps<InstanceType<Component>['$props'], Own['$props']> & Omit<Attributes, keyof InstanceType<Component>['$props']>;
 };
 /** The component with the type of its entries as a parameter, `Default` where nothing tells it. `Least` is what every entry has to be. */
 type WithEntries<Component extends AnyComponent, Name extends keyof Entries<never>, Default extends Least, Exposed = unknown, Attributes = unknown, Least = Default> = Pick<Component, keyof Component> &
