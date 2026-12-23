@@ -51,7 +51,8 @@
 .hw-result-match { background: none; color: var(--hw-color-primary-text); text-decoration: underline; text-underline-offset: 0.2em; }
 .hw-link .hw-result-match { color: inherit; text-decoration-thickness: 3px; }
 
-.hw-result-sections { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-8); }
-.hw-result-section-title { margin: 0 0 var(--hw-space-4); font-size: var(--hw-text-xl); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
+.hw-result-sections, .hw-result-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-8); }
+.hw-result-section { gap: var(--hw-space-4); }
+.hw-result-section-title { margin: 0; font-size: var(--hw-text-xl); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
 
 @media print { .hw-result { break-inside: avoid; } }
