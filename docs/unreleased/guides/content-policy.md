@@ -56,7 +56,7 @@ The variables that the function createThemeVariables of `@hawiyah/tokens` return
 
 ## Without style attributes
 
-A site that refuses attributes too leaves style-src-attr out of the header. A page that is made in the browser is then complete. A page that the server has rendered shows all of its text and controls, and the values of the table above are missing until its script has started. The carousel, the stars, the ring and the tree set their values again at that moment, and Angular also sets the layout values. React and Vue keep the elements of the server as they are, so the layout values stay missing there.
+A site that refuses attributes too leaves style-src-attr out of the header. A page that is made in the browser is then complete. A page that the server has rendered shows all of its text and controls, and the values of the table above are missing until its script has started. The carousel, the ring and the tree set their values again at that moment. In React, Vue and Angular the stars do so as well, and in Angular the layout components. The other values stay missing: React and Vue keep the layout elements of the server as they are, and on a page without a framework the stars and the layout elements are markup without a controller.
 
 The application writes those values into its own stylesheet, on a class that it passes to the component. A class is enough, because the layout properties of the library have no specificity.
 

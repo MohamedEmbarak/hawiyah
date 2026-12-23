@@ -8,8 +8,10 @@
        <span>Requests</span><span class="hw-sr-only"> 3 open</span></a></li></ul>
    </nav>
 
-   Without the mobile variant the badge stands after the label, as in navigation-row.css. */
-.hw-secondary-nav { color: var(--hw-color-text); background: var(--hw-color-surface); border-block-end: 1px solid var(--hw-color-border); overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+   Without the mobile variant the badge stands after the label, as in navigation-row.css.
+
+   The one column can be narrower than the list, so a long row scrolls in it and never widens the page around it. */
+.hw-secondary-nav { display: grid; grid-template-columns: minmax(0, 1fr); color: var(--hw-color-text); background: var(--hw-color-surface); border-block-end: 1px solid var(--hw-color-border); overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
 /* One row that scrolls, where it is asked for and on a phone without any option. A label that is cut at the edge shows that
    there is more. */
 .hw-secondary-nav[data-overflow='scroll'] { --_hw-row: nowrap; --_hw-row-size: max-content; }

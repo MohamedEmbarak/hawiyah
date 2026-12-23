@@ -10,7 +10,11 @@ const toggle = (page: Page, adapter: Adapter) => navigation(page, adapter).locat
 const entry = (page: Page, adapter: Adapter, id: string) => navigation(page, adapter).locator(`[data-hw-value="${id}"]`).locator('.hw-navigation-drawer-row').first();
 const PARTS = ['header', 'body', 'footer'];
 
-qualityCases('side-navigation', { prepare: async (page, adapter) => { if (await toggle(page, adapter).isVisible()) await toggle(page, adapter).click(); } });
+qualityCases('side-navigation', {
+  prepare: async (page, adapter) => { if (await toggle(page, adapter).isVisible()) await toggle(page, adapter).click(); },
+  // Angular cannot know whether the application gives a header or a footer, so the list always stands in its box there.
+  ignoreBoxes: ['hw-side-navigation-body'],
+});
 
 for (const lang of ['en', 'ar'] as const)
   test(`[side-navigation-names] every entry is read with its description, its count and where it leads (${lang})`, async ({ page }) => {
@@ -86,14 +90,19 @@ for (const theme of ['dga', 'hawiyah']) for (const mode of ['light', 'dark'] as 
       expect.soft(ratio(requests.quiet!, requests.under), note).toBeGreaterThanOrEqual(4.5); expect.soft(ratio(requests.count![0]!, requests.count![1]!), note).toBeGreaterThanOrEqual(4.5);
       expect.soft(ratio(current.marker, current.under), note).toBeGreaterThanOrEqual(3);
     }
-    // The pointer and the press have a fill of their own; the ring lies inside the row, which touches its neighbours.
+    // The ring lies inside the row, which touches its neighbours. It comes before the pointer: after a click a script gives
+    // no focus of the keyboard in Firefox and WebKit.
+    const home = (name: 'full' | 'plain') => navigation(page, 'vanilla', name).locator('[data-hw-value="home"] > a');
     for (const name of ['full', 'plain'] as const) {
-      const row = navigation(page, 'vanilla', name).locator('[data-hw-value="home"] > a'), rest = await colours('vanilla', name, 'home');
+      await keyboardFocus(page, home(name));
+      const ring = await home(name).evaluate((node) => { const { outlineStyle, outlineWidth, outlineOffset, outlineColor } = getComputedStyle(node), under = window.hwLook.fill(node); return { line: [outlineStyle, outlineWidth, outlineOffset], colour: window.hwLook.flat(outlineColor, under), under }; });
+      expect.soft(ring.line, name).toEqual(['solid', '2px', '-2px']); expect.soft(ratio(ring.colour, ring.under), name).toBeGreaterThanOrEqual(3);
+    }
+    // The pointer and the press have a fill of their own.
+    for (const name of ['full', 'plain'] as const) {
+      const row = home(name), rest = await colours('vanilla', name, 'home');
       await row.hover(); const hover = await colours('vanilla', name, 'home'); await page.mouse.down(); const pressed = await colours('vanilla', name, 'home'); await page.mouse.up(); await page.mouse.move(0, 0);
       expect.soft(new Set([rest.under, hover.under, pressed.under]).size, name).toBe(3); expect.soft(ratio(hover.text, hover.under), name).toBeGreaterThanOrEqual(7); expect.soft(ratio(pressed.text, pressed.under), name).toBeGreaterThanOrEqual(7);
-      await keyboardFocus(page, row);
-      const ring = await row.evaluate((node) => { const { outlineStyle, outlineWidth, outlineOffset, outlineColor } = getComputedStyle(node), under = window.hwLook.fill(node); return { line: [outlineStyle, outlineWidth, outlineOffset], colour: window.hwLook.flat(outlineColor, under), under }; });
-      expect.soft(ring.line, name).toEqual(['solid', '2px', '-2px']); expect.soft(ratio(ring.colour, ring.under), name).toBeGreaterThanOrEqual(3);
     }
   });
 

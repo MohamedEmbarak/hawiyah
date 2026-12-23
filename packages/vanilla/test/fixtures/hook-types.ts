@@ -32,8 +32,18 @@ document.addEventListener('hw:change', event => {
   // @ts-expect-error no controller has this key.
   void event.detail.tab;
 });
-const listener = ({ detail }: vanilla.HwChangeEvent<vanilla.DialogChangeDetail>) => detail.open;
-exactly<Equal<Parameters<typeof listener>[0], CustomEvent<{ open: boolean }>>>();
+
+// A listener that knows its component names the detail, or the event as a whole. It cannot take that event as its own
+// parameter: by its type, a listener receives the event of every component.
+element.addEventListener('hw:change', event => {
+  const { value } = event.detail as vanilla.TabsChangeDetail; exactly<Equal<typeof value, string>>();
+  show(event as vanilla.HwChangeEvent<vanilla.DialogChangeDetail>);
+});
+const show = ({ detail }: vanilla.HwChangeEvent<vanilla.DialogChangeDetail>) => { exactly<Equal<typeof detail, { open: boolean }>>(); };
+// @ts-expect-error the detail of a dialog is not the one of every component.
+element.addEventListener('hw:change', show);
+const log = (event: vanilla.HwChangeEvent) => { exactly<Equal<typeof event.detail.open, boolean | undefined>>(); };
+element.addEventListener('hw:change', log); element.removeEventListener('hw:change', log);
 // @ts-expect-error another event of the page keeps its own type.
 element.addEventListener('click', event => event.detail.open);
 

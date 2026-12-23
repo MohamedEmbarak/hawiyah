@@ -21,7 +21,7 @@ for (const lang of ['en', 'ar'] as const) {
       expect.soft((await box(navigation(page, adapter, 'wrap'))).height, `${adapter} wrap`).toBeGreaterThan(97);
       // The ring runs inside the link, where the edge of the row cannot cut it, also for the first and the last one.
       const found = await rings(page, adapter, ['default', 'scroll', 'wrap'].flatMap((name) => ['first', 'last'].map((place) => [name, `li:${place}-child a`] as const)));
-      for (const [name, ring] of Object.entries(found)) { expect.soft([ring.style, ring.width, ring.offset], `${adapter} ${name}`).toEqual(['solid', '2px', '-2px']); expect.soft(ring.inside, `${adapter} ${name}`).toBeGreaterThanOrEqual(3); }
+      for (const [name, { ring, inside, covers }] of Object.entries(found)) { expect.soft([ring, covers], `${adapter} ${name}`).toEqual([{ style: 'solid', width: '2px', offset: '-2px' }, []]); expect.soft(inside, `${adapter} ${name}`).toBeGreaterThanOrEqual(3); }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
@@ -52,16 +52,18 @@ test('[secondary-nav-room] with less room than the links need they wrap from 48r
 });
 
 /** The count of the second link of the bar stands on the upper corner of its icon, and never makes the bar taller. */
-async function expectCorner(page: Page, adapter: Adapter): Promise<void> {
+async function expectCorner(page: Page, adapter: Adapter, lang: 'en' | 'ar' = 'en'): Promise<void> {
   const link = navigation(page, adapter, 'mobile').locator('li').nth(1).locator('a'), icon = await box(link.locator('.hw-icon')), mark = await box(link.locator('.hw-indicator-mark'));
-  expect.soft(mark.left, adapter).toBeGreaterThan(icon.left + icon.width / 2); expect.soft(mark.left, adapter).toBeLessThan(icon.right); expect.soft(mark.top, adapter).toBeLessThan(icon.top + icon.height / 4);
+  const corner = lang === 'en' ? icon.right : icon.left, middle = (mark.left + mark.right) / 2;
+  expect.soft(mark.left, adapter).toBeLessThan(corner); expect.soft(mark.right, adapter).toBeGreaterThan(corner); expect.soft(Math.abs(middle - corner), adapter).toBeLessThan(icon.width / 4);
+  expect.soft(mark.top, adapter).toBeLessThan(icon.top); expect.soft(mark.bottom, adapter).toBeGreaterThan(icon.top);
   expect.soft((await box(navigation(page, adapter, 'mobile'))).height, adapter).toBe(70);
 }
-test('[secondary-nav-count] a count stands on the corner of its icon in the bar of a phone and is read once', async ({ page }) => {
-  await openLook(page, 'secondary-nav', { viewport: { width: 390, height: 800 } });
+for (const lang of ['en', 'ar'] as const) test(`[secondary-nav-count] a count stands on the corner of its icon in the bar of a phone and is read once (${lang})`, async ({ page }) => {
+  await openLook(page, 'secondary-nav', { lang, viewport: { width: 390, height: 800 } });
   for (const adapter of ADAPTERS) {
-    await expect.soft(navigation(page, adapter, 'mobile').locator('li').nth(1).locator('a'), adapter).toHaveAccessibleName('Requests 3 open');
-    await expectCorner(page, adapter);
+    await expect.soft(navigation(page, adapter, 'mobile').locator('li').nth(1).locator('a'), adapter).toHaveAccessibleName(lang === 'en' ? 'Requests 3 open' : 'الطلبات 3 مفتوحة');
+    await expectCorner(page, adapter, lang);
     const [current, other] = await navigation(page, adapter, 'mobile').evaluate((nav) => [...nav.querySelectorAll('.hw-indicator-mark')].map((node) => window.hwLook.fill(node)));
     expect.soft(current, adapter).toBe(await section(page, adapter).evaluate((root) => window.hwLook.token(root, 'primary'))); expect.soft(other, adapter).not.toBe(current);
   }
@@ -83,9 +85,10 @@ for (const adapter of ADAPTERS)
     const { bottom, height, top, left, width } = await box(nav);
     expect(bottom).toBe(800); expect([left, width]).toEqual([16, 358]);
     await expect.poll(offset).toBe(`${height}px`);
-    await section(page, adapter).locator('input').focus();
-    const field = await box(section(page, adapter).locator('input'));
-    expect(field.top).toBeGreaterThan(0); expect(field.bottom).toBeLessThanOrEqual(top);
+    // WebKit scrolls a moment after it has set the focus.
+    const button = section(page, adapter).locator('.hw-button');
+    await button.focus(); await expect(button).toBeInViewport({ ratio: 1 });
+    await expect.poll(async () => (await box(button)).bottom <= top).toBe(true);
     // At the end of the page the bar stands under the last words and covers nothing.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(async () => (await box(section(page, adapter).locator('[data-look="end"]'))).bottom <= (await box(nav)).top).toBe(true);

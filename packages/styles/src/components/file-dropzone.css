@@ -8,7 +8,7 @@
 .hw-file-dropzone > :is(svg, .hw-file-dropzone-icon) { color: var(--hw-color-primary); }
 .hw-file-dropzone input[type='file'] { min-inline-size: 0; max-inline-size: 100%; font-size: var(--hw-text-sm); }
 .hw-file-dropzone [role='status'], .hw-file-dropzone :where(.hw-hint) { color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
-.hw-file-dropzone:focus-within, .hw-file-dropzone[data-state='dragging'] { border-color: var(--hw-color-primary); background: var(--hw-color-primary-subtle); }
+.hw-file-dropzone:focus-within:where(:not([data-hw-readonly='true'])), .hw-file-dropzone[data-state='dragging'] { border-color: var(--hw-color-primary); background: var(--hw-color-primary-subtle); }
 .hw-file-dropzone[data-state='error'], .hw-file-dropzone:has([aria-invalid='true']) { border-color: var(--hw-color-danger); }
 .hw-file-dropzone:has(input:disabled) { border-style: solid; background: var(--hw-color-disabled); color: var(--hw-color-on-disabled); }
 /* Read-only keeps the file input enabled and focusable; the zone only stops inviting a drop. */

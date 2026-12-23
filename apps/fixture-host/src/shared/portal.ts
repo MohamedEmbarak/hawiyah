@@ -65,3 +65,9 @@ export function vanillaList(items: Branch[], externalLabel = ''): string {
     })
     .join('');
 }
+
+/** The documented vanilla header around such a list. */
+export function vanillaHeader(t: FixtureContext['t'], items: Branch[], externalLabel = ''): string {
+  const text = headerTexts(t);
+  return `<header class="hw-portal-header" data-hw="portal-header"><a class="hw-portal-brand" href="#home"><span>${text.brand}</span></a><button class="hw-button hw-portal-menu-toggle" type="button" data-hw-portal-toggle><span class="hw-icon" data-icon="menu-01" aria-hidden="true"></span>${text.menuLabel}</button><nav aria-label="${text.navigationLabel}" data-hw-portal-navigation><ul>${vanillaList(items, externalLabel)}</ul></nav></header>`;
+}

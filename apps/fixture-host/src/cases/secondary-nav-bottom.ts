@@ -1,5 +1,5 @@
 // secondary-nav-bottom: the bar of a phone at the lower edge of the window, as the last child of the element that holds
-// the whole page, under a long text with a form at its end. The bar belongs to the page, so a test opens one adapter.
+// the whole page, under a long text with a button at its end. The bar belongs to the page, so a test opens one adapter.
 import { Component } from '@angular/core';
 import { HwSecondaryNavComponent } from '@hawiyah/angular';
 import { SecondaryNav } from '@hawiyah/react';
@@ -11,13 +11,13 @@ import { barLinks, vanillaSection } from '../shared/navigation';
 
 const texts = (t: FixtureContext['t']) => ({
   label: t('Main pages', 'الصفحات الرئيسية'),
-  field: t('Number of the request', 'رقم الطلب'),
+  action: t('Send the request', 'إرسال الطلب'),
   end: t('End of the page', 'نهاية الصفحة'),
 });
-/** What stands above the bar. The field at the end shows whether the bar covers the control that has the focus. */
+/** What stands above the bar. The button at the end shows whether the bar covers the control that has the focus. */
 const content = (t: FixtureContext['t']) => {
   const text = texts(t);
-  return `<div style="block-size: 150vh"></div><label class="hw-field"><span class="hw-label">${text.field}</span><input class="hw-input" name="request"></label><div style="block-size: 60vh"></div><p data-look="end">${text.end}</p>`;
+  return `<div style="block-size: 150vh"></div><button type="button" class="hw-button" data-variant="secondary" data-size="md">${text.action}</button><div style="block-size: 60vh"></div><p data-look="end">${text.end}</p>`;
 };
 
 const fixture: FixtureCase = {
