@@ -85,7 +85,7 @@ export class HwDatePickerComponent extends HwExpandedValueControl<string> implem
   /** Whether a typed date is free is known when the application has looked it up. */
   private get refusal() { return {isDateDisabled: this.isDateDisabled, disabledDates: this.disabledDates, disabledWeekdays: this.disabledWeekdays}; }
   private get unavailableText(): string | null {
-    const own = this.getUnavailableMessage?.(this.draft); if (hasText(own)) return own;
+    const own = this.getUnavailableMessage?.(this.draft); if (hasText(own)) return own!;
     const {language, system, draft} = this, text = this.texts.need('unavailableMessage', this.unavailableMessage, getRefusalRule(this.refusal));
     return text && language ? this.texts.fill('unavailableMessage', text, {date: formatCalendarDate(draft, {locale: language, calendar: system, dateStyle: 'full'})}) : text;
   }
