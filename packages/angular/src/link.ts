@@ -1,5 +1,6 @@
 import { booleanAttribute, Directive, ElementRef, HostAttributeToken, Input, Renderer2, inject } from '@angular/core';
 import type { AfterViewChecked, DoCheck, OnDestroy } from '@angular/core';
+import { isDisabled } from '@hawiyah/core/internal';
 import { injectHostAttribute } from './host-attributes';
 import { injectIsBrowser } from './platform';
 
@@ -33,6 +34,8 @@ export abstract class HwDisabledLink implements DoCheck, AfterViewChecked, OnDes
     if (this.unavailable) { const href = this.host.getAttribute('href'); if (href !== null) { this.savedHref = href; this.renderer.removeAttribute(this.host, 'href'); } }
     else if (this.savedHref !== null) { if (!this.host.hasAttribute('href')) this.renderer.setAttribute(this.host, 'href', this.savedHref); this.savedHref = null; }
   }
+  /** Moves the focus to the link. A disabled link keeps its tabindex of -1, so that it does not lose a focus it has, but takes none. */
+  focus(options?: FocusOptions): void { if (!isDisabled(this.host)) this.host.focus(options); }
   ngOnDestroy(): void { if (this.browser) { this.host.removeEventListener('click', this.guard, true); this.host.removeEventListener('auxclick', this.guard, true); } }
 }
 

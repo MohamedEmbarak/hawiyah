@@ -9,6 +9,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { HwCheckboxComponent, HwComboboxComponent, HwSelectComponent, HwTabComponent, HwTabsComponent, HwTextareaComponent, HwTextFieldComponent } from '@hawiyah/angular';
 import * as hawiyah from '@hawiyah/angular';
 import { attributesOf, page } from './fixtures/page';
+import { reach } from '../../core/test/fixtures/reader-focus';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
 afterEach(() => TestBed.resetTestingModule());
@@ -53,7 +54,7 @@ describe('Angular native component behavior', () => {
     class Host { city = ''; options = [{value: 'riyadh', label: 'الرياض'}, {value: 'disabled', label: 'Unavailable', disabled: true}, {value:'jeddah', label:'جدة'}]; }
     const fixture = host(Host, `<hw-combobox ${withText.combobox} label="City" controlId="city" [(value)]="city" [options]="options" />`);
     const input = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLInputElement;
-    input.focus(); key(input, 'ArrowDown'); fixture.detectChanges();
+    reach(input); key(input, 'ArrowDown'); fixture.detectChanges();
     expect(input.getAttribute('aria-activedescendant')).toBe('city-option-0');
     key(input, 'ArrowDown'); fixture.detectChanges();
     expect(input.getAttribute('aria-activedescendant')).toBe('city-option-2');

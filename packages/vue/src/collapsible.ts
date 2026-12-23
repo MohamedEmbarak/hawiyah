@@ -1,5 +1,5 @@
-import { defineComponent, h, mergeProps } from "vue";
-import { nativeToggle, useValue } from "./shared.js";
+import { defineComponent, h, mergeProps, ref } from "vue";
+import { controlHandle, nativeToggle, useValue } from "./shared.js";
 
 export const Collapsible = defineComponent({
   name: "HwCollapsible",
@@ -11,7 +11,9 @@ export const Collapsible = defineComponent({
     disabled: Boolean,
   },
   emits: { "update:open": (_value: boolean) => true },
-  setup(props, { attrs, slots, emit }) {
+  setup(props, { attrs, slots, emit, expose }) {
+    const root = ref<HTMLDetailsElement>();
+    expose(controlHandle(root, details => details.querySelector<HTMLElement>(":scope > summary")));
     const model = useValue(
       () => props.open,
       props.defaultOpen,
@@ -22,6 +24,7 @@ export const Collapsible = defineComponent({
       h(
         "details",
         mergeProps(attrs, {
+          ref: root,
           class: "hw-collapsible",
           open: model.value.value,
           onToggle: (event: Event) => {

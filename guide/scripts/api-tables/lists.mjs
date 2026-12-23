@@ -1,5 +1,5 @@
-// The exception and override lists that are the lead's: exclusions.json and defaults.json of step 30, TARGET_OVERRIDES,
-// VUE_SLOT_PATTERNS and UNOWNED_EXPORTS of targets.mjs (an unowned export has
+// The exception and override lists that are the lead's: exclusions.json, defaults.json and
+// vue-slot-patterns.json of step 30, TARGET_OVERRIDES and UNOWNED_EXPORTS of targets.mjs (an unowned export has
 // no page and counts for none), vocabulary-exceptions.json of step 30 (HWC-VOCAB),
 // scripts/content/arabic-exceptions.json
 // (HWC-PAR8), scripts/page-guards/latin-allowlist.json (HWP-LATIN),
@@ -72,8 +72,8 @@ export function checkLeadLists(lists) {
   }
   for (const [id, entries] of Object.entries(lists.slotPatterns ?? {})) {
     entries.forEach((entry, index) => {
-      needs(`scripts/api-tables/targets.mjs VUE_SLOT_PATTERNS.${id}[${index}]`, entry);
-      if (!filled(entry?.name) || !filled(entry?.expression)) problems.push(`scripts/api-tables/targets.mjs VUE_SLOT_PATTERNS.${id}[${index}] needs a name and an expression`);
+      needs(`scripts/api-tables/vue-slot-patterns.json ${id} ${index + 1}`, entry);
+      if (!filled(entry?.name) || !filled(entry?.expression)) problems.push(`scripts/api-tables/vue-slot-patterns.json ${id} ${index + 1} needs a name and an expression`);
       count(id, `VUE_SLOT_PATTERNS ${entry?.name}`);
     });
   }
