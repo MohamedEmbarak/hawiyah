@@ -2,15 +2,16 @@ import { computed, defineComponent, h, mergeProps, nextTick, ref, watch, watchEf
 import type { PropType } from 'vue';
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@hawiyah/core';
 import type { IdentifierFormat } from '@hawiyah/core';
-import { getIdentifierInputMode, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
-import { appearanceProps, controlHandle, decorationProps, joinIds, needText, optionalText, requiredMarker, useFailedSubmission, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
+import { getIdentifierInputMode, reportViolation, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
+import { controlAttributes, fieldAppearanceProps, fieldDecorationProps, fieldStateProps, renderField, useFieldControl } from './field.js';
+import { controlHandle, needText, useFieldFocus, useFormReset, useValue } from './shared.js';
 
 /** An identity, registration or account number of a known format. Attributes reach the input. */
 export const IdentifierField = defineComponent({
   name: 'HwIdentifierField', inheritAttrs: false,
   props: {
-    ...decorationProps,
-    ...appearanceProps,
+    ...fieldDecorationProps,
+    ...fieldAppearanceProps,
     /** The canonical identifier: Latin digits, upper-case letters, no separators. It can be incomplete or invalid. */
     modelValue: String,
     defaultValue: { type: String, default: '' },
@@ -21,13 +22,12 @@ export const IdentifierField = defineComponent({
     invalidMessage: { type: String, required: true },
     name: String,
     form: String,
-    disabled: Boolean,
-    readonly: Boolean,
+    ...fieldStateProps,
   },
   emits: { 'update:modelValue': (_value: string) => true },
-  setup(props, { attrs, emit, expose }) {
-    const field = useField(props, attrs, true);
+  setup(props, { attrs, slots, emit, expose }) {
     const element = ref<HTMLInputElement>();
+    const frame = useFieldControl(props, attrs, { element, component: 'IdentifierField' });
     const normalize = (typed: string) => normalizeIdentifier(typed, props.format);
     const model = useValue(() => props.modelValue, normalize(props.defaultValue), value => emit('update:modelValue', value));
     const current = computed(() => normalize(model.value.value));
@@ -37,9 +37,10 @@ export const IdentifierField = defineComponent({
     const editing = ref(false);
     const shown = computed(() => draft.value !== undefined && normalize(draft.value) === current.value ? draft.value : editing.value ? current.value : formatIdentifier(current.value, props.format));
     const committed = ref(false);
-    const { failed } = field;
-    useFailedSubmission(element, failed);
-    const reported = computed(() => violation.value !== '' && (committed.value || failed.value));
+    const field = computed(() => {
+      const message = needText('IdentifierField', 'invalidMessage', props.invalidMessage);
+      return violation.value !== '' && (committed.value || frame.value.failed) ? reportViolation(frame.value, message) : frame.value;
+    });
     const show = () => { if (element.value && element.value.value !== shown.value) element.value.value = shown.value; };
     let composing = false;
     let typed: string | undefined;
@@ -55,8 +56,8 @@ export const IdentifierField = defineComponent({
       void nextTick(show);
     };
     useFieldFocus(element, {
-      enter: () => { if (props.readonly) return; if (!composing) rewriteInputText(element.value!, normalize); editing.value = true; },
-      leave: () => { editing.value = false; if (!props.readonly) committed.value = violation.value !== ''; },
+      enter: () => { if (field.value.readOnly) return; if (!composing) rewriteInputText(element.value!, normalize); editing.value = true; },
+      leave: () => { editing.value = false; if (!field.value.readOnly) committed.value = violation.value !== ''; },
     });
     useFormReset(element, () => {
       const initial = normalize(props.defaultValue); if (initial !== current.value) model.set(initial);
@@ -70,25 +71,17 @@ export const IdentifierField = defineComponent({
     watch(current, value => { if (value !== typed) { typed = value; committed.value = false; } });
     expose(controlHandle(element));
     return () => {
-      const { 'aria-describedby': describedBy, 'aria-invalid': invalid, ...control } = field.controlAttrs.value;
-      const named = optionalText(attrs['aria-label']) || optionalText(attrs['aria-labelledby']) || (!props.label && control['aria-labelledby']);
-      const label = named ? optionalText(props.label) : needText('IdentifierField', 'label', props.label);
-      const message = needText('IdentifierField', 'invalidMessage', props.invalidMessage), error = props.error || (reported.value ? message : undefined);
-      const mode = getIdentifierInputMode(props.format), grouped = Boolean(resolveIdentifierFormat(props.format).groups?.length), decoration = field.decorationId.value;
-      return h('div', { class: 'hw-field' }, [
-        label && h('label', { class: 'hw-label', id: `${decoration}-label`, for: control.id }, [label, control.required && requiredMarker()]),
-        h('input', mergeProps(attrs, control, {
-          'data-size': props.size, 'data-variant': props.variant,
+      const mode = getIdentifierInputMode(props.format), grouped = Boolean(resolveIdentifierFormat(props.format).groups?.length);
+      return renderField(field.value, slots, [
+        h('input', mergeProps(attrs, controlAttributes(field.value), {
+          'data-size': field.value.size, 'data-variant': field.value.variant,
           ref: element, class: 'hw-input hw-identifier-field', type: 'text', dir: 'ltr', inputmode: mode, spellcheck: 'false', autocapitalize: mode === 'text' ? 'characters' : 'off',
-          name: grouped ? undefined : props.name, form: props.form, disabled: props.disabled, readonly: props.readonly, value: shown.value,
-          'aria-describedby': joinIds(describedBy, error && `${decoration}-error`), 'aria-invalid': reported.value ? true : invalid,
+          name: grouped ? undefined : props.name, form: props.form, value: shown.value,
           onInput: (event: Event) => type(event.target as HTMLInputElement),
           onCompositionstart: () => { composing = true; },
           onCompositionend: (event: Event) => { composing = false; type(event.target as HTMLInputElement); },
         })),
-        grouped && props.name && h('input', { type: 'hidden', name: props.name, form: props.form, disabled: props.disabled, value: current.value }),
-        props.hint && h('p', { class: 'hw-hint', id: `${decoration}-hint` }, props.hint),
-        error && h('p', { class: 'hw-error', id: `${decoration}-error`, role: props.error ? undefined : 'alert' }, error),
+        grouped && props.name && h('input', { type: 'hidden', name: props.name, form: props.form, disabled: field.value.disabled, value: current.value }),
       ]);
     };
   },

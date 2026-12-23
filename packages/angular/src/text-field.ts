@@ -1,13 +1,13 @@
-import { booleanAttribute, Component, forwardRef, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, forwardRef, Input, ViewChild, ElementRef } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { InputValueSync } from './input-value';
-import { controlAria, controlFocus, fieldEnd, fieldLabel } from './field-templates';
-import { HwValueControl } from './value-control';
+import { controlAria, controlFocus, HwFieldFrameComponent } from './field';
+import { HwEditableControl } from './value-control';
 
-@Component({ selector: 'hw-text-field', exportAs: 'hwTextField', standalone: true,
+@Component({ selector: 'hw-text-field', exportAs: 'hwTextField', standalone: true, imports: [HwFieldFrameComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwTextFieldComponent), multi: true }],
-  template: `<div class="hw-field">${fieldLabel}<input #input class="hw-input" [attr.data-size]="size" [attr.data-variant]="variant" [id]="controlId" [type]="type" [name]="name" [attr.form]="form" [disabled]="disabled" [required]="required" [readOnly]="readOnly" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null" [attr.inputmode]="inputmode || null" [attr.min]="min" [attr.max]="max" [attr.step]="step" [attr.minlength]="minLength" [attr.maxlength]="maxLength" [attr.pattern]="pattern" ${controlAria} (input)="typed($any($event.target).value)" ${controlFocus}>${fieldEnd}</div>` })
-export class HwTextFieldComponent extends HwValueControl<string> {
+  template: `@let field = frame;<div class="hw-field" [hw-field-frame]="field"><input #input class="hw-input" [attr.data-size]="field.size" [attr.data-variant]="field.variant" [id]="controlId" [attr.type]="type === 'text' ? null : type" [attr.name]="name || null" [attr.form]="form" [disabled]="disabled" [required]="required" [readOnly]="readOnly" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null" [attr.inputmode]="inputmode || null" [attr.min]="min" [attr.max]="max" [attr.step]="step" [attr.minlength]="minLength" [attr.maxlength]="maxLength" [attr.pattern]="pattern" ${controlAria} (input)="typed($any($event.target).value)" ${controlFocus}></div>` })
+export class HwTextFieldComponent extends HwEditableControl<string> {
   override value = '';
   @ViewChild('input') private input?: ElementRef<HTMLInputElement>;
   // The value is written after each render instead of bound in the template, so that
@@ -17,8 +17,8 @@ export class HwTextFieldComponent extends HwValueControl<string> {
   ngAfterViewChecked(): void { this.shown.apply(this.input?.nativeElement, this.value || ''); }
   override writeValue(value: string): void { super.writeValue(value); this.shown.force(); }
   protected override syncDom(): void { this.shown.force(); this.shown.apply(this.input?.nativeElement, this.value || ''); }
-  @Input() size: 'sm' | 'md' | 'lg' = 'md';
-  @Input() variant: 'outline' | 'filled' = 'outline';
+  @Input() override size?: 'sm' | 'md' | 'lg';
+  @Input() override variant?: 'outline' | 'filled';
   @Input() type: 'text' | 'email' | 'password' | 'tel' | 'url' | 'search' | 'date' | 'datetime-local' | 'month' | 'week' | 'time' | 'number' | 'color' | 'range' = 'text';
   @Input() placeholder = '';
   /** The native token, such as 'name' or 'email'. No attribute is written without it. */
@@ -30,5 +30,4 @@ export class HwTextFieldComponent extends HwValueControl<string> {
   @Input() minLength: number | null = null;
   @Input() maxLength: number | null = null;
   @Input() pattern: string | null = null;
-  @Input({transform: booleanAttribute}) readOnly = false;
 }

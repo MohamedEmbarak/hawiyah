@@ -5,7 +5,7 @@ import type { Direction } from '@hawiyah/core';
 import { createTypeahead, getNextEnabledIndex, isTypeaheadKey } from '@hawiyah/core/internal';
 import { HwIconComponent } from './icon';
 import { HwExpandedValueControl } from './value-control';
-import { fieldEnd, groupFocus } from './field-templates';
+import { fieldMessages, groupFocus } from './field';
 import { HwTexts } from './text';
 
 export interface HwTreeNode { id: string; label: string; /** The item can be reached and is announced as unavailable. It cannot be chosen, opened or closed. */ disabled?: boolean; children?: readonly HwTreeNode[]; }

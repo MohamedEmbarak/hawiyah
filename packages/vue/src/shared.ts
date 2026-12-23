@@ -1,50 +1,18 @@
-import { Comment, computed, Fragment, getCurrentInstance, h, inject, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId } from 'vue';
+import { Comment, computed, Fragment, getCurrentInstance, inject, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref } from 'vue';
 import type { ComputedRef, InjectionKey, PropType, Ref, VNode } from 'vue';
 import { observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
 import type { FieldValueObserver, HawiyahSettings, HeadingLevel } from '@hawiyah/core';
 import { bindFragmentLink, findText, hasText, needText as needSharedText, normalizeHeadingLevel, observeFailedSubmission, observeFieldFocus, observeScriptFocus, requireText } from '@hawiyah/core/internal';
 import type { FailedSubmissionObserver, FieldFocusHandlers, FieldFocusObserver, FoundText, FragmentLink, FragmentLinkOptions, ScriptFocus, TextReader } from '@hawiyah/core/internal';
 
-export interface FieldDecoration { label?: string; hint?: string; error?: string; required?: boolean }
-export const decorationProps = { label: String, hint: String, error: String, required: { type: Boolean, default: undefined } } as const;
-/** Density and look of a text control, rendered as data-size and data-variant. The native `size` is not offered. */
-export const appearanceProps = { size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' }, variant: { type: String as PropType<'outline' | 'filled'>, default: 'outline' } } as const;
-interface FieldContext { id: string; labelId?: string; describedby?: string; invalid?: boolean; required?: boolean }
-const fieldKey: InjectionKey<ComputedRef<FieldContext>> = Symbol('hawiyah-field');
 /** The element of a printed heading: the level the application asked for, else the component's own; `nested` as in core normalizeHeadingLevel. */
 export const headingTag = (level: HeadingLevel | undefined, fallback: HeadingLevel, nested = 0) => `h${normalizeHeadingLevel(level, fallback, nested)}`;
 /** The properties of an element that hands CSS a value: the `style` that a server writes, and the same value once more after
  * mounting. A content policy may refuse the attribute, hydration leaves it as it is, and the style object is always allowed. */
 export const cssValue = (name: `--hw-${string}`, value: string | number) => ({ style: { [name]: value }, onVnodeMounted: ({ el }: VNode) => { (el as HTMLElement).style.setProperty(name, String(value)); } });
-export function provideField(value: ComputedRef<FieldContext>) { provide(fieldKey, value); }
-export function joinIds(...values: unknown[]): string | undefined {
-  const ids = values.filter(Boolean).flatMap(value => String(value).trim().split(/\s+/)).filter(Boolean);
-  return [...new Set(ids)].join(' ') || undefined;
-}
-export function useField(props: FieldDecoration, attrs: Record<string, unknown>, separateNestedHelpers = false) {
-  const generated = `hw-${useId()}`;
-  const parent = inject(fieldKey, undefined);
-  const id = computed(() => String(attrs.id ?? parent?.value.id ?? generated));
-  const decorationId = computed(() => separateNestedHelpers && parent ? generated : id.value);
-  const labelId = computed(() => props.label ? `${decorationId.value}-label` : parent?.value.labelId);
-  const describedby = computed(() => joinIds(attrs['aria-describedby'], parent?.value.describedby,
-    props.hint && `${decorationId.value}-hint`, props.error && `${decorationId.value}-error`));
-  // Written by useFailedSubmission; a component that marks its own parts, such as DateFields, leaves it false.
-  const failed = ref(false);
-  const controlAttrs = computed(() => ({ id: id.value, 'aria-labelledby': attrs['aria-labelledby'] ?? (attrs['aria-label'] ? undefined : labelId.value),
-    'aria-describedby': describedby.value, 'aria-invalid': props.error || parent?.value.invalid || failed.value ? true : attrs['aria-invalid'],
-    required: props.required ?? parent?.value.required }));
-  return { id, decorationId, controlAttrs, failed };
-}
-/** Whether the application passes a label, a hint or an error, an empty one included. The control then has its wrapper from
- * the first render: a wrapper that came with the first message would replace the control and take its focus. Called in render. */
-export function isDecorated(): boolean {
-  const given = getCurrentInstance()?.vnode.props;
-  return Boolean(given && ('label' in given || 'hint' in given || 'error' in given));
-}
 /** Runs `attach` for the element in `element` after mount, and again after a render that replaced it, as the first step
  * button of a NumberField does. `attach` returns the function that ends it. */
-function followElement(element: Ref<Element | undefined>, attach: (current: Element) => () => void) {
+export function followElement(element: Ref<Element | undefined>, attach: (current: Element) => () => void) {
   let current: Element | undefined, detach: (() => void) | undefined;
   const sync = () => {
     if (element.value === current) return;
@@ -127,8 +95,6 @@ export function useFieldFocus(element: Ref<HTMLElement | undefined>, handlers: F
   onMounted(() => { if (element.value) observer = observeFieldFocus(element.value, handlers); });
   onBeforeUnmount(() => observer?.destroy());
 }
-/** The one required marker of a label.hw-label or legend.hw-label (convention required-marker). */
-export function requiredMarker(): VNode { return h('span', { class: 'hw-required-marker', 'aria-hidden': 'true' }, ' *'); }
 // Hawiyah ships no built-in strings: every text below comes from the application.
 /** What the nearest HawiyahProvider holds, else createHawiyah of the application. */
 export const settingsKey: InjectionKey<ComputedRef<HawiyahSettings>> = Symbol('hawiyah-settings');
