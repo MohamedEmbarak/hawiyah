@@ -47,13 +47,13 @@ function markup(t: Translate, stack: boolean): string {
   return `<div class="hw-data-table" data-hw-selection-mode="multiple">
 <div class="hw-table-toolbar"><div class="hw-table-tools hw-toolbar"><button class="hw-button" type="button" data-variant="secondary" data-size="md">${text.add}</button></div>
 <div class="hw-table-bulk"><p class="hw-table-selected" role="status"></p><div class="hw-table-bulk-actions" data-hw-bulk-actions hidden><button class="hw-button" type="button" data-variant="secondary" data-size="sm">${text.withdraw}</button><button class="hw-button" type="button" data-variant="ghost" data-size="sm" data-hw-clear-selection>${text.clear}</button></div></div></div>
-<div class="hw-table-wrap" tabindex="0" role="region" aria-labelledby="vanilla-caption"${stack ? ' data-responsive="stack"' : ' style="--hw-table-max-block-size: 24rem"'}>
+<div class="hw-table-wrap" tabindex="0" role="region" aria-labelledby="vanilla-caption"${stack ? ' data-responsive="stack"' : ' data-max-height="true" style="--hw-table-max-block-size: 24rem"'}>
 <table class="hw-table"${stack ? '' : ' data-sticky-header="true" data-sticky-footer="true"'} aria-labelledby="vanilla-caption" aria-describedby="vanilla-description">
 <caption><span class="hw-table-caption-title" id="vanilla-caption">${text.caption}</span><span class="hw-table-description" id="vanilla-description">${text.description}</span><span class="hw-sr-only"> ${text.hint}</span></caption>
 <thead><tr><th class="hw-table-expand" scope="col"${held}><span class="hw-sr-only">${text.detailsLabel}</span></th>
 <th class="hw-table-select" scope="col"${held}><label class="hw-table-select-target"><input class="hw-checkbox" type="checkbox" aria-label="${text.selectAll}"></label></th>
 <th scope="col" data-hw-key="id" ${column(0)}${held}>${text.number}</th>
-<th scope="col" data-hw-key="service" ${column(1)} style="min-inline-size: 14rem"><div class="hw-table-heading">${sort('service', text.service)}<span class="hw-table-heading-actions">${iconButton('filter-horizontal', text.filter)}</span></div></th>
+<th scope="col" data-hw-key="service" ${column(1)} style="--hw-table-column-min-size: 14rem"><div class="hw-table-heading">${sort('service', text.service)}<span class="hw-table-heading-actions">${iconButton('filter-horizontal', text.filter)}</span></div></th>
 <th scope="col" ${column(2)}>${text.place}</th>
 <th scope="col" data-hw-key="day" ${column(3)}>${sort('day', text.day, ' data-hw-sort-start="descending"')}</th>
 <th scope="col" data-hw-key="fee" data-hw-type="number" data-numeric="true" ${column(4)}>${sort('fee', text.fee)}</th>

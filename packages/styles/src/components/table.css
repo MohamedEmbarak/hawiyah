@@ -1,10 +1,10 @@
 /*
 The same markup in the four adapters. A part or an attribute that belongs to an option stands only with it.
 
-div.hw-table-wrap[tabindex][role=region][aria-labelledby][data-overflow][data-responsive=stack][data-stack-at][data-container=false]
+div.hw-table-wrap[tabindex][role=region][aria-labelledby][data-overflow][data-responsive=stack][data-stack-at][data-container=false][data-max-height]
   table.hw-table[data-variant][data-size][data-dividers][data-layout=fixed][data-sticky-header][data-sticky-footer][data-loading][data-clickable-rows][aria-busy]
     caption > text, or span.hw-table-caption-title + span.hw-table-description
-    colgroup > col.hw-table-control + col[style=inline-size]
+    colgroup > col.hw-table-control + col[style=--hw-table-column-size]
     thead > tr > th[scope=col][id][aria-sort][data-numeric][data-align][data-sticky][data-wrap] > text or button[data-hw-sort],
         or div.hw-table-heading > (button[data-hw-sort] or span.hw-table-heading-label) + span.hw-table-heading-actions
     tbody > tr[data-selected] > (th[scope=row][id] or td)[data-numeric][data-align][data-nowrap][data-sticky]
@@ -18,7 +18,8 @@ The area is a tab stop with a role and a name only while a side hides something 
 before that is known, so that a table without script can be scrolled with the keyboard. The same observer writes the lengths
 --hw-table-visible-size, --hw-table-header-size, --hw-table-footer-size, --hw-table-caption-size,
 --hw-table-sticky-start-size and --hw-table-sticky-end-size on the area.
-For an application: --hw-table-max-block-size, --hw-table-sticky-offset, --hw-table-control-inline-size and
+For an application: --hw-table-max-block-size with data-max-height="true", --hw-table-column-size on a col,
+--hw-table-column-min-size on a th, --hw-table-min-size on a table with fixed widths, --hw-table-sticky-offset, --hw-table-control-inline-size and
 --hw-table-surface, the colour under a row that stays in view where the table has no surface of its own.
 
 NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/nic-tables.md.
@@ -52,7 +53,6 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
   display: grid;
   align-content: start;
   min-inline-size: 0;
-  max-block-size: var(--hw-table-max-block-size, none);
   overflow: auto;
   overscroll-behavior-inline: contain;
   scroll-padding-block: var(--hw-table-header-size, 3rem) var(--hw-table-footer-size, 0px);
@@ -64,6 +64,9 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
 @supports (color: light-dark(white, black)) {
   .hw-table-wrap { --_hw-table-shadow: light-dark(rgb(17 25 39 / .18), rgb(0 0 0 / .55)); }
 }
+.hw-table-wrap[data-max-height] { max-block-size: var(--hw-table-max-block-size, none); }
+/* What the area of the table around it has measured is not for a table in the details of a row. */
+.hw-table .hw-table-wrap { --hw-table-sticky-start-size: 0px; --hw-table-sticky-end-size: 0px; --hw-table-caption-size: 0px; --hw-table-footer-size: 0px; }
 .hw-table-wrap:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
 .hw-table-wrap[data-container='false'] { border: 0; border-radius: 0; background: none; }
 .hw-table-wrap:is([data-overflow='start'], [data-overflow='both'])::before,
@@ -96,7 +99,7 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
 }
 .hw-table[data-size='sm'] { --hw-table-cell-height: var(--hw-profile-table-small-height, auto); --hw-table-cell-padding: var(--hw-profile-table-small-padding, var(--hw-space-2) var(--hw-space-5)); font-size: var(--hw-text-sm); }
 .hw-table[data-size='lg'] { --hw-table-cell-height: var(--hw-profile-table-large-height, auto); --hw-table-cell-padding: var(--hw-profile-table-large-padding, var(--hw-space-5)); }
-.hw-table[data-layout='fixed'] { table-layout: fixed; }
+.hw-table[data-layout='fixed'] { table-layout: fixed; min-inline-size: var(--hw-table-min-size, 0); }
 
 /* The caption stays readable while a wide table scrolls under it. */
 .hw-table > caption {
@@ -122,7 +125,7 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
   vertical-align: middle;
 }
 .hw-table > thead { background: var(--hw-color-surface-subtle); color: var(--hw-dga-on, var(--hw-color-text)) var(--hw-dga-off, var(--hw-color-text-muted)); }
-.hw-table > thead > tr > th { font-weight: var(--hw-profile-table-heading-weight, var(--hw-weight-semibold)); white-space: nowrap; }
+.hw-table > thead > tr > th { min-inline-size: var(--hw-table-column-min-size, 0); font-weight: var(--hw-profile-table-heading-weight, var(--hw-weight-semibold)); white-space: nowrap; }
 .hw-table > thead > tr > th + th { border-inline-start: var(--hw-profile-table-heading-border, 0px) solid var(--hw-color-border); }
 /* A heading of a row wraps and keeps room for a few words. */
 .hw-table > tbody > tr > th { min-inline-size: 8rem; font-weight: var(--hw-weight-semibold); overflow-wrap: anywhere; }
@@ -140,6 +143,7 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
 .hw-table > thead > tr > [data-wrap],
 .hw-table[data-layout='fixed'] > thead > tr > th { white-space: normal; }
 .hw-table[data-layout='fixed'] > * > tr > * { overflow-wrap: anywhere; }
+.hw-table > colgroup > col { inline-size: var(--hw-table-column-size, auto); }
 .hw-table > colgroup > .hw-table-control { inline-size: var(--hw-table-control-inline-size, 3rem); }
 .hw-table-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; inline-size: 100%; }
 .hw-table-heading-actions { display: inline-flex; flex: none; align-items: center; gap: var(--hw-space-1); margin-block: -.5rem; }
@@ -216,18 +220,19 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
   border-block-end-color: var(--hw-color-border-strong);
   background: var(--hw-color-surface-subtle);
 }
-.hw-table-wrap[style*='--hw-table-max-block-size'] > .hw-table[data-sticky-header] > thead > tr > * { inset-block-start: 0; }
-.hw-table-wrap[data-overflow='none']:not([style*='--hw-table-max-block-size']):has(> .hw-table[data-sticky-header]) { overflow: visible; clip-path: inset(0 round var(--hw-profile-table-radius, var(--hw-radius-lg))); }
-.hw-table-wrap:not([style*='--hw-table-max-block-size']) > .hw-table[data-sticky-header] > tbody :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-block-start: calc(var(--hw-table-sticky-offset, var(--hw-sticky-offset, 0px)) + var(--hw-table-header-size, 3rem)); }
+.hw-table-wrap[data-max-height] > .hw-table[data-sticky-header] > thead > tr > * { inset-block-start: 0; }
+.hw-table-wrap[data-overflow='none']:not([data-max-height]):has(> .hw-table[data-sticky-header]) { overflow: visible; clip-path: inset(0 round var(--hw-profile-table-radius, var(--hw-radius-lg))); }
+.hw-table-wrap:not([data-max-height]) > .hw-table[data-sticky-header] > tbody :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-block-start: calc(var(--hw-table-sticky-offset, var(--hw-sticky-offset, 0px)) + var(--hw-table-header-size, 3rem)); }
 .hw-table[data-sticky-footer] > tfoot > tr > * { position: sticky; z-index: 2; inset-block-end: 0; background: var(--hw-table-surface, var(--hw-color-surface)); }
-.hw-table-wrap:not([style*='--hw-table-max-block-size']) > .hw-table[data-sticky-footer] > tfoot > tr > * { inset-block-end: auto; }
+.hw-table-wrap:not([data-max-height]) > .hw-table[data-sticky-footer] > tfoot > tr > * { inset-block-end: auto; }
 @media print {
-  .hw-table-wrap { max-block-size: none; overflow: visible; }
+  .hw-table-wrap[data-max-height] { max-block-size: none; }
+  .hw-table-wrap { overflow: visible; }
   .hw-table:is([data-sticky-header], [data-sticky-footer]) > * > tr > * { inset-block: auto !important; }
 }
 /* In a low window, as at 400 percent zoom, the rows keep their room. */
 @media (max-height: 30rem) {
-  .hw-table-wrap { max-block-size: none; }
+  .hw-table-wrap[data-max-height] { max-block-size: none; }
   .hw-table:is([data-sticky-header], [data-sticky-footer]) > * > tr > * { inset-block: auto !important; }
 }
 
@@ -272,7 +277,7 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
 .hw-table-wrap[data-stack-at='md'] { --_hw-table-stack: hw-table-md; }
 .hw-table-wrap[data-stack-at='lg'] { --_hw-table-stack: hw-table-lg; }
 @container hw-table-sm (max-width: 40rem) {
-  .hw-table-wrap[data-responsive='stack'] > .hw-table { --_hw-table-inline: var(--hw-profile-table-cell-padding-inline, var(--hw-space-3)); --_hw-table-label: max(7rem, 40cqi); --_hw-table-arrow: 0; display: block; min-inline-size: 0 !important; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table { --_hw-table-inline: var(--hw-profile-table-cell-padding-inline, var(--hw-space-3)); --_hw-table-label: max(7rem, 40cqi); --_hw-table-arrow: 0; display: block; min-inline-size: 0; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(caption, thead, tbody, tfoot) { display: block; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > colgroup, .hw-table-wrap[data-responsive='stack'] > .hw-table > tfoot > tr > :empty { display: none; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr { display: flex; flex-wrap: wrap; align-items: center; }
@@ -280,7 +285,7 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
   .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; padding-block: var(--hw-space-4); border-block-start: 1px solid var(--hw-color-border-strong); }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-group { display: block; padding-block: 0; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-details { display: block; padding-block: 0 var(--hw-space-4); border: 0; }
-  .hw-table-wrap[data-responsive='stack'] > .hw-table > * > tr > * { display: flow-root; position: relative; inset: auto; grid-column: 1 / -1; block-size: auto; min-inline-size: 0 !important; padding: var(--hw-space-1) var(--_hw-table-inline); border: 0; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > * > tr > * { display: flow-root; position: relative; inset: auto; grid-column: 1 / -1; block-size: auto; min-inline-size: 0; padding: var(--hw-space-1) var(--_hw-table-inline); border: 0; text-align: start; white-space: normal; overflow-wrap: anywhere; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-group > th { padding-block: var(--hw-space-3); }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > :not([colspan]) { padding-inline-start: calc(var(--_hw-table-inline) + var(--_hw-table-label)); }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > .hw-table-expand { grid-area: 1 / 1; padding: 0; }
@@ -298,7 +303,7 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
   .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > :not(:has(a[href], button, input, select, textarea, summary, [tabindex])) { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @container hw-table-md (max-width: 48rem) {
-  .hw-table-wrap[data-responsive='stack'] > .hw-table { --_hw-table-inline: var(--hw-profile-table-cell-padding-inline, var(--hw-space-3)); --_hw-table-label: max(7rem, 40cqi); --_hw-table-arrow: 0; display: block; min-inline-size: 0 !important; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table { --_hw-table-inline: var(--hw-profile-table-cell-padding-inline, var(--hw-space-3)); --_hw-table-label: max(7rem, 40cqi); --_hw-table-arrow: 0; display: block; min-inline-size: 0; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(caption, thead, tbody, tfoot) { display: block; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > colgroup, .hw-table-wrap[data-responsive='stack'] > .hw-table > tfoot > tr > :empty { display: none; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr { display: flex; flex-wrap: wrap; align-items: center; }
@@ -306,7 +311,7 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
   .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; padding-block: var(--hw-space-4); border-block-start: 1px solid var(--hw-color-border-strong); }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-group { display: block; padding-block: 0; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-details { display: block; padding-block: 0 var(--hw-space-4); border: 0; }
-  .hw-table-wrap[data-responsive='stack'] > .hw-table > * > tr > * { display: flow-root; position: relative; inset: auto; grid-column: 1 / -1; block-size: auto; min-inline-size: 0 !important; padding: var(--hw-space-1) var(--_hw-table-inline); border: 0; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > * > tr > * { display: flow-root; position: relative; inset: auto; grid-column: 1 / -1; block-size: auto; min-inline-size: 0; padding: var(--hw-space-1) var(--_hw-table-inline); border: 0; text-align: start; white-space: normal; overflow-wrap: anywhere; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-group > th { padding-block: var(--hw-space-3); }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > :not([colspan]) { padding-inline-start: calc(var(--_hw-table-inline) + var(--_hw-table-label)); }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > .hw-table-expand { grid-area: 1 / 1; padding: 0; }
@@ -324,7 +329,7 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
   .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > :not(:has(a[href], button, input, select, textarea, summary, [tabindex])) { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @container hw-table-lg (max-width: 64rem) {
-  .hw-table-wrap[data-responsive='stack'] > .hw-table { --_hw-table-inline: var(--hw-profile-table-cell-padding-inline, var(--hw-space-3)); --_hw-table-label: max(7rem, 40cqi); --_hw-table-arrow: 0; display: block; min-inline-size: 0 !important; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table { --_hw-table-inline: var(--hw-profile-table-cell-padding-inline, var(--hw-space-3)); --_hw-table-label: max(7rem, 40cqi); --_hw-table-arrow: 0; display: block; min-inline-size: 0; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(caption, thead, tbody, tfoot) { display: block; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > colgroup, .hw-table-wrap[data-responsive='stack'] > .hw-table > tfoot > tr > :empty { display: none; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr { display: flex; flex-wrap: wrap; align-items: center; }
@@ -332,7 +337,7 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
   .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; padding-block: var(--hw-space-4); border-block-start: 1px solid var(--hw-color-border-strong); }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-group { display: block; padding-block: 0; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-details { display: block; padding-block: 0 var(--hw-space-4); border: 0; }
-  .hw-table-wrap[data-responsive='stack'] > .hw-table > * > tr > * { display: flow-root; position: relative; inset: auto; grid-column: 1 / -1; block-size: auto; min-inline-size: 0 !important; padding: var(--hw-space-1) var(--_hw-table-inline); border: 0; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > * > tr > * { display: flow-root; position: relative; inset: auto; grid-column: 1 / -1; block-size: auto; min-inline-size: 0; padding: var(--hw-space-1) var(--_hw-table-inline); border: 0; text-align: start; white-space: normal; overflow-wrap: anywhere; }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-group > th { padding-block: var(--hw-space-3); }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > :not([colspan]) { padding-inline-start: calc(var(--_hw-table-inline) + var(--_hw-table-label)); }
   .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > .hw-table-expand { grid-area: 1 / 1; padding: 0; }

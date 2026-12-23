@@ -9,7 +9,7 @@ import { observeHost } from './platform';
  * It is a tab stop, with a role and the caption of the table as its name, only while it hides something at one of its sides. */
 @Directive({selector: '[hwTableWrap]', standalone: true, host: {
   class: 'hw-table-wrap', '[attr.data-responsive]': "responsive === 'stack' ? 'stack' : null", '[attr.data-stack-at]': "responsive === 'stack' ? stackAt : null",
-  '[attr.data-container]': "container ? null : 'false'", '[style.--hw-table-max-block-size]': 'maxHeight || null',
+  '[attr.data-container]': "container ? null : 'false'", '[attr.data-max-height]': "maxHeight ? 'true' : null", '[style.--hw-table-max-block-size]': 'maxHeight || null',
 }})
 export class HwTableWrapDirective implements AfterContentChecked {
   /** `stack` shows each row as a block of labels and values while the table is narrower than `stackAt`. The author writes the

@@ -27,7 +27,7 @@ export function createAccordion(root: HTMLElement, options: AccordionOptions = {
     if (scope.destroyed || sameValue(expanded, next)) return;
     expanded = next;
     for (const [value, motion] of controllers) motion.setOpen(next.includes(value));
-    emit(root, { expanded: [...next] }); options.onExpandedChange?.([...next]);
+    emit<'Accordion'>(root, { expanded: [...next] }); options.onExpandedChange?.([...next]);
   };
   const sameGroup = (a: string, b: string) => !!groups.get(a) && groups.get(a) === groups.get(b);
   try {

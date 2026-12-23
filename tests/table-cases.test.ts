@@ -405,7 +405,7 @@ cases('data-table-expandable-rows', [{
 }]);
 
 cases('data-table-sticky-header', [
-  { ...base, name: 'the attributes of the header, the totals and the height', kinds: BOTH, columns: [{ ...reference, footer: 'Total' }, { ...fee, footer: '340' }], props: { ...texts, stickyHeader: true, stickyFooter: true, maxHeight: '20rem' }, check(view) { expect([view.table.dataset.stickyHeader, view.table.dataset.stickyFooter, view.area.style.getPropertyValue('--hw-table-max-block-size')]).toEqual(['true', 'true', '20rem']); } },
+  { ...base, name: 'the attributes of the header, the totals and the height', kinds: BOTH, columns: [{ ...reference, footer: 'Total' }, { ...fee, footer: '340' }], props: { ...texts, stickyHeader: true, stickyFooter: true, maxHeight: '20rem' }, check(view) { expect([view.table.dataset.stickyHeader, view.table.dataset.stickyFooter, view.area.dataset.maxHeight, view.area.style.getPropertyValue('--hw-table-max-block-size')]).toEqual(['true', 'true', 'true', '20rem']); } },
 ]);
 
 cases('data-table-loading', [
@@ -440,7 +440,9 @@ cases('table-column-width-and-wrapping', [
   {
     ...base, name: 'the widths add up in a fixed table', columns: [{ ...reference, width: '8rem' }, { ...service, minWidth: '12rem', width: '30%' }, { ...fee, nowrap: true }], props: { ...texts, ...choosing, layout: 'fixed' },
     check(view) {
-      expect([...view.table.querySelectorAll<HTMLElement>('col')].map(col => col.className || col.style.inlineSize || col.getAttribute('style') || '')).toEqual(['hw-table-control', expect.any(String), expect.any(String), '']);
+      expect([...view.table.querySelectorAll<HTMLElement>('col')].map(col => col.className || col.style.getPropertyValue('--hw-table-column-size'))).toEqual(['hw-table-control', '8rem', '30%', '']);
+      expect([...view.table.tHead!.rows[0]!.cells].map(cell => cell.style.getPropertyValue('--hw-table-column-min-size'))).toEqual(['', '', '12rem', '']);
+      expect(view.table.style.getPropertyValue('--hw-table-min-size')).toBe('calc(var(--hw-table-control-inline-size, 3rem) + 8rem + 12rem + 8rem)');
       expect(view.table.dataset.layout).toBe('fixed'); expect(attributesOf(view.table, 'thead th:not(.hw-table-select)', 'data-wrap')).toEqual(['true', 'true', null]); expect(attributesOf(view.table, 'tbody tr:first-child > *', 'data-nowrap')).toEqual([null, null, null, 'true']);
     },
   },

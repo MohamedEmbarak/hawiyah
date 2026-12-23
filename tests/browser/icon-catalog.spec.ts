@@ -8,7 +8,7 @@ const stylesheet='/@fs/'+fileURLToPath(new URL('../../packages/styles/src/styles
 const provenance=JSON.parse(readFileSync(new URL('provenance.json',icons),'utf8')) as {upstream:{commit:string};icons:{name:string;file:string;sha256:string;upstreamUrl:string;directionalOptIn:boolean}[]};
 const css=readFileSync(new URL('../../packages/styles/src/icons.css',import.meta.url),'utf8');
 const fixture=()=>`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Icons</title><link rel="stylesheet" href="${stylesheet}"></head><body style="color: rgb(10, 90, 40)">
-  ${provenance.icons.map(icon=>`<span class="hw-icon" data-icon="${icon.name}" data-directional="true" aria-hidden="true"></span>`).join('')}</body></html>`;
+  ${provenance.icons.map(icon=>`<span class="hw-icon" data-icon="${icon.name}"${icon.directionalOptIn?' data-directional="true"':''} aria-hidden="true"></span>`).join('')}</body></html>`;
 test('every shipped icon file is a recorded upstream file with a data-icon rule',()=>{
   const files=readdirSync(icons).filter(file=>file.endsWith('.svg')).sort();
   expect(provenance.icons.map(icon=>icon.file).sort()).toEqual(files);

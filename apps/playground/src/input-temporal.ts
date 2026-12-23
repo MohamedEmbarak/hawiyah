@@ -1,4 +1,5 @@
 import { escape as e, type Locale } from './data';
+import type { HwChangeEvent } from '@hawiyah/vanilla';
 import { expandedSample } from './expanded-samples';
 
 export type InputTemporalKind = 'month' | 'week' | 'datetime-local';
@@ -59,9 +60,9 @@ export function bindInputTemporal(root: HTMLElement): () => void {
       output.value = hidden.value || '—';
       if (time) time.setCustomValidity(date && !time.value ? (wrapper.dataset.temporalLocale === 'en' ? 'Choose a local time.' : 'اختر الوقت المحلي.') : '');
     };
-    const selected = (event: Event) => {
+    const selected = (event: HwChangeEvent) => {
       if (event.target !== picker) return;
-      const value = (event as CustomEvent<{ value?: string }>).detail?.value;
+      const { value } = event.detail;
       if (typeof value !== 'string') return;
       date = value; update();
     };

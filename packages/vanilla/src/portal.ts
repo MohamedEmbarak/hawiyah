@@ -28,7 +28,7 @@ export function createPortalHeader(root: HTMLElement, options: PortalHeaderOptio
   if (brand) {
     remember(scope, brand, ['aria-label', 'role']);
     const brandLabel = text(root, 'brandLabel', options.brandLabel);
-    if (hasText(brandLabel) && (options.brandLabel !== undefined || !named(brand))) {
+    if (hasText(brandLabel) && (hasText(options.brandLabel) || !named(brand))) {
       brand.setAttribute('aria-label', brandLabel!);
       // aria-label is not exposed reliably on an element without a role.
       if (!brand.matches('a[href], [role]')) brand.setAttribute('role', 'img');
@@ -51,7 +51,7 @@ export function createPortalHeader(root: HTMLElement, options: PortalHeaderOptio
   const change = (next: boolean, restore = false) => {
     if (scope.destroyed || open === next) return;
     open = next; render(); if (restore) trigger.focus();
-    emit(root, { open }); options.onOpenChange?.(open);
+    emit<'PortalHeader'>(root, { open }); options.onOpenChange?.(open);
   };
   const close = (restore = false) => {
     if (scope.destroyed) return;

@@ -33,7 +33,7 @@ const fixture: FixtureCase = {
     const regions = [...new Set(rows.map((row) => row.place))];
     html(root, `<div class="hw-stack">
 ${wrap('main')}<table class="hw-table" aria-labelledby="vanilla-main" aria-describedby="vanilla-main-description"><caption><span class="hw-table-caption-title" id="vanilla-main">${text.caption}</span><span class="hw-table-description" id="vanilla-main-description">${text.description}</span></caption>
-<colgroup><col style="inline-size: 8rem"><col><col><col></colgroup>${head(main, 'vanilla-main-column')}<tbody>${rows.map((row) => `<tr>${line(row, true)}</tr>`).join('')}</tbody>
+<colgroup><col style="--hw-table-column-size: 8rem"><col><col><col></colgroup>${head(main, 'vanilla-main-column')}<tbody>${rows.map((row) => `<tr>${line(row, true)}</tr>`).join('')}</tbody>
 <tfoot><tr><th scope="row" data-nowrap="true">${text.total}</th><td></td><td data-nowrap="true"></td><td data-numeric="true">${main[3]!.footer}</td></tr></tfoot></table></div>
 ${wrap('regions')}<table class="hw-table" data-variant="striped" data-size="sm" data-dividers="grid"><caption id="vanilla-regions">${text.byRegion}</caption>${head(short, 'vanilla-region-column')}
 ${regions.map((region) => `<tbody data-hw-group="${region}"><tr class="hw-table-group"><th scope="rowgroup" colspan="3"><button type="button" class="hw-table-group-toggle" data-hw-group-toggle aria-expanded="true">${region}</button></th></tr>${rows.filter((row) => row.place === region).map((row) => `<tr>${line(row, false)}</tr>`).join('')}</tbody>`).join('')}</table></div>

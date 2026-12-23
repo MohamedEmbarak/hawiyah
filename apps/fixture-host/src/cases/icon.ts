@@ -1,7 +1,7 @@
 // icon: the icon and the Featured icon. An icon on its own, in its three sizes, beside a text, with a name, in buttons of
 // three sizes; the five arrows that turn with the direction and one that is meant physically; an icon of the application,
-// whose artwork the test adds. The Featured icon in its four sizes, each tone in each style, as a square and beside a
-// long title.
+// whose artwork the test adds, and the same one as an arrow. The Featured icon in its four sizes, each tone in each style,
+// as a square and beside a long title.
 import { Component } from '@angular/core';
 import { HwButtonDirective, HwFeaturedIconComponent, HwIconComponent } from '@hawiyah/angular';
 import { Button, FeaturedIcon, Icon, type FeaturedIconProps, type IconProps } from '@hawiyah/react';
@@ -29,6 +29,7 @@ const icons = (text: ReturnType<typeof texts>): readonly (readonly [string, Shap
   ...arrows.map((name) => [name, { name }] as const),
   ['physical', { name: 'arrow-left-01', directional: false }],
   ['own', { name: 'own-icon', own: 'fixture-own-icon' }],
+  ['own-arrow', { name: 'own-icon', own: 'fixture-own-icon', directional: true }],
 ];
 const tiles: readonly (readonly [string, Tile])[] = [
   ...([...sizes, 'xl'] as const).map((size) => [`tile-${size}`, { icon: 'home-01', size }] as const),
@@ -41,7 +42,7 @@ const long = 'display: flex; gap: .5rem; inline-size: 12rem';
 const fixture: FixtureCase = {
   vanilla(root, { t }) {
     const text = texts(t);
-    const icon = ({ name, size, label, directional, own }: Shape) => `<span class="hw-icon${own ? ` ${own}` : ''}"${attributes({ 'data-icon': name, 'data-directional': (arrows as readonly string[]).includes(name) && directional !== false ? 'true' : undefined, 'data-size': size, role: label && 'img', 'aria-label': label, 'aria-hidden': label ? undefined : 'true' })}></span>`;
+    const icon = ({ name, size, label, directional, own }: Shape) => `<span class="hw-icon${own ? ` ${own}` : ''}"${attributes({ 'data-icon': name, 'data-directional': directional ?? (arrows as readonly string[]).includes(name) ? 'true' : undefined, 'data-size': size, role: label && 'img', 'aria-label': label, 'aria-hidden': label ? undefined : 'true' })}></span>`;
     const tile = ({ icon: name, size, tone, iconStyle, shape }: Tile) => `<span class="hw-icon-background" data-variant="featured"${attributes({ 'data-size': size, 'data-tone': tone, 'data-style': iconStyle, 'data-shape': shape })} aria-hidden="true"><span class="hw-icon" data-icon="${name}"${name.startsWith('arrow-right') ? ' data-directional="true"' : ''}></span></span>`;
     html(root, markupRow([
       ...icons(text).map(([name, shape]) => [name, icon(shape)] as const),

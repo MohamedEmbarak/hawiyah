@@ -15,7 +15,7 @@ export interface CheckboxGroupOptions {
   onValueChange?: (value: string[]) => void;
 }
 export interface CheckboxGroupController extends ValueController<string[]> {
-  /** Checks exactly these options and reports the change. Values that no checkbox has are ignored. */
+  /** Checks exactly these options without a notification. Values that no checkbox has are ignored. */
   setValue(value: readonly string[]): void;
 }
 /** `value` holds the checked values in document order. */

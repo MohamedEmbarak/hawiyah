@@ -19,7 +19,7 @@ export const Icon = defineComponent({
     /** What the icon says to assistive technology. Beside a text that says the same leave it out: the icon is then hidden. */
     label: String,
     /** Whether the icon turns in a right-to-left page. The arrows to the left, to the right and out of the page do so without
-     * it; `false` is for a direction that is meant physically. */
+     * it; `false` is for a direction that is meant physically, `true` for an arrow of the application. */
     directional: { type: Boolean, default: undefined },
   },
   setup(props, { attrs }) {

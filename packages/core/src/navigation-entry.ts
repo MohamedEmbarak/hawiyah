@@ -1,3 +1,4 @@
+import type { IconName } from './icons.js';
 import type { NavigationLink } from './navigation-link.js';
 
 /** A link, or a group when it has `children`. An entry without a `type` is one. */
@@ -24,7 +25,7 @@ interface NavigationAction {
   type: 'action';
   id: string;
   label: string;
-  icon?: string;
+  icon?: IconName;
   description?: string;
   badge?: string;
   badgeLabel?: string;

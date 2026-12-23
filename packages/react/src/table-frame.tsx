@@ -2,13 +2,13 @@
 // The one drawing of Table and DataTable: the scrolling area, the caption, the columns, the rows and the totals.
 // Internal: not exported from index.ts.
 import { Fragment, isValidElement, useEffect, useId, useRef, useState } from 'react';
-import type { AriaAttributes, ComponentPropsWithRef, CSSProperties, HTMLAttributes, Key, ReactNode, RefObject } from 'react';
+import type { AriaAttributes, ComponentPropsWithRef, CSSProperties, HTMLAttributes, Key, ReactNode } from 'react';
 import { bindRowLinks } from '@hawiyah/core';
 import { arrangeTableRows, checkTableVariant, getNextSortDirection, getSortIcon, getTableCellName, getTableColumns, getTableMinSize, getTableRowAttributes, getTableSortValue, hasText, isMissingValue, observeReadonlyChoice, observeTableArea, warnInDevelopment } from '@hawiyah/core/internal';
 import type { SortDirection, TableArea, TableColumnParts } from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
-import { cx, descriptionIds, ownText, useControllable, useControlRef } from './shared.js';
+import { cssValue, cx, descriptionIds, ownText, useControllable, useControlRef } from './shared.js';
 
 /** What an application may add to a row: classes, styles, a title, a language, `data-*` and `aria-*`. Handlers are not passed
  * on, because a row is no control; they belong to a button or a link inside it. */
@@ -139,12 +139,15 @@ export interface TableFrameProps<Row> extends Omit<ComponentPropsWithRef<'table'
   'data-size'?: string;
 }
 
-/** The edges that hide something, and whether the area is a tab stop. Nothing before the first measurement: the area then has
- * its tab stop, its role and its name, so that a table without script stays usable. */
-function useTableArea(element: RefObject<HTMLElement | null>): TableArea | undefined {
+/** The scrolling area. It alone is drawn again when another side hides something. Before the first measurement it has its tab
+ * stop, its role and its name, so that a table without script stays usable. */
+function ScrollArea({ name, maxHeight, style, ref, ...props }: ComponentPropsWithRef<'div'> & { name: string | undefined; maxHeight: string | undefined }) {
+  const [element, attach] = useControlRef<HTMLDivElement>(ref);
   const [area, setArea] = useState<TableArea>();
   useEffect(() => { if (!element.current) return; const observer = observeTableArea(element.current, setArea); return () => observer.destroy(); }, [element]);
-  return area;
+  useEffect(() => { if (maxHeight) cssValue('--hw-table-max-block-size', maxHeight).ref(element.current); }, [element, maxHeight]);
+  const scrolls = area?.scrolls !== false, region = scrolls && name !== undefined;
+  return <div tabIndex={scrolls ? 0 : undefined} role={region ? 'region' : undefined} aria-labelledby={region ? name : undefined} data-overflow={area?.overflow} data-max-height={maxHeight ? 'true' : undefined} {...props} ref={attach} style={{ '--hw-table-max-block-size': maxHeight || undefined, ...style } as CSSProperties} />;
 }
 
 /** The box or the radio of a row, or the box for all of them. One that says why it is not available stays a tab stop. */
@@ -163,8 +166,6 @@ export function TableFrame<Row>({
 }: TableFrameProps<Row>) {
   const id = useId();
   const [table, assignTable] = useControlRef<HTMLTableElement>(ref);
-  const [wrapper, assignWrapper] = useControlRef<HTMLDivElement>(wrapperProps?.ref);
-  const area = useTableArea(wrapper);
   const [closed, setClosed] = useControllable(collapsedGroups, defaultCollapsedGroups ?? [], onCollapsedGroupsChange);
   useEffect(() => { if (!clickableRows || !table.current) return; const links = bindRowLinks(table.current); return () => links.destroy(); }, [clickableRows, table]);
   const look = variant ?? props['data-variant'];
@@ -197,7 +198,7 @@ export function TableFrame<Row>({
     const label = sort && column.sortable
       ? <Button variant="ghost" data-hw-sort={column.key} aria-label={sort.name(column, getNextSortDirection(column, sort.key, sort.direction))} onClick={() => sort.change(column)}>{shown}<Icon name={getSortIcon(active ? sort.direction : undefined)} size="sm" /></Button>
       : actions ? <span className="hw-table-heading-label">{shown}</span> : shown;
-    return <th key={column.key} id={headId(position)} scope="col" role={role('columnheader')} aria-sort={sort && column.sortable ? active ? sort.direction : 'none' : undefined} style={column.minWidth ? { minInlineSize: column.minWidth } : undefined} {...head}>
+    return <th key={column.key} id={headId(position)} scope="col" role={role('columnheader')} aria-sort={sort && column.sortable ? active ? sort.direction : 'none' : undefined} {...(column.minWidth ? cssValue('--hw-table-column-min-size', column.minWidth) : undefined)} {...head}>
       {actions ? <div className="hw-table-heading">{label}<span className="hw-table-heading-actions">{column.headerActions}</span></div> : label}
     </th>;
   };
@@ -234,19 +235,20 @@ export function TableFrame<Row>({
     </tbody>;
   };
   const totals = parts?.some(({ column }) => column.footer !== undefined) && rows.length > 0;
+  const minSize = layout === 'fixed' && columns ? getTableMinSize(columns, controls) : undefined;
+  useEffect(() => { if (minSize) cssValue('--hw-table-min-size', minSize).ref(table.current); }, [minSize, table]);
 
-  return <div tabIndex={area?.scrolls === false ? undefined : 0} role={named && area?.scrolls !== false ? 'region' : undefined} aria-labelledby={named && area?.scrolls !== false ? id : undefined}
-    data-overflow={area?.overflow} data-responsive={stack ? 'stack' : undefined} data-stack-at={stack ? stackAt : undefined} data-container={container ? undefined : 'false'}
-    {...wrapperProps} ref={assignWrapper} className={cx('hw-table-wrap', wrapperProps?.className)} style={maxHeight ? { '--hw-table-max-block-size': maxHeight, ...wrapperProps?.style } as CSSProperties : wrapperProps?.style}>
+  return <ScrollArea name={named ? id : undefined} maxHeight={maxHeight} data-responsive={stack ? 'stack' : undefined} data-stack-at={stack ? stackAt : undefined} data-container={container ? undefined : 'false'}
+    {...wrapperProps} className={cx('hw-table-wrap', wrapperProps?.className)}>
     <table aria-labelledby={named && described ? id : undefined} {...props} ref={assignTable} role={role('table') ?? props.role} aria-describedby={descriptionIds(props['aria-describedby'], named && described ? `${id}-description` : undefined)} aria-busy={loading ? true : props['aria-busy']}
       data-variant={look} data-size={size ?? props['data-size']} data-dividers={dividers} data-layout={layout === 'fixed' ? 'fixed' : undefined} data-sticky-header={stickyHeader ? 'true' : undefined} data-sticky-footer={stickyFooter ? 'true' : undefined}
-      data-loading={loading ? 'true' : undefined} data-clickable-rows={clickableRows ? 'true' : undefined} className={cx('hw-table', className)} style={layout === 'fixed' && columns ? { minInlineSize: getTableMinSize(columns, controls), ...style } : style}>
+      data-loading={loading ? 'true' : undefined} data-clickable-rows={clickableRows ? 'true' : undefined} className={cx('hw-table', className)} style={{ '--hw-table-min-size': minSize, ...style } as CSSProperties}>
       {named && <caption id={described ? undefined : id} className={captionHidden ? 'hw-sr-only' : undefined}>
         {described ? <><span className="hw-table-caption-title" id={id}>{caption}</span><span className="hw-table-description" id={`${id}-description`}>{description}</span></> : caption}
         {sort?.hint && columns?.some(column => column.sortable) && <span className="hw-sr-only"> {sort.hint}</span>}
       </caption>}
       {!parts ? children : <>
-        {parts.some(({ column }) => column.width) && <colgroup>{details && <col className="hw-table-control" />}{selection && <col className="hw-table-control" />}{parts.map(({ column }) => <col key={column.key} style={column.width ? { inlineSize: column.width } : undefined} />)}</colgroup>}
+        {parts.some(({ column }) => column.width) && <colgroup>{details && <col className="hw-table-control" />}{selection && <col className="hw-table-control" />}{parts.map(({ column }) => <col key={column.key} {...(column.width ? cssValue('--hw-table-column-size', column.width) : undefined)} />)}</colgroup>}
         <thead role={role('rowgroup')}><tr role={role('row')}>
           {details && <th className="hw-table-expand" scope="col" role={role('columnheader')} data-sticky={held}>{details.allLabel
             ? <Button className="hw-icon-button" variant="ghost" size="sm" aria-label={details.allLabel} aria-expanded={details.all} onClick={details.toggleAll}><Icon name="arrow-down-01" /></Button>
@@ -271,5 +273,5 @@ export function TableFrame<Row>({
         </tr></tfoot>}
       </>}
     </table>
-  </div>;
+  </ScrollArea>;
 }

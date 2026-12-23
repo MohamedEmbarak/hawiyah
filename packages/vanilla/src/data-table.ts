@@ -143,7 +143,7 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
     const next = sortDirection = direction ?? getNextSortDirection({ key, sortStart: button.dataset.hwSortStart === 'descending' ? 'descending' : 'ascending' }, sortKey, sortDirection); sortKey = key;
     showSort(); arrange(); report.ask({ sortKey, sortDirection: next }, shown);
     const both = { sortKey, sortDirection: next };
-    emit(root, { sortKey, sortDirection: next, sort: both });
+    emit<'DataTable'>(root, { sortKey, sortDirection: next, sort: both });
     if (previousKey !== key) options.onSortKeyChange?.(key);
     if (previousDirection !== next) options.onSortDirectionChange?.(next);
     options.onSort?.(both);
@@ -193,7 +193,7 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
     if (scope.destroyed || !mode) return;
     const next = mode === 'single' ? keys.slice(0, 1) : [...new Set(keys)], changed = !sameValue(selected, next);
     selected = next; showSelection();
-    if (changed) { emit(root, { selectedKeys: [...next] }); options.onSelectedKeysChange?.([...next]); }
+    if (changed) { emit<'DataTable'>(root, { selectedKeys: [...next] }); options.onSelectedKeysChange?.([...next]); }
   };
   if (mode) {
     for (const region of actions) remember(scope, region, ['hidden']);
@@ -236,12 +236,12 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
   const expand = (keys: readonly string[]) => {
     if (scope.destroyed) return;
     const next = [...new Set(keys)], changed = !sameValue(expanded, next); expanded = next; showFolds();
-    if (changed) { emit(root, { expandedKeys: [...next] }); options.onExpandedKeysChange?.([...next]); }
+    if (changed) { emit<'DataTable'>(root, { expandedKeys: [...next] }); options.onExpandedKeysChange?.([...next]); }
   };
   const collapse = (groups: readonly string[]) => {
     if (scope.destroyed) return;
     const next = [...new Set(groups)], changed = !sameValue(collapsed, next); collapsed = next; showFolds();
-    if (changed) { emit(root, { collapsedGroups: [...next] }); options.onCollapsedGroupsChange?.([...next]); }
+    if (changed) { emit<'DataTable'>(root, { collapsedGroups: [...next] }); options.onCollapsedGroupsChange?.([...next]); }
   };
   for (const button of [expandAll, ...rows().map(expanderOf), ...bodies().map(toggleOf)]) if (button) { buttonType(scope, button); remember(scope, button, ['aria-expanded', 'aria-controls']); }
   scope.listen(table, 'click', event => {

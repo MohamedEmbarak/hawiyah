@@ -8,7 +8,7 @@ import type { SortDirection, SortValue, TableArea, TableAreaObserver, TableColum
 import type { RowLinks } from '@hawiyah/core';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
-import { hasContent, joinIds, ownText, useValue } from './shared.js';
+import { cssValue, hasContent, joinIds, ownText, useValue } from './shared.js';
 
 export type TableRow = Record<string, unknown>;
 /** What an application may add to a row: `class`, `style`, `title`, `lang`, `dir`, `data-*` and `aria-*`. Handlers are not passed
@@ -130,8 +130,6 @@ interface TableFrameProps {
   getRowGroup?: (row: TableRow) => string; collapsibleGroups: boolean; collapsedGroups?: readonly string[]; defaultCollapsedGroups: readonly string[]; missingMessage?: string; loading: boolean; skeletonRows: number;
 }
 type Child = VNodeChild | false;
-/** A style or a class only with a value: the server would write an empty attribute for one without. */
-const styled = (style: Record<string, string | undefined> | undefined | false) => style ? { style } : {};
 /** The children that are there: Vue would write a comment for each of the others. */
 const filled = (children: readonly Child[]) => children.filter(child => child !== false && child !== null && child !== undefined);
 
@@ -191,7 +189,7 @@ export function useTableFrame(component: 'Table' | 'DataTable', props: TableFram
       const label = sort && column.sortable
         ? h(Button, { variant: 'ghost', 'data-hw-sort': column.key, 'aria-label': sort.name(column, getNextSortDirection(column, sort.key, sort.direction)), onClick: () => sort.change(column) }, () => [shown, h(Icon, { name: getSortIcon(active ? sort.direction : undefined), size: 'sm' })])
         : hasContent(actions) ? h('span', { class: 'hw-table-heading-label' }, [shown]) : shown;
-      return h('th', { key: column.key, id: headId(position), scope: 'col', role: role('columnheader'), 'aria-sort': sort && column.sortable ? active ? sort.direction : 'none' : undefined, ...styled(column.minWidth ? { minInlineSize: column.minWidth } : undefined), ...head },
+      return h('th', { key: column.key, id: headId(position), scope: 'col', role: role('columnheader'), 'aria-sort': sort && column.sortable ? active ? sort.direction : 'none' : undefined, ...(column.minWidth ? cssValue('--hw-table-column-min-size', column.minWidth) : {}), ...head },
         hasContent(actions) ? h('div', { class: 'hw-table-heading' }, [label, h('span', { class: 'hw-table-heading-actions' }, actions)]) : [label]);
     };
     const cell = ({ column, cell: attributes }: TableColumnParts<SortableColumn>, position: number, row: TableRow, index: number) => {
@@ -234,7 +232,7 @@ export function useTableFrame(component: 'Table' | 'DataTable', props: TableFram
     const empty = slots.empty?.();
 
     const contents = !parts ? slots.default?.() ?? [] : [
-      parts.some(({ column }) => column.width) && h('colgroup', {}, filled([details && h('col', { class: 'hw-table-control' }), selection && h('col', { class: 'hw-table-control' }), ...parts.map(({ column }) => h('col', { key: column.key, ...styled(column.width ? { inlineSize: column.width } : undefined) }))])),
+      parts.some(({ column }) => column.width) && h('colgroup', {}, filled([details && h('col', { class: 'hw-table-control' }), selection && h('col', { class: 'hw-table-control' }), ...parts.map(({ column }) => h('col', { key: column.key, ...(column.width ? cssValue('--hw-table-column-size', column.width) : {}) }))])),
       h('thead', { role: role('rowgroup') }, [h('tr', { role: role('row') }, filled([
         details && h('th', { class: 'hw-table-expand', scope: 'col', role: role('columnheader'), 'data-sticky': held }, [details.allLabel
           ? h(Button, { class: 'hw-icon-button', variant: 'ghost', size: 'sm', 'aria-label': details.allLabel, 'aria-expanded': details.all, onClick: details.toggleAll }, () => h(Icon, { name: 'arrow-down-01' }))
@@ -253,12 +251,12 @@ export function useTableFrame(component: 'Table' | 'DataTable', props: TableFram
       })]))]),
     ];
 
-    const scrolls = area.value?.scrolls !== false;
+    const scrolls = area.value?.scrolls !== false, minSize = props.layout === 'fixed' && columns && getTableMinSize(columns, controls);
     return h('div', mergeProps({
       class: 'hw-table-wrap', tabindex: scrolls ? 0 : undefined, role: scrolls && named ? 'region' : undefined, 'aria-labelledby': scrolls && named ? id : undefined,
       'data-overflow': area.value?.overflow, 'data-responsive': stack ? 'stack' : undefined, 'data-stack-at': stack ? props.stackAt : undefined, 'data-container': props.container ? undefined : 'false',
-      ...styled(props.maxHeight ? { '--hw-table-max-block-size': props.maxHeight } : undefined),
-    }, props.wrapperProps ?? {}, { ref: wrapper }), [h('table', mergeProps({ 'aria-labelledby': named && described ? id : undefined, ...styled(props.layout === 'fixed' && columns ? { minInlineSize: getTableMinSize(columns, controls) } : undefined) }, attrs, {
+      ...(props.maxHeight ? { 'data-max-height': 'true', ...cssValue('--hw-table-max-block-size', props.maxHeight) } : {}),
+    }, props.wrapperProps ?? {}, { ref: wrapper }), [h('table', mergeProps({ 'aria-labelledby': named && described ? id : undefined, ...(minSize ? cssValue('--hw-table-min-size', minSize) : {}) }, attrs, {
       ref: table, class: 'hw-table', role: role('table') ?? attrs.role, 'aria-describedby': joinIds(attrs['aria-describedby'], named && described && `${id}-description`), 'aria-busy': props.loading ? true : attrs['aria-busy'],
       'data-variant': look, 'data-size': props.size ?? attrs['data-size'], 'data-dividers': props.dividers, 'data-layout': props.layout === 'fixed' ? 'fixed' : undefined, 'data-sticky-header': props.stickyHeader ? 'true' : undefined, 'data-sticky-footer': props.stickyFooter ? 'true' : undefined,
       'data-loading': props.loading ? 'true' : undefined, 'data-clickable-rows': props.clickableRows ? 'true' : undefined,

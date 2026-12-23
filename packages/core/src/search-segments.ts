@@ -1,8 +1,9 @@
 import { foldCharacters, normalizeSearch } from './search.js';
 
-// One letter as the reader sees it: a character with everything that hangs on it (marks, tatweel, joiners), a flag, or
-// people joined to one emoji. Intl.Segmenter is missing in Firefox 120 and does not count tatweel to its letter.
-const letters = /(?:\p{RI}{2}|\p{ExtPict}(?:[\p{M}\p{EMod}]*\u200D\p{ExtPict})*|[^])[\p{M}\p{EMod}\u0640\u06D6-\u06ED\u200C\u200D\u1160-\u11FF\uD7B0-\uD7FB\uFF9E\uFF9F\u{E0020}-\u{E007F}]*/gu;
+// One letter as the reader sees it: a character with its marks, its skin tone or the rest of a Korean syllable, a flag, or
+// people joined to one emoji. Signs that the folding takes away are added below, so they need no place here. Intl.Segmenter
+// is missing in Firefox 120.
+const letters = /(?:\p{RI}{2}|\p{ExtPict}(?:[\p{M}\p{EMod}]*\u200D\p{ExtPict})*|[^])[\p{M}\p{EMod}\u1160-\u11FF\uD7B0-\uD7FB]*/gu;
 
 /** A place in a text: UTF-16 offsets, the end not included. */
 interface Place { start: number; end: number }
