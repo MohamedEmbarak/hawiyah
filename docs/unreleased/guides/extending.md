@@ -210,6 +210,8 @@ Three rules keep such a selector inside what the packages document.
 - A state attribute that the list names, such as `aria-current` on the link of the current section, is there to be selected. The component writes it from its props, and the application writes only the attributes that the list marks as its own.
 - A class of the application goes on the component itself, and in Angular on its host element. No component takes classes or styles for its inner parts, so a rule starts at the class of the application and reaches the part by its listed class, `hw-content-nav` above.
 
+The list also holds one helper, `hw-sr-only`. On any element it hides the text from the eye and leaves it to screen readers, so such a text needs no component.
+
 ## What the packages do not support
 
 The following changes break on a release of the packages or leave the application without the behaviour that the packages provide. None of them is needed to reach a documented result.
