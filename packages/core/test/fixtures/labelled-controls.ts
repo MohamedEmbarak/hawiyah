@@ -12,6 +12,10 @@ export interface LabelledControl {
   group?: true;
   /** The label stands inside the control's own `label.hw-choice`, beside the box. */
   choice?: true;
+  /** It has a density and a look: `size` and `variant`. */
+  look?: true;
+  /** It cannot be read-only yet. */
+  readOnly?: false;
 }
 
 const options = [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }];
@@ -21,20 +25,20 @@ const dateTexts = {
 };
 
 export const labelledControls: readonly LabelledControl[] = [
-  { name: 'TextField', tag: 'hw-text-field' },
-  { name: 'Textarea', tag: 'hw-textarea' },
-  { name: 'Select', tag: 'hw-select', props: { options } },
+  { name: 'TextField', tag: 'hw-text-field', look: true },
+  { name: 'Textarea', tag: 'hw-textarea', look: true },
+  { name: 'Select', tag: 'hw-select', props: { options }, look: true, readOnly: false },
   { name: 'Checkbox', tag: 'hw-checkbox', choice: true },
   { name: 'Switch', tag: 'hw-switch', choice: true },
   { name: 'Radio', props: { name: 'choice', value: 'a' }, choice: true },
-  { name: 'FileUpload', tag: 'hw-file-upload' },
-  { name: 'PasswordField', tag: 'hw-password-field', props: { showLabel: 'Show password', hideLabel: 'Hide password' } },
-  { name: 'SearchField', tag: 'hw-search-field', props: { clearLabel: 'Clear search', suggestions: ['Alpha', 'Beta'], getResultsMessage: '{count} results' } },
-  { name: 'NumberField', tag: 'hw-number-field', props: { incrementLabel: 'One more', decrementLabel: 'One fewer' } },
+  { name: 'FileUpload', tag: 'hw-file-upload', readOnly: false },
+  { name: 'PasswordField', tag: 'hw-password-field', props: { showLabel: 'Show password', hideLabel: 'Hide password' }, look: true },
+  { name: 'SearchField', tag: 'hw-search-field', props: { clearLabel: 'Clear search', suggestions: ['Alpha', 'Beta'], getResultsMessage: '{count} results' }, look: true },
+  { name: 'NumberField', tag: 'hw-number-field', props: { incrementLabel: 'One more', decrementLabel: 'One fewer' }, look: true },
   { name: 'PinInput', tag: 'hw-pin-input' },
-  { name: 'IdentifierField', tag: 'hw-identifier-field', props: { format: 'iban', invalidMessage: 'Enter a valid IBAN.' } },
-  { name: 'Combobox', tag: 'hw-combobox', props: { options, emptyMessage: 'No options', requiredMessage: 'Choose an option.', getResultsMessage: '{count} results' } },
-  { name: 'DatePicker', tag: 'hw-date-picker', props: dateTexts },
+  { name: 'IdentifierField', tag: 'hw-identifier-field', props: { format: 'iban', invalidMessage: 'Enter a valid IBAN.' }, look: true },
+  { name: 'Combobox', tag: 'hw-combobox', props: { options, emptyMessage: 'No options', requiredMessage: 'Choose an option.', getResultsMessage: '{count} results' }, look: true },
+  { name: 'DatePicker', tag: 'hw-date-picker', props: dateTexts, look: true },
   { name: 'TagInput', tag: 'hw-tag-input', props: { getRemoveLabel: 'Remove {label}', requiredMessage: 'Add a tag.' } },
   { name: 'Slider', tag: 'hw-slider' },
   { name: 'FileDropzone', tag: 'hw-file-dropzone', props: { dropLabel: 'Drop files here' } },
@@ -44,5 +48,5 @@ export const labelledControls: readonly LabelledControl[] = [
   { name: 'ToggleGroup', tag: 'hw-toggle-group', props: { options, requiredMessage: 'Choose an option.' }, group: true },
   { name: 'RangeSlider', tag: 'hw-range-slider', props: { lowerLabel: 'From', upperLabel: 'To' }, group: true },
   { name: 'Rating', tag: 'hw-rating', props: { getRatingLabel: '{value} of {max}' }, group: true },
-  { name: 'DateFields', tag: 'hw-date-fields', props: { dayLabel: 'Day', monthLabel: 'Month', yearLabel: 'Year', requiredMessage: 'Enter the date.', incompleteMessage: 'Complete the date.', invalidMessage: 'Enter a valid date.' }, group: true },
+  { name: 'DateFields', tag: 'hw-date-fields', props: { dayLabel: 'Day', monthLabel: 'Month', yearLabel: 'Year', requiredMessage: 'Enter the date.', incompleteMessage: 'Complete the date.', invalidMessage: 'Enter a valid date.' }, group: true, look: true },
 ];
