@@ -260,7 +260,7 @@ for (const name of ['createCopyFeedback','isLinkNavigationHandled','getNavigatio
   'prepareFilterClearFocus','resolveIdentifierFormat','setCheckboxGroupValidity','getErrorTarget','getErrorSummaryEntries']) {
   assert.equal(typeof internal[name],'function','core/internal missing '+name); assert.ok(!(name in core),name+' must not be a public name of core');
 }
-for (const name of ['HwTooltipTriggerDirective','HwLinkDirective']) assert.equal(typeof angular[name],'function','Angular missing '+name);
+for (const name of ['HwTooltipTriggerDirective','HwLinkComponent']) assert.equal(typeof angular[name],'function','Angular missing '+name);
 assert.ok(angular.HW_FIELD, 'Angular missing HW_FIELD');
 assert.deepEqual(internal.copyFeedbackIcons,{idle:'copy-01',copied:'tick-02',failed:'alert-02'});
 assert.deepEqual(Object.keys(internal.confirmationIcons),['success','info','warning']);

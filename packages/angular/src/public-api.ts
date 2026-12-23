@@ -63,7 +63,7 @@ export { HwDataTableComponent } from './data-table';
 export { HwDescriptionListComponent } from './description-list';
 export { HwFeedbackComponent } from './feedback';
 export { HwIconButtonComponent } from './icon-button';
-export { HwLinkDirective } from './link';
+export { HwLinkComponent } from './link';
 export { HwMeterComponent } from './meter';
 export { HwNotificationListComponent } from './notification-list';
 export { HwPortalFooterComponent } from './portal-footer';

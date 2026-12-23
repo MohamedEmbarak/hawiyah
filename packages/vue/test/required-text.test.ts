@@ -175,7 +175,7 @@ it('renders listener-switched actions only while the listener is bound', async (
 it('names the layout and drawer inputs in their warnings', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   mount({ render: () => h('div', [
-    h(loose(PortalLayout), { skipLabel: 'Skip', menuLabel: 'Menu', navigationLabel: 'Main', secondaryNavigation: [{ label: 'A', href: '/a' }], breadcrumbs: [{ label: 'Home', href: '/' }], footerProps: { links: [{ label: 'Terms', href: '/terms' }] } }),
+    h(loose(PortalLayout), { skipLabel: 'Skip', menuLabel: 'Menu', navigationLabel: 'Main', secondaryNavigation: [{ label: 'A', href: '/a' }], breadcrumbs: [{ label: 'Home', href: '/' }], footerProps: { links: [{ label: 'Terms', href: '/terms', external: true }] } }),
     h(loose(Drawer), { title: 'Filters', defaultOpen: true }, () => 'Body'),
   ]) });
   await nextTick();

@@ -161,7 +161,7 @@ describe('Angular button and link directives', () => {
   });
 
   it('[LINK-04][actions-7] an application aria-current, rel, target, role and tabindex survive while current, external and disabled are false', () => {
-    const { root, update } = page(`<a hwLink id="step" href="/step" aria-current="step" rel="author" target="help" role="tab" tabindex="0" [current]="current" [external]="external" [disabled]="disabled">Step</a><a hwLink id="bound" href="/step" [attr.aria-current]="own" [current]="current">Bound</a>`, { current: false, external: false, disabled: false, own: 'location' });
+    const { root, update } = page(`<a hwLink id="step" href="/step" aria-current="step" rel="author" target="help" role="tab" tabindex="0" [current]="current" [external]="external" externalLabel="opens in a new tab" [disabled]="disabled">Step</a><a hwLink id="bound" href="/step" [attr.aria-current]="own" [current]="current">Bound</a>`, { current: false, external: false, disabled: false, own: 'location' });
     const link = root.querySelector('#step')!, bound = root.querySelector('#bound')!;
     const authored = { 'aria-current': 'step', rel: 'author', target: 'help', role: 'tab', tabindex: '0' };
     const read = () => Object.fromEntries(Object.keys(authored).map(name => [name, link.getAttribute(name)]));

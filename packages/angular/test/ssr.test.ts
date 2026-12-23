@@ -386,7 +386,7 @@ describe('Angular server rendering', () => {
     expect(actions).toContain('<button aria-busy="true" class="hw-button" data-size="md" data-variant="primary" disabled="" hwbutton="" loading="" type="submit">Send</button>');
     expect(actions).toContain('<a aria-busy="true" class="hw-button" data-size="md" data-variant="link" href="https://example.org/" hwbutton="" loading="" variant="link">Open</a>');
     expect(actions).toContain('<button aria-busy="false" class="hw-button" data-size="md" data-variant="primary" disabled="" hwbutton="" type="button">Archive</button>');
-    expect(actions).toContain('<a class="hw-link" data-variant="standalone" external="" href="https://example.org/" hwlink="" rel="author noopener noreferrer" target="_blank" variant="standalone">External</a>');
+    expect(actions).toContain('<a class="hw-link" data-variant="standalone" external="" externallabel="opens in a new tab" href="https://example.org/" hwlink="" rel="author noopener noreferrer" target="_blank" variant="standalone">External<span class="hw-sr-only"> opens in a new tab</span></a>');
     expect(actions).toContain('<a aria-current="page" class="hw-link" current="" href="https://example.org/here" hwlink="">Here</a>');
     expect(actions).toContain('<a aria-disabled="true" class="hw-link" disabled="" hwlink="" role="link" tabindex="-1">Unavailable</a>'); expect(actions).not.toContain('<hw-link');
   });

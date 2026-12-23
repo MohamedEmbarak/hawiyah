@@ -151,8 +151,9 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
   ],
   'password-field': [input('showLabel', text, always), input('hideLabel', text, always)],
   'portal-header': [input('skipLabel', text, when('mainId is set', 'يُضبط mainId')), ...portalHeader],
+  link: [input('externalLabel', text, when('external is set (vanilla: authored as hidden text at the end of the link)', 'تُضبط external (في Vanilla: نص مخفي يكتبه التطبيق في نهاية الرابط)'))],
   'portal-footer': [
-    input('externalLabel', text, ['Required for links that open in a new window', 'مطلوب دائمًا للروابط التي تفتح في نافذة جديدة']),
+    input('externalLabel', text, when('a link is marked external', 'يكون أحد الروابط external')),
     input('navigationLabel', text, when('links are given', 'تُمرَّر روابط')),
     input('legalLinksLabel', text, when('legal links are given', 'تُمرَّر روابط قانونية')),
     input('supportLabel', text, when('support content is given', 'يُمرَّر محتوى الدعم')),

@@ -177,14 +177,14 @@ function recipes(id: ComponentId, locale: Locale, preview: (id: ComponentId) => 
     return {title:t(`Link · ${variant}`,`رابط · ${variant}`),markup:`<a class="hw-link" ${disabled?'role="link" aria-disabled="true" tabindex="-1"':`href="#guide" data-variant="${variant}"`}>${label}${variant==='standalone'?'<span class="hw-icon" data-icon="arrow-right-01" data-directional="true" aria-hidden="true"></span>':''}</a>`,
       react:`import { Link } from '@hawiyah/react';\n\n<Link href="#guide" ${disabled?'disabled':`variant="${variant}"`}>${label}</Link>`,
       vue:`<!-- import { Link } from '@hawiyah/vue' -->\n<Link href="#guide" ${disabled?'disabled':`variant="${variant}"`}>${label}</Link>`,
-      angular:`<!-- import { HwLinkDirective } from '@hawiyah/angular'; add to imports -->\n<a hwLink href="#guide" ${disabled?'[disabled]="true"':`variant="${variant}"`}>${label}</a>`,
+      angular:`<!-- import { HwLinkComponent } from '@hawiyah/angular'; add to imports -->\n<a hwLink href="#guide" ${disabled?'[disabled]="true"':`variant="${variant}"`}>${label}</a>`,
     };
   }).concat([{
     title: t('External destination', 'وجهة خارجية'),
-    markup: `<a class="hw-link" href="https://example.test/reference" target="_blank" rel="noopener noreferrer">${t('External reference','مرجع خارجي')}<span class="hw-sr-only"> · ${t('opens in a new window','يفتح في نافذة جديدة')}</span></a>`,
-    react: `import { Link } from '@hawiyah/react';\n<Link href="https://example.test/reference" external>${t('External reference','مرجع خارجي')}<span className="hw-sr-only"> · ${t('opens in a new window','يفتح في نافذة جديدة')}</span></Link>`,
-    vue: `<!-- import { Link } from '@hawiyah/vue' -->\n<Link href="https://example.test/reference" external>${t('External reference','مرجع خارجي')}<span class="hw-sr-only"> · ${t('opens in a new window','يفتح في نافذة جديدة')}</span></Link>`,
-    angular: `<!-- imports: [HwLinkDirective] -->\n<a hwLink href="https://example.test/reference" external>${t('External reference','مرجع خارجي')}<span class="hw-sr-only"> · ${t('opens in a new window','يفتح في نافذة جديدة')}</span></a>`,
+    markup: `<a class="hw-link" href="https://example.test/reference" target="_blank" rel="noopener noreferrer">${t('External reference','مرجع خارجي')}<span class="hw-sr-only"> ${t('opens in a new window','يفتح في نافذة جديدة')}</span></a>`,
+    react: `import { Link } from '@hawiyah/react';\n<Link href="https://example.test/reference" external externalLabel="${t('opens in a new window','يفتح في نافذة جديدة')}">${t('External reference','مرجع خارجي')}</Link>`,
+    vue: `<!-- import { Link } from '@hawiyah/vue' -->\n<Link href="https://example.test/reference" external external-label="${t('opens in a new window','يفتح في نافذة جديدة')}">${t('External reference','مرجع خارجي')}</Link>`,
+    angular: `<!-- imports: [HwLinkComponent] -->\n<a hwLink href="https://example.test/reference" external externalLabel="${t('opens in a new window','يفتح في نافذة جديدة')}">${t('External reference','مرجع خارجي')}</a>`,
   }]);
   if (id === 'site-verification') {
     return [false,true].map(open=>({title:open?t('Expanded verification','تفاصيل التحقق'):t('Collapsed verification','شريط التحقق المطوي'),markup:siteVerificationMarkup(locale,open),

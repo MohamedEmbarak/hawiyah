@@ -1,19 +1,24 @@
-import { booleanAttribute, Directive, ElementRef, HostAttributeToken, Input, Renderer2, inject } from '@angular/core';
+import { booleanAttribute, Component, ElementRef, HostAttributeToken, Input, Renderer2, inject } from '@angular/core';
 import type { AfterViewChecked, DoCheck, OnDestroy } from '@angular/core';
 import { injectHostAttribute } from './host-attributes';
+import { hiddenWordsTemplate } from './link-content';
 import { injectIsBrowser } from './platform';
+import { HwTexts } from './text';
 
 /** The link is the application's own anchor: href, routerLink, ARIA and every native attribute stay on the real element.
- * aria-current, target, rel, role, aria-disabled and tabindex are written only while the directive has a value for them;
+ * aria-current, target, rel, role, aria-disabled and tabindex are written only while the component has a value for them;
  * what the application wrote comes back otherwise. A disabled link has no href, is not focusable and cancels its activation. */
-@Directive({selector: 'a[hwLink]', standalone: true, host: {class: 'hw-link', '[attr.data-variant]': 'variant'}})
-export class HwLinkDirective implements DoCheck, AfterViewChecked, OnDestroy {
+@Component({selector: 'a[hwLink]', standalone: true, host: {class: 'hw-link', '[attr.data-variant]': 'variant'}, template: `<ng-content />${hiddenWordsTemplate("external && texts.need('externalLabel', externalLabel, 'external is set')")}`})
+export class HwLinkComponent implements DoCheck, AfterViewChecked, OnDestroy {
   @Input() variant?: 'default' | 'neutral' | 'standalone';
   /** Writes aria-current="page". */
   @Input({transform: booleanAttribute}) current = false;
   @Input({transform: booleanAttribute}) disabled = false;
   /** Writes target="_blank" and adds noopener noreferrer to the rel the anchor was written with. */
   @Input({transform: booleanAttribute}) external = false;
+  /** Words for a screen reader after the text of an external link, such as "opens in a new tab". Needed with `external`. */
+  @Input() externalLabel?: string;
+  protected readonly texts = new HwTexts('hwLink');
   private readonly host = inject<ElementRef<HTMLAnchorElement>>(ElementRef).nativeElement;
   private readonly renderer = inject(Renderer2);
   private readonly authoredRel = inject(new HostAttributeToken('rel'), {optional: true});

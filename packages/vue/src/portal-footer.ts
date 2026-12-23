@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, ref } from "vue";
 import type { PropType } from "vue";
 import type { HeadingLevel } from "@hawiyah/core";
-import { Icon } from "./icon.js";
+import { externalAttributes, hiddenWords } from "./link-content.js";
 import { headingTag, needText, optionalText, useBrandName } from "./shared.js";
 import type { PortalNavLink } from "./portal-header.js";
 
@@ -17,6 +17,7 @@ export const PortalFooter = defineComponent({
     navigationLabel: String,
     legalLinksLabel: String,
     supportLabel: String,
+    /** Words for a screen reader after the text of the links marked `external`. Needed with one of them. */
     externalLabel: String,
     /** Level of the headings of the link lists and of the support section, 1 to 6. */
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
@@ -24,7 +25,8 @@ export const PortalFooter = defineComponent({
   setup(props, { attrs, slots }) {
     const brand = ref<HTMLElement>();
     useBrandName("PortalFooter", () => brand.value);
-    const linkList = (items: readonly PortalFooterLink[]) => h('ul', {class:'hw-portal-footer-links'}, items.map((link,index) => { const external = link.external ? needText('PortalFooter','externalLabel',props.externalLabel) : undefined; return h('li', {key:index}, h('a', {href:link.href,target:link.external?'_blank':undefined,rel:link.external?'noopener noreferrer':undefined}, [link.label,link.external && h(Icon,{class:'hw-portal-footer-external',name:'link-square-02',size:'sm'}),external && h('span',{class:'hw-sr-only'},' '+external)])); }));
+    const words = () => hiddenWords(needText('PortalFooter','externalLabel',props.externalLabel,'a link is external'));
+    const linkList = (items: readonly PortalFooterLink[]) => h('ul', {class:'hw-portal-footer-links'}, items.map((link,index) => h('li', {key:index}, h('a', {class:'hw-link',href:link.href,...externalAttributes(link.external)}, link.external ? [link.label,words()] : link.label))));
     return () => h('footer',mergeProps(attrs,{class:'hw-portal-footer'}),[
       h('div',{class:'hw-portal-footer-main'},[
         (optionalText(props.brand) || props.description || slots.brand) && h('div',{class:'hw-portal-footer-brand'},[(slots.brand || optionalText(props.brand)) && h('div',{ref:brand,class:'hw-portal-footer-brand-marks',role:optionalText(props.brandLabel)?'group':undefined,'aria-label':optionalText(props.brandLabel)},[slots.brand?.(),optionalText(props.brand) && h('strong',{},props.brand)]),props.description && h('p',{},props.description)]),

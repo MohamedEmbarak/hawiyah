@@ -26,8 +26,8 @@ link; a missing one warns under `PortalLayout` first); `skipLabel`, `menuLabel` 
 `externalLabel` can come from `HawiyahProvider` instead. `secondaryLabel` is required with `secondaryNavigation`, `breadcrumbLabel`
 with `breadcrumbs`, and `footerLabel` (passed to the footer as `navigationLabel`)
 with `footerProps.links`. `footerProps` carries the footer content and its texts
-under the `PortalFooter` names: the required `externalLabel`, and `legalLinksLabel`
-or `supportLabel` with `legalLinks` or `support`. `headerProps` accepts the
+under the `PortalFooter` names: `externalLabel` with a link marked `external`, and
+`legalLinksLabel` or `supportLabel` with `legalLinks` or `support`. `headerProps` accepts the
 remaining header API (`homeHref`, `links`, `navigationId`, `actions`,
 `notice`, `open` / `defaultOpen` / `onOpenChange`). Both take `headingLevel` (default 2)
 for the headings they print. Their types are exported as `PortalLayoutHeaderProps` and

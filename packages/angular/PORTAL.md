@@ -33,11 +33,11 @@ Inputs: `brand`, `brandLabel`, `headerProps`, `footerProps`,
 The layout has no default text, language or direction.
 
 - Required in every use: `skipLabel` (the layout always has a main target, so its
-  skip link is always rendered), `menuLabel`, `navigationLabel` and
-  `footerProps.externalLabel` (screen-reader text added to footer links marked `external`).
-  All but `navigationLabel` can come from `provideHawiyah` instead.
+  skip link is always rendered), `menuLabel` and `navigationLabel`. `skipLabel`,
+  `menuLabel` and `externalLabel` can come from `provideHawiyah` instead.
 - Required with the data that switches the part on: `secondaryLabel` with
-  `secondaryNavigation`, `breadcrumbLabel` with `breadcrumbs`, `footerLabel` with
+  `secondaryNavigation`, `breadcrumbLabel` with `breadcrumbs`, `footerProps.externalLabel`
+  (words for a screen reader) with a footer link marked `external`, `footerLabel` with
   `footerProps.links`.
 - A missing text renders nothing in its place and is reported once in
   development with the prefix `Hawiyah:`.
@@ -109,10 +109,10 @@ Standalone `HwPortalHeaderComponent` requires `menuLabel` and `navigationLabel`,
 takes the same `brand`, `brandLabel` and `homeHref`, and renders its skip link
 only when `mainId` names a target, which then needs `skipLabel`. It projects
 `[hwBrand]`, `[hwPortalNotice]` and, as its default content, the actions. Standalone
-`HwPortalFooterComponent` requires `externalLabel`; `navigationLabel`,
-`legalLinksLabel` and `supportLabel` are required with `links`, `legalLinks` and
-projected `[hwFooterSupport]` content, and its support section is shown only for
-that content; without it the section stays in the document with the `hidden`
+`HwPortalFooterComponent` requires `navigationLabel`, `legalLinksLabel` and
+`supportLabel` with `links`, `legalLinks` and projected `[hwFooterSupport]`
+content, and `externalLabel` with a link marked `external`. Its support section is
+shown only for projected support content; without it the section stays in the document with the `hidden`
 attribute, no heading and no name. `brandLabel` names projected `[hwFooterBrand]`
 artwork or the brand text: it is written as `aria-label` with `role="group"` on
 `.hw-portal-footer-brand-marks`, which holds the artwork followed by the `brand`

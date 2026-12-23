@@ -93,7 +93,7 @@ export function expandedSample(
     case "carousel":
       return carouselDemoMarkup(locale);
     case "link":
-      return `<div class="hw-stack"><a class="hw-link" href="#discover">${t("Explore services", "استكشف الخدمات")}</a><a class="hw-link" data-variant="neutral" href="#docs">${t("Read the guide", "اقرأ الدليل")}</a><a class="hw-link" data-variant="standalone" href="#details">${t("Service details", "تفاصيل الخدمة")} ${icon("arrow", 16)}</a><a class="hw-link" role="link" aria-disabled="true" tabindex="-1">${t("Unavailable destination", "وجهة غير متاحة")}</a><a class="hw-link" href="https://example.test/reference" target="_blank" rel="noopener noreferrer">${t("External reference", "مرجع خارجي")}<span class="hw-sr-only"> · ${t("opens in a new window", "يفتح في نافذة جديدة")}</span></a></div>`;
+      return `<div class="hw-stack"><a class="hw-link" href="#discover">${t("Explore services", "استكشف الخدمات")}</a><a class="hw-link" data-variant="neutral" href="#docs">${t("Read the guide", "اقرأ الدليل")}</a><a class="hw-link" data-variant="standalone" href="#details">${t("Service details", "تفاصيل الخدمة")} ${icon("arrow", 16)}</a><a class="hw-link" role="link" aria-disabled="true" tabindex="-1">${t("Unavailable destination", "وجهة غير متاحة")}</a><a class="hw-link" href="https://example.test/reference" target="_blank" rel="noopener noreferrer">${t("External reference", "مرجع خارجي")}<span class="hw-sr-only"> ${t("opens in a new window", "يفتح في نافذة جديدة")}</span></a></div>`;
     case "icon-button":
       return iconButtonMarkup(locale);
     case "button-group":

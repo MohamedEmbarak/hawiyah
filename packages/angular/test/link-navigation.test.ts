@@ -2,7 +2,7 @@ import './fixtures/texts';
 import '@angular/compiler';
 import { ChangeDetectionStrategy, Component, Directive } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { HwLinkDirective } from '@hawiyah/angular';
+import { HwLinkComponent } from '@hawiyah/angular';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { bindLinkNavigation, type LinkNavigation } from '@hawiyah/core';
@@ -78,7 +78,7 @@ describe('client-side routing with core bindLinkNavigation', () => {
     class StandInRouterLink { routerLink = ''; go(event: Event) { paths.push(this.routerLink); event.preventDefault(); } }
     Directive({ selector: 'a[routerLink]', standalone: true, inputs: ['routerLink'], host: { '[attr.href]': 'routerLink', '(click)': 'go($event)' } })(StandInRouterLink);
     class Host { disabled = false; }
-    Component({ standalone: true, changeDetection: ChangeDetectionStrategy.Default, imports: [HwLinkDirective, StandInRouterLink], template: `<a hwLink routerLink="/next" [disabled]="disabled" variant="standalone">Next</a>` })(Host);
+    Component({ standalone: true, changeDetection: ChangeDetectionStrategy.Default, imports: [HwLinkComponent, StandInRouterLink], template: `<a hwLink routerLink="/next" [disabled]="disabled" variant="standalone">Next</a>` })(Host);
     const fixture = TestBed.createComponent(Host); document.body.append(fixture.nativeElement); fixture.detectChanges();
     const link = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
     expect(link.className).toBe('hw-link'); expect(link.getAttribute('href')).toBe('/next'); expect(link.getAttribute('data-variant')).toBe('standalone');

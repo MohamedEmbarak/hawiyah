@@ -32,7 +32,7 @@ data and texts of `PortalFooter`: `links`, `groups`, `legalLinks`,
 `skipLabel`, `menuLabel` and `navigationLabel` always; `secondaryLabel` when
 `secondaryNavigation` is given; `breadcrumbLabel` when `breadcrumbs` are given;
 `footerLabel` (the footer's `navigationLabel`) when `footerProps.links` are given; and
-`footerProps.externalLabel` always, because footer links may be marked external.
+`footerProps.externalLabel` when a footer link is marked `external`.
 `mainId` uses Vue `useId` by default. Slots: `brand`, `notice`, `actions`, `support`,
 `partners`, `footer` and default (page content). `notice` and `actions` are forwarded
 to the header, `support`, `partners` and `footer` to the footer, and `brand` to both.

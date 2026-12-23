@@ -2,7 +2,7 @@
 // with an icon, at rest and busy; a button with an icon alone, pressed and busy; a label that wraps; a joined group;
 // a link that opens a new tab in a narrow column, and unavailable links.
 import { Component } from '@angular/core';
-import { HwButtonDirective, HwButtonGroupComponent, HwIconButtonComponent, HwLinkDirective } from '@hawiyah/angular';
+import { HwButtonDirective, HwButtonGroupComponent, HwIconButtonComponent, HwLinkComponent } from '@hawiyah/angular';
 import { Button, ButtonGroup, IconButton, Link } from '@hawiyah/react';
 import { Button as VueButton, ButtonGroup as VueButtonGroup, IconButton as VueIconButton, Link as VueLink } from '@hawiyah/vue';
 import { h as vh } from 'vue';
@@ -26,6 +26,7 @@ const texts = (t: FixtureContext['t']) => ({
   group: t('Period', 'الفترة'),
   periods: [t('This day', 'هذا اليوم'), t('This week', 'هذا الأسبوع'), t('This month', 'هذا الشهر')],
   guide: t('Open the public guide of the service', 'فتح الدليل العام للخدمة'),
+  newTab: t('(opens in a new tab)', '(يفتح في علامة تبويب جديدة)'),
 });
 const narrow = 'max-inline-size: 9rem';
 
@@ -38,8 +39,8 @@ const fixture: FixtureCase = {
       ...shapes.map((shape) => [shape.name, button(shape)] as const),
       ['wrapped', `<div style="${narrow}">${button(plain, text.long)}</div>`],
       ['joined', `<div class="hw-button-group" role="group" aria-label="${text.group}" data-variant="attached">${text.periods.map((period) => button({ ...plain, variant: 'outline' }, period)).join('')}</div>`],
-      ['external', `<div data-fixture-column><a class="hw-link" href="#guide" target="_blank" rel="noopener noreferrer">${text.guide}</a></div>`],
-      ['external-neutral', `<div data-fixture-column><a class="hw-link" data-variant="neutral" href="#guide" target="_blank" rel="noopener noreferrer">${text.guide}</a></div>`],
+      ['external', `<div data-fixture-column><a class="hw-link" href="#guide" target="_blank" rel="noopener noreferrer">${text.guide}<span class="hw-sr-only"> ${text.newTab}</span></a></div>`],
+      ['external-neutral', `<div data-fixture-column><a class="hw-link" data-variant="neutral" href="#guide" target="_blank" rel="noopener noreferrer">${text.guide}<span class="hw-sr-only"> ${text.newTab}</span></a></div>`],
       ['link-disabled', `<a class="hw-link" role="link" aria-disabled="true" tabindex="-1">${text.guide}</a>`],
       ['link-neutral-disabled', `<a class="hw-link" data-variant="neutral" role="link" aria-disabled="true" tabindex="-1">${text.guide}</a>`],
     ]));
@@ -55,8 +56,8 @@ const fixture: FixtureCase = {
       ...shapes.map((shape) => [shape.name, button(shape)] as const),
       ['wrapped', h('div', { style: { maxInlineSize: '9rem' } }, h(Button, null, text.long))],
       ['joined', h(ButtonGroup, { variant: 'attached', 'aria-label': text.group }, text.periods.map((period) => h(Button, { key: period, variant: 'outline' }, period)))],
-      ['external', h('div', { 'data-fixture-column': '' }, h(Link, { href: '#guide', external: true }, text.guide))],
-      ['external-neutral', h('div', { 'data-fixture-column': '' }, h(Link, { href: '#guide', external: true, variant: 'neutral' }, text.guide))],
+      ['external', h('div', { 'data-fixture-column': '' }, h(Link, { href: '#guide', external: true, externalLabel: text.newTab }, text.guide))],
+      ['external-neutral', h('div', { 'data-fixture-column': '' }, h(Link, { href: '#guide', external: true, externalLabel: text.newTab, variant: 'neutral' }, text.guide))],
       ['link-disabled', h(Link, { href: '#guide', disabled: true }, text.guide)],
       ['link-neutral-disabled', h(Link, { href: '#guide', disabled: true, variant: 'neutral' }, text.guide)],
     ]));
@@ -71,8 +72,8 @@ const fixture: FixtureCase = {
       ...shapes.map((shape) => [shape.name, button(shape)] as const),
       ['wrapped', vh('div', { style: narrow }, [vh(VueButton, null, () => text.long)])],
       ['joined', vh(VueButtonGroup, { variant: 'attached', 'aria-label': text.group }, () => text.periods.map((period) => vh(VueButton, { key: period, variant: 'outline' }, () => period)))],
-      ['external', vh('div', { 'data-fixture-column': '' }, [vh(VueLink, { href: '#guide', external: true }, () => text.guide)])],
-      ['external-neutral', vh('div', { 'data-fixture-column': '' }, [vh(VueLink, { href: '#guide', external: true, variant: 'neutral' }, () => text.guide)])],
+      ['external', vh('div', { 'data-fixture-column': '' }, [vh(VueLink, { href: '#guide', external: true, externalLabel: text.newTab }, () => text.guide)])],
+      ['external-neutral', vh('div', { 'data-fixture-column': '' }, [vh(VueLink, { href: '#guide', external: true, externalLabel: text.newTab, variant: 'neutral' }, () => text.guide)])],
       ['link-disabled', vh(VueLink, { href: '#guide', disabled: true }, () => text.guide)],
       ['link-neutral-disabled', vh(VueLink, { href: '#guide', disabled: true, variant: 'neutral' }, () => text.guide)],
     ]) });
@@ -86,13 +87,13 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-look',
       standalone: true,
-      imports: [HwButtonDirective, HwButtonGroupComponent, HwIconButtonComponent, HwLinkDirective],
+      imports: [HwButtonDirective, HwButtonGroupComponent, HwIconButtonComponent, HwLinkComponent],
       template: markupRow([
         ...shapes.map((shape) => [shape.name, button(shape)] as const),
         ['wrapped', `<div style="${narrow}"><button hwButton>{{ text.long }}</button></div>`],
         ['joined', '<hw-button-group variant="attached" [label]="text.group">@for (period of text.periods; track period) {<button hwButton variant="outline">{{ period }}</button>}</hw-button-group>'],
-        ['external', '<div data-fixture-column><a hwLink href="#guide" [external]="true">{{ text.guide }}</a></div>'],
-        ['external-neutral', '<div data-fixture-column><a hwLink href="#guide" variant="neutral" [external]="true">{{ text.guide }}</a></div>'],
+        ['external', '<div data-fixture-column><a hwLink href="#guide" [external]="true" [externalLabel]="text.newTab">{{ text.guide }}</a></div>'],
+        ['external-neutral', '<div data-fixture-column><a hwLink href="#guide" variant="neutral" [external]="true" [externalLabel]="text.newTab">{{ text.guide }}</a></div>'],
         ['link-disabled', '<a hwLink href="#guide" [disabled]="true">{{ text.guide }}</a>'],
         ['link-neutral-disabled', '<a hwLink href="#guide" variant="neutral" [disabled]="true">{{ text.guide }}</a>'],
       ]),

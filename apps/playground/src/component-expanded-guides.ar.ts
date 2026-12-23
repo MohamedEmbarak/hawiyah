@@ -360,9 +360,9 @@ export const arabicExpandedGuides: Record<string, GuideInput> = {
   link: localized('link', {
     summary: 'التنقل إلى وجهة فعلية بعنصر رابط أصلي، مع الحفاظ على سجل المتصفح والقائمة السياقية وسلوك لوحة المفاتيح.',
     usage: `<a class="hw-link" href="./services">استكشف الخدمات</a>
-<a class="hw-link" href="https://example.org" target="_blank" rel="noopener noreferrer">إرشادات خارجية — تفتح في تبويب جديد</a>`,
+<a class="hw-link" href="https://example.org" target="_blank" rel="noopener noreferrer">إرشادات خارجية<span class="hw-sr-only"> يُفتح في علامة تبويب جديدة</span></a>`,
     lifecycle: ['وفّر href فعليًا ونصًا يصف الوجهة.', 'دع المتصفح يتنقل أو اربط العنصر بموجّه التطبيق مع الحفاظ على دلالات الرابط الأصلية.', 'لا يحتاج الرابط إلى متحكم مباشر؛ يدير الموجّه مستمعيه ودورة حياته.'],
-    api: ['عنوان الوجهة الفعلية.', 'استخدم external في React وVue وموجّه Angular hwLink (<a hwLink>)؛ وضّح فتح نافذة جديدة. تُضاف noopener وnoreferrer إلى rel المكتوبة.', 'افتراضي أو محايد neutral أو مستقل standalone.', 'يحذف الرابط المعطل href ويمنع التنشيط؛ في HTML احذف href واستخدم role=link وaria-disabled=true وtabindex=-1.'],
+    api: ['عنوان الوجهة الفعلية.', 'في React وVue وAngular (<a hwLink>). تفتح external علامة تبويب جديدة وتضيف noopener وnoreferrer إلى rel المكتوبة، ومعها externalLabel: نص لقارئ الشاشة في نهاية الرابط. وفي HTML يكتب المؤلف الاثنين.', 'افتراضي أو محايد neutral أو مستقل standalone.', 'يحذف الرابط المعطل href ويمنع التنشيط؛ في HTML احذف href واستخدم role=link وaria-disabled=true وtabindex=-1.'],
     accessibility: ['اكتب نصًا مفهومًا للرابط حتى خارج سياقه.', 'وضّح فتح تبويب جديد عندما يؤثر ذلك على المستخدم.', 'استخدم button للإجراءات التي لا تنتقل إلى وجهة.'],
     variants: ['افتراضي', 'محايد: neutral', 'مستقل: standalone', 'معطل', 'رابط خارجي'],
   }),

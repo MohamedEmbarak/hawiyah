@@ -127,7 +127,6 @@
 .hw-portal-footer .hw-portal-footer-bottom { margin-block-start: var(--hw-profile-footer-bottom-gap, var(--hw-space-6)); margin-inline: auto; max-inline-size: var(--hw-content-max); border-block-start-color: color-mix(in srgb, currentColor 30%, transparent); }
 .hw-portal-footer .hw-portal-footer-bottom :is(p, small) { color: inherit; }
 .hw-portal-footer .hw-portal-footer-legal > ul { flex-direction: row; flex-wrap: wrap; gap: var(--hw-space-3) var(--hw-space-4); }
-.hw-portal-footer-external { display: inline; margin-inline-start: 0.25em; }
 /* Angular projection containers disappear when their application-owned slot is empty. */
 .hw-portal-footer :is(.hw-portal-footer-brand-marks, .hw-portal-footer-extra, .hw-portal-footer-partners):empty,
 .hw-portal-footer-brand:has(> .hw-portal-footer-brand-marks:empty):not(:has(> strong, > p)),

@@ -18,9 +18,9 @@
 }
 .hw-link-icon > svg, .hw-link > :is(svg, .hw-icon) { flex: none; }
 .hw-link { --hw-link-rest: var(--hw-color-link); --hw-link-hover: var(--hw-color-link-hover); --hw-link-active: var(--hw-color-link-active); --hw-link-visited: var(--hw-color-link-visited); color: var(--hw-link-rest); }
-/* Hosts may supply their own decorative indicator using data-hw-external-icon.
+/* data-hw-external-icon="none" on the link leaves the icon out, for a link that draws its own.
    A class-less link inside .hw-prose is marked the same way (prose.css). */
-:is(.hw-link, .hw-portal-header a, :where(.hw-prose) :where(a:not([class])):not(:where(.hw-prose [class] *)))[target='_blank']:not([data-hw-external-icon='none']):not(:has([data-hw-external-icon], .hw-portal-footer-external))::after {
+:is(.hw-link, .hw-portal-header a, :where(.hw-prose) :where(a:not([class])):not(:where(.hw-prose [class] *)))[target='_blank']:not([data-hw-external-icon='none'])::after {
   /* The no-break space joins the arrow to the last word, so the arrow never stands alone on a line. The arrow is
      decoration, so its text alternative is empty. The colour fills the square of the mask alone: WebKit leaves the
      rest of an inline box unmasked. */

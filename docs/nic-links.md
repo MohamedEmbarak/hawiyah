@@ -28,13 +28,13 @@ substitutions have received official approval.
 
 ## APIs and examples
 
-- React/Vue `Link` and the Angular directive `a[hwLink]` (`HwLinkDirective`) accept
+- React/Vue `Link` and the Angular component `a[hwLink]` (`HwLinkComponent`) accept
   `disabled` and `variant="default|neutral|subtle|standalone"`. Existing
   `data-variant` usage in React/Vue, including caller-defined strings, remains
-  supported. The Angular directive sits on the application's own anchor, so
+  supported. The Angular component sits on the application's own anchor, so
   `routerLink` and every native attribute apply to the real element; `external`
-  adds `target="_blank"` and `rel="noopener noreferrer"` (in Vue, added to an
-  authored `rel`).
+  writes `target="_blank"`, adds `noopener noreferrer` to an authored `rel` and
+  needs `externalLabel`, the words for a screen reader at the end of the link.
 - React/Vue preserve enabled application click handlers. Disabled links omit
   href, expose `role=link` / `aria-disabled=true`, use tabindex -1 and stop
   primary/auxiliary activation before application callbacks. Angular likewise
@@ -92,12 +92,11 @@ changes, covering header disclosure, grouped footers and native compositions.
 
 Links opening a new window now display a decorative square-arrow indicator in
 all four adapters through shared CSS. The guide includes an external destination
-with a localized screen-reader notice. Host applications should likewise supply
-localized new-window text within the link. The indicator follows currentColor
-and remains visible in forced colors. It stays physically upper-right in RTL.
-Existing footer artwork is detected to avoid duplicate indicators. A custom
-indicator may use `data-hw-external-icon`; `data-hw-external-icon="none"` on the
-anchor suppresses generated artwork.
+with a localized screen-reader notice. The components write the application's
+`externalLabel` at the end of the link; in HTML the author writes it there. The
+indicator follows currentColor and remains visible in forced colors. It stays
+physically upper-right in RTL. `data-hw-external-icon="none"` on the anchor leaves
+the generated artwork out, for a link that draws its own.
 
 The authored elementary square-arrow symbol addresses checklist rows 56/124's
 external-destination cue. It is not represented as an approved export of the

@@ -4,7 +4,7 @@
 // whose rows have a link and a button; custom content is not isolated by the component, so the case puts the Latin file
 // name in bdi. A list without actions stands outside a card. SummaryList has no error and no disabled part.
 import { Component } from '@angular/core';
-import { HwLinkDirective, HwSummaryCardComponent, HwSummaryListComponent } from '@hawiyah/angular';
+import { HwLinkComponent, HwSummaryCardComponent, HwSummaryListComponent } from '@hawiyah/angular';
 import type { SummaryListItem } from '@hawiyah/core';
 import { Link, SummaryCard, SummaryList } from '@hawiyah/react';
 import { enhance } from '@hawiyah/vanilla';
@@ -115,7 +115,7 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-summary-list',
       standalone: true,
-      imports: [HwLinkDirective, HwSummaryCardComponent, HwSummaryListComponent],
+      imports: [HwLinkComponent, HwSummaryCardComponent, HwSummaryListComponent],
       template: `<div class="hw-stack">
         <hw-summary-card [title]="text.applicantTitle">
           <a hwLink hwSummaryCardActions href="#applicant" [attr.aria-label]="text.applicantActionName">{{ text.applicantAction }}</a>

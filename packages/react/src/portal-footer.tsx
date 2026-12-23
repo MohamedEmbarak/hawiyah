@@ -1,10 +1,9 @@
 'use client';
 import type { ComponentPropsWithRef, ReactNode, Ref } from 'react';
 import type { HeadingLevel } from '@hawiyah/core';
-import { Icon } from './icon.js';
 import { cx, headingTag, text, useBrandCheck } from './shared.js';
 import type { PortalNavLink } from './portal-header.js';
-import { Link } from './link.js';
+import { LinkAnchor } from './link.js';
 
 export interface PortalFooterLink extends PortalNavLink { external?: boolean }
 export interface PortalFooterGroup { title: string; links: readonly PortalFooterLink[] }
@@ -12,7 +11,7 @@ export interface PortalFooterBaseProps extends ComponentPropsWithRef<'footer'> {
   /** Application brand line: text, artwork or both. Artwork alone takes its accessible name from `brandLabel`. */
   brand?: ReactNode; brandLabel?: string; description?: ReactNode; copyright?: ReactNode;
   groups?: readonly PortalFooterGroup[]; partners?: ReactNode;
-  /** Screen-reader text added to links marked external. */
+  /** Words for a screen reader after the text of the links marked `external`. Needed with one of them. */
   externalLabel?: string;
   /** Level of the headings of the link lists and of the support section, 1 to 6 (default 2). */
   headingLevel?: HeadingLevel;
@@ -25,9 +24,9 @@ export type PortalFooterContentProps = PortalFooterBaseProps & { links?: readonl
   & ({ support?: undefined; supportLabel?: string } | { support?: ReactNode; supportLabel: string });
 export function PortalFooter({ brand, brandLabel, description, links, navigationLabel, copyright, groups = [], legalLinks = [], legalLinksLabel, support, supportLabel, partners, externalLabel, headingLevel, children, className, ...props }: PortalFooterProps) {
   const Heading = headingTag(headingLevel, 2);
-  const copy = { navigation: links?.length ? text('PortalFooter', 'navigationLabel', navigationLabel, 'links are given') : undefined, legal: legalLinks.length ? text('PortalFooter', 'legalLinksLabel', legalLinksLabel, 'legalLinks are given') : undefined, support: support ? text('PortalFooter', 'supportLabel', supportLabel, 'support content is given') : undefined, external: text('PortalFooter', 'externalLabel', externalLabel) };
+  const copy = { navigation: links?.length ? text('PortalFooter', 'navigationLabel', navigationLabel, 'links are given') : undefined, legal: legalLinks.length ? text('PortalFooter', 'legalLinksLabel', legalLinksLabel, 'legalLinks are given') : undefined, support: support ? text('PortalFooter', 'supportLabel', supportLabel, 'support content is given') : undefined };
   const brandRef = useBrandCheck('PortalFooter', brandLabel); const brandName = brandLabel?.trim() ? brandLabel : undefined;
-  const linkList = (items: readonly PortalFooterLink[]) => <ul className="hw-portal-footer-links">{items.map((item, index) => <li key={index}><Link href={item.href} external={item.external}>{item.label}{item.external && <><Icon name="link-square-02" size="sm" className="hw-portal-footer-external" />{copy.external && <span className="hw-sr-only"> {copy.external}</span>}</>}</Link></li>)}</ul>;
+  const linkList = (items: readonly PortalFooterLink[]) => <ul className="hw-portal-footer-links">{items.map((item, index) => <li key={index}><LinkAnchor href={item.href} external={item.external} externalLabel={item.external ? text('PortalFooter', 'externalLabel', externalLabel, 'a link is external') : undefined}>{item.label}</LinkAnchor></li>)}</ul>;
   return <footer {...props} className={cx('hw-portal-footer', className)}>
     <div className="hw-portal-footer-main">
       {(brand || description) && <div className="hw-portal-footer-brand">{brand && <div ref={brandRef as Ref<HTMLDivElement>} className="hw-portal-footer-brand-marks" role={brandName ? 'group' : undefined} aria-label={brandName}>{brand}</div>}{description && <p>{description}</p>}</div>}

@@ -18,7 +18,7 @@ it('renders grouped links and projected footer areas without losing legacy conte
   expect(root.querySelector('nav[aria-label="Explore"] h2')?.textContent).toBe('Explore');
   expect(root.querySelector('nav[aria-label="Empty"]')).toBeNull();
   const external=root.querySelector('a[target="_blank"]')!;
-  expect(external.getAttribute('rel')).toBe('noopener noreferrer');expect(external.textContent).toContain('New window');
+  expect(external.getAttribute('rel')).toBe('noopener noreferrer');expect(external.textContent).toBe('Partner New window');expect(external.querySelector('.hw-icon')).toBeNull();
   expect(root.querySelector('.hw-portal-footer-brand-marks')?.textContent).toContain('Brand mark');
   expect(root.querySelector('.hw-portal-footer-support-content button')?.textContent).toBe('Help');
   const support=root.querySelector('.hw-portal-footer-support')!;expect(support.hasAttribute('hidden')).toBe(false);expect(support.getAttribute('aria-label')).toBe('Help and contact');expect(support.querySelector('h2')?.textContent).toBe('Help and contact');

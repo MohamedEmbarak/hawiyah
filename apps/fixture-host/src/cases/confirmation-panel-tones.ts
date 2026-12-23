@@ -2,7 +2,7 @@
 // info panel with a title alone, and a warning panel under a level 2 heading with a reference that is too long for one
 // line of a phone, without a copy button, and with a link as its only action.
 import { Component } from '@angular/core';
-import { HwConfirmationPanelComponent, HwLinkDirective } from '@hawiyah/angular';
+import { HwConfirmationPanelComponent, HwLinkComponent } from '@hawiyah/angular';
 import { ConfirmationPanel, Link } from '@hawiyah/react';
 import { ConfirmationPanel as VueConfirmationPanel, Link as VueLink } from '@hawiyah/vue';
 import { h as vh } from 'vue';
@@ -54,7 +54,7 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-confirmation-panel-tones',
       standalone: true,
-      imports: [HwConfirmationPanelComponent, HwLinkDirective],
+      imports: [HwConfirmationPanelComponent, HwLinkComponent],
       template: `<div class="hw-stack">
         <hw-confirmation-panel [title]="text.info" tone="info" />
         <hw-confirmation-panel [title]="text.warning.title" [headingLevel]="2" tone="warning" [description]="text.warning.description" [referenceLabel]="text.warning.referenceLabel" [reference]="text.warning.reference"><p>{{ text.content }}</p><a hwLink hwConfirmationActions href="#add">{{ text.add }}</a></hw-confirmation-panel>

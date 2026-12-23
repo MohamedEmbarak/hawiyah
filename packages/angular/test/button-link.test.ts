@@ -33,7 +33,7 @@ describe('button[hwButton]', () => {
 describe('a[hwLink]', () => {
   it('[LINK-01][actions-7] the attributes of the anchor stay on a.hw-link; variant, current and external are written on it', () => {
     const { root, update } = page(`<a hwLink id="plain" class="mine" href="/guide" aria-label="Guide" hreflang="ar" download>Guide</a><a hwLink id="variant" href="/x" variant="neutral" current>Here</a>
-      <a hwLink id="external" href="https://example.org/" rel="author" [external]="external">Out</a><a hwLink id="bare" href="https://example.org/" external>Out</a>`, { external: true });
+      <a hwLink id="external" href="https://example.org/" rel="author" [external]="external" externalLabel="opens in a new tab">Out</a><a hwLink id="bare" href="https://example.org/" external externalLabel="opens in a new tab">Out</a>`, { external: true });
     const link = (id: string) => root.querySelector<HTMLAnchorElement>(`#${id}`)!;
     expect(attributesOf(link('plain'))).toEqual({ 'aria-label': 'Guide', class: 'hw-link mine', download: '', href: '/guide', hreflang: 'ar', hwlink: '', id: 'plain' });
     expect(attributesOf(link('variant'))).toEqual({ 'aria-current': 'page', class: 'hw-link', current: '', 'data-variant': 'neutral', href: '/x', hwlink: '', id: 'variant', variant: 'neutral' });

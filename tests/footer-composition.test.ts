@@ -23,8 +23,10 @@ function inspect(html:string) {
   const external=root.querySelector('a[target="_blank"]')!;
   expect(external.getAttribute('rel')).toContain('noopener');
   expect(external.getAttribute('rel')).toContain('noreferrer');
-  expect(external.textContent).toContain('New window');
-  expect(external.querySelector('[aria-hidden="true"]')).not.toBeNull();
+  expect(external.textContent).toBe('Partner New window');
+  // The stylesheet draws the arrow of an external link, so the footer adds no icon of its own.
+  expect(external.querySelector('.hw-icon')).toBeNull();
+  for(const link of root.querySelectorAll('.hw-portal-footer-links a'))expect(link.className).toBe('hw-link');
   expect(root.querySelector('.hw-portal-footer-support-content button')?.textContent).toBe('Help');
   expect(root.querySelector('.hw-portal-footer-extra')?.textContent).toBe('Legacy content');
   expect(root.querySelector('.hw-portal-footer-partners img')?.getAttribute('alt')).toBe('Example partner');
