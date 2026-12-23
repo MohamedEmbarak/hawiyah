@@ -89,10 +89,11 @@ tables below, and the look does not change with the level. The content of an ite
 one slot, `#item="{ item, index }"` (`#tab` and `#panel` in `Tabs`), never a slot per
 id; check `item` in the slot where one item differs. An item may carry fields of your
 own: the types of the components are generic in it, so a strict template knows the
-fields in the slot and in a function such as `get-dismiss-label`. Every component
-declares its slots, so an editor and `vue-tsc` know their names and values. A tab, a
-link and a card with `href` are one control: place no button or link inside them (a
-development build names one that it finds).
+fields in the slot and in a function such as `get-dismiss-label`. Give the list the type
+of its items (`ref<TimelineItem[]>([])`), so a misspelled field is an error. Every
+component declares its slots, so an editor and `vue-tsc` know their names and values. A
+tab, a link and a card with `href` are one control: place no button or link inside them
+(a development build names one that it finds).
 
 ### Native form reset
 

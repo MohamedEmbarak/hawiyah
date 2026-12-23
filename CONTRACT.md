@@ -479,6 +479,8 @@ component; in vanilla the application writes the markup of the items.
   so a slot, a template and a function that receive it know those fields. In Angular
   `ng-template[hwItem]` gives the type to a strict template:
   `<ng-template #row [hwItem]="requests" let-item>`; it changes nothing at run time.
+  A list with a declared type reports a field that its items do not have; in a list
+  without one it is a field of the application.
 - A function that draws content does not cross from a React server component, so
   `renderItem` stands in a client component.
 - A table has one slot per column instead: `cell-<key>` in Vue, `cell` of the

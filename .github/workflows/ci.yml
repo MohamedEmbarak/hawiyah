@@ -51,6 +51,9 @@ jobs:
         run: pnpm build:packages
       - name: Verify package tarballs in a clean consumer
         run: pnpm check:packages
+      # Before the next step, which writes the same folder of tarballs again.
+      - name: Build a Next.js application with the packed React package
+        run: node scripts/check-next.mjs
       - name: Verify them again on the oldest framework versions of the peer ranges
         run: pnpm check:packages --minimum
 

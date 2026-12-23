@@ -906,9 +906,10 @@ template per column and Accordion a `titleTemplate` and a `contentTemplate`; no
 component accepts an HTML string. An item may carry fields of your own, such as
 `linkText` below: the components are generic in their item, and `[hwItem]` with
 `HwItemDirective` gives `let-item` its type in a strict template. It is optional and
-changes nothing at run time. A menu item, a tab, a link and a card with `href` are one
-control: place no button or link inside them (a development build names one that it
-finds).
+changes nothing at run time. Give the list the type of its items (`HwAccordionItem[]`
+or your own), so a misspelled field is an error. A menu item, a tab, a link and a card
+with `href` are one control: place no button or link inside them (a development build
+names one that it finds).
 
 ```html
 <hw-accordion [items]="questions" [titleTemplate]="title" [contentTemplate]="answer" />

@@ -3,7 +3,7 @@
 // and every unmarked element must compile.
 import { createRef } from 'react';
 import { CookieConsent, Dialog, Drawer, EmptyState, Link, MobileTopBar, NotificationList, PageHeader, PinInput, PortalLayout, SecondaryNav, Stepper, Timeline } from '../src/index.js';
-import type { HeadingLevel, PortalLayoutFooterProps, PortalLayoutHeaderProps, PortalLayoutProps, StepperProps } from '../src/index.js';
+import type { HeadingLevel, NotificationItem, PortalLayoutFooterProps, PortalLayoutHeaderProps, PortalLayoutProps, SecondaryNavItem, StepperProps } from '../src/index.js';
 
 const field = createRef<HTMLInputElement>();
 declare const allowed: boolean;
@@ -26,7 +26,7 @@ export const accepted = <>
   <SecondaryNav label="Section" items={[{ label: 'A', href: '/a', icon: 'home-06' }]} />
   <Stepper label="Progress" items={steps} completeLabel="Complete" upcomingLabel="Upcoming" />
   <Link href="/a" variant="neutral">A</Link>
-  <NotificationList label="Inbox" emptyMessage="None" unreadLabel="Unread" items={[]} headingLevel={3} onRead={allowed ? byId : undefined} getMarkReadLabel={item => String(item.title)} onDismiss={allowed ? byId : undefined} getDismissLabel={item => String(item.title)} />
+  <NotificationList<NotificationItem> label="Inbox" emptyMessage="None" unreadLabel="Unread" items={[]} headingLevel={3} onRead={allowed ? byId : undefined} getMarkReadLabel={item => String(item.title)} onDismiss={allowed ? byId : undefined} getDismissLabel={item => String(item.title)} />
   <CookieConsent title="Cookies" description="Optional" acceptLabel="Accept" rejectLabel="Reject" headingLevel={3} onPreferences={allowed ? () => {} : undefined} preferencesLabel="Settings" />
 </>;
 
@@ -41,8 +41,8 @@ export const rejected = <>
   <Stepper label="Progress" items={[{ value: 'a', label: 'A', status: 'completed' }]} completeLabel="Complete" upcomingLabel="Upcoming" />
   {/* @ts-expect-error [LEGACY-01] the running step is current */}
   <Stepper label="Progress" items={[{ value: 'a', label: 'A', status: 'active' }]} completeLabel="Complete" upcomingLabel="Upcoming" />
-  {/* @ts-expect-error [LEGACY-01] a secondary link has no groups */}
-  <SecondaryNav label="Section" items={[{ label: 'A', href: '/a', groups: [] }]} />
+  {/* @ts-expect-error [LEGACY-01] a secondary link has no groups: without the type of the item it is a field of the application */}
+  <SecondaryNav<SecondaryNavItem> label="Section" items={[{ label: 'A', href: '/a', groups: [] }]} />
   {/* @ts-expect-error [PORTAL-LAYOUT-01] the links of the header are headerProps.links */}
   <PortalLayout {...layout} footerProps={footer} footerLabel="Footer" links={[{ label: 'Home', href: '/' }]} />
   {/* @ts-expect-error [PORTAL-LAYOUT-01] the copyright is footerProps.copyright */}

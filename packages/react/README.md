@@ -93,9 +93,11 @@ The fields of an item that a component prints (`title`, `description`, `content`
 `label`) are nodes, except where the component needs a text, such as the `label` of a
 `NavigationDrawer` entry. An item may carry fields of your own: the types are generic in
 the item, so a function that receives one, such as `getDismissLabel`, knows them
-(`NotificationListProps<Message>`). A menu item, a tab, a link and a card with `href`
-are one control: place no button or link inside them (a development build names one that
-it finds).
+(`NotificationListProps<Message>`). The type comes from the list. Write it where the list
+in the JSX is empty and where a misspelled field has to be an error:
+`<NotificationList<NotificationItem> items={[]} …>`. A menu item, a tab, a link and a card
+with `href` are one control: place no button or link inside them (a development build
+names one that it finds).
 
 ### Forms: reset, required marker and validation
 

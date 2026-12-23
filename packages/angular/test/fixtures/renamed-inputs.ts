@@ -64,13 +64,23 @@ export class Current {
 <hw-chip [removable]="true" removeLabel="Remove" />
 <hw-avatar-group label="Team" [avatars]="[]" [getOverflowLabel]="count" />
 <hw-icon-button label="Search" [describedBy]="'note'" />
-<hw-timeline label="History" [items]="[{id: 'a', title: 'Sent', state: 'complete'}]" />
-<hw-timeline label="History" [items]="[{id: 'a', title: 'Sent', time: 'Today'}]" />
 <hw-timeline label="History" [items]="[{id: 'a', title: 'Sent', status: 'active'}]" />
-<hw-notification-list label="Inbox" emptyMessage="None" unreadLabel="Unread" [items]="[{id: 'a', title: 'Ready', unread: true}]" />
-<hw-notification-list label="Inbox" emptyMessage="None" unreadLabel="Unread" [items]="[{id: 'a', title: 'Ready', time: 'Today'}]" />
 <hw-feedback label="Helpful?" yesLabel="Yes" noLabel="No" commentLabel="More" submitLabel="Send" successMessage="Thanks" [value]="true" />
 <hw-cookie-consent title="Cookies" description="Optional" acceptLabel="Accept" rejectLabel="Reject" [visible]="true" />
 <hw-link href="/x">Text</hw-link>
 <hw-cookie-consent title="Cookies" acceptLabel="Accept" rejectLabel="Reject" />` })
 export class Removed { count = (count: number) => String(count); expanded: readonly string[] = []; name = (node: HwTreeNode) => node.label; slide = (position: number) => String(position); seen(value: unknown) { return value; } }
+
+// An item may carry fields of the application, so a template takes any name: an old one is reported where the list has its type.
+export const history: HwTimelineItem[] = [
+  // @ts-expect-error state was renamed status
+  { id: 'a', title: 'Sent', state: 'complete' },
+  // @ts-expect-error time was renamed dateLabel
+  { id: 'b', title: 'Sent', time: 'Today' },
+];
+export const notices: HwNotificationItem[] = [
+  // @ts-expect-error unread was renamed read
+  { id: 'a', title: 'Ready', unread: true },
+  // @ts-expect-error time was renamed dateLabel
+  { id: 'b', title: 'Ready', time: 'Today' },
+];

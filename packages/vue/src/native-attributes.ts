@@ -212,8 +212,8 @@ export const Accordion = AccordionBase as unknown as WithEntries<typeof Accordio
 export const AppliedFilters = AppliedFiltersBase as unknown as WithEntries<typeof AppliedFiltersBase, 'AppliedFilters', AppliedFilterItem>;
 export const Breadcrumb = BreadcrumbBase as unknown as WithEntries<typeof BreadcrumbBase, 'Breadcrumb', BreadcrumbItem>;
 export const Carousel = CarouselBase as unknown as WithEntries<typeof CarouselBase, 'Carousel', CarouselSlide>;
-// An interface of the application is no `Record`, so a row is any object.
-export const DataTable = DataTableBase as unknown as WithEntries<typeof DataTableBase, 'DataTable', Record<string, unknown>, unknown, unknown, object>;
+// A row is any object: `any` lets an interface of the application in, which has no index signature.
+export const DataTable = DataTableBase as unknown as WithEntries<typeof DataTableBase, 'DataTable', Record<string, unknown>, unknown, unknown, Record<string, any>>;
 export const DescriptionList = DescriptionListBase as unknown as WithEntries<typeof DescriptionListBase, 'DescriptionList', DescriptionItem>;
 export const FileUploadList = FileUploadListBase as unknown as WithEntries<typeof FileUploadListBase, 'FileUploadList', FileUploadItem>;
 export const Menu = MenuBase as unknown as WithEntries<typeof MenuBase, 'Menu', MenuItem, NativeElement & Overlay>;
@@ -225,7 +225,7 @@ export const SideNavigation = SideNavigationBase as unknown as WithEntries<typeo
 export const StepProgress = StepProgressBase as unknown as WithEntries<typeof StepProgressBase, 'StepProgress', StepItem>;
 export const Stepper = StepperBase as unknown as WithEntries<typeof StepperBase, 'Stepper', StepItem>;
 export const SummaryList = SummaryListBase as unknown as WithEntries<typeof SummaryListBase, 'SummaryList', SummaryListItem>;
-export const Table = TableBase as unknown as WithEntries<typeof TableBase, 'Table', Record<string, unknown>, unknown, unknown, object>;
+export const Table = TableBase as unknown as WithEntries<typeof TableBase, 'Table', Record<string, unknown>, unknown, unknown, Record<string, any>>;
 export const Tabs = TabsBase as unknown as WithEntries<typeof TabsBase, 'Tabs', TabItem, NativeElement>;
 export const Timeline = TimelineBase as unknown as WithEntries<typeof TimelineBase, 'Timeline', TimelineItem>;
 export const ToastRegion = ToastRegionBase as unknown as WithEntries<typeof ToastRegionBase, 'ToastRegion', ToastMessage>;
