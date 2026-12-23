@@ -30,21 +30,21 @@ function SliderInput(props: ComponentPropsWithRef<'input'>) {
   const field = useFieldControl(props, element);
   return <input {...props} {...field} ref={ref} className={cx('hw-slider', props.className)} />;
 }
-export function Slider({ value, defaultValue, onValueChange, onCommit, showValue = false, valuePlacement = 'label', formatValue, min, max, step, origin, minLabel, maxLabel, marks, snapToMarks, required, label, hint, error, ref, className, style, ...props }: SliderProps) {
+export function Slider({ value, defaultValue, onValueChange, onCommit, showValue = false, valuePlacement = 'label', formatValue, min, max, step, origin, minLabel, maxLabel, marks, snapToMarks, required, readOnly, label, hint, error, ref, className, style, ...props }: SliderProps) {
   const generated = useId(), id = props.id ?? generated, input = useRef<HTMLInputElement | null>(null);
   const scale = getSliderScale({ min, max, step, marks, snapToMarks }), initial = defaultValue ?? scale.start;
   const [current, setCurrent] = useControllable(value, initial, onValueChange);
   useFormReset(input, () => setCurrent(initial));
   const slider = useSlider(input, scale, current, onCommit);
   const place = getRangeProgress(current, scale.min, scale.max), from = origin === undefined ? undefined : getRangeOrigin(origin, scale.min, scale.max);
-  // `required` shows the marker only: HTML does not allow it on a range input, which always has a value.
+  // `required` shows the marker only and `readOnly` is said with ARIA: HTML allows neither on a range input.
   return <FieldLayout label={label} hint={hint} error={error} required={required} controlId={id} moreIds={limitIds(id, { minLabel, maxLabel })} data-value-placement={showValue ? valuePlacement : undefined}>
     <SliderInput {...props} required={false} min={scale.min} max={scale.max} step={scale.step} type="range" value={current} className={className} style={{ ...style, '--hw-slider-value': place, '--hw-slider-origin': from } as CSSProperties}
       ref={node => { input.current = node; cssValue('--hw-slider-value', place).ref(node); if (from !== undefined) cssValue('--hw-slider-origin', from).ref(node); assignRef(ref, node); }}
-      aria-valuetext={valueText(current, formatValue, marks) ?? props['aria-valuetext']} aria-readonly={props.readOnly || props['aria-readonly']}
+      aria-valuetext={valueText(current, formatValue, marks) ?? props['aria-valuetext']} aria-readonly={readOnly || props['aria-readonly']}
       onChange={event => {
         const { currentTarget: control } = event;
-        if (props.readOnly || isDisabled(control)) { control.value = String(current); return; }
+        if (readOnly || isDisabled(control)) { control.value = String(current); return; }
         slider.current?.step(current); setCurrent(scale.nearest(control.valueAsNumber));
       }} />
     <SliderLegend component="Slider" id={id} minLabel={minLabel} maxLabel={maxLabel} marks={marks} scale={scale} from={origin ?? scale.min} to={current} />

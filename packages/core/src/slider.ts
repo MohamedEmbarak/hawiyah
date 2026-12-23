@@ -193,25 +193,36 @@ export interface SliderBinding<T> {
  * What the reader does with a slider, beside the `input` events that the adapter hears itself. `element` is the input, or the
  * track that holds the lower and the upper one. An input with `aria-readonly="true"` stays where it is. With `stops` the keys
  * go from mark to mark. `onFinish` is called when a change of the reader is finished, at the release of the pointer and after
- * each key, with the value held before it; the adapter reports the one it shows then, when it is another.
+ * each key, with the value held before it; the adapter reports the one it shows then, when it is another. The browser says so
+ * with `change`, but WebKit sends none when a script has moved the thumb in between, to a mark or away from the other thumb:
+ * the end of the gesture counts then.
  */
 export function bindSlider<T>(element: HTMLElement, { stops, onFinish }: { stops(): readonly SliderMark[] | undefined; onFinish(from: T): void }): SliderBinding<T> {
-  const scope = createCleanup(); let start: { value: T } | undefined;
+  const scope = createCleanup(), document = element.ownerDocument; let start: { value: T } | undefined, press: CleanupScope | undefined;
+  scope.add(() => press?.destroy());
+  const finish = () => { const from = start; start = undefined; if (from && !scope.destroyed) onFinish(from.value); };
+  // After the event has run through, and with it the `change` of the browser.
+  const ends = () => { press?.destroy(); getView(element)?.setTimeout(finish); };
   const isReadOnly = (event: Event) => (event.target as Element).getAttribute('aria-readonly') === 'true';
   // A new press or key begins a new change: the browser reports none that has ended where it began.
-  scope.listen(element, 'pointerdown', event => { start = undefined; if (isReadOnly(event)) event.preventDefault(); });
+  scope.listen(element, 'pointerdown', event => {
+    start = undefined; press?.destroy(); press = createCleanup(); press.listen(document, 'pointerup', ends, true);
+    if (isReadOnly(event)) event.preventDefault();
+  });
+  // A finger whose pointer the browser has taken for its own slider still ends here.
+  scope.listen(element, 'touchend', ends, { passive: true });
   scope.listen(element, 'keydown', event => {
     start = undefined;
     const { key, ctrlKey, altKey, metaKey } = event as KeyboardEvent, input = event.target as HTMLInputElement, marks = stops();
     // Alt with an arrow is the way back of the browser.
     if (altKey || metaKey || !KEYS.includes(key)) return;
     if (isReadOnly(event)) { event.preventDefault(); return; }
-    if (!marks || ctrlKey || isDisabled(input)) return;
+    if (!marks || ctrlKey || isDisabled(input)) { ends(); return; }
     event.preventDefault();
     const value = getMarkForKey(key, input.valueAsNumber, marks, getDirection(input))!;
     if (value !== input.valueAsNumber) { input.valueAsNumber = value; sendInputEvent(input, 'input'); sendInputEvent(input, 'change'); }
   });
-  scope.listen(element, 'change', () => { const from = start; start = undefined; if (from) onFinish(from.value); });
+  scope.listen(element, 'change', finish);
   const [lower, upper] = element.querySelectorAll<HTMLInputElement>('input[type="range"]');
   if (lower && upper) { const track = bindRangeTrack(element, lower, upper); scope.add(() => track.destroy()); }
   return { step(held) { start ??= { value: held }; }, destroy: () => scope.destroy() };

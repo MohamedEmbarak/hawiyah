@@ -62,6 +62,15 @@ export async function markup(page: Page, adapter: Adapter, ignore: readonly stri
   }, [...ignore]);
 }
 
+/** Whether the picture of the focused control changes when it loses the focus. A slider draws its ring around the thumb, a part
+ * of the browser whose style no page can read. */
+async function drawsFocus(page: Page): Promise<boolean> {
+  const node = (await page.evaluateHandle(() => document.activeElement!)).asElement()!, picture = () => node.screenshot({ animations: 'disabled' }), focused = await picture();
+  await node.evaluate((element) => (element as HTMLElement).blur());
+  const rest = await picture(); await node.focus();
+  return !focused.equals(rest);
+}
+
 /** Tabs through one adapter's section and returns the controls whose look does not change when they take focus. */
 async function withoutFocusIndicator(page: Page, adapter: Adapter): Promise<string[]> {
   const root = section(page, adapter).locator('.fixture-root');
@@ -79,7 +88,7 @@ async function withoutFocusIndicator(page: Page, adapter: Adapter): Promise<stri
     (node as HTMLElement).blur();
     const rest = read();
     (node as HTMLElement).focus();
-    return { name, changed: focused !== rest };
+    return { name, changed: focused !== rest, drawn: node.matches('input[type="range"]') };
   });
   await root.evaluate((element) => {
     const start = document.createElement('button');
@@ -93,7 +102,7 @@ async function withoutFocusIndicator(page: Page, adapter: Adapter): Promise<stri
     await page.keyboard.press('Tab');
     const result = await look();
     if (!result) break;
-    if (!result.changed) plain.push(result.name);
+    if (!result.changed && !(result.drawn && await drawsFocus(page))) plain.push(result.name);
   }
   await page.evaluate(() => document.getElementById('focus-start')?.remove());
   return plain;

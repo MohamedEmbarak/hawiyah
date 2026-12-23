@@ -117,7 +117,7 @@ function slider(t: Translate): Example {
   const hint = t('Adjust in steps of 5.', 'عدّل القيمة بمقدار 5 في كل خطوة.');
   return {
     initialValue: '50', stateType: 'number',
-    vanilla: `<div class="hw-field"><label class="hw-label" for="completion">${label}</label><input class="hw-slider" id="completion" name="completion" type="range" min="0" max="100" step="5" value="50" aria-describedby="completion-hint"><p class="hw-hint" id="completion-hint">${hint}</p></div>`,
+    vanilla: `<div class="hw-field"><label class="hw-label" for="completion">${label}</label><input class="hw-slider" id="completion" name="completion" type="range" data-hw="slider" min="0" max="100" step="5" value="50" aria-describedby="completion-hint"><p class="hw-hint" id="completion-hint">${hint}</p></div>`,
     react: `<Slider name="completion" label="${label}" hint="${hint}" min={0} max={100} step={5}\n  value={value} onValueChange={setValue} />`,
     vue: `<Slider name="completion" label="${label}" hint="${hint}" :min="0" :max="100" :step="5" :default-value="50" v-model="value" />`,
     angular: `<hw-slider name="completion" label="${label}" hint="${hint}" [min]="0" [max]="100" [step]="5" [(value)]="value" />`,
@@ -133,7 +133,7 @@ function rangeSlider(t: Translate): Example {
   const format = "value[0] + ' – ' + value[1]";
   return {
     initialValue: '[20, 80]', stateType: 'readonly [number, number]', angularStateType: '[number, number]',
-    vanilla: `<fieldset class="hw-range-slider" data-hw="range-slider" aria-describedby="range-hint"><legend class="hw-label">${label}</legend>\n  <label class="hw-label">${lower}<input class="hw-slider" type="range" name="minDays" min="0" max="100" step="5" value="20" data-hw-lower></label>\n  <label class="hw-label">${upper}<input class="hw-slider" type="range" name="maxDays" min="0" max="100" step="5" value="80" data-hw-upper></label>\n  <p class="hw-hint" id="range-hint">${hint}</p>\n</fieldset>`,
+    vanilla: `<fieldset class="hw-field hw-range-slider" data-hw="range-slider" aria-describedby="range-hint"><legend class="hw-label">${label}</legend>\n  <div class="hw-range-slider-labels"><span><label class="hw-label" for="min-days">${lower}</label></span><span><label class="hw-label" for="max-days">${upper}</label></span></div>\n  <div class="hw-range-slider-track">\n    <input class="hw-slider" type="range" id="min-days" name="minDays" min="0" max="100" step="5" value="20" data-hw-lower>\n    <input class="hw-slider" type="range" id="max-days" name="maxDays" min="0" max="100" step="5" value="80" data-hw-upper>\n  </div>\n  <p class="hw-hint" id="range-hint">${hint}</p>\n</fieldset>`,
     react: `<RangeSlider label="${label}" hint="${hint}" lowerLabel="${lower}" upperLabel="${upper}"\n  lowerName="minDays" upperName="maxDays" min={0} max={100} step={5} defaultValue={[20, 80]} value={value} onValueChange={setValue} />`,
     vue: `<RangeSlider label="${label}" hint="${hint}" lower-label="${lower}" upper-label="${upper}"\n  lower-name="minDays" upper-name="maxDays" :min="0" :max="100" :step="5" :default-value="[20, 80]" v-model="value" />`,
     angular: `<hw-range-slider label="${label}" hint="${hint}" lowerLabel="${lower}" upperLabel="${upper}"\n  lowerName="minDays" upperName="maxDays" [min]="0" [max]="100" [step]="5" [(value)]="value" />`,

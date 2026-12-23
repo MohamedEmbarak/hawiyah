@@ -740,6 +740,12 @@
       "derivedFrom": "arrow-up-01",
       "upstreamUrl": "https://raw.githubusercontent.com/hugeicons/hugeicons/35c0b0b6ca286617b581e3383e5cbe2232ddb7d6/icons/arrow-up-01.svg",
       "change": "Geometry unchanged; fixed width/height and stroke color removed, and the Platforms Code text colors set in an embedded style for native select backgrounds."
+    },
+    {
+      "file": "../star-solid.svg",
+      "derivedFrom": "star",
+      "upstreamUrl": "https://raw.githubusercontent.com/hugeicons/hugeicons/35c0b0b6ca286617b581e3383e5cbe2232ddb7d6/icons/star.svg",
+      "change": "Geometry unchanged; fixed width/height removed, and the shape filled, for the mask of a full star in a rating."
     }
   ]
 }

@@ -2,8 +2,9 @@
 
 `normalizeRatingMax(max)` provides a finite integer capacity from 1 to 20
 (default/fallback 5). `normalizeRatingValue(value, max)` bounds a finite score
-without discarding fractions; invalid numbers become 0. Rating inputs floor
-that value to an integer, while `RatingDisplay` preserves aggregate fractions.
+without discarding fractions; invalid numbers become 0. Rating inputs round
+that value down to a whole star, or to a half one when these can be chosen,
+while `RatingDisplay` preserves aggregate fractions.
 
 Framework-independent behavior utilities for Hawiyah. No browser globals
 are accessed at import, so pure helpers and package imports work in SSR.

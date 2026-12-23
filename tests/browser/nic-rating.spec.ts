@@ -6,7 +6,7 @@ async function examples(scope:Locator) {
   const selected=inputs.nth(0),empty=inputs.nth(1),readonly=inputs.nth(2),disabled=inputs.nth(3),invalid=inputs.nth(4);
   await expect(selected.locator('input:checked')).toHaveValue('4');
   await expect(empty.locator('input:checked')).toHaveCount(0);
-  const colors=()=>selected.locator('label > span[aria-hidden="true"]').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).color));
+  const colors=()=>selected.locator('label > span[aria-hidden="true"]').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el,'::before').backgroundColor));
   await expect.poll(colors).toEqual(['rgb(27, 131, 84)','rgb(27, 131, 84)','rgb(27, 131, 84)','rgb(27, 131, 84)','rgb(208, 213, 221)']);
   await selected.locator('input:checked').press('ArrowUp');await expect(selected.locator('input:checked')).toHaveValue('3');
   await selected.locator('label').nth(4).click();await expect(selected.locator('input:checked')).toHaveValue('5');
@@ -53,7 +53,7 @@ for(const locale of ['ar','en'])test(`rating source geometry and aggregate acces
   }));
   expect(outside).toEqual([]);
   await half.screenshot({path:info.outputPath(`rating-${locale}-fraction.png`)});
-  await page.emulateMedia({forcedColors:'active'});const readonly=scope.locator('fieldset.hw-rating').nth(2);await readonly.locator('input:checked').focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');await expect(readonly.locator('input:checked')).toBeFocused();await expect(readonly.locator('label:has(input:checked)')).toHaveCSS('outline-style','solid');
+  await page.emulateMedia({forcedColors:'active'});const readonly=scope.locator('fieldset.hw-rating').nth(2);await readonly.locator('input:checked').focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');await expect(readonly.locator('input:checked')).toBeFocused();await expect(readonly.locator('input:checked + span')).toHaveCSS('outline-style','solid');
   const forcedColors = await page.evaluate(() => ({
     active: matchMedia('(forced-colors: active)').matches,
     adjust: CSS.supports('forced-color-adjust','none'),

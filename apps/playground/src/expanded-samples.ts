@@ -53,10 +53,10 @@ export function expandedSample(
     case "slider":
       return label(
         t("Volume", "الصوت"),
-        '<input class="hw-slider" type="range" min="0" max="100" value="40">',
+        '<input class="hw-slider" type="range" data-hw="slider" min="0" max="100" value="40">',
       );
     case "range-slider":
-      return `<div class="hw-range-slider" data-hw="range-slider" data-hw-locale="${projectLocale(locale)}" data-hw-range-label="{lower} – {upper}">${label(t("Minimum budget", "الحد الأدنى للميزانية"), '<input class="hw-slider" type="range" min="0" max="100" value="20" data-hw-lower>')}${label(t("Maximum budget", "الحد الأعلى للميزانية"), '<input class="hw-slider" type="range" min="0" max="100" value="80" data-hw-upper>')}<output data-hw-range-output></output></div>`;
+      return `<div class="hw-range-slider" data-hw="range-slider" data-hw-locale="${projectLocale(locale)}" data-hw-range-label="{lower} – {upper}"><div class="hw-range-slider-labels"><span><label class="hw-label" for="${uid}-lower">${t("Minimum budget", "الحد الأدنى للميزانية")}</label></span><span><label class="hw-label" for="${uid}-upper">${t("Maximum budget", "الحد الأعلى للميزانية")}</label></span></div><div class="hw-range-slider-track"><input class="hw-slider" id="${uid}-lower" type="range" min="0" max="100" value="20" data-hw-lower><input class="hw-slider" id="${uid}-upper" type="range" min="0" max="100" value="80" data-hw-upper></div><output class="hw-range-slider-value" data-hw-range-output></output></div>`;
     case "rating":
       return ratingDemoMarkup(locale,'selected',uid);
     case "pin-input":
