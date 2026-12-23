@@ -678,6 +678,11 @@ report, the focus, then the movement and its report. Nothing waits for a movemen
   vanilla the markup, and so the content, belongs to the application.
 - While a dialog is open the page behind it does not scroll, and one backdrop darkens
   it, however many dialogs are open.
+- A dialog inside another one closes with it, also when the application closes the outer
+  one alone, and reports it: the answer of a question in a form may simply close the form.
+  With an open state inside a closed dialog it waits and opens with that one, because
+  nobody would see it there and the page would stand still. A dialog that has to show alone
+  stands beside the other one.
 - The look is a set of attributes on the native dialog, so a server writes the same page:
   `size` (`sm`, `md`, `lg`, `full`), `placement` (`center`, `top`), `narrowLayout`
   (`center`, or `side` for a drawer, `sheet`, `full`) for a window below 40rem, `tone` with

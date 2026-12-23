@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bindSwipeDismiss, createSwipe, type SwipeDismissOptions, type SwipeOptions } from '../src/internal.js';
-import { countListeners } from './fixtures/layout';
+import { countListeners, giveBox } from './fixtures/layout';
 
 let ends: Array<() => void> = [];
 beforeEach(() => { vi.useFakeTimers(); });
@@ -102,6 +102,11 @@ describe('createSwipe', () => {
     // What the application made draggable itself wins. The swipe returns, because nobody tells it any more where the pen is.
     const { target, turns } = pages('<div draggable="true">Card</div>'); send(target, 'pointerdown', [200, 50, 0], pen); send(target, 'pointermove', [150, 50, 50], pen); expect(drag(target)).toBe(true); expect(turns).toEqual([0]); send(target, 'pointermove', [100, 50, 100], pen); send(target, 'pointerup', [100, 50, 400], pen); expect(turns).toEqual([0]);
   });
+  it('[SWIPE-07] keeps the finger once a swipe has begun, and leaves it to the browser before that and across', () => {
+    const { target, turns } = pages('<div style="overflow-y: auto"><p>Long text</p></div>'); const isKept = () => { const event = new Event('touchmove', { bubbles: true, cancelable: true }); target.firstElementChild!.dispatchEvent(event); return event.defaultPrevented; };
+    send(target, 'pointerdown', [200, 50, 0]); send(target, 'pointermove', [195, 50, 50]); expect(isKept()).toBe(false); send(target, 'pointermove', [100, 50, 100]); expect(isKept()).toBe(true); send(target, 'pointerup', [100, 50, 400]); expect(isKept()).toBe(false); expect(turns).toEqual([1]);
+    send(target, 'pointerdown', [200, 50, 0]); send(target, 'pointermove', [195, 80, 50]); send(target, 'pointermove', [100, 90, 100]); expect(isKept()).toBe(false);
+  });
   it('[SWIPE-05] ends in the middle of a swipe with the item in view, and leaves nothing behind', () => {
     const left = countListeners(); const { target, turns, control } = pages(); send(target, 'pointerdown', [200, 50, 0]); send(target, 'pointermove', [100, 50, 100]); control.destroy(); control.destroy(); expect(turns).toEqual([0]); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0);
     const second = pages(); swipe(second.target, slowly([200, 50], [100, 50])); second.control.destroy();
@@ -155,6 +160,12 @@ describe('bindSwipeDismiss', () => {
   it('[SWIPE-11] begins only where the component allows it, and leaves the mouse and the content that scrolls alone', () => {
     const { target, onDismiss } = drawer({ canStart: event => (event.target as Element).matches('h2') }, false, '<h2>Title</h2><p>Text</p>'); swipe(target.nextElementSibling!, slowly([0, 0], [300, 0])); swipe(target, slowly([0, 0], [300, 0]), { pointerType: 'mouse' }); expect(onDismiss).not.toHaveBeenCalled(); swipe(target, slowly([0, 0], [300, 0])); expect(onDismiss).toHaveBeenCalledTimes(1);
     const sheet = drawer({ edge: () => 'bottom' }, false, '<div style="overflow-y: auto"></div>'); size(sheet.target, { clientHeight: 100, scrollHeight: 500, scrollTop: 40 }); swipe(sheet.target, slowly([0, 0], [0, 150])); expect(sheet.onDismiss).not.toHaveBeenCalled(); (sheet.target as HTMLElement).scrollTop = 0; swipe(sheet.target, slowly([0, 0], [0, 150])); expect(sheet.onDismiss).toHaveBeenCalledTimes(1);
+  });
+  it('[SWIPE-11] begins on the element only, and not on the backdrop of a dialog, which has the dialog as its target', () => {
+    const { element, onDismiss } = drawer(); giveBox(element, { left: 400, top: 0, width: 400, height: 600 });
+    swipe(element, slowly([100, 300], [390, 300])); expect(onDismiss).not.toHaveBeenCalled(); swipe(element, slowly([410, 300], [700, 300])); expect(onDismiss).toHaveBeenCalledTimes(1);
+    // An element without a layout, as in the tests of the adapters, has no place beside it.
+    const plain = drawer(); swipe(plain.element, slowly([100, 300], [400, 300])); expect(plain.onDismiss).toHaveBeenCalledTimes(1);
   });
   it('[SWIPE-11] opens nothing by accident when a swipe begins on a link', () => { const { target } = drawer({}, false, '<a href="#">Link</a>'); const heard = vi.fn(); target.addEventListener('click', heard); swipe(target, slowly([0, 0], [300, 0])); expect(click(target).defaultPrevented).toBe(true); expect(heard).not.toHaveBeenCalled(); });
   it('[SWIPE-12] ends at any moment, also while onDismiss runs, and leaves nothing behind', () => {

@@ -57,6 +57,11 @@ describe('createHoverTimer', () => {
     const { trigger, changes } = part(); enter(trigger); send(trigger, 'pointerdown'); send(trigger, 'pointerup'); leave(trigger); focus(trigger); expect(changes).toEqual([true]); trigger.blur();
     send(trigger, 'pointerdown', touch); send(trigger, 'pointercancel', touch); focus(trigger); expect(changes).toEqual([true, false, true]);
   });
+  it('[HOVER-03] opens for the keyboard after a finger that slipped off the trigger, for which the browser sends no click', () => {
+    const { trigger, changes } = part(); const away = { ...touch, clientX: 80 }; send(trigger, 'pointerdown', touch); send(trigger, 'pointermove', away); send(trigger, 'pointerup', away); wait(400); focus(trigger); expect(changes).toEqual([true]);
+    // The focus of a tap comes when the finger has gone, and its click right after.
+    const field = part('<input>'); send(field.trigger, 'pointerdown', touch); send(field.trigger, 'pointerup', touch); wait(300); focus(field.trigger); field.trigger.click(); expect(field.changes).toEqual([]);
+  });
   it('[HOVER-04] closes when the trigger is pressed, and stays closed until the pointer has left or the focus has moved', () => {
     const { trigger, changes } = part(); enter(trigger); wait(300); send(trigger, 'pointerdown'); expect(changes).toEqual([true, false]); send(trigger, 'pointerup'); trigger.click(); wait(2000); expect(changes).toEqual([true, false]);
     leave(trigger); wait(2000); enter(trigger); wait(300); expect(changes).toEqual([true, false, true]); leave(trigger); wait(2000); changes.length = 0;

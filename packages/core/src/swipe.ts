@@ -52,13 +52,16 @@ function scrolls(target: Element, area: Element, axis: Axis, distance: number): 
 
 function trackSwipe(area: HTMLElement, handlers: SwipeHandlers): () => void {
   const view = getView(area); if (!view) return () => {};
-  const document = area.ownerDocument; const scope = createCleanup(); let endPress: (() => void) | undefined;
+  const document = area.ownerDocument; const scope = createCleanup(); let endPress: (() => void) | undefined; let active = false;
+  // An area inside that scrolls gives the browser every direction back, whatever touch-action says around it and also when
+  // nothing in it can scroll that way. The browser asks here before it takes the finger away from a swipe.
+  scope.listen(area, 'touchmove', event => { if (active && event.cancelable) event.preventDefault(); }, { passive: false });
   scope.listen(area, 'pointerdown', event => {
     const down = event as PointerEvent; const target = down.target as Element;
     if (endPress || taken.has(down) || (down.pointerType !== 'touch' && down.pointerType !== 'pen') || down.button !== 0) return;
     if (target.closest(NO_SWIPE) || isSelected(target, view) || !handlers.accept(down)) return;
     taken.add(down);
-    const press = createCleanup(); let active = false;
+    const press = createCleanup();
     const points = [{ x: down.clientX, y: down.clientY, time: down.timeStamp }];
     const note = ({ clientX, clientY, timeStamp }: PointerEvent) => {
       points.push({ x: clientX, y: clientY, time: timeStamp });
@@ -172,7 +175,8 @@ function fastDuration(element: HTMLElement, view: Window): number {
  * Lets a finger or a pen push an element over its edge: a drawer, a sheet, a message. A swipe begins after 10 pixels towards
  * the edge and gives up when the finger first moves across. It asks `onDismiss` when it ends after 40% of the size of the
  * element or faster than 0.5 pixels per millisecond, and not on its way back. In every other case the element returns. What
- * `createSwipe` leaves alone is left alone here too, and the click that ends a swipe is held back.
+ * `createSwipe` leaves alone is left alone here too, and so is the backdrop of a dialog. The click that ends a swipe is held
+ * back, also when the component closes and ends this binding in `onDismiss`.
  *
  * While the finger moves, the element carries `data-hw-swiping` and `--hw-swipe-offset`, a length to the right or downwards
  * for `translate`. After `onDismiss` has returned true the offset is the size of the element for `--hw-duration-fast`, so it
@@ -188,6 +192,9 @@ export function bindSwipeDismiss(element: HTMLElement, options: SwipeDismissOpti
   const reset = () => { view.clearTimeout(leaving); leaving = undefined; element.removeAttribute(SWIPING); removeProperties(element, OFFSET); };
   const stop = trackSwipe(element, {
     accept(event) {
+      // The backdrop of a modal dialog has the dialog as its target. A press there is beside the element.
+      const { left, top, right, bottom, width } = element.getBoundingClientRect(); const { target, clientX, clientY } = event;
+      if (target === element && width && (clientX < left || clientX > right || clientY < top || clientY > bottom)) return false;
       const edge = leaving === undefined && (options.edge ?? styleEdge)(); if (!edge || options.canStart?.(event, edge) === false) return false;
       axis = edge === 'top' || edge === 'bottom' ? 'y' : 'x';
       sign = edge === 'bottom' || edge === (getDirection(element) === 'rtl' ? 'start' : 'end') ? 1 : -1;

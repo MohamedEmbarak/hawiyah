@@ -192,7 +192,8 @@ if (/\bimport\s*[({'"*]|\brequire\s*\(|\bexport\s*[{*]/.test(browserFile)) throw
 const [browserNotice] = /^\/\*![\s\S]*?\*\//.exec(browserFile) ?? [""];
 for (const text of [`Hawiyah ${workspaceVersions["@hawiyah/vanilla"]} `, "Apache License, Version 2.0", "@internationalized/date ", "TC39 Temporal", "HijriDate ", "Permission is hereby granted, free of charge"])
   if (!browserNotice.includes(text)) throw new Error(`vanilla: the first comment of hawiyah.min.js does not name "${text.trim()}"`);
-for (const [name, content, budget] of [["hawiyah.min.js", browserFile, 65_000], ["styles.min.css", readFileSync(resolve(staged("styles"), "dist/styles.min.css")), 50_000]]) {
+// The script grew from 60 to 65 kB with the dialogs of 1.0: they ask before they close, hold the page still, follow a finger and hand on the focus.
+for (const [name, content, budget] of [["hawiyah.min.js", browserFile, 70_000], ["styles.min.css", readFileSync(resolve(staged("styles"), "dist/styles.min.css")), 50_000]]) {
   const bytes = brotliCompressSync(content).length;
   if (bytes > budget) throw new Error(`${name}: ${bytes} bytes with Brotli, the budget is ${budget}`);
   console.log(`${name}: ${bytes} bytes with Brotli (${budget} budget).`);

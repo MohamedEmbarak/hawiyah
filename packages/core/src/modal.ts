@@ -3,7 +3,7 @@
 // asks the application before a way out is used, and knows where the focus goes.
 import { getView } from './browser-view.js';
 import { createCleanup, type CleanupScope } from './cleanup.js';
-import { cancelDialog, createCloseRequest, openWithFocus, type CloseRequest, type FocusTarget } from './dialog.js';
+import { cancelDialog, createCloseRequest, isModal, openWithFocus, type CloseRequest, type FocusTarget } from './dialog.js';
 import { restoreFocusAfterClose } from './focus.js';
 import { afterMotion } from './motion-end.js';
 import { getOpenModal, lockPageScroll } from './page-lock.js';
@@ -93,6 +93,9 @@ function hasName(dialog: HTMLDialogElement): boolean {
  * movement and its report; nothing waits for a movement. Make it when the dialog is in the document, and destroy it with the
  * component.
  *
+ * A dialog inside another one lives with it: it waits while that one is closed, and closes when that one closes. Open in a
+ * dialog that is closed nobody would see it, and it would still keep the reader from the whole page.
+ *
  * The dialog acts on its own events only: `cancel` bubbles from a file input inside it, and React hands on both events of a
  * dialog inside it.
  */
@@ -101,7 +104,7 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
   /** While the dialog is open as a modal: what has to end with it. */
   let shown: CleanupScope | undefined; let endBody: (() => void) | undefined; let body: HTMLElement | undefined;
   let opener: HTMLElement | null = null; let previous: Element | null = null;
-  let endMotion: (() => void) | undefined; let backdrop = false; let answered = false; let destroyed = false;
+  let endMotion: (() => void) | undefined; let endWait: (() => void) | undefined; let backdrop = false; let answered = false; let destroyed = false;
   /** The opener that the component has named, with the number of presses until then. */
   let named: { control: HTMLElement; count: number } | undefined; const countPresses = () => presses.get(document)?.count ?? 0;
 
@@ -145,10 +148,10 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
     return clientX < left || clientX > right || clientY < top || clientY > bottom;
   };
 
-  /** Neither a dialog inside this one nor the area beside it is the panel that the finger pushes away. */
+  /** A dialog inside this one is not the panel that the finger pushes away. */
   const canSwipe = (event: PointerEvent, edge: SwipeEdge) => {
     const target = event.target as Element;
-    if (settings().closeOnBackdrop === false || target.closest('dialog') !== dialog || isBeside(event)) return false;
+    if (settings().closeOnBackdrop === false || target.closest('dialog') !== dialog) return false;
     // Up and down the finger scrolls the body, so a panel at the lower edge is pushed by its header.
     return edge === 'start' || edge === 'end' || [...dialog.children].some(part => part.matches('header, .hw-drawer-header') && part.contains(target));
   };
@@ -158,10 +161,23 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
     endMotion = afterMotion(dialog, () => { endMotion = undefined; settings().onOpenChangeComplete?.(open); });
   };
 
+  const waitFor = (around: HTMLDialogElement) => {
+    const observer = new view!.MutationObserver(() => { if (around.open) show(); });
+    observer.observe(around, { attributeFilter: ['open'] });
+    const end = endWait = () => { observer.disconnect(); endWait = undefined; };
+    // Two that open together do so in one task.
+    void Promise.resolve().then(() => {
+      if (endWait === end && !around.open) warnInDevelopment(`${settings().component}\u0000around`, `Hawiyah: ${settings().component} is open inside a dialog that is closed, where nobody can see it. It opens with that dialog. Put it beside the dialog to show it alone.`);
+    });
+  };
+
   const show = () => {
-    const { component, initialFocus, defaultFocus } = settings(); backdrop = false;
+    const again = shown !== undefined; shown?.destroy(); shown = undefined; endWait?.(); backdrop = false;
+    const around = dialog.parentElement?.closest<HTMLDialogElement>('dialog:not([open])');
+    if (around) { waitFor(around); return; }
+    const { component, initialFocus, defaultFocus } = settings();
     // The state can stay open although the browser has closed the dialog. It opens again then, for the same opener.
-    if (shown) { shown.destroy(); shown = undefined; opener = modal.opener ?? opener; } else {
+    if (again) opener = modal.opener ?? opener; else {
       previous = document.activeElement; const pressed = presses.get(document)?.control ?? null;
       // An element around the pressed button can have the focus in its place, such as a dialog or the main part of the page.
       opener = modal.opener ?? (isNowhere(previous, document) || (pressed && previous !== pressed && previous!.contains(pressed)) ? pressed : previous as HTMLElement);
@@ -200,6 +216,8 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
   const hide = (report: boolean) => {
     const scope = shown; shown = undefined; backdrop = false;
     scope?.destroy();
+    // The innermost one closes first, so that the browser gives the focus back step by step.
+    for (const inside of [...dialog.querySelectorAll('dialog')].reverse()) if (isModal(inside)) inside.close();
     if (dialog.open) dialog.close();
     returnFocus(report);
     if (report) settle(false);
@@ -211,7 +229,7 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
     sync(open) {
       if (destroyed || !view) return;
       if (open) { if (!dialog.open) show(); return; }
-      modal.opener = undefined;
+      modal.opener = undefined; endWait?.();
       if (shown) hide(true);
     },
     refresh() { if (shown) followBody(); },
@@ -239,7 +257,7 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
     destroy() {
       if (destroyed) return;
       if (shown) hide(false);
-      destroyed = true; endMotion?.(); forgetPresses?.();
+      destroyed = true; endWait?.(); endMotion?.(); forgetPresses?.();
     },
   };
   return modal;

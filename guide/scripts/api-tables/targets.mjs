@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 // The exports whose declarations each page documents. By default a page id
 // maps to create<Name> (vanilla), <Name> (React and Vue) and Hw<Name>Component
 // or Hw<Name>Directive (Angular). A page that documents a different or a
@@ -92,73 +94,13 @@ export const UNOWNED_EXPORTS = [];
 
 /**
  * Dynamic slot names that the published @hawiyah/vue build reads with a computed
- * key (slots-vue.mjs). Each entry names the expression of the read, exactly as
- * the reader prints it, and the name the Vue table writes for it.
+ * key (slots-vue.mjs), by page id. Each entry of vue-slot-patterns.json names the
+ * expression of the read, exactly as the reader prints it, and the name the Vue
+ * table writes for it.
  */
-export const VUE_SLOT_PATTERNS = {
-  tabs: [
-    {
-      name: '<value>',
-      expression: 'item.value',
-      approvedBy: 'lead',
-      reason: 'Tabs renders each panel from the slot named after the value of its item (slots[item.value] in the published build), else from the item content.',
-    },
-    {
-      name: 'tab:<value>',
-      expression: '`tab:${item.value}`',
-      approvedBy: 'lead',
-      reason: 'Tabs renders the text of each tab, in the tab list and in the overflow menu, from the slot tab:<value> (slots[`tab:${item.value}`] in the published build), else from the item label.',
-    },
-  ],
-  table: [
-    {
-      name: 'cell-<key>',
-      expression: '`cell-${column.key}`',
-      approvedBy: 'lead',
-      reason: 'Table renders each body cell from the slot cell-<column key> (slots[`cell-${column.key}`] in dist/display.js of the published build), else from the column cell function or the row value.',
-    },
-  ],
-  'data-table': [
-    {
-      name: 'cell-<key>',
-      expression: '`cell-${column.key}`',
-      approvedBy: 'lead',
-      reason: 'DataTable renders each body cell from the slot cell-<column key> (slots[`cell-${column.key}`] in dist/content.js of the published build), else from the row value.',
-    },
-  ],
-  carousel: [
-    {
-      name: '<id>',
-      expression: 'slide.id',
-      approvedBy: 'lead',
-      reason: 'Carousel renders each slide from the slot named after the slide id (slots[slide.id] in dist/expansion-interactive.js of the published build), else from slide.content.',
-    },
-  ],
-  'description-list': [
-    {
-      name: 'item:<index>',
-      expression: '`item:${index}`',
-      approvedBy: 'lead',
-      reason: 'DescriptionList renders the description of item <index> from the slot item:<index> (slots[`item:${index}`] in dist/content.js of the published build), else from item.description.',
-    },
-  ],
-  timeline: [
-    {
-      name: '<id>',
-      expression: 'item.id',
-      approvedBy: 'lead',
-      reason: 'Timeline renders additional content of an item from the slot named after the item id (slots[item.id] in dist/content.js of the published build).',
-    },
-  ],
-  'notification-list': [
-    {
-      name: '<id>',
-      expression: 'item.id',
-      approvedBy: 'lead',
-      reason: 'NotificationList renders additional content of an item from the slot named after the item id (slots[item.id] in dist/patterns.js of the published build).',
-    },
-  ],
-};
+const slotPatterns = JSON.parse(readFileSync(new URL('./vue-slot-patterns.json', import.meta.url), 'utf8')).entries;
+export const VUE_SLOT_PATTERNS = {};
+for (const { id, ...pattern } of slotPatterns) (VUE_SLOT_PATTERNS[id] ??= []).push(pattern);
 
 export function pascal(id) {
   return id.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('');

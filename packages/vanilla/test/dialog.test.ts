@@ -42,6 +42,11 @@ it('[DIALOG-DATA-01] the attributes of the markup are the options that no script
   controller.close(); expect(document.activeElement).toBe(at('next')); controller.destroy(); expect(dialog.hasAttribute('closedby')).toBe(false);
   const other = make('data-hw-close-on-escape="false" data-hw-initial-focus="title"', { closeOnEscape: true }); other.controller.show(at('opener')); expect(document.activeElement).toBe(at('title')); escape(); expect(other.dialog.open).toBe(false); other.controller.destroy();
 });
+it('[DIALOG-NEST-03] a dialog inside a closed one opens and reports with that one, unless it was closed before', async () => {
+  const { controller } = make(''), log: string[] = [], inner = createDialog(at<HTMLDialogElement>('inner'), { onOpenChange: open => log.push(`open:${open}`), onOpenChangeComplete: open => log.push(`complete:${open}`) });
+  inner.show(); expect(inner.open).toBe(false); controller.show(); await settled(); expect(inner.open).toBe(true); expect(log.splice(0)).toEqual(['open:true', 'complete:true']);
+  inner.close(); controller.close(); await settled(); log.length = 0; inner.show(); inner.close(); controller.show(); await settled(); expect(inner.open).toBe(false); expect(log).toEqual([]); inner.destroy(); controller.destroy();
+});
 it('[DIALOG-VALUE-01] the value of the closing button is the value that the dialog returns, also inside a form', () => {
   const { dialog, controller } = make(''); const submitted = vi.fn((event: Event) => event.preventDefault()); dialog.querySelector('form')!.addEventListener('submit', submitted);
   at('done').insertAdjacentHTML('afterend', '<button id="save" data-hw-dialog-close="saved">Save</button>'); controller.show(); at('save').click();

@@ -194,6 +194,38 @@ describe('createModal', () => {
     body.remove(); body = addBody(); expect(body.hasAttribute('tabindex')).toBe(false); outer.modal.refresh(); expect(body.getAttribute('tabindex')).toBe('0');
     outer.set(false); expect(outer.dialog.getAttribute('style') || null).toBeNull(); expect(body.hasAttribute('tabindex')).toBe(false);
   });
+  describe('a dialog inside another one', () => {
+    const locked = () => document.documentElement.hasAttribute('data-hw-scroll-locked'); let warn: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      // As in a browser: the close event comes in a later task, and the dialog says that it is a modal one.
+      stubLateNativeDialog(); part('outer').append(part('inner')); warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); const { matches } = Element.prototype;
+      vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) { return selector === ':modal' ? (this as HTMLDialogElement).open : matches.call(this, selector); });
+    });
+    it('[MODAL-24] waits for the one around it and opens after it, so the focus goes back step by step', async () => {
+      const inner = make('inner'), outer = make('outer');
+      // The effects of a component run after those of its children.
+      inner.set(true); expect([inner.dialog.open, locked()]).toEqual([false, false]); outer.set(true); await settled();
+      expect([outer.dialog.open, inner.dialog.open]).toEqual([true, true]); expect(outer.dialog.hasAttribute('data-hw-covered')).toBe(true); expect(document.activeElement).toBe(part('inner-button'));
+      inner.set(false); expect(document.activeElement).toBe(part('outer-button')); outer.set(false); expect(document.activeElement).toBe(part('opener')); expect(warn).not.toHaveBeenCalled();
+      // One that is not wanted any more by then stays closed.
+      inner.set(true); inner.set(false); outer.set(true); await settled(); expect(inner.dialog.open).toBe(false); outer.set(false); await settled();
+      inner.set(true); inner.modal.destroy(); outer.set(true); await settled(); expect(inner.dialog.open).toBe(false);
+    });
+    it('[MODAL-25] closes with the one around it and says so, and the page is free', async () => {
+      const inner = make('inner'), outer = make('outer'); outer.set(true); inner.set(true); await settled(); log = [];
+      outer.set(false); expect([outer.dialog.open, inner.dialog.open]).toEqual([false, false]); expect(document.activeElement).toBe(part('opener'));
+      await settled(); await settled(); expect(log.filter(entry => entry.endsWith('closed'))).toEqual(['outer:closed', 'inner:closed']); expect(log.filter(entry => entry.endsWith('left')).sort()).toEqual(['inner:left', 'outer:left']);
+      expect([inner.open, locked()]).toEqual([false, false]); expect(document.activeElement).toBe(part('opener')); outer.set(true); await settled(); expect(inner.dialog.open).toBe(false);
+      // The browser closes the one around, for example through a call of the application.
+      inner.set(true); outer.dialog.close(); await settled(); await settled(); expect([outer.open, inner.open, locked()]).toEqual([false, false, false]);
+    });
+    it('[MODAL-26] keeps nobody from the page while the application holds it open in one that is closed, and says why it is not seen', async () => {
+      const outer = make('outer'), dialog = part<HTMLDialogElement>('inner'), modal = createModal(dialog, () => ({ component: 'ConfirmDialog', onClose() {} })); modals.push(modal);
+      outer.set(true); modal.sync(true); expect(dialog.open).toBe(true); outer.set(false); await settled(); modal.sync(true); expect([dialog.open, locked()]).toEqual([false, false]);
+      await settled(); expect(warn.mock.calls).toEqual([[expect.stringMatching(/^Hawiyah: ConfirmDialog is open inside a dialog that is closed, /)]]);
+      outer.set(true); await settled(); expect(dialog.open).toBe(true); expect(document.activeElement).toBe(part('inner-button')); modal.sync(false); expect(document.activeElement).toBe(part('outer-button'));
+    });
+  });
   it('[MODAL-18] leaves a dialog alone that the application opened with its own call', () => {
     const outer = make('outer', { onCloseRequest: vi.fn() }); outer.dialog.showModal(); expect(outer.modal.cancel(Object.assign(new Event('cancel', { cancelable: true })))).toBe(false);
     const cancel = new Event('cancel', { cancelable: true }); outer.dialog.dispatchEvent(cancel); expect(cancel.defaultPrevented).toBe(false); outer.dialog.close(); expect(log).toEqual([]);

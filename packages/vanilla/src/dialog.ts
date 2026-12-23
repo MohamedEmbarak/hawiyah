@@ -51,7 +51,8 @@ export function connectDialog(dialog: HTMLDialogElement, options: DialogOptions,
       options.onCloseRequest?.(request);
     } : undefined,
     onClose: () => close(returnValue),
-    onOpenChangeComplete(open) { emit<'Dialog'>(dialog, { openChangeComplete: open }); options.onOpenChangeComplete?.(open); },
+    // A dialog inside a closed one opens with that one, later than `show()`.
+    onOpenChangeComplete(open) { notify(); emit<'Dialog'>(dialog, { openChangeComplete: open }); options.onOpenChangeComplete?.(open); },
   }));
   const notify = () => {
     if (notifiedOpen === dialog.open) return;
@@ -62,8 +63,8 @@ export function connectDialog(dialog: HTMLDialogElement, options: DialogOptions,
   /** Reports a closing, whoever closed the dialog, and gives the focus back. */
   const finishClose = () => { if (dialog.open) return; openedHere = false; notify(); modal.sync(false); };
   const close = (value?: string) => {
-    if (scope.destroyed || !dialog.open) return;
-    dialog.close(value);
+    if (scope.destroyed) return;
+    if (dialog.open) dialog.close(value);
     finishClose();
   };
   const show = (opener?: HTMLElement) => {
