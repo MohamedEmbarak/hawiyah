@@ -7,7 +7,7 @@ branch, not the published ones, and it is not the public guide.
 
 ## Page
 
-`/?case=<id>&lang=ar|en&dir=rtl|ltr&mode=light|dark&density=comfortable|compact|mobile|auto&adapters=vanilla,react,vue,angular`
+`/?case=<id>&lang=ar|en&dir=rtl|ltr&mode=light|dark|system&density=comfortable|compact|mobile|auto&adapters=vanilla,react,vue,angular`
 
 - `case` names a module in this folder (`<id>.ts`).
 - `lang` sets the language; `dir` defaults to `rtl` for Arabic and `ltr` for

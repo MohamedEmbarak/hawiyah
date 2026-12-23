@@ -34,17 +34,30 @@ exported as immutable typed data. `TokenPath` uses dotted paths such as
 </html>
 ```
 
-Theme (`hawiyah | dga | custom`), mode (`light | dark`), and density
+Theme (`hawiyah | dga | custom`), mode (`light | dark | system`), and density
 (`comfortable | compact | mobile | auto`) can each be scoped to a subtree. Locale and direction
-remain independent native HTML attributes. The CSS does not automatically follow
-system dark mode: applications choose and persist the mode explicitly.
+remain independent native HTML attributes.
 
-Paper is always light: the dark values stand in `@media screen`, and an application writes the
-dark values of its brand in the same way.
+### Light, dark, or as the device says
+
+`data-hw-mode="system"` has the light or the dark colors, as the device asks, and follows the
+device while the page is open. It needs no script.
+
+- The default stays `light` on every device: a page that was never looked at in dark does not
+  become dark by an update.
+- A part of the page with a mode of its own keeps it, for example a light map inside a dark page.
+- `createThemeVariables({}, { mode: 'system' })` returns `light-dark()` values. They follow the
+  `color-scheme` of the element, so they belong on one with `data-hw-mode="system"`.
+- An application writes the two colors of its brand as `light-dark(<light>, <dark>)`. Such a value
+  follows all three modes.
+- Paper is always light. The dark values stand in `@media screen`.
+- The packages store nothing. The application offers the choice and keeps it, best in a cookie, so
+  that its server writes the attribute.
 
 Nested themes and modes use CSS `light-dark()` and `color-scheme`, supported by
 Chrome/Edge 123+, Firefox 120+, and Safari 17.5+. Older browsers receive light and
-explicit dark fallbacks but do not support every nested combination. Internal
+explicit dark fallbacks, for `system` through `prefers-color-scheme`, but do not support
+every nested combination. Internal
 `--hw-palette-*` variables are implementation details. Override the public
 `--hw-color-*` variables on a custom theme boundary:
 

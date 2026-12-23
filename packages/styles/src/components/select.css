@@ -5,6 +5,8 @@
 :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
   --hw-profile-select-down: , url('../assets/select-down.svg');
   --hw-profile-select-up: , url('../assets/select-up.svg');
+  --hw-profile-select-down-dark: , url('../assets/select-down-dark.svg');
+  --hw-profile-select-up-dark: , url('../assets/select-up-dark.svg');
   --hw-profile-select-disabled: , url('../assets/select-down-disabled.svg');
   --hw-profile-select-size: , 18px 18px;
   --hw-profile-select-position-ltr: , right 10px center;
@@ -17,6 +19,8 @@
 :where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
   --hw-profile-select-down: initial;
   --hw-profile-select-up: initial;
+  --hw-profile-select-down-dark: initial;
+  --hw-profile-select-up-dark: initial;
   --hw-profile-select-disabled: initial;
   --hw-profile-select-size: initial;
   --hw-profile-select-position-ltr: initial;
@@ -26,10 +30,11 @@
   --hw-profile-select-padding-ltr: initial;
   --hw-profile-select-padding-rtl: initial;
 }
+/* A picture of a stylesheet does not learn in every browser which mode the page has, so there is an arrow for each. */
 @media (forced-colors: none) {
   select.hw-select:where(:not([multiple]):is(:not([size]), [size='0'], [size='1'])) {
     appearance: var(--hw-profile-select-appearance, auto);
-    --_hw-select-image: var(--hw-profile-select-down,);
+    --_hw-select-image: var(--_hw-dark-on, var(--hw-profile-select-down,)) var(--_hw-dark-off, var(--hw-profile-select-down-dark,));
     --_hw-select-size: var(--hw-profile-select-size,);
     --_hw-rtl-position: var(--_hw-rtl-only) var(--hw-profile-select-position-rtl,);
     --_hw-select-position: var(--_hw-rtl-position, var(--hw-profile-select-position-ltr,));
@@ -37,7 +42,7 @@
     --hw-profile-field-padding-end: var(--_hw-rtl-padding, var(--hw-profile-select-padding-ltr, var(--hw-space-3)));
     font-size: max(var(--hw-profile-select-font, 1em), var(--hw-control-field-min-font-size, 0px));
   }
-  select.hw-select:where(:not([multiple]):is(:not([size]), [size='0'], [size='1'])):focus { --_hw-select-image: var(--hw-profile-select-up,); }
+  select.hw-select:where(:not([multiple]):is(:not([size]), [size='0'], [size='1'])):focus { --_hw-select-image: var(--_hw-dark-on, var(--hw-profile-select-up,)) var(--_hw-dark-off, var(--hw-profile-select-up-dark,)); }
   select.hw-select:where(:not([multiple]):is(:not([size]), [size='0'], [size='1'])):disabled { --_hw-select-image: var(--hw-profile-select-disabled,); }
 }
 /* WebKit pads a select that it draws itself, as in a theme without a chevron. Such a select has no padding of its own

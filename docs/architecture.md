@@ -53,7 +53,7 @@ Theme, color mode, density, direction, and locale are separate axes:
 </main>
 ```
 
-The theme values are `dga` (default), `hawiyah` (opt-in teal/ivory identity), and `custom` (application overrides); mode values are `light` and `dark`; density values are `comfortable` and `compact`. A selector expresses configuration, not verified coverage of every possible combination. Maintain a tested configuration matrix.
+The theme values are `dga` (default), `hawiyah` (opt-in teal/ivory identity), and `custom` (application overrides); mode values are `light` (default), `dark` and `system`, which follows the device; density values are `comfortable` (default), `compact`, `mobile` and `auto`, which takes the sizes of `mobile` for a finger or in a narrow window. A selector expresses configuration, not verified coverage of every possible combination. Maintain a tested configuration matrix.
 
 The supplied evidence contains 17 decoded files, including Foundations and service/form templates; six files could not be transferred because they exceeded 32 MiB. No standalone web component library was supplied. Local foundation collections are the baseline for token mapping; imported component caches contain multiple versions and need separate reconciliation. Shared tokens therefore do not establish complete component or template parity, official endorsement, or certification.
 

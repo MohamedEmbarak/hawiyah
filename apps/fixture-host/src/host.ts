@@ -13,7 +13,7 @@ export const ADAPTERS: readonly Adapter[] = ['vanilla', 'react', 'vue', 'angular
 export interface FixtureContext {
   readonly lang: 'ar' | 'en';
   readonly dir: 'rtl' | 'ltr';
-  readonly mode: 'light' | 'dark';
+  readonly mode: 'light' | 'dark' | 'system';
   readonly adapter: Adapter;
   readonly params: URLSearchParams;
   /** Picks the English or the Arabic text: the packages ship no built-in strings. */

@@ -10,8 +10,8 @@
   .hw-progress { --_hw-progress-value: light-dark(var(--hw-color-primary), var(--hw-color-primary-text)); }
 }
 @supports not (color: light-dark(white, black)) {
-  :where([data-hw-mode='dark']) :is(.hw-progress, .hw-skeleton, .hw-meter meter, meter.hw-meter) { --_hw-track: color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-surface)); }
-  :where([data-hw-mode='dark']) .hw-progress { --_hw-progress-value: var(--hw-color-primary-text); }
+  :is(.hw-progress, .hw-skeleton, .hw-meter meter, meter.hw-meter) { --_hw-track: var(--_hw-dark-on, var(--hw-color-surface-muted)) var(--_hw-dark-off, color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-surface))); }
+  .hw-progress { --_hw-progress-value: var(--_hw-dark-on, var(--hw-color-primary)) var(--_hw-dark-off, var(--hw-color-primary-text)); }
 }
 .hw-progress { display: block; inline-size: 100%; block-size: 0.5rem; overflow: hidden; border: 0; border-radius: var(--hw-radius-full); background: var(--_hw-track); accent-color: var(--hw-color-primary); }
 progress.hw-progress { appearance: none; }

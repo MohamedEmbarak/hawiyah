@@ -242,6 +242,16 @@
   --hw-profile-button-padding-block: initial;
   --hw-profile-label-font: initial;
 }
+/* The mode of the nearest boundary, in the same way as the theme above: `var(--_hw-dark-on, a) var(--_hw-dark-off, b)` is a in
+   light and b in dark. It is for what is no colour and for browsers without `light-dark()`, so that no other sheet has to ask
+   for a mode: "system" is that of the device, and paper is light. */
+:where(:root, [data-hw-mode]) { --_hw-dark-on: initial; --_hw-dark-off: ; }
+@media screen {
+  :where([data-hw-mode='dark']) { --_hw-dark-on: ; --_hw-dark-off: initial; }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :where([data-hw-mode='system']) { --_hw-dark-on: ; --_hw-dark-off: initial; }
+}
 /* NIC global.css 1565–1641, snapshot hash in docs/nic-web-reference.md.
    Shared CSS preserves adapter-owned markup and the original theme. */
 :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {

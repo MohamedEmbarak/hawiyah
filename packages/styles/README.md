@@ -238,8 +238,22 @@ for paper alone, and `show` prints a part that is left out:
 <p data-hw-print="only">The current version is on www.example.gov.sa.</p>
 ```
 
-A color that the application sets itself stays as it is on paper, so the dark values of a brand
-belong in `@media screen`.
+A color that the application sets itself stays as it is on paper, so the dark value of a brand
+belongs in `light-dark()`, which is light there, or in `@media screen`.
+
+**Light, dark, or as the device says.** `data-hw-mode` on `html`, or on a part of the page, is
+`light` (the default), `dark` or `system`, which has the colors that the device asks for and
+follows it while the page is open. Write a color of your own once for all three, as
+`light-dark(<light>, <dark>)`. What is no color, such as the filter of a logo, needs two rules:
+
+```css
+@media screen {
+  [data-hw-mode='dark'] .agency-logo { filter: brightness(0) invert(1); }
+}
+@media screen and (prefers-color-scheme: dark) {
+  [data-hw-mode='system'] .agency-logo { filter: brightness(0) invert(1); }
+}
+```
 
 **The page behind a modal dialog.** `data-hw-scroll-locked` on `html` keeps it still on the
 screen and leaves it whole on paper; the value `gutter` keeps the place of a scroll bar that

@@ -7,7 +7,8 @@ white GIFs are existing Hawiyah brand assets, not official DGA artwork.
 
 Use the `.hw-brand-loader` composition with one localized status label, empty
 decorative image alt text and the supplied static SVG images for
-`prefers-reduced-motion`. Dark mode selects the white asset. Both image choices
+`prefers-reduced-motion`. The nearest `data-hw-mode` selects the asset, the white one in
+dark mode and for `system` on a dark device. Both image choices
 retain their dimensions when motion preference changes. Applications should
 select one loader for an operation and remove it when work settles.
 

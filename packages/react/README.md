@@ -137,7 +137,8 @@ are CSS attributes on an ancestor, for the whole page on its root element:
 ```
 
 With `auto` the browser takes the [sizes for phones](../styles/README.md#sizes-for-phones)
-for a finger or in a narrow window.
+for a finger or in a narrow window. `data-hw-mode="system"` is light or dark, as the device
+says, and follows it while the page is open.
 
 ## Text is supplied by the application
 

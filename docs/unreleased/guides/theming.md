@@ -11,7 +11,7 @@ Table: Attributes that set the appearance
 | Attribute | Values | Default when the attribute is absent |
 | --- | --- | --- |
 | `data-hw-theme` | dga, hawiyah, custom | The DGA reference profile, the same as dga. |
-| `data-hw-mode` | light, dark | Light. |
+| `data-hw-mode` | light, dark, system | Light. |
 | `data-hw-density` | comfortable, compact, mobile, auto | Comfortable. |
 
 The same values are the types Theme, ColorMode and Density that `@hawiyah/tokens` exports, and the same attributes apply in all four ways of use, because every adapter relies on one stylesheet. A new application writes them on its root element, with the density auto: the controls then have the sizes for phones on a phone, as the section [Density](#density) states.
@@ -22,9 +22,7 @@ The same values are the types Theme, ColorMode and Density that `@hawiyah/tokens
 </html>
 ```
 
-The stylesheet does not follow the colour scheme of the system. The application chooses the mode, stores the choice and writes it to the attribute. Nested modes and themes use the CSS function light-dark() and the property color-scheme, which Chrome and Edge 123, Firefox 120, Safari 17.5 and their later versions support. An older browser receives the light palette and explicit dark fallbacks, and does not support every nested combination.
-
-Paper always has the light colours of the theme. [Printing](../guides/printing.md) says what else changes on a printed page.
+Nested modes and themes use the CSS function light-dark() and the property color-scheme, which Chrome and Edge 123, Firefox 120, Safari 17.5 and their later versions support. An older browser receives the light palette and explicit dark fallbacks, and does not support every nested combination.
 
 The default selectors have zero specificity, so a class or an ordinary attribute selector of the application overrides them without !important.
 
@@ -73,6 +71,92 @@ template: `<div data-hw-theme="hawiyah" data-hw-mode="dark" data-hw-density="com
     <a hwCardFooter class="hw-button" href="/requests/sr-2041">View request details</a>
   </hw-card>
 </div>`
+```
+
+## Light and dark mode
+
+The mode is light on every device unless the application states another one, so a page that nobody has checked in dark mode does not become dark by itself. The mode system is light or dark, as the device asks. It needs no script, and it changes while the page is open when the setting of the device does.
+
+A part of the page keeps the mode that stands on it, for example a map in light mode on a dark page. Such a part states its background and its text colour, because the text colour that it inherits was computed outside it. Paper always has the light colours of the theme, and [Printing](../guides/printing.md) says what else changes on a printed page.
+
+```html title="index.html"
+<html lang="en" dir="ltr" data-hw-mode="system" data-hw-density="auto">
+  <body>
+    <main>…</main>
+    <figure class="map" data-hw-mode="light">…</figure>
+  </body>
+</html>
+```
+
+```css title="src/map.css"
+.map {
+  background: var(--hw-color-surface);
+  color: var(--hw-color-text);
+}
+```
+
+### The choice of the reader
+
+An application can offer the reader three choices: light, dark, and the mode of the device. The packages do not store the choice, so the application does. In a cookie the server can read it, and writes the attribute into the page.
+
+A page that no server writes takes the choice from a small script. The script is a file of its own in the head of the page, without defer. The browser then knows the mode before it paints, and a [content policy](../guides/content-policy.md) that refuses scripts inside the page allows the file.
+
+```html title="index.html"
+<head>
+  <meta charset="utf-8">
+  <title>Services</title>
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" data-mode="light">
+  <meta name="theme-color" content="#1f2a37" media="(prefers-color-scheme: dark)" data-mode="dark">
+  <script src="/colour-mode.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+```
+
+```js title="public/colour-mode.js"
+function showMode(mode) {
+  document.documentElement.dataset.hwMode = mode;
+  // The bar of the browser has the colour of the mode, or of the device.
+  for (const bar of document.querySelectorAll('meta[name="theme-color"]')) {
+    const own = bar.dataset.mode;
+    bar.media = mode === 'system' ? `(prefers-color-scheme: ${own})` : own === mode ? 'all' : 'not all';
+  }
+}
+
+function chooseMode(mode) {
+  document.cookie = `colour-mode=${mode}; path=/; max-age=31536000; samesite=lax`;
+  showMode(mode);
+}
+
+const chosen = /(?:^|; )colour-mode=(light|dark|system)/.exec(document.cookie)?.[1];
+if (chosen) showMode(chosen);
+```
+
+The control of the application calls chooseMode() with light, dark or system. The two meta elements with the name theme-color give the bar of the browser on a phone the colour of the page, which is `--hw-color-surface` of the dga theme in each mode.
+
+### Pictures, maps and charts
+
+A colour that differs in dark mode is written with the function light-dark(), as [Semantic tokens](#semantic-tokens) shows for a brand. A picture that needs another look in dark mode takes two rules: one for the mode dark, and one for the mode system on a dark device.
+
+```css title="src/logo.css"
+@media screen {
+  [data-hw-mode="dark"] .agency-logo { filter: brightness(0) invert(1); }
+}
+@media screen and (prefers-color-scheme: dark) {
+  [data-hw-mode="system"] .agency-logo { filter: brightness(0) invert(1); }
+}
+```
+
+A script that draws with colours of its own, such as a map or a chart, reads the attribute, and asks the browser for the mode of the device when the mode is system. In the listing, drawChart is the function of the application.
+
+```js title="src/chart.js"
+const device = matchMedia('(prefers-color-scheme: dark)');
+
+export function isDark() {
+  const mode = document.documentElement.dataset.hwMode;
+  return mode === 'dark' || (mode === 'system' && device.matches);
+}
+
+device.addEventListener('change', drawChart);
 ```
 
 ## Themes
@@ -166,23 +250,23 @@ An application brand is written as overrides of the public --hw-color-* properti
 ```css title="src/agency-theme.css"
 [data-hw-theme="custom"],
 [data-hw-theme="custom"] [data-hw-mode] {
-  --hw-color-primary: #1754a6;
-  --hw-color-primary-hover: #12458b;
-  --hw-color-primary-active: #103c78;
-  --hw-color-primary-subtle: #eaf2ff;
-  --hw-color-primary-subtle-hover: #d6e5ff;
-  --hw-color-primary-text: #134585;
-  --hw-color-on-primary: #fff;
+  --hw-color-primary: light-dark(#1754a6, #8ab4f0);
+  --hw-color-primary-hover: light-dark(#12458b, #a9c8f5);
+  --hw-color-primary-active: light-dark(#103c78, #c4d9f8);
+  --hw-color-primary-subtle: light-dark(#eaf2ff, #1c3557);
+  --hw-color-primary-subtle-hover: light-dark(#d6e5ff, #234169);
+  --hw-color-primary-text: light-dark(#134585, #8ab4f0);
+  --hw-color-on-primary: light-dark(#ffffff, #10202f);
 }
 ```
 
 A brand colour needs its companions. The hover, active, subtle, subtle-hover, text and on-primary roles above belong together, and the application checks their contrast against the requirements that apply to its content, in light and in dark mode, because the package cannot check a colour that the application chooses.
 
-The package redeclares the colour roles on every element that carries `data-hw-theme` or `data-hw-mode`, so the second selector of the listing restates the brand inside a nested mode. The listing sets one value for both modes; an application with a separate dark palette adds a `[data-hw-mode="dark"]` rule with the dark values inside @media screen, so that paper keeps the light ones.
+The package redeclares the colour roles on every element that carries `data-hw-theme` or `data-hw-mode`, so the second selector of the listing restates the brand inside a nested mode. The first colour of each pair is for light mode and for paper, the second for dark mode, and the browser takes the one of the nearest mode, also when the device chooses it. An application that also serves browsers without light-dark() writes the light colour alone first, and the pairs in an @supports rule that asks for the function.
 
 ### Variables in code
 
-The function createThemeVariables(overrides?, options?) of `@hawiyah/tokens` returns a complete plain object of the public CSS variables. It needs no DOM and can run during server rendering. The options default to the dga theme, light mode and comfortable density, and custom starts from the DGA profile. The density auto is not an option: one object cannot hold the sizes of two screens, so the function throws an error that names the attribute. Keys that are not variable names are ignored. The returned object is applied as a style object or as a server-rendered style attribute. The example overrides three roles only; the other companions stay at the DGA values, and an application that changes the brand sets the seven roles of the listing above.
+The function createThemeVariables(overrides?, options?) of `@hawiyah/tokens` returns a complete plain object of the public CSS variables. It needs no DOM and can run during server rendering. The options default to the dga theme, light mode and comfortable density, and custom starts from the DGA profile. The density auto is not an option: one object cannot hold the sizes of two screens, so the function throws an error that names the attribute. The mode system gives light-dark() values, which follow the property color-scheme of the element, so the element also carries `data-hw-mode="system"`. Keys that are not variable names are ignored. The returned object is applied as a style object or as a server-rendered style attribute. The example overrides three roles only; the other companions stay at the DGA values, and an application that changes the brand sets the seven roles of the listing above.
 
 ```ts title="src/theme.ts"
 import { createThemeVariables } from '@hawiyah/tokens';

@@ -97,7 +97,8 @@ describe('review fixes of milestone 3',()=>{
   });
   it('[PROGRESS-04] the filled part of a progress bar is primary in light mode and primary-text in dark mode, in every way it is drawn',()=>{
     expect(progress).toContain('.hw-progress { --_hw-progress-value: light-dark(var(--hw-color-primary), var(--hw-color-primary-text)); }');
-    expect(progress).toContain(`:where([data-hw-mode='dark']) .hw-progress { --_hw-progress-value: var(--hw-color-primary-text); }`);
+    // A browser without light-dark() takes the same two colours from the mode of the nearest boundary (foundations.css).
+    expect(progress).toContain('.hw-progress { --_hw-progress-value: var(--_hw-dark-on, var(--hw-color-primary)) var(--_hw-dark-off, var(--hw-color-primary-text)); }');
     for(const selector of ['.hw-progress::-webkit-progress-value','.hw-progress::-moz-progress-bar','.hw-progress > span']) expect(declarations(progress,selector)).toContain('background: var(--_hw-progress-value);');
     expect(progress.split('\n').filter(line=>/progress/.test(line)&&/background:[^;]*var\(--hw-color-primary\)/.test(line))).toEqual([]);
     for(const mode of modes){const dark=mode.name.endsWith('dark');const track=dark?mix(mode.color('text'),mode.color('surface'),0.2):mode.color('surface-muted');expect(ratio(mode.color(dark?'primary-text':'primary'),track,mode.color('surface')),mode.name).toBeGreaterThanOrEqual(3);}

@@ -6,6 +6,8 @@ button, input, select, textarea { font: inherit; }
 .masthead-inner { display: flex; align-items: center; justify-content: space-between; min-height: 6rem; gap: 1rem; }
 .brand { display: flex; gap: .8rem; align-items: center; color: var(--hw-color-primary); text-decoration: none; }
 .brand img { inline-size: 8.5rem; block-size: auto; }
+/* A picture only chooses the file: its img stays an item of the flex or grid around it. */
+picture { display: contents; }
 .page-main { padding-block: 1.5rem 0; }
 .settings { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: .7rem; margin-block-end: 1.5rem; padding: 1rem; background: var(--hw-color-surface); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); }
 .settings .hw-label { font-size: .78rem; }
@@ -32,8 +34,8 @@ h2 { font-size: 1.2rem; margin: 0; } h3 { font-size: 1rem; }
 .review-list dt { color: var(--hw-color-text-muted); }
 .review-list dd { margin: 0; overflow-wrap: anywhere; }
 .page-footer { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; color: var(--hw-color-text-muted); border-block-start: 1px solid var(--hw-color-border); padding-block: 2rem; margin-block-start: 3rem; font-size: .8rem; }
-[data-hw-theme='custom'] { --hw-color-primary: #365d87; --hw-color-primary-hover: #254867; --hw-color-primary-subtle: #e9f0f7; --hw-color-primary-subtle-hover: #d3e0ed; --hw-color-primary-text: #365d87; --hw-color-focus: #365d87; }
-[data-hw-theme='custom'][data-hw-mode='dark'] { --hw-color-primary: #9ec7f0; --hw-color-primary-hover: #b8d7f7; --hw-color-on-primary: #10202f; --hw-color-primary-subtle: #21364b; --hw-color-primary-subtle-hover: #2d4a66; --hw-color-primary-text: #9ec7f0; --hw-color-focus: #9ec7f0; }
+/* Both colours of the brand in one rule: the first in light, the second in dark, also when the device decides. */
+[data-hw-theme='custom'] { --hw-color-primary: light-dark(#365d87, #9ec7f0); --hw-color-primary-hover: light-dark(#254867, #b8d7f7); --hw-color-on-primary: light-dark(#fff, #10202f); --hw-color-primary-subtle: light-dark(#e9f0f7, #21364b); --hw-color-primary-subtle-hover: light-dark(#d3e0ed, #2d4a66); --hw-color-primary-text: light-dark(#365d87, #9ec7f0); --hw-color-focus: light-dark(#365d87, #9ec7f0); }
 @media (max-width: 850px) { .hero { grid-template-columns: 1fr 10rem; } .hero-art { transform: scale(.7); } .settings { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 560px) { .hero { grid-template-columns: 1fr; padding-block: 2rem; } .hero-art { display: none; } .settings { grid-template-columns: repeat(2,minmax(0,1fr)); } .catalog-grid, .request-filters { grid-template-columns: 1fr; } .masthead-inner, .section-heading { flex-wrap: wrap; padding-block: 1rem; } .masthead .hw-cluster { gap: .3rem; } .page-footer { align-items: flex-start; flex-direction: column; gap: .7rem; } .review-list { grid-template-columns: 1fr; gap: .5rem; } .review-list dd { margin-block-end: .7rem; } }
 

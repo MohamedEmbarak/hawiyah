@@ -19,6 +19,8 @@ release();
 
 With `data-hw-density="auto"` on the root element the browser takes the
 [sizes for phones](../styles/README.md#sizes-for-phones) for a finger or in a narrow window.
+`data-hw-mode="system"` is light or dark, as the device says, and follows it while the page is
+open.
 
 `enhance(root?, options?)` starts the controller of every element with a `data-hw`
 hook in the root, which is the document when it is left out.

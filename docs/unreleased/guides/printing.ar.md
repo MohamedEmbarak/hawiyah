@@ -2,7 +2,7 @@
 source:
   summary: 8012b190c154
   what-paper-shows: 8318b658d3e0
-  deciding-for-one-element: 32612901714a
+  deciding-for-one-element: 59939043cd71
   a-print-button: 4dbfc0331ef4
   the-page-of-a-confirmation: fbcd02cad392
   sources: af725c467c51
@@ -45,18 +45,17 @@ source:
 <p data-hw-print="only">The current opening hours are on www.example.gov.sa.</p>
 ```
 
-واللون الذي يضبطه التطبيق بنفسه يبقى كما هو على الورق. ولذلك توضع الألوان الداكنة للعلامة التجارية في قاعدة للشاشة، فيأخذ الورق الألوان الفاتحة.
+واللون الذي يضبطه التطبيق بنفسه يبقى كما هو على الورق. ولذلك يُكتب اللون الداكن للعلامة التجارية في الدالة light-dark()، التي تعطي اللون الأول على الورق، أو في قاعدة داخل @media screen.
 
 ```css title="src/agency-theme.css"
-@media screen {
-  [data-hw-theme="custom"][data-hw-mode="dark"] {
-    --hw-color-primary: #7fb2f0;
-    --hw-color-on-primary: #0b1f3a;
-  }
+[data-hw-theme="custom"],
+[data-hw-theme="custom"] [data-hw-mode] {
+  --hw-color-primary: light-dark(#1754a6, #7fb2f0);
+  --hw-color-on-primary: light-dark(#ffffff, #0b1f3a);
 }
 ```
 
-وتوضع المتغيرات التي تعيدها الدالة createThemeVariables في الخاصية `style`، فتنطبق على الورق كما هي. ويبيّن دليل [السمات والطباعة](../guides/theming.md) كيف يكتب التطبيق السمة في ورقة أنماطه بدلًا من ذلك.
+وتوضع المتغيرات التي تعيدها الدالة createThemeVariables في الخاصية `style`، فتنطبق على الورق كما هي. ومتغيرات القيمة system أزواج من هذا النوع، فهي فاتحة على الورق. ويبيّن دليل [السمات والطباعة](../guides/theming.md) كيف يكتب التطبيق السمة في ورقة أنماطه بدلًا من ذلك.
 
 ## زر الطباعة
 
