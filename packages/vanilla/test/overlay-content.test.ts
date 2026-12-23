@@ -1,4 +1,5 @@
-import { createPopover } from '../src/index';
+import { expect, it } from 'vitest';
+import { createMenu, createPopover } from '../src/index';
 import { popoverMotionCases, type MountOverlay } from '../../../tests/helpers/overlay-content-cases';
 
 const mount: MountOverlay = async (_kind, { defaultOpen = false }) => {
@@ -14,3 +15,10 @@ const mount: MountOverlay = async (_kind, { defaultOpen = false }) => {
   return { log, run, unmount: async () => { popover.destroy(); container.remove(); } };
 };
 popoverMotionCases('Vanilla', mount);
+
+it('[POPOVER-COMPLETE-03] a menu, which has the panel of a popover, sends only what its own options report', async () => {
+  const root = document.createElement('div'); root.innerHTML = '<button type="button" data-hw-trigger>Actions</button><div data-hw-panel hidden><button type="button" role="menuitem">Copy</button></div>'; document.body.append(root);
+  const heard: unknown[] = []; root.addEventListener('hw:change', event => { heard.push((event as CustomEvent).detail); }); const menu = createMenu(root);
+  for (const change of [menu.show, menu.close]) { change(); await new Promise(resolve => setTimeout(resolve)); }
+  expect(heard).toEqual([{ open: true }, { open: false }]); menu.destroy(); root.remove();
+});

@@ -103,7 +103,7 @@ describe('createHoverTimer', () => {
     });
     it('[HOVER-06] stops the one click that follows, before the application hears it', () => {
       const { trigger } = part(); const heard = vi.fn(); document.addEventListener('click', heard, true); trigger.addEventListener('click', heard);
-      const click = () => { const event = new MouseEvent('click', { bubbles: true, cancelable: true }); trigger.dispatchEvent(event); return event; };
+      const click = () => { const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }); trigger.dispatchEvent(event); return event; };
       down(trigger); wait(500); send(trigger, 'pointerup', touch); expect(click().defaultPrevented).toBe(true); expect(heard).not.toHaveBeenCalled(); expect(click().defaultPrevented).toBe(false); expect(heard).toHaveBeenCalledTimes(2);
       // The next tap works, and so does a click that comes much later.
       heard.mockClear(); down(trigger); wait(500); send(trigger, 'pointerup', touch); down(trigger); send(trigger, 'pointerup', touch); click(); expect(heard).toHaveBeenCalledTimes(2); down(trigger); wait(500); send(trigger, 'pointerup', touch); wait(400); click(); expect(heard).toHaveBeenCalledTimes(4); document.removeEventListener('click', heard, true);

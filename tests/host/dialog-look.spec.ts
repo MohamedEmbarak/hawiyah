@@ -141,7 +141,8 @@ test('[DIALOG-KEYBOARD-01] every layout stands with its buttons in the part of t
     const { top, bottom } = await box(dialog); expect(top, name).toBeGreaterThanOrEqual(0); expect((await box(dialog.getByRole('button', { name: 'Send' }))).bottom, `${name}: the buttons`).toBeLessThanOrEqual(341);
     if (name === 'plain' || name === 'notice') near(top, 340 - bottom, `${name}: in the middle of what is left`, 2); if (name === 'sheet' || name === 'drawer bottom') near(bottom, 340, `${name}: on the keyboard`);
     await screenKeyboard(page, null); await expect.poll(() => box(dialog), `${name}, afterwards`).toEqual(before);
-    await hide(page, dialog); expect(await root.locator('dialog').evaluateAll(nodes => nodes.filter(node => (node as HTMLElement).style.length).length), `${name}: nothing stays on it`).toBe(0);
+    // The browser reports the closing in a later task.
+    await hide(page, dialog); await expect.poll(() => root.locator('dialog').evaluateAll(nodes => nodes.filter(node => (node as HTMLElement).style.length).length), `${name}: nothing stays on it`).toBe(0);
   }
 });
 

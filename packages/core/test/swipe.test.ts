@@ -17,7 +17,8 @@ function swipe(target: EventTarget, points: Point[], options: PointerEventInit =
 }
 /** Slow enough that only the distance counts: every 10 pixels take 100 milliseconds. */
 const slowly = (from: [number, number], to: [number, number]): Point[] => { const steps = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1])) / 10; return Array.from({ length: steps + 1 }, (_, step) => [from[0] + (to[0] - from[0]) * step / steps, from[1] + (to[1] - from[1]) * step / steps, step * 100] as Point); };
-const click = (target: Element) => { const event = new MouseEvent('click', { bubbles: true, cancelable: true }); target.dispatchEvent(event); return event; };
+/** The click that a browser sends for a press. `element.click()` is the one of a script. */
+const click = (target: Element) => { const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }); target.dispatchEvent(event); return event; };
 const size = (element: Element, properties: Record<string, number>) => { for (const [name, value] of Object.entries(properties)) Object.defineProperty(element, name, { configurable: true, writable: true, value }); };
 
 describe('createSwipe', () => {
@@ -87,6 +88,10 @@ describe('createSwipe', () => {
       const heard = vi.fn(); document.addEventListener('click', heard); ends.push(() => document.removeEventListener('click', heard)); const { target, control } = pages('<a href="#">Link</a>', { onEnd: () => { if (how === 'in the handler') control.destroy(); } });
       swipe(target, slowly([200, 50], [100, 50])); control.destroy(); expect(click(target).defaultPrevented, how).toBe(true); expect(heard, how).not.toHaveBeenCalled(); click(target); expect(heard, how).toHaveBeenCalledTimes(1);
     }
+  });
+  it('[SWIPE-04] leaves the click of a script alone, in the handler and after it', () => {
+    const button = document.createElement('button'); document.body.append(button); const pressed = vi.fn(); button.addEventListener('click', pressed); const { target } = pages(undefined, { onEnd: () => button.click() });
+    swipe(target, slowly([200, 50], [100, 50])); expect(pressed).toHaveBeenCalledTimes(1); button.click(); expect(pressed).toHaveBeenCalledTimes(2); expect(click(target).defaultPrevented).toBe(true);
   });
   it('[SWIPE-06] keeps the browser from dragging a link or an image away under a pen, and leaves a finger that rests to it', () => {
     const pen = { pointerType: 'pen' }; const drag = (target: EventTarget) => { const event = new Event('dragstart', { bubbles: true, cancelable: true }); target.dispatchEvent(event); return !event.defaultPrevented; };

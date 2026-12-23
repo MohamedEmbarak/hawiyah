@@ -1,6 +1,6 @@
 import { Component, Directive, EventEmitter, inject, Input, Output } from '@angular/core';
 import type { SimpleChanges } from '@angular/core';
-import { createTypeahead, getNextEnabledIndex, isTypeaheadKey } from '@hawiyah/core/internal';
+import { createTypeahead, getNextEnabledIndex, isTypeaheadKey, restoreFocus } from '@hawiyah/core/internal';
 import { HwTexts } from './text';
 import { HwPanelDirective } from './popover';
 import { HwTriggerDirective } from './trigger';
@@ -20,7 +20,7 @@ export class HwMenuComponent extends HwPanelDirective {
   }
   override ngAfterViewChecked() { super.ngAfterViewChecked(); if (!this.pendingFocus) return; this.pendingFocus = false; if (this.open) this.panel?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitem"]')[this.active]?.focus(); }
   override ngOnDestroy() { super.ngOnDestroy(); this.typeahead.reset(); }
-  override close(restore = false) { this.typeahead.reset(); super.close(restore); }
+  override close(restore?: boolean) { this.typeahead.reset(); super.close(restore); }
   override show() { if (this.disabled) return; super.show(); this.active = getNextEnabledIndex(-1, 'Home', this.items, 'ltr', 'vertical'); this.focusActive(); }
   private focusActive() { this.changeDetector.detectChanges(); this.place(); this.panel?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitem"]')[this.active]?.focus(); }
   /** @internal Called by the trigger directive. */ triggerKey(event: KeyboardEvent) { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); this.show(); if (event.key === 'ArrowUp') { this.active = getNextEnabledIndex(-1, 'End', this.items, 'ltr', 'vertical'); this.focusActive(); } } }
@@ -28,14 +28,14 @@ export class HwMenuComponent extends HwPanelDirective {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) { event.preventDefault(); this.active = getNextEnabledIndex(this.active, event.key, this.items, 'ltr', 'vertical'); this.focusActive(); }
     else if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); this.close(true); }
-    else if (event.key === 'Tab') this.close();
+    else if (event.key === 'Tab') this.close(false);
     // A link item is activated by Space as a button item is; Enter activates both natively.
     else if (event.key === ' ' && (event.target as Element).matches('a[role="menuitem"]')) { event.preventDefault(); (event.target as HTMLElement).click(); }
     else if (!event.isComposing && isTypeaheadKey(event)) { const next = this.typeahead.next(event.key, this.items.map(item => item.label), this.active, index => Boolean(this.items[index]?.disabled)); if (next >= 0) { event.preventDefault(); this.active = next; this.focusActive(); } }
   }
   /** A disabled link item does not navigate; an enabled one reports its value, closes the menu and then navigates natively.
    * The trigger takes focus before the action, so a dialog the action opens returns focus to it; an action that moves focus elsewhere wins. */
-  protected choose(item: HwMenuItem, event?: Event) { if (this.disabled || item.disabled) { event?.preventDefault(); return; } this.opener?.focus(); this.action.emit(item.value); this.close(true); }
+  protected choose(item: HwMenuItem, event?: Event) { if (this.disabled || item.disabled) { event?.preventDefault(); return; } restoreFocus(this.opener); this.action.emit(item.value); this.close(); }
 }
 /** The same for hw-menu: also aria-haspopup, and ArrowDown and ArrowUp open the menu. */
 @Directive({selector: 'button[hwMenuTrigger]', standalone: true, host: {'aria-haspopup': 'menu', '[attr.aria-expanded]': 'popup.open', '[attr.aria-controls]': 'popup.panelId', '(click)': 'popup.press()', '(keydown)': 'popup.triggerKey($event)'}})

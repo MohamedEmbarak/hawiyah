@@ -2,22 +2,24 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ADAPTERS, computed, openCase, section, type Adapter } from './support';
 
 // The case overlay-content in a browser: when a movement ends, what is in the page meanwhile, and where the first focus goes. The
-// two durations are tokens, so a test makes them long, looks at the middle of a movement, and ends it.
+// durations are tokens, so a test makes them long, looks at the middle of a movement, and ends it.
 const SLOW = 5000;
 async function start(page: Page, adapter: Adapter, motion: 'slow' | 'none') {
   await page.emulateMedia({ reducedMotion: motion === 'none' ? 'reduce' : 'no-preference' }); await openCase(page, 'overlay-content', { adapters: [adapter], viewport: { width: 1280, height: 720 } });
-  if (motion === 'slow') await page.evaluate(ms => { for (const name of ['fast', 'normal', 'slow']) document.documentElement.style.setProperty(`--hw-duration-${name}`, `${ms}ms`); }, SLOW);
   const root = section(page, adapter); let heard = '';
+  if (motion === 'slow') await root.evaluate((theme, ms) => { for (const name of ['fast', 'normal', 'slow']) theme.style.setProperty(`--hw-duration-${name}`, `${ms}ms`); }, SLOW);
   return { root, button: (name: string) => root.getByRole('button', { name, exact: true }), hears: async (words: string, when?: string) => { heard = `${heard} ${words}`.trim(); await expect(root.locator('output'), when).toHaveText(heard); } };
 }
 /** The movements of the element itself, and their end. What moves inside it, as the spinner does, goes on. */
 const motions = (element: Locator) => element.evaluate(node => node.getAnimations().map(animation => [(animation as CSSAnimation).animationName ?? (animation as CSSTransition).transitionProperty, animation.effect!.getComputedTiming().duration]));
-const finish = (element: Locator) => element.evaluate(node => { for (const animation of [...node.getAnimations(), ...node.getAnimations({ subtree: true }).filter(({ effect }) => (effect as KeyframeEffect).target === node)]) animation.finish(); });
+/** How a panel comes in: by a transition where it leaves by one, by an animation elsewhere. */
+const fadesIn = (browserName: string, animation: string) => [[browserName === 'chromium' ? 'opacity' : animation, SLOW]];
+const finish = (element: Locator) => element.evaluate(node => { for (const animation of node.getAnimations({ subtree: true })) if ((animation.effect as KeyframeEffect).target === node) animation.finish(); });
 
 for (const adapter of ADAPTERS) {
   test(`[POPOVER-MOTION-01] ${adapter}: a popover says that its movement has ended when it has, whatever moves inside it`, async ({ page, browserName }) => {
     const { root, button, hears } = await start(page, adapter, 'slow'), panel = root.locator('.hw-popover-panel'), field = root.getByRole('textbox', { name: 'Search the history' });
-    await button('History').click(); await expect(panel).toBeVisible(); await hears('popover:true', 'the panel still fades in'); expect(await motions(panel)).toEqual([['hw-panel-in', SLOW]]);
+    await button('History').click(); await expect(panel).toBeVisible(); await hears('popover:true', 'the panel still fades in'); expect(await motions(panel)).toEqual(fadesIn(browserName, 'hw-panel-in'));
     expect(await panel.locator('.hw-spinner').evaluate(node => [node, ...node.children].some(part => part.getAnimations({ subtree: true }).some(animation => animation.effect!.getComputedTiming().endTime === Infinity)))).toBe(true);
     await finish(panel); await hears('popover:true:complete'); await field.fill('May');
     await button('History').click(); await expect(button('History')).toHaveAttribute('aria-expanded', 'false');
@@ -25,8 +27,13 @@ for (const adapter of ADAPTERS) {
     if (browserName === 'chromium') {
       await hears('popover:false', 'the panel still fades out'); expect(await computed(panel, ['display', 'pointer-events'])).toEqual({ display: 'block', 'pointer-events': 'none' }); expect((await motions(panel)).map(([name]) => name).sort()).toEqual(['display', 'opacity']);
       if (adapter !== 'vanilla') await expect(field).toHaveValue('May');
-      // What turns back says only where it arrives.
-      await button('History').click(); await hears('popover:true'); await finish(panel); await hears('popover:true:complete'); await expect(field).toHaveValue('May');
+      // What turns back does so from where it is, and says only where it has arrived.
+      const [seen, back] = await panel.evaluate(async node => {
+        const frame = () => new Promise(resolve => { requestAnimationFrame(resolve); }), fade = node.getAnimations().find(animation => (animation as CSSTransition).transitionProperty === 'opacity')!; fade.currentTime = 2500; await frame();
+        const half = Number(getComputedStyle(node).opacity); node.closest('.hw-popover')!.querySelector<HTMLElement>('[aria-expanded]')!.click(); await frame(); return [half, Number(getComputedStyle(node).opacity)];
+      });
+      expect(seen).toBeGreaterThan(0.05); expect(seen).toBeLessThan(0.95); expect(Math.abs(back! - seen!), `it turned back at ${seen} and stood at ${back}`).toBeLessThan(0.2);
+      await hears('popover:true'); await finish(panel); await hears('popover:true:complete'); await expect(field).toHaveValue('May');
       await button('History').click(); await hears('popover:false'); await finish(panel); await hears('popover:false:complete');
     } else await hears('popover:false popover:false:complete');
     await expect(panel).toBeHidden(); if (adapter !== 'vanilla') await expect(field).toHaveCount(0);
@@ -55,8 +62,8 @@ for (const adapter of ADAPTERS) {
 
 test('[PANEL-MOTION-02] a menu and a tooltip fade like a popover, and are out of the way as soon as they close', async ({ page, browserName }) => {
   const { root, button } = await start(page, 'vanilla', 'slow'), menu = root.locator('.hw-menu-content'), hint = root.locator('.hw-tooltip');
-  await button('Actions').click(); await expect(menu).toBeVisible(); expect(await motions(menu)).toEqual([['hw-panel-in', SLOW]]); await finish(menu); await page.keyboard.press('Escape'); await expect(button('Actions')).toBeFocused();
-  await button('Help').focus(); await expect(hint).toBeVisible(); expect(await motions(hint)).toEqual([['hw-tooltip-in', SLOW]]); await finish(hint); await page.keyboard.press('Escape');
+  await button('Actions').click(); await expect(menu).toBeVisible(); expect(await motions(menu)).toEqual(fadesIn(browserName, 'hw-panel-in')); await finish(menu); await page.keyboard.press('Escape'); await expect(button('Actions')).toBeFocused();
+  await button('Help').focus(); await expect(hint).toBeVisible(); expect(await motions(hint)).toEqual(fadesIn(browserName, 'hw-tooltip-in')); await finish(hint); await page.keyboard.press('Escape');
   for (const panel of [menu, hint]) {
     if (browserName === 'chromium') { expect((await motions(panel)).map(([name]) => name).sort()).toEqual(['display', 'opacity']); expect(await computed(panel, ['display', 'pointer-events'])).toEqual({ display: 'block', 'pointer-events': 'none' }); await finish(panel); }
     await expect(panel).toBeHidden();

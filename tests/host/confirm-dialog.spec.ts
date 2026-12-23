@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { qualityCases } from './quality';
-import { ADAPTERS, keyboardFocus, openCase, section, type Adapter } from './support';
+import { ADAPTERS, openCase, section, type Adapter } from './support';
 
 // The case confirm-dialog in a browser: where the focus begins, what a reader can still do while the application works, and what
 // the application hears.
@@ -18,7 +18,7 @@ async function start(page: Page, adapter: Adapter, params?: Record<string, strin
   const root = section(page, adapter); let heard = '';
   return {
     root, dialog: root.locator('dialog[open]'),
-    ask: async (name: string) => { await keyboardFocus(page, opener(root, name)); await page.keyboard.press('Enter'); const dialog = root.getByRole('alertdialog'); await expect(dialog).toBeVisible(); return dialog; },
+    ask: async (name: string) => { await opener(root, name).press('Enter'); const dialog = root.getByRole('alertdialog'); await expect(dialog).toBeVisible(); return dialog; },
     hears: async (words: string) => { heard = `${heard} ${words}`.trim(); await expect(root.locator('output')).toHaveText(heard); },
   };
 }

@@ -173,6 +173,10 @@ describe('createModal', () => {
       outer.set(false); expect(outer.dialog.getAttribute('style')).not.toContain('--hw-swipe-offset'); touch(part('text'), 'pointermove', [220, 150, 600]); touch(part('text'), 'pointerup', [300, 150, 700]); expect(outer.dialog.hasAttribute('data-hw-swiping')).toBe(false); expect(log.filter(entry => entry === 'outer:closed')).toHaveLength(1);
     });
   });
+  it('[MODAL-20] keeps no value of an earlier closing', () => {
+    const outer = make('outer'), values: string[] = []; outer.dialog.addEventListener('close', () => values.push(outer.dialog.returnValue));
+    outer.set(true); outer.dialog.close('saved'); outer.set(true); press(part('outer-button')); outer.set(true); outer.set(false); expect(values).toEqual(['saved', '', '']);
+  });
   it('[MODAL-18] leaves a dialog alone that the application opened with its own call', () => {
     const outer = make('outer', { onCloseRequest: vi.fn() }); outer.dialog.showModal(); expect(outer.modal.cancel(Object.assign(new Event('cancel', { cancelable: true })))).toBe(false);
     const cancel = new Event('cancel', { cancelable: true }); outer.dialog.dispatchEvent(cancel); expect(cancel.defaultPrevented).toBe(false); outer.dialog.close(); expect(log).toEqual([]);

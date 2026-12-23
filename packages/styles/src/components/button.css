@@ -121,10 +121,6 @@
   --hw-button-bg: var(--hw-color-danger-background, var(--hw-color-danger));
   --hw-button-fg: var(--hw-dga-on, var(--hw-color-surface)) var(--hw-dga-off, #fff);
 }
-.hw-button:not([data-variant], :disabled, [aria-disabled='true']):active,
-.hw-button[data-variant='primary']:not(:disabled, [aria-disabled='true']):active {
-  background: var(--hw-color-primary-active);
-}
 /* NIC global.css 971–1292. Keep public density sizes; see docs/nic-buttons.md.
    Color switches resolve at the component, including nested theme boundaries. */
 .hw-button {
@@ -241,9 +237,9 @@
 @media (forced-colors: active) {
   /* Retain a visible keyboard indicator even while the key is held down. */
   .hw-button { border: 1px solid ButtonText; }
-  .hw-button:focus-visible:not(:disabled, [aria-disabled='true']) { outline: 2px solid Highlight; outline-offset: 2px; }
+  .hw-button:focus-visible:not(:disabled, [aria-disabled='true']) { outline: var(--hw-focus-width) solid Highlight; outline-offset: var(--hw-focus-offset); }
   .hw-button:is(:disabled, [aria-disabled='true']) { border-color: GrayText; color: GrayText; }
-  .hw-button[aria-disabled='true']:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .hw-button[aria-disabled='true']:focus-visible { outline: var(--hw-focus-width) solid Highlight; outline-offset: var(--hw-focus-offset); }
   .hw-button[aria-busy='true'] { --_hw-busy-ring: ButtonText; }
   .hw-button[aria-busy='true']:is(:disabled, [aria-disabled='true']) { border-color: ButtonText; color: ButtonText; }
 }
@@ -275,7 +271,7 @@
 /* Pressed has an edge and a deeper tint under the pointer, so it does not look like a button that is only pointed at. */
 .hw-button:is(.hw-icon-button,[data-icon-only])[aria-pressed='true'] {
   --hw-button-bg:var(--hw-color-primary-subtle); --hw-button-fg:var(--hw-color-primary-text); --hw-button-border:var(--hw-color-primary);
-  --hw-button-hover:var(--hw-color-primary-subtle-hover); --hw-button-active:var(--hw-color-primary-subtle-hover);
+  --hw-button-hover:var(--hw-color-primary-subtle-hover); --hw-button-active:var(--hw-color-primary-subtle-hover); --hw-button-active-border:var(--hw-color-primary);
   --hw-button-disabled-bg:var(--hw-color-disabled); --hw-button-disabled-border:var(--hw-color-border);
   color:var(--hw-button-fg);
 }

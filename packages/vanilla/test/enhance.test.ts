@@ -61,8 +61,8 @@ describe('every hook', () => {
       return result;
     };
     const { reads } = attempt();
-    // These three read nothing but the element itself, before they change it.
-    expect(reads === 0).toBe(['dialog', 'drawer', 'skip-link'].includes(name));
+    // These two read nothing but the element itself, before they change it.
+    expect(reads === 0).toBe(['dialog', 'drawer'].includes(name));
     // Each read of the markup is a place where a mistake can show. A calendar has thousands: forty of them, evenly.
     for (let read = 1; read <= reads; read += Math.max(1, Math.floor(reads / 40))) {
       const { failed, after, open } = attempt(read);
@@ -124,6 +124,54 @@ describe('an element that cannot start', () => {
     get('input').dispatchEvent(new Event('invalid', { cancelable: true }));
     expect(get('input').getAttribute('aria-invalid')).toBe('true');
     expect(get('input').getAttribute('data-hw-filled')).toBe('false');
+  });
+});
+
+describe('the texts, the language and the calendar of a later enhance', () => {
+  // A server often writes the tag with an underscore, which Intl refuses.
+  const wrong = 'ar_SA', right = 'ar-SA';
+  const heading = () => get('.hw-calendar h3')?.textContent;
+
+  it('[ENHANCE-14] a component that cannot take them is reported, and all others change', () => {
+    mount(`${hookMarkup.calendar!('a').replace(' data-hw-locale="en-GB"', '')}${hookMarkup.pagination!('b').replace(/ data-hw-(?:page|go)-label="[^"]*"/gu, '')}`);
+    const before = written(document.body), calendar = get('[data-hw="calendar"]'), page = () => get('[data-hw-page="1"]').getAttribute('aria-label');
+    const release = started(document, { locale: 'en-GB', texts: { getPageLabel: 'Page {page}', goLabel: 'Go' } }), english = heading();
+    const onError = vi.fn(), second = started(document, { locale: wrong, texts: { getPageLabel: 'صفحة {page}', goLabel: 'اذهب' }, onError });
+    expect(onError.mock.calls).toEqual([[expect.any(RangeError), { element: calendar, name: 'calendar' }]]);
+    expect([heading(), page()]).toEqual([english, 'صفحة 1']);
+
+    // The console names the component when the page gives no onError.
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    started(document, { locale: 'en_GB' })();
+    expect(error.mock.calls).toEqual(Array(2).fill([expect.stringContaining('data-hw="calendar"'), calendar, expect.any(RangeError)]));
+
+    second(); expect([heading(), page()]).toEqual([english, 'Page 1']);
+    getController(calendar, 'calendar')!.setMonth('2026-11-01'); expect(heading()).toBe('November 2026');
+    release(); expect(written(document.body)).toEqual(before);
+  });
+
+  it('[ENHANCE-15] a calendar that waits for its language takes the right one after a wrong one, and leaves nothing of a start that fails', () => {
+    const waiting = (name: Name, id: string, more = '') => hookMarkup[name]!(id).replace(' data-hw-locale="en-GB"', more);
+    mount(`${waiting('calendar', 'a')}${waiting('date-picker', 'b')}${waiting('calendar', 'c', ' data-hw-month="2026-13-01"')}`);
+    const before = written(document.body), drawn = () => [...document.querySelectorAll('.hw-calendar')].map(calendar => calendar.querySelectorAll('.hw-calendar-content h3').length), onError = vi.fn();
+    const release = started(document), second = started(document, { locale: wrong, onError });
+    expect(onError.mock.calls.map(([, { name }]) => name)).toEqual(['calendar', 'date-picker', 'calendar']);
+    expect([drawn(), document.querySelector('.hw-calendar-content')]).toEqual([[0, 0, 0], null]);
+    // The month of the third calendar is no month, which shows when it is drawn.
+    second(); onError.mockClear(); const third = started(document, { locale: right, onError });
+    expect(onError.mock.calls).toEqual([[expect.any(RangeError), { element: get('[data-hw-month]'), name: 'calendar' }]]);
+    expect([drawn(), document.querySelectorAll('.hw-calendar-content').length]).toEqual([[1, 1, 0], 2]);
+    third(); release(); expect(written(document.body)).toEqual(before);
+  });
+
+  it('[ENHANCE-16] ends with the start that a callback stops, so the next start is not disturbed', () => {
+    mount(hookMarkup.calendar!('a').replace(' data-hw-locale="en-GB"', ''));
+    const release = started(document, { locale: 'en-GB' }), english = heading(), mistake = new Error('A test wants to know.');
+    expect(() => enhance(document, { locale: wrong, onError: () => { throw mistake; } })).toThrow(mistake);
+    expect(heading()).toBe(english); release();
+    // Without a language the calendar waits for one again: nothing is left of the wrong one.
+    const onError = vi.fn(); started(document, { onError });
+    expect([onError.mock.calls, heading()]).toEqual([[], undefined]);
   });
 });
 
