@@ -1,3 +1,4 @@
+import { reach } from '../../packages/core/test/fixtures/reader-focus';
 import type { Fixture } from './support';
 
 export default {
@@ -6,5 +7,5 @@ export default {
   react: ({ SearchField }, h) => [h(SearchField, { label: 'Search', clearLabel: 'Clear', searchLabel: 'Find', showSearchButton: true, defaultValue: 'res', suggestions: ['Residence permit'], getResultsMessage: '{count} results', size: 'lg', variant: 'filled' })],
   vue: ({ SearchField }, h) => [h(SearchField, { label: 'Search', clearLabel: 'Clear', searchLabel: 'Find', showSearchButton: true, defaultValue: 'res', suggestions: ['Residence permit'], getResultsMessage: '{count} results', size: 'lg', variant: 'filled' })],
   angular: `<hw-search-field label="Search" clearLabel="Clear" searchLabel="Find" showSearchButton value="res" [suggestions]="['Residence permit']" getResultsMessage="{count} results" size="lg" variant="filled" />`,
-  show: root => root.querySelector('input')!.focus(),
+  show: root => reach(root.querySelector('input')!),
 } satisfies Fixture;
