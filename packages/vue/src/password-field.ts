@@ -44,7 +44,7 @@ export const PasswordField = defineComponent({
         h(
           "div",
           {
-            class: ["hw-password-control", "hw-password-field"],
+            class: "hw-password-control",
           },
           [
             h(
@@ -83,7 +83,7 @@ export const PasswordField = defineComponent({
                 )
           ],
         ),
-        { bare: true },
+        { root: { class: "hw-password-field" } },
       );
   },
 });

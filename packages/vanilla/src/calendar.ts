@@ -123,7 +123,7 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
   const infoTooltip = createTooltip(info); scope.add(() => infoTooltip.destroy());
   scope.listen(info, 'keydown', event => { if ((event as KeyboardEvent).key === 'Escape' && !infoPanel.hidden) { event.preventDefault(); event.stopPropagation(); infoTooltip.close(); } });
   let model: CalendarMonth;
-  const button = (name: 'previousLabel' | 'nextLabel', action: string) => { const node = document.createElement('button'); node.type = 'button'; node.className = `hw-button hw-calendar-${action === 'previous' ? 'prev' : 'next'}`; const label = say(name); writeText(node, 'aria-label', owner, name, label); node.dataset.variant = 'ghost'; node.dataset.hwCalendarAction = action; node.textContent = hasText(label) ? label! : ''; return node; };
+  const button = (name: 'previousLabel' | 'nextLabel', action: string) => { const node = document.createElement('button'); node.type = 'button'; node.className = `hw-button hw-calendar-${action === 'previous' ? 'prev' : 'next'}`; const label = say(name); writeText(node, 'aria-label', owner, name, label); node.dataset.variant = 'ghost'; node.dataset.size = 'md'; node.dataset.hwCalendarAction = action; node.textContent = hasText(label) ? label! : ''; return node; };
   const dayLabel = templated(root, 'getDayLabel', options.getDayLabel, value => ({ value }));
   const render = (focusDate?: string, focusAction?: string) => {
     refreshBounds();

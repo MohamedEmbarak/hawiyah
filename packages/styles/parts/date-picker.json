@@ -1,0 +1,62 @@
+{
+  "name": "Date picker",
+  "parts": [
+    {
+      "class": "hw-date-picker",
+      "element": "div",
+      "description": "The field with its calendar.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-date-picker-control",
+      "element": "div",
+      "description": "The input and its button.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-date-picker-trigger",
+      "element": "button",
+      "description": "The button that opens the calendar.",
+      "attributes": {
+        "aria-expanded": ["true", "false"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-date-picker-icon",
+      "element": "span",
+      "description": "The icon in that button.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-date-picker-value",
+      "element": "output",
+      "description": "The chosen date in words, for screen readers.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-options",
+      "element": "div",
+      "description": "The row above the calendar in the dialog.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-system",
+      "element": "div",
+      "description": "The choice between the two calendars.",
+      "attributes": {
+        "data-calendar": ["gregory", "islamic-umalqura"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-switch",
+      "element": "div",
+      "description": "The look of that choice; the same element.",
+      "attributes": {
+        "data-calendar": ["gregory", "islamic-umalqura"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

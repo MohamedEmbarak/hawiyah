@@ -89,6 +89,8 @@ const entries: [name: string, show: (html: string) => void | Promise<void>][] = 
   ['React Tabs', html => showReact(r(react.Tabs, { label: 'A', overflowLabel: 'M', items: [{ value: 'a', label: reactContent(html), content: 'A' }] }))],
   ['React Link', html => showReact(r(react.Link, { href: '#a' }, reactContent(html)))],
   ['React Card', html => showReact(r(react.Card, { href: '#a' }, reactContent(html)))],
+  ['React Breadcrumb', html => showReact(r(react.Breadcrumb, { label: 'A', items: [{ label: reactContent(html), href: '#a' }, { label: 'B' }] }))],
+  ['React SecondaryNav', html => showReact(r(react.SecondaryNav, { label: 'A', items: [{ label: reactContent(html), href: '#a' }] }))],
   ['Vue Tabs', html => showVue(() => h(vue.Tabs, { label: 'A', overflowLabel: 'M', items: [row] }, { tab: vueContent(html) }))],
   ['Vue Link', html => showVue(() => h(vue.Link, { href: '#a' }, { default: vueContent(html) }))],
   ['Vue Card', html => showVue(() => h(vue.Card, { href: '#a' }, { default: vueContent(html) }))],

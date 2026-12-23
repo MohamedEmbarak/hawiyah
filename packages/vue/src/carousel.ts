@@ -74,7 +74,7 @@ export const Carousel = defineComponent({
               [slots.slide?.({ item: slide, index }) ?? slide.content],
             ),
           )), !total && h("p", {class: "hw-carousel-empty"}, needText("Carousel", "emptyLabel", props.emptyLabel))]),
-          h("div", { class: "hw-carousel-controls" }, [
+          h("div", { class: "hw-carousel-controls hw-inline" }, [
             props.showIndicators && total > 0 && h("div", {class: "hw-carousel-pagination", role: "group", "aria-label": needText("Carousel", "indicatorsLabel", props.indicatorsLabel, "showIndicators is on")}, props.slides.map((slide, index) => h("button", {class: "hw-carousel-dot", key: slide.id, type: "button", "aria-label": slideLabel(index + 1, total), "aria-current": index === current ? "true" : undefined, onClick: () => select(index)}))),
             h("div", {class: "hw-carousel-arrows"}, [
               h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-previous": "", "aria-label": needText("Carousel", "previousLabel", props.previousLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.loop && current === 0 ? "true" : undefined, onClick: () => step(-1)}),

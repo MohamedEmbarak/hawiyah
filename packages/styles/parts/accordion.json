@@ -1,0 +1,32 @@
+{
+  "name": "Accordion",
+  "parts": [
+    {
+      "class": "hw-accordion",
+      "element": "div",
+      "description": "The list of sections.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-accordion-item",
+      "element": "details",
+      "description": "One section: a heading and what it hides.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-accordion-trigger",
+      "element": "summary",
+      "description": "The heading that opens and closes the section.",
+      "attributes": {
+        "aria-expanded": ["true", "false"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-accordion-content",
+      "element": "div",
+      "description": "What the section shows while it is open.",
+      "since": "0.2.0"
+    }
+  ]
+}

@@ -240,7 +240,7 @@ export const Calendar = defineComponent({
           ),
           h("div", { class: "hw-calendar-heading" }, [
             h(headingTag(props.headingLevel, 3), { "aria-live": "polite", "aria-atomic": "true" }, page.value.label),
-            hijri && h(Tooltip, { class: "hw-calendar-info", content: [rangeText, `\u2066${UMALQURA_MIN_DATE} – ${UMALQURA_MAX_DATE}\u2069`].filter(Boolean).join(" ") }, () => h("span", { tabindex: 0, role: "img", class: "hw-calendar-info-icon hw-tooltip-trigger", "aria-label": rangeText }, h("span", { "aria-hidden": "true" }, "i"))),
+            hijri && h(Tooltip, { class: "hw-calendar-info", content: [rangeText, `\u2066${UMALQURA_MIN_DATE} – ${UMALQURA_MAX_DATE}\u2069`].filter(Boolean).join(" ") }, () => h("span", { tabindex: 0, role: "img", class: "hw-calendar-info-icon", "aria-label": rangeText }, h("span", { "aria-hidden": "true" }, "i"))),
           ]),
           h(
             Button,

@@ -1,0 +1,44 @@
+{
+  "name": "Tree view",
+  "note": "An item carries `aria-level`; the tree is one flat list, and an item never contains its children.",
+  "parts": [
+    {
+      "class": "hw-tree-view",
+      "element": "ul",
+      "description": "The tree as one flat list; `aria-level` of an item is its depth.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tree-item",
+      "element": "li",
+      "description": "One entry with its button and its label only; its children stand after it, never in it.",
+      "attributes": {
+        "aria-expanded": ["true", "false"],
+        "aria-selected": ["true", "false"],
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tree-toggle",
+      "element": "button",
+      "description": "The button that opens the entry.",
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-tree-indent",
+      "default": "calc(var(--hw-space-2) + 2 * var(--hw-space-3) + 1px)",
+      "description": "The indent of one level, set on `hw-tree-view`.",
+      "since": "0.3.0"
+    },
+    {
+      "name": "--hw-tree-depth",
+      "default": "0",
+      "description": "The level of the item minus one.",
+      "note": "The component writes it; in HTML it stands in the `style` of the element.",
+      "since": "0.2.0"
+    }
+  ]
+}

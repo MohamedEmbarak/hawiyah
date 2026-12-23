@@ -56,7 +56,7 @@ export const PortalHeader = defineComponent({
     const cancel = () => { pressed = null; };
     onMounted(() => { root.value?.ownerDocument.addEventListener('pointerdown', outside); root.value?.ownerDocument.addEventListener('pointercancel', cancel); });
     onBeforeUnmount(() => { root.value?.ownerDocument.removeEventListener('pointerdown', outside); root.value?.ownerDocument.removeEventListener('pointercancel', cancel); });
-    const link = (item: PortalNavLink, className?: string) => h('a', {
+    const link = (item: PortalNavLink, className = 'hw-link') => h('a', {
       href: item.href, class: className,
       'aria-current': item.current ? 'page' : undefined, onClick: close,
     }, item.label);
@@ -79,7 +79,7 @@ export const PortalHeader = defineComponent({
           link({...item, current: item.current && !childCurrent}, 'hw-link hw-portal-branch-overview'),
           ...groups.map(group => h('section', { class: 'hw-portal-branch-group' }, [
             group.label && h(headingTag(props.headingLevel, 2), group.label),
-            h('ul', group.links.map(child => h('li', { key: child.href }, link(child, 'hw-link')))),
+            h('ul', group.links.map(child => h('li', { key: child.href }, link(child)))),
           ])),
         ]),
       ]));

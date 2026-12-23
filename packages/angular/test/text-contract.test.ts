@@ -119,7 +119,7 @@ describe('text is supplied by the application', () => {
     expect(calls['slide']).toContainEqual([1, 2]); expect(calls['slide']).toContainEqual([2, 2]); expect(calls['slide']!.some(args => args[0] === 0)).toBe(false);
     expect(root.querySelector('hw-carousel')!.innerHTML).toContain('slide(1,2)');
     // Rating: each option value and the maximum. RatingDisplay: the score and the maximum, as the whole name.
-    expect(calls['rating']!.slice(0, 3)).toEqual([[1, 3], [2, 3], [3, 3]]); expect([...root.querySelectorAll('hw-rating .hw-sr-only')].map(node => node.textContent)).toEqual(['rating(1,3)', 'rating(2,3)', 'rating(3,3)']);
+    expect(calls['rating']!.slice(0, 3)).toEqual([[1, 3], [2, 3], [3, 3]]); expect([...root.querySelectorAll('hw-rating input')].map(node => node.getAttribute('aria-label'))).toEqual(['rating(1,3)', 'rating(2,3)', 'rating(3,3)']);
     expect(calls['value']![0]).toEqual([2.5, 4]); expect(label('.hw-rating-display')).toBe('value(2.5,4)');
     // AvatarGroup: the number of hidden avatars.
     expect(calls['overflow']![0]).toEqual([2]); expect(label('.hw-avatar-group > span.hw-avatar')).toBe('overflow(2)');

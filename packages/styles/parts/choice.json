@@ -1,0 +1,23 @@
+{
+  "name": "Choices",
+  "parts": [
+    {
+      "class": "hw-choice",
+      "element": "label",
+      "description": "A choice with its text: the label around a checkbox, a radio button or a switch.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-choice-list",
+      "element": "div",
+      "description": "The options of a group of choices.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-choice-description",
+      "element": "span",
+      "description": "A second line of text under the label of an option.",
+      "since": "1.0.0"
+    }
+  ]
+}

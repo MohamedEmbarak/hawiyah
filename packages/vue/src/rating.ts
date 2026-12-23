@@ -47,9 +47,6 @@ export const Rating = defineComponent({
           ...Array.from({ length: count }, (_, index) =>
             h(
               "label",
-              {
-                "data-selected": index < current ? "true" : undefined,
-              },
               [
                 h("input", {
                   ref: index === 0 ? element : undefined,

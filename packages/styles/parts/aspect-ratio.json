@@ -1,0 +1,14 @@
+{
+  "name": "Aspect ratio",
+  "parts": [
+    {
+      "class": "hw-aspect-ratio",
+      "element": "div, hw-aspect-ratio",
+      "description": "A box that keeps its proportion; an image or a video in it fills the box.",
+      "attributes": {
+        "data-fit": ["cover", "contain"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

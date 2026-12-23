@@ -35,7 +35,7 @@ export const Tooltip = defineComponent({
     return () => {
       const children = slots.default?.() ?? [];
       return h('span', mergeProps(attrs, {
-        ref: root, 'data-hw': 'tooltip',
+        ref: root, class: 'hw-tooltip-anchor', 'data-hw': 'tooltip',
         onMouseenter: () => { hovered = true; show(); }, onMouseleave: leave,
         onFocusin: () => { focused = true; show(); },
         onFocusout: (event: FocusEvent) => {
@@ -45,7 +45,7 @@ export const Tooltip = defineComponent({
         },
         onKeydown: escape,
       }), [
-        ...children.map(child => isVNode(child) ? cloneVNode(child, { 'aria-describedby': joinIds(child.props?.['aria-describedby'], id) }) : child),
+        ...children.map(child => isVNode(child) ? cloneVNode(child, { class: 'hw-tooltip-trigger', 'aria-describedby': joinIds(child.props?.['aria-describedby'], id) }) : child),
         h('span', { id, role: 'tooltip', class: 'hw-tooltip', 'data-placement': props.placement, 'data-align': props.align, hidden: !open.value }, props.content),
       ]);
     };

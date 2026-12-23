@@ -13,12 +13,9 @@ export const layoutProps = {
   wrap: { type: Boolean, default: undefined },
   columns: [Number, Object] as PropType<LayoutProps["columns"]>,
   minItemWidth: String,
-  side: { type: String as PropType<LayoutProps["side"]>, default: "start" },
+  side: String as PropType<LayoutProps["side"]>,
   sidebarWidth: String,
-  collapseAt: {
-    type: String as PropType<LayoutProps["collapseAt"]>,
-    default: "md",
-  },
+  collapseAt: String as PropType<LayoutProps["collapseAt"]>,
   maxWidth: String,
   ratio: Number,
 } as const;

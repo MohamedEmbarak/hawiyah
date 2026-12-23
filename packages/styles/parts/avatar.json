@@ -1,0 +1,24 @@
+{
+  "name": "Avatar",
+  "parts": [
+    {
+      "class": "hw-avatar",
+      "element": "span, img, hw-avatar",
+      "description": "The picture of a person, or the initials.",
+      "attributes": {
+        "data-size": ["sm", "md", "lg", "xl", "40", "64", "80", "120"],
+        "data-variant": ["circle", "square"]
+      },
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-avatar-size",
+      "default": "2.5rem",
+      "description": "Width and height.",
+      "note": "2.75rem in the theme hawiyah.",
+      "since": "0.2.0"
+    }
+  ]
+}

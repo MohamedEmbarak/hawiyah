@@ -18,9 +18,9 @@ export interface HwCarouselSlide { id?: string; title?: string; content?: string
         </div>
       }
     </div>@if (!slides.length) {<p class="hw-carousel-empty">{{ texts.need('emptyLabel', emptyLabel) }}</p>}</div>
-    <div class="hw-carousel-controls">
+    <div class="hw-carousel-controls hw-inline">
       @if (showIndicators && slides.length) {<div class="hw-carousel-pagination" role="group" [attr.aria-label]="texts.need('indicatorsLabel', indicatorsLabel, 'showIndicators is on')">@for (slide of slides; track slide.id || $index; let index = $index) {<button class="hw-carousel-dot" type="button" [attr.aria-label]="texts.call('getSlideLabel', getSlideLabel, [index + 1, slides.length])" [attr.aria-current]="index === indexValue ? 'true' : null" (click)="select(index)"></button>}</div>}
-      <div class="hw-carousel-arrows"><button class="hw-button hw-carousel-arrow" type="button" data-hw-previous [attr.aria-label]="texts.need('previousLabel', previousLabel)" [disabled]="slides.length < 2" [attr.aria-disabled]="slides.length > 1 && !loop && indexValue === 0 ? 'true' : null" (click)="move(-1)"></button><button class="hw-button hw-carousel-arrow" type="button" data-hw-next [attr.aria-label]="texts.need('nextLabel', nextLabel)" [disabled]="slides.length < 2" [attr.aria-disabled]="slides.length > 1 && !loop && indexValue === slides.length - 1 ? 'true' : null" (click)="move(1)"></button></div>
+      <div class="hw-carousel-arrows"><button class="hw-button hw-carousel-arrow" data-variant="secondary" data-size="md" type="button" data-hw-previous [attr.aria-label]="texts.need('previousLabel', previousLabel)" [disabled]="slides.length < 2" [attr.aria-disabled]="slides.length > 1 && !loop && indexValue === 0 ? 'true' : null" (click)="move(-1)"></button><button class="hw-button hw-carousel-arrow" data-variant="secondary" data-size="md" type="button" data-hw-next [attr.aria-label]="texts.need('nextLabel', nextLabel)" [disabled]="slides.length < 2" [attr.aria-disabled]="slides.length > 1 && !loop && indexValue === slides.length - 1 ? 'true' : null" (click)="move(1)"></button></div>
       <span class="hw-carousel-status hw-sr-only" role="status" aria-live="polite">{{ slides.length ? texts.call('getSlideLabel', getSlideLabel, [indexValue + 1, slides.length]) : texts.need('emptyLabel', emptyLabel) }}</span>
     </div>
   </section>`})

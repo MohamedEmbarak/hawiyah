@@ -1,0 +1,96 @@
+{
+  "name": "Portal header",
+  "parts": [
+    {
+      "class": "hw-portal-header",
+      "element": "header",
+      "description": "The start of every page of a portal.",
+      "authored": {
+        "data-variant": ["sticky"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-notice",
+      "element": "div",
+      "description": "A message above everything else.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-brand",
+      "element": "a",
+      "description": "The brand and the way to the home page.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-menu-toggle",
+      "element": "button",
+      "description": "The button that shows the navigation in a narrow window.",
+      "attributes": {
+        "aria-expanded": ["true", "false"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-branch",
+      "element": "details",
+      "description": "An entry of the navigation that opens a panel.",
+      "attributes": {
+        "data-current": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-branch-panel",
+      "element": "div",
+      "description": "The panel.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-branch-overview",
+      "element": "a",
+      "description": "The link to the page of the entry itself.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-branch-group",
+      "element": "section",
+      "description": "A group of links in the panel.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-header-actions",
+      "element": "div",
+      "description": "The buttons at the end.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-actions",
+      "element": "div",
+      "description": "The earlier name of `hw-portal-header-actions`.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-header-inner",
+      "element": "div",
+      "description": "A box around brand, navigation and actions, in the width of the content.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-header-main",
+      "element": "div",
+      "description": "The same box over the whole width.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-wordmark",
+      "element": "span",
+      "description": "The wordmark of Hawiyah in the colour of the text.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ]
+}

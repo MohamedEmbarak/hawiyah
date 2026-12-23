@@ -91,7 +91,7 @@ export const Popover = defineComponent({
         [
           slots.trigger?.({ attrs: triggerAttrs(), open: shown.value }) ?? h(
             "button",
-            { type: "button", class: "hw-button", "data-variant": props.triggerVariant, ...triggerAttrs() },
+            { type: "button", class: "hw-button", "data-variant": props.triggerVariant, "data-size": "md", ...triggerAttrs() },
             needText("Popover", "triggerLabel", props.triggerLabel, "no trigger slot is given"),
           ),
           h(
