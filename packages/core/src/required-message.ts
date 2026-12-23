@@ -7,11 +7,15 @@ type RequiredControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElemen
 const isSameGroup = (control: RequiredControl, other: RequiredControl) => control === other ||
   control.type === 'radio' && other.type === 'radio' && control.name !== '' && control.name === other.name && control.form === other.form;
 
+/** Whether the answer is missing. A text that the browser cannot read, such as "1e" in a number field, leaves the value empty
+ * too, but then the reader has typed something, and the browser says what is wrong with it. */
+const isMissing = ({ validity }: RequiredControl) => validity.valueMissing && !validity.badInput;
+
 /**
- * Gives native controls the words of the application for a missing answer, in place of those of the browser. While
- * `validity.valueMissing` is true the message is their custom validity, so the browser shows it with a failed submission. It
- * goes when the answer is there, also after a reset, and when `getMessage` returns nothing. A custom validity that the
- * application or the component set for another reason is never touched.
+ * Gives native controls the words of the application for a missing answer, in place of those of the browser. While the answer
+ * is missing the message is their custom validity, so the browser shows it with a failed submission. It goes when the answer is
+ * there, also after a reset, and when `getMessage` returns nothing. A custom validity that the application or the component set
+ * for another reason is never touched.
  *
  * `inputs` is read again at every check, so a live collection such as `root.getElementsByTagName('input')` follows options
  * that come and go. A radio button stands for its whole group, that is every one with its name and its form, because the
@@ -49,7 +53,7 @@ export function observeRequiredMessage(inputs: Iterable<RequiredControl>, getMes
     follow(controls.values().next().value);
     for (const control of [...written.keys()]) if (!controls.has(control)) clear(control);
     for (const control of controls) {
-      if (!hasText(message) || !control.willValidate || !control.validity.valueMissing) { clear(control); continue; }
+      if (!hasText(message) || !control.willValidate || !isMissing(control)) { clear(control); continue; }
       if (!isOurs(control)) {
         // The application has set a text since. That is noted now, because a disabled control does not tell whose text it has.
         written.delete(control);

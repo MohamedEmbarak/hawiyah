@@ -217,9 +217,10 @@ export function coreValueCases() {
 
   test('[CORE-VALUES-20] a text that the browser cannot read is not called a missing answer', async ({ page }) => {
     await openPage(page, '<input id="count" type="number" required aria-label="Count">');
-    const issue = () => page.locator('#count').evaluate((node) => (globalThis as Fixture).core.getValidationIssue((node as HTMLInputElement).validity));
-    expect(await issue()).toBe('valueMissing'); await page.locator('#count').focus(); await page.keyboard.type('1e'); expect(await issue()).toBe('badInput');
-    await page.keyboard.press('Backspace'); expect(await issue()).toBeUndefined();
+    await page.evaluate(() => { (globalThis as Fixture).core.observeRequiredMessage(document.getElementsByTagName('input'), () => 'Enter a count'); });
+    const state = () => page.locator('#count').evaluate((node) => [(globalThis as Fixture).core.getValidationIssue((node as HTMLInputElement).validity), (node as HTMLInputElement).validationMessage === 'Enter a count']);
+    expect(await state()).toEqual(['valueMissing', true]); await page.locator('#count').focus(); await page.keyboard.type('1e'); expect(await state()).toEqual(['badInput', false]);
+    await page.keyboard.press('Backspace'); expect(await state()).toEqual([undefined, false]); await page.keyboard.press('Backspace'); expect(await state()).toEqual(['valueMissing', true]);
   });
 
   test.describe('with a finger', () => {
