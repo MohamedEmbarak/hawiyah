@@ -374,7 +374,7 @@ describe('Feedback', () => {
     const choices = $$('.hw-feedback-actions > button.hw-button[data-variant=secondary]');
     expect(choices.map(button => [button.getAttribute('aria-pressed'), button.textContent])).toEqual([['false', 'Yes'], ['false', 'No']]);
     expect(choices.map(button => button.querySelector('.hw-icon')!.getAttribute('data-icon'))).toEqual(['thumbs-up', 'thumbs-down']);
-    expect($('textarea')).toBeNull(); expect($('p[role=status]').textContent).toBe('');
+    expect($('textarea')).toBeNull(); expect($('div[role=status]').textContent).toBe('');
     expect($('form, fieldset, legend, input[type=radio], h2')).toBeNull(); expect($('.hw-feedback-actions').hasAttribute('role')).toBe(false);
   });
   it('[FEEDBACK-02][service-patterns-12][R05] choosing yes presses it, notifies once and shows the comment step', async () => {
@@ -382,18 +382,17 @@ describe('Feedback', () => {
     const [yes] = $$('.hw-feedback-actions > button'); await click(yes!);
     expect(yes!.getAttribute('aria-pressed')).toBe('true'); expect(change.mock.calls).toEqual([[{ helpful: true, comment: '' }]]);
     const textarea = $<HTMLTextAreaElement>('.hw-feedback-comment textarea'); expect(container.querySelector(`label[for="${textarea.id}"]`)!.textContent).toBe('Tell us more');
-    expect($('.hw-feedback-comment > button').textContent).toBe('Send'); expect($('p[role=status]').textContent).toBe('');
+    expect($('.hw-feedback-comment > button').textContent).toBe('Send'); expect($('[role=status]').textContent).toBe('');
     await click(yes!); expect(change).toHaveBeenCalledTimes(1);
   });
-  it('[FEEDBACK-03] submit reports the value and shows the success message; a later choice empties it', async () => {
+  it('[FEEDBACK-03] submit reports the value once with the comment, and the thanks take the place of the form', async () => {
     const change = vi.fn(); const feedback = vi.fn(); await render(<Feedback {...feedbackTexts} onValueChange={change} onFeedback={feedback} />);
     await click($$('.hw-feedback-actions > button')[0]!);
     const textarea = $<HTMLTextAreaElement>('textarea');
     await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(textarea, 'Thanks'); textarea.dispatchEvent(new Event('input', { bubbles: true })); });
     await click($('.hw-feedback-comment > button'));
-    expect(feedback.mock.calls).toEqual([[{ helpful: true, comment: 'Thanks' }]]); expect($('p[role=status]').textContent).toBe('Thank you');
-    await click($$('.hw-feedback-actions > button')[1]!);
-    expect($('p[role=status]').textContent).toBe(''); expect(change.mock.calls.at(-1)).toEqual([{ helpful: false, comment: 'Thanks' }]);
+    expect(feedback.mock.calls).toEqual([[{ helpful: true, comment: 'Thanks' }]]); expect(change.mock.calls.at(-1)).toEqual([{ helpful: true, comment: 'Thanks' }]);
+    expect($('[role=status]').textContent!.trim()).toBe('Thank you'); expect($$('.hw-feedback button, .hw-feedback textarea')).toEqual([]);
   });
   it('[STATE-02] a controlled value that is not updated keeps the DOM but still notifies; [STATE-03] changing it does not notify', async () => {
     const change = vi.fn(); const value: FeedbackValue = { helpful: null, comment: '' };

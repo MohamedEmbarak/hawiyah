@@ -2,6 +2,7 @@ import './fixtures/texts';
 import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { provideHawiyah } from '@hawiyah/angular';
 import { attributesOf, contentOf, markup, page } from './fixtures/page';
 import { missingTextWarnings } from './fixtures/texts';
 
@@ -18,8 +19,8 @@ describe('Feedback', () => {
   it('[FEEDBACK-01][service-patterns-13] first render: a group labelled by the question, two secondary buttons with aria-pressed=false, no textarea, an empty status', () => {
     const { root } = page(`<hw-feedback ${texts}><p id="extra">More</p></hw-feedback>`);
     const group = root.querySelector('hw-feedback > div.hw-feedback')!, question = group.querySelector('p')!;
-    expect(question.textContent).toBe('Was this page helpful?'); expect(attributesOf(group)).toEqual({ 'aria-labelledby': question.id, class: 'hw-feedback', 'data-choice-variant': 'text', role: 'group' });
-    expect(contentOf(group).map(node => (node as Element).localName)).toEqual(['p', 'div', 'p', 'p']); expect(attributesOf(group.querySelector('.hw-feedback-actions')!)).toEqual({ class: 'hw-feedback-actions' });
+    expect(question.textContent).toBe('Was this page helpful?'); expect(attributesOf(group)).toEqual({ 'aria-labelledby': question.id, class: 'hw-feedback', role: 'group' });
+    expect(contentOf(group).map(node => (node as Element).localName)).toEqual(['p', 'div', 'div', 'p']); expect(attributesOf(group.querySelector('.hw-feedback-actions')!)).toEqual({ class: 'hw-feedback-actions' });
     const buttons = [...group.querySelectorAll('.hw-feedback-actions > button')];
     expect(buttons.map(attributesOf)).toEqual([0, 1].map(() => ({ 'aria-pressed': 'false', class: 'hw-button', 'data-size': 'md', 'data-variant': 'secondary', type: 'button' })));
     expect(buttons.map(button => contentOf(button).map(node => markup(node as Element)).join(''))).toEqual(['<hw-icon aria-hidden="true" class="hw-icon hw-feedback-icon" data-icon="thumbs-up"></hw-icon><span class="hw-feedback-label">Yes</span>', '<hw-icon aria-hidden="true" class="hw-icon hw-feedback-icon" data-icon="thumbs-down"></hw-icon><span class="hw-feedback-label">No</span>']);
@@ -40,17 +41,14 @@ describe('Feedback', () => {
     yes!.click(); update(); expect(state.values).toHaveLength(1);
   });
 
-  it('[FEEDBACK-03] typing then submit notifies feedback once with the value and shows successMessage; a later change empties the status', () => {
+  it('[FEEDBACK-03] typing then submit notifies feedback once with the comment, and the thanks take the place of the form', () => {
     const { root, state, update } = page(`<hw-feedback ${texts} (valueChange)="values.push($event)" (feedback)="sent.push($event)" />`, { values: [] as Value[], sent: [] as Value[] });
-    const [yes, no] = [...root.querySelectorAll<HTMLButtonElement>('.hw-feedback-actions button')];
+    const [yes] = [...root.querySelectorAll<HTMLButtonElement>('.hw-feedback-actions button')];
     yes!.click(); update(); type(root.querySelector('textarea')!, 'Thanks'); update();
     expect(state.values).toEqual([{ helpful: true, comment: '' }, { helpful: true, comment: 'Thanks' }]);
     root.querySelector<HTMLButtonElement>('.hw-feedback-comment > button')!.click(); update();
-    expect(state.sent).toEqual([{ helpful: true, comment: 'Thanks' }]); expect(root.querySelector('[role=status]')!.textContent).toBe('Thank you'); expect(state.values).toHaveLength(2);
-    no!.click(); update();
-    expect(root.querySelector('[role=status]')!.textContent).toBe(''); expect(state.values.at(-1)).toEqual({ helpful: false, comment: 'Thanks' }); expect(pressed(root)).toEqual(['false', 'true']); expect(root.querySelector('textarea')!.value).toBe('Thanks');
-    root.querySelector<HTMLButtonElement>('.hw-feedback-comment > button')!.click(); update(); type(root.querySelector('textarea')!, 'Thanks a lot'); update();
-    expect(root.querySelector('[role=status]')!.textContent).toBe(''); expect(state.sent).toHaveLength(2);
+    expect(state.sent).toEqual([{ helpful: true, comment: 'Thanks' }]); expect(root.querySelector('[role=status]')!.textContent!.trim()).toBe('Thank you'); expect(state.values).toHaveLength(2);
+    expect(root.querySelector('button, textarea')).toBeNull();
   });
 
   // Convention controlled-and-observable-state for Angular: a written value is the initial state and the component then
@@ -135,5 +133,78 @@ describe('Feedback', () => {
     expect(root.querySelector('hw-feedback:not([id]) fieldset')).toBeNull(); expect(state.values).toEqual([{ helpful: true, comment: '', reasons: [] }]);
     expect(root.querySelector<HTMLFieldSetElement>('#disabled .hw-feedback-reasons')!.disabled).toBe(true); expect(boxes(root.querySelector('#disabled')!).map(box => box.checked)).toEqual([false, true]);
     expect(root.querySelector('#unnamed .hw-feedback-reasons legend')).toBeNull(); expect(warnings.some(warning => warning.startsWith('Hawiyah: hw-feedback requires "reasonsLabel"'))).toBe(true);
+  });
+});
+
+// An answer on its way, one that failed and one that arrived. The ids are those of the other adapters.
+describe('Feedback: where the answer is', () => {
+  type Status = 'idle' | 'loading' | 'error' | 'success';
+  const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)!, $$ = <T extends Element = HTMLElement>(selector: string) => [...document.querySelectorAll<T>(selector)];
+  const sending = `${texts} loadingMessage="Sending your answer" errorMessage="Your answer did not arrive. Send it again."`, answered = { helpful: true, comment: 'Slow', reasons: ['clear'] };
+  const answers = () => $$<HTMLButtonElement>('.hw-feedback-actions > button'), send = () => $<HTMLButtonElement>('.hw-feedback-comment > button');
+  const thanks = () => $('.hw-feedback-success'), live = () => $('.hw-feedback > [role=status]'), states = (element: Element) => ['aria-busy', 'aria-disabled', 'disabled'].map(name => element.getAttribute(name));
+  const packaged = '<p class="hw-feedback-success" tabindex="-1"><hw-icon aria-hidden="true" class="hw-icon" data-icon="checkmark-circle-02"></hw-icon> Thank you</p>';
+  /** What the shared hidden regions say; they get a text about a tenth of a second after it was asked for. */
+  const said = async () => { await new Promise(done => setTimeout(done, 160)); return $('[data-hw-announcer][role="status"]')?.textContent; };
+  const withReasons = '[yesReasons]="[{value: \'clear\', label: \'Clear\'}, {value: \'quick\', label: \'Quick\'}]" reasonsLabel="Why?"';
+
+  it('[FEEDBACK-08] a slow answer: the button that sends keeps its place and the focus and says that it is at work; the answers stay, and nothing counts twice', async () => {
+    const { state, update } = page(`<hw-feedback ${sending} ${withReasons} [value]="value" [status]="status" (feedback)="sent.push($event)" (valueChange)="values.push($event)" />`, { value: answered, status: 'idle' as Status, sent: [] as Value[], values: [] as Value[] });
+    expect($('.hw-feedback').dataset['status']).toBe('idle'); expect($$('[data-hw-announcer]')).toHaveLength(2);
+    const button = send(), [yes, no] = answers(); button.focus(); button.click(); update(); expect(state.sent).toEqual([answered]);
+    update({ status: 'loading' });
+    expect(send()).toBe(button); expect(document.activeElement).toBe(button); expect(states(button)).toEqual(['true', 'true', null]); expect($('.hw-feedback').dataset['status']).toBe('loading');
+    expect([yes!, no!].map(states)).toEqual([[null, 'true', null], [null, 'true', null]]); expect($<HTMLTextAreaElement>('textarea').readOnly).toBe(true);
+    const box = $<HTMLInputElement>('input[value=quick]'); expect(box.getAttribute('aria-disabled')).toBe('true');
+    for (const control of [button, no!, box, button]) { control.click(); update(); }
+    expect(state.sent).toHaveLength(1); expect(state.values).toEqual([]); expect(box.checked).toBe(false); expect(yes!.getAttribute('aria-pressed')).toBe('true');
+    expect(await said()).toBe('Sending your answer'); expect(live().textContent).toBe('');
+    $('[data-hw-announcer][role="status"]').textContent = ''; update({ status: 'loading' }); expect(await said()).toBe('');
+    update({ status: 'idle' }); expect([button, yes!, no!, box].map(states)).toEqual([[null, null, null], [null, null, null], [null, null, null], [null, null, null]]); expect($<HTMLTextAreaElement>('textarea').readOnly).toBe(false);
+  });
+
+  it('[FEEDBACK-09] a failing answer: the alert stands below the button, the answer stays and can be sent again', () => {
+    const { state, update } = page(`<hw-feedback ${sending} [value]="value" [status]="status" (feedback)="sent.push($event)" />`, { value: { helpful: false, comment: 'Slow' }, status: 'loading' as Status, sent: [] as Value[] });
+    send().focus(); update({ status: 'error' });
+    const alert = $('.hw-error'); expect(markup(alert)).toBe('<p class="hw-error" role="alert">Your answer did not arrive. Send it again.</p>'); expect(alert.previousElementSibling).toBe(send()); expect(alert.nextElementSibling).toBeNull();
+    expect(document.activeElement).toBe(send()); expect(answers().map(button => button.getAttribute('aria-pressed'))).toEqual(['false', 'true']); expect($<HTMLTextAreaElement>('textarea').value).toBe('Slow');
+    send().click(); update(); expect(state.sent).toEqual([{ helpful: false, comment: 'Slow' }]);
+    update({ status: 'loading' }); expect($('.hw-error')).toBeNull();
+  });
+
+  it('[FEEDBACK-10] the thanks replace the question, the answers and the step; they take the focus of a control that goes, and otherwise the status element says them', () => {
+    const { update } = page(`<button id="other">Other</button><hw-feedback ${sending} ${withReasons} [value]="value" [status]="status"><p id="own">1,284 answers</p></hw-feedback>`, { value: answered, status: 'loading' as Status });
+    const element = live(); send().focus(); update({ status: 'success' });
+    expect($('.hw-feedback').firstElementChild).toBe(thanks()); expect(markup(thanks())).toBe(packaged); expect(document.activeElement).toBe(thanks());
+    expect($$('.hw-feedback button, .hw-feedback textarea, .hw-feedback input')).toEqual([]); expect($('.hw-feedback').hasAttribute('aria-labelledby')).toBe(false);
+    expect(live()).toBe(element); expect(element.textContent).toBe(''); expect($('#own').textContent).toBe('1,284 answers'); expect($$('.hw-feedback-success')).toHaveLength(1);
+    // The next answer: the question is back, and the focus stands on the first answer.
+    update({ status: 'idle' }); expect(thanks()).toBeNull(); expect(document.activeElement).toBe(answers()[0]); expect($('.hw-feedback > p').textContent).toBe('Was this page helpful?'); expect($('.hw-feedback').getAttribute('aria-labelledby')).toBe($('.hw-feedback > p').id);
+    $('#other').focus(); update({ status: 'loading' }); update({ status: 'success' });
+    expect(document.activeElement).toBe($('#other')); expect(live()).toBe(element); expect(contentOf(element).map(node => markup(node as Element))).toEqual([packaged]); expect($$('.hw-feedback-success')).toHaveLength(1);
+    update({ status: 'idle' }); expect(document.activeElement).toBe($('#other')); expect(element.textContent).toBe('');
+  });
+
+  it('[FEEDBACK-11] without a status the thanks come right after the report, once', () => {
+    const { state, update } = page(`<hw-feedback ${sending} [status]="status" (feedback)="sent.push($event)" />`, { status: undefined as Status | undefined, sent: [] as Value[] });
+    expect($('.hw-feedback').hasAttribute('data-status')).toBe(false);
+    answers()[0]!.click(); update(); send().focus(); send().click(); update();
+    expect(state.sent).toEqual([{ helpful: true, comment: '' }]); expect(document.activeElement).toBe(thanks()); expect($('.hw-feedback').dataset['status']).toBe('success'); expect(answers()).toEqual([]);
+    // From here on the application says where the answer is.
+    update({ status: 'idle' }); expect(answers()).toHaveLength(2); update({ status: undefined }); expect(answers()).toHaveLength(2);
+  });
+
+  it('[TEXT-01] the texts for sending and failing are asked for while their status is shown, and the common one comes from the page as well', async () => {
+    const warnings = missingTextWarnings(), named = () => warnings.map(warning => /requires "(\w+)"/.exec(warning)?.[1]);
+    const { update } = page(`<hw-feedback ${texts} [value]="{helpful: true, comment: ''}" [status]="status" />`, { status: 'idle' as Status }); expect(warnings).toEqual([]);
+    update({ status: 'loading' }); expect(named()).toEqual(['loadingMessage']); expect(states(send())).toEqual(['true', 'true', null]);
+    update({ status: 'error' }); expect(named()).toEqual(['loadingMessage', 'errorMessage']); expect($('.hw-error')).toBeNull();
+    TestBed.resetTestingModule(); TestBed.configureTestingModule({ providers: [provideHawiyah({ texts: { loadingMessage: 'Working' } })] });
+    page(`<hw-feedback ${texts} status="loading" />`); expect(await said()).toBe('Working');
+  });
+
+  it('[FEEDBACK-12] the root says the look of the answers only where it is not that of a text', () => {
+    page(['', 'choiceVariant="text"', 'choiceVariant="icon"', 'choiceVariant="icon-text"'].map(variant => `<hw-feedback ${texts} ${variant} />`).join(''));
+    expect($$('.hw-feedback').map(group => group.getAttribute('data-choice-variant'))).toEqual([null, null, 'icon', 'icon-text']);
   });
 });

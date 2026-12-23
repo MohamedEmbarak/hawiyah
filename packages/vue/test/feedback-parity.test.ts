@@ -25,13 +25,13 @@ it('[FEEDBACK-01][service-patterns-13] first render: a group labelled by the p, 
   const question = root.firstElementChild!;
   expect(question.tagName).toBe('P'); expect(question.textContent).toBe('Was this page helpful?');
   expect(root.getAttribute('aria-labelledby')).toBe(question.id); expect(question.id).not.toBe('');
-  expect(root.getAttribute('data-choice-variant')).toBe('text');
+  expect(root.hasAttribute('data-choice-variant')).toBe(false);
   const actions = root.querySelector(':scope > .hw-feedback-actions')!;
   expect(actions.hasAttribute('role')).toBe(false); expect(actions.hasAttribute('aria-label')).toBe(false);
   const buttons = [...actions.children];
   expect(buttons.map(button => [button.matches('button.hw-button[data-variant=secondary]'), button.getAttribute('aria-pressed'), button.querySelector('.hw-feedback-icon')!.getAttribute('data-icon'), button.querySelector('.hw-feedback-label')!.textContent])).toEqual([[true, 'false', 'thumbs-up', 'Yes'], [true, 'false', 'thumbs-down', 'No']]);
   expect(root.querySelector('textarea')).toBeNull();
-  const status = root.querySelector('p[role=status]')!; expect(status.textContent).toBe('');
+  const status = root.querySelector('div[role=status]')!; expect(status.textContent).toBe('');
   expect(root.querySelector('form, fieldset, legend, input[type=radio], h2')).toBeNull();
 });
 
@@ -44,22 +44,20 @@ it('[FEEDBACK-02][service-patterns-12][R05] choosing yes presses it, notifies on
   const area = host.querySelector<HTMLTextAreaElement>('.hw-feedback-comment textarea')!;
   expect(document.querySelector(`label[for="${area.id}"]`)!.textContent).toContain('Tell us more');
   expect(submit(host).textContent).toBe('Send');
-  expect(host.querySelector('p[role=status]')!.textContent).toBe('');
+  expect(host.querySelector('[role=status]')!.textContent).toBe('');
   choice(host, 'Yes').click(); await nextTick();
   expect(change).toHaveBeenCalledOnce();
 });
 
-it('[FEEDBACK-03][service-patterns-12] typing then submit notifies feedback once and fills the status; a new choice empties it', async () => {
+it('[FEEDBACK-03][service-patterns-12] typing then submit notifies feedback once with the comment, and the thanks take the place of the form', async () => {
   const feedback = vi.fn(); const change = vi.fn();
   const host = mount(() => h(Feedback, { ...texts, onFeedback: feedback, 'onUpdate:modelValue': change }));
   choice(host, 'Yes').click(); await nextTick();
   await type(host, 'Thanks');
   submit(host).click(); await nextTick();
   expect(feedback).toHaveBeenCalledExactlyOnceWith({ helpful: true, comment: 'Thanks' });
-  expect(host.querySelector('p[role=status]')!.textContent).toBe('Thank you');
-  choice(host, 'No').click(); await nextTick();
-  expect(host.querySelector('p[role=status]')!.textContent).toBe('');
-  expect(change).toHaveBeenLastCalledWith({ helpful: false, comment: 'Thanks' });
+  expect(change).toHaveBeenLastCalledWith({ helpful: true, comment: 'Thanks' });
+  expect(host.querySelector('[role=status]')!.textContent!.trim()).toBe('Thank you'); expect(host.querySelector('button, textarea')).toBeNull();
 });
 
 it('[STATE-02][STATE-03][STATE-04][service-patterns-12] controlled value: the DOM follows the application only; changes from it do not notify; v-model round-trips', async () => {
@@ -99,7 +97,7 @@ it('[TEXT-01][NAME-02][service-patterns-13] each missing text renders nothing in
   for (const name of Object.keys(texts) as (keyof typeof texts)[]) {
     resetTextWarnings(); warn.mockClear(); app?.unmount(); app = undefined; document.body.replaceChildren();
     const host = mount(() => h(Feedback, { ...texts, [name]: undefined, defaultValue: { helpful: true, comment: '' } } as never));
-    if (name === 'successMessage') { submit(host).click(); await nextTick(); expect(host.querySelector('p[role=status]')!.textContent).toBe(''); }
+    if (name === 'successMessage') { submit(host).click(); await nextTick(); expect(host.querySelector('[role=status]')!.textContent).toBe(''); }
     if (name === 'label') { expect(host.querySelector('.hw-feedback > p:not([role])')).toBeNull(); expect(host.querySelector('.hw-feedback')!.hasAttribute('aria-labelledby')).toBe(false); }
     if (name === 'submitLabel') expect(submit(host).textContent).toBe('');
     if (name === 'yesLabel') expect(choice(host, '')).toBeDefined();

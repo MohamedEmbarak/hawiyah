@@ -1,6 +1,6 @@
 .hw-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-4); padding: var(--hw-space-5); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-canvas); }
-.hw-feedback > p { margin: 0; font-size: var(--hw-text-sm); }
-.hw-feedback > p:first-child { flex: 1 1 12rem; font-weight: var(--hw-weight-medium); }
+.hw-feedback > p:not(.hw-feedback-success) { margin: 0; font-size: var(--hw-text-sm); }
+.hw-feedback > p:first-child:not(.hw-feedback-success) { flex: 1 1 12rem; font-weight: var(--hw-weight-medium); }
 .hw-feedback [aria-pressed='true'] { outline: 2px solid var(--hw-color-primary); outline-offset: 3px; }
 .hw-feedback [role='status'] { flex-basis: 100%; color: var(--hw-color-primary-text); }
 .hw-feedback [role='status']:empty { flex-basis: 0; }
@@ -8,8 +8,35 @@
    the component gets a display. */
 .hw-feedback-comment { display: grid; gap: var(--hw-space-3); flex-basis: 100%; }
 .hw-feedback-comment[hidden] { display: none; }
+/* The thanks of Feedback and RatingFeedback, in the place of the question and the answer. The message can hold a link, so the
+   icon stands beside its first line without cutting the text into columns. */
+.hw-feedback-success {
+  --hw-icon-context-size: 1.25rem;
+  position: relative;
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  min-block-size: 1.25rem;
+  margin: 0;
+  padding-inline-start: calc(1.25rem + var(--hw-space-2));
+  color: var(--hw-color-text);
+  font-size: var(--hw-text-md);
+  font-weight: var(--hw-weight-semibold);
+  line-height: var(--hw-leading-normal);
+  overflow-wrap: anywhere;
+}
+.hw-feedback-success > .hw-icon {
+  position: absolute;
+  inset-block-start: calc((1lh - 1.25rem) / 2);
+  inset-inline-start: 0;
+  color: var(--hw-color-success);
+}
+/* The thanks take the focus of the button that they replace; a reader who pressed it with a pointer sees no frame. */
+.hw-feedback-success:focus { outline: none; }
+.hw-feedback-success:focus-visible { border-radius: var(--hw-radius-xs); outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
 @media (forced-colors: active) {
   .hw-feedback [aria-pressed='true'] { outline-color: Highlight; }
+  .hw-feedback-success > .hw-icon { color: CanvasText; }
+  .hw-feedback-success:focus-visible { outline-color: Highlight; }
 }
 /* Feedback choices: one row of pressed-state buttons in every adapter. */
 .hw-feedback > .hw-inline, .hw-feedback .hw-feedback-actions {
@@ -37,3 +64,8 @@
 /* Reasons for the current answer: a group of checkboxes before the comment field, without a box of its own. */
 .hw-feedback .hw-feedback-reasons { margin: 0; padding: 0; border: 0; min-inline-size: 0; gap: var(--hw-space-2); }
 .hw-feedback .hw-feedback-reasons > legend { padding: 0; margin-block-end: var(--hw-space-2); }
+/* On a small screen the answers stand below the question. Two short ones share the row, long ones take it one by one. */
+@media (max-width: 39.999rem) {
+  .hw-feedback > p:first-child:not(.hw-feedback-success), .hw-feedback .hw-feedback-actions { flex-basis: 100%; }
+  .hw-feedback:not([data-choice-variant='icon']) .hw-feedback-actions > .hw-button { flex: 1 1 auto; }
+}

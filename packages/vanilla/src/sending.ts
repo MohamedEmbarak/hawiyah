@@ -27,6 +27,7 @@ interface SendingParts {
   /** Shows and hides the parts of the component for the status. */
   render: () => void;
 }
+const CONTROL = 'button, input:not([type="hidden"])';
 const holdsFocus = (element: Element | null | undefined) => !!element && element.contains(focusedBeside(element));
 
 /** Writes attributes for as long as the answer is on its way, and what the markup says before and after it. */
@@ -64,14 +65,15 @@ export function createSending(scope: CleanupScope, root: HTMLElement, component:
       if (!thanks.isConnected) if (live && !beside) live.replaceChildren(thanks); else if (live) live.before(thanks); else root.append(thanks);
     }
   };
+  const say = () => { const waiting = message('loadingMessage', 'status is "loading"'); if (waiting) announce(waiting); };
   const change = (next: FeedbackStatus) => {
     const before = status, sent = next === 'success', taken = sent && before !== next && parts.some(holdsFocus), returned = !sent && holdsFocus(thanks);
     status = next; show(taken);
-    if (taken) thanks.focus(); else if (returned) parts.flatMap(part => [...part.querySelectorAll<HTMLElement>('button, input')])[0]?.focus();
-    if (next === 'loading' && before !== next) { const waiting = message('loadingMessage', 'status is "loading"'); if (waiting) announce(waiting); }
+    if (taken) thanks.focus(); else if (returned) parts.flatMap(part => part.matches(CONTROL) ? [part] : [...part.querySelectorAll<HTMLElement>(CONTROL)])[0]?.focus();
+    if (next === 'loading' && before !== next) say();
   };
   if (live) live.replaceChildren();
-  if (given) prepareAnnouncer();
+  if (given) prepareAnnouncer(); if (given === 'loading') say();
   requireText(component, 'successMessage', text(root, 'successMessage', options.successMessage));
   return {
     get status() { return status; },
