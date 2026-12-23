@@ -17,7 +17,9 @@ import { TagInput as TagInputBase } from './tag-input.js';
 import { MultiSelect as MultiSelectBase } from './multi-select.js';
 import { FileDropzone as FileDropzoneBase } from './file-dropzone.js';
 import { Combobox as ComboboxBase } from './combobox.js';
+import { ConfirmDialog as ConfirmDialogBase } from './confirm-dialog.js';
 import { Dialog as DialogBase } from './dialog.js';
+import { DialogRoot as DialogRootBase, DrawerRoot as DrawerRootBase } from './dialog-root.js';
 import { Drawer as DrawerBase } from './drawer.js';
 import { Menu as MenuBase } from './menu.js';
 import { Popover as PopoverBase } from './popover.js';
@@ -103,6 +105,9 @@ export const ErrorSummary = ErrorSummaryBase as unknown as WithNativeAttributes<
 
 export const Dialog = DialogBase as unknown as WithExposed<typeof DialogBase, ModalOverlay>;
 export const Drawer = DrawerBase as unknown as WithExposed<typeof DrawerBase, ModalOverlay>;
+export const ConfirmDialog = ConfirmDialogBase as unknown as WithExposed<typeof ConfirmDialogBase, ModalOverlay>;
+export const DialogRoot = DialogRootBase as unknown as WithExposed<typeof DialogRootBase, ModalOverlay>;
+export const DrawerRoot = DrawerRootBase as unknown as WithExposed<typeof DrawerRootBase, ModalOverlay>;
 export const Popover = PopoverBase as unknown as WithExposed<typeof PopoverBase, Overlay>;
 export const Menu = MenuBase as unknown as WithExposed<typeof MenuBase, Overlay>;
 export const Calendar = CalendarBase as unknown as WithExposed<typeof CalendarBase, Focusable>;

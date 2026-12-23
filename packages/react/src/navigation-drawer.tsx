@@ -17,7 +17,7 @@ export interface NavigationDrawerItem extends NavigationItem {
 }
 /** The same item model; one array feeds SideNavigation and NavigationDrawer. */
 export type SideNavigationItem = NavigationDrawerItem;
-export interface NavigationDrawerProps extends Omit<DrawerProps, 'children' | 'side'> {
+export interface NavigationDrawerProps extends Omit<DrawerProps, 'children' | 'side' | 'size' | 'tone' | 'icon' | 'narrowLayout'> {
   items: readonly NavigationDrawerItem[];
   /** Name of the navigation landmark. `closeLabel` names the close button. */
   navigationLabel: string;
@@ -53,7 +53,7 @@ function routeActivation(event: MouseEvent<HTMLElement>, close: () => void) {
 /** Page navigation in an existing modal Drawer; groups are native disclosures. */
 export function NavigationDrawer({ items, navigationLabel, userContent, side = 'start', closeLabel, className, ...props }: NavigationDrawerProps) {
   const name = text('NavigationDrawer', 'navigationLabel', navigationLabel);
-  return <DialogPanel {...props} component="NavigationDrawer" closeLabel={closeLabel} className={cx('hw-drawer', 'hw-navigation-drawer', className)} data-side={side}>
+  return <DialogPanel {...props} component="NavigationDrawer" closeLabel={closeLabel} className={cx('hw-navigation-drawer', className)} side={side}>
     {({ close }) => <>{userContent && <div className="hw-navigation-drawer-user">{userContent}</div>}
       <nav className="hw-navigation-drawer-nav" aria-label={name} onClick={event => routeActivation(event, close)}>{entries(items)}</nav>
     </>}

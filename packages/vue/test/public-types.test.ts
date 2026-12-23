@@ -14,7 +14,8 @@ const control = ['element', 'focus'], overlay = ['close', 'show'];
 const exposed: Record<string, string[]> = {
   ...Object.fromEntries(['Button', 'Checkbox', 'DateFields', 'DatePicker', 'FileDropzone', 'FileUpload', 'IdentifierField', 'NumberField', 'PasswordField', 'PinInput', 'Radio', 'SearchField', 'Select', 'Slider', 'Switch', 'TagInput', 'TextField', 'Textarea'].map(name => [name, control])),
   ...Object.fromEntries(['Calendar', 'ConfirmationPanel', 'CopyButton', 'ErrorSummary', 'IconButton', 'ResultsView'].map(name => [name, ['focus']])),
-  Combobox: ['close', 'element', 'focus', 'show'], Dialog: ['close', 'element', 'show'], Drawer: ['close', 'element', 'show'], NavigationDrawer: ['close', 'element', 'show'], Menu: overlay, Popover: overlay,
+  ...Object.fromEntries(['Dialog', 'DialogRoot', 'Drawer', 'DrawerRoot', 'NavigationDrawer'].map(name => [name, ['close', 'element', 'show']])),
+  Combobox: ['close', 'element', 'focus', 'show'], Menu: overlay, Popover: overlay,
 };
 /** A value for each required prop, which is enough for every component to render. */
 const values = new Map<unknown, unknown>([[Array, []], [Function, String], [Number, 1], [Object, {}], [String, 'x']]), named: Record<string, string> = { locale: 'en-GB', format: 'iban' };
@@ -24,7 +25,9 @@ it('[SURFACE-05] the instance type of a component has every member that the comp
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   // createHawiyah is a function: it is no component.
   const found = Object.fromEntries(Object.entries(library).filter(([, value]) => typeof value !== 'function').flatMap(([name, component]) => {
-    const node = h(component as Component, required(component as Parameters<typeof required>[0])), container = document.createElement('div'); render(node, container);
+    const node = h(component as Component, required(component as Parameters<typeof required>[0])), container = document.createElement('div');
+    // Inside a dialog, because the parts of one stand nowhere else.
+    render(h(library.DialogRoot, () => node), container);
     const members = Object.keys(node.component!.exposed ?? {}).sort(); render(null, container); return members.length ? [[name, members]] : [];
   }));
   expect(found).toEqual(exposed);

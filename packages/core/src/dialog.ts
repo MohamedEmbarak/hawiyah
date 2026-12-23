@@ -13,6 +13,11 @@ export interface CloseRequest {
   preventDefault(): void;
 }
 
+export function createCloseRequest(reason: CloseRequest['reason'], event: Event): CloseRequest {
+  let prevented = false;
+  return { reason, event, get defaultPrevented() { return prevented; }, preventDefault() { prevented = true; } };
+}
+
 /** Where the focus goes when a dialog opens or has closed: an element, or a function that is asked at that moment. */
 export type FocusTarget = HTMLElement | null | (() => HTMLElement | null);
 
@@ -61,4 +66,12 @@ export function openWithFocus(dialog: HTMLDialogElement, target?: FocusTarget | 
   }
   if (focusedBeside(wanted) !== wanted) wanted.focus();
   if (focusedBeside(wanted) !== wanted) takeBack?.();
+}
+
+/** Closes `dialog` as the browser does it for Escape: with `cancel`, which a listener can refuse, then with `close`. */
+export function cancelDialog(dialog: HTMLDialogElement): void {
+  // Omitting a return value preserves the existing returnValue of the dialog.
+  if (typeof dialog.requestClose === 'function') { dialog.requestClose(); return; }
+  const view = dialog.ownerDocument.defaultView; if (!view) return;
+  if (dialog.dispatchEvent(new view.Event('cancel', { cancelable: true })) && dialog.open) dialog.close();
 }

@@ -23,6 +23,8 @@ export class HwHostAttribute {
     if (current === written) { if (this.authored === null) this.renderer.removeAttribute(this.host, this.name); else this.renderer.setAttribute(this.host, this.name, this.authored); }
     this.written = undefined;
   }
+  /** Like `set`, but only where the application writes nothing: its value stays. */
+  fill(value: string | null): void { const current = this.host.getAttribute(this.name); if (current === null || current === this.written || current === value) this.set(value); }
 }
 
 /** Call in an injection context. The static value is read through HostAttributeToken, not from the hydrated DOM. */

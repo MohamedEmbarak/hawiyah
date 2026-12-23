@@ -4,6 +4,7 @@ import { requireLocale } from './locale.js';
 
 export { announce } from './announce.js';
 export type { CloseRequest, FocusTarget } from './dialog.js';
+export type { ConfirmOptions } from './confirm-dialog.js';
 export { getDirection } from './direction.js';
 export type { Direction, Orientation } from './direction.js';
 export { filterOptions } from './options.js';

@@ -58,7 +58,7 @@ A template ref of a component has the members in this table, and
 | --- | --- |
 | `Button`, `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `NumberField`, `PasswordField`, `SearchField`, `Slider`, `PinInput`, `TagInput`, `FileUpload`, `FileDropzone`, `DatePicker`, `DateFields`, `IdentifierField` | `element`, the native element that holds the control, and `focus()` |
 | `Combobox` | `element`, `focus()`, `show()`, `close()` |
-| `Dialog`, `Drawer`, `NavigationDrawer` | `element`, the native `dialog`, `show(trigger?)` and `close()` |
+| `Dialog`, `Drawer`, `NavigationDrawer`, `DialogRoot`, `DrawerRoot`, `ConfirmDialog` | `element`, the native `dialog`, `show(trigger?)` and `close()` |
 | `Popover`, `Menu` | `show()`, `close()` |
 | `Calendar`, `ConfirmationPanel`, `CopyButton`, `ErrorSummary`, `IconButton`, `ResultsView` | `focus()` |
 
@@ -327,7 +327,9 @@ Migration notes for feedback, content and service patterns (breaking, 0.3.0):
 | `CheckboxGroup` | Any number of choices: the props of `RadioGroup` with a `string[]` `v-model`, reported in the order of the options. `required` means at least one and then needs `requiredMessage`, the validation text of a group without a choice, which the first enabled checkbox holds. The checkboxes share `name`, which is not generated: a form submits one entry for each checked option that is enabled |
 | `Combobox`              | String `v-model`, `size` and `variant` as for `TextField`, `options`, `disabled`, `readonly`; `v-model:open` (`open` controlled when not undefined, `defaultOpen=false`; ignored while disabled or read-only); required `emptyMessage` and `getResultsMessage(count)`; `requiredMessage` when `required` is set; `update:query` is emitted only for typed text; exposes `show()` and `close()`. Structure: `div.hw-field > label, div.hw-combobox, p.hw-hint, p.hw-error`; `div.hw-combobox` wraps only the input, hidden input, listbox and status |
 | `Tabs` | `items`, `label` (or `aria-label` / `aria-labelledby`, written on the tablist and never on `div.hw-tabs`), string `v-model`, `orientation`, `activationMode`, `overflow: menu/scroll` (default menu), `overflowLabel` (required when `overflow` is `menu`); the item's `label` and `content`, or the slots `#tab="{item, index}"` and `#panel="{item, index}"` in their place. Compact horizontal containers move excess labels into a keyboard-accessible disclosure; vertical tabs remain visible. |
-| `Dialog` | Required `title` (`headingLevel` 2) and `closeLabel`, `description` (the native dialog's `aria-describedby`), `closeOnBackdrop`; the first focus goes to the control with `autofocus` in the content, else to the close button; default/footer slots receive `{close}`; slot `#trigger="{ attrs, open }"` for the application's own trigger ([below](#expanded-interactions)); exposes `show(trigger?)` and `close()`; `footer.hw-dialog-footer` is rendered only when the footer slot is given |
+| `Dialog` | Required `title` (`headingLevel` 2) and `closeLabel`, `description` (the native dialog's `aria-describedby`); `v-model:open`, `defaultOpen`, `openChangeComplete`; the ways out `closeOnBackdrop`, `closeOnEscape` and `showCloseButton` (all true) with `@close-request`; `initialFocus`, `finalFocus`; the look `size`, `placement`, `narrowLayout`, `variant`, `tone`, `icon`; default/footer slots receive `{close}`; slot `#trigger="{ attrs, open }"` for the application's own trigger; exposes `show(trigger?)` and `close()`; `footer.hw-dialog-footer` is rendered only when the footer slot is given. See [dialogs](#dialogs) |
+| `DialogRoot`, `DrawerRoot` | The native dialog with all of that behaviour, for an application that puts the parts together itself: `DialogHeader` (`icon`), `DialogTitle` (`headingLevel` 2), `DialogDescription`, `DialogBody`, `DialogFooter` and `DialogClose` (`label` names it when it has no text) |
+| `ConfirmDialog` | Required `title`, `description` and `confirmLabel`; `cancelLabel`, `tone` (`info`), `icon`, `headingLevel` (2), `loading` with `loadingMessage`, `initialFocus`, `finalFocus`, `v-model:open`, `defaultOpen`; `@confirm="data => …"`; the default slot makes it a form, `trigger` as in `Dialog`. `useConfirm()` asks from code. See [dialogs](#dialogs) |
 | `Accordion` | `items: {value,title,content?,open?}[]`, `exclusive`; native details; scoped slots `#title="{item, index}"` (rich content of the summary, which must contain text) and `#content="{item, index}"`; a click on a link, button or form control inside a rich title does not toggle; the state is the array of open item values: `v-model:expanded` / `defaultExpanded` (an item's `open` counts only while neither is given). With `exclusive`, opening an item emits `update:expanded` once, with the one open item |
 | `Card`                  | `header`, default and `footer` slots                                                                                                                                  |
 | `Badge` | Static label; `tone="neutral\|success\|warning\|danger\|info"`, `variant="soft\|outline\|dot"`; [source and adaptations](../../docs/nic-badges.md). |
@@ -358,9 +360,7 @@ Arabic letter variants (أ إ آ ٱ, ؤ, ئ, ى, ة) as well as case and diacrit
 selected option value. Required validation checks selection, not merely typed text.
 Readonly comboboxes never open or change selection. Tabs use roving focus and
 RTL-aware horizontal arrows; manual mode selects through native Enter/Space.
-Dialog uses `showModal()` / `close()` for browser modality and focus containment,
-then returns focus to its connected opener. Tooltips must not contain interactive
-content; use a dialog for interactive help.
+Tooltips must not contain interactive content; use a dialog for interactive help.
 
 The example in `examples/vue` includes independent locale/direction/theme controls,
 a conditional service form, validation, native modal review, local request filtering
@@ -478,7 +478,7 @@ endorsement or a claim about religious moon-sighting determinations.
 | `ToggleGroup` | `options`, `label` (optional when `aria-label` or `aria-labelledby` names the fieldset; otherwise required text), `hint`, `error`, `required` (at least one option; a failed submission marks the fieldset `aria-invalid` until a choice or a reset. With `multiple` the validation text is the application's `requiredMessage`, required under that condition, carried by a visually hidden unnamed checkbox in the group), `name` and `form` (on the radios and hidden inputs, never on the fieldset), `variant: segmented\|outline`; string `v-model` uses native radio selection (`label > input[type=radio] + text`); `multiple` uses string-array `v-model` and `button.hw-button[data-variant=secondary][data-size=md][aria-pressed]`; `defaultValue` has no default (the empty value is `''`, or `[]` in multiple mode); `disabled`, `readonly` (`aria-disabled` on the options, `data-hw-readonly` on the fieldset); hint and error follow the options; `labelHidden` hides the legend visually (`hw-label hw-sr-only`) while it stays the group's accessible name: use it only where the option texts make the purpose visible, as in a toolbar                                                              |
 | `Popover` | `label` (the panel's accessible name; or `aria-label` / `aria-labelledby`, moved from the root to the panel; prints nothing: a visible heading is content referenced with `aria-labelledby`), `triggerLabel` (required unless the `trigger` slot is given), `triggerVariant` (Button variant, default `secondary`), slot `#trigger="{ attrs, open }"` for the application's own element (see below), `align: start\|end` (default `start`), `v-model:open` / `defaultOpen`, `disabled` (an open popover closes); default slot `{close}`; exposes `show()` and `close()`; `div.hw-popover-panel[role=region]`; ordinary Tab navigation; closes on Escape from inside (focus returns to the trigger), on an outside press and when focus moves outside (focus stays where it went) |
 | `Menu` | `label` (names the menu; or `aria-label` / `aria-labelledby`; not printed on the trigger), `triggerLabel` (required unless the `trigger` slot is given), `triggerVariant` (default `secondary`), slot `#trigger="{ attrs, open }"` as in `Popover`, `align: start\|end` (default `start`), `items: {value,label,disabled?,href?}[]`, `v-model:open` / `defaultOpen`, `disabled`, exposed `show()` and `close()`; focuses the trigger, emits `action(value)` once per activation and closes (a link item then navigates); focus that the action moves stays where it went. Space activates a link item too. Structure `div.hw-menu > button, div.hw-menu-content[role=menu] > .hw-menu-item` (a disabled button item is `disabled`, a disabled link item `aria-disabled=true` without `href`). Click, Enter or Space on the trigger opens on the first enabled item, ArrowDown / ArrowUp on the first / last; Home/End/ArrowUp/ArrowDown skip disabled items; type-ahead (500 ms, a repeated letter cycles; an unmatched key keeps its default); Escape returns focus; Tab, an outside press or focus moving outside close without moving focus |
-| `Drawer`      | Dialog API (required `title` and `closeLabel`) with `side: start\|end\|bottom`; modal native dialog and preserved trigger focus; the slots and the exposed `show(trigger?)` and `close()` of Dialog                                                                                                                                             |
+| `Drawer` | Dialog API (required `title` and `closeLabel`) with `side: start\|end\|bottom`, `narrowLayout: side\|sheet\|full` and `surface: default\|muted`, without `variant` and `placement`; modal native dialog and preserved trigger focus; the slots and the exposed `show(trigger?)` and `close()` of Dialog |
 | `ToastRegion` | `messages: {id,title?,message,tone?,urgent?,dismissible?}[]`, required `label`, `getDismissLabel(message)` (required when a message can be dismissed), `@dismiss="remove"`. Set `variant="banner"` and optionally `position="inline"` or a corner. A dismissal listener enables the close action. |
 | `Collapsible` | `label`, `v-model:open` / `defaultOpen`, `disabled` (`summary[aria-disabled=true]` stays focusable; click, Enter and Space change nothing; the application can still set the value); native details/summary with default content slot |
 | `TreeView` | `items: {id,label,disabled?,children?}[]`, `label` (or `aria-label` / `aria-labelledby`), selected-id `v-model`, `defaultValue`, `v-model:expanded`, `defaultExpanded`, `disabled`; required `getExpandLabel(node)` / `getCollapseLabel(node)` name `button.hw-tree-toggle` (outside the tab order, for pointer and screen-reader activation: it expands without selecting and focuses the item); each item is named by its label span (`aria-labelledby`); flattened visible tree with level/position, `--hw-tree-depth`, roving focus that stops at the first and last item, RTL expansion arrows and type-ahead over visible nodes. The tree does not submit a value with a native form |
@@ -499,24 +499,92 @@ listeners, so nothing else is needed on the element:
 </Menu>
 ```
 
-`Dialog`, `Drawer` and `NavigationDrawer` pass the same two to their `trigger`
-slot. There `attrs` hold the listener that opens and `aria-haspopup="dialog"`, and
-no `aria-expanded`: a modal dialog hides its trigger. Focus returns to the element
-that binds them, or to the element given to the exposed `show(trigger?)`:
-
-```vue
-<Dialog title="Review the request" close-label="Close">
-  <template #trigger="{ attrs }"><Button v-bind="attrs">Review</Button></template>
-  Check your answers before you send them.
-</Dialog>
-```
-
 An open panel stays inside the viewport: it is never wider than the viewport and
 moves back inside on opening and on resize, in both directions of text.
 
 Popover is a disclosure, not a focus trap. Menu is for commands/navigation;
 TreeView does not claim drag-and-drop. Toast and notification dismissal is
 caller-owned: update the supplied message array in response to the emitted ID.
+
+### Dialogs
+
+`Dialog`, `Drawer`, `NavigationDrawer`, `ConfirmDialog` and the roots pass the same two to
+their `trigger` slot. There `attrs` hold the listener that opens and
+`aria-haspopup="dialog"`, and no `aria-expanded`: a modal dialog hides its trigger. Focus
+returns to the element that binds them, or to the element given to the exposed
+`show(trigger?)`:
+
+```vue
+<Dialog v-model:open="open" title="Edit the request" close-label="Close" initial-focus="title" @close-request="keepDraft">
+  <template #trigger="{ attrs }"><Button v-bind="attrs">Edit</Button></template>
+  Check your answers before you send them.
+</Dialog>
+```
+
+Escape, a press beside the dialog, the close button and, where the look allows it, a swipe
+close it. `@close-request` comes first with `reason` (`'escape'`, `'backdrop'`,
+`'close-button'` or `'swipe'`), and `preventDefault()` keeps the dialog open, for example
+while a form holds changes. Closing from the application (`v-model:open`, `close`, a form of
+`method="dialog"`) asks nothing. `:close-on-escape="false"`, `:close-on-backdrop="false"`
+and `:show-close-button="false"` take single ways away; a dialog without any of them needs
+an action that closes it, with the first focus there.
+
+The first focus goes to `initialFocus` (`'title'` for a long text, an element, or a function
+that returns one), else to the control with `autofocus` in the content, else to the close
+button. After closing it goes to the opener, or to `finalFocus` when that goes with what the
+dialog was about: a function is called after the state has changed, so it can return the
+button of the next row.
+
+The look: `size` (`sm`, `md`, `lg`, `full`), `placement="top"`, which keeps the upper edge in
+place while the content grows, `narrowLayout="sheet"` or `"full"` for a window below 40rem,
+and `tone` with its icon in the header (`icon` for another one, `false` for none).
+`--hw-dialog-inline-size` and `--hw-drawer-inline-size` set a width of your own. Title and
+footer stay in view, and the body scrolls between them.
+
+Use the parts when the packaged dialog cannot hold what you need, such as a form around the
+body and the footer:
+
+```vue
+<DialogRoot v-model:open="open">
+  <DialogHeader><DialogTitle>Edit the request</DialogTitle><DialogClose label="Close" /></DialogHeader>
+  <form @submit.prevent="save">
+    <DialogBody><DialogDescription>The applicant sees the change at once.</DialogDescription><slot /></DialogBody>
+    <DialogFooter><DialogClose>Cancel</DialogClose><Button type="submit">Save</Button></DialogFooter>
+  </form>
+</DialogRoot>
+```
+
+`ConfirmDialog` asks before something that cannot be taken back. It is a
+`role="alertdialog"`: a press beside it does nothing, Escape and the cancel button close it
+without `confirm`, and the first focus goes to the confirm button, with `tone="danger"` to
+the cancel button. It stays open after `confirm` until the application closes it, so an
+action that fails can say so in place. While `loading` is true the button keeps its place
+and the focus, the fields can be read and not changed, and nothing closes the dialog.
+Without `cancelLabel` the dialog has one button, with which the reader takes note:
+
+```vue
+<ConfirmDialog v-model:open="open" title="Delete the request?" description="It cannot be restored." tone="danger"
+  confirm-label="Delete the request" cancel-label="Keep it" :loading="deleting" loading-message="Deleting the request" @confirm="remove" />
+```
+
+The default slot puts one or two short fields beside the question. The dialog has a form
+then: the browser checks the fields, Enter confirms, and `confirm` carries the `FormData`. A
+dialog with fields stands outside of every other form.
+
+`useConfirm()` asks from code. `confirm` resolves to `true` for the confirm button and to
+`false` for Cancel, Escape, a component that goes away, and a second question; it never
+rejects:
+
+```vue
+<script setup lang="ts">
+import { ConfirmDialog, useConfirm } from "@hawiyah/vue";
+const { confirm, dialogProps } = useConfirm();
+async function remove() {
+  if (await confirm({ title: "Delete the file?", description: "It cannot be restored.", confirmLabel: "Delete the file", cancelLabel: "Keep it", tone: "danger" })) deleteFile();
+}
+</script>
+<template><ConfirmDialog v-bind="dialogProps" /></template>
+```
 
 ## Expanded content and platform patterns
 
@@ -622,7 +690,7 @@ does not simulate these engines or handle provider credentials or transactions.
 | Component          | API |
 | ------------------ | --- |
 | `MobileTopBar`     | Required `title`; `subtitle`, `variant="main|internal"`, `headingLevel` (1); `backHref` with `backLabel` (required when `backHref` is set); `leading`, `title`, `subtitle`, `actions` slots |
-| `NavigationDrawer` | Drawer API: `v-model:open`, `defaultOpen`, `closeOnBackdrop`, `side="start|end"`, `description`; required `title` (`headingLevel` 2), `items`, `navigationLabel` and `closeLabel`; `trigger` (as in Dialog), `user` and `footer` slots; exposes `show(trigger?)` and `close()`. Items `{id, label, href?, icon?, current?, disabled?, expanded?, children?}`: the group that holds the current page, or has `expanded: true`, is rendered open (the reader's own toggles stand until that value changes). A link click closes the drawer unless it was prevented, or when core `bindLinkNavigation` handed it to the router |
+| `NavigationDrawer` | Drawer API: `v-model:open`, `defaultOpen`, `closeOnBackdrop`, `closeOnEscape`, `@close-request`, `initialFocus`, `finalFocus`, `side="start|end"`, `surface`, `description`; required `title` (`headingLevel` 2), `items`, `navigationLabel` and `closeLabel`; `trigger` (as in Dialog), `user` and `footer` slots; exposes `show(trigger?)` and `close()`. Items `{id, label, href?, icon?, current?, disabled?, expanded?, children?}`: the group that holds the current page, or has `expanded: true`, is rendered open (the reader's own toggles stand until that value changes). A link click closes the drawer unless it was prevented, or when core `bindLinkNavigation` handed it to the router |
 | `SideNavigation`   | Required `items` (the `NavigationDrawer` item model; `SideNavigationItem` is the same type) and `label` (or `aria-label` / `aria-labelledby`); `sticky` (false). See [side navigation](#side-navigation) |
 | `CopyButton`       | Required `text` (string or function read at activation), `label`, `copiedMessage` and `failedMessage`; `display="icon\|text"` (icon), `variant` (ghost), `size` (md), `feedbackDuration` (3000), `disabled`; emits `copyResult({status, text})`. See [copy button](#copy-button) |
 | `SiteVerification` | `v-model:open`, `defaultOpen`; `headingLevel` (2) for the headings of the two checks; required `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel`, `httpsDescription`; `domain`; `registrationHref` with `registrationNumber` and `registrationLabel` (required when `registrationHref` is set) and `externalLabel` (required when `registrationExternal`, default on, applies); `mark` and default slots; an `actions` slot for up to two secondary elements beside the stamp (a share link, a link to accessibility tools), which follow the disclosure and stay visible while it is closed |

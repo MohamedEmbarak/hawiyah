@@ -35,6 +35,6 @@ it('[OUTPUT-01] a state is <state>Change with an input of its name, an event is 
   const single = states!.flatMap(({ output, components }) => { expect(output).toMatch(/^[a-z]\w*Change$/); return components.filter(selector => !declared.find(entry => entry.selector === selector)!.inputs.includes(output.slice(0, -'Change'.length))).map(selector => `${selector} (${output})`); });
   expect(single.sort()).toEqual(observable);
   expect(events!.map(({ output }) => output).filter(output => !/^(?:[a-z]+ed|markedRead)$/i.test(output))).toEqual([]);
-  expect(actions!.map(({ output }) => output)).toEqual(['action', 'consent', 'feedback', 'copyResult']);
+  expect(actions!.map(({ output }) => output)).toEqual(['action', 'consent', 'feedback', 'copyResult', 'closeRequest']);
   for (const { output } of [...states!, ...events!, ...actions!]) expect(`on${output.toLowerCase()}` in window, output).toBe(false);
 });

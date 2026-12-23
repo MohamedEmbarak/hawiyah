@@ -83,7 +83,7 @@ export class HwDatePickerComponent extends HwExpandedValueControl<string> implem
   registerOnValidatorChange(fn: () => void): void { this.validatorChanged = fn; }
   private syncValidity(): void {
     setConstraintValidity(this.dateInput?.nativeElement, !this.disabled && !!this.violation, this.validationMessage);
-    this.dialog?.dialog?.nativeElement.setAttribute('id', `${this.controlId}-dialog`);
+    this.dialog?.dialog.nativeElement.setAttribute('id', `${this.controlId}-dialog`);
     this.validatorChanged();
     if (this.submissionInvalid && this.dateInput?.nativeElement.validity.valid) this.submissionInvalid = false;
   }

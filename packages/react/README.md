@@ -273,7 +273,9 @@ tables, and the look does not change with the level.
 | `CheckboxGroup` | Any number of choices: the props of `RadioGroup` with `string[]` values, reported in the order of the options. `required` means at least one and then needs `requiredMessage`, the validation text of a group without a choice, which the first enabled checkbox holds. The checkboxes share `name`, which is not generated: a form submits one entry for each checked option that is enabled. |
 | `Switch` | Native checkbox with `role="switch"`, label/hint/error. |
 | `Tabs` | `items: {value,label,content,disabled?}[]`; the tab list is named by `label`, or by an `aria-label` / `aria-labelledby` prop, which is written on the tab list and not on `div.hw-tabs` (one of them is required; a missing name warns in development), `value`/`defaultValue`, `onValueChange`, `orientation`, `activationMode`, `overflow: menu/scroll` (default menu); `overflowLabel` names the overflow disclosure and is required unless `overflow="scroll"`. Horizontal compact containers move excess labels into a keyboard-accessible disclosure; vertical tabs remain visible. |
-| `Dialog` | Required `title` (`headingLevel` 2) and `closeLabel` (name of the close button); `description`, `trigger`, `open`/`defaultOpen`, `onOpenChange`, `closeOnBackdrop`, `initialFocus`; children/footer can render from `{close}`. |
+| `Dialog` | Required `title` (`headingLevel` 2) and `closeLabel` (name of the close button); `description`, `trigger`, `open`/`defaultOpen`, `onOpenChange`, `onOpenChangeComplete`; the ways out `closeOnBackdrop`, `closeOnEscape` and `showCloseButton` (all true) with `onCloseRequest`; `initialFocus`, `finalFocus`; the look `size`, `placement`, `narrowLayout`, `variant`, `tone`, `icon`; children/footer can render from `{close}`. See [Dialog](#dialog). |
+| `DialogRoot`, `DrawerRoot` | The native dialog with all of that behavior, for an application that puts the parts together itself: `DialogHeader` (`icon`), `DialogTitle` (`headingLevel` 2), `DialogDescription`, `DialogBody`, `DialogFooter` and `DialogClose` (`label` names it when it has no text). |
+| `ConfirmDialog` | Required `title`, `description`, `confirmLabel` and `onConfirm(data)`; `cancelLabel`, `tone` (`info`), `icon`, `headingLevel` (2), `loading` with `loadingMessage`, `initialFocus`, `finalFocus`, `trigger`, `open`/`defaultOpen`, `onOpenChange`; children make it a form. `useConfirm()` asks from code. See [ConfirmDialog](#confirmdialog). |
 | `Combobox` | Single selection from `Option[]`; label/hint/error, `size` and `variant` as for `TextField`, required `emptyMessage` and `getResultsMessage(count)`, `requiredMessage` with `required`, `value`/`defaultValue`, `onValueChange(value, option?)`, `onQueryChange(query)` (typed text only), `open`/`defaultOpen`, `onOpenChange`, native form attributes. |
 | `Accordion` | `items: {value,title,content,open?}[]`; the state is the array of open item values: `expanded`/`defaultExpanded`, `onExpandedChange(values)` (an item's `open` counts only while neither is given). `exclusive` uses a native details name group: opening an item reports once, with the one open item. |
 | `Card` | Native article; header/footer slots and body children. |
@@ -332,12 +334,27 @@ is the default and the fallback if the supplied selection is unavailable.
 
 The wrapper invokes native `showModal()` and `close()`; it requires native modal
 dialog support. Native modality contains focus and makes the background inert.
-Escape requests closing; set `onCancel={event => event.preventDefault()}` to
-cancel that action. Backdrop closing defaults on and can be disabled.
+
+Escape, a press beside the dialog, the close button and, where the look allows it, a
+swipe close the dialog. `onCloseRequest` is called first and can refuse, for example
+while a form holds changes:
+
+```tsx
+<Dialog title="Edit" closeLabel="Close" open={open} onOpenChange={setOpen}
+  onCloseRequest={request => { if (changed) { request.preventDefault(); setLeaving(true); } }}>
+```
+
+`request.reason` is `'escape'`, `'backdrop'`, `'close-button'` or `'swipe'`. Closing
+from the application (`open`, `close` of the content, a form of `method="dialog"`)
+asks nothing. `closeOnEscape={false}`, `closeOnBackdrop={false}` and
+`showCloseButton={false}` take single ways away; a dialog without any of them needs an
+action that closes it, with the first focus there.
+
 `autoFocus` on a control of the content takes the first focus on every opening.
-`initialFocus`, a ref to an element inside the dialog, wins over it and also reaches
-an element that is not a form control or that mounts on its own after the dialog.
-Without either the browser focuses the first control, which is the close button:
+`initialFocus` wins over it: `'title'` for a long text that is read from the top, a ref,
+an element, or a function that returns one. It also reaches an element that is not a
+form control or that mounts on its own after the dialog. Without either the browser
+focuses the first control, which is the close button:
 
 ```tsx
 const name = useRef<HTMLInputElement>(null);
@@ -347,13 +364,67 @@ const name = useRef<HTMLInputElement>(null);
 ```
 
 Closing restores the prior focused
-element when it remains connected. The optional trigger is one button-like React
+element when it remains connected. When it goes with what the dialog was about, such as
+a removed row, `finalFocus` names the element that takes the focus: a function is called
+after the state has changed, so it can return the button of the next row. The optional
+trigger is one button-like React
 element that forwards `onClick`; its original handler runs first and can prevent
 opening. You can also use a separate button with controlled `open`.
+
+The look: `size` (`sm`, `md`, `lg`, `full`), `placement="top"`, which keeps the upper
+edge in place while the content grows, `narrowLayout="sheet"` or `"full"` for a window
+below 40rem, and `tone` with its icon in the header (`icon` for another one, `false` for
+none). `--hw-dialog-inline-size` and `--hw-drawer-inline-size` set a width of your own.
+Title and footer stay in view, and the body scrolls between them.
+
+Use the parts when the packaged dialog cannot hold what you need, such as a form around
+the body and the footer:
+
+```tsx
+<DialogRoot trigger={<Button>Edit</Button>} open={open} onOpenChange={setOpen}>
+  <DialogHeader><DialogTitle>Edit the request</DialogTitle><DialogClose label="Close" /></DialogHeader>
+  <form onSubmit={save}>
+    <DialogBody><DialogDescription>The applicant sees the change at once.</DialogDescription>{fields}</DialogBody>
+    <DialogFooter><DialogClose>Cancel</DialogClose><Button type="submit">Save</Button></DialogFooter>
+  </form>
+</DialogRoot>
+```
 
 Server rendering emits a closed dialog; a default-open dialog becomes modal after
 hydration. For controlled state, handle `onOpenChange` to apply requests from the
 close button, Escape or native dialog forms.
+
+### ConfirmDialog
+
+```tsx
+<ConfirmDialog title="Delete the request?" description="It cannot be restored." tone="danger"
+  confirmLabel="Delete the request" cancelLabel="Keep it" open={open} onOpenChange={setOpen}
+  loading={deleting} loadingMessage="Deleting the request" onConfirm={remove} />
+```
+
+It is a `role="alertdialog"`: a press beside it does nothing, Escape and the cancel
+button close it without `onConfirm`, and the first focus goes to the confirm button,
+with `tone="danger"` to the cancel button. It stays open after `onConfirm` until the
+application closes it, so an action that fails can say so in place. While `loading` is
+true the button keeps its place and the focus, the fields can be read and not changed,
+and nothing closes the dialog. Without `cancelLabel` the dialog has one button, with
+which the reader takes note.
+
+Children put one or two short fields beside the question. The dialog has a form then:
+the browser checks the fields, Enter confirms, and `onConfirm` receives the `FormData`.
+A dialog with fields stands outside of every other form.
+
+`useConfirm()` asks from code. `confirm` resolves to `true` for the confirm button and to
+`false` for Cancel, Escape, a component that goes away, and a second question; it never
+rejects:
+
+```tsx
+const { confirm, dialogProps } = useConfirm();
+const remove = async () => {
+  if (await confirm({ title: 'Delete the file?', description: 'It cannot be restored.', confirmLabel: 'Delete the file', cancelLabel: 'Keep it', tone: 'danger', finalFocus: nextRow })) deleteFile();
+};
+<ConfirmDialog {...dialogProps} />
+```
 
 ### Combobox
 
@@ -520,7 +591,7 @@ input validation; `unavailableMessage`, required with it, is the custom date val
 | `ToggleGroup` | `label` (or aria-label / aria-labelledby; without a name no legend is rendered and one warning is issued), required `options`, `variant="segmented\|outline"`, `hint`, `error`, `required`. Default single selection uses native radios (`label > input[type=radio]` + text) with string value and `required` on every radio. `multiple` uses pressed `button.hw-button[data-variant=secondary][data-size=md]` with a string-array value (empty value `[]`) and repeated hidden form values inside the fieldset; `required` then needs `requiredMessage`, the validation text of a visually hidden unnamed checkbox that blocks the submission while nothing is chosen. In both modes `required` shows the marker and sets `aria-invalid` on the fieldset after a failed submission until chosen or reset. Both support defaultValue/onValueChange/name/form/disabled/readOnly; a reset calls `onValueChange(target)` once when it changed the selection. `labelHidden` adds `hw-sr-only` to the legend (`class="hw-label hw-sr-only"`): the legend stays first, keeps its text and remains the accessible name. Hide it only where the option texts make the purpose visible, such as a toolbar. |
 | `Popover` | Required trigger; `label` (or an `aria-label` / `aria-labelledby` prop) is the accessible name of `div.hw-popover-panel[role=region]` and prints nothing (a visible heading is your content, referenced with `aria-labelledby`); open/defaultOpen/onOpenChange, `align="start\|end"` (default `start`), `disabled` (disables the trigger and closes). Closes on Escape from inside it (focus returns to the trigger), on an outside press and when focus moves outside (focus stays where it went); content closes it through the controlled `open`. |
 | `Menu` | Required trigger (your own element: the menu adds aria-haspopup, aria-expanded, aria-controls and, while `disabled`, disabled); the menu is named by `label` or an `aria-label` / `aria-labelledby` prop. `items: {value,label,disabled?,href?}[]` render as `.hw-menu-item` children of `div.hw-menu-content[role=menu]`; open/defaultOpen/onOpenChange, `align="start\|end"` (default `start`), `disabled`, `onAction(value)` for every item. Up/Down/Home/End skip disabled entries; type-ahead moves to the next item starting with the typed letters (500 ms buffer, a repeated letter cycles); Space activates a link item too. The trigger takes focus before the action, so focus that the action moves stays where it went; Escape returns focus; Tab, an outside press or focus leaving close without moving focus. |
-| `Drawer` | Dialog props plus `side="start\|end\|bottom"`; same native modal and focus behavior as Dialog. |
+| `Drawer` | Dialog props plus `side="start\|end\|bottom"`, `narrowLayout="side\|sheet\|full"` and `surface="default\|muted"`, without `variant` and `placement`; same native modal and focus behavior as Dialog. |
 | `ToastRegion` | `messages: {id,title?,message,tone?,urgent?,dismissible?}[]` (`message` is phrasing content in a `p`), required `label`, `onDismiss(id)` with the then-required `getDismissLabel(message)`. Choose `variant="banner"` and optionally `position="inline"` or a corner. Dismiss buttons require an `onDismiss` handler. |
 | `Collapsible` | Native details with `label` (the summary content), open/defaultOpen/onOpenChange, disabled (summary `aria-disabled`, stays focusable) and children. |
 | `TreeView` | Named by `label`, or an `aria-label` / `aria-labelledby` prop; required `getExpandLabel(node)`, `getCollapseLabel(node)` and `items: {id,label,disabled?,children?}[]`; value/defaultValue/onValueChange and expanded/defaultExpanded/onExpandedChange. Visible nodes have tree levels, positions and roving focus; horizontal expansion follows RTL; ArrowUp on the first item and ArrowDown on the last keep focus there; type-ahead searches the visible nodes. A branch has `button.hw-tree-toggle` (not a tab stop) for pointer and screen-reader activation; items carry `--hw-tree-depth`. The tree does not submit a value with a native form. |
@@ -663,7 +734,7 @@ The mobile and verification parts of the shell take their texts as props too:
 | Component | Required texts |
 | --- | --- |
 | `MobileTopBar` | `title` (`headingLevel` 1); `backLabel` with `backHref` (unless `leading` replaces the back link). |
-| `NavigationDrawer` | `title` (`headingLevel` 2); `navigationLabel` names the navigation landmark; `closeLabel` names the close button. Items are `NavigationDrawerItem` (`id`, `label`, `href?`, `icon?`, `current?`, `disabled?`, `expanded?`, `children?`); the group holding the current page and groups with `expanded: true` render open. The list is the one `SideNavigation` renders. The other props are those of `Drawer`, such as `description` and `initialFocus`. |
+| `NavigationDrawer` | `title` (`headingLevel` 2); `navigationLabel` names the navigation landmark; `closeLabel` names the close button. Items are `NavigationDrawerItem` (`id`, `label`, `href?`, `icon?`, `current?`, `disabled?`, `expanded?`, `children?`); the group holding the current page and groups with `expanded: true` render open. The list is the one `SideNavigation` renders. The other props are those of `Drawer`, such as `description`, `surface` and `initialFocus`, without `size`, `tone`, `icon` and `narrowLayout`: it has a width of its own. |
 | `SiteVerification` | `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel`, `httpsDescription`; `registrationLabel` with `registrationHref`; `externalLabel` when that link opens in a new window (`registrationExternal`, on by default); both requirements are in the types. The two checks have headings (`headingLevel` 2). `actions` holds up to two secondary elements beside the stamp, such as a share link or a link to accessibility tools; they follow the disclosure and stay visible while it is closed. No `locale` prop: the application supplies every text. |
 | `FileUploadList` | `label` (or aria-label / aria-labelledby) names the list. `selectedLabel`, `uploadingLabel`, `completeLabel`, `errorLabel`: each while a file has that status and no `message`; `getProgressLabel(name)` while a file is uploading; `removeLabel` and `getRemoveLabel(name)` with `onRemove(id)`; `retryLabel` and `getRetryLabel(name)` with `onRetry(id)`. |
 

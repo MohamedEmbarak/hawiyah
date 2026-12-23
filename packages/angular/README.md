@@ -235,8 +235,9 @@ cannot be set on Hawiyah controls in 0.3.0: use a native input with the `hw-`
 classes inside `hw-field`.
 
 The public members of a component class are its inputs, its outputs, the members
-of Angular Forms and these methods: `show()` and `close()` of Dialog, Drawer and
-NavigationDrawer; `show()`, `close()` and `toggle()` of Popover and Menu;
+of Angular Forms and these methods: `show()` and `close()` of Dialog, Drawer,
+NavigationDrawer, ConfirmDialog, `hwDialogRoot` and `hwDrawerRoot`; `confirm()` of
+ConfirmDialog; `show()`, `close()` and `toggle()` of Popover and Menu;
 `close()` of PortalHeader; and `focus()` of SearchField, DateFields,
 IdentifierField, IconButton, CopyButton, ErrorSummary, ConfirmationPanel and
 ResultsView. Every other member is `protected` or `private`, so a template
@@ -421,7 +422,9 @@ Changed defaults and markup:
 | Switch — `HwSwitchComponent` | `hw-switch`; boolean value, native checkbox with switch role, `readOnly`; `submitValue` and projected label content as for Checkbox. |
 | Combobox — `HwComboboxComponent` | `hw-combobox`; string value, `size` and `variant` as for TextField, `options`, `placeholder`, `readOnly`; required `emptyMessage` and `getResultsMessage(count)`; `requiredMessage` is required with `required`. `[(open)]`: `open` (a value written once is the initial state; ignored while the control is disabled or read-only) and `(openChange)`, emitted for the reader's actions and for a reset that closed the list, never when the application changes `open`. `(queryChange)` emits the text of every accepted input event; a selection, a reset and application writes do not emit it. `(valueChange)` emits only when the selected value changed. Structure: `div.hw-field > label, div.hw-combobox, p.hw-hint, p.hw-error`, where `div.hw-combobox` holds the input, the hidden input, `ul.hw-listbox#{controlId}-listbox` and the status; hint and error must not be placed inside `.hw-combobox`, because the list is positioned against it. `aria-label` / `aria-labelledby` name the input and the list. Editable single selection; no async or virtualization. |
 | Tabs — `HwTabsComponent`, `HwTabComponent` | `hw-tabs` contains `hw-tab`; tabs `label` (the name of the tab list; required unless `aria-label` or `aria-labelledby` is written on `hw-tabs`, see Names), `id`, `[(value)]`, `orientation`, optional `dir`, `activationMode: automatic/manual`, `overflow: menu/scroll` (default menu); `overflowLabel` is required unless `overflow="scroll"`. Each tab takes `value`, `label`, `disabled` and renders its projected content in its own panel: `<hw-tab>` contains the `<section class="hw-tab-panel" role="tabpanel">`, and the shared stylesheet gives `hw-tab` `display: contents`. Compact horizontal containers disclose excess labels; vertical tabs remain visible. |
-| Dialog — `HwDialogComponent` | `hw-dialog`; required `title` (the visible heading, `headingLevel` 2) and `closeLabel`; `description`, `titleId`, `[(open)]`, `closeOnBackdrop`; outputs `(openChange)`, once for each change by the reader or by `show()` and `close()` and never for a value that the application binds, `(cancelled)` (Escape) and `(closed)`, which follows every close with the native event and carries the `returnValue` of the native dialog; methods `show(trigger?)`, `close(value?)`. `aria-describedby`, `aria-labelledby` (replaces the title as the name) and `aria-label` written on `hw-dialog` are inputs forwarded to the native dialog and removed from the host, static or bound (`[aria-describedby]="id"`); `[attr.aria-*]` on the host is not supported. `description` prints the first paragraph of the body and describes the dialog; for a richer one project an element with an id and point `aria-describedby` at it. The first focus goes to the control with `autofocus` in the projected content, else to the close button. Project content and `[hwDialogFooter]`: the footer region is always rendered and the stylesheet hides it while nothing is projected; for a conditional footer wrap the marked element, `@if (canSave) {<div hwDialogFooter>…</div>}`. |
+| Dialog — `HwDialogComponent` | `hw-dialog`; required `title` (the visible heading, `headingLevel` 2) and `closeLabel`; `description`, `titleId`, `[(open)]`; the ways out `closeOnBackdrop`, `closeOnEscape` and `showCloseButton` (all true); `initialFocus`, `finalFocus`; the look `size`, `placement`, `narrowLayout`, `variant`, `tone`, `icon`; outputs `(closeRequest)`, which comes before a way out is used and can refuse it, `(openChange)`, once for each change by the reader or by `show()` and `close()` and never for a value that the application binds, `(openChangeCompleted)` and `(closed)`, which follows every close with the native event and carries the `returnValue` of the native dialog; methods `show(trigger?)`, `close(value?)`. `aria-describedby`, `aria-labelledby` (replaces the title as the name) and `aria-label` written on `hw-dialog` are inputs forwarded to the native dialog and removed from the host, static or bound (`[aria-describedby]="id"`); `[attr.aria-*]` on the host is not supported. `description` prints the first paragraph of the body and describes the dialog; for a richer one project an element with an id and point `aria-describedby` at it. Project content and `[hwDialogFooter]`: the footer region is always rendered and the stylesheet hides it while nothing is projected; for a conditional footer wrap the marked element, `@if (canSave) {<div hwDialogFooter>…</div>}`. See [Dialogs](#dialogs). |
+| Parts of a dialog | `dialog[hwDialogRoot]` and `dialog[hwDrawerRoot]` give the native dialog of the application the behaviour, the inputs and the outputs of Dialog and Drawer, except for title, description and close button, which are parts: `header[hwDialogHeader]` (`icon`), `[hwDialogTitle]`, `[hwDialogDescription]`, `[hwDialogBody]`, `[hwDialogFooter]` and `button[hwDialogClose]` (`label` names it when it has no text). `button[hwDialogTrigger]` opens any dialog of the library: `[hwDialogTrigger]="edit"`. |
+| ConfirmDialog — `HwConfirmDialogComponent` | `hw-confirm-dialog`; `title`, `description` and `confirmLabel` (required while it is open), `cancelLabel`, `tone` (`info`), `icon`, `headingLevel` (2), `loading` with `loadingMessage`, `initialFocus`, `finalFocus`, `[(open)]`; outputs `(confirmed)` with the `FormData`, `(openChange)`, `(openChangeCompleted)`; methods `show(trigger?)`, `close()` and `confirm(options)`, which resolves to `true` or `false`; `<ng-template hwConfirmDialogContent>` makes it a form. See [Dialogs](#dialogs). |
 | Accordion — `HwAccordionComponent` | `hw-accordion`; `items: {value,title,content?,open?}[]` (`value` keys the item), `exclusive`, `groupName`; the state is the array of open item values, `[(expanded)]` (an item's `open` is its initial state while `expanded` is not given; with `exclusive`, opening an item reports once, with the one open item). Optional `titleTemplate` and `contentTemplate` (`TemplateRef<{$implicit: HwAccordionItem; index: number}>`) display the title inside the summary and the content inside `div.hw-accordion-content`; `title` stays plain text, and a title template must render text because it names the summary. A click on a link, button or form control inside a rich title does not toggle the item. `aria-label`, `aria-labelledby` and `aria-describedby` written on `hw-accordion` reach `div.hw-accordion`, which then has `role="group"`. Native details/summary. |
 | Card — `HwCardComponent` | `hw-card`; project `[hwCardHeader]`, body, `[hwCardFooter]`; `variant: default/flat/elevated/outlined/ghost` (no `data-variant` unless given); with `href` the card is one link (`a.hw-card.hw-card-action`, with `target`, `rel`, `disabled`), else an `article.hw-card`. `aria-label`, `aria-labelledby` and `aria-describedby` written on `hw-card`, static or bound, reach the article or the anchor; `id`, `class` and `style` stay on the host. See "Where attributes land". |
 | Badge — `HwBadgeComponent` | `hw-badge`; static label; `tone="neutral\|success\|warning\|danger\|info"` (default `neutral`), `variant="soft\|outline\|dot"` (no `data-variant` unless given). The host is the badge (`hw-badge.hw-badge`): class, id and attributes written on it are on the styled element. [Source and adaptations](../../docs/nic-badges.md). |
@@ -594,6 +597,78 @@ which is required only then, and styled by `triggerVariant` (default
 `align` (`start` by default, or `end`) is the edge of the trigger that the panel
 lines up with. An open panel is never wider than the viewport and moves back
 inside it on opening and on resize, in both directions of text.
+
+### Dialogs
+
+`hwDialogTrigger` on your own button opens a dialog: it writes `aria-haspopup="dialog"`,
+and the focus returns to it. No `aria-expanded` is written, because a modal dialog hides
+its trigger.
+
+```html
+<button hwButton type="button" [hwDialogTrigger]="edit">Edit</button>
+<hw-dialog #edit title="Edit the request" closeLabel="Close" initialFocus="title" (closeRequest)="keepDraft($event)">…</hw-dialog>
+```
+
+Escape, a press beside the dialog, the close button and, where the look allows it, a swipe
+close it. `(closeRequest)` comes first with `reason` (`'escape'`, `'backdrop'`,
+`'close-button'` or `'swipe'`), and `$event.preventDefault()` keeps the dialog open, for
+example while a form holds changes. Closing from the application (`[open]`, `close()`, a
+form of `method="dialog"`) asks nothing. `[closeOnEscape]="false"`,
+`[closeOnBackdrop]="false"` and `[showCloseButton]="false"` take single ways away; a dialog
+without any of them needs an action that closes it, with the first focus there.
+
+The first focus goes to `initialFocus` (`'title'` for a long text, an element, an
+`ElementRef`, or a function that returns an element), else to the control with `autofocus`
+in the content, else to the close button. After closing it goes to the opener, or to
+`finalFocus` when that goes with what the dialog was about: a function is called after the
+state has changed, so it can return the button of the next row.
+
+The look: `size` (`sm`, `md`, `lg`, `full`), `placement="top"`, which keeps the upper edge in
+place while the content grows, `narrowLayout="sheet"` or `"full"` for a window below 40rem,
+and `tone` with its icon in the header (`icon` for another one, `[icon]="false"` for none).
+`--hw-dialog-inline-size` and `--hw-drawer-inline-size` set a width of your own. Title and
+footer stay in view, and the body scrolls between them.
+
+Use the parts when the packaged dialog cannot hold what you need, such as a form around the
+body and the footer. The dialog is an element of your template:
+
+```html
+<dialog hwDialogRoot #edit="hwDialogRoot">
+  <header hwDialogHeader><h2 hwDialogTitle>Edit the request</h2><button hwDialogClose label="Close"></button></header>
+  <form (submit)="save($event)">
+    <div hwDialogBody><p hwDialogDescription>The applicant sees the change at once.</p>…</div>
+    <footer hwDialogFooter><button hwDialogClose>Cancel</button><button hwButton type="submit">Save</button></footer>
+  </form>
+</dialog>
+```
+
+`hw-confirm-dialog` asks before something that cannot be taken back. It is a
+`role="alertdialog"`: a press beside it does nothing, Escape and the cancel button close it
+without `(confirmed)`, and the first focus goes to the confirm button, with `tone="danger"`
+to the cancel button. It stays open after `(confirmed)` until the application closes it, so
+an action that fails can say so in place. While `loading` is true the button keeps its place
+and the focus, the fields can be read and not changed, and nothing closes the dialog.
+Without `cancelLabel` the dialog has one button, with which the reader takes note:
+
+```html
+<hw-confirm-dialog title="Delete the request?" description="It cannot be restored." tone="danger" confirmLabel="Delete the request"
+  cancelLabel="Keep it" [(open)]="asking" [loading]="deleting" loadingMessage="Deleting the request" (confirmed)="remove()" />
+```
+
+`<ng-template hwConfirmDialogContent>` puts one or two short fields beside the question. The
+dialog has a form then: the browser checks the fields, Enter confirms, and `(confirmed)`
+carries the `FormData`. A dialog with fields stands outside of every other form.
+
+`confirm()` of the component asks from code. It resolves to `true` for the confirm button and
+to `false` for Cancel, Escape, a component that goes away, and a second question; it never
+rejects, and `(confirmed)` is not raised:
+
+```ts
+readonly question = viewChild.required(HwConfirmDialogComponent); // <hw-confirm-dialog />
+async remove() {
+  if (await this.question().confirm({ title: 'Delete the file?', description: 'It cannot be restored.', confirmLabel: 'Delete the file', cancelLabel: 'Keep it', tone: 'danger' })) this.deleteFile();
+}
+```
 
 ### Changed in 0.3.0 outside form controls
 
@@ -769,8 +844,8 @@ Changed defaults and markup:
   horizontal arrows. Manual activation uses native button Enter/Space. Panels
   stay mounted; hidden panels leave the focus order. The tab list is rendered
   by `hw-tabs` and each panel by its `hw-tab`, in tab order after the list.
-- Dialog uses native `showModal()`/`close()` after view creation. Native modality,
-  focus containment and Escape behavior require a browser with dialog support.
+- Dialog uses native `showModal()`/`close()` after view creation. Native modality
+  and focus containment require a browser with dialog support.
   Close and destruction restore the opening trigger when it remains connected.
   No DOM globals are touched at module evaluation. A server render leaves the
   dialog closed; the browser opens it during view initialization.
@@ -804,7 +879,7 @@ with `provideClientHydration()`. On the server the components emit markup only:
   visible on the server as on the client. Projected options of `hw-select` and
   projected content of `hw-file-upload` and `hw-file-dropzone` are in the server
   markup; the selection of a projected option is applied on hydration.
-- Dialog, Drawer, NavigationDrawer and the DatePicker dialog are rendered closed.
+- Dialog, Drawer, NavigationDrawer, ConfirmDialog and the DatePicker dialog are rendered closed.
 - CopyButton is rendered idle, with its empty status element. It reads no
   `navigator`, starts no timer and does not call a `text` function until the
   reader activates it.
@@ -925,7 +1000,7 @@ behavior. Readonly controls retain submitted values where HTML permits it.
 | ToggleGroup | `label` (the legend; required unless `aria-label` or `aria-labelledby` names the group: without a name no legend is rendered and one warning is reported), `labelHidden` (false), `hint`, `error`, `required`, `name`, `form`, `readOnly`, required `options`, `variant: segmented/outline`; string value for single (empty value `''`) or `string[]` for `multiple` (empty value `[]`). Single: `label > input[type=radio] + text` per option, without class or span; multiple: `button.hw-button[data-variant=secondary][data-size=md][aria-pressed]` per option after a disabled hidden input that carries `form`, and one hidden input per selected enabled value inside the fieldset after hint and error. `required` asks for at least one option: the legend shows the marker, and a failed submission sets `aria-invalid` on the fieldset until an option is chosen or the form resets. The radios carry `required`; a multiple group needs `requiredMessage`, the validation text of a visually hidden unnamed checkbox inside the fieldset; as in MultiSelect it is native validity, not an Angular Forms error. A reset emits the initial selection once when it changed. `labelHidden` adds `hw-sr-only` to the legend, which stays the first child of the fieldset and the accessible name of the group. Hide the label only where the option texts make the purpose visible, as in a toolbar. |
 | Popover | A `button[hwPopoverTrigger]` or `triggerLabel`; `align`; `label` is the accessible name of the panel and prints nothing (required unless `aria-label` or `aria-labelledby` is written on `hw-popover`, see Names; a visible heading is written in the content and referenced with `aria-labelledby`); `triggerVariant` (default `secondary`), `panelId` (the id of the panel; no id is left on the wrapper), `disabled` (an open popover closes, and reports it), `[(open)]` (a value written once is the initial state; `(openChange)` as in Dialog); methods `show()`, `close(restoreFocus?)` and `toggle()`; project interactive content into `div.hw-popover-panel[role=region]`. The content closes it through a template reference: `<hw-popover #p …><button (click)="p.close(true)">…`. Ordinary Tab order; closes on Escape pressed inside it (focus returns to the trigger), on an outside press and when focus moves outside (focus stays where it went). See Trigger. |
 | Menu | Popover inputs and methods (with `button[hwMenuTrigger]`) plus `items: {value,label,disabled?,href?}[]` and `(action)`, which emits `item.value` once. `div.hw-menu > button, div.hw-menu-content[role=menu] > button.hw-menu-item[role=menuitem]`, or `a.hw-menu-item[role=menuitem][href]` for an item with `href` (a disabled link item has no `href` and `aria-disabled="true"`); no list wrapper. Trigger: click, Enter or Space toggles and focuses the first enabled item; ArrowDown opens on the first, ArrowUp on the last enabled item. Menu: ArrowDown/ArrowUp/Home/End move over enabled items; a typed letter moves to the next enabled item that starts with it (letters typed within 500 ms form a prefix, a repeated letter cycles, an unmatched key keeps its default action); Escape closes and focuses the trigger; Tab, an outside press and focus moving outside close without moving focus. Activation closes the menu and focuses the trigger; a link item then navigates. When the application sets `open`, the first enabled item becomes the tab stop and takes focus after the render. See Trigger. |
-| Drawer | Dialog inputs/outputs/methods (including the required `closeLabel` and the forwarded `aria-describedby`, `aria-labelledby` and `aria-label`) plus `side: start/end/bottom`; project body and `[hwDrawerFooter]`, whose region is hidden while nothing is projected. Native modal dialog with the markup of Dialog and the classes `hw-dialog hw-drawer`. |
+| Drawer | Dialog inputs/outputs/methods (including the required `closeLabel` and the forwarded `aria-describedby`, `aria-labelledby` and `aria-label`) plus `side: start/end/bottom`, `narrowLayout: side/sheet/full` and `surface: default/muted`, without `variant` and `placement`; project body and `[hwDrawerFooter]`, whose region is hidden while nothing is projected. Native modal dialog with the markup of Dialog and the classes `hw-dialog hw-drawer`. |
 | ToastRegion | `messages: {id,title?,message,tone?,urgent?,dismissible?}[]`, required `label`, `(dismissed)="remove($event)"`. Each toast renders `div.hw-toast-content > strong {title}, p {message}`. Set `variant="banner"` and optionally `position="inline"` or a corner. A dismissal listener enables the button, which is named by `getDismissLabel(message)`, required while messages can be dismissed. |
 | Collapsible | `label`, `[(open)]`, `disabled`; native details/summary and projected body. While disabled the summary has `aria-disabled="true"`, stays in the tab order and keeps its name; click, Enter and Space change nothing and notify nothing, and `open` still follows the application. |
 | TreeView | String selection; `items: {id,label,disabled?,children?}[]`, `[(expanded)]` (ids of the expanded branches; a value written once is the initial state), `dir`; `label` names the tree and is required unless `aria-label`, `aria-labelledby` or a surrounding `hw-field` names it. Required `getExpandLabel(node)` and `getCollapseLabel(node)` name `button.hw-tree-toggle`, the first child of a branch item: it is for pointer and screen-reader activation, has `tabindex="-1"`, expands or collapses without selecting and leaves focus on the tree item; it also works in a read-only tree. Each item is named by its label element (`aria-labelledby`) and carries `--hw-tree-depth` for its indentation. Roving focus that stops at the first and last item, RTL arrows, Home/End, Enter/Space selection, and type-ahead over the visible nodes (as in Menu). `name`, `form`, `readOnly`, `hint`, `error` and the native reset exist in Angular only in 0.3.0. Caller supplies unique IDs. |
@@ -960,7 +1035,7 @@ behavior. Readonly controls retain submitted values where HTML permits it.
 | FileUploadList | `files: HwFileUploadItem[]` (`{id, name, size?, href?, status, progress?, message?, removable?}`), `disabled`; `label` (required unless `aria-label` or `aria-labelledby` is written on `hw-file-upload-list`) names the list. `selectedLabel`, `uploadingLabel`, `completeLabel`, `errorLabel`: each while a file has that status and no `message`; `getProgressLabel(name)` while a file is uploading. `(removed)` with `removeLabel` and `getRemoveLabel(name)`, `(retried)` with `retryLabel` and `getRetryLabel(name)`: a button exists only while its output is bound, retry only on a failed file; both emit the id and change nothing. Focus follows a removed row (next remove button, previous one, the list) and a changed status or message is announced once. |
 | SiteVerification | `headingLevel` (2) for the headings of the two checks; required `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel` (include the protocol name in it) and `httpsDescription`; `domain`, `[(open)]`; `registrationHref` needs `registrationLabel`, and `externalLabel` while `registrationExternal` is on; `registrationNumber`. Project `[hwVerificationMark]`, and `[hwVerificationActions]` for up to two secondary elements beside the stamp (a share link, a link to accessibility tools) that follow the disclosure and stay visible while it is closed. There is no `locale` input. |
 | MobileTopBar | Required `title`; `subtitle`, `variant`, `headingLevel`; `backHref` needs `backLabel`. Project `[hwTopBarLeading]` and `[hwTopBarActions]`. |
-| NavigationDrawer | Required `title` (`headingLevel` 2), `navigationLabel` and `closeLabel`; `description`, `titleId`, `items`, `side`, `[(open)]` (as in Dialog), `closeOnBackdrop`; methods `show(trigger?)` and `close()`. Items are `HwNavigationDrawerItem[]` (see Side navigation); a group is open when it holds the current page or has `expanded: true`. |
+| NavigationDrawer | Required `title` (`headingLevel` 2), `navigationLabel` and `closeLabel`; `description`, `titleId`, `items`, `side`, `surface`, `[(open)]` (as in Dialog), `closeOnBackdrop`, `closeOnEscape`, `showCloseButton`, `initialFocus`, `finalFocus`, `(closeRequest)`, `(openChangeCompleted)`; methods `show(trigger?)` and `close()`. Items are `HwNavigationDrawerItem[]` (see Side navigation); a group is open when it holds the current page or has `expanded: true`. |
 | `HwSideNavigationComponent / hw-side-navigation, nav[hwSideNavigation]` | Required `items`; `label` (required unless the element itself carries `aria-label` or `aria-labelledby`, see Names); `sticky` (false). The page list of NavigationDrawer outside a drawer. No outputs. See Side navigation. |
 | `HwCopyButtonComponent / hw-copy-button` | Required `text`, `label`, `copiedMessage` and `failedMessage`; `display: icon/text`, `variant` (ghost), `size` (md), `feedbackDuration` (3000), `disabled`; output `copyResult`. See Copy button. |
 

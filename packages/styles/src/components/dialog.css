@@ -1,38 +1,156 @@
+/* Dialog, and the parts of a dialog that an application puts together. The markup is the same in the four adapters. Drawer has
+   it too, with the classes hw-dialog hw-drawer and with data-side; drawer.css holds what a drawer has alone.
+
+   <dialog class="hw-dialog" aria-labelledby="title" aria-describedby="description" [data-size="sm|lg|full"]
+       [data-placement="top"] [data-narrow-layout="sheet|full"] [data-variant="notification"]
+       [data-tone="neutral|info|success|warning|danger"]>
+     <header class="hw-dialog-header" [data-icon="none"]>
+       [<span class="hw-drawer-handle" aria-hidden="true"></span>]
+       [<span class="hw-icon-background hw-dialog-icon" data-variant="featured" data-size="lg" data-tone="..." aria-hidden="true">...</span>]
+       <h2 id="title">...</h2>
+       [<button class="hw-button" data-variant="ghost" data-size="md" type="button" aria-label="..."><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button>]
+     </header>
+     <div class="hw-dialog-body">[<p id="description">...</p>] ...</div>
+     [<footer class="hw-dialog-footer">...</footer>]
+   </dialog>
+
+   One element may stand around the body and the footer, such as a form. While the dialog is open, core writes on it
+   data-hw-covered (another dialog is in front), data-hw-body-scrolled, --hw-visible-block-size, --hw-keyboard-inset and, for a
+   finger that pushes it away, data-hw-swiping and --hw-swipe-offset. */
+:is(.hw-dialog, .hw-drawer) {
+  /* Written on every dialog, because one can stand inside another and would inherit them. "away" is where it comes from. */
+  --_hw-dialog-gutter: var(--hw-space-6);
+  --_hw-dialog-backdrop: var(--hw-color-overlay);
+  --_hw-dialog-away: 0 0.5rem; --_hw-dialog-away-opacity: 0; --_hw-dialog-away-scale: 0.985; --_hw-dialog-motion: var(--hw-duration-normal);
+  --_hw-dialog-swiped: 0 var(--hw-swipe-offset);
+  /* What a notch or the home bar covers of the edges that the dialog touches. The start of the window is at the left, in a
+     right-to-left page at the right. */
+  --_hw-dialog-safe-top: 0px; --_hw-dialog-safe-bottom: 0px; --_hw-dialog-safe-start: 0px; --_hw-dialog-safe-end: 0px;
+  --_hw-window-start: calc((env(safe-area-inset-left, 0px) * (1 + var(--_hw-inline-sign, 1)) + env(safe-area-inset-right, 0px) * (1 - var(--_hw-inline-sign, 1))) / 2);
+  --_hw-window-end: calc((env(safe-area-inset-right, 0px) * (1 + var(--_hw-inline-sign, 1)) + env(safe-area-inset-left, 0px) * (1 - var(--_hw-inline-sign, 1))) / 2);
+}
 .hw-dialog {
+  --_hw-dialog-size: 36rem; --_hw-dialog-room: 3rem;
   position: fixed;
-  inline-size: min(36rem, calc(100vw - 2rem));
+  inline-size: min(var(--hw-dialog-inline-size, var(--_hw-dialog-size)), calc(100vw - 2rem));
   max-inline-size: none;
-  max-block-size: calc(100dvh - 3rem);
+  max-block-size: min(100dvh - var(--_hw-dialog-room), var(--hw-visible-block-size, 100dvh));
   margin: auto;
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--hw-color-border);
-  border-radius: var(--hw-radius-xl);
+  border-radius: var(--hw-profile-dialog-radius);
   background: var(--hw-color-surface-raised);
   color: var(--hw-color-text);
   box-shadow: var(--hw-shadow-lg);
 }
-.hw-dialog::backdrop { background: var(--hw-color-overlay); backdrop-filter: blur(3px); }
-.hw-dialog[open] { animation: hw-dialog-in var(--hw-duration-normal) var(--hw-ease-standard); }
-.hw-dialog-header { display: flex; align-items: start; justify-content: space-between; gap: var(--hw-space-4); padding: var(--hw-space-6) var(--hw-space-6) var(--hw-space-4); }
+/* In the middle of what the on-screen keyboard leaves free, also while it goes away and is no longer :modal. */
+.hw-dialog:where(:modal, :not([open])) { inset-block: 0 var(--hw-keyboard-inset, 0px); }
+.hw-dialog[data-size='sm'] { --_hw-dialog-size: var(--hw-width-xs); }
+.hw-dialog[data-size='lg'] { --_hw-dialog-size: var(--hw-width-xl); }
+
+.hw-dialog-header { position: relative; display: flex; flex: none; align-items: start; justify-content: space-between; gap: var(--hw-space-4); padding-block: max(var(--hw-space-6), var(--_hw-dialog-safe-top, 0px)) var(--hw-space-2); }
+.hw-dialog-header, .hw-dialog-body, .hw-dialog-footer { padding-inline: max(var(--_hw-dialog-gutter, var(--hw-space-6)), var(--_hw-dialog-safe-start, 0px)) max(var(--_hw-dialog-gutter, var(--hw-space-6)), var(--_hw-dialog-safe-end, 0px)); }
 .hw-dialog-header :where(h1, h2, h3, h4, h5, h6) { margin: 0; color: var(--hw-color-text); font-size: var(--hw-text-xl); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
-.hw-dialog-body { padding: 0 var(--hw-space-6) var(--hw-space-6); }
-.hw-dialog-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--hw-space-3); padding: var(--hw-space-4) var(--hw-space-6); border-block-start: 1px solid var(--hw-color-border); background: var(--hw-color-surface-muted); }
-/* A footer region that is always rendered (Angular projection) takes no space while it is empty. */
+.hw-dialog-header > :is(h1, h2, h3, h4, h5, h6) { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
+/* The body begins a little above its text, so that the ring around its first control is not cut off. */
+.hw-dialog-body { padding-block: var(--hw-space-1) max(var(--hw-space-6), var(--_hw-dialog-safe-bottom, 0px)); }
+.hw-dialog-footer { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: var(--hw-space-3); padding-block: var(--hw-space-4) max(var(--hw-space-4), var(--_hw-dialog-safe-bottom, 0px)); border-block-start: 1px solid var(--hw-color-border); background: var(--hw-color-surface-raised); }
+/* A footer region that is always rendered (Angular projection) takes no space while it is empty. The element that marks there
+   what belongs into it lets its buttons stand in the row like those of the other adapters. */
 .hw-dialog-footer:empty { display: none; }
-@media (max-width: 40rem) {
-  .hw-dialog-header { padding: var(--hw-space-5) var(--hw-space-4) var(--hw-space-3); }
-  .hw-dialog-body { padding: 0 var(--hw-space-4) var(--hw-space-5); }
-  .hw-dialog-footer { padding-inline: var(--hw-space-4); }
+:where(.hw-dialog-footer) > :where(div[hwDialogFooter], div[hwDrawerFooter]) { display: contents; }
+/* The close button of the library: no box at rest, its icon in the line of the title and at the edge of the text. */
+.hw-dialog-header > .hw-button:last-child { margin-inline-start: auto; }
+.hw-dialog-header > .hw-button[aria-label]:where(:has(> .hw-icon)) {
+  --hw-button-fg: var(--hw-color-text-muted); --hw-button-hover: var(--hw-color-surface-hover); --hw-button-active: var(--hw-color-action-outline-active);
+  flex: none; inline-size: 2.5rem; min-inline-size: 2.5rem; block-size: 2.5rem; min-block-size: 2.5rem; padding: 0;
+  margin-block: calc((var(--hw-text-xl) * var(--hw-leading-heading) - 2.5rem) / 2); margin-inline-end: -0.625rem;
 }
-@media (prefers-reduced-motion: reduce) {
-  .hw-dialog[open] { animation: none; }
+.hw-dialog-header > .hw-button[aria-label]:where(:has(> .hw-icon)):active { --hw-button-fg: var(--hw-color-text); }
+/* The icon that shows the kind of the dialog: the title stands beside its middle, and below it where there is little room. */
+.hw-dialog-header:has(> .hw-dialog-icon) > :is(h1, h2, h3, h4, h5, h6) { align-self: center; }
+.hw-dialog-header:has(> .hw-dialog-icon) > .hw-button[aria-label] { margin-block: 0.25rem; }
+@media (max-width: 575.98px) {
+  .hw-dialog-header:has(> .hw-dialog-icon) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .hw-dialog-header:has(> .hw-dialog-icon) > :is(h1, h2, h3, h4, h5, h6) { grid-area: 2 / 1 / auto / -1; }
 }
-@media (forced-colors: active) and (prefers-reduced-motion: reduce) {
-  .hw-dialog::backdrop { background: Canvas; opacity: 0.7; }
+@media (max-width: 39.999rem) {
+  :is(.hw-dialog, .hw-drawer) { --_hw-dialog-gutter: var(--hw-space-4); }
+  .hw-dialog-header { padding-block-start: max(var(--hw-space-5), var(--_hw-dialog-safe-top, 0px)); }
+  .hw-dialog-body { padding-block-end: max(var(--hw-space-5), var(--_hw-dialog-safe-bottom, 0px)); }
+  /* One under the other, with the main action on top. */
+  .hw-dialog-footer { flex-flow: column-reverse; align-items: stretch; }
 }
-/* NIC global.css 3883–3957 and master.js 441–520. The Angular host carries the variant. */
+
+/* The title and the actions stay in view, and the body scrolls between them. A dialog without this body scrolls as a whole.
+   So does every dialog in a low window, where the two would leave no room for the text, and in a browser without :has(). */
+:is(.hw-dialog, .hw-drawer)[open]:where(:has(> .hw-dialog-body, > :not(dialog) > .hw-dialog-body)) { display: flex; flex-direction: column; }
+:is(.hw-dialog, .hw-drawer) > :not(dialog):has(> .hw-dialog-body) { display: flex; flex: 1 0 auto; flex-direction: column; }
+:is(.hw-dialog, .hw-drawer) .hw-dialog-body { flex: 1 0 auto; }
+@media (min-height: 30.01rem) {
+  :is(.hw-dialog, .hw-drawer) > :not(dialog):has(> .hw-dialog-body) { flex-shrink: 1; min-block-size: 0; }
+  :is(.hw-dialog, .hw-drawer) .hw-dialog-body { flex-shrink: 1; min-block-size: 0; overflow: auto; overscroll-behavior: contain; }
+}
+.hw-dialog-body:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: calc(-1 * var(--hw-focus-width)); }
+.hw-dialog:not(.hw-drawer)[data-hw-body-scrolled] > .hw-dialog-header { z-index: 1; box-shadow: 0 1px var(--hw-color-border); }
+
+/* The whole window. */
+.hw-dialog[data-size='full']:not(.hw-drawer) {
+  --_hw-dialog-safe-top: env(safe-area-inset-top, 0px); --_hw-dialog-safe-bottom: env(safe-area-inset-bottom, 0px); --_hw-dialog-safe-start: var(--_hw-window-start); --_hw-dialog-safe-end: var(--_hw-window-end);
+  inline-size: min(var(--hw-dialog-inline-size, 100%), 100%); block-size: 100dvh; max-block-size: min(100dvh, var(--hw-visible-block-size, 100dvh));
+  margin-block: 0; border: 0; border-radius: 0;
+}
+/* At the same distance from the upper edge, however much it holds. */
+@media (min-width: 40rem) {
+  .hw-dialog[data-placement='top']:not([data-size='full'], .hw-drawer) { --_hw-dialog-room: calc(2 * var(--hw-dialog-block-offset, 10dvh)); margin-block: var(--hw-dialog-block-offset, 10dvh) auto; }
+}
+/* On a phone a dialog or a drawer can be a sheet at the lower edge, or fill the window. The style sheet alone decides, so the
+   page of the server looks the same. The look of a short message keeps its own measures. */
+@media (max-width: 39.999rem) {
+  :is(.hw-dialog, .hw-drawer):is([data-narrow-layout='sheet'], [data-narrow-layout='full']):not([data-variant='notification'], [data-variant='notification'] > *) {
+    --_hw-dialog-away: 0 100%; --_hw-dialog-away-opacity: 1; --_hw-dialog-away-scale: 1; --_hw-dialog-motion: var(--hw-duration-slow); --_hw-dialog-swiped: 0 var(--hw-swipe-offset);
+    --_hw-dialog-safe-top: 0px; --_hw-dialog-safe-bottom: env(safe-area-inset-bottom, 0px); --_hw-dialog-safe-start: var(--_hw-window-start); --_hw-dialog-safe-end: var(--_hw-window-end);
+    inset: auto 0 var(--hw-keyboard-inset, 0px); margin: 0; inline-size: 100%; block-size: auto; max-block-size: min(85dvh, var(--hw-visible-block-size, 100dvh));
+    border-width: 1px 0 0; border-radius: var(--hw-profile-dialog-radius) var(--hw-profile-dialog-radius) 0 0; touch-action: auto;
+  }
+  :is(.hw-dialog, .hw-drawer)[data-narrow-layout='full']:not([data-variant='notification'], [data-variant='notification'] > *) {
+    --_hw-dialog-safe-top: env(safe-area-inset-top, 0px);
+    inset-block: 0 auto; block-size: 100dvh; max-block-size: min(100dvh, var(--hw-visible-block-size, 100dvh)); border: 0; border-radius: 0;
+  }
+}
+
+/* One backdrop is enough: the dialog in front darkens the page and the dialogs behind it. */
+:is(.hw-dialog, .hw-drawer)::backdrop { background: var(--_hw-dialog-backdrop); }
+:is(.hw-dialog, .hw-drawer)[data-hw-covered]::backdrop { opacity: 0; }
+@media (forced-colors: active) {
+  :is(.hw-dialog, .hw-drawer)::backdrop { background: Canvas; opacity: 0.7; }
+  .hw-dialog:not(.hw-drawer)[data-hw-body-scrolled] > .hw-dialog-header { margin-block-end: -1px; border-block-end: 1px solid CanvasText; }
+}
+
+/* It opens with an animation and closes with a transition, where the browser can keep a closed dialog in front for so long;
+   elsewhere it goes at once. The state, the focus and the page behind it never wait. What opens again on its way out turns
+   back, and what a finger moves follows without a delay. */
+dialog:is(.hw-dialog, .hw-drawer):not([open]) { opacity: var(--_hw-dialog-away-opacity); translate: var(--_hw-dialog-away); pointer-events: none; }
+dialog:is(.hw-dialog, .hw-drawer):not([open])::backdrop { opacity: 0; pointer-events: none; }
+:is(.hw-dialog, .hw-drawer)[open][style*='--hw-swipe-offset'] { translate: var(--_hw-dialog-swiped); }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.hw-dialog, .hw-drawer)[open] { animation: hw-dialog-in var(--_hw-dialog-motion) var(--hw-ease-standard); transition: opacity var(--hw-duration-fast) var(--hw-ease-standard), translate var(--hw-duration-fast) var(--hw-ease-standard); }
+  :is(.hw-dialog, .hw-drawer)[open]::backdrop { animation: hw-backdrop-in var(--hw-duration-normal) var(--hw-ease-standard); }
+  :is(.hw-dialog, .hw-drawer)::backdrop { transition: opacity var(--hw-duration-normal) var(--hw-ease-standard); }
+  :is(.hw-dialog, .hw-drawer)[open][data-hw-swiping] { transition: none; }
+  @supports (overlay: auto) {
+    dialog:is(.hw-dialog, .hw-drawer):not([open]), dialog:is(.hw-dialog, .hw-drawer):not([open])::backdrop {
+      transition: opacity var(--hw-duration-normal) var(--hw-ease-standard), translate var(--hw-duration-normal) var(--hw-ease-standard),
+        display var(--hw-duration-normal) allow-discrete, overlay var(--hw-duration-normal) allow-discrete;
+    }
+  }
+}
+@keyframes hw-dialog-in { from { opacity: var(--_hw-dialog-away-opacity); translate: var(--_hw-dialog-away); scale: var(--_hw-dialog-away-scale); } }
+@keyframes hw-backdrop-in { from { opacity: 0; } }
+
+/* The look of a short message. NIC global.css 3883–3957 and master.js 441–520. The Angular host can carry the variant too. */
 :where(dialog, hw-dialog)[data-variant='notification'] {
   --_hw-notice-ink: var(--hw-color-info);
   --_hw-notice-surface: var(--hw-color-info-subtle);
@@ -64,36 +182,28 @@
   --_hw-notice-symbol: url('../assets/icons/minus-sign-circle.svg');
 }
 :is(dialog.hw-dialog[data-variant='notification'], hw-dialog[data-variant='notification'] > dialog.hw-dialog) {
+  --_hw-dialog-room: 40px; --_hw-dialog-backdrop: rgb(0 0 0 / .5);
   box-sizing: border-box;
   inline-size: min(500px, calc(100% - 40px));
-  max-inline-size: none;
-  max-block-size: calc(100dvh - 40px);
   padding: 24px;
-  overflow: auto;
   border: 0;
   border-inline-start: 4px solid var(--_hw-notice-border);
-  border-radius: 12px;
   background: var(--hw-color-surface);
-  color: var(--hw-color-text);
   box-shadow: var(--hw-notification-dialog-shadow, 0 20px 25px -5px rgb(0 0 0 / .1), 0 10px 10px -5px rgb(0 0 0 / .04));
 
-  &[open] {
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) auto;
-    column-gap: 16px;
-    row-gap: 8px;
-    animation: hw-notice-dialog-in 300ms ease-out;
-  }
-  &::backdrop { background: rgb(0 0 0 / .5); backdrop-filter: none; animation: hw-notice-backdrop-in 200ms ease-out; }
+  &[open] { display: grid; grid-template: auto auto auto / 48px minmax(0, 1fr) auto; gap: 8px 16px; }
+  /* A form around the body and the footer leaves its place to them. */
+  & > :is(form, :has(> .hw-dialog-body)):not(dialog) { display: contents; }
   & > .hw-dialog-header { display: contents; }
-  & > .hw-dialog-header::before, & > .hw-dialog-header::after {
-    content: '';
+  & > .hw-dialog-header::before, & > .hw-dialog-header::after, & > .hw-dialog-header > .hw-dialog-icon {
     grid-column: 1;
     grid-row: 1 / span 2;
     align-self: start;
     justify-self: center;
     pointer-events: none;
   }
+  /* The icon of a page that was written without the element for it. The element covers it where :has() is unknown. */
+  & > .hw-dialog-header::before, & > .hw-dialog-header::after { content: ''; }
   & > .hw-dialog-header::before { inline-size: 48px; block-size: 48px; border-radius: 50%; background: var(--_hw-notice-surface); }
   & > .hw-dialog-header::after {
     margin-block-start: 12px;
@@ -101,49 +211,47 @@
     background-color: var(--_hw-notice-ink);
     mask: var(--_hw-notice-symbol) center / contain no-repeat;
   }
+  & > .hw-dialog-header > .hw-dialog-icon { position: relative; z-index: 1; background: linear-gradient(var(--hw-featured-background) 0 0), var(--hw-color-surface); }
+  & > .hw-dialog-header > .hw-dialog-icon:not([data-tone='primary']) { --hw-featured-color: var(--_hw-notice-ink); --hw-featured-background: var(--_hw-notice-surface); }
+  & > .hw-dialog-header:has(> .hw-dialog-icon)::before, & > .hw-dialog-header:has(> .hw-dialog-icon)::after { content: none; }
+  & > .hw-dialog-header[data-icon='none']::before, & > .hw-dialog-header[data-icon='none']::after { content: none; }
+  &:has(> .hw-dialog-header[data-icon='none']) { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 0; }
   & > .hw-dialog-header > :is(h1, h2, h3, h4, h5, h6) { grid-column: 2; grid-row: 1; align-self: start; margin: 0; font-size: 1.125rem; font-weight: 600; overflow-wrap: anywhere; }
   & > .hw-dialog-header > button {
     grid-column: 3; grid-row: 1 / span 2; align-self: start; justify-self: end;
-    display: grid; place-items: center; gap: 0; inline-size: 40px; min-inline-size: 40px;
+    display: grid; place-items: center; gap: 0; inline-size: 40px; min-inline-size: 40px; margin: 0;
     padding: 0; font-size: 0; color: var(--hw-color-text-muted);
   }
+  & > .hw-dialog-header[data-icon='none'] > button { margin-inline-start: 16px; }
   & > .hw-dialog-header > button:has(.hw-icon)::before { content: none; }
   & > .hw-dialog-header > button::before {
     content: ''; inline-size: 24px; block-size: 24px; background-color: currentColor;
     mask: url('../assets/icons/cancel-01.svg') center / contain no-repeat;
   }
   & > .hw-dialog-header > button:hover { color: var(--hw-color-text); }
-  & > .hw-dialog-body {
-    grid-column: 2; grid-row: 2; min-inline-size: 0; padding: 0;
+  /* The space around the body holds the ring around a control at its edge, and takes no room from the text. */
+  & > .hw-dialog-body, & > :not(dialog) > .hw-dialog-body {
+    grid-column: 2; grid-row: 2; min-inline-size: 0; margin: -4px; padding: 4px;
     font-size: .875rem; line-height: 1.6; color: var(--hw-color-text-muted); overflow-wrap: anywhere;
   }
-  & > .hw-dialog-body > :first-child { margin-block-start: 0; }
-  & > .hw-dialog-body > :last-child { margin-block-end: 0; }
-  & > .hw-dialog-footer {
-    grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end;
-    gap: 12px; margin-block-start: 12px; padding: 0; background: transparent; border: 0;
+  & > .hw-dialog-body > :first-child, & > :not(dialog) > .hw-dialog-body > :first-child { margin-block-start: 0; }
+  & > .hw-dialog-body > :last-child, & > :not(dialog) > .hw-dialog-body > :last-child { margin-block-end: 0; }
+  & > .hw-dialog-footer, & > :not(dialog) > .hw-dialog-footer { grid-column: 1 / -1; gap: 12px; margin-block-start: 12px; padding: 0; background: transparent; border: 0; }
+  @media (min-height: 30.01rem) {
+    &[open] { grid-template-rows: auto minmax(0, 1fr) auto; }
   }
-  & > .hw-dialog-footer:empty { display: none; }
-}
-@media (max-width: 576px) {
-  :is(dialog.hw-dialog[data-variant='notification'], hw-dialog[data-variant='notification'] > dialog.hw-dialog) {
+  @media (max-width: 576px) {
     inline-size: calc(100% - 60px);
-    & > .hw-dialog-header::before, & > .hw-dialog-header::after, & > .hw-dialog-header > button { grid-row: 1; }
-    & > .hw-dialog-body { grid-column: 1 / -1; }
-    & > .hw-dialog-footer { flex-direction: column; align-items: stretch; }
+    & > .hw-dialog-header::before, & > .hw-dialog-header::after, & > .hw-dialog-header > :is(button, .hw-dialog-icon) { grid-row: 1; }
+    & > .hw-dialog-body, & > :not(dialog) > .hw-dialog-body { grid-column: 1 / -1; }
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  :is(dialog.hw-dialog[data-variant='notification'], hw-dialog[data-variant='notification'] > dialog.hw-dialog) {
-    &[open], &::backdrop { animation: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    &[open] { animation: hw-notice-dialog-in 300ms ease-out; }
+    &[open]::backdrop { animation: hw-backdrop-in 200ms ease-out; }
   }
-}
-@media (forced-colors: active) {
-  :is(dialog.hw-dialog[data-variant='notification'], hw-dialog[data-variant='notification'] > dialog.hw-dialog) {
+  @media (forced-colors: active) {
     border: 1px solid CanvasText; border-inline-start-width: 4px;
     & > .hw-dialog-header::after, & > .hw-dialog-header > button::before { forced-color-adjust: none; background-color: CanvasText; }
   }
 }
-@keyframes hw-dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
-@keyframes hw-notice-dialog-in { from { transform: translateY(-20px); opacity: 0; } }
-@keyframes hw-notice-backdrop-in { from { opacity: 0; } }
+@keyframes hw-notice-dialog-in { from { opacity: 0; translate: 0 -20px; } }

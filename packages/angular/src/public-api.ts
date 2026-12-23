@@ -113,6 +113,11 @@ export { HwResultsViewComponent } from './results-view';
 export type { HwResultsStatus } from './results-view';
 
 export { HwDialogComponent } from './dialog';
+export { HwDialogBodyDirective, HwDialogCloseComponent, HwDialogDescriptionDirective, HwDialogFooterDirective, HwDialogHeaderComponent, HwDialogRootDirective, HwDialogTitleDirective, HwDrawerRootDirective } from './dialog-root';
+export { HwDialogTriggerDirective } from './trigger';
+export type { CloseRequest, FocusTarget } from '@hawiyah/core';
+export { HwConfirmDialogComponent, HwConfirmDialogContentDirective } from './confirm-dialog';
+export type { ConfirmOptions } from '@hawiyah/core';
 export { HwTooltipComponent, HwTooltipTriggerDirective } from './tooltip';
 export { HwCarouselComponent } from './carousel';
 export { HwCollapsibleComponent } from './collapsible';

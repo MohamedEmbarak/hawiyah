@@ -18,7 +18,7 @@ const methods: Record<string, string[]> = {
   HwFieldComponent: ['descriptionIds', 'invalid', 'labelId'],
   HwSearchFieldComponent: ['focus'], HwDateFieldsComponent: ['focus'], HwIdentifierFieldComponent: ['focus'],
   HwIconButtonComponent: ['focus'], HwCopyButtonComponent: ['focus'], HwErrorSummaryComponent: ['focus'], HwConfirmationPanelComponent: ['focus'], HwResultsViewComponent: ['focus'],
-  HwDialogComponent: ['close', 'show'], HwDrawerComponent: ['close', 'show'], HwNavigationDrawerComponent: ['close', 'show'],
+  HwDialogComponent: ['close', 'show'], HwDrawerComponent: ['close', 'show'], HwNavigationDrawerComponent: ['close', 'show'], HwDialogRootDirective: ['close', 'show'], HwDrawerRootDirective: ['close', 'show'], HwConfirmDialogComponent: ['close', 'confirm', 'show'],
   HwPopoverComponent: ['close', 'show', 'toggle'], HwMenuComponent: ['close', 'show', 'toggle'], HwPortalHeaderComponent: ['close'],
 };
 const hooks = ['writeValue', 'registerOnChange', 'registerOnTouched', 'setDisabledState', 'validate', 'registerOnValidatorChange'];

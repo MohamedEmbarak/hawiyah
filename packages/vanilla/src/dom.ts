@@ -36,9 +36,12 @@ export function required<T extends HTMLElement>(root: ParentNode, selector: stri
   return element;
 }
 
-export function emit(element: HTMLElement, detail: Record<string, unknown>): void {
-  const CustomEventConstructor = element.ownerDocument.defaultView?.CustomEvent;
-  if (CustomEventConstructor) element.dispatchEvent(new CustomEventConstructor('hw:change', { bubbles: true, detail }));
+/** Reports a change to the application. A detail that asks for something is `cancelable`, and the event is returned to see the answer. */
+export function emit(element: HTMLElement, detail: Record<string, unknown>, { cancelable = false }: { cancelable?: boolean } = {}): CustomEvent | undefined {
+  const CustomEventConstructor = element.ownerDocument.defaultView?.CustomEvent; if (!CustomEventConstructor) return undefined;
+  const event = new CustomEventConstructor('hw:change', { bubbles: true, cancelable, detail });
+  element.dispatchEvent(event);
+  return event;
 }
 
 export function eventElement(event: Event): Element | null {

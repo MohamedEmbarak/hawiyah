@@ -18,8 +18,12 @@ conversion or an arithmetic Hijri fallback for the reference provider.
   `.hw-hint`, `.hw-error`, `.hw-checkbox`, `.hw-radio`, `.hw-switch`;
   `.hw-input`, `.hw-textarea` and `.hw-select` data-size=sm|md|lg data-variant=outline|filled
 - `.hw-tabs`, `.hw-tab-list`, `.hw-tab`, `.hw-tab-panel`
-- `.hw-dialog` (native dialog), `.hw-dialog-header`, `.hw-dialog-body`,
-  `.hw-dialog-footer`, `.hw-combobox`, `.hw-listbox`, `.hw-option`
+- `.hw-dialog` (native dialog) data-size=sm|lg|full data-placement=top
+  data-narrow-layout=sheet|full data-variant=notification data-tone=neutral|info|success|warning|danger,
+  `.hw-dialog-header`, `.hw-dialog-icon`, `.hw-dialog-body`, `.hw-dialog-footer`;
+  `.hw-drawer` beside `.hw-dialog` data-side=start|end|bottom data-surface=muted, `.hw-drawer-handle`;
+  `.hw-confirm-dialog` beside `.hw-dialog` names a ConfirmDialog
+- `.hw-combobox`, `.hw-listbox`, `.hw-option`
 - `.hw-card`, `.hw-card-header`, `.hw-card-body`, `.hw-card-footer`
 - `.hw-badge` data-tone=neutral|success|warning|danger|info data-variant=soft|outline|dot; optional `.hw-badges` wrapping group
 - `.hw-alert` data-tone=neutral|info|success|warning|danger
@@ -416,7 +420,7 @@ Angular. Authored vanilla markup holds its own headings; Calendar and DatePicker
 whose controllers write the name of the month, and ErrorSummary without an authored
 heading take the option or `data-hw-heading-level`.
 
-- The default is 1 for PageHeader, MobileTopBar and ConfirmationPanel; 2 for Dialog, Drawer,
+- The default is 1 for PageHeader, MobileTopBar and ConfirmationPanel; 2 for Dialog, Drawer, ConfirmDialog,
   NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation, ErrorSummary,
   PortalHeader (the groups of a branch), PortalFooter, SiteVerification,
   CookieConsent, NotificationList, ResultsView and ServiceDetails; 3 for EmptyState, Timeline,
@@ -527,7 +531,7 @@ is only observable.
 | Output | Components | Value |
 | --- | --- | --- |
 | `valueChange` | the value controls, `hw-tabs`, `hw-feedback` | the value |
-| `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-site-verification` | `boolean` |
+| `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-confirm-dialog`, `dialog[hwDialogRoot]`, `dialog[hwDrawerRoot]`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-site-verification` | `boolean` |
 | `visibleChange` | `hw-password-field` | `boolean` |
 | `queryChange` | `hw-combobox` | the text of the filter |
 | `currentChange` | `hw-content-navigation` | the id of the section |
@@ -559,8 +563,9 @@ Something that happened in the component is a past participle.
 | `dismissed` | `hw-alert`, `hw-toast-region`, `hw-notification-list` | nothing; the id of the message or notification |
 | `markedRead` | `hw-notification-list` | the id of the notification |
 | `preferencesRequested` | `hw-cookie-consent` | nothing |
-| `cancelled` | `hw-dialog`, `hw-drawer` | nothing; the reader pressed Escape |
-| `closed` | `hw-dialog`, `hw-drawer` | the `returnValue` of the native dialog, whoever closed it |
+| `confirmed` | `hw-confirm-dialog` | the `FormData` of its content, empty without any |
+| `openChangeCompleted` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-confirm-dialog`, `dialog[hwDialogRoot]`, `dialog[hwDrawerRoot]` | the state that was reached when the movement had ended |
+| `closed` | `hw-dialog`, `hw-drawer`, `dialog[hwDialogRoot]`, `dialog[hwDrawerRoot]` | the `returnValue` of the native dialog, whoever closed it |
 
 An action with a name of its own has the same noun in every adapter.
 
@@ -570,6 +575,7 @@ An action with a name of its own has the same noun in every adapter.
 | `consent` | `hw-cookie-consent` | the `ConsentChoice` |
 | `feedback` | `hw-feedback` | the `FeedbackValue` |
 | `copyResult` | `hw-copy-button` | the `CopyResult` |
+| `closeRequest` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `dialog[hwDialogRoot]`, `dialog[hwDrawerRoot]` | the `CloseRequest` |
 
 The optional actions of "Text and localisation" are rendered only while their
 output is bound: `cleared`, `removed`, `retried`, `dismissed`, `markedRead`,
@@ -588,19 +594,85 @@ not focus a clicked button, so that Escape and Tab start there. Vue and Angular
 render a packaged button only without one, and only then is `triggerLabel`
 required.
 
-Dialog, Drawer and NavigationDrawer take it in the same places: React through
-`trigger`, Vue through the same slot, vanilla through
-`[data-hw-dialog-open="<id>"]` anywhere in the document. In Angular the
-application's own button calls `show(trigger?)`. React and Vue write
-`aria-haspopup="dialog"` on it; elsewhere the application does. No adapter writes
-`aria-expanded`: a modal dialog hides its trigger while it is open, so `open` of
-the Vue slot is the state and nothing more.
+Dialog, Drawer, NavigationDrawer and the roots for the parts take it in the same
+places: React through `trigger`, Vue through the same slot, Angular through
+`button[hwDialogTrigger]` with the dialog as its value, anywhere in the template,
+vanilla through `[data-hw-dialog-open="<id>"]` anywhere in the document. The
+adapter writes `aria-haspopup="dialog"` on it; in vanilla the markup does. No
+adapter writes `aria-expanded`: a modal dialog hides its trigger while it is open,
+so `open` of the Vue slot is the state and nothing more.
 
 `align` (`start`, the default, or `end`; `data-align` on the root) is the edge of
 the trigger that the panel lines up with, in the direction of the text. An open
 panel stays inside the viewport from 320 px: it is never wider than the viewport,
 and core `keepPanelInView` shifts it back inside on opening and on resize. The
 helper runs in the browser only and uses no dependency.
+
+## Dialogs
+
+Dialog and Drawer are packaged from parts that an application can also put together
+itself: `DialogRoot` or `DrawerRoot`, which is the native dialog with all of the
+behaviour, and inside it `DialogHeader`, `DialogTitle`, `DialogDescription`,
+`DialogBody`, `DialogFooter` and `DialogClose`. In Angular they are attributes on the
+elements of the application: `dialog[hwDialogRoot]`, `dialog[hwDrawerRoot]`,
+`hwDialogHeader` and so on. Vanilla works on the authored markup. The parts are for
+what the packaged dialog cannot hold, such as a form around the body and the footer.
+Title and description name and describe the dialog for as long as they are there.
+
+A change of the state has one order in every adapter: the request, the state with its
+report, the focus, then the movement and its report. Nothing waits for a movement.
+
+- `closeRequest` (`onCloseRequest` in React and vanilla, `detail.closeRequest`) comes
+  before Escape, a press beside the dialog, a close button of the library or a swipe
+  closes it, with `{reason, event, preventDefault()}`; `reason` is `escape`, `backdrop`,
+  `close-button` or `swipe`. `preventDefault()` leaves everything as it is. In vanilla the
+  `hw:change` event of this detail alone is cancelable, and preventing it is the same.
+- The request is not raised when the application closes the dialog itself: by its
+  state, with `close` of the content or the controller, or with a form of
+  `method="dialog"`. A way out that is off raises none either.
+- One key raises one request, also after a refused one. The Back gesture of Android
+  and Escape while the focus is on the page can come from a browser that does not let
+  them be refused a second time; the dialog then closes and reports it, so a draft that
+  must not be lost is kept.
+- `closeOnEscape`, `closeOnBackdrop` and `showCloseButton` are on by default. A dialog
+  with all three off needs an action that closes it, and the first focus belongs there.
+- `openChangeComplete` (`(openChangeCompleted)` in Angular) reports the state that was
+  reached when the movement has ended, and at once where nothing moves.
+- While a dialog is open the page behind it does not scroll, and one backdrop darkens
+  it, however many dialogs are open.
+- The look is a set of attributes on the native dialog, so a server writes the same page:
+  `size` (`sm`, `md`, `lg`, `full`), `placement` (`center`, `top`), `narrowLayout`
+  (`center`, or `side` for a drawer, `sheet`, `full`) for a window below 40rem, `tone` with
+  its icon in the header (`icon` on the packaged dialog and on `DialogHeader`; `false`
+  leaves it out), and `surface` (`default`, `muted`) for a drawer. An input that is not
+  given writes no attribute. `--hw-dialog-inline-size` and `--hw-drawer-inline-size` set a
+  width of the application's own, `--hw-dialog-block-offset` the distance of `top`.
+- Header and footer stay in view and the body scrolls between them, also with one element
+  such as a form around body and footer. A low window and a dialog without `hw-dialog-body`
+  scroll as a whole. The body is a stop for the keyboard only while it scrolls and holds no
+  control. It cuts off what is placed inside it: a list or a panel that has to reach over
+  its edge opens in the top layer.
+
+`ConfirmDialog` asks before something that cannot be taken back, or lets the reader take
+note of a message: a `role="alertdialog"` with `title`, `description`, `confirmLabel` and
+an optional `cancelLabel`. Its rules differ from those of a dialog on purpose.
+
+- It has no close button and no `closeRequest`, and a press beside it does nothing. Escape
+  and the cancel button close it, and neither confirms.
+- The first focus goes to the confirm button, with `tone="danger"` to the cancel button.
+- `confirm` (`onConfirm` in React and vanilla, `(confirmed)` in Angular, `detail.confirm`)
+  carries a `FormData`. The dialog stays open until the application closes it, so an
+  action that fails can say so in place.
+- Fields in its content make it a form: the browser checks them, and Enter confirms.
+  Without content there is no form, so nothing is sent by accident. A form inside another
+  one is not HTML, so a ConfirmDialog with fields stands outside of every form.
+- `loading` with `loadingMessage` is the state of an action at work: the confirm button
+  keeps its place, its name and the focus, the fields can be read and not changed, and
+  nothing closes the dialog.
+- `confirm(options)` asks from code and resolves to `true` or `false`; it never rejects.
+  React and Vue have `useConfirm()`, Angular the method of the component, vanilla the
+  method of the controller. Cancel, Escape, a component that goes away, a second question
+  and a server all answer `false`.
 
 ## Unavailable controls and focus
 
@@ -627,10 +699,16 @@ A control's own activation never drops keyboard focus to the document body.
 - Read-only is not disabled: a read-only control keeps its place in the tab
   order, its name and its value in `FormData`, and cannot be changed by
   pointer, keyboard, paste or drop.
-- Dialog and Drawer leave the first focus to the browser: the control with
-  `autofocus` in the content (`autoFocus` in React), else the first control,
-  which is the close button. React also takes `initialFocus`, a ref to the
-  element, which wins over `autoFocus`.
+- The first focus of a dialog goes to `initialFocus`: `'title'`, an element, or a
+  function that returns one (React also takes a ref, Angular an `ElementRef`, the
+  markup of vanilla `data-hw-initial-focus` with `title` or a selector). Without it
+  the browser decides: the control with `autofocus` in the content (`autoFocus` in
+  React), else the first control, which is the close button.
+- After closing, the focus goes to `finalFocus`, which takes the same values except
+  `'title'`, and without it to the control that opened the dialog, also when the
+  application opened it from a click and Safari had not focused the button. When that
+  control has gone with what the dialog was about, a warning in development asks for
+  `finalFocus`: the next row, or the heading of the list.
 
 ## In-page links
 

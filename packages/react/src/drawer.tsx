@@ -1,7 +1,7 @@
 'use client';
 import { DialogPanel } from './dialog.js';
 import type { DialogProps } from './dialog.js';
-import { cx } from './shared.js';
+import type { DialogLook, DrawerLook } from './dialog-frame.js';
 
-export interface DrawerProps extends DialogProps { side?: 'start' | 'end' | 'bottom' }
-export function Drawer({ side = 'end', className, ...props }: DrawerProps) { return <DialogPanel {...props} component="Drawer" className={cx('hw-drawer', className)} data-side={side} />; }
+export interface DrawerProps extends Omit<DialogProps, keyof DialogLook>, DrawerLook {}
+export function Drawer({ side = 'end', ...props }: DrawerProps) { return <DialogPanel {...props} component="Drawer" side={side} />; }

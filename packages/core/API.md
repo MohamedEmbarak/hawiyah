@@ -183,22 +183,75 @@ then tab ID. `aria-orientation="vertical"` on tablist changes arrow keys.
 ### Native modal dialog
 
 ```html
-<button data-hw-dialog-open="request-dialog">Open request</button>
+<button data-hw-dialog-open="request-dialog" aria-haspopup="dialog">Open request</button>
 <dialog id="request-dialog" class="hw-dialog" data-hw="dialog"
   aria-labelledby="request-title">
-  <h2 id="request-title">Request</h2>
-  <button data-hw-dialog-close>Close</button>
+  <header class="hw-dialog-header">
+    <h2 id="request-title">Request</h2>
+    <button class="hw-button" data-variant="ghost" type="button" aria-label="Close"
+      data-hw-dialog-close><span class="hw-icon" data-icon="cancel-01" aria-hidden="true"></span></button>
+  </header>
+  <form>
+    <div class="hw-dialog-body">…</div>
+    <footer class="hw-dialog-footer"><button class="hw-button">Send</button></footer>
+  </form>
 </dialog>
 ```
 
-Options `{ closeOnBackdrop?: boolean, onOpenChange? }` (backdrop defaults true).
+Options, each with the attribute that stands for it in the markup:
+
+| Option | Attribute | Meaning |
+| --- | --- | --- |
+| `closeOnBackdrop` | `data-hw-close-on-backdrop` | whether a press beside the dialog closes it; `true` |
+| `closeOnEscape` | `data-hw-close-on-escape` | whether Escape and the Back gesture close it; `true` |
+| `initialFocus` | `data-hw-initial-focus` | what takes the focus on every opening: `title`, or an element (a selector inside the dialog) |
+| `finalFocus` | `data-hw-final-focus` | what takes it after closing, in place of the trigger (a selector for the document) |
+| `onOpenChange` | | the new state |
+| `onCloseRequest` | | a way out is about to be used; `request.preventDefault()` keeps the dialog open |
+| `onOpenChangeComplete` | | the movement of opening or closing has ended |
+
 Controller `{ open: boolean, show(trigger?), close(returnValue?), destroy }`.
-Native `showModal()` supplies modality, focus containment and Escape. A browser
-with native dialog support is required. The control with `autofocus` takes the first
-focus on every opening, else the first control of the dialog.
+Native `showModal()` supplies modality and focus containment. A browser
+with native dialog support is required. Without `initialFocus` the control with
+`autofocus` takes the first focus, else the first control of the dialog.
 Open triggers use document-level delegation, so triggers may be outside root.
-Detail `{open}`. Destroy closes a dialog opened by the controller and restores
-the connected trigger. It leaves a dialog already open before enhancement open.
+Details `{open}`, `{closeRequest}` and `{openChangeComplete}`; the event with
+`closeRequest` is cancelable, and preventing it refuses the request. The attribute
+of `data-hw-dialog-close` can hold the `returnValue`. Destroy closes a dialog opened by
+the controller and restores the connected trigger. It leaves a dialog already open
+before enhancement open.
+
+### Confirm dialog
+
+```html
+<button data-hw-dialog-open="delete-request" aria-haspopup="dialog">Delete</button>
+<dialog id="delete-request" class="hw-dialog hw-confirm-dialog" data-hw="confirm-dialog"
+  data-variant="notification" data-tone="danger"
+  aria-labelledby="delete-title" aria-describedby="delete-description">
+  <header class="hw-dialog-header">
+    <span class="hw-icon-background hw-dialog-icon" data-variant="featured" data-size="lg"
+      data-tone="danger" aria-hidden="true"><span class="hw-icon" data-icon="cancel-circle"></span></span>
+    <h2 id="delete-title">Delete the request?</h2>
+  </header>
+  <div class="hw-dialog-body"><p id="delete-description">It cannot be restored.</p></div>
+  <footer class="hw-dialog-footer">
+    <button class="hw-button" data-variant="secondary" data-hw-dialog-close>Keep it</button>
+    <button class="hw-button" data-variant="danger" data-hw-dialog-confirm>Delete the request</button>
+  </footer>
+</dialog>
+```
+
+Options `{ initialFocus?, finalFocus?, loadingMessage?, onConfirm?, onOpenChange?,
+onOpenChangeComplete? }`; `loadingMessage` is also `data-hw-loading-message`.
+Controller `{ open, loading, show(trigger?), close(returnValue?), setLoading(loading),
+confirm(question?), destroy }`. `role="alertdialog"` is written by the controller.
+The button with `data-hw-dialog-confirm` is required, the one with
+`data-hw-dialog-close` optional. A form around the body and the footer is checked and
+its data handed on; a form around the whole dialog is left alone.
+Details `{open}`, `{confirm}` (a `FormData`) and `{openChangeComplete}`.
+`confirm({ title?, description?, confirmLabel?, cancelLabel?, finalFocus? })` shows
+these texts in place of the authored ones until the dialog has closed, and resolves to
+`true` or `false`. CONTRACT.md, "Dialogs", has the rules of the component.
 
 ### Editable, single-select combobox
 
@@ -380,6 +433,9 @@ place, such as a sticky header, is measured and left free, and the page's own
   the dialog open.
 - `FocusTarget` is `HTMLElement | null | (() => HTMLElement | null)`: where the focus goes
   when a dialog opens or has closed. A function is asked at that moment.
+- `ConfirmOptions` is a question that the application asks from code: `title`,
+  `description`, `confirmLabel`, `cancelLabel?`, `tone?`, `icon?`, `headingLevel?` and
+  `finalFocus?`. In React title and description are `ReactNode`.
 - `ConsentChoice` is `'accepted' | 'rejected'`, the payload of the consent
   action of CookieConsent.
 - `ContentMount` is `'all' | 'visited' | 'active'`: when the content of a panel is
@@ -621,9 +677,14 @@ import from it. The comment of each function in `src/` is its reference.
   `observeOutsidePress`, `watchCloseRequest` (Escape and the Back gesture, the last panel
   first) and `createHoverTimer` (when a tooltip opens and closes, with the long press).
   `placePanel` takes the place of `keepPanelInView`.
-- Modal dialogs: `openWithFocus`, `lockPageScroll`, `getOpenModal`, `observeOpenModal`,
-  `observeVisibleArea` (the on-screen keyboard), `observeScrollableBody` (a stop for the
-  keyboard) and `prepareAnnouncer` (the regions of `announce`, in advance).
+- Modal dialogs: `createModal` is the behaviour of one dialog, and the adapter keeps its
+  state. It uses `openWithFocus`, `createCloseRequest`, `cancelDialog` (closes as Escape
+  does), `lockPageScroll`, `getOpenModal`, `observeVisibleArea` (the on-screen keyboard),
+  `observeScrollableBody` (a stop for the keyboard) and `afterMotion` (the end of a
+  movement). `observeOpenModal` and `prepareAnnouncer` (the regions of `announce`, in
+  advance) are for what stands outside a dialog. ConfirmDialog adds
+  `createConfirmQuestion` (one open question, one answer), `getConfirmFocus` and
+  `holdFields` (read-only fields for as long as the application works with them).
 - Gestures: `createSwipe` turns pages, `bindSwipeDismiss` pushes an element over its edge.
 - Layout: `keepPanelInView`, `observeTabOverflow`, `getTabOverflowIndices`,
   `createAccordionMotion`, `revealNavigationCurrent`.

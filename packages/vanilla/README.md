@@ -38,7 +38,7 @@ static content and native controls use ordinary semantic HTML recipes.
 Native buttons, fields, select, file input, progress, and details/summary accordions
 work without this package. Tabs, single-select combobox, tooltip, and pagination
 enhance explicit `data-hw` hooks. A native `<dialog>` supplies modality, its top
-layer, Escape handling, and focus containment through `showModal()`/`close()`.
+layer and focus containment through `showModal()`/`close()`.
 Supply accessible names and every other text in markup, root attributes or
 controller options (see below). A required combobox must have a committed value
 before native form validation succeeds.
@@ -88,6 +88,7 @@ is a function that returns the whole string, or a string with the same
 | `createCopyButton` | `label` (when the button has no `aria-label`, `aria-labelledby` or text), `copiedMessage`, `failedMessage` |
 | `createErrorSummary` | `title` (when no `.hw-error-summary-title` is authored); the `message` of each item |
 | `createFeedback` | `successMessage` (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons="yes"]` and `[data-hw-feedback-reasons="no"]` groups of checkboxes inside `[data-hw-feedback-comment]`: the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
+| `createConfirmDialog` | `loadingMessage`, for `setLoading(true)`. The title, the description and the names of the buttons are authored, or given with a question of `confirm()` |
 | `createFilterPanel` | `label` (when the form has no `aria-label` or `aria-labelledby`); `getActiveMessage(count)` (`data-hw-active-message="{count} …"`) while the count is above 0. The texts of the buttons are authored |
 | `createAppliedFilters` | `label` (when the root has no `aria-label` or `aria-labelledby`); `getRemoveLabel(item)` (`data-hw-remove-label="… {label}"`) for each remove button without a name or a text |
 | `createFileDropzone` | `getRejectedMessage(rejected)` when `accept` or `maxSize` is set (asked for at the moment of a rejection otherwise); when `[data-hw-file-status]` exists: `getSelectedMessage(files)`, `unsupportedDropMessage` |
@@ -534,10 +535,26 @@ documented markup, correct application labels, and browser testing.
 The [HTML dialog specification](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element)
 is the modal authority: no manual removal of `open`, no custom focus trap, no
 `tabindex` on the dialog itself. The first focus belongs on a suitable descendant:
-write `autofocus` on it, else the browser takes the first control, which is often the
-close button. Dropdowns/tooltips inside dialogs must remain descendants of
-the native dialog to participate in its top layer. Child combobox Escape consumes
-that key before the surrounding dialog is dismissed.
+write `autofocus` on it, or name it with `initialFocus`, else the browser takes the first
+control, which is often the close button. Dropdowns/tooltips inside dialogs must remain
+descendants of the native dialog to participate in its top layer. Child combobox Escape
+consumes that key before the surrounding dialog is dismissed.
+
+`createDialog` and `createDrawer` ask before Escape, a press beside the dialog, a button with
+`data-hw-dialog-close` or a swipe closes it: `onCloseRequest(request)`, or the cancelable
+`hw:change` with `detail.closeRequest`. Preventing it keeps the dialog open, for example while
+a form holds changes. `closeOnEscape`, `closeOnBackdrop` and `finalFocus` are options and
+attributes, see the [markup of the native modal dialog](../core/API.md#native-modal-dialog).
+
+`createConfirmDialog` asks before something that cannot be taken back, on the markup of the
+[confirm dialog](../core/API.md#confirm-dialog). It stays open after `onConfirm(data)` until the
+application closes it; `setLoading(true)` is the state of the action at work. `confirm()` asks
+from code and resolves to `true` or `false`:
+
+```ts
+const question = createConfirmDialog(document.querySelector('#delete-request'));
+if (await question.confirm({ title: `Delete ${file.name}?`, finalFocus: () => nextRow(file) })) remove(file);
+```
 
 The [APG tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) and
 [combobox patterns](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) inform

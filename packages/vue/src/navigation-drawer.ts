@@ -1,12 +1,14 @@
 import { computed, defineComponent, h, provide, ref } from 'vue';
 import type { PropType, VNodeChild } from 'vue';
+import { drawerLook, modalEmits } from './dialog-frame.js';
+import { dialogProps } from './dialog.js';
 import { Drawer } from './drawer.js';
 import { Icon } from './icon.js';
 import { drawerOwner, needText } from './shared.js';
 
 import { getNavigationGroupEntries } from '@hawiyah/core';
 import { getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen } from '@hawiyah/core/internal';
-import type { HeadingLevel, NavigationItem } from '@hawiyah/core';
+import type { NavigationItem } from '@hawiyah/core';
 
 /** One entry of NavigationDrawer and SideNavigation: the fields of core NavigationItem. */
 export interface NavigationDrawerItem extends NavigationItem { children?: readonly NavigationDrawerItem[] }
@@ -29,21 +31,17 @@ export function navigationList(items: readonly NavigationDrawerItem[]): VNodeChi
 export const NavigationDrawer = defineComponent({
   name: 'HwNavigationDrawer', inheritAttrs: false,
   props: {
-    title: { type: String, required: true }, items: { type: Array as PropType<readonly NavigationDrawerItem[]>, required: true },
-    navigationLabel: { type: String, required: true }, closeLabel: String,
-    open: { type: Boolean, default: undefined }, defaultOpen: Boolean, closeOnBackdrop: { type: Boolean, default: true },
-    side: { type: String as PropType<'start' | 'end'>, default: 'start' }, description: String,
-    headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
+    ...dialogProps, items: { type: Array as PropType<readonly NavigationDrawerItem[]>, required: true },
+    navigationLabel: { type: String, required: true }, side: { type: String as PropType<'start' | 'end'>, default: 'start' }, surface: drawerLook.surface,
   },
-  emits: { 'update:open': (_value: boolean) => true },
+  emits: modalEmits,
   setup(props, { attrs, slots, emit, expose }) {
     provide(drawerOwner, 'NavigationDrawer');
     const drawer = ref<{ show(trigger?: HTMLElement | Event): void; close(): void; element: HTMLDialogElement }>();
     expose({ show: (trigger?: HTMLElement | Event) => drawer.value?.show(trigger), close: () => drawer.value?.close(), element: computed(() => drawer.value?.element) });
-    return () => h(Drawer, { ...attrs,
-      ref: drawer, title: props.title, description: props.description, headingLevel: props.headingLevel, open: props.open, defaultOpen: props.defaultOpen,
-      closeLabel: props.closeLabel, closeOnBackdrop: props.closeOnBackdrop, side: props.side, class: ['hw-navigation-drawer', attrs.class],
-      'onUpdate:open': (value: boolean) => emit('update:open', value),
+    const own = () => { const { items: _items, navigationLabel: _label, ...drawerProps } = props; return drawerProps; };
+    return () => h(Drawer, { ...attrs, ...own(), ref: drawer, class: ['hw-navigation-drawer', attrs.class],
+      'onUpdate:open': (value: boolean) => emit('update:open', value), onOpenChangeComplete: (value: boolean) => emit('openChangeComplete', value),
     }, {
       trigger: slots.trigger, footer: slots.footer,
       default: ({ close }: { close: () => void }) => [

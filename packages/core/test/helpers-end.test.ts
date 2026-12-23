@@ -1,7 +1,7 @@
 // Every helper for something that opens, moves or scrolls is started, brought into the middle of its work, and ended twice.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { observeOverflow, reserveBottomSpace } from '../src/index.js';
-import { bindSwipeDismiss, createHoverTimer, createSwipe, lockPageScroll, observeItemOverflow, observeOpenModal, observeOutsidePress, observeScrollableBody, observeVisibleArea, openInTopLayer, placePanel, watchCloseRequest } from '../src/internal.js';
+import { bindSwipeDismiss, createHoverTimer, createModal, createSwipe, holdFields, lockPageScroll, observeItemOverflow, observeOpenModal, observeOutsidePress, observeScrollableBody, observeVisibleArea, openInTopLayer, placePanel, watchCloseRequest } from '../src/internal.js';
 import { countListeners, giveBox, giveWindow, stubObservers, watched } from './fixtures/layout';
 
 let dialog: HTMLDialogElement; let body: HTMLElement; let trigger: HTMLElement;
@@ -9,7 +9,7 @@ const pointer = (target: EventTarget, type: string, clientX = 0) => { target.dis
 beforeEach(() => {
   vi.useFakeTimers(); stubObservers(); giveWindow(1000, 600); vi.stubGlobal('visualViewport', Object.assign(new EventTarget(), { width: 1000, height: 400, offsetTop: 0, scale: 1 })); vi.stubGlobal('CloseWatcher', class extends EventTarget { destroy() {} });
   Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {} });
-  document.body.innerHTML = '<dialog open><h2 id="title">Title</h2><div class="body"><p>Text</p></div><button>Open</button></dialog>'; dialog = document.querySelector('dialog')!; body = document.querySelector('.body')!; trigger = document.querySelector('button')!;
+  document.body.innerHTML = '<dialog open aria-labelledby="title"><h2 id="title">Title</h2><div class="body"><p>Text</p></div><button>Open</button></dialog>'; dialog = document.querySelector('dialog')!; body = document.querySelector('.body')!; trigger = document.querySelector('button')!;
   for (const element of [body, trigger]) giveBox(element, { left: 100, top: 100, width: 200, height: 40 }); for (const [name, value] of [['scrollHeight', 900], ['clientHeight', 200], ['scrollWidth', 900], ['clientWidth', 200], ['scrollTop', 10]] as const) Object.defineProperty(body, name, { configurable: true, writable: true, value });
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); for (const name of ['showPopover', 'hidePopover']) delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name]; document.body.replaceChildren(); });
@@ -20,6 +20,8 @@ const helpers: Record<string, () => () => void> = {
   observeOutsidePress: () => observeOutsidePress(document, () => false, () => {}),
   watchCloseRequest: () => watchCloseRequest(body, () => {}),
   lockPageScroll: () => lockPageScroll(dialog),
+  createModal: () => { let open = false; Object.defineProperty(dialog, 'open', { get: () => open }); dialog.showModal = () => { open = true; }; dialog.close = () => { open = false; }; body.className = 'hw-dialog-body'; const modal = createModal(dialog, () => ({ component: 'Dialog', onClose() {} })); modal.sync(true); trigger.click(); return () => { modal.destroy(); body.className = 'body'; }; },
+  holdFields: () => { body.innerHTML = '<input value="a"><input type="checkbox"><select><option>A</option></select>'; const release = holdFields(body); return () => { release(); body.innerHTML = '<p>Text</p>'; }; },
   observeOpenModal: () => observeOpenModal(document, () => {}),
   createHoverTimer: () => { const timer = createHoverTimer(document, { openDelay: 300, closeDelay: 100, onChange: () => {} }); timer.bind(trigger, body); pointer(trigger, 'pointerdown'); vi.advanceTimersByTime(500); pointer(trigger, 'pointerup'); return timer.destroy; },
   createSwipe: () => { const { destroy } = createSwipe(body, { getIndex: () => 0, getCount: () => 2, canMove: () => true, onMove: () => {}, onEnd: () => {} }); pointer(body, 'pointerdown'); pointer(body, 'pointermove', 50); return destroy; },

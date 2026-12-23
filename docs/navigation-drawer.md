@@ -37,16 +37,18 @@ tree or tablist roles, roving tabindex, or custom arrow-key navigation.
 - React exports `NavigationDrawer`, `NavigationDrawerProps` and
   `NavigationDrawerItem`. Supply `items`, `title`, optional `navigationLabel`,
   `userContent`, `side: 'start' | 'end'`, and existing Drawer props such as
-  `trigger`, `open`, `defaultOpen`, `onOpenChange`, `footer` and `closeLabel`.
+  `trigger`, `open`, `defaultOpen`, `onOpenChange`, `onCloseRequest`, `footer`, `surface`
+  and `closeLabel`. It has a width of its own, so it takes no `size`.
 - Vue exports `NavigationDrawer` and `NavigationDrawerItem`. Supply `items`,
-  `title`, optional `navigationLabel`, `side`, `open`/`update:open`, `defaultOpen`,
-  `description`, `closeLabel` and `closeOnBackdrop`. Slots are `trigger` with
+  `title`, optional `navigationLabel`, `side`, `surface`, `open`/`update:open`, `defaultOpen`,
+  `description`, `closeLabel`, `closeOnBackdrop`, `closeOnEscape` and `closeRequest`. Slots are `trigger` with
   `{ attrs, open }` (bind `attrs` to one element; `open` is the state), `user`, and
   `footer` with `{ close }`. The component exposes `show(trigger?)`, `close()` and
   the underlying dialog `element`.
 - Angular exports `HwNavigationDrawerComponent` (`hw-navigation-drawer`) and
   `HwNavigationDrawerItem`. Supply `items`, `title`, `navigationLabel`, `side`,
-  `open`/`openChange`, `closeLabel` and `closeOnBackdrop`. Project optional user
+  `surface`, `open`/`openChange`, `closeLabel`, `closeOnBackdrop`, `closeOnEscape` and
+  `closeRequest`. Project optional user
   content with `hwNavigationDrawerUser` and footer content with
   `hwNavigationDrawerFooter`. Call `show(trigger?)` or `close()` on the component.
   Its markup is owned by Angular and composes `HwDrawerComponent`.
@@ -85,8 +87,10 @@ the source's fixed 840px height and 80px bottom example padding are not copied.
 The optional user content area does not embed source sample identities or assets.
 
 This initial composition maps the white structural variant. The green and
-translucent/blurred overlay variants remain outside this implementation. The
-existing Drawer motion is unchanged: local source records do not establish a
-drawer entrance/exit duration. Reduced-motion behavior remains inherited from
+translucent/blurred overlay variants remain outside this implementation;
+`surface="muted"` is the grey ground for a light page. The movement is that of
+Drawer, from the edge at which it stands: local source records do not establish a
+drawer entrance/exit duration, so it takes the duration tokens of the library.
+Reduced-motion behavior remains inherited from
 Drawer. Decoded properties are source evidence, not proof of rendered parity or
 official DGA certification.

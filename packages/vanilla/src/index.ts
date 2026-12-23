@@ -45,6 +45,9 @@ export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
 export { createPortalHeader };
 export type { PortalHeaderOptions, PortalHeaderController } from './portal.js';
 import { createDialog } from './dialog.js';
+import { createConfirmDialog } from './confirm-dialog.js';
+export { createConfirmDialog };
+export type { ConfirmDialogOptions, ConfirmDialogController, ConfirmDialogQuestion } from './confirm-dialog.js';
 import { createCombobox } from './combobox.js';
 import { createTooltip } from './tooltip.js';
 import { createPagination } from './pagination.js';
@@ -105,6 +108,7 @@ export type { DrawerOptions, DrawerController } from './drawer.js';
 export type { ToastRegionOptions, ToastRegionController } from './toast-region.js';
 export type { TabsOptions, TabsController } from './tabs.js';
 export type { DialogOptions, DialogController } from './dialog.js';
+export type { CloseRequest, FocusTarget } from '@hawiyah/core';
 export type { ComboboxOptions, ComboboxController } from './combobox.js';
 export type { TooltipOptions, TooltipController } from './tooltip.js';
 export type { PaginationOptions, PaginationController } from './pagination.js';
@@ -137,6 +141,7 @@ const factories: Record<string, (element: HTMLElement) => Controller> = {
   'portal-header': createPortalHeader,
   'skip-link': element => createSkipLink(element as HTMLAnchorElement),
   tabs: createTabs, dialog: element => createDialog(element as HTMLDialogElement), combobox: createCombobox,
+  'confirm-dialog': element => createConfirmDialog(element as HTMLDialogElement),
   'search-field': createSearchField, tooltip: createTooltip, pagination: createPagination, 'password-field': createPasswordField,
   'number-field': createNumberField, 'file-upload-list': createFileUploadList, 'file-upload': createFileUpload,
   'range-slider': createRangeSlider, rating: createRating, 'pin-input': createPinInput, 'tag-input': createTagInput,

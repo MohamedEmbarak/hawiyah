@@ -6,7 +6,7 @@
 .hw-date-picker .hw-dialog { inline-size: min(26rem, calc(100vw - 2rem)); white-space: normal; }
 .hw-date-picker .hw-dialog-header { align-items: center; }
 .hw-date-picker .hw-dialog-header > :is(h1, h2, h3, h4, h5, h6) { min-inline-size: 0; overflow-wrap: anywhere; }
-.hw-date-picker .hw-dialog-header > .hw-button { flex: none; min-inline-size: 2.75rem; min-block-size: 2.75rem; }
+.hw-date-picker .hw-dialog-header > .hw-button { flex: none; min-inline-size: 2.75rem; min-block-size: 2.75rem; margin: 0; }
 .hw-date-picker .hw-dialog .hw-calendar { inline-size: 100%; margin-inline: auto; padding: 0; border: 0; background: transparent; }
 .hw-date-picker .hw-dialog-body > .hw-field { margin-block-end: var(--hw-space-3); }
 @media (max-width: 25rem) {

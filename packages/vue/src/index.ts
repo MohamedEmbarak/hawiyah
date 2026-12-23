@@ -1,6 +1,13 @@
 export { Button, Checkbox, Radio, Switch, TextField, Textarea, Select, FileUpload, IconButton, PasswordField, SearchField, NumberField, Slider, PinInput, TagInput, MultiSelect, FileDropzone, Combobox, DatePicker, NavigationDrawer, CopyButton, SideNavigation } from './native-attributes.js';
 // The types of these carry the members they expose, and the value of ToggleGroup follows `multiple`.
 export { Dialog, Drawer, Popover, Menu, Calendar, ConfirmationPanel, ResultsView, ToggleGroup } from './native-attributes.js';
+export { DialogRoot, DrawerRoot } from './native-attributes.js';
+export { ConfirmDialog } from './native-attributes.js';
+export { useConfirm } from './confirm-dialog.js';
+export type { ConfirmDialogBindings } from './confirm-dialog.js';
+export type { ConfirmOptions } from '@hawiyah/core';
+export { DialogBody, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './dialog-root.js';
+export type { CloseRequest, FocusTarget } from '@hawiyah/core';
 export { Field } from './field.js';
 export { Tabs } from './tabs.js';
 export { Tooltip } from './tooltip.js';

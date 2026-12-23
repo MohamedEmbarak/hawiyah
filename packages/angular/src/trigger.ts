@@ -13,3 +13,13 @@ export abstract class HwTriggerDirective {
   ngAfterViewChecked() { const disabled = this.popup.disabled || this.disabled || !!this.button?.loading; if (this.element.hasAttribute('disabled') !== disabled) { if (disabled) this.element.setAttribute('disabled', ''); else this.element.removeAttribute('disabled'); } }
   ngOnDestroy() { this.popup.dropTrigger(this.element); }
 }
+
+/** Marks the application's own button as the one that opens a dialog, wherever it stands: it gets `aria-haspopup="dialog"`, and
+ * the focus comes back to it when the dialog closes. */
+@Directive({selector: 'button[hwDialogTrigger]', standalone: true, host: {'aria-haspopup': 'dialog', '(click)': 'press($event)'}})
+export class HwDialogTriggerDirective {
+  /** The dialog, as a template reference: `#part` on hw-dialog, hw-drawer or hw-navigation-drawer, `#part="hwDialogRoot"` or
+   * `#part="hwDrawerRoot"` on an authored dialog. */
+  @Input({alias: 'hwDialogTrigger', required: true}) dialog!: { show(trigger?: HTMLElement): void };
+  protected press(event: Event): void { if (!event.defaultPrevented) this.dialog.show(event.currentTarget as HTMLElement); }
+}

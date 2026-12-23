@@ -1,3 +1,4 @@
+import { cancelDialog } from './dialog.js';
 import { hasOpenPanel } from './panel.js';
 import { getOptionSegments } from './search-segments.js';
 import { normalizeSearch } from './search.js';
@@ -31,14 +32,6 @@ export function requestSearchDialogClose(input: HTMLInputElement): boolean {
   if (!dialog || dialog.getAttribute('closedby')?.toLowerCase() === 'none') return false;
   try { if (!dialog.matches(':modal')) return false; } catch { return false; }
   if (hasOpenPanel(dialog)) return false;
-  if (typeof dialog.requestClose === 'function') {
-    // Omitting a return value preserves the existing dialog returnValue.
-    dialog.requestClose();
-    return true;
-  }
-  const EventType = dialog.ownerDocument.defaultView?.Event;
-  if (!EventType) return false;
-  const allowed = dialog.dispatchEvent(new EventType('cancel', {cancelable: true}));
-  if (allowed && dialog.open) dialog.close();
+  cancelDialog(dialog);
   return true;
 }

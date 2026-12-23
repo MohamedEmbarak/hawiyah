@@ -1,0 +1,152 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetTextWarnings } from '../src/index.js';
+import { createModal, type Modal, type ModalSettings } from '../src/internal.js';
+import { stubNativeDialog } from '../../../tests/helpers/native-dialog';
+import { FakeResizeObserver, giveBox, report, stubObservers } from './fixtures/layout';
+
+const part = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const modals: Modal[] = [];
+let log: string[];
+/** The smallest adapter: it keeps the state and hands the events on, as the four adapters do. */
+function make(id: string, settings: Partial<ModalSettings> = {}) {
+  const dialog = part<HTMLDialogElement>(id); let open = false;
+  const set = (next: boolean) => { if (next === open) return; open = next; log.push(`${id}:${next ? 'open' : 'closed'}`); modal.sync(next); };
+  const all: ModalSettings = { component: 'Dialog', onClose: () => set(false), onOpenChangeComplete: value => log.push(`${id}:${value ? 'arrived' : 'left'}`), ...settings };
+  const modal = createModal(dialog, () => all); modals.push(modal);
+  dialog.addEventListener('cancel', event => { if (modal.cancel(event)) log.push(`${id}:cancel`); });
+  dialog.addEventListener('close', event => { if (modal.closed(event)) set(false); });
+  dialog.addEventListener('pointerdown', event => modal.pointerDown(event as PointerEvent)); dialog.addEventListener('pointercancel', () => modal.pointerCancel()); dialog.addEventListener('click', event => modal.click(event));
+  giveBox(dialog, { left: 100, top: 100, width: 200, height: 200 });
+  return { dialog, modal, settings: all, set, get open() { return open; } };
+}
+const press = (target: EventTarget, init: KeyboardEventInit = {}) => { const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, composed: true, ...init }); target.dispatchEvent(event); return event; };
+const pointer = (type: string, target: EventTarget, clientX: number, clientY = 110) => target.dispatchEvent(type === 'click' ? new MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY }) : new PointerEvent(type, { bubbles: true, cancelable: true, clientX, clientY, button: 0 }));
+const settled = () => new Promise(resolve => setTimeout(resolve));
+
+beforeEach(() => {
+  stubNativeDialog(); log = [];
+  document.body.innerHTML = `<button id="opener">Open</button><button id="other">Other</button>
+    <dialog id="outer" aria-labelledby="outer-title"><h2 id="outer-title">Outer</h2><button id="outer-button">Ask</button><input id="file" type="file"></dialog>
+    <dialog id="inner" aria-label="Inner"><button id="inner-button">Yes</button></dialog>`;
+  part('opener').focus();
+});
+afterEach(() => { for (const modal of modals.splice(0)) modal.destroy(); vi.restoreAllMocks(); vi.unstubAllGlobals(); resetTextWarnings(); document.body.replaceChildren(); document.documentElement.removeAttribute('data-hw-scroll-locked'); });
+
+describe('createModal', () => {
+  it('[MODAL-FOCUS-01] what the component focuses comes after what the application and its markup name', () => {
+    const outer = make('outer', { defaultFocus: dialog => dialog.querySelector('input') }); outer.set(true); expect(document.activeElement).toBe(part('file')); outer.set(false);
+    outer.settings.initialFocus = 'title'; outer.set(true); expect(document.activeElement).toBe(part('outer-title')); outer.set(false); outer.settings.initialFocus = undefined;
+    part('outer-button').setAttribute('autofocus', ''); outer.set(true); expect(document.activeElement).toBe(part('outer-button')); outer.set(false);
+    part('outer-button').removeAttribute('autofocus'); outer.settings.defaultFocus = () => null; outer.set(true); expect(document.activeElement).toBe(part('outer-button'));
+  });
+  it('[MODAL-01] reports the state, then moves the focus, then reports the end of the movement', async () => {
+    const outer = make('outer'); part('opener').addEventListener('focus', () => log.push('focus:opener')); outer.set(true); expect(document.activeElement).toBe(part('outer-button')); await settled();
+    outer.modal.requestClose('close-button', new Event('click')); expect(outer.dialog.open).toBe(false); expect(log.slice(0, 4)).toEqual(['outer:open', 'outer:arrived', 'outer:closed', 'focus:opener']); await settled(); expect(log.slice(4)).toEqual(['outer:left']);
+  });
+  it('[MODAL-02] ignores cancel and close events of a descendant', () => {
+    const outer = make('outer'); outer.set(true); part('file').focus();
+    for (const type of ['cancel', 'close']) part('file').dispatchEvent(new Event(type, { bubbles: true, cancelable: true }));
+    expect(outer.open).toBe(true); expect(outer.dialog.open).toBe(true); expect(log).toEqual(['outer:open']); expect(document.activeElement).toBe(part('file'));
+  });
+  it('[MODAL-03] asks once for every way out, and a refused request changes nothing', async () => {
+    const reasons: string[] = []; let refuse = true;
+    const outer = make('outer', { onCloseRequest: request => { reasons.push(request.reason); if (refuse) { request.preventDefault(); expect(request.defaultPrevented).toBe(true); } } }); outer.set(true); await settled(); log = [];
+    const ways: Array<[string, () => unknown]> = [
+      ['escape', () => press(part('outer-button'))],
+      ['escape', () => outer.dialog.dispatchEvent(new Event('cancel', { cancelable: true }))],
+      ['backdrop', () => { pointer('pointerdown', outer.dialog, 50); pointer('click', outer.dialog, 50); }],
+      ['close-button', () => outer.modal.requestClose('close-button', new Event('click'))],
+      ['swipe', () => outer.modal.requestClose('swipe', new Event('pointerup'))],
+    ];
+    for (const [reason, use] of ways) { use(); expect(reasons.splice(0)).toEqual([reason]); expect(outer.dialog.open).toBe(true); expect(log).toEqual([]); expect(document.activeElement).toBe(part('outer-button')); }
+    refuse = false;
+    for (const [reason, use] of ways) {
+      outer.set(true); await settled(); log = []; use();
+      // The dialog of this test leaves a cancel event to the browser, which closes it.
+      if (outer.dialog.open) outer.dialog.close();
+      expect(reasons.splice(0)).toEqual([reason]); expect(outer.open).toBe(false); expect(document.activeElement).toBe(part('opener')); await settled(); expect(log.filter(entry => entry !== 'outer:cancel')).toEqual(['outer:closed', 'outer:left']);
+    }
+  });
+  it('[MODAL-04] asks again for a second Escape after a refused one, and prevents the key both times', () => {
+    const onCloseRequest = vi.fn(request => request.preventDefault()); const outer = make('outer', { onCloseRequest }); outer.set(true);
+    for (const count of [1, 2]) { expect(press(part('outer-button')).defaultPrevented).toBe(true); expect(onCloseRequest).toHaveBeenCalledTimes(count); }
+    // A key that is held down is one question.
+    press(part('outer-button'), { repeat: true }); expect(onCloseRequest).toHaveBeenCalledTimes(2); expect(outer.dialog.open).toBe(true);
+  });
+  it('[MODAL-05] leaves a key that something in front has used, a text composition, and every other key', () => {
+    const onCloseRequest = vi.fn(); const outer = make('outer', { onCloseRequest }); outer.set(true);
+    const use = (event: Event) => event.preventDefault(); part('outer-button').addEventListener('keydown', use); press(part('outer-button')); part('outer-button').removeEventListener('keydown', use);
+    press(part('outer-button'), { isComposing: true }); press(part('outer-button'), { keyCode: 229 }); press(part('outer-button'), { key: 'a' });
+    expect(onCloseRequest).not.toHaveBeenCalled(); expect(outer.dialog.open).toBe(true);
+    // A popover of the application is open: the browser closes it with this key, so the key stays its own.
+    vi.spyOn(document, 'querySelector').mockImplementation(selector => selector.includes(':popover-open') ? part('other') : null); expect(press(part('outer-button')).defaultPrevented).toBe(false); expect(onCloseRequest).not.toHaveBeenCalled();
+  });
+  it('[MODAL-06] gives the key to the closest open dialog, and to the one in front while nothing has the focus', () => {
+    const outer = make('outer'), inner = make('inner'); outer.set(true); inner.set(true);
+    press(part('inner-button')); expect([outer.dialog.open, inner.dialog.open]).toEqual([true, false]); expect(document.activeElement).toBe(part('outer-button'));
+    inner.set(true); (document.activeElement as HTMLElement).blur(); press(document.body); expect([outer.dialog.open, inner.dialog.open]).toEqual([true, false]);
+    press(document.body); expect(outer.dialog.open).toBe(false);
+  });
+  it('[MODAL-07] sends the native events for an accepted key, which a listener can still refuse', () => {
+    const outer = make('outer'); const cancel = vi.fn((event: Event) => event.preventDefault()); outer.set(true); outer.dialog.addEventListener('cancel', cancel);
+    press(part('outer-button')); expect(cancel).toHaveBeenCalledTimes(1); expect(outer.dialog.open).toBe(true); expect(outer.open).toBe(true);
+    outer.dialog.removeEventListener('cancel', cancel); const requestClose = vi.fn(function (this: HTMLDialogElement) { if (this.dispatchEvent(new Event('cancel', { cancelable: true }))) this.close(); }); outer.dialog.requestClose = requestClose;
+    press(part('outer-button')); expect(requestClose).toHaveBeenCalledExactlyOnceWith(); expect(outer.open).toBe(false);
+  });
+  it('[MODAL-08] does nothing for a way out that is off, and does not ask', () => {
+    const onCloseRequest = vi.fn(); const outer = make('outer', { onCloseRequest, closeOnEscape: false, closeOnBackdrop: false }); outer.set(true);
+    expect(press(part('outer-button')).defaultPrevented).toBe(true); const cancel = new Event('cancel', { cancelable: true }); outer.dialog.dispatchEvent(cancel); expect(cancel.defaultPrevented).toBe(true);
+    pointer('pointerdown', outer.dialog, 50); pointer('click', outer.dialog, 50); expect(onCloseRequest).not.toHaveBeenCalled(); expect(outer.open).toBe(true);
+  });
+  it('[MODAL-09] closes when the browser no longer lets the request be refused, and reports it', () => {
+    const onCloseRequest = vi.fn(request => request.preventDefault()); const outer = make('outer', { onCloseRequest }); outer.set(true);
+    outer.dialog.dispatchEvent(new Event('cancel')); outer.dialog.close(); expect(onCloseRequest).not.toHaveBeenCalled(); expect(outer.open).toBe(false);
+  });
+  it('[MODAL-10] closes for a press that begins and ends beside the dialog only', () => {
+    const outer = make('outer'); outer.set(true);
+    for (const [down, up] of [[150, 50], [50, 150]] as const) { pointer('pointerdown', outer.dialog, down); pointer('click', outer.dialog, up); expect(outer.open).toBe(true); }
+    pointer('pointerdown', part('outer-button'), 50); pointer('click', outer.dialog, 50); pointer('pointerdown', outer.dialog, 50); outer.dialog.dispatchEvent(new Event('pointercancel')); pointer('click', outer.dialog, 50); expect(outer.open).toBe(true);
+    pointer('pointerdown', outer.dialog, 50); pointer('click', outer.dialog, 50); expect(outer.open).toBe(false);
+  });
+  it('[MODAL-11] locks the page while it is open, and until the last of two dialogs has closed', () => {
+    const outer = make('outer'), inner = make('inner'); const root = document.documentElement; const locked = () => root.hasAttribute('data-hw-scroll-locked');
+    expect(locked()).toBe(false); outer.set(true); inner.set(true); expect(locked()).toBe(true); expect(outer.dialog.hasAttribute('data-hw-covered')).toBe(true); expect(inner.dialog.hasAttribute('data-hw-covered')).toBe(false);
+    inner.set(false); expect(locked()).toBe(true); expect(outer.dialog.hasAttribute('data-hw-covered')).toBe(false); outer.dialog.close(); expect(locked()).toBe(false);
+    outer.set(true); outer.modal.destroy(); expect(locked()).toBe(false); expect(outer.dialog.open).toBe(false);
+  });
+  it('[MODAL-12] frees the page when the dialog leaves the document while it is open, and reports the closing', () => {
+    stubObservers(); const outer = make('outer'); outer.set(true); outer.dialog.remove(); report(FakeResizeObserver, [outer.dialog]);
+    expect(outer.open).toBe(false); expect(document.documentElement.hasAttribute('data-hw-scroll-locked')).toBe(false); expect(document.activeElement).toBe(part('opener'));
+  });
+  it('[MODAL-13] opens again when the state stays open after the browser has closed the dialog, for the same opener', () => {
+    const dialog = part<HTMLDialogElement>('outer'); const modal = createModal(dialog, () => ({ component: 'Dialog', onClose() {} })); modals.push(modal);
+    modal.sync(true); dialog.close(); part('other').focus(); modal.sync(true); expect(dialog.open).toBe(true); modal.sync(false); expect(dialog.open).toBe(false); expect(document.activeElement).toBe(part('opener'));
+  });
+  it('[MODAL-14] takes the control that was pressed when the browser has not focused it, and forgets it with the last modal', () => {
+    const outer = make('outer'); part('opener').blur(); part('other').click(); expect(document.activeElement).toBe(document.body);
+    outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('other'));
+    // The control that a component names comes first.
+    part('opener').focus(); outer.modal.opener = part('other'); outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('other')); part('opener').focus(); outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('opener'));
+    const remove = vi.spyOn(document, 'removeEventListener'); outer.modal.destroy(); expect(remove).toHaveBeenCalledWith('click', expect.any(Function), true);
+  });
+  it('[MODAL-15] gives the focus to finalFocus, else to the opener, and warns once when neither is left', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); const outer = make('outer');
+    outer.settings.finalFocus = () => { log.push(`asked:${outer.open}`); return part('other'); }; outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('other')); expect(log).toContain('asked:false');
+    part('opener').focus(); outer.settings.finalFocus = null; outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('opener')); expect(warn).not.toHaveBeenCalled();
+    delete outer.settings.finalFocus;
+    for (let count = 0; count < 2; count += 1) { const opener = document.createElement('button'); document.body.append(opener); opener.focus(); outer.set(true); opener.remove(); outer.set(false); }
+    expect(warn).toHaveBeenCalledTimes(1); expect(warn.mock.calls[0]![0]).toMatch(/^Hawiyah: Dialog closed, .*"finalFocus"/);
+  });
+  it('[MODAL-16] warns once when nothing names the dialog', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); const outer = make('outer'), inner = make('inner'); outer.set(true); outer.set(false); inner.set(true); inner.set(false); expect(warn).not.toHaveBeenCalled();
+    part('outer-title').textContent = ' '; for (let count = 0; count < 2; count += 1) { outer.set(true); outer.set(false); } expect(warn).toHaveBeenCalledTimes(1); expect(warn.mock.calls[0]![0]).toMatch(/^Hawiyah: Dialog opened a dialog that nothing names/);
+  });
+  it('[MODAL-17] reports only the state that was reached when a change is reversed, and nothing after the end', async () => {
+    const outer = make('outer'); outer.set(true); outer.set(false); outer.set(true); await settled(); expect(log.filter(entry => /arrived|left/.test(entry))).toEqual(['outer:arrived']);
+    log = []; outer.set(false); outer.modal.destroy(); await settled(); expect(log).toEqual(['outer:closed']); outer.modal.sync(true); expect(outer.dialog.open).toBe(false);
+  });
+  it('[MODAL-18] leaves a dialog alone that the application opened with its own call', () => {
+    const outer = make('outer', { onCloseRequest: vi.fn() }); outer.dialog.showModal(); expect(outer.modal.cancel(Object.assign(new Event('cancel', { cancelable: true })))).toBe(false);
+    const cancel = new Event('cancel', { cancelable: true }); outer.dialog.dispatchEvent(cancel); expect(cancel.defaultPrevented).toBe(false); outer.dialog.close(); expect(log).toEqual([]);
+  });
+});

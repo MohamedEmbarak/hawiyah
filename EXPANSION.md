@@ -86,7 +86,14 @@ boundary, not a simulated implementation.
   `aria-describedby`) and `headingLevel`. Dialog/Drawer backdrop
   dismissal requires a primary pointer gesture that starts and ends outside the
   panel. Content drags, cancelled gestures and prevented events do not dismiss it;
-  close/reopen clears the gesture state. Escape and explicit close remain available.
+  close/reopen clears the gesture state. Escape and explicit close remain available,
+  unless `closeOnEscape` or `showCloseButton` turns one off; `closeRequest` can refuse
+  each of them. DialogRoot and DrawerRoot take the parts of the same dialog, when a form
+  has to stand around the body and the footer.
+- ConfirmDialog: a question with one or two answers, `role=alertdialog`, in the look of a
+  notification. Confirm does not close it: the application does its work under `loading`
+  and closes. Content turns it into a form. `useConfirm()`, or `confirm()` in Angular and
+  vanilla, asks from code and answers with a boolean.
 - ToastRegion: stable live region, caller-owned messages, dismiss buttons,
   no automatic expiry by default. Alert tone only assertive for urgent messages.
 - TreeView: one flat list of tree items with `aria-level` in every adapter

@@ -351,7 +351,7 @@ submission. An authored `.hw-error` with text wins.
 <div class="hw-toggle-group" data-hw="toggle-group" data-hw-multiple="true" role="group" aria-label="Text style"><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-value="bold" aria-pressed="false">Bold</button><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-value="italic" aria-pressed="false">Italic</button></div>
 <div class="hw-popover" data-hw="popover"><button class="hw-button" type="button" data-hw-trigger>Open information</button><div class="hw-popover-panel" data-hw-panel role="region" aria-label="Information" hidden><p>Useful information</p><button type="button" data-hw-close>Close</button></div></div>
 <div class="hw-menu" data-hw="menu"><button class="hw-button" type="button" data-hw-trigger>Actions</button><div class="hw-menu-content" data-hw-panel role="menu" aria-label="Actions" hidden><button class="hw-menu-item" type="button" role="menuitem" data-hw-value="edit">Edit</button><button class="hw-menu-item" type="button" role="menuitem" data-hw-value="archive" disabled>Archive</button><a class="hw-menu-item" role="menuitem" data-hw-value="help" href="#help">Help</a></div></div>
-<button type="button" data-hw-dialog-open="drawer">Open drawer</button><dialog id="drawer" class="hw-drawer" data-hw="drawer" data-side="end" aria-label="Request filters"><button type="button" data-hw-dialog-close>Close</button>…</dialog>
+<button type="button" data-hw-dialog-open="drawer" aria-haspopup="dialog">Open drawer</button><dialog id="drawer" class="hw-dialog hw-drawer" data-hw="drawer" data-side="end" aria-label="Request filters"><button type="button" data-hw-dialog-close>Close</button>…</dialog>
 <div data-hw="toast-region" class="hw-toast-region" aria-label="Notifications" data-hw-dismiss-label="Dismiss: {title}"><div data-hw-toast class="hw-toast"><p>Changes saved</p><button type="button" data-hw-dismiss><span aria-hidden="true">×</span></button></div></div>
 ```
 
@@ -395,7 +395,11 @@ report the state. The trigger takes focus before `onAction` runs, so a dialog th
 action opens returns focus to it. `data-align="end"` on the root of a popover or
 menu (or the option `align`) lines the panel up with the end edge of the trigger;
 the default is `start`. An open panel is never wider than the viewport and is
-shifted back inside it on opening and on resize. Drawer reuses native Dialog.
+shifted back inside it on opening and on resize. Drawer has the markup, the options,
+the attributes and the details of the native modal dialog (packages/core/API.md);
+`data-side` is its edge, and `data-size`, `data-narrow-layout` and `data-surface="muted"`
+give it the other looks. A drawer at the lower edge says so to a finger with
+`<span class="hw-drawer-handle" aria-hidden="true"></span>` at the start of its header.
 Toast messages are caller-owned and have no automatic expiration; each dismiss
 button hides its closest `[data-hw-toast]` and reports `onDismiss(id)` and
 `hw:change` `{ dismiss: id }`. Urgent messages can have role=alert;

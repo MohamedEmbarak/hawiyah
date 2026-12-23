@@ -91,7 +91,7 @@ describe('Client-side routing with core bindLinkNavigation', () => {
     click(link); expect(paths).toEqual([]); release();
   });
   const drawer = () => {
-    const dialog = mount('<dialog><nav class="hw-navigation-drawer-nav" aria-label="القائمة"><ul><li data-hw-value="copy"><a class="hw-navigation-drawer-row" href="/components/copy-button"><span class="hw-navigation-drawer-label">النسخ</span></a></li></ul></nav></dialog>') as HTMLDialogElement;
+    const dialog = mount('<dialog aria-label="القائمة"><nav class="hw-navigation-drawer-nav" aria-label="القائمة"><ul><li data-hw-value="copy"><a class="hw-navigation-drawer-row" href="/components/copy-button"><span class="hw-navigation-drawer-label">النسخ</span></a></li></ul></nav></dialog>') as HTMLDialogElement;
     dialog.showModal = () => { dialog.open = true; }; dialog.close = () => { dialog.open = false; };
     const controller = createNavigationDrawer(dialog); controller.show(); return { dialog, controller, link: dialog.querySelector('a')! };
   };
