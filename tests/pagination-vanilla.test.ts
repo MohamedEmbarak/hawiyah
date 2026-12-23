@@ -1,5 +1,6 @@
 import {afterEach,expect,it,vi} from 'vitest';
 import {createPagination} from '../packages/vanilla/src/pagination';
+import {enhance as enhancePage} from '../packages/vanilla/src/index';
 
 const cleanups:Array<()=>void>=[];
 afterEach(()=>{for(const cleanup of cleanups.splice(0))cleanup();document.body.replaceChildren();});
@@ -54,6 +55,14 @@ it('uses a validated numeric jump for large gaps without allocating every page o
  input.value='7000';input.dispatchEvent(new Event('input',{bubbles:true}));expect(input.getAttribute('aria-invalid')).toBe('true');
  input.value='25';input.dispatchEvent(new Event('input',{bubbles:true}));expect(input.hasAttribute('aria-invalid')).toBe(false);input.focus();input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
  expect(controller.page).toBe(25);expect(document.activeElement).toBe(button(root,25));
+});
+it('takes the mark of a wrong page away with a right one, also where enhance watches the field itself',()=>{
+ const root=mount(10000,5000);cleanups.push(enhancePage(document.body));
+ const gap=root.querySelector('details')!;gap.open=true;const input=gap.querySelector<HTMLInputElement>('[data-hw-jump-input]')!;
+ for(const wrong of ['7000','1']){
+  input.value=wrong;input.dispatchEvent(new Event('input',{bubbles:true}));gap.querySelector<HTMLButtonElement>('[data-hw-jump-submit]')!.click();expect(input.getAttribute('aria-invalid')).toBe('true');
+  input.value='2000';input.dispatchEvent(new Event('input',{bubbles:true}));expect(input.hasAttribute('aria-invalid')).toBe(false);
+ }
 });
 it('blocks disabled roots, preserves authored disabled controls, and reacts to root disabled changes',async()=>{
  const root=mount(20,10,'aria-disabled="true"');const callback=vi.fn(),controller=enhance(root,{onPageChange:callback});
