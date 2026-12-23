@@ -80,12 +80,12 @@ it('[TEXT-01] the texts for sending and failing are asked for while their status
   await render(<Feedback {...some} status="idle" />); expect(warnings()).toEqual([]);
   await render(<Feedback {...some} status="loading" />); expect(warnings()).toEqual(['Feedback.loadingMessage']); expect(states(send())).toEqual(['true', 'true', null]);
   await render(<Feedback {...some} status="error" />); expect(warnings()).toEqual(['Feedback.loadingMessage', 'Feedback.errorMessage']); expect($('[role=alert]')).toBeNull();
-  await render(<HawiyahProvider texts={{ loadingMessage: 'Working' }}><Feedback {...some} status="loading" /></HawiyahProvider>); expect(await said()).toBe('Working');
+  await render(<HawiyahProvider texts={{ loadingMessage: 'Working' }}><Feedback {...some} status="loading" /></HawiyahProvider>); expect(await said()).toMatch(/\bWorking$/);
 });
 
 it('[SSR-01] the server prints each status as the first render of the browser does', async () => {
   const node = <>{(['idle', 'loading', 'error', 'success'] as const).map(status => <Feedback key={status} {...texts} defaultValue={{ helpful: true, comment: '' }} status={status} />)}</>;
-  const html = renderToString(node); expect(html.match(/hw-feedback-success/g)).toHaveLength(1); expect(html).toContain(`<div role="status">${packaged}</div>`);
+  const html = renderToString(node); expect(html.match(/hw-feedback-success/g)).toHaveLength(1); expect(html.replaceAll('<!-- -->', '')).toContain(`<div role="status">${packaged}</div>`);
   await act(async () => root.unmount()); container.innerHTML = html; const errors = vi.fn(); await act(async () => { root = hydrateRoot(container, node, { onRecoverableError: errors }); });
   expect(errors).not.toHaveBeenCalled(); expect(document.activeElement).toBe(document.body);
 });

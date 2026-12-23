@@ -38,7 +38,7 @@ jobs:
       - run: tar xzf built.tgz
       - name: Run
         run: |
-          pnpm exec vitest run --reporter=default packages/react/react.feedback.test.tsx packages/react/react.feedback-content.test.tsx packages/react/react.expansion.test.tsx packages/react/react.expansion.ssr.test.tsx packages/react/react.text-contract.test.tsx packages/react/react.two-changes.test.tsx packages/react/react.provider-matrix.test.tsx packages/vue/test/feedback.test.ts packages/vue/test/feedback-parity.test.ts packages/vue/test/expansion.test.ts packages/vue/test/two-changes.test.ts packages/vue/test/required-text.test.ts packages/vue/test/provider-matrix.test.ts packages/angular/test/feedback.test.ts packages/angular/test/provider-matrix.test.ts packages/angular/test/ssr.test.ts packages/angular/test/hydration.test.ts packages/vanilla/test/content.test.ts packages/vanilla/test/feedback.test.ts packages/vanilla/test/feedback-content-parity.test.ts packages/vanilla/test/provider-matrix.test.ts packages/vanilla/test/hook-types.test.ts packages/styles/test packages/core/test 2>&1 | tee try.log
+          pnpm exec vitest run --reporter=default packages/react/react.feedback.test.tsx packages/react/react.feedback-content.test.tsx packages/react/react.provider-matrix.test.tsx packages/vue/test packages/angular/test packages/vanilla/test packages/styles/test tests 2>&1 | tee try.log
       - name: Report
         if: always()
         run: node .github/try-report.mjs unit-1
@@ -87,4 +87,76 @@ jobs:
       - name: Report
         if: always()
         run: node .github/try-report.mjs host-chromium
+        env: { OUTCOME: '${{ job.status }}' }
+  host-firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps firefox > /dev/null
+      - name: Run
+        run: |
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/feedback.spec.ts 2>&1 | tee try.log
+        env: { HAWIYAH_HOST_BROWSERS: firefox }
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs host-firefox
+        env: { OUTCOME: '${{ job.status }}' }
+  host-webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps webkit > /dev/null
+      - name: Run
+        run: |
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/feedback.spec.ts 2>&1 | tee try.log
+        env: { HAWIYAH_HOST_BROWSERS: webkit }
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs host-webkit
+        env: { OUTCOME: '${{ job.status }}' }
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium > /dev/null
+      - run: node scripts/prepare-demo.mjs
+      - name: Run
+        run: |
+          pnpm exec playwright test --reporter=line tests/browser/feedback-composition.spec.ts tests/browser/expansion.spec.ts 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs browser
         env: { OUTCOME: '${{ job.status }}' }

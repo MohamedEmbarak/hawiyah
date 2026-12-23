@@ -405,7 +405,7 @@ the region defaults to polite status.
 <ul class="hw-tree-view" data-hw="tree-view" role="tree" aria-label="Documents" data-hw-expand-label="Expand {label}" data-hw-collapse-label="Collapse {label}"><li class="hw-tree-item" role="treeitem" data-hw-value="business" aria-expanded="true"><button class="hw-tree-toggle" type="button" data-hw-tree-toggle tabindex="-1"><span class="hw-icon" data-icon="add-01" data-size="sm" aria-hidden="true"></span></button><span data-hw-tree-label>Business</span></li><li class="hw-tree-item" role="treeitem" data-hw-value="license" aria-level="2"><span data-hw-tree-label>License</span></li></ul>
 <section data-hw="carousel" aria-label="Featured services" data-hw-slide-label="{position} of {total}" data-hw-empty-label="No services to show"><div><article data-hw-slide>First service</article><article data-hw-slide>Second service</article></div><button type="button" data-hw-previous>Previous slide</button><span data-hw-carousel-status role="status"></span><button type="button" data-hw-next>Next slide</button></section>
 <table data-hw="data-table" class="hw-table" data-hw-locale="en"><caption>Requests</caption><thead><tr><th data-hw-key="name"><button type="button" data-hw-sort="name">Name</button></th><th data-hw-key="count" data-hw-type="number"><button type="button" data-hw-sort="count">Count</button></th></tr></thead><tbody><tr><td>Alpha</td><td>2</td></tr><tr><td>Beta</td><td>1</td></tr></tbody></table>
-<div class="hw-feedback" data-hw="feedback" role="group" aria-labelledby="feedback-label" data-choice-variant="icon-text" data-hw-success-message="Thank you for your feedback."><p id="feedback-label">Was this page helpful?</p><div class="hw-feedback-actions"><button type="button" class="hw-button" data-variant="secondary" data-hw-value="yes" aria-pressed="false"><span class="hw-icon hw-feedback-icon" data-icon="thumbs-up" aria-hidden="true"></span><span class="hw-feedback-label">Yes</span></button><button type="button" class="hw-button" data-variant="secondary" data-hw-value="no" aria-pressed="false"><span class="hw-icon hw-feedback-icon" data-icon="thumbs-down" aria-hidden="true"></span><span class="hw-feedback-label">No</span></button></div><div class="hw-feedback-comment" data-hw-feedback-comment hidden><div class="hw-field"><label class="hw-label" for="feedback-comment">Comment</label><textarea class="hw-textarea" id="feedback-comment"></textarea></div><button type="button" class="hw-button" data-hw-feedback-submit>Send</button></div><p role="status" data-hw-feedback-status></p><input type="hidden" data-hw-feedback-value name="helpful"></div>
+<div class="hw-feedback" data-hw="feedback" role="group" aria-labelledby="feedback-label" data-choice-variant="icon-text" data-hw-success-message="Thank you for your feedback." data-hw-loading-message="Sending your answer" data-hw-error-message="Your answer did not arrive. Send it again."><p id="feedback-label">Was this page helpful?</p><div class="hw-feedback-actions"><button type="button" class="hw-button" data-variant="secondary" data-hw-value="yes" aria-pressed="false"><span class="hw-icon hw-feedback-icon" data-icon="thumbs-up" aria-hidden="true"></span><span class="hw-feedback-label">Yes</span></button><button type="button" class="hw-button" data-variant="secondary" data-hw-value="no" aria-pressed="false"><span class="hw-icon hw-feedback-icon" data-icon="thumbs-down" aria-hidden="true"></span><span class="hw-feedback-label">No</span></button></div><div class="hw-feedback-comment" data-hw-feedback-comment hidden><div class="hw-field"><label class="hw-label" for="feedback-comment">Comment</label><textarea class="hw-textarea" id="feedback-comment"></textarea></div><button type="button" class="hw-button" data-hw-feedback-submit>Send</button></div><div role="status" data-hw-feedback-status></div><input type="hidden" data-hw-feedback-value name="helpful"></div>
 <section class="hw-cookie-consent" data-hw="cookie-consent" aria-labelledby="cookies-title"><h2 id="cookies-title">Cookie preferences</h2><p>Choose optional cookie preferences.</p><div class="hw-button-group"><button type="button" class="hw-button" data-variant="primary" data-hw-consent="accepted">Accept optional cookies</button><button type="button" class="hw-button" data-variant="secondary" data-hw-consent="rejected">Reject optional cookies</button></div></section>
 ```
 
@@ -466,14 +466,27 @@ before a choice). Choosing notifies `onValueChange(value)` and `hw:change`
 `[data-hw-feedback-comment]` region (written `hidden`, shown after the first
 choice) holds a labelled textarea and `button[data-hw-feedback-submit]`; typing
 notifies the value with the comment. Submit reports `onFeedback(value)` and
-`hw:change` `{ feedback: value }` once and fills `[data-hw-feedback-status]` with
-`successMessage` (required); any later change empties the status. Without a
-submit button the choice itself reports feedback. No focus is moved. The
-optional `input[type=hidden][data-hw-feedback-value]` receives `yes`, `no` or
-`''`; a reset of its form restores the authored choice, comment and empty status.
-The controller exposes `value`, `select(helpful)`, `setComment(comment)`,
-`submit()` and `destroy()`; `options.value` is the initial value. Nothing is sent
-anywhere by the package.
+`hw:change` `{ feedback: value }` once. Without a submit button the choice itself
+reports feedback.
+
+`setStatus(status, message?)` says where the reported answer is, and `data-status`
+on the root shows it. `loading` announces `loadingMessage` once: the submit button
+is `aria-busy` and keeps the focus, the choices and the comment stay in view, and
+no further press counts. `error` puts `p.hw-error[role=alert]` with `errorMessage`
+below the button; the answer stays and can be sent again. `success` hides the
+question, which is everything before the choices, the choices and the comment step,
+and puts `p.hw-feedback-success` with `successMessage` (required) in their place. It takes the focus when a hidden control had it; otherwise it stands
+in `[data-hw-feedback-status]`, a `div[role=status]`, which announces it. `idle`
+brings the question back. `message` replaces the text of that status from then on.
+Call `setStatus` in `onFeedback`; without a call the thanks come right after the
+report. With `data-status` in the markup, or the option `status`, every status
+comes from `setStatus`.
+
+The optional `input[type=hidden][data-hw-feedback-value]` receives `yes`, `no` or
+`''`; a reset of its form restores the authored choice and comment and the status
+`idle`. The controller exposes `value`, `status`, `setStatus(status, message?)`,
+`select(helpful)`, `setComment(comment)`, `submit()` and `destroy()`;
+`options.value` is the initial value. Nothing is sent anywhere by the package.
 
 CookieConsent is a section labelled by its h2 with Accept (primary), Reject
 (secondary) and an optional Preferences button (ghost, handled by the

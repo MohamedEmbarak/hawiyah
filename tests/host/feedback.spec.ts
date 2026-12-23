@@ -10,13 +10,16 @@ const first = (page: Page, adapter: Adapter) => {
 };
 const arrive = (page: Page, adapter: Adapter, status: 'idle' | 'loading' | 'error' | 'success') => section(page, adapter).evaluate((node, next) => (node as HTMLElement & { answer(status: string): void }).answer(next), status);
 
-// The step with its reasons, after an answer that did not arrive.
+// The step with its reasons, after an answer that did not arrive, and a second question with its step open.
 qualityCases('feedback', {
   prepare: async (page, adapter) => {
     const { answers, send, alert } = first(page, adapter);
     await answers.nth(1).click(); await send.click(); await expect(send).toHaveAttribute('aria-busy', 'true');
     await arrive(page, adapter, 'error'); await expect(alert).toBeVisible();
+    const second = section(page, adapter).locator('.hw-feedback').nth(1); await second.locator('.hw-feedback-actions > button').first().click(); await expect(second.locator('.hw-feedback-comment > button')).toBeVisible();
   },
+  // Vue writes an empty value on the comment field, and Angular gives the field a name of its own.
+  ignoreAttributes: ['name', 'value'],
 });
 
 for (const adapter of ADAPTERS) {
@@ -74,11 +77,26 @@ for (const adapter of ADAPTERS) {
     await arrive(page, adapter, 'error'); expect(await clipped(page, adapter)).toEqual([]);
     await arrive(page, adapter, 'success'); await expect(thanks).toBeVisible(); expect(await clipped(page, adapter)).toEqual([]);
   });
+
+  test(`feedback ${adapter} [FEEDBACK-14] the chosen answer looks pressed without a ring, and the button that sends stands at the start edge`, async ({ page }) => {
+    for (const lang of ['en', 'ar'] as const) {
+      await openCase(page, 'feedback', { adapters: [adapter], lang, viewport: WIDE });
+      const { root, answers, send, live } = first(page, adapter), after = section(page, adapter).getByTestId('after'), look = ['background-color', 'border-top-color', 'outline-style'];
+      await answers.nth(1).click(); await expect(send).toBeVisible(); await after.focus(); await page.mouse.move(0, 0);
+      const [other, chosen] = [await computed(answers.first(), look), await computed(answers.nth(1), look)];
+      expect(chosen['outline-style'], lang).toBe('none'); expect(chosen['background-color'], lang).not.toBe(other['background-color']); expect(chosen['border-top-color'], lang).not.toBe(other['border-top-color']);
+      const step = await box(root.locator('.hw-feedback-comment')), button = await box(send), whole = await box(root);
+      expect(Math.abs(lang === 'ar' ? button.right - step.right : button.left - step.left), lang).toBeLessThanOrEqual(1); expect(button.width, lang).toBeLessThan(step.width / 2);
+      // The status is there and silent: below the step is only the padding, as above the question.
+      await expect(live).toHaveCount(1); const { 'padding-bottom': padding } = await computed(root, ['padding-bottom']); expect(whole.bottom - step.bottom, lang).toBeLessThanOrEqual(parseFloat(padding!) + 2);
+      await page.setViewportSize(NARROW); expect((await box(send)).width, lang).toBe((await box(root.locator('.hw-feedback-comment'))).width);
+    }
+  });
 }
 
 // FEEDBACK-06: the choices stay in one row and the comment step takes the full
 // width below them, for the text, icon and icon-text choices, LTR and RTL, at
-// 320px and on a desktop width; the pressed outline is visible in forced colours.
+// 320px and on a desktop width; the chosen answer is filled in forced colours.
 for (const lang of ['en', 'ar'] as const) {
   for (const width of [320, 1280]) {
     test(`FEEDBACK-06 vanilla: choices in one row and the comment step full width below them (${lang}, ${width}px)`, async ({ page }) => {
@@ -122,7 +140,7 @@ test('FEEDBACK-06 vanilla: the comment step takes no room before the answer', as
   }
 });
 
-test('FEEDBACK-06 vanilla: the pressed choice keeps a visible outline in forced colours', async ({ page }) => {
+test('FEEDBACK-06 vanilla: the chosen answer has the system selection colours in forced colours', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await openCase(page, 'FEEDBACK-06', { adapters: ['vanilla'] });
   for (const variant of ['text', 'icon', 'icon-text']) {
@@ -132,10 +150,8 @@ test('FEEDBACK-06 vanilla: the pressed choice keeps a visible outline in forced 
     await expect(pressed).toHaveAttribute('aria-pressed', 'true');
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.mouse.move(0, 0);
-    const style = await computed(pressed, ['outline-style', 'outline-width']);
-    expect(style['outline-style'], variant).not.toBe('none');
-    expect(parseFloat(style['outline-width']!), variant).toBeGreaterThan(0);
-    const unpressed = await computed(feedback.locator('.hw-feedback-actions > button').nth(1), ['outline-style']);
-    expect(unpressed['outline-style'], `${variant}: only the pressed choice`).toBe('none');
+    const look = ['background-color', 'color'], chosen = await computed(pressed, look), system = await feedback.evaluate((node) => { const probe = document.createElement('i'); probe.style.cssText = 'forced-color-adjust: none; background: Highlight; color: HighlightText'; node.append(probe); const { backgroundColor, color } = getComputedStyle(probe); probe.remove(); return { 'background-color': backgroundColor, color }; });
+    expect(chosen, variant).toEqual(system);
+    expect((await computed(feedback.locator('.hw-feedback-actions > button').nth(1), look))['background-color'], `${variant}: only the chosen answer`).not.toBe(system['background-color']);
   }
 });

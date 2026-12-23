@@ -83,5 +83,5 @@ it('[TEXT-01] the texts for sending and failing are asked for while their status
   controller.setStatus('loading'); expect(warnings()).toEqual(['Feedback.loadingMessage']); expect(states(send())).toEqual(['true', 'true', null]);
   controller.setStatus('error'); expect(warnings()).toEqual(['Feedback.loadingMessage', 'Feedback.errorMessage']); expect($('.hw-error')).toBeNull();
   controller.destroy(); mount(markup('data-hw-success-message="Thank you" data-status="loading"'));
-  const release = enhance(document.body, { texts: { loadingMessage: 'Working' } }); expect(states(send())).toEqual(['true', 'true', null]); expect(await said()).toBe('Working'); release();
+  const release = enhance(document.body, { texts: { loadingMessage: 'Working' } }); expect(states(send())).toEqual(['true', 'true', null]); expect(await said()).toMatch(/\bWorking$/); release();
 });

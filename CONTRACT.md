@@ -105,7 +105,7 @@ field); `evaluateFileSelection`, `matchesFileAccept`, `fileUploadProgress` (file
 `prepareRemovalFocus` (focus after a control removes its own item);
 `focusErrorTarget` (focus on a field with an error); `getDateViolation`, `parseDateFields`,
 `getIdentifierViolation` and `normalizePinInput` (values that a server checks again); the
-types `FeedbackValue` and `ConsentChoice`. `packages/core/API.md` specifies them.
+types `FeedbackValue`, `FeedbackStatus` and `ConsentChoice`. `packages/core/API.md` specifies them.
 
 Internal, from `@hawiyah/core/internal`: what only the adapters call, such as
 `getNextEnabledIndex(current, key, items, direction?, orientation?, wrap = true): number` where

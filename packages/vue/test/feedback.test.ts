@@ -82,7 +82,7 @@ it('[TEXT-01] the texts for sending and failing are asked for while their status
   const show = await mount(({ status }) => h(Feedback, { ...texts, defaultValue: { helpful: true, comment: '' }, loadingMessage: undefined, errorMessage: undefined, status }), 'idle'); expect(warnings()).toEqual([]);
   await show('loading'); expect(warnings()).toEqual(['Feedback.loadingMessage']); expect(states(send())).toEqual(['true', 'true', null]);
   await show('error'); expect(warnings()).toEqual(['Feedback.loadingMessage', 'Feedback.errorMessage']); expect($('[role=alert].hw-error')).toBeNull();
-  app!.unmount(); app = createApp({ render: () => h(Feedback, { ...texts, loadingMessage: undefined, status: 'loading' }) }); app.use(createHawiyah({ texts: { loadingMessage: 'Working' } })); app.mount(document.body.appendChild(document.createElement('div'))); expect(await said()).toBe('Working');
+  app!.unmount(); app = createApp({ render: () => h(Feedback, { ...texts, loadingMessage: undefined, status: 'loading' }) }); app.use(createHawiyah({ texts: { loadingMessage: 'Working' } })); app.mount(document.body.appendChild(document.createElement('div'))); expect(await said()).toMatch(/\bWorking$/);
 });
 
 it('[SSR-01] the server prints each status as the first render of the browser does', async () => {

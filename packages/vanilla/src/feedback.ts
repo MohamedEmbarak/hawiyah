@@ -47,9 +47,9 @@ export function createFeedback(root: HTMLElement, options: FeedbackOptions = {})
   controls.forEach(control => remember(scope, control, ['disabled'])); choices.forEach(button => { remember(scope, button, ['aria-pressed']); buttonType(scope, button); }); if (send) buttonType(scope, send);
   const originalInput = input?.value; const originalDisabled = input?.disabled ?? false; const originalComment = textarea?.value;
   if (input) { remember(scope, input, ['value', 'disabled']); scope.add(() => { input.value = originalInput ?? ''; }); }
-  // What the thanks replace: the question, which names the group, the answers and the step after them.
-  const names = root.getAttribute('aria-labelledby')?.split(/\s+/) ?? [];
-  const asked = ([...root.children] as HTMLElement[]).filter(child => names.includes(child.id) || choices.some(button => child.contains(button)));
+  // What the thanks replace: everything down to the answers, which is the question and the answers, and the step after them.
+  const children = [...root.children] as HTMLElement[], last = Math.max(...children.map((child, index) => choices.some(button => child.contains(button)) ? index : -1));
+  const asked = children.filter((child, index) => index <= last && child !== input && !child.contains(status));
   for (const part of [...asked, region]) if (part) remember(scope, part, ['hidden']);
   const waits = [...choices, ...allBoxes].map(control => whileBusy(scope, control, 'aria-disabled'));
   if (textarea) waits.push(whileBusy(scope, textarea, 'readonly')); if (send) waits.push(whileBusy(scope, send, 'aria-disabled', 'aria-busy'));

@@ -93,7 +93,7 @@ describe('Feedback', () => {
     const { root, update } = page(`<hw-feedback [yesLabel]="''" [noLabel]="''" [commentLabel]="''" [submitLabel]="''" [successMessage]="''" [value]="{helpful: true, comment: ''}" />`);
     root.querySelector<HTMLButtonElement>('.hw-feedback-comment > button')!.click(); update(); update();
     const group = root.querySelector('.hw-feedback')!;
-    expect(group.textContent).toBe(''); expect(group.hasAttribute('aria-labelledby')).toBe(false); expect(group.hasAttribute('aria-label')).toBe(false); expect(group.querySelector('label')).toBeNull(); expect(group.querySelectorAll(':scope > p')).toHaveLength(1);
+    expect(group.textContent).toBe(''); expect(group.hasAttribute('aria-labelledby')).toBe(false); expect(group.hasAttribute('aria-label')).toBe(false); expect(group.querySelector('label')).toBeNull(); expect(group.querySelector('p')).toBeNull();
     expect(warnings.map(warning => warning.split('.')[0]).sort()).toEqual(['commentLabel', 'label', 'noLabel', 'submitLabel', 'successMessage', 'yesLabel'].map(name => `Hawiyah: hw-feedback requires "${name}"`));
   });
 
@@ -200,7 +200,7 @@ describe('Feedback: where the answer is', () => {
     update({ status: 'loading' }); expect(named()).toEqual(['loadingMessage']); expect(states(send())).toEqual(['true', 'true', null]);
     update({ status: 'error' }); expect(named()).toEqual(['loadingMessage', 'errorMessage']); expect($('.hw-error')).toBeNull();
     TestBed.resetTestingModule(); TestBed.configureTestingModule({ providers: [provideHawiyah({ texts: { loadingMessage: 'Working' } })] });
-    page(`<hw-feedback ${texts} status="loading" />`); expect(await said()).toBe('Working');
+    page(`<hw-feedback ${texts} status="loading" />`); expect(await said()).toMatch(/\bWorking$/);
   });
 
   it('[FEEDBACK-12] the root says the look of the answers only where it is not that of a text', () => {

@@ -189,20 +189,20 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
     usage: `<div class="hw-feedback" data-hw="feedback" role="group" aria-label="هل كانت هذه الصفحة مفيدة؟" lang="ar" dir="rtl"
   data-hw-success-message="شكرًا لملاحظاتك.">
   <p>هل كانت هذه الصفحة مفيدة؟</p>
-  <div class="hw-inline"><button class="hw-button" type="button" data-hw-value="yes" aria-pressed="false">نعم</button><button class="hw-button" type="button" data-hw-value="no" aria-pressed="false">لا</button></div>
+  <div class="hw-inline"><button class="hw-button" data-variant="secondary" type="button" data-hw-value="yes" aria-pressed="false">نعم</button><button class="hw-button" data-variant="secondary" type="button" data-hw-value="no" aria-pressed="false">لا</button></div>
   <input type="hidden" data-hw-feedback-value name="helpful">
-  <span data-hw-feedback-status role="status"></span>
+  <div data-hw-feedback-status role="status"></div>
 </div>`,
     apiDescriptions: [
-      'الخيارات: value بالشكل { helpful: boolean | null, comment: string } وonValueChange(value) وonFeedback(value) وsuccessMessage (مطلوبة؛ data-hw-success-message) التي تظهر بعد إرسال الإجابة. يوفّر المتحكّم الناتج value وselect(helpful) وsetComment(comment) وsubmit() وdestroy().',
+      'الخيارات: value بالشكل { helpful: boolean | null, comment: string } وonValueChange(value) وonFeedback(value) وstatus وsuccessMessage (مطلوبة؛ data-hw-success-message)، ثم loadingMessage وerrorMessage (data-hw-loading-message وdata-hw-error-message) للحالتين اللتين تعرضانهما. يوفّر المتحكّم الناتج value وstatus وsetStatus(status, message?) وselect(helpful) وsetComment(comment) وsubmit() وdestroy().',
       'قيم ثابتة للأزرار، وعادةً yes وno. يحصل الزر المحدّد على aria-pressed="true" وتنتقل قيمته إلى الحقل المخفي الاختياري.',
       'حدث يتصاعد عند تغيّر الإجابة؛ اقرأ event.detail.value.helpful. لا يصدر اختيار الإجابة نفسها مرة أخرى حدثًا جديدًا.', 'خطوة تعليق اختيارية تظهر بعد الاختيار، فيها حقل نص وزر إرسال. وبدونها تُرسل الإجابة عند الاختيار.',
       'يمنع تغيير الاختيار؛ ويُحترم أيضًا disabled الأصلي في كل زر.',
     ],
-    lifecycle: ['استدعِ enhance() بعد تركيب HTML الخاص بوصفة Vanilla، أو أنشئ متحكّم createFeedback() تديره مباشرة.', 'يحدّث الاختيار حالة الأزرار والحقل المخفي. وتعرض منطقة الحالة الهادئة successMessage بعد إرسال الإجابة: عند الإرسال، أو عند الاختيار إذا لم يُكتب زر إرسال. وتعيد إعادة ضبط النموذج الاختيار الأولي.', 'قبل استبدال العناصر، حرّر enhance() أو استدعِ controller.destroy()؛ فتُستعاد السمات الأصلية وقيمة الحقل ورسالة الحالة.', 'أرسل الملاحظات إلى خادم التطبيق في دالة الاستدعاء. ظهور الشكر وحده لا يعني أن الخادم حفظ البيانات.'],
+    lifecycle: ['استدعِ enhance() بعد تركيب HTML الخاص بوصفة Vanilla، أو أنشئ متحكّم createFeedback() تديره مباشرة.', 'يحدّث الاختيار حالة الأزرار والحقل المخفي. وبعد إرسال الإجابة، عند الإرسال أو عند الاختيار إذا لم يُكتب زر إرسال، تحلّ successMessage محل السؤال والإجابة. استدعِ setStatus("loading") داخل onFeedback ثم "success" أو "error" ريثما يرد الخادم. وتعيد إعادة ضبط النموذج الاختيار الأولي.', 'قبل استبدال العناصر، حرّر enhance() أو استدعِ controller.destroy()؛ فتُستعاد السمات الأصلية وقيمة الحقل ورسالة الحالة.', 'أرسل الملاحظات إلى خادم التطبيق في دالة الاستدعاء. ظهور الشكر وحده لا يعني أن الخادم حفظ البيانات.'],
     accessibility: ['ضع سؤالًا مرئيًا واسمًا ميسّرًا لمجموعة الاختيارات، واستخدم أزرارًا حقيقية أو عناصر اختيار مفرد أصلية.', 'اعرض رسالة التأكيد في منطقة حالة هادئة؛ وتقدّم successMessage نصها.'],
     variants: ['نص فقط (افتراضي)', 'أيقونة مع النص', 'أيقونة فقط مع اسم ميسّر', 'اختيار وتعليق في React أو Vue'],
-    frameworkNotes: 'تدعم الأطر choiceVariant بالقيم text وicon-text وicon؛ وفي Vanilla استخدم data-choice-variant مع hw-feedback-actions وhw-feedback-icon وhw-feedback-label. احتفظ بتسميات نعم ولا للأسماء الميسّرة. تستخدم كل المحوّلات القيمة {helpful: boolean | null, comment: string}: في React الخاصيتان value/onValueChange وonFeedback، وفي Vue الربط v-model والحدث @feedback، وفي Angular الربط [(value)] والمخرج (feedback). تعرض React وVue وAngular خطوة التعليق بعد الاختيار وتتطلب commentLabel وsubmitLabel؛ وتمنع disabled التغيير.',
+    frameworkNotes: 'تدعم الأطر choiceVariant بالقيم text وicon-text وicon؛ وفي Vanilla استخدم data-choice-variant مع hw-feedback-actions وhw-feedback-icon وhw-feedback-label. احتفظ بتسميات نعم ولا للأسماء الميسّرة. تستخدم كل المحوّلات القيمة {helpful: boolean | null, comment: string}: في React الخاصيتان value/onValueChange وonFeedback، وفي Vue الربط v-model والحدث @feedback، وفي Angular الربط [(value)] والمخرج (feedback). تعرض React وVue وAngular خطوة التعليق بعد الاختيار وتتطلب commentLabel وsubmitLabel؛ وتبيّن status مع loadingMessage وerrorMessage وsuccessMessage موضع الإجابة؛ وتمنع disabled التغيير.',
     limitations: ['لا يتضمن المكوّن إرسالًا شبكيًا أو تحليلات أو مراجعة للمحتوى. تأكيد الإرسال حالة محلية للواجهة.'],
   }),
   'cookie-consent': localize('cookie-consent', {

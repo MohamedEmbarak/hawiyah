@@ -379,6 +379,8 @@ place, such as a sticky header, is measured and left free, and the page's own
   `helpful` is `null` until the reader has chosen. `reasons` is present while
   Feedback offers reasons for either answer: the values of the checked reasons
   of the current answer, in list order, emptied when the answer changes.
+- `FeedbackStatus` is `'idle' | 'loading' | 'success' | 'error'`: where the answer is that
+  Feedback has reported. The application sets it.
 - `CloseRequest` is `{ reason, event, defaultPrevented, preventDefault() }`: a dialog is
   about to close because the reader asked for it. `reason` is `'escape'`, `'backdrop'`,
   `'close-button'` or `'swipe'`, and `event` the native event. `preventDefault()` keeps
