@@ -107,11 +107,11 @@ describe('tree toggle and tree indentation',()=>{
   const toggle=declarations(tree,'.hw-tree-toggle');
   it('is a borderless button with a 1.75rem target (WCAG 2.5.8) that reads the depth of a flat tree',()=>{
     for(const part of ['min-inline-size: 1.75rem;','min-block-size: 1.75rem;','padding: 0;','border: 0;','background: transparent;','font: inherit;','cursor: pointer;']) expect(toggle).toContain(part);
-    expect(declarations(tree,'.hw-tree-view')).toContain('--hw-tree-indent: calc(var(--hw-space-2) + 2 * var(--hw-space-3) + 1px);');
-    expect(declarations(tree,`:is(.hw-tree-item, .hw-tree-view [role='treeitem'])`)).toContain('padding-inline-start: calc(var(--hw-space-2) + var(--hw-tree-depth, 0) * var(--hw-tree-indent));');
+    expect(declarations(tree,'.hw-tree-view')).toContain('--hw-tree-indent: var(--hw-space-5);');
+    expect(declarations(tree,`:is(.hw-tree-item, .hw-tree-view [role='treeitem'])`)).toContain('padding-inline-start: calc(var(--hw-space-2) + var(--hw-tree-depth, 0) * var(--hw-tree-indent) + ');
   });
   const glyph=token(toggle,'color'),hover=token(declarations(tree,'.hw-tree-toggle:hover:not(:disabled)'),'background'),selected=token(declarations(tree,`:is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-selected='true']`),'background');
-  it('names its colours with semantic tokens',()=>{expect(glyph).toBe('text-muted');expect(hover).toBe('surface-hover');expect(selected).toBe('primary-subtle');});
+  it('names its colours with semantic tokens',()=>{expect(glyph).toBe('text-muted');expect(hover).toBe('action-outline-active');expect(selected).toBe('primary-subtle-hover');});
   for(const mode of modes) it(`${mode.name}: the toggle glyph reaches 3:1 at rest, on hover and on a selected item`,()=>{
     for(const background of ['surface',hover!,selected!]) expect(ratio(mode.color(glyph!),mode.color(background),mode.color('surface')),background).toBeGreaterThanOrEqual(3);
   });

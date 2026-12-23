@@ -338,7 +338,7 @@ export const arabicExpandedGuides: Record<string, GuideInput> = {
     summary: 'التنقل في مجموعة هرمية بتحديد واحد وحالة توسع، مع نقطة تركيز متحركة واحدة بين العقد المرئية.',
     usage: `<ul class="hw-tree-view" data-hw="tree-view" role="tree" aria-label="المستندات" data-hw-expand-label="توسيع {label}" data-hw-collapse-label="طي {label}">
   <li role="treeitem" data-hw-value="business" aria-expanded="true">
-    <button class="hw-tree-toggle" type="button" data-hw-tree-toggle tabindex="-1"><span class="hw-icon" data-icon="add-01" data-size="sm" aria-hidden="true"></span></button>
+    <button class="hw-tree-toggle" type="button" data-hw-tree-toggle tabindex="-1"><span class="hw-icon" data-icon="arrow-down-01" data-size="sm" aria-hidden="true"></span></button>
     <span data-hw-tree-label>المنشأة</span>
   </li>
   <li role="treeitem" data-hw-value="license" aria-level="2"><span data-hw-tree-label>الرخصة</span></li>

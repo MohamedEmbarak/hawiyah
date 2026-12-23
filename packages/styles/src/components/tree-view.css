@@ -1,22 +1,35 @@
-:where(:is(.hw-tree-item, .hw-tree-view [role='treeitem'])):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-color-focus);
-  outline-offset: var(--hw-focus-offset);
+/* The tree is one flat list in every adapter: each item sets --hw-tree-depth (its aria-level minus one) and is indented by
+   --hw-tree-indent per level. Every row keeps the place of a toggle, so the labels of one level stand below each other. */
+.hw-tree-view { --hw-tree-indent: var(--hw-space-5); --_hw-tree-toggle: 1.75rem; margin: 0; padding: var(--hw-space-2); list-style: none; border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-md); background: var(--hw-color-surface); }
+:is(.hw-tree-item, .hw-tree-view [role='treeitem']) {
+  position: relative; display: flex; align-items: center; gap: var(--hw-space-2); box-sizing: border-box; min-block-size: 2.5rem; padding: var(--hw-space-1) var(--hw-space-2);
+  padding-inline-start: calc(var(--hw-space-2) + var(--hw-tree-depth, 0) * var(--hw-tree-indent) + var(--_hw-tree-toggle, 1.75rem) + var(--hw-space-2));
+  border-radius: var(--hw-radius-sm); color: var(--hw-color-text); font-size: var(--hw-text-sm); cursor: pointer; transition: background-color var(--hw-duration-fast);
 }
-/* The tree is one flat list in every adapter: each item sets --hw-tree-depth (its aria-level minus one) and is indented by --hw-tree-indent per level. */
-.hw-tree-view { --hw-tree-indent: calc(var(--hw-space-2) + 2 * var(--hw-space-3) + 1px); margin: 0; padding: var(--hw-space-2); list-style: none; border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-md); background: var(--hw-color-surface); }
-:is(.hw-tree-item, .hw-tree-view [role='treeitem']) { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: var(--hw-space-2); min-block-size: var(--hw-control-height-sm); padding: var(--hw-space-2); padding-inline-start: calc(var(--hw-space-2) + var(--hw-tree-depth, 0) * var(--hw-tree-indent)); border-radius: var(--hw-radius-sm); color: var(--hw-color-text); font-size: var(--hw-text-sm); cursor: pointer; }
-:is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-selected='true'] { background: var(--hw-color-primary-subtle); color: var(--hw-color-primary-text); }
+@media (hover: hover) { :is(.hw-tree-item, .hw-tree-view [role='treeitem']):hover:where(:not([aria-selected='true'], [aria-disabled='true'])) { background: var(--hw-color-surface-hover); } }
+:is(.hw-tree-item, .hw-tree-view [role='treeitem']):active:where(:not([aria-selected='true'], [aria-disabled='true'])) { background: var(--hw-color-action-outline-active); }
+:is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-selected='true'] { background: var(--hw-color-primary-subtle-hover); color: var(--_hw-primary-text-deep); font-weight: var(--hw-weight-semibold); }
 :is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }
-:is(.hw-tree-item, .hw-tree-view [role='treeitem']):focus-visible { outline-offset: -2px; }
+/* The rows touch each other, so the ring lies inside the edge. */
+:is(.hw-tree-item, .hw-tree-view [role='treeitem']):focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: calc(-1 * var(--hw-focus-width)); }
 :is(.hw-tree-item, .hw-tree-view [role='treeitem'])[hidden] { display: none; }
+/* A long label wraps beside the toggle and not below it. */
+:is(.hw-tree-label, [data-hw-tree-label]) { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .hw-tree-row { display: flex; align-items: center; gap: var(--hw-space-2); }
 :is(.hw-tree-item, .hw-tree-view [role='treeitem']) button { color: inherit; }
-/* The expand and collapse button of a tree item: a 1.75rem target outside the tab order. */
-.hw-tree-toggle { display: inline-grid; flex: none; place-items: center; min-inline-size: 1.75rem; min-block-size: 1.75rem; padding: 0; border: 0; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text-muted); font: inherit; cursor: pointer; }
-.hw-tree-toggle:hover:not(:disabled) { background: var(--hw-color-surface-hover); }
+/* The expand and collapse button of a tree item: a 1.75rem target outside the tab order, in the place that every row keeps
+   for it. Its arrow points to the end of the line while the branch is closed, and down while it is open. */
+.hw-tree-toggle { display: inline-grid; flex: none; place-items: center; min-inline-size: 1.75rem; min-block-size: 1.75rem; margin-inline-start: calc(-1 * (var(--_hw-tree-toggle, 1.75rem) + var(--hw-space-2))); padding: 0; border: 0; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text-muted); font: inherit; cursor: pointer; }
+.hw-tree-toggle > .hw-icon { rotate: calc(-90deg * var(--_hw-inline-sign, 1)); transition: rotate var(--hw-duration-accordion-indicator, 0ms) var(--hw-ease-accordion, ease-in-out); }
+[aria-expanded='true'] > .hw-tree-toggle > .hw-icon { rotate: 0deg; }
+@media (hover: hover) { .hw-tree-toggle:hover:not(:disabled) { background: var(--hw-color-action-outline-active); } }
 .hw-tree-toggle:disabled { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { :is(.hw-tree-item, .hw-tree-view [role='treeitem']), .hw-tree-toggle > .hw-icon { transition: none; } }
 @media (forced-colors: active) {
-  :is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  /* The selected row has the colours of a selection, because the outline belongs to the focus. */
+  :is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-selected='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; outline-color: HighlightText; }
+  :is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-selected='true'] .hw-icon { background-color: HighlightText; }
+  :is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-disabled='true']:not([aria-selected='true']) { color: GrayText; }
   .hw-tree-toggle { color: ButtonText; }
   .hw-tree-toggle:disabled { color: GrayText; }
 }

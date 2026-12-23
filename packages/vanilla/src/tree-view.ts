@@ -28,7 +28,7 @@ export function createTreeView(root: HTMLElement, options: TreeViewOptions = {})
   // A toggle or an authored aria-expanded on an item with no child item after it usually means that a child lost its aria-level.
   const childless = items.find(item => !branches.has(item) && (item.hasAttribute('aria-expanded') || [...item.children].some(child => child.hasAttribute('data-hw-tree-toggle'))));
   if (childless) warnInDevelopment('TreeView\u0000aria-level', `Hawiyah: TreeView item "${childless.dataset.hwValue}" has a toggle or aria-expanded but no child item after it. Give each child item its aria-level; the toggle does nothing without one.`);
-  const toggles = new Map<HTMLElement, { toggle: HTMLElement; icon: HTMLElement | undefined; authored: string | null }>();
+  const toggles = new Map<HTMLElement, { toggle: HTMLElement; authored: string | null }>();
   const labelOf = (item: HTMLElement) => item.querySelector(':scope > [data-hw-tree-label]')?.textContent ?? [...item.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent).join('');
   const expandLabel = templated(root, 'getExpandLabel', options.getExpandLabel, (node: TreeViewNode) => ({ label: node.label, id: node.id }));
   const collapseLabel = templated(root, 'getCollapseLabel', options.getCollapseLabel, (node: TreeViewNode) => ({ label: node.label, id: node.id }));
@@ -41,8 +41,9 @@ export function createTreeView(root: HTMLElement, options: TreeViewOptions = {})
     if (toggle) {
       remember(scope, toggle, ['tabindex', 'aria-label']); toggle.tabIndex = -1; buttonType(scope, toggle);
       const icon = [...toggle.children].find(child => child.classList.contains('hw-icon') && ['add-01', 'minus-sign'].includes(child.getAttribute('data-icon') ?? '')) as HTMLElement | undefined;
-      if (icon) remember(scope, icon, ['data-icon']);
-      toggles.set(item, { toggle, icon, authored: toggle.getAttribute('aria-label') });
+      // The stylesheet turns one arrow for both states. Markup from before 1.0 has a plus and a minus sign.
+      if (icon) { remember(scope, icon, ['data-icon']); icon.setAttribute('data-icon', 'arrow-down-01'); }
+      toggles.set(item, { toggle, authored: toggle.getAttribute('aria-label') });
     }
     // The item is named by its label alone, so the toggle's name is not part of it.
     const label = [...item.children].find(child => child.hasAttribute('data-hw-tree-label')) as HTMLElement | undefined;
@@ -60,13 +61,12 @@ export function createTreeView(root: HTMLElement, options: TreeViewOptions = {})
     // The rows of a collapsed branch are hidden; the controller owns `hidden` on the items.
     const shown = new Set(visible()); items.forEach(item => { item.hidden = !shown.has(item); });
     branches.forEach(item => item.setAttribute('aria-expanded', String(expanded.has(item.dataset.hwValue!))));
-    toggles.forEach(({ toggle, icon, authored }, item) => {
+    toggles.forEach(({ toggle, authored }, item) => {
       const open = expanded.has(item.dataset.hwValue!); const node = { id: item.dataset.hwValue!, label: labelOf(item).trim() };
       const input = open ? 'getCollapseLabel' : 'getExpandLabel', own = hasText(ownText<unknown>(root, input, options[input])), label = (open ? collapseLabel : expandLabel)(node);
       // The name in the markup comes after the text of the tree and before the common text of `enhance`.
       const name = (own ? [label, authored] : [authored, label]).find(hasText);
       if (name) toggle.setAttribute('aria-label', name); else { toggle.removeAttribute('aria-label'); requireText('TreeView', input, undefined); }
-      icon?.setAttribute('data-icon', open ? 'minus-sign' : 'add-01');
     });
     const available = visible().filter(item => !isDisabled(item));
     if (!available.some(item => item.dataset.hwValue === focused)) focused = available.find(item => item.dataset.hwValue === value)?.dataset.hwValue ?? available[0]?.dataset.hwValue ?? '';

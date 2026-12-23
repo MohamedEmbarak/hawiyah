@@ -402,7 +402,7 @@ button hides its closest `[data-hw-toast]` and reports `onDismiss(id)` and
 the region defaults to polite status.
 
 ```html
-<ul class="hw-tree-view" data-hw="tree-view" role="tree" aria-label="Documents" data-hw-expand-label="Expand {label}" data-hw-collapse-label="Collapse {label}"><li class="hw-tree-item" role="treeitem" data-hw-value="business" aria-expanded="true"><button class="hw-tree-toggle" type="button" data-hw-tree-toggle tabindex="-1"><span class="hw-icon" data-icon="add-01" data-size="sm" aria-hidden="true"></span></button><span data-hw-tree-label>Business</span></li><li class="hw-tree-item" role="treeitem" data-hw-value="license" aria-level="2"><span data-hw-tree-label>License</span></li></ul>
+<ul class="hw-tree-view" data-hw="tree-view" role="tree" aria-label="Documents" data-hw-expand-label="Expand {label}" data-hw-collapse-label="Collapse {label}"><li class="hw-tree-item" role="treeitem" data-hw-value="business" aria-expanded="true"><button class="hw-tree-toggle" type="button" data-hw-tree-toggle tabindex="-1"><span class="hw-icon" data-icon="arrow-down-01" data-size="sm" aria-hidden="true"></span></button><span data-hw-tree-label>Business</span></li><li class="hw-tree-item" role="treeitem" data-hw-value="license" aria-level="2"><span data-hw-tree-label>License</span></li></ul>
 <section data-hw="carousel" aria-label="Featured services" data-hw-slide-label="{position} of {total}" data-hw-empty-label="No services to show"><div><article data-hw-slide>First service</article><article data-hw-slide>Second service</article></div><button type="button" data-hw-previous>Previous slide</button><span data-hw-carousel-status role="status"></span><button type="button" data-hw-next>Next slide</button></section>
 <table data-hw="data-table" class="hw-table" data-hw-locale="en"><caption>Requests</caption><thead><tr><th data-hw-key="name"><button type="button" data-hw-sort="name">Name</button></th><th data-hw-key="count" data-hw-type="number"><button type="button" data-hw-sort="count">Count</button></th></tr></thead><tbody><tr><td>Alpha</td><td>2</td></tr><tr><td>Beta</td><td>1</td></tr></tbody></table>
 <div class="hw-feedback" data-hw="feedback" role="group" aria-labelledby="feedback-label" data-choice-variant="icon-text" data-hw-success-message="Thank you for your feedback."><p id="feedback-label">Was this page helpful?</p><div class="hw-feedback-actions"><button type="button" class="hw-button" data-variant="secondary" data-hw-value="yes" aria-pressed="false"><span class="hw-icon hw-feedback-icon" data-icon="thumbs-up" aria-hidden="true"></span><span class="hw-feedback-label">Yes</span></button><button type="button" class="hw-button" data-variant="secondary" data-hw-value="no" aria-pressed="false"><span class="hw-icon hw-feedback-icon" data-icon="thumbs-down" aria-hidden="true"></span><span class="hw-feedback-label">No</span></button></div><div class="hw-feedback-comment" data-hw-feedback-comment hidden><div class="hw-field"><label class="hw-label" for="feedback-comment">Comment</label><textarea class="hw-textarea" id="feedback-comment"></textarea></div><button type="button" class="hw-button" data-hw-feedback-submit>Send</button></div><p role="status" data-hw-feedback-status></p><input type="hidden" data-hw-feedback-value name="helpful"></div>
@@ -427,9 +427,10 @@ controller has run, and the controller owns the `hidden` attribute of every row
 `getExpandLabel(node)` while collapsed and `getCollapseLabel(node)` while expanded
 (`node` is `{ id, label }`; or the templates `data-hw-expand-label` and
 `data-hw-collapse-label` with `{label}` and `{id}`); they are required unless the
-toggle has an authored `aria-label`, which stays when neither is given. Its
-`.hw-icon` shows `add-01` collapsed and `minus-sign` expanded. Pressing it expands
-or collapses without selecting, also in a read-only tree, and focuses the item.
+toggle has an authored `aria-label`, which stays when neither is given. Its icon
+is `arrow-down-01`, which the stylesheet turns to the end of the line while the
+branch is closed; the plus and minus signs of earlier markup become this arrow.
+Pressing it expands or collapses without selecting, also in a read-only tree, and focuses the item.
 The `expanded` option (`readonly string[]`) sets the initial expansion; the
 controller exposes `expanded`, `onExpandedChange(expanded)` reports changes and
 `hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and

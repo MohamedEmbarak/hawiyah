@@ -7,7 +7,7 @@ import { openFixture } from './style-fixture';
 // is rendered here and no document is read; the markup each adapter renders, and the vanilla
 // controller on the documented markup, are covered by the package tests. Some rows carry no
 // hw-tree-item class, as in the vanilla samples of the guide, so the rules for class-less rows apply.
-const item=(id:string,label:string,level:number,branch=false,classed=true)=>`<li ${classed?'class="hw-tree-item" ':''}role="treeitem" id="${id}" aria-level="${level}" aria-posinset="1" aria-setsize="1" aria-labelledby="${id}-label" ${branch?'aria-expanded="true"':''} aria-selected="false" tabindex="${id==='business'?0:-1}" style="--hw-tree-depth: ${level-1}">${branch?`<button type="button" class="hw-tree-toggle" tabindex="-1" aria-label="Collapse ${label}"><span class="hw-icon" data-icon="minus-sign" data-size="sm" aria-hidden="true"></span></button>`:''}<span id="${id}-label">${label}</span></li>`;
+const item=(id:string,label:string,level:number,branch=false,classed=true)=>`<li ${classed?'class="hw-tree-item" ':''}role="treeitem" id="${id}" aria-level="${level}" aria-posinset="1" aria-setsize="1" aria-labelledby="${id}-label" ${branch?'aria-expanded="true"':''} aria-selected="false" tabindex="${id==='business'?0:-1}" style="--hw-tree-depth: ${level-1}">${branch?`<button type="button" class="hw-tree-toggle" tabindex="-1" aria-label="Collapse ${label}"><span class="hw-icon" data-icon="arrow-down-01" data-size="sm" aria-hidden="true"></span></button>`:''}<span ${classed?'class="hw-tree-label"':'data-hw-tree-label'} id="${id}-label">${label}</span></li>`;
 const tree=`<ul class="hw-tree-view" role="tree" aria-label="Documents" style="inline-size:320px">${item('business','Business',1,true)}${item('licences','Licences',2,true)}${item('commercial','Commercial licence',3,true)}${item('personal','Personal',1,false,false)}<li role="treeitem" id="hidden" aria-level="2" aria-selected="false" tabindex="-1" hidden style="--hw-tree-depth: 1"><span>Hidden row</span></li></ul>`;
 
 for(const lang of ['en','ar'] as const)
@@ -19,8 +19,11 @@ for(const lang of ['en','ar'] as const)
       return ['business','licences','commercial'].map(id=>{const box=document.querySelector(`#${id} > .hw-tree-toggle`)!.getBoundingClientRect();return rtl?root.right-box.right:box.left-root.left;});
     });
     const step=await page.evaluate(()=>{const probe=document.createElement('i');probe.style.cssText='display:block;inline-size:var(--hw-tree-indent)';document.querySelector('.hw-tree-view')!.append(probe);const size=probe.getBoundingClientRect().width;probe.remove();return size;});
-    expect(step).toBeCloseTo(33,0);
+    expect(step).toBeCloseTo(20,0);
     expect(offsets[1]!-offsets[0]!).toBeCloseTo(step,0);expect(offsets[2]!-offsets[1]!).toBeCloseTo(step,0);
+    // The labels stand below each other, with and without a toggle: 44, 64 and 84px from the start of the row.
+    expect(await page.evaluate(()=>['business','personal','licences','commercial'].map(id=>{const row=document.getElementById(id)!.getBoundingClientRect(),label=document.getElementById(`${id}-label`)!.getBoundingClientRect();return Math.round(getComputedStyle(document.documentElement).direction==='rtl'?row.right-label.right:label.left-row.left);}))).toEqual([44,44,64,84]);
+    for(const height of await page.locator('[role=treeitem]:not([hidden])').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().height))) expect(height).toBe(40);
     // No inline padding and no nested group: the stylesheet alone indents, and a hidden row takes no space.
     expect(await page.locator('.hw-tree-view [role=group]').count()).toBe(0);
     await expect(page.locator('#hidden')).toBeHidden();
@@ -49,7 +52,7 @@ for(const mode of ['light','dark','forced'] as const)
       const colours=await page.evaluate(()=>{const probe=document.createElement('i');probe.style.color='ButtonText';document.body.append(probe);const value=getComputedStyle(probe).color;probe.remove();return {buttonText:value,toggle:getComputedStyle(document.querySelector('#business > .hw-tree-toggle')!).color};});
       expect(colours.toggle).toBe(colours.buttonText);
     }
-    // The icon is the packaged minus sign, drawn by the icon class.
-    await expect(toggle.locator('.hw-icon[data-icon="minus-sign"]')).toHaveCount(1);
+    // The icon is one packaged arrow. It points down while the branch is open.
+    await expect(toggle.locator('.hw-icon[data-icon="arrow-down-01"]')).toHaveCSS('rotate','0deg');
     expect(await toggle.getAttribute('tabindex')).toBe('-1');
   });

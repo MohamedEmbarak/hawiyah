@@ -213,8 +213,8 @@ describe('TreeView', () => {
   it('[TREE-03][TREE-05][nav-b-13][R21] branch toggles are named, outside the tab order, and not part of the item name', async () => {
     await render(<TreeView {...texts} items={items} defaultExpanded={['services']} />);
     const toggle = (label: string) => item(label).querySelector<HTMLButtonElement>(':scope > button.hw-tree-toggle');
-    expect(toggle('Services')!.getAttribute('aria-label')).toBe('Collapse services'); expect(toggle('Services')!.querySelector('.hw-icon')!.getAttribute('data-icon')).toBe('minus-sign');
-    expect(toggle('Privacy')!.getAttribute('aria-label')).toBe('Expand privacy'); expect(toggle('Privacy')!.querySelector('.hw-icon')!.getAttribute('data-icon')).toBe('add-01');
+    expect(toggle('Services')!.getAttribute('aria-label')).toBe('Collapse services'); expect(toggle('Services')!.querySelector('.hw-icon')!.getAttribute('data-icon')).toBe('arrow-down-01');
+    expect(toggle('Privacy')!.getAttribute('aria-label')).toBe('Expand privacy'); expect(toggle('Privacy')!.querySelector('.hw-icon')!.getAttribute('data-icon')).toBe('arrow-down-01');
     expect(toggle('Privacy')!.tabIndex).toBe(-1); expect(toggle('Profile')).toBeNull();
     for (const node of container.querySelectorAll('[role=treeitem]')) expect(document.getElementById(node.getAttribute('aria-labelledby')!)!.textContent).toBe(node.querySelector(':scope > span')!.textContent);
   });
