@@ -47,6 +47,10 @@ it('[ICON-06] FeaturedIcon writes the recipe of the stylesheet, and only what th
   expect(html(<FeaturedIcon icon="arrow-right-01" className="own" />)).toBe('<span class="hw-icon-background own" data-variant="featured" aria-hidden="true"><span class="hw-icon" data-icon="arrow-right-01" data-directional="true"></span></span>');
   expect(html(<FeaturedIcon icon="alert-02" tone="danger" aria-label="Failed" />)).toBe('<span aria-label="Failed" class="hw-icon-background" data-variant="featured" data-tone="danger" role="img"><span class="hw-icon" data-icon="alert-02"></span></span>');
 });
+it('[ICON-05] the icon of a tile turns as Icon does', () => {
+  const turning = (icon: IconName, directional?: boolean) => html(<FeaturedIcon icon={icon} directional={directional} />).includes('data-directional="true"');
+  expect([turning('arrow-right-01'), turning('arrow-right-01', false), turning('own-arrow', true)]).toEqual([true, false, true]);
+});
 it('[ICON-04] hydrates the server markup as it is, and follows a new name', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => undefined), warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   const page = (name: IconName) => <p><Icon name={name} label="State" size="lg" /><FeaturedIcon icon={name} tone="info" /></p>;
