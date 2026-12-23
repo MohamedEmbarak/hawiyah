@@ -12,15 +12,14 @@ Table: Attributes that set the appearance
 | --- | --- | --- |
 | `data-hw-theme` | dga, hawiyah, custom | The DGA reference profile, the same as dga. |
 | `data-hw-mode` | light, dark | Light. |
-| `data-hw-density` | comfortable, compact, mobile | Comfortable. |
+| `data-hw-density` | comfortable, compact, mobile, auto | Comfortable. |
 
-The same values are the types Theme, ColorMode and Density that `@hawiyah/tokens` exports, and the same attributes apply in all four ways of use, because every adapter relies on one stylesheet.
+The same values are the types Theme, ColorMode and Density that `@hawiyah/tokens` exports, and the same attributes apply in all four ways of use, because every adapter relies on one stylesheet. A new application writes them on its root element, with the density auto: the controls then have the sizes for phones on a phone, as the section [Density](#density) states.
 
 ```html title="index.html"
-<main data-hw-theme="dga" data-hw-mode="light" data-hw-density="comfortable"
-      lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-hw-theme="dga" data-hw-mode="light" data-hw-density="auto">
   <!-- application -->
-</main>
+</html>
 ```
 
 The stylesheet does not follow the colour scheme of the system. The application chooses the mode, stores the choice and writes it to the attribute. Nested modes and themes use the CSS function light-dark() and the property color-scheme, which Chrome and Edge 123, Firefox 120, Safari 17.5 and their later versions support. An older browser receives the light palette and explicit dark fallbacks, and does not support every nested combination.
@@ -114,7 +113,26 @@ Table: Control sizes of each density in rem
 | `--hw-control-field-min-height` | 0 | 0 | 2.75 |
 | `--hw-density-gap` | 1 | 0.75 | 1 |
 
-At a root size of 16 px the default button is 40 px high and the large one 44 px in the comfortable and in the mobile density, and 32 px and 40 px in the compact one. The mobile density is an explicit profile that all four adapters share: single-line text fields and selects have a minimum height of 44 px, and the viewport width never selects it. Textareas are not given the 44 px minimum; they keep a minimum height of their own and can be resized vertically. Compact and small controls may need extra spacing around them where touch is the main input.
+At a root size of 16 px the default button is 40 px high and the large one 44 px in the comfortable and in the mobile density, and 32 px and 40 px in the compact one. In the mobile density, single-line text fields and selects have a minimum height of 44 px, and a [Switch](../components/switch.md) measures 52 by 32 px instead of 44 by 26 px. Textareas are not given the 44 px minimum; they keep a minimum height of their own and can be resized vertically. Compact and small controls may need extra spacing around them where touch is the main input.
+
+### Sizes for phones
+
+With the density auto the browser chooses. The controls have the sizes of the comfortable density, and those of the mobile density where the main pointer is a finger or the window is narrower than 640 px. The choice needs no script: a page from a server has the right sizes at its first paint, and the sizes change when the window does or when a tablet gets a mouse.
+
+On a phone, the density auto also gives the text of every field at least 16 px, because Safari on iOS enlarges the page when the reader enters a field with smaller text. The other densities keep the text size of the fields.
+
+A part of the page that has a density of its own keeps it on every screen. In the listing, the controls in the table stay compact on a phone as well.
+
+```html title="index.html"
+<html lang="en" dir="ltr" data-hw-density="auto">
+  <body>
+    <form class="hw-stack">…</form>
+    <section data-hw-density="compact">
+      <table class="hw-table">…</table>
+    </section>
+  </body>
+</html>
+```
 
 ## Semantic tokens
 
@@ -164,7 +182,7 @@ The package redeclares the colour roles on every element that carries `data-hw-t
 
 ### Variables in code
 
-The function createThemeVariables(overrides?, options?) of `@hawiyah/tokens` returns a complete plain object of the public CSS variables. It needs no DOM and can run during server rendering. The options default to the dga theme, light mode and comfortable density, and custom starts from the DGA profile. Keys that are not variable names are ignored. The returned object is applied as a style object or as a server-rendered style attribute. The example overrides three roles only; the other companions stay at the DGA values, and an application that changes the brand sets the seven roles of the listing above.
+The function createThemeVariables(overrides?, options?) of `@hawiyah/tokens` returns a complete plain object of the public CSS variables. It needs no DOM and can run during server rendering. The options default to the dga theme, light mode and comfortable density, and custom starts from the DGA profile. The density auto is not an option: one object cannot hold the sizes of two screens, so the function throws an error that names the attribute. Keys that are not variable names are ignored. The returned object is applied as a style object or as a server-rendered style attribute. The example overrides three roles only; the other companions stay at the DGA values, and an application that changes the brand sets the seven roles of the listing above.
 
 ```ts title="src/theme.ts"
 import { createThemeVariables } from '@hawiyah/tokens';

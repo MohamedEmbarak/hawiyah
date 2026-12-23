@@ -9,7 +9,7 @@ import brandReverse from '../../../brand/assets/hawiyah-lockup-bilingual-reverse
 import symbol from '../../../brand/assets/hawiyah-symbol.svg';
 import symbolReverse from '../../../brand/assets/hawiyah-symbol-reverse.svg';
 
-const locale = ref('ar'); const direction = ref('rtl'); const theme = ref('dga'); const mode = ref('light'); const density = ref('comfortable');
+const locale = ref('ar'); const direction = ref('rtl'); const theme = ref('dga'); const mode = ref('light'); const density = ref('auto');
 const t = (ar: string, en: string) => locale.value === 'ar' ? ar : en;
 const number = (value: number) => formatNumber(value, { locale: locale.value === 'ar' ? 'ar-SA' : 'en-SA' });
 watchEffect(() => { document.documentElement.lang = locale.value; document.documentElement.dir = direction.value; Object.assign(document.documentElement.dataset, { hwTheme: theme.value, hwMode: mode.value, hwDensity: density.value }); document.title = t('هوية · الخدمات', 'Hawiyah · Services'); });
@@ -61,7 +61,7 @@ function submit() {
       <Select :label="t('الاتجاه', 'Direction')" v-model="direction" :options="[{value:'rtl',label:'RTL'},{value:'ltr',label:'LTR'}]" />
       <Select :label="t('السمة', 'Theme')" v-model="theme" :options="[{value:'dga',label:t('مستوحاة من الهيئة','DGA informed')},{value:'hawiyah',label:t('هوية','Hawiyah')},{value:'custom',label:t('مخصصة','Custom')}]" />
       <Select :label="t('المظهر', 'Mode')" v-model="mode" :options="[{value:'light',label:t('فاتح','Light')},{value:'dark',label:t('داكن','Dark')}]" />
-      <Select :label="t('الكثافة', 'Density')" v-model="density" :options="[{value:'comfortable',label:t('مريحة','Comfortable')},{value:'compact',label:t('مكثفة','Compact')}]" />
+      <Select :label="t('الكثافة', 'Density')" v-model="density" :options="[{value:'auto',label:t('حسب الجهاز','As on this device')},{value:'comfortable',label:t('مريحة','Comfortable')},{value:'compact',label:t('مكثفة','Compact')}]" />
     </div>
     <Breadcrumb :label="t('مسار التصفح', 'Breadcrumb')" :items="[{label:t('الرئيسية','Home'),href:'#main'},{label:t('الخدمات الرقمية','Digital services')} ]" />
     <section class="hero" aria-labelledby="page-title">

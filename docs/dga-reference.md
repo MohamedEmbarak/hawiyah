@@ -115,17 +115,34 @@ Only the implementation, focused source references, and documented mappings belo
 
 Recheck the [official design portal](https://design.dga.gov.sa/) and applicable DGA requirements for a deployment. Keep snapshot identity, implementation scope, known gaps, and official recognition separate in any public compliance statement.
 
-### Opt-in mobile control sizing
+### Sizes for phones
 
-Set `data-hw-density="mobile"` on an application or subtree, or pass
-`{ density: 'mobile' }` to `createThemeVariables`. At a 16 px root size,
+With `data-hw-density="auto"` the browser chooses the sizes: those of `comfortable`, and those
+of `mobile` for a finger (`pointer: coarse`) or in a window below 640 px. A new application
+puts it on its root element:
+
+```html
+<html lang="ar" dir="rtl" data-hw-density="auto">
+```
+
+- It needs no script. The page of a server has the right sizes at its first paint, and they
+  change when the window does or when a tablet gets a mouse.
+- A part of the page with a density of its own keeps that one on every screen, for example a
+  table inside `data-hw-density="compact"`.
+- On a phone the text of every field also has at least 16 px
+  (`--hw-control-field-min-font-size`), because Safari on iOS enlarges the page when the
+  reader enters a field with a smaller one. The other densities keep the text of the fields.
+- `createThemeVariables` has no `auto` and throws for it: one object cannot hold the sizes of
+  two screens.
+
+`data-hw-density="mobile"` sets the sizes for phones on every screen, for an application or a
+subtree, and so does `{ density: 'mobile' }` of `createThemeVariables`. At a 16 px root size,
 small/default/large buttons are 32/40/44 px. Single-line `.hw-input` and
 `.hw-select` controls have a 44 px minimum across size variants, using the
 additive `--hw-control-field-min-height` token. Existing control-height overrides
 still apply when larger. Textareas remain multiline and grow independently.
 Comfortable/compact scopes reset the field minimum, including inside mobile.
-This is an explicit profile shared by all four adapters; viewport width does not
-automatically select it. Hawiyah/custom palettes, corners and dark mode remain
+All four adapters share these sizes. Hawiyah/custom palettes, corners and dark mode remain
 application choices; this does not establish source mobile dark-mode parity.
 
 Source: supplied Mobile Components input set `3149:54894`, body `11167:15771`

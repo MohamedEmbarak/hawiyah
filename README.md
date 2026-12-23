@@ -82,7 +82,7 @@ The shared styling contract uses ordinary HTML, `hw-` classes, and `--hw-` custo
 
 ```html
 <section lang="ar" dir="rtl" data-hw-theme="dga"
-         data-hw-mode="light" data-hw-density="comfortable">
+         data-hw-mode="light" data-hw-density="auto">
   <div class="hw-card">
     <div class="hw-card-body">
       <h2>طلب جديد</h2>

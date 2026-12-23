@@ -146,8 +146,10 @@ marks it.
 
 Locale, direction, theme, mode and density are independent application choices.
 Set `lang`, `dir`, `data-hw-theme="hawiyah|dga|custom"`,
-`data-hw-mode="light|dark"` and `data-hw-density="comfortable|compact|mobile"` on an
-ancestor. Components read direction from `dir` and never read `lang`, the
+`data-hw-mode="light|dark"` and `data-hw-density="comfortable|compact|mobile|auto"` on an
+ancestor. A new application writes `data-hw-density="auto"` on its `html` element: the browser
+takes the [sizes for phones](../styles/README.md#sizes-for-phones) for a finger or in a narrow
+window. Components read direction from `dir` and never read `lang`, the
 document language or `navigator.language`.
 
 ## Text is supplied by the application
