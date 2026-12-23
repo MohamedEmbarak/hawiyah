@@ -1,7 +1,7 @@
 import { Component, ElementRef, EventEmitter, inject, Input, numberAttribute, Output, signal } from '@angular/core';
 import { prepareRemovalFocus } from '@hawiyah/core';
 import type { Option } from '@hawiyah/core';
-import { HwSelectComponent } from './forms';
+import { HwSelectComponent } from './select';
 import { forwardedAriaHost } from './host-attributes';
 import { injectId } from './ids';
 import { HwObservedEmitter } from './platform';

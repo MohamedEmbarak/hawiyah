@@ -3,9 +3,12 @@ import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
-import { Table, type TableColumn } from '../src/display.js';
-import { DataTable, type DataTableColumn } from '../src/content.js';
-import { AppShell, PageHeader } from '../src/layout.js';
+import { Table } from '../src/table.js';
+import type { TableColumn } from '../src/table.js';
+import { DataTable } from '../src/data-table.js';
+import type { DataTableColumn } from '../src/data-table.js';
+import { AppShell } from '../src/app-shell.js';
+import { PageHeader } from '../src/page-header.js';
 
 let app: App | undefined;
 let warn: ReturnType<typeof vi.spyOn>;

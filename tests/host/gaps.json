@@ -7,7 +7,7 @@
       "adapter": "all",
       "observed": "Stepper lays the description of a step beside its label. With text of twice the size the list of StepProgress is wider than the page, in the form layout at 1280 px and in the list view at 320 px.",
       "expected": "The description stands below the label, as docs/components/stepper.md says, and the page does not scroll sideways.",
-      "evidence": "packages/styles/src/components.css:270 .hw-step is one flex row for the marker, the label and the description"
+      "evidence": "packages/styles/src/components/stepper.css:2 .hw-step is one flex row for the marker, the label and the description"
     }
   ]
 }

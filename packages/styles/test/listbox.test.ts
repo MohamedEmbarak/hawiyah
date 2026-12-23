@@ -1,8 +1,7 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-const components = readFileSync(fileURLToPath(new URL('../src/components.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+import { sheet } from './cascade';
+const components = ['', ...['option-row.css', 'combobox.css'].map(sheet)].join('\n');
 /** The declarations of the first rule whose selector is exactly `selector`. */
 const declarations = (selector: string) => {
   const start = components.indexOf(`\n${selector} {`);

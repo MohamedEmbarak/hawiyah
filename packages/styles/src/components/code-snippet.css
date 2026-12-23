@@ -1,0 +1,17 @@
+/* Code listings, inline code and keyboard keys: a class contract with no script
+   and no shipped text. Hawiyah design choice: the Platforms Code references
+   supplied to the project have no code component. Colours are the
+   --hw-color-code-* aliases of existing semantic colours. Code is always left to
+   right: the stylesheet sets direction and the author also writes dir="ltr" on
+   the pre. The selectors that begin with :where(.hw-prose) give class-less
+   Markdown output the same look at zero specificity (see prose.css and
+   docs/code-and-prose.md). */
+.hw-code-block { box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; margin: 0; border: 1px solid var(--hw-color-code-border); border-radius: var(--hw-radius-md); background: var(--hw-color-code-surface); color: var(--hw-color-code-text); }
+/* The header row follows the page direction; only the listing is left to right. */
+.hw-code-block-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hw-space-2); padding-block: var(--hw-space-2); padding-inline: var(--hw-space-4) var(--hw-space-2); border-block-end: 1px solid var(--hw-color-code-border); font-family: var(--hw-font-sans); font-size: var(--hw-text-sm); line-height: var(--hw-leading-normal); }
+.hw-code-block-title { min-inline-size: 0; font-weight: var(--hw-weight-medium); overflow-wrap: anywhere; }
+.hw-code-block-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-1); margin-inline-start: auto; }
+.hw-code-block > .hw-code-block-content { border: 0; border-radius: calc(var(--hw-radius-md) - 1px); background: none; }
+.hw-code-block > .hw-code-block-header + .hw-code-block-content { border-start-start-radius: 0; border-start-end-radius: 0; }
+/* Wrapped lines: nothing scrolls, so the author omits tabindex, role and name. */
+.hw-code-block[data-wrap='true'] > .hw-code-block-content { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }

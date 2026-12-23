@@ -1,0 +1,151 @@
+/* Checkbox and Radio, and what they share with Switch and with their groups. */
+:where(.hw-checkbox):focus-visible, :where(.hw-radio):focus-visible, :where(.hw-switch):focus-visible {
+  outline: var(--hw-focus-width) solid var(--hw-color-focus);
+  outline-offset: var(--hw-focus-offset);
+}
+.hw-choice { display: inline-flex; align-items: center; gap: var(--hw-space-3); min-block-size: var(--hw-control-height); color: var(--hw-color-text); font: inherit; cursor: pointer; }
+:where(.hw-checkbox, .hw-radio) { box-sizing: border-box; flex: none; inline-size: 1.25rem; block-size: 1.25rem; margin: 0; accent-color: var(--hw-color-primary); vertical-align: middle; cursor: pointer; }
+:where(.hw-checkbox, .hw-radio, .hw-switch):disabled { cursor: not-allowed; }
+/* NIC global.css 2729–3009. Native form controls retain their semantics.
+   Theme switches preserve the original theme; system colors use native widgets. */
+.hw-choice:has(> :is(.hw-checkbox, .hw-radio)) {
+  gap: var(--hw-dga-on, var(--hw-space-3)) var(--hw-dga-off, 1rem);
+}
+/* The control stands beside the first line of its label, not at the middle of a long one. Its outer height is one
+   line, so a label of one line keeps the height of a field. */
+.hw-choice { box-sizing: border-box; align-items: start; padding-block: calc((var(--hw-control-height) - 1lh) / 2); }
+.hw-choice > :is(.hw-checkbox, .hw-radio, .hw-switch) { font: inherit; margin-block: calc((1lh - var(--_hw-choice-size, 1.25rem)) / 2); }
+.hw-choice > .hw-switch { --_hw-choice-size: var(--hw-switch-height, 1.625rem); }
+/* A theme with the controls of the platform leaves the drawing to it: such a control ignores the edge and the fill. */
+:is(.hw-checkbox, .hw-radio) {
+  appearance: var(--hw-dga-on, auto) var(--hw-dga-off, none);
+  position: relative;
+  display: inline-grid;
+  place-content: center;
+  padding: 0;
+  border: 1px solid var(--hw-color-border-strong);
+  background: var(--hw-color-surface);
+  color: var(--hw-color-on-primary);
+  border-radius: var(--hw-dga-on, 0.25rem) var(--hw-dga-off, 0);
+  --hw-choice-mark: var(--hw-color-primary);
+}
+.hw-radio { border-radius: 50%; }
+label:has(> :is(.hw-checkbox, .hw-radio)) { position: relative; isolation: isolate; }
+:is(.hw-checkbox, .hw-radio)::after {
+  content: var(--hw-dga-on, none) var(--hw-dga-off, '');
+  position: absolute;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  inset-block-start: calc(50% - 1.25rem);
+  inset-inline-start: auto;
+  left: calc(50% - 1.25rem);
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--hw-color-surface-hover);
+  transform: scale(0);
+  transition: transform var(--hw-duration-choice-halo, 300ms) ease-in-out;
+  pointer-events: none;
+}
+:is(.hw-checkbox, .hw-radio):hover:not(:disabled, [readonly], [aria-disabled='true'])::after { transform: scale(1); }
+:is(.hw-checkbox, .hw-radio):hover:not(:disabled, [readonly], [aria-disabled='true']) { background: var(--hw-color-canvas); }
+.hw-checkbox:is(:checked, :indeterminate) { background: var(--hw-color-primary); border-color: var(--hw-color-primary); }
+.hw-checkbox:is(:checked, :indeterminate):hover:not(:disabled, [readonly], [aria-disabled='true']) { background: var(--hw-color-primary); }
+:is(.hw-checkbox, .hw-radio)::before {
+  content: var(--hw-dga-on, none) var(--hw-dga-off, '');
+  visibility: hidden;
+}
+.hw-checkbox::before { inline-size: 0.875rem; block-size: 0.875rem; background: currentColor; mask: url('../assets/icons/tick-02.svg') center / contain no-repeat; }
+.hw-checkbox:indeterminate::before { mask-image: url('../assets/icons/minus-sign.svg'); }
+.hw-radio::before { inline-size: 0.75rem; block-size: 0.75rem; border-radius: 50%; background: var(--hw-choice-mark); }
+.hw-checkbox:is(:checked, :indeterminate)::before, .hw-radio:checked::before { visibility: visible; }
+:is(.hw-checkbox, .hw-radio):active:not(:disabled, [readonly], [aria-disabled='true']) { border-color: var(--hw-color-choice-active); --hw-choice-mark: var(--hw-color-choice-active); }
+.hw-checkbox:active:not(:disabled, [readonly], [aria-disabled='true']) { background: var(--hw-color-surface-hover); }
+.hw-checkbox:is(:checked, :indeterminate):active:not(:disabled, [readonly], [aria-disabled='true']) { background: var(--hw-color-choice-active); }
+/* Unavailable: a neutral mark and a quiet edge, and the label is muted with the control. */
+:is(.hw-checkbox, .hw-radio):disabled {
+  --hw-choice-mark: var(--hw-color-on-disabled);
+  background: var(--hw-color-surface);
+  border-color: var(--hw-color-border);
+  color: var(--hw-color-on-disabled);
+  cursor: not-allowed;
+}
+.hw-choice:has(> :disabled) { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+.hw-choice:has(> :disabled) > .hw-choice-description { color: inherit; }
+/* A theme with the controls of the platform draws two states itself: read-only, which the platform shows as editable,
+   and the error, because Safari paints no line of ours around its own control. */
+:is(.hw-checkbox, .hw-radio):where([readonly], [aria-disabled='true'], [aria-invalid='true'], [aria-invalid='true']:is(.hw-radio-group, .hw-checkbox-group) *):where(:not(:disabled)) { appearance: none; }
+:is(.hw-checkbox, .hw-radio):where([readonly], [aria-disabled='true'], [aria-invalid='true'], [aria-invalid='true']:is(.hw-radio-group, .hw-checkbox-group) *):where(:not(:disabled))::before { content: ''; }
+/* Read-only: the edge and the fill of a read-only field, the mark in the primary colour, and no answer to the pointer. */
+:is(.hw-checkbox, .hw-radio):is([readonly], [aria-disabled='true']):not(:disabled) {
+  --hw-choice-mark: var(--hw-color-primary-text);
+  border-color: var(--hw-color-border-strong);
+  background: var(--hw-color-surface-hover);
+  color: var(--hw-color-primary-text);
+  cursor: default;
+}
+.hw-choice:has(> :is([readonly], [aria-disabled='true']):not(:disabled)) { cursor: default; }
+/* Error: the edge of the control, also while the group as a whole is in error. */
+:is(.hw-checkbox, .hw-radio)[aria-invalid='true']:not(:disabled),
+:is(.hw-radio-group, .hw-checkbox-group)[aria-invalid='true'] :is(.hw-checkbox, .hw-radio):not(:disabled) { border-color: var(--hw-color-danger); }
+:is(.hw-checkbox, .hw-radio):focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
+@media (prefers-reduced-motion: reduce) {
+  :is(.hw-checkbox, .hw-radio)::after { transition: none; }
+}
+@media (forced-colors: active) {
+  :is(.hw-checkbox, .hw-radio) { appearance: auto; forced-color-adjust: auto; }
+  :is(.hw-checkbox, .hw-radio)::before, :is(.hw-checkbox, .hw-radio)::after { content: none; }
+  :is(.hw-checkbox, .hw-radio, .hw-switch):focus-visible { outline: var(--hw-focus-width) solid Highlight; }
+  /* Read-only keeps its own drawing, in the text colour and not in the selection colour of an editable control. */
+  :is(.hw-checkbox, .hw-radio, .hw-switch):is([readonly], [aria-disabled='true']):not(:disabled) { --hw-choice-mark: CanvasText; appearance: none; forced-color-adjust: none; border-color: CanvasText; background: Canvas; color: CanvasText; }
+  :is(.hw-checkbox, .hw-radio):is([readonly], [aria-disabled='true']):not(:disabled)::before { content: ''; }
+  .hw-choice:has(> :disabled) { color: GrayText; }
+}
+/* Radio group. One markup for every adapter; hw-field, hw-label, hw-choice, hw-radio, hw-hint and hw-error keep the
+   rules of the single controls. The list, the description and the resets below also serve the checkbox group.
+   <fieldset class="hw-field hw-radio-group" id="delivery" data-orientation="vertical" aria-describedby="delivery-hint delivery-error" aria-invalid="true">
+     <legend class="hw-label">...<span class="hw-required-marker" aria-hidden="true"> *</span></legend>
+     <div class="hw-choice-list">
+       <label class="hw-choice" for="delivery-0">
+         <input class="hw-radio" type="radio" id="delivery-0" name="delivery" value="post" aria-labelledby="delivery-0-label" aria-describedby="delivery-0-description">
+         <span id="delivery-0-label">...</span><span class="hw-choice-description" id="delivery-0-description">...</span>
+       </label>
+       <label class="hw-choice" for="delivery-1"><input class="hw-radio" type="radio" id="delivery-1" name="delivery" value="branch">...</label>
+     </div>
+     <p class="hw-hint" id="delivery-hint">...</p>
+     <p class="hw-error" id="delivery-error">...</p>
+   </fieldset>
+   An option without a description keeps its label as plain text after the input. Extra class for the legend: hw-sr-only. */
+:is(.hw-radio-group, .hw-checkbox-group) { margin: 0; padding: 0; border: 0; }
+/* A legend is no grid item, so the gap of hw-field does not reach it. */
+:is(.hw-radio-group, .hw-checkbox-group) > .hw-label:not(.hw-sr-only) { padding: 0; margin-block-end: var(--hw-space-2); }
+/* start: the click target of a choice ends with its text, not at the edge of the page. */
+.hw-choice-list { display: grid; justify-items: start; gap: var(--hw-space-2); min-inline-size: 0; }
+[data-orientation='horizontal'] > .hw-choice-list { display: flex; flex-wrap: wrap; align-items: start; gap: var(--hw-space-2) var(--hw-space-6); }
+/* An option stands in the list itself or, as the single control of React and Vue renders it, in a hw-field of its own.
+   The place of the input beside the first line and the states are those of a single choice. */
+.hw-choice-list .hw-choice { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+/* A browser that reports an empty group scrolls to its first option, no further than it must. With this room the legend
+   comes into view too. */
+.hw-choice-list .hw-choice > :is(.hw-radio, .hw-checkbox) { scroll-margin-block-start: calc(var(--hw-control-height) + var(--hw-space-4)); }
+/* The description sits under the label. */
+.hw-choice-list .hw-choice:has(> .hw-choice-description) { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); row-gap: var(--hw-space-1); align-content: center; }
+.hw-choice-description { grid-column: 2; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); line-height: var(--hw-leading-normal); }
+/* The error is also written in hw-error and in aria-invalid. */
+/* Checkbox group. One markup for every adapter. It shares the rules of the radio group.
+   <fieldset class="hw-field hw-checkbox-group" id="channels" data-orientation="vertical" aria-describedby="channels-hint channels-error" aria-invalid="true">
+     <legend class="hw-label">...<span class="hw-required-marker" aria-hidden="true"> *</span></legend>
+     <div class="hw-choice-list">
+       <label class="hw-choice" for="channels-0">
+         <input class="hw-checkbox" type="checkbox" id="channels-0" name="channels" value="mail" aria-labelledby="channels-0-label" aria-describedby="channels-0-description">
+         <span id="channels-0-label">...</span><span class="hw-choice-description" id="channels-0-description">...</span>
+       </label>
+       <label class="hw-choice" for="channels-1"><input class="hw-checkbox" type="checkbox" id="channels-1" name="channels" value="sms">...</label>
+     </div>
+     <p class="hw-hint" id="channels-hint">...</p>
+     <p class="hw-error" id="channels-error">...</p>
+   </fieldset>
+   No checkbox carries required: at least one is asked for, not each. */
+@media (forced-colors: active) {
+  .hw-checkbox[aria-invalid='true'], .hw-radio[aria-invalid='true'], .hw-switch[aria-invalid='true'], .hw-radio-group[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):not(:disabled), .hw-checkbox-group[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):not(:disabled) { outline: 1px dashed CanvasText; outline-offset: var(--hw-focus-offset); }
+  .hw-checkbox[aria-invalid='true']:focus-visible, .hw-radio[aria-invalid='true']:focus-visible, .hw-switch[aria-invalid='true']:focus-visible, .hw-radio-group[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):focus-visible, .hw-checkbox-group[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):focus-visible { outline: var(--hw-focus-width) dashed Highlight; }
+}

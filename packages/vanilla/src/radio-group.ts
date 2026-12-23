@@ -1,5 +1,5 @@
 import { createChoiceGroup } from './choice-group.js';
-import type { ValueController } from './controls.js';
+import type { ValueController } from './value-controller.js';
 
 /** The name is the authored legend, an authored aria-label or aria-labelledby, or `label` (data-hw-label), written as
  * aria-label. data-hw-readonly="true" on the root makes the group read-only. */

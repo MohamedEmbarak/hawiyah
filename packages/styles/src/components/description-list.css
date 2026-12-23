@@ -1,0 +1,10 @@
+.hw-description-list { display: grid; gap: 0; margin: 0; }
+.hw-description-list > div { min-inline-size: 0; padding-block: var(--hw-space-4); border-block-end: 1px solid var(--hw-color-border); }
+.hw-description-list dt { margin: 0 0 var(--hw-space-1); color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
+.hw-description-list dd { margin: 0; overflow-wrap: anywhere; color: var(--hw-color-text); font-weight: var(--hw-weight-medium); }
+.hw-description-list[data-variant='horizontal'] > div { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr); align-items: baseline; gap: var(--hw-space-5); }
+.hw-description-list[data-variant='horizontal'] dt { margin: 0; }
+.hw-description-list[data-variant='compact'] > div { padding-block: var(--hw-space-2); }
+@media (max-width: 39.999rem) {
+  .hw-description-list[data-variant='horizontal'] > div { grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-1); }
+}

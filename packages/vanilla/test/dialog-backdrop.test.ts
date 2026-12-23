@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createDialog } from '../src/dialog.js';
-import { createDrawer } from '../src/disclosures.js';
+import { createDrawer } from '../src/drawer.js';
 
 afterEach(() => { document.body.replaceChildren(); vi.restoreAllMocks(); });
 function dispatch(element: Element, type: string, outside = true) {

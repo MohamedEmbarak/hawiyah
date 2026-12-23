@@ -161,3 +161,5 @@ export function useBrandName(component: string, element: () => Element | null | 
     requireText(component, 'brandLabel', undefined, 'the brand has no text');
   });
 }
+
+export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';

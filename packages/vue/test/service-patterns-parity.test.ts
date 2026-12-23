@@ -2,8 +2,9 @@
 import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vitest';
 import { createApp, defineComponent, h, type App } from 'vue';
 import { resetTextWarnings } from '@hawiyah/core';
-import { ServiceCard, ServiceDetails } from '../src/patterns.js';
-import type { DescriptionItem } from '../src/content.js';
+import { ServiceCard } from '../src/service-card.js';
+import { ServiceDetails } from '../src/service-details.js';
+import type { DescriptionItem } from '../src/description-list.js';
 
 let app: App | undefined;
 let warn: ReturnType<typeof vi.spyOn>;

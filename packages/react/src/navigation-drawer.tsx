@@ -4,8 +4,8 @@ import type { ComponentPropsWithRef, MouseEvent, ReactNode } from 'react';
 import { getNavigationGroupEntries } from '@hawiyah/core';
 import { getNavigationCurrentId, getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen, revealNavigationCurrent } from '@hawiyah/core/internal';
 import type { NavigationItem } from '@hawiyah/core';
-import { Drawer } from './expanded-interactive.js';
-import type { DrawerProps } from './expanded-interactive.js';
+import { Drawer } from './drawer.js';
+import type { DrawerProps } from './drawer.js';
 import { cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 
