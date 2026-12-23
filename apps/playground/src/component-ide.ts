@@ -204,8 +204,8 @@ function previewBootstrap(payload: {
     try { cleanup?.(); } catch { /* The document is being discarded. */ }
   }, { once: true });
   try {
-    const runtime = (window as typeof window & { HawiyahVanilla?: { enhance(root: ParentNode): () => void } }).HawiyahVanilla;
-    if (!payload.native) { if (!runtime?.enhance) throw new Error(payload.unsupported); cleanup = runtime.enhance(root); }
+    const runtime = (window as typeof window & { HawiyahVanilla?: { enhance(root: ParentNode, options: { onError(error: unknown): void }): () => void } }).HawiyahVanilla;
+    if (!payload.native) { if (!runtime?.enhance) throw new Error(payload.unsupported); cleanup = runtime.enhance(root, { onError: error => reportError(format(error)) }); }
     const script = document.createElement('script');
     script.nonce = payload.nonce;
     script.textContent = `${payload.js}\n//# sourceURL=hawiyah-playground.js`;

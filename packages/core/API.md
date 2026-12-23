@@ -142,11 +142,14 @@ The [versioning policy](../../docs/versioning.md) says what may change. The entr
 
 `enhance(root?: ParentNode, options?: EnhanceOptions): () => void` initializes
 descendants (and the root, if it matches) with supported `data-hw` hooks, including
-tabs, dialog, combobox, tooltip and pagination. `options` are `HawiyahSettings`: the
+tabs, dialog, combobox, tooltip and pagination. `options` are `HawiyahSettings`, the
 texts, the language and the calendar that the controllers in the root share (see
-[Application text](#application-text)). A second call with other values updates the
-controllers in place. [The expansion contract](../vanilla/EXPANSION-API.md) lists
-the additional control, calendar, disclosure and content hooks. Repeated
+[Application text](#application-text)), and `onError` and `observe`. A second call with
+other values updates the controllers in place. An element whose markup has a mistake stays
+as it was written and all others start; [the package README](../vanilla/README.md#start)
+describes `onError`, `observe` and `getController`.
+[The expansion contract](../vanilla/EXPANSION-API.md) lists the additional control,
+calendar, disclosure and content hooks. Repeated
 enhancement shares existing controllers; each cleanup releases its registration.
 Only the last release destroys the controller. Direct controllers must be
 destroyed by their owner; all `destroy()` methods are idempotent. Cleanup restores
@@ -613,7 +616,8 @@ import from it. The comment of each function in `src/` is its reference.
   `getFirstInvalidControl`, `observeFormSubmit`, `observeRequiredMessage` (the words of
   the application for a missing answer) and `groupClasses` (elements that stand for
   several controls). `observeReadonlySelect` keeps the value of a read-only select.
-- Focus and lifecycle: `createCleanup`, `isDisabled`, `restoreFocus`,
+- Focus and lifecycle: `createCleanup`, `undoOnError` (runs a factory and destroys the
+  scopes it has opened when it throws), `isDisabled`, `restoreFocus`,
   `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
   `getErrorTarget`, `focusErrorSummary` and the focus helpers of SummaryList and FilterPanel
   (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it).

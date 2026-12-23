@@ -1,14 +1,32 @@
 # @hawiyah/vanilla
 
-Progressive enhancement for semantic HTML. Import styles separately:
+Progressive enhancement for semantic HTML. Import styles separately.
+
+## Start
 
 ```js
 import '@hawiyah/styles/styles.css';
 import { enhance } from '@hawiyah/vanilla';
 
-const destroy = enhance(document.querySelector('#application'));
+const release = enhance(document.querySelector('#application'));
 // Before the application subtree is removed:
-destroy();
+release();
+```
+
+`enhance(root?, options?)` starts the controller of every element with a `data-hw`
+hook in the root, which is the document when it is left out.
+
+| Option | Use |
+| --- | --- |
+| `onError(error, { element, name })` | Called for an element whose controller cannot start, for example because a required part is missing. The element stays as it was written and all others start. Without the option the error goes to the console. A callback that throws ends the start: everything is released and `enhance` throws that error, which suits a test. |
+| `observe: true` | Also starts the hooks in content that a script adds to the root later, and releases those in content that it removes. This is for pages that load parts by script, such as htmx, Turbo or a content system. An element that only moves keeps its controller. A change of the parts inside a running component is not a start: replace the element with its hook. Never use it on a tree of React, Vue or Angular. |
+
+`getController(element, name)` returns the controller that `enhance` started on the
+element, with its type, or `undefined`. `enhance` ends it, so do not call its
+`destroy()`:
+
+```js
+getController(document.querySelector('#request'), 'tabs')?.select('documents');
 ```
 
 A second argument gives the texts, the language and the calendar that the controllers
@@ -22,12 +40,53 @@ listeners, and closes dialogs that this controller opened. Call direct controlle
 DOM structure/options are fixed per controller; destroy before replacing them.
 Disabled option attributes may change while a controller is active.
 
+## Without a build step
+
+A page that loads its files itself uses one classic script and one stylesheet:
+
+```html
+<link rel="stylesheet" href="/vendor/hawiyah/styles.min.css">
+<script src="/vendor/hawiyah/hawiyah.min.js" data-hw-auto defer></script>
+```
+
+The script is `@hawiyah/vanilla/browser/hawiyah.min.js` and the stylesheet
+`@hawiyah/styles/styles.min.css`, which needs the `assets` directory beside it. Each
+release on GitHub also has `hawiyah-<version>.zip` with both, the icons, the fonts, the
+licences and an example page. Serve the files from your own site: a public content
+network would learn who visits the page.
+
+With `data-hw-auto` the script starts every hook of the page, and of the content that is
+added later, as `enhance(document, { observe: true })` does. Without the attribute
+nothing happens until the page calls `Hawiyah.enhance()`. The global `Hawiyah` holds
+everything that this package exports, the public functions of `@hawiyah/core`, such as
+`Hawiyah.formatDate`, and `Hawiyah.version`. A page that has the file twice starts once.
+Warnings about missing text go to the console; `globalThis.__HAWIYAH_DEV__ = false`,
+set before the script, turns them off.
+
+## Notifications
+
 Every notification has one name in three places: the option `on<Name>`, the
 bubbling `hw:change` event whose `detail` key is `<name>` (a state without
 "Change"), and for a state the controller member. `onExpandedChange` is
 `detail.expanded` and `controller.expanded`; `onAction` is `detail.action`;
 `onDismiss` is `detail.dismiss`. Every controller `create<Name>` returns
 `<Name>Controller` and takes `<Name>Options`, both exported.
+
+The import of the package is enough to type the event, on an element and on the
+document. `event.target` is the root of the component that reports:
+
+```ts
+document.addEventListener('hw:change', event => {
+  const component = event.target as HTMLElement;
+  if (component.dataset.hw === 'pagination' && event.detail.page) showPage(event.detail.page);
+});
+```
+
+`event.detail` has each key of each controller, all optional. The detail of one
+controller is `<Name>ChangeDetail`, and `HwChangeEvent<TabsChangeDetail>` the event
+with it.
+
+## Scope
 
 The [expansion markup contract](./EXPANSION-API.md) covers password visibility,
 range and PIN inputs, tag editing, checkbox MultiSelect, file dropzone, calendar

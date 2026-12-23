@@ -46,7 +46,7 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   const report = () => {
     const next = read(); settle();
     if (sameValue(next, values)) return;
-    values = next; emit(root, { value: type === 'radio' ? values[0] ?? '' : [...values] }); onChange([...values]);
+    values = next; emit<'RadioGroup' | 'CheckboxGroup'>(root, type === 'radio' ? { value: values[0] ?? '' } : { value: [...values] }); onChange([...values]);
   };
   const availability = () => {
     for (const [input, original] of authored) {

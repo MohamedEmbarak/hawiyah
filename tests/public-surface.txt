@@ -26,6 +26,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
   ./reset.css
   ./riyal.css
   ./styles.css
+  ./styles.min.css
 
 @hawiyah/core
   .
@@ -133,6 +134,8 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     createTooltip
     createTreeView
     enhance
+    getController
+  ./browser/hawiyah.min.js
   ./package.json
 
 @hawiyah/react

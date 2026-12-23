@@ -206,13 +206,6 @@ describe('enhancement ownership', () => {
     third();
     expect(root.outerHTML).toBe(before);
   });
-
-  it('rolls back previously enhanced roots when later markup is invalid', () => {
-    const root = mount(`<main>${comboMarkup}<div data-hw="tabs"></div></main>`);
-    const before = root.outerHTML;
-    expect(() => enhance(root)).toThrow();
-    expect(root.outerHTML).toBe(before);
-  });
 });
 
 describe('native dialog lifecycle', () => {

@@ -124,7 +124,7 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
     const focus = !!container?.contains(root.ownerDocument.activeElement);
     page = nextPage; close(); render();
     if (focus) container?.querySelector<HTMLElement>(`[data-hw-page="${page}"]`)?.focus();
-    emit(root, {page}); options.onPageChange?.(page);
+    emit<'Pagination'>(root, {page}); options.onPageChange?.(page);
   };
   const jump = (target: Element) => {
     const input = target.closest('.hw-pagination-jump')?.querySelector<HTMLInputElement>('[data-hw-jump-input]');

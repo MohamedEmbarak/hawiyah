@@ -28,10 +28,7 @@ export function createSkipLink(link: HTMLAnchorElement): SkipLinkController {
       write(() => { const label = text(link, 'skipLabel'); if (label !== undefined) link.textContent = label; else if (link.ownerDocument.defaultView) requireText('SkipLink', 'skipLabel', label); });
     }
   }
-  const held = entry;
-  let destroyed = false;
-  return {
-    activate: () => !destroyed && held.binding.activate(),
-    destroy() { if (destroyed) return; destroyed = true; if (--held.references === 0) { bindings.delete(link); held.binding.destroy(); held.scope.destroy(); } },
-  };
+  const held = entry, scope = createCleanup();
+  scope.add(() => { if (--held.references === 0) { bindings.delete(link); held.binding.destroy(); held.scope.destroy(); } });
+  return { activate: () => !scope.destroyed && held.binding.activate(), destroy: () => scope.destroy() };
 }

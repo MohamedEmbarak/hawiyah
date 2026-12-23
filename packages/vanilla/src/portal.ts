@@ -51,7 +51,7 @@ export function createPortalHeader(root: HTMLElement, options: PortalHeaderOptio
   const change = (next: boolean, restore = false) => {
     if (scope.destroyed || open === next) return;
     open = next; render(); if (restore) trigger.focus();
-    emit(root, { open }); options.onOpenChange?.(open);
+    emit<'PortalHeader'>(root, { open }); options.onOpenChange?.(open);
   };
   const close = (restore = false) => {
     if (scope.destroyed) return;

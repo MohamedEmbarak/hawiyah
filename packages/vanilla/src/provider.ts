@@ -4,10 +4,6 @@ import type { HawiyahSettings } from '@hawiyah/core';
 import { inheritSettings } from '@hawiyah/core/internal';
 import type { CleanupScope } from '@hawiyah/core/internal';
 
-/** What `enhance` gives to every controller in its root. A value it does not get stays that of the `enhance` around it.
- * A later `enhance` on the same root with other values updates the controllers in place, so that a dialog stays open. */
-export interface EnhanceOptions extends HawiyahSettings {}
-
 /** The settings of each root, the latest first. */
 const given = new WeakMap<Node, readonly HawiyahSettings[]>();
 /** The controllers on each root: the key of the component in `texts.components`, and what writes its texts again. */
@@ -42,7 +38,7 @@ export function bindSettings(scope: CleanupScope, root: Element, component: stri
 }
 
 /** Holds the options of an `enhance` for its root and updates the controllers that are already there. Returns what takes them back. */
-export function provideSettings(target: ParentNode, { texts, locale, calendar }: EnhanceOptions): () => void {
+export function provideSettings(target: ParentNode, { texts, locale, calendar }: HawiyahSettings): () => void {
   if (texts === undefined && locale === undefined && calendar === undefined) return () => {};
   const own: HawiyahSettings = { texts, locale, calendar };
   // The elements of a fragment leave it for the page, so they hold the settings themselves.

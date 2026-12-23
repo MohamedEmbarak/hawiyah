@@ -17,11 +17,11 @@ export function createPopover(root: HTMLElement, options: PopoverOptions = {}): 
   if (!panel.hasAttribute('role')) panel.setAttribute('role', 'region');
   let open = !panel.hidden; let release: (() => void) | undefined; scope.add(() => release?.());
   const render = () => { panel.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); release?.(); release = open ? keepPanelInView(panel) : undefined; };
-  const close = (restore = false) => { if (scope.destroyed || !open) return; open = false; render(); if (restore) restoreFocus(trigger); emit(root, { open }); options.onOpenChange?.(open); };
+  const close = (restore = false) => { if (scope.destroyed || !open) return; open = false; render(); if (restore) restoreFocus(trigger); emit<'Popover'>(root, { open }); options.onOpenChange?.(open); };
   const show = () => {
     if (scope.destroyed || open || isDisabled(trigger)) return; open = true; render();
     if (options.focusOnOpen) { const focus = panel.querySelector<HTMLElement>('input:not(:disabled), button:not(:disabled), a[href], select:not(:disabled), textarea:not(:disabled), [tabindex="0"]'); if (focus) focus.focus(); else { panel.tabIndex = -1; panel.focus(); } }
-    emit(root, { open }); options.onOpenChange?.(open);
+    emit<'Popover'>(root, { open }); options.onOpenChange?.(open);
   };
   scope.listen(trigger, 'click', event => { if (isDisabled(trigger)) return; event.preventDefault(); focusClickedTrigger(trigger); if (open) close(); else show(); });
   scope.listen(root, 'click', event => { if (eventElement(event)?.closest('[data-hw-close]')) { event.preventDefault(); close(true); } });

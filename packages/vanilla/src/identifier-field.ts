@@ -68,7 +68,7 @@ export function createIdentifierField(root: HTMLElement, options: IdentifierFiel
       const form = input.getAttribute('form'); if (form) canonical.setAttribute('form', form); else canonical.removeAttribute('form');
     }
   };
-  const notify = () => { if (notified === current) return; notified = current; emit(root, { value: current }); options.onValueChange?.(current); };
+  const notify = () => { if (notified === current) return; notified = current; emit<'IdentifierField'>(root, { value: current }); options.onValueChange?.(current); };
   const type = () => {
     if (!composing) rewriteInputText(input, normalize);
     // A browser fills the field without focus: then the value is shown in groups at once.
