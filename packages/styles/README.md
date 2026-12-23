@@ -189,6 +189,9 @@ component writes; one marked "your own" is written by the application alone.
 | Tree view | `hw-tree-view`; `hw-tree-item` with `aria-expanded="true\|false"`, `aria-selected="true\|false"`, `aria-disabled="true"`; `hw-tree-toggle`. An item carries `aria-level`; the tree is one flat list, and an item never contains its children. |
 <!-- /parts: components -->
 
+`hw-sr-only` hides a text from the eye and leaves it to screen readers, on any element. It
+needs no component: `<span class="hw-sr-only">Loading requests</span>`.
+
 ### Classes for HTML
 
 No component renders these. They are for HTML that an application writes itself, in every
