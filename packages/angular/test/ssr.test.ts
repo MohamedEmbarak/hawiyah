@@ -141,7 +141,7 @@ describe('Angular server rendering', () => {
     // The only reports are the three development warnings: nothing throws and core is never called without a locale.
     expect(errors.map(error => error.split('. ')[0]).sort()).toEqual(['console.warn: Hawiyah: hw-calendar requires "locale"', 'console.warn: Hawiyah: hw-data-table requires "locale"', 'console.warn: Hawiyah: hw-date-picker requires "locale"']);
     expect(html).not.toMatch(/hw-calendar-months|hw-calendar-grid|<th scope="col">/); expect(html.match(/<section [^>]*class="hw-calendar"/g)).toHaveLength(2);
-    expect(html).toMatch(/<input type="hidden"[^>]*name="day"[^>]*value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"[^>]*name="date"[^>]*value="2024-03-11"/);
+    expect(html).toMatch(/<input type="hidden"(?=[^>]* name="day")[^>]* value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"(?=[^>]* name="date")[^>]* value="2024-03-11"/);
     expect(html).toMatch(/<output[^>]*hidden=""[^>]*><\/output>/); expect(html).toMatch(/<input[^>]*type="text"[^>]*value="2024-03-11"/);
     expect([...html.replace(/<!--.*?-->/g, '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(match => match[1])).toEqual(['b', 'c', 'a']); expect(html).toMatch(/<th[^>]*aria-sort="ascending"/);
     // With a locale the same page renders the grids, the formatted date and the sorted rows, and reports nothing.
@@ -356,7 +356,7 @@ describe('Angular server rendering', () => {
     expect(hostsOf(html, 'hw-content-navigation')[0]!.content).toMatch(/<nav[^>]*aria-labelledby="root-heading"/); expect(hostsOf(html, 'hw-content-navigation')[0]!.content).not.toMatch(/<h2/);
     expect(canonical(html)).toMatch(/<hw-side-navigation aria-label="Documentation" class="hw-side-navigation hw-navigation-drawer-nav"[^>]*role="navigation"/); expect(canonical(html)).toMatch(/<nav aria-labelledby="root-heading" class="hw-side-navigation hw-navigation-drawer-nav"/);
     const carousel = hostsOf(html, 'hw-carousel')[0]!.content;
-    expect(carousel).toMatch(/<section[^>]*aria-describedby="root-note"[^>]*aria-label="Highlights"[^>]*class="hw-carousel"/); expect(carousel).toMatch(/<button aria-disabled="true" aria-label="Next slide" class="hw-button hw-carousel-arrow" data-hw-next="" type="button">/); expect(carousel).not.toMatch(/<button[^>]*data-hw-previous=""[^>]*(aria-disabled|disabled)/);
+    expect(carousel).toMatch(/<section[^>]*aria-describedby="root-note"[^>]*aria-label="Highlights"[^>]*class="hw-carousel"/); expect(carousel).toMatch(/<button aria-disabled="true" aria-label="Next slide" class="hw-button hw-carousel-arrow" data-hw-next="" data-size="md" data-variant="secondary" type="button">/); expect(carousel).not.toMatch(/<button[^>]*data-hw-previous=""[^>]*(aria-disabled|disabled)/);
   });
 
   it('[SSR-01][service-patterns-2][service-patterns-7] renders the service card and details anatomy with empty regions that hold nothing', async () => {

@@ -1,0 +1,12 @@
+{
+  "name": "Range calendar",
+  "note": "It has every part of the calendar. The cell of a day in the range carries `data-range=\"start|middle|end|single\"`, and `data-preview=\"start|middle|end\"` while the last day is asked for.",
+  "parts": [
+    {
+      "class": "hw-range-calendar",
+      "element": "section, div",
+      "description": "A calendar for the first and the last day of a range; it carries `hw-calendar` too.",
+      "since": "1.0.0"
+    }
+  ]
+}

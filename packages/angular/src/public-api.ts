@@ -6,16 +6,15 @@ export type { IconName } from '@hawiyah/core';
 export type { HawiyahCommonTexts, HawiyahSettings, HawiyahTexts } from '@hawiyah/core';
 export { HwIdSource } from './ids';
 
-export { HW_FIELD } from './value-control';
+export { HW_FIELD, HwFieldComponent } from './field';
 export { HwCheckboxComponent } from './checkbox';
 export { HwComboboxComponent } from './combobox';
-export { HwFieldComponent } from './field';
 export { HwFileUploadComponent } from './file-upload';
 export { HwSelectComponent } from './select';
 export { HwSwitchComponent } from './switch';
 export { HwTextareaComponent } from './textarea';
 export { HwTextFieldComponent } from './text-field';
-export type { HwFieldContext } from './value-control';
+export type { HwFieldContext } from './field';
 export { HwCalendarComponent } from './calendar';
 export { HwRangeCalendarComponent } from './range-calendar';
 export type { CalendarDayState, DateRange } from '@hawiyah/core';

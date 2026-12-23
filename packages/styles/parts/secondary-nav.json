@@ -1,0 +1,14 @@
+{
+  "name": "Secondary navigation",
+  "parts": [
+    {
+      "class": "hw-secondary-nav",
+      "element": "nav",
+      "description": "The links of a section under the header.",
+      "attributes": {
+        "data-variant": ["default", "mobile"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

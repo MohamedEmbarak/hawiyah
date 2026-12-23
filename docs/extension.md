@@ -50,6 +50,23 @@ The initial button variants are `primary`, `secondary`, `ghost`, and `danger`; s
 
 Native `disabled`, validation semantics, and supported ARIA/state attributes describe behavior. Do not replace them with a cosmetic class. If an icon-only button is appropriate, provide an accessible name.
 
+## Select a part of a component
+
+`@hawiyah/styles/parts.json` and the tables of the [styles README](../packages/styles/README.md#stable-class-and-state-api) list the classes of the parts, their state attributes and the custom properties. An application may select what is listed, for a width, a position or a print rule:
+
+```css
+.request-page .hw-content-nav { inline-size: 16rem; }
+@media print { .request-page .hw-pagination { display: none; } }
+```
+
+Colors, corners and sizes stay with the tokens, so that a part fits its neighbours in every theme, mode and density. A class, an attribute or a property that is not listed is private and can change in any release. A test of the application can compare its own selectors with the file:
+
+```ts
+import parts from '@hawiyah/styles/parts.json' with { type: 'json' };
+
+const known = new Set(Object.values(parts).flatMap(component => component.parts.map(part => part.class)));
+```
+
 ## Compose a product block
 
 The application owns this service-card composition:
@@ -82,7 +99,7 @@ This creates `blocks/request-summary/index.html`, `styles.css`, and `README.md`,
 1. Define the user task, semantic HTML, public states, and keyboard/focus behavior. Check whether composition already solves it.
 2. Add a catalog entry with a truthful status and a short contract. Identify the shared CSS and any reusable core behavior.
 3. Implement the vanilla reference with explicit lifecycle cleanup where JavaScript is necessary.
-4. Add native framework adapters using the shared behavior and styles. Preserve the framework's rendering, state, and form conventions.
+4. Add native framework adapters using the shared behavior and styles. Preserve the framework's rendering, state, and form conventions. Enter the parts in `packages/styles/parts/<id>.json` and show them in `tests/parts/<id>.ts`; the four adapters are compared with the list.
 5. Supply examples for default, disabled, error, loading, empty, and direction-sensitive states where applicable.
 6. Test meaningful behavior, package imports, and the task in a real browser. Add manual accessibility evidence where automation is insufficient.
 7. Update documentation, coverage, and compatibility notes. Mark a component verified only for the tested scope.
@@ -93,7 +110,7 @@ Keep visible labels connected to controls, help and error text discoverable, foc
 
 ## Keep changes compatible
 
-Prefer an additive variant or a new block when existing behavior can remain intact. A renamed export, removed prop, changed event meaning, changed required markup, or altered documented token is a public API change. Record the effect on all adapters and provide a migration path before releasing it. Do not promise that arbitrary private selector overrides will survive an internal rewrite.
+Prefer an additive variant or a new block when existing behavior can remain intact. A renamed export, removed prop, changed event meaning, changed required markup, or altered documented token is a public API change. Record the effect on all adapters and provide a migration path before releasing it. Classes that the parts files list stay until the next major version; do not promise that a private selector will survive an internal rewrite.
 
 Switching the default appearance from the earlier Hawiyah palette to the mapped DGA foundation is a visual migration even when component exports remain unchanged. Explicitly select the intended theme in existing applications, review source-derived spacing and typography changes, and repeat relevant contrast, reflow, focus and state checks. Keep behavior and calendar-value contracts independent from the appearance change.
 

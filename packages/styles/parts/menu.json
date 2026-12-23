@@ -1,0 +1,32 @@
+{
+  "name": "Menu",
+  "parts": [
+    {
+      "class": "hw-menu",
+      "element": "div",
+      "description": "The button and its menu.",
+      "attributes": {
+        "data-align": ["start", "end"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-menu-content",
+      "element": "div",
+      "description": "The menu.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-menu-item",
+      "element": "button, a",
+      "description": "One action.",
+      "attributes": {
+        "aria-disabled": ["true"]
+      },
+      "authored": {
+        "data-tone": ["danger"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

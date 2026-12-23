@@ -89,6 +89,8 @@ function follow(element: HTMLElement, failing = 0) {
   const read = (target: object, [name]: unknown[]) => { if (name !== 'data-hw-filled' && element.contains(target as Node) && ++count === failing) throw new Error('This read fails.'); };
   for (const name of ['getAttribute', 'hasAttribute', 'querySelector', 'querySelectorAll', 'closest', 'matches'] as const) watch(Element.prototype, name, read);
   watch(Document.prototype, 'querySelectorAll', read);
+  // The style of an element is no markup, and jsdom hides an error in the selectors that it compares for it.
+  watch(window, 'getComputedStyle', () => {});
   const key = ([type, , options]: unknown[]) => `${String(type)} ${typeof options === 'object' ? !!(options as { capture?: boolean }).capture : !!options}`;
   watch(EventTarget.prototype, 'addEventListener', (target, values) => { open.set(target, [...open.get(target) ?? [], key(values)]); });
   watch(EventTarget.prototype, 'removeEventListener', (target, values) => {

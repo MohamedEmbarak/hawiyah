@@ -66,7 +66,7 @@ export function calendarCase(tag: 'calendar' | 'range-calendar', setups: (t: Fix
       const record = recorder(root);
       return mountReact(root, h('form', { className: 'hw-stack' }, setups(context.t).map((setup) => {
         const { value, ...props } = options(setup, context);
-        return h(react[component] as ComponentType<Record<string, unknown>>, {
+        return h(react[component] as unknown as ComponentType<Record<string, unknown>>, {
           ...props, key: setup.id, id: `react-${setup.id}`, defaultValue: value, onValueChange: (next: unknown) => record(setup.id, 'value', next), onMonthChange: (next: unknown) => record(setup.id, 'month', next),
           ...(setup.content && { renderDay: otherDay(setup, context), footer: legend(setup, context) }),
         });

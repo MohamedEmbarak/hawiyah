@@ -1,0 +1,136 @@
+{
+  "name": "Calendar",
+  "note": "The cell of a day carries `aria-selected`. The application may put its own content into `hw-calendar-day-content` and `hw-calendar-footer`.",
+  "parts": [
+    {
+      "class": "hw-calendar",
+      "element": "section, div",
+      "description": "The calendar.",
+      "attributes": {
+        "data-calendar": ["gregory", "islamic-umalqura"],
+        "data-months": ["1", "2"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-months",
+      "element": "div",
+      "description": "The months, which answer to the keys of the calendar.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-calendar-month",
+      "element": "div",
+      "description": "One month.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-calendar-header",
+      "element": "header",
+      "description": "The row above the days.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-prev",
+      "element": "button",
+      "description": "The button to the month before; `aria-disabled` when there is none.",
+      "attributes": {
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-heading",
+      "element": "div",
+      "description": "The name of the month, or the two choices in its place.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-month-select",
+      "element": "select",
+      "description": "The choice of the month.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-calendar-year-select",
+      "element": "select",
+      "description": "The choice of the year.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-calendar-info",
+      "element": "span, hw-tooltip",
+      "description": "The information about the supported dates of the Hijri calendar.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-info-icon",
+      "element": "span",
+      "description": "The mark that shows it.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-next",
+      "element": "button",
+      "description": "The button to the month after; `aria-disabled` when there is none.",
+      "attributes": {
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-grid",
+      "element": "table",
+      "description": "The days of the month; `aria-busy` while the application looks up which are free.",
+      "attributes": {
+        "aria-busy": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-day",
+      "element": "button",
+      "description": "One day. Today carries `aria-current=\"date\"`, a day that cannot be chosen `aria-disabled`, one outside the limits `disabled`, and one of another month `data-outside`.",
+      "attributes": {
+        "data-date": [],
+        "data-outside": ["true"],
+        "data-content": ["true"],
+        "aria-current": ["date"],
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-day-number",
+      "element": "span",
+      "description": "The number of a day that has content of the application.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-calendar-day-content",
+      "element": "span",
+      "description": "That content, below the number.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-calendar-message",
+      "element": "p",
+      "description": "What the calendar says, such as the reason why a day cannot be chosen; empty from the first render on.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-calendar-footer",
+      "element": "div",
+      "description": "Content of the application below the days, such as a legend.",
+      "since": "1.0.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-calendar-day-radius",
+      "default": "var(--hw-radius-full)",
+      "description": "The shape behind a day, set on `hw-calendar`: a circle, or a square with `var(--hw-radius-sm)`.",
+      "since": "1.0.0"
+    }
+  ]
+}

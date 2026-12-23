@@ -1,0 +1,57 @@
+{
+  "name": "File upload list",
+  "parts": [
+    {
+      "class": "hw-file-upload-list",
+      "element": "div",
+      "description": "The files and their live message.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-upload-list",
+      "element": "ul",
+      "description": "The list of files.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-upload-item",
+      "element": "li",
+      "description": "One file.",
+      "attributes": {
+        "data-status": ["selected", "uploading", "complete", "error"],
+        "data-message": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-upload-name",
+      "element": "span, a",
+      "description": "The name of the file.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-file-size",
+      "element": "span",
+      "description": "Its size.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-upload-status",
+      "element": "span",
+      "description": "Its state in words.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-upload-retry",
+      "element": "button",
+      "description": "The button that tries again.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-upload-remove",
+      "element": "button",
+      "description": "The button that takes the file out.",
+      "since": "1.0.0"
+    }
+  ]
+}

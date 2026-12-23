@@ -1,6 +1,6 @@
 import { getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate, observeFormReset } from '@hawiyah/core';
 import type { CalendarDayState, CalendarSystem, HeadingLevel, WeekdayFormat } from '@hawiyah/core';
-import { createCleanup, fillText, getCalendarDayName, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, isDirectionalIcon, normalizeHeadingLevel, observeDisplayedMonths } from '@hawiyah/core/internal';
+import { createCleanup, fillText, getCalendarDayName, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, isDirectionalIcon, normalizeHeadingLevel, observeDisplayedMonths, splitDateMessage } from '@hawiyah/core/internal';
 import type { CalendarCell, CalendarView, CleanupScope, DateRangeChoice, DateRangeRules } from '@hawiyah/core/internal';
 import { createTooltip } from './tooltip.js';
 import { calendarSystem, emit, ensureId, eventElement, focusOn, named, nameRoot, nativeChange, ownText, readOnly, remember, requireText, templated, text, writeOptional, writeText } from './dom.js';
@@ -10,10 +10,10 @@ import type { FocusableController } from './value-controller.js';
 // Isolate displayed ISO dates from surrounding RTL prose without changing values.
 export function appendDateMessage(node: HTMLElement, message: string) {
   node.replaceChildren();
-  for (const part of message.split(/([0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2})/u)) {
-    if (/^[0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2}$/u.test(part)) {
-      const date = node.ownerDocument.createElement('bdi'); date.dir = 'ltr'; date.textContent = part; node.append(date);
-    } else node.append(node.ownerDocument.createTextNode(part));
+  for (const part of splitDateMessage(message)) {
+    if (part.date) {
+      const date = node.ownerDocument.createElement('bdi'); date.dir = 'ltr'; date.textContent = part.text; node.append(date);
+    } else node.append(node.ownerDocument.createTextNode(part.text));
   }
 }
 
@@ -203,7 +203,7 @@ export function drawCalendar(scope: CleanupScope, root: HTMLElement, options: Ca
     };
     const previous = monthButton('previous'), next = monthButton('next'), selects = { month: chooser('month'), year: chooser('year') };
     const header = columns[0]!.root.firstElementChild!; header.prepend(previous); header.append(next);
-    const info = create('span', 'hw-calendar-info'), infoButton = create('span', 'hw-calendar-info-icon hw-tooltip-trigger', info), infoPanel = create('span', 'hw-tooltip', info);
+    const info = create('span', 'hw-calendar-info hw-tooltip-anchor'), infoButton = create('span', 'hw-calendar-info-icon hw-tooltip-trigger', info), infoPanel = create('span', 'hw-tooltip', info);
     infoButton.tabIndex = 0; infoButton.dataset.hwTooltipTrigger = ''; infoButton.setAttribute('role', 'img'); icon('information-circle', undefined, infoButton); infoPanel.setAttribute('role', 'tooltip');
     const message = create('p', 'hw-calendar-message'); message.setAttribute('role', 'status');
     root.prepend(months, message); root.append(...fields.map(({ field }) => field));

@@ -1,0 +1,16 @@
+{
+  "name": "Link",
+  "parts": [
+    {
+      "class": "hw-link",
+      "element": "a",
+      "description": "A link in a text, or a link that stands alone.",
+      "attributes": {
+        "data-variant": ["default", "neutral", "standalone"],
+        "aria-current": ["page"],
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

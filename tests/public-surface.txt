@@ -22,6 +22,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
   ./fonts.css
   ./icons.css
   ./layout.css
+  ./parts.json
   ./prose.css
   ./reset.css
   ./riyal.css

@@ -62,6 +62,12 @@
 .hw-calendar-day:focus-visible::before { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
 /* The states follow in the order in which they win. */
 .hw-calendar-day:where([data-outside]) { color: var(--_hw-calendar-outside); }
+:where([data-range='middle']) > .hw-calendar-day:where([data-outside]) { color: var(--hw-dga-on, var(--hw-color-text-muted)) var(--hw-dga-off, var(--_hw-calendar-outside)); }
+/* On the fill of the pointer its number is as dark as the others. */
+.hw-calendar-day:where([data-outside]:active:not([aria-readonly='true'] *)) { color: var(--hw-color-text); }
+@media (hover: hover) {
+  .hw-calendar-day:where([data-outside]:hover:not([aria-readonly='true'] *)) { color: var(--hw-color-text); }
+}
 .hw-calendar-day:where([aria-current='date']) { font-weight: var(--hw-weight-semibold); }
 .hw-calendar-day:where([aria-current='date'])::before { border: 1px solid var(--hw-color-primary-text); }
 :where([data-range='middle']) > .hw-calendar-day { --_hw-day-hover: var(--hw-color-primary-subtle-hover); }
@@ -87,7 +93,6 @@
 [data-preview] > .hw-calendar-day::after { border-style: dashed; background: none; }
 :is([data-range='start'], [data-preview='start'], td:first-child) > .hw-calendar-day::after { inset-inline-start: max(0px, (100% - 2.5rem) / 2); border-inline-start-width: 1px; border-start-start-radius: var(--hw-calendar-day-radius, var(--hw-radius-full)); border-end-start-radius: var(--hw-calendar-day-radius, var(--hw-radius-full)); }
 :is([data-range='end'], [data-preview='end'], td:last-child) > .hw-calendar-day::after { inset-inline-end: max(0px, (100% - 2.5rem) / 2); border-inline-end-width: 1px; border-start-end-radius: var(--hw-calendar-day-radius, var(--hw-radius-full)); border-end-end-radius: var(--hw-calendar-day-radius, var(--hw-radius-full)); }
-[data-range] > .hw-calendar-day:where([data-outside]) { color: var(--hw-dga-on, var(--hw-color-text-muted)) var(--hw-dga-off, var(--_hw-calendar-outside)); }
 [data-range] > .hw-calendar-day:disabled::after { border-color: var(--hw-color-border); background: var(--hw-color-surface-hover); }
 
 /* With content of the application the number and its circle stand at the top, and the row grows by one line. */

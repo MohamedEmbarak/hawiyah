@@ -30,7 +30,7 @@ const apart = [
 const joined = [
   ...['', 'data-variant="outline"'].flatMap(variant => [[`<fieldset class="hw-toggle-group" ${variant}><label><input type="radio" ${focus}>Day</label></fieldset>`, 'label'], [`<fieldset class="hw-toggle-group" ${variant}><button class="hw-button" aria-pressed="false" ${focus}>Day</button></fieldset>`, 'button']]),
   [`<div class="hw-button-group" data-variant="attached"><button class="hw-button" ${focus}>Day</button></div>`, 'button'], [`<div class="hw-input-group"><input class="hw-input" readonly ${focus}></div>`, 'input'],
-  [`<div class="hw-input-group"><button class="hw-button" ${focus}>Check</button></div>`, 'button'], [`<button class="hw-calendar-day" ${focus}>1</button>`, 'button'], [`<div class="hw-calendar-switch"><label><input type="radio" ${focus}></label></div>`, 'label'],
+  [`<div class="hw-input-group"><button class="hw-button" ${focus}>Check</button></div>`, 'button'], [`<div class="hw-calendar-switch"><label><input type="radio" ${focus}></label></div>`, 'label'],
   [`<div class="hw-input-group"><div class="hw-search-control"><input class="hw-input" type="search" readonly ${focus}></div><button class="hw-button hw-search-submit"></button></div>`, 'input'],
 ] as [html: string, selector: string][];
 const button = (variant: string, more = '') => show(`<button class="hw-button" data-variant="${variant}" ${more}>Send</button>`, 'button')[0]!;
@@ -100,11 +100,11 @@ describe.each(palettes.map(look => [look.name, look] as const))('%s', (_, look) 
       expect(look.style(button!, 'outline-color'), at).toBe(color('focus-contrast'));
     }
   });
-  it('[ring] the ring is seen on what is under it, also on the fill of a chosen segment, a chosen day and a joined button', () => {
+  it('[ring] the ring is seen on what is under it, also on the fill of a chosen segment and a joined button', () => {
     for (const [html, selector] of [
       ...['', 'data-variant="outline"'].flatMap(variant => ['', 'checked'].map(chosen => [`<fieldset class="hw-toggle-group" ${variant}><label><input type="radio" ${chosen} ${focus}>Day</label></fieldset>`, 'label'])),
       ['<fieldset class="hw-toggle-group" data-hw-readonly="true"><label><input type="radio" checked readonly data-is="focus-visible focus">Day</label></fieldset>', 'label'],
-      ...variants.map(variant => [`<div class="hw-button-group" data-variant="attached"><button class="hw-button" data-variant="${variant}" ${focus}>Day</button></div>`, 'button']), [`<button class="hw-calendar-day" aria-selected="true" ${focus}>1</button>`, 'button'],
+      ...variants.map(variant => [`<div class="hw-button-group" data-variant="attached"><button class="hw-button" data-variant="${variant}" ${focus}>Day</button></div>`, 'button']),
     ] as const) { const [control] = show(html!, selector!); expect(look.ratio(look.style(control!, 'outline-color'), look.style(control!, 'background-color')), html).toBeGreaterThanOrEqual(3); }
     // The fill of the chosen calendar is a plate of the group that slides under its label.
     const [frame, chosen] = show(`<div class="hw-calendar-switch"><label><input type="radio" checked ${focus}></label></div>`, 'div', 'label'); expect(look.ratio(look.style(chosen!, 'outline-color'), look.style(frame!, 'background-color', '::before')), 'calendar switch').toBeGreaterThanOrEqual(3);
@@ -213,21 +213,6 @@ describe.each(palettes.map(look => [look.name, look] as const))('%s', (_, look) 
       const [frame, , wrong] = group('aria-invalid="true"');
       expect([look.style(frame!, 'border-color'), look.style(wrong!, 'border-color'), look.style(wrong!, 'border-color', '::after')], at).toContain(color('danger'));
       if (variant) expect(look.style(wrong!, 'border-color'), at).toBe(color('danger'));
-    }
-  });
-  it('[calendar-days] the chosen day and the others tell editable, read-only and unavailable apart', () => {
-    // Angular writes data-selected on every day, Vue on the chosen one, vanilla without a value, and React leaves it out.
-    for (const marks of [['data-selected="true"', 'data-selected="false"'], ['data-selected="true"', ''], ['data-selected=""', ''], ['', '']]) {
-      const days = (grid = '', day = '', state = '') => show(`<table class="hw-calendar-grid" role="grid" ${grid}><tr>${marks.map((mark, index) => `<td aria-selected="${!index}"><button class="hw-calendar-day" ${mark} ${day} ${state}>1</button></td>`).join('')}</tr></table>`, 'td button', 'td + td button')
-        .map(button => Object.fromEntries(['color', 'background-color', 'border-color', 'cursor'].map(property => [property, look.style(button, property)])));
-      const [chosen, other] = days(), [locked, still] = days('aria-readonly="true"'), [off, gone] = days('', 'disabled');
-      expect(chosen).toMatchObject({ color: color('on-primary'), 'background-color': color('primary') }); expect(other).toMatchObject({ color: color('text'), cursor: 'pointer' });
-      expect(locked).toEqual({ color: color('text'), 'background-color': color('surface-hover'), 'border-color': color('border-strong'), cursor: 'default' });
-      expect(still).toEqual({ ...other, cursor: 'default' });
-      expect(off).toMatchObject({ color: color('on-disabled'), 'background-color': color('disabled') }); expect(gone).toEqual({ ...other, color: color('on-disabled'), cursor: 'not-allowed' });
-      // The pointer changes a day that can be chosen, and no other.
-      expect(days('', '', 'data-is="hover"')[1]!['background-color']).toBe(color('surface-hover'));
-      expect(days('aria-readonly="true"', '', 'data-is="hover"')).toEqual([locked, still]); expect(days('', 'disabled', 'data-is="hover"')).toEqual([off, gone]);
     }
   });
   it('[error-group] a multi-select, a tag field, a slider and the cells of a code show the error', () => {

@@ -2,16 +2,15 @@ import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUpdate, onM
 import type { PropType, Ref, SetupContext, SlotsType, VNodeChild } from "vue";
 import { getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate } from "@hawiyah/core";
 import type { CalendarDayState, CalendarSystem, HeadingLevel, WeekdayFormat } from "@hawiyah/core";
-import { fillText, getCalendarDayName, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, observeDisplayedMonths } from "@hawiyah/core/internal";
+import { fillText, getCalendarDayName, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, joinIds, observeDisplayedMonths, splitDateMessage } from "@hawiyah/core/internal";
 import type { CalendarCell, CalendarMonthChoices, DateRangeChoice, DateRangeRules } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { Icon } from "./icon.js";
 import { Tooltip } from "./tooltip.js";
-import { calendarOwner, controlHandle, hasContent, headingTag, joinIds, needText, optionalText, ownText, rootLabel, sharedText, useFormReset, useSettings, useTextOwner, useValue } from "./shared.js";
+import { calendarOwner, controlHandle, hasContent, headingTag, needText, optionalText, ownText, rootLabel, sharedText, useFormReset, useSettings, useTextOwner, useValue } from "./shared.js";
 
 export function dateMessage(message: string) {
-  return message.split(/([0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2})/u).map(part =>
-    /^[0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2}$/u.test(part) ? h("bdi", { dir: "ltr" }, part) : part);
+  return splitDateMessage(message).map((part) => part.date ? h("bdi", { dir: "ltr" }, part.text) : part.text);
 }
 
 /** What a calendar takes alone, for a range and in a picker. */
@@ -267,7 +266,7 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
                 h(headingTag(props.headingLevel, 3), { id: headingId, class: choices && index === 0 ? "hw-sr-only" : undefined, "aria-live": "polite", "aria-atomic": "true" }, shown.label),
                 choices && index === 0 && chooser("month", monthText, choices.months),
                 choices && index === 0 && chooser("year", yearText, choices.years),
-                hijri && index === 0 && h(Tooltip, { class: "hw-calendar-info", content: getSupportedRangeText(rangeText) }, () => h("span", { tabindex: 0, role: "img", class: "hw-calendar-info-icon hw-tooltip-trigger", "aria-label": rangeText }, h(Icon, { name: "information-circle" }))),
+                hijri && index === 0 && h(Tooltip, { class: "hw-calendar-info", content: getSupportedRangeText(rangeText) }, () => h("span", { tabindex: 0, role: "img", class: "hw-calendar-info-icon", "aria-label": rangeText }, h(Icon, { name: "information-circle" }))),
               ]),
               index === 0 && monthButton("next", hasNext),
             ]),

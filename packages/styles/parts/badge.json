@@ -1,0 +1,22 @@
+{
+  "name": "Badge",
+  "parts": [
+    {
+      "class": "hw-badge",
+      "element": "span, hw-badge",
+      "description": "A short state or category beside other content.",
+      "attributes": {
+        "data-tone": ["neutral", "info", "success", "warning", "danger"],
+        "data-variant": ["soft", "outline", "dot"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-badges",
+      "element": "div, ul",
+      "description": "A row of badges that wraps.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ]
+}

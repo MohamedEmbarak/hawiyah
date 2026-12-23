@@ -1,0 +1,52 @@
+{
+  "name": "Table",
+  "note": "A cell with numbers carries `data-numeric`; the `tr` of a selected row carries `data-selected`.",
+  "parts": [
+    {
+      "class": "hw-table-wrap",
+      "element": "div",
+      "description": "The box that scrolls sideways when the table is too wide.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-table",
+      "element": "table",
+      "description": "The table.",
+      "attributes": {
+        "data-variant": ["default", "striped", "bordered"],
+        "data-size": ["sm", "md", "lg"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-table-heading",
+      "element": "span",
+      "description": "A smaller heading of a column.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-table-sort-icon",
+      "element": "span",
+      "description": "The arrows in the button of a column that sorts; they follow `aria-sort` of the `th`.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-table-cell-padding",
+      "default": ".5rem 1rem",
+      "description": "The space inside a cell.",
+      "note": "In the theme hawiyah `var(--hw-density-cell-padding) var(--hw-space-5)`.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-table-cell-height",
+      "default": "3rem",
+      "description": "The least height of a cell.",
+      "note": "`auto` in the theme hawiyah.",
+      "since": "0.2.0"
+    }
+  ]
+}

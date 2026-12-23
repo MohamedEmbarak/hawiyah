@@ -1,0 +1,14 @@
+{
+  "name": "Icon button",
+  "parts": [
+    {
+      "class": "hw-icon-button",
+      "element": "button",
+      "description": "A button that shows an icon alone; it carries `hw-button` too.",
+      "attributes": {
+        "data-shape": ["square", "circle"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

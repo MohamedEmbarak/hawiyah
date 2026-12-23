@@ -59,6 +59,9 @@ are associated with the control in the order application ids, Field ids, hint id
 error id, and errors set `aria-invalid`. Required native controls retain browser
 constraint validation. `Field` provides label/description context for one
 control; use the same `controlId` and input `id` if choosing your own identifier.
+Every control and every group takes the id, the name, the description, the
+`required` and the invalid state of the `Field` around it, so it needs no `label`
+of its own there: write `label={undefined}` where its type asks for one.
 `Radio` and `Checkbox` are single options; `RadioGroup` and `CheckboxGroup` render a
 whole group with its legend. For another layout, compose single options in a native
 `fieldset` with a `legend`.
@@ -124,7 +127,8 @@ value itself (an incomplete PinInput code left on blur, a FileDropzone rejection
 This holds for every form control; on a group (RangeSlider, Rating, MultiSelect,
 ToggleGroup) the fieldset carries the attribute, on MultiSelect the filter input too.
 A required control that is still empty before any submission is not marked, and a
-missing message text never changes the state. The `invalid` event is not
+missing message text never changes the state. A disabled control is not validated:
+only an `error` or an `aria-invalid` of the application marks it. The `invalid` event is not
 default-prevented, so the browser still focuses the control and shows its message.
 
 Set `dir` and `lang` independently at the document or subtree. Horizontal Tabs
@@ -572,7 +576,7 @@ applies a callback.
 | `FeaturedIcon` | For an icon larger than 24px: `icon`, `size="sm\|md\|lg\|xl"` (32, 40, 48, 56px; `md`), `tone="neutral\|primary\|info\|success\|warning\|danger"` (`primary`), `iconStyle="light\|outline\|dark"` (`light`), `shape="circle\|square"` (`circle`), `directional` as for the icon. Decoration beside a text; an `aria-label` makes it an image. |
 | `IconButton` | Button props plus required accessible `label` (an `aria-label` or `aria-labelledby` prop names it instead; without any of them the button is unnamed and a development warning reports it); icon children are decorative. |
 | `ButtonGroup` | Native group named by `label` (or `aria-label` / `aria-labelledby`, which win) with button children; `variant="attached"`, `orientation="vertical"`. |
-| `Chip` | Text children, optional tone, `variant="soft\|outline"`, `size="sm\|lg"`, disabled; `onRemove` renders a plain remove button named by the then-required `removeLabel`. When a chip is removed while its button has focus, focus moves to the next chip's button, else the previous one; when the last chip goes the application places focus. |
+| `Chip` | Text children, optional tone, `variant="soft\|outline"`, `size="sm\|md\|lg"`, disabled; `onRemove` renders a plain remove button named by the then-required `removeLabel`. When a chip is removed while its button has focus, focus moves to the next chip's button, else the previous one; when the last chip goes the application places focus. |
 | `DescriptionList` | `items: {term,description,key?}[]`; native dl/dt/dd; `variant="stacked\|horizontal\|compact"` (stacked when not given). |
 | `Stat` | Required label/value; optional description/trend. `value` and `trend` accept nodes, for example the [riyal pattern](../../docs/saudi-riyal.md): `value={<bdi><span className="hw-riyal" aria-hidden="true" />120 <span className="hw-sr-only">ريال</span></bdi>}`. `tone="neutral\|success\|danger"`, `variant="plain"`, `trendTone="success\|danger"`. Values are formatted by the caller. |
 | `Timeline` | `items: {id,title,description?,dateTime?,dateLabel?,status?}[]`; status complete/current/upcoming; `dateLabel` is the visible date and `dateTime` its ISO value (no time element without `dateLabel`); named by `label` (or `aria-label` / `aria-labelledby`); `headingLevel` (3) for the titles. |

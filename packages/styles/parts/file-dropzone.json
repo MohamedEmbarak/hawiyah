@@ -1,0 +1,31 @@
+{
+  "name": "File dropzone",
+  "note": "The file input of a read-only area stays enabled and carries `aria-disabled=\"true\"`.",
+  "parts": [
+    {
+      "class": "hw-file-dropzone",
+      "element": "div",
+      "description": "The area that takes files.",
+      "attributes": {
+        "data-state": ["dragging", "error"],
+        "data-hw-readonly": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-file-dropzone-instruction",
+      "element": "p",
+      "description": "The sentence in the area.",
+      "hook": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-file-dropzone-icon",
+      "element": "span, svg",
+      "description": "An icon above the sentence.",
+      "recipe": true,
+      "note": "Markup only, until a component writes it.",
+      "since": "0.2.0"
+    }
+  ]
+}

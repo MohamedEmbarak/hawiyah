@@ -1,0 +1,64 @@
+{
+  "name": "Field",
+  "parts": [
+    {
+      "class": "hw-field",
+      "element": "div, fieldset",
+      "description": "One question: label, control, hint and error. A group of choices is a `fieldset`.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-label",
+      "element": "label, legend, span",
+      "description": "The label of the control.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-required-marker",
+      "element": "span",
+      "description": "The mark after the label of a required field.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-input",
+      "element": "input",
+      "description": "A text input.",
+      "attributes": {
+        "data-size": ["sm", "md", "lg"],
+        "data-variant": ["outline", "filled"],
+        "aria-invalid": ["true"],
+        "aria-disabled": ["true"],
+        "aria-expanded": ["true", "false"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-hint",
+      "element": "p",
+      "description": "Help under the control.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-error",
+      "element": "p",
+      "description": "What is wrong and how to correct it.",
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-profile-helper-size",
+      "default": "var(--hw-text-xs)",
+      "description": "The text size of the hint.",
+      "note": "`var(--hw-text-sm)` in the theme hawiyah.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-profile-error-size",
+      "default": ".75rem",
+      "description": "The text size of the error.",
+      "note": "`var(--hw-text-sm)` in the theme hawiyah.",
+      "since": "0.2.0"
+    }
+  ]
+}

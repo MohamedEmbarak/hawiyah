@@ -1,0 +1,20 @@
+{
+  "name": "Popover",
+  "parts": [
+    {
+      "class": "hw-popover",
+      "element": "div",
+      "description": "The button and its panel.",
+      "attributes": {
+        "data-align": ["start", "end"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-popover-panel",
+      "element": "div",
+      "description": "The panel. It stays inside the window by itself.",
+      "since": "0.2.0"
+    }
+  ]
+}

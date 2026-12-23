@@ -51,8 +51,8 @@ describe('Angular', () => {
     host.root.querySelector<HTMLButtonElement>('hw-calendar + button')!.focus(); host.update({ first: 1 }); expect(host.root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')!.dataset['date']).toBe('2026-10-16');
   });
   it('[RANGE-CALENDAR-04] works with a form control: it is touched when the focus leaves and changes once for a range', () => {
-    @Component({ standalone: true, imports: [HwRangeCalendarComponent, ReactiveFormsModule], template: `<hw-range-calendar ${texts} startMessage="Choose the last day." [formControl]="stay" />` })
     class Host { readonly stay = new FormControl<[string, string]>(['', ''], { nonNullable: true }); }
+    Component({ standalone: true, imports: [HwRangeCalendarComponent, ReactiveFormsModule], template: `<hw-range-calendar ${texts} startMessage="Choose the last day." [formControl]="stay" />` })(Host);
     const fixture = TestBed.createComponent(Host), root = fixture.nativeElement as HTMLElement, { stay } = fixture.componentInstance, changed = vi.fn(); stay.valueChanges.subscribe(changed); document.body.append(root); fixture.detectChanges();
     day(root, '2026-10-20').click(); fixture.detectChanges(); expect(changed).not.toHaveBeenCalled(); day(root, '2026-10-22').click(); fixture.detectChanges(); expect(changed).toHaveBeenCalledExactlyOnceWith(['2026-10-20', '2026-10-22']); expect(stay.value).toEqual(['2026-10-20', '2026-10-22']);
     stay.setValue(['2026-10-01', '2026-10-02']); fixture.detectChanges(); expect(root.querySelector('[data-range=start] button')).toBe(day(root, '2026-10-01'));

@@ -32,6 +32,7 @@ export const hookMarkup: Record<string, (id: string) => string> = {
   popover: () => '<div class="hw-popover" data-hw="popover"><button type="button" class="hw-button" data-hw-trigger>Help</button><div class="hw-popover-panel" data-hw-panel hidden>Two days</div></div>',
   'portal-header': id => `<header class="hw-portal-header" data-hw="portal-header" data-hw-menu-label="Menu" data-hw-navigation-label="Main"><button type="button" class="hw-button" data-hw-portal-toggle></button><nav data-hw-portal-navigation id="${id}"><ul><li><a href="/services">Services</a></li></ul></nav></header>`,
   'radio-group': id => `<fieldset class="hw-field" data-hw="radio-group"><legend class="hw-label">Delivery</legend><label class="hw-choice"><input class="hw-radio" type="radio" name="${id}" value="mail">Mail</label></fieldset>`,
+  'range-calendar': id => `<div class="hw-calendar" data-hw="range-calendar" aria-label="Stay" data-hw-locale="en-GB" data-hw-start="2026-10-28" data-hw-end="2026-11-02" data-hw-start-name="${id}-from" data-hw-end-name="${id}-to" data-hw-previous-label="Previous month" data-hw-next-label="Next month" data-hw-start-message="Choose the last day." data-hw-supported-range-label="Supported dates"></div>`,
   'range-slider': () => '<fieldset class="hw-field hw-range-slider" data-hw="range-slider" data-hw-locale="en-GB" data-hw-range-label="{lower} to {upper}"><legend class="hw-label">Fee</legend><input class="hw-slider" type="range" min="0" max="50" value="10" data-hw-lower aria-label="From"><input class="hw-slider" type="range" min="0" max="50" value="40" data-hw-upper aria-label="To"><output data-hw-range-output></output></fieldset>',
   rating: id => `<fieldset class="hw-rating" data-hw="rating"><legend class="hw-label">Rate the service</legend><label><input type="radio" name="${id}" value="1">1</label><label><input type="radio" name="${id}" value="2">2</label></fieldset>`,
   'results-view': () => '<section class="hw-results" data-hw="results-view" data-hw-results-message="2 requests"><div class="hw-results-header"><h2 class="hw-results-title">Requests</h2><p class="hw-results-status" role="status"></p></div><div class="hw-results-content"><p>SR-2041</p></div></section>',
@@ -78,6 +79,7 @@ export const mistakes: Record<string, [found: RegExp, replacement: string]> = {
   'portal-header': [/data-hw-portal-navigation/u, ''],
   'radio-group': [/<input[^>]*>/u, ''],
   // Found out while the range is drawn.
+  'range-calendar': [/en-GB/u, 'en_GB'],
   'range-slider': [/en-GB/u, 'en_GB'],
   rating: [/<input[^>]*>/gu, ''],
   'results-view': [/hw-results-content/u, 'content'],

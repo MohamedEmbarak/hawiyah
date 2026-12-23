@@ -3,18 +3,17 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode, RefObject } from 'react';
 import { getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate } from '@hawiyah/core';
 import type { CalendarDayState, CalendarSystem, HeadingLevel, WeekdayFormat } from '@hawiyah/core';
-import { fillText, getCalendarDayName, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, observeDisplayedMonths } from '@hawiyah/core/internal';
+import { fillText, getCalendarDayName, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, joinIds, observeDisplayedMonths, splitDateMessage } from '@hawiyah/core/internal';
 import type { CalendarCell, CalendarMonthChoices, DateRangeChoice, DateRangeRules } from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
 import { Tooltip } from './tooltip.js';
-import { cx, descriptionIds, headingTag, ownText, rootLabel, sharedText, text, useControllable, useRootRef } from './shared.js';
+import { cx, headingTag, ownText, rootLabel, sharedText, text, useControllable, useRootRef } from './shared.js';
 import type { RootName } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
 export function dateMessage(message: string) {
-  return message.split(/([0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2})/u).map((part, index) =>
-    /^[0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2}$/u.test(part) ? <bdi key={index} dir="ltr">{part}</bdi> : part);
+  return splitDateMessage(message).map((part, index) => part.date ? <bdi key={index} dir="ltr">{part.text}</bdi> : part.text);
 }
 
 /** What a calendar takes alone, for a range and in a picker. */
@@ -210,14 +209,14 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
   // regions, because a screen reader reads no other text there.
   const name = hasText(props['aria-labelledby']) ? props['aria-labelledby'] : names.label ? id : undefined;
   return <section {...props} ref={assignRoot} id={id} className={cx('hw-calendar', range && 'hw-range-calendar', className)} aria-label={names.label} data-calendar={calendar} data-months={visibleMonths}>
-    <div className="hw-calendar-months" role="application" aria-labelledby={descriptionIds(name, monthId)}>
+    <div className="hw-calendar-months" role="application" aria-labelledby={joinIds(name, monthId)}>
       {view.months.map((shown, index) => { const headingId = index ? `${monthId}-${index + 1}` : monthId; return <div key={index} className="hw-calendar-month">
         <header className="hw-calendar-header">
           {index === 0 && monthButton('previous', view.hasPrevious)}
           <div className="hw-calendar-heading">
             <Heading id={headingId} className={choices && index === 0 ? 'hw-sr-only' : undefined} aria-live="polite" aria-atomic="true">{shown.label}</Heading>
             {choices && index === 0 && <>{chooser('month', names.month, choices.months)}{chooser('year', names.year, choices.years)}</>}
-            {hijri && index === 0 && <Tooltip className="hw-calendar-info" content={getSupportedRangeText(names.range)}><span tabIndex={0} role="img" className="hw-calendar-info-icon hw-tooltip-trigger" aria-label={names.range}><Icon name="information-circle" /></span></Tooltip>}
+            {hijri && index === 0 && <Tooltip className="hw-calendar-info" content={getSupportedRangeText(names.range)}><span tabIndex={0} role="img" className="hw-calendar-info-icon" aria-label={names.range}><Icon name="information-circle" /></span></Tooltip>}
           </div>
           {index === 0 && monthButton('next', view.hasNext)}
         </header>

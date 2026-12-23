@@ -126,6 +126,10 @@ the `Field` ids, the hint and the error, without duplicates. An application
 acted (a `FileDropzone` rejection) renders in the same element with
 `role="alert"`, and the application's `error` wins when both exist.
 
+Every control and every group takes the id, the name, the description, the
+`required` and the invalid state of the `Field` around it, so it needs no `label`
+of its own there.
+
 A required control with a visible label shows one marker,
 `<span class="hw-required-marker" aria-hidden="true"> *</span>`, as the last child
 of its `label.hw-label` or `legend.hw-label`; it is present exactly when the
@@ -142,7 +146,8 @@ the control (its `invalid` event; until its validity is valid again, through the
 reader or the application, or the form resets), or the reader committed a value the component rejects itself
 (`PinInput` incomplete after blur, `FileDropzone` rejection). A required empty
 control is not marked before a submission, and a missing message text never
-marks it.
+marks it. A disabled control is not validated: only an `error` or an
+`aria-invalid` of the application marks it.
 
 Locale, direction, theme, mode and density are independent application choices.
 Set `lang`, `dir`, `data-hw-theme="hawiyah|dga|custom"`,
@@ -175,10 +180,11 @@ passed to the root satisfies it. Such root names (`AppliedFilters`, `AvatarGroup
 `Calendar`, `Carousel`, `ContentNavigation`, `Feedback`, `FilterPanel`, `Meter`, `NotificationList`, `Pagination`, `Progress`,
 `SecondaryNav`, `SideNavigation`, `Spinner`, `StepProgress`, `Stepper`, `Tabs`, `Timeline`, `ToastRegion`, `ToggleGroup`, `TreeView`,
 the menu of `Menu`, the panel of `Popover`,
-the legend of `MultiSelect`, and the field label of `DatePicker`, `FileDropzone` and `SearchField`) are declared without
+the legend of `CheckboxGroup`, `DateFields`, `MultiSelect` and `RadioGroup`, and the field label of `DatePicker`, `FileDropzone`,
+`IdentifierField` and `SearchField`) are declared without
 `required: true` and checked at render: the warning comes only when `label`,
-`aria-label`, `aria-labelledby` and (for fields) a parent `Field` label are all
-absent, and no empty `aria-label` is written. A `Spinner` marked
+`aria-label`, `aria-labelledby` and (for fields and groups) a parent `Field` label
+are all absent, and no empty `aria-label` is written. A `Spinner` marked
 `aria-hidden="true"` needs no name. Every other text marked required below is
 `required: true`, unless it is one of the common texts.
 
@@ -537,7 +543,7 @@ caller-owned: update the supplied message array in response to the emitted ID.
 | `FeaturedIcon` | For an icon larger than 24px: `icon`, `size="sm\|md\|lg\|xl"` (32, 40, 48, 56px; `md`), `tone="neutral\|primary\|info\|success\|warning\|danger"` (`primary`), `iconStyle="light\|outline\|dark"` (`light`), `shape="circle\|square"` (`circle`), `directional` as for the icon. Decoration beside a text; an `aria-label` makes it an image |
 | `IconButton`       | Required accessible `label` (an `aria-label` or `aria-labelledby` attribute names it instead; without any of them the button is unnamed and a development warning reports it), `variant`, `size`, `disabled`, `loading`; default decorative icon slot                                                                                                                                                                                        |
 | `ButtonGroup` | `role=group` named by `label` (or `aria-label` / `aria-labelledby`, which win); default buttons slot; `variant="default\|attached"`, `orientation` |
-| `Chip` | `label` or default slot, `tone`, `variant="soft\|outline"`, `size="sm\|lg"`, `disabled`. `@remove` renders a plain remove button (no `hw-button` class) named by the then-required `remove-label`; the chip does not remove itself. When the application removes a chip whose button had focus, focus moves to the next chip's remove button, else the previous one; when the last chip goes, the application places focus |
+| `Chip` | `label` or default slot, `tone`, `variant="soft\|outline"`, `size="sm\|md\|lg"`, `disabled`. `@remove` renders a plain remove button (no `hw-button` class) named by the then-required `remove-label`; the chip does not remove itself. When the application removes a chip whose button had focus, focus moves to the next chip's remove button, else the previous one; when the last chip goes, the application places focus |
 | `DescriptionList` | `items: {term,description}[]`, `variant: stacked\|horizontal\|compact` (stacked by default, no `data-variant`); `#item="{item, index}"` displays the description of each item in its place |
 | `Stat` | `label`, string/number `value` printed as given, `description`, `trend`; `#value` and `#trend` slots take rich content and win over the props (for example the riyal pattern of [docs/saudi-riyal.md](../../docs/saudi-riyal.md)); `tone="neutral\|success\|danger"`, `variant="plain"`, `trendTone="success\|danger"` (on the trend); no `locale`: format the number in the application (`formatNumber(value, { locale })` from `@hawiyah/core`) |
 | `Timeline` | `label` (or `aria-label` / `aria-labelledby`), `items: {id,title,description?,dateTime?,dateLabel?,status?: complete\|current\|upcoming}[]`; `li.hw-timeline-item` with `h3`, `time`, `p`; `dateLabel` is the visible date and `dateTime` the ISO value (no `time` without `dateLabel`); `headingLevel` (3) for the titles; `#item="{item, index}"` adds content after the description; `aria-current="step"` on the current item |
