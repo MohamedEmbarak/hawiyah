@@ -325,13 +325,13 @@ export const arabicExpandedGuides: Record<string, GuideInput> = {
     variants: ['محايد', 'معلومات', 'نجاح', 'تحذير', 'خطر', 'شريط داخل المحتوى أو في موضع ثابت', 'إعلان عادي أو عاجل', 'قابل للإغلاق أو محمي'],
   }),
   collapsible: localized('collapsible', {
-    summary: 'قسم قابل للطي مبني على details الأصلي للمحتوى المساند الاختياري، مع دعم لوحة المفاتيح دون تهيئة JavaScript.',
-    usage: `<details class="hw-collapsible">
-  <summary>قبل أن تبدأ</summary>
-  <p>جهّز بيانات المنشأة والمستندات الداعمة.</p>
+    summary: 'قسم قابل للطي مبني على details الأصلي للمحتوى المساند الاختياري. يُفتح ويُغلق دون برنامج نصي، وتضيف المحوّلات ومتحكم Vanilla حركة الأقسام القابلة للطي.',
+    usage: `<details class="hw-collapsible" data-hw="collapsible">
+  <summary class="hw-collapsible-trigger">قبل أن تبدأ</summary>
+  <div class="hw-collapsible-content">جهّز بيانات المنشأة والمستندات الداعمة.</div>
 </details>`,
-    lifecycle: ['اعرض details مع summary يصف محتواه، وحدد open اختياريًا.', 'يغيّر تفعيل summary الحالة ويصدر toggle. يمكن في كل محوّلات الأطر التحكم في open أو تعيين قيمتها الابتدائية.', 'لا يُركب متحكم مباشر. تزول الحالة مع الواجهة ما لم يحفظها التطبيق.'],
-    api: ['حالة التوسيع الأصلية.', 'النص الذي يعرضه summary في React (كان title).', 'الحالة المتحكم بها أو الابتدائية وطلبات تغييرها في React؛ وتستخدم Vue الربط v-model:open وdefaultOpen، وAngular الربط [(open)].', 'يمنع التفعيل داخل محوّل React؛ لا توجد صفة disabled أصلية على details.'],
+    lifecycle: ['اعرض details مع summary يصف محتواه، وحدد open اختياريًا.', 'يفتح تفعيل summary القسم أو يغلقه، وتعكس الضغطة الثانية اتجاه الحركة. يمكن في كل محوّلات الأطر التحكم في open أو تعيين قيمتها الابتدائية.', 'تُبلغ createCollapsible عن التغيير بالخيار onOpenChange وبالحدث hw:change وفيه detail.open، وتقبل setOpen(open). وتستعيد destroy() الصفات المكتوبة.'],
+    api: ['حالة التوسيع الأصلية.', 'النص الذي يعرضه summary في React (كان title).', 'الحالة المتحكم بها أو الابتدائية وطلبات تغييرها في React؛ وتستخدم Vue الربط v-model:open وdefaultOpen، وAngular الربط [(open)].', 'يمنع التفعيل داخل محوّل React؛ لا توجد صفة disabled أصلية على details. وفي ترميز Vanilla يحمل summary الصفة aria-disabled="true".'],
     accessibility: ['اجعل عنوان summary موجزًا وواضحًا.', 'لا تضع أدوات تفاعلية غير مرتبطة داخل summary.', 'أبقِ التعليمات الضرورية ظاهرة بدل اشتراط اكتشاف قسم مطوي.'],
   }),
   'tree-view': localized('tree-view', {

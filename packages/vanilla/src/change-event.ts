@@ -6,6 +6,7 @@ export type AppliedFiltersChangeDetail = ChangeDetails['AppliedFilters'];
 export type CalendarChangeDetail = ChangeDetails['Calendar'];
 export type CarouselChangeDetail = ChangeDetails['Carousel'];
 export type CheckboxGroupChangeDetail = ChangeDetails['CheckboxGroup'];
+export type CollapsibleChangeDetail = ChangeDetails['Collapsible'];
 export type ComboboxChangeDetail = ChangeDetails['Combobox'];
 export type ContentNavigationChangeDetail = ChangeDetails['ContentNavigation'];
 export type CookieConsentChangeDetail = ChangeDetails['CookieConsent'];

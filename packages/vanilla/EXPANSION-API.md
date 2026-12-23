@@ -558,7 +558,24 @@ Each cell contains `★` and a `.hw-rating-fill` span with `--hw-rating-fill: 50
 (or another percentage); CSS supplies the clipped overlay glyph. An optional
 `.hw-rating-score[aria-hidden="true"]` shows the numeric value. No controller or
 form input is needed. See [rating evidence and API](../../docs/nic-rating.md).
-Collapsible uses details/summary. Link, IconButton, ButtonGroup, Chip,
+
+Collapsible is a native `details` element and works without script. With
+`data-hw="collapsible"` it opens and closes with the motion of the Accordion:
+
+```html
+<details class="hw-collapsible" data-hw="collapsible">
+  <summary class="hw-collapsible-trigger">Before you begin</summary>
+  <div class="hw-collapsible-content">Prepare your documents.</div>
+</details>
+```
+
+`createCollapsible(details, { onOpenChange })` needs one content wrapper after the
+summary, which it names in `aria-controls`, and returns
+`{ open, setOpen(open), destroy() }`. `onOpenChange(open)` and `hw:change` with
+`detail.open` report each change once, also when the browser opens the part itself.
+`aria-disabled="true"` on the summary keeps the reader from opening or closing it.
+
+Link, IconButton, ButtonGroup, Chip,
 DescriptionList, Stat, Timeline, Meter, AvatarGroup, ServiceCard, ServiceDetails,
 PortalHeader/Footer and NotificationList use semantic HTML and matching CSS.
 Layout primitives use the documented core `layoutStyles` API and CSS variables.

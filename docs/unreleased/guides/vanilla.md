@@ -64,7 +64,7 @@ Several components work without any script: native buttons, fields, select, file
 
 ## Components with a controller
 
-`enhance()` starts 46 hooks. Each row names the hook, the factory that `@hawiyah/vanilla` exports and the page of the component.
+`enhance()` starts 47 hooks. Each row names the hook, the factory that `@hawiyah/vanilla` exports and the page of the component.
 
 Table: Hooks and factories of @hawiyah/vanilla
 
@@ -75,6 +75,7 @@ Table: Hooks and factories of @hawiyah/vanilla
 | `data-hw="calendar"` | `createCalendar` | [Calendar](../components/calendar.md) |
 | `data-hw="carousel"` | `createCarousel` | [Carousel](../components/carousel.md) |
 | `data-hw="checkbox-group"` | `createCheckboxGroup` | [Checkbox group](../components/checkbox-group.md) |
+| `data-hw="collapsible"` | `createCollapsible` | [Collapsible](../components/collapsible.md) |
 | `data-hw="combobox"` | `createCombobox` | [Combobox](../components/combobox.md) |
 | `data-hw="content-navigation"` | `createContentNavigation` | [Content navigation](../components/content-navigation.md) |
 | `data-hw="cookie-consent"` | `createCookieConsent` | [Cookie consent](../components/cookie-consent.md) |

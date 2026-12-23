@@ -49,7 +49,7 @@ export class HwAccordionMotionDirective implements AfterViewChecked, AfterViewIn
     if (this.group) this.element.setAttribute('name', this.group); else this.element.removeAttribute('name');
     // A server render keeps native details semantics; motion starts with hydration.
     if (!this.browser) return;
-    this.motion = createAccordionMotion(this.element, this.element.querySelector<HTMLElement>(':scope > .hw-accordion-content')!, this.change, { disabled: this.disabled });
+    this.motion = createAccordionMotion(this.element, this.element.querySelector<HTMLElement>(':scope > :is(.hw-accordion-content, .hw-collapsible-content)')!, this.change, { disabled: this.disabled });
     this.motion.setOpen(this.desired, true);
   }
   @HostListener('click', ['$event']) protected click(event: MouseEvent) {

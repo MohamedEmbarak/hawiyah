@@ -53,6 +53,7 @@ exactly<Equal<vanilla.AppliedFiltersChangeDetail, { remove: string }>>();
 exactly<Equal<vanilla.CalendarChangeDetail, { value: string } | { month: string } | { select: string } | { calendar: NonNullable<vanilla.CalendarOptions['calendar']> }>>();
 exactly<Equal<vanilla.CarouselChangeDetail, { index: number }>>();
 exactly<Equal<vanilla.CheckboxGroupChangeDetail, { value: string[] }>>();
+exactly<Equal<vanilla.CollapsibleChangeDetail, { open: boolean }>>();
 exactly<Equal<vanilla.ComboboxChangeDetail, { value: string; label: string } | { open: boolean } | { query: string }>>();
 exactly<Equal<vanilla.ContentNavigationChangeDetail, { current: string }>>();
 exactly<Equal<vanilla.CookieConsentChangeDetail, { consent: ConsentChoice } | { open: boolean }>>();

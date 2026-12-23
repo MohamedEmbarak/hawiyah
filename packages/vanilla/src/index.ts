@@ -9,6 +9,9 @@ export type { StepperOptions, StepperController } from './stepper.js';
 import { createAccordion } from './accordion.js';
 export { createAccordion };
 export type { AccordionOptions, AccordionController } from './accordion.js';
+import { createCollapsible } from './collapsible.js';
+export { createCollapsible };
+export type { CollapsibleOptions, CollapsibleController } from './collapsible.js';
 import { createPortalHeader } from './portal.js';
 import { createSkipLink } from './skip-link.js';
 export { createSkipLink };
@@ -128,6 +131,7 @@ const factories = {
   calendar: createCalendar,
   carousel: createCarousel,
   'checkbox-group': createCheckboxGroup,
+  collapsible: createCollapsible,
   combobox: createCombobox,
   'content-navigation': createContentNavigation,
   'cookie-consent': createCookieConsent,

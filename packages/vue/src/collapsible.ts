@@ -1,49 +1,20 @@
-import { defineComponent, h, mergeProps, nextTick } from "vue";
-import { useValue } from "./shared.js";
+import { defineComponent, h, mergeProps, useId } from 'vue';
+import { useDetails } from './details.js';
+import { useValue } from './shared.js';
 
 export const Collapsible = defineComponent({
-  name: "HwCollapsible",
-  inheritAttrs: false,
-  props: {
-    label: { type: String, required: true },
-    open: { type: Boolean, default: undefined },
-    defaultOpen: Boolean,
-    disabled: Boolean,
-  },
-  emits: { "update:open": (_value: boolean) => true },
+  name: 'HwCollapsible', inheritAttrs: false,
+  props: { label: { type: String, required: true }, open: { type: Boolean, default: undefined }, defaultOpen: Boolean, disabled: Boolean },
+  emits: { 'update:open': (_value: boolean) => true },
   setup(props, { attrs, slots, emit }) {
-    const model = useValue(
-      () => props.open,
-      props.defaultOpen,
-      (v) => emit("update:open", v),
-    );
-    return () =>
-      h(
-        "details",
-        mergeProps(attrs, {
-          class: "hw-collapsible",
-          open: model.value.value,
-          onToggle: (event: Event) => {
-            const element = event.target as HTMLDetailsElement;
-            if (element.open === model.value.value) return;
-            model.set(element.open);
-            // An application that keeps its value changes no prop, so no render closes the element again.
-            void nextTick(() => { if (element.open !== model.value.value) element.open = model.value.value; });
-          },
-        }),
-        [
-          h(
-            "summary",
-            {
-              "aria-disabled": props.disabled || undefined,
-              onClick: (event: MouseEvent) => {
-                if (props.disabled) event.preventDefault();
-              },
-            },
-            props.label,
-          ),
-          h("div", {}, slots.default?.()),
-        ],
-      );
+    const id = `hw-${useId()}-content`;
+    const model = useValue(() => props.open, props.defaultOpen, value => emit('update:open', value));
+    const { details, summary, content } = useDetails(() => ({ open: model.value.value, disabled: props.disabled, name: attrs.name as string | undefined }), next => {
+      const held = model.asked(); if (next !== held) model.set(!held);
+    });
+    return () => h('details', mergeProps(attrs, { class: 'hw-collapsible' }, details()), [
+      h('summary', { ...summary(), class: 'hw-collapsible-trigger', 'aria-controls': id }, props.label),
+      h('div', { ref: content, class: 'hw-collapsible-content', id }, slots.default?.()),
+    ]);
   },
 });

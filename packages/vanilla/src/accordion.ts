@@ -1,7 +1,8 @@
 import { sameValue } from '@hawiyah/core';
-import { createAccordionMotion, createCleanup, isDisabled } from '@hawiyah/core/internal';
+import { createCleanup } from '@hawiyah/core/internal';
 import type { AccordionMotion } from '@hawiyah/core/internal';
-import { emit, watchDisabled } from './dom.js';
+import { foldDetails } from './details.js';
+import { emit } from './dom.js';
 
 export interface AccordionOptions {
   onExpandedChange?: (expanded: string[]) => void;
@@ -33,25 +34,13 @@ export function createAccordion(root: HTMLElement, options: AccordionOptions = {
   const sameGroup = (a: string, b: string) => !!groups.get(a) && groups.get(a) === groups.get(b);
   try {
     items.forEach((details, index) => {
-      const summary = details.querySelector<HTMLElement>(':scope > summary');
-      const contents = details.querySelectorAll<HTMLElement>(':scope > :not(summary)');
-      const content = contents[0];
-      if (!summary || !content || contents.length !== 1) throw new Error('Hawiyah: accordion items require a summary and exactly one content wrapper.');
       const value = details.dataset.hwValue ?? String(index);
       if (controllers.has(value)) throw new Error('Hawiyah: accordion values must be unique.');
       groups.set(value, details.getAttribute('name'));
       if (details.open) expanded.push(value);
       // A peer that closes because this item opened is already out of `expanded`: one change, one report.
-      const motion = createAccordionMotion(details, content, open => setExpanded(open
-        ? [...expanded.filter(other => other !== value && !sameGroup(other, value)), value] : expanded.filter(other => other !== value)), { disabled: () => isDisabled(summary) });
-      controllers.set(value, motion);
-      scope.add(() => motion.destroy());
-      watchDisabled(scope, summary, () => motion.refresh());
-      scope.listen(summary, 'click', event => {
-        if ((event.target as Element).closest('a,button,input,select,textarea')) return;
-        event.preventDefault(); if (!isDisabled(summary)) motion.request(!motion.open);
-      });
-      scope.listen(details, 'toggle', () => motion.nativeToggle());
+      controllers.set(value, foldDetails(scope, details, 'accordion items require', open => setExpanded(open
+        ? [...expanded.filter(other => other !== value && !sameGroup(other, value)), value] : expanded.filter(other => other !== value))).motion);
     });
   } catch (error) { scope.destroy(); throw error; }
   return { get expanded() { return [...expanded]; }, setExpanded, destroy() { scope.destroy(); } };

@@ -1,11 +1,17 @@
 'use client';
 import { useId } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { cx, useControllable, useNativeToggle } from './shared.js';
+import { useDetails } from './details.js';
+import { cx, useControllable, useControlRef } from './shared.js';
 
 /** `label` is the content of the summary. */
 export interface CollapsibleProps extends Omit<ComponentPropsWithRef<'details'>, 'open' | 'onToggle'> { label: ReactNode; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; disabled?: boolean }
-export function Collapsible({ label, open: controlled, defaultOpen = false, onOpenChange, disabled, children, className, ...props }: CollapsibleProps) {
-  const id = useId(); const [open, setOpen] = useControllable(controlled, defaultOpen, onOpenChange); const toggled = useNativeToggle(open, setOpen);
-  return <details {...props} className={cx('hw-collapsible', className)} open={open} onToggle={event => { if (!disabled) toggled(event); }}><summary aria-disabled={disabled || undefined} aria-controls={`${id}-content`} onClick={event => { event.preventDefault(); if (!disabled) setOpen(held => !held); }}>{label}</summary><div id={`${id}-content`}>{children}</div></details>;
+export function Collapsible({ label, open: controlled, defaultOpen = false, onOpenChange, disabled = false, name, children, className, ref, ...props }: CollapsibleProps) {
+  const id = useId(), [element, setElement] = useControlRef(ref);
+  const [open, setOpen] = useControllable(controlled, defaultOpen, onOpenChange);
+  const { details, summary, content } = useDetails(element, { open, disabled, name, request: next => setOpen(held => next ?? !held) });
+  return <details {...props} {...details} ref={setElement} className={cx('hw-collapsible', className)}>
+    <summary {...summary} className="hw-collapsible-trigger" aria-controls={`${id}-content`}>{label}</summary>
+    <div ref={content} className="hw-collapsible-content" id={`${id}-content`}>{children}</div>
+  </details>;
 }

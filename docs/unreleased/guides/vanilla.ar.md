@@ -5,7 +5,7 @@ source:
   loading-the-stylesheet: d1567df55fcf
   without-a-build-step: 2350e542f1c2
   markup-written-by-the-application: 2b18c42d3e22
-  components-with-a-controller: ff619564f1dd
+  components-with-a-controller: 2015f0c2e165
   enhancing-and-undoing: 66faf8128d32
   one-owner-for-each-subtree: faac552601d3
   text-locale-and-warnings: a65c6dc72fe1
@@ -77,7 +77,7 @@ document.querySelector('#updated').textContent = Hawiyah.formatCalendarDate('202
 
 ## المكوّنات التي لها متحكم
 
-تبدأ `enhance()` 46 خطّافًا. ويسمّي كل صف الخطّاف، والدالة المُنشئة التي تصدّرها `@hawiyah/vanilla`، وصفحة المكوّن.
+تبدأ `enhance()` 47 خطّافًا. ويسمّي كل صف الخطّاف، والدالة المُنشئة التي تصدّرها `@hawiyah/vanilla`، وصفحة المكوّن.
 
 جدول: خطّافات @hawiyah/vanilla ودوالها المُنشئة
 
@@ -88,6 +88,7 @@ document.querySelector('#updated').textContent = Hawiyah.formatCalendarDate('202
 | `data-hw="calendar"` | `createCalendar` | [تقويم](../components/calendar.md) |
 | `data-hw="carousel"` | `createCarousel` | [عارض شرائح](../components/carousel.md) |
 | `data-hw="checkbox-group"` | `createCheckboxGroup` | [مجموعة مربعات اختيار](../components/checkbox-group.md) |
+| `data-hw="collapsible"` | `createCollapsible` | [قسم قابل للطي](../components/collapsible.md) |
 | `data-hw="combobox"` | `createCombobox` | [اختيار قابل للبحث](../components/combobox.md) |
 | `data-hw="content-navigation"` | `createContentNavigation` | [التنقل داخل الصفحة](../components/content-navigation.md) |
 | `data-hw="cookie-consent"` | `createCookieConsent` | [تفضيلات الخصوصية](../components/cookie-consent.md) |

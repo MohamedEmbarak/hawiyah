@@ -1,9 +1,8 @@
 'use client';
-import { useId, useLayoutEffect, useRef } from 'react';
-import { createAccordionMotion } from '@hawiyah/core/internal';
-import type { AccordionMotion } from '@hawiyah/core/internal';
+import { useId, useRef } from 'react';
 import type { HeadingLevelOption } from '@hawiyah/core';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
+import { useDetails } from './details.js';
 import { cx, headingTag, useControllable } from './shared.js';
 
 export interface AccordionItem {
@@ -24,28 +23,13 @@ export interface AccordionProps extends ComponentPropsWithRef<'div'> {
   /** Level of the titles, 1 to 6: one below the heading before the accordion. `false` prints them as plain text. */
   headingLevel?: HeadingLevelOption;
 }
-function AccordionDetail({ item, name, open, disabled, headingLevel, setOpen }: { item: AccordionItem; name?: string; open: boolean; disabled: boolean; headingLevel: HeadingLevelOption; setOpen: (open?: boolean) => void }) {
-  const details = useRef<HTMLDetailsElement>(null);
-  const content = useRef<HTMLDivElement>(null);
-  const motion = useRef<AccordionMotion | undefined>(undefined);
-  const initialOpen = useRef(open);
-  const latest = useRef({ open, disabled, setOpen });
-  latest.current = { open, disabled, setOpen };
-  useLayoutEffect(() => {
-    if (name) details.current!.setAttribute('name', name); else details.current!.removeAttribute('name');
-    const instance = createAccordionMotion(details.current!, content.current!, next => latest.current.setOpen(next), { disabled: () => latest.current.disabled });
-    motion.current = instance;
-    instance.setOpen(latest.current.open, true);
-    return () => { instance.destroy(); motion.current = undefined; };
-  }, [name]);
-  useLayoutEffect(() => { motion.current?.setOpen(open); }, [open]);
-  useLayoutEffect(() => { motion.current?.refresh(); }, [disabled]);
+function AccordionDetail({ item, name, open, disabled, headingLevel, request }: { item: AccordionItem; name?: string; open: boolean; disabled: boolean; headingLevel: HeadingLevelOption; request: (open?: boolean) => void }) {
+  const element = useRef<HTMLDetailsElement>(null);
+  const { details, summary, content } = useDetails(element, { open, disabled, name, request });
   const Heading = headingLevel === false ? undefined : headingTag(headingLevel, 3);
-  return <details ref={details} className="hw-accordion-item" name={name} open={initialOpen.current} onToggle={() => motion.current?.nativeToggle()}>
-    <summary className="hw-accordion-trigger" aria-disabled={disabled || undefined} onClick={event => {
-      if ((event.target as Element).closest('a,button,input,select,textarea')) return;
-      event.preventDefault(); if (!disabled) setOpen();
-    }}>{Heading ? <Heading className="hw-accordion-heading">{item.title}</Heading> : item.title}</summary><div ref={content} className="hw-accordion-content">{item.content}</div>
+  return <details {...details} ref={element} className="hw-accordion-item">
+    <summary {...summary} className="hw-accordion-trigger">{Heading ? <Heading className="hw-accordion-heading">{item.title}</Heading> : item.title}</summary>
+    <div ref={content} className="hw-accordion-content">{item.content}</div>
   </details>;
 }
 export function Accordion({ items, exclusive, expanded, defaultExpanded, onExpandedChange, disabled = false, headingLevel = 3, className, ...props }: AccordionProps) {
@@ -61,5 +45,5 @@ export function Accordion({ items, exclusive, expanded, defaultExpanded, onExpan
     if (open === opened) return held;
     return opened ? values.filter(other => other !== value) : exclusive ? [value] : [...values, value];
   });
-  return <div {...props} className={cx('hw-accordion', className)}>{items.map(item => <AccordionDetail key={item.value} item={item} name={exclusive ? group : undefined} open={current.includes(item.value)} disabled={disabled || Boolean(item.disabled)} headingLevel={headingLevel} setOpen={open => request(item.value, open)} />)}</div>;
+  return <div {...props} className={cx('hw-accordion', className)}>{items.map(item => <AccordionDetail key={item.value} item={item} name={exclusive ? group : undefined} open={current.includes(item.value)} disabled={disabled || Boolean(item.disabled)} headingLevel={headingLevel} request={open => request(item.value, open)} />)}</div>;
 }

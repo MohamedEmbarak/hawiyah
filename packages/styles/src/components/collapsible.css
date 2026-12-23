@@ -1,14 +1,24 @@
-:where(.hw-collapsible-trigger, .hw-collapsible > summary, .hw-collapsible > button):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-color-focus);
-  outline-offset: var(--hw-focus-offset);
-}
-.hw-collapsible { border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-md); background: var(--hw-color-surface); }
-.hw-collapsible > :is(summary, .hw-collapsible-trigger, [data-hw-trigger]) { display: flex; align-items: center; justify-content: space-between; gap: var(--hw-space-3); inline-size: 100%; min-block-size: var(--hw-control-height); padding: var(--hw-space-3) var(--hw-space-4); border: 0; border-radius: var(--hw-radius-md); background: transparent; color: var(--hw-color-text); font: inherit; font-weight: var(--hw-weight-medium); text-align: start; list-style: none; cursor: pointer; }
+/* The adapters render a details element. A trigger and a panel written in other elements get the same look. */
+.hw-collapsible { box-sizing: border-box; border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-md); background: var(--hw-color-surface); }
+.hw-collapsible > :is(summary, .hw-collapsible-trigger, [data-hw-trigger]) { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--hw-space-3); inline-size: 100%; min-block-size: 3rem; padding: var(--hw-space-3) var(--hw-space-4); border: 0; border-radius: calc(var(--hw-radius-md) - 1px); background: transparent; color: var(--hw-color-text); font: inherit; font-weight: var(--hw-weight-medium); text-align: start; overflow-wrap: anywhere; list-style: none; cursor: pointer; transition: background-color var(--hw-duration-fast); }
+/* Above its open content the row ends in a straight line. */
+.hw-collapsible[open] > summary, .hw-collapsible > [aria-expanded='true'] { border-end-start-radius: 0; border-end-end-radius: 0; }
+@media (hover: hover) { .hw-collapsible > :is(summary, .hw-collapsible-trigger, [data-hw-trigger]):hover:where(:not(:disabled, [aria-disabled='true'])) { background: var(--hw-color-surface-hover); } }
+.hw-collapsible > :is(summary, .hw-collapsible-trigger, [data-hw-trigger]):active:where(:not(:disabled, [aria-disabled='true'])) { background: var(--hw-color-action-outline-active); }
+.hw-collapsible > :is(summary, .hw-collapsible-trigger, [data-hw-trigger]):focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: -4px; }
 .hw-collapsible > summary::-webkit-details-marker { display: none; }
-.hw-collapsible > summary::after { content: ''; display: inline-block; flex: none; inline-size: 1.25rem; block-size: 1.25rem; color: var(--hw-color-text-muted); background: currentColor; mask: url('../assets/icons/add-01.svg') center / contain no-repeat; }
-.hw-collapsible[open] > summary::after { mask-image: url('../assets/icons/minus-sign.svg'); }
-.hw-collapsible-content, .hw-collapsible > :is([data-hw-panel], div, p, section) { padding: var(--hw-space-4); border-block-start: 1px solid var(--hw-color-border); }
+/* The chevron of the accordion. It turns back when the part begins to close, while the element is still open. */
+.hw-collapsible > summary::after { content: ''; flex: none; inline-size: 1.125rem; block-size: 1.125rem; color: var(--hw-color-text-muted); background: currentColor; mask: url('../assets/icons/arrow-down-01.svg') center / contain no-repeat; transition: rotate var(--hw-duration-accordion-indicator) var(--hw-ease-accordion); }
+.hw-collapsible[open]:not([data-hw-expanded='false']) > summary::after { rotate: 180deg; }
+.hw-collapsible-content, .hw-collapsible > :is([data-hw-panel], div, p, section) { margin: 0; padding: var(--hw-space-4); border-block-start: 1px solid var(--hw-color-border); }
 .hw-collapsible > :is(summary, .hw-collapsible-trigger, [data-hw-trigger])[aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+.hw-collapsible > summary[aria-disabled='true']::after { color: var(--hw-color-on-disabled); }
+@media (prefers-reduced-motion: reduce) {
+  .hw-collapsible > :is(summary, .hw-collapsible-trigger, [data-hw-trigger]), .hw-collapsible > summary::after { transition: none; }
+}
 @media (forced-colors: active) {
+  .hw-collapsible > :is(summary, .hw-collapsible-trigger, [data-hw-trigger]):focus-visible { outline-color: Highlight; }
+  .hw-collapsible > summary::after { color: ButtonText; forced-color-adjust: none; }
   .hw-collapsible > :is(summary, .hw-collapsible-trigger, [data-hw-trigger])[aria-disabled='true'] { color: GrayText; }
+  .hw-collapsible > summary[aria-disabled='true']::after { color: GrayText; }
 }

@@ -124,7 +124,7 @@ function collapsible(t: Translate): Markup {
   const label = t('Before you apply', 'قبل تقديم الطلب');
   const body = `<ul><li>${t('Prepare your identification.', 'جهّز وثيقة الهوية.')}</li><li>${t('Check your contact details.', 'تحقق من بيانات التواصل.')}</li></ul>`;
   return {
-    vanilla: `<details class="hw-collapsible"><summary>${label}</summary>${body}</details>`,
+    vanilla: `<details class="hw-collapsible" data-hw="collapsible"><summary class="hw-collapsible-trigger">${label}</summary><div class="hw-collapsible-content">${body}</div></details>`,
     react: `<Collapsible label="${label}">${body}</Collapsible>`,
     vue: `<Collapsible label="${label}">${body}</Collapsible>`,
     angular: `<hw-collapsible label="${label}">${body}</hw-collapsible>`,

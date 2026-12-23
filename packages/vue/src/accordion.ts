@@ -1,8 +1,7 @@
-import { computed, defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
-import { createAccordionMotion } from '@hawiyah/core/internal';
-import type { AccordionMotion } from '@hawiyah/core/internal';
+import { computed, defineComponent, h, mergeProps, useId } from 'vue';
 import type { HeadingLevelOption } from '@hawiyah/core';
 import type { PropType, VNodeChild } from 'vue';
+import { useDetails } from './details.js';
 import { headingTag, useValue } from './shared.js';
 
 export interface AccordionItem {
@@ -16,25 +15,9 @@ const AccordionDetail = defineComponent({
   props: { open: Boolean, name: String, disabled: Boolean },
   emits: { change: (_open?: boolean) => true },
   setup(props, { slots, emit }) {
-    const details = ref<HTMLDetailsElement>();
-    const content = ref<HTMLElement>();
-    const initialOpen = props.open;
-    let motion: AccordionMotion | undefined;
-    const change = (next?: boolean) => emit('change', next);
-    const setupMotion = () => {
-      motion?.destroy();
-      if (props.name) details.value!.setAttribute('name', props.name); else details.value!.removeAttribute('name');
-      motion = createAccordionMotion(details.value!, content.value!, change, { disabled: () => props.disabled });
-      motion.setOpen(props.open, true);
-    };
-    onMounted(setupMotion);
-    watch(() => props.name, () => { if (details.value) setupMotion(); }, { flush: 'post' });
-    watch(() => props.open, next => motion?.setOpen(next), { flush: 'post' });
-    watch(() => props.disabled, () => motion?.refresh(), { flush: 'post' });
-    onBeforeUnmount(() => motion?.destroy());
-    return () => h('details', { ref: details, class: 'hw-accordion-item', name: props.name, open: initialOpen, onToggle: () => motion?.nativeToggle() }, [
-      // A link, button or form control inside a rich title acts on its own and does not toggle the item.
-      h('summary', { class: 'hw-accordion-trigger', 'aria-disabled': props.disabled || undefined, onClick: (event: MouseEvent) => { if ((event.target as Element).closest('a,button,input,select,textarea')) return; event.preventDefault(); if (!props.disabled) change(); } }, slots.title?.()),
+    const { details, summary, content } = useDetails(() => props, open => emit('change', open));
+    return () => h('details', { ...details(), class: 'hw-accordion-item' }, [
+      h('summary', { ...summary(), class: 'hw-accordion-trigger' }, slots.title?.()),
       h('div', { ref: content, class: 'hw-accordion-content' }, slots.default?.()),
     ]);
   },
