@@ -29,6 +29,14 @@ export interface FeedbackValue {
   comment: string;
   reasons?: string[];
 }
+/** The value of RatingFeedback. `rating` counts the stars and is 0 before the first choice. `reasons` is present from that
+ * choice on while RatingFeedback offers reasons: the values of the checked ones, in list order. Another rating keeps the
+ * comment and those reasons that it offers too. */
+export interface RatingFeedbackValue {
+  rating: number;
+  comment: string;
+  reasons?: string[];
+}
 /** Where the answer is that Feedback or RatingFeedback has reported: not sent, on its way, arrived or failed. The
  * application sets it. */
 export type FeedbackStatus = 'idle' | 'loading' | 'success' | 'error';
