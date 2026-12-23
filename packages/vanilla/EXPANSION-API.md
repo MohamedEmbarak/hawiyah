@@ -588,8 +588,8 @@ arrows to the left, to the right and out of the page take `data-directional="tru
 `createTabs(root, { value, activationMode, overflow, overflowLabel,
 onValueChange })` preserves authored tab buttons and panels. Horizontal tabs
 use `overflow: 'menu'` by default; `data-hw-overflow="scroll"` or the explicit
-`overflow: 'scroll'` option retains the scrolling row. Vertical tab lists never
-collapse. `overflowLabel` names the ellipsis disclosure and overrides
+`overflow: 'scroll'` option retains the scrolling row. `overflowLabel` names the
+ellipsis disclosure and overrides
 `data-hw-overflow-label`; it is required while overflow is `menu`, and there is
 no default.
 
@@ -606,8 +606,22 @@ Visible tabs retain automatic/manual activation and direction-aware arrow keys.
 Disabled tabs remain unavailable, including inherited fieldset disabled state
 and its first-legend exception. All-disabled groups have no active panel.
 
-Labels are copied as text or from `aria-label`, without duplicating HTML IDs or
-projected controls. Provide a text alternative on icon-only authored tabs.
+`aria-orientation="vertical"` on the tab list sets the tabs in a column, which never
+collapses. The controller repeats the value as `data-orientation` on the root, and from
+a page width of 40rem the panel stands beside the column; write it there yourself for a
+page that has to look the same before the script runs.
+
+An icon stands before the text of the tab, which is then in an element of its own:
+
+```html
+<button class="hw-tab" role="tab" id="files-tab" aria-controls="files" data-hw-value="files">
+  <span class="hw-icon" data-icon="file-01" data-size="sm" aria-hidden="true"></span><span class="hw-tab-label">Files</span>
+</button>
+```
+
+The menu repeats that icon and the text of the tab, or its `aria-label`, without
+duplicating HTML IDs or projected controls. Provide a text alternative on icon-only
+authored tabs.
 `destroy()` restores the original structure, nodes and attributes and removes
 observers/listeners. The authored tab/panel set is captured at initialization;
 destroy and initialize again after adding or removing authored tabs. Runtime

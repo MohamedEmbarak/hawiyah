@@ -23,16 +23,24 @@ The source always subtracts 72px before deciding whether overflow exists. Hawiya
 first checks whether all labels fit, avoiding an unnecessary disclosure. It
 measures the component container so narrow cards and embedded projects work on
 wide monitors. Above 991px the normal row can scroll; `overflow="scroll"` keeps
-scrolling at every width. Vertical tabs never collapse. A single tab remains
+scrolling at every width. A single tab remains
 visible. Omitted labels remain measurable while hidden from the visible row;
 their disclosure text wraps within the component width.
+
+The source has no column of tabs. With `orientation="vertical"` Hawiyah turns the row:
+the rail and the line of the selected tab stand at the inline end of the column, labels
+are aligned to its start and wrap, and from a page width of 40rem the panel stands beside
+the column, which takes at most 16rem or half of the width. A column never collapses
+into the menu. An `icon` of a tab is 14px, like the text, and stands 8px before it.
 
 The source's global `.disabled` rules apply a disabled background and underline
 with `!important`, overriding the tab-specific transparent declaration for
 class-disabled anchors. Native disabled buttons avoid that global class leak.
 Hawiyah uses native disabled semantics and semantic disabled text, with no link
-underline on a tab button. The later focus rule also overrides the pressed
-background once a pointer-pressed tab receives focus; this precedence is retained.
+underline on a tab button. In the source the later focus rule also
+overrides the pressed background once a pointer-pressed tab receives focus. Since
+2026-12-23 the pressed fill wins here, so that a press can be seen on the tab that has
+the focus.
 
 ## API and semantics
 

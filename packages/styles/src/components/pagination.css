@@ -3,8 +3,9 @@
   outline-offset: var(--hw-focus-offset);
 }
 .hw-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); }
-.hw-pagination :where(button, a) { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--hw-control-height-sm); min-block-size: var(--hw-control-height-sm); padding: var(--hw-space-1) var(--hw-space-3); border: 1px solid transparent; border-radius: var(--hw-radius-md); background: transparent; color: var(--hw-color-text-muted); font: inherit; font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; text-decoration: none; cursor: pointer; }
-.hw-pagination :where(button, a):hover:not(:disabled, [aria-disabled='true']) { background: var(--hw-color-surface-hover); }
+/* A control that an application writes without a class. A button of the library, such as the one of the jump form, keeps its own look. */
+.hw-pagination :where(button, a):where(:not(.hw-button)) { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--hw-control-height-sm); min-block-size: var(--hw-control-height-sm); padding: var(--hw-space-1) var(--hw-space-3); border: 1px solid transparent; border-radius: var(--hw-radius-md); background: transparent; color: var(--hw-color-text-muted); font: inherit; font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; text-decoration: none; cursor: pointer; }
+@media (hover: hover) { .hw-pagination :where(button, a):where(:not(.hw-button)):hover:not(:disabled, [aria-disabled='true']) { background: var(--hw-color-surface-hover); } }
 .hw-pagination [aria-current='page'] { border-color: var(--hw-color-primary-text); background: var(--hw-color-primary-subtle); color: var(--hw-color-primary-text); font-weight: var(--hw-weight-semibold); }
 .hw-pagination :where(:disabled, [aria-disabled='true']) { color: var(--hw-color-on-disabled); cursor: not-allowed; }
 @media (forced-colors: active) {
@@ -38,10 +39,10 @@
   block-size: var(--hw-profile-page-size, var(--hw-control-height-sm)); min-block-size: var(--hw-profile-page-size, var(--hw-control-height-sm));
   padding: 0 .25rem; border: 1px solid transparent; border-radius: var(--hw-profile-page-radius, var(--hw-radius-md));
   background: transparent; color: var(--hw-color-text); font-family: inherit; font-size: 14px;
-  font-weight: 400; line-height: 1; text-decoration: none; cursor: pointer;
+  font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1; text-decoration: none; cursor: pointer;
   transition: background-color var(--hw-duration-pagination) ease, color var(--hw-duration-pagination) ease;
 }
-.hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, [data-hw-page]):is(:hover, :active):not(:disabled, [aria-disabled='true']) { background: var(--hw-color-surface-hover); color: var(--hw-color-text); box-shadow: none; }
+@media (hover: hover) { .hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page]):hover:not(:disabled, [aria-disabled='true']) { background: var(--hw-color-surface-hover); color: var(--hw-color-text); } }
 .hw-pagination :is(.hw-pagination-item, [data-hw-page])[aria-current='page'] { color: var(--hw-color-text); font-weight: var(--hw-profile-page-weight, var(--hw-weight-semibold)); background: var(--hw-profile-page-current-bg, var(--hw-color-primary-subtle)); border-color: var(--hw-profile-page-current-border, var(--hw-color-primary-text)); }
 .hw-pagination :is(.hw-pagination-item, [data-hw-page])[aria-current='page']::after {
   content: ''; position: absolute; inset-inline: 4px; inset-block-end: -1px;
@@ -54,6 +55,8 @@
 .hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page']::after { background: var(--hw-color-on-disabled); }
 .hw-pagination:has(.hw-pagination-item:disabled) .hw-pagination-ellipsis { color: var(--hw-color-on-disabled); }
 .hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page]):focus-visible:not(:disabled, [aria-disabled='true']) { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); background: var(--hw-color-surface-hover); }
+/* After the focus, so that a press can be seen on the control that has it. */
+.hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page]):active:not(:disabled, [aria-disabled='true']) { background: var(--hw-color-action-outline-active); color: var(--hw-color-text); box-shadow: none; }
 /* An arrow at the first or last page, and an unavailable gap trigger, stay focusable and keep the ring. */
 .hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
 .hw-pagination-arrow::before { content: ''; inline-size: 18px; block-size: 18px; background: currentColor; mask: url('../assets/icons/arrow-right-01.svg') center / contain no-repeat; transform: scaleX(var(--_hw-inline-sign, 1)); }

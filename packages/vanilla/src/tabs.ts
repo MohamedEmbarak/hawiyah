@@ -35,7 +35,8 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
   if (new Set(values).size !== values.length) { scope.destroy(); throw new Error('Hawiyah: tab values must be unique.'); }
   const manual = (options.activationMode ?? root.dataset.hwActivation) === 'manual';
   const overflowMode = () => (options.overflow ?? root.dataset.hwOverflow) === 'scroll' ? 'scroll' : 'menu';
-  const overflowEnabled = () => overflowMode() === 'menu' && list.getAttribute('aria-orientation') !== 'vertical';
+  const orientation = () => list.getAttribute('aria-orientation') === 'vertical' ? 'vertical' : 'horizontal';
+  const overflowEnabled = () => overflowMode() === 'menu' && orientation() === 'horizontal';
   const bar = root.ownerDocument.createElement('div'); bar.className = 'hw-tab-bar';
   const details = root.ownerDocument.createElement('details'); details.className = 'hw-tabs-overflow'; details.hidden = true;
   const summary = root.ownerDocument.createElement('summary'); summary.className = 'hw-tab-overflow-trigger'; summary.textContent = '…';
@@ -43,7 +44,8 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
   details.append(summary, menu);
   list.before(bar); bar.append(list, details);
   scope.add(() => { bar.replaceWith(list); });
-  remember(scope, list, ['data-hw-overflow', 'aria-hidden']);
+  remember(scope, root, ['data-orientation']);
+  remember(scope, list, ['data-hw-overflow']);
   tabs.forEach((tab, index) => {
     remember(scope, tab, ['aria-selected', 'tabindex', 'data-hw-overflow-hidden', 'aria-hidden']);
     const panel = panels[index]!;
@@ -58,6 +60,16 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
     button.setAttribute('aria-controls', panels[index]!.id);
     return button;
   });
+  const shown = new WeakMap<HTMLElement, string>();
+  /** The entry shows what the tab shows. Of a tab that aria-label names, it shows the icon and that name. */
+  const fillEntry = (button: HTMLButtonElement, tab: HTMLElement) => {
+    const name = tab.getAttribute('aria-label'), content = `${name ?? ''}\n${tab.innerHTML}`;
+    if (shown.get(button) === content) return;
+    shown.set(button, content);
+    const parts = [...(name ? tab.querySelectorAll('.hw-icon') : tab.childNodes)].map(node => node.cloneNode(true));
+    button.replaceChildren(...parts, ...(name ? [name] : []));
+    for (const node of button.querySelectorAll('[id]')) node.removeAttribute('id');
+  };
   let hidden = new Set<number>();
   let selected = options.value === undefined
     ? tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true' && !isDisabled(tab))
@@ -75,7 +87,8 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
     if (selected < 0 || isDisabled(tabs[selected]!)) selected = tabs.findIndex(tab => !isDisabled(tab));
     if (hidden.has(focusIndex) || focusIndex < 0 || isDisabled(tabs[focusIndex]!)) focusIndex = firstVisible();
     bar.dataset.hwOverflow = overflowMode(); list.dataset.hwOverflow = overflowMode();
-    if (hidden.size === tabs.length) list.setAttribute('aria-hidden', 'true'); else list.removeAttribute('aria-hidden');
+    bar.dataset.orientation = orientation(); if (hidden.size) bar.dataset.truncated = 'true'; else delete bar.dataset.truncated;
+    if (orientation() === 'vertical') root.dataset.orientation = 'vertical'; else delete root.dataset.orientation;
     tabs.forEach((tab, index) => {
       tab.setAttribute('aria-selected', String(index === selected));
       tab.tabIndex = !hidden.has(index) && index === focusIndex ? 0 : -1;
@@ -83,9 +96,7 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
       else { tab.removeAttribute('data-hw-overflow-hidden'); tab.removeAttribute('aria-hidden'); }
       panels[index]!.hidden = index !== selected;
       const button = overflowButtons[index]!;
-      // The overflow entry repeats the tab's own name; a value or generated id is never shown as text.
-      const label = tab.getAttribute('aria-label') || tab.textContent?.trim() || '';
-      if (button.textContent !== label) button.textContent = label;
+      fillEntry(button, tab);
       button.disabled = isDisabled(tab) || isDisabled(root);
       button.setAttribute('aria-pressed', String(index === selected));
     });
@@ -117,12 +128,11 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
     if (manual && (keyboard.key === 'Enter' || keyboard.key === ' ')) {
       keyboard.preventDefault(); select(values[index]!); return;
     }
-    const orientation = list.getAttribute('aria-orientation') === 'vertical' ? 'vertical' : 'horizontal';
     const recognized = keyboard.key === 'Home' || keyboard.key === 'End' ||
-      (orientation === 'vertical' ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight']).includes(keyboard.key);
+      (orientation() === 'vertical' ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight']).includes(keyboard.key);
     if (!recognized) return;
     keyboard.preventDefault();
-    const next = getNextEnabledIndex(index, keyboard.key, tabs.map((item, i) => ({ disabled: isDisabled(item) || hidden.has(i) })), getDirection(list), orientation);
+    const next = getNextEnabledIndex(index, keyboard.key, tabs.map((item, i) => ({ disabled: isDisabled(item) || hidden.has(i) })), getDirection(list), orientation());
     if (next < 0) return;
     if (!manual) select(values[next]!); else render(next);
     tabs[next]!.focus();
@@ -146,7 +156,7 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
   scope.listen(root.ownerDocument, 'click', event => {
     if (event.target && !details.contains(event.target as Node)) details.open = false;
   });
-  const observer = observeTabOverflow({ container: bar, tabs: () => tabs, enabled: overflowEnabled, onChange: indices => {
+  const observer = observeTabOverflow(bar, () => tabs, overflowEnabled, indices => {
     if (scope.destroyed) return;
     const activeElement = root.ownerDocument.activeElement;
     const focusedTab = tabs.indexOf(activeElement as HTMLElement);
@@ -167,14 +177,14 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
       if (activeElement && menu.contains(activeElement) && !isDisabled(activeElement)) (activeElement as HTMLElement).focus({preventScroll: true});
       else summary.focus({preventScroll: true});
     }
-  }});
+  });
   scope.add(observer.destroy);
   const MutationObserver = root.ownerDocument.defaultView?.MutationObserver;
   if (MutationObserver) {
     const mutations = new MutationObserver(() => { render(); observer.refresh(); });
     mutations.observe(root, {attributes: true, attributeFilter: ['aria-disabled', 'disabled', 'data-hw-overflow', 'data-hw-overflow-label']});
     mutations.observe(list, {attributes: true, attributeFilter: ['aria-orientation', 'dir']});
-    for (const tab of tabs) mutations.observe(tab, {attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'aria-label'], childList: true, characterData: true, subtree: true});
+    for (const tab of tabs) mutations.observe(tab, {attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'aria-label', 'data-icon'], childList: true, characterData: true, subtree: true});
     for (let ancestor = root.parentElement; ancestor; ancestor = ancestor.parentElement) {
       if (ancestor.localName === 'fieldset') mutations.observe(ancestor, {attributes: true, attributeFilter: ['disabled']});
     }

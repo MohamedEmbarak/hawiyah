@@ -1,32 +1,26 @@
-:where(.hw-tab):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-color-focus);
-  outline-offset: var(--hw-focus-offset);
-}
-.hw-tabs { min-inline-size: 0; color: var(--hw-color-text); }
-.hw-tab-list { display: flex; gap: var(--hw-space-1); overflow-x: auto; padding: 3px 3px 0; border-block-end: 1px solid var(--hw-color-border); scrollbar-width: thin; }
-.hw-tab { position: relative; flex: none; min-block-size: var(--hw-control-height); padding: var(--hw-space-3) var(--hw-space-4); border: 0; border-radius: var(--hw-radius-sm) var(--hw-radius-sm) 0 0; background: transparent; color: var(--hw-color-text-muted); font: inherit; font-size: var(--hw-text-sm); font-weight: var(--hw-weight-medium); cursor: pointer; }
-.hw-tab::after { content: ''; position: absolute; inset-inline: var(--hw-space-3); inset-block-end: 0; block-size: 3px; border-radius: 3px 3px 0 0; background: transparent; }
-.hw-tab:focus-visible { outline-offset: -4px; }
-.hw-tab[aria-selected='true'] { color: var(--hw-color-primary-text); font-weight: var(--hw-weight-semibold); }
-.hw-tab[aria-selected='true']::after { background: var(--hw-color-primary-text); }
-.hw-tab:hover:not(:disabled) { background: var(--hw-color-surface-hover); }
-.hw-tab:disabled, .hw-tab[aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }
-.hw-tab-panel { padding-block: var(--hw-space-5); outline-offset: -3px; }
-.hw-tab-list[aria-orientation='vertical'] { flex-direction: column; border-block-end: 0; border-inline-end: 1px solid var(--hw-color-border); overflow: visible; }
-.hw-tab-list[aria-orientation='vertical'] .hw-tab { text-align: start; border-radius: var(--hw-radius-sm); }
-.hw-tab-list[aria-orientation='vertical'] .hw-tab::after { inset-inline-start: auto; inset-inline-end: -1px; inset-block: var(--hw-space-2); inline-size: 3px; block-size: auto; }
-@media (forced-colors: active) {
-  .hw-tab[aria-selected='true']::after { background: Highlight; }
-}
-.hw-tabs[data-variant='pills'] .hw-tab-list { gap: var(--hw-space-2); padding: 3px; border: 0; }
-.hw-tabs[data-variant='pills'] .hw-tab { border-radius: var(--hw-radius-full); }
-.hw-tabs[data-variant='pills'] .hw-tab::after { display: none; }
-.hw-tabs[data-variant='pills'] .hw-tab[aria-selected='true'] { background: var(--hw-color-primary-subtle); }
-/* NIC global.css 2316–2427; responsive behavior master.js 1854–2079. */
+/* Tabs: a row of tabs above their panels, or a column of tabs beside them. One markup in the four adapters:
+   <div class="hw-tabs">
+     <div class="hw-tab-bar" data-hw-overflow="menu" data-orientation="horizontal">
+       <div class="hw-tab-list" role="tablist" aria-label="Request details" aria-orientation="horizontal" data-hw-overflow="menu">
+         <button class="hw-tab" type="button" role="tab" id="files-tab" aria-controls="files" aria-selected="true" tabindex="0">
+           <span class="hw-icon" data-icon="file-01" data-size="sm" aria-hidden="true"></span><span class="hw-tab-label">Files</span>
+         </button>
+       </div>
+       <details class="hw-tabs-overflow" hidden>
+         <summary class="hw-tab-overflow-trigger" aria-label="More sections">…</summary>
+         <div class="hw-tab-overflow-menu"><button class="hw-tab-overflow-item" type="button" aria-pressed="false">Fees</button></div>
+       </details>
+     </div>
+     <section class="hw-tab-panel" role="tabpanel" id="files" aria-labelledby="files-tab" tabindex="0">…</section>
+   </div>
+   A tab without an icon holds its label alone. HTML by hand has the list and the panels; createTabs puts the list into the
+   bar and adds the menu. While some tabs stand in the menu, the bar has data-truncated="true".
+   A column has aria-orientation="vertical" on the list, and data-orientation="vertical" on .hw-tabs, which createTabs copies
+   from the list: from 40rem the panel then stands beside the column.
+   The look follows NIC global.css 2316-2427, the menu in a bar of up to 991px master.js 1854-2079. */
 :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
   --hw-profile-tab-gap: 3px;
   --hw-profile-tab-height: 44px;
-  --hw-profile-tab-list-padding: 0px;
   --hw-profile-tab-rail: 3px;
   --hw-profile-tab-radius: 4px;
   --hw-profile-tab-weight: 400;
@@ -41,7 +35,6 @@
 :where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
   --hw-profile-tab-gap: initial;
   --hw-profile-tab-height: initial;
-  --hw-profile-tab-list-padding: initial;
   --hw-profile-tab-rail: initial;
   --hw-profile-tab-radius: initial;
   --hw-profile-tab-weight: initial;
@@ -53,51 +46,74 @@
   --hw-profile-tab-panel-padding: initial;
   --hw-profile-tab-hover-line: initial;
 }
-.hw-tabs { min-inline-size: 0; }
-.hw-tab-bar { position: relative; display: flex; align-items: stretch; min-inline-size: 0; max-inline-size: 100%; }
-.hw-tab-list { position: relative; z-index: 1; min-inline-size: 0; box-sizing: border-box; }
-.hw-tab-list:not([aria-orientation='vertical']) {
-  gap: var(--hw-profile-tab-gap, var(--hw-space-1));
-  padding: var(--hw-profile-tab-list-padding, 3px 3px 0); border-block-end: 0;
+.hw-tabs { min-inline-size: 0; color: var(--hw-color-text); }
+/* A grid with this column asks for no room of its own, so a row of many tabs never widens the grid or the flex row that the
+   page puts it into; a box that takes its width from its content still gets the whole row. */
+.hw-tab-bar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-inline-size: 0; max-inline-size: 100%; }
+.hw-tab-list {
+  position: relative; z-index: 1; display: flex; gap: var(--hw-profile-tab-gap, var(--hw-space-1)); box-sizing: border-box;
+  min-inline-size: 0; padding: 0; overflow-x: auto; scrollbar-width: thin;
 }
-.hw-tab-bar > .hw-tab-list { flex: 1 1 0%; }
-.hw-tab-list:not([aria-orientation='vertical'])::after, .hw-tab-bar:not(:has(> [aria-orientation='vertical']))::after {
+/* The tabs that stand in the menu keep their width for the next measurement and add no scroll bar. */
+.hw-tab-bar[data-truncated='true'] > .hw-tab-list { overflow: hidden; }
+.hw-tab[data-hw-overflow-hidden='true'] { position: absolute; visibility: hidden; pointer-events: none; inset-inline-start: 0; inset-block-start: 0; }
+/* The rail lies behind the tabs, so the line of the selected one covers it. The bar draws it under its whole width, and
+   the list where there is no bar and in a column. */
+.hw-tab-bar::after, .hw-tab-list::after {
   content: ''; position: absolute; z-index: 0; pointer-events: none; inset-inline: 0; inset-block-end: 0;
   block-size: var(--hw-profile-tab-rail, 1px); border-radius: 9999px; background: var(--hw-color-border);
 }
-.hw-tab-bar > .hw-tab-list::after { display: none; }
-.hw-tab-bar:has(> .hw-tabs-overflow:not([hidden])) > .hw-tab-list[data-hw-overflow='menu']:not([aria-orientation='vertical']) { overflow: hidden; }
-.hw-tab-list[aria-orientation='vertical'] { flex-basis: 100%; }
-.hw-tab[data-hw-overflow-hidden='true'] {
-  position: absolute; visibility: hidden; pointer-events: none; inset-inline-start: 0; inset-block-start: 0;
-}
+.hw-tab-list::after { z-index: -1; }
+.hw-tab-bar > .hw-tab-list::after, .hw-tab-bar[data-orientation='vertical']::after { display: none; }
+
 .hw-tab, .hw-tab-overflow-trigger {
-  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  position: relative; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--hw-space-2);
   flex: none; min-block-size: var(--hw-profile-tab-height, var(--hw-control-height));
   padding: 12px 16px; border: 0; border-radius: var(--hw-profile-tab-radius, var(--hw-radius-sm));
   background: transparent; color: var(--hw-color-text-muted); font: inherit; font-size: 14px;
   font-weight: var(--hw-profile-tab-weight, var(--hw-weight-medium));
-  line-height: var(--hw-profile-tab-line-height, inherit); white-space: nowrap; cursor: pointer; text-decoration: none;
+  line-height: var(--hw-profile-tab-line-height, inherit); white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color var(--hw-duration-fast);
 }
 .hw-tab::after, .hw-tab-overflow-trigger::after {
   content: ''; position: absolute; inset-inline: var(--hw-profile-tab-inset, var(--hw-space-3));
   inset-block-end: 1px; block-size: 3px; border-radius: 9999px; background: transparent;
 }
-.hw-tab:hover:not(:disabled, [aria-disabled='true']), .hw-tab-overflow-trigger:hover { background: var(--hw-color-surface-hover); }
-.hw-tab:active:not(:disabled, [aria-disabled='true']), .hw-tab-overflow-trigger:active { background: var(--hw-color-action-secondary-hover); }
-.hw-tab:is(:hover, :active):not(:disabled, [aria-disabled='true'])::after, .hw-tab-overflow-trigger:is(:hover, :active)::after { background: var(--hw-profile-tab-hover-line, transparent); }
-.hw-tab[aria-selected='true'], .hw-tab[aria-selected='true']:is(:hover, :active), .hw-tab-overflow-trigger[data-active='true'], .hw-tab-overflow-trigger[data-active='true']:is(:hover, :active) {
-  background: transparent; color: var(--hw-profile-tab-active-color, var(--hw-color-primary-text)); font-weight: var(--hw-profile-tab-active-weight, var(--hw-weight-semibold));
+.hw-tab-label { min-inline-size: 0; }
+/* The first tab stays in the row at every width. A label for which there is no room beside the button of the menu wraps. */
+.hw-tab-list[data-hw-overflow='menu']:not([aria-orientation='vertical']) > .hw-tab:first-child { max-inline-size: calc(100% - 72px); white-space: normal; }
+.hw-tab-bar[data-truncated='true'] > .hw-tab-list > .hw-tab:first-child { max-inline-size: 100%; }
+@media (hover: hover) {
+  .hw-tab:hover:where(:not(:disabled, [aria-disabled='true'])), .hw-tab-overflow-trigger:hover { background: var(--hw-color-surface-hover); }
+  .hw-tab:hover:where(:not(:disabled, [aria-disabled='true']))::after, .hw-tab-overflow-trigger:hover::after { background: var(--hw-profile-tab-hover-line, transparent); }
 }
+.hw-tab[aria-selected='true'], .hw-tab-overflow-trigger[data-active='true'] { color: var(--hw-profile-tab-active-color, var(--hw-color-primary-text)); font-weight: var(--hw-profile-tab-active-weight, var(--hw-weight-semibold)); }
 .hw-tab[aria-selected='true']::after, .hw-tab-overflow-trigger[data-active='true']::after { background: var(--hw-color-primary-text); }
-.hw-tab:focus:not(:disabled, [aria-disabled='true']), .hw-tab-overflow-trigger:focus { color: var(--hw-color-text); background: transparent; outline: 2px solid var(--hw-color-focus-contrast); outline-offset: -2px; }
+.hw-tab:focus:where(:not(:disabled, [aria-disabled='true'])), .hw-tab-overflow-trigger:focus { color: var(--hw-color-text); background: transparent; outline: 2px solid var(--hw-color-focus-contrast); outline-offset: -2px; }
+.hw-tab:active:where(:not(:disabled, [aria-disabled='true'])), .hw-tab-overflow-trigger:active { background: var(--hw-color-action-outline-active); color: var(--hw-color-text); }
 .hw-tab:is(:disabled, [aria-disabled='true']) { background: transparent; color: var(--hw-color-on-disabled); cursor: not-allowed; }
-.hw-tab-panel { margin-block-start: var(--hw-profile-tab-panel-gap, 0px); padding-block: var(--hw-profile-tab-panel-padding, var(--hw-space-5)); }
+.hw-tab-panel { margin-block-start: var(--hw-profile-tab-panel-gap, 0px); padding-block: var(--hw-profile-tab-panel-padding, var(--hw-space-5)); outline-offset: -3px; }
 /* The Angular hw-tab element wraps its own panel; it generates no box of its own. */
 .hw-tabs > hw-tab { display: contents; }
-.hw-tabs-overflow { flex: 0 0 72px; min-inline-size: 0; }
+
+/* A column of tabs. */
+.hw-tab-list[aria-orientation='vertical'] { flex-direction: column; overflow: visible; }
+.hw-tab-list[aria-orientation='vertical']::after { display: block; inset-block: 0; inset-inline: auto 0; inline-size: var(--hw-profile-tab-rail, 1px); block-size: auto; }
+.hw-tab-list[aria-orientation='vertical'] .hw-tab { justify-content: flex-start; white-space: normal; overflow-wrap: anywhere; text-align: start; }
+.hw-tab-list[aria-orientation='vertical'] .hw-tab::after { inset-inline: auto 0; inset-block: var(--hw-space-2); inline-size: 3px; block-size: auto; }
+@media (min-width: 40rem) {
+  /* A long label wraps at 16rem, or earlier: enlarged text leaves the panel half of the width. The second row is for what
+     stands under the column. */
+  .hw-tabs[data-orientation='vertical'] { display: grid; grid-template-columns: fit-content(min(16rem, 50%)) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: var(--hw-space-6); }
+  .hw-tabs[data-orientation='vertical'] > :is(.hw-tab-bar, .hw-tab-list) { grid-area: 1 / 1; }
+  /* The first line of the panel stands beside the first label. */
+  .hw-tabs[data-orientation='vertical'] > .hw-tab-panel, .hw-tabs[data-orientation='vertical'] > hw-tab > .hw-tab-panel { grid-area: 1 / 2 / -1 / -1; margin-block-start: 0; padding-block: .625rem; }
+  :where(.hw-tabs[data-orientation='vertical'] > .hw-tab-panel, .hw-tabs[data-orientation='vertical'] > hw-tab > .hw-tab-panel) > :where(:first-child) { margin-block-start: 0; }
+}
+
+.hw-tabs-overflow { inline-size: 72px; min-inline-size: 0; }
 .hw-tabs-overflow[hidden] { display: none; }
-.hw-tab-overflow-trigger { position: relative; z-index: 1; inline-size: 100%; block-size: 100%; list-style: none; font-size: 18px; font-weight: 700; }
+.hw-tab-overflow-trigger { z-index: 1; inline-size: 100%; block-size: 100%; list-style: none; font-size: 18px; font-weight: 700; }
 .hw-tab-overflow-trigger::-webkit-details-marker { display: none; }
 .hw-tab-overflow-menu {
   position: absolute; z-index: 20; inset-block-start: 100%; inset-inline-end: 0;
@@ -107,15 +123,23 @@
   background: var(--hw-color-surface); color: var(--hw-color-text); box-shadow: var(--hw-shadow-pagination, var(--hw-shadow-lg));
 }
 .hw-tab-overflow-item {
-  display: block; box-sizing: border-box; inline-size: 100%; min-block-size: 40px;
+  display: flex; align-items: center; gap: var(--hw-space-2); box-sizing: border-box; inline-size: 100%; min-block-size: 40px;
   padding: 8px 16px; border: 0; border-radius: 4px; background: transparent; color: inherit;
   font: inherit; font-size: 14px; text-align: start; white-space: normal; overflow-wrap: anywhere; cursor: pointer;
+  transition: background-color var(--hw-duration-fast);
 }
-.hw-tab-overflow-item:hover:not(:disabled) { background: var(--hw-color-surface-hover); }
+@media (hover: hover) { .hw-tab-overflow-item:hover:where(:not(:disabled, [aria-disabled='true'])) { background: var(--hw-color-surface-hover); } }
 .hw-tab-overflow-item[aria-pressed='true'] { font-weight: 700; box-shadow: inset calc(3px * var(--_hw-inline-sign, 1)) 0 var(--hw-color-primary-text); }
-.hw-tab-overflow-item:disabled { color: var(--hw-color-on-disabled); cursor: not-allowed; }
 .hw-tab-overflow-item:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: -2px; }
+.hw-tab-overflow-item:active:where(:not(:disabled, [aria-disabled='true'])) { background: var(--hw-color-action-outline-active); }
+.hw-tab-overflow-item:is(:disabled, [aria-disabled='true']) { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+
+.hw-tabs[data-variant='pills'] .hw-tab-list { gap: var(--hw-space-2); padding: 3px 0; }
+.hw-tabs[data-variant='pills'] .hw-tab { border-radius: var(--hw-radius-full); }
+.hw-tabs[data-variant='pills'] .hw-tab::after { display: none; }
+.hw-tabs[data-variant='pills'] .hw-tab[aria-selected='true'] { background: var(--hw-color-primary-subtle); }
 .hw-tabs[data-variant='pills'] :is(.hw-tab-bar, .hw-tab-list)::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .hw-tab, .hw-tab-overflow-trigger, .hw-tab-overflow-item { transition: none; } }
 @media (forced-colors: active) {
   .hw-tab-list::after, .hw-tab-bar::after { background: GrayText; }
   .hw-tab[aria-selected='true']::after, .hw-tab-overflow-trigger[data-active='true']::after { background: Highlight; }

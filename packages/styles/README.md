@@ -68,8 +68,8 @@ compiler, or CSS-in-JS runtime.
 | Choices | `hw-choice` on a label; `hw-checkbox`, `hw-radio`, `hw-switch` on native inputs |
 | Choice groups | `hw-radio-group` and `hw-checkbox-group` on a `fieldset` with `hw-field`; `data-orientation="vertical|horizontal"` |
 | Choice group parts | `hw-choice-list` around the options; `hw-choice-description` on the text under the label of an option |
-| Tabs | `hw-tabs`, `hw-tab-list`, `hw-tab`, `hw-tab-panel`; `aria-selected`; optional vertical `aria-orientation` |
-| Tab overflow | `hw-tab-bar`, `hw-tabs-overflow` (`details`), `hw-tab-overflow-trigger` (`summary`), `hw-tab-overflow-menu`, `hw-tab-overflow-item`; controller-owned `data-hw-overflow-hidden`; [source and keyboard notes](../../docs/nic-tabs.md) |
+| Tabs | `hw-tabs`, `hw-tab-list`, `hw-tab`, `hw-tab-label` (the text of a tab with an icon), `hw-tab-panel`; `aria-selected`; for a column `aria-orientation="vertical"` on the list and `data-orientation="vertical"` on `hw-tabs`, which sets the panel beside it from 40rem |
+| Tab overflow | `hw-tab-bar`, `hw-tabs-overflow` (`details`), `hw-tab-overflow-trigger` (`summary`), `hw-tab-overflow-menu`, `hw-tab-overflow-item`; controller-owned `data-hw-overflow-hidden` on a tab and `data-truncated` on the bar; [source and keyboard notes](../../docs/nic-tabs.md) |
 | Content navigation | `hw-content-nav`, `hw-content-nav-heading`, `hw-content-nav-list`, `hw-content-nav-sublist`, `hw-content-nav-link`, `hw-content-nav-marker`, `hw-content-nav-label`; `aria-current="location"`; optional `data-sticky="true"`, `--hw-content-nav-top`, `--hw-content-nav-bottom-reserve`, `--hw-content-nav-indent` |
 | Dialog | `hw-dialog` on native `dialog`; `hw-dialog-header`, `hw-dialog-body`, `hw-dialog-footer` |
 | Combobox | `hw-combobox`, `hw-input`, `hw-listbox`, `hw-option`; `data-active` for keyboard focus, `aria-selected` for committed selection; `--hw-listbox-max-block-size` sets the height of the open list (default `18rem`), and an option row is `--hw-control-height` tall, padding included, unless its label wraps |

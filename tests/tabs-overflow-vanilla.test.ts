@@ -2,8 +2,8 @@ import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {createTabs} from '../packages/vanilla/src/tabs';
 const cleanups:Array<()=>void>=[];
 let width=272;
-const disconnect=vi.fn();
-beforeEach(()=>{vi.useFakeTimers();width=272;disconnect.mockClear();vi.stubGlobal('ResizeObserver',class {observe(){} unobserve(){} disconnect(){disconnect();}});vi.spyOn(HTMLElement.prototype,'clientWidth','get').mockImplementation(function(this:HTMLElement){return this.classList.contains('hw-tab-bar')?width:0;});vi.spyOn(HTMLElement.prototype,'getBoundingClientRect').mockImplementation(function(this:HTMLElement){return {width:this.getAttribute('role')==='tab'?100:0,height:40,x:0,y:0,top:0,left:0,right:100,bottom:40,toJSON(){}};});});
+const disconnect=vi.fn(),sizes=new Set<()=>void>();
+beforeEach(()=>{vi.useFakeTimers();width=272;disconnect.mockClear();vi.stubGlobal('ResizeObserver',class {constructor(private readonly report:()=>void){sizes.add(report);} observe(){} unobserve(){} disconnect(){sizes.delete(this.report);disconnect();}});vi.spyOn(HTMLElement.prototype,'getBoundingClientRect').mockImplementation(function(this:HTMLElement){return {width:this.getAttribute('role')==='tab'?100:this.classList.contains('hw-tab-bar')?width:0,height:40,x:0,y:0,top:0,left:0,right:100,bottom:40,toJSON(){}};});});
 afterEach(()=>{for(const cleanup of cleanups.splice(0))cleanup();document.body.replaceChildren();vi.restoreAllMocks();vi.unstubAllGlobals();vi.useRealTimers();});
 // The application's name for the overflow disclosure; a test that checks missing text passes label=''.
 function mount(extra='',disabled='',label='data-hw-overflow-label="المزيد من التبويبات"'){
@@ -15,7 +15,7 @@ const tabs=(root:HTMLElement)=>[...root.querySelectorAll<HTMLButtonElement>('[ro
 const summary=(root:HTMLElement)=>root.querySelector<HTMLElement>('summary')!;
 const details=(root:HTMLElement)=>root.querySelector<HTMLDetailsElement>('.hw-tabs-overflow')!;
 const items=(root:HTMLElement)=>[...root.querySelectorAll<HTMLButtonElement>('.hw-tab-overflow-item')];
-const hide=async(indices:number[])=>{width=indices.length===4?72:indices.length===1?372:indices.length?272:1000;window.dispatchEvent(new Event('resize'));await vi.runOnlyPendingTimersAsync();};
+const hide=async(indices:number[])=>{width=indices.length===3?72:indices.length===1?372:indices.length?272:1000;for(const report of sizes)report();await vi.runOnlyPendingTimersAsync();};
 const key=(target:HTMLElement,name:string)=>target.dispatchEvent(new KeyboardEvent('keydown',{key:name,bubbles:true,cancelable:true}));
 
 it('preserves active panels and selects an omitted tab with one event and summary focus',async()=>{
@@ -36,14 +36,15 @@ it('excludes overflowed and disabled tabs from roving arrows in automatic and ma
  expect(items(root)[0]!.disabled).toBe(true);items(root)[0]!.click();expect(controller.value).toBe('two');
 });
 it('closes on Escape and outside press, and returns focus when a resize moves controls',async()=>{
- const root=mount();enhance(root);tabs(root)[3]!.focus();await hide([2,3]);expect(document.activeElement).toBe(summary(root));
+ const root=mount();enhance(root);await hide([]);tabs(root)[3]!.focus();await hide([2,3]);expect(document.activeElement).toBe(summary(root));
  details(root).open=true;items(root)[0]!.focus();key(items(root)[0]!,'Escape');expect(details(root).open).toBe(false);expect(document.activeElement).toBe(summary(root));
  details(root).open=true;document.querySelector<HTMLButtonElement>('#outside')!.click();expect(details(root).open).toBe(false);
  details(root).open=true;items(root)[0]!.focus();await hide([3]);expect(document.activeElement).toBe(tabs(root)[2]);expect(tabs(root)[2]!.tabIndex).toBe(0);
  await hide([2,3]);items(root)[1]!.focus();await hide([3]);expect(document.activeElement).toBe(items(root)[0]);
  details(root).open=true;items(root)[0]!.focus();await hide([]);expect(details(root).hidden).toBe(true);expect(details(root).open).toBe(false);expect(document.activeElement).toBe(tabs(root)[3]);
- await hide([0,1,2,3]);expect(root.querySelector('[role="tablist"]')!.getAttribute('aria-hidden')).toBe('true');expect(tabs(root).every(tab=>tab.tabIndex===-1)).toBe(true);expect(details(root).hidden).toBe(false);
- await hide([]);expect(root.querySelector('[role="tablist"]')!.hasAttribute('aria-hidden')).toBe(false);
+ // The first tab keeps its place at every width.
+ const bar=root.querySelector<HTMLElement>('.hw-tab-bar')!;await hide([1,2,3]);expect(tabs(root).map(tab=>tab.dataset.hwOverflowHidden)).toEqual([undefined,'true','true','true']);expect(tabs(root).map(tab=>tab.tabIndex)).toEqual([0,-1,-1,-1]);expect(details(root).hidden).toBe(false);expect(bar.dataset.truncated).toBe('true');
+ await hide([]);expect(details(root).hidden).toBe(true);expect(bar.hasAttribute('data-truncated')).toBe(false);
 });
 it('retains scrolling and vertical opt-outs, labels safely, and refreshes on orientation or label changes',async()=>{
  const root=mount('data-hw-overflow="scroll"','','data-hw-overflow-label="More tabs"');enhance(root);await hide([2,3]);

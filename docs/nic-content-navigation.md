@@ -72,6 +72,8 @@ is inferred for browser-managed smooth scrolling. Hajj, source navbar markup,
 global ID-prefix behavior and official certification claims remain excluded.
 Since 2026-12-22 the hover fill is `--hw-color-surface-hover`, which is Neutral 100 in
 light mode as before and `#384250` in dark mode, where the former fill equals a card.
+Since 2026-12-23 a pressed link has the fill `--hw-color-action-outline-active`, on the
+focused link too, and the hover fill is for pointers that can hover.
 
 ## Validation
 

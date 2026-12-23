@@ -22,7 +22,7 @@ it('does not measure tabs or start a timer when the DOM has no layout', () => {
   const container = document.querySelector('div')!; const tabs = [...container.querySelectorAll('button')];
   without(container, 'getBoundingClientRect'); tabs.forEach(tab => without(tab, 'getBoundingClientRect'));
   const onChange = vi.fn();
-  const observer = observeTabOverflow({ container, tabs: () => tabs, enabled: () => true, onChange });
+  const observer = observeTabOverflow(container, () => tabs, () => true, onChange);
   observer.refresh();
   expect(vi.getTimerCount()).toBe(0);
   expect(() => vi.runAllTimers()).not.toThrow();

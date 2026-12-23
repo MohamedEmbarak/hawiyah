@@ -17,12 +17,14 @@ const cleanups: Array<() => void | Promise<void>> = [];
 const items = () => ['a','b','c','d','e'].map(value => ({value,label: `Tab ${value}`,content: `Panel ${value}`,disabled: value === 'c'}));
 type State = {value: string; items: ReturnType<typeof items>; overflow: 'menu'|'scroll'; orientation: 'horizontal'|'vertical'; activationMode: 'automatic'|'manual'};
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
+/** Every tab is 100px wide, the bar as wide as its page says. jsdom has no layout, so a change of width is reported by hand. */
+const sizes = new Set<() => void>();
 beforeEach(() => {
   const original = HTMLElement.prototype.getBoundingClientRect;
-  vi.spyOn(HTMLElement.prototype,'getBoundingClientRect').mockImplementation(function(this:HTMLElement){if(this.matches('[role="tab"]'))return {x:0,y:0,left:0,top:0,right:100,bottom:44,width:100,height:44,toJSON(){return {};}};return original.call(this);});
-  vi.spyOn(HTMLElement.prototype,'clientWidth','get').mockImplementation(function(this:HTMLElement){return Number(this.closest<HTMLElement>('[data-test-width]')?.dataset.testWidth ?? 0);});
+  vi.spyOn(HTMLElement.prototype,'getBoundingClientRect').mockImplementation(function(this:HTMLElement){const width=this.matches('[role="tab"]')?100:this.matches('.hw-tab-bar')?Number(this.closest<HTMLElement>('[data-test-width]')?.dataset.testWidth ?? 0):undefined;return width===undefined?original.call(this):{x:0,y:0,left:0,top:0,right:width,bottom:44,width,height:44,toJSON(){return {};}};});
+  vi.stubGlobal('ResizeObserver',class {constructor(private readonly report:()=>void){sizes.add(report);}observe(){}unobserve(){}disconnect(){sizes.delete(this.report);}});
 });
-afterEach(async () => {for(const fn of cleanups.splice(0))await fn();TestBed.resetTestingModule();vi.restoreAllMocks();document.body.replaceChildren();});
+afterEach(async () => {for(const fn of cleanups.splice(0))await fn();TestBed.resetTestingModule();vi.restoreAllMocks();vi.unstubAllGlobals();document.body.replaceChildren();expect(sizes.size).toBe(0);});
 
 async function mount(adapter:string,initial:Partial<State>={},controlled=false){
   const host=document.createElement('div');host.dataset.testWidth='350';document.body.append(host);
@@ -44,7 +46,7 @@ async function mount(adapter:string,initial:Partial<State>={},controlled=false){
   await sync();await flush();
   const root=()=>host.querySelector<HTMLElement>('.hw-tabs')!;
   const run=async(fn:()=>void)=>{await act(async()=>{fn();await Promise.resolve();});await flush();};
-  const resize=async(width:number)=>run(()=>{host.dataset.testWidth=String(width);window.dispatchEvent(new Event('resize'));});
+  const resize=async(width:number)=>run(()=>{host.dataset.testWidth=String(width);for(const report of sizes)report();});
   return {host,state,changed,root,run,resize,sync:async()=>{await sync();await flush();}};
 }
 const hiddenTabs=(root:HTMLElement)=>[...root.querySelectorAll('[role="tab"][data-hw-overflow-hidden="true"]')].map(node=>node.textContent);
@@ -89,8 +91,11 @@ for(const adapter of ['react','vue','angular']){
     await m.resize(450);expect(details.open).toBe(true);expect(document.activeElement).toBe(details.querySelector('[data-hw-overflow-value="e"]'));
     await m.resize(900);expect(details.hidden).toBe(true);expect(document.activeElement).toBe(m.root().querySelectorAll('[role="tab"]')[4]);expect(selected(m.root())).toBe('Tab a');
   });
-  it(`${adapter}: an extremely narrow bar uses the disclosure without an empty exposed tablist`,async()=>{
-    const m=await mount(adapter);await m.resize(120);expect(hiddenTabs(m.root())).toHaveLength(5);expect(m.root().querySelector('[role="tablist"]')!.getAttribute('aria-hidden')).toBe('true');expect(m.root().querySelector('details')!.hidden).toBe(false);
+  it(`${adapter}: an extremely narrow bar keeps its first tab, and a bar wider than 991px scrolls instead of filling the menu`,async()=>{
+    const m=await mount(adapter),bar=()=>m.root().querySelector<HTMLElement>('.hw-tab-bar')!;await m.resize(120);expect(hiddenTabs(m.root())).toEqual(['Tab b','Tab c','Tab d','Tab e']);expect(m.root().querySelector('details')!.hidden).toBe(false);
+    expect(m.root().querySelector('[role="tablist"]')!.hasAttribute('aria-hidden')).toBe(false);expect(m.root().querySelectorAll('[role="tab"][tabindex="0"]')).toHaveLength(1);expect(bar().dataset.truncated).toBe('true');
+    m.state.items=Array.from({length:12},(_,index)=>({value:`t${index}`,label:`Tab ${index}`,content:`Panel ${index}`,disabled:false}));await m.sync();await m.resize(991);expect(hiddenTabs(m.root())).toHaveLength(3);
+    await m.resize(992);expect(hiddenTabs(m.root())).toEqual([]);expect(bar().hasAttribute('data-truncated')).toBe(false);expect(m.root().querySelector('details')!.hidden).toBe(true);await m.resize(991);expect(hiddenTabs(m.root())).toHaveLength(3);
   });
 }
 for(const adapter of ['react','vue'])it(`${adapter}: rejected controlled overflow changes do not replace the active panel or later steal focus`,async()=>{

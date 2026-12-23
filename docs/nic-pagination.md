@@ -81,6 +81,8 @@ represented with semantic disabled colors and native disabled controls. Since
 2026-12-22 no opacity is added to these colors, an unavailable pagination marks the
 current page in the disabled text color, and the hover fill is
 `--hw-color-surface-hover` (Neutral 100 in light mode as before, `#384250` in dark mode).
+Since 2026-12-23 a pressed control has the fill `--hw-color-action-outline-active` (Neutral
+200), on the focused control too, and the hover fill is for pointers that can hover.
 Mobile numeric targets are wider than the source's 20px minimum, and controls
 wrap instead of overflowing. Menu positioning is bounded to the pagination's
 width, rather than depending on external Bootstrap/Popper positioning code.

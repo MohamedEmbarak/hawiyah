@@ -163,7 +163,7 @@ describe('Angular server rendering', () => {
     expect(panels).toHaveLength(5);
     expect(panels.filter(panel => !/\shidden(=|\s|>)/.test(panel))).toHaveLength(2);
     expect(html).toMatch(/<section[^>]*role="tabpanel"[^>]*hidden=""[^>]*><p>Overview panel<\/p>/);
-    expect(html).toMatch(/aria-selected="true"[^>]*>Details</);
+    expect(html).toMatch(/aria-selected="true"[^>]*>(?:<!--[^>]*-->)*Details</);
   });
 
   it('writes model values into the server markup', async () => {

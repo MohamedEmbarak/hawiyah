@@ -625,10 +625,10 @@ import from it. The comment of each function in `src/` is its reference.
   `observeVisibleArea` (the on-screen keyboard), `observeScrollableBody` (a stop for the
   keyboard) and `prepareAnnouncer` (the regions of `announce`, in advance).
 - Gestures: `createSwipe` turns pages, `bindSwipeDismiss` pushes an element over its edge.
-- Layout: `keepPanelInView`, `observeTabOverflow`, `getTabOverflowIndices`,
-  `createAccordionMotion`, `revealNavigationCurrent`.
-- Rows that do not fit: `observeItemOverflow` says which entries belong into a menu and
-  takes the place of `observeTabOverflow`; `revealInline` brings an entry into view.
+- Layout: `keepPanelInView`, `createAccordionMotion`, `revealNavigationCurrent`.
+- Rows that do not fit: `observeItemOverflow` says which entries belong into a menu,
+  `observeTabOverflow` does so for the bar of a tab list, and `revealInline` brings an
+  entry into view.
 - Links and lists of links: `bindFragmentLink`, `getFragmentHref`, `getFragmentId`,
   `isLinkNavigationHandled`, `observeContentNavigation`, `getNavigationItemKind`,
   `isNavigationGroupOpen`, `getNavigationCurrentId`, `getPortalBranchSummary`,

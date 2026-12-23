@@ -11,7 +11,7 @@ each adapter. No source script or icon font is embedded.
 | Header padding 16px plus transparent 2px border (1688–1693) | 18px item inset around the summary | Derived equivalent box geometry; high for the described nested header/button markup. |
 | Trigger padding 12px/16px, weight 600, 16px/24px type (1736–1739) | Same summary content metrics; a single-line header totals 84px including the outer inset | Literal CSS plus box arithmetic; wrapping stays intrinsic. |
 | Body padding 16px (1708–1710) | Content extends back through the item inset with its own 16px padding | Equivalent body alignment without changing adapter DOM. |
-| Hover Neutral 100; focus Neutral 200; 150ms ease-in-out (1695–1734) | Shared semantic hover surface and `--hw-color-accordion-focus`; separate color transition | Literal source light values; high. No independent pressed state is specified. |
+| Hover Neutral 100; focus Neutral 200; 150ms ease-in-out (1695–1734) | Shared semantic hover surface and `--hw-color-accordion-focus`; separate color transition | Literal source light values; high. The source names no pressed state: since 2026-12-23 it is Neutral 200, `--hw-color-action-outline-active`, with the text color of the page. |
 | 18px down indicator, 1px optical offset, -180-degree rotation, 200ms ease-in-out (1740–1766) | Existing licensed SVG; `--hw-duration-accordion-indicator: 200ms`; native fallback also gets the chevron | Source geometry/timing; SVG substitution is explicit. |
 
 The 300ms **height** transition remains separately backed by Mobile Components

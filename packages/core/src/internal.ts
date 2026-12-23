@@ -46,8 +46,7 @@ export { observeOutsidePress, openInTopLayer, placePanel, watchCloseRequest } fr
 export type { PanelAlign, PanelAnchor, PanelOptions, PanelPlacement } from './panel.js';
 export { keepPanelInView } from './panel-position.js';
 export { focusClickedTrigger } from './trigger-focus.js';
-export { observeTabOverflow, getTabOverflowIndices } from './tab-overflow.js';
-export type { TabOverflowObserver, TabOverflowOptions } from './tab-overflow.js';
+export { observeTabOverflow } from './tab-overflow.js';
 export { normalizePaginationTotal, normalizePaginationPage } from './pagination.js';
 export { observeContentNavigation } from './content-navigation.js';
 export type { ContentNavigationOptions, ContentNavigationObserver } from './content-navigation.js';
