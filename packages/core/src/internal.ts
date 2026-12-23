@@ -37,6 +37,8 @@ export { normalizeHeadingLevel } from './heading.js';
 export { checkIcon, isDirectionalIcon } from './icons.js';
 export { createHoverTimer } from './hover-timer.js';
 export type { HoverTimer, HoverTimerOptions } from './hover-timer.js';
+export { holdsContent } from './content-mount.js';
+export type { ContentHistory } from './content-mount.js';
 export { createConfirmQuestion, getConfirmFocus, holdFields } from './confirm-dialog.js';
 export type { ConfirmQuestion } from './confirm-dialog.js';
 export { createModal } from './modal.js';
@@ -66,6 +68,7 @@ export { getSearchSuggestions, requestSearchDialogClose } from './search-suggest
 export type { SearchSuggestionMatch, SearchSuggestionSegment } from './search-suggestions.js';
 export { getPortalBranchSummary } from './portal-branch.js';
 export { prepareToastDismissFocus } from './toast-focus.js';
+export { bindToastSwipe } from './toast-swipe.js';
 export { createFileUploadAnnouncer } from './file-upload-state.js';
 export type { FileUploadStatus } from './file-upload-state.js';
 export { isFileDrag } from './file-selection.js';

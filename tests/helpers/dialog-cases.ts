@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetTextWarnings, toneIcons, type IconName } from '../../packages/core/dist/index.js';
 import { giveBox } from '../../packages/core/test/fixtures/layout';
 import { stubNativeDialog } from './native-dialog';
+import { giveSize, swipe } from './swipe';
 
 export type DialogKind = 'Dialog' | 'Drawer' | 'NavigationDrawer' | 'DialogRoot' | 'DrawerRoot';
 /** The inputs of the look. `variant` and `placement` belong to a dialog, `side` and `surface` to a drawer. */
@@ -47,9 +48,11 @@ const pressBeside = () => {
   const dialog = outer(); giveBox(dialog, { left: 100, top: 100, width: 200, height: 200 });
   for (const type of ['pointerdown', 'click']) dialog.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: 20, clientY: 20, button: 0 }));
 };
+/** A finger that pushes the panel over the edge that the stylesheet names. */
+const pushAway = () => { const dialog = outer(); dialog.style.setProperty('--_hw-swipe-edge', 'end'); giveSize(dialog, 200); swipe(dialog.querySelector('h2')!, 120, 0); };
 /** Every way out that a reader has. A `cancel` event alone is the Back gesture of a phone. */
 const ways: ReadonlyArray<readonly [reason: string, use: () => unknown]> = [
-  ['escape', () => press(at('inside'))], ['escape', () => outer().dispatchEvent(new Event('cancel', { cancelable: true }))], ['backdrop', pressBeside], ['close-button', () => closeButton().click()],
+  ['escape', () => press(at('inside'))], ['escape', () => outer().dispatchEvent(new Event('cancel', { cancelable: true }))], ['backdrop', pressBeside], ['close-button', () => closeButton().click()], ['swipe', pushAway],
 ];
 
 /** The markup of a packaged dialog without content. Ids are named after what they belong to. */
@@ -122,7 +125,7 @@ export function dialogCases(adapter: string, kinds: readonly DialogKind[], mount
     it('[DIALOG-WAYS-01] a way out that is off does nothing and asks nothing', async () => {
       const page = await start(kind, { closeOnEscape: false, closeOnBackdrop: false }); await opened(page); expect(outer().getAttribute('closedby')).toBe('none');
       let key!: KeyboardEvent; const cancel = new Event('cancel', { cancelable: true });
-      await page.run(() => { key = press(at('inside')); outer().dispatchEvent(cancel); pressBeside(); });
+      await page.run(() => { key = press(at('inside')); outer().dispatchEvent(cancel); pressBeside(); pushAway(); });
       expect(key.defaultPrevented).toBe(true); expect(cancel.defaultPrevented).toBe(true); expect(outer().open).toBe(true); expect(page.log).toEqual([]);
       if (adapter !== 'vanilla') { await page.update({ closeOnEscape: true }); expect(outer().hasAttribute('closedby')).toBe(false); await page.run(() => press(at('inside'))); expect(outer().open).toBe(false); }
     });

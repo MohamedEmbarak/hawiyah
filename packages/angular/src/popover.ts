@@ -1,7 +1,9 @@
 import { booleanAttribute, ChangeDetectorRef, Component, Directive, ElementRef, EventEmitter, HostListener, inject, Input, Output, ViewChild } from '@angular/core';
 import type { SimpleChanges } from '@angular/core';
-import { focusClickedTrigger, keepPanelInView } from '@hawiyah/core/internal';
+import type { ContentMount } from '@hawiyah/core';
+import { afterMotion, focusClickedTrigger, keepPanelInView } from '@hawiyah/core/internal';
 import { HwButtonDirective } from './button';
+import { HwOverlayContentDirective, OverlayContent, type HwOverlayContentContext } from './content-mount';
 import { injectIsBrowser } from './platform';
 import { injectId } from './ids';
 import { HwTexts } from './text';
@@ -18,6 +20,13 @@ export class HwPopoverComponent extends HwNamedRoot {
   @Input() triggerVariant: HwButtonDirective['variant'] = 'secondary';
   /** The edge of the trigger that the panel lines up with. */
   @Input() align: 'start' | 'end' = 'start';
+  /** When `<ng-template hwPopoverContent>` is rendered: `all` from the start, `visited` with the first opening, after which it
+   * stays with what the reader typed, and `active` only while the panel is open. Other content is always there. */
+  @Input() mount: ContentMount = 'all';
+  /** The movement of opening or closing has ended; carries the state that was reached. */
+  @Output() readonly openChangeCompleted = new EventEmitter<boolean>();
+  /** @internal The templates that the application gives for the content. */
+  readonly lazy = new OverlayContent(this, () => 'hw-popover', () => this.close(true));
   /** The application's own button, which registers itself; the packaged one is rendered only without it. */
   protected ownTrigger?: HTMLElement;
   /** @internal Called by the trigger directives. */
@@ -32,8 +41,15 @@ export class HwPopoverComponent extends HwNamedRoot {
   private placed = ''; private release?: () => void;
   /** Shifts the panel back inside the viewport once it is rendered open; the shift goes when it closes. */
   protected place() { const next = this.open ? this.align : ''; if (!this.browser || next === this.placed) return; this.release?.(); this.placed = next; this.release = next && this.panel ? keepPanelInView(this.panel.nativeElement) : undefined; }
-  ngAfterViewChecked() { this.place(); }
-  ngOnDestroy() { this.release?.(); }
+  /** The state whose movement was followed last. */
+  private followed = false; private endMotion?: () => void;
+  private follow() {
+    if (!this.browser || this.open === this.followed) return;
+    const open = this.followed = this.open; if (open) this.lazy.opened();
+    this.endMotion?.(); this.endMotion = afterMotion(this.panel!.nativeElement, () => { if (!open) this.lazy.left(); this.openChangeCompleted.emit(open); });
+  }
+  ngAfterViewChecked() { this.place(); this.follow(); }
+  ngOnDestroy() { this.release?.(); this.endMotion?.(); }
   /** The open state the component itself last produced; a different bound value was written by the application. */
   private settled = false;
   /** True during ngOnChanges when the application, not the reader, opened the popup. */
@@ -64,4 +80,10 @@ export class HwPopoverComponent extends HwNamedRoot {
 export class HwPopoverTriggerDirective extends HwTriggerDirective {
   protected readonly popup = inject(HwPopoverComponent);
   constructor() { super(); this.popup.useTrigger(this.element); }
+}
+/** What the panel renders when the input `mount` of hw-popover says so. `let-close="close"` closes the panel and gives the focus back. */
+@Directive({selector: 'ng-template[hwPopoverContent]', standalone: true})
+export class HwPopoverContentDirective extends HwOverlayContentDirective {
+  protected readonly content = inject(HwPopoverComponent).lazy;
+  static ngTemplateContextGuard(_directive: HwPopoverContentDirective, context: unknown): context is HwOverlayContentContext { return true; }
 }

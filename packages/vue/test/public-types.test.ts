@@ -14,7 +14,7 @@ const control = ['element', 'focus'], overlay = ['close', 'show'];
 const exposed: Record<string, string[]> = {
   ...Object.fromEntries(['Button', 'Checkbox', 'DateFields', 'DatePicker', 'FileDropzone', 'FileUpload', 'IdentifierField', 'NumberField', 'PasswordField', 'PinInput', 'Radio', 'SearchField', 'Select', 'Slider', 'Switch', 'TagInput', 'TextField', 'Textarea'].map(name => [name, control])),
   ...Object.fromEntries(['Calendar', 'ConfirmationPanel', 'CopyButton', 'ErrorSummary', 'IconButton', 'ResultsView'].map(name => [name, ['focus']])),
-  ...Object.fromEntries(['Dialog', 'DialogRoot', 'Drawer', 'DrawerRoot', 'NavigationDrawer'].map(name => [name, ['close', 'element', 'show']])),
+  ...Object.fromEntries(['ConfirmDialog', 'Dialog', 'DialogRoot', 'Drawer', 'DrawerRoot', 'NavigationDrawer'].map(name => [name, ['close', 'element', 'show']])),
   Combobox: ['close', 'element', 'focus', 'show'], Menu: overlay, Popover: overlay,
 };
 /** A value for each required prop, which is enough for every component to render. */

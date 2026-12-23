@@ -1,4 +1,4 @@
-import { createCleanup, hasText, isDisabled, prepareToastDismissFocus } from '@hawiyah/core/internal';
+import { bindToastSwipe, createCleanup, hasText, isDisabled, prepareToastDismissFocus } from '@hawiyah/core/internal';
 import { emit, eventElement, named, remember, requireText, templated, text, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
 
@@ -116,5 +116,6 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
     const toast = button.closest<HTMLElement>('[data-hw-toast]');
     if (toast && own(toast)) { event.preventDefault(); dismiss(toast); }
   });
+  scope.add(bindToastSwipe(root, dismiss));
   return {dismiss, destroy: () => scope.destroy()};
 }

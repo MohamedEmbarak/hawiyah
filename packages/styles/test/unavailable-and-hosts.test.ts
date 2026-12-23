@@ -29,15 +29,16 @@ describe('Angular wrapper hosts',()=>{
     for(const host of block) expect(display(host),host).toEqual(['display: block;']);
     for(const host of ['hw-table','hw-data-table','hw-carousel']) expect(display(host),host).toEqual(['display: block; min-inline-size: 0; max-inline-size: 100%;']);
     for(const host of ['hw-popover','hw-menu']) expect(display(host),host).toEqual(['display: inline-block; max-inline-size: 100%;']);
-    for(const host of ['hw-toggle-group','hw-content-navigation']) expect(display(host),host).toEqual(['display: contents;']);
+    // A closed dialog has no box, and a host with one would still take a gap in a stack.
+    for(const host of ['hw-toggle-group','hw-content-navigation','hw-dialog','hw-drawer','hw-navigation-drawer','hw-confirm-dialog']) expect(display(host),host).toEqual(['display: contents;']);
     const added=rules.filter(rule=>!rule.hosts.includes('hw-container')&&!rule.hosts.includes('hw-card'));
     expect(added).toHaveLength(4);
     for(const rule of added) expect(rule.guarded,rule.hosts[0]).toBe(true);
     const every=rules.flatMap(rule=>rule.hosts);
     expect(new Set(every).size).toBe(every.length);
   });
-  it('leaves hosts that are their own root, and dialogs in the top layer, without a rule',()=>{
-    for(const host of ['hw-alert','hw-badge','hw-chip','hw-spinner','hw-skeleton','hw-avatar','hw-avatar-group','hw-button-group','hw-empty-state','hw-stat','hw-cookie-consent','hw-side-navigation','hw-tooltip','hw-dialog','hw-drawer','hw-radio','hw-link','hw-portal-header','hw-portal-layout']) expect(display(host),host).toEqual([]);
+  it('leaves hosts that are their own root without a rule',()=>{
+    for(const host of ['hw-alert','hw-badge','hw-chip','hw-spinner','hw-skeleton','hw-avatar','hw-avatar-group','hw-button-group','hw-empty-state','hw-stat','hw-cookie-consent','hw-side-navigation','hw-tooltip','hw-radio','hw-link','hw-portal-header','hw-portal-layout']) expect(display(host),host).toEqual([]);
     expect(layout).not.toMatch(/(^|[\s,(])hw-alert\b/m);
   });
 });

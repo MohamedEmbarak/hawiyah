@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { ADAPTERS, box, computed, openCase, section, type Adapter, type OpenOptions } from './support';
+import { ADAPTERS, box, computed, openCase, screenKeyboard, section, type Adapter, type OpenOptions } from './support';
 
 // The case dialog-look in a browser: the width of each size, the sheets of a narrow window, what stays in view while the text
 // scrolls, the place of the parts, and the movement.
@@ -132,6 +132,18 @@ for (const adapter of ADAPTERS) {
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' }); const forced = await show(root, 'notice'); expect((await computed(forced.locator('.hw-dialog-icon .hw-icon'), ['background-color']))['background-color']).not.toBe((await computed(forced, ['background-color']))['background-color']);
   });
 }
+
+test('[DIALOG-KEYBOARD-01] every layout stands with its buttons in the part of the window that the on-screen keyboard leaves free', async ({ page }) => {
+  const root = await start(page, 'vanilla', NARROW);
+  for (const name of ['plain', 'long', 'notice', 'long notice', 'sheet', 'long sheet', 'narrow whole', 'drawer', 'drawer long', 'drawer bottom', 'drawer sheet', 'drawer narrow whole']) {
+    const dialog = await show(root, name), before = await box(dialog); await screenKeyboard(page, 340);
+    await expect.poll(async () => (await box(dialog)).bottom, name).toBeLessThanOrEqual(341);
+    const { top, bottom } = await box(dialog); expect(top, name).toBeGreaterThanOrEqual(0); expect((await box(dialog.getByRole('button', { name: 'Send' }))).bottom, `${name}: the buttons`).toBeLessThanOrEqual(341);
+    if (name === 'plain' || name === 'notice') near(top, 340 - bottom, `${name}: in the middle of what is left`, 2); if (name === 'sheet' || name === 'drawer bottom') near(bottom, 340, `${name}: on the keyboard`);
+    await screenKeyboard(page, null); await expect.poll(() => box(dialog), `${name}, afterwards`).toEqual(before);
+    await hide(page, dialog); expect(await root.locator('dialog').evaluateAll(nodes => nodes.filter(node => (node as HTMLElement).style.length).length), `${name}: nothing stays on it`).toBe(0);
+  }
+});
 
 /** Where a dialog stands at the first moment of its opening, and what moves then. */
 const firstMoment = (dialog: Locator) => dialog.evaluate(node => {

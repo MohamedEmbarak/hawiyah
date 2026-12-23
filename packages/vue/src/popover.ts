@@ -2,8 +2,9 @@ import { computed, defineComponent, h, mergeProps, onBeforeUnmount, onMounted, r
 import type { PropType } from "vue";
 import { focusClickedTrigger, restoreFocus } from "@hawiyah/core/internal";
 import type { ButtonVariant } from "./button.js";
+import { mountProp, useContentMount } from "./content-mount.js";
 import { needText, rootLabel, useValue, withoutName } from "./shared.js";
-import { usePanelInView, useClosedWhileDisabled } from "./panel.js";
+import { usePanelInView, usePanelMotion, useClosedWhileDisabled } from "./panel.js";
 
 export const Popover = defineComponent({
   name: "HwPopover",
@@ -19,8 +20,13 @@ export const Popover = defineComponent({
     disabled: Boolean,
     /** The edge of the trigger that the panel lines up with. */
     align: { type: String as PropType<"start" | "end">, default: "start" },
+    mount: mountProp,
   },
-  emits: { "update:open": (_value: boolean) => true },
+  emits: {
+    "update:open": (_value: boolean) => true,
+    /** The movement of opening or closing has ended, with the state that was reached. */
+    openChangeComplete: (_open: boolean) => true,
+  },
   setup(props, { attrs, slots, emit, expose }) {
     const id = `hw-${useId()}`;
     const root = ref<HTMLElement>();
@@ -38,6 +44,8 @@ export const Popover = defineComponent({
       if (focus) restoreFocus(trigger());
     };
     usePanelInView(panel, () => shown.value, () => props.align);
+    const { present, ended } = useContentMount(() => props.mount, shown);
+    usePanelMotion(panel, () => shown.value, (open) => { ended(open); emit("openChangeComplete", open); });
     const outside = (event: Event) => {
       if (model.value.value && !root.value?.contains(event.target as Node))
         close();
@@ -100,7 +108,7 @@ export const Popover = defineComponent({
               "aria-labelledby": attrs["aria-labelledby"],
               hidden: !shown.value,
             },
-            slots.default?.({ close: () => close(true) }),
+            present() ? slots.default?.({ close: () => close(true) }) : undefined,
           ),
         ],
       );

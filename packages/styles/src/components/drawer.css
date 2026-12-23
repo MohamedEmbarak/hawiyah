@@ -5,7 +5,8 @@
 .hw-drawer {
   --_hw-drawer-size: 28rem; --_hw-drawer-room: 1rem;
   --_hw-dialog-away: calc(100% * var(--_hw-inline-sign, 1)) 0; --_hw-dialog-away-opacity: 1; --_hw-dialog-away-scale: 1; --_hw-dialog-motion: var(--hw-duration-slow);
-  --_hw-dialog-swiped: var(--hw-swipe-offset) 0;
+  /* The browser scrolls up and down and enlarges. A swipe towards the edge is for the drawer. */
+  --_hw-swipe-edge: end; --_hw-dialog-swiped: var(--hw-swipe-offset) 0; --_hw-dialog-touch: pan-y pinch-zoom;
   --_hw-dialog-safe-top: env(safe-area-inset-top, 0px); --_hw-dialog-safe-bottom: env(safe-area-inset-bottom, 0px); --_hw-dialog-safe-end: var(--_hw-window-end);
   position: fixed;
   inset-block: 0;
@@ -23,18 +24,16 @@
   background: var(--hw-color-surface-raised);
   color: var(--hw-color-text);
   box-shadow: var(--hw-shadow-lg);
-  /* The browser scrolls up and down and enlarges. A swipe towards the edge is for the drawer. */
-  touch-action: pan-y pinch-zoom;
 }
 .hw-drawer[data-size='sm'] { --_hw-drawer-size: var(--hw-width-xxs); }
 .hw-drawer[data-size='lg'] { --_hw-drawer-size: var(--hw-width-lg); }
 .hw-drawer[data-side='start'] {
-  --_hw-dialog-away: calc(-100% * var(--_hw-inline-sign, 1)) 0;
+  --_hw-swipe-edge: start; --_hw-dialog-away: calc(-100% * var(--_hw-inline-sign, 1)) 0;
   --_hw-dialog-safe-start: var(--_hw-window-start); --_hw-dialog-safe-end: 0px;
   inset-inline: 0 auto;
 }
 .hw-drawer[data-side='bottom'] {
-  --_hw-dialog-away: 0 100%; --_hw-dialog-swiped: 0 var(--hw-swipe-offset);
+  --_hw-swipe-edge: bottom; --_hw-dialog-away: 0 100%; --_hw-dialog-swiped: 0 var(--hw-swipe-offset); --_hw-dialog-touch: auto;
   --_hw-dialog-safe-top: 0px; --_hw-dialog-safe-start: var(--_hw-window-start);
   inset-block: auto var(--hw-keyboard-inset, 0px);
   inset-inline: 0;
@@ -43,7 +42,6 @@
   max-block-size: min(85dvh, var(--hw-visible-block-size, 100dvh));
   border-start-start-radius: var(--hw-profile-dialog-radius);
   border-start-end-radius: var(--hw-profile-dialog-radius);
-  touch-action: auto;
 }
 .hw-drawer[data-size='full'] {
   --_hw-drawer-size: 100%; --_hw-drawer-room: 0px;
