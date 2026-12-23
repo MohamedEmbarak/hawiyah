@@ -28,7 +28,7 @@ export const Tabs = defineComponent({
   emits: { 'update:modelValue': (_value: string) => true },
   /** `tab` is what a tab shows in place of its label, in the row and in the menu; it names the tab, and holds no link, button
    * or field. `actions` stands at the end of the row and is not part of the tab list. */
-  slots: Object as SlotsType<{ tab?: { item: TabItem; index: number; selected: boolean }; panel?: { item: TabItem; index: number }; actions?: Record<string, never> }>,
+  slots: Object as SlotsType<{ tab: { item: TabItem; index: number; selected: boolean }; panel: { item: TabItem; index: number }; actions: Record<string, never> }>,
   setup(props, { attrs, slots, emit }) {
     const id = `hw-${useId()}`;
     const model = useValue(() => props.modelValue, props.defaultValue ?? props.items.find(item => !item.disabled)?.value ?? '', value => emit('update:modelValue', value));

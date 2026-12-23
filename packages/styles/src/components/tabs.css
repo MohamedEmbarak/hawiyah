@@ -65,7 +65,7 @@
    the list where there is no bar and in a column. */
 .hw-tab-bar::after, .hw-tab-list::after {
   content: ''; position: absolute; z-index: 0; pointer-events: none; inset-inline: 0; inset-block-end: 0;
-  block-size: var(--hw-profile-tab-rail, 1px); border-radius: 9999px; background: var(--hw-color-border);
+  block-size: var(--hw-profile-tab-rail, 1px); border-radius: 9999px; background: var(--_hw-tab-rail, var(--hw-color-border));
 }
 .hw-tab-list::after { z-index: -1; }
 .hw-tab-bar > .hw-tab-list::after, .hw-tab-bar[data-orientation='vertical']::after { display: none; }
@@ -84,8 +84,9 @@
   inset-block-end: 1px; block-size: 3px; border-radius: 9999px; background: transparent;
 }
 .hw-tab-label { min-inline-size: 0; }
-/* The first tab stays in the row at every width. A label for which there is no room beside the button of the menu wraps. */
-.hw-tab-list[data-hw-overflow='menu']:not([aria-orientation='vertical']) > .hw-tab:first-child { max-inline-size: calc(100% - 72px); white-space: normal; }
+/* The first tab stays in the row at every width. A label for which there is no room beside the button of the menu wraps, and
+   a word that is longer than the room breaks. */
+.hw-tab-list[data-hw-overflow='menu']:not([aria-orientation='vertical']) > .hw-tab:first-child { max-inline-size: calc(100% - 72px); white-space: normal; overflow-wrap: anywhere; }
 .hw-tab-list[data-hw-overflow='menu']:not([aria-orientation='vertical']) > .hw-tab:only-child, .hw-tab-bar[data-truncated='true'] > .hw-tab-list > .hw-tab:first-child { max-inline-size: 100%; }
 @media (hover: hover) {
   .hw-tab:hover:where(:not(:disabled, [aria-disabled='true'])), .hw-tab-overflow-trigger:hover { background: var(--hw-color-surface-hover); }
@@ -118,19 +119,29 @@
 :is(.hw-tabs[data-align='end'], .hw-tabs[data-align='end'] > .hw-tab-bar) > .hw-tab-list { justify-content: safe end; }
 :is(.hw-tabs[data-align='fill'], .hw-tabs[data-align='fill'] > .hw-tab-bar:not([data-truncated])) > .hw-tab-list:not([aria-orientation='vertical']) > .hw-tab { flex: 1 0 auto; }
 
-/* Actions stand at the end of the row, with one rail under both. A browser without :has() shows them on a line of their own. */
+/* Actions stand at the end of the row. A browser without :has() shows them on a line of their own. */
 .hw-tab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); margin-block-start: var(--hw-space-2); }
 .hw-tab-actions:empty { display: none; }
 .hw-tabs > :is(.hw-tab-bar, .hw-tab-list) { grid-area: 1 / 1; }
 .hw-tabs > .hw-tab-panel, .hw-tabs > hw-tab > .hw-tab-panel { grid-column: 1 / -1; }
-/* The tabs keep half of the row: actions for which that leaves no room wrap. */
-.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) { display: grid; grid-template-columns: minmax(50%, 1fr) auto; }
-.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > .hw-tab-actions { grid-area: 1 / 2; justify-content: end; align-self: center; margin-block: 0; margin-inline-start: var(--hw-space-3); }
-.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty))::before {
-  content: ''; grid-area: 1 / 1 / 2 / -1; align-self: end; pointer-events: none;
-  block-size: var(--hw-profile-tab-rail, 1px); border-radius: 9999px; background: var(--hw-color-border);
+/* On a small screen the actions keep their size, and go to a line of their own where the tabs would have no room for a first
+   one of 8rem and the button of the menu. */
+.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2) var(--hw-space-3); }
+.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > :is(.hw-tab-bar, .hw-tab-list) { flex: 1 1 min(100%, calc(8rem + 72px)); }
+.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > .hw-tab-actions { max-inline-size: 100%; margin-block-start: 0; }
+.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > :is(.hw-tab-panel, hw-tab > .hw-tab-panel) { flex: none; inline-size: 100%; margin-block-start: calc(var(--hw-profile-tab-panel-gap, 0px) - var(--hw-space-2)); }
+/* From 40rem one rail lies under both. Actions that need more than half of the row wrap. */
+@media (min-width: 40rem) {
+  .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(50%); gap: 0; }
+  .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > .hw-tab-actions { grid-area: 1 / 2; justify-content: end; margin-inline-start: var(--hw-space-3); }
+  .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty))::before {
+    content: ''; grid-area: 1 / 1 / 2 / -1; align-self: end; pointer-events: none;
+    block-size: var(--hw-profile-tab-rail, 1px); border-radius: 9999px; background: var(--_hw-tab-rail, var(--hw-color-border));
+  }
+  .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > :is(.hw-tab-bar, .hw-tab-list)::after { display: none; }
 }
-.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > :is(.hw-tab-bar, .hw-tab-list)::after { display: none; }
+/* In a grid the margin of what stands first in the panel adds to the space above the panel. */
+:where(.hw-tabs:has(> .hw-tab-actions:not(:empty)) > .hw-tab-panel, .hw-tabs:has(> .hw-tab-actions:not(:empty)) > hw-tab > .hw-tab-panel) > :where(:first-child) { margin-block-start: 0; }
 
 /* A column of tabs. */
 .hw-tab-list[aria-orientation='vertical'] { flex-direction: column; overflow: visible; }
@@ -142,8 +153,8 @@
      stands under the column. */
   .hw-tabs[data-orientation='vertical'] { display: grid; grid-template-columns: fit-content(min(16rem, 50%)) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: var(--hw-space-6); }
   .hw-tabs[data-orientation='vertical'] > .hw-tab-actions { grid-area: 2 / 1; align-self: start; margin-block-start: var(--hw-space-4); }
-  /* The first line of the panel stands beside the first label. */
-  .hw-tabs[data-orientation='vertical'] > .hw-tab-panel, .hw-tabs[data-orientation='vertical'] > hw-tab > .hw-tab-panel { grid-area: 1 / 2 / -1 / -1; margin-block-start: 0; padding-block: .625rem; }
+  /* The first line of the panel, of 1.5rem, stands beside the first label, a line of 1.25rem under 12px. */
+  .hw-tabs[data-orientation='vertical'] > .hw-tab-panel, .hw-tabs[data-orientation='vertical'] > hw-tab > .hw-tab-panel { grid-area: 1 / 2 / -1 / -1; margin-block-start: 0; padding-block: calc(12px - .125rem); }
   :where(.hw-tabs[data-orientation='vertical'] > .hw-tab-panel, .hw-tabs[data-orientation='vertical'] > hw-tab > .hw-tab-panel) > :where(:first-child) { margin-block-start: 0; }
 }
 
@@ -177,8 +188,8 @@
 .hw-tabs[data-variant='pills'] :is(.hw-tab-bar, .hw-tab-list)::after, .hw-tabs[data-variant='pills']::before { display: none; }
 @media (prefers-reduced-motion: reduce) { .hw-tab, .hw-tab-overflow-trigger, .hw-tab-overflow-item { transition: none; } }
 @media (forced-colors: active) {
+  .hw-tabs { --_hw-tab-rail: GrayText; }
   .hw-tab-list { animation: none; }
-  .hw-tabs::before, .hw-tab-list::after, .hw-tab-bar::after { background: GrayText; }
   :is(.hw-tab, .hw-tab-overflow-item):is(:disabled, [aria-disabled='true']) { color: GrayText; }
   .hw-tab[aria-selected='true']::after, .hw-tab-overflow-trigger[data-active='true']::after { background: Highlight; }
   /* Fills and shadows are taken away here. The ring of the focus is wider and stands in place of this line. */

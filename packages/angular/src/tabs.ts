@@ -18,7 +18,9 @@ export class HwTabLabelDirective {
 }
 /** Content of a panel that is rendered when `mount` of the tabs says so: `<ng-template hwTabContent>` inside `hw-tab`. */
 @Directive({ selector: 'ng-template[hwTabContent]', standalone: true })
-export class HwTabContentDirective { /** @internal */ readonly template = inject<TemplateRef<unknown>>(TemplateRef); }
+export class HwTabContentDirective {
+  /** @internal */ readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+}
 
 /** Renders its own panel, so projected content stays in the view that declares it and
  * the tabset can be hydrated after server rendering. */
@@ -51,7 +53,7 @@ const tabContent = `@if (tab.icon) {<hw-icon [name]="tab.icon" size="sm" /><span
 @Component({ selector: 'hw-tabs', standalone: true, imports: [HwIconComponent, NgTemplateOutlet],
   template: `<div class="hw-tabs" [attr.dir]="dir || null" [attr.data-orientation]="orientation === 'vertical' ? 'vertical' : null" [attr.data-align]="align === 'start' ? null : align"><div #tabBar class="hw-tab-bar" [attr.data-hw-overflow]="overflow" [attr.data-orientation]="orientation" [attr.data-truncated]="hiddenTabs().length ? 'true' : null">
   <div class="hw-tab-list" [attr.data-hw-overflow]="overflow" role="tablist" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.aria-orientation]="orientation" (focusout)="left($event)">@for (tab of tabs; track tab.value; let i = $index) {<button #tabButton class="hw-tab" type="button" role="tab" [id]="tabId(i)" [attr.aria-controls]="panelId(i)" [attr.aria-selected]="activeValue === tab.value" [attr.data-hw-overflow-hidden]="hiddenTabs().includes(i) ? 'true' : null" [attr.aria-hidden]="hiddenTabs().includes(i) || null" [attr.aria-disabled]="tab.disabled || null" [tabIndex]="!hiddenTabs().includes(i) && focusValue === tab.value ? 0 : -1" (click)="select(tab.value)" (focus)="focusedValue = tab.value" (keydown)="keydown($event, i)">${tabContent}</button>}</div>
-  <details #overflowDetails class="hw-tabs-overflow" [hidden]="!hiddenTabs().length" (keydown)="overflowKey($event)"><summary class="hw-tab-overflow-trigger" [attr.aria-label]="overflow === 'menu' ? texts.need('overflowLabel', overflowLabel, 'overflow is menu') : null" [attr.data-active]="overflowActive || null">…</summary><div class="hw-tab-overflow-menu">@for (i of hiddenTabs(); track i) {@if (tabs.get(i); as tab) {<button type="button" class="hw-tab-overflow-item" [attr.data-hw-overflow-value]="tab.value" [attr.aria-disabled]="tab.disabled || null" [attr.aria-pressed]="tab.value === activeValue" (click)="overflowSelect(tab.value)">${tabContent}</button>}}</div></details>
+  <details #overflowDetails class="hw-tabs-overflow" [hidden]="!hiddenTabs().length" (keydown)="overflowKey($event)"><summary class="hw-tab-overflow-trigger" [attr.aria-label]="overflow === 'menu' ? texts.need('overflowLabel', overflowLabel, 'overflow is menu') : overflowLabel || null" [attr.data-active]="overflowActive || null">…</summary><div class="hw-tab-overflow-menu">@for (i of hiddenTabs(); track i) {@if (tabs.get(i); as tab) {<button type="button" class="hw-tab-overflow-item" [attr.data-hw-overflow-value]="tab.value" [attr.aria-disabled]="tab.disabled || null" [attr.aria-pressed]="tab.value === activeValue" (click)="overflowSelect(tab.value)">${tabContent}</button>}}</div></details>
   </div><div class="hw-tab-actions"><ng-content select="[hwTabsActions]" /></div><ng-content /></div>` })
 export class HwTabsComponent extends HwNamedRoot {
   @Input() id = injectId('hw-tabs');

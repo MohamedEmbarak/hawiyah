@@ -75,8 +75,10 @@ for (const adapter of ADAPTERS) {
       // Three pixels at the edge, which the browser may round to a neighbour; the marker covers the rail there.
       const rail = await line(1, 'border'); expect(rail).toHaveLength(3); expect(Math.abs(rail[0]!)).toBeLessThanOrEqual(1); expect(await line(0, 'primary-text')).toEqual(rail); expect(await line(0, 'border')).toEqual([]); expect(await line(1, 'primary-text')).toEqual([]);
       // The first line of the panel stands beside the first label.
-      const first = await panel.locator('p').evaluate((node) => { const range = document.createRange(); range.selectNodeContents(node); const { top, height } = range.getClientRects()[0]!; return top + height / 2; });
-      expect(Math.abs(first - (await inside(page, adapter, 0)).text.middle)).toBeLessThanOrEqual(1.5);
+      for (const size of ['200%', '100%']) {
+        await enlarge(page, size); const first = await panel.locator('p').evaluate((node) => { const range = document.createRange(); range.selectNodeContents(node); const { top, height } = range.getClientRects()[0]!; return top + height / 2; });
+        expect(Math.abs(first - (await inside(page, adapter, 0)).text.middle), `text ${size}`).toBeLessThanOrEqual(1.5);
+      }
       await tabs.nth(0).press('ArrowDown'); await expect(tabs.nth(1)).toBeFocused(); await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true'); await expect(panel).toHaveText(lang === 'en' ? /^Three documents/ : /^أُرفقت/);
     });
 
@@ -117,8 +119,10 @@ for (const adapter of ADAPTERS) {
       const center = await measure(rowOf(page, adapter, 'center')), end = await measure(rowOf(page, adapter, 'end')), fill = await measure(rowOf(page, adapter, 'fill'));
       for (const { whole, list, hidden } of [center, end, fill]) { expect(list.width).toBeCloseTo(whole.width, 1); expect(hidden).toBe(0); }
       expect(center.tabs[0]!.start).toBeGreaterThan(100); expect(center.tabs[0]!.start).toBeCloseTo(center.whole.width - center.tabs.at(-1)!.end, 0); expect(end.tabs.at(-1)!.end).toBeCloseTo(end.whole.width, 0); expect(end.tabs[0]!.start).toBeGreaterThan(200);
+      expect(fill.tabs[0]!.start).toBeCloseTo(0, 0); expect(fill.tabs.at(-1)!.end).toBeCloseTo(fill.whole.width, 0); for (const [index, tab] of center.tabs.entries()) expect(end.tabs[index]!.width).toBeCloseTo(tab.width, 1);
       // Every tab takes the same share of what is free, so a longer label still has the wider tab.
-      expect(fill.tabs[0]!.start).toBeCloseTo(0, 0); expect(fill.tabs.at(-1)!.end).toBeCloseTo(fill.whole.width, 0); expect(fill.tabs[2]!.width).toBeGreaterThan(fill.tabs[3]!.width); for (const [index, tab] of center.tabs.entries()) expect(end.tabs[index]!.width).toBeCloseTo(tab.width, 1);
+      await rowOf(page, adapter, 'fill').evaluate((node) => { for (const tab of node.querySelectorAll<HTMLElement>('[role=tab]')) tab.style.flexGrow = '0'; });
+      const own = (await measure(rowOf(page, adapter, 'fill'))).tabs, shares = fill.tabs.map((tab, index) => tab.width - own[index]!.width); expect(shares[0]).toBeGreaterThan(50); for (const share of shares) expect(share).toBeCloseTo(shares[0]!, 0);
     });
 
     test(`tabs-parts ${adapter} [tabs-scroll-reveal] a row that scrolls shows the chosen tab and a part of the next one, and the page stands still (${lang})`, async ({ page }) => {
@@ -157,7 +161,7 @@ for (const adapter of ADAPTERS) {
     }
   });
 
-  test(`tabs-parts ${adapter} [tabs-bar-actions] Tab goes from the tabs to the menu, the actions and the panel, and the row wraps where there is no room`, async ({ page }) => {
+  test(`tabs-parts ${adapter} [tabs-bar-actions] Tab goes from the tabs to the menu, the actions and the panel, and the actions leave the row where it has no room for a first tab`, async ({ page }) => {
     await openCase(page, 'tabs-parts', { adapters: [adapter], viewport: { width: 480, height: 900 } });
     const row = rowOf(page, adapter, 'actions'), chosen = row.getByRole('tab').first(); await expect(row.locator('.hw-tab-overflow-trigger')).toBeVisible(); await chosen.focus();
     const stops: string[] = []; for (let step = 0; step < 4; step++) { await page.keyboard.press('Tab'); stops.push(await page.evaluate(() => { const { className, textContent } = document.activeElement as HTMLElement; return className === 'hw-button' ? textContent! : className; })); }
@@ -166,9 +170,16 @@ for (const adapter of ADAPTERS) {
       await enlarge(page, size);
       for (const width of [1280, 640, 360, 320]) {
         await page.setViewportSize({ width, height: 900 }); const at = `${width} px, text ${size}`; expect(await overflow(page), at).toBeLessThanOrEqual(0);
-        const { whole, bar, actions } = await measure(row); expect(bar.width, at).toBeGreaterThanOrEqual(whole.width / 2 - 1); for (const button of actions!.buttons) { expect(button.start, at).toBeGreaterThanOrEqual(bar.end); expect(button.end, at).toBeLessThanOrEqual(whole.width + 1); expect(button.height, at).toBeGreaterThanOrEqual(24); }
+        const { whole, bar, actions, panel } = await measure(row), beside = width === 1280 || width === 640;
+        for (const button of actions!.buttons) { expect(button.start, at).toBeGreaterThanOrEqual(beside ? bar.end : 0); expect(button.end, at).toBeLessThanOrEqual(whole.width + 1); expect(button.height, at).toBeGreaterThanOrEqual(24); }
+        // From 40rem half of the row is for the tabs. Below that they have the whole of it when they would lose their first one.
+        expect(bar.width, at).toBeGreaterThanOrEqual((beside ? whole.width / 2 : whole.width) - 1); expect(actions!.top, at).toBeGreaterThanOrEqual(beside ? 0 : bar.bottom); expect(panel.top, at).toBeGreaterThanOrEqual(actions!.bottom);
+        await expect.poll(() => chosen.evaluate((tab) => tab.scrollWidth - tab.clientWidth), { message: `${at}: the first tab is whole` }).toBeLessThanOrEqual(1);
       }
     }
+    // A small action stays in the row of a phone.
+    await enlarge(page, '100%'); await page.setViewportSize({ width: 360, height: 900 }); await row.locator('.hw-tab-actions button').first().evaluate((button) => { (button as HTMLElement).style.display = 'none'; });
+    const { whole, bar, actions } = await measure(row); expect(actions!.buttons[1]!.end).toBeCloseTo(whole.width, 0); expect(actions!.buttons[1]!.start).toBeGreaterThanOrEqual(bar.end + 11); expect((actions!.top + actions!.bottom) / 2).toBeCloseTo((bar.top + bar.bottom) / 2, 0);
   });
 }
 
