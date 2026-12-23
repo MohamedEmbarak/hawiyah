@@ -10,16 +10,16 @@ without enhancement: do not put `hidden` or `data-open="false"` in initial HTML.
   <header class="hw-portal-header" data-hw="portal-header">
     <a class="hw-skip-link" href="#portal-content">انتقل إلى المحتوى</a>
     <div class="hw-portal-notice">…</div>
-    <a class="hw-portal-brand" href="/">هوية</a>
+    <a class="hw-portal-brand" href="/"><span>هوية</span></a>
     <button class="hw-button hw-portal-menu-toggle" type="button" data-hw-portal-toggle>
       <span class="hw-icon" data-icon="menu-01" aria-hidden="true"></span>القائمة
     </button>
     <nav aria-label="التنقل الرئيسي" data-hw-portal-navigation>
-      <ul><li><a href="/services" aria-current="page">الخدمات</a></li></ul>
+      <ul><li><a class="hw-link" href="/services" aria-current="page">الخدمات</a></li></ul>
     </nav>
     <div class="hw-portal-header-actions"><a class="hw-button" data-variant="ghost" href="/en/" lang="en">English</a></div>
   </header>
-  <nav class="hw-secondary-nav" aria-label="التنقل الثانوي">
+  <nav class="hw-secondary-nav" data-hw="secondary-nav" aria-label="التنقل الثانوي">
     <ul><li><a href="/services" aria-current="page">دليل الخدمات</a></li></ul>
   </nav>
   <main class="hw-portal-layout-main hw-container" id="portal-content" tabindex="-1">
@@ -89,6 +89,9 @@ controller writes the label on a brand that is not a link (`a[href]`) and has no
 </header>
 ```
 
+A brand of text stands in an element of its own, `<a class="hw-portal-brand" href="/"><span>هوية</span></a>`,
+as the other adapters write it.
+
 The skip link text is required content of the link (`skipLabel` in the framework
 adapters). `createPortalHeader` binds every `a.hw-skip-link` inside the header as a
 packaged fragment link through `createSkipLink`; a skip link elsewhere is bound
@@ -111,8 +114,8 @@ list. For a grouped panel, give each list a visible heading.
       <section class="hw-portal-branch-group">
         <h2>التراخيص</h2>
         <ul>
-          <li><a href="/licenses/new" aria-current="page">إصدار ترخيص</a></li>
-          <li><a href="/licenses/renew">تجديد ترخيص</a></li>
+          <li><a class="hw-link" href="/licenses/new" aria-current="page">إصدار ترخيص</a></li>
+          <li><a class="hw-link" href="/licenses/renew">تجديد ترخيص</a></li>
         </ul>
       </section>
     </div>
@@ -130,6 +133,23 @@ retain their native activation. Set `aria-current="page"` on the destination sel
 your router. Group order, labels, URL normalization and any optional artwork belong to
 the host application.
 
+A link to another site opens a new tab and says so: `target="_blank" rel="noopener noreferrer"`, and
+the words last in the link. The stylesheet draws the arrow. It never has `aria-current`.
+A badge follows the label, with the words that a screen reader reads in its place:
+
+```html
+<li><a class="hw-link" href="https://example.org/" target="_blank" rel="noopener noreferrer">الأنظمة<span class="hw-sr-only"> (يفتح في تبويب جديد)</span></a></li>
+<li><a class="hw-link" href="/requests">طلباتي<span class="hw-badge hw-navigation-badge" data-size="sm" aria-hidden="true">3</span><span class="hw-sr-only"> 3 طلبات مفتوحة</span></a></li>
+```
+
+## Secondary navigation
+
+`nav.hw-secondary-nav` holds ordinary page links with `aria-current`, not tabs or menus. Below 48rem
+they stand in one row that scrolls, from there in as many rows as they need; `data-overflow="scroll"`
+or `data-overflow="wrap"` fixes one of the two. `createSecondaryNav(nav)` (registered as
+`data-hw="secondary-nav"`) brings the link of the current page into view when it starts, and again
+with `refresh()` after the application moved `aria-current`; it returns `{ refresh, destroy }`.
+
 The NIC reference emits flat link lists and grouped columns in `master.js` lines 733–765
 and handles outside clicks and mobile toggles in lines 873–925. Its site-specific IDs,
 session storage and remote image URLs are unnecessary for this composition. Use artwork
@@ -143,23 +163,28 @@ use semantic tokens. The layout itself adds no animations.
 
 ## Mobile navigation bar
 
-Use `variant="mobile"` on `SecondaryNav` (React/Vue) or `hw-secondary-nav`
-(Angular). Items accept an optional decorative `icon` name from the bundled icon
-stylesheet, such as `home-01`, `search-01` or `menu-01`; labels remain required.
-Vanilla uses `data-variant="mobile"` and the same semantic HTML:
+Write `data-variant="mobile"` on `nav.hw-secondary-nav`. Icons are decorative names from the
+bundled icon stylesheet, such as `home-01`, `search-01` or `menu-01`; labels remain required.
 
 ```html
 <nav class="hw-secondary-nav" data-variant="mobile" aria-label="تنقل الجوال">
   <ul>
     <li><a href="/" aria-current="page"><span class="hw-icon" data-icon="home-01" aria-hidden="true"></span><span>الرئيسية</span></a></li>
-    <li><a href="/services"><span class="hw-icon" data-icon="search-01" aria-hidden="true"></span><span>الخدمات</span></a></li>
+    <li><a href="/requests"><span class="hw-navigation-icon"><span class="hw-icon" data-icon="file-01" aria-hidden="true"></span><span class="hw-indicator-mark" data-tone="neutral" aria-hidden="true">3</span></span><span>طلباتي</span><span class="hw-sr-only"> 3 طلبات مفتوحة</span></a></li>
   </ul>
 </nav>
 ```
 
+A count stands on the corner of its icon in `span.hw-navigation-icon`, hidden from a screen
+reader, which reads the words in `span.hw-sr-only` after the label.
+
 The bar uses equal-width items, 24 px icons, a 70 px minimum height, wrapped labels
 and a top current-page indicator. It is in normal flow and does not cover page
-content. Safe-area bottom padding accommodates mobile devices; the source OS
+content. `data-placement="bottom"` keeps the bar below 48rem
+at the lower edge of the window; from 48rem, in a low window and on paper it
+stands in the page. The bar is then the last child of the element that holds the whole page. It writes its
+height, so that floating buttons, messages and the control that has the focus stay clear of it. `createSecondaryNav` does that; without a script 5rem are kept free.
+Safe-area bottom padding accommodates mobile devices; the source OS
 home indicator is not reproduced. The application owns route/current updates.
 These are page links, not content tabs: preserve native Tab/Enter navigation.
 

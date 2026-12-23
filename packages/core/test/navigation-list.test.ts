@@ -1,11 +1,19 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getNavigationCurrentId, getNavigationGroupEntries, getNavigationItemKind, isNavigationGroupOpen, revealNavigationCurrent, type NavigationItem } from '../src/navigation-list.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { checkNavigationActions, followNavigationGroups, getNavigationGroups, getOpenNavigationGroups, isNavigationCurrentShown, toggleNavigationGroup } from '../src/navigation-groups.js';
+import { getNavigationCurrentId, getNavigationEntries, getNavigationGroupEntries, getNavigationItemKind, isNavigationGroupCurrent, isNavigationGroupOpen, isNavigationLinkCurrent, revealNavigationCurrent, revealNavigationRow, type NavigationItem, type NavigationLinkItem } from '../src/navigation-list.js';
+import { resetTextWarnings } from '../src/text.js';
 
-const page = (id: string, extra: Partial<NavigationItem> = {}): NavigationItem => ({ id, label: id, href: `/${id}`, ...extra });
-afterEach(() => { document.body.replaceChildren(); });
+const page = (id: string, extra: Partial<NavigationLinkItem> = {}): NavigationLinkItem => ({ id, label: id, href: `/${id}`, ...extra });
+const group = (id: string, children: readonly NavigationItem[], extra: Partial<NavigationLinkItem> = {}): NavigationLinkItem => ({ id, label: id, children, ...extra });
+const section = (id: string, children: readonly NavigationItem[], label = id): NavigationItem => ({ type: 'section', id, label, children });
+const action = (id: string, disabled?: boolean): NavigationItem => ({ type: 'action', id, label: id, disabled });
+let warn: ReturnType<typeof vi.spyOn>;
+beforeEach(() => { resetTextWarnings(); warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); });
+afterEach(() => { warn.mockRestore(); document.body.replaceChildren(); });
 
 describe('navigation list rules', () => {
-  it('chooses how an entry is rendered: disabled, then group, then link, then text', () => {
+  it('chooses how an entry is rendered: section, disabled, action, group, link, then text', () => {
+    expect(getNavigationItemKind(section('s', [page('a')]))).toBe('section'); expect(getNavigationItemKind(action('a'))).toBe('action'); expect(getNavigationItemKind(action('a', true))).toBe('disabled');
     expect(getNavigationItemKind(page('a', { disabled: true, children: [page('b')] }))).toBe('disabled');
     expect(getNavigationItemKind(page('a', { children: [page('b')] }))).toBe('group');
     expect(getNavigationItemKind(page('a', { children: [] }))).toBe('link');
@@ -17,7 +25,7 @@ describe('navigation list rules', () => {
     expect(entries.map(item => item.id)).toEqual(['forms-page-page', 'select', 'forms-page']);
     expect(entries[0]).toMatchObject({ href: '/forms', current: true, children: undefined, expanded: undefined });
     const plain: NavigationItem = { id: 'forms', label: 'Forms', children: [page('select')] };
-    expect(getNavigationGroupEntries(plain)).toBe(plain.children); expect(getNavigationGroupEntries(page('leaf'))).toEqual([{ ...page('leaf'), id: 'leaf-page', children: undefined, expanded: undefined }]);
+    expect(getNavigationGroupEntries(plain)).toBe(plain.type === undefined && plain.children); expect(getNavigationGroupEntries(page('leaf'))).toEqual([{ ...page('leaf'), id: 'leaf-page', children: undefined, expanded: undefined }]);
   });
   it('opens a group when expanded is true or a rendered link inside it is the current page', () => {
     expect(isNavigationGroupOpen({ id: 'g', label: 'g', children: [page('a')] })).toBe(false);
@@ -36,6 +44,66 @@ describe('navigation list rules', () => {
     expect(getNavigationCurrentId([page('a'), { id: 'g', label: 'g', children: [page('b', { current: true })] }, page('c', { current: true })])).toBe('b');
     expect(getNavigationCurrentId([page('g', { current: true, children: [page('b', { current: true })] })])).toBe('g-page');
     expect(getNavigationCurrentId([page('a', { current: true, disabled: true }), { id: 't', label: 't', current: true }, page('c', { current: true })])).toBe('c');
+    expect(getNavigationCurrentId([action('run'), section('s', [group('g', [page('in', { current: true })])]), page('c', { current: true })])).toBe('in');
+  });
+  it('[nl-external] never takes a link to another site for the current page', () => {
+    const outside = page('out', { external: true, current: true });
+    expect(isNavigationLinkCurrent(outside)).toBe(false); expect(isNavigationGroupCurrent(group('g', [outside]))).toBe(false); expect(isNavigationGroupOpen(group('g', [outside]))).toBe(false);
+    expect(getNavigationCurrentId([outside, page('in', { current: true })])).toBe('in');
+  });
+  it('[nl-sections] leaves out an empty section and refuses one inside another, with one warning', () => {
+    const inner = section('inner', [page('deep', { current: true })]), entries = [section('empty', []), section('outer', [page('a'), inner]), page('b')];
+    expect(getNavigationEntries(entries).map(item => item.id)).toEqual(['outer', 'b']); expect(warn).toHaveBeenCalledTimes(1);
+    expect(getNavigationEntries([page('a'), inner], true).map(item => item.id)).toEqual(['a']); expect(warn).toHaveBeenCalledTimes(1); expect(String(warn.mock.calls[0]![0])).toContain('"inner"');
+    // What is not rendered is not the current page, and a section that holds nothing else is empty.
+    expect(getNavigationCurrentId(entries)).toBe(''); expect(getNavigationEntries([section('only', [inner])])).toEqual([]);
+    // A group inside a section holds none either: its headings would have another level.
+    expect(getNavigationGroups([section('outer', [group('g', [section('nested', [group('lost', [page('x')])])])])]).map(({ id }) => id)).toEqual(['g']);
+  });
+});
+
+describe('the open groups of a list', () => {
+  const list = (current?: string, expanded: readonly string[] = []): NavigationItem[] => {
+    const link = (id: string) => page(id, { current: id === current || undefined }), open = (id: string) => ({ expanded: expanded.includes(id) || undefined });
+    return [group('a', [link('a1'), group('a2', [link('a2x')], open('a2')), group('a3', [link('a3x')], open('a3'))], open('a')), section('s', [group('b', [link('b1')], open('b'))]), group('c', [link('c1')], open('c')), group('off', [link('d1')], { disabled: true })];
+  };
+  it('[nl-groups] lists each group with the one around it; a section is no level of its own', () => {
+    expect(getNavigationGroups(list('a2x', ['c']))).toEqual([
+      { id: 'a', parent: '', current: true, open: true }, { id: 'a2', parent: 'a', current: true, open: true }, { id: 'a3', parent: 'a', current: false, open: false },
+      { id: 'b', parent: '', current: false, open: false }, { id: 'c', parent: '', current: false, open: true },
+    ]);
+  });
+  it('[nl-initial] opens what holds the current page and what is expanded, with exclusive one of each level', () => {
+    const groups = getNavigationGroups(list('a2x', ['a3', 'b', 'c']));
+    expect(getOpenNavigationGroups(groups, undefined)).toEqual(['a', 'a2', 'a3', 'b', 'c']); expect(getOpenNavigationGroups(groups, undefined, true)).toEqual(['a', 'a2']);
+    expect(getOpenNavigationGroups(getNavigationGroups(list(undefined, ['b', 'c'])), undefined, true)).toEqual(['b']);
+    // What the application names is shown as it is; with exclusive one of each level, as the browser shows details that share a name.
+    expect(getOpenNavigationGroups(groups, ['c', 'later'])).toEqual(['c', 'later']); expect(getOpenNavigationGroups(groups, ['b', 'c'], true)).toEqual(['b']); expect(getOpenNavigationGroups(groups, [])).toEqual([]);
+  });
+  it('[nl-toggle] keeps the order of the list and closes the others of a level only with exclusive', () => {
+    const groups = getNavigationGroups(list());
+    expect(toggleNavigationGroup(groups, ['c'], 'a', true)).toEqual(['a', 'c']); expect(toggleNavigationGroup(groups, ['a', 'c'], 'a', false)).toEqual(['c']);
+    expect(toggleNavigationGroup(groups, ['a', 'a2', 'c'], 'b', true, true)).toEqual(['a2', 'b']); expect(toggleNavigationGroup(groups, ['a', 'a2'], 'a3', true, true)).toEqual(['a', 'a3']);
+    expect(toggleNavigationGroup(groups, ['a', 'a2'], 'a2', false, true)).toEqual(['a']); expect(toggleNavigationGroup(groups, ['later'], 'c', true)).toEqual(['c', 'later']);
+  });
+  it('[nl-follow] opens the groups around a new current page in one step, and closes them behind it only where the application names none', () => {
+    const at = (current?: string, expanded?: readonly string[]) => getNavigationGroups(list(current, expanded));
+    expect(followNavigationGroups(at('b1'), at('a2x'), ['a', 'a2', 'c'], false)).toEqual(['b', 'c']); expect(followNavigationGroups(at('b1'), at('a2x'), ['a', 'a2', 'c'], true)).toEqual(['a', 'a2', 'b', 'c']);
+    expect(followNavigationGroups(at('a2x'), at('b1'), ['b', 'c'], true, true)).toEqual(['a', 'a2']);
+    // What the reader did stands until the list asks for something else, and the same array comes back when nothing changed.
+    const held = ['c']; expect(followNavigationGroups(at('a1'), at('a1'), held, false)).toBe(held); expect(followNavigationGroups(at('a1'), at('a1'), held, true)).toBe(held);
+    expect(followNavigationGroups(at(undefined, ['b']), at(), held, false)).toEqual(['b', 'c']); expect(followNavigationGroups(at(undefined, ['b']), at(), held, true)).toBe(held);
+    expect(followNavigationGroups(at('a1'), [], held, false)).toEqual(['a', 'c']);
+  });
+  it('[nl-shown] tells whether the groups around the current link are open', () => {
+    const groups = getNavigationGroups(list('a2x'));
+    expect(isNavigationCurrentShown(groups, ['a'])).toBe(false); expect(isNavigationCurrentShown(groups, ['a', 'a2'])).toBe(true); expect(isNavigationCurrentShown(getNavigationGroups(list()), [])).toBe(true);
+  });
+  it('[nl-action-unheard] reports the first action that a reader can press', () => {
+    checkNavigationActions('SideNavigation', [page('a'), action('off', true), group('closed', [action('hidden')], { disabled: true })], 'onAction'); expect(warn).not.toHaveBeenCalled();
+    const entries = [section('s', [group('g', [action('leave')])])];
+    checkNavigationActions('SideNavigation', entries, 'onAction'); checkNavigationActions('SideNavigation', entries, 'onAction');
+    expect(warn).toHaveBeenCalledTimes(1); expect(String(warn.mock.calls[0]![0])).toBe('Hawiyah: SideNavigation shows the action "leave", but the application does not listen to onAction, so a press does nothing.');
   });
 });
 
@@ -71,5 +139,23 @@ describe('revealNavigationCurrent', () => {
   it('is inert without layout or without an element', () => {
     const { navigation } = setup(600); Object.defineProperty(navigation, 'getBoundingClientRect', { configurable: true, value: undefined });
     expect(revealNavigationCurrent(navigation)).toBe(false); expect(revealNavigationCurrent(null)).toBe(false); expect(revealNavigationCurrent(undefined)).toBe(false);
+  });
+});
+
+describe('revealNavigationRow', () => {
+  const box = (element: HTMLElement, left: number, width: number) => { element.getBoundingClientRect = () => ({ left, right: left + width, top: 0, bottom: 48, x: left, y: 0, width, height: 48, toJSON() {} }); };
+  const row = (current: number) => {
+    document.body.innerHTML = `<nav>${[0, 1, 2].map(index => `<a href="/${index}"${index === current ? ' aria-current="page"' : ''}>${index}</a>`).join('')}</nav>`;
+    const navigation = document.querySelector('nav')!; navigation.scrollTo = vi.fn(); box(navigation, 0, 300);
+    for (const [key, value] of Object.entries({ clientWidth: 300, scrollWidth: 900, clientLeft: 0 })) Object.defineProperty(navigation, key, { configurable: true, value });
+    navigation.querySelectorAll('a').forEach((link, index) => box(link, index * 300 + 50, 100)); return navigation;
+  };
+  it('[nl-row] brings the link of the current page into view with a part of its neighbour, and moves nothing else', () => {
+    const page = vi.spyOn(window, 'scrollTo').mockImplementation(() => {}), navigation = row(2); revealNavigationRow(navigation);
+    expect(navigation.scrollTo).toHaveBeenCalledExactlyOnceWith({ left: 482, behavior: 'instant' }); expect(page).not.toHaveBeenCalled(); expect(document.activeElement).toBe(document.body); page.mockRestore();
+  });
+  it('[nl-row] leaves a row alone whose current link is in view, or that has none', () => {
+    for (const current of [0, -1]) { const navigation = row(current); revealNavigationRow(navigation); expect(navigation.scrollTo).not.toHaveBeenCalled(); }
+    expect(() => { revealNavigationRow(null); revealNavigationRow(undefined); }).not.toThrow();
   });
 });

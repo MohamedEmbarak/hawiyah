@@ -172,3 +172,83 @@ describe('NavigationDrawer groups', () => {
     expect(group(dialog, 'components').hasAttribute('open')).toBe(false); expect(group(dialog, 'foundations').hasAttribute('open')).toBe(true);
   });
 });
+
+// The two navigations enhance one authored list, so each case holds in both.
+const page = (id: string, current = false) => `<li data-hw-value="${id}"><a class="hw-navigation-drawer-row" href="#${id}"${current ? ' aria-current="page"' : ''}><span class="hw-navigation-drawer-label">${id}</span></a></li>`;
+const folder = (id: string, children: string, attributes = '') => `<li data-hw-value="${id}"><details class="hw-navigation-drawer-group"${attributes}><summary class="hw-navigation-drawer-row"><span class="hw-navigation-drawer-label">${id}</span></summary><ul>${children}</ul></details></li>`;
+const run = (id: string, attributes = '') => `<li data-hw-value="${id}"><button type="button" class="hw-navigation-drawer-row"${attributes}><span class="hw-navigation-drawer-label">${id}</span></button></li>`;
+/** Lets the toggle events and the timers of the controllers run. */
+const settle = async () => { for (let turn = 0; turn < 3; turn++) await new Promise(resolve => setTimeout(resolve)); };
+describe.each(['side', 'drawer'] as const)('the list of the %s navigation', kind => {
+  function create(entries: string, options: Parameters<typeof createSideNavigation>[1] = {}) {
+    const root = mount(kind === 'side' ? `<nav class="hw-side-navigation hw-navigation-drawer-nav" aria-label="x"><ul>${entries}</ul></nav>` : `<dialog aria-label="x"><nav class="hw-navigation-drawer-nav" aria-label="y"><ul>${entries}</ul></nav></dialog>`), dialog = root as HTMLDialogElement, reports: unknown[] = [];
+    root.addEventListener('hw:change', event => { const { expanded, action } = (event as CustomEvent).detail; if (expanded || action) reports.push(expanded ?? action); });
+    const controller = kind === 'side' ? createSideNavigation(root, options) : createNavigationDrawer(dialog, options);
+    if (kind === 'drawer') { dialog.showModal = () => { dialog.open = true; }; dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new Event('close')); }; (controller as ReturnType<typeof createNavigationDrawer>).show(); }
+    return { root, dialog, controller, reports, row: (id: string) => root.querySelector<HTMLElement>(`[data-hw-value="${id}"] .hw-navigation-drawer-row`)! };
+  }
+  const opened = (root: Element) => [...root.querySelectorAll('details')].filter(details => details.open).map(details => details.parentElement!.dataset.hwValue);
+
+  it('[nl-action] a press on an authored button reports the id of its entry and leaves the rest as it is', () => {
+    const onAction = vi.fn(), { root, dialog, reports, row } = create(page('home') + run('leave') + folder('tools', run('sync')) + run('locked', ' aria-disabled="true"'), { onAction });
+    row('leave').focus(); row('leave').querySelector<HTMLElement>('span')!.click(); row('locked').click(); (root.querySelector('[data-hw-value="sync"] button') as HTMLElement).click();
+    expect(reports).toEqual(['leave', 'sync']); expect(onAction.mock.calls).toEqual([['leave'], ['sync']]);
+    expect(document.activeElement).toBe(row('leave')); expect(opened(root)).toEqual([]); if (kind === 'drawer') expect(dialog.open).toBe(true);
+  });
+  it('[nl-expanded] a press on a group is one report with the ids of the open groups', async () => {
+    const onExpandedChange = vi.fn(), { root, controller, reports, row } = create(folder('a', page('a1')) + folder('b', page('b1'), ' open'), { onExpandedChange });
+    await settle(); expect(controller.expanded).toEqual(['b']); expect(reports).toEqual([]);
+    row('a').click(); await settle(); expect(reports).toEqual([['a', 'b']]); expect(onExpandedChange.mock.calls).toEqual([[['a', 'b']]]); expect(controller.expanded).toEqual(['a', 'b']);
+    controller.setExpanded(['a']); expect(opened(root)).toEqual(['a']); await settle(); expect(reports).toEqual([['a', 'b'], ['a']]);
+    controller.setExpanded(['a']); await settle(); expect(reports).toHaveLength(2);
+    controller.destroy(); controller.setExpanded([]); expect(opened(root)).toEqual(['b']);
+  });
+  it('[nl-exclusive] groups that share a name close each other in the same change', async () => {
+    const { root, reports, row } = create(folder('a', folder('a1', page('x'), ' open name="inner"') + folder('a2', page('y'), ' name="inner"'), ' open name="outer"') + folder('b', page('z'), ' name="outer"'));
+    root.querySelector<HTMLElement>('[data-hw-value="a2"] > details > summary')!.click(); await settle(); expect(opened(root)).toEqual(['a', 'a2']); expect(reports).toEqual([['a', 'a2']]);
+    row('b').click(); await settle(); expect(opened(root)).toEqual(['a2', 'b']); expect(reports.slice(1)).toEqual([['a2', 'b']]);
+  });
+  it('[nl-follows] a current page that the application moved opens its groups with one report', async () => {
+    const { root, controller, reports } = create(folder('outer', folder('inner', page('first'))) + folder('other', page('second', true)));
+    const groups = () => [...root.querySelectorAll('details[data-current="true"]')].map(details => details.parentElement!.dataset.hwValue);
+    // [nl-current-group] The mark says which groups hold the page, also while they are closed.
+    expect(groups()).toEqual(['other']); expect(opened(root)).toEqual(['other']); expect(root.querySelectorAll('summary[aria-current]')).toHaveLength(0);
+    root.querySelector('[data-hw-value="second"] a')!.removeAttribute('aria-current'); root.querySelector('[data-hw-value="first"] a')!.setAttribute('aria-current', 'page');
+    controller.refresh(); await settle();
+    expect(groups()).toEqual(['outer', 'inner']); expect(opened(root)).toEqual(['outer', 'inner']); expect(reports).toEqual([['outer', 'inner']]);
+    controller.setExpanded([]); expect(groups()).toEqual(['outer', 'inner']);
+    controller.destroy(); expect(groups()).toEqual([]);
+  });
+});
+
+describe('a SideNavigation that folds', () => {
+  const folding = (attributes = '', inside = '') => mount(`<nav class="hw-side-navigation hw-navigation-drawer-nav" data-collapsible="true"${attributes} aria-label="x"><button class="hw-button hw-side-navigation-toggle" data-variant="secondary"><span class="hw-icon" data-icon="menu-01" aria-hidden="true"></span>Pages</button>${inside || `<ul>${page('home', true)}${page('law').replace('<a ', '<a target="_blank" ')}</ul>`}</nav>`);
+  const parts = (nav: HTMLElement) => ({ toggle: nav.querySelector<HTMLButtonElement>('.hw-side-navigation-toggle')!, link: nav.querySelector<HTMLAnchorElement>('a')! });
+  const states = (nav: HTMLElement) => { const reports: unknown[] = []; nav.addEventListener('hw:change', event => { const { open } = (event as CustomEvent).detail; if (open !== undefined) reports.push(open); }); return reports; };
+
+  it('[sn-fold] starts closed, names the parts that it folds and reports each change', () => {
+    const nav = folding(' data-open="false"'), onOpenChange = vi.fn(), before = nav.outerHTML, reports = states(nav), controller = createSideNavigation(nav, { onOpenChange }), { toggle } = parts(nav);
+    expect(controller.open).toBe(false); expect(nav.dataset.open).toBe('false'); expect(toggle.type).toBe('button'); expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-controls')).toBe(nav.querySelector('ul')!.id); expect(nav.querySelector('ul')!.id).not.toBe('');
+    toggle.click(); expect(controller.open).toBe(true); expect(nav.dataset.open).toBe('true'); expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    controller.setOpen(true); controller.setOpen(false); expect(reports).toEqual([true, false]); expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    controller.destroy(); expect(nav.outerHTML).toBe(before); toggle.click(); expect(reports).toHaveLength(2);
+    const open = folding(' data-open="true"'); expect(createSideNavigation(open).open).toBe(true); expect(createSideNavigation(folding(), { open: true }).open).toBe(true);
+    const plain = mount(side(items)); expect(createSideNavigation(plain).open).toBe(true); expect(plain.hasAttribute('data-open')).toBe(false);
+  });
+  it('[sn-fold-escape] Escape inside closes and gives the focus to the button; a closed one leaves the key alone', () => {
+    const nav = folding(), controller = createSideNavigation(nav, { open: true }), { toggle, link } = parts(nav), press = (target: Element) => { const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }); target.dispatchEvent(event); return event.defaultPrevented; };
+    link.focus(); expect(press(link)).toBe(true); expect(controller.open).toBe(false); expect(document.activeElement).toBe(toggle); expect(press(toggle)).toBe(false);
+  });
+  it('[sn-fold-followed] following a link closes it; a link to another tab and a wide page do not', async () => {
+    const nav = folding(), controller = createSideNavigation(nav, { open: true }), { toggle, link } = parts(nav);
+    nav.querySelector<HTMLElement>('a[target]')!.click(); await settle(); expect(controller.open).toBe(true);
+    toggle.style.display = 'none'; link.click(); await settle(); expect(controller.open).toBe(true); toggle.style.display = '';
+    link.focus(); link.click(); await settle(); expect(controller.open).toBe(false); expect(document.activeElement).toBe(toggle);
+  });
+  it('[sn-regions] the button names header, list and footer', () => {
+    const nav = folding('', `<div class="hw-side-navigation-header">Service</div><div class="hw-side-navigation-body"><ul>${page('home')}</ul></div><div class="hw-side-navigation-footer">Settings</div>`); createSideNavigation(nav);
+    const folded = parts(nav).toggle.getAttribute('aria-controls')!.split(' ').map(id => document.getElementById(id)!.className);
+    expect(folded).toEqual(['hw-side-navigation-header', 'hw-side-navigation-body', 'hw-side-navigation-footer']);
+  });
+});

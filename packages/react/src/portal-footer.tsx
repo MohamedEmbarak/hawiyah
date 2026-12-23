@@ -5,7 +5,7 @@ import { cx, headingTag, text, useBrandCheck } from './shared.js';
 import type { PortalNavLink } from './portal-header.js';
 import { LinkAnchor } from './link.js';
 
-export interface PortalFooterLink extends PortalNavLink { external?: boolean }
+export interface PortalFooterLink extends Omit<PortalNavLink, 'badge' | 'badgeLabel'> {}
 export interface PortalFooterGroup { title: string; links: readonly PortalFooterLink[] }
 export interface PortalFooterBaseProps extends ComponentPropsWithRef<'footer'> {
   /** Application brand line: text, artwork or both. Artwork alone takes its accessible name from `brandLabel`. */

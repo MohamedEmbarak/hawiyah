@@ -1,14 +1,16 @@
 import { booleanAttribute, Component, ElementRef, HostAttributeToken, Input, Renderer2, inject } from '@angular/core';
 import type { AfterViewChecked, DoCheck, OnDestroy } from '@angular/core';
+import type { IconName } from '@hawiyah/core';
 import { injectHostAttribute } from './host-attributes';
+import { HwIconComponent } from './icon';
 import { hiddenWordsTemplate } from './link-content';
 import { injectIsBrowser } from './platform';
 import { HwTexts } from './text';
 
 /** The link is the application's own anchor: href, routerLink, ARIA and every native attribute stay on the real element.
- * aria-current, target, rel, role, aria-disabled and tabindex are written only while the component has a value for them;
- * what the application wrote comes back otherwise. A disabled link has no href, is not focusable and cancels its activation. */
-@Component({selector: 'a[hwLink]', standalone: true, host: {class: 'hw-link', '[attr.data-variant]': 'variant'}, template: `<ng-content />${hiddenWordsTemplate("external && texts.need('externalLabel', externalLabel, 'external is set')")}`})
+ * aria-current, data-on-color, target, rel, role, aria-disabled and tabindex are written only while the component has a value
+ * for them; what the application wrote comes back otherwise. A disabled link has no href, is not focusable and cancels its activation. */
+@Component({selector: 'a[hwLink]', standalone: true, imports: [HwIconComponent], host: {class: 'hw-link', '[attr.data-variant]': 'variant'}, template: `@if (icon) {<hw-icon [name]="icon" size="sm" />}<ng-content />@if (iconEnd && !external) {<hw-icon [name]="iconEnd" size="sm" />}${hiddenWordsTemplate("external && texts.need('externalLabel', externalLabel, 'external is set')")}`})
 export class HwLinkComponent implements DoCheck, AfterViewChecked, OnDestroy {
   @Input() variant?: 'default' | 'neutral' | 'standalone';
   /** Writes aria-current="page". */
@@ -18,11 +20,18 @@ export class HwLinkComponent implements DoCheck, AfterViewChecked, OnDestroy {
   @Input({transform: booleanAttribute}) external = false;
   /** Words for a screen reader after the text of an external link, such as "opens in a new tab". Needed with `external`. */
   @Input() externalLabel?: string;
+  /** Decoration before the text: a packaged icon, or one of the application. An arrow turns with the direction of the page. */
+  @Input() icon?: IconName;
+  /** The same after the text. An external link has its own arrow there and does not draw this one. */
+  @Input() iconEnd?: IconName;
+  /** The link stands on the brand colour. A surface that holds more than one link carries `data-on-color="true"` itself. */
+  @Input({transform: booleanAttribute}) onColor = false;
   protected readonly texts = new HwTexts('hwLink');
   private readonly host = inject<ElementRef<HTMLAnchorElement>>(ElementRef).nativeElement;
   private readonly renderer = inject(Renderer2);
   private readonly authoredRel = inject(new HostAttributeToken('rel'), {optional: true});
   private readonly currentAttribute = injectHostAttribute('aria-current');
+  private readonly colorAttribute = injectHostAttribute('data-on-color');
   private readonly targetAttribute = injectHostAttribute('target');
   private readonly relAttribute = injectHostAttribute('rel');
   private readonly roleAttribute = injectHostAttribute('role');
@@ -35,6 +44,7 @@ export class HwLinkComponent implements DoCheck, AfterViewChecked, OnDestroy {
   constructor() { if (this.browser) { this.host.addEventListener('click', this.guard, true); this.host.addEventListener('auxclick', this.guard, true); } }
   ngDoCheck(): void {
     this.currentAttribute.set(this.current ? 'page' : null);
+    this.colorAttribute.set(this.onColor ? 'true' : null);
     this.targetAttribute.set(this.external ? '_blank' : null);
     this.relAttribute.set(this.external ? [this.authoredRel, 'noopener', 'noreferrer'].filter(Boolean).join(' ') : null);
     this.roleAttribute.set(this.disabled ? 'link' : null);

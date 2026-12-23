@@ -32,7 +32,7 @@ it('composes the native Drawer with page links, disclosure groups and disabled e
   expect((fixture.nativeElement as HTMLElement).hasAttribute('title')).toBe(false);
   expect(dialog.querySelector('a[href="#disabled"], a[href="#hidden"]')).toBeNull();
   // The group that holds the current page starts open; the summary is a native disclosure.
-  const summary = dialog.querySelector('summary')!; expect(summary.parentElement!.hasAttribute('open')).toBe(true); summary.click(); expect(summary.parentElement!.hasAttribute('open')).toBe(false); summary.click(); expect(summary.parentElement!.hasAttribute('open')).toBe(true);
+  const summary = dialog.querySelector('summary')!; const press = () => { summary.click(); fixture.detectChanges(); return summary.parentElement!.hasAttribute('open'); }; expect(summary.parentElement!.hasAttribute('open')).toBe(true); expect(press()).toBe(false); expect(press()).toBe(true);
   const link = dialog.querySelector<HTMLAnchorElement>('a[href="#request"]')!;
   const prevent = (event: Event) => event.preventDefault(); dialog.addEventListener('click', prevent);
   link.click(); await dispatched(); expect(dialog.open).toBe(true);

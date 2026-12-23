@@ -5,7 +5,7 @@ import { externalAttributes, hiddenWords } from "./link-content.js";
 import { headingTag, needText, optionalText, useBrandName } from "./shared.js";
 import type { PortalNavLink } from "./portal-header.js";
 
-export interface PortalFooterLink extends PortalNavLink { external?: boolean }
+export interface PortalFooterLink extends Omit<PortalNavLink, 'badge' | 'badgeLabel'> {}
 export interface PortalFooterGroup { title: string; links: readonly PortalFooterLink[] }
 export const PortalFooter = defineComponent({
   name: "HwPortalFooter", inheritAttrs: false,

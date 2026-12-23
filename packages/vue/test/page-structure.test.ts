@@ -188,10 +188,10 @@ describe('first focus of Dialog and Drawer', () => {
   }
 });
 
-it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-size][ful-type] removed names are type errors', () => {
+it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-size][ful-type][nl-type] removed names are type errors', () => {
   const fixture = resolve('packages/vue/test/fixtures/page-structure-types.ts');
   const program = ts.createProgram([fixture], { strict: true, noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], types: [], skipLibCheck: true, isolatedModules: true });
   const diagnostics = ts.getPreEmitDiagnostics(program).map(diagnostic => `${diagnostic.file?.fileName.split('/').pop() ?? ''}:${diagnostic.file && diagnostic.start !== undefined ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start).line + 1 : 0} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`);
   expect(diagnostics).toEqual([]);
-  expect(readFileSync(fixture, 'utf8').match(/^ {2}\/\/ @ts-expect-error/gm)).toHaveLength(17);
+  expect(readFileSync(fixture, 'utf8').match(/^ {2}\/\/ @ts-expect-error/gm)).toHaveLength(20);
 }, 240_000);

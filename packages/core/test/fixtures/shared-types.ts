@@ -1,7 +1,6 @@
 // The types that several components share, compiled by shared-types.test.ts. A line under @ts-expect-error must be refused.
-import type { ContentMount, HeadingLevel, HeadingLevelOption, IconName, NavigationItem, NavigationLink, NavigationLinkGroup, Option, TypeScale } from '../../src/index.js';
+import type { ContentMount, HeadingLevel, HeadingLevelOption, IconName, NavigationAction, NavigationItem, NavigationLink, NavigationLinkGroup, NavigationLinkItem, NavigationSection, Option, TypeScale } from '../../src/index.js';
 import { getMatchSegments, getOptionSegments, groupOptions, toneIcons } from '../../src/index.js';
-import type { NavigationEntry } from '../../src/internal.js';
 import { getNextEnabledIndex, getPageEnabledIndex, getSelectAllState } from '../../src/internal.js';
 
 type Same<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
@@ -39,18 +38,21 @@ export const node: NavigationLink<{ type: 'b' }> = { label: { type: 'b' }, href:
 export const column: NavigationLinkGroup = { label: 'About', links: [link] };
 export const nodes: NavigationLinkGroup<{ type: 'b' }> = { links: [node] };
 
-export const entries: readonly NavigationEntry[] = [
+export const entries: readonly NavigationItem[] = [
   { id: 'home', label: 'Home', href: '/', external: false, description: 'Start', lang: 'en' },
   { type: 'link', id: 'services', label: 'Services', expanded: true, badge: '2', children: [{ id: 'permits', label: 'Permits', href: '/permits' }, { type: 'action', id: 'new', label: 'New request' }] },
   { type: 'section', id: 'account', label: 'Account', children: [{ type: 'action', id: 'leave', label: 'Sign out', icon: 'own-name', description: 'Ends the visit', badge: '1', badgeLabel: '1 open', disabled: true }] },
   { type: 'section', id: 'rest', children: [] },
 ];
 // @ts-expect-error a section holds its entries in children, as a group does
-export const section: NavigationEntry = { type: 'section', id: 'account', label: 'Account' };
+export const section: NavigationItem = { type: 'section', id: 'account', label: 'Account' };
 // @ts-expect-error an action leads nowhere
-export const action: NavigationEntry = { type: 'action', id: 'leave', label: 'Sign out', href: '/leave' };
+export const action: NavigationItem = { type: 'action', id: 'leave', label: 'Sign out', href: '/leave' };
 /** The type tells the entries apart, and one name leads to the entries inside. */
 export const kinds = entries.map(entry => entry.type === 'section' ? entry.children.length : entry.type === 'action' ? entry.label : entry.href ?? entry.children?.length);
-// A list that is written for the components of today fits the next form.
-export const today: readonly NavigationItem[] = [{ id: 'services', label: 'Services', children: [{ id: 'permits', label: 'Permits', href: '/permits', current: true }] }];
-export const tomorrow: readonly NavigationEntry[] = today;
+// A list of links alone, and the parts of the union by their names. An adapter puts its own content into the entries.
+export const links: readonly NavigationLinkItem[] = [{ id: 'services', label: 'Services', description: 'All of them', children: [{ id: 'permits', label: 'Permits', href: '/permits', current: true }] }];
+export const parts: [NavigationSection, NavigationAction] = [{ type: 'section', id: 'account', children: links }, { type: 'action', id: 'leave', label: 'Sign out', description: 'Ends the visit' }];
+export const own: readonly NavigationItem<{ content?: { type: 'b' } }>[] = [{ id: 'home', label: 'Home', href: '/', content: { type: 'b' } }];
+// @ts-expect-error the description of an entry is text unless the adapter says otherwise
+export const wrong: NavigationItem = { id: 'home', label: 'Home', href: '/', description: { type: 'b' } };

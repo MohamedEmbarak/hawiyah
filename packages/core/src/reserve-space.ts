@@ -33,3 +33,16 @@ export function reserveBottomSpace(element: HTMLElement): () => void {
     if (bars.size) write(); else if (present.before) root.style.setProperty(OFFSET, present.before); else removeProperties(root, OFFSET);
   };
 }
+
+/** The same for a bar that the stylesheet keeps at the bottom only in some windows: elsewhere it stands in the page, covers
+ * nothing and counts for nothing. */
+export function reserveStickySpace(element: HTMLElement): () => void {
+  const view = getView(element); if (!view) return () => {};
+  let release: (() => void) | undefined;
+  const update = () => {
+    const placed = view.getComputedStyle(element).position === 'sticky';
+    if (placed) release ??= reserveBottomSpace(element); else { release?.(); release = undefined; }
+  };
+  update(); view.addEventListener('resize', update);
+  return () => { view.removeEventListener('resize', update); release?.(); release = undefined; };
+}

@@ -64,6 +64,7 @@ export type { ConsentChoice } from './cookie-consent.js';
 export type { NotificationItem } from './notification-list.js';
 export { Container, Stack, Inline, Grid, Columns, Sidebar, Center, Spacer, AspectRatio, Section } from './layout.js';
 export { AppShell } from './app-shell.js';
+export { SkipLink } from './skip-link.js';
 export { PageHeader } from './page-header.js';
 export { SecondaryNav } from './secondary-nav.js';
 export { PortalLayout } from './portal-layout.js';

@@ -24,27 +24,28 @@ const group = (id: string, links: Array<[string, boolean?]>, expanded?: boolean)
 const row = (root: Element, id: string) => root.querySelector(`li[data-hw-value="${id}"]`)!.firstElementChild!;
 const details = (root: Element, id: string) => row(root, id) as HTMLDetailsElement;
 const label = (text: string) => `<span class="hw-navigation-drawer-label">${text}</span>`;
+const list = (host: Element) => host.querySelector(':scope > .hw-side-navigation-body > ul')!;
 
 describe('hw-side-navigation', () => {
-  it('[sn-root] is a navigation landmark named by label, with the two classes in order and one list', () => {
+  it('[sn-root] is a navigation landmark named by label, with the two classes in order and one list between two regions that are empty', () => {
     const { root } = page(`<hw-side-navigation class="docs" id="pages" label="Documentation" [items]="items" /><nav hwSideNavigation label="Second" [items]="items"></nav>`, { items });
     const host = root.querySelector('hw-side-navigation')!;
     expect(host.className).toBe('hw-side-navigation hw-navigation-drawer-nav docs'); expect(host.id).toBe('pages');
     expect(host.getAttribute('aria-label')).toBe('Documentation'); expect(host.getAttribute('role')).toBe('navigation');
-    expect([...host.children].map(child => child.localName)).toEqual(['ul']);
+    expect([...host.children].map(child => [child.localName, child.className, child.childElementCount])).toEqual([['div', 'hw-side-navigation-header', 0], ['div', 'hw-side-navigation-body', 1], ['div', 'hw-side-navigation-footer', 0]]);
     // On a nav element the landmark is native: no role is added.
     const nav = root.querySelector('nav[hwSideNavigation]')!;
     expect(nav.localName).toBe('nav'); expect(nav.hasAttribute('role')).toBe(false); expect(nav.className).toBe('hw-side-navigation hw-navigation-drawer-nav'); expect(nav.getAttribute('aria-label')).toBe('Second');
-    expect([...nav.children].map(child => child.localName)).toEqual(['ul']); expect(markup(nav.firstElementChild!)).toBe(markup(host.firstElementChild!));
+    expect(markup(list(nav))).toBe(markup(list(host)));
     expect(root.querySelector('[role="tree"], [aria-expanded], [id]:not(#pages)')).toBeNull();
   });
 
   it('[sn-kinds] renders a disabled entry, a group, a link and plain text, with an icon only where one is given', () => {
     const { root } = page(`<hw-side-navigation label="Documentation" [items]="items" />`, { items });
     const host = root.querySelector('hw-side-navigation')!;
-    expect([...host.querySelectorAll(':scope > ul > li')].map(entry => entry.getAttribute('data-hw-value'))).toEqual(['home', 'guides', 'off', 'note']);
+    expect([...list(host).children].map(entry => entry.getAttribute('data-hw-value'))).toEqual(['home', 'guides', 'off', 'note']);
     expect(markup(row(host, 'home'))).toBe(markup(`<a class="hw-navigation-drawer-row" href="/home"><hw-icon class="hw-icon" data-icon="home-01" aria-hidden="true"></hw-icon>${label('Home')}</a>`));
-    expect(markup(row(host, 'guides'))).toBe(markup(`<details class="hw-navigation-drawer-group" open=""><summary class="hw-navigation-drawer-row">${label('Guides')}</summary><ul><li data-hw-value="install"><a class="hw-navigation-drawer-row" href="/guides/install" aria-current="page">${label('Install')}</a></li><li data-hw-value="theme"><a class="hw-navigation-drawer-row" href="/guides/theme">${label('Theme')}</a></li></ul></details>`));
+    expect(markup(row(host, 'guides'))).toBe(markup(`<details class="hw-navigation-drawer-group" open="" data-current="true"><summary class="hw-navigation-drawer-row">${label('Guides')}</summary><ul><li data-hw-value="install"><a class="hw-navigation-drawer-row" href="/guides/install" aria-current="page">${label('Install')}</a></li><li data-hw-value="theme"><a class="hw-navigation-drawer-row" href="/guides/theme">${label('Theme')}</a></li></ul></details>`));
     // A disabled entry is text: no link, no tab stop, and its children are not rendered.
     expect(markup(row(host, 'off'))).toBe(markup(`<span class="hw-navigation-drawer-row" aria-disabled="true">${label('Unavailable')}</span>`));
     expect(markup(row(host, 'note'))).toBe(markup(`<span class="hw-navigation-drawer-row">${label('Note')}</span>`));
@@ -163,21 +164,22 @@ describe('hw-side-navigation', () => {
     expect(warnings).toEqual(['Hawiyah: hw-side-navigation requires "label". Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.']);
   });
 
-  it('[sn-no-listeners] adds no click handler and has no output: a link is followed by the browser', () => {
-    const { root } = page(`<hw-side-navigation label="Documentation" [items]="items" />`, { items });
+  it('[sn-no-listeners] a link is followed by the browser and reports nothing', () => {
+    const reported = vi.fn();
+    const { root } = page(`<hw-side-navigation label="Documentation" [items]="items" (action)="reported()" (expandedChange)="reported()" (openChange)="reported()" />`, { items, reported });
     const seen: boolean[] = []; const last = (event: Event) => { seen.push(event.defaultPrevented); event.preventDefault(); };
     window.addEventListener('click', last);
     for (const link of root.querySelectorAll('a')) link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     window.removeEventListener('click', last);
     expect(seen).toEqual([false, false, false]);
-    expect((HwSideNavigationComponent as unknown as { ɵcmp: { outputs: object } }).ɵcmp.outputs).toEqual({});
+    expect(reported).not.toHaveBeenCalled();
   });
 
   it('[sn-shared-list] renders the same list as an open navigation drawer for the same items', () => {
     const { root } = page(`<hw-side-navigation label="Documentation" [items]="items" /><hw-navigation-drawer title="Menu" navigationLabel="Main" closeLabel="Close" open [items]="items" />`, { items });
     const side = root.querySelector('hw-side-navigation')!, drawer = root.querySelector('hw-navigation-drawer nav.hw-navigation-drawer-nav')!;
     const withoutComments = (html: string) => html.replace(/<!--[\s\S]*?-->/g, '');
-    expect(withoutComments(side.innerHTML)).toBe(withoutComments(drawer.innerHTML)); expect(withoutComments(side.innerHTML)).toMatch(/^<ul>.*<\/ul>$/s);
+    expect(withoutComments(list(side).outerHTML)).toBe(withoutComments(drawer.innerHTML)); expect(withoutComments(drawer.innerHTML)).toMatch(/^<ul>.*<\/ul>$/s);
     expect(side.querySelectorAll('li')).toHaveLength(6);
   });
 });

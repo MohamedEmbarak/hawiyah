@@ -1,5 +1,5 @@
 :where(.hw-portal-header a):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-color-focus);
+  outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast);
   outline-offset: var(--hw-focus-offset);
 }
 .hw-portal-header { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: var(--hw-space-5); min-block-size: 5rem; padding: var(--hw-space-4) clamp(1rem, 4vw, 3rem); border-block-end: 1px solid var(--hw-color-border); background: var(--hw-color-surface); }
@@ -9,8 +9,7 @@ a.hw-portal-brand { text-decoration: none; }
 .hw-portal-brand :is(img, svg) { max-inline-size: 10rem; max-block-size: 3rem; }
 .hw-portal-header nav { display: flex; flex: 1; flex-wrap: wrap; gap: var(--hw-space-4); }
 .hw-portal-header nav ul { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-4); margin: 0; padding: 0; list-style: none; }
-.hw-portal-header nav a { display: inline-flex; align-items: center; min-block-size: var(--hw-control-height); color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); text-decoration: none; }
-.hw-portal-header nav a[aria-current='page'] { color: var(--hw-color-primary-text); font-weight: var(--hw-weight-semibold); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.6em; }
+.hw-portal-header nav a { position: relative; display: inline-flex; align-items: center; gap: var(--hw-space-2); min-block-size: var(--hw-control-height); padding-inline: 0.5rem; border-radius: var(--hw-radius-sm); font-size: var(--hw-text-sm); }
 .hw-portal-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); margin-inline-start: auto; }
 .hw-portal-menu-toggle { display: none; }
 .hw-portal-header[data-variant='sticky'] { position: sticky; z-index: var(--hw-z-sticky); inset-block-start: 0; }
@@ -57,9 +56,7 @@ a.hw-portal-brand { text-decoration: none; }
   min-block-size: var(--hw-profile-header-height, auto);
 }
 .hw-portal-header-inner > *, .hw-portal-header-main > * { min-inline-size: 0; }
-.hw-portal-header :is(.hw-portal-brand, nav a) { color: var(--hw-color-heading, var(--hw-color-text)); }
-.hw-portal-header nav a { position: relative; padding-inline: 0.5rem; }
-.hw-portal-header nav a[aria-current='page'] { color: var(--hw-color-primary-text); }
+.hw-portal-header .hw-portal-brand { color: var(--hw-color-heading, var(--hw-color-text)); }
 .hw-portal-notice { padding-block: 0.375rem; color: var(--hw-color-text-muted); }
 @media (max-width: 37.499rem) {
   .hw-portal-header { padding-inline: 1rem; }
@@ -80,20 +77,34 @@ a.hw-portal-brand { text-decoration: none; }
   display: inline-flex; align-items: center; gap: var(--hw-space-2);
   min-block-size: var(--hw-control-height);
   padding-inline: var(--hw-space-2); border-radius: var(--hw-radius-sm);
-  color: var(--hw-color-heading, var(--hw-color-text));
   font: inherit; cursor: pointer; list-style: none;
 }
 .hw-portal-branch > summary::-webkit-details-marker { display: none; }
 .hw-portal-branch > summary::after {
-  content: ''; flex: none; inline-size: 1.125rem; block-size: 1.125rem;
+  content: ''; flex: none; order: 2; inline-size: 1.125rem; block-size: 1.125rem;
   background: currentColor; mask: url('../assets/icons/arrow-down-01.svg') center / contain no-repeat;
   transition: transform var(--hw-duration-fast) var(--hw-ease-standard);
 }
 .hw-portal-branch[open] > summary::after { transform: rotate(180deg); }
-.hw-portal-branch > summary:hover, .hw-portal-branch[open] > summary { background: var(--hw-color-surface-hover); }
-.hw-portal-branch[data-current='true'] > summary { color: var(--hw-color-primary-text); font-weight: var(--hw-weight-semibold); }
-.hw-portal-branch[data-current='true'] > summary:hover, .hw-portal-branch[data-current='true'][open] > summary { color: var(--_hw-primary-text-deep); }
-.hw-portal-branch > summary:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: -2px; }
+/* The links of the row, the headings of branches and the links inside one react alike. The rules of Link would colour a
+   visited, focused or pressed one; here it keeps the colour of the header. The current one, and the branch that holds the
+   current page, have a line under the text, in the primary colour in every state. */
+.hw-portal-header nav :is(a, a:visited), .hw-portal-branch > summary { color: var(--hw-color-heading, var(--hw-color-text)); text-decoration: none; }
+.hw-portal-header nav a, .hw-portal-branch > summary { transition: background-color var(--hw-duration-fast) var(--hw-ease-standard); }
+.hw-portal-header nav a[aria-current='page'], .hw-portal-branch[data-current='true'] > summary {
+  color: var(--hw-color-primary-text); font-weight: var(--hw-weight-semibold);
+  text-decoration: underline; text-decoration-color: var(--hw-color-primary-text); text-decoration-thickness: 2px; text-underline-offset: 0.6em;
+}
+.hw-portal-branch[open] > summary { background: var(--hw-color-surface-hover); }
+.hw-portal-branch[data-current='true'][open] > summary { color: var(--_hw-primary-text-deep); }
+@media (hover: hover) {
+  .hw-portal-header nav a:hover, .hw-portal-branch > summary:hover { background: var(--hw-color-surface-hover); color: var(--hw-color-text); }
+  .hw-portal-header nav a[aria-current='page']:hover, .hw-portal-branch[data-current='true'] > summary:hover { color: var(--_hw-primary-text-deep); }
+}
+.hw-portal-branch > summary:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: calc(-1 * var(--hw-focus-width)); }
+.hw-portal-header nav :is(a, a[aria-current='page']):active, .hw-portal-branch > summary:active, .hw-portal-branch[data-current='true'] > summary:active {
+  background: var(--hw-color-action-outline-active); color: var(--hw-color-text);
+}
 .hw-portal-branch-panel {
   box-sizing: border-box; position: absolute; z-index: var(--hw-z-popover, 10);
   inset-inline: 0; inset-block-start: 100%; margin-inline: auto;
@@ -119,7 +130,7 @@ a.hw-portal-brand { text-decoration: none; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hw-portal-branch > summary::after { transition: none; }
+  .hw-portal-header nav a, .hw-portal-branch > summary, .hw-portal-branch > summary::after { transition: none; }
 }
 @media (forced-colors: active) {
   .hw-portal-branch > summary::after { forced-color-adjust: none; background: ButtonText; }

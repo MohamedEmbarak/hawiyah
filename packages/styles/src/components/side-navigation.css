@@ -1,7 +1,23 @@
-/* SideNavigation: the same list outside a drawer. The row, group, current-marker, focus, disabled
-   and forced-colours rules above apply unchanged. The application may set --hw-side-navigation-top
-   and --hw-side-navigation-bottom-reserve as placement. */
+/* SideNavigation: the list of navigation-row.css outside a drawer. Button, header and footer are optional:
+
+   <nav class="hw-side-navigation hw-navigation-drawer-nav" aria-label="Services" data-sticky="true" data-surface="muted" data-collapsible="true" data-open="false">
+     <button type="button" class="hw-button hw-side-navigation-toggle" data-variant="secondary" aria-expanded="false" aria-controls="{header} {body} {footer}">
+       <span class="hw-icon" data-icon="menu-01" aria-hidden="true"></span>Services</button>
+     <div class="hw-side-navigation-header" id="{header}">…</div>
+     <div class="hw-side-navigation-body" id="{body}"><ul>…</ul></div>
+     <div class="hw-side-navigation-footer" id="{footer}">…</div>
+   </nav>
+
+   Without header and footer the list stands directly in the nav; Angular writes both always, and an empty one takes no place.
+   The application may set --hw-side-navigation-top and --hw-side-navigation-bottom-reserve as placement. */
 .hw-side-navigation { display: block; box-sizing: border-box; inline-size: 100%; min-inline-size: 0; padding-block-start: 0; color: var(--hw-color-text); font-family: var(--hw-font-sans); }
+.hw-side-navigation[data-surface='muted'] { padding: var(--hw-space-2); border-radius: var(--hw-radius-md); background: var(--hw-color-surface-muted); }
+:is(.hw-side-navigation-header, .hw-side-navigation-footer) { padding-block: var(--hw-space-3); overflow-wrap: anywhere; }
+.hw-side-navigation-header { border-block-end: 1px solid var(--hw-color-border); }
+.hw-side-navigation-footer { border-block-start: 1px solid var(--hw-color-border); }
+:is(.hw-side-navigation-header, .hw-side-navigation-footer):empty { display: none; }
+.hw-side-navigation-header:not(:empty) + .hw-side-navigation-body { padding-block-start: var(--hw-space-2); }
+.hw-side-navigation-body:has(+ .hw-side-navigation-footer:not(:empty)) { padding-block-end: var(--hw-space-2); }
 @media (min-width: 64rem) {
   .hw-side-navigation[data-sticky='true'] {
     position: sticky; align-self: start; inset-block-start: var(--hw-side-navigation-top, var(--hw-space-4));
@@ -9,4 +25,20 @@
     /* overflow-y is the fallback for engines without the logical longhand; both name the block axis here. */
     overflow-y: auto; overflow-block: auto; overscroll-behavior: contain; scrollbar-width: thin;
   }
+}
+/* Header and footer stay in view and the list between them scrolls. A low window has no room for that: there the three
+   scroll together, in the box of the nav above. */
+@media (min-width: 64rem) and (min-height: 30rem) {
+  .hw-side-navigation[data-sticky='true'] { display: flex; flex-direction: column; }
+  .hw-side-navigation[data-sticky='true'] > * { flex: none; }
+  .hw-side-navigation[data-sticky='true'] > .hw-side-navigation-body { flex: 0 1 auto; min-block-size: 0; overflow-y: auto; overflow-block: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+/* Below 64rem a collapsible navigation folds behind its button. The server writes data-open="false", so nothing jumps when the
+   script starts; where no script runs the list stands open and the button, which could do nothing, does not show. */
+.hw-side-navigation > .hw-side-navigation-toggle { display: none; inline-size: 100%; min-block-size: 2.75rem; justify-content: start; }
+.hw-side-navigation-toggle > .hw-icon { --hw-icon-size: 1.25rem; }
+@media (scripting: enabled) and (max-width: 63.999rem) {
+  .hw-side-navigation[data-collapsible='true'] > .hw-side-navigation-toggle { display: flex; }
+  .hw-side-navigation[data-collapsible='true'][data-open='false'] > :not(.hw-side-navigation-toggle) { display: none; }
+  .hw-side-navigation[data-collapsible='true'][data-open='true'] > .hw-side-navigation-toggle { margin-block-end: var(--hw-space-2); }
 }

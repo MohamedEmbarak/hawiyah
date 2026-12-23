@@ -7,7 +7,7 @@ secondary navigation, breadcrumb, focusable main container and footer together.
 <hw-portal-layout lang="ar" dir="rtl" brand="هوية"
   skipLabel="انتقل إلى المحتوى" menuLabel="القائمة" navigationLabel="التنقل الرئيسي"
   secondaryLabel="التنقل الثانوي" breadcrumbLabel="مسار التنقل" footerLabel="روابط التذييل"
-  [headerProps]="header" [secondaryNavigation]="links"
+  externalLabel="(يفتح في نافذة جديدة)" [headerProps]="header" [secondaryNavigation]="links"
   [breadcrumbs]="breadcrumbs" [footerProps]="footer">
   <h1>الخدمات</h1>
 </hw-portal-layout>
@@ -17,7 +17,7 @@ secondary navigation, breadcrumb, focusable main container and footer together.
 links = [{ label: 'الخدمات', href: '/services', current: true }];
 breadcrumbs = [{ label: 'الرئيسية', href: '/' }, { label: 'الخدمات' }];
 header: HwPortalLayoutHeaderProps = { homeHref: '/', links: this.links };
-footer: HwPortalLayoutFooterProps = { externalLabel: 'يفتح في نافذة جديدة', links: [{ label: 'الخصوصية', href: '/privacy' }] };
+footer: HwPortalLayoutFooterProps = { links: [{ label: 'الخصوصية', href: '/privacy' }] };
 ```
 
 Inputs: `brand`, `brandLabel`, `headerProps`, `footerProps`,
@@ -36,9 +36,10 @@ The layout has no default text, language or direction.
   skip link is always rendered), `menuLabel` and `navigationLabel`. `skipLabel`,
   `menuLabel` and `externalLabel` can come from `provideHawiyah` instead.
 - Required with the data that switches the part on: `secondaryLabel` with
-  `secondaryNavigation`, `breadcrumbLabel` with `breadcrumbs`, `footerProps.externalLabel`
-  (words for a screen reader) with a footer link marked `external`, `footerLabel` with
-  `footerProps.links`.
+  `secondaryNavigation`, `breadcrumbLabel` with `breadcrumbs`, `externalLabel`
+  (words for a screen reader) with a link marked `external` in the header, the secondary
+  navigation or the footer (`footerProps.externalLabel` gives the footer words of its own),
+  `footerLabel` with `footerProps.links`.
 - A missing text renders nothing in its place and is reported once in
   development with the prefix `Hawiyah:`.
 - `dir` is rendered only when it is supplied. There is no `lang` input: `lang` is
@@ -103,7 +104,16 @@ release. The header is not sticky, and its actions may wrap onto a second row
 on a narrow screen. `HwSecondaryNavComponent` is independently available with
 `items` and `label`, which is required unless `aria-label` or `aria-labelledby` is
 written on the element (both are forwarded to its `nav`). It uses ordinary links
-with `aria-current`, not tab/menu roles.
+with `aria-current`, not tab/menu roles. Below 48rem they stand in one row that scrolls, with
+the current page in view, and from there in as many rows as they need; `overflow="scroll"` or
+`overflow="wrap"` fixes one of the two.
+
+The links of the header, of its branches and of `hw-secondary-nav` (`HwPortalNavLink`) are
+`{ label, href, current?, external?, badge?, badgeLabel? }`. `external` opens a new tab and needs
+`externalLabel`; such a link is never the current page. A `badge` stands after the label, and a
+screen reader reads `badgeLabel` in its place. `itemTemplate` draws the inside of a link of a
+branch (`level` 2 in its context) and of `hw-secondary-nav` (`level` 1), before its badge, with
+the words that name the link.
 
 Standalone `HwPortalHeaderComponent` requires `menuLabel` and `navigationLabel`,
 takes the same `brand`, `brandLabel` and `homeHref`, and renders its skip link
@@ -148,24 +158,29 @@ composition does not establish exact visual parity or DGA certification.
 
 ## Mobile navigation bar
 
-Use `variant="mobile"` on `SecondaryNav` (React/Vue) or `hw-secondary-nav`
-(Angular). Items accept an optional decorative `icon` name from the bundled icon
-stylesheet, such as `home-01`, `search-01` or `menu-01`; item labels and the
-`label` of the navigation remain required.
-Vanilla uses `data-variant="mobile"` and the same semantic HTML:
+Use `variant="mobile"` on `hw-secondary-nav`. Items accept an optional decorative `icon` name
+from the bundled icon stylesheet, such as `home-01`, `search-01` or `menu-01`; item labels and
+the `label` of the navigation remain required. The markup inside the host:
 
 ```html
 <nav class="hw-secondary-nav" data-variant="mobile" aria-label="تنقل الجوال">
   <ul>
     <li><a href="/" aria-current="page"><span class="hw-icon" data-icon="home-01" aria-hidden="true"></span><span>الرئيسية</span></a></li>
-    <li><a href="/services"><span class="hw-icon" data-icon="search-01" aria-hidden="true"></span><span>الخدمات</span></a></li>
+    <li><a href="/requests"><span class="hw-navigation-icon"><span class="hw-icon" data-icon="file-01" aria-hidden="true"></span><span class="hw-indicator-mark" data-tone="neutral" aria-hidden="true">3</span></span><span>طلباتي</span><span class="hw-sr-only"> 3 طلبات مفتوحة</span></a></li>
   </ul>
 </nav>
 ```
 
+A `badge` stands on the corner of the icon, or after the label when there is no icon;
+`badgeLabel` is what a screen reader reads in its place.
+
 The bar uses equal-width items, 24 px icons, a 70 px minimum height, wrapped labels
 and a top current-page indicator. It is in normal flow and does not cover page
-content. Safe-area bottom padding accommodates mobile devices; the source OS
+content. `placement="bottom"` keeps the bar below 48rem
+at the lower edge of the window; from 48rem, in a low window and on paper it
+stands in the page. The bar is then the last child of the element that holds the whole page. It writes its
+height, so that floating buttons, messages and the control that has the focus stay clear of it.
+Safe-area bottom padding accommodates mobile devices; the source OS
 home indicator is not reproduced. The application owns route/current updates.
 These are page links, not content tabs: preserve native Tab/Enter navigation.
 

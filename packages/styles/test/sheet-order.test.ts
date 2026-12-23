@@ -18,6 +18,7 @@ const later: Record<string, string> = {
   link: 'error-summary summary-list',
   meter: 'progress',
   'navigation-drawer': 'side-navigation',
+  'navigation-row': 'navigation-drawer side-navigation',
   panel: 'menu',
   'password-field': 'button',
   'portal-header': 'link',

@@ -43,7 +43,7 @@ function pageFromClick(event${ts('MouseEvent')}) {
   return pages.map(item => ({ ...item, current: item.id === active }));
 }`;
   const menuData = `function drawerItems(active${ts('string')}) {
-  const [overview, requests, help] = navigation(active);
+  const [overview, requests, help] = navigation(active).map(({ id, label, href, icon, current }) => ({ id, label, href, icon, current }));
   return [overview, { id:'directory', label:'${group}', children:[requests, help] }, {id:'appointments', label:'${upcoming}', disabled:true}];
 }`;
   const declarations = data + (framework === 'vanilla' ? '' : '\n' + linkData + (drawer ? '\n\n' + menuData : ''));
@@ -66,7 +66,7 @@ function pageFromClick(event${ts('MouseEvent')}) {
   if (framework === 'vanilla') {
     const link = (p: typeof pages[number], icons = false) => `<li><a href="${p.href}"${p.id === 'overview' ? ' aria-current="page"' : ''}>${icons ? `<span class="hw-icon" data-icon="${p.icon}" aria-hidden="true"></span>` : ''}<span>${p.label}</span></a></li>`;
     const links = pages.map(p => link(p)).join('');
-    const nav = (mobile: boolean) => `<nav class="hw-secondary-nav" aria-label="${mobile ? shortcuts : sections}" data-variant="${mobile ? 'mobile' : 'default'}"><ul>${pages.map(p => link(p,mobile)).join('')}</ul></nav>`;
+    const nav = (mobile: boolean) => `<nav class="hw-secondary-nav" data-hw="secondary-nav" aria-label="${mobile ? shortcuts : sections}"${mobile ? ' data-variant="mobile"' : ''}><ul>${pages.map(p => link(p,mobile)).join('')}</ul></nav>`;
     const trigger = `<button class="${triggerClass}" type="button" data-drawer-open aria-haspopup="dialog" aria-controls="service-menu" aria-expanded="false"${triggerLabel}>${triggerContent}</button>`;
     const row = (p: typeof pages[number]) => link(p,true).replace('<a ', '<a class="hw-navigation-drawer-row" ');
     const drawerHtml = `<dialog id="service-menu" aria-labelledby="menu-heading" class="hw-dialog hw-drawer hw-navigation-drawer">
@@ -79,7 +79,7 @@ function pageFromClick(event${ts('MouseEvent')}) {
     const topBar = `<header class="hw-mobile-top-bar" data-variant="main"><div class="hw-mobile-top-bar-leading">${trigger}</div><div class="hw-mobile-top-bar-copy"><h1 class="hw-mobile-top-bar-title">${portal}</h1><p class="hw-mobile-top-bar-subtitle">${account}</p></div><div class="hw-mobile-top-bar-actions">${helpLink}</div></header>`;
     const layout = `<div class="hw-portal-layout">
   <header class="hw-portal-header" data-hw="portal-header"><a class="hw-skip-link" href="#service-content">${skip}</a><div class="hw-portal-header-main"><a class="hw-portal-brand" href="${pages[0]!.href}">${portal}</a>
-    <button type="button" class="hw-button hw-portal-menu-toggle" data-hw-portal-toggle>${menu}</button><nav data-hw-portal-navigation aria-label="${mainNav}"><ul>${links}</ul></nav><span>${account}</span></div></header>
+    <button type="button" class="hw-button hw-portal-menu-toggle" data-hw-portal-toggle>${menu}</button><nav data-hw-portal-navigation aria-label="${mainNav}"><ul>${links.replaceAll('<a ', '<a class="hw-link" ')}</ul></nav><span>${account}</span></div></header>
   ${nav(false)}
   <main id="service-content" tabindex="-1" class="hw-portal-layout-main hw-container"><nav class="hw-breadcrumb" aria-label="${trail}"><ol><li><a href="${pages[0]!.href}">${portal}</a></li><li><span aria-current="page" data-crumb>${pages[0]!.label}</span></li></ol></nav>${markup.vanilla.replaceAll('h2','h1')}</main>
   <footer class="hw-portal-footer"><div class="hw-portal-footer-main"><strong>${portal}</strong><nav class="hw-portal-footer-group" aria-label="${footer}"><h2>${footer}</h2><ul>${link(pages[2]!)}</ul></nav></div></footer></div>`;

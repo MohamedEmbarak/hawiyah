@@ -66,11 +66,20 @@ for (const [name, theme] of Object.entries(source.themes)) {
       }
     });
     test(`${name} ${mode}: the current navigation row and its marker`, () => {
-      // navigation-drawer.css: text on surface-muted for the label, primary-text for the marker (non-text, 3:1).
-      for (const surface of ['canvas', 'surface']) {
-        const label = ratio(color.text, color['surface-muted'], color[surface]), marker = ratio(color['primary-text'], color['surface-muted'], color[surface]);
-        assert.ok(label >= 4.5, `text/surface-muted: ${label.toFixed(2)}:1`);
-        assert.ok(marker >= 3, `primary-text/surface-muted: ${marker.toFixed(2)}:1`);
+      // navigation-row.css: the current row has the fill of the pointer, a pressed one the fill of a pressed button, and on a
+      // grey panel a row is a step lighter than the panel. The marker is primary-text (non-text, 3:1), on grey in light primary-hover.
+      const on = (foreground, background) => Math.min(...['canvas', 'surface'].map(surface => ratio(color[foreground], color[background], color[surface])));
+      const atLeast = (minimum, foreground, background) => assert.ok(on(foreground, background) >= minimum, `${foreground}/${background}: ${on(foreground, background).toFixed(2)}:1`);
+      for (const [background, minimum] of [['surface-hover', 10.1], ['action-outline-active', 7.3], ['surface-muted-hover', 7.3], ['surface-muted', 7.3]]) {
+        atLeast(minimum, 'text', background); atLeast(4.5, 'text-muted', background); atLeast(3, 'primary-text', background); atLeast(3, 'focus-contrast', background);
+      }
+      atLeast(4.5, mode === 'dark' ? 'primary-text' : 'primary-hover', 'surface-muted');
+    });
+    test(`${name} ${mode}: a link and its ring on a coloured surface`, () => {
+      // link.css gives the words and the ring one colour, so the pair of the words covers the 3:1 of the ring.
+      for (const surface of ['primary', 'inverse', 'footer']) {
+        const measured = ratio(color['on-' + surface], color[surface]);
+        assert.ok(measured >= 4.5, `on-${surface}/${surface}: ${measured.toFixed(2)}:1`);
       }
     });
     test(`${name} ${mode}: the fills of hover and read-only differ from the box under them and keep their text readable`, () => {

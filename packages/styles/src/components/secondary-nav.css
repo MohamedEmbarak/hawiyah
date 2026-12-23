@@ -1,13 +1,50 @@
-.hw-secondary-nav { color: var(--hw-color-text); background: var(--hw-color-surface); border-block-end: 1px solid var(--hw-color-border); overflow-x: auto; }
-.hw-secondary-nav ul { display: flex; flex-wrap: wrap; gap: var(--hw-space-2); max-inline-size: var(--hw-content-max); margin: 0 auto; padding: var(--hw-space-2) var(--hw-content-gutter-mobile, 1rem); list-style: none; }
-.hw-secondary-nav a { display: inline-flex; align-items: center; min-block-size: var(--hw-control-height); padding: var(--hw-space-2) var(--hw-space-3); color: inherit; text-decoration: none; border-block-end: 2px solid transparent; }
-.hw-secondary-nav a[aria-current='page'] { color: var(--hw-color-primary-text); border-block-end-color: currentColor; font-weight: var(--hw-weight-semibold); }
-.hw-secondary-nav a:hover { background: var(--hw-color-surface-hover); }
-.hw-secondary-nav a[aria-current='page']:hover { color: var(--_hw-primary-text-deep); }
-.hw-secondary-nav a:focus-visible { outline: 2px solid var(--hw-color-focus); outline-offset: -2px; }
+/* Links to the pages of one section, in a row under the header; with data-variant="mobile" the bar of a phone, an icon over
+   each label. data-overflow="wrap|scroll" holds at every width, data-placement="bottom" is for the mobile variant:
+
+   <nav class="hw-secondary-nav" aria-label="Services" data-variant="mobile" data-placement="bottom">
+     <ul><li><a href="/requests" aria-current="page">
+       <span class="hw-navigation-icon"><span class="hw-icon" data-icon="file-01" aria-hidden="true"></span>
+         <span class="hw-indicator-mark" data-tone="primary" aria-hidden="true">3</span></span>
+       <span>Requests</span><span class="hw-sr-only"> 3 open</span></a></li></ul>
+   </nav>
+
+   Without the mobile variant the badge stands after the label, as in navigation-row.css. */
+.hw-secondary-nav { color: var(--hw-color-text); background: var(--hw-color-surface); border-block-end: 1px solid var(--hw-color-border); overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+/* One row that scrolls, where it is asked for and on a phone without any option. A label that is cut at the edge shows that
+   there is more. */
+.hw-secondary-nav[data-overflow='scroll'] { --_hw-row: nowrap; --_hw-row-size: max-content; }
+@media (max-width: 47.999rem) {
+  .hw-secondary-nav:not([data-overflow='wrap']) { --_hw-row: nowrap; --_hw-row-size: max-content; }
+}
+/* The first label starts where the content of a .hw-container starts, so the fill of its link reaches into the gutter. */
+.hw-secondary-nav ul {
+  --_hw-gutter: var(--hw-content-gutter, 2rem);
+  box-sizing: border-box; display: flex; flex-wrap: var(--_hw-row, wrap);
+  inline-size: var(--_hw-row-size, auto); min-inline-size: 100%;
+  margin: 0; padding: 0 calc(max(var(--_hw-gutter), (100% - var(--hw-content-max)) / 2) - var(--hw-space-3)); list-style: none;
+}
+@media (max-width: 37.499rem) {
+  .hw-secondary-nav ul { --_hw-gutter: var(--hw-content-gutter-mobile, 1rem); }
+}
+.hw-secondary-nav a {
+  box-sizing: border-box; position: relative; display: inline-flex; align-items: center; gap: var(--hw-space-2);
+  min-block-size: 3rem; padding: var(--hw-space-1) var(--hw-space-3);
+  color: inherit; font-size: var(--hw-text-sm); text-decoration: none; white-space: var(--_hw-row, normal);
+  transition: background-color var(--hw-duration-fast) var(--hw-ease-standard);
+}
+.hw-secondary-nav a[aria-current='page'] { color: var(--hw-color-primary-text); font-weight: var(--hw-weight-semibold); }
+/* A link to another site is never the current page, so its arrow and this line never meet. */
+.hw-secondary-nav:not([data-variant='mobile']) a[aria-current='page']::after { content: ''; position: absolute; inset-inline: var(--hw-space-3); inset-block-end: 0; block-size: 2px; background: var(--hw-color-primary-text); }
+@media (hover: hover) {
+  .hw-secondary-nav a:hover { background: var(--hw-color-surface-hover); color: var(--hw-color-text); }
+  .hw-secondary-nav a[aria-current='page']:hover { color: var(--_hw-primary-text-deep); }
+}
+/* The links touch each other and the edge of the bar cuts what stands outside, so the ring runs inside. */
+.hw-secondary-nav a:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: calc(-1 * var(--hw-focus-width)); }
+.hw-secondary-nav a:is(:active, [aria-current='page']:active) { background: var(--hw-color-action-outline-active); color: var(--hw-color-text); }
 @media (forced-colors: active) {
   .hw-secondary-nav a:focus-visible { outline-color: Highlight; }
-  .hw-secondary-nav a[aria-current='page'] { border-block-end-color: LinkText; }
+  .hw-secondary-nav:not([data-variant='mobile']) a[aria-current='page']::after { background: LinkText; forced-color-adjust: none; }
 }
 /* Mobile Components 8332:24202 / 24242 / 24282: color state changes,
    not a translating indicator. Route navigation keeps native link semantics. */
@@ -17,12 +54,11 @@
 }
 .hw-secondary-nav[data-variant='mobile'] ul {
   flex-wrap: nowrap;
-  gap: 0;
+  inline-size: auto;
   padding: 0 0.25rem;
 }
 .hw-secondary-nav[data-variant='mobile'] li { flex: 1 1 0; min-inline-size: 0; }
 .hw-secondary-nav[data-variant='mobile'] a {
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -31,23 +67,40 @@
   min-block-size: 4.375rem;
   padding: 0.6875rem 0.5rem 0.75rem;
   border-block-start: 1px solid transparent;
-  border-block-end: 0;
   background: transparent;
   color: var(--hw-color-text-muted);
   font: var(--hw-weight-medium) 0.75rem / 1.5 var(--hw-font-sans);
   text-align: center;
+  white-space: normal;
   overflow-wrap: anywhere;
   transition: color var(--hw-duration-tab-bar, 300ms) var(--hw-ease-tab-bar, ease-out),
     border-block-start-color var(--hw-duration-tab-bar, 300ms) var(--hw-ease-tab-bar, ease-out);
 }
 .hw-secondary-nav[data-variant='mobile'] .hw-icon { --hw-icon-size: 1.5rem; }
-.hw-secondary-nav[data-variant='mobile'] a:is(:hover, :active, [aria-current='page']) {
-  color: var(--hw-color-primary-text);
-  background: transparent;
+.hw-navigation-icon { position: relative; display: inline-flex; flex: none; }
+/* The label has a line of its own, so the arrow of a link to another site stands beside the icon. */
+.hw-secondary-nav[data-variant='mobile'] a[target='_blank']::after { position: absolute; inset-block-start: 0.6875rem; inset-inline-start: calc(50% + 1rem); }
+@media (hover: hover) {
+  .hw-secondary-nav[data-variant='mobile'] a:hover { color: var(--hw-color-primary-text); background: transparent; }
 }
+.hw-secondary-nav[data-variant='mobile'] a:is(:active, [aria-current='page']) { color: var(--hw-color-primary-text); background: transparent; }
 .hw-secondary-nav[data-variant='mobile'] a[aria-current='page'] { border-block-start-color: currentColor; }
+/* At the lower edge of a phone. Sticky and not fixed: the bar is the last child of the element that holds the whole page and
+   takes its own place there, so it never covers the end of the page. A low window keeps its height for the content. The script
+   writes the height of the bar; without one 5rem keep what receives the focus clear of it. */
+@media (max-width: 47.999rem) and (min-height: 30rem) {
+  .hw-secondary-nav[data-variant='mobile'][data-placement='bottom'] { position: sticky; z-index: var(--hw-z-sticky); inset-block-end: 0; border-block-start: 1px solid var(--hw-color-border); }
+  :where(:root:has(.hw-secondary-nav[data-variant='mobile'][data-placement='bottom'])) {
+    scroll-padding-block-end: calc(max(var(--hw-floating-offset, 5rem), var(--hw-cookie-consent-size, 0px)) + var(--hw-floating-block-size, 0px));
+  }
+}
+/* The host of Angular has no box there: a sticky element moves inside its parent, which has to be that of the page. */
+hw-secondary-nav[data-placement='bottom']:not([hidden]) { display: contents; }
+@media print {
+  .hw-secondary-nav[data-variant='mobile'][data-placement='bottom'] { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .hw-secondary-nav[data-variant='mobile'] a { transition: none; }
+  .hw-secondary-nav a, .hw-secondary-nav[data-variant='mobile'] a { transition: none; }
 }
 @media (forced-colors: active) {
   .hw-secondary-nav[data-variant='mobile'] a[aria-current='page'] { border-block-start-color: LinkText; }

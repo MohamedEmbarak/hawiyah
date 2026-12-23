@@ -172,7 +172,7 @@ describe('names without an old form', () => {
   });
 });
 
-it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-size][ful-type] removed names are compile errors in an application template', () => {
+it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-size][ful-type][nl-type] removed names are compile errors in an application template', () => {
   const fixture = resolve(import.meta.dirname, 'fixtures/page-structure-types.ts');
   const options = { strict: true, noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts'], skipLibCheck: true, experimentalDecorators: true, types: [], strictTemplates: true };
   const program = new NgtscProgram([fixture], options, ts.createCompilerHost(options));
@@ -186,7 +186,6 @@ it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-siz
     `Can't bind to 'direction' since it isn't a known property of 'hw-date-picker'`,
     `Can't bind to 'direction' since it isn't a known property of 'hw-tabs'`,
     `Can't bind to 'direction' since it isn't a known property of 'hw-tree-view'`,
-    `Can't bind to 'externalLabel' since it isn't a known property of 'hw-portal-layout'`,
     `Can't bind to 'footerLinks' since it isn't a known property of 'hw-portal-layout'`,
     `Can't bind to 'homeHref' since it isn't a known property of 'hw-portal-layout'`,
     `Can't bind to 'items' since it isn't a known property of 'hw-file-upload-list'`,
@@ -203,9 +202,11 @@ it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-siz
     `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"completed"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"subtle"' is not assignable to type '"default" | "neutral" | "standalone" | undefined'`,
+    `Type '"top"' is not assignable to type '"static" | "bottom" | undefined'`,
     `Type '4' is not assignable to type '"sm" | "md" | "lg"'`,
     `Type '7' is not assignable to type 'HeadingLevel'`,
     `Type 'string' is not assignable to type 'number'`,
+    `Type 'string' is not assignable to type 'readonly string[]'`,
   ]);
 }, 240_000);
 vi.setConfig({ testTimeout: 30_000 });

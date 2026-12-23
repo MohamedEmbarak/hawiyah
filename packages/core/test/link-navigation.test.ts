@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { bindLinkNavigation, isLinkNavigationHandled, type LinkNavigation, type LinkNavigationTarget } from '../src/link-navigation.js';
+import { bindLinkNavigation, foldNavigation, isLinkNavigationHandled, whenLinkFollowed, type LinkNavigation, type LinkNavigationTarget } from '../src/link-navigation.js';
 import { bindFragmentLink } from '../src/fragment-link.js';
 
 const bindings: LinkNavigation[] = [];
@@ -177,5 +177,40 @@ describe('bindLinkNavigation', () => {
     const binding = bindLinkNavigation(detached, { navigate });
     expect(add).not.toHaveBeenCalled(); detached.querySelector('a')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); expect(navigate).not.toHaveBeenCalled();
     expect(() => { binding.destroy(); binding.destroy(); }).not.toThrow();
+  });
+});
+
+describe('what a component does after a link was followed', () => {
+  const dispatched = () => new Promise<void>(resolve => setTimeout(resolve));
+  // The links lead to a fragment, because jsdom follows no other address.
+  function list(html: string) {
+    document.body.innerHTML = `<button id="outside">Outside</button><nav><button id="toggle">Menu</button>${html}</nav>`;
+    const navigation = document.querySelector('nav')!, followed = vi.fn();
+    navigation.addEventListener('click', event => whenLinkFollowed(event, navigation, followed));
+    return { navigation, followed, press: async (selector: string, init: MouseEventInit = {}) => { navigation.querySelector(selector)!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init })); await dispatched(); } };
+  }
+  it('[lf-followed] calls back once the browser or the router took a plain click, and for no other click', async () => {
+    const { navigation, followed, press } = list('<a id="plain" href="#a"><b>A</b></a><a id="tab" href="#b" target="_blank">B</a><a id="self" href="#c" target="_self">C</a><a id="file" href="#d" download>D</a><a id="off" href="#e" aria-disabled="true">E</a><span id="text">F</span>');
+    for (const [selector, init] of [['#tab', {}], ['#file', {}], ['#off', {}], ['#text', {}], ['#plain', { ctrlKey: true }], ['#plain', { button: 1 }]] as const) await press(selector, init);
+    expect(followed).not.toHaveBeenCalled();
+    await press('#plain b'); await press('#self'); expect(followed).toHaveBeenCalledTimes(2);
+    const refuse = (event: Event) => event.preventDefault(); document.addEventListener('click', refuse); await press('#plain'); document.removeEventListener('click', refuse); expect(followed).toHaveBeenCalledTimes(2);
+    bindings.push(bindLinkNavigation(document, { base: '/', navigate: () => {} })); navigation.querySelector('#plain')!.setAttribute('href', '/routed'); await press('#plain'); expect(followed).toHaveBeenCalledTimes(3);
+  });
+  it('[lf-replaced] still calls back when the router replaced the link, and not when the navigation itself is gone', async () => {
+    const { navigation, followed, press } = list('<a id="plain" href="#a">A</a>');
+    const link = navigation.querySelector('#plain')!; document.addEventListener('click', () => link.remove(), { once: true }); await press('#plain'); expect(followed).toHaveBeenCalledTimes(1);
+    navigation.append(link); document.addEventListener('click', () => navigation.remove(), { once: true }); await press('#plain'); expect(followed).toHaveBeenCalledTimes(1);
+  });
+  it('[lf-fold] folds a navigation on Escape and after a link, and returns the focus only while it is still inside', async () => {
+    const { navigation } = list('<a id="plain" href="#a">A</a>'), button = navigation.querySelector<HTMLElement>('#toggle')!, link = navigation.querySelector<HTMLElement>('#plain')!, fold = vi.fn();
+    for (const type of ['click', 'keydown']) navigation.addEventListener(type, event => foldNavigation(event, navigation, button, fold));
+    const key = (name: string) => { const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }); link.dispatchEvent(event); return event.defaultPrevented; };
+    link.focus(); expect(key('a')).toBe(false); expect(fold).not.toHaveBeenCalled();
+    expect(key('Escape')).toBe(true); expect(fold).toHaveBeenCalledTimes(1); expect(document.activeElement).toBe(button);
+    link.focus(); link.click(); await dispatched(); expect(fold).toHaveBeenCalledTimes(2); expect(document.activeElement).toBe(button);
+    link.addEventListener('click', () => document.querySelector<HTMLElement>('#outside')!.focus(), { once: true }); link.click(); await dispatched(); expect(fold).toHaveBeenCalledTimes(3); expect(document.activeElement!.id).toBe('outside');
+    // A button that the stylesheet does not display folds nothing, and Escape stays with whatever is around the navigation.
+    button.style.display = 'none'; link.focus(); expect(key('Escape')).toBe(false); link.click(); await dispatched(); expect(fold).toHaveBeenCalledTimes(3); expect(document.activeElement).toBe(link);
   });
 });

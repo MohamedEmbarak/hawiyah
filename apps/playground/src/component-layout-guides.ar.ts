@@ -114,14 +114,14 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
   <a class="hw-portal-brand" href="./">هوية</a>
   <button class="hw-button hw-portal-menu-toggle" type="button" data-hw-portal-toggle>القائمة</button>
   <nav aria-label="التنقل الرئيسي" data-hw-portal-navigation><ul>
-    <li><a href="./services" aria-current="page">الخدمات</a></li>
-    <li><a href="./requests">طلباتي</a></li>
+    <li><a class="hw-link" href="./services" aria-current="page">الخدمات</a></li>
+    <li><a class="hw-link" href="./requests">طلباتي</a></li>
   </ul></nav>
   <div class="hw-portal-header-actions"><button class="hw-button" type="button">تغيير اللغة</button></div>
 </header>`,
     apiDescriptions: [
       'استخدم رابطًا للصفحة الرئيسية له اسم ميسّر، اسمه homeHref في كل المحوّلات، وقيمته الافتراضية "/" في React. عندما تكون homeHref فارغة تُعرض العلامة عنصر div بالدور img يسمّيه brandLabel.',
-      'اسم مجموعة الروابط links في كل المحوّلات. يحصل الرابط الحالي على aria-current="page".',
+      'اسم مجموعة الروابط links في كل المحوّلات. يحصل الرابط الحالي على aria-current="page". يفتح الرابط الذي يحمل external تبويبًا جديدًا ويحتاج إلى externalLabel.',
       'يثبّت الترويسة عند بداية الصفحة. تأكد من أنها لا تحجب العناصر المركّز عليها أو الوجهات الداخلية للروابط.',
       'تدعم الأطر الأربعة هذه الخصائص. يُنشأ معرّف التنقل تلقائيًا، ويربط mainId رابط التجاوز بهدف محتوى قابل للتركيز. menuLabel وnavigationLabel مطلوبان، وskipLabel مطلوب عند ضبط mainId؛ وتقرأ نسخة Vanilla نص زر القائمة وaria-label التنقل المكتوبين، ثم data-hw-menu-label وdata-hw-navigation-label.',
       'الخيارات: onOpenChange(open) وmenuLabel وnavigationLabel وbrandLabel. يعيد المتحكّم open وshow() وclose(restoreFocus?) وdestroy(). يكتشف enhance() ترويسة data-hw="portal-header" وعلامتي data-hw-portal-toggle وdata-hw-portal-navigation.',
@@ -139,14 +139,15 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
   <li><a href="./requests">طلباتي</a></li>
 </ul></nav>`,
     apiDescriptions: [
-      'يقبل SecondaryNav في React وVue وhw-secondary-nav في Angular الخاصية items. يقبل عنوان React عقدة ReactNode، وتكون العناوين في Vue وAngular نصوصًا.',
+      'يقبل SecondaryNav في React وVue وhw-secondary-nav في Angular الخاصية items. يقبل عنوان React عقدة ReactNode، وتكون العناوين في Vue وAngular نصوصًا. ويحتاج الرابط الذي يحمل external إلى externalLabel.',
       'اسم مطلوب لمعلم التنقل. ميّزه عن التنقل الرئيسي وروابط التذييل.',
       'اختر variant=mobile لروابط متساوية العرض بأيقونة فوق النص وخط علوي للصفحة الحالية وانتقال لوني 300 مللي ثانية. مرّر اسم الأيقونة الزخرفية في icon؛ تبقى الروابط عادية.',
-      'تستخدم Vanilla عنصر nav وقائمة روابط. تحدد aria-current="page" الوجهة الحالية، ولا يلزم متحكّم JavaScript.',
+      'تقف الروابط دون 48rem في صف واحد يُمرَّر، ومنه فصاعدًا في صفوف بقدر حاجتها، وتثبّت overflow أحدهما. وتُبقي placement="bottom" شريط الجوال عند الحافة السفلية للهاتف.',
+      'تستخدم Vanilla عنصر nav وقائمة روابط. تحدد aria-current="page" الوجهة الحالية. تعمل الروابط دون JavaScript، ويُظهر createSecondaryNav الرابط الحالي.',
     ],
-    lifecycle: ['اعرض الروابط بحسب تسلسل الصفحات الحالي.', 'حدّث current عند تغيّر المسار؛ يبقى التنقل وتحميل البيانات من مسؤوليات التطبيق.', 'لا يلزم تحسين أو اشتراك أو إنهاء خاص.'],
+    lifecycle: ['اعرض الروابط بحسب تسلسل الصفحات الحالي.', 'حدّث current عند تغيّر المسار؛ يبقى التنقل وتحميل البيانات من مسؤوليات التطبيق.', 'في Vanilla يعثر enhance() على data-hw="secondary-nav". استدعِ refresh() بعد نقل aria-current، وdestroy() قبل إزالة البنية.'],
     accessibility: ['استخدم الروابط الأصلية وترتيب Tab؛ لا تضف أدوار tablist أو menu.', 'تعرض الحالة الحالية خطًا ووزنًا مختلفًا إلى جانب اللون. يبقى التركيز مرئيًا في الألوان الإجبارية.', 'قدّم تسمية المعلم بلغة الصفحة مستقلة عن اتجاه النص.'],
-    variants: ['روابط قابلة للالتفاف', 'رابط الصفحة الحالية', 'شريط أيقونات الجوال (variant=mobile)'],
+    variants: ['روابط قابلة للالتفاف', 'صف واحد يُمرَّر', 'رابط الصفحة الحالية', 'شريط أيقونات الجوال (variant=mobile)'],
     frameworkNotes: 'استورد SecondaryNav من @hawiyah/react أو @hawiyah/vue، أو HwSecondaryNavComponent من @hawiyah/angular بمحدّد hw-secondary-nav. تستخدم جميعها items وlabel. يمرّر React وVue سمات nav الأصلية، وتضبط مدخلات Angular عنصر nav الداخلي.',
     limitations: ['هذا تنقل بين الصفحات، وليس محرّك توجيه أو متحكّم تبويبات محتوى.'],
   }),
@@ -155,7 +156,7 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
     usage: layoutPlatformGuides['portal-layout']!.usage,
     apiDescriptions: [
       'محتوى العلامة مطلوب، وتسمّي brandLabel العلامة المرسومة دون نص. لا تُعرض lang وdir إلا إذا قدّمهما التطبيق. يربط mainId رابط التجاوز بالمحتوى القابل للتركيز؛ يجب أن تكون المعرّفات الصريحة فريدة.',
-      'شكل واحد في كل المحوّلات. تضبط headerProps الخصائص homeHref وlinks وnavigationId وheadingLevel؛ ويأخذ React فيها actions وnotice أيضًا. تضبط footerProps الخصائص links وgroups وlegalLinks وdescription وcopyright وexternalLabel المطلوبة. وskipLabel وmenuLabel وnavigationLabel في المستوى الأعلى مطلوبة؛ وfooterLabel مطلوبة عند تمرير footerProps.links.',
+      'شكل واحد في كل المحوّلات. تضبط headerProps الخصائص homeHref وlinks وnavigationId وheadingLevel؛ ويأخذ React فيها actions وnotice أيضًا. تضبط footerProps الخصائص links وgroups وlegalLinks وdescription وcopyright وexternalLabel خاصة بالتذييل؛ ومن دونها تسري externalLabel الهيكل على كل رابط خارجي. وskipLabel وmenuLabel وnavigationLabel في المستوى الأعلى مطلوبة؛ وfooterLabel مطلوبة عند تمرير footerProps.links.',
       'محتوى يقدّمه التطبيق. فتحات Vue: ‏brand وnotice وactions وfooter وsupport وpartners وdefault. إسقاط Angular: ‏[hwBrand] و[hwPortalNotice] و[hwPortalActions] و[hwFooterBrand] و[hwFooterSupport] و[hwFooterPartners] و[hwPortalFooter] والمحتوى الافتراضي.',
       'مجموعتان اختياريتان للتنقل ومسار الصفحة. secondaryLabel وbreadcrumbLabel مطلوبتان عند تمرير مجموعتيهما. تستخدم عناصر المسار label وhref؛ ويقبل React وVue أيضًا current.',
       'ركّب الأصناف المشتركة مع معلم main واحد، وحسّن الترويسة المحددة فقط. يستبدل المعرض المضمّن main بعنصر section لتجنب تداخل معالم الصفحات.',

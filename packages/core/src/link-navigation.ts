@@ -2,6 +2,9 @@
 // "open in new tab" keeps working. An application with a client-side router binds one
 // delegated listener here and receives the activations a router should handle.
 
+import { getView } from './browser-view.js';
+import { focusedBeside } from './dialog.js';
+
 export interface LinkNavigationTarget {
   /** The resolved destination. */
   url: URL;
@@ -27,6 +30,29 @@ const handled = new WeakSet<Event>();
  * "not prevented" (the navigation drawers) asks here as well. */
 export function isLinkNavigationHandled(event: Event | null | undefined): boolean {
   return !!event && handled.has(event);
+}
+
+/** Calls `followed` when a click on a link inside `root` led to another page in this tab: through the browser, or through the
+ * application's router, which prevents the default although the navigation went ahead. A click that opens another tab, saves
+ * a file or was prevented by the application leaves the reader here. The answer comes from a timer, not a microtask: during a
+ * user click a microtask runs as soon as the calling listener returns, before the listeners on ancestors. */
+export function whenLinkFollowed(event: Event, root: Element, followed: () => void): void {
+  const click = event as MouseEvent; const target = click.target as Node | null;
+  const link = (target?.nodeType === 1 ? target as Element : target?.parentElement)?.closest<HTMLAnchorElement>('a[href]');
+  if (!link || !root.contains(link) || link.closest('[aria-disabled="true"], [inert]')) return;
+  if (click.button !== 0 || click.ctrlKey || click.metaKey || click.altKey || click.shiftKey || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+  setTimeout(() => { if ((!click.defaultPrevented || isLinkNavigationHandled(click)) && root.isConnected) followed(); });
+}
+
+/** For a navigation that stands open under its own button, as on a small screen: call it for `click` and `keydown` in the
+ * navigation while it is open. Escape folds it and so does a followed link; the focus goes to the button unless it has left
+ * the navigation by then. Where the stylesheet shows the list all the time, it does not display the button and nothing folds. */
+export function foldNavigation(event: Event, navigation: HTMLElement, button: HTMLElement | null | undefined, fold: () => void): void {
+  if (!button || getView(button)?.getComputedStyle(button).display === 'none') return;
+  const close = () => { const inside = navigation.contains(focusedBeside(navigation)); fold(); if (inside) button.focus(); };
+  if (event.type !== 'keydown') { whenLinkFollowed(event, navigation, close); return; }
+  if ((event as KeyboardEvent).key !== 'Escape' || event.defaultPrevented) return;
+  event.preventDefault(); event.stopPropagation(); close();
 }
 
 const withoutFragment = (url: string) => { const index = url.indexOf('#'); return index < 0 ? url : url.slice(0, index); };

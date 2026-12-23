@@ -128,10 +128,12 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
   ],
   'side-navigation': [
     input('label', text, ['Required (vanilla: when the navigation has no aria-label)', 'مطلوب دائمًا (في Vanilla: عندما لا يحمل التنقل aria-label)']),
+    input('externalLabel', text, when('an entry is marked external', 'يكون أحد العناصر external')),
   ],
   'navigation-drawer': [
     input('navigationLabel', text, ['Required (vanilla: when the navigation has no aria-label)', 'مطلوب دائمًا (في Vanilla: عندما لا يحمل التنقل aria-label)']),
     input('closeLabel', text, ['Required (vanilla: the authored close button)', 'مطلوب دائمًا (في Vanilla: زر الإغلاق المكتوب)']),
+    input('externalLabel', text, when('an entry is marked external', 'يكون أحد العناصر external')),
   ],
   'notification-list': [
     input('label', text, always),
@@ -150,7 +152,7 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
     input('goLabel', text, ['Required (vanilla: with an items container)', 'مطلوب دائمًا (في Vanilla: مع حاوية العناصر)']),
   ],
   'password-field': [input('showLabel', text, always), input('hideLabel', text, always)],
-  'portal-header': [input('skipLabel', text, when('mainId is set', 'يُضبط mainId')), ...portalHeader],
+  'portal-header': [input('skipLabel', text, when('mainId is set', 'يُضبط mainId')), ...portalHeader, input('externalLabel', text, when('a link is marked external', 'يكون أحد الروابط external'))],
   link: [input('externalLabel', text, when('external is set (vanilla: authored as hidden text at the end of the link)', 'تُضبط external (في Vanilla: نص مخفي يكتبه التطبيق في نهاية الرابط)'))],
   'portal-footer': [
     input('externalLabel', text, when('a link is marked external', 'يكون أحد الروابط external')),
@@ -165,8 +167,9 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
     input('secondaryLabel', text, when('secondary navigation items are given', 'تُمرَّر عناصر تنقل ثانوي')),
     input('breadcrumbLabel', text, when('breadcrumbs are given', 'يُمرَّر مسار تنقل')),
     input('footerLabel', text, when('footer links are given', 'تُمرَّر روابط التذييل')),
+    input('externalLabel', text, when('a link of the header, the secondary navigation or the footer is marked external', 'يكون أحد روابط الترويسة أو التنقل الثانوي أو التذييل external')),
   ],
-  'secondary-nav': [input('label', text, always)],
+  'secondary-nav': [input('label', text, always), input('externalLabel', text, when('a link is marked external', 'يكون أحد الروابط external'))],
   'range-slider': [
     input('lowerLabel', text, ['Required (vanilla: the authored label of the lower input)', 'مطلوب دائمًا (في Vanilla: تسمية الحقل الأدنى المكتوبة)']),
     input('upperLabel', text, ['Required (vanilla: the authored label of the upper input)', 'مطلوب دائمًا (في Vanilla: تسمية الحقل الأعلى المكتوبة)']),

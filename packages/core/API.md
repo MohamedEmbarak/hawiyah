@@ -578,12 +578,26 @@ the shape of the texts of SiteVerification; every label is required.
 
 ## Navigation lists
 
-`NavigationItem` is `{id, label, href?, icon?, current?, disabled?, expanded?,
-children?}`. NavigationDrawer and SideNavigation render it with the same markup.
+`NavigationItem` is one entry of the list of pages that NavigationDrawer and
+SideNavigation render with the same markup. Its `type` says which one; without a `type`
+it is a link.
 
-- `getNavigationGroupEntries(item)`: the children, preceded by the group itself
-  as a link when the group has an `href`, under the id `<id>-page` (suffixed again
+- `NavigationLinkItem` is `{id, label, href?, icon?, description?, current?, external?,
+  disabled?, badge?, badgeLabel?, lang?, expanded?, children?}`. With `children` it is a
+  group that the reader can fold. An `external` link opens a new tab and is never the
+  current page.
+- `NavigationSection` is `{type: 'section', id, label?, children}`: entries under a heading
+  that does not fold, on the first level or directly in a group. A section without entries is
+  not rendered, and one inside another section is refused with a warning in development.
+- `NavigationAction` is `{type: 'action', id, label, icon?, description?, badge?,
+  badgeLabel?, disabled?}`: a button that the component reports by its `id`.
+- `getNavigationGroupEntries(item)`: the children of a link item, preceded by the group
+  itself as a link when the group has an `href`, under the id `<id>-page` (suffixed again
   until no child uses it).
+
+A list of links alone can be typed `readonly NavigationLinkItem[]`. Code that reads an
+entry of a `NavigationItem[]` looks at `type` first: a section has no `href` and need not
+have a `label`.
 
 ## Internal functions
 
@@ -626,13 +640,20 @@ import from it. The comment of each function in `src/` is its reference.
   keyboard) and `prepareAnnouncer` (the regions of `announce`, in advance).
 - Gestures: `createSwipe` turns pages, `bindSwipeDismiss` pushes an element over its edge.
 - Layout: `keepPanelInView`, `observeTabOverflow`, `getTabOverflowIndices`,
-  `createAccordionMotion`, `revealNavigationCurrent`.
+  `createAccordionMotion`, `reserveStickySpace` (`reserveBottomSpace` for a bar that the
+  stylesheet keeps at the bottom only in some windows).
 - Rows that do not fit: `observeItemOverflow` says which entries belong into a menu and
   takes the place of `observeTabOverflow`; `revealInline` brings an entry into view.
 - Links and lists of links: `bindFragmentLink`, `getFragmentHref`, `getFragmentId`,
-  `isLinkNavigationHandled`, `observeContentNavigation`, `getNavigationItemKind`,
-  `isNavigationGroupOpen`, `getNavigationCurrentId`, `getPortalBranchSummary`,
-  `normalizePaginationTotal`, `normalizePaginationPage`. The type `NavigationEntry` is
-  the next form of `NavigationItem`, with sections and actions; no component reads it yet.
+  `isLinkNavigationHandled`, `whenLinkFollowed` (after a click that leads to another page,
+  also when a router takes it), `foldNavigation` (what closes a folded list of pages),
+  `observeContentNavigation`, `getPortalBranchSummary`, `normalizePaginationTotal`,
+  `normalizePaginationPage`.
+- Lists of pages: `getNavigationItemKind`, `getNavigationEntries`,
+  `isNavigationLinkCurrent`, `isNavigationGroupCurrent`, `isNavigationGroupOpen`,
+  `getNavigationCurrentId`, `checkNavigationActions`; which groups are open:
+  `getNavigationGroups`, `getOpenNavigationGroups`, `toggleNavigationGroup`,
+  `followNavigationGroups`, `isNavigationCurrentShown`; and `revealNavigationCurrent` and
+  `revealNavigationRow`, which bring the current page into view in a list and in a row.
 - State of one component: `createCopyFeedback`, `getStepProgressState`,
   `getSearchSuggestions`, `requestSearchDialogClose`.

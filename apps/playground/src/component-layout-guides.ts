@@ -73,14 +73,14 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
   <a class="hw-portal-brand" href="./" lang="ar">هوية</a>
   <button class="hw-button hw-portal-menu-toggle" type="button" data-hw-portal-toggle>Menu</button>
   <nav aria-label="Main navigation" data-hw-portal-navigation><ul>
-    <li><a href="./services" aria-current="page">Services</a></li>
-    <li><a href="./requests">My requests</a></li>
+    <li><a class="hw-link" href="./services" aria-current="page">Services</a></li>
+    <li><a class="hw-link" href="./requests">My requests</a></li>
   </ul></nav>
   <div class="hw-portal-header-actions"><button class="hw-button" type="button">العربية</button></div>
 </header>`,
     api: [
       { name: 'brand / home destination', type: 'content / URL', description: 'Use an accessible home link named homeHref in every adapter; React defaults it to "/". With an empty homeHref the brand is a div with role=img named by brandLabel.' },
-      { name: 'navigation / links', type: '{ label, href, current? }[]', description: 'The collection is links in every adapter. Current links receive aria-current="page".' },
+      { name: 'navigation / links', type: '{ label, href, current?, external?, badge?, badgeLabel?, groups? }[]', description: 'The collection is links in every adapter. Current links receive aria-current="page". A link marked external opens a new tab and needs externalLabel.' },
       { name: 'data-variant="sticky"', type: 'CSS variant', description: 'Keeps the header at the block-start edge. Ensure sticky content does not obscure focused controls or anchor destinations.' },
       { name: 'navigationId / mainId / menuLabel / skipLabel', type: 'string', description: 'All framework headers support these props. Navigation IDs are generated unless supplied; mainId connects the optional skip link to a real focusable content target. menuLabel and navigationLabel are required, and skipLabel is required when mainId is set; vanilla reads them from the authored toggle text and nav aria-label, then data-hw-menu-label and data-hw-navigation-label.' },
       { name: 'createPortalHeader(root, options)', type: 'vanilla controller', description: 'Options: onOpenChange(open), menuLabel, navigationLabel, brandLabel. Returns open, show(), close(restoreFocus?), destroy(). enhance() discovers data-hw="portal-header" with data-hw-portal-toggle and data-hw-portal-navigation.' },
@@ -98,14 +98,15 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
   <li><a href="./requests">My requests</a></li>
 </ul></nav>`,
     api: [
-      { name: 'items', type: 'readonly { label, href, current?, icon? }[]', description: 'React/Vue SecondaryNav and Angular hw-secondary-nav accept items. React labels may be ReactNode; Vue/Angular labels are strings.' },
+      { name: 'items', type: 'readonly { label, href, current?, icon?, external?, badge?, badgeLabel? }[]', description: 'React/Vue SecondaryNav and Angular hw-secondary-nav accept items. React labels may be ReactNode; Vue/Angular labels are strings. A link marked external needs externalLabel.' },
       { name: 'label', type: 'string', description: 'Required name of this navigation landmark. Distinguish it from the primary and footer navigation.' },
       { name: 'variant', type: 'default | mobile', description: 'Mobile uses equal-width icon-over-label links, a top current-page indicator and 300 ms ease-out color transitions. Pass a decorative icon name on each item. Normal link semantics remain.' },
-      { name: 'hw-secondary-nav / aria-current', type: 'semantic HTML', description: 'Vanilla uses a nav with a list of links. aria-current="page" marks the current destination. No JavaScript controller is needed.' },
+      { name: 'overflow / placement', type: 'wrap | scroll / static | bottom', description: 'Below 48rem the links stand in one row that scrolls, from there in as many rows as they need; overflow fixes one of the two. placement="bottom" keeps the mobile bar at the lower edge of a phone.' },
+      { name: 'hw-secondary-nav / aria-current', type: 'semantic HTML', description: 'Vanilla uses a nav with a list of links. aria-current="page" marks the current destination. The links work without JavaScript; createSecondaryNav brings the current one into view.' },
     ],
-    lifecycle: ['Render links from the current page hierarchy.', 'Update current when the route changes; navigation and loading are application-owned.', 'No enhancement, subscription or cleanup is required.'],
+    lifecycle: ['Render links from the current page hierarchy.', 'Update current when the route changes; navigation and loading are application-owned.', 'In vanilla, enhance() finds data-hw="secondary-nav". Call refresh() after moving aria-current, and destroy() before removing the markup.'],
     accessibility: ['Use native anchors and Tab order; these are not tabs and should not receive tablist or menu roles.', 'Current state uses an underline and weight, or a top border in mobile presentation, as well as color. Focus remains visible in forced colors.', 'Translate the landmark label independently from text direction.'],
-    variants: ['Wrapping links', 'Current-page link', 'Mobile icon bar (variant=mobile)'], related: ['portal-header', 'portal-layout', 'breadcrumb'],
+    variants: ['Wrapping links', 'One row that scrolls', 'Current-page link', 'Mobile icon bar (variant=mobile)'], related: ['portal-header', 'portal-layout', 'breadcrumb'],
     frameworkNotes: 'Import SecondaryNav from @hawiyah/react or @hawiyah/vue; import HwSecondaryNavComponent from @hawiyah/angular. Angular selector: hw-secondary-nav. All use items and label. React/Vue forward native nav attributes; Angular inputs configure its internal nav.',
     limitations: ['This is page navigation, not a route loader or content tab controller.'], source: 'packages/styles/src/components/secondary-nav.css',
   },
@@ -116,7 +117,7 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
     <a class="hw-skip-link" href="#portal-content">انتقل إلى المحتوى</a>
     <a class="hw-portal-brand" href="./">هوية</a>
     <button class="hw-button hw-portal-menu-toggle" type="button" data-hw-portal-toggle>القائمة</button>
-    <nav aria-label="التنقل الرئيسي" data-hw-portal-navigation><ul><li><a href="./services" aria-current="page">الخدمات</a></li></ul></nav>
+    <nav aria-label="التنقل الرئيسي" data-hw-portal-navigation><ul><li><a class="hw-link" href="./services" aria-current="page">الخدمات</a></li></ul></nav>
   </header>
   <nav class="hw-secondary-nav" aria-label="التنقل الثانوي"><ul><li><a href="./services" aria-current="page">دليل الخدمات</a></li></ul></nav>
   <main id="portal-content" tabindex="-1" class="hw-portal-layout-main hw-container">
@@ -127,7 +128,7 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
 </div>`,
     api: [
       { name: 'brand / lang / dir / mainId', type: 'content / string', description: 'Brand content is required; brandLabel names an artwork-only brand. lang and dir are rendered only when the application supplies them. Generated mainId connects the skip link to the focusable main; explicit IDs must be unique.' },
-      { name: 'headerProps / footerProps', type: 'PortalLayoutHeaderProps / PortalLayoutFooterProps (Hw prefix in Angular)', description: 'One shape in every adapter. headerProps configures homeHref, links, navigationId and headingLevel; React also takes actions and notice there. footerProps configures links, groups, legalLinks, description, copyright and the required externalLabel. Top-level skipLabel, menuLabel and navigationLabel are required; footerLabel is required when footerProps.links is given.' },
+      { name: 'headerProps / footerProps', type: 'PortalLayoutHeaderProps / PortalLayoutFooterProps (Hw prefix in Angular)', description: 'One shape in every adapter. headerProps configures homeHref, links, navigationId and headingLevel; React also takes actions and notice there. footerProps configures links, groups, legalLinks, description, copyright and an externalLabel of its own; without it the externalLabel of the layout counts for every external link. Top-level skipLabel, menuLabel and navigationLabel are required; footerLabel is required when footerProps.links is given.' },
       { name: 'Vue slots / Angular projection', type: 'application content', description: 'Vue slots: brand, notice, actions, footer, support, partners and default. Angular projection: [hwBrand], [hwPortalNotice], [hwPortalActions], [hwFooterBrand], [hwFooterSupport], [hwFooterPartners], [hwPortalFooter] and default.' },
       { name: 'secondaryNavigation / breadcrumbs', type: 'readonly item arrays', description: 'Optional navigation and breadcrumb collections. secondaryLabel and breadcrumbLabel are required when their collections are given. Breadcrumb items use label/href; React/Vue also accept current.' },
       { name: 'Vanilla .hw-portal-layout', type: 'semantic HTML', description: 'Compose the shared classes with one main landmark and enhance only the marked header. The embedded gallery substitutes a section for main to avoid nesting page landmarks.' },

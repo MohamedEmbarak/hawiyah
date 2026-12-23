@@ -17,6 +17,7 @@ const settled = async () => { await nextTick(); await new Promise(resolve => set
 const dialog = { title: 'Review', closeLabel: 'Close' }, items = [{ value: 'a', label: 'A' }];
 const components: Record<string, Record<string, unknown>> = {
   Dialog: dialog, Drawer: dialog, NavigationDrawer: { ...dialog, navigationLabel: 'Main', items: [] },
+  SideNavigation: { label: 'Site', items: [], collapsible: true },
   Popover: { label: 'Details', triggerLabel: 'Details' }, Menu: { label: 'Actions', triggerLabel: 'Actions', items },
   Collapsible: { label: 'Details' }, Combobox: { label: 'City', emptyMessage: 'None', getResultsMessage: String, options: items },
   FilterPanel: { label: 'Filter requests', filterLabel: 'Filter', applyLabel: 'Apply' }, FilterGroup: { label: 'Status' },

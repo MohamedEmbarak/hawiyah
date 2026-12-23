@@ -13,7 +13,7 @@ type Channels = [number, number, number];
 /** Text with balanced parentheses, four levels deep. */
 const inner = [1, 2, 3, 4].reduce(text => String.raw`(?:[^()]|\(${text}*\))`, '[^()]') + '*';
 const calls = (name: string) => new RegExp(String.raw`${name}\((${inner})\)`, 'g');
-const states = /(?<!forced-colors):(hover|active|focus-visible|focus-within|focus|user-invalid|autofill|-webkit-autofill)(?![\w-])/g;
+const states = /(?<!forced-colors):(hover|active|focus-visible|focus-within|focus|visited|user-invalid|autofill|-webkit-autofill)(?![\w-])/g;
 const source = sheets.map(sheet).join('\n').replace(states, '[data-is~=$1]');
 
 /** The parts of a value, separated by spaces outside parentheses. */
@@ -51,8 +51,9 @@ function parse(css: string, query = ''): Rule[] {
   return rules;
 }
 const channels = (color: string, backdrop: Channels = [1, 1, 1]): Channels => { const hex = color.length === 4 ? color.replace(/[\da-f]/gi, '$&$&') : color, alpha = hex.length === 9 ? Number.parseInt(hex.slice(7), 16) / 255 : 1; return [1, 3, 5].map((index, channel) => Number.parseInt(hex.slice(index, index + 2), 16) / 255 * alpha + backdrop[channel]! * (1 - alpha)) as Channels; };
-/** color-mix() of two opaque colours in sRGB, as the sheets use it. */
-const mixed = (value: string) => value.replace(/color-mix\(in srgb, (#[\da-f]+) ([\d.]+)%, (#[\da-f]+)\)/gi, (_, first: string, share: string, second: string) => {
+/** color-mix() of two opaque colours in sRGB, or of one and nothing, as the sheets use it. */
+const mixed = (value: string) => value.replace(/color-mix\(in srgb, (#[\da-f]+) ([\d.]+)%, (#[\da-f]+|transparent)\)/gi, (_, first: string, share: string, second: string) => {
+  if (second === 'transparent') return first + Math.round(Number(share) * 2.55).toString(16).padStart(2, '0');
   const other = channels(second); return `#${channels(first).map((value, index) => Math.round((value * Number(share) / 100 + other[index]! * (1 - Number(share) / 100)) * 255).toString(16).padStart(2, '0')).join('')}`;
 });
 const luminance = (rgb: Channels) => rgb.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0);
@@ -62,11 +63,14 @@ const lab = (rgb: Channels) => {
   const [x, y, z] = [(0.4124 * r! + 0.3576 * g! + 0.1805 * b!) / 0.9505, 0.2126 * r! + 0.7152 * g! + 0.0722 * b!, (0.0193 * r! + 0.1192 * g! + 0.9505 * b!) / 1.089].map(value => value > 0.008856 ? Math.cbrt(value) : 7.787 * value + 16 / 116);
   return [116 * y! - 16, 500 * (x! - y!), 200 * (y! - z!)];
 };
+/** Stands for a var() that has neither a value nor a fallback. */
+const missing = '\0';
 const inherits = (property: string) => property.startsWith('--') || ['color', 'cursor', 'font-size', 'font-weight', 'line-height'].includes(property);
 
 /** One palette. `media` names the queries that match besides (hover: hover), `brand` the tokens that an application sets. */
 export function palette(theme: Theme, mode: ColorMode, media: readonly string[] = [], brand: Record<string, string> = {}) {
-  const branch = (css: string, name: 'on' | 'off') => css.replace(new RegExp(String.raw`var\(--hw-dga-${name},?(${inner})\)`, 'g'), (name === 'on') === (theme === 'hawiyah') ? '$1' : '');
+  // The switch without a fallback makes the whole declaration invalid in the other theme, as a variable that nobody sets does.
+  const branch = (css: string, name: 'on' | 'off') => css.replace(new RegExp(String.raw`var\(--hw-dga-${name}(,?)(${inner})\)`, 'g'), (_, comma: string, fallback: string) => (name === 'on') !== (theme === 'hawiyah') ? '' : comma ? fallback : 'var(--hw-dga-invalid)');
   const css = branch(branch(source, 'on'), 'off').replace(calls('light-dark'), (_, pair: string) => list(pair)[mode === 'light' ? 0 : 1]!);
   const rules = new Map<string, { selectors: Selector[]; value: string }[]>();
   for (const { query, selectors, body } of parse(css)) if (['', '(hover: hover)', ...media].includes(query)) for (const [property, value] of body) rules.set(property, [...rules.get(property) ?? [], { selectors, value }]);
@@ -85,15 +89,21 @@ export function palette(theme: Theme, mode: ColorMode, media: readonly string[] 
     values.set(key, value);
     return value;
   }
-  const resolve = (element: Element, value: string, pseudo: string): string => value.replace(new RegExp(String.raw`var\((--[\w-]+)(?:,(${inner}))?\)`, 'g'), (_, name: string, fallback = '') => {
+  const resolve = (element: Element, value: string, pseudo: string): string => value.replace(new RegExp(String.raw`var\((--[\w-]+)(?:,(${inner}))?\)`, 'g'), (_, name: string, fallback?: string) => {
     const own = style(element, name, pseudo);
-    return own && own !== 'initial' ? own : resolve(element, fallback.trim(), pseudo);
+    return own && own !== 'initial' ? own : fallback === undefined ? missing : resolve(element, fallback.trim(), pseudo);
   }).trim();
   /** The value of a property, down to colours and lengths. */
   function style(element: Element, property: string, pseudo = ''): string {
-    const value = declared(element, property, pseudo);
+    // What an application writes on the element itself, a custom property alone, wins over the sheets.
+    const value = property.startsWith('--') && !pseudo && (element as HTMLElement).style.getPropertyValue(property).trim() || declared(element, property, pseudo);
     if (value === 'currentColor' && property !== 'color') return style(element, 'color', pseudo);
-    if (value !== undefined && value !== 'inherit') { const resolved = mixed(resolve(element, value, pseudo)); return resolved === 'currentColor' ? style(element, 'color', pseudo) : resolved; }
+    if (value !== undefined && value !== 'inherit') {
+      const found = resolve(element, value, pseudo);
+      // A custom property that refers to nothing has no value itself: the fallback of what reads it counts.
+      if (property.startsWith('--') && found.includes(missing)) return '';
+      const resolved = mixed(found.replaceAll(missing, '')); return resolved === 'currentColor' ? style(element, 'color', pseudo) : resolved;
+    }
     if (!value && !inherits(property)) return '';
     if (pseudo) return style(element, property);
     return element.parentElement ? style(element.parentElement, property) : tokens[property] ?? '';

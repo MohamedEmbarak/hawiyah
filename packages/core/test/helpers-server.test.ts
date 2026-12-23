@@ -21,7 +21,7 @@ describe('the helpers without a browser', () => {
     const ends: Array<() => void> = [
       internal.placePanel(element, element, { placement: 'bottom', align: 'start', onPlace: listener }), internal.openInTopLayer(element), internal.observeOutsidePress(page, () => false, listener), internal.watchCloseRequest(element, listener), internal.lockPageScroll(element), internal.observeOpenModal(page, listener),
       timer.bind(element), () => timer.close(), () => { timer.release(); }, () => timer.destroy(), internal.createSwipe(element, { getIndex: () => 0, getCount: () => 2, canMove: () => true, onMove: listener, onEnd: listener }).destroy, internal.bindSwipeDismiss(element, { edge: () => 'end', onDismiss: () => true }), internal.observeVisibleArea(element), internal.observeScrollableBody(element, 'title'),
-      core.reserveBottomSpace(element), core.observeOverflow(element, { onChange: listener }).destroy, core.observeOverflow(element).refresh, internal.observeItemOverflow(element, () => [element], 0, listener).destroy,
+      core.reserveBottomSpace(element), internal.reserveStickySpace(element), core.observeOverflow(element, { onChange: listener }).destroy, core.observeOverflow(element).refresh, internal.observeItemOverflow(element, () => [element], 0, listener).destroy,
     ];
     internal.revealInline(element, element); internal.openWithFocus(element, 'title'); for (const end of [...ends, ...ends]) end(); expect(touched).toEqual([]); expect(timer.open).toBe(false); expect(internal.observeItemOverflow(element, () => [], 0).hidden).toEqual([]); expect(vi.getTimerCount()).toBe(0);
   });

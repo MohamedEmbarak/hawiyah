@@ -527,12 +527,12 @@ is only observable.
 | Output | Components | Value |
 | --- | --- | --- |
 | `valueChange` | the value controls, `hw-tabs`, `hw-feedback` | the value |
-| `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-site-verification` | `boolean` |
+| `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-side-navigation`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-site-verification` | `boolean` |
 | `visibleChange` | `hw-password-field` | `boolean` |
 | `queryChange` | `hw-combobox` | the text of the filter |
 | `currentChange` | `hw-content-navigation` | the id of the section |
 | `indexChange` | `hw-carousel` | the index of the slide |
-| `expandedChange` | `hw-accordion`, `hw-tree-view` | the values of the open items; the ids of the open branches |
+| `expandedChange` | `hw-accordion`, `hw-tree-view`, `hw-navigation-drawer`, `hw-side-navigation` | the values of the open items; the ids of the open branches or groups |
 | `sortKeyChange` | `hw-data-table` | the key of the column |
 | `sortDirectionChange` | `hw-data-table` | `'ascending'` or `'descending'` |
 | `sortChange` | `hw-results-view` | the `value` of the sort option |
@@ -559,6 +559,7 @@ Something that happened in the component is a past participle.
 | `dismissed` | `hw-alert`, `hw-toast-region`, `hw-notification-list` | nothing; the id of the message or notification |
 | `markedRead` | `hw-notification-list` | the id of the notification |
 | `preferencesRequested` | `hw-cookie-consent` | nothing |
+| `backRequested` | `hw-mobile-top-bar` | nothing |
 | `cancelled` | `hw-dialog`, `hw-drawer` | nothing; the reader pressed Escape |
 | `closed` | `hw-dialog`, `hw-drawer` | the `returnValue` of the native dialog, whoever closed it |
 
@@ -566,14 +567,17 @@ An action with a name of its own has the same noun in every adapter.
 
 | Output | Components | Value |
 | --- | --- | --- |
-| `action` | `hw-menu`, `hw-summary-list` | the `value` of the item; the `SummaryListActionEvent` |
+| `action` | `hw-menu`, `hw-summary-list`, `hw-navigation-drawer`, `hw-side-navigation` | the `value` of the item; the `SummaryListActionEvent`; the `id` of the entry |
 | `consent` | `hw-cookie-consent` | the `ConsentChoice` |
 | `feedback` | `hw-feedback` | the `FeedbackValue` |
 | `copyResult` | `hw-copy-button` | the `CopyResult` |
 
 The optional actions of "Text and localisation" are rendered only while their
 output is bound: `cleared`, `removed`, `retried`, `dismissed`, `markedRead`,
-`preferencesRequested` and the `action` of SummaryList.
+`preferencesRequested`, `backRequested` and the `action` of SummaryList.
+The entries of a navigation list are different: an entry of the type `action`
+stands in the list that the application writes, so it is always rendered, and
+without a listener development warns.
 
 ## Triggers and panels
 
@@ -634,7 +638,7 @@ A control's own activation never drops keyboard focus to the document body.
 
 ## In-page links
 
-Packaged in-page links (the AppShell, PortalHeader and PortalLayout skip links,
+Packaged in-page links (SkipLink, which AppShell, PortalHeader and PortalLayout render,
 ContentNavigation links and the links of ErrorSummary) are rendered as a bare `#id` on the server and on
 the first client render. In the browser the adapter binds each link with
 `bindFragmentLink`: from the reader's first interaction the href resolves to the
@@ -643,7 +647,7 @@ changes, so modified clicks, "open in new tab" and "copy link" stay on the page.
 A plain activation is handled in the page: the target is scrolled into view and
 receives focus. The URL fragment is not written unless the application asks for
 it (`updateHash` on ContentNavigation), so hash-routed applications keep their
-route. A skip link is rendered only when its target id is known. Adapters do not
+route. PortalHeader renders its skip link only when `mainId` is given. Adapters do not
 read the location during server rendering.
 
 ## Routed links
@@ -684,16 +688,31 @@ a polite status element that exists, empty, from the first render. `label`,
 
 ## Navigation lists
 
-NavigationDrawer and SideNavigation render one list from one item model,
-`{id, label, href?, icon?, current?, disabled?, expanded?, children?}`, with the
-same markup and classes (`hw-navigation-drawer-row`, `-group`, `-label`), so one
-array feeds the page sidebar and the phone drawer. Core decides what must not
-differ: how an entry renders (`getNavigationItemKind`), the entries of a group
-(`getNavigationGroupEntries`) and whether a group is open
-(`isNavigationGroupOpen`: `expanded` is true, or a link inside it is the
-current page). The `open` attribute is rendered on the server and written again
-only when that value changes, so the reader's own toggles stand in between.
-Groups are native `details`; there is no tree role and no roving focus.
+NavigationDrawer and SideNavigation render one list from one item model, the
+type `NavigationItem` of core, with the same markup and classes, so one array
+feeds the page sidebar and the phone drawer. An entry has a `type`:
+
+| `type` | Fields besides `id` | What it is |
+| --- | --- | --- |
+| none, `link` | `label`, `href?`, `icon?`, `current?`, `external?`, `description?`, `badge?`, `badgeLabel?`, `disabled?`, `lang?`, `expanded?`, `children?` | a link; with `children` a native disclosure |
+| `section` | `label?`, `children` | a visible heading over its entries, which does not fold; not in another section |
+| `action` | `label`, `icon?`, `description?`, `badge?`, `badgeLabel?`, `disabled?` | a button that reports its `id` as `action` |
+
+Core decides what must not differ: how an entry renders
+(`getNavigationItemKind`), the entries of a group (`getNavigationGroupEntries`),
+which link is the current page (one with `external` or `disabled` never is) and
+which groups are open. The open groups are the state `expanded`, a list of ids:
+
+- An application that gives neither `expanded` nor `defaultExpanded` finds the
+  groups open that have `expanded: true` or hold the current page.
+- An application that gives one of them names the open groups itself.
+- When the current page changes, the groups around the new one open in both
+  cases, in one reported change.
+- With `exclusive` one group of a level is open at a time.
+
+The `open` attribute is part of the server output. Groups are native `details`;
+there is no tree role and no roving focus. SecondaryNav and PortalHeader take
+the same names for a link: `external`, `badge`, `badgeLabel` and the slot `item`.
 
 ## Vanilla markup
 

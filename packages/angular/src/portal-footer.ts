@@ -6,7 +6,7 @@ import { externalTemplate, hiddenWordsTemplate } from './link-content';
 import { HwTexts, reportUnnamedBrand } from './text';
 import type { HwPortalNavLink } from './portal-header';
 
-export interface HwPortalFooterLink extends HwPortalNavLink { external?: boolean }
+export interface HwPortalFooterLink extends Omit<HwPortalNavLink, 'badge' | 'badgeLabel'> {}
 export interface HwPortalFooterGroup { title: string; links: readonly HwPortalFooterLink[] }
 function linkList(links: string): string { return `<ul class="hw-portal-footer-links">@for (link of ${links}; track $index) {<li><a class="hw-link" [href]="link.href" ${externalTemplate('link.external')}>{{ link.label }}${hiddenWordsTemplate("link.external && texts.need('externalLabel', externalLabel, 'a link is external')")}</a></li>}</ul>`; }
 @Component({selector: 'hw-portal-footer', standalone: true, template: `<footer class="hw-portal-footer">

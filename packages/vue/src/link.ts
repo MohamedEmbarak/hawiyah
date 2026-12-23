@@ -1,5 +1,7 @@
 import { defineComponent, h, mergeProps } from "vue";
 import type { PropType } from "vue";
+import type { IconName } from "@hawiyah/core";
+import { Icon } from "./icon.js";
 import { hiddenWords } from "./link-content.js";
 import { needText } from "./shared.js";
 
@@ -11,6 +13,12 @@ export const Link = defineComponent({
     external:Boolean,
     /** Words for a screen reader after the text of an external link, such as "opens in a new tab". Needed with `external`. */
     externalLabel:String,
+    /** Decoration before the text: a packaged icon, or one of the application. An arrow turns with the direction of the page. */
+    icon:String as PropType<IconName>,
+    /** The same after the text. An external link has its own arrow there and does not draw this one. */
+    iconEnd:String as PropType<IconName>,
+    /** The link stands on the brand colour. A surface that holds more than one link carries `data-on-color="true"` itself. */
+    onColor:Boolean,
     variant:String as PropType<'default'|'neutral'|'standalone'>,
   },
   setup(props,{attrs,slots}) {
@@ -20,8 +28,10 @@ export const Link = defineComponent({
         if(unavailable){event.preventDefault();event.stopPropagation();return;}
         const handlers=attrs[name];for(const handler of Array.isArray(handlers)?handlers:[handlers])if(typeof handler==='function')handler(event);
       };
-      const content=slots.default?.() ?? [],words=props.external?hiddenWords(needText('Link','externalLabel',props.externalLabel,'external is set')):undefined;
-      return h('a',{...mergeProps(attrs,{class:'hw-link',href:unavailable?undefined:props.href,role:unavailable?'link':attrs.role,'data-variant':props.variant ?? attrs['data-variant'],target:props.external?'_blank':attrs.target,rel:props.external?[attrs.rel,'noopener','noreferrer'].filter(Boolean).join(' '):attrs.rel,'aria-disabled':unavailable || undefined,tabindex:unavailable?-1:attrs.tabindex}),onClick:activation('onClick'),onAuxclick:activation('onAuxclick')},words?[...content,words]:content);
+      const words=props.external?hiddenWords(needText('Link','externalLabel',props.externalLabel,'external is set')):undefined;
+      const symbol=(name?:IconName)=>name?h(Icon,{name,size:'sm'}):undefined,before=symbol(props.icon),after=props.external?words:symbol(props.iconEnd);
+      const content=[before,...slots.default?.() ?? [],after].filter(part=>part!==undefined);
+      return h('a',{...mergeProps(attrs,{class:'hw-link',href:unavailable?undefined:props.href,role:unavailable?'link':attrs.role,'data-variant':props.variant ?? attrs['data-variant'],'data-on-color':props.onColor?'true':attrs['data-on-color'],target:props.external?'_blank':attrs.target,rel:props.external?[attrs.rel,'noopener','noreferrer'].filter(Boolean).join(' '):attrs.rel,'aria-disabled':unavailable || undefined,tabindex:unavailable?-1:attrs.tabindex}),onClick:activation('onClick'),onAuxclick:activation('onAuxclick')},content);
     };
   },
 });

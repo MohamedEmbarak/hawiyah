@@ -7,16 +7,21 @@ navigation content; the component has no text of its own, and language and
 direction remain independent. Angular also accepts `titleId` for the drawer
 title.
 
-Each item has `{ id, label, href?, icon?, current?, disabled?, expanded?, children? }`.
+An item is a link or a group of links, `{ id, label, href?, icon?, description?,
+current?, external?, disabled?, badge?, badgeLabel?, lang?, expanded?, children? }`, a
+section with a heading, `{ type: 'section', id, label?, children }`, or an action,
+`{ type: 'action', id, label, icon?, description?, badge?, badgeLabel?, disabled? }`,
+which is a button that the component reports.
 Use a unique stable `id` and a text `label`. Icons are decorative names from
 Hawiyah's curated icon stylesheet. A leaf with `href` is a native link, with
 `aria-current="page"` when current. Children form a native `<details>/<summary>`
 group containing a nested list. When a group also has an `href`, its page link
 appears first inside the disclosed group. A leaf without `href` is static text.
 Disabled entries are nonfocusable text, and disabled groups omit descendant
-actions. A group is open when it holds the current page or is marked `expanded`;
-every other group starts collapsed. The adapter writes `open` again only when
-that answer changes, so the reader's own toggles stand in between, and groups
+actions. A group is open at the start when it holds the current page or is marked
+`expanded`; every other group starts collapsed. The open groups are a state of the
+drawer (`expanded`, with `exclusive` for one of a level), so the reader's own toggles
+stand while the drawer is closed; a new current page opens the groups around it. Groups
 retain native keyboard behavior. `SideNavigation` renders the same list outside
 a drawer.
 
@@ -37,24 +42,29 @@ tree or tablist roles, roving tabindex, or custom arrow-key navigation.
 - React exports `NavigationDrawer`, `NavigationDrawerProps` and
   `NavigationDrawerItem`. Supply `items`, `title`, optional `navigationLabel`,
   `userContent`, `side: 'start' | 'end'`, and existing Drawer props such as
-  `trigger`, `open`, `defaultOpen`, `onOpenChange`, `footer` and `closeLabel`.
+  `trigger`, `open`, `defaultOpen`, `onOpenChange`, `footer` and `closeLabel`. The
+  list takes `expanded`, `defaultExpanded`, `onExpandedChange`, `exclusive`, `onAction`
+  and `externalLabel`; `surface="muted"` is the grey of a light page.
 - Vue exports `NavigationDrawer` and `NavigationDrawerItem`. Supply `items`,
   `title`, optional `navigationLabel`, `side`, `open`/`update:open`, `defaultOpen`,
   `description`, `closeLabel` and `closeOnBackdrop`. Slots are `trigger` with
   `{ attrs, open }` (bind `attrs` to one element; `open` is the state), `user`, and
-  `footer` with `{ close }`. The component exposes `show(trigger?)`, `close()` and
+  `footer` with `{ close }`, and `item` for the inside of an entry. The list takes
+  `v-model:expanded`, `defaultExpanded`, `exclusive`, `@action`, `externalLabel` and
+  `surface`. The component exposes `show(trigger?)`, `close()` and
   the underlying dialog `element`.
 - Angular exports `HwNavigationDrawerComponent` (`hw-navigation-drawer`) and
   `HwNavigationDrawerItem`. Supply `items`, `title`, `navigationLabel`, `side`,
-  `open`/`openChange`, `closeLabel` and `closeOnBackdrop`. Project optional user
+  `open`/`openChange`, `closeLabel` and `closeOnBackdrop`, and for the list `[(expanded)]`,
+  `exclusive`, `(action)`, `externalLabel`, `itemTemplate` and `surface`. Project optional user
   content with `hwNavigationDrawerUser` and footer content with
   `hwNavigationDrawerFooter`. Call `show(trigger?)` or `close()` on the component.
   Its markup is owned by Angular and composes `HwDrawerComponent`.
 - Vanilla exports `createNavigationDrawer(dialog, options)` and supports
   `data-hw="navigation-drawer"` through `enhance()`. It enhances caller-owned
   semantic HTML instead of rendering an items array. Options extend
-  `DialogOptions` with `navigationLabel`; the controller has `open`, `show`,
-  `close`, `refresh` and `destroy`. The groups follow `aria-current="page"` each
+  `DialogOptions` with `navigationLabel`, `onExpandedChange` and `onAction`; the controller has
+  `open`, `show`, `close`, `expanded`, `setExpanded`, `refresh` and `destroy`. The groups follow `aria-current="page"` each
   time the drawer is shown; `refresh()` recomputes them while it is open. Give the dialog an accessible title and a
   `.hw-navigation-drawer-nav` nav, with lists, native links and optional details
   groups. Use `.hw-navigation-drawer-row` for rows and

@@ -77,8 +77,20 @@ for (const adapter of ['react', 'vue', 'angular']) {
     const messages = warnings.mock.calls.map(([message]) => String(message)); warnings.mockRestore();
     expect(messages).toHaveLength(1); expect(messages[0]).toContain(`Hawiyah: ${adapter === 'angular' ? 'hwLink' : 'Link'} requires "externalLabel"`); expect(messages[0]).toContain('external is set');
   });
+  it(`[link-icons] ${adapter}: an icon stands before or after the text as decoration, and an external link keeps its own arrow at the end`, async () => {
+    const parts = (link: Element) => elements(link.cloneNode(true)! as Element).length ? [...link.querySelectorAll('.hw-icon, .hw-sr-only')].map(part => part.classList.contains('hw-icon') ? [part.getAttribute('data-icon'), part.getAttribute('data-size'), part.getAttribute('aria-hidden'), part.compareDocumentPosition([...link.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent === 'Guide')!) & Node.DOCUMENT_POSITION_FOLLOWING ? 'before' : 'after'] : part.textContent) : [];
+    const link = await renderLink(adapter, { href: '/guide', icon: 'arrow-left-01', iconEnd: 'file-01' });
+    expect(parts(link)).toEqual([['arrow-left-01', 'sm', 'true', 'before'], ['file-01', 'sm', 'true', 'after']]); expect(link.textContent).toBe('Guide');
+    const away = await renderLink(adapter, { href: 'https://example.org/', icon: 'book-open-01', iconEnd: 'file-01', external: true, externalLabel: 'opens in a new tab' });
+    expect(parts(away)).toEqual([['book-open-01', 'sm', 'true', 'before'], ' opens in a new tab']); expect(away.textContent).toBe('Guide opens in a new tab');
+    expect((await renderLink(adapter, { href: '/guide' })).querySelector('.hw-icon')).toBeNull();
+  });
+  it(`[link-on-color] ${adapter}: onColor marks the link, and without it nothing is written`, async () => {
+    expect((await renderLink(adapter, { href: '/guide', onColor: true })).getAttribute('data-on-color')).toBe('true');
+    for (const props of [{ href: '/guide' }, { href: '/guide', onColor: false }] as LinkProps[]) expect((await renderLink(adapter, props)).hasAttribute('data-on-color')).toBe(false);
+  });
 }
 it('[link-external-markup] react: markup that the application writes with dangerouslySetInnerHTML stays as it is', async () => {
-  const link = await renderLink('react', { href: 'https://example.org/', external: true, externalLabel: 'opens in a new tab', children: undefined, dangerouslySetInnerHTML: { __html: '<b>Guide</b>' } as never }, undefined as never);
+  const link = await renderLink('react', { href: 'https://example.org/', external: true, externalLabel: 'opens in a new tab', dangerouslySetInnerHTML: { __html: '<b>Guide</b>' } as never }, null as never);
   expect(link.innerHTML).toBe('<b>Guide</b>');
 });

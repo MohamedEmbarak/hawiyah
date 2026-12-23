@@ -19,6 +19,7 @@ const settled = () => new Promise(resolve => setTimeout(resolve, 5));
 const dialog = 'title="Review" closeLabel="Close"', verification = 'label="Official site" detailsLabel="Check" domainLabel="Domain" domainDescription="Matches" httpsLabel="HTTPS" httpsDescription="Secure"';
 const components: Record<string, string> = {
   'hw-dialog': dialog, 'hw-drawer': dialog, 'hw-navigation-drawer': `${dialog} navigationLabel="Main" [items]="[]"`,
+  'hw-side-navigation': 'label="Site" [items]="[]" collapsible',
   'hw-popover': 'label="Details" triggerLabel="Details"', 'hw-menu': 'label="Actions" triggerLabel="Actions" [items]="items"',
   'hw-collapsible': 'label="Details"', 'hw-combobox': 'label="City" emptyMessage="None" [getResultsMessage]="name" [options]="items"',
   'hw-filter-panel': 'label="Filter requests" filterLabel="Filter" applyLabel="Apply"', 'hw-filter-group': 'label="Status"',

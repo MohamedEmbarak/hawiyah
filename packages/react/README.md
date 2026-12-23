@@ -545,7 +545,8 @@ applies a callback.
 
 | Added content/pattern | API and behavior |
 | --- | --- |
-| `Link` | Native anchor. `external` opens a new tab (`noopener noreferrer` are added to `rel`), shows an arrow after the text and needs `externalLabel`: words for a screen reader, last in the link. `disabled`, `variant`. |
+| `Link` | Native anchor. `external` opens a new tab (`noopener noreferrer` are added to `rel`), shows an arrow after the text and needs `externalLabel`: words for a screen reader, last in the link. `icon` and `iconEnd` take packaged icon names and draw them beside the text; an external link has its own arrow at the end. `onColor` is for a link on the brand colour. `disabled`, `variant`. |
+| `SkipLink` | A link that shows on focus and moves the focus to `targetId`, without a change of the address. Its text is its children, else `skipLabel` of the provider. It stands first in the page; several show one at a time. `AppShell`, `PortalHeader` and `PortalLayout` have one of their own. |
 | `Icon` | `name: IconName` (the packaged names, or an own one), `size="sm\|md\|lg"` (14, 20, 24px; without it the size that the component around it gives, 24px on its own), `label`, `directional`. `span.hw-icon`, hidden from assistive technology; with `label` it is an image with that name. The arrows to the left, to the right and out of the page turn in a right-to-left page; `directional={false}` keeps one that is meant physically. An own drawing is a CSS rule that sets `--hw-icon-image`; in development a warning names an icon without artwork. |
 | `FeaturedIcon` | For an icon larger than 24px: `icon`, `size="sm\|md\|lg\|xl"` (32, 40, 48, 56px; `md`), `tone="neutral\|primary\|info\|success\|warning\|danger"` (`primary`), `iconStyle="light\|outline\|dark"` (`light`), `shape="circle\|square"` (`circle`). Decoration beside a text; an `aria-label` makes it an image. |
 | `IconButton` | Button props plus required accessible `label` (an `aria-label` or `aria-labelledby` prop names it instead; without any of them the button is unnamed and a development warning reports it); icon children are decorative. |
@@ -567,7 +568,7 @@ applies a callback.
 | `DataTable<Row>` | Required caption/rows/columns; columns have key/label/sortable/`cell(row,index)`/rowHeader (without `cell` the value is printed as text). Required `emptyMessage`; required `locale` (collation; no default, `"ar-SA"` gives the order of 0.2; without it rows stay in source order and a warning is logged); optional rowKey; the sort is two states, `sortKey`/`defaultSortKey`/`onSortKeyChange` (`''` = unsorted) and `sortDirection`/`defaultSortDirection` (`'ascending'`)/`onSortDirectionChange`, each notified only when it changes; `getSortLabel(column,direction)` (without it the button is named by the column label). Stable immutable localized sorting and native aria-sort headers; `div.hw-table-wrap.hw-data-table[role=region]` wraps `table.hw-table`. |
 | `ServiceCard` | Required title (`headingLevel` 3); description/category/icon/`metadata: {term,description}[]` (a `dl` only when it has entries), `href` with `actionLabel` or an `action` slot, body children. Card anatomy: header with `div.hw-service-card-icon`, category badge and the title; body; footer with the action. |
 | `ServiceDetails` | Required title (`headingLevel` 2; the heading of the requirements is one level below it); description/metadata/action and children; `requirements` (nodes) with the then-required `requirementsLabel`, rendered as a section only when it has entries; the action is in a footer. |
-| `PortalHeader` | Required `brand` (text, artwork or both), `navigationLabel` and `menuLabel`; optional `brandLabel` (accessible name of an artwork-only brand), `homeHref` (default `'/'`; an empty string renders the brand as a div, with `role="img"` when `brandLabel` is given), `links`, actions/notice and children; `open`/`defaultOpen`/`onOpenChange` for the menu below 48rem (close it after a client-side route change with `open`) (`notice` renders in `div.hw-portal-notice`, the first region after the skip link and before the brand, with no role or text requirement of its own; `actions` render in `div.hw-portal-header-actions`, which replaces `hw-portal-actions`; each container exists only when given); `mainId` adds a skip link and requires `skipLabel`. Navigation items are label/href/current. Optional top-level `groups` contain a label (a heading, `headingLevel` 2) and child links. See [grouped navigation](../../docs/nic-portal-navigation.md). |
+| `PortalHeader` | Required `brand` (text, artwork or both), `navigationLabel` and `menuLabel`; optional `brandLabel` (accessible name of an artwork-only brand), `homeHref` (default `'/'`; an empty string renders the brand as a div, with `role="img"` when `brandLabel` is given), `links`, actions/notice and children; `open`/`defaultOpen`/`onOpenChange` for the menu below 48rem (close it after a client-side route change with `open`) (`notice` renders in `div.hw-portal-notice`, the first region after the skip link and before the brand, with no role or text requirement of its own; `actions` render in `div.hw-portal-header-actions`, which replaces `hw-portal-actions`; each container exists only when given); `mainId` adds a skip link and requires `skipLabel`. Navigation items are `label`/`href`/`current`, with `external` (a new tab, with `externalLabel`) and `badge`/`badgeLabel`. Optional top-level `groups` contain a label (a heading, `headingLevel` 2) and child links. See [grouped navigation](../../docs/nic-portal-navigation.md). |
 | `PortalFooter` | `externalLabel` with a link marked `external` (words for a screen reader after its text); `headingLevel` (2) for its headings; optional brand/brandLabel/description/copyright and children (`brandLabel` is written with `role="group"` on the brand marks, not on the description); `links` require `navigationLabel` (formerly `linksLabel`), `legalLinks` require `legalLinksLabel`, `support` requires `supportLabel`. |
 | `Feedback` | A `div[role=group]` named by the visible question `label` (or `aria-label` / `aria-labelledby`); two pressed-state choice buttons, then, after a choice, a comment textarea and a submit button. `value`/`defaultValue`/`onValueChange` for `FeedbackValue` `{helpful: boolean \| null, comment}`, `onFeedback(value)` on submit, `disabled`, `choiceVariant`; required `yesLabel`, `noLabel`, `commentLabel`, `submitLabel`, `successMessage`. Optional `yesReasons` and `noReasons` (`Option[]`) show the reasons of the chosen answer as checkboxes before the comment field, in a group named by `reasonsLabel` (required then); while either is given the value carries `reasons`, the checked values in list order, emptied when the answer changes. Nothing is sent anywhere and the component takes no part in form submission. |
 | `CookieConsent` | A region named by its `title` heading (`headingLevel` 2); required `description`, `acceptLabel`, `rejectLabel`; `open`/`defaultOpen` (true)/`onOpenChange`, `onConsent(choice: ConsentChoice)`; Accept (primary) and Reject (secondary) report the choice and close; optional `policyHref` with the then-required `policyLabel`; optional `onPreferences` with the then-required `preferencesLabel`, the last, ghost button, which only calls the handler; children render after the policy link. `variant="banner"` is fixed at the block end: it must not cover focused controls (WCAG 2.4.11), so give the page matching end padding while it is open. Persistence, cookie activation and focus after closing belong to the application. |
@@ -662,8 +663,8 @@ The mobile and verification parts of the shell take their texts as props too:
 
 | Component | Required texts |
 | --- | --- |
-| `MobileTopBar` | `title` (`headingLevel` 1); `backLabel` with `backHref` (unless `leading` replaces the back link). |
-| `NavigationDrawer` | `title` (`headingLevel` 2); `navigationLabel` names the navigation landmark; `closeLabel` names the close button. Items are `NavigationDrawerItem` (`id`, `label`, `href?`, `icon?`, `current?`, `disabled?`, `expanded?`, `children?`); the group holding the current page and groups with `expanded: true` render open. The list is the one `SideNavigation` renders. The other props are those of `Drawer`, such as `description` and `initialFocus`. |
+| `MobileTopBar` | `title` (`headingLevel` 1); `backLabel` with `backHref` or `onBack`, unless `leading` replaces the back control. `backHref` gives a link and wins; `onBack` alone gives a button for a step without an address, and what it does is the application's. `showBackLabel` prints the words beside the arrow. |
+| `NavigationDrawer` | `title` (`headingLevel` 2); `navigationLabel` names the navigation landmark; `closeLabel` names the close button. `surface="muted"` is the grey of a light page. The list is the one `SideNavigation` renders: see [side navigation](#side-navigation) for its items (`NavigationDrawerItem`), the open groups and the actions; the heading of a section is one level below the title. The groups stay as the reader left them while the drawer is closed. The other props are those of `Drawer`, such as `description` and `initialFocus`. |
 | `SiteVerification` | `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel`, `httpsDescription`; `registrationLabel` with `registrationHref`; `externalLabel` when that link opens in a new window (`registrationExternal`, on by default); both requirements are in the types. The two checks have headings (`headingLevel` 2). `actions` holds up to two secondary elements beside the stamp, such as a share link or a link to accessibility tools; they follow the disclosure and stay visible while it is closed. No `locale` prop: the application supplies every text. |
 | `FileUploadList` | `label` (or aria-label / aria-labelledby) names the list. `selectedLabel`, `uploadingLabel`, `completeLabel`, `errorLabel`: each while a file has that status and no `message`; `getProgressLabel(name)` while a file is uploading; `removeLabel` and `getRemoveLabel(name)` with `onRemove(id)`; `retryLabel` and `getRetryLabel(name)` with `onRetry(id)`. |
 
@@ -792,33 +793,57 @@ render nothing in their place and warn once in development under `CopyButton`.
 
 `SideNavigation` renders the `NavigationDrawer` list outside a drawer: page
 links and native group disclosures in a `nav.hw-side-navigation`. Feed the same
-array to `NavigationDrawer` for phones.
+array to `NavigationDrawer` for phones, or let the navigation fold with `collapsible`.
 
 ```tsx
 import {NavigationDrawer, SideNavigation} from '@hawiyah/react';
 import type {SideNavigationItem} from '@hawiyah/react';
 
 const items: SideNavigationItem[] = [
-  {id: 'start', label: 'البدء', href: '/start'},
-  {id: 'components', label: 'المكونات', expanded: true, children: [{id: 'button', label: 'الزر', href: '/components/button', current: true}]},
+  {id: 'start', label: 'البدء', href: '/start', icon: 'home-01'},
+  {id: 'components', label: 'المكونات', expanded: true, badge: '2', badgeLabel: 'مكونان جديدان', children: [{id: 'button', label: 'الزر', href: '/components/button', current: true}]},
+  {id: 'account', type: 'section', label: 'الحساب', children: [
+    {id: 'law', label: 'الأنظمة', href: 'https://example.org/', external: true},
+    {id: 'sign-out', type: 'action', label: 'تسجيل الخروج'},
+  ]},
 ];
-<SideNavigation label="أقسام الدليل" items={items} sticky />
-<NavigationDrawer title="القائمة" navigationLabel="أقسام الدليل" closeLabel="إغلاق القائمة" items={items} trigger={<button type="button">القائمة</button>} />
+<SideNavigation label="أقسام الدليل" items={items} externalLabel="(يفتح في تبويب جديد)" onAction={id => { if (id === 'sign-out') signOut(); }} sticky />
+<NavigationDrawer title="القائمة" navigationLabel="أقسام الدليل" closeLabel="إغلاق القائمة" items={items} externalLabel="(يفتح في تبويب جديد)" onAction={id => { if (id === 'sign-out') signOut(); }} trigger={<button type="button">القائمة</button>} />
 ```
 
-`items` (`SideNavigationItem`, the same type as `NavigationDrawerItem`) are
-required: `id`, `label`, `href?`, `icon?`, `current?`, `disabled?`, `expanded?`,
-`children?`. The required `label` names the landmark; an `aria-label` or
+An entry of `items` (`SideNavigationItem`, the same type as `NavigationDrawerItem`) is one of three:
+
+| `type` | Fields | Rendered as |
+| --- | --- | --- |
+| none or `link` | `id`, `label`, `href?`, `icon?`, `description?`, `current?`, `external?`, `disabled?`, `badge?`, `badgeLabel?`, `lang?`, `expanded?`, `children?`, `content?` | A link; with `children` a group that folds, and its own page is then the first link inside; text without `href`; with `disabled` text that is marked as unavailable, for which `description` holds the reason. |
+| `section` | `id`, `label?`, `children` | A heading (`headingLevel`, 2 here) over a list of its own, on the first level or directly in a group. It does not fold. |
+| `action` | `id`, `label`, `icon?`, `description?`, `badge?`, `badgeLabel?`, `disabled?`, `content?` | A button. `onAction(id)` reports a press; the component closes nothing and does nothing else. |
+
+- `external` opens a new tab and says so with `externalLabel`. Such a link is never the current page and
+  does not close a drawer.
+- `badgeLabel` is what a screen reader reads in place of `badge`, such as "3 open requests" for `3`.
+- `content` replaces the label inside the row, with the words that name the entry.
+- The group that holds the current page and groups with `expanded: true` are open at the start. Pass
+  `defaultExpanded` to name the open groups instead, or `expanded` with `onExpandedChange` to hold them:
+  the array of the ids of the open groups. A new current page opens the groups around it. With `exclusive`
+  one group of a level is open at a time.
+
+The required `label` names the landmark; an `aria-label` or
 `aria-labelledby` passed to the component names it instead. `sticky` writes
 `data-sticky="true"`: from 64rem the navigation sticks and scrolls in its own box,
 placed with `--hw-side-navigation-top` and `--hw-side-navigation-bottom-reserve`.
+`header` and `footer` are areas above and below the list; with `sticky` only the list
+scrolls between them. `surface="muted"` is the grey of a light page.
+
+`collapsible` folds the navigation below 64rem behind a button that shows `label`;
+`open`, `defaultOpen` (false) and `onOpenChange` are its state. Escape and a followed
+link close it, and the focus goes to the button. Where no script runs it stands open.
+
 The application marks the current page through `current` on each route change.
-A group renders open when `expanded` is true or when it holds the current link;
-`open` is written again only when that value changes, so the reader's own toggles
-stand. After mount and whenever the current item changes, the current link is
+After mount and whenever the current item changes, the current link is
 scrolled into the centre of the navigation's own box (never the page, never focus).
-There is no click handler, no roving focus and no arrow-key handling: Tab moves
-through summaries and links, and disabled entries are text without a tab stop.
+There is no roving focus and no arrow-key handling: Tab moves
+through summaries, links and actions, and disabled entries are text without a tab stop.
 
 ### Client-side routing
 

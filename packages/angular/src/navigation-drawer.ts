@@ -1,39 +1,41 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { booleanAttribute, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { getNavigationGroupEntries, type HeadingLevel, type NavigationItem } from '@hawiyah/core';
-import { getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen } from '@hawiyah/core/internal';
+import type { HeadingLevel } from '@hawiyah/core';
+import { normalizeHeadingLevel, whenLinkFollowed } from '@hawiyah/core/internal';
 import { HwDrawerComponent } from './drawer';
 import { HwIconComponent } from './icon';
 import { injectId } from './ids';
-import { navigationListTemplate } from './navigation-list';
+import { HwNavigationList, navigationListOutlet, navigationListTemplate, type HwNavigationDrawerItem } from './navigation-list';
 import { HW_TEXT_OWNER, HwTexts } from './text';
 
-/** The item model of NavigationDrawer and SideNavigation: one array feeds both. A group is open when
- * `expanded` is true or when a link inside it is the current page. */
-export interface HwNavigationDrawerItem extends NavigationItem { children?: readonly HwNavigationDrawerItem[]; }
+export type { HwNavigationDrawerItem } from './navigation-list';
 // The input named title is not a native tooltip on the wrapper element.
-@Component({ selector: 'hw-navigation-drawer', standalone: true, imports: [HwDrawerComponent, HwIconComponent, NgTemplateOutlet], viewProviders: [{ provide: HW_TEXT_OWNER, useValue: 'hw-navigation-drawer' }], host: { class: 'hw-navigation-drawer-host', '[attr.title]': 'null' }, template: `
+@Component({ selector: 'hw-navigation-drawer', standalone: true, imports: [HwDrawerComponent, HwIconComponent, NgTemplateOutlet], viewProviders: [{ provide: HW_TEXT_OWNER, useValue: 'hw-navigation-drawer' }], host: { class: 'hw-navigation-drawer-host', '[attr.title]': 'null', '[attr.data-surface]': 'surface' }, template: `
   <hw-drawer #drawer [title]="title" [titleId]="titleId" [description]="description" [headingLevel]="headingLevel" [open]="open" [side]="side" [closeLabel]="closeLabel" [closeOnBackdrop]="closeOnBackdrop" (openChange)="changed($event)">
     <div class="hw-navigation-drawer-user"><ng-content select="[hwNavigationDrawerUser]" /></div>
-    <nav class="hw-navigation-drawer-nav" [attr.aria-label]="texts.need('navigationLabel', navigationLabel)" (click)="routeActivation($event)"><ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: items }" /></nav>
+    <nav class="hw-navigation-drawer-nav" [attr.aria-label]="texts.need('navigationLabel', navigationLabel)" (click)="linkFollowed($event)">${navigationListOutlet()}</nav>
     <div hwDrawerFooter><ng-content select="[hwNavigationDrawerFooter]" /></div>
   </hw-drawer>
   ${navigationListTemplate}` })
-export class HwNavigationDrawerComponent {
+export class HwNavigationDrawerComponent extends HwNavigationList {
   @Input({ required: true }) title = '';
-  @Input() items: readonly HwNavigationDrawerItem[] = [];
+  @Input() override items: readonly HwNavigationDrawerItem[] = [];
   /** Id of the drawer title, which names the dialog. Generated when omitted. */
   @Input() titleId = injectId('hw-navigation-drawer-title');
   /** A paragraph at the start of the body that describes the dialog. */
   @Input() description = '';
-  /** Level of the title, 1 to 6. */
+  /** Level of the title, 1 to 6. The headings of sections stand one level below it. */
   @Input() headingLevel: HeadingLevel = 2;
+  protected get sectionLevel() { return normalizeHeadingLevel(this.headingLevel, 2, 1); }
   /** Name of the navigation landmark. */
   @Input({ required: true }) navigationLabel = '';
   /** Accessible name of the close button. */
   @Input() closeLabel = '';
-  protected readonly texts = new HwTexts('hw-navigation-drawer');
+  protected readonly component = 'hw-navigation-drawer';
+  protected readonly texts = new HwTexts(this.component);
   @Input() side: 'start' | 'end' = 'start';
+  /** White is for a dark or busy page behind the drawer, grey for a light one. */
+  @Input() surface?: 'default' | 'muted';
   @Input({ transform: booleanAttribute }) open = false;
   @Input({ transform: booleanAttribute }) closeOnBackdrop = true;
   @Output() readonly openChange = new EventEmitter<boolean>();
@@ -41,14 +43,6 @@ export class HwNavigationDrawerComponent {
   protected changed(open: boolean) { this.open = open; this.openChange.emit(open); }
   show(trigger?: HTMLElement) { this.drawer?.show(trigger); }
   close() { this.drawer?.close(); }
-  protected readonly kind = getNavigationItemKind; protected readonly entries = getNavigationGroupEntries; protected readonly isOpen = isNavigationGroupOpen;
-  /** Closes after a link was followed: by the browser, or by the application's router through core bindLinkNavigation,
-   * which prevents the default although the navigation went ahead. Returns nothing, so Angular never cancels the click. */
-  protected routeActivation(event: MouseEvent): void {
-    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
-    if (!link || !(event.currentTarget as Element).contains(link) || link.closest('[aria-disabled="true"], [inert]')) return;
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
-    // A timer, not a microtask: during a user click a microtask runs as soon as this listener returns, before listeners on ancestors.
-    setTimeout(() => { if ((!event.defaultPrevented || isLinkNavigationHandled(event)) && link.isConnected) this.close(); });
-  }
+  /** Returns nothing, so Angular never cancels the click. */
+  protected linkFollowed(event: MouseEvent): void { whenLinkFollowed(event, event.currentTarget as Element, () => this.close()); }
 }

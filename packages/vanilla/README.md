@@ -330,7 +330,8 @@ interaction the href resolves to the current document under any `<base href>`,
 and a plain activation scrolls to the target and moves focus to it without
 writing the URL fragment. `createContentNavigation` accepts `updateHash`
 (`data-hw-update-hash="true"`) to write the resolved URL with
-`history.replaceState`. A skip link inside `[data-hw="portal-header"]` is bound
+`history.replaceState`. Several skip links follow each other at the start of the page and
+show one at a time. A skip link inside `[data-hw="portal-header"]` is bound
 by the header and shares one binding with `enhance()`. In
 `createContentNavigation` an activation reports one change; the marker does not
 step through the sections a smooth scroll passes.
@@ -429,9 +430,9 @@ element, so it takes no focus, and it dispatches no event.
 `createSideNavigation(nav, options?)` (registered as `data-hw="side-navigation"`)
 enhances the NavigationDrawer list outside a drawer, for a documentation or
 service sidebar. Author the same list as the drawer; one item model (core
-`NavigationItem`: `id`, `label`, `href`, `icon`, `current`, `disabled`,
-`expanded`, `children`) produces both, so the phone drawer and the sidebar share
-one array in a server template.
+`NavigationItem`, see [API.md](../core/API.md)) produces both, so the phone drawer and the sidebar share
+one array in a server template. A `section` and an `action` of that model are the last two
+entries below.
 
 ```html
 <nav class="hw-side-navigation hw-navigation-drawer-nav" data-hw="side-navigation" aria-label="أقسام الدليل" data-sticky="true">
@@ -441,6 +442,9 @@ one array in a server template.
       <li data-hw-value="copy-button"><a class="hw-navigation-drawer-row" href="/components/copy-button" aria-current="page"><span class="hw-navigation-drawer-label">زر النسخ</span></a></li>
     </ul></details></li>
     <li data-hw-value="soon"><span class="hw-navigation-drawer-row" aria-disabled="true"><span class="hw-navigation-drawer-label">قريبًا</span></span></li>
+    <li class="hw-navigation-section" data-hw-value="account"><h2 class="hw-navigation-section-heading" id="account-heading">الحساب</h2><ul aria-labelledby="account-heading">
+      <li data-hw-value="sign-out"><button type="button" class="hw-navigation-drawer-row"><span class="hw-navigation-drawer-label">تسجيل الخروج</span></button></li>
+    </ul></li>
   </ul>
 </nav>
 ```
@@ -448,18 +452,37 @@ one array in a server template.
 Rows: a link is `a.hw-navigation-drawer-row` (with `aria-current="page"` on the
 current page), a group is `details.hw-navigation-drawer-group` with a summary row,
 a disabled entry is a span with `aria-disabled="true"` and no children, and other
-text is a plain span. A group that has its own page repeats it as the first link
+text is a plain span. A row can hold more after its icon: a description beside the label in
+`span.hw-navigation-drawer-copy`, a badge (`span.hw-badge.hw-navigation-badge[data-size="sm"]`,
+with `aria-hidden="true"` and the words for a screen reader in a `span.hw-sr-only` after it),
+and for a link to another site `target="_blank" rel="noopener noreferrer"` with its words in
+`span.hw-sr-only`; such a link never has `aria-current`. A group that has its own page repeats it as the first link
 inside, in `li[data-hw-value="{id}-page"]`. The `label` text names the landmark:
 an authored `aria-label` or `aria-labelledby` is kept, else the `label` option, else
 `data-hw-label`; without any, no name is written and a development warning asks for
 `label`. `data-sticky="true"` makes it sticky from 64rem; place it with
 `--hw-side-navigation-top` and `--hw-side-navigation-bottom-reserve`.
 
-An authored `open` attribute is the group's `expanded` flag. The controller also
-opens every group that holds `a[aria-current="page"]`, adds the two classes when
+An authored `open` attribute is the group's `expanded` flag, and one `name` on the
+`details` of a level keeps one of them open. The controller also
+opens every group that holds `a[aria-current="page"]` and marks it with
+`data-current="true"`, adds the two classes when
 they are missing, removes `href` and tab stops from disabled rows, and scrolls the
 current link to the middle of the nav's own scroll box (never the page, without
-animation, without moving focus). It adds no listener and dispatches no event.
+animation, without moving focus). `onExpandedChange` (`hw:change` with `detail.expanded`)
+reports the `data-hw-value` of the open groups, `controller.expanded` holds them and
+`setExpanded(ids)` opens exactly these. `onAction` (`detail.action`) reports a press on a
+`button.hw-navigation-drawer-row` with the `data-hw-value` of its entry.
+
+A `button.hw-side-navigation-toggle` as the first child of the nav, with the text of the
+application, folds the rest below 64rem: write `data-collapsible="true" data-open="false"`
+on the nav, so that nothing jumps when the script starts. The options `open` and
+`onOpenChange` (`detail.open`), `controller.open` and `setOpen(open)` belong to it; Escape
+and a followed link close it. The list may stand between a `div.hw-side-navigation-header`
+and a `div.hw-side-navigation-footer`, itself in a `div.hw-side-navigation-body`; with
+`data-sticky="true"` only the list scrolls then. `data-surface="muted"` is the grey of a
+light page, on the drawer as well.
+
 The application marks the current page on each route change; after moving
 `aria-current`, call `refresh()`: a group that now holds the current page opens,
 one that no longer does returns to its authored state, and any other group stays

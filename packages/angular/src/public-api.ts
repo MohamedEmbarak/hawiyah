@@ -128,6 +128,7 @@ export type { HwToastMessage } from './toast-region';
 export type { HwTreeNode } from './tree-view';
 
 export { HwAppShellComponent } from './app-shell';
+export { HwSkipLinkComponent } from './skip-link';
 export { HwAspectRatioComponent, HwCenterComponent, HwColumnsComponent, HwContainerComponent, HwGridComponent, HwInlineComponent, HwSectionComponent, HwSidebarComponent, HwSpacerComponent, HwStackComponent } from './layout';
 export { HwPageHeaderComponent } from './page-header';
 export { provideHawiyah } from './provider';

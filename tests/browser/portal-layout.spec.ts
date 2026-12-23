@@ -45,8 +45,8 @@ for (const direction of ['rtl', 'ltr']) {
       await page.locator('.hw-portal-layout').evaluate((element, values) => { (element as HTMLElement).dataset.hwTheme = values[0]; (element as HTMLElement).dataset.hwMode = values[1]; }, [theme, mode]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const link = page.locator('.hw-secondary-nav a'); await link.focus();
-      const focus = await link.evaluate(element => { const css = getComputedStyle(element); return { style: css.outlineStyle, width: css.outlineWidth, border: css.borderBlockEndStyle }; });
-      expect(focus).toEqual({ style: 'solid', width: '2px', border: 'solid' });
+      const focus = await link.evaluate(element => { const css = getComputedStyle(element); return { style: css.outlineStyle, width: css.outlineWidth, line: getComputedStyle(element, '::after').blockSize }; });
+      expect(focus).toEqual({ style: 'solid', width: '2px', line: '2px' });
     }
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     await page.locator('.hw-secondary-nav a').focus();

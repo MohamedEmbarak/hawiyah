@@ -121,6 +121,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     createRating
     createResultsView
     createSearchField
+    createSecondaryNav
     createSideNavigation
     createSkipLink
     createStepProgress
@@ -220,6 +221,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Sidebar
     SiteVerification
     Skeleton
+    SkipLink
     Slider
     Spacer
     Spinner
@@ -326,6 +328,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Sidebar
     SiteVerification
     Skeleton
+    SkipLink
     Slider
     Spacer
     Spinner
@@ -438,6 +441,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwSidebarComponent
     HwSiteVerificationComponent
     HwSkeletonComponent
+    HwSkipLinkComponent
     HwSliderComponent
     HwSpacerComponent
     HwSpinnerComponent

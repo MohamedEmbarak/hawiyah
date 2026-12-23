@@ -1,5 +1,15 @@
 /* Mobile 8335:15564/15565 and 8335:15397/15402/15403. OS status chrome is
-   excluded. Intrinsic height and 44px actions are accessibility adaptations. */
+   excluded. Intrinsic height and 44px actions are accessibility adaptations. The
+   back control is a link, or a button for a step without an address; with a
+   printed word it has no aria-label:
+
+   <header class="hw-mobile-top-bar" data-variant="main">
+     <div class="hw-mobile-top-bar-leading"><button type="button" class="hw-mobile-top-bar-back" data-hw-back>
+       <span class="hw-icon" data-icon="arrow-left-01" data-directional="true" aria-hidden="true"></span>
+       <span class="hw-mobile-top-bar-back-label">Back</span></button></div>
+     <div class="hw-mobile-top-bar-copy"><h1 class="hw-mobile-top-bar-title">Requests</h1><p class="hw-mobile-top-bar-subtitle">Open</p></div>
+     <div class="hw-mobile-top-bar-actions"><button type="button" class="hw-button hw-icon-button" aria-label="Search">…</button></div>
+   </header> */
 .hw-mobile-top-bar { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); min-inline-size: 0; inline-size: 100%; min-block-size: 3.75rem; padding-block: max(var(--hw-space-2), env(safe-area-inset-top, 0px)) var(--hw-space-2); padding-left: max(var(--hw-space-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--hw-space-4), env(safe-area-inset-right, 0px)); color: var(--hw-color-text); background: var(--hw-color-surface); font-family: var(--hw-font-sans); border-block-end: 1px solid var(--hw-color-border); }
 .hw-mobile-top-bar-copy { flex: 1 1 6rem; min-inline-size: 0; overflow-wrap: anywhere; }
 .hw-mobile-top-bar-title { margin: 0; color: var(--hw-color-heading, var(--hw-color-text)); font-size: .875rem; line-height: 1.5; font-weight: var(--hw-weight-semibold); }
@@ -9,9 +19,32 @@
 .hw-mobile-top-bar-leading:empty, .hw-mobile-top-bar-actions:empty { display: none; }
 .hw-mobile-top-bar-actions { margin-inline-start: auto; }
 .hw-mobile-top-bar :is(a, button) { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-inline-size: 2.75rem; min-block-size: 2.75rem; white-space: normal; overflow-wrap: anywhere; }
-.hw-mobile-top-bar-back { color: inherit; text-decoration: none; border-radius: var(--hw-radius-sm); }
-.hw-mobile-top-bar-back:hover { background: var(--hw-color-surface-hover); }
-.hw-mobile-top-bar :is(a, button):focus-visible { outline: 2px solid var(--hw-color-focus); outline-offset: -2px; }
+.hw-mobile-top-bar :is(a, button):focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
+/* 10px beside an arrow of 24px make a target of 44px; the same 10px hang over the edge, so that the arrow starts where the
+   page does. */
+.hw-mobile-top-bar-back { gap: var(--hw-space-1); padding: 0 .625rem; border: 0; border-radius: var(--hw-radius-sm); color: inherit; background: transparent; font: var(--hw-weight-medium) var(--hw-text-sm) / 1.5 var(--hw-font-sans); text-decoration: none; text-align: start; cursor: pointer; transition: background-color var(--hw-duration-fast) var(--hw-ease-standard); }
+@media (hover: hover) {
+  .hw-mobile-top-bar-back:hover { background: var(--hw-color-surface-hover); }
+}
+.hw-mobile-top-bar-back:active { background: var(--hw-color-action-outline-active); }
+/* The bar is the surface of the buttons at its two ends: they have no fill of their own at rest, whatever their variant. */
+.hw-mobile-top-bar :is(.hw-mobile-top-bar-leading, .hw-mobile-top-bar-actions) .hw-button {
+  --hw-button-bg: transparent;
+  --hw-button-fg: var(--hw-color-text);
+  --hw-button-hover: var(--hw-color-surface-hover);
+  --hw-button-active: var(--hw-color-action-outline-active);
+  --hw-button-focus-bg: transparent;
+  --hw-button-disabled-bg: transparent;
+  min-block-size: 2.75rem;
+  font-size: var(--hw-text-sm);
+}
+.hw-mobile-top-bar :is(.hw-mobile-top-bar-leading, .hw-mobile-top-bar-actions) .hw-button:not(:disabled, [aria-disabled='true']):active { background: var(--hw-button-active); }
+.hw-mobile-top-bar :is(.hw-mobile-top-bar-leading, .hw-mobile-top-bar-actions) .hw-button:is(.hw-icon-button, [data-icon-only]) { --hw-icon-size: 1.5rem; inline-size: 2.75rem; min-inline-size: 2.75rem; block-size: 2.75rem; padding: 0; }
+.hw-mobile-top-bar-leading > :is(.hw-mobile-top-bar-back, .hw-icon-button, [data-icon-only], hw-icon-button):first-child { margin-inline-start: -.625rem; }
+.hw-mobile-top-bar-actions > :is(.hw-icon-button, [data-icon-only], hw-icon-button):last-child { margin-inline-end: -.625rem; }
+@media (prefers-reduced-motion: reduce) {
+  .hw-mobile-top-bar-back { transition: none; }
+}
 @media (forced-colors: active) {
   .hw-mobile-top-bar :is(a, button):focus-visible { outline-color: Highlight; }
 }

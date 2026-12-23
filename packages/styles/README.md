@@ -102,6 +102,12 @@ compiler, or CSS-in-JS runtime.
 | Notifications | `hw-notification-list`; items carry `data-state="read|unread"` |
 | Alert dismiss | `hw-alert-dismiss` on the optional dismiss button, a direct child of `hw-alert` |
 | Portal header actions | `hw-portal-header-actions` in every adapter; shrinks and wraps its controls. The earlier `hw-portal-actions` is still styled for one release |
+| Link | `hw-link`; `data-variant="default|neutral|standalone"`; an icon beside the text is a `hw-icon` with `data-size="sm"`; `target="_blank"` draws the arrow of a link to another site, which `data-hw-external-icon="none"` leaves out |
+| Skip link | `hw-skip-link`, shown while it has the focus |
+| List of pages | `hw-navigation-drawer-nav` on the `nav`; `hw-navigation-drawer-row` on a link, a `button`, a `summary` or a `span`; `hw-navigation-drawer-label`, `hw-navigation-drawer-copy`, `hw-navigation-drawer-description`, `hw-navigation-badge`; `hw-navigation-drawer-group` on `details`, `data-current="true"` around the current page; `hw-navigation-section`, `hw-navigation-section-heading` |
+| Side navigation | `hw-side-navigation` with `data-sticky="true"`, `data-surface="muted"`, `data-collapsible="true"` and `data-open`; `hw-side-navigation-toggle`, `hw-side-navigation-header`, `hw-side-navigation-body`, `hw-side-navigation-footer` |
+| Section links | `hw-secondary-nav` with `data-overflow="wrap|scroll"`; `data-variant="mobile"` with `data-placement="bottom"` for the bar of a phone; `hw-navigation-icon` around an icon with a mark |
+| Mobile top bar | `hw-mobile-top-bar`; `hw-mobile-top-bar-back` with `hw-mobile-top-bar-back-label` for the printed word |
 
 Defaults are primary/medium buttons, comfortable density, light mode, and the
 DGA reference theme. Select `data-hw-theme="hawiyah"` for the original palette. Use `data-hw-density="compact"` to reduce control and
@@ -212,6 +218,10 @@ one. A dark neutral surface has the opposite need and sets the three from its ow
   --hw-on-color-pressed: color-mix(in srgb, var(--hw-on-color) 30%, transparent);
 }
 ```
+
+Links read these values in every state: the text and the ring take the color, the line under a
+link grows to 2px under the pointer, and an unavailable one has 60% of it. The `onColor` prop
+of the adapters writes the attribute on one link alone.
 
 The portal footer does this by itself. A light card on a colored surface takes the values
 back with `data-on-color="false"`; dialogs, menus, lists and tooltips that open there do so

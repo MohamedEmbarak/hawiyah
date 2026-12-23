@@ -17,7 +17,7 @@ Meter, AvatarGroup, DataTable.
 
 Platform patterns: ServiceCard, ServiceDetails, PortalHeader, PortalFooter,
 Feedback, CookieConsent, NotificationList, SiteVerification, SecondaryNav, PortalLayout, MobileTopBar, NavigationDrawer,
-SideNavigation.
+SideNavigation, SkipLink.
 
 Layout: Container, Stack, Inline, Grid, Columns, Sidebar, Center, Spacer,
 AspectRatio, Section, AppShell, PageHeader.
@@ -117,16 +117,19 @@ boundary, not a simulated implementation.
   never trapped. This breakpoint is Hawiyah policy. Vanilla exports
   createPortalHeader and enhances data-hw="portal-header".
 - SecondaryNav: named ordinary page links with aria-current; no tab/menu roles.
+  One row that scrolls below 48rem and wraps from there; `overflow` fixes one of the
+  two. `variant="mobile"` with `placement="bottom"` is the bar at the lower edge of a
+  phone. Vanilla exports createSecondaryNav and enhances data-hw="secondary-nav".
   PortalLayout composes header, optional secondary links/breadcrumb, focusable
   main target and footer. It has one shape in React, Vue and Angular: `brand`,
   `brandLabel`, `headerProps`, `footerProps`, `footerLabel`, `secondaryNavigation`,
   `secondaryLabel`, `breadcrumbs`, `breadcrumbLabel`, `mainId`, `skipLabel`,
-  `menuLabel` and `navigationLabel`. What the header or the footer displays as data
+  `menuLabel`, `navigationLabel` and `externalLabel`. What the header or the footer displays as data
   is in `headerProps` (`homeHref`, `links`, ...) and `footerProps` (`links`,
   `copyright`, `externalLabel`, `legalLinks`, ...); a region is a node in React, a slot
   in Vue and projected content in Angular. It has no default strings and sets no direction of
   its own: the application supplies every label and, where it wants one, `dir`.
-  Its skip link follows the in-page link contract in CONTRACT.md. Follow the
+  Its skip link is SkipLink and follows the in-page link contract in CONTRACT.md. Follow the
   adapter PORTAL.md for exact props. Angular generates ids from one `HwIdSource`
   per application, so server and hydrated ids match; explicit id inputs win.
 - All controls: disabled/readonly where meaningful, form values/reset, accessible
@@ -169,8 +172,11 @@ missing locale is a type error and throws a TypeError at run time.
 to the clipboard inside the call only.
 `bindLinkNavigation(root,{navigate,base?})` returns `{destroy()}`: one delegated
 click listener that hands plain same-origin link activations to the application's
-router. `NavigationItem = {id,label,href?,icon?,current?,disabled?,expanded?,
-children?}`; `getNavigationGroupEntries(item)` is pure.
+router. `NavigationItem` is a link or a group of links `{id,label,href?,icon?,
+description?,current?,external?,disabled?,badge?,badgeLabel?,lang?,expanded?,
+children?}`, a section `{type:'section',id,label?,children}` or an action
+`{type:'action',id,label,icon?,description?,badge?,badgeLabel?,disabled?}`;
+`getNavigationGroupEntries(item)` is pure.
 
 For the adapters only, from `@hawiyah/core/internal`:
 `clampRange([lower,upper],min,max,changed:'lower'|'upper')` returns numeric pair.
@@ -184,10 +190,12 @@ packaged in-page links on the current document under `<base href>`.
 onStateChange,onResult?,write?})` returns `{state,status,copy(),reset(),destroy()}`
 with state `idle|copied|failed`; `copyFeedbackIcons` names the icon per state.
 `isLinkNavigationHandled(event)` tells a component that a click went ahead to the
-router. `getNavigationItemKind(item)` returns `disabled|group|link|text`,
+router, and `whenLinkFollowed(event,root,followed)` waits for that.
+`getNavigationItemKind(item)` returns `section|action|disabled|group|link|text`,
 `isNavigationGroupOpen(item)` and
-`getNavigationCurrentId(items)` are pure, and `revealNavigationCurrent(nav)`
-scrolls the current link into view inside the navigation's own scroll box.
+`getNavigationCurrentId(items)` are pure, and `revealNavigationCurrent(nav)` and
+`revealNavigationRow(nav)` scroll the current link into view inside the scroll box of
+a list and of a row.
 `observeContentNavigation` keeps the target of `navigate()` current while the
 scroll it started is in progress.
 
@@ -195,7 +203,9 @@ CopyButton: `text` (string or function read at activation), `label`,
 `copiedMessage`, `failedMessage` (all required), `display: 'icon'|'text'`,
 `variant`, `size`, `feedbackDuration`, `disabled`; result event `copyResult`
 (`onCopyResult` in React and vanilla) with `{status,text}`. SideNavigation:
-`items`, `label` (required), `sticky`; no outputs. ToggleGroup gains
+`items`, `label` (required), `sticky`, `surface`, `collapsible` with the state `open`,
+the open groups `expanded` with `exclusive`, `headingLevel`, `externalLabel`, a header and
+a footer; it reports `action`, as NavigationDrawer does. ToggleGroup gains
 `labelHidden`. PortalHeader takes a notice in every adapter and names its
 actions container `hw-portal-header-actions`.
 

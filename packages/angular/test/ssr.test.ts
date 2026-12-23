@@ -81,10 +81,10 @@ describe('Angular server rendering', () => {
     const host = /<hw-side-navigation([^>]*)>(.*?)<\/hw-side-navigation>/.exec(html)!, native = /<nav hwsidenavigation([^>]*)>(.*?)<\/nav>/.exec(html)!;
     expect(host[1]).toContain('class="hw-side-navigation hw-navigation-drawer-nav"'); expect(host[1]).toContain('role="navigation"'); expect(host[1]).toContain('aria-label="Documentation"'); expect(host[1]).toContain('data-sticky="true"');
     expect(native[1]).toContain('aria-label="Same pages"'); expect(native[1]).not.toContain('role='); expect(native[1]).not.toContain('data-sticky');
-    const list = canonical(host[2]!);
-    expect(canonical(native[2]!)).toBe(list); expect(list).toMatch(/^<ul>.*<\/ul>$/); expect(list.match(/aria-current="page"/g)).toHaveLength(1);
+    const inside = (html: string) => /^<div class="hw-side-navigation-header"><\/div><div class="hw-side-navigation-body">(.*)<\/div><div class="hw-side-navigation-footer"><\/div>$/.exec(canonical(html))![1]!, list = inside(host[2]!);
+    expect(inside(native[2]!)).toBe(list); expect(list).toMatch(/^<ul>.*<\/ul>$/); expect(list.match(/aria-current="page"/g)).toHaveLength(1);
     // The group of the current page and the expanded group are open before any script runs; the nested closed group is not.
-    expect([...list.matchAll(/<details class="hw-navigation-drawer-group"( open="")?><summary class="hw-navigation-drawer-row"><span class="hw-navigation-drawer-label">([^<]*)</g)].map(match => [match[2], !!match[1]])).toEqual([['Guides', true], ['More', false], ['Reference', true]]);
+    expect([...list.matchAll(/<details class="hw-navigation-drawer-group"(?: data-current="true")?( open="")?><summary class="hw-navigation-drawer-row"><span class="hw-navigation-drawer-label">([^<]*)</g)].map(match => [match[2], !!match[1]])).toEqual([['Guides', true], ['More', false], ['Reference', true]]);
     expect(list).toContain(canonical('<li data-hw-value="install"><a class="hw-navigation-drawer-row" href="https://example.org/guides/install" aria-current="page">'));
     expect(list).toContain('<li data-hw-value="guides-page"><a class="hw-navigation-drawer-row" href="https://example.org/guides">'); expect(list).toContain(canonical('<span class="hw-navigation-drawer-row" aria-disabled="true"><span class="hw-navigation-drawer-label">Disabled</span></span>')); expect(list).toContain(canonical('<a class="hw-navigation-drawer-row" href="https://example.org/"><hw-icon class="hw-icon" data-icon="home-01" aria-hidden="true"></hw-icon>'));
   });
@@ -102,7 +102,7 @@ describe('Angular server rendering', () => {
     expect(html).toMatch(/<ul hwstack=""[^>]*class="hw-stack"[^>]*style="[^"]*--hw-layout-gap:/); expect(html).toMatch(/<section hwsection=""[^>]*class="hw-section"[^>]*aria-label="Native section"/); expect(html).not.toMatch(/<section hwsection=""[^>]*role=/);
     expect(html).toMatch(/<hw-section[^>]*role="region"[^>]*aria-label="Summary"|<hw-section[^>]*aria-label="Summary"[^>]*role="region"/); expect(html).toMatch(/<p hwinline=""[^>]*style="[^"]*--hw-layout-wrap:\s*wrap/);
     const plain = canonical(html);
-    expect(plain).toMatch(/<hw-app-shell[^>]*><a class="hw-skip-link" href="#shell-main">Skip to content<\/a><div class="hw-app-shell-header">/);
+    expect(plain).toMatch(/<hw-app-shell[^>]*><a class="hw-skip-link" href="#shell-main" hwskiplink="">Skip to content<\/a><div class="hw-app-shell-header">/);
     // A shell without a header, a sidebar or a footer keeps three empty regions for the stylesheet to hide.
     expect(plain).toContain(canonical('<div class="hw-app-shell-header"></div><aside class="hw-app-shell-sidebar"></aside><main class="hw-app-shell-main" tabindex="-1" id="bare-main">')); expect(plain).toContain('<div class="hw-app-shell-footer"></div></hw-app-shell>');
   });

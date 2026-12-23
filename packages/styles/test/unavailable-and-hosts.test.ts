@@ -93,7 +93,7 @@ describe('review fixes of milestone 3',()=>{
     expect(tree).toContain(`:is(.hw-tree-item, .hw-tree-view [role='treeitem'])[hidden] { display: none; }`);
   });
   it('[PORTAL-09] the current top-level link of the header is semibold through the header rule, with or without the link class',()=>{
-    expect(declarations(header,`.hw-portal-header nav a[aria-current='page']`)).toContain('font-weight: var(--hw-weight-semibold);');
+    expect(declarations(header,`.hw-portal-header nav a[aria-current='page'], .hw-portal-branch[data-current='true'] > summary`)).toContain('font-weight: var(--hw-weight-semibold);');
   });
   it('[PROGRESS-04] the filled part of a progress bar is primary in light mode and primary-text in dark mode, in every way it is drawn',()=>{
     expect(progress).toContain('.hw-progress { --_hw-progress-value: light-dark(var(--hw-color-primary), var(--hw-color-primary-text)); }');

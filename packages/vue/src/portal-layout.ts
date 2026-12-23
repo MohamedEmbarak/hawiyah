@@ -38,15 +38,18 @@ export const PortalLayout = defineComponent({
     skipLabel: String,
     menuLabel: String, navigationLabel: { type: String, required: true },
     secondaryLabel: String, breadcrumbLabel: String, footerLabel: String,
+    /** Words after a link of another site in header, secondary navigation and footer, for a screen reader, such as "(opens in a
+     * new tab)". Required when one of them has such a link. */
+    externalLabel: String,
     footerProps: Object as PropType<PortalLayoutFooterProps>,
   },
   setup(props, { attrs, slots }) {
     const id = useId();
     return () => { const mainId = props.mainId ?? `${id}-main`; return h('div', mergeProps(attrs, { class: 'hw-portal-layout', dir: props.dir }), [
-      h(PortalHeader, { ...props.headerProps, brand: props.brand, brandLabel: props.brandLabel, mainId, skipLabel: sharedText('PortalLayout', 'skipLabel', props.skipLabel), menuLabel: sharedText('PortalLayout', 'menuLabel', props.menuLabel), navigationLabel: props.navigationLabel }, { brand: slots.brand, notice: slots.notice, actions: slots.actions }),
-      props.secondaryNavigation.length > 0 && h(SecondaryNav, { items: props.secondaryNavigation, label: needText('PortalLayout', 'secondaryLabel', props.secondaryLabel, 'secondaryNavigation is given') as string }),
+      h(PortalHeader, { ...props.headerProps, brand: props.brand, brandLabel: props.brandLabel, mainId, skipLabel: sharedText('PortalLayout', 'skipLabel', props.skipLabel), menuLabel: sharedText('PortalLayout', 'menuLabel', props.menuLabel), navigationLabel: props.navigationLabel, externalLabel: props.externalLabel }, { brand: slots.brand, notice: slots.notice, actions: slots.actions }),
+      props.secondaryNavigation.length > 0 && h(SecondaryNav, { items: props.secondaryNavigation, label: needText('PortalLayout', 'secondaryLabel', props.secondaryLabel, 'secondaryNavigation is given') as string, externalLabel: props.externalLabel }),
       h('main', { id: mainId, tabindex: -1, class: 'hw-portal-layout-main hw-container' }, [props.breadcrumbs.length > 0 && h(Breadcrumb, { items: props.breadcrumbs, label: needText('PortalLayout', 'breadcrumbLabel', props.breadcrumbLabel, 'breadcrumbs are given') as string }), slots.default?.()]),
-      h(PortalFooter, { brand: props.brand, brandLabel: props.brandLabel, ...props.footerProps, navigationLabel: props.footerProps?.links?.length ? needText('PortalLayout', 'footerLabel', props.footerLabel, 'footer links are given') : undefined }, { brand: slots.brand, support: slots.support, partners: slots.partners, default: slots.footer }),
+      h(PortalFooter, { brand: props.brand, brandLabel: props.brandLabel, ...props.footerProps, externalLabel: props.footerProps?.externalLabel ?? props.externalLabel, navigationLabel: props.footerProps?.links?.length ? needText('PortalLayout', 'footerLabel', props.footerLabel, 'footer links are given') : undefined }, { brand: slots.brand, support: slots.support, partners: slots.partners, default: slots.footer }),
     ]); };
   },
 });

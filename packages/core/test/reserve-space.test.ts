@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reserveBottomSpace } from '../src/index.js';
+import { reserveStickySpace } from '../src/internal.js';
 import { FakeObserver, FakeResizeObserver, giveBox, report, stubObservers, watched } from './fixtures/layout';
 
 const root = document.documentElement; const space = () => root.style.getPropertyValue('--hw-floating-offset'); let ends: Array<() => void> = [];
@@ -17,4 +18,14 @@ describe('reserveBottomSpace', () => {
   it('[RESERVE-01] counts a bar that two parts have registered until both have released it', () => { const { element } = bar(56); const first = reserve(element); const second = reserve(element); first(); expect(space()).toBe('56px'); second(); expect(space()).toBe(''); });
   it('[RESERVE-01] gives an inline value of the application back and leaves its other styles alone', () => { root.style.setProperty('--hw-floating-offset', '4rem'); root.style.setProperty('color', 'red'); const release = reserve(bar(56).element); expect(space()).toBe('56px'); release(); expect(space()).toBe('4rem'); expect(root.style.color).toBe('red'); });
   it('[RESERVE-01] ends its observer and works without one', () => { const release = reserve(bar(56).element); expect(watched()).toBe(1); release(); expect(watched()).toBe(0); vi.stubGlobal('ResizeObserver', undefined); const plain = reserve(bar(40).element); expect(space()).toBe('40px'); plain(); expect(space()).toBe(''); });
+});
+
+describe('reserveStickySpace', () => {
+  const resize = () => window.dispatchEvent(new Event('resize'));
+  it('[RESERVE-02] counts a bar only in the windows in which the stylesheet keeps it at the bottom', () => {
+    const { element } = bar(56); element.style.position = 'sticky'; const release = reserveStickySpace(element); ends.push(release); expect(space()).toBe('56px');
+    element.style.position = 'static'; resize(); expect(space()).toBe(''); expect(watched()).toBe(0); element.style.position = 'sticky'; resize(); resize(); expect(space()).toBe('56px'); expect(watched()).toBe(1);
+    release(); release(); expect(root.hasAttribute('style')).toBe(false); resize(); expect(space()).toBe(''); expect(watched()).toBe(0);
+  });
+  it('[RESERVE-02] a bar that starts in the page counts from the window that brings it to the bottom', () => { const { element } = bar(56); ends.push(reserveStickySpace(element)); expect(space()).toBe(''); element.style.position = 'sticky'; resize(); expect(space()).toBe('56px'); });
 });

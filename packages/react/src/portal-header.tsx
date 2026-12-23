@@ -1,13 +1,16 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode, Ref } from 'react';
-import { getPortalBranchSummary } from '@hawiyah/core/internal';
-import type { HeadingLevel } from '@hawiyah/core';
+import { getPortalBranchSummary, isNavigationLinkCurrent } from '@hawiyah/core/internal';
+import type { HeadingLevel, NavigationLink } from '@hawiyah/core';
 import { Icon } from './icon.js';
-import { assignRef, cx, headingTag, text, useBrandCheck, useControllable, useFragmentLink } from './shared.js';
-import { Link } from './link.js';
+import { LinkContent } from './link-content.js';
+import { LinkAnchor } from './link.js';
+import { assignRef, cx, headingTag, text, useBrandCheck, useControllable } from './shared.js';
+import { SkipLinkAnchor } from './skip-link.js';
 
-export interface PortalNavLink { label: ReactNode; href: string; current?: boolean }
+/** A link of the header or of a SecondaryNav. The badge stands at its end; `badgeLabel` is what a screen reader reads in its place. */
+export interface PortalNavLink extends Pick<NavigationLink<ReactNode>, 'label' | 'href' | 'current' | 'external' | 'badge' | 'badgeLabel'> {}
 export interface PortalNavItem extends PortalNavLink { groups?: readonly { label?: string; links: readonly PortalNavLink[] }[] }
 export interface PortalHeaderBaseProps extends ComponentPropsWithRef<'header'> {
   /** Application brand: text, artwork or both. Artwork alone takes its accessible name from `brandLabel`. */
@@ -18,25 +21,30 @@ export interface PortalHeaderBaseProps extends ComponentPropsWithRef<'header'> {
   open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void;
   /** Level of the group labels in a branch of the navigation, 1 to 6 (default 2). */
   headingLevel?: HeadingLevel;
+  /** Words after a link of another site, for a screen reader, such as "(opens in a new tab)". Required when a link is external. */
+  externalLabel?: string;
 }
 /** With `mainId` the header renders a skip link named by `skipLabel`. */
 export type PortalHeaderProps = PortalHeaderBaseProps & { mainId?: string; skipLabel?: string };
-export function PortalHeader({ brand, homeHref = '/', brandLabel, links, navigationLabel, menuLabel, navigationId, mainId, skipLabel, actions, notice, open: controlled, defaultOpen = false, onOpenChange, headingLevel, children, className, onKeyDown, onBlur, ref, ...props }: PortalHeaderProps) {
+export function PortalHeader({ brand, homeHref = '/', brandLabel, links, navigationLabel, menuLabel, navigationId, mainId, skipLabel, actions, notice, open: controlled, defaultOpen = false, onOpenChange, headingLevel, externalLabel, children, className, onKeyDown, onBlur, ref, ...props }: PortalHeaderProps) {
   const Heading = headingTag(headingLevel, 2);
   const copy = { navigation: text('PortalHeader', 'navigationLabel', navigationLabel), menu: text('PortalHeader', 'menuLabel', menuLabel), skip: mainId ? text('PortalHeader', 'skipLabel', skipLabel, 'mainId is set') : undefined };
-  const skipLink = useFragmentLink(mainId); const brandRef = useBrandCheck('PortalHeader', brandLabel); const brandName = brandLabel?.trim() ? brandLabel : undefined;
+  const brandRef = useBrandCheck('PortalHeader', brandLabel); const brandName = brandLabel?.trim() ? brandLabel : undefined;
+  const brandContent = typeof brand === 'string' || typeof brand === 'number' ? <span>{brand}</span> : brand;
   const id = useId(); const [open, setOpen] = useControllable(controlled, defaultOpen, onOpenChange);
   const container = useRef<HTMLElement | null>(null); const pressed = useRef<HTMLElement | null>(null); const trigger = useRef<HTMLButtonElement>(null);
   const navId = navigationId ?? `${id}-navigation`;
-  const [branch, setBranch] = useState<HTMLDetailsElement | null>(null);
-  const closeNavigation = () => { setBranch(null); setOpen(false); };
+  // The open branch with the address of its link: an element that shows another link after a change of the list is closed.
+  const [opened, setOpened] = useState<{ details: HTMLDetailsElement; href: string } | null>(null);
+  const branch = opened?.details ?? null;
+  const closeNavigation = () => { setOpened(null); setOpen(false); };
   useEffect(() => {
     if (!open && !branch) return;
     const root = container.current;
     const outside = (event: PointerEvent) => {
       const target = event.target as Node;
       pressed.current = getPortalBranchSummary(event.target, root);
-      if (!pressed.current && !branch?.contains(target)) setBranch(null);
+      if (!pressed.current && !branch?.contains(target)) setOpened(null);
       if (!root?.contains(target)) setOpen(false);
     };
     const cancel = () => { pressed.current = null; };
@@ -44,13 +52,13 @@ export function PortalHeader({ brand, homeHref = '/', brandLabel, links, navigat
     return () => { root?.ownerDocument.removeEventListener('pointerdown', outside); root?.ownerDocument.removeEventListener('pointercancel', cancel); };
   }, [open, branch]);
   const link = (item: PortalNavLink, overview = false) =>
-    <Link href={item.href} className={overview ? 'hw-portal-branch-overview' : undefined} aria-current={item.current ? 'page' : undefined} onClick={closeNavigation}>{item.label}</Link>;
+    <LinkAnchor href={item.href} external={item.external} externalLabel={item.external ? text('PortalHeader', 'externalLabel', externalLabel, 'a link is external') : undefined} className={overview ? 'hw-portal-branch-overview' : undefined} aria-current={isNavigationLinkCurrent(item) ? 'page' : undefined} onClick={closeNavigation}><LinkContent badge={item.badge} badgeLabel={item.badgeLabel}>{item.label}</LinkContent></LinkAnchor>;
   return <header {...props} ref={node => { container.current = node; assignRef(ref, node); }} className={cx('hw-portal-header', className)} onKeyDown={event => {
     onKeyDown?.(event);
     pressed.current = null;
     if (event.defaultPrevented || event.key !== 'Escape') return;
     if (branch?.isConnected) {
-      event.preventDefault(); event.stopPropagation(); setBranch(null);
+      event.preventDefault(); event.stopPropagation(); setOpened(null);
       branch.querySelector<HTMLElement>(':scope > summary')?.focus();
     } else if (open) {
       event.preventDefault(); event.stopPropagation(); closeNavigation(); trigger.current?.focus();
@@ -58,25 +66,25 @@ export function PortalHeader({ brand, homeHref = '/', brandLabel, links, navigat
   }} onBlur={event => {
     onBlur?.(event);
     const target = event.relatedTarget ?? event.currentTarget.ownerDocument.activeElement;
-    if (!pressed.current?.contains(target as Node | null) && !branch?.contains(target as Node | null)) setBranch(null);
+    if (!pressed.current?.contains(target as Node | null) && !branch?.contains(target as Node | null)) setOpened(null);
     if (!event.currentTarget.contains(target as Node | null)) setOpen(false);
   }}>
-    {mainId && <a ref={skipLink.ref} className="hw-skip-link" href={skipLink.href}>{copy.skip}</a>}
+    {mainId && <SkipLinkAnchor targetId={mainId}>{copy.skip}</SkipLinkAnchor>}
     {notice && <div className="hw-portal-notice">{notice}</div>}
-    {homeHref ? <Link ref={brandRef as Ref<HTMLAnchorElement>} href={homeHref} className="hw-portal-brand" aria-label={brandName}>{brand}</Link> : <div ref={brandRef as Ref<HTMLDivElement>} className="hw-portal-brand" role={brandName ? 'img' : undefined} aria-label={brandName}>{brand}</div>}
-    {!!links?.length && <><button ref={trigger} className="hw-button hw-portal-menu-toggle" type="button" aria-expanded={open} aria-controls={navId} onClick={() => { setBranch(null); setOpen(held => !held); }}><Icon name={open ? 'cancel-01' : 'menu-01'} />{copy.menu}</button>
+    {homeHref ? <a ref={brandRef as Ref<HTMLAnchorElement>} href={homeHref} className="hw-portal-brand" aria-label={brandName}>{brandContent}</a> : <div ref={brandRef as Ref<HTMLDivElement>} className="hw-portal-brand" role={brandName ? 'img' : undefined} aria-label={brandName}>{brandContent}</div>}
+    {!!links?.length && <><button ref={trigger} className="hw-button hw-portal-menu-toggle" type="button" aria-expanded={open} aria-controls={navId} onClick={() => { setOpened(null); setOpen(held => !held); }}><Icon name={open ? 'cancel-01' : 'menu-01'} />{copy.menu}</button>
         <nav id={navId} aria-label={copy.navigation} data-open={open}><ul>{links.map(item => {
           const groups = item.groups?.filter(group => group.links.length);
           if (!groups?.length) return <li key={item.href}>{link(item)}</li>;
-          const childCurrent = groups.some(group => group.links.some(child => child.current));
-          const current = item.current || childCurrent;
-          return <li key={item.href}><details data-hw-portal-branch="" className="hw-portal-branch" data-current={current || undefined} open={Boolean(branch?.isConnected && branch.dataset.branchHref === item.href)} data-branch-href={item.href}>
+          const childCurrent = groups.some(group => group.links.some(isNavigationLinkCurrent));
+          const current = isNavigationLinkCurrent(item) || childCurrent;
+          return <li key={item.href}><details data-hw-portal-branch="" className="hw-portal-branch" data-current={current || undefined} open={Boolean(opened?.details.isConnected && opened.href === item.href)}>
             <summary onClick={event => {
               event.preventDefault();
               const details = event.currentTarget.parentElement as HTMLDetailsElement;
-              setBranch(branch === details ? null : details);
+              setOpened(branch === details ? null : { details, href: item.href });
               pressed.current = null;
-            }}>{item.label}</summary>
+            }}><LinkContent badge={item.badge} badgeLabel={item.badgeLabel}>{item.label}</LinkContent></summary>
             <div className="hw-portal-branch-panel">{link({...item, current: item.current && !childCurrent}, true)}
               {groups.map((group, i) => <section className="hw-portal-branch-group" key={i}>{group.label && <Heading>{group.label}</Heading>}
                 <ul>{group.links.map(child => <li key={child.href}>{link(child)}</li>)}</ul>

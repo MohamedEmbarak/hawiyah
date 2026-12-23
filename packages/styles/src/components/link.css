@@ -9,18 +9,27 @@
 .hw-link[aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }
 /* Inline SVGs may be display:block in a consuming reset. Keep the label and
    its icon on one flex row without changing link semantics or color variants. */
-.hw-link-icon, .hw-link:has(> svg, > .hw-icon) {
+.hw-link:has(> svg, > .hw-icon) {
   display: inline-flex;
   align-items: center;
   gap: var(--hw-space-2);
   max-inline-size: 100%;
   vertical-align: middle;
 }
-.hw-link-icon > svg, .hw-link > :is(svg, .hw-icon) { flex: none; }
-.hw-link { --hw-link-rest: var(--hw-color-link); --hw-link-hover: var(--hw-color-link-hover); --hw-link-active: var(--hw-color-link-active); --hw-link-visited: var(--hw-color-link-visited); color: var(--hw-link-rest); }
+.hw-link > :is(svg, .hw-icon) { flex: none; }
+/* On a surface with data-on-color, or with it on the link, every state has the colour of the surface: a green or a purple
+   would be lost there. The pointer then shows in the line, which grows to 2px. The last two variables have no value where
+   --hw-on-color has none, so the usual line and the usual grey stay. */
+.hw-link {
+  --hw-link-rest: var(--hw-on-color, var(--hw-color-link)); --hw-link-hover: var(--hw-on-color, var(--hw-color-link-hover));
+  --hw-link-active: var(--hw-on-color, var(--hw-color-link-active)); --hw-link-visited: var(--hw-on-color, var(--hw-color-link-visited));
+  --_hw-on-color-line: underline 2px var(--hw-on-color);
+  --_hw-on-color-disabled: color-mix(in srgb, var(--hw-on-color) 60%, transparent);
+  color: var(--hw-link-rest);
+}
 /* data-hw-external-icon="none" on the link leaves the icon out, for a link that draws its own.
    A class-less link inside .hw-prose is marked the same way (prose.css). */
-:is(.hw-link, .hw-portal-header a, :where(.hw-prose) :where(a:not([class])):not(:where(.hw-prose [class] *)))[target='_blank']:not([data-hw-external-icon='none'])::after {
+:is(.hw-link, .hw-portal-header a, .hw-secondary-nav a, a.hw-navigation-drawer-row, :where(.hw-prose) :where(a:not([class])):not(:where(.hw-prose [class] *)))[target='_blank']:not([data-hw-external-icon='none'])::after {
   /* The no-break space joins the arrow to the last word, so the arrow never stands alone on a line. The arrow is
      decoration, so its text alternative is empty. The colour fills the square of the mask alone: WebKit leaves the
      rest of an inline box unmasked. */
@@ -30,17 +39,21 @@
   background: linear-gradient(currentColor, currentColor) var(--_hw-arrow-side, right) center / 1em 1em no-repeat;
   mask: url('../assets/icons/link-square-02.svg') var(--_hw-arrow-side, right) center / 1em 1em no-repeat;
 }
-.hw-link[data-variant='neutral'] { --hw-link-rest: var(--hw-color-link-neutral); --hw-link-hover: var(--hw-color-link-neutral-hover); --hw-link-active: var(--hw-color-link-neutral-active); --hw-link-visited: var(--hw-color-link-neutral); color: var(--hw-link-rest); text-decoration: none; }
+.hw-link[data-variant='neutral'] {
+  --hw-link-rest: var(--hw-on-color, var(--hw-color-link-neutral)); --hw-link-hover: var(--hw-on-color, var(--hw-color-link-neutral-hover));
+  --hw-link-active: var(--hw-on-color, var(--hw-color-link-neutral-active)); --hw-link-visited: var(--hw-on-color, var(--hw-color-link-neutral));
+  color: var(--hw-link-rest); text-decoration: none;
+}
 .hw-link:visited { color: var(--hw-link-visited); }
-.hw-link:hover { color: var(--hw-link-hover); text-decoration: underline; text-decoration-thickness: var(--hw-profile-link-hover-thickness, 2px); }
-.hw-link:focus-visible { color: var(--hw-link-rest); outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
+.hw-link:hover { color: var(--hw-link-hover); text-decoration: var(--_hw-on-color-line, underline var(--hw-profile-link-hover-thickness, 2px)); }
+.hw-link:focus-visible { color: var(--hw-link-rest); outline: var(--hw-focus-width) solid var(--hw-on-color, var(--hw-color-focus-contrast)); outline-offset: var(--hw-focus-offset); }
 .hw-link:active { color: var(--hw-link-active); }
-.hw-link:is(.hw-link-icon, [data-variant='standalone']):is(:hover, :active) { text-decoration: none; }
-.hw-link[aria-disabled='true'], .hw-link[aria-disabled='true']:is(:hover, :active, :visited) { color: var(--hw-color-on-disabled); text-decoration: underline; cursor: not-allowed; }
+.hw-link[data-variant='standalone']:is(:hover, :active) { text-decoration: var(--_hw-on-color-line, none); }
+.hw-link[aria-disabled='true'], .hw-link[aria-disabled='true']:is(:hover, :active, :visited) { color: var(--_hw-on-color-disabled, var(--hw-color-on-disabled)); text-decoration: underline 1px; cursor: not-allowed; }
 /* A variant without an underline has none when it is unavailable either. */
 .hw-link[data-variant]:not([data-variant='default'])[aria-disabled='true'] { text-decoration: none; }
 @media (forced-colors: active) {
-  :is(.hw-link, .hw-portal-header a, :where(.hw-prose) :where(a:not([class])):not(:where(.hw-prose [class] *)))[target='_blank']::after { color: LinkText; forced-color-adjust: none; }
+  :is(.hw-link, .hw-portal-header a, .hw-secondary-nav a, a.hw-navigation-drawer-row, :where(.hw-prose) :where(a:not([class])):not(:where(.hw-prose [class] *)))[target='_blank']::after { color: LinkText; forced-color-adjust: none; }
   .hw-link, .hw-link[data-variant] { --hw-link-rest: LinkText; --hw-link-hover: LinkText; --hw-link-active: LinkText; --hw-link-visited: VisitedText; color: LinkText; }
   .hw-link:visited { color: VisitedText; }
   .hw-link:is(:hover, :active, :focus-visible) { color: LinkText; }

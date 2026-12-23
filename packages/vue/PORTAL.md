@@ -15,7 +15,7 @@ const links = [{ label: 'الخدمات', href: '/services', current: true }];
     :breadcrumbs="[{ label: 'الرئيسية', href: '/' }, { label: 'الخدمات', current: true }]"
     skip-label="انتقل إلى المحتوى" menu-label="القائمة" navigation-label="التنقل الرئيسي"
     secondary-label="التنقل الثانوي" breadcrumb-label="مسار التنقل" footer-label="روابط التذييل"
-    :footer-props="{ externalLabel: 'يفتح في نافذة جديدة', links: [{ label: 'الخصوصية', href: '/privacy' }] }">
+    external-label="(يفتح في نافذة جديدة)" :footer-props="{ links: [{ label: 'الخصوصية', href: '/privacy' }] }">
     <h1>الخدمات</h1>
   </PortalLayout>
 </template>
@@ -32,7 +32,8 @@ data and texts of `PortalFooter`: `links`, `groups`, `legalLinks`,
 `skipLabel`, `menuLabel` and `navigationLabel` always; `secondaryLabel` when
 `secondaryNavigation` is given; `breadcrumbLabel` when `breadcrumbs` are given;
 `footerLabel` (the footer's `navigationLabel`) when `footerProps.links` are given; and
-`footerProps.externalLabel` when a footer link is marked `external`.
+`externalLabel` when a link of the header, the secondary navigation or the footer is marked
+`external` (`footerProps.externalLabel` gives the footer words of its own).
 `mainId` uses Vue `useId` by default. Slots: `brand`, `notice`, `actions`, `support`,
 `partners`, `footer` and default (page content). `notice` and `actions` are forwarded
 to the header, `support`, `partners` and `footer` to the footer, and `brand` to both.
@@ -93,7 +94,16 @@ resolves against the current document under any `<base href>`. Escape returns
 focus to the toggle; selection, outside press and focus leaving close the mobile
 disclosure. Tab is native. Desktop links remain visible. `SecondaryNav` uses
 `items`, a `label` (or `aria-label` / `aria-labelledby`) and ordinary page links
-with `aria-current`, not menu/tablist semantics.
+with `aria-current`, not menu/tablist semantics. Below 48rem they stand in one row that
+scrolls, with the current page in view, and from there in as many rows as they need;
+`overflow="scroll"` or `overflow="wrap"` fixes one of the two.
+
+The links of the header, of its branches and of `SecondaryNav` are
+`{label, href, current?, external?, badge?, badgeLabel?}`. `external` opens a new tab and needs
+`externalLabel`; such a link is never the current page. A `badge` stands after the label, and a
+screen reader reads `badgeLabel` in its place. The slot `item` (`{item, index, level, current}`)
+draws the inside of a link of a branch (`level` 2) and of `SecondaryNav` (`level` 1), before its
+badge, with the words that name the link.
 
 The 48rem mobile breakpoint is Hawiyah policy. Shared tokens preserve DGA, Hawiyah
 and custom themes. The shell introduces no animations. Source-informed
@@ -101,23 +111,29 @@ composition does not establish pixel parity or DGA certification.
 
 ## Mobile navigation bar
 
-Use `variant="mobile"` on `SecondaryNav` (React/Vue) or `hw-secondary-nav`
-(Angular). Items accept an optional decorative `icon` name from the bundled icon
+Use `variant="mobile"` on `SecondaryNav`. Items accept an optional decorative `icon` name from the bundled icon
 stylesheet, such as `home-01`, `search-01` or `menu-01`; labels remain required.
-Vanilla uses `data-variant="mobile"` and the same semantic HTML:
+The markup:
 
 ```html
 <nav class="hw-secondary-nav" data-variant="mobile" aria-label="تنقل الجوال">
   <ul>
     <li><a href="/" aria-current="page"><span class="hw-icon" data-icon="home-01" aria-hidden="true"></span><span>الرئيسية</span></a></li>
-    <li><a href="/services"><span class="hw-icon" data-icon="search-01" aria-hidden="true"></span><span>الخدمات</span></a></li>
+    <li><a href="/requests"><span class="hw-navigation-icon"><span class="hw-icon" data-icon="file-01" aria-hidden="true"></span><span class="hw-indicator-mark" data-tone="neutral" aria-hidden="true">3</span></span><span>طلباتي</span><span class="hw-sr-only"> 3 طلبات مفتوحة</span></a></li>
   </ul>
 </nav>
 ```
 
+A `badge` stands on the corner of the icon, or after the label when there is no icon;
+`badgeLabel` is what a screen reader reads in its place.
+
 The bar uses equal-width items, 24 px icons, a 70 px minimum height, wrapped labels
 and a top current-page indicator. It is in normal flow and does not cover page
-content. Safe-area bottom padding accommodates mobile devices; the source OS
+content. `placement="bottom"` keeps the bar below 48rem
+at the lower edge of the window; from 48rem, in a low window and on paper it
+stands in the page. The bar is then the last child of the element that holds the whole page. It writes its
+height, so that floating buttons, messages and the control that has the focus stay clear of it.
+Safe-area bottom padding accommodates mobile devices; the source OS
 home indicator is not reproduced. The application owns route/current updates.
 These are page links, not content tabs: preserve native Tab/Enter navigation.
 

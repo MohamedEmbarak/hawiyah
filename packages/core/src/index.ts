@@ -124,7 +124,7 @@ export { bindLinkNavigation } from './link-navigation.js';
 export type { LinkNavigation, LinkNavigationOptions, LinkNavigationTarget } from './link-navigation.js';
 export type { NavigationLink, NavigationLinkGroup } from './navigation-link.js';
 export { getNavigationGroupEntries } from './navigation-list.js';
-export type { NavigationItem } from './navigation-list.js';
+export type { NavigationAction, NavigationItem, NavigationItemText, NavigationLinkItem, NavigationSection } from './navigation-list.js';
 export type { SummaryListAction, SummaryListItem, SummaryListActionEvent } from './summary-list.js';
 export type { ConfirmationTone } from './confirmation-panel.js';
 export { getStepProgress } from './step-progress.js';

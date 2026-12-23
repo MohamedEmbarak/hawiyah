@@ -137,6 +137,8 @@ export type { ConsentChoice, CookieConsentProps } from './cookie-consent.js';
 export type { NotificationItem, NotificationListProps } from './notification-list.js';
 export type { LayoutComponentProps, LayoutProps, Responsive, LayoutSpacing, LayoutAlign, LayoutJustify, LayoutBreakpoint, LayoutSide } from './layout.js';
 export { Container, Stack, Inline, Grid, Columns, Sidebar, Center, Spacer, AspectRatio, Section } from './layout.js';
+export type { SkipLinkProps } from './skip-link.js';
+export { SkipLink } from './skip-link.js';
 export type { AppShellProps } from './app-shell.js';
 export { AppShell } from './app-shell.js';
 export type { PageHeaderProps } from './page-header.js';
@@ -145,6 +147,8 @@ export * from './portal.js';
 export type { CalendarSystem } from '@hawiyah/core';
 export * from './mobile-top-bar.js';
 export * from './navigation-drawer.js';
+export * from './side-navigation.js';
+export * from './secondary-nav.js';
 export * from './copy-button.js';
 
 export * from './site-verification.js';

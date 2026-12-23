@@ -2,21 +2,26 @@
 
 `MobileTopBar` (React/Vue), `hw-mobile-top-bar` (Angular), and the shared
 `.hw-mobile-top-bar` HTML recipe provide page chrome in normal flow. Supply
-`title`, optional `subtitle`, `variant="main|internal"` (default internal) and
-`headingLevel={1|2|3}` (default 1). Choose the level for the surrounding page.
+`title`, optional `subtitle`, `variant="main|internal"` (without it the internal look) and
+`headingLevel` (default 1). Choose the level for the surrounding page.
 
 `backHref` provides an explicit destination; `backLabel` (for example
-`backLabel="رجوع"`) is then required and names the back link. The curated back icon mirrors in RTL. No history or routing behavior
+`backLabel="رجوع"`) is then required and names the back link. For a step that has no
+address of its own, listen instead: `onBack` in React, `@back` in Vue, `(backRequested)` in Angular. The
+bar then has a button, which needs `backLabel` too; what it does is the application's. With both, the
+link wins, because it works without a script. `showBackLabel` prints the words beside the arrow.
+The curated back icon mirrors in RTL. No history or routing behavior
 is assumed. React `leading`/`actions`, Vue named slots, and Angular
 `[hwTopBarLeading]`/`[hwTopBarActions]` allow application-owned controls. Leading
-content replaces the built-in back link. Give icon-only actions accessible names.
-Vanilla uses the same semantic header, links and CSS without enhancement.
+content replaces the built-in back control. Use an icon button (`IconButton`, or the class
+`hw-icon-button`) for an action without words and give it an accessible name: the bar makes it 44px wide with
+a 24px icon. Buttons in the bar have no fill of their own at rest.
+Vanilla uses the same semantic header, links and CSS without enhancement; the application
+writes `a.hw-mobile-top-bar-back`, or `button.hw-mobile-top-bar-back[data-hw-back]` and listens to it.
 
 ```tsx
 <MobileTopBar title="طلباتي" subtitle="تابع طلباتك" backHref="/services" backLabel="رجوع"
-  actions={<Button onClick={openNavigation} aria-label="القائمة">
-    <span className="hw-icon" data-icon="menu-01" aria-hidden="true" />
-  </Button>} />
+  actions={<IconButton label="القائمة" onClick={openNavigation}><Icon name="menu-01" /></IconButton>} />
 ```
 
 Vue uses `<MobileTopBar title="طلباتي" back-href="/services" back-label="رجوع">`

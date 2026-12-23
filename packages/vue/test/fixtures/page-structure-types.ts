@@ -1,6 +1,6 @@
 // Type fixture for page-structure.test.ts. It is compiled, never run: every value marked with @ts-expect-error must be
 // rejected by the compiler (an unused marker is itself an error), and every unmarked value must compile.
-import type { CalendarSystem, Combobox, DataTable, DataTableColumn, Dialog, Direction, Drawer, EmptyState, FileUploadItem, FileUploadList, HeadingLevel, Link, MobileTopBar, NumberField, Option, Orientation, PageHeader, PasswordField, PinInput, PortalLayout, PortalLayoutFooterProps, PortalLayoutHeaderProps, PortalNavItem, Rating, SearchField, SecondaryNavItem, Select, StepItem, Textarea, TextField } from '../../src/index.js';
+import type { CalendarSystem, Combobox, DataTable, DataTableColumn, Dialog, Direction, Drawer, EmptyState, FileUploadItem, FileUploadList, HeadingLevel, Link, MobileTopBar, NavigationDrawer, NavigationDrawerItem, NumberField, Option, Orientation, PageHeader, PasswordField, PinInput, PortalLayout, PortalLayoutFooterProps, PortalLayoutHeaderProps, PortalNavItem, Rating, SearchField, SecondaryNav, SecondaryNavItem, Select, SideNavigation, SkipLink, StepItem, Textarea, TextField } from '../../src/index.js';
 
 type Props<Component extends abstract new (...args: never) => { $props: unknown }> = InstanceType<Component>['$props'];
 const layout = { brand: 'Portal', skipLabel: 'Skip', menuLabel: 'Menu', navigationLabel: 'Main' };
@@ -8,6 +8,11 @@ const link: PortalNavItem = { label: 'Services', href: '/services', groups: [{ l
 const headerProps: PortalLayoutHeaderProps = { homeHref: '/en', links: [link], navigationId: 'main-links', defaultOpen: true, 'onUpdate:open': open => { void open; }, headingLevel: 3 };
 const footerProps: PortalLayoutFooterProps = { externalLabel: 'new window', copyright: '2026', links: [{ label: 'About', href: '/about', external: true }], legalLinks: [{ label: 'Privacy', href: '/privacy' }], legalLinksLabel: 'Legal' };
 const level: HeadingLevel = 6;
+// A link and a group need no type.
+const pages: NavigationDrawerItem[] = [
+  { id: 'services', label: 'Services', icon: 'grid-view', expanded: true, children: [{ id: 'permit', label: 'Permit', description: 'New', href: '/permit', current: true, badge: '3', badgeLabel: '3 open' }] },
+  { type: 'section', id: 'account', label: 'Account', children: [{ type: 'action', id: 'sign-out', label: 'Sign out', disabled: false }, { id: 'law', label: 'Law', lang: 'ar', href: '/law', external: true }] },
+];
 const column: DataTableColumn = { key: 'name', label: 'Name' };
 const options: Option[] = [{ value: 'a', label: 'A' }];
 const uploads: FileUploadItem[] = [{ id: 'a', name: 'a.pdf', size: '2 KB', href: '/a.pdf', status: 'error', message: 'Too large', removable: false }];
@@ -24,6 +29,12 @@ export const accepted = {
   table: { caption: 'Rows', emptyMessage: 'None', locale: 'en', rows: [], columns: [column] } satisfies Props<typeof DataTable>,
   steps: [{ value: 'a', label: 'A', status: 'complete' }, { value: 'b', label: 'B', status: 'current' }, { value: 'c', label: 'C', status: 'upcoming' }] satisfies StepItem[],
   link: { href: '/a', variant: 'neutral' } satisfies Props<typeof Link>,
+  icons: { href: '/a', icon: 'arrow-left-01', iconEnd: 'file-01', onColor: true, external: true, externalLabel: '(new tab)' } satisfies Props<typeof Link>,
+  skip: { targetId: 'search' } satisfies Props<typeof SkipLink>,
+  back: { title: 'Services', onBack: () => {}, backLabel: 'Back', showBackLabel: true } satisfies Props<typeof MobileTopBar>,
+  secondary: { label: 'Section', variant: 'mobile', overflow: 'scroll', placement: 'bottom', externalLabel: '(new tab)', items: [{ label: 'A', href: '/a', badge: '3', badgeLabel: '3 open' }, { label: 'B', href: '/b', external: true }] } satisfies Props<typeof SecondaryNav>,
+  pages: { label: 'Site', items: pages, expanded: ['services'], 'onUpdate:expanded': (ids: string[]) => { void ids; }, exclusive: true, onAction: (id: string) => { void id; }, externalLabel: '(new tab)', collapsible: true, open: true, 'onUpdate:open': (open: boolean) => { void open; }, surface: 'muted', headingLevel: 3 } satisfies Props<typeof SideNavigation>,
+  drawerPages: { title: 'Menu', navigationLabel: 'Main', closeLabel: 'Close', items: pages, defaultExpanded: ['services'], surface: 'muted' } satisfies Props<typeof NavigationDrawer>,
   number: { label: 'Seats', modelValue: null, defaultValue: 3, 'onUpdate:modelValue': (value: number | null) => { void value; }, incrementLabel: 'More', decrementLabel: 'Fewer', min: 1, size: 'sm', variant: 'filled' } satisfies Props<typeof NumberField>,
   text: { label: 'Name', size: 'lg', variant: 'filled' } satisfies Props<typeof TextField>,
   area: { label: 'Notes', size: 'sm', variant: 'outline' } satisfies Props<typeof Textarea>,
@@ -58,6 +69,12 @@ export const rejected = {
   rating: { label: 'Rate', getRatingLabel: (value: number) => `${value}`, min: 1, step: 0.5 } satisfies Props<typeof Rating>,
   // @ts-expect-error [LEGACY-01] a secondary link has no groups
   secondary: { label: 'A', href: '/a', groups: [] } satisfies SecondaryNavItem,
+  // @ts-expect-error [nl-type] an action leads nowhere
+  action: { type: 'action', id: 'a', label: 'A', href: '/a' } satisfies NavigationDrawerItem,
+  // @ts-expect-error [nl-type] a section has entries
+  section: { type: 'section', id: 'a', label: 'A' } satisfies NavigationDrawerItem,
+  // @ts-expect-error [nl-type] the open groups are ids
+  expanded: { label: 'Site', items: pages, expanded: 'services' } satisfies Props<typeof SideNavigation>,
   // @ts-expect-error [LEGACY-01] the variant subtle is called neutral
   link: { href: '/a', variant: 'subtle' } satisfies Props<typeof Link>,
   // @ts-expect-error [LEGACY-01] a finished step is complete

@@ -522,7 +522,8 @@ caller-owned: update the supplied message array in response to the emitted ID.
 
 | Component          | Contract                                                                                                                                                                                                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Link` | Native anchor attrs, `href`, `variant`, `disabled` (no `href`, `role=link`, `aria-disabled`, `tabindex=-1`, activation cancelled), `external` (`target="_blank"`, an arrow after the text; `noopener noreferrer` are added to an authored `rel`), which needs `externalLabel` (words for a screen reader, last in the link) |
+| `Link` | Native anchor attrs, `href`, `variant`, `disabled` (no `href`, `role=link`, `aria-disabled`, `tabindex=-1`, activation cancelled), `external` (`target="_blank"`, an arrow after the text; `noopener noreferrer` are added to an authored `rel`), which needs `externalLabel` (words for a screen reader, last in the link); `icon` and `iconEnd` draw packaged icons beside the text, and an external link has its own arrow at the end; `onColor` for a link on the brand colour |
+| `SkipLink` | A link that shows on focus and moves the focus to `targetId`, without a change of the address. The default slot is its text, else `skipLabel` of the provider. It stands first in the page; several show one at a time. `AppShell`, `PortalHeader` and `PortalLayout` have one of their own |
 | `Icon` | `name: IconName` (the packaged names, or an own one), `size="sm\|md\|lg"` (14, 20, 24px; without it the size that the component around it gives, 24px on its own), `label`, `directional`. `span.hw-icon`, hidden from assistive technology; with `label` it is an image with that name. The arrows to the left, to the right and out of the page turn in a right-to-left page; `:directional="false"` keeps one that is meant physically. An own drawing is a CSS rule that sets `--hw-icon-image`; in development a warning names an icon without artwork |
 | `FeaturedIcon` | For an icon larger than 24px: `icon`, `size="sm\|md\|lg\|xl"` (32, 40, 48, 56px; `md`), `tone="neutral\|primary\|info\|success\|warning\|danger"` (`primary`), `iconStyle="light\|outline\|dark"` (`light`), `shape="circle\|square"` (`circle`). Decoration beside a text; an `aria-label` makes it an image |
 | `IconButton`       | Required accessible `label` (an `aria-label` or `aria-labelledby` attribute names it instead; without any of them the button is unnamed and a development warning reports it), `variant`, `size`, `disabled`, `loading`; default decorative icon slot                                                                                                                                                                                        |
@@ -544,7 +545,7 @@ caller-owned: update the supplied message array in response to the emitted ID.
 | `DataTable` | `caption`, `rows: Record<string,unknown>[]`, `columns: {key,label,cell?,sortable?,rowHeader?}[]`, `rowKey`, required `locale` (sorts text with `sortRows`; without it the rows keep their source order) and `emptyMessage`; `v-model:sort-key`, `v-model:sort-direction` (each notified only when it changed), initial `defaultSortKey` / `defaultSortDirection`; optional `getSortLabel(column,nextDirection)` (without it a sort button is named by the column label and `aria-sort` carries the state); scoped `cell-<key>` slots receive `{row,index,column}` and win over `cell(row,index)`; `div.hw-table-wrap.hw-data-table[role=region]` named by the caption |
 | `ServiceCard` | `title` (`headingLevel` 3), `description`, `category` (a neutral badge before the title), `metadata: {term,description}[]` (a stacked `dl.hw-description-list` in the body, only with entries), `href`, `actionLabel` (required when `href` is set and no `action` slot is given); `icon` (in `div.hw-service-card-icon[aria-hidden]`), default and `action` slots. Card anatomy: header, body, footer with the action (`a.hw-link` from `href`, or the slot); no footer without either |
 | `ServiceDetails` | `title` (`headingLevel` 2; the heading of the requirements is one level below it), `description`, `metadata: {term,description}[]` (a stacked `dl.hw-description-list`), `requirements: string[]` with `requirementsLabel` (required when requirements are given; `section > h3, ul`), scoped `#requirement="{item, index}"` slot for rich entries; default slot; the `action` slot renders in a `footer`, last child of `article.hw-service-details` |
-| `PortalHeader` | `brand` and/or `brand` slot artwork, `brandLabel`, `homeHref` (default `/`; empty renders the brand as a `div`, with `role=img` and `aria-label` when `brandLabel` is given), `links: {label,href,current?}[]`, required `navigationLabel` and `menuLabel`, `mainId` with `skipLabel`; `v-model:open` / `defaultOpen` (the navigation disclosure below 48rem: toggle, Escape, outside press, focus leaving and link activation each notify once); `brand`, `notice` and `actions` slots (the notice renders in `div.hw-portal-notice` between the skip link and the brand; actions in `div.hw-portal-header-actions` after the navigation, which replaces `hw-portal-actions`; each container only when its slot is given). Optional top-level `groups` contain a label (a heading, `headingLevel` 2) and child links; one press on another group heading opens it and closes the open one. See [portal layout](PORTAL.md). See [grouped navigation](../../docs/nic-portal-navigation.md). |
+| `PortalHeader` | `brand` and/or `brand` slot artwork, `brandLabel`, `homeHref` (default `/`; empty renders the brand as a `div`, with `role=img` and `aria-label` when `brandLabel` is given), `links: {label,href,current?,external?,badge?,badgeLabel?}[]` (`externalLabel` with an external one), required `navigationLabel` and `menuLabel`, `mainId` with `skipLabel`; `v-model:open` / `defaultOpen` (the navigation disclosure below 48rem: toggle, Escape, outside press, focus leaving and link activation each notify once); `brand`, `notice` and `actions` slots (the notice renders in `div.hw-portal-notice` between the skip link and the brand; actions in `div.hw-portal-header-actions` after the navigation, which replaces `hw-portal-actions`; each container only when its slot is given). Optional top-level `groups` contain a label (a heading, `headingLevel` 2) and child links; one press on another group heading opens it and closes the open one. See [portal layout](PORTAL.md). See [grouped navigation](../../docs/nic-portal-navigation.md). |
 | `PortalFooter`     | `brand` and/or `brand` slot, `brandLabel`, `copyright`, `links`, `groups`, `legalLinks`, `description`, `headingLevel` (2); `externalLabel` when a link is marked `external`; `navigationLabel` when `links` are given, `legalLinksLabel` when `legalLinks` are given, `supportLabel` with the `support` slot; default content slot                                                                                                                                                                                                                            |
 | `Feedback` | A `div.hw-feedback[role=group]` named by the visible question `label` (a `p`; or `aria-label` / `aria-labelledby`); required `yesLabel`, `noLabel`, `commentLabel`, `submitLabel`, `successMessage`. `v-model` is a core `FeedbackValue` `{helpful: boolean \| null, comment}` (`defaultValue` `{helpful: null, comment: ''}`); the two choices are pressed-state buttons in `div.hw-feedback-actions`; after the first choice `div.hw-feedback-comment` holds the comment `Textarea` and the submit button, which emits `feedback(value)` and fills the `p[role=status]`; a later change empties it. `disabled` disables every control. Optional `yesReasons` and `noReasons` (`Option[]`) show the reasons of the chosen answer as checkboxes before the comment field, in a group named by `reasonsLabel` (required then); while either is given the value carries `reasons`, the checked values in list order, emptied when the answer changes. Nothing is sent anywhere and the component takes no part in form submission |
 | `CookieConsent` | A `section` named by its `title` heading (`headingLevel` 2; `aria-labelledby`; an application `aria-label` / `aria-labelledby` wins); required `description`, `acceptLabel`, `rejectLabel`; `v-model:open`, `defaultOpen=true`; Accept (primary) and Reject (secondary) emit `consent('accepted' \| 'rejected')` (core `ConsentChoice`) and close; `@preferences` renders the last, ghost button with the then-required `preferencesLabel`; `policyHref` renders a policy link after the description, with the then-required `policyLabel`. `variant="banner"` is fixed at the block end: it must not cover focused controls (WCAG 2.4.11), so give the page matching end padding while it is open. No hidden storage or third-party initialization; persistence and focus after closing belong to the application |
@@ -621,9 +622,9 @@ does not simulate these engines or handle provider credentials or transactions.
 
 | Component          | API |
 | ------------------ | --- |
-| `MobileTopBar`     | Required `title`; `subtitle`, `variant="main|internal"`, `headingLevel` (1); `backHref` with `backLabel` (required when `backHref` is set); `leading`, `title`, `subtitle`, `actions` slots |
-| `NavigationDrawer` | Drawer API: `v-model:open`, `defaultOpen`, `closeOnBackdrop`, `side="start|end"`, `description`; required `title` (`headingLevel` 2), `items`, `navigationLabel` and `closeLabel`; `trigger` (as in Dialog), `user` and `footer` slots; exposes `show(trigger?)` and `close()`. Items `{id, label, href?, icon?, current?, disabled?, expanded?, children?}`: the group that holds the current page, or has `expanded: true`, is rendered open (the reader's own toggles stand until that value changes). A link click closes the drawer unless it was prevented, or when core `bindLinkNavigation` handed it to the router |
-| `SideNavigation`   | Required `items` (the `NavigationDrawer` item model; `SideNavigationItem` is the same type) and `label` (or `aria-label` / `aria-labelledby`); `sticky` (false). See [side navigation](#side-navigation) |
+| `MobileTopBar`     | Required `title`; `subtitle`, `variant="main|internal"`, `headingLevel` (1); `backHref` (a link, which wins) or a `back` listener (a button for a step without an address; what it does is the application's), each with the then-required `backLabel`; `showBackLabel` prints the words beside the arrow; `leading`, `title`, `subtitle`, `actions` slots |
+| `NavigationDrawer` | Drawer API: `v-model:open`, `defaultOpen`, `closeOnBackdrop`, `side="start|end"`, `description`; required `title` (`headingLevel` 2), `items`, `navigationLabel` and `closeLabel`; `trigger` (as in Dialog), `user` and `footer` slots; exposes `show(trigger?)` and `close()`; `surface="muted"` is the grey of a light page. Items, open groups, actions and the `item` slot are those of [side navigation](#side-navigation); the heading of a section is one level below the title, and the groups stay as the reader left them while the drawer is closed. A link click closes the drawer unless it was prevented, or when core `bindLinkNavigation` handed it to the router |
+| `SideNavigation`   | Required `items` (the `NavigationDrawer` item model; `SideNavigationItem` is the same type) and `label` (or `aria-label` / `aria-labelledby`); `sticky` (false), `surface`, `collapsible` with `v-model:open`, `header` and `footer` slots. See [side navigation](#side-navigation) |
 | `CopyButton`       | Required `text` (string or function read at activation), `label`, `copiedMessage` and `failedMessage`; `display="icon\|text"` (icon), `variant` (ghost), `size` (md), `feedbackDuration` (3000), `disabled`; emits `copyResult({status, text})`. See [copy button](#copy-button) |
 | `SiteVerification` | `v-model:open`, `defaultOpen`; `headingLevel` (2) for the headings of the two checks; required `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel`, `httpsDescription`; `domain`; `registrationHref` with `registrationNumber` and `registrationLabel` (required when `registrationHref` is set) and `externalLabel` (required when `registrationExternal`, default on, applies); `mark` and default slots; an `actions` slot for up to two secondary elements beside the stamp (a share link, a link to accessibility tools), which follow the disclosure and stay visible while it is closed |
 | `FileUploadList`   | `files: FileUploadItem[]` (`{id, name, size?, href?, status, progress?, message?, removable?}`), `disabled`; `label` (or `aria-label` / `aria-labelledby`) names the list; `selectedLabel`, `uploadingLabel`, `completeLabel`, `errorLabel` (each while a file has that status and no `message`), `getProgressLabel(name)` (while a file is uploading); `@remove="id => …"` with `removeLabel` and `getRemoveLabel(name)`; `@retry="id => …"` with `retryLabel` and `getRetryLabel(name)`. A button exists only while its listener is bound, retry only on a failed file. Focus follows a removed row (next remove button, previous one, the list) and a changed status or message is announced once |
@@ -768,32 +769,62 @@ the exposed `focus()` focuses it. Focus never moves.
 
 `SideNavigation` renders the `NavigationDrawer` list in a page column: a
 `nav.hw-side-navigation.hw-navigation-drawer-nav` with native links and native
-`details` groups, and no script beyond revealing the current link. Feed the same
-array to `NavigationDrawer` for phones, and mark the current page through
-`current` on each route change.
+`details` groups. Feed the same array to `NavigationDrawer` for phones, or let the
+navigation fold with `collapsible`, and mark the current page through `current` on
+each route change.
 
 ```vue
 <script setup>
 import {NavigationDrawer, SideNavigation} from '@hawiyah/vue';
 const items = [
-  {id: 'start', label: 'البدء', href: '/start'},
-  {id: 'components', label: 'المكونات', children: [{id: 'button', label: 'الزر', href: '/components/button', current: true}]},
+  {id: 'start', label: 'البدء', href: '/start', icon: 'home-01'},
+  {id: 'components', label: 'المكونات', badge: '2', badgeLabel: 'مكونان جديدان', children: [{id: 'button', label: 'الزر', href: '/components/button', current: true}]},
+  {id: 'account', type: 'section', label: 'الحساب', children: [
+    {id: 'law', label: 'الأنظمة', href: 'https://example.org/', external: true},
+    {id: 'sign-out', type: 'action', label: 'تسجيل الخروج'},
+  ]},
 ];
+const run = id => { if (id === 'sign-out') signOut(); };
 </script>
 <template>
-  <SideNavigation label="أقسام الدليل" :items="items" sticky />
+  <SideNavigation label="أقسام الدليل" :items="items" external-label="(يفتح في تبويب جديد)" sticky @action="run" />
 </template>
 ```
 
-Items are `{id, label, href?, icon?, current?, disabled?, expanded?, children?}`.
-A disabled entry is text with `aria-disabled="true"` and its children are not
-rendered; an entry with children is a group; a group with its own `href` repeats
-itself as the first link inside. A group is open when it holds the current page or
-has `expanded: true`; the reader's toggles stand until that value changes. `label`
+An entry is one of three, told apart by `type`:
+
+- none or `link`: `{id, label, href?, icon?, description?, current?, external?, disabled?, badge?,
+  badgeLabel?, lang?, expanded?, children?}`. With `children` it is a group; a group with its own `href`
+  repeats itself as the first link inside. A disabled entry is text with `aria-disabled="true"`, its
+  children are not rendered and `description` holds the reason. An `external` link opens a new tab, says
+  so with `externalLabel`, is never the current page and does not close a drawer. `badgeLabel` is what a
+  screen reader reads in place of `badge`.
+- `section`: `{id, label?, children}`, a heading (`headingLevel`, 2 here) over a list of its own, on the
+  first level or directly in a group. It does not fold.
+- `action`: `{id, label, icon?, description?, badge?, badgeLabel?, disabled?}`, a button. `action` reports
+  its id; the component closes nothing and does nothing else.
+
+The slot `item` (`{item, index, level, current}`) draws the inside of an entry between its icon and its
+badge, with the words that name it; `level` counts groups from 1.
+
+The group that holds the current page and groups with `expanded: true` are open at the start. Pass
+`default-expanded` to name the open groups instead, or bind `v-model:expanded`: the array of the ids of the
+open groups. A new current page opens the groups around it. With `exclusive` one group of a level is open
+at a time.
+
+`label`
 (required text, or `aria-label` / `aria-labelledby`) names the landmark. `sticky`
 writes `data-sticky="true"`, which makes the nav sticky from 64rem with its own
 scroll box; `--hw-side-navigation-top` and `--hw-side-navigation-bottom-reserve`
-set its offset and the space kept below it. After mounting and whenever the
+set its offset and the space kept below it. The slots `header` and `footer` are areas
+above and below the list; with `sticky` only the list scrolls between them.
+`surface="muted"` is the grey of a light page.
+
+`collapsible` folds the navigation below 64rem behind a button that shows `label`, with
+`v-model:open` or `default-open` (false). Escape and a followed link close it, and the
+focus goes to the button. Where no script runs it stands open.
+
+After mounting and whenever the
 current page changes, the current link is centred inside the nav's own scroll
 box, without animation, without scrolling the page and without moving focus.
 

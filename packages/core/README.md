@@ -79,9 +79,10 @@ Links keep their `href`; modified clicks, `target`, `download`,
 fragments stay with the browser. Focus, announcements and scroll restoration
 after a route change remain the application's.
 
-`getNavigationGroupEntries(item)` returns the entries that NavigationDrawer and
-SideNavigation show for a group: the page of the group first, when the group has an
-`href`, then its children.
+The type `NavigationItem` is one entry of the list of pages in NavigationDrawer and
+SideNavigation: a link or a group of links, a section with a heading, or an action.
+`getNavigationGroupEntries(item)` returns the entries that they show for a group: the
+page of the group first, when the group has an `href`, then its children.
 
 More helpers for lists, forms, files and focus, each documented in [API.md](./API.md):
 

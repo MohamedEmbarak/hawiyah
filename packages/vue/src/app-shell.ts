@@ -1,8 +1,8 @@
-import { defineComponent, h, mergeProps, ref, useId } from "vue";
+import { defineComponent, h, mergeProps, useId } from "vue";
 import { layoutStyles } from "@hawiyah/core";
-import { getFragmentHref } from "@hawiyah/core/internal";
-import { needText, useFragmentLinks } from "./shared.js";
+import { needText } from "./shared.js";
 import { layoutProps } from "./layout.js";
+import { SkipLinkAnchor } from "./skip-link.js";
 
 export const AppShell = defineComponent({
   name: "HwAppShell",
@@ -14,10 +14,9 @@ export const AppShell = defineComponent({
   },
   setup(props, { attrs, slots }) {
     const defaultMainId = `hw-shell-${useId()}-main`;
-    const skip = ref<HTMLAnchorElement>();
-    useFragmentLinks(() => [skip.value]);
-    return () =>
-      h(
+    return () => {
+      const skip = needText('AppShell', 'skipLabel', props.skipLabel);
+      return h(
         props.as,
         mergeProps(attrs, {
           class: "hw-app-shell",
@@ -26,7 +25,7 @@ export const AppShell = defineComponent({
           "data-collapse-at": props.collapseAt,
         }),
         [
-          h('a', { ref: skip, class: 'hw-skip-link', href: getFragmentHref(props.mainId ?? defaultMainId) }, needText('AppShell', 'skipLabel', props.skipLabel)),
+          h(SkipLinkAnchor, { targetId: props.mainId ?? defaultMainId }, () => skip),
           slots.header &&
             h("div", { class: "hw-app-shell-header" }, slots.header()),
           slots.sidebar &&
@@ -36,5 +35,6 @@ export const AppShell = defineComponent({
             h("div", { class: "hw-app-shell-footer" }, slots.footer()),
         ],
       );
+    };
   },
 });

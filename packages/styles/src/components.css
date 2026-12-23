@@ -46,6 +46,7 @@
 @import './icons.css';
 @import './riyal.css';
 @import './components/mobile-top-bar.css';
+@import './components/navigation-row.css';
 @import './components/navigation-drawer.css';
 @import './components/side-navigation.css';
 @import './components/copy-button.css';

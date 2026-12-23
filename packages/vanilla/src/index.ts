@@ -22,6 +22,9 @@ export type { NavigationDrawerOptions, NavigationDrawerController } from './navi
 import { createSideNavigation } from './side-navigation.js';
 export { createSideNavigation };
 export type { SideNavigationOptions, SideNavigationController } from './side-navigation.js';
+import { createSecondaryNav } from './secondary-nav.js';
+export { createSecondaryNav };
+export type { SecondaryNavController } from './secondary-nav.js';
 import { createStepProgress } from './step-progress.js';
 export { createStepProgress };
 export type { StepProgressOptions, StepProgressController, StepProgressStep } from './step-progress.js';
@@ -131,7 +134,7 @@ const factories: Record<string, (element: HTMLElement) => Controller> = {
   stepper: element => createStepper(element as HTMLOListElement),
   accordion: createAccordion,
   'navigation-drawer': element => createNavigationDrawer(element as HTMLDialogElement),
-  'side-navigation': createSideNavigation, 'copy-button': createCopyButton,
+  'side-navigation': createSideNavigation, 'secondary-nav': createSecondaryNav, 'copy-button': createCopyButton,
   'filter-panel': element => createFilterPanel(element as HTMLFormElement), 'applied-filters': createAppliedFilters,
   'results-view': createResultsView,
   'portal-header': createPortalHeader,
