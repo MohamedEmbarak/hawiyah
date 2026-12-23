@@ -92,6 +92,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     createCalendar
     createCarousel
     createCheckboxGroup
+    createCollapsible
     createCombobox
     createContentNavigation
     createCookieConsent
