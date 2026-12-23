@@ -242,14 +242,14 @@ describe('Button and Link', () => {
     expect(draft!.type).toBe('button'); await click(draft!); expect(submit).not.toHaveBeenCalled();
     await click(send!); expect(submit).toHaveBeenCalledTimes(1);
   });
-  it('[BUTTON-02] loading disables the button and sets aria-busy; clearing loading removes both', async () => {
+  it('[BUTTON-02] loading sets aria-busy and aria-disabled in place of disabled; clearing loading removes both', async () => {
     const press = vi.fn(); const submit = vi.fn((event: Event) => event.preventDefault());
-    await render(<form onSubmit={event => submit(event.nativeEvent)}><Button type="submit" loading onClick={press}>Send</Button></form>);
+    await render(<form onSubmit={event => submit(event.nativeEvent)}><Button type="submit" loading loadingMessage="Sending" onClick={press}>Send</Button></form>);
     const button = $<HTMLButtonElement>('button');
-    expect(button.disabled).toBe(true); expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.disabled).toBe(false); expect(button.getAttribute('aria-disabled')).toBe('true'); expect(button.getAttribute('aria-busy')).toBe('true');
     await click(button); expect(press).not.toHaveBeenCalled(); expect(submit).not.toHaveBeenCalled();
     await render(<form onSubmit={event => submit(event.nativeEvent)}><Button type="submit" onClick={press}>Send</Button></form>);
-    expect(button.hasAttribute('disabled')).toBe(false); expect(button.hasAttribute('aria-busy')).toBe(false);
+    expect(button.hasAttribute('aria-disabled')).toBe(false); expect(button.hasAttribute('aria-busy')).toBe(false);
   });
   it('[LINK-01][actions-7] native attributes stay on a.hw-link; variant, aria-current and external are written', async () => {
     await render(<Link href="/guide" className="extra" aria-label="Guide" hrefLang="ar" download variant="neutral" aria-current="page" external rel="author">Guide</Link>);

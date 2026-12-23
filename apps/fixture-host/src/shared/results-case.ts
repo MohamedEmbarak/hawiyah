@@ -1,7 +1,7 @@
 // The results-view cases: the same list of requests in one of the four states, with every region that shows in it. The long
 // title belongs to the states that have the fewest parts.
 import { Component } from '@angular/core';
-import { HwButtonDirective, HwPaginationComponent, HwResultsViewComponent, HwSkeletonComponent, HwTableComponent } from '@hawiyah/angular';
+import { HwButtonComponent, HwPaginationComponent, HwResultsViewComponent, HwSkeletonComponent, HwTableComponent } from '@hawiyah/angular';
 import { Button, Pagination, ResultsView, Skeleton, Table } from '@hawiyah/react';
 import type { ResultsStatus } from '@hawiyah/react';
 import { createPagination, createResultsView, enhance } from '@hawiyah/vanilla';
@@ -72,7 +72,7 @@ ${listed ? `<div class="hw-results-pagination">${paginationMarkup(text, text.pag
       @Component({
         selector: 'fixture-results',
         standalone: true,
-        imports: [HwButtonDirective, HwPaginationComponent, HwResultsViewComponent, HwSkeletonComponent, HwTableComponent],
+        imports: [HwButtonComponent, HwPaginationComponent, HwResultsViewComponent, HwSkeletonComponent, HwTableComponent],
         template: `<hw-results-view #results [title]="text.title" [headingLevel]="headingLevel" [status]="status" [resultsMessage]="text.resultsMessage" [loadingMessage]="text.loadingMessage" [emptyTitle]="text.emptyTitle" [emptyDescription]="text.emptyDescription" [errorMessage]="text.errorMessage" [retryLabel]="text.retryLabel" (retried)="record({retry: true})" [sortLabel]="text.sortLabel" [sortOptions]="text.sortOptions" (sortChange)="record({sort: $event})" [pageSizeLabel]="text.pageSizeLabel" [pageSizeOptions]="text.pageSizeOptions" [pageSize]="10" (pageSizeChange)="record({pageSize: $event})">
 <button hwButton hwResultsToolbar variant="secondary">{{ text.exportLabel }}</button>
 @if (listed) {<hw-table [caption]="text.caption" [columns]="text.columns" [rows]="text.rows" [emptyMessage]="text.emptyTitle" />} @else {<div class="hw-stack">@for (line of [1, 2, 3, 4, 5]; track line) {<hw-skeleton />}</div>}

@@ -141,8 +141,10 @@ describe('popover and menu', () => {
     click(view, '.own'); expect(document.activeElement!.textContent).toBe('Edit'); click(view, '[role="menuitem"]'); expect(document.activeElement).toBe(trigger);
   });
   it('[TRIGGER-03] disabled reaches the application element; its own disabled and loading states stand', () => {
-    const view = page(`<hw-popover label="A" [disabled]="off"><button hwButton hwPopoverTrigger [loading]="busy" [disabled]="own">A</button></hw-popover><hw-menu label="B" [items]="[]" [disabled]="off"><button hwMenuTrigger disabled>B</button></hw-menu>`, { off: false, busy: false, own: false });
-    const [first, second] = view.root.querySelectorAll('button'); expect([first!.disabled, second!.disabled]).toEqual([false, true]); view.update({ busy: true }); expect(first!.disabled).toBe(true);
+    const view = page(`<hw-popover label="A" [disabled]="off"><button hwButton hwPopoverTrigger [loading]="busy" loadingMessage="Loading" [disabled]="own">A</button></hw-popover><hw-menu label="B" [items]="[]" [disabled]="off"><button hwMenuTrigger disabled>B</button></hw-menu>`, { off: false, busy: false, own: false });
+    const [first, second] = view.root.querySelectorAll('button'); expect([first!.disabled, second!.disabled]).toEqual([false, true]);
+    // A button that loads can still be reached, and opens nothing.
+    view.update({ busy: true }); first!.click(); expect(['aria-disabled', 'aria-expanded'].map(name => first!.getAttribute(name))).toEqual(['true', 'false']); expect(first!.disabled).toBe(false);
     view.update({ off: true }); view.update({ busy: false }); expect(first!.disabled).toBe(true); view.update({ off: false }); expect([first!.disabled, second!.disabled]).toEqual([false, true]); view.update({ own: true }); expect(first!.disabled).toBe(true);
   });
   it('[TRIGGER-04] without a trigger of its own the packaged button needs triggerLabel', () => {

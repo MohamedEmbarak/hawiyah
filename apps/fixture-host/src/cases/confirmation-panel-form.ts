@@ -2,7 +2,7 @@
 // and submits the form; the application prevents the navigation, reads the FormData, renders the panel in place of the
 // form and calls its focus(). "Send another request" brings an empty form back, and the application focuses its field.
 import { Component, Injector, ViewChild, afterNextRender, inject, signal } from '@angular/core';
-import { HwButtonDirective, HwConfirmationPanelComponent, HwTextFieldComponent } from '@hawiyah/angular';
+import { HwButtonComponent, HwConfirmationPanelComponent, HwTextFieldComponent } from '@hawiyah/angular';
 import { Button, ConfirmationPanel, TextField } from '@hawiyah/react';
 import { enhance } from '@hawiyah/vanilla';
 import { Button as VueButton, ConfirmationPanel as VueConfirmationPanel, TextField as VueTextField } from '@hawiyah/vue';
@@ -86,7 +86,7 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-licence-request',
       standalone: true,
-      imports: [HwButtonDirective, HwConfirmationPanelComponent, HwTextFieldComponent],
+      imports: [HwButtonComponent, HwConfirmationPanelComponent, HwTextFieldComponent],
       template: `@if (business() === undefined) {<form class="hw-stack" (submit)="submit($event)"><hw-text-field [label]="text.field" name="business" [required]="true" /><button hwButton type="submit">{{ text.send }}</button></form>}
         @else {<hw-confirmation-panel [title]="text.panel.title" [description]="text.panel.description" [referenceLabel]="text.panel.referenceLabel" [reference]="text.panel.reference" [copyLabel]="text.panel.copyLabel" [copiedMessage]="text.panel.copiedMessage" [failedMessage]="text.panel.failedMessage">
           <p>{{ text.field }}: <bdi>{{ business() }}</bdi></p>

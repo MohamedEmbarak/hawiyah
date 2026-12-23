@@ -1,21 +1,17 @@
-import { booleanAttribute, Directive, ElementRef, Input, inject } from '@angular/core';
-import type { DoCheck } from '@angular/core';
-import { injectHostAttribute } from './host-attributes';
+import { booleanAttribute, Component, Input } from '@angular/core';
+import type { IconName } from '@hawiyah/core';
+import { HwButtonRoot } from './button-root';
+import { HwIconComponent } from './icon';
+import { HwTexts } from './text';
 
-/** Native button keeps native form, keyboard, disabled and event semantics. A button is type="button" unless a type
- * is written; `type`, `disabled` and `loading` are inputs, so `[attr.type]`, `[attr.disabled]` and `[attr.aria-busy]`
- * bound on the element are not supported. On an anchor no type and no disabled attribute is written. */
-@Directive({selector: 'button[hwButton],a[hwButton]', standalone: true, host: {'class': 'hw-button', '[attr.data-variant]': 'variant', '[attr.data-size]': 'size', '[attr.type]': "type ?? (native ? 'button' : null)", '[attr.disabled]': "native && (disabled || loading) ? '' : null"}})
-export class HwButtonDirective implements DoCheck {
-  @Input() variant: 'primary' | 'default' | 'secondary' | 'outline' | 'outline-white' | 'light' | 'danger' | 'ghost' | 'soft' | 'link' = 'primary';
-  @Input() size: 'sm' | 'md' | 'lg' = 'md';
-  /** A loading button is natively disabled and has aria-busy="true"; keep its label and return focus when the operation ends. */
-  @Input({transform: booleanAttribute}) loading = false;
-  @Input({transform: booleanAttribute}) disabled = false;
-  /** A native button is type="button" unless this says otherwise: write type="submit" on the button that submits. */
-  @Input() type: string | null = null;
-  protected readonly native = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'BUTTON';
-  // Not a host binding: an aria-busy the application wrote stays while the button is not loading.
-  private readonly busy = injectHostAttribute('aria-busy');
-  ngDoCheck(): void { this.busy.set(this.loading ? 'true' : null); }
+/** The host is the application's own button or anchor; its content is the label. */
+@Component({selector: 'button[hwButton],a[hwButton]', standalone: true, imports: [HwIconComponent], providers: [{provide: HwButtonRoot, useExisting: HwButtonComponent}], host: {'[attr.data-full-width]': 'fullWidth || null'}, template: `@if (icon) {<hw-icon [name]="icon" />}<ng-content />@if (iconEnd) {<hw-icon [name]="iconEnd" />}@if (external && !native) {<span class="hw-sr-only"> {{ texts.need('externalLabel', externalLabel, 'external is set') }}</span>}`})
+export class HwButtonComponent extends HwButtonRoot {
+  /** An icon before the label: what the action is. It is decoration, so the label says everything. */
+  @Input() icon?: IconName;
+  /** An icon after the label: where the action leads, or "arrow-down-01" on a button that opens a menu. */
+  @Input() iconEnd?: IconName;
+  /** As wide as its container; "narrow" below 40rem only. */
+  @Input({transform: (value: unknown): boolean | 'narrow' => value === 'narrow' ? 'narrow' : booleanAttribute(value)}) fullWidth: boolean | 'narrow' = false;
+  protected readonly texts = new HwTexts('hwButton');
 }

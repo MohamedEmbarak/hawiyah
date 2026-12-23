@@ -170,10 +170,10 @@ function dismissLabel(message${typed ? ': ToastMessage' : ''}) {
     names: {html: 'app.component.ts', css: 'style.css', js: entry}, host: '<app-root></app-root>', entry,
     files: {css,
       html: `import { Component } from '@angular/core';
-import { HwButtonDirective, HwToastRegionComponent, type HwToastMessage } from '@hawiyah/angular';
+import { HwButtonComponent, HwToastRegionComponent, type HwToastMessage } from '@hawiyah/angular';
 
 @Component({
-  selector: 'app-root', standalone: true, imports: [HwToastRegionComponent, HwButtonDirective],
+  selector: 'app-root', standalone: true, imports: [HwToastRegionComponent, HwButtonComponent],
   template: \`<main class="demo" data-toast-demo lang="${locale}" dir="${dir}">
     <p class="hw-hint">${copy.hint}</p>
     <hw-toast-region label="${copy.label}" variant="banner" position="inline" [messages]="messages" [getDismissLabel]="dismissLabel" (dismissed)="dismiss($event)" />

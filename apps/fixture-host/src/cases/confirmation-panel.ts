@@ -3,7 +3,7 @@
 // two actions of the application. The panel has no error and no disabled part; the other tones are in
 // confirmation-panel-tones and the panel that replaces a form is in confirmation-panel-form.
 import { Component } from '@angular/core';
-import { HwButtonDirective, HwConfirmationPanelComponent } from '@hawiyah/angular';
+import { HwButtonComponent, HwConfirmationPanelComponent } from '@hawiyah/angular';
 import { Button, ConfirmationPanel } from '@hawiyah/react';
 import { enhance } from '@hawiyah/vanilla';
 import { Button as VueButton, ConfirmationPanel as VueConfirmationPanel } from '@hawiyah/vue';
@@ -79,7 +79,7 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-confirmation-panel',
       standalone: true,
-      imports: [HwButtonDirective, HwConfirmationPanelComponent],
+      imports: [HwButtonComponent, HwConfirmationPanelComponent],
       template: `<hw-confirmation-panel [title]="text.panel.title" [description]="text.panel.description" [referenceLabel]="text.panel.referenceLabel" [reference]="text.panel.reference" [copyLabel]="text.panel.copyLabel" [copiedMessage]="text.panel.copiedMessage" [failedMessage]="text.panel.failedMessage">
         <h2>{{ text.nextTitle }}</h2>
         <ol>@for (step of text.next; track step) {<li>{{ step }}</li>}</ol>

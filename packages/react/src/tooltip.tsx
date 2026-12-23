@@ -2,6 +2,7 @@
 import { cloneElement, useEffect, useId, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, HTMLAttributes, ReactElement } from 'react';
 import { assignRef } from './shared.js';
+import { TooltipTriggerContext } from './tooltip-trigger.js';
 
 export interface TooltipProps extends Omit<ComponentPropsWithRef<'span'>, 'children' | 'content'> {
   children: ReactElement<HTMLAttributes<HTMLElement>>;
@@ -39,7 +40,7 @@ export function Tooltip({ children, content, placement = 'top', align = 'start',
     onFocus={event => { onFocus?.(event); focused.current = true; if (!event.defaultPrevented) show(); }}
     onBlur={event => { onBlur?.(event); if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { focused.current = false; hideAfterPointerTravel(); } }}
     onKeyDown={event => { onKeyDown?.(event); if (event.key === 'Escape' && open && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); clearTimeout(hideTimer.current); setOpen(false); } }}>
-    {cloneElement(children, { 'aria-describedby': [children.props['aria-describedby'], id].filter(Boolean).join(' ') })}
+    <TooltipTriggerContext.Provider value>{cloneElement(children, { 'aria-describedby': [children.props['aria-describedby'], id].filter(Boolean).join(' ') })}</TooltipTriggerContext.Provider>
     <span className="hw-tooltip" role="tooltip" id={id} data-placement={placement} data-align={align} hidden={!open}>{content}</span>
   </span>;
 }

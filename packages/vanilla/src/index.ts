@@ -29,6 +29,9 @@ import { createSummaryList } from './summary-list.js';
 export { createSummaryList };
 export type { SummaryListOptions, SummaryListController } from './summary-list.js';
 export type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
+import { createButton } from './button.js';
+export { createButton };
+export type { ButtonOptions, ButtonController } from './button.js';
 import { createCopyButton } from './copy-button.js';
 import { createFilterPanel, createAppliedFilters } from './filter-panel.js';
 import { createResultsView } from './results-view.js';
@@ -125,6 +128,7 @@ export type { HawiyahCommonTexts, HawiyahSettings, HawiyahTexts } from '@hawiyah
 type Controller = { destroy(): void };
 const registry = new WeakMap<HTMLElement, { controller: Controller; references: number }>();
 const factories: Record<string, (element: HTMLElement) => Controller> = {
+  button: createButton,
   'content-navigation': createContentNavigation,
   'summary-list': createSummaryList,
   'step-progress': createStepProgress,

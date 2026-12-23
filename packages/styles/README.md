@@ -58,7 +58,7 @@ compiler, or CSS-in-JS runtime.
 
 | Family | Classes and attributes |
 | --- | --- |
-| Actions | `hw-button`; `data-variant="primary|default|secondary|outline|outline-white|light|danger|ghost|soft|link"`; `data-size="sm|md|lg"`; `data-icon-only` |
+| Actions | `hw-button`; `data-variant="primary|default|secondary|outline|outline-white|light|danger|outline-danger|ghost-danger|ghost|soft|link"`; `data-size="sm|md|lg"`; `data-full-width="true|narrow"`; `data-on-color="true"` on it or on the coloured surface around it; `hw-button-group` with `data-variant="attached"`, `data-orientation="vertical"`, `data-narrow-layout="stack"`; `data-icon-only` |
 | Icons | `hw-icon` with `data-icon` and `data-size="sm|md|lg|xl|2xl"`; `hw-icon-button`; `data-shape="square|circle"`; `hw-icon-background` with `data-size="xs|md|xl"`; `hw-icon-background` with `data-variant="featured"`, `data-size="sm|md|lg|xl"`, `data-tone`, `data-style="light|outline|dark"`, `data-shape="square"` ([Featured icon](../../docs/dga-featured-icons.md)) |
 | Forms | `hw-field`, `hw-label`, `hw-input`, `hw-textarea`, `hw-select`, `hw-hint`, `hw-error`; `aria-invalid="true"` |
 | Date fields | `hw-date-fields` on the `fieldset`, `hw-date-fields-inputs` around the three labels; `data-size` and `data-variant` on the `fieldset` and on each `hw-input` |
@@ -168,24 +168,25 @@ A state looks the same in every control, in both modes and in the three themes:
 | Unavailable | Text in `--hw-color-on-disabled`, the label of a choice too, and an edge in `--hw-color-border`. No opacity, and no box around a variant that has none, such as `ghost`. | `disabled`; `aria-disabled="true"` on a button |
 | Read-only | Text at full strength, the edge of an active field and a fill in `--hw-color-surface-hover`. Nothing answers the pointer. | `readonly` on a field or a choice, `aria-readonly="true"` on a slider, `data-hw-readonly="true"` on a toggle group, a rating or a drop zone |
 | Invalid | An edge in `--hw-color-danger`, which is dashed in forced colors. | `aria-invalid="true"` on the control, or on the `fieldset` of a group |
-| Busy | The colors of the button at rest and a turning ring, which stands still and fades under reduced motion. The ring takes the place of the first icon, so nothing moves; without an icon it follows the text. | `aria-busy="true"` on a button |
+| Busy | The colors of the button at rest and a turning ring, which stands still and fades under reduced motion. The ring takes the place of the first icon, so nothing moves; without an icon it follows the text. | `aria-busy="true"` with `aria-disabled="true"` on a button |
 
 A control in a `fieldset` has no frame of the browser, and its `legend` stands above
 the controls as the label of a field does. An autofilled field keeps the fill, the text
 color and the line of the library. An attached button group without `data-orientation`
-stands as one column below 36rem when a button in it has text;
-`data-orientation="horizontal"` keeps the row.
+stands as one column below 40rem when a button in it has text;
+`data-orientation="horizontal"` keeps the row, and `data-narrow-layout="stack"` puts the
+buttons of a group that is not joined below each other there.
 
 ### Rules that components share
 
 **A mark on a corner.** `.hw-indicator-mark` puts a count, or with `data-dot` a dot, on the
 upper end corner of its parent, which keeps its size. It is red; `data-tone` takes `neutral`,
-`primary`, `info`, `success` or `warning`. The words belong to the name of the control:
+`primary`, `info`, `success` or `warning`. The words belong to the name of the control, or describe it where its name is an `aria-label`:
 
 ```html
-<button class="hw-button hw-icon-button" type="button" aria-label="Messages, 3 unread">
-  <span class="hw-icon" data-icon="message-01" aria-hidden="true"></span>
-  <span class="hw-indicator-mark" aria-hidden="true">3</span>
+<button class="hw-button hw-icon-button" type="button" aria-label="Messages" aria-describedby="unread">
+  <span aria-hidden="true"><span class="hw-icon" data-icon="message-01"></span><span class="hw-indicator-mark" aria-hidden="true">3</span></span>
+  <span id="unread" hidden>3 unread messages</span>
 </button>
 ```
 

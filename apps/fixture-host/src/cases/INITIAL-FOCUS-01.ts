@@ -2,8 +2,8 @@
 // first focus on every opening, although the close button and another field come before it.
 // The mark is autoFocus in React and the native autofocus attribute in the other adapters.
 import { Component } from '@angular/core';
-import { HwButtonDirective, HwDialogComponent } from '@hawiyah/angular';
-import { Button, Dialog } from '@hawiyah/react';
+import { HwButtonComponent, HwDialogComponent } from '@hawiyah/angular';
+import { Button, Dialog, type ButtonActionProps } from '@hawiyah/react';
 import { enhance } from '@hawiyah/vanilla';
 import { Button as VueButton, Dialog as VueDialog } from '@hawiyah/vue';
 import { h as vh } from 'vue';
@@ -29,7 +29,7 @@ const fixture: FixtureCase = {
   react(root, { t }) {
     const text = texts(t);
     const field = (name: string, label: string, autoFocus = false) => h('label', { className: 'hw-field' }, h('span', { className: 'hw-label' }, label), h('input', { className: 'hw-input', name, autoFocus }));
-    return mountReact(root, h(Dialog, { title: text.title, closeLabel: text.close, trigger: h(Button, null, text.open) }, field('name', text.name), field('phone', text.phone, true)));
+    return mountReact(root, h(Dialog, { title: text.title, closeLabel: text.close, trigger: h<ButtonActionProps>(Button, null, text.open) }, field('name', text.name), field('phone', text.phone, true)));
   },
   vue(root, { t }) {
     const text = texts(t);
@@ -45,7 +45,7 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-initial-focus',
       standalone: true,
-      imports: [HwButtonDirective, HwDialogComponent],
+      imports: [HwButtonComponent, HwDialogComponent],
       template: `<button hwButton type="button" (click)="open = true">{{ text.open }}</button><hw-dialog [title]="text.title" [closeLabel]="text.close" [(open)]="open"><label class="hw-field"><span class="hw-label">{{ text.name }}</span><input class="hw-input" name="name"></label><label class="hw-field"><span class="hw-label">{{ text.phone }}</span><input class="hw-input" name="phone" autofocus></label></hw-dialog>`,
     })
     class FixtureInitialFocus {

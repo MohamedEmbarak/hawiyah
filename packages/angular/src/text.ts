@@ -1,7 +1,7 @@
 import { effect, inject, InjectionToken, untracked } from '@angular/core';
 import type { Signal } from '@angular/core';
 import type { HawiyahSettings } from '@hawiyah/core';
-import { findText, needText, requireText } from '@hawiyah/core/internal';
+import { findText, needText, requireText, warnIgnored } from '@hawiyah/core/internal';
 import type { FoundText, TextReader } from '@hawiyah/core/internal';
 
 declare const ngDevMode: unknown;
@@ -44,8 +44,16 @@ export class HwTexts {
   call<A extends unknown[]>(name: string, get: string | ((...args: A) => string) | null | undefined, args: A, when?: string): string | null { return (this.read(name, get, when) as ((...args: A) => string) | undefined)?.(...args) || null; }
   /** `need` for an optional text, `locale` or `calendar`: no report. */
   shared<T extends string>(name: string, value: T | null | undefined): T | null { return (findText(this.reader, this.component, name, value) as T | undefined) ?? null; }
-  /** `call` for a text that adds a part to the component. It is read from the component alone, so that a provider never adds one. */
-  own<A extends unknown[]>(name: string, get: string | ((...args: A) => string) | null | undefined, args: A): string | null { return (findText({ provider: '', key: this.key }, this.component, name, get) as ((...args: A) => string) | undefined)?.(...args) || null; }
+  /** A text that adds a part to the component: a string, or with `args` what the application's function returns. It is read
+   * from the component alone, so that a provider never adds one. */
+  own(name: string, value: string | null | undefined): string | null;
+  own<A extends unknown[]>(name: string, get: string | ((...args: A) => string) | null | undefined, args: A): string | null;
+  own<A extends unknown[]>(name: string, value: string | ((...args: A) => string) | null | undefined, args?: A): string | null {
+    const found = findText({ provider: '', key: this.key }, this.component, name, value) as string | ((...args: A) => string) | undefined;
+    return (args && typeof found === 'function' ? found(...args) : found as string | undefined) || null;
+  }
+  /** Reports once in development that the component does nothing with an input in this case, such as `loading` "on a link". */
+  ignored(name: string, when: string): void { if (typeof ngDevMode === 'undefined' || ngDevMode !== false) warnIgnored(this.component, name, when); }
   /** Calls `update` after each change of what the provider holds, for a text that is written outside the template, such
    * as a custom validity: the change of a signal runs no lifecycle hook. */
   watch(update: () => void): void {

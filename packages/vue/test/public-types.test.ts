@@ -12,8 +12,8 @@ afterEach(() => vi.restoreAllMocks());
 const control = ['element', 'focus'], overlay = ['close', 'show'];
 /** The members each component passes to expose(); a component that is not listed exposes none. */
 const exposed: Record<string, string[]> = {
-  ...Object.fromEntries(['Button', 'Checkbox', 'DateFields', 'DatePicker', 'FileDropzone', 'FileUpload', 'IdentifierField', 'NumberField', 'PasswordField', 'PinInput', 'Radio', 'SearchField', 'Select', 'Slider', 'Switch', 'TagInput', 'TextField', 'Textarea'].map(name => [name, control])),
-  ...Object.fromEntries(['Calendar', 'ConfirmationPanel', 'CopyButton', 'ErrorSummary', 'IconButton', 'ResultsView'].map(name => [name, ['focus']])),
+  ...Object.fromEntries(['Button', 'Checkbox', 'DateFields', 'DatePicker', 'FileDropzone', 'FileUpload', 'IconButton', 'IdentifierField', 'NumberField', 'PasswordField', 'PinInput', 'Radio', 'SearchField', 'Select', 'Slider', 'Switch', 'TagInput', 'TextField', 'Textarea'].map(name => [name, control])),
+  ...Object.fromEntries(['Calendar', 'ConfirmationPanel', 'CopyButton', 'ErrorSummary', 'ResultsView'].map(name => [name, ['focus']])),
   Combobox: ['close', 'element', 'focus', 'show'], Dialog: ['close', 'element', 'show'], Drawer: ['close', 'element', 'show'], NavigationDrawer: ['close', 'element', 'show'], Menu: overlay, Popover: overlay,
 };
 /** A value for each required prop, which is enough for every component to render. */

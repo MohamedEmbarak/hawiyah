@@ -1,178 +1,105 @@
-:where(.hw-button):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-color-focus);
-  outline-offset: var(--hw-focus-offset);
-}
-.hw-button {
-  --hw-button-bg: var(--hw-color-primary);
-  --hw-button-fg: var(--hw-color-on-primary);
-  --hw-button-border: transparent;
-  --hw-button-hover: var(--hw-color-primary-hover);
-  display: inline-flex;
-  position: relative;
-  align-items: center;
-  justify-content: center;
-  gap: var(--hw-space-2);
-  min-block-size: var(--hw-control-height);
-  padding: var(--hw-space-2) var(--hw-control-padding-inline);
-  border: 1px solid var(--hw-button-border);
-  border-radius: var(--hw-radius-md);
-  background: var(--hw-button-bg);
-  color: var(--hw-button-fg);
-  font-size: var(--hw-text-sm);
-  font-weight: var(--hw-weight-semibold);
-  line-height: var(--hw-leading-heading);
-  text-align: center;
-  text-decoration: none;
-  vertical-align: middle;
-  cursor: pointer;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--hw-duration-fast), border-color var(--hw-duration-fast), box-shadow var(--hw-duration-fast);
-}
-.hw-button[data-variant='secondary'] {
-  --hw-button-bg: var(--hw-color-surface);
-  --hw-button-fg: var(--hw-color-text);
-  --hw-button-border: var(--hw-color-border-strong);
-  --hw-button-hover: var(--hw-color-surface-hover);
-}
-.hw-button[data-variant='ghost'] {
-  --hw-button-bg: transparent;
-  --hw-button-fg: var(--hw-color-primary-text);
-  --hw-button-hover: var(--hw-color-primary-subtle);
-}
-.hw-button[data-variant='danger'] {
-  --hw-button-bg: var(--hw-color-danger);
-  --hw-button-fg: var(--hw-color-surface);
-  --hw-button-hover: var(--hw-color-danger-hover);
-}
-.hw-button[data-size='sm'] { min-block-size: var(--hw-control-height-sm); padding: var(--hw-space-1) var(--hw-space-3); font-size: var(--hw-text-xs); }
-.hw-button[data-size='lg'] { min-block-size: var(--hw-control-height-lg); padding-inline: var(--hw-space-6); font-size: var(--hw-text-md); }
-.hw-button[data-icon-only] { inline-size: var(--hw-control-height); padding-inline: var(--hw-space-2); }
-.hw-button[data-icon-only][data-size='sm'] { inline-size: var(--hw-control-height-sm); }
-.hw-button[data-icon-only][data-size='lg'] { inline-size: var(--hw-control-height-lg); }
-.hw-button > svg { flex: none; inline-size: var(--hw-icon-size, var(--hw-icon-context-size, 1.25rem)); block-size: var(--hw-icon-size, var(--hw-icon-context-size, 1.25rem)); }
-@media (hover: hover) {
-  .hw-button:not(:disabled, [aria-disabled='true']):hover { background: var(--hw-button-hover); }
-}
-.hw-button:not(:disabled, [aria-disabled='true']):active { box-shadow: inset 0 0 0 100px rgb(0 0 0 / 0.06); }
-.hw-button:where(:disabled, [aria-disabled='true']) {
-  background: var(--hw-color-disabled);
-  border-color: transparent;
-  color: var(--hw-color-on-disabled);
-  cursor: not-allowed;
-  box-shadow: none;
-}
-.hw-button[aria-busy='true'] { cursor: progress; }
-@media (prefers-reduced-motion: reduce) {
-  .hw-button { transition: none; }
-}
-@media (forced-colors: active) {
-  .hw-button { border: 1px solid ButtonText; }
-  .hw-button:where(:disabled, [aria-disabled='true']) { border-color: GrayText; color: GrayText; }
-}
-:where(.hw-icon-button):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-color-focus);
-  outline-offset: var(--hw-focus-offset);
-}
-.hw-icon-button { display: inline-flex; flex: none; align-items: center; justify-content: center; inline-size: var(--hw-control-height); min-block-size: var(--hw-control-height); padding: var(--hw-space-2); }
-.hw-icon-button[data-size='sm'] { inline-size: var(--hw-control-height-sm); min-block-size: var(--hw-control-height-sm); }
-.hw-icon-button[data-size='lg'] { inline-size: var(--hw-control-height-lg); min-block-size: var(--hw-control-height-lg); }
-.hw-icon-button > span { display: inline-flex; align-items: center; justify-content: center; }
-.hw-icon-button[aria-pressed='true'] { background: var(--hw-color-primary-subtle); color: var(--hw-color-primary-text); }
-.hw-button[data-variant='soft'] { --hw-button-bg: var(--hw-color-primary-subtle); --hw-button-fg: var(--hw-color-primary-text); --hw-button-hover: var(--hw-color-primary-subtle-hover); }
-.hw-button[data-variant='outline'] { --hw-button-bg: transparent; --hw-button-fg: var(--hw-color-primary-text); --hw-button-border: var(--hw-color-primary); --hw-button-hover: var(--hw-color-primary-subtle); }
-.hw-button[data-variant='link'] { --hw-button-bg: transparent; --hw-button-fg: var(--hw-color-primary-text); --hw-button-hover: transparent; padding-inline: var(--hw-space-1); text-decoration: underline; text-underline-offset: 0.25em; }
+/* One markup for every adapter:
+     <button class="hw-button" type="button" data-variant="secondary" data-size="md">
+       <span class="hw-icon" data-icon="download-01" aria-hidden="true"></span>Download
+     </button>
+     <a class="hw-button" href="/requests">Requests</a>
+   A button that is an icon alone has its name in aria-label and shows it in the bubble. A mark on the icon needs its words:
+     <button class="hw-button hw-icon-button" type="button" aria-label="Notifications" aria-describedby="news">
+       <span aria-hidden="true"><span class="hw-icon" data-icon="message-01"></span><span class="hw-indicator-mark" aria-hidden="true">3</span></span>
+       <span id="news" hidden>3 unread notifications</span>
+       <span class="hw-tooltip hw-icon-button-tooltip" aria-hidden="true" hidden>Notifications</span>
+     </button>
+   States: disabled, or aria-disabled="true" for one that stays in the tab order; aria-busy="true" with aria-disabled="true"
+   while its operation runs; aria-pressed. data-full-width="true" or "narrow"; data-on-color="true" on it or around it.
+   Sizes: symbols form 2:5126 / 2:5246 / 2:5366 with 40/32/24px, padding 16/12/8px, gap 4 and radius 4; comfortable is
+   40/32/44 and compact 32/24/40. The density tokens own the heights. Colours: NIC global.css 971-1292, docs/nic-buttons.md. */
 :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
   --hw-profile-button-gap: 0.25rem;
   --hw-profile-button-padding-lg: 1rem;
   --hw-profile-button-font: 1rem;
   --hw-profile-button-leading: 1.5;
+  --hw-profile-icon-glyph: 1.25rem;
+  --hw-profile-icon-glyph-sm: 1rem;
 }
 :where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
   --hw-profile-button-gap: initial;
   --hw-profile-button-padding-lg: initial;
   --hw-profile-button-font: initial;
   --hw-profile-button-leading: initial;
+  --hw-profile-icon-glyph: initial;
+  --hw-profile-icon-glyph-sm: initial;
 }
-/* Button symbols form 2:5126 / 2:5246 / 2:5366: 40/32/24px,
-   padding 16/12/8px, gap4, radius4. Public comfortable sizes map to
-   40/32/44; compact maps to32/24/40. Density tokens own the heights. */
 .hw-button {
-  gap: var(--hw-profile-button-gap, var(--hw-space-2));
-  padding-block: var(--hw-profile-button-padding-block, var(--hw-space-2));
-  border-radius: var(--hw-profile-control-radius, var(--hw-radius-md));
-  font-size: var(--hw-profile-button-font, var(--hw-text-sm));
-  line-height: var(--hw-profile-button-leading, var(--hw-leading-heading));
-}
-.hw-button[data-size='sm'] {
-  padding-block: var(--hw-profile-button-padding-block, var(--hw-space-1));
-  padding-inline: var(--hw-dga-on, var(--hw-space-3)) var(--hw-dga-off, clamp(0.5rem, calc(var(--hw-control-height-sm) - 1.25rem), 0.75rem));
-  font-size: var(--hw-dga-on, var(--hw-text-xs)) var(--hw-dga-off, clamp(0.75rem, calc(var(--hw-control-height-sm) - 1.125rem), 0.875rem));
-}
-.hw-button[data-size='lg'] { padding-inline: var(--hw-profile-button-padding-lg, var(--hw-space-6)); font-size: var(--hw-text-md); }
-.hw-button { --hw-button-control-height: var(--hw-control-height); }
-.hw-button[data-size='sm'] { --hw-button-control-height: var(--hw-control-height-sm); }
-.hw-button[data-size='lg'] { --hw-button-control-height: var(--hw-control-height-lg); }
-/* The space above and below one line stays when the label wraps, so its lines do not touch the edges. */
-.hw-button:is(:not([data-size]), [data-size]) { padding-block: clamp(0px, calc((var(--hw-button-control-height) - 1em * var(--hw-profile-button-leading, var(--hw-leading-heading)) - 2px) / 2), var(--hw-space-2)); }
-.hw-button[data-icon-only] { padding-inline: 0; }
-.hw-button.hw-icon-button { padding-inline: 0; }
-.hw-button[data-variant='danger'] {
-  --hw-button-bg: var(--hw-color-danger-background, var(--hw-color-danger));
-  --hw-button-fg: var(--hw-dga-on, var(--hw-color-surface)) var(--hw-dga-off, #fff);
-}
-.hw-button:not([data-variant], :disabled, [aria-disabled='true']):active,
-.hw-button[data-variant='primary']:not(:disabled, [aria-disabled='true']):active {
-  background: var(--hw-color-primary-active);
-}
-/* NIC global.css 971–1292. Keep public density sizes; see docs/nic-buttons.md.
-   Color switches resolve at the component, including nested theme boundaries. */
-.hw-button {
+  /* What a button takes on a coloured surface. Each is mixed from --hw-on-color (foundations.css), so it exists only there,
+     and the value after it in var() is the usual one. */
+  --_hw-on-fill: color-mix(in srgb, var(--hw-on-color) 0%, var(--hw-color-action-light));
+  --_hw-on-fill-text: color-mix(in srgb, var(--hw-on-color) 0%, var(--hw-color-on-action-light));
+  --_hw-on-fill-hover: color-mix(in srgb, var(--hw-on-color) 0%, var(--hw-color-action-light-hover));
+  --_hw-on-fill-active: color-mix(in srgb, var(--hw-on-color) 0%, var(--hw-color-action-light-active));
+  --_hw-on-none: color-mix(in srgb, var(--hw-on-color) 0%, transparent);
+  --_hw-on-edge: color-mix(in srgb, var(--hw-on-color) 70%, transparent);
+  --_hw-on-off: color-mix(in srgb, var(--hw-on-color) 60%, transparent);
+  --hw-button-control-height: var(--hw-control-height);
+  --hw-button-bg: var(--_hw-on-fill, var(--hw-color-primary));
+  --hw-button-fg: var(--_hw-on-fill-text, var(--hw-color-on-primary));
+  --hw-button-border: transparent;
+  --hw-button-hover: var(--_hw-on-fill-hover, var(--hw-color-primary-hover));
   --hw-button-active: var(--hw-button-hover);
   --hw-button-active-border: var(--hw-button-border);
   --hw-button-focus-bg: var(--hw-button-bg);
-  --hw-button-focus-color: var(--hw-color-focus-contrast);
-  --hw-button-disabled-bg: var(--hw-color-disabled);
-  --hw-button-disabled-border: transparent;
-  /* An icon beside the label. Icon-only buttons set their own size. */
+  --hw-button-focus-color: var(--hw-on-color, var(--hw-color-focus-contrast));
+  --hw-button-disabled-bg: var(--_hw-on-none, var(--hw-color-disabled));
+  --hw-button-disabled-border: var(--_hw-on-off, transparent);
+  /* An icon beside the label. An icon button sets its own size. */
   --hw-icon-context-size: 1.25rem;
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hw-profile-button-gap, var(--hw-space-2));
+  min-block-size: var(--hw-button-control-height);
+  padding: var(--hw-space-2) var(--hw-control-padding-inline);
+  border: 1px solid var(--hw-button-border);
+  border-radius: var(--hw-profile-control-radius, var(--hw-radius-md));
+  background: var(--hw-button-bg);
+  color: var(--hw-button-fg);
+  font-size: var(--hw-profile-button-font, var(--hw-text-sm));
+  font-weight: var(--hw-weight-semibold);
+  line-height: var(--hw-profile-button-leading, var(--hw-leading-heading));
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--hw-duration-fast), border-color var(--hw-duration-fast), box-shadow var(--hw-duration-fast);
 }
-.hw-button[data-size='sm'] { --hw-icon-context-size: 1rem; }
-.hw-button:not([data-variant]), .hw-button[data-variant='primary'] {
-  --hw-button-active: var(--hw-color-primary-active);
+.hw-button[data-size='sm'] {
+  --hw-button-control-height: var(--hw-control-height-sm);
+  --hw-icon-context-size: 1rem;
+  padding-inline: var(--hw-dga-on, var(--hw-space-3)) var(--hw-dga-off, clamp(0.5rem, calc(var(--hw-control-height-sm) - 1.25rem), 0.75rem));
+  font-size: var(--hw-dga-on, var(--hw-text-xs)) var(--hw-dga-off, clamp(0.75rem, calc(var(--hw-control-height-sm) - 1.125rem), 0.875rem));
 }
+.hw-button[data-size='lg'] {
+  --hw-button-control-height: var(--hw-control-height-lg);
+  padding-inline: var(--hw-profile-button-padding-lg, var(--hw-space-6));
+  font-size: var(--hw-text-md);
+}
+/* The space above and below one line stays when the label wraps, so its lines do not touch the edges. */
+.hw-button:is(:not([data-size]), [data-size]) { padding-block: clamp(0px, calc((var(--hw-button-control-height) - 1em * var(--hw-profile-button-leading, var(--hw-leading-heading)) - 2px) / 2), var(--hw-space-2)); }
+.hw-button > svg { flex: none; inline-size: var(--hw-icon-size, var(--hw-icon-context-size)); block-size: var(--hw-icon-size, var(--hw-icon-context-size)); }
+/* Not "flex: 1 1 100%": in a column that has a height the button would take all of it. */
+.hw-button[data-full-width='true'] { inline-size: 100%; }
+@media (max-width: 39.999rem) { .hw-button[data-full-width='narrow'] { inline-size: 100%; } }
+
+/* The variants. */
+.hw-button:is(:not([data-variant]), [data-variant='primary']) { --hw-button-active: var(--_hw-on-fill-active, var(--hw-color-primary-active)); }
 .hw-button[data-variant='default'] {
-  --hw-button-bg: var(--hw-color-action-default);
-  --hw-button-fg: var(--hw-color-on-action-default);
-  --hw-button-hover: var(--hw-color-action-default-hover);
-  --hw-button-active: var(--hw-color-action-default-active);
-}
-.hw-button[data-variant='secondary'] {
-  --hw-button-bg: var(--hw-color-action-secondary);
-  --hw-button-fg: var(--hw-color-on-action-secondary);
-  --hw-button-hover: var(--hw-color-action-secondary-hover);
-  --hw-button-border: var(--hw-dga-on, var(--hw-color-border-strong)) var(--hw-dga-off, transparent);
-  --hw-button-disabled-border: var(--hw-dga-on, var(--hw-color-border)) var(--hw-dga-off, transparent);
-}
-.hw-button[data-variant='outline'] {
-  --hw-button-bg: transparent;
-  --hw-button-fg: var(--hw-dga-on, var(--hw-color-primary-text)) var(--hw-dga-off, var(--hw-color-text));
-  --hw-button-border: var(--hw-dga-on, var(--hw-color-primary)) var(--hw-dga-off, var(--hw-color-action-outline-border));
-  --hw-button-hover: var(--hw-color-action-outline-hover);
-  --hw-button-active: var(--hw-color-action-outline-active);
-  --hw-button-active-border: var(--hw-dga-on, var(--hw-color-primary)) var(--hw-dga-off, var(--hw-color-action-outline-border-active));
-  --hw-button-disabled-bg: transparent;
-  --hw-button-disabled-border: var(--hw-color-border);
-}
-.hw-button[data-variant='outline-white'] {
-  --hw-button-bg: transparent;
-  --hw-button-fg: #fff;
-  --hw-button-hover: rgb(255 255 255 / 0.2);
-  --hw-button-active: rgb(255 255 255 / 0.3);
-  --hw-button-focus-color: #fff;
-  --hw-button-border: rgb(255 255 255 / 0.7);
-  --hw-button-disabled-bg: transparent;
-  --hw-button-disabled-border: var(--hw-color-border);
+  --hw-button-bg: var(--_hw-on-fill, var(--hw-color-action-default));
+  --hw-button-fg: var(--_hw-on-fill-text, var(--hw-color-on-action-default));
+  --hw-button-hover: var(--_hw-on-fill-hover, var(--hw-color-action-default-hover));
+  --hw-button-active: var(--_hw-on-fill-active, var(--hw-color-action-default-active));
 }
 .hw-button[data-variant='light'] {
   --hw-button-bg: var(--hw-color-action-light);
@@ -180,15 +107,127 @@
   --hw-button-hover: var(--hw-color-action-light-hover);
   --hw-button-active: var(--hw-color-action-light-active);
 }
-.hw-button[data-variant='danger'] { --hw-button-active: var(--hw-color-danger-active); }
-/* Without a box at rest there is none when the action is unavailable. */
-.hw-button:is([data-variant='ghost'], [data-variant='link']) { --hw-button-disabled-bg: transparent; }
-@media (hover: hover) {
-  .hw-button:is([data-variant='secondary'], [data-variant='light'], [data-variant='danger']):hover { --hw-button-focus-bg: var(--hw-button-hover); }
-  .hw-button[data-variant='soft']:hover:not(:disabled, [aria-disabled='true']) { --hw-button-fg: var(--_hw-primary-text-deep); }
+.hw-button[data-variant='secondary'] {
+  --hw-button-bg: var(--_hw-on-none, var(--hw-color-action-secondary));
+  --hw-button-fg: var(--hw-on-color, var(--hw-color-on-action-secondary));
+  --hw-button-border: var(--_hw-on-edge, var(--hw-dga-on, var(--hw-color-border-strong)) var(--hw-dga-off, transparent));
+  --hw-button-hover: var(--hw-on-color-hover, var(--hw-color-action-secondary-hover));
+  --hw-button-active: var(--hw-on-color-pressed, var(--hw-color-action-secondary-hover));
+  --hw-button-disabled-border: var(--_hw-on-off, var(--hw-dga-on, var(--hw-color-border)) var(--hw-dga-off, transparent));
+}
+.hw-button[data-variant='outline'] {
+  --hw-button-bg: transparent;
+  --hw-button-fg: var(--hw-on-color, var(--hw-dga-on, var(--hw-color-primary-text)) var(--hw-dga-off, var(--hw-color-text)));
+  --hw-button-border: var(--_hw-on-edge, var(--hw-dga-on, var(--hw-color-primary)) var(--hw-dga-off, var(--hw-color-action-outline-border)));
+  --hw-button-hover: var(--hw-on-color-hover, var(--hw-color-action-outline-hover));
+  --hw-button-active: var(--hw-on-color-pressed, var(--hw-color-action-outline-active));
+  --hw-button-active-border: var(--_hw-on-edge, var(--hw-dga-on, var(--hw-color-primary)) var(--hw-dga-off, var(--hw-color-action-outline-border-active)));
+  --hw-button-disabled-bg: transparent;
+  --hw-button-disabled-border: var(--_hw-on-off, var(--hw-color-border));
+}
+/* White on any dark ground. On a surface that says its colour the button takes that one, which can be dark. */
+.hw-button[data-variant='outline-white'] {
+  --hw-button-bg: transparent;
+  --hw-button-fg: var(--hw-on-color, #fff);
+  --hw-button-hover: var(--hw-on-color-hover, rgb(255 255 255 / 0.2));
+  --hw-button-active: var(--hw-on-color-pressed, rgb(255 255 255 / 0.3));
+  --hw-button-focus-color: var(--hw-on-color, #fff);
+  --hw-button-border: var(--_hw-on-edge, rgb(255 255 255 / 0.7));
+  --hw-button-disabled-bg: transparent;
+  --hw-button-disabled-border: var(--_hw-on-off, var(--hw-color-border));
+}
+.hw-button[data-variant='ghost'] {
+  --hw-button-bg: transparent;
+  --hw-button-fg: var(--hw-on-color, var(--hw-color-primary-text));
+  --hw-button-hover: var(--hw-on-color-hover, var(--hw-color-primary-subtle));
+  --hw-button-active: var(--hw-on-color-pressed, var(--hw-color-primary-subtle));
+}
+.hw-button[data-variant='soft'] {
+  --hw-button-bg: var(--hw-on-color-hover, var(--hw-color-primary-subtle));
+  --hw-button-fg: var(--hw-on-color, var(--hw-color-primary-text));
+  --hw-button-hover: var(--hw-on-color-pressed, var(--hw-color-primary-subtle-hover));
 }
 /* The deeper tint of the pointer and of a press needs the darker green for the label. */
-.hw-button[data-variant='soft']:active:not(:disabled, [aria-disabled='true']) { --hw-button-fg: var(--_hw-primary-text-deep); }
+@media (hover: hover) {
+  .hw-button[data-variant='soft']:hover:not(:disabled, [aria-disabled='true']) { --hw-button-fg: var(--hw-on-color, var(--_hw-primary-text-deep)); }
+}
+.hw-button[data-variant='soft']:active:not(:disabled, [aria-disabled='true']) { --hw-button-fg: var(--hw-on-color, var(--_hw-primary-text-deep)); }
+.hw-button[data-variant='link'] {
+  --hw-button-bg: transparent;
+  --hw-button-fg: var(--hw-on-color, var(--hw-color-primary-text));
+  --hw-button-hover: transparent;
+  padding-inline: var(--hw-space-1);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+/* The quiet forms of danger are filled on a coloured surface, where red words would have no sure contrast. */
+.hw-button:is([data-variant='danger'], [data-variant='outline-danger'], [data-variant='ghost-danger']) {
+  --_hw-danger: var(--hw-color-danger-background, var(--hw-color-danger));
+  --_hw-on-danger: var(--hw-dga-on, var(--hw-color-surface)) var(--hw-dga-off, #fff);
+}
+.hw-button[data-variant='danger'] {
+  --hw-button-bg: var(--_hw-danger);
+  --hw-button-fg: var(--_hw-on-danger);
+  --hw-button-hover: var(--hw-color-danger-hover);
+  --hw-button-active: var(--hw-color-danger-active);
+}
+.hw-button:is([data-variant='outline-danger'], [data-variant='ghost-danger']) {
+  --_hw-on-fill: color-mix(in srgb, var(--hw-on-color) 0%, var(--_hw-danger));
+  --_hw-on-fill-text: color-mix(in srgb, var(--hw-on-color) 0%, var(--_hw-on-danger));
+  --_hw-on-fill-hover: color-mix(in srgb, var(--hw-on-color) 0%, var(--hw-color-danger-hover));
+  --_hw-on-fill-active: color-mix(in srgb, var(--hw-on-color) 0%, var(--hw-color-danger-active));
+  --hw-button-bg: var(--_hw-on-fill, transparent);
+  --hw-button-fg: var(--_hw-on-fill-text, var(--hw-color-danger));
+  --hw-button-hover: var(--_hw-on-fill-hover, var(--hw-color-danger-subtle));
+  --hw-button-active: var(--_hw-on-fill-active, var(--hw-color-danger-subtle));
+  --hw-button-disabled-bg: transparent;
+}
+.hw-button[data-variant='outline-danger'] {
+  --hw-button-border: var(--_hw-on-none, var(--hw-color-danger));
+  --hw-button-disabled-border: var(--_hw-on-off, var(--hw-color-border));
+}
+/* Without a box at rest there is none when the action is unavailable. */
+.hw-button:is([data-variant='ghost'], [data-variant='link']) { --hw-button-disabled-bg: transparent; }
+.hw-button:is([data-variant='ghost'], [data-variant='link'], [data-variant='soft']) { --hw-button-disabled-border: transparent; }
+.hw-button[data-variant='ghost-danger'] { --hw-button-disabled-border: var(--_hw-on-off, transparent); }
+
+/* The icon button. NIC global.css 1388-1531; sizes and adaptations: docs/nic-icons.md. */
+.hw-button:is(.hw-icon-button, [data-icon-only]) {
+  --hw-icon-context-size: var(--hw-profile-icon-glyph, 1.5rem);
+  inline-size: var(--hw-button-control-height); min-inline-size: var(--hw-button-control-height);
+  block-size: var(--hw-button-control-height); min-block-size: var(--hw-button-control-height);
+  flex: none; padding: 0; gap: 0;
+}
+.hw-button:is(.hw-icon-button, [data-icon-only])[data-size='sm'] { --hw-icon-context-size: var(--hw-profile-icon-glyph-sm, min(1.5rem, calc(var(--hw-button-control-height) - 2px))); }
+.hw-button:is(.hw-icon-button, [data-icon-only])[data-shape='circle'] { border-radius: var(--hw-radius-full); }
+.hw-button:is(.hw-icon-button, [data-icon-only]) > span:not(:where([hidden], .hw-sr-only, .hw-tooltip, .hw-indicator-mark)) { display: inline-flex; position: relative; align-items: center; justify-content: center; line-height: 1; }
+/* Size both direct artwork and framework-projected artwork. Explicit CSS and
+   the existing --hw-icon-size override remain available. No SVG paths change. */
+.hw-button:is(.hw-icon-button, [data-icon-only]) > :is(svg, img),
+.hw-button:is(.hw-icon-button, [data-icon-only]) > span > :is(svg, img) {
+  inline-size: var(--hw-icon-size, var(--hw-icon-context-size));
+  block-size: var(--hw-icon-size, var(--hw-icon-context-size)); flex: none; object-fit: contain;
+}
+
+/* The states. */
+@media (hover: hover) {
+  .hw-button:not(:disabled, [aria-disabled='true']):hover { background: var(--hw-button-hover); }
+  .hw-button:is([data-variant='secondary'], [data-variant='light'], [data-variant='danger']):hover { --hw-button-focus-bg: var(--hw-button-hover); }
+}
+/* A button that stays pressed has an edge and a deeper tint under the pointer, so it does not look like one that is only
+   pointed at; on a coloured surface the edge is 2px. The filled variants have no such look, except as an icon button. */
+.hw-button:is(.hw-icon-button, [data-icon-only], [data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], [data-variant='soft'])[aria-pressed='true'] {
+  --hw-button-bg: var(--hw-on-color-pressed, var(--hw-color-primary-subtle));
+  --hw-button-fg: var(--hw-on-color, var(--hw-color-primary-text));
+  --hw-button-border: var(--hw-on-color, var(--hw-color-primary));
+  --hw-button-hover: var(--hw-on-color-pressed, var(--hw-color-primary-subtle-hover));
+  --hw-button-active: var(--hw-button-hover);
+  --hw-button-active-border: var(--hw-button-border);
+  --hw-button-disabled-bg: var(--_hw-on-none, var(--hw-color-disabled));
+  --hw-button-disabled-border: var(--_hw-on-off, var(--hw-color-border));
+  box-shadow: inset 0 0 0 1px var(--hw-on-color, transparent);
+}
+.hw-button:is(.hw-icon-button, [data-icon-only], [data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], [data-variant='soft'])[aria-pressed='true']:is(:hover, :active):not(:disabled, [aria-disabled='true']) { --hw-button-fg: var(--hw-on-color, var(--_hw-primary-text-deep)); }
 /* The ring keeps its distance: against the fill alone it cannot be seen on every variant. */
 .hw-button:focus-visible:not(:disabled, [aria-disabled='true']) {
   outline: var(--hw-focus-width) solid var(--hw-button-focus-color);
@@ -200,6 +239,10 @@
   border-color: var(--hw-button-active-border);
   box-shadow: var(--hw-dga-on, inset 0 0 0 100px rgb(0 0 0 / 0.06)) var(--hw-dga-off, none);
 }
+.hw-button:where(:disabled, [aria-disabled='true']) {
+  color: var(--_hw-on-off, var(--hw-color-on-disabled));
+  cursor: not-allowed;
+}
 .hw-button:is(:disabled, [aria-disabled='true']) {
   background: var(--hw-button-disabled-bg);
   border-color: var(--hw-button-disabled-border);
@@ -209,7 +252,7 @@
 /* A pending action keeps the colours of its variant, so it does not read as switched off, and shows a ring.
    The ring takes the place and the size of the first icon, so neither the width nor the text moves. Without an
    icon it follows the text. A button that holds its own .hw-spinner shows that one alone. */
-.hw-button[aria-busy='true'] { --_hw-busy-ring: currentColor; }
+.hw-button[aria-busy='true'] { --_hw-busy-ring: currentColor; cursor: progress; }
 .hw-button[aria-busy='true']:is(:disabled, [aria-disabled='true']) {
   background: var(--hw-button-bg);
   border-color: var(--hw-button-border);
@@ -238,54 +281,63 @@
 .hw-button[aria-busy='true']:not(:has(.hw-spinner, > :is(svg, img, .hw-icon))) > span > svg:not(:is(svg, img, .hw-icon) ~ *) > * { display: none; }
 /* An icon-only button whose icon is a character has no room for both. */
 .hw-button:is(.hw-icon-button, [data-icon-only])[aria-busy='true']:not(:has(.hw-spinner, > :is(svg, img, .hw-icon), > span > :is(svg, img, .hw-icon))) { font-size: 0; }
+/* Without :has(), as in Firefox 120, the ring follows the text also beside an icon, and in an icon button it stands alone.
+   A mark is moved beside its icon there (foundations.css), which an icon button does not need. */
+@supports not selector(:has(*)) {
+  .hw-button[aria-busy='true']::after {
+    content: '';
+    flex: none;
+    inline-size: var(--hw-icon-size, var(--hw-icon-context-size));
+    block-size: var(--hw-icon-size, var(--hw-icon-context-size));
+    border: 2px solid var(--_hw-busy-ring);
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    forced-color-adjust: none;
+    animation: var(--hw-animation-busy);
+  }
+  .hw-button[aria-busy='true'] > .hw-spinner,
+  .hw-button:is(.hw-icon-button, [data-icon-only])[aria-busy='true'] > :not(.hw-sr-only, .hw-tooltip) { display: none; }
+  .hw-button:is(.hw-icon-button, [data-icon-only])[aria-busy='true'] { font-size: 0; }
+  .hw-button.hw-icon-button > span > .hw-indicator-mark.hw-indicator-mark { position: absolute; margin: 0; transform: translate(calc(var(--_hw-inline-sign, 1) * 25%), -25%); }
+}
+
+/* The bubble with the name of an icon button: a tooltip as wide as its words, in the middle of one side of the button. The
+   script opens it, in the top layer where the browser has one: --hw-panel-x and --hw-panel-y are its place in the window.
+   Without the script the pointer and the keyboard focus open it here, after the same time. */
+.hw-button > .hw-tooltip.hw-icon-button-tooltip {
+  --hw-profile-tooltip-min: 0px;
+  inset-block: auto calc(100% + var(--hw-space-2));
+  inset-inline: 50% auto;
+  translate: calc(-50% * var(--_hw-inline-sign, 1) + var(--hw-panel-shift, 0px)) 0;
+  margin: 0;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+.hw-button > .hw-tooltip.hw-icon-button-tooltip:is([data-side='bottom'], [data-placement='bottom']:not([data-side])) { inset-block: calc(100% + var(--hw-space-2)) auto; }
+.hw-button > .hw-tooltip.hw-icon-button-tooltip:is([data-side='start'], [data-placement='start']:not([data-side])) { inset-block: 50% auto; inset-inline: auto calc(100% + var(--hw-space-2)); translate: 0 calc(-50% + var(--hw-panel-shift, 0px)); }
+.hw-button > .hw-tooltip.hw-icon-button-tooltip:is([data-side='end'], [data-placement='end']:not([data-side])) { inset-block: 50% auto; inset-inline: calc(100% + var(--hw-space-2)) auto; translate: 0 calc(-50% + var(--hw-panel-shift, 0px)); }
+.hw-button > .hw-tooltip.hw-icon-button-tooltip[popover] { position: fixed; inset: auto; left: var(--hw-panel-x); top: var(--hw-panel-y); translate: none; }
+.hw-button > .hw-tooltip.hw-icon-button-tooltip[data-hw-anchor-hidden] { visibility: hidden; }
+@media (hover: hover) {
+  .hw-button:hover:not([aria-expanded='true']) > .hw-tooltip.hw-icon-button-tooltip:not([data-hw-bound]) { display: block !important; animation: hw-tooltip-wait 0.3s step-end; }
+}
+.hw-button:focus-visible:not([aria-expanded='true']) > .hw-tooltip.hw-icon-button-tooltip:not([data-hw-bound]) { display: block !important; animation: hw-tooltip-wait 0.3s step-end; }
+@keyframes hw-tooltip-wait { from { visibility: hidden; } }
+/* A long press on it shows the name, not the menu of the picture in it. A link keeps its own menu. */
+button.hw-icon-button { -webkit-touch-callout: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hw-button { transition: none; }
+}
 @media (forced-colors: active) {
-  /* Retain a visible keyboard indicator even while the key is held down. */
   .hw-button { border: 1px solid ButtonText; }
+  /* Retain a visible keyboard indicator even while the key is held down. */
   .hw-button:focus-visible:not(:disabled, [aria-disabled='true']) { outline: 2px solid Highlight; outline-offset: 2px; }
   .hw-button:is(:disabled, [aria-disabled='true']) { border-color: GrayText; color: GrayText; }
   .hw-button[aria-disabled='true']:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
   .hw-button[aria-busy='true'] { --_hw-busy-ring: ButtonText; }
   .hw-button[aria-busy='true']:is(:disabled, [aria-disabled='true']) { border-color: ButtonText; color: ButtonText; }
-}
-/* NIC global.css 1388–1531; source sizes and adaptations: docs/nic-icons.md. */
-:where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
-  --hw-profile-icon-glyph: 1.25rem;
-  --hw-profile-icon-glyph-sm: 1rem;
-}
-:where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
-  --hw-profile-icon-glyph: initial;
-  --hw-profile-icon-glyph-sm: initial;
-}
-.hw-button:is(.hw-icon-button, [data-icon-only]) {
-  --hw-icon-context-size: var(--hw-profile-icon-glyph, 1.5rem);
-  inline-size: var(--hw-button-control-height); min-inline-size: var(--hw-button-control-height);
-  block-size: var(--hw-button-control-height); min-block-size: var(--hw-button-control-height);
-  flex: none; padding: 0; gap: 0;
-}
-.hw-button:is(.hw-icon-button, [data-icon-only])[data-size='sm'] { --hw-icon-context-size: var(--hw-profile-icon-glyph-sm, min(1.5rem, calc(var(--hw-button-control-height) - 2px))); }
-.hw-button:is(.hw-icon-button, [data-icon-only])[data-shape='circle'] { border-radius: var(--hw-radius-full); }
-.hw-button:is(.hw-icon-button, [data-icon-only]) > span { display:inline-flex; align-items:center; justify-content:center; line-height:1; }
-/* Size both direct artwork and framework-projected artwork. Explicit CSS and
-   the existing --hw-icon-size override remain available. No SVG paths change. */
-.hw-button:is(.hw-icon-button, [data-icon-only]) > :is(svg,img),
-.hw-button:is(.hw-icon-button, [data-icon-only]) > span > :is(svg,img) {
-  inline-size:var(--hw-icon-size,var(--hw-icon-context-size));
-  block-size:var(--hw-icon-size,var(--hw-icon-context-size)); flex:none; object-fit:contain;
-}
-/* Pressed has an edge and a deeper tint under the pointer, so it does not look like a button that is only pointed at. */
-.hw-button:is(.hw-icon-button,[data-icon-only])[aria-pressed='true'] {
-  --hw-button-bg:var(--hw-color-primary-subtle); --hw-button-fg:var(--hw-color-primary-text); --hw-button-border:var(--hw-color-primary);
-  --hw-button-hover:var(--hw-color-primary-subtle-hover); --hw-button-active:var(--hw-color-primary-subtle-hover);
-  --hw-button-disabled-bg:var(--hw-color-disabled); --hw-button-disabled-border:var(--hw-color-border);
-  color:var(--hw-button-fg);
-}
-.hw-button:is(.hw-icon-button,[data-icon-only])[aria-pressed='true']:is(:hover,:active):not(:disabled,[aria-disabled='true']) { --hw-button-fg:var(--_hw-primary-text-deep); }
-.hw-button:is(.hw-icon-button, [data-icon-only]):is(:disabled,[aria-disabled='true']):not([aria-busy='true']) {
-  color:var(--hw-color-on-disabled); box-shadow:none;
-}
-@media (forced-colors:active) {
-  .hw-button:is(.hw-icon-button,[data-icon-only]):is(:disabled,[aria-disabled='true']) { color:GrayText; }
-  /* Pressed takes the system selection colours, as selected segments do. */
-  .hw-button:is(.hw-icon-button,[data-icon-only])[aria-pressed='true']:not(:disabled,[aria-disabled='true']) { forced-color-adjust:none; background:Highlight; color:HighlightText; border-color:Highlight; outline-color:CanvasText; }
-  .hw-button:is(.hw-icon-button,[data-icon-only])[aria-pressed='true']:not(:disabled,[aria-disabled='true']) .hw-icon { background-color:HighlightText; }
+  /* Pressed takes the system selection colours, as selected segments do, also while it is saved. */
+  .hw-button:is(.hw-icon-button, [data-icon-only], [data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], [data-variant='soft'])[aria-pressed='true']:not(:disabled, [aria-disabled='true']:not([aria-busy='true'])) { --_hw-busy-ring: HighlightText; forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; outline-color: CanvasText; }
+  .hw-button:is(.hw-icon-button, [data-icon-only], [data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], [data-variant='soft'])[aria-pressed='true']:not(:disabled, [aria-disabled='true']:not([aria-busy='true'])) .hw-icon { background-color: HighlightText; }
+  .hw-button > .hw-tooltip.hw-icon-button-tooltip { border: 1px solid CanvasText; }
 }

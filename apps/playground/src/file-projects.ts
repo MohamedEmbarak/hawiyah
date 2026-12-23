@@ -258,13 +258,13 @@ function reset() {
   }
 
   const html = `import { Component } from '@angular/core';
-import { HwButtonDirective, HwFileUploadListComponent, Hw${component}Component } from '@hawiyah/angular';
+import { HwButtonComponent, HwFileUploadListComponent, Hw${component}Component } from '@hawiyah/angular';
 import type { HwFileUploadItem } from '@hawiyah/angular';
 
 ${formDataHelper}
 
 @Component({
-  selector: 'app-root', standalone: true, imports: [HwButtonDirective, HwFileUploadListComponent, Hw${component}Component],
+  selector: 'app-root', standalone: true, imports: [HwButtonComponent, HwFileUploadListComponent, Hw${component}Component],
   template: \`<form ${formAttrs} (submit)="inspect($event)" (reset)="reset()">
     <${selector} label="${label}" hint="${help}" ${inputAttrs} [disabled]="disabled" [value]="files" (valueChange)="files = $event"${drop ? ` dropLabel="${label}" [getSelectedMessage]="selectionMessage" [getRejectedMessage]="rejectionMessage"` : ''} />
     <label><input class="hw-checkbox" type="checkbox" [checked]="disabled" (change)="disabled = $any($event.target).checked"> ${disabled}</label>

@@ -41,8 +41,8 @@ export function isDecorated(): boolean {
 }
 /** Runs `attach` for the element in `element` after mount, and again after a render that replaced it, as the first step
  * button of a NumberField does. `attach` returns the function that ends it. */
-function followElement(element: Ref<Element | undefined>, attach: (current: Element) => () => void) {
-  let current: Element | undefined, detach: (() => void) | undefined;
+export function followElement<T extends Element>(element: Ref<T | undefined>, attach: (current: T) => () => void) {
+  let current: T | undefined, detach: (() => void) | undefined;
   const sync = () => {
     if (element.value === current) return;
     detach?.(); current = element.value; detach = current && attach(current);

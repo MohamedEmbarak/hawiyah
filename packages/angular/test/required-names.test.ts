@@ -81,7 +81,6 @@ const roots: [tag: string, attributes: string, named: string, content?: string, 
   ['hw-progress', `[value]="40"`, 'progress.hw-progress', '', 'feedback-status-7'],
   ['hw-meter', `[value]="10"`, 'meter.hw-meter', '', 'feedback-status-8'],
   ['hw-timeline', `[items]="[{id: 'sent', title: 'Sent'}]"`, 'ol.hw-timeline', '', 'content-display-16'],
-  ['hw-icon-button', '', 'button.hw-icon-button', '<span class="hw-icon" data-icon="search-01"></span>', 'content-display-1'],
 ];
 for (const [tag, attributes, named, content = '', finding] of roots) {
   it(`[NAME-01][NAME-02][NAME-03][ATTR-03]${finding ? `[${finding}]` : '[E08][R22]'} ${tag}: label, aria-label or aria-labelledby names ${named}; the host keeps none of the attributes`, () => {

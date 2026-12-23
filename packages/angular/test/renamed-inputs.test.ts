@@ -42,7 +42,7 @@ it('[SHAPE-03][RENAME-02] the renamed and removed inputs, outputs and item field
     { code: 8002, message: `Can't bind to 'height' since it isn't a known property of 'hw-skeleton'` },
     { code: 8002, message: `Can't bind to 'removable' since it isn't a known property of 'hw-chip'` },
     { code: 8002, message: `Can't bind to 'avatars' since it isn't a known property of 'hw-avatar-group'` },
-    { code: 8002, message: `Can't bind to 'describedBy' since it isn't a known property of 'hw-icon-button'` },
+    { code: 8002, message: `Can't bind to 'describedBy' since it isn't a known property of 'button'` },
     { code: 8002, message: `Can't bind to 'visible' since it isn't a known property of 'hw-cookie-consent'` },
     // hw-link is removed: the link is a[hwLink].
     { code: 8001, message: `'hw-link' is not a known element:\n1` },

@@ -2,8 +2,10 @@ export function isDisabled(element: Element): boolean {
   return element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true' || element.hasAttribute('disabled');
 }
 
+/** Moves the focus back to `element`, for example to the button that opened what has just closed. A button that is unavailable
+ * or loading but keeps its place in the tab order (aria-disabled) gets it too. Returns whether it has the focus. */
 export function restoreFocus(element: HTMLElement | null | undefined): boolean {
-  if (!element?.isConnected || isDisabled(element) || element.closest('[hidden], [inert]')) return false;
+  if (!element?.isConnected || (isDisabled(element) && (element.matches(':disabled') || element.tabIndex < 0)) || element.closest('[hidden], [inert]')) return false;
   element.focus({ preventScroll: true });
   return element.ownerDocument.activeElement === element;
 }

@@ -19,7 +19,7 @@ export function renderHome(locale: Locale, selected: string, sample: (id: Compon
     vanilla: "import '@hawiyah/styles/styles.css';\nimport { enhance } from '@hawiyah/vanilla';\n\n// Enhance only application-owned HTML with data-hw hooks.\nconst dispose = enhance(document);\n// Call dispose() before removing the enhanced tree.",
     react: "import '@hawiyah/styles/styles.css';\nimport { Button } from '@hawiyah/react';\n\nexport function Example() {\n  return <Button>Continue</Button>;\n}",
     vue: "<script setup>\nimport '@hawiyah/styles/styles.css';\nimport { Button } from '@hawiyah/vue';\n</script>\n\n<template><Button>Continue</Button></template>",
-    angular: "// src/styles.css: @import '@hawiyah/styles/styles.css';\nimport { Component } from '@angular/core';\nimport { HwButtonDirective } from '@hawiyah/angular';\n\n@Component({\n  selector: 'app-example', standalone: true,\n  imports: [HwButtonDirective],\n  template: '<button hwButton>Continue</button>'\n})\nexport class ExampleComponent {}",
+    angular: "// src/styles.css: @import '@hawiyah/styles/styles.css';\nimport { Component } from '@angular/core';\nimport { HwButtonComponent } from '@hawiyah/angular';\n\n@Component({\n  selector: 'app-example', standalone: true,\n  imports: [HwButtonComponent],\n  template: '<button hwButton>Continue</button>'\n})\nexport class ExampleComponent {}",
   };
   const featured: [ComponentId, string, string, string][] = [
     ['date-picker', 'Gregorian and Umm al-Qura dates.', 'التاريخان الميلادي والهجري (أم القرى).', '01'],

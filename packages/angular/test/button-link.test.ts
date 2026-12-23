@@ -1,5 +1,7 @@
 import './fixtures/texts';
+import { ChangeDetectionStrategy, Component, Directive } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { HwButtonComponent, HwIconButtonComponent } from '@hawiyah/angular';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { attributesOf, page } from './fixtures/page';
@@ -20,13 +22,57 @@ describe('button[hwButton]', () => {
     button('submit').click(); expect(state.submitted).toBe(1);
   });
 
-  it('[BUTTON-02] loading: disabled and aria-busy=true, no click and no submit; clearing loading removes both', () => {
-    const { root, state, update } = page(`<form (submit)="submitted = submitted + 1; $event.preventDefault()"><button hwButton type="submit" [loading]="loading" (click)="clicked = clicked + 1">Send</button></form>`, { loading: true, submitted: 0, clicked: 0 });
+  it('[BUTTON-02] loading: aria-disabled and aria-busy=true in place of disabled, no click and no submit; clearing loading removes both', () => {
+    const { root, state, update } = page(`<form (submit)="submitted = submitted + 1; $event.preventDefault()"><button hwButton type="submit" [loading]="loading" loadingMessage="Sending" (click)="clicked = clicked + 1">Send</button></form>`, { loading: true, submitted: 0, clicked: 0 });
     const button = root.querySelector<HTMLButtonElement>('button')!;
-    expect(button.disabled).toBe(true); expect(button.getAttribute('aria-busy')).toBe('true'); expect(button.textContent).toBe('Send');
+    expect(button.disabled).toBe(false); expect(button.getAttribute('aria-disabled')).toBe('true'); expect(button.getAttribute('aria-busy')).toBe('true'); expect(button.textContent).toBe('Send');
     button.click(); expect(state.clicked).toBe(0); expect(state.submitted).toBe(0);
-    update({ loading: false }); expect(button.hasAttribute('disabled')).toBe(false); expect(button.hasAttribute('aria-busy')).toBe(false);
+    update({ loading: false }); expect(button.hasAttribute('aria-disabled')).toBe(false); expect(button.hasAttribute('aria-busy')).toBe(false);
     button.click(); expect(state.clicked).toBe(1); expect(state.submitted).toBe(1);
+  });
+});
+
+describe('button[hwIconButton]', () => {
+  // RouterLink of @angular/router writes the address as a host binding and navigates in a host listener.
+  const heard: string[] = [];
+  const RouterLinkStandIn = Directive({ selector: '[routerLink]', standalone: true, inputs: ['routerLink'], host: { '[attr.href]': 'routerLink', '(click)': 'go()' } })(class { routerLink = ''; go() { heard.push(this.routerLink); } });
+
+  it('[ICON-BUTTON-05][NAME-01][NAME-02][NAME-03] an aria-label or aria-labelledby on the button wins over label, and a bound one follows', () => {
+    const { root, update } = page(`<h2 id="heading">Heading</h2><button hwIconButton icon="search-01" label="By label"></button><button hwIconButton icon="search-01" aria-label="Static name" label="Unused"></button>
+      <button hwIconButton icon="search-01" aria-labelledby="heading"></button><button hwIconButton icon="search-01" [attr.aria-label]="name"></button>`, { name: 'Bound name' });
+    const buttons = [...root.querySelectorAll('button')], names = () => buttons.map(button => button.getAttribute('aria-label')), bubbles = () => buttons.map(button => button.querySelector('.hw-tooltip')?.textContent ?? null);
+    expect(names()).toEqual(['By label', 'Static name', null, 'Bound name']); expect(buttons[2]!.getAttribute('aria-labelledby')).toBe('heading');
+    update({ name: 'Other name' }); expect(names()[3]).toBe('Other name'); expect(bubbles()).toEqual(['By label', 'Unused', null, 'Other name']);
+  });
+
+  it('[ICON-BUTTON-06] stands with hwMenuTrigger and hwPopoverTrigger on one element: a press opens, and disabled or loading stops it', () => {
+    const { root, update } = page(`<hw-menu label="Actions" [items]="items"><button hwMenuTrigger hwIconButton icon="menu-01" label="Actions" loadingMessage="Loading" [disabled]="disabled" [loading]="loading"></button></hw-menu>
+      <hw-popover label="Filters"><button hwIconButton hwPopoverTrigger icon="search-01" label="Filters" variant="outline"></button></hw-popover>`, { items: [{ value: 'open', label: 'Open' }], disabled: false, loading: false });
+    for (const button of root.querySelectorAll<HTMLButtonElement>('.hw-icon-button')) {
+      expect(button.getAttribute('aria-expanded')).toBe('false'); button.click(); update(); expect(button.getAttribute('aria-expanded')).toBe('true'); button.click(); update(); expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(button.getAttribute('aria-label')).toBe(button.closest('hw-menu') ? 'Actions' : 'Filters');
+    }
+    const trigger = root.querySelector<HTMLButtonElement>('hw-menu .hw-icon-button')!;
+    update({ loading: true }); expect(trigger.disabled).toBe(false); trigger.click(); trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })); update(); expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    update({ loading: false, disabled: true }); expect(trigger.disabled).toBe(true); update({ disabled: false }); trigger.click(); update(); expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('[ICON-BUTTON-07] stands with a router link on one element: an unavailable one has no address and does not navigate', () => {
+    class Host { to = '/home'; disabled = false; }
+    Component({ standalone: true, changeDetection: ChangeDetectionStrategy.Default, imports: [HwIconButtonComponent, HwButtonComponent, RouterLinkStandIn], template: `<a hwIconButton icon="home-01" label="Home" [routerLink]="to" [disabled]="disabled"></a><a hwButton [routerLink]="to" [disabled]="disabled">Home</a>` })(Host);
+    const fixture = TestBed.createComponent(Host); document.body.append(fixture.nativeElement); fixture.detectChanges();
+    const update = (changes: Partial<Host>) => { Object.assign(fixture.componentInstance, changes); fixture.changeDetectorRef.markForCheck(); fixture.detectChanges(); };
+    const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('a')], addresses = () => links.map(link => link.getAttribute('href')), press = () => links.map(link => click(link).defaultPrevented);
+    expect(addresses()).toEqual(['/home', '/home']); expect(press()).toEqual([false, false]); expect(heard.splice(0)).toEqual(['/home', '/home']);
+    update({ disabled: true }); expect(addresses()).toEqual([null, null]); expect(press()).toEqual([true, true]); expect(heard.splice(0)).toEqual([]);
+    update({ to: '/start' }); expect(addresses()).toEqual([null, null]); update({ disabled: false }); expect(addresses()).toEqual(['/start', '/start']); expect(press()).toEqual([false, false]); expect(heard.splice(0)).toEqual(['/start', '/start']);
+  });
+
+  it('[ICON-BUTTON-08] a template reference is the component: its element takes the focus back from a dialog', () => {
+    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value() { this.open = true; } });
+    const { root, update } = page(`<button #trigger hwIconButton icon="search-01" label="Search" (click)="dialog.show(trigger.element)"></button><hw-dialog #dialog title="Search" closeLabel="Close"><p>Body</p></hw-dialog>`);
+    const button = root.querySelector<HTMLButtonElement>('button.hw-icon-button')!; button.click(); update(); const dialog = root.querySelector('dialog')!; expect(dialog.open).toBe(true);
+    dialog.open = false; dialog.dispatchEvent(new Event('close')); update(); expect(document.activeElement).toBe(button);
   });
 });
 

@@ -1,15 +1,59 @@
-import { booleanAttribute, Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { HwNamedRoot } from './root-name';
+import { booleanAttribute, Component, ElementRef, inject, Input, signal, ViewChild } from '@angular/core';
+import type { OnDestroy } from '@angular/core';
+import type { IconName } from '@hawiyah/core';
+import { bindTooltipBubble, hasText } from '@hawiyah/core/internal';
+import { HwButtonRoot } from './button-root';
+import type { HwButtonVariant } from './button-root';
+import { hostHasName, injectHostAttribute } from './host-attributes';
+import { HwIconComponent } from './icon';
+import { injectId } from './ids';
+import { injectIsBrowser } from './platform';
 import { HwTexts } from './text';
+import { HwTooltipTriggerDirective } from './tooltip';
 
-/** The button is named by an aria-label or aria-labelledby written on the host, else by `label`; the host keeps none of them. */
-@Component({selector: 'hw-icon-button', standalone: true, template: `<button #button class="hw-button hw-icon-button" [type]="type" [disabled]="disabled || loading" [attr.form]="form" [attr.name]="name || null" [value]="value" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.aria-pressed]="pressed" [attr.aria-busy]="loading || null" [attr.aria-controls]="controls || null" [attr.aria-expanded]="expanded" [attr.aria-haspopup]="hasPopup || null" [attr.data-variant]="variant" [attr.data-size]="size" [attr.data-shape]="shape" (click)="activated.emit($event)"><span aria-hidden="true"><ng-content /></span></button>`})
-export class HwIconButtonComponent extends HwNamedRoot {
-  protected readonly texts = new HwTexts('hw-icon-button'); @Input() type: 'button' | 'submit' | 'reset' = 'button';
-  @Input({transform: booleanAttribute}) disabled = false; @Input({transform: booleanAttribute}) loading = false;
-  @Input() pressed: boolean | null = null; @Input() variant = 'ghost'; @Input() size = 'md'; @Input() shape: 'square' | 'circle' = 'square';
-  @Input() form?: string | null; @Input() name = ''; @Input() value = ''; @Input() controls = '';
-  @Input({transform: (value: unknown) => value == null ? null : booleanAttribute(value)}) expanded: boolean | null = null; @Input() hasPopup: 'true' | 'false' | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog' | null = null;
-  @Output() readonly activated = new EventEmitter<MouseEvent>(); @ViewChild('button') private button?: ElementRef<HTMLButtonElement>;
-  focus() { this.button?.nativeElement.focus(); }
+/** A button that is an icon alone. The host is the application's own button or anchor, so what a native one does, and every
+ * directive for one, is there: a form, hwMenuTrigger, hwPopoverTrigger, a router. An aria-label or aria-labelledby that the
+ * application writes on it names it, else `label`. */
+@Component({selector: 'button[hwIconButton],a[hwIconButton]', standalone: true, imports: [HwIconComponent], providers: [{provide: HwButtonRoot, useExisting: HwIconButtonComponent}], host: {class: 'hw-icon-button', '[attr.data-shape]': 'shape'}, template: `<span aria-hidden="true">@if (icon) {<hw-icon [name]="icon" />} @else {<ng-content />}@if (badge || words) {<span class="hw-indicator-mark" aria-hidden="true" [attr.data-dot]="badge ? null : ''">{{ badge }}</span>}</span>@if (words) {<span [id]="id + '-badge'" hidden>{{ words }}</span>}@if (tooltip && !ownTooltip && shownName()) {<span #bubble class="hw-tooltip hw-icon-button-tooltip" aria-hidden="true" [attr.data-placement]="tooltipPlacement" hidden>{{ shownName() }}</span>}@if (external && !native) {<span [id]="id + '-external'" hidden>{{ texts.need('externalLabel', externalLabel, 'external is set') }}</span>}`})
+export class HwIconButtonComponent extends HwButtonRoot implements OnDestroy {
+  @Input() override variant: HwButtonVariant = 'ghost';
+  /** The name of the button. Required unless the host carries aria-label or aria-labelledby. */
+  @Input() label = '';
+  /** A packaged icon. An own drawing is the content instead. */
+  @Input() icon?: IconName;
+  @Input() shape?: 'square' | 'circle';
+  /** Shows the name in a bubble while the pointer rests on the button or it has the keyboard focus; `false` where the same
+   * words stand beside the button. With hwTooltipTrigger on the button only that tooltip shows. */
+  @Input({transform: booleanAttribute}) tooltip = true;
+  /** The side of the button on which the bubble is tried first: "top" unless it is given. */
+  @Input() tooltipPlacement?: 'top' | 'bottom' | 'start' | 'end';
+  /** A short text on the corner of the icon, such as "3" or "99+". */
+  @Input() badge = '';
+  /** The words of the mark, such as "3 unread notifications", which describe the button. Required with `badge`; alone they
+   * draw a dot. */
+  @Input() badgeLabel = '';
+  protected readonly texts = new HwTexts('hwIconButton');
+  protected readonly ownTooltip = Boolean(inject(HwTooltipTriggerDirective, {self: true, optional: true}));
+  private readonly inBrowser = injectIsBrowser();
+  private readonly generatedId = injectId('hw-button');
+  private readonly name = injectHostAttribute('aria-label');
+  /** The words of the bubble. A signal, because an aria-label that the application binds on the button changes no input. */
+  protected readonly shownName = signal('');
+  private readonly description = injectHostAttribute('aria-describedby');
+  private bound?: { bubble: HTMLElement; destroy(): void };
+  @ViewChild('bubble') protected set bubble(reference: ElementRef<HTMLElement> | undefined) {
+    const bubble = reference?.nativeElement;
+    if (!this.inBrowser || bubble === this.bound?.bubble) return;
+    this.bound?.destroy(); this.bound = bubble && { bubble, ...bindTooltipBubble(bubble, () => this.tooltipPlacement) };
+  }
+  protected get id(): string { return this.element.id || this.generatedId; }
+  protected get words(): string | null { return hasText(this.badge) ? this.texts.need('badgeLabel', this.badgeLabel, 'badge is given') : this.texts.own('badgeLabel', this.badgeLabel); }
+  override ngDoCheck(): void {
+    super.ngDoCheck();
+    this.name.fallback(this.label || null);
+    if (!this.label && !hostHasName(this.element)) this.texts.need('label', this.label);
+    this.shownName.set(this.label || (this.element.getAttribute('aria-label') ?? ''));
+    this.description.add([this.words && `${this.id}-badge`, this.external && !this.native && `${this.id}-external`]);
+  }
+  ngOnDestroy(): void { this.bound?.destroy(); }
 }

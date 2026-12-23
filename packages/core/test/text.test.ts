@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as core from '../src/index.js';
 import * as internal from '../src/internal.js';
 import { getCalendarMonth } from '../src/calendar.js';
-import { formatTextTemplate, hasText, requireText, resetTextWarnings } from '../src/text.js';
+import { formatTextTemplate, hasText, requireText, resetTextWarnings, warnIgnored } from '../src/text.js';
 
 const flags = globalThis as { __HAWIYAH_DEV__?: boolean };
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); delete flags.__HAWIYAH_DEV__; resetTextWarnings(); });
@@ -23,6 +23,13 @@ describe('required text', () => {
     expect(warn.mock.calls[0]![0]).toBe('Hawiyah: Dialog requires "closeLabel". Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.');
     expect(requireText('Pagination', 'jumpLabel', null, 'the page jump is shown')).toBe(false);
     expect(warn.mock.calls[2]![0]).toContain('requires "jumpLabel" when the page jump is shown.');
+  });
+
+  it('[TEXT-IGNORED] says once in development that a component does nothing with an input in this case', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    warnIgnored('Button', 'loading', 'on a link'); warnIgnored('Button', 'loading', 'on a link'); warnIgnored('Button', 'pressed', 'on a link');
+    expect(warn.mock.calls).toEqual([['Hawiyah: Button ignores "loading" on a link.'], ['Hawiyah: Button ignores "pressed" on a link.']]);
+    vi.stubEnv('NODE_ENV', 'production'); warnIgnored('IconButton', 'loading', 'on a link'); expect(warn).toHaveBeenCalledTimes(2);
   });
 
   it('is silent when the text is present', () => {

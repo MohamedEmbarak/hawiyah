@@ -44,6 +44,11 @@ export function warnInDevelopment(key: string, message: string): void {
   (globalThis as { console?: Console }).console?.warn(message);
 }
 
+/** Warns once in development that `component` does nothing with `input` in this case, such as `loading` "on a link". */
+export function warnIgnored(component: string, input: string, when: string): void {
+  warnInDevelopment(`${component}\u0000${input}\u0000ignored`, `Hawiyah: ${component} ignores "${input}" ${when}.`);
+}
+
 /** Forgets which warnings were already reported. Intended for tests. */
 export function resetTextWarnings(): void {
   reported.clear();

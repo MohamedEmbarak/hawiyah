@@ -377,8 +377,9 @@ leaves it as written. Hide it only where the option texts make the purpose
 visible, as in a toolbar.
 Use `.hw-button-group` with `data-variant="attached"` and optional
 `data-orientation="vertical"` for independent joined actions; it needs no controller.
-Without `data-orientation` a joined group with text stands as one column below 36rem;
-`data-orientation="horizontal"` keeps the row.
+Without `data-orientation` a joined group with text stands as one column below 40rem;
+`data-orientation="horizontal"` keeps the row. `data-narrow-layout="stack"` puts the buttons
+of a group that is not joined below each other there, each over the whole width.
 
 
 Popover uses normal Tab and closes on outside press, on Escape with focus inside
@@ -566,9 +567,22 @@ None of these static/native recipes needs enhancement or fabricated backend work
 
 
 IconButton is a native `<button class="hw-button hw-icon-button">` with an
-accessible name; no enhancer is needed. Set `data-variant` explicitly,
-`data-size="sm|md|lg"`, and optional `data-shape="circle"`. Loading uses native
-`disabled` plus `aria-busy="true"`; application-owned toggles update `aria-pressed`.
+accessible name. Set `data-variant` explicitly,
+`data-size="sm|md|lg"`, and optional `data-shape="circle"`. A bubble with the same words as
+the name shows while the pointer rests on the button or it has the keyboard focus. It is the
+last child and needs no script; `data-hw="button"` on the button places it so that it always
+fits on the page, closes it on Escape and opens it on a long press. The words of a mark have
+`hidden`: they describe the button and are no text of it, which its name would have to hold:
+
+```html
+<button class="hw-button hw-icon-button" data-hw="button" type="button" data-variant="ghost" aria-label="Notifications" aria-describedby="news">
+  <span aria-hidden="true"><span class="hw-icon" data-icon="message-01"></span><span class="hw-indicator-mark" aria-hidden="true">3</span></span>
+  <span id="news" hidden>3 unread notifications</span>
+  <span class="hw-tooltip hw-icon-button-tooltip" aria-hidden="true" data-placement="bottom" hidden>Notifications</span>
+</button>
+```
+
+Loading and a pressed state belong to the controller (see [Button](README.md#button)).
 Standard form attributes and ARIA relationships belong on the button itself.
 The existing `data-icon-only` marker remains supported. Decorative background
 circles use `.hw-icon-background` around `.hw-icon`; they are not buttons.

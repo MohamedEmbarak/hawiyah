@@ -56,11 +56,11 @@ A template ref of a component has the members in this table, and
 
 | Components | Members |
 | --- | --- |
-| `Button`, `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `NumberField`, `PasswordField`, `SearchField`, `Slider`, `PinInput`, `TagInput`, `FileUpload`, `FileDropzone`, `DatePicker`, `DateFields`, `IdentifierField` | `element`, the native element that holds the control, and `focus()` |
+| `Button`, `IconButton`, `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `NumberField`, `PasswordField`, `SearchField`, `Slider`, `PinInput`, `TagInput`, `FileUpload`, `FileDropzone`, `DatePicker`, `DateFields`, `IdentifierField` | `element`, the native element that holds the control, and `focus()` |
 | `Combobox` | `element`, `focus()`, `show()`, `close()` |
 | `Dialog`, `Drawer`, `NavigationDrawer` | `element`, the native `dialog`, `show(trigger?)` and `close()` |
 | `Popover`, `Menu` | `show()`, `close()` |
-| `Calendar`, `ConfirmationPanel`, `CopyButton`, `ErrorSummary`, `IconButton`, `ResultsView` | `focus()` |
+| `Calendar`, `ConfirmationPanel`, `CopyButton`, `ErrorSummary`, `ResultsView` | `focus()` |
 
 Text inputs, select, combobox and tabs use `v-model`; omitting it
 uses internal state initialized by `defaultValue`. Every other state is named:
@@ -317,7 +317,7 @@ Migration notes for feedback, content and service patterns (breaking, 0.3.0):
 
 | Export                  | Main contract                                                                                                                                                         |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`                | `variant`, `size`, `loading`; defaults to `type="button"`                                                                                                             |
+| `Button` | Native button, or with `href` a native link that looks the same: an address is a link, a change is a button. `type="button"` unless a type is given. `variant` (`primary`; [all of them](../../docs/nic-buttons.md); `outline-danger` and `ghost-danger` for a quiet destructive action), `size="sm\|md\|lg"`, `icon` and `icon-end` (packaged icons before and after the label), `full-width` (`true`, or `"narrow"` below 40rem only), `loading` with `loading-message`, `v-model:pressed` / `default-pressed`, `disabled`, `focusable-when-disabled`, `on-color`; with `href` also `external` and `external-label`. While `loading` the button keeps its focus and its label and shows a ring; a press, a click from script and Enter in a field do nothing. `loading-message` is what a screen reader hears once when it starts; it is required then. `focusable-when-disabled` keeps a disabled button in the tab order: name the text with the reason in `aria-describedby` |
 | `Field`                 | `label`, `hint`, `error`, `required`, `controlId`; provides association to a child field control; scoped default slot exposes IDs for native controls                 |
 | `TextField`, `Textarea` | String `v-model`, `defaultValue`, field decoration; `size` (`sm`, `md`, `lg`; default `md`) and `variant` (`outline`, `filled`; default `outline`), written as `data-size` and `data-variant` (the native `size` attribute is not offered); standard input/textarea attributes |
 | `Select`                | String `v-model`, `size` and `variant` as for `TextField`, `options: Option[]`; native option children also accepted; reset target `defaultValue`, else the first enabled option (the prompt with `placeholder`) |
@@ -492,9 +492,7 @@ listeners, so nothing else is needed on the element:
 ```vue
 <Menu label="Request actions" :items="actions" align="end" @action="run">
   <template #trigger="{ attrs, open }">
-    <button type="button" class="hw-button hw-icon-button" data-variant="ghost" aria-label="Actions" v-bind="attrs">
-      <span class="hw-icon" :data-icon="open ? 'cancel-01' : 'menu-01'" aria-hidden="true" />
-    </button>
+    <IconButton label="Actions" :icon="open ? 'cancel-01' : 'menu-01'" v-bind="attrs" />
   </template>
 </Menu>
 ```
@@ -525,8 +523,8 @@ caller-owned: update the supplied message array in response to the emitted ID.
 | `Link` | Native anchor attrs, `href`, `variant`, `disabled` (no `href`, `role=link`, `aria-disabled`, `tabindex=-1`, activation cancelled), `external` (`target="_blank"`; `noopener noreferrer` are added to an authored `rel`) |
 | `Icon` | `name: IconName` (the packaged names, or an own one), `size="sm\|md\|lg"` (14, 20, 24px; without it the size that the component around it gives, 24px on its own), `label`, `directional`. `span.hw-icon`, hidden from assistive technology; with `label` it is an image with that name. The arrows to the left, to the right and out of the page turn in a right-to-left page; `:directional="false"` keeps one that is meant physically. An own drawing is a CSS rule that sets `--hw-icon-image`; in development a warning names an icon without artwork |
 | `FeaturedIcon` | For an icon larger than 24px: `icon`, `size="sm\|md\|lg\|xl"` (32, 40, 48, 56px; `md`), `tone="neutral\|primary\|info\|success\|warning\|danger"` (`primary`), `iconStyle="light\|outline\|dark"` (`light`), `shape="circle\|square"` (`circle`). Decoration beside a text; an `aria-label` makes it an image |
-| `IconButton`       | Required accessible `label` (an `aria-label` or `aria-labelledby` attribute names it instead; without any of them the button is unnamed and a development warning reports it), `variant`, `size`, `disabled`, `loading`; default decorative icon slot                                                                                                                                                                                        |
-| `ButtonGroup` | `role=group` named by `label` (or `aria-label` / `aria-labelledby`, which win); default buttons slot; `variant="default\|attached"`, `orientation` |
+| `IconButton` | The props of `Button`, its states and its link form, plus the required accessible `label` (an `aria-label` or `aria-labelledby` attribute names it instead; without any of them the button is unnamed and a development warning reports it) and `icon`; an own drawing is the default slot instead. `shape="square\|circle"`. The name shows in a bubble while the pointer rests on the button or it has the keyboard focus: `tooltip` (true; `:tooltip="false"` where the same words stand beside it), `tooltip-placement="top\|bottom\|start\|end"` (top first). On a touch screen only a long press shows it, so a sign that is not known everywhere needs a visible text. In a `Tooltip` only that one shows. `badge` puts a short text such as `3` on the corner of the icon and requires `badge-label`, its words ("3 unread notifications"), which describe the button; `badge-label` alone draws a dot |
+| `ButtonGroup` | `role=group` named by `label` (or `aria-label` / `aria-labelledby`, which win); default buttons slot; `variant="default\|attached"`, `orientation`, `narrow-layout="stack"` (below 40rem the buttons stand below each other over the whole width), `size` for the buttons without a size of their own, `disabled` for all of them, `on-color`. A group in a group starts again. An attached row with text becomes a joined column below 40rem by itself |
 | `Chip` | `label` or default slot, `tone`, `variant="soft\|outline"`, `size="sm\|lg"`, `disabled`. `@remove` renders a plain remove button (no `hw-button` class) named by the then-required `remove-label`; the chip does not remove itself. When the application removes a chip whose button had focus, focus moves to the next chip's remove button, else the previous one; when the last chip goes, the application places focus |
 | `DescriptionList` | `items: {term,description}[]`, `variant: stacked\|horizontal\|compact` (stacked by default, no `data-variant`); `#item="{item, index}"` displays the description of each item in its place |
 | `Stat` | `label`, string/number `value` printed as given, `description`, `trend`; `#value` and `#trend` slots take rich content and win over the props (for example the riyal pattern of [docs/saudi-riyal.md](../../docs/saudi-riyal.md)); `tone="neutral\|success\|danger"`, `variant="plain"`, `trendTone="success\|danger"` (on the trend); no `locale`: format the number in the application (`formatNumber(value, { locale })` from `@hawiyah/core`) |

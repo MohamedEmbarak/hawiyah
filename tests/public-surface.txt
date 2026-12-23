@@ -88,6 +88,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
   .
     createAccordion
     createAppliedFilters
+    createButton
     createCalendar
     createCarousel
     createCheckboxGroup
@@ -361,7 +362,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwAvatarGroupComponent
     HwBadgeComponent
     HwBreadcrumbComponent
-    HwButtonDirective
+    HwButtonComponent
     HwButtonGroupComponent
     HwCalendarComponent
     HwCardComponent

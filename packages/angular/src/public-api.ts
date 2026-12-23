@@ -39,7 +39,8 @@ export type { HwFileUploadItem } from './file-upload-list';
 export { HwErrorSummaryComponent } from './error-summary';
 export type { HwErrorSummaryItem } from './error-summary';
 
-export { HwButtonDirective } from './button';
+export { HwButtonComponent } from './button';
+export type { HwButtonVariant } from './button-root';
 export { HwCardComponent } from './card';
 export { HwBadgeComponent } from './badge';
 export { HwIconComponent } from './icon';

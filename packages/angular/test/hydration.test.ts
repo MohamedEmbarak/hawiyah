@@ -170,11 +170,11 @@ describe('Angular hydration of server-rendered components', () => {
       expect(errors).toEqual([]); expect(before.filter(element => !element.isConnected)).toEqual([]);
       // What only a browser does after hydration is not part of the comparison: a dialog bound open is shown, and the
       // accordion motion exposes its state on the summary, takes collapsed content out of reach and coordinates an
-      // exclusive group itself, in place of the native name attribute.
+      // exclusive group itself, in place of the native name attribute. The bubble of an icon button is marked as shown by the script.
       const grouped = (html: string) => html.replace(/(<details[^>]*?) name="[^"]*"/g, '$1');
-      const settled = plain(host.innerHTML).replace(/(<dialog[^>]*?) open=""/g, '$1').replace(/ data-hw-expanded="[^"]*"| inert="" aria-hidden="true"|(?<=<summary class="hw-accordion-trigger") aria-expanded="[^"]*"/g, '');
+      const settled = plain(host.innerHTML).replace(/(<dialog[^>]*?) open=""/g, '$1').replace(/ data-hw-bound=""| data-hw-expanded="[^"]*"| inert="" aria-hidden="true"|(?<=<summary class="hw-accordion-trigger") aria-expanded="[^"]*"/g, '');
       expect(grouped(settled)).toBe(grouped(server)); expect([...host.querySelectorAll('[id]')].map(element => element.id)).toEqual(serverIds);
-      for (const wrapper of host.querySelectorAll('hw-calendar, hw-date-picker, hw-table, hw-data-table, hw-dialog, hw-drawer, hw-popover, hw-menu, hw-tabs, hw-secondary-nav, hw-tree-view, hw-content-navigation, hw-carousel, hw-accordion, hw-breadcrumb, hw-pagination, hw-stepper, hw-tooltip, hw-card, hw-icon-button, hw-progress, hw-meter, hw-timeline, hw-notification-list, hw-feedback')) for (const attribute of ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid']) expect(wrapper.hasAttribute(attribute), `${wrapper.localName} ${attribute}`).toBe(false);
+      for (const wrapper of host.querySelectorAll('hw-calendar, hw-date-picker, hw-table, hw-data-table, hw-dialog, hw-drawer, hw-popover, hw-menu, hw-tabs, hw-secondary-nav, hw-tree-view, hw-content-navigation, hw-carousel, hw-accordion, hw-breadcrumb, hw-pagination, hw-stepper, hw-tooltip, hw-card, hw-progress, hw-meter, hw-timeline, hw-notification-list, hw-feedback')) for (const attribute of ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-invalid']) expect(wrapper.hasAttribute(attribute), `${wrapper.localName} ${attribute}`).toBe(false);
     });
   }
 

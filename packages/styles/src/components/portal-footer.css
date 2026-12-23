@@ -122,7 +122,7 @@
 .hw-portal-footer-support-content { display: grid; gap: var(--hw-space-3); }
 .hw-portal-footer-support-content > p { margin: 0; font-size: 0.875rem; line-height: 1.5rem; }
 .hw-portal-footer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--hw-space-2); }
-.hw-portal-footer-actions .hw-button[data-variant='outline-white']:not(:disabled, [disabled], [aria-disabled='true']) { --hw-button-hover: color-mix(in srgb, currentColor 20%, transparent); --hw-button-active: color-mix(in srgb, currentColor 30%, transparent); --hw-button-focus-color: currentColor; color: inherit; border-color: currentColor; }
+.hw-portal-footer-actions .hw-button[data-variant='outline-white']:not(:disabled, [disabled], [aria-disabled='true']) { --hw-button-hover: var(--hw-on-color-hover, color-mix(in srgb, currentColor 20%, transparent)); --hw-button-active: var(--hw-on-color-pressed, color-mix(in srgb, currentColor 30%, transparent)); --hw-button-focus-color: currentColor; color: inherit; border-color: currentColor; }
 :is(.hw-portal-wordmark, .hw-portal-footer-wordmark) { display: inline-block; inline-size: 5.25rem; block-size: 2.625rem; background: currentColor; -webkit-mask: url('../assets/hawiyah-wordmark.svg') center / contain no-repeat; mask: url('../assets/hawiyah-wordmark.svg') center / contain no-repeat; }
 .hw-portal-footer .hw-portal-footer-bottom { margin-block-start: var(--hw-profile-footer-bottom-gap, var(--hw-space-6)); margin-inline: auto; max-inline-size: var(--hw-content-max); border-block-start-color: color-mix(in srgb, currentColor 30%, transparent); }
 .hw-portal-footer .hw-portal-footer-bottom :is(p, small) { color: inherit; }

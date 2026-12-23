@@ -142,21 +142,21 @@ describe('Angular button and link directives', () => {
   afterEach(() => document.body.replaceChildren());
 
   it('[BUTTON-03][actions-6] disabled written statically or bound disables the button; an authored aria-busy stays while loading is false', () => {
-    const { root, update } = page(`<button hwButton id="static" disabled>Static</button><button hwButton id="bound" [disabled]="disabled">Bound</button><button hwButton id="busy" aria-busy="true" [loading]="loading">Busy</button><button hwButton id="own" [attr.aria-busy]="busy" [loading]="loading">Own</button>`, { disabled: true, loading: false, busy: 'true' });
+    const { root, update } = page(`<button hwButton id="static" disabled>Static</button><button hwButton id="bound" [disabled]="disabled">Bound</button><button hwButton id="busy" aria-busy="true" loadingMessage="Saving" [loading]="loading">Busy</button><button hwButton id="own" [attr.aria-busy]="busy" loadingMessage="Saving" [loading]="loading">Own</button>`, { disabled: true, loading: false, busy: 'true' });
     const button = (id: string) => root.querySelector<HTMLButtonElement>(`#${id}`)!;
     expect(button('static').disabled).toBe(true); expect(button('bound').disabled).toBe(true); expect(button('static').hasAttribute('aria-busy')).toBe(false);
     update({ disabled: false }); expect(button('bound').hasAttribute('disabled')).toBe(false);
     for (const id of ['busy', 'own']) { expect(button(id).getAttribute('aria-busy'), id).toBe('true'); expect(button(id).disabled, id).toBe(false); }
-    update({ loading: true }); for (const id of ['busy', 'own']) { expect(button(id).getAttribute('aria-busy'), id).toBe('true'); expect(button(id).disabled, id).toBe(true); }
-    update({ loading: false, busy: 'false' }); expect(button('busy').getAttribute('aria-busy')).toBe('true'); expect(button('own').getAttribute('aria-busy')).toBe('false'); expect(button('busy').disabled).toBe(false);
+    update({ loading: true }); for (const id of ['busy', 'own']) { expect(button(id).getAttribute('aria-busy'), id).toBe('true'); expect(button(id).getAttribute('aria-disabled'), id).toBe('true'); expect(button(id).disabled, id).toBe(false); }
+    update({ loading: false, busy: 'false' }); expect(button('busy').getAttribute('aria-busy')).toBe('true'); expect(button('own').getAttribute('aria-busy')).toBe('false'); expect(button('busy').hasAttribute('aria-disabled')).toBe(false);
   });
 
-  it('[BUTTON-04] a[hwButton]: no type and no disabled attribute; loading writes aria-busy only', () => {
-    const { root, update } = page(`<a hwButton id="link" href="/next" variant="secondary" [loading]="loading" [disabled]="true">Next</a><a hwButton id="typed" href="/file.pdf" type="application/pdf">File</a>`, { loading: false });
-    const link = root.querySelector('#link')!;
-    expect(attributesOf(link)).toEqual({ class: 'hw-button', 'data-size': 'md', 'data-variant': 'secondary', href: '/next', hwbutton: '', id: 'link', variant: 'secondary' });
-    update({ loading: true }); expect(link.getAttribute('aria-busy')).toBe('true'); expect(link.hasAttribute('disabled')).toBe(false); expect(link.hasAttribute('type')).toBe(false);
-    update({ loading: false }); expect(link.hasAttribute('aria-busy')).toBe(false);
+  it('[BUTTON-04] a[hwButton]: no type and no disabled attribute; disabled takes the address, also one that the application binds later', () => {
+    const { root, update } = page(`<a hwButton id="link" [href]="href" variant="secondary" [disabled]="disabled">Next</a><a hwButton id="typed" href="/file.pdf" type="application/pdf">File</a>`, { href: '/next', disabled: false });
+    const link = root.querySelector('#link')!, enabled = { class: 'hw-button', 'data-size': 'md', 'data-variant': 'secondary', href: '/next', hwbutton: '', id: 'link', variant: 'secondary' };
+    expect(attributesOf(link)).toEqual(enabled);
+    const { href: _href, ...rest } = enabled; update({ disabled: true }); expect(attributesOf(link)).toEqual({ ...rest, 'aria-disabled': 'true', role: 'link', tabindex: '-1' });
+    update({ href: '/later' }); expect(link.hasAttribute('href')).toBe(false); update({ disabled: false }); expect(attributesOf(link)).toEqual({ ...enabled, href: '/later' });
     expect(root.querySelector('#typed')!.getAttribute('type')).toBe('application/pdf');
   });
 

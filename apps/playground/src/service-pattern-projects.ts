@@ -208,7 +208,7 @@ ${r.vueState || ''}
   <p>${output} <output data-service-status>{{ status }}</output></p>
 </main></template>
 `,"import { createApp } from 'vue';\nimport App from './App.vue';\nimport './style.css';\ncreateApp(App).mount('#app');\n",'<div id="app"></div>');
-  const imports = `Hw${name}Component${useButton?', HwButtonDirective':''}`;
+  const imports = `Hw${name}Component${useButton?', HwButtonComponent':''}`;
   return project('app.component.ts',`import { Component } from '@angular/core';
 import { ${imports} } from '@hawiyah/angular';
 @Component({

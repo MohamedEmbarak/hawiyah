@@ -2,7 +2,7 @@
 // is required and has only a link, so it is passed over when focus moves on. The second list asks first, in a dialog, and
 // the application removes the row in the same turn in which it closes the dialog, while focus is still inside it.
 import { Component, signal } from '@angular/core';
-import { HwButtonDirective, HwDialogComponent, HwSummaryCardComponent, HwSummaryListComponent, type HwSummaryListActionEvent } from '@hawiyah/angular';
+import { HwButtonComponent, HwDialogComponent, HwSummaryCardComponent, HwSummaryListComponent, type HwSummaryListActionEvent } from '@hawiyah/angular';
 import type { SummaryListItem } from '@hawiyah/core';
 import { Button, Dialog, SummaryCard, SummaryList } from '@hawiyah/react';
 import { createDialog, createSummaryList } from '@hawiyah/vanilla';
@@ -118,7 +118,7 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-summary-list-remove',
       standalone: true,
-      imports: [HwButtonDirective, HwDialogComponent, HwSummaryCardComponent, HwSummaryListComponent],
+      imports: [HwButtonComponent, HwDialogComponent, HwSummaryCardComponent, HwSummaryListComponent],
       template: `<div class="hw-stack">
         <hw-summary-card [title]="text.filesTitle"><hw-summary-list [items]="files()" [missingMessage]="text.missingMessage" [getActionLabel]="text.getActionLabel" (action)="removeFile($event)" /></hw-summary-card>
         <hw-summary-card [title]="text.branchesTitle"><hw-summary-list [items]="branches()" [missingMessage]="text.missingMessage" [getActionLabel]="text.getActionLabel" (action)="pending.set($event.item)" /></hw-summary-card>

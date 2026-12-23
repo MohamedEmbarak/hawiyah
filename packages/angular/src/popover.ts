@@ -1,7 +1,7 @@
 import { booleanAttribute, ChangeDetectorRef, Component, Directive, ElementRef, EventEmitter, HostListener, inject, Input, Output, ViewChild } from '@angular/core';
 import type { SimpleChanges } from '@angular/core';
 import { focusClickedTrigger, keepPanelInView } from '@hawiyah/core/internal';
-import { HwButtonDirective } from './button';
+import type { HwButtonVariant } from './button-root';
 import { injectIsBrowser } from './platform';
 import { injectId } from './ids';
 import { HwTexts } from './text';
@@ -15,7 +15,7 @@ export class HwPopoverComponent extends HwNamedRoot {
   /** Visible text of the packaged trigger button. Required unless the application's own button has the trigger directive. */
   @Input() triggerLabel = '';
   /** Look of the packaged trigger button. A disclosure trigger is rarely the primary action of a view. */
-  @Input() triggerVariant: HwButtonDirective['variant'] = 'secondary';
+  @Input() triggerVariant: HwButtonVariant = 'secondary';
   /** The edge of the trigger that the panel lines up with. */
   @Input() align: 'start' | 'end' = 'start';
   /** The application's own button, which registers itself; the packaged one is rendered only without it. */

@@ -23,6 +23,20 @@ export class HwHostAttribute {
     if (current === written) { if (this.authored === null) this.renderer.removeAttribute(this.host, this.name); else this.renderer.setAttribute(this.host, this.name, this.authored); }
     this.written = undefined;
   }
+  /** `set` for a value that gives way to one of the application, as the `label` of a component does to an aria-label. */
+  fallback(value: string | null): void {
+    const current = this.host.getAttribute(this.name);
+    if (current !== value && current !== (this.written ?? null) || current === null && this.written === undefined) this.authored = current;
+    this.set(this.authored?.trim() ? null : value);
+  }
+  /** Adds ids to those that the application wrote, as in aria-describedby. */
+  add(ids: ReadonlyArray<string | null | undefined | false>): void {
+    const own = ids.filter((id): id is string => Boolean(id)), current = this.host.getAttribute(this.name);
+    // The server writes all of them in one attribute, so the own ones are taken out of what a browser finds there.
+    const authored = current === (this.written ?? null) ? this.authored : current?.split(/\s+/).filter(id => id && !own.includes(id)).join(' ') || null;
+    this.set(own.length ? [authored, ...own].filter(Boolean).join(' ') : null);
+    this.authored = authored;
+  }
 }
 
 /** Call in an injection context. The static value is read through HostAttributeToken, not from the hydrated DOM. */

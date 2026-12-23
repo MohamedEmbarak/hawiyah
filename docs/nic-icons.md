@@ -50,13 +50,13 @@ IconButton retains shared Button motion and reduced-motion behavior.
 
 ## APIs and composition
 
-React, Vue and Angular IconButton accept `shape="square|circle"`, `size="sm|md|lg"`,
-`variant`, `disabled` and `loading`. Loading disables the native button and sets
-`aria-busy`; it keeps the accessible operation label. Native defaults are now
+React, Vue and Angular IconButton accept `icon`, `shape="square|circle"`, `size="sm|md|lg"`,
+`variant`, `disabled` and `loading`. A button that is loading keeps its focus and its
+accessible operation label and takes no press. Native defaults are now
 consistently `ghost`. React callers relying on its previous implicit primary
 appearance should explicitly pass `variant="primary"`. Ordinary Button defaults
-are unchanged. Vanilla recipes explicitly set their variant and use native
-`disabled` / `aria-busy` attributes.
+are unchanged. Vanilla recipes explicitly set their variant; `createButton` runs the loading
+and the pressed state.
 
 Changed on 2026-12-22: `lg` is 44px in comfortable density; a loading button keeps the
 colors of its variant, also when it is pressed, and its icon becomes a ring; and a
@@ -64,22 +64,16 @@ pressed button has a primary edge and a deeper tint under the pointer, so that i
 not look like a button that is only pointed at. An icon beside the text of an ordinary
 Button is 20px, and 16px in `sm`, in every theme.
 
-Use `aria-pressed` in React/Vue/HTML and `pressed` in Angular for an
-application-controlled toggle. Its selected appearance stays readable on hover
-and focus; disabled styling wins. Applications update the selected value.
+Use `pressed` in React, Vue and Angular and `aria-pressed` in HTML for a toggle. Its
+selected appearance stays readable on hover and focus; disabled styling wins.
 A decorative icon alone is never the accessible name: supply `label` on native
 components or `aria-label` on a native button, and hide its artwork from assistive
 technology.
 
-Angular now forwards `form`, `name`, `value` and `type` onto the actual button.
-An explicit empty form value is preserved, so it can detach a submit button
-from an ancestor form; omission restores native association.
-Its `controls`, `expanded` and `hasPopup` inputs set the respective ARIA
-attributes there, and `aria-label`, `aria-labelledby` and `aria-describedby`
-written on `hw-icon-button` are inputs forwarded to the button; putting attributes only on an Angular host does not
-establish the button's relationships. React/Vue/HTML use native ARIA attributes.
-Vue and Angular expose `focus()`; React and HTML use the native button ref.
-Angular's existing `activated` output remains unchanged.
+In Angular the button is the application's own element, `button[hwIconButton]`, so
+`form`, `name`, `value` and every ARIA attribute are native attributes of it, as in
+React, Vue and HTML, and a press is the native `click`. Vue and Angular expose
+`focus()`; React and HTML use the native button ref.
 
 ```html
 <button class="hw-button hw-icon-button" type="button" data-variant="ghost"

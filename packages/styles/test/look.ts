@@ -9,6 +9,8 @@ import { list, sheet, sheets, specificity } from './cascade';
 interface Selector { text: string; pseudo: string; weight: number; /** The groups of classes of which the document must hold one each, a quick test before the slow one of jsdom. */ needs: string[][] }
 interface Rule { query: string; selectors: Selector[]; body: Map<string, string> }
 type Channels = [number, number, number];
+/** Stands for a var() without a value and without a fallback. */
+const missing = '\0';
 
 /** Text with balanced parentheses, four levels deep. */
 const inner = [1, 2, 3, 4].reduce(text => String.raw`(?:[^()]|\(${text}*\))`, '[^()]') + '*';
@@ -39,8 +41,8 @@ function parse(css: string, query = ''): Rule[] {
     const prelude = css.slice(at, open).split(';').pop()!.trim(); let end = open + 1;
     for (let depth = 1; depth; end++) depth += css[end] === '{' ? 1 : css[end] === '}' ? -1 : 0;
     const body = css.slice(open + 1, end - 1); at = end;
-    // A browser of today that is not Firefox: it knows light-dark() and :user-invalid.
-    if (prelude.startsWith('@supports')) { if (!prelude.startsWith('@supports not (color')) rules.push(...parse(body, query)); }
+    // A browser of today that is not Firefox: it knows light-dark(), :user-invalid and :has().
+    if (prelude.startsWith('@supports')) { if (!/^@supports not (?:\(color|selector)/.test(prelude)) rules.push(...parse(body, query)); }
     else if (prelude.startsWith('@media')) rules.push(...parse(body, prelude.slice(6).trim().replace(/:\s*/g, ': ')));
     else if (!prelude.startsWith('@')) {
       const lines = body.replace(/[^;{}]*\{[^{}]*\}/g, '').split(';').map(line => line.split(/:([\s\S]*)/)).filter(line => line.length > 1);
@@ -50,9 +52,14 @@ function parse(css: string, query = ''): Rule[] {
   }
   return rules;
 }
-const channels = (color: string, backdrop: Channels = [1, 1, 1]): Channels => { const hex = color.length === 4 ? color.replace(/[\da-f]/gi, '$&$&') : color, alpha = hex.length === 9 ? Number.parseInt(hex.slice(7), 16) / 255 : 1; return [1, 3, 5].map((index, channel) => Number.parseInt(hex.slice(index, index + 2), 16) / 255 * alpha + backdrop[channel]! * (1 - alpha)) as Channels; };
-/** color-mix() of two opaque colours in sRGB, as the sheets use it. */
-const mixed = (value: string) => value.replace(/color-mix\(in srgb, (#[\da-f]+) ([\d.]+)%, (#[\da-f]+)\)/gi, (_, first: string, share: string, second: string) => {
+/** rgb(0 0 0 / .12) as #0000001f, the form in which a colour is measured. */
+const hexed = (color: string) => { const [, red, green, blue, alpha] = /^rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)$/.exec(color) ?? []; return red ? `#${[red, green, blue, Number(alpha) * 255].map(value => Math.round(Number(value)).toString(16).padStart(2, '0')).join('')}` : color; };
+const channels = (value: string, backdrop: Channels = [1, 1, 1]): Channels => { const color = hexed(value), hex = color.length === 4 ? color.replace(/[\da-f]/gi, '$&$&') : color, alpha = hex.length === 9 ? Number.parseInt(hex.slice(7), 16) / 255 : 1; return [1, 3, 5].map((index, channel) => Number.parseInt(hex.slice(index, index + 2), 16) / 255 * alpha + backdrop[channel]! * (1 - alpha)) as Channels; };
+/** color-mix() in sRGB, as the sheets use it: of two opaque colours, with transparent, or 0% of the first, which is the second. */
+const mixed = (value: string) => value.replace(new RegExp(String.raw`color-mix\(in srgb, (#[\da-f]+) ([\d.]+)%, (${inner})\)`, 'gi'), (all, first: string, share: string, second: string) => {
+  if (Number(share) === 0) return second;
+  if (second === 'transparent') return `${first.length === 4 ? first.replace(/[\da-f]/gi, '$&$&') : first}${Math.round(Number(share) * 2.55).toString(16).padStart(2, '0')}`;
+  if (!/^#[\da-f]+$/i.test(second)) return all;
   const other = channels(second); return `#${channels(first).map((value, index) => Math.round((value * Number(share) / 100 + other[index]! * (1 - Number(share) / 100)) * 255).toString(16).padStart(2, '0')).join('')}`;
 });
 const luminance = (rgb: Channels) => rgb.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0);
@@ -80,20 +87,25 @@ export function palette(theme: Theme, mode: ColorMode, media: readonly string[] 
     if (values.has(key)) return values.get(key);
     const { dataset } = document.documentElement;
     if (dataset.hwTheme !== theme || dataset.hwMode !== mode) Object.assign(dataset, { hwTheme: theme, hwMode: mode });
-    let value: string | undefined, weight = -1;
+    let value: string | undefined = pseudo ? undefined : (element as HTMLElement).style?.getPropertyValue(property) || undefined, weight = value ? Infinity : -1;
     for (const rule of rules.get(property) ?? []) for (const selector of rule.selectors) if (selector.pseudo === pseudo && selector.weight >= weight && selector.needs.every(group => group.some(name => classes.has(name))) && element.matches(selector.text || '*')) { value = rule.value; weight = selector.weight; }
     values.set(key, value);
     return value;
   }
-  const resolve = (element: Element, value: string, pseudo: string): string => value.replace(new RegExp(String.raw`var\((--[\w-]+)(?:,(${inner}))?\)`, 'g'), (_, name: string, fallback = '') => {
+  const resolve = (element: Element, value: string, pseudo: string): string => value.replace(new RegExp(String.raw`var\((--[\w-]+)(?:,(${inner}))?\)`, 'g'), (_, name: string, fallback?: string) => {
     const own = style(element, name, pseudo);
-    return own && own !== 'initial' ? own : resolve(element, fallback.trim(), pseudo);
+    return own && own !== 'initial' ? own : fallback === undefined ? missing : resolve(element, fallback.trim(), pseudo);
   }).trim();
   /** The value of a property, down to colours and lengths. */
   function style(element: Element, property: string, pseudo = ''): string {
     const value = declared(element, property, pseudo);
     if (value === 'currentColor' && property !== 'color') return style(element, 'color', pseudo);
-    if (value !== undefined && value !== 'inherit') { const resolved = mixed(resolve(element, value, pseudo)); return resolved === 'currentColor' ? style(element, 'color', pseudo) : resolved; }
+    if (value !== undefined && value !== 'inherit') {
+      const resolved = mixed(resolve(element, value, pseudo));
+      // A custom property that reads one without a value has none itself, so the fallback of its reader counts.
+      if (resolved.includes(missing)) return property.startsWith('--') ? '' : resolved.replaceAll(missing, '').trim();
+      return resolved === 'currentColor' ? style(element, 'color', pseudo) : resolved;
+    }
     if (!value && !inherits(property)) return '';
     if (pseudo) return style(element, property);
     return element.parentElement ? style(element.parentElement, property) : tokens[property] ?? '';

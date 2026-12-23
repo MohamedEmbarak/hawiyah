@@ -2,7 +2,7 @@
 // clearing, so the browser submits the form to its address with GET, and a native reset button restores the defaults. The
 // filters are a search field, two dates and a range, one of them outside a group, and a closed group with a default value.
 import { Component } from '@angular/core';
-import { HwButtonDirective, HwCheckboxComponent, HwDatePickerComponent, HwFilterGroupComponent, HwFilterPanelComponent, HwRangeSliderComponent, HwSearchFieldComponent } from '@hawiyah/angular';
+import { HwButtonComponent, HwCheckboxComponent, HwDatePickerComponent, HwFilterGroupComponent, HwFilterPanelComponent, HwRangeSliderComponent, HwSearchFieldComponent } from '@hawiyah/angular';
 import { Button, Checkbox, DatePicker, FilterGroup, FilterPanel, RangeSlider, SearchField } from '@hawiyah/react';
 import { createFilterPanel, enhance } from '@hawiyah/vanilla';
 import { Button as VueButton, Checkbox as VueCheckbox, DatePicker as VueDatePicker, FilterGroup as VueFilterGroup, FilterPanel as VueFilterPanel, RangeSlider as VueRangeSlider, SearchField as VueSearchField } from '@hawiyah/vue';
@@ -74,7 +74,7 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-native-filters',
       standalone: true,
-      imports: [HwButtonDirective, HwCheckboxComponent, HwDatePickerComponent, HwFilterGroupComponent, HwFilterPanelComponent, HwRangeSliderComponent, HwSearchFieldComponent],
+      imports: [HwButtonComponent, HwCheckboxComponent, HwDatePickerComponent, HwFilterGroupComponent, HwFilterPanelComponent, HwRangeSliderComponent, HwSearchFieldComponent],
       template: `<div class="hw-sidebar"><hw-filter-panel [label]="text.label" [filterLabel]="text.filterLabel" [applyLabel]="text.applyLabel" action="/requests">
 <hw-search-field [label]="text.search" name="q" [value]="text.searchValue" [clearLabel]="text.clearSearch" />
 <hw-filter-group [label]="text.dates"><hw-date-picker ${date} [label]="text.from" name="from" value="2026-01-01" /><hw-date-picker ${date} [label]="text.to" name="to" /></hw-filter-group>

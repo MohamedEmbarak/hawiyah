@@ -3,7 +3,7 @@ import { NicReferenceExampleComponent } from './nic-reference';
 import { Component, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
-import { HwAlertComponent, HwBadgeComponent, HwBreadcrumbComponent, HwButtonDirective, HwCardComponent, HwCheckboxComponent, HwComboboxComponent, HwDialogComponent, HwPaginationComponent, HwSelectComponent, HwStepperComponent, HwTabComponent, HwTableComponent, HwTabsComponent, HwTextareaComponent, HwTextFieldComponent, HwFileUploadComponent, HwDatePickerComponent, HwGridComponent, HwStackComponent, HwSectionComponent } from '@hawiyah/angular';
+import { HwAlertComponent, HwBadgeComponent, HwBreadcrumbComponent, HwButtonComponent, HwCardComponent, HwCheckboxComponent, HwComboboxComponent, HwDialogComponent, HwPaginationComponent, HwSelectComponent, HwStepperComponent, HwTabComponent, HwTableComponent, HwTabsComponent, HwTextareaComponent, HwTextFieldComponent, HwFileUploadComponent, HwDatePickerComponent, HwGridComponent, HwStackComponent, HwSectionComponent } from '@hawiyah/angular';
 import { formatCalendarDate, formatNumber, isCalendarDateSupported } from '@hawiyah/core';
 import type { CalendarSystem, Option } from '@hawiyah/core';
 import '@hawiyah/styles/styles.css';
@@ -15,7 +15,7 @@ import { InputControlsExampleComponent } from './input-controls';
 
 @Component({
   selector: 'app-root', standalone: true,
-  imports: [FormsModule, HwAlertComponent, HwBadgeComponent, HwBreadcrumbComponent, HwButtonDirective, HwCardComponent, HwCheckboxComponent, HwComboboxComponent, HwDialogComponent, HwPaginationComponent, HwSelectComponent, HwStepperComponent, HwTabComponent, HwTableComponent, HwTabsComponent, HwTextareaComponent, HwTextFieldComponent, HwFileUploadComponent, HwDatePickerComponent, HwGridComponent, HwStackComponent, HwSectionComponent],
+  imports: [FormsModule, HwAlertComponent, HwBadgeComponent, HwBreadcrumbComponent, HwButtonComponent, HwCardComponent, HwCheckboxComponent, HwComboboxComponent, HwDialogComponent, HwPaginationComponent, HwSelectComponent, HwStepperComponent, HwTabComponent, HwTableComponent, HwTabsComponent, HwTextareaComponent, HwTextFieldComponent, HwFileUploadComponent, HwDatePickerComponent, HwGridComponent, HwStackComponent, HwSectionComponent],
   template: `
     <div [attr.dir]="arabic() ? 'rtl' : 'ltr'" [attr.lang]="arabic() ? 'ar' : 'en'" [attr.data-hw-theme]="theme" [attr.data-hw-mode]="mode" [attr.data-hw-density]="density" class="example-shell">
       <header class="example-header hw-container hw-service-container"><a class="example-brand" href="#services" aria-label="Hawiyah home"><span class="example-mark" aria-hidden="true">ن</span><span>{{ arabic() ? 'هوية' : 'Hawiyah' }}<small>{{ arabic() ? 'خدمات المجتمع' : 'Community services' }}</small></span></a><div class="hw-cluster"><hw-badge tone="info">Angular</hw-badge><button hwButton variant="ghost" type="button" (click)="arabic.set(!arabic())">{{ arabic() ? 'English' : 'العربية' }}</button></div></header>

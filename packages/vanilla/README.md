@@ -77,6 +77,7 @@ is a function that returns the whole string, or a string with the same
 
 | Controller | Text inputs (required unless noted) |
 | --- | --- |
+| `createButton` | `loadingMessage` when the button loads |
 | `createCalendar` | `label`, `previousLabel`, `nextLabel`, `rangeLabel`; `unsupportedMessage` while the calendar is `islamic-umalqura`; optional `getDayLabel(value)`; `locale` is required |
 | `createDatePicker` | `calendarLabel`, `openLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage`; `calendarSystemLabel`, `gregorianLabel`, `hijriLabel` while the switch is shown (`calendarSwitchable`, or `data-hw-calendar-switchable="false"` to leave it out); `unavailableMessage` when `isDateDisabled` is given; `locale` is required |
 | `createDateFields` | `incompleteMessage`, `invalidMessage`; `requiredMessage` when the group is required; `unsupportedMessage` while the calendar is `islamic-umalqura`; `label` (when the group has no legend, `aria-label` or `aria-labelledby`), `dayLabel`, `monthLabel`, `yearLabel` (when the input has no label). The inputs take `data-size` and `data-variant` of the fieldset unless they state their own |
@@ -340,6 +341,35 @@ step through the sections a smooth scroll passes.
 <nav data-hw="pagination" aria-label="Search results pages" data-hw-page-label="Page {page}"
   data-hw-gap-label="Pages {start} to {end}" data-hw-jump-label="Go to page" data-hw-go-label="Go">…</nav>
 ```
+
+## Button
+
+Most buttons are markup alone. `createButton(root, options?)` (registered as `data-hw="button"`)
+is for one that runs an operation, stays pressed, keeps its place in the tab order while it is
+unavailable, or shows its name in a bubble:
+
+```html
+<form action="/requests" method="post">
+  <button class="hw-button" type="submit" data-hw="button" data-hw-load-on-submit="true"
+    data-hw-loading-message="Sending your request">Send</button>
+</form>
+<button class="hw-button" type="button" data-hw="button" data-variant="outline" aria-pressed="false">Bold</button>
+<button class="hw-button" type="button" data-hw="button" aria-disabled="true" aria-describedby="why">Send</button>
+<p id="why">Add the missing document first.</p>
+```
+
+| Option | Attribute on the button | Notes |
+| --- | --- | --- |
+| `loadingMessage` | `data-hw-loading-message` | Required for a button that loads. What a screen reader hears once when it starts. |
+| `loadOnSubmit` | `data-hw-load-on-submit="true"` | The button starts to load when it submits its form and nothing prevents that, so a form that leads to a new page is sent once. Not for a form whose answer is a file. |
+| `onLoadingChange(loading)` | | `hw:change` with `detail.loading`. |
+| `onPressedChange(pressed)` | | `hw:change` with `detail.pressed`. A press turns `aria-pressed` of a button that is authored with it; `preventDefault()` in a listener keeps the state. |
+
+The controller has `loading` and `setLoading(loading)`, `pressed` and `setPressed(pressed)`, and
+`destroy()`. While the button loads it has `aria-busy="true"` and `aria-disabled="true"`: it keeps
+its focus, its label and its place in the tab order and shows a ring, and a press, a click from
+script and Enter in a field do nothing. The same holds for a button or a link that is authored
+with `aria-disabled="true"`. Without the controller such a button still acts, so use `disabled` there.
 
 ## CopyButton
 

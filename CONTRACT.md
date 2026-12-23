@@ -13,7 +13,9 @@ conversion or an arithmetic Hijri fallback for the reference provider.
 
 ## Shared CSS
 
-- `.hw-button` data-variant=primary|default|secondary|outline|outline-white|light|danger|ghost|soft|link data-size=sm|md|lg
+- `.hw-button` data-variant=primary|default|secondary|outline|outline-white|light|danger|outline-danger|ghost-danger|ghost|soft|link
+  data-size=sm|md|lg data-full-width=true|narrow; `.hw-icon-button` data-shape=square|circle; `data-on-color="true"` on a button or on
+  the coloured surface around it; `.hw-button-group` data-variant=attached data-orientation=vertical data-narrow-layout=stack
 - `.hw-field`, `.hw-label`, `.hw-input`, `.hw-textarea`, `.hw-select`,
   `.hw-hint`, `.hw-error`, `.hw-checkbox`, `.hw-radio`, `.hw-switch`;
   `.hw-input`, `.hw-textarea` and `.hw-select` data-size=sm|md|lg data-variant=outline|filled
@@ -270,7 +272,7 @@ An Angular component is one of two kinds.
   `id`, `style`, `aria-*` and `data-*` written on it are on the styled element.
   Where the root must be a native element the application can write (`a`,
   `button`, `nav`), the component is an attribute selector on that element
-  (`a[hwLink]`, `button[hwButton]`, `nav[hwSideNavigation]`). Such a host writes
+  (`a[hwLink]`, `button[hwButton]`, `button[hwIconButton]`, `nav[hwSideNavigation]`). Such a host writes
   an attribute the application may also write (`aria-label` from `label`, a
   role) only while it has a value and puts the application's value back
   afterwards; it never removes one.
@@ -529,6 +531,7 @@ is only observable.
 | `valueChange` | the value controls, `hw-tabs`, `hw-feedback` | the value |
 | `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-site-verification` | `boolean` |
 | `visibleChange` | `hw-password-field` | `boolean` |
+| `pressedChange` | `button[hwButton]`, `button[hwIconButton]` | `boolean` |
 | `queryChange` | `hw-combobox` | the text of the filter |
 | `currentChange` | `hw-content-navigation` | the id of the section |
 | `indexChange` | `hw-carousel` | the index of the slide |
@@ -548,7 +551,6 @@ Something that happened in the component is a past participle.
 | --- | --- | --- |
 | `focused` | the value controls | the `FocusEvent` |
 | `blurred` | the value controls | the `FocusEvent` |
-| `activated` | `hw-icon-button` | the `MouseEvent` of the button |
 | `applied` | `hw-filter-panel` | the `FormData` of the submitted form |
 | `cleared` | `hw-filter-panel` | nothing |
 | `searched` | `hw-search-field` | the submitted text, without outer spaces |
@@ -612,6 +614,14 @@ A control's own activation never drops keyboard focus to the document body.
   carries `aria-disabled="true"`, stays focusable with a visible focus
   indicator, keeps its name and ignores activation. The `disabled` attribute
   remains for unavailability the reader did not cause on that control.
+- A button that runs an operation (`loading`) carries `aria-busy="true"` and
+  `aria-disabled="true"`, never the native `disabled`: it keeps its focus, its
+  place in the tab order, its label and its colours. `loadingMessage` is required
+  with it, announced once when the operation starts and written nowhere.
+  `focusableWhenDisabled` keeps a disabled button in the tab order in the same way.
+  Each adapter has one guard for both states. It stops the press in the capture
+  phase, before a listener of the application or a form hears of it, so Enter in a
+  field submits nothing either. `disabled` wins over `loading`.
 - A control that its own activation removes (the remove button of a chip or a
   tag, the dismiss button of a notification, the remove button of a file) hands
   focus to the same control of the next item, else of the previous item, else to

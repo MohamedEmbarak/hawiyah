@@ -32,7 +32,7 @@ async function iconGeometry(root: Locator, density = 'comfortable') {
   }
   await expect(buttons.nth(2)).toHaveCSS('border-radius','9999px');
   await expect(buttons.nth(5)).toBeDisabled(); await expect(buttons.nth(5)).toHaveCSS('color','rgb(157, 164, 174)');
-  await expect(buttons.nth(6)).toBeDisabled(); await expect(buttons.nth(6)).toHaveAttribute('aria-busy','true');
+  await expect(buttons.nth(6)).toHaveAttribute('aria-disabled','true'); await expect(buttons.nth(6)).toHaveAttribute('aria-busy','true');
   await expect(buttons.nth(1)).toHaveAttribute('data-variant','ghost');
 }
 async function stateChecks(root: Locator) {

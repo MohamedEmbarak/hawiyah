@@ -32,11 +32,11 @@ export async function checkNicButtons(page: Page) {
     await page.keyboard.press('Tab');
   }
   await expect(page.getByTestId('button-count')).toHaveText('14');
-  for (const id of ['disabled', 'loading']) {
-    await expect(button(id)).toBeDisabled();
-    await button(id).evaluate(node => (node as HTMLButtonElement).click());
-  }
+  await expect(button('disabled')).toBeDisabled();
+  // A button that is loading keeps its place in the tab order, so it is not natively disabled.
+  await expect(button('loading')).toHaveAttribute('aria-disabled', 'true'); await expect(button('loading')).not.toHaveAttribute('disabled');
   await expect(button('loading')).toHaveAttribute('aria-busy', 'true');
+  for (const id of ['disabled', 'loading']) await button(id).evaluate(node => (node as HTMLButtonElement).click());
   await expect(page.getByTestId('button-count')).toHaveText('14');
   await button('icon').focus(); await page.keyboard.press('Enter');
   await expect(page.getByTestId('button-count')).toHaveText('15');

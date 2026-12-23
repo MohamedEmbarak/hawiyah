@@ -215,7 +215,7 @@ function selectText(event: FocusEvent) {
   </div>
 </template>`;
     const angular = `import { Component, signal } from '@angular/core';
-import { HwButtonDirective } from '@hawiyah/angular';
+import { HwButtonComponent } from '@hawiyah/angular';
 import '@hawiyah/styles/styles.css';
 
 ${copyHelpers(true)}
@@ -223,7 +223,7 @@ ${copyHelpers(true)}
 ${constants}
 
 @Component({
-  selector: 'app-copy-action', standalone: true, imports: [HwButtonDirective],
+  selector: 'app-copy-action', standalone: true, imports: [HwButtonComponent],
   template: \`<div class="hw-field">
     <span class="hw-label">${label}</span>
     <div class="hw-inline"><bdi>{{ source.text }}</bdi> <button hwButton type="button" variant="secondary" (click)="copy()">${action}</button></div>

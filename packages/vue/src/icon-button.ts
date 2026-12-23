@@ -1,36 +1,52 @@
-import { defineComponent, h, mergeProps, ref } from "vue";
-import type { PropType } from "vue";
-import { Button } from "./button.js";
-import { rootLabel } from "./shared.js";
+import { defineComponent, h, inject, ref, useId } from 'vue';
+import type { PropType } from 'vue';
+import type { IconName } from '@hawiyah/core';
+import { buttonEmits, buttonProps, useButtonRoot } from './button-root.js';
+import type { ButtonVariant } from './button-root.js';
+import { Icon } from './icon.js';
+import { joinIds, needText, optionalText, ownText, rootLabel } from './shared.js';
+import { tooltipTriggerKey, useTooltipBubble } from './tooltip-trigger.js';
 
 export const IconButton = defineComponent({
-  name: "HwIconButton",
-  inheritAttrs: false,
+  name: 'HwIconButton', inheritAttrs: false,
   props: {
+    ...buttonProps,
     /** Accessible name; not required when aria-label or aria-labelledby names the button. The text contract reports a button left without a name. */
     label: String,
-    variant: {
-      type: String as PropType<'primary' | 'default' | 'secondary' | 'outline' | 'outline-white' | 'light' | 'danger' | 'ghost' | 'soft' | 'link'>,
-      default: "ghost",
-    },
-    size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
-    shape: String as PropType<"square" | "circle">,
-    disabled: Boolean,
-    loading: Boolean,
+    /** A packaged icon. An own drawing is the content instead. */
+    icon: String as PropType<IconName>,
+    variant: { type: String as PropType<ButtonVariant>, default: 'ghost' },
+    shape: String as PropType<'square' | 'circle'>,
+    /** Shows the name in a bubble while the pointer rests on the button or it has the keyboard focus; `false` where the same
+     * words stand beside the button. In a Tooltip of the application only that one shows. */
+    tooltip: { type: Boolean, default: true },
+    /** The side of the button on which the bubble is tried first: "top" unless it is given. */
+    tooltipPlacement: String as PropType<'top' | 'bottom' | 'start' | 'end'>,
+    /** A short text on the corner of the icon, such as "3" or "99+". */
+    badge: String,
+    /** The words of the mark, such as "3 unread notifications", which describe the button. Required with `badge`; alone they
+     * draw a dot. */
+    badgeLabel: String,
   },
-  setup(props, { attrs, slots, expose }) {
-    const button = ref<{focus: () => void}>();
-    expose({focus: () => button.value?.focus()});
-    return () =>
-      h(
-        Button,
-        mergeProps(attrs, {
-          ref: button, variant: props.variant, size: props.size, disabled: props.disabled, loading: props.loading,
-          "data-shape": props.shape ?? attrs["data-shape"],
-          class: "hw-icon-button",
-          "aria-label": rootLabel("IconButton", props.label, attrs),
-        }),
-        () => h("span", { "aria-hidden": "true" }, slots.default?.()),
-      );
+  emits: buttonEmits,
+  setup(props, context) {
+    const { attrs, slots } = context, render = useButtonRoot('IconButton', props, context), generated = `hw-button-${useId()}`;
+    const bubble = ref<HTMLElement>(), inTooltip = inject(tooltipTriggerKey, false);
+    useTooltipBubble(bubble, () => props.tooltipPlacement);
+    return () => {
+      const id = attrs.id ?? generated, shown = optionalText(props.label) ?? optionalText(attrs['aria-label'] as string | undefined);
+      const badge = optionalText(props.badge), words = badge ? needText('IconButton', 'badgeLabel', props.badgeLabel, 'badge is given') : ownText('IconButton', 'badgeLabel', props.badgeLabel);
+      return render({
+        class: 'hw-icon-button', 'data-shape': props.shape ?? attrs['data-shape'], 'aria-label': rootLabel('IconButton', props.label, attrs),
+        'aria-describedby': joinIds(attrs['aria-describedby'], words && `${id}-badge`, props.href !== undefined && props.external && `${id}-external`),
+      }, [
+        h('span', { 'aria-hidden': 'true' }, [
+          ...props.icon ? [h(Icon, { name: props.icon })] : slots.default?.() ?? [],
+          ...badge || words ? [h('span', { class: 'hw-indicator-mark', 'data-dot': badge ? undefined : '', 'aria-hidden': 'true' }, badge)] : [],
+        ]),
+        ...words ? [h('span', { id: `${id}-badge`, hidden: true }, words)] : [],
+        ...props.tooltip && !inTooltip && shown ? [h('span', { ref: bubble, class: 'hw-tooltip hw-icon-button-tooltip', 'aria-hidden': 'true', 'data-placement': props.tooltipPlacement, hidden: true }, shown)] : [],
+      ], message => h('span', { id: `${id}-external`, hidden: true }, message));
+    };
   },
 });

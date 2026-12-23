@@ -1,6 +1,6 @@
 import { Component, Directive, EventEmitter, inject, Input, Output } from '@angular/core';
 import type { SimpleChanges } from '@angular/core';
-import { createTypeahead, getNextEnabledIndex, isTypeaheadKey } from '@hawiyah/core/internal';
+import { createTypeahead, getNextEnabledIndex, isDisabled, isTypeaheadKey } from '@hawiyah/core/internal';
 import { HwTexts } from './text';
 import { HwPopoverComponent } from './popover';
 import { HwTriggerDirective } from './trigger';
@@ -23,7 +23,7 @@ export class HwMenuComponent extends HwPopoverComponent {
   override close(restore = false) { this.typeahead.reset(); super.close(restore); }
   override show() { if (this.disabled) return; super.show(); this.active = getNextEnabledIndex(-1, 'Home', this.items, 'ltr', 'vertical'); this.focusActive(); }
   private focusActive() { this.changeDetector.detectChanges(); this.place(); this.panel?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitem"]')[this.active]?.focus(); }
-  /** @internal Called by the trigger directive. */ triggerKey(event: KeyboardEvent) { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); this.show(); if (event.key === 'ArrowUp') { this.active = getNextEnabledIndex(-1, 'End', this.items, 'ltr', 'vertical'); this.focusActive(); } } }
+  /** @internal Called by the trigger directive. */ triggerKey(event: KeyboardEvent) { if (!isDisabled(event.currentTarget as Element) && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) { event.preventDefault(); this.show(); if (event.key === 'ArrowUp') { this.active = getNextEnabledIndex(-1, 'End', this.items, 'ltr', 'vertical'); this.focusActive(); } } }
   protected keydown(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) { event.preventDefault(); this.active = getNextEnabledIndex(this.active, event.key, this.items, 'ltr', 'vertical'); this.focusActive(); }

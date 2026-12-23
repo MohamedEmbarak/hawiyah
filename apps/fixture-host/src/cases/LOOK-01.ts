@@ -2,7 +2,7 @@
 // with an icon, at rest and busy; a button with an icon alone, pressed and busy; a label that wraps; a joined group;
 // a link that opens a new tab in a narrow column, and unavailable links.
 import { Component } from '@angular/core';
-import { HwButtonDirective, HwButtonGroupComponent, HwIconButtonComponent, HwLinkDirective } from '@hawiyah/angular';
+import { HwButtonComponent, HwButtonGroupComponent, HwIconButtonComponent, HwLinkDirective } from '@hawiyah/angular';
 import { Button, ButtonGroup, IconButton, Link } from '@hawiyah/react';
 import { Button as VueButton, ButtonGroup as VueButtonGroup, IconButton as VueIconButton, Link as VueLink } from '@hawiyah/vue';
 import { h as vh } from 'vue';
@@ -22,6 +22,7 @@ const shapes: readonly Shape[] = [
 ];
 const texts = (t: FixtureContext['t']) => ({
   send: t('Send request', 'إرسال الطلب'),
+  sending: t('Sending the request', 'جارٍ إرسال الطلب'),
   long: t('Send the application for a second review', 'إرسال الطلب إلى مراجعة ثانية'),
   group: t('Period', 'الفترة'),
   periods: [t('This day', 'هذا اليوم'), t('This week', 'هذا الأسبوع'), t('This month', 'هذا الشهر')],
@@ -32,7 +33,7 @@ const narrow = 'max-inline-size: 9rem';
 const fixture: FixtureCase = {
   vanilla(root, { t }) {
     const text = texts(t);
-    const button = ({ variant, size, state, icon, alone, pressed }: Shape, label = text.send) => `<button class="hw-button${alone ? ' hw-icon-button' : ''}" type="button" data-variant="${variant}" data-size="${size}"${alone ? ` aria-label="${label}"` : ''}${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}${state === 'rest' ? '' : ' disabled'}${state === 'busy' ? ' aria-busy="true"' : ''}>${icon ? '<span class="hw-icon" data-icon="download-01" aria-hidden="true"></span>' : ''}${alone ? '' : label}</button>`;
+    const button = ({ variant, size, state, icon, alone, pressed }: Shape, label = text.send) => `<button class="hw-button${alone ? ' hw-icon-button' : ''}" type="button" data-variant="${variant}" data-size="${size}"${alone ? ` aria-label="${label}"` : ''}${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}${state === 'disabled' ? ' disabled' : state === 'busy' ? ' aria-disabled="true" aria-busy="true"' : ''}>${icon ? '<span class="hw-icon" data-icon="download-01" aria-hidden="true"></span>' : ''}${alone ? '' : label}</button>`;
     const plain: Shape = { name: '', variant: 'primary', size: 'md', state: 'rest', icon: false };
     html(root, markupRow([
       ...shapes.map((shape) => [shape.name, button(shape)] as const),
@@ -49,8 +50,8 @@ const fixture: FixtureCase = {
     const text = texts(t);
     const icon = h('span', { className: 'hw-icon', 'data-icon': 'download-01', 'aria-hidden': true });
     const button = ({ variant, size, state, icon: shown, alone, pressed }: Shape) => alone
-      ? h(IconButton, { label: text.send, variant, size, disabled: state === 'disabled', loading: state === 'busy', 'aria-pressed': pressed }, icon)
-      : h(Button, { variant, size, disabled: state === 'disabled', loading: state === 'busy' }, shown ? icon : null, text.send);
+      ? h(IconButton, { label: text.send, variant, size, disabled: state === 'disabled', loading: state === 'busy', loadingMessage: text.sending, 'aria-pressed': pressed }, icon)
+      : h(Button, { variant, size, disabled: state === 'disabled', loading: state === 'busy', loadingMessage: text.sending }, shown ? icon : null, text.send);
     return mountReact(root, reactRow([
       ...shapes.map((shape) => [shape.name, button(shape)] as const),
       ['wrapped', h('div', { style: { maxInlineSize: '9rem' } }, h(Button, null, text.long))],
@@ -65,8 +66,8 @@ const fixture: FixtureCase = {
     const text = texts(t);
     const icon = () => vh('span', { class: 'hw-icon', 'data-icon': 'download-01', 'aria-hidden': 'true' });
     const button = ({ variant, size, state, icon: shown, alone, pressed }: Shape) => alone
-      ? vh(VueIconButton, { label: text.send, variant, size, disabled: state === 'disabled', loading: state === 'busy', 'aria-pressed': pressed }, () => icon())
-      : vh(VueButton, { variant, size, disabled: state === 'disabled', loading: state === 'busy' }, () => [shown ? icon() : null, text.send]);
+      ? vh(VueIconButton, { label: text.send, variant, size, disabled: state === 'disabled', loading: state === 'busy', loadingMessage: text.sending, 'aria-pressed': pressed }, () => icon())
+      : vh(VueButton, { variant, size, disabled: state === 'disabled', loading: state === 'busy', loadingMessage: text.sending }, () => [shown ? icon() : null, text.send]);
     return mountVue(root, { render: () => vueRow([
       ...shapes.map((shape) => [shape.name, button(shape)] as const),
       ['wrapped', vh('div', { style: narrow }, [vh(VueButton, null, () => text.long)])],
@@ -80,13 +81,13 @@ const fixture: FixtureCase = {
   angular(root, { t }) {
     const icon = '<span class="hw-icon" data-icon="download-01" aria-hidden="true"></span>';
     const button = ({ variant, size, state, icon: shown, alone, pressed }: Shape) => {
-      const inputs = `variant="${variant}" size="${size}" [disabled]="${state === 'disabled'}" [loading]="${state === 'busy'}"`;
-      return alone ? `<hw-icon-button [label]="text.send" ${inputs}${pressed === undefined ? '' : ` [pressed]="${pressed}"`}>${icon}</hw-icon-button>` : `<button hwButton ${inputs}>${shown ? icon : ''}{{ text.send }}</button>`;
+      const inputs = `variant="${variant}" size="${size}" [disabled]="${state === 'disabled'}" [loading]="${state === 'busy'}" [loadingMessage]="text.sending"`;
+      return alone ? `<button hwIconButton [label]="text.send" ${inputs}${pressed === undefined ? '' : ` [pressed]="${pressed}"`}>${icon}</button>` : `<button hwButton ${inputs}>${shown ? icon : ''}{{ text.send }}</button>`;
     };
     @Component({
       selector: 'fixture-look',
       standalone: true,
-      imports: [HwButtonDirective, HwButtonGroupComponent, HwIconButtonComponent, HwLinkDirective],
+      imports: [HwButtonComponent, HwButtonGroupComponent, HwIconButtonComponent, HwLinkDirective],
       template: markupRow([
         ...shapes.map((shape) => [shape.name, button(shape)] as const),
         ['wrapped', `<div style="${narrow}"><button hwButton>{{ text.long }}</button></div>`],

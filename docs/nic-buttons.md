@@ -3,7 +3,9 @@
 The supplied `global.css` snapshot (971–1292) defines primary, default, secondary,
 outline, outline-white, light and danger. Hawiyah exposes all seven through
 `data-variant` in vanilla and `variant` in React, Vue and Angular. Existing ghost,
-soft and link variants remain supported. `default` means the dark neutral
+soft and link variants remain supported. `outline-danger` and `ghost-danger` are additions of
+Hawiyah for a destructive action that is not the main one of the page: the red of an error
+message as text, with an edge or without. `default` means the dark neutral
 appearance; omitting the prop still selects primary. IconButton shares the CSS; its native default is ghost. See [icon sizing, shape and compositions](nic-icons.md).
 
 ```html
@@ -35,11 +37,10 @@ appearance; omitting the prop still selects primary. IconButton shares the CSS; 
 | danger | `#d92c20` | `#b42318` | `#7a2619` |
 
 DGA keyboard focus uses a 2px black outline (white for outline-white and in
-dark mode). Focus remains visible while holding Space. Disabled/loading buttons
-use native disabled semantics; outline variants keep transparent backgrounds.
-`loading` is an input in React, Vue and Angular (`button[hwButton]` takes
-`[loading]` and `[disabled]`); it sets disabled and aria-busy. Vanilla writes
-`disabled` and `aria-busy="true"` itself. A native button defaults to
+dark mode). Focus remains visible while holding Space. A disabled button has the native
+attribute; outline variants keep transparent backgrounds. A button that is loading has
+`aria-busy="true"` and `aria-disabled="true"` instead, so that it keeps its focus: `loading`
+with `loadingMessage` in React, Vue and Angular, `createButton` in vanilla. A native button defaults to
 `type="button"` in every adapter, so a button submits its form only with
 `type="submit"`. Preserve a useful label while an operation is pending.
 
@@ -49,6 +50,16 @@ button instead of an outline around it, so both are as high as the other familie
 disabled field, and a disabled `ghost` or `link` gains no fill; a button with
 `aria-busy="true"` keeps the colors of its variant and shows a ring in place of its icon,
 or after its text when it has none.
+
+Changed on 2026-12-23: a loading button is no longer natively disabled; `secondary`,
+`outline`, `ghost`, `soft` and the two quiet red variants have a pressed look
+(`aria-pressed`); and every button on a surface with `data-on-color="true"` takes its colors
+from `--hw-on-color`.
+
+On a colored or dark surface (a hero, a bar, the footer) write `data-on-color="true"` on the
+surface, or `onColor` on a button or a ButtonGroup. The filled variants become `light`, the
+others take the color of the text there with the two tints under the pointer and while
+pressed, and the focus ring follows. A light surface inside it, such as a card, takes that back.
 
 Use light and outline-white on a suitably dark surface. Color contrast depends
 on that backdrop; they are not substitutes for primary on a white page.
@@ -73,5 +84,5 @@ on that backdrop; they are not substitutes for primary on a white page.
 
 Live native fixtures: `?preview=nic` in each framework example. The shared
 browser suite checks every NIC family's light hover/press colors, keyboard
-activation/focus, disabled/loading behavior, icon actions, dark contrast,
+activation/focus, unavailable and loading behavior, icon actions, dark contrast,
 RTL/LTR, narrow wrapping, original/custom themes and forced colors.

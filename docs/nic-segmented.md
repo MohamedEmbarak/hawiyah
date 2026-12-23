@@ -61,7 +61,7 @@ neighbor covers it; the frame of the outline variant is the border of its segmen
 which share their edges; a read-only selection keeps readable text and its border on
 `--hw-color-surface-hover`; an invalid group has red edges; the 1px line between
 two segments does not appear where a wrapped row begins; and an attached
-ButtonGroup with text and without an orientation is a column below 36rem.
+ButtonGroup with text and without an orientation is a column below 40rem.
 
 `--hw-color-segment-selected`, `--hw-color-on-segment-selected` and
 `--hw-color-segment-hover` are additive semantic roles. Original Hawiyah themes

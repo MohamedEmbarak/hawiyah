@@ -263,12 +263,12 @@ it('[BUTTON-01][actions-6] a button without type inside a form is type=button an
   host.querySelector<HTMLButtonElement>('.send')!.click(); expect(submit).toHaveBeenCalledOnce();
 });
 
-it('[BUTTON-02][actions-6] loading disables the button and sets aria-busy; clearing loading removes both', async () => {
+it('[BUTTON-02][actions-6] loading sets aria-busy and aria-disabled in place of disabled; clearing loading removes both', async () => {
   const loading = ref(true); const click = vi.fn(); const submit = vi.fn((event: Event) => event.preventDefault());
-  const host = mount(() => h('form', { onSubmit: submit }, [h(Button, { type: 'submit', loading: loading.value, onClick: click }, () => 'Send')]));
+  const host = mount(() => h('form', { onSubmit: submit }, [h(Button, { type: 'submit', loading: loading.value, loadingMessage: 'Sending', onClick: click }, () => 'Send')]));
   const button = host.querySelector('button')!;
-  expect(button.disabled).toBe(true); expect(button.getAttribute('aria-busy')).toBe('true');
+  expect(button.disabled).toBe(false); expect(button.getAttribute('aria-disabled')).toBe('true'); expect(button.getAttribute('aria-busy')).toBe('true');
   button.click(); expect(click).not.toHaveBeenCalled(); expect(submit).not.toHaveBeenCalled();
   loading.value = false; await nextTick();
-  expect(button.disabled).toBe(false); expect(button.hasAttribute('aria-busy')).toBe(false);
+  expect(button.hasAttribute('aria-disabled')).toBe(false); expect(button.hasAttribute('aria-busy')).toBe(false);
 });

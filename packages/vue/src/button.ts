@@ -1,14 +1,25 @@
-import { defineComponent, h, mergeProps, ref } from 'vue';
+import { defineComponent, h } from 'vue';
 import type { PropType } from 'vue';
+import type { IconName } from '@hawiyah/core';
+import { buttonEmits, buttonProps, useButtonRoot } from './button-root.js';
+import { Icon } from './icon.js';
 
-/** The look of a Button, also used by the packaged triggers of Menu and Popover. */
-export type ButtonVariant = 'primary' | 'default' | 'secondary' | 'outline' | 'outline-white' | 'light' | 'danger' | 'ghost' | 'soft' | 'link';
+export type { ButtonVariant } from './button-root.js';
 export const Button = defineComponent({
   name: 'HwButton', inheritAttrs: false,
-  props: { variant: { type: String as PropType<ButtonVariant>, default: 'primary' }, size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' }, loading: Boolean, disabled: Boolean, type: { type: String as PropType<'button' | 'submit' | 'reset'>, default: 'button' } },
-  setup(props, { attrs, slots, expose }) {
-    const element = ref<HTMLButtonElement>();
-    expose({ element, focus: () => element.value?.focus() });
-    return () => h('button', mergeProps(attrs, { ref: element, class: 'hw-button', type: props.type, disabled: props.disabled || props.loading, 'aria-busy': props.loading || attrs['aria-busy'], 'data-variant': props.variant, 'data-size': props.size }), slots.default?.());
+  props: {
+    ...buttonProps,
+    /** An icon before the label: what the action is. It is decoration, so the label says everything. */
+    icon: String as PropType<IconName>,
+    /** An icon after the label: where the action leads, or "arrow-down-01" on a button that opens a menu. */
+    iconEnd: String as PropType<IconName>,
+    /** As wide as its container; "narrow" below 40rem only. */
+    fullWidth: { type: [Boolean, String] as PropType<boolean | 'narrow'>, default: undefined },
+  },
+  emits: buttonEmits,
+  setup(props, context) {
+    const { attrs, slots } = context, render = useButtonRoot('Button', props, context);
+    const icon = (name: IconName | undefined) => name ? [h(Icon, { name })] : [];
+    return () => render({ 'data-full-width': props.fullWidth || attrs['data-full-width'] }, [...icon(props.icon), ...slots.default?.() ?? [], ...icon(props.iconEnd)]);
   },
 });

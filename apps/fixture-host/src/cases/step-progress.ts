@@ -3,7 +3,7 @@
 // and the next step below it. Back and Continue belong to the application and move the current step. The other views,
 // tones and states are in step-progress-views. A step has no error and no disabled state.
 import { Component, signal } from '@angular/core';
-import { HwButtonDirective, HwStepProgressComponent, type HwStepItem } from '@hawiyah/angular';
+import { HwButtonComponent, HwStepProgressComponent, type HwStepItem } from '@hawiyah/angular';
 import { Button, StepProgress } from '@hawiyah/react';
 import { createStepProgress } from '@hawiyah/vanilla';
 import { Button as VueButton, StepProgress as VueStepProgress } from '@hawiyah/vue';
@@ -90,7 +90,7 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-step-progress',
       standalone: true,
-      imports: [HwButtonDirective, HwStepProgressComponent],
+      imports: [HwButtonComponent, HwStepProgressComponent],
       template: `<div class="hw-form-layout">
         <div class="hw-form-main"><p>{{ text.form }}</p><div class="hw-cluster"><button hwButton variant="secondary" (click)="move(-1)">{{ text.back }}</button><button hwButton (click)="move(1)">{{ text.next }}</button></div></div>
         <hw-step-progress [items]="text.items" [current]="current()" [label]="text.progress.label" [completeLabel]="text.progress.completeLabel" [upcomingLabel]="text.progress.upcomingLabel" [getProgressLabel]="text.progress.getProgressLabel" [getNextLabel]="text.progress.getNextLabel" />

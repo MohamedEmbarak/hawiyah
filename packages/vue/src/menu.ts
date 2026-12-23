@@ -1,6 +1,6 @@
 import { computed, defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 import type { PropType } from "vue";
-import { createTypeahead, getNextEnabledIndex, isTypeaheadKey, restoreFocus } from "@hawiyah/core/internal";
+import { createTypeahead, getNextEnabledIndex, isDisabled, isTypeaheadKey, restoreFocus } from "@hawiyah/core/internal";
 import type { ButtonVariant } from "./button.js";
 import { needText, rootLabel, useValue, withoutName } from "./shared.js";
 import { usePanelInView, useClosedWhileDisabled } from "./panel.js";
@@ -85,7 +85,7 @@ export const Menu = defineComponent({
       "aria-controls": id,
       onClick: () => (open.asked() ? close() : show()),
       onKeydown: (event: KeyboardEvent) => {
-        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (!isDisabled(event.currentTarget as Element) && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
           event.preventDefault();
           show(event.key === "ArrowUp");
         }

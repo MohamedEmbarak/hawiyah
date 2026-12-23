@@ -38,6 +38,7 @@ export type { ToastMessage } from './toast-region.js';
 export type { TreeNode } from './tree-view.js';
 export type { CarouselSlide } from './carousel.js';
 export { Link } from './link.js';
+export type { ButtonVariant } from './button.js';
 export { ButtonGroup } from './button-group.js';
 export { Chip } from './chip.js';
 export { DescriptionList } from './description-list.js';

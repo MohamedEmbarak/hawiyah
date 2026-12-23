@@ -1,10 +1,12 @@
-import { cloneVNode, defineComponent, h, isVNode, mergeProps, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { cloneVNode, defineComponent, h, isVNode, mergeProps, onBeforeUnmount, provide, ref, useId, watch } from 'vue';
 import type { PropType } from 'vue';
 import { joinIds } from './shared.js';
+import { tooltipTriggerKey } from './tooltip-trigger.js';
 
 export const Tooltip = defineComponent({
   name: 'HwTooltip', inheritAttrs: false, props: { content: { type: String, required: true }, placement: {type: String as PropType<'top' | 'bottom' | 'start' | 'end'>, default: 'top'}, align: {type: String as PropType<'start' | 'center' | 'end'>, default: 'start'} },
   setup(props, { attrs, slots }) {
+    provide(tooltipTriggerKey, true);
     const id = `hw-${useId()}`;
     const open = ref(false);
     const root = ref<HTMLElement>();

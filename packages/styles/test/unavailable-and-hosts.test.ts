@@ -52,7 +52,7 @@ describe('controls that stay focusable while unavailable',()=>{
   });
   it('draws the focus ring of an aria-disabled button, carousel arrow and pagination arrow at full opacity',()=>{
     expect(declarations(buttons,`.hw-button[aria-disabled='true']:focus-visible`)).toBe('outline: var(--hw-focus-width) solid var(--hw-button-focus-color); outline-offset: var(--hw-focus-offset);');
-    expect(buttons).toContain('--hw-button-focus-color: var(--hw-color-focus-contrast);');
+    expect(buttons).toContain('--hw-button-focus-color: var(--hw-on-color, var(--hw-color-focus-contrast));');
     const arrow=declarations(carousel,`.hw-button.hw-carousel-arrow[aria-disabled='true']:focus-visible`);
     expect(arrow).toContain('opacity: 1;'); expect(token(arrow,'background')).toBe('disabled'); expect(token(arrow,'color')).toBe('on-disabled');
     const page=declarations(pagination,`.hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible`);

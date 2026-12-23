@@ -3,7 +3,7 @@
 // whose artwork the test adds. The Featured icon in its four sizes, each tone in each style, as a square and beside a
 // long title.
 import { Component } from '@angular/core';
-import { HwButtonDirective, HwFeaturedIconComponent, HwIconComponent } from '@hawiyah/angular';
+import { HwButtonComponent, HwFeaturedIconComponent, HwIconComponent } from '@hawiyah/angular';
 import { Button, FeaturedIcon, Icon, type FeaturedIconProps, type IconProps } from '@hawiyah/react';
 import { Button as VueButton, FeaturedIcon as VueFeaturedIcon, Icon as VueIcon } from '@hawiyah/vue';
 import { h as vh } from 'vue';
@@ -78,7 +78,7 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-icon',
       standalone: true,
-      imports: [HwButtonDirective, HwFeaturedIconComponent, HwIconComponent],
+      imports: [HwButtonComponent, HwFeaturedIconComponent, HwIconComponent],
       template: markupRow([
         ...icons(text).map(([name, shape]) => [name, icon(shape)] as const),
         ['beside', `<p>${icon({ name: 'home-01' })} ${text.home}</p>`],

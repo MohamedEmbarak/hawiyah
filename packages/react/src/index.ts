@@ -1,7 +1,7 @@
 /** Native React components. Import @hawiyah/styles/styles.css once in the application. */
 export { Field } from './shared.js';
 export type { FieldProps } from './shared.js';
-export type { ButtonProps } from './button.js';
+export type { ButtonActionProps, ButtonLinkProps, ButtonProps, ButtonVariant } from './button.js';
 export { Button } from './button.js';
 export type { TextFieldProps } from './text-field.js';
 export { TextField } from './text-field.js';

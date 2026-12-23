@@ -3,7 +3,7 @@
 // while the browser is offline. The empty message is the application's own, with a button that clears the filters. After a
 // page change, and after that button, the application moves focus to the heading of the results.
 import { Component, signal } from '@angular/core';
-import { HwAppliedFiltersComponent, HwButtonDirective, HwCheckboxComponent, HwEmptyStateComponent, HwFilterGroupComponent, HwFilterPanelComponent, HwPaginationComponent, HwResultsViewComponent, HwSelectComponent, HwTableComponent, HwTextFieldComponent } from '@hawiyah/angular';
+import { HwAppliedFiltersComponent, HwButtonComponent, HwCheckboxComponent, HwEmptyStateComponent, HwFilterGroupComponent, HwFilterPanelComponent, HwPaginationComponent, HwResultsViewComponent, HwSelectComponent, HwTableComponent, HwTextFieldComponent } from '@hawiyah/angular';
 import { AppliedFilters, Button, Checkbox, EmptyState, FilterGroup, FilterPanel, Pagination, ResultsView, Select, Table, TextField } from '@hawiyah/react';
 import { createAppliedFilters, createFilterPanel, createPagination, createResultsView, enhance } from '@hawiyah/vanilla';
 import { AppliedFilters as VueAppliedFilters, Button as VueButton, Checkbox as VueCheckbox, EmptyState as VueEmptyState, FilterGroup as VueFilterGroup, FilterPanel as VueFilterPanel, Pagination as VuePagination, ResultsView as VueResultsView, Select as VueSelect, Table as VueTable, TextField as VueTextField } from '@hawiyah/vue';
@@ -121,7 +121,7 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-request-list',
       standalone: true,
-      imports: [HwAppliedFiltersComponent, HwButtonDirective, HwCheckboxComponent, HwEmptyStateComponent, HwFilterGroupComponent, HwFilterPanelComponent, HwPaginationComponent, HwResultsViewComponent, HwSelectComponent, HwTableComponent, HwTextFieldComponent],
+      imports: [HwAppliedFiltersComponent, HwButtonComponent, HwCheckboxComponent, HwEmptyStateComponent, HwFilterGroupComponent, HwFilterPanelComponent, HwPaginationComponent, HwResultsViewComponent, HwSelectComponent, HwTableComponent, HwTextFieldComponent],
       template: `<div class="hw-sidebar"><hw-filter-panel [label]="text.filters.label" [filterLabel]="text.filters.filterLabel" [applyLabel]="text.filters.applyLabel" [clearLabel]="text.filters.clearLabel" [activeCount]="store.items.length" [getActiveMessage]="text.filters.getActiveMessage" (applied)="store.apply()" (cleared)="store.clear()">
 <hw-filter-group [label]="text.filters.status">@for (option of text.statuses; track option.value) {<hw-checkbox [label]="option.label" name="status" [submitValue]="option.value" [value]="state().draft.status.includes(option.value)" (valueChange)="store.check(option.value, $event)" />}</hw-filter-group>
 <hw-filter-group [label]="text.filters.details"><hw-text-field [label]="text.filters.number" [hint]="text.filters.numberHint" name="number" pattern="REQ-[0-9]{4}" [value]="state().draft.number" (valueChange)="store.edit({number: $event})" /><hw-select [label]="text.filters.region" name="region" [placeholder]="text.filters.anyRegion" [options]="text.regions" [value]="state().draft.region" (valueChange)="store.edit({region: $event})" /></hw-filter-group></hw-filter-panel>

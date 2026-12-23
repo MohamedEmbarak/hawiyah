@@ -19,11 +19,11 @@ normal Angular AOT build.
 ```ts
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { HwTextFieldComponent, HwComboboxComponent, HwButtonDirective } from '@hawiyah/angular';
+import { HwTextFieldComponent, HwComboboxComponent, HwButtonComponent } from '@hawiyah/angular';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, HwTextFieldComponent, HwComboboxComponent, HwButtonDirective],
+  imports: [FormsModule, HwTextFieldComponent, HwComboboxComponent, HwButtonComponent],
   template: `
     <form #form="ngForm" (ngSubmit)="save()">
       <hw-text-field controlId="name" label="Name" name="name" [(ngModel)]="name" [required]="true" />
@@ -237,9 +237,11 @@ classes inside `hw-field`.
 The public members of a component class are its inputs, its outputs, the members
 of Angular Forms and these methods: `show()` and `close()` of Dialog, Drawer and
 NavigationDrawer; `show()`, `close()` and `toggle()` of Popover and Menu;
-`close()` of PortalHeader; and `focus()` of SearchField, DateFields,
-IdentifierField, IconButton, CopyButton, ErrorSummary, ConfirmationPanel and
-ResultsView. Every other member is `protected` or `private`, so a template
+`close()` of PortalHeader; and `focus()` of Button, IconButton, SearchField,
+DateFields, IdentifierField, CopyButton, ErrorSummary, ConfirmationPanel and
+ResultsView. A template reference on `[hwButton]` or `[hwIconButton]` is the
+component, whose `element` is the native button or anchor: `dialog.show(trigger.element)`.
+Every other member is `protected` or `private`, so a template
 reference or a `viewChild` cannot read it. To focus another control, focus the
 element whose id is its `controlId`.
 
@@ -262,7 +264,7 @@ control lists the application's ids, the ids of a surrounding field, the hint id
 and the error id, in that order and without duplicates. `id`, `class` and `style`
 stay on the host, and the inner control keeps `controlId`, so no id is duplicated.
 Wrapper components that are not value controls (`hw-progress`, `hw-meter`,
-`hw-timeline`, `hw-icon-button`, `hw-card`, `hw-notification-list`, `hw-feedback`
+`hw-timeline`, `hw-card`, `hw-notification-list`, `hw-feedback`
 and the components under Names) forward `aria-label`, `aria-labelledby` and
 `aria-describedby` in the same way: see "Where attributes land".
 The hosts of form controls are block boxes; `hw-toggle-group` generates no box
@@ -410,7 +412,7 @@ Changed defaults and markup:
 
 | Catalog entry / standalone export | Selector and specific API |
 | --- | --- |
-| Button — `HwButtonDirective` | `button[hwButton]`, `a[hwButton]`; `variant` (default `primary`), `size: sm/md/lg` (default `md`), `type`, `disabled`, `loading`. A native button is `type="button"` unless a type is written: the button that submits a form is `<button hwButton type="submit">`. `loading` disables the button natively and writes `aria-busy="true"`: it leaves the tab order and ignores click, Enter and Space and does not submit, so keep its label and return focus to it, or to the result, when the operation ends. `type`, `disabled` and `loading` are inputs, written statically or bound (`[disabled]="x"`, `[loading]="x"`); `[attr.type]`, `[attr.disabled]` and `[attr.aria-busy]` bound on the element are not supported. An `aria-busy` the application wrote stays while `loading` is false. On `a[hwButton]` no `type` and no `disabled` attribute is written and `loading` writes `aria-busy` only; anchors require `href` and have no disabled state. Other native attributes, events and form semantics are preserved. See [button notes](../../docs/nic-buttons.md). |
+| Button — `HwButtonComponent` | `button[hwButton]`, `a[hwButton]`; `variant` (default `primary`; `outline-danger` and `ghost-danger` for a quiet destructive action), `size: sm/md/lg` (default `md`), `icon` and `iconEnd` (packaged icons before and after the label), `fullWidth` (`true`, or `narrow` below 40rem only), `type`, `disabled`, `focusableWhenDisabled`, `loading` with `loadingMessage`, `pressed` (null: no such state) with `(pressedChange)`, `onColor`, `external` with `externalLabel`; public `element` and `focus()`. A native button is `type="button"` unless a type is written: the button that submits a form is `<button hwButton type="submit">`. `loading` writes `aria-busy="true"` and `aria-disabled="true"`, not `disabled`: the button keeps its focus and its label, shows a ring in the place of its icon, and a press, a click from script and Enter in a field do nothing. `loadingMessage` is what a screen reader hears once when it starts; it is required then. `focusableWhenDisabled` keeps a disabled button in the tab order in the same way: name the text with the reason in `aria-describedby`. `[(pressed)]` makes a toggle; `[pressed]` alone only shows the state. `type`, `disabled` and `loading` are inputs, written statically or bound (`[disabled]="x"`, `[loading]="x"`); `[attr.type]` and `[attr.disabled]` bound on the element are not supported. An `aria-busy`, `aria-pressed` or `aria-disabled` that the application wrote stays while the component has no value for it. `a[hwButton]` is a link: Enter follows it, no `type` is written, `disabled` takes the `href` away until it ends, `external` opens a new tab, and `loading` and `pressed` are reported and ignored. An address is a link, a change is a button. Other native attributes, events and form semantics are preserved, and `routerLink`, `hwMenuTrigger` and `hwPopoverTrigger` can stand on the same element. See [button notes](../../docs/nic-buttons.md). |
 | Field — `HwFieldComponent` | `hw-field`; optional `controlId` (generated), `label`, `hint`, `error`, `required`, `aria-describedby`. Wraps a Hawiyah value control, which takes its id and state, or a native control bound through a template reference (`#f`: `f.controlId`, `f.labelId`, `f.descriptionIds`, `f.required`, `f.invalid`). See "Field". |
 | TextField — `HwTextFieldComponent` | `hw-text-field`; string value, `type`, `placeholder`, `autocomplete`, `inputmode`, `readOnly`; `size: sm/md/lg` (default md), `variant: outline/filled` (default outline) style the native input. The native number input still emits a string; parse at your domain boundary. Text being typed is never rewritten: while a number or date is incomplete the value is `''`, and the input keeps what the user typed. |
 | Textarea — `HwTextareaComponent` | `hw-textarea`; string value, `maxLength`, `placeholder`, `readOnly`; `rows` is optional and has no default (the height comes from the stylesheet); `size: sm/md/lg`, `variant: outline/filled` style the native textarea. |
@@ -474,7 +476,6 @@ none on the host, on the server too. Write them as attributes or bind them as
 | `hw-tree-view`, `hw-calendar` | `ul[role=tree]`, `table.hw-calendar-grid`; also named by a surrounding `hw-field` |
 | `hw-progress`, `hw-meter` | the native `progress` / `meter` element |
 | `hw-timeline` | `ol.hw-timeline` |
-| `hw-icon-button` | `button.hw-icon-button` |
 | `hw-notification-list` | `section.hw-notification-list` (`label` is its visible `h2`, which names it through `aria-labelledby`) |
 | `hw-feedback` | `div.hw-feedback[role=group]` (`label` is the visible question, which names it through `aria-labelledby`) |
 | `hw-card` | `article.hw-card` or `a.hw-card` (no `label` input) |
@@ -513,12 +514,13 @@ technology see, and there is no inner element with the component's class.
 | `hw-empty-state` | `hw-empty` |
 | `hw-stat` | `hw-stat`, `data-tone`, `data-variant` |
 | `hw-cookie-consent` | `hw-cookie-consent`, `role="region"`, `hidden` while closed, `data-variant`; `aria-labelledby` unless the application names the host |
-| `a[hwLink]`, `button[hwButton]`, `a[hwButton]` | directives on the application's own element |
+| `a[hwLink]`, `button[hwButton]`, `a[hwButton]`, `button[hwIconButton]`, `a[hwIconButton]` | the application's own element |
 | layout hosts, `hw-side-navigation` | see Responsive composition and Side navigation |
 
 An attribute such a host writes only at times (`role` and `aria-label` of
 `hw-avatar`, `aria-label` of the two groups, `aria-labelledby` of
-`hw-cookie-consent`, `aria-busy` of `hwButton`, the link attributes of `hwLink`)
+`hw-cookie-consent`, `aria-busy`, `aria-disabled` and `aria-pressed` of the buttons,
+`aria-label` of `hwIconButton`, the link attributes of `hwLink` and the buttons)
 is written while the component has a value for it, and what the application
 wrote comes back otherwise. The attributes in the table that are always written
 belong to the component: use the input of the same purpose (`role`, `variant`,
@@ -578,12 +580,12 @@ describes:
 Put `hwPopoverTrigger` or `hwMenuTrigger` on your own button, a direct child of
 `hw-popover` or `hw-menu`. The directive keeps `aria-expanded`, `aria-controls`,
 `aria-haspopup` (Menu) and `disabled` on it, opens and closes the panel and gets
-the focus back. It combines with `hwButton`, whose own `disabled` and `loading`
-stay in force.
+the focus back. It combines with `hwButton` and `hwIconButton`, whose own `disabled`
+and `loading` stay in force.
 
 ```html
 <hw-menu label="إجراءات الطلب" [items]="actions" align="end" (action)="run($event)">
-  <button hwMenuTrigger hwButton variant="ghost" type="button" aria-label="المزيد"><span class="hw-icon" data-icon="menu-01" aria-hidden="true"></span></button>
+  <button hwMenuTrigger hwIconButton icon="menu-01" label="المزيد"></button>
 </hw-menu>
 ```
 
@@ -718,8 +720,8 @@ Changed defaults and markup:
 - Alert: without `role` a danger alert is `role="alert"` (was `status` for every
   tone): `<hw-alert tone="danger">` that must stay polite → `<hw-alert
   tone="danger" role="status">`.
-- Card and IconButton: `aria-label`, `aria-labelledby` and `aria-describedby` on
-  the host are forwarded to the article, anchor or button:
+- Card: `aria-label`, `aria-labelledby` and `aria-describedby` on
+  the host are forwarded to the article or anchor:
   `[attr.aria-label]="x"` on `hw-card` → `[aria-label]="x"`.
 - Progress: one `progress.hw-progress` named by `aria-label`, where it rendered
   `label.hw-stack > span + progress`; render a visible label yourself where it is
@@ -752,7 +754,7 @@ Changed defaults and markup:
   Reject, Preferences; the region is named by its heading through
   `aria-labelledby`.
 - `label` is optional with `aria-label` or `aria-labelledby` on `hw-progress`,
-  `hw-meter`, `hw-timeline`, `hw-icon-button`, `hw-notification-list`,
+  `hw-meter`, `hw-timeline`, `hw-notification-list`,
   `hw-feedback`, `hw-spinner`, `hw-button-group` and `hw-avatar-group`.
 
 ## Interaction guarantees
@@ -817,9 +819,10 @@ with `provideClientHydration()`. On the server the components emit markup only:
   role, name and `data-*` attributes in the server markup: the role of an alert,
   `role="img"` and the name of an avatar without an image, `role="group"` and
   the name of a button group, `role="region"`, `aria-labelledby` and `hidden` of
-  a closed CookieConsent. `type`, `disabled` and `aria-busy` of `hwButton` and
-  the attributes of `hwLink` (a disabled link has no `href`) are in the server
-  markup; the capturing listeners of a disabled link are added in the browser.
+  a closed CookieConsent. `type`, `disabled`, `aria-busy` and `aria-disabled` of the
+  buttons and the attributes of `hwLink` (a disabled link has no `href`) are in the server
+  markup; the capturing listeners of a disabled link and of a button that is
+  loading are added in the browser.
 - A dismiss, remove, read or preferences button is in the server markup when
   its listener is bound in the template. Feedback renders its comment step on
   the server when the value already has an answer, and its status element empty.
@@ -933,8 +936,8 @@ behavior. Readonly controls retain submitted values where HTML permits it.
 | `HwLinkDirective / a[hwLink]` | The link is the application's own anchor: `<a hwLink href="/x">Text</a>`. `href`, `routerLink`, `hreflang`, `download`, ARIA and every other native attribute and event stay on the real element, which gets the class `hw-link`. Inputs: `variant: default/neutral/standalone` (no `data-variant` unless given), `current` (writes `aria-current="page"`), `external` (writes `target="_blank"` and adds `noopener noreferrer` to the `rel` the anchor was written with), `disabled`. A disabled link has no `href`, `role="link"`, `aria-disabled="true"` and `tabindex="-1"`; click and auxclick are cancelled before the browser, a router directive or a listener of the application sees them, and the `href` the application last wrote is put back when `disabled` ends. Without these inputs the directive writes none of the attributes: an `aria-current="step"`, `target`, `rel`, `role` or `tabindex` of the application stays. Works with `routerLink` and with core `bindLinkNavigation` (see Client-side routing). The link is a directive only; the former link component is removed (migration under "Changed in 0.3.0 outside form controls"). [States](../../docs/nic-links.md). |
 | Icon — `HwIconComponent` | `hw-icon`; the host is the icon (`hw-icon.hw-icon`). `name: IconName` (required: a packaged name, or an own one), `size: sm/md/lg` (14, 20, 24px; without it the size that the component around it gives, 24px on its own), `label`, `directional`. Hidden from assistive technology; with `label`, or an `aria-label` on the host, it is an image with that name. The arrows to the left, to the right and out of the page turn in a right-to-left page; `[directional]="false"` keeps one that is meant physically. An own drawing is a CSS rule that sets `--hw-icon-image`; in development a warning names an icon without artwork. |
 | FeaturedIcon — `HwFeaturedIconComponent` | `hw-featured-icon`, for an icon larger than 24px; the host is the tile. `icon` (required), `size: sm/md/lg/xl` (32, 40, 48, 56px; `md`), `tone: neutral/primary/info/success/warning/danger` (`primary`), `iconStyle: light/outline/dark` (`light`), `shape: circle/square` (`circle`). Decoration beside a text; an `aria-label` on the host makes it an image. |
-| IconButton | `hw-icon-button`; `label` is the accessible name, required unless `aria-label` or `aria-labelledby` is written on the host (see Names); `aria-describedby` is forwarded as well and the host keeps none of the three. `type` (button), `disabled`, `loading`, `pressed`, `expanded`, `controls`, `hasPopup`, `variant` (ghost), `size` (md), `shape: square/circle`, `form`, `name`, `value`; `activated(MouseEvent)`; public `focus()`. Project a decorative icon. |
-| ButtonGroup | `hw-button-group`; the host is the group (`hw-button-group.hw-button-group[role=group]`); `variant: default/attached`, `orientation: horizontal/vertical` (no `data-variant` and no `data-orientation` unless given); project native buttons or IconButtons. `label` is written as the `aria-label` of the host and is required unless the host itself carries `aria-label` or `aria-labelledby`; while `label` is given it wins over an application `aria-label`, which returns when `label` is removed: give one source of the name. |
+| IconButton — `HwIconButtonComponent` | `button[hwIconButton]`, `a[hwIconButton]`, on your own element like `hwButton`, with the same inputs for its states: `<button hwIconButton icon="search-01" label="Search" (click)="open()"></button>`. `label` is the accessible name, required unless `aria-label` or `aria-labelledby` is written on the element, which win. `icon` is a packaged icon; an own drawing is the content instead. `variant` (ghost), `shape: square/circle`. The name shows in a bubble while the pointer rests on the button or it has the keyboard focus: `tooltip` (true; `false` where the same words stand beside it), `tooltipPlacement: top/bottom/start/end` (top first). On a touch screen only a long press shows it, so a sign that is not known everywhere needs a visible text. With `hwTooltipTrigger` on the button only that tooltip shows. `badge` puts a short text such as `3` on the corner of the icon and requires `badgeLabel`, its words ("3 unread notifications"), which describe the button; `badgeLabel` alone draws a dot. |
+| ButtonGroup | `hw-button-group`; the host is the group (`hw-button-group.hw-button-group[role=group]`); `variant: default/attached`, `orientation: horizontal/vertical` (no `data-variant` and no `data-orientation` unless given), `narrowLayout: wrap/stack` (`stack`: below 40rem the buttons stand below each other over the whole width), `size` for the buttons without a size of their own, `disabled` for all of them, `onColor`. A group in a group starts again. An attached row with text becomes a joined column below 40rem by itself. Project `hwButton` and `hwIconButton` elements. `label` is written as the `aria-label` of the host and is required unless the host itself carries `aria-label` or `aria-labelledby`; while `label` is given it wins over an application `aria-label`, which returns when `label` is removed: give one source of the name. |
 | Chip | `hw-chip`; the host is the chip (`hw-chip.hw-chip`); `tone: neutral/success/warning/danger/info` (default `neutral`), `variant: soft/outline` (no `data-variant` unless given), `size: sm/lg`, `disabled`. Remove: while a `(removed)` listener is bound the chip ends with a plain `button[type=button]` (no `hw-button` class; 24px square from the chip rule) that holds the `cancel-01` icon and is named by `removeLabel`, required then and not otherwise; `disabled` disables it. `(removed)` has no payload and asks the application to remove the chip. A chip removed while its button had focus hands focus to the remove button of the next chip beside it, else of the previous one; when the last chip goes the application places focus, for example on the control that adds chips. |
 | DescriptionList | `hw-description-list`; `items: {term,description}[]`, `variant: stacked/horizontal/compact` (stacked is the default and writes no `data-variant`); `dl.hw-description-list > div > dt, dd` inside the host. `[itemTemplate]` (`TemplateRef<{$implicit: HwDescriptionItem; index: number}>`) displays the description of each item in its place; further native `dt` and `dd` can be projected. |
 | Stat | `hw-stat`; the host is the stat (`hw-stat.hw-stat`): `span.hw-stat-label`, `strong.hw-stat-value`, `p.hw-stat-description` (when given), `span.hw-stat-trend`, default content. Required `label`; `value: string \| number` (printed as given), `description`, `trend`, `trendTone: success/danger` (`data-tone` on the trend), `tone: neutral/success/danger`, `variant: plain`. Rich content: project `[hwStatValue]` into the value and `[hwStatTrend]` into the trend; it is rendered after the string input, so pass one of the two. Both regions are always rendered and an empty trend is hidden by the stylesheet. A currency value carries its hidden currency name: see "Stat with a currency value". |
