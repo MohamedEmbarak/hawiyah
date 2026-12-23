@@ -88,7 +88,7 @@ export const CardIcon = defineComponent({
     tone: { type: String as PropType<'primary' | 'neutral' | 'info' | 'success' | 'warning' | 'danger'>, default: 'primary' },
     iconStyle: { type: String as PropType<'light' | 'outline' | 'dark'>, default: 'light' },
   },
-  setup(props, { attrs }) { return () => h(FeaturedIcon, mergeProps(attrs, { class: 'hw-card-icon', ...props })); },
+  setup(props, { attrs }) { return () => h(FeaturedIcon, { ...attrs, ...props, class: ['hw-card-icon', attrs.class] }); },
 });
 /** The anchor of a card. While it is disabled it takes the focus only with a reason that can be read. */
 export function cardAnchor(card: CardOwner | undefined, { href, disabled, ...attrs }: Attributes & { href?: string; disabled?: boolean }, content?: unknown): VNode {
@@ -156,7 +156,7 @@ export const Card = defineComponent({
       const content = [
         (stacked || slots.header) && h('header', { class: 'hw-card-header', id: speaking, 'data-orientation': stacked ? 'vertical' : undefined, 'data-actions': acting ? 'true' : undefined }, [
           props.icon && h(CardIcon, { icon: props.icon }),
-          titled && h(CardTitle, { headingLevel: props.headingLevel }, () => linked && !action ? h(CardLink, link, () => props.title) : props.title),
+          titled && h(CardTitle, { headingLevel: props.headingLevel }, () => linked && !action ? cardAnchor(owner, { ...link, class: 'hw-card-link' }, props.title) : props.title),
           hasText(props.description) && h(CardDescription, null, () => props.description),
           reason && h('p', { class: 'hw-card-reason', id: reason }, props.disabledReason),
           slots.header?.(),
@@ -165,7 +165,7 @@ export const Card = defineComponent({
         (hasContent(children) || !(picture || stacked || opens || action)) && h('div', { class: 'hw-card-body', id: stacked || slots.header ? undefined : speaking }, children),
         label && h('div', { class: 'hw-card-expand' }, [h('button', { type: 'button', class: 'hw-button', id: `${id}-expand`, 'data-variant': 'link', 'data-size': 'sm', 'aria-expanded': open, 'aria-controls': `${id}-details`, 'aria-labelledby': titled ? `${id}-expand ${owner.titleId()}` : undefined, 'aria-describedby': reason, 'aria-disabled': props.disabled || undefined, onClick: () => { if (!props.disabled) model.set(!model.asked()); } }, label)]),
         opens && (label ? h(DetailsRegion, { id: `${id}-details`, open, disabled: props.disabled, held: () => model.value.value, onFound: () => model.set(true) }, () => details) : h('div', { class: 'hw-card-details', id: `${id}-details` }, details)),
-        (action || slots.footer) && h('footer', { class: 'hw-card-footer' }, [action && h(CardLink, link, () => props.actionLabel), slots.footer?.()]),
+        (action || slots.footer) && h('footer', { class: 'hw-card-footer' }, [action && cardAnchor(owner, { ...link, class: 'hw-button hw-card-link', id: `${id}-action`, 'data-variant': 'secondary', 'aria-labelledby': titled ? `${id}-action ${owner.titleId()}` : undefined }, props.actionLabel), slots.footer?.()]),
       ];
       return root([
         !bottom && picture,

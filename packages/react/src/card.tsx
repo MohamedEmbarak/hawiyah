@@ -73,7 +73,7 @@ export function CardAnchor({ disabled, href, role, tabIndex, onClick, onAuxClick
 export function CardLink({ id, className, ...props }: CardLinkProps) {
   const card = useContext(CardContext), link = card?.link, title = useContext(InCardTitle), own = id ?? (title || !card ? undefined : `${card.base}-action`);
   useLayoutEffect(() => { if (!link) return; link(true); return () => link(false); }, [link]);
-  return <CardAnchor aria-labelledby={title || !card || props['aria-label'] ? undefined : `${own} ${card.titleId}`} data-variant={title ? undefined : 'secondary'} {...props} id={own} className={cx(!title && 'hw-button', 'hw-card-link', className)} />;
+  return <CardAnchor data-variant={title ? undefined : 'secondary'} {...props} id={own} aria-labelledby={props['aria-labelledby'] ?? (title || !card || props['aria-label'] ? undefined : `${own} ${card.titleId}`)} className={cx(!title && 'hw-button', 'hw-card-link', className)} />;
 }
 
 export interface CardProps extends Omit<CardRootProps, 'title'> {
@@ -124,7 +124,7 @@ export function Card({ media, icon, title, headingLevel, description, header, ac
   const content = <>
     {(stacked || header) && <header className="hw-card-header" id={speaking} data-orientation={stacked ? 'vertical' : undefined} data-actions={actions ? 'true' : undefined}>
       {icon && <CardIcon icon={icon} />}
-      {titled && <CardTitle headingLevel={headingLevel}>{linked && !action ? <CardLink {...link}>{title}</CardLink> : title}</CardTitle>}
+      {titled && <CardTitle headingLevel={headingLevel}>{linked && !action ? <CardAnchor {...link} className="hw-card-link">{title}</CardAnchor> : title}</CardTitle>}
       {description && <CardDescription>{description}</CardDescription>}
       {reason && <p className="hw-card-reason" id={reason}>{disabledReason}</p>}
       {header}
@@ -133,7 +133,7 @@ export function Card({ media, icon, title, headingLevel, description, header, ac
     {(hasText(children) || !(picture || stacked || opens || action)) && <div className="hw-card-body" id={stacked || header ? undefined : speaking}>{children}</div>}
     {label && <div className="hw-card-expand"><button ref={button} type="button" className="hw-button" id={`${base}-expand`} data-variant="link" data-size="sm" aria-expanded={open} aria-controls={`${base}-details`} aria-labelledby={titled ? `${base}-expand ${titleId}` : undefined} aria-describedby={reason} aria-disabled={disabled || undefined} onClick={() => { if (!disabled) setOpen(held => !held); }}>{label}</button></div>}
     {opens && (label ? <DetailsRegion id={`${base}-details`} open={open} disabled={Boolean(disabled)} button={button} onFound={() => setOpen(true)}>{details}</DetailsRegion> : <div className="hw-card-details" id={`${base}-details`}>{details}</div>)}
-    {(action || footer) && <footer className="hw-card-footer">{action && <CardLink {...link}>{actionLabel}</CardLink>}{footer}</footer>}
+    {(action || footer) && <footer className="hw-card-footer">{action && <CardAnchor {...link} className="hw-button hw-card-link" id={`${base}-action`} data-variant="secondary" aria-labelledby={titled ? `${base}-action ${titleId}` : undefined}>{actionLabel}</CardAnchor>}{footer}</footer>}
   </>;
   return <CardFrame {...props} base={base} action={linked} reason={reason} disabled={disabled}>
     {placement !== 'bottom' && picture}
