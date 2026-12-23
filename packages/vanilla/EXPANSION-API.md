@@ -446,6 +446,9 @@ of a carousel that does not loop, the arrow gets `aria-disabled="true"` instead 
 for fewer than two slides, an authored `disabled` or a disabled root. Optional `[data-hw-carousel-track]` and
 `[data-hw-carousel-dot="0"]` markers enable the shared sliding track and authored
 position buttons; see [carousel source/API notes](../../docs/nic-carousel.md);
+with a track inside `.hw-carousel-viewport` a finger or a pen turns the slides
+(`swipe`, `data-hw-swipe="false"` for no), and an element with `data-hw-no-swipe`
+inside a slide keeps its own gestures;
 `index` or `data-hw-index` is the initial slide (zero-based), `onIndexChange(index)`
 and `hw:change` `{ index }` report a change, and `data-hw-loop="true"` (`loop`)
 makes the arrows wrap;

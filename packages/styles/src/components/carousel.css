@@ -26,15 +26,20 @@
 .hw-carousel-viewport { overflow: hidden; padding-block: .5rem; }
 .hw-carousel-track {
   display: flex; gap: var(--hw-carousel-gap, 1rem); inline-size: 100%;
-  transform: translateX(calc(-1 * var(--_hw-inline-sign, 1) * var(--hw-carousel-index, 0) * (100% + var(--hw-carousel-gap, 1rem))));
+  transform: translateX(calc(var(--hw-carousel-drag, 0px) - var(--_hw-inline-sign, 1) * var(--hw-carousel-index, 0) * (100% + var(--hw-carousel-gap, 1rem))));
   transition: transform var(--hw-duration-carousel) var(--hw-ease-carousel);
 }
+/* The browser keeps scrolling up and down and zooming; a finger that moves sideways turns the slides. */
+.hw-carousel:not([data-hw-swipe='false']) > .hw-carousel-viewport { touch-action: pan-y pinch-zoom; }
 .hw-carousel-track > .hw-carousel-slide { box-sizing: border-box; flex: 0 0 100%; inline-size: 100%; visibility: visible; transition: visibility 0s; }
 /* hidden is retained as the no-CSS/no-enhancement fallback. In track mode the
    inactive panel occupies space, but inert and aria-hidden protect interaction
    immediately. Delayed visibility lets the outgoing panel finish sliding. */
 .hw-carousel[data-hw-carousel-ready] > .hw-carousel-viewport > .hw-carousel-track > .hw-carousel-slide[hidden] { display: block !important; }
 .hw-carousel-track > .hw-carousel-slide[aria-hidden='true'] { visibility: hidden; transition: visibility 0s linear var(--hw-duration-carousel); }
+/* Under a finger the row follows at once and the slides beside the one in view show. They stay inert. */
+.hw-carousel[data-hw-swiping] > .hw-carousel-viewport > .hw-carousel-track { transition: none; }
+.hw-carousel[data-hw-swiping] > .hw-carousel-viewport > .hw-carousel-track > .hw-carousel-slide { visibility: visible; transition: none; }
 .hw-carousel[data-hw-carousel-ready] > .hw-carousel-controls {
   position: absolute; inset-inline: 0; inset-block-end: 0; margin: 0;
   padding-inline: 1rem; display: flex; flex-wrap: wrap; align-items: center;
