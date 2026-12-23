@@ -1,33 +1,54 @@
-:where(.hw-notification a):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-color-focus);
-  outline-offset: var(--hw-focus-offset);
-}
+/* NotificationList: the messages for a reader, in a named section with one list. One markup in the four adapters; in Angular
+   the section stands in its host hw-notification-list.
+   <section class="hw-notification-list" aria-labelledby="messages-title" tabindex="-1">
+     <h2 id="messages-title">Notifications</h2>
+     <ul>
+       <li data-state="unread">
+         <h3><a class="hw-link" href="/requests/1042">Request 1042 was approved</a></h3>
+         <span class="hw-badge" data-tone="info">Unread</span>
+         <p>Your licence is ready.</p>
+         <time datetime="2026-10-28">28 October 2026</time>
+         content of the application
+         <div class="hw-notification-actions"><button class="hw-button" data-variant="ghost" data-hw-mark-read>Mark as read</button></div>
+         <button class="hw-button" data-variant="ghost" data-hw-dismiss aria-label="Remove: Request 1042 was approved">.hw-icon</button>
+       </li>
+     </ul>
+   </section>
+   A read entry has data-state="read" and neither the badge nor the button. The section has tabindex="-1" while it has a
+   button that can go away, so that the focus has a place. Without entries one p stands in the place of the list. */
 .hw-notification-list { border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); }
-.hw-notification-list > ul { margin: 0; padding: 0; list-style: none; }
-.hw-notification, :is(.hw-notification-list > ul > li, .hw-notification-list > li) { position: relative; display: flex; align-items: start; gap: var(--hw-space-3); padding: var(--hw-space-4); }
-.hw-notification + .hw-notification { border-block-start: 1px solid var(--hw-color-border); }
-.hw-notification > div { flex: 1; min-inline-size: 0; }
-.hw-notification :is(strong, a) { font-size: var(--hw-text-sm); font-weight: var(--hw-weight-semibold); }
-.hw-notification p { margin-block: var(--hw-space-1); color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
-.hw-notification :is(time, div > span:not(.hw-sr-only)) { color: var(--hw-color-text-subtle); font-size: var(--hw-text-xs); }
-.hw-notification[data-state='unread'] { background: var(--hw-color-primary-subtle); }
-.hw-notification[data-state='unread']::before { content: ''; flex: none; inline-size: 0.375rem; block-size: 0.375rem; margin-block-start: 0.6rem; border-radius: 50%; background: var(--hw-color-primary); }
-.hw-notification:first-child { border-start-start-radius: var(--hw-radius-lg); border-start-end-radius: var(--hw-radius-lg); }
-.hw-notification:last-child { border-end-start-radius: var(--hw-radius-lg); border-end-end-radius: var(--hw-radius-lg); }
+.hw-notification-list > ul, .hw-notification-list:is(ul, ol) { margin: 0; padding: 0; list-style: none; }
 .hw-notification-list > :is(h1, h2, h3, h4, h5, h6, p) { margin: 0; padding: var(--hw-space-4); }
 .hw-notification-list > :is(h1, h2, h3, h4, h5, h6) { border-block-end: 1px solid var(--hw-color-border); font-size: var(--hw-text-lg); }
-:is(.hw-notification-list > ul > li, .hw-notification-list > li) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--hw-space-2) var(--hw-space-3); }
-:is(.hw-notification-list > ul > li, .hw-notification-list > li) + li { border-block-start: 1px solid var(--hw-color-border); }
-:is(.hw-notification-list > ul > li, .hw-notification-list > li) > :is(h1, h2, h3, h4, h5, h6, p, time, div) { grid-column: 1; min-inline-size: 0; margin: 0; }
-:is(.hw-notification-list > ul > li, .hw-notification-list > li) > :is(h1, h2, h3, h4, h5, h6) { font-size: var(--hw-text-sm); font-weight: var(--hw-weight-semibold); }
-:is(.hw-notification-list > ul > li, .hw-notification-list > li) > :is(p, time) { color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
-:is(.hw-notification-list > ul > li, .hw-notification-list > li) > button { grid-column: 2; max-inline-size: 12rem; align-self: start; }
-:is(.hw-notification-list > ul > li, .hw-notification-list > li) > .hw-badge { grid-column: 2; justify-self: start; }
-:is(.hw-notification-list > ul > li, .hw-notification-list > li)[data-state='unread'] { background: var(--hw-color-primary-subtle); }
-:is(.hw-notification-list > ul > li, .hw-notification-list > li)[data-state='unread'] :is(p, time, div > span:not(.hw-sr-only)) { color: var(--hw-color-primary-text); }
-.hw-notification[data-state='unread']::before { position: absolute; inset-inline-start: var(--hw-space-2); inset-block-start: var(--hw-space-4); }
-@media (forced-colors: active) {
-  .hw-notification[data-state='unread']::before { background: Highlight; }
+/* One grid for every entry: the title, the badge and the close button share the first row. Its lines have names. */
+:is(.hw-notification-list > ul > li, .hw-notification-list > li) {
+  --_hw-notification-line: calc(var(--hw-text-sm) * var(--hw-leading-normal));
+  position: relative; display: grid; grid-template-columns: [text] minmax(0, 1fr) [badge] auto [close] auto [end]; align-items: start; gap: var(--hw-space-1) var(--hw-space-2);
+  padding: var(--hw-space-4); font-size: var(--hw-text-sm); overflow-wrap: anywhere;
 }
-.hw-notification-list:is(ul, ol) { margin: 0; padding: 0; list-style: none; }
-.hw-notification-list > li > a { grid-column: 1; min-inline-size: 0; font-size: var(--hw-text-sm); }
+:is(.hw-notification-list > ul > li, .hw-notification-list > li) + li { border-block-start: 1px solid var(--hw-color-border); }
+/* Everything else spans the entry, also the content of the application. */
+:is(.hw-notification-list > ul > li, .hw-notification-list > li) > * { grid-column: text / end; min-inline-size: 0; }
+:is(.hw-notification-list > ul > li, .hw-notification-list > li) > :is(h1, h2, h3, h4, h5, h6) { grid-column: text; grid-row: 1; align-self: baseline; margin: 0; font-size: inherit; font-weight: var(--hw-weight-semibold); }
+:is(.hw-notification-list > ul > li, .hw-notification-list > li) > .hw-badge { grid-column: badge; grid-row: 1; align-self: baseline; }
+:is(.hw-notification-list > ul > li, .hw-notification-list > li) > :is(p, time) { margin: 0; color: var(--hw-color-text-muted); }
+/* The close button is higher than a line and wider than its icon: it takes no height from the title, and all of them stand in one line. */
+:is(.hw-notification-list > ul > li, .hw-notification-list > li) > .hw-button[data-hw-dismiss] {
+  --hw-button-fg: var(--hw-color-text-muted); --hw-button-hover: var(--hw-color-surface-hover);
+  grid-column: close; grid-row: 1; min-block-size: 2.5rem; padding: 0 calc(0.625rem - 1px); margin-block: calc((var(--_hw-notification-line) - 2.5rem) / 2); margin-inline-end: -0.625rem;
+}
+.hw-notification-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); }
+/* The labels have the size of the text, and the first one begins where the text begins. */
+.hw-notification-actions > .hw-button[data-variant='ghost'] { padding-inline: var(--hw-space-2); font-size: inherit; }
+.hw-notification-actions > .hw-button[data-variant='ghost']:first-child { margin-inline-start: calc(-1 * var(--hw-space-2) - 1px); }
+:is(.hw-notification-list > ul > li, .hw-notification-list > li)[data-state='unread'] { background: var(--hw-color-primary-subtle); }
+:is(.hw-notification-list > ul > li, .hw-notification-list > li)[data-state='unread'] > :is(p, time) { color: var(--hw-color-primary-text); }
+@media (max-width: 39.999rem) {
+  /* The badge stands under the title, which gets its width. */
+  :is(.hw-notification-list > ul > li, .hw-notification-list > li) { grid-template-columns: [text badge] minmax(0, 1fr) [close] auto [end]; }
+  :is(.hw-notification-list > ul > li, .hw-notification-list > li) > .hw-badge { grid-row: 2; justify-self: start; }
+}
+@media (pointer: coarse) {
+  .hw-notification-actions > .hw-button { min-block-size: 2.75rem; }
+  :is(.hw-notification-list > ul > li, .hw-notification-list > li) > .hw-button[data-hw-dismiss]::after { content: ''; position: absolute; inset: -3px; }
+}

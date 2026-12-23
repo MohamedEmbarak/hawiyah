@@ -82,12 +82,12 @@ test('[TIMELINE-03] a timeline item heading is 16px medium, and the item is as h
   expect(hosted.height).toBeCloseTo(bare.height,0);expect(hosted.width).toBeCloseTo(bare.width,0);
 });
 
-const notifications=`<section class="hw-notification-list" aria-labelledby="notifications-title" tabindex="-1"><h2 id="notifications-title">Notifications</h2><ul><li data-state="unread" id="unread"><h3><a class="hw-link" href="#request">Request approved and ready to collect</a></h3><span class="hw-badge" data-tone="info">New</span><p>Your commercial licence is ready.</p><time datetime="2026-10-28T09:00:00+03:00">28 October</time><button type="button" class="hw-button" data-variant="ghost" data-size="md" data-hw-mark-read>Mark as read</button><button type="button" class="hw-button" data-variant="ghost" data-size="md" data-hw-dismiss aria-label="Dismiss: Request approved"><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button></li></ul></section>`;
+const notifications=`<section class="hw-notification-list" aria-labelledby="notifications-title" tabindex="-1"><h2 id="notifications-title">Notifications</h2><ul><li data-state="unread" id="unread"><h3><a class="hw-link" href="#request">Request approved and ready to collect</a></h3><span class="hw-badge" data-tone="info">New</span><p>Your commercial licence is ready.</p><time datetime="2026-10-28T09:00:00+03:00">28 October</time><div class="hw-notification-actions"><button type="button" class="hw-button" data-variant="ghost" data-size="md" data-hw-mark-read>Mark as read</button></div><button type="button" class="hw-button" data-variant="ghost" data-size="md" data-hw-dismiss aria-label="Dismiss: Request approved"><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button></li></ul></section>`;
 for(const lang of ['en','ar'] as const)
   test(`[NOTIFICATION-04] at 320px the parts of an unread item do not overlap and both buttons keep a 24px target (${lang})`,async({page})=>{
     await page.setViewportSize({width:320,height:800});
     await openFixture(page,notifications,{lang});
-    const parts=await Promise.all(['#unread > h3','#unread > .hw-badge','#unread > p','#unread > [data-hw-mark-read]','#unread > [data-hw-dismiss]'].map(selector=>box(page,selector)));
+    const parts=await Promise.all(['#unread > h3','#unread > .hw-badge','#unread > p','#unread [data-hw-mark-read]','#unread > [data-hw-dismiss]'].map(selector=>box(page,selector)));
     for(let first=0;first<parts.length;first++) for(let second=first+1;second<parts.length;second++) expect(overlap(parts[first]!,parts[second]!),`parts ${first} and ${second}`).toBe(false);
     for(const button of parts.slice(3)){expect(button.width).toBeGreaterThanOrEqual(24);expect(button.height).toBeGreaterThanOrEqual(24);}
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

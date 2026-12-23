@@ -483,7 +483,7 @@ describe('Angular server rendering', () => {
     const [list, archive] = hostsOf(lists.html, 'hw-notification-list');
     const title = /^<section aria-labelledby="([^"]+)" class="hw-notification-list" tabindex="-1"><h2 id="\1">Notifications<\/h2><ul>/.exec(list!.content);
     expect(title).not.toBeNull();
-    expect(list!.content).toContain('<li data-state="unread"><h3>Approved</h3><hw-badge class="hw-badge" data-tone="info">Unread</hw-badge><p>R-1</p><time datetime="2026-10-28T09:00:00+03:00">Today</time><button class="hw-button" data-hw-mark-read="" data-size="md" data-variant="ghost" type="button">Mark as read: Approved</button><button aria-label="Dismiss: Approved" class="hw-button" data-hw-dismiss="" data-size="md" data-variant="ghost" type="button">');
+    expect(list!.content).toContain('<li data-state="unread"><h3>Approved</h3><hw-badge class="hw-badge" data-tone="info">Unread</hw-badge><p>R-1</p><time datetime="2026-10-28T09:00:00+03:00">Today</time><div class="hw-notification-actions"><button class="hw-button" data-hw-mark-read="" data-size="md" data-variant="ghost" type="button">Mark as read: Approved</button></div><button aria-label="Dismiss: Approved" class="hw-button" data-hw-dismiss="" data-size="md" data-variant="ghost" type="button">');
     expect(list!.content).toContain('<li data-state="read"><h3><a class="hw-link" href="https://example.org/r">Reminder</a></h3><button aria-label="Dismiss: Reminder"');
     expect(archive!.content).toBe('<section aria-label="Archive" class="hw-notification-list"><p>No notifications</p></section>');
   });

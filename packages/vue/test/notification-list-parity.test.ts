@@ -86,7 +86,7 @@ it('[TEXT-03][content-display-21][R11][R12] buttons only with their handlers: ma
   expect(host.querySelectorAll('.none button')).toHaveLength(0);
   const read = [...host.querySelectorAll('.read button')];
   expect(read).toHaveLength(1);
-  expect(read[0]!.matches('li[data-state=unread] > button.hw-button[type=button][data-variant=ghost][data-size=md][data-hw-mark-read]')).toBe(true);
+  expect(read[0]!.matches('li[data-state=unread] > .hw-notification-actions > button.hw-button[type=button][data-variant=ghost][data-size=md][data-hw-mark-read]')).toBe(true);
   expect(read[0]!.textContent).toBe('Mark Ready read');
   const dismiss = [...host.querySelectorAll('.dismiss button')];
   expect(dismiss.map(button => button.getAttribute('aria-label'))).toEqual(['Dismiss Ready', 'Dismiss Received']);
