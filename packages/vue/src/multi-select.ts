@@ -134,7 +134,7 @@ export const MultiSelect = defineComponent({
           ),
         ],
         // The search input takes the attributes and the id.
-        { root: { class: "hw-field hw-multi-select", "aria-label": ariaLabel, "data-hw-readonly": readOnly ? "true" : undefined } },
+        { root: { ref: group, class: "hw-field hw-multi-select", "aria-label": ariaLabel, "data-hw-readonly": readOnly ? "true" : undefined } },
       );
     };
   },
