@@ -12,6 +12,8 @@ const id = 'toggle-group-options', languages = ['en', 'ar'] as const, themes = [
 const at = (page: Page, adapter: Adapter, name: string) => section(page, adapter).locator(`[data-look="${name}"]`);
 const segments = (page: Page, adapter: Adapter, name: string) => at(page, adapter, name).locator('.hw-toggle-group-list > :is(label, button)');
 const boxes = (all: Locator) => all.evaluateAll((nodes) => nodes.map((node) => { const { left, right, top, bottom, width, height } = node.getBoundingClientRect(); return { left, right, top, bottom, width, height }; }));
+/** Where the words of a segment stand. */
+const textBoxes = (all: Locator) => all.evaluateAll((nodes) => nodes.map((node) => { const range = document.createRange(); range.selectNodeContents([...node.childNodes].find((child) => child.nodeType === Node.TEXT_NODE && child.textContent!.trim())!); const { left, right } = range.getBoundingClientRect(); return { left, right }; }));
 const rounded = (values: readonly number[]) => [...new Set(values.map((value) => Math.round(value)))];
 const said = (page: Page) => page.evaluate(() => [...document.querySelectorAll('[role="status"]')].map((region) => region.textContent!.trim()).filter(Boolean));
 
@@ -23,7 +25,7 @@ for (const adapter of ADAPTERS) {
       for (const [index, segment] of (await boxes(all)).entries()) {
         const icon = await box(all.nth(index).locator('.hw-icon')); expect(segment.width, name).toBeGreaterThanOrEqual(76); expect([icon.width, icon.height, Math.round((icon.top + icon.bottom - segment.top - segment.bottom) / 2)], name).toEqual([20, 20, 0]);
         if (name === 'alone') expect(Math.abs((icon.left + icon.right - segment.left - segment.right) / 2)).toBeLessThanOrEqual(1);
-        else { const text = await all.nth(index).evaluate((node) => { const range = document.createRange(); range.selectNodeContents([...node.childNodes].find((child) => child.nodeType === Node.TEXT_NODE && child.textContent!.trim())!); const { left, right } = range.getBoundingClientRect(); return { left, right }; }); expect(Math.round(lang === 'ar' ? icon.left - text.right : text.left - icon.right)).toBe(8); }
+        else { const text = (await textBoxes(all))[index]!; expect(Math.round(lang === 'ar' ? icon.left - text.right : text.left - icon.right)).toBe(8); }
       }
     }
     await page.setViewportSize(NARROW); for (const name of ['icons', 'alone']) expect(rounded((await boxes(segments(page, adapter, name))).map(({ height }) => height)), name).toEqual([48]);
@@ -40,7 +42,7 @@ for (const adapter of ADAPTERS) {
           const corners = await segments(page, adapter, name).evaluateAll((nodes) => nodes.map((node) => { const style = getComputedStyle(node); return [style.borderStartStartRadius, style.borderStartEndRadius, style.borderEndEndRadius, style.borderEndStartRadius].map(Number.parseFloat); })), [outer, inner] = [corners[0]![0]!, corners[1]![0]!];
           expect(corners, where).toEqual([[outer, outer, inner, inner], [inner, inner, inner, inner], [inner, inner, outer, outer]]); expect(outer, where).toBeGreaterThan(0);
           // The text starts at the edge where reading starts.
-          expect(await segments(page, adapter, name).evaluateAll((nodes) => rounded(nodes.map((node) => { const range = document.createRange(); range.selectNodeContents([...node.childNodes].find((child) => child.nodeType === Node.TEXT_NODE && child.textContent!.trim())!); const text = range.getBoundingClientRect(), own = node.getBoundingClientRect(); return getComputedStyle(node).direction === 'rtl' ? own.right - text.right : text.left - own.left; })).length, where).toBe(1);
+          const texts = await textBoxes(segments(page, adapter, name)); expect(rounded(texts.map((text, index) => lang === 'ar' ? all[index]!.right - text.right : text.left - all[index]!.left)), where).toHaveLength(1);
         }
       }
     }

@@ -179,7 +179,7 @@ it('[TOGGLE-GROUP-06] a bound single value whose notification the application ig
   const { host } = await mount(<form><ToggleGroup label="العرض" name="view" options={options} value="a" onValueChange={changes} /></form>);
   const radios = Array.from(host.querySelectorAll<HTMLInputElement>('input[type=radio]'));
   await act(async () => radios[1]!.click());
-  expect(changes.mock.calls).toEqual([['b']]); expect(radios.map(radio => radio.checked)).toEqual([true, false]);
+  expect(changes.mock.calls).toEqual([['b', options[1]]]); expect(radios.map(radio => radio.checked)).toEqual([true, false]);
   expect(new FormData(host.querySelector('form')!).get('view')).toBe('a');
 });
 
@@ -190,14 +190,14 @@ it('[TOGGLE-GROUP-01][TOGGLE-GROUP-04][TOGGLE-GROUP-05][MSG-01][actions-9][E02][
   </div>);
   const single = q(host, '#single');
   expect(single.hasAttribute('name')).toBe(false); expect(single.hasAttribute('form')).toBe(false);
-  expect(children(single)).toEqual(['legend.hw-label', 'label', 'label', 'p.hw-hint', 'p.hw-error']);
+  expect(children(single)).toEqual(['legend.hw-label', 'div.hw-toggle-group-list', 'p.hw-hint', 'p.hw-error']); expect(children(single.children[1]!)).toEqual(['label', 'label']);
   const option = single.querySelector('label')!;
   expect(option.outerHTML).not.toMatch(/hw-choice|hw-radio|data-selected|<span/); expect(children(option)).toEqual(['input']);
   expect(option.querySelector('input')!.getAttribute('name')).toBe('view'); expect(option.querySelector('input')!.getAttribute('form')).toBe('f');
   const hint = single.querySelector('.hw-hint')!.id, error = single.querySelector('.hw-error')!.id;
   expect(single.getAttribute('aria-describedby')).toBe(`extra ${hint} ${error}`); expect(single.getAttribute('aria-invalid')).toBe('true');
   const multiple = q(host, '#multiple');
-  expect(children(multiple)).toEqual(['legend.hw-label', 'input', 'input.hw-sr-only', 'button.hw-button', 'button.hw-button', 'p.hw-hint', 'p.hw-error', 'input']);
+  expect(children(multiple)).toEqual(['legend.hw-label', 'input', 'input.hw-sr-only', 'div.hw-toggle-group-list', 'p.hw-hint', 'p.hw-error', 'input']); expect(children(multiple.querySelector('.hw-toggle-group-list')!)).toEqual(['button.hw-button', 'button.hw-button']);
   const probe = multiple.children[1] as HTMLInputElement;
   expect([probe.type, probe.disabled, probe.getAttribute('form')]).toEqual(['hidden', true, 'f']);
   for (const button of Array.from(multiple.querySelectorAll('button'))) expect([button.dataset.variant, button.dataset.size, button.type, button.hasAttribute('aria-pressed')]).toEqual(['secondary', 'md', 'button', true]);

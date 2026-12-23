@@ -272,13 +272,13 @@ it('[TOGGLE-GROUP-01][actions-5] multiple mode: every option is button.hw-button
     .toEqual([['hw-button', 'button', 'secondary', 'md', 'false'], ['hw-button', 'button', 'secondary', 'md', 'true'], ['hw-button', 'button', 'secondary', 'md', 'false']]);
 });
 
-it('[TOGGLE-GROUP-04][actions-9][E02] option markup: label > radio + text with no class, span or data-selected; name and form only on the radios', () => {
+it('[TOGGLE-GROUP-04][actions-9][E02] option markup: label > radio + text with no class or span, and the label says chosen or unavailable; name and form only on the radios', () => {
   const host = mount(() => h(ToggleGroup, { label: 'Size', options, name: 'size', form: 'f', defaultValue: 'a' }));
   const fieldset = host.querySelector('fieldset')!;
   expect(fieldset.hasAttribute('name')).toBe(false); expect(fieldset.hasAttribute('form')).toBe(false);
-  for (const label of fieldset.querySelectorAll('label')) {
-    expect(label.attributes.length).toBe(0);
-    expect([...label.childNodes].map(node => node.nodeName)).toEqual(['INPUT', '#text']);
+  for (const [index, label] of fieldset.querySelectorAll('label').entries()) {
+    expect([...label.attributes].map(({ name, value }) => [name, value])).toEqual(index ? [] : [['data-selected', 'true']]);
+    expect([...label.childNodes].filter(node => node.nodeType !== Node.COMMENT_NODE).map(node => node.nodeName)).toEqual(['INPUT', '#text']);
     const radio = label.querySelector('input')!;
     expect(radio.className).toBe(''); expect([radio.name, radio.getAttribute('form')]).toEqual(['size', 'f']);
   }
@@ -289,7 +289,7 @@ it('[TOGGLE-GROUP-06] a bound single value whose notification the application ig
   const host = mount(() => h('form', [h(ToggleGroup, { label: 'City', name: 'city', options, modelValue: 'a', 'onUpdate:modelValue': changes })]));
   const radios = [...host.querySelectorAll<HTMLInputElement>('input[type=radio]')];
   radios[1]!.click(); await nextTick(); await nextTick();
-  expect(changes.mock.calls).toEqual([['b']]); expect(radios.map(radio => radio.checked)).toEqual([true, false, false]);
+  expect(changes.mock.calls).toEqual([['b', options[1]]]); expect(radios.map(radio => radio.checked)).toEqual([true, false, false]);
   expect(new FormData(host.querySelector('form')!).get('city')).toBe('a');
 });
 
@@ -297,14 +297,14 @@ it('[TOGGLE-GROUP-05][MSG-01][MSG-02][actions-9] multiple mode: probe after the 
   const host = mount(() => h(ToggleGroup, { label: 'Days', options, multiple: true, name: 'days', form: 'f', hint: 'H', error: 'E', defaultValue: ['a', 'c'], 'aria-describedby': 'app' }));
   const fieldset = host.querySelector('fieldset')!;
   const children = [...fieldset.children];
-  expect(children.map(child => child.localName)).toEqual(['legend', 'input', 'button', 'button', 'button', 'p', 'p', 'input', 'input']);
+  expect(children.map(child => child.localName)).toEqual(['legend', 'input', 'div', 'p', 'p', 'input', 'input']); expect([...children[2]!.children].map(child => child.localName)).toEqual(['button', 'button', 'button']);
   const probe = children[1] as HTMLInputElement;
   expect([probe.type, probe.disabled, probe.getAttribute('form')]).toEqual(['hidden', true, 'f']);
-  const [hint, error] = [children[5]!, children[6]!];
+  const [hint, error] = [children[3]!, children[4]!];
   expect([hint.className, error.className]).toEqual(['hw-hint', 'hw-error']);
   expect(fieldset.getAttribute('aria-describedby')).toBe(`app ${hint.id} ${error.id}`);
   expect(fieldset.getAttribute('aria-invalid')).toBe('true');
-  expect(children.slice(7).map(input => [(input as HTMLInputElement).name, (input as HTMLInputElement).value])).toEqual([['days', 'a'], ['days', 'c']]);
+  expect(children.slice(5).map(input => [(input as HTMLInputElement).name, (input as HTMLInputElement).value])).toEqual([['days', 'a'], ['days', 'c']]);
 });
 
 it('[INV-01][INV-03][INV-04][INV-05] a required single ToggleGroup is invalid only after a failed submission, until a choice or a reset', async () => {

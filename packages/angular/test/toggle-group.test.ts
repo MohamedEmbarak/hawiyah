@@ -13,23 +13,24 @@ const settle = async (fixture: { detectChanges(): void }) => { await Promise.res
 describe('hw-toggle-group markup', () => {
   it('[TOGGLE-GROUP-01][actions-5] in multiple mode every option is button.hw-button with data-variant secondary, data-size md and aria-pressed', () => {
     const { root } = page(`<hw-toggle-group label="Views" multiple readOnly [options]="options" [value]="['grid']" />`, { options });
-    const buttons = [...root.querySelectorAll('fieldset.hw-toggle-group > button')];
-    expect(buttons.map(button => attributesOf(button))).toEqual([
+    const buttons = [...root.querySelectorAll('fieldset.hw-toggle-group > .hw-toggle-group-list > button')];
+    // The directive hwButton and its inputs stand as attributes too, as in the template of an application.
+    expect(buttons.map(button => attributesOf(button)).map(({ hwbutton, variant, size, ...attributes }) => { expect([hwbutton, variant, size]).toEqual(['', 'secondary', 'md']); return attributes; })).toEqual([
       { type: 'button', class: 'hw-button', 'data-variant': 'secondary', 'data-size': 'md', 'aria-disabled': 'true', 'aria-pressed': 'false' },
       { type: 'button', class: 'hw-button', 'data-variant': 'secondary', 'data-size': 'md', 'aria-disabled': 'true', 'aria-pressed': 'true' },
-      { type: 'button', class: 'hw-button', 'data-variant': 'secondary', 'data-size': 'md', 'aria-disabled': 'true', 'aria-pressed': 'false', disabled: '' },
+      { type: 'button', class: 'hw-button', 'data-variant': 'secondary', 'data-size': 'md', 'data-disabled': 'true', 'aria-disabled': 'true', 'aria-pressed': 'false', disabled: '' },
     ]);
   });
 
-  it('[TOGGLE-GROUP-04][actions-9][E02] a single option is label > input[type=radio] + text without class, span or data-selected; name and form are on the radios, never on the fieldset', () => {
+  it('[TOGGLE-GROUP-04][actions-9][E02] a single option is label > input[type=radio] + text without class or span, and the label says chosen or unavailable; name and form are on the radios, never on the fieldset', () => {
     const { root } = page(`<form id="outer"></form><hw-toggle-group label="View" name="view" form="outer" [options]="options" value="grid" />`, { options });
     const fieldset = root.querySelector('fieldset.hw-toggle-group')!;
     expect(fieldset.hasAttribute('name')).toBe(false); expect(fieldset.hasAttribute('form')).toBe(false); expect(fieldset.getAttribute('data-variant')).toBe('segmented');
-    const labels = [...fieldset.querySelectorAll(':scope > label')];
+    const labels = [...fieldset.querySelectorAll(':scope > .hw-toggle-group-list > label')];
     expect(labels).toHaveLength(3);
     for (const [index, label] of labels.entries()) {
       const [radio, text] = contentOf(label) as [HTMLInputElement, Text];
-      expect(contentOf(label)).toHaveLength(2); expect(label.attributes).toHaveLength([...label.attributes].filter(attribute => /^_ng/.test(attribute.name)).length);
+      expect(contentOf(label)).toHaveLength(2); expect(attributesOf(label)).toEqual([{}, { 'data-selected': 'true' }, { 'data-disabled': 'true' }][index]);
       expect(radio.localName).toBe('input'); expect(radio.type).toBe('radio'); expect(radio.hasAttribute('class')).toBe(false); expect(radio.hasAttribute('data-selected')).toBe(false);
       expect(radio.name).toBe('view'); expect(radio.getAttribute('form')).toBe('outer'); expect(text.nodeType).toBe(Node.TEXT_NODE); expect(text.textContent).toBe(options[index]!.label);
     }
@@ -40,7 +41,7 @@ describe('hw-toggle-group markup', () => {
   it('[TOGGLE-GROUP-05] in multiple mode a disabled hidden probe with the form value follows the legend, and the value inputs are inside the fieldset after hint and error', () => {
     const { root } = page(`<form id="outer"></form><hw-toggle-group label="Views" name="views" form="outer" multiple hint="Hint" error="Error" [options]="options" [value]="['list', 'grid', 'map']" />`, { options });
     const fieldset = root.querySelector('fieldset.hw-toggle-group')!, children = [...fieldset.children];
-    expect(children.map(child => child.localName)).toEqual(['legend', 'input', 'button', 'button', 'button', 'p', 'p', 'input', 'input']);
+    expect(children.map(child => child.localName)).toEqual(['legend', 'input', 'div', 'p', 'p', 'input', 'input']); expect([...children[2]!.children].map(child => child.localName)).toEqual(['button', 'button', 'button']);
     const probe = children[1] as HTMLInputElement; expect(probe.type).toBe('hidden'); expect(probe.disabled).toBe(true); expect(probe.getAttribute('form')).toBe('outer'); expect(probe.hasAttribute('name')).toBe(false);
     // A disabled option is not submitted.
     expect(children.slice(-2).map(input => attributesOf(input))).toEqual([{ type: 'hidden', name: 'views', form: 'outer', value: 'list' }, { type: 'hidden', name: 'views', form: 'outer', value: 'grid' }]);
@@ -83,7 +84,7 @@ describe('hw-toggle-group required and reset', () => {
     const form = root.querySelector('form')!, groups = [...root.querySelectorAll('fieldset')];
     form.reset(); await settle(fixture); expect(changed).not.toHaveBeenCalled();
     groups[0]!.querySelectorAll('input')[1]!.click(); groups[1]!.querySelectorAll('button')[0]!.click(); groups[2]!.querySelectorAll('input')[0]!.click(); groups[3]!.querySelectorAll('button')[0]!.click(); fixture.detectChanges();
-    expect(changed.mock.calls).toEqual([['a', 'grid'], ['b', ['list']], ['c', 'list'], ['d', ['grid', 'list']]]); changed.mockClear();
+    expect(changed.mock.calls).toEqual([['a', 'grid'], ['b', ['list']], ['c', 'list'], ['d', ['list', 'grid']]]); changed.mockClear();
     form.reset(); await settle(fixture);
     expect(changed.mock.calls).toEqual([['a', ''], ['b', []], ['c', 'grid'], ['d', ['grid']]]);
     expect([...new FormData(form).entries()]).toEqual([['c', 'grid'], ['d', 'grid']]);

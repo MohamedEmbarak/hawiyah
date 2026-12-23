@@ -224,10 +224,11 @@ it('[tg-name-unchanged] keeps the name, options and value in single and multiple
   const single = vi.fn(); const multiple = vi.fn();
   const root = mount(() => h('div', [h(ToggleGroup, { label: 'المظهر', labelHidden: true, options, 'onUpdate:modelValue': single }), h(ToggleGroup, { multiple: true, label: 'الأنماط', labelHidden: true, options, 'onUpdate:modelValue': multiple })]));
   const [first, second] = [...root.querySelectorAll('fieldset')];
-  for (const [fieldset, text] of [[first!, 'المظهر'], [second!, 'الأنماط']] as const) { expect(fieldset.hasAttribute('aria-label')).toBe(false); expect(fieldset.hasAttribute('aria-labelledby')).toBe(false); expect(fieldset.querySelector('legend')!.textContent).toBe(text); }
+  // The role radiogroup is named by the legend's id, the native group by the legend itself.
+  for (const [fieldset, text, named] of [[first!, 'المظهر', true], [second!, 'الأنماط', false]] as const) { const legend = fieldset.querySelector('legend')!; expect(fieldset.hasAttribute('aria-label')).toBe(false); expect(fieldset.getAttribute('aria-labelledby')).toBe(named ? legend.id : null); expect(legend.textContent).toBe(text); }
   expect(first!.querySelectorAll('input[type="radio"]')).toHaveLength(2); expect(second!.querySelectorAll('button[aria-pressed]')).toHaveLength(2);
-  first!.querySelector<HTMLInputElement>('input[value="dark"]')!.click(); await nextTick(); expect(single).toHaveBeenCalledWith('dark');
-  second!.querySelector<HTMLButtonElement>('button')!.click(); await nextTick(); expect(multiple).toHaveBeenCalledWith(['light']);
+  first!.querySelector<HTMLInputElement>('input[value="dark"]')!.click(); await nextTick(); expect(single).toHaveBeenCalledWith('dark', options[1]);
+  second!.querySelector<HTMLButtonElement>('button')!.click(); await nextTick(); expect(multiple).toHaveBeenCalledWith(['light'], [options[0]]);
   expect(warnings()).toEqual([]);
 });
 it('[tg-hint-error] leaves the description association unchanged', () => {

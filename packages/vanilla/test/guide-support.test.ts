@@ -22,8 +22,9 @@ describe('ToggleGroup labelHidden (authored legend)', () => {
     for (const [items, multiple, value, expected] of [[radios, false, 'grid', 'grid'], [buttons, true, 'italic', ['italic']]] as const) {
       const root = group('hw-label hw-sr-only', items, multiple ? ' data-hw-multiple="true"' : '');
       const values: unknown[] = []; const controller = createToggleGroup(root, { onValueChange: next => values.push(next) });
-      expect(root.hasAttribute('aria-label')).toBe(false); expect(root.hasAttribute('aria-labelledby')).toBe(false); expect(root.querySelector('legend')!.textContent).toBe('طريقة العرض');
-      controller.select(value); expect(values).toEqual([expected]);
+      // The role radiogroup is named by the legend's id, the native group by the legend itself.
+      const legend = root.querySelector('legend')!; expect(root.hasAttribute('aria-label')).toBe(false); expect(root.getAttribute('aria-labelledby')).toBe(multiple ? null : legend.id); expect(legend.textContent).toBe('طريقة العرض');
+      controller.select(value); expect(values).toEqual([expected]); controller.destroy(); expect(root.hasAttribute('aria-labelledby')).toBe(false);
     }
   });
   it('[tg-hint-error] keeps the authored descriptions', () => {

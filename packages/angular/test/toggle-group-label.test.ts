@@ -29,7 +29,8 @@ describe('hw-toggle-group labelHidden', () => {
   it('[tg-name-unchanged] keeps the legend as the name of the group and the options working, in single and in multiple mode', () => {
     const { root, fixture, state } = page(`<hw-toggle-group label="View" labelHidden [options]="options" [(value)]="single" /><hw-toggle-group label="Filters" labelHidden multiple [options]="options" [(value)]="many" />`, { options, single: 'list' as string | string[], many: [] as string | string[] });
     const [single, many] = [...root.querySelectorAll('fieldset.hw-toggle-group')];
-    for (const [fieldset, text] of [[single!, 'View'], [many!, 'Filters']] as const) { expect(fieldset.hasAttribute('aria-label')).toBe(false); expect(fieldset.hasAttribute('aria-labelledby')).toBe(false); expect(fieldset.querySelector('legend')!.textContent).toBe(text); }
+    // The role radiogroup is named by the legend's id, the native group by the legend itself.
+    for (const [fieldset, text, named] of [[single!, 'View', true], [many!, 'Filters', false]] as const) { const legend = fieldset.querySelector('legend')!; expect(fieldset.hasAttribute('aria-label')).toBe(false); expect(fieldset.getAttribute('aria-labelledby')).toBe(named ? legend.id : null); expect(legend.textContent).toBe(text); }
     const radios = [...single!.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
     expect(radios.map(radio => radio.value)).toEqual(['list', 'grid', 'map']); expect(radios.map(radio => radio.checked)).toEqual([true, false, false]); expect([...single!.querySelectorAll('label')].map(label => label.textContent)).toEqual(['List', 'Grid', 'Map']);
     radios[1]!.click(); fixture.detectChanges(); expect(state.single).toBe('grid');

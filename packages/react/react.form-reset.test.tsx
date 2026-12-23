@@ -74,7 +74,7 @@ it('[RESET-02][RESET-03][actions-11] composite controls notify once with the tar
   for (const spy of [slider, range, single, multiple]) spy.mockClear();
   await reset(form);
   expect(slider.mock.calls).toEqual([[30]]); expect(range.mock.calls).toEqual([[[0, 100]]]);
-  expect(single.mock.calls).toEqual([['a']]); expect(multiple.mock.calls).toEqual([[[]]]);
+  expect(single.mock.calls).toEqual([['a', options[0]]]); expect(multiple.mock.calls).toEqual([[[], []]]);
   expect(untouched).not.toHaveBeenCalled(); expect(untouchedMultiple).not.toHaveBeenCalled(); expect(untouchedDefault).not.toHaveBeenCalled();
   await reset(form);
   expect(slider).toHaveBeenCalledTimes(1); expect(single).toHaveBeenCalledTimes(1); expect(multiple).toHaveBeenCalledTimes(1);
@@ -113,7 +113,7 @@ it('[RESET-05][fields-basic-8][actions-v1] controlled controls whose application
   expect([q(host, '[name=check]').checked, q(host, '[name=radio]').checked, q(host, '[name=switch]').checked]).toEqual([true, true, true]);
   expect(q(host, '[name=slider]').value).toBe('20'); expect(q(host, '[name=view][value=c]').checked).toBe(true);
   expect(Object.fromEntries(new FormData(form))).toEqual({ select: 'b', check: 'on', radio: 'r', switch: 'on', slider: '20', view: 'c', tags: 'b' });
-  expect(notified.mock.calls).toEqual([[50], [''], [[]]]);
+  expect(notified.mock.calls).toEqual([[50], ['', undefined], [[], []]]);
 });
 
 it('[RESET-06] a default-prevented reset changes nothing and notifies nothing', async () => {
@@ -141,7 +141,7 @@ it('[RESET-07][choices-2] read-only and disabled controls reset; untouched read-
   await reset(form);
   expect(Object.fromEntries(new FormData(form))).toEqual({ check: 'on', slider: '30', view: 'b' });
   expect(q(host, '[name=check]').checked).toBe(true);
-  expect(notified.mock.calls).toEqual([[30], ['a']]);
+  expect(notified.mock.calls).toEqual([[30], ['a', options[0]]]);
 });
 
 it('[RESET-08] controls associated with an external form through `form` follow its reset', async () => {
@@ -156,7 +156,7 @@ it('[RESET-08] controls associated with an external form through `form` follow i
   await act(async () => { setValue(q(host, '[name=slider]'), '70'); q(host, '[name=view][value=b]').click(); setValue(host.querySelectorAll<HTMLInputElement>('[name=range]')[0], '20'); });
   expect(new FormData(form).get('slider')).toBe('70'); notified.mockClear();
   await reset(form);
-  expect(notified.mock.calls).toEqual([[30], ['a'], [[0, 100]]]);
+  expect(notified.mock.calls).toEqual([[30], ['a', options[0]], [[0, 100]]]);
   expect(new FormData(form).get('view')).toBe('a'); expect(new FormData(form).getAll('range')).toEqual(['0', '100']);
 });
 
