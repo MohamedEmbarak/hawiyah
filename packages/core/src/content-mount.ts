@@ -7,5 +7,5 @@ export type ContentMount = 'all' | 'visited' | 'active';
  * or was shown before and is out of sight. */
 export type ContentHistory = 'new' | 'shown' | 'left';
 /** Whether the content of an overlay is rendered. */
-export const holdsContent = (mount: ContentMount | undefined, open: boolean, history: ContentHistory): boolean =>
+export const holdsContent = (mount: ContentMount, open: boolean, history: ContentHistory): boolean =>
   open || (mount === 'active' ? history === 'shown' : mount !== 'visited' || history !== 'new');

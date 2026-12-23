@@ -1,11 +1,11 @@
 import { booleanAttribute, Directive, ElementRef, inject, Input } from '@angular/core';
 import { HwButtonDirective } from './button';
-import type { HwPopoverComponent } from './popover';
+import type { HwPanelDirective } from './popover';
 
 /** What both trigger directives share: the disabled state, written last because hwButton writes the same attribute. */
 @Directive()
 export abstract class HwTriggerDirective {
-  protected abstract readonly popup: HwPopoverComponent;
+  protected abstract readonly popup: HwPanelDirective;
   protected readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly button = inject(HwButtonDirective, {self: true, optional: true});
   /** The button's own disabled state, beside the one of the popup; `[attr.disabled]` on it is not supported. */

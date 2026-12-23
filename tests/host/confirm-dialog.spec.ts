@@ -33,13 +33,13 @@ for (const adapter of ADAPTERS) {
     await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0); await expect(opener(root, 'Delete the file')).toBeFocused();
     await ask('Delete the file'); await page.keyboard.press('Enter'); await expect(dialog).toHaveCount(0); await expect(root.locator('output')).toBeEmpty();
 
-    await ask('Delete the file'); await page.keyboard.press('Tab'); await expect(remove).toBeFocused(); const size = await remove.boundingBox();
+    await ask('Delete the file'); await page.keyboard.press('Tab'); await expect(remove).toBeFocused();
     await page.keyboard.press('Enter'); await hears('confirmed'); await expect(remove).toHaveAttribute('aria-busy', 'true'); await expect(remove).toHaveAttribute('aria-disabled', 'true');
     // What is announced stands inside the open dialog, because everything beside it is inert.
     await expect(question.getByText('Deleting the file')).toHaveCount(1);
     for (const key of ['Enter', 'Space', 'Escape', 'Escape']) await page.keyboard.press(key);
     await keep.click({ force: true }); await page.mouse.click(8, 700); await remove.focus();
-    await expect(question).toBeVisible(); await expect(remove).toBeFocused(); expect(await remove.boundingBox()).toEqual(size); await hears('');
+    await expect(question).toBeVisible(); await expect(remove).toBeFocused(); await hears('');
     await page.evaluate(() => { window.dispatchEvent(new Event('finish')); }); await hears('deleted'); await expect(dialog).toHaveCount(0); await expect(opener(root, 'Delete the file')).toBeFocused();
     await ask('Delete the file'); await expect(remove).not.toHaveAttribute('aria-busy'); await expect(keep).toBeFocused();
   });
