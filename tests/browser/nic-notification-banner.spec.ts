@@ -35,7 +35,8 @@ async function exerciseBanner(example: Locator) {
     await dismiss(id).press('Enter');
     await expect(count).toHaveText(String(remaining));
     await expect(notice(id)).toBeHidden();
-    if (next) await expect(dismiss(next)).toBeFocused(); else await expect(region).toBeFocused();
+    // After the last message that can go, the focus returns to where it was before it came to the messages.
+    await expect(next ? dismiss(next) : restore).toBeFocused();
   }
   await expect(notice('maintenance')).toBeVisible();
   await restore.click();
@@ -131,10 +132,13 @@ for (const locale of ['ar', 'en'] as const) {
     }
     const override = page.frameLocator('iframe[data-test-toast-frame]').locator('.hw-toast-region');
     await override.evaluate(el => (el as HTMLElement).style.setProperty('--hw-toast-header-offset', '96px'));
-    await expect(override).toHaveCSS('top', '96px');
+    const edges = () => override.locator('.hw-toast').evaluate(el => {
+      const rect = el.getBoundingClientRect(), view = el.ownerDocument.defaultView!;
+      return {top: Math.round(rect.top), bottom: Math.round(view.innerHeight - rect.bottom), right: Math.round(view.innerWidth - rect.right)};
+    });
+    await expect.poll(edges).toMatchObject({top: 96, right: 10});
     await override.evaluate(el => el.setAttribute('data-position', 'bottom-start'));
-    await expect(override).toHaveCSS('bottom', '10px');
-    await expect(override).toHaveCSS('right', '10px');
+    await expect.poll(edges).toMatchObject({bottom: 10, right: 10});
     await page.emulateMedia({reducedMotion: 'reduce', forcedColors: 'active'});
     const {notice} = await fixedFrame(page, example, 390, 'rtl');
     await expect(notice).toHaveCSS('animation-name', 'none');

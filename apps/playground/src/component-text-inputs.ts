@@ -210,6 +210,7 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
   'toast-region': [
     input('label', text, ['Required, or aria-label on the region', 'مطلوب دائمًا، أو aria-label على المنطقة']),
     input('getDismissLabel', '(toast) => string', when('a message can be dismissed (vanilla: data-hw-dismiss-label="… {title}", unless the button is named)', 'يمكن إغلاق الرسالة (في Vanilla: data-hw-dismiss-label="… {title}" ما لم يُسمَّ الزر)')),
+    input('getToneLabel', '(tone) => string', optional),
   ],
   'toggle-group': [input('label', text, ['Required, or aria-label / aria-labelledby on the group', 'مطلوب دائمًا، أو aria-label / aria-labelledby على المجموعة']), input('requiredMessage', text, when('required and multiple are set', 'يُضبط required وmultiple معًا'))],
   'tree-view': [

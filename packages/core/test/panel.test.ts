@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { lockPageScroll, observeOutsidePress, openInTopLayer, placePanel, watchCloseRequest, type PanelOptions } from '../src/internal.js';
+import { lockPageScroll, observeOutsidePress, openInTopLayer, openWithFocus, placePanel, watchCloseRequest, type PanelOptions } from '../src/internal.js';
 import { requestSearchDialogClose } from '../src/search-suggestions.js';
 import { countListeners, FakeIntersectionObserver, FakeResizeObserver, giveBox, giveWindow, rect, report, stubObservers, watched, type Box } from './fixtures/layout';
 
@@ -128,9 +128,11 @@ describe('placePanel', () => {
     visual.scale = 2; visual.height = 150; visual.dispatchEvent(new Event('resize')); frame(); expect(at(panel)).toEqual(['top', '400px', '92px']);
   });
   it('[PANEL-14] says whether a side had room, after it has returned and then when the answer changes', async () => {
-    const { anchor, outer, place } = scene({ left: 400, top: 300, width: 100, height: 40 }, { width: 200, height: 300 }); const onPlace = vi.fn(); place({ onPlace }); expect(onPlace).not.toHaveBeenCalled();
+    const { anchor, outer, panel, size, place } = scene({ left: 400, top: 300, width: 100, height: 40 }, { width: 200, height: 300 }); const onPlace = vi.fn(); place({ onPlace }); expect(onPlace).not.toHaveBeenCalled();
     await Promise.resolve(); expect(onPlace.mock.calls).toEqual([[false]]); scroll(outer); frame(); expect(onPlace).toHaveBeenCalledTimes(1);
     anchor.top = 100; scroll(outer); frame(); expect(onPlace.mock.calls).toEqual([[false], [true]]);
+    // A panel that grows keeps its place, and what does not fit scrolls inside it.
+    size.height = 900; report(FakeResizeObserver, [panel]); frame(); expect(variable(panel, 'available-block-size')).toBe('444px'); expect(onPlace).toHaveBeenCalledTimes(2);
   });
   it('[PANEL-14] can be stopped by the function that hears the answer', async () => {
     const { panel, trigger } = scene({ left: 400, top: 300, width: 100, height: 40 }, { width: 200, height: 300 }); const calls: boolean[] = [];
@@ -173,7 +175,7 @@ describe('openInTopLayer', () => {
       showPopover(this: HTMLElement) { if (!this.isConnected) throw new DOMException('Not connected', 'InvalidStateError'); shown.push(this.getAttribute('popover')!); open.add(this); },
       hidePopover(this: HTMLElement) { shown.push('hidden'); open.delete(this); },
     });
-    const { matches } = Element.prototype; vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) { return selector === ':popover-open' ? open.has(this) : matches.call(this, selector); });
+    const { matches } = Element.prototype; vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) { return selector === ':popover-open' || selector === ':modal' ? open.has(this) : matches.call(this, selector); });
   });
   afterEach(() => { for (const name of ['showPopover', 'hidePopover']) delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name]; });
   const panel = () => { const element = document.createElement('div'); document.body.append(element); return element; };
@@ -184,6 +186,25 @@ describe('openInTopLayer', () => {
   it('[PANEL-20] gives a value of the application back, and leaves a panel alone that is open already', () => {
     const element = panel(); element.setAttribute('popover', 'auto'); openInTopLayer(element)(); expect(element.getAttribute('popover')).toBe('auto');
     open.add(element); shown = []; openInTopLayer(element)(); expect(shown).toEqual([]); expect(open.has(element)).toBe(true);
+  });
+  it('[PANEL-20] stays behind a panel inside it that is open already, because the effects of a child run first', () => {
+    const outer = panel(); const inner = document.createElement('div'); outer.append(inner); const beside = panel(); const ends = [inner, beside, outer].map(openInTopLayer); expect([...open]).toEqual([beside, outer, inner]);
+    // A popover that the application has opened itself, and one that it has closed, stay as they are.
+    const own = document.createElement('div'); own.setAttribute('popover', 'manual'); outer.append(own); ends.pop()!(); own.showPopover(); inner.hidePopover(); shown = []; ends.push(openInTopLayer(outer)); expect(shown).toEqual(['manual']); expect([...open]).toEqual([beside, own, outer]); own.remove(); open.delete(own);
+    for (const end of ends) end(); expect(open.size).toBe(0); for (const element of [outer, inner, beside]) expect(element.getAttributeNames()).toEqual([]);
+  });
+  it('[PANEL-20] a panel stays in front of the dialog around it that opens after it', () => {
+    const dialog = document.createElement('dialog'); const title = document.createElement('h2'); title.id = 'title'; dialog.setAttribute('aria-labelledby', 'title'); const inner = document.createElement('div'); dialog.append(title, inner); document.body.append(dialog); dialog.showModal = () => { dialog.open = true; shown.push('dialog'); };
+    for (const target of [undefined, 'title'] as const) { const close = openInTopLayer(inner); shown = []; openWithFocus(dialog, target); expect(shown).toEqual(['dialog', 'hidden', 'manual']); expect(open.has(inner)).toBe(true); close(); }
+  });
+  it('[PANEL-20] a dialog stays in front of the panel around it that opens after it or once more, with the focus where the reader has it', () => {
+    const outer = panel(); outer.innerHTML = '<dialog aria-labelledby="title"><button>Close</button><h2 id="title">Title</h2><input></dialog>'; const dialog = outer.querySelector('dialog')!; const heard = vi.fn(); dialog.addEventListener('close', heard); const sent: Array<() => void> = [];
+    dialog.showModal = () => { dialog.open = true; open.add(dialog); (dialog.querySelector<HTMLElement>('[autofocus]') ?? dialog.querySelector('button')!).focus(); };
+    // The browser sends the event later, when the dialog is open again.
+    dialog.close = () => { dialog.open = false; open.delete(dialog); (document.activeElement as HTMLElement).blur(); sent.push(() => dialog.dispatchEvent(new Event('close'))); };
+    openWithFocus(dialog, 'title'); const close = openInTopLayer(outer); expect([...open]).toEqual([outer, dialog]); expect(document.activeElement).toBe(dialog.querySelector('h2'));
+    const field = dialog.querySelector('input')!; field.value = 'abcdef'; field.focus(); field.setSelectionRange(2, 4); close(); field.addEventListener('focus', () => field.setSelectionRange(0, 0), { once: true }); const again = openInTopLayer(outer); expect([field.selectionStart, field.selectionEnd]).toEqual([2, 4]); expect([...open]).toEqual([outer, dialog]); expect(document.activeElement).toBe(dialog.querySelector('input')); expect(dialog.querySelector('[autofocus]')).toBeNull();
+    expect(sent).toHaveLength(2); for (const send of sent.splice(0)) send(); expect(heard).not.toHaveBeenCalled(); dialog.close(); sent.pop()!(); expect(heard).toHaveBeenCalledTimes(1); again();
   });
   it('[PANEL-20] tolerates a panel that the browser or the framework has taken away', () => {
     const element = panel(); const close = openInTopLayer(element); open.delete(element); element.remove(); close(); expect(shown).toEqual(['manual']); expect(element.hasAttribute('popover')).toBe(false);
@@ -224,6 +245,11 @@ describe('watchCloseRequest', () => {
     const closed: string[] = []; const page = vi.fn(); window.addEventListener('keydown', page); ends.push(() => window.removeEventListener('keydown', page));
     const stops = ['menu', 'submenu'].map(name => watch(add(), () => { closed.push(name); stops.pop()!(); })); const event = press(); expect(closed).toEqual(['submenu']); expect(event.defaultPrevented).toBe(true); expect(page).not.toHaveBeenCalled();
     press(add()); expect(closed).toEqual(['submenu', 'menu']); expect(press().defaultPrevented).toBe(false); expect(page).toHaveBeenCalledTimes(1);
+  });
+  it('[PANEL-22] closes what is open inside a panel first, also when the watch of the panel around it began later', () => {
+    const closed: string[] = []; const stops: Record<string, () => void> = {}; const open = (name: string, panel: HTMLElement) => { stops[name] = watch(panel, () => { closed.push(name); stops[name]!(); }); }; const outer = add();
+    // The effects of a component run after those of its children, and once more when one of their inputs changes.
+    open('inner', add(outer)); open('beside', add()); open('outer', outer); press(); press(); press(); expect(closed).toEqual(['beside', 'inner', 'outer']);
   });
   it('[PANEL-22] asks again as long as the application keeps the panel open', () => { const onClose = vi.fn(); watch(add(), onClose); press(); press(); expect(onClose).toHaveBeenCalledTimes(2); });
   it('[PANEL-22] leaves a key alone that a control inside has used or that belongs to a text composition', () => {
