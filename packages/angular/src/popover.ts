@@ -50,6 +50,8 @@ export abstract class HwPanelDirective extends HwNamedRoot {
   toggle() { if (this.open) this.close(); else this.show(); }
   /** @internal The click of the trigger. */
   press() { focusClickedTrigger(this.opener); this.toggle(); }
+  /** Moves the focus to the trigger; the panel stays as it is. */
+  focus(options?: FocusOptions): void { this.opener?.focus(options); }
   show() { if (this.disabled || this.open) return; this.open = this.settled = true; this.changeDetector.markForCheck(); this.openChange.emit(true); }
   private get holdsFocus() { return Boolean(this.panel?.nativeElement.contains(this.host.nativeElement.ownerDocument.activeElement)); }
   /** Focus that is inside the panel returns to the trigger; `restore` true or false decides it instead. */
@@ -64,7 +66,7 @@ export abstract class HwPanelDirective extends HwNamedRoot {
     return false;
   }
 }
-@Component({selector: 'hw-popover', standalone: true, template: `<div class="hw-popover" [attr.data-align]="align"><ng-content select="[hwPopoverTrigger]" />@if (!ownTrigger) {<button #trigger class="hw-button" type="button" [attr.data-variant]="triggerVariant" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="press()">{{ texts.need('triggerLabel', triggerLabel, 'no hwPopoverTrigger is given') }}</button>}<div #panel class="hw-popover-panel" role="region" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open"><ng-content /></div></div>`})
+@Component({selector: 'hw-popover', exportAs: 'hwPopover', standalone: true, template: `<div class="hw-popover" [attr.data-align]="align"><ng-content select="[hwPopoverTrigger]" />@if (!ownTrigger) {<button #trigger class="hw-button" type="button" [attr.data-variant]="triggerVariant" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="press()">{{ texts.need('triggerLabel', triggerLabel, 'no hwPopoverTrigger is given') }}</button>}<div #panel class="hw-popover-panel" role="region" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open"><ng-content /></div></div>`})
 export class HwPopoverComponent extends HwPanelDirective {
   /** When `<ng-template hwPopoverContent>` is rendered: `all` from the start, `visited` with the first opening, after which it
    * stays with what the reader typed, and `active` only while the panel is open. Other content is always there. */
@@ -86,13 +88,13 @@ export class HwPopoverComponent extends HwPanelDirective {
 }
 /** Marks the application's own button, a direct child of hw-popover, as its trigger: it gets aria-expanded, aria-controls
  * and the disabled state, toggles the panel and takes focus back. The packaged button is then not rendered. */
-@Directive({selector: 'button[hwPopoverTrigger]', standalone: true, host: {'[attr.aria-expanded]': 'popup.open', '[attr.aria-controls]': 'popup.panelId', '(click)': 'popup.press()'}})
+@Directive({selector: 'button[hwPopoverTrigger]', exportAs: 'hwPopoverTrigger', standalone: true, host: {'[attr.aria-expanded]': 'popup.open', '[attr.aria-controls]': 'popup.panelId', '(click)': 'popup.press()'}})
 export class HwPopoverTriggerDirective extends HwTriggerDirective {
   protected readonly popup = inject(HwPopoverComponent);
   constructor() { super(); this.popup.useTrigger(this.element); }
 }
 /** What the panel renders when the input `mount` of hw-popover says so. `let-close="close"` closes the panel and gives the focus back. */
-@Directive({selector: 'ng-template[hwPopoverContent]', standalone: true})
+@Directive({selector: 'ng-template[hwPopoverContent]', exportAs: 'hwPopoverContent', standalone: true})
 export class HwPopoverContentDirective extends HwOverlayContentDirective {
   protected readonly content = inject(HwPopoverComponent).lazy;
   static ngTemplateContextGuard(_directive: HwPopoverContentDirective, context: unknown): context is HwOverlayContentContext { return true; }

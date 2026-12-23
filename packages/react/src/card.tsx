@@ -1,7 +1,7 @@
 'use client';
 import { createElement } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { cx } from './shared.js';
+import { cx, useLinkRef } from './shared.js';
 
 export interface CardProps extends ComponentPropsWithRef<'article'> {
   header?: ReactNode;
@@ -13,10 +13,10 @@ export interface CardProps extends ComponentPropsWithRef<'article'> {
   rel?: string;
   disabled?: boolean;
 }
-export function Card({ header, footer, children, className, variant, href, disabled, onClick, ...props }: CardProps) {
+export function Card({ header, footer, children, className, variant, href, disabled, onClick, ref, ...props }: CardProps) {
   const action = href !== undefined;
   return createElement(action ? 'a' : 'article', {
-    ...props, className: cx('hw-card', action && 'hw-card-action', className),
+    ...props, ref: useLinkRef(ref), className: cx('hw-card', action && 'hw-card-action', className),
     'data-variant': variant ?? (props as Record<string, unknown>)['data-variant'],
     'data-disabled': disabled || undefined,
     ...(action ? { href: disabled ? undefined : href, role: disabled ? 'link' : props.role, 'aria-disabled': disabled || undefined, tabIndex: disabled ? -1 : props.tabIndex } : {}),

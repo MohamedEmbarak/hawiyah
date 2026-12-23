@@ -90,7 +90,9 @@ export function useModal(component: string, props: Readonly<ExtractPropTypes<typ
   const element = ref<HTMLDialogElement>() as Ref<HTMLDialogElement | undefined>; const closings = ref(0);
   const model = useValue(() => props.open, props.defaultOpen, value => emit('update:open', value));
   const { present, ended } = useContentMount(() => props.mount ?? 'all', model.value);
-  let modal: Modal | undefined; let opener: HTMLElement | null = null;
+  let modal: Modal | undefined;
+  /** The control of an opening that comes before the dialog is there. */
+  let opener: HTMLElement | null = null;
   const parts: Record<Reference, string[]> = { 'aria-labelledby': [], 'aria-describedby': [] };
   // The parts come and go without a render of the dialog, so their ids are written here and not in the markup. A name that
   // the application gives the dialog itself stays.
@@ -110,7 +112,11 @@ export function useModal(component: string, props: Readonly<ExtractPropTypes<typ
     look: () => ({ tone: props.tone, handle: props.closeOnBackdrop && (props.side === 'bottom' || props.narrowLayout === 'sheet') }),
   });
   const close = () => model.set(false);
-  const show = (trigger?: HTMLElement | Event) => { opener = (trigger instanceof Event ? trigger.currentTarget as HTMLElement | null : trigger) ?? null; model.set(true); };
+  const show = (trigger?: HTMLElement | Event) => {
+    const control = (trigger instanceof Event ? trigger.currentTarget as HTMLElement | null : trigger) ?? null;
+    if (modal) modal.opener = control; else opener = control;
+    model.set(true);
+  };
   const settings = (): ModalSettings => ({
     component, closeOnBackdrop: props.closeOnBackdrop, closeOnEscape: props.closeOnEscape, initialFocus: props.initialFocus, defaultFocus, finalFocus: props.finalFocus,
     onCloseRequest: listens(props.onCloseRequest) ? request => emit('closeRequest', request) : undefined,
@@ -118,8 +124,8 @@ export function useModal(component: string, props: Readonly<ExtractPropTypes<typ
   });
   watch([model.value, element, closings], ([open, dialog]) => {
     if (!dialog) return;
-    modal ??= createModal(dialog, settings); writeReferences();
-    modal.opener = opener; opener = null; modal.sync(open);
+    if (!modal) { modal = createModal(dialog, settings); modal.opener = opener; opener = null; }
+    writeReferences(); modal.sync(open);
   }, { flush: 'post' });
   onUpdated(() => { writeReferences(); modal?.refresh(); });
   onBeforeUnmount(() => { modal?.destroy(); modal = undefined; });

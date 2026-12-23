@@ -9,7 +9,7 @@ export type HwFileUploadItem = FileUploadItem;
 /** The files are application state: (removed) and (retried) report the id, and the application changes `files`.
  * A button that disappears hands focus to the same button of the next file, else of the previous one, else to the list. */
 @Component({
-  selector: 'hw-file-upload-list', standalone: true,
+  selector: 'hw-file-upload-list', exportAs: 'hwFileUploadList', standalone: true,
   template: `<div class="hw-file-upload-list"><ul #list class="hw-upload-list" role="list" [attr.tabindex]="hasRemoveListener() || hasRetryListener() ? -1 : null" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (file of files; track file.id) {
     <li class="hw-upload-item" [attr.data-status]="file.status" [attr.data-message]="file.message ? true : null">
       <span class="hw-upload-name">@if (file.href) {<a class="hw-link" [href]="file.href"><bdi>{{file.name}}</bdi></a>} @else {<bdi>{{file.name}}</bdi>}</span>

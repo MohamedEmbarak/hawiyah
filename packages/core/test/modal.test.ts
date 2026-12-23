@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetTextWarnings } from '../src/index.js';
 import { createModal, type Modal, type ModalSettings } from '../src/internal.js';
-import { stubNativeDialog } from '../../../tests/helpers/native-dialog';
+import { stubLateNativeDialog, stubNativeDialog } from '../../../tests/helpers/native-dialog';
 import { giveSize, swipe, touch } from '../../../tests/helpers/swipe';
 import { FakeResizeObserver, giveBox, report, stubObservers } from './fixtures/layout';
 
@@ -130,6 +130,11 @@ describe('createModal', () => {
     part('opener').focus(); outer.modal.opener = part('other'); outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('other')); part('opener').focus(); outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('opener'));
     const remove = vi.spyOn(document, 'removeEventListener'); outer.modal.destroy(); expect(remove).toHaveBeenCalledWith('click', expect.any(Function), true);
   });
+  it('[MODAL-23] a control that was named for an opening that never came gives way to the one that is pressed later', () => {
+    const outer = make('outer'); outer.modal.opener = part('opener'); part('other').focus(); part('other').click(); outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('other'));
+    // It still counts when the opening comes late, also after a press beside every control.
+    part('other').focus(); outer.modal.opener = part('opener'); document.body.click(); outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('opener'));
+  });
   it('[MODAL-15] gives the focus to finalFocus, else to the opener, and warns once when neither is left', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); const outer = make('outer');
     outer.settings.finalFocus = () => { log.push(`asked:${outer.open}`); return part('other'); }; outer.set(true); outer.set(false); expect(document.activeElement).toBe(part('other')); expect(log).toContain('asked:false');
@@ -176,6 +181,18 @@ describe('createModal', () => {
   it('[MODAL-20] keeps no value of an earlier closing', () => {
     const outer = make('outer'), values: string[] = []; outer.dialog.addEventListener('close', () => values.push(outer.dialog.returnValue));
     outer.set(true); outer.dialog.close('saved'); outer.set(true); press(part('outer-button')); outer.set(true); outer.set(false); expect(values).toEqual(['saved', '', '']);
+  });
+  it('[MODAL-21] is not closed by the report of a closing that comes after it has opened again', async () => {
+    stubLateNativeDialog(); const outer = make('outer'); outer.set(true); outer.set(false); outer.set(true); await settled(); await settled();
+    expect([outer.open, outer.dialog.open]).toEqual([true, true]); expect(log).toEqual(['outer:open', 'outer:closed', 'outer:open', 'outer:arrived']);
+  });
+  it('[MODAL-22] follows the visible part of the window and the body that scrolls while it is open, and leaves nothing on a closed dialog', () => {
+    vi.stubGlobal('visualViewport', Object.assign(new EventTarget(), { height: 500, offsetTop: 0, scale: 1 })); const outer = make('outer'); part('outer-button').remove(); part('file').remove();
+    const addBody = () => { const body = document.createElement('div'); body.className = 'hw-dialog-body'; body.textContent = 'Text'; for (const [name, value] of [['scrollHeight', 900], ['clientHeight', 300]] as const) Object.defineProperty(body, name, { value }); outer.dialog.append(body); return body; };
+    let body = addBody(); outer.set(true); expect(outer.dialog.style.getPropertyValue('--hw-visible-block-size')).toBe('500px'); expect(body.getAttribute('tabindex')).toBe('0'); expect(body.getAttribute('aria-labelledby')).toBe('outer-title');
+    // The application has rendered another body.
+    body.remove(); body = addBody(); expect(body.hasAttribute('tabindex')).toBe(false); outer.modal.refresh(); expect(body.getAttribute('tabindex')).toBe('0');
+    outer.set(false); expect(outer.dialog.getAttribute('style') || null).toBeNull(); expect(body.hasAttribute('tabindex')).toBe(false);
   });
   it('[MODAL-18] leaves a dialog alone that the application opened with its own call', () => {
     const outer = make('outer', { onCloseRequest: vi.fn() }); outer.dialog.showModal(); expect(outer.modal.cancel(Object.assign(new Event('cancel', { cancelable: true })))).toBe(false);

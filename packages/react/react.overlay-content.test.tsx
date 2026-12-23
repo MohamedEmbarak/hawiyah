@@ -1,10 +1,10 @@
-import { act, StrictMode } from 'react';
+import { act, StrictMode, useState } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { Dialog, DialogBody, DialogDescription, DialogFooter, DialogHeader, DialogRoot, DialogTitle, Drawer, DrawerRoot, Popover } from './src/index.js';
-import { stubNativeDialog } from '../../tests/helpers/native-dialog';
+import { focusPath, stubNativeDialog } from '../../tests/helpers/native-dialog';
 import { overlayContentCases, popoverMotionCases, type MountOverlay } from '../../tests/helpers/overlay-content-cases';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -26,6 +26,17 @@ const mount: MountOverlay = async (kind, options) => {
 overlayContentCases('React', mount);
 popoverMotionCases('React', mount);
 
+it('[OVERLAY-CONTENT-09] a control that comes with the opening can ask for the first focus, also in a dialog without a title', async () => {
+  stubNativeDialog(); const container = document.createElement('div'); document.body.append(container); const root = createRoot(container);
+  // The application renders with the opening and gives another ref, which React attaches while the content comes.
+  function Application() {
+    const [open, setOpen] = useState(false);
+    return <DialogRoot ref={() => {}} open={open} onOpenChange={setOpen} aria-label="Search" mount="visited" trigger={<button id="opener">Open</button>}><button>First</button><input id="field" autoFocus /></DialogRoot>;
+  }
+  await act(() => root.render(<Application />));
+  const opener = container.querySelector<HTMLButtonElement>('#opener')!; opener.focus();
+  expect((await focusPath(() => act(() => opener.click()))).map(({ id }) => id)).toEqual(['field']); await act(() => root.unmount()); container.remove();
+});
 it('[OVERLAY-CONTENT-08] the server renders the content of an open overlay only, and the browser takes it over without a difference', async () => {
   stubNativeDialog(); const container = document.createElement('div'); document.body.append(container); const error = vi.spyOn(console, 'error').mockImplementation(() => {}), recovered = vi.fn(); let root!: Root;
   const page = <StrictMode>{([false, true] as const).flatMap(open => (['visited', 'active'] as const).map(mount => <section key={`${open} ${mount}`}>

@@ -5,7 +5,7 @@ import { observeAngularFieldPresence } from './field-presence';
 import { HwTexts } from './text';
 import { HwNamedRoot } from './root-name';
 
-@Component({ selector: 'hw-pagination', standalone: true, template: `<nav #root class="hw-pagination" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-disabled]="disabled || null" [hidden]="hideOnSinglePage && total === 1" (keydown)="key($event)" (click)="guardClick($event)">
+@Component({ selector: 'hw-pagination', exportAs: 'hwPagination', standalone: true, template: `<nav #root class="hw-pagination" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-disabled]="disabled || null" [hidden]="hideOnSinglePage && total === 1" (keydown)="key($event)" (click)="guardClick($event)">
 <button class="hw-button hw-pagination-arrow" data-variant="ghost" data-hw-previous type="button" [attr.aria-label]="texts.need('previousLabel', previousLabel)" [disabled]="disabled" [attr.aria-disabled]="!disabled && current === 1 ? 'true' : null" (click)="select(current - 1)"></button>
 @for (item of entries; track item.page || -item.start) {
   @if (item.page) {<button class="hw-button hw-pagination-item" data-variant="ghost" [attr.data-hw-page]="item.page" type="button" [disabled]="disabled" [attr.aria-current]="item.page === current ? 'page' : null" [attr.aria-label]="texts.call('getPageLabel', getPageLabel, [item.page])" (click)="select(item.page)">{{ formatPage(item.page) }}</button>}

@@ -34,7 +34,8 @@ export interface ModalSettings {
 }
 
 export interface Modal {
-  /** The control that opens the dialog, where the component knows it. The next opening takes it as the opener. */
+  /** The control that opens the dialog, where the component knows it. The next opening takes it as the opener, unless the
+   * reader has pressed another control by then: the application has not followed the first one. */
   opener: HTMLElement | null | undefined;
   /** Lets the native dialog follow a change of the state. Call it when the state has been rendered: the content has to be there. */
   sync(open: boolean): void;
@@ -56,13 +57,13 @@ export interface Modal {
 const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]';
 /** The control that was clicked last in a document. Safari does not focus a button that is clicked, so nothing else says there
  * which button has opened a dialog when the application opens it by itself. */
-const presses = new WeakMap<Document, { control: HTMLElement | null; modals: number; stop(): void }>();
+const presses = new WeakMap<Document, { control: HTMLElement | null; count: number; modals: number; stop(): void }>();
 
 function watchPresses(document: Document): () => void {
   let record = presses.get(document);
   if (!record) {
-    const next = record = { control: null as HTMLElement | null, modals: 0, stop: () => document.removeEventListener('click', note, true) };
-    const note = ({ target }: Event) => { next.control = (target as Element).closest?.<HTMLElement>(FOCUSABLE) ?? null; };
+    const next = record = { control: null as HTMLElement | null, count: 0, modals: 0, stop: () => document.removeEventListener('click', note, true) };
+    const note = ({ target }: Event) => { next.control = (target as Element).closest?.<HTMLElement>(FOCUSABLE) ?? null; if (next.control) next.count += 1; };
     document.addEventListener('click', note, true); presses.set(document, next);
   }
   const current = record; current.modals += 1;
@@ -101,6 +102,8 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
   let shown: CleanupScope | undefined; let endBody: (() => void) | undefined; let body: HTMLElement | undefined;
   let opener: HTMLElement | null = null; let previous: Element | null = null;
   let endMotion: (() => void) | undefined; let backdrop = false; let answered = false; let destroyed = false;
+  /** The opener that the component has named, with the number of presses until then. */
+  let named: { control: HTMLElement; count: number } | undefined; const countPresses = () => presses.get(document)?.count ?? 0;
 
   const ask = (reason: CloseRequest['reason'], event: Event): boolean => {
     const { onCloseRequest } = settings(); if (!onCloseRequest) return true;
@@ -203,7 +206,8 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
   };
 
   const modal: Modal = {
-    opener: undefined,
+    get opener() { return named && named.count === countPresses() ? named.control : undefined; },
+    set opener(control) { named = control ? { control, count: countPresses() } : undefined; },
     sync(open) {
       if (destroyed || !view) return;
       if (open) { if (!dialog.open) show(); return; }

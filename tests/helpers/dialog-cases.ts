@@ -19,6 +19,8 @@ export interface DialogOptions {
   initialFocus?: 'title' | (() => HTMLElement | null); finalFocus?: () => HTMLElement | null;
   /** Whether the application refuses every close request. */
   refuse?: boolean;
+  /** Whether the application keeps its state when the dialog asks for another one. React and Vue have it. */
+  hold?: boolean;
   title?: boolean; description?: boolean;
   /** Whether the dialog holds something of the application (default true). */
   content?: boolean;
@@ -72,6 +74,13 @@ export function markup(element: Element): string {
     return `<${name}${attributes}>${[...part.childNodes].map(write).join('')}${name === 'input' ? '' : `</${name}>`}`;
   };
   return write(element);
+}
+
+/** What a page of the server says about a dialog in the middle and a drawer: the look, so that the first paint has it. An open
+ * dialog waits for the script, because the attribute `open` would show it without a modal. */
+export function expectServerLook(html: string): void {
+  const look = [...html.matchAll(/<dialog\b([^>]*)>/g)].map(([, attributes]) => [...attributes!.matchAll(/\s(open|data-[\w-]+)(?:="([^"]*)")?/g)].map(([, name, value]) => `${name}=${value}`).sort());
+  expect(look).toEqual([['data-narrow-layout=sheet', 'data-placement=top', 'data-size=lg'], ['data-side=bottom', 'data-size=full', 'data-surface=muted']]);
 }
 
 export function dialogCases(adapter: string, kinds: readonly DialogKind[], mount: MountDialog): void {
@@ -140,6 +149,13 @@ export function dialogCases(adapter: string, kinds: readonly DialogKind[], mount
     it('[DIALOG-TRIGGER-01] the button that opens it says that a dialog opens, and takes the focus back without having had it', async () => {
       const page = await start(kind); expect(at('opener').getAttribute('aria-haspopup')).toBe('dialog'); expect(at('opener').hasAttribute('aria-expanded')).toBe(false);
       await opened(page); await page.run(() => press(at('inside'))); expect(document.activeElement).toBe(at('opener'));
+      // An assistive technology presses the button while the focus stays in another control.
+      at('next').focus(); await opened(page); await page.run(() => press(at('inside'))); expect(document.activeElement).toBe(at('opener'));
+    });
+    if (adapter === 'React' || adapter === 'Vue') it('[DIALOG-TRIGGER-02] a button whose opening the application did not accept gives way to the one that is pressed later', async () => {
+      const page = await start(kind, { hold: true }); await page.run(() => at('opener').click()); expect(outer().open).toBe(false); expect(page.log).toEqual(['open:true']);
+      at('next').focus(); await page.run(() => at('next').click()); await page.update({ hold: false, open: true }); expect(outer().open).toBe(true);
+      await page.run(() => press(at('inside'))); expect(outer().open).toBe(false); expect(document.activeElement).toBe(at('next'));
     });
     if (adapter !== 'vanilla' && kind !== 'NavigationDrawer') it('[DIALOG-MARKUP-01] the packaged dialog and the parts have the same markup', async () => {
       await start(kind, { content: false });

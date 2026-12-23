@@ -1,8 +1,9 @@
-import { createApp, defineComponent, h, nextTick, reactive } from 'vue';
+import { createApp, createSSRApp, defineComponent, h, nextTick, reactive } from 'vue';
 import type { Component } from 'vue';
+import { renderToString } from '@vue/server-renderer';
 import { expect, it, vi } from 'vitest';
 import { Dialog, DialogBody, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogRoot, DialogTitle, Drawer, DrawerRoot, NavigationDrawer } from '../src/index';
-import { dialogCases, type DialogOptions, type MountDialog } from '../../../tests/helpers/dialog-cases';
+import { dialogCases, expectServerLook, type DialogOptions, type MountDialog } from '../../../tests/helpers/dialog-cases';
 
 const settled = async () => { await nextTick(); await new Promise(resolve => setTimeout(resolve)); await nextTick(); };
 type Close = { close: () => void };
@@ -11,8 +12,8 @@ const mount: MountDialog = async (kind, first) => {
   const container = document.createElement('div'); document.body.append(container); const log: string[] = [];
   const state = reactive({ open: first.open ?? false, options: first as DialogOptions });
   const app = createApp({ render() {
-    const { open: _open, refuse, title = true, description = true, content = true, showCloseButton = true, look: { icon, ...look } = {}, ...rest } = state.options;
-    const given = { ...rest, ...look, open: state.open, 'onUpdate:open': (value: boolean) => { log.push(`open:${value}`); state.open = value; }, onOpenChangeComplete: (value: boolean) => { log.push(`complete:${value}`); },
+    const { open: _open, refuse, hold, title = true, description = true, content = true, showCloseButton = true, look: { icon, ...look } = {}, ...rest } = state.options;
+    const given = { ...rest, ...look, open: state.open, 'onUpdate:open': (value: boolean) => { log.push(`open:${value}`); if (!hold) state.open = value; }, onOpenChangeComplete: (value: boolean) => { log.push(`complete:${value}`); },
       onCloseRequest: (request: { reason: string; preventDefault(): void }) => { log.push(`request:${request.reason}`); if (refuse) request.preventDefault(); } };
     const trigger = ({ attrs }: { attrs: object }) => h('button', { id: 'opener', ...attrs }, 'Open');
     const body = () => content ? [h('input', { type: 'file', id: 'file' }), h('button', { id: 'inside' }, 'Inside'), h(Dialog, { title: 'Sure?', closeLabel: 'No', 'onUpdate:open': (value: boolean) => { log.push(`inner:${value}`); } }, { trigger: ({ attrs }: { attrs: object }) => h('button', { id: 'ask', ...attrs }, 'Ask') })] : [];
@@ -40,6 +41,9 @@ it('[DIALOG-PARTS-02] a part outside a dialog says where it belongs', () => {
     const app = createApp(part as Component); app.config.errorHandler = undefined;
     expect(() => app.mount(document.createElement('div')), name).toThrow(`Hawiyah: ${name} has to stand inside DialogRoot or DrawerRoot.`);
   }
+});
+it('[DIALOG-SERVER-01] the page of the server has the look', async () => {
+  expectServerLook(await renderToString(createSSRApp({ render: () => [h(Dialog, { title: 'Files', closeLabel: 'Close', defaultOpen: true, size: 'lg', placement: 'top', narrowLayout: 'sheet' }), h(DrawerRoot, { 'aria-label': 'Filters', side: 'bottom', size: 'full', surface: 'muted' })] })));
 });
 it('[DIALOG-REQUEST-03] the own listeners of the native events run first, and can keep the dialog open', async () => {
   const container = document.createElement('div'); document.body.append(container); const log: string[] = []; let refuse = true;

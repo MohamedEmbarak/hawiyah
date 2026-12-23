@@ -26,9 +26,10 @@ export interface DialogHeaderProps extends ComponentPropsWithRef<'header'> {
 }
 /** Holds the title and, beside it, a DialogClose. It stays in view while the body scrolls. */
 export function DialogHeader({ icon, className, ref, children, ...props }: DialogHeaderProps) {
-  const { watch, tone, handle } = useDialogPart('DialogHeader'); const [, assign] = useControlRef(ref);
+  const { watch, tone, handle } = useDialogPart('DialogHeader'); const [header, assign] = useControlRef(ref);
   const glyph = icon ?? (tone && toneIcons[tone]);
-  return <header {...props} data-icon={icon === false ? 'none' : undefined} ref={node => { watch(node); return assign(node); }} className={cx('hw-dialog-header', className)}>
+  useLayoutEffect(() => watch(header.current));
+  return <header {...props} data-icon={icon === false ? 'none' : undefined} ref={assign} className={cx('hw-dialog-header', className)}>
     {handle && <span className="hw-drawer-handle" aria-hidden="true" />}
     {glyph && <FeaturedIcon className="hw-dialog-icon" icon={glyph} size="lg" tone={tone ?? 'primary'} />}
     {children}
@@ -41,10 +42,11 @@ export interface DialogTitleProps extends ComponentPropsWithRef<'h2'> {
 }
 /** Names the dialog around it for as long as it is there. */
 export function DialogTitle({ headingLevel, id, ref, ...props }: DialogTitleProps) {
-  const { refer, watch } = useDialogPart('DialogTitle'); const [, assign] = useControlRef(ref); const generated = useId(); const own = id ?? generated;
+  const { refer, watch } = useDialogPart('DialogTitle'); const [title, assign] = useControlRef(ref); const generated = useId(); const own = id ?? generated;
   const Heading = headingTag(headingLevel, 2);
   useLayoutEffect(() => refer('aria-labelledby', own), [refer, own]);
-  return <Heading {...props} id={own} ref={node => { watch(node); return assign(node); }} />;
+  useLayoutEffect(() => watch(title.current));
+  return <Heading {...props} id={own} ref={assign} />;
 }
 
 export type DialogDescriptionProps = ComponentPropsWithRef<'p'>;
