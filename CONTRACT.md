@@ -34,6 +34,25 @@ table row carries `data-selected` (present, or `true`) on its `tr`: `aria-select
 belongs to rows of a grid or a treegrid, which a plain table is not. Reset
 must be separately importable; base components do not globally reset applications.
 
+### Paper
+
+`print.css` is the last sheet of `styles.css` and decides for all components what a printed
+page shows. A rule that fits the parts of one component only stays in the sheet of that
+component.
+
+- What leads elsewhere, asks for something or lies over the page is named in its list. A new
+  component of that kind gets a line there, with its Angular host where that is a box of its
+  own. `data-hw-print` (`hide`, `only`, `show`) is the choice of the application.
+- A part that stays in view (`position: sticky` or `fixed`) has that position in `@media screen`,
+  or `print.css` takes it back. A dark value stands in `@media screen`.
+- A fill is printed only where the color is the content (`print-color-adjust: exact`): an icon, a
+  mark, a value, the state of a choice.
+- A `button` in the head of a table has no box on paper (`display: contents`), because Chromium
+  leaves it out of the head that it repeats.
+
+`packages/styles/test/print.test.ts` holds the list, and `tests/host/print.spec.ts` reads the PDF
+of a page in every adapter.
+
 ### Content policy
 
 A page works under the header `default-src 'self'; style-src 'self'; style-src-attr

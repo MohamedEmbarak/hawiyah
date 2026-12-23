@@ -25,6 +25,8 @@ The same values are the types Theme, ColorMode and Density that `@hawiyah/tokens
 
 The stylesheet does not follow the colour scheme of the system. The application chooses the mode, stores the choice and writes it to the attribute. Nested modes and themes use the CSS function light-dark() and the property color-scheme, which Chrome and Edge 123, Firefox 120, Safari 17.5 and their later versions support. An older browser receives the light palette and explicit dark fallbacks, and does not support every nested combination.
 
+Paper always has the light colours of the theme. [Printing](../guides/printing.md) says what else changes on a printed page.
+
 The default selectors have zero specificity, so a class or an ordinary attribute selector of the application overrides them without !important.
 
 ### Example
@@ -158,7 +160,7 @@ An application brand is written as overrides of the public --hw-color-* properti
 
 A brand colour needs its companions. The hover, active, subtle, subtle-hover, text and on-primary roles above belong together, and the application checks their contrast against the requirements that apply to its content, in light and in dark mode, because the package cannot check a colour that the application chooses.
 
-The package redeclares the colour roles on every element that carries `data-hw-theme` or `data-hw-mode`, so the second selector of the listing restates the brand inside a nested mode. The listing sets one value for both modes; an application with a separate dark palette adds a `[data-hw-mode="dark"]` rule with the dark values.
+The package redeclares the colour roles on every element that carries `data-hw-theme` or `data-hw-mode`, so the second selector of the listing restates the brand inside a nested mode. The listing sets one value for both modes; an application with a separate dark palette adds a `[data-hw-mode="dark"]` rule with the dark values inside @media screen, so that paper keeps the light ones.
 
 ### Variables in code
 

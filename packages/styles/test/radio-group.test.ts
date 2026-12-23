@@ -16,8 +16,8 @@ it('[rg-css][cg-css] both groups share one set of rules: logical properties, sem
   // The markup of a checkbox group is documented beside the rules.
   expect(read('choice-control.css')).toContain('<fieldset class="hw-field hw-checkbox-group"');
 });
-it('[rg-css][es-css] the groups and the error summary follow the rules they adjust, and prose.css is the last', () => {
+it('[rg-css][es-css] the groups and the error summary follow the rules they adjust, and prose.css is the last of the screen', () => {
   const choices = rules(read('choice-control.css'));
   expect(choices.indexOf(':is(.hw-radio-group, .hw-checkbox-group) {')).toBeGreaterThan(choices.indexOf('.hw-choice {'));
-  expect(sheets.indexOf('error-summary.css')).toBeGreaterThan(sheets.indexOf('choice-control.css')); expect(sheets.at(-1)).toBe('prose.css');
+  expect(sheets.indexOf('error-summary.css')).toBeGreaterThan(sheets.indexOf('choice-control.css')); expect(sheets.slice(-2)).toEqual(['prose.css', 'print.css']);
 });
