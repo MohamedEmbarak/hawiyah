@@ -24,6 +24,7 @@ const components: Record<string, string> = {
   'hw-filter-panel': 'label="Filter requests" filterLabel="Filter" applyLabel="Apply"', 'hw-filter-group': 'label="Status"',
   'hw-portal-header': 'brand="Portal" menuLabel="Menu" navigationLabel="Main" [links]="links"', 'hw-site-verification': verification,
   'hw-cookie-consent': 'title="Cookies" description="We use cookies." acceptLabel="Accept" rejectLabel="Reject"',
+  'hw-cookie-preferences': 'title="Cookie settings" [categories]="[]" confirmLabel="Save" rejectLabel="Reject"',
 };
 const state = () => ({ open: false, disabled: false, changed: vi.fn(), closed: vi.fn(), name: String, items: [{ value: 'a', label: 'A' }], links: [{ label: 'Home', href: '#home' }] });
 

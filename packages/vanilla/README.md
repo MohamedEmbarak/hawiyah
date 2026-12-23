@@ -170,6 +170,7 @@ is a function that returns the whole string, or a string with the same
 | `createCheckboxGroup` | `requiredMessage` when the group is required; `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createCombobox` | `getResultsMessage(count)`; `requiredMessage` when the input is required |
 | `createContentNavigation` | `label` |
+| `createCookieConsent`, `createCookiePreferences` | `loadingMessage` while the status is `loading`; the text of the authored `.hw-cookie-consent-message` or `successMessage` after the choice; the text of the authored `.hw-error` or `errorMessage` while the status is `error`. The other texts are authored |
 | `createCopyButton` | `label` (when the button has no `aria-label`, `aria-labelledby` or text), `copiedMessage`, `failedMessage` |
 | `createErrorSummary` | `title` (when no `.hw-error-summary-title` is authored); the `message` of each item |
 | `createFeedback` | `successMessage` (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons="yes"]` and `[data-hw-feedback-reasons="no"]` groups of checkboxes inside `[data-hw-feedback-comment]`: the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
@@ -678,7 +679,7 @@ selection, required validation, form reset and focus return remain connected.
 Scope limits: no asynchronous or virtualized selection, multilevel menus,
 tree drag-and-drop, remote file uploads, data-grid editing, autoplay carousel,
 tracking implementation, or legacy dialog polyfill. Dropzone selects native local
-files; CookieConsent only reports a choice, which the application stores.
+files; CookieConsent and CookiePreferences only report a choice, which the application stores.
 Pagination preserves native href navigation. Live assistive-technology testing
 is still needed before production claims.
 

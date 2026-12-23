@@ -66,7 +66,7 @@ const always: Row[] = [
 const others = [
   'HwAccordionComponent', 'HwAccordionMotionDirective', 'HwAlertComponent', 'HwAppShellComponent', 'HwAppliedFiltersComponent', 'HwAspectRatioComponent', 'HwAvatarComponent',
   'HwAvatarGroupComponent', 'HwBadgeComponent', 'HwBreadcrumbComponent', 'HwButtonGroupComponent', 'HwCarouselComponent', 'HwCenterComponent', 'HwChipComponent', 'HwColumnsComponent',
-  'HwContainerComponent', 'HwContentNavigationComponent', 'HwCookieConsentComponent', 'HwDataTableComponent', 'HwDescriptionListComponent', 'HwDialogComponent', 'HwDividerComponent',
+  'HwContainerComponent', 'HwContentNavigationComponent', 'HwCookieConsentComponent', 'HwCookiePreferencesComponent', 'HwDataTableComponent', 'HwDescriptionListComponent', 'HwDialogComponent', 'HwDividerComponent',
   'HwDrawerComponent', 'HwEmptyStateComponent', 'HwFeaturedIconComponent', 'HwFieldComponent', 'HwFileUploadListComponent', 'HwFilterPanelComponent', 'HwGridComponent', 'HwIconComponent', 'HwInlineComponent', 'HwInputEndDirective',
   'HwInputGroupComponent', 'HwInputStartDirective', 'HwMenuTriggerDirective', 'HwMeterComponent', 'HwMobileTopBarComponent', 'HwNavigationDrawerComponent', 'HwNotificationListComponent',
   'HwPaginationComponent', 'HwPopoverTriggerDirective', 'HwPortalFooterComponent', 'HwPortalHeaderComponent', 'HwPortalLayoutComponent', 'HwProgressComponent', 'HwRatingDisplayComponent',

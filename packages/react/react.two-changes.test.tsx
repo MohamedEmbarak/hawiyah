@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Accordion, Calendar, Carousel, CheckboxGroup, Collapsible, Combobox, DataTable, DateFields, Feedback, FilterGroup, FilterPanel, Menu, MultiSelect, Pagination, PasswordField, Popover, PortalHeader, RangeSlider, SiteVerification, TagInput, ToggleGroup, TreeView } from './src/index.js';
+import { Accordion, Calendar, Carousel, CheckboxGroup, Collapsible, Combobox, CookiePreferences, DataTable, DateFields, Feedback, FilterGroup, FilterPanel, Menu, MultiSelect, Pagination, PasswordField, Popover, PortalHeader, RangeSlider, SiteVerification, TagInput, ToggleGroup, TreeView } from './src/index.js';
 import type { FeedbackValue } from './src/index.js';
 import { reach } from '../core/test/fixtures/reader-focus.js';
 
@@ -46,6 +46,8 @@ const cases: Record<string, Case> = {
     view: ({ value, initial }, changed) => <MultiSelect label="Channels" searchLabel="Search" emptyMessage="None" getResultsMessage={String} options={options} value={value} defaultValue={initial} onValueChange={changed} /> },
   CheckboxGroup: { start: [], changes: [click('input[type="checkbox"]', 1), click('input[type="checkbox"]')], reports: [['mail'], ['sms', 'mail']], alone: ['sms'], shown: checked,
     view: ({ value, initial }, changed) => <CheckboxGroup legend="Channels" name="channel" options={options} value={value} defaultValue={initial} onValueChange={changed} /> },
+  CookiePreferences: { start: [], changes: [click('input[type="checkbox"]'), click('input[type="checkbox"]', 1)], reports: [['sms'], ['sms', 'mail']], alone: ['mail'], shown: () => all<HTMLInputElement>('input[type="checkbox"]').flatMap((box, index) => box.checked ? [options[index]!.value] : []),
+    view: ({ value, initial }, changed) => <CookiePreferences title="Cookies" confirmLabel="Save" rejectLabel="Reject" categories={options.map(({ value: id, label }) => ({ id, label }))} selected={value} defaultSelected={initial} onSelectedChange={changed} /> },
   TagInput: { start: ['a', 'b', 'c'], changes: [click('.hw-chip button'), click('.hw-chip button', 1)], reports: [['b', 'c'], ['c']], alone: ['a', 'c'], shown: () => all('.hw-chip').map(item => item.textContent),
     view: ({ value, initial }, changed) => <TagInput label="Tags" getRemoveLabel={tag => `Remove ${tag}`} value={value} defaultValue={initial} onValueChange={changed} /> },
   'TagInput, typed': { start: ['a'], changes: [add('b'), add('c')], reports: [['a', 'b'], ['a', 'b', 'c']], alone: ['a', 'c'], shown: () => all('.hw-chip').map(item => item.textContent),

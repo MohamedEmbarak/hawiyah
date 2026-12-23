@@ -36,12 +36,14 @@ export interface ConsentFlowController {
 
 /** The parts that the markup may hold besides the question: the message after the choice, and the group with the buttons that
  * take it back and hide it. Everything else in the region is the question. The controller shows one of the two. */
-export function createConsentFlow(scope: CleanupScope, root: HTMLElement, component: string, options: ConsentFlowOptions, { choices, stays = false, restore }: {
+export function createConsentFlow(scope: CleanupScope, root: HTMLElement, component: string, options: ConsentFlowOptions, { choices, stays = false, restore, saving: wait }: {
   /** The buttons of the question that report a choice. */
   choices: readonly HTMLElement[];
   stays?: boolean;
   /** Runs before the undo is reported. */
   restore?: () => void;
+  /** Runs with every change of the view: whether the choice is being saved. */
+  saving?: (saving: boolean) => void;
 }) {
   const parts = [...root.children].filter((child): child is HTMLElement => 'hidden' in child);
   const message = parts.find(part => part.matches('.hw-cookie-consent-message')), error = parts.find(part => part.matches('.hw-error'));
@@ -80,7 +82,7 @@ export function createConsentFlow(scope: CleanupScope, root: HTMLElement, compon
       if (disabled === null) button.removeAttribute('aria-disabled'); else button.setAttribute('aria-disabled', disabled);
       if (saving && button === pressed) button.setAttribute('aria-busy', 'true'); else button.removeAttribute('aria-busy');
     }
-    root.hidden = view() === 'closed';
+    wait?.(saving); root.hidden = view() === 'closed';
     focus.follow(view(), target());
   };
   const setOpen = (next: boolean) => {

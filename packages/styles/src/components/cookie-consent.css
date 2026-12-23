@@ -20,10 +20,10 @@
 /* The error keeps its own colour. */
 .hw-cookie-consent p:where(:not(.hw-error)) { margin: 0; max-inline-size: 75ch; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
 .hw-cookie-consent > .hw-button-group { margin-block-start: var(--hw-space-2); }
-.hw-cookie-consent > .hw-cookie-consent-message { color: var(--hw-color-text); overflow-wrap: anywhere; }
+:is(.hw-cookie-consent, .hw-cookie-preferences) > .hw-cookie-consent-message { color: var(--hw-color-text); overflow-wrap: anywhere; }
 /* The component puts the focus on the message, and on the title after "undo"; a reader who came by pointer sees no frame. */
-.hw-cookie-consent > :is(.hw-cookie-consent-message, h1, h2, h3, h4, h5, h6):focus { outline: none; }
-.hw-cookie-consent > :is(.hw-cookie-consent-message, h1, h2, h3, h4, h5, h6):focus-visible { border-radius: var(--hw-radius-xs); outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
+:is(.hw-cookie-consent, .hw-cookie-preferences) > :is(.hw-cookie-consent-message, h1, h2, h3, h4, h5, h6):focus { outline: none; }
+:is(.hw-cookie-consent, .hw-cookie-preferences) > :is(.hw-cookie-consent-message, h1, h2, h3, h4, h5, h6):focus-visible { border-radius: var(--hw-radius-xs); outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
 .hw-cookie-consent[data-variant='banner'] { position: fixed; z-index: var(--hw-z-toast); inset-inline: var(--hw-space-4); inset-block-end: var(--hw-space-4); max-inline-size: var(--hw-content-max); margin-inline: auto; }
 @media (max-width: 39.999rem) {
   .hw-cookie-consent .hw-button-group { display: grid; inline-size: 100%; }

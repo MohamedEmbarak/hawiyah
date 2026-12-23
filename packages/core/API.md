@@ -389,6 +389,8 @@ place, such as a sticky header, is measured and left free, and the page's own
   action of CookieConsent.
 - `ConsentStatus` is `'idle' | 'loading' | 'success' | 'error'`: how far an application has come
   that saves this choice on a server.
+- `CookieCategory` is `{id, label, description?, required?}`: a kind of cookie in CookiePreferences.
+  `required` marks one that is always on.
 - `ContentMount` is `'all' | 'visited' | 'active'`: when the content of a panel is
   rendered. `all`: from the start. `visited`: when it is shown for the first time,
   after which it stays. `active`: only while it is shown, so its local state is lost.

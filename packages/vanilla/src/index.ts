@@ -63,6 +63,9 @@ import { createDatePicker } from './date-picker.js';
 import { createToggleGroup } from './toggle-group.js';
 import { createFeedback } from './feedback.js';
 import { createCookieConsent } from './cookie-consent.js';
+import { createCookiePreferences } from './cookie-preferences.js';
+export { createCookiePreferences };
+export type { CookiePreferencesOptions, CookiePreferencesController } from './cookie-preferences.js';
 import { createTreeView } from './tree-view.js';
 import { createCarousel } from './carousel.js';
 import { createDataTable } from './data-table.js';
@@ -131,6 +134,7 @@ const factories = {
   combobox: createCombobox,
   'content-navigation': createContentNavigation,
   'cookie-consent': createCookieConsent,
+  'cookie-preferences': createCookiePreferences,
   'copy-button': createCopyButton,
   'data-table': createDataTable,
   'date-fields': createDateFields,

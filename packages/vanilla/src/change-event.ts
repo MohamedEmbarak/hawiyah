@@ -9,6 +9,7 @@ export type CheckboxGroupChangeDetail = ChangeDetails['CheckboxGroup'];
 export type ComboboxChangeDetail = ChangeDetails['Combobox'];
 export type ContentNavigationChangeDetail = ChangeDetails['ContentNavigation'];
 export type CookieConsentChangeDetail = ChangeDetails['CookieConsent'];
+export type CookiePreferencesChangeDetail = ChangeDetails['CookiePreferences'];
 export type CopyButtonChangeDetail = ChangeDetails['CopyButton'];
 export type DataTableChangeDetail = ChangeDetails['DataTable'];
 export type DateFieldsChangeDetail = ChangeDetails['DateFields'];

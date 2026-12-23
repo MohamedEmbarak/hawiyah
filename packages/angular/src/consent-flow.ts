@@ -61,6 +61,8 @@ export abstract class HwConsentFlow implements DoCheck, AfterViewChecked, OnDest
   private readonly role = injectHostAttribute('role'); private readonly labelledby = injectHostAttribute('aria-labelledby');
   private readonly browser = injectIsBrowser();
   private written: string | null = null;
+  /** Whether the application names the region itself. */
+  protected named = false;
   private wasOpen = true; private wasSaving = false;
   private focus?: ConsentFocus;
   constructor() { afterNextRender(() => { this.focus = createConsentFocus(this.host, this.view); if (this.status !== undefined) prepareAnnouncer(); }); }
@@ -68,8 +70,8 @@ export abstract class HwConsentFlow implements DoCheck, AfterViewChecked, OnDest
   ngDoCheck(): void {
     // The reference to the heading is written unless the application named the host; its own value is told apart from the application's.
     const labelledby = this.host.getAttribute('aria-labelledby');
-    const named = !!this.host.getAttribute('aria-label')?.trim() || (!!labelledby?.trim() && labelledby !== this.written);
-    this.written = named || !this.title ? null : this.titleId;
+    this.named = !!this.host.getAttribute('aria-label')?.trim() || (!!labelledby?.trim() && labelledby !== this.written);
+    this.written = this.named || !this.title ? null : this.titleId;
     this.role.set('region'); this.labelledby.set(this.written);
     // A region that opens again asks again.
     if (this.open !== this.wasOpen) { this.wasOpen = this.open; if (this.open) this.held = 'idle'; }

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Collapsible, Combobox, CookieConsent, Dialog, Drawer, FilterGroup, FilterPanel, Menu, NavigationDrawer, Popover, PortalHeader, SiteVerification } from './src/index.js';
+import { Collapsible, Combobox, CookieConsent, CookiePreferences, Dialog, Drawer, FilterGroup, FilterPanel, Menu, NavigationDrawer, Popover, PortalHeader, SiteVerification } from './src/index.js';
 
 // CONTRACT.md "Controlled and observable state": who hears about a change of `open`, and when. The same ids as in the Vue and Angular tests.
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -28,6 +28,7 @@ const components: Record<string, (state: Open) => ReactNode> = {
   PortalHeader: state => <PortalHeader brand="Portal" menuLabel="Menu" navigationLabel="Main" links={[{ label: 'Home', href: '#home' }]} {...state} />,
   SiteVerification: state => <SiteVerification label="Official site" detailsLabel="Check" domainLabel="Domain" domainDescription="Matches" httpsLabel="HTTPS" httpsDescription="Secure" {...state} />,
   CookieConsent: state => <CookieConsent title="Cookies" description="We use cookies." acceptLabel="Accept" rejectLabel="Reject" {...state} />,
+  CookiePreferences: state => <CookiePreferences title="Cookies" categories={[{ id: 'statistics', label: 'Statistics' }]} confirmLabel="Save" rejectLabel="Reject" {...state} />,
 };
 
 describe('open', () => {

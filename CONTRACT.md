@@ -105,7 +105,7 @@ field); `evaluateFileSelection`, `matchesFileAccept`, `fileUploadProgress` (file
 `prepareRemovalFocus` (focus after a control removes its own item);
 `focusErrorTarget` (focus on a field with an error); `getDateViolation`, `parseDateFields`,
 `getIdentifierViolation` and `normalizePinInput` (values that a server checks again); the
-types `FeedbackValue`, `ConsentChoice` and `ConsentStatus`. `packages/core/API.md` specifies them.
+types `FeedbackValue`, `ConsentChoice`, `ConsentStatus` and `CookieCategory`. `packages/core/API.md` specifies them.
 
 Internal, from `@hawiyah/core/internal`: what only the adapters call, such as
 `getNextEnabledIndex(current, key, items, direction?, orientation?, wrap = true): number` where
@@ -441,7 +441,7 @@ heading take the option or `data-hw-heading-level`.
 - The default is 1 for PageHeader, MobileTopBar and ConfirmationPanel; 2 for Dialog, Drawer,
   NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation, ErrorSummary,
   PortalHeader (the groups of a branch), PortalFooter, SiteVerification,
-  CookieConsent, NotificationList, ResultsView and ServiceDetails; 3 for EmptyState, Timeline,
+  CookieConsent, CookiePreferences, NotificationList, ResultsView and ServiceDetails; 3 for EmptyState, Timeline,
   ServiceCard, SummaryCard, Calendar (the month) and the slide titles of the Angular Carousel.
 - A heading under another one of the same component is one level below it: the
   items of NotificationList, the requirements of ServiceDetails, the month of
@@ -466,13 +466,17 @@ its index; there is no slot for one id or value.
   place of the value of every item that has one; in Timeline
   and NotificationList it follows the fields of the item and comes before its
   buttons. The component keeps the list, the item element, its state and its key.
+- A second place of an item has the same forms under a name of its own. The details of a kind
+  of cookies in CookiePreferences are `renderDetails(category, index)` in React,
+  `#details="{ item, index }"` in Vue and the input `detailsTemplate` in Angular; they are
+  rendered only with the text that opens them.
 - A table has one slot per column instead: `cell-<key>` in Vue, `cell` of the
   column in React and Angular.
 
 ## Controlled and observable state
 
 Every piece of state other than the value (`open`, `visible`, `expanded`,
-`query`, `page`, `pageSize`, `index`, `month`, `calendar`, `current`, `sort`, `sortKey`,
+`query`, `page`, `pageSize`, `index`, `month`, `calendar`, `current`, `selected`, `sort`, `sortKey`,
 `sortDirection`) has one name in the four adapters
 and three members derived from it.
 
@@ -552,9 +556,10 @@ is only observable.
 | Output | Components | Value |
 | --- | --- | --- |
 | `valueChange` | the value controls, `hw-tabs`, `hw-feedback` | the value |
-| `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-site-verification` | `boolean` |
+| `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-cookie-preferences`, `hw-site-verification` | `boolean` |
 | `visibleChange` | `hw-password-field` | `boolean` |
 | `queryChange` | `hw-combobox` | the text of the filter |
+| `selectedChange` | `hw-cookie-preferences` | the ids of the kinds of cookies that are on |
 | `currentChange` | `hw-content-navigation` | the id of the section |
 | `indexChange` | `hw-carousel` | the index of the slide |
 | `expandedChange` | `hw-accordion`, `hw-tree-view` | the values of the open items; the ids of the open branches |
@@ -584,7 +589,8 @@ Something that happened in the component is a past participle.
 | `dismissed` | `hw-alert`, `hw-toast-region`, `hw-notification-list` | nothing; the id of the message or notification |
 | `markedRead` | `hw-notification-list` | the id of the notification |
 | `preferencesRequested` | `hw-cookie-consent` | nothing |
-| `undone` | `hw-cookie-consent` | nothing; the reader took the choice back |
+| `undone` | `hw-cookie-consent`, `hw-cookie-preferences` | nothing; the reader took the choice back |
+| `saved` | `hw-cookie-preferences` | the ids of the kinds of cookies that are on |
 | `cancelled` | `hw-dialog`, `hw-drawer` | nothing; the reader pressed Escape |
 | `closed` | `hw-dialog`, `hw-drawer` | the `returnValue` of this closing: empty unless `close(value)` or a `form[method=dialog]` gave one |
 

@@ -23,6 +23,7 @@ const components: Record<string, Record<string, unknown>> = {
   PortalHeader: { brand: 'Portal', menuLabel: 'Menu', navigationLabel: 'Main', links: [{ label: 'Home', href: '#home' }] },
   SiteVerification: { label: 'Official site', detailsLabel: 'Check', domainLabel: 'Domain', domainDescription: 'Matches', httpsLabel: 'HTTPS', httpsDescription: 'Secure' },
   CookieConsent: { title: 'Cookies', description: 'We use cookies.', acceptLabel: 'Accept', rejectLabel: 'Reject' },
+  CookiePreferences: { title: 'Cookies', categories: [{ id: 'statistics', label: 'Statistics' }], confirmLabel: 'Save', rejectLabel: 'Reject' },
 };
 const part = (name: string, props: Record<string, unknown>) => h((library as unknown as Record<string, Component>)[name]!, { ...components[name], ...props });
 

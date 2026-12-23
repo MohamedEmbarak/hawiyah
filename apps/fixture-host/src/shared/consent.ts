@@ -25,6 +25,35 @@ export const categories = (t: Translate): CookieCategory[] => [
   { id: 'comfort', label: t('Settings that you chose', 'إعداداتك المختارة'), description: t('They remember the text size and the language.', 'تحفظ حجم النص واللغة.') },
 ];
 
+export const settingsTexts = (t: Translate) => ({
+  title: t('Cookie settings', 'إعدادات ملفات تعريف الارتباط'),
+  description: t('Choose which cookies this service may use. You can change your choice at any time.', 'اختر ملفات تعريف الارتباط التي تستخدمها الخدمة، ويمكنك تغيير اختيارك في أي وقت.'),
+  policyLabel: t('Cookie policy', 'سياسة ملفات تعريف الارتباط'),
+  requiredLabel: t('Always on', 'مفعّلة دائمًا'),
+  confirmLabel: t('Save my choice', 'حفظ اختياري'),
+  rejectLabel: t('Reject all', 'رفض الكل'),
+  acceptLabel: t('Accept all', 'قبول الكل'),
+  loadingMessage: t('Saving your choice', 'جارٍ حفظ اختيارك'),
+  errorMessage: t('Your choice was not saved. Try again.', 'لم يُحفظ اختيارك. حاول مرة أخرى.'),
+  hideLabel: t('Hide this message', 'إخفاء الرسالة'),
+  undoLabel: t('Undo', 'تراجع'),
+  closeLabel: t('Close', 'إغلاق'),
+  detailsLabel: t('Details: {label}', 'التفاصيل: {label}'),
+  detailsOf: (id: string) => id === 'necessary' ? t('session: ends when you leave the service.', 'session: ينتهي عند مغادرتك الخدمة.') : id === 'statistics' ? t('visits: kept for 30 days.', 'visits: يُحفظ 30 يومًا.') : t('display: kept for one year.', 'display: يُحفظ سنة واحدة.'),
+});
+/** What the settings say after the choice: the kinds that are on. */
+export const savedOf = (t: Translate, ids: readonly string[]) => {
+  const names = categories(t).filter(({ id }) => ids.includes(id)).map(({ label }) => label);
+  return t(`Saved. Cookies that are on: ${names.join(', ')}.`, `حُفظ اختيارك. المفعّلة الآن: ${names.join('، ')}.`);
+};
+/** The markup that a page of createCookiePreferences holds: one entry for each kind, and the three buttons. */
+export const settingsMarkup = (t: Translate, prefix: string, { on = [] as readonly string[], details = false } = {}) => {
+  const text = settingsTexts(t);
+  const button = (variant: string, kind: string, label: string) => `<button type="button" class="hw-button" data-variant="${variant}" data-size="md" data-hw-save="${kind}">${label}</button>`;
+  const entries = categories(t).map(({ id, label, description, required }, index) => `<li><div class="hw-field"><label class="hw-choice" for="${prefix}-${index}"><input class="hw-switch" type="checkbox" role="switch" id="${prefix}-${index}" data-hw-category="${id}"${required ? ' checked readonly aria-disabled="true"' : on.includes(id) ? ' checked' : ''} aria-describedby="${required ? `${prefix}-${index}-required ` : ''}${prefix}-${index}-hint">${label}</label><p class="hw-hint" id="${prefix}-${index}-hint">${description}</p></div>${required ? `<span class="hw-cookie-preferences-required" id="${prefix}-${index}-required">${text.requiredLabel}</span>` : ''}${details ? `<details class="hw-collapsible"><summary>${text.detailsLabel.replace('{label}', label)}</summary><div><p>${text.detailsOf(id)}</p></div></details>` : ''}</li>`).join('');
+  return { list: `<ul class="hw-cookie-preferences-list" role="list">${entries}</ul>`, buttons: `<div class="hw-button-group">${button('primary', 'confirm', text.confirmLabel)}${button('secondary', 'reject', text.rejectLabel)}${button('secondary', 'accept', text.acceptLabel)}</div>` };
+};
+
 /** The page around the component in every adapter: a link that takes the focus when the region closes, and two buttons with
  * which a test lets the server answer. The component is mounted in `place`, beside them. */
 export function consentPage(root: HTMLElement, { t }: Pick<FixtureContext, 't'>) {

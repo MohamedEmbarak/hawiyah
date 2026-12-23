@@ -117,6 +117,7 @@ export { PortalHeader } from './portal-header.js';
 export { PortalFooter } from './portal-footer.js';
 export { Feedback } from './feedback.js';
 export { CookieConsent } from './cookie-consent.js';
+export { CookiePreferences } from './cookie-preferences.js';
 export { NotificationList } from './notification-list.js';
 export type { LinkProps } from './link.js';
 export type { IconButtonProps } from './icon-button.js';
@@ -134,6 +135,7 @@ export type { PortalNavLink, PortalNavItem, PortalHeaderProps } from './portal-h
 export type { PortalFooterLink, PortalFooterGroup, PortalFooterProps } from './portal-footer.js';
 export type { FeedbackValue, FeedbackProps } from './feedback.js';
 export type { ConsentChoice, ConsentStatus, CookieConsentProps } from './cookie-consent.js';
+export type { CookieCategory, CookiePreferencesProps } from './cookie-preferences.js';
 export type { NotificationItem, NotificationListProps } from './notification-list.js';
 export type { LayoutComponentProps, LayoutProps, Responsive, LayoutSpacing, LayoutAlign, LayoutJustify, LayoutBreakpoint, LayoutSide } from './layout.js';
 export { Container, Stack, Inline, Grid, Columns, Sidebar, Center, Spacer, AspectRatio, Section } from './layout.js';
