@@ -33,7 +33,7 @@ export function createCodeSnippet(root: HTMLElement, options: CodeSnippetOptions
   if (singleLine) checkSingleLine(code(), { wrap: root.dataset.wrap === 'true', visibleLines: visibleLines || undefined });
 
   if (copy) {
-    const given = (name: 'copiedMessage' | 'failedMessage') => { const own = ownText(copy, name); return hasText(own) ? own : text(root, name, options[name]); };
+    const given = (name: 'copiedMessage' | 'failedMessage') => { const own = ownText<string>(copy, name); return hasText(own) ? own : text(root, name, options[name]); };
     const source = copy.hasAttribute('data-hw-text') || copy.hasAttribute('data-hw-target') ? {} : { text: code };
     const button = createCopyButton(copy, { ...source, get label() { return text(root, 'copyLabel', options.copyLabel); }, get copiedMessage() { return given('copiedMessage'); }, get failedMessage() { return given('failedMessage'); } });
     scope.add(() => button.destroy());

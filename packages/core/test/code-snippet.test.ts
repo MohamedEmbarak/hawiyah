@@ -19,7 +19,7 @@ it('[CODE-06] a listing is a stop for Tab while it scrolls in one of the two dir
   document.body.innerHTML = '<pre tabindex="0"></pre>'; const area = document.querySelector('pre')!, left = countListeners(), seen: CodeArea[] = [];
   const size = (values: Record<string, number>) => { for (const [name, value] of Object.entries(values)) Object.defineProperty(area, name, { configurable: true, value }); report(FakeResizeObserver, [area]); vi.advanceTimersByTime(20); };
   size({ clientWidth: 300, scrollWidth: 300, clientHeight: 100, scrollHeight: 100 });
-  const end = observeCodeArea(area, state => seen.push(state)); size({ scrollHeight: 400 }); size({ scrollHeight: 100, scrollWidth: 900 });
+  const end = observeCodeArea(area, state => seen.push(state)); size({ scrollHeight: 400 }); size({ scrollWidth: 900 }); size({ scrollHeight: 100 });
   // Nothing changes for an adapter as long as the listing in use keeps its stop.
   area.focus(); size({ scrollWidth: 300 }); area.blur();
   expect(seen).toEqual([{ overflow: 'none', tabStop: false }, { overflow: 'none', tabStop: true }, { overflow: 'end', tabStop: true }, { overflow: 'none', tabStop: true }, { overflow: 'none', tabStop: false }]);
