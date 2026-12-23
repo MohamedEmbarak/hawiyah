@@ -244,7 +244,7 @@ Where all the names follow one pattern, the list can carry them as a template, a
 
 ### Custom content of an answer
 
-An answer can hold more than plain text, such as a link to the file that the reader attached. In React the `value` of an item is any node; in Vue the `value` slot, and in Angular the `valueTemplate`, renders every answer that has a value and receives its item. The list isolates a plain answer from the direction of the page and leaves custom content as it is, so the examples write the file name in a `bdi` element.
+An answer can hold more than plain text, such as a link to the file that the reader attached. In React the `value` of an item is any node; in Vue the `item` slot, and in Angular the `itemTemplate`, renders every answer that has a value and receives its item. The list isolates a plain answer from the direction of the page and leaves custom content as it is, so the examples write the file name in a `bdi` element.
 
 ```html live example=content static
 <dl class="hw-summary-list">
@@ -271,7 +271,7 @@ An answer can hold more than plain text, such as a link to the file that the rea
     { id: 'plan', term: 'Site plan', value: 'site-plan.pdf' },
   ]"
 >
-  <template #value="{ item }"><Link :href="'/requests/new/files/' + item.id"><bdi>{{ item.value }}</bdi></Link></template>
+  <template #item="{ item }"><Link :href="'/requests/new/files/' + item.id"><bdi>{{ item.value }}</bdi></Link></template>
 </SummaryList>
 ```
 
@@ -279,7 +279,7 @@ An answer can hold more than plain text, such as a link to the file that the rea
 template: `<ng-template #file let-item><a hwLink [href]="'/requests/new/files/' + item.id"><bdi>{{ item.value }}</bdi></a></ng-template>
 <hw-summary-list
   missingMessage="Not provided"
-  [valueTemplate]="file"
+  [itemTemplate]="file"
   [items]="[
     { id: 'lease', term: 'Lease contract', value: 'lease-contract.pdf' },
     { id: 'plan', term: 'Site plan', value: 'site-plan.pdf' },
@@ -330,13 +330,13 @@ Table: Props, events and slots of SummaryList and SummaryCard
 | `missingMessage` | prop | `string` | `true` | — |
 | `getActionLabel` | prop | `(action: SummaryListAction, item: SummaryListItem) => string` | `false` | — |
 | `onAction` | prop | `((event: SummaryListActionEvent) => void) \| ((event: SummaryListActionEvent) => void)[]` | `false` | — |
-| `value` | slot | — | `false` | — |
+| `item` | slot | — | `false` | — |
 | `SummaryCard title` | prop | `string` | `true` | — |
 | `SummaryCard headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `3` |
 | `SummaryCard actions` | slot | — | `false` | — |
 | `SummaryCard default` | slot | — | `false` | — |
 
-`items`, `missingMessage` and `getActionLabel` behave as in React; the `value` of an item is a string. Listen with a handler for the action event, which the declaration lists as the prop `onAction` (written @action in a template): a bound listener renders the actions without `href` as buttons and receives the same object as in React. The `value` slot renders every answer that has a value in place of the `bdi` element, with the item and its index as slot props; a missing answer keeps `missingMessage`. Other attributes reach the `dl`.
+`items`, `missingMessage` and `getActionLabel` behave as in React; the `value` of an item is a string. Listen with a handler for the action event, which the declaration lists as the prop `onAction` (written @action in a template): a bound listener renders the actions without `href` as buttons and receives the same object as in React. The `item` slot renders every answer that has a value in place of the `bdi` element, with the item and its index as slot props; a missing answer keeps `missingMessage`. Other attributes reach the `dl`.
 
 SummaryCard takes `title` and `headingLevel`. The `actions` slot stands beside the heading, and the default slot, which holds the list, follows them. An `aria-label` or `aria-labelledby` replaces the name that the heading gives, and other attributes reach the `section`.
 
@@ -352,7 +352,7 @@ Table: Inputs, outputs and content of hw-summary-list and hw-summary-card
 | `items` | input | `readonly HwSummaryListItem[]` | `true` | — |
 | `missingMessage` | input | `string` | `true` | — |
 | `getActionLabel` | input | `(action: HwSummaryListAction, item: HwSummaryListItem) => string` | `false` | — |
-| `valueTemplate` | input | `TemplateRef<{ $implicit: HwSummaryListItem; index: number }>` | `false` | — |
+| `itemTemplate` | input | `TemplateRef<{ $implicit: HwSummaryListItem; index: number }>` | `false` | — |
 | `action` | output | `HwSummaryListActionEvent` | `false` | — |
 | `hw-summary-card aria-label` | input | `string \| null` | `false` | `null` |
 | `hw-summary-card aria-labelledby` | input | `string \| null` | `false` | `null` |
@@ -362,7 +362,7 @@ Table: Inputs, outputs and content of hw-summary-list and hw-summary-card
 | `hw-summary-card [hwSummaryCardActions]` | content | — | `false` | — |
 | `hw-summary-card *` | content | — | `false` | — |
 
-`HwSummaryListComponent` (`hw-summary-list`) renders the `dl` inside its host element. `items`, `missingMessage` and `getActionLabel` behave as in React; the `value` of an item is a string. An action without `href` is a button that is rendered while a listener is bound to the output `action`, which emits the same object as in React. `valueTemplate` renders every answer that has a value in place of the `bdi` element; its context holds the item as the implicit value and its index. An `aria-label`, `aria-labelledby` or `aria-describedby` written on the host names or describes the `dl`, and the host keeps none of them.
+`HwSummaryListComponent` (`hw-summary-list`) renders the `dl` inside its host element. `items`, `missingMessage` and `getActionLabel` behave as in React; the `value` of an item is a string. An action without `href` is a button that is rendered while a listener is bound to the output `action`, which emits the same object as in React. `itemTemplate` renders every answer that has a value in place of the `bdi` element; its context holds the item as the implicit value and its index. An `aria-label`, `aria-labelledby` or `aria-describedby` written on the host names or describes the `dl`, and the host keeps none of them.
 
 `HwSummaryCardComponent` (`hw-summary-card`) renders the `section` inside its host element. Content marked `hwSummaryCardActions` stands beside the heading, and other content, such as the list, follows. The region of the actions is always rendered, and the stylesheet hides it while it is empty. The three ARIA inputs reach the `section`, where an `aria-label` or `aria-labelledby` replaces the name that the heading gives; an `id` or a class stays on the host.
 

@@ -3,8 +3,8 @@ source:
   summary: 33321035e5aa
   example: 00b2146bb05c
   variants-and-states: f04fa3a18948
-  api: 88fec09c16ff
-  accessibility: ad7d497a1894
+  api: 116a87ce7132
+  accessibility: 51f9aec03884
   rtl-and-localisation: 1f4eaf44b673
   platforms-code-reference: d511e1ecf34a
 ---
@@ -266,14 +266,13 @@ template: `<hw-confirmation-panel
 | `description` | `ReactNode` | `false` | — |
 | `tone` | `'success' \| 'info' \| 'warning'` | `false` | `'success'` |
 | `actions` | `ReactNode` | `false` | — |
-| `ref` | `Ref<ConfirmationPanelHandle>` | `false` | — |
 | `referenceLabel` | `string` | `false` | — |
 | `reference` | `string` | `false` | — |
 | `copyLabel` | `string` | `false` | — |
 | `copiedMessage` | `string` | `false` | — |
 | `failedMessage` | `string` | `false` | — |
 
-الخاصية `title` هي عنوان اللوحة، وتسمّي القسم؛ وتضبط `headingLevel` مستوى هذا العنوان. وتُعرض `description` في فقرة بعده. وتُمرَّر `referenceLabel` و`reference` معًا، وكذلك `copyLabel` و`copiedMessage` و`failedMessage`، التي تضيف زر النسخ إلى الرقم المرجعي؛ ولا يقبل التصريح جزءًا من إحدى المجموعتين دون بقيتها. والعناصر الأبناء هي المحتوى الذي يبيّن ما يحدث بعد ذلك، وتليها `actions`. ويتلقى المرجع `ref` كائنًا من النوع `ConfirmationPanelHandle`: ينقل تابعه `focus()` التركيز إلى العنوان، ويحمل حقله element عنصر `section`، أو null قبل عرض اللوحة. وتحلّ `aria-label` أو `aria-labelledby` محلّ الاسم الذي يعطيه العنوان. وتصل الخصائص الأخرى لعنصر `section` الأصلي إلى اللوحة.
+الخاصية `title` هي عنوان اللوحة، وتسمّي القسم؛ وتضبط `headingLevel` مستوى هذا العنوان. وتُعرض `description` في فقرة بعده. وتُمرَّر `referenceLabel` و`reference` معًا، وكذلك `copyLabel` و`copiedMessage` و`failedMessage`، التي تضيف زر النسخ إلى الرقم المرجعي؛ ولا يقبل التصريح جزءًا من إحدى المجموعتين دون بقيتها. والعناصر الأبناء هي المحتوى الذي يبيّن ما يحدث بعد ذلك، وتليها `actions`. ويتلقى المرجع `ref` عنصر `section`، وينقل `focus()` فيه التركيز إلى العنوان. وتحلّ `aria-label` أو `aria-labelledby` محلّ الاسم الذي يعطيه العنوان. وتصل الخصائص الأخرى لعنصر `section` الأصلي إلى اللوحة.
 
 ### Vue
 
@@ -347,7 +346,7 @@ function onSent(number: string): void {
 
 ```tsx title="React"
 const [number, setNumber] = useState('');
-const panel = useRef<ConfirmationPanelHandle>(null);
+const panel = useRef<HTMLElement>(null);
 
 useEffect(() => {
   if (number) panel.current?.focus();

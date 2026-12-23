@@ -109,3 +109,16 @@ export async function middleRow(page: Page, png: Buffer): Promise<string[]> {
     return colours;
   }, png.toString('base64'));
 }
+
+/** A colour as the browser paints it on the page. Chromium gives the system colour Highlight an opacity of 80 % on Linux, which its computed value hides. */
+export async function paintedColour(page: Page, colour: string): Promise<string> {
+  const id = 'painted-colour';
+  await page.evaluate(([name, value]) => {
+    const probe = document.createElement('i'); probe.id = name!;
+    probe.style.cssText = `position: fixed; inset-block-start: 0; inset-inline-start: 0; z-index: 99999; inline-size: 16px; block-size: 16px; background: linear-gradient(${value}, ${value}), Canvas; forced-color-adjust: none`;
+    document.body.append(probe);
+  }, [id, colour]);
+  const row = await middleRow(page, await page.locator(`#${id}`).screenshot());
+  await page.locator(`#${id}`).evaluate((node) => node.remove());
+  return row[8]!;
+}

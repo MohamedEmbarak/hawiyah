@@ -66,7 +66,7 @@
         "[sl-action] a button reports the item and the action once; it exists only while the listener is bound, a link always",
         "[sl-focus] when the application removes the row, focus moves to the same action of the next row, else the previous one, else to the list",
         "[sl-focus] focus that the reader or the application placed elsewhere stays there",
-        "[sl-rich] the value slot receives item and index and is not wrapped in bdi; an item without a value stays missing",
+        "[sl-rich] the item slot shows the value: it receives item and index and is not wrapped in bdi; an item without a value stays missing",
         "[sl-missing-text] a missing text renders nothing in its place and warns once",
         "[sl-distinct-name] one name for the actions of two rows is reported once; a name that moved to another row is not",
         "[sc-markup] a card is a section named by its heading, with the actions beside it and the content after"
@@ -85,7 +85,7 @@
         "[sl-action] a button reports the item and the action once; it exists only while a listener is bound, a link always",
         "[sl-focus] when the application removes the row, focus moves to the same action of the next row, else the previous one, else to the list",
         "[sl-focus] focus that the reader or the application placed elsewhere stays there",
-        "[sl-rich] valueTemplate receives item and index and is not wrapped in bdi; an item without a value stays missing",
+        "[sl-rich] itemTemplate shows the value: it receives item and index and is not wrapped in bdi; an item without a value stays missing",
         "[sl-missing-text] a missing text renders nothing in its place and warns once",
         "[sl-distinct-name] one name for the actions of two rows is reported once; a name that moved to another row is not",
         "[sc-markup] a card is a section named by its heading, with the actions beside it and the content after"
