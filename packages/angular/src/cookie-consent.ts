@@ -32,5 +32,5 @@ export class HwCookieConsentComponent extends HwConsentFlow {
   @Output() readonly preferencesRequested: EventEmitter<void> = new HwObservedEmitter<void>(observed => this.hasPreferencesListener.set(observed));
   protected readonly titleId = injectId('hw-cookie-consent') + '-title';
   protected choose(choice: HwConsentChoice): void { this.answer(choice, () => this.consent.emit(choice)); }
-  protected askPreferences(): void { if (this.state !== 'loading') this.preferencesRequested.emit(); }
+  protected askPreferences(): void { this.ask(() => this.preferencesRequested.emit()); }
 }

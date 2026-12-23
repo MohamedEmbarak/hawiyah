@@ -89,6 +89,8 @@ export abstract class HwConsentFlow implements DoCheck, AfterViewChecked, OnDest
     if (this.status !== undefined) return;
     if (this.answers) this.held = 'success'; else if (!this.stays) this.close();
   }
+  /** The same for a button that is no choice. */
+  protected ask(report: () => void): void { if (this.state === 'loading') return; this.focus?.pressed(); report(); }
   /** Runs before (undone) is reported. */
   protected restore(): void {}
   protected undo(): void { this.focus?.pressed(); this.pressed = undefined; this.restore(); this.held = 'idle'; this.undone.emit(); }

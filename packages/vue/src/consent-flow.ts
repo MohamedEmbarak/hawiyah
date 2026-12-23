@@ -83,6 +83,6 @@ export function useConsentFlow(component: string, props: ConsentFlowProps, emit:
     /** The attributes of a button of the question: while the choice is being saved the pressed one says so, and none does anything. */
     button: (name: string, report: () => void) => ({ 'aria-busy': (saving.value && pressed.value === name) || undefined, 'aria-disabled': saving.value || undefined, onClick: () => choose(name, report) }),
     /** The same for a button that is no choice. */
-    other: (report: () => void) => ({ 'aria-disabled': saving.value || undefined, onClick: () => { if (!saving.value) report(); } }),
+    other: (report: () => void) => ({ 'aria-disabled': saving.value || undefined, onClick: () => { if (saving.value) return; focus?.pressed(); report(); } }),
   };
 }

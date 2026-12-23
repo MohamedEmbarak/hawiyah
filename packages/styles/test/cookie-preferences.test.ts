@@ -17,9 +17,10 @@ describe('the look of the cookie settings', () => {
     expect(style('#text', 'color')).toBe('var(--hw-color-text-muted)'); expect(style('.hw-error', 'color')).toBe('var(--hw-color-danger)'); expect(style('.hw-cookie-consent-message', 'color')).toBe('var(--hw-color-text)');
     for (const part of ['h2', '#text', '.hw-error', '.hw-cookie-consent-message']) expect(style(part, 'margin'), part).toBe('0');
   });
-  it('[PREFERENCES-15] a list without bullets; the switch gives way to the word, and the details have a row of their own', () => {
+  it('[PREFERENCES-15] a list without bullets; the word stands beside the switch, and on a phone below it; the details have the whole width', () => {
     const style = show(settings);
-    expect(style('ul', 'list-style')).toBe('none'); expect(style('ul', 'padding')).toBe('0'); expect(style('li', 'flex-wrap')).toBe('wrap'); expect(style('.hw-field', 'flex')).toBe('1 1 12rem'); expect(style('.hw-field', 'min-inline-size')).toBe('0'); expect(style('.hw-collapsible', 'flex')).toBe('1 0 100%'); expect(style('summary', 'box-sizing')).toBe('border-box');
+    expect(style('ul', 'list-style')).toBe('none'); expect(style('ul', 'padding')).toBe('0'); expect(style('li', 'grid-template-columns')).toBe('minmax(0, 1fr) auto'); expect(style('li', 'grid-template-columns', NARROW)).toBe('minmax(0, 1fr)');
+    expect(style('.hw-field', 'grid-column')).toBe('1'); expect(style('.hw-field', 'min-inline-size')).toBe('0'); expect(style('.hw-collapsible', 'grid-column')).toBe('1 / -1'); expect(style('summary', 'box-sizing')).toBe('border-box');
   });
   it('[PREFERENCES-15] the focus that the component sets on the title or on the message has the frame of the library, in this region too', () => {
     const rules = sheet('cookie-consent.css');

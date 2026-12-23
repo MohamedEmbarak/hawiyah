@@ -57,6 +57,12 @@ it('[CONSENT-08] without a message the choice closes the region at once, also wh
   mount(() => [h('button', 'Menu'), h(CookieConsent, { ...texts, finalFocus: () => button('Menu') })]); await press('Reject all'); expect(region().hidden).toBe(true); expect(document.activeElement).toBe(button('Menu'));
 });
 
+it('[CONSENT-17] the settings that the question opened close together with it: the focus, which is lost with them, goes to finalFocus', async () => {
+  const open = ref(true); mount(() => [h('button', 'Menu'), h(CookieConsent, { ...texts, open: open.value, onPreferences: () => {}, preferencesLabel: 'Settings', finalFocus: () => button('Menu') })]);
+  open.value = false; await nextTick(); expect(document.activeElement).toBe(document.body);
+  open.value = true; await nextTick(); await press('Settings'); open.value = false; await nextTick(); expect(document.activeElement).toBe(button('Menu'));
+});
+
 it('[CONSENT-09] Undo shows the question again with the focus on its title, as often as the reader wants; without a listener there is no such button', async () => {
   const events: string[] = [], state = shallowReactive<State>({ onUndo: () => events.push('undo') });
   mount(() => h(CookieConsent, { ...texts, ...answer, onConsent: choice => events.push(choice), ...state }));

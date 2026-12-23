@@ -59,7 +59,8 @@ for (const adapter of ADAPTERS) {
     const danger = await region(page, adapter).evaluate((node) => { const probe = document.createElement('i'); probe.style.color = 'var(--hw-color-danger)'; node.append(probe); const { color } = getComputedStyle(probe); probe.remove(); return color; });
     expect(await computed(region(page, adapter).locator('.hw-error'), ['color'])).toEqual({ color: danger });
     await button(page, adapter, 'Accept all').click(); await answer(page, adapter, 'success'); await expect(message(page, adapter)).toBeFocused(); expect(await computed(message(page, adapter), ['outline-style'])).toEqual({ 'outline-style': 'none' });
-    await button(page, adapter, 'Undo').focus(); await page.keyboard.press('Enter'); await expect(region(page, adapter).locator('h2')).toBeFocused(); expect(await computed(region(page, adapter).locator('h2'), ['outline-style'])).toEqual({ 'outline-style': 'solid' });
+    // With Tab, not with focus(): Firefox goes by the way in which the focus came last.
+    await page.keyboard.press('Tab'); await expect(button(page, adapter, 'Undo')).toBeFocused(); await page.keyboard.press('Enter'); await expect(region(page, adapter).locator('h2')).toBeFocused(); expect(await computed(region(page, adapter).locator('h2'), ['outline-style'])).toEqual({ 'outline-style': 'solid' });
   });
 
   for (const lang of ['en', 'ar'] as const)
