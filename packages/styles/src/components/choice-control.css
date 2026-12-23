@@ -130,6 +130,10 @@ label:has(> :is(.hw-checkbox, .hw-radio)) { position: relative; isolation: isola
 /* The description sits under the label. */
 .hw-choice-list .hw-choice:has(> .hw-choice-description) { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); row-gap: var(--hw-space-1); align-content: center; }
 .hw-choice-description { grid-column: 2; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); line-height: var(--hw-leading-normal); }
+/* What a group of radio buttons can have after its options, here and in ToggleGroup and Rating: why an option is unavailable,
+   as text that the option names with aria-describedby, and the button that takes the answer back. */
+.hw-option-reason { margin: 0; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); line-height: var(--hw-leading-normal); overflow-wrap: anywhere; }
+.hw-choice-clear { justify-self: start; }
 /* The error is also written in hw-error and in aria-invalid. */
 /* Checkbox group. One markup for every adapter. It shares the rules of the radio group.
    <fieldset class="hw-field hw-checkbox-group" id="channels" data-orientation="vertical" aria-describedby="channels-hint channels-error" aria-invalid="true">

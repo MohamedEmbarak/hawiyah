@@ -1,8 +1,8 @@
-import { Comment, computed, Fragment, getCurrentInstance, h, inject, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId } from 'vue';
+import { Comment, computed, Fragment, getCurrentInstance, h, inject, isVNode, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId, watch } from 'vue';
 import type { ComputedRef, InjectionKey, PropType, Ref, VNode } from 'vue';
 import { observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
 import type { FieldValueObserver, HawiyahSettings, HeadingLevel } from '@hawiyah/core';
-import { bindFragmentLink, findText, hasText, needText as needSharedText, normalizeHeadingLevel, observeFailedSubmission, observeFieldFocus, requireText } from '@hawiyah/core/internal';
+import { bindFragmentLink, findText, hasText, needText as needSharedText, normalizeHeadingLevel, observeFailedSubmission, observeFieldFocus, observeRequiredMessage, requireText } from '@hawiyah/core/internal';
 import type { FailedSubmissionObserver, FieldFocusHandlers, FieldFocusObserver, FoundText, FragmentLink, FragmentLinkOptions, TextReader } from '@hawiyah/core/internal';
 
 export interface FieldDecoration { label?: string; hint?: string; error?: string; required?: boolean }
@@ -53,6 +53,16 @@ export function followElement<T extends Element>(element: Ref<T | undefined>, at
   onMounted(sync);
   onUpdated(sync);
   onBeforeUnmount(() => detach?.());
+}
+/** Gives the native inputs in `group` the application's words for a missing answer while `message` returns some (core
+ * `observeRequiredMessage`). Called before `useFailedSubmission`, which reads the validity of the same render. */
+export function useRequiredMessage(group: Ref<HTMLElement | undefined>, message: () => string | undefined) {
+  let observer: ReturnType<typeof observeRequiredMessage> | undefined;
+  const refresh = () => observer?.refresh();
+  followElement(group, current => { const next = observer = observeRequiredMessage(current.getElementsByTagName('input'), message); return () => next.destroy(); });
+  onUpdated(refresh);
+  // The text of a provider is not read while the component renders.
+  watch(message, refresh, { flush: 'post' });
 }
 /** Keeps `failed` true from the `invalid` event of the control or group in `element` until it is valid again or its
  * form resets (CONTRACT.md "Validation state"). The check after each render sees a value the application wrote. The check of

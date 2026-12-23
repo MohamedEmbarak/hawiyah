@@ -14,7 +14,7 @@ import { buttonMarkup, type ButtonShape } from '../apps/fixture-host/src/shared/
 import { provideHawiyah } from '../packages/angular/dist/fesm2022/hawiyah-angular.mjs';
 import { page } from '../packages/angular/test/fixtures/page';
 import { Button as ReactButton, ButtonGroup as ReactGroup, HawiyahProvider as ReactProvider, IconButton as ReactIconButton, Tooltip as ReactTooltip } from '../packages/react/src/index';
-import { createButton, provideSettings, type ButtonController } from '../packages/vanilla/src/index';
+import { createButton, enhance, getController, type ButtonController } from '../packages/vanilla/src/index';
 import { Button as VueButton, ButtonGroup as VueGroup, HawiyahProvider as VueProvider, IconButton as VueIconButton, Tooltip as VueTooltip } from '../packages/vue/src/index';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -214,7 +214,7 @@ it.each(['vue', 'angular'] as const)('[BUTTON-17] %s reports the states that a l
 });
 it.each(adapters)('[BUTTON-18] %s says the message that the application gives once for all buttons', async adapter => {
   const said = listen(), texts = { components: { Button: { loadingMessage: 'Sending your request' } } }, host = document.createElement('div'); document.body.append(host);
-  if (adapter === 'vanilla') { cleanup.push(provideSettings(document, { texts })); host.innerHTML = buttonMarkup({ text: 'Send' }); const controller = createButton(host.firstElementChild as HTMLElement); cleanup.push(() => controller.destroy()); controller.setLoading(true); }
+  if (adapter === 'vanilla') { host.innerHTML = buttonMarkup({ text: 'Send', 'data-hw': 'button' }); cleanup.push(enhance(host, { texts })); getController(host.firstElementChild!, 'button')!.setLoading(true); }
   if (adapter === 'react') { const root = createRoot(host); cleanup.push(() => act(async () => root.unmount())); await act(async () => root.render(r(ReactProvider, { texts }, r(ReactButton, { loading: true }, 'Send')))); }
   if (adapter === 'vue') { const app = createApp({ render: () => h(VueProvider, { texts }, () => h(VueButton, { loading: true }, () => 'Send')) }); app.mount(host); cleanup.push(() => app.unmount()); }
   if (adapter === 'angular') { TestBed.configureTestingModule({ providers: [provideHawiyah({ texts })] }); page('<button hwButton loading>Send</button>', {}); }

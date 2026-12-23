@@ -20,6 +20,8 @@ export interface HoverTimerOptions {
    * opens for a resting pointer only, and stays while the focus is in it. Of each kind one is open in a document. Default
    * `tooltip`. */
   kind?: 'tooltip' | 'panel';
+  /** A finger that rests on the trigger opens a tooltip although it is no button, such as a label that holds only an icon. */
+  longPress?: boolean;
 }
 export interface HoverTimer {
   /** Whether it is open through this timer. */
@@ -57,8 +59,8 @@ function isFocusVisible(element: Element): boolean {
  *   the other. It closes `closeDelay` after the pointer has left the trigger and the panel.
  * - The keyboard opens a tooltip as soon as the trigger has the visible focus, and closes it when the focus leaves.
  * - A press on the trigger closes a tooltip. It stays closed until the pointer has left or the focus has moved.
- * - A finger opens a tooltip by resting on a button for half a second. It then stays until the next touch, a scroll, or the
- *   end of the dialog around it, and the click that follows this one press is held back.
+ * - A finger opens a tooltip by resting on a button, or on a trigger with `longPress`, for half a second. It then stays until
+ *   the next touch, a scroll, or the end of the dialog around it, and the click that follows this one press is held back.
  * - While the trigger has `aria-expanded="true"` nothing opens over its menu or panel.
  *
  * Escape and a press elsewhere come from `watchCloseRequest` and `observeOutsidePress`, which call `close()`.
@@ -131,7 +133,7 @@ export function createHoverTimer(document: Document, options: HoverTimerOptions)
       // A press can bring the focus, which then opens nothing. Without a new focus or a new pointer it stays closed.
       listen(button, 'pointerdown', event => {
         pressed = true;
-        if (event.pointerType !== 'touch') change(false); else if (button.matches(BUTTON)) longPress(event, button);
+        if (event.pointerType !== 'touch') change(false); else if (options.longPress || button.matches(BUTTON)) longPress(event, button);
       });
       scope.listen(button, 'pointercancel', () => { pressed = false; });
       scope.listen(button, 'click', () => { pressed = false; change(false); });

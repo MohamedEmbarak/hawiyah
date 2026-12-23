@@ -7,6 +7,8 @@ const modes = ['light', 'dark'] as const, themes = ['dga', 'hawiyah', 'custom'] 
 const at = (page: Page, adapter: Adapter, name: string, selector: string) => section(page, adapter).locator(`[data-look="${name}"] ${selector}`).first();
 /** 2px wide, and 2px away from the control or inside the edge of a joined one. */
 const outside = { style: 'solid', width: '2px', offset: '2px' }, joined = { style: 'solid', width: '2px', offset: '-4px' };
+/** A segment of a toggle group: in the list or, as the vanilla case keeps the markup of 0.4, in the fieldset itself. */
+const segment = ':is(.hw-toggle-group-list, fieldset) > :is(label, button):not(.hw-choice-clear)';
 // Each page shows every state in the four adapters, which WebKit draws and axe reads slowly.
 test.describe.configure({ timeout: 120_000 });
 
@@ -277,7 +279,7 @@ test.describe('LOOK-03 choices and groups', () => {
       await wear(page, theme);
       const named = await tokens(page, 'on-disabled', 'disabled', 'danger', 'surface-hover', 'text');
       for (const adapter of ADAPTERS) for (const group of ['segments', 'segments-outline', 'several', 'several-outline']) {
-        const where = `${theme} ${adapter} ${group}`, segments = (state: string) => section(page, adapter).locator(`[data-look="${group} ${state}"] fieldset > :is(label, button)`);
+        const where = `${theme} ${adapter} ${group}`, segments = (state: string) => section(page, adapter).locator(`[data-look="${group} ${state}"] ${segment}`);
         const seen = async (state: string) => (await segments(state).evaluateAll((all) => all.map((element) => window.hwLook.look(element)))).map((look, index) => ({ look, chosen: group.startsWith('several') ? index < 2 : index === 1, name: `${where} ${state} ${index}` }));
         for (const { look, chosen, name } of await seen('read-only')) {
           expect(ratio(look.text, look.fill), name).toBeGreaterThanOrEqual(4.5); expect(look.cursor, name).toBe('default');
@@ -287,7 +289,7 @@ test.describe('LOOK-03 choices and groups', () => {
         const still = await seen('rest');
         for (const [index, { look, chosen, name }] of (await seen('disabled')).entries()) expect([look.text, look.fill], name).toEqual([named['on-disabled'], chosen ? named.disabled : still[index]!.look.fill]);
         // The error is the frame of the group: on the segments, or on the box around them.
-        const frames = await segments('error').evaluateAll((all) => all.map((element) => element.matches('[data-variant="outline"] > *') ? getComputedStyle(element) : getComputedStyle(element, '::after').content === 'none' ? getComputedStyle(element.parentElement!, '::before') : getComputedStyle(element, '::after')).map((style) => window.hwLook.flat(style.borderTopColor, 'white')));
+        const frames = await segments('error').evaluateAll((all) => all.map((element) => element.closest('fieldset')!.matches('[data-variant="outline"]') ? getComputedStyle(element) : getComputedStyle(element, '::after').content === 'none' ? getComputedStyle(element.parentElement!, element.parentElement!.localName === 'fieldset' ? '::before' : null) : getComputedStyle(element, '::after')).map((style) => window.hwLook.flat(style.borderTopColor, 'white')));
         expect(new Set(frames), where).toEqual(new Set([named.danger]));
       }
     }
@@ -312,9 +314,9 @@ test.describe('LOOK-03 choices and groups', () => {
     await openLook(page, 'LOOK-03', { lang });
     const measure = (adapter: Adapter, name: string) => at(page, adapter, name, 'fieldset').evaluate((group) => {
       const rtl = getComputedStyle(group).direction === 'rtl', edge = (own: DOMRect) => rtl ? -own.right : own.left, end = (own: DOMRect) => rtl ? -own.left : own.right;
-      const legend = group.querySelector('legend')!.getBoundingClientRect(), all = [...group.querySelectorAll(':scope > :is(label, button)')].map((segment) => segment.getBoundingClientRect()), drawn = getComputedStyle(group, '::before');
+      const legend = group.querySelector('legend')!.getBoundingClientRect(), all = [...group.querySelectorAll(':scope > :is(label, button), .hw-toggle-group-list > *')].map((segment) => segment.getBoundingClientRect()), drawn = getComputedStyle(group, '::before'), list = group.querySelector('.hw-toggle-group-list');
       const rows = [...new Set(all.map((segment) => Math.round(segment.top)))].map((top) => all.filter((segment) => Math.round(segment.top) === top));
-      return { above: all[0]!.top - legend.bottom, box: drawn.content === 'none' ? null : Number.parseFloat(drawn.height), group: group.getBoundingClientRect().height, label: legend.height, starts: rows.map((row) => Math.round((edge(row[0]!) - edge(legend)) * 10) / 10), joints: rows.flatMap((row) => row.slice(1).map((segment, index) => Math.round((edge(segment) - end(row[index]!)) * 10) / 10)), heights: [...new Set(all.map((segment) => Math.round(segment.height * 10) / 10))] };
+      return { above: all[0]!.top - legend.bottom, box: list ? getComputedStyle(list).borderTopWidth === '0px' ? null : list.getBoundingClientRect().height : drawn.content === 'none' ? null : Number.parseFloat(drawn.height), group: group.getBoundingClientRect().height, label: legend.height, starts: rows.map((row) => Math.round((edge(row[0]!) - edge(legend)) * 10) / 10), joints: rows.flatMap((row) => row.slice(1).map((segment, index) => Math.round((edge(segment) - end(row[index]!)) * 10) / 10)), heights: [...new Set(all.map((segment) => Math.round(segment.height * 10) / 10))] };
     });
     for (const theme of themes) for (const width of [1280, 320]) {
       await page.setViewportSize({ width, height: 900 }); await wear(page, theme);
@@ -333,7 +335,7 @@ test.describe('LOOK-03 choices and groups', () => {
     await openLook(page, 'LOOK-03', { lang });
     const { border } = await tokens(page, 'border'), lined = async (segment: Locator) => painted(await paintedEdge(page, segment), border!);
     for (const adapter of ADAPTERS) for (const name of ['segments rest', 'several rest']) {
-      const group = at(page, adapter, name, 'fieldset'), segments = group.locator('> :is(label, button)'), third = segments.nth(2);
+      const group = at(page, adapter, name, 'fieldset'), segments = group.locator(':scope > :is(label, button), .hw-toggle-group-list > *'), third = segments.nth(2);
       // The chosen segment has no line beside it, so the first one is the only one chosen.
       await segments.nth(name.startsWith('several') ? 1 : 0).click(); await page.mouse.move(0, 0);
       expect(await lined(third), `${adapter} ${name} in a row`).toBe(true);

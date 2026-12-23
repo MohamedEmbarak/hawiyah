@@ -101,6 +101,10 @@ describe('createHoverTimer', () => {
       for (const markup of ['<button aria-disabled="true">A</button>', '<input type="submit">', '<div role="button">A</div>']) expect(opens(markup)).toBe(true); for (const markup of ['<a href="#">A</a>', '<a href="#" role="button">A</a>', '<span>A</span>', '<input>']) expect(opens(markup)).toBe(false);
       const { trigger, changes } = part(); send(trigger, 'pointerdown', { pointerType: 'pen' }); wait(500); expect(changes).toEqual([]);
     });
+    it('[HOVER-06] works on a label too when the component asks for it, and holds back the choice that would follow', () => {
+      const markup = '<label><input type="radio"></label>', plain = part(markup); down(plain.trigger); wait(1000); expect(plain.changes).toEqual([]); send(plain.trigger, 'pointerup', touch);
+      const { trigger, changes } = part(markup, { longPress: true }), radio = trigger.querySelector('input')!; down(trigger); wait(500); expect(changes).toEqual([true]); send(trigger, 'pointerup', touch); trigger.click(); expect(radio.checked).toBe(false); trigger.click(); expect(radio.checked).toBe(true);
+    });
     it('[HOVER-06] stops the one click that follows, before the application hears it', () => {
       const { trigger } = part(); const heard = vi.fn(); document.addEventListener('click', heard, true); trigger.addEventListener('click', heard);
       const click = () => { const event = new MouseEvent('click', { bubbles: true, cancelable: true }); trigger.dispatchEvent(event); return event; };

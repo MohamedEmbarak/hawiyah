@@ -1,28 +1,57 @@
+/* ToggleGroup: options that stand beside each other as joined segments. A choice of one is a group of radio buttons:
+
+     <fieldset class="hw-toggle-group" role="radiogroup" aria-labelledby="view-legend" data-variant="segmented" data-orientation="horizontal">
+       <legend class="hw-label" id="view-legend">View</legend>
+       <div class="hw-toggle-group-list">
+         <label data-selected="true"><input type="radio" name="view" value="list" checked>
+           <span class="hw-icon" data-icon="left-to-right-list-bullet" aria-hidden="true"></span>List</label>
+         <label data-disabled="true"><input type="radio" name="view" value="map" disabled aria-describedby="view-1-reason">Map</label>
+       </div>
+       <p class="hw-option-reason" id="view-1-reason">The map opens in January.</p>
+       <button class="hw-button hw-choice-clear" type="button" data-variant="link" data-size="sm" aria-describedby="view-legend">Clear</button>
+       <p class="hw-hint" id="view-hint">Your choice is kept.</p>
+     </fieldset>
+
+   A choice of several is made of <button class="hw-button" type="button" data-variant="secondary" data-size="md"
+   aria-pressed="false"> in the list, and the fieldset has no role of its own. A segment that is an icon alone names itself
+   with a bubble, which is its last child: aria-labelledby="view-2-name" on the radio button or on the button, and
+   <span class="hw-tooltip" role="tooltip" id="view-2-name" hidden>Cards</span>. On the fieldset, data-orientation="vertical"
+   (with aria-orientation="vertical" where it is a radiogroup) puts the segments under each other and data-full-width="true"
+   gives them equal columns over the whole width. The scripts write data-selected and data-disabled; a browser with :has()
+   does not need them.
+
+   The markup of 0.4 has the segments in the fieldset itself, without the list and without data-orientation. It keeps its look. */
 :where(.hw-toggle-group button):focus-visible {
   outline: var(--hw-focus-width) solid var(--hw-color-focus);
   outline-offset: var(--hw-focus-offset);
 }
-.hw-toggle-group { display: inline-flex; flex-wrap: wrap; gap: var(--hw-space-1); max-inline-size: 100%; margin: 0; padding: var(--hw-space-1); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-md); background: var(--hw-color-surface-muted); }
+/* The box around the segments: the list, or the fieldset itself where they stand in it. */
+.hw-toggle-group:where(:not([data-orientation])), .hw-toggle-group-list { display: inline-flex; flex-wrap: wrap; gap: var(--hw-space-1); max-inline-size: 100%; margin: 0; padding: var(--hw-space-1); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-md); background: var(--hw-color-surface-muted); }
+/* With a list the fieldset is a column: the segments, the reasons, the button that takes the answer back, the hint and the error. */
+.hw-toggle-group[data-orientation] { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--hw-space-2); max-inline-size: 100%; margin: 0; padding: 0; border: 0; }
+.hw-toggle-group-list > * { overflow-wrap: anywhere; text-align: center; }
 /* The fieldset has no frame where its legend is in view, so the legend stands above the segments as a label does. */
 .hw-toggle-group > legend { margin-block-end: var(--hw-space-2); padding: 0; font-size: var(--hw-profile-label-font, var(--hw-text-sm)); font-weight: var(--hw-weight-semibold); }
-.hw-toggle-group > :is(button, label) { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--hw-space-2); min-block-size: var(--hw-control-height-sm); padding: var(--hw-space-1) var(--hw-space-3); border: 1px solid transparent; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text-muted); font: inherit; font-size: var(--hw-text-sm); font-weight: var(--hw-weight-medium); cursor: pointer; }
-.hw-toggle-group > label input { position: absolute; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
-.hw-toggle-group > :is([aria-pressed='true'], label:has(input:checked)) { border-color: var(--hw-color-border); background: var(--hw-color-surface); color: var(--hw-color-primary-text); box-shadow: var(--hw-shadow-sm); }
-.hw-toggle-group > :is(button, label):hover:not(:disabled, [aria-disabled='true'], :has(input:disabled, input[readonly])) { color: var(--hw-color-primary-text); }
-.hw-toggle-group > :is(button:disabled, label:has(input:disabled)) { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+.hw-toggle-group :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { --hw-icon-context-size: 1.25rem; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--hw-space-2); min-block-size: var(--hw-control-height-sm); padding: var(--hw-space-1) var(--hw-space-3); border: 1px solid transparent; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text-muted); font: inherit; font-size: var(--hw-text-sm); font-weight: var(--hw-weight-medium); cursor: pointer; }
+.hw-toggle-group label:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) input { position: absolute; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
+.hw-toggle-group :is([aria-pressed='true'], [data-selected='true'], label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { border-color: var(--hw-color-border); background: var(--hw-color-surface); color: var(--hw-color-primary-text); box-shadow: var(--hw-shadow-sm); }
+.hw-toggle-group :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):hover:not(:disabled, [aria-disabled='true'], :has(input:disabled, input[readonly])) { color: var(--hw-color-primary-text); }
+.hw-toggle-group :is(button:disabled, [data-disabled='true'], label:has(input:disabled)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { color: var(--hw-color-on-disabled); cursor: not-allowed; }
 /* The segments of the outline variant carry the frame, so it goes around them and not around the legend. Each one
    overlaps the next by its border, and the group keeps room for the last border: a wrapped row starts at the same edge. */
-.hw-toggle-group[data-variant='outline'] { gap: 0; padding: 0; padding-inline-end: 1px; border: 0; border-radius: 0; background: transparent; }
-.hw-toggle-group[data-variant='outline'] > :is(button, label) { --hw-button-border: var(--hw-color-border-strong); --hw-button-disabled-border: var(--hw-color-border); box-sizing: border-box; min-block-size: var(--hw-control-height); margin-inline-end: -1px; padding-block: var(--hw-space-1); border: 1px solid var(--hw-button-border); border-radius: 0; background: var(--hw-color-surface); }
-.hw-toggle-group[data-variant='outline'] > :is(button, label):first-of-type { border-start-start-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); border-end-start-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); }
-.hw-toggle-group[data-variant='outline'] > :is(button, label):last-of-type { border-start-end-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); border-end-end-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); }
-.hw-toggle-group[data-variant='outline'] > :is([aria-pressed='true'], label:has(input:checked)) { --hw-button-border: var(--hw-color-primary); z-index: 1; border-color: var(--hw-button-border); background: var(--hw-color-primary-subtle); box-shadow: none; }
-/* The gap between the segments stands above the hint and the error too. */
+.hw-toggle-group[data-variant='outline']:where(:not([data-orientation])), .hw-toggle-group[data-variant='outline'] > .hw-toggle-group-list { gap: 0; padding: 0; padding-inline-end: 1px; border: 0; border-radius: 0; background: transparent; }
+.hw-toggle-group[data-variant='outline'] :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { --hw-button-border: var(--hw-color-border-strong); --hw-button-disabled-border: var(--hw-color-border); box-sizing: border-box; min-block-size: var(--hw-control-height); margin-inline-end: -1px; padding-block: var(--hw-space-1); border: 1px solid var(--hw-button-border); border-radius: 0; background: var(--hw-color-surface); }
+.hw-toggle-group[data-variant='outline'] :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):first-of-type { border-start-start-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); border-end-start-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); }
+.hw-toggle-group[data-variant='outline'] :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):last-of-type { border-start-end-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); border-end-end-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); }
+.hw-toggle-group[data-variant='outline'] :is([aria-pressed='true'], [data-selected='true'], label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { --hw-button-border: var(--hw-color-primary); z-index: 1; border-color: var(--hw-button-border); background: var(--hw-color-primary-subtle); box-shadow: none; }
+/* Without a list the gap between the segments stands above the hint and the error too. */
 .hw-toggle-group > :is(.hw-hint, .hw-error) { flex-basis: 100%; margin-block: calc(var(--hw-space-2) - var(--_hw-segment-gap, 0px)) 0; }
+.hw-toggle-group[data-orientation] > :is(.hw-hint, .hw-error) { flex-basis: auto; margin-block: 0; }
 .hw-toggle-group > .hw-error { margin-block-start: calc(var(--hw-space-2) + var(--hw-profile-error-offset, 0px) - var(--_hw-segment-gap, 0px)); }
+.hw-toggle-group[data-orientation] > .hw-error { margin-block-start: var(--hw-profile-error-offset, 0px); }
 @media (forced-colors: active) {
-  .hw-toggle-group > :is([aria-pressed='true'], label:has(input:checked)) { outline: 2px solid Highlight; outline-offset: -2px; }
-  .hw-toggle-group > :disabled { color: GrayText; }
+  .hw-toggle-group :is([aria-pressed='true'], [data-selected='true'], label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .hw-toggle-group :disabled:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { color: GrayText; }
 }
 .hw-toggle-group > .hw-hint { color: var(--hw-color-field-helper, var(--hw-color-text-muted)); font-size: var(--hw-profile-helper-size, var(--hw-text-sm)); }
 .hw-toggle-group > .hw-error {
@@ -73,29 +102,36 @@
   --hw-profile-segment-mobile-width: initial;
   --hw-profile-segment-mobile-flex: initial;
 }
-.hw-toggle-group:not([data-variant='outline']) {
+.hw-toggle-group:not([data-variant='outline']):where(:not([data-orientation])),
+.hw-toggle-group:not([data-variant='outline']) > .hw-toggle-group-list {
   --_hw-segment-gap: var(--hw-profile-segment-gap, var(--hw-space-1));
   gap: var(--_hw-segment-gap);
   padding: var(--hw-profile-segment-group-padding, var(--hw-space-1));
   border-width: var(--hw-profile-segment-group-border, 1px);
   background: var(--hw-profile-segment-group-background, var(--hw-color-surface-muted));
 }
-/* The line between two segments stands just outside the second one, and the group cuts it off where a row begins. */
-.hw-toggle-group:not([data-variant='outline'], [aria-invalid='true']) { clip-path: var(--hw-dga-on, none) var(--hw-dga-off, inset(-100vmax var(--_hw-segment-cut, 0.5rem))); }
+/* The line between two segments stands just outside the second one, and the box cuts it off where a row begins. */
+.hw-toggle-group:not([data-variant='outline'], [aria-invalid='true']):where(:not([data-orientation])),
+.hw-toggle-group:not([data-variant='outline'], [aria-invalid='true']):where([data-orientation='horizontal']) > .hw-toggle-group-list { clip-path: var(--hw-dga-on, none) var(--hw-dga-off, inset(-100vmax var(--_hw-segment-cut, 0.5rem))); }
 .hw-toggle-group:has(> legend:not(.hw-sr-only)) { --_hw-segment-cut: 0px; }
+/* A browser without the top layer keeps the name of an icon inside the segment, so nothing may cut it off while it shows. */
+@supports not selector(:popover-open) { .hw-toggle-group[data-orientation] > .hw-toggle-group-list:is(:hover, :focus-within) { clip-path: none; } }
 /* A group with its label in view is a field in a form: it starts at the edge of the other fields.
-   A theme that draws a box around the segments draws it behind the content of the fieldset. The legend
-   is no part of that content, so the label stands above the box. */
-.hw-toggle-group:not([data-variant='outline']):has(> legend:not(.hw-sr-only)) {
+   So does a group that fills its container. Without a list, a theme that draws a box around the segments
+   draws it behind the content of the fieldset. The legend is no part of that content, so the label stands
+   above the box. */
+.hw-toggle-group:not([data-variant='outline']) > legend:not(.hw-sr-only) ~ .hw-toggle-group-list,
+.hw-toggle-group:not([data-variant='outline'])[data-full-width='true'] > .hw-toggle-group-list { --_hw-segment-cut: 0px; padding: var(--hw-dga-on, var(--hw-space-1)) var(--hw-dga-off, 0px); }
+.hw-toggle-group:not([data-variant='outline']):has(> legend:not(.hw-sr-only)):where(:not([data-orientation])) {
   --_hw-segment-box: var(--hw-dga-on, calc(var(--hw-space-1) + 1px)) var(--hw-dga-off, 0px);
   position: relative; isolation: isolate; padding: var(--_hw-segment-box); border-width: 0; background: transparent;
 }
-.hw-toggle-group:not([data-variant='outline']):has(> legend:not(.hw-sr-only))::before {
+.hw-toggle-group:not([data-variant='outline']):has(> legend:not(.hw-sr-only)):where(:not([data-orientation]))::before {
   content: var(--hw-dga-on, '') var(--hw-dga-off, none); position: absolute; inset: 0; z-index: -1;
   border: 1px solid var(--hw-color-border); border-radius: inherit; background: var(--hw-color-surface-muted);
 }
 .hw-toggle-group:not([data-variant='outline']) > legend:not(.hw-sr-only) { margin-inline: calc(-1 * var(--_hw-segment-box, 0px)); }
-.hw-toggle-group:not([data-variant='outline']) > :is(button,label) {
+.hw-toggle-group:not([data-variant='outline']) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) {
   box-sizing: border-box; min-inline-size: var(--hw-profile-segment-min-width, 0px); min-block-size: var(--hw-control-height-sm);
   padding: var(--hw-profile-segment-padding, var(--hw-space-1) var(--hw-space-3));
   border-width: var(--hw-profile-segment-border, 1px); border-radius: var(--hw-profile-segment-radius, var(--hw-radius-sm));
@@ -104,53 +140,58 @@
   line-height: var(--hw-profile-segment-leading, var(--hw-leading-normal)); font-weight: var(--hw-weight-medium);
   box-shadow: none; transition: var(--hw-profile-segment-transition, background-color var(--hw-duration-fast));
 }
-.hw-toggle-group:not([data-variant='outline']) > :is(button,label):first-of-type { border-start-start-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); border-end-start-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); }
-.hw-toggle-group:not([data-variant='outline']) > :is(button,label):last-of-type { border-start-end-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); border-end-end-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); }
-.hw-toggle-group:not([data-variant='outline']) > :is(button,label) + :is(button,label)::before { content:''; pointer-events:none; position:absolute; inset-block:0; inset-inline-start:calc(-1 * var(--hw-profile-segment-separator,0px)); inline-size:var(--hw-profile-segment-separator,0px); background:var(--hw-color-border); }
-.hw-toggle-group:not([data-variant='outline']) > :is(button,label):hover:not(:disabled,[aria-disabled='true'],:has(input:disabled,input[readonly]),[aria-pressed='true'],:has(input:checked)) { background:var(--hw-dga-on,transparent) var(--hw-dga-off,var(--hw-color-segment-hover)); color:var(--hw-dga-on,var(--hw-color-primary-text)) var(--hw-dga-off,var(--hw-color-text)); }
-.hw-toggle-group:not([data-variant='outline']) > :is([aria-pressed='true'],label:has(input:checked)) {
+.hw-toggle-group:not([data-variant='outline']) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):first-of-type { border-start-start-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); border-end-start-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); }
+.hw-toggle-group:not([data-variant='outline']) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):last-of-type { border-start-end-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); border-end-end-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); }
+.hw-toggle-group:not([data-variant='outline']) :is(button,label) + :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before { content:''; pointer-events:none; position:absolute; inset-block:0; inset-inline-start:calc(-1 * var(--hw-profile-segment-separator,0px)); inline-size:var(--hw-profile-segment-separator,0px); background:var(--hw-color-border); }
+.hw-toggle-group:not([data-variant='outline']) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):hover:not(:disabled,[aria-disabled='true'],:has(input:disabled,input[readonly]),[aria-pressed='true'],:has(input:checked)) { background:var(--hw-dga-on,transparent) var(--hw-dga-off,var(--hw-color-segment-hover)); color:var(--hw-dga-on,var(--hw-color-primary-text)) var(--hw-dga-off,var(--hw-color-text)); }
+.hw-toggle-group:not([data-variant='outline']) :is([aria-pressed='true'],[data-selected='true'],label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) {
   background:var(--hw-color-segment-selected); color:var(--hw-color-on-segment-selected);
   border-color:var(--hw-profile-segment-selected-border,var(--hw-color-border)); box-shadow:var(--hw-profile-segment-selected-shadow,var(--hw-shadow-sm));
 }
-.hw-toggle-group:not([data-variant='outline']) > :is(button,label):active:not(:disabled,[aria-disabled='true'],:has(input:disabled,input[readonly])) { background:var(--hw-color-segment-selected); color:var(--hw-color-on-segment-selected); box-shadow:none; }
-.hw-toggle-group:not([data-variant='outline']) > :is([aria-pressed='true'],label:has(input:checked),:active)::before,
-.hw-toggle-group:not([data-variant='outline']) > :is([aria-pressed='true'],label:has(input:checked),:active) + :is(button,label)::before { opacity:0; }
+.hw-toggle-group:not([data-variant='outline']) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):active:not(:disabled,[aria-disabled='true'],:has(input:disabled,input[readonly])) { background:var(--hw-color-segment-selected); color:var(--hw-color-on-segment-selected); box-shadow:none; }
+.hw-toggle-group:not([data-variant='outline']) :is([aria-pressed='true'],[data-selected='true'],label:has(input:checked),:active):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before,
+.hw-toggle-group:not([data-variant='outline']) :is([aria-pressed='true'],[data-selected='true'],label:has(input:checked),:active) + :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before { opacity:0; }
 /* A focus ring stays visible on selected and read-only choices. Focus never
    paints the selected colours by itself: in multiple mode an unpressed focused
    button keeps its own background, so its state stays visible. The ring lies
    inside the segment, where no neighbour covers it. */
-.hw-toggle-group:is([data-variant],:not([data-variant])) > :is(button:focus-visible,label:has(input:focus-visible)) {
+.hw-toggle-group:is([data-variant],:not([data-variant])) :is(button:focus-visible,label:has(input:focus-visible)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) {
   outline:var(--hw-focus-width) solid var(--hw-color-focus-contrast);
   outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); z-index:1;
 }
-.hw-toggle-group:not([data-variant='outline']) > :is(button:focus-visible,label:has(input:focus-visible)) {
+.hw-toggle-group:not([data-variant='outline']) :is(button:focus-visible,label:has(input:focus-visible)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) {
   outline-color:var(--hw-dga-on,var(--hw-color-focus)) var(--hw-dga-off,var(--hw-color-segment-selected));
 }
-.hw-toggle-group:not([data-variant='outline']) > :is(button[aria-pressed='true']:focus-visible,label:has(input:checked:focus-visible)) {
+.hw-toggle-group:not([data-variant='outline']) :is(button[aria-pressed='true']:focus-visible,label:has(input:checked:focus-visible)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) {
   background:var(--hw-color-segment-selected); color:var(--hw-color-on-segment-selected);
   outline-color:var(--hw-dga-on,var(--hw-color-focus)) var(--hw-dga-off,var(--hw-color-on-segment-selected));
 }
+/* An option of several that says why it is unavailable can be reached, so it shows its ring, also over the edge of a choice. */
+.hw-toggle-group.hw-toggle-group [data-disabled='true'][aria-disabled='true']:focus-visible:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) {
+  outline:var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width)));
+}
 /* Unavailable: muted text, and only the chosen segment has a fill and an edge, as only it has a fill at rest. */
-.hw-toggle-group:not([data-variant='outline']) > :is(button:disabled,label:has(input:disabled)) { background:transparent; color:var(--hw-color-on-disabled); box-shadow:none; cursor:not-allowed; }
-.hw-toggle-group:not([data-variant='outline']) > :is(button:disabled[aria-pressed='true'],label:has(input:disabled:checked)) { background:var(--hw-color-disabled); outline:1px solid var(--hw-color-border); outline-offset:-1px; }
-.hw-toggle-group[data-variant='outline'] > :is(button:disabled,label:has(input:disabled)) { border-color:var(--hw-color-border); }
-.hw-toggle-group[data-variant='outline'] > :is(button:disabled[aria-pressed='true'],label:has(input:disabled:checked)) { background:var(--hw-color-disabled); }
+.hw-toggle-group:not([data-variant='outline']) :is(button:disabled,[data-disabled='true'],label:has(input:disabled)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:transparent; color:var(--hw-color-on-disabled); box-shadow:none; cursor:not-allowed; }
+.hw-toggle-group:not([data-variant='outline']) :is(button:disabled[aria-pressed='true'],[data-disabled='true']:is([aria-pressed='true'],[data-selected='true']),label:has(input:disabled:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:var(--hw-color-disabled); outline:1px solid var(--hw-color-border); outline-offset:-1px; }
+.hw-toggle-group[data-variant='outline'] :is(button:disabled,[data-disabled='true'],label:has(input:disabled)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { border-color:var(--hw-color-border); }
+.hw-toggle-group[data-variant='outline'] :is(button:disabled[aria-pressed='true'],[data-disabled='true']:is([aria-pressed='true'],[data-selected='true']),label:has(input:disabled:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:var(--hw-color-disabled); }
 /* Read-only: every segment keeps its text at full strength. The chosen one has the fill of a read-only field and an
    edge instead of the selected colours, and nothing answers the pointer. */
-.hw-toggle-group[data-hw-readonly='true'] > :is(button,label) { cursor:default; }
-.hw-toggle-group[data-hw-readonly='true']:not(:disabled) > :is([aria-pressed='true'],label:has(input:checked)):where(:not(:disabled,:has(input:disabled))) {
+.hw-toggle-group[data-hw-readonly='true'] :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { cursor:default; }
+.hw-toggle-group[data-hw-readonly='true']:not(:disabled) :is([aria-pressed='true'],[data-selected='true'],label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):where(:not(:disabled,[data-disabled='true'],:has(input:disabled))) {
   background:var(--hw-color-surface-hover); color:var(--hw-color-text); border-color:var(--hw-color-border-strong);
   box-shadow:inset 0 0 0 1px var(--hw-color-border-strong); outline-color:var(--hw-color-focus-contrast);
 }
-/* Error: a frame on every segment, so it also holds in a row that wraps. A theme that boxes the group colours the box. */
-.hw-toggle-group[aria-invalid='true']:not(:disabled), .hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled)::before { border-color:var(--hw-color-danger); }
-.hw-toggle-group[data-variant='outline'][aria-invalid='true']:not(:disabled) > :is(button,label:has(input)) { --hw-button-border:var(--hw-color-danger); border-color:var(--hw-color-danger); }
-.hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) > :is(button,label)::after {
+/* Error: a frame on every segment, so it also holds in a row that wraps. A theme that boxes the segments colours the box. */
+.hw-toggle-group[aria-invalid='true']:not(:disabled), .hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled)::before,
+.hw-toggle-group[aria-invalid='true']:not(:disabled) > .hw-toggle-group-list { border-color:var(--hw-color-danger); }
+.hw-toggle-group[data-variant='outline'][aria-invalid='true']:not(:disabled) :is(button,label,label:has(input)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { --hw-button-border:var(--hw-color-danger); border-color:var(--hw-color-danger); }
+.hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::after {
   content:var(--hw-dga-on,none) var(--hw-dga-off,''); position:absolute; inset:0; pointer-events:none;
   border:1px solid var(--hw-color-danger); border-radius:inherit;
 }
-.hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) > :is(button,label) + :is(button,label)::after { inset-inline-start:-1px; }
-.hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) > :is(button,label)::before { opacity:var(--hw-dga-on,1) var(--hw-dga-off,0); }
+.hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) :is(button,label) + :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::after { inset-inline-start:-1px; }
+.hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before { opacity:var(--hw-dga-on,1) var(--hw-dga-off,0); }
 @media (max-width:576px) {
   /* Narrow screens: segments start from the width of their label and share the
    room that is left, so a label that fits stays on one line and a long label
@@ -160,32 +201,56 @@
    that still do not fit continue on a second row; a label wraps inside its
    segment only as a last resort, when it is wider than the row. Hints and
    errors take a row of their own. */
-  .hw-toggle-group:not([data-variant='outline']) { inline-size:var(--hw-profile-segment-mobile-width,auto); }
-  .hw-toggle-group:not([data-variant='outline']) > :is(button,label) { flex:var(--hw-profile-segment-mobile-flex,0 1 auto); min-inline-size:0; min-block-size:var(--hw-profile-segment-mobile-height,var(--hw-control-height-sm)); padding-inline:var(--hw-profile-segment-mobile-padding,var(--hw-space-3)); overflow-wrap:anywhere; }
-  .hw-toggle-group:not([data-variant='outline']):has(> :is(button,label):nth-of-type(4)) > :is(button,label) { padding-inline:var(--hw-space-1); font-size:var(--hw-text-sm); hyphens:auto; }
+  .hw-toggle-group:not([data-variant='outline']), .hw-toggle-group:not([data-variant='outline']) > .hw-toggle-group-list { inline-size:var(--hw-profile-segment-mobile-width,auto); }
+  .hw-toggle-group:not([data-variant='outline']) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { flex:var(--hw-profile-segment-mobile-flex,0 1 auto); min-inline-size:0; min-block-size:var(--hw-profile-segment-mobile-height,var(--hw-control-height-sm)); padding-inline:var(--hw-profile-segment-mobile-padding,var(--hw-space-3)); overflow-wrap:anywhere; }
+  .hw-toggle-group:not([data-variant='outline']):has(> :is(button,label):not(.hw-choice-clear):nth-of-type(4)) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)),
+  .hw-toggle-group:not([data-variant='outline'])[data-orientation='horizontal'] > .hw-toggle-group-list > :is(:nth-last-of-type(n+4),:nth-last-of-type(n+4) ~ *) { padding-inline:var(--hw-space-1); font-size:var(--hw-text-sm); hyphens:auto; }
 }
+/* Equal columns over the whole width, at every width of the screen. A long label wraps in its column. */
+.hw-toggle-group[data-full-width='true'], .hw-toggle-group[data-full-width='true'] > .hw-toggle-group-list { inline-size: 100%; }
+.hw-toggle-group[data-full-width='true'][data-orientation='horizontal'] > .hw-toggle-group-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.hw-toggle-group[data-full-width='true'][data-orientation='horizontal'] > .hw-toggle-group-list > :is(button, label) { min-inline-size: 0; }
+/* One column: the segments share the width of the widest one, their text starts at one edge, and they join above and below. */
+.hw-toggle-group[data-orientation='vertical'] { --_hw-segment-inner: var(--hw-profile-segment-radius, var(--hw-radius-sm)); --_hw-segment-outer: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); }
+.hw-toggle-group[data-orientation='vertical'][data-variant='outline'] { --_hw-segment-inner: 0px; --_hw-segment-outer: var(--hw-profile-control-radius, var(--hw-radius-md)); }
+.hw-toggle-group[data-orientation='vertical'] > .hw-toggle-group-list { flex-flow: column nowrap; align-items: stretch; }
+.hw-toggle-group[data-orientation='vertical'] > .hw-toggle-group-list > :is(button, label) { justify-content: flex-start; border-radius: var(--_hw-segment-inner); text-align: start; }
+.hw-toggle-group[data-orientation='vertical'] > .hw-toggle-group-list > :is(button, label):first-of-type { border-start-start-radius: var(--_hw-segment-outer); border-start-end-radius: var(--_hw-segment-outer); }
+.hw-toggle-group[data-orientation='vertical'] > .hw-toggle-group-list > :is(button, label):last-of-type { border-end-start-radius: var(--_hw-segment-outer); border-end-end-radius: var(--_hw-segment-outer); }
+.hw-toggle-group[data-orientation='vertical'] > .hw-toggle-group-list > :is(button, label)::before { inset-inline: 0; inset-block: calc(-1 * var(--hw-profile-segment-separator, 0px)) auto; inline-size: auto; block-size: var(--hw-profile-segment-separator, 0px); }
+.hw-toggle-group[data-orientation='vertical'][data-variant='outline'] > .hw-toggle-group-list { padding: 0; padding-block-end: 1px; }
+.hw-toggle-group[data-orientation='vertical'][data-variant='outline'] > .hw-toggle-group-list > :is(button, label) { margin: 0; margin-block-end: -1px; }
+.hw-toggle-group[data-orientation='vertical'][aria-invalid='true']:not([data-variant='outline'], :disabled) > .hw-toggle-group-list > :is(button, label) + :is(button, label)::after { inset-inline-start: 0; inset-block-start: -1px; }
 @media (prefers-reduced-motion:reduce) {
-  .hw-toggle-group.hw-toggle-group > :is(button,label) { transition:none; }
+  .hw-toggle-group.hw-toggle-group :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { transition:none; }
 }
 @media (forced-colors:active) {
-  .hw-toggle-group:not([data-variant='outline']) > :is(button,label) { background:Canvas; color:CanvasText; border:1px solid ButtonText; }
-  .hw-toggle-group:not([data-variant='outline']) > :is(button,label) + :is(button,label)::before { content:none; }
+  .hw-toggle-group:not([data-variant='outline']) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:Canvas; color:CanvasText; border:1px solid ButtonText; }
+  .hw-toggle-group:not([data-variant='outline']) :is(button,label) + :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before { content:none; }
   /* The browser paints a plate in the page colour behind text, which hides a label in the selection colours. */
-  .hw-toggle-group:is([data-variant],:not([data-variant])) > :is([aria-pressed='true'],label:has(input:checked)) { forced-color-adjust:none; background:Highlight; color:HighlightText; border-color:Highlight; box-shadow:none; outline:2px solid Highlight; outline-offset:-2px; }
-  .hw-toggle-group:is([data-variant],:not([data-variant])) > :is(button:focus-visible,label:has(input:focus-visible)) { outline:var(--hw-focus-width) solid Highlight; outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
-  .hw-toggle-group:is([data-variant],:not([data-variant])) > :is(button[aria-pressed='true']:focus-visible,label:has(input:checked:focus-visible)) { background:Highlight; color:HighlightText; outline-color:HighlightText; }
+  .hw-toggle-group:is([data-variant],:not([data-variant])) :is([aria-pressed='true'],[data-selected='true'],label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { forced-color-adjust:none; background:Highlight; color:HighlightText; border-color:Highlight; box-shadow:none; outline:2px solid Highlight; outline-offset:-2px; }
+  .hw-toggle-group:is([data-variant],:not([data-variant])) :is(button:focus-visible,label:has(input:focus-visible)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { outline:var(--hw-focus-width) solid Highlight; outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
+  .hw-toggle-group:is([data-variant],:not([data-variant])) :is(button[aria-pressed='true']:focus-visible,label:has(input:checked:focus-visible)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:Highlight; color:HighlightText; outline-color:HighlightText; }
   /* The chosen read-only segment is framed, not filled: a fill in the selection colour reads as editable. */
-  .hw-toggle-group[data-hw-readonly='true']:not(:disabled) > :is([aria-pressed='true'],label:has(input:checked)):where(:not(:disabled,:has(input:disabled))) { forced-color-adjust:auto; background:Canvas; color:CanvasText; outline-color:CanvasText; }
-  .hw-toggle-group[data-hw-readonly='true']:not(:disabled) > :is([aria-pressed='true']:focus-visible,label:has(input:checked:focus-visible)) { background:Canvas; color:CanvasText; outline:6px double Highlight; outline-offset:-6px; }
-  .hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) > :is(button,label)::after { content:none; }
-  .hw-toggle-group:is([data-variant],:not([data-variant])) > :is(button:disabled,label:has(input:disabled)) { forced-color-adjust:auto; color:GrayText; background:Canvas; border-color:GrayText; outline-color:GrayText; }
-  .hw-toggle-group:is([data-variant],:not([data-variant])) > :is(button:disabled[aria-pressed='true'],label:has(input:disabled:checked)) { outline:2px solid GrayText; outline-offset:-2px; }
+  .hw-toggle-group[data-hw-readonly='true']:not(:disabled) :is([aria-pressed='true'],[data-selected='true'],label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):where(:not(:disabled,[data-disabled='true'],:has(input:disabled))) { forced-color-adjust:auto; background:Canvas; color:CanvasText; outline-color:CanvasText; }
+  .hw-toggle-group[data-hw-readonly='true']:not(:disabled) :is([aria-pressed='true']:focus-visible,label:has(input:checked:focus-visible)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:Canvas; color:CanvasText; outline:6px double Highlight; outline-offset:-6px; }
+  .hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::after { content:none; }
+  .hw-toggle-group:is([data-variant],:not([data-variant])) :is(button:disabled,[data-disabled='true'],label:has(input:disabled)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { forced-color-adjust:auto; color:GrayText; background:Canvas; border-color:GrayText; outline-color:GrayText; }
+  .hw-toggle-group:is([data-variant],:not([data-variant])) :is(button:disabled[aria-pressed='true'],[data-disabled='true']:is([aria-pressed='true'],[data-selected='true']),label:has(input:disabled:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { outline:2px solid GrayText; outline-offset:-2px; }
+  .hw-toggle-group.hw-toggle-group [data-disabled='true'][aria-disabled='true']:focus-visible:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { outline:var(--hw-focus-width) solid Highlight; outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
 }
 /* The fill and the border of a .hw-button segment follow the group, also while it is focused or pressed. */
-.hw-toggle-group:not([data-variant='outline']) > .hw-button { --hw-button-bg:transparent; --hw-button-border:transparent; --hw-button-disabled-border:transparent; }
+.hw-toggle-group:not([data-variant='outline']) .hw-button:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { --hw-button-bg:transparent; --hw-button-border:transparent; --hw-button-disabled-border:transparent; }
 /* Outline groups own their option states, so generic .hw-button hover, focus
    and active backgrounds cannot lower the label contrast in multiple mode. */
-.hw-toggle-group[data-variant='outline'] > .hw-button { --hw-button-bg:var(--hw-color-surface); --hw-button-hover:var(--hw-color-surface); --hw-button-active:var(--hw-color-surface); --hw-button-focus-bg:var(--hw-color-surface); }
+.hw-toggle-group[data-variant='outline'] .hw-button:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { --hw-button-bg:var(--hw-color-surface); --hw-button-hover:var(--hw-color-surface); --hw-button-active:var(--hw-color-surface); --hw-button-focus-bg:var(--hw-color-surface); }
 @media (forced-colors: active) {
-  .hw-toggle-group[aria-invalid='true'] > :is(button, label) { border-style: dashed; }
+  .hw-toggle-group[aria-invalid='true'] :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { border-style: dashed; }
+}
+/* Without :has() the label does not know that its radio button has the focus. The radio button fills its segment there and
+   draws the ring itself. */
+@supports not selector(:has(*)) {
+  .hw-toggle-group label:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) > input { appearance: none; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; border: 0; border-radius: inherit; background: none; clip-path: none; cursor: inherit; }
+  .hw-toggle-group label:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) > input:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
+  .hw-toggle-group:not([data-variant='outline'], [data-hw-readonly='true']) [data-selected='true']:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) > input:focus-visible { outline-color: var(--hw-dga-on, var(--hw-color-focus)) var(--hw-dga-off, var(--hw-color-on-segment-selected)); }
 }

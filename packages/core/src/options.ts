@@ -1,5 +1,6 @@
 import type { IconName } from './icons.js';
 import { normalizeSearch } from './search.js';
+import { development, hasText, warnIgnored, warnInDevelopment } from './text.js';
 
 export interface Option {
   value: string;
@@ -36,6 +37,25 @@ export function groupOptions<T extends { group?: string }>(options: readonly T[]
     else groups.push(label ? { label, options: [option] } : { options: [option] });
   }
   return groups;
+}
+
+/** Warns once in development when two options have the same value: `component` cannot tell which of them is chosen. */
+export function checkOptionValues(component: string, options: readonly Option[]): void {
+  if (!development()) return;
+  const values = new Set<string>();
+  for (const { value } of options) {
+    if (values.has(value)) warnInDevelopment(`${component}\u0000options\u0000${value}`, `Hawiyah: ${component} has more than one option with the value "${value}". A value stands once in "options".`);
+    values.add(value);
+  }
+}
+
+/** Warns once in development about options that the segments of a ToggleGroup cannot show as they are: two with one value,
+ * a description, and, where a segment is its icon alone, one without an icon. */
+export function checkSegmentOptions(component: string, options: readonly Option[], needIcon: boolean): void {
+  if (!development()) return;
+  checkOptionValues(component, options);
+  if (options.some(option => hasText(option.description))) warnIgnored(component, 'description', 'of an option');
+  if (needIcon && options.some(option => !option.icon)) warnInDevelopment(`${component}\u0000icon`, `Hawiyah: ${component} shows icons alone with "iconOnly", so every option needs an "icon". An option without one shows its label.`);
 }
 
 /** `values` once each: first those of `options`, in the order in which the list shows them, then those that have no option

@@ -1,11 +1,11 @@
-import { defineComponent, h, inject, ref, useId } from 'vue';
+import { defineComponent, h, inject, useId, withDirectives } from 'vue';
 import type { PropType } from 'vue';
 import type { IconName } from '@hawiyah/core';
 import { buttonEmits, buttonProps, useButtonRoot } from './button-root.js';
 import type { ButtonVariant } from './button-root.js';
 import { Icon } from './icon.js';
 import { joinIds, needText, optionalText, ownText, rootLabel } from './shared.js';
-import { tooltipTriggerKey, useTooltipBubble } from './tooltip-trigger.js';
+import { tooltipTriggerKey, vTooltipBubble } from './tooltip-trigger.js';
 
 export const IconButton = defineComponent({
   name: 'HwIconButton', inheritAttrs: false,
@@ -31,8 +31,7 @@ export const IconButton = defineComponent({
   emits: buttonEmits,
   setup(props, context) {
     const { attrs, slots } = context, render = useButtonRoot('IconButton', props, context), generated = `hw-button-${useId()}`;
-    const bubble = ref<HTMLElement>(), inTooltip = inject(tooltipTriggerKey, false);
-    useTooltipBubble(bubble, () => props.tooltipPlacement);
+    const inTooltip = inject(tooltipTriggerKey, false), placement = () => props.tooltipPlacement;
     return () => {
       const id = attrs.id ?? generated, shown = optionalText(props.label) ?? optionalText(attrs['aria-label'] as string | undefined);
       const badge = optionalText(props.badge), words = badge ? needText('IconButton', 'badgeLabel', props.badgeLabel, 'badge is given') : ownText('IconButton', 'badgeLabel', props.badgeLabel);
@@ -47,7 +46,7 @@ export const IconButton = defineComponent({
           ...badge || words ? [h('span', { class: 'hw-indicator-mark', 'data-dot': badge ? undefined : '', 'aria-hidden': 'true' }, badge)] : [],
         ]),
         ...words ? [h('span', { id: `${id}-badge`, hidden: true }, words)] : [],
-        ...props.tooltip && !inTooltip && shown ? [h('span', { ref: bubble, class: 'hw-tooltip hw-icon-button-tooltip', 'aria-hidden': 'true', 'data-placement': props.tooltipPlacement, hidden: true }, shown)] : [],
+        ...props.tooltip && !inTooltip && shown ? [withDirectives(h('span', { class: 'hw-tooltip hw-icon-button-tooltip', 'aria-hidden': 'true', 'data-placement': props.tooltipPlacement, hidden: true }, shown), [[vTooltipBubble, placement]])] : [],
       ], message => h('span', { id: `${id}-external`, hidden: true }, message));
     };
   },

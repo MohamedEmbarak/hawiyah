@@ -301,27 +301,29 @@
   .hw-button.hw-icon-button > span > .hw-indicator-mark.hw-indicator-mark { position: absolute; margin: 0; transform: translate(calc(var(--_hw-inline-sign, 1) * 25%), -25%); }
 }
 
-/* The bubble with the name of an icon button: a tooltip as wide as its words, in the middle of one side of the button. The
-   script opens it, in the top layer where the browser has one: --hw-panel-x and --hw-panel-y are its place in the window.
-   Without the script the pointer and the keyboard focus open it here, after the same time. */
-.hw-button > .hw-tooltip.hw-icon-button-tooltip {
+/* The bubble with the name of a control that is an icon alone, an icon button or a segment of ToggleGroup: a tooltip as wide
+   as its words, in the middle of one side of the control. The script opens it, in the top layer where the browser has one:
+   --hw-panel-x and --hw-panel-y are its place in the window then, and without the top layer data-side is its side. Without
+   the script the pointer and the keyboard focus open it here, after the same time. */
+:is(.hw-button > .hw-icon-button-tooltip, .hw-toggle-group :is(button, label) > .hw-tooltip) {
   --hw-profile-tooltip-min: 0px;
   inset-block: auto calc(100% + var(--hw-space-2));
   inset-inline: 50% auto;
   translate: calc(-50% * var(--_hw-inline-sign, 1) + var(--hw-panel-shift, 0px)) 0;
   margin: 0;
   border: 0;
+  text-align: start;
   overflow-wrap: anywhere;
 }
-.hw-button > .hw-tooltip.hw-icon-button-tooltip:is([data-side='bottom'], [data-placement='bottom']:not([data-side])) { inset-block: calc(100% + var(--hw-space-2)) auto; }
-.hw-button > .hw-tooltip.hw-icon-button-tooltip:is([data-side='start'], [data-placement='start']:not([data-side])) { inset-block: 50% auto; inset-inline: auto calc(100% + var(--hw-space-2)); translate: 0 calc(-50% + var(--hw-panel-shift, 0px)); }
-.hw-button > .hw-tooltip.hw-icon-button-tooltip:is([data-side='end'], [data-placement='end']:not([data-side])) { inset-block: 50% auto; inset-inline: calc(100% + var(--hw-space-2)) auto; translate: 0 calc(-50% + var(--hw-panel-shift, 0px)); }
-.hw-button > .hw-tooltip.hw-icon-button-tooltip[popover] { position: fixed; inset: auto; left: var(--hw-panel-x); top: var(--hw-panel-y); translate: none; }
-.hw-button > .hw-tooltip.hw-icon-button-tooltip[data-hw-anchor-hidden] { visibility: hidden; }
+:is(.hw-button > .hw-icon-button-tooltip, .hw-toggle-group :is(button, label) > .hw-tooltip):not([popover]):is([data-side='bottom'], [data-placement='bottom']:not([data-side])) { inset-block: calc(100% + var(--hw-space-2)) auto; }
+:is(.hw-button > .hw-icon-button-tooltip, .hw-toggle-group :is(button, label) > .hw-tooltip):not([popover]):is([data-side='start'], [data-placement='start']:not([data-side])) { inset-block: 50% auto; inset-inline: auto calc(100% + var(--hw-space-2)); translate: 0 calc(-50% + var(--hw-panel-shift, 0px)); }
+:is(.hw-button > .hw-icon-button-tooltip, .hw-toggle-group :is(button, label) > .hw-tooltip):not([popover]):is([data-side='end'], [data-placement='end']:not([data-side])) { inset-block: 50% auto; inset-inline: calc(100% + var(--hw-space-2)) auto; translate: 0 calc(-50% + var(--hw-panel-shift, 0px)); }
+:is(.hw-button > .hw-icon-button-tooltip, .hw-toggle-group :is(button, label) > .hw-tooltip)[popover] { position: fixed; inset: auto; left: var(--hw-panel-x); top: var(--hw-panel-y); translate: none; }
+:is(.hw-button > .hw-icon-button-tooltip, .hw-toggle-group :is(button, label) > .hw-tooltip)[data-hw-anchor-hidden] { visibility: hidden; }
 @media (hover: hover) {
-  .hw-button:hover:not([aria-expanded='true']) > .hw-tooltip.hw-icon-button-tooltip:not([data-hw-bound]) { display: block !important; animation: hw-tooltip-wait 0.3s step-end; }
+  :is(.hw-button:hover:not([aria-expanded='true']) > .hw-icon-button-tooltip, .hw-toggle-group :is(button, label):hover > .hw-tooltip):not([data-hw-bound]) { display: block !important; animation: hw-tooltip-wait 0.3s step-end; }
 }
-.hw-button:focus-visible:not([aria-expanded='true']) > .hw-tooltip.hw-icon-button-tooltip:not([data-hw-bound]) { display: block !important; animation: hw-tooltip-wait 0.3s step-end; }
+:is(.hw-button:focus-visible:not([aria-expanded='true']) > .hw-icon-button-tooltip, .hw-toggle-group button:focus-visible > .hw-tooltip, .hw-toggle-group input:focus-visible ~ .hw-tooltip):not([data-hw-bound]) { display: block !important; animation: hw-tooltip-wait 0.3s step-end; }
 @keyframes hw-tooltip-wait { from { visibility: hidden; } }
 /* A long press on it shows the name, not the menu of the picture in it. A link keeps its own menu. */
 button.hw-icon-button { -webkit-touch-callout: none; }
@@ -339,5 +341,5 @@ button.hw-icon-button { -webkit-touch-callout: none; }
   /* Pressed takes the system selection colours, as selected segments do, also while it is saved. */
   .hw-button:is(.hw-icon-button, [data-icon-only], [data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], [data-variant='soft'])[aria-pressed='true']:not(:disabled, [aria-disabled='true']:not([aria-busy='true'])) { --_hw-busy-ring: HighlightText; forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; outline-color: CanvasText; }
   .hw-button:is(.hw-icon-button, [data-icon-only], [data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], [data-variant='soft'])[aria-pressed='true']:not(:disabled, [aria-disabled='true']:not([aria-busy='true'])) .hw-icon { background-color: HighlightText; }
-  .hw-button > .hw-tooltip.hw-icon-button-tooltip { border: 1px solid CanvasText; }
+  :is(.hw-button > .hw-icon-button-tooltip, .hw-toggle-group :is(button, label) > .hw-tooltip) { border: 1px solid CanvasText; }
 }

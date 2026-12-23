@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { filterOptions, groupOptions } from '../src/index.js';
-import { getSelectAllState, toggleAllOptions, toggleOption } from '../src/internal.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { filterOptions, groupOptions, resetTextWarnings } from '../src/index.js';
+import { checkOptionValues, checkSegmentOptions, getSelectAllState, toggleAllOptions, toggleOption } from '../src/internal.js';
 import type { Option } from '../src/index.js';
 
 const list = (...values: (string | Partial<Option> & { value: string })[]): Option[] => values.map(entry => typeof entry === 'string' ? { value: entry, label: entry } : { label: entry.value, ...entry });
@@ -89,5 +89,20 @@ describe('the box that checks all options', () => {
     const shown = cities.map(option => matches.includes(option) ? option : { ...option, disabled: true });
     expect(getSelectAllState(shown, ['jeddah'])).toBe('none'); expect(toggleAllOptions(shown, ['jeddah'])).toEqual(['riyadh', 'jeddah', 'rijal']);
     expect(getSelectAllState(shown, ['riyadh', 'rijal'])).toBe('all'); expect(toggleAllOptions(shown, ['riyadh', 'jeddah', 'rijal'])).toEqual(['jeddah']); expect(toggleAllOptions(shown, ['none'])).toEqual(['riyadh', 'rijal']);
+  });
+});
+
+describe('what a component says about its options in development', () => {
+  afterEach(() => { vi.restoreAllMocks(); resetTextWarnings(); });
+  const heard = () => { resetTextWarnings(); const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); return () => warn.mock.calls.map(call => String(call[0])); };
+
+  it('[OPTION-CHECK-01] names a value that stands more than once, one time for each', () => {
+    const said = heard(); for (let turn = 0; turn < 2; turn++) checkOptionValues('RadioGroup', list('a', 'b', 'a', 'a', 'b')); checkOptionValues('RadioGroup', list('a', 'c'));
+    expect(said()).toEqual(['a', 'b'].map(value => `Hawiyah: RadioGroup has more than one option with the value "${value}". A value stands once in "options".`));
+  });
+  it('[OPTION-CHECK-02] tells what a segment cannot show, and that an icon alone needs an icon', () => {
+    const said = heard(); checkSegmentOptions('ToggleGroup', list({ value: 'a', icon: 'grid-view' }, 'b'), false); expect(said()).toEqual([]);
+    checkSegmentOptions('ToggleGroup', list({ value: 'a', icon: 'grid-view', description: 'Cards' }, { value: 'b', description: '' }), true);
+    expect(said()).toEqual([expect.stringContaining('ToggleGroup ignores "description" of an option'), expect.stringContaining('every option needs an "icon"')]);
   });
 });

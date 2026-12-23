@@ -20,12 +20,12 @@ for (const adapter of ADAPTERS) {
     await openCase(page, 'button', { adapters: [adapter] });
     const expected: Record<string, string> = {
       both: 'button "Requests"', busy: 'button "Save" [disabled]', 'busy-alone': 'button "Refresh the list" [disabled]', disabled: 'button "Save" [disabled]', reachable: 'button "Send the request" [disabled]',
-      pressed: 'button "Pin" [pressed]', 'pressed-alone': 'button "Pin" [pressed]', 'link-off': 'link "Requests" [disabled]', 'link-reachable': 'link "Requests" [disabled]', 'mark-3': 'button "Notifications"', 'mark-off': 'button "Notifications" [disabled]',
+      pressed: 'button "Pin" [pressed]', 'pressed-alone': 'button "Pin" [pressed]', 'link-off': 'link "Requests" [disabled]', 'link-reachable': 'link "Requests" [disabled]', 'mark-1': 'button "Notifications 3 unread notifications"', 'mark-3': 'button "Notifications 99 unread notifications"', 'mark-dot': 'button "Notifications Unread notifications"',
     };
     for (const [name, snapshot] of Object.entries(expected)) await expect(section(page, adapter).locator(`[data-look="${name}"]`), name).toMatchAriaSnapshot(`- ${snapshot}`);
     await expect(at(page, adapter, 'link')).toHaveRole('link'); await expect(at(page, adapter, 'link')).toHaveAccessibleName('Requests');
     await expect(at(page, adapter, 'link-new-tab')).toHaveAccessibleName('Guide opens in a new tab');
-    for (const [name, words] of [['reachable', 'The request can be sent when every document is there.'], ['mark-1', '3 unread notifications'], ['mark-3', '99 unread notifications'], ['mark-dot', 'Unread notifications'], ['alone-md', '']] as const) await expect(at(page, adapter, name), name).toHaveAccessibleDescription(words);
+    for (const [name, words] of [['reachable', 'The request can be sent when every document is there.'], ['mark-1', ''], ['alone-md', '']] as const) await expect(at(page, adapter, name), name).toHaveAccessibleDescription(words);
   });
 
   test(`button ${adapter} [BUTTON-31] the keyboard reaches what can be explained and passes what is switched off`, async ({ page }) => {
@@ -174,7 +174,8 @@ for (const adapter of ADAPTERS) {
     await page.setViewportSize({ width: 1000, height: 1200 }); const sides = await section(page, adapter).locator('[data-look="sides"] .hw-button').all();
     for (const [index, place] of ['top', 'bottom', 'start', 'end'].entries()) {
       const button = sides[index]!; await button.focus(); await expect(bubble(button)).toBeVisible(); const own = await box(button), name = await box(bubble(button)), before = place === 'start' === (lang === 'en');
-      if (place === 'top') expect(name.bottom, place).toBeLessThanOrEqual(own.top); else if (place === 'bottom') expect(name.top, place).toBeGreaterThanOrEqual(own.bottom); else if (before) expect(name.right, place).toBeLessThanOrEqual(own.left); else expect(name.left, place).toBeGreaterThanOrEqual(own.right);
+      // 8px beside the button: a bubble that merely lies further down could be outside the window.
+      const away = place === 'top' ? own.top - name.bottom : place === 'bottom' ? name.top - own.bottom : before ? own.left - name.right : name.left - own.right; expect(Math.abs(away - 8), `${place}: ${away}`).toBeLessThanOrEqual(1);
     }
   });
 

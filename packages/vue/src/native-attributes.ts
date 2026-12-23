@@ -1,4 +1,5 @@
 import type {ButtonHTMLAttributes, FieldsetHTMLAttributes, HTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes} from 'vue';
+import type { Option } from '@hawiyah/core';
 import { Button as ButtonBase } from './button.js';
 import { Checkbox as CheckboxBase } from './checkbox.js';
 import { Radio as RadioBase } from './radio.js';
@@ -107,12 +108,19 @@ export const Popover = PopoverBase as unknown as WithExposed<typeof PopoverBase,
 export const Menu = MenuBase as unknown as WithExposed<typeof MenuBase, Overlay>;
 export const Calendar = CalendarBase as unknown as WithExposed<typeof CalendarBase, Focusable>;
 export const ConfirmationPanel = ConfirmationPanelBase as unknown as WithExposed<typeof ConfirmationPanelBase, Focusable>;
-// With `multiple` the value is a list and without it a string, so a strict template takes a string ref or a list ref.
+// With `multiple` the value is a list and without it a string, so a strict template takes a string ref or a list ref. The
+// slot and the event give back the records that the application passed as options, with their own fields.
 type Chosen<Multiple extends boolean, List> = Multiple extends true ? List : string;
 type ToggleGroupInstance = InstanceType<typeof ToggleGroupBase>;
-type ToggleGroupProps<Multiple extends boolean> = Omit<ToggleGroupInstance['$props'], 'multiple' | 'modelValue' | 'defaultValue' | 'onUpdate:modelValue'> & {
-  multiple?: Multiple; modelValue?: Chosen<Multiple, readonly string[]>; defaultValue?: Chosen<Multiple, readonly string[]>; 'onUpdate:modelValue'?: (value: Chosen<Multiple, string[]>) => unknown;
+type ToggleGroupProps<Multiple extends boolean, Item extends Option> = Omit<ToggleGroupInstance['$props'], 'options' | 'multiple' | 'modelValue' | 'defaultValue' | 'onUpdate:modelValue'> & {
+  options: readonly Item[]; multiple?: Multiple; modelValue?: Chosen<Multiple, readonly string[]>; defaultValue?: Chosen<Multiple, readonly string[]>;
+  /** The second argument is the chosen option, undefined once the answer is taken back; with `multiple` the list of them. */
+  'onUpdate:modelValue'?: (value: Chosen<Multiple, string[]>, option: Multiple extends true ? Item[] : Item | undefined) => unknown;
 };
 export const ToggleGroup = ToggleGroupBase as unknown as Pick<typeof ToggleGroupBase, keyof typeof ToggleGroupBase> &
-  (new <Multiple extends boolean = false>(props: ToggleGroupProps<Multiple>, ...rest: ConstructorParameters<typeof ToggleGroupBase>) => Omit<ToggleGroupInstance, '$props'> & { $props: ToggleGroupProps<Multiple> });
+  (new <Multiple extends boolean = false, Item extends Option = Option>(props: ToggleGroupProps<Multiple, Item>, ...rest: ConstructorParameters<typeof ToggleGroupBase>) => Omit<ToggleGroupInstance, '$props' | '$slots'> & {
+    $props: ToggleGroupProps<Multiple, Item>;
+    /** The content of a segment, without a link or a button in it. */
+    $slots: { item?: (scope: { item: Item; index: number }) => unknown };
+  });
 export const ResultsView = ResultsViewBase as unknown as WithExposed<typeof ResultsViewBase, { focus(options?: FocusOptions): void }>;
