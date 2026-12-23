@@ -24,7 +24,7 @@ export interface HwPortalLayoutFooterProps {
   /** Words of its own after the external links of the footer, in place of those of the layout. */
   externalLabel?: string; headingLevel?: HeadingLevel;
 }
-@Component({selector: 'hw-portal-layout', standalone: true, imports: [HwPortalHeaderComponent, HwPortalFooterComponent, HwBreadcrumbComponent, HwSecondaryNavComponent], template: `
+@Component({selector: 'hw-portal-layout', exportAs: 'hwPortalLayout', standalone: true, imports: [HwPortalHeaderComponent, HwPortalFooterComponent, HwBreadcrumbComponent, HwSecondaryNavComponent], template: `
   <div class="hw-portal-layout" [attr.dir]="dir || null">
     <hw-portal-header [brand]="brand" [brandLabel]="brandLabel" [homeHref]="header.homeHref ?? '/'" [links]="header.links ?? []" [headingLevel]="header.headingLevel ?? 2" [mainId]="mainId" [navigationId]="header.navigationId ?? navigationId" [skipLabel]="texts.need('skipLabel', skipLabel) ?? ''" [menuLabel]="texts.need('menuLabel', menuLabel) ?? ''" [navigationLabel]="navigationLabel" [externalLabel]="external(externalLabel, header.links)"><ng-content select="[hwPortalNotice]" ngProjectAs="[hwPortalNotice]" /><ng-content select="[hwBrand]" ngProjectAs="[hwBrand]" /><ng-content select="[hwPortalActions]" /></hw-portal-header>
     @if (secondaryNavigation.length) {<hw-secondary-nav [items]="secondaryNavigation" [label]="texts.need('secondaryLabel', secondaryLabel, 'secondaryNavigation items are given') ?? ''" [externalLabel]="external(externalLabel, secondaryNavigation)" />}

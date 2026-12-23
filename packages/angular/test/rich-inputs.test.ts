@@ -6,6 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { text, withText } from './fixtures/application-text';
 import { contentOf, page } from './fixtures/page';
 import { missingTextWarnings } from './fixtures/texts';
+import { reach } from '../../core/test/fixtures/reader-focus';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
 afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren(); });
@@ -69,9 +70,9 @@ describe('hw-combobox', () => {
 
   it('[COMBOBOX-05] focus on the input opens the popup and notifies open once; a read-only input stays closed', () => {
     const { input, list, fixture, root } = combobox('(openChange)="opened($event)"', { opened: vi.fn() }); const opened = (fixture.componentInstance as unknown as { opened: ReturnType<typeof vi.fn> }).opened;
-    input.focus(); fixture.detectChanges(); expect(input.getAttribute('aria-expanded')).toBe('true'); expect(list.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
+    reach(input); fixture.detectChanges(); expect(input.getAttribute('aria-expanded')).toBe('true'); expect(list.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
     TestBed.resetTestingModule(); root.remove();
-    const readOnly = combobox('readOnly'); readOnly.input.focus(); readOnly.fixture.detectChanges(); expect(readOnly.input.getAttribute('aria-expanded')).toBe('false');
+    const readOnly = combobox('readOnly'); reach(readOnly.input); readOnly.fixture.detectChanges(); expect(readOnly.input.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('[COMBOBOX-06] an option chosen with the pointer while the input has no focus sets the value and leaves the list closed', () => {

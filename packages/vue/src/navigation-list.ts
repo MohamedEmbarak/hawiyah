@@ -36,7 +36,8 @@ export function useNavigationList(component: string, props: NavigationListOption
   watch(groups, (next, before) => model.set(followNavigationGroups(next, before, model.asked(), (props.expanded ?? props.defaultExpanded) !== undefined, props.exclusive)));
   const open = computed(() => getOpenNavigationGroups(groups.value, model.value.value, props.exclusive));
   const currentShown = computed(() => isNavigationCurrentShown(groups.value, open.value));
-  const toggle = (group: string, next: boolean) => model.set(toggleNavigationGroup(groups.value, model.asked(), group, next, props.exclusive));
+  /** Without `next` the group is opened or closed: a second press in the same task turns the first one back. */
+  const toggle = (group: string, next = !getOpenNavigationGroups(groups.value, model.asked(), props.exclusive).includes(group)) => model.set(toggleNavigationGroup(groups.value, model.asked(), group, next, props.exclusive));
   /** The browser opens a group by itself, for example when it finds text in it. An application that keeps its value changes no
    * prop, so no render closes the group again. */
   const toggled = (group: string, { currentTarget }: Event) => {
@@ -65,7 +66,7 @@ export function useNavigationList(component: string, props: NavigationListOption
       return h('li', { key: item.id, 'data-hw-value': item.id }, [
         item.type === 'action' && kind === 'action' ? h('button', { type: 'button', class: 'hw-navigation-drawer-row', onClick: () => emit.action(item.id) }, row())
           : item.type !== 'action' && kind === 'group' ? h('details', { class: 'hw-navigation-drawer-group', name: props.exclusive ? `${id}-${place.parent}` : undefined, open: shown, 'data-current': isNavigationGroupCurrent(item) ? 'true' : undefined, onToggle: (event: Event) => toggled(item.id, event) }, [
-            h('summary', { class: 'hw-navigation-drawer-row', onClick: (event: MouseEvent) => { event.preventDefault(); toggle(item.id, !shown); } }, row()),
+            h('summary', { class: 'hw-navigation-drawer-row', onClick: (event: MouseEvent) => { event.preventDefault(); toggle(item.id); } }, row()),
             entries(getNavigationGroupEntries<NavigationItem>(item), { ...place, parent: item.id, path: `${place.path}-${index}`, level: place.level + 1 }, heading, slot),
           ])
             : item.type !== 'action' && kind === 'link' ? h('a', { class: 'hw-navigation-drawer-row', href: item.href, ...externalAttributes(item.external), 'aria-current': isNavigationLinkCurrent(item) ? 'page' : undefined }, row(item.external ? needText(component, 'externalLabel', props.externalLabel, 'a link is external') : undefined))

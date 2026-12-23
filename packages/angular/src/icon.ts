@@ -11,7 +11,7 @@ declare const ngDevMode: unknown;
 export function injectIconRole(): (label?: string) => void {
   const host: HTMLElement = inject(ElementRef).nativeElement;
   const role = injectHostAttribute('role'), name = injectHostAttribute('aria-label'), hidden = injectHostAttribute('aria-hidden');
-  return label => { name.set(label?.trim() ? label : null); const named = hostHasName(host); role.set(named ? 'img' : null); hidden.set(named ? null : 'true'); };
+  return label => { name.offer(label?.trim() ? label : null); const named = hostHasName(host); role.set(named ? 'img' : null); hidden.set(named ? null : 'true'); };
 }
 /** Call in an injection context, and the result when the name of the icon has changed. Development only: core looks after
  * the next render in a browser whether the icon has artwork. */
@@ -21,7 +21,7 @@ export function injectIconCheck(component: string, icon: (host: HTMLElement) => 
 }
 
 /** The host is the icon. name is an input, not an attribute of the element, and is removed from the host. */
-@Component({selector: 'hw-icon', standalone: true, host: {class: 'hw-icon', '[attr.name]': 'null', '[attr.data-icon]': 'name', '[attr.data-directional]': "turns ? 'true' : null"}, template: ''})
+@Component({selector: 'hw-icon', exportAs: 'hwIcon', standalone: true, host: {class: 'hw-icon', '[attr.name]': 'null', '[attr.data-icon]': 'name', '[attr.data-directional]': "turns ? 'true' : null"}, template: ''})
 export class HwIconComponent implements OnChanges, DoCheck {
   /** A packaged icon, or an icon of the application: a class or an attribute rule that sets `--hw-icon-image`. */
   @Input({required: true}) name: IconName = '';

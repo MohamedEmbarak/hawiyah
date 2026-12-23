@@ -7,7 +7,7 @@ import { HwTexts } from './text';
 import { HwNamedRoot } from './root-name';
 
 export interface HwCarouselSlide { id?: string; title?: string; content?: string; src?: string; alt?: string; }
-@Component({selector: 'hw-carousel', standalone: true, imports: [NgTemplateOutlet], template: `
+@Component({selector: 'hw-carousel', exportAs: 'hwCarousel', standalone: true, imports: [NgTemplateOutlet], template: `
   <section class="hw-carousel" data-hw-carousel-ready [style.--hw-carousel-index]="indexValue" role="region" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.aria-roledescription]="carouselDescription || null">
     <div class="hw-carousel-viewport hw-carousel-slides"><div class="hw-carousel-track">
       @for (slide of slides; track slide.id || $index; let index = $index) {

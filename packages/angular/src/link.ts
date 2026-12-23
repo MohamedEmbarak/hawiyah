@@ -1,6 +1,7 @@
 import { booleanAttribute, Component, ElementRef, HostAttributeToken, Input, Renderer2, inject } from '@angular/core';
 import type { AfterViewChecked, DoCheck, OnDestroy } from '@angular/core';
 import type { IconName } from '@hawiyah/core';
+import { isDisabled } from '@hawiyah/core/internal';
 import { injectHostAttribute } from './host-attributes';
 import { HwIconComponent } from './icon';
 import { hiddenWordsTemplate } from './link-content';
@@ -10,7 +11,7 @@ import { HwTexts } from './text';
 /** The link is the application's own anchor: href, routerLink, ARIA and every native attribute stay on the real element.
  * aria-current, data-on-color, target, rel, role, aria-disabled and tabindex are written only while the component has a value
  * for them; what the application wrote comes back otherwise. A disabled link has no href, is not focusable and cancels its activation. */
-@Component({selector: 'a[hwLink]', standalone: true, imports: [HwIconComponent], host: {class: 'hw-link', '[attr.data-variant]': 'variant'}, template: `@if (icon) {<hw-icon [name]="icon" size="sm" />}<ng-content />@if (iconEnd && !external) {<hw-icon [name]="iconEnd" size="sm" />}${hiddenWordsTemplate("external && texts.need('externalLabel', externalLabel, 'external is set')")}`})
+@Component({selector: 'a[hwLink]', exportAs: 'hwLink', standalone: true, imports: [HwIconComponent], host: {class: 'hw-link', '[attr.data-variant]': 'variant'}, template: `@if (icon) {<hw-icon [name]="icon" size="sm" />}<ng-content />@if (iconEnd && !external) {<hw-icon [name]="iconEnd" size="sm" />}${hiddenWordsTemplate("external && texts.need('externalLabel', externalLabel, 'external is set')")}`})
 export class HwLinkComponent implements DoCheck, AfterViewChecked, OnDestroy {
   @Input() variant?: 'default' | 'neutral' | 'standalone';
   /** Writes aria-current="page". */
@@ -59,5 +60,7 @@ export class HwLinkComponent implements DoCheck, AfterViewChecked, OnDestroy {
     if (this.disabled) { const href = this.host.getAttribute('href'); if (href !== null) { this.savedHref = href; this.renderer.removeAttribute(this.host, 'href'); } }
     else if (this.savedHref !== null) { if (!this.host.hasAttribute('href')) this.renderer.setAttribute(this.host, 'href', this.savedHref); this.savedHref = null; }
   }
+  /** Moves the focus to the link. A disabled link keeps its tabindex of -1, so that it does not lose a focus it has, but takes none. */
+  focus(options?: FocusOptions): void { if (!isDisabled(this.host)) this.host.focus(options); }
   ngOnDestroy(): void { if (this.browser) { this.host.removeEventListener('click', this.guard, true); this.host.removeEventListener('auxclick', this.guard, true); } }
 }

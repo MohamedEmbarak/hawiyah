@@ -59,7 +59,7 @@ export const supportGuides: Record<string, GuideInput> = {
     ],
     accessibility: ['The accessible name does not change with the state; the outcome is announced by a role="status" region that is emptied before each activation.', 'A failure message is visible text, so the reader can copy the value manually. Focus stays on the button.', 'The clipboard is written only on activation and is never read. Without the asynchronous Clipboard API the result is unavailable; there is no execCommand fallback.'],
     variants: ['Icon button', 'Text button'], related: ['icon-button', 'button', 'toast-region'],
-    frameworkNotes: 'React and Vue export CopyButton; Angular uses hw-copy-button, whose host element is the root; vanilla exports createCopyButton and supports data-hw="copy-button". Core copyText and createCopyFeedback hold the behaviour shared by the four.',
+    frameworkNotes: 'React and Vue export CopyButton; Angular uses hw-copy-button, whose host element is the root; vanilla exports createCopyButton and supports data-hw="copy-button". Core copyText holds the behaviour shared by the four.',
     limitations: ['A result that settles at once empties and fills the status inside one task; that an identical message is then repeated has not been verified with a screen reader.'], source: 'packages/core/src/copy.ts',
   },
   'side-navigation': {
@@ -97,7 +97,7 @@ export const arabicSupportGuides: Record<string, GuideInput> = {
     ],
     accessibility: ['لا يتغير الاسم الميسّر بتغير الحالة؛ تُعلن النتيجة في منطقة role="status" تُفرَّغ قبل كل تفعيل.', 'رسالة الإخفاق نص ظاهر، فيستطيع القارئ نسخ القيمة يدويًا. يبقى التركيز على الزر.', 'تُكتب الحافظة عند التفعيل فقط ولا تُقرأ أبدًا. عند غياب واجهة الحافظة غير المتزامنة تكون النتيجة unavailable، ولا يُستخدم execCommand.'],
     variants: ['زر أيقونة', 'زر نصي'],
-    frameworkNotes: 'تصدّر React وVue المكوّن CopyButton، ويستخدم Angular المكوّن hw-copy-button وعنصره المضيف هو الجذر، وتصدّر النسخة المباشرة createCopyButton وتدعم data-hw="copy-button". يحمل copyText وcreateCopyFeedback في core السلوك المشترك بين الأربعة.',
+    frameworkNotes: 'تصدّر React وVue المكوّن CopyButton، ويستخدم Angular المكوّن hw-copy-button وعنصره المضيف هو الجذر، وتصدّر النسخة المباشرة createCopyButton وتدعم data-hw="copy-button". يحمل copyText في core السلوك المشترك بين الأربعة.',
     limitations: ['النتيجة الفورية تفرّغ منطقة الحالة وتملؤها في مهمة واحدة؛ ولم يُتحقق بقارئ شاشة من تكرار إعلان الرسالة المطابقة حينئذ.'],
   },
   'side-navigation': {

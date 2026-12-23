@@ -8,7 +8,7 @@ import { HwTexts } from './text';
 
 const back = '<hw-icon name="arrow-left-01" />@if (showBackLabel && name) {<span class="hw-mobile-top-bar-back-label">{{ name }}</span>}';
 // The input named title is not a native tooltip on the wrapper element.
-@Component({ selector: 'hw-mobile-top-bar', standalone: true, imports: [HwIconComponent], host: { '[attr.title]': 'null' }, template: `
+@Component({ selector: 'hw-mobile-top-bar', exportAs: 'hwMobileTopBar', standalone: true, imports: [HwIconComponent], host: { '[attr.title]': 'null' }, template: `
   <header class="hw-mobile-top-bar" [attr.data-variant]="variant">
     <div class="hw-mobile-top-bar-leading"><ng-content select="[hwTopBarLeading]">@if (backHref) {@let name = texts.need('backLabel', backLabel, 'backHref is set');<a class="hw-mobile-top-bar-back" [href]="backHref" [attr.aria-label]="showBackLabel ? null : name">${back}</a>} @else if (hasBackListener()) {@let name = texts.need('backLabel', backLabel, 'a back listener is bound');<button type="button" class="hw-mobile-top-bar-back" [attr.aria-label]="showBackLabel ? null : name" (click)="backRequested.emit()">${back}</button>}</ng-content></div>
     <div class="hw-mobile-top-bar-copy">${headingTemplate('titleLevel', '{{ title }}', ' class="hw-mobile-top-bar-title"')}@if (subtitle) {<p class="hw-mobile-top-bar-subtitle">{{ subtitle }}</p>}</div>

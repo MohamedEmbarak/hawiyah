@@ -69,6 +69,10 @@ describe.each(adapters)('%s', adapter => {
     expect(nav.getAttribute('aria-label')).toBe('Pages');
     expect(warnings()).toHaveLength(1); expect(warnings()[0]).toContain(`${adapter === 'angular' ? 'hw-side-navigation' : 'SideNavigation'} requires "label"`); expect(warnings()[0]).toContain('collapsible is set');
   });
+  it('[sn-fold-label] an aria-label names the navigation, and label stays the text of the button', async () => {
+    const { nav, toggle } = await side(adapter, { collapsible: true, label: 'Menu', ...(adapter === 'angular' ? {} : { 'aria-label': 'Pages' }) }, { bindings: 'aria-label="Pages"' });
+    expect([nav.getAttribute('aria-label'), toggle.textContent]).toEqual(['Pages', 'Menu']); expect(warnings()).toEqual([]);
+  });
   it('[sn-regions] header and footer stand inside the landmark, around a part that holds the list alone', async () => {
     const { nav } = await side(adapter, ...regions(adapter, ['header', 'footer']));
     expect([...nav.children].map(part => part.className)).toEqual(['hw-side-navigation-header', 'hw-side-navigation-body', 'hw-side-navigation-footer']);
