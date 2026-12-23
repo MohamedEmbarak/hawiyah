@@ -8,7 +8,7 @@
       "attributes": {
         "data-open": ["true", "false"]
       },
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-filter-panel-toggle",
@@ -17,25 +17,25 @@
       "attributes": {
         "aria-expanded": ["true", "false"]
       },
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-filter-panel-count",
       "element": "span",
       "description": "The number of filters in use, in that button.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-filter-panel-content",
       "element": "div",
       "description": "The filters.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-filter-panel-actions",
       "element": "div",
       "description": "The buttons that apply and clear them.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     }
   ]
 }

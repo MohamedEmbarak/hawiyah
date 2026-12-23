@@ -17,7 +17,7 @@
         "data-tone": ["neutral", "primary", "info", "success", "warning", "danger"]
       },
       "recipe": true,
-      "since": "1.0.0"
+      "since": "0.4.0"
     }
   ],
   "properties": [
@@ -25,50 +25,50 @@
       "name": "--hw-on-color",
       "default": "initial",
       "description": "Text, icons and focus rings on a coloured surface.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "name": "--hw-on-color-hover",
       "default": "initial",
       "description": "The fill under the pointer on such a surface.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "name": "--hw-on-color-pressed",
       "default": "initial",
       "description": "The fill while it is pressed.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "name": "--hw-sticky-offset",
       "default": "0px",
       "description": "The height of what stays at the top of the window, on `html`.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "name": "--hw-floating-offset",
       "default": "0px",
       "description": "The height of what stays at the bottom, on `html`.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "name": "--hw-cookie-consent-size",
       "default": "0px",
       "description": "The height of the question about cookies, on `html`.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "name": "--hw-floating-block-size",
       "default": "0px",
       "description": "The height of a floating button, on `html`.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "name": "--hw-animation-busy",
       "default": "hw-spin var(--hw-duration-spinner, 0.7s) linear infinite",
       "description": "The motion of every ring that says \"busy\"; `none` stops it.",
       "note": "Under reduced motion `hw-pulse 2s ease-in-out infinite`.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     }
   ]
 }

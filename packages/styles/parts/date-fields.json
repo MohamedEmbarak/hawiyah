@@ -11,13 +11,13 @@
         "data-variant": ["outline", "filled"],
         "aria-invalid": ["true"]
       },
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-date-fields-inputs",
       "element": "div",
       "description": "The three inputs in a row.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-date-fields-part",
@@ -26,7 +26,7 @@
       "attributes": {
         "data-part": ["day", "month", "year"]
       },
-      "since": "1.0.0"
+      "since": "0.4.0"
     }
   ],
   "properties": [
@@ -34,13 +34,13 @@
       "name": "--hw-date-fields-part-size",
       "default": "5rem",
       "description": "The width of day and month.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "name": "--hw-date-fields-year-size",
       "default": "7rem",
       "description": "The width of the year.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     }
   ]
 }

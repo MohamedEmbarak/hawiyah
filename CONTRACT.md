@@ -1,4 +1,4 @@
-# Implementation contract (0.2 source preview)
+# Implementation contract
 
 Package names: @hawiyah/tokens, @hawiyah/styles, @hawiyah/core, @hawiyah/vanilla,
 @hawiyah/react, @hawiyah/vue, @hawiyah/angular. ESM, explicit exports. Published to
@@ -6,7 +6,8 @@ npm only from verified tarballs through scripts/publish-packages.mjs; source
 manifests stay private.
 
 The initial scope below is extended by [EXPANSION.md](EXPANSION.md) and the
-portal/mobile compositions to 85 entries. See [coverage](docs/coverage.md).
+portal/mobile compositions to 85 entries, and by the 12 new components of 0.4.0 to
+97. See [coverage](docs/coverage.md).
 Calendar conversion uses the pinned published reference described in
 [docs/date-calendars.md](docs/date-calendars.md); do not substitute host Intl
 conversion or an arithmetic Hijri fallback for the reference provider.

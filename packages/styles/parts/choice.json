@@ -11,13 +11,13 @@
       "class": "hw-choice-list",
       "element": "div",
       "description": "The options of a group of choices.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     },
     {
       "class": "hw-choice-description",
       "element": "span",
       "description": "A second line of text under the label of an option.",
-      "since": "1.0.0"
+      "since": "0.4.0"
     }
   ]
 }

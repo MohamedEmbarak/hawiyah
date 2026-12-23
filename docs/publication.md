@@ -1,14 +1,14 @@
 # Public source, guide, and package releases
 
 Hawiyah is available from [MohamedEmbarak/hawiyah](https://github.com/MohamedEmbarak/hawiyah)
-as a **0.3 source preview**, with a guide at
+as a **0.4 source preview**, with a guide at
 [GitHub Pages](https://mohamedembarak.github.io/hawiyah/). Original project code,
 documentation, and artwork use [Apache License 2.0](../LICENSE). Bundled fonts
 and calendar reference data retain their own licenses and attribution; see
 [NOTICE](../NOTICE) and their adjacent third-party notices.
 
-**Version 0.3.0 is on npm with the `latest` and `next` dist-tags.** The
-public guide documents 0.3.0. 0.2.0 was the first registry release of
+**Version 0.4.0 is on npm with the `latest` dist-tag.** The
+public guide documents 0.4.0. 0.2.0 was the first registry release of
 all seven `@hawiyah/*` packages. These are pre-1.0 releases: a minor version may still change
 APIs, and publication is not a production-readiness or DGA certification claim.
 
@@ -23,7 +23,7 @@ same tarballs the package check verified.
 ## The public guide
 
 The guide is one page: five short steps to install and use the packages, beside
-a live editor that runs any example of the 85 components in vanilla JavaScript,
+a live editor that runs any example of the 97 components in vanilla JavaScript,
 React, Vue or Angular, in Arabic or English, either direction, light or dark
 mode, and each density. Its source is `site/` (Vite, outside the pnpm
 workspace); it installs the published `@hawiyah/*` packages at the version it

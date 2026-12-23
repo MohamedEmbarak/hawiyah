@@ -81,7 +81,7 @@ control of the component, also where that element is a root around the control:
 | `Collapsible`, `FilterGroup` | the `details` | the summary |
 | `Feedback` | the root | the first answer |
 | `PageHeader`, `ResultsView` | the root | the title |
-| `ConfirmationPanel` | `ConfirmationPanelHandle`: `focus()` and `element`, the root | the title |
+| `ConfirmationPanel` | the root | the title |
 | `ErrorSummary` | the root | itself |
 | `Dialog`, `Drawer`, `NavigationDrawer` | the `dialog` | native; `open` opens and closes it |
 | every other component | the root | native |
@@ -443,7 +443,7 @@ focus containment need the browser integration suite.
 
 ## Expanded catalog: 50 additional components
 
-The package covers all 85 catalogue entries; this section describes the 50
+The package covers all 97 catalogue entries; this section describes the 50
 added in the first expansion. Added components use the same native
 attributes/ref conventions and shared styles. Array values and item identifiers
 must be unique. Custom form controls support `value`/`defaultValue` and

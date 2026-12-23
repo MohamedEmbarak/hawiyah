@@ -10,6 +10,8 @@
 .hw-service-card > p:not(.hw-badge) { flex: 1; }
 .hw-service-card > .hw-button { align-self: stretch; margin-block-start: auto; }
 .hw-service-card[data-variant='featured'] { border-color: var(--hw-color-primary); box-shadow: inset 0 3px 0 var(--hw-color-primary); }
+/* card.css comes later: with its class too, so that the space of this card counts in a theme without a profile. */
+.hw-service-card.hw-card { gap: var(--hw-profile-card-gap, var(--hw-space-3)); padding: var(--hw-profile-card-padding, var(--hw-space-5)); }
 .hw-service-card[data-variant='compact'] { gap: var(--hw-space-2); padding: var(--hw-space-4); }
 .hw-service-card:focus-within { border-color: var(--hw-color-primary); }
 .hw-service-card > :is(.hw-card-header, .hw-card-body, .hw-card-footer) { inline-size: 100%; padding: 0; }
