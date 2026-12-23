@@ -67,8 +67,8 @@ describe('NotificationList', () => {
     expect(markup(list('read').querySelector('button')!)).toBe('<button class="hw-button" data-hw-mark-read="" data-size="md" data-variant="ghost" type="button">Mark First as read</button>');
     expect([...list('dismiss').querySelectorAll('li')].map(item => item.querySelectorAll('button').length)).toEqual([1, 1, 1, 1]); expect(list('dismiss').getAttribute('tabindex')).toBe('-1');
     expect(markup(list('dismiss').querySelector('button')!)).toBe(`<button aria-label="Dismiss First" class="hw-button" data-hw-dismiss="" data-size="md" data-variant="ghost" type="button">${icon}</button>`);
-    // Both actions are the last children of the item, mark-read first.
-    expect([...list('both').querySelector('li')!.children].slice(-2).map(button => button.hasAttribute('data-hw-mark-read') ? 'read' : 'dismiss')).toEqual(['read', 'dismiss']);
+    // Both actions are the last children of the item: the row with mark-read, then dismiss. An item that is read has no such row.
+    expect([...list('both').querySelectorAll('li')].map(item => [...item.children].slice(-2).map(part => part.matches('.hw-notification-actions') ? [...part.children].map(button => button.hasAttribute('data-hw-mark-read')) : part.hasAttribute('data-hw-dismiss')))).toEqual([[[true], true], [[true], true], [false, true], [[true], true]]);
   });
 
   it('[NOTIFICATION-03] activating each button notifies once with the item id; nothing changes until the application updates items', () => {

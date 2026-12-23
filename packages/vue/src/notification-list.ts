@@ -79,7 +79,7 @@ export const NotificationList = defineComponent({
                       item.description && h("p", {}, item.description),
                       item.dateLabel && h("time", { datetime: item.dateTime }, item.dateLabel),
                       slots.item?.({ item, index }),
-                      markRead &&
+                      markRead && h("div", { class: "hw-notification-actions" }, [
                         h(
                           Button,
                           {
@@ -89,6 +89,7 @@ export const NotificationList = defineComponent({
                           },
                           () => markRead,
                         ),
+                      ]),
                       listens(props.onDismiss) && h(
                         Button,
                         {

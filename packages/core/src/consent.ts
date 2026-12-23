@@ -4,7 +4,7 @@
 import { announce } from './announce.js';
 import { focusedBeside, type FocusTarget } from './dialog.js';
 import { focusContent } from './control-focus.js';
-import { restoreFocus } from './focus.js';
+import { restoreFocus, restoreFocusAfterClose } from './focus.js';
 
 /** How far saving a choice about cookies has come. */
 export type ConsentStatus = 'idle' | 'loading' | 'success' | 'error';
@@ -39,9 +39,10 @@ export function createConsentFocus(region: HTMLElement, view: ConsentView): Cons
     return element === body || element === documentElement ? null : element;
   };
   const leave = (finalFocus?: FocusTarget) => {
-    const handOn = () => restoreFocus(typeof finalFocus === 'function' ? finalFocus() : finalFocus), element = active();
-    if (element ? region.contains(element) : inRegion) handOn();
-    else element?.closest('dialog[open]')?.addEventListener('close', () => { if (!active() && (shown === 'closed' || !region.isConnected)) handOn(); }, { once: true });
+    const target = () => typeof finalFocus === 'function' ? finalFocus() : finalFocus, element = active();
+    const dialog = element && !region.contains(element) ? element.closest<HTMLElement>('dialog[open]') : null;
+    if (element ? region.contains(element) : inRegion) restoreFocus(target());
+    dialog?.addEventListener('close', () => { if (shown === 'closed' || !region.isConnected) restoreFocusAfterClose(dialog, target(), null); }, { once: true });
     inRegion = false;
   };
   return {

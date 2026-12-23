@@ -751,7 +751,9 @@ buttons that the application handles:
       <span class="hw-badge" data-tone="info">New</span>
       <p>Your licence is ready.</p>
       <time datetime="2026-10-28T09:00:00+03:00">28 October</time>
-      <button type="button" class="hw-button" data-variant="ghost" data-size="md" data-hw-mark-read>Mark as read</button>
+      <div class="hw-notification-actions">
+        <button type="button" class="hw-button" data-variant="ghost" data-size="md" data-hw-mark-read>Mark as read</button>
+      </div>
       <button type="button" class="hw-button" data-variant="ghost" data-size="md" data-hw-dismiss aria-label="Dismiss: Request approved"><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button>
     </li>
     <li data-state="read">

@@ -151,7 +151,7 @@ describe('regions that are always rendered and markup that no adapter renders an
     expect(layout).toContain('.hw-page-header :is(h1, h2), .hw-page-header :where(.hw-page-header-main > div, .hw-page-header-content) > :is(h3, h4, h5, h6) {');
   });
   it('has no rule left for removed markup',()=>{
-    for(const gone of ['.hw-popover-content','.hw-service-card-meta','data-unread','data-read=','data-dragging','data-dragover','.hw-tag-input.hw-field','.hw-tag-input > .hw-inline','.hw-feedback > h2','.hw-feedback > fieldset',`li[data-state='active']`,'.hw-calendar-info > .hw-tooltip-anchor']) expect(all,gone).not.toContain(gone);
+    for(const gone of ['.hw-popover-content','.hw-service-card-meta','data-unread','data-read=','data-dragging','data-dragover','.hw-tag-input.hw-field','.hw-tag-input > .hw-inline','.hw-feedback > h2','.hw-feedback > fieldset',`li[data-state='active']`,'.hw-notification ','.hw-notification[','.hw-calendar-info > .hw-tooltip-anchor']) expect(all,gone).not.toContain(gone);
     expect(feedback).not.toContain('.hw-choice'); expect(feedback).not.toContain('.hw-radio');
     expect(notifications).toContain(`:is(.hw-notification-list > ul > li, .hw-notification-list > li)[data-state='unread'] {`);
     expect(all.match(/\.hw-tooltip-anchor \{/g)).toHaveLength(1); expect(tooltip).toContain(`[data-hw='tooltip'], .hw-tooltip-anchor { position: relative; display: inline-flex; }`);

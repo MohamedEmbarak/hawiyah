@@ -38,7 +38,7 @@ jobs:
       - run: tar xzf built.tgz
       - name: Run
         run: |
-          pnpm exec vitest run --reporter=default packages/core/test/consent.test.ts packages/react/react.cookie-consent.test.tsx packages/vue/test/cookie-consent.test.ts packages/angular/test/cookie-consent.test.ts packages/vanilla/test/cookie-consent.test.ts packages/styles/test/cookie-preferences.test.ts packages/styles/test/sheet-order.test.ts 2>&1 | tee try.log
+          pnpm exec vitest run --reporter=default packages/core/test/consent.test.ts packages/react/react.feedback-content.test.tsx packages/react/react.text-contract.test.tsx packages/react/react.expansion.ssr.test.tsx packages/vue/test/notification-list-parity.test.ts packages/angular/test/notification-list.test.ts packages/angular/test/ssr.test.ts packages/vanilla/test/feedback-content-parity.test.ts packages/styles/test/notification-list.test.ts packages/styles/test/unavailable-and-hosts.test.ts 2>&1 | tee try.log
       - name: Report
         if: always()
         run: node .github/try-report.mjs unit-1
@@ -82,7 +82,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/cookie-consent.spec.ts tests/host/cookie-preferences.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/cookie-consent.spec.ts tests/host/cookie-preferences.spec.ts tests/host/notification-list.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: chromium }
       - name: Report
         if: always()
@@ -106,7 +106,7 @@ jobs:
         run: pnpm exec playwright install --with-deps firefox > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/cookie-consent.spec.ts tests/host/cookie-preferences.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/cookie-consent.spec.ts tests/host/cookie-preferences.spec.ts tests/host/notification-list.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: firefox }
       - name: Report
         if: always()
@@ -130,9 +130,33 @@ jobs:
         run: pnpm exec playwright install --with-deps webkit > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/cookie-consent.spec.ts tests/host/cookie-preferences.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/cookie-consent.spec.ts tests/host/cookie-preferences.spec.ts tests/host/notification-list.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: webkit }
       - name: Report
         if: always()
         run: node .github/try-report.mjs host-webkit
+        env: { OUTCOME: '${{ job.status }}' }
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium > /dev/null
+      - run: node scripts/prepare-demo.mjs
+      - name: Run
+        run: |
+          pnpm exec playwright test --reporter=line tests/browser/feedback-status.spec.ts 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs browser
         env: { OUTCOME: '${{ job.status }}' }
