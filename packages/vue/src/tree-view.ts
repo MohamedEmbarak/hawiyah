@@ -203,9 +203,9 @@ export const TreeView = defineComponent({
                       focus(row.node.id);
                     },
                   },
-                  h(Icon, { name: isOpen ? 'minus-sign' : 'add-01', size: 'sm' }),
+                  h(Icon, { name: 'arrow-down-01', size: 'sm' }),
                 ),
-              h("span", { id: labelId(row.node) }, row.node.label),
+              h("span", { class: "hw-tree-label", id: labelId(row.node) }, row.node.label),
             ],
           );
         }),

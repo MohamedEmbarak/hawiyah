@@ -294,8 +294,8 @@ describe('hw-tree-view', () => {
     const { node, nodes, host } = tree(`[expanded]="['services']"`);
     const open = node('services').querySelector(':scope > button.hw-tree-toggle')!, closed = node('permits').querySelector(':scope > button.hw-tree-toggle')!;
     expect(node('services').firstElementChild).toBe(open);
-    expect([open.getAttribute('type'), open.getAttribute('tabindex'), open.getAttribute('aria-label'), open.querySelector('.hw-icon')!.getAttribute('data-icon')]).toEqual(['button', '-1', 'Collapse Services', 'minus-sign']);
-    expect([closed.getAttribute('tabindex'), closed.getAttribute('aria-label'), closed.querySelector('.hw-icon')!.getAttribute('data-icon')]).toEqual(['-1', 'Expand Permits', 'add-01']);
+    expect([open.getAttribute('type'), open.getAttribute('tabindex'), open.getAttribute('aria-label'), open.querySelector('.hw-icon')!.getAttribute('data-icon')]).toEqual(['button', '-1', 'Collapse Services', 'arrow-down-01']);
+    expect([closed.getAttribute('tabindex'), closed.getAttribute('aria-label'), closed.querySelector('.hw-icon')!.getAttribute('data-icon')]).toEqual(['-1', 'Expand Permits', 'arrow-down-01']);
     expect(open.querySelector('.hw-icon')!.getAttribute('aria-hidden')).toBe('true'); expect(open.querySelector('.hw-icon')!.getAttribute('data-size')).toBe('sm');
     expect(node('about').querySelector('button')).toBeNull(); expect(host.querySelector('span.hw-tree-toggle')).toBeNull();
     for (const item of nodes()) { const label = host.ownerDocument.getElementById(item.getAttribute('aria-labelledby')!)!; expect(item.contains(label)).toBe(true); expect(label.localName).toBe('span'); expect(label.textContent).toBe(items.flatMap(entry => [entry, ...(entry.children ?? [])]).find(entry => entry.id === item.dataset['node'])!.label); }

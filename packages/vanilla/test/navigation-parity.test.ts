@@ -129,8 +129,8 @@ describe('tree view', () => {
   const toggle = (root: HTMLElement) => root.querySelector<HTMLButtonElement>('.hw-tree-toggle')!;
   it('[TREE-03] a branch toggle is out of the tab order and named and drawn after its state; a leaf has none', () => {
     const root = tree(); const controller = createTreeView(root); const button = toggle(root);
-    expect(button.tabIndex).toBe(-1); expect(button.getAttribute('aria-label')).toBe('Expand Business'); expect(button.querySelector('.hw-icon')!.getAttribute('data-icon')).toBe('add-01');
-    controller.toggle('business'); expect(button.getAttribute('aria-label')).toBe('Collapse Business'); expect(button.querySelector('.hw-icon')!.getAttribute('data-icon')).toBe('minus-sign');
+    expect(button.tabIndex).toBe(-1); expect(button.getAttribute('aria-label')).toBe('Expand Business'); expect(button.querySelector('.hw-icon')!.getAttribute('data-icon')).toBe('arrow-down-01');
+    controller.toggle('business'); expect(button.getAttribute('aria-label')).toBe('Collapse Business'); expect(button.querySelector('.hw-icon')!.getAttribute('data-icon')).toBe('arrow-down-01');
     expect(root.querySelector('[data-hw-value="letters"] button')).toBeNull(); controller.destroy(); expect(button.hasAttribute('aria-label')).toBe(false); expect(button.querySelector('.hw-icon')!.getAttribute('data-icon')).toBe('add-01');
   });
   // TREE-07 is vanilla only: React, Vue and Angular render the rows from the items data, so no authored row can lose its aria-level.

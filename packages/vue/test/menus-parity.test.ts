@@ -348,10 +348,10 @@ it('[TREE-03][nav-b-13][R21] a branch renders button.hw-tree-toggle outside the 
   const branch = host.querySelector('li[role=treeitem]')!;
   const toggle = () => branch.querySelector<HTMLButtonElement>(':scope > button.hw-tree-toggle[type=button][tabindex="-1"]')!;
   expect(toggle().getAttribute('aria-label')).toBe('Expand Applications');
-  expect(toggle().querySelector('span.hw-icon[data-size=sm][aria-hidden=true]')!.getAttribute('data-icon')).toBe('add-01');
+  expect(toggle().querySelector('span.hw-icon[data-size=sm][aria-hidden=true]')!.getAttribute('data-icon')).toBe('arrow-down-01');
   toggle().click(); await settle();
   expect(toggle().getAttribute('aria-label')).toBe('Collapse Applications');
-  expect(toggle().querySelector('.hw-icon')!.getAttribute('data-icon')).toBe('minus-sign');
+  expect(toggle().querySelector('.hw-icon')!.getAttribute('data-icon')).toBe('arrow-down-01');
   expect([...host.querySelectorAll('li[role=treeitem]')].filter(item => !item.getAttribute('aria-expanded')).every(leaf => !leaf.querySelector('button'))).toBe(true);
 });
 
