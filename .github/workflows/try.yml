@@ -18,7 +18,7 @@ jobs:
         run: pnpm build:packages 2>&1 | tee try.log
       - name: Run
         run: |
-          pnpm exec vitest run --reporter=default packages/core packages/vanilla packages/styles packages/tokens tests 2>&1 | tee try.log
+          pnpm exec vitest run --reporter=default packages/core packages/styles packages/vanilla tests 2>&1 | tee try.log
       - name: Report
         if: always()
         run: node .github/try-report.mjs unit-1
@@ -100,7 +100,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/dialog-look.spec.ts tests/host/dialog-parts.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/dialog-look.spec.ts tests/host/dialog-parts.spec.ts tests/host/dialog-closing.spec.ts tests/host/confirm-dialog.spec.ts tests/host/swipe.spec.ts tests/host/dialog.spec.ts tests/host/initial-focus.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: chromium }
       - name: Report
         if: always()
@@ -123,7 +123,7 @@ jobs:
         run: pnpm exec playwright install --with-deps firefox > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/dialog-look.spec.ts tests/host/dialog-parts.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/dialog-look.spec.ts tests/host/dialog-parts.spec.ts tests/host/dialog-closing.spec.ts tests/host/confirm-dialog.spec.ts tests/host/swipe.spec.ts tests/host/dialog.spec.ts tests/host/initial-focus.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: firefox }
       - name: Report
         if: always()
@@ -146,7 +146,7 @@ jobs:
         run: pnpm exec playwright install --with-deps webkit > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/dialog-look.spec.ts tests/host/dialog-parts.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/dialog-look.spec.ts tests/host/dialog-parts.spec.ts tests/host/dialog-closing.spec.ts tests/host/confirm-dialog.spec.ts tests/host/swipe.spec.ts tests/host/dialog.spec.ts tests/host/initial-focus.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: webkit }
       - name: Report
         if: always()

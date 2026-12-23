@@ -178,7 +178,7 @@ it('vanilla retains mixed live buckets, protects pinned messages, skips disabled
 
 it('[TOAST-SWIPE-03] vanilla: a finger that pushes a message away does what its button does, with its id and its focus', () => {
   const root = document.createElement('section'); root.className = 'hw-toast-region'; const heard = vi.fn();
-  root.innerHTML = ['one', 'pinned', 'two'].map(id => `<article class="hw-toast" data-hw-toast id="${id}" ${id === 'pinned' ? 'data-hw-dismissible="false"' : ''} style="--_hw-swipe-edge: end"><p>${id}</p><button data-hw-dismiss>Close</button></article>`).join('');
+  root.innerHTML = ['one', 'pinned', 'two'].map(id => `<article class="hw-toast" data-hw-toast id="${id}" ${id === 'pinned' ? 'data-hw-dismissible="false"' : ''} style="--_hw-swipe-edge: end;"><p>${id}</p><button data-hw-dismiss>Close</button></article>`).join('');
   document.body.append(root); const before = root.outerHTML; root.addEventListener('hw:change', event => heard((event as CustomEvent).detail)); const controller = createToastRegion(root, { label: 'Notifications' });
   for (const notice of root.children) giveSize(notice, 200); const [one, pinned, two] = [...root.children] as HTMLElement[];
   one!.querySelector('button')!.focus(); swipe(pinned!.querySelector('p')!, 120, 0); swipe(one!.querySelector('p')!, 120, 0);
