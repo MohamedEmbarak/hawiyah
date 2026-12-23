@@ -16,7 +16,7 @@ export abstract class HwTriggerDirective {
 
 /** Marks the application's own button as the one that opens a dialog, wherever it stands: it gets `aria-haspopup="dialog"`, and
  * the focus comes back to it when the dialog closes. */
-@Directive({selector: 'button[hwDialogTrigger]', standalone: true, host: {'aria-haspopup': 'dialog', '(click)': 'press($event)'}})
+@Directive({selector: 'button[hwDialogTrigger]', exportAs: 'hwDialogTrigger', standalone: true, host: {'aria-haspopup': 'dialog', '(click)': 'press($event)'}})
 export class HwDialogTriggerDirective {
   /** The dialog, as a template reference: `#part` on hw-dialog, hw-drawer or hw-navigation-drawer, `#part="hwDialogRoot"` or
    * `#part="hwDrawerRoot"` on an authored dialog. */

@@ -6,7 +6,7 @@ import { HwIconComponent } from './icon';
 import { HwModalDirective } from './modal';
 import { HW_TEXT_OWNER, HwTexts } from './text';
 
-@Component({selector: 'hw-drawer', standalone: true, imports: [HwFeaturedIconComponent, HwIconComponent], providers: [{provide: HwModalDirective, useExisting: forwardRef(() => HwDrawerComponent)}], template: dialogTemplate('hwDrawerFooter', true)})
+@Component({selector: 'hw-drawer', exportAs: 'hwDrawer', standalone: true, imports: [HwFeaturedIconComponent, HwIconComponent], providers: [{provide: HwModalDirective, useExisting: forwardRef(() => HwDrawerComponent)}], template: dialogTemplate('hwDrawerFooter', true)})
 export class HwDrawerComponent extends HwDialogPanelDirective {
   /** Edge of the window at which the drawer stands. */
   @Input() override side: 'start' | 'end' | 'bottom' = 'end';

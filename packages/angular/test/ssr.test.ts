@@ -4,6 +4,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DOCUMENT, inject } from '@angular/core';
+import { expectServerLook } from '../../../tests/helpers/dialog-cases';
 import { controls, controlScenarios, createHost, declarations, hostDocument, scenarios, selectorsOf, text, valueControls, type Scenario } from './fixtures/scenarios';
 
 const cities = [{ value: 'riyadh', label: 'Riyadh' }, { value: 'jeddah', label: 'Jeddah' }];
@@ -115,6 +116,11 @@ describe('Angular server rendering', () => {
     for (const href of ['/', '/guides', '/guides/install', '/services']) expect(html).toContain(`href="${href}"`);
     expect(canonical(html).match(/aria-current="page" class="hw-navigation-drawer-row" href="\/guides\/install"/g)).toHaveLength(2);
     expect(canonical(html)).toMatch(/<header class="hw-portal-header"><div class="hw-portal-notice"><p hwportalnotice="">Notice<\/p><\/div><a class="hw-portal-brand"/); expect(canonical(html)).toContain('<div class="hw-portal-header-actions"></div></header>');
+  });
+
+  it('[DIALOG-SERVER-01] the page of the server has the look of a dialog', async () => {
+    const { html, errors } = await render({ name: 'look of a dialog', covers: [], template: `<hw-dialog title="Files" closeLabel="Close" open size="lg" placement="top" narrowLayout="sheet" /><dialog hwDrawerRoot aria-label="Filters" side="bottom" size="full" surface="muted"></dialog>` });
+    expect(errors).toEqual([]); expectServerLook(html);
   });
 
   it('generates unique ids in creation order', async () => {

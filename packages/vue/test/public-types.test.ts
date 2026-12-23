@@ -13,9 +13,9 @@ const control = ['element', 'focus'], overlay = ['close', 'show'];
 /** The members each component passes to expose(); a component that is not listed exposes none. */
 const exposed: Record<string, string[]> = {
   ...Object.fromEntries(['Button', 'Checkbox', 'DateFields', 'DatePicker', 'FileDropzone', 'FileUpload', 'IdentifierField', 'NumberField', 'PasswordField', 'PinInput', 'Radio', 'SearchField', 'Select', 'Slider', 'Switch', 'TagInput', 'TextField', 'Textarea'].map(name => [name, control])),
-  ...Object.fromEntries(['Calendar', 'ConfirmationPanel', 'CopyButton', 'ErrorSummary', 'IconButton', 'ResultsView'].map(name => [name, ['focus']])),
+  ...Object.fromEntries(['Calendar', 'Card', 'CheckboxGroup', 'Collapsible', 'ConfirmationPanel', 'CopyButton', 'DialogClose', 'ErrorSummary', 'Feedback', 'FilterGroup', 'IconButton', 'Link', 'MultiSelect', 'PageHeader', 'RadioGroup', 'RangeSlider', 'Rating', 'ResultsView', 'Tabs', 'ToggleGroup', 'TreeView'].map(name => [name, control])),
+  ...Object.fromEntries(['Combobox', 'Menu', 'Popover'].map(name => [name, [...overlay, ...control].sort()])),
   ...Object.fromEntries(['ConfirmDialog', 'Dialog', 'DialogRoot', 'Drawer', 'DrawerRoot', 'NavigationDrawer'].map(name => [name, ['close', 'element', 'show']])),
-  Combobox: ['close', 'element', 'focus', 'show'], Menu: overlay, Popover: overlay,
 };
 /** A value for each required prop, which is enough for every component to render. */
 const values = new Map<unknown, unknown>([[Array, []], [Function, String], [Number, 1], [Object, {}], [String, 'x']]), named: Record<string, string> = { locale: 'en-GB', format: 'iban' };
@@ -54,8 +54,8 @@ it('[SURFACE-12] the guide reads the props of every component from its declarati
   const entry = resolve('packages/vue/dist/index.d.ts'), program = ts.createProgram([entry], { strict: true, noEmit: true, skipLibCheck: true, types: [], target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler });
   const checker = program.getTypeChecker(), entrySymbol = checker.getSymbolAtLocation(program.getSourceFile(entry)!)!;
   const context = { ts, program, checker, modules: { vue: { exports: new Map(checker.getExportsOfModule(entrySymbol).map(item => [item.name, item])) } } };
-  // createHawiyah is the plugin of the application, not a component.
-  const { createHawiyah, ...components } = library; expect(createHawiyah).toBeTypeOf('function');
+  // createHawiyah is the plugin of the application and useConfirm a function for its setup: neither is a component.
+  const { createHawiyah, useConfirm, ...components } = library; for (const helper of [createHawiyah, useConfirm]) expect(helper).toBeTypeOf('function');
   const read = Object.fromEntries(Object.keys(components).map(name => { const { problems, members } = vueMembers(context, name) as { problems?: string[]; members: { name: string; kind: string }[] }; return [name, problems?.length ? problems : members.filter(member => member.kind === 'prop').map(member => member.name).sort()]; }));
   // The listener of a declared event is in the table as the event.
   const props = ({ props = {}, emits = {} }: { props?: object; emits?: object | string[] }) => { const listeners = (Array.isArray(emits) ? emits : Object.keys(emits)).map((event: string) => `on${event[0]!.toUpperCase()}${event.slice(1)}`); return Object.keys(props).filter(prop => !listeners.includes(prop)).sort(); };

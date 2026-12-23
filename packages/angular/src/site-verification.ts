@@ -5,7 +5,7 @@ import {headingTemplate} from './heading-template';
 import {HwIconComponent} from './icon';
 import {HwTexts} from './text';
 
-@Component({selector:'hw-site-verification',standalone:true,imports:[HwIconComponent],template:`
+@Component({selector:'hw-site-verification', exportAs: 'hwSiteVerification',standalone:true,imports:[HwIconComponent],template:`
   <aside class="hw-site-verification" [attr.aria-label]="texts.need('label', label)">
     <details [open]="open" (toggle)="toggled($event)">
       <summary><span class="hw-verification-mark"><ng-content select="[hwVerificationMark]" /></span><span>{{texts.need('label', label)}}</span><span class="hw-verification-toggle">{{texts.need('detailsLabel', detailsLabel)}}<hw-icon name="arrow-down-01" /></span></summary>

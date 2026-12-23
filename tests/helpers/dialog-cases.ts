@@ -74,6 +74,13 @@ export function markup(element: Element): string {
   return write(element);
 }
 
+/** What a page of the server says about a dialog in the middle and a drawer: the look, so that the first paint has it. An open
+ * dialog waits for the script, because the attribute `open` would show it without a modal. */
+export function expectServerLook(html: string): void {
+  const look = [...html.matchAll(/<dialog\b([^>]*)>/g)].map(([, attributes]) => [...attributes!.matchAll(/\s(open|data-[\w-]+)(?:="([^"]*)")?/g)].map(([, name, value]) => `${name}=${value}`).sort());
+  expect(look).toEqual([['data-narrow-layout=sheet', 'data-placement=top', 'data-size=lg'], ['data-side=bottom', 'data-size=full', 'data-surface=muted']]);
+}
+
 export function dialogCases(adapter: string, kinds: readonly DialogKind[], mount: MountDialog): void {
   const mounted: MountedDialog[] = [];
   const start = async (kind: DialogKind, options: DialogOptions = {}) => { const page = await mount(kind, options); mounted.push(page); return page; };
@@ -140,6 +147,8 @@ export function dialogCases(adapter: string, kinds: readonly DialogKind[], mount
     it('[DIALOG-TRIGGER-01] the button that opens it says that a dialog opens, and takes the focus back without having had it', async () => {
       const page = await start(kind); expect(at('opener').getAttribute('aria-haspopup')).toBe('dialog'); expect(at('opener').hasAttribute('aria-expanded')).toBe(false);
       await opened(page); await page.run(() => press(at('inside'))); expect(document.activeElement).toBe(at('opener'));
+      // An assistive technology presses the button while the focus stays in another control.
+      at('next').focus(); await opened(page); await page.run(() => press(at('inside'))); expect(document.activeElement).toBe(at('opener'));
     });
     if (adapter !== 'vanilla' && kind !== 'NavigationDrawer') it('[DIALOG-MARKUP-01] the packaged dialog and the parts have the same markup', async () => {
       await start(kind, { content: false });

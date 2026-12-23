@@ -1,4 +1,4 @@
-import { defineComponent, h, mergeProps, useId } from 'vue';
+import { computed, defineComponent, h, mergeProps, ref, useId } from 'vue';
 import type { PropType, VNode, VNodeChild } from 'vue';
 import { toneIcons } from '@hawiyah/core';
 import type { HeadingLevel, IconName } from '@hawiyah/core';
@@ -9,7 +9,7 @@ import { mountProp } from './content-mount.js';
 import { dialogLook, drawerLook, modalEmits, modalProps, useDialogPart, useModal, useReference } from './dialog-frame.js';
 import { FeaturedIcon } from './featured-icon.js';
 import { Icon } from './icon.js';
-import { hasContent, headingTag, needText, sharedText } from './shared.js';
+import { controlHandle, hasContent, headingTag, needText, sharedText } from './shared.js';
 
 /** A dialog that the application puts together: this is the native dialog with its behaviour, and the parts go inside. */
 export const DialogRoot = defineComponent({
@@ -89,12 +89,13 @@ export const DialogClose = defineComponent({
     label: String,
     variant: String as PropType<ButtonVariant>, size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' },
   },
-  setup(props, { attrs, slots }) {
-    const { requestClose } = useDialogPart('DialogClose');
+  setup(props, { attrs, slots, expose }) {
+    const { requestClose } = useDialogPart('DialogClose'), button = ref<{ element: HTMLButtonElement | undefined }>();
+    expose(controlHandle(computed(() => button.value?.element)));
     return () => {
       const content = slots.default?.(), filled = hasContent(content), named = filled || hasText(attrs['aria-label']) || hasText(attrs['aria-labelledby']);
       const name = named ? attrs['aria-label'] : sharedText('DialogClose', 'closeLabel', props.label) ?? needText('DialogClose', 'label', undefined, 'it has no content');
-      return closeButton(requestClose, mergeProps(attrs, { variant: props.variant ?? (filled ? 'secondary' : 'ghost'), size: props.size, 'aria-label': name }), filled ? content : undefined);
+      return closeButton(requestClose, mergeProps(attrs, { ref: button, variant: props.variant ?? (filled ? 'secondary' : 'ghost'), size: props.size, 'aria-label': name }), filled ? content : undefined);
     };
   },
 });

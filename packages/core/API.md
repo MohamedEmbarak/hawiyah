@@ -680,7 +680,11 @@ import from it. The comment of each function in `src/` is its reference.
   scopes it has opened when it throws), `isDisabled`, `restoreFocus`,
   `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
   `getErrorTarget`, `focusErrorSummary` and the focus helpers of SummaryList and FilterPanel
-  (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it).
+  (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it);
+  for `focus()` of a component `getGroupControl` (the control of a group),
+  `focusContent` (a title or a section, focusable only while it has the focus),
+  `replaceFocus` and `observeScriptFocus` (tells a script that moves the focus from the
+  reader, so that only the reader opens a list by reaching its input).
 - Open panels: `placePanel` (beside the trigger, inside the window), `openInTopLayer`,
   `observeOutsidePress`, `watchCloseRequest` (Escape and the Back gesture, the last panel
   first) and `createHoverTimer` (when a tooltip opens and closes, with the long press).

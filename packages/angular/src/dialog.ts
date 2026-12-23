@@ -41,7 +41,7 @@ export abstract class HwDialogPanelDirective extends HwDialogBaseDirective {
   protected abstract readonly texts: HwTexts;
 }
 
-@Component({ selector: 'hw-dialog', standalone: true, imports: [HwFeaturedIconComponent, HwIconComponent], providers: [{provide: HwModalDirective, useExisting: forwardRef(() => HwDialogComponent)}], template: dialogTemplate('hwDialogFooter') })
+@Component({ selector: 'hw-dialog', exportAs: 'hwDialog', standalone: true, imports: [HwFeaturedIconComponent, HwIconComponent], providers: [{provide: HwModalDirective, useExisting: forwardRef(() => HwDialogComponent)}], template: dialogTemplate('hwDialogFooter') })
 export class HwDialogComponent extends HwDialogPanelDirective {
   /** `notification` is the look of a short message. */
   @Input() variant?: 'default' | 'notification';
