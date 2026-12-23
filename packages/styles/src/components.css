@@ -37,6 +37,7 @@
 @import './components/card.css';
 @import './components/skip-link.css';
 @import './components/cookie-consent.css';
+@import './components/cookie-preferences.css';
 @import './components/popover.css';
 @import './components/app-shell.css';
 @import './components/page-header.css';

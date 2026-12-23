@@ -124,7 +124,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/cookie-consent.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/cookie-consent.spec.ts tests/host/cookie-preferences.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: chromium }
       - name: Report
         if: always()

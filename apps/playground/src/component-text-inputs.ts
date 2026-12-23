@@ -59,6 +59,11 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
     input('rejectLabel', text, always),
     input('preferencesLabel', text, when('a preferences handler is bound', 'يُربط معالج للتفضيلات')),
     input('policyLabel', text, when('policyHref is set', 'يُضبط policyHref')),
+    input('successMessage', text, ['Optional; replaces the question after the choice', 'اختياري؛ يحل محل السؤال بعد الاختيار']),
+    input('hideLabel', text, when('successMessage is given; vanilla authors the button', 'تُمرَّر successMessage؛ وفي Vanilla يكتب التطبيق الزر')),
+    input('undoLabel', text, when('an undo handler is bound; vanilla authors the button', 'يُربط معالج للتراجع؛ وفي Vanilla يكتب التطبيق الزر')),
+    input('loadingMessage', text, when("status is 'loading'", "تكون status هي 'loading'")),
+    input('errorMessage', text, when("status is 'error'", "تكون status هي 'error'")),
   ],
   table: [input('emptyMessage', text, when('columns are given and the component renders the rows', 'تُمرَّر columns ويعرض المكوّن الصفوف بنفسه'))],
   'data-table': [

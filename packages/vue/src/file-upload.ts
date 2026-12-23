@@ -1,5 +1,5 @@
 import { defineComponent, h, mergeProps, ref } from 'vue';
-import { decorationProps, useFailedSubmission, useField, useFormReset } from './shared.js';
+import { controlHandle, decorationProps, useFailedSubmission, useField, useFormReset } from './shared.js';
 import { decorate } from './field.js';
 
 export const FileUpload = defineComponent({
@@ -12,7 +12,7 @@ export const FileUpload = defineComponent({
     // Files held after the last change: a reset notifies [] only when there were some.
     let held = 0;
     useFormReset(element, () => { if (held) emit('update:files', []); held = 0; });
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     return () => decorate(props, field.id.value, [h('input', mergeProps(attrs, field.controlAttrs.value, { ref: element, class: 'hw-input', type: 'file', onChange: (event: Event) => {
       const files = Array.from((event.target as HTMLInputElement).files ?? []); held = files.length; emit('update:files', files);
     } })), slots.default?.()], 'hw-upload');

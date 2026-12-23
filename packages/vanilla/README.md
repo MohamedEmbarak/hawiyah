@@ -103,6 +103,15 @@ document.querySelector('#request')?.addEventListener('hw:change', event => {
 `HwChangeEvent<TabsChangeDetail>` is the event with that detail, for a function that
 takes it.
 
+A controller whose root is not the control has `focus(options?: FocusOptions)`. It moves
+the focus to the control: the input of a field, the checked or first enabled choice of a
+group, the day of `createCalendar` or the row of `createTreeView` in the tab order (or
+the row with a value, `focus(value)`), the selected tab, the trigger of a popover or a
+menu, the first answer of `createFeedback`, the title of `createResultsView`, the
+summary of `createErrorSummary`. A disabled control does not take it, and a list does not
+open: the combobox and the search field open when the reader reaches the input with Tab
+or a click, or with `show()` of the combobox.
+
 ## Scope
 
 The [expansion markup contract](./EXPANSION-API.md) covers password visibility,
@@ -161,6 +170,7 @@ is a function that returns the whole string, or a string with the same
 | `createCheckboxGroup` | `requiredMessage` when the group is required; `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createCombobox` | `getResultsMessage(count)`; `requiredMessage` when the input is required |
 | `createContentNavigation` | `label` |
+| `createCookieConsent`, `createCookiePreferences` | `loadingMessage` while the status is `loading`; the text of the authored `.hw-cookie-consent-message` or `successMessage` after the choice; the text of the authored `.hw-error` or `errorMessage` while the status is `error`. The other texts are authored |
 | `createCopyButton` | `label` (when the button has no `aria-label`, `aria-labelledby` or text), `copiedMessage`, `failedMessage` |
 | `createErrorSummary` | `title` (when no `.hw-error-summary-title` is authored); the `message` of each item |
 | `createFeedback` | `successMessage` (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons="yes"]` and `[data-hw-feedback-reasons="no"]` groups of checkboxes inside `[data-hw-feedback-comment]`: the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
@@ -331,6 +341,10 @@ opens therefore returns focus to the trigger when it closes; an action that
 moves focus elsewhere keeps it there. An Escape that a control inside a popover
 or menu panel, or the application, has cancelled (`preventDefault`) leaves the
 panel open.
+
+The controllers of both have `open`, `show()`, `close(restore?)` and `destroy()`.
+`close()` returns focus that is inside the panel to the trigger; `close(true)`
+focuses the trigger in any case and `close(false)` never.
 
 `createPopover` and `createMenu` keep an open panel inside the viewport: it is
 shifted on opening and on resize, in both directions of text. `data-align="end"`
@@ -665,7 +679,7 @@ selection, required validation, form reset and focus return remain connected.
 Scope limits: no asynchronous or virtualized selection, multilevel menus,
 tree drag-and-drop, remote file uploads, data-grid editing, autoplay carousel,
 tracking implementation, or legacy dialog polyfill. Dropzone selects native local
-files; CookieConsent only reports a choice, which the application stores.
+files; CookieConsent and CookiePreferences only report a choice, which the application stores.
 Pagination preserves native href navigation. Live assistive-technology testing
 is still needed before production claims.
 

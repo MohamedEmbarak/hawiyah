@@ -1,7 +1,8 @@
 # Expansion markup contract
 
 All roots below use `data-hw` and the matching `.hw-*` class. `enhance(root)`
-discovers them; direct `create{Name}` controllers return idempotent `destroy()`.
+discovers them; direct `create{Name}` controllers return idempotent `destroy()`, and
+`focus(options?)` where the root is not the control.
 Every option `on<Name>` has a bubbling `hw:change` event whose `detail` key is
 `<name>` (a state without "Change": `onValueChange` is `detail.value`, `onAction`
 is `detail.action`); its type is `{Name}ChangeDetail`. Supply visible
@@ -431,8 +432,9 @@ toggle has an authored `aria-label`, which stays when neither is given. Its
 `.hw-icon` shows `add-01` collapsed and `minus-sign` expanded. Pressing it expands
 or collapses without selecting, also in a read-only tree, and focuses the item.
 The `expanded` option (`readonly string[]`) sets the initial expansion; the
-controller exposes `expanded`, `onExpandedChange(expanded)` reports changes and
-`hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and
+controller exposes `expanded` and `focus()`, which goes to the row in the tab
+order, or with a value to the shown row that has it. `onExpandedChange(expanded)`
+reports changes and `hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and
 `{ value }`. Arrows follow RTL expansion direction and visible
 nodes; Enter/Space selects. Type-ahead follows the Menu rules over the visible
 nodes. Carousel protects inactive slides with hidden/inert
@@ -508,6 +510,48 @@ report nothing and `loadingMessage` (`data-hw-loading-message`) is said to scree
 readers; with `error` the authored `<p class="hw-error" hidden>` above the buttons
 shows its text, or `errorMessage`. The option `status` is the status at the start:
 with it, for example `idle`, the controller never shows the message by itself.
+
+CookiePreferences is a section with a switch for each kind of cookies and up to three
+buttons. `data-hw-category` on a switch holds the id of the kind; a kind that is always on
+has the native attributes `checked` and `readonly`, and a word beside it that says so:
+
+```html
+<section class="hw-cookie-preferences" data-hw="cookie-preferences" aria-labelledby="settings-title">
+  <h2 id="settings-title">Cookie settings</h2>
+  <p>Choose which cookies this service may use.</p>
+  <ul class="hw-cookie-preferences-list" role="list">
+    <li>
+      <div class="hw-field">
+        <label class="hw-choice" for="cookies-0"><input class="hw-switch" type="checkbox" role="switch" id="cookies-0" data-hw-category="necessary" checked readonly aria-disabled="true" aria-describedby="cookies-0-required cookies-0-hint">Necessary</label>
+        <p class="hw-hint" id="cookies-0-hint">They keep you signed in.</p>
+      </div>
+      <span class="hw-cookie-preferences-required" id="cookies-0-required">Always on</span>
+    </li>
+    <li>
+      <div class="hw-field">
+        <label class="hw-choice" for="cookies-1"><input class="hw-switch" type="checkbox" role="switch" id="cookies-1" data-hw-category="statistics" aria-describedby="cookies-1-hint">Statistics</label>
+        <p class="hw-hint" id="cookies-1-hint">They count visits.</p>
+      </div>
+    </li>
+  </ul>
+  <div class="hw-button-group">
+    <button type="button" class="hw-button" data-variant="primary" data-size="md" data-hw-save="confirm">Save my choice</button>
+    <button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-save="reject">Reject all</button>
+    <button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-save="accept">Accept all</button>
+  </div>
+</section>
+```
+
+A switch reports `onSelectedChange(ids)` and `hw:change` `{ selected }`. `confirm` saves the
+present choice, `reject` leaves only the kinds on that are always on, `accept` switches
+every one on; the switches follow, then `onSave(ids)` and `hw:change` `{ save }` report the
+ids that are on, in the order of the list and always with the required ones. `options.selected`
+is the choice at the start; without it the attribute `checked` says what is on. The controller
+has `selected`, `setSelected(ids)`, `save('confirm' | 'reject' | 'accept')` and the members of
+CookieConsent. The settings stay after a choice; with a `.hw-cookie-consent-message` and its
+two buttons they behave as described above, and undo gives the switches back their state from
+before the button. While the status is `loading` the switches are read-only too. Below a kind a
+`details.hw-collapsible` may list its cookies.
 
 DataTable header buttons can include `<span class="hw-table-sort-icon" aria-hidden="true"></span>`
 for a visible unsorted/ascending/descending indicator. CSS follows the native

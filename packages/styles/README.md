@@ -100,6 +100,7 @@ compiler, or CSS-in-JS runtime.
 | Sliders | `hw-slider`, `hw-range-slider`; optional value text in `output.hw-slider-value` and `output.hw-range-slider-value` |
 | Tree view | `hw-tree-view`, `hw-tree-item`, `hw-tree-toggle` (a `button`, 1.75rem target). The tree is one flat list in every adapter: each `li[role=treeitem]` holds its toggle and its label only, carries `aria-level` and `--hw-tree-depth` (the level minus one) and is indented by `--hw-tree-indent` per level; a tree item never contains its child items, and there is no `[role=group]` rule |
 | File dropzone | `hw-file-dropzone`; `data-state="dragging|error"`; `data-hw-readonly="true"` on the root of a read-only zone, whose file input stays enabled with `aria-disabled="true"` |
+| Cookies | `hw-cookie-consent` (`data-variant="banner"` fixes it at the bottom of the window); `hw-cookie-preferences`, `hw-cookie-preferences-list` on its `ul`, `hw-cookie-preferences-required` on the word beside a switch that is always on; `hw-cookie-consent-message` in both, the text after the choice |
 | Notifications | `hw-notification-list`; items carry `data-state="read|unread"` |
 | Alert dismiss | `hw-alert-dismiss` on the optional dismiss button, a direct child of `hw-alert` |
 | Portal header actions | `hw-portal-header-actions` in every adapter; shrinks and wraps its controls. The earlier `hw-portal-actions` is still styled for one release |
@@ -298,17 +299,26 @@ commit recorded with its SHA-256 in `assets/icons/provenance.json`:
 | Display preferences | `sun-03`, `moon-02`, `translate`, `left-to-right-list-bullet`, `right-to-left-list-bullet` |
 | Brand | `github` |
 
+`saudi-riyal` is the sign of the currency. It comes with `riyal.css`, not from Hugeicons, and
+is used in the same way.
+
 An icon mirrors in right-to-left only with `data-directional="true"`. The components
 write it for `arrow-left-01`, `arrow-right-01`, `arrow-left-02`, `arrow-right-02` and
 `arrow-up-right-01` (their `directionalOptIn` in the provenance file). The two
 text-direction icons, `play` and the brand mark keep their physical orientation.
 
+A name without artwork draws nothing; in development React, Vue and Angular say so in the console.
+
 An icon of the application is a CSS rule that sets `--hw-icon-image`. Any single-colour
 SVG or PNG with a transparent ground serves; the mask draws it in the colour of the text:
 
 ```css
-.hw-icon[data-icon='stamp'] { --hw-icon-image: url('./stamp.svg'); }
+.hw-icon[data-icon='stamp'] { --hw-icon-image: url('/icons/stamp.svg'); }
 ```
+
+Write the address from the root of the site, as here. The browser looks for a relative one
+beside the stylesheet of Hawiyah, where the mask stands; it is right only when a bundler
+rewrites it.
 
 An own arrow that means forward or back takes `data-directional="true"` too.
 

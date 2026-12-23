@@ -31,6 +31,7 @@ const printed: { name: string; level: number; titles: string[]; nested?: string[
   { name: 'PortalFooter', level: 2, titles: ['About'], tag: `hw-portal-footer externalLabel="new window" [groups]="[{title: 'About', links: [{label: 'Us', href: '/us'}]}]"` },
   { name: 'SiteVerification', level: 2, titles: ['Domain example.test', 'Connection'], tag: `hw-site-verification ${checks}` },
   { name: 'CookieConsent', level: 2, titles: ['Cookies'], tag: 'hw-cookie-consent title="Cookies" description="We use cookies" acceptLabel="Accept" rejectLabel="Reject"' },
+  { name: 'CookiePreferences', level: 2, titles: ['Cookie settings'], tag: 'hw-cookie-preferences title="Cookie settings" [categories]="[]" confirmLabel="Save" rejectLabel="Reject"' },
   { name: 'NotificationList', level: 2, titles: ['Notifications'], nested: ['Ready'], tag: `hw-notification-list label="Notifications" emptyMessage="None" unreadLabel="Unread" [items]="[{id: 'a', title: 'Ready'}]"` },
   { name: 'Dialog', level: 2, titles: ['Edit'], tag: 'hw-dialog title="Edit" closeLabel="Close"' },
   { name: 'Drawer', level: 2, titles: ['Filter'], tag: 'hw-drawer title="Filter" closeLabel="Close"' },
@@ -149,7 +150,7 @@ describe('first focus of hw-dialog and hw-drawer', () => {
     it(`[OUTPUT-02] ${tag}: (closed) carries the return value given to close(), once, after (openChange)`, () => {
       const { root, state, fixture, update } = page(`<${tag} #overlay ${texts} [open]="true" (openChange)="events.push($event)" (closed)="events.push($event)"><button type="button" id="save" (click)="overlay.close('saved')">Save</button><button type="button" id="again" (click)="overlay.show()">Open again</button></${tag}>`, { events: [] as unknown[] });
       state.events.length = 0; root.querySelector<HTMLElement>('#save')!.click(); fixture.detectChanges(); expect(state.events).toEqual([false, 'saved']);
-      root.querySelector<HTMLElement>('#again')!.click(); update({}); state.events.length = 0; root.querySelector('dialog')!.returnValue = ''; root.querySelector<HTMLElement>('dialog header button')!.click(); fixture.detectChanges(); expect(state.events).toEqual([false, '']);
+      root.querySelector<HTMLElement>('#again')!.click(); update({}); state.events.length = 0; root.querySelector<HTMLElement>('dialog header button')!.click(); fixture.detectChanges(); expect(state.events).toEqual([false, '']);
     });
   }
 });

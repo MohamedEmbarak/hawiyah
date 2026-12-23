@@ -474,6 +474,12 @@ describe('Angular server rendering', () => {
     const [answered, failed] = hostsOf((await render(named('consent after the choice'))).html, 'hw-cookie-consent');
     expect(answered!.attributes).not.toMatch(/ hidden=""/); expect(answered!.content).toMatch(/^<h2 hidden="" id="[^"]+">Cookies<\/h2><p class="hw-cookie-consent-message" tabindex="-1">You rejected the optional cookies\.<\/p><div class="hw-button-group"><button class="hw-button" data-size="md" data-variant="secondary" type="button">Undo<\/button><button class="hw-button" data-size="md" data-variant="secondary" type="button">Hide<\/button><\/div>$/);
     expect(failed!.content).toContain('<p class="hw-error" role="alert">Your choice was not saved.</p><div class="hw-button-group">');
+    // The settings are complete without a script: what is on, the word beside a required kind and the closed details.
+    const [settings, closed] = hostsOf((await render(named('cookie settings'))).html, 'hw-cookie-preferences');
+    expect(settings!.attributes).toContain(' role="region"'); expect(settings!.attributes).not.toMatch(/\stitle=/); expect(settings!.content).toMatch(/^<h2 id="[^"]+">Cookie settings<\/h2><p>Choose which cookies this service may use\.<\/p><a class="hw-link" href="\/cookies">Cookie policy<\/a><p>More<\/p><ul class="hw-cookie-preferences-list" role="list">/);
+    expect([...settings!.content.matchAll(/<input [^>]*role="switch"[^>]*>/g)].map(([input]) => [/ checked=""/.test(input), / aria-disabled="true"/.test(input)])).toEqual([[true, true], [true, false]]);
+    expect(settings!.content).toMatch(/<span class="hw-cookie-preferences-required" id="[^"]+-0-required">Always on<\/span>/); expect([...settings!.content.matchAll(/<summary [^>]*>([^<]+)<\/summary>/g)].map(([, words]) => words)).toEqual(['About Necessary', 'About Statistics']);
+    expect(closed!.attributes).toMatch(/ hidden=""/); expect(closed!.attributes).toContain(' aria-labelledby="settings-name"'); expect(closed!.content).not.toContain('<h2');
     const [list, archive] = hostsOf(lists.html, 'hw-notification-list');
     const title = /^<section aria-labelledby="([^"]+)" class="hw-notification-list" tabindex="-1"><h2 id="\1">Notifications<\/h2><ul>/.exec(list!.content);
     expect(title).not.toBeNull();

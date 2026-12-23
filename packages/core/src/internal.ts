@@ -8,7 +8,8 @@ export { createConsentFocus, getConsentView, getCookieSelection } from './consen
 export type { ConsentFocus, ConsentView } from './consent.js';
 export { openWithFocus } from './dialog.js';
 export { isDisabled, restoreFocus, restoreFocusAfterClose } from './focus.js';
-export { focusText } from './focus.js';
+export { focusContent, getGroupControl, observeScriptFocus, replaceFocus } from './control-focus.js';
+export type { ScriptFocus } from './control-focus.js';
 export { hasText, requireText, formatTextTemplate, warnInDevelopment } from './text.js';
 export { groupClasses } from './group-classes.js';
 export { findText, needText, fillText, inheritSettings } from './shared-texts.js';

@@ -65,7 +65,7 @@ export function useConsentFlow(component: string, props: ConsentFlowProps, emit:
   const hide = () => { focus?.pressed(); held.value = 'idle'; model.set(false); };
   const own = (name: 'hideLabel' | 'undoLabel', when: string) => requireText(component, name, props[name], when) ? props[name] : undefined;
   return {
-    region, hidden: () => view.value === 'closed',
+    region, saving: () => saving.value, hidden: () => view.value === 'closed',
     /** Whether the message stands in the place of the question. The title stays then, hidden, because it names the region. */
     answered: () => answered.value,
     answer() {

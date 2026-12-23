@@ -119,6 +119,11 @@ it('[CONSENT-14] a region that opens again asks again', async () => {
   await press('Cookie settings'); expect(region().hidden).toBe(false); expect(shown()).toEqual(question);
 });
 
+it('[CONSENT-14] an application that keeps the region open shows the question again when the message is hidden', async () => {
+  const change = vi.fn(); await render(<CookieConsent {...texts} {...answer} open onOpenChange={change} />); await press('Accept all'); await press('Hide');
+  expect(change.mock.calls).toEqual([[false]]); expect(region().hidden).toBe(false); expect(shown()).toEqual(question); expect(document.activeElement).toBe(container.querySelector('h2'));
+});
+
 it('[CONSENT-15] the server renders the question, the message and a region that stays closed as the browser does', async () => {
   const page = <><CookieConsent {...texts} {...answer} /><CookieConsent {...texts} {...answer} onUndo={() => undefined} status="success" /><CookieConsent {...texts} {...answer} defaultOpen={false} /></>;
   const html = renderToString(page); await act(async () => root.unmount());

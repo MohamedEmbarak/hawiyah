@@ -320,6 +320,11 @@ it('[RESET-09] reset with the dialog open and a malformed draft closes the dialo
   expect(document.activeElement).toBe(day(host, '2026-10-28'));
 });
 
+it('[CALENDAR-15] name and form belong to the hidden input of a calendar, not to its root', () => {
+  const host = mount(() => h('form', { id: 'request' }, [h(Calendar, { ...calendarText, name: 'date', form: 'request', modelValue: '2026-10-30' })])), root = host.querySelector('.hw-calendar')!, hidden = root.querySelector('input[type=hidden]')!;
+  expect([root, hidden].map(node => [node.getAttribute('name'), node.getAttribute('form')])).toEqual([[null, null], ['date', 'request']]);
+});
+
 it('[DATE-PICKER-09][dates-5] the calendar nested in the picker does not notify or change the picker on reset', async () => {
   const changes = vi.fn();
   const host = mount(() => h('form', picker({ locale: 'en-US', 'onUpdate:modelValue': changes })));

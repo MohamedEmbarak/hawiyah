@@ -389,6 +389,8 @@ place, such as a sticky header, is measured and left free, and the page's own
   action of CookieConsent.
 - `ConsentStatus` is `'idle' | 'loading' | 'success' | 'error'`: how far an application has come
   that saves this choice on a server.
+- `CookieCategory` is `{id, label, description?, required?}`: a kind of cookie in CookiePreferences.
+  `required` marks one that is always on.
 - `ContentMount` is `'all' | 'visited' | 'active'`: when the content of a panel is
   rendered. `all`: from the start. `visited`: when it is shown for the first time,
   after which it stays. `active`: only while it is shown, so its local state is lost.
@@ -626,7 +628,11 @@ import from it. The comment of each function in `src/` is its reference.
   scopes it has opened when it throws), `isDisabled`, `restoreFocus`,
   `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
   `getErrorTarget`, `focusErrorSummary` and the focus helpers of SummaryList and FilterPanel
-  (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it).
+  (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it);
+  for `focus()` of a component `getGroupControl` (the control of a group),
+  `focusContent` (a title or a section, focusable only while it has the focus),
+  `replaceFocus` and `observeScriptFocus` (tells a script that moves the focus from the
+  reader, so that only the reader opens a list by reaching its input).
 - Open panels: `placePanel` (beside the trigger, inside the window), `openInTopLayer`,
   `observeOutsidePress`, `watchCloseRequest` (Escape and the Back gesture, the last panel
   first) and `createHoverTimer` (when a tooltip opens and closes, with the long press).

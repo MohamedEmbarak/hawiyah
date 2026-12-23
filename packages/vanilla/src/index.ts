@@ -63,6 +63,9 @@ import { createDatePicker } from './date-picker.js';
 import { createToggleGroup } from './toggle-group.js';
 import { createFeedback } from './feedback.js';
 import { createCookieConsent } from './cookie-consent.js';
+import { createCookiePreferences } from './cookie-preferences.js';
+export { createCookiePreferences };
+export type { CookiePreferencesOptions, CookiePreferencesController } from './cookie-preferences.js';
 import { createTreeView } from './tree-view.js';
 import { createCarousel } from './carousel.js';
 import { createDataTable } from './data-table.js';
@@ -131,6 +134,7 @@ const factories = {
   combobox: createCombobox,
   'content-navigation': createContentNavigation,
   'cookie-consent': createCookieConsent,
+  'cookie-preferences': createCookiePreferences,
   'copy-button': createCopyButton,
   'data-table': createDataTable,
   'date-fields': createDateFields,
@@ -170,12 +174,12 @@ const factories = {
   tooltip: createTooltip,
   'tree-view': createTreeView,
 } satisfies Record<string, (element: never, options?: never) => Controller>;
-/** The hooks whose controller shows a failed submission itself: enhance() leaves the native controls inside it alone. */
+/** The hooks whose controller shows a failed submission itself: enhance() leaves the native controls inside it alone. In a group
+ * of choices these are the choices; a text field among them shows its own. */
 const ownValidity = ['checkbox-group', 'combobox', 'date-fields', 'date-picker', 'file-dropzone', 'identifier-field', 'multi-select', 'pin-input', 'radio-group', 'range-slider', 'rating', 'tag-input', 'toggle-group'] satisfies (keyof typeof factories)[];
 
 /** The controller of each hook: `HwControllerMap['tabs']` is `TabsController`. */
 export type HwControllerMap = { [Name in keyof typeof factories]: ReturnType<(typeof factories)[Name]> };
-
 /** Enhance existing semantic HTML; call the returned function before removing it. The options also give the common texts, the
  * language and the calendar once for every controller in the root. */
 export function enhance(root?: ParentNode, options?: EnhanceOptions): () => void {

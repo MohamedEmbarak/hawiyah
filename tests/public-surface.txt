@@ -95,6 +95,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     createCombobox
     createContentNavigation
     createCookieConsent
+    createCookiePreferences
     createCopyButton
     createDataTable
     createDateFields
@@ -165,6 +166,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Container
     ContentNavigation
     CookieConsent
+    CookiePreferences
     CopyButton
     DataTable
     DateFields
@@ -271,6 +273,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Container
     ContentNavigation
     CookieConsent
+    CookiePreferences
     CopyButton
     DataTable
     DateFields
@@ -380,6 +383,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwContainerComponent
     HwContentNavigationComponent
     HwCookieConsentComponent
+    HwCookiePreferencesComponent
     HwCopyButtonComponent
     HwDataTableComponent
     HwDateFieldsComponent

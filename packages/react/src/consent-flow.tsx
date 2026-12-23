@@ -89,7 +89,7 @@ export function useConsentFlow(component: string, { open: openProp, defaultOpen 
   };
   const error = status === 'error' ? text(component, 'errorMessage', errorMessage, 'status is "error"') : undefined;
   return {
-    region: assign, open, hidden: view === 'closed',
+    region: assign, saving, hidden: view === 'closed',
     /** Whether the message stands in the place of the question. The title stays then, hidden, because it names the region. */
     answered, answer: answered ? parts() : undefined,
     error: error && <p className="hw-error" role="alert">{error}</p>,

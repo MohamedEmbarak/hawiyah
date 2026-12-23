@@ -67,4 +67,9 @@
 }
 .hw-page-header-main { display: flex; flex-wrap: wrap; align-items: var(--hw-layout-align); justify-content: var(--hw-layout-justify); gap: var(--hw-layout-current-gap); flex: 1 1 100%; min-inline-size: 0; }
 .hw-page-header-main > :first-child { flex: 1 1 16rem; min-inline-size: 0; }
+/* The title takes the focus only from focus() of the component; a heading in projected content is not meant. */
+.hw-page-header-main > div > :first-child:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; }
 .hw-page-header > :is(.hw-breadcrumb, nav) { flex-basis: 100%; }
+@media (forced-colors: active) {
+  .hw-page-header-main > div > :first-child:focus-visible { outline-color: Highlight; }
+}

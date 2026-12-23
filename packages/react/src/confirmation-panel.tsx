@@ -5,8 +5,7 @@ import { confirmationIcons, hasText } from '@hawiyah/core/internal';
 import type { ConfirmationTone } from '@hawiyah/core';
 import { CopyButton } from './copy-button.js';
 import { Icon } from './icon.js';
-import { cx, text } from './shared.js';
-import { headingTag } from './shared.js';
+import { cx, headingTag, text } from './shared.js';
 
 export type { ConfirmationTone } from '@hawiyah/core';
 interface ConfirmationPanelBaseProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> {

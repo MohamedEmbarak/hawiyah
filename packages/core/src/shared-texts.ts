@@ -230,6 +230,7 @@ const textValues: Readonly<Record<string, (...args: never[]) => TextValues>> = {
   getActiveMessage: (count: number) => ({ count }),
   getCollapseLabel: (node: { id: string; label: unknown }) => ({ label: node.label, id: node.id }),
   getDayLabel: (value: string) => ({ value }),
+  getDetailsLabel: (category: { label: unknown }) => ({ label: category.label }),
   getDismissLabel: (item: { title?: unknown; message?: unknown }) => ({ title: hasText(item.title) ? item.title : item.message }),
   getExpandLabel: (node: { id: string; label: unknown }) => ({ label: node.label, id: node.id }),
   getGapLabel: (start: number, end: number) => ({ start, end }),
