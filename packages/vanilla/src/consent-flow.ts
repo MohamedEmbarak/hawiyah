@@ -2,7 +2,7 @@ import { announce } from '@hawiyah/core';
 import type { ConsentStatus, FocusTarget } from '@hawiyah/core';
 import { createConsentFocus, getConsentView, hasText, isDisabled, prepareAnnouncer } from '@hawiyah/core/internal';
 import type { CleanupScope } from '@hawiyah/core/internal';
-import { eventElement, ownText, remember, requireText, text } from './dom.js';
+import { emit, eventElement, ownText, remember, requireText, text } from './dom.js';
 import { bindSettings } from './provider.js';
 export type { ConsentStatus } from '@hawiyah/core';
 
@@ -36,10 +36,9 @@ export interface ConsentFlowController {
 
 /** The parts that the markup may hold besides the question: the message after the choice, and the group with the buttons that
  * take it back and hide it. Everything else in the region is the question. The controller shows one of the two. */
-export function createConsentFlow(scope: CleanupScope, root: HTMLElement, component: string, options: ConsentFlowOptions, { choices, report, stays = false, restore }: {
+export function createConsentFlow(scope: CleanupScope, root: HTMLElement, component: string, options: ConsentFlowOptions, { choices, stays = false, restore }: {
   /** The buttons of the question that report a choice. */
   choices: readonly HTMLElement[];
-  report: (detail: { open: boolean } | { undo: true }) => void;
   stays?: boolean;
   /** Runs before the undo is reported. */
   restore?: () => void;
@@ -88,7 +87,7 @@ export function createConsentFlow(scope: CleanupScope, root: HTMLElement, compon
     if (scope.destroyed || open === next) return;
     // A region that opens again asks again.
     if (next) status = 'idle';
-    open = next; render(); report({ open }); options.onOpenChange?.(open);
+    open = next; render(); emit<'CookieConsent'>(root, { open }); options.onOpenChange?.(open);
   };
   const setStatus = (next: ConsentStatus, words?: string) => {
     if (scope.destroyed) return;
@@ -109,7 +108,7 @@ export function createConsentFlow(scope: CleanupScope, root: HTMLElement, compon
     if (!button || !after.some(part => part.contains(button)) || isDisabled(button)) return;
     event.preventDefault(); focus.pressed();
     if (button.hasAttribute('data-hw-consent-hide')) { setOpen(false); return; }
-    pressed = undefined; status = 'idle'; restore?.(); render(); report({ undo: true }); options.onUndo?.();
+    pressed = undefined; status = 'idle'; restore?.(); render(); emit<'CookieConsent'>(root, { undo: true }); options.onUndo?.();
   });
   bindSettings(scope, root, component, () => render());
   if (options.status !== undefined || hasText(ownText(root, 'loadingMessage', options.loadingMessage))) prepareAnnouncer();

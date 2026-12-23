@@ -158,7 +158,7 @@ describe('CookieConsent after the choice', () => {
   it('[CONSENT-12] a missing text renders nothing and is reported once; hideLabel is never the common text for a password', () => {
     const warnings = missingTextWarnings(), names = () => warnings.splice(0).map(warning => /requires "(\w+)"/.exec(warning)![1]);
     TestBed.configureTestingModule({ providers: [provideHawiyah({ texts: { hideLabel: 'Hide password' } })] });
-    open(`<hw-cookie-consent ${labels} successMessage="Saved" (undone)="seen = true" />`, { seen: false }).press('Accept all'); expect(shown()).toEqual(['Saved', []]); expect(names()).toEqual(['undoLabel', 'hideLabel']);
+    open(`<hw-cookie-consent ${labels} successMessage="Saved" (undone)="seen = true" />`, { seen: false }).press('Accept all'); expect(shown()).toEqual(['Saved', []]); expect(names().sort()).toEqual(['hideLabel', 'undoLabel']);
     document.body.replaceChildren(); open(`<hw-cookie-consent ${labels} hideLabel="Hide" />`).press('Accept all'); expect(shown()).toEqual([['Hide']]); expect(names()).toEqual(['successMessage']);
     document.body.replaceChildren(); const { update } = open(`<hw-cookie-consent ${labels} [status]="status" />`, { status: 'loading' }); update({ status: 'error' }); expect(region().querySelector('.hw-error')).toBeNull(); expect(names()).toEqual(['loadingMessage', 'errorMessage']);
   });

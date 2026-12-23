@@ -77,7 +77,8 @@ export function useConsentFlow(component: string, { open: openProp, defaultOpen 
     if (given === undefined) hold('idle');
     onUndo?.();
   };
-  const hide = () => { focus.current?.pressed(); setOpen(false); };
+  // An application that keeps the region open, as settings on a page may be, shows the question again.
+  const hide = () => { focus.current?.pressed(); hold('idle'); setOpen(false); };
   const own = (name: string, value: string | undefined, when: string) => requireText(component, name, value, when) ? value : undefined;
   const parts = () => {
     const message = text(component, 'successMessage', successMessage, 'hideLabel is given'), undoText = onUndo && own('undoLabel', undoLabel, 'onUndo is given'), hideText = own('hideLabel', hideLabel, 'successMessage is given');

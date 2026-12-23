@@ -17,7 +17,7 @@ export function createCookieConsent(root: HTMLElement, options: CookieConsentOpt
   const scope = createCleanup();
   const buttons = ownItems<HTMLElement>(root, '[data-hw-consent]'); buttons.forEach(button => buttonType(scope, button));
   ownItems<HTMLElement>(root, '[data-hw-consent-hide], [data-hw-consent-undo]').forEach(button => buttonType(scope, button));
-  const flow = createConsentFlow(scope, root, 'CookieConsent', options, { choices: buttons, report: detail => emit<'CookieConsent'>(root, detail) });
+  const flow = createConsentFlow(scope, root, 'CookieConsent', options, { choices: buttons });
   const choose = (choice: ConsentChoice, button = buttons.find(item => item.dataset.hwConsent === choice)) => {
     if (scope.destroyed || blocked(root) || (choice !== 'accepted' && choice !== 'rejected')) return;
     flow.choose(button, () => { emit<'CookieConsent'>(root, { consent: choice }); options.onConsent?.(choice); });

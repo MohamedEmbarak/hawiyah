@@ -90,6 +90,6 @@ export abstract class HwConsentFlow implements DoCheck, AfterViewChecked, OnDest
   /** Runs before (undone) is reported. */
   protected restore(): void {}
   protected undo(): void { this.focus?.pressed(); this.pressed = undefined; this.restore(); this.held = 'idle'; this.undone.emit(); }
-  protected hide(): void { this.focus?.pressed(); this.close(); }
+  protected hide(): void { this.focus?.pressed(); this.held = 'idle'; this.close(); }
   private close(): void { this.open = false; this.openChange.emit(false); }
 }

@@ -13,8 +13,8 @@ import { recorder } from '../shared/requests';
 const fixture: FixtureCase = {
   vanilla(root, { t }) {
     const text = consentTexts(t), record = recorder(root), button = (variant: string, label: string, attributes: string) => `<button type="button" class="hw-button" data-variant="${variant}" data-size="md" ${attributes}>${label}</button>`;
-    html(root, `<section class="hw-cookie-consent" aria-labelledby="vanilla-cookies"><h2 id="vanilla-cookies">${text.title}</h2><p>${text.description}</p><a class="hw-link" href="#policy">${text.policyLabel}</a><div class="hw-button-group">${button('primary', text.acceptLabel, 'data-hw-consent="accepted"')}${button('secondary', text.rejectLabel, 'data-hw-consent="rejected"')}${button('ghost', text.preferencesLabel, 'data-preferences')}</div></section>`);
-    root.querySelector('[data-preferences]')!.addEventListener('click', () => record('preferences'));
+    html(root, `<section class="hw-cookie-consent" aria-labelledby="vanilla-cookies"><h2 id="vanilla-cookies">${text.title}</h2><p>${text.description}</p><a class="hw-link" href="#policy">${text.policyLabel}</a><div class="hw-button-group">${button('primary', text.acceptLabel, 'data-hw-consent="accepted"')}${button('secondary', text.rejectLabel, 'data-hw-consent="rejected"')}${button('ghost', text.preferencesLabel, '')}</div></section>`);
+    root.querySelector('button:last-child')!.addEventListener('click', () => record('preferences'));
     const consent = createCookieConsent(root.querySelector<HTMLElement>('.hw-cookie-consent')!, { onConsent: (choice) => record(choice), onOpenChange: (open) => record({ open }) });
     return () => consent.destroy();
   },
