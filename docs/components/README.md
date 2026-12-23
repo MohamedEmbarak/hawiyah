@@ -868,8 +868,9 @@ Besides the rules above, the Arabic page mirrors the English page:
   `url`, `tel` or `number`, in every form (`value`, `defaultValue`,
   `default-value`, the Angular `value` and `[value]`), a value without any
   letter (`3`, `1,250.00`), a shown value that is one number with capital
-  letters (an IBAN), and markup text that is one host name
-  (`portal.example.test`); the `name` of a component when the group reads that
+  letters (an IBAN), and markup text or a string that is one host name
+  (`portal.example.test`) or one email address (`support@example.com`); the
+  `name` of a component when the group reads that
   string as reader text (the `name` of an Avatar, which the `html` block writes as
   its accessible name); and any phrase of
   two Latin words under another name that is not a token name (`class`, `id`,

@@ -12,7 +12,8 @@ import { sameDocument } from './kinds.mjs';
 // with a reason. A value that is Latin by nature is not reader text: the value of an
 // input or component of type email, url, tel or number (LATIN_VALUE_TYPES), a
 // value without any letter, a shown value that is one number with capital letters
-// (LETTERED_NUMBER), and markup text that is one host name (HOST_NAME). Only
+// (LETTERED_NUMBER), and markup text or a string that is one host name or one
+// email address (HOST_NAME, EMAIL_ADDRESS). Only
 // reader text is judged: the value of a bound attribute
 // (EXPRESSION_ATTRIBUTE) is an expression, of which only the string literals count; the
 // value of a component that its group writes as an option value or as the data-hw-value
@@ -95,10 +96,13 @@ const notArabic = (text, keyCell = false) => LETTER.test(text) && !ARABIC_LETTER
 /** An interpolation of a Vue or Angular template in markup text ({{ item }}): code, whose value the application supplies. */
 export const INTERPOLATION = /\{\{[\s\S]*?\}\}/g;
 /**
- * Markup text that is one host name (portal.example.test): Latin by nature, as the
- * value of an input of type url is, so it needs no Arabic letter.
+ * Markup text or a string that is one host name (portal.example.test) or one email
+ * address (support@example.com): Latin by nature, as the value of an input of type
+ * url or email is, so it needs no Arabic letter.
  */
 export const HOST_NAME = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
+export const EMAIL_ADDRESS = /^[a-z0-9._%+-]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
+const latinByNature = (text) => HOST_NAME.test(text) || EMAIL_ADDRESS.test(text);
 
 /** Attributes and properties of a live block whose string values are reader text. */
 export const READER_NAMES = new Set(['label', 'aria-label', 'title', 'placeholder', 'alt', 'description', 'heading', 'caption', 'hint', 'message', 'text']);
@@ -166,8 +170,24 @@ function shownValue(list, index, name, bare) {
   const { tag, type } = elementOf(list, list.lastIndexOf(name, index));
   return valueShownBy(tag, type);
 }
-/** The attribute or property token that names the string token at index: the nearest one before it. */
-const nameTokenOf = (list, index) => list.slice(0, index).reverse().find((item) => item.kind === 'attribute' || item.kind === 'property');
+/**
+ * The attribute or property token that names the string token at index: the nearest one before it whose value the
+ * string is part of. What stands in brackets that are closed again, and what a comma or a semicolon separates from
+ * the string, has a value of its own: in `[{ id: 'a', label: 'One' }]; useState(['a'])` nothing names the last 'a'.
+ */
+function nameTokenOf(list, index) {
+  let closed = 0;
+  let separated = false;
+  for (let i = index - 1; i >= 0; i -= 1) {
+    const { kind, text } = list[i];
+    if (kind === 'punctuation') {
+      if (/^[)\]}]/.test(text)) closed += 1;
+      else if (/[([{]$/.test(text)) { if (closed) closed -= 1; else separated = false; }
+      else if (!closed && (text === ',' || text === ';')) separated = true;
+    } else if (!closed && !separated && (kind === 'attribute' || kind === 'property')) return list[i];
+  }
+  return undefined;
+}
 /**
  * Attributes whose value is an expression, not text: a Vue bound prop, directive or
  * slot (:name, v-bind:name, @event, v-on:event, v-if, #name) and an Angular property, event or
@@ -412,7 +432,7 @@ export function checkParity(en, ar, sources) {
         if (token.kind === 'text') {
           // The reader reads the text around an interpolation ({{ item }}), whose value the application supplies.
           const shown = text.replace(INTERPOLATION, ' ').replace(/\s+/g, ' ').trim();
-          if (notArabic(shown) && !HOST_NAME.test(shown)) requireArabic(at, text, `${where} text`);
+          if (notArabic(shown) && !latinByNature(shown)) requireArabic(at, text, `${where} text`);
           return;
         }
         if (token.kind !== 'string') return;
@@ -437,7 +457,7 @@ export function checkParity(en, ar, sources) {
           // The name of a component is a field name unless the group reads it as reader text (the name of an Avatar).
           || (component && bare === 'name' && reading.reader.has(reference)));
         const phrase = !TOKEN_NAMES.has(bare) && LATIN_PHRASE.test(text);
-        if (reader || phrase) requireArabic(at, text, `${where} ${name?.text ?? 'string'}`);
+        if ((reader || phrase) && !latinByNature(text.replace(/\s+/g, ' ').trim())) requireArabic(at, text, `${where} ${name?.text ?? 'string'}`);
       });
       judge(list, aligned ? englishList : null);
     }
