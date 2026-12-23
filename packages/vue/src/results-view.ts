@@ -85,10 +85,10 @@ export const ResultsView = defineComponent({
             slots.toolbar?.(),
           ]),
         ]),
-        status === 'error' ? h(Alert, { key: 'alert', tone: 'danger' }, () => [
-          h('p', needText('ResultsView', 'errorMessage', props.errorMessage, 'status is "error"')),
-          listens(props.onRetry) && h(Button, { variant: 'secondary', onClick: retry }, () => needText('ResultsView', 'retryLabel', props.retryLabel, 'a retry listener is bound')),
-        ]) : null,
+        status === 'error' ? h(Alert, { key: 'alert', tone: 'danger' }, {
+          default: () => h('p', needText('ResultsView', 'errorMessage', props.errorMessage, 'status is "error"')),
+          actions: () => listens(props.onRetry) && h(Button, { variant: 'secondary', onClick: retry }, () => needText('ResultsView', 'retryLabel', props.retryLabel, 'a retry listener is bound')),
+        }) : null,
         status === 'empty' ? shows(own) ? own : h('div', { key: 'empty', class: 'hw-empty' }, [emptyName && h(headingTag(props.headingLevel, 2, 1), emptyName), props.emptyDescription && h('p', props.emptyDescription)]) : null,
         h('div', { key: 'content', class: 'hw-results-content', 'aria-busy': status === 'loading' || undefined, hidden: status === 'empty' }, slots.default?.()),
         slots.pagination && h('div', { key: 'pagination', class: 'hw-results-pagination', hidden: status === 'empty' }, slots.pagination()),

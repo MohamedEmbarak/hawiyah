@@ -2,7 +2,7 @@
 // contracts HW_FIELD and HwIdSource. Every name is listed, never `export *`: a base class, a template or a helper
 // stays internal. A name added here stays for the whole major version. tests/public-surface.txt records the list.
 export type { CalendarSystem, Direction, HeadingLevel, LayoutProps, Option, Orientation, Responsive } from '@hawiyah/core';
-export type { IconName } from '@hawiyah/core';
+export type { FocusTarget, IconName } from '@hawiyah/core';
 export type { HawiyahCommonTexts, HawiyahSettings, HawiyahTexts } from '@hawiyah/core';
 export { HwIdSource } from './ids';
 

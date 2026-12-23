@@ -12,8 +12,9 @@
          the toolbar region
        </div>
      </div>
-     <div class="hw-alert" data-tone="danger" role="alert"><div class="hw-alert-content"><p>message</p>
-       <button type="button" class="hw-button" data-variant="secondary" data-size="md">Try again</button></div></div>
+     <div class="hw-alert" data-tone="danger" role="alert"><span class="hw-icon hw-alert-icon" data-icon="cancel-circle" aria-hidden="true"></span>
+       <div class="hw-alert-content"><div class="hw-alert-text"><p>message</p></div><div class="hw-alert-actions">
+         <button type="button" class="hw-button" data-variant="secondary" data-size="md">Try again</button></div></div></div>
      <div class="hw-empty"><h3>No requests</h3><p>description</p></div>
      <div class="hw-results-content" aria-busy="true">the content</div>
      <div class="hw-results-pagination">the pagination region</div>
@@ -38,8 +39,11 @@
 .hw-results-control { min-inline-size: 0; max-inline-size: 100%; }
 .hw-results-control > .hw-field { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); }
 .hw-results-control > .hw-field > .hw-select { inline-size: auto; min-inline-size: 0; max-inline-size: 100%; }
+/* The button stands at the end of the message, in its first row. */
+.hw-results > .hw-alert { --_hw-alert-row: var(--hw-control-height); }
 .hw-results > .hw-alert > .hw-alert-content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hw-space-3); }
-.hw-results > .hw-alert > .hw-alert-content > p { min-inline-size: 0; overflow-wrap: anywhere; }
+.hw-results > .hw-alert > .hw-alert-content > :is(p, .hw-alert-text) { min-inline-size: 0; overflow-wrap: anywhere; }
+.hw-results > .hw-alert > .hw-alert-content > .hw-alert-actions { margin-block-start: 0; }
 .hw-results-content { min-inline-size: 0; }
 /* Angular renders these regions always, without whitespace. */
 .hw-results-controls:empty, .hw-results-pagination:empty { display: none; }

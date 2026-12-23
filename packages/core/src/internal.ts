@@ -66,6 +66,7 @@ export { getSearchSuggestions, requestSearchDialogClose } from './search-suggest
 export type { SearchSuggestionMatch, SearchSuggestionSegment } from './search-suggestions.js';
 export { getPortalBranchSummary } from './portal-branch.js';
 export { prepareToastDismissFocus } from './toast-focus.js';
+export { focusAfterRemoval } from './removal-focus.js';
 export { createFileUploadAnnouncer } from './file-upload-state.js';
 export type { FileUploadStatus } from './file-upload-state.js';
 export { isFileDrag } from './file-selection.js';

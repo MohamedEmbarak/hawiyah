@@ -52,7 +52,7 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
   const alert = root.querySelector<HTMLElement>(':scope > .hw-alert');
   const empty = root.querySelector<HTMLElement>(':scope > [data-hw-results-empty], :scope > .hw-empty');
   const pagination = root.querySelector<HTMLElement>(':scope > .hw-results-pagination');
-  const alertText = alert?.querySelector<HTMLElement>('.hw-alert-content > p');
+  const alertText = alert?.querySelector<HTMLElement>('.hw-alert-content > p, .hw-alert-text > p:not(.hw-alert-title)');
   // A region of the application says what it wants; the default message shows the text that is announced.
   const emptyHeading = empty?.matches('[data-hw-results-empty]') ? undefined : empty?.querySelector<HTMLElement>('h1, h2, h3, h4, h5, h6');
   const sortSelect = header.querySelector<HTMLSelectElement>('select[data-hw-results-sort]');

@@ -92,7 +92,7 @@ export function ResultsView({ title, headingLevel = 2, status = 'ready', results
         {toolbar}
       </div>}
     </div>
-    {status === 'error' && <Alert tone="danger"><p>{text('ResultsView', 'errorMessage', errorMessage, 'status is "error"')}</p>{onRetry && <Button variant="secondary" onClick={retry}>{text('ResultsView', 'retryLabel', retryLabel, 'onRetry is given')}</Button>}</Alert>}
+    {status === 'error' && <Alert tone="danger" actions={onRetry && <Button variant="secondary" onClick={retry}>{text('ResultsView', 'retryLabel', retryLabel, 'onRetry is given')}</Button>}><p>{text('ResultsView', 'errorMessage', errorMessage, 'status is "error"')}</p></Alert>}
     {status === 'empty' && (empty || <div className="hw-empty">{emptyName && <EmptyHeading>{emptyName}</EmptyHeading>}{emptyDescription && <p>{emptyDescription}</p>}</div>)}
     <div className="hw-results-content" aria-busy={status === 'loading' || undefined} hidden={status === 'empty'}>{children}</div>
     {pagination && <div className="hw-results-pagination" hidden={status === 'empty'}>{pagination}</div>}

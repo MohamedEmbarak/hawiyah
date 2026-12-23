@@ -9,6 +9,10 @@ export type { StepperOptions, StepperController } from './stepper.js';
 import { createAccordion } from './accordion.js';
 export { createAccordion };
 export type { AccordionOptions, AccordionController } from './accordion.js';
+import { createAlert } from './alert.js';
+export { createAlert };
+export type { AlertOptions, AlertController } from './alert.js';
+export type { FocusTarget } from '@hawiyah/core';
 import { createPortalHeader } from './portal.js';
 import { createSkipLink } from './skip-link.js';
 export { createSkipLink };
@@ -127,6 +131,7 @@ export type { HawiyahCommonTexts, HawiyahSettings, HawiyahTexts } from '@hawiyah
 // keeps its name and its place and holds nothing else.
 const factories = {
   accordion: createAccordion,
+  alert: createAlert,
   'applied-filters': createAppliedFilters,
   calendar: createCalendar,
   carousel: createCarousel,

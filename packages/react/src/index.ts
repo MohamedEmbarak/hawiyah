@@ -58,7 +58,7 @@ export { Stepper } from './stepper.js';
 export type { EmptyStateProps } from './empty-state.js';
 export { EmptyState } from './empty-state.js';
 export type { Direction, Orientation, Option, HeadingLevel } from '@hawiyah/core';
-export type { IconName } from '@hawiyah/core';
+export type { FocusTarget, IconName } from '@hawiyah/core';
 export type { InputGroupProps } from './input-group.js';
 export { InputGroup } from './input-group.js';
 export type { PasswordFieldProps } from './password-field.js';

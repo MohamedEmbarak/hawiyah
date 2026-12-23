@@ -2,6 +2,7 @@
 import type { ChangeDetails } from './change-details.js';
 
 export type AccordionChangeDetail = ChangeDetails['Accordion'];
+export type AlertChangeDetail = ChangeDetails['Alert'];
 export type AppliedFiltersChangeDetail = ChangeDetails['AppliedFilters'];
 export type CalendarChangeDetail = ChangeDetails['Calendar'];
 export type CarouselChangeDetail = ChangeDetails['Carousel'];

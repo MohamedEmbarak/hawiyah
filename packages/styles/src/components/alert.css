@@ -1,15 +1,73 @@
+/* Alert. The markup of every adapter; {id} is the id of the message, given or generated. In Angular the root is the hw-alert
+   host and the icon is a hw-icon.
+
+   <div class="hw-alert" data-tone="warning" role="status">
+     <span class="hw-icon hw-alert-icon" data-icon="alert-02" aria-hidden="true"></span>
+     <div class="hw-alert-content">
+       <div class="hw-alert-text">
+         <span class="hw-sr-only">Warning: </span>
+         <p class="hw-alert-title" id="{id}-title">Title</p>
+         the message
+       </div>
+       <div class="hw-alert-actions">one or two buttons or links</div>
+     </div>
+     <button type="button" class="hw-button hw-alert-dismiss" data-variant="ghost" aria-label="Close"><span class="hw-icon" data-icon="cancel-01" aria-hidden="true"></span></button>
+   </div>
+
+   Only .hw-alert-content is always there. The title is a heading of the level that is asked for. A message may stand in
+   .hw-alert-content without .hw-alert-text when it has no actions. data-size="sm" is for a card, a cell of a table or a notice
+   of one line. data-placement="page" is a notice at the top of the page: with a title it has role="region",
+   aria-labelledby="{id}-title" and a heading, without one it has none of the three. */
 .hw-alert[data-tone='success'] { --hw-tone: var(--hw-color-success); --hw-tone-bg: var(--hw-color-success-subtle); }
 .hw-alert[data-tone='warning'] { --hw-tone: var(--hw-color-warning); --hw-tone-bg: var(--hw-color-warning-subtle); }
 .hw-alert[data-tone='danger'] { --hw-tone: var(--hw-color-danger); --hw-tone-bg: var(--hw-color-danger-subtle); }
 .hw-alert[data-tone='info'] { --hw-tone: var(--hw-color-info); --hw-tone-bg: var(--hw-color-info-subtle); }
-.hw-alert { --hw-tone: var(--hw-color-info); --hw-tone-bg: var(--hw-color-info-subtle); display: flex; align-items: start; gap: var(--hw-space-3); padding: var(--hw-space-4); border: 1px solid var(--hw-color-border); border-inline-start: 3px solid var(--hw-tone); border-radius: var(--hw-radius-md); background: var(--hw-tone-bg); color: var(--hw-tone); font-size: var(--hw-text-sm); }
-.hw-alert > svg { flex: none; inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: 0.15rem; }
-.hw-alert :where(h2, h3, h4, p) { margin-block: 0; }
-.hw-alert :where(h2, h3, h4) { font-size: inherit; font-weight: var(--hw-weight-semibold); }
 .hw-alert[data-tone='neutral'] { --hw-tone: var(--hw-color-text-muted); --hw-tone-bg: var(--hw-color-canvas); }
+.hw-alert {
+  --hw-tone: var(--hw-color-info); --hw-tone-bg: var(--hw-color-info-subtle);
+  /* The first row is one line of the text, or as high as the buttons that stand beside it. The icon, the text and the close
+     button are centred on it, and none of them makes a message of one line higher. */
+  --_hw-alert-row: 1lh; --_hw-alert-padding: var(--hw-space-4); --_hw-alert-close: 2.5rem;
+  display: flex; align-items: start; gap: var(--hw-space-3); min-inline-size: 0; padding: var(--_hw-alert-padding);
+  border: 1px solid color-mix(in srgb, var(--hw-tone) 35%, var(--hw-color-surface)); border-radius: var(--hw-radius-md);
+  background: var(--hw-tone-bg); color: var(--hw-tone); font-size: var(--hw-text-sm); overflow-wrap: break-word;
+}
+.hw-alert > svg { flex: none; inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: 0.15rem; }
+.hw-alert > .hw-alert-icon { --hw-icon-context-size: 1.25rem; block-size: var(--_hw-alert-row); }
+.hw-alert :where(h1, h2, h3, h4, h5, h6, p) { margin-block: 0; }
+.hw-alert :where(h1, h2, h3, h4, h5, h6) { font-size: inherit; font-weight: var(--hw-weight-semibold); }
 .hw-alert-content { flex: 1; min-inline-size: 0; }
-.hw-alert a { color: inherit; text-underline-offset: 0.2em; }
-/* The dismiss button keeps its size and does not make a one-line alert taller. */
-.hw-alert > .hw-alert-dismiss { flex: none; margin-block: calc(-1 * var(--hw-space-2)); margin-inline-end: calc(-1 * var(--hw-space-2)); }
+/* A line of text stays readable in a wide message, and the actions still reach its end. */
+.hw-alert-text, .hw-alert-content > :where(p) { max-inline-size: 75ch; }
+.hw-alert-text { padding-block: calc((var(--_hw-alert-row) - 1lh) / 2); }
+.hw-alert-title { margin: 0; color: inherit; font-size: inherit; font-weight: var(--hw-weight-semibold); line-height: inherit; }
+.hw-alert-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); margin-block-start: var(--hw-space-3); }
+/* Angular renders both always, without whitespace. An element that marks there what belongs into the region lets its buttons
+   stand in the row like those of the other adapters. */
+.hw-alert-title:empty, .hw-alert-actions:empty { display: none; }
+.hw-alert-actions > :where(div[hwAlertActions]) { display: contents; }
+.hw-alert a:where(:not(.hw-button)) { color: inherit; text-underline-offset: 0.2em; }
+.hw-alert > .hw-alert-dismiss { flex: none; block-size: var(--_hw-alert-close); min-block-size: 0; margin-block: max((var(--_hw-alert-row) - var(--_hw-alert-close)) / 2, -1 * var(--_hw-alert-padding)); margin-inline-end: calc(-1 * var(--hw-space-2)); font-size: inherit; line-height: inherit; }
+.hw-alert > .hw-alert-dismiss[aria-label] { --hw-button-fg: var(--hw-color-text-muted); --hw-button-hover: var(--hw-color-surface-hover); inline-size: var(--_hw-alert-close); padding: 0; }
+.hw-alert[data-size='sm'] { --_hw-alert-padding: var(--hw-space-2); --_hw-alert-close: 2rem; gap: var(--hw-space-2); padding-inline: var(--hw-space-3); }
+.hw-alert[data-size='sm'] > .hw-alert-icon { --hw-icon-context-size: 1rem; }
+.hw-alert[data-size='sm'] > .hw-alert-dismiss > .hw-icon { --hw-icon-size: 1rem; }
+@media (pointer: coarse) {
+  .hw-alert, .hw-alert[data-size='sm'] { --_hw-alert-close: 2.75rem; }
+}
 .hw-alert[data-variant='outline'] { background: transparent; border-color: var(--hw-tone); }
 .hw-alert[data-variant='minimal'] { padding-inline: 0; border: 0; background: transparent; }
+/* The colour reaches both edges of the page, and the text stands where that of a Container stands. */
+.hw-alert[data-placement='page'] { --_hw-alert-gutter: var(--hw-content-gutter); padding-inline: max(var(--_hw-alert-gutter), (100% - var(--hw-content-max)) / 2); border-inline: 0; border-radius: 0; }
+@media (max-width: 37.499rem) {
+  .hw-alert[data-placement='page'] { --_hw-alert-gutter: var(--hw-content-gutter-mobile); }
+}
+/* In a compact message and in a page notice the actions stand at the end of the first row while the message is about 40rem wide
+   or wider: below that the text asks for more than the row has, and they stand under it. */
+.hw-alert:is([data-size='sm'], [data-placement='page']):has(> .hw-alert-content > .hw-alert-text + .hw-alert-actions:not(:empty)) { --_hw-alert-row: var(--hw-control-height-sm); }
+.hw-alert:is([data-size='sm'], [data-placement='page']) > .hw-alert-content:has(> .hw-alert-text + .hw-alert-actions:not(:empty)) { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--hw-space-1) var(--hw-space-4); }
+.hw-alert:is([data-size='sm'], [data-placement='page']) > .hw-alert-content:has(> .hw-alert-text + .hw-alert-actions:not(:empty)) > .hw-alert-text { flex: 1 1 max(20rem, (36rem - 100%) * 999); min-inline-size: 0; }
+.hw-alert:is([data-size='sm'], [data-placement='page']) > .hw-alert-content:has(> .hw-alert-text + .hw-alert-actions:not(:empty)) > .hw-alert-actions { min-block-size: var(--_hw-alert-row); margin-block-start: 0; }
+@media print {
+  .hw-alert > .hw-alert-dismiss, .hw-alert-actions { display: none; }
+}

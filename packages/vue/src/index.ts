@@ -62,7 +62,7 @@ export { AppShell } from './app-shell.js';
 export { SecondaryNav } from './secondary-nav.js';
 export { PortalLayout } from './portal-layout.js';
 export type { CalendarSystem, Direction, FileUploadItem, HeadingLevel, LayoutProps, Option, Orientation, Responsive } from '@hawiyah/core';
-export type { IconName } from '@hawiyah/core';
+export type { FocusTarget, IconName } from '@hawiyah/core';
 
 export type { SecondaryNavItem } from './secondary-nav.js';
 export type { PortalLayoutHeaderProps, PortalLayoutFooterProps } from './portal-layout.js';
