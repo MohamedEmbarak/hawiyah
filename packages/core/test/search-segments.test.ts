@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterOptions, getMatchSegments, getOptionSegments, normalizeSearch } from '../src/index.js';
+import { filterOptions, formatDate, getMatchSegments, getOptionSegments, normalizeSearch } from '../src/index.js';
 
 /** The text with every marked piece in brackets, so that a test shows what the reader sees. */
 const read = (segments: readonly { text: string; match: boolean }[]) => segments.map(segment => segment.match ? `[${segment.text}]` : segment.text).join('');
@@ -62,6 +62,14 @@ describe('getOptionSegments', () => {
     expect(option('a b', 'a ')).toBe('[a] b');
   });
 
+  it('[SEGMENT-11] reads past signs that nobody sees, such as the direction marks of an Arabic date', () => {
+    const date = formatDate('2026-12-23', { locale: 'ar-SA-u-ca-gregory' }), label = `موعد ${date} \u2068(Absher)\u2069`; expect(date).toContain('\u200F');
+    for (const query of ['23/12/2026', '٢٣/١٢/٢٠٢٦', date]) { expect(filterOptions([{ value: 'a', label }], query), query).toHaveLength(1); expect(option(label, query)).toBe(`موعد [${date}] \u2068(Absher)\u2069`); }
+    expect(option(label, '2026 (absher)')).toBe(`موعد ${date.slice(0, -4)}[${date.slice(-4)} \u2068(Absher)\u2069]`);
+    expect(option('e\u00ADgovern\u00ADment', 'egov')).toBe('[e\u00ADgov]ern\u00ADment'); expect(option('\u200Fأبشر', 'ابشر')).toBe('\u200F[أبشر]');
+    for (const query of ['\u200F', '\u2068\u2069']) expect(getOptionSegments(label, query)).toEqual([{ text: label, match: false }]);
+  });
+
   it('[SEGMENT-06] finds and marks every character that a search reads, where it stands', () => {
     const wrong: string[] = [];
     for (let code = 0; code <= 0xffff; code++) {
@@ -84,7 +92,7 @@ describe('getOptionSegments', () => {
     // A fixed row of pseudo-random numbers, so that a failure can be repeated.
     let seed = 20260101;
     const random = (limit: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % limit; };
-    const signs = [' ', '\t', '\u00A0', '\u0640', '\u064B', '\u0301', '\u200D', '\u200C', '\uFE0F', 'ا', 'أ', 'ة', 'ى', 'ﻻ', 'ﷺ', 'ﱠ', '١', '۴', 'Σ', 'σ', 'ς', 'I', 'İ', 'ß', 'ﬁ', '👨', '👧', '🇸', '🇦', '한', 'a', 'B', '1'];
+    const signs = [' ', '\t', '\u00A0', '\u200F', '\u0640', '\u064B', '\u0301', '\u200D', '\u200C', '\uFE0F', 'ا', 'أ', 'ة', 'ى', 'ﻻ', 'ﷺ', 'ﱠ', '١', '۴', 'Σ', 'σ', 'ς', 'I', 'İ', 'ß', 'ﬁ', '👨', '👧', '🇸', '🇦', '한', 'a', 'B', '1'];
     const text = (length: number) => Array.from({ length }, () => signs[random(signs.length)]).join('');
     for (let round = 0; round < 4000; round++) {
       const label = text(1 + random(10)), query = text(1 + random(3));

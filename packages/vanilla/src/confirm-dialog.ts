@@ -68,7 +68,7 @@ export function createConfirmDialog(dialog: HTMLDialogElement, options: ConfirmD
   const accept = (data: FormData) => {
     if (work) return;
     if (question.open) { question.answer(true); controller.close(); return; }
-    emit(dialog, { confirm: data }); options.onConfirm?.(data);
+    emit<'ConfirmDialog'>(dialog, { confirm: data }); options.onConfirm?.(data);
   };
   remember(scope, dialog, ['role']); dialog.setAttribute('role', 'alertdialog');
   remember(scope, button, ['type']); button.type = form ? 'submit' : 'button';

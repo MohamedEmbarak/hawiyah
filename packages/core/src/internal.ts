@@ -2,7 +2,7 @@
 // release. The published adapters depend on this exact version of @hawiyah/core, so the two always fit. An application
 // imports from @hawiyah/core. Both entries export from the same modules, so state such as the text warnings exists once.
 export { prepareAnnouncer } from './announce.js';
-export { createCleanup } from './cleanup.js';
+export { createCleanup, undoOnError } from './cleanup.js';
 export type { CleanupScope } from './cleanup.js';
 export { openWithFocus } from './dialog.js';
 export { isDisabled, restoreFocus, restoreFocusAfterClose } from './focus.js';

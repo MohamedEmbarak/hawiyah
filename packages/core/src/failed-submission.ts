@@ -1,4 +1,4 @@
-import { observeFormReset } from './form-reset.js';
+import { observeFormEvent, observeFormReset } from './form-reset.js';
 
 export interface FailedSubmissionObserver { refresh(): void; destroy(): void }
 
@@ -16,7 +16,8 @@ export function observeFailedSubmission(control: Element, report: (failed: boole
   const natives = () => (control.matches(controls) ? [control] : Array.from(control.querySelectorAll(controls))) as HTMLInputElement[];
   // A disabled control is not validated, whatever its validity still says.
   const refresh = () => { if (natives().every(native => native.matches(':disabled') || native.validity?.valid !== false)) report(false); };
-  const failed = () => report(true);
+  let failures = 0, known = 0;
+  const failed = () => { failures++; report(true); };
   // A radio becomes valid when another member of its group is chosen, and only that member fires the event.
   const peer = (target: HTMLInputElement) => target.type === 'radio' && natives().some(native => native.type === 'radio' && native.name === target.name && native.form === target.form);
   const changed = (event: Event) => {
@@ -29,10 +30,12 @@ export function observeFailedSubmission(control: Element, report: (failed: boole
   const targets: EventTarget[] = origin.nodeType !== 9 && !(origin.nodeType === 11 && 'host' in origin) ? [origin, doc] : [origin];
   control.addEventListener('invalid', failed, true);
   for (const target of targets) { target.addEventListener('input', changed); target.addEventListener('change', changed); }
-  const resets = observeFormReset(control, () => report(false));
+  // The end of a reset is reported a moment after its event. A submission that failed in between came after it, and stays.
+  const starts = observeFormEvent(control, 'reset', () => { known = failures; });
+  const resets = observeFormReset(control, () => { if (failures === known) report(false); });
   return { refresh, destroy() {
     control.removeEventListener('invalid', failed, true);
     for (const target of targets) { target.removeEventListener('input', changed); target.removeEventListener('change', changed); }
-    resets.destroy();
+    starts.destroy(); resets.destroy();
   } };
 }

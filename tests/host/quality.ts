@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { ADAPTERS, openCase, section, type Adapter } from './support';
+import { ADAPTERS, openCase, section, type Adapter, type OpenOptions } from './support';
 
 export interface QualityOptions {
   /** Brings one adapter's rendering into the state to check, for example by opening a panel. */
@@ -9,6 +9,8 @@ export interface QualityOptions {
   ignoreAttributes?: readonly string[];
   /** Selectors of controls smaller than 24 by 24 px that WCAG 2.5.8 exempts, each with its reason at the call. */
   smallTargets?: readonly string[];
+  /** Gives each adapter a page of its own, because `prepare` opens a modal dialog, which makes everything beside it inert. */
+  modal?: boolean;
 }
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -104,55 +106,63 @@ async function withoutFocusIndicator(page: Page, adapter: Adapter): Promise<stri
  * no sideways scrolling and no undersized target at 320 px; the same markup and the same height as the vanilla rendering;
  * a visible focus indicator, in forced colours too; and nothing that keeps moving under reduced motion.
  */
-export function qualityCases(id: string, { prepare, ignoreAttributes = [], smallTargets = [] }: QualityOptions = {}): void {
-  const ready = async (page: Page) => { for (const adapter of ADAPTERS) await prepare?.(page, adapter); };
+export function qualityCases(id: string, { prepare, ignoreAttributes = [], smallTargets = [], modal = false }: QualityOptions = {}): void {
+  /** Opens the case, with one adapter after the other for a modal dialog, and calls `check` with the adapters on the page. */
+  const each = async (page: Page, options: OpenOptions, check: (adapters: readonly Adapter[]) => Promise<void>) => {
+    for (const adapters of modal ? ADAPTERS.map((adapter) => [adapter]) : [ADAPTERS]) {
+      await openCase(page, id, { ...options, adapters });
+      for (const adapter of adapters) await prepare?.(page, adapter);
+      await check(adapters);
+    }
+  };
 
   for (const lang of ['ar', 'en'] as const) for (const mode of ['light', 'dark'] as const)
     test(`${id} quality: no accessibility violation (${lang}, ${mode})`, async ({ page }) => {
-      await openCase(page, id, { lang, mode });
-      await ready(page);
-      const { violations } = await new AxeBuilder({ page }).include('#fixture').withTags(WCAG).analyze();
-      expect(violations.map((rule) => ({ rule: rule.id, nodes: rule.nodes.map((node) => `${node.target.join(' ')} ${node.failureSummary}`) }))).toEqual([]);
+      await each(page, { lang, mode }, async (adapters) => {
+        const { violations } = await new AxeBuilder({ page }).include('#fixture').withTags(WCAG).analyze();
+        expect(violations.map((rule) => ({ rule: rule.id, nodes: rule.nodes.map((node) => `${node.target.join(' ')} ${node.failureSummary}`) })), adapters.join()).toEqual([]);
+      });
     });
 
   for (const lang of ['ar', 'en'] as const)
     test(`${id} quality: fits 320 px with targets of at least 24 px (${lang})`, async ({ page }) => {
-      await openCase(page, id, { lang, viewport: { width: 320, height: 800 } });
-      await ready(page);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'sideways overflow').toBeLessThanOrEqual(0);
-      const small = await page.locator('#fixture').evaluate((root, exempt) => [...root.querySelectorAll<HTMLElement>('a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex="0"]')].flatMap((node) => {
-        if (exempt.some((selector) => node.matches(selector)) || !node.checkVisibility({ visibilityProperty: true })) return [];
-        // A link inside a sentence is exempt; a checkbox or radio is pressed through its label too.
-        if (node.localName === 'a' && getComputedStyle(node).display === 'inline') return [];
-        const target = node.matches('input[type="checkbox"], input[type="radio"]') ? node.closest('label') ?? node : node;
-        const { width, height } = target.getBoundingClientRect();
-        return width < 23.5 || height < 23.5 ? [`${node.closest('section')?.dataset.adapter}: ${node.localName}.${node.className} ${Math.round(width)}x${Math.round(height)}`] : [];
-      }), [...smallTargets]);
-      expect(small, 'targets under 24 px').toEqual([]);
+      await each(page, { lang, viewport: { width: 320, height: 800 } }, async () => {
+        // An open dialog has a frame of its own, which hides from the page what does not fit.
+        expect(await page.evaluate(() => Math.max(...[document.documentElement, ...document.querySelectorAll('dialog[open], dialog[open] .hw-dialog-body')].map((frame) => frame.scrollWidth - frame.clientWidth))), 'sideways overflow').toBeLessThanOrEqual(0);
+        const small = await page.locator('#fixture').evaluate((root, exempt) => [...root.querySelectorAll<HTMLElement>('a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex="0"]')].flatMap((node) => {
+          if (exempt.some((selector) => node.matches(selector)) || !node.checkVisibility({ visibilityProperty: true })) return [];
+          // A link inside a sentence is exempt; a checkbox or radio is pressed through its label too.
+          if (node.localName === 'a' && getComputedStyle(node).display === 'inline') return [];
+          const target = node.matches('input[type="checkbox"], input[type="radio"]') ? node.closest('label') ?? node : node;
+          const { width, height } = target.getBoundingClientRect();
+          return width < 23.5 || height < 23.5 ? [`${node.closest('section')?.dataset.adapter}: ${node.localName}.${node.className} ${Math.round(width)}x${Math.round(height)}`] : [];
+        }), [...smallTargets]);
+        expect(small, 'targets under 24 px').toEqual([]);
+      });
     });
 
   for (const lang of ['ar', 'en'] as const)
     test(`${id} quality: the four adapters render the same markup and height (${lang})`, async ({ page }) => {
-      await openCase(page, id, { lang });
-      await ready(page);
-      const reference = await markup(page, 'vanilla', ignoreAttributes);
-      expect(reference.length).toBeGreaterThan(0);
-      const heights: Record<string, number> = {};
-      for (const adapter of ADAPTERS) {
-        expect.soft(await markup(page, adapter, ignoreAttributes), `${adapter} against vanilla`).toEqual(reference);
-        heights[adapter] = (await section(page, adapter).locator('.fixture-root').boundingBox())!.height;
-      }
+      const lines: Partial<Record<Adapter, string[]>> = {}, heights: Record<string, number> = {};
+      await each(page, { lang }, async (adapters) => {
+        for (const adapter of adapters) {
+          lines[adapter] = await markup(page, adapter, ignoreAttributes);
+          heights[adapter] = (await section(page, adapter).locator('.fixture-root').boundingBox())!.height;
+        }
+      });
+      expect(lines.vanilla!.length).toBeGreaterThan(0);
+      for (const adapter of ADAPTERS) expect.soft(lines[adapter], `${adapter} against vanilla`).toEqual(lines.vanilla);
       for (const adapter of ADAPTERS) expect.soft(Math.abs(heights[adapter]! - heights['vanilla']!), `${adapter} height ${heights[adapter]} against ${heights['vanilla']}`).toBeLessThanOrEqual(1);
     });
 
   for (const forcedColors of ['none', 'active'] as const)
     test(`${id} quality: every control shows its focus (forced colours ${forcedColors})`, async ({ page }) => {
       await page.emulateMedia({ forcedColors, reducedMotion: 'reduce' });
-      await openCase(page, id);
-      await ready(page);
-      for (const adapter of ADAPTERS) expect.soft(await withoutFocusIndicator(page, adapter), adapter).toEqual([]);
-      // A ring that says "busy" stands still and fades (--hw-animation-busy). Nothing else moves without an end, a skeleton neither.
-      const endless = await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === 'running' && animation.effect?.getComputedTiming().iterations === Infinity && ((animation as CSSAnimation).animationName !== 'hw-pulse' || (animation.effect as KeyframeEffect).target?.matches('.hw-skeleton'))).length);
-      expect(endless, 'endless animations under reduced motion').toBe(0);
+      await each(page, {}, async (adapters) => {
+        for (const adapter of adapters) expect.soft(await withoutFocusIndicator(page, adapter), adapter).toEqual([]);
+        // A ring that says "busy" stands still and fades (--hw-animation-busy). Nothing else moves without an end, a skeleton neither.
+        const endless = await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === 'running' && animation.effect?.getComputedTiming().iterations === Infinity && ((animation as CSSAnimation).animationName !== 'hw-pulse' || (animation.effect as KeyframeEffect).target?.matches('.hw-skeleton'))).length);
+        expect(endless, 'endless animations under reduced motion').toBe(0);
+      });
     });
 }

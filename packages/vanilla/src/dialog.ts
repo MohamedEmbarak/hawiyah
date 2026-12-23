@@ -47,16 +47,16 @@ export function connectDialog(dialog: HTMLDialogElement, options: DialogOptions,
     initialFocus: options.initialFocus ?? (initial === 'title' ? initial : initial ? () => dialog.querySelector<HTMLElement>(initial) : options.initialFocus),
     finalFocus: options.finalFocus ?? (final ? () => ownerDocument.querySelector<HTMLElement>(final) : options.finalFocus),
     onCloseRequest: asks ? request => {
-      if (emit(dialog, { closeRequest: request }, { cancelable: true })?.defaultPrevented) request.preventDefault();
+      if (emit<'Dialog'>(dialog, { closeRequest: request }, { cancelable: true })?.defaultPrevented) request.preventDefault();
       options.onCloseRequest?.(request);
     } : undefined,
     onClose: () => close(returnValue),
-    onOpenChangeComplete(open) { emit(dialog, { openChangeComplete: open }); options.onOpenChangeComplete?.(open); },
+    onOpenChangeComplete(open) { emit<'Dialog'>(dialog, { openChangeComplete: open }); options.onOpenChangeComplete?.(open); },
   }));
   const notify = () => {
     if (notifiedOpen === dialog.open) return;
     notifiedOpen = dialog.open;
-    emit(dialog, { open: dialog.open });
+    emit<'Dialog'>(dialog, { open: dialog.open });
     options.onOpenChange?.(dialog.open);
   };
   /** Reports a closing, whoever closed the dialog, and gives the focus back. */

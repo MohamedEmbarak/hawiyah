@@ -101,11 +101,12 @@ export class HwDialogCloseComponent implements AfterContentChecked {
   private readonly modal = injectModal('hwDialogClose'); private readonly button = inject(HwButtonDirective);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly name = injectHostAttribute('aria-label'); private readonly texts = new HwTexts('hwDialogClose');
+  constructor() { this.texts.watch(() => this.writeName()); }
   /** The content is rendered by now, and the attributes of the button are written after this. */
-  ngAfterContentChecked(): void {
-    const { element, texts } = this, text = !!element.textContent?.trim();
-    this.button.variant = this.variant ?? (text ? 'secondary' : 'ghost');
-    const named = text || element.hasAttribute('aria-labelledby') || !!element.querySelector('[aria-label], img[alt]:not([alt=""])');
+  ngAfterContentChecked(): void { this.button.variant = this.variant ?? (this.element.textContent?.trim() ? 'secondary' : 'ghost'); this.writeName(); }
+  private writeName(): void {
+    const { element, texts } = this;
+    const named = !!element.textContent?.trim() || element.hasAttribute('aria-labelledby') || !!element.querySelector('[aria-label], img[alt]:not([alt=""])');
     const label = named ? null : texts.shared('closeLabel', this.label);
     this.name.fill(label);
     if (!named && label === null && !element.hasAttribute('aria-label')) texts.need('label', '', 'it has no text');

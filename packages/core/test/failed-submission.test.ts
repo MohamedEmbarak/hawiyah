@@ -53,6 +53,13 @@ describe('observeFailedSubmission', () => {
     refused = false; input.click(); expect(seen).toEqual([true, false]);
   });
 
+  it('[FAILED-SUBMISSION-08] keeps a failure that comes after a reset, although the reset is reported later', async () => {
+    const form = page('<form><input name="x" required></form>'), input = form.querySelector('input')!; const seen: boolean[] = [];
+    observeFailedSubmission(input, failed => seen.push(failed));
+    form.requestSubmit(); form.reset(); form.requestSubmit(); await Promise.resolve(); expect(seen.at(-1)).toBe(true);
+    form.reset(); await Promise.resolve(); expect(seen.at(-1)).toBe(false);
+  });
+
   it('[FAILED-SUBMISSION-05] does nothing without a DOM that can listen', () => {
     const observer = observeFailedSubmission({} as Element, () => { throw new Error('reported'); }); observer.refresh(); observer.destroy();
   });

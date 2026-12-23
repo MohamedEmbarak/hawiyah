@@ -2,7 +2,7 @@
 import { createContext, isValidElement, use, useCallback, useContext, useEffect, useId, useReducer, useRef, useState } from 'react';
 import { observeFieldValue, sameValue, type FieldValueElement, type FieldValueObserver, type HawiyahSettings, type HeadingLevel } from '@hawiyah/core';
 import { bindFragmentLink, findText, getFragmentHref, hasText, needText, normalizeHeadingLevel, observeFailedSubmission, requireText, type FailedSubmissionObserver, type FoundText, type FragmentLinkOptions, type TextReader } from '@hawiyah/core/internal';
-import type { ComponentPropsWithRef, Dispatch, HTMLAttributes, ReactNode, Ref, RefObject, SetStateAction } from 'react';
+import type { ComponentPropsWithRef, CSSProperties, Dispatch, HTMLAttributes, ReactNode, Ref, RefObject, SetStateAction } from 'react';
 
 export const cx = (...classes: (string | undefined | false)[]) => classes.filter(Boolean).join(' ');
 /** What the nearest HawiyahProvider holds. */
@@ -98,6 +98,11 @@ export function useFailedSubmission(element?: RefObject<Element | null>): boolea
 export function useControlRef<T extends Element>(ref: Ref<T> | undefined) {
   const element = useRef<T | null>(null);
   return [element, useCallback((node: T | null): void | (() => void) => { element.current = node; if (typeof ref === 'function') return ref(node); assignRef(ref, node); }, [ref])] as const;
+}
+/** The attributes of an element that hands CSS a value: the `style` that a server writes, and a ref that sets the value once
+ * more. A content policy may refuse the attribute, hydration leaves it as it is, and the style object is always allowed. */
+export function cssValue(name: `--hw-${string}`, value: string | number) {
+  return { style: { [name]: value } as CSSProperties, ref: (element: HTMLElement | null): void => { element?.style.setProperty(name, String(value)); } };
 }
 export function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
   if (typeof ref === 'function') ref(value);

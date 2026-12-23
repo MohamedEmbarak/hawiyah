@@ -26,6 +26,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
   ./reset.css
   ./riyal.css
   ./styles.css
+  ./styles.min.css
 
 @hawiyah/core
   .
@@ -92,6 +93,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     createCarousel
     createCheckboxGroup
     createCombobox
+    createConfirmDialog
     createContentNavigation
     createCookieConsent
     createCopyButton
@@ -133,6 +135,8 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     createTooltip
     createTreeView
     enhance
+    getController
+  ./browser/hawiyah.min.js
   ./package.json
 
 @hawiyah/react
@@ -158,6 +162,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Collapsible
     Columns
     Combobox
+    ConfirmDialog
     ConfirmationPanel
     Container
     ContentNavigation
@@ -168,8 +173,16 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     DatePicker
     DescriptionList
     Dialog
+    DialogBody
+    DialogClose
+    DialogDescription
+    DialogFooter
+    DialogHeader
+    DialogRoot
+    DialogTitle
     Divider
     Drawer
+    DrawerRoot
     EmptyState
     ErrorSummary
     FeaturedIcon
@@ -240,6 +253,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     ToggleGroup
     Tooltip
     TreeView
+    useConfirm
 
 @hawiyah/vue
   .
@@ -264,6 +278,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Collapsible
     Columns
     Combobox
+    ConfirmDialog
     ConfirmationPanel
     Container
     ContentNavigation
@@ -274,8 +289,16 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     DatePicker
     DescriptionList
     Dialog
+    DialogBody
+    DialogClose
+    DialogDescription
+    DialogFooter
+    DialogHeader
+    DialogRoot
+    DialogTitle
     Divider
     Drawer
+    DrawerRoot
     EmptyState
     ErrorSummary
     FeaturedIcon
@@ -347,6 +370,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Tooltip
     TreeView
     createHawiyah
+    useConfirm
 
 @hawiyah/angular
   .
@@ -373,6 +397,8 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwCollapsibleComponent
     HwColumnsComponent
     HwComboboxComponent
+    HwConfirmDialogComponent
+    HwConfirmDialogContentDirective
     HwConfirmationPanelComponent
     HwContainerComponent
     HwContentNavigationComponent
@@ -382,9 +408,18 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwDateFieldsComponent
     HwDatePickerComponent
     HwDescriptionListComponent
+    HwDialogBodyDirective
+    HwDialogCloseComponent
     HwDialogComponent
+    HwDialogDescriptionDirective
+    HwDialogFooterDirective
+    HwDialogHeaderComponent
+    HwDialogRootDirective
+    HwDialogTitleDirective
+    HwDialogTriggerDirective
     HwDividerComponent
     HwDrawerComponent
+    HwDrawerRootDirective
     HwEmptyStateComponent
     HwErrorSummaryComponent
     HwFeaturedIconComponent

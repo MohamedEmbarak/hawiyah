@@ -1,6 +1,6 @@
 import { bindFragmentLink, createCleanup, hasText, type CleanupScope, type FragmentLink } from '@hawiyah/core/internal';
 import { requireText, text } from './dom.js';
-import { bindSettings } from './provider.js';
+import { bindSettings, componentOf } from './provider.js';
 
 export interface SkipLinkController {
   /** Moves to the target as a plain activation would. False when the target does not exist. */
@@ -21,17 +21,19 @@ export function createSkipLink(link: HTMLAnchorElement): SkipLinkController {
   let entry = bindings.get(link);
   if (entry) entry.references++;
   else {
-    const scope = createCleanup(), nodes = [...link.childNodes], write = bindSettings(scope, link, 'SkipLink');
+    // The skip link of a portal header belongs to it, as in the other adapters.
+    const component = link.parentElement && componentOf(link.parentElement) === 'PortalHeader' ? 'PortalHeader' : 'SkipLink';
+    const scope = createCleanup(), nodes = [...link.childNodes], write = bindSettings(scope, link, component);
     entry = { binding: bindFragmentLink(link), scope, references: 1 }; bindings.set(link, entry);
     if (!hasText(link.textContent) && !hasText(link.getAttribute('aria-label'))) {
       scope.add(() => link.replaceChildren(...nodes));
-      write(() => { const label = text(link, 'skipLabel'); if (label !== undefined) link.textContent = label; else if (link.ownerDocument.defaultView) requireText('SkipLink', 'skipLabel', label); });
+      write(() => {
+        const label = text(link, 'skipLabel'); link.replaceChildren(...label === undefined ? nodes : [label]);
+        if (label === undefined && link.ownerDocument.defaultView) requireText(component, 'skipLabel', label);
+      });
     }
   }
-  const held = entry;
-  let destroyed = false;
-  return {
-    activate: () => !destroyed && held.binding.activate(),
-    destroy() { if (destroyed) return; destroyed = true; if (--held.references === 0) { bindings.delete(link); held.binding.destroy(); held.scope.destroy(); } },
-  };
+  const held = entry, scope = createCleanup();
+  scope.add(() => { if (--held.references === 0) { bindings.delete(link); held.binding.destroy(); held.scope.destroy(); } });
+  return { activate: () => !scope.destroyed && held.binding.activate(), destroy: () => scope.destroy() };
 }

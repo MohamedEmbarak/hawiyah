@@ -13,10 +13,8 @@ const fileOf = (path: string) => fileURLToPath(new URL(path, import.meta.url)).r
 const address = (file: string) => `/@fs/${encodeURI(file)}`;
 const dist = fileOf('../../packages/core/dist/');
 const dates = createRequire(`${dist}index.js`).resolve('@internationalized/date').replaceAll('\\', '/').replace(/\.cjs$/, '.mjs');
-/** What the helpers expect from the stylesheets of the components. */
+/** What the helpers for panels expect from the stylesheet of a component. The rules for dialogs stand in the published one. */
 const rules = `
-  @media screen { html[data-hw-scroll-locked] { overflow: hidden; } html[data-hw-scroll-locked='gutter'] { scrollbar-gutter: stable; } }
-  .hw-dialog[data-hw-covered][data-hw-covered]::backdrop, .hw-drawer[data-hw-covered][data-hw-covered]::backdrop { background: transparent; backdrop-filter: none; }
   .root { position: relative; display: inline-block; }
   .panel { position: absolute; inset-block-start: calc(100% + 8px); inset-inline-start: 0; box-sizing: border-box; inline-size: 200px; max-block-size: var(--hw-panel-available-block-size, none); overflow: auto; overscroll-behavior: contain; margin: 0; padding: 0; border: 1px solid; background: white; color: black; translate: var(--hw-panel-shift, 0px) 0; }
   .panel[data-side='top'] { inset-block: auto calc(100% + 8px); }
@@ -156,12 +154,13 @@ export function corePanelCases() {
 
   test.describe('modals', () => {
     const dialogs = '<button id="opener">Open</button><div style="height:3000px"><div id="centre" style="width:200px;margin:0 auto">Centre</div></div><dialog id="lower" class="hw-dialog" aria-labelledby="lower-title"><button>Close</button><h2 id="lower-title">Lower</h2><input></dialog><dialog id="upper" class="hw-dialog" data-variant="notification"><button>Close</button></dialog><dialog id="drawer" class="hw-drawer"><button>Close</button></dialog>';
-    const backdrop = (page: Page, id: string) => page.locator(id).evaluate(dialog => getComputedStyle(dialog, '::backdrop').backgroundColor);
+    /** The colour that a dialog lays over the page: none while another dialog is in front of it. */
+    const backdrop = (page: Page, id: string) => page.locator(id).evaluate(dialog => { const { opacity, backgroundColor } = getComputedStyle(dialog, '::backdrop'); return opacity === '0' ? 'rgba(0, 0, 0, 0)' : backgroundColor; });
     const lock = (page: Page, id: string) => page.evaluate(id => { const dialog = document.querySelector<HTMLDialogElement>(id)!; dialog.showModal(); const release = window.core.lockPageScroll(dialog); dialog.addEventListener('close', release, { once: true }); }, id);
     const close = (page: Page, id: string) => page.locator(id).evaluate(dialog => new Promise<void>(resolve => { dialog.addEventListener('close', () => resolve(), { once: true }); (dialog as HTMLDialogElement).close(); }));
 
     test('[MODAL-10] the page stays where it is while one of two modals is open, and only one of them darkens it', async ({ page }) => {
-      await open(page, dialogs); const root = page.locator('html'); const value = await pageWidth(page) < 800 ? 'gutter' : ''; await page.evaluate(() => window.scrollTo(0, 400)); const before = await box(page.locator('#centre')); const clear = 'rgba(0, 0, 0, 0)';
+      await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page, dialogs); const root = page.locator('html'); const value = await pageWidth(page) < 800 ? 'gutter' : ''; await page.evaluate(() => window.scrollTo(0, 400)); const before = await box(page.locator('#centre')); const clear = 'rgba(0, 0, 0, 0)';
       await lock(page, '#lower'); await expect(root).toHaveAttribute('data-hw-scroll-locked', value); const colour = await backdrop(page, '#lower'); expect(colour).not.toBe(clear); await lock(page, '#upper'); expect(await backdrop(page, '#lower')).toBe(clear); expect(await backdrop(page, '#upper')).not.toBe(clear);
       await page.mouse.move(20, 300); await page.mouse.wheel(0, 500); await page.waitForTimeout(150); expect(await page.evaluate(() => scrollY)).toBe(400); expect(await box(page.locator('#centre'))).toEqual(before);
       // The rule also wins over the backdrop of the notification variant, and in a drawer.

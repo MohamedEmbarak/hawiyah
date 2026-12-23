@@ -49,9 +49,11 @@ it('[rg-keyboard] leaves the arrow keys and Space to the native radios, which sh
   for (const key of ['ArrowDown', 'ArrowLeft', ' ']) { const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }); radios()[0]!.dispatchEvent(event); expect(event.defaultPrevented).toBe(false); }
   await click(0); await click(1); expect(checked()).toEqual(['branch']); controller!.destroy(); expect(radios().some(radio => radio.hasAttribute('name'))).toBe(false);
 });
-it('[rg-controlled] value and setValue() replace the choice and report a change once', () => {
-  const onValueChange = vi.fn(); create(markup({ checked: 'checked' }), { value: 'post', onValueChange }); expect(checked()).toEqual(['post']); expect(onValueChange).not.toHaveBeenCalled();
-  controller!.setValue('branch'); controller!.setValue('branch'); controller!.setValue(''); expect(checked()).toEqual([]); expect(onValueChange.mock.calls).toEqual([['branch'], ['']]);
+it('[rg-controlled] value and setValue() replace the choice without a notification, and the next choice is compared with it', async () => {
+  const onValueChange = vi.fn(), changed = vi.fn(); create(markup({ checked: 'checked' }), { value: 'post', onValueChange }); group().addEventListener('hw:change', changed); expect(checked()).toEqual(['post']);
+  controller!.setValue('branch'); expect(controller!.value).toBe('branch'); expect(checked()).toEqual(['branch']); controller!.setValue('unknown'); expect(controller!.value).toBe(''); expect(checked()).toEqual([]);
+  controller!.setValue('post'); expect(onValueChange).not.toHaveBeenCalled(); expect(changed).not.toHaveBeenCalled();
+  await click(1); expect(onValueChange.mock.calls).toEqual([['branch']]); expect(changed).toHaveBeenCalledTimes(1);
   controller!.destroy(); expect(checked()).toEqual(['branch']); controller!.setValue('post'); expect(checked()).toEqual(['branch']);
 });
 it('[rg-form] follows the form that the radios name by form, and submits nothing while the fieldset is disabled', async () => {

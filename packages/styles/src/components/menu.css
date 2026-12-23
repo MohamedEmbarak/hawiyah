@@ -1,6 +1,7 @@
-:where(.hw-menu-item):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-color-focus);
-  outline-offset: var(--hw-focus-offset);
+/* The rows stand edge to edge, so a ring outside its row would lie over the next one. */
+.hw-menu-item:focus-visible, .hw-menu [role^='menuitem']:focus-visible {
+  outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast);
+  outline-offset: calc(-1 * var(--hw-focus-width));
 }
 .hw-menu > :is([role='menu'], [data-hw-panel], .hw-menu-content) { min-inline-size: min(12rem, calc(100vw - 2rem)); padding: var(--hw-space-1); border-radius: var(--hw-radius-md); list-style: none; }
 .hw-menu-item, .hw-menu [role='menuitem'], .hw-menu [role='menuitemcheckbox'], .hw-menu [role='menuitemradio'] { display: flex; align-items: center; gap: var(--hw-space-3); inline-size: 100%; min-block-size: var(--hw-control-height-sm); padding: var(--hw-space-2) var(--hw-space-3); border: 0; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text); font: inherit; font-size: var(--hw-text-sm); text-align: start; text-decoration: none; cursor: pointer; }

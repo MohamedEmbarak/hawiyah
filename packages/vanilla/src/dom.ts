@@ -1,18 +1,30 @@
 import type { CalendarSystem } from '@hawiyah/core';
 import { createCleanup, findText, hasText, isDisabled, needText, setOwnValidity } from '@hawiyah/core/internal';
 import type { CleanupScope, FoundText, TextReader } from '@hawiyah/core/internal';
+import type { ChangeDetails } from './change-details.js';
 import { componentOf, settingsOf } from './provider.js';
 
 let nextId = 0;
 
 export function remember(scope: CleanupScope, element: Element, names: string[]): void {
   const attributes = names.map(name => [name, element.getAttribute(name)] as const);
+  const putStyleBack = names.includes('style') ? rememberStyle((element as HTMLElement).style) : undefined;
   scope.add(() => {
+    putStyleBack?.();
     for (const [name, value] of attributes) {
       if (value === null) element.removeAttribute(name);
-      else element.setAttribute(name, value);
+      else if (element.getAttribute(name) !== value) element.setAttribute(name, value);
     }
   });
+}
+/** Returns what puts the values of a style object back one by one, because a content policy may refuse them in the attribute. */
+function rememberStyle(values: CSSStyleDeclaration): () => void {
+  const read = () => new Map(Array.from(values, name => [name, [values.getPropertyValue(name), values.getPropertyPriority(name)] as const]));
+  const before = read();
+  return () => {
+    for (const name of read().keys()) if (!before.has(name)) values.removeProperty(name);
+    for (const [name, [value, priority]] of before) if (values.getPropertyValue(name) !== value) values.setProperty(name, value, priority);
+  };
 }
 
 /** Gives the input back the custom validity it had before the component, which sets its own with `setOwnValidity`. */
@@ -36,8 +48,10 @@ export function required<T extends HTMLElement>(root: ParentNode, selector: stri
   return element;
 }
 
-/** Reports a change to the application. A detail that asks for something is `cancelable`, and the event is returned to see the answer. */
-export function emit(element: HTMLElement, detail: Record<string, unknown>, { cancelable = false }: { cancelable?: boolean } = {}): CustomEvent | undefined {
+/** Sends `hw:change` from the root of a controller. The component in the type, `emit<'Tabs'>(root, { value })`, says what
+ * the options of its controller can report; without it no detail is accepted. A detail that asks for something is
+ * `cancelable`, and the event is returned to see the answer. */
+export function emit<Component extends keyof ChangeDetails = never>(element: HTMLElement, detail: ChangeDetails[Component], { cancelable = false } = {}): CustomEvent | undefined {
   const CustomEventConstructor = element.ownerDocument.defaultView?.CustomEvent; if (!CustomEventConstructor) return undefined;
   const event = new CustomEventConstructor('hw:change', { bubbles: true, cancelable, detail });
   element.dispatchEvent(event);
@@ -61,7 +75,7 @@ const dataName = (name: string) => `data-hw-${name.replace(/^get(.)/u, (_, lette
 /** The component's own text for the input `name`: the option, else `data-hw-<kebab-name>` on the root. A function input has
  * its template there, under its name without "get" (`getPageLabel` -> `data-hw-page-label="… {page}"`). */
 export function ownText<T>(root: Element, name: string, value?: T | null): T | string | undefined {
-  return value ?? root.getAttribute(dataName(name)) ?? undefined;
+  return hasText(value) ? value! : root.getAttribute(dataName(name)) ?? undefined;
 }
 /** Application text for the input `name`: the component's own, else that of the nearest `enhance`. Never a default. Of a
  * function input it tells whether there is one; `templated` fills it. */
