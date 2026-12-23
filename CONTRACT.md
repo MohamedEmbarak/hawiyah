@@ -615,7 +615,8 @@ A control's own activation never drops keyboard focus to the document body.
   a step button of NumberField at `min` or `max`)
   carries `aria-disabled="true"`, stays focusable with a visible focus
   indicator, keeps its name and ignores activation. The `disabled` attribute
-  remains for unavailability the reader did not cause on that control.
+  remains for unavailability the reader did not cause on that control. The same
+  control as a link has no `href` then, but `role="link"` and `tabindex="0"`.
 - A control that its own activation removes (the remove button of a chip or a
   tag, the dismiss button of a notification, the remove button of a file) hands
   focus to the same control of the next item, else of the previous item, else to
@@ -653,10 +654,11 @@ read the location during server rendering.
 ## Routed links
 
 Packaged links (Breadcrumb, NavigationDrawer, SideNavigation, SecondaryNav,
-PortalHeader, PortalFooter, Card, ServiceCard, SummaryList, Link) are plain `a[href]` anchors
-in every adapter and stay so: pages work without script, and "open in new tab"
-and "copy link" keep working. No adapter depends on a router. An application with
-a client-side router calls core `bindLinkNavigation(root, {navigate, base?})`
+PortalHeader, PortalFooter, Card, ServiceCard, SummaryList, Link, and Pagination
+with `getPageHref`) are plain `a[href]` anchors in every adapter and stay so:
+pages work without script, and "open in new tab" and "copy link" keep working. No
+adapter depends on a router. An application with a client-side router calls core
+`bindLinkNavigation(root, {navigate, base?})`
 once, in the browser. It adds one delegated click listener to the root the
 application names, renders nothing and changes no node, which is why a core DOM
 utility may run over framework-owned trees here. It hands over a plain primary

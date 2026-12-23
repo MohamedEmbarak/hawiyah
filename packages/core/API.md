@@ -245,10 +245,11 @@ Tooltip root: `data-hw="tooltip"`, one `[data-hw-tooltip-trigger]`, and one
 and remains open while pointer is over the tooltip. No interactive tooltip content.
 
 Pagination root: `data-hw="pagination"`, native buttons with `data-hw-page="1"`
-etc., optional `data-hw-page="previous|next"`, and `data-hw-total="N"`.
-Options `{page?, totalPages?, onPageChange?}`; controller `{page, select(page),
-destroy()}`. Current page uses `aria-current="page"`; boundaries disable previous
-and next. Detail `{page}`. The application supplies the nav label and every other
+etc., optional `data-hw-page="previous|next"`, and `data-hw-total="N"`, or
+`data-hw-has-next="true|false"` while the number of pages is not known.
+Options `{page?, totalPages?, hasNextPage?, getPageHref?, onPageChange?}`; controller
+`{page, select(page), destroy()}`. Current page uses `aria-current="page"`; at the first
+and the last page the arrow gets `aria-disabled="true"` and keeps focus. Detail `{page}`. The application supplies the nav label and every other
 text (see "Application text"). It does not fetch data.
 
 Buttons, fields, selects, tables and file inputs use native HTML and CSS.
@@ -633,7 +634,11 @@ import from it. The comment of each function in `src/` is its reference.
   `isLinkNavigationHandled`, `observeContentNavigation`, `getNavigationItemKind`,
   `isNavigationGroupOpen`, `getNavigationCurrentId`, `getPortalBranchSummary`,
   `getBreadcrumbTrail` (what a trail shortens and where it leads back to),
-  `focusRevealedItem`, `normalizePaginationTotal`, `normalizePaginationPage`. The type `NavigationEntry` is
+  `focusRevealedItem`. The type `NavigationEntry` is
   the next form of `NavigationItem`, with sections and actions; no component reads it yet.
+- Rows of pages: `getPaginationView` (what shows, also while the number of pages is not
+  known), `getPaginationJump` (the page in the field of a long gap), `placeGapMenus` (the
+  open menu stays inside the window), `focusCurrentPage`, `isPlainClick`,
+  `normalizePaginationTotal`, `normalizePaginationPage`.
 - State of one component: `createCopyFeedback`, `getStepProgressState`,
   `getSearchSuggestions`, `requestSearchDialogClose`.

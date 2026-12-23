@@ -147,7 +147,7 @@ async function checkRendered(entry: CatalogEntry, preview: FrameLocator) {
     field:'label', table:'table', 'data-table':'table', 'description-list':'dl', progress:'progress, [role=progressbar]', meter:'meter, [role=meter]',
     tabs:'[role=tablist]', 'tree-view':'[role=tree]', collapsible:'details > summary', accordion:'details > summary',
     link:'a[href]', 'secondary-nav':'nav a[href]', 'portal-layout':'main', 'mobile-top-bar':'header h1, header h2, header h3',
-    'portal-header':'header', 'portal-footer':'footer', breadcrumb:'[aria-current=page]', 'content-navigation':'nav a[data-hw-section]',
+    'portal-header':'header', 'portal-footer':'footer', breadcrumb:'.hw-breadcrumb a', 'content-navigation':'nav a[data-hw-section]',
     'toast-region':'[data-toast-demo] button', 'app-shell':'main', 'page-header':'h1, h2', 'avatar-group':'.hw-avatar-group',
   };
   // Layout, surface and decorative components expose public classes documented

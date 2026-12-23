@@ -1,3 +1,23 @@
+/* Pagination: the numbers of the pages between two arrows. One markup in the four adapters:
+   <nav class="hw-pagination" aria-label="Results pages">
+     <button class="hw-button hw-pagination-arrow" type="button" data-variant="ghost" data-hw-previous aria-label="Previous page"></button>
+     <button class="hw-button hw-pagination-item" type="button" data-variant="ghost" data-hw-page="1" aria-label="Page 1" aria-current="page">1</button>
+     <details class="hw-pagination-gap">
+       <summary class="hw-pagination-gap-trigger" aria-label="Pages 2 to 8">…</summary>
+       <div class="hw-pagination-menu"><button class="hw-button hw-pagination-item" type="button" data-variant="ghost" data-hw-page="2" aria-label="Page 2">2</button></div>
+     </details>
+     <button class="hw-button hw-pagination-arrow" type="button" data-variant="ghost" data-hw-next aria-label="Next page"></button>
+   </nav>
+   A gap of more than a hundred pages has a form for one page in place of the numbers:
+       <div class="hw-pagination-jump"><label class="hw-label">Page<input class="hw-input" type="number"></label><button class="hw-button" type="button" data-variant="secondary">Go</button></div>
+   Pages with an address are links, <a class="hw-button hw-pagination-item" href="?page=2">, and the arrows have rel="prev" and
+   rel="next". A link that leads to no page, such as the arrow at the first or the last one, has no href but role="link"
+   aria-disabled="true" tabindex="0", so that the focus stays on it. A button there has aria-disabled="true".
+   Words beside an arrow stand in it as <span class="hw-pagination-arrow-label">Previous</span> and are its name.
+   <span class="hw-pagination-status">Page 2 of 12</span> after the first arrow says the same as the numbers and stands in their
+   place: with data-display="responsive" on the nav below 40rem, with "compact" at every width.
+   <span class="hw-pagination-ellipsis" aria-hidden="true">…</span> stands for pages that cannot be opened from here.
+   For createPagination the numbers stand in a <div class="hw-pagination-items" data-hw-pagination-items>. */
 :where(.hw-pagination a, .hw-pagination button):focus-visible {
   outline: var(--hw-focus-width) solid var(--hw-color-focus);
   outline-offset: var(--hw-focus-offset);
@@ -38,7 +58,7 @@
   min-inline-size: var(--hw-profile-page-size, var(--hw-control-height-sm));
   block-size: var(--hw-profile-page-size, var(--hw-control-height-sm)); min-block-size: var(--hw-profile-page-size, var(--hw-control-height-sm));
   padding: 0 .25rem; border: 1px solid transparent; border-radius: var(--hw-profile-page-radius, var(--hw-radius-md));
-  background: transparent; color: var(--hw-color-text); font-family: inherit; font-size: 14px;
+  background: transparent; color: var(--hw-color-text); font-family: inherit; font-size: var(--hw-text-sm);
   font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1; text-decoration: none; cursor: pointer;
   transition: background-color var(--hw-duration-pagination) ease, color var(--hw-duration-pagination) ease;
 }
@@ -48,58 +68,88 @@
   content: ''; position: absolute; inset-inline: 4px; inset-block-end: -1px;
   block-size: var(--hw-profile-page-underline, 0px); border-radius: 9999px; background: var(--hw-color-primary-text);
 }
-.hw-pagination .hw-button:is(:disabled, [aria-disabled='true']) { color: var(--hw-color-on-disabled); background: transparent; border-color: transparent; cursor: not-allowed; }
+.hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, [data-hw-page]):is(:disabled, [aria-disabled='true']) { color: var(--hw-color-on-disabled); background: transparent; border-color: transparent; cursor: not-allowed; }
 .hw-pagination .hw-pagination-gap-trigger[aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }
 /* An unavailable pagination still marks the current page, as quietly as its number. */
 .hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page'] { border-color: var(--hw-profile-page-current-border, var(--hw-color-border)); }
 .hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page']::after { background: var(--hw-color-on-disabled); }
-.hw-pagination:has(.hw-pagination-item:disabled) .hw-pagination-ellipsis { color: var(--hw-color-on-disabled); }
+.hw-pagination:has(.hw-pagination-item:is(:disabled, [aria-disabled='true'])) .hw-pagination-ellipsis { color: var(--hw-color-on-disabled); }
 .hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page]):focus-visible:not(:disabled, [aria-disabled='true']) { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); background: var(--hw-color-surface-hover); }
 /* After the focus, so that a press can be seen on the control that has it. */
 .hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page]):active:not(:disabled, [aria-disabled='true']) { background: var(--hw-color-action-outline-active); color: var(--hw-color-text); box-shadow: none; }
 /* An arrow at the first or last page, and an unavailable gap trigger, stay focusable and keep the ring. */
 .hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
-.hw-pagination-arrow::before { content: ''; inline-size: 18px; block-size: 18px; background: currentColor; mask: url('../assets/icons/arrow-right-01.svg') center / contain no-repeat; transform: scaleX(var(--_hw-inline-sign, 1)); }
+.hw-pagination-arrow::before { content: ''; flex: none; inline-size: 18px; block-size: 18px; background: currentColor; mask: url('../assets/icons/arrow-right-01.svg') center / contain no-repeat; transform: scaleX(var(--_hw-inline-sign, 1)); }
 .hw-pagination-arrow[data-hw-previous]::before { transform: scaleX(calc(-1 * var(--_hw-inline-sign, 1))); }
-.hw-pagination-gap { position: static; }
+/* The arrow points away from the words: before "Previous", after "Next". */
+.hw-pagination-arrow[data-hw-next]::before { order: 1; }
+.hw-pagination .hw-pagination-arrow { gap: var(--hw-space-1); }
+.hw-pagination-arrow-label { margin-inline: var(--hw-space-1); line-height: 1.4; overflow-wrap: anywhere; }
+.hw-pagination-gap { position: relative; }
 .hw-pagination-gap-trigger { list-style: none; }
 .hw-pagination-gap-trigger::-webkit-details-marker { display: none; }
 .hw-pagination-ellipsis { cursor: default; }
+/* Each menu opens under the middle of its own dots, or above it where the window has no room (data-side), and moves along the
+   row until all of it shows (--hw-panel-shift). */
 .hw-pagination-menu {
-  position: absolute; z-index: 5; inset-block-start: calc(100% + 4px); inset-inline: 0; margin-inline: auto;
-  inline-size: max-content; min-inline-size: 80px; max-inline-size: 100%; max-block-size: 300px; overflow-y: auto;
+  position: absolute; z-index: 5; inset-block: calc(100% + 4px) auto; inset-inline: 50% auto; translate: calc(-50% * var(--_hw-inline-sign, 1) + var(--hw-panel-shift, 0px)) 0;
+  inline-size: max-content; min-inline-size: 80px; max-inline-size: 18.75rem; max-block-size: min(300px, var(--hw-panel-available-block-size, 300px)); overflow-y: auto;
   box-sizing: border-box; padding: 8px 0; border: 1px solid var(--hw-color-pagination-menu-border);
   border-radius: 4px; background: var(--hw-color-surface); box-shadow: var(--hw-shadow-pagination);
 }
+.hw-pagination-menu[data-side='top'] { inset-block: auto calc(100% + 4px); }
 .hw-pagination-gap:not([open]) > .hw-pagination-menu { display: none; }
 .hw-pagination .hw-pagination-menu > .hw-pagination-item {
   display: flex; inline-size: 100%; min-block-size: 40px; block-size: 40px; padding-inline: 16px;
-  border: 0; border-radius: 0; font-size: 14px; transition-duration: var(--hw-duration-pagination-item);
+  border: 0; border-radius: 0; font-size: var(--hw-text-sm); transition-duration: var(--hw-duration-pagination-item);
 }
-.hw-pagination .hw-pagination-menu > .hw-pagination-item:focus-visible { outline-color: var(--hw-color-focus); outline-offset: -2px; }
-.hw-pagination-jump { display: grid; gap: .5rem; padding: .5rem; inline-size: 12rem; max-inline-size: 100%; box-sizing: border-box; }
+.hw-pagination .hw-pagination-menu > .hw-pagination-item:focus-visible { outline-color: var(--hw-color-focus); outline-offset: calc(-1 * var(--hw-focus-width)); }
+.hw-pagination-jump { display: grid; gap: .5rem; padding: var(--hw-space-2) var(--hw-space-4); inline-size: 12rem; max-inline-size: 100%; box-sizing: border-box; }
 .hw-pagination-jump .hw-label { display: grid; gap: .5rem; margin: 0; }
 .hw-pagination-jump .hw-input { min-inline-size: 0; inline-size: 100%; }
+/* The status stands between the two arrows, which are at the ends of the row. The numbers or the status are display: none,
+   so a screen reader gets one of the two. */
+.hw-pagination-status { display: none; color: var(--hw-color-text); font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; text-align: center; }
+.hw-pagination[data-display='compact'] { display: grid; grid-template-columns: minmax(min-content, auto) minmax(min-content, 1fr) minmax(min-content, auto); }
+.hw-pagination[data-display='compact'] .hw-pagination-status { display: block; }
+.hw-pagination[data-display='compact'] :is(.hw-pagination-item, .hw-pagination-gap, .hw-pagination-ellipsis) { display: none; }
+.hw-pagination[data-display='compact'] .hw-pagination-arrow { min-inline-size: 44px; min-block-size: 44px; block-size: auto; }
+@media (max-width: 39.999rem) {
+  .hw-pagination[data-display='responsive'] { display: grid; grid-template-columns: minmax(min-content, auto) minmax(min-content, 1fr) minmax(min-content, auto); }
+  .hw-pagination[data-display='responsive'] .hw-pagination-status { display: block; }
+  .hw-pagination[data-display='responsive'] :is(.hw-pagination-item, .hw-pagination-gap, .hw-pagination-ellipsis) { display: none; }
+  .hw-pagination[data-display='responsive'] .hw-pagination-arrow { min-inline-size: 44px; min-block-size: 44px; block-size: auto; }
+  /* The numbers need the width here. The words are still the name of the arrow. */
+  .hw-pagination:not([data-display]) .hw-pagination-arrow-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Beside a status there is room for the words on a phone, until the reader makes the text larger. */
+@media (max-width: 19.999rem) {
+  .hw-pagination .hw-pagination-arrow-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 @media (max-width: 576px) {
   :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
   --hw-profile-page-size: 30px;
 }
   .hw-pagination { gap: 6px; }
-  .hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page], .hw-pagination-ellipsis) { font-size: 12px; }
+  .hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page], .hw-pagination-ellipsis) { font-size: var(--hw-text-xs); }
   .hw-pagination .hw-pagination-arrow { min-inline-size: 40px; min-block-size: 40px; block-size: 40px; }
   .hw-pagination .hw-pagination-gap-trigger { min-inline-size: 40px; }
   .hw-pagination-arrow::before { inline-size: 16px; block-size: 16px; }
+  /* Under the middle of the row, where there is always room. */
+  .hw-pagination-gap { position: static; }
+  .hw-pagination-menu { inset-inline: 0; margin-inline: auto; max-inline-size: 100%; translate: var(--hw-panel-shift, none); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page]) { transition: none; }
 }
 @media (forced-colors: active) {
   .hw-pagination-arrow::before { background: ButtonText; forced-color-adjust: none; }
+  a.hw-pagination-arrow[href]::before { background: LinkText; }
   .hw-pagination-arrow:is(:disabled, [aria-disabled='true'])::before { background: GrayText; }
   .hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible { outline-color: Highlight; }
   .hw-pagination [aria-current='page'] { outline: 2px solid Highlight; outline-offset: -2px; }
   .hw-pagination [aria-current='page']::after { background: Highlight; forced-color-adjust: none; }
-  .hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page'] { outline-color: GrayText; }
+  .hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page']:not(:focus-visible) { outline-color: GrayText; }
   .hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page']::after { background: GrayText; }
   .hw-pagination-menu { border-color: CanvasText; }
 }

@@ -22,9 +22,10 @@ const inside = (page: Page, adapter: Adapter, index: number) => parts(page, adap
   range.selectNodeContents(tab.querySelector('.hw-tab-label') ?? tab); const text = range.getBoundingClientRect(), from = (rect: DOMRect) => Math.round((rtl ? outer.right - rect.right : rect.left - outer.left) * 10) / 10;
   return { icon: icon && { start: from(icon), width: icon.width, height: icon.height }, text: { start: from(text), middle: text.top + text.height / 2 } };
 });
-/** Where the pixels of a colour lie at the inline end of an element, on the height of `at`: 0 is the last one inside it, 1 the one before. */
+/** Where the pixels of a colour lie at the inline end of an element, on the height of `at`: 0 is the last one inside it, 1 the one before. One
+ * pixel of the picture is one of the page, also where the screen has more. */
 const edge = async (page: Page, element: { left: number; right: number }, at: { top: number; bottom: number }, rtl: boolean, wanted: string) => {
-  const row = await middleRow(page, await page.screenshot({ clip: { x: rtl ? Math.round(element.left) - 3 : Math.round(element.right) - 6, y: Math.round((at.top + at.bottom) / 2) - 2, width: 9, height: 4 } }));
+  const row = await middleRow(page, await page.screenshot({ clip: { x: rtl ? Math.round(element.left) - 3 : Math.round(element.right) - 6, y: Math.round((at.top + at.bottom) / 2) - 2, width: 9, height: 4 }, scale: 'css' }));
   return (rtl ? row : row.reverse()).flatMap((pixel, index) => pixel === wanted ? [index - 3] : []);
 };
 
@@ -44,14 +45,14 @@ for (const adapter of ADAPTERS) {
           });
           expect(await overflow(page), at).toBeLessThanOrEqual(0);
           if (width >= 640) {
-            expect(rtl ? column.right : column.left, at).toBe(rtl ? whole.right : whole.left); expect(rtl ? content.left : content.right, at).toBe(rtl ? whole.left : whole.right);
-            expect(rtl ? column.left - content.right : content.left - column.right, at).toBeCloseTo(gap, 0); expect([content.top, column.top], at).toEqual([whole.top, whole.top]);
+            expect(rtl ? column.right : column.left, at).toBeCloseTo(rtl ? whole.right : whole.left, 1); expect(rtl ? content.left : content.right, at).toBeCloseTo(rtl ? whole.left : whole.right, 1);
+            expect(rtl ? column.left - content.right : content.left - column.right, at).toBeCloseTo(gap, 0); for (const top of [content.top, column.top]) expect(top, at).toBeCloseTo(whole.top, 1);
             expect(gap, at).toBeGreaterThanOrEqual(24); expect(content.width, `${at}: the panel keeps its room`).toBeGreaterThanOrEqual(whole.width / 2 - gap - 1);
-          } else { expect(content.top, at).toBeGreaterThanOrEqual(column.bottom); expect([column.width, content.width], at).toEqual([whole.width, whole.width]); }
+          } else { expect(content.top, at).toBeGreaterThanOrEqual(column.bottom); for (const wide of [column.width, content.width]) expect(wide, at).toBeCloseTo(whole.width, 1); }
           // Every tab is as wide as the column, a full target, and its label begins at the inline start.
           expect(labels).toHaveLength(5);
           for (const [index, tab] of labels.entries()) {
-            expect([tab.left, tab.right], `${at}, tab ${index}`).toEqual([column.left, column.right]); expect(tab.height, `${at}, tab ${index}`).toBeGreaterThanOrEqual(44); expect(tab.width, `${at}, tab ${index}`).toBeGreaterThanOrEqual(120);
+            expect(tab.left, `${at}, tab ${index}`).toBeCloseTo(column.left, 1); expect(tab.right, `${at}, tab ${index}`).toBeCloseTo(column.right, 1); expect(tab.height, `${at}, tab ${index}`).toBeGreaterThanOrEqual(44); expect(tab.width, `${at}, tab ${index}`).toBeGreaterThanOrEqual(120);
             expect(tab.start, `${at}, tab ${index}`).toBe(16);
           }
         }

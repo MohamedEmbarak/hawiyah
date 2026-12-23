@@ -11,7 +11,7 @@ const show = (html: string, selector: string) => { document.body.innerHTML = htm
 const popups = [
   '<dialog class="hw-dialog" open></dialog>', '<div class="hw-drawer"></div>', '<ul class="hw-listbox"></ul>', '<span class="hw-tooltip"></span>', '<div class="hw-toast"></div>',
   '<div class="hw-popover-panel"></div>', '<div class="hw-menu-content"></div>', '<div class="hw-menu"><div role="menu" id="popup"></div></div>', '<div class="hw-popover"><div data-hw-panel id="popup"></div></div>',
-  '<ul class="hw-search-suggestions"></ul>', '<div class="hw-tab-overflow-menu"></div>', '<div class="hw-portal-branch-panel"></div>',
+  '<ul class="hw-search-suggestions"></ul>', '<div class="hw-tab-overflow-menu"></div>', '<div class="hw-portal-branch-panel"></div>', '<div class="hw-pagination-menu"></div>',
 ];
 afterEach(() => { document.body.innerHTML = ''; });
 

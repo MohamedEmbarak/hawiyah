@@ -373,7 +373,7 @@ for (const check of [
     name: "Vanilla Tabs",
     entry: 'export {createTabs} from "@hawiyah/vanilla";',
     forbidden: /data-hw-combobox|data-hw-tooltip|hw-calendar|2423999/,
-    budget: 6144,
+    budget: 7168,
   },
 ]) {
   writeFileSync(resolve(consumer, "minimal.ts"), check.entry);

@@ -167,7 +167,7 @@
    4.5:1. A light card on such a surface takes them back with "false"; what opens above the page does so by itself. */
 :where([data-on-color='false'], .hw-dialog, .hw-drawer, .hw-listbox, .hw-tooltip, .hw-toast, .hw-popover-panel, .hw-menu-content,
   :is(.hw-popover, .hw-menu) > :is([data-hw-panel], [data-hw-popover-panel], [role='menu']), .hw-search-suggestions, .hw-tab-overflow-menu,
-  .hw-portal-branch-panel) {
+  .hw-portal-branch-panel, .hw-pagination-menu) {
   --hw-on-color: initial;
   --hw-on-color-hover: initial;
   --hw-on-color-pressed: initial;
