@@ -171,7 +171,7 @@ is a function that returns the whole string, or a string with the same
 | `createTabs` | `overflowLabel` when overflow is `menu` |
 | `createTagInput` | `getRemoveLabel(tag)`; `requiredMessage` when required |
 | `createToastRegion` | `label`; `getDismissLabel(toast)` (the toast element; template attribute `{title}`) for dismissible toasts |
-| `createToggleGroup` | `requiredMessage` for a required multiple group |
+| `createToggleGroup` | `requiredMessage` for a required multiple group; `clearLabel` for the button that takes a single answer back, `clearedMessage` for what a screen reader hears after it |
 
 ### Common texts, language and calendar
 
@@ -331,13 +331,16 @@ gives one development warning, since its child has usually lost its `aria-level`
 `createTabs` looks for each panel inside its root, so a root may be enhanced
 before it is inserted into the document; a panel outside the root is rejected.
 
-**ToggleGroup.** Single mode: `label > input[type=radio] + text` per option
-(no class, span or `data-selected`), empty value `''`, `required` on the radios.
+**ToggleGroup.** The options stand in `div.hw-toggle-group-list`, and the fieldset
+carries `data-orientation`. Single mode: `label > input[type=radio] + text` per option,
+empty value `''`, `required` on the radios.
 Multiple mode: `button.hw-button[type=button][data-variant=secondary][data-size=md][data-hw-value][aria-pressed]`,
-empty value `[]`, values submitted as hidden inputs under `data-hw-name`;
+empty value `[]`, values in the order of the options, submitted as hidden inputs under
+`data-hw-name`;
 `data-hw-required="true"` with `data-hw-required-message` asks for at least one
 option, through a visually hidden unnamed checkbox that the controller adds and
-that blocks the submission. Read-only is `data-hw-readonly="true"`. See
+that blocks the submission. Read-only is `data-hw-readonly="true"`. Markup of 0.4, with
+the options in the fieldset itself, keeps its look and its behavior. See
 [EXPANSION-API.md](EXPANSION-API.md) for RangeSlider, TagInput, PinInput,
 MultiSelect, PasswordField and FileDropzone.
 

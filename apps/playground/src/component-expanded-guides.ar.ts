@@ -256,13 +256,15 @@ export const arabicExpandedGuides: Record<string, GuideInput> = {
   }),
   'toggle-group': localized('toggle-group', {
     summary: 'اختيار وضع واحد حصري أو عدة خيارات مستقلة. يستخدم الوضع المفرد أزرار radio، والمتعدد أزرارًا ذات حالة ضغط.',
-    usage: `<fieldset class="hw-toggle-group" data-hw="toggle-group" data-variant="segmented">
-  <legend>طريقة العرض</legend>
-  <label><input type="radio" name="view" value="list" checked> قائمة</label>
-  <label><input type="radio" name="view" value="grid"> شبكة</label>
+    usage: `<fieldset class="hw-toggle-group" data-hw="toggle-group" role="radiogroup" aria-labelledby="view-legend" data-variant="segmented" data-orientation="horizontal">
+  <legend class="hw-label" id="view-legend">طريقة العرض</legend>
+  <div class="hw-toggle-group-list">
+    <label><input type="radio" name="view" value="list" checked>قائمة</label>
+    <label><input type="radio" name="view" value="grid">شبكة</label>
+  </div>
 </fieldset>`,
     lifecycle: ['اختر نموذج التحديد المفرد أو المتعدد وهيّئ المجموعة بعد تركيبها.', 'يعيد الوضع المفرد قيمة نصية من radio. يبدّل المتعدد aria-pressed ويعيد مصفوفة قيم نصية.', 'يحدد التطبيق أثر كل اختيار. تعيد إعادة الضبط الاختيار الابتدائي وتصدر hw:change إذا تغيّر.', 'أنه المتحكم قبل استبدال عناصر المجموعة ونظّف الآثار الجانبية التي يملكها التطبيق.'],
-    api: ['فعّل الوضع المتعدد؛ استخدم خيارات radio الأصلية في الوضع الآخر.', 'معرّف ثابت على زر الوضع المتعدد.', 'طريقة العرض في جميع المحولات؛ يستخدم HTML الخاصية data-variant.', 'يتبع شكل القيمة الوضع المفرد أو المتعدد في React.', 'يبقى الاختيار للقراءة فقط قابلًا للتركيز ويرسل قيم الخيارات المتاحة.', 'لا ترسل المجموعة المعطلة أو خياراتها المعطلة قيمًا.', 'خيار واحد على الأقل. في الوضع المتعدد يقدّم التطبيق requiredMessage نصًا للتحقق؛ وتستخدم Vanilla السمتين data-hw-required وdata-hw-required-message.'],
+    api: ['فعّل الوضع المتعدد؛ استخدم خيارات radio الأصلية في الوضع الآخر.', 'معرّف ثابت على زر الوضع المتعدد.', 'طريقة العرض في جميع المحولات؛ يستخدم HTML الخاصية data-variant.', 'أيقونة قبل النص، أو وحدها مع ظهور الاسم في فقاعة.', 'أعمدة متساوية على كامل العرض، أو مقاطع بعضها تحت بعض.', 'زر يسحب الإجابة من مجموعة الاختيار المفرد، وما يسمعه مستخدم قارئ الشاشة بعدها.', 'محتوى خاص للمقطع من سجل التطبيق.', 'يتبع شكل القيمة الوضع المفرد أو المتعدد في React؛ وترد القيم المتعددة بترتيب الخيارات.', 'يبقى الاختيار للقراءة فقط قابلًا للتركيز ويرسل قيم الخيارات المتاحة.', 'لا ترسل المجموعة المعطلة أو خياراتها المعطلة قيمًا.', 'خيار واحد على الأقل. في الوضع المتعدد يقدّم التطبيق requiredMessage نصًا للتحقق؛ وتستخدم Vanilla السمتين data-hw-required وdata-hw-required-message.'],
     accessibility: ['وفّر legend، أو سمِّ المجموعة عبر aria-label أو aria-labelledby، وعندها يصبح المدخل label اختياريًا.', 'تحتاج الأزرار المضغوطة تسمية ثابتة وaria-pressed، بينما يحتفظ radio بسلوك الأسهم الأصلي.', 'استخدم Tabs إذا كانت الخيارات تتحكم في لوحات تبويب مرتبطة.'],
     variants: ['مقاطع متجاورة: segmented', 'حدود خارجية: outline', 'اختيار مفرد أو متعدد'],
   }),

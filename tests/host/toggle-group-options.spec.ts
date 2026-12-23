@@ -6,7 +6,8 @@ import { ADAPTERS, box, computed, openCase, section, type Adapter } from './supp
 
 /* What the segments of a ToggleGroup hold and how they are laid out. LOOK-03 in look.spec.ts holds the colours of every state,
    with the markup of 0.4 in its vanilla case; toggle-group.spec.ts the four adapters against each other. */
-qualityCases('toggle-group-options');
+// Angular sets `checked` as a property.
+qualityCases('toggle-group-options', { ignoreAttributes: ['checked'] });
 
 const id = 'toggle-group-options', languages = ['en', 'ar'] as const, themes = ['dga', 'hawiyah'] as const;
 const at = (page: Page, adapter: Adapter, name: string) => section(page, adapter).locator(`[data-look="${name}"]`);
@@ -23,7 +24,7 @@ for (const adapter of ADAPTERS) {
     for (const name of ['icons', 'alone']) {
       const all = segments(page, adapter, name); expect(rounded((await boxes(all)).map(({ height }) => height)), name).toEqual([36]);
       for (const [index, segment] of (await boxes(all)).entries()) {
-        const icon = await box(all.nth(index).locator('.hw-icon')); expect(segment.width, name).toBeGreaterThanOrEqual(76); expect([icon.width, icon.height, Math.round((icon.top + icon.bottom - segment.top - segment.bottom) / 2)], name).toEqual([20, 20, 0]);
+        const icon = await box(all.nth(index).locator('.hw-icon')); expect(segment.width, name).toBeGreaterThanOrEqual(76); expect([icon.width, icon.height, Math.abs(Math.round((icon.top + icon.bottom - segment.top - segment.bottom) / 2))], name).toEqual([20, 20, 0]);
         if (name === 'alone') expect(Math.abs((icon.left + icon.right - segment.left - segment.right) / 2)).toBeLessThanOrEqual(1);
         else { const text = (await textBoxes(all))[index]!; expect(Math.round(lang === 'ar' ? icon.left - text.right : text.left - icon.right)).toBe(8); }
       }
@@ -107,6 +108,9 @@ for (const adapter of ADAPTERS) {
     expect(await computed(all.nth(1).locator('input'), ['outline-style', 'outline-width'])).toEqual({ 'outline-style': 'solid', 'outline-width': '2px' }); expect(await boxes(all.nth(1).locator('input'))).toEqual(await boxes(all.nth(1)));
     const bubble = all.nth(1).locator('.hw-tooltip'); await expect(bubble).toBeVisible(); const [own, label] = [await box(all.nth(1)), await box(bubble)]; expect(Math.abs(own.top - label.bottom - 8)).toBeLessThanOrEqual(1); expect((await computed(at(page, adapter, 'alone').locator('.hw-toggle-group-list'), ['clip-path']))['clip-path']).toBe('none');
     await page.keyboard.press('ArrowRight'); expect(await fill(2)).not.toBe(await fill(1)); await expect(at(page, adapter, 'alone').getByRole('radio', { name: 'Map' })).toBeChecked();
+    // The frame of the outline variant and the grey text of an unavailable option.
+    const look = (name: string, index: number, property: string) => computed(segments(page, adapter, name).nth(index), [property]).then((style) => style[property]);
+    expect(await look('full-outline', 0, 'border-top-color')).not.toBe(await look('full-outline', 1, 'border-top-color')); expect(await look('icons', 2, 'color')).not.toBe(await look('icons', 0, 'color')); expect(await look('icons', 2, 'cursor')).toBe('not-allowed');
   });
 
   test(`${id} ${adapter} [TOGGLE-GROUP-58] on touch a tap chooses, and a long press on an icon alone shows its name and chooses nothing`, async ({ page }) => {

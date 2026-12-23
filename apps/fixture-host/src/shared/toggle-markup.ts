@@ -13,7 +13,7 @@ const directional = /^arrow-(left|right|up-right)-/;
 const attributes = (values: Record<string, unknown>) => Object.entries(values).filter(([, value]) => value !== undefined && value !== false && value !== '').map(([name, value]) => ` ${name}="${value === true ? 'true' : String(value)}"`).join('');
 
 /** The documented markup, as an application writes it for the vanilla adapter. `drawn` is the own content of a segment. */
-export function toggleMarkup({ id, label, options, value, multiple, name = id, variant = 'segmented', orientation = 'horizontal', fullWidth, iconOnly, labelHidden, required, disabled, readOnly, hint, error, clearLabel, clearedMessage, requiredMessage }: ToggleShape, drawn?: (item: SegmentShape, index: number) => string): string {
+export function toggleMarkup({ id, label, options, value, multiple, name, variant = 'segmented', orientation = 'horizontal', fullWidth, iconOnly, labelHidden, required, disabled, readOnly, hint, error, clearLabel, clearedMessage, requiredMessage }: ToggleShape, drawn?: (item: SegmentShape, index: number) => string): string {
   const chosen = typeof value === 'string' ? [value] : value ?? [];
   const reason = (option: SegmentShape, index: number) => option.disabled && option.disabledReason ? `${id}-${index}-reason` : undefined;
   const segments = options.map((option, index) => {
@@ -23,7 +23,7 @@ export function toggleMarkup({ id, label, options, value, multiple, name = id, v
     const content = `${own ?? `${icon}${alone ? '' : option.label}`}${alone ? `<span class="hw-tooltip" role="tooltip" id="${id}-${index}-name" hidden>${option.label}</span>` : ''}`;
     return multiple
       ? `<button${attributes({ type: 'button', class: 'hw-button', 'data-variant': 'secondary', 'data-size': 'md', 'data-hw-value': option.value, 'aria-pressed': String(selected), ...aria, 'data-disabled': off, 'aria-disabled': readOnly || Boolean(why && !disabled) })}${off && (!why || disabled) ? ' disabled' : ''}>${content}</button>`
-      : `<label${attributes({ 'data-selected': selected, 'data-disabled': off })}><input${attributes({ type: 'radio', name, value: option.value, ...aria, 'aria-disabled': readOnly })}${selected ? ' checked' : ''}${readOnly ? ' readonly' : ''}${required ? ' required' : ''}${off ? ' disabled' : ''}>${content}</label>`;
+      : `<label${attributes({ 'data-selected': selected, 'data-disabled': off })}><input${attributes({ type: 'radio', name: name ?? id, value: option.value, ...aria, 'aria-disabled': readOnly })}${selected ? ' checked' : ''}${readOnly ? ' readonly' : ''}${required ? ' required' : ''}${off ? ' disabled' : ''}>${content}</label>`;
   }).join('');
   const reasons = options.map((option, index) => { const own = reason(option, index); return own ? `<p class="hw-option-reason" id="${own}">${option.disabledReason}</p>` : ''; }).join('');
   return `<fieldset${attributes({ class: 'hw-toggle-group', role: multiple ? undefined : 'radiogroup', 'aria-labelledby': multiple ? undefined : `${id}-legend`, 'aria-required': !multiple && required, 'aria-orientation': !multiple && orientation === 'vertical' ? 'vertical' : undefined, 'aria-describedby': [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' '), 'aria-invalid': Boolean(error), 'data-variant': variant, 'data-orientation': orientation, 'data-full-width': fullWidth,
@@ -34,6 +34,6 @@ export function toggleMarkup({ id, label, options, value, multiple, name = id, v
 
 /** The same group in an Angular template. `more` holds what the template binds besides, such as `(valueChange)="save($event)"`. */
 export function toggleTemplate({ id, ...shape }: ToggleShape, more = ''): string {
-  const bound = Object.entries({ controlId: id, name: id, ...shape }).filter(([, value]) => value !== undefined);
+  const bound = Object.entries({ controlId: id, ...shape }).filter(([, value]) => value !== undefined);
   return `<hw-toggle-group ${bound.map(([name, value]) => typeof value === 'string' ? `${name}="${value}"` : `[${name}]='${JSON.stringify(value)}'`).join(' ')}${more && ` ${more}`} />`;
 }

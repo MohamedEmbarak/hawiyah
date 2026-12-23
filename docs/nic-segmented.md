@@ -32,7 +32,7 @@ ownership. The empty value is `''` in single mode and `[]` in multiple mode.
 Recorded decisions for 0.3.0:
 
 - Option markup is `label > input[type=radio]` followed by the text, without a
-  class, span or `data-selected`; multiple-mode buttons are
+  class or a span around the text; multiple-mode buttons are
   `button.hw-button[data-variant="secondary"][data-size="md"]` in every adapter.
 - `label`, `hint`, `error`, `required`, `name`, `form`, read-only, `options`,
   `variant` and `labelHidden` are inputs in React, Vue and Angular. `required`
@@ -42,6 +42,30 @@ Recorded decisions for 0.3.0:
   given, unless `aria-label` or `aria-labelledby` names the group.
 - The Angular `hw-toggle-group` host generates no box (`display: contents`),
   so its fieldset is the flex or grid item, as in React and Vue.
+
+Recorded decisions for 1.0:
+
+- The segments stand in `div.hw-toggle-group-list` inside the fieldset, which carries
+  `data-orientation`. The box of the original themes is drawn around that list, so the
+  hint, the error, a reason and the button that takes the answer back stand below it
+  and do not widen it. HTML with the segments in the fieldset itself, as in 0.4, keeps
+  its look; `packages/styles/test/toggle-group.test.ts` and
+  `tests/host/toggle-group-options.spec.ts` compare the two.
+- The scripts write `data-selected="true"` and `data-disabled="true"` on a segment.
+  Firefox 120, the oldest one that is supported, does not know `:has()`.
+- A group of one is `role="radiogroup"`, named by the id of its legend, with
+  `aria-required` when it is required. A group of several keeps the role of its fieldset.
+- An icon is 20px and stands 8px before the text. Alone it is centered in the measured
+  segment: 36px high, 76px wide or more, 48px high on a phone. The label of the option
+  is then the last child of the segment, `span.hw-tooltip`, which names the control.
+- A description of an option is not shown: the measured segment has one line. A reason
+  why an option is unavailable stands below the segments for the same reason.
+- `fullWidth` and `orientation="vertical"` change the layout alone, never the height,
+  the font or the radius. There is no size and no shape, since the source has one of each.
+- Several values are reported in the order of the options, not in the order in which
+  they were pressed.
+- In a group of several the arrow keys, Home and End move between the buttons in the
+  direction of the text and press nothing; every button keeps its Tab stop.
 
 ButtonGroup accepts `variant="default|attached"` and
 `orientation="horizontal|vertical"` in React, Vue and Angular. Vanilla uses

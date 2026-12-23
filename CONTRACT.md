@@ -395,6 +395,15 @@ prevented, so the browser's own report remains.
   application's `error` wins when both exist.
 - Status that is not an error is never in `.hw-error`: it is a
   `role="status"` element that exists, empty, from the first render.
+- A group of radio buttons that stand for one answer (Rating, ToggleGroup without
+  `multiple`) is `role="radiogroup"`, named by the id of its legend, with `aria-required`
+  when it is required. `clearLabel` adds a button that takes the answer back, since a radio
+  button cannot be unchecked: it shows while there is an answer and the group is neither
+  required, disabled nor read-only, reports the empty value once and hands the focus to the
+  first option. `clearedMessage` is then announced. `requiredMessage` replaces the words of
+  the browser and is optional there.
+- Several values are reported, submitted and rendered in the order of the options, never in
+  the order in which they were chosen. Values without an option keep their order at the end.
 - A required ToggleGroup needs at least one option. Radios carry `required`
   themselves; toggle buttons take no part in constraint validation, so a
   `multiple` group renders one unnamed checkbox, hidden visually and from

@@ -24,12 +24,12 @@ describe.each(palettes)('ToggleGroup in %s, %s', (theme, mode) => {
     const states: Scene[] = [{}, { input: 'data-is="focus-visible focus"' }, { group: 'data-hw-readonly="true"', input: 'readonly aria-disabled="true"' }, { group: 'disabled' }, { input: 'disabled' }, { group: 'aria-invalid="true"' }, { group: 'aria-invalid="true" data-hw-readonly="true"', input: 'readonly aria-disabled="true"' }, { label: 'data-is="hover"' }, { label: 'data-is="hover active"' }, { legend: 'hw-label hw-sr-only' }];
     for (const variant of ['segmented', 'outline']) for (const kind of ['radio', 'button'] as const) for (const state of states) { const scene = { variant, kind, ...state }, flat = read(scene, 'flat'); expect(read(scene, 'list'), JSON.stringify(scene)).toEqual(flat); }
   });
-  it('[TOGGLE-GROUP-41] a browser without :has() tells the chosen and the unavailable segment by the attributes that the script writes', () => {
-    for (const variant of ['segmented', 'outline']) for (const group of ['', 'data-hw-readonly="true"', 'aria-invalid="true"']) {
-      // The radio button in the label does not say it here, so only the attribute can.
-      const marked = read({ variant, group, chosen: false, label: 'data-selected="true"' }, 'list')[0], usual = read({ variant, group }, 'list')[0]; expect(marked, `${variant} ${group}`).toEqual(usual);
+  it('[TOGGLE-GROUP-41] a segment follows its radio button, also when a browser restores another choice without telling the script', () => {
+    // data-selected still names the first segment, and data-disabled one that the application has made available again.
+    for (const variant of ['segmented', 'outline']) {
+      const scene = { variant, chosen: false, label: 'data-selected="true" data-disabled="true"' }, usual = read({ variant, chosen: false }, 'list'); expect(read(scene, 'list'), variant).toEqual(usual);
+      expect(read({ ...scene, kind: 'button', label: 'data-disabled="true"' }, 'list'), variant).toEqual(read({ variant, kind: 'button', chosen: false }, 'list'));
     }
-    for (const variant of ['segmented', 'outline']) { const [marked] = show('list', { variant, chosen: false, label: 'data-disabled="true"' }).all, color = look.style(marked!, 'color'), cursor = look.style(marked!, 'cursor'); expect([color, cursor]).toEqual([look.token('color-on-disabled'), 'not-allowed']); }
   });
   it('[TOGGLE-GROUP-42] the box of a theme stands around the segments alone, so a hint, a reason or a button beside them does not make it wider', () => {
     const { group, box } = show('list'), edge = (element: Element) => [look.style(element, 'border-width'), look.style(element, 'background-color')];

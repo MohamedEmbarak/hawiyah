@@ -1,9 +1,9 @@
 import {expect,test,type Locator} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 async function geometry(group:Locator,mobile=false){
-  const segments=group.locator(':scope > label, :scope > button');
+  const list=group.locator('.hw-toggle-group-list'),segments=list.locator(':scope > label, :scope > button');
   // A group with its label in view starts at the edge of the other fields of a form.
-  await expect(group).toHaveCSS('column-gap','0px');await expect(group).toHaveCSS('padding-inline-start','0px');
+  await expect(list).toHaveCSS('column-gap','0px');await expect(list).toHaveCSS('padding-inline-start','0px');
   await expect(segments.first()).toHaveCSS('font-size','16px');await expect(segments.first()).toHaveCSS('line-height','24px');
   const boxes=await segments.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
   for(const box of boxes){expect(box.height).toBe(mobile?48:36);expect(box.width).toBeGreaterThanOrEqual(76);}
@@ -26,7 +26,7 @@ for(const dir of ['rtl','ltr'])test(`NIC segmented states and grouped actions in
   test.setTimeout(120000);await page.goto('/#component/toggle-group');const previews=page.locator('.component-preview');await previews.evaluateAll((nodes,dir)=>nodes.forEach(node=>{node.setAttribute('dir',dir);node.setAttribute('data-hw-mode','light');}),dir);
   const group=previews.first().locator('.hw-toggle-group'),labels=group.locator('label');await geometry(group);
   // Without it the side padding of the source stays.
-  const legend=group.locator('legend');await legend.evaluate(el=>el.classList.add('hw-sr-only'));await expect(group).toHaveCSS('padding-inline-start','8px');await legend.evaluate(el=>el.classList.remove('hw-sr-only'));
+  const legend=group.locator('legend');await legend.evaluate(el=>el.classList.add('hw-sr-only'));await expect(group.locator('.hw-toggle-group-list')).toHaveCSS('padding-inline-start','8px');await legend.evaluate(el=>el.classList.remove('hw-sr-only'));
   await expect(labels.first()).toHaveCSS('background-color','rgb(12, 17, 27)');await expect(labels.first()).toHaveCSS('color','rgb(255, 255, 255)');
   await labels.nth(1).hover();await expect(labels.nth(1)).toHaveCSS('background-color','rgb(249, 250, 251)');
   await page.mouse.down();await expect(labels.nth(1)).toHaveCSS('background-color','rgb(12, 17, 27)');await page.mouse.up();await expect(group.locator('input').nth(1)).toBeChecked();
@@ -40,7 +40,7 @@ for(const dir of ['rtl','ltr'])test(`NIC segmented states and grouped actions in
   await page.setViewportSize({width:390,height:844});await geometry(group,true);await group.screenshot({path:info.outputPath(`segmented-${dir}-mobile.png`)});
   await group.evaluate(el=>el.setAttribute('data-hw-mode','dark'));await expect(labels.first()).toHaveCSS('background-color','rgb(229, 231, 235)');
   await group.evaluate(el=>{el.setAttribute('data-hw-theme','custom');el.style.setProperty('--hw-color-segment-selected','#123456');});await expect(labels.first()).toHaveCSS('background-color','rgb(18, 52, 86)');
-  await group.evaluate(el=>{el.setAttribute('data-hw-theme','hawiyah');el.style.removeProperty('--hw-color-segment-selected');});await expect(group).toHaveCSS('column-gap','4px');
+  await group.evaluate(el=>{el.setAttribute('data-hw-theme','hawiyah');el.style.removeProperty('--hw-color-segment-selected');});await expect(group.locator('.hw-toggle-group-list')).toHaveCSS('column-gap','4px');
   await group.evaluate(el=>el.setAttribute('data-hw-theme','dga'));await page.emulateMedia({reducedMotion:'reduce',forcedColors:'active'});await expect(labels.first()).toHaveCSS('transition-property','none');await group.locator('input').first().focus();await expect(labels.first()).toHaveCSS('outline-style','solid');
   await outline.locator('button').first().focus();await expect(outline.locator('button').first()).toHaveCSS('outline-style','solid');await page.emulateMedia({forcedColors:'none'});await page.goto('/#component/button-group');for(const g of await page.locator('.component-preview .hw-button-group[data-variant="attached"]').all())await attached(g);
 });

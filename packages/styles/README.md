@@ -68,7 +68,8 @@ compiler, or CSS-in-JS runtime.
 | Search | `hw-search-field`, `hw-search-control`, `hw-search-clear`, `hw-search-suggestions`, `hw-search-option`, `hw-search-submit`; composition: `hw-search-form`, `hw-search-terms`, `hw-search-term`, `hw-search-advanced`; active option uses `aria-selected="true"` |
 | Choices | `hw-choice` on a label; `hw-checkbox`, `hw-radio`, `hw-switch` on native inputs |
 | Choice groups | `hw-radio-group` and `hw-checkbox-group` on a `fieldset` with `hw-field`; `data-orientation="vertical|horizontal"` |
-| Choice group parts | `hw-choice-list` around the options; `hw-choice-description` on the text under the label of an option |
+| Choice group parts | `hw-choice-list` around the options; `hw-choice-description` on the text under the label of an option; `hw-option-reason` on the text that says why an option is unavailable; `hw-choice-clear` on the button that takes an answer back |
+| Toggle group | `hw-toggle-group` with `data-variant="segmented|outline"`, `data-orientation="horizontal|vertical"` and `data-full-width="true"`; `hw-toggle-group-list` around the segments, each with `data-selected="true"` and `data-disabled="true"` where they apply; [source notes](../../docs/nic-segmented.md) |
 | Tabs | `hw-tabs`, `hw-tab-list`, `hw-tab`, `hw-tab-panel`; `aria-selected`; optional vertical `aria-orientation` |
 | Tab overflow | `hw-tab-bar`, `hw-tabs-overflow` (`details`), `hw-tab-overflow-trigger` (`summary`), `hw-tab-overflow-menu`, `hw-tab-overflow-item`; controller-owned `data-hw-overflow-hidden`; [source and keyboard notes](../../docs/nic-tabs.md) |
 | Content navigation | `hw-content-nav`, `hw-content-nav-heading`, `hw-content-nav-list`, `hw-content-nav-sublist`, `hw-content-nav-link`, `hw-content-nav-marker`, `hw-content-nav-label`; `aria-current="location"`; optional `data-sticky="true"`, `--hw-content-nav-top`, `--hw-content-nav-bottom-reserve`, `--hw-content-nav-indent` |

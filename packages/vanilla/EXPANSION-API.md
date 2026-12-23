@@ -347,8 +347,8 @@ message is written as the one of DatePicker is, into an empty `[data-hw-error]` 
 submission. An authored `.hw-error` with text wins.
 
 ```html
-<fieldset class="hw-toggle-group" data-hw="toggle-group" aria-describedby="view-hint"><legend class="hw-label">View<span class="hw-required-marker" aria-hidden="true"> *</span></legend><label><input type="radio" name="view" value="list" required>List</label><label><input type="radio" name="view" value="grid" required>Grid</label><p class="hw-hint" id="view-hint">Choose how results are shown.</p></fieldset>
-<div class="hw-toggle-group" data-hw="toggle-group" data-hw-multiple="true" role="group" aria-label="Text style"><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-value="bold" aria-pressed="false">Bold</button><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-value="italic" aria-pressed="false">Italic</button></div>
+<fieldset class="hw-toggle-group" data-hw="toggle-group" role="radiogroup" aria-labelledby="view-legend" aria-required="true" aria-describedby="view-hint" data-orientation="horizontal"><legend class="hw-label" id="view-legend">View<span class="hw-required-marker" aria-hidden="true"> *</span></legend><div class="hw-toggle-group-list"><label><input type="radio" name="view" value="list" required>List</label><label><input type="radio" name="view" value="grid" required>Grid</label></div><p class="hw-hint" id="view-hint">Choose how results are shown.</p></fieldset>
+<div class="hw-toggle-group" data-hw="toggle-group" data-hw-multiple="true" role="group" aria-label="Text style" data-orientation="horizontal"><div class="hw-toggle-group-list"><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-value="bold" aria-pressed="false">Bold</button><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-value="italic" aria-pressed="false">Italic</button></div></div>
 <div class="hw-popover" data-hw="popover"><button class="hw-button" type="button" data-hw-trigger>Open information</button><div class="hw-popover-panel" data-hw-panel role="region" aria-label="Information" hidden><p>Useful information</p><button type="button" data-hw-close>Close</button></div></div>
 <div class="hw-menu" data-hw="menu"><button class="hw-button" type="button" data-hw-trigger>Actions</button><div class="hw-menu-content" data-hw-panel role="menu" aria-label="Actions" hidden><button class="hw-menu-item" type="button" role="menuitem" data-hw-value="edit">Edit</button><button class="hw-menu-item" type="button" role="menuitem" data-hw-value="archive" disabled>Archive</button><a class="hw-menu-item" role="menuitem" data-hw-value="help" href="#help">Help</a></div></div>
 <button type="button" data-hw-dialog-open="drawer">Open drawer</button><dialog id="drawer" class="hw-drawer" data-hw="drawer" data-side="end" aria-label="Request filters"><button type="button" data-hw-dialog-close>Close</button>…</dialog>
@@ -363,8 +363,34 @@ required with `data-hw-required="true"` (or the option `required`) and
 controller then adds one unnamed checkbox, hidden visually and from assistive
 technology, that blocks the submission while nothing is chosen and hands the
 focus to the first option. `destroy()` removes it.
+On a single group `data-hw-required-message` (`requiredMessage`) replaces the words of
+the browser for a missing answer.
 Hint and error are `p` elements after the options, referenced by the root's
 `aria-describedby`.
+
+A single group is `role="radiogroup"`, named by the id of its legend; the controller adds
+the role, `aria-labelledby` and `aria-required` where the markup has none.
+`data-hw-clear-label` (`clearLabel`) adds `button.hw-choice-clear` after the options while
+there is an answer that may be taken back: the group is neither required, disabled nor
+read-only. It reports `''`, moves the focus to the first option and says
+`data-hw-cleared-message` (`clearedMessage`) to a screen reader. `select('')` on the
+controller does the same without moving the focus.
+
+An icon stands before the text of an option. As the only content it names the option with a
+bubble, its last child, which the controller opens for the pointer, the keyboard focus and
+a long press:
+
+```html
+<label><input type="radio" name="view" value="map" aria-labelledby="view-map-name"><span class="hw-icon" data-icon="location-01" aria-hidden="true"></span><span class="hw-tooltip" role="tooltip" id="view-map-name" hidden>Map</span></label>
+```
+
+`data-orientation="vertical"`, with `aria-orientation="vertical"` on a single group, puts the
+options under each other; `data-full-width="true"` gives them equal columns over the whole
+width. Several values are reported and submitted in the order of the options. In a multiple
+group the arrow keys, Home and End move the focus between the buttons and press nothing.
+The reason why an option is unavailable stands after the list as `p.hw-option-reason`, and
+the option names its id in `aria-describedby`. A button with a reason carries
+`aria-disabled="true"` in place of `disabled`, so that it can be reached.
 Set `data-hw-readonly="true"` on the group to prevent pointer/keyboard selection
 while keeping its controls focusable and its enabled values available to forms.
 Changing that attribute restores editing. `disabled` fieldsets and disabled

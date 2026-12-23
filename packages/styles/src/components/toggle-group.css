@@ -17,8 +17,8 @@
    with a bubble, which is its last child: aria-labelledby="view-2-name" on the radio button or on the button, and
    <span class="hw-tooltip" role="tooltip" id="view-2-name" hidden>Cards</span>. On the fieldset, data-orientation="vertical"
    (with aria-orientation="vertical" where it is a radiogroup) puts the segments under each other and data-full-width="true"
-   gives them equal columns over the whole width. The scripts write data-selected and data-disabled; a browser with :has()
-   does not need them.
+   gives them equal columns over the whole width. The scripts write data-selected and data-disabled for a browser without
+   :has(); the others read the radio button itself.
 
    The markup of 0.4 has the segments in the fieldset itself, without the list and without data-orientation. It keeps its look. */
 :where(.hw-toggle-group button):focus-visible {
@@ -34,23 +34,23 @@
 .hw-toggle-group > legend { margin-block-end: var(--hw-space-2); padding: 0; font-size: var(--hw-profile-label-font, var(--hw-text-sm)); font-weight: var(--hw-weight-semibold); }
 .hw-toggle-group :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { --hw-icon-context-size: 1.25rem; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--hw-space-2); min-block-size: var(--hw-control-height-sm); padding: var(--hw-space-1) var(--hw-space-3); border: 1px solid transparent; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text-muted); font: inherit; font-size: var(--hw-text-sm); font-weight: var(--hw-weight-medium); cursor: pointer; }
 .hw-toggle-group label:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) input { position: absolute; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
-.hw-toggle-group :is([aria-pressed='true'], [data-selected='true'], label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { border-color: var(--hw-color-border); background: var(--hw-color-surface); color: var(--hw-color-primary-text); box-shadow: var(--hw-shadow-sm); }
+.hw-toggle-group :is([aria-pressed='true'], label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { border-color: var(--hw-color-border); background: var(--hw-color-surface); color: var(--hw-color-primary-text); box-shadow: var(--hw-shadow-sm); }
 .hw-toggle-group :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):hover:not(:disabled, [aria-disabled='true'], :has(input:disabled, input[readonly])) { color: var(--hw-color-primary-text); }
-.hw-toggle-group :is(button:disabled, [data-disabled='true'], label:has(input:disabled)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+.hw-toggle-group :is(button:disabled, button:where([data-disabled='true'][aria-disabled='true']), label:has(input:disabled)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { color: var(--hw-color-on-disabled); cursor: not-allowed; }
 /* The segments of the outline variant carry the frame, so it goes around them and not around the legend. Each one
    overlaps the next by its border, and the group keeps room for the last border: a wrapped row starts at the same edge. */
 .hw-toggle-group[data-variant='outline']:where(:not([data-orientation])), .hw-toggle-group[data-variant='outline'] > .hw-toggle-group-list { gap: 0; padding: 0; padding-inline-end: 1px; border: 0; border-radius: 0; background: transparent; }
 .hw-toggle-group[data-variant='outline'] :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { --hw-button-border: var(--hw-color-border-strong); --hw-button-disabled-border: var(--hw-color-border); box-sizing: border-box; min-block-size: var(--hw-control-height); margin-inline-end: -1px; padding-block: var(--hw-space-1); border: 1px solid var(--hw-button-border); border-radius: 0; background: var(--hw-color-surface); }
 .hw-toggle-group[data-variant='outline'] :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):first-of-type { border-start-start-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); border-end-start-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); }
 .hw-toggle-group[data-variant='outline'] :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):last-of-type { border-start-end-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); border-end-end-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); }
-.hw-toggle-group[data-variant='outline'] :is([aria-pressed='true'], [data-selected='true'], label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { --hw-button-border: var(--hw-color-primary); z-index: 1; border-color: var(--hw-button-border); background: var(--hw-color-primary-subtle); box-shadow: none; }
+.hw-toggle-group[data-variant='outline'] :is([aria-pressed='true'], label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { --hw-button-border: var(--hw-color-primary); z-index: 1; border-color: var(--hw-button-border); background: var(--hw-color-primary-subtle); box-shadow: none; }
 /* Without a list the gap between the segments stands above the hint and the error too. */
 .hw-toggle-group > :is(.hw-hint, .hw-error) { flex-basis: 100%; margin-block: calc(var(--hw-space-2) - var(--_hw-segment-gap, 0px)) 0; }
 .hw-toggle-group[data-orientation] > :is(.hw-hint, .hw-error) { flex-basis: auto; margin-block: 0; }
 .hw-toggle-group > .hw-error { margin-block-start: calc(var(--hw-space-2) + var(--hw-profile-error-offset, 0px) - var(--_hw-segment-gap, 0px)); }
 .hw-toggle-group[data-orientation] > .hw-error { margin-block-start: var(--hw-profile-error-offset, 0px); }
 @media (forced-colors: active) {
-  .hw-toggle-group :is([aria-pressed='true'], [data-selected='true'], label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .hw-toggle-group :is([aria-pressed='true'], label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { outline: 2px solid Highlight; outline-offset: -2px; }
   .hw-toggle-group :disabled:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { color: GrayText; }
 }
 .hw-toggle-group > .hw-hint { color: var(--hw-color-field-helper, var(--hw-color-text-muted)); font-size: var(--hw-profile-helper-size, var(--hw-text-sm)); }
@@ -144,13 +144,13 @@
 .hw-toggle-group:not([data-variant='outline']) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):last-of-type { border-start-end-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); border-end-end-radius: var(--hw-profile-segment-outer-radius, var(--hw-radius-sm)); }
 .hw-toggle-group:not([data-variant='outline']) :is(button,label) + :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before { content:''; pointer-events:none; position:absolute; inset-block:0; inset-inline-start:calc(-1 * var(--hw-profile-segment-separator,0px)); inline-size:var(--hw-profile-segment-separator,0px); background:var(--hw-color-border); }
 .hw-toggle-group:not([data-variant='outline']) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):hover:not(:disabled,[aria-disabled='true'],:has(input:disabled,input[readonly]),[aria-pressed='true'],:has(input:checked)) { background:var(--hw-dga-on,transparent) var(--hw-dga-off,var(--hw-color-segment-hover)); color:var(--hw-dga-on,var(--hw-color-primary-text)) var(--hw-dga-off,var(--hw-color-text)); }
-.hw-toggle-group:not([data-variant='outline']) :is([aria-pressed='true'],[data-selected='true'],label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) {
+.hw-toggle-group:not([data-variant='outline']) :is([aria-pressed='true'],label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) {
   background:var(--hw-color-segment-selected); color:var(--hw-color-on-segment-selected);
   border-color:var(--hw-profile-segment-selected-border,var(--hw-color-border)); box-shadow:var(--hw-profile-segment-selected-shadow,var(--hw-shadow-sm));
 }
 .hw-toggle-group:not([data-variant='outline']) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):active:not(:disabled,[aria-disabled='true'],:has(input:disabled,input[readonly])) { background:var(--hw-color-segment-selected); color:var(--hw-color-on-segment-selected); box-shadow:none; }
-.hw-toggle-group:not([data-variant='outline']) :is([aria-pressed='true'],[data-selected='true'],label:has(input:checked),:active):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before,
-.hw-toggle-group:not([data-variant='outline']) :is([aria-pressed='true'],[data-selected='true'],label:has(input:checked),:active) + :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before { opacity:0; }
+.hw-toggle-group:not([data-variant='outline']) :is([aria-pressed='true'],label:has(input:checked),:active):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before,
+.hw-toggle-group:not([data-variant='outline']) :is([aria-pressed='true'],label:has(input:checked),:active) + :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before { opacity:0; }
 /* A focus ring stays visible on selected and read-only choices. Focus never
    paints the selected colours by itself: in multiple mode an unpressed focused
    button keeps its own background, so its state stays visible. The ring lies
@@ -171,14 +171,14 @@
   outline:var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width)));
 }
 /* Unavailable: muted text, and only the chosen segment has a fill and an edge, as only it has a fill at rest. */
-.hw-toggle-group:not([data-variant='outline']) :is(button:disabled,[data-disabled='true'],label:has(input:disabled)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:transparent; color:var(--hw-color-on-disabled); box-shadow:none; cursor:not-allowed; }
-.hw-toggle-group:not([data-variant='outline']) :is(button:disabled[aria-pressed='true'],[data-disabled='true']:is([aria-pressed='true'],[data-selected='true']),label:has(input:disabled:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:var(--hw-color-disabled); outline:1px solid var(--hw-color-border); outline-offset:-1px; }
-.hw-toggle-group[data-variant='outline'] :is(button:disabled,[data-disabled='true'],label:has(input:disabled)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { border-color:var(--hw-color-border); }
-.hw-toggle-group[data-variant='outline'] :is(button:disabled[aria-pressed='true'],[data-disabled='true']:is([aria-pressed='true'],[data-selected='true']),label:has(input:disabled:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:var(--hw-color-disabled); }
+.hw-toggle-group:not([data-variant='outline']) :is(button:disabled,button:where([data-disabled='true'][aria-disabled='true']),label:has(input:disabled)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:transparent; color:var(--hw-color-on-disabled); box-shadow:none; cursor:not-allowed; }
+.hw-toggle-group:not([data-variant='outline']) :is(button:disabled[aria-pressed='true'],button[aria-pressed='true']:where([data-disabled='true'][aria-disabled='true']),label:has(input:disabled:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:var(--hw-color-disabled); outline:1px solid var(--hw-color-border); outline-offset:-1px; }
+.hw-toggle-group[data-variant='outline'] :is(button:disabled,button:where([data-disabled='true'][aria-disabled='true']),label:has(input:disabled)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { border-color:var(--hw-color-border); }
+.hw-toggle-group[data-variant='outline'] :is(button:disabled[aria-pressed='true'],button[aria-pressed='true']:where([data-disabled='true'][aria-disabled='true']),label:has(input:disabled:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:var(--hw-color-disabled); }
 /* Read-only: every segment keeps its text at full strength. The chosen one has the fill of a read-only field and an
    edge instead of the selected colours, and nothing answers the pointer. */
 .hw-toggle-group[data-hw-readonly='true'] :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { cursor:default; }
-.hw-toggle-group[data-hw-readonly='true']:not(:disabled) :is([aria-pressed='true'],[data-selected='true'],label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):where(:not(:disabled,[data-disabled='true'],:has(input:disabled))) {
+.hw-toggle-group[data-hw-readonly='true']:not(:disabled) :is([aria-pressed='true'],label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):where(:not(:disabled,button:where([data-disabled='true'][aria-disabled='true']),:has(input:disabled))) {
   background:var(--hw-color-surface-hover); color:var(--hw-color-text); border-color:var(--hw-color-border-strong);
   box-shadow:inset 0 0 0 1px var(--hw-color-border-strong); outline-color:var(--hw-color-focus-contrast);
 }
@@ -228,15 +228,15 @@
   .hw-toggle-group:not([data-variant='outline']) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:Canvas; color:CanvasText; border:1px solid ButtonText; }
   .hw-toggle-group:not([data-variant='outline']) :is(button,label) + :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before { content:none; }
   /* The browser paints a plate in the page colour behind text, which hides a label in the selection colours. */
-  .hw-toggle-group:is([data-variant],:not([data-variant])) :is([aria-pressed='true'],[data-selected='true'],label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { forced-color-adjust:none; background:Highlight; color:HighlightText; border-color:Highlight; box-shadow:none; outline:2px solid Highlight; outline-offset:-2px; }
+  .hw-toggle-group:is([data-variant],:not([data-variant])) :is([aria-pressed='true'],label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { forced-color-adjust:none; background:Highlight; color:HighlightText; border-color:Highlight; box-shadow:none; outline:2px solid Highlight; outline-offset:-2px; }
   .hw-toggle-group:is([data-variant],:not([data-variant])) :is(button:focus-visible,label:has(input:focus-visible)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { outline:var(--hw-focus-width) solid Highlight; outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
   .hw-toggle-group:is([data-variant],:not([data-variant])) :is(button[aria-pressed='true']:focus-visible,label:has(input:checked:focus-visible)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:Highlight; color:HighlightText; outline-color:HighlightText; }
   /* The chosen read-only segment is framed, not filled: a fill in the selection colour reads as editable. */
-  .hw-toggle-group[data-hw-readonly='true']:not(:disabled) :is([aria-pressed='true'],[data-selected='true'],label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):where(:not(:disabled,[data-disabled='true'],:has(input:disabled))) { forced-color-adjust:auto; background:Canvas; color:CanvasText; outline-color:CanvasText; }
+  .hw-toggle-group[data-hw-readonly='true']:not(:disabled) :is([aria-pressed='true'],label:has(input:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)):where(:not(:disabled,button:where([data-disabled='true'][aria-disabled='true']),:has(input:disabled))) { forced-color-adjust:auto; background:Canvas; color:CanvasText; outline-color:CanvasText; }
   .hw-toggle-group[data-hw-readonly='true']:not(:disabled) :is([aria-pressed='true']:focus-visible,label:has(input:checked:focus-visible)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background:Canvas; color:CanvasText; outline:6px double Highlight; outline-offset:-6px; }
   .hw-toggle-group:not([data-variant='outline'])[aria-invalid='true']:not(:disabled) :is(button,label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::after { content:none; }
-  .hw-toggle-group:is([data-variant],:not([data-variant])) :is(button:disabled,[data-disabled='true'],label:has(input:disabled)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { forced-color-adjust:auto; color:GrayText; background:Canvas; border-color:GrayText; outline-color:GrayText; }
-  .hw-toggle-group:is([data-variant],:not([data-variant])) :is(button:disabled[aria-pressed='true'],[data-disabled='true']:is([aria-pressed='true'],[data-selected='true']),label:has(input:disabled:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { outline:2px solid GrayText; outline-offset:-2px; }
+  .hw-toggle-group:is([data-variant],:not([data-variant])) :is(button:disabled,button:where([data-disabled='true'][aria-disabled='true']),label:has(input:disabled)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { forced-color-adjust:auto; color:GrayText; background:Canvas; border-color:GrayText; outline-color:GrayText; }
+  .hw-toggle-group:is([data-variant],:not([data-variant])) :is(button:disabled[aria-pressed='true'],button[aria-pressed='true']:where([data-disabled='true'][aria-disabled='true']),label:has(input:disabled:checked)):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { outline:2px solid GrayText; outline-offset:-2px; }
   .hw-toggle-group.hw-toggle-group [data-disabled='true'][aria-disabled='true']:focus-visible:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { outline:var(--hw-focus-width) solid Highlight; outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
 }
 /* The fill and the border of a .hw-button segment follow the group, also while it is focused or pressed. */
@@ -247,10 +247,21 @@
 @media (forced-colors: active) {
   .hw-toggle-group[aria-invalid='true'] :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { border-style: dashed; }
 }
-/* Without :has() the label does not know that its radio button has the focus. The radio button fills its segment there and
-   draws the ring itself. */
+/* Without :has() a label does not know its radio button. The scripts say its state on the label, and the radio button fills
+   its segment and draws the ring itself. No other rule reads these two attributes: a browser that restores a choice, on the
+   way back to a page for example, tells no script of it. */
 @supports not selector(:has(*)) {
   .hw-toggle-group label:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) > input { appearance: none; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; border: 0; border-radius: inherit; background: none; clip-path: none; cursor: inherit; }
   .hw-toggle-group label:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) > input:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
-  .hw-toggle-group:not([data-variant='outline'], [data-hw-readonly='true']) [data-selected='true']:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) > input:focus-visible { outline-color: var(--hw-dga-on, var(--hw-color-focus)) var(--hw-dga-off, var(--hw-color-on-segment-selected)); }
+  .hw-toggle-group:not([data-variant='outline'], [data-hw-readonly='true']) label[data-selected='true']:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) > input:focus-visible { outline-color: var(--hw-dga-on, var(--hw-color-focus)) var(--hw-dga-off, var(--hw-color-on-segment-selected)); }
+  .hw-toggle-group:not([data-variant='outline']) label[data-selected='true']:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background: var(--hw-color-segment-selected); color: var(--hw-color-on-segment-selected); }
+  .hw-toggle-group:not([data-variant='outline']) label[data-selected='true']:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before, .hw-toggle-group:not([data-variant='outline']) label[data-selected='true'] + label:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear))::before { opacity: 0; }
+  .hw-toggle-group[data-variant='outline'] label[data-selected='true']:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { z-index: 1; border-color: var(--hw-color-primary); background: var(--hw-color-primary-subtle); color: var(--hw-color-primary-text); }
+  .hw-toggle-group:is([data-variant], :not([data-variant])) label[data-disabled='true']:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { background: transparent; box-shadow: none; color: var(--hw-color-on-disabled); cursor: not-allowed; }
+  .hw-toggle-group:is([data-variant], :not([data-variant])) label[data-disabled='true'][data-selected='true']:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { outline: 1px solid var(--hw-color-border); outline-offset: -1px; background: var(--hw-color-disabled); }
+  .hw-toggle-group[data-hw-readonly='true']:not(:disabled) label[data-selected='true']:not([data-disabled='true']):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { border-color: var(--hw-color-border-strong); background: var(--hw-color-surface-hover); box-shadow: inset 0 0 0 1px var(--hw-color-border-strong); color: var(--hw-color-text); }
+  @media (forced-colors: active) {
+    .hw-toggle-group:is([data-variant], :not([data-variant])) label[data-selected='true']:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { outline: 2px solid Highlight; outline-offset: -2px; }
+    .hw-toggle-group:is([data-variant], :not([data-variant])) label[data-disabled='true']:where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { border-color: GrayText; outline-color: GrayText; color: GrayText; }
+  }
 }
