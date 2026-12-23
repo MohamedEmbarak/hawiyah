@@ -23,7 +23,8 @@ conversion or an arithmetic Hijri fallback for the reference provider.
 - `.hw-card`, `.hw-card-header`, `.hw-card-body`, `.hw-card-footer`
 - `.hw-badge` data-tone=neutral|success|warning|danger|info data-variant=soft|outline|dot; optional `.hw-badges` wrapping group
 - `.hw-alert` data-tone=neutral|info|success|warning|danger
-- `.hw-table-wrap`, `.hw-table`, `.hw-pagination`, `.hw-breadcrumb`
+- `.hw-table-wrap`, `.hw-table`, `.hw-pagination`, `.hw-breadcrumb`; `.hw-data-table` with
+  `.hw-table-toolbar`, `.hw-table-bulk` and `.hw-table-footer` around the first two
 - `.hw-accordion`, `.hw-accordion-item` (details), `.hw-accordion-trigger` (summary)
 - `.hw-progress`, `.hw-skeleton`, `.hw-spinner`, `.hw-avatar`, `.hw-divider`
 - `.hw-toolbar`, `.hw-chip`, `.hw-empty`, `.hw-stepper`, `.hw-step`, `.hw-timeline`
@@ -97,8 +98,9 @@ RadioGroup and CheckboxGroup. `normalizeSearch(value: string): string`,
 `filterOptions(options, query): Option[]`.
 `formatNumber(value, options)`, `formatDate(value, options)` using Intl with a
 required `options.locale` and explicit calendar/numberingSystem/timeZone;
-`sortRows(rows, key, direction, locale)` with a required locale; never hand-code
-Hijri conversion. `copyText`, `bindLinkNavigation` (routed links) and
+`sortRows(rows, by, direction, locale)` with a required locale, `by` a key or a function;
+never hand-code Hijri conversion. `copyText`, `bindLinkNavigation` (routed links),
+`bindRowLinks` (a press in a table row follows its link) and
 `getNavigationGroupEntries` (the list NavigationDrawer and SideNavigation share): all below.
 `observeFormReset`, `sameValue` (native form reset); `observeFieldValue` (a filled native
 field); `evaluateFileSelection`, `matchesFileAccept`, `fileUploadProgress` (files);
@@ -466,14 +468,34 @@ its index; there is no slot for one id or value.
   and NotificationList it follows the fields of the item and comes before its
   buttons. The component keeps the list, the item element, its state and its key.
 - A table has one slot per column instead: `cell-<key>` in Vue, `cell` of the
-  column in React and Angular.
+  column in React and Angular, with the row, its index, the column and `labelledBy`,
+  the ids that name a control in the cell.
+
+## Tables
+
+- Table and DataTable draw one markup, which stands at the top of `table.css` and
+  `data-table.css`, from one set of options. DataTable adds sorting, the choice of rows,
+  their details and the regions around the table.
+- A row is known by `rowKey` wherever a state refers to it: `selectedKeys` and
+  `expandedKeys` hold keys as text and keep those of rows that are not in `rows` now.
+  Without `rowKey` a choice is reported in development, because a position names another
+  row after a sort.
+- The scrolling area is a tab stop with a role and a name only while it hides something;
+  the markup of a server carries all three until the area has been measured.
+- A part that needs a text is drawn when the text is there. `missingMessage` and
+  `loadingMessage` add a part, so a table reads them from itself and never from the
+  provider; the only thing it takes from there is `locale`.
+- The application fetches, pages, filters and adds up. With `sortMode="server"` the table
+  reports the sort that was asked for and shows the rows in the order in which they come.
+- A row takes no role, no tab stop and no key. What is pressed is a control in a cell;
+  `clickableRows` passes a press in the row to the link of the row.
 
 ## Controlled and observable state
 
 Every piece of state other than the value (`open`, `visible`, `expanded`,
 `query`, `page`, `pageSize`, `index`, `month`, `calendar`, `current`, `sort`, `sortKey`,
-`sortDirection`) has one name in the four adapters
-and three members derived from it.
+`sortDirection`, `selectedKeys`, `expandedKeys`, `collapsedGroups`) has one name in the
+four adapters and three members derived from it.
 
 - React: `<state>`, `default<State>`, `on<State>Change(value)`; controlled when
   `<state>` is not `undefined`.

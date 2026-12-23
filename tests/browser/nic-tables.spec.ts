@@ -107,7 +107,8 @@ for(const [framework,languages] of Object.entries({react:['javascript','typescri
   await expect(table.locator('tbody th[scope="row"]')).toHaveCount(3);
   await expect(frame.locator('table').nth(1).locator('tbody td')).toHaveText('لا توجد سجلات');
   await expect(frame.locator('table').nth(1).locator('tbody td')).toHaveAttribute('colspan','2');
-  await page.setViewportSize({width:390,height:844});await table.evaluate(el=>{(el as HTMLElement).style.minWidth='600px';});
+  // A frame that is out of sight does not measure.
+  await page.setViewportSize({width:390,height:844});await page.locator('.hw-ide-frame').scrollIntoViewIfNeeded();await table.evaluate(el=>{(el as HTMLElement).style.minWidth='600px';});
   const wrap=table.locator('..');await expect(wrap).toHaveAttribute('tabindex','0');await wrap.focus();await expect(wrap).toBeFocused();await expect(wrap).toHaveAttribute('role','region');
   await expect.poll(()=>wrap.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
   await wrap.press('ArrowLeft');await expect.poll(()=>wrap.evaluate(el=>Math.abs(el.scrollLeft))).toBeGreaterThan(0);
@@ -117,7 +118,7 @@ for(const [framework,languages] of Object.entries({react:['javascript','typescri
   await expect(page.locator('.hw-ide-status')).toHaveAttribute('data-state','ready',{timeout:45000});
   const plain=page.frameLocator('.hw-ide-frame').locator('table');await geometry(plain);
   await expect(plain.locator('tbody th[scope="row"]')).toHaveCount(2);
-  await plain.evaluate(el=>{(el as HTMLElement).style.minWidth='600px';});
+  await page.locator('.hw-ide-frame').scrollIntoViewIfNeeded();await plain.evaluate(el=>{(el as HTMLElement).style.minWidth='600px';});
   const plainWrap=plain.locator('..');await expect(plainWrap).toHaveAttribute('tabindex','0');await plainWrap.focus();await plainWrap.press('ArrowLeft');
   await expect.poll(()=>plainWrap.evaluate(el=>Math.abs(el.scrollLeft))).toBeGreaterThan(0);
 });

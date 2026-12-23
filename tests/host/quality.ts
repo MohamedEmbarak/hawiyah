@@ -7,6 +7,8 @@ export interface QualityOptions {
   prepare?: (page: Page, adapter: Adapter) => Promise<void>;
   /** Attributes that may differ between the adapters, each with its reason at the call. */
   ignoreAttributes?: readonly string[];
+  /** Selectors of parts that only some adapters hold, for example what authored markup keeps hidden, each with its reason at the call. */
+  leaveOut?: readonly string[];
   /** Selectors of controls smaller than 24 by 24 px that WCAG 2.5.8 exempts, each with its reason at the call. */
   smallTargets?: readonly string[];
 }
@@ -18,8 +20,8 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
  * References are resolved to the text or class they point at, because every adapter generates its own ids. The wrapper
  * elements of Angular and of the fixtures, and empty regions that the stylesheet hides, are left out.
  */
-export async function markup(page: Page, adapter: Adapter, ignore: readonly string[] = []): Promise<string[]> {
-  return section(page, adapter).locator('.fixture-root').evaluate((root, ignored) => {
+export async function markup(page: Page, adapter: Adapter, ignore: readonly string[] = [], leaveOut: readonly string[] = []): Promise<string[]> {
+  return section(page, adapter).locator('.fixture-root').evaluate((root, [ignored, leftOut]) => {
     const generic = new Set(['div', 'span']);
     const quietWhenFalse = new Set(['aria-invalid', 'aria-disabled', 'aria-current', 'aria-readonly', 'aria-required', 'aria-busy', 'aria-hidden', 'aria-haspopup']);
     const references = new Set(['aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-errormessage', 'aria-owns', 'aria-details', 'for', 'list', 'headers']);
@@ -36,7 +38,7 @@ export async function markup(page: Page, adapter: Adapter, ignore: readonly stri
       const box = generic.has(node.localName) || node.localName.includes('-');
       const attributes: string[] = [];
       for (const { name, value } of [...node.attributes].sort((a, b) => a.name.localeCompare(b.name))) {
-        if (!kept.test(name) || ignored.includes(name) || (quietWhenFalse.has(name) && value === 'false')) continue;
+        if (!kept.test(name) || ignored!.includes(name) || (quietWhenFalse.has(name) && value === 'false')) continue;
         if (name === 'tabindex' && value === '0' && node.matches('a[href], button, input, select, textarea, summary')) continue;
         if (node.localName === 'input' && ((name === 'type' && value === 'text') || (name === 'value' && value === ''))) continue;
         // A reference to the control's own label says nothing that the label does not.
@@ -50,7 +52,7 @@ export async function markup(page: Page, adapter: Adapter, ignore: readonly stri
       const text = words([...node.childNodes].filter((child) => child.nodeType === Node.TEXT_NODE).map((child) => child.textContent).join(' '));
       const hiddenRegion = !node.childElementCount && !text && getComputedStyle(node).display === 'none' && node.localName !== 'input';
       // What a form submits is tested by its FormData, not by the hidden inputs an adapter uses for it.
-      if (hiddenRegion || node.matches('input[type="hidden"]')) return;
+      if (hiddenRegion || node.matches('input[type="hidden"]') || leftOut!.some((selector) => node.matches(selector))) return;
       // The element of an Angular component without a class of its own carries the component's inputs, not markup.
       const wrapper = !own.length && !text && (node.localName.includes('-') || (box && !attributes.length));
       if (!wrapper) lines.push(`${'  '.repeat(depth)}${box ? 'box' : node.localName}${own.map((name) => `.${name}`).join('')}${attributes.length ? ` [${attributes.join(', ')}]` : ''}${text ? ` ${text}` : ''}`);
@@ -59,7 +61,7 @@ export async function markup(page: Page, adapter: Adapter, ignore: readonly stri
     };
     for (const child of root.children) visit(child, 0);
     return lines;
-  }, [...ignore]);
+  }, [[...ignore], [...leaveOut]]);
 }
 
 /** Tabs through one adapter's section and returns the controls whose look does not change when they take focus. */
@@ -104,7 +106,7 @@ async function withoutFocusIndicator(page: Page, adapter: Adapter): Promise<stri
  * no sideways scrolling and no undersized target at 320 px; the same markup and the same height as the vanilla rendering;
  * a visible focus indicator, in forced colours too; and nothing that keeps moving under reduced motion.
  */
-export function qualityCases(id: string, { prepare, ignoreAttributes = [], smallTargets = [] }: QualityOptions = {}): void {
+export function qualityCases(id: string, { prepare, ignoreAttributes = [], leaveOut = [], smallTargets = [] }: QualityOptions = {}): void {
   const ready = async (page: Page) => { for (const adapter of ADAPTERS) await prepare?.(page, adapter); };
 
   for (const lang of ['ar', 'en'] as const) for (const mode of ['light', 'dark'] as const)
@@ -135,11 +137,11 @@ export function qualityCases(id: string, { prepare, ignoreAttributes = [], small
     test(`${id} quality: the four adapters render the same markup and height (${lang})`, async ({ page }) => {
       await openCase(page, id, { lang });
       await ready(page);
-      const reference = await markup(page, 'vanilla', ignoreAttributes);
+      const reference = await markup(page, 'vanilla', ignoreAttributes, leaveOut);
       expect(reference.length).toBeGreaterThan(0);
       const heights: Record<string, number> = {};
       for (const adapter of ADAPTERS) {
-        expect.soft(await markup(page, adapter, ignoreAttributes), `${adapter} against vanilla`).toEqual(reference);
+        expect.soft(await markup(page, adapter, ignoreAttributes, leaveOut), `${adapter} against vanilla`).toEqual(reference);
         heights[adapter] = (await section(page, adapter).locator('.fixture-root').boundingBox())!.height;
       }
       for (const adapter of ADAPTERS) expect.soft(Math.abs(heights[adapter]! - heights['vanilla']!), `${adapter} height ${heights[adapter]} against ${heights['vanilla']}`).toBeLessThanOrEqual(1);

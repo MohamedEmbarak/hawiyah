@@ -93,7 +93,7 @@ and none of them has a default label. The application passes every string:
   have produced is rendered: Calendar keeps its root element, hidden input, hint
   and error but renders no toolbar and no grid; DatePicker keeps its field,
   dialog and value, shows the ISO date as typed and announces no formatted date;
-  DataTable keeps its sort state, `aria-sort` and its two sort outputs and leaves the rows
+  DataTable keeps its sort state, `aria-sort` and its sort outputs and leaves the rows
   in their source order. The package itself calls no `Intl` API and reads no
   locale from the document or the browser. Numbers that are data (page numbers,
   counts, ratings, file sizes) are rendered as given.
@@ -427,7 +427,7 @@ Changed defaults and markup:
 | Badge — `HwBadgeComponent` | `hw-badge`; static label; `tone="neutral\|success\|warning\|danger\|info"` (default `neutral`), `variant="soft\|outline\|dot"` (no `data-variant` unless given). The host is the badge (`hw-badge.hw-badge`): class, id and attributes written on it are on the styled element. [Source and adaptations](../../docs/nic-badges.md). |
 | Alert — `HwAlertComponent` | `hw-alert`; `title`, `tone: neutral/info/success/warning/danger` (default `info`), `variant: default/outline/minimal` (no `data-variant` unless given), `role: alert/status/region/group`. The host is the alert (`hw-alert.hw-alert > div.hw-alert-content`): class, id and aria attributes written on it are on the styled element. Without `role` a danger alert is `role="alert"` and every other tone `role="status"`; set `role="status"` on a danger message that is rendered with the page. `role` and `variant` are inputs, static or bound; `[attr.role]` and `[attr.data-variant]` on `hw-alert` are not supported. Dismiss: while a `(dismissed)` listener is bound a ghost icon button (`button.hw-button.hw-alert-dismiss`) follows the content, named by `closeLabel`, which is required then and not otherwise. The alert never hides itself: the application removes it and moves focus to the element the message was about or to the heading of the surrounding region, never leaving it on the body. |
 | ErrorSummary — `HwErrorSummaryComponent` | `hw-error-summary`; lists what stopped a form from being sent and leads to each field. Required `title` (its heading and accessible name, `headingLevel` 2) and `items: {fieldId,message}[]`, which the application builds and empties; `fieldId` is the id of the control, or of the group or wrapper that holds it. `autoFocus` (true): the summary takes focus when `items` goes from none to some. Projected content stands between the title and the list. The host is the summary: `hw-error-summary.hw-error-summary[role=group][tabindex=-1] > heading, projected content, ul.hw-error-summary-list > li > a.hw-link`, `hidden` while `items` is empty. A link opens the closed `details` around its field, scrolls the field into view with its label, also below a sticky header, and focuses the control, or the checked radio of a group; the address stays as it is. A link to an id that is not in the page does nothing and warns once in development. Public `focus()` serves a repeated failed submission: it shows the summary from its title on. |
-| Table — `HwTableComponent` | `hw-table`; `caption` (required unless `aria-label` or `aria-labelledby` is written on `hw-table`; both reach the table), `columns: {key,label,rowHeader?,cell?}[]`, `rows: Record<string, unknown>[]`, optional `rowKey(row, index)`, required `emptyMessage`. A column without `cell` prints the row value as text (nothing for null and undefined); `cell` is a `TemplateRef<{$implicit: Row; index: number; column}>` rendered inside the `td` or `th[scope=row]`. Rows are tracked by `rowKey`, else by index. With a caption the scroll wrapper is `div.hw-table-wrap[role=region][aria-labelledby={caption id}]`; without one it has neither attribute. A row type must be assignable to `Record<string, unknown>`: declare it as a type alias, not an interface. `hw-table` ignores projected `thead` / `tbody`: a table with authored rows is a native table with the `hw-` classes. |
+| Table — `HwTableComponent`, `HwTableWrapDirective`, `HwTableDirective` | `hw-table` draws `columns` and `rows`: `caption`, the name of the table and of its scrolling area (required unless `aria-label` or `aria-labelledby` is written on `hw-table`; both reach the table), `emptyMessage` (or `emptyTemplate`), optional `rowKey(row, index)`; rows are tracked by it, else by index. A column without `cell` prints the row value as text (nothing for null and undefined). The look, the column options, groups, totals and loading: [Tables](#tables). `hw-table` ignores projected rows: a table whose rows the application writes itself is `<div hwTableWrap><table hwTable>…</table></div>`. |
 | Pagination — `HwPaginationComponent` | `hw-pagination`; `[(page)]`, `totalPages`; `label` (required unless `aria-label` or `aria-labelledby` is written on `hw-pagination`, see Names) and required `previousLabel`, `nextLabel`, `getPageLabel(page)`, `getGapLabel(start,end)`, `jumpLabel` and `goLabel`; `formatPage(page)`, `siblingCount=1`, `disabled`, `hideOnSinglePage=false`. Ellipsis disclosures are named by `getGapLabel`; gaps above 100 pages use bounded integer entry. On the first and the last page the previous / next arrow has `aria-disabled="true"`, keeps focus and its name and ignores activation; the native `disabled` attribute is used only while the whole control is disabled. Parent fetches/slices data; no navigation or scrolling is imposed. |
 | Breadcrumb — `HwBreadcrumbComponent` | `hw-breadcrumb`; `items: {label,href?,current?,disabled?}[]`; `label` (required unless `aria-label` or `aria-labelledby` is written on `hw-breadcrumb`, see Names). The current item is the first item with `current: true`, else the last item; it is `span[aria-current=page]`, never a link and never a tab stop, also when it has an `href`. A disabled item is `span[role=link][aria-disabled=true]` without an `href`. |
 | Progress — `HwProgressComponent` | `hw-progress`; `value: number\|null` (null, the default, is indeterminate), `max` (100), `size: sm/lg`. One `progress.hw-progress` inside the host, named through `aria-label`: `label` is the accessible name, required unless `aria-label` or `aria-labelledby` is written on `hw-progress` (see Names). No visible label is rendered: write one yourself and reference it, `<span id="p">Upload</span><hw-progress aria-labelledby="p" [value]="v" />`. `value` and `max` are written as given; the browser clamps the position. |
@@ -513,7 +513,7 @@ technology see, and there is no inner element with the component's class.
 | `hw-empty-state` | `hw-empty` |
 | `hw-stat` | `hw-stat`, `data-tone`, `data-variant` |
 | `hw-cookie-consent` | `hw-cookie-consent`, `role="region"`, `hidden` while closed, `data-variant`; `aria-labelledby` unless the application names the host |
-| `a[hwLink]`, `button[hwButton]`, `a[hwButton]` | directives on the application's own element |
+| `a[hwLink]`, `button[hwButton]`, `a[hwButton]`, `[hwTableWrap]`, `table[hwTable]` | directives on the application's own element |
 | layout hosts, `hw-side-navigation` | see Responsive composition and Side navigation |
 
 An attribute such a host writes only at times (`role` and `aria-label` of
@@ -949,7 +949,7 @@ behavior. Readonly controls retain submitted values where HTML permits it.
 | FilterGroup | `hw-filter-group`; `details.hw-filter-group` inside the host, with the required `label` in its `summary`, which names the group; `[(open)]` (true). |
 | AppliedFilters | `hw-applied-filters`; the host is the group (`hw-applied-filters.hw-applied-filters[role=group]`) of the filters in use as chips, and is hidden without items: `items: HwAppliedFilterItem[]` = `{id,label}`. `label` is written as the `aria-label` of the host and is required unless the host itself carries `aria-label` or `aria-labelledby`. While `(removed)` is bound, which emits the `id`, each chip has a button named by `getRemoveLabel(item)`, which is then required. The application removes the item; focus then moves to the next chip, else to the previous one, else to the nearest `hw-filter-panel`. |
 | ResultsView | `hw-results-view`; `section.hw-results` inside the host, around a list, named by its required `title`; `headingLevel` (2). `status: ready/loading/empty/error` (`ready`) decides which text is required: `resultsMessage`, `loadingMessage`, `emptyTitle` (with `emptyDescription`; `[hwResultsEmpty]` replaces the whole message) or `errorMessage` (with `(retried)` and `retryLabel`). `sortLabel` with `sortOptions` and `pageSizeLabel` with `pageSizeOptions` render the two selects (`[(sort)]`, `[(pageSize)]`, `formatPageSize(size)`), and `[hwResultsToolbar]` follows them. `[hwResultsPagination]` stands below the other content. After a change of page call its method `focus()`, which focuses the heading; focus on a retry button that disappears moves there by itself. |
-| DataTable | Required `caption`, `columns: {key,label,sortable?,rowHeader?,cell?}[]`, `rows: Record<string, unknown>[]`, optional `rowKey(row, index)`, required `locale` (BCP 47 tag for sorting; no default) and `emptyMessage`; `[(sortKey)]` and `[(sortDirection)]` (`ascending` / `descending`; values written once are the initial state), optional `getSortLabel(column,direction)` (the name of a sort button; direction is the order it will apply). Activating a sortable header reports `(sortKeyChange)` when the key changed, then `(sortDirectionChange)` when the direction changed. `cell` is a `TemplateRef<{$implicit: Row; index: number; column}>` rendered inside the `td` or `th[scope=row]`; without it the value is text. `div.hw-table-wrap.hw-data-table[role=region][aria-labelledby={caption id}] > table.hw-table > caption#{id}`; `aria-label`, `aria-labelledby` and `aria-describedby` written on `hw-data-table` reach the table. Stable sorting in the application's locale, native headers and aria-sort. Row types as for Table. |
+| DataTable | A Table that also sorts its rows, lets the reader choose them and opens their details: [Tables](#tables). Required `caption`, `columns`, `rows` and `emptyMessage` (or `emptyTemplate`), and `locale` for the collation of text (BCP 47 tag; no default). The sort is two states, `[(sortKey)]` (`''` = unsorted) and `[(sortDirection)]` (`ascending` / `descending`); a press of a heading reports `(sortKeyChange)` when the key changed, `(sortDirectionChange)` when the direction changed, then `(sorted)` once with both. Optional `getSortLabel(column,direction)` names a sort button; direction is the order it will apply. `aria-label`, `aria-labelledby` and `aria-describedby` written on `hw-data-table` reach the table. |
 | ServiceCard | Required `title` (`headingLevel` 3); `description`, `category`, `metadata: {term,description}[]` (service facts, one stacked `dl.hw-description-list`), `variant`, `href`. `article.hw-card.hw-service-card > header.hw-card-header { div.hw-service-card-icon, div { span.hw-badge, h3 } }, div.hw-card-body { p, dl, default content }, footer.hw-card-footer`. The title is text, not a link. One action per card: content projected with `[hwServiceAction]`, or, with `href` and no projected action, a packaged `a.hw-link` whose whole text and accessible name is `actionLabel` (required in that case only; the card appends nothing to it, so include the service name where several cards share a page). Without `href` and without an action the footer is empty and hidden. Project `[hwServiceIcon]` and supplemental body. |
 | ServiceDetails | Required `title` (`headingLevel` 2; the heading of the requirements is one level below it); `description`, `metadata: {term,description}[]`, `requirements: string[]`, optional `requirementTemplate` (`TemplateRef<{$implicit: string; index: number}>`) for rich entries; `requirementsLabel` is required with requirements. `article.hw-service-details > header { h2, p }, dl.hw-description-list, section { h3, ul }, default content, footer`. The action is projected with `[hwServiceAction]` into the footer, which is hidden while empty and keeps a button at its own width. For horizontal facts compose `hw-description-list variant="horizontal"` in the default content. |
 | PortalHeader | Required `menuLabel` and `navigationLabel`; optional `brand` text, `brandLabel`, `homeHref`, `mainId`, `skipLabel`, `navigationId`, `links: {label,href,current?}[]`; `[(open)]` is the disclosure of the navigation below 48rem (`(openChange)` once per change by the reader, none when the application changes it; `close()` closes it and the open branch); project `[hwBrand]` artwork and header actions. The brand may be artwork alone: no brand text is printed unless `brand` is supplied, and `brandLabel` gives artwork its accessible name (`aria-label` on the brand). An empty `homeHref` renders the brand as `div.hw-portal-brand`, with `role="img"` and the name while `brandLabel` is given. The skip link is rendered only when `mainId` is set, and then needs `skipLabel`. Mobile menu is CSS-responsive; provide unique navigationId if repeated. Optional top-level `groups` contain a label (a heading, `headingLevel` 2) and child links; one press on another group heading opens it and closes the open one. See [grouped navigation](../../docs/nic-portal-navigation.md). |
@@ -1109,7 +1109,7 @@ follow the shared core's documented contract.
 Maps, rich-text editors, charts, code editors, PDF viewers, CAPTCHA and payments
 remain integration boundaries. Compose their provider SDKs in Card/Section/Grid,
 provide accessible fallbacks, and keep credentials and payment/identity actions
-in the application. DataTable has no editing or virtualization; TreeView has no
+in the application. DataTable edits no cells and draws every row; TreeView has no
 drag/drop; these APIs make no claim to supply those larger engines.
 
 ## Portal shell
@@ -1154,19 +1154,78 @@ focusable and submitted, with `aria-disabled="true"`. See [NIC states](../../doc
 [Link and breadcrumb states](../../docs/nic-links.md) document neutral/standalone variants, disabled destinations, source contrast substitutions and native adapter APIs.
 
 
-### Table presentation and empty results
+### Tables
 
-`Table` and `DataTable` expose `variant="default|striped|bordered"`,
-`size="sm|md|lg"` and `emptyMessage`. DGA cells have a 48px default minimum;
-40px/56px alternate sizes and striped/bordered variants are Hawiyah extensions.
-A caption names the keyboard-focusable horizontal scroll container through
-`aria-labelledby`; row-header columns render native `th scope="row"`. Empty data spans the column count and
-shows the required `emptyMessage`. Sorting does not mutate caller records.
-DataTable sorts with the required `locale` input through core `sortRows`; there is
-no default sort locale, and without one the rows keep their source order. Both component hosts shrink inside grid/flex
-layouts so overflow stays inside the table wrapper; the shared stylesheet gives
-the hosts their block box.
-See [table evidence and adaptations](../../docs/nic-tables.md).
+`hw-table` shows rows. `hw-data-table` also sorts them, lets the reader choose them and
+opens their details. Both draw one frame, in `hw-data-table` inside
+`div.hw-data-table`: the scrolling area `div.hw-table-wrap` and the native
+`table.hw-table`. Row types may be interfaces or type aliases.
+
+```html
+<hw-data-table caption="Requests" locale="en-GB" emptyMessage="No requests" [rows]="requests" [rowKey]="byId"
+  [columns]="[
+    {key: 'id', label: 'Number', rowHeader: true, cell: reference},
+    {key: 'service', label: 'Service', sortable: true, minWidth: '14rem'},
+    {key: 'date', label: 'Submitted on', sortable: true, sortStart: 'descending', nowrap: true},
+    {key: 'fee', label: 'Fee', sortable: true, numeric: true, missingMessage: 'Not set yet', footer: total}
+  ]"
+  selectionMode="multiple" [(selectedKeys)]="chosen" selectAllLabel="Choose all requests" getRowSelectionLabel="Choose request {id}"
+  getSelectedMessage="{count} chosen" [bulkActionsTemplate]="bulk">
+  <button hwButton hwDataTableToolbar>New request</button>
+</hw-data-table>
+<ng-template #reference let-row><a [href]="'/requests/' + row.id">{{ row.id }}</a></ng-template>
+<ng-template #bulk let-keys let-clear="clear"><button hwButton (click)="withdraw(keys)">Withdraw</button></ng-template>
+```
+
+- **Look**: `variant="default|striped"`, `size="sm|md|lg"` (rows of 40, 48 and 56px),
+  `dividers="rows|columns|grid|none"`, `[container]="false"` without border and surface,
+  `layout="fixed"` with widths that hold when other rows come, `description` below the
+  caption, `captionHidden`, `captionTemplate`, `descriptionTemplate`.
+- **Columns**: `key` and `label`; `cell`, a template with the row as `$implicit`, `index`,
+  `column` and `labelledBy`, the ids for the `aria-labelledby` of a control; `header` and
+  `headerActions`, templates in the heading; `labelHidden` for a column of actions;
+  `rowHeader`, `numeric` (at the right edge in both directions), `align`, `nowrap`,
+  `width`, `minWidth`, `missingMessage`, `footer` (a text or a template),
+  `sticky: 'start' | 'end'`.
+- **Small screens**: the area scrolls, or `responsive="stack"` shows each row as a block
+  of labels and values while the table is narrower than `stackAt` (`sm` 40rem, `md`
+  48rem, `lg` 64rem). The area is a tab stop only while it hides something.
+- **Height**: `maxHeight` with `stickyHeader` and `stickyFooter`. Without `maxHeight` the
+  header stays at the top of the page while the table fits its width;
+  `--hw-table-sticky-offset` moves it below a bar of the application.
+- **Sorting**: `sortable`, `sortValue(row)` where the shown text has no order,
+  `sortStart: 'descending'`. `sortMode="server"` leaves the rows as they are given: load
+  them on `(sorted)`. `getSortMessage(column, direction)` is said once the new order is on
+  the page, `sortHint` stands hidden in the caption.
+- **Choice**: `selectionMode="multiple|single"` with `[(selectedKeys)]`; the keys of rows
+  on other pages stay chosen. `rowKey` and `getRowSelectionLabel(row)` are required,
+  `selectAllLabel` with boxes, `selectionLabel` with radios, `getSelectedMessage(count)`
+  with `bulkActionsTemplate`, whose context is the chosen keys (`$implicit`,
+  `selectedKeys`), `allSelected` and `clear`. `isRowSelectable(row)` or
+  `getRowDisabledReason(row)`, which is printed in the row. `selectionName` submits the
+  keys with a form, `selectionRequired` asks for one.
+- **Details**: `rowDetailsTemplate` with the row as `$implicit` and `index`,
+  `[(expandedKeys)]`, `getRowDetailsLabel(row)` and `rowDetailsLabel` (or
+  `expandAllLabel` for a button that opens all); `isRowExpandable(row)`.
+- **Groups**: `getRowGroup(row)` gives the heading of a row, `rowGroupTemplate` other
+  content; `collapsibleGroups` with `[(collapsedGroups)]`.
+- **Rows**: `clickableRows` passes a press in a row to the link in its row header cell, or
+  to the one with `data-hw-row-link`. `getRowProps(row)` adds a class, a style, `data-*`
+  and `aria-*`.
+- **States**: `loading` shows `skeletonRows` (5) placeholders, or a line below the header
+  beside rows that are there; `loadingMessage` is said to screen readers, and is left out
+  inside an `hw-results-view`, which says it itself. `emptyMessage`, or `emptyTemplate`.
+- **Regions**: content with `hwDataTableToolbar` stands above and content with
+  `hwDataTableFooter` below the table, outside its scrolling area.
+- **Rows of the application**: `<div hwTableWrap><table hwTable>…</table></div>` with
+  `responsive`, `stackAt`, `container` and `maxHeight` on the area and `variant`, `size`,
+  `dividers` and `stickyHeader` on the table. The caption names the area. With `stack` the
+  application writes the roles of the rows and a `span.hw-table-cell-label` in each cell.
+
+Sorting does not change the rows of the application, and the hosts shrink inside grid and
+flex layouts, so what is too wide stays inside the scrolling area. The tables hold no text
+of their own; `locale` and no other input comes from `provideHawiyah`. See
+[table evidence and adaptations](../../docs/nic-tables.md).
 
 Rating inputs select whole numbers; finite prefilled values are clamped to the normalized maximum and floored. Fractional averages belong in `RatingDisplay`. Nonfinite maxima fall back to 5 and nonfinite values to 0. The option names come from `getRatingLabel(value,max)`.
 
