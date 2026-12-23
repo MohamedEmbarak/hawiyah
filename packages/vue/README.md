@@ -56,7 +56,8 @@ A template ref of a component has the members in this table, and
 
 | Components | Members | `focus()` goes to |
 | --- | --- | --- |
-| `Button`, `IconButton`, `CopyButton`, `Link`, `Card` with `href` | `element`, the `button` or the `a`, and `focus()` | the element |
+| `Button`, `IconButton`, `CopyButton`, `Link`, `CardLink` | `element`, the `button` or the `a`, and `focus()` | the element |
+| `Card`, `CardRoot`, `ServiceCard` | `element`, the `article`, and `focus()` | the link of the card, or the button of one that opens; without either the card itself |
 | `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `PasswordField`, `NumberField`, `IdentifierField`, `SearchField`, `TagInput`, `PinInput`, `Slider`, `FileUpload`, `FileDropzone`, `DatePicker` | `element`, the `input`, `textarea` or `select`, and `focus()` | the element |
 | `Combobox` | `element`, the `input`, `focus()`, `show()` and `close()` | the element |
 | `RadioGroup`, `CheckboxGroup`, `ToggleGroup`, `Rating`, `RangeSlider`, `MultiSelect`, `DateFields` | `element`, the `fieldset`, and `focus()` | the checked radio, else the first enabled control: the filter input of `MultiSelect`, the day of `DateFields` |

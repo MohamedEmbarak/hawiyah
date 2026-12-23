@@ -1,6 +1,7 @@
 import { createCardDetails, createCleanup, hasText } from '@hawiyah/core/internal';
-import { blocked, buttonType, emit, ensureId, named, remember, required, requireText, text, watchDisabled } from './dom.js';
+import { blocked, buttonType, emit, ensureId, focusOn, named, remember, required, requireText, text, watchDisabled } from './dom.js';
 import { bindSettings } from './provider.js';
+import type { FocusableController } from './value-controller.js';
 
 /** Both texts are required. They fall back to `data-hw-*` attributes on the card, and the text of the state that the page
  * starts with to the authored button. */
@@ -11,7 +12,7 @@ export interface CardOptions {
   collapseLabel?: string;
   onExpandedChange?: (expanded: boolean) => void;
 }
-export interface CardController { readonly expanded: boolean; setExpanded(expanded: boolean): void; destroy(): void }
+export interface CardController extends FocusableController { readonly expanded: boolean; setExpanded(expanded: boolean): void; destroy(): void }
 
 /** Enhances an authored article.hw-card with a part that opens: a button in .hw-card-expand and the region .hw-card-details.
  * The card starts closed, or open when the button says aria-expanded="true". */
@@ -48,5 +49,5 @@ export function createCard(root: HTMLElement, options: CardOptions = {}): CardCo
   watchDisabled(scope, button, render);
   render();
   scope.listen(button, 'click', () => { if (!unavailable()) change(!expanded); });
-  return { get expanded() { return expanded; }, setExpanded: change, destroy: () => scope.destroy() };
+  return { get expanded() { return expanded; }, setExpanded: change, focus: focusOn(scope, () => button), destroy: () => scope.destroy() };
 }

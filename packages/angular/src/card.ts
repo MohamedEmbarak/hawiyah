@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { booleanAttribute, ChangeDetectorRef, Component, contentChild, Directive, ElementRef, EventEmitter, inject, Injectable, Input, Output, signal, ViewChild } from '@angular/core';
 import type { AfterViewChecked, AfterViewInit, DoCheck, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import type { HeadingLevel, IconName } from '@hawiyah/core';
-import { checkCard, createCardDetails, hasText, isDirectionalIcon, normalizeHeadingLevel, warnInDevelopment } from '@hawiyah/core/internal';
+import { checkCard, createCardDetails, getCardControl, hasText, isDirectionalIcon, normalizeHeadingLevel, warnInDevelopment } from '@hawiyah/core/internal';
 import type { CardDetails } from '@hawiyah/core/internal';
 import { headingTemplate } from './heading-template';
 import { forwardedAriaHost, injectHostAttribute } from './host-attributes';
@@ -30,6 +30,8 @@ export class HwCardState {
   private readonly generated = injectId('hw-card');
   get base(): string { return this.host.getAttribute('id') || this.generated; }
   get titleId(): string { return this.named ?? `${this.base}-title`; }
+  /** Moves the focus to the link of the card or, in one that opens, to its button; without either to the card itself. */
+  focus(options?: FocusOptions): void { const root = this.host.matches('.hw-card') ? this.host : this.host.querySelector<HTMLElement>('.hw-card'); if (root) getCardControl(root)?.focus(options); }
 }
 /** While a card is disabled, a click in it does nothing. */
 export const stopWhile = (disabled: boolean, event: Event): void => { if (disabled) { event.preventDefault(); event.stopPropagation(); } };
@@ -48,6 +50,8 @@ export class HwCardRootDirective implements DoCheck {
   /** Gives the card the look of one that cannot be used, and its hwCardLink that state. */
   @Input({transform: booleanAttribute}) disabled = false;
   protected readonly card = inject(HwCardState, {self: true});
+  /** Moves the focus to the hwCardLink of the card; without one to the card itself. */
+  focus(options?: FocusOptions): void { this.card.focus(options); }
   ngDoCheck(): void { this.card.disabled = this.disabled; }
   protected guard(event: Event): void { stopWhile(this.disabled, event); }
 }
@@ -219,6 +223,8 @@ export class HwCardComponent implements DoCheck, AfterViewInit, AfterViewChecked
   /** The state of the first render. After it the region belongs to core, which keeps it on the page while it closes. */
   protected get closed(): boolean { return this.initial ??= !this.expanded; }
   constructor() { this.card.packaged = true; }
+  /** Moves the focus to the link of a card with `href`, or to the button of one that opens; without either to the card itself. */
+  focus(options?: FocusOptions): void { this.card.focus(options); }
   protected guard(event: Event): void { stopWhile(this.disabled, event); }
   protected toggle(): void { if (!this.disabled) this.show(!this.expanded); }
   private show(expanded: boolean): void { this.expanded = expanded; this.expandedChange.emit(expanded); }

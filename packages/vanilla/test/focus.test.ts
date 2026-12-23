@@ -42,6 +42,7 @@ const controls: Row[] = [
   ['createMultiSelect', '<div><input data-hw-multiselect-search aria-label="x"><label data-hw-option><input type="checkbox" value="a">First</label></div>', '[data-hw-multiselect-search]'],
   ['createTreeView', '<ul aria-label="x"><li role="treeitem" data-hw-value="a">A</li><li role="treeitem" data-hw-value="b" aria-selected="true">B</li></ul>', '[data-hw-value=b]'],
   ['createCopyButton', '<span data-hw-text="1"><button>Copy</button><span class="hw-copy-message"></span></span>', 'button'],
+  ['createCard', '<article data-hw-expand-label="m" data-hw-collapse-label="l"><div class="hw-card-expand"><button>x</button></div><div class="hw-card-details">x</div></article>', 'button'],
   ['createFeedback', '<div data-hw-success-message="s"><button data-hw-value="yes">Yes</button><button data-hw-value="no">No</button></div>', '[data-hw-value=yes]'],
   ['createPopover', popup, '[data-hw-trigger]'], ['createMenu', popup, '[data-hw-trigger]'],
 ];

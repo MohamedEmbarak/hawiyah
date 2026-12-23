@@ -255,7 +255,8 @@ the directives, whose reference is otherwise the native element.
 
 | Components | `focus()` goes to |
 | --- | --- |
-| `hwButton`, `hwLink`, IconButton, CopyButton, Card with `href` | the `button` or the `a` |
+| `hwButton`, `hwLink`, `hwCardLink`, IconButton, CopyButton | the `button` or the `a` |
+| Card, `hwCardRoot`, ServiceCard | the link of the card, or the button of one that opens; without either the card itself |
 | every field with one control, DatePicker among them | the `input`, `textarea` or `select` |
 | RadioGroup, CheckboxGroup, ToggleGroup, Rating, RangeSlider, MultiSelect, DateFields | the checked radio, else the first enabled control: the filter input of MultiSelect, the day of DateFields |
 | Calendar, TreeView, Tabs | the day, the row or the tab in the tab order |

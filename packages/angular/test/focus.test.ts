@@ -39,7 +39,9 @@ function mount([name, element, , content = 'x']: Row, extra = '', atOnce = false
 /** The second value is the element with its attributes, the third where `focus()` goes. */
 const controls: Row[] = [
   ['HwButtonDirective', 'button hwButton', 'button'], ['HwIconButtonComponent', 'hw-icon-button label="x"', 'button'], ['HwCopyButtonComponent', 'hw-copy-button label="x" text="1"', 'button'],
-  ['HwLinkDirective', 'a hwLink href="/"', 'a'], ['HwCardComponent', 'hw-card href="/"', 'a'],
+  ['HwLinkDirective', 'a hwLink href="/"', 'a'], ['HwCardComponent', 'hw-card title="x" href="/"', 'a.hw-card-link'], ['HwCardComponent', 'hw-card href="/" aria-label="x"', 'a.hw-card-link'],
+  ['HwCardRootDirective', 'article hwCardRoot', 'a.hw-card-link', '<a hwCardLink href="/">x</a>'], ['HwCardLinkDirective', 'a hwCardLink href="/"', 'a'],
+  ['HwServiceCardComponent', 'hw-service-card title="x" href="/" actionLabel="x"', 'a.hw-card-link'],
   ['HwTextFieldComponent', 'hw-text-field label="x"', 'input'], ['HwTextareaComponent', 'hw-textarea label="x"', 'textarea'], ['HwSelectComponent', 'hw-select label="x" [options]="options"', 'select', ''],
   ['HwCheckboxComponent', 'hw-checkbox label="x"', 'input', ''], ['HwSwitchComponent', 'hw-switch label="x"', 'input', ''],
   ['HwPasswordFieldComponent', 'hw-password-field label="x"', 'input'], ['HwNumberFieldComponent', 'hw-number-field label="x"', 'input'], ['HwIdentifierFieldComponent', 'hw-identifier-field label="x" format="iban" invalidMessage="i"', 'input'],
@@ -58,6 +60,7 @@ const controls: Row[] = [
 /** Controls that have no `disabled`, or keep the focus while they are: a summary is where the reader learns of the state. */
 const always: Row[] = [
   ['HwTabsComponent', 'hw-tabs label="x" value="c"', '[role=tab]:nth-child(3)', '<hw-tab value="a" label="A" disabled>x</hw-tab><hw-tab value="b" label="B">x</hw-tab><hw-tab value="c" label="C">x</hw-tab>'],
+  ['HwCardComponent', 'hw-card title="x" expandLabel="more" collapseLabel="less" disabled', 'button', '<p hwCardDetails>x</p>'], ['HwCardComponent', 'hw-card title="x" href="/" disabled disabledReason="why"', 'a.hw-card-link'],
   ['HwCollapsibleComponent', 'hw-collapsible label="x"', 'summary'], ['HwFilterGroupComponent', 'hw-filter-group label="x"', 'summary'],
   ['HwPageHeaderComponent', 'hw-page-header title="x" [headingLevel]="3"', 'h3'], ['HwResultsViewComponent', 'hw-results-view title="x" status="loading"', 'h2'],
   ['HwConfirmationPanelComponent', 'hw-confirmation-panel title="x"', 'h1'], ['HwErrorSummaryComponent', 'hw-error-summary title="x" [autoFocus]="false" [items]="errors"', '[role=group]'],
@@ -65,12 +68,12 @@ const always: Row[] = [
 /** No `focus()`: the class of a component without a control, a directive, or a dialog, whose native element has its own rules. */
 const others = [
   'HwAccordionComponent', 'HwAccordionMotionDirective', 'HwAlertComponent', 'HwAppShellComponent', 'HwAppliedFiltersComponent', 'HwAspectRatioComponent', 'HwAvatarComponent',
-  'HwAvatarGroupComponent', 'HwBadgeComponent', 'HwBreadcrumbComponent', 'HwButtonGroupComponent', 'HwCarouselComponent', 'HwCenterComponent', 'HwChipComponent', 'HwColumnsComponent',
+  'HwAvatarGroupComponent', 'HwBadgeComponent', 'HwBreadcrumbComponent', 'HwButtonGroupComponent', 'HwCardActionsDirective', 'HwCardBodyDirective', 'HwCardDescriptionDirective', 'HwCardDetailsDirective', 'HwCardFooterDirective', 'HwCardHeaderDirective', 'HwCardIconComponent', 'HwCardMediaDirective', 'HwCardTitleDirective', 'HwCarouselComponent', 'HwCenterComponent', 'HwChipComponent', 'HwColumnsComponent',
   'HwContainerComponent', 'HwContentNavigationComponent', 'HwCookieConsentComponent', 'HwDataTableComponent', 'HwDescriptionListComponent', 'HwDialogComponent', 'HwDividerComponent',
   'HwDrawerComponent', 'HwEmptyStateComponent', 'HwFeaturedIconComponent', 'HwFieldComponent', 'HwFileUploadListComponent', 'HwFilterPanelComponent', 'HwGridComponent', 'HwIconComponent', 'HwInlineComponent', 'HwInputEndDirective',
   'HwInputGroupComponent', 'HwInputStartDirective', 'HwMenuTriggerDirective', 'HwMeterComponent', 'HwMobileTopBarComponent', 'HwNavigationDrawerComponent', 'HwNotificationListComponent',
   'HwPaginationComponent', 'HwPopoverTriggerDirective', 'HwPortalFooterComponent', 'HwPortalHeaderComponent', 'HwPortalLayoutComponent', 'HwProgressComponent', 'HwRatingDisplayComponent',
-  'HwSecondaryNavComponent', 'HwSectionComponent', 'HwServiceCardComponent', 'HwServiceDetailsComponent', 'HwSideNavigationComponent', 'HwSidebarComponent', 'HwSiteVerificationComponent',
+  'HwSecondaryNavComponent', 'HwSectionComponent', 'HwServiceDetailsComponent', 'HwSideNavigationComponent', 'HwSidebarComponent', 'HwSiteVerificationComponent',
   'HwSkeletonComponent', 'HwSpacerComponent', 'HwSpinnerComponent', 'HwStackComponent', 'HwStatComponent', 'HwStepProgressComponent', 'HwStepperComponent', 'HwSummaryCardComponent',
   'HwSummaryListComponent', 'HwTabComponent', 'HwTableComponent', 'HwTimelineComponent', 'HwToastRegionComponent', 'HwTooltipComponent', 'HwTooltipTriggerDirective',
 ];

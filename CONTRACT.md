@@ -686,6 +686,7 @@ Where it goes:
   MultiSelect, the day of DateFields, the first answer of Feedback;
 - Calendar, TreeView and Tabs: the day, row or tab in the tab order;
 - Popover and Menu: the trigger; Collapsible and FilterGroup: the summary;
+- a card: its link, or the button of one that opens; without either the card itself;
 - PageHeader, ResultsView and ConfirmationPanel: the title, which is no tab stop;
   ErrorSummary: the summary itself.
 

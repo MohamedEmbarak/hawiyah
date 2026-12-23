@@ -29,6 +29,8 @@ export class HwServiceCardComponent implements DoCheck {
   protected readonly texts = new HwTexts('hw-service-card');
   protected readonly card = inject(HwCardState, {self: true});
   constructor() { this.card.packaged = true; }
+  /** Moves the focus to the packaged link of the card; without it to the card itself. */
+  focus(options?: FocusOptions): void { this.card.focus(options); }
   ngDoCheck(): void { this.card.disabled = this.disabled; }
   protected guard(event: Event): void { stopWhile(this.disabled, event); }
 }

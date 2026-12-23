@@ -27,7 +27,11 @@ const controls: Row[] = [
   ['IconButton', props => <H.IconButton {...props} label="x">x</H.IconButton>, 'button'],
   ['CopyButton', props => <H.CopyButton {...props} label="x" text="1" />, 'button'],
   ['Link', props => <H.Link {...props} href="/">x</H.Link>, 'a'],
-  ['Card', props => <H.Card {...props as object} href="/">x</H.Card>, 'a'],
+  ['Card', props => <H.Card {...props} title="x" href="/">x</H.Card>, '.hw-card-link', 'article'],
+  ['Card', props => <H.Card {...props} href="/">x</H.Card>, '.hw-card-link', 'article'],
+  ['CardRoot', props => <H.CardRoot {...props}><H.CardLink href="/">x</H.CardLink></H.CardRoot>, '.hw-card-link', 'article'],
+  ['CardLink', props => <H.CardLink {...props} href="/">x</H.CardLink>, 'a'],
+  ['ServiceCard', props => <H.ServiceCard {...props} title="x" href="/" actionLabel="x" />, '.hw-card-link', 'article'],
   ['TextField', props => <H.TextField {...props} label="x" />, 'input'],
   ['Textarea', props => <H.Textarea {...props} label="x" />, 'textarea'],
   ['Select', props => <H.Select {...props} label="x" options={options} />, 'select'],
@@ -63,6 +67,9 @@ const controls: Row[] = [
 const always: Row[] = [
   ['Tabs', props => <H.Tabs {...props as object} label="x" value="c" items={options.map(option => ({ ...option, content: 'x' }))} />, '[role=tab]:nth-child(3)', '.hw-tabs'],
   ['Collapsible', props => <H.Collapsible {...props} label="x">x</H.Collapsible>, 'summary', 'details'],
+  ['Card', props => <H.Card {...props} title="x" details="x" expandLabel="more" collapseLabel="less" disabled />, 'button', 'article'],
+  ['Card', props => <H.Card {...props} title="x" href="/" disabled disabledReason="why" />, '.hw-card-link', 'article'],
+  ['Card', props => <H.Card {...props} tabIndex={-1}>x</H.Card>, 'article'],
   ['FilterGroup', ({ ref }) => <H.FilterGroup ref={ref} label="x">x</H.FilterGroup>, 'summary', 'details'],
   ['PageHeader', ({ ref }) => <H.PageHeader ref={ref} title="x" headingLevel={3} />, 'h3', 'header'],
   ['ResultsView', ({ ref }) => <H.ResultsView ref={ref} title="x" status="loading">x</H.ResultsView>, 'h2', 'section'],
@@ -70,7 +77,7 @@ const always: Row[] = [
   ['ErrorSummary', ({ ref }) => <H.ErrorSummary ref={ref} title="x" autoFocus={false} items={[{ fieldId: 'a', message: 'm' }]} />, '[role=group]'],
 ];
 /** The ref is the root element, or the native dialog, which has its own rules for the first focus. */
-const roots = ['Accordion', 'Alert', 'AppShell', 'AppliedFilters', 'AspectRatio', 'Avatar', 'AvatarGroup', 'Badge', 'Breadcrumb', 'ButtonGroup', 'Carousel', 'Center', 'Chip', 'Columns', 'Container', 'ContentNavigation', 'CookieConsent', 'DataTable', 'DescriptionList', 'Dialog', 'Divider', 'Drawer', 'EmptyState', 'FeaturedIcon', 'Field', 'FileUploadList', 'FilterPanel', 'Grid', 'HawiyahProvider', 'Icon', 'Inline', 'InputGroup', 'Meter', 'MobileTopBar', 'NavigationDrawer', 'NotificationList', 'Pagination', 'PortalFooter', 'PortalHeader', 'PortalLayout', 'Progress', 'RatingDisplay', 'SecondaryNav', 'Section', 'ServiceCard', 'ServiceDetails', 'SideNavigation', 'Sidebar', 'SiteVerification', 'Skeleton', 'Spacer', 'Spinner', 'Stack', 'Stat', 'StepProgress', 'Stepper', 'SummaryCard', 'SummaryList', 'Table', 'Timeline', 'ToastRegion', 'Tooltip'];
+const roots = ['Accordion', 'Alert', 'AppShell', 'AppliedFilters', 'AspectRatio', 'Avatar', 'AvatarGroup', 'Badge', 'Breadcrumb', 'ButtonGroup', 'CardBody', 'CardDescription', 'CardFooter', 'CardHeader', 'CardIcon', 'CardMedia', 'CardTitle', 'Carousel', 'Center', 'Chip', 'Columns', 'Container', 'ContentNavigation', 'CookieConsent', 'DataTable', 'DescriptionList', 'Dialog', 'Divider', 'Drawer', 'EmptyState', 'FeaturedIcon', 'Field', 'FileUploadList', 'FilterPanel', 'Grid', 'HawiyahProvider', 'Icon', 'Inline', 'InputGroup', 'Meter', 'MobileTopBar', 'NavigationDrawer', 'NotificationList', 'Pagination', 'PortalFooter', 'PortalHeader', 'PortalLayout', 'Progress', 'RatingDisplay', 'SecondaryNav', 'Section', 'ServiceDetails', 'SideNavigation', 'Sidebar', 'SiteVerification', 'Skeleton', 'Spacer', 'Spinner', 'Stack', 'Stat', 'StepProgress', 'Stepper', 'SummaryCard', 'SummaryList', 'Table', 'Timeline', 'ToastRegion', 'Tooltip'];
 
 describe('React refs and focus', () => {
   it('[REACT-FOCUS-01] names every exported component once', () => {

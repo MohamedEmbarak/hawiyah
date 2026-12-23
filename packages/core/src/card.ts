@@ -63,6 +63,13 @@ export function createCardDetails(button: HTMLElement, region: HTMLElement, onFo
   };
 }
 
+/** Where `focus()` of a card goes: to its link or, in a card that opens, to its button; nowhere while that is out of the tab
+ * order; without either to the card itself, which the application can have made focusable. */
+export function getCardControl(root: HTMLElement): HTMLElement | undefined {
+  const control = [...root.querySelectorAll<HTMLElement>('.hw-card-link, .hw-card-expand > button')].find(node => node.closest('.hw-card') === root);
+  return !control ? root : control.tabIndex < 0 ? undefined : control;
+}
+
 /** Reports in development what a card cannot do with the properties it was given. `named` says whether its link has a text or
  * a name of the application. */
 export function checkCard(component: string, { href, named, details }: { href: boolean; named: boolean; details: boolean }): void {

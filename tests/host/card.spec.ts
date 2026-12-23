@@ -2,8 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { qualityCases } from './quality';
 import { ADAPTERS, box, computed, keyboardFocus, middleRow, openCase, section, type Adapter } from './support';
 
-// The link of a card is as large as the card: its ::after covers it, whatever the size of its own box.
-qualityCases('card', { smallTargets: ['.hw-card-link'] });
+// The link of a card is as large as the card: its ::after covers it, whatever the size of its own box. The two attributes
+// are those that the Grid of Vue always writes.
+qualityCases('card', { smallTargets: ['.hw-card-link'], ignoreAttributes: ['data-collapse-at', 'data-side'] });
 
 const look = (page: Page, adapter: Adapter, name: string) => section(page, adapter).locator(`[data-look="${name}"]`);
 const card = (page: Page, adapter: Adapter, name: string) => look(page, adapter, name).locator('article.hw-card');

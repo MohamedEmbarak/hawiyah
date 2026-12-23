@@ -24,7 +24,10 @@ const trigger = { trigger: ({ attrs }: { attrs: object }) => h('button', { type:
 /** The third value is where `focus()` goes, the fourth the `element` of the handle where the two differ. */
 const controls: Row[] = [
   ['Button', {}, 'button'], ['IconButton', { label: 'x' }, 'button'], ['CopyButton', { label: 'x', text: '1' }, 'button'],
-  ['Link', { href: '/' }, 'a'], ['Card', { href: '/' }, 'a'],
+  ['Link', { href: '/' }, 'a'],
+  ['Card', { title: 'x', href: '/' }, '.hw-card-link', 'article'], ['Card', { href: '/' }, '.hw-card-link', 'article'],
+  ['CardRoot', {}, '.hw-card-link', 'article', { default: () => h(H.CardLink!, { href: '/' }, () => 'x') }], ['CardLink', { href: '/' }, 'a'],
+  ['ServiceCard', { title: 'x', href: '/', actionLabel: 'x' }, '.hw-card-link', 'article'],
   ['TextField', { label: 'x' }, 'input'], ['Textarea', { label: 'x' }, 'textarea'], ['Select', { label: 'x', options }, 'select'],
   ['Checkbox', { label: 'x' }, 'input'], ['Radio', { label: 'x' }, 'input'], ['Switch', { label: 'x' }, 'input'],
   ['PasswordField', { label: 'x' }, 'input'], ['NumberField', { label: 'x' }, 'input'], ['IdentifierField', { label: 'x', format: 'iban', invalidMessage: 'i' }, 'input'],
@@ -44,12 +47,14 @@ const controls: Row[] = [
 /** Controls that have no `disabled`, or keep the focus while they are: a summary is where the reader learns of the state. */
 const always: Row[] = [
   ['Tabs', { label: 'x', modelValue: 'c', items: options }, '[role=tab]:nth-child(3)', '.hw-tabs', { panel: () => 'x' }],
+  ['Card', { title: 'x', expandLabel: 'more', collapseLabel: 'less', disabled: true }, 'button', 'article', { details: () => 'x' }],
+  ['Card', { title: 'x', href: '/', disabled: true, disabledReason: 'why' }, '.hw-card-link', 'article'], ['Card', { tabindex: -1 }, 'article'],
   ['Collapsible', { label: 'x' }, 'summary', 'details'], ['FilterGroup', { label: 'x' }, 'summary', 'details'],
   ['PageHeader', { title: 'x', headingLevel: 3 }, 'h3', 'header'], ['ResultsView', { title: 'x', status: 'loading' }, 'h2', 'section'],
   ['ConfirmationPanel', { title: 'x' }, 'h1', '.hw-confirmation'], ['ErrorSummary', { title: 'x', autoFocus: false, items: [{ fieldId: 'a', message: 'm' }] }, '[role=group]'],
 ];
 /** No `focus()`: the root element is `$el`, and the native dialog has its own rules for the first focus. */
-const roots = ['Accordion', 'Alert', 'AppShell', 'AppliedFilters', 'AspectRatio', 'Avatar', 'AvatarGroup', 'Badge', 'Breadcrumb', 'ButtonGroup', 'Carousel', 'Center', 'Chip', 'Columns', 'Container', 'ContentNavigation', 'CookieConsent', 'DataTable', 'DescriptionList', 'Dialog', 'Divider', 'Drawer', 'EmptyState', 'FeaturedIcon', 'Field', 'FileUploadList', 'FilterPanel', 'Grid', 'HawiyahProvider', 'Icon', 'Inline', 'InputGroup', 'Meter', 'MobileTopBar', 'NavigationDrawer', 'NotificationList', 'Pagination', 'PortalFooter', 'PortalHeader', 'PortalLayout', 'Progress', 'RatingDisplay', 'SecondaryNav', 'Section', 'ServiceCard', 'ServiceDetails', 'SideNavigation', 'Sidebar', 'SiteVerification', 'Skeleton', 'Spacer', 'Spinner', 'Stack', 'Stat', 'StepProgress', 'Stepper', 'SummaryCard', 'SummaryList', 'Table', 'Timeline', 'ToastRegion', 'Tooltip'];
+const roots = ['Accordion', 'Alert', 'AppShell', 'AppliedFilters', 'AspectRatio', 'Avatar', 'AvatarGroup', 'Badge', 'Breadcrumb', 'ButtonGroup', 'CardBody', 'CardDescription', 'CardFooter', 'CardHeader', 'CardIcon', 'CardMedia', 'CardTitle', 'Carousel', 'Center', 'Chip', 'Columns', 'Container', 'ContentNavigation', 'CookieConsent', 'DataTable', 'DescriptionList', 'Dialog', 'Divider', 'Drawer', 'EmptyState', 'FeaturedIcon', 'Field', 'FileUploadList', 'FilterPanel', 'Grid', 'HawiyahProvider', 'Icon', 'Inline', 'InputGroup', 'Meter', 'MobileTopBar', 'NavigationDrawer', 'NotificationList', 'Pagination', 'PortalFooter', 'PortalHeader', 'PortalLayout', 'Progress', 'RatingDisplay', 'SecondaryNav', 'Section', 'ServiceDetails', 'SideNavigation', 'Sidebar', 'SiteVerification', 'Skeleton', 'Spacer', 'Spinner', 'Stack', 'Stat', 'StepProgress', 'Stepper', 'SummaryCard', 'SummaryList', 'Table', 'Timeline', 'ToastRegion', 'Tooltip'];
 
 describe('Vue template refs and focus', () => {
   it('[VUE-FOCUS-01] names every exported component once', () => {

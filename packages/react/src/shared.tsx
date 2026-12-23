@@ -121,9 +121,9 @@ function attachRef<T>(ref: Ref<T> | undefined, node: T, end: () => void): () => 
   return () => { end(); if (typeof cleanup === 'function') cleanup(); else assignRef(ref, null); };
 }
 /** The ref of a link. A disabled link keeps tabindex="-1", so that it does not lose a focus it has; `focus()` passes over
- * it, as over a disabled button. */
+ * it, as over a disabled button. One that stays in the tab order takes the focus. */
 export function useLinkRef<T extends HTMLElement>(ref: Ref<T> | undefined) {
-  const callback = useCallback((node: T | null): void | (() => void) => node ? attachRef(ref, node, replaceFocus(node, (native, options) => { if (!isDisabled(node)) native(options); })) : assignRef(ref, null), [ref]);
+  const callback = useCallback((node: T | null): void | (() => void) => node ? attachRef(ref, node, replaceFocus(node, (native, options) => { if (!isDisabled(node) || node.tabIndex >= 0) native(options); })) : assignRef(ref, null), [ref]);
   return ref ? callback : undefined;
 }
 /** The ref of a control that opens a list when the reader reaches it. `active` of the first value is true while a script

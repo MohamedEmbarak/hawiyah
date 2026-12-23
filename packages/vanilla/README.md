@@ -107,9 +107,9 @@ A controller whose root is not the control has `focus(options?: FocusOptions)`. 
 the focus to the control: the input of a field, the checked or first enabled choice of a
 group, the day of `createCalendar` or the row of `createTreeView` in the tab order (or
 the row with a value, `focus(value)`), the selected tab, the trigger of a popover or a
-menu, the first answer of `createFeedback`, the title of `createResultsView`, the
-summary of `createErrorSummary`. A disabled control does not take it, and a list does not
-open: the combobox and the search field open when the reader reaches the input with Tab
+menu, the button of `createCard`, the first answer of `createFeedback`, the title of
+`createResultsView`, the summary of `createErrorSummary`. A disabled control does not take it,
+and a list does not open: the combobox and the search field open when the reader reaches the input with Tab
 or a click, or with `show()` of the combobox.
 
 ## Scope
@@ -522,8 +522,8 @@ card: the `button` in `.hw-card-expand` and the region `.hw-card-details`. A car
 such a part needs no controller. The controller names the button with the title of the card,
 connects it with the region and keeps `aria-expanded`. The card starts closed, or open when
 the button says `aria-expanded="true"`. Leave `hidden` out of the markup, so that the part
-shows on a page without script. The controller has `expanded` and `setExpanded(expanded)` and
-reports `expanded`, also when the search of the browser finds the text and opens the card. A
+shows on a page without script. The controller has `expanded`, `setExpanded(expanded)` and
+`focus()` and reports `expanded`, also when the search of the browser finds the text and opens the card. A
 card with `data-disabled="true"`, or with a button that is `disabled` or has
 `aria-disabled="true"`, does not open. See [cards](../../docs/nic-cards.md) for the markup.
 

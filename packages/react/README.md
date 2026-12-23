@@ -70,7 +70,8 @@ control of the component, also where that element is a root around the control:
 
 | Components | `ref` | `focus()` goes to |
 | --- | --- | --- |
-| `Button`, `IconButton`, `CopyButton`, `Link`, `Card` with `href` | the `button` or the `a` | itself |
+| `Button`, `IconButton`, `CopyButton`, `Link`, `CardLink` | the `button` or the `a` | itself |
+| `Card`, `CardRoot`, `ServiceCard` | the `article` | the link of the card, or the button of one that opens; without either the card itself |
 | `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `PasswordField`, `NumberField`, `IdentifierField`, `SearchField`, `Combobox`, `TagInput`, `PinInput`, `Slider`, `FileUpload`, `FileDropzone`, `DatePicker` | the `input`, `textarea` or `select` | itself |
 | `RadioGroup`, `CheckboxGroup`, `ToggleGroup`, `Rating`, `RangeSlider`, `MultiSelect`, `DateFields` | the `fieldset` | the checked radio, else the first enabled control: the filter input of `MultiSelect`, the day of `DateFields` |
 | `Calendar`, `TreeView`, `Tabs` | the root | the day, the row or the tab in the tab order |
