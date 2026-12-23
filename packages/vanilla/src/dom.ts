@@ -58,7 +58,7 @@ const dataName = (name: string) => `data-hw-${name.replace(/^get(.)/u, (_, lette
 /** The component's own text for the input `name`: the option, else `data-hw-<kebab-name>` on the root. A function input has
  * its template there, under its name without "get" (`getPageLabel` -> `data-hw-page-label="… {page}"`). */
 export function ownText<T>(root: Element, name: string, value?: T | null): T | string | undefined {
-  return value ?? root.getAttribute(dataName(name)) ?? undefined;
+  return hasText(value) ? value! : root.getAttribute(dataName(name)) ?? undefined;
 }
 /** Application text for the input `name`: the component's own, else that of the nearest `enhance`. Never a default. Of a
  * function input it tells whether there is one; `templated` fills it. */

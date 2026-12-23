@@ -230,7 +230,8 @@ for the application and `<HawiyahProvider>` for a part of the page in Vue,
   the first.
 - A change of the values updates everything that is shown, an open dialog included, and
   keeps the focus: another calendar shows the month of the day that has it. A calendar
-  that the reader chose stays.
+  that the reader chose stays. Another language is no change of a value: no control
+  reports one, and a form of Angular hears nothing of it.
 - The values belong to the tree: a React context, a Vue injection, an Angular injector,
   the root of `enhance`. Nothing is kept in a module, so two requests on a server never
   share a value.

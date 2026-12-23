@@ -67,8 +67,8 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
       const { violation } = this.state; this.committed = violation === 'empty' ? '' : violation; this.changeDetector.markForCheck();
     } }));
     observeHost(host => bindGroupLabel(host.querySelector('fieldset')!, () => this.focus()));
-    // As a change of an input does. Not while the view of the application is being rendered: its form reads the new state in the next render.
-    this.texts.watch(() => queueMicrotask(() => { this.follow(); this.constrain(); this.validatorChanged(); this.changeDetector.markForCheck(); }));
+    // Not while the view of the application is being rendered: its form reads the new state in the next render. Another language is no news for the form.
+    this.texts.watch(calendar => queueMicrotask(() => { this.follow(); this.constrain(); if (calendar && !this.calendar) this.validatorChanged(); this.changeDetector.markForCheck(); }));
   }
   override ngDoCheck(): void { super.ngDoCheck(); if (!this.named) this.texts.need('label', this.label); }
   private get rules(): DateFieldsStateOptions { return { calendar: this.system, min: this.min || undefined, max: this.max || undefined, required: this.required, readOnly: this.readOnly }; }

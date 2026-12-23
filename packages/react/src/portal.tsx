@@ -42,6 +42,6 @@ export function PortalLayout({ brand, brandLabel, headerProps, footerProps, foot
     <main id={contentId} tabIndex={-1} className="hw-portal-layout-main hw-container">
       {breadcrumbs?.length ? <Breadcrumb items={breadcrumbs} label={text('PortalLayout', 'breadcrumbLabel', breadcrumbLabel, 'breadcrumbs are given') as string} /> : null}{children}
     </main>
-    <PortalFooter {...{ brand, brandLabel, ...footerProps, navigationLabel: footerLinksLabel } as PortalFooterProps} />
+    <PortalFooter {...{ brand, brandLabel, ...footerProps, externalLabel: text('PortalLayout', 'externalLabel', footerProps?.externalLabel), navigationLabel: footerLinksLabel } as PortalFooterProps} />
   </div>;
 }

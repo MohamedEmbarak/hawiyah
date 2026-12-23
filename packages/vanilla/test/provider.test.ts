@@ -33,6 +33,12 @@ it('[vanilla-provider-order] takes the option or the attribute, then the text fo
   expect(warnings()).toEqual([]);
 });
 
+it('[vanilla-provider-order] an empty option counts as not given, so the attribute comes next and then the common text', () => {
+  const root = mount('<nav aria-label="Results" data-hw-go-label="Open it"><div data-hw-pagination-items></div></nav>'); start(root, { texts: english });
+  const controller = createPagination(root.querySelector('nav')!, { totalPages: 400, goLabel: '', jumpLabel: '' });
+  expect([texts(root, '[data-hw-jump-submit]')[0], texts(root, '.hw-pagination-jump label')[0]]).toEqual(['Open it', english.jumpLabel]); controller.destroy();
+});
+
 it('[vanilla-provider-direct] serves a controller that the application created itself, under its own name', () => {
   const root = mount('<nav aria-label="Results"><div data-hw-pagination-items></div></nav>'), nav = root.querySelector('nav')!;
   start(root, { texts: { ...english, components: { Pagination: { getPageLabel: 'Results page {page}' } } } });
@@ -49,6 +55,13 @@ it('[vanilla-provider-owner] reads and reports the texts of the calendar in a da
   start(root);
   const reports = warnings().map(message => message.match(/^Hawiyah: (\w+) requires "(\w+)"/)!.slice(1).join('.'));
   expect([...new Set(reports)].sort()).toEqual(['calendarLabel', 'calendarSystemLabel', 'gregorianLabel', 'hijriLabel', 'nextLabel', 'openLabel', 'previousLabel', 'rangeLabel', 'unsupportedMessage'].map(name => `DatePicker.${name}`));
+});
+
+it('[vanilla-provider-owner] reads and reports the skip link of a portal header under the header, and another one under its own name', () => {
+  const root = mount('<header data-hw="portal-header" data-hw-navigation-label="Main"><div><a class="hw-skip-link" href="#x"></a></div><button data-hw-portal-toggle>Menu</button><nav data-hw-portal-navigation></nav></header><a data-hw="skip-link" href="#x"></a>');
+  const release = start(root, { texts: { ...english, components: { PortalHeader: { skipLabel: 'Skip to the service' } } } });
+  expect(texts(root, 'a')).toEqual(['Skip to the service', english.skipLabel]); expect(warnings()).toEqual([]); release();
+  start(root); expect(warnings().map(message => message.match(/^Hawiyah: (\w+) requires "(\w+)"/)!.slice(1).join('.'))).toEqual(['PortalHeader.skipLabel', 'SkipLink.skipLabel']);
 });
 
 it('[vanilla-provider-two-parts] speaks two languages in two parts of a page, whichever part comes first', () => {
@@ -165,6 +178,13 @@ it('[vanilla-provider-release] the settings end with their enhance, and the ones
   start(root, { texts: english }); const part = start(section, { texts: arabic }), again = start(section);
   expect(page()).toBe(arabic.getPageLabel.replace('{page}', '1')); again(); expect(page()).toBe(arabic.getPageLabel.replace('{page}', '1'));
   part(); expect(page()).toBe('Page 1'); expect(warnings()).toEqual([]);
+});
+
+it('[vanilla-provider-release] nothing of a text stays that its enhance took away', () => {
+  const root = mount(`<header data-hw="portal-header" data-hw-navigation-label="Main"><a class="hw-skip-link" href="#x"> </a><button data-hw-portal-toggle></button><nav data-hw-portal-navigation></nav></header>${picker('data-hw-locale="en"')}${tags()}<div data-hw="search-field"><input data-hw-search-input aria-label="Search"><button data-hw-search-clear></button></div>`);
+  const release = start(root, { texts: Object.fromEntries(Object.keys(english).map(name => [name, `given:${name}`])) }); start(root);
+  expect(texts(root, '.hw-skip-link')).toEqual(['given:skipLabel']); expect(root.innerHTML.match(/given:\w+/g)!.length).toBeGreaterThan(10);
+  release(); expect(root.innerHTML.match(/given:\w+/g)).toBeNull();
 });
 
 it('[vanilla-provider-fragment] a fragment that was enhanced before it entered the page keeps its texts there', () => {

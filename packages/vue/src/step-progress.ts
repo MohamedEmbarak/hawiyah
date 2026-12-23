@@ -32,7 +32,6 @@ export const StepProgress = defineComponent({
     provide(stepperOwner, 'StepProgress');
     return () => {
       const naming = { 'aria-label': rootLabel('StepProgress', props.label, attrs), 'aria-labelledby': attrs['aria-labelledby'] as string | undefined };
-      // The empty string keeps a missing text a text for the inner Stepper, which renders nothing for it either.
       const completeLabel = needText('StepProgress', 'completeLabel', props.completeLabel), upcomingLabel = needText('StepProgress', 'upcomingLabel', props.upcomingLabel);
       const state = getStepProgressState(props.items, props.current, props.activeIndex);
       const position = textOf('StepProgress', 'getProgressLabel', props.getProgressLabel, [state.position, state.total]);
