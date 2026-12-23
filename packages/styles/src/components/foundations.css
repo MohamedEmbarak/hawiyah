@@ -15,8 +15,9 @@
 :where([class^='hw-'], [class*=' hw-'])::before,
 :where([class^='hw-'], [class*=' hw-'])::after { box-sizing: border-box; }
 .hw-sr-only { position: absolute !important; inline-size: 1px !important; block-size: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
-/* Hidden behavior must survive a component's display declaration. */
-:where([class^='hw-'], [class*=' hw-'])[hidden] { display: none !important; }
+/* Hidden behavior must survive a component's display declaration. The browser itself hides what its search may find, and
+   finds nothing in an element without a box. */
+:where([class^='hw-'], [class*=' hw-'])[hidden]:not([hidden='until-found']) { display: none !important; }
 /* NIC global.css 427–606. Visual scale is independent of heading semantics. */
 .hw-type {
   font-family: var(--hw-font-sans);

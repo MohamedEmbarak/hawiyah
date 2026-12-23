@@ -20,7 +20,9 @@ conversion or an arithmetic Hijri fallback for the reference provider.
 - `.hw-tabs`, `.hw-tab-list`, `.hw-tab`, `.hw-tab-panel`
 - `.hw-dialog` (native dialog), `.hw-dialog-header`, `.hw-dialog-body`,
   `.hw-dialog-footer`, `.hw-combobox`, `.hw-listbox`, `.hw-option`
-- `.hw-card`, `.hw-card-header`, `.hw-card-body`, `.hw-card-footer`
+- `.hw-card` data-variant=flat|elevated|outlined|ghost data-media-placement=bottom|start, `.hw-card-media`, `.hw-card-header`,
+  `.hw-card-icon`, `.hw-card-title`, `.hw-card-description`, `.hw-card-actions`, `.hw-card-body`, `.hw-card-details`, `.hw-card-footer`;
+  `.hw-card-action` and its one `.hw-card-link` on a card that leads somewhere
 - `.hw-badge` data-tone=neutral|success|warning|danger|info data-variant=soft|outline|dot; optional `.hw-badges` wrapping group
 - `.hw-alert` data-tone=neutral|info|success|warning|danger
 - `.hw-table-wrap`, `.hw-table`, `.hw-pagination`, `.hw-breadcrumb`
@@ -442,7 +444,7 @@ heading take the option or `data-hw-heading-level`.
   NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation, ErrorSummary,
   PortalHeader (the groups of a branch), PortalFooter, SiteVerification,
   CookieConsent, NotificationList, ResultsView and ServiceDetails; 3 for EmptyState, Timeline,
-  ServiceCard, SummaryCard, Calendar (the month) and the slide titles of the Angular Carousel.
+  Card, ServiceCard, SummaryCard, Calendar (the month) and the slide titles of the Angular Carousel.
 - A heading under another one of the same component is one level below it: the
   items of NotificationList, the requirements of ServiceDetails, the month of
   DatePicker, the empty message of ResultsView. No level passes 6.
@@ -557,7 +559,7 @@ is only observable.
 | `queryChange` | `hw-combobox` | the text of the filter |
 | `currentChange` | `hw-content-navigation` | the id of the section |
 | `indexChange` | `hw-carousel` | the index of the slide |
-| `expandedChange` | `hw-accordion`, `hw-tree-view` | the values of the open items; the ids of the open branches |
+| `expandedChange` | `hw-accordion`, `hw-card`, `hw-tree-view` | the values of the open items; whether the details of the card show; the ids of the open branches |
 | `sortKeyChange` | `hw-data-table` | the key of the column |
 | `sortDirectionChange` | `hw-data-table` | `'ascending'` or `'descending'` |
 | `sortChange` | `hw-results-view` | the `value` of the sort option |

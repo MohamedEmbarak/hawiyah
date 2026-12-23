@@ -25,7 +25,7 @@ function service(id: 'service-card'|'service-details', t: Translate, typed: bool
   const details = `<dl class="hw-description-list"><div><dt>${term}</dt><dd>${duration}</dd></div></dl>`;
   const list = `<section><h3>${requirements}</h3><ul><li>${document}</li></ul></section>`;
   if (id === 'service-card') return {
-    vanilla: `<article class="hw-card hw-service-card"><span class="hw-badge">${category}</span><h3>${title}</h3><p>${description}</p>${details}<a class="hw-link" href="${href}">${action}</a></article>`,
+    vanilla: `<article class="hw-card hw-card-action hw-service-card"><header class="hw-card-header"><div><span class="hw-badge" data-tone="neutral">${category}</span><h3 class="hw-card-title" id="permit-title">${title}</h3></div></header><div class="hw-card-body"><p>${description}</p>${details}</div><footer class="hw-card-footer"><a class="hw-link hw-card-link" id="permit-action" href="${href}" aria-labelledby="permit-action permit-title">${action}</a></footer></article>`,
     vanillaState: `root.querySelector('a')?.addEventListener('click', event => {
   event.preventDefault();
   output.textContent = '${message}';

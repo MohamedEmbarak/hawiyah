@@ -10,6 +10,9 @@ for (const locale of ['ar', 'en']) test(`NIC cards preserve source geometry and 
   const scope = page.getByTestId('nic-showcase');
   const card = (id: string) => page.locator(`[data-testid="${id}"].hw-card, [data-testid="${id}"] > .hw-card`);
   const base = card('base-card'), outlined = card('border-card'), action = card('action-card'), disabled = card('disabled-card');
+  // The one link of a card. Its ::after covers the card and carries the ring.
+  const link = action.locator('a.hw-card-link'), closed = disabled.locator('a.hw-card-link');
+  const ring = (property: 'outlineColor' | 'outlineWidth' | 'outlineStyle') => expect.poll(() => link.evaluate((node, name) => getComputedStyle(node, '::after')[name], property));
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     await expect(base).toHaveCSS('padding', '16px');
@@ -32,23 +35,23 @@ for (const locale of ['ar', 'en']) test(`NIC cards preserve source geometry and 
     await scope.evaluate((node, mode) => node.setAttribute('data-hw-mode', mode), mode);
     await action.hover();
     await expect(action).toHaveCSS('background-color', mode === 'light' ? 'rgb(249, 250, 251)' : 'rgb(56, 66, 80)');
-    await action.focus();
-    await expect(action).toHaveCSS('background-color', mode === 'light' ? 'rgb(255, 255, 255)' : 'rgb(31, 42, 55)');
-    await expect(action).toHaveCSS('outline-color', mode === 'light' ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)');
-    await expect(action).toHaveCSS('outline-width', '2px');
+    await link.focus();
+    await ring('outlineColor').toBe(mode === 'light' ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)');
+    await ring('outlineWidth').toBe('2px');
     await page.keyboard.press('Tab');
     expect((await new AxeBuilder({ page }).include('[data-testid="nic-showcase"]').analyze()).violations).toEqual([]);
   }
-  await action.focus(); await page.keyboard.press('Enter');
+  await expect(link).toHaveAccessibleName(await action.locator('h2').innerText());
+  await link.focus(); await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#card-destination$/);
   await expect(page.locator('#card-destination')).toBeFocused();
-  await expect(disabled).toHaveAttribute('role', 'link');
-  await expect(disabled).toHaveAttribute('aria-disabled', 'true');
-  await expect(disabled).not.toHaveAttribute('href');
-  expect(await disabled.evaluate(node => node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })))).toBe(false);
+  await expect(closed).toHaveAttribute('role', 'link');
+  await expect(closed).toHaveAttribute('aria-disabled', 'true');
+  await expect(closed).not.toHaveAttribute('href');
+  expect(await closed.evaluate(node => node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })))).toBe(false);
   await expect(page.getByTestId('card-activations')).toHaveText('0');
   await page.getByTestId('toggle-card').click();
-  await expect(disabled).toHaveAttribute('href', '#disabled-destination');
+  await expect(closed).toHaveAttribute('href', '#disabled-destination');
   await disabled.click(); await expect(page.getByTestId('card-activations')).toHaveText('1');
   await expect(page).toHaveURL(/#disabled-destination$/);
   await scope.evaluate(node => { node.setAttribute('data-hw-theme', 'hawiyah'); node.setAttribute('data-hw-mode', 'light'); });
@@ -58,7 +61,7 @@ for (const locale of ['ar', 'en']) test(`NIC cards preserve source geometry and 
   await scope.evaluate(node => node.setAttribute('data-hw-theme', 'custom'));
   await expect(base).toHaveCSS('padding', '16px');
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-  await action.focus(); await expect(action).toHaveCSS('outline-style', 'solid');
+  await link.focus(); await ring('outlineStyle').toBe('solid');
   await page.emulateMedia({ forcedColors: 'none' });
   await scope.evaluate(node => { node.setAttribute('data-hw-theme', 'dga'); node.setAttribute('data-hw-mode', 'light'); });
   await page.screenshot({ path: testInfo.outputPath(`nic-cards-${locale}.png`), fullPage: true });

@@ -41,6 +41,17 @@ export type { HwErrorSummaryItem } from './error-summary';
 
 export { HwButtonDirective } from './button';
 export { HwCardComponent } from './card';
+export { HwCardRootDirective } from './card';
+export { HwCardMediaDirective } from './card';
+export { HwCardHeaderDirective } from './card';
+export { HwCardActionsDirective } from './card';
+export { HwCardTitleDirective } from './card';
+export { HwCardDescriptionDirective } from './card';
+export { HwCardBodyDirective } from './card';
+export { HwCardDetailsDirective } from './card';
+export { HwCardFooterDirective } from './card';
+export { HwCardIconComponent } from './card';
+export { HwCardLinkDirective } from './card';
 export { HwBadgeComponent } from './badge';
 export { HwIconComponent } from './icon';
 export { HwFeaturedIconComponent } from './featured-icon';

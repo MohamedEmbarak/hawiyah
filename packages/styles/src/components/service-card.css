@@ -1,25 +1,39 @@
-/* Configurable Saudi-platform patterns. Brand and trust content stay caller-owned. */
-.hw-service-card { display: flex; flex-direction: column; align-items: start; gap: var(--hw-space-3); padding: var(--hw-space-5); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); transition: border-color var(--hw-duration-normal), box-shadow var(--hw-duration-normal); }
-.hw-service-card-icon { display: inline-grid; place-items: center; inline-size: 3rem; block-size: 3rem; margin-block-end: var(--hw-space-2); border-radius: var(--hw-radius-md); background: var(--hw-color-primary-subtle); color: var(--hw-color-primary-text); }
-.hw-service-card-icon:empty { display: none; }
-.hw-service-card :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
+/* ServiceCard: the Card of one service. The markup of the four adapters:
+   <article class="hw-card hw-card-action hw-service-card" data-variant="featured">
+     <header class="hw-card-header">
+       <div class="hw-icon-background hw-card-icon hw-service-card-icon" data-variant="featured" data-size="lg" data-tone="primary" data-style="light" aria-hidden="true"><span class="hw-icon" data-icon="file-01"></span></div>
+       <div><span class="hw-badge" data-tone="neutral">Documents</span><h3 class="hw-card-title" id="permit-title">Building permit</h3></div>
+     </header>
+     <div class="hw-card-body"><p>…</p><dl class="hw-description-list">…</dl></div>
+     <footer class="hw-card-footer"><a class="hw-link hw-card-link" id="permit-action" href="/permit" aria-labelledby="permit-action permit-title">Start the service</a></footer>
+   </article>
+   The older form writes the badge, the heading, the text and the link directly into the article. */
+.hw-service-card { display: flex; flex-direction: column; align-items: start; border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-card); color: var(--hw-color-card-text); }
+/* More precise than .hw-card, whose sheet comes later. */
+.hw-service-card.hw-service-card { --hw-inset-inline: var(--hw-profile-card-padding, var(--hw-space-5)); --hw-inset-block: var(--hw-inset-inline); gap: var(--hw-space-2); padding: var(--hw-inset-inline); }
+@media (max-width: 39.999rem) {
+  .hw-service-card.hw-service-card { --hw-inset-inline: var(--hw-space-4); }
+}
+.hw-service-card.hw-service-card[data-variant='compact'] { --hw-inset-inline: var(--hw-space-4); }
+/* Emphasis without the frame, which belongs to a card that is chosen. */
+.hw-service-card[data-variant='featured'] { --_hw-card-hover: var(--hw-color-primary-subtle-hover); border-color: transparent; background: var(--hw-color-primary-subtle-hover); box-shadow: var(--hw-profile-card-shadow, var(--hw-shadow-sm)); }
+.hw-service-card[data-variant='featured'] .hw-service-card-icon.hw-service-card-icon { background: var(--hw-color-card); }
+/* The muted colour is too weak on this fill. */
+.hw-service-card[data-variant='featured'] .hw-description-list dt { color: inherit; }
+.hw-service-card :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-profile-card-heading-weight, var(--hw-weight-semibold)); line-height: var(--hw-profile-card-heading-leading, var(--hw-leading-heading)); }
 .hw-service-card :is(h1, h2, h3, h4, h5, h6) a { color: inherit; text-decoration: none; }
 .hw-service-card :is(h1, h2, h3, h4, h5, h6) a:hover { color: var(--hw-color-primary-text); text-decoration: underline; }
-.hw-service-card > p { margin: 0; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
+.hw-service-card > p:not(.hw-badge), .hw-service-card .hw-card-body > p { margin: 0; color: inherit; font-size: var(--hw-text-md); line-height: 1.5; }
 .hw-service-card > .hw-badge { flex: none; }
 .hw-service-card > p:not(.hw-badge) { flex: 1; }
 .hw-service-card > .hw-button { align-self: stretch; margin-block-start: auto; }
-.hw-service-card[data-variant='featured'] { border-color: var(--hw-color-primary); box-shadow: inset 0 3px 0 var(--hw-color-primary); }
-.hw-service-card[data-variant='compact'] { gap: var(--hw-space-2); padding: var(--hw-space-4); }
-.hw-service-card:focus-within { border-color: var(--hw-color-primary); }
-.hw-service-card > :is(.hw-card-header, .hw-card-body, .hw-card-footer) { inline-size: 100%; padding: 0; }
-.hw-service-card > .hw-card-body { flex: 1; }
+.hw-service-card > :is(.hw-card-header, .hw-card-body, .hw-card-footer) { --hw-inset-inline: inherit; inline-size: 100%; padding: 0; }
 .hw-service-card > .hw-card-header { justify-content: start; }
-.hw-service-card > .hw-card-footer { margin-block-start: auto; padding-block-start: var(--hw-space-4); }
-.hw-service-card .hw-card-body > p { margin: 0; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
-@media (max-width: 39.999rem) {
-  .hw-service-card { padding: var(--hw-space-4); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hw-service-card { transition: none; }
-}
+/* The badge above the title. */
+.hw-service-card > .hw-card-header > div:not(.hw-service-card-icon) { display: grid; justify-items: start; gap: var(--hw-space-2); min-inline-size: 0; }
+.hw-service-card-icon:not(.hw-icon-background) { display: inline-grid; flex: none; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: var(--hw-radius-md); background: var(--hw-color-primary-subtle); color: var(--hw-color-primary-text); }
+.hw-service-card-icon:empty { display: none; }
+.hw-service-card > .hw-card-body { flex: 1; }
+.hw-service-card > .hw-card-body > p + :is(dl, ul, ol) { margin-block-start: var(--hw-space-4); }
+.hw-service-card > .hw-card-footer { margin-block-start: auto; padding-block-start: var(--hw-space-2); }
+.hw-service-card[data-variant='compact'] > .hw-card-footer { padding-block-start: 0; }

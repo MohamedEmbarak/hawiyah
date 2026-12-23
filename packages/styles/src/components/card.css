@@ -1,46 +1,82 @@
-.hw-card { min-inline-size: 0; border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); color: var(--hw-color-text); box-shadow: var(--hw-shadow-sm); }
-.hw-card-header { display: flex; align-items: start; justify-content: space-between; gap: var(--hw-space-4); padding: var(--hw-space-5) var(--hw-space-5) 0; }
-.hw-card-header :where(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
-.hw-card-body { padding: var(--hw-space-5); }
-.hw-card-footer { border-end-start-radius: var(--hw-radius-lg); border-end-end-radius: var(--hw-radius-lg); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hw-space-3); padding: var(--hw-space-4) var(--hw-space-5); border-block-start: 1px solid var(--hw-color-border); }
-@media (max-width: 40rem) {
-  .hw-card-header { padding-inline: var(--hw-space-4); }
-  .hw-card-body, .hw-card-footer { padding-inline: var(--hw-space-4); }
-}
-.hw-card[data-variant='flat'] { box-shadow: none; }
-.hw-card[data-variant='elevated'] { box-shadow: var(--hw-shadow-md); }
-.hw-card[data-variant='outlined'] { border-color: var(--hw-color-border-strong); box-shadow: none; }
-.hw-card[data-variant='ghost'] { border-color: transparent; background: transparent; box-shadow: none; }
+/* Card: a bounded surface for one thing. One markup in the four adapters; a card has only the parts it needs:
+   <article class="hw-card hw-card-action" data-variant="outlined" data-media-placement="start">
+     <div class="hw-card-media" style="--hw-card-media-ratio: 16/9"><img src="office.jpg" alt=""></div>
+     <div class="hw-card-content">
+       <header class="hw-card-header" data-orientation="vertical" data-actions="true">
+         <span class="hw-icon-background hw-card-icon" data-variant="featured" data-size="lg" data-tone="primary" data-style="light" aria-hidden="true"><span class="hw-icon" data-icon="building-03"></span></span>
+         <h3 class="hw-card-title" id="permit-title">Building permit</h3>
+         <div class="hw-card-description">For a new building or an extension.</div>
+         <p class="hw-card-reason" id="permit-reason">Your account has no company yet.</p>
+         <div class="hw-card-actions">at most two icon buttons, or one menu</div>
+       </header>
+       <div class="hw-card-body">…</div>
+       <div class="hw-card-expand"><button type="button" class="hw-button" id="permit-expand" data-variant="link" data-size="sm" aria-expanded="false" aria-controls="permit-details" aria-labelledby="permit-expand permit-title">Show more</button></div>
+       <div class="hw-card-details" id="permit-details" hidden="until-found">…</div>
+       <footer class="hw-card-footer"><a class="hw-button hw-card-link" id="permit-action" data-variant="secondary" href="/permit" aria-labelledby="permit-action permit-title">Start the service</a></footer>
+     </div>
+   </article>
+   The picture is the first element of the card, with data-media-placement="bottom" the last one. div.hw-card-content
+   stands only around the rest of a card whose picture is at the start. A card that leads somewhere has one link,
+   .hw-card-link, in the foot as here or in the title: <h3 class="hw-card-title"><a class="hw-card-link" href>…</a></h3>;
+   its ::after covers the card, so the whole surface is the target. A card that opens is no link. Without script the
+   author leaves hidden out. The older form <a class="hw-card hw-card-action"> keeps its look. */
 :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
   --hw-profile-card-border: 2px solid transparent;
+  --hw-profile-card-edge: 2px;
   --hw-profile-card-shadow: var(--hw-shadow-md);
   --hw-profile-card-slot-padding: 0px;
   --hw-profile-card-footer-border: 0px;
 }
 :where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
   --hw-profile-card-border: initial;
+  --hw-profile-card-edge: initial;
   --hw-profile-card-shadow: initial;
   --hw-profile-card-slot-padding: initial;
   --hw-profile-card-footer-border: initial;
 }
 .hw-card {
+  --_hw-card-edge: var(--hw-profile-card-edge, 1px);
+  --_hw-card-corner: calc(var(--hw-radius-lg) - var(--_hw-card-edge));
+  --_hw-card-hover: var(--hw-color-card-hover);
+  --_hw-card-lift: var(--hw-shadow-lg);
+  /* The space that content which reaches the edge takes back. */
+  --hw-inset-inline: var(--hw-profile-card-padding, 0px);
+  --hw-inset-block: var(--hw-profile-card-padding, 0px);
   display: flex;
   flex-direction: column;
-  position: relative;
-  padding: var(--hw-profile-card-padding, 0px);
   gap: var(--hw-profile-card-gap, 0px);
+  position: relative;
+  min-inline-size: 0;
+  padding: var(--hw-profile-card-padding, 0px);
   border: var(--hw-profile-card-border, 1px solid var(--hw-color-border));
+  border-radius: var(--hw-radius-lg);
   background: var(--hw-color-card);
   color: var(--hw-color-card-text);
   box-shadow: var(--hw-profile-card-shadow, var(--hw-shadow-sm));
 }
-.hw-card-header { padding: var(--hw-profile-card-slot-padding, var(--hw-space-5) var(--hw-space-5) 0); }
+.hw-card[data-variant='flat'] { box-shadow: none; }
+.hw-card[data-variant='elevated'] { box-shadow: var(--hw-shadow-md); }
+.hw-card[data-variant='outlined'] { --_hw-card-edge: 1px; --_hw-card-lift: none; border: 1px solid var(--hw-color-card-border); box-shadow: none; }
+.hw-card[data-variant='ghost'] { border-color: transparent; background: transparent; box-shadow: none; }
+
+/* The theme without card padding gives it to the parts. */
+.hw-card-header { display: flex; align-items: start; justify-content: space-between; gap: var(--hw-space-4); padding: var(--hw-profile-card-slot-padding, var(--hw-space-5) var(--hw-space-5) 0); }
 .hw-card-body { min-inline-size: 0; padding: var(--hw-profile-card-slot-padding, var(--hw-space-5)); }
+.hw-card-expand { display: flex; padding: var(--hw-profile-card-slot-padding, 0 var(--hw-space-5) var(--hw-space-4)); }
+.hw-card-details { min-inline-size: 0; padding: var(--hw-profile-card-slot-padding, 0 var(--hw-space-5) var(--hw-space-5)); }
 .hw-card-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hw-space-3);
   padding: var(--hw-profile-card-slot-padding, var(--hw-space-4) var(--hw-space-5));
   border-block-start: var(--hw-profile-card-footer-border, 1px solid var(--hw-color-border));
+  border-end-start-radius: var(--hw-radius-lg); border-end-end-radius: var(--hw-radius-lg);
 }
-.hw-card > :is(.hw-card-header, .hw-card-footer):empty { display: none; }
+.hw-card-header, .hw-card-body, .hw-card-details, .hw-card-footer { --hw-inset-inline: var(--hw-profile-card-padding, var(--hw-space-5)); }
+@media (max-width: 40rem) {
+  .hw-card-header, .hw-card-body, .hw-card-expand, .hw-card-details, .hw-card-footer { --hw-inset-inline: var(--hw-profile-card-padding, var(--hw-space-4)); padding-inline: var(--hw-profile-card-slot-padding, var(--hw-space-4)); }
+}
+/* The feet of the cards of one row stand on one line. */
+:is(.hw-card, .hw-card-content) > .hw-card-footer { margin-block-start: auto; }
+:is(.hw-card, .hw-card-content) > :is(.hw-card-header, .hw-card-body, .hw-card-footer):empty { display: none; }
 .hw-card-title, .hw-card-header :where(h1, h2, h3, h4, h5, h6) {
   margin: 0;
   color: inherit;
@@ -56,20 +92,93 @@
   font-weight: 400;
   line-height: 1.5;
 }
+.hw-card-title, .hw-card-description { overflow-wrap: anywhere; }
+.hw-card-reason { margin: 0; color: var(--hw-color-card-text); font-size: var(--hw-text-sm); line-height: 1.5; }
 .hw-card-image { display: block; max-inline-size: 100%; inline-size: 100%; block-size: auto; border-radius: var(--hw-radius-lg); }
-.hw-card[data-variant='outlined'] { border: 1px solid var(--hw-color-card-border); box-shadow: none; }
-.hw-card[data-variant='flat'] { box-shadow: none; }
-.hw-card[data-variant='ghost'] { background: transparent; border-color: transparent; box-shadow: none; }
-.hw-card-action { text-decoration: none; cursor: pointer; }
-.hw-card-action:hover:not([aria-disabled='true'], :disabled) { background: var(--hw-color-card-hover); color: var(--hw-color-card-text); text-decoration: none; }
-.hw-card-action:focus:not([aria-disabled='true'], :disabled) { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 0; background: var(--hw-color-card); }
-.hw-card:is([data-disabled='true'], [aria-disabled='true'], :disabled) { background: var(--hw-color-disabled); border: 0; box-shadow: none; cursor: not-allowed; }
-@media (max-width: 40rem) {
-  .hw-card-header { padding-inline: var(--hw-profile-card-slot-padding, var(--hw-space-4)); }
-  .hw-card-body, .hw-card-footer { padding-inline: var(--hw-profile-card-slot-padding, var(--hw-space-4)); }
+
+/* Icon, title and text one below the other, and the actions of the card beside the title. */
+.hw-card-header:is([data-orientation='vertical'], [data-actions='true']) { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: var(--hw-space-2) var(--hw-space-4); }
+.hw-card-header[data-orientation='vertical'] > .hw-badge { justify-self: start; }
+.hw-card-header[data-orientation='vertical'] > .hw-card-icon { margin-block-end: calc(var(--hw-space-3) - var(--hw-space-2)); }
+.hw-card-header[data-actions='true'] { grid-template-columns: minmax(0, 1fr) auto; }
+.hw-card-header[data-actions='true'] > * { grid-column: 1; }
+/* As high as the first line of the title, so that a taller button moves nothing. */
+.hw-card-header > .hw-card-actions { grid-area: 1 / 2; display: flex; align-items: center; gap: var(--hw-space-1); block-size: var(--hw-profile-card-heading-leading, calc(var(--hw-text-lg) * var(--hw-leading-heading))); }
+.hw-card-header > .hw-card-icon ~ .hw-card-actions { grid-row: 2; }
+
+/* The picture takes the padding of the card back. The card does not clip it: that would cut focus rings and panels. */
+.hw-card-media {
+  flex: none; min-inline-size: 0; min-block-size: 0;
+  margin: calc(-1 * var(--hw-profile-card-padding, 0px)) calc(-1 * var(--hw-profile-card-padding, 0px)) 0;
+  border-radius: var(--_hw-card-corner) var(--_hw-card-corner) 0 0;
 }
+/* The content has the ratio, not the place: WebKit counts a margin below 0 into the size of a box with a ratio. */
+.hw-card-media > *, .hw-card-media :is(img, video) { aspect-ratio: var(--hw-card-media-ratio, auto); }
+.hw-card-media picture { display: contents; border-radius: inherit; }
+.hw-card-media :is(img, video) { display: block; inline-size: 100%; max-inline-size: none; block-size: auto; border-radius: inherit; object-fit: cover; }
+.hw-card[data-media-placement='bottom'] > .hw-card-media {
+  margin-block: 0 calc(-1 * var(--hw-profile-card-padding, 0px));
+  border-radius: 0 0 var(--_hw-card-corner) var(--_hw-card-corner);
+}
+/* The picture beside the text, and above it where there is no room for both. Which of the two it is, only the width of
+   the card knows, so the text has the padding of the card and the picture is round at every corner. */
+.hw-card[data-media-placement='start'] { flex-flow: row wrap; gap: 0; padding: 0; }
+.hw-card[data-media-placement='start'] > .hw-card-media { flex: 1 1 10rem; margin: 0; border-radius: var(--_hw-card-corner); }
+.hw-card[data-media-placement='start'] > .hw-card-media :is(img, video) { block-size: 100%; }
+.hw-card-content { display: flex; flex: 2 1 18rem; flex-direction: column; gap: var(--hw-profile-card-gap, 0px); min-inline-size: 0; padding: var(--hw-profile-card-padding, 0px); }
+/* A CardMedia that a Card got as its picture and could not see as one. */
+.hw-card-media > .hw-card-media { block-size: 100%; margin: 0; border-radius: inherit; }
+
+/* The part that opens. While it is closed, the card has no second gap for it. */
+.hw-card .hw-card-expand > .hw-button { padding-inline: 0; }
+.hw-card-details[hidden] { margin-block-start: calc(-1 * var(--hw-profile-card-gap, 0px)); padding-block: 0; }
+@media (pointer: coarse) {
+  .hw-card .hw-card-expand > .hw-button { min-block-size: 2.75rem; }
+}
+
+/* A card with one link. The link is not positioned, so its area is that of the card, with the edge. The rules of the
+   area and of the ring weigh more than those of Button and Link, whose sheets come later: the link can be one of them,
+   and a Link to a new window draws its arrow in the same place. */
+.hw-card-action { text-decoration: none; cursor: pointer; }
+.hw-card .hw-card-link { position: static; }
+.hw-card .hw-card-link.hw-card-link.hw-card-link.hw-card-link::after {
+  content: ''; position: absolute; inset: calc(-1 * var(--_hw-card-edge)); inline-size: auto; block-size: auto; margin: 0; padding: 0; border: 0;
+  border-radius: var(--hw-radius-lg); background: none; -webkit-mask: none; mask: none;
+}
+/* Every other control lies above that area and stays usable. */
+:where(.hw-card-action, .hw-card:has(.hw-card-link)) :where(a, button, input, select, textarea, summary, label, iframe, [controls], [tabindex='0'], [role='button']):where(:not(.hw-card-link)) { position: relative; z-index: 1; }
+/* The arrow says that the title leads somewhere. It hangs in the padding of the link, at the first line. */
+.hw-card-title > .hw-card-link { display: block; padding-inline-end: calc(1.25rem + var(--hw-space-2)); color: inherit; text-decoration: none; }
+.hw-card-title > .hw-card-link::before {
+  content: ''; float: inline-end; inline-size: 1.25rem; block-size: 1.25rem;
+  margin-block-start: .25rem; margin-inline-end: calc(-1 * (1.25rem + var(--hw-space-2)));
+  background: var(--hw-color-link);
+  -webkit-mask: url('../assets/icons/arrow-right-02.svg') center / contain no-repeat;
+  mask: url('../assets/icons/arrow-right-02.svg') center / contain no-repeat;
+  transform: scaleX(var(--_hw-inline-sign, 1));
+}
+@media (hover: hover) {
+  .hw-card-action:hover { background: var(--_hw-card-hover); color: var(--hw-color-card-text); text-decoration: none; box-shadow: var(--_hw-card-lift); }
+  .hw-card-action[data-variant='outlined']:hover { border-color: var(--hw-color-border-strong); }
+  .hw-card-action:hover .hw-card-title { color: var(--_hw-primary-text-deep); }
+}
+/* The ring goes around the card and changes nothing else. */
+.hw-card .hw-card-link.hw-card-link:focus-visible { outline: none; }
+.hw-card .hw-card-link.hw-card-link:focus-visible::after, .hw-card-action:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
+.hw-card-action:active { background: var(--hw-color-surface-hover); box-shadow: var(--hw-shadow-sm); }
+.hw-card-action[data-variant='outlined']:active { box-shadow: none; }
+.hw-card-action:active .hw-card-title { color: var(--_hw-primary-text-deep); }
+/* Another control of the card is pressed, not the card. */
+.hw-card-action:has(:is(a, button, input, select, textarea, summary, label):active:not(.hw-card-link)) { background: var(--_hw-card-hover); box-shadow: var(--_hw-card-lift); }
+
+/* The edge keeps its width, so nothing moves when the state changes. */
+.hw-card:is([data-disabled='true'], [aria-disabled='true'], :disabled) { border: var(--_hw-card-edge) solid transparent; background: var(--hw-color-disabled); color: var(--hw-color-on-disabled); box-shadow: none; cursor: not-allowed; }
+.hw-card[data-variant='outlined']:is([data-disabled='true'], [aria-disabled='true'], :disabled) { border-color: var(--hw-color-border); }
+.hw-card:is([data-disabled='true'], [aria-disabled='true'], :disabled) :is(.hw-card-title, .hw-card-icon.hw-card-icon) { color: inherit; }
+.hw-card:is([data-disabled='true'], [aria-disabled='true'], :disabled) .hw-card-title > .hw-card-link::before { background: currentColor; }
 @media (forced-colors: active) {
-  .hw-card { border: 1px solid CanvasText; }
-  .hw-card-action:focus { outline: 2px solid Highlight; }
-  .hw-card:is([aria-disabled='true'], :disabled) { color: GrayText; border-color: GrayText; }
+  .hw-card { --_hw-card-edge: 1px; border: 1px solid CanvasText; }
+  .hw-card .hw-card-link.hw-card-link:focus-visible::after, .hw-card-action:focus-visible { outline-color: Highlight; }
+  .hw-card-title > .hw-card-link::before { forced-color-adjust: none; background: LinkText; }
+  .hw-card:is([data-disabled='true'], [aria-disabled='true'], :disabled) { color: GrayText; border-color: GrayText; }
 }

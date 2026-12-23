@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, shallowRef } from 'vue';
 import type { App, Component } from 'vue';
-import { Accordion, Calendar, Carousel, CheckboxGroup, Collapsible, Combobox, DataTable, DateFields, Feedback, FilterGroup, FilterPanel, Menu, MultiSelect, Pagination, PasswordField, Popover, PortalHeader, RangeSlider, SiteVerification, TagInput, ToggleGroup, TreeView } from '../src/index.js';
+import { Accordion, Calendar, Card, Carousel, CheckboxGroup, Collapsible, Combobox, DataTable, DateFields, Feedback, FilterGroup, FilterPanel, Menu, MultiSelect, Pagination, PasswordField, Popover, PortalHeader, RangeSlider, SiteVerification, TagInput, ToggleGroup, TreeView } from '../src/index.js';
 import type { FeedbackValue } from '../src/index.js';
 
 // Two changes in one task: nothing renders between them, so the second one has to build on the value that the first asked for.
@@ -22,7 +22,7 @@ const shownMonth = () => `2026-0${['January 2026', 'February 2026', 'March 2026'
 const typedDate = () => { const [day, month, year] = all<HTMLInputElement>('.hw-date-fields .hw-input').map(input => input.value.padStart(2, '0')); return `${year}-${month}-${day}`; };
 
 interface Case {
-  view: Component; props: Record<string, unknown>; /** The bound state, `modelValue` or the name of the state. */ state: string; start: unknown;
+  view: Component; props: Record<string, unknown>; slots?: Record<string, () => string>; /** The bound state, `modelValue` or the name of the state. */ state: string; start: unknown;
   /** Two changes that a reader can make, what they report in one task, and what the second reports when it stands alone. */
   changes: [() => void, () => void]; reports: [unknown, unknown]; alone: unknown; shown: () => unknown;
 }
@@ -49,10 +49,10 @@ const cases: Record<string, Case> = {
   Feedback: { view: Feedback, state: 'modelValue', start: answer('', []), props: { label: 'Useful?', yesLabel: 'Yes', noLabel: 'No', commentLabel: 'Comment', submitLabel: 'Send', successMessage: 'Thanks', reasonsLabel: 'Reasons', yesReasons: [{ value: 'clear', label: 'Clear' }] },
     changes: [click('input[type="checkbox"]'), type('textarea', 0, 'Thanks')], reports: [answer('', ['clear']), answer('Thanks', ['clear'])], alone: answer('Thanks', []), shown: () => answer(all<HTMLTextAreaElement>('textarea')[0]!.value, checked()) },
 };
-function mount({ view, props, state, start }: Case, controlled = true, accept = true) {
+function mount({ view, props, slots, state, start }: Case, controlled = true, accept = true) {
   const value = shallowRef(start), initial = state === 'modelValue' ? 'defaultValue' : `default${state[0]!.toUpperCase()}${state.slice(1)}`;
   container = document.createElement('div'); document.body.append(container);
-  const app = createApp({ render: () => h(view, { ...props, ...(controlled ? { [state]: value.value } : { [initial]: start }), [`onUpdate:${state}`]: (next: unknown) => { heard.push(next); if (accept) value.value = next; } }) });
+  const app = createApp({ render: () => h(view, { ...props, ...(controlled ? { [state]: value.value } : { [initial]: start }), [`onUpdate:${state}`]: (next: unknown) => { heard.push(next); if (accept) value.value = next; } }, slots) });
   apps.push(app); app.mount(container);
 }
 /** Waits for the render, and until the clock has moved: Vue drops an event of the millisecond in which a listener was attached
@@ -77,6 +77,7 @@ describe('a switch and a step', () => {
     Menu: { view: Menu, state: 'open', start: false, props: { label: 'Actions', triggerLabel: 'Actions', items: [{ value: 'edit', label: 'Edit' }] }, changes: [click('[aria-expanded]'), click('[aria-expanded]')], reports: [true, false], alone: true, shown: () => !all('[role="menu"]')[0]!.hidden },
     Combobox: { view: Combobox, state: 'open', start: false, props: { label: 'City', options, emptyMessage: 'None', getResultsMessage: String }, changes: [() => all('[role="combobox"]')[0]!.focus(), press('[role="combobox"]', 'Escape')], reports: [true, false], alone: true, shown: () => all('[role="combobox"]')[0]!.getAttribute('aria-expanded') === 'true' },
     Collapsible: { view: Collapsible, state: 'open', start: false, props: { label: 'More' }, changes: [click('summary'), click('summary')], reports: [true, false], alone: true, shown: () => all<HTMLDetailsElement>('details')[0]!.open },
+    Card: { view: Card, state: 'expanded', start: false, props: { title: 'Permit', expandLabel: 'Show', collapseLabel: 'Hide' }, slots: { details: () => 'Fees' }, changes: [click('[aria-expanded]'), click('[aria-expanded]')], reports: [true, false], alone: true, shown: () => !all('.hw-card-details')[0]!.hidden },
     SiteVerification: { view: SiteVerification, state: 'open', start: false, props: { label: 'Official', detailsLabel: 'How to check', domainLabel: 'Domain', domainDescription: 'Ends with gov.sa', httpsLabel: 'HTTPS', httpsDescription: 'Encrypted' }, changes: [click('summary'), click('summary')], reports: [true, false], alone: true, shown: () => all<HTMLDetailsElement>('details')[0]!.open },
     FilterGroup: { view: FilterGroup, state: 'open', start: false, props: { label: 'Status' }, changes: [click('summary'), click('summary')], reports: [true, false], alone: true, shown: () => all<HTMLDetailsElement>('details')[0]!.open },
     FilterPanel: { view: FilterPanel, state: 'open', start: false, props: { label: 'Requests', filterLabel: 'Filters', applyLabel: 'Apply' }, changes: [click('[aria-expanded]'), click('[aria-expanded]')], reports: [true, false], alone: true, shown: () => all('form')[0]!.dataset.open === 'true' },

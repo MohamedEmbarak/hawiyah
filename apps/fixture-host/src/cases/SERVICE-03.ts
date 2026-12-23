@@ -24,7 +24,7 @@ const fixture: FixtureCase = {
     const text = texts(t);
     html(
       root,
-      `<article class="hw-card hw-service-card"><header class="hw-card-header"><div><span class="hw-badge" data-tone="neutral">${text.category}</span><h3>${text.title}</h3></div></header><div class="hw-card-body"><p>${text.description}</p><dl class="hw-description-list">${text.metadata.map((item) => `<div><dt>${item.term}</dt><dd>${item.description}</dd></div>`).join('')}</dl></div><footer class="hw-card-footer"><a class="hw-link" href="${text.href}">${text.actionLabel}</a></footer></article>`,
+      `<article class="hw-card hw-card-action hw-service-card"><header class="hw-card-header"><div><span class="hw-badge" data-tone="neutral">${text.category}</span><h3 class="hw-card-title" id="vanilla-licence-title">${text.title}</h3></div></header><div class="hw-card-body"><p>${text.description}</p><dl class="hw-description-list">${text.metadata.map((item) => `<div><dt>${item.term}</dt><dd>${item.description}</dd></div>`).join('')}</dl></div><footer class="hw-card-footer"><a class="hw-link hw-card-link" id="vanilla-licence-action" href="${text.href}" aria-labelledby="vanilla-licence-action vanilla-licence-title">${text.actionLabel}</a></footer></article>`,
     );
     return () => undefined;
   },

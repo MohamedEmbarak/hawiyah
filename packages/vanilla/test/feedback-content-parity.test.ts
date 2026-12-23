@@ -186,10 +186,12 @@ describe('actions (authored markup)', () => {
 describe('service patterns (authored markup)', () => {
   it('[SHAPE-01] [SERVICE-01] the documented ServiceCard: header with badge before the h3, body with p and dl, footer with one a.hw-link', () => {
     const root = documented('ServiceCard').firstElementChild!;
-    expect([root.localName, root.className]).toEqual(['article', 'hw-card hw-service-card']);
-    expect(shape(root)).toEqual(['header.hw-card-header', 'div.hw-card-body', 'footer.hw-card-footer']); expect(shape(root.querySelector('.hw-card-header > div')!)).toEqual(['span.hw-badge', 'h3']);
+    expect([root.localName, root.className]).toEqual(['article', 'hw-card hw-card-action hw-service-card']);
+    expect(shape(root)).toEqual(['header.hw-card-header', 'div.hw-card-body', 'footer.hw-card-footer']); expect(shape(root.querySelector('.hw-card-header > div')!)).toEqual(['span.hw-badge', 'h3.hw-card-title']);
     expect(root.querySelector('h3 a')).toBeNull(); expect(shape(root.querySelector('.hw-card-body')!)).toEqual(['p', 'dl.hw-description-list']); expect(root.querySelectorAll('dt')).toHaveLength(2);
-    expect(shape(root.querySelector('footer')!)).toEqual(['a.hw-link']);
+    const link = root.querySelector('footer a')!; expect(shape(root.querySelector('footer')!)).toEqual(['a.hw-link.hw-card-link']);
+    // The link is read with the title of its card.
+    expect(link.getAttribute('aria-labelledby')!.split(' ').map(id => root.querySelector(`#${id}`)!.textContent)).toEqual([link.textContent, root.querySelector('h3')!.textContent]);
   });
   it('[SHAPE-01] [SERVICE-04] the documented ServiceDetails: article, header, dl, requirements section and the action in a footer as the last child', () => {
     const root = documented('ServiceDetails').firstElementChild!;
