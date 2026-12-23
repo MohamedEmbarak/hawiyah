@@ -143,15 +143,13 @@ export function observeItemOverflow(list: HTMLElement, items: () => readonly HTM
   const labels = view.MutationObserver ? new view.MutationObserver(task.request) : undefined;
   sizes?.observe(list); labels?.observe(list, { childList: true, characterData: true, subtree: true });
   const { fonts } = document; fonts?.addEventListener('loadingdone', task.request);
-  measure();
-  return {
-    get hidden() { return hidden; },
-    refresh() { if (!destroyed) task.request(); },
-    destroy() {
-      if (destroyed) return;
-      destroyed = true; task.cancel(); sizes?.disconnect(); labels?.disconnect(); fonts?.removeEventListener('loadingdone', task.request);
-    },
+  const destroy = () => {
+    if (destroyed) return;
+    destroyed = true; task.cancel(); sizes?.disconnect(); labels?.disconnect(); fonts?.removeEventListener('loadingdone', task.request);
   };
+  // The caller cannot end what it never got, so a mistake in its first answer ends it here.
+  try { measure(); } catch (error) { destroy(); throw error; }
+  return { get hidden() { return hidden; }, refresh() { if (!destroyed) task.request(); }, destroy };
 }
 
 /** Moves the content of a scrolling area to a position: at once, also when a stylesheet asks for smooth scrolling. */

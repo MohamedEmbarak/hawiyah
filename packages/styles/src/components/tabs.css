@@ -5,16 +5,20 @@
          <button class="hw-tab" type="button" role="tab" id="files-tab" aria-controls="files" aria-selected="true" tabindex="0">
            <span class="hw-icon" data-icon="file-01" data-size="sm" aria-hidden="true"></span><span class="hw-tab-label">Files</span>
          </button>
+         <button class="hw-tab" type="button" role="tab" id="fees-tab" aria-controls="fees" aria-selected="false" aria-disabled="true" tabindex="-1">Fees</button>
        </div>
        <details class="hw-tabs-overflow" hidden>
          <summary class="hw-tab-overflow-trigger" aria-label="More sections">…</summary>
-         <div class="hw-tab-overflow-menu"><button class="hw-tab-overflow-item" type="button" aria-pressed="false">Fees</button></div>
+         <div class="hw-tab-overflow-menu"><button class="hw-tab-overflow-item" type="button" aria-pressed="false">Notes</button></div>
        </details>
      </div>
+     <div class="hw-tab-actions"><button class="hw-button" type="button" data-variant="ghost">Add</button></div>
      <section class="hw-tab-panel" role="tabpanel" id="files" aria-labelledby="files-tab" tabindex="0">…</section>
    </div>
-   A tab without an icon holds its label alone. HTML by hand has the list and the panels; createTabs puts the list into the
-   bar and adds the menu. While some tabs stand in the menu, the bar has data-truncated="true".
+   A tab without an icon holds its label alone. An unavailable one has aria-disabled="true", so that it can be reached. HTML
+   by hand has the list and the panels; createTabs puts the list into the bar and adds the menu. While some tabs stand in the
+   menu, the bar has data-truncated="true". The actions are optional and stand after the bar, or after the list by hand.
+   In a row that is wider than its tabs, data-align="center|end|fill" on .hw-tabs says where they stand.
    A column has aria-orientation="vertical" on the list, and data-orientation="vertical" on .hw-tabs, which createTabs copies
    from the list: from 40rem the panel then stands beside the column.
    The look follows NIC global.css 2316-2427, the menu in a bar of up to 991px master.js 1854-2079. */
@@ -26,7 +30,7 @@
   --hw-profile-tab-weight: 400;
   --hw-profile-tab-active-weight: 700;
   --hw-profile-tab-active-color: var(--hw-color-text);
-  --hw-profile-tab-line-height: 20px;
+  --hw-profile-tab-line-height: 1.25rem;
   --hw-profile-tab-inset: 16px;
   --hw-profile-tab-panel-gap: 24px;
   --hw-profile-tab-panel-padding: 0px;
@@ -70,7 +74,7 @@
   position: relative; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--hw-space-2);
   flex: none; min-block-size: var(--hw-profile-tab-height, var(--hw-control-height));
   padding: 12px 16px; border: 0; border-radius: var(--hw-profile-tab-radius, var(--hw-radius-sm));
-  background: transparent; color: var(--hw-color-text-muted); font: inherit; font-size: 14px;
+  background: transparent; color: var(--hw-color-text-muted); font: inherit; font-size: var(--hw-text-sm);
   font-weight: var(--hw-profile-tab-weight, var(--hw-weight-medium));
   line-height: var(--hw-profile-tab-line-height, inherit); white-space: nowrap; text-decoration: none; cursor: pointer;
   transition: background-color var(--hw-duration-fast);
@@ -82,19 +86,40 @@
 .hw-tab-label { min-inline-size: 0; }
 /* The first tab stays in the row at every width. A label for which there is no room beside the button of the menu wraps. */
 .hw-tab-list[data-hw-overflow='menu']:not([aria-orientation='vertical']) > .hw-tab:first-child { max-inline-size: calc(100% - 72px); white-space: normal; }
-.hw-tab-bar[data-truncated='true'] > .hw-tab-list > .hw-tab:first-child { max-inline-size: 100%; }
+.hw-tab-list[data-hw-overflow='menu']:not([aria-orientation='vertical']) > .hw-tab:only-child, .hw-tab-bar[data-truncated='true'] > .hw-tab-list > .hw-tab:first-child { max-inline-size: 100%; }
 @media (hover: hover) {
   .hw-tab:hover:where(:not(:disabled, [aria-disabled='true'])), .hw-tab-overflow-trigger:hover { background: var(--hw-color-surface-hover); }
   .hw-tab:hover:where(:not(:disabled, [aria-disabled='true']))::after, .hw-tab-overflow-trigger:hover::after { background: var(--hw-profile-tab-hover-line, transparent); }
 }
 .hw-tab[aria-selected='true'], .hw-tab-overflow-trigger[data-active='true'] { color: var(--hw-profile-tab-active-color, var(--hw-color-primary-text)); font-weight: var(--hw-profile-tab-active-weight, var(--hw-weight-semibold)); }
 .hw-tab[aria-selected='true']::after, .hw-tab-overflow-trigger[data-active='true']::after { background: var(--hw-color-primary-text); }
-.hw-tab:focus:where(:not(:disabled, [aria-disabled='true'])), .hw-tab-overflow-trigger:focus { color: var(--hw-color-text); background: transparent; outline: 2px solid var(--hw-color-focus-contrast); outline-offset: -2px; }
+.hw-tab:focus, .hw-tab-overflow-trigger:focus { color: var(--hw-color-text); background: transparent; outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: calc(-1 * var(--hw-focus-width)); }
 .hw-tab:active:where(:not(:disabled, [aria-disabled='true'])), .hw-tab-overflow-trigger:active { background: var(--hw-color-action-outline-active); color: var(--hw-color-text); }
 .hw-tab:is(:disabled, [aria-disabled='true']) { background: transparent; color: var(--hw-color-on-disabled); cursor: not-allowed; }
-.hw-tab-panel { margin-block-start: var(--hw-profile-tab-panel-gap, 0px); padding-block: var(--hw-profile-tab-panel-padding, var(--hw-space-5)); outline-offset: -3px; }
+.hw-tab-panel { margin-block-start: var(--hw-profile-tab-panel-gap, 0px); padding-block: var(--hw-profile-tab-panel-padding, var(--hw-space-5)); }
+.hw-tab-panel:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
 /* The Angular hw-tab element wraps its own panel; it generates no box of its own. */
 .hw-tabs > hw-tab { display: contents; }
+
+/* Tabs that do not fill their row. One that is too long begins at its first tab all the same. Stretched tabs would look as
+   if they fitted when there is room for more, so none is stretched while some stand in the menu. */
+:is(.hw-tabs[data-align='center'], .hw-tabs[data-align='center'] > .hw-tab-bar) > .hw-tab-list { justify-content: safe center; }
+:is(.hw-tabs[data-align='end'], .hw-tabs[data-align='end'] > .hw-tab-bar) > .hw-tab-list { justify-content: safe end; }
+:is(.hw-tabs[data-align='fill'], .hw-tabs[data-align='fill'] > .hw-tab-bar:not([data-truncated])) > .hw-tab-list:not([aria-orientation='vertical']) > .hw-tab { flex: 1 0 auto; }
+
+/* Actions stand at the end of the row, with one rail under both. A browser without :has() shows them on a line of their own. */
+.hw-tab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); margin-block-start: var(--hw-space-2); }
+.hw-tab-actions:empty { display: none; }
+.hw-tabs > :is(.hw-tab-bar, .hw-tab-list) { grid-area: 1 / 1; }
+.hw-tabs > .hw-tab-panel, .hw-tabs > hw-tab > .hw-tab-panel { grid-column: 1 / -1; }
+/* The tabs keep half of the row: actions for which that leaves no room wrap. */
+.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) { display: grid; grid-template-columns: minmax(50%, 1fr) auto; }
+.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > .hw-tab-actions { grid-area: 1 / 2; justify-content: end; align-self: center; margin-block: 0; margin-inline-start: var(--hw-space-3); }
+.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty))::before {
+  content: ''; grid-area: 1 / 1 / 2 / -1; align-self: end; pointer-events: none;
+  block-size: var(--hw-profile-tab-rail, 1px); border-radius: 9999px; background: var(--hw-color-border);
+}
+.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > :is(.hw-tab-bar, .hw-tab-list)::after { display: none; }
 
 /* A column of tabs. */
 .hw-tab-list[aria-orientation='vertical'] { flex-direction: column; overflow: visible; }
@@ -105,7 +130,7 @@
   /* A long label wraps at 16rem, or earlier: enlarged text leaves the panel half of the width. The second row is for what
      stands under the column. */
   .hw-tabs[data-orientation='vertical'] { display: grid; grid-template-columns: fit-content(min(16rem, 50%)) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: var(--hw-space-6); }
-  .hw-tabs[data-orientation='vertical'] > :is(.hw-tab-bar, .hw-tab-list) { grid-area: 1 / 1; }
+  .hw-tabs[data-orientation='vertical'] > .hw-tab-actions { grid-area: 2 / 1; align-self: start; margin-block-start: var(--hw-space-4); }
   /* The first line of the panel stands beside the first label. */
   .hw-tabs[data-orientation='vertical'] > .hw-tab-panel, .hw-tabs[data-orientation='vertical'] > hw-tab > .hw-tab-panel { grid-area: 1 / 2 / -1 / -1; margin-block-start: 0; padding-block: .625rem; }
   :where(.hw-tabs[data-orientation='vertical'] > .hw-tab-panel, .hw-tabs[data-orientation='vertical'] > hw-tab > .hw-tab-panel) > :where(:first-child) { margin-block-start: 0; }
@@ -113,7 +138,7 @@
 
 .hw-tabs-overflow { inline-size: 72px; min-inline-size: 0; }
 .hw-tabs-overflow[hidden] { display: none; }
-.hw-tab-overflow-trigger { z-index: 1; inline-size: 100%; block-size: 100%; list-style: none; font-size: 18px; font-weight: 700; }
+.hw-tab-overflow-trigger { z-index: 1; inline-size: 100%; block-size: 100%; list-style: none; font-size: var(--hw-text-lg); font-weight: 700; }
 .hw-tab-overflow-trigger::-webkit-details-marker { display: none; }
 .hw-tab-overflow-menu {
   position: absolute; z-index: 20; inset-block-start: 100%; inset-inline-end: 0;
@@ -125,23 +150,24 @@
 .hw-tab-overflow-item {
   display: flex; align-items: center; gap: var(--hw-space-2); box-sizing: border-box; inline-size: 100%; min-block-size: 40px;
   padding: 8px 16px; border: 0; border-radius: 4px; background: transparent; color: inherit;
-  font: inherit; font-size: 14px; text-align: start; white-space: normal; overflow-wrap: anywhere; cursor: pointer;
+  font: inherit; font-size: var(--hw-text-sm); text-align: start; white-space: normal; overflow-wrap: anywhere; cursor: pointer;
   transition: background-color var(--hw-duration-fast);
 }
 @media (hover: hover) { .hw-tab-overflow-item:hover:where(:not(:disabled, [aria-disabled='true'])) { background: var(--hw-color-surface-hover); } }
 .hw-tab-overflow-item[aria-pressed='true'] { font-weight: 700; box-shadow: inset calc(3px * var(--_hw-inline-sign, 1)) 0 var(--hw-color-primary-text); }
-.hw-tab-overflow-item:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: -2px; }
+.hw-tab-overflow-item:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: calc(-1 * var(--hw-focus-width)); }
 .hw-tab-overflow-item:active:where(:not(:disabled, [aria-disabled='true'])) { background: var(--hw-color-action-outline-active); }
 .hw-tab-overflow-item:is(:disabled, [aria-disabled='true']) { color: var(--hw-color-on-disabled); cursor: not-allowed; }
 
 .hw-tabs[data-variant='pills'] .hw-tab-list { gap: var(--hw-space-2); padding: 3px 0; }
 .hw-tabs[data-variant='pills'] .hw-tab { border-radius: var(--hw-radius-full); }
 .hw-tabs[data-variant='pills'] .hw-tab::after { display: none; }
-.hw-tabs[data-variant='pills'] .hw-tab[aria-selected='true'] { background: var(--hw-color-primary-subtle); }
-.hw-tabs[data-variant='pills'] :is(.hw-tab-bar, .hw-tab-list)::after { display: none; }
+.hw-tabs[data-variant='pills'] .hw-tab[aria-selected='true'] { background: var(--hw-color-primary-subtle-hover); color: var(--_hw-primary-text-deep); }
+.hw-tabs[data-variant='pills'] :is(.hw-tab-bar, .hw-tab-list)::after, .hw-tabs[data-variant='pills']::before { display: none; }
 @media (prefers-reduced-motion: reduce) { .hw-tab, .hw-tab-overflow-trigger, .hw-tab-overflow-item { transition: none; } }
 @media (forced-colors: active) {
-  .hw-tab-list::after, .hw-tab-bar::after { background: GrayText; }
+  .hw-tabs::before, .hw-tab-list::after, .hw-tab-bar::after { background: GrayText; }
+  :is(.hw-tab, .hw-tab-overflow-item):is(:disabled, [aria-disabled='true']) { color: GrayText; }
   .hw-tab[aria-selected='true']::after, .hw-tab-overflow-trigger[data-active='true']::after { background: Highlight; }
   .hw-tab-overflow-item[aria-pressed='true'] { outline: 1px solid Highlight; outline-offset: -1px; }
   .hw-tab-overflow-menu { border-color: CanvasText; }

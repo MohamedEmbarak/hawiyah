@@ -71,11 +71,11 @@ it('[TYPE-11][TYPE-12][nav-b-15] TreeView: a letter matches visible nodes only; 
   expect(focusedTree()).toBe('Billing'); expect(missed.defaultPrevented).toBe(false);
 });
 
-it('[TYPE-13] TreeView: a repeated letter cycles and skips a disabled node', async () => {
+it('[TYPE-13] TreeView: a repeated letter cycles, also through an unavailable node', async () => {
   vi.useFakeTimers();
   const host = mount(treeView);
   const first = host.querySelector<HTMLElement>('[role=treeitem]')!; first.focus();
-  for (const expected of ['Billing', 'Budget', 'Bonds', 'Billing']) { await key(document.activeElement!, 'b'); expect(focusedTree()).toBe(expected); }
+  for (const expected of ['Billing', 'Budget', 'Backup', 'Bonds', 'Billing']) { await key(document.activeElement!, 'b'); expect(focusedTree()).toBe(expected); }
 });
 
 it('[SSR-01][nav-b-1] server render of Menu and TreeView leaves no timer and equals the first client render', async () => {

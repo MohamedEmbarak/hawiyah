@@ -578,7 +578,12 @@ describe("Vue calendars and interactions", () => {
     await key(parent, "ArrowLeft");
     expect(parent.getAttribute("aria-expanded")).toBe("true");
     await key(parent, "ArrowLeft");
-    expect(document.getElementById(document.activeElement!.getAttribute("aria-labelledby")!)?.textContent).toBe("Child");
+    const name = () => document.getElementById(document.activeElement!.getAttribute("aria-labelledby")!)?.textContent;
+    expect(name()).toBe("Unavailable");
+    await key(document.activeElement!, "Enter");
+    expect(selected).not.toHaveBeenCalled();
+    await key(document.activeElement!, "ArrowDown");
+    expect(name()).toBe("Child");
     await key(document.activeElement!, "Enter");
     expect(selected).toHaveBeenCalledWith("child");
     await key(document.activeElement!, "ArrowRight");

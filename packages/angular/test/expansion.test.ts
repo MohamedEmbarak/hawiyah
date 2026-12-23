@@ -254,11 +254,12 @@ describe('Angular expansion behavior', () => {
     expect(action).toBe('last'); expect(document.activeElement).toBe(trigger); expect(fixture.componentInstance.open).toBe(false);
   });
 
-  it('expands RTL trees, skips disabled children and supports keyboard selection', () => {
+  it('expands RTL trees, reaches an unavailable child without choosing it and supports keyboard selection', () => {
     const fixture = TestBed.createComponent(HwTreeViewComponent); supplyText(fixture, text.treeView); fixture.componentRef.setInput('label', 'Services'); fixture.componentRef.setInput('dir', 'rtl'); fixture.componentRef.setInput('items', [{id: 'parent', label: 'Parent', children: [{id: 'blocked', label: 'Blocked', disabled: true}, {id: 'child', label: 'Child'}]}]); fixture.detectChanges();
     const parent = fixture.nativeElement.querySelector('[role="treeitem"]') as HTMLElement; parent.focus(); key(parent, 'ArrowLeft'); fixture.detectChanges();
     expect(parent.getAttribute('aria-expanded')).toBe('true'); key(parent, 'ArrowLeft'); fixture.detectChanges();
-    expect(document.activeElement?.getAttribute('data-node')).toBe('child'); key(document.activeElement!, ' '); fixture.detectChanges();
+    expect(document.activeElement?.getAttribute('data-node')).toBe('blocked'); key(document.activeElement!, ' '); fixture.detectChanges(); expect(fixture.componentInstance.value).toBe('');
+    key(document.activeElement!, 'ArrowDown'); fixture.detectChanges(); expect(document.activeElement?.getAttribute('data-node')).toBe('child'); key(document.activeElement!, ' '); fixture.detectChanges();
     expect(fixture.componentInstance.value).toBe('child'); key(document.activeElement!, 'ArrowRight'); fixture.detectChanges();
     expect(document.activeElement).toBe(parent);
   });

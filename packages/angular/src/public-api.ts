@@ -94,6 +94,7 @@ export { HwBreadcrumbComponent } from './breadcrumb';
 export { HwPaginationComponent } from './pagination';
 export { HwStepperComponent } from './stepper';
 export { HwTabComponent, HwTabsComponent } from './tabs';
+export { HwTabContentDirective, HwTabLabelDirective } from './tabs';
 export type { HwBreadcrumbItem } from './breadcrumb';
 export type { HwStepItem } from './stepper';
 export { HwNavigationDrawerComponent } from './navigation-drawer';

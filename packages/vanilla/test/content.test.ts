@@ -89,10 +89,11 @@ describe('cookie consent', () => {
 
 const treeMarkup = `<ul data-hw="tree-view" role="tree" aria-label="Services" dir="rtl"><li role="treeitem" data-hw-value="business" aria-expanded="false"><button type="button" data-hw-tree-toggle tabindex="-1" aria-label="Toggle business">+</button><span data-hw-tree-label>Business</span></li><li role="treeitem" data-hw-value="blocked" aria-level="2" aria-disabled="true"><span data-hw-tree-label>Blocked</span></li><li role="treeitem" data-hw-value="license" aria-level="2"><span data-hw-tree-label>License</span></li><li role="treeitem" data-hw-value="personal"><span data-hw-tree-label>Personal</span></li></ul>`;
 describe('tree navigation', () => {
-  it('expands in RTL, skips disabled nodes, selects by keyboard, and restores the DOM', () => {
+  it('expands in RTL, reaches an unavailable node without choosing it, selects by keyboard, and restores the DOM', () => {
     const root = mount(treeMarkup); const before = root.outerHTML; const changed = vi.fn(); const controller = createTreeView(root, {onValueChange: changed});
     const business = root.querySelector<HTMLElement>('[data-hw-value="business"]')!; business.focus(); expect([...root.querySelectorAll<HTMLElement>('[role="treeitem"]')].map(item => item.hidden)).toEqual([false, true, true, false]);
     key(business, 'ArrowLeft'); expect(business.getAttribute('aria-expanded')).toBe('true'); key(business, 'ArrowLeft');
+    expect((document.activeElement as HTMLElement).dataset.hwValue).toBe('blocked'); key(document.activeElement as HTMLElement, ' '); expect(controller.value).toBe(''); key(document.activeElement as HTMLElement, 'ArrowDown');
     expect((document.activeElement as HTMLElement).dataset.hwValue).toBe('license'); key(document.activeElement as HTMLElement, ' '); expect(controller.value).toBe('license'); expect(changed).toHaveBeenCalledWith('license');
     key(document.activeElement as HTMLElement, 'ArrowRight'); expect(document.activeElement).toBe(business); key(business, 'ArrowRight'); expect(business.getAttribute('aria-expanded')).toBe('false');
     key(business, 'ArrowDown'); expect((document.activeElement as HTMLElement).dataset.hwValue).toBe('personal');
