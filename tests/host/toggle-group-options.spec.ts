@@ -15,6 +15,8 @@ const segments = (page: Page, adapter: Adapter, name: string) => at(page, adapte
 const boxes = (all: Locator) => all.evaluateAll((nodes) => nodes.map((node) => { const { left, right, top, bottom, width, height } = node.getBoundingClientRect(); return { left, right, top, bottom, width, height }; }));
 /** Where the words of a segment stand. */
 const textBoxes = (all: Locator) => all.evaluateAll((nodes) => nodes.map((node) => { const range = document.createRange(); range.selectNodeContents([...node.childNodes].find((child) => child.nodeType === Node.TEXT_NODE && child.textContent!.trim())!); const { left, right } = range.getBoundingClientRect(); return { left, right }; }));
+/** Between a segment and its bubble, which stands above the segment, or below it when there is no room. */
+const gap = (own: { top: number; bottom: number }, label: { top: number; bottom: number }) => Math.max(own.top - label.bottom, label.top - own.bottom);
 const rounded = (values: readonly number[]) => [...new Set(values.map((value) => Math.round(value)))];
 const said = (page: Page) => page.evaluate(() => [...document.querySelectorAll('[role="status"]')].map((region) => region.textContent!.trim()).filter(Boolean));
 
@@ -71,7 +73,7 @@ for (const adapter of ADAPTERS) {
     for (const name of ['alone', 'alone-several']) {
       const all = segments(page, adapter, name), bubble = (index: number) => all.nth(index).locator('.hw-tooltip');
       await expect(bubble(0)).toBeHidden(); await all.nth(0).hover(); await expect(bubble(0)).toBeVisible(); const [own, label] = [await box(all.nth(0)), await box(bubble(0))];
-      expect(Math.abs(own.top - label.bottom - 8), name).toBeLessThanOrEqual(1); expect(Math.abs((own.left + own.right - label.left - label.right) / 2), name).toBeLessThanOrEqual(1);
+      expect(Math.abs(gap(own, label) - 8), name).toBeLessThanOrEqual(1); expect(Math.abs((own.left + own.right - label.left - label.right) / 2), name).toBeLessThanOrEqual(1);
       // Nothing of the group covers it or cuts it off.
       expect(await bubble(0).evaluate((node) => { const { left, top, width, height } = node.getBoundingClientRect(); (node as HTMLElement).style.pointerEvents = 'auto'; const found = [0.05, 0.5, 0.95].map((part) => document.elementFromPoint(left + width * part, top + height / 2) === node); (node as HTMLElement).style.pointerEvents = ''; return found; }), name).toEqual([true, true, true]);
       await page.mouse.move(0, 0); await expect(bubble(0)).toBeHidden();
@@ -106,7 +108,7 @@ for (const adapter of ADAPTERS) {
     await openCase(page, id, { adapters: [adapter] }); const all = segments(page, adapter, 'alone'), fill = async (index: number) => (await computed(all.nth(index), ['background-color']))['background-color'];
     expect(await fill(1)).not.toBe(await fill(0)); await page.keyboard.press('Shift'); await all.nth(1).locator('input').focus();
     expect(await computed(all.nth(1).locator('input'), ['outline-style', 'outline-width'])).toEqual({ 'outline-style': 'solid', 'outline-width': '2px' }); expect(await boxes(all.nth(1).locator('input'))).toEqual(await boxes(all.nth(1)));
-    const bubble = all.nth(1).locator('.hw-tooltip'); await expect(bubble).toBeVisible(); const [own, label] = [await box(all.nth(1)), await box(bubble)]; expect(Math.abs(own.top - label.bottom - 8)).toBeLessThanOrEqual(1); expect((await computed(at(page, adapter, 'alone').locator('.hw-toggle-group-list'), ['clip-path']))['clip-path']).toBe('none');
+    const bubble = all.nth(1).locator('.hw-tooltip'); await expect(bubble).toBeVisible(); const [own, label] = [await box(all.nth(1)), await box(bubble)]; expect(Math.abs(gap(own, label) - 8)).toBeLessThanOrEqual(1); expect((await computed(at(page, adapter, 'alone').locator('.hw-toggle-group-list'), ['clip-path']))['clip-path']).toBe('none');
     await page.keyboard.press('ArrowRight'); expect(await fill(2)).not.toBe(await fill(1)); await expect(at(page, adapter, 'alone').getByRole('radio', { name: 'Map' })).toBeChecked();
     // The frame of the outline variant and the grey text of an unavailable option.
     const look = (name: string, index: number, property: string) => computed(segments(page, adapter, name).nth(index), [property]).then((style) => style[property]);

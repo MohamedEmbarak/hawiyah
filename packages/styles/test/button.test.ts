@@ -3,7 +3,7 @@ import { cascade, sheet } from './cascade';
 import { palette } from './look';
 
 /* The look of Button, IconButton and ButtonGroup, computed from the sheets in the four palettes.
-   tests/host/button.spec.ts and tests/host/button-layout.spec.ts look at them in a browser. */
+   tests/host/button.spec.ts looks at them in a browser. */
 const palettes = [['dga', 'light'], ['dga', 'dark'], ['hawiyah', 'light'], ['hawiyah', 'dark']] as const;
 const variants = ['primary', 'default', 'secondary', 'outline', 'outline-white', 'light', 'danger', 'outline-danger', 'ghost-danger', 'ghost', 'soft', 'link'];
 const states = { rest: '', hover: 'data-is="hover"', active: 'data-is="hover active"', pressed: 'aria-pressed="true"', 'pressed, under the pointer': 'aria-pressed="true" data-is="hover"', busy: 'aria-busy="true" aria-disabled="true"' };
@@ -88,6 +88,20 @@ describe.each(palettes)('%s %s', (theme, mode) => {
       expect(measure('aria-pressed="true" disabled').text, attributes).toBe(look.token('color-on-disabled'));
     }
     for (const variant of ['primary', 'default', 'light', 'danger', 'link']) expect(paint(show(variant, 'aria-pressed="true"')), variant).toEqual(paint(show(variant)));
+  });
+});
+
+describe('forced colours', () => {
+  const forced = palette('dga', 'light', ['(forced-colors: active)']), ring = (button: Element) => [look(button, 'outline-style'), look(button, 'outline-color')], look = (button: Element, property: string) => forced.style(button, property);
+
+  it('[button-toggle] a pressed button has a ring only with the focus: around it, or inside its edge on the selection colour where it is joined', () => {
+    const joined = ['<div class="hw-button-group" data-variant="attached">', '</div>'];
+    for (const variant of ['secondary', 'outline', 'ghost', 'soft']) for (const around of [undefined, joined]) {
+      expect(look(show(variant, 'aria-pressed="true"', around), 'background-color')).toBe('Highlight'); expect(ring(show(variant, 'aria-pressed="true"', around)), variant).toEqual(['', '']);
+      expect(ring(show(variant, 'aria-pressed="true" data-is="focus focus-visible"', around)), `${variant} ${Boolean(around)}`).toEqual(['solid', around ? 'HighlightText' : 'Highlight']);
+    }
+    // A filled variant has no pressed look, so its ring is that of the others.
+    expect(ring(show('primary', 'aria-pressed="true" data-is="focus focus-visible"', joined))).toEqual(['solid', 'Highlight']);
   });
 });
 

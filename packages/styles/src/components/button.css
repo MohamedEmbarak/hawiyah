@@ -339,7 +339,7 @@ button.hw-icon-button { -webkit-touch-callout: none; }
   .hw-button[aria-busy='true'] { --_hw-busy-ring: ButtonText; }
   .hw-button[aria-busy='true']:is(:disabled, [aria-disabled='true']) { border-color: ButtonText; color: ButtonText; }
   /* Pressed takes the system selection colours, as selected segments do, also while it is saved. */
-  .hw-button:is(.hw-icon-button, [data-icon-only], [data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], [data-variant='soft'])[aria-pressed='true']:not(:disabled, [aria-disabled='true']:not([aria-busy='true'])) { --_hw-busy-ring: HighlightText; forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; outline-color: CanvasText; }
+  .hw-button:is(.hw-icon-button, [data-icon-only], [data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], [data-variant='soft'])[aria-pressed='true']:not(:disabled, [aria-disabled='true']:not([aria-busy='true'])) { --_hw-busy-ring: HighlightText; --_hw-inner-ring: HighlightText; forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .hw-button:is(.hw-icon-button, [data-icon-only], [data-variant='secondary'], [data-variant='outline'], [data-variant='ghost'], [data-variant='soft'])[aria-pressed='true']:not(:disabled, [aria-disabled='true']:not([aria-busy='true'])) .hw-icon { background-color: HighlightText; }
   :is(.hw-button > .hw-icon-button-tooltip, .hw-toggle-group :is(button, label) > .hw-tooltip) { border: 1px solid CanvasText; }
 }

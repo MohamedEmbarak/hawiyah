@@ -30,6 +30,8 @@
 /* With a list the fieldset is a column: the segments, the reasons, the button that takes the answer back, the hint and the error. */
 .hw-toggle-group[data-orientation] { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--hw-space-2); max-inline-size: 100%; margin: 0; padding: 0; border: 0; }
 .hw-toggle-group-list > * { overflow-wrap: anywhere; text-align: center; }
+/* An icon takes the height of a line of text, so a segment that is an icon alone is as high as the others. */
+.hw-toggle-group-list > * > .hw-icon { margin-block: calc((1lh - var(--hw-icon-size, var(--hw-icon-context-size))) / 2); }
 /* The fieldset has no frame where its legend is in view, so the legend stands above the segments as a label does. */
 .hw-toggle-group > legend { margin-block-end: var(--hw-space-2); padding: 0; font-size: var(--hw-profile-label-font, var(--hw-text-sm)); font-weight: var(--hw-weight-semibold); }
 .hw-toggle-group :is(button, label):where(.hw-toggle-group-list > *, .hw-toggle-group > :not(.hw-choice-clear)) { --hw-icon-context-size: 1.25rem; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--hw-space-2); min-block-size: var(--hw-control-height-sm); padding: var(--hw-space-1) var(--hw-space-3); border: 1px solid transparent; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text-muted); font: inherit; font-size: var(--hw-text-sm); font-weight: var(--hw-weight-medium); cursor: pointer; }
@@ -120,8 +122,11 @@
    So does a group that fills its container. Without a list, a theme that draws a box around the segments
    draws it behind the content of the fieldset. The legend is no part of that content, so the label stands
    above the box. */
+.hw-toggle-group[data-orientation] > legend:not(.hw-sr-only) ~ *, .hw-toggle-group[data-full-width='true'] > * { --_hw-segment-cut: 0px; }
 .hw-toggle-group:not([data-variant='outline']) > legend:not(.hw-sr-only) ~ .hw-toggle-group-list,
-.hw-toggle-group:not([data-variant='outline'])[data-full-width='true'] > .hw-toggle-group-list { --_hw-segment-cut: 0px; padding: var(--hw-dga-on, var(--hw-space-1)) var(--hw-dga-off, 0px); }
+.hw-toggle-group:not([data-variant='outline'])[data-full-width='true'] > .hw-toggle-group-list { padding: var(--hw-dga-on, var(--hw-space-1)) var(--hw-dga-off, 0px); }
+/* What stands under the segments starts where they start. */
+.hw-toggle-group[data-orientation]:not([data-variant='outline']) > :is(.hw-option-reason, .hw-choice-clear, .hw-hint, .hw-error) { margin-inline: var(--hw-dga-on, 0px) var(--hw-dga-off, var(--_hw-segment-cut, 0.5rem)); }
 .hw-toggle-group:not([data-variant='outline']):has(> legend:not(.hw-sr-only)):where(:not([data-orientation])) {
   --_hw-segment-box: var(--hw-dga-on, calc(var(--hw-space-1) + 1px)) var(--hw-dga-off, 0px);
   position: relative; isolation: isolate; padding: var(--_hw-segment-box); border-width: 0; background: transparent;

@@ -15,6 +15,16 @@ function show(form: Form, { variant = 'segmented', kind = 'radio', group = '', i
 }
 afterEach(() => { document.body.replaceChildren(); });
 
+describe('ToggleGroup in forced colours', () => {
+  const forced = palette('dga', 'light', ['(forced-colors: active)']);
+  it('[TOGGLE-GROUP-44] the ring of a chosen segment is not the colour of its fill, and not there at rest', () => {
+    for (const variant of ['segmented', 'outline']) for (const kind of ['radio', 'button'] as const) {
+      const ring = (is: string) => { const [segment] = show('list', { variant, kind, ...(kind === 'radio' ? { input: is } : { label: is }) }).all; return ['background-color', 'outline-color'].map(property => forced.style(segment!, property)); };
+      expect(ring(''), `${variant} ${kind}`).toEqual(['Highlight', 'Highlight']); expect(ring('data-is="focus-visible focus"'), `${variant} ${kind}`).toEqual(['Highlight', 'HighlightText']);
+    }
+  });
+});
+
 describe.each(palettes)('ToggleGroup in %s, %s', (theme, mode) => {
   let look: ReturnType<typeof palette>;
   beforeAll(() => { look = palette(theme, mode); });

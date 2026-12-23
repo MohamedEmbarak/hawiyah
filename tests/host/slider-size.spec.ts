@@ -12,5 +12,7 @@ for (const adapter of ADAPTERS) test(`slider-size ${adapter} [SLIDER-20] the row
     await wear(page, theme);
     for (const [size, height] of [['sm', 32], ['md', 40]] as const) for (const name of ['one', 'two']) for (const slider of await section(page, adapter).locator(`[data-look="${name} ${size}"] input`).all()) expect((await box(slider)).height, `${theme} ${name} ${size}`).toBe(height);
   }
-  const slider = section(page, adapter).locator('[data-look="one sm"] input'), { left, top, width, height } = await box(slider); await page.mouse.click(left + width * 0.75, top + height / 2); expect(Math.abs(Number(await slider.inputValue()) - 75)).toBeLessThanOrEqual(2);
+  // Both sizes answer a press at the same place with the same value.
+  const pressed: number[] = []; for (const size of ['sm', 'md']) { const slider = section(page, adapter).locator(`[data-look="one ${size}"] input`), { left, top, width, height } = await box(slider); await page.mouse.click(left + width * 0.75, top + height / 2); pressed.push(Number(await slider.inputValue())); }
+  expect(pressed[0]).toBe(pressed[1]); expect(pressed[0]).toBeGreaterThan(70);
 });

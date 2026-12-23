@@ -108,8 +108,12 @@ for (const adapter of ADAPTERS) {
       expect((await shape('column')).split(',')[0]).toBe('column'); if (width === 320) expect(await shape('wrap')).toBe('wraps');
     }
     // A narrow place on a wide page: the labels wrap inside the row, whose buttons share one height, and nothing leaves the place.
-    const joined = section(page, adapter).locator('[data-look="joined"]'); await joined.evaluate((node) => { (node as HTMLElement).style.inlineSize = '13rem'; });
-    expect(await shape('joined')).toBe('row'); expect(await joined.evaluate((node) => { const all = [...node.querySelectorAll('.hw-button')].map((button) => button.getBoundingClientRect()), own = node.getBoundingClientRect(); return [new Set(all.map((part) => Math.round(part.height))).size, all.every((part) => part.left >= own.left - 1 && part.right <= own.right + 1), all[0]!.height > 40]; })).toEqual([1, true, true]);
+    const joined = section(page, adapter).locator('[data-look="joined"]');
+    const measured = await joined.evaluate((node) => {
+      const all = [...node.querySelectorAll('.hw-button')], group = all[0]!.parentElement!, heights = () => new Set(all.map((button) => Math.round(button.getBoundingClientRect().height))), whole = group.getBoundingClientRect().width, before = [...heights()]; (node as HTMLElement).style.inlineSize = `${whole * 0.8}px`;
+      const own = node.getBoundingClientRect(), after = [...heights()]; return { before, oneHeight: after.length === 1 && after[0]! > before[0]!, inside: all.every((button) => { const { left, right } = button.getBoundingClientRect(); return left >= own.left - 1 && right <= own.right + 1; }) };
+    });
+    expect(measured).toEqual({ before: [40], oneHeight: true, inside: true }); expect(await shape('joined')).toBe('row');
   });
 }
 

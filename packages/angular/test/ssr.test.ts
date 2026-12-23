@@ -226,9 +226,9 @@ describe('Angular server rendering', () => {
     const groups = await render(named('toggle group with hint, error and required'));
     expect(groups.errors).toEqual([]);
     const [single, multiple] = hostsOf(groups.html, 'hw-toggle-group').map(host => host.content);
-    expect(single).toMatch(/^<fieldset[^>]*aria-describedby="([^" ]+)-hint \1-error"[^>]*aria-invalid="true"[^>]*><legend class="hw-label">City<span aria-hidden="true" class="hw-required-marker"> \*<\/span><\/legend><label><input[^>]*form="outer"[^>]*name="city"[^>]*required=""[^>]*>Riyadh<\/label>/);
+    expect(single).toMatch(/^<fieldset[^>]*aria-describedby="([^" ]+)-hint \1-error"[^>]*aria-invalid="true" aria-labelledby="\1-legend" aria-required="true"[^>]*role="radiogroup"[^>]*><legend class="hw-label" id="\1-legend">City<span aria-hidden="true" class="hw-required-marker"> \*<\/span><\/legend><div class="hw-toggle-group-list"><label><input[^>]*form="outer"[^>]*name="city"[^>]*required=""[^>]*>Riyadh<\/label>/);
     expect(single).toMatch(/<p class="hw-hint" id="[^"]+">Hint<\/p><p class="hw-error" id="[^"]+">Error<\/p><\/fieldset>$/);
-    expect(multiple).toMatch(/<legend class="hw-label">Cities<span aria-hidden="true" class="hw-required-marker"> \*<\/span><\/legend><input disabled="" form="outer" type="hidden"><input aria-hidden="true" class="hw-sr-only" form="outer" tabindex="-1" type="checkbox"><button aria-pressed="true" class="hw-button" data-size="md" data-variant="secondary" type="button">Riyadh<\/button>/);
+    expect(multiple).toMatch(/<legend class="hw-label" id="[^"]+-legend">Cities<span aria-hidden="true" class="hw-required-marker"> \*<\/span><\/legend><input disabled="" form="outer" type="hidden"><input aria-hidden="true" class="hw-sr-only" form="outer" tabindex="-1" type="checkbox"><div class="hw-toggle-group-list"><button aria-pressed="true" class="hw-button" data-size="md" data-variant="secondary"[^>]* type="button"[^>]*>Riyadh<\/button>/);
     expect(multiple).toMatch(/<p class="hw-error" id="[^"]+">Error<\/p><input form="outer" name="cities" type="hidden" value="riyadh"><\/fieldset>$/);
   });
 

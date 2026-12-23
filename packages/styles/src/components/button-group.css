@@ -11,9 +11,11 @@
 .hw-button-group[data-variant='attached'] > .hw-button:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; }
 .hw-button-group[data-variant='attached'] > .hw-button:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
 .hw-button-group[data-variant='attached'] > [aria-pressed='true'] { z-index: 1; }
-/* A joined row has no second row, whose corners would be broken: its labels wrap instead. Icon buttons keep their size, so a
-   row of icons alone wraps when it has no room. */
-.hw-button-group[data-variant='attached']:not([data-orientation='vertical']):has(> .hw-button:not(.hw-icon-button, [data-icon-only])) { flex-wrap: nowrap; align-items: stretch; }
+/* A second row would break the corners, so in a narrow place the labels of a joined row wrap first: a button starts at its
+   longest word and grows to its whole label. */
+.hw-button-group[data-variant='attached']:not([data-orientation='vertical']) { align-items: stretch; }
+.hw-button-group[data-variant='attached']:not([data-orientation='vertical']) > .hw-button { block-size: auto; }
+.hw-button-group[data-variant='attached']:not([data-orientation='vertical']) > .hw-button:not(.hw-icon-button, [data-icon-only], [data-full-width]) { flex: 1 1 min-content; max-inline-size: max-content; }
 /* In a column they share one width, icon buttons included. */
 .hw-button-group[data-variant='attached'][data-orientation='vertical'] > .hw-button { margin-inline: 0; border-radius: 0; }
 .hw-button-group[data-variant='attached'][data-orientation='vertical'] > .hw-icon-button { inline-size: auto; }
@@ -25,7 +27,7 @@
 :is(.hw-button-group[data-variant='attached'], .hw-input-group) .hw-button:focus-visible { outline-offset: calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
 :is(.hw-button-group[data-variant='attached'], .hw-input-group) .hw-button:focus-visible:not([aria-disabled='true'], :is(.hw-date-picker-control, .hw-password-control, .hw-search-control) > *) { outline-color: currentColor; }
 @media (forced-colors: active) {
-  :is(.hw-button-group[data-variant='attached'], .hw-input-group) .hw-button:focus-visible:not([aria-disabled='true']) { outline-color: Highlight; }
+  :is(.hw-button-group[data-variant='attached'], .hw-input-group) .hw-button:focus-visible:not([aria-disabled='true']) { outline-color: var(--_hw-inner-ring, Highlight); }
 }
 @media (max-width: 39.999rem) {
   /* On a phone the buttons stand below each other, in the order of the document, each over the whole width. */
@@ -34,7 +36,7 @@
   /* A joined row with text would wrap into rows with broken corners, so it always stands as one column.
      data-orientation="horizontal" keeps the row, and so does a group of icons alone. */
   .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button, [data-icon-only])) { flex-direction: column; align-items: stretch; }
-  .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button, [data-icon-only])) > .hw-button { --_hw-join-start: 0px; --_hw-join-end: 0px; margin-inline: 0; border-radius: var(--_hw-join-start) var(--_hw-join-start) var(--_hw-join-end) var(--_hw-join-end); }
+  .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button, [data-icon-only])) > .hw-button { --_hw-join-start: 0px; --_hw-join-end: 0px; flex: none; max-inline-size: none; margin-inline: 0; border-radius: var(--_hw-join-start) var(--_hw-join-start) var(--_hw-join-end) var(--_hw-join-end); }
   .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button, [data-icon-only])) > .hw-icon-button { inline-size: auto; }
   .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button, [data-icon-only])) > .hw-button + .hw-button { margin-block-start: -1px; }
   .hw-button-group[data-variant='attached']:not([data-orientation]):has(> .hw-button:not(.hw-icon-button, [data-icon-only])) > .hw-button:first-child { --_hw-join-start: var(--hw-profile-control-radius, var(--hw-radius-md)); }
