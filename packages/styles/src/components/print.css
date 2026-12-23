@@ -1,0 +1,132 @@
+/* The printed page, for all components: no controls, no fills behind text, and every part in full. CodeBlock,
+   ConfirmationPanel, StepProgress, SummaryCard and SummaryList have print rules of their own in their sheets, and
+   tokens.css gives every boundary its light colours on paper. The size of the paper and its margins stay with the
+   reader. Classes of components that are still to come stand here from the start: they do no harm.
+
+   data-hw-print on any element: "hide" leaves it out, "only" is for what stands on paper alone, and "show" prints a
+   part that this sheet leaves out, for example a side navigation that serves as the table of contents. */
+@media not print {
+  [data-hw-print='only'] { display: none !important; }
+}
+@media print {
+  /* Not on paper: what leads elsewhere, asks for something or lies over the page. !important, because the parts set
+     their display with more specific rules. The Angular host stands beside its part, so that it leaves no gap. */
+  :is(
+    .hw-skip-link, .hw-site-verification, .hw-mobile-top-bar, .hw-secondary-nav, .hw-side-navigation, .hw-navigation-drawer, .hw-breadcrumb,
+    .hw-portal-header :is(nav, .hw-portal-notice, .hw-portal-menu-toggle, .hw-portal-header-actions, .hw-portal-actions),
+    .hw-portal-footer-main, .hw-portal-footer > :is(nav, div):not(.hw-portal-footer-bottom, .hw-container, .hw-service-container),
+    .hw-cookie-consent, .hw-toast-region, .hw-feedback, .hw-rating-feedback, .hw-pagination, .hw-results-pagination, .hw-filter-panel,
+    .hw-toolbar[role='toolbar'], .hw-action-bar, .hw-copy:not([data-show-value]), .hw-share-button, .hw-display-settings, .hw-quick-exit,
+    .hw-floating-actions, .hw-floating-button, .hw-conversation-form, .hw-conversation-suggestions, .hw-carousel-controls,
+    .hw-chip > button, button.hw-button:not(th *, .hw-toggle-group > *),
+    .hw-popover > :is([data-hw-panel], .hw-popover-panel, [data-hw-popover-panel]), .hw-menu > :is([role='menu'], [data-hw-panel], .hw-menu-content),
+    .hw-combobox .hw-listbox, .hw-search-suggestions, .hw-tabs-overflow, .hw-date-picker .hw-dialog, .hw-tooltip,
+    hw-mobile-top-bar, hw-secondary-nav, hw-navigation-drawer, hw-breadcrumb, hw-feedback, hw-rating-feedback, hw-pagination, hw-filter-panel
+  ):not([data-hw-print='show'], :where([data-hw-print='show']) > *),
+  [data-hw-print='hide'] { display: none !important; }
+  /* The foot of a card or dialog is an empty strip once its buttons are gone. */
+  :is(.hw-card-footer, .hw-dialog-footer, .hw-drawer-footer):has(> button.hw-button):not(:has(> :not(button.hw-button))) { padding-block: 0; border: 0; }
+
+  /* Surfaces lose their fill and keep their edge. A colour that the application sets for a boundary stays. */
+  :where(:root, [data-hw-theme], [data-hw-mode]) {
+    --hw-color-canvas: var(--hw-color-surface);
+    --hw-color-surface-raised: var(--hw-color-surface);
+    --hw-color-surface-muted: var(--hw-color-surface);
+    --hw-color-surface-muted-hover: var(--hw-color-surface);
+    --hw-color-surface-hover: var(--hw-color-surface);
+    --hw-color-primary-subtle: var(--hw-color-surface);
+    --hw-color-primary-subtle-hover: var(--hw-color-surface);
+    --hw-color-card: var(--hw-color-surface);
+    --hw-color-card-hover: var(--hw-color-surface);
+    --hw-color-disabled: var(--hw-color-surface);
+    --hw-color-footer: var(--hw-color-surface);
+    --hw-color-on-footer: var(--hw-color-text);
+    --hw-shadow-xs: none;
+    --hw-shadow-sm: none;
+    --hw-shadow-md: none;
+    --hw-shadow-lg: none;
+    --hw-shadow-xl: none;
+    --hw-shadow-pagination: none;
+  }
+  .hw-alert, .hw-chip { background: none; }
+  .hw-table :is(thead, tr) { background: none !important; }
+  /* The card of the DGA theme has a shadow for its edge. */
+  .hw-card { border: 1px solid var(--hw-color-card-border); }
+  a.hw-button:not([data-variant='ghost'], [data-variant='link']), .hw-search-advanced > a { border-color: var(--hw-color-border-strong); background: none; color: var(--hw-color-text); }
+  [data-on-color='true'] { --hw-on-color: var(--hw-color-text) !important; background: none !important; color: var(--hw-color-text) !important; }
+  .hw-progress, .hw-meter meter, meter.hw-meter { --_hw-track: var(--hw-color-border); }
+
+  /* Here the colour is the content. A browser leaves every fill out unless it is told to print it, and icons, marks,
+     bars and the state of a choice are fills: without them a chosen option looks like the others. */
+  .hw-icon, .hw-icon-background[data-style='dark'], .hw-badge, .hw-indicator-mark, .hw-progress, .hw-meter, .hw-slider, .hw-range-slider,
+  .hw-checkbox, .hw-radio, .hw-switch, .hw-toggle-group, .hw-rating, .hw-rating-display, .hw-calendar, .hw-tab-bar, .hw-tab-list,
+  .hw-portal-wordmark, .hw-portal-footer-wordmark, th:is([aria-sort='ascending'], [aria-sort='descending']) .hw-table-sort-icon,
+  :is(.hw-step, .hw-timeline > li, .hw-notification)::before, :is(.hw-step, .hw-timeline > li)::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Chromium prints no mask that cuts a sign out of a disc, so on paper the sign stands in a ring. */
+  .hw-step[data-state='complete'] { --_hw-step-sign: url('../assets/icons/tick-02.svg'); }
+  .hw-step[data-state='error'] { --_hw-step-sign: url('../assets/icons/exclamation-mark.svg'); }
+  .hw-step:is([data-state='complete'], [data-state='error'])::before { mask: var(--_hw-step-sign) center / 1.25rem no-repeat, radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)) border-box; }
+  /* An example in an empty field would read as an answer, and a focus ring says nothing on paper. */
+  :is(.hw-input, .hw-textarea)::placeholder { opacity: 0; }
+  :where([class^='hw-'], [class*=' hw-']):focus { outline: none !important; }
+
+  /* What is closed or stands outside its window is open. A browser without ::details-content prints a closed part
+     closed, so the print button of the guide opens it first. */
+  :is(.hw-accordion-item, .hw-collapsible, [data-hw-print='show'] details)::details-content { content-visibility: visible; }
+  .hw-collapsible > [data-hw-panel][hidden] { display: block !important; }
+  .hw-accordion-trigger::after, .hw-collapsible > summary::after { display: none; }
+  .hw-carousel[data-hw-carousel-ready] { padding-block-end: 0; }
+  .hw-carousel-track { display: grid; transform: none; transition: none; }
+  .hw-carousel .hw-carousel-slide { display: block !important; visibility: visible !important; transition: none; }
+  .hw-tab-list { flex-wrap: wrap; }
+  .hw-tab[data-hw-overflow-hidden='true'] { position: relative; visibility: visible; }
+  .hw-table th { white-space: normal; }
+  .hw-line-clamp { display: block; }
+  /* !important takes the place of the height that a reader has drawn. */
+  @supports (field-sizing: content) {
+    .hw-textarea { block-size: auto !important; field-sizing: content; resize: none; }
+  }
+
+  /* In its place, at its full length and over the full width of the paper. !important takes the place of the height that
+     an application gives an area that scrolls. */
+  :is([class^='hw-'], [class*=' hw-']):is([data-variant='sticky'], [data-sticky]) { position: static; }
+  .hw-content-nav[data-sticky], .hw-table-wrap, .hw-tab-list, .hw-scroll-area, .hw-conversation-log, .hw-multi-select-options, .hw-multi-select > [role='group'],
+  .hw-carousel-viewport, .hw-carousel-slides, .hw-line-clamp { block-size: auto !important; max-block-size: none !important; overflow: visible !important; }
+  .hw-container.hw-container, .hw-service-container { inline-size: 100%; }
+  .hw-portal-layout, .hw-app-shell { min-block-size: 0; }
+  .hw-portal-layout { display: block; }
+  .hw-portal-header, .hw-portal-footer { padding-inline: 0; }
+  .hw-portal-footer { padding-block: var(--hw-space-4); }
+  .hw-portal-footer .hw-portal-footer-bottom { margin: 0; padding: 0; border: 0; }
+  .hw-app-shell-main, .hw-app-shell-sidebar.hw-app-shell-sidebar, .hw-app-shell-aside { padding: 0; border: 0; }
+  /* A side column comes after the main one. The steps of a form stay above it, as on a narrow screen. */
+  .hw-app-shell, .hw-sidebar, .hw-service-layout, .hw-form-layout { display: flex; flex-direction: column; align-items: stretch; }
+  .hw-sidebar > :first-child, .hw-app-shell > :is(aside, nav), .hw-app-shell-sidebar, .hw-app-shell-aside, .hw-form-sidebar > .hw-service-aside { order: 1; }
+  .hw-app-shell > :is(footer, .hw-app-shell-footer) { order: 2; }
+  .hw-form-sidebar { display: contents; }
+  .hw-form-layout .hw-stepper-responsive { order: -1; }
+
+  /* Behind an open modal nobody can read or reach anything, so the paper holds the dialog alone. */
+  :root:has(:is(.hw-dialog, .hw-drawer):modal:not([data-hw-print='hide'], .hw-navigation-drawer, :is(.hw-navigation-drawer-host, .hw-date-picker) *)) {
+    & body { visibility: hidden; }
+    & body :not(:has(:is(.hw-dialog, .hw-drawer):modal), :is(.hw-dialog, .hw-drawer):modal, :is(.hw-dialog, .hw-drawer):modal *) { display: none !important; }
+    & :is(.hw-dialog, .hw-drawer):modal {
+      visibility: visible; position: absolute; inset-block: 0 auto; inset-inline: 0 auto; inline-size: 100%; block-size: auto; max-block-size: none;
+      margin: 0; border: 0; overflow: visible; box-shadow: none; animation: none;
+    }
+  }
+
+  /* A page ends between two parts, and the head of a table comes again on each. */
+  .hw-card, .hw-service-card, .hw-stat, .hw-alert, .hw-field, .hw-timeline > li, .hw-table tr, :where(.hw-prose) tr,
+  :where([class^='hw-'], [class*=' hw-']) :is(img, svg, video, figure) { break-inside: avoid; }
+  :where([class^='hw-'], [class*=' hw-']) :is(h1, h2, h3, h4, h5, h6, legend, caption, summary) { break-after: avoid; }
+  .hw-table thead, :where(.hw-prose) thead { display: table-header-group; break-inside: avoid; }
+  /* Chromium leaves a button out of the head that it repeats, and with it the name of a column that sorts. */
+  .hw-table th button { display: contents; }
+
+  /* Where a link of an article leads. The isolates keep the brackets around the address in an Arabic text, and
+     !important takes the place of the arrow of a link that opens a new window. */
+  .hw-prose a[href^='http']:is(:not([class]), .hw-link):not(:where(.hw-prose [class] *))::after {
+    content: ' (\2066' attr(href) '\2069)' !important; padding: 0 !important; background: none !important; mask: none !important;
+  }
+}

@@ -47,6 +47,7 @@ const densities = unwrap(source.densities);
 const themeFoundations = { dga: foundation, ...unwrap(source.themeFoundations || {}) };
 const tokens = { ...foundation, ...themes.dga.light, ...densities.comfortable };
 const declarations = (value) => Object.entries(flatten(value)).map(([key, val]) => `  --hw-${key}: ${val};`).join('\n');
+const indent = (lines) => lines.replace(/^/gm, '  ');
 const colorSlots = (theme) => ({
   ...Object.fromEntries(Object.entries(theme.light.color).filter(([key]) => !(key in aliases)).map(([key, value]) => [`palette-light-${key}`, value])),
   ...Object.fromEntries(Object.entries(theme.dark.color).filter(([key]) => !(key in aliases)).map(([key, value]) => [`palette-dark-${key}`, value])),
@@ -60,8 +61,9 @@ css += `:where(:root) {\n  color-scheme: light;\n${declarations(foundation)}\n${
 for (const [themeName, theme] of Object.entries(themes)) {
   css += `:where([data-hw-theme="${themeName}"]${themeName === 'dga' ? ', [data-hw-theme="custom"]' : ''}) {\n${declarations(themeFoundations[themeName] || foundation)}\n${slotsToCss(theme)}\n}\n\n`;
 }
-css += `:where([data-hw-mode="light"]) {\n  color-scheme: light;\n${declarations(modeAliases('light'))}\n}\n\n`;
-css += `:where([data-hw-mode="dark"]) {\n  color-scheme: dark;\n${declarations(modeAliases('dark'))}\n}\n\n`;
+// Dark is for the screen: on paper every boundary has its light values.
+css += `:where([data-hw-mode="light"], [data-hw-mode="dark"]) {\n  color-scheme: light;\n${declarations(modeAliases('light'))}\n}\n\n`;
+css += `@media screen {\n  :where([data-hw-mode="dark"]) {\n    color-scheme: dark;\n${indent(declarations(modeAliases('dark')))}\n  }\n}\n\n`;
 css += `@supports (color: light-dark(white, black)) {\n  :where(:root, [data-hw-theme], [data-hw-mode]) {\n${colorKeys.map(key => `    --hw-color-${key}: ${key in aliases ? aliasValue(key) : `light-dark(var(--hw-palette-light-${key}), var(--hw-palette-dark-${key}))`};`).join('\n')}\n  }\n}\n\n`;
 for (const [densityName, density] of Object.entries(densities)) {
   css += `:where([data-hw-density="${densityName}"]) {\n${declarations(density)}\n}\n\n`;
