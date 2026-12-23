@@ -40,6 +40,15 @@ export const pageTables = files => {
   ].filter(Boolean).join('\n\n');
 };
 
+/** What the two tables on the page of a component say and the files do not, and the other way round. */
+export const staleRows = (text, files, id) => {
+  const rows = content => content.split('\n').filter(line => line.startsWith('|'));
+  const own = text.replaceAll('\r\n', '\n').split(/^(?=Table: )/m).filter(block => /^Table: (?:Parts|Custom properties) of /.test(block)).flatMap(rows);
+  // A page may hold the parts of several components.
+  const all = new Set(Object.values(files).flatMap(file => rows(pageTables([file]))));
+  return own.length ? [...own.filter(line => !all.has(line)), ...rows(pageTables([files[id]])).filter(line => !own.includes(line))] : [];
+};
+
 /** The text of the README with the tables of today between their marks. */
 export const withTables = (text, files) => Object.entries(tables(files)).reduce((all, [name, content]) => {
   const start = `<!-- parts: ${name} -->`, end = `<!-- /parts: ${name} -->`, from = all.indexOf(start), to = all.indexOf(end);

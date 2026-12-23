@@ -19,7 +19,8 @@ element, one sentence, the version that brought it and the state attributes that
 component writes; a property has its default. The build joins the files into
 `@hawiyah/styles/parts.json`. `node scripts/parts.mjs` writes the tables of
 `packages/styles/README.md` from them, and `node scripts/parts.mjs --page <id>` prints the
-tables of the parts and of the properties for the page of a component.
+tables of the parts and of the properties for the page of a component. A test compares a
+page of `docs/unreleased/` that holds them with the files.
 
 - What is listed stays until the next major version. A class, an attribute or a property
   that is not listed is private, also when it begins with `hw-`, and so is every property
