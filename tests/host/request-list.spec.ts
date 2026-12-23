@@ -5,8 +5,9 @@ import { ADAPTERS, openCase, section, type Adapter } from './support';
 
 const CASE = 'request-list';
 const PANEL = ['group 1', 'review', 'documents', 'approved', 'rejected', 'group 2', 'number', 'region', 'apply', 'clear'];
-// The table hides nothing at this width, so its area is no tab stop.
-const RESULTS = ['sort', 'page size', 'page previous', 'page 1', 'page 2', 'page 3', 'page next'];
+const PAGES = ['page previous', 'page 1', 'page 2', 'page 3', 'page next'];
+// The area of the table is a tab stop only while it hides something: at 320 px, not at 1280 px.
+const RESULTS = ['sort', 'page size', ...PAGES], NARROW_RESULTS = ['sort', 'page size', 'table', ...PAGES];
 
 const view = (page: Page, adapter: Adapter) => section(page, adapter).locator('.hw-results');
 const status = (page: Page, adapter: Adapter) => section(page, adapter).locator('.hw-results-status');
@@ -112,11 +113,11 @@ for (const adapter of ADAPTERS) {
       const toggle = section(page, adapter).locator('.hw-filter-panel-toggle'), label = t('Filter', 'تصفية');
       // The panel folds in the first frame after it has been measured: before that, Tab would enter a filter that is about to go.
       await expect(toggle).toBeVisible();
-      expect(await tabOrder(page)).toEqual(['toggle', ...RESULTS]);
+      expect(await tabOrder(page)).toEqual(['toggle', ...NARROW_RESULTS]);
       await tabTo(page, 'toggle');
       await page.keyboard.press('Enter');
       await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-      expect(await tabOrder(page)).toEqual(['toggle', ...PANEL, ...RESULTS]);
+      expect(await tabOrder(page)).toEqual(['toggle', ...PANEL, ...NARROW_RESULTS]);
       await toggle.focus();
       await tabTo(page, 'approved');
       await page.keyboard.press('Space');

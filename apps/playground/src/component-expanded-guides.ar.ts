@@ -436,12 +436,14 @@ export const arabicExpandedGuides: Record<string, GuideInput> = {
   }),
   'data-table': localized('data-table', {
     summary: 'يضيف فرزًا ثابتًا ومراعيًا للغة إلى جدول دلالي، ويشارك Table أنماطه وأحجامه وغلافه المسمّى القابل للتمرير بلوحة المفاتيح. يستخدم نمط DGA خلايا افتراضية بحد أدنى للارتفاع 48 بكسل وحشوة 8/16 بكسل ونصف قطر خارجي 8 بكسل؛ الصغير 40 والكبير 56 تكييفان من هوية.',
-    usage: `<div class="hw-table-wrap" tabindex="0" role="region" aria-label="الطلبات">
-  <table class="hw-table hw-data-table" data-hw="data-table" data-hw-locale="ar-SA" data-variant="default" data-size="md">
-    <caption>الطلبات</caption>
-    <thead><tr><th scope="col" data-hw-key="name"><button type="button" data-hw-sort="name">الخدمة<span class="hw-table-sort-icon" aria-hidden="true"></span></button></th><th scope="col" data-hw-key="days" data-hw-type="number"><button type="button" data-hw-sort="days">الأيام<span class="hw-table-sort-icon" aria-hidden="true"></span></button></th></tr></thead>
-    <tbody><tr><th scope="row">الرخصة</th><td>3</td></tr><tr><th scope="row">الشهادة</th><td>1</td></tr></tbody>
-  </table>
+    usage: `<div class="hw-data-table" data-hw="data-table" data-hw-locale="ar-SA">
+  <div class="hw-table-wrap" tabindex="0" role="region" aria-labelledby="requests-caption">
+    <table class="hw-table" data-variant="default" data-size="md">
+      <caption id="requests-caption">الطلبات</caption>
+      <thead><tr><th scope="col" data-hw-key="name"><button class="hw-button" type="button" data-variant="ghost" data-size="md" data-hw-sort="name">الخدمة<span class="hw-icon" data-size="sm" data-icon="arrow-data-transfer-vertical" aria-hidden="true"></span></button></th><th scope="col" data-hw-key="days" data-hw-type="number"><button class="hw-button" type="button" data-variant="ghost" data-size="md" data-hw-sort="days">الأيام<span class="hw-icon" data-size="sm" data-icon="arrow-data-transfer-vertical" aria-hidden="true"></span></button></th></tr></thead>
+      <tbody><tr><th scope="row">الرخصة</th><td>3</td></tr><tr><th scope="row">الشهادة</th><td>1</td></tr></tbody>
+    </table>
+  </div>
 </div>`,
     lifecycle: ['هيّئ الجدول المركب بمفاتيح واضحة للرؤوس القابلة للفرز ومعلومات نوع القيم.', 'يبدّل تفعيل رأس الفرز الترتيب التصاعدي والتنازلي وaria-sort. تُفرز الأعداد رقميًا والنصوص وفق اللغة المطلوبة locale (data-hw-locale في Vanilla).', 'الفرز ثابت، وتبقى القيم المفقودة أخيرًا. ترتّب محولات الأطر الصفوف دون تعديل بيانات المستدعي.', 'يمكن استبدال صفوف جدول Vanilla في أي وقت، ويبقى تحديد الصفوف والتفاصيل المفتوحة وفق المفاتيح. يعيد destroy ترتيب الصفوف وصفات الرؤوس الأصلية؛ أنه المتحكم قبل استبدال الرؤوس.'],
     api: ['مفتاحان متطابقان يربطان زر الفرز بعموده.', 'استخدم number للأعمدة الرقمية؛ تُفرز القيم المعروضة كنصوص خلاف ذلك.', 'قيمة آلية للفرز بدل النص الظاهر عند الحاجة.', 'حالتان، كل منهما متحكم بها أو ابتدائية: sortKey/defaultSortKey/onSortKeyChange وsortDirection/defaultSortDirection/onSortDirectionChange في React، وv-model:sort-key وv-model:sort-direction في Vue، و[(sortKey)] و[(sortDirection)] في Angular. يبلغ Vanilla عبر onSortKeyChange وonSortDirectionChange وhw:change بالتفاصيل {sortKey, sortDirection}.', 'استخدم variant في الأطر أو data-variant على جدول Vanilla؛ يحتفظ React وVue بدعم سمة البيانات. الخطوط بين الخلايا هي dividers (data-dividers): rows أو columns أو grid أو none.', 'الحد الأدنى لارتفاع md في نمط DGA هو 48 بكسل؛ الحد الأدنى لـsm وهو 40 ولـlg وهو 56 تكييفان. تتمدد الخلايا مع التفاف المحتوى.', 'نص مطلوب للصف الفارغ الذي يمتد عبر جميع الأعمدة المحددة. يكتب مستخدم Vanilla الصف الفارغ.', 'يعرض معرّف الصف بعنصر th أصلي يحمل scope=row في محولات الأطر الثلاثة.', 'يضيف React وVue صفات إلى منطقة التمرير. تستقبل المنطقة التركيز باسم caption ما دام جزء من الجدول مخفيًا عند أحد الجانبين فقط.'],

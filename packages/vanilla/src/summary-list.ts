@@ -29,9 +29,12 @@ export function createSummaryList(root: HTMLElement, options: SummaryListOptions
   const nameOf = templated(root, 'getActionLabel', options.getActionLabel, (action, item) => ({ label: action.label, term: item.term, value: item.value ?? '' }));
   const written = new Set<Element>();
   let restoreFocus = () => {};
-  remember(scope, root, ['tabindex']); if (!root.hasAttribute('tabindex')) root.setAttribute('tabindex', '-1');
+  remember(scope, root, ['tabindex']);
+  // The list takes the focus when the last of its buttons goes. A list of links has none that goes.
+  const takeFocus = () => { if (!root.hasAttribute('tabindex') && (options.onAction || [...root.querySelectorAll('button[data-hw-action]')].some(own))) root.setAttribute('tabindex', '-1'); };
   const refresh = () => {
     if (scope.destroyed) return;
+    takeFocus();
     const names = new Map<string, unknown>();
     for (const control of root.querySelectorAll<HTMLElement>('.hw-summary-actions :is(a, button)')) {
       if (!own(control)) continue;
@@ -57,7 +60,7 @@ export function createSummaryList(root: HTMLElement, options: SummaryListOptions
     const item = button.closest<HTMLElement>('.hw-summary-row')?.dataset.hwItem;
     if (!item) { warnInDevelopment('SummaryList\u0000data-hw-item', 'Hawiyah: SummaryList found button[data-hw-action] in a row without data-hw-item, so the action is not reported.'); return; }
     const detail: SummaryListActionEvent = { item, action: button.dataset.hwAction! };
-    restoreFocus = prepareSummaryListFocus(button);
+    takeFocus(); restoreFocus = prepareSummaryListFocus(button);
     emit<'SummaryList'>(root, { action: detail }); options.onAction?.(detail); restoreFocus();
   });
   return { refresh, destroy: () => scope.destroy() };

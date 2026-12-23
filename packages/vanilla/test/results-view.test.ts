@@ -11,7 +11,8 @@ const emptyMarkup = '<div class="hw-empty"><h3>No requests</h3><p>Change the fil
 const alertMarkup = '<div class="hw-alert" data-tone="danger" role="alert"><div class="hw-alert-content"><p>The requests could not be loaded.</p><button type="button" class="hw-button" data-variant="secondary" data-size="md">Try again</button></div></div>';
 const viewMarkup = `<section class="hw-results" data-status="ready" aria-labelledby="{id}-title"><div class="hw-results-header hw-toolbar"><h2 class="hw-results-title" id="{id}-title" tabindex="-1">Requests</h2><p class="hw-results-status" role="status">24 requests</p>${controls}</div>{alert}{empty}<div class="hw-results-content"><ul></ul></div><div class="hw-results-pagination"><nav></nav></div></section>`;
 /** What an application writes: every element the statuses need. The alert and the empty message start hidden. */
-const authored = ({ attributes = '', title = 'Requests', alert = '<div class="hw-alert" data-tone="danger" hidden><div class="hw-alert-content"><p></p><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-results-retry>Try again</button></div></div>', empty = '<div class="hw-empty" hidden><h3></h3><p>Change the filters.</p></div>', status = '' } = {}) => `<section class="hw-results" data-hw="results-view"${attributes}><div class="hw-results-header hw-toolbar"><h2 class="hw-results-title" id="r-title">${title}</h2><p class="hw-results-status" role="status">${status}</p>${controls.replaceAll('{id}', 'r')}</div>${alert}${empty}<div class="hw-results-content"><ul></ul></div><div class="hw-results-pagination"><nav></nav></div></section>`;
+const authored = ({ attributes = '', title = 'Requests', alert = '<div class="hw-alert" data-tone="danger" hidden><div class="hw-alert-content"><p></p><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-results-retry>Try again</button></div></div>', empty = '<div class="hw-empty" hidden><h3></h3><p>Change the filters.</p></div>', status = '', content = '<ul></ul>', more = '' } = {}) => `<section class="hw-results" data-hw="results-view"${attributes}><div class="hw-results-header hw-toolbar"><h2 class="hw-results-title" id="r-title">${title}</h2><p class="hw-results-status" role="status">${status}</p>${controls.replaceAll('{id}', 'r')}</div>${alert}${empty}<div class="hw-results-content">${content}</div>${more}<div class="hw-results-pagination"><nav></nav></div></section>`;
+const moreMarkup = '<div class="hw-results-more"><button type="button" class="hw-button" data-variant="secondary" data-size="md">Load more</button></div>', more = moreMarkup.replace('<button', '<button data-hw-load-more');
 /** Attributes named data-hw* belong to the enhancement and not to the rendered markup. Hidden elements are left out, as they are not rendered elsewhere. */
 function markup(source: Node | string): string {
   if (typeof source === 'string') { const holder = document.createElement('template'); holder.innerHTML = source; return [...holder.content.childNodes].map(markup).join(''); }
@@ -78,6 +79,39 @@ it('[rv-error] shows the alert above the content and reports its retry button', 
 it('[rv-retry-focus] moves focus to the heading when the retry button is hidden with the focus on it', () => {
   const controller = view({ status: 'error', onRetry: () => controller.setStatus('loading') }); press(find('[data-hw-results-retry]')); expect(document.activeElement).toBe(find('h2'));
   const late = view({ status: 'error' }); press(find('[data-hw-results-retry]')); expect(document.activeElement).toBe(find('[data-hw-results-retry]')); find('.hw-results-controls button').focus(); late.setStatus('loading'); expect(document.activeElement).toBe(find('.hw-results-controls button'));
+  // Safari does not focus a button that is clicked.
+  const clicked = view({ status: 'error' }); find('[data-hw-results-retry]').click(); clicked.setStatus('loading'); expect(document.activeElement).toBe(find('h2'));
+});
+/** What a screen reader is told and nobody sees. */
+const heard = async () => { await new Promise(resolve => setTimeout(resolve, 300)); return document.querySelector('[data-hw-announcer][role="status"]')?.textContent; };
+const settled = () => new Promise(resolve => setTimeout(resolve));
+const moreButton = () => find<HTMLButtonElement>('[data-hw-load-more]');
+it('[rv-more] shows the button only while there is more and the status is "ready", and reports a press', () => {
+  const onLoadMore = vi.fn(), controller = view({ onLoadMore }, authored({ more })); expect(markup(find('.hw-results-more'))).toBe(markup(moreMarkup)); expect(controller.hasMore).toBe(true);
+  press(moreButton()); expect(onLoadMore.mock.calls).toEqual([[]]); expect(events).toEqual([{ loadMore: true }]);
+  for (const status of ['loading', 'error', 'empty'] as const) { controller.setStatus(status); expect(find('.hw-results-more').hidden, status).toBe(true); } controller.setStatus('ready'); expect(find('.hw-results-more').hidden).toBe(false);
+  controller.setHasMore(false); expect(controller.hasMore).toBe(false); expect(find('.hw-results-more').hidden).toBe(true); controller.setHasMore(true); expect(find('.hw-results-more').hidden).toBe(false);
+  // The markup says how it starts.
+  const last = view({}, authored({ more: more.replace('<div', '<div hidden') })); expect(last.hasMore).toBe(false); last.setStatus('ready', '5 requests'); expect(find('.hw-results-more').hidden).toBe(true);
+  const none = view(); expect([none.hasMore, none.loadingMore]).toEqual([false, false]); none.setHasMore(true); none.setLoadingMore(true); expect(find('.hw-results-more')).toBeNull(); expect(events).toHaveLength(1);
+});
+it('[rv-more-loading] keeps the focus on the busy button, ignores a press, leaves the results as they are and is heard once', async () => {
+  const onLoadMore = vi.fn(), controller = view({ onLoadMore }, authored({ more })), button = moreButton(); press(button); controller.setLoadingMore(true); expect(controller.loadingMore).toBe(true);
+  expect([button.getAttribute('aria-busy'), button.getAttribute('aria-disabled'), button.disabled]).toEqual(['true', 'true', false]); expect(document.activeElement).toBe(button);
+  press(button); expect(onLoadMore).toHaveBeenCalledTimes(1); expect(events).toHaveLength(1); expect(section().dataset.status).toBe('ready'); expect(find('.hw-results-content').hasAttribute('aria-busy')).toBe(false); expect(live().textContent).toBe('24 requests'); expect(await heard()).toBe('Loading requests');
+  controller.setLoadingMore(false); expect([button.hasAttribute('aria-busy'), button.hasAttribute('aria-disabled')]).toEqual([false, false]); press(button); expect(onLoadMore).toHaveBeenCalledTimes(2); expect(warnings()).toEqual([]);
+  view({ loadingMessage: undefined }, authored({ more })).setLoadingMore(true); expect(warnings()).toEqual(['loadingMessage']);
+  const started = view({}, authored({ more: more.replace('<button', '<button aria-busy="true"') })); expect(started.loadingMore).toBe(true); expect(moreButton().getAttribute('aria-disabled')).toBe('true');
+});
+it('[rv-more-focus] moves the focus to the first new control in whatever order the application works, and writes the new count once', async () => {
+  const link = (row: string) => `<li><a href="#${row}">${row}</a></li>`, controller = view({}, authored({ more, content: `<ul>${link('a')}${link('b')}</ul>` })), add = (html: string) => find('ul').insertAdjacentHTML('beforeend', html);
+  const written: MutationRecord[] = [], observer = new MutationObserver(records => written.push(...records)); observer.observe(live(), { characterData: true, childList: true, subtree: true });
+  press(moreButton()); controller.setLoadingMore(true); await settled(); expect(document.activeElement).toBe(moreButton()); controller.setLoadingMore(false); add(link('c') + link('d')); controller.setStatus('ready', '4 of 5 requests'); await settled(); expect(document.activeElement!.textContent).toBe('c'); expect(written).toHaveLength(1); observer.disconnect();
+  press(moreButton()); add('<li>e</li>'); await settled(); expect(document.activeElement).toBe(moreButton());
+  press(moreButton()); controller.setHasMore(false); add(link('f')); await settled(); expect(document.activeElement!.textContent).toBe('f');
+});
+it('[rv-more-last] moves the focus to the heading when the button goes with a batch that has no control', async () => {
+  const controller = view({}, authored({ more, content: '<a href="#a">a</a>' })); press(moreButton()); controller.setLoadingMore(true); await settled(); controller.setHasMore(false); controller.setLoadingMore(false); await settled(); expect(document.activeElement).toBe(find('h2'));
 });
 it('[rv-sort] reports the chosen value once, and setSort changes it like an interaction', () => {
   const change = vi.fn(); const controller = view({ sort: 'old', onSortChange: change }); expect(select('sort').value).toBe('old'); expect(change).not.toHaveBeenCalled();
@@ -106,18 +140,18 @@ it('[rv-focus] focus() focuses the heading, which is not a tab stop, and nothing
   const controller = view(); expect(document.activeElement).toBe(document.body); controller.focus(); expect(document.activeElement).toBe(find('h2')); expect(find('h2').tabIndex).toBe(-1);
 });
 it('[rv-text] writes nothing for missing text and reports each once', () => {
-  for (let turn = 0; turn < 2; turn++) { container.innerHTML = authored({ title: '' }); const controller = createResultsView(section()); for (const status of ['loading', 'empty', 'error'] as const) { controller.setStatus(status); expect(live().textContent).toBe(''); } }
-  expect(section().hasAttribute('aria-labelledby')).toBe(false); expect(find('.hw-alert p').textContent).toBe(''); expect(find('.hw-empty h3').textContent).toBe(''); expect(warnings().sort()).toEqual(['emptyTitle', 'errorMessage', 'loadingMessage', 'resultsMessage', 'title']);
+  for (let turn = 0; turn < 2; turn++) { container.innerHTML = authored({ title: '', more: more.replace('Load more', '') }); const controller = createResultsView(section()); for (const status of ['loading', 'empty', 'error'] as const) { controller.setStatus(status); expect(live().textContent).toBe(''); } }
+  expect(section().hasAttribute('aria-labelledby')).toBe(false); expect(find('.hw-alert p').textContent).toBe(''); expect(find('.hw-empty h3').textContent).toBe(''); expect(warnings().sort()).toEqual(['emptyTitle', 'errorMessage', 'loadMoreLabel', 'loadingMessage', 'resultsMessage', 'title']);
 });
 it('[rv-rtl] shows Arabic text as given and writes no direction', () => {
   container.dir = 'rtl'; view({ resultsMessage: '٢٤ طلبًا' }, authored({ title: 'الطلبات' })); expect(find('h2').textContent).toBe('الطلبات'); expect(live().textContent).toBe('٢٤ طلبًا'); expect(container.querySelectorAll('[dir]')).toHaveLength(0);
 });
 it('[rv-cleanup] destroy restores the authored markup, stops listening and allows a second controller', () => {
-  container.innerHTML = authored({ status: 'As written' }); const before = container.innerHTML;
+  container.innerHTML = authored({ status: 'As written', more }); const before = container.innerHTML;
   for (let turn = 0; turn < 2; turn++) {
-    const report = vi.fn(), controller = createResultsView(section(), { ...texts, sort: 'old', onSortChange: report, onRetry: report });
-    controller.setStatus('empty'); controller.setStatus('error'); expect(container.innerHTML).not.toBe(before); controller.destroy(); expect(container.innerHTML).toBe(before); expect(select('sort').value).toBe('new');
-    controller.setStatus('loading'); controller.setSort('old'); choose('sort', 'old'); find('[data-hw-results-retry]').click(); expect(container.innerHTML).toBe(before); expect(report).not.toHaveBeenCalled(); select('sort').value = 'new';
+    const report = vi.fn(), controller = createResultsView(section(), { ...texts, sort: 'old', onSortChange: report, onRetry: report, onLoadMore: report });
+    controller.setLoadingMore(true); controller.setHasMore(false); controller.setStatus('empty'); controller.setStatus('error'); expect(container.innerHTML).not.toBe(before); controller.destroy(); expect(container.innerHTML).toBe(before); expect(select('sort').value).toBe('new');
+    controller.setStatus('loading'); controller.setSort('old'); controller.setHasMore(false); controller.setLoadingMore(true); choose('sort', 'old'); find('[data-hw-results-retry]').click(); moreButton().click(); expect(container.innerHTML).toBe(before); expect(report).not.toHaveBeenCalled(); select('sort').value = 'new';
   }
 });
 it('[rv-enhance] is enhanced by data-hw', () => {

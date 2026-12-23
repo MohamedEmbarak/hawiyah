@@ -39,10 +39,10 @@ export function observeVisibleArea(element: HTMLElement): () => void {
 const BODY_SCROLLED = 'data-hw-body-scrolled';
 const TAB_STOPS = 'a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"]), [tabindex]';
 
-/** Whether Tab stops somewhere inside `area`. The attribute is asked, because the property `tabIndex` of an editable text and of
- * a player is -1 although Tab stops there. */
-function hasTabStop(area: HTMLElement): boolean {
-  return [...area.querySelectorAll<HTMLElement>(TAB_STOPS)].some(control => !(Number(control.getAttribute('tabindex')) < 0) && !control.matches(':disabled')
+/** The controls inside `area` at which Tab stops, in the order of the document. The attribute is asked, because the property
+ * `tabIndex` of an editable text and of a player is -1 although Tab stops there. */
+export function getTabStops(area: HTMLElement): HTMLElement[] {
+  return [...area.querySelectorAll<HTMLElement>(TAB_STOPS)].filter(control => !(Number(control.getAttribute('tabindex')) < 0) && !control.matches(':disabled')
     && !control.closest('[hidden], [inert]') && (typeof control.checkVisibility !== 'function' || control.checkVisibility({ visibilityProperty: true })));
 }
 
@@ -72,7 +72,7 @@ export function observeScrollableBody(body: HTMLElement, titleId: string | null)
   const measure = () => {
     dialog?.toggleAttribute(BODY_SCROLLED, body.scrollTop > 0);
     const overflows = body.scrollHeight - body.clientHeight > 1 || body.scrollWidth - body.clientWidth > 1;
-    if (!overflows || hasTabStop(body)) { if (focusedBeside(body) !== body) takeBack?.(); } else if (!takeBack) makeStop();
+    if (!overflows || getTabStops(body).length) { if (focusedBeside(body) !== body) takeBack?.(); } else if (!takeBack) makeStop();
   };
   const task = createFrameTask(view, measure);
   for (const type of ['scroll', 'blur']) scope.listen(body, type, task.request, { passive: true });

@@ -185,7 +185,7 @@ is a function that returns the whole string, or a string with the same
 | `createPasswordField` | `showLabel`, `hideLabel` |
 | `createRadioGroup` | `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createRangeSlider` | `getRangeLabel(lower, upper)` (`data-hw-range-label="{lower} – {upper}"`) when the root contains `[data-hw-range-output]` |
-| `createResultsView` | the text of the current status: `resultsMessage`, `loadingMessage`, `emptyTitle` (else the authored heading of `.hw-empty`) or `errorMessage` (else the authored text of the alert). For the first status an authored text in `.hw-results-status` is enough |
+| `createResultsView` | the text of the current status: `resultsMessage`, `loadingMessage`, `emptyTitle` (else the authored heading of `.hw-empty`) or `errorMessage` (else the authored text of the alert). For the first status an authored text in `.hw-results-status` is enough. `loadingMessage` also for `setLoadingMore(true)` |
 | `createPortalHeader` | `menuLabel`, `navigationLabel`; optional `brandLabel` (see [PORTAL.md](PORTAL.md)) |
 | `createSideNavigation` | `label` (when the nav has no `aria-label` or `aria-labelledby`) |
 | `createSearchField` | `clearLabel`; `getResultsMessage(count)` when suggestions are given |
@@ -501,7 +501,8 @@ writes the heading from `title` (`data-hw-title`) at `headingLevel`
 the links and buttons of a list of answers and binds its buttons. The links and
 buttons are native elements and keep their keys. A button reports the
 `data-hw-item` of its row and its own `data-hw-action` with `hw:change` and
-`onAction`. When the application removes the row, focus moves on to the next one.
+`onAction`. When the application removes the row, focus moves on to the next one, and to
+the list after the last one: a list with buttons gets `tabindex="-1"` for it.
 
 ## ConfirmationPanel
 
@@ -627,7 +628,23 @@ enhances an authored `section.hw-results` and shows its parts for
 `data-hw-results-page-size`. The button of the alert carries
 `data-hw-results-retry`, and an element that replaces `.hw-empty` carries
 `data-hw-results-empty`. The selects and the buttons are native elements and keep
-their keys. `hw:change` reports `{ sort }`, `{ pageSize }` and `{ retry: true }`.
+their keys. `hw:change` reports `{ sort }`, `{ pageSize }`, `{ retry: true }` and
+`{ loadMore: true }`.
+
+A list that grows in place of pages has a button below its content:
+
+```html
+<div class="hw-results-more">
+  <button type="button" class="hw-button" data-variant="secondary" data-hw-load-more>Show more requests</button>
+</div>
+```
+
+`onLoadMore` runs when it is pressed. `setLoadingMore(true)` makes the button busy: it keeps
+the focus, a press does nothing, and a screen reader hears `loadingMessage`. When the answer
+is there, append the new results to `.hw-results-content`, end the loading and count them
+with `setStatus('ready', message)`, in any order. The first control of the new results
+receives the focus. `setHasMore(false)` hides the button after the last batch; an authored
+`hidden` on `.hw-results-more` says that there is nothing more from the start.
 
 ## Client-side routing
 

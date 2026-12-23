@@ -69,6 +69,8 @@ export { isFileDrag } from './file-selection.js';
 export { createCopyFeedback, copyFeedbackIcons, COPY_FEEDBACK_DURATION } from './copy.js';
 export type { CopyFeedbackOptions, CopyFeedback } from './copy.js';
 export { getErrorTarget, getErrorSummaryEntries, focusErrorSummary, cancelMissingErrorLink } from './error-summary.js';
+export { prepareAdditionFocus } from './addition-focus.js';
+export type { AdditionFocusOptions } from './addition-focus.js';
 export { getSummaryListActions, prepareSummaryListFocus, checkLabelInName, checkDistinctName } from './summary-list.js';
 export { bindSwipeDismiss, createSwipe } from './swipe.js';
 export type { SwipeDismissOptions, SwipeOptions } from './swipe.js';

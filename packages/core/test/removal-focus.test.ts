@@ -72,6 +72,17 @@ describe('prepareRemovalFocus', () => {
   });
 });
 
+describe('prepareRemovalFocus after a click in Safari', () => {
+  it('[REMOVAL-FOCUS-08] a button that did not take the focus takes it at the press, unless another control has it', () => {
+    const { root, item, remove, options } = list();
+    // The focus is nowhere, or on what surrounds the button.
+    let restore = prepareRemovalFocus(root, remove(0), options); expect(document.activeElement).toBe(remove(0));
+    item(0).remove(); restore(); expect(document.activeElement).toBe(remove(1));
+    root.focus(); restore = prepareRemovalFocus(root, remove(1), options); item(1).remove(); restore(); expect(document.activeElement).toBe(remove(2));
+    document.getElementById('elsewhere')!.focus(); prepareRemovalFocus(root, remove(2), options)(); expect(document.activeElement).toBe(document.getElementById('elsewhere'));
+  });
+});
+
 describe('prepareRemovalFocus over several renders', () => {
   it('[REMOVAL-FOCUS-06] waits while the control keeps its focus, and gives up once focus has left it', () => {
     const { root, item, remove, options } = list();

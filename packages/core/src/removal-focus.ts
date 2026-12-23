@@ -15,6 +15,7 @@ function available(element: HTMLElement | null | undefined): element is HTMLElem
  * removed, and call the result after every later render: once the item has gone, focus goes to the same
  * control of the next item, else of the previous one, else to `fallback`. Nothing happens unless focus was
  * on the control, the control is gone or unavailable, and focus was not placed elsewhere in the meantime.
+ * Safari does not focus a button that is clicked: when nothing else has the focus, the control takes it here.
  * The result acts once. An application may remove the item only after its server has answered, or after a
  * confirmation: while a dialog outside the container holds focus, this waits until the dialog has closed,
  * because the dialog would return focus to the control, which is gone. */
@@ -22,8 +23,10 @@ export function prepareRemovalFocus(container: HTMLElement, control: HTMLElement
   const idle = () => {};
   try {
     const doc = container.ownerDocument;
-    const focused = doc.activeElement;
-    if (!focused || !control.contains(focused) || !container.contains(control)) return idle;
+    if (!container.contains(control)) return idle;
+    const before = doc.activeElement;
+    if (!before || (before !== control && before.contains(control))) control.focus({ preventScroll: true });
+    if (!control.contains(doc.activeElement)) return idle;
     const items = Array.from(container.querySelectorAll<HTMLElement>(options.item));
     // The innermost matching item: querySelectorAll lists an outer item before the ones inside it.
     const item = items.filter(candidate => candidate.contains(control)).pop();

@@ -1,12 +1,12 @@
-import { Comment, defineComponent, Fragment, h, isVNode, mergeProps, onUpdated, ref, useId } from 'vue';
+import { Comment, defineComponent, Fragment, h, isVNode, mergeProps, onMounted, onUpdated, ref, useId, watch } from 'vue';
 import type { PropType } from 'vue';
-import { prepareRemovalFocus } from '@hawiyah/core';
-import { hasText } from '@hawiyah/core/internal';
+import { announce, prepareRemovalFocus } from '@hawiyah/core';
+import { hasText, prepareAdditionFocus, prepareAnnouncer } from '@hawiyah/core/internal';
 import type { Option } from '@hawiyah/core';
 import { Alert } from './alert.js';
 import { Button } from './button.js';
 import { Select } from './select.js';
-import { controlHandle, headingTag, listener, listens, needText, useValue } from './shared.js';
+import { controlHandle, headingTag, listener, listens, needText, useSettings, useValue } from './shared.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
 /** Whether a slot shows something: a v-if that is false leaves a comment. A <slot> with default content decides in the same way. */
@@ -25,7 +25,7 @@ export const ResultsView = defineComponent({
     status: { type: String as PropType<ResultsStatus>, default: 'ready' },
     /** Status text while `status` is "ready", with the count in it. Required then. */
     resultsMessage: String,
-    /** Status text while `status` is "loading". Required then. */
+    /** Status text while `status` is "loading", and what a screen reader hears when `loadingMore` begins. Required then. */
     loadingMessage: String,
     /** Heading of the empty message, also announced while `status` is "empty". Required then. */
     emptyTitle: String,
@@ -47,8 +47,17 @@ export const ResultsView = defineComponent({
     /** Without `pageSize` and `defaultPageSize` the first option. */
     pageSize: Number, defaultPageSize: Number,
     onRetry: listener<[]>(),
+    /** The content does not show all results yet: while a load-more listener is bound a button stands below it, when `status`
+     * is "ready". Use this or a pagination, not both. */
+    hasMore: Boolean,
+    /** More results are on their way. The button is busy and a press on it does nothing; the results shown stay as they are. */
+    loadingMore: Boolean,
+    /** Text of the button. Required with `hasMore`. */
+    loadMoreLabel: String,
+    /** Adds results at the end of the content and counts them in `resultsMessage`. The focus goes to the first new control. */
+    onLoadMore: listener<[]>(),
   },
-  // Without retry: Vue does not update a component when only a listener named here is bound or removed.
+  // Without retry and load-more: Vue does not update a component when only a listener named here is bound or removed.
   emits: { 'update:sort': (_sort: string) => true, 'update:pageSize': (_pageSize: number) => true },
   setup(props, { attrs, slots, emit, expose }) {
     const generated = useId();
@@ -57,15 +66,26 @@ export const ResultsView = defineComponent({
     const shownPageSize = (value?: number) => value !== undefined && props.pageSizeOptions.includes(value) ? value : props.pageSizeOptions[0] ?? 0;
     const sort = useValue(() => props.sort, props.defaultSort ?? shownSort(), value => emit('update:sort', value));
     const pageSize = useValue(() => props.pageSize, props.defaultPageSize ?? shownPageSize(), value => emit('update:pageSize', value));
-    const root = ref<HTMLElement>(), heading = ref<HTMLElement>();
+    const root = ref<HTMLElement>(), heading = ref<HTMLElement>(), content = ref<HTMLElement>();
     expose(controlHandle(root, () => heading.value));
     // A retry usually leads to "loading", which removes the button that has focus; so does a retry that takes the listener away.
     let retried: (() => void) | undefined;
     onUpdated(() => { if (props.status !== 'error' || !listens(props.onRetry)) { retried?.(); retried = undefined; } });
-    const retry = () => {
-      if (root.value) retried = prepareRemovalFocus(root.value, document.activeElement as HTMLElement, { item: ':scope > .hw-alert', control: 'button', fallback: heading.value });
-      (emit as (event: string) => void)('retry');
+    const report = emit as (event: string) => void;
+    const retry = (event: MouseEvent) => {
+      retried = prepareRemovalFocus(root.value!, event.currentTarget as HTMLElement, { item: ':scope > .hw-alert', control: 'button', fallback: heading.value });
+      report('retry');
     };
+    const settings = useSettings(), hasMore = () => props.status === 'ready' && props.hasMore && listens(props.onLoadMore);
+    const loadMore = (event: MouseEvent) => {
+      if (props.loadingMore) return;
+      prepareAdditionFocus(root.value!, event.currentTarget as HTMLElement, { content: content.value!, scroll: event.detail === 0, item: ':scope > .hw-results-more', control: 'button', fallback: heading.value });
+      report('loadMore');
+    };
+    // Heard only: the ring in the button shows it, and the status keeps the count.
+    const moreMessage = () => hasMore() && props.loadingMore ? needText('ResultsView', 'loadingMessage', props.loadingMessage, 'loadingMore is true', settings) : undefined;
+    const say = () => { const message = moreMessage(); if (hasMore()) prepareAnnouncer(); if (message) announce(message); };
+    onMounted(say); watch([hasMore, moreMessage], say, { flush: 'post' });
     return () => {
       const id = String(attrs.id ?? `hw-results-${generated}`), { status } = props;
       const title = needText('ResultsView', 'title', props.title), named = hasText(attrs['aria-label']) || hasText(attrs['aria-labelledby']);
@@ -90,7 +110,8 @@ export const ResultsView = defineComponent({
           listens(props.onRetry) && h(Button, { variant: 'secondary', onClick: retry }, () => needText('ResultsView', 'retryLabel', props.retryLabel, 'a retry listener is bound')),
         ]) : null,
         status === 'empty' ? shows(own) ? own : h('div', { key: 'empty', class: 'hw-empty' }, [emptyName && h(headingTag(props.headingLevel, 2, 1), emptyName), props.emptyDescription && h('p', props.emptyDescription)]) : null,
-        h('div', { key: 'content', class: 'hw-results-content', 'aria-busy': status === 'loading' || undefined, hidden: status === 'empty' }, slots.default?.()),
+        h('div', { key: 'content', ref: content, class: 'hw-results-content', 'aria-busy': status === 'loading' || undefined, hidden: status === 'empty' }, slots.default?.()),
+        hasMore() ? h('div', { key: 'more', class: 'hw-results-more' }, h(Button, { variant: 'secondary', 'aria-busy': props.loadingMore || undefined, 'aria-disabled': props.loadingMore || undefined, onClick: loadMore }, () => needText('ResultsView', 'loadMoreLabel', props.loadMoreLabel, 'hasMore is true'))) : null,
         slots.pagination && h('div', { key: 'pagination', class: 'hw-results-pagination', hidden: status === 'empty' }, slots.pagination()),
       ]);
     };

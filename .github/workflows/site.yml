@@ -9,23 +9,7 @@ name: Site
 # in docs/components/ (the live examples), the guides and templates in docs/guides/
 # and docs/templates/ (the addresses that 404.html forwards to GitHub),
 # components.json (the catalog), and this file.
-on:
-  push:
-    paths:
-      - 'site/**'
-      - 'docs/components/**'
-      - 'docs/guides/**'
-      - 'docs/templates/**'
-      - 'components.json'
-      - '.github/workflows/site.yml'
-  pull_request:
-    paths:
-      - 'site/**'
-      - 'docs/components/**'
-      - 'docs/guides/**'
-      - 'docs/templates/**'
-      - 'components.json'
-      - '.github/workflows/site.yml'
+on: { workflow_dispatch: {} }
 
 permissions:
   contents: read

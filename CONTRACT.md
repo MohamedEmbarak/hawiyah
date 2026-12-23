@@ -166,7 +166,7 @@ no language registry, no translations and no default strings.
   `required: true` and checks it at render; Angular declares `label` as an
   optional input and checks it at render, because the host forwards the two
   attributes (see Angular hosts); vanilla uses authored markup.
-- An optional action (dismiss, mark as read, preferences, remove or retry a file) is rendered only while
+- An optional action (dismiss, mark as read, preferences, load more, remove or retry a file) is rendered only while
   the application has bound its handler, and its text is required under that
   condition. An optional status whose text is a function (FileDropzone
   `getSelectedMessage`) is rendered only when the function is supplied.
@@ -606,6 +606,7 @@ Something that happened in the component is a past participle.
 | `rejected` | `hw-file-dropzone` | the rejected files |
 | `removed` | `hw-chip`, `hw-applied-filters`, `hw-file-upload-list` | nothing; the id of the filter or file |
 | `retried` | `hw-results-view`, `hw-file-upload-list` | nothing; the id of the file |
+| `moreRequested` | `hw-results-view` | nothing |
 | `sorted` | `hw-data-table` | `{ sortKey, sortDirection }`, once for each press of a heading |
 | `dismissed` | `hw-alert`, `hw-toast-region`, `hw-notification-list` | nothing; the id of the message or notification |
 | `markedRead` | `hw-notification-list` | the id of the notification |
@@ -623,8 +624,8 @@ An action with a name of its own has the same noun in every adapter.
 | `copyResult` | `hw-copy-button` | the `CopyResult` |
 
 The optional actions of "Text and localisation" are rendered only while their
-output is bound: `cleared`, `removed`, `retried`, `dismissed`, `markedRead`,
-`preferencesRequested` and the `action` of SummaryList.
+output is bound: `cleared`, `removed`, `retried`, `moreRequested`, `dismissed`,
+`markedRead`, `preferencesRequested` and the `action` of SummaryList.
 
 ## Triggers and panels
 
@@ -672,6 +673,12 @@ A control's own activation never drops keyboard focus to the document body.
   case focus moves once that dialog has closed. A component
   that is itself removed by the application (Alert, CookieConsent) moves no
   focus; the application places it.
+- A button that adds results below those the reader has (`onLoadMore` of
+  ResultsView) keeps the focus while it is busy, with `aria-busy` and
+  `aria-disabled`. The new results stand before the button, so their first control
+  receives the focus then. A batch without a control leaves the focus on the button,
+  and when the button goes with the last batch the focus goes to the title (core
+  `prepareAdditionFocus`). The page scrolls to the new results after a key press only.
 - A popup that closes returns focus to its trigger only when focus was inside
   it, whoever closed it: a key, a control of its content, a method or the bound
   state. A press outside, Tab and focus that moves to an element outside a
@@ -722,9 +729,10 @@ What holds for all of them:
   application, a form library or a link of an ErrorSummary. The state `open`
   opens the list of Combobox (`show()` in Vue and vanilla).
 - The library moves the focus itself only in the cases that this contract names: a
-  removal, a dialog or a popup that closes, an error summary, an in-page link.
+  removal, results that a button has added, a dialog or a popup that closes, an error
+  summary, an in-page link.
 - Core has the parts in `@hawiyah/core/internal`: `getGroupControl`, `focusContent`,
-  `replaceFocus` and `observeScriptFocus`.
+  `replaceFocus`, `observeScriptFocus` and `prepareAdditionFocus`.
 - The focus test of each adapter (`react.focus.test.tsx`, `focus.test.ts`) names every
   component: a new one gets a row with its control, or a place in the list of those
   that have none.

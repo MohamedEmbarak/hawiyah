@@ -102,6 +102,13 @@ it('[sc-markup] a card is a section named by its heading, with the actions besid
   expect(second!.querySelector('.hw-summary-card-actions')!.matches(':empty')).toBe(true);
 });
 
+it('[sc-id] an id on the host stays there and gives the heading its own, as in the other adapters', () => {
+  for (const id of ['id="applicant"', '[id]="id"', '[attr.id]="id"']) {
+    const { root } = page(`<hw-summary-card ${id} title="Applicant" />`, { id: 'applicant' }), section = root.querySelector('section')!;
+    expect([section.id, root.querySelector('h3')!.id, section.getAttribute('aria-labelledby')], id).toEqual(['', 'applicant-title', 'applicant-title']);
+  }
+});
+
 it('[sc-missing-text] a card without a title renders no heading and no reference and warns once', () => {
   const warnings = missingTextWarnings();
   const { root, update } = page(`<hw-summary-card><p>Body</p></hw-summary-card><hw-summary-card />`); update();
