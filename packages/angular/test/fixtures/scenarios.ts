@@ -5,6 +5,7 @@ import { layoutCases } from '../../../core/test/fixtures/layout-cases.ts';
 import { Component, inject, PendingTasks, type Type } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import * as hawiyah from '@hawiyah/angular';
+import { labelledControls } from '../../../core/test/fixtures/labelled-controls.ts';
 
 /** Every exported class that Angular can place in a template, keyed by export name. */
 export const declarations = Object.entries(hawiyah).flatMap(([name, value]) => {
@@ -89,8 +90,15 @@ export const controlScenarios: Scenario[] = Object.entries(controls).flatMap(([n
   ];
 });
 
+/** Every labelled control with all the parts of its frame, and with a hint of its own inside a field. */
+const framed = labelledControls.filter(control => control.tag);
+const frameScenario: Scenario = {
+  name: 'every labelled control in its frame and in a field', covers: ['HwFieldComponent', ...Object.entries(controls).filter(([, { tag }]) => framed.some(control => control.tag === tag)).map(([name]) => name)], state: () => ({ given: framed.map(control => control.props) }),
+  template: framed.map(({ tag, props }, index) => { const texts = Object.keys(props ?? {}).map(name => `[${name}]="given[${index}]['${name}']"`).join(' '); return `<${tag} ${texts} label="Label" hint="Hint" error="Error" required /><hw-field label="Field" hint="Field hint"><${tag} ${texts} hint="Own hint" /></hw-field>`; }).join(''),
+};
 export const scenarios: Scenario[] = [
   ...controlScenarios,
+  frameScenario,
   { name: 'toggle group in multiple mode', covers: ['HwToggleGroupComponent'], state: () => ({ cities, value: ['riyadh'] }), template: `<hw-toggle-group label="Days" name="days" [options]="cities" multiple variant="outline" [(value)]="value" /><hw-toggle-group label="Read only" [options]="cities" readOnly value="riyadh" />` },
   // Forwarded attributes: on the server the inner control or fieldset carries them and the host does not.
   { name: 'forwarded aria attributes', covers: ['HwTextFieldComponent', 'HwSelectComponent', 'HwCheckboxComponent', 'HwRadioGroupComponent', 'HwToggleGroupComponent', 'HwFileUploadComponent'], state: () => ({ cities, name: 'Bound name' }), template: `<h2 id="heading">Heading</h2><p id="note">Note</p><hw-text-field aria-label="Static name" aria-describedby="note" aria-invalid="true" /><hw-text-field [aria-label]="name" /><hw-textarea aria-labelledby="heading" /><hw-select aria-label="City" [options]="cities" /><hw-checkbox aria-label="Agree" /><hw-switch aria-label="Notify" /><hw-radio-group aria-labelledby="heading" [options]="cities" /><hw-number-field aria-label="Amount" /><hw-slider aria-label="Volume" /><hw-range-slider aria-label="Range" lowerLabel="Minimum" upperLabel="Maximum" /><hw-rating aria-label="Rating" [getRatingLabel]="text.rating" /><hw-toggle-group aria-label="View" aria-describedby="note" [options]="cities" /><hw-file-upload aria-label="Documents" aria-describedby="note" />` },

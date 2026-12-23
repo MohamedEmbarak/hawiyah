@@ -283,7 +283,7 @@ export function declaredMembers(readers, id) {
       }
       for (const expression of slots.dynamic) {
         const pattern = patterns.find((item) => item.expression === expression);
-        if (!pattern) gaps.push(`${exportName} of @hawiyah/vue reads a slot named by the expression ${expression}, and targets.mjs VUE_SLOT_PATTERNS.${id} has no entry for it`);
+        if (!pattern) gaps.push(`${exportName} of @hawiyah/vue reads a slot named by the expression ${expression}, and vue-slot-patterns.json has for ${id} no entry for it`);
         else {
           usedPatterns.add(pattern);
           if (!listed.has(prefix + pattern.name)) own.push(slot(pattern.name, 'run time (pattern)'));
@@ -293,7 +293,7 @@ export function declaredMembers(readers, id) {
       members.push(...own);
     });
     if (!problems.length) {
-      for (const pattern of patterns) if (!usedPatterns.has(pattern)) problems.push(`targets.mjs VUE_SLOT_PATTERNS.${id} names the expression ${pattern.expression}, which ${targets.vue.join(', ')} of @hawiyah/vue does not read`);
+      for (const pattern of patterns) if (!usedPatterns.has(pattern)) problems.push(`vue-slot-patterns.json names for ${id} the expression ${pattern.expression}, which ${targets.vue.join(', ')} of @hawiyah/vue does not read`);
     }
     out.vue = { members, problems, gaps, findings: [], source: 'declarations', exports: [...targets.vue] };
   }
