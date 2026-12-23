@@ -10,99 +10,396 @@
   }
 }
 .hw-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-gap, var(--hw-space-3)); }
-/* CSS-only responsive layout. Every boundary resets local options, so a nested
-   layout does not inherit its parent's breakpoint columns or padding. */
-:where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section) {
+/* CSS-only responsive layout. Every boundary resets local options, so a nested layout does not inherit its parent's steps.
+   A value counts from its step on; row-gap, column-gap, padding-block and padding-inline win over gap and padding.
+   An element inside [data-hw-query-container] counts the width of that container, every other element that of the window.
+   So each step stands twice below, and packages/styles/test/layout.test.ts compares the two sets. */
+[data-hw-query-container] { container: hw-layout / inline-size; }
+/* The look that the browser gives to a list and to a group of fields. The author writes role="list", which the adapters do. */
+:where(ul, ol, dl, fieldset):where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header, .hw-grid-item) { margin: 0; padding: 0; }
+:where(ul, ol):where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header, .hw-grid-item) { list-style: none; }
+:where(fieldset):where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header, .hw-grid-item) { border: 0; }
+:where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header) {
   --hw-layout-gap: var(--hw-gap, var(--hw-space-4));
   --hw-layout-gap-sm: initial;
   --hw-layout-gap-md: initial;
   --hw-layout-gap-lg: initial;
   --hw-layout-gap-xl: initial;
+  --hw-layout-row-gap: initial;
+  --hw-layout-row-gap-sm: initial;
+  --hw-layout-row-gap-md: initial;
+  --hw-layout-row-gap-lg: initial;
+  --hw-layout-row-gap-xl: initial;
+  --hw-layout-column-gap: initial;
+  --hw-layout-column-gap-sm: initial;
+  --hw-layout-column-gap-md: initial;
+  --hw-layout-column-gap-lg: initial;
+  --hw-layout-column-gap-xl: initial;
   --hw-layout-padding: 0px;
   --hw-layout-padding-sm: initial;
   --hw-layout-padding-md: initial;
   --hw-layout-padding-lg: initial;
   --hw-layout-padding-xl: initial;
+  --hw-layout-padding-block: initial;
+  --hw-layout-padding-block-sm: initial;
+  --hw-layout-padding-block-md: initial;
+  --hw-layout-padding-block-lg: initial;
+  --hw-layout-padding-block-xl: initial;
+  --hw-layout-padding-inline: initial;
+  --hw-layout-padding-inline-sm: initial;
+  --hw-layout-padding-inline-md: initial;
+  --hw-layout-padding-inline-lg: initial;
+  --hw-layout-padding-inline-xl: initial;
   --hw-layout-columns: 1;
   --hw-layout-columns-sm: initial;
   --hw-layout-columns-md: initial;
   --hw-layout-columns-lg: initial;
   --hw-layout-columns-xl: initial;
+  --hw-layout-direction: column;
+  --hw-layout-direction-sm: initial;
+  --hw-layout-direction-md: initial;
+  --hw-layout-direction-lg: initial;
+  --hw-layout-direction-xl: initial;
   --hw-layout-align: stretch;
+  --hw-layout-align-sm: initial;
+  --hw-layout-align-md: initial;
+  --hw-layout-align-lg: initial;
+  --hw-layout-align-xl: initial;
   --hw-layout-justify: start;
+  --hw-layout-justify-sm: initial;
+  --hw-layout-justify-md: initial;
+  --hw-layout-justify-lg: initial;
+  --hw-layout-justify-xl: initial;
   --hw-layout-wrap: wrap;
+  --hw-layout-wrap-sm: initial;
+  --hw-layout-wrap-md: initial;
+  --hw-layout-wrap-lg: initial;
+  --hw-layout-wrap-xl: initial;
   --hw-layout-min-item: 0px;
   --hw-layout-sidebar-width: 18rem;
   --hw-layout-max-width: var(--hw-content-max);
   --hw-layout-ratio: 1.777777778;
   --hw-layout-current-gap: var(--hw-layout-gap);
+  --hw-layout-current-row-gap: var(--hw-layout-row-gap);
+  --hw-layout-current-column-gap: var(--hw-layout-column-gap);
   --hw-layout-current-padding: var(--hw-layout-padding);
+  --hw-layout-current-padding-block: var(--hw-layout-padding-block);
+  --hw-layout-current-padding-inline: var(--hw-layout-padding-inline);
   --hw-layout-current-columns: var(--hw-layout-columns);
+  --hw-layout-current-direction: var(--hw-layout-direction);
+  --hw-layout-current-align: var(--hw-layout-align);
+  --hw-layout-current-justify: var(--hw-layout-justify);
+  --hw-layout-current-wrap: var(--hw-layout-wrap);
+  /* A pair as soon as one of the axes has a value of its own, else gap and padding as they were given. */
+  --_hw-layout-gap: var(--_hw-layout-gap-row, var(--_hw-layout-gap-column, var(--hw-layout-current-gap)));
+  --_hw-layout-gap-row: var(--hw-layout-current-row-gap) var(--hw-layout-current-column-gap, var(--hw-layout-current-gap));
+  --_hw-layout-gap-column: var(--hw-layout-current-gap) var(--hw-layout-current-column-gap);
+  --_hw-layout-padding: var(--_hw-layout-padding-block, var(--_hw-layout-padding-inline, var(--hw-layout-current-padding)));
+  --_hw-layout-padding-block: var(--hw-layout-current-padding-block) var(--hw-layout-current-padding-inline, var(--hw-layout-current-padding));
+  --_hw-layout-padding-inline: var(--hw-layout-current-padding) var(--hw-layout-current-padding-inline);
   box-sizing: border-box;
   min-inline-size: 0;
-  gap: var(--hw-layout-current-gap);
-  padding: var(--hw-layout-current-padding);
+  gap: var(--_hw-layout-gap);
+  padding: var(--_hw-layout-padding);
   font-family: var(--hw-font-sans);
 }
-:where(.hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar) > * { min-inline-size: 0; }
+:where(.hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-app-shell) > * { min-inline-size: 0; }
+/* The gap is the space between the children: the margins that a browser gives to a text do not add to it. */
+:where(.hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-center) > :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, hr, figure, blockquote) { margin-block: 0; }
+:where(.hw-section) > :where(:first-child) { margin-block-start: 0; }
+:where(.hw-section) > :where(:last-child) { margin-block-end: 0; }
 .hw-container { inline-size: min(var(--hw-layout-max-width), calc(100% - 2 * var(--_hw-page-gutter))); margin-inline: auto; }
+/* 832px, the main column of the service template. */
+.hw-container[data-size='narrow'] { --hw-layout-max-width: 52rem; }
+.hw-container[data-size='fluid'] { --hw-layout-max-width: 100%; --_hw-page-gutter: 0px; }
 .hw-container[data-variant='fluid'] { inline-size: 100%; }
-.hw-stack { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: var(--hw-layout-align); justify-content: var(--hw-layout-justify); gap: var(--hw-layout-current-gap); }
-.hw-inline { --hw-layout-align: center; display: flex; flex-direction: row; flex-wrap: var(--hw-layout-wrap); align-items: var(--hw-layout-align); justify-content: var(--hw-layout-justify); }
+.hw-stack { --hw-layout-wrap: nowrap; display: flex; flex-direction: var(--hw-layout-current-direction); flex-wrap: var(--hw-layout-current-wrap); align-items: var(--hw-layout-current-align); justify-content: var(--hw-layout-current-justify); gap: var(--_hw-layout-gap); }
+.hw-inline { --hw-layout-align: center; display: flex; flex-direction: row; flex-wrap: var(--hw-layout-current-wrap); align-items: var(--hw-layout-current-align); justify-content: var(--hw-layout-current-justify); }
+/* Lines between the children: each child but the first draws one in the middle of the gap before it. CSS cannot compute with
+   the word of a direction, so --hw-layout-row says it as a number: 1 for a row, 0 for a column. */
+:where(.hw-stack, .hw-inline)[data-dividers='true'] {
+  --hw-layout-row: 0;
+  --hw-layout-row-sm: initial;
+  --hw-layout-row-md: initial;
+  --hw-layout-row-lg: initial;
+  --hw-layout-row-xl: initial;
+  --hw-layout-current-row: var(--hw-layout-row);
+  --_hw-line-row: var(--hw-layout-current-row);
+  --_hw-line-block: var(--hw-layout-current-row-gap, var(--hw-layout-current-gap));
+  --_hw-line-inline: var(--hw-layout-current-column-gap, var(--hw-layout-current-gap));
+  flex-wrap: nowrap;
+}
+.hw-inline[data-dividers='true'] { --hw-layout-current-row: 1; }
+/* A child that has lines itself draws its own line with the values of its parent and hands its own down under other names. */
+:where(.hw-stack, .hw-inline)[data-dividers='true'] > :where(.hw-stack, .hw-inline)[data-dividers='true'] {
+  --_hw-line-row: inherit;
+  --_hw-line-block: inherit;
+  --_hw-line-inline: inherit;
+  --_hw-line-own-row: var(--hw-layout-current-row);
+  --_hw-line-own-block: var(--hw-layout-current-row-gap, var(--hw-layout-current-gap));
+  --_hw-line-own-inline: var(--hw-layout-current-column-gap, var(--hw-layout-current-gap));
+}
+:where(:where(.hw-stack, .hw-inline)[data-dividers='true'] > *) { --_hw-line: none; position: relative; }
+:where(.hw-stack, .hw-inline)[data-dividers='true'] > * ~ *::before {
+  content: var(--_hw-line);
+  position: absolute;
+  inset-block-start: calc((1 - var(--_hw-line-row)) * var(--_hw-line-block) / -2);
+  inset-inline-start: calc(var(--_hw-line-row) * var(--_hw-line-inline) / -2);
+  box-sizing: border-box;
+  inline-size: calc((1 - var(--_hw-line-row)) * 100%);
+  block-size: calc(var(--_hw-line-row) * 100%);
+  border: 0 solid var(--hw-on-color, var(--hw-color-border));
+  border-block-start-width: calc((1 - var(--_hw-line-row)) * 1px);
+  border-inline-start-width: calc(var(--_hw-line-row) * 1px);
+  pointer-events: none;
+}
+:where(.hw-stack, .hw-inline)[data-dividers='true'] > :where(.hw-stack, .hw-inline)[data-dividers='true'] > *::before { --_hw-line-row: var(--_hw-line-own-row); --_hw-line-block: var(--_hw-line-own-block); --_hw-line-inline: var(--_hw-line-own-inline); }
+/* Only a child that stands after a visible one has a line. A child that is hidden by width counts at the steps below. */
+:where(.hw-stack, .hw-inline)[data-dividers='true'] > :where(:not([hidden], [data-hw-hide-below], [data-hw-hide-from])) ~ * { --_hw-line: ''; }
+/* These hosts of Angular have no box, and a line needs one. */
+:where(.hw-stack, .hw-inline)[data-dividers='true'] > :is(hw-toggle-group, hw-content-navigation):not([hidden]) { display: block; }
 .hw-grid, .hw-columns {
+  /* Handed down to the items: a layout inside the grid resets the columns, this name it leaves alone. */
+  --hw-layout-grid-columns: var(--hw-layout-current-columns);
   display: grid;
   grid-template-columns: repeat(var(--hw-layout-current-columns), minmax(min(100%, var(--hw-layout-min-item)), 1fr));
-  align-items: var(--hw-layout-align);
-  justify-content: var(--hw-layout-justify);
+  align-items: var(--hw-layout-current-align);
+  justify-content: var(--hw-layout-current-justify);
 }
-.hw-sidebar { display: grid; grid-template-columns: minmax(0, 1fr); align-items: var(--hw-layout-align); }
-.hw-center { --hw-layout-align: center; --hw-layout-justify: center; display: flex; flex-direction: column; align-items: var(--hw-layout-align); justify-content: var(--hw-layout-justify); text-align: center; }
+:where(.hw-grid-item) {
+  --hw-item-column: auto;
+  --hw-item-column-sm: initial;
+  --hw-item-column-md: initial;
+  --hw-item-column-lg: initial;
+  --hw-item-column-xl: initial;
+  --hw-item-current-column: var(--hw-item-column);
+}
+.hw-grid-item { grid-column: var(--hw-item-current-column); min-inline-size: 0; }
+:where(hw-grid-item):where(:not([hidden])) { display: block; }
+/* The main column is twice as wide as the one beside it. The order of the document stays, one below the other as well. */
+.hw-columns[data-template*='aside'] { --hw-layout-gap: var(--hw-gap, var(--hw-space-8)); --hw-layout-grid-columns: 1; --_hw-layout-side-size: none; --_hw-layout-side-overflow: visible; grid-template-columns: minmax(0, 1fr); }
+.hw-columns[data-template='main-aside'] { --_hw-layout-tracks: minmax(0, 2fr) minmax(0, 1fr); }
+.hw-columns[data-template='aside-main'] { --_hw-layout-tracks: minmax(0, 1fr) minmax(0, 2fr); }
+/* The narrow column stays in view beside the main one, never taller than the window. Below each other it has no room to stick. */
+.hw-columns[data-sticky='true'][data-template='main-aside'] > :nth-child(2), .hw-columns[data-sticky='true'][data-template='aside-main'] > :first-child { position: sticky; inset-block-start: var(--hw-sticky-offset, 0px); align-self: start; max-block-size: var(--_hw-layout-side-size); overflow: var(--_hw-layout-side-overflow); }
+.hw-sidebar { --_hw-layout-tracks: min(40%, var(--hw-layout-sidebar-width)) minmax(0, 1fr); --_hw-layout-areas: none; display: grid; grid-template-columns: minmax(0, 1fr); align-items: var(--hw-layout-current-align); }
+.hw-sidebar[data-side='end'] { --_hw-layout-tracks: minmax(0, 1fr) min(40%, var(--hw-layout-sidebar-width)); --_hw-layout-areas: 'main side'; grid-template-areas: 'side' 'main'; }
+.hw-sidebar[data-side='end'] > :first-child { grid-area: side; }
+.hw-sidebar[data-side='end'] > :nth-child(2) { grid-area: main; }
+.hw-center { --hw-layout-align: center; --hw-layout-justify: center; display: flex; flex-direction: column; align-items: var(--hw-layout-current-align); justify-content: var(--hw-layout-current-justify); text-align: center; }
 .hw-spacer { --hw-layout-gap: 0px; flex: 1 1 0%; min-inline-size: var(--hw-layout-current-gap); min-block-size: var(--hw-layout-current-gap); pointer-events: none; }
 .hw-aspect-ratio { position: relative; inline-size: 100%; aspect-ratio: var(--hw-layout-ratio); overflow: hidden; }
 .hw-aspect-ratio > :is(img, video, iframe, canvas) { display: block; inline-size: 100%; block-size: 100%; border: 0; object-fit: cover; }
 .hw-aspect-ratio[data-fit='contain'] > :is(img, video) { object-fit: contain; }
 .hw-section { --hw-layout-padding: var(--hw-space-6); }
-.hw-section[data-tone='muted'] { background: var(--hw-color-surface-muted); color: var(--hw-color-text); }
-.hw-section[data-tone='brand'] { background: var(--hw-color-primary-subtle); color: var(--hw-color-primary-text); }
+.hw-section[data-tone='muted'] { background: var(--hw-color-surface-subtle); color: var(--hw-color-text); }
+.hw-section[data-tone='brand'] { background: var(--hw-color-primary-subtle); color: var(--hw-color-text); }
+/* Its own headings, also inside a layout. A heading of a component in it keeps the colour of that component. */
+:where(.hw-section[data-tone='brand']) :where(h1, h2, h3, h4, h5, h6):where(:not(.hw-section[data-tone='brand'] [class*='hw-']:not(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header, .hw-grid-item) *)) { color: var(--hw-color-link); }
+/* The steps of the window. */
 @media (min-width: 40rem) {
-  :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section) {
+  :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header):where(:not([data-hw-query-container] *)) {
     --hw-layout-current-gap: var(--hw-layout-gap-sm, var(--hw-layout-gap));
+    --hw-layout-current-row-gap: var(--hw-layout-row-gap-sm, var(--hw-layout-row-gap));
+    --hw-layout-current-column-gap: var(--hw-layout-column-gap-sm, var(--hw-layout-column-gap));
     --hw-layout-current-padding: var(--hw-layout-padding-sm, var(--hw-layout-padding));
+    --hw-layout-current-padding-block: var(--hw-layout-padding-block-sm, var(--hw-layout-padding-block));
+    --hw-layout-current-padding-inline: var(--hw-layout-padding-inline-sm, var(--hw-layout-padding-inline));
     --hw-layout-current-columns: var(--hw-layout-columns-sm, var(--hw-layout-columns));
+    --hw-layout-current-direction: var(--hw-layout-direction-sm, var(--hw-layout-direction));
+    --hw-layout-current-align: var(--hw-layout-align-sm, var(--hw-layout-align));
+    --hw-layout-current-justify: var(--hw-layout-justify-sm, var(--hw-layout-justify));
+    --hw-layout-current-wrap: var(--hw-layout-wrap-sm, var(--hw-layout-wrap));
   }
-  .hw-sidebar[data-collapse-at='sm'] { grid-template-columns: min(40%, var(--hw-layout-sidebar-width)) minmax(0, 1fr); }
-  .hw-sidebar[data-collapse-at='sm'][data-side='end'] { grid-template-columns: minmax(0, 1fr) min(40%, var(--hw-layout-sidebar-width)); }
-  .hw-sidebar[data-collapse-at='sm'][data-side='end'] > :first-child { grid-column: 2; grid-row: 1; }
-  .hw-sidebar[data-collapse-at='sm'][data-side='end'] > :nth-child(2) { grid-column: 1; grid-row: 1; }
+  :where(.hw-stack, .hw-inline)[data-dividers='true']:where(:not([data-hw-query-container] *)) { --hw-layout-current-row: var(--hw-layout-row-sm, var(--hw-layout-row)); }
+  :where(.hw-grid-item):where(:not([data-hw-query-container] *)) { --hw-item-current-column: var(--hw-item-column-sm, var(--hw-item-column)); }
+  .hw-sidebar[data-collapse-at='sm']:where(:not([data-hw-query-container] *)) { grid-template-columns: var(--_hw-layout-tracks); grid-template-areas: var(--_hw-layout-areas); }
+  .hw-columns[data-template*='aside'][data-collapse-at='sm']:where(:not([data-hw-query-container] *)) { --hw-layout-grid-columns: 2; --_hw-layout-side-size: calc(100dvh - var(--hw-sticky-offset, 0px)); --_hw-layout-side-overflow: auto; grid-template-columns: var(--_hw-layout-tracks); }
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-below='sm']:not([hidden], [data-hw-hide-from]):where(:not([data-hw-query-container] *)) ~ * { --_hw-line: ''; }
+  [data-hw-hide-from='sm']:where(:not([data-hw-query-container] *)) { display: none !important; }
+}
+@media not all and (min-width: 40rem) {
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-from='sm']:not([hidden], [data-hw-hide-below]):where(:not([data-hw-query-container] *)) ~ * { --_hw-line: ''; }
+  [data-hw-hide-below='sm']:where(:not([data-hw-query-container] *)) { display: none !important; }
 }
 @media (min-width: 48rem) {
-  :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section) {
+  :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header):where(:not([data-hw-query-container] *)) {
     --hw-layout-current-gap: var(--hw-layout-gap-md, var(--hw-layout-gap-sm, var(--hw-layout-gap)));
+    --hw-layout-current-row-gap: var(--hw-layout-row-gap-md, var(--hw-layout-row-gap-sm, var(--hw-layout-row-gap)));
+    --hw-layout-current-column-gap: var(--hw-layout-column-gap-md, var(--hw-layout-column-gap-sm, var(--hw-layout-column-gap)));
     --hw-layout-current-padding: var(--hw-layout-padding-md, var(--hw-layout-padding-sm, var(--hw-layout-padding)));
+    --hw-layout-current-padding-block: var(--hw-layout-padding-block-md, var(--hw-layout-padding-block-sm, var(--hw-layout-padding-block)));
+    --hw-layout-current-padding-inline: var(--hw-layout-padding-inline-md, var(--hw-layout-padding-inline-sm, var(--hw-layout-padding-inline)));
     --hw-layout-current-columns: var(--hw-layout-columns-md, var(--hw-layout-columns-sm, var(--hw-layout-columns)));
+    --hw-layout-current-direction: var(--hw-layout-direction-md, var(--hw-layout-direction-sm, var(--hw-layout-direction)));
+    --hw-layout-current-align: var(--hw-layout-align-md, var(--hw-layout-align-sm, var(--hw-layout-align)));
+    --hw-layout-current-justify: var(--hw-layout-justify-md, var(--hw-layout-justify-sm, var(--hw-layout-justify)));
+    --hw-layout-current-wrap: var(--hw-layout-wrap-md, var(--hw-layout-wrap-sm, var(--hw-layout-wrap)));
   }
-  .hw-sidebar:not([data-collapse-at]), .hw-sidebar[data-collapse-at='md'] { grid-template-columns: min(40%, var(--hw-layout-sidebar-width)) minmax(0, 1fr); }
-  .hw-sidebar:not([data-collapse-at])[data-side='end'], .hw-sidebar[data-collapse-at='md'][data-side='end'] { grid-template-columns: minmax(0, 1fr) min(40%, var(--hw-layout-sidebar-width)); }
-  .hw-sidebar:not([data-collapse-at])[data-side='end'] > :first-child, .hw-sidebar[data-collapse-at='md'][data-side='end'] > :first-child { grid-column: 2; grid-row: 1; }
-  .hw-sidebar:not([data-collapse-at])[data-side='end'] > :nth-child(2), .hw-sidebar[data-collapse-at='md'][data-side='end'] > :nth-child(2) { grid-column: 1; grid-row: 1; }
+  :where(.hw-stack, .hw-inline)[data-dividers='true']:where(:not([data-hw-query-container] *)) { --hw-layout-current-row: var(--hw-layout-row-md, var(--hw-layout-row-sm, var(--hw-layout-row))); }
+  :where(.hw-grid-item):where(:not([data-hw-query-container] *)) { --hw-item-current-column: var(--hw-item-column-md, var(--hw-item-column-sm, var(--hw-item-column))); }
+  .hw-sidebar:is(:not([data-collapse-at]), [data-collapse-at='md']):where(:not([data-hw-query-container] *)) { grid-template-columns: var(--_hw-layout-tracks); grid-template-areas: var(--_hw-layout-areas); }
+  .hw-columns[data-template*='aside'][data-collapse-at='md']:where(:not([data-hw-query-container] *)) { --hw-layout-grid-columns: 2; --_hw-layout-side-size: calc(100dvh - var(--hw-sticky-offset, 0px)); --_hw-layout-side-overflow: auto; grid-template-columns: var(--_hw-layout-tracks); }
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-below='md']:not([hidden], [data-hw-hide-from]):where(:not([data-hw-query-container] *)) ~ * { --_hw-line: ''; }
+  [data-hw-hide-from='md']:where(:not([data-hw-query-container] *)) { display: none !important; }
+}
+@media not all and (min-width: 48rem) {
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-from='md']:not([hidden], [data-hw-hide-below]):where(:not([data-hw-query-container] *)) ~ * { --_hw-line: ''; }
+  [data-hw-hide-below='md']:where(:not([data-hw-query-container] *)) { display: none !important; }
 }
 @media (min-width: 64rem) {
-  :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section) {
+  :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header):where(:not([data-hw-query-container] *)) {
     --hw-layout-current-gap: var(--hw-layout-gap-lg, var(--hw-layout-gap-md, var(--hw-layout-gap-sm, var(--hw-layout-gap))));
+    --hw-layout-current-row-gap: var(--hw-layout-row-gap-lg, var(--hw-layout-row-gap-md, var(--hw-layout-row-gap-sm, var(--hw-layout-row-gap))));
+    --hw-layout-current-column-gap: var(--hw-layout-column-gap-lg, var(--hw-layout-column-gap-md, var(--hw-layout-column-gap-sm, var(--hw-layout-column-gap))));
     --hw-layout-current-padding: var(--hw-layout-padding-lg, var(--hw-layout-padding-md, var(--hw-layout-padding-sm, var(--hw-layout-padding))));
+    --hw-layout-current-padding-block: var(--hw-layout-padding-block-lg, var(--hw-layout-padding-block-md, var(--hw-layout-padding-block-sm, var(--hw-layout-padding-block))));
+    --hw-layout-current-padding-inline: var(--hw-layout-padding-inline-lg, var(--hw-layout-padding-inline-md, var(--hw-layout-padding-inline-sm, var(--hw-layout-padding-inline))));
     --hw-layout-current-columns: var(--hw-layout-columns-lg, var(--hw-layout-columns-md, var(--hw-layout-columns-sm, var(--hw-layout-columns))));
+    --hw-layout-current-direction: var(--hw-layout-direction-lg, var(--hw-layout-direction-md, var(--hw-layout-direction-sm, var(--hw-layout-direction))));
+    --hw-layout-current-align: var(--hw-layout-align-lg, var(--hw-layout-align-md, var(--hw-layout-align-sm, var(--hw-layout-align))));
+    --hw-layout-current-justify: var(--hw-layout-justify-lg, var(--hw-layout-justify-md, var(--hw-layout-justify-sm, var(--hw-layout-justify))));
+    --hw-layout-current-wrap: var(--hw-layout-wrap-lg, var(--hw-layout-wrap-md, var(--hw-layout-wrap-sm, var(--hw-layout-wrap))));
   }
-  .hw-sidebar[data-collapse-at='lg'] { grid-template-columns: min(40%, var(--hw-layout-sidebar-width)) minmax(0, 1fr); }
-  .hw-sidebar[data-collapse-at='lg'][data-side='end'] { grid-template-columns: minmax(0, 1fr) min(40%, var(--hw-layout-sidebar-width)); }
-  .hw-sidebar[data-collapse-at='lg'][data-side='end'] > :first-child { grid-column: 2; grid-row: 1; }
-  .hw-sidebar[data-collapse-at='lg'][data-side='end'] > :nth-child(2) { grid-column: 1; grid-row: 1; }
+  :where(.hw-stack, .hw-inline)[data-dividers='true']:where(:not([data-hw-query-container] *)) { --hw-layout-current-row: var(--hw-layout-row-lg, var(--hw-layout-row-md, var(--hw-layout-row-sm, var(--hw-layout-row)))); }
+  :where(.hw-grid-item):where(:not([data-hw-query-container] *)) { --hw-item-current-column: var(--hw-item-column-lg, var(--hw-item-column-md, var(--hw-item-column-sm, var(--hw-item-column)))); }
+  .hw-sidebar[data-collapse-at='lg']:where(:not([data-hw-query-container] *)) { grid-template-columns: var(--_hw-layout-tracks); grid-template-areas: var(--_hw-layout-areas); }
+  .hw-columns[data-template*='aside']:is(:not([data-collapse-at]), [data-collapse-at='lg']):where(:not([data-hw-query-container] *)) { --hw-layout-grid-columns: 2; --_hw-layout-side-size: calc(100dvh - var(--hw-sticky-offset, 0px)); --_hw-layout-side-overflow: auto; grid-template-columns: var(--_hw-layout-tracks); }
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-below='lg']:not([hidden], [data-hw-hide-from]):where(:not([data-hw-query-container] *)) ~ * { --_hw-line: ''; }
+  [data-hw-hide-from='lg']:where(:not([data-hw-query-container] *)) { display: none !important; }
+}
+@media not all and (min-width: 64rem) {
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-from='lg']:not([hidden], [data-hw-hide-below]):where(:not([data-hw-query-container] *)) ~ * { --_hw-line: ''; }
+  [data-hw-hide-below='lg']:where(:not([data-hw-query-container] *)) { display: none !important; }
 }
 @media (min-width: 80rem) {
-  :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section) {
+  :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header):where(:not([data-hw-query-container] *)) {
     --hw-layout-current-gap: var(--hw-layout-gap-xl, var(--hw-layout-gap-lg, var(--hw-layout-gap-md, var(--hw-layout-gap-sm, var(--hw-layout-gap)))));
+    --hw-layout-current-row-gap: var(--hw-layout-row-gap-xl, var(--hw-layout-row-gap-lg, var(--hw-layout-row-gap-md, var(--hw-layout-row-gap-sm, var(--hw-layout-row-gap)))));
+    --hw-layout-current-column-gap: var(--hw-layout-column-gap-xl, var(--hw-layout-column-gap-lg, var(--hw-layout-column-gap-md, var(--hw-layout-column-gap-sm, var(--hw-layout-column-gap)))));
     --hw-layout-current-padding: var(--hw-layout-padding-xl, var(--hw-layout-padding-lg, var(--hw-layout-padding-md, var(--hw-layout-padding-sm, var(--hw-layout-padding)))));
+    --hw-layout-current-padding-block: var(--hw-layout-padding-block-xl, var(--hw-layout-padding-block-lg, var(--hw-layout-padding-block-md, var(--hw-layout-padding-block-sm, var(--hw-layout-padding-block)))));
+    --hw-layout-current-padding-inline: var(--hw-layout-padding-inline-xl, var(--hw-layout-padding-inline-lg, var(--hw-layout-padding-inline-md, var(--hw-layout-padding-inline-sm, var(--hw-layout-padding-inline)))));
     --hw-layout-current-columns: var(--hw-layout-columns-xl, var(--hw-layout-columns-lg, var(--hw-layout-columns-md, var(--hw-layout-columns-sm, var(--hw-layout-columns)))));
+    --hw-layout-current-direction: var(--hw-layout-direction-xl, var(--hw-layout-direction-lg, var(--hw-layout-direction-md, var(--hw-layout-direction-sm, var(--hw-layout-direction)))));
+    --hw-layout-current-align: var(--hw-layout-align-xl, var(--hw-layout-align-lg, var(--hw-layout-align-md, var(--hw-layout-align-sm, var(--hw-layout-align)))));
+    --hw-layout-current-justify: var(--hw-layout-justify-xl, var(--hw-layout-justify-lg, var(--hw-layout-justify-md, var(--hw-layout-justify-sm, var(--hw-layout-justify)))));
+    --hw-layout-current-wrap: var(--hw-layout-wrap-xl, var(--hw-layout-wrap-lg, var(--hw-layout-wrap-md, var(--hw-layout-wrap-sm, var(--hw-layout-wrap)))));
   }
+  :where(.hw-stack, .hw-inline)[data-dividers='true']:where(:not([data-hw-query-container] *)) { --hw-layout-current-row: var(--hw-layout-row-xl, var(--hw-layout-row-lg, var(--hw-layout-row-md, var(--hw-layout-row-sm, var(--hw-layout-row))))); }
+  :where(.hw-grid-item):where(:not([data-hw-query-container] *)) { --hw-item-current-column: var(--hw-item-column-xl, var(--hw-item-column-lg, var(--hw-item-column-md, var(--hw-item-column-sm, var(--hw-item-column))))); }
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-below='xl']:not([hidden], [data-hw-hide-from]):where(:not([data-hw-query-container] *)) ~ * { --_hw-line: ''; }
+  [data-hw-hide-from='xl']:where(:not([data-hw-query-container] *)) { display: none !important; }
+}
+@media not all and (min-width: 80rem) {
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-from='xl']:not([hidden], [data-hw-hide-below]):where(:not([data-hw-query-container] *)) ~ * { --_hw-line: ''; }
+  [data-hw-hide-below='xl']:where(:not([data-hw-query-container] *)) { display: none !important; }
+}
+/* The same steps of the container around the element. */
+@container hw-layout (min-width: 40rem) {
+  :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header) {
+    --hw-layout-current-gap: var(--hw-layout-gap-sm, var(--hw-layout-gap));
+    --hw-layout-current-row-gap: var(--hw-layout-row-gap-sm, var(--hw-layout-row-gap));
+    --hw-layout-current-column-gap: var(--hw-layout-column-gap-sm, var(--hw-layout-column-gap));
+    --hw-layout-current-padding: var(--hw-layout-padding-sm, var(--hw-layout-padding));
+    --hw-layout-current-padding-block: var(--hw-layout-padding-block-sm, var(--hw-layout-padding-block));
+    --hw-layout-current-padding-inline: var(--hw-layout-padding-inline-sm, var(--hw-layout-padding-inline));
+    --hw-layout-current-columns: var(--hw-layout-columns-sm, var(--hw-layout-columns));
+    --hw-layout-current-direction: var(--hw-layout-direction-sm, var(--hw-layout-direction));
+    --hw-layout-current-align: var(--hw-layout-align-sm, var(--hw-layout-align));
+    --hw-layout-current-justify: var(--hw-layout-justify-sm, var(--hw-layout-justify));
+    --hw-layout-current-wrap: var(--hw-layout-wrap-sm, var(--hw-layout-wrap));
+  }
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] { --hw-layout-current-row: var(--hw-layout-row-sm, var(--hw-layout-row)); }
+  :where(.hw-grid-item) { --hw-item-current-column: var(--hw-item-column-sm, var(--hw-item-column)); }
+  .hw-sidebar[data-collapse-at='sm'] { grid-template-columns: var(--_hw-layout-tracks); grid-template-areas: var(--_hw-layout-areas); }
+  .hw-columns[data-template*='aside'][data-collapse-at='sm'] { --hw-layout-grid-columns: 2; --_hw-layout-side-size: calc(100dvh - var(--hw-sticky-offset, 0px)); --_hw-layout-side-overflow: auto; grid-template-columns: var(--_hw-layout-tracks); }
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-below='sm']:not([hidden], [data-hw-hide-from]) ~ * { --_hw-line: ''; }
+  [data-hw-hide-from='sm'] { display: none !important; }
+}
+@container hw-layout not (min-width: 40rem) {
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-from='sm']:not([hidden], [data-hw-hide-below]) ~ * { --_hw-line: ''; }
+  [data-hw-hide-below='sm'] { display: none !important; }
+}
+@container hw-layout (min-width: 48rem) {
+  :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header) {
+    --hw-layout-current-gap: var(--hw-layout-gap-md, var(--hw-layout-gap-sm, var(--hw-layout-gap)));
+    --hw-layout-current-row-gap: var(--hw-layout-row-gap-md, var(--hw-layout-row-gap-sm, var(--hw-layout-row-gap)));
+    --hw-layout-current-column-gap: var(--hw-layout-column-gap-md, var(--hw-layout-column-gap-sm, var(--hw-layout-column-gap)));
+    --hw-layout-current-padding: var(--hw-layout-padding-md, var(--hw-layout-padding-sm, var(--hw-layout-padding)));
+    --hw-layout-current-padding-block: var(--hw-layout-padding-block-md, var(--hw-layout-padding-block-sm, var(--hw-layout-padding-block)));
+    --hw-layout-current-padding-inline: var(--hw-layout-padding-inline-md, var(--hw-layout-padding-inline-sm, var(--hw-layout-padding-inline)));
+    --hw-layout-current-columns: var(--hw-layout-columns-md, var(--hw-layout-columns-sm, var(--hw-layout-columns)));
+    --hw-layout-current-direction: var(--hw-layout-direction-md, var(--hw-layout-direction-sm, var(--hw-layout-direction)));
+    --hw-layout-current-align: var(--hw-layout-align-md, var(--hw-layout-align-sm, var(--hw-layout-align)));
+    --hw-layout-current-justify: var(--hw-layout-justify-md, var(--hw-layout-justify-sm, var(--hw-layout-justify)));
+    --hw-layout-current-wrap: var(--hw-layout-wrap-md, var(--hw-layout-wrap-sm, var(--hw-layout-wrap)));
+  }
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] { --hw-layout-current-row: var(--hw-layout-row-md, var(--hw-layout-row-sm, var(--hw-layout-row))); }
+  :where(.hw-grid-item) { --hw-item-current-column: var(--hw-item-column-md, var(--hw-item-column-sm, var(--hw-item-column))); }
+  .hw-sidebar:is(:not([data-collapse-at]), [data-collapse-at='md']) { grid-template-columns: var(--_hw-layout-tracks); grid-template-areas: var(--_hw-layout-areas); }
+  .hw-columns[data-template*='aside'][data-collapse-at='md'] { --hw-layout-grid-columns: 2; --_hw-layout-side-size: calc(100dvh - var(--hw-sticky-offset, 0px)); --_hw-layout-side-overflow: auto; grid-template-columns: var(--_hw-layout-tracks); }
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-below='md']:not([hidden], [data-hw-hide-from]) ~ * { --_hw-line: ''; }
+  [data-hw-hide-from='md'] { display: none !important; }
+}
+@container hw-layout not (min-width: 48rem) {
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-from='md']:not([hidden], [data-hw-hide-below]) ~ * { --_hw-line: ''; }
+  [data-hw-hide-below='md'] { display: none !important; }
+}
+@container hw-layout (min-width: 64rem) {
+  :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header) {
+    --hw-layout-current-gap: var(--hw-layout-gap-lg, var(--hw-layout-gap-md, var(--hw-layout-gap-sm, var(--hw-layout-gap))));
+    --hw-layout-current-row-gap: var(--hw-layout-row-gap-lg, var(--hw-layout-row-gap-md, var(--hw-layout-row-gap-sm, var(--hw-layout-row-gap))));
+    --hw-layout-current-column-gap: var(--hw-layout-column-gap-lg, var(--hw-layout-column-gap-md, var(--hw-layout-column-gap-sm, var(--hw-layout-column-gap))));
+    --hw-layout-current-padding: var(--hw-layout-padding-lg, var(--hw-layout-padding-md, var(--hw-layout-padding-sm, var(--hw-layout-padding))));
+    --hw-layout-current-padding-block: var(--hw-layout-padding-block-lg, var(--hw-layout-padding-block-md, var(--hw-layout-padding-block-sm, var(--hw-layout-padding-block))));
+    --hw-layout-current-padding-inline: var(--hw-layout-padding-inline-lg, var(--hw-layout-padding-inline-md, var(--hw-layout-padding-inline-sm, var(--hw-layout-padding-inline))));
+    --hw-layout-current-columns: var(--hw-layout-columns-lg, var(--hw-layout-columns-md, var(--hw-layout-columns-sm, var(--hw-layout-columns))));
+    --hw-layout-current-direction: var(--hw-layout-direction-lg, var(--hw-layout-direction-md, var(--hw-layout-direction-sm, var(--hw-layout-direction))));
+    --hw-layout-current-align: var(--hw-layout-align-lg, var(--hw-layout-align-md, var(--hw-layout-align-sm, var(--hw-layout-align))));
+    --hw-layout-current-justify: var(--hw-layout-justify-lg, var(--hw-layout-justify-md, var(--hw-layout-justify-sm, var(--hw-layout-justify))));
+    --hw-layout-current-wrap: var(--hw-layout-wrap-lg, var(--hw-layout-wrap-md, var(--hw-layout-wrap-sm, var(--hw-layout-wrap))));
+  }
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] { --hw-layout-current-row: var(--hw-layout-row-lg, var(--hw-layout-row-md, var(--hw-layout-row-sm, var(--hw-layout-row)))); }
+  :where(.hw-grid-item) { --hw-item-current-column: var(--hw-item-column-lg, var(--hw-item-column-md, var(--hw-item-column-sm, var(--hw-item-column)))); }
+  .hw-sidebar[data-collapse-at='lg'] { grid-template-columns: var(--_hw-layout-tracks); grid-template-areas: var(--_hw-layout-areas); }
+  .hw-columns[data-template*='aside']:is(:not([data-collapse-at]), [data-collapse-at='lg']) { --hw-layout-grid-columns: 2; --_hw-layout-side-size: calc(100dvh - var(--hw-sticky-offset, 0px)); --_hw-layout-side-overflow: auto; grid-template-columns: var(--_hw-layout-tracks); }
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-below='lg']:not([hidden], [data-hw-hide-from]) ~ * { --_hw-line: ''; }
+  [data-hw-hide-from='lg'] { display: none !important; }
+}
+@container hw-layout not (min-width: 64rem) {
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-from='lg']:not([hidden], [data-hw-hide-below]) ~ * { --_hw-line: ''; }
+  [data-hw-hide-below='lg'] { display: none !important; }
+}
+@container hw-layout (min-width: 80rem) {
+  :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section, .hw-app-shell, .hw-page-header) {
+    --hw-layout-current-gap: var(--hw-layout-gap-xl, var(--hw-layout-gap-lg, var(--hw-layout-gap-md, var(--hw-layout-gap-sm, var(--hw-layout-gap)))));
+    --hw-layout-current-row-gap: var(--hw-layout-row-gap-xl, var(--hw-layout-row-gap-lg, var(--hw-layout-row-gap-md, var(--hw-layout-row-gap-sm, var(--hw-layout-row-gap)))));
+    --hw-layout-current-column-gap: var(--hw-layout-column-gap-xl, var(--hw-layout-column-gap-lg, var(--hw-layout-column-gap-md, var(--hw-layout-column-gap-sm, var(--hw-layout-column-gap)))));
+    --hw-layout-current-padding: var(--hw-layout-padding-xl, var(--hw-layout-padding-lg, var(--hw-layout-padding-md, var(--hw-layout-padding-sm, var(--hw-layout-padding)))));
+    --hw-layout-current-padding-block: var(--hw-layout-padding-block-xl, var(--hw-layout-padding-block-lg, var(--hw-layout-padding-block-md, var(--hw-layout-padding-block-sm, var(--hw-layout-padding-block)))));
+    --hw-layout-current-padding-inline: var(--hw-layout-padding-inline-xl, var(--hw-layout-padding-inline-lg, var(--hw-layout-padding-inline-md, var(--hw-layout-padding-inline-sm, var(--hw-layout-padding-inline)))));
+    --hw-layout-current-columns: var(--hw-layout-columns-xl, var(--hw-layout-columns-lg, var(--hw-layout-columns-md, var(--hw-layout-columns-sm, var(--hw-layout-columns)))));
+    --hw-layout-current-direction: var(--hw-layout-direction-xl, var(--hw-layout-direction-lg, var(--hw-layout-direction-md, var(--hw-layout-direction-sm, var(--hw-layout-direction)))));
+    --hw-layout-current-align: var(--hw-layout-align-xl, var(--hw-layout-align-lg, var(--hw-layout-align-md, var(--hw-layout-align-sm, var(--hw-layout-align)))));
+    --hw-layout-current-justify: var(--hw-layout-justify-xl, var(--hw-layout-justify-lg, var(--hw-layout-justify-md, var(--hw-layout-justify-sm, var(--hw-layout-justify)))));
+    --hw-layout-current-wrap: var(--hw-layout-wrap-xl, var(--hw-layout-wrap-lg, var(--hw-layout-wrap-md, var(--hw-layout-wrap-sm, var(--hw-layout-wrap)))));
+  }
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] { --hw-layout-current-row: var(--hw-layout-row-xl, var(--hw-layout-row-lg, var(--hw-layout-row-md, var(--hw-layout-row-sm, var(--hw-layout-row))))); }
+  :where(.hw-grid-item) { --hw-item-current-column: var(--hw-item-column-xl, var(--hw-item-column-lg, var(--hw-item-column-md, var(--hw-item-column-sm, var(--hw-item-column))))); }
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-below='xl']:not([hidden], [data-hw-hide-from]) ~ * { --_hw-line: ''; }
+  [data-hw-hide-from='xl'] { display: none !important; }
+}
+@container hw-layout not (min-width: 80rem) {
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > [data-hw-hide-from='xl']:not([hidden], [data-hw-hide-below]) ~ * { --_hw-line: ''; }
+  [data-hw-hide-below='xl'] { display: none !important; }
+}
+/* In a low window, or on paper, nothing stays in view. */
+@media print, (max-height: 29.999rem) {
+  .hw-columns[data-sticky='true'][data-template='main-aside'] > :nth-child(2), .hw-columns[data-sticky='true'][data-template='aside-main'] > :first-child { position: static; max-block-size: none; overflow: visible; }
+}
+@media (forced-colors: active) {
+  :where(.hw-stack, .hw-inline)[data-dividers='true'] > * ~ *::before { border-color: CanvasText; }
 }
 :where(.hw-form-layout, .hw-form-sidebar, .hw-form-main, .hw-form-grid) { box-sizing: border-box; min-inline-size: 0; font-family: var(--hw-font-sans); }
 .hw-form-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: 2rem; }

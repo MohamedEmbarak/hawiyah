@@ -63,6 +63,8 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     identifierFormats
     isCalendarDateSupported
     isDateInRange
+    layoutBreakpoints
+    layoutItemStyles
     layoutStyles
     matchesFileAccept
     moveCalendarDate
@@ -184,6 +186,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     FilterGroup
     FilterPanel
     Grid
+    GridItem
     HawiyahProvider
     Icon
     IconButton
@@ -290,6 +293,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     FilterGroup
     FilterPanel
     Grid
+    GridItem
     HawiyahProvider
     Icon
     IconButton
@@ -399,6 +403,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwFilterGroupComponent
     HwFilterPanelComponent
     HwGridComponent
+    HwGridItemDirective
     HwIconButtonComponent
     HwIconComponent
     HwIdSource

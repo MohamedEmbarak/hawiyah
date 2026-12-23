@@ -1,7 +1,7 @@
 <!-- Checked by public-types.test.ts with vue-tsc and strict templates. No test renders it. -->
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Accordion, Calendar, CheckboxGroup, Combobox, Dialog, Drawer, FileDropzone, FileUpload, HawiyahProvider, Menu, MultiSelect, NavigationDrawer, PageHeader, Popover, Pagination, RangeSlider, ResultsView, TagInput, TextField, ToggleGroup, TreeView } from '@hawiyah/vue';
+import { Accordion, Calendar, CheckboxGroup, Combobox, DatePicker, Dialog, Drawer, FileDropzone, FileUpload, HawiyahProvider, Menu, MultiSelect, NavigationDrawer, PageHeader, Pagination, PinInput, Popover, RangeSlider, Rating, ResultsView, TagInput, TextField, ToggleGroup, TreeView } from '@hawiyah/vue';
 
 const given: readonly string[] = ['a'], options = [{ value: 'a', label: 'A' }], text = (value: unknown) => String(value);
 const values = ref<string[]>([]), value = ref('a'), either = ref<string | string[]>([]), several = ref(false), files = ref<File[]>([]), pair = ref<[number, number]>([0, 1]);
@@ -34,4 +34,13 @@ defineExpose({ use });
     <Dialog title="Terms" />
     <Pagination label="Results" :total-pages="9" get-page-label="Go to page {page}" />
   </HawiyahProvider>
+  <!-- The native attributes that reach the control of a component with more than one element. -->
+  <Rating id="a" label="Rating" :get-rating-label="text" name="a" form="f" />
+  <Calendar id="b" locale="en" previous-label="Previous" next-label="Next" name="b" form="f" />
+  <DatePicker id="c" label="Date" locale="en" previous-label="Previous" next-label="Next" open-label="Open" close-label="Close" invalid-message="Not a date" unsupported-message="Outside the calendar" range-label="Range" calendar-label="Calendar" name="c" form="f" placeholder="2026-01-02" autocomplete="bday" />
+  <PinInput id="d" label="Code" name="d" form="f" placeholder="000000" />
+  <TagInput id="e" label="Tags" :get-remove-label="text" name="e" form="f" placeholder="Add a tag" />
+  <MultiSelect id="f" label="Sites" search-label="Filter" empty-message="None" :get-results-message="text" :options="options" name="f" form="f" placeholder="City" />
+  <Combobox id="g" label="City" empty-message="None" :get-results-message="text" :options="options" name="g" form="f" placeholder="City" />
+  <FileDropzone id="h" label="Files" drop-label="Drop" name="h" form="f" />
 </template>

@@ -90,7 +90,9 @@ describe('Collapsible', () => {
     await click(summary); await key(summary, 'Enter'); await key(summary, ' ');
     expect(container.querySelector('details')!.open).toBe(false); expect(changed).not.toHaveBeenCalled();
     await render(<Collapsible label="More" disabled open onOpenChange={changed}>Body</Collapsible>);
-    await click(summary); expect(container.querySelector('details')!.open).toBe(true); expect(changed).not.toHaveBeenCalled();
+    const details = container.querySelector('details')!; await click(summary); expect(details.open).toBe(true); expect(changed).not.toHaveBeenCalled();
+    // A toggle that reaches the element another way, such as find in page, is put back.
+    await act(async () => { details.open = false; details.dispatchEvent(new Event('toggle')); }); expect(details.open).toBe(true); expect(changed).not.toHaveBeenCalled();
   });
 });
 

@@ -8,6 +8,7 @@ export { openWithFocus } from './dialog.js';
 export { isDisabled, restoreFocus, restoreFocusAfterClose } from './focus.js';
 export { hasText, requireText, formatTextTemplate, warnInDevelopment } from './text.js';
 export { groupClasses } from './group-classes.js';
+export { checkLayoutProps, getLayoutAttributes, getLayoutRole, layoutAttributeNames } from './layout.js';
 export { findText, needText, fillText, inheritSettings } from './shared-texts.js';
 export type { FoundText, TextReader } from './shared-texts.js';
 export { toggleOption } from './options.js';

@@ -2,6 +2,7 @@ import { defineComponent, h, mergeProps, ref, useId } from "vue";
 import type { PropType } from "vue";
 import { layoutStyles } from "@hawiyah/core";
 import type { HeadingLevel } from "@hawiyah/core";
+import { getLayoutAttributes } from "@hawiyah/core/internal";
 import { hasContent, headingTag, needText } from "./shared.js";
 import { layoutProps } from "./layout.js";
 
@@ -29,10 +30,9 @@ export const PageHeader = defineComponent({
       const meta = slots.meta?.(), actions = slots.actions?.();
       return h(
         "header",
-        mergeProps(attrs, {
-          class: "hw-page-header",
-          style: layoutStyles(props),
+        mergeProps({ class: "hw-page-header", style: layoutStyles(props) }, attrs, {
           "data-narrow-layout": props.narrowLayout === "stack" ? "stack" : undefined,
+          ...getLayoutAttributes({ hideBelow: props.hideBelow, hideFrom: props.hideFrom, queryContainer: props.queryContainer }),
         }),
         [
           slots.breadcrumb?.(),

@@ -1,6 +1,8 @@
 import { defineComponent, h, mergeProps, ref, useId } from "vue";
+import type { PropType } from "vue";
 import { layoutStyles } from "@hawiyah/core";
-import { getFragmentHref } from "@hawiyah/core/internal";
+import type { LayoutElement } from "@hawiyah/core";
+import { getFragmentHref, getLayoutAttributes } from "@hawiyah/core/internal";
 import { needText, useFragmentLinks } from "./shared.js";
 import { layoutProps } from "./layout.js";
 
@@ -9,6 +11,7 @@ export const AppShell = defineComponent({
   inheritAttrs: false,
   props: {
     ...layoutProps,
+    as: { type: String as PropType<LayoutElement>, default: "div" },
     mainId: String,
     skipLabel: String,
   },
@@ -19,12 +22,7 @@ export const AppShell = defineComponent({
     return () =>
       h(
         props.as,
-        mergeProps(attrs, {
-          class: "hw-app-shell",
-          style: layoutStyles(props),
-          "data-side": props.side,
-          "data-collapse-at": props.collapseAt,
-        }),
+        mergeProps({ class: "hw-app-shell", style: layoutStyles(props) }, attrs, getLayoutAttributes({ side: props.side, hideBelow: props.hideBelow, hideFrom: props.hideFrom, queryContainer: props.queryContainer })),
         [
           h('a', { ref: skip, class: 'hw-skip-link', href: getFragmentHref(props.mainId ?? defaultMainId) }, needText('AppShell', 'skipLabel', props.skipLabel)),
           slots.header &&

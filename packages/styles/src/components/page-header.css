@@ -8,39 +8,7 @@
    </header>
    data-narrow-layout="stack": below 40rem the actions stand below each other, each over the whole width. The page focuses
    the title after a change of the route. */
-:where(.hw-page-header) {
-  --hw-layout-gap: var(--hw-gap, var(--hw-space-4));
-  --hw-layout-gap-sm: initial;
-  --hw-layout-gap-md: initial;
-  --hw-layout-gap-lg: initial;
-  --hw-layout-gap-xl: initial;
-  --hw-layout-padding: 0px;
-  --hw-layout-padding-sm: initial;
-  --hw-layout-padding-md: initial;
-  --hw-layout-padding-lg: initial;
-  --hw-layout-padding-xl: initial;
-  --hw-layout-columns: 1;
-  --hw-layout-columns-sm: initial;
-  --hw-layout-columns-md: initial;
-  --hw-layout-columns-lg: initial;
-  --hw-layout-columns-xl: initial;
-  --hw-layout-align: stretch;
-  --hw-layout-justify: start;
-  --hw-layout-wrap: wrap;
-  --hw-layout-min-item: 0px;
-  --hw-layout-sidebar-width: 18rem;
-  --hw-layout-max-width: var(--hw-content-max);
-  --hw-layout-ratio: 1.777777778;
-  --hw-layout-current-gap: var(--hw-layout-gap);
-  --hw-layout-current-padding: var(--hw-layout-padding);
-  --hw-layout-current-columns: var(--hw-layout-columns);
-  box-sizing: border-box;
-  min-inline-size: 0;
-  gap: var(--hw-layout-current-gap);
-  padding: var(--hw-layout-current-padding);
-  font-family: var(--hw-font-sans);
-}
-.hw-page-header { --hw-layout-align: start; --hw-layout-justify: space-between; display: flex; flex-wrap: var(--hw-layout-wrap); align-items: var(--hw-layout-align); justify-content: var(--hw-layout-justify); color: var(--hw-on-color, var(--hw-color-text)); }
+.hw-page-header { --hw-layout-align: start; --hw-layout-justify: space-between; display: flex; flex-wrap: var(--hw-layout-current-wrap); align-items: var(--hw-layout-current-align); justify-content: var(--hw-layout-current-justify); color: var(--hw-on-color, var(--hw-color-text)); }
 .hw-page-header-content, .hw-page-header > :first-child:not(.hw-page-header-actions) { flex: 1 1 16rem; min-inline-size: 0; }
 /* The title of the page and, one step below it, the title of a section. A heading of the other content keeps its own look. */
 .hw-page-header :where(.hw-page-header-main > div, .hw-page-header-content) > :is(h1, h2, h3, h4, h5, h6), .hw-page-header > h1 { margin: 0; color: var(--hw-on-color, var(--hw-color-heading)); font-size: var(--hw-text-2xl); font-weight: var(--hw-weight-bold); line-height: calc(32 / 24); overflow-wrap: anywhere; }
@@ -58,35 +26,7 @@
   .hw-page-header-actions { flex: 1 1 100%; }
   .hw-page-header[data-narrow-layout='stack'] .hw-page-header-actions { flex-direction: column; align-items: stretch; }
 }
-@media (min-width: 40rem) {
-  :where(.hw-page-header) {
-    --hw-layout-current-gap: var(--hw-layout-gap-sm, var(--hw-layout-gap));
-    --hw-layout-current-padding: var(--hw-layout-padding-sm, var(--hw-layout-padding));
-    --hw-layout-current-columns: var(--hw-layout-columns-sm, var(--hw-layout-columns));
-  }
-}
-@media (min-width: 48rem) {
-  :where(.hw-page-header) {
-    --hw-layout-current-gap: var(--hw-layout-gap-md, var(--hw-layout-gap-sm, var(--hw-layout-gap)));
-    --hw-layout-current-padding: var(--hw-layout-padding-md, var(--hw-layout-padding-sm, var(--hw-layout-padding)));
-    --hw-layout-current-columns: var(--hw-layout-columns-md, var(--hw-layout-columns-sm, var(--hw-layout-columns)));
-  }
-}
-@media (min-width: 64rem) {
-  :where(.hw-page-header) {
-    --hw-layout-current-gap: var(--hw-layout-gap-lg, var(--hw-layout-gap-md, var(--hw-layout-gap-sm, var(--hw-layout-gap))));
-    --hw-layout-current-padding: var(--hw-layout-padding-lg, var(--hw-layout-padding-md, var(--hw-layout-padding-sm, var(--hw-layout-padding))));
-    --hw-layout-current-columns: var(--hw-layout-columns-lg, var(--hw-layout-columns-md, var(--hw-layout-columns-sm, var(--hw-layout-columns))));
-  }
-}
-@media (min-width: 80rem) {
-  :where(.hw-page-header) {
-    --hw-layout-current-gap: var(--hw-layout-gap-xl, var(--hw-layout-gap-lg, var(--hw-layout-gap-md, var(--hw-layout-gap-sm, var(--hw-layout-gap)))));
-    --hw-layout-current-padding: var(--hw-layout-padding-xl, var(--hw-layout-padding-lg, var(--hw-layout-padding-md, var(--hw-layout-padding-sm, var(--hw-layout-padding)))));
-    --hw-layout-current-columns: var(--hw-layout-columns-xl, var(--hw-layout-columns-lg, var(--hw-layout-columns-md, var(--hw-layout-columns-sm, var(--hw-layout-columns)))));
-  }
-}
-.hw-page-header-main { display: flex; flex-wrap: wrap; align-items: var(--hw-layout-align); justify-content: var(--hw-layout-justify); gap: var(--hw-layout-current-gap); flex: 1 1 100%; min-inline-size: 0; }
+.hw-page-header-main { display: flex; flex-wrap: wrap; align-items: var(--hw-layout-current-align); justify-content: var(--hw-layout-current-justify); gap: var(--_hw-layout-gap); flex: 1 1 100%; min-inline-size: 0; }
 .hw-page-header-main > :first-child { flex: 1 1 16rem; min-inline-size: 0; }
 .hw-page-header > :is(.hw-breadcrumb, nav) { flex-basis: 100%; }
 @media (min-width: 48rem) {

@@ -17,7 +17,7 @@ const methods: Record<string, string[]> = {
   // HW_FIELD: what a field offers to the control inside it.
   HwFieldComponent: ['descriptionIds', 'invalid', 'labelId'],
   HwSearchFieldComponent: ['focus'], HwDateFieldsComponent: ['focus'], HwIdentifierFieldComponent: ['focus'],
-  HwIconButtonComponent: ['focus'], HwCopyButtonComponent: ['focus'], HwErrorSummaryComponent: ['focus'], HwConfirmationPanelComponent: ['focus'], HwResultsViewComponent: ['focus'],
+  HwIconButtonComponent: ['focus'], HwCopyButtonComponent: ['focus'], HwErrorSummaryComponent: ['focus'], HwConfirmationPanelComponent: ['focus'], HwPageHeaderComponent: ['focus'], HwResultsViewComponent: ['focus'],
   HwDialogComponent: ['close', 'show'], HwDrawerComponent: ['close', 'show'], HwNavigationDrawerComponent: ['close', 'show'],
   HwPopoverComponent: ['close', 'show', 'toggle'], HwMenuComponent: ['close', 'show', 'toggle'], HwPortalHeaderComponent: ['close'],
 };
@@ -50,4 +50,11 @@ it('[SURFACE-03] a list input takes a read-only list and reports a list the appl
     `Property 'panelId' does not exist on type 'HwTabComponent'`,
     `Property 'triggerKey' does not exist on type 'HwMenuComponent'`,
   ]);
+}, 240_000);
+
+it('[SURFACE-10] an input with a fixed set of values takes only these, as in React and Vue', () => {
+  const options = { ...compiler, experimentalDecorators: true, strictTemplates: true }, fixture = resolve(import.meta.dirname, 'fixtures/closed-sets.ts');
+  const program = new NgtscProgram([fixture], options, ts.createCompilerHost(options));
+  expect([...program.getTsOptionDiagnostics(), ...program.getTsSyntacticDiagnostics(), ...program.getTsSemanticDiagnostics()].map(message)).toEqual([]);
+  expect(program.getNgSemanticDiagnostics().map(diagnostic => /^Type '"?(\w+)"?' is not assignable/.exec(message(diagnostic))?.[1])).toEqual(['round', 'xl', 'large', '7']);
 }, 240_000);
