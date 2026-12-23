@@ -3,12 +3,12 @@
 import { h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, watch } from 'vue';
 import type { PropType, Slots, VNode, VNodeChild } from 'vue';
 import { bindRowLinks } from '@hawiyah/core';
-import { arrangeTableRows, checkTableVariant, getNextSortDirection, getSortIcon, getTableCellName, getTableColumns, getTableMinSize, getTableRowAttributes, getTableSortValue, hasText, isMissingValue, observeReadonlyChoice, observeTableArea } from '@hawiyah/core/internal';
+import { arrangeTableRows, checkTableVariant, getNextSortDirection, getSortIcon, getTableCellName, getTableColumns, getTableMinSize, getTableRowAttributes, getTableSortValue, hasText, isMissingValue, joinIds, observeReadonlyChoice, observeTableArea } from '@hawiyah/core/internal';
 import type { SortDirection, SortValue, TableArea, TableAreaObserver, TableColumnParts } from '@hawiyah/core/internal';
 import type { RowLinks } from '@hawiyah/core';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
-import { cssValue, hasContent, joinIds, ownText, useValue } from './shared.js';
+import { cssValue, hasContent, ownText, useValue } from './shared.js';
 
 export type TableRow = Record<string, unknown>;
 /** What an application may add to a row: `class`, `style`, `title`, `lang`, `dir`, `data-*` and `aria-*`. Handlers are not passed
@@ -257,7 +257,7 @@ export function useTableFrame(component: 'Table' | 'DataTable', props: TableFram
       'data-overflow': area.value?.overflow, 'data-responsive': stack ? 'stack' : undefined, 'data-stack-at': stack ? props.stackAt : undefined, 'data-container': props.container ? undefined : 'false',
       ...(props.maxHeight ? { 'data-max-height': 'true', ...cssValue('--hw-table-max-block-size', props.maxHeight) } : {}),
     }, props.wrapperProps ?? {}, { ref: wrapper }), [h('table', mergeProps({ 'aria-labelledby': named && described ? id : undefined, ...(minSize ? cssValue('--hw-table-min-size', minSize) : {}) }, attrs, {
-      ref: table, class: 'hw-table', role: role('table') ?? attrs.role, 'aria-describedby': joinIds(attrs['aria-describedby'], named && described && `${id}-description`), 'aria-busy': props.loading ? true : attrs['aria-busy'],
+      ref: table, class: 'hw-table', role: role('table') ?? attrs.role, 'aria-describedby': joinIds(attrs['aria-describedby'] as string | undefined, named && described && `${id}-description`), 'aria-busy': props.loading ? true : attrs['aria-busy'],
       'data-variant': look, 'data-size': props.size ?? attrs['data-size'], 'data-dividers': props.dividers, 'data-layout': props.layout === 'fixed' ? 'fixed' : undefined, 'data-sticky-header': props.stickyHeader ? 'true' : undefined, 'data-sticky-footer': props.stickyFooter ? 'true' : undefined,
       'data-loading': props.loading ? 'true' : undefined, 'data-clickable-rows': props.clickableRows ? 'true' : undefined,
     }), filled([
