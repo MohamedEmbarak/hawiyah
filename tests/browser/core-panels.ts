@@ -107,6 +107,20 @@ export function corePanelCases() {
       await page.evaluate(() => { window.undo = window.show('#panel', '#trigger'); }); expect((await box(page.locator('#panel'))).bottom).toBeGreaterThan((await box(page.locator('#dialog'))).bottom); expect(await onTop(page.locator('#panel'))).toBe(true); await page.evaluate(() => window.undo()); expect(await page.locator('#panel').getAttribute('popover')).toBeNull();
     });
 
+    for (const around of ['panel', 'dialog'] as const) test(`[PANEL-33] stands in front of the ${around} around it also when both open at once, from the inside out`, async ({ page }) => {
+      const inner = '<button id="trigger">Open</button><div id="panel" class="panel" hidden><button id="entry">Entry</button><div style="height:80px">Panel</div></div>';
+      await open(page, around === 'dialog' ? `<dialog id="around" style="width:400px;height:300px">${inner}</dialog>` : `<button id="outside">Outside</button><div id="around" class="panel" style="inline-size:400px" hidden><div style="height:300px">${inner}</div></div>`);
+      // A framework changes the page first, then the effects run, those of a child before those of its parent. So the focus is in
+      // the panel already when the element around it opens.
+      const focus = await page.evaluate(around => {
+        document.querySelector<HTMLElement>('#around')!.hidden = false;
+        const close = (name: string, end: () => void) => { const stop = window.core.watchCloseRequest(document.querySelector(name)!, () => { window.log.push(name); stop(); end(); }); }; close('#panel', window.show('#panel', '#trigger')); document.querySelector<HTMLElement>('#entry')!.focus();
+        if (around === 'dialog') { const dialog = document.querySelector<HTMLDialogElement>('#around')!; window.core.openWithFocus(dialog, document.querySelector<HTMLElement>('#entry')); window.core.lockPageScroll(dialog); } else close('#around', window.show('#around', '#outside')); return document.activeElement!.id;
+      }, around);
+      await settle(page); expect(focus).toBe('entry'); await expect(page.locator('#entry')).toBeFocused(); expect(await onTop(page.locator('#panel'))).toBe(true); expect((await box(page.locator('#panel'))).top).toBeCloseTo((await box(page.locator('#trigger'))).bottom + 8, 1);
+      await page.keyboard.press('Escape'); expect((await log(page))[0]).toBe('#panel'); await expect(page.locator('#panel')).toBeHidden();
+    });
+
     test('[PANEL-34] without the top layer it is moved beside its trigger, and the page gains no space to scroll', async ({ page }) => {
       for (const lang of ['en', 'ar'] as const) {
         await open(page, '<p style="text-align:end;white-space:nowrap">A line of text <span class="root"><button id="trigger" style="width:60px">Open</button><span id="panel" class="panel" style="inline-size:300px" hidden>Content</span></span></p>', { lang }); const width = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -145,6 +159,14 @@ export function corePanelCases() {
       await page.evaluate(() => { const watch = (name: string, anchor: string) => { const hide = window.show(`#${name}`, anchor); const stop = window.core.watchCloseRequest(document.querySelector(`#${name}`)!, () => { window.log.push(name); stop(); hide(); }); }; watch('first', '#trigger'); const dialog = document.querySelector<HTMLDialogElement>('#dialog')!; dialog.addEventListener('close', () => window.log.push('dialog')); for (const type of ['cancel', 'close']) dialog.addEventListener(type, event => { if (type === 'cancel') window.log.push('cancel'); event.stopPropagation(); }); window.core.openWithFocus(dialog, document.querySelector<HTMLElement>('#search')); const release = window.core.lockPageScroll(dialog); dialog.addEventListener('close', release); watch('third', '#in-dialog'); });
       await page.keyboard.press('Escape'); await logged(page, 'third'); expect(await page.locator('#dialog').evaluate(dialog => (dialog as HTMLDialogElement).open)).toBe(true); await expect(page.locator('#search')).toHaveValue('abc');
       await page.locator('#in-dialog').focus(); await page.keyboard.press('Escape'); await logged(page, 'cancel', 'dialog'); await page.keyboard.press('Escape'); await logged(page, 'first');
+    });
+
+    test('[PANEL-36] Escape closes a panel first in a dialog that the application has opened above one of the library', async ({ page }) => {
+      await open(page, '<dialog id="application"><button id="trigger">Open</button><div id="panel" class="panel" hidden><button id="entry">Entry</button></div></dialog><dialog id="library"><button>Close</button></dialog>');
+      // Without a gesture, as for a tooltip and in a browser that has no CloseWatcher: only the order of the dialogs decides.
+      await page.evaluate(() => { const [application, library] = ['#application', '#library'].map(name => document.querySelector<HTMLDialogElement>(name)!); application!.addEventListener('close', () => window.log.push('application')); library!.showModal(); window.core.lockPageScroll(library!); application!.showModal(); window.core.announce('Saved'); const hide = window.show('#panel', '#trigger'); const stop = window.core.watchCloseRequest(document.querySelector('#panel')!, () => { window.log.push('panel'); stop(); hide(); }, { gesture: false }); });
+      await expect(page.locator('[data-hw-announcer][role="status"]')).toHaveText('Saved'); expect(await page.locator('[data-hw-announcer][role="status"]').evaluate(element => element.parentElement!.id)).toBe('application');
+      await page.locator('#entry').focus(); await page.keyboard.press('Escape'); await logged(page, 'panel'); expect(await page.locator('#application').evaluate(dialog => (dialog as HTMLDialogElement).open)).toBe(true); await page.keyboard.press('Escape'); await logged(page, 'application');
     });
 
     test('[PANEL-37] a press that starts in the panel and ends outside does not close it, and a press outside works where it lands', async ({ page }) => {
@@ -249,6 +271,26 @@ export function corePanelCases() {
       await page.evaluate(() => window.undo()); await swipe({ x: 560, y: 300 }, { x: 760, y: 300 }); expect(await log(page)).toEqual([]);
     });
 
+    test('[SWIPE-21] nobody hears the click that ends the swipe of a pen, although the drawer closes with it', async ({ page }) => {
+      const session = await page.context().newCDPSession(page); const pen = (type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', x: number) => session.send('Input.dispatchMouseEvent', { type, x, y: 300, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'pen' });
+      await open(page, '<style>#drawer { inset-inline-start: auto; inline-size: 300px; block-size: 100%; max-block-size: none; margin: 0; padding: 0; border: 0; touch-action: pan-y pinch-zoom; translate: var(--hw-swipe-offset, 0px); }</style><button id="save">Save</button><dialog id="drawer"><a href="#opened" style="display:block;height:600px">A link</a></dialog>');
+      // A component gives the drawer up at once or, in React and Vue, in a microtask. Both come before the click.
+      for (const later of [false, true]) {
+        await page.evaluate(later => { const drawer = document.querySelector<HTMLDialogElement>('#drawer')!; drawer.showModal(); if (!later) { document.addEventListener('click', event => window.log.push(`click ${(event.target as Element).id}`)); } const close = () => { stop(); drawer.close(); }; const stop = window.core.bindSwipeDismiss(drawer, { edge: () => 'end', onDismiss: () => { window.log.push('dismissed'); document.querySelector<HTMLElement>('#save')!.click(); if (later) void Promise.resolve().then(close); else close(); return true; } }); }, later);
+        await pen('mousePressed', 560); for (const x of [580, 620, 700, 760]) await pen('mouseMoved', x); await pen('mouseReleased', 760); await page.waitForTimeout(100); await logged(page, 'dismissed', 'click save'); expect(page.url()).not.toContain('#opened');
+      }
+      // The next press works at once.
+      await page.locator('#save').click(); await logged(page, 'click save');
+    });
+
+    test('[SWIPE-21] moves nothing under a finger on the backdrop of a modal drawer', async ({ page }) => {
+      await open(page, '<style>#drawer { box-sizing: border-box; inset-inline-start: auto; inline-size: 300px; block-size: 100%; max-block-size: none; margin: 0; border: 0; touch-action: pan-y pinch-zoom; translate: var(--hw-swipe-offset, 0px); }</style><dialog id="drawer"><p>Drawer</p></dialog>');
+      await page.evaluate(() => { const drawer = document.querySelector<HTMLDialogElement>('#drawer')!; drawer.showModal(); drawer.addEventListener('pointerdown', event => window.log.push(`down ${event.target === drawer}`)); window.core.bindSwipeDismiss(drawer, { edge: () => 'end', onDismiss: () => { window.log.push('dismissed'); return false; } }); }); const drawer = page.locator('#drawer'); const { send, move, swipe } = await finger(page);
+      await send('touchStart', { x: 100, y: 300 }); await move({ x: 100, y: 300 }, { x: 300, y: 300 }, 6, 16); expect(await drawer.getAttribute('style')).toBeNull(); expect((await box(drawer)).left).toBeCloseTo(500, 0); await send('touchEnd'); await logged(page, 'down true');
+      // The same press on the padding of the drawer has the same target and counts.
+      await swipe({ x: 510, y: 400 }, { x: 710, y: 400 }); await logged(page, 'down true', 'dismissed');
+    });
+
     test('[SWIPE-21] pushes a sheet down by its header, while its body scrolls under the finger', async ({ page }) => {
       await open(page, '<style>#sheet { position: fixed; inset: auto 0 0; block-size: 400px; background: #eee; translate: 0 var(--hw-swipe-offset, 0px); transition: translate 120ms; } #sheet[data-hw-swiping] { transition: none; } header { block-size: 60px; touch-action: pinch-zoom; } #body { block-size: 340px; overflow: auto; }</style><div id="sheet"><header>Title</header><div id="body"><p style="height:1500px">Text</p></div></div>');
       await page.evaluate(() => { const header = document.querySelector('header')!; window.core.bindSwipeDismiss(document.querySelector('#sheet')!, { edge: () => 'bottom', canStart: event => header.contains(event.target as Node), onDismiss: () => { window.log.push('dismissed'); return true; } }); }); const sheet = page.locator('#sheet'); const { send, move, swipe } = await finger(page);
@@ -295,6 +337,13 @@ export function corePanelCases() {
       await open(page, `<div style="height:700px"></div><div id="row" style="display:flex;overflow:auto;width:300px">${Array.from({ length: 8 }, (_, index) => `<button style="flex:none;width:100px">Tab ${index}</button>`).join('')}</div><div style="height:700px"></div>`, { lang }); const row = page.locator('#row'); const reveal = async (index: number) => { await page.evaluate(index => window.core.revealInline(document.querySelector('#row')!, document.querySelectorAll<HTMLElement>('#row button')[index]!), index); const [outer, inner] = [await box(row), await box(row.locator('button').nth(index))]; return lang === 'ar' ? [Math.round(outer.right - inner.right), Math.round(inner.left - outer.left)] : [Math.round(inner.left - outer.left), Math.round(outer.right - inner.right)]; };
       // The free space before and after the entry, in the direction of the text.
       expect(await reveal(5)).toEqual([168, 32]); expect(await reveal(2)).toEqual([32, 168]); expect(await reveal(7)).toEqual([200, 0]); expect(await reveal(0)).toEqual([0, 200]); expect(await reveal(1)).toEqual([100, 100]); expect(await page.evaluate(() => [scrollY, document.activeElement!.localName])).toEqual([0, 'body']);
+    });
+
+    test('[OVERFLOW-13] the page reports no error when it changes its height with the bar while a panel is open', async ({ page }) => {
+      await open(page, '<button id="trigger">Open</button><div id="panel" class="panel" hidden>Content</div><main style="padding-block-end:var(--hw-floating-offset)">Page</main><div id="bar" style="position:fixed;inset:auto 0 0">Bar</div>');
+      // Where two parts watch each other's size, the window reports "ResizeObserver loop completed with undelivered notifications".
+      await page.evaluate(() => { window.addEventListener('error', event => window.log.push(event.message)); window.show('#panel', '#trigger'); window.core.reserveBottomSpace(document.querySelector('#bar')!); }); await settle(page);
+      for (const height of [60, 180, 20, 100]) { await page.locator('#bar').evaluate((bar, height) => { bar.style.height = `${height}px`; }, height); await settle(page); await settle(page); expect(await page.locator('main').evaluate(main => getComputedStyle(main).paddingBlockEnd)).toBe(`${height}px`); } expect(await log(page)).toEqual([]);
     });
 
     test('[OVERFLOW-13] a bar at the bottom keeps its height free on the page', async ({ page }) => {

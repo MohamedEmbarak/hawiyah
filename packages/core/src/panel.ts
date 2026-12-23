@@ -21,7 +21,8 @@ export interface PanelOptions {
   gap?: number;
   /** Space between panel and window, in pixels. Default 8. */
   gutter?: number;
-  /** Whether a side had room for the whole panel. Called once `placePanel` has returned, then when the answer changes. */
+  /** Whether a side had room for the whole panel. Called once `placePanel` has returned, then when a scroll or another size of
+   * the window or the anchor changes the answer. A panel that only changes its own size keeps its place and tells nothing. */
   onPlace?(fits: boolean): void;
 }
 
@@ -210,25 +211,38 @@ export function placePanel(panel: HTMLElement, anchor: PanelAnchor, options: Pan
   return scope.destroy;
 }
 
+const isInTopLayer = (panel: Element) => { try { return panel.matches(':popover-open'); } catch { return false; } };
+/** The panels that `openInTopLayer` holds there. A popover of the application is never touched. */
+const layered = new WeakSet<Element>();
+
+/** Puts the open panels inside an element in front of it, when it has entered the top layer after them. The effects of a
+ * component run after those of its children, so that happens when both open at once. */
+export function raiseOpenPanels(element: Element): void {
+  for (const panel of element.querySelectorAll<HTMLElement>('[popover]')) if (layered.has(panel) && isInTopLayer(panel)) { panel.hidePopover(); panel.showPopover(); }
+}
+
 /**
  * Puts an open panel into the top layer, so that no container cuts it off and nothing covers it: what opened last is in
  * front, also in a modal dialog. Call it after `hidden` has been removed and before `placePanel`. The returned function takes
  * the panel out again, with the attribute `popover` that a closed panel does not have. The value is `manual`, because Escape,
  * the press outside and the focus are the component's own; `auto` would also close the panels of the application. A browser
  * without `showPopover` does nothing, and the panel stays `position: absolute`.
+ *
+ * A panel that is still seen while it closes, because it fades out, ends this call and that of `placePanel` when the movement
+ * is over: its place goes with them.
  */
 export function openInTopLayer(panel: HTMLElement): () => void {
   if (typeof panel.showPopover !== 'function') return () => {};
-  const isOpen = () => { try { return panel.matches(':popover-open'); } catch { return false; } };
-  if (isOpen()) return () => {};
+  if (isInTopLayer(panel)) return () => {};
   const authored = panel.getAttribute('popover'); let open = true;
   const takeBack = () => { if (authored === null) panel.removeAttribute('popover'); else panel.setAttribute('popover', authored); };
   panel.setAttribute('popover', 'manual');
   // A panel that is not in the document cannot open. It keeps the place that the stylesheet gives it.
   try { panel.showPopover(); } catch { takeBack(); return () => {}; }
+  layered.add(panel); raiseOpenPanels(panel);
   return () => {
     if (!open) return;
-    open = false; if (isOpen()) panel.hidePopover();
+    open = false; layered.delete(panel); if (isInTopLayer(panel)) panel.hidePopover();
     takeBack();
   };
 }
@@ -255,11 +269,12 @@ interface OpenPanel { readonly panel: HTMLElement; readonly close: () => void }
 interface CloseWatcherLike extends EventTarget { destroy(): void }
 const openPanels = new WeakMap<Document, OpenPanel[]>();
 
-/** The panel that the next Escape closes. Behind a modal dialog, the key belongs to the dialog. */
+/** The panel that the next Escape closes. Behind a modal dialog, the key belongs to the dialog. A panel waits for those inside
+ * it: the effects of a component run after those of its children, so it can stand after them in the order. */
 function lastOpenPanel(document: Document): OpenPanel | undefined {
   const panels = openPanels.get(document); if (!panels?.length) return undefined;
-  const modal = getOpenModal(document);
-  return panels.filter(({ panel }) => panel.isConnected && (!modal || modal.contains(panel))).at(-1);
+  const modal = getOpenModal(document); const open = panels.filter(({ panel }) => panel.isConnected && (!modal || modal.contains(panel)));
+  return open.filter(({ panel }) => !open.some(other => other.panel !== panel && panel.contains(other.panel))).at(-1);
 }
 
 /** Whether the next Escape closes a panel inside `element`, so that a control in between leaves the key to it. */

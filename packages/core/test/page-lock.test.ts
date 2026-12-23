@@ -67,6 +67,15 @@ describe('getOpenModal', () => {
     release(); expect(getOpenModal(document)).toBe(own); application = [dialog]; expect(getOpenModal(document)).toBeNull();
     lock(dialog); expect(getOpenModal(document)).toBe(dialog);
   });
+  it('[MODAL-03] names a dialog that the application opened above one of the library, wherever it stands in the page', () => {
+    const above = add(); const below = add(); application = [below]; const dialog = add(); application = [below, dialog]; const release = lock(dialog); expect(getOpenModal(document)).toBe(dialog);
+    application = [above, below, dialog]; expect(getOpenModal(document)).toBe(above); application = [below, dialog]; expect(getOpenModal(document)).toBe(dialog);
+    // A dialog of the library above both, and what is left when it closes.
+    application = [above, below, dialog]; const last = add(); application.push(last); const releaseLast = lock(last); expect(getOpenModal(document)).toBe(last); releaseLast(); expect(getOpenModal(document)).toBe(above); application = [below]; release(); expect(getOpenModal(document)).toBe(below);
+  });
+  it('[MODAL-03] counts a dialog again that the library has released and the application opens itself', async () => {
+    const dialog = add(); application = [dialog]; lock(dialog)(); expect(getOpenModal(document)).toBeNull(); dialog.open = false; application = []; await Promise.resolve(); dialog.open = true; application = [dialog]; expect(getOpenModal(document)).toBe(dialog);
+  });
   it('[MODAL-03] says null in a browser without :modal', () => {
     vi.mocked(document.querySelectorAll).mockImplementation(() => { throw new SyntaxError(':modal'); }); expect(getOpenModal(document)).toBeNull();
   });
@@ -84,6 +93,14 @@ describe('observeOpenModal', () => {
     lock(dialog); listener.mockClear(); dialog.dispatchEvent(new Event('close')); expect(listener).not.toHaveBeenCalled();
     // An element of the application can send a close event of its own.
     const source = document.createElement('div'); document.body.append(source); source.dispatchEvent(new Event('close')); expect(listener).not.toHaveBeenCalled();
+  });
+  it('[MODAL-04] tells once about a closing, also when the component releases the dialog before the browser sends the event', async () => {
+    const dialog = add(); const seen: Array<HTMLDialogElement | null> = []; ends.push(observeOpenModal(document, modal => seen.push(modal)));
+    const close = async () => { dialog.open = false; application = []; await Promise.resolve(); dialog.dispatchEvent(new Event('close')); };
+    application = [dialog]; lock(dialog)(); await close(); expect(seen).toEqual([dialog, null]);
+    // The same dialog once more: closed by the browser, so that the component follows, and then opened by the application itself.
+    dialog.open = true; application = [dialog]; dialog.addEventListener('close', lock(dialog), { once: true }); await close(); expect(seen).toEqual([dialog, null, dialog, null]);
+    dialog.open = true; application = [dialog]; await close(); expect(seen).toEqual([dialog, null, dialog, null, null]);
   });
   it('[MODAL-04] keeps two observers with one function apart', () => {
     const listener = vi.fn(); const stop = observeOpenModal(document, listener); ends.push(observeOpenModal(document, listener)); stop();

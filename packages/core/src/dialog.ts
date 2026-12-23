@@ -1,3 +1,4 @@
+import { raiseOpenPanels } from './panel.js';
 import { warnInDevelopment } from './text.js';
 
 /**
@@ -48,7 +49,7 @@ export function openWithFocus(dialog: HTMLDialogElement, target?: FocusTarget | 
   if (!wanted || !dialog.contains(wanted)) {
     const problem = wanted ? 'lies outside the dialog' : target === 'title' ? 'is the title, but aria-labelledby names no element inside the dialog' : 'does not exist';
     if (target !== undefined) warnInDevelopment(`openWithFocus\u0000${problem}`, `Hawiyah: the element that takes the focus when a dialog opens ${problem}. The browser chooses one instead.`);
-    dialog.showModal(); return;
+    dialog.showModal(); raiseOpenPanels(dialog); return;
   }
   const takeBack = target === 'title' ? lendFocus(wanted) : undefined;
   // The browser takes the first element with the attribute, so every other one gives it up for the moment.
@@ -59,6 +60,7 @@ export function openWithFocus(dialog: HTMLDialogElement, target?: FocusTarget | 
     wanted.removeAttribute('autofocus');
     for (const { element, value } of marked) if (value !== null) element.setAttribute('autofocus', value);
   }
+  raiseOpenPanels(dialog);
   if (focusedBeside(wanted) !== wanted) wanted.focus();
   if (focusedBeside(wanted) !== wanted) takeBack?.();
 }
