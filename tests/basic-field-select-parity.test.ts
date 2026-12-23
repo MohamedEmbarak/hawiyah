@@ -8,7 +8,7 @@ import {createRoot} from 'react-dom/client';
 import {createApp, createSSRApp, h, nextTick, reactive} from 'vue';
 import {renderToString} from 'vue/server-renderer';
 import {afterEach, beforeAll, expect, it} from 'vitest';
-import {Field as ReactField} from '../packages/react/src/shared';
+import {Field as ReactField} from '../packages/react/src/field';
 import { Select as ReactSelect } from '../packages/react/src/select';
 import { Textarea as ReactTextarea } from '../packages/react/src/textarea';
 import { TextField as ReactTextField } from '../packages/react/src/text-field';

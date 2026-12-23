@@ -39,7 +39,7 @@ describe('an entry without approvedBy or reason fails, in every list', () => {
     ['TARGET_OVERRIDES', { ...empty, targetOverrides: { x: { angular: ['HwX'], reason: 'r' } } }, 'scripts/api-tables/targets.mjs TARGET_OVERRIDES.x has no approvedBy'],
     ['UNOWNED_EXPORTS', { ...empty, unowned: [{ framework: 'vue', name: 'X', reason: 'r' }] }, 'scripts/api-tables/targets.mjs UNOWNED_EXPORTS[0] (vue X) has no approvedBy'],
     ['vocabulary-exceptions.json', { ...empty, vocabulary: [{ file: 'docs/components/x.md', text: 't', reason: 'r' }] }, 'scripts/api-tables/vocabulary-exceptions.json entry 1 has no approvedBy'],
-    ['VUE_SLOT_PATTERNS', { ...empty, slotPatterns: { x: [{ name: '<v>', expression: 'item.v', approvedBy: 'lead' }] } }, 'scripts/api-tables/targets.mjs VUE_SLOT_PATTERNS.x[0] has no reason'],
+    ['vue-slot-patterns.json', { ...empty, slotPatterns: { x: [{ name: '<v>', expression: 'item.v', approvedBy: 'lead' }] } }, 'scripts/api-tables/vue-slot-patterns.json x 1 has no reason'],
     ['arabic-exceptions.json', { ...empty, arabic: [{ file: 'docs/components/x.ar.md', text: 't', reason: 'r' }] }, 'scripts/content/arabic-exceptions.json entry 1 has no approvedBy'],
     ['latin-allowlist.json', { ...empty, latin: [{ text: 't', approvedBy: 'lead' }] }, 'scripts/page-guards/latin-allowlist.json entry 1 has no reason'],
     ['keyboard-exceptions.json', { ...empty, keyboard: [{ component: 'x', key: 'F10', approvedBy: 'lead' }] }, 'scripts/equivalence/keyboard-exceptions.json entry 1 has no reason'],

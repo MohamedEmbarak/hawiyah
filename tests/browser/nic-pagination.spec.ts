@@ -14,7 +14,8 @@ async function cases(scope:Locator){
  await expect(current).toHaveCSS('min-width',compact?'30px':'40px');await expect(current).toHaveCSS('height',compact?'30px':'40px');await expect(current).toHaveCSS('border-radius','0px');await expect(current).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  expect(await current.evaluate(el=>getComputedStyle(el,'::after').height)).toBe('3px');await expect(first).toHaveCSS('gap',compact?'6px':'8px');await expect(first).toHaveCSS('margin-top','40px');
  await expect(first.locator('[data-hw-previous]')).toBeDisabled();await first.locator('[data-hw-next]').press('Enter');await expect(current).toHaveText('2');
- const trigger=first.locator('summary');await trigger.press('Enter');await expect(first.locator('details')).toHaveAttribute('open','');
+ // The menu is as high as in the source where the window has the room, so the row goes to the top of the page first.
+ const trigger=first.locator('summary');await first.evaluate(el=>el.scrollIntoView({block:'start'}));await trigger.press('Enter');await expect(first.locator('details')).toHaveAttribute('open','');
  const menu=first.locator('.hw-pagination-menu');await expect(menu).toBeVisible();await expect(menu).toHaveCSS('min-width','80px');await expect(menu).toHaveCSS('max-height','300px');await expect(menu.locator('[data-hw-page="8"]')).toHaveCSS('height','40px');
  await menu.locator('[data-hw-page="8"]').click();await expect(current).toHaveText('8');await expect(current).toBeFocused();await expect(first.locator('details[open]')).toHaveCount(0);
  await expect(middle.locator('details')).toHaveCount(2);await middle.locator('summary').first().press('Space');await expect(middle.locator('details').first()).toHaveAttribute('open','');
