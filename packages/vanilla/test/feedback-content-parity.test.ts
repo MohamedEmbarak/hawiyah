@@ -67,10 +67,10 @@ describe('feedback', () => {
 });
 
 describe('cookie consent', () => {
-  const consent = (attrs = '') => mount(`<section class="hw-cookie-consent" data-hw="cookie-consent" aria-labelledby="cc-title" ${attrs}><h2 id="cc-title">Cookies</h2><p>Choose optional cookies.</p><a class="hw-link" href="/privacy">Privacy</a><div class="hw-button-group"><button type="button" class="hw-button" data-variant="primary" data-hw-consent="accepted">Accept</button><button type="button" class="hw-button" data-variant="secondary" data-hw-consent="rejected">Reject</button><button type="button" class="hw-button" data-variant="ghost" data-hw-preferences>Preferences</button></div></section>`);
+  const consent = (attrs = '') => mount(`<section class="hw-cookie-consent" data-hw="cookie-consent" aria-labelledby="cc-title" ${attrs}><h2 id="cc-title">Cookies</h2><p>Choose optional cookies.</p><a class="hw-link" href="/privacy">Privacy</a><div class="hw-button-group"><button type="button" class="hw-button" data-variant="primary" data-hw-consent="accepted">Accept</button><button type="button" class="hw-button" data-variant="primary" data-hw-consent="rejected">Reject</button><button type="button" class="hw-button" data-variant="secondary" data-hw-preferences>Preferences</button></div></section>`);
   it('[CONSENT-01] [CONSENT-02] Accept, Reject, Preferences in one button group; the region is labelled by its h2', () => {
     const root = consent(); const controller = createCookieConsent(root);
-    expect([...root.querySelectorAll('.hw-button-group > button')].map(button => [button.textContent, button.getAttribute('data-variant')])).toEqual([['Accept', 'primary'], ['Reject', 'secondary'], ['Preferences', 'ghost']]);
+    expect([...root.querySelectorAll('.hw-button-group > button')].map(button => [button.textContent, button.getAttribute('data-variant')])).toEqual([['Accept', 'primary'], ['Reject', 'primary'], ['Preferences', 'secondary']]);
     expect([...root.querySelectorAll('a, button')].map(node => node.textContent)).toEqual(['Privacy', 'Accept', 'Reject', 'Preferences']);
     expect(document.getElementById(root.getAttribute('aria-labelledby')!)!.localName).toBe('h2'); expect(root.hasAttribute('aria-label')).toBe(false); expect(root.hasAttribute('role')).toBe(false); controller.destroy();
   });

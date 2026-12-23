@@ -262,7 +262,7 @@ it('renders the CookieConsent preferences action only while its handler is bound
   const onPreferences = vi.fn();
   await render(<CookieConsent {...texts} onPreferences={onPreferences} preferencesLabel="التفضيلات" />);
   const buttons = container.querySelectorAll<HTMLButtonElement>('.hw-cookie-consent button'); const preferences = buttons[buttons.length - 1]!;
-  expect(buttons).toHaveLength(3); expect(preferences.textContent).toBe('التفضيلات'); expect(preferences.dataset.variant).toBe('ghost');
+  expect(buttons).toHaveLength(3); expect(preferences.textContent).toBe('التفضيلات'); expect(preferences.dataset.variant).toBe('secondary');
   await act(async () => preferences.click());
   expect(onPreferences).toHaveBeenCalledTimes(1); expect(container.querySelector('.hw-cookie-consent')!.hasAttribute('hidden')).toBe(false);
   expect(warnings()).toEqual([]);

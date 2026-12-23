@@ -6,6 +6,7 @@ export { createCleanup, undoOnError } from './cleanup.js';
 export type { CleanupScope } from './cleanup.js';
 export { createConsentFocus, getConsentView, getCookieSelection } from './consent.js';
 export type { ConsentFocus, ConsentView } from './consent.js';
+export { reserveConsentSpace } from './reserve-space.js';
 export { openWithFocus } from './dialog.js';
 export { isDisabled, restoreFocus, restoreFocusAfterClose } from './focus.js';
 export { focusContent, getGroupControl, observeScriptFocus, replaceFocus } from './control-focus.js';

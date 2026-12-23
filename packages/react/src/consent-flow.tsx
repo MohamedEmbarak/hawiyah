@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, Ref, RefObject } from 'react';
 import { announce } from '@hawiyah/core';
 import type { ConsentStatus, FocusTarget } from '@hawiyah/core';
-import { createConsentFocus, getConsentView, hasText, prepareAnnouncer, requireText } from '@hawiyah/core/internal';
+import { createConsentFocus, getConsentView, hasText, prepareAnnouncer, requireText, reserveConsentSpace } from '@hawiyah/core/internal';
 import type { ConsentFocus } from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import { text, useControllable, useControlRef } from './shared.js';
@@ -58,8 +58,8 @@ export function useConsentFlow(component: string, { open: openProp, defaultOpen 
   last.current = finalFocus;
   const target = () => last.current && 'current' in last.current ? last.current.current : last.current;
   useLayoutEffect(() => {
-    const current = focus.current = createConsentFocus(region.current!, view);
-    return () => current.leave(target());
+    const current = focus.current = createConsentFocus(region.current!, view), release = reserveConsentSpace(region.current!);
+    return () => { release(); current.leave(target()); };
   }, []);
   useLayoutEffect(() => { focus.current?.follow(view, target()); }, [view]);
   const told = given !== undefined, loading = saving ? text(component, 'loadingMessage', loadingMessage, 'status is "loading"') : undefined;

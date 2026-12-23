@@ -35,6 +35,8 @@ export const CookiePreferences = defineComponent({
     rejectLabel: { type: String, required: true },
     /** The button that switches every category on. Not rendered without it. */
     acceptLabel: String,
+    /** The look of reject and accept, which never differ. The button that saves the present choice is the main one. */
+    choiceVariant: { type: String as PropType<"primary" | "secondary">, default: "secondary" },
     policyHref: String,
     policyLabel: String,
     /** Text that opens the #details of a category: a function, or a string with {label}. Required with that slot. A category
@@ -92,8 +94,8 @@ export const CookiePreferences = defineComponent({
         flow.error(),
         h("div", { key: "question", class: "hw-button-group" }, [
           h(Button, flow.button("confirm", save((now) => now)), () => needText(name, "confirmLabel", props.confirmLabel)),
-          h(Button, { variant: "secondary", ...flow.button("reject", save(() => [])) }, () => needText(name, "rejectLabel", props.rejectLabel)),
-          accept && h(Button, { variant: "secondary", ...flow.button("accept", save(() => props.categories.map((category) => category.id))) }, () => accept),
+          h(Button, { variant: props.choiceVariant, ...flow.button("reject", save(() => [])) }, () => needText(name, "rejectLabel", props.rejectLabel)),
+          accept && h(Button, { variant: props.choiceVariant, ...flow.button("accept", save(() => props.categories.map((category) => category.id))) }, () => accept),
         ]),
       ];
     };

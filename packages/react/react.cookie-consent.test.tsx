@@ -27,6 +27,14 @@ const texts = { title: 'Cookies on this service', description: 'We use optional 
 const answer = { successMessage: 'You rejected the optional cookies.', hideLabel: 'Hide', undoLabel: 'Undo' };
 const question = [texts.title, texts.description, ['Accept all', 'Reject all']];
 
+it('[CONSENT-18] accept and reject have one look, which choiceVariant sets for both; the way to the preferences is quieter', async () => {
+  const looks = () => [...region().querySelectorAll('button')].map(item => item.dataset.variant);
+  for (const [choiceVariant, look, quieter] of [[undefined, 'primary', 'secondary'], ['primary', 'primary', 'secondary'], ['secondary', 'secondary', 'ghost']] as const) {
+    await render(<CookieConsent {...texts} {...(choiceVariant && { choiceVariant })} preferencesLabel="Choose in detail" onPreferences={() => undefined} />);
+    expect(looks(), choiceVariant).toEqual([look, look, quieter]);
+  }
+});
+
 it('[CONSENT-07] with successMessage the region stays open after the choice: the message replaces the question and takes the focus, with Undo and Hide in one group', async () => {
   const events: string[] = [];
   await render(<CookieConsent {...texts} {...answer} onConsent={choice => events.push(choice)} onOpenChange={open => events.push(`open:${open}`)} onUndo={() => events.push('undo')}><p>More about cookies</p></CookieConsent>);
@@ -139,4 +147,11 @@ it('[CONSENT-15] the server renders the question, the message and a region that 
   expect([...container.querySelectorAll<HTMLElement>('section')].map(section => [section.hidden, !!section.querySelector('.hw-cookie-consent-message')])).toEqual([[false, false], [false, true], [true, false]]);
   // Nothing takes the focus when the page loads.
   expect(document.activeElement).toBe(document.body);
+});
+
+it('[CONSENT-20] variant top and banner are said to the stylesheet; what a fixed banner covers stands on the root element until it leaves the page', async () => {
+  const size = () => document.documentElement.style.getPropertyValue('--hw-cookie-consent-size'), box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ height: 200 } as DOMRect);
+  await render(<CookieConsent {...texts} variant="top" />); expect(region().dataset.variant).toBe('top'); expect(size()).toBe('');
+  await render(<CookieConsent key="banner" {...texts} variant="banner" style={{ position: 'fixed', bottom: 16 }} />); expect(region().dataset.variant).toBe('banner'); expect(size()).toBe('216px');
+  await render(null); expect(document.documentElement.hasAttribute('style')).toBe(false); box.mockRestore();
 });

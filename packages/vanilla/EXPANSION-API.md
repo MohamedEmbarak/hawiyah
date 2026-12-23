@@ -407,7 +407,7 @@ the region defaults to polite status.
 <section data-hw="carousel" aria-label="Featured services" data-hw-slide-label="{position} of {total}" data-hw-empty-label="No services to show"><div><article data-hw-slide>First service</article><article data-hw-slide>Second service</article></div><button type="button" data-hw-previous>Previous slide</button><span data-hw-carousel-status role="status"></span><button type="button" data-hw-next>Next slide</button></section>
 <table data-hw="data-table" class="hw-table" data-hw-locale="en"><caption>Requests</caption><thead><tr><th data-hw-key="name"><button type="button" data-hw-sort="name">Name</button></th><th data-hw-key="count" data-hw-type="number"><button type="button" data-hw-sort="count">Count</button></th></tr></thead><tbody><tr><td>Alpha</td><td>2</td></tr><tr><td>Beta</td><td>1</td></tr></tbody></table>
 <div class="hw-feedback" data-hw="feedback" role="group" aria-labelledby="feedback-label" data-choice-variant="icon-text" data-hw-success-message="Thank you for your feedback."><p id="feedback-label">Was this page helpful?</p><div class="hw-feedback-actions"><button type="button" class="hw-button" data-variant="secondary" data-hw-value="yes" aria-pressed="false"><span class="hw-icon hw-feedback-icon" data-icon="thumbs-up" aria-hidden="true"></span><span class="hw-feedback-label">Yes</span></button><button type="button" class="hw-button" data-variant="secondary" data-hw-value="no" aria-pressed="false"><span class="hw-icon hw-feedback-icon" data-icon="thumbs-down" aria-hidden="true"></span><span class="hw-feedback-label">No</span></button></div><div class="hw-feedback-comment" data-hw-feedback-comment hidden><div class="hw-field"><label class="hw-label" for="feedback-comment">Comment</label><textarea class="hw-textarea" id="feedback-comment"></textarea></div><button type="button" class="hw-button" data-hw-feedback-submit>Send</button></div><p role="status" data-hw-feedback-status></p><input type="hidden" data-hw-feedback-value name="helpful"></div>
-<section class="hw-cookie-consent" data-hw="cookie-consent" aria-labelledby="cookies-title"><h2 id="cookies-title">Cookie preferences</h2><p>Choose optional cookie preferences.</p><div class="hw-button-group"><button type="button" class="hw-button" data-variant="primary" data-hw-consent="accepted">Accept optional cookies</button><button type="button" class="hw-button" data-variant="secondary" data-hw-consent="rejected">Reject optional cookies</button></div></section>
+<section class="hw-cookie-consent" data-hw="cookie-consent" aria-labelledby="cookies-title"><h2 id="cookies-title">Cookie preferences</h2><p>Choose optional cookie preferences.</p><div class="hw-button-group"><button type="button" class="hw-button" data-variant="primary" data-hw-consent="accepted">Accept all</button><button type="button" class="hw-button" data-variant="primary" data-hw-consent="rejected">Reject all</button></div></section>
 ```
 
 The tree is one flat list, ordered parent first, as the framework adapters
@@ -477,9 +477,18 @@ The controller exposes `value`, `select(helpful)`, `setComment(comment)`,
 `submit()` and `destroy()`; `options.value` is the initial value. Nothing is sent
 anywhere by the package.
 
-CookieConsent is a section labelled by its h2 with Accept (primary), Reject
-(secondary) and an optional Preferences button (ghost, handled by the
-application) inside `div.hw-button-group`. Accept or Reject reports
+CookieConsent is a section labelled by its h2 with Accept, Reject and an optional
+Preferences button (handled by the application) in this order inside
+`div.hw-button-group`. Accept and Reject have one look, `data-variant="primary"`,
+and one width; the Preferences button is `secondary`, so that it does not look
+like a third answer. The region has no close button, and Escape does nothing: to
+leave the question open is no answer. `data-variant="top"` makes it a band over the
+whole width in the flow of the page, for the start of the page: it covers nothing.
+`data-variant="banner"` fixes it at the bottom of the window, at most half as high
+as it, and in a window lower than 30rem it stands in the flow of the page. While it
+is open the controller writes the space that it covers to the root element as
+`--hw-cookie-consent-size`: the page gets that much room at its end, and a control
+that receives the focus stops above it. Accept or Reject reports
 `onConsent(choice)` and `hw:change` `{ consent }`, then closes: the root gets
 `hidden`, `onOpenChange(false)` and `hw:change` `{ open: false }`. The controller
 has `open`, `setOpen(open)`, `status`, `setStatus(status, message?)`, `choose(choice)`

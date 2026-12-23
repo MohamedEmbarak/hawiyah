@@ -2,7 +2,7 @@ import { afterNextRender, booleanAttribute, Directive, ElementRef, EventEmitter,
 import type { AfterViewChecked, DoCheck, OnDestroy } from '@angular/core';
 import { announce } from '@hawiyah/core';
 import type { ConsentStatus, FocusTarget } from '@hawiyah/core';
-import { createConsentFocus, getConsentView, hasText, prepareAnnouncer } from '@hawiyah/core/internal';
+import { createConsentFocus, getConsentView, hasText, prepareAnnouncer, reserveConsentSpace } from '@hawiyah/core/internal';
 import type { ConsentFocus, ConsentView } from '@hawiyah/core/internal';
 import { injectHostAttribute } from './host-attributes';
 import { HwObservedEmitter, injectIsBrowser } from './platform';
@@ -64,8 +64,8 @@ export abstract class HwConsentFlow implements DoCheck, AfterViewChecked, OnDest
   /** Whether the application names the region itself. */
   protected named = false;
   private wasOpen = true; private wasSaving = false;
-  private focus?: ConsentFocus;
-  constructor() { afterNextRender(() => { this.focus = createConsentFocus(this.host, this.view); if (this.status !== undefined) prepareAnnouncer(); }); }
+  private focus?: ConsentFocus; private release?: () => void;
+  constructor() { afterNextRender(() => { this.focus = createConsentFocus(this.host, this.view); this.release = reserveConsentSpace(this.host); if (this.status !== undefined) prepareAnnouncer(); }); }
 
   ngDoCheck(): void {
     // The reference to the heading is written unless the application named the host; its own value is told apart from the application's.
@@ -80,7 +80,7 @@ export abstract class HwConsentFlow implements DoCheck, AfterViewChecked, OnDest
     this.wasSaving = saving;
   }
   ngAfterViewChecked(): void { this.focus?.follow(this.view, this.focusAfter); }
-  ngOnDestroy(): void { this.focus?.leave(this.focusAfter); }
+  ngOnDestroy(): void { this.release?.(); this.focus?.leave(this.focusAfter); }
   private get focusAfter(): FocusTarget | undefined { return this.finalFocus instanceof ElementRef ? this.finalFocus.nativeElement : this.finalFocus; }
 
   protected answer(name: string, report: () => void): void {

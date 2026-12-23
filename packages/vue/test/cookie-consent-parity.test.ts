@@ -17,10 +17,10 @@ function mount(render: () => ReturnType<typeof h>) {
 const texts = { title: 'Cookies', description: 'We use optional analytics.', acceptLabel: 'Accept', rejectLabel: 'Reject' };
 const button = (host: Element, text: string) => [...host.querySelectorAll<HTMLButtonElement>('button')].find(item => item.textContent === text)!;
 
-it('[CONSENT-01][service-patterns-19] Accept (primary), Reject (secondary), Preferences (ghost, only with a handler) inside div.hw-button-group', () => {
+it('[CONSENT-01][service-patterns-19] Accept, Reject and Preferences (only with a handler) inside div.hw-button-group', () => {
   const host = mount(() => h(CookieConsent, { ...texts, policyHref: '/privacy', policyLabel: 'Privacy policy', preferencesLabel: 'Preferences', onPreferences: () => {} }));
   const group = host.querySelector('section.hw-cookie-consent > div.hw-button-group')!;
-  expect([...group.children].map(child => [child.textContent, child.getAttribute('data-variant')])).toEqual([['Accept', 'primary'], ['Reject', 'secondary'], ['Preferences', 'ghost']]);
+  expect([...group.children].map(child => [child.textContent, child.getAttribute('data-variant')])).toEqual([['Accept', 'primary'], ['Reject', 'primary'], ['Preferences', 'secondary']]);
   // Tab order: the policy link, then the buttons in DOM order.
   expect([...host.querySelectorAll('a[href], button')].map(item => item.textContent)).toEqual(['Privacy policy', 'Accept', 'Reject', 'Preferences']);
 });

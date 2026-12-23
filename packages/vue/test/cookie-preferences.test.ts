@@ -46,6 +46,11 @@ it('[PREFERENCES-01] a region named by its heading holds the text, the policy, o
   expect(missing()).toEqual([]);
 });
 
+it('[PREFERENCES-16] reject and accept have one look, which choiceVariant sets for both', () => {
+  mount(() => settings({ ...texts, choiceVariant: 'primary' }));
+  expect([...region().querySelectorAll<HTMLElement>('.hw-button-group > button')].map(item => item.dataset.variant)).toEqual(['primary', 'primary', 'primary']);
+});
+
 it('[PREFERENCES-02] a required kind is on, read-only and in the tab order; no key, press or script switches it off, and every report holds it', async () => {
   const change = vi.fn(), save = vi.fn();
   for (const selected of [undefined, []] as const) {

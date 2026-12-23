@@ -40,6 +40,11 @@ it('[PREFERENCES-01] a region named by its heading holds the text, the policy, o
   const group = region().querySelector('.hw-button-group')!; expect([...group.children].map(item => [item.textContent, (item as HTMLElement).dataset.variant, item.getAttribute('type')])).toEqual([['Save my choice', 'primary', 'button'], ['Reject all', 'secondary', 'button'], ['Accept all', 'secondary', 'button']]);
 });
 
+it('[PREFERENCES-16] reject and accept have one look, which choiceVariant sets for both', () => {
+  open(`<hw-cookie-preferences ${labels} choiceVariant="primary" />`);
+  expect([...region().querySelectorAll<HTMLElement>('.hw-button-group > button')].map(item => item.dataset['variant'])).toEqual(['primary', 'primary', 'primary']);
+});
+
 it('[PREFERENCES-02] a required kind is on, read-only and in the tab order; no key, press or script switches it off, and every report holds it', async () => {
   for (const selected of [undefined, []]) {
     const { seen, press, flip } = open(`<hw-cookie-preferences ${labels} ${selected ? '[selected]="selected"' : ''} ${events} />`, { selected }), [necessary] = switches();
