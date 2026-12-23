@@ -39,7 +39,7 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
     const nextDirection = sortDirection = direction ?? (sortKey === key && sortDirection === 'ascending' ? 'descending' : 'ascending'); sortKey = key;
     headers.forEach(header => { if (buttons.some(button => button.dataset.hwSort === header.dataset.hwKey)) header.setAttribute('aria-sort', header.dataset.hwKey === key ? nextDirection : 'none'); });
     arrange();
-    emit(root, { sortKey, sortDirection });
+    emit<'DataTable'>(root, { sortKey, sortDirection });
     if (previousKey !== key) options.onSortKeyChange?.(key);
     if (previousDirection !== nextDirection) options.onSortDirectionChange?.(nextDirection);
   };

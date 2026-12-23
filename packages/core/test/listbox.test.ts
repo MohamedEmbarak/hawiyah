@@ -4,7 +4,7 @@ import { DEFAULT_LISTBOX_PAGE_SIZE, createComboboxState, getComboboxCommitOption
 import type { Option } from '../src/index.js';
 import type { ComboboxState } from '../src/internal.js';
 
-/** normalizeSearch before the Arabic letter variants and digits were added: the oracle for every other script. */
+/** normalizeSearch before the Arabic letter variants, the digits and the invisible signs were added: the oracle for every other script. */
 const previousNormalizeSearch = (value: string) => value.normalize('NFKD')
   .replace(/[ً-ٰٟۖ-ۭـ]/gu, '')
   .replace(/[آأإٱ]/gu, 'ا')
@@ -42,8 +42,8 @@ describe('search folding', () => {
     for (const query of ['1447', '١٤٤٧', '۱۴۴۷']) expect(filterOptions(years, query).map(option => option.value)).toEqual(['latin', 'arabic']);
     expect(years[1]!.label).toBe('عام ١٤٤٧');
   });
-  it('folds every code point outside the newly folded Arabic letters and digits exactly as before', () => {
-    const folded = /[ؤئةىکی٠-٩۰-۹]/u;
+  it('folds every code point outside the newly folded Arabic letters, digits and invisible signs exactly as before', () => {
+    const folded = /[ؤئةىکی٠-٩۰-۹\p{Cf}]/u;
     const differences: string[] = [];
     for (let code = 0; code <= 0xffff; code++) {
       if (code >= 0xd800 && code <= 0xdfff) continue;

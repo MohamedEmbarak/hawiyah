@@ -47,6 +47,26 @@ table row carries `data-selected` (present, or `true`) on its `tr`: `aria-select
 belongs to rows of a grid or a treegrid, which a plain table is not. Reset
 must be separately importable; base components do not globally reset applications.
 
+### Content policy
+
+A page works under the header `default-src 'self'; style-src 'self'; style-src-attr
+'unsafe-inline'`, without a nonce or a hash:
+
+- No package makes a `style` or a `script` element, a style sheet in a script, or
+  code from a string, and none writes a handler into an attribute.
+- No address holds data (`data:`, `blob:`), in the style sheet or in a script.
+- A `style` attribute holds custom properties only, beside the `style` of the
+  application. In the browser a value is set through the style object of the element
+  (`element.style`), never with `setAttribute`, because a policy may refuse the
+  attribute.
+- So that a page of the server also works where the attribute is refused, React and Vue
+  set the values that are not layout once more after hydration: `cssValue` in
+  `shared.tsx` and `shared.ts` returns the attribute and does so. Angular sets every
+  value itself when it starts.
+
+`tests/content-policy.test.ts` reads the sources, and
+`tests/host/content-policy.spec.ts` serves a page of every adapter with the header.
+
 ## What is public
 
 An application imports from the entry points of the packages, and a name it can
@@ -78,8 +98,8 @@ name may go.
   the package calls carries `@internal`, which keeps it out of the declarations.
 - A list that a component takes is `readonly`. A list that it reports belongs to the
   application, which may change it.
-- `@hawiyah/styles` exports `styles.css`, `reset.css`, `fonts.css`, the part files that
-  its README names, and `assets/*`.
+- `@hawiyah/styles` exports `styles.css`, `styles.min.css`, `reset.css`, `fonts.css`, the
+  part files that its README names, and `assets/*`.
 
 ## Core intended exports (coordinate additions)
 
@@ -211,7 +231,9 @@ no language registry, no translations and no default strings.
   and DataTable, which collates text, require it. A component that only shows
   a value prints what the application's function returns (Slider and RangeSlider
   `formatValue`, RangeSlider `getRangeLabel(lower, upper)`) or the value as
-  given, and writes no separator between two values.
+  given, and writes no separator between two values. The one exception is a figure
+  that is hidden from assistive technology and stands beside a text that says the
+  same: the ring of StepProgress and the score of RatingDisplay, such as `2/5`.
 - A missing locale of a component is treated like a missing text that the provider
   can give: no type error, and in every adapter a warning in development before a
   helper would be called. The component then renders
@@ -247,9 +269,8 @@ for the application and `<HawiyahProvider>` for a part of the page in Vue,
   the first.
 - A change of the values updates everything that is shown, an open dialog included, and
   keeps the focus: another calendar shows the month of the day that has it. A calendar
-  that the reader chose stays. The one exception is a figure
-  that is hidden from assistive technology and stands beside a text that says the
-  same: the ring of StepProgress and the score of RatingDisplay, such as `2/5`.
+  that the reader chose stays. Another language is no change of a value: no control
+  reports one, and a form of Angular hears nothing of it.
 - The values belong to the tree: a React context, a Vue injection, an Angular injector,
   the root of `enhance`. Nothing is kept in a module, so two requests on a server never
   share a value.
@@ -503,7 +524,8 @@ and three members derived from it.
   (React); `modelValue`, `defaultValue`, `update:modelValue` (Vue); `value`,
   `valueChange` and ControlValueAccessor (Angular). The empty value of NumberField
   is `null` in every adapter; text that is not a number yet stays in the input and
-  counts as `null`.
+  counts as `null`. `setValue` of a vanilla controller writes the value without a
+  notification, as a bound value does in the framework adapters.
 - The files of FileUpload and FileDropzone are the state `files`: `onFilesChange(files)`
   in React and vanilla (`detail.files`), `update:files` in Vue. A rejected batch is
   the action `reject` with the rejected files as its whole payload (`onReject(files)`,
@@ -722,14 +744,40 @@ Groups are native `details`; there is no tree role and no roving focus.
 
 ## Vanilla markup
 
-`enhance(root?: ParentNode, options?: EnhanceOptions): () => void` initializes data-hw='tabs|dialog|combobox|...'.
-Each controller also exported for direct use with cleanup. Native static elements
-and details work without JavaScript.
+`enhance(root?: ParentNode, options?: EnhanceOptions): () => void` starts the
+controller of every element with `data-hw='tabs|dialog|combobox|...'`, the root
+included, and returns the function that releases them. Each controller is also
+exported for direct use with cleanup. Native static elements and details work
+without JavaScript.
+
+- The options hold the common texts, the language and the calendar for every controller
+  in the root ("Common texts, language and calendar"), and `onError` and `observe`.
+- A mistake in the markup concerns one element: it stays as it was written, all
+  others start, and `onError(error, { element, name })` gets the error, or else the
+  console. A factory checks its markup before it changes it, and registers each
+  change in a `createCleanup` scope, so an error that shows later is undone as well.
+  A controller that runs and cannot take the texts, the language or the calendar of a
+  later `enhance` is reported in the same way, and the others change. A callback that
+  throws stops the start: everything is released and `enhance` throws that error.
+- With `observe: true`, hooks in content that is added to the root later start, and
+  those in content that is removed are released. An element that only moves keeps its
+  controller. It is never used on a tree of React, Vue or Angular.
+- `getController(element, name)` returns the controller that `enhance` started, with
+  the type that `HwControllerMap` gives the hook. The caller does not destroy it.
+- The table `factories` in `packages/vanilla/src/index.ts` is the only list of the
+  hooks, one line for each controller. A new controller is started, observed and typed
+  through its line. The guides read the names from the built table.
 
 Every option `on<Name>` of a controller has one `hw:change` detail key: `<name>`
 without "on", and for a state also without "Change" (`onExpandedChange` is
 `detail.expanded`, `onAction` is `detail.action`, `onDismiss` is `detail.dismiss`,
 `onCopyResult` is `detail.copyResult`). The payload is the one the option receives.
+The event is typed for every element and for the document: `HwChangeEvent<Detail>`,
+where `HwChangeDetail` has each key of each controller, all optional, and
+`<Name>ChangeDetail` is the detail of one controller. A listener that knows its
+component reads `event.detail as TabsChangeDetail`. These types are written from
+the `on<Name>` options, and a controller sends with `emit<'Tabs'>(root, detail)`, so
+an event without its option does not compile.
 Every controller `create<Name>` returns the exported type `<Name>Controller` and
 takes the exported type `<Name>Options`. A popup, a dialog and a tooltip open with
 `show()` and close with `close()`.
@@ -751,3 +799,12 @@ Root owns workspace/dependency tooling. TS packages compile to dist, CSS package
 copy source CSS to dist; Angular uses Angular Package Format/ng-packagr. Styles
 export styles.css and reset.css. Framework peers stay external. Keep manifests
 private until npm package names and release requirements have been verified.
+
+Two files serve pages without a build step. `styles.min.css` is `styles.css` without
+comments and spaces, and no rule differs. `hawiyah.min.js` in `@hawiyah/vanilla/browser`
+is one classic script with the global `Hawiyah`: the exports of vanilla, the public
+functions of core and `version`, so no name exists in both. It loads nothing, names in
+its first comment and in NOTICE every package that it includes, and starts by itself
+only with `data-hw-auto` on its own tag. `check:packages` holds both files to a size and
+puts them in the archive of the release, with the example page
+`packages/vanilla/browser/example.html`.

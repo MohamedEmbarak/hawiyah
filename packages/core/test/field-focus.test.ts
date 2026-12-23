@@ -111,6 +111,13 @@ describe('observeFieldFocus with release', () => {
     element('year').focus(); await settle(); const link = element('label').querySelector('a')!; link.id = 'link'; press('link'); send('link', 'mouseup'); expect(calls.slice(6)).toEqual(['enter', 'release']); await settle(); expect(calls.slice(6)).toEqual(['enter', 'release', 'leave']);
   });
 
+  it('[FIELD-RELEASE-04] waits for the click on the label of a group in a shadow tree', async () => {
+    const host = document.createElement('div'); document.body.append(host); const root = host.attachShadow({ mode: 'open' }); root.innerHTML = '<label for="date">Date</label><fieldset id="date"><input></fieldset>';
+    const group = root.querySelector('fieldset')!, part = root.querySelector('input')!, on = (type: string) => root.querySelector('label')!.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, composed: true }));
+    const calls = observeAll(group); observers.push(bindGroupLabel(group, () => part.focus())); part.focus(); await settle();
+    on('mousedown'); part.blur(); on('mouseup'); on('click'); expect(root.activeElement).toBe(part); await settle(); expect(calls).toEqual(['enter', 'enter']);
+  });
+
   it.each([['dragend', {}], ['contextmenu', {}], ['mousemove', { buttons: 0 }], ['keydown', {}]] as const)('[FIELD-RELEASE-05] runs with %s when that ends the press', async (type, init) => {
     const calls = observeAll(); element('year').focus(); await settle(); press('next'); send('next', 'mousemove', { buttons: 1 }); expect(calls).toEqual(['enter']);
     send('next', type, init); expect(calls).toEqual(['enter', 'release']); send('next', 'mouseup'); expect(calls).toEqual(['enter', 'release']); await settle(); expect(calls).toEqual(['enter', 'release', 'leave']);

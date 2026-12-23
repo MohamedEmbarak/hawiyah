@@ -43,6 +43,10 @@ it('[ICON-06] FeaturedIcon writes the recipe of the stylesheet, and only what th
   const named = mount(() => h(FeaturedIcon, { icon: 'alert-02', tone: 'danger', 'aria-label': 'Failed' })).firstElementChild!;
   expect([named.getAttribute('role'), named.getAttribute('aria-label'), named.hasAttribute('aria-hidden')]).toEqual(['img', 'Failed', false]);
 });
+it('[ICON-05] the icon of a tile turns as Icon does', () => {
+  const turning = (icon: IconName, directional?: boolean) => html(h(FeaturedIcon, { icon, directional })).includes('data-directional="true"');
+  expect([turning('arrow-right-01'), turning('arrow-right-01', false), turning('own-arrow', true)]).toEqual([true, false, true]);
+});
 it('[ICON-04] hydrates the server markup as it is, and follows a new name', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => undefined), warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   const name = ref<IconName>('clock-01'), page = { render: () => h('p', [h(Icon, { name: name.value, label: 'State', size: 'lg' }), h(FeaturedIcon, { icon: name.value, tone: 'info' })]) };

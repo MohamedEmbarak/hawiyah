@@ -115,4 +115,17 @@ describe('observeRequiredMessage', () => {
     const form = document.createElement('form'); form.innerHTML = select('required'); const late = form.querySelector('select')!; observe([late]); expect(late.validationMessage).toBe('Choose an answer');
     document.body.append(form); choose(late, 'a'); expect(late.validationMessage).toBe('');
   });
+
+  it('[REQUIRED-MESSAGE-14] does not take a text of the application for its own once the control is disabled', () => {
+    page(`<form>${select('id="s" required')}</form>`); const control = input('#s'), observer = observe([control]);
+    // While it is disabled a control does not tell which text it has.
+    control.setCustomValidity('Taken'); observer.refresh(); control.disabled = true; observer.refresh(); control.disabled = false; expect(message('#s')).toBe('Taken');
+    control.disabled = true; observer.destroy(); control.disabled = false; expect(message('#s')).toBe('Taken');
+  });
+
+  it('[REQUIRED-MESSAGE-15] leaves a text that the browser cannot read to the browser: its value is empty, but it is no missing answer', () => {
+    page('<form><input id="n" type="number" required></form>'); const control = input('#n'), observer = observe([control]); expect(message('#n')).toBe('Choose an answer');
+    const unreadable = vi.spyOn(control.validity, 'badInput', 'get').mockReturnValue(true); observer.refresh(); expect(control.validity.valueMissing).toBe(true); expect(control.validity.customError).toBe(false);
+    unreadable.mockReturnValue(false); observer.refresh(); expect(message('#n')).toBe('Choose an answer');
+  });
 });
