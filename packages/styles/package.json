@@ -24,6 +24,7 @@
     "./riyal.css": "./dist/riyal.css",
     "./code.css": "./dist/code.css",
     "./prose.css": "./dist/prose.css",
+    "./parts.json": "./dist/parts.json",
     "./assets/*": "./dist/assets/*"
   },
   "dependencies": {

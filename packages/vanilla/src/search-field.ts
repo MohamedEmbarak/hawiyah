@@ -41,7 +41,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
   const icon = input.ownerDocument.createElement('span'); icon.className = 'hw-search-clear-icon'; icon.setAttribute('aria-hidden', 'true'); button.replaceChildren(icon);
   const aria = ['role', 'aria-autocomplete', 'aria-expanded', 'aria-controls', 'aria-activedescendant', 'autocomplete'].map(name => [name, input.getAttribute(name)] as const);
   const restoreAria = () => { for (const [name, value] of aria) { if (value === null) input.removeAttribute(name); else input.setAttribute(name, value); } };
-  let list: HTMLDivElement | undefined, status: HTMLDivElement | undefined;
+  let list: HTMLDivElement | undefined, status: HTMLElement | undefined;
   let explicitSuggestions = options.suggestions;
   let previous = input.value, composing = false, suppressSuggestions = false, open = false, active = -1;
   let matches: SearchSuggestionMatch[] = [];
@@ -74,7 +74,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
       if (labelledBy) list.setAttribute('aria-labelledby', labelledBy); else if (label) list.setAttribute('aria-label', label);
       else if (input.labels?.length) list.setAttribute('aria-labelledby', [...input.labels].map(node => ensureId(scope, node, 'search-label')).join(' '));
       requireText('SearchField', 'getResultsMessage', text(root, 'getResultsMessage', options.getResultsMessage), 'suggestions are given');
-      status = input.ownerDocument.createElement('div'); status.className = 'hw-sr-only'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true');
+      status = input.ownerDocument.createElement('span'); status.className = 'hw-sr-only'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true');
       popupHost.append(list); root.append(status);
     }
     input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-expanded', String(open)); input.setAttribute('aria-controls', list.id);

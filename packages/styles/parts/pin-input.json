@@ -1,0 +1,11 @@
+{
+  "name": "Pin input",
+  "parts": [
+    {
+      "class": "hw-pin-input",
+      "element": "div",
+      "description": "The field for a one-time code.",
+      "since": "0.2.0"
+    }
+  ]
+}

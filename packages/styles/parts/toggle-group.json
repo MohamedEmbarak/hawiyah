@@ -1,0 +1,16 @@
+{
+  "name": "Toggle group",
+  "parts": [
+    {
+      "class": "hw-toggle-group",
+      "element": "fieldset",
+      "description": "Buttons of which one or several are pressed.",
+      "attributes": {
+        "data-variant": ["segmented", "outline"],
+        "data-hw-readonly": ["true"],
+        "aria-invalid": ["true"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

@@ -9,14 +9,14 @@
 .hw-link[aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }
 /* Inline SVGs may be display:block in a consuming reset. Keep the label and
    its icon on one flex row without changing link semantics or color variants. */
-.hw-link-icon, .hw-link:has(> svg, > .hw-icon) {
+.hw-link:has(> svg, > .hw-icon) {
   display: inline-flex;
   align-items: center;
   gap: var(--hw-space-2);
   max-inline-size: 100%;
   vertical-align: middle;
 }
-.hw-link-icon > svg, .hw-link > :is(svg, .hw-icon) { flex: none; }
+.hw-link > :is(svg, .hw-icon) { flex: none; }
 .hw-link { --hw-link-rest: var(--hw-color-link); --hw-link-hover: var(--hw-color-link-hover); --hw-link-active: var(--hw-color-link-active); --hw-link-visited: var(--hw-color-link-visited); color: var(--hw-link-rest); }
 /* Hosts may supply their own decorative indicator using data-hw-external-icon.
    A class-less link inside .hw-prose is marked the same way (prose.css). */
@@ -35,7 +35,7 @@
 .hw-link:hover { color: var(--hw-link-hover); text-decoration: underline; text-decoration-thickness: var(--hw-profile-link-hover-thickness, 2px); }
 .hw-link:focus-visible { color: var(--hw-link-rest); outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
 .hw-link:active { color: var(--hw-link-active); }
-.hw-link:is(.hw-link-icon, [data-variant='standalone']):is(:hover, :active) { text-decoration: none; }
+.hw-link[data-variant='standalone']:is(:hover, :active) { text-decoration: none; }
 .hw-link[aria-disabled='true'], .hw-link[aria-disabled='true']:is(:hover, :active, :visited) { color: var(--hw-color-on-disabled); text-decoration: underline; cursor: not-allowed; }
 /* A variant without an underline has none when it is unavailable either. */
 .hw-link[data-variant]:not([data-variant='default'])[aria-disabled='true'] { text-decoration: none; }

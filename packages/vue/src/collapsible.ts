@@ -35,6 +35,7 @@ export const Collapsible = defineComponent({
           h(
             "summary",
             {
+              class: "hw-collapsible-trigger",
               "aria-disabled": props.disabled || undefined,
               onClick: (event: MouseEvent) => {
                 if (props.disabled) event.preventDefault();
@@ -42,7 +43,7 @@ export const Collapsible = defineComponent({
             },
             props.label,
           ),
-          h("div", {}, slots.default?.()),
+          h("div", { class: "hw-collapsible-content" }, slots.default?.()),
         ],
       );
   },

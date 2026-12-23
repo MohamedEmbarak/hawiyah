@@ -1,7 +1,7 @@
 'use client';
 import { cloneElement, useEffect, useId, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, HTMLAttributes, ReactElement } from 'react';
-import { assignRef } from './shared.js';
+import { assignRef, cx } from './shared.js';
 
 export interface TooltipProps extends Omit<ComponentPropsWithRef<'span'>, 'children' | 'content'> {
   children: ReactElement<HTMLAttributes<HTMLElement>>;
@@ -33,13 +33,13 @@ export function Tooltip({ children, content, placement = 'top', align = 'start',
     doc.addEventListener('keydown', escape);
     return () => doc.removeEventListener('keydown', escape);
   }, [open]);
-  return <span {...props} data-hw="tooltip" className={className} ref={node => { root.current = node; assignRef(ref, node); }}
+  return <span {...props} data-hw="tooltip" className={cx('hw-tooltip-anchor', className)} ref={node => { root.current = node; assignRef(ref, node); }}
     onMouseEnter={event => { onMouseEnter?.(event); hovered.current = true; if (!event.defaultPrevented) show(); }}
     onMouseLeave={event => { onMouseLeave?.(event); hovered.current = false; hideAfterPointerTravel(); }}
     onFocus={event => { onFocus?.(event); focused.current = true; if (!event.defaultPrevented) show(); }}
     onBlur={event => { onBlur?.(event); if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { focused.current = false; hideAfterPointerTravel(); } }}
     onKeyDown={event => { onKeyDown?.(event); if (event.key === 'Escape' && open && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); clearTimeout(hideTimer.current); setOpen(false); } }}>
-    {cloneElement(children, { 'aria-describedby': [children.props['aria-describedby'], id].filter(Boolean).join(' ') })}
+    {cloneElement(children, { className: cx('hw-tooltip-trigger', children.props.className), 'aria-describedby': [children.props['aria-describedby'], id].filter(Boolean).join(' ') })}
     <span className="hw-tooltip" role="tooltip" id={id} data-placement={placement} data-align={align} hidden={!open}>{content}</span>
   </span>;
 }

@@ -1,0 +1,71 @@
+{
+  "name": "Tooltip",
+  "parts": [
+    {
+      "class": "hw-tooltip-anchor",
+      "element": "span, hw-tooltip",
+      "description": "The control and its tooltip.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tooltip-trigger",
+      "element": "button, a, span, input",
+      "description": "The control that shows the tooltip.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tooltip",
+      "element": "span",
+      "description": "The tooltip.",
+      "attributes": {
+        "data-placement": ["top", "bottom", "start", "end"],
+        "data-align": ["start", "center", "end"]
+      },
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-tooltip-max-width",
+      "default": "15rem",
+      "description": "The greatest width.",
+      "note": "20rem in the theme hawiyah.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-tooltip-min-width",
+      "default": "10rem",
+      "description": "The least width.",
+      "note": "0px in the theme hawiyah.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-tooltip-padding",
+      "default": "var(--hw-space-2)",
+      "description": "The space inside the edge.",
+      "note": "`var(--hw-space-2) var(--hw-space-3)` in the theme hawiyah.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-tooltip-background",
+      "default": "var(--hw-color-surface)",
+      "description": "The surface.",
+      "note": "`var(--hw-color-inverse)` in the theme hawiyah.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-tooltip-color",
+      "default": "var(--hw-color-text-muted)",
+      "description": "The text.",
+      "note": "`var(--hw-color-on-inverse)` in the theme hawiyah.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-tooltip-shadow",
+      "default": "0 4px 6px -2px rgb(16 24 40 / .03), 0 12px 16px -4px rgb(16 24 40 / .08)",
+      "description": "The shadow.",
+      "note": "`var(--hw-shadow-sm)` in the theme hawiyah.",
+      "since": "0.2.0"
+    }
+  ]
+}

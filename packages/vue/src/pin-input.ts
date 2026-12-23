@@ -43,7 +43,7 @@ export const PinInput = defineComponent({
           "input",
           mergeProps(attrs, field.controlAttrs.value, {
             ref: element,
-            class: "hw-input hw-pin-input",
+            class: "hw-input",
             type: "text",
             autocomplete: "one-time-code",
             inputmode: "numeric",
@@ -70,6 +70,7 @@ export const PinInput = defineComponent({
             },
           }, heldText),
         ),
+        "hw-pin-input",
       );
     };
   },

@@ -1,0 +1,22 @@
+{
+  "name": "Notification list",
+  "note": "Each `li` carries `data-state=\"read|unread\"`.",
+  "parts": [
+    {
+      "class": "hw-notification-list",
+      "element": "section",
+      "description": "The notifications of a person.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-notification",
+      "element": "article, li",
+      "description": "One notification outside the list.",
+      "attributes": {
+        "data-state": ["read", "unread"]
+      },
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ]
+}

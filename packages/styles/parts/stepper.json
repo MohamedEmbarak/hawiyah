@@ -1,0 +1,137 @@
+{
+  "name": "Stepper",
+  "parts": [
+    {
+      "class": "hw-stepper",
+      "element": "ol",
+      "description": "The steps of a task.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-step",
+      "element": "li",
+      "description": "One step.",
+      "attributes": {
+        "data-state": ["complete", "current", "upcoming", "error"],
+        "aria-current": ["step"]
+      },
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-step-complete-color",
+      "default": "var(--hw-color-text-muted)",
+      "description": "The text of a step that is done.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-complete-weight",
+      "default": "inherit",
+      "description": "The weight of that text.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-complete-background",
+      "default": "var(--hw-color-primary)",
+      "description": "The fill of its circle.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-complete-border",
+      "default": "var(--hw-color-primary)",
+      "description": "The edge of its circle.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-complete-marker-color",
+      "default": "var(--hw-color-primary-text)",
+      "description": "The mark or the number in its circle.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-complete-connector",
+      "default": "var(--hw-color-border)",
+      "description": "The line to the next step.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-current-color",
+      "default": "var(--hw-color-primary-text)",
+      "description": "The text of the current step.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-current-weight",
+      "default": "var(--hw-weight-semibold)",
+      "description": "The weight of that text.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-current-background",
+      "default": "var(--hw-color-primary)",
+      "description": "The fill of its circle.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-current-border",
+      "default": "var(--hw-color-primary)",
+      "description": "The edge of its circle.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-current-marker-color",
+      "default": "var(--hw-color-on-primary)",
+      "description": "The mark or the number in its circle.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-current-connector",
+      "default": "var(--hw-color-border)",
+      "description": "The line to the next step.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-current-ring",
+      "default": "0 0 0 4px var(--hw-color-primary-subtle)",
+      "description": "The ring around its circle, as a shadow.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-upcoming-color",
+      "default": "var(--hw-color-text-muted)",
+      "description": "The text of a step to come.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-upcoming-weight",
+      "default": "inherit",
+      "description": "The weight of that text.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-upcoming-background",
+      "default": "var(--hw-color-surface)",
+      "description": "The fill of its circle.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-upcoming-border",
+      "default": "var(--hw-color-border-strong)",
+      "description": "The edge of its circle.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-upcoming-marker-color",
+      "default": "var(--hw-color-text-muted)",
+      "description": "The mark or the number in its circle.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-step-upcoming-connector",
+      "default": "var(--hw-color-border)",
+      "description": "The line to the next step.",
+      "since": "0.2.0"
+    }
+  ]
+}

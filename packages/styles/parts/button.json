@@ -1,0 +1,21 @@
+{
+  "name": "Button",
+  "parts": [
+    {
+      "class": "hw-button",
+      "element": "button, a, summary",
+      "description": "A button, or a link or `summary` that looks like one.",
+      "attributes": {
+        "data-variant": ["primary", "default", "secondary", "outline", "outline-white", "light", "danger", "ghost", "soft", "link"],
+        "data-size": ["sm", "md", "lg"],
+        "data-icon-only": [""],
+        "aria-busy": ["true"],
+        "aria-disabled": ["true"],
+        "aria-pressed": ["true", "false"],
+        "aria-expanded": ["true", "false"],
+        "aria-current": ["page"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

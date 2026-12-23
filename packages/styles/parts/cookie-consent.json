@@ -1,0 +1,14 @@
+{
+  "name": "Cookie consent",
+  "parts": [
+    {
+      "class": "hw-cookie-consent",
+      "element": "section, hw-cookie-consent",
+      "description": "The question about cookies.",
+      "attributes": {
+        "data-variant": ["banner"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

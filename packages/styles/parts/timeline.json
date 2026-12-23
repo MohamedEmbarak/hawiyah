@@ -1,0 +1,21 @@
+{
+  "name": "Timeline",
+  "parts": [
+    {
+      "class": "hw-timeline",
+      "element": "ol",
+      "description": "What has happened, in its order.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-timeline-item",
+      "element": "li",
+      "description": "One event.",
+      "attributes": {
+        "data-state": ["complete", "current", "upcoming"],
+        "aria-current": ["step"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

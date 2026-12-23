@@ -1,0 +1,26 @@
+{
+  "name": "Form layout",
+  "parts": [
+    {
+      "class": "hw-form-layout",
+      "element": "div",
+      "description": "A form beside its progress and its help; one column below 60rem.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-form-main",
+      "element": "div, form",
+      "description": "The form in it.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-form-grid",
+      "element": "div",
+      "description": "Fields in two columns; `data-span=\"full\"` on a field takes both.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ]
+}

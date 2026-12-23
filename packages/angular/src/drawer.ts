@@ -6,4 +6,10 @@ import { HwIconComponent } from './icon';
 import { HW_TEXT_OWNER, HwTexts } from './text';
 
 @Component({selector: 'hw-drawer', standalone: true, imports: [HwIconComponent], host: {...forwardedAriaHost, '[attr.title]': 'null'}, template: dialogTemplate('hwDrawerFooter', true)})
-export class HwDrawerComponent extends HwDialogComponent { @Input() side: 'start' | 'end' | 'bottom' = 'end'; protected override readonly texts = new HwTexts(inject(HW_TEXT_OWNER, { optional: true }) ?? 'hw-drawer'); }
+export class HwDrawerComponent extends HwDialogComponent {
+  @Input() side: 'start' | 'end' | 'bottom' = 'end';
+  private readonly owner = inject(HW_TEXT_OWNER, { optional: true });
+  /** The dialog of hw-navigation-drawer has the class of that component. */
+  protected readonly navigation = this.owner === 'hw-navigation-drawer';
+  protected override readonly texts = new HwTexts(this.owner ?? 'hw-drawer');
+}

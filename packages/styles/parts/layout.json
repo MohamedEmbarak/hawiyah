@@ -1,0 +1,156 @@
+{
+  "name": "Layout",
+  "parts": [
+    {
+      "class": "hw-cluster",
+      "element": "div, ul",
+      "description": "Items in a row that wraps, without the options of Inline.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-gap",
+      "default": "var(--hw-space-4)",
+      "description": "The space between the items of a layout.",
+      "note": "`var(--hw-space-3)` in `hw-cluster`.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-gap",
+      "default": "var(--hw-gap, var(--hw-space-4))",
+      "description": "The same space, written on the element itself; the prop `gap` sets it.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-gap-sm",
+      "default": "initial",
+      "description": "The same from a window of 40rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-gap-md",
+      "default": "initial",
+      "description": "The same from a window of 48rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-gap-lg",
+      "default": "initial",
+      "description": "The same from a window of 64rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-gap-xl",
+      "default": "initial",
+      "description": "The same from a window of 80rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-padding",
+      "default": "0px",
+      "description": "The space inside the edge.",
+      "note": "`var(--hw-space-6)` in `hw-section`.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-padding-sm",
+      "default": "initial",
+      "description": "The same from a window of 40rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-padding-md",
+      "default": "initial",
+      "description": "The same from a window of 48rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-padding-lg",
+      "default": "initial",
+      "description": "The same from a window of 64rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-padding-xl",
+      "default": "initial",
+      "description": "The same from a window of 80rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-columns",
+      "default": "1",
+      "description": "The number of columns of `hw-grid` and `hw-columns`.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-columns-sm",
+      "default": "initial",
+      "description": "The same from a window of 40rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-columns-md",
+      "default": "initial",
+      "description": "The same from a window of 48rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-columns-lg",
+      "default": "initial",
+      "description": "The same from a window of 64rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-columns-xl",
+      "default": "initial",
+      "description": "The same from a window of 80rem.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-min-item",
+      "default": "0px",
+      "description": "The least width of an item in a grid.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-align",
+      "default": "stretch",
+      "description": "The place of the items across the row or the column.",
+      "note": "`center` in `hw-inline` and `hw-center`.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-justify",
+      "default": "start",
+      "description": "The place of the items along it.",
+      "note": "`center` in `hw-center`.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-wrap",
+      "default": "wrap",
+      "description": "Whether a row wraps: `wrap` or `nowrap`.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-max-width",
+      "default": "var(--hw-content-max)",
+      "description": "The greatest width of `hw-container`.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-sidebar-width",
+      "default": "18rem",
+      "description": "The width of the side area of `hw-sidebar` and `hw-app-shell`.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-layout-ratio",
+      "default": "1.777777778",
+      "description": "The proportion of `hw-aspect-ratio`, width by height.",
+      "since": "0.2.0"
+    }
+  ]
+}

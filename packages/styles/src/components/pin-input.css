@@ -2,6 +2,7 @@ input.hw-pin-input, .hw-pin-input input:not([type='hidden']) { inline-size: min(
 .hw-pin-input[data-size='sm'] { min-block-size: var(--hw-control-height); font-size: var(--hw-text-md); }
 .hw-pin-slots { display: flex; flex-wrap: wrap; gap: var(--hw-space-2); direction: ltr; }
 .hw-pin-slots > span { display: grid; place-items: center; inline-size: 2.5rem; min-block-size: 2.75rem; border: 1px solid var(--hw-color-border-strong); border-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); background: var(--hw-color-surface); font-family: var(--hw-font-mono); font-size: var(--hw-text-lg); }
+.hw-pin-input input[data-size='sm'] { min-block-size: var(--hw-control-height); font-size: var(--hw-text-md); }
 /* The cells follow the state of the input whose digits they show. */
 .hw-pin-input:has(input[aria-invalid='true']) > .hw-pin-slots > span { border-color: var(--hw-color-danger); }
 .hw-pin-input:has(input[readonly]) > .hw-pin-slots > span { background: var(--hw-color-surface-hover); }

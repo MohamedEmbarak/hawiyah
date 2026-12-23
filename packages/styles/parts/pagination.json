@@ -1,0 +1,69 @@
+{
+  "name": "Pagination",
+  "parts": [
+    {
+      "class": "hw-pagination",
+      "element": "nav",
+      "description": "The pages of a list.",
+      "attributes": {
+        "data-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-pagination-arrow",
+      "element": "button",
+      "description": "The button to the page before or after.",
+      "attributes": {
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-pagination-item",
+      "element": "button",
+      "description": "One page.",
+      "attributes": {
+        "aria-current": ["page"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-pagination-ellipsis",
+      "element": "span",
+      "description": "The left out pages while the whole is unavailable.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-pagination-gap",
+      "element": "details",
+      "description": "The left out pages.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-pagination-gap-trigger",
+      "element": "summary",
+      "description": "The button that shows them.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-pagination-menu",
+      "element": "div",
+      "description": "Their list.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-pagination-jump",
+      "element": "div",
+      "description": "The input for a page number, when they are many.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-pagination-items",
+      "element": "span, div",
+      "description": "The place that `createPagination` fills with the pages.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ]
+}
