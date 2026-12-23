@@ -11,5 +11,6 @@ export const mountProp = { type: String as PropType<ContentMount>, default: 'all
 export function useContentMount(mount: () => ContentMount, open: Readonly<Ref<boolean>>): { present: () => boolean; ended: (open: boolean) => void } {
   const history = shallowRef<ContentHistory>(open.value ? 'shown' : 'new');
   watch(open, now => { if (now) history.value = 'shown'; }, { flush: 'sync' });
-  return { present: () => holdsContent(mount(), open.value, history.value), ended: reached => { if (!reached) history.value = 'left'; } };
+  // Content that is always there does not render again for the history.
+  return { present: () => mount() === 'all' || holdsContent(mount(), open.value, history.value), ended: reached => { if (!reached) history.value = 'left'; } };
 }

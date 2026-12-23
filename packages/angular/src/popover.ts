@@ -10,8 +10,9 @@ import { HwTexts } from './text';
 import { HwNamedRoot } from './root-name';
 import { HwTriggerDirective } from './trigger';
 
-@Component({selector: 'hw-popover', standalone: true, template: `<div class="hw-popover" [attr.data-align]="align"><ng-content select="[hwPopoverTrigger]" />@if (!ownTrigger) {<button #trigger class="hw-button" type="button" [attr.data-variant]="triggerVariant" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="press()">{{ texts.need('triggerLabel', triggerLabel, 'no hwPopoverTrigger is given') }}</button>}<div #panel class="hw-popover-panel" role="region" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open"><ng-content /></div></div>`})
-export class HwPopoverComponent extends HwNamedRoot {
+/** What hw-popover and hw-menu share: the trigger, the state, and the ways to close. Internal: not exported from public-api.ts. */
+@Directive()
+export abstract class HwPanelDirective extends HwNamedRoot {
   /** Id of the panel. Named panelId so that no id attribute is left on the wrapper element. */
   @Input() panelId = injectId('hw-popover');
   /** Visible text of the packaged trigger button. Required unless the application's own button has the trigger directive. */
@@ -20,20 +21,12 @@ export class HwPopoverComponent extends HwNamedRoot {
   @Input() triggerVariant: HwButtonDirective['variant'] = 'secondary';
   /** The edge of the trigger that the panel lines up with. */
   @Input() align: 'start' | 'end' = 'start';
-  /** When `<ng-template hwPopoverContent>` is rendered: `all` from the start, `visited` with the first opening, after which it
-   * stays with what the reader typed, and `active` only while the panel is open. Other content is always there. */
-  @Input() mount: ContentMount = 'all';
-  /** The movement of opening or closing has ended; carries the state that was reached. */
-  @Output() readonly openChangeCompleted = new EventEmitter<boolean>();
-  /** @internal The templates that the application gives for the content. */
-  readonly lazy = new OverlayContent(this, () => 'hw-popover', () => this.close(true));
   /** The application's own button, which registers itself; the packaged one is rendered only without it. */
   protected ownTrigger?: HTMLElement;
   /** @internal Called by the trigger directives. */
   useTrigger(trigger: HTMLElement) { this.ownTrigger = trigger; this.changeDetector.markForCheck(); }
   /** @internal A trigger that has already replaced the destroyed one stays. */
   dropTrigger(trigger: HTMLElement) { if (this.ownTrigger !== trigger) return; this.ownTrigger = undefined; this.changeDetector.markForCheck(); }
-  protected readonly texts = new HwTexts('hw-popover');
   @Input({transform: booleanAttribute}) disabled = false; @Input({transform: booleanAttribute}) open = false; @Output() readonly openChange = new EventEmitter<boolean>(); @ViewChild('trigger') private trigger?: ElementRef<HTMLButtonElement>; @ViewChild('panel') protected panel?: ElementRef<HTMLElement>;
   protected readonly host: ElementRef<HTMLElement> = inject(ElementRef); protected readonly changeDetector = inject(ChangeDetectorRef);
   protected readonly browser = injectIsBrowser();
@@ -41,15 +34,8 @@ export class HwPopoverComponent extends HwNamedRoot {
   private placed = ''; private release?: () => void;
   /** Shifts the panel back inside the viewport once it is rendered open; the shift goes when it closes. */
   protected place() { const next = this.open ? this.align : ''; if (!this.browser || next === this.placed) return; this.release?.(); this.placed = next; this.release = next && this.panel ? keepPanelInView(this.panel.nativeElement) : undefined; }
-  /** The state whose movement was followed last. */
-  private followed = false; private endMotion?: () => void;
-  private follow() {
-    if (!this.browser || this.open === this.followed) return;
-    const open = this.followed = this.open; if (open) this.lazy.opened();
-    this.endMotion?.(); this.endMotion = afterMotion(this.panel!.nativeElement, () => { if (!open) this.lazy.left(); this.openChangeCompleted.emit(open); });
-  }
-  ngAfterViewChecked() { this.place(); this.follow(); }
-  ngOnDestroy() { this.release?.(); this.endMotion?.(); }
+  ngAfterViewChecked() { this.place(); }
+  ngOnDestroy() { this.release?.(); }
   /** The open state the component itself last produced; a different bound value was written by the application. */
   private settled = false;
   /** True during ngOnChanges when the application, not the reader, opened the popup. */
@@ -73,6 +59,26 @@ export class HwPopoverComponent extends HwNamedRoot {
     for (let node = target.parentElement?.closest('hw-popover, hw-menu'); node && node !== this.host.nativeElement; node = node.parentElement?.closest('hw-popover, hw-menu')) if (node.querySelector(':scope > div > .hw-popover-panel:not([hidden]), :scope > div > .hw-menu-content:not([hidden])')) return true;
     return false;
   }
+}
+@Component({selector: 'hw-popover', standalone: true, template: `<div class="hw-popover" [attr.data-align]="align"><ng-content select="[hwPopoverTrigger]" />@if (!ownTrigger) {<button #trigger class="hw-button" type="button" [attr.data-variant]="triggerVariant" [disabled]="disabled" [attr.aria-expanded]="open" [attr.aria-controls]="panelId" (click)="press()">{{ texts.need('triggerLabel', triggerLabel, 'no hwPopoverTrigger is given') }}</button>}<div #panel class="hw-popover-panel" role="region" [id]="panelId" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [hidden]="!open"><ng-content /></div></div>`})
+export class HwPopoverComponent extends HwPanelDirective {
+  /** When `<ng-template hwPopoverContent>` is rendered: `all` from the start, `visited` with the first opening, after which it
+   * stays with what the reader typed, and `active` only while the panel is open. Other content is always there. */
+  @Input() mount: ContentMount = 'all';
+  /** The movement of opening or closing has ended; carries the state that was reached. */
+  @Output() readonly openChangeCompleted = new EventEmitter<boolean>();
+  protected override readonly texts = new HwTexts('hw-popover');
+  /** @internal The templates that the application gives for the content. */
+  readonly lazy = new OverlayContent(this, () => 'hw-popover', () => this.close(true));
+  /** The state whose movement was followed last. */
+  private followed = false; private endMotion?: () => void;
+  private follow() {
+    if (!this.browser || this.open === this.followed) return;
+    const open = this.followed = this.open; if (open) this.lazy.opened();
+    this.endMotion?.(); this.endMotion = afterMotion(this.panel!.nativeElement, () => { if (!open) this.lazy.left(); this.openChangeCompleted.emit(open); });
+  }
+  override ngAfterViewChecked() { super.ngAfterViewChecked(); this.follow(); }
+  override ngOnDestroy() { super.ngOnDestroy(); this.endMotion?.(); }
 }
 /** Marks the application's own button, a direct child of hw-popover, as its trigger: it gets aria-expanded, aria-controls
  * and the disabled state, toggles the panel and takes focus back. The packaged button is then not rendered. */

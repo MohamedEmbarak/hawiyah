@@ -1,7 +1,7 @@
 'use client';
 // The native dialog of every component that opens one: the packaged ones, the roots for the parts, the navigation drawer and
 // the calendar of DatePicker. Core `createModal` holds the behaviour. Internal: index.ts exports the types alone.
-import { cloneElement, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { cloneElement, createContext, useContext, useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, ComponentPropsWithRef, ReactElement, ReactNode, RefObject } from 'react';
 import type { CloseRequest, ContentMount, FocusTarget } from '@hawiyah/core';
 import { createModal, type Modal, type ModalSettings } from '@hawiyah/core/internal';
@@ -83,7 +83,7 @@ export function useDialogPart(part: string): DialogContextValue {
 
 /** React answers `autoFocus` with a call to `focus()` when the control mounts, which has no effect inside a closed
  * dialog, and writes no autofocus attribute that the browser could follow later. `watch` notes that call: it runs in the
- * ref of a part, before what stands after the part mounts, and the watching ends with the commit. */
+ * ref of a part, before what stands after the part mounts, or before any control does, and the watching ends with the commit. */
 function useAutoFocus() {
   const target = useRef<HTMLElement | null>(null); const known = useRef(new WeakSet<Element>()); const watched = useRef<HTMLElement[]>([]);
   const end = () => { for (const control of watched.current.splice(0)) delete (control as Partial<HTMLElement>).focus; };
@@ -135,6 +135,8 @@ export function DialogFrame({ component, open: controlled, defaultOpen = false, 
     }
   };
   useLayoutEffect(writeReferences);
+  // Content that comes with the opening is in the page by now, and has not asked for the focus yet.
+  useInsertionEffect(() => { if (present) autoFocus.watch(dialog.current); }, [present]);
   // The style sheet reads the look from attributes, so the server writes the same page. What is not given is not written:
   // an attribute of the application stays then.
   const look = Object.fromEntries(Object.entries({ 'data-side': side, 'data-size': size, 'data-variant': variant, 'data-tone': tone, 'data-placement': placement, 'data-narrow-layout': narrowLayout, 'data-surface': surface }).filter(([, value]) => value !== undefined));

@@ -60,7 +60,8 @@ A component gets the shared checks of `tests/host/quality.ts` with one line,
 without sideways scrolling and with targets of at least 24 px; the same markup
 and height in the four adapters; a visible focus indicator, in forced colours
 too; no endless animation under reduced motion. `prepare` opens a panel first,
-and each exception names its reason at the call.
+and each exception names its reason at the call. `modal` gives every adapter a
+page of its own, because a modal dialog makes everything beside it inert.
 
 `tests/host/inventory.json` records the disposition of every spec in
 `tests/browser` (move, port or retire); `tests/host-inventory.test.ts` keeps it
