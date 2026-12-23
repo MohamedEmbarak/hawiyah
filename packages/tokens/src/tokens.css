@@ -1209,7 +1209,7 @@
   --hw-palette-dark-divider-tertiary: #D0B6E4;
 }
 
-:where([data-hw-mode="light"], [data-hw-mode="dark"]) {
+:where([data-hw-mode="light"], [data-hw-mode="dark"], [data-hw-mode="system"]) {
   color-scheme: light;
   --hw-color-canvas: var(--hw-palette-light-canvas);
   --hw-color-surface: var(--hw-palette-light-surface);
@@ -1350,6 +1350,149 @@
 @media screen {
   :where([data-hw-mode="dark"]) {
     color-scheme: dark;
+    --hw-color-canvas: var(--hw-palette-dark-canvas);
+    --hw-color-surface: var(--hw-palette-dark-surface);
+    --hw-color-surface-raised: var(--hw-palette-dark-surface-raised);
+    --hw-color-surface-muted: var(--hw-palette-dark-surface-muted);
+    --hw-color-surface-muted-hover: var(--hw-palette-dark-surface-muted-hover);
+    --hw-color-surface-hover: var(--hw-palette-dark-surface-hover);
+    --hw-color-surface-subtle: var(--hw-color-surface-hover);
+    --hw-color-text: var(--hw-palette-dark-text);
+    --hw-color-text-muted: var(--hw-palette-dark-text-muted);
+    --hw-color-text-subtle: var(--hw-palette-dark-text-subtle);
+    --hw-color-border: var(--hw-palette-dark-border);
+    --hw-color-border-strong: var(--hw-palette-dark-border-strong);
+    --hw-color-primary: var(--hw-palette-dark-primary);
+    --hw-color-primary-hover: var(--hw-palette-dark-primary-hover);
+    --hw-color-primary-active: var(--hw-palette-dark-primary-active);
+    --hw-color-on-primary: var(--hw-palette-dark-on-primary);
+    --hw-color-primary-subtle: var(--hw-palette-dark-primary-subtle);
+    --hw-color-primary-subtle-hover: var(--hw-palette-dark-primary-subtle-hover);
+    --hw-color-primary-text: var(--hw-palette-dark-primary-text);
+    --hw-color-focus: var(--hw-palette-dark-focus);
+    --hw-color-success: var(--hw-palette-dark-success);
+    --hw-color-success-subtle: var(--hw-palette-dark-success-subtle);
+    --hw-color-warning: var(--hw-palette-dark-warning);
+    --hw-color-warning-subtle: var(--hw-palette-dark-warning-subtle);
+    --hw-color-danger: var(--hw-palette-dark-danger);
+    --hw-color-danger-hover: var(--hw-palette-dark-danger-hover);
+    --hw-color-danger-subtle: var(--hw-palette-dark-danger-subtle);
+    --hw-color-info: var(--hw-palette-dark-info);
+    --hw-color-info-subtle: var(--hw-palette-dark-info-subtle);
+    --hw-color-overlay: var(--hw-palette-dark-overlay);
+    --hw-color-disabled: var(--hw-palette-dark-disabled);
+    --hw-color-on-disabled: var(--hw-palette-dark-on-disabled);
+    --hw-color-inverse: var(--hw-palette-dark-inverse);
+    --hw-color-on-inverse: var(--hw-palette-dark-on-inverse);
+    --hw-color-heading: var(--hw-palette-dark-heading);
+    --hw-color-field-border: var(--hw-palette-dark-field-border);
+    --hw-color-field-hover: var(--hw-palette-dark-field-hover);
+    --hw-color-field-active: var(--hw-palette-dark-field-active);
+    --hw-color-field-background: var(--hw-palette-dark-field-background);
+    --hw-color-field-background-lighter: var(--hw-palette-dark-field-background-lighter);
+    --hw-color-field-background-darker: var(--hw-palette-dark-field-background-darker);
+    --hw-color-field-placeholder: var(--hw-palette-dark-field-placeholder);
+    --hw-color-footer: var(--hw-palette-dark-footer);
+    --hw-color-on-footer: var(--hw-palette-dark-on-footer);
+    --hw-color-danger-background: var(--hw-palette-dark-danger-background);
+    --hw-color-card: var(--hw-palette-dark-card);
+    --hw-color-card-text: var(--hw-palette-dark-card-text);
+    --hw-color-card-hover: var(--hw-palette-dark-card-hover);
+    --hw-color-focus-contrast: var(--hw-palette-dark-focus-contrast);
+    --hw-color-card-border: var(--hw-palette-dark-card-border);
+    --hw-color-action-default: var(--hw-palette-dark-action-default);
+    --hw-color-action-default-hover: var(--hw-palette-dark-action-default-hover);
+    --hw-color-action-default-active: var(--hw-palette-dark-action-default-active);
+    --hw-color-on-action-default: var(--hw-palette-dark-on-action-default);
+    --hw-color-action-secondary: var(--hw-palette-dark-action-secondary);
+    --hw-color-action-secondary-hover: var(--hw-palette-dark-action-secondary-hover);
+    --hw-color-on-action-secondary: var(--hw-palette-dark-on-action-secondary);
+    --hw-color-action-outline-hover: var(--hw-palette-dark-action-outline-hover);
+    --hw-color-action-outline-active: var(--hw-palette-dark-action-outline-active);
+    --hw-color-action-outline-border: var(--hw-palette-dark-action-outline-border);
+    --hw-color-action-outline-border-active: var(--hw-palette-dark-action-outline-border-active);
+    --hw-color-action-light: var(--hw-palette-dark-action-light);
+    --hw-color-action-light-hover: var(--hw-palette-dark-action-light-hover);
+    --hw-color-action-light-active: var(--hw-palette-dark-action-light-active);
+    --hw-color-on-action-light: var(--hw-palette-dark-on-action-light);
+    --hw-color-danger-active: var(--hw-palette-dark-danger-active);
+    --hw-color-choice-active: var(--hw-palette-dark-choice-active);
+    --hw-color-accordion-border: var(--hw-palette-dark-accordion-border);
+    --hw-color-accordion-focus: var(--hw-palette-dark-accordion-focus);
+    --hw-color-link: var(--hw-palette-dark-link);
+    --hw-color-link-hover: var(--hw-palette-dark-link-hover);
+    --hw-color-link-active: var(--hw-palette-dark-link-active);
+    --hw-color-link-visited: var(--hw-palette-dark-link-visited);
+    --hw-color-link-neutral: var(--hw-palette-dark-link-neutral);
+    --hw-color-link-neutral-hover: var(--hw-palette-dark-link-neutral-hover);
+    --hw-color-link-neutral-active: var(--hw-palette-dark-link-neutral-active);
+    --hw-color-breadcrumb-current: var(--hw-palette-dark-breadcrumb-current);
+    --hw-color-segment-selected: var(--hw-palette-dark-segment-selected);
+    --hw-color-on-segment-selected: var(--hw-palette-dark-on-segment-selected);
+    --hw-color-segment-hover: var(--hw-palette-dark-segment-hover);
+    --hw-color-table-row-hover: var(--hw-palette-dark-table-row-hover);
+    --hw-color-table-row-hover-odd: var(--hw-palette-dark-table-row-hover-odd);
+    --hw-color-badge-neutral-text: var(--hw-palette-dark-badge-neutral-text);
+    --hw-color-badge-neutral-background: var(--hw-palette-dark-badge-neutral-background);
+    --hw-color-badge-neutral-border: var(--hw-palette-dark-badge-neutral-border);
+    --hw-color-badge-info-text: var(--hw-palette-dark-badge-info-text);
+    --hw-color-badge-info-background: var(--hw-palette-dark-badge-info-background);
+    --hw-color-badge-info-border: var(--hw-palette-dark-badge-info-border);
+    --hw-color-badge-success-text: var(--hw-palette-dark-badge-success-text);
+    --hw-color-badge-success-background: var(--hw-palette-dark-badge-success-background);
+    --hw-color-badge-success-border: var(--hw-palette-dark-badge-success-border);
+    --hw-color-badge-warning-text: var(--hw-palette-dark-badge-warning-text);
+    --hw-color-badge-warning-background: var(--hw-palette-dark-badge-warning-background);
+    --hw-color-badge-warning-border: var(--hw-palette-dark-badge-warning-border);
+    --hw-color-badge-danger-text: var(--hw-palette-dark-badge-danger-text);
+    --hw-color-badge-danger-background: var(--hw-palette-dark-badge-danger-background);
+    --hw-color-badge-danger-border: var(--hw-palette-dark-badge-danger-border);
+    --hw-color-badge-neutral-dot: var(--hw-palette-dark-badge-neutral-dot);
+    --hw-color-avatar-border: var(--hw-palette-dark-avatar-border);
+    --hw-color-carousel-dot: var(--hw-palette-dark-carousel-dot);
+    --hw-color-carousel-dot-hover: var(--hw-palette-dark-carousel-dot-hover);
+    --hw-color-carousel-dot-border: var(--hw-palette-dark-carousel-dot-border);
+    --hw-color-rating-empty: var(--hw-palette-dark-rating-empty);
+    --hw-color-rating-fill: var(--hw-palette-dark-rating-fill);
+    --hw-color-rating-pressed: var(--hw-palette-dark-rating-pressed);
+    --hw-color-rating-outline: var(--hw-palette-dark-rating-outline);
+    --hw-color-pagination-menu-border: var(--hw-palette-dark-pagination-menu-border);
+    --hw-color-content-nav-marker-hover: var(--hw-palette-dark-content-nav-marker-hover);
+    --hw-color-search-term-border: var(--hw-palette-dark-search-term-border);
+    --hw-color-search-suggestion-border: var(--hw-palette-dark-search-suggestion-border);
+    --hw-color-search-clear: var(--hw-palette-dark-search-clear);
+    --hw-color-field-helper: var(--hw-palette-dark-field-helper);
+    --hw-color-field-error-text: var(--hw-palette-dark-field-error-text);
+    --hw-color-notice-success-border: var(--hw-palette-dark-notice-success-border);
+    --hw-color-notice-warning-border: var(--hw-palette-dark-notice-warning-border);
+    --hw-color-notice-danger-border: var(--hw-palette-dark-notice-danger-border);
+    --hw-color-notice-info-border: var(--hw-palette-dark-notice-info-border);
+    --hw-color-notice-neutral-text: var(--hw-palette-dark-notice-neutral-text);
+    --hw-color-notice-warning-text: var(--hw-palette-dark-notice-warning-text);
+    --hw-color-divider-gold: var(--hw-palette-dark-divider-gold);
+    --hw-color-divider-tertiary: var(--hw-palette-dark-divider-tertiary);
+    --hw-color-code-surface: var(--hw-color-surface-muted);
+    --hw-color-code-text: var(--hw-color-text);
+    --hw-color-code-border: var(--hw-color-border);
+    --hw-color-code-comment: var(--hw-color-text-subtle);
+    --hw-color-code-punctuation: var(--hw-color-text-muted);
+    --hw-color-code-keyword: var(--hw-color-info);
+    --hw-color-code-property: var(--hw-color-info);
+    --hw-color-code-string: var(--hw-color-success);
+    --hw-color-code-constant: var(--hw-color-warning);
+    --hw-color-code-attribute: var(--hw-color-warning);
+    --hw-color-code-tag: var(--hw-color-danger);
+    --hw-color-code-type: var(--hw-color-text);
+    --hw-color-code-function: var(--hw-color-text);
+  }
+
+  :where([data-hw-mode="system"]) {
+    color-scheme: light dark;
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :where([data-hw-mode="system"]) {
     --hw-color-canvas: var(--hw-palette-dark-canvas);
     --hw-color-surface: var(--hw-palette-dark-surface);
     --hw-color-surface-raised: var(--hw-palette-dark-surface-raised);

@@ -3,16 +3,17 @@ import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { normalizeRatingMax, normalizeRatingValue } from '@hawiyah/core';
 import { isDisabled } from '@hawiyah/core/internal';
 import { HwTexts } from './text';
-import { controlAria, fieldEnd, fieldLegend, groupFocus } from './field-templates';
+import { groupFocus, HwGroupFrameComponent } from './field';
 import { HwExpandedValueControl } from './value-control';
 
-@Component({selector: 'hw-rating', exportAs: 'hwRating', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwRatingComponent), multi: true}], template: `<fieldset class="hw-field hw-rating" [disabled]="disabled" [attr.data-hw-readonly]="readOnly || null" ${controlAria} ${groupFocus}>${fieldLegend}@for (rating of ratings; track rating) {<label><input type="radio" [name]="name || controlId" [attr.form]="form" [value]="rating" [checked]="currentInput === rating" [required]="required" [attr.aria-disabled]="readOnly || null" (click)="guardClick($event)" (keydown)="guardKey($event)" (change)="changed($event, rating)" (blur)="touch()"><span aria-hidden="true">★</span><span class="hw-sr-only">{{ texts.call('getRatingLabel', getRatingLabel, [rating, total]) }}</span></label>}${fieldEnd}</fieldset>`})
+@Component({selector: 'hw-rating', exportAs: 'hwRating', standalone: true, imports: [HwGroupFrameComponent], providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwRatingComponent), multi: true}], template: `@let field = frame;<fieldset class="hw-field hw-rating" [hw-group-frame]="field" [attr.id]="field.givenId" [attr.data-hw-readonly]="readOnly || null" [attr.aria-label]="ariaLabel" ${groupFocus}>@for (rating of ratings; track rating) {<label><input type="radio" [name]="name || controlId" [attr.form]="form" [value]="rating" [checked]="currentInput === rating" [required]="required" [attr.aria-disabled]="readOnly || null" (click)="guardClick($event)" (keydown)="guardKey($event)" (change)="changed($event, rating)" (blur)="touch()"><span aria-hidden="true">★</span><span class="hw-sr-only">{{ texts.call('getRatingLabel', getRatingLabel, [rating, total]) }}</span></label>}</fieldset>`})
 export class HwRatingComponent extends HwExpandedValueControl<number> {
   override value = 0; protected emptyValue() { return 0; }
   @Input() max = 5;
   /** Accessible name of each rating option. */
   @Input() getRatingLabel?: string | ((value: number, max: number) => string);
   protected readonly texts = new HwTexts('hw-rating');
+  protected override resolveFrame() { return super.resolveFrame({ group: true }); }
   protected get total() { return normalizeRatingMax(this.max); }
   protected get currentInput() { return Math.floor(normalizeRatingValue(this.value, this.total)); }
   protected get ratings() { return Array.from({length: this.total}, (_, i) => i + 1); }

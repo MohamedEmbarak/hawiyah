@@ -46,7 +46,7 @@
   .hw-stepper-mobile { --_hw-ring-value: light-dark(var(--hw-color-primary), var(--hw-color-primary-text)); --_hw-ring-track: light-dark(var(--hw-color-border), color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-surface))); }
 }
 @supports not (color: light-dark(white, black)) {
-  :where([data-hw-mode='dark']) .hw-stepper-mobile { --_hw-ring-value: var(--hw-color-primary-text); --_hw-ring-track: color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-surface)); }
+  .hw-stepper-mobile { --_hw-ring-value: var(--_hw-dark-on, var(--hw-color-primary)) var(--_hw-dark-off, var(--hw-color-primary-text)); --_hw-ring-track: var(--_hw-dark-on, var(--hw-color-border)) var(--_hw-dark-off, color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-surface))); }
 }
 .hw-stepper-ring { --hw-color-primary: var(--_hw-ring-value); --hw-color-border: var(--_hw-ring-track); }
 @media print {

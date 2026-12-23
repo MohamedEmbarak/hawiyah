@@ -2,7 +2,7 @@
 source:
   summary: 5be92c21dd03
   what-the-two-packages-supply: b1baf391a3f7
-  loading-the-stylesheet: d1567df55fcf
+  loading-the-stylesheet: 3b5c147fce4d
   without-a-build-step: 2350e542f1c2
   markup-written-by-the-application: 2b18c42d3e22
   components-with-a-controller: ff619564f1dd

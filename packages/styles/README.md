@@ -225,7 +225,8 @@ without it.
 about cookies and a floating button write their sizes to `html`: `--hw-sticky-offset`,
 `--hw-floating-offset`, `--hw-cookie-consent-size` and `--hw-floating-block-size`. The heading
 that a link leads to and the control that receives the focus then stop beside them, not under
-them (`scroll-padding`). Each is 0 until something writes it.
+them (`scroll-padding`). Each is 0 until something writes it. A field and a group stop
+`--hw-space-2` further, and a control with room for the label above it (`scroll-margin`).
 
 **A page on paper.** `styles.css` ends with the rules for print. They leave out navigation, site
 verification, notices, open menus and buttons, print closed questions, slides and scrolling
