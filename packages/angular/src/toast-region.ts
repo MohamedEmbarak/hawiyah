@@ -8,11 +8,11 @@ export interface HwToastMessage { id: string; title?: string; message: string; t
 @Component({selector: 'hw-toast-region', standalone: true, imports: [HwIconComponent], template: `
   <section #region class="hw-toast-region" tabindex="-1" [attr.data-variant]="variant" [attr.data-position]="position || null" [attr.aria-label]="texts.need('label', label)">
     @for (group of groups; track group) {
-      <div [attr.role]="group === 'polite' ? 'status' : 'alert'" [attr.aria-live]="group" [attr.data-hw-live]="group" aria-relevant="additions text">
+      <div [attr.role]="group === 'polite' ? 'status' : 'alert'" [attr.aria-live]="group" [attr.data-hw-live]="group" aria-atomic="false" aria-relevant="additions text">
         @for (toast of group === 'polite' ? polite : urgent; track toast.id) {
           <article class="hw-toast" [attr.data-hw-toast]="toast.id" [attr.data-tone]="toast.tone || 'info'">
             @if (variant === 'banner') {<span class="hw-toast-icon" aria-hidden="true"></span>}
-            <div class="hw-toast-content">@if (toast.title) {<strong>{{toast.title}}</strong>}<p>{{toast.message}}</p></div>
+            <div class="hw-toast-content" aria-atomic="true">@if (toast.title) {<strong>{{toast.title}}</strong>}<p>{{toast.message}}</p></div>
             @if (toast.dismissible !== false && hasDismissListener()) {
               <button type="button" class="hw-button hw-toast-dismiss" data-variant="ghost" data-hw-dismiss [attr.aria-label]="texts.call('getDismissLabel', getDismissLabel, [toast], 'a message can be dismissed')" (click)="requestDismiss(toast, $event)"><hw-icon name="cancel-01" size="md" /></button>
             }

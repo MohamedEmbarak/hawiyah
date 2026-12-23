@@ -20,7 +20,7 @@ export interface ToastRegionController { dismiss(target: string | HTMLElement): 
 export function createToastRegion(root: HTMLElement, options: ToastRegionOptions = {}): ToastRegionController {
   const scope = createCleanup();
   bindSettings(scope, root, 'ToastRegion', () => sync());
-  remember(scope, root, ['role', 'aria-live', 'aria-label', 'tabindex', 'data-variant', 'data-position']);
+  remember(scope, root, ['role', 'aria-live', 'aria-atomic', 'aria-label', 'tabindex', 'data-variant', 'data-position']);
   const originalRole = root.getAttribute('role');
   const originalLive = root.getAttribute('aria-live');
   const own = (element: HTMLElement) => {
@@ -37,11 +37,13 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
   for (const bucket of grouped) {
     const urgency = bucket.dataset.hwLive ?? bucket.getAttribute('aria-live');
     const urgent = urgency ? urgency === 'assertive' : bucket.getAttribute('role') === 'alert';
-    remember(scope, bucket, ['role', 'aria-live', 'aria-relevant']);
+    remember(scope, bucket, ['role', 'aria-live', 'aria-atomic', 'aria-relevant']);
     bucket.setAttribute('role', urgent ? 'alert' : 'status');
     bucket.setAttribute('aria-live', urgent ? 'assertive' : 'polite');
     if (!bucket.hasAttribute('aria-relevant')) bucket.setAttribute('aria-relevant', 'additions text');
   }
+  // A status and an alert are read as a whole unless they say otherwise, and a new message would repeat the older ones.
+  for (const live of grouped.length ? grouped : [root]) if (!live.hasAttribute('aria-atomic')) live.setAttribute('aria-atomic', 'false');
   if (grouped.length) {
     if (!originalRole || originalRole === 'alert' || originalRole === 'status') root.setAttribute('role', 'region');
     if (originalLive !== 'off') root.removeAttribute('aria-live');
@@ -53,6 +55,8 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
   const protectedControls = new Map<HTMLElement, string | null>();
   const generatedLabels = new Map<HTMLElement, string>();
   const dismissedNotices = new Set<HTMLElement>();
+  /** The contents that are read as a whole because of this controller. */
+  const wholeContents = new Set<HTMLElement>();
   const restoreControl = (button: HTMLElement) => {
     const hidden = protectedControls.get(button);
     if (hidden === null) button.removeAttribute('hidden');
@@ -67,6 +71,9 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
     for (const button of protectedControls.keys()) if (!own(button)) restoreControl(button);
     for (const button of generatedLabels.keys()) if (!own(button)) restoreLabel(button);
     for (const notice of dismissedNotices) if (!own(notice)) { notice.hidden = false; dismissedNotices.delete(notice); }
+    for (const content of wholeContents) if (!own(content)) { content.removeAttribute('aria-atomic'); wholeContents.delete(content); }
+    // A change inside a message is read with its title and not as a single word.
+    for (const content of root.querySelectorAll<HTMLElement>('.hw-toast-content:not([aria-atomic])')) if (own(content)) { content.setAttribute('aria-atomic', 'true'); wholeContents.add(content); }
     for (const button of root.querySelectorAll<HTMLElement>('[data-hw-dismiss]')) {
       const toast = button.closest<HTMLElement>('[data-hw-toast]');
       if (!toast || !own(toast) || !own(button)) continue;
@@ -99,6 +106,7 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
     for (const button of generatedLabels.keys()) restoreLabel(button);
     for (const notice of dismissedNotices) notice.hidden = false;
     dismissedNotices.clear();
+    for (const content of wholeContents) content.removeAttribute('aria-atomic');
   });
   const dismiss = (target: string | HTMLElement) => {
     if (scope.destroyed) return;

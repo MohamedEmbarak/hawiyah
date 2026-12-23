@@ -28,7 +28,7 @@ export function ToastRegion({ messages, onDismiss, label, getDismissLabel, varia
   }, [request]);
   const render = (message: ToastMessage) => <article key={message.id} className="hw-toast" data-hw-toast={message.id} data-tone={message.tone ?? 'info'}>
     {presentation === 'banner' && <span className="hw-toast-icon" aria-hidden="true" />}
-    <div className="hw-toast-content">{message.title && <strong>{message.title}</strong>}<p>{message.message}</p></div>
+    <div className="hw-toast-content" aria-atomic="true">{message.title && <strong>{message.title}</strong>}<p>{message.message}</p></div>
     {onDismiss && message.dismissible !== false && <Button type="button" variant="ghost" className="hw-toast-dismiss" data-hw-dismiss="" aria-label={dismissLabel?.(message) || undefined} onClick={event => {
       const notice = event.currentTarget.closest<HTMLElement>('[data-hw-toast]');
       if (region.current && notice) pending.current = prepareToastDismissFocus(region.current, notice);
@@ -39,7 +39,7 @@ export function ToastRegion({ messages, onDismiss, label, getDismissLabel, varia
     }}><Icon name="cancel-01" size="md" /></Button>}
   </article>;
   return <section {...props} ref={element => {region.current = element; assignRef(ref, element);}} className={cx('hw-toast-region', className)} tabIndex={props.tabIndex ?? -1} aria-label={name} data-variant={presentation} data-position={position ?? data['data-position']}>
-    <div role="status" aria-live="polite" aria-relevant="additions text" data-hw-live="polite">{messages.filter(message => !message.urgent).map(render)}</div>
-    <div role="alert" aria-live="assertive" aria-relevant="additions text" data-hw-live="assertive">{messages.filter(message => message.urgent).map(render)}</div>
+    <div role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions text" data-hw-live="polite">{messages.filter(message => !message.urgent).map(render)}</div>
+    <div role="alert" aria-live="assertive" aria-atomic="false" aria-relevant="additions text" data-hw-live="assertive">{messages.filter(message => message.urgent).map(render)}</div>
   </section>;
 }
