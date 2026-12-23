@@ -60,7 +60,9 @@
   border-block-end: 2px solid var(--_hw-toast-accent);
   border-radius: 0;
   color: var(--_hw-toast-text);
-  background-color: var(--_hw-toast-bg);
+  /* The tint is transparent in dark, so it lies on the colour of a surface and nothing of the page shows through. */
+  background-color: var(--hw-color-surface);
+  background-image: linear-gradient(var(--_hw-toast-bg) 0 0);
   box-shadow: var(--hw-toast-banner-shadow, 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -1px rgb(0 0 0 / .06));
   font-size: .875rem;
   line-height: 1.5;
