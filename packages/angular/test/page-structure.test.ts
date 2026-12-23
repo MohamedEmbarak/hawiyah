@@ -93,6 +93,27 @@ describe('hw-page-header', () => {
     // The region is always there, because projection cannot be detected; empty, the stylesheet hides it.
     expect(plain!.querySelector('.hw-page-header-actions')!.matches(':empty')).toBe(true);
   });
+  it('[PAGE-HEADER-04] [hwPageHeaderMeta] stands between the title and the description, and an empty region is empty for the stylesheet', () => {
+    const { root } = page(`<hw-page-header title="Services" description="All of them"><span hwPageHeaderMeta>Open</span></hw-page-header><hw-page-header title="Plain" />`);
+    const [header, plain] = [...root.querySelectorAll('header.hw-page-header')];
+    expect(Array.from(header!.querySelector('.hw-page-header-main')!.children, part => part.className)).toEqual(['', 'hw-page-header-actions']);
+    expect(Array.from(header!.querySelector('.hw-page-header-main > div')!.children, part => part.className || part.localName)).toEqual(['hw-page-header-title', 'hw-page-header-meta', 'p']);
+    expect(header!.querySelector('.hw-page-header-meta')!.textContent).toBe('Open'); expect(plain!.querySelector('.hw-page-header-meta')!.matches(':empty')).toBe(true);
+  });
+  it('[PAGE-HEADER-05] focus() goes to the title', () => {
+    const { root, fixture } = page(`<hw-page-header id="page" title="Services" /><hw-page-header title="Two" /><hw-page-header title="Three" />`);
+    const [title, ...others] = [...root.querySelectorAll<HTMLElement>('h1.hw-page-header-title')]; expect([title!.id, title!.tabIndex]).toEqual(['page-title', -1]); expect(document.activeElement).toBe(document.body);
+    (fixture.debugElement.children[0]!.componentInstance as { focus(): void }).focus(); expect(document.activeElement).toBe(title);
+    expect(new Set(others.map(heading => heading.id)).size).toBe(2); expect(others.every(heading => heading.id)).toBe(true);
+  });
+  it('[PAGE-HEADER-06] narrowLayout is written only when it stacks the actions', () => {
+    const { root, update } = page(`<hw-page-header title="Services" [narrowLayout]="layout" />`, { layout: 'wrap' as string }), written = () => root.querySelector('.hw-page-header')!.getAttribute('data-narrow-layout');
+    expect(written()).toBeNull(); update({ layout: 'stack' }); expect(written()).toBe('stack');
+  });
+  it('[PAGE-HEADER-07] a missing title is reported once and prints no empty heading', () => {
+    const warnings = missingTextWarnings(), { root } = page(`<hw-page-header [title]="none" /><hw-page-header title="" />`, { none: undefined });
+    expect(root.querySelector('h1')).toBeNull(); expect(warnings.filter(message => message.includes('hw-page-header requires "title"'))).toHaveLength(1);
+  });
 });
 
 describe('hw-portal-layout', () => {
@@ -124,6 +145,28 @@ describe('hw-portal-layout', () => {
     const warnings = missingTextWarnings(), bare = page(`<hw-portal-layout ${texts} [footerProps]="{externalLabel: 'new window'}" />`).root;
     expect(bare.querySelector('.hw-secondary-nav, .hw-breadcrumb')).toBeNull(); expect(bare.querySelector('.hw-portal-footer-support')!.hasAttribute('hidden')).toBe(true); expect(warnings).toEqual([]);
     page(layout(''), state); for (const name of ['secondaryLabel', 'breadcrumbLabel', 'footerLabel']) expect(warnings.filter(message => message.includes(`hw-portal-layout requires "${name}"`)), name).toHaveLength(1);
+  });
+  // The hosts of the other components stand between the layout and the element that carries the class.
+  const parts = (root: Element) => Array.from(root.querySelector('.hw-portal-layout')!.children, child => (child.className ? child : child.firstElementChild!).classList[0]);
+  it('[PORTAL-LAYOUT-05] [hwPortalTop] stands between the skip link and the header, and the header prints no second skip link', () => {
+    const warnings = missingTextWarnings(), { root } = page(layout().replace('<h1>', '<ng-container hwPortalTop><aside aria-label="Site">Checked</aside><section aria-label="Notice">Closed on Friday</section></ng-container><h1>'), state), top = root.querySelector('.hw-portal-layout-top')!;
+    expect(parts(root)).toEqual(['hw-skip-link', 'hw-portal-layout-top', 'hw-portal-header', 'hw-secondary-nav', 'hw-portal-layout-main', 'hw-portal-footer']);
+    expect(Array.from(top.children, child => child.localName)).toEqual(['aside', 'section']); expect(top.getAttribute('role')).toBeNull(); expect(top.matches(':empty')).toBe(false);
+    expect(root.querySelectorAll('.hw-skip-link')).toHaveLength(1); expect(root.querySelector('.hw-skip-link')!.textContent).toBe('Skip to content'); expect(root.querySelector('main')!.children).toHaveLength(2); expect(warnings).toEqual([]);
+  });
+  it('[PORTAL-LAYOUT-06] without content the region above the header is empty, so the stylesheet hides it', () => {
+    const { root, update } = page(layout().replace('<h1>', '@if (closed) {<p hwPortalTop>Closed</p>}<h1>'), { ...state, closed: false }), top = root.querySelector('.hw-portal-layout-top')!;
+    expect(top.matches(':empty')).toBe(true); update({ closed: true }); expect(top.textContent).toBe('Closed');
+  });
+});
+
+describe('hw-site-verification', () => {
+  const rest = checks.replace(/ domain\w*="[^"]*"/g, '');
+  it('[SITE-VERIFICATION-02] the texts about the domain are asked for only with a domain', () => {
+    const warnings = missingTextWarnings(); expect(rest).not.toContain('omain');
+    expect(page(`<hw-site-verification ${rest} />`).root.querySelectorAll('.hw-verification-checks section')).toHaveLength(1); expect(warnings).toEqual([]);
+    expect(page(`<hw-site-verification ${rest} domain="example.test" />`).root.querySelectorAll('.hw-verification-checks section')).toHaveLength(2);
+    for (const name of ['domainLabel', 'domainDescription']) expect(warnings.filter(message => message.includes(`hw-site-verification requires "${name}"`) && message.includes('domain is set')), name).toHaveLength(1);
   });
 });
 
@@ -202,6 +245,7 @@ it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-siz
     `Required input 'files' from component HwFileUploadListComponent must be specified`,
     `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"completed"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
+    `Type '"sheet"' is not assignable to type '"wrap" | "stack"'`,
     `Type '"subtle"' is not assignable to type '"default" | "neutral" | "standalone" | undefined'`,
     `Type '4' is not assignable to type '"sm" | "md" | "lg"'`,
     `Type '7' is not assignable to type 'HeadingLevel'`,

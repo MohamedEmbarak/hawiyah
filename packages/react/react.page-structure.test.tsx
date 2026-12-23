@@ -13,7 +13,7 @@ import { resetTextWarnings } from '@hawiyah/core';
 import { focusPath, stubNativeDialog } from '../../tests/helpers/native-dialog';
 import { Calendar, ContentNavigation, CookieConsent, DatePicker, Dialog, Drawer, EmptyState, MobileTopBar, NavigationDrawer, NotificationList, PageHeader, PortalFooter, PortalHeader, PortalLayout, ServiceCard, ServiceDetails, SiteVerification, TextField, Timeline } from './src/index.js';
 import { ConfirmationPanel, ResultsView, SummaryCard } from './src/index.js';
-import type { HeadingLevel, PortalLayoutProps } from './src/index.js';
+import type { HeadingLevel, PortalLayoutProps, SiteVerificationProps } from './src/index.js';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let container: HTMLDivElement; let root: Root; let warn: ReturnType<typeof vi.spyOn>;
@@ -79,6 +79,27 @@ describe('PageHeader', () => {
     expect(main.nextElementSibling).toBe(header.querySelector('nav')); expect(main.querySelector('nav')).toBeNull();
     expect(main.querySelector('.hw-page-header-actions > button')!.textContent).toBe('New'); expect(header.querySelectorAll('button')).toHaveLength(1);
   });
+  it('[PAGE-HEADER-04] meta stands between the title and the description, and an empty region is not in the page', async () => {
+    await render(<PageHeader title="Services" meta={<span>Open</span>} description="All of them" actions={<button>New</button>} />);
+    expect(Array.from(q('.hw-page-header-main').children, part => part.className)).toEqual(['', 'hw-page-header-actions']);
+    expect(Array.from(q('.hw-page-header-main > div').children, part => part.className || part.localName)).toEqual(['hw-page-header-title', 'hw-page-header-meta', 'p']);
+    await render(<PageHeader title="Services" meta={null} actions={false} description="" />);
+    expect(q('.hw-page-header').querySelectorAll('div, p')).toHaveLength(2);
+  });
+  it('[PAGE-HEADER-05] focus() of the ref, which stays the header, goes to the title', async () => {
+    const header = createRef<HTMLElement>(); await render(<PageHeader ref={header} id="page" title="Services" />);
+    const title = q('h1.hw-page-header-title'); expect([title.id, title.tabIndex]).toEqual(['page-title', -1]); expect(document.activeElement).toBe(document.body);
+    expect(header.current!.localName).toBe('header'); await act(async () => header.current!.focus()); expect(document.activeElement).toBe(title);
+    await render(<><PageHeader title="One" /><PageHeader title="Two" /></>); const ids = Array.from(container.querySelectorAll('h1'), heading => heading.id); expect(ids.every(Boolean)).toBe(true); expect(new Set(ids).size).toBe(2);
+  });
+  it('[PAGE-HEADER-06] narrowLayout is written only when it stacks the actions', async () => {
+    const written = () => q('.hw-page-header').getAttribute('data-narrow-layout');
+    await render(<PageHeader title="Services" />); expect(written()).toBeNull(); await render(<PageHeader title="Services" narrowLayout="wrap" />); expect(written()).toBeNull(); await render(<PageHeader title="Services" narrowLayout="stack" />); expect(written()).toBe('stack');
+  });
+  it('[PAGE-HEADER-07] a missing title is reported once and prints no empty heading', async () => {
+    await render(<><PageHeader title={undefined as unknown as string} /><PageHeader title="" /></>);
+    expect(container.querySelector('h1')).toBeNull(); expect(warnings().filter(message => message.includes('PageHeader requires "title"'))).toHaveLength(1);
+  });
 });
 
 describe('PortalLayout', () => {
@@ -121,6 +142,26 @@ describe('PortalLayout', () => {
     container.innerHTML = html; await act(async () => { root = hydrateRoot(container, node, { onRecoverableError: recovered }); });
     expect(recovered).not.toHaveBeenCalled(); expect(error).not.toHaveBeenCalled(); error.mockRestore();
     expect(links('Footer')).toEqual(['/contact']);
+  });
+  const parts = () => Array.from(q('.hw-portal-layout').children, child => child.classList[0]);
+  it('[PORTAL-LAYOUT-05] top stands between the skip link and the header, and the header prints no second skip link', async () => {
+    const top = <><aside aria-label="Site">Checked</aside><section aria-label="Notice">Closed on Friday</section></>;
+    await render(<PortalLayout {...layout} top={top} />);
+    expect(parts()).toEqual(['hw-skip-link', 'hw-portal-layout-top', 'hw-portal-header', 'hw-secondary-nav', 'hw-portal-layout-main', 'hw-portal-footer']);
+    expect(Array.from(q('.hw-portal-layout-top').children, child => child.localName)).toEqual(['aside', 'section']); expect(q('.hw-portal-layout-top').getAttributeNames()).toEqual(['class']);
+    expect(container.querySelectorAll('.hw-skip-link')).toHaveLength(1); expect(q('.hw-skip-link').textContent).toBe('Skip to content'); expect(warnings()).toEqual([]);
+  });
+  it('[PORTAL-LAYOUT-06] without content there is no region above the header', async () => {
+    for (const top of [undefined, null, false, ''] as ReactNode[]) { await render(<PortalLayout {...layout} top={top} />); expect(parts().slice(0, 2), String(top)).toEqual(['hw-skip-link', 'hw-portal-header']); }
+  });
+});
+
+describe('SiteVerification', () => {
+  const rest = { label: checks.label, detailsLabel: checks.detailsLabel, httpsLabel: checks.httpsLabel, httpsDescription: checks.httpsDescription };
+  it('[SITE-VERIFICATION-02] the texts about the domain are asked for only with a domain', async () => {
+    await render(<SiteVerification {...rest} />); expect(container.querySelectorAll('.hw-verification-checks section')).toHaveLength(1); expect(warnings()).toEqual([]);
+    await render(<SiteVerification {...{ ...rest, domain: 'example.test' } as unknown as SiteVerificationProps} />); expect(container.querySelectorAll('.hw-verification-checks section')).toHaveLength(2);
+    for (const name of ['domainLabel', 'domainDescription']) expect(warnings().filter(message => message.includes(`SiteVerification requires "${name}"`) && message.includes('domain is set')), name).toHaveLength(1);
   });
 });
 
@@ -180,10 +221,10 @@ describe('first focus of Dialog and Drawer', () => {
   });
 });
 
-it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][PORTAL-LAYOUT-03] removed names are type errors', () => {
+it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][PORTAL-LAYOUT-03][SITE-VERIFICATION-02] removed names are type errors', () => {
   const fixture = resolve('packages/react/fixtures/page-structure-types.tsx');
   const program = ts.createProgram([fixture], { strict: true, noEmit: true, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], skipLibCheck: true, isolatedModules: true });
   const diagnostics = ts.getPreEmitDiagnostics(program).map(diagnostic => `${diagnostic.file?.fileName.split('/').pop() ?? ''}:${diagnostic.file && diagnostic.start !== undefined ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start).line + 1 : 0} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`);
   expect(diagnostics).toEqual([]);
-  expect(readFileSync(fixture, 'utf8').match(/{\/\* @ts-expect-error/g)).toHaveLength(9);
+  expect(readFileSync(fixture, 'utf8').match(/{\/\* @ts-expect-error/g)).toHaveLength(11);
 }, 240_000);

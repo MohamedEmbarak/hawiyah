@@ -33,7 +33,7 @@ data and texts of `PortalFooter`: `links`, `groups`, `legalLinks`,
 `secondaryNavigation` is given; `breadcrumbLabel` when `breadcrumbs` are given;
 `footerLabel` (the footer's `navigationLabel`) when `footerProps.links` are given; and
 `footerProps.externalLabel` always, because footer links may be marked external.
-`mainId` uses Vue `useId` by default. Slots: `brand`, `notice`, `actions`, `support`,
+`mainId` uses Vue `useId` by default. Slots: `top`, `brand`, `notice`, `actions`, `support`,
 `partners`, `footer` and default (page content). `notice` and `actions` are forwarded
 to the header, `support`, `partners` and `footer` to the footer, and `brand` to both.
 
@@ -45,6 +45,29 @@ the menu after a client-side route change. In `PortalLayout` the same state is
 `:header-props="{ open, 'onUpdate:open': value => open = value }"`. In the menu, one
 press on another group heading opens it and closes the
 open one; the press itself closes nothing.
+
+## Above the header
+
+The skip link is the first element of the layout. The `top` slot follows it, over the
+full width of the page: the stamp of the platform, the question about cookies, then a
+notice for the whole site, in this order. Put content that belongs to the text column
+in a `Container`. Each part is a landmark with a name of its own; the region
+(`div.hw-portal-layout-top`) has no role and exists only while the slot has content.
+The region scrolls away; only the header can stay in view.
+
+```vue
+<PortalLayout v-bind="layout">
+  <template #top>
+    <SiteVerification v-bind="stamp" />
+    <Container v-if="!cookies.answered"><CookieConsent v-bind="cookieTexts" @consent="save" /></Container>
+    <Container v-if="closing"><Alert role="region" aria-label="تنبيه" tone="warning">{{ closing }}</Alert></Container>
+  </template>
+</PortalLayout>
+```
+
+Decide on the server whether the question and the notice are shown, for example from
+a cookie of the request: a part that appears after the first paint moves the page
+under the reader.
 
 ## Text is supplied by the application
 

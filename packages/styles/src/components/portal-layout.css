@@ -1,6 +1,9 @@
 /* Public portal composition. The 48rem disclosure breakpoint is Hawiyah policy,
    not an asserted Figma breakpoint. No viewport script or motion is required. */
-.hw-portal-layout { display: flex; flex-direction: column; min-block-size: 100dvh; color: var(--hw-color-text); background: var(--hw-color-canvas); font-family: var(--hw-font-sans); }
+.hw-portal-layout { position: relative; display: flex; flex-direction: column; min-block-size: 100dvh; color: var(--hw-color-text); background: var(--hw-color-canvas); font-family: var(--hw-font-sans); }
 .hw-portal-layout > *, .hw-portal-layout-main > * { min-inline-size: 0; }
+/* What stands above the header fills the window. A part brings its own padding (--_hw-page-gutter), or a Container around its
+   content. It scrolls away before a sticky header. */
+.hw-portal-layout-top:empty { display: none; }
 .hw-portal-layout-main { flex: 1; padding-block: var(--hw-space-8); }
 .hw-portal-layout-main > .hw-breadcrumb, .hw-portal-layout-main > hw-breadcrumb { display: block; margin-block-end: var(--hw-space-6); }

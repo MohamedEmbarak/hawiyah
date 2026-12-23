@@ -10,7 +10,7 @@ import {HwTexts} from './text';
     <details [open]="open" (toggle)="toggled($event)">
       <summary><span class="hw-verification-mark"><ng-content select="[hwVerificationMark]" /></span><span>{{texts.need('label', label)}}</span><span class="hw-verification-toggle">{{texts.need('detailsLabel', detailsLabel)}}<hw-icon name="arrow-down-01" /></span></summary>
       <div class="hw-verification-content"><div class="hw-verification-checks">
-        @if(domain){<section><hw-icon name="link-04" /><div>${headingTemplate('titleLevel',"{{texts.need('domainLabel', domainLabel)}} <bdi>{{domain}}</bdi>")}<p>{{texts.need('domainDescription', domainDescription)}}</p></div></section>}
+        @if(domain){<section><hw-icon name="link-04" /><div>${headingTemplate('titleLevel',"{{texts.need('domainLabel', domainLabel, 'domain is set')}} <bdi>{{domain}}</bdi>")}<p>{{texts.need('domainDescription', domainDescription, 'domain is set')}}</p></div></section>}
         <section><hw-icon name="lock-password" /><div>${headingTemplate('titleLevel',"{{texts.need('httpsLabel', httpsLabel)}}")}<p>{{texts.need('httpsDescription', httpsDescription)}}</p></div></section>
       </div>
       @if(registrationHref){<p class="hw-verification-registration"><a [href]="registrationHref" [attr.target]="registrationExternal ? '_blank' : null" [attr.rel]="registrationExternal ? 'noopener noreferrer' : null">{{texts.need('registrationLabel', registrationLabel, 'registrationHref is set')}} @if(registrationNumber){<bdi>{{registrationNumber}}</bdi>}@if(registrationExternal){@if(texts.need('externalLabel', externalLabel, 'registrationHref is set and registrationExternal is on'); as external){<span class="hw-sr-only"> {{external}}</span>}}</a></p>}
@@ -25,7 +25,8 @@ import {HwTexts} from './text';
 export class HwSiteVerificationComponent {
   /** Every text is supplied by the application; httpsLabel includes the protocol name. */
   @Input({required:true}) label=''; @Input({required:true}) detailsLabel='';
-  @Input() domain=''; @Input({required:true}) domainLabel=''; @Input({required:true}) domainDescription='';
+  /** domainLabel and domainDescription are required when domain is set. */
+  @Input() domain=''; @Input() domainLabel=''; @Input() domainDescription='';
   @Input({required:true}) httpsLabel=''; @Input({required:true}) httpsDescription='';
   /** registrationLabel is required when registrationHref is set, externalLabel when the link is also external. */
   @Input() registrationHref=''; @Input() registrationLabel=''; @Input() registrationNumber='';

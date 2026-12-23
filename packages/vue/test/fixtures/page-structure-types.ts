@@ -1,6 +1,6 @@
 // Type fixture for page-structure.test.ts. It is compiled, never run: every value marked with @ts-expect-error must be
 // rejected by the compiler (an unused marker is itself an error), and every unmarked value must compile.
-import type { CalendarSystem, Combobox, DataTable, DataTableColumn, Dialog, Direction, Drawer, EmptyState, FileUploadItem, FileUploadList, HeadingLevel, Link, MobileTopBar, NumberField, Option, Orientation, PageHeader, PasswordField, PinInput, PortalLayout, PortalLayoutFooterProps, PortalLayoutHeaderProps, PortalNavItem, Rating, SearchField, SecondaryNavItem, Select, StepItem, Textarea, TextField } from '../../src/index.js';
+import type { CalendarSystem, Combobox, DataTable, DataTableColumn, Dialog, Direction, Drawer, EmptyState, FileUploadItem, FileUploadList, HeadingLevel, Link, MobileTopBar, NumberField, Option, Orientation, PageHeader, PasswordField, PinInput, PortalLayout, PortalLayoutFooterProps, PortalLayoutHeaderProps, PortalNavItem, Rating, SearchField, SecondaryNavItem, Select, SiteVerification, StepItem, Textarea, TextField } from '../../src/index.js';
 
 type Props<Component extends abstract new (...args: never) => { $props: unknown }> = InstanceType<Component>['$props'];
 const layout = { brand: 'Portal', skipLabel: 'Skip', menuLabel: 'Menu', navigationLabel: 'Main' };
@@ -15,7 +15,8 @@ export const shared: { direction: Direction; orientation: Orientation; calendar:
 
 export const accepted = {
   layout: { ...layout, headerProps, footerProps, footerLabel: 'Footer', secondaryNavigation: [{ label: 'A', href: '/a', icon: 'home-06' }], secondaryLabel: 'Section', breadcrumbs: [{ label: 'Home' }], breadcrumbLabel: 'Path', mainId: 'content' } satisfies Props<typeof PortalLayout>,
-  header: { title: 'Services', headingLevel: 2 } satisfies Props<typeof PageHeader>,
+  verification: { label: 'Site', detailsLabel: 'Details', httpsLabel: 'Connection', httpsDescription: 'Look for HTTPS' } satisfies Props<typeof SiteVerification>,
+  header: { title: 'Services', headingLevel: 2, narrowLayout: 'stack' } satisfies Props<typeof PageHeader>,
   bar: { title: 'Services', headingLevel: level } satisfies Props<typeof MobileTopBar>,
   dialog: { title: 'Edit', closeLabel: 'Close', description: 'About', headingLevel: 3 } satisfies Props<typeof Dialog>,
   drawer: { title: 'Edit', closeLabel: 'Close', description: 'About', headingLevel: 3 } satisfies Props<typeof Drawer>,
@@ -44,6 +45,8 @@ export const provided = {
 export const rejected = {
   // @ts-expect-error [PAGE-HEADER-01] level was renamed headingLevel
   header: { title: 'Services', level: 2 } satisfies Props<typeof PageHeader>,
+  // @ts-expect-error [PAGE-HEADER-06] the actions wrap or stack
+  narrow: { title: 'Services', narrowLayout: 'sheet' } satisfies Props<typeof PageHeader>,
   // @ts-expect-error [HEADING-03] a heading level is 1 to 6
   empty: { title: 'None', headingLevel: 7 } satisfies Props<typeof EmptyState>,
   // @ts-expect-error [PORTAL-LAYOUT-01] the links of the header are headerProps.links

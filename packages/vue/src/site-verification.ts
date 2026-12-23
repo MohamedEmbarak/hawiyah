@@ -6,7 +6,7 @@ import {headingTag,needText,useValue} from './shared.js';
 
 export const SiteVerification=defineComponent({
   name:'HwSiteVerification',inheritAttrs:false,
-  props:{label:{type:String,required:true},detailsLabel:{type:String,required:true},domainLabel:{type:String,required:true},domainDescription:{type:String,required:true},httpsLabel:{type:String,required:true},httpsDescription:{type:String,required:true},registrationLabel:String,domain:String,registrationHref:String,registrationNumber:String,externalLabel:String,registrationExternal:{type:Boolean,default:true},open:{type:Boolean,default:undefined},defaultOpen:Boolean,/** Level of the two check headings, 1 to 6. */headingLevel:{type:Number as PropType<HeadingLevel>,default:2}},
+  props:{label:{type:String,required:true},detailsLabel:{type:String,required:true},/** Required with domain. */domainLabel:String,domainDescription:String,httpsLabel:{type:String,required:true},httpsDescription:{type:String,required:true},registrationLabel:String,domain:String,registrationHref:String,registrationNumber:String,externalLabel:String,registrationExternal:{type:Boolean,default:true},open:{type:Boolean,default:undefined},defaultOpen:Boolean,/** Level of the two check headings, 1 to 6. */headingLevel:{type:Number as PropType<HeadingLevel>,default:2}},
   emits:{'update:open':(_open:boolean)=>true},
   setup(props,{attrs,slots,emit}) {
     const model=useValue(()=>props.open,props.defaultOpen,open=>emit('update:open',open));
@@ -25,7 +25,7 @@ export const SiteVerification=defineComponent({
         h('summary',{onClick:(event:MouseEvent)=>{event.preventDefault();model.set(!model.asked());}},[slots.mark && h('span',{class:'hw-verification-mark'},slots.mark()),h('span',{},label),h('span',{class:'hw-verification-toggle'},[text('detailsLabel'),icon('arrow-down-01')])]),
         h('div',{class:'hw-verification-content'},[
           h('div',{class:'hw-verification-checks'},[
-            props.domain && check('link-04',text('domainLabel'),props.domain,text('domainDescription')),
+            props.domain && check('link-04',text('domainLabel','domain is set'),props.domain,text('domainDescription','domain is set')),
             check('lock-password',text('httpsLabel'),undefined,text('httpsDescription')),
           ]),
           props.registrationHref && h('p',{class:'hw-verification-registration'},h('a',{href:props.registrationHref,target:props.registrationExternal?'_blank':undefined,rel:props.registrationExternal?'noopener noreferrer':undefined},[text('registrationLabel','registrationHref is set'),props.registrationNumber && [' ',h('bdi',{},props.registrationNumber)],external && h('span',{class:'hw-sr-only'},' '+external)])),slots.default?.(),

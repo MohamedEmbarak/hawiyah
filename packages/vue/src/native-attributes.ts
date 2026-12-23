@@ -33,6 +33,7 @@ import {ErrorSummary as ErrorSummaryBase} from './error-summary.js';
 import {DateFields as DateFieldsBase} from './date-fields.js';
 import {IdentifierField as IdentifierFieldBase} from './identifier-field.js';
 import {ConfirmationPanel as ConfirmationPanelBase} from './confirmation-panel.js';
+import {PageHeader as PageHeaderBase} from './page-header.js';
 import {ResultsView as ResultsViewBase} from './results-view.js';
 
 // Vue forwards $attrs at runtime. Describe those native attributes to template
@@ -107,6 +108,7 @@ export const Popover = PopoverBase as unknown as WithExposed<typeof PopoverBase,
 export const Menu = MenuBase as unknown as WithExposed<typeof MenuBase, Overlay>;
 export const Calendar = CalendarBase as unknown as WithExposed<typeof CalendarBase, Focusable>;
 export const ConfirmationPanel = ConfirmationPanelBase as unknown as WithExposed<typeof ConfirmationPanelBase, Focusable>;
+export const PageHeader = PageHeaderBase as unknown as WithExposed<typeof PageHeaderBase, { focus(options?: FocusOptions): void }>;
 // With `multiple` the value is a list and without it a string, so a strict template takes a string ref or a list ref.
 type Chosen<Multiple extends boolean, List> = Multiple extends true ? List : string;
 type ToggleGroupInstance = InstanceType<typeof ToggleGroupBase>;

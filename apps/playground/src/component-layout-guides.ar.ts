@@ -155,13 +155,14 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
     usage: layoutPlatformGuides['portal-layout']!.usage,
     apiDescriptions: [
       'محتوى العلامة مطلوب، وتسمّي brandLabel العلامة المرسومة دون نص. لا تُعرض lang وdir إلا إذا قدّمهما التطبيق. يربط mainId رابط التجاوز بالمحتوى القابل للتركيز؛ يجب أن تكون المعرّفات الصريحة فريدة.',
+      'ما يظهر فوق الترويسة بعرض الصفحة: ختم المنصة وسؤال ملفات تعريف الارتباط وتنبيه للموقع كله. لكل جزء معلم باسم. تمرّ المنطقة مع التمرير ولا تشغل مساحة وهي فارغة.',
       'شكل واحد في كل المحوّلات. تضبط headerProps الخصائص homeHref وlinks وnavigationId وheadingLevel؛ ويأخذ React فيها actions وnotice أيضًا. تضبط footerProps الخصائص links وgroups وlegalLinks وdescription وcopyright وexternalLabel المطلوبة. وskipLabel وmenuLabel وnavigationLabel في المستوى الأعلى مطلوبة؛ وfooterLabel مطلوبة عند تمرير footerProps.links.',
-      'محتوى يقدّمه التطبيق. فتحات Vue: ‏brand وnotice وactions وfooter وsupport وpartners وdefault. إسقاط Angular: ‏[hwBrand] و[hwPortalNotice] و[hwPortalActions] و[hwFooterBrand] و[hwFooterSupport] و[hwFooterPartners] و[hwPortalFooter] والمحتوى الافتراضي.',
+      'محتوى يقدّمه التطبيق. فتحات Vue: ‏top وbrand وnotice وactions وfooter وsupport وpartners وdefault. إسقاط Angular: ‏[hwPortalTop] و[hwBrand] و[hwPortalNotice] و[hwPortalActions] و[hwFooterBrand] و[hwFooterSupport] و[hwFooterPartners] و[hwPortalFooter] والمحتوى الافتراضي.',
       'مجموعتان اختياريتان للتنقل ومسار الصفحة. secondaryLabel وbreadcrumbLabel مطلوبتان عند تمرير مجموعتيهما. تستخدم عناصر المسار label وhref؛ ويقبل React وVue أيضًا current.',
       'ركّب الأصناف المشتركة مع معلم main واحد، وحسّن الترويسة المحددة فقط. يستبدل المعرض المضمّن main بعنصر section لتجنب تداخل معالم الصفحات.',
     ],
     lifecycle: ['اعرض هيكلًا واحدًا حول محتوى التطبيق؛ يوفّر التطبيق عنوان الصفحة والمسارات والبيانات.', 'حسّن ترويسة Vanilla بعد التركيب وحرّرها قبل الاستبدال. يملك كل إطار عناصره وتنظيف أحداثه.', 'حدّث الروابط الحالية ومسار الصفحة والعنوان مع تغيّر المسار. يبقى تركيز الموجّه وdocument.title من مسؤوليات التطبيق.'],
-    accessibility: ['هدف تجاوز التنقل قابل للتركيز برمجيًا. احتفظ بمعلم main واحد في المستند.', 'سمِّ التنقل الرئيسي والثانوي ومسار الصفحة والتذييل بأسماء متميزة.', 'اضبط lang وdir للغة الحالية، وقدّم المحتوى والتسميات الميسّرة كلها بتلك اللغة. يمكن ضبط الاتجاه مستقلًا عن اللغة.'],
+    accessibility: ['رابط التجاوز أول عنصر في الهيكل، وهدفه قابل للتركيز برمجيًا. احتفظ بمعلم main واحد في المستند.', 'سمِّ التنقل الرئيسي والثانوي ومسار الصفحة والتذييل بأسماء متميزة.', 'اضبط lang وdir للغة الحالية، وقدّم المحتوى والتسميات الميسّرة كلها بتلك اللغة. يمكن ضبط الاتجاه مستقلًا عن اللغة.'],
     variants: ['ترويسة وتذييل', 'تنقل ثانوي ومسار صفحة', 'عربي RTL أو إنجليزي LTR'],
     frameworkNotes: 'يصدّر React وVue المكوّن PortalLayout. يصدّر Angular المكوّن HwPortalLayoutComponent بمحدّد hw-portal-layout. راجع PORTAL.md في الحزمة وشغّل المثال الأصلي مع ?preview=portal. وفّر mainId ومعرّفات التنقل الصريحة عند تسلسل جذور Angular بصورة مستقلة؛ لا يُدّعى تحقق SSR أو hydration في Angular.',
     limitations: ['حد طي التنقل عند 48rem قرار في هوية. يستخدم الهيكل رموز السمة الدلالية ولا يضيف حركة.', 'لا يتضمن محرّك توجيه أو مصادقة أو حقوقًا لأصول حكومية أو شهادة اعتماد من الهيئة.'],
@@ -372,14 +373,14 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
     summary: 'امنح الصفحة عنوانًا واضحًا ووصفًا موجزًا ومسار تنقل سياقيًا ومجموعة إجراءات قابلة للالتفاف.',
     usage: `<header class="hw-page-header" lang="ar" dir="rtl">
   <nav class="hw-breadcrumb" aria-label="مسار التنقل"><a href="./">الرئيسية</a><span aria-current="page">الطلبات</span></nav>
-  <div class="hw-page-header-main"><div class="hw-page-header-content"><h1>طلباتي</h1><p>راجع الطلبات المقدمة وأكمل المسودات المحفوظة.</p></div>
+  <div class="hw-page-header-main"><div><h1 class="hw-page-header-title" id="requests-title" tabindex="-1">طلباتي</h1><div class="hw-page-header-meta"><span class="hw-badge" data-tone="info">طلبان مفتوحان</span></div><p>راجع الطلبات المقدمة وأكمل المسودات المحفوظة.</p></div>
     <div class="hw-page-header-actions"><a class="hw-button" href="./services">بدء طلب</a></div>
   </div>
 </header>`,
-    apiDescriptions: ['عنوان مطلوب ووصف اختياري. تحدد headingLevel مستوى العنوان من 1 إلى 6 (الافتراضي 1).', 'سياق اختياري بعرض الصف الكامل. وفّر تنقلًا دلاليًا لمسار الصفحة.', 'مجموعة ملتفة من إجراءات الصفحة؛ وتجنّب العروض الثابتة عند ترجمة التسميات.', 'المسافة بين العناصر؛ تستخدم القيم الرقمية رموز تباعد بخطوة ربع rem، وتدعم المتغيّرات لواحق نقاط التوقف.'],
-    lifecycle: ['اعرض العنوان وإتاحة الإجراءات من المسار الحالي.', 'حدّث العنوان والإجراءات معًا بعد التنقل. يبقى تركيز الموجّه وdocument.title من مسؤوليات التطبيق.', 'تلتف الإجراءات عند تغيّر العرض، ولا يملك التخطيط مستمعين للأحداث أو خطوة إنهاء.'],
-    accessibility: ['يفضّل وجود h1 واحد على مستوى الصفحة. اختر عبر headingLevel مستوى أدنى داخل تركيب مضمّن.', 'اجعل الإجراء الأساسي خاصًا بالصفحة واحتفظ بتسميته المرئية.', 'إذا وُجدت ترويسة ثابتة، امنح العناوين المستهدفة بالروابط أو التركيز هامش تمرير كافيًا.'],
-    variants: ['عنوان فقط', 'وصف وإجراءات', 'صف لمسار التنقل'],
-    frameworkNotes: 'يقبل PageHeader في React الخصائص title وdescription وheadingLevel وbreadcrumb وactions. يقبل Vue الخصائص title وdescription وheadingLevel مع فتحتي breadcrumb وactions. ويقبل hw-page-header في Angular الخصائص title وdescription وheadingLevel، مع إسقاط [hwBreadcrumb] و[hwPageHeaderActions]. ويأتي أي محتوى آخر بعد صف العنوان في كل المحوّلات. يوفّر React حاليًا سمات header الأصلية بدل واجهة LayoutProps الكاملة؛ واضبط تباعده بمتغيّرات CSS عبر style.',
+    apiDescriptions: ['عنوان مطلوب ووصف اختياري. تحدد headingLevel مستوى العنوان من 1 إلى 6 (الافتراضي 1).', 'حالة الصفحة وبياناتها بين العنوان والوصف: شارة أو تاريخ آخر تعديل أو رقم مرجعي داخل bdi.', 'سياق اختياري بعرض الصف الكامل. وفّر تنقلًا دلاليًا لمسار الصفحة.', 'مجموعة ملتفة من إجراءات الصفحة، والإجراء الأساسي أولها؛ وتجنّب العروض الثابتة عند ترجمة التسميات. دون 40rem تأتي تحت الوصف، ومع narrowLayout="stack" تأتي بعضها تحت بعض بالعرض الكامل.', 'ينقل التركيز إلى العنوان. استدعها بعد تغيّر المسار: على ref في React، وعلى مرجع القالب في Vue، وعلى المكوّن في Angular.', 'المسافة بين العناصر؛ تستخدم القيم الرقمية رموز تباعد بخطوة ربع rem، وتدعم المتغيّرات لواحق نقاط التوقف.'],
+    lifecycle: ['اعرض العنوان وإتاحة الإجراءات من المسار الحالي.', 'حدّث العنوان والإجراءات معًا بعد التنقل، ثم استدعِ focus() واضبط document.title.', 'تلتف الإجراءات عند تغيّر العرض، ولا يملك التخطيط مستمعين للأحداث أو خطوة إنهاء.'],
+    accessibility: ['يفضّل وجود h1 واحد على مستوى الصفحة. اختر عبر headingLevel مستوى أدنى داخل تركيب مضمّن.', 'اجعل الإجراء الأساسي خاصًا بالصفحة واحتفظ بتسميته المرئية.', 'للعنوان tabindex بقيمة -1: ليس محطة لمفتاح Tab، ولا يظهر إطار التركيز إلا لمن يستخدم لوحة المفاتيح.'],
+    variants: ['عنوان فقط', 'وصف وإجراءات', 'حالة تحت العنوان', 'صف لمسار التنقل'],
+    frameworkNotes: 'يقبل PageHeader في React الخصائص title وmeta وdescription وheadingLevel وbreadcrumb وactions وnarrowLayout. يقبل Vue الخصائص title وdescription وheadingLevel وnarrowLayout مع الفتحات breadcrumb وtitle وmeta وactions. ويقبل hw-page-header في Angular الخصائص title وdescription وheadingLevel وnarrowLayout، مع إسقاط [hwBreadcrumb] و[hwPageHeaderMeta] و[hwPageHeaderActions]. ويأتي أي محتوى آخر بعد صف العنوان في كل المحوّلات. يوفّر React حاليًا سمات header الأصلية بدل واجهة LayoutProps الكاملة؛ واضبط تباعده بمتغيّرات CSS عبر style.',
   }),
 };

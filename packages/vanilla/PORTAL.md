@@ -7,8 +7,11 @@ without enhancement: do not put `hidden` or `data-open="false"` in initial HTML.
 
 ```html
 <div class="hw-portal-layout" lang="ar" dir="rtl">
+  <a class="hw-skip-link" data-hw="skip-link" href="#portal-content">انتقل إلى المحتوى</a>
+  <div class="hw-portal-layout-top">
+    <aside class="hw-site-verification" aria-label="معلومات الموقع">…</aside>
+  </div>
   <header class="hw-portal-header" data-hw="portal-header">
-    <a class="hw-skip-link" href="#portal-content">انتقل إلى المحتوى</a>
     <div class="hw-portal-notice">…</div>
     <a class="hw-portal-brand" href="/">هوية</a>
     <button class="hw-button hw-portal-menu-toggle" type="button" data-hw-portal-toggle>
@@ -41,7 +44,14 @@ const dispose = enhance(document.querySelector('.hw-portal-layout')!);
 // Dispose before replacing the shell.
 ```
 
-The order inside the header is the reading and tab order: skip link, notice,
+The skip link is the first element of the layout. `div.hw-portal-layout-top` (optional)
+follows it, over the full width of the page: the stamp of the platform, the question
+about cookies, then a notice for the whole site, in this order. Each part is a landmark
+with a name of its own; the region has no role and scrolls away. Put content that
+belongs to the text column in a `hw-container`, and let the server decide whether the
+question and the notice are in the markup, so that nothing moves after the first paint.
+
+The order inside the header is the reading and tab order: notice,
 brand, menu toggle, navigation, actions. `div.hw-portal-notice` (optional) holds
 application content above the brand, such as a site verification line; it is not
 a text input, so it gets no role, no `aria-*` attribute and no warning. Omit the
@@ -91,9 +101,8 @@ controller writes the label on a brand that is not a link (`a[href]`) and has no
 
 The skip link text is required content of the link (`skipLabel` in the framework
 adapters); a link without words shows its `data-hw-skip-label`, else the `skipLabel`
-of `enhance`. `createPortalHeader` binds every `a.hw-skip-link` inside the header as a
-packaged fragment link through `createSkipLink`; a skip link elsewhere is bound
-with `data-hw="skip-link"` or `createSkipLink(link)`. The markup keeps
+of `enhance`. The skip link of a layout is bound with `data-hw="skip-link"` or `createSkipLink(link)`;
+`createPortalHeader` binds every `a.hw-skip-link` inside a header that stands alone. The markup keeps
 `href="#portal-content"`; on interaction the href resolves to the current
 document under any `<base href>`, and a plain activation scrolls to the main
 container without animation and moves focus to it. The footer brand line,

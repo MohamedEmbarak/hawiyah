@@ -1,7 +1,7 @@
 /* Source structure: NIC master.js 1176–1310. Native details owns disclosure.
    Geometry below is a token-based Hawiyah composition, not a copied stamp asset. */
 .hw-site-verification { box-sizing: border-box; inline-size: 100%; color: var(--hw-color-text); background: var(--hw-color-surface-muted); border-block: 1px solid var(--hw-color-border); font: var(--hw-text-sm)/var(--hw-leading-normal) var(--hw-font-sans); }
-.hw-site-verification > details { max-inline-size: var(--hw-content-max); padding-inline: var(--hw-portal-gutter, var(--hw-space-8)); margin-inline: auto; }
+.hw-site-verification > details { box-sizing: border-box; max-inline-size: calc(var(--hw-content-max) + 2 * var(--_hw-page-gutter)); padding-inline: var(--_hw-page-gutter); margin-inline: auto; }
 .hw-site-verification summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); min-block-size: 2.75rem; padding-block: var(--hw-space-2); box-sizing: border-box; list-style: none; cursor: pointer; }
 .hw-site-verification summary::-webkit-details-marker { display: none; }
 .hw-verification-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; inline-size: 1.25rem; block-size: 1.25rem; }
@@ -24,11 +24,10 @@
    They follow the disclosure, at the inline end of its row, and stay visible while it is closed. */
 .hw-verification-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: var(--hw-space-2); min-block-size: 2.75rem; padding-block: var(--hw-space-1); box-sizing: border-box; }
 .hw-verification-actions:empty { display: none; }
-.hw-site-verification:has(> .hw-verification-actions:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: var(--hw-space-4); padding-inline: max(var(--hw-portal-gutter, var(--hw-space-8)), (100% - var(--hw-content-max)) / 2); }
+.hw-site-verification:has(> .hw-verification-actions:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: var(--hw-space-4); padding-inline: max(var(--_hw-page-gutter), (100% - var(--hw-content-max)) / 2); }
 .hw-site-verification:has(> .hw-verification-actions:not(:empty)) > details { max-inline-size: none; padding-inline: 0; margin-inline: 0; min-inline-size: 0; }
 .hw-verification-registration a { color: var(--hw-color-link); text-underline-offset: .25em; overflow-wrap: anywhere; }
 .hw-portal-masthead { min-inline-size: 0; }
-.hw-portal-masthead > .hw-portal-header, .hw-portal-masthead > hw-portal-header > .hw-portal-header { padding-inline: var(--hw-portal-gutter, var(--hw-space-8)); }
 .hw-portal-masthead > hw-portal-header { display: block; }
 .hw-portal-masthead[data-variant='sticky'] { position: sticky; inset-block-start: 0; z-index: var(--hw-z-sticky); }
 @media (prefers-reduced-motion:reduce) {
@@ -40,11 +39,4 @@
   .hw-site-verification :is(summary,a):focus-visible { outline-color: Highlight; }
 }
 .hw-portal-masthead .hw-site-verification > details { max-inline-size: none; }
-.hw-portal-masthead .hw-site-verification:has(> .hw-verification-actions:not(:empty)) { padding-inline: var(--hw-portal-gutter, var(--hw-space-8)); }
-@media (max-width:37.499rem) {
-  .hw-site-verification > details,
-  .hw-portal-masthead > .hw-portal-header,
-  .hw-portal-masthead > hw-portal-header > .hw-portal-header { padding-inline: var(--hw-portal-gutter, var(--hw-space-4)); }
-  .hw-site-verification:has(> .hw-verification-actions:not(:empty)),
-  .hw-portal-masthead .hw-site-verification:has(> .hw-verification-actions:not(:empty)) { padding-inline: var(--hw-portal-gutter, var(--hw-space-4)); }
-}
+.hw-portal-masthead .hw-site-verification:has(> .hw-verification-actions:not(:empty)) { padding-inline: var(--_hw-page-gutter); }

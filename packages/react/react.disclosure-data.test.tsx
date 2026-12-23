@@ -201,7 +201,7 @@ describe('PageHeader', () => {
     expect(container.querySelector('h1 a[href="#all"]')).not.toBeNull();
   });
   it('[SSR-01] server HTML with headingLevel 3 equals the first client render', async () => {
-    expect(await hydrates(<PageHeader title="Services" headingLevel={3} />)).toContain('<h3>');
+    expect(await hydrates(<PageHeader title="Services" headingLevel={3} />)).toMatch(/<h3 [^>]*>Services<\/h3>/);
   });
 });
 

@@ -2,7 +2,7 @@
   outline: var(--hw-focus-width) solid var(--hw-color-focus);
   outline-offset: var(--hw-focus-offset);
 }
-.hw-portal-footer { display: flex; flex-wrap: wrap; gap: var(--hw-space-8); justify-content: space-between; padding: var(--hw-space-8) clamp(1rem, 4vw, 3rem); border-block-start: 1px solid var(--hw-color-border); background: var(--hw-color-canvas); color: var(--hw-color-text); }
+.hw-portal-footer { display: flex; flex-wrap: wrap; gap: var(--hw-space-8); justify-content: space-between; border-block-start: 1px solid var(--hw-color-border); background: var(--hw-color-canvas); color: var(--hw-color-text); }
 .hw-portal-footer > div { flex: 1 1 16rem; }
 .hw-portal-footer strong { font-size: var(--hw-text-lg); }
 .hw-portal-footer nav { display: flex; flex-wrap: wrap; gap: var(--hw-space-4); }
@@ -15,16 +15,16 @@
   .hw-portal-footer { gap: var(--hw-space-5); }
 }
 :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
-  --hw-profile-footer-padding: 2.5rem 2rem;
+  --hw-profile-footer-padding: 2.5rem;
 }
 :where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
   --hw-profile-footer-padding: initial;
 }
 /* Footer form2:44049 / service1:52987: background-SA-Flag #074D31
-   in light mode, inline32. Height is content-driven, not the fixed frame520.
+   in light mode, inline32, the gutter of the page. Height is content-driven, not the fixed frame520.
    Existing simple PortalFooter markup and the composed columns both work. */
 .hw-portal-footer {
-  padding: var(--hw-profile-footer-padding, var(--hw-space-8) clamp(1rem, 4vw, 3rem));
+  padding: var(--hw-profile-footer-padding, var(--hw-space-8)) var(--_hw-page-gutter);
   background: var(--hw-dga-on, var(--hw-color-canvas)) var(--hw-dga-off, var(--hw-color-footer));
   color: var(--hw-dga-on, var(--hw-color-text)) var(--hw-dga-off, var(--hw-color-on-footer));
 }
