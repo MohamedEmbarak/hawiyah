@@ -22,6 +22,8 @@ export type { RovingFocus, RovingFocusOptions } from './roving-focus.js';
 export { createTypeahead, isTypeaheadKey } from './typeahead.js';
 export type { Typeahead, TypeaheadOptions } from './typeahead.js';
 export { clampRange } from './range.js';
+export { bindSlider, getMarkForKey, getRangeMidpoint, getRangeOrigin, getRangeProgress, getSliderMarks, getSliderScale, moveRangeThumb, nearestMark } from './slider.js';
+export type { PlacedMark, RangeThumb, SliderBinding, SliderScale, SliderScaleOptions } from './slider.js';
 export { isNumberStepLimit, stepNumberInput } from './number-step.js';
 export type { NumberStepRules } from './number-step.js';
 export { observeReadonlyChoice } from './readonly-choice.js';

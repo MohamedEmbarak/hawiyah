@@ -70,12 +70,9 @@ describe('Angular expansion behavior', () => {
     class Host { range: [number, number] = [20, 70]; }
     const fixture = host(Host, `<form><hw-range-slider ${withText.rangeSlider} label="Budget" lowerName="from" upperName="to" [(value)]="range" /></form>`);
     const ranges = fixture.nativeElement.querySelectorAll('input[type="range"]') as NodeListOf<HTMLInputElement>;
-    expect(ranges[0]!.max).toBe('70');
-    expect(ranges[1]!.min).toBe('20');
     input(ranges[0]!, '90'); fixture.detectChanges();
     expect(fixture.componentInstance.range).toEqual([70, 70]);
     expect(ranges[0]!.value).toBe('70');
-    expect(ranges[1]!.min).toBe('70');
     input(ranges[1]!, '10'); fixture.detectChanges();
     expect(fixture.componentInstance.range).toEqual([70, 70]);
     const data = new FormData(fixture.nativeElement.querySelector('form'));

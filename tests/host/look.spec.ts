@@ -349,7 +349,7 @@ test.describe('LOOK-03 choices and groups', () => {
     for (const theme of themes) {
       await wear(page, theme);
       for (const adapter of ADAPTERS) {
-        const outer = await rings(page, adapter, ['checkbox-off', 'checkbox-on', 'switch-off', 'switch-on', 'slider', 'range'].map((name) => [`${name} rest`, 'input'] as const));
+        const outer = await rings(page, adapter, ['checkbox-off', 'checkbox-on', 'switch-off', 'switch-on'].map((name) => [`${name} rest`, 'input'] as const));
         for (const [name, { ring, around, covers }] of Object.entries(outer)) { expect(ring, `${theme} ${adapter} ${name}`).toEqual(outside); expect(around, `${theme} ${adapter} ${name}`).toBeGreaterThanOrEqual(3); expect(covers, `${theme} ${adapter} ${name}`).toEqual([]); }
         const inner = await rings(page, adapter, [['segments rest', 'input:checked', 'label'], ['segments-outline rest', 'input:checked', 'label'], ['segments read-only', 'input:checked', 'label'], ['several rest', 'button:last-of-type'], ['several-outline rest', 'button:last-of-type'], ['several-outline read-only', 'button:first-of-type']]);
         for (const [name, { ring, inside }] of Object.entries(inner)) { expect(ring, `${theme} ${adapter} ${name}`).toEqual(joined); expect(inside, `${theme} ${adapter} ${name}`).toBeGreaterThanOrEqual(3); }

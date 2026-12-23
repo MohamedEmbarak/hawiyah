@@ -28,6 +28,7 @@ export type { StepItem } from './stepper.js';
 export type { Tone } from './shared.js';
 export { InputGroup } from './input-group.js';
 export { RangeSlider } from './range-slider.js';
+export type { SliderMark } from '@hawiyah/core';
 export { Rating, RatingDisplay } from './rating.js';
 export { ToastRegion } from './toast-region.js';
 export { Collapsible } from './collapsible.js';

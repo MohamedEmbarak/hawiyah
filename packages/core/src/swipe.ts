@@ -12,7 +12,7 @@ const RECENT = 100;
 /** Slower than this against the direction of the swipe, in pixels per millisecond, is an unsteady hand and no way back. */
 const STEADY = 0.05;
 /** Here a movement of the finger already has a meaning, or the application wants none. */
-const NO_SWIPE = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [data-hw-no-swipe]';
+const NO_SWIPE = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], .hw-range-slider-track, [data-hw-no-swipe]';
 
 type Axis = 'x' | 'y';
 /** Distance since the press in pixels, and speed at the end in pixels per millisecond, to the right and downwards. */

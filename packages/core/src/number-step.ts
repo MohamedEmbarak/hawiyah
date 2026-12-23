@@ -1,3 +1,5 @@
+import { sendInputEvent } from './input-event.js';
+
 export interface NumberStepRules {
   min?: number | string | null;
   max?: number | string | null;
@@ -10,7 +12,7 @@ const bound = (value: number | string | null | undefined): number | undefined =>
 };
 const anyStep = (step: number | string | null | undefined): boolean => typeof step === 'string' && step.trim().toLowerCase() === 'any';
 /** Decimal places of a finite number, also in exponent notation. */
-function places(value: number): number {
+export function places(value: number): number {
   const [digits = '', exponent = '0'] = String(value).split('e');
   return Math.max(0, (digits.split('.')[1]?.length ?? 0) - Number(exponent));
 }
@@ -39,7 +41,6 @@ export function isNumberStepLimit(value: number | null | undefined, direction: '
 export function stepNumberInput(input: HTMLInputElement, direction: 'up' | 'down'): boolean {
   if (input.readOnly || input.matches(':disabled, [aria-disabled="true"]') || isNumberStepLimit(input.valueAsNumber, direction, input)) return false;
   const before = input.value, max = bound(input.max), min = bound(input.min);
-  // valueAsNumber, not value: React tracks assignments to `value` and would then ignore the event below.
   if (before === '') input.valueAsNumber = min ?? Math.min(0, max ?? 0);
   else if (!anyStep(input.step)) { if (direction === 'up') input.stepUp(); else input.stepDown(); }
   else {
@@ -48,7 +49,6 @@ export function stepNumberInput(input: HTMLInputElement, direction: 'up' | 'down
     input.valueAsNumber = Math.max(min ?? -Infinity, Math.min(max ?? Infinity, Number(next.toFixed(Math.min(20, places(value))))));
   }
   if (input.value === before) return false;
-  const EventType = input.ownerDocument.defaultView?.Event;
-  if (EventType) for (const type of ['input', 'change']) input.dispatchEvent(new EventType(type, { bubbles: true }));
+  sendInputEvent(input, 'input'); sendInputEvent(input, 'change');
   return true;
 }

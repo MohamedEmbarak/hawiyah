@@ -67,6 +67,7 @@ export type { NumberFieldProps } from './number-field.js';
 export { NumberField } from './number-field.js';
 export type { SliderProps } from './slider.js';
 export { Slider } from './slider.js';
+export type { SliderMark } from '@hawiyah/core';
 export type { RangeSliderProps } from './range-slider.js';
 export { RangeSlider } from './range-slider.js';
 export type { RatingProps, RatingDisplayProps } from './rating.js';

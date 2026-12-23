@@ -75,7 +75,9 @@ export abstract class HwValueControl<T extends Given, Given = T> implements Cont
   /** Ids of the control's own label, hint and error: inside an hw-field the field's ids belong to the field's elements. */
   protected get decorationId(): string { return this.field ? this.generatedId : this.controlId; }
   protected get labelledBy(): string | null { return this.ariaLabelledby ?? (this.ariaLabel || this.label || !this.field ? null : this.field.labelId); }
-  protected get descriptionIds(): string | null { return fieldDescriptionIds(this.ariaDescribedby, this.field?.descriptionIds, this.hint && `${this.decorationId}-hint`, this.shownError && `${this.decorationId}-error`); }
+  protected get descriptionIds(): string | null { return fieldDescriptionIds(this.ariaDescribedby, this.field?.descriptionIds, this.hint && `${this.decorationId}-hint`, this.partIds, this.shownError && `${this.decorationId}-error`); }
+  /** The ids of parts of the component that describe the control, after the hint and before the error. */
+  protected get partIds(): string | null { return null; }
   /** The text of the one error element. A component that produces a validation message overrides it. */
   protected get shownError(): string { return this.error; }
   protected get invalid(): true | null { return this.error || this.ariaInvalid || this.field?.invalid || this.submissionInvalid ? true : null; }

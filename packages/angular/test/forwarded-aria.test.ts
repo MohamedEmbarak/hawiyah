@@ -34,8 +34,8 @@ describe('attributes on wrapper hosts', () => {
       expect(targets[2]!.getAttribute('aria-label')).toBe('Bound name'); expect(targets[2]!.getAttribute('aria-describedby')!.split(' ')[0]).toBe('note'); expect(targets[2]!.hasAttribute('aria-invalid')).toBe(false);
       update({ name: 'Renamed', described: null as unknown as string, invalid: true });
       expect(targets[2]!.getAttribute('aria-label')).toBe('Renamed'); expect(targets[2]!.getAttribute('aria-invalid')).toBe('true'); expect(hosts[2]!.hasAttribute('aria-label')).toBe(false);
-      // No label or legend element is rendered for a control that is named by an attribute alone.
-      for (const host of hosts) expect(host.querySelector('legend, label[for]:not(.hw-choice)')?.textContent ?? '').toBe(tag === 'hw-multi-select' ? 'Search options' : '');
+      // No label or legend element is rendered for a control that is named by an attribute alone. The thumbs of a range have names of their own.
+      for (const host of hosts) expect(host.querySelector('legend, label[for]:not(.hw-choice)')?.textContent ?? '').toBe(({ 'hw-multi-select': 'Search options', 'hw-range-slider': 'Minimum' } as Record<string, string>)[tag] ?? '');
     });
 
     it(`[ATTR-04] ${tag}: the host id, class and style stay on the host and the control keeps controlId`, () => {

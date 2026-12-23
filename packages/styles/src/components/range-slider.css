@@ -1,14 +1,46 @@
-.hw-range-slider { display: grid; gap: var(--hw-density-gap); margin: 0; padding: 0; border: 0; }
+/* RangeSlider
+   fieldset.hw-field.hw-range-slider >
+     legend.hw-label
+     div.hw-range-slider-labels > (span > label.hw-label[for={id}-lower] + output.hw-slider-value[for={id}-lower]) + the same for the upper one
+     div.hw-range-slider-track[data-joined=true][data-equal=true][data-readonly=true][style="--hw-range-start; --hw-range-end"] >
+       input.hw-slider[type=range]#{id}-lower + input.hw-slider[type=range]#{id}-upper
+     div.hw-slider-marks and div.hw-slider-limits as in slider.css
+     output.hw-range-slider-value[for="{id}-lower {id}-upper"], p.hw-hint, p.hw-error
+   The two properties are the places of the thumbs between the ends of the scale, from 0 to 1. data-joined says that a script
+   keeps the two inputs, which lie over each other on one track, in order. Without it they stand under each other. */
+.hw-range-slider { display: grid; gap: var(--hw-space-2); margin: 0; padding: 0; border: 0; }
 .hw-range-slider legend { padding: 0; margin-block-end: var(--hw-space-2); }
-.hw-range-slider :is(label, output) { font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; }
-/* The label stands directly over its slider, so the focus ring needs room of its own to clear the letters. */
-.hw-range-slider input[type='range'] { margin-block-start: calc(var(--hw-focus-offset) + var(--hw-focus-width)); }
-.hw-range-slider output { display: block; color: var(--hw-color-text-muted); }
+.hw-range-slider-labels { display: flex; justify-content: space-between; gap: var(--hw-space-4); }
+.hw-range-slider-labels > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--hw-space-2); min-inline-size: 0; overflow-wrap: anywhere; }
+.hw-range-slider-labels > span + span { justify-content: flex-end; text-align: end; }
+.hw-range-slider :is(label, .hw-range-slider-value) { font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; }
+.hw-range-slider-value { display: block; color: var(--hw-color-text-muted); }
+.hw-range-slider-track { --_hw-slider-from: var(--hw-range-start, 0); --_hw-slider-to: var(--hw-range-end, 0); display: grid; gap: var(--hw-space-2); }
+/* The box draws the one track, and the inputs only their thumbs. A press on a thumb belongs to the browser, every other one to
+   the script, which also separates two thumbs at one value. */
+.hw-range-slider-track[data-joined='true'] { cursor: pointer; touch-action: pan-y; }
+.hw-range-slider-track[data-joined='true']::before { content: ''; grid-area: 1 / 1; align-self: center; box-sizing: border-box; block-size: 0.375rem; border: 1px solid transparent; border-radius: var(--hw-radius-full); background: var(--_hw-slider-line); }
+/* In the upper half the lower thumb lies on top, in the lower half the upper one: the one that has more room to go. */
+.hw-range-slider-track[data-joined='true'] > .hw-slider { --_hw-slider-line: none; position: relative; grid-area: 1 / 1; pointer-events: none; }
+.hw-range-slider-track[data-joined='true'] > .hw-slider:first-of-type { z-index: calc(var(--hw-range-start, 0)); }
+.hw-range-slider-track[data-joined='true'] > .hw-slider:focus-visible { z-index: 2; }
+.hw-range-slider-track[data-joined='true']:not([data-equal='true']) > .hw-slider::-webkit-slider-thumb { pointer-events: auto; }
+.hw-range-slider-track[data-joined='true']:not([data-equal='true']) > .hw-slider::-moz-range-thumb { pointer-events: auto; }
 .hw-range-slider > .hw-hint { color: var(--hw-color-field-helper, var(--hw-color-text-muted)); font-size: var(--hw-profile-helper-size, var(--hw-text-sm)); }
 .hw-range-slider > .hw-error {
   color: var(--hw-color-field-error-text, var(--hw-color-danger));
   font-size: var(--hw-profile-error-size, var(--hw-text-sm));
 }
-/* The two sliders of a range stand further apart than a field and its hint. */
-.hw-range-slider > .hw-hint { margin-block-start: calc(var(--hw-space-2) - var(--hw-density-gap)); }
-.hw-range-slider > .hw-error { margin-block-start: calc(var(--hw-space-2) - var(--hw-density-gap) + var(--hw-profile-error-offset, 0px)); }
+.hw-range-slider > .hw-error { margin-block-start: var(--hw-profile-error-offset, 0px); }
+/* Two native sliders over each other would each draw a track, so this one draws itself with the colours of the system. */
+@media (forced-colors: active) {
+  .hw-range-slider-track[data-joined='true'] { --_hw-slider-track: Canvas; --_hw-slider-edge: CanvasText; --_hw-slider-fill: Highlight; }
+  .hw-range-slider-track[data-joined='true'] > .hw-slider { --_hw-slider-thumb: ButtonText; --_hw-slider-ring: ButtonText; appearance: none; outline: none; }
+  .hw-range-slider-track[data-joined='true'] > .hw-slider[aria-readonly='true'] { --_hw-slider-thumb: Canvas; }
+  .hw-range-slider:disabled > .hw-range-slider-track[data-joined='true'] { --_hw-slider-edge: GrayText; --_hw-slider-fill: GrayText; }
+  .hw-range-slider-track[data-joined='true'] > .hw-slider:disabled { --_hw-slider-thumb: GrayText; --_hw-slider-ring: GrayText; }
+  .hw-range-slider-track[data-joined='true']::before { forced-color-adjust: none; }
+  .hw-range-slider-track[data-joined='true'] > .hw-slider::-webkit-slider-thumb { forced-color-adjust: none; border-color: Canvas; outline-color: Highlight; }
+  .hw-range-slider-track[data-joined='true'] > .hw-slider::-moz-range-thumb { forced-color-adjust: none; border-color: Canvas; outline-color: Highlight; }
+  .hw-range-slider[aria-invalid='true']:not(:disabled) > .hw-range-slider-track { outline: 1px dashed CanvasText; outline-offset: var(--hw-focus-offset); }
+}

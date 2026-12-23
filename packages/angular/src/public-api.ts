@@ -25,6 +25,7 @@ export { HwNumberFieldComponent } from './number-field';
 export { HwPasswordFieldComponent } from './password-field';
 export { HwPinInputComponent } from './pin-input';
 export { HwRangeSliderComponent } from './range-slider';
+export type { SliderMark } from '@hawiyah/core';
 export { HwRatingComponent, HwRatingDisplayComponent } from './rating';
 export { HwSearchFieldComponent } from './search-field';
 export { HwSliderComponent } from './slider';

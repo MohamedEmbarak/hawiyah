@@ -26,7 +26,7 @@ const cases: Case[] = [
   { name: 'Switch', tag: 'hw-switch', attributes: 'name="f" label="Notify"', initial: false, changed: true, given: 'true', start: true, change: host => host.querySelector('input')!.click() },
   { name: 'RadioGroup', tag: 'hw-radio-group', attributes: 'name="f" label="City" [options]="cities"', initial: '', changed: 'jeddah', given: "'riyadh'", start: 'riyadh', change: host => host.querySelectorAll('input')[1]!.click() },
   { name: 'NumberField', tag: 'hw-number-field', attributes: 'name="f"', initial: null, changed: 7, given: '3', start: 3, change: host => type(host.querySelector('input')!, '7') },
-  { name: 'Slider', tag: 'hw-slider', attributes: 'name="f"', initial: 0, changed: 70, given: '35', start: 35, change: host => type(host.querySelector('input')!, '70') },
+  { name: 'Slider', tag: 'hw-slider', attributes: 'name="f"', initial: 50, changed: 70, given: '35', start: 35, change: host => type(host.querySelector('input')!, '70') },
   { name: 'RangeSlider', tag: 'hw-range-slider', attributes: 'lowerName="low" upperName="high" lowerLabel="Minimum" upperLabel="Maximum"', initial: [0, 100], changed: [30, 100], given: '[20, 80]', start: [20, 80], change: host => type(host.querySelector('input')!, '30') },
   { name: 'Rating', tag: 'hw-rating', attributes: 'name="f" [getRatingLabel]="rating"', initial: 0, changed: 4, given: '2', start: 2, change: host => host.querySelectorAll('input')[3]!.click() },
   { name: 'ToggleGroup', tag: 'hw-toggle-group', attributes: 'name="f" label="View" [options]="cities"', initial: '', changed: 'jeddah', given: "'riyadh'", start: 'riyadh', change: host => host.querySelectorAll('input')[1]!.click() },

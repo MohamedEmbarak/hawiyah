@@ -139,9 +139,9 @@ it('[RANGE-SLIDER-01][RANGE-SLIDER-03][FMT-02][FMT-04][choices-9][R16] RangeSlid
   const { host, render } = await mount(<div><form id="external" /><RangeSlider {...props} hint="تلميح" error="خطأ" /></div>);
   const fieldset = q(host, '#r');
   expect(fieldset.className).toBe('hw-field hw-range-slider'); expect(fieldset.hasAttribute('name')).toBe(false); expect(fieldset.hasAttribute('form')).toBe(false);
-  expect(children(fieldset)).toEqual(['legend.hw-label', 'label.hw-label', 'label.hw-label', 'p.hw-hint', 'p.hw-error']);
+  expect(children(fieldset)).toEqual(['legend.hw-label', 'div.hw-range-slider-labels', 'div.hw-range-slider-track', 'p.hw-hint', 'p.hw-error']);
   const [lower, upper] = Array.from(fieldset.querySelectorAll<HTMLInputElement>('input'));
-  expect(lower.parentElement!.textContent).toBe('الأدنى'); expect(lower.className).toBe('hw-slider'); expect(upper.parentElement!.localName).toBe('label');
+  expect(lower.labels![0]!.textContent).toBe('الأدنى'); expect(lower.className).toBe('hw-slider'); expect(upper.labels![0]!.className).toBe('hw-label');
   expect(lower.hasAttribute('aria-valuetext')).toBe(false); expect(lower.hasAttribute('required')).toBe(false);
   expect(new FormData(q<HTMLFormElement>(host, '#external')).getAll('price')).toEqual(['0', '100']);
   expect(fieldset.textContent).not.toMatch(/[–-]/);

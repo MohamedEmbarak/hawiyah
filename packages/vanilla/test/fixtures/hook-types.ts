@@ -78,10 +78,11 @@ exactly<Equal<vanilla.PinInputChangeDetail, { value: string } | { complete: stri
 exactly<Equal<vanilla.PopoverChangeDetail, { open: boolean }>>();
 exactly<Equal<vanilla.PortalHeaderChangeDetail, { open: boolean }>>();
 exactly<Equal<vanilla.RadioGroupChangeDetail, { value: string }>>();
-exactly<Equal<vanilla.RangeSliderChangeDetail, { value: [number, number] }>>();
+exactly<Equal<vanilla.RangeSliderChangeDetail, { value: [number, number] } | { commit: [number, number] }>>();
 exactly<Equal<vanilla.RatingChangeDetail, { value: number }>>();
 exactly<Equal<vanilla.ResultsViewChangeDetail, { sort: string } | { pageSize: number } | { retry: true }>>();
 exactly<Equal<vanilla.SearchFieldChangeDetail, { value: string } | { search: string }>>();
+exactly<Equal<vanilla.SliderChangeDetail, { value: number } | { commit: number }>>();
 exactly<Equal<vanilla.SummaryListChangeDetail, { action: SummaryListActionEvent }>>();
 exactly<Equal<vanilla.TabsChangeDetail, { value: string }>>();
 exactly<Equal<vanilla.TagInputChangeDetail, { value: string[] }>>();

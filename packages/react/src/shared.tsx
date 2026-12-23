@@ -155,8 +155,9 @@ export interface FieldProps extends ComponentPropsWithRef<'div'>, FieldDecoratio
   controlId?: string;
   required?: boolean;
 }
-/** The field of a component that reports a message of its own: that message is an alert, the application's `error` has no role. */
-export interface ReportingFieldProps extends FieldProps { errorRole?: 'alert' }
+/** The field of a component that reports a message of its own: that message is an alert, the application's `error` has no role.
+ * `moreIds` are parts of the component that describe the control, after the hint and before the error. */
+export interface ReportingFieldProps extends FieldProps { errorRole?: 'alert'; moreIds?: string }
 /** The one required marker, last child of label.hw-label or legend.hw-label. */
 export const requiredMarker = <span className="hw-required-marker" aria-hidden="true"> *</span>;
 /** A label and description provider for a single Hawiyah form control. */
@@ -169,12 +170,12 @@ export function ControlField(props: ReportingFieldProps) {
   return <FieldLayout {...props} parent={parent} />;
 }
 /** The markup of a field, for the components of the package. An application writes Field. */
-export function FieldLayout({ label, hint, error, errorRole, controlId, required, children, className, parent, ...props }: ReportingFieldProps & {parent?: FieldContextValue}) {
+export function FieldLayout({ label, hint, error, errorRole, moreIds, controlId, required, children, className, parent, ...props }: ReportingFieldProps & {parent?: FieldContextValue}) {
   const generatedId = useId();
   const id = controlId ?? parent?.id ?? `hw-field-${generatedId}`;
   const decorationId = parent ? `hw-field-${generatedId}` : id;
   const labelId = label != null ? `${decorationId}-label` : parent?.labelId;
-  const description = descriptionIds(parent?.description, hint ? `${decorationId}-hint` : undefined, error ? `${decorationId}-error` : undefined);
+  const description = descriptionIds(parent?.description, hint ? `${decorationId}-hint` : undefined, moreIds, error ? `${decorationId}-error` : undefined);
   const isRequired = required ?? parent?.required;
   return <FieldContext.Provider value={{ id, labelId, description, invalid: Boolean(error || parent?.invalid), required: isRequired }}>
     <div {...props} className={cx('hw-field', className)}>

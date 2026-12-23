@@ -35,6 +35,7 @@ export type RangeSliderChangeDetail = ChangeDetails['RangeSlider'];
 export type RatingChangeDetail = ChangeDetails['Rating'];
 export type ResultsViewChangeDetail = ChangeDetails['ResultsView'];
 export type SearchFieldChangeDetail = ChangeDetails['SearchField'];
+export type SliderChangeDetail = ChangeDetails['Slider'];
 export type SummaryListChangeDetail = ChangeDetails['SummaryList'];
 export type TabsChangeDetail = ChangeDetails['Tabs'];
 export type TagInputChangeDetail = ChangeDetails['TagInput'];

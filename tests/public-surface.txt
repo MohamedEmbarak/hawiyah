@@ -124,6 +124,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     createSearchField
     createSideNavigation
     createSkipLink
+    createSlider
     createStepProgress
     createStepper
     createSummaryList

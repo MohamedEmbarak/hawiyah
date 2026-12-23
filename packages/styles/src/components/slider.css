@@ -1,20 +1,75 @@
-:where(.hw-slider):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-color-focus);
-  outline-offset: var(--hw-focus-offset);
+/* Slider
+   div.hw-field[data-value-placement="label|thumb"] >
+     label.hw-label[for]
+     input.hw-slider[type=range][style="--hw-slider-value; --hw-slider-origin"][aria-describedby="{id}-hint {id}-min {id}-max {id}-error"]
+     div.hw-slider-marks[aria-hidden=true] > span.hw-slider-mark[data-active=true][style="--hw-slider-mark"] > span.hw-slider-mark-label
+     div.hw-slider-limits > span.hw-slider-min#{id}-min + span.hw-slider-max#{id}-max
+     output.hw-slider-value[for][aria-live=off][style="--hw-slider-value"]
+     p.hw-hint#{id}-hint, p.hw-error#{id}-error
+   Everything after the input is optional. The three properties are places between the ends of the scale, from 0 to 1: where the
+   thumb stands, where the filled part begins (without it at min), and where a mark stands. Without the first one, and so
+   without a script, the track is plain. range-slider.css has the two thumbs on one track. */
+.hw-slider {
+  --_hw-slider-from: min(var(--hw-slider-origin, -1), var(--hw-slider-value, -1));
+  --_hw-slider-to: max(var(--hw-slider-origin, -1), var(--hw-slider-value, -1));
+  box-sizing: border-box; appearance: none; display: block; inline-size: 100%; min-inline-size: 0; block-size: var(--hw-control-height); margin: 0; padding: 0; border: 0; border-radius: var(--hw-radius-sm);
+  background: transparent; color: var(--hw-color-primary); accent-color: var(--hw-color-primary); cursor: pointer;
 }
-.hw-slider, .hw-range-slider input[type='range'] { box-sizing: border-box; appearance: none; display: block; inline-size: 100%; min-inline-size: 0; block-size: var(--hw-control-height); margin: 0; padding: 0; border: 0; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-primary); accent-color: var(--hw-color-primary); cursor: pointer; }
-:is(.hw-slider, .hw-range-slider input[type='range'])::-webkit-slider-runnable-track { block-size: 0.375rem; border: 1px solid var(--_hw-slider-edge, var(--hw-color-border-strong)); border-radius: var(--hw-radius-full); background: var(--_hw-slider-track, var(--hw-color-surface-muted)); }
-:is(.hw-slider, .hw-range-slider input[type='range'])::-webkit-slider-thumb { appearance: none; inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: -0.5rem; border: 2px solid var(--hw-color-surface); border-radius: 50%; background: var(--_hw-slider-thumb, var(--hw-color-primary)); box-shadow: 0 0 0 1px var(--_hw-slider-ring, var(--hw-color-primary)); }
-:is(.hw-slider, .hw-range-slider input[type='range'])::-moz-range-track { block-size: 0.25rem; border: 1px solid var(--_hw-slider-edge, var(--hw-color-border-strong)); border-radius: var(--hw-radius-full); background: var(--_hw-slider-track, var(--hw-color-surface-muted)); }
-:is(.hw-slider, .hw-range-slider input[type='range'])::-moz-range-progress { block-size: 0.375rem; border-radius: var(--hw-radius-full); background: var(--_hw-slider-ring, var(--hw-color-primary)); }
-:is(.hw-slider, .hw-range-slider input[type='range'])::-moz-range-thumb { inline-size: 1rem; block-size: 1rem; border: 2px solid var(--hw-color-surface); border-radius: 50%; background: var(--_hw-slider-thumb, var(--hw-color-primary)); box-shadow: 0 0 0 1px var(--_hw-slider-ring, var(--hw-color-primary)); }
+/* The line of one thumb, and in range-slider.css of two: the filled part between two centres of a thumb, which is 1.25rem wide,
+   and an edge around the rest, which alone is too light beside the page. The thumb covers where the colours meet. */
+.hw-slider, .hw-range-slider-track {
+  --_hw-slider-line:
+    linear-gradient(calc(90deg * var(--_hw-inline-sign, 1)), transparent calc(0.625rem + var(--_hw-slider-from) * (100% - 1.25rem)), var(--_hw-slider-fill, var(--hw-color-primary)) 0 calc(0.625rem + var(--_hw-slider-to) * (100% - 1.25rem)), transparent 0) border-box,
+    linear-gradient(var(--_hw-slider-track, var(--hw-color-surface-hover)) 0 0) padding-box,
+    linear-gradient(var(--_hw-slider-edge, var(--hw-color-border-strong)) 0 0) border-box;
+}
+.hw-slider::-webkit-slider-runnable-track { box-sizing: border-box; block-size: 0.375rem; border: 1px solid transparent; border-radius: var(--hw-radius-full); background: var(--_hw-slider-line); }
+.hw-slider::-moz-range-track { box-sizing: border-box; block-size: 0.375rem; border: 1px solid transparent; border-radius: var(--hw-radius-full); background: var(--_hw-slider-line); }
+.hw-slider::-webkit-slider-thumb { appearance: none; box-sizing: border-box; inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: -0.5rem; border: 2px solid var(--hw-color-surface); border-radius: 50%; background: var(--_hw-slider-thumb, var(--hw-color-primary)); box-shadow: 0 0 0 1px var(--_hw-slider-ring, var(--_hw-slider-thumb, var(--hw-color-primary))); }
+.hw-slider::-moz-range-thumb { box-sizing: border-box; inline-size: 1.25rem; block-size: 1.25rem; border: 2px solid var(--hw-color-surface); border-radius: 50%; background: var(--_hw-slider-thumb, var(--hw-color-primary)); box-shadow: 0 0 0 1px var(--_hw-slider-ring, var(--_hw-slider-thumb, var(--hw-color-primary))); }
+@media (hover: hover) { .hw-slider:hover { --_hw-slider-thumb: var(--hw-color-primary-hover); } }
+.hw-slider:active { --_hw-slider-thumb: var(--hw-color-primary-active); }
+/* The ring lies around the thumb, which the keys move, and not around the whole width. */
+.hw-slider:focus-visible { outline: none; }
+.hw-slider:focus-visible::-webkit-slider-thumb { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: calc(var(--hw-focus-offset) + 1px); }
+.hw-slider:focus-visible::-moz-range-thumb { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: calc(var(--hw-focus-offset) + 1px); }
 /* Unavailable: a grey thumb on a quiet track. Read-only: a hollow thumb, because nothing can be dragged. */
-:is(.hw-slider, .hw-range-slider input[type='range']):disabled { --_hw-slider-edge: var(--hw-color-border); --_hw-slider-thumb: var(--hw-color-on-disabled); --_hw-slider-ring: var(--hw-color-on-disabled); cursor: not-allowed; }
-:is(.hw-slider, .hw-range-slider input[type='range'])[aria-readonly='true']:not(:disabled) { --_hw-slider-track: var(--hw-color-surface-hover); --_hw-slider-thumb: var(--hw-color-surface-hover); --_hw-slider-ring: var(--hw-color-border-strong); cursor: default; }
-:is(.hw-slider[aria-invalid='true'], .hw-range-slider[aria-invalid='true'] input[type='range']):not(:disabled) { --_hw-slider-edge: var(--hw-color-danger); --_hw-slider-ring: var(--hw-color-danger); }
-.hw-slider-value { display: block; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; }
+.hw-slider:disabled, .hw-range-slider:disabled > .hw-range-slider-track { --_hw-slider-edge: var(--hw-color-border); --_hw-slider-fill: var(--hw-color-border); --_hw-slider-thumb: var(--hw-color-on-disabled); --_hw-slider-ring: var(--hw-color-on-disabled); cursor: not-allowed; }
+.hw-slider[aria-readonly='true']:not(:disabled), .hw-range-slider:not(:disabled) > .hw-range-slider-track[data-readonly='true'] { --_hw-slider-fill: var(--hw-color-border-strong); --_hw-slider-thumb: var(--hw-color-surface-hover); --_hw-slider-ring: var(--hw-color-border-strong); cursor: default; }
+.hw-slider[aria-invalid='true']:not(:disabled), .hw-range-slider[aria-invalid='true']:not(:disabled) :is(.hw-slider, .hw-range-slider-track) { --_hw-slider-edge: var(--hw-color-danger); --_hw-slider-ring: var(--hw-color-danger); }
+/* What follows the thumb closely reaches into the free part of the input, which is as high as every other control. */
+.hw-slider-value, .hw-slider-marks { --_hw-slider-free: calc((var(--hw-control-height) - 1.25rem) / 2); }
+.hw-slider-limits { display: flex; gap: var(--hw-space-4); margin-block-start: calc(-1 * var(--hw-space-2)); color: var(--hw-color-field-helper, var(--hw-color-text-muted)); font-size: var(--hw-text-xs); font-variant-numeric: tabular-nums; line-height: var(--hw-leading-normal); }
+.hw-slider-limits > * { min-inline-size: 0; max-inline-size: calc(50% - var(--hw-space-2)); overflow-wrap: anywhere; }
+.hw-slider-max { margin-inline-start: auto; text-align: end; }
+/* The value stands at the end of the line of the label, or in a line of its own over the thumb. That line is always there, so
+   nothing moves. Over the thumb the text steps back by the share of its width that the thumb has gone, and so stays above the
+   track at both ends. */
+.hw-slider-value { display: block; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; line-height: var(--hw-leading-normal); }
+.hw-field[data-value-placement] > .hw-label { order: -2; }
+.hw-field[data-value-placement] > .hw-slider-value { order: -1; }
+.hw-field[data-value-placement='label'] { grid-template-columns: minmax(0, 1fr) auto; }
+.hw-field[data-value-placement='label'] > :not(.hw-label, .hw-slider-value) { grid-column: 1 / -1; }
+.hw-field[data-value-placement='label'] > .hw-slider-value { grid-column: 2; align-self: end; }
+.hw-field[data-value-placement='thumb'] > .hw-slider-value {
+  position: relative; inset-inline-start: calc(0.625rem + var(--hw-slider-value, 0) * (100% - 1.25rem)); translate: calc(-100% * var(--hw-slider-value, 0) * var(--_hw-inline-sign, 1)) 0;
+  box-sizing: border-box; justify-self: start; max-inline-size: 100%; margin-block-end: calc(0.375rem - var(--_hw-slider-free) - var(--hw-space-2)); padding-inline: var(--hw-space-2); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-sm);
+  background: var(--hw-color-surface-raised); color: var(--hw-color-text); overflow-wrap: anywhere; pointer-events: none;
+}
+/* The marks stand under the track and not on it, where they would lie over the thumb. Each has a line of its own in one cell,
+   so the highest label counts. A label is centred under its tick and stays inside the width at both ends; in a narrow place
+   only the first and the last one are left. */
+.hw-slider-marks { display: grid; container-type: inline-size; margin-block-start: calc(0.125rem - var(--_hw-slider-free) - var(--hw-space-2)); color: var(--hw-color-field-helper, var(--hw-color-text-muted)); font-size: var(--hw-text-xs); font-variant-numeric: tabular-nums; line-height: var(--hw-leading-normal); pointer-events: none; }
+.hw-slider-mark { --_hw-slider-place: calc(0.625rem + var(--hw-slider-mark, 0) * (100cqi - 1.25rem)); position: relative; grid-area: 1 / 1; inset-inline-start: var(--_hw-slider-place); inline-size: 0; }
+.hw-slider-mark::before { content: ''; display: block; inline-size: 2px; block-size: 0.5rem; margin-inline-start: -1px; background: var(--_hw-slider-tick, var(--hw-color-border-strong)); }
+.hw-slider-mark[data-active='true'] { --_hw-slider-tick: var(--hw-color-primary); }
+.hw-slider-mark-label { display: block; inline-size: max-content; max-inline-size: 100cqi; translate: calc(var(--_hw-inline-sign, 1) * clamp(-1 * var(--_hw-slider-place), -50%, 100cqi - var(--_hw-slider-place) - 100%)) 0; }
+@container (inline-size < 30rem) { .hw-slider-mark:not(:first-child, :last-child) > .hw-slider-mark-label { display: none; } }
+.hw-slider:is(:disabled, [aria-readonly='true']) ~ .hw-slider-marks > .hw-slider-mark, .hw-range-slider:disabled > .hw-slider-marks > .hw-slider-mark, .hw-range-slider-track[data-readonly='true'] ~ .hw-slider-marks > .hw-slider-mark { --_hw-slider-tick: var(--hw-color-border-strong); }
 @media (forced-colors: active) {
-  :is(.hw-slider, .hw-range-slider input[type='range']):not([aria-readonly='true']) { appearance: auto; }
-  .hw-slider[aria-invalid='true'], .hw-range-slider[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):not(:disabled) { outline: 1px dashed CanvasText; outline-offset: var(--hw-focus-offset); }
-  .hw-slider[aria-invalid='true']:focus-visible, .hw-range-slider[aria-invalid='true'] :is(.hw-checkbox, .hw-radio, input[type='range']):focus-visible { outline: var(--hw-focus-width) dashed Highlight; }
+  .hw-slider:not([aria-readonly='true']) { appearance: auto; }
+  .hw-slider:focus-visible { outline: var(--hw-focus-width) solid Highlight; outline-offset: var(--hw-focus-offset); }
+  .hw-slider[aria-invalid='true']:not(:disabled) { outline: 1px dashed CanvasText; outline-offset: var(--hw-focus-offset); }
+  .hw-slider[aria-invalid='true']:focus-visible { outline: var(--hw-focus-width) dashed Highlight; }
+  .hw-slider-mark::before { forced-color-adjust: none; background: CanvasText; }
 }

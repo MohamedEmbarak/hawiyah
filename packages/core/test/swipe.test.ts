@@ -48,7 +48,7 @@ describe('createSwipe', () => {
   });
   it('[SWIPE-02] has nothing to turn with fewer than two items', () => { for (const count of [0, 1]) { const { target, moves, turns } = pages(undefined, { getCount: () => count }); swipe(target, slowly([200, 50], [100, 50])); expect([moves, turns]).toEqual([[], []]); } });
   it('[SWIPE-02] leaves alone what a finger already moves or selects', () => {
-    for (const markup of ['<input>', '<textarea></textarea>', '<select></select>', '<div contenteditable="true">Text</div>', '<div role="slider"></div>', '<div data-hw-no-swipe>Map</div>']) { const { target, turns } = pages(markup); swipe(target, slowly([200, 50], [100, 50])); expect(turns, markup).toEqual([]); }
+    for (const markup of ['<input>', '<textarea></textarea>', '<select></select>', '<div contenteditable="true">Text</div>', '<div role="slider"></div>', '<div class="hw-range-slider-track"></div>', '<div data-hw-no-swipe>Map</div>']) { const { target, turns } = pages(markup); swipe(target, slowly([200, 50], [100, 50])); expect(turns, markup).toEqual([]); }
     for (const markup of ['<a href="#">Link</a>', '<button>Button</button>', '<div contenteditable="false">Text</div>']) { const { target, turns } = pages(markup); swipe(target, slowly([200, 50], [100, 50])); expect(turns, markup).toEqual([1]); }
     const { target, turns } = pages(); const selection = getSelection()!; selection.selectAllChildren(target); swipe(target, slowly([200, 50], [100, 50])); expect(turns).toEqual([]); selection.removeAllRanges(); swipe(target, slowly([200, 50], [100, 50])); expect(turns).toEqual([1]);
   });

@@ -48,6 +48,9 @@ import { createPagination } from './pagination.js';
 import { createPasswordField } from './password-field.js';
 import { createNumberField } from './number-field.js';
 import { createRangeSlider } from './range-slider.js';
+import { createSlider } from './slider.js';
+export { createSlider };
+export type { SliderOptions, SliderController } from './slider.js';
 import { createRating } from './rating.js';
 import { createPinInput } from './pin-input.js';
 import { createTagInput } from './tag-input.js';
@@ -160,6 +163,7 @@ const factories = {
   'search-field': createSearchField,
   'side-navigation': createSideNavigation,
   'skip-link': createSkipLink,
+  slider: createSlider,
   'step-progress': createStepProgress,
   stepper: createStepper,
   'summary-list': createSummaryList,

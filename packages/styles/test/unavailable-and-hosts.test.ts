@@ -120,8 +120,8 @@ describe('tree toggle and tree indentation',()=>{
 describe('value text of the sliders',()=>{
   const value=declarations(slider,'.hw-slider-value');
   it('gives the slider output the look of the range output',()=>{
-    expect(value).toBe('display: block; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums;');
-    expect(token(declarations(rangeSlider,'.hw-range-slider output'),'color')).toBe(token(value,'color'));
+    expect(value).toBe('display: block; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; line-height: var(--hw-leading-normal);');
+    expect(token(declarations(rangeSlider,'.hw-range-slider-value'),'color')).toBe(token(value,'color'));
   });
   for(const mode of modes) it(`${mode.name}: the value text reaches 4.5:1 on every page surface`,()=>{
     for(const surface of ['surface','canvas','surface-muted','surface-raised']) expect(ratio(mode.color(token(value,'color')!),mode.color(surface),mode.color('surface')),surface).toBeGreaterThanOrEqual(4.5);
