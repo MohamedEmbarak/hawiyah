@@ -97,8 +97,8 @@ export abstract class HwCalendarBase<T extends Given, Given = T> extends HwExpan
       const count = this.visibleMonths === 2 ? this.hostElement.querySelectorAll('.hw-calendar-month').length : 0;
       if (count !== drawn) { drawn = count; months?.destroy(); months = observeDisplayedMonths(this.hostElement, displayed => { if (displayed !== this.shownMonths) { this.shownMonths = displayed; this.changeDetector.markForCheck(); } }); }
       // The day with the focus went with its month: the tab stop takes the focus, so that the keyboard stays in the calendar.
-      const held = this.held, page = this.hostElement.ownerDocument; this.held = false;
-      if (held && (!page.activeElement || page.activeElement === page.body)) this.focus();
+      const hadFocus = this.hadFocus, page = this.hostElement.ownerDocument; this.hadFocus = false;
+      if (hadFocus && (!page.activeElement || page.activeElement === page.body)) this.focus();
     });
     inject(DestroyRef).onDestroy(() => months?.destroy());
   }
@@ -114,7 +114,7 @@ export abstract class HwCalendarBase<T extends Given, Given = T> extends HwExpan
   protected get rules(): DateRangeRules & {calendar: CalendarSystem; min?: string; max?: string} { return {calendar: this.system, min: this.min || undefined, max: this.max || undefined, isDateDisabled: this.isDateDisabled, disabledDates: this.disabledDates, disabledWeekdays: this.disabledWeekdays}; }
 
   /** The day that had the focus last. Without one the view finds the tab stop: the chosen day, when it can be chosen. */
-  private focused = ''; private held = false; private shownMonths = 2;
+  private focused = ''; private hadFocus = false; private shownMonths = 2;
   private get displayed() { return this.visibleMonths === 2 ? this.shownMonths : 1; }
   protected get view(): CalendarView | null {
     const locale = this.language; if (!locale) return null;
@@ -154,7 +154,7 @@ export abstract class HwCalendarBase<T extends Given, Given = T> extends HwExpan
 
   private initialMonth = ''; private followed = false; private known?: string;
   override ngOnInit() { super.ngOnInit(); if (this.known === undefined) this.adopt(!this.month); this.initialMonth = this.followed ? '' : this.month; }
-  override ngDoCheck() { super.ngDoCheck(); this.held ||= Boolean(this.focusedDay()); }
+  override ngDoCheck() { super.ngDoCheck(); this.hadFocus ||= Boolean(this.focusedDay()); }
   ngOnChanges(changes: SimpleChanges) { if (changes['value'] && this.chosen !== this.known) this.adopt(!changes['month']); }
   override writeValue(value: Given | null) { super.writeValue(value); if (this.chosen !== this.known) this.adopt(); }
   /** The day when the calendar can move to it: the months follow only a day inside min and max. */
