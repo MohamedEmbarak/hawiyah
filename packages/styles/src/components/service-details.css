@@ -1,12 +1,54 @@
-.hw-service-details { display: grid; gap: var(--hw-space-5); }
-.hw-service-details > header :is(h1, h2, h3, h4, h5, h6) { margin: 0 0 var(--hw-space-3); font-size: var(--hw-text-2xl); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
-.hw-service-details > header p { margin: 0; max-inline-size: 65ch; color: var(--hw-color-text-muted); }
+/* ServiceDetails: one service in full. One markup in the four adapters:
+   <article class="hw-service-details"> <header><h2>Building permit</h2><p>What the service is for.</p></header>
+     <dl class="hw-description-list">the facts</dl> <section><h3>Requirements</h3><ul><li>…</li></ul></section>
+     further content <footer>the action</footer> </article>
+   With steps, documents, a heading of the facts, contact or faq the facts stand in a card beside the rest:
+   <article class="hw-service-details" data-layout="columns"> <header>…</header>
+     <div class="hw-service-layout">
+       <div class="hw-service-main">
+         <section><h3>Steps</h3><ol class="hw-service-steps" role="list">
+           <li>Fill in the form</li>
+           <li><div class="hw-service-step-title">Pay the fee</div><div>Within three days.</div></li></ol></section>
+         <section><h3>Requirements</h3><ul><li>…</li></ul></section>
+         <section><h3>Required documents</h3><ul class="hw-service-documents" role="list">
+           <li><a class="hw-link" href="/form.pdf" aria-describedby="form-meta"><span class="hw-icon" data-icon="download-01" aria-hidden="true"></span>Application form</a>
+             <bdi class="hw-service-document-meta" id="form-meta">PDF, 240 KB</bdi>
+             <div class="hw-service-document-description">Signed by the owner.</div></li>
+           <li><span class="hw-icon" data-icon="file-01" aria-hidden="true"></span>Copy of the deed</li></ul></section>
+         further content </div>
+       <aside class="hw-service-aside" aria-labelledby="facts"><h3 id="facts">Service details</h3>
+         <dl class="hw-description-list">the facts</dl> contact, frequent questions, the action </aside>
+     </div></article> */
+.hw-service-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-6); }
+/* The sizes of a title in PageHeader: as an h1 those of the page, else those of a section. */
+.hw-service-details > header :is(h1, h2, h3, h4, h5, h6) { margin: 0 0 var(--hw-space-3); font-size: var(--hw-text-2xl); font-weight: var(--hw-weight-bold); line-height: calc(32 / 24); overflow-wrap: anywhere; }
+.hw-service-details > header :is(h1, h2, h3, h4, h5, h6):not(h1) { font-size: var(--hw-text-xl); line-height: calc(30 / 20); }
+@media (min-width: 48rem) {
+  .hw-service-details > header :is(h1, h2, h3, h4, h5, h6) { font-size: var(--hw-text-3xl); line-height: calc(38 / 30); }
+  .hw-service-details > header :is(h1, h2, h3, h4, h5, h6):not(h1) { font-size: var(--hw-text-2xl); line-height: calc(32 / 24); }
+}
+.hw-service-details > header p { margin: 0; max-inline-size: 65ch; color: var(--hw-color-text-muted); overflow-wrap: anywhere; }
 .hw-service-details > :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); }
 .hw-service-details > ul { margin: 0; padding-inline-start: var(--hw-space-6); color: var(--hw-color-text-muted); }
-.hw-service-details > ul li + li { margin-block-start: var(--hw-space-2); }
-.hw-service-details > section > :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); }
-.hw-service-details > section > ul { padding-inline-start: var(--hw-space-6); color: var(--hw-color-text-muted); }
-.hw-service-details > footer:empty { display: none; }
+.hw-service-details > section, .hw-service-details :where(.hw-service-main) > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-3); }
+.hw-service-details > section > :is(h1, h2, h3, h4, h5, h6), .hw-service-details :where(.hw-service-main) > section > :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); }
+/* A list of the package keeps its own look. */
+.hw-service-details > section > :is(ul, ol):where(:not([class*='hw-'])), .hw-service-details :where(.hw-service-main) > section > :is(ul, ol):where(:not([class*='hw-'])) { margin: 0; padding-inline-start: var(--hw-space-6); color: var(--hw-color-text-muted); }
+.hw-service-details :is(ul, ol):where(:not([class*='hw-'])) > li + li { margin-block-start: var(--hw-space-2); }
+/* Angular always renders these places, without white space. */
+.hw-service-details > .hw-service-layout > :empty, .hw-service-details > footer:empty { display: none; }
+.hw-service-steps, .hw-service-documents { margin: 0; padding: 0; color: var(--hw-color-text-muted); list-style: none; }
+.hw-service-steps { counter-reset: hw-service-step; }
+.hw-service-steps > li { position: relative; box-sizing: border-box; min-block-size: 2rem; padding-block-start: calc((2rem - 1lh) / 2); padding-inline-start: calc(2rem + var(--hw-space-3)); overflow-wrap: anywhere; counter-increment: hw-service-step; }
+.hw-service-steps > li + li { margin-block-start: var(--hw-space-4); }
+.hw-service-steps > li::before { content: counter(hw-service-step); position: absolute; inset-block-start: 0; inset-inline-start: 0; display: grid; place-items: center; box-sizing: border-box; inline-size: 2rem; block-size: 2rem; border: 1px solid var(--hw-color-border-strong); border-radius: var(--hw-radius-full); color: var(--hw-color-text); font-size: var(--hw-text-sm); font-variant-numeric: tabular-nums; font-weight: var(--hw-weight-semibold); line-height: 1; }
+.hw-service-step-title { color: var(--hw-color-text); font-weight: var(--hw-weight-semibold); }
+/* The icon stands in the place of the marker, so that the names stand below each other also when one has no file. */
+.hw-service-documents > li { position: relative; padding-inline-start: calc(1.25rem + var(--hw-space-2)); color: var(--hw-color-text); overflow-wrap: anywhere; }
+.hw-service-documents > li + li { margin-block-start: var(--hw-space-3); }
+.hw-service-documents > li > .hw-link { display: inline; }
+.hw-service-documents > li > .hw-icon, .hw-service-documents > li > .hw-link > .hw-icon { --hw-icon-size: 1.25rem; position: absolute; inset-block-start: calc((1lh - 1.25rem) / 2); inset-inline-start: 0; }
+:is(.hw-service-document-meta, .hw-service-document-description) { color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
 /* Service page service1:21393/21394/21435 and form2:17299/17300/17331.
    The desktop reference content is1280 with832main +32gap +416aside.
    832+32+416=1280. minmax tracks preserve this ratio below the max width.
@@ -33,4 +75,17 @@
 @media (max-width: 37.499rem) {
   .hw-service-container { inline-size: calc(100% - 2 * var(--hw-content-gutter-mobile, 1rem)); }
   .hw-service-main { gap: 2rem; }
+}
+/* The width of the component decides here, and not that of the page. */
+.hw-service-details[data-layout='columns'] { container: hw-service-details / inline-size; }
+.hw-service-details > .hw-service-layout { grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-6); }
+.hw-service-details > .hw-service-layout > .hw-service-main { gap: var(--hw-space-6); }
+.hw-service-details > .hw-service-layout > .hw-service-aside { gap: var(--hw-space-4); padding: var(--hw-space-6); }
+.hw-service-details > .hw-service-layout > .hw-service-aside > :is(h1, h2, h3, h4, h5, h6) { margin: 0; color: var(--hw-color-heading); font-size: var(--hw-text-lg); font-weight: var(--hw-weight-bold); line-height: var(--hw-leading-heading); }
+.hw-service-details > .hw-service-layout > .hw-service-aside > .hw-description-list > div:first-child { padding-block-start: 0; }
+.hw-service-details > .hw-service-layout > .hw-service-aside > .hw-description-list:last-child > div:last-child { padding-block-end: 0; border-block-end: 0; }
+@container hw-service-details (min-width: 60rem) {
+  /* Two thirds and one third. Without an aside the main part has the whole width. */
+  .hw-service-details > .hw-service-layout { grid-template-columns: minmax(0, 2fr); grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--hw-space-8); }
+  .hw-service-details > .hw-service-layout > .hw-service-main { gap: var(--hw-space-8); }
 }

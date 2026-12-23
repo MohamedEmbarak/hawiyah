@@ -56,6 +56,7 @@ export type { AvatarItem } from './avatar-group.js';
 export type { DataTableColumn } from './data-table.js';
 export { ServiceCard } from './native-attributes.js';
 export { ServiceDetails } from './service-details.js';
+export type { ServiceDocument, ServiceStep } from './service-details.js';
 export { PortalHeader } from './portal-header.js';
 export { PortalFooter } from './portal-footer.js';
 export { CookieConsent } from './cookie-consent.js';
