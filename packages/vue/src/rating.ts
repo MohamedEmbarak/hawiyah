@@ -2,7 +2,8 @@ import { defineComponent, h, mergeProps, nextTick, ref } from "vue";
 import type { PropType } from "vue";
 import { normalizeRatingMax, normalizeRatingValue } from "@hawiyah/core";
 import { getGroupControl, isDisabled } from "@hawiyah/core/internal";
-import { controlHandle, cssValue, optionalText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { renderGroup, useFieldControl } from "./field.js";
+import { controlHandle, cssValue, optionalText, textOf, useFormReset, useValue } from "./shared.js";
 import { numberProps } from "./value-props.js";
 
 // A rating counts from 1 in whole stars.
@@ -17,12 +18,11 @@ export const Rating = defineComponent({
     getRatingLabel: [String, Function] as PropType<string | ((value: number, max: number) => string)>,
   },
   emits: { "update:modelValue": (_value: number) => true },
-  setup(props, { attrs, emit, expose }) {
-    const field = useField(props, attrs);
+  setup(props, { attrs, slots, emit, expose }) {
     const element = ref<HTMLInputElement>();
     const group = ref<HTMLFieldSetElement>();
     expose(controlHandle(group, getGroupControl));
-    useFailedSubmission(group, field.failed);
+    const field = useFieldControl(props, attrs, { element: group, group: true });
     const model = useValue(
       () => props.modelValue,
       props.defaultValue,
@@ -39,18 +39,11 @@ export const Rating = defineComponent({
     return () => {
       const count = normalizeRatingMax(props.max);
       const current = Math.floor(normalizeRatingValue(model.value.value, count));
-      return h(
-        "fieldset",
-        mergeProps(attrs, {
-          ref: group,
-          class: "hw-field hw-rating",
-          disabled: props.disabled,
-          "data-hw-readonly": props.readonly || undefined,
-          "aria-describedby": field.controlAttrs.value["aria-describedby"],
-          "aria-invalid": field.controlAttrs.value["aria-invalid"],
-        }),
+      const { id, givenId, required, disabled, readOnly } = field.value;
+      return renderGroup(
+        field.value,
+        slots,
         [
-          props.label && h("legend", { class: "hw-label" }, [props.label, props.required && requiredMarker()]),
           ...Array.from({ length: count }, (_, index) =>
             h(
               "label",
@@ -58,16 +51,16 @@ export const Rating = defineComponent({
                 h("input", {
                   ref: index === 0 ? element : undefined,
                   type: "radio",
-                  name: attrs.name ?? `${field.id.value}-rating`,
+                  name: attrs.name ?? `${id}-rating`,
                   form: attrs.form,
                   value: index + 1,
                   checked: current === index + 1,
-                  required: props.required,
-                  disabled: props.disabled,
+                  required,
+                  disabled,
                   "aria-label": textOf("Rating", "getRatingLabel", props.getRatingLabel, [index + 1, count]),
-                  "aria-disabled": props.readonly || undefined,
+                  "aria-disabled": readOnly || undefined,
                   onClick: (event: MouseEvent) => {
-                    if (props.readonly) {
+                    if (readOnly) {
                       event.preventDefault();
                       // Radios activate before click; restore the whole native group when cancellation rolls back only the target.
                       element.value?.closest('fieldset')?.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach(input => {
@@ -76,10 +69,10 @@ export const Rating = defineComponent({
                     }
                   },
                   onKeydown: (event: KeyboardEvent) => {
-                    if (props.readonly && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(event.key)) event.preventDefault();
+                    if (readOnly && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(event.key)) event.preventDefault();
                   },
                   onChange: (event: Event) => {
-                    if (!props.readonly && !isDisabled(event.currentTarget as HTMLInputElement))
+                    if (!readOnly && !isDisabled(event.currentTarget as HTMLInputElement))
                       model.set(index + 1);
                     void nextTick(syncRadios);
                   },
@@ -88,19 +81,8 @@ export const Rating = defineComponent({
               ],
             ),
           ),
-          props.hint &&
-            h(
-              "p",
-              { id: `${field.id.value}-hint`, class: "hw-hint" },
-              props.hint,
-            ),
-          props.error &&
-            h(
-              "p",
-              { id: `${field.id.value}-error`, class: "hw-error" },
-              props.error,
-            ),
         ],
+        { root: mergeProps(attrs, { id: givenId, ref: group, class: "hw-field hw-rating", "data-hw-readonly": readOnly || undefined }) },
       );
     };
   },
