@@ -1,5 +1,6 @@
 .hw-secondary-nav { color: var(--hw-color-text); background: var(--hw-color-surface); border-block-end: 1px solid var(--hw-color-border); overflow-x: auto; }
-.hw-secondary-nav ul { display: flex; flex-wrap: wrap; gap: var(--hw-space-2); max-inline-size: var(--hw-content-max); margin: 0 auto; padding: var(--hw-space-2) var(--hw-content-gutter-mobile, 1rem); list-style: none; }
+/* The first label starts where the content of the page starts, so the fill of its link reaches into the gutter. */
+.hw-secondary-nav ul { box-sizing: border-box; display: flex; flex-wrap: wrap; gap: var(--hw-space-2); margin: 0; padding: var(--hw-space-2) calc(max(var(--_hw-page-gutter), (100% - var(--hw-content-max)) / 2) - var(--hw-space-3)); list-style: none; }
 .hw-secondary-nav a { display: inline-flex; align-items: center; min-block-size: var(--hw-control-height); padding: var(--hw-space-2) var(--hw-space-3); color: inherit; text-decoration: none; border-block-end: 2px solid transparent; }
 .hw-secondary-nav a[aria-current='page'] { color: var(--hw-color-primary-text); border-block-end-color: currentColor; font-weight: var(--hw-weight-semibold); }
 .hw-secondary-nav a:hover { background: var(--hw-color-surface-hover); }

@@ -1,9 +1,15 @@
-.hw-container { inline-size: min(var(--hw-content-max), calc(100% - 3rem)); margin-inline: auto; }
-.hw-stack { display: flex; flex-direction: column; gap: var(--hw-gap, var(--hw-space-4)); min-inline-size: 0; }
-.hw-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-gap, var(--hw-space-3)); }
-@media (max-width: 40rem) {
-  .hw-container { inline-size: calc(100% - 2rem); }
+/* One edge for the page. Its header, secondary navigation, content, footer and the stamp of the platform keep this distance
+   to the window: 32px, and 16px below 37.5rem (Figma variables 50:3/4/5: 1280 / 32 / 16px; the frame widths are not
+   breakpoints). An application moves all of them with --hw-portal-gutter. */
+:where(.hw-container, .hw-portal-header, .hw-secondary-nav, .hw-portal-footer, .hw-site-verification) {
+  --_hw-page-gutter: var(--hw-portal-gutter, var(--hw-content-gutter, 2rem));
 }
+@media (max-width: 37.499rem) {
+  :where(.hw-container, .hw-portal-header, .hw-secondary-nav, .hw-portal-footer, .hw-site-verification) {
+    --_hw-page-gutter: var(--hw-portal-gutter, var(--hw-content-gutter-mobile, 1rem));
+  }
+}
+.hw-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-gap, var(--hw-space-3)); }
 /* CSS-only responsive layout. Every boundary resets local options, so a nested
    layout does not inherit its parent's breakpoint columns or padding. */
 :where(.hw-container, .hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar, .hw-center, .hw-spacer, .hw-aspect-ratio, .hw-section) {
@@ -39,13 +45,8 @@
   font-family: var(--hw-font-sans);
 }
 :where(.hw-stack, .hw-inline, .hw-grid, .hw-columns, .hw-sidebar) > * { min-inline-size: 0; }
-.hw-container { inline-size: min(var(--hw-layout-max-width), calc(100% - 2 * var(--hw-content-gutter, 1.5rem))); margin-inline: auto; }
+.hw-container { inline-size: min(var(--hw-layout-max-width), calc(100% - 2 * var(--_hw-page-gutter))); margin-inline: auto; }
 .hw-container[data-variant='fluid'] { inline-size: 100%; }
-@media (max-width: 37.499rem) {
-  /* Mobile gutter is a layout policy; the reference frame widths are not
-   themselves breakpoints. Figma variable 50:3/4/5: 1280 / 32 / 16px. */
-  .hw-container:not([data-variant='fluid']) { inline-size: min(var(--hw-layout-max-width), calc(100% - 2 * var(--hw-content-gutter-mobile, 1rem))); }
-}
 .hw-stack { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: var(--hw-layout-align); justify-content: var(--hw-layout-justify); gap: var(--hw-layout-current-gap); }
 .hw-inline { --hw-layout-align: center; display: flex; flex-direction: row; flex-wrap: var(--hw-layout-wrap); align-items: var(--hw-layout-align); justify-content: var(--hw-layout-justify); }
 .hw-grid, .hw-columns {
