@@ -18,14 +18,14 @@ export const Carousel = defineComponent({
     label: String,
     index: Number,
     defaultIndex: { type: Number, default: 0 },
-    previousLabel: { type: String, required: true },
-    nextLabel: { type: String, required: true },
+    previousLabel: String,
+    nextLabel: String,
     showIndicators: { type: Boolean, default: true },
     indicatorsLabel: String,
     emptyLabel: { type: String, required: true },
     carouselDescription: String,
     slideDescription: String,
-    getSlideLabel: { type: Function as PropType<(position: number, total: number) => string>, required: true },
+    getSlideLabel: [String, Function] as PropType<string | ((position: number, total: number) => string)>,
     loop: Boolean,
   },
   emits: { "update:index": (_value: number) => true },
@@ -38,14 +38,14 @@ export const Carousel = defineComponent({
     const slideLabel = (position: number, total: number) => textOf("Carousel", "getSlideLabel", props.getSlideLabel, [position, total]);
     return () => {
       const total = props.slides.length;
-      const stored = model.value.value;
-      const current = Math.max(0, Math.min(total - 1, Number.isFinite(stored) ? Math.floor(stored) : 0));
+      const shown = (held: number) => Math.max(0, Math.min(total - 1, Number.isFinite(held) ? Math.floor(held) : 0));
+      const current = shown(model.value.value);
       const select = (requested: number) => {
-        if (!total || !Number.isFinite(requested)) return;
-        const rounded = Math.floor(requested);
-        const next = props.loop ? ((rounded % total) + total) % total : Math.max(0, Math.min(total - 1, rounded));
-        if (next !== current) model.set(next);
+        if (!total) return;
+        const next = props.loop ? ((requested % total) + total) % total : Math.max(0, Math.min(total - 1, requested));
+        if (next !== shown(model.asked())) model.set(next);
       };
+      const step = (by: number) => select(shown(model.asked()) + by);
       return h(
         "section",
         mergeProps(attrs, {
@@ -76,8 +76,8 @@ export const Carousel = defineComponent({
           h("div", { class: "hw-carousel-controls" }, [
             props.showIndicators && total > 0 && h("div", {class: "hw-carousel-pagination", role: "group", "aria-label": needText("Carousel", "indicatorsLabel", props.indicatorsLabel, "showIndicators is on")}, props.slides.map((slide, index) => h("button", {class: "hw-carousel-dot", key: slide.id, type: "button", "aria-label": slideLabel(index + 1, total), "aria-current": index === current ? "true" : undefined, onClick: () => select(index)}))),
             h("div", {class: "hw-carousel-arrows"}, [
-              h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-previous": "", "aria-label": needText("Carousel", "previousLabel", props.previousLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.loop && current === 0 ? "true" : undefined, onClick: () => select(current - 1)}),
-              h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-next": "", "aria-label": needText("Carousel", "nextLabel", props.nextLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.loop && current === total - 1 ? "true" : undefined, onClick: () => select(current + 1)}),
+              h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-previous": "", "aria-label": needText("Carousel", "previousLabel", props.previousLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.loop && current === 0 ? "true" : undefined, onClick: () => step(-1)}),
+              h(Button, {class: "hw-carousel-arrow", variant: "secondary", type: "button", "data-hw-next": "", "aria-label": needText("Carousel", "nextLabel", props.nextLabel), disabled: total < 2, "aria-disabled": total > 1 && !props.loop && current === total - 1 ? "true" : undefined, onClick: () => step(1)}),
             ]),
             h(
               "span",

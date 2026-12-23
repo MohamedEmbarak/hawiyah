@@ -25,12 +25,12 @@ function onInvalidInside(reveal: () => void): void {
 @Component({selector: 'hw-filter-panel', standalone: true, imports: [HwIconComponent], template: `<form class="hw-filter-panel" [attr.action]="action || null" [attr.method]="method" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-open]="open" (submit)="submit($event)"><button type="button" class="hw-button hw-filter-panel-toggle" data-variant="outline" data-size="md" [attr.aria-expanded]="open" [attr.aria-controls]="contentId" (click)="setOpen(!open)"><hw-icon name="filter-horizontal" />{{ texts.need('filterLabel', filterLabel) }}@if (activeMessage; as message) {{{ ' ' }}<span class="hw-filter-panel-count">{{ message }}</span>}</button><div class="hw-filter-panel-content" [id]="contentId"><ng-content /><div class="hw-filter-panel-actions"><button type="submit" class="hw-button" data-variant="primary" data-size="md">{{ texts.need('applyLabel', applyLabel) }}</button>@if (hasClearListener()) {<button type="button" class="hw-button" data-variant="ghost" data-size="md" (click)="cleared.emit()">{{ texts.need('clearLabel', clearLabel, 'a clear listener is bound') }}</button>}</div></div></form>`})
 export class HwFilterPanelComponent extends HwNamedRoot {
   /** Text of the toggle, shown below 48rem. */
-  @Input({required: true}) filterLabel = '';
+  @Input() filterLabel = '';
   /** Text shown in the toggle while activeCount is above 0. Required then. */
-  @Input() getActiveMessage?: (count: number) => string;
+  @Input() getActiveMessage?: string | ((count: number) => string);
   @Input({transform: numberAttribute}) activeCount = 0;
   /** Text of the submit button. */
-  @Input({required: true}) applyLabel = '';
+  @Input() applyLabel = '';
   /** Text of the clear button, which is rendered while a (cleared) listener is bound. Required then. */
   @Input() clearLabel = '';
   /** Address of the native submission, used while no (applied) listener is bound. */
@@ -67,7 +67,7 @@ export class HwFilterPanelComponent extends HwNamedRoot {
 
 /** A native disclosure around the controls of one filter: a group that `label` names, unless an aria-label or
  * aria-labelledby on the host does. It opens when the browser reports an invalid control inside it. */
-@Component({selector: 'hw-filter-group', standalone: true, host: forwardedAriaHost, template: `<details class="hw-filter-group" [attr.aria-label]="ariaLabel || null" [attr.aria-labelledby]="ariaLabelledby || (ariaLabel ? null : labelId)" [attr.aria-describedby]="ariaDescribedby || null" [attr.open]="open ? '' : null" (toggle)="toggled($event)"><summary class="hw-filter-group-summary" [id]="labelId">{{ texts.need('label', label) }}</summary><div class="hw-filter-group-content"><ng-content /></div></details>`})
+@Component({selector: 'hw-filter-group', standalone: true, host: forwardedAriaHost, template: `<details class="hw-filter-group" [attr.aria-label]="ariaLabel || null" [attr.aria-labelledby]="ariaLabelledby || (ariaLabel || !label ? null : labelId)" [attr.aria-describedby]="ariaDescribedby || null" [attr.open]="open ? '' : null" (toggle)="toggled($event)"><summary class="hw-filter-group-summary" [id]="labelId">{{ texts.need('label', label) }}</summary><div class="hw-filter-group-content"><ng-content /></div></details>`})
 export class HwFilterGroupComponent {
   @Input({alias: 'aria-label'}) ariaLabel: string | null = null;
   @Input({alias: 'aria-labelledby'}) ariaLabelledby: string | null = null;
@@ -95,7 +95,7 @@ export class HwAppliedFiltersComponent {
   @Input() label = '';
   @Input({required: true}) items: readonly HwAppliedFilterItem[] = [];
   /** Accessible name of the remove button of a chip, which is rendered while a (removed) listener is bound. Required then. */
-  @Input() getRemoveLabel?: (item: HwAppliedFilterItem) => string;
+  @Input() getRemoveLabel?: string | ((item: HwAppliedFilterItem) => string);
   protected readonly hasRemoveListener = signal(false);
   /** The id of the item to remove. */
   @Output() readonly removed: EventEmitter<string> = new HwObservedEmitter<string>(observed => this.hasRemoveListener.set(observed));

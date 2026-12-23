@@ -19,12 +19,12 @@ export const FilterPanel = defineComponent({
     /** Name of the form, unless an aria-label or aria-labelledby names it. */
     label: String,
     /** Text of the toggle, shown below 48rem. */
-    filterLabel: { type: String, required: true },
+    filterLabel: String,
     /** Text shown in the toggle while activeCount is above 0. Required then. */
-    getActiveMessage: Function as PropType<(count: number) => string>,
+    getActiveMessage: [String, Function] as PropType<string | ((count: number) => string)>,
     activeCount: { type: Number, default: 0 },
     /** Text of the submit button. */
-    applyLabel: { type: String, required: true },
+    applyLabel: String,
     /** Text of the clear button, which is rendered while a clear listener is bound. Required then. */
     clearLabel: String,
     /** Address of the native submission, used while no apply listener is bound. */
@@ -39,7 +39,7 @@ export const FilterPanel = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const act = emit as (event: string, ...values: unknown[]) => void;
     const generated = useId();
-    const { value: open, set: setOpen } = useValue(() => props.open, props.defaultOpen, next => emit('update:open', next));
+    const { value: open, asked, set: setOpen } = useValue(() => props.open, props.defaultOpen, next => emit('update:open', next));
     const submit = (event: Event) => {
       const form = event.currentTarget as HTMLFormElement;
       if (!listens(props.onApply) || event.target !== form || event.defaultPrevented) return;
@@ -69,7 +69,7 @@ export const FilterPanel = defineComponent({
       const contentId = `${attrs.id ?? `hw-filter-panel-${generated}`}-content`;
       const active = props.activeCount > 0 ? textOf('FilterPanel', 'getActiveMessage', props.getActiveMessage, [props.activeCount], 'activeCount is above 0') : undefined;
       return h('form', mergeProps(attrs, { ref: root, class: 'hw-filter-panel', action: props.action, method: props.method, 'aria-label': rootLabel('FilterPanel', props.label, attrs), 'data-open': String(open.value), onSubmit: submit, onInvalidCapture: reveal }), [
-        h(Button, { variant: 'outline', class: 'hw-filter-panel-toggle', 'aria-expanded': open.value, 'aria-controls': contentId, onClick: () => setOpen(!open.value) }, () => [
+        h(Button, { variant: 'outline', class: 'hw-filter-panel-toggle', 'aria-expanded': open.value, 'aria-controls': contentId, onClick: () => setOpen(!asked()) }, () => [
           h(Icon, { name: 'filter-horizontal' }), needText('FilterPanel', 'filterLabel', props.filterLabel),
           active && [' ', h('span', { class: 'hw-filter-panel-count' }, active)],
         ]),
@@ -97,7 +97,7 @@ export const FilterGroup = defineComponent({
   emits: { 'update:open': (_open: boolean) => true },
   setup(props, { attrs, slots, emit }) {
     const generated = useId();
-    const { value: open, set: setOpen } = useValue(() => props.open, props.defaultOpen, next => emit('update:open', next));
+    const { value: open, asked, set: setOpen } = useValue(() => props.open, props.defaultOpen, next => emit('update:open', next));
     // The browser opens details by itself (find in page). When the application keeps its value, the element shows that value again.
     const toggled = (event: Event) => {
       const details = event.currentTarget as HTMLDetailsElement;
@@ -112,8 +112,8 @@ export const FilterGroup = defineComponent({
     };
     return () => {
       const labelId = `${attrs.id ?? `hw-filter-group-${generated}`}-label`;
-      return h('details', mergeProps(attrs, { class: 'hw-filter-group', 'aria-labelledby': attrs['aria-labelledby'] ?? (hasText(attrs['aria-label']) ? undefined : labelId), open: open.value, onToggle: toggled, onInvalidCapture: reveal }), [
-        h('summary', { class: 'hw-filter-group-summary', id: labelId, onClick: (event: MouseEvent) => { event.preventDefault(); setOpen(!open.value); } }, needText('FilterGroup', 'label', props.label)),
+      return h('details', mergeProps(attrs, { class: 'hw-filter-group', 'aria-labelledby': attrs['aria-labelledby'] ?? (hasText(attrs['aria-label']) || !hasText(props.label) ? undefined : labelId), open: open.value, onToggle: toggled, onInvalidCapture: reveal }), [
+        h('summary', { class: 'hw-filter-group-summary', id: labelId, onClick: (event: MouseEvent) => { event.preventDefault(); setOpen(!asked()); } }, needText('FilterGroup', 'label', props.label)),
         h('div', { class: 'hw-filter-group-content' }, slots.default?.()),
       ]);
     };
@@ -130,7 +130,7 @@ export const AppliedFilters = defineComponent({
     label: String,
     items: { type: Array as PropType<readonly AppliedFilterItem[]>, required: true },
     /** Accessible name of the remove button of a chip, which is rendered while a remove listener is bound. Required then. */
-    getRemoveLabel: Function as PropType<(item: AppliedFilterItem) => string>,
+    getRemoveLabel: [String, Function] as PropType<string | ((item: AppliedFilterItem) => string)>,
     onRemove: listener<[id: string]>(),
   },
   setup(props, { attrs, emit }) {

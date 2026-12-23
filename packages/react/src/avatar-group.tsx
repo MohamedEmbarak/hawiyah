@@ -6,7 +6,7 @@ import { cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 
 /** `getOverflowLabel(count)` names the "+N" marker for the hidden avatars. */
-export type AvatarGroupProps = ComponentPropsWithRef<'div'> & { items: readonly AvatarProps[]; max?: number; getOverflowLabel: (count: number) => string } & RootName;
+export type AvatarGroupProps = ComponentPropsWithRef<'div'> & { items: readonly AvatarProps[]; max?: number; getOverflowLabel?: string | ((count: number) => string) } & RootName;
 export function AvatarGroup({ items, label, max = 5, getOverflowLabel, className, ...props }: AvatarGroupProps) {
   const overflowLabel = text('AvatarGroup', 'getOverflowLabel', getOverflowLabel);
   const rounded = Math.floor(max);

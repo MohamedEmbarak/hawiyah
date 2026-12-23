@@ -1,4 +1,4 @@
-import { defineComponent, h, mergeProps } from "vue";
+import { defineComponent, h, mergeProps, nextTick } from "vue";
 import { useValue } from "./shared.js";
 
 export const Collapsible = defineComponent({
@@ -25,7 +25,10 @@ export const Collapsible = defineComponent({
           open: model.value.value,
           onToggle: (event: Event) => {
             const element = event.target as HTMLDetailsElement;
-            if (element.open !== model.value.value) model.set(element.open);
+            if (element.open === model.value.value) return;
+            model.set(element.open);
+            // An application that keeps its value changes no prop, so no render closes the element again.
+            void nextTick(() => { if (element.open !== model.value.value) element.open = model.value.value; });
           },
         }),
         [

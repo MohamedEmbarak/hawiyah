@@ -91,6 +91,11 @@ it('[cg-reset] a form reset restores the default, reports it once and lifts the 
   await reset(); expect(onValueChange.mock.calls).toEqual([[['mail']]]); expect(checked()).toEqual(['mail']); expect(group().hasAttribute('aria-invalid')).toBe(false);
   await reset(); expect(onValueChange).toHaveBeenCalledTimes(1);
 });
+it('[cg-invalid-application] an aria-invalid that the application sets later stays through a change and a reset, until the application removes it', async () => {
+  create(`<form>${markup()}</form>`, { required: true, requiredMessage: 'Choose one' }); group().setAttribute('aria-invalid', 'true');
+  await click('mail'); expect(group().getAttribute('aria-invalid')).toBe('true'); await reset(); expect(group().getAttribute('aria-invalid')).toBe('true');
+  group().removeAttribute('aria-invalid'); await click('sms'); expect(group().hasAttribute('aria-invalid')).toBe(false);
+});
 it('[cg-readonly] a read-only group keeps and submits its value and refuses pointer and Space, then edits again', async () => {
   const onValueChange = vi.fn(); create(`<form>${markup({ checked: 'checked', attributes: 'data-hw-readonly="true"' })}</form>`, { onValueChange }); await click('mail'); await click('sms');
   expect(checked()).toEqual(['mail']); expect(submitted()).toEqual(['channels=mail']); expect(onValueChange).not.toHaveBeenCalled(); expect(box('sms').getAttribute('aria-disabled')).toBe('true');

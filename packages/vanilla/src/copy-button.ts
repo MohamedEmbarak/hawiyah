@@ -1,6 +1,7 @@
 import type { CopyFeedbackState, CopyResult } from '@hawiyah/core';
-import { copyFeedbackIcons, createCleanup, createCopyFeedback, hasText, requireText } from '@hawiyah/core/internal';
-import { emit, named, remember, required, text, writeContent, writeText } from './dom.js';
+import { copyFeedbackIcons, createCleanup, createCopyFeedback, hasText } from '@hawiyah/core/internal';
+import { emit, named, remember, required, requireText, text, writeContent, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 
 /** Texts are required; text, label and the messages fall back to `data-hw-*` attributes on the root (see README). */
 export interface CopyButtonOptions {
@@ -24,6 +25,7 @@ export function createCopyButton(root: HTMLElement, options: CopyButtonOptions =
   const status = required<HTMLElement>(root, '.hw-copy-message');
   const icon = button.querySelector<HTMLElement>('.hw-icon');
   const scope = createCleanup();
+  bindSettings(scope, root, 'CopyButton', () => render(feedback.state));
   remember(scope, root, ['data-state']); remember(scope, button, ['type', 'aria-label']); remember(scope, status, ['role', 'aria-live', 'aria-atomic']);
   if (icon) remember(scope, icon, ['data-icon']);
   const authored = [...status.childNodes];

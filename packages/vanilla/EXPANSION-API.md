@@ -15,7 +15,9 @@ text. A text that a controller places on an element it creates is taken from the
 authored markup first, then from `data-hw-<kebab-name>` on the controller root
 (a template attribute such as `data-hw-page-label="Page {page}"` for a function
 input `getPageLabel(page)`), then from the controller option of the same name,
-which wins. A missing required text renders nothing and logs one development
+which wins. A text that means the same in every component, `locale` and `calendar`
+can be given once instead, with `enhance(root, { texts, locale, calendar })`. A
+missing required text renders nothing and logs one development
 warning; a validation constraint without its message
 still blocks submission. The examples below pass every required text; see the
 [package README](README.md) for the full list.
@@ -270,7 +272,8 @@ an ISO date inside it) and `onCalendarChange`, plus the texts `label`, `previous
 The month is a heading: `headingLevel` (or `data-hw-heading-level`), 1 to 6, is its
 level in a Calendar (default 3) and the level of your dialog title in a DatePicker
 (default 2), where the month is one level below it. `locale` (or
-`data-hw-locale`) is required; month and weekday names come from Intl for it.
+`data-hw-locale`, else that of `enhance`) is required; month and weekday names come
+from Intl for it.
 Without it the controller does not throw: it warns in development and renders
 no switch, toolbar or grid (DatePicker keeps its input, validation and trigger
 and shows no formatted date).
@@ -296,6 +299,52 @@ input's `defaultValue`, closes the dialog, clears the message and notifies once
 when the value changed.
 `onSelect` fires even when confirming the current date; value callbacks fire only
 when the value changes. The composed picker emits one public value event.
+
+DateFields asks for a date the reader knows, and IdentifierField for a number of a
+known format. Both are authored markup; the messages are attributes of the root:
+
+```html
+<fieldset class="hw-field hw-date-fields" data-hw="date-fields" data-hw-name="birth" data-hw-required="true"
+  data-hw-min="1900-01-01" data-hw-max="2026-12-31" data-hw-autocomplete="bday" aria-describedby="birth-hint"
+  data-hw-required-message="Enter your date of birth."
+  data-hw-incomplete-message="Enter the day, the month and the four digits of the year."
+  data-hw-invalid-message="Enter a real date from 1900-01-01 to 2026-12-31.">
+  <legend class="hw-label">Date of birth<span class="hw-required-marker" aria-hidden="true"> *</span></legend>
+  <div class="hw-date-fields-inputs">
+    <label class="hw-date-fields-part" data-part="day"><span class="hw-label">Day</span><input class="hw-input" type="text" inputmode="numeric" data-hw-part="day"></label>
+    <label class="hw-date-fields-part" data-part="month"><span class="hw-label">Month</span><input class="hw-input" type="text" inputmode="numeric" data-hw-part="month"></label>
+    <label class="hw-date-fields-part" data-part="year"><span class="hw-label">Year</span><input class="hw-input" type="text" inputmode="numeric" data-hw-part="year"></label>
+  </div>
+  <p class="hw-hint" id="birth-hint">As written in your passport, for example 27 3 1990.</p>
+</fieldset>
+<div class="hw-field" data-hw="identifier-field" data-hw-format="national-id"
+  data-hw-invalid-message="Enter the 10 digits of a national ID number. The first digit is 1.">
+  <label class="hw-label" for="national-id">National ID number</label>
+  <input class="hw-input" id="national-id" name="national-id" type="text" inputmode="numeric" aria-describedby="national-id-hint" data-hw-identifier-input>
+  <p class="hw-hint" id="national-id-hint">10 digits that start with 1.</p>
+</div>
+```
+
+`createDateFields(root, options)` returns `value` (the ISO date, `''` while the inputs
+are empty or hold no valid date), `calendar`, `setValue(value)`, which reports nothing,
+`setCalendar(calendar)` and `destroy()`. Its other attributes are `data-hw-value`,
+`data-hw-calendar` (`gregory`, the default, or `islamic-umalqura`) and
+`data-hw-unsupported-message`, required with that calendar. `data-hw-label`,
+`data-hw-day-label`, `data-hw-month-label` and `data-hw-year-label` name what the
+markup leaves without a name. With a name, a hidden input after the row holds the date.
+`disabled` belongs on the fieldset, `readonly` on the three inputs and `form` on them.
+`data-size` and `data-variant` of the fieldset apply to the inputs that state none.
+
+`createIdentifierField(root, options)` returns `value`, the number without spaces, and
+`setValue(value)`, which reports nothing, and `destroy()`. `data-hw-format` is
+`national-id`, `residency`, `commercial-registration` or `iban`, or a rule as JSON:
+`data-hw-format='{"length":10,"prefix":["1","2"],"characters":"digits"}'`. Without a
+known format it throws. With a format in groups, a hidden input takes over the `name`.
+
+Both leave every typed character in view and remove an authored `maxlength`. Their
+message is written as the one of DatePicker is, into an empty `[data-hw-error]` or a new
+`p.hw-error[role=alert]` after the hint, when focus leaves the field or after a failed
+submission. An authored `.hw-error` with text wins.
 
 ```html
 <fieldset class="hw-toggle-group" data-hw="toggle-group" aria-describedby="view-hint"><legend class="hw-label">View<span class="hw-required-marker" aria-hidden="true"> *</span></legend><label><input type="radio" name="view" value="list" required>List</label><label><input type="radio" name="view" value="grid" required>Grid</label><p class="hw-hint" id="view-hint">Choose how results are shown.</p></fieldset>
@@ -400,7 +449,7 @@ position buttons; see [carousel source/API notes](../../docs/nic-carousel.md);
 and `hw:change` `{ index }` report a change, and `data-hw-loop="true"` (`loop`)
 makes the arrows wrap;
 there is no autoplay. DataTable sorts existing tbody rows immutably and restores
-their original order on cleanup. `locale` (or `data-hw-locale`) controls collation and is required when a
+their original order on cleanup. `locale` (or `data-hw-locale`, else that of `enhance`) controls collation and is required when a
 column is sortable; without it the controller warns in development, updates
 `aria-sort` and emits as usual, and keeps the source order. A header activation
 sorts ascending, or descending when that column is already ascending;
@@ -641,7 +690,8 @@ fetched or executed.
 
 The generated popup sits inside `.hw-search-control`, with `.hw-search-suggestions`
 listbox and `.hw-search-option` rows. Only opt-in fields receive combobox roles,
-expanded/active-descendant state and disabled native browser autocomplete. Match
+expanded/active-descendant state and `autocomplete="off"`, unless the input has
+an `autocomplete` of its own. Match
 segments are created with text nodes and `strong`, including strings that resemble
 HTML. The listbox is named by the field label. A separate polite status reports available results. Empty queries and zero
 matches never display an empty popup.

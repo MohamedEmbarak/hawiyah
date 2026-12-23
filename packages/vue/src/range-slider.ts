@@ -1,7 +1,7 @@
-import { defineComponent, h, mergeProps, ref } from "vue";
+import { defineComponent, h, mergeProps, nextTick, ref } from "vue";
 import type { PropType } from "vue";
 import { clampRange, isDisabled } from "@hawiyah/core/internal";
-import { needText, requiredMarker, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { needText, ownText, requiredMarker, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
 import { numberProps } from "./value-props.js";
 
 export const RangeSlider = defineComponent({
@@ -17,8 +17,9 @@ export const RangeSlider = defineComponent({
     },
     lowerLabel: { type: String, required: true },
     upperLabel: { type: String, required: true },
-    /** Visible text of the whole range; without it no output is rendered. */
-    getRangeLabel: Function as PropType<(lower: number, upper: number) => string>,
+    /** Visible text of the whole range; without it no output is rendered. In a string `{lower}` and `{upper}` are the
+     * values as `formatValue` prints them. */
+    getRangeLabel: [String, Function] as PropType<string | ((lower: number, upper: number) => string)>,
     name: String,
     lowerName: String,
     upperName: String,
@@ -37,7 +38,8 @@ export const RangeSlider = defineComponent({
       target(),
       (v) => emit("update:modelValue", [...v]),
     );
-    useFormReset(element, () => model.set(target()), () => {
+    // The thumbs show the value: after a reset, and after a change that a controlled value did not follow.
+    const show = () => {
       const lower = element.value, high = upper.value;
       if (!lower || !high) return;
       const values = clampRange([...model.value.value], props.min, props.max, "lower");
@@ -45,7 +47,8 @@ export const RangeSlider = defineComponent({
       lower.max = String(props.max); high.min = String(props.min);
       lower.value = String(values[0]); high.value = String(values[1]);
       lower.max = String(values[1]); high.min = String(values[0]);
-    });
+    };
+    useFormReset(element, () => model.set(target()), show);
     return () => {
       const values = clampRange(
         [...model.value.value],
@@ -53,6 +56,8 @@ export const RangeSlider = defineComponent({
         props.max,
         "lower",
       );
+      const rangeLabel = ownText("RangeSlider", "getRangeLabel", props.getRangeLabel) as ((lower: number | string, upper: number | string) => string) | undefined;
+      const printed = (value: number) => typeof props.getRangeLabel === "string" ? props.formatValue?.(value) ?? value : value;
       return h(
         "fieldset",
         mergeProps(attrs, {
@@ -94,15 +99,16 @@ export const RangeSlider = defineComponent({
                     input.value = String(values[index]);
                     return;
                   }
-                  const next: [number, number] = [values[0], values[1]];
+                  const next = clampRange([...model.asked()], props.min, props.max, "lower");
                   next[index] = input.valueAsNumber;
                   model.set(clampRange(next, props.min, props.max, side));
+                  void nextTick(show);
                 },
               }),
             ]),
           ),
-          props.getRangeLabel &&
-            h("output", { class: "hw-range-slider-value", for: `${field.id.value}-lower ${field.id.value}-upper` }, props.getRangeLabel(values[0], values[1])),
+          rangeLabel &&
+            h("output", { class: "hw-range-slider-value", for: `${field.id.value}-lower ${field.id.value}-upper` }, rangeLabel(printed(values[0]), printed(values[1]))),
           props.hint &&
             h(
               "p",

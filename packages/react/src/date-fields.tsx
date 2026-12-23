@@ -6,16 +6,17 @@ import type { CalendarSystem, DateFieldPart, DateFieldsViolation } from '@hawiya
 import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, rewriteInputText, setOwnValidity, splitDateMessage } from '@hawiyah/core/internal';
 import type { DateFieldsDraft } from '@hawiyah/core/internal';
 import { useFieldFocus, useFormReset } from './expanded-shared.js';
-import { assignRef, cx, descriptionIds, requiredMarker, text, useControllable, useFailedSubmission, useFieldControl, useFieldId, useFieldValueRef } from './shared.js';
+import { assignRef, cx, descriptionIds, requiredMarker, sharedText, text, useControllable, useFailedSubmission, useFieldControl, useFieldId, useFieldValueRef } from './shared.js';
 import type { FieldDecoration, FieldName } from './shared.js';
+import type { FieldAppearance } from './shared.js';
 
-interface DateFieldsBaseProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'defaultValue' | 'onChange'>, Omit<FieldDecoration, 'label'> {
+interface DateFieldsBaseProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'defaultValue' | 'onChange'>, Omit<FieldDecoration, 'label'>, FieldAppearance {
   /** The Gregorian ISO date in either calendar, '' while the inputs are empty or hold no valid date. */
   value?: string; defaultValue?: string; onValueChange?: (value: string) => void;
   /** Hides the legend visually; it stays the accessible name of the group. */
   labelHidden?: boolean;
   /** Visible labels of the three inputs. */
-  dayLabel: string; monthLabel: string; yearLabel: string;
+  dayLabel?: string; monthLabel?: string; yearLabel?: string;
   /** Inclusive bounds, Gregorian ISO dates. A date outside them is reported with `invalidMessage`. */
   min?: string; max?: string;
   /** Submits the ISO date in a hidden input; the three inputs have no name. */
@@ -27,8 +28,8 @@ interface DateFieldsBaseProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'd
 /** The group is named by `label` (or aria-label / aria-labelledby). `requiredMessage` is required with `required`,
  * and `unsupportedMessage`, for a date outside the Umm al-Qura table, with that calendar. */
 export type DateFieldsProps = DateFieldsBaseProps & FieldName
-  & ({ required?: false; requiredMessage?: string } | { required?: boolean; requiredMessage: string })
-  & ({ calendar?: 'gregory'; unsupportedMessage?: string } | { calendar?: CalendarSystem; unsupportedMessage: string });
+  & { required?: boolean; requiredMessage?: string }
+  & { calendar?: CalendarSystem; unsupportedMessage?: string };
 
 function PartInput(props: ComponentPropsWithRef<'input'>) {
   const ref = useFieldValueRef(props.ref);
@@ -37,11 +38,11 @@ function PartInput(props: ComponentPropsWithRef<'input'>) {
 }
 
 /** A known date, such as a birth date, typed as day, month and year. */
-export function DateFields({ value, defaultValue = '', onValueChange, label, labelHidden = false, dayLabel, monthLabel, yearLabel, calendar = 'gregory', min, max, name, form, required, readOnly, autoComplete, requiredMessage, incompleteMessage, invalidMessage, unsupportedMessage, hint, error, ref, className, ...props }: DateFieldsProps) {
+export function DateFields({ value, defaultValue = '', onValueChange, label, labelHidden = false, dayLabel, monthLabel, yearLabel, calendar: ownCalendar, min, max, name, form, required, readOnly, autoComplete, requiredMessage, incompleteMessage, invalidMessage, unsupportedMessage, hint, error, ref, className, size = 'md', variant = 'outline', ...props }: DateFieldsProps) {
   const field = useFieldControl({ ...props, required }); const generated = `hw-date-fields-${useId()}`; const outer = useFieldId(); const id = props.id ?? outer ?? generated;
   // {id}-hint and {id}-error can be those of the surrounding Field.
   const decoration = outer === undefined ? id : generated;
-  const needed = Boolean(field.required);
+  const needed = Boolean(field.required); const calendar = sharedText('DateFields', 'calendar', ownCalendar) ?? 'gregory';
   const legend = hasText(label) ? label : hasText(props['aria-label']) || hasText(field['aria-labelledby']) ? undefined : text('DateFields', 'label', label);
   const labels = { day: text('DateFields', 'dayLabel', dayLabel), month: text('DateFields', 'monthLabel', monthLabel), year: text('DateFields', 'yearLabel', yearLabel) };
   const messages = {
@@ -79,6 +80,7 @@ export function DateFields({ value, defaultValue = '', onValueChange, label, lab
   // A layout effect: useFailedSubmission reads the validity in an effect of the same render.
   useLayoutEffect(() => { for (const part of DATE_FIELD_PARTS) setOwnValidity(inputs.current[part], state.part === part ? message ?? ' ' : ''); }, [state.part, message]);
   return <fieldset {...props} ref={node => { group.current = node; assignRef(ref, node); }} id={id} className={cx('hw-field hw-date-fields', className)}
+    data-size={size} data-variant={variant}
     aria-labelledby={props['aria-labelledby'] ?? (legend !== undefined ? undefined : field['aria-labelledby'])}
     aria-describedby={descriptionIds(field['aria-describedby'], hint ? `${decoration}-hint` : undefined, shownError ? `${decoration}-error` : undefined)}
     aria-invalid={error ? true : field['aria-invalid']}>
@@ -86,6 +88,7 @@ export function DateFields({ value, defaultValue = '', onValueChange, label, lab
     <div className="hw-date-fields-inputs">{DATE_FIELD_PARTS.map(part => <label key={part} className="hw-date-fields-part" data-part={part}>
       {labels[part] !== undefined && <span className="hw-label">{labels[part]}</span>}
       <PartInput ref={node => { inputs.current[part] = node; if (part === 'day') day.current = node; }} id={`${id}-${part}`} form={form} readOnly={readOnly} autoComplete={getDateFieldAutocomplete(autoComplete, part, calendar)}
+        data-size={size} data-variant={variant}
         aria-required={needed || undefined} aria-invalid={(reported ? state.part === part : failed) || undefined} value={state.parts[part]}
         onChange={event => type(part, event.currentTarget)}
         onCompositionStart={() => { composing.current = true; }} onCompositionEnd={event => { composing.current = false; type(part, event.currentTarget); }} />

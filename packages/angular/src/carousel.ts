@@ -35,8 +35,8 @@ export class HwCarouselComponent extends HwNamedRoot {
   @Input({transform: booleanAttribute}) showIndicators = true;
   /** Accessible name of the indicator group. Required unless showIndicators is off. */
   @Input() indicatorsLabel = '';
-  @Input({required: true}) previousLabel = '';
-  @Input({required: true}) nextLabel = '';
+  @Input() previousLabel = '';
+  @Input() nextLabel = '';
   /** Status text when there are no slides. */
   @Input({required: true}) emptyLabel = '';
   /** Optional aria-roledescription of the root; the attribute is omitted without it. */
@@ -44,7 +44,7 @@ export class HwCarouselComponent extends HwNamedRoot {
   /** Optional aria-roledescription of each slide; the attribute is omitted without it. */
   @Input() slideDescription = '';
   /** Accessible name of a slide and of its indicator, and the live status text; position is one-based. */
-  @Input({required: true}) getSlideLabel!: (position: number, total: number) => string;
+  @Input() getSlideLabel?: string | ((position: number, total: number) => string);
   protected readonly texts = new HwTexts('hw-carousel');
   @Output() readonly indexChange = new EventEmitter<number>();
   protected get indexValue() { return Math.max(0, Math.min(this.slides.length - 1, Number.isFinite(this.index) ? Math.floor(this.index) : 0)); }

@@ -2,12 +2,15 @@
 // the rules that must not differ between them live here.
 import type { IconName } from './icons.js';
 
+/** One entry as the lists read it today. NavigationEntry (navigation-entry.ts) takes its place, and its name, when
+ * NavigationDrawer and SideNavigation render sections and actions. Every NavigationItem of today is one already. */
 export interface NavigationItem {
   id: string; label: string; href?: string; icon?: IconName; current?: boolean; disabled?: boolean;
   /** Opens the group when it does not hold the current page. Ignored on an entry without children. */
   expanded?: boolean;
   children?: readonly NavigationItem[];
 }
+
 export type NavigationItemKind = 'disabled' | 'group' | 'link' | 'text';
 
 /** How an entry is rendered, in this order: a disabled entry is text with aria-disabled and

@@ -3,7 +3,7 @@ import type { PropType } from "vue";
 import { isDisabled } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { decorate } from "./field.js";
-import { appearanceProps, needText, optionalText, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { appearanceProps, needText, sharedText, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
 import { textProps } from "./value-props.js";
 
 export const PasswordField = defineComponent({
@@ -12,8 +12,8 @@ export const PasswordField = defineComponent({
   props: {
     ...textProps,
     ...appearanceProps,
-    showLabel: { type: String, required: true },
-    hideLabel: { type: String, required: true },
+    showLabel: String,
+    hideLabel: String,
     toggleVariant: { type: String as PropType<'icon' | 'text'>, default: 'icon' },
     /** Controlled visibility when not undefined (v-model:visible); `defaultVisible` is the uncontrolled start. */
     visible: { type: Boolean, default: undefined },
@@ -79,10 +79,10 @@ export const PasswordField = defineComponent({
                     "aria-pressed": shown.value.value,
                     "aria-controls": field.id.value,
                     onClick: () => {
-                      if (element.value && !isDisabled(element.value)) shown.set(!shown.value.value);
+                      if (element.value && !isDisabled(element.value)) shown.set(!shown.asked());
                     },
                   },
-                  () => props.toggleVariant === 'text' ? (shown.value.value ? optionalText(props.hideLabel) : optionalText(props.showLabel)) : h('span', { class: 'hw-password-icon', 'aria-hidden': 'true' }),
+                  () => props.toggleVariant === 'text' ? (shown.value.value ? sharedText("PasswordField", "hideLabel", props.hideLabel) : sharedText("PasswordField", "showLabel", props.showLabel)) : h('span', { class: 'hw-password-icon', 'aria-hidden': 'true' }),
                 )
           ],
         ),

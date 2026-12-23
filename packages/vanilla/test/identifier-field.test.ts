@@ -32,7 +32,7 @@ const settle = async () => { await Promise.resolve(); await Promise.resolve(); }
 
 describe('IdentifierField', () => {
   it('[if-markup] completes the authored input to the documented markup', () => {
-    const { root } = setup({}, 'name="iban" required aria-labelledby="account-label" aria-describedby="account-hint"', '<p class="hw-hint" id="account-hint">يبدأ بالحرفين SA</p>', caption.replace('</label>', '<span class="hw-required-marker" aria-hidden="true"> *</span></label>'));
+    const { root } = setup({}, 'name="iban" required aria-labelledby="account-label" aria-describedby="account-hint" data-size="md" data-variant="outline"', '<p class="hw-hint" id="account-hint">يبدأ بالحرفين SA</p>', caption.replace('</label>', '<span class="hw-required-marker" aria-hidden="true"> *</span></label>'));
     expect(fieldMarkup(root)).toBe(accountMarkup); expect(warnings()).toEqual([]);
     controllers.pop()!.destroy(); setup({ format: reference }, 'name="reference" maxlength="10"');
     expect([input().name, input().getAttribute('inputmode'), input().getAttribute('autocapitalize'), input().hasAttribute('maxlength')]).toEqual(['reference', 'numeric', 'off', false]); expect(document.querySelector('[type=hidden]')).toBeNull();

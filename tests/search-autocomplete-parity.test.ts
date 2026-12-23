@@ -8,6 +8,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {createApp,createSSRApp,h,nextTick,reactive} from 'vue';
 import {renderToString} from 'vue/server-renderer';
 import {afterEach,beforeAll,expect,it,vi} from 'vitest';
+import {resetTextWarnings} from '../packages/core/dist/index.js';
 import {SearchField as ReactSearch} from '../packages/react/src/search-field';
 import {SearchField as VueSearch} from '../packages/vue/src/search-field';
 
@@ -45,14 +46,15 @@ async function mount(adapter:string,initial:Partial<State>={},controlled=false,c
 }
 for(const adapter of ['react','vue','angular']){
   it(`${adapter}: optional combobox keeps native field associations, matched text and bounded options`,async()=>{
-    const m=await mount(adapter);expect(m.input().getAttribute('role')).toBe('combobox');expect(m.input().getAttribute('aria-expanded')).toBe('false');expect(m.input().getAttribute('aria-controls')).toBe(m.list().id);expect(m.input().getAttribute('aria-invalid')).toBe('true');
+    const m=await mount(adapter);expect(m.input().getAttribute('role')).toBe('combobox');expect(m.input().getAttribute('autocomplete')).toBe('off');expect(m.input().getAttribute('aria-expanded')).toBe('false');expect(m.input().getAttribute('aria-controls')).toBe(m.list().id);expect(m.input().getAttribute('aria-invalid')).toBe('true');
     for(const id of m.input().getAttribute('aria-describedby')!.split(' '))expect(document.getElementById(id)).not.toBeNull();expect(m.host.querySelector('label')!.htmlFor).toBe(m.input().id);
     await m.run(()=>m.input().focus());expect(m.list().hidden).toBe(false);expect(m.list().querySelectorAll('[role="option"]')).toHaveLength(2);for(const option of m.list().querySelectorAll('[role="option"]'))expect(option.getAttribute('dir')).toBe('auto');expect(m.list().querySelector('strong')!.textContent).toBe('خدمة');expect(m.host.querySelector('[role="status"]')!.textContent).toBe('2 اقتراحات متاحة');
     expect(m.host.querySelector('.hw-search-submit')!.getAttribute('aria-label')).toBe('بحث');expect(m.host.querySelector('.hw-search-clear')!.getAttribute('aria-label')).toBe('مسح البحث');expect(new FormData(m.form).get('query')).toBe('خدمة');
     if(adapter==='react')expect(m.forwarded.current).toBe(m.input());if(adapter==='vue'){expect(m.instance.element).toBe(m.input());expect(typeof m.instance.focus).toBe('function');}if(adapter==='angular')expect(typeof m.instance.focus).toBe('function');
   });
   it(`${adapter}: missing texts leave the buttons unnamed and the live region empty`,async()=>{
-    const warn=vi.spyOn(console,'warn').mockImplementation(()=>{});
+    // React and Vue name the component alike, and each text is reported once.
+    resetTextWarnings();const warn=vi.spyOn(console,'warn').mockImplementation(()=>{});
     const m=await mount(adapter,{},false,{});await m.run(()=>m.input().focus());
     expect(m.list().querySelectorAll('[role="option"]')).toHaveLength(2);
     expect(m.host.querySelector('[role="status"]')?.textContent??'').toBe('');
@@ -104,7 +106,7 @@ for(const adapter of ['react','vue','angular']){
     await m.key('ArrowDown');await m.run(()=>m.input().blur());expect(m.list().hidden).toBe(true);
   });
   it(`${adapter}: suggestions can be omitted and teardown removes native outside listeners`,async()=>{
-    const m=await mount(adapter,{suggestions:undefined,showSearchButton:false}),remove=vi.spyOn(document,'removeEventListener');expect(m.input().hasAttribute('role')).toBe(false);expect(m.host.querySelector('[role="listbox"]')).toBeNull();expect(m.host.querySelector('.hw-search-submit')).toBeNull();await m.run(()=>m.input().focus());await m.key('Enter');expect(m.searches).toHaveBeenCalledWith('خدمة');await m.destroy();expect(remove.mock.calls.some(([name])=>name==='pointerdown')).toBe(true);
+    const m=await mount(adapter,{suggestions:undefined,showSearchButton:false}),remove=vi.spyOn(document,'removeEventListener');expect(m.input().hasAttribute('role')).toBe(false);expect(m.input().hasAttribute('autocomplete')).toBe(false);expect(m.host.querySelector('[role="listbox"]')).toBeNull();expect(m.host.querySelector('.hw-search-submit')).toBeNull();await m.run(()=>m.input().focus());await m.key('Enter');expect(m.searches).toHaveBeenCalledWith('خدمة');await m.destroy();expect(remove.mock.calls.some(([name])=>name==='pointerdown')).toBe(true);
   });
 }
 for(const adapter of ['react','vue'])it(`${adapter}: controlled owners retain the value when a suggestion change is rejected`,async()=>{

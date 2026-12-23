@@ -1,9 +1,9 @@
-import { computed, defineComponent, h, mergeProps, ref, watchEffect } from "vue";
+import { computed, defineComponent, h, mergeProps, nextTick, ref, watchEffect } from "vue";
 import type { PropType } from "vue";
 import { filterOptions } from "@hawiyah/core";
 import type { Option } from "@hawiyah/core";
 import { setOwnValidity } from "@hawiyah/core/internal";
-import { needText, optionalText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset, useValue, validity } from "./shared.js";
+import { needText, optionalText, ownText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset, useSettings, useValue, validity } from "./shared.js";
 import { arrayProps } from "./value-props.js";
 
 export const MultiSelect = defineComponent({
@@ -13,12 +13,12 @@ export const MultiSelect = defineComponent({
     ...arrayProps,
     options: { type: Array as PropType<readonly Option[]>, required: true },
     /** Visible label of the filter input. */
-    searchLabel: { type: String, required: true },
+    searchLabel: String,
     emptyMessage: { type: String, required: true },
     /** Announced politely after the reader filters: the number of options shown. */
-    getResultsMessage: { type: Function as PropType<(count: number) => string>, required: true },
+    getResultsMessage: [String, Function] as PropType<string | ((count: number) => string)>,
     /** Optional status with the number of selected options, present from the first render. */
-    getSelectedMessage: Function as PropType<(count: number) => string>,
+    getSelectedMessage: [String, Function] as PropType<string | ((count: number) => string)>,
     requiredMessage: String,
   },
   emits: { "update:modelValue": (_value: string[]) => true },
@@ -37,7 +37,8 @@ export const MultiSelect = defineComponent({
       (v) => emit("update:modelValue", [...v]),
     );
     // Keep caller state intact; only known, enabled choices count or submit.
-    const selected = computed(() => model.value.value.filter(value => props.options.some(option => option.value === value && !option.disabled)));
+    const available = (value: string) => props.options.some(option => option.value === value && !option.disabled);
+    const selected = computed(() => model.value.value.filter(available));
     useFormReset(element, () => {
       query.value = "";
       announce.value = false;
@@ -48,12 +49,13 @@ export const MultiSelect = defineComponent({
     });
     // A value of its own: a render for another reason leaves a custom validity of the application in place.
     const missing = computed(() => Boolean(field.controlAttrs.value.required && !props.disabled && !selected.value.length));
-    watchEffect(() => setOwnValidity(element.value, validity("MultiSelect", "requiredMessage", missing.value, props.requiredMessage, "required is set")), { flush: "post" });
+    const settings = useSettings();
+    watchEffect(() => setOwnValidity(element.value, validity("MultiSelect", "requiredMessage", missing.value, props.requiredMessage, "required is set", settings)), { flush: "post" });
     return () => {
       const options = filterOptions(props.options, query.value);
       const { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, name, form, ...inputAttrs } = attrs;
       const legend = optionalText(ariaLabel) || optionalText(ariaLabelledby) ? optionalText(props.label) : needText("MultiSelect", "label", props.label);
-      const searchLabel = needText("MultiSelect", "searchLabel", props.searchLabel);
+      const searchLabel = needText("MultiSelect", "searchLabel", props.searchLabel), selectedMessage = ownText("MultiSelect", "getSelectedMessage", props.getSelectedMessage);
       const invalid = field.controlAttrs.value["aria-invalid"];
       return h(
         "fieldset",
@@ -108,13 +110,16 @@ export const MultiSelect = defineComponent({
                     onChange: (event: Event) => {
                       if (props.disabled || props.readonly || option.disabled)
                         return;
+                      const box = event.target as HTMLInputElement, kept = model.asked().filter(available);
                       model.set(
-                        (event.target as HTMLInputElement).checked
-                          ? [...selected.value, option.value]
-                          : selected.value.filter(
+                        box.checked
+                          ? [...kept, option.value]
+                          : kept.filter(
                               (value) => value !== option.value,
                             ),
                       );
+                      // A choice that a controlled value did not follow is taken back.
+                      void nextTick(() => { box.checked = selected.value.includes(option.value); });
                     },
                   }),
                   option.label,
@@ -125,8 +130,8 @@ export const MultiSelect = defineComponent({
           ),
           h("span", { class: "hw-sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" },
             announce.value ? textOf("MultiSelect", "getResultsMessage", props.getResultsMessage, [options.length]) : ""),
-          props.getSelectedMessage &&
-            h("p", { class: "hw-multi-select-selected", role: "status" }, optionalText(props.getSelectedMessage(selected.value.length))),
+          selectedMessage &&
+            h("p", { class: "hw-multi-select-selected", role: "status" }, optionalText(selectedMessage(selected.value.length))),
           ...selected.value.map((value) =>
             h("input", {
               type: "hidden",

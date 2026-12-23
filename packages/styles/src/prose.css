@@ -35,7 +35,7 @@
 :where(.hw-prose) :where(a:any-link:not([class])):not(:where(.hw-prose [class] *)) { border-radius: 2px; color: var(--hw-color-link); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 :where(.hw-prose) :where(a:visited:not([class])):not(:where(.hw-prose [class] *)) { color: var(--hw-color-link-visited); }
 :where(.hw-prose) :where(a:any-link:hover:not([class])):not(:where(.hw-prose [class] *)) { color: var(--hw-color-link-hover); text-decoration-thickness: var(--hw-profile-link-hover-thickness, 2px); }
-:where(.hw-prose) :where(a:any-link:focus-visible:not([class])):not(:where(.hw-prose [class] *)) { color: var(--hw-color-link); outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; }
+:where(.hw-prose) :where(a:any-link:focus-visible:not([class])):not(:where(.hw-prose [class] *)) { color: var(--hw-color-link); outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
 :where(.hw-prose) :where(a:any-link:active:not([class])):not(:where(.hw-prose [class] *)) { color: var(--hw-color-link-active); }
 
 /* A bare table takes the .hw-table metrics and stays inside the container:

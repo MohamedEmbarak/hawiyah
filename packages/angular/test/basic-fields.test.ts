@@ -75,7 +75,7 @@ describe('hw-field with Hawiyah controls', () => {
   });
 
   it('[INV-06][INV-07] error sets aria-invalid on the control, an explicit aria-invalid sets it, and aria-invalid="false" does not', () => {
-    const { root } = page(`<hw-text-field controlId="error" error="Error" /><hw-text-field controlId="explicit" aria-invalid="true" /><hw-text-field controlId="no" aria-invalid="false" /><hw-text-field controlId="none" /><hw-select controlId="select" error="Error" [options]="[]" /><hw-radio-group controlId="group" error="Error" [options]="[]" />`);
+    const { root } = page(`<hw-text-field controlId="error" error="Error" /><hw-text-field controlId="explicit" aria-invalid="true" /><hw-text-field controlId="no" aria-invalid="false" /><hw-text-field controlId="none" /><hw-select controlId="select" error="Error" [options]="[]" /><hw-radio-group controlId="group" label="Group" error="Error" [options]="[]" />`);
     expect(['error', 'explicit', 'no', 'none', 'select'].map(id => root.querySelector(`#${id}`)!.getAttribute('aria-invalid'))).toEqual(['true', 'true', null, null, 'true']);
     expect(root.querySelector('hw-radio-group fieldset')!.getAttribute('aria-invalid')).toBe('true');
   });
@@ -130,7 +130,7 @@ describe('basic controls', () => {
   });
 
   it('[CHECKBOX-02][RICH-01] label.hw-choice holds the input and then the text, without a span; projected content is the label when label is not given', () => {
-    const { root } = page(`<hw-checkbox label="Agree" /><hw-switch label="Notify" /><hw-radio-group [options]="cities" /><hw-checkbox>I accept the <a href="https://example.org/terms">terms</a></hw-checkbox><hw-switch>Send <strong>news</strong></hw-switch><hw-checkbox label="Wins">Projected</hw-checkbox>`, { cities });
+    const { root } = page(`<hw-checkbox label="Agree" /><hw-switch label="Notify" /><hw-radio-group label="City" [options]="cities" /><hw-checkbox>I accept the <a href="https://example.org/terms">terms</a></hw-checkbox><hw-switch>Send <strong>news</strong></hw-switch><hw-checkbox label="Wins">Projected</hw-checkbox>`, { cities });
     const choices = [...root.querySelectorAll('label.hw-choice')];
     expect(choices).toHaveLength(7);
     for (const choice of choices) { expect(choice.querySelector('span')).toBeNull(); expect(contentOf(choice)[0]).toBe(choice.querySelector('input')); }

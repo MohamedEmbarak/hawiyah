@@ -14,7 +14,6 @@
 :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
   --hw-profile-page-size: 40px;
   --hw-profile-page-radius: 0px;
-  --hw-profile-page-margin: 40px;
   --hw-profile-page-current-bg: transparent;
   --hw-profile-page-current-border: transparent;
   --hw-profile-page-underline: 3px;
@@ -24,7 +23,6 @@
 :where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
   --hw-profile-page-size: initial;
   --hw-profile-page-radius: initial;
-  --hw-profile-page-margin: initial;
   --hw-profile-page-current-bg: initial;
   --hw-profile-page-current-border: initial;
   --hw-profile-page-underline: initial;
@@ -51,9 +49,13 @@
 }
 .hw-pagination .hw-button:is(:disabled, [aria-disabled='true']) { color: var(--hw-color-on-disabled); background: transparent; border-color: transparent; cursor: not-allowed; }
 .hw-pagination .hw-pagination-gap-trigger[aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }
-.hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page]):focus-visible:not(:disabled, [aria-disabled='true']) { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; background: var(--hw-color-surface-hover); }
+/* An unavailable pagination still marks the current page, as quietly as its number. */
+.hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page'] { border-color: var(--hw-profile-page-current-border, var(--hw-color-border)); }
+.hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page']::after { background: var(--hw-color-on-disabled); }
+.hw-pagination:has(.hw-pagination-item:disabled) .hw-pagination-ellipsis { color: var(--hw-color-on-disabled); }
+.hw-pagination :is(.hw-pagination-item, .hw-pagination-arrow, .hw-pagination-gap-trigger, [data-hw-page]):focus-visible:not(:disabled, [aria-disabled='true']) { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); background: var(--hw-color-surface-hover); }
 /* An arrow at the first or last page, and an unavailable gap trigger, stay focusable and keep the ring. */
-.hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; }
+.hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
 .hw-pagination-arrow::before { content: ''; inline-size: 18px; block-size: 18px; background: currentColor; mask: url('../assets/icons/arrow-right-01.svg') center / contain no-repeat; transform: scaleX(var(--_hw-inline-sign, 1)); }
 .hw-pagination-arrow[data-hw-previous]::before { transform: scaleX(calc(-1 * var(--_hw-inline-sign, 1))); }
 .hw-pagination-gap { position: static; }
@@ -94,5 +96,7 @@
   .hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible { outline-color: Highlight; }
   .hw-pagination [aria-current='page'] { outline: 2px solid Highlight; outline-offset: -2px; }
   .hw-pagination [aria-current='page']::after { background: Highlight; forced-color-adjust: none; }
+  .hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page'] { outline-color: GrayText; }
+  .hw-pagination .hw-button:is(:disabled, [aria-disabled='true'])[aria-current='page']::after { background: GrayText; }
   .hw-pagination-menu { border-color: CanvasText; }
 }

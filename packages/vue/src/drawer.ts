@@ -1,8 +1,8 @@
-import { computed, defineComponent, h, ref } from "vue";
+import { computed, defineComponent, h, provide, ref } from "vue";
 import type { PropType } from "vue";
 import type { HeadingLevel } from "@hawiyah/core";
 import { Dialog } from "./dialog.js";
-import { needText } from "./shared.js";
+import { dialogOwner, drawerOwner, useTextOwner } from "./shared.js";
 
 export const Drawer = defineComponent({
   name: "HwDrawer",
@@ -12,7 +12,7 @@ export const Drawer = defineComponent({
     defaultOpen: Boolean,
     title: { type: String, required: true },
     description: String,
-    closeLabel: { type: String, required: true },
+    closeLabel: String,
     side: {
       type: String as PropType<"start" | "end" | "bottom">,
       default: "end",
@@ -23,6 +23,7 @@ export const Drawer = defineComponent({
   },
   emits: { "update:open": (_value: boolean) => true },
   setup(props, { attrs, slots, emit, expose }) {
+    provide(dialogOwner, useTextOwner(drawerOwner, "Drawer"));
     const dialog = ref<{
       show: (trigger?: HTMLElement) => void;
       close: () => void;
@@ -39,7 +40,6 @@ export const Drawer = defineComponent({
         {
           ...attrs,
           ...props,
-          closeLabel: needText("Drawer", "closeLabel", props.closeLabel) as string,
           ref: dialog,
           class: ["hw-drawer", attrs.class],
           "data-side": props.side,

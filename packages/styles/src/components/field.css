@@ -20,7 +20,8 @@
   font-size: var(--hw-profile-error-size, var(--hw-text-sm));
 }
 .hw-field > .hw-error { margin-block-start: var(--hw-profile-error-offset, 0); }
-.hw-label > .hw-required-marker { color: var(--hw-color-danger); }
+/* The mark stays on the line of the last word: its space is inside the element. */
+.hw-label > .hw-required-marker { color: var(--hw-color-danger); white-space: nowrap; }
 /* A group of controls is a fieldset without the frame of the browser. Its legend stands above the controls, as the
    label of a field does. */
 :where(fieldset.hw-field:not(.hw-multi-select, .hw-toggle-group)) { min-inline-size: 0; margin: 0; padding: 0; border: 0; }

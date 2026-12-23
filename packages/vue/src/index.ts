@@ -1,6 +1,6 @@
 export { Button, Checkbox, Radio, Switch, TextField, Textarea, Select, FileUpload, IconButton, PasswordField, SearchField, NumberField, Slider, PinInput, TagInput, MultiSelect, FileDropzone, Combobox, DatePicker, NavigationDrawer, CopyButton, SideNavigation } from './native-attributes.js';
 // The types of these carry the members they expose, and the value of ToggleGroup follows `multiple`.
-export { Dialog, Drawer, Popover, Calendar, ConfirmationPanel, ResultsView, ToggleGroup } from './native-attributes.js';
+export { Dialog, Drawer, Popover, Menu, Calendar, ConfirmationPanel, ResultsView, ToggleGroup } from './native-attributes.js';
 export { Field } from './field.js';
 export { Tabs } from './tabs.js';
 export { Tooltip } from './tooltip.js';
@@ -29,7 +29,6 @@ export type { Tone } from './shared.js';
 export { InputGroup } from './input-group.js';
 export { RangeSlider } from './range-slider.js';
 export { Rating, RatingDisplay } from './rating.js';
-export { Menu } from './menu.js';
 export { ToastRegion } from './toast-region.js';
 export { Collapsible } from './collapsible.js';
 export { TreeView } from './tree-view.js';
@@ -97,3 +96,6 @@ export { RadioGroup } from './native-attributes.js';
 export { CheckboxGroup } from './native-attributes.js';
 export { ErrorSummary } from './native-attributes.js';
 export type { ErrorSummaryItem } from '@hawiyah/core';
+export { HawiyahProvider, createHawiyah } from './provider.js';
+export type { HawiyahOptions } from './provider.js';
+export type { HawiyahCommonTexts, HawiyahSettings, HawiyahTexts } from '@hawiyah/core';

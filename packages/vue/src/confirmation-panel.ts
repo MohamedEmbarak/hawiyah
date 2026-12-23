@@ -5,6 +5,7 @@ import type { ConfirmationTone } from '@hawiyah/core';
 import { CopyButton } from './copy-button.js';
 import { Icon } from './icon.js';
 import { needText, optionalText } from './shared.js';
+import { headingTag } from './shared.js';
 
 export type { ConfirmationTone } from '@hawiyah/core';
 
@@ -20,7 +21,7 @@ export const ConfirmationPanel = defineComponent({
     tone: { type: String as PropType<ConfirmationTone>, default: 'success' },
     /** Used together: the label of the reference and the reference itself. */
     referenceLabel: String, reference: String,
-    /** Given together, these three texts add a button that copies the reference. */
+    /** `copyLabel` adds a button that copies the reference and then needs the other two. */
     copyLabel: String, copiedMessage: String, failedMessage: String,
   },
   setup(props, { attrs, slots, expose }) {
@@ -33,12 +34,13 @@ export const ConfirmationPanel = defineComponent({
       const named = hasText(attrs['aria-label']) || hasText(attrs['aria-labelledby']);
       const label = hasText(props.reference) ? needText('ConfirmationPanel', 'referenceLabel', props.referenceLabel, 'reference is given') : undefined;
       const value = hasText(props.referenceLabel) ? needText('ConfirmationPanel', 'reference', props.reference, 'referenceLabel is given') : optionalText(props.reference);
-      const copyLabel = optionalText(props.copyLabel);
+      // Without a reference there is no copy button, so its texts are not needed.
+      const copyLabel = value && optionalText(props.copyLabel);
       const copiedMessage = copyLabel && needText('ConfirmationPanel', 'copiedMessage', props.copiedMessage, 'copyLabel is given');
       const failedMessage = copyLabel && needText('ConfirmationPanel', 'failedMessage', props.failedMessage, 'copyLabel is given');
       return h('section', mergeProps(attrs, { class: 'hw-confirmation', 'data-tone': props.tone, 'aria-labelledby': heading && !named ? titleId : attrs['aria-labelledby'] }), [
         h('span', { class: 'hw-confirmation-icon' }, h(Icon, { name: confirmationIcons[props.tone] })),
-        heading && h(`h${props.headingLevel}`, { ref: headingNode, class: 'hw-confirmation-title', id: titleId, tabindex: -1 }, heading),
+        heading && h(headingTag(props.headingLevel, 1), { ref: headingNode, class: 'hw-confirmation-title', id: titleId, tabindex: -1 }, heading),
         hasText(props.description) && h('p', { class: 'hw-confirmation-description' }, props.description),
         value && h('p', { class: 'hw-confirmation-reference' }, [
           ...(label ? [h('span', {}, label), ' '] : []),

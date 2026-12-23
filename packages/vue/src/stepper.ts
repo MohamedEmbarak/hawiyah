@@ -4,7 +4,7 @@ import { needText, rootLabel, stepperOwner } from './shared.js';
 
 export interface StepItem { value: string; label: string; description?: string; status?: 'complete' | 'current' | 'upcoming' }
 export const Stepper = defineComponent({
-  name: 'HwStepper', inheritAttrs: false, props: { items: { type: Array as PropType<readonly StepItem[]>, required: true }, current: String, activeIndex: Number, label: String, completeLabel: { type: String, required: true }, upcomingLabel: { type: String, required: true } },
+  name: 'HwStepper', inheritAttrs: false, props: { items: { type: Array as PropType<readonly StepItem[]>, required: true }, current: String, activeIndex: Number, label: String, completeLabel: String, upcomingLabel: String },
   setup(props, { attrs }) { const owner = inject(stepperOwner, 'Stepper'); return () => h('ol', mergeProps({ 'aria-label': rootLabel(owner, props.label, attrs) }, attrs, { class: 'hw-stepper' }), props.items.map((item, index) => {
     const requested = props.activeIndex ?? props.items.findIndex(step => step.value === props.current);
     const current = Number.isInteger(requested) && requested >= -1 && requested <= props.items.length ? requested : -1;

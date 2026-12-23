@@ -61,8 +61,9 @@ are associated with the control in the order application ids, Field ids, hint id
 error id, and errors set `aria-invalid`. Required native controls retain browser
 constraint validation. `Field` provides label/description context for one
 control; use the same `controlId` and input `id` if choosing your own identifier.
-`Radio` is a single option: compose a group with a native `fieldset` and `legend`,
-as for related checkboxes.
+`Radio` and `Checkbox` are single options; `RadioGroup` and `CheckboxGroup` render a
+whole group with its legend. For another layout, compose single options in a native
+`fieldset` with a `legend`.
 
 ### Forms: reset, required marker and validation
 
@@ -120,10 +121,14 @@ places on its own elements (accessible names, labels of internal controls,
 headings it renders, live-region and validation messages) is a prop, and the
 primary content (button text, bodies, item labels) is children or data. Props for
 text that is always needed are required in the types; text needed only with a
-feature (for example `skipLabel` with `PortalHeader` `mainId`, or
-`requiredMessage` with `required`) is required through a union on that prop.
-Texts that depend on data are functions named `get…Label` / `get…Message`; they
-receive the data and return the complete string, and the component adds no words.
+feature (for example `breadcrumbLabel` with `PortalLayout` `breadcrumbs`) is
+required through a union on that prop. A text that means the same in every
+component can be written once in `HawiyahProvider`, so the types leave its prop
+optional; where the tables below call it required, it comes from the prop or from
+the provider. Texts that depend on data are named `get…Label` / `get…Message`: a
+function that receives the data and returns the complete string, or a string with
+the names of the values in braces (`getPageLabel="الصفحة {page}"`). The component
+adds no words.
 
 When a required text is missing or empty, the component renders nothing in its
 place (no text node, no empty attribute) and warns once per component and prop
@@ -134,10 +139,54 @@ A missing message never changes `aria-invalid`; it stays what it would be with t
 message present. No component reads `lang`, the document language or
 `navigator.language`; `dir` is read only from the DOM.
 
+### Common texts, language and calendar
+
+`HawiyahProvider` gives every component below it the texts that mean the same
+everywhere, the `locale` and the `calendar`, so that each is written once:
+
+```tsx
+import { HawiyahProvider, type HawiyahTexts } from '@hawiyah/react';
+
+const texts: HawiyahTexts = {
+  closeLabel: 'إغلاق',
+  previousLabel: 'السابق',
+  nextLabel: 'التالي',
+  getPageLabel: 'الصفحة {page}',
+  getResultsMessage: count => (count === 0 ? 'لا توجد نتائج' : `عدد النتائج: ${count}`),
+  components: { Dialog: { closeLabel: 'إغلاق النافذة' } },
+};
+
+<HawiyahProvider texts={texts} locale="ar-SA" calendar="islamic-umalqura">…</HawiyahProvider>
+```
+
+- The prop at a component comes first, then the text for that component under
+  `components`, then the common text. Where all three are missing, the development
+  warning names the component, the prop and the provider.
+- `HawiyahCommonTexts` lists the names with one sentence each. `label`, `title`,
+  `emptyMessage`, `navigationLabel` and the other texts that mean something else in
+  each component stay with the component.
+- A text with a value is a string with names in braces or a function. A function of
+  the provider receives the same values in the same order, as plain strings and
+  numbers: `getExpandLabel: label => …`, while the prop of `TreeView` receives the
+  node. Forms of plural need the function.
+- The provider fills texts and adds no part: a text that switches a part on, such as
+  `getSelectedMessage` of `FileDropzone`, is read from the component alone.
+- A provider inside another gives a part of the page another language or calendar.
+  Each value that it gets replaces the outer one as a whole; texts are not merged.
+- New `texts` or a new `locale` update everything that is shown, an open dialog
+  included. Keep the object outside the component or in state, since a new object
+  on each render updates every component that reads it.
+- The provider renders no element and does not write `lang` or `dir`; set them on
+  the page or on the part of it. Theme and density of a part are `data-hw-theme`
+  and `data-hw-density`.
+- On a server each request renders its own provider, so two languages do not mix. A
+  server component may render it when `texts` holds strings only.
+
 The adapter chooses no locale and calls no `Intl` API itself. `locale` (one BCP 47
-tag) is a required prop of every component that formats a date or sorts text:
+tag) is needed, as a prop or from `HawiyahProvider`, by every component that formats
+a date or sorts text:
 `Calendar` and `DatePicker` (month, weekday and date names) and `DataTable`
-(collation of sorted columns). Omitting it is a type error; at run time a missing
+(collation of sorted columns). At run time a missing
 `locale` warns once like a missing text and the feature renders unformatted or
 unsorted (Calendar renders its named root without toolbar, weekdays or grid;
 DatePicker shows the ISO value; DataTable keeps the source order). Numbers in
@@ -220,6 +269,8 @@ tables, and the look does not change with the level.
 | `Select` | Native select plus label/hint/error, `size` and `variant` as for `TextField`; `options: Option[]` or native option/optgroup children. Native `multiple` is supported. |
 | `Checkbox` | Native checkbox plus label/hint/error and `indeterminate`. |
 | `Radio` | Native radio plus label/hint/error; supply a shared `name` for a native group. |
+| `RadioGroup` | One choice from a visible list, as native radios in a fieldset. `options: Option[]`, whose `description` is shown under the label of the option and describes its radio; `label` (the legend; required unless `aria-label`, `aria-labelledby` or a surrounding `Field` names the group), `labelHidden` (hides the legend visually; it stays the name), hint/error, `required`, `orientation="vertical\|horizontal"` (default `vertical`), `name` (generated without one), `form`, `disabled`, `readOnly`; `value`/`defaultValue` (`''` while nothing is chosen), `onValueChange(value)`. Every other attribute and the ref reach `fieldset.hw-field.hw-radio-group`. |
+| `CheckboxGroup` | Any number of choices: the props of `RadioGroup` with `string[]` values, reported in the order of the options. `required` means at least one and then needs `requiredMessage`, the validation text of a group without a choice, which the first enabled checkbox holds. The checkboxes share `name`, which is not generated: a form submits one entry for each checked option that is enabled. |
 | `Switch` | Native checkbox with `role="switch"`, label/hint/error. |
 | `Tabs` | `items: {value,label,content,disabled?}[]`; the tab list is named by `label`, or by an `aria-label` / `aria-labelledby` prop, which is written on the tab list and not on `div.hw-tabs` (one of them is required; a missing name warns in development), `value`/`defaultValue`, `onValueChange`, `orientation`, `activationMode`, `overflow: menu/scroll` (default menu); `overflowLabel` names the overflow disclosure and is required unless `overflow="scroll"`. Horizontal compact containers move excess labels into a keyboard-accessible disclosure; vertical tabs remain visible. |
 | `Dialog` | Required `title` (`headingLevel` 2) and `closeLabel` (name of the close button); `description`, `trigger`, `open`/`defaultOpen`, `onOpenChange`, `closeOnBackdrop`, `initialFocus`; children/footer can render from `{close}`. |
@@ -228,6 +279,7 @@ tables, and the look does not change with the level.
 | `Card` | Native article; header/footer slots and body children. |
 | `Badge` | Static label; `tone="neutral\|success\|warning\|danger\|info"`, `variant="soft\|outline\|dot"`; [source and adaptations](../../docs/nic-badges.md). |
 | `Alert` | `tone="info\|success\|warning\|danger"`, `variant="outline\|minimal"`, optional text `title`, children. Default role is status (danger: alert); set `role="status"` for a danger message rendered with the page. `onDismiss` renders a ghost close button (`button.hw-alert-dismiss`) named by the then-required `closeLabel`. The alert never hides itself: the application removes it and moves focus to the element the message was about or to the heading of the surrounding region, never leaving it on the body. |
+| `ErrorSummary` | Lists what stopped a form from being sent and leads to each field. Required `title` (its heading and accessible name, `headingLevel` 2) and `items: {fieldId,message}[]`, which the application builds and empties; `fieldId` is the id of the control, or of the group or wrapper that holds it. Nothing is rendered while `items` is empty. Children stand between the title and the list. `autoFocus` (true) moves focus to the summary when `items` goes from none to some; call `focus()` of its ref after a repeated failed submission. Both show it from its title on. A link opens the closed `details` around its field, scrolls the field into view with its label, also below a sticky header, and focuses the control, or the checked radio of a group; the address stays as it is. |
 | `Table<Row>` | `caption`, `columns: {key,label,cell?(row,index),rowHeader?}[]` (without `cell` the row value under `key` is printed as text), `rows`, `rowKey(row,index)` (default: the index), `wrapperProps`, `emptyMessage` (required with `columns`); alternatively native table children. |
 | `Pagination` | `totalPages`, `page`/`defaultPage`, `onPageChange`; at the first or last page the previous / next arrow is `aria-disabled="true"`, keeps focus and ignores activation (`disabled` only with `disabled`); required `label`, `previousLabel`, `nextLabel`, `getPageLabel(page)`; optional `formatPage`; `siblingCount` (default 1), `disabled`, `hideOnSinglePage` (default false). Ellipsis disclosures use the required `getGapLabel(start,end)`, `jumpLabel`, `goLabel`; gaps above 100 pages use bounded integer entry. Parent fetches/slices data; no navigation or scrolling is imposed. |
 | `Breadcrumb` | `items: {label,href?,current?,disabled?}[]`, required `label`. The current item is text (`span[aria-current=page]`, never a link): the first item with `current`, else the last item. |
@@ -385,6 +437,8 @@ including forms associated through `form`.
 | `RatingDisplay` | Numeric `value=0`, `max=5` (1–20), `showValue=true`, required `getValueLabel(value,max)`, which returns the complete accessible image name (for example the subject and the score); noninteractive fractional aggregate score. |
 | `PinInput` | String value/defaultValue, `onValueChange`, `onComplete(value)` (once, after the value change, when the reader has entered the last digit), `length` (default 6), optional decorative `showSlots`; one accessible OTP input. Typed, pasted, dropped and autofilled text is normalised first (Arabic-Indic and Eastern Arabic digits to ASCII, separators removed) and then cut to `length`, so the input carries no `maxlength`; one more typed digit in a full code changes nothing. An incomplete code left on blur, or a failed submission, sets `aria-invalid` until the code is empty or complete or the form resets. |
 | `TagInput` | String array value/defaultValue, `onValueChange`, name, required, required `getRemoveLabel(tag)`, `requiredMessage` with `required` (explain the requirement in the hint). Markup: `div.hw-field` > label > `div.hw-tag-input` (`ul[role=list]` of `li.hw-chip` with the tag, a bare remove `button` and a hidden input; then the text input) > hint > error. Enter or comma commits a unique tag; there is no Add button. Empty Backspace removes the last tag and keeps focus in the input; a remove button moves focus to the next remove button, else the previous one, else the input. Read-only and disabled render the remove buttons disabled. |
+| `IdentifierField` | String value/defaultValue, `onValueChange`: the canonical identifier (Latin digits, upper-case letters, no separators), complete or not. Required `format` and `invalidMessage`; `size` and `variant` as for `TextField`. `format` is `national-id`, `residency` or `commercial-registration` (ten digits that start with 1, 2 and 7; nothing else about them is checked), `iban` (the Saudi IBAN: `SA` and 22 more characters, check digits included), or a rule `{length, prefix?, characters: 'digits' \| 'alphanumeric', groups?, check?: 'mod-97'}`, for example `{ length: 10, prefix: ['1', '2'], characters: 'digits' }` for a national ID or a residency number. A format says how a number is written, never that it was issued. Typed and pasted text loses spaces, hyphens and direction marks and Arabic-Indic and Persian digits become ASCII; every other character stays in view, and the input carries no `maxlength`. A format with groups shows them while the field is idle and the plain number while it is edited; the value never holds the spaces, and with a `name` a hidden input submits it. The number is written left to right in every page. The message appears when focus leaves the field or after a failed submission; the application's `error` replaces it. The other attributes and `ref` reach the input. |
+| `DateFields` | A date the reader knows, such as a birth date, typed as day, month and year. ISO Gregorian value/defaultValue, `onValueChange`; `''` while the inputs are empty or hold no valid date. `calendar="gregory\|islamic-umalqura"`, `min`/`max` (inclusive ISO dates), `autoComplete` (`bday` becomes `bday-day`, `bday-month` and `bday-year`, in the Gregorian calendar only), `labelHidden`, `name`, `form`, `readOnly`, `disabled`; `size` and `variant` as for `TextField`, for the three inputs, whose labels follow the size. Required `label` (the legend; or aria-label / aria-labelledby), `dayLabel`, `monthLabel`, `yearLabel`, `incompleteMessage` and `invalidMessage`; `requiredMessage` with `required`, `unsupportedMessage` with `calendar="islamic-umalqura"`. Markup: `fieldset.hw-field.hw-date-fields` > `legend.hw-label` > `div.hw-date-fields-inputs` of `label.hw-date-fields-part` (`span.hw-label` and `input.hw-input#{id}-{part}`) > hidden input (with a `name`) > hint > error. Spaces and direction marks are removed and Arabic-Indic and Persian digits become ASCII; every other character stays in view, and the inputs carry no `maxlength`. Focus never moves to the next input by itself. The message appears when focus leaves the group or after a failed submission, with `aria-invalid` on the input to correct; the application's `error` replaces it and marks the group. The other attributes and `ref` reach the fieldset. |
 | `MultiSelect` | `label` (or aria-label / aria-labelledby; a missing name warns), options; string array value/defaultValue, `onValueChange`, name, required, required `searchLabel` (the visible label of the filter input), `emptyMessage` and `getResultsMessage(count)` (polite count of the options shown, after the reader filters), optional `getSelectedMessage(count)` (visible `p.hw-multi-select-selected[role=status]`), `placeholder`, `requiredMessage` with `required` (explain the minimum in the hint). Markup: `fieldset.hw-field.hw-multi-select` > legend (marker when required) > filter label and input > `div.hw-multi-select-options` of `label.hw-choice` rows > results status > selected status > hidden inputs > hint > error. Read-only checkboxes stay focusable with `aria-disabled="true"` and change nothing; filtered-out selections retain repeated form values. |
 | `Calendar` | ISO Gregorian value/defaultValue, `onValueChange`; month/defaultMonth (any ISO date inside the month), `onMonthChange` (once, when browsing or a form reset shows another month); required `locale`, `label`, `previousLabel`, `nextLabel` (and `rangeLabel` and `unsupportedMessage` with `calendar="islamic-umalqura"`; `unsupportedMessage` is announced by the status after the grid while the value cannot be shown); calendar/weekStartsOn, min/max, `isDateDisabled`, disabled/readOnly, optional form/name and `getDayLabel(value)`. The month is a heading (`headingLevel` 3). |
 | `DatePicker` | Typed ISO text input (`size` and `variant` as for `TextField`) plus Calendar in a native modal. Adds calendar/defaultCalendar, `onCalendarChange`, `calendarSwitchable` (default true; `false` renders no switch) and the required texts `locale`, `calendarLabel`, `openLabel`, `closeLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage` (`calendarSystemLabel`, `gregorianLabel` and `hijriLabel` while the switch is shown, `unavailableMessage` with `isDateDisabled(isoDate)`); optional `placeholder`, `getDayLabel(isoDate)` and `headingLevel` (2, the dialog title; the month is one level below it). The message for a typed date is one `p.hw-error` after the hint with `role="alert"` (the application's `error` wins and has no role); opening moves focus to the selected day, or today. |
@@ -501,7 +555,15 @@ applies a callback.
 | `Stat` | Required label/value; optional description/trend. `value` and `trend` accept nodes, for example the [riyal pattern](../../docs/saudi-riyal.md): `value={<bdi><span className="hw-riyal" aria-hidden="true" />120 <span className="hw-sr-only">ريال</span></bdi>}`. `tone="neutral\|success\|danger"`, `variant="plain"`, `trendTone="success\|danger"`. Values are formatted by the caller. |
 | `Timeline` | `items: {id,title,description?,dateTime?,dateLabel?,status?}[]`; status complete/current/upcoming; `dateLabel` is the visible date and `dateTime` its ISO value (no time element without `dateLabel`); named by `label` (or `aria-label` / `aria-labelledby`); `headingLevel` (3) for the titles. |
 | `Meter` | Native meter named by `label` (or `aria-label` / `aria-labelledby`); defaults `min` 0, `max` 100, `value` 0; `low` / `high` / `optimum` only when given. No visible label and no size option. |
+| `SummaryList` | `items: {id,term,value?,actions?: {value,label,href?}[]}[]`; `value` is any node, and text is isolated in `bdi`. Required `missingMessage`, the text of an item without a value. `getActionLabel(action,item)` returns the full accessible name of each link and button and is required once an item has actions. An action without `href` is a button, rendered only while `onAction({item,action})` is given; when the application then removes the row, focus moves to the same action of the next row, else of the previous one, else to the list. |
+| `SummaryCard` | Section named by its required `title`; `headingLevel` (default 3), `actions` beside the heading, children. |
+| `ConfirmationPanel` | Section named by its required `title`; `headingLevel` (default 1), `description`, `tone="success\|info\|warning"`, `referenceLabel` with `reference`, `copyLabel` with `copiedMessage` and `failedMessage` (a CopyButton for the reference), `actions`, children. It never takes focus by itself: call `focus()` of its ref, which focuses the heading, once the panel has replaced the form. A printed page leaves out the copy button and the actions. |
+| `StepProgress` | The Stepper list from 60rem and below it a ring with the current and the next step, or one of the two at every width: `display="responsive\|radial\|list"`, `tone="primary\|neutral"`. `items`, `current`, `activeIndex`, `completeLabel`, `upcomingLabel` and the name as in Stepper; required `getProgressLabel(position,total)`, optional `getNextLabel(item)` and `formatValue(value)` for the two numbers in the ring. Static progress, not navigation. |
 | `AvatarGroup` | Required items/label and `getOverflowLabel(count)`, max (default 5). Items use AvatarProps. |
+| `FilterPanel` | A native `form` around the filters of a list, named by `label` (or `aria-label` / `aria-labelledby`); it must not stand inside another form. Below 48rem its button with `filterLabel` opens and closes it (`open`/`defaultOpen`, `onOpenChange`); from 48rem the content always shows. `activeCount` with `getActiveMessage(count)` states the number of filters in use in that button. `onApply(data)` receives the `FormData` of the submitted form; below 48rem the panel has closed by then and focus is on its button. Without `onApply` the browser submits the form to `action` with `method` (default `get`). `onClear` renders the button with `clearLabel` and clears nothing by itself. An invalid control opens the panel and its group. |
+| `FilterGroup` | Native `details` with `label` in its `summary`, which names the group; `open`/`defaultOpen` (default true), `onOpenChange`, children. |
+| `AppliedFilters` | The filters in use as chips in a group named by `label` (or `aria-label` / `aria-labelledby`): `items: {id,label}[]`. `onRemove(id)` renders a button in each chip, named by `getRemoveLabel(item)`, which is then required. The application removes the item; focus then moves to the next chip, else to the previous one, else to the nearest FilterPanel. Renders nothing without items. |
+| `ResultsView` | Section around a list, named by its required `title`; `headingLevel` (default 2). `status="ready\|loading\|empty\|error"` (default `ready`) decides which text is required: `resultsMessage`, `loadingMessage`, `emptyTitle` (with `emptyDescription`; `empty` replaces the whole message) or `errorMessage` (with `onRetry` and `retryLabel`). `sortLabel` with `sortOptions` and `pageSizeLabel` with `pageSizeOptions` render the two selects (`sort`/`defaultSort`/`onSortChange`, `pageSize`/`defaultPageSize`/`onPageSizeChange`, `formatPageSize(size)`), and `toolbar` follows them. `pagination` stands below the children. After a change of page call `focus()` of its ref, which focuses the heading; focus on a retry button that disappears moves there by itself. |
 | `DataTable<Row>` | Required caption/rows/columns; columns have key/label/sortable/`cell(row,index)`/rowHeader (without `cell` the value is printed as text). Required `emptyMessage`; required `locale` (collation; no default, `"ar-SA"` gives the order of 0.2; without it rows stay in source order and a warning is logged); optional rowKey; the sort is two states, `sortKey`/`defaultSortKey`/`onSortKeyChange` (`''` = unsorted) and `sortDirection`/`defaultSortDirection` (`'ascending'`)/`onSortDirectionChange`, each notified only when it changes; `getSortLabel(column,direction)` (without it the button is named by the column label). Stable immutable localized sorting and native aria-sort headers; `div.hw-table-wrap.hw-data-table[role=region]` wraps `table.hw-table`. |
 | `ServiceCard` | Required title (`headingLevel` 3); description/category/icon/`metadata: {term,description}[]` (a `dl` only when it has entries), `href` with `actionLabel` or an `action` slot, body children. Card anatomy: header with `div.hw-service-card-icon`, category badge and the title; body; footer with the action. |
 | `ServiceDetails` | Required title (`headingLevel` 2; the heading of the requirements is one level below it); description/metadata/action and children; `requirements` (nodes) with the then-required `requirementsLabel`, rendered as a section only when it has entries; the action is in a footer. |

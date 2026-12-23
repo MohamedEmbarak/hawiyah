@@ -1,4 +1,4 @@
-import {Component,Input,Output,EventEmitter} from '@angular/core';
+import {booleanAttribute,Component,Input,Output,EventEmitter} from '@angular/core';
 import type {HeadingLevel} from '@hawiyah/core';
 import {normalizeHeadingLevel} from '@hawiyah/core/internal';
 import {headingTemplate} from './heading-template';
@@ -29,11 +29,11 @@ export class HwSiteVerificationComponent {
   @Input({required:true}) httpsLabel=''; @Input({required:true}) httpsDescription='';
   /** registrationLabel is required when registrationHref is set, externalLabel when the link is also external. */
   @Input() registrationHref=''; @Input() registrationLabel=''; @Input() registrationNumber='';
-  @Input() registrationExternal=true; @Input() externalLabel='';
+  @Input({transform:booleanAttribute}) registrationExternal=true; @Input() externalLabel='';
   /** Level of the two check headings, 1 to 6. */
   @Input() headingLevel:HeadingLevel=2;
   protected get titleLevel(){return normalizeHeadingLevel(this.headingLevel,2);}
   protected readonly texts=new HwTexts('hw-site-verification');
-  @Input() open=false; @Output() readonly openChange=new EventEmitter<boolean>();
+  @Input({transform:booleanAttribute}) open=false; @Output() readonly openChange=new EventEmitter<boolean>();
   protected toggled(event:Event){const next=(event.currentTarget as HTMLDetailsElement).open;if(next!==this.open){this.open=next;this.openChange.emit(next);}}
 }

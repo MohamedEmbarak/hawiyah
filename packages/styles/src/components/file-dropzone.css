@@ -17,3 +17,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hw-file-dropzone { transition: none; }
 }
+.hw-file-dropzone:has(input[type='file']:disabled) { border-color: var(--hw-color-border); }
+@media (forced-colors: active) {
+  .hw-file-dropzone:has(input[type='file']:disabled) { border-color: GrayText; }
+}

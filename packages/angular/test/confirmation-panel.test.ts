@@ -58,6 +58,12 @@ it('[cp-copy] the button copies the reference and reports in its own status; it 
   expect(warnings).toEqual([expect.stringMatching(/^Hawiyah: hw-confirmation-panel requires "failedMessage" when copyLabel is given/)]);
 });
 
+it('[cp-copy-alone] a panel without a reference has no copy button and asks for none of its texts', () => {
+  const warnings = missingTextWarnings();
+  const { root } = page(`<hw-confirmation-panel title="Request sent" copyLabel="Copy" />`);
+  expect(root.querySelector('button, .hw-confirmation-reference')).toBeNull(); expect(warnings).toEqual([]);
+});
+
 it('[cp-missing-text] a missing title or half of the reference renders nothing in its place and warns once', () => {
   const warnings = missingTextWarnings();
   const { root, update } = page(`<hw-confirmation-panel referenceLabel="Reference number" />`); update();

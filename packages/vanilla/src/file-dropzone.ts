@@ -1,6 +1,7 @@
 import { evaluateFileSelection, observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
-import { createCleanup, isDisabled, isFileDrag, observeFailedSubmission, requireText } from '@hawiyah/core/internal';
-import { emit, ensureId, nativeChange, readOnly, remember, required, templated, text } from './dom.js';
+import { createCleanup, isDisabled, isFileDrag, observeFailedSubmission } from '@hawiyah/core/internal';
+import { emit, ensureId, nativeChange, readOnly, remember, required, requireText, templated, text } from './dom.js';
+import { bindSettings } from './provider.js';
 import type { FileUploadController } from './file-upload.js';
 
 export interface FileDropzoneOptions {
@@ -10,9 +11,9 @@ export interface FileDropzoneOptions {
   /** Called once with the rejected files of a batch (also as hw:change detail {reject}); the dropzone then holds no file. */
   onReject?: (files: File[]) => void;
   /** Status text after a selection (data-hw-selected-message="{count} …"). Required when [data-hw-file-status] exists. */
-  getSelectedMessage?: (files: readonly File[]) => string;
+  getSelectedMessage?: string | ((files: readonly File[]) => string);
   /** Error text when files are rejected (data-hw-rejected-message="{count} …"), shown in [data-hw-error] or a created p.hw-error. Required when accept or maxSize is set. */
-  getRejectedMessage?: (rejected: readonly File[]) => string;
+  getRejectedMessage?: string | ((rejected: readonly File[]) => string);
   /** Status when the browser cannot assign dropped files to the input (data-hw-unsupported-drop-message). Without it the status is left unchanged. */
   unsupportedDropMessage?: string;
 }
@@ -34,7 +35,8 @@ export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptio
   const restricted = () => !!input.accept || Number.isFinite(maxSize());
   if (status) requireText('FileDropzone', 'getSelectedMessage', options.getSelectedMessage ?? root.getAttribute('data-hw-selected-message'), 'a selection status is rendered');
   if (status) requireText('FileDropzone', 'unsupportedDropMessage', text(root, 'unsupportedDropMessage', options.unsupportedDropMessage), 'a selection status is rendered');
-  if (restricted()) requireText('FileDropzone', 'getRejectedMessage', options.getRejectedMessage ?? root.getAttribute('data-hw-rejected-message'), 'accept or maxSize is set');
+  if (restricted()) requireText('FileDropzone', 'getRejectedMessage', text(root, 'getRejectedMessage', options.getRejectedMessage), 'accept or maxSize is set');
+  let rejected: readonly File[] = []; bindSettings(scope, root, 'FileDropzone', () => { if (rejection) showError(rejected); });
   let rejection = false; let failed = false; let held = [...(input.files || [])];
   // A rejected batch, or a failed submission until the input is valid again or the form resets.
   const applyInvalid = () => { if (rejection || failed) input.setAttribute('aria-invalid', 'true'); else if (authoredInvalid === null) input.removeAttribute('aria-invalid'); else input.setAttribute('aria-invalid', authoredInvalid); };
@@ -47,7 +49,7 @@ export function createFileDropzone(root: HTMLElement, options: FileDropzoneOptio
     if (authoredError && !authoredErrorText.trim()) { authoredError.textContent = authoredErrorText; authoredError.removeAttribute('role'); }
   };
   const showError = (files: readonly File[]) => {
-    clearError(); rejection = true; restoreState(); applyInvalid();
+    clearError(); rejection = true; rejected = files; restoreState(); applyInvalid();
     if (authoredError && authoredErrorText.trim()) { describe(ensureId(scope, authoredError, 'file-error')); return; }
     const message = rejectedMessage(files);
     if (!requireText('FileDropzone', 'getRejectedMessage', message, restricted() ? 'accept or maxSize is set' : 'a selection was rejected')) return;

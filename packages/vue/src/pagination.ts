@@ -3,7 +3,7 @@ import { getPaginationItems, observeFieldValue } from '@hawiyah/core';
 import type { FieldValueObserver } from '@hawiyah/core';
 import { normalizePaginationPage, normalizePaginationTotal } from '@hawiyah/core/internal';
 import type { PropType } from 'vue';
-import { needText, optionalText, rootLabel, useValue } from './shared.js';
+import { needText, rootLabel, textOf, useValue } from './shared.js';
 
 const PaginationJumpInput = defineComponent({
   props: {start: {type: Number, required: true}, end: {type: Number, required: true}},
@@ -22,12 +22,12 @@ export const Pagination = defineComponent({
   name: 'HwPagination', inheritAttrs: false,
   props: {
     page: Number, defaultPage: {type: Number, default: 1}, totalPages: {type: Number, required: true},
-    label: String, previousLabel: {type: String, required: true}, nextLabel: {type: String, required: true},
-    getPageLabel: {type: Function as PropType<(page: number) => string>, required: true},
+    label: String, previousLabel: String, nextLabel: String,
+    getPageLabel: [String, Function] as PropType<string | ((page: number) => string)>,
     formatPage: {type: Function as PropType<(page: number) => string>, default: String}, siblingCount: {type: Number, default: 1},
     disabled: Boolean, hideOnSinglePage: Boolean,
-    getGapLabel: {type: Function as PropType<(start: number, end: number) => string>, required: true},
-    jumpLabel: {type: String, required: true}, goLabel: {type: String, required: true},
+    getGapLabel: [String, Function] as PropType<string | ((start: number, end: number) => string)>,
+    jumpLabel: String, goLabel: String,
   },
   emits: {'update:page': (_value: number) => true},
   setup(props, {attrs, emit}) {
@@ -61,9 +61,10 @@ export const Pagination = defineComponent({
       if(blocked() || !Number.isFinite(requested)) return;
       const next = normalizePaginationPage(requested, total.value); close();
       if(gap) {gap.querySelector<HTMLElement>('summary')?.focus(); pendingFocus = next !== current.value ? next : null;}
-      if(next !== current.value) model.set(next);
+      if(next !== normalizePaginationPage(model.asked(), total.value)) model.set(next);
       void nextTick(focusCurrent);
     };
+    const step = (by: number) => select(normalizePaginationPage(model.asked(), total.value) + by);
     const jump = (node: HTMLElement, start: number, end: number) => {
       const input = node.querySelector<HTMLInputElement>('input');
       if(!input || blocked()) return;
@@ -71,8 +72,8 @@ export const Pagination = defineComponent({
       if(input.checkValidity() && Number.isInteger(input.valueAsNumber) && input.valueAsNumber >= start && input.valueAsNumber <= end) {input.removeAttribute('aria-invalid');select(input.valueAsNumber, node.closest('details'));}
       else {input.setAttribute('aria-invalid','true');input.reportValidity();}
     };
-    const pageLabel = (page: number) => { const get = needText('Pagination', 'getPageLabel', props.getPageLabel); return get ? optionalText(get(page)) : undefined; };
-    const gapLabel = (start: number, end: number) => { const get = needText('Pagination', 'getGapLabel', props.getGapLabel); return get ? optionalText(get(start, end)) : undefined; };
+    const pageLabel = (page: number) => textOf('Pagination', 'getPageLabel', props.getPageLabel, [page]);
+    const gapLabel = (start: number, end: number) => textOf('Pagination', 'getGapLabel', props.getGapLabel, [start, end]);
     return () => h('nav', mergeProps({'aria-label': rootLabel('Pagination', props.label, attrs)}, attrs, {ref: root, class: 'hw-pagination', 'data-disabled': props.disabled || undefined, hidden: attrs.hidden || props.hideOnSinglePage && total.value === 1,
       onClickCapture: (event: MouseEvent) => {if(blocked()) {event.preventDefault();event.stopPropagation();syncInherited();}},
       onKeydown: (event: KeyboardEvent) => {
@@ -82,7 +83,7 @@ export const Pagination = defineComponent({
         if(details) {event.preventDefault(); details.open = false; details.querySelector<HTMLElement>('summary')?.focus();}
       },
     }), [
-      h('button', {class: 'hw-button hw-pagination-arrow', 'data-variant': 'ghost', 'data-hw-previous': '', type: 'button', 'aria-label': needText('Pagination', 'previousLabel', props.previousLabel), disabled: props.disabled, 'aria-disabled': !props.disabled && current.value === 1 ? 'true' : undefined, onClick: () => select(current.value - 1)}),
+      h('button', {class: 'hw-button hw-pagination-arrow', 'data-variant': 'ghost', 'data-hw-previous': '', type: 'button', 'aria-label': needText('Pagination', 'previousLabel', props.previousLabel), disabled: props.disabled, 'aria-disabled': !props.disabled && current.value === 1 ? 'true' : undefined, onClick: () => step(-1)}),
       ...getPaginationItems(current.value, total.value, props.siblingCount).map(item => {
         if(typeof item === 'number') return h('button', {key: item, class: 'hw-button hw-pagination-item', 'data-variant': 'ghost', 'data-hw-page': item, type: 'button', disabled: props.disabled, 'aria-label': pageLabel(item), 'aria-current': current.value === item ? 'page' : undefined, onClick: () => select(item)}, props.formatPage(item));
         if(props.disabled) return h('span', {key: 'gap-' + item.start, class: 'hw-pagination-ellipsis', 'aria-hidden': 'true'}, '…');
@@ -96,7 +97,7 @@ export const Pagination = defineComponent({
             ])),
         ]);
       }),
-      h('button', {class: 'hw-button hw-pagination-arrow', 'data-variant': 'ghost', 'data-hw-next': '', type: 'button', 'aria-label': needText('Pagination', 'nextLabel', props.nextLabel), disabled: props.disabled, 'aria-disabled': !props.disabled && current.value === total.value ? 'true' : undefined, onClick: () => select(current.value + 1)}),
+      h('button', {class: 'hw-button hw-pagination-arrow', 'data-variant': 'ghost', 'data-hw-next': '', type: 'button', 'aria-label': needText('Pagination', 'nextLabel', props.nextLabel), disabled: props.disabled, 'aria-disabled': !props.disabled && current.value === total.value ? 'true' : undefined, onClick: () => step(1)}),
     ]);
   },
 });

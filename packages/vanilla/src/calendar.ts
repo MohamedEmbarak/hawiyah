@@ -1,8 +1,9 @@
 import { formatCalendarDate, getCalendarMonth, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate, observeFormReset, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '@hawiyah/core';
 import type { CalendarMonth, CalendarSystem, HeadingLevel } from '@hawiyah/core';
-import { createCleanup, hasText, isDisabled, normalizeHeadingLevel, requireText } from '@hawiyah/core/internal';
+import { createCleanup, hasText, isDisabled, normalizeHeadingLevel } from '@hawiyah/core/internal';
 import { createTooltip } from './tooltip.js';
-import { emit, ensureId, eventElement, nameRoot, nativeChange, readOnly, remember, text, writeContent, writeOptional, writeText } from './dom.js';
+import { calendarSystem, emit, ensureId, eventElement, named, nameRoot, nativeChange, readOnly, remember, requireText, templated, text, writeContent, writeOptional, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 
 // Isolate displayed ISO dates from surrounding RTL prose without changing values.
 export function appendDateMessage(node: HTMLElement, message: string) {
@@ -25,14 +26,13 @@ export interface CalendarTexts {
 /** A BCP 47 `locale` (options.locale or data-hw-locale) is required: month and weekday names come from Intl. Without it the controller warns in development and renders nothing that Intl would produce. */
 // Month and weekday names come from Intl, so a locale is required; the document language is never read and nothing falls back to a built-in or host locale.
 export function calendarLocale(root: HTMLElement, locale: string | undefined, component: 'Calendar' | 'DatePicker', report = true): string | undefined {
-  const value = locale ?? root.dataset.hwLocale;
-  if (hasText(value)) return value;
+  const value = text(root, 'locale', locale);
   if (report) requireText(component, 'locale', value);
-  return undefined;
+  return value;
 }
 export interface CalendarOptions extends CalendarTexts {
-  /** Optional accessible name of a day button; value is the ISO date. Defaults to Intl formatting of the date. */
-  getDayLabel?: (value: string) => string;
+  /** Optional accessible name of a day button; value is the ISO date (data-hw-day-label="… {value}"). Defaults to Intl formatting of the date. */
+  getDayLabel?: string | ((value: string) => string);
   value?: string; month?: string; min?: string; max?: string; locale?: string; calendar?: CalendarSystem;
   weekStartsOn?: number; disabled?: boolean; readOnly?: boolean; name?: string;
   /** Level of the month heading, 1 to 6 (default 3; data-hw-heading-level). */
@@ -53,22 +53,42 @@ export interface CalendarController {
 export const pickerCalendars = new WeakSet<Element>();
 // The picker asks its calendar to restart from the selected day at each opening; not part of the public controller.
 export const pickerOpenings = new WeakMap<Element, () => void>();
+// The picker writes its own texts before its calendar draws itself again; not part of the public controller.
+export const pickerUpdates = new WeakMap<Element, () => void>();
 export function createCalendar(root: HTMLElement, options: CalendarOptions = {}): CalendarController {
   const scope = createCleanup(); const document = root.ownerDocument;
+  // A calendar in a DatePicker belongs to it: its texts are looked up and reported under that name.
+  const picker = pickerCalendars.has(root), owner = picker ? 'DatePicker' : 'Calendar';
+  let refresh = () => {};
+  if (picker) { pickerUpdates.set(root, () => refresh()); scope.add(() => pickerUpdates.delete(root)); } else bindSettings(scope, root, owner, () => refresh());
+  // The calendar of `enhance` counts until the reader or the application chooses one.
+  let chosen = false;
   // The DatePicker reports its own missing locale, so its nested calendar does not warn again.
-  const resolved = calendarLocale(root, options.locale, 'Calendar', !pickerCalendars.has(root));
+  const resolved = calendarLocale(root, options.locale, 'Calendar', !picker);
   if (resolved === undefined) {
     // No locale: no switch, toolbar, grid or status and no core call; the authored root is left untouched.
-    let value = options.value ?? root.dataset.hwValue ?? ''; let calendar: CalendarSystem = options.calendar ?? (root.dataset.hwCalendar === 'islamic-umalqura' ? 'islamic-umalqura' : 'gregory');
+    let value = options.value ?? root.dataset.hwValue ?? ''; let calendar = calendarSystem(root, options.calendar);
     const setValue = (date: string) => { if (!scope.destroyed && (!date || isDateInRange(date))) value = date; };
     const select = (date: string) => { if (scope.destroyed || !isDateInRange(date, options.min ?? root.dataset.hwMin, options.max ?? root.dataset.hwMax) || options.isDateDisabled?.(date)) return; const changed = value !== date; value = date; if (changed) { emit(root, { value }); options.onValueChange?.(value); } emit(root, { select: value }); options.onSelect?.(value); };
-    const setCalendar = (system: CalendarSystem) => { if (scope.destroyed || calendar === system) return; calendar = system; emit(root, { calendar }); options.onCalendarChange?.(calendar); };
-    return { get value() { return value; }, get calendar() { return calendar; }, select, setValue, setMonth: () => {}, setCalendar, destroy: () => scope.destroy() };
+    const setCalendar = (system: CalendarSystem) => { if (scope.destroyed) return; chosen = true; if (calendar === system) return; calendar = system; emit(root, { calendar }); options.onCalendarChange?.(calendar); };
+    // A locale that comes later, with another `enhance`, draws the calendar.
+    let drawn: CalendarController | undefined;
+    refresh = () => {
+      if (!chosen) calendar = calendarSystem(root, options.calendar);
+      if (calendarLocale(root, options.locale, 'Calendar', false) === undefined) return;
+      scope.destroy();
+      drawn = createCalendar(root, Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(options), value: { value }, ...(chosen ? { calendar: { value: calendar } } : {}) }));
+    };
+    return {
+      get value() { return drawn ? drawn.value : value; }, get calendar() { return drawn ? drawn.calendar : calendar; },
+      select: date => (drawn?.select ?? select)(date), setValue: date => (drawn?.setValue ?? setValue)(date), setMonth: date => drawn?.setMonth(date), setCalendar: system => (drawn?.setCalendar ?? setCalendar)(system),
+      destroy() { scope.destroy(); drawn?.destroy(); },
+    };
   }
-  const locale: string = resolved;
+  let locale: string = resolved;
   const say = (name: keyof CalendarTexts) => text(root, name, options[name]);
-  remember(scope, root, ['aria-label']); if (!pickerCalendars.has(root) || say('label') !== undefined) nameRoot(root, 'Calendar', say('label'));
-  let calendar = options.calendar ?? (root.dataset.hwCalendar === 'islamic-umalqura' ? 'islamic-umalqura' : 'gregory');
+  const unnamed = !named(root); remember(scope, root, ['aria-label']); if (!picker || say('label') !== undefined) nameRoot(root, 'Calendar', say('label'));
+  let calendar = calendarSystem(root, options.calendar);
   let min = options.min ?? root.dataset.hwMin; let max = options.max ?? root.dataset.hwMax;
   const refreshBounds = () => { min = options.min ?? root.dataset.hwMin; max = options.max ?? root.dataset.hwMax; };
   const weekStartsOn = options.weekStartsOn ?? Number(root.dataset.hwWeekStartsOn || 0);
@@ -87,15 +107,20 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
   const status = document.createElement('p'); status.className = 'hw-sr-only'; status.setAttribute('role', 'status'); host.after(status); scope.add(() => status.remove());
   let statusText = '';
   const info = document.createElement('div'); info.className = 'hw-calendar-info';
-  const infoButton = document.createElement('span'); infoButton.tabIndex = 0; infoButton.className = 'hw-calendar-info-icon hw-tooltip-trigger'; infoButton.dataset.hwTooltipTrigger = ''; infoButton.setAttribute('role', 'img'); const range = say('rangeLabel'); writeContent(infoButton, 'Calendar', 'rangeLabel', range);
-  writeOptional(infoButton, 'aria-label', range); const infoPanel = document.createElement('span'); infoPanel.className = 'hw-tooltip hw-calendar-range'; infoPanel.setAttribute('role', 'tooltip'); infoPanel.hidden = true; writeOptional(infoPanel, 'aria-label', range);
-  const infoLabel = document.createElement('span'); infoLabel.textContent = range ?? '';
+  const infoButton = document.createElement('span'); infoButton.tabIndex = 0; infoButton.className = 'hw-calendar-info-icon hw-tooltip-trigger'; infoButton.dataset.hwTooltipTrigger = ''; infoButton.setAttribute('role', 'img');
+  const infoPanel = document.createElement('span'); infoPanel.className = 'hw-tooltip hw-calendar-range'; infoPanel.setAttribute('role', 'tooltip'); infoPanel.hidden = true;
+  const infoLabel = document.createElement('span');
   const infoRange = document.createElement('bdi'); infoRange.dir = 'ltr'; infoRange.textContent = `${UMALQURA_MIN_DATE} – ${UMALQURA_MAX_DATE}`;
-  if (hasText(range)) infoPanel.append(infoLabel, ' ', infoRange); else infoPanel.append(infoRange); info.append(infoButton, infoPanel);
+  const nameRange = () => {
+    const range = say('rangeLabel'); writeContent(infoButton, owner, 'rangeLabel', range); writeOptional(infoButton, 'aria-label', range); writeOptional(infoPanel, 'aria-label', range);
+    infoLabel.textContent = range ?? ''; infoPanel.replaceChildren(...range ? [infoLabel, ' ', infoRange] : [infoRange]);
+  };
+  nameRange(); info.append(infoButton, infoPanel);
   const infoTooltip = createTooltip(info); scope.add(() => infoTooltip.destroy());
   scope.listen(info, 'keydown', event => { if ((event as KeyboardEvent).key === 'Escape' && !infoPanel.hidden) { event.preventDefault(); event.stopPropagation(); infoTooltip.close(); } });
   let model: CalendarMonth;
-  const button = (name: 'previousLabel' | 'nextLabel', action: string) => { const node = document.createElement('button'); node.type = 'button'; node.className = `hw-button hw-calendar-${action === 'previous' ? 'prev' : 'next'}`; const label = say(name); writeText(node, 'aria-label', 'Calendar', name, label); node.dataset.variant = 'ghost'; node.dataset.hwCalendarAction = action; node.textContent = hasText(label) ? label! : ''; return node; };
+  const button = (name: 'previousLabel' | 'nextLabel', action: string) => { const node = document.createElement('button'); node.type = 'button'; node.className = `hw-button hw-calendar-${action === 'previous' ? 'prev' : 'next'}`; const label = say(name); writeText(node, 'aria-label', owner, name, label); node.dataset.variant = 'ghost'; node.dataset.hwCalendarAction = action; node.textContent = hasText(label) ? label! : ''; return node; };
+  const dayLabel = templated(root, 'getDayLabel', options.getDayLabel, value => ({ value }));
   const render = (focusDate?: string, focusAction?: string) => {
     refreshBounds();
     model = getCalendarMonth({ month, value, min, max, locale, calendar, weekStartsOn, fixedWeeks: true });
@@ -125,7 +150,7 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
         const cell = document.createElement('td'); cell.setAttribute('role', 'gridcell'); cell.setAttribute('aria-selected', String(day.selected));
         if (day.label) {
           const dateButton = document.createElement('button'); dateButton.type = 'button'; dateButton.className = 'hw-calendar-day'; dateButton.dataset.hwDate = day.value; dateButton.textContent = day.label;
-          writeOptional(dateButton, 'aria-label', options.getDayLabel ? options.getDayLabel(day.value) : formatCalendarDate(day.value, { locale, calendar, dateStyle: 'full' }));
+          writeOptional(dateButton, 'aria-label', dayLabel(day.value) ?? formatCalendarDate(day.value, { locale, calendar, dateStyle: 'full' }));
           dateButton.toggleAttribute('data-selected', day.selected); if (day.today) dateButton.setAttribute('aria-current', 'date');
           dateButton.toggleAttribute('data-outside', day.outside); dateButton.toggleAttribute('data-today', day.today);
           dateButton.disabled = disabled() || day.disabled || !selectable(day.value); dateButton.tabIndex = day.value === focused && !dateButton.disabled ? 0 : -1; cell.append(dateButton);
@@ -140,7 +165,7 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
     if (calendar === 'islamic-umalqura') {
       const unsupported = say('unsupportedMessage');
       // A DatePicker reports its own missing unsupportedMessage.
-      const present = pickerCalendars.has(root) ? hasText(unsupported) : requireText('Calendar', 'unsupportedMessage', unsupported, "the calendar is 'islamic-umalqura'");
+      const present = picker ? hasText(unsupported) : requireText('Calendar', 'unsupportedMessage', unsupported, "the calendar is 'islamic-umalqura'");
       if (present && value && !isCalendarDateSupported(value, calendar)) wanted = unsupported!;
     }
     if (wanted !== statusText) { statusText = wanted; appendDateMessage(status, wanted); }
@@ -163,8 +188,19 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
   // A new value is the new tab stop; the month follows only a value inside min and max.
   const setValue = (date: string) => { if (scope.destroyed || date && !isDateInRange(date)) return; refreshBounds(); value = date; focused = date; if (date && isDateInRange(date, min, max)) month = date; render(); };
   // Each opening of a picker starts from the selected day, else from today: the focus memory and the month of the last opening are dropped.
-  if (pickerCalendars.has(root)) { pickerOpenings.set(root, () => { if (scope.destroyed) return; refreshBounds(); focused = value; month = value && isDateInRange(value, min, max) ? value : undefined; render(); }); scope.add(() => pickerOpenings.delete(root)); }
-  const setCalendar = (system: CalendarSystem) => { if (scope.destroyed || calendar === system) return; calendar = system; refreshBounds(); month = value && isDateInRange(value, min, max) ? value : month; render(); emit(root, { calendar }); options.onCalendarChange?.(calendar); };
+  if (picker) { pickerOpenings.set(root, () => { if (scope.destroyed) return; refreshBounds(); focused = value; month = value && isDateInRange(value, min, max) ? value : undefined; render(); }); scope.add(() => pickerOpenings.delete(root)); }
+  const setCalendar = (system: CalendarSystem) => { if (scope.destroyed) return; chosen = true; if (calendar === system) return; calendar = system; refreshBounds(); month = value && isDateInRange(value, min, max) ? value : month; render(); emit(root, { calendar }); options.onCalendarChange?.(calendar); };
+  // Other settings of `enhance`: the days are drawn again, and what has focus keeps it.
+  refresh = () => {
+    locale = calendarLocale(root, options.locale, 'Calendar', false) ?? locale;
+    if (picker && unnamed) writeOptional(root, 'aria-label', say('label'));
+    nameRange();
+    const active = document.activeElement as HTMLElement | null, within = host.contains(active) ? active!.dataset : undefined;
+    // Another calendar shows the month of the day that has the focus, else of the value that is shown, else of the first day shown.
+    const system = calendarSystem(root, options.calendar);
+    if (!chosen && system !== calendar) { calendar = system; month = within?.hwDate ?? (model.days.some(day => day.value === value && !day.outside) ? value : month); }
+    render(within?.hwDate, within?.hwCalendarAction); if (within && active === infoButton) infoButton.focus();
+  };
   scope.listen(host, 'click', event => {
     const target = eventElement(event)?.closest<HTMLElement>('button'); if (!target || isDisabled(target)) return;
     if (target.dataset.hwDate) select(target.dataset.hwDate);
@@ -191,7 +227,7 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
     } catch (error) { if (!(error instanceof RangeError)) throw error; }
   });
   // The calendar of a DatePicker is no control of the surrounding form; the picker resets it.
-  if (!pickerCalendars.has(root)) {
+  if (!picker) {
     const resets = observeFormReset(hidden.name ? hidden : root, () => {
       if (scope.destroyed) return; refreshBounds();
       const target = isDateInRange(initial, min, max) ? initial : ''; const changed = value !== target; const previous = month;

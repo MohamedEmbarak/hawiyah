@@ -370,7 +370,7 @@ Table: Props, events and slots of MultiSelect
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
-| `update:modelValue` | event | `(value: readonly string[]) => void` | `false` | — |
+| `update:modelValue` | event | `(value: string[]) => void` | `false` | — |
 
 `v-model` binds the array of selected values, and `defaultValue` sets the initial selection of an uncontrolled group. `options`, `searchLabel`, `emptyMessage` and `getResultsMessage` are required. `emptyMessage` is shown as a hint among the options when no option matches, and `getResultsMessage` fills a polite status that is empty until the reader filters. `getSelectedMessage` renders the visible status paragraph. `disabled` and `readonly` are booleans: read-only checkboxes stay focusable with `aria-disabled="true"`. `required` needs `requiredMessage`; explain the minimum selection in `hint`. The other attributes, such as `name`, reach the component, and `name` is written on repeated hidden inputs for the selected values. The table lists no slot because the published build reads none.
 
@@ -392,7 +392,7 @@ Table: Inputs, outputs and content of hw-multi-select
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
 | `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `string[]` | `false` | `[]` |
+| `value` | input | `readonly string[]` | `false` | `[]` |
 | `readOnly` | input | `boolean` | `false` | `false` |
 | `options` | input | `readonly Option[]` | `false` | `[]` |
 | `searchLabel` | input | `string` | `true` | — |

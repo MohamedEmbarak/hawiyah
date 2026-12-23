@@ -13,6 +13,7 @@ export const toast: ToastMessage = { id: 'saved', title: 'Draft saved', message:
 export const accepted = <>
   <Alert>Saved</Alert>
   <Alert onDismiss={() => undefined} closeLabel="Close">Saved</Alert>
+  <Alert onDismiss={() => undefined}>Saved</Alert>
   <Progress label="Upload" size="sm" />
   <Progress aria-labelledby="upload" value={10} />
   <Meter aria-label="Storage" value={40} />
@@ -20,14 +21,13 @@ export const accepted = <>
   <Timeline label="Steps" items={[{ id: 'a', title: 'A', status: 'current' }]} />
   <NotificationList {...listTexts} label="Notifications" onRead={id => id} getMarkReadLabel={() => 'Mark read'} onDismiss={id => id} getDismissLabel={() => 'Dismiss'} />
   <NotificationList {...listTexts} aria-label="Notifications" />
+  <NotificationList items={[]} emptyMessage="None" label="Notifications" onDismiss={id => id} />
   <Feedback {...feedbackTexts} label="Was this helpful?" defaultValue={{ helpful: null, comment: '' }} onFeedback={value => value.helpful === true} />
   <Feedback {...feedbackTexts} aria-label="Was this helpful?" />
   <CookieConsent {...consentTexts} variant="banner" open onOpenChange={open => open} onConsent={choice => choice === 'accepted'} />
 </>;
 
 export const rejected = <>
-  {/* @ts-expect-error closeLabel is required with onDismiss */}
-  <Alert onDismiss={() => undefined}>Saved</Alert>
   {/* @ts-expect-error Progress needs label, aria-label or aria-labelledby */}
   <Progress value={10} />
   {/* @ts-expect-error Meter needs label, aria-label or aria-labelledby */}
@@ -36,8 +36,6 @@ export const rejected = <>
   <Timeline label="Steps" items={[{ id: 'a', title: 'A', status: 'active' }]} />
   {/* @ts-expect-error onMarkRead is renamed onRead */}
   <NotificationList {...listTexts} label="Notifications" onMarkRead={(id: string) => id} getMarkReadLabel={() => 'Mark read'} />
-  {/* @ts-expect-error getDismissLabel is required with onDismiss */}
-  <NotificationList {...listTexts} label="Notifications" onDismiss={id => id} />
   {/* @ts-expect-error FeedbackValue.helpful is boolean | null */}
   <Feedback {...feedbackTexts} label="Was this helpful?" defaultValue={{ helpful: 'yes', comment: '' }} />
   {/* @ts-expect-error value / onValueChange are replaced by open / onConsent */}

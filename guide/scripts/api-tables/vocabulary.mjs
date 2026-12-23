@@ -456,6 +456,32 @@ function fieldNames(context, type, names, depth = 0) {
   }
 }
 
+const declaredHere = (symbol) => (symbol.declarations ?? []).some((item) => isInPackage(item.getSourceFile().fileName, '@hawiyah'));
+
+/**
+ * The string values of a declared member that its row in the API table does not write out:
+ * those behind an alias that the table prints by its name (format: IdentifierFormat), and
+ * those of the fields of an object, or of the items of an array (a step's status). An
+ * attribute that a framework declares, such as the role of a React prop, gives none.
+ */
+function memberValues({ checker, ts }, member, values) {
+  if (!declaredHere(member)) return;
+  const partsOf = (type) => {
+    const target = type && checker.getNonNullableType(type);
+    return target?.isUnion?.() ? target.types : target ? [target] : [];
+  };
+  const own = partsOf(checker.getTypeOfSymbol(member));
+  const items = own.flatMap((part) => (checker.isArrayLikeType?.(part) ? partsOf(checker.getIndexTypeOfType(part, ts.IndexKind.Number)) : [part]));
+  const fields = items.filter((part) => part.flags & ts.TypeFlags.Object).flatMap((part) => checker.getPropertiesOfType(part).filter(declaredHere));
+  for (const part of [...items, ...fields.flatMap((field) => partsOf(checker.getTypeOfSymbol(field)))]) if (part.isStringLiteral?.()) values.add(part.value);
+}
+
+/** The names of the fields of a member's type, and its string values. */
+function readMember(context, member, names, values) {
+  fieldNames(context, context.checker.getTypeOfSymbol(member), names);
+  memberValues(context, member, values);
+}
+
 function typeOfExport(context, framework, name) {
   const symbol = resolveExport(context, framework, name);
   if (!symbol) return null;
@@ -463,7 +489,7 @@ function typeOfExport(context, framework, name) {
   return declaration ? { symbol, type: context.checker.getTypeOfSymbolAtLocation(symbol, declaration) } : null;
 }
 
-function declarationNames(context, framework, exportName, names) {
+function declarationNames(context, framework, exportName, names, values) {
   const { ts, checker } = context;
   if (framework === 'angular') {
     const symbol = resolveExport(context, 'angular', exportName);
@@ -478,7 +504,7 @@ function declarationNames(context, framework, exportName, names) {
     for (const input of read.inputs.values()) {
       names.add(input.name);
       const property = checker.getPropertyOfType(instance, input.property);
-      if (property) fieldNames(context, checker.getTypeOfSymbol(property), names);
+      if (property) readMember(context, property, names, values);
     }
     for (const output of read.outputs.values()) names.add(output.name);
     const hidden = (declaration) => (ts.getCombinedModifierFlags(declaration) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)) !== 0;
@@ -498,7 +524,7 @@ function declarationNames(context, framework, exportName, names) {
       if (property.name.startsWith('$')) continue;
       if (!ownDeclaration(property.declarations, VUE_PACKAGES)) continue;
       names.add(property.name);
-      fieldNames(context, checker.getTypeOfSymbol(property), names);
+      readMember(context, property, names, values);
     }
     return;
   }
@@ -510,14 +536,14 @@ function declarationNames(context, framework, exportName, names) {
     const props = checker.getTypeOfSymbol(parameter);
     for (const property of checker.getPropertiesOfType(props)) {
       names.add(property.name);
-      fieldNames(context, checker.getTypeOfSymbol(property), names);
+      readMember(context, property, names, values);
     }
     return;
   }
   // vanilla: the parameters, the fields of the options and the members of the controller it returns.
   for (const parameter of signature.getParameters()) {
     names.add(parameter.name);
-    fieldNames(context, checker.getTypeOfSymbol(parameter), names);
+    readMember(context, parameter, names, values);
   }
   fieldNames(context, checker.getReturnTypeOfSignature(signature), names);
 }
@@ -569,7 +595,7 @@ export function componentVocabulary(vocab, id, declared) {
       for (const value of literalValues(member.default)) addValue(last, value);
     }
     for (const exportName of decl.exports ?? []) {
-      declarationNames(readers.context, framework, exportName, names[framework]);
+      declarationNames(readers.context, framework, exportName, names[framework], values);
       if (framework === 'vue') vueExposed(readers.published.vue, exportName).forEach((name) => names.vue.add(name));
     }
   }

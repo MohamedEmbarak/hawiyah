@@ -21,7 +21,8 @@
 :where(.hw-input, .hw-textarea, .hw-select):focus-visible { border-color: var(--hw-color-primary); }
 :where(.hw-input, .hw-textarea, .hw-select)[aria-invalid='true'] { border-color: var(--hw-color-danger); }
 @supports selector(:user-invalid) {
-  :where(.hw-input, .hw-textarea, .hw-select):user-invalid { border-color: var(--hw-color-danger); }
+  /* Not in DateFields: its inputs hold one value, and the group says when that value is wrong (aria-invalid). */
+  :where(.hw-input, .hw-textarea, .hw-select):user-invalid:where(:not(.hw-date-fields *)) { border-color: var(--hw-color-danger); }
 }
 :where(.hw-input, .hw-textarea, .hw-select):disabled { background: var(--hw-color-disabled); border-color: var(--hw-color-border); color: var(--hw-color-on-disabled); cursor: not-allowed; }
 :where(.hw-input, .hw-textarea)[readonly] { background: var(--hw-color-surface-hover); }
@@ -121,9 +122,10 @@
 }
 :is(.hw-input, .hw-textarea, .hw-select)[aria-invalid='true']:is(:hover, :focus, :active) { border-color: var(--hw-color-danger); }
 @supports selector(:user-invalid) {
-  :is(.hw-input, .hw-textarea, .hw-select):user-invalid,
-  :is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled']:user-invalid { border-color: var(--hw-color-danger); background-image: linear-gradient(var(--hw-color-danger), var(--hw-color-danger)) var(--_hw-select-image,); }
-  :is(.hw-input, .hw-textarea, .hw-select):user-invalid:is(:hover, :focus, :active) { border-color: var(--hw-color-danger); }
+  /* Not in DateFields, whose group says when its one value is wrong. */
+  :is(.hw-input, .hw-textarea, .hw-select):user-invalid:where(:not(.hw-date-fields *)),
+  :is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled']:user-invalid:where(:not(.hw-date-fields *)) { border-color: var(--hw-color-danger); background-image: linear-gradient(var(--hw-color-danger), var(--hw-color-danger)) var(--_hw-select-image,); }
+  :is(.hw-input, .hw-textarea, .hw-select):user-invalid:where(:not(.hw-date-fields *)):is(:hover, :focus, :active) { border-color: var(--hw-color-danger); }
 }
 :is(.hw-input, .hw-textarea, .hw-select):disabled,
 :is(.hw-input, .hw-textarea)[readonly] { background-size: 0% 2px var(--_hw-select-size,); box-shadow: none; }
@@ -158,6 +160,10 @@
 }
 .hw-input[type='file']::file-selector-button { box-sizing: border-box; block-size: var(--_hw-file-button); padding-block: 0; }
 .hw-input[type='file']:disabled::file-selector-button { background: transparent; color: inherit; cursor: inherit; }
+/* A file field knows no readonly attribute: a read-only one is locked with aria-disabled and keeps its place in the tab order. */
+.hw-input[type='file'][aria-disabled='true']:not(:disabled) { background-color: var(--hw-color-surface-hover); background-size: 0% 2px; cursor: default; }
+.hw-input[type='file'][aria-disabled='true']:not(:disabled, [aria-invalid='true']) { border-color: var(--hw-color-border-strong); }
+.hw-input[type='file'][aria-disabled='true']:not(:disabled)::file-selector-button { background: transparent; color: inherit; cursor: inherit; }
 /* A native date or time field is 2px higher than the others in Chromium without this. */
 .hw-input::-webkit-datetime-edit-fields-wrapper { padding-block: 0; }
 /* Autofill. Firefox tints the field with a filter. The other browsers paint colours of their own and remove the
@@ -183,5 +189,5 @@
 }
 @media (forced-colors: active) {
   .hw-input[type='file']::file-selector-button { border: 1px solid ButtonText; }
-  .hw-input[type='file']:disabled::file-selector-button { border-color: GrayText; }
+  :is(.hw-input, .hw-upload input)[type='file']:disabled::file-selector-button { border-color: GrayText; }
 }

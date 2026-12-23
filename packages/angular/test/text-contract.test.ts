@@ -33,7 +33,9 @@ describe('text is supplied by the application', () => {
     expect(about(warnings, 'hw-dialog', 'closeLabel')).toHaveLength(1); expect(about(warnings, 'hw-table', 'emptyMessage')).toHaveLength(1);
     expect(about(warnings, 'hw-spinner', 'label')).toHaveLength(1); expect(about(warnings, 'hw-stepper', 'label')).toHaveLength(1);
     expect(warnings).toHaveLength(4);
-    expect(warnings[0]).toBe('Hawiyah: hw-dialog requires "closeLabel". Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.');
+    // A text that is common to all components can also come from the provider, and the warning says so.
+    expect(warnings[0]).toBe('Hawiyah: hw-dialog requires "closeLabel". Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.');
+    expect(about(warnings, 'hw-table', 'emptyMessage')).toEqual(['Hawiyah: hw-table requires "emptyMessage". Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.']);
     // Nothing in the document reads as a default: no English, no Arabic, no placeholder text.
     expect(root.textContent).toBe('ReviewBodySecondBodyRequestsIdOne');
   });
@@ -52,8 +54,8 @@ describe('text is supplied by the application', () => {
     const bound = page(`<hw-alert (dismissed)="dismissible = true">Saved</hw-alert><hw-alert (dismissed)="dismissible = true">Again</hw-alert><hw-chip (removed)="dismissible = true">Tag</hw-chip>`, { dismissible: false });
     bound.fixture.detectChanges(); bound.fixture.detectChanges();
     expect(warnings).toEqual([
-      'Hawiyah: hw-alert requires "closeLabel" when a dismissed listener is bound. Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.',
-      'Hawiyah: hw-chip requires "removeLabel" when a removed listener is bound. Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.',
+      'Hawiyah: hw-alert requires "closeLabel" when a dismissed listener is bound. Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.',
+      'Hawiyah: hw-chip requires "removeLabel" when a removed listener is bound. Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.',
     ]);
     expect(bound.root.querySelectorAll('hw-alert button.hw-alert-dismiss')).toHaveLength(2); for (const button of bound.root.querySelectorAll('hw-alert button, hw-chip button')) expect(button.hasAttribute('aria-label')).toBe(false);
   });
@@ -180,15 +182,15 @@ describe('text is supplied by the application', () => {
 
   it('renders no empty label, legend or placeholder where optional field text is absent', () => {
     const warnings = missingTextWarnings();
-    const fields = `<hw-text-field controlId="text" /><hw-textarea controlId="area" /><hw-select controlId="select" [options]="[]" /><hw-combobox controlId="combo" [options]="[]" ${withText.combobox} /><hw-password-field controlId="password" ${withText.passwordField} /><hw-number-field controlId="number" /><hw-pin-input controlId="pin" /><hw-tag-input controlId="tags" ${withText.tagInput} /><hw-search-field controlId="search" label="Find" ${withText.searchField} /><hw-radio-group controlId="radio" [options]="[{value: 'a', label: 'A'}]" /><hw-range-slider controlId="range" ${withText.rangeSlider} /><hw-rating controlId="rating" ${withText.rating} /><hw-multi-select controlId="multi" [options]="[]" ${withText.multiSelect} />`;
+    const fields = `<hw-text-field controlId="text" /><hw-textarea controlId="area" /><hw-select controlId="select" [options]="[]" /><hw-combobox controlId="combo" [options]="[]" ${withText.combobox} /><hw-password-field controlId="password" ${withText.passwordField} /><hw-number-field controlId="number" /><hw-pin-input controlId="pin" /><hw-tag-input controlId="tags" ${withText.tagInput} /><hw-search-field controlId="search" label="Find" ${withText.searchField} /><hw-radio-group controlId="radio" label="Branch" [options]="[{value: 'a', label: 'A'}]" /><hw-range-slider controlId="range" ${withText.rangeSlider} /><hw-rating controlId="rating" ${withText.rating} /><hw-multi-select controlId="multi" [options]="[]" ${withText.multiSelect} />`;
     const { root } = page(fields);
     expect([...root.querySelectorAll('label, legend')].filter(label => !label.textContent!.trim())).toEqual([]);
-    // What remains is required text: the search field label, the two thumb labels and the visible label of the filter input.
-    expect([...root.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent)).toEqual(['Find', 'Minimum', 'Maximum', 'Search options']);
+    // What remains is required text: the labels of the search field and the radio group, the two thumb labels and the visible label of the filter input.
+    expect([...root.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent)).toEqual(['Find', 'Branch', 'Minimum', 'Maximum', 'Search options']);
     expect([...root.querySelectorAll('[placeholder]')].map(node => node.getAttribute('placeholder'))).toEqual([]);
     expect(warnings).toEqual([]);
     // The same fields with their text: one label or legend each, and the placeholder as written.
-    const named = page(fields.replace(/ controlId="(\w+)"/g, ' controlId="named-$1" label="Field $1" placeholder="Hint $1"').replace(' label="Find"', '')).root;
+    const named = page(fields.replace(/ controlId="(\w+)"/g, ' controlId="named-$1" label="Field $1" placeholder="Hint $1"').replace(/ label="(?:Find|Branch)"/g, '')).root;
     expect([...named.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent!.trim())).toEqual(['Field text', 'Field area', 'Field select', 'Field combo', 'Field password', 'Field number', 'Field pin', 'Field tags', 'Field search', 'Field radio', 'Field range', 'Minimum', 'Maximum', 'Field rating', 'Field multi', 'Search options']);
     expect(named.querySelector('hw-search-field input')!.getAttribute('placeholder')).toBe('Hint search'); expect(named.querySelector('hw-password-field input')!.getAttribute('placeholder')).toBe('Hint password'); expect(named.querySelector('hw-tag-input input')!.getAttribute('placeholder')).toBe('Hint tags');
   });
@@ -371,9 +373,9 @@ describe('locale is supplied by the application', () => {
     // Value, form participation and events are unchanged.
     input.value = '2026-11-01'; input.dispatchEvent(new Event('input', { bubbles: true })); fixture.detectChanges();
     expect(hidden.value).toBe('2026-11-01'); expect(input.value).toBe('2026-11-01'); expect(input.validity.valid).toBe(true);
-    // One warning per component and input: the nested calendar reports under hw-calendar, which has already been reported.
+    // One warning per component and input: the calendar in the date picker reports under the date picker.
     expect(warnings.map(warning => warning.split('.')[0])).toEqual(['Hawiyah: hw-calendar requires "locale"', 'Hawiyah: hw-date-picker requires "locale"']);
-    expect(warnings[0]).toBe('Hawiyah: hw-calendar requires "locale". Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.');
+    expect(warnings[0]).toBe('Hawiyah: hw-calendar requires "locale". Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.');
   });
 
   it('formats the calendar and the date picker exactly as core does with the locale that used to be the default', () => {
@@ -405,7 +407,7 @@ describe('locale is supplied by the application', () => {
     expect(root.querySelector('#plain th')!.getAttribute('aria-sort')).toBe('ascending'); expect(state.sorted).toBe('name'); expect(state.direction).toBeNull(); expect(button.getAttribute('aria-label')).toBe('Name: descending');
     expect(names('plain')).toEqual(rows.map(row => row.name));
     button.click(); fixture.detectChanges(); expect(root.querySelector('#plain th')!.getAttribute('aria-sort')).toBe('descending'); expect(names('plain')).toEqual(rows.map(row => row.name));
-    expect(warnings).toEqual(['Hawiyah: hw-data-table requires "locale". Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.']);
+    expect(warnings).toEqual(['Hawiyah: hw-data-table requires "locale". Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.']);
   });
 
   it('has no Intl call, no locale-sensitive method, no built-in tag and no host-locale read in the adapter source', () => {
@@ -424,10 +426,11 @@ describe('locale is supplied by the application', () => {
       for (const [name, pattern] of forbidden) if (pattern.test(code)) found.push(`${file}: ${name}`);
     }
     expect(found).toEqual([]);
-    // Every locale input is required and starts empty; every core call that takes a locale is given that input.
+    // Every locale input starts empty, and every core call that takes a locale gets the one HwTexts found: the input, else that of provideHawiyah.
     const source = files.map(file => readFileSync(join(directory, file), 'utf8')).join('\n');
-    expect(source.match(/@Input\(\{required: true\}\) locale = '';/g)).toHaveLength(3); expect(source.match(/@Input\([^)]*\)\s*locale\b/g)).toHaveLength(3);
+    expect(source.match(/@Input\(\) locale = '';/g)).toHaveLength(3); expect(source.match(/@Input\([^)]*\)\s*locale\b/g)).toHaveLength(3);
+    expect(source.match(/this\.texts\.need\('locale', this\.locale\)/g)).toHaveLength(3); expect(source.match(/\bthis\.locale\b/g)).toHaveLength(3);
     expect(source.match(/\b(sortRows|getCalendarMonth|formatCalendarDate)\(/g)).toHaveLength(5);
-    expect(source.match(/sortRows\(this\.rows, this\.sortKey, this\.sortDirection, this\.locale\)|formatCalendarDate\([^,]+, \{locale: this\.locale,|locale: this\.locale, calendar: this\.calendar, weekStartsOn/g)).toHaveLength(5);
+    expect(source.match(/sortRows\(this\.rows, this\.sortKey, this\.sortDirection, locale\)|formatCalendarDate\([^,]+, \{locale: language,|\blocale, calendar: this\.system,/g)).toHaveLength(5);
   });
 });

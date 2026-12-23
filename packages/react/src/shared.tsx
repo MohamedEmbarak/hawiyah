@@ -1,13 +1,32 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
-import { observeFieldValue, sameValue, type FieldValueElement, type FieldValueObserver, type HeadingLevel } from '@hawiyah/core';
-import { bindFragmentLink, getFragmentHref, hasText, normalizeHeadingLevel, observeFailedSubmission, requireText, type FailedSubmissionObserver, type FragmentLinkOptions } from '@hawiyah/core/internal';
+import { createContext, isValidElement, use, useCallback, useContext, useEffect, useId, useReducer, useRef, useState } from 'react';
+import { observeFieldValue, sameValue, type FieldValueElement, type FieldValueObserver, type HawiyahSettings, type HeadingLevel } from '@hawiyah/core';
+import { bindFragmentLink, findText, getFragmentHref, hasText, needText, normalizeHeadingLevel, observeFailedSubmission, requireText, type FailedSubmissionObserver, type FoundText, type FragmentLinkOptions, type TextReader } from '@hawiyah/core/internal';
 import type { ComponentPropsWithRef, Dispatch, HTMLAttributes, ReactNode, Ref, RefObject, SetStateAction } from 'react';
 
 export const cx = (...classes: (string | undefined | false)[]) => classes.filter(Boolean).join(' ');
-/** Text the application must supply. Missing text warns once in development and renders nothing. */
-export function text<T>(component: string, name: string, value: T | null | undefined, when?: string): T | undefined {
-  return requireText(component, name, value, when) ? value as T : undefined;
+/** What the nearest HawiyahProvider holds. */
+export const HawiyahContext = createContext<HawiyahSettings | undefined>(undefined);
+/** The words of rendered content, for a text with names in braces: an element has those of its children. */
+function words(content: unknown): string {
+  if (Array.isArray(content)) return content.map(words).join('');
+  if (isValidElement<{ children?: ReactNode }>(content)) return words(content.props.children);
+  return typeof content === 'string' || typeof content === 'number' ? String(content) : '';
+}
+const reader = (settings?: HawiyahSettings): TextReader => ({ settings, provider: 'HawiyahProvider', words });
+/** Text the application must supply: at the component, or once in HawiyahProvider. Missing text warns once in development
+ * and renders nothing. Of a text with a value it returns the function. It reads the provider with `use`, so it is called
+ * while rendering, also inside a condition or a loop, and never in an effect or a handler. */
+export function text<T>(component: string, name: string, value: T, when?: string): FoundText<T> | undefined {
+  return needText(reader(use(HawiyahContext)), component, name, value, when);
+}
+/** `text` for a text that is optional: no warning. */
+export function sharedText<T>(component: string, name: string, value: T): FoundText<T> | undefined {
+  return findText(reader(use(HawiyahContext)), component, name, value);
+}
+/** A text that adds a part to the component. It is read from the component alone, so that a provider never adds one. */
+export function ownText<T>(component: string, name: string, value: T): FoundText<T> | undefined {
+  return findText(reader(), component, name, value);
 }
 /** The element of a printed heading: the level the application asked for, else the component's own; `nested` as in core normalizeHeadingLevel. */
 export const headingTag = (level: HeadingLevel | undefined, fallback: HeadingLevel, nested = 0) => `h${normalizeHeadingLevel(level, fallback, nested)}` as 'h2';
@@ -22,11 +41,6 @@ export function rootLabel(component: string, props: { 'aria-label'?: string; 'ar
   if (hasText(props['aria-label'])) return props['aria-label'];
   if (hasText(props['aria-labelledby'])) return hasText(label) ? label : undefined;
   return text(component, name, label);
-}
-/** Custom validity for a failed constraint. A missing message still blocks submission. */
-export function validity(component: string, name: string, invalid: boolean, message: string | undefined): string {
-  if (!invalid) return '';
-  return text(component, name, message) ?? ' ';
 }
 /** Binds a packaged in-page link once mounted. The rendered href stays the bare "#id". */
 export function useFragmentLink(id: string | undefined, options: Omit<FragmentLinkOptions, 'id'> = {}) {
@@ -89,12 +103,30 @@ export function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
   if (typeof ref === 'function') ref(value);
   else if (ref) ref.current = value;
 }
-export function useControllable<T>(value: T | undefined, defaultValue: T, onChange?: (value: T) => void): [T, (value: T) => void] {
+/** State that the application controls (`value`) or the component holds. A change is reported once. The setter takes the next
+ * value, or a function of the value asked for last: a second change before the next render builds on the first one. */
+export function useControllable<T>(value: T | undefined, defaultValue: T, onChange?: (value: T) => void): [T, (next: T | ((current: T) => T)) => void] {
   const [internal, setInternal] = useState(defaultValue);
-  return [value === undefined ? internal : value, (next) => {
-    if (value === undefined) setInternal(next);
-    if (!sameValue(next, value === undefined ? internal : value)) onChange?.(next);
+  const current = value === undefined ? internal : value;
+  // Each render brings what the application decided, so a change that it did not accept is not the base of the next one.
+  const asked = useRef(current); asked.current = current;
+  const [, render] = useReducer((count: number) => count + 1, 0);
+  return [current, next => {
+    const held = asked.current, wanted = typeof next === 'function' ? (next as (current: T) => T)(held) : next;
+    asked.current = wanted;
+    if (value === undefined) setInternal(wanted);
+    if (sameValue(wanted, held)) return;
+    if (value !== undefined) render();
+    onChange?.(wanted);
   }];
+}
+/** The toggle listener of a details element. The browser opens one by itself, for example when it finds text in it. When the
+ * application keeps its value then, the attribute does not change, so the element is given the value again after the render. */
+export function useNativeToggle(open: boolean, setOpen: (open: boolean) => void) {
+  const held = useRef(open); held.current = open;
+  const [toggled, setToggled] = useState<{ details: HTMLDetailsElement } | undefined>(undefined);
+  useEffect(() => { if (toggled && toggled.details.open !== held.current) toggled.details.open = held.current; }, [toggled]);
+  return ({ currentTarget: details }: { currentTarget: HTMLDetailsElement }) => { if (details.open !== open) { setOpen(details.open); setToggled({ details }); } };
 }
 export type { Dispatch, SetStateAction };
 export interface FieldDecoration {

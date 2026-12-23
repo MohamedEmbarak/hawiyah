@@ -1,0 +1,258 @@
+{
+  "id": "identifier-field",
+  "name": "IdentifierField",
+  "labelAr": "حقل رقم الهوية",
+  "category": "forms",
+  "description": "Text field for the number of an identity, a residency, a commercial registration or an account, which checks how the number is written.",
+  "cssClasses": [
+    "hw-identifier-field"
+  ],
+  "interaction": "interactive",
+  "sourceType": "interactive",
+  "planned": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "built": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "verified": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "evidence": [
+    {
+      "adapter": "vanilla",
+      "kind": "behavior",
+      "source": "packages/vanilla/test/identifier-field.test.ts",
+      "tests": [
+        "[if-saudi] national-id takes ten digits that start with 1",
+        "[if-saudi] residency takes ten digits that start with 2",
+        "[if-saudi] commercial-registration takes ten digits that start with 7",
+        "[if-paste] accepts separators, direction marks and Arabic digits, and reports the canonical value",
+        "[if-groups] shows groups while idle and the plain value while editing, with the caret on the same character",
+        "[if-excess] keeps characters that do not belong, and those too many",
+        "[if-commit] reports a wrong form when focus leaves, until the value has the form or is empty",
+        "[if-submit] blocks submission of a wrong form and of an empty required field",
+        "[if-error] keeps the error of the application in place of its own message",
+        "[if-reset] a form reset restores the default and reports it once",
+        "[if-form] follows form, name, readonly and disabled, and submits one value without groups too",
+        "[if-readonly] reports nothing when the reader passes through a read-only field with a wrong form"
+      ],
+      "scope": "Unit assertions in jsdom: the ten digits and the first digit of the three Saudi numbers, a pasted number, groups of characters, the message for a wrong form, submission, form reset and read-only fields.",
+      "command": "pnpm exec vitest run packages/vanilla/test/identifier-field.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "behavior",
+      "source": "packages/react/react.identifier-field.test.tsx",
+      "tests": [
+        "[if-saudi] national-id takes ten digits that start with 1",
+        "[if-saudi] residency takes ten digits that start with 2",
+        "[if-saudi] commercial-registration takes ten digits that start with 7",
+        "[if-paste] accepts separators, direction marks and Arabic digits, and reports the canonical value",
+        "[if-groups] shows groups while idle and the plain value while editing, with the caret on the same character",
+        "[if-excess] keeps characters that do not belong, and those too many",
+        "[if-commit] reports a wrong form when focus leaves, until the value has the form or is empty",
+        "[if-submit] blocks submission of a wrong form and of an empty required field",
+        "[if-error] shows the error of the application before its own message",
+        "[if-reset] a form reset restores the default and reports it once",
+        "[if-reset] reports nothing when the bound value differs from the default in its separators only",
+        "[if-form] follows form, readOnly and disabled, and submits one value without groups too",
+        "[if-readonly] reports nothing when the reader passes through a read-only field with a wrong form"
+      ],
+      "scope": "Unit assertions in jsdom: the ten digits and the first digit of the three Saudi numbers, a pasted number, groups of characters, the message for a wrong form, submission, form reset and read-only fields.",
+      "command": "pnpm exec vitest run packages/react/react.identifier-field.test.tsx",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "hydration",
+      "source": "packages/react/react.identifier-field.test.tsx",
+      "tests": [
+        "[if-ssr] renders on the server and hydrates without a mismatch"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch.",
+      "command": "pnpm exec vitest run packages/react/react.identifier-field.test.tsx",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "behavior",
+      "source": "packages/vue/test/identifier-field.test.ts",
+      "tests": [
+        "[if-saudi] national-id takes ten digits that start with 1",
+        "[if-saudi] residency takes ten digits that start with 2",
+        "[if-saudi] commercial-registration takes ten digits that start with 7",
+        "[if-paste] accepts separators, direction marks and Arabic digits, and reports the canonical value",
+        "[if-groups] shows groups while idle and the plain value while editing, with the caret on the same character",
+        "[if-excess] keeps characters that do not belong, and those too many",
+        "[if-commit] reports a wrong form when focus leaves, until the value has the form or is empty",
+        "[if-submit] blocks submission of a wrong form and of an empty required field",
+        "[if-error] shows the error of the application before its own message",
+        "[if-reset] a form reset restores the default and reports it once",
+        "[if-reset] reports nothing when the bound value differs from the default in its separators only",
+        "[if-form] follows form, readonly and disabled, and submits one value without groups too",
+        "[if-readonly] reports nothing when the reader passes through a read-only field with a wrong form"
+      ],
+      "scope": "Unit assertions in jsdom: the ten digits and the first digit of the three Saudi numbers, a pasted number, groups of characters, the message for a wrong form, submission, form reset and read-only fields.",
+      "command": "pnpm exec vitest run packages/vue/test/identifier-field.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "hydration",
+      "source": "packages/vue/test/identifier-field.test.ts",
+      "tests": [
+        "[if-ssr] renders on the server and hydrates without a mismatch"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch.",
+      "command": "pnpm exec vitest run packages/vue/test/identifier-field.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "angular",
+      "kind": "behavior",
+      "source": "packages/angular/test/identifier-field.test.ts",
+      "tests": [
+        "[if-saudi] national-id takes ten digits that start with 1",
+        "[if-saudi] residency takes ten digits that start with 2",
+        "[if-saudi] commercial-registration takes ten digits that start with 7",
+        "[if-paste] accepts separators, direction marks and Arabic digits, and reports the canonical value",
+        "[if-groups] shows groups while idle and the plain value while editing, with the caret on the same character",
+        "[if-excess] keeps characters that do not belong, and those too many",
+        "[if-commit] reports a wrong form when focus leaves, until the value has the form or is empty",
+        "[if-submit] blocks submission of a wrong form and of an empty required field",
+        "[if-error] shows the error of the application before its own message",
+        "[if-reset] a form reset restores the default and reports it once",
+        "[if-reset] reports the canonical default, also for one that was given with separators",
+        "[if-reset] reports nothing when the bound value differs from the default in its separators only",
+        "[if-form] follows form, readOnly and disabled, and submits one value without groups too",
+        "[if-readonly] reports nothing when the reader passes through a read-only field with a wrong form",
+        "[if-forms] writes, reports and validates through a form control"
+      ],
+      "scope": "Unit assertions in jsdom: the ten digits and the first digit of the three Saudi numbers, a pasted number, groups of characters, the message for a wrong form, submission, form reset and read-only fields. A form control writes, reports and validates the value.",
+      "command": "pnpm exec vitest run packages/angular/test/identifier-field.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vanilla",
+      "kind": "browser-behavior",
+      "source": "tests/host/identifier-field.spec.ts",
+      "tests": [
+        "[if-keys] vanilla: Tab selects the number, the keys move in the direction it is written in",
+        "[if-caret] vanilla: a click into the groups and a selection reach the characters under the pointer",
+        "[if-paste] vanilla: a copied number loses its spaces, hyphens and marks, and the caret stays behind it",
+        "[if-press] vanilla: a message that appears when focus leaves takes no click from the button below",
+        "[if-formats] vanilla: ten digits and the first digit decide, nothing else",
+        "[if-submit] vanilla: Enter submits canonical numbers once each, and a wrong number leads back to its field",
+        "[if-reset] vanilla: the reset button brings back the numbers and takes the messages away",
+        "[if-groups] vanilla: in an Arabic page the number starts at the left, its hint and message at the right",
+        "[if-narrow] vanilla: a grouped IBAN and a number in a card are readable at 320 px, and nothing overflows at 200 %"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: keys, caret and clipboard in a number that is written from left to right, a press on a button while a message appears, native submission and reset, and the field at 320 px and with text of 200 %. No screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/identifier-field.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "browser-behavior",
+      "source": "tests/host/identifier-field.spec.ts",
+      "tests": [
+        "[if-keys] react: Tab selects the number, the keys move in the direction it is written in",
+        "[if-caret] react: a click into the groups and a selection reach the characters under the pointer",
+        "[if-paste] react: a copied number loses its spaces, hyphens and marks, and the caret stays behind it",
+        "[if-press] react: a message that appears when focus leaves takes no click from the button below",
+        "[if-formats] react: ten digits and the first digit decide, nothing else",
+        "[if-submit] react: Enter submits canonical numbers once each, and a wrong number leads back to its field",
+        "[if-reset] react: the reset button brings back the numbers and takes the messages away",
+        "[if-groups] react: in an Arabic page the number starts at the left, its hint and message at the right",
+        "[if-narrow] react: a grouped IBAN and a number in a card are readable at 320 px, and nothing overflows at 200 %"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: keys, caret and clipboard in a number that is written from left to right, a press on a button while a message appears, native submission and reset, and the field at 320 px and with text of 200 %. No screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/identifier-field.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "browser-behavior",
+      "source": "tests/host/identifier-field.spec.ts",
+      "tests": [
+        "[if-keys] vue: Tab selects the number, the keys move in the direction it is written in",
+        "[if-caret] vue: a click into the groups and a selection reach the characters under the pointer",
+        "[if-paste] vue: a copied number loses its spaces, hyphens and marks, and the caret stays behind it",
+        "[if-press] vue: a message that appears when focus leaves takes no click from the button below",
+        "[if-formats] vue: ten digits and the first digit decide, nothing else",
+        "[if-submit] vue: Enter submits canonical numbers once each, and a wrong number leads back to its field",
+        "[if-reset] vue: the reset button brings back the numbers and takes the messages away",
+        "[if-groups] vue: in an Arabic page the number starts at the left, its hint and message at the right",
+        "[if-narrow] vue: a grouped IBAN and a number in a card are readable at 320 px, and nothing overflows at 200 %"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: keys, caret and clipboard in a number that is written from left to right, a press on a button while a message appears, native submission and reset, and the field at 320 px and with text of 200 %. No screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/identifier-field.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "angular",
+      "kind": "browser-behavior",
+      "source": "tests/host/identifier-field.spec.ts",
+      "tests": [
+        "[if-keys] angular: Tab selects the number, the keys move in the direction it is written in",
+        "[if-caret] angular: a click into the groups and a selection reach the characters under the pointer",
+        "[if-paste] angular: a copied number loses its spaces, hyphens and marks, and the caret stays behind it",
+        "[if-press] angular: a message that appears when focus leaves takes no click from the button below",
+        "[if-formats] angular: ten digits and the first digit decide, nothing else",
+        "[if-submit] angular: Enter submits canonical numbers once each, and a wrong number leads back to its field",
+        "[if-reset] angular: the reset button brings back the numbers and takes the messages away",
+        "[if-groups] angular: in an Arabic page the number starts at the left, its hint and message at the right",
+        "[if-narrow] angular: a grouped IBAN and a number in a card are readable at 320 px, and nothing overflows at 200 %"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: keys, caret and clipboard in a number that is written from left to right, a press on a button while a message appears, native submission and reset, and the field at 320 px and with text of 200 %. No screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/identifier-field.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    }
+  ],
+  "implementationSources": {
+    "react": [
+      "packages/react/src/identifier-field.tsx"
+    ],
+    "vue": [
+      "packages/vue/src/identifier-field.ts"
+    ],
+    "angular": [
+      "packages/angular/src/identifier-field.ts"
+    ],
+    "vanilla": [
+      "packages/vanilla/src/identifier-field.ts",
+      "packages/styles/src/identifier-field.css"
+    ],
+    "core": [
+      "packages/core/src/identifier-field.ts",
+      "packages/core/src/input-text.ts",
+      "packages/core/src/field-focus.ts"
+    ]
+  },
+  "notes": [
+    "A format describes how a number is written; it does not establish that the number was issued, or to whom.",
+    "The value can be incomplete, or lack the format, while the reader types; the application uses it once the form is valid."
+  ],
+  "documentation": "https://mohamedembarak.github.io/hawiyah/#component/identifier-field"
+}

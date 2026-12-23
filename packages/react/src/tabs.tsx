@@ -17,7 +17,7 @@ interface TabsBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'defaultValue
   activationMode?: 'automatic' | 'manual';
 }
 /** With the default `overflow="menu"`, `overflowLabel` names the overflow disclosure. `label`, aria-label or aria-labelledby name the tablist. */
-export type TabsProps = TabsBaseProps & RootName & ({ overflow: 'scroll'; overflowLabel?: string } | { overflow?: 'menu' | 'scroll'; overflowLabel: string });
+export type TabsProps = TabsBaseProps & RootName & { overflow?: 'menu' | 'scroll'; overflowLabel?: string };
 export function Tabs({ items, value, defaultValue, onValueChange, label, orientation = 'horizontal', activationMode = 'automatic', overflow = 'menu', overflowLabel, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, className, ...props }: TabsProps) {
   const id = useId();
   const [selected, select] = useControllable(value, defaultValue ?? items.find(item => !item.disabled)?.value ?? '', onValueChange);

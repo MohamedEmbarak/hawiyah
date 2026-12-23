@@ -23,7 +23,7 @@ export const ToastRegion = defineComponent({
   props: {
     messages: {type: Array as PropType<readonly ToastMessage[]>, required: true},
     label: String,
-    getDismissLabel: Function as PropType<(message: ToastMessage) => string>,
+    getDismissLabel: [String, Function] as PropType<string | ((message: ToastMessage) => string)>,
     variant: String as PropType<'default' | 'inline' | 'banner'>,
     position: String as PropType<'inline' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'>,
     // A listener is also a rendering input: adding/removing it must update the action.

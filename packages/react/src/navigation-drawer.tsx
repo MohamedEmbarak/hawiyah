@@ -4,7 +4,7 @@ import type { ComponentPropsWithRef, MouseEvent, ReactNode } from 'react';
 import { getNavigationGroupEntries } from '@hawiyah/core';
 import { getNavigationCurrentId, getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen, revealNavigationCurrent } from '@hawiyah/core/internal';
 import type { IconName, NavigationItem } from '@hawiyah/core';
-import { Drawer } from './drawer.js';
+import { DialogPanel } from './dialog.js';
 import type { DrawerProps } from './drawer.js';
 import { Icon } from './icon.js';
 import { cx, rootLabel, text } from './shared.js';
@@ -53,11 +53,11 @@ function routeActivation(event: MouseEvent<HTMLElement>, close: () => void) {
 /** Page navigation in an existing modal Drawer; groups are native disclosures. */
 export function NavigationDrawer({ items, navigationLabel, userContent, side = 'start', closeLabel, className, ...props }: NavigationDrawerProps) {
   const name = text('NavigationDrawer', 'navigationLabel', navigationLabel);
-  return <Drawer {...props} side={side} closeLabel={closeLabel} className={cx('hw-navigation-drawer', className)}>
+  return <DialogPanel {...props} component="NavigationDrawer" closeLabel={closeLabel} className={cx('hw-drawer', 'hw-navigation-drawer', className)} data-side={side}>
     {({ close }) => <>{userContent && <div className="hw-navigation-drawer-user">{userContent}</div>}
       <nav className="hw-navigation-drawer-nav" aria-label={name} onClick={event => routeActivation(event, close)}>{entries(items)}</nav>
     </>}
-  </Drawer>;
+  </DialogPanel>;
 }
 
 interface SideNavigationBaseProps extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {

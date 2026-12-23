@@ -25,7 +25,7 @@ export class WithName { view = 'View'; node = (node: { label: string }) => node.
 <hw-tree-view [items]="[]" [getExpandLabel]="node" [getCollapseLabel]="node" />` })
 export class WithoutName { node = (node: { label: string }) => node.label; }
 
-// Renamed and removed inputs have no alias; the options of a toggle group and the results text of a multi-select are required.
+// Renamed and removed inputs have no alias; the options of a toggle group are required. The results text of a multi-select can come from provideHawiyah, so it is no compile error.
 @Component({ selector: 'app-removed', standalone: true, imports, template: `
 <hw-tag-input label="Tags" [addLabel]="'Add'" [getRemoveLabel]="remove" />
 <hw-text-field [describedBy]="'note'" />

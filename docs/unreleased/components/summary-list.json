@@ -1,0 +1,239 @@
+{
+  "id": "summary-list",
+  "name": "SummaryList",
+  "labelAr": "ملخص البيانات",
+  "category": "content",
+  "description": "Answers of a form for the reader to check before sending, each with the links or buttons that change it; SummaryCard groups them under a heading.",
+  "cssClasses": [
+    "hw-summary-list",
+    "hw-summary-row",
+    "hw-summary-term",
+    "hw-summary-value",
+    "hw-summary-actions",
+    "hw-summary-card",
+    "hw-summary-card-header",
+    "hw-summary-card-title",
+    "hw-summary-card-actions"
+  ],
+  "interaction": "interactive",
+  "sourceType": "interactive",
+  "planned": ["vanilla", "react", "vue", "angular"],
+  "built": ["vanilla", "react", "vue", "angular"],
+  "verified": ["vanilla", "react", "vue", "angular"],
+  "evidence": [
+    {
+      "adapter": "vanilla",
+      "kind": "behavior",
+      "source": "packages/vanilla/test/summary-list.test.ts",
+      "tests": [
+        "[sl-markup] names the actions from the template and leaves the visible label and the rest of the list as written",
+        "[sl-name] the option receives the action and the item and wins over the template; an authored name is kept",
+        "[sl-action] a button reports the item and the action once through the event and the option; a link stays a link",
+        "[sl-focus] when the application removes the row, focus moves to the same action of the next row, else the previous one, else to the list",
+        "[sl-refresh] rows added later report at once and are named by refresh()",
+        "[sl-distinct-name] one name for the actions of two rows is reported once, whether generated or authored; a name that moved to another row is not"
+      ],
+      "scope": "Unit assertions in jsdom: the markup, the names of the links and buttons, the report of a button, the place of focus after a removed row and the warnings of development.",
+      "command": "pnpm exec vitest run packages/vanilla/test/summary-list.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "behavior",
+      "source": "packages/react/react.summary-list.test.tsx",
+      "tests": [
+        "[sl-markup] renders the documented dl, isolates a value in bdi and states a missing one in text",
+        "[sl-action] a button reports the item and the action once; it exists only while the handler is bound, a link always",
+        "[sl-focus] when the application removes the row, focus moves to the same action of the next row, else the previous one, else to the list",
+        "[sl-focus] focus that the reader or the application placed elsewhere stays there",
+        "[sl-rich] rich content of a value is not wrapped in bdi; zero is a value, blank text is not",
+        "[sl-missing-text] a missing text renders nothing in its place and warns once",
+        "[sl-distinct-name] one name for the actions of two rows is reported once; a name that moved to another row is not",
+        "[sc-markup] a card is a section named by its heading, with the actions beside it and the content after"
+      ],
+      "scope": "Unit assertions in jsdom: the markup, the names of the links and buttons, the report of a button, the place of focus after a removed row and the warnings of development.",
+      "command": "pnpm exec vitest run packages/react/react.summary-list.test.tsx",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "behavior",
+      "source": "packages/vue/test/summary-list.test.ts",
+      "tests": [
+        "[sl-markup] renders the documented dl, isolates a value in bdi and states a missing one in text",
+        "[sl-action] a button reports the item and the action once; it exists only while the listener is bound, a link always",
+        "[sl-focus] when the application removes the row, focus moves to the same action of the next row, else the previous one, else to the list",
+        "[sl-focus] focus that the reader or the application placed elsewhere stays there",
+        "[sl-rich] the item slot shows the value: it receives item and index and is not wrapped in bdi; an item without a value stays missing",
+        "[sl-missing-text] a missing text renders nothing in its place and warns once",
+        "[sl-distinct-name] one name for the actions of two rows is reported once; a name that moved to another row is not",
+        "[sc-markup] a card is a section named by its heading, with the actions beside it and the content after"
+      ],
+      "scope": "Unit assertions in jsdom: the markup, the names of the links and buttons, the report of a button, the place of focus after a removed row and the warnings of development.",
+      "command": "pnpm exec vitest run packages/vue/test/summary-list.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "angular",
+      "kind": "behavior",
+      "source": "packages/angular/test/summary-list.test.ts",
+      "tests": [
+        "[sl-markup] renders the documented dl, isolates a value in bdi and states a missing one in text",
+        "[sl-action] a button reports the item and the action once; it exists only while a listener is bound, a link always",
+        "[sl-focus] when the application removes the row, focus moves to the same action of the next row, else the previous one, else to the list",
+        "[sl-focus] focus that the reader or the application placed elsewhere stays there",
+        "[sl-rich] itemTemplate shows the value: it receives item and index and is not wrapped in bdi; an item without a value stays missing",
+        "[sl-missing-text] a missing text renders nothing in its place and warns once",
+        "[sl-distinct-name] one name for the actions of two rows is reported once; a name that moved to another row is not",
+        "[sc-markup] a card is a section named by its heading, with the actions beside it and the content after"
+      ],
+      "scope": "Unit assertions in jsdom: the markup, the names of the links and buttons, the report of a button, the place of focus after a removed row and the warnings of development.",
+      "command": "pnpm exec vitest run packages/angular/test/summary-list.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "hydration",
+      "source": "packages/react/react.summary-list.test.tsx",
+      "tests": [
+        "[sl-ssr] renders on the server and hydrates without a mismatch"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch.",
+      "command": "pnpm exec vitest run packages/react/react.summary-list.test.tsx",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "hydration",
+      "source": "packages/vue/test/summary-list.test.ts",
+      "tests": [
+        "[sl-ssr] renders on the server and hydrates without a mismatch"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch.",
+      "command": "pnpm exec vitest run packages/vue/test/summary-list.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "angular",
+      "kind": "hydration",
+      "source": "packages/angular/test/hydration.test.ts",
+      "tests": [
+        "hydrates summary list and summary card in place"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch; the nodes and the ids of the server are kept.",
+      "command": "pnpm exec vitest run packages/angular/test/hydration.test.ts",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vanilla",
+      "kind": "browser-behavior",
+      "source": "tests/host/summary-list.spec.ts",
+      "tests": [
+        "summary-list vanilla [slh-names] ar: every action has a name of its own that tells its row, and Tab takes them in reading order",
+        "summary-list vanilla [slh-names] en: every action has a name of its own that tells its row, and Tab takes them in reading order",
+        "summary-list vanilla [slh-columns] the columns line up across the rows at 1280 px in both directions and stack at the start edge at 320 px",
+        "summary-list vanilla [slh-text-size] text of twice the size stays inside its row, at 1280 and 320 px",
+        "summary-list vanilla [slh-print] paper shows every answer without the actions, which leaves their space to the answers",
+        "summary-list-remove vanilla [slh-remove-next] focus moves to the same action of the next row that has it, then to the previous one",
+        "summary-list-remove vanilla [slh-remove-dialog] focus moves on after a dialog confirmed the removal and closed in the same turn",
+        "summary-list-remove vanilla [slh-remove-cancel] focus returns to the action when the reader keeps the row",
+        "summary-list-remove vanilla [slh-remove-click] after a click focus moves as it does after a key, also where the browser does not focus a clicked button"
+      ],
+      "scope": "Chrome on Windows: names and tab order in Arabic and English, the columns at 1280 and 320 px, text of 200 %, the print styles, and focus after a removal by keyboard and by pointer, with and without a confirmation dialog. In the WebKit build of Playwright on Windows the same tests passed except for the tab order, because Tab passes over links there. Firefox and a screen reader were not used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/summary-list.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "react",
+      "kind": "browser-behavior",
+      "source": "tests/host/summary-list.spec.ts",
+      "tests": [
+        "summary-list react [slh-names] ar: every action has a name of its own that tells its row, and Tab takes them in reading order",
+        "summary-list react [slh-names] en: every action has a name of its own that tells its row, and Tab takes them in reading order",
+        "summary-list react [slh-columns] the columns line up across the rows at 1280 px in both directions and stack at the start edge at 320 px",
+        "summary-list react [slh-text-size] text of twice the size stays inside its row, at 1280 and 320 px",
+        "summary-list react [slh-print] paper shows every answer without the actions, which leaves their space to the answers",
+        "summary-list-remove react [slh-remove-next] focus moves to the same action of the next row that has it, then to the previous one",
+        "summary-list-remove react [slh-remove-dialog] focus moves on after a dialog confirmed the removal and closed in the same turn",
+        "summary-list-remove react [slh-remove-cancel] focus returns to the action when the reader keeps the row",
+        "summary-list-remove react [slh-remove-click] after a click focus moves as it does after a key, also where the browser does not focus a clicked button"
+      ],
+      "scope": "Chrome on Windows: names and tab order in Arabic and English, the columns at 1280 and 320 px, text of 200 %, the print styles, and focus after a removal by keyboard and by pointer, with and without a confirmation dialog. In the WebKit build of Playwright on Windows the same tests passed except for the tab order, because Tab passes over links there. Firefox and a screen reader were not used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/summary-list.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "vue",
+      "kind": "browser-behavior",
+      "source": "tests/host/summary-list.spec.ts",
+      "tests": [
+        "summary-list vue [slh-names] ar: every action has a name of its own that tells its row, and Tab takes them in reading order",
+        "summary-list vue [slh-names] en: every action has a name of its own that tells its row, and Tab takes them in reading order",
+        "summary-list vue [slh-columns] the columns line up across the rows at 1280 px in both directions and stack at the start edge at 320 px",
+        "summary-list vue [slh-text-size] text of twice the size stays inside its row, at 1280 and 320 px",
+        "summary-list vue [slh-print] paper shows every answer without the actions, which leaves their space to the answers",
+        "summary-list-remove vue [slh-remove-next] focus moves to the same action of the next row that has it, then to the previous one",
+        "summary-list-remove vue [slh-remove-dialog] focus moves on after a dialog confirmed the removal and closed in the same turn",
+        "summary-list-remove vue [slh-remove-cancel] focus returns to the action when the reader keeps the row",
+        "summary-list-remove vue [slh-remove-click] after a click focus moves as it does after a key, also where the browser does not focus a clicked button"
+      ],
+      "scope": "Chrome on Windows: names and tab order in Arabic and English, the columns at 1280 and 320 px, text of 200 %, the print styles, and focus after a removal by keyboard and by pointer, with and without a confirmation dialog. In the WebKit build of Playwright on Windows the same tests passed except for the tab order, because Tab passes over links there. Firefox and a screen reader were not used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/summary-list.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    },
+    {
+      "adapter": "angular",
+      "kind": "browser-behavior",
+      "source": "tests/host/summary-list.spec.ts",
+      "tests": [
+        "summary-list angular [slh-names] ar: every action has a name of its own that tells its row, and Tab takes them in reading order",
+        "summary-list angular [slh-names] en: every action has a name of its own that tells its row, and Tab takes them in reading order",
+        "summary-list angular [slh-columns] the columns line up across the rows at 1280 px in both directions and stack at the start edge at 320 px",
+        "summary-list angular [slh-text-size] text of twice the size stays inside its row, at 1280 and 320 px",
+        "summary-list angular [slh-print] paper shows every answer without the actions, which leaves their space to the answers",
+        "summary-list-remove angular [slh-remove-next] focus moves to the same action of the next row that has it, then to the previous one",
+        "summary-list-remove angular [slh-remove-dialog] focus moves on after a dialog confirmed the removal and closed in the same turn",
+        "summary-list-remove angular [slh-remove-cancel] focus returns to the action when the reader keeps the row",
+        "summary-list-remove angular [slh-remove-click] after a click focus moves as it does after a key, also where the browser does not focus a clicked button"
+      ],
+      "scope": "Chrome on Windows: names and tab order in Arabic and English, the columns at 1280 and 320 px, text of 200 %, the print styles, and focus after a removal by keyboard and by pointer, with and without a confirmation dialog. In the WebKit build of Playwright on Windows the same tests passed except for the tab order, because Tab passes over links there. Firefox and a screen reader were not used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/summary-list.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-22"
+    }
+  ],
+  "implementationSources": {
+    "react": [
+      "packages/react/src/summary-list.tsx"
+    ],
+    "vue": [
+      "packages/vue/src/summary-list.ts"
+    ],
+    "angular": [
+      "packages/angular/src/summary-list.ts"
+    ],
+    "vanilla": [
+      "packages/vanilla/src/summary-list.ts",
+      "packages/styles/src/summary-list.css"
+    ],
+    "core": [
+      "packages/core/src/summary-list.ts"
+    ]
+  },
+  "notes": [
+    "getActionLabel names the row of each link and button; a name that two rows share is reported during development.",
+    "The list removes no row by itself. When the application removes one after its action, focus moves on to the same action of the next row; the removal is not announced.",
+    "A printed page keeps the answers and leaves out the links and buttons."
+  ],
+  "documentation": "https://mohamedembarak.github.io/hawiyah/#component/summary-list"
+}

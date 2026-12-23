@@ -28,7 +28,7 @@ const names = (text: string) => [...text.matchAll(/\.([a-z][\w-]*)/g)].map(match
 function needs(selector: string): string[][] {
   const groups: string[][] = [];
   const outer = selector.replace(new RegExp(String.raw`:([\w-]+)\((${inner})\)`, 'g'), (_, name: string, argument: string) => {
-    const parts = list(argument).map(names); if ((name === 'is' || name === 'where') && parts.every(part => part.length)) groups.push(parts.map(part => part[0]!));
+    const parts = list(argument.replace(calls(':(?:not|has)'), '')).map(names); if ((name === 'is' || name === 'where') && parts.every(part => part.length)) groups.push(parts.map(part => part[0]!));
     return '';
   });
   return [...groups, ...names(outer).map(name => [name])];

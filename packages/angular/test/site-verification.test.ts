@@ -28,3 +28,10 @@ describe('SiteVerification actions', () => {
     expect([...region.childNodes].every(node => node.nodeType === Node.COMMENT_NODE)).toBe(true);
   });
 });
+
+it('[SITE-VERIFICATION-01] SiteVerification reads its two boolean inputs as attributes too: open alone opens it, registrationExternal="false" is a link in the same window', () => {
+  const link = 'registrationHref="/registration" registrationLabel="Registered with the authority" externalLabel="opens in a new window"';
+  const { root } = page(`<hw-site-verification ${texts} ${link} open registrationExternal="false" /><hw-site-verification ${texts} ${link} />`);
+  const [first, second] = [...root.querySelectorAll('hw-site-verification')].map(host => [host.querySelector('details')!.open, host.querySelector('.hw-verification-registration a')!.getAttribute('target')]);
+  expect(first).toEqual([true, null]); expect(second).toEqual([false, '_blank']);
+});

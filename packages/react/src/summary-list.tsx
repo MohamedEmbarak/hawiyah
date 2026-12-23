@@ -4,6 +4,7 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { checkDistinctName, checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core/internal';
 import type { SummaryListAction, SummaryListActionEvent, SummaryListItem as SummaryListItemOf } from '@hawiyah/core';
 import { cx, text } from './shared.js';
+import { headingTag } from './shared.js';
 
 export type { SummaryListAction, SummaryListActionEvent } from '@hawiyah/core';
 /** A string or number `value` is isolated in bdi; any other content is rendered as given. */
@@ -12,9 +13,9 @@ export interface SummaryListProps extends Omit<ComponentPropsWithRef<'dl'>, 'chi
   /** The answers. `id` keys the row, so two items may not share one. */
   items: readonly SummaryListItem[];
   /** Text in place of an answer that has no value. */
-  missingMessage: string;
-  /** The full accessible name of an action, such as "Change full name"; it contains the visible label and names the row. Required when an item has actions. */
-  getActionLabel?: (action: SummaryListAction, item: SummaryListItem) => string;
+  missingMessage?: string;
+  /** The full accessible name of an action, such as "Change full name" or "{label} {term}"; it contains the visible label and names the row. Required when an item has actions. */
+  getActionLabel?: string | ((action: SummaryListAction, item: SummaryListItem) => string);
   /** An action without `href` is a button that is rendered only with this handler. When the application removes the row in response,
    * focus moves to the same action of the next row, else of the previous one, else to the list. */
   onAction?: (event: SummaryListActionEvent) => void;
@@ -56,7 +57,7 @@ export function SummaryCard({ title, headingLevel = 3, actions, children, classN
   const generated = useId();
   const titleId = `${props.id ?? generated}-title`;
   const heading = text('SummaryCard', 'title', title);
-  const Heading = `h${headingLevel}` as 'h3';
+  const Heading = headingTag(headingLevel, 3);
   return <section {...props} className={cx('hw-card', 'hw-summary-card', className)} aria-labelledby={props['aria-labelledby'] ?? (heading && !hasText(props['aria-label']) ? titleId : undefined)}>
     {(heading || hasText(actions)) && <div className="hw-summary-card-header">
       {heading && <Heading className="hw-summary-card-title" id={titleId}>{heading}</Heading>}

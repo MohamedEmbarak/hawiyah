@@ -1,12 +1,12 @@
-import { computed, defineComponent, h, mergeProps, nextTick, ref, watch, watchEffect } from "vue";
+import { computed, defineComponent, h, mergeProps, nextTick, provide, ref, watch, watchEffect } from "vue";
 import type { PropType } from "vue";
 import { formatCalendarDate, getDateViolation, isCalendarDateSupported, isDateInRange, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from "@hawiyah/core";
 import type { CalendarSystem, HeadingLevel } from "@hawiyah/core";
-import { hasText, isDisabled, normalizeHeadingLevel, setOwnValidity } from "@hawiyah/core/internal";
+import { isDisabled, normalizeHeadingLevel, setOwnValidity } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { decorate } from "./field.js";
 import { Dialog } from "./dialog.js";
-import { appearanceProps, decorationProps, joinIds, needText, optionalText, useField, useFormReset, useValue } from "./shared.js";
+import { appearanceProps, calendarOwner, decorationProps, dialogOwner, joinIds, needText, optionalText, sharedText, useField, useFormReset, useSettings, useValue, showHeldText, useFailedSubmission } from "./shared.js";
 import { calendarProps, Calendar, dateMessage } from "./calendar.js";
 
 export const DatePicker = defineComponent({
@@ -16,19 +16,17 @@ export const DatePicker = defineComponent({
     ...calendarProps,
     ...decorationProps,
     ...appearanceProps,
-    calendar: { type: String as PropType<CalendarSystem>, default: undefined },
-    defaultCalendar: { type: String as PropType<CalendarSystem>, default: "gregory" },
+    /** The first calendar; without it the one of the provider, else the Gregorian. */
+    defaultCalendar: String as PropType<CalendarSystem>,
     /** False hides the calendar switch; its three texts are then not required. */
     calendarSwitchable: { type: Boolean, default: true },
     label: String,
-    unsupportedMessage: { type: String, required: true },
-    rangeLabel: { type: String, required: true },
     calendarSystemLabel: String,
     gregorianLabel: String,
     hijriLabel: String,
-    calendarLabel: { type: String, required: true },
-    openLabel: { type: String, required: true },
-    closeLabel: { type: String, required: true },
+    calendarLabel: String,
+    openLabel: String,
+    closeLabel: String,
     invalidMessage: { type: String, required: true },
     unavailableMessage: String,
     placeholder: String,
@@ -40,15 +38,21 @@ export const DatePicker = defineComponent({
     "update:calendar": (_value: CalendarSystem) => true,
   },
   setup(props, { attrs, emit, expose }) {
+    provide(dialogOwner, "DatePicker");
+    provide(calendarOwner, "DatePicker");
+    const settings = useSettings();
+    const locale = computed(() => sharedText("DatePicker", "locale", props.locale, settings));
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
     const calendar = ref<{ focus: () => void }>();
     const open = ref(false);
-    const calendarSystem = useValue(
+    const chosenCalendar = useValue<CalendarSystem | undefined>(
       () => props.calendar,
       props.defaultCalendar,
-      (v) => emit("update:calendar", v),
+      (v) => { if (v) emit("update:calendar", v); },
     );
+    // Without a calendar of its own the field follows the provider, until the reader chooses one.
+    const calendarSystem = computed(() => sharedText("DatePicker", "calendar", chosenCalendar.value.value, settings) ?? "gregory");
     const model = useValue(
       () => props.modelValue,
       props.defaultValue,
@@ -68,43 +72,39 @@ export const DatePicker = defineComponent({
     const show = () => { if (!blocked()) { opening.value++; open.value = true; void nextTick(() => calendar.value?.focus()); } };
     watch(() => props.disabled || props.readonly, disabled => { if (disabled) open.value = false; });
     const minimum = computed(() =>
-      calendarSystem.value.value === "islamic-umalqura" &&
+      calendarSystem.value === "islamic-umalqura" &&
       (!props.min || props.min < UMALQURA_MIN_DATE)
         ? UMALQURA_MIN_DATE
         : props.min,
     );
     const maximum = computed(() =>
-      calendarSystem.value.value === "islamic-umalqura" &&
+      calendarSystem.value === "islamic-umalqura" &&
       (!props.max || props.max > UMALQURA_MAX_DATE)
         ? UMALQURA_MAX_DATE
         : props.max,
     );
     const formattedDate = computed(() => {
       const value = model.value.value;
-      return value && hasText(props.locale) && isCalendarDateSupported(value, calendarSystem.value.value)
-        ? formatCalendarDate(value, { locale: props.locale, calendar: calendarSystem.value.value, dateStyle: "full" })
+      return value && locale.value && isCalendarDateSupported(value, calendarSystem.value)
+        ? formatCalendarDate(value, { locale: locale.value, calendar: calendarSystem.value, dateStyle: "full" })
         : "";
     });
     // One violation order in the four adapters (core getDateViolation).
     const validationProblem = computed((): "invalidMessage" | "unsupportedMessage" | "unavailableMessage" | "" => {
-      const violation = getDateViolation(draft.value, { min: props.min, max: props.max, calendar: calendarSystem.value.value, isDateDisabled: props.isDateDisabled });
+      const violation = getDateViolation(draft.value, { min: props.min, max: props.max, calendar: calendarSystem.value, isDateDisabled: props.isDateDisabled });
       return violation ? `${violation}Message` : "";
     });
     // The application supplies every message. A missing one still blocks submission (a single-space custom validity).
-    const validationText = computed(() => validationProblem.value ? needText("DatePicker", validationProblem.value, props[validationProblem.value], validationProblem.value === "unavailableMessage" ? "isDateDisabled is given" : undefined) : undefined);
+    const validationText = computed(() => validationProblem.value ? needText("DatePicker", validationProblem.value, props[validationProblem.value], validationProblem.value === "unavailableMessage" ? "isDateDisabled is given" : undefined, settings) : undefined);
     const validationMessage = computed(() => validationProblem.value ? validationText.value ?? " " : "");
     watchEffect(() => setOwnValidity(element.value, validationMessage.value));
-    // A failed submission (the input's invalid event) marks the input until it is valid again or the form resets.
-    const failed = ref(false);
-    watch([validationMessage, draft], () => {
-      if (failed.value && element.value?.validity.valid) failed.value = false;
-    }, { flush: "post" });
-    const shown = computed(() => !editing.value && draft.value && !validationMessage.value && hasText(props.locale) && isCalendarDateSupported(draft.value, calendarSystem.value.value) ? formatCalendarDate(draft.value, { locale: props.locale, calendar: calendarSystem.value.value, dateStyle: "medium" }) : draft.value);
+    useFailedSubmission(element, field.failed);
+    const shown = computed(() => !editing.value && draft.value && !validationMessage.value && locale.value && isCalendarDateSupported(draft.value, calendarSystem.value) ? formatCalendarDate(draft.value, { locale: locale.value, calendar: calendarSystem.value, dateStyle: "medium" }) : draft.value);
+    const heldText = showHeldText(element, () => shown.value);
     useFormReset(element, () => {
       model.set(props.defaultValue);
       draft.value = props.modelValue ?? props.defaultValue;
       editing.value = false;
-      failed.value = false;
       open.value = false;
     }, () => { if (element.value) element.value.value = shown.value; });
     expose({ element, focus: () => element.value?.focus() });
@@ -132,7 +132,7 @@ export const DatePicker = defineComponent({
                 max: maximum.value,
                 disabled: props.disabled,
                 readonly: props.readonly,
-                "aria-invalid": props.error || failed.value || validationMessage.value
+                "aria-invalid": validationMessage.value
                   ? true
                   : field.controlAttrs.value["aria-invalid"],
                 "aria-describedby": joinIds(
@@ -141,14 +141,15 @@ export const DatePicker = defineComponent({
                   field.controlAttrs.value["aria-describedby"],
                   !props.error && validationText.value && `${field.id.value}-error`,
                 ),
-                onInvalid: () => { failed.value = true; },
                 onKeydown: (event: KeyboardEvent) => {
                   if (!event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.key === "ArrowDown" && !blocked()) { event.preventDefault(); show(); }
                 },
                 onFocus: (event: FocusEvent) => { if (!blocked()) { (event.target as HTMLInputElement).value = draft.value; (event.target as HTMLInputElement).select(); editing.value = true; } },
                 onBlur: () => { editing.value = false; },
+                onCompositionend: heldText.onCompositionend,
                 onInput: (event: Event) => {
                   if (!blocked()) commit((event.target as HTMLInputElement).value);
+                  heldText.onInput(event);
                 },
               }),
             ),
@@ -184,24 +185,24 @@ export const DatePicker = defineComponent({
               "onUpdate:open": (value: boolean) => {
                 open.value = value;
               },
-              title: needText("DatePicker", "calendarLabel", props.calendarLabel) as string,
-              closeLabel: needText("DatePicker", "closeLabel", props.closeLabel) as string,
+              title: needText("DatePicker", "calendarLabel", props.calendarLabel) ?? "",
+              closeLabel: props.closeLabel,
               headingLevel: props.headingLevel,
             },
             () => [
-              props.calendarSwitchable && h("div", { class: "hw-calendar-options" }, [h("div", { class: "hw-calendar-system hw-calendar-switch", role: "radiogroup", "aria-label": needText("DatePicker", "calendarSystemLabel", props.calendarSystemLabel, "calendarSwitchable is true"), "data-calendar": calendarSystem.value.value },
+              props.calendarSwitchable && h("div", { class: "hw-calendar-options" }, [h("div", { class: "hw-calendar-system hw-calendar-switch", role: "radiogroup", "aria-label": needText("DatePicker", "calendarSystemLabel", props.calendarSystemLabel, "calendarSwitchable is true"), "data-calendar": calendarSystem.value },
                 (["gregory", "islamic-umalqura"] as const).map(system => h("label", { key: system }, [
-                  h("input", { type: "radio", name: `${field.id.value}-calendar-system`, form: "", value: system, checked: calendarSystem.value.value === system, disabled: props.disabled || props.readonly, onChange: async (event: Event) => { const group = (event.target as HTMLInputElement).closest('.hw-calendar-switch'); calendarSystem.set(system); await nextTick(); group?.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach(radio => { radio.checked = radio.value === calendarSystem.value.value; }); } }),
+                  h("input", { type: "radio", name: `${field.id.value}-calendar-system`, form: "", value: system, checked: calendarSystem.value === system, disabled: props.disabled || props.readonly, onChange: async (event: Event) => { const group = (event.target as HTMLInputElement).closest('.hw-calendar-switch'); chosenCalendar.set(system); await nextTick(); group?.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach(radio => { radio.checked = radio.value === calendarSystem.value; }); } }),
                   h("span", {}, system === "gregory" ? needText("DatePicker", "gregorianLabel", props.gregorianLabel, "calendarSwitchable is true") : needText("DatePicker", "hijriLabel", props.hijriLabel, "calendarSwitchable is true")),
                 ]))),
 
               ]),
               h(Calendar, {
-                ...(Object.fromEntries(Object.keys(calendarProps).map(key => [key, props[key as keyof typeof calendarProps]])) as { locale: string; label: string; previousLabel: string; nextLabel: string }),
-                calendar: calendarSystem.value.value,
+                ...(Object.fromEntries(Object.keys(calendarProps).map(key => [key, props[key as keyof typeof calendarProps]])) as object),
+                calendar: calendarSystem.value,
                 headingLevel: normalizeHeadingLevel(props.headingLevel, 2, 1),
                 key: opening.value,
-                label: props.calendarLabel as string,
+                label: sharedText("DatePicker", "calendarLabel", props.calendarLabel),
                 // Not a control of the surrounding form: only the picker resets it.
                 form: "",
                 ref: calendar,

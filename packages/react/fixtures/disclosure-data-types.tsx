@@ -15,6 +15,8 @@ export const accepted = <>
   <Calendar {...calendarTexts} />
   <Calendar {...calendarTexts} calendar="islamic-umalqura" rangeLabel="Range" unsupportedMessage="Not shown" />
   <Stepper label="Progress" items={steps} completeLabel="Complete" upcomingLabel="Upcoming" />
+  <Calendar label="Date" calendar="islamic-umalqura" />
+  <Stepper label="Progress" items={steps} />
 </>;
 
 export const rejected = <>
@@ -28,8 +30,4 @@ export const rejected = <>
   <DataTable<Row> caption="Rows" emptyMessage="None" locale="en" rows={rows} columns={[{ key: 'name', label: 'Name' }]} defaultSort={{ key: 'name', direction: 'ascending' }} />
   {/* @ts-expect-error onSortChange is replaced by onSortKeyChange and onSortDirectionChange */}
   <DataTable<Row> caption="Rows" emptyMessage="None" locale="en" rows={rows} columns={[{ key: 'name', label: 'Name' }]} onSortChange={() => undefined} />
-  {/* @ts-expect-error unsupportedMessage is required with the Umm al-Qura calendar */}
-  <Calendar {...calendarTexts} calendar="islamic-umalqura" rangeLabel="Range" />
-  {/* @ts-expect-error completeLabel and upcomingLabel are required */}
-  <Stepper label="Progress" items={steps} />
 </>;

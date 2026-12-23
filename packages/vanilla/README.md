@@ -11,6 +11,9 @@ const destroy = enhance(document.querySelector('#application'));
 destroy();
 ```
 
+A second argument gives the texts, the language and the calendar that the controllers
+in the root share; see [Common texts, language and calendar](#common-texts-language-and-calendar).
+
 See [the behavior contract](../core/API.md) for exact markup and direct typed
 controllers. Repeated `enhance` calls are reference counted; the final cleanup
 restores attributes and original input values, removes generated nodes and
@@ -56,6 +59,7 @@ application. The first source that has text is used:
    template attribute named after the input without `get`, whose `{placeholders}`
    the controller fills (`getPageLabel` →
    `data-hw-page-label="Page {page}"`).
+4. The text of the nearest `enhance`, when it means the same in every component.
 
 An authored name of a root or landmark is never replaced. Three options replace
 the authored name of an inner control when they are passed explicitly:
@@ -67,20 +71,25 @@ name from its authored `aria-label` or text before the icon replaces that text.
 the controller renders nothing in its place (no text node, the attribute is
 omitted) and warns once per component and input in
 development (`Hawiyah: <Component> requires "<name>" …`). A validation
-constraint without its message still blocks submission. Function inputs return
-the whole string; the controller adds no words or punctuation to it.
+constraint without its message still blocks submission. An option named `get…`
+is a function that returns the whole string, or a string with the same
+`{placeholders}` as its attribute; the controller adds no words or punctuation to it.
 
 | Controller | Text inputs (required unless noted) |
 | --- | --- |
 | `createCalendar` | `label`, `previousLabel`, `nextLabel`, `rangeLabel`; `unsupportedMessage` while the calendar is `islamic-umalqura`; optional `getDayLabel(value)`; `locale` is required |
 | `createDatePicker` | `calendarLabel`, `openLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage`; `calendarSystemLabel`, `gregorianLabel`, `hijriLabel` while the switch is shown (`calendarSwitchable`, or `data-hw-calendar-switchable="false"` to leave it out); `unavailableMessage` when `isDateDisabled` is given; `locale` is required |
-| `createDateFields` | `incompleteMessage`, `invalidMessage`; `requiredMessage` when the group is required; `unsupportedMessage` while the calendar is `islamic-umalqura`; `label` (when the group has no legend, `aria-label` or `aria-labelledby`), `dayLabel`, `monthLabel`, `yearLabel` (when the input has no label) |
+| `createDateFields` | `incompleteMessage`, `invalidMessage`; `requiredMessage` when the group is required; `unsupportedMessage` while the calendar is `islamic-umalqura`; `label` (when the group has no legend, `aria-label` or `aria-labelledby`), `dayLabel`, `monthLabel`, `yearLabel` (when the input has no label). The inputs take `data-size` and `data-variant` of the fieldset unless they state their own |
 | `createIdentifierField` | `invalidMessage`; `label` (when the input has no label, `aria-label` or `aria-labelledby`) |
 | `createCarousel` | `label`, `getSlideLabel(position, total)` (one-based), `emptyLabel`; optional `carouselDescription`, `slideDescription` |
+| `createCheckboxGroup` | `requiredMessage` when the group is required; `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createCombobox` | `getResultsMessage(count)`; `requiredMessage` when the input is required |
 | `createContentNavigation` | `label` |
 | `createCopyButton` | `label` (when the button has no `aria-label`, `aria-labelledby` or text), `copiedMessage`, `failedMessage` |
+| `createErrorSummary` | `title` (when no `.hw-error-summary-title` is authored); the `message` of each item |
 | `createFeedback` | `successMessage` (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons="yes"]` and `[data-hw-feedback-reasons="no"]` groups of checkboxes inside `[data-hw-feedback-comment]`: the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
+| `createFilterPanel` | `label` (when the form has no `aria-label` or `aria-labelledby`); `getActiveMessage(count)` (`data-hw-active-message="{count} …"`) while the count is above 0. The texts of the buttons are authored |
+| `createAppliedFilters` | `label` (when the root has no `aria-label` or `aria-labelledby`); `getRemoveLabel(item)` (`data-hw-remove-label="… {label}"`) for each remove button without a name or a text |
 | `createFileDropzone` | `getRejectedMessage(rejected)` when `accept` or `maxSize` is set (asked for at the moment of a rejection otherwise); when `[data-hw-file-status]` exists: `getSelectedMessage(files)`, `unsupportedDropMessage` |
 | `createFileUploadList` | `label`, unless the list has an `aria-label` or `aria-labelledby`; every text of a row is authored markup |
 | `createNumberField` | the names of authored step buttons, unless they have an `aria-label` or text: `incrementLabel`, `decrementLabel` |
@@ -88,11 +97,13 @@ the whole string; the controller adds no words or punctuation to it.
 | `createNavigationDrawer` | `navigationLabel` |
 | `createPagination` | `label`; with an items container `getPageLabel(page)`, `getGapLabel(start, end)`, `jumpLabel`, `goLabel` |
 | `createPasswordField` | `showLabel`, `hideLabel` |
+| `createRadioGroup` | `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createRangeSlider` | `getRangeLabel(lower, upper)` (`data-hw-range-label="{lower} – {upper}"`) when the root contains `[data-hw-range-output]` |
+| `createResultsView` | the text of the current status: `resultsMessage`, `loadingMessage`, `emptyTitle` (else the authored heading of `.hw-empty`) or `errorMessage` (else the authored text of the alert). For the first status an authored text in `.hw-results-status` is enough |
 | `createPortalHeader` | `menuLabel`, `navigationLabel`; optional `brandLabel` (see [PORTAL.md](PORTAL.md)) |
 | `createSideNavigation` | `label` (when the nav has no `aria-label` or `aria-labelledby`) |
 | `createSearchField` | `clearLabel`; `getResultsMessage(count)` when suggestions are given |
-| `createSkipLink` | the link's own text (`skipLabel`) |
+| `createSkipLink` | `skipLabel`, when the link has no text of its own |
 | `createTreeView` | `getExpandLabel(node)`, `getCollapseLabel(node)` (or `data-hw-expand-label` / `data-hw-collapse-label` with `{label}`), unless the toggle has an authored `aria-label` |
 | `createStepper` | `label`, `completeLabel`, `upcomingLabel` (each step's visually hidden state text: a `span.hw-sr-only[data-hw-step-status]` created after the label, or an authored `[data-hw-step-status]` child; none on the current step) |
 | `createStepProgress` | `label`, `completeLabel`, `upcomingLabel`, `getProgressLabel(position, total)` (`position` is 0 before the first step); optional `getNextLabel(item)` |
@@ -102,6 +113,49 @@ the whole string; the controller adds no words or punctuation to it.
 | `createToastRegion` | `label`; `getDismissLabel(toast)` (the toast element; template attribute `{title}`) for dismissible toasts |
 | `createToggleGroup` | `requiredMessage` for a required multiple group |
 
+### Common texts, language and calendar
+
+`enhance` gives every controller in its root the texts that mean the same
+everywhere, the `locale` and the `calendar`, so that each is written once:
+
+```js
+const arabic = {
+  closeLabel: 'إغلاق',
+  copiedMessage: 'تم النسخ',
+  getPageLabel: 'الصفحة {page}',
+  getResultsMessage: count => (count === 0 ? 'لا توجد نتائج' : `عدد النتائج: ${count}`),
+  components: { CopyButton: { copiedMessage: 'تم نسخ الأمر' } },
+};
+let stop = enhance(document, { texts: arabic, locale: 'ar-SA', calendar: 'islamic-umalqura' });
+```
+
+- They are the last source: the markup, the option and the attribute come first, then
+  the text for that component under `components`, then the common text. The keys of
+  `components` are the names of the controllers without `create`.
+- `HawiyahCommonTexts` lists the names with one sentence each. `label`,
+  `emptyLabel`, `navigationLabel` and the other texts that mean something else in each
+  component stay with the component.
+- A function receives the values that a string has names for, in the same order, as
+  plain strings and numbers: `getExpandLabel: label => …`. Forms of plural need the
+  function.
+- They fill texts and add no part: an optional text that switches a part on, such as
+  `getSelectedMessage`, is read from the component alone.
+- A second `enhance` inside gives a part of the page another language or calendar.
+  Each value that it gets replaces the outer one as a whole; texts are not merged. A
+  controller that you create yourself inside the root reads them too.
+- To change them while the page is shown, enhance the same root with the new values
+  and release the first call. The controllers stay, so an open dialog stays open and
+  writes its texts again:
+
+  ```js
+  const next = enhance(document, { texts: english, locale: 'en-GB' });
+  stop();
+  stop = next;
+  ```
+
+- `enhance` does not write `lang` or `dir`; set them on the page or on the part of it.
+  Theme and density of a part are `data-hw-theme` and `data-hw-density`.
+
 Renamed in this release (no aliases): combobox `invalidSelectionMessage` →
 `requiredMessage`; search field `resultsMessage` → `getResultsMessage`;
 dropzone `getStatusMessage(files, rejected)` → `getSelectedMessage(files)` and
@@ -110,7 +164,7 @@ dropzone `getStatusMessage(files, rejected)` → `getSelectedMessage(files)` and
 
 ## Locale is supplied by the application
 
-No controller chooses a locale, reads `lang` or falls back to the host locale. A controller that formats a number or a date, or sorts text, takes `locale` (a BCP 47 tag, as `options.locale` or `data-hw-locale` on the controller root) whenever that feature is used. Without it the controller warns once in development (`Hawiyah: <Component> requires "locale"`), it does not throw, and the feature renders unformatted or unsorted.
+No controller chooses a locale, reads `lang` or falls back to the host locale. A controller that formats a number or a date, or sorts text, takes `locale` (a BCP 47 tag, as `options.locale`, `data-hw-locale` on the controller root or `locale` of the nearest `enhance`) whenever that feature is used. Without it the controller warns once in development (`Hawiyah: <Component> requires "locale"`), it does not throw, and the feature renders unformatted or unsorted.
 
 | Controller | `locale` is required | Without it |
 | --- | --- | --- |
@@ -226,6 +280,24 @@ that blocks the submission. Read-only is `data-hw-readonly="true"`. See
 [EXPANSION-API.md](EXPANSION-API.md) for RangeSlider, TagInput, PinInput,
 MultiSelect, PasswordField and FileDropzone.
 
+**RadioGroup and CheckboxGroup.** `createRadioGroup` (`data-hw="radio-group"`) and
+`createCheckboxGroup` (`data-hw="checkbox-group"`) work on an authored
+`fieldset.hw-field.hw-radio-group` or `fieldset.hw-field.hw-checkbox-group`:
+`legend.hw-label, div.hw-choice-list > label.hw-choice > input.hw-radio` or
+`input.hw-checkbox`, then the text, `p.hw-hint, p.hw-error`.
+`data-orientation="horizontal"` on the fieldset places the options side by side and
+wraps them. An option with a description holds its label in a `span` and the
+description in `span.hw-choice-description`; the input names the first in
+`aria-labelledby` and the second in `aria-describedby`.
+The native inputs hold the state. `value` is the value of the checked radio, or `''`,
+and for checkboxes the list of the checked values in document order; `setValue()`
+writes it, and the option `value` replaces the authored choice, after a form reset
+too. Radios without a `name` take the id of the root. Radios carry `required`
+themselves; `data-hw-required="true"` with `data-hw-required-message` on a checkbox
+group asks for at least one option, and the first enabled checkbox then holds the
+message as its custom validity. `data-hw-readonly="true"` makes either group
+read-only.
+
 Changed in this release:
 
 | Controller | Before | Now | Migration |
@@ -311,6 +383,27 @@ example by selecting the value. Focus stays on the button. The controller return
 `{ state, copy(), destroy() }`; `destroy()` restores every authored attribute and
 the status text. `CopyStatus` and `CopyResult` are re-exported as types.
 
+## ErrorSummary
+
+`createErrorSummary(root, options?)` (registered as `data-hw="error-summary"`) lists
+what stopped a form from being sent and leads to each field. The root is
+`div.hw-error-summary`; a text in it stays between the heading and the list. An
+authored `.hw-error-summary-title` names the summary; without one the controller
+writes the heading from `title` (`data-hw-title`) at `headingLevel`
+(`data-hw-heading-level`, 2).
+
+- `update(items)` shows one link for each `{ fieldId, message }`, and an empty list
+  hides the root. `fieldId` is the id of the control, or of the group or wrapper that
+  holds it. A list that the page wrote works too:
+  `ul.hw-error-summary-list > li > a.hw-link[href="#field-id"]`.
+- The summary takes focus when it goes from no errors to some;
+  `data-hw-auto-focus="false"` turns this off. Call `focus()` after a repeated failed
+  submission. Both show the summary from its title on, also below a sticky header.
+- A link opens the closed `details` around its field, scrolls the field into view with
+  its label and focuses the control, or the checked radio of a group. The address
+  stays as it is. A link to an id that is not in the page does nothing and warns once
+  in development.
+
 ## SummaryList
 
 `createSummaryList(root, options?)` (registered as `data-hw="summary-list"`) names
@@ -376,6 +469,36 @@ as the reader left it. `destroy()` restores the authored attributes.
 the drawer is shown, so the group of the current page is open when the drawer
 opens, and its controller has the same `refresh()` for a current page that moves
 while the drawer is open.
+
+## FilterPanel and AppliedFilters
+
+`createFilterPanel(form, options?)` (registered as `data-hw="filter-panel"`)
+enhances an authored `form.hw-filter-panel`: the `button.hw-filter-panel-toggle`
+opens and closes the `div.hw-filter-panel-content` below 48rem, and each filter is a
+`details.hw-filter-group`. The form reads `data-open="true|false"`,
+`data-hw-label`, `data-hw-active-count` and `data-hw-active-message`; the clear
+button carries `data-hw-clear`. The buttons and the groups are native elements and
+keep their keys. `hw:change` reports `{ open }`, `{ clear: true }` and, while
+`onApply` is given, `{ apply }` with the form data. Without `onApply` the browser
+submits the form.
+
+`createAppliedFilters(root, options?)` (registered as `data-hw="applied-filters"`)
+shows the filters in use as chips. An authored entry is an `li` with the id of the
+filter in `data-hw-value`; the root reads `data-hw-label` and
+`data-hw-remove-label`. `hw:change` reports `{ remove }` with that id, and the
+application removes the entry.
+
+## ResultsView
+
+`createResultsView(root, options?)` (registered as `data-hw="results-view"`)
+enhances an authored `section.hw-results` and shows its parts for
+`data-status="ready|loading|empty|error"`. The section reads
+`data-hw-results-message`, `data-hw-loading-message`, `data-hw-empty-title` and
+`data-hw-error-message`. The selects carry `data-hw-results-sort` and
+`data-hw-results-page-size`. The button of the alert carries
+`data-hw-results-retry`, and an element that replaces `.hw-empty` carries
+`data-hw-results-empty`. The selects and the buttons are native elements and keep
+their keys. `hw:change` reports `{ sort }`, `{ pageSize }` and `{ retry: true }`.
 
 ## Client-side routing
 

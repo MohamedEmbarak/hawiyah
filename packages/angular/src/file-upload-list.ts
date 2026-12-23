@@ -31,12 +31,12 @@ export class HwFileUploadListComponent extends HwNamedRoot implements DoCheck, A
   @Input() errorLabel = '';
   /** Text of the remove button, which is rendered while a (removed) listener is bound, and its accessible name for one file. */
   @Input() removeLabel = '';
-  @Input() getRemoveLabel?: (name: string) => string;
+  @Input() getRemoveLabel?: string | ((name: string) => string);
   /** Text of the retry button of a failed file, which is rendered while a (retried) listener is bound, and its accessible name for one file. */
   @Input() retryLabel = '';
-  @Input() getRetryLabel?: (name: string) => string;
+  @Input() getRetryLabel?: string | ((name: string) => string);
   /** Accessible name of the progress bar of one file. Required while a file is uploading. */
-  @Input() getProgressLabel?: (name: string) => string;
+  @Input() getProgressLabel?: string | ((name: string) => string);
   @Input({ transform: booleanAttribute }) disabled = false;
   protected readonly hasRemoveListener = signal(false);
   protected readonly hasRetryListener = signal(false);

@@ -1,7 +1,8 @@
 import { observeFormReset, observeFieldValue } from '@hawiyah/core';
-import { createCleanup, getSearchSuggestions, requireText, isDisabled, requestSearchDialogClose, type SearchSuggestionMatch } from '@hawiyah/core/internal';
+import { createCleanup, getSearchSuggestions, isDisabled, requestSearchDialogClose, type SearchSuggestionMatch } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
-import { emit, ensureId, eventElement, nativeChange, readOnly, remember, required, templated, text, writeText } from './dom.js';
+import { emit, ensureId, eventElement, nativeChange, readOnly, remember, required, requireText, templated, text, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 
 export interface SearchFieldOptions {
   /** Accessible name of the clear button: the option, else its authored aria-label or text, else data-hw-clear-label. Required. */
@@ -9,7 +10,7 @@ export interface SearchFieldOptions {
   suggestions?: readonly string[];
   maxSuggestions?: number;
   /** Live-region announcement of the suggestion count (data-hw-results-message="{count} …"). Required when suggestions are given. */
-  getResultsMessage?: (count: number) => string;
+  getResultsMessage?: string | ((count: number) => string);
   onValueChange?: (value: string) => void;
   onSearch?: (query: string) => void;
 }
@@ -33,7 +34,8 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
   button.type = 'button'; button.classList.add('hw-search-clear');
   // The icon replaces the button's children below, so authored text is read first and kept as the name.
   const authored = button.getAttribute('aria-label')?.trim() || button.textContent?.trim() || undefined;
-  writeText(button, 'aria-label', 'SearchField', 'clearLabel', options.clearLabel ?? authored ?? text(root, 'clearLabel'));
+  const write = bindSettings(scope, root, 'SearchField', () => { if (status?.textContent) announce(); });
+  write(() => writeText(button, 'aria-label', 'SearchField', 'clearLabel', options.clearLabel ?? authored ?? text(root, 'clearLabel')));
   const resultsMessage = templated(root, 'getResultsMessage', options.getResultsMessage, (count: number) => ({ count }));
   button.setAttribute('aria-controls', ensureId(scope, input, 'search'));
   const icon = input.ownerDocument.createElement('span'); icon.className = 'hw-search-clear-icon'; icon.setAttribute('aria-hidden', 'true'); button.replaceChildren(icon);
@@ -71,17 +73,23 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
       const labelledBy = input.getAttribute('aria-labelledby'); const label = input.getAttribute('aria-label');
       if (labelledBy) list.setAttribute('aria-labelledby', labelledBy); else if (label) list.setAttribute('aria-label', label);
       else if (input.labels?.length) list.setAttribute('aria-labelledby', [...input.labels].map(node => ensureId(scope, node, 'search-label')).join(' '));
-      requireText('SearchField', 'getResultsMessage', options.getResultsMessage ?? root.getAttribute('data-hw-results-message'), 'suggestions are given');
+      requireText('SearchField', 'getResultsMessage', text(root, 'getResultsMessage', options.getResultsMessage), 'suggestions are given');
       status = input.ownerDocument.createElement('div'); status.className = 'hw-sr-only'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true');
       popupHost.append(list); root.append(status);
     }
-    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-expanded', String(open)); input.setAttribute('aria-controls', list.id); input.setAttribute('autocomplete', 'off');
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-expanded', String(open)); input.setAttribute('aria-controls', list.id);
+    // The browser shows no second list, unless the application has written an autocomplete of its own.
+    if (!input.hasAttribute('autocomplete')) input.setAttribute('autocomplete', 'off');
   };
   scope.add(() => { list?.remove(); status?.remove(); restoreAria(); });
   const renderBase = () => {
     presence.refresh(); button.hidden = !input.value || readOnly(root, input);
     // Inherited fieldset disabled is native and must not become a stale own attribute.
     button.disabled = input.disabled || input.getAttribute('aria-disabled') === 'true' || rootDisabled();
+  };
+  const announce = () => {
+    const message = input.value.trim() ? resultsMessage(matches.length) : '';
+    status!.textContent = message && requireText('SearchField', 'getResultsMessage', message, 'suggestions are given') ? message : '';
   };
   const renderSuggestions = () => {
     configure();
@@ -98,8 +106,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
       return option;
     }));
     open = matches.length > 0; list.hidden = !open; input.setAttribute('aria-expanded', String(open));
-    const message = input.value.trim() ? resultsMessage(matches.length) : '';
-    status.textContent = message && requireText('SearchField', 'getResultsMessage', message, 'suggestions are given') ? message : '';
+    announce();
   };
   const updateActive = () => {
     if (!list) return;
