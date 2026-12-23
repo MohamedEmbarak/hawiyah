@@ -1,4 +1,4 @@
-// Fixture host entry: ?case=<id>&lang=ar|en&dir=rtl|ltr&mode=light|dark&adapters=vanilla,react,vue,angular
+// Fixture host entry: ?case=<id>&lang=ar|en&dir=rtl|ltr&mode=light|dark&density=comfortable|compact|mobile|auto&adapters=vanilla,react,vue,angular
 import '@hawiyah/styles/styles.css';
 import './host.css';
 import { ADAPTERS, type Adapter, type FixtureCase, type FixtureContext, type Teardown } from './host';
@@ -12,6 +12,7 @@ async function start(): Promise<void> {
   const lang = params.get('lang') === 'ar' ? 'ar' : 'en';
   const dir = (params.get('dir') ?? (lang === 'ar' ? 'rtl' : 'ltr')) === 'rtl' ? 'rtl' : 'ltr';
   const mode = params.get('mode') === 'dark' ? 'dark' : 'light';
+  const density = params.get('density') ?? 'comfortable';
   const requested = (params.get('adapters') ?? ADAPTERS.join(','))
     .split(',')
     .filter((name): name is Adapter => (ADAPTERS as readonly string[]).includes(name));
@@ -32,7 +33,7 @@ async function start(): Promise<void> {
     section.dir = dir;
     section.dataset.hwTheme = 'dga';
     section.dataset.hwMode = mode;
-    section.dataset.hwDensity = 'comfortable';
+    section.dataset.hwDensity = density;
     section.setAttribute('aria-labelledby', `fixture-${adapter}-title`);
     const heading = document.createElement('h2');
     heading.id = `fixture-${adapter}-title`;

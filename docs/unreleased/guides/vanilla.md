@@ -19,6 +19,12 @@ import { enhance } from '@hawiyah/vanilla';
 const release = enhance(document.querySelector('#application'));
 ```
 
+The attribute `data-hw-density` on the root element of the page chooses the sizes of the controls. A new page writes the value auto, which has the sizes for phones on a phone, as the guide [Themes and typography](../guides/theming.md#sizes-for-phones) states.
+
+```html title="index.html"
+<html lang="en" dir="ltr" data-hw-density="auto">
+```
+
 The published stylesheet is one flat file with no import rule, so a page can also link it as it is. Fonts and icons are referenced relative to the file, so the dist directory of `@hawiyah/styles` is served as it is, with its assets directory beside the file. A linked stylesheet is enough for every component that is markup and classes only, and for the native elements that work without script.
 
 ## Without a build step

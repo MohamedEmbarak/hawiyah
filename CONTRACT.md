@@ -53,6 +53,16 @@ component.
 `packages/styles/test/print.test.ts` holds the list, and `tests/host/print.spec.ts` reads the PDF
 of a page in every adapter.
 
+### Sizes of controls
+
+- The height of a control comes from `--hw-control-height-*`, that of a field from
+  `--hw-field-height` and the box of a Switch from `--hw-switch-*`. A component has no rule of
+  its own for the sizes on a phone: `data-hw-density="auto"` changes these values for a finger or a
+  narrow window, without a script. MobileTopBar and SecondaryNav are for phones and keep theirs.
+  `@media (pointer: coarse)` only widens the area of a small target, such as a link in a row.
+- The text of a field is `max(<its size>, var(--hw-control-field-min-font-size, 0px))`. Safari on
+  iOS enlarges the page for a text below 16px, and `auto` sets this value on a phone.
+
 ### Content policy
 
 A page works under the header `default-src 'self'; style-src 'self'; style-src-attr

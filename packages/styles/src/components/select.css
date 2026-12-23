@@ -35,7 +35,7 @@
     --_hw-select-position: var(--_hw-rtl-position, var(--hw-profile-select-position-ltr,));
     --_hw-rtl-padding: var(--_hw-rtl-only) var(--hw-profile-select-padding-rtl, var(--hw-space-3));
     --hw-profile-field-padding-end: var(--_hw-rtl-padding, var(--hw-profile-select-padding-ltr, var(--hw-space-3)));
-    font-size: var(--hw-profile-select-font, inherit);
+    font-size: max(var(--hw-profile-select-font, 1em), var(--hw-control-field-min-font-size, 0px));
   }
   select.hw-select:where(:not([multiple]):is(:not([size]), [size='0'], [size='1'])):focus { --_hw-select-image: var(--hw-profile-select-up,); }
   select.hw-select:where(:not([multiple]):is(:not([size]), [size='0'], [size='1'])):disabled { --_hw-select-image: var(--hw-profile-select-disabled,); }

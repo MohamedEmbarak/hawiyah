@@ -2,7 +2,7 @@
 source:
   summary: 5be92c21dd03
   what-the-two-packages-supply: b1baf391a3f7
-  loading-the-stylesheet: d1567df55fcf
+  loading-the-stylesheet: 3b5c147fce4d
   without-a-build-step: 2350e542f1c2
   markup-written-by-the-application: 2b18c42d3e22
   components-with-a-controller: ff619564f1dd
@@ -30,6 +30,12 @@ import '@hawiyah/styles/styles.css';
 import { enhance } from '@hawiyah/vanilla';
 
 const release = enhance(document.querySelector('#application'));
+```
+
+وتختار الخاصية `data-hw-density` على العنصر الجذر للصفحة أحجام عناصر التحكم. وتكتب الصفحة الجديدة القيمة auto، ولها على الهاتف أحجام الهواتف، كما يذكر دليل [السمات والطباعة](../guides/theming.md#sizes-for-phones).
+
+```html title="index.html"
+<html lang="en" dir="ltr" data-hw-density="auto">
 ```
 
 وورقة الأنماط المنشورة ملف واحد مسطّح ليس فيه قاعدة استيراد، فيمكن للصفحة أيضًا أن تربطها كما هي. والإشارة إلى الخطوط والأيقونات نسبية إلى موقع الملف، فيُقدَّم مجلد dist من `@hawiyah/styles` كما هو، ومجلد الأصول بجانب الملف. وتكفي ورقة الأنماط المربوطة لكل مكوّن يتكوّن من الترميز والأصناف فقط، وللعناصر الأصلية التي تعمل دون برنامج نصي.

@@ -13,6 +13,13 @@ const release = enhance(document.querySelector('#application'));
 release();
 ```
 
+```html
+<html lang="ar" dir="rtl" data-hw-density="auto">
+```
+
+With `data-hw-density="auto"` on the root element the browser takes the
+[sizes for phones](../styles/README.md#sizes-for-phones) for a finger or in a narrow window.
+
 `enhance(root?, options?)` starts the controller of every element with a `data-hw`
 hook in the root, which is the document when it is left out.
 

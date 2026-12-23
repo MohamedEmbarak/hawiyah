@@ -6,7 +6,7 @@ const samples: Record<string, readonly string[]> = {
   "getting-started": [
     "npm install --global pnpm@11.25.0\ngit clone https://github.com/MohamedEmbarak/hawiyah.git\ncd hawiyah\npnpm install --frozen-lockfile\npnpm build:packages\npnpm dev",
     "import '@hawiyah/styles/reset.css'; // Optional\nimport '@hawiyah/styles/styles.css';",
-    "<main lang=\"ar\" dir=\"rtl\"\n      data-hw-theme=\"dga\" data-hw-mode=\"light\"\n      data-hw-density=\"comfortable\">\n  <button type=\"button\" class=\"hw-button\">ابدأ الطلب</button>\n</main>",
+    "<main lang=\"ar\" dir=\"rtl\"\n      data-hw-theme=\"dga\" data-hw-mode=\"light\"\n      data-hw-density=\"auto\">\n  <button type=\"button\" class=\"hw-button\">ابدأ الطلب</button>\n</main>",
     "pnpm build\npnpm test\npnpm test:browser\npnpm check:packages"
   ],
   "vanilla": [

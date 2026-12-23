@@ -278,7 +278,8 @@ export const tokens = {
     "height-sm": "2rem",
     "height-lg": "2.75rem",
     "padding-inline": "1rem",
-    "field-min-height": "0px"
+    "field-min-height": "0px",
+    "field-min-font-size": "0px"
   },
   "density": {
     "gap": "1rem",
@@ -1140,7 +1141,8 @@ export const densities = {
       "height-sm": "2rem",
       "height-lg": "2.75rem",
       "padding-inline": "1rem",
-      "field-min-height": "0px"
+      "field-min-height": "0px",
+      "field-min-font-size": "0px"
     },
     "density": {
       "gap": "1rem",
@@ -1160,7 +1162,8 @@ export const densities = {
       "height-sm": "1.5rem",
       "height-lg": "2.5rem",
       "padding-inline": "0.75rem",
-      "field-min-height": "0px"
+      "field-min-height": "0px",
+      "field-min-font-size": "0px"
     },
     "density": {
       "gap": "0.75rem",
@@ -1180,7 +1183,8 @@ export const densities = {
       "height-sm": "2rem",
       "height-lg": "2.75rem",
       "padding-inline": "1rem",
-      "field-min-height": "2.75rem"
+      "field-min-height": "2.75rem",
+      "field-min-font-size": "0px"
     },
     "density": {
       "gap": "1rem",
@@ -1475,7 +1479,8 @@ export const tokenNames = {
     "height-sm": "--hw-control-height-sm",
     "height-lg": "--hw-control-height-lg",
     "padding-inline": "--hw-control-padding-inline",
-    "field-min-height": "--hw-control-field-min-height"
+    "field-min-height": "--hw-control-field-min-height",
+    "field-min-font-size": "--hw-control-field-min-font-size"
   },
   "density": {
     "gap": "--hw-density-gap",
@@ -1741,6 +1746,7 @@ export const cssVariableNames = [
   "--hw-control-height-lg",
   "--hw-control-padding-inline",
   "--hw-control-field-min-height",
+  "--hw-control-field-min-font-size",
   "--hw-density-gap",
   "--hw-density-cell-padding",
   "--hw-switch-width",

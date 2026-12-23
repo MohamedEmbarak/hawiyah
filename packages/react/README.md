@@ -129,12 +129,15 @@ default-prevented, so the browser still focuses the control and shows its messag
 
 Set `dir` and `lang` independently at the document or subtree. Horizontal Tabs
 follow computed direction; vertical arrows stay vertical. Theme, mode and density
-are CSS attributes on an ancestor:
+are CSS attributes on an ancestor, for the whole page on its root element:
 
 ```html
-<div dir="rtl" lang="ar" data-hw-theme="dga"
-     data-hw-mode="dark" data-hw-density="comfortable">…</div>
+<html lang="ar" dir="rtl" data-hw-theme="dga"
+      data-hw-mode="light" data-hw-density="auto">
 ```
+
+With `auto` the browser takes the [sizes for phones](../styles/README.md#sizes-for-phones)
+for a finger or in a narrow window.
 
 ## Text is supplied by the application
 

@@ -74,7 +74,7 @@ import { InputControlsExampleComponent } from './input-controls';
 class AppComponent {
   readonly arabic = signal(false);
   readonly submitted = signal(false);
-  theme = 'dga'; mode = 'light'; density = 'comfortable'; tab = 'apply'; page = 1;
+  theme = 'dga'; mode = 'light'; density = 'auto'; tab = 'apply'; page = 1;
   get currentStep(): number { return this.submitted() ? 2 : this.reviewOpen ? 1 : 0; }
   get applicationSteps(): {value: string; label: string}[] { return this.arabic() ? [{value:'details',label:'التفاصيل'}, {value:'review',label:'المراجعة'}, {value:'confirmation',label:'التأكيد'}] : [{value:'details',label:'Your details'}, {value:'review',label:'Review'}, {value:'confirmation',label:'Confirmation'}]; }
   get stepCount(): string { const locale = this.arabic() ? 'ar-SA' : 'en-SA'; return `${formatNumber(this.currentStep + 1, {locale})} / ${formatNumber(3, {locale})}`; }
@@ -85,7 +85,7 @@ class AppComponent {
   reviewOpen = false; eventTitle = ''; city = ''; eventType = 'indoor'; description = ''; consent = false; files: readonly File[] = [];
   readonly themes: Option[] = [{value:'dga',label:'DGA informed'}, {value:'hawiyah',label:'Hawiyah'}, {value:'custom',label:'Custom'}];
   readonly modes: Option[] = [{value:'light',label:'Light'}, {value:'dark',label:'Dark'}];
-  readonly densities: Option[] = [{value:'comfortable',label:'Comfortable'}, {value:'compact',label:'Compact'}];
+  readonly densities: Option[] = [{value:'auto',label:'As on this device'}, {value:'comfortable',label:'Comfortable'}, {value:'compact',label:'Compact'}];
   readonly cities: Option[] = [{value:'riyadh',label:'الرياض · Riyadh'}, {value:'jeddah',label:'جدة · Jeddah'}, {value:'dammam',label:'الدمام · Dammam'}, {value:'abha',label:'أبها · Abha',disabled:true}];
   get eventTypes(): Option[] { return this.arabic() ? [{value:'indoor',label:'داخلية'}, {value:'outdoor',label:'خارجية'}] : [{value:'indoor',label:'Indoor gathering'}, {value:'outdoor',label:'Outdoor event'}]; }
   get cityLabel(): string { return this.cities.find(city => city.value === this.city)?.label ?? ''; }

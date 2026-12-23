@@ -105,9 +105,10 @@ compiler, or CSS-in-JS runtime.
 | Portal header actions | `hw-portal-header-actions` in every adapter; shrinks and wraps its controls. The earlier `hw-portal-actions` is still styled for one release |
 
 Defaults are primary/medium buttons, comfortable density, light mode, and the
-DGA reference theme. Select `data-hw-theme="hawiyah"` for the original palette. Use `data-hw-density="compact"` to reduce control and
-table spacing. Compact and small controls may require additional hit-area spacing
-for touch-heavy applications. Step states (`data-state`) are `complete`, `current`,
+DGA reference theme. Select `data-hw-theme="hawiyah"` for the original palette. Use
+`data-hw-density="compact"` to reduce control and table spacing, and `data-hw-density="auto"`
+to have the [sizes for phones](#sizes-for-phones) on a phone. Compact and small controls may
+require additional hit-area spacing for touch-heavy applications. Step states (`data-state`) are `complete`, `current`,
 `upcoming` and `error`; the current step should also use `aria-current="step"`. Steps include a
 CSS counter circle, so their content should contain the label without another
 visible number. Timelines style direct list items. Upload supports
@@ -406,17 +407,34 @@ The smallest header is `default-src 'self'; style-src 'self'; style-src-attr
 'unsafe-inline'`. A site that refuses attributes as well sets the layout values in its own
 stylesheet, on a class of its own: `.request-cards { --hw-layout-columns: 3; }`.
 
-### Opt-in mobile control sizing
+### Sizes for phones
 
-Set `data-hw-density="mobile"` on an application or subtree, or pass
-`{ density: 'mobile' }` to `createThemeVariables`. At a 16 px root size,
+With `data-hw-density="auto"` the browser chooses the sizes: those of `comfortable`, and those
+of `mobile` for a finger (`pointer: coarse`) or in a window below 640 px. A new application
+puts it on its root element:
+
+```html
+<html lang="ar" dir="rtl" data-hw-density="auto">
+```
+
+- It needs no script. The page of a server has the right sizes at its first paint, and they
+  change when the window does or when a tablet gets a mouse.
+- A part of the page with a density of its own keeps that one on every screen, for example a
+  table inside `data-hw-density="compact"`.
+- On a phone the text of every field also has at least 16 px
+  (`--hw-control-field-min-font-size`), because Safari on iOS enlarges the page when the
+  reader enters a field with a smaller one. The other densities keep the text of the fields.
+- `createThemeVariables` has no `auto` and throws for it: one object cannot hold the sizes of
+  two screens.
+
+`data-hw-density="mobile"` sets the sizes for phones on every screen, for an application or a
+subtree, and so does `{ density: 'mobile' }` of `createThemeVariables`. At a 16 px root size,
 small/default/large buttons are 32/40/44 px. Single-line `.hw-input` and
 `.hw-select` controls have a 44 px minimum across size variants, using the
 additive `--hw-control-field-min-height` token. Existing control-height overrides
 still apply when larger. Textareas remain multiline and grow independently.
 Comfortable/compact scopes reset the field minimum, including inside mobile.
-This is an explicit profile shared by all four adapters; viewport width does not
-automatically select it. Hawiyah/custom palettes, corners and dark mode remain
+All four adapters share these sizes. Hawiyah/custom palettes, corners and dark mode remain
 application choices; this does not establish source mobile dark-mode parity.
 
 Source: supplied Mobile Components input set `3149:54894`, body `11167:15771`

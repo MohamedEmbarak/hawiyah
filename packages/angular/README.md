@@ -43,14 +43,15 @@ export class Example {
 ```
 
 Load `@hawiyah/styles/styles.css` once in the host application. The optional
-`@hawiyah/styles/reset.css` is separate. Themes apply to a containing element:
+`@hawiyah/styles/reset.css` is separate. Themes apply to a containing element, for the
+whole application to the root element of `index.html`:
 
 ```html
-<main data-hw-theme="dga" data-hw-mode="light"
-      data-hw-density="comfortable" dir="rtl" lang="ar">
-  <!-- application -->
-</main>
+<html lang="ar" dir="rtl" data-hw-theme="dga" data-hw-mode="light" data-hw-density="auto">
 ```
+
+With `auto` the browser takes the [sizes for phones](../styles/README.md#sizes-for-phones)
+for a finger or in a narrow window.
 
 Theme, locale and text direction are independent. Use `dga` for the Platforms Code
 palette or `custom` with your own documented CSS token overrides.
