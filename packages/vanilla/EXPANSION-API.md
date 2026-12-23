@@ -550,7 +550,22 @@ button-based demos or scroll the document.
 InputGroup groups `.hw-input-addon` with native `.hw-input`. Password/Search/Number
 use password/search/number inputs (NumberField delegates step/min/max/empty).
 `.hw-input`, `.hw-textarea` and `.hw-select` take `data-size="sm|md|lg"` and
-`data-variant="outline|filled"`; write the same `data-size` on a button inside the field.
+`data-variant="outline|filled|filled-darker"`; write the same `data-size` on a button inside the field.
+An icon inside a field is authored markup in a box around the input. It is decorative, and a press on it
+reaches the input:
+
+```html
+<div class="hw-field">
+  <label class="hw-label" for="email">Email</label>
+  <div class="hw-input-control">
+    <span class="hw-icon hw-input-icon" data-icon="message-01" data-size="md" data-position="start" aria-hidden="true"></span>
+    <input class="hw-input" id="email" name="email" type="email" autocomplete="email" data-size="md" data-variant="outline">
+    <span class="hw-icon hw-input-icon" data-icon="information-circle" data-size="md" data-position="end" aria-hidden="true"></span>
+  </div>
+</div>
+```
+
+Leave out the icon that is not needed. A password field has its icon as the first child of `.hw-password-control`.
 Slider is a labelled range input; Rating is a labelled native radio group.
 
 Rating selection uses authored integer radio values. A non-interactive fractional

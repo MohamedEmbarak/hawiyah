@@ -36,7 +36,7 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
   @Input() placeholder = '';
   @Input() autocomplete = '';
   @Input() override size?: 'sm' | 'md' | 'lg';
-  @Input() override variant?: 'outline' | 'filled';
+  @Input() override variant?: 'outline' | 'filled' | 'filled-darker';
   /** An icon at the start of the field, beside its text: a packaged one, or a name of the application for which a CSS rule
    * sets `--hw-icon-image`. It is decoration, because the label says what the field is for. An action or a unit stands in
    * hw-input-group. */

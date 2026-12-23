@@ -1,4 +1,4 @@
-// field-size: IdentifierField and DateFields in the three sizes and the two variants of a field, each beside a TextField
+// field-size: IdentifierField and DateFields in the three sizes and the three variants of a field, each beside a TextField
 // of the same size and variant. The vanilla DateFields states the two on its fieldset only; its controller gives them to
 // the three inputs.
 import { Component } from '@angular/core';
@@ -9,7 +9,7 @@ import { DateFields as VueDateFields, IdentifierField as VueIdentifierField, Tex
 import { h as vh } from 'vue';
 import { h, html, mountAngular, mountReact, mountVue, type FixtureCase, type FixtureContext } from '../host';
 
-const looks = (['outline', 'filled'] as const).flatMap((variant) => (['sm', 'md', 'lg'] as const).map((size) => ({ size, variant })));
+const looks = (['outline', 'filled', 'filled-darker'] as const).flatMap((variant) => (['sm', 'md', 'lg'] as const).map((size) => ({ size, variant })));
 const texts = (t: FixtureContext['t']) => ({
   name: t('Full name', 'الاسم الكامل'),
   identity: t('National ID number', 'رقم الهوية الوطنية'),

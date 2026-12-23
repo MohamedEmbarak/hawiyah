@@ -100,7 +100,7 @@ export function describeFieldFrame(adapter: FrameAdapter, controls: readonly Lab
 
     const states: [string, Props, Props][] = [['disabled', { disabled: true }, { disabled: false }]];
     if (control.readOnly !== false) states.push(['readOnly', { readOnly: true }, { readOnly: false }]);
-    if (control.look) states.push(['size and variant', { size: 'sm', variant: 'filled' }, { size: 'lg', variant: 'outline' }]);
+    if (control.look) states.push(['size and variant', { size: 'sm', variant: 'filled-darker' }, { size: 'lg', variant: 'filled' }]);
     it.each(states)('[frame-state] follows %s of the Field around it as it follows its own, which wins', async (name, state, other) => {
       const shown = async (own: Props, around: Props) => markup((await adapter.showInside(control, { label: 'Label', ...own }, { id: 'field', ...around })).host);
       const own = await shown(state, {}); expect(await shown({}, state)).toBe(own); expect(await shown({}, {})).not.toBe(own);

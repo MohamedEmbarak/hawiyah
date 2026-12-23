@@ -3,7 +3,7 @@ import { hasText } from './text.js';
 /** What stands around a control or a group. The content is a text, in React any node. */
 export interface FieldDecoration<Content = string> { label?: Content; hint?: Content; error?: Content; required?: boolean }
 export type FieldSize = 'sm' | 'md' | 'lg';
-export type FieldVariant = 'outline' | 'filled';
+export type FieldVariant = 'outline' | 'filled' | 'filled-darker';
 interface FieldValues { required?: boolean; disabled?: boolean; readOnly?: boolean; size?: FieldSize; variant?: FieldVariant }
 /** What a Field says to the control inside it. */
 export interface FieldState extends FieldValues { id: string; labelId?: string; describedBy?: string; invalid?: boolean }

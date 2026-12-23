@@ -43,50 +43,44 @@ export const PasswordField = defineComponent({
       renderField(
         field.value,
         slots,
-        h(
-          "div",
-          {
-            class: ["hw-password-control", "hw-password-field"],
-          },
-          [
-            inputIcon(props.icon, "start"),
-            h(
-              "input",
-              mergeProps(attrs, controlAttributes(field.value), {
-                ref: element,
-                class: "hw-input",
-                "data-size": field.value.size,
-                "data-variant": field.value.variant,
-                type: shown.value.value ? "text" : "password",
-                value: model.value.value,
-                onInput: (event: Event) => {
-                  if (!field.value.disabled && !field.value.readOnly)
-                    model.set((event.target as HTMLInputElement).value);
-                },
-              }, heldText),
-            ),
-            h(
-                  Button,
-                  {
-                    variant: "ghost",
-                    class: "hw-password-toggle",
-                    size: field.value.size,
-                    "data-toggle-variant": props.toggleVariant,
-                    disabled: field.value.disabled,
-                    "aria-label": shown.value.value
-                      ? needText("PasswordField", "hideLabel", props.hideLabel)
-                      : needText("PasswordField", "showLabel", props.showLabel),
-                    "aria-pressed": shown.value.value,
-                    "aria-controls": field.value.id,
-                    onClick: () => {
-                      if (element.value && !isDisabled(element.value)) shown.set(!shown.asked());
-                    },
-                  },
-                  () => props.toggleVariant === 'text' ? (shown.value.value ? sharedText("PasswordField", "hideLabel", props.hideLabel) : sharedText("PasswordField", "showLabel", props.showLabel)) : h('span', { class: 'hw-password-icon', 'aria-hidden': 'true' }),
-                )
-          ],
-        ),
-        { bare: true },
+        h("div", { class: "hw-password-control" }, [
+          inputIcon(props.icon, "start"),
+          h(
+            "input",
+            mergeProps(attrs, controlAttributes(field.value), {
+              ref: element,
+              class: "hw-input",
+              "data-size": field.value.size,
+              "data-variant": field.value.variant,
+              type: shown.value.value ? "text" : "password",
+              value: model.value.value,
+              onInput: (event: Event) => {
+                if (!field.value.disabled && !field.value.readOnly)
+                  model.set((event.target as HTMLInputElement).value);
+              },
+            }, heldText),
+          ),
+          h(
+            Button,
+            {
+              variant: "ghost",
+              class: "hw-password-toggle",
+              size: field.value.size,
+              "data-toggle-variant": props.toggleVariant,
+              disabled: field.value.disabled,
+              "aria-label": shown.value.value
+                ? needText("PasswordField", "hideLabel", props.hideLabel)
+                : needText("PasswordField", "showLabel", props.showLabel),
+              "aria-pressed": shown.value.value,
+              "aria-controls": field.value.id,
+              onClick: () => {
+                if (element.value && !isDisabled(element.value)) shown.set(!shown.asked());
+              },
+            },
+            () => props.toggleVariant === "text" ? (shown.value.value ? sharedText("PasswordField", "hideLabel", props.hideLabel) : sharedText("PasswordField", "showLabel", props.showLabel)) : h("span", { class: "hw-password-icon", "aria-hidden": "true" }),
+          ),
+        ]),
+        { root: { class: "hw-password-field" } },
       );
   },
 });

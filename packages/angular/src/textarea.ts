@@ -11,7 +11,7 @@ export class HwTextareaComponent extends HwEditableControl<string> {
   @ViewChild('control') private control?: ElementRef<HTMLTextAreaElement>;
   protected override syncDom(): void { if (this.control) this.control.nativeElement.value = this.value || ''; }
   @Input() override size?: 'sm' | 'md' | 'lg';
-  @Input() override variant?: 'outline' | 'filled';
+  @Input() override variant?: 'outline' | 'filled' | 'filled-darker';
   /** Optional and without a default: the height comes from the stylesheet. */
   @Input() rows: number | null = null;
   @Input() placeholder = '';

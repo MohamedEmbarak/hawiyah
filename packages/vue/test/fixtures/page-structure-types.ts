@@ -25,7 +25,7 @@ export const accepted = {
   steps: [{ value: 'a', label: 'A', status: 'complete' }, { value: 'b', label: 'B', status: 'current' }, { value: 'c', label: 'C', status: 'upcoming' }] satisfies StepItem[],
   link: { href: '/a', variant: 'neutral' } satisfies Props<typeof Link>,
   number: { label: 'Seats', modelValue: null, defaultValue: 3, 'onUpdate:modelValue': (value: number | null) => { void value; }, incrementLabel: 'More', decrementLabel: 'Fewer', min: 1, size: 'sm', variant: 'filled' } satisfies Props<typeof NumberField>,
-  text: { label: 'Name', size: 'lg', variant: 'filled' } satisfies Props<typeof TextField>,
+  text: { label: 'Name', size: 'lg', variant: 'filled-darker' } satisfies Props<typeof TextField>,
   area: { label: 'Notes', size: 'sm', variant: 'outline' } satisfies Props<typeof Textarea>,
   select: { label: 'City', size: 'lg', variant: 'filled' } satisfies Props<typeof Select>,
   password: { label: 'Password', showLabel: 'Show', hideLabel: 'Hide', size: 'sm', variant: 'filled' } satisfies Props<typeof PasswordField>,

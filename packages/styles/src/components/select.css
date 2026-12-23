@@ -52,5 +52,5 @@ select.hw-select:is(:autofill, :-webkit-autofill) { --_hw-autofill-fill: transpa
 @supports not (-moz-appearance: none) {
   select.hw-select:is(:autofill, :-webkit-autofill) { appearance: auto; -webkit-background-clip: text; background-clip: text; }
   select.hw-select:where(:not([multiple])):is(:not([data-size]), [data-size]):is(:autofill, :-webkit-autofill) { padding-block: 0; }
-  select.hw-select:where([data-variant='filled']):is(:autofill, :-webkit-autofill) { border-color: var(--hw-color-border-strong); }
+  select.hw-select:where([data-variant^='filled']):is(:autofill, :-webkit-autofill) { border-color: var(--hw-color-border-strong); }
 }

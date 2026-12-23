@@ -17,8 +17,9 @@ const decorationNames: readonly string[] = ['label', 'hint', 'error', 'required'
 /** A form field that needs a name: its visible `label`, or an aria-label / aria-labelledby on the control. A type cannot see
  * the Field around a control: there the application writes `label={undefined}`, and the warning in development knows it. */
 export type FieldName = { label: ReactNode } | { label?: ReactNode; 'aria-label': string } | { label?: ReactNode; 'aria-labelledby': string };
-/** Density and look of a text control, rendered as data-size and data-variant. The native `size` is not offered. */
-export interface FieldAppearance { size?: 'sm' | 'md' | 'lg'; variant?: 'outline' | 'filled' }
+/** Density and look of a text control, rendered as data-size and data-variant: `outline` has a stroke, `filled` a light fill and
+ * `filled-darker` a stronger one without it. The native `size` is not offered. */
+export interface FieldAppearance { size?: 'sm' | 'md' | 'lg'; variant?: 'outline' | 'filled' | 'filled-darker' }
 type AriaInvalid = HTMLAttributes<HTMLElement>['aria-invalid'];
 
 /** Divides the props of a control into what stands around it and the rest. A prop that the application did not write is in

@@ -24,7 +24,7 @@ export const accepted = <>
   <ToggleGroup aria-labelledby="view-heading" options={options} />
   <NumberField label="Seats" value={amount} onValueChange={(value: number | null) => value} onChange={event => event.currentTarget.value} incrementLabel="More" decrementLabel="Fewer" min={1} size="sm" variant="filled" />
   <NumberField label="Seats" defaultValue={null} />
-  <TextField label="Name" size="lg" variant="filled" /><Textarea label="Notes" size="sm" variant="outline" /><Select label="City" size="lg" variant="filled"><option /></Select>
+  <TextField label="Name" size="lg" variant="filled-darker" /><Textarea label="Notes" size="sm" variant="outline" /><Select label="City" size="lg" variant="filled"><option /></Select>
   <PasswordField label="Password" showLabel="Show" hideLabel="Hide" size="sm" variant="filled" /><SearchField label="Search" searchLabel="Search" clearLabel="Clear" size="lg" variant="filled" /><Combobox label="City" {...comboTexts} size="sm" variant="filled" />
   <FileUploadList label="Documents" files={files} />
   <FileUploadList label="Documents" files={files} onRemove={(id: string) => id} />

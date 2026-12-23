@@ -36,7 +36,7 @@ for (const adapter of ADAPTERS) {
 
   test(`[tf-icon-text] ${adapter}: no letter of a long text is painted under an icon`, async ({ page }) => {
     for (const lang of ['en', 'ar'] as const) {
-      await openLook(page, 'text-field', { lang, adapters: [adapter] });
+      await openLook(page, 'text-field', { lang, adapters: [adapter], viewport: { width: 375, height: 900 } });
       for (const id of ['both-sm', 'both-md', 'both-lg'] as const) {
         const input = field(page, adapter, id), areas = await icons(input).evaluateAll((nodes) => nodes.map((node) => { const { left, top, width, height } = node.getBoundingClientRect(); return { x: left - 6, y: top + scrollY, width: width + 12, height }; }));
         // Between its two ends the text is cut off on both sides.

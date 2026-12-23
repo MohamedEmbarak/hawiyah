@@ -18,7 +18,7 @@ export class HwSearchFieldComponent extends HwExpandedValueControl<string> {
   override value = ''; protected emptyValue() {return '';}
   // The field label names the input unless aria-label, aria-labelledby or a surrounding hw-field does.
   protected override resolveFrame() {return super.resolveFrame({texts: this.texts});}
-  @Input() override size?: 'sm' | 'md' | 'lg'; @Input() override variant?: 'outline' | 'filled';
+  @Input() override size?: 'sm' | 'md' | 'lg'; @Input() override variant?: 'outline' | 'filled' | 'filled-darker';
   @Input() placeholder = ''; /** Written only when given; `off` while there are suggestions, so that the browser shows no second list. */ @Input() autocomplete = ''; @Input({transform: booleanAttribute}) autofocus = false; /** Accessible name of the clear button. */ @Input() clearLabel = ''; /** Accessible name of the search button. Required when showSearchButton is on. */ @Input() searchLabel = '';
   @Input() suggestions?: readonly string[]; @Input() maxSuggestions = 8;
   /** Live-region announcement of the suggestion count. Required when suggestions are given. */

@@ -48,7 +48,7 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
   /** For a date outside the Umm al-Qura table. Required with that calendar. */
   @Input() unsupportedMessage = '';
   @Input() override size?: 'sm' | 'md' | 'lg';
-  @Input() override variant?: 'outline' | 'filled';
+  @Input() override variant?: 'outline' | 'filled' | 'filled-darker';
   protected readonly texts = new HwTexts('hw-date-fields');
   private get system(): CalendarSystem { return this.texts.shared('calendar', this.calendar) ?? 'gregory'; }
   protected readonly partNames = DATE_FIELD_PARTS;

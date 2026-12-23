@@ -99,8 +99,8 @@ for (const [name, theme] of Object.entries(source.themes)) {
         ['field-placeholder', 'field-background'],
       ];
       for (const [text, fill] of readable) assert.ok(on(text, fill) >= 4.5, `${text}/${fill}: ${on(text, fill).toFixed(2)}:1`);
-      // The marker of a current row and the stars are shapes, not text.
-      for (const [shape, fill] of [['primary-text', 'surface-muted-hover'], ['rating-pressed', 'surface'], ['rating-pressed', 'canvas']]) assert.ok(on(shape, fill) >= 3, `${shape}/${fill}: ${on(shape, fill).toFixed(2)}:1`);
+      // The marker of a current row, the stars and the line of a field that has the focus or a valid value are shapes, not text.
+      for (const [shape, fill] of [...['field-background', 'field-background-lighter', 'field-background-darker'].flatMap(fill => [['field-active', fill], ['primary-text', fill]]), ['primary-text', 'surface-muted-hover'], ['rating-pressed', 'surface'], ['rating-pressed', 'canvas']]) assert.ok(on(shape, fill) >= 3, `${shape}/${fill}: ${on(shape, fill).toFixed(2)}:1`);
       for (const [fill, under] of [['surface-muted-hover', 'surface-muted'], ['field-background-lighter', 'field-background'], ['field-background-darker', 'field-background-lighter']])
         assert.ok(on(fill, under) >= 1.08, `${fill}/${under}: ${on(fill, under).toFixed(2)}:1`);
       // One grey for what does not react and for what is under the pointer: a second name, so an application changes both at once.

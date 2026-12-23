@@ -16,7 +16,7 @@ conversion or an arithmetic Hijri fallback for the reference provider.
 - `.hw-button` data-variant=primary|default|secondary|outline|outline-white|light|danger|ghost|soft|link data-size=sm|md|lg
 - `.hw-field`, `.hw-label`, `.hw-input`, `.hw-textarea`, `.hw-select`,
   `.hw-hint`, `.hw-error`, `.hw-checkbox`, `.hw-radio`, `.hw-switch`;
-  `.hw-input`, `.hw-textarea` and `.hw-select` data-size=sm|md|lg data-variant=outline|filled
+  `.hw-input`, `.hw-textarea` and `.hw-select` data-size=sm|md|lg data-variant=outline|filled|filled-darker
 - `.hw-tabs`, `.hw-tab-list`, `.hw-tab`, `.hw-tab-panel`
 - `.hw-dialog` (native dialog), `.hw-dialog-header`, `.hw-dialog-body`,
   `.hw-dialog-footer`, `.hw-combobox`, `.hw-listbox`, `.hw-option`
@@ -417,8 +417,8 @@ prevented, so the browser's own report remains.
 
 TextField, Textarea, Select and the fields built on them (PasswordField,
 NumberField, SearchField, Combobox, DatePicker, IdentifierField, DateFields) take `size` (`sm`, `md`, `lg`;
-default `md`) and `variant` (`outline`, `filled`; default `outline`) in React, Vue
-and Angular. The control always renders them as `data-size` and `data-variant`,
+default `md`) and `variant` (`outline`, `filled`, `filled-darker`; default `outline`) in
+React, Vue and Angular. The control always renders them as `data-size` and `data-variant`,
 the defaults included, as Button does; a button inside the field (the step
 buttons, the password toggle, the search submit) follows the size. The native
 `size` attribute, a width in characters, is not offered. Vanilla markup writes

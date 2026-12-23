@@ -12,7 +12,7 @@ export class HwSelectComponent extends HwValueControl<string> {
   override value = '';
   @ViewChild('control') private control?: ElementRef<HTMLSelectElement>;
   @Input() override size?: 'sm' | 'md' | 'lg';
-  @Input() override variant?: 'outline' | 'filled';
+  @Input() override variant?: 'outline' | 'filled' | 'filled-darker';
   @Input() options: readonly Option[] = [];
   /** Text of the empty prompt option. Without it no prompt is rendered and the first option is selected, as in a native select.
    * Projected content is not visible to the component: with a projected empty option, leave `placeholder` unset. */

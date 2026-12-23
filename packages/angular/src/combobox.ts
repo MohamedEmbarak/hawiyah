@@ -17,7 +17,7 @@ import { HwEditableControl } from './value-control';
 export class HwComboboxComponent extends HwEditableControl<string> implements OnChanges, AfterViewInit {
   override value = '';
   @Input() override size?: 'sm' | 'md' | 'lg';
-  @Input() override variant?: 'outline' | 'filled';
+  @Input() override variant?: 'outline' | 'filled' | 'filled-darker';
   @Input() options: readonly Option[] = [];
   @Input() placeholder = '';
   /** Shown in the list when nothing matches. */
