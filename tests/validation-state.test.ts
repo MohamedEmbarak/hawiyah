@@ -126,6 +126,8 @@ for (const adapter of ['react', 'vue', 'angular', 'vanilla'] as const) describe(
     await view.settle(() => view.form.reset()); expect(state(view, control)).toEqual([null]);
     await submit(view, control); expect(state(view, control)).toEqual(['true']);
     await view.settle(() => view.form.reset()); expect(state(view, control)).toEqual([null]);
+    // A submission that fails right after a reset, in the same task, is the later of the two.
+    await view.settle(() => { view.form.reset(); view.form.requestSubmit(); }); expect(state(view, control)).toEqual(['true']);
   });
   it.each(table.filter(([, control]) => control.begin))('[validation-unfinished] %s stays invalid after a value that does not keep its rule yet', async (_name, control) => {
     const view = await mount(adapter, control); await submit(view, control); await view.settle(() => control.begin!(view.form));

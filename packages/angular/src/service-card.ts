@@ -20,5 +20,5 @@ export class HwServiceCardComponent {
   /** Service facts, printed as the application wrote them, as one description list. */
   @Input() metadata: readonly HwDescriptionItem[] = [];
   /** The whole text and accessible name of the action link; nothing is appended to it. Required when href is given, unless [hwServiceAction] content replaces the link. */
-  @Input() actionLabel = ''; @Input() variant = 'default'; protected readonly texts = new HwTexts('hw-service-card');
+  @Input() actionLabel = ''; @Input() variant: 'default' | 'flat' | 'elevated' | 'outlined' | 'ghost' | 'compact' | 'featured' = 'default'; protected readonly texts = new HwTexts('hw-service-card');
 }
