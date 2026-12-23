@@ -46,7 +46,8 @@ export function decorate(props: FieldDecoration, id: string, content: VNodeChild
 }
 const valueProps = { ...decorationProps, modelValue: String, defaultValue: String, placeholder: String } as const;
 /** What only one member of a family has. native-attributes.ts takes it out of the types of the others. */
-const selectProps = { options: { type: Array as PropType<readonly Option[]>, default: () => [] } } as const, checkboxProps = { indeterminate: Boolean } as const;
+const selectProps = { options: { type: Array as PropType<readonly Option[]>, default: () => [] } } as const;
+const checkboxProps = { indeterminate: Boolean } as const;
 function textControl(tag: 'input' | 'textarea' | 'select', className: string, name: string) {
   return defineComponent({
     name, inheritAttrs: false,
