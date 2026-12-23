@@ -1,9 +1,9 @@
 import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, watchEffect } from "vue";
 import type { PropType } from "vue";
-import { observeReadonlyChoice } from "@hawiyah/core/internal";
+import { getGroupControl, observeReadonlyChoice } from "@hawiyah/core/internal";
 import type { Option } from "@hawiyah/core";
 import { Button } from "./button.js";
-import { joinIds, needText, optionalText, requiredMarker, useFailedSubmission, useFormReset, useSettings, useValue, validity } from "./shared.js";
+import { controlHandle, joinIds, needText, optionalText, requiredMarker, useFailedSubmission, useFormReset, useSettings, useValue, validity } from "./shared.js";
 
 export const ToggleGroup = defineComponent({
   name: "HwToggleGroup",
@@ -34,10 +34,11 @@ export const ToggleGroup = defineComponent({
     },
   },
   emits: { "update:modelValue": (_value: string | string[]) => true },
-  setup(props, { attrs, emit }) {
+  setup(props, { attrs, emit, expose }) {
     const id = `hw-${useId()}`;
     const element = ref<HTMLInputElement>();
     const group = ref<HTMLFieldSetElement>();
+    expose(controlHandle(group, getGroupControl));
     const failed = ref(false);
     useFailedSubmission(group, failed);
     let guards: ReturnType<typeof observeReadonlyChoice>[]=[];

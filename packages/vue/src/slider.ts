@@ -2,7 +2,7 @@ import { cloneVNode, computed, defineComponent, h, isVNode, mergeProps, ref } fr
 import type { PropType } from "vue";
 import { getRangeOrigin, getRangeProgress, getSliderScale, isDisabled } from "@hawiyah/core/internal";
 import { decorate } from "./field.js";
-import { cssValue, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { controlHandle, cssValue, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
 import { limitIds, scaleProps, sliderLegend, useSlider, valueText } from "./slider-parts.js";
 import { numberProps } from "./value-props.js";
 
@@ -40,7 +40,7 @@ export const Slider = defineComponent({
     });
     const heldText = showHeldText(element, () => String(model.value.value));
     const slider = useSlider(element, () => scale.value, () => model.value.value, (value) => emit("commit", value));
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     return () => {
       const value = model.value.value, id = field.id.value, { min, max, step } = scale.value;
       const place = cssValue("--hw-slider-value", getRangeProgress(value, min, max));

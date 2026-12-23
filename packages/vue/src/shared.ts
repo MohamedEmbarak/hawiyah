@@ -2,8 +2,8 @@ import { Comment, computed, Fragment, getCurrentInstance, h, inject, isVNode, ne
 import type { ComputedRef, InjectionKey, PropType, Ref, VNode } from 'vue';
 import { observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
 import type { FieldValueObserver, HawiyahSettings, HeadingLevel } from '@hawiyah/core';
-import { bindFragmentLink, findText, hasText, needText as needSharedText, normalizeHeadingLevel, observeFailedSubmission, observeFieldFocus, requireText } from '@hawiyah/core/internal';
-import type { FailedSubmissionObserver, FieldFocusHandlers, FieldFocusObserver, FoundText, FragmentLink, FragmentLinkOptions, TextReader } from '@hawiyah/core/internal';
+import { bindFragmentLink, findText, hasText, needText as needSharedText, normalizeHeadingLevel, observeFailedSubmission, observeFieldFocus, observeScriptFocus, requireText } from '@hawiyah/core/internal';
+import type { FailedSubmissionObserver, FieldFocusHandlers, FieldFocusObserver, FoundText, FragmentLink, FragmentLinkOptions, ScriptFocus, TextReader } from '@hawiyah/core/internal';
 
 export interface FieldDecoration { label?: string; hint?: string; error?: string; required?: boolean }
 export const decorationProps = { label: String, hint: String, error: String, required: { type: Boolean, default: undefined } } as const;
@@ -55,6 +55,17 @@ export function followElement(element: Ref<Element | undefined>, attach: (curren
   onUpdated(sync);
   onBeforeUnmount(() => detach?.());
 }
+/** What a component with a control exposes (CONTRACT.md "Refs and focus"): `element`, the native control or the root around
+ * it, and `focus()`, which goes to that element unless `control` finds another one. */
+export function controlHandle<Element extends HTMLElement>(element: Ref<Element | null | undefined>, control: (element: Element) => HTMLElement | null | undefined = element => element) {
+  return { element, focus: (options?: FocusOptions) => { if (element.value) control(element.value)?.focus(options); } };
+}
+/** Tells whether a script moves the focus to the control in `element` at this moment. Such a focus opens no list. */
+export function useScriptFocus(element: Ref<HTMLElement | undefined>): () => boolean {
+  let script: ScriptFocus | undefined;
+  followElement(element, control => { const next = script = observeScriptFocus(control as HTMLElement); return () => next.destroy(); });
+  return () => Boolean(script?.active);
+}
 /** Keeps `failed` true from the `invalid` event of the control or group in `element` until it is valid again or its
  * form resets (CONTRACT.md "Validation state"). The check after each render sees a value the application wrote. The check of
  * a value change waits for the render, which applies the rule of the component or takes a refused value back. */
@@ -79,6 +90,16 @@ export function useValue<T>(read: () => T | undefined, initial: T, emit: (value:
     void nextTick(() => { pending = undefined; });
   };
   return { value, asked, set, sync };
+}
+/** The toggle listener of a details element. The browser opens one by itself, for example when it finds text in it. When the
+ * application keeps its value then, no render follows, so the element is given the value again. */
+export function nativeToggle({ value, set }: Pick<ReturnType<typeof useValue<boolean>>, 'value' | 'set'>) {
+  return (event: Event) => {
+    const details = event.currentTarget as HTMLDetailsElement;
+    if (details.open === value.value) return;
+    set(details.open);
+    void nextTick(() => { if (details.open !== value.value) details.open = value.value; });
+  };
 }
 /** The listeners that write the held text back when the application refuses what the reader typed: the bound value then
  * stays as it was, so no render does it. Text in composition waits for its end, because a write would break it off. */

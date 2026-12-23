@@ -1,6 +1,6 @@
 import { formatNumber, observeFormReset } from '@hawiyah/core';
 import { bindSlider, createCleanup, getRangeOrigin, getRangeProgress, getSliderScale, isDisabled } from '@hawiyah/core/internal';
-import { emit, remember, text } from './dom.js';
+import { emit, focusOn, remember, text } from './dom.js';
 import { bindSettings } from './provider.js';
 import { bindMarks, bindReadOnly, bindValueOutputs, writeValueText } from './slider-parts.js';
 import type { ValueController } from './value-controller.js';
@@ -63,6 +63,7 @@ export function createSlider(input: HTMLInputElement, options: SliderOptions = {
   return {
     get value() { return value; },
     setValue(next) { if (scope.destroyed) return; input.value = String(next); value = read(); render(); },
+    focus: focusOn(scope, () => input),
     destroy: () => scope.destroy(),
   };
 }

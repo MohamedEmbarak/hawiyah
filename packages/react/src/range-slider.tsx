@@ -2,7 +2,7 @@
 import { useId, useRef } from 'react';
 import type { ComponentPropsWithRef, CSSProperties } from 'react';
 import { clampRange, getRangeProgress, getSliderScale, isDisabled, moveRangeThumb, type RangeThumb } from '@hawiyah/core/internal';
-import { cssValue, cx, descriptionIds, ownText, requiredMarker, text, useControllable, useControlRef, useFailedSubmission } from './shared.js';
+import { cssValue, cx, descriptionIds, ownText, requiredMarker, text, useControllable, useFailedSubmission, useRootRef } from './shared.js';
 import type { FieldDecoration } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 import { limitIds, SliderLegend, useSlider, valueText, type SliderScaleProps } from './slider-parts.js';
@@ -28,7 +28,7 @@ export interface RangeSliderProps extends Omit<ComponentPropsWithRef<'fieldset'>
   getRangeLabel?: string | ((lower: number, upper: number) => string);
 }
 export function RangeSlider({ value, defaultValue, onValueChange, onCommit, min, max, step, minDistance, lowerLabel, upperLabel, minLabel, maxLabel, marks, snapToMarks, name, lowerName, upperName, form, readOnly, required, showValue, formatValue, getRangeLabel, label, hint, error, className, disabled, ref, ...props }: RangeSliderProps) {
-  const [group, assign] = useControlRef(ref); const failed = useFailedSubmission(group);
+  const [group, assign] = useRootRef(ref); const failed = useFailedSubmission(group);
   const id = useId(), first = useRef<HTMLInputElement | null>(null), track = useRef<HTMLDivElement | null>(null);
   const scale = getSliderScale({ min, max, step, marks, snapToMarks }), initial = defaultValue ?? [scale.nearest(scale.min), scale.nearest(scale.max)] as const;
   const [stored, setStored] = useControllable<readonly [number, number]>(value, initial, next => onValueChange?.([next[0], next[1]]));

@@ -1,7 +1,7 @@
 import { computed, defineComponent, h, mergeProps, nextTick, ref } from "vue";
 import type { PropType } from "vue";
 import { clampRange, getRangeProgress, getSliderScale, isDisabled, moveRangeThumb } from "@hawiyah/core/internal";
-import { cssValue, needText, ownText, requiredMarker, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { controlHandle, cssValue, needText, ownText, requiredMarker, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
 import { limitIds, scaleProps, sliderLegend, useSlider, valueText } from "./slider-parts.js";
 import { numberProps } from "./value-props.js";
 
@@ -36,12 +36,13 @@ export const RangeSlider = defineComponent({
     /** Once when the reader has finished a change: at the release of the pointer, and after each key. */
     commit: (_value: [number, number]) => true,
   },
-  setup(props, { attrs, emit }) {
+  setup(props, { attrs, emit, expose }) {
     const field = useField(props, attrs);
     const element = ref<HTMLInputElement>();
     const upper = ref<HTMLInputElement>();
     const track = ref<HTMLElement>();
-    const group = ref<HTMLElement>();
+    const group = ref<HTMLFieldSetElement>();
+    expose(controlHandle(group, () => element.value));
     useFailedSubmission(group, field.failed);
     const scale = computed(() => getSliderScale(props));
     const target = (): readonly [number, number] => props.defaultValue ?? [scale.value.nearest(scale.value.min), scale.value.nearest(scale.value.max)];

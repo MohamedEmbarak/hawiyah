@@ -1,7 +1,7 @@
 import { formatNumber, observeFormReset, sameValue } from '@hawiyah/core';
-import { bindSlider, clampRange, createCleanup, getRangeMidpoint, getRangeProgress, getSliderScale, isDisabled, moveRangeThumb, requireText, warnInDevelopment } from '@hawiyah/core/internal';
+import { bindSlider, clampRange, createCleanup, getGroupControl, getRangeMidpoint, getRangeProgress, getSliderScale, isDisabled, moveRangeThumb, requireText, warnInDevelopment } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
-import { emit, readOnly, remember, required, templated, text, writeOptional } from './dom.js';
+import { emit, focusOn, readOnly, remember, required, templated, text, writeOptional } from './dom.js';
 import { bindSettings } from './provider.js';
 import { bindMarks, bindOutput, bindReadOnly, bindValueOutputs, writeValueText } from './slider-parts.js';
 import type { ValueController } from './value-controller.js';
@@ -77,6 +77,7 @@ export function createRangeSlider(root: HTMLElement, options: RangeSliderOptions
   return {
     get value(): [number, number] { return [...value]; },
     setValue(next) { if (scope.destroyed) return; value = clampRange([scale.nearest(next[0]), scale.nearest(next[1])], min, max, 'lower'); render(); mark.refresh(); },
+    focus: focusOn(scope, () => getGroupControl(root)),
     destroy: () => scope.destroy(),
   };
 }

@@ -593,8 +593,9 @@ that the stylesheet selects (`data-hw-mode`, `data-hw-theme`, `data-hw-density`
 and the others of the derived set): a wrapper or an Angular host that pins the
 colour mode is compared, not unwrapped. A compared custom element has the tag
 `div`, except in the Angular result, where an element that an entry of
-`scripts/equivalence/angular-hosts.json` names for the group's component and that
-carries an `hw-` class has the tag of the entry. Text is compared as rendered:
+`scripts/equivalence/angular-hosts.json` names for the group's component, or for
+the component that the element is, and that carries an `hw-` class has the tag of
+the entry. Text is compared as rendered:
 the text of adjacent text nodes, also of those that an unwrapped host or a
 comment between them leaves side by side, is joined as written, and only then is
 its white space collapsed and trimmed, so React's two text nodes `+` and `2` read
@@ -636,8 +637,10 @@ reason, reference, approvedBy }`, gives the normaliser of the Angular frame of t
 component's groups the tag (`span`) with which an element of the listed tag name
 (`hw-avatar`) that carries an `hw-` class is compared in place of `div`: a
 `@hawiyah/angular` host element that is the component, where the other adapters
-render the listed tag. The attributes and children of that element, and every
-other element, are compared as before. The harness records which listed elements
+render the listed tag. An entry about the host of its own component (`hw-icon` of
+`icon`) applies to the groups of every component, because others contain it. The
+attributes and children of that element, and every other element, are compared as
+before. The harness records which listed elements
 the Angular results hold (`hostsIn` in `run.mjs`): an entry whose element is in the
 Angular result of none of the groups of its component fails with `HWE-KD`, judged
 once a run has compared every group of that component. An entry of a component
