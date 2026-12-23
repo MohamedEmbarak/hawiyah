@@ -3,7 +3,6 @@ import { qualityCases } from './quality';
 import { accessibilityTree, clipped, doubleTextSize, findRoles, inChromium } from './request-parts';
 import { ADAPTERS, box, computed, openCase, section, type Adapter } from './support';
 
-// The empty regions of Angular keep the attributes that the application gave them; the stylesheet hides them.
 qualityCases('stat');
 
 const stat = (page: Page, adapter: Adapter, look: string) => section(page, adapter).locator(`[data-look="${look}"] > .hw-stat, #${adapter}-${look}`);
@@ -66,12 +65,12 @@ for (const adapter of ADAPTERS) {
     await expect(part(page, adapter, 'time', 'value')).toHaveText('4 days'); await expect(part(page, adapter, 'time', 'trend')).toHaveText('Down: 1 day'); await expect(part(page, adapter, 'fee', 'value')).toHaveText('SAR 120');
     await expect(stat(page, adapter, 'wide').getByRole('img', { name: 'Requests rose from 200 in January to 1,240 in June', exact: true })).toHaveCount(1); await expect(section(page, adapter).locator('[role="img"]')).toHaveCount(4);
     if (!inChromium(page)) return;
-    expect(findRoles(await accessibilityTree(page), 'StaticText').map(({ name }) => name.trim()).filter(Boolean).slice(0, 7)).toEqual(['Requests that wait for a decision of the municipality', '1,240', 'requests', 'Since the start of January', 'Up:', '12% more than in the same months of last year', 'All requests']);
+    expect(findRoles(await accessibilityTree(page), 'StaticText').map(({ name }) => name.trim()).filter(Boolean).slice(1, 8), 'after the title of the section').toEqual(['Requests that wait for a decision of the municipality', '1,240', 'requests', 'Since the start of January', 'Up:', '12% more than in the same months of last year', 'All requests']);
   });
 
   test(`stat ${adapter} [stt-text] nothing is cut with text twice as large in a narrow window`, async ({ page }) => {
     for (const lang of ['en', 'ar'] as const) {
-      await openCase(page, 'stat', { adapters: [adapter], lang, viewport: { width: 320, height: 900 } }); if (!await doubleTextSize(page)) return;
+      await openCase(page, 'stat', { adapters: [adapter], lang, viewport: { width: 320, height: 900 } }); await doubleTextSize(page);
       expect(await clipped(page, adapter), lang).toEqual([]); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), lang).toBeLessThanOrEqual(0);
     }
   });

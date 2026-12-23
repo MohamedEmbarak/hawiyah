@@ -36,7 +36,7 @@
 .hw-stat-chart { min-inline-size: 0; padding-block: var(--hw-space-1); }
 .hw-stat-chart > :is(svg, canvas, img) { display: block; max-inline-size: 100%; }
 .hw-stat-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); margin-block-start: var(--hw-space-2); }
-.hw-stat-label-end:empty, .hw-stat-chart:empty, .hw-stat-actions:empty, .hw-stat-trend:empty { display: none; }
+.hw-stat-label-end:empty, .hw-stat-unit:empty, .hw-stat-chart:empty, .hw-stat-actions:empty, .hw-stat-trend:empty { display: none; }
 /* Help stands beside the label, and in a browser without :has() below it. */
 .hw-stat:has(> .hw-stat-label-end:not(:empty)) { grid-template-columns: auto 1fr; column-gap: var(--hw-space-2); }
 .hw-stat:has(> .hw-stat-label-end:not(:empty)) > * { grid-column: 1 / -1; }
@@ -48,7 +48,7 @@
    that it spans higher, the only one that may grow, so that the lines stay together. */
 .hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)) {
   grid-auto-flow: row dense;
-  grid-template-columns: repeat(auto-fit, minmax(min-content, clamp(50% - 1.5 * var(--hw-space-4), (18rem - 100%) * 999, 100% - var(--hw-space-4)) - 2rem - .1px) minmax(min-content, 2rem));
+  grid-template-columns: repeat(auto-fit, minmax(min-content, calc(clamp(50% - 1.5 * var(--hw-space-4), (18rem - 100%) * 999, 100% - var(--hw-space-4)) - 2rem - .1px)) minmax(min-content, 2rem));
   grid-template-rows: auto repeat(2, minmax(min-content, 0px)) auto;
   column-gap: var(--hw-space-4);
 }
