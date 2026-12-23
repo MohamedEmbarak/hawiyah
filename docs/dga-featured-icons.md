@@ -47,8 +47,10 @@ enlarging a glyph inside the NIC 48px background.
 Colors follow Hawiyah's semantic roles. This is explicit normalization of a mixed
 source version. The imported Brand Dark fill resolves to #079455, while the
 current approved NIC primary is #1B8354. Gray Light in the imported set resolves
-to #F9FAFB, while the shared muted surface is #F3F4F6. Brand/neutral are for
-general content. Error/warning/success/info examples represent status meanings.
+to #F9FAFB, while the shared grey, `--hw-color-surface-subtle`, is #F3F4F6; in dark
+it is #384250, one step above a card, so that the tile can be seen on it.
+Brand/neutral are for general content. Error/warning/success/info examples
+represent status meanings.
 The cached Dark status fills (#D92D20, #DC6803, #079455 and #1570EF) also differ
 from the package's stronger semantic foreground roles used as filled surfaces.
 These color differences remain intentional and keep the checklist's exact-color
