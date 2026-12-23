@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { afterEach, beforeAll, expect, it } from 'vitest';
 import { HwStepperComponent } from '@hawiyah/angular';
+import { stepperCases, stepTexts } from '../../core/test/fixtures/stepper';
 import { contentOf, page } from './fixtures/page';
 import { missingTextWarnings } from './fixtures/texts';
 
@@ -13,6 +14,13 @@ afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren();
 const texts = 'completeLabel="Complete" upcomingLabel="Not started"';
 const three = [{ value: 'details', label: 'Details', description: 'About you' }, { value: 'review', label: 'Review' }, { value: 'send', label: 'Send' }];
 const states = (root: Element) => [...root.querySelectorAll<HTMLElement>('li')].map(step => step.dataset['state']);
+
+stepperCases(async ({ items = [], listens, ...props }) => {
+  const chosen: string[] = [];
+  const { root, fixture, update } = page(`<hw-stepper label="${stepTexts.label}" completeLabel="${stepTexts.completeLabel}" upcomingLabel="${stepTexts.upcomingLabel}" [items]="items" [current]="current" [activeIndex]="activeIndex" [errorLabel]="errorLabel" [formatValue]="formatValue" [orientation]="orientation" [labelPlacement]="labelPlacement"${listens ? ' (stepSelected)="chosen.push($event)"' : ''} />`,
+    { items, current: undefined as string | undefined, activeIndex: undefined as number | undefined, errorLabel: '', formatValue: undefined, orientation: 'horizontal', labelPlacement: 'end', ...props, chosen });
+  return { root, chosen, act: async run => { run(); fixture.detectChanges(); }, go: async current => update({ current }) };
+});
 
 it('takes the current step by value and updates activeIndex forward, backward, complete and not started', () => {
   const fixture = TestBed.createComponent(HwStepperComponent);
@@ -35,7 +43,7 @@ it('[STEPPER-01][nav-a-14] complete and upcoming steps carry a visually hidden s
   const { root } = page(`<hw-stepper label="Progress" ${texts} [items]="items" current="review" />`, { items: three });
   const [first, second, third] = [...root.querySelectorAll('li.hw-step')];
   expect(states(root)).toEqual(['complete', 'current', 'upcoming']);
-  for (const [step, text] of [[first!, 'Complete'], [third!, 'Not started']] as const) {
+  for (const [step, text] of [[first!, ' Complete'], [third!, ' Not started']] as const) {
     const status = step.querySelector('[data-hw-step-status]')!;
     expect(status.className).toBe('hw-sr-only'); expect(status.textContent).toBe(text); expect(status.previousElementSibling).toBe(step.firstElementChild); expect(step.firstElementChild!.localName).toBe('span');
   }
@@ -46,7 +54,7 @@ it('[STEPPER-02] the state text follows an explicit status of an item', () => {
   const { root } = page(`<hw-stepper label="Progress" ${texts} [items]="items" [activeIndex]="0" />`, { items: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }, { value: 'c', label: 'C', status: 'complete' }] });
   const steps = [...root.querySelectorAll('li.hw-step')];
   expect(states(root)).toEqual(['current', 'upcoming', 'complete']);
-  expect(steps.map(step => step.querySelector('[data-hw-step-status]')?.textContent ?? null)).toEqual([null, 'Not started', 'Complete']);
+  expect(steps.map(step => step.querySelector('[data-hw-step-status]')?.textContent ?? null)).toEqual([null, ' Not started', ' Complete']);
 });
 
 it('[STEPPER-04][nav-a-15] the description is a paragraph beside the label, not text inside it', () => {
@@ -69,7 +77,7 @@ it('[STEPPER-05][nav-a-15] with neither current nor activeIndex every step is up
 
 it('[SHAPE-01] the shared item shape {value, label, description, status} renders label, state and description per step', () => {
   const { root } = page(`<hw-stepper label="Progress" ${texts} [items]="items" current="review" />`, { items: [{ value: 'details', label: 'Details', description: 'About you', status: 'complete' }, { value: 'review', label: 'Review' }, { value: 'send', label: 'Send', description: 'Last step' }] });
-  expect([...root.querySelectorAll('li.hw-step')].map(step => [step.getAttribute('data-state'), ...[...step.children].map(child => child.textContent)])).toEqual([['complete', 'Details', 'Complete', 'About you'], ['current', 'Review'], ['upcoming', 'Send', 'Not started', 'Last step']]);
+  expect([...root.querySelectorAll('li.hw-step')].map(step => [step.getAttribute('data-state'), ...[...step.children].map(child => child.textContent)])).toEqual([['complete', 'Details', ' Complete', 'About you'], ['current', 'Review'], ['upcoming', 'Send', ' Not started', 'Last step']]);
 });
 
 it('[TEXT-01][nav-a-14] a missing completeLabel renders no state element on complete steps and warns once', () => {

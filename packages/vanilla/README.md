@@ -335,6 +335,10 @@ moves focus elsewhere keeps it there. An Escape that a control inside a popover
 or menu panel, or the application, has cancelled (`preventDefault`) leaves the
 panel open.
 
+The controllers of both have `open`, `show()`, `close(restore?)` and `destroy()`.
+`close()` returns focus that is inside the panel to the trigger; `close(true)`
+focuses the trigger in any case and `close(false)` never.
+
 `createPopover` and `createMenu` keep an open panel inside the viewport: it is
 shifted on opening and on resize, in both directions of text. `data-align="end"`
 on the root (or the option `align`) lines the panel up with the end edge of the

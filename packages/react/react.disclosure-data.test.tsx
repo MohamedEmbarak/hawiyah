@@ -90,7 +90,9 @@ describe('Collapsible', () => {
     await click(summary); await key(summary, 'Enter'); await key(summary, ' ');
     expect(container.querySelector('details')!.open).toBe(false); expect(changed).not.toHaveBeenCalled();
     await render(<Collapsible label="More" disabled open onOpenChange={changed}>Body</Collapsible>);
-    await click(summary); expect(container.querySelector('details')!.open).toBe(true); expect(changed).not.toHaveBeenCalled();
+    const details = container.querySelector('details')!; await click(summary); expect(details.open).toBe(true); expect(changed).not.toHaveBeenCalled();
+    // A toggle that reaches the element another way, such as find in page, is put back.
+    await act(async () => { details.open = false; details.dispatchEvent(new Event('toggle')); }); expect(details.open).toBe(true); expect(changed).not.toHaveBeenCalled();
   });
 });
 
@@ -225,14 +227,14 @@ describe('Stepper', () => {
   it('[STEPPER-01][STEPPER-04][nav-a-14][nav-a-15] state text follows the label; the current step has none; the description is a sibling p', async () => {
     await render(<Stepper {...stepTexts} items={items} current="two" />);
     const steps = container.querySelectorAll('li');
-    expect(steps[0].children[1].outerHTML).toBe('<span class="hw-sr-only" data-hw-step-status="">Complete</span>');
-    expect(steps[2].querySelector('[data-hw-step-status]')!.textContent).toBe('Not started');
+    expect(steps[0].children[1].outerHTML).toBe('<span class="hw-sr-only" data-hw-step-status=""> Complete</span>');
+    expect(steps[2].querySelector('[data-hw-step-status]')!.textContent).toBe(' Not started');
     expect(steps[1].querySelector('[data-hw-step-status]')).toBeNull(); expect(steps[1].getAttribute('aria-current')).toBe('step');
     expect(steps[1].querySelector(':scope > span + p.hw-hint')!.textContent).toBe('Check the data'); expect(container.querySelector('small')).toBeNull();
   });
   it('[STEPPER-02] an explicit complete status gives the last step completeLabel', async () => {
     await render(<Stepper {...stepTexts} items={[...items.slice(0, 2), { ...items[2], status: 'complete' }]} current="two" />);
-    expect(container.querySelector('li:last-child [data-hw-step-status]')!.textContent).toBe('Complete');
+    expect(container.querySelector('li:last-child [data-hw-step-status]')!.textContent).toBe(' Complete');
   });
   it('[STEPPER-05][SHAPE-01] neither current nor activeIndex: every step is upcoming', async () => {
     await render(<Stepper {...stepTexts} items={items} />);

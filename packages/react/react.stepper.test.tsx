@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it } from 'vitest';
+import { stepperCases, stepTexts, type StepsProps } from '../core/test/fixtures/stepper.js';
 import { Stepper } from './src/stepper.js';
 import type { StepItem } from './src/stepper.js';
 
@@ -9,6 +10,11 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const roots: ReturnType<typeof createRoot>[] = [];
 afterEach(async () => { for (const root of roots.splice(0)) await act(() => root.unmount()); document.body.replaceChildren(); });
 const items: StepItem[] = [{ value: 'one', label: 'البيانات' }, { value: 'two', label: 'المراجعة', description: 'راجع البيانات' }, { value: 'three', label: 'الإرسال' }];
+stepperCases(async ({ items: steps = [], listens, ...props }) => {
+  const root = document.createElement('div'), app = createRoot(root), chosen: string[] = []; document.body.append(root); roots.push(app);
+  const show = (next: Partial<StepsProps>) => act(async () => app.render(<Stepper {...stepTexts} items={steps} {...props} {...next} onStepSelect={listens ? value => chosen.push(value) : undefined} />));
+  await show({}); return { root, chosen, act: run => act(async () => run()), go: current => show({ current }) };
+});
 it('keeps completed, current and upcoming states synchronized when controlled progress changes', async () => {
   const container = document.createElement('div'); document.body.append(container);
   const root = createRoot(container); roots.push(root);

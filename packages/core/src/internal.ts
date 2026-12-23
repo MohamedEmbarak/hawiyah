@@ -73,6 +73,8 @@ export type { SwipeDismissOptions, SwipeOptions } from './swipe.js';
 export { confirmationIcons } from './confirmation-panel.js';
 export { getStepProgressState } from './step-progress.js';
 export type { StepProgressState } from './step-progress.js';
+export { getStepControl, getStepStates, isStepChosen } from './step-progress.js';
+export type { StepState } from './step-progress.js';
 export { closeFilterPanel, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from './filter-panel.js';
 export { DATE_FIELD_PARTS, normalizeDateFieldText, getDateFieldsState, splitDateMessage, getDateFieldAutocomplete } from './date-fields.js';
 export type { DateFieldsDraft, DateFieldsStateOptions, DateFieldsState } from './date-fields.js';

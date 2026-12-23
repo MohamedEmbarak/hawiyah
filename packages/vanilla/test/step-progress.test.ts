@@ -1,5 +1,6 @@
 import { resetTextWarnings } from '@hawiyah/core';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { placeText, stepProgressCases, stepTexts } from '../../core/test/fixtures/stepper.js';
 import { createStepProgress, enhance } from '../src/index.js';
 
 let warn: ReturnType<typeof vi.spyOn>;
@@ -14,10 +15,35 @@ function setup(source = authored()) { document.body.innerHTML = source; return d
 /** The radial view: ring share, ring text and the lines of the summary. */
 const radial = (root: Element) => { const ring = root.querySelector<HTMLElement>('.hw-stepper-ring')!; return [ring.style.getPropertyValue('--hw-step-progress'), ring.textContent, ...[...root.querySelector('.hw-stepper-summary')!.children].map(line => line.textContent)]; };
 
+stepProgressCases(async ({ items = [], listens, current, activeIndex, describedby, orientation: _orientation, labelPlacement: _placement, ...options }) => {
+  const chosen: string[] = [], about = describedby ? ` aria-describedby="${describedby}"` : '';
+  const root = setup(`<div class="hw-stepper-responsive"><ol class="hw-stepper"${about}>${items.map(({ value, label, description, status, href, selectable }) => `<li class="hw-step" data-hw-value="${value}"${status ? ` data-status="${status}"` : ''}${selectable === undefined ? '' : ` data-hw-selectable="${selectable}"`}>${href ? `<a class="hw-step-trigger" href="${href}">${label}</a>` : `<span>${label}</span>`}${description ? `<p class="hw-hint">${description}</p>` : ''}</li>`).join('')}</ol><div class="hw-stepper-mobile" role="group"${about}><span class="hw-stepper-ring"></span><div class="hw-stepper-summary"></div></div></div>`);
+  const progress = createStepProgress(root, { ...stepTexts, getProgressLabel: placeText, ...options, current, activeIndex, onStepSelect: listens ? value => chosen.push(value) : undefined });
+  return { root, chosen, act: async run => run(), go: async value => progress.setCurrent(value) };
+});
+
+it('[step-progress-complete] in the markup the end has a text of its own, and the previous step a template', () => {
+  const root = setup(authored(`${texts} data-hw-progress-complete-label="All {total} steps are done" data-hw-previous-label="Before: {label}"`)); const progress = createStepProgress(root, { current: 'send' });
+  expect(radial(root).slice(2)).toEqual(['Step 4 of 4', 'Send', 'Before: Review']); progress.setActiveIndex(4); expect(radial(root).slice(2)).toEqual(['All 4 steps are done']); progress.destroy();
+  const own = createStepProgress(root, { activeIndex: 4, getProgressLabel: (position, total, complete) => `${position} ${total} ${complete}` }); expect(radial(root)[2]).toBe('4 4 true'); own.destroy();
+});
+
+it('[step-progress-context] the parts of the summary that the author wrote are filled and given back', () => {
+  const root = setup(authored(`${texts} data-hw-previous-label="Before: {label}"`)); root.querySelector('[data-hw-value=documents]')!.insertAdjacentHTML('beforeend', '<p class="hw-hint">One PDF each</p>');
+  root.querySelector('.hw-stepper-summary')!.innerHTML = '<p class="hw-stepper-position">…</p><strong>…</strong><p class="hw-stepper-description">…</p><p class="hw-stepper-previous">…</p><p class="hw-stepper-next">…</p>'; const before = root.cloneNode(true), lines = [...root.querySelector('.hw-stepper-summary')!.children];
+  const progress = createStepProgress(root, { current: 'documents' }); expect([...root.querySelector('.hw-stepper-summary')!.children]).toEqual(lines); expect(lines.map(line => line.textContent)).toEqual(['Step 2 of 4', 'Documents', 'One PDF each', 'Before: Details', 'Next: Review']);
+  progress.setCurrent('details'); expect(radial(root).slice(2)).toEqual(['Step 1 of 4', 'Details', 'Next: Documents']); progress.destroy(); expect(root.isEqualNode(before)).toBe(true);
+});
+
+it('[step-progress-controls] hw:change comes from the root of the component and once', () => {
+  const root = setup(), heard: unknown[] = [], progress = createStepProgress(root, { current: 'review', onStepSelect: value => heard.push(value) }); document.body.addEventListener('hw:change', event => heard.push([(event.target as Element).className, (event as CustomEvent).detail]), { once: true });
+  root.querySelector('button')!.click(); expect(heard).toEqual([['hw-stepper-responsive', { stepSelect: 'details' }], 'details']); expect(radial(root)[3]).toBe('Review'); progress.destroy(); expect(root.querySelector('button')).toBeNull();
+});
+
 it('[sp-markup] completes the authored markup to the documented one, both views with the same name', () => {
   const root = setup(); const progress = createStepProgress(root, { current: 'documents' });
   expect(root.querySelector('ol')!.getAttribute('aria-label')).toBe('Application progress');
-  expect([...root.querySelectorAll('li')].map(step => [step.dataset.state, step.getAttribute('aria-current'), step.textContent])).toEqual([['complete', null, 'DetailsComplete'], ['current', 'step', 'Documents'], ['upcoming', null, 'ReviewNot started'], ['upcoming', null, 'SendNot started']]);
+  expect([...root.querySelectorAll('li')].map(step => [step.dataset.state, step.getAttribute('aria-current'), step.textContent])).toEqual([['complete', null, 'Details Complete'], ['current', 'step', 'Documents'], ['upcoming', null, 'Review Not started'], ['upcoming', null, 'Send Not started']]);
   expect(root.lastElementChild!.outerHTML).toBe('<div class="hw-stepper-mobile" role="group" aria-label="Application progress"><span class="hw-stepper-ring" aria-hidden="true" style="--hw-step-progress: 50%;">2/4</span><div class="hw-stepper-summary"><p class="hw-stepper-position">Step 2 of 4</p><strong>Documents</strong><p class="hw-stepper-next">Next: Review</p></div></div>');
   expect(root.querySelector('[id], a, button, [tabindex]')).toBeNull(); expect(warn).not.toHaveBeenCalled(); progress.destroy();
 });

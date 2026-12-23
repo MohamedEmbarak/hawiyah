@@ -31,7 +31,7 @@ export interface HawiyahCommonTexts {
   dayLabel?: string;
   /** Instruction inside the area that accepts dropped files. */
   dropLabel?: string;
-  /** State of an upload that failed. */
+  /** State of an upload that failed or of a step that needs attention. Where one word does not fit both, `components` holds the other. */
   errorLabel?: string;
   /** Text for screen readers after a link that opens in a new window. */
   externalLabel?: string;
@@ -237,6 +237,7 @@ const textValues: Readonly<Record<string, (...args: never[]) => TextValues>> = {
   getNextLabel: (step: { label: unknown; value: string }) => ({ label: step.label, value: step.value }),
   getOverflowLabel: (count: number) => ({ count }),
   getPageLabel: (page: number) => ({ page }),
+  getPreviousLabel: (step: { label: unknown; value: string }) => ({ label: step.label, value: step.value }),
   // StepProgress hands over the place and the number of steps, FileUploadList the name of the file.
   getProgressLabel: (position: number | string, total?: number) => typeof position === 'string' ? { label: position } : { position, total },
   getRangeLabel: (lower: number | string, upper: number | string) => ({ lower, upper }),

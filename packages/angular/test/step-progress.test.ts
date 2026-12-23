@@ -3,6 +3,7 @@ import './fixtures/texts';
 import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { placeText, stepProgressCases, stepTexts } from '../../core/test/fixtures/stepper';
 import { attributesOf, markup, page } from './fixtures/page';
 import { missingTextWarnings } from './fixtures/texts';
 
@@ -15,12 +16,19 @@ const following = (item: { label: string }) => `Next: ${item.label}`;
 const state = { items, place, following };
 const unnamed = 'completeLabel="Complete" upcomingLabel="Not started" [getProgressLabel]="place" [getNextLabel]="following" [items]="items"';
 const texts = `label="Application progress" ${unnamed}`;
-const list = '<ol class="hw-stepper" aria-label="Application progress"><li class="hw-step" data-state="complete"><span>Details</span><span class="hw-sr-only" data-hw-step-status="">Complete</span></li><li class="hw-step" data-state="current" aria-current="step"><span>Documents</span></li>'
-  + '<li class="hw-step" data-state="upcoming"><span>Review</span><span class="hw-sr-only" data-hw-step-status="">Not started</span></li><li class="hw-step" data-state="upcoming"><span>Send</span><span class="hw-sr-only" data-hw-step-status="">Not started</span></li></ol>';
+const list = '<ol class="hw-stepper" aria-label="Application progress"><li class="hw-step" data-state="complete"><span>Details</span><span class="hw-sr-only" data-hw-step-status=""> Complete</span></li><li class="hw-step" data-state="current" aria-current="step"><span>Documents</span></li>'
+  + '<li class="hw-step" data-state="upcoming"><span>Review</span><span class="hw-sr-only" data-hw-step-status=""> Not started</span></li><li class="hw-step" data-state="upcoming"><span>Send</span><span class="hw-sr-only" data-hw-step-status=""> Not started</span></li></ol>';
 const group = '<div class="hw-stepper-mobile" role="group" aria-label="Application progress"><span class="hw-stepper-ring" aria-hidden="true" style="--hw-step-progress: 50%;">2/4</span>'
   + '<div class="hw-stepper-summary"><p class="hw-stepper-position">Step 2 of 4</p><strong>Documents</strong><p class="hw-stepper-next">Next: Review</p></div></div>';
 /** The radial view: ring share, ring text and the lines of the summary. */
 const radial = (root: Element) => { const ring = root.querySelector<HTMLElement>('.hw-stepper-ring')!; return [ring.style.getPropertyValue('--hw-step-progress'), ring.textContent, ...[...root.querySelector('.hw-stepper-summary')!.children].map(line => line.textContent)]; };
+
+stepProgressCases(async ({ items: steps = [], listens, describedby, ...props }) => {
+  const chosen: string[] = [];
+  const { root, fixture, update } = page(`<hw-step-progress label="${stepTexts.label}" completeLabel="${stepTexts.completeLabel}" upcomingLabel="${stepTexts.upcomingLabel}" [items]="items" [current]="current" [activeIndex]="activeIndex" [errorLabel]="errorLabel" [formatValue]="formatValue" [getProgressLabel]="getProgressLabel" [getPreviousLabel]="getPreviousLabel" [getNextLabel]="getNextLabel"${describedby ? ` aria-describedby="${describedby}"` : ''}${listens ? ' (stepSelected)="chosen.push($event)"' : ''} />`,
+    { items: steps, current: undefined as string | undefined, activeIndex: undefined as number | undefined, errorLabel: '', formatValue: undefined, getProgressLabel: placeText, getPreviousLabel: undefined, getNextLabel: undefined, ...props, chosen });
+  return { root: root.querySelector('hw-step-progress')!, chosen, act: async run => { run(); fixture.detectChanges(); }, go: async current => update({ current }) };
+});
 
 it('[sp-markup] the host is the root: it holds the Stepper list and the radial view of the same steps, both with the same name', () => {
   const { root } = page(`<hw-step-progress ${texts} current="documents" />`, state); const host = root.querySelector('hw-step-progress')!;

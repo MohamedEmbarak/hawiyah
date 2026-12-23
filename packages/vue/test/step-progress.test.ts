@@ -3,6 +3,7 @@ import { createApp, createSSRApp, h, nextTick, ref } from 'vue';
 import type { App, VNodeChild } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
+import { placeText, stepProgressCases, stepTexts } from '../../core/test/fixtures/stepper.js';
 import { StepProgress } from '../src/index.js';
 
 const apps: App[] = [];
@@ -17,14 +18,20 @@ const items = [{ value: 'details', label: 'Details' }, { value: 'documents', lab
 const texts = { label: 'Application progress', completeLabel: 'Complete', upcomingLabel: 'Not started', getProgressLabel: (position: number, total: number) => `Step ${position} of ${total}`, getNextLabel: (item: { label: string }) => `Next: ${item.label}` };
 const { label: _label, ...unnamed } = texts;
 const markup = '<div class="hw-stepper-responsive" data-display="responsive" data-tone="primary"><ol class="hw-stepper" aria-label="Application progress">'
-  + '<li class="hw-step" data-state="complete"><span>Details</span><span class="hw-sr-only" data-hw-step-status="">Complete</span></li><li class="hw-step" data-state="current" aria-current="step"><span>Documents</span></li>'
-  + '<li class="hw-step" data-state="upcoming"><span>Review</span><span class="hw-sr-only" data-hw-step-status="">Not started</span></li><li class="hw-step" data-state="upcoming"><span>Send</span><span class="hw-sr-only" data-hw-step-status="">Not started</span></li></ol>'
+  + '<li class="hw-step" data-state="complete"><span>Details</span><span class="hw-sr-only" data-hw-step-status=""> Complete</span></li><li class="hw-step" data-state="current" aria-current="step"><span>Documents</span></li>'
+  + '<li class="hw-step" data-state="upcoming"><span>Review</span><span class="hw-sr-only" data-hw-step-status=""> Not started</span></li><li class="hw-step" data-state="upcoming"><span>Send</span><span class="hw-sr-only" data-hw-step-status=""> Not started</span></li></ol>'
   + '<div class="hw-stepper-mobile" role="group" aria-label="Application progress"><span class="hw-stepper-ring" aria-hidden="true" style="--hw-step-progress: 50%;">2/4</span>'
   + '<div class="hw-stepper-summary"><p class="hw-stepper-position">Step 2 of 4</p><strong>Documents</strong><p class="hw-stepper-next">Next: Review</p></div></div></div>';
 /** Attributes in name order: their order is not part of the contract, nor are the comments Vue leaves for absent children. */
 const normal = (source: string) => { const holder = document.createElement('template'); holder.innerHTML = source.replace(/<!--.*?-->/g, ''); for (const element of holder.content.querySelectorAll('*')) { const attributes = [...element.attributes].map(({ name, value }) => [name, value] as const).sort(([a], [b]) => a < b ? -1 : 1); for (const [name] of attributes) element.removeAttribute(name); for (const [name, value] of attributes) element.setAttribute(name, value); } return holder.innerHTML; };
 /** The radial view: ring share, ring text and the lines of the summary. */
 const radial = (container: Element) => { const ring = container.querySelector<HTMLElement>('.hw-stepper-ring')!; return [ring.style.getPropertyValue('--hw-step-progress'), ring.textContent, ...[...container.querySelector('.hw-stepper-summary')!.children].map(line => line.textContent)]; };
+
+stepProgressCases(async ({ items: steps = [], listens, describedby, current: first, ...props }) => {
+  const chosen: string[] = [], current = ref(first);
+  const container = mount(() => h(StepProgress, { ...stepTexts, getProgressLabel: placeText, items: steps, ...props, current: current.value, 'aria-describedby': describedby, ...listens && { onStepSelect: (value: string) => { chosen.push(value); } } }));
+  return { root: container.firstElementChild!, chosen, act: async run => { run(); await nextTick(); }, go: async value => { current.value = value; await nextTick(); } };
+});
 
 it('[sp-markup] renders the Stepper list and the radial view of the same steps, both with the same name', () => {
   const container = mount(() => h(StepProgress, { ...texts, items, current: 'documents' }));

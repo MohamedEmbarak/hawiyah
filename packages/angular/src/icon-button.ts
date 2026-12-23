@@ -7,7 +7,7 @@ import { HwTexts } from './text';
 export class HwIconButtonComponent extends HwNamedRoot {
   protected readonly texts = new HwTexts('hw-icon-button'); @Input() type: 'button' | 'submit' | 'reset' = 'button';
   @Input({transform: booleanAttribute}) disabled = false; @Input({transform: booleanAttribute}) loading = false;
-  @Input() pressed: boolean | null = null; @Input() variant = 'ghost'; @Input() size = 'md'; @Input() shape: 'square' | 'circle' = 'square';
+  @Input() pressed: boolean | null = null; @Input() variant: 'primary' | 'default' | 'secondary' | 'outline' | 'outline-white' | 'light' | 'danger' | 'ghost' | 'soft' | 'link' = 'ghost'; @Input() size: 'sm' | 'md' | 'lg' = 'md'; @Input() shape: 'square' | 'circle' = 'square';
   @Input() form?: string | null; @Input() name = ''; @Input() value = ''; @Input() controls = '';
   @Input({transform: (value: unknown) => value == null ? null : booleanAttribute(value)}) expanded: boolean | null = null; @Input() hasPopup: 'true' | 'false' | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog' | null = null;
   @Output() readonly activated = new EventEmitter<MouseEvent>(); @ViewChild('button') private button?: ElementRef<HTMLButtonElement>;

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { qualityCases } from './quality';
-import { ADAPTERS, box, computed, knownGap, middleRow, openCase, paintedColour, section, type Adapter } from './support';
+import { ADAPTERS, box, computed, middleRow, openCase, paintedColour, section, type Adapter } from './support';
 
 // The vanilla Stepper reads and writes data-active-index on its list: with it an HTML author states the current step
 // (docs/components/stepper.md). React, Vue and Angular take the same number as activeIndex and write no attribute.
@@ -56,10 +56,10 @@ for (const adapter of ADAPTERS) {
     await expect(next).toBeFocused();
     await page.setViewportSize({ width: 320, height: 900 });
     const group = root.getByRole('group', { name: 'Progress of the licence request' });
-    await expect(group).toHaveText(/^\s*4\/5\s*Step 4 of 5\s*Review of the answers\s*Next: Send\s*$/);
+    await expect(group).toHaveText(/^\s*4\/5\s*Step 4 of 5\s*Review of the answers\s*Check the answers before you send them\s*Previous: Documents\s*Next: Send\s*$/);
     await page.keyboard.press('Enter');
-    // The last step has no next one.
-    await expect(group).toHaveText(/^\s*5\/5\s*Step 5 of 5\s*Send\s*$/);
+    // The last step has no next one, and this one no description.
+    await expect(group).toHaveText(/^\s*5\/5\s*Step 5 of 5\s*Send\s*Previous: Review of the answers\s*$/);
     await expect(next).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Enter');
@@ -164,8 +164,6 @@ for (const adapter of ADAPTERS) {
 }
 
 test('step-progress [sph-text-size-list] with text of twice the size the list stays inside the page in every adapter, at 1280 px and alone at 320 px', async ({ page }) => {
-  // Stepper lays the description of a step beside its label, so the two need the width of both.
-  test.fail(true, knownGap('GAP-step-progress-all').observed);
   for (const [id, width] of [['step-progress', 1280], ['step-progress-views', 320]] as const) {
     await openCase(page, id, { viewport: { width, height: 900 } });
     await page.addStyleTag({ content: ':root { font-size: 200%; }' });

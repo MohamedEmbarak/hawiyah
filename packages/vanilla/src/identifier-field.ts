@@ -85,7 +85,7 @@ export function createIdentifierField(root: HTMLElement, options: IdentifierFiel
   scope.add(() => focus.destroy());
   const submission = observeFailedSubmission(input, next => { if (next !== failed) { failed = next; render(); } });
   scope.add(() => submission.destroy());
-  const resets = observeFormReset(input, () => { if (scope.destroyed) return; current = initial; committed = false; failed = false; render(); notify(); });
+  const resets = observeFormReset(input, () => { if (scope.destroyed) return; current = initial; committed = false; render(); notify(); });
   scope.add(() => resets.destroy());
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) {

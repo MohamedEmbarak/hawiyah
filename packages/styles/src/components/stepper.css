@@ -1,17 +1,72 @@
-.hw-stepper { display: flex; gap: var(--hw-space-4); margin: 0; padding: 0; color: var(--hw-color-text-muted); list-style: none; counter-reset: hw-step; }
-.hw-step { position: relative; display: flex; align-items: center; flex: 1; gap: var(--hw-space-3); min-inline-size: 0; font-size: var(--hw-text-sm); counter-increment: hw-step; }
-.hw-step::before { content: counter(hw-step); display: inline-grid; flex: none; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border: 1px solid var(--hw-color-border-strong); border-radius: var(--hw-radius-full); background: var(--hw-color-surface); color: var(--hw-color-text-muted); font-variant-numeric: tabular-nums; font-weight: var(--hw-weight-semibold); }
-.hw-step:not(:last-child)::after { content: ''; flex: 1; min-inline-size: var(--hw-space-4); block-size: 1px; background: var(--hw-color-border); }
-.hw-step[aria-current='step'], .hw-step[data-state='current'] { color: var(--hw-color-primary-text); font-weight: var(--hw-weight-semibold); }
-.hw-step[aria-current='step']::before, .hw-step[data-state='current']::before { border-color: var(--hw-color-primary); background: var(--hw-color-primary); color: var(--hw-color-on-primary); box-shadow: 0 0 0 4px var(--hw-color-primary-subtle); }
-.hw-step[data-state='complete']::before { content: ''; mask: url('../assets/icons/tick-02.svg') center / 1.25rem no-repeat exclude, linear-gradient(#000 0 0); border-color: var(--hw-color-primary); background: var(--hw-color-primary); color: var(--hw-color-on-primary); }
-.hw-step[data-state='error']::before { content: ''; mask: url('../assets/icons/exclamation-mark.svg') center / 1.25rem no-repeat exclude, linear-gradient(#000 0 0); border-color: var(--hw-color-danger); background: var(--hw-color-danger); color: var(--hw-color-on-primary); }
-@media (max-width: 40rem) {
-  .hw-stepper { flex-direction: column; gap: var(--hw-space-3); }
-  .hw-step:not(:last-child)::after { display: none; }
+/* Stepper: the steps of a task as an ordered list. One markup in the four adapters:
+   <ol class="hw-stepper" aria-label="Application progress">
+     <li class="hw-step" data-state="complete"><span>Details</span><span class="hw-sr-only" data-hw-step-status> Completed</span><p class="hw-hint">Name and address</p></li>
+     <li class="hw-step" data-state="current" aria-current="step"><span>Documents</span></li>
+     <li class="hw-step" data-state="upcoming"><span>Review</span><span class="hw-sr-only" data-hw-step-status> Not started</span></li>
+   </ol>
+   A step the reader can go to has a link or a button for its name, which holds the state text and the aria-current:
+     <li class="hw-step" data-state="complete"><button type="button" class="hw-step-trigger">Details<span class="hw-sr-only" data-hw-step-status> Completed</span></button></li>
+   data-state="error" marks a step that needs attention, data-hw-step-number on a step is the number its marker prints.
+   On the list, data-orientation="vertical" keeps the steps below each other at every width and data-label-placement="bottom"
+   puts the names under the markers of a horizontal list. StepProgress and every list below 40rem are vertical. */
+.hw-stepper { --hw-step-size: 2rem; display: flex; flex-direction: column; margin: 0; padding: 0; color: var(--hw-color-text-muted); list-style: none; counter-reset: hw-step; }
+/* The marker stands in the first column, the name and the description in the second. The marker is higher than the first line
+   of the name and has the same middle, so it reaches out of its row on both sides. */
+.hw-step { position: relative; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: start; column-gap: var(--hw-space-4); min-inline-size: 0; min-block-size: 5rem; padding-block: calc((var(--hw-step-size) - 1.5em) / 2) var(--hw-space-6); color: var(--hw-step-upcoming-color, var(--hw-color-text-muted)); font-size: var(--hw-text-sm); font-weight: var(--hw-step-upcoming-weight, inherit); line-height: 1.5; overflow-wrap: anywhere; counter-increment: hw-step; }
+.hw-step:last-child { min-block-size: var(--hw-step-size); padding-block-end: 0; }
+.hw-step > * { grid-column-start: 2; min-inline-size: 0; }
+.hw-step > .hw-hint { grid-column-end: -1; margin: 0; color: var(--hw-color-text-muted); font-weight: var(--hw-weight-regular); }
+.hw-step::before { content: counter(hw-step); grid-area: 1 / 1; box-sizing: border-box; display: grid; place-items: center; inline-size: var(--hw-step-size); block-size: var(--hw-step-size); margin-block: calc((1.5em - var(--hw-step-size)) / 2); border: 1px solid var(--hw-step-upcoming-border, var(--hw-color-border-strong)); border-radius: var(--hw-radius-full); background: var(--hw-step-upcoming-background, var(--hw-color-surface)); color: var(--hw-step-upcoming-marker-color, var(--hw-color-text-muted)); font-variant-numeric: tabular-nums; font-weight: var(--hw-weight-semibold); }
+.hw-step[data-hw-step-number]::before { content: attr(data-hw-step-number); }
+/* The line from marker to marker. */
+.hw-step:not(:last-child)::after { content: ''; position: absolute; inset-block: var(--hw-step-size) 0; inset-inline-start: calc(var(--hw-step-size) / 2 - 1px); inline-size: 2px; background: var(--hw-step-upcoming-connector, var(--hw-color-border)); }
+/* An application sets the --hw-step-* properties on a list or above it. The signs of a complete and of a wrong step are cut out of the marker. */
+.hw-step[data-state='complete'] { color: var(--hw-step-complete-color, var(--hw-color-text-muted)); font-weight: var(--hw-step-complete-weight, inherit); }
+.hw-step[data-state='complete']::before { content: ''; mask: url('../assets/icons/tick-02.svg') center / 1.25rem no-repeat exclude, linear-gradient(#000 0 0); border-color: var(--hw-step-complete-border, var(--hw-color-primary-text)); background: var(--hw-step-complete-background, var(--hw-color-primary-text)); }
+.hw-step[data-state='complete']:not(:last-child)::after { background: var(--hw-step-complete-connector, var(--hw-color-primary-text)); }
+.hw-step:is([aria-current='step'], [data-state='current']), .hw-step-trigger[aria-current='step'] { color: var(--hw-step-current-color, var(--hw-color-primary-text)); font-weight: var(--hw-step-current-weight, var(--hw-weight-semibold)); }
+.hw-step:is([aria-current='step'], [data-state='current'])::before { border-color: var(--hw-step-current-border, var(--hw-color-primary)); background: var(--hw-step-current-background, var(--hw-color-primary)); color: var(--hw-step-current-marker-color, var(--hw-color-on-primary)); box-shadow: var(--hw-step-current-ring, none); }
+.hw-step:is([aria-current='step'], [data-state='current']):not(:last-child)::after { background: var(--hw-step-current-connector, var(--hw-color-border)); }
+.hw-step[data-state='error']::before { content: ''; mask: url('../assets/icons/exclamation-mark.svg') center / 1.25rem no-repeat exclude, linear-gradient(#000 0 0); border-color: var(--hw-color-danger); background: var(--hw-color-danger); }
+/* The whole step is the target, marker and description included, and at least 44px high. */
+.hw-step-trigger { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; text-decoration: none; cursor: pointer; }
+.hw-step-trigger::after { content: ''; position: absolute; inset-block: -0.375rem 0.375rem; inset-inline: 0; border-radius: var(--hw-radius-sm); }
+.hw-step:last-child > .hw-step-trigger::after { inset-block-end: -0.375rem; }
+.hw-step-trigger:focus-visible { outline: none; }
+.hw-step-trigger:focus-visible::after { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
+/* A press on the current step does nothing, unless it is a link. */
+button.hw-step-trigger[aria-current='step'] { cursor: default; }
+@media (hover: hover) {
+  .hw-step-trigger:is(a, :not([aria-current='step'])):hover { color: var(--hw-step-current-color, var(--hw-color-primary-text)); text-decoration: underline; }
 }
-@media (forced-colors: active) and (prefers-reduced-motion: reduce) {
-  .hw-step[aria-current='step']::before { border: 3px solid Highlight; }
+@media (min-width: 40rem) {
+  /* Side by side: marker, name and line stand in the first row, the description under the name. */
+  .hw-stepper:not([data-orientation='vertical'], .hw-stepper-responsive *) { flex-direction: row; gap: var(--hw-space-4); }
+  .hw-stepper:not([data-orientation='vertical'], .hw-stepper-responsive *) > .hw-step { flex: 1; grid-template-columns: auto minmax(0, max-content) minmax(var(--hw-space-4), 1fr); column-gap: var(--hw-space-3); min-block-size: var(--hw-step-size); padding-block-end: 0; }
+  .hw-stepper:not([data-orientation='vertical'], .hw-stepper-responsive *) > .hw-step::after { grid-area: 1 / 3; position: static; inline-size: auto; block-size: 2px; margin-block-start: calc(0.75em - 1px); }
+  /* The last step has no line and takes no more than its text needs, so no empty column stands behind it. */
+  .hw-stepper:not([data-orientation='vertical'], .hw-stepper-responsive *) > .hw-step:last-child { grid-template-columns: auto minmax(0, max-content); max-inline-size: max-content; }
+  .hw-stepper:not([data-orientation='vertical'], .hw-stepper-responsive *) > .hw-step > .hw-step-trigger::after { inset-block-end: -0.375rem; }
+  /* The names under their markers: every step has the same width, and the line runs from its marker to the next one. */
+  .hw-stepper[data-label-placement='bottom']:not([data-orientation='vertical'], .hw-stepper-responsive *) > .hw-step { grid-template-columns: minmax(0, 1fr); justify-items: center; max-inline-size: none; padding-block-start: 0; text-align: center; }
+  .hw-stepper[data-label-placement='bottom']:not([data-orientation='vertical'], .hw-stepper-responsive *) > .hw-step::before { margin-block: 0 var(--hw-space-2); }
+  .hw-stepper[data-label-placement='bottom']:not([data-orientation='vertical'], .hw-stepper-responsive *) > .hw-step > * { grid-column: 1 / -1; }
+  .hw-stepper[data-label-placement='bottom']:not([data-orientation='vertical'], .hw-stepper-responsive *) > .hw-step::after { grid-area: auto; position: absolute; inset-block: calc(var(--hw-step-size) / 2 - 1px) auto; inset-inline-start: calc(50% + var(--hw-step-size) / 2 + var(--hw-space-2)); inline-size: calc(100% + var(--hw-space-4) - var(--hw-step-size) - 2 * var(--hw-space-2)); margin: 0; }
+}
+@media print {
+  /* The markers and the lines are backgrounds, which a browser leaves out on paper unless it is told not to. */
+  .hw-step::before, .hw-step::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Chromium prints no mask that excludes a shape, so a sign stands in a ring instead of being cut out of the disc. */
+  .hw-step[data-state='complete']::before { mask: url('../assets/icons/tick-02.svg') center / 1.25rem no-repeat, radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)) border-box; }
+  .hw-step[data-state='error']::before { mask: url('../assets/icons/exclamation-mark.svg') center / 1.25rem no-repeat, radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)) border-box; }
+  .hw-step { break-inside: avoid; }
+}
+@media (forced-colors: active) {
+  .hw-step::before { border-color: CanvasText; }
+  /* Forced colours paint every background in the colour of the page, so the disc around a sign and the lines would be gone. */
+  .hw-stepper .hw-step:is([data-state='complete'], [data-state='error'])::before, .hw-stepper .hw-step:not(:last-child)::after { border-color: CanvasText; background: CanvasText; forced-color-adjust: none; }
+  .hw-stepper .hw-step:is([aria-current='step'], [data-state='current'])::before { border: 3px solid Highlight; box-shadow: none; }
+  .hw-step-trigger:focus-visible::after { outline-color: Highlight; }
 }
 :where(.hw-stepper-responsive, .hw-stepper-mobile) { box-sizing: border-box; min-inline-size: 0; font-family: var(--hw-font-sans); }
 /* Form progress card desktop2:17331 (40px padding, radius16), mobile
@@ -19,14 +74,7 @@
    88% inner radius (~4px ring), text14/20; summary gap4 and text12/18.
    A visible count/current label is required; the ring itself is decorative. */
 .hw-stepper-responsive { padding: 2.5rem; border-radius: 1rem; background: var(--hw-color-canvas); color: var(--hw-color-heading); }
-.hw-stepper-responsive .hw-stepper { flex-direction: column; gap: 0; }
-.hw-stepper-responsive .hw-step { position: relative; align-items: start; flex: none; min-block-size: 5rem; gap: 1rem; padding-block-end: 1.5rem; line-height: 1.5; }
-.hw-stepper-responsive .hw-step:last-child { min-block-size: 2rem; padding-block-end: 0; }
-.hw-stepper-responsive .hw-step::before { position: relative; z-index: 1; inline-size: 2rem; block-size: 2rem; box-shadow: none; }
-.hw-stepper-responsive .hw-step:not(:last-child)::after { position: absolute; inset-inline-start: calc(1rem - 1px); inset-block: 2rem 0; inline-size: 2px; min-inline-size: 0; block-size: auto; }
-.hw-stepper-responsive .hw-step[data-state='complete']::after { background: var(--hw-color-primary); }
-.hw-stepper-responsive .hw-step[data-state='complete']::before { border-color: var(--hw-color-primary); background: var(--hw-color-primary); color: var(--hw-color-on-primary); }
-.hw-stepper-mobile { display: none; align-items: center; gap: 0.5rem; }
+.hw-stepper-mobile { display: none; align-items: start; gap: 0.5rem; }
 .hw-stepper-ring { position: relative; isolation: isolate; display: grid; flex: 0 0 4rem; place-items: center; inline-size: 4rem; block-size: 4rem; border-radius: 50%; color: var(--hw-color-text-muted); font-size: 0.875rem; line-height: 1.42857143; font-variant-numeric: tabular-nums; }
 .hw-stepper-ring::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: conic-gradient(var(--hw-color-primary) var(--hw-step-progress, 25%), var(--hw-color-border) 0); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); }
 .hw-stepper-summary, .hw-stepper-mobile-content { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: 0; padding-inline-end: 1rem; }
@@ -40,52 +88,4 @@
 @media (forced-colors: active) {
   /* Forced colours leave out a gradient, so the ring brings its own: a thin circle, thick up to the current step. */
   .hw-stepper-ring::before { border: 1px solid CanvasText; background: conic-gradient(Highlight var(--hw-step-progress, 25%), Canvas 0) border-box; forced-color-adjust: none; }
-  .hw-stepper-responsive .hw-step::before { border-color: CanvasText; }
-  .hw-stepper-responsive .hw-step[aria-current='step']::before { outline: 2px solid Highlight; outline-offset: 2px; }
-}
-/* State hooks are shared by static HTML and all native adapters. Defaults preserve
-   the original marker treatments; consumers can scope these variables per list. */
-.hw-step {
-  color: var(--hw-step-upcoming-color, var(--hw-color-text-muted));
-  font-weight: var(--hw-step-upcoming-weight, inherit);
-}
-.hw-step::before {
-  border-color: var(--hw-step-upcoming-border, var(--hw-color-border-strong));
-  background: var(--hw-step-upcoming-background, var(--hw-color-surface));
-  color: var(--hw-step-upcoming-marker-color, var(--hw-color-text-muted));
-}
-.hw-step:not(:last-child)::after { background: var(--hw-step-upcoming-connector, var(--hw-color-border)); }
-.hw-step[data-state='complete'] {
-  color: var(--hw-step-complete-color, var(--hw-color-text-muted));
-  font-weight: var(--hw-step-complete-weight, inherit);
-}
-.hw-step[data-state='complete']::before {
-  border-color: var(--hw-step-complete-border, var(--hw-color-primary));
-  background: var(--hw-step-complete-background, var(--hw-color-primary));
-  color: var(--hw-step-complete-marker-color, var(--hw-color-primary-text));
-}
-.hw-step[data-state='complete']:not(:last-child)::after { background: var(--hw-step-complete-connector, var(--hw-color-border)); }
-.hw-step:is([aria-current='step'], [data-state='current']) {
-  color: var(--hw-step-current-color, var(--hw-color-primary-text));
-  font-weight: var(--hw-step-current-weight, var(--hw-weight-semibold));
-}
-.hw-step:is([aria-current='step'], [data-state='current'])::before {
-  border-color: var(--hw-step-current-border, var(--hw-color-primary));
-  background: var(--hw-step-current-background, var(--hw-color-primary));
-  color: var(--hw-step-current-marker-color, var(--hw-color-on-primary));
-  box-shadow: var(--hw-step-current-ring, 0 0 0 4px var(--hw-color-primary-subtle));
-}
-.hw-step:is([aria-current='step'], [data-state='current']):not(:last-child)::after { background: var(--hw-step-current-connector, var(--hw-color-border)); }
-/* The form sidebar retains its filled complete marker and vertical connector. */
-.hw-stepper-responsive .hw-step[data-state='complete']::before {
-  border-color: var(--hw-step-complete-border, var(--hw-color-primary));
-  background: var(--hw-step-complete-background, var(--hw-color-primary));
-  color: var(--hw-step-complete-marker-color, var(--hw-color-on-primary));
-}
-.hw-stepper-responsive .hw-step[data-state='complete']:not(:last-child)::after { background: var(--hw-step-complete-connector, var(--hw-color-primary)); }
-.hw-stepper-responsive .hw-step:is([aria-current='step'], [data-state='current'])::before { box-shadow: var(--hw-step-current-ring, none); }
-@media (forced-colors: active) {
-  .hw-stepper .hw-step::before, .hw-stepper-responsive .hw-stepper .hw-step::before { border-color: CanvasText; }
-  .hw-stepper .hw-step:is([aria-current='step'], [data-state='current'])::before { border: 3px solid Highlight; box-shadow: none; }
-  .hw-stepper-responsive .hw-stepper .hw-step:is([aria-current='step'], [data-state='current'])::before { outline: 2px solid Highlight; outline-offset: 2px; box-shadow: none; }
 }

@@ -4,6 +4,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { resetTextWarnings } from '@hawiyah/core';
+import { placeText, stepProgressCases, stepTexts, type StepsProps } from '../core/test/fixtures/stepper.js';
 import { StepProgress } from './src/index.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -20,12 +21,18 @@ async function mount(node: ReactNode) {
 const items = [{ value: 'details', label: 'Details' }, { value: 'documents', label: 'Documents' }, { value: 'review', label: 'Review' }, { value: 'send', label: 'Send' }];
 const texts = { label: 'Application progress', completeLabel: 'Complete', upcomingLabel: 'Not started', getProgressLabel: (position: number, total: number) => `Step ${position} of ${total}`, getNextLabel: (item: { label: string }) => `Next: ${item.label}` };
 const markup = '<div class="hw-stepper-responsive" data-display="responsive" data-tone="primary"><ol aria-label="Application progress" class="hw-stepper">'
-  + '<li class="hw-step" data-state="complete"><span>Details</span><span class="hw-sr-only" data-hw-step-status="">Complete</span></li><li class="hw-step" data-state="current" aria-current="step"><span>Documents</span></li>'
-  + '<li class="hw-step" data-state="upcoming"><span>Review</span><span class="hw-sr-only" data-hw-step-status="">Not started</span></li><li class="hw-step" data-state="upcoming"><span>Send</span><span class="hw-sr-only" data-hw-step-status="">Not started</span></li></ol>'
+  + '<li class="hw-step" data-state="complete"><span>Details</span><span class="hw-sr-only" data-hw-step-status=""> Complete</span></li><li class="hw-step" data-state="current" aria-current="step"><span>Documents</span></li>'
+  + '<li class="hw-step" data-state="upcoming"><span>Review</span><span class="hw-sr-only" data-hw-step-status=""> Not started</span></li><li class="hw-step" data-state="upcoming"><span>Send</span><span class="hw-sr-only" data-hw-step-status=""> Not started</span></li></ol>'
   + '<div class="hw-stepper-mobile" role="group" aria-label="Application progress"><span class="hw-stepper-ring" aria-hidden="true" style="--hw-step-progress: 50%;">2/4</span>'
   + '<div class="hw-stepper-summary"><p class="hw-stepper-position">Step 2 of 4</p><strong>Documents</strong><p class="hw-stepper-next">Next: Review</p></div></div></div>';
 /** The radial view: ring share, ring text and the lines of the summary. */
 const radial = (container: Element) => { const ring = container.querySelector<HTMLElement>('.hw-stepper-ring')!; return [ring.style.getPropertyValue('--hw-step-progress'), ring.textContent, ...[...container.querySelector('.hw-stepper-summary')!.children].map(line => line.textContent)]; };
+
+stepProgressCases(async ({ items: steps = [], listens, describedby, ...props }) => {
+  const chosen: string[] = [], node = (next: Partial<StepsProps>) => <StepProgress {...stepTexts} getProgressLabel={placeText} items={steps} {...props} {...next} aria-describedby={describedby} onStepSelect={listens ? value => chosen.push(value) : undefined} />;
+  const { container, render } = await mount(node({}));
+  return { root: container.firstElementChild!, chosen, act: run => act(async () => run()), go: current => render(node({ current })) };
+});
 
 it('[sp-markup] renders the Stepper list and the radial view of the same steps, both with the same name', async () => {
   const { container } = await mount(<StepProgress {...texts} items={items} current="documents" />);

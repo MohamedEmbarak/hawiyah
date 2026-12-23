@@ -1,13 +1,4 @@
 {
   "about": "Known package defects found by the fixture-host cases. Each entry is referenced by a test marked test.fail(); the test then fails when the defect is fixed, and both the marker and the entry are removed.",
-  "gaps": [
-    {
-      "id": "GAP-step-progress-all",
-      "case": "step-progress",
-      "adapter": "all",
-      "observed": "Stepper lays the description of a step beside its label. With text of twice the size the list of StepProgress is wider than the page, in the form layout at 1280 px and in the list view at 320 px.",
-      "expected": "The description stands below the label, as docs/components/stepper.md says, and the page does not scroll sideways.",
-      "evidence": "packages/styles/src/components/stepper.css:2 .hw-step is one flex row for the marker, the label and the description"
-    }
-  ]
+  "gaps": []
 }

@@ -41,15 +41,15 @@ it('[STEPPER-01][nav-a-14] complete and upcoming steps carry a hidden state text
   const host = mount(() => h(Stepper, { ...stepperText, label: 'Progress', items: steps, current: 'review' }));
   const items = [...host.querySelectorAll('li.hw-step')];
   expect(items[0]!.children[1]!.matches('span.hw-sr-only[data-hw-step-status]')).toBe(true);
-  expect(items[0]!.children[1]!.textContent).toBe('Completed');
+  expect(items[0]!.children[1]!.textContent).toBe(' Completed');
   expect(items[1]!.querySelector('[data-hw-step-status]')).toBeNull(); expect(items[1]!.getAttribute('aria-current')).toBe('step');
-  expect(items[2]!.querySelector('[data-hw-step-status]')!.textContent).toBe('Not started');
+  expect(items[2]!.querySelector('[data-hw-step-status]')!.textContent).toBe(' Not started');
   expect(warnings()).toEqual([]);
 });
 
 it('[STEPPER-02] an explicit status complete on the last step gives it completeLabel', () => {
   const host = mount(() => h(Stepper, { ...stepperText, label: 'Progress', items: [...steps.slice(0, 2), { ...steps[2]!, status: 'complete' as const }], current: 'data' }));
-  expect(host.querySelector('li:last-child [data-hw-step-status]')!.textContent).toBe('Completed');
+  expect(host.querySelector('li:last-child [data-hw-step-status]')!.textContent).toBe(' Completed');
 });
 
 it('[TEXT-01][nav-a-14] a missing completeLabel renders no status span on complete steps and warns once', () => {
@@ -75,7 +75,7 @@ it('[STEPPER-05] neither current nor activeIndex: every step is upcoming and non
 it('[SSR-01][nav-a-14] server HTML contains the status spans and equals the first client render', async () => {
   const render = () => h(Stepper, { ...stepperText, label: 'Progress', items: steps, current: 'review' });
   const html = await renderToString(createSSRApp(defineComponent(() => render)));
-  expect(html).toContain('<span class="hw-sr-only" data-hw-step-status>Completed</span>');
+  expect(html).toContain('<span class="hw-sr-only" data-hw-step-status> Completed</span>');
   const host = document.createElement('div'); host.innerHTML = html; document.body.append(host); const server = host.innerHTML;
   const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
   app = createSSRApp(defineComponent(() => render)); app.mount(host); await nextTick();

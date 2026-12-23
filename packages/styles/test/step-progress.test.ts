@@ -27,16 +27,10 @@ it('[sp-ring] no stop of a conic gradient is a min(), a max() or a clamp(): WebK
   expect(gradients.length).toBeGreaterThan(0); expect(gradients.filter(gradient => /\b(?:min|max|clamp)\(/.test(gradient))).toEqual([]);
 });
 
-it('[sp-connector] the list view keeps the line between its steps on a narrow screen', () => {
-  document.body.innerHTML = '<div class="hw-stepper-responsive" data-display="list"><ol class="hw-stepper"><li class="hw-step"><i></i></li><li class="hw-step"><i></i></li></ol></div>';
-  // An element, which weighs as much, stands for the ::after of a step.
-  const [between, last] = [...document.querySelectorAll('i')].map(line => cascade(css.replace(/::after/g, ' > i'), line, 'display', below40)); expect(between).toBe('block'); expect(last).toBeUndefined();
-});
-
 it('[sp-tone] the neutral tone replaces every brand colour of the markers, the lines and the ring', () => {
   const [steps, ring] = [...sheet('step-progress.css').matchAll(/\[data-tone='neutral'\][^{]*\{([^}]*)\}/g)].map(([, body]) => [...body!.matchAll(/(--hw-[\w-]+):/g)].map(([, name]) => name));
-  // The hooks of stepper.css whose default is a brand colour; the halo of the current step is off in this layout.
-  const brand = [...new Set([...sheet('stepper.css').matchAll(/var\((--hw-step-[\w-]+), [^;]*-primary/g)].map(([, name]) => name))].filter(name => name !== '--hw-step-current-ring');
-  expect(brand).toHaveLength(8); expect([...steps!].sort()).toEqual(brand.sort());
+  // The hooks of stepper.css whose default is a brand colour.
+  const brand = [...new Set([...sheet('stepper.css').matchAll(/var\((--hw-step-[\w-]+), [^;]*-primary/g)].map(([, name]) => name))];
+  expect(brand).toHaveLength(7); expect([...steps!].sort()).toEqual(brand.sort());
   expect(ring).toEqual(['--hw-color-primary']); expect(sheet('stepper.css')).toMatch(/\.hw-stepper-ring::before \{[^}]*conic-gradient\(var\(--hw-color-primary\)/);
 });

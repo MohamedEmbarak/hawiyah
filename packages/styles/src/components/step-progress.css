@@ -5,11 +5,14 @@
        <span class="hw-stepper-ring" aria-hidden="true" style="--hw-step-progress: 50%">2/4</span>
        <div class="hw-stepper-summary">
          <p class="hw-stepper-position">Step 2 of 4</p>
-         <strong>Documents</strong>
+         <strong>Documents<span class="hw-stepper-error"> Needs correction</span></strong>
+         <p class="hw-stepper-description">One PDF file each</p>
+         <p class="hw-stepper-previous">Previous: Details</p>
          <p class="hw-stepper-next">Next: Review</p>
        </div>
      </div>
    </div>
+   Each line stands there only when it has a text, and the error only when the current step has one.
    createStepProgress (data-hw="step-progress" on the root) reads the value of a step from data-hw-value on its li. It
    fills the ring and the summary, whether they are empty or already hold the parts above.
    The look of the list, the ring and the summary and the switch at 60rem live in stepper.css, which also
@@ -25,8 +28,7 @@
 .hw-stepper-responsive[data-display] .hw-stepper-summary { flex: 1 1 8rem; overflow-wrap: anywhere; }
 /* The numbers of these two lines keep their width, so the words do not move with the step. */
 .hw-stepper-position, .hw-stepper-next { font-variant-numeric: tabular-nums; }
-/* stepper.css removes the line between the steps of a plain Stepper below 40rem, where this list is still vertical. */
-.hw-stepper-responsive[data-display='list'] .hw-step:not(:last-child)::after { display: block; }
+.hw-stepper-summary .hw-stepper-error { color: var(--hw-color-danger); font-size: inherit; line-height: inherit; }
 /* The neutral tone replaces the brand colour of the markers, the connectors and the ring. */
 .hw-stepper-responsive[data-tone='neutral'] {
   --hw-step-current-color: var(--hw-color-heading);
@@ -35,28 +37,21 @@
   --hw-step-current-marker-color: var(--hw-color-on-inverse);
   --hw-step-complete-border: var(--hw-color-inverse);
   --hw-step-complete-background: var(--hw-color-inverse);
-  --hw-step-complete-marker-color: var(--hw-color-on-inverse);
   --hw-step-complete-connector: var(--hw-color-inverse);
 }
 .hw-stepper-responsive[data-tone='neutral'] .hw-stepper-ring { --hw-color-primary: var(--hw-color-inverse); }
-/* The filled part of the ring must stand out from the rest (WCAG 1.4.11, 3:1). In dark mode the primary colour is as
-   light as the border, so the ring takes the two colours of the Progress bar there. */
-.hw-stepper-mobile { --_hw-ring-value: var(--hw-color-primary); --_hw-ring-track: var(--hw-color-border); }
+/* The filled part of the ring must stand out from the rest (WCAG 1.4.11, 3:1), so it has the colour of a line, as the markers of complete
+   steps have, and the rest has the colour of the track of a Progress bar in dark mode. */
+.hw-stepper-mobile { --_hw-ring-value: var(--hw-color-primary-text); --_hw-ring-track: var(--hw-color-border); }
 @supports (color: light-dark(white, black)) {
-  .hw-stepper-mobile { --_hw-ring-value: light-dark(var(--hw-color-primary), var(--hw-color-primary-text)); --_hw-ring-track: light-dark(var(--hw-color-border), color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-surface))); }
+  .hw-stepper-mobile { --_hw-ring-track: light-dark(var(--hw-color-border), color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-surface))); }
 }
 @supports not (color: light-dark(white, black)) {
-  :where([data-hw-mode='dark']) .hw-stepper-mobile { --_hw-ring-value: var(--hw-color-primary-text); --_hw-ring-track: color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-surface)); }
+  :where([data-hw-mode='dark']) .hw-stepper-mobile { --_hw-ring-track: color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-surface)); }
 }
 .hw-stepper-ring { --hw-color-primary: var(--_hw-ring-value); --hw-color-border: var(--_hw-ring-track); }
 @media print {
-  /* The ring, the markers and the lines are backgrounds, which a browser leaves out on paper unless it is told not to. */
-  .hw-stepper-responsive :is(.hw-step, .hw-stepper-ring)::before, .hw-stepper-responsive .hw-step::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  /* Chromium prints no mask that excludes a shape, so the check mark of a complete step stands in a ring instead of being cut out of the disc. */
-  .hw-stepper-responsive .hw-step[data-state='complete']::before { mask: url('../assets/icons/tick-02.svg') center / 1.25rem no-repeat, radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)) border-box; }
-  .hw-stepper-responsive :is(.hw-step, .hw-stepper-mobile) { break-inside: avoid; }
-}
-@media (forced-colors: active) {
-  /* Forced colours paint every background in the colour of the page, so the disc around the cut-out check mark and the lines would be gone. */
-  .hw-stepper-responsive .hw-stepper .hw-step[data-state='complete']::before, .hw-stepper-responsive .hw-stepper .hw-step:not(:last-child)::after { border-color: CanvasText; background: CanvasText; forced-color-adjust: none; }
+  /* The ring is a background, which a browser leaves out on paper unless it is told not to. */
+  .hw-stepper-ring::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hw-stepper-mobile { break-inside: avoid; }
 }

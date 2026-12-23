@@ -1,7 +1,7 @@
 // step-progress: the progress of a licence request beside its form, in the form layout of the Platforms Code. Five steps
 // with descriptions, one of them long, the third step current; the list shows from 60rem and the ring with the current
-// and the next step below it. Back and Continue belong to the application and move the current step. The other views,
-// tones and states are in step-progress-views. A step has no error and no disabled state.
+// step, its description and its neighbours below it. Back and Continue belong to the application and move the current step.
+// The other views, tones and states are in step-progress-views, the choice of a step in stepper.
 import { Component, signal } from '@angular/core';
 import { HwButtonDirective, HwStepProgressComponent, type HwStepItem } from '@hawiyah/angular';
 import { Button, StepProgress } from '@hawiyah/react';
@@ -29,6 +29,7 @@ const texts = (t: FixtureContext['t']) => {
       completeLabel: t('Complete', 'مكتملة'),
       upcomingLabel: t('Not started', 'لم تبدأ'),
       getProgressLabel: (position: number, total: number) => t(`Step ${position} of ${total}`, `الخطوة ${position} من ${total}`),
+      getPreviousLabel: (item: HwStepItem) => t(`Previous: ${item.label}`, `السابق: ${item.label}`),
       getNextLabel: (item: HwStepItem) => t(`Next: ${item.label}`, `التالي: ${item.label}`),
     },
     items,
@@ -65,7 +66,7 @@ const fixture: FixtureCase = {
         'div',
         { className: 'hw-form-layout' },
         h('div', { className: 'hw-form-main' }, h('p', null, text.form), h('div', { className: 'hw-cluster' }, button(text.back, -1, 'secondary'), button(text.next, 1, 'primary'))),
-        h(StepProgress, { ...text.progress, items: text.items, current, getNextLabel: (item) => text.progress.getNextLabel(item as HwStepItem) }),
+        h(StepProgress, { ...text.progress, items: text.items, current, getPreviousLabel: (item) => text.progress.getPreviousLabel(item as HwStepItem), getNextLabel: (item) => text.progress.getNextLabel(item as HwStepItem) }),
       );
     }
     return mountReact(root, h(App));
@@ -93,7 +94,7 @@ const fixture: FixtureCase = {
       imports: [HwButtonDirective, HwStepProgressComponent],
       template: `<div class="hw-form-layout">
         <div class="hw-form-main"><p>{{ text.form }}</p><div class="hw-cluster"><button hwButton variant="secondary" (click)="move(-1)">{{ text.back }}</button><button hwButton (click)="move(1)">{{ text.next }}</button></div></div>
-        <hw-step-progress [items]="text.items" [current]="current()" [label]="text.progress.label" [completeLabel]="text.progress.completeLabel" [upcomingLabel]="text.progress.upcomingLabel" [getProgressLabel]="text.progress.getProgressLabel" [getNextLabel]="text.progress.getNextLabel" />
+        <hw-step-progress [items]="text.items" [current]="current()" [label]="text.progress.label" [completeLabel]="text.progress.completeLabel" [upcomingLabel]="text.progress.upcomingLabel" [getProgressLabel]="text.progress.getProgressLabel" [getPreviousLabel]="text.progress.getPreviousLabel" [getNextLabel]="text.progress.getNextLabel" />
       </div>`,
     })
     class FixtureStepProgress {
