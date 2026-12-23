@@ -20,7 +20,7 @@ const dialog = 'title="Review" closeLabel="Close"', verification = 'label="Offic
 const components: Record<string, string> = {
   'hw-dialog': dialog, 'hw-drawer': dialog, 'hw-navigation-drawer': `${dialog} navigationLabel="Main" [items]="[]"`,
   'hw-popover': 'label="Details" triggerLabel="Details"', 'hw-menu': 'label="Actions" triggerLabel="Actions" [items]="items"',
-  'hw-collapsible': 'label="Details"', 'hw-combobox': 'label="City" emptyMessage="None" [getResultsMessage]="name" [options]="items"',
+  'hw-collapsible': 'label="Details"', 'hw-content-navigation': 'label="On this page" [items]="[]" collapsible', 'hw-combobox': 'label="City" emptyMessage="None" [getResultsMessage]="name" [options]="items"',
   'hw-filter-panel': 'label="Filter requests" filterLabel="Filter" applyLabel="Apply"', 'hw-filter-group': 'label="Status"',
   'hw-portal-header': 'brand="Portal" menuLabel="Menu" navigationLabel="Main" [links]="links"', 'hw-site-verification': verification,
   'hw-cookie-consent': 'title="Cookies" description="We use cookies." acceptLabel="Accept" rejectLabel="Reject"',

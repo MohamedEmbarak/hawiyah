@@ -552,7 +552,7 @@ is only observable.
 | Output | Components | Value |
 | --- | --- | --- |
 | `valueChange` | the value controls, `hw-tabs`, `hw-feedback` | the value |
-| `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-site-verification` | `boolean` |
+| `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-site-verification`, `hw-content-navigation` | `boolean` |
 | `visibleChange` | `hw-password-field` | `boolean` |
 | `queryChange` | `hw-combobox` | the text of the filter |
 | `currentChange` | `hw-content-navigation` | the id of the section |
@@ -672,9 +672,10 @@ the first client render. In the browser the adapter binds each link with
 current document under any `<base href>`, including after client-side route
 changes, so modified clicks, "open in new tab" and "copy link" stay on the page.
 A plain activation is handled in the page: the target is scrolled into view and
-receives focus. The URL fragment is not written unless the application asks for
+receives focus, with the pointer as with the keyboard. The URL fragment is not written unless the application asks for
 it (`updateHash` on ContentNavigation), so hash-routed applications keep their
-route. A skip link is rendered only when its target id is known. Adapters do not
+route. With `updateHash` a followed link adds an entry to the history, so Back returns to
+the section before, and another section that scrolls into view replaces the address. A skip link is rendered only when its target id is known. Adapters do not
 read the location during server rendering.
 
 ## Routed links

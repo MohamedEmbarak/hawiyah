@@ -50,7 +50,7 @@ describe('collapsible, pagination and content navigation names', () => {
     const details = container.querySelector('details')!; details.open = false; details.dispatchEvent(new Event('toggle')); await nextTick(); expect(opened.mock.calls).toEqual([[false]]);
   });
   it('[OPEN-02] the content navigation reports the section as update:current and has no property for it', () => {
-    expect((ContentNavigation as unknown as { emits: object }).emits).toEqual({ 'update:current': expect.any(Function) }); expect((ContentNavigation as unknown as { props: object }).props).not.toHaveProperty('current');
+    expect((ContentNavigation as unknown as { emits: object }).emits).toEqual({ 'update:current': expect.any(Function), 'update:open': expect.any(Function) }); expect((ContentNavigation as unknown as { props: object }).props).not.toHaveProperty('current');
   });
 });
 

@@ -731,10 +731,15 @@ configuration clear active-option state. No remote search service is called.
 landmark and is the heading text (`headingLevel` 2); an `aria-label` or `aria-labelledby` passed to
 the component names the landmark instead, and no heading is printed without
 `label`. Options are `showHeading` (true), `sticky`
-(false), `scrollRoot` (null/window), `offset` (80px) and `updateHash` (false).
-`onCurrentChange(id)` reports the current section ID. Ordinary activation
-scrolls without changing the URL (with `updateHash` the resolved URL is written
-with `history.replaceState`); keyboard activation also focuses the target.
+(false), `scrollRoot` (null/window), `offset` (80px), `collapsible` (false) and `updateHash` (false).
+`onCurrentChange(id)` reports the current section ID. Following a link scrolls to
+the section and moves focus to it, with the pointer as with the keyboard, and leaves
+the URL as it is. With `updateHash` a followed link adds an entry to the history, so
+Back returns to the section before, and scrolling to another section replaces the address.
+`collapsible` folds the list below 1200px behind a button that shows `label`; `open`,
+`defaultOpen` (false) and `onOpenChange(open)` hold its state. Following a link folds the
+list before the page scrolls, and Escape folds it and returns focus to the button. From
+1200px on, and where no script runs, the list stands open under its heading.
 Links render as `#id` on the server and on the first client render; once mounted,
 they keep pointing at the current document under a `<base href>`. Skip links in
 `AppShell`, `PortalHeader` and `PortalLayout` do the same. Modified anchor

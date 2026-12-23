@@ -639,8 +639,8 @@ Use a labeled semantic navigation region and ordinary nested lists/anchors:
 </div>
 ```
 
-`createContentNavigation(root, {label?, scrollRoot?, offset?, updateHash?, onCurrentChange?})` returns
-`{current, refresh(), navigate(id, {focus?}), destroy()}`. `current` is a read-only
+`createContentNavigation(root, {label?, scrollRoot?, offset?, updateHash?, open?, onCurrentChange?, onOpenChange?})` returns
+`{current, open, setOpen(open), refresh(), navigate(id, {focus?}), destroy()}`. `current` is a read-only
 ID. Changes emit `hw:change` with `{current: id}` and call `onCurrentChange`; an
 empty ID means no eligible section. `enhance()` also initializes these roots.
 The optional scroll-root attribute is an element ID, not a CSS selector. Omit it
@@ -649,12 +649,35 @@ it. The default offset is 80px; an explicit option overrides `data-hw-offset`.
 A configured root that has not mounted does not fall back to scrolling the page.
 The navigation is named by its own `aria-label`/`aria-labelledby`, else `label`
 (`data-hw-label`). Its links keep `href="#id"` in markup; on interaction the href
-resolves to the current document under any `<base href>`. The URL fragment is
-not written unless `updateHash` (`data-hw-update-hash="true"`) is set, which
-writes it with `history.replaceState`. An activation reports one change: while
+resolves to the current document under any `<base href>`. A followed link moves
+focus to its section, with the pointer as with the keyboard. The URL fragment is
+not written unless `updateHash` (`data-hw-update-hash="true"`) is set: a followed
+link then adds an entry to the history, so Back returns to the section before, and
+scrolling to another section replaces the address. An activation reports one change: while
 the scroll it started is in progress the target stays current, so the marker
 does not step through the sections a smooth scroll passes. Wheel, touch or a
 scrolling key hands the marker back to measurement.
+
+A list that folds on a small screen has a button with the text of its title. The
+controller writes `data-collapsible`, `data-open`, `aria-expanded` and `aria-controls`;
+write `data-collapsible="true" data-open="false"` yourself as well, so that the list is
+folded before the script starts.
+
+```html
+<nav class="hw-content-nav" data-hw="content-navigation" aria-label="On this page" data-collapsible="true" data-open="false">
+  <h2 class="hw-content-nav-heading">
+    <span class="hw-content-nav-title">On this page</span>
+    <button type="button" class="hw-content-nav-toggle" aria-expanded="false">On this page<span class="hw-icon" data-icon="arrow-down-01" aria-hidden="true"></span></button>
+  </h2>
+  <ul class="hw-content-nav-list"><!-- the links --></ul>
+</nav>
+```
+
+The stylesheet shows the button below 1200px and the title from there on. `open`
+(else the authored `data-open`, else false) is the state at the start; a change emits
+`hw:change` with `{open}` and calls `onOpenChange`. Following a link folds the list
+before the page scrolls, and Escape folds it and returns focus to the button. Without
+a script the list stands open under its title.
 
 The controller preserves authored list/anchor structure, derives destinations
 from `data-hw-section` or decoded fragment-only hrefs, and marks the current link

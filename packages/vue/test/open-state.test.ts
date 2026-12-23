@@ -18,7 +18,7 @@ const dialog = { title: 'Review', closeLabel: 'Close' }, items = [{ value: 'a', 
 const components: Record<string, Record<string, unknown>> = {
   Dialog: dialog, Drawer: dialog, NavigationDrawer: { ...dialog, navigationLabel: 'Main', items: [] },
   Popover: { label: 'Details', triggerLabel: 'Details' }, Menu: { label: 'Actions', triggerLabel: 'Actions', items },
-  Collapsible: { label: 'Details' }, Combobox: { label: 'City', emptyMessage: 'None', getResultsMessage: String, options: items },
+  Collapsible: { label: 'Details' }, ContentNavigation: { label: 'On this page', items: [], collapsible: true }, Combobox: { label: 'City', emptyMessage: 'None', getResultsMessage: String, options: items },
   FilterPanel: { label: 'Filter requests', filterLabel: 'Filter', applyLabel: 'Apply' }, FilterGroup: { label: 'Status' },
   PortalHeader: { brand: 'Portal', menuLabel: 'Menu', navigationLabel: 'Main', links: [{ label: 'Home', href: '#home' }] },
   SiteVerification: { label: 'Official site', detailsLabel: 'Check', domainLabel: 'Domain', domainDescription: 'Matches', httpsLabel: 'HTTPS', httpsDescription: 'Secure' },

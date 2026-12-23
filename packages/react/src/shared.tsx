@@ -45,12 +45,12 @@ export function rootLabel(component: string, props: { 'aria-label'?: string; 'ar
 /** Binds a packaged in-page link once mounted. The rendered href stays the bare "#id". */
 export function useFragmentLink(id: string | undefined, options: Omit<FragmentLinkOptions, 'id'> = {}) {
   const latest = useRef({ id, options }); latest.current = { id, options };
-  const { updateHash } = options; const custom = Boolean(options.navigate);
+  const custom = Boolean(options.navigate);
   const callback = useCallback((link: HTMLAnchorElement | null) => {
     if (!link) return;
-    const binding = bindFragmentLink(link, { id: () => latest.current.id ?? '', updateHash, navigate: custom ? (target, element) => latest.current.options.navigate?.(target, element) : undefined });
+    const binding = bindFragmentLink(link, { id: () => latest.current.id ?? '', navigate: custom ? (target, element) => latest.current.options.navigate?.(target, element) : undefined });
     return () => binding.destroy();
-  }, [updateHash, custom]);
+  }, [custom]);
   return { ref: callback, href: id ? getFragmentHref(id) : undefined };
 }
 /** Warns in development, after mount, when an application brand has no accessible text. */

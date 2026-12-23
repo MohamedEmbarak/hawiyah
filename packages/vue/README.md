@@ -700,10 +700,15 @@ configuration clear active-option state. No remote search service is called.
 `ContentNavigation` follows application-owned section IDs using nested
 `items: {id, label, disabled?, children?}[]`. Options are a required `label` (the
 landmark name and heading text, `headingLevel` 2), `showHeading` (true), `sticky` (false),
-`scrollRoot` (null/window), `offset` (80px) and `updateHash` (false; when true the
-resolved URL is written with `history.replaceState`). `@update:current="onCurrentChange"` reports the current section ID, which the application can observe but not set. Links render `href="#id"` and follow the current document under a `<base href>`. Ordinary
-activation scrolls without changing the URL by default; keyboard activation also focuses
-the target. Modified anchor clicks retain browser behavior. Disabled entries
+`scrollRoot` (null/window), `offset` (80px), `collapsible` (false) and `updateHash` (false). `@update:current="onCurrentChange"` reports the current section ID, which the application can observe but not set. Links render `href="#id"` and follow the current document under a `<base href>`. Following
+a link scrolls to the section and moves focus to it, with the pointer as with the
+keyboard, and leaves the URL as it is. With `updateHash` a followed link adds an entry to
+the history, so Back returns to the section before, and scrolling to another section
+replaces the address. `collapsible` folds the list below 1200px behind a button that shows
+`label`; `v-model:open` (`defaultOpen`, false) holds its state. Following a link folds the
+list before the page scrolls, and Escape folds it and returns focus to the button. From
+1200px on, and where no script runs, the list stands open under its heading.
+Modified anchor clicks retain browser behavior. Disabled entries
 remain noninteractive text links; no section content is created or hidden.
 
 ```vue

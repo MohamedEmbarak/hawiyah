@@ -1345,12 +1345,17 @@ the application's.
 the landmark and the text of its heading; required unless `aria-label` or
 `aria-labelledby` is written on the element, and the heading is printed only
 while `label` has text), `showHeading` (true),
-`sticky` (false), `scrollRoot` (null/window), `offset` (80px) and `updateHash`
+`sticky` (false), `scrollRoot` (null/window), `offset` (80px), `collapsible` (false) and `updateHash`
 (false). `(currentChange)="onCurrentChange($event)"` reports the current section ID. Each
 link is rendered as `#id` and keeps resolving to the current document under a
-`<base href>`. Ordinary activation scrolls without changing the URL, unless
-`updateHash` asks for `history.replaceState`; keyboard activation also focuses
-the target. An activation reports one change: the marker does not step through
+`<base href>`. Following a link scrolls to the section and moves focus to it, with the
+pointer as with the keyboard, and leaves the URL as it is. With `updateHash` a followed
+link adds an entry to the history, so Back returns to the section before, and scrolling
+to another section replaces the address. `collapsible` folds the list below 1200px behind
+a button that shows `label`; `[(open)]` holds its state (false). Following a link folds the
+list before the page scrolls, and Escape folds it and returns focus to the button. From
+1200px on, and where no script runs, the list stands open under its heading.
+An activation reports one change: the marker does not step through
 the sections a smooth scroll passes. Modified anchor clicks retain browser behavior, and a link whose
 target is not in the document is left to the browser. Disabled entries
 remain noninteractive text links; no section content is created or hidden.

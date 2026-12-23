@@ -124,16 +124,16 @@ describe('bindFragmentLink', () => {
     bound.destroy();
   });
 
-  it('hands scrolling to the caller and writes the fragment only on request', () => {
+  it('hands scrolling to the caller and leaves the address alone', () => {
     visit('/hawiyah/docs/page?x=1'); setBase('/hawiyah/');
     document.body.innerHTML = '<nav><a href="#%D9%82%D8%B3%D9%85" data-hw-section="قسم">Section</a></nav><h2 id="قسم">Section</h2>';
     const link = document.querySelector('a')!;
     const navigate = vi.fn();
-    const bound = bindFragmentLink(link, { navigate, updateHash: true });
+    const bound = bindFragmentLink(link, { navigate });
     link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     expect(navigate).toHaveBeenCalledWith('قسم', document.getElementById('قسم'));
     expect(document.activeElement).not.toBe(document.getElementById('قسم'));
-    expect(window.location.pathname + window.location.search + window.location.hash).toBe('/hawiyah/docs/page?x=1#%D9%82%D8%B3%D9%85');
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe('/hawiyah/docs/page?x=1');
     bound.destroy();
     const declined = bindFragmentLink(link, { navigate: () => false });
     let left = false;
