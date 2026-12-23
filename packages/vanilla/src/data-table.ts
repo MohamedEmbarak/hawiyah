@@ -168,8 +168,8 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
   const holder = root === table ? table.parentElement : root;
   const given = !mode || !selectionName ? [] : [...holder?.children ?? []].filter((child): child is HTMLInputElement => child.matches('input[type="hidden"]') && (child as HTMLInputElement).name === selectionName);
   let selected: readonly string[] = mode ? [...choices().filter(({ row }) => choiceOf(row)!.checked).map(({ value }) => value), ...given.map(({ value }) => value)] : [];
-  const initial = selected; let hidden = given; let guards: ReturnType<typeof observeReadonlyChoice>[] = [];
-  const bulk = mode === 'multiple' ? observeTableBulk(root) : undefined;
+  const initial = selected; let hidden = given; const guards: ReturnType<typeof observeReadonlyChoice>[] = [];
+  const bulk = mode === 'multiple' ? observeTableBulk(root) : undefined; if (bulk) scope.add(() => bulk.destroy());
   if (counter) { remember(scope, counter, ['role']); counter.setAttribute('role', 'status'); }
   const showSelection = () => {
     if (!mode || scope.destroyed) return;
@@ -208,7 +208,7 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
     });
     scope.listen(root, 'click', event => { if (eventElement(event)?.closest('[data-hw-clear-selection]')) select([]); });
     const reset = observeFormReset(table, () => select(initial));
-    scope.add(() => { reset.destroy(); bulk?.destroy(); for (const input of hidden) input.remove(); holder?.append(...given); for (const guard of guards) guard.destroy(); });
+    scope.add(() => { reset.destroy(); for (const input of hidden) input.remove(); holder?.append(...given); for (const guard of guards) guard.destroy(); });
   }
 
   // ---- Details and groups
@@ -313,8 +313,8 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
   // ---- The rows may be replaced at any time, and the scrolling area is a tab stop only while something is hidden
   const show = () => {
     showStack(); showSelection(); showFolds();
-    for (const guard of guards) guard.destroy();
-    guards = !mode ? [] : rows().map(choiceOf).filter(input => input?.getAttribute('aria-disabled') === 'true').map(input => observeReadonlyChoice(input!));
+    for (const guard of guards.splice(0)) guard.destroy();
+    if (mode) for (const row of rows()) { const input = choiceOf(row); if (input?.getAttribute('aria-disabled') === 'true') guards.push(observeReadonlyChoice(input)); }
   };
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   const mutations = Observer && new Observer(records => {

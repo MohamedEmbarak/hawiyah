@@ -117,7 +117,7 @@ function recipes(id: ComponentId, locale: Locale, preview: (id: ComponentId) => 
     const cases = [
       { title: t('Default · minimum 48px', 'افتراضي · حد أدنى 48 بكسل'), variant: 'default', size: 'md' },
       { title: t('Striped rows', 'صفوف متناوبة'), variant: 'striped', size: 'md' },
-      { title: t('Column borders', 'حدود الأعمدة'), variant: 'bordered', size: 'md' },
+      { title: t('Lines between all cells', 'خطوط بين جميع الخلايا'), variant: 'default', size: 'md', dividers: 'grid' },
       { title: t('Small · minimum 40px adaptation', 'صغير · تكييف بحد أدنى 40 بكسل'), variant: 'default', size: 'sm' },
       { title: t('Large · minimum 56px adaptation', 'كبير · تكييف بحد أدنى 56 بكسل'), variant: 'default', size: 'lg' },
       { title: t('Empty data', 'بيانات فارغة'), variant: 'default', size: 'md', empty: true },
@@ -136,13 +136,13 @@ function recipes(id: ComponentId, locale: Locale, preview: (id: ComponentId) => 
       const columns = [{ key: 'service', label: service, rowHeader: true, ...(sortable ? { sortable: true } : {}) }, { key: 'days', label: days, ...(sortable ? { sortable: true } : {}) }];
       const reactColumns = sortable ? JSON.stringify(columns)
         : `[{key:'service',label:'${service}',rowHeader:true,cell:row => row.service},{key:'days',label:'${days}',cell:row => row.days}]`;
-      const captionId = `ready-${id}-${item.variant}-${item.size}${item.empty ? '-empty' : ''}-caption`;
+      const captionId = `ready-${id}-${item.dividers ?? item.variant}-${item.size}${item.empty ? '-empty' : ''}-caption`;
       return {
         title: item.title,
-        markup: `<div class="hw-table-wrap${sortable ? ' hw-data-table' : ''}" tabindex="0" role="region" aria-labelledby="${captionId}"><table class="hw-table" ${sortable ? `data-hw="data-table" data-hw-locale="${language}"` : ''} data-variant="${item.variant}" data-size="${item.size}"><caption id="${captionId}">${caption}</caption><thead><tr>${headings}</tr></thead><tbody>${body}</tbody></table></div>`,
-        react: `import { ${component} } from '@hawiyah/react';\n\nconst rows = ${reactRows};\n\n<${component} caption="${caption}" rows={rows} columns={${reactColumns}} variant="${item.variant}" size="${item.size}" emptyMessage="${emptyMessage}" ${sortable ? `locale="${language}"` : ''} />`,
-        vue: `<!-- import { ${component} } from '@hawiyah/vue' -->\n<${component} caption="${caption}" :rows='${data}' :columns='${JSON.stringify(columns)}' variant="${item.variant}" size="${item.size}" empty-message="${emptyMessage}" ${sortable ? `locale="${language}"` : ''} />`,
-        angular: `<!-- import { Hw${component}Component } from '@hawiyah/angular'; add to imports -->\n<hw-${sortable ? 'data-table' : 'table'} caption="${caption}" [rows]='${data}' [columns]='${JSON.stringify(columns)}' variant="${item.variant}" size="${item.size}" emptyMessage="${emptyMessage}" ${sortable ? `locale="${language}"` : ''} />`,
+        markup: `<div class="hw-table-wrap${sortable ? ' hw-data-table' : ''}" tabindex="0" role="region" aria-labelledby="${captionId}"><table class="hw-table" ${sortable ? `data-hw="data-table" data-hw-locale="${language}"` : ''} data-variant="${item.variant}" data-size="${item.size}"${item.dividers ? ` data-dividers="${item.dividers}"` : ''}><caption id="${captionId}">${caption}</caption><thead><tr>${headings}</tr></thead><tbody>${body}</tbody></table></div>`,
+        react: `import { ${component} } from '@hawiyah/react';\n\nconst rows = ${reactRows};\n\n<${component} caption="${caption}" rows={rows} columns={${reactColumns}} variant="${item.variant}" size="${item.size}"${item.dividers ? ` dividers="${item.dividers}"` : ''} emptyMessage="${emptyMessage}" ${sortable ? `locale="${language}"` : ''} />`,
+        vue: `<!-- import { ${component} } from '@hawiyah/vue' -->\n<${component} caption="${caption}" :rows='${data}' :columns='${JSON.stringify(columns)}' variant="${item.variant}" size="${item.size}"${item.dividers ? ` dividers="${item.dividers}"` : ''} empty-message="${emptyMessage}" ${sortable ? `locale="${language}"` : ''} />`,
+        angular: `<!-- import { Hw${component}Component } from '@hawiyah/angular'; add to imports -->\n<hw-${sortable ? 'data-table' : 'table'} caption="${caption}" [rows]='${data}' [columns]='${JSON.stringify(columns)}' variant="${item.variant}" size="${item.size}"${item.dividers ? ` dividers="${item.dividers}"` : ''} emptyMessage="${emptyMessage}" ${sortable ? `locale="${language}"` : ''} />`,
       };
     });
   }

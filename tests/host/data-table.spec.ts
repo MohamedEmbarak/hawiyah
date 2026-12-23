@@ -5,7 +5,7 @@ import { ADAPTERS, box, openCase, section, type Adapter } from './support';
 const WIDE = { width: 900, height: 900 };
 const root = (page: Page, adapter: Adapter) => section(page, adapter).locator('.hw-data-table').first();
 const area = (page: Page, adapter: Adapter) => root(page, adapter).locator('.hw-table-wrap');
-const order = (page: Page, adapter: Adapter) => area(page, adapter).locator('tbody th[scope="row"]').evaluateAll((cells) => cells.map((cell) => cell.firstChild!.textContent!.trim()));
+const order = (page: Page, adapter: Adapter) => area(page, adapter).locator('tbody th[scope="row"]').evaluateAll((cells) => cells.map((cell) => /REQ-\d+/.exec(cell.textContent!)![0]));
 const scrollTo = (locator: Locator, inline: number, block: number) => locator.evaluate((node, [x, y]) => { node.scrollLeft = (getComputedStyle(node).direction === 'rtl' ? -1 : 1) * x!; node.scrollTop = y!; }, [inline, block]);
 
 for (const adapter of ADAPTERS) {
@@ -21,14 +21,16 @@ for (const adapter of ADAPTERS) {
       // The button for the details, the box and the first column stand beside each other, each of the two 48 px wide.
       expect((await at(`${row} > .hw-table-expand`))[start]).toBe(edge); expect((await at(`${row} > .hw-table-select`))[start]).toBe(edge + sign * 48); expect((await at(`${row} > th`))[start]).toBe(edge + sign * 96);
       expect((await at(`${row} > td:last-child`))[end]).toBe(outer[end] - sign);
-      expect(sign * (await at(`${row} > td:nth-child(4)`))[start]).toBeLessThan(sign * (edge + sign * 96 + 128));
+      expect(sign * (await at(`${row} > td:nth-child(4)`))[start]).toBeLessThan(sign * (edge + sign * (96 + 128)));
     });
 
     test(`DATA-TABLE-02 ${adapter}: no control with the focus lies beneath what stays in view (${lang})`, async ({ page }) => {
       await openCase(page, 'data-table', { lang, adapters: [adapter], viewport: { width: 700, height: 900 } });
       const wrap = area(page, adapter), total = await wrap.locator('tbody :is(button, input)').count(), hidden: string[] = [];
       await wrap.locator('thead [data-hw-sort="fee"]').focus();
-      const look = () => page.evaluate(() => {
+      const look = () => page.evaluate(async () => {
+        // Safari scrolls to the control with the next picture.
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         const node = document.activeElement as HTMLElement, { left, top, width, height } = node.getBoundingClientRect(), cell = node.closest('td, th');
         // The four corners and the middle, a little inside the control.
         const points = [[left + 3, top + 3], [left + width - 3, top + 3], [left + 3, top + height - 3], [left + width - 3, top + height - 3], [left + width / 2, top + height / 2]];
@@ -73,7 +75,7 @@ for (const adapter of ADAPTERS) {
     await page.keyboard.press('Enter');
     expect(await order(page, adapter)).toEqual(['REQ-1036', 'REQ-1001', 'REQ-1029', 'REQ-1043', 'REQ-1015', 'REQ-1050', 'REQ-1022', 'REQ-1008']);
     const open = area(page, adapter).locator('.hw-table-details').filter({ visible: true });
-    await expect(open).toHaveCount(1); expect(await open.evaluate((row) => row.previousElementSibling!.querySelector('th')!.firstChild!.textContent)).toBe('REQ-1001');
+    await expect(open).toHaveCount(1); expect(await open.evaluate((row) => row.previousElementSibling!.querySelector('th')!.textContent)).toContain('REQ-1001');
     expect(await reported(page, adapter)).toEqual([{ sort: { sortKey: 'fee', sortDirection: 'ascending' } }, { sort: { sortKey: 'fee', sortDirection: 'descending' } }]);
   });
 
@@ -104,8 +106,9 @@ for (const adapter of ADAPTERS) {
       const title = await box(row.locator('> th')), value = (column: number) => row.locator(`> td:nth-child(${column})`).evaluate((cell) => {
         const label = cell.querySelector('.hw-table-cell-label')!.getBoundingClientRect(), range = document.createRange();
         range.setStartAfter(cell.querySelector('.hw-table-cell-label')!); range.setEndAfter(cell.lastChild!);
-        const [text] = [...range.getClientRects()].filter(({ width }) => width > 1);
-        return { label: { left: label.left, right: label.right, top: label.top }, value: { left: text!.left, right: text!.right, top: text!.top } };
+        // A date in Arabic is several pieces in one line.
+        const all = [...range.getClientRects()].filter(({ width }) => width > 1), top = Math.min(...all.map((piece) => piece.top)), line = all.filter((piece) => piece.top < top + 8);
+        return { label: { left: label.left, right: label.right, top: label.top }, value: { left: Math.min(...line.map(({ left }) => left)), right: Math.max(...line.map(({ right }) => right)), top } };
       });
       // The button and the box stand in the line of the title, before it; the values begin under each other beside their labels.
       const [expand, choose] = [await box(row.locator('.hw-table-expand button')), await box(row.locator('.hw-table-select input'))], sign = lang === 'ar' ? -1 : 1;

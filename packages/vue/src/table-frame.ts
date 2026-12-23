@@ -27,7 +27,7 @@ export interface TableColumn<Row = TableRow> {
   label: string;
   /** Prints the heading for screen readers alone, for a column of actions, avatars or status icons. */
   labelHidden?: boolean;
-  cell?: (row: Row, index: number, context: TableCellContext<Row>) => VNodeChild;
+  cell?(row: Row, index: number, context: TableCellContext<Row>): VNodeChild;
   /** The cell names its row and is a `th`. */
   rowHeader?: boolean;
   /** Figures: they stand at the right edge in both directions, so that the units line up, and do not wrap. */
@@ -46,7 +46,7 @@ export interface TableColumn<Row = TableRow> {
   /** Keeps the first column (`start`) or the last one (`end`) in view while the others scroll. */
   sticky?: 'start' | 'end';
 }
-export interface SortableColumn<Row = TableRow> extends TableColumn<Row> { sortable?: boolean; sortValue?: (row: Row) => SortValue; sortStart?: SortDirection }
+export interface SortableColumn<Row = TableRow> extends TableColumn<Row> { sortable?: boolean; sortValue?(row: Row): SortValue; sortStart?: SortDirection }
 
 /** The props of Table and DataTable. */
 export const tableProps = {
