@@ -37,6 +37,8 @@ export { normalizeHeadingLevel } from './heading.js';
 export { checkIcon, isDirectionalIcon } from './icons.js';
 export { createHoverTimer } from './hover-timer.js';
 export type { HoverTimer, HoverTimerOptions } from './hover-timer.js';
+export { holdsContent } from './content-mount.js';
+export type { ContentHistory } from './content-mount.js';
 export { createConfirmQuestion, getConfirmFocus, holdFields } from './confirm-dialog.js';
 export type { ConfirmQuestion } from './confirm-dialog.js';
 export { createModal } from './modal.js';

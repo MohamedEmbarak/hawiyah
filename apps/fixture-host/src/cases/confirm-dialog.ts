@@ -1,12 +1,12 @@
 // confirm-dialog: the four uses of a confirmation. A destructive question whose answer takes time, a message with one button, a
-// question with a field, and a question from code. The work of the first one ends with the event "finish" of the window. What
-// the reader answered stands below the buttons.
+// question with a field, and with ?ask a question from code, whose dialog is empty until it is asked. The work of the first one
+// ends with the event "finish" of the window. What the reader answered stands below the buttons.
 import { Component, signal } from '@angular/core';
 import { HwButtonDirective, HwConfirmDialogComponent, HwConfirmDialogContentDirective } from '@hawiyah/angular';
 import { Button, ConfirmDialog, useConfirm } from '@hawiyah/react';
 import { createConfirmDialog } from '@hawiyah/vanilla';
 import * as vue from '@hawiyah/vue';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { h as vh, ref } from 'vue';
 import { h, html, mountAngular, mountReact, mountVue, type FixtureCase, type FixtureContext } from '../host';
 
@@ -26,7 +26,7 @@ function onFinish(done: () => void): () => void { window.addEventListener('finis
 
 const fixture: FixtureCase = {
   vanilla(root, context) {
-    const text = texts(context), kinds = ['remove', 'notice', 'reject', 'leave'] as const;
+    const text = texts(context), kinds = (['remove', 'notice', 'reject', 'leave'] as const).slice(0, context.params.has('ask') ? 4 : 3);
     const button = (label: string, variant: string, attributes = '', type = 'button') => `<button class="hw-button" type="${type}" data-variant="${variant}" data-size="md" ${attributes}>${label}</button>`;
     const dialogOf = (kind: (typeof kinds)[number]) => {
       const { title, description, confirmLabel, cancelLabel } = { cancelLabel: '', ...text[kind] }, id = `vanilla-${kind}`, tone = tones[kind], field = kind === 'reject';
@@ -37,15 +37,15 @@ const fixture: FixtureCase = {
         ${field ? `<form>${parts}</form>` : parts}
       </dialog>`;
     };
-    html(root, `<div class="hw-stack">${kinds.map(kind => button(text[kind].open, 'secondary', `aria-haspopup="dialog" ${kind === 'leave' ? 'data-ask' : `data-hw-dialog-open="vanilla-${kind}"`}`)).join('')}${kinds.map(dialogOf).join('')}<output></output></div>`);
+    html(root, `<div class="hw-stack">${kinds.map(kind => button(text[kind].open, 'secondary', `aria-haspopup="dialog" ${kind === 'leave' ? 'data-ask' : `data-hw-dialog-open="vanilla-${kind}"`}`) + dialogOf(kind)).join('')}<output></output></div>`);
     const output = root.querySelector('output')!, note = (word: string) => { output.textContent = `${output.textContent} ${word}`.trim(); }, dialog = (kind: string) => root.querySelector<HTMLDialogElement>(`#vanilla-${kind}`)!;
     const remove = createConfirmDialog(dialog('remove'), { loadingMessage: text.working, onConfirm: () => { note('confirmed'); remove.setLoading(true); } });
     const notice = createConfirmDialog(dialog('notice'), { onConfirm: () => { note('noted'); notice.close(); } });
     const reject = createConfirmDialog(dialog('reject'), { onConfirm: data => { note(answerOf(data)); reject.close(); } });
-    const leave = createConfirmDialog(dialog('leave'));
-    root.querySelector('[data-ask]')!.addEventListener('click', () => { void leave.confirm().then(answer => note(answer ? 'left' : 'stayed')); });
+    const leave = context.params.has('ask') ? createConfirmDialog(dialog('leave')) : undefined;
+    root.querySelector('[data-ask]')?.addEventListener('click', () => { void leave!.confirm().then(answer => note(answer ? 'left' : 'stayed')); });
     const end = onFinish(() => { remove.close(); note('deleted'); });
-    return () => { end(); for (const controller of [remove, notice, reject, leave]) controller.destroy(); };
+    return () => { end(); for (const controller of [remove, notice, reject, leave]) controller?.destroy(); };
   },
   react(root, context) {
     const text = texts(context);
@@ -59,7 +59,7 @@ const fixture: FixtureCase = {
         h(ConfirmDialog, { ...question('remove', () => { note('confirmed'); setLoading(true); }), loading, loadingMessage: text.working }),
         h(ConfirmDialog, question('notice', () => { note('noted'); setOpen(undefined); })),
         h(ConfirmDialog, question('reject', data => { note(answerOf(data)); setOpen(undefined); }), h('label', { className: 'hw-field' }, h('span', { className: 'hw-label' }, text.reason), h('input', { className: 'hw-input', name: 'reason', required: true }))),
-        h(Button, { variant: 'secondary', 'aria-haspopup': 'dialog', onClick: () => { void confirm({ ...leave, tone: tones.leave }).then(answer => note(answer ? 'left' : 'stayed')); } }, leaveLabel), h(ConfirmDialog, dialogProps),
+        context.params.has('ask') && h(Fragment, null, h(Button, { variant: 'secondary', 'aria-haspopup': 'dialog', onClick: () => { void confirm({ ...leave, tone: tones.leave }).then(answer => note(answer ? 'left' : 'stayed')); } }, leaveLabel), h(ConfirmDialog, dialogProps)),
         h('output', null, log));
     }
     return mountReact(root, h(App));
@@ -77,7 +77,7 @@ const fixture: FixtureCase = {
           vh(vue.ConfirmDialog, { ...question('remove', () => { note('confirmed'); loading.value = true; }), loading: loading.value, loadingMessage: text.working }, trigger('remove')),
           vh(vue.ConfirmDialog, question('notice', () => { note('noted'); open.value = undefined; }), trigger('notice')),
           vh(vue.ConfirmDialog, question('reject', data => { note(answerOf(data)); open.value = undefined; }), { ...trigger('reject'), default: () => vh('label', { class: 'hw-field' }, [vh('span', { class: 'hw-label' }, text.reason), vh('input', { class: 'hw-input', name: 'reason', required: true })]) }),
-          vh(vue.Button, { ...secondary, 'aria-haspopup': 'dialog', onClick: () => { void confirm({ ...leave, tone: tones.leave }).then(answer => note(answer ? 'left' : 'stayed')); } }, () => leaveLabel), vh(vue.ConfirmDialog, dialogProps.value),
+          ...context.params.has('ask') ? [vh(vue.Button, { ...secondary, 'aria-haspopup': 'dialog', onClick: () => { void confirm({ ...leave, tone: tones.leave }).then(answer => note(answer ? 'left' : 'stayed')); } }, () => leaveLabel), vh(vue.ConfirmDialog, dialogProps.value)] : [],
           vh('output', log.value),
         ]);
       },
@@ -97,13 +97,14 @@ const fixture: FixtureCase = {
         <hw-confirm-dialog tone="warning" [title]="text.reject.title" [description]="text.reject.description" [confirmLabel]="text.reject.confirmLabel" [cancelLabel]="text.reject.cancelLabel" [open]="open() === 'reject'" (openChange)="turn('reject', $event)" (confirmed)="note(answerOf($event)); open.set(undefined)">
           <ng-template hwConfirmDialogContent><label class="hw-field"><span class="hw-label">{{ text.reason }}</span><input class="hw-input" name="reason" required></label></ng-template>
         </hw-confirm-dialog>
-        <button hwButton type="button" variant="secondary" aria-haspopup="dialog" (click)="ask(question)">{{ text.leave.open }}</button><hw-confirm-dialog #question />
+        @if (asks) {<button hwButton type="button" variant="secondary" aria-haspopup="dialog" (click)="ask(question)">{{ text.leave.open }}</button><hw-confirm-dialog #question />}
         <output>{{ log() }}</output>
       </div>`,
     })
     class FixtureConfirmDialog {
       readonly text = texts(context);
       readonly answerOf = answerOf;
+      readonly asks = context.params.has('ask');
       readonly log = signal('');
       readonly open = signal<keyof Texts | undefined>(undefined);
       readonly loading = signal(false);

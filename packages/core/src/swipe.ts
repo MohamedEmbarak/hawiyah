@@ -52,7 +52,7 @@ function scrolls(target: Element, area: Element, axis: Axis, distance: number): 
 
 function trackSwipe(area: HTMLElement, handlers: SwipeHandlers): () => void {
   const view = getView(area); if (!view) return () => {};
-  const document = area.ownerDocument; const scope = createCleanup(); let endPress: (() => void) | undefined; let endClickWait: (() => void) | undefined;
+  const document = area.ownerDocument; const scope = createCleanup(); let endPress: (() => void) | undefined;
   scope.listen(area, 'pointerdown', event => {
     const down = event as PointerEvent; const target = down.target as Element;
     if (endPress || taken.has(down) || (down.pointerType !== 'touch' && down.pointerType !== 'pen') || down.button !== 0) return;
@@ -88,7 +88,8 @@ function trackSwipe(area: HTMLElement, handlers: SwipeHandlers): () => void {
       const { x, y } = note(event); const [first] = points; const elapsed = event.timeStamp - first!.time;
       // Two events of one moment say nothing about a speed.
       const speed = (from: number, to: number) => elapsed >= 10 ? (to - from) / elapsed : 0;
-      if (active) { endClickWait?.(); endClickWait = suppressClick(view); }
+      // This wait does not end with the swipe area: a component that closes gives the area up before the browser sends the click.
+      if (active) suppressClick(view);
       finish({ x, y, speedX: speed(first!.x, event.clientX), speedY: speed(first!.y, event.clientY) }, event);
     });
     listen('pointercancel', (_, own) => { if (own) finish(); });
@@ -100,7 +101,7 @@ function trackSwipe(area: HTMLElement, handlers: SwipeHandlers): () => void {
       if ((event.target as Element).matches?.('[draggable="true"]')) finish(); else event.preventDefault();
     }, true);
   });
-  scope.add(() => { endPress?.(); endClickWait?.(); });
+  scope.add(() => endPress?.());
   return scope.destroy;
 }
 

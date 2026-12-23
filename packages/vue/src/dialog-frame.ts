@@ -2,8 +2,9 @@
 // the calendar of DatePicker. Core `createModal` holds the behaviour. Internal: not exported from the package entry.
 import { inject, onBeforeUnmount, onUpdated, provide, ref, watch } from 'vue';
 import type { ExtractPropTypes, InjectionKey, PropType, Ref } from 'vue';
-import type { CloseRequest, FocusTarget } from '@hawiyah/core';
+import type { CloseRequest, ContentMount, FocusTarget } from '@hawiyah/core';
 import { createModal, type Modal, type ModalSettings } from '@hawiyah/core/internal';
+import { useContentMount } from './content-mount.js';
 import { listener, listens, useValue } from './shared.js';
 import type { Tone } from './shared.js';
 
@@ -51,7 +52,7 @@ export const drawerLook = {
   /** On a window narrower than 40rem: a sheet at the lower edge, or the whole window; `side` without it. */
   narrowLayout: String as PropType<'side' | 'sheet' | 'full'>,
 } as const;
-interface Look { side?: string; size?: string; variant?: string; tone?: Tone; placement?: string; narrowLayout?: string; surface?: string }
+interface Look { side?: string; size?: string; variant?: string; tone?: Tone; placement?: string; narrowLayout?: string; surface?: string; mount?: ContentMount }
 export const modalEmits = {
   'update:open': (_open: boolean) => true,
   /** The movement of opening or closing has ended, with the state that was reached. */
@@ -88,6 +89,7 @@ export function useModal(component: string, props: Readonly<ExtractPropTypes<typ
   const emit = context.emit as (event: 'update:open' | 'openChangeComplete' | 'closeRequest', value: boolean | CloseRequest) => void;
   const element = ref<HTMLDialogElement>() as Ref<HTMLDialogElement | undefined>; const closings = ref(0);
   const model = useValue(() => props.open, props.defaultOpen, value => emit('update:open', value));
+  const { present, ended } = useContentMount(() => props.mount ?? 'all', model.value);
   let modal: Modal | undefined; let opener: HTMLElement | null = null;
   const parts: Record<Reference, string[]> = { 'aria-labelledby': [], 'aria-describedby': [] };
   // The parts come and go without a render of the dialog, so their ids are written here and not in the markup. A name that
@@ -112,7 +114,7 @@ export function useModal(component: string, props: Readonly<ExtractPropTypes<typ
   const settings = (): ModalSettings => ({
     component, closeOnBackdrop: props.closeOnBackdrop, closeOnEscape: props.closeOnEscape, initialFocus: props.initialFocus, defaultFocus, finalFocus: props.finalFocus,
     onCloseRequest: listens(props.onCloseRequest) ? request => emit('closeRequest', request) : undefined,
-    onClose: close, onOpenChangeComplete: open => emit('openChangeComplete', open),
+    onClose: close, onOpenChangeComplete: open => { ended(open); emit('openChangeComplete', open); },
   });
   watch([model.value, element, closings], ([open, dialog]) => {
     if (!dialog) return;
@@ -137,5 +139,5 @@ export function useModal(component: string, props: Readonly<ExtractPropTypes<typ
   };
   // The shape of the Popover and Menu slot. A modal dialog hides its trigger, so nothing on it says whether the dialog is open.
   const triggerAttrs = { 'aria-haspopup': 'dialog' as const, onClick: (event: MouseEvent) => show(event) };
-  return { open: model.value, close, requestClose, bindings, trigger: () => ({ attrs: triggerAttrs, open: model.value.value }) };
+  return { open: model.value, present, close, requestClose, bindings, trigger: () => ({ attrs: triggerAttrs, open: model.value.value }) };
 }

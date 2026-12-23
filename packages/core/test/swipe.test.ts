@@ -17,7 +17,8 @@ function swipe(target: EventTarget, points: Point[], options: PointerEventInit =
 }
 /** Slow enough that only the distance counts: every 10 pixels take 100 milliseconds. */
 const slowly = (from: [number, number], to: [number, number]): Point[] => { const steps = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1])) / 10; return Array.from({ length: steps + 1 }, (_, step) => [from[0] + (to[0] - from[0]) * step / steps, from[1] + (to[1] - from[1]) * step / steps, step * 100] as Point); };
-const click = (target: Element) => { const event = new MouseEvent('click', { bubbles: true, cancelable: true }); target.dispatchEvent(event); return event; };
+/** The click that a browser sends for a press. `element.click()` is the one of a script. */
+const click = (target: Element) => { const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }); target.dispatchEvent(event); return event; };
 const size = (element: Element, properties: Record<string, number>) => { for (const [name, value] of Object.entries(properties)) Object.defineProperty(element, name, { configurable: true, writable: true, value }); };
 
 describe('createSwipe', () => {
@@ -82,6 +83,16 @@ describe('createSwipe', () => {
     // Also after a swipe that returned; and a browser that sends no click costs nothing.
     swipe(target, slowly([200, 50], [180, 50])); click(target); expect(heard).toHaveBeenCalledTimes(2); swipe(target, slowly([200, 50], [180, 50])); vi.advanceTimersByTime(400); click(target); expect(heard).toHaveBeenCalledTimes(3);
   });
+  it('[SWIPE-04] stops the click also when the swipe area ends with the swipe, as it does in a component that closes', () => {
+    for (const how of ['in the handler', 'after it']) {
+      const heard = vi.fn(); document.addEventListener('click', heard); ends.push(() => document.removeEventListener('click', heard)); const { target, control } = pages('<a href="#">Link</a>', { onEnd: () => { if (how === 'in the handler') control.destroy(); } });
+      swipe(target, slowly([200, 50], [100, 50])); control.destroy(); expect(click(target).defaultPrevented, how).toBe(true); expect(heard, how).not.toHaveBeenCalled(); click(target); expect(heard, how).toHaveBeenCalledTimes(1);
+    }
+  });
+  it('[SWIPE-04] leaves the click of a script alone, in the handler and after it', () => {
+    const button = document.createElement('button'); document.body.append(button); const pressed = vi.fn(); button.addEventListener('click', pressed); const { target } = pages(undefined, { onEnd: () => button.click() });
+    swipe(target, slowly([200, 50], [100, 50])); expect(pressed).toHaveBeenCalledTimes(1); button.click(); expect(pressed).toHaveBeenCalledTimes(2); expect(click(target).defaultPrevented).toBe(true);
+  });
   it('[SWIPE-06] keeps the browser from dragging a link or an image away under a pen, and leaves a finger that rests to it', () => {
     const pen = { pointerType: 'pen' }; const drag = (target: EventTarget) => { const event = new Event('dragstart', { bubbles: true, cancelable: true }); target.dispatchEvent(event); return !event.defaultPrevented; };
     for (const markup of ['<a href="#">Link</a>', '<img alt="">', '<a href="#" draggable="false">Link</a>']) {
@@ -93,7 +104,9 @@ describe('createSwipe', () => {
   });
   it('[SWIPE-05] ends in the middle of a swipe with the item in view, and leaves nothing behind', () => {
     const left = countListeners(); const { target, turns, control } = pages(); send(target, 'pointerdown', [200, 50, 0]); send(target, 'pointermove', [100, 50, 100]); control.destroy(); control.destroy(); expect(turns).toEqual([0]); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0);
-    const second = pages(); swipe(second.target, slowly([200, 50], [100, 50])); second.control.destroy(); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0); swipe(second.target, slowly([200, 50], [100, 50])); expect(second.turns).toEqual([1]);
+    const second = pages(); swipe(second.target, slowly([200, 50], [100, 50])); second.control.destroy();
+    // The click of the finger is still on its way. The wait for it is all that is left, and it ends by itself.
+    expect(left()).toEqual(['window:click', 'window:pointerdown', 'window:keydown']); vi.advanceTimersByTime(400); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0); swipe(second.target, slowly([200, 50], [100, 50])); expect(second.turns).toEqual([1]);
   });
 });
 
@@ -147,6 +160,7 @@ describe('bindSwipeDismiss', () => {
   it('[SWIPE-12] ends at any moment, also while onDismiss runs, and leaves nothing behind', () => {
     const left = countListeners(); const during = drawer(); send(during.target, 'pointerdown', [0, 0, 0]); send(during.target, 'pointermove', [300, 0, 100]); during.stop(); during.stop(); expect(during.element.getAttributeNames()).toEqual([]);
     const leaving = drawer(); swipe(leaving.target, slowly([0, 0], [300, 0])); leaving.stop(); expect(leaving.element.getAttributeNames()).toEqual([]);
-    let stop: () => void = () => {}; const built = drawer({ onDismiss: () => { stop(); return true; } }); stop = built.stop; swipe(built.target, slowly([0, 0], [300, 0])); expect(built.element.getAttributeNames()).toEqual([]); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0);
+    let stop: () => void = () => {}; const built = drawer({ onDismiss: () => { stop(); return true; } }); stop = built.stop; swipe(built.target, slowly([0, 0], [300, 0])); expect(built.element.getAttributeNames()).toEqual([]);
+    expect(left()).toEqual(['window:click', 'window:pointerdown', 'window:keydown']); vi.advanceTimersByTime(400); expect(left()).toEqual([]); expect(vi.getTimerCount()).toBe(0);
   });
 });

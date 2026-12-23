@@ -319,7 +319,8 @@ panel open.
 `createPopover` and `createMenu` keep an open panel inside the viewport: it is
 shifted on opening and on resize, in both directions of text. `data-align="end"`
 on the root (or the option `align`) lines the panel up with the end edge of the
-trigger instead of the start edge.
+trigger instead of the start edge. `onOpenChangeComplete(open)` and `hw:change` with
+`{ openChangeComplete: open }` tell when the movement of a popover has ended.
 
 `createTreeView` sets the indentation of each row (`--hw-tree-depth`, from the
 authored `aria-level`), so authored markup shows every level at one indent until

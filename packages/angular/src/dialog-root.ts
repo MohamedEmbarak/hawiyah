@@ -2,6 +2,7 @@ import { Component, Directive, ElementRef, forwardRef, inject, Input } from '@an
 import type { AfterContentChecked, DoCheck, OnDestroy } from '@angular/core';
 import type { IconName } from '@hawiyah/core';
 import { HwButtonDirective } from './button';
+import { HwOverlayContentDirective, type HwOverlayContentContext } from './content-mount';
 import { dialogHeaderStart } from './dialog-template';
 import { HwFeaturedIconComponent } from './featured-icon';
 import { injectHostAttribute } from './host-attributes';
@@ -45,6 +46,14 @@ export class HwDrawerRootDirective extends HwAuthoredDialogDirective {
   /** Ground of the drawer: white, which suits a dark or busy page, or grey for a light one; `default` without it. */
   @Input() surface?: 'default' | 'muted';
   protected readonly component = 'hwDrawerRoot';
+}
+
+/** What a dialog or a drawer renders when its input `mount` says so. In the packaged ones it stands in the body, in
+ * `hwDialogRoot` and `hwDrawerRoot` where it is written. `let-close="close"` closes the dialog. */
+@Directive({selector: 'ng-template[hwDialogContent], ng-template[hwDrawerContent]', standalone: true})
+export class HwDialogContentDirective extends HwOverlayContentDirective {
+  protected readonly content = injectModal('hwDialogContent').lazy;
+  static ngTemplateContextGuard(_directive: HwDialogContentDirective, context: unknown): context is HwOverlayContentContext { return true; }
 }
 
 /** Holds the title and, beside it, a button with `hwDialogClose`. It stays in view while the body scrolls. */

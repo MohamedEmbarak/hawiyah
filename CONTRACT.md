@@ -586,7 +586,7 @@ Something that happened in the component is a past participle.
 | `markedRead` | `hw-notification-list` | the id of the notification |
 | `preferencesRequested` | `hw-cookie-consent` | nothing |
 | `confirmed` | `hw-confirm-dialog` | the `FormData` of its content, empty without any |
-| `openChangeCompleted` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-confirm-dialog`, `dialog[hwDialogRoot]`, `dialog[hwDrawerRoot]` | the state that was reached when the movement had ended |
+| `openChangeCompleted` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-confirm-dialog`, `dialog[hwDialogRoot]`, `dialog[hwDrawerRoot]`, `hw-popover` | the state that was reached when the movement had ended |
 | `closed` | `hw-dialog`, `hw-drawer`, `dialog[hwDialogRoot]`, `dialog[hwDrawerRoot]` | the `returnValue` of the native dialog, whoever closed it |
 
 An action with a name of its own has the same noun in every adapter.
@@ -665,7 +665,14 @@ report, the focus, then the movement and its report. Nothing waits for a movemen
   Fields, sliders, selected text and what scrolls sideways keep the movement for
   themselves, and so does an area with `data-hw-no-swipe`, such as a map.
 - `openChangeComplete` (`(openChangeCompleted)` in Angular) reports the state that was
-  reached when the movement has ended, and at once where nothing moves.
+  reached when the movement has ended, and at once where nothing moves. Popover has it too.
+- `mount` (`all`, the default, `visited` or `active`) says when the content of a dialog, a
+  drawer or a popover is rendered: from the start, with the first opening, after which it
+  stays, or only while it is open. The element that opens, its title and its description
+  are always there, so `aria-controls` finds its target.
+  `active` takes the content away when the movement of closing has ended. In Angular it
+  works on `<ng-template hwDialogContent>`, `hwDrawerContent` and `hwPopoverContent`; in
+  vanilla the markup, and so the content, belongs to the application.
 - While a dialog is open the page behind it does not scroll, and one backdrop darkens
   it, however many dialogs are open.
 - The look is a set of attributes on the native dialog, so a server writes the same page:

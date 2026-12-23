@@ -689,7 +689,8 @@ import from it. The comment of each function in `src/` is its reference.
   state. It uses `openWithFocus`, `createCloseRequest`, `cancelDialog` (closes as Escape
   does), `lockPageScroll`, `getOpenModal`, `observeVisibleArea` (the on-screen keyboard),
   `observeScrollableBody` (a stop for the keyboard) and `afterMotion` (the end of a
-  movement). `observeOpenModal` and `prepareAnnouncer` (the regions of `announce`, in
+  movement). `holdsContent` says whether the content of an overlay is rendered, from its
+  `ContentMount` and what has become of it. `observeOpenModal` and `prepareAnnouncer` (the regions of `announce`, in
   advance) are for what stands outside a dialog. ConfirmDialog adds
   `createConfirmQuestion` (one open question, one answer), `getConfirmFocus` and
   `holdFields` (read-only fields for as long as the application works with them).

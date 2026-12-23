@@ -1,7 +1,7 @@
 import { createCleanup, createTypeahead, getNextEnabledIndex, isDisabled, isTypeaheadKey, restoreFocus } from '@hawiyah/core/internal';
 import { emit, eventElement, remember, required } from './dom.js';
 import type { PopoverOptions, PopoverController } from './popover.js';
-import { createPopover } from './popover.js';
+import { createDisclosure } from './popover.js';
 
 export interface MenuOptions { onAction?: (value: string) => void; onOpenChange?: (open: boolean) => void; align?: PopoverOptions['align'] }
 export type MenuController = PopoverController;
@@ -11,7 +11,7 @@ export function createMenu(root: HTMLElement, options: MenuOptions = {}): MenuCo
   remember(scope, trigger, ['aria-haspopup']); remember(scope, panel, ['role']); trigger.setAttribute('aria-haspopup', 'menu'); panel.setAttribute('role', 'menu');
   items.forEach(item => { remember(scope, item, ['tabindex']); item.tabIndex = -1; });
   const typeahead = createTypeahead(); scope.add(() => typeahead.reset());
-  const disclosure = createPopover(root, { align: options.align, onOpenChange: open => { if (!open) typeahead.reset(); options.onOpenChange?.(open); } });
+  const disclosure = createDisclosure(root, { align: options.align, onOpenChange: open => { if (!open) typeahead.reset(); options.onOpenChange?.(open); } });
   const focus = (index: number) => { if (index < 0) return; items.forEach((item, position) => { item.tabIndex = position === index ? 0 : -1; }); items[index]!.focus(); };
   const navigate = (current: number, key: string) => focus(getNextEnabledIndex(current, key, items.map(item => ({ disabled: isDisabled(item) })), 'ltr', 'vertical'));
   scope.listen(trigger, 'keydown', event => { const key = event as KeyboardEvent; if (isDisabled(trigger) || key.altKey || key.ctrlKey || key.metaKey) return; if (['ArrowDown', 'ArrowUp'].includes(key.key)) { event.preventDefault(); disclosure.show(); navigate(-1, key.key); } });

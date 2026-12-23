@@ -8,7 +8,7 @@ const WIDE = { width: 1280, height: 720 }, NARROW = { width: 360, height: 640 };
 type Step = readonly [x: number, y: number, ms: number];
 /** `count` even steps over x and y pixels. */
 const steps = (x: number, y: number, count: number, ms: number): Step[] => Array.from({ length: count }, () => [x / count, y / count, ms] as const);
-/** A finger that stops before it leaves has no speed. */
+/** A finger that stops before it leaves has no speed. The speed is that of the last 100 milliseconds. */
 const REST: Step = [0, 0, 160];
 
 /** Puts a finger on the middle of `target`, moves it, and lets go. Returns whether the click that a browser sends then was held back. */
@@ -38,7 +38,7 @@ for (const adapter of ADAPTERS) {
     }
     const drawer = await show(root, name), title = drawer.getByRole('heading').first(), heard = await root.locator('output').textContent();
     for (const [way, path, end] of [
-      ['not far enough', [...steps(out * 120, 0, 5, 20), REST], undefined], ['on its way back', [...steps(out * 300, 0, 5, 20), ...steps(out * -60, 0, 4, 14)], undefined],
+      ['not far enough', [...steps(out * 120, 0, 5, 20), REST], undefined], ['on its way back', [...steps(out * 300, 0, 5, 20), ...steps(out * -60, 0, 10, 14)], undefined],
       ['across', [...steps(0, 40, 3, 14), ...steps(out * 300, 0, 5, 14)], undefined], ['the other way', steps(out * -200, 0, 5, 14), undefined], ['ended by the browser', steps(out * 300, 0, 5, 14), 'pointercancel'],
     ] as Array<[string, Step[], 'pointercancel' | undefined]>) { await finger(title, path, end); await expect.poll(() => offset(drawer), way).toBe(''); await expect(drawer, way).toBeVisible(); await expect(drawer, way).not.toHaveAttribute('data-hw-swiping'); }
     await expect(root.locator('output')).toHaveText(heard!);

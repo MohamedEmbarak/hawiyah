@@ -65,7 +65,7 @@ const fixture: FixtureCase = {
     function One({ kind, note }: { kind: Kind; note: (word: string) => void }) {
       const keep = useRef<HTMLInputElement>(null), [gone, setGone] = useState(false), more = `react-${kind}-more`;
       if (gone) return null;
-      return h(kind === 'dialog' ? Dialog : Drawer, {
+      return h((kind === 'dialog' ? Dialog : Drawer) as typeof Dialog, {
         title: text.title[kind], closeLabel: text.close, trigger: h(Button, null, text.open[kind]),
         onCloseRequest: (request: CloseRequest) => { note(`request:${request.reason}`); if (keep.current!.checked) request.preventDefault(); },
         onOpenChange: (open: boolean) => note(`open:${open}`), onOpenChangeComplete: (open: boolean) => note(`complete:${open}`),

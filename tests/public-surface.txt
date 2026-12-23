@@ -411,6 +411,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwDialogBodyDirective
     HwDialogCloseComponent
     HwDialogComponent
+    HwDialogContentDirective
     HwDialogDescriptionDirective
     HwDialogFooterDirective
     HwDialogHeaderComponent
@@ -453,6 +454,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwPasswordFieldComponent
     HwPinInputComponent
     HwPopoverComponent
+    HwPopoverContentDirective
     HwPopoverTriggerDirective
     HwPortalFooterComponent
     HwPortalHeaderComponent
