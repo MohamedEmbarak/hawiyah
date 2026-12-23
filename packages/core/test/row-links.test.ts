@@ -36,8 +36,15 @@ describe('bindRowLinks', () => {
     // The right button opens the menu of the browser, and Shift and Alt have a meaning of their own.
     press('#cell', { button: 2 }, 'auxclick'); press('#cell', { shiftKey: true }); press('#cell', { altKey: true }); expect(open).toHaveBeenCalledTimes(3); expect(followed).toEqual([]);
   });
-  it('[ROW-LINK-03] the middle button does not start to scroll the page on such a row', () => {
-    const { press } = table(ROW); expect(press('#cell', { button: 1 }, 'mousedown').defaultPrevented).toBe(true); expect(press('#cell', { button: 0 }, 'mousedown').defaultPrevented).toBe(false); expect(press('button', { button: 1 }, 'mousedown').defaultPrevented).toBe(false);
+  it('[ROW-LINK-03] the middle button does not scroll the page, and a press with Ctrl does not mark the cell, as Firefox would', () => {
+    const { press } = table(ROW); const held = (selector: string, init: MouseEventInit) => press(selector, init, 'mousedown').defaultPrevented;
+    expect([held('#cell', { button: 1 }), held('#cell', { ctrlKey: true }), held('#cell', { metaKey: true })]).toEqual([true, true, true]);
+    // A plain press can mark text, the right button opens a menu, and a control keeps every press.
+    expect([held('#cell', {}), held('#cell', { button: 2 }), held('button', { button: 1 }), held('button', { ctrlKey: true })]).toEqual([false, false, false, false]);
+  });
+  it('[ROW-LINK-03] a text that was marked before does not stop a press for a new tab', () => {
+    const { press } = table(ROW); const open = vi.spyOn(window, 'open').mockReturnValue(null); vi.spyOn(document, 'getSelection').mockReturnValue({ isCollapsed: false, toString: () => 'Open' } as unknown as Selection);
+    press('#cell', { ctrlKey: true }); press('#cell', { button: 1 }, 'auxclick'); expect(open).toHaveBeenCalledTimes(2);
   });
   it('[ROW-LINK-04] a row without a link is reported once and does nothing, and what is no entry says nothing', () => {
     const { press } = table('<tr><th scope="row">Tax return</th><td id="cell">Open</td></tr><tr><td colspan="4" id="empty">No requests</td></tr><tr><td><span class="hw-skeleton"></span></td><td></td></tr><tr class="hw-table-group"><th colspan="2" id="group">North</th></tr><tr class="hw-table-details"><td id="details">More</td></tr>');

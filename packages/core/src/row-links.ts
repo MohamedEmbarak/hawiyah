@@ -10,6 +10,7 @@ const OWN_PRESS = 'a, button, input, select, textarea, label, summary, option, [
 const ROW = 'tbody > tr:not(.hw-table-details, .hw-table-group)';
 
 const linkOf = (row: HTMLElement) => row.querySelector<HTMLAnchorElement>('a[href][data-hw-row-link]') ?? row.querySelector<HTMLAnchorElement>('th[scope="row"] a[href]');
+const opensAside = ({ button, ctrlKey, metaKey }: MouseEvent) => button === 1 || (button === 0 && (ctrlKey || metaKey));
 /** The row of the text for "no entries" and the placeholders of a loading table lead nowhere. */
 const isEntry = ({ cells }: HTMLTableRowElement) => !(cells.length === 1 && cells[0]!.colSpan > 1) && !Array.from(cells).some(cell => cell.querySelector(':scope > .hw-skeleton'));
 
@@ -38,15 +39,15 @@ export function bindRowLinks(table: HTMLElement): RowLinks {
     return control && row.contains(control) ? undefined : row;
   };
   const open = (event: Event) => {
-    const press = event as MouseEvent; const middle = press.type === 'auxclick';
-    if ((middle && press.button !== 1) || press.shiftKey || press.altKey) return;
-    const row = pressed(press); const selection = table.ownerDocument.getSelection();
+    const press = event as MouseEvent; if ((press.type === 'auxclick' && press.button !== 1) || press.shiftKey || press.altKey) return;
+    const row = pressed(press); const aside = opensAside(press); const selection = aside ? null : table.ownerDocument.getSelection();
     if (!row || (selection && !selection.isCollapsed && selection.toString().trim())) return;
     const link = linkOf(row);
-    if (!link) report(row); else if (middle || press.ctrlKey || press.metaKey) view.open(link.href, '_blank', 'noopener'); else link.click();
+    if (!link) report(row); else if (aside) view.open(link.href, '_blank', 'noopener'); else link.click();
   };
-  // On Windows the middle button starts to scroll the page, except on a link.
-  const hold = (event: Event) => { if ((event as MouseEvent).button !== 1) return; const row = pressed(event); if (row && linkOf(row)) event.preventDefault(); };
+  // On Windows the middle button starts to scroll the page, except on a link, and in Firefox a press with Ctrl marks the cell.
+  // Both are held back, so such a press marks nothing and leaves alone what was marked before.
+  const hold = (event: Event) => { if (!opensAside(event as MouseEvent)) return; const row = pressed(event); if (row && linkOf(row)) event.preventDefault(); };
   for (const row of Array.from(own()?.querySelectorAll<HTMLTableRowElement>(`:scope > ${ROW}`) ?? [])) if (isEntry(row) && !linkOf(row)) report(row);
   const listeners = [['click', open], ['auxclick', open], ['mousedown', hold]] as const;
   for (const [type, listener] of listeners) table.addEventListener(type, listener);

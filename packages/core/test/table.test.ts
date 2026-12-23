@@ -124,13 +124,29 @@ describe('observeTableArea', () => {
     for (const cell of area.querySelectorAll<HTMLElement>('[data-sticky], tfoot td')) cell.style.position = ''; report(FakeResizeObserver, [area]);
     expect(lengths(area)).toEqual({ caption: '30px', 'sticky-start': '', 'sticky-end': '', footer: '' }); observer.destroy(); expect(area.hasAttribute('style')).toBe(false);
   });
-  it('[TABLE-CORE-14] brings a control into view that the Tab key has reached beside a column that stays', () => {
-    const { area } = start({ scrollWidth: 800 }); const calls: string[] = [];
-    for (const element of [area, ...area.querySelectorAll<HTMLElement>('a, button')]) element.scrollIntoView = options => { calls.push(`${element.textContent} ${(options as ScrollIntoViewOptions).inline}`); };
-    const release = (element: Element, key: string) => element.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true })); const [link, open, menu] = area.querySelectorAll('a, button');
-    release(open!, 'Tab'); expect(calls).toEqual(['Open nearest']);
-    // The area itself, what stays in view anyway, and another key move nothing.
-    for (const [element, key] of [[area, 'Tab'], [link!, 'Tab'], [menu!, 'Tab'], [open!, 'Enter']] as const) release(element, key); expect(calls).toHaveLength(1);
+  it('[TABLE-CORE-13] where the browser places the shadows wrong from right to left, it writes by how much', () => {
+    // Safari puts the small part of the trial 9px from the edge at which it has to stand.
+    const place = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) { return new DOMRect((this as HTMLElement).style.position === 'sticky' ? 9 : 0, 0, 0, 0); });
+    const frame = document.createElement('iframe'); document.body.append(frame); const page = frame.contentDocument!; page.body.innerHTML = '<div><table></table></div>'; const area = page.querySelector('div')!;
+    // The page of the frame has its own window, so its own trial.
+    const own = frame.contentWindow as unknown as typeof globalThis; vi.spyOn(own.Element.prototype, 'getBoundingClientRect').mockImplementation(place.getMockImplementation()!);
+    size(area, { clientWidth: 300, clientHeight: 200, scrollWidth: 880, scrollHeight: 200, scrollLeft: 0, scrollTop: 0 }); const observer = observeTableArea(area, () => {}); ends.push(observer.destroy);
+    const written = () => area.style.getPropertyValue('--hw-table-scroll-correction'); expect(written()).toBe('580px'); expect(page.body.children).toHaveLength(1);
+    size(area, { scrollWidth: 300 }); observer.refresh(); expect(written()).toBe(''); size(area, { scrollWidth: 880 }); observer.refresh(); expect(written()).toBe('580px'); observer.destroy(); expect(area.hasAttribute('style')).toBe(false);
+    // Any other browser places them right.
+    vi.restoreAllMocks(); expect(start({ scrollWidth: 800 }).area.style.getPropertyValue('--hw-table-scroll-correction')).toBe('');
+  });
+  it('[TABLE-CORE-14] brings a control into view that the Tab key has reached beneath what stays in view', () => {
+    const { area } = start({ scrollWidth: 800, scrollLeft: 120 }, true); const calls: string[] = []; const at = () => area.scrollLeft;
+    for (const element of [area, ...area.querySelectorAll<HTMLElement>('a, button')]) element.scrollIntoView = options => { const { block, inline } = options as ScrollIntoViewOptions; calls.push(`${element.textContent} ${block} ${inline}`); area.scrollLeft = 0; };
+    const release = (element: Element, key: string) => { area.scrollLeft = 120; element.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true })); }; const [link, open, menu] = area.querySelectorAll('a, button');
+    release(open!, 'Tab'); expect(calls).toEqual(['Open nearest nearest']); expect(at()).toBe(0);
+    // A column that stays in view shows its controls wherever the area has scrolled sideways, so that way does not change.
+    release(link!, 'Tab'); expect(at()).toBe(120); release(menu!, 'Tab'); expect(at()).toBe(120); expect(calls).toHaveLength(3);
+    // On a narrow table the same columns scroll with the others.
+    link!.closest('th')!.style.position = ''; release(link!, 'Tab'); expect(at()).toBe(0);
+    // The area itself and another key move nothing.
+    release(area, 'Tab'); release(open!, 'Enter'); expect(calls).toHaveLength(4);
   });
   it('[TABLE-CORE-15] leaves nothing behind, and does nothing after its end', () => {
     vi.useFakeTimers(); const left = countListeners(); const { area, seen, observer } = start({ scrollWidth: 800 }); expect(left().length).toBeGreaterThan(0); observer.refresh(); observer.destroy(); observer.destroy();
