@@ -2,9 +2,9 @@ import { computed, defineComponent, h, mergeProps, onUpdated, ref, watchEffect }
 import type { PropType } from "vue";
 import { prepareRemovalFocus } from "@hawiyah/core";
 import { isDisabled, setOwnValidity } from "@hawiyah/core/internal";
-import { decorate } from "./field.js";
+import { controlAttributes, renderField, useFieldControl } from "./field.js";
 import { Icon } from "./icon.js";
-import { controlHandle, textOf, useFailedSubmission, useField, useFormReset, useSettings, useValue, validity } from "./shared.js";
+import { controlHandle, textOf, useFormReset, useSettings, useValue, validity } from "./shared.js";
 import { arrayProps } from "./value-props.js";
 
 export const TagInput = defineComponent({
@@ -16,14 +16,13 @@ export const TagInput = defineComponent({
     getRemoveLabel: [String, Function] as PropType<string | ((tag: string) => string)>,
   },
   emits: { "update:modelValue": (_value: string[]) => true },
-  setup(props, { attrs, emit, expose }) {
-    const field = useField(props, attrs);
+  setup(props, { attrs, slots, emit, expose }) {
     const element = ref<HTMLInputElement>();
     const box = ref<HTMLElement>();
-    useFailedSubmission(element, field.failed);
+    const field = useFieldControl(props, attrs, { element });
     const query = ref("");
     let composing = false;
-    const blocked = () => props.disabled || props.readonly || !!element.value && isDisabled(element.value);
+    const blocked = () => field.value.disabled || field.value.readOnly || !!element.value && isDisabled(element.value);
     const model = useValue(
       () => props.modelValue,
       props.defaultValue,
@@ -36,7 +35,7 @@ export const TagInput = defineComponent({
       if (element.value) element.value.value = "";
     });
     // A value of its own: a render for another reason leaves a custom validity of the application in place.
-    const missing = computed(() => Boolean(field.controlAttrs.value.required && !model.value.value.length));
+    const missing = computed(() => Boolean(field.value.required && !model.value.value.length));
     const settings = useSettings();
     watchEffect(() => setOwnValidity(element.value, validity("TagInput", "requiredMessage", missing.value, props.requiredMessage, "required is set", settings)), { flush: "post" });
     expose(controlHandle(element));
@@ -47,10 +46,10 @@ export const TagInput = defineComponent({
     let removing: (() => void) | undefined;
     onUpdated(() => removing?.());
     return () => {
-      const { name, form, ...rest } = attrs;
-      return decorate(
-        props,
-        field.id.value,
+      const { name, form, ...rest } = attrs, { required, disabled, readOnly } = field.value;
+      return renderField(
+        field.value,
+        slots,
         h("div", { class: "hw-tag-input", ref: box }, [
           h(
             "ul",
@@ -62,7 +61,7 @@ export const TagInput = defineComponent({
                   "button",
                   {
                     type: "button",
-                    disabled: props.disabled || props.readonly,
+                    disabled: disabled || readOnly,
                     "aria-label": textOf("TagInput", "getRemoveLabel", props.getRemoveLabel, [value]),
                     onClick: (event: MouseEvent) => {
                       if (blocked()) return;
@@ -78,23 +77,21 @@ export const TagInput = defineComponent({
                   name,
                   form,
                   value,
-                  disabled: props.disabled,
+                  disabled,
                 }),
               ]),
             ),
           ),
           h(
             "input",
-            mergeProps(rest, field.controlAttrs.value, {
+            mergeProps(rest, controlAttributes(field.value), {
               ref: element,
               form,
               type: "text",
               class: "hw-input",
               value: query.value,
               required: undefined,
-              "aria-required": field.controlAttrs.value.required || undefined,
-              disabled: props.disabled,
-              readonly: props.readonly,
+              "aria-required": required || undefined,
               onInput: (event: Event) => {
                 query.value = (event.target as HTMLInputElement).value;
               },
@@ -118,6 +115,7 @@ export const TagInput = defineComponent({
             }),
           ),
         ]),
+        { bare: true },
       );
     };
   },
