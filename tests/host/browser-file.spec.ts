@@ -80,6 +80,8 @@ for (const policy of Object.keys(policies)) {
 for (const width of [320, 1280]) {
   test(`BROWSER-FILE-10 ${width} px: the example page keeps its margins, and its dialog stands in the middle of the window`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
+    // The dialog moves while it opens.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, 'plain');
     const opener = page.getByRole('button', { name: 'طلب جديد' }), heading = page.getByRole('heading', { level: 1 });
     const boxes = [await heading.boundingBox(), await opener.boundingBox()].map((box) => box!);
