@@ -3,7 +3,8 @@ import type { PropType } from "vue";
 import { filterOptions } from "@hawiyah/core";
 import type { Option } from "@hawiyah/core";
 import { setOwnValidity } from "@hawiyah/core/internal";
-import { controlHandle, needText, optionalText, ownText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset, useSettings, useValue, validity } from "./shared.js";
+import { renderGroup, useFieldControl } from "./field.js";
+import { controlHandle, needText, optionalText, ownText, textOf, useFormReset, useSettings, useValue, validity } from "./shared.js";
 import { arrayProps } from "./value-props.js";
 
 export const MultiSelect = defineComponent({
@@ -22,11 +23,10 @@ export const MultiSelect = defineComponent({
     requiredMessage: String,
   },
   emits: { "update:modelValue": (_value: string[]) => true },
-  setup(props, { attrs, emit, expose }) {
-    const field = useField(props, attrs);
+  setup(props, { attrs, slots, emit, expose }) {
     const element = ref<HTMLInputElement>(), group = ref<HTMLFieldSetElement>();
     expose(controlHandle(group, () => element.value));
-    useFailedSubmission(element, field.failed);
+    const field = useFieldControl(props, attrs, { element, component: "MultiSelect", group: true });
     const query = ref("");
     // The results status stays empty until the reader filters, and again after a reset.
     const announce = ref(false);
@@ -49,43 +49,32 @@ export const MultiSelect = defineComponent({
       resetCount.value++;
     });
     // A value of its own: a render for another reason leaves a custom validity of the application in place.
-    const missing = computed(() => Boolean(field.controlAttrs.value.required && !props.disabled && !selected.value.length));
+    const missing = computed(() => Boolean(field.value.required && !field.value.disabled && !selected.value.length));
     const settings = useSettings();
     watchEffect(() => setOwnValidity(element.value, validity("MultiSelect", "requiredMessage", missing.value, props.requiredMessage, "required is set", settings)), { flush: "post" });
     return () => {
       const options = filterOptions(props.options, query.value);
-      const { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, name, form, ...inputAttrs } = attrs;
-      const legend = optionalText(ariaLabel) || optionalText(ariaLabelledby) ? optionalText(props.label) : needText("MultiSelect", "label", props.label);
+      const { "aria-label": ariaLabel, "aria-labelledby": _ariaLabelledby, name, form, ...inputAttrs } = attrs;
+      const { id, describedBy, invalid, required, disabled, readOnly } = field.value;
       const searchLabel = needText("MultiSelect", "searchLabel", props.searchLabel), selectedMessage = ownText("MultiSelect", "getSelectedMessage", props.getSelectedMessage);
-      const invalid = field.controlAttrs.value["aria-invalid"];
-      return h(
-        "fieldset",
-        {
-          ref: group,
-          class: "hw-field hw-multi-select",
-          disabled: props.disabled,
-          "aria-label": ariaLabel,
-          "aria-labelledby": ariaLabelledby,
-          "aria-describedby": field.controlAttrs.value["aria-describedby"],
-          "aria-invalid": invalid,
-          "data-hw-readonly": props.readonly ? "true" : undefined,
-        },
+      return renderGroup(
+        field.value,
+        slots,
         [
-          legend && h("legend", { class: "hw-label" }, [legend, field.controlAttrs.value.required && requiredMarker()]),
-          searchLabel && h("label", { class: "hw-label", for: field.id.value }, searchLabel),
+          searchLabel && h("label", { class: "hw-label", for: id }, searchLabel),
           h(
             "input",
             mergeProps(inputAttrs, {
               ref: element,
-              id: field.id.value,
+              id,
               // The filter input owns the custom validity, so it belongs to the same form as the values.
               form,
               type: "search",
               class: "hw-input",
-              "aria-required": field.controlAttrs.value.required || undefined,
-              "aria-describedby": field.controlAttrs.value["aria-describedby"],
+              "aria-required": required || undefined,
+              "aria-describedby": describedBy,
               "aria-invalid": invalid,
-              disabled: props.disabled,
+              disabled,
               value: query.value,
               onInput: (event: Event) => {
                 query.value = (event.target as HTMLInputElement).value;
@@ -104,13 +93,13 @@ export const MultiSelect = defineComponent({
                     class: "hw-checkbox",
                     value: option.value,
                     checked: selected.value.includes(option.value),
-                    disabled: props.disabled || option.disabled,
-                    "aria-disabled": props.readonly || undefined,
+                    disabled: disabled || option.disabled,
+                    "aria-disabled": readOnly || undefined,
                     onClick: (event: MouseEvent) => {
-                      if (props.readonly) event.preventDefault();
+                      if (readOnly) event.preventDefault();
                     },
                     onChange: (event: Event) => {
-                      if (props.disabled || props.readonly || option.disabled)
+                      if (disabled || readOnly || option.disabled)
                         return;
                       const box = event.target as HTMLInputElement, kept = model.asked().filter(available);
                       model.set(
@@ -140,22 +129,12 @@ export const MultiSelect = defineComponent({
               name,
               form,
               value,
-              disabled: props.disabled,
+              disabled,
             }),
           ),
-          props.hint &&
-            h(
-              "p",
-              { id: `${field.id.value}-hint`, class: "hw-hint" },
-              props.hint,
-            ),
-          props.error &&
-            h(
-              "p",
-              { id: `${field.id.value}-error`, class: "hw-error" },
-              props.error,
-            ),
         ],
+        // The search input takes the attributes and the id.
+        { root: { ref: group, class: "hw-field hw-multi-select", "aria-label": ariaLabel, "data-hw-readonly": readOnly ? "true" : undefined } },
       );
     };
   },
