@@ -4,7 +4,7 @@ import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@
 import type { IdentifierFormat } from '@hawiyah/core';
 import { getIdentifierInputMode, reportViolation, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
 import { controlAttributes, fieldAppearanceProps, fieldDecorationProps, fieldStateProps, renderField, useFieldControl } from './field.js';
-import { needText, useFieldFocus, useFormReset, useValue } from './shared.js';
+import { controlHandle, needText, useFieldFocus, useFormReset, useValue } from './shared.js';
 
 /** An identity, registration or account number of a known format. Attributes reach the input. */
 export const IdentifierField = defineComponent({
@@ -69,7 +69,7 @@ export const IdentifierField = defineComponent({
     }, { flush: 'post' });
     // The reader did not commit a value that the application gives.
     watch(current, value => { if (value !== typed) { typed = value; committed.value = false; } });
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     return () => {
       const mode = getIdentifierInputMode(props.format), grouped = Boolean(resolveIdentifierFormat(props.format).groups?.length);
       return renderField(field.value, slots, [

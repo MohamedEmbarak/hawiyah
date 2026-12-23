@@ -65,18 +65,18 @@ interface FieldLayout {
   root?: Record<string, unknown>;
   /** Without label, hint and error the control stands without its wrapper, as an InputGroup needs it. */
   bare?: boolean;
-  /** The label holds the control, as that of a checkbox does. Its text is `label`, else what this returns. */
-  choice?: () => VNodeChild;
+  /** The label holds the control, as that of a checkbox does. Its text is `label`, else the default slot. */
+  choice?: boolean;
 }
 /** The frame around one control. The wrapper stays once it is there: one that came or went with a message would replace the
- * control and take its focus. Every control hands over its slots, so that a slot of the frame is one of every control. */
-export function renderField(field: FieldFrame, _slots: Slots, control: VNodeChild, { root = {}, bare = false, choice }: FieldLayout = {}): VNodeChild {
+ * control and take its focus. */
+export function renderField(field: FieldFrame, slots: Slots, control: VNodeChild, { root = {}, bare = false, choice = false }: FieldLayout = {}): VNodeChild {
   const { wrapper, parts } = field;
   wrapper.stands ||= !bare || isDecorated(getCurrentInstance()?.vnode.props ?? {}, wrapper.inField);
   if (!wrapper.stands) return control;
   const attributes = mergeProps({ class: 'hw-field' }, root);
   if (!choice) return fieldBox(field, control, attributes);
-  return h('div', attributes, [h('label', { class: 'hw-choice', for: field.id }, [control, parts.label ?? choice()]), ...messages(parts)]);
+  return h('div', attributes, [h('label', { class: 'hw-choice', for: field.id }, [control, parts.label ?? slots.default?.()]), ...messages(parts)]);
 }
 interface GroupLayout {
   /** Attributes of the fieldset, with its id where the group has one: `givenId` is undefined while it would be generated. */

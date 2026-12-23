@@ -1,11 +1,11 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import type { ComponentPropsWithRef } from 'react';
 import type { Option, Orientation } from '@hawiyah/core';
 import { hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
 import { GroupLayout, splitDecoration, useFieldControl } from './field.js';
 import type { FieldDecoration, FieldName } from './field.js';
-import { assignRef, cx } from './shared.js';
+import { cx, useRootRef } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
 /** Props shared by RadioGroup and CheckboxGroup. Native attributes go to the fieldset. */
@@ -27,9 +27,9 @@ interface ChoiceGroupState {
   message?: (required: boolean | undefined) => string;
 }
 /** The one fieldset of RadioGroup and CheckboxGroup. Internal: not exported from index.ts. */
-export function ChoiceGroup({ component, type, selected, choose, restore, message, options, labelHidden, orientation, name, form, className, ref, ...all }: ChoiceGroupProps & ChoiceGroupState) {
-  const [decoration, props] = splitDecoration(all);
-  const group = useRef<HTMLFieldSetElement | null>(null);
+export function ChoiceGroup(all: ChoiceGroupProps & ChoiceGroupState) {
+  const [decoration, { component, type, selected, choose, restore, message, options, labelHidden, orientation, name, form, className, ref, ...props }] = splitDecoration(all);
+  const [group, assign] = useRootRef(ref);
   const field = useFieldControl(decoration, props, { element: group, component, group: true });
   const { disabled, readOnly } = field;
   const inputs = () => Array.from(group.current?.querySelectorAll<HTMLInputElement>(`input[type="${type}"]`) ?? []);
@@ -44,7 +44,7 @@ export function ChoiceGroup({ component, type, selected, choose, restore, messag
   });
   // A reset is not a reader action: read-only and disabled groups reset too. The extra render writes `checked` back.
   useFormReset(group, restore);
-  return <GroupLayout {...props} field={field} labelHidden={labelHidden} id={field.id} ref={node => { group.current = node; assignRef(ref, node); }} className={cx(`hw-field hw-${type}-group`, className)} data-orientation={orientation}>
+  return <GroupLayout {...props} field={field} labelHidden={labelHidden} id={field.id} ref={assign} className={cx(`hw-field hw-${type}-group`, className)} data-orientation={orientation}>
     <div className="hw-choice-list">{options.map((option, index) => {
       const id = `${field.id}-${index}`;
       const described = hasText(option.description);

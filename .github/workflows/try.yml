@@ -38,10 +38,52 @@ jobs:
       - run: tar xzf built.tgz
       - name: Run
         run: |
-          pnpm exec vitest run --reporter=default tests packages/react packages/vue 2>&1 | tee try.log
+          pnpm exec vitest run --reporter=default packages/core packages/vanilla packages/styles packages/tokens tests 2>&1 | tee try.log
       - name: Report
         if: always()
         run: node .github/try-report.mjs unit-1
+        env: { OUTCOME: '${{ job.status }}' }
+  unit-2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Run
+        run: |
+          pnpm exec vitest run --reporter=default packages/react packages/vue 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs unit-2
+        env: { OUTCOME: '${{ job.status }}' }
+  unit-3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Run
+        run: |
+          pnpm exec vitest run --reporter=default packages/angular 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs unit-3
         env: { OUTCOME: '${{ job.status }}' }
   types:
     runs-on: ubuntu-latest
@@ -82,7 +124,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/busy-motion.spec.ts tests/host/checkbox-group.spec.ts tests/host/date-fields.spec.ts tests/host/error-summary.spec.ts tests/host/field-frame.spec.ts tests/host/filter-panel.spec.ts tests/host/identifier-field.spec.ts tests/host/radio-group.spec.ts tests/host/results-view.spec.ts tests/host/toggle-group.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/field-frame.spec.ts tests/host/identifier-field.spec.ts tests/host/date-fields.spec.ts tests/host/radio-group.spec.ts tests/host/checkbox-group.spec.ts tests/host/error-summary.spec.ts tests/host/field-size.spec.ts tests/host/focus.spec.ts tests/host/shared-rules.spec.ts tests/host/toggle-group.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: chromium }
       - name: Report
         if: always()
@@ -106,7 +148,7 @@ jobs:
         run: pnpm exec playwright install --with-deps firefox > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/busy-motion.spec.ts tests/host/checkbox-group.spec.ts tests/host/date-fields.spec.ts tests/host/error-summary.spec.ts tests/host/field-frame.spec.ts tests/host/filter-panel.spec.ts tests/host/identifier-field.spec.ts tests/host/radio-group.spec.ts tests/host/results-view.spec.ts tests/host/toggle-group.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/field-frame.spec.ts tests/host/identifier-field.spec.ts tests/host/date-fields.spec.ts tests/host/radio-group.spec.ts tests/host/checkbox-group.spec.ts tests/host/error-summary.spec.ts tests/host/field-size.spec.ts tests/host/focus.spec.ts tests/host/shared-rules.spec.ts tests/host/toggle-group.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: firefox }
       - name: Report
         if: always()
@@ -130,7 +172,7 @@ jobs:
         run: pnpm exec playwright install --with-deps webkit > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/busy-motion.spec.ts tests/host/checkbox-group.spec.ts tests/host/date-fields.spec.ts tests/host/error-summary.spec.ts tests/host/field-frame.spec.ts tests/host/filter-panel.spec.ts tests/host/identifier-field.spec.ts tests/host/radio-group.spec.ts tests/host/results-view.spec.ts tests/host/toggle-group.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/field-frame.spec.ts tests/host/identifier-field.spec.ts tests/host/date-fields.spec.ts tests/host/radio-group.spec.ts tests/host/checkbox-group.spec.ts tests/host/error-summary.spec.ts tests/host/field-size.spec.ts tests/host/focus.spec.ts tests/host/shared-rules.spec.ts tests/host/toggle-group.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: webkit }
       - name: Report
         if: always()

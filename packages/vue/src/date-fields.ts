@@ -5,7 +5,7 @@ import type { CalendarSystem, DateFieldPart, DateFieldParts, DateFieldsViolation
 import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, normalizeDateFieldText, reportViolation, rewriteInputText, setOwnValidity, splitDateMessage } from '@hawiyah/core/internal';
 import type { DateFieldsDraft } from '@hawiyah/core/internal';
 import { fieldAppearanceProps, fieldDecorationProps, fieldStateProps, renderGroup, useFieldControl } from './field.js';
-import { needText, sharedText, useFailedSubmission, useFieldFocus, useFormReset, useSettings, useValue } from './shared.js';
+import { controlHandle, needText, sharedText, useFailedSubmission, useFieldFocus, useFormReset, useSettings, useValue } from './shared.js';
 
 /** A known date, such as a birth date, typed as day, month and year. Attributes reach the fieldset. */
 export const DateFields = defineComponent({
@@ -97,16 +97,16 @@ export const DateFields = defineComponent({
     useFormReset(element, () => { draft.value = undefined; committed.value = ''; model.set(props.defaultValue); }, () => {
       for (const part of DATE_FIELD_PARTS) { const target = input(part); if (target) target.value = state.value.parts[part]; }
     });
-    const focus = () => input('day')?.focus();
+    const handle = controlHandle(element, () => input('day'));
     let presence: ReturnType<typeof observeFieldValue>[] = [];
     let label: ReturnType<typeof bindGroupLabel> | undefined;
     onMounted(() => {
       presence = DATE_FIELD_PARTS.flatMap(part => { const target = input(part); return target ? [observeFieldValue(target)] : []; });
-      if (element.value) label = bindGroupLabel(element.value, focus);
+      if (element.value) label = bindGroupLabel(element.value, handle.focus);
     });
     onUpdated(() => presence.forEach(observer => observer.refresh()));
     onBeforeUnmount(() => { presence.forEach(observer => observer.destroy()); label?.destroy(); });
-    expose({ element, focus });
+    expose(handle);
     return () => {
       const { id, disabled, size, variant } = field.value;
       const labels = { day: needText('DateFields', 'dayLabel', props.dayLabel), month: needText('DateFields', 'monthLabel', props.monthLabel), year: needText('DateFields', 'yearLabel', props.yearLabel) };

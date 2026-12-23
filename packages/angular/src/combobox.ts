@@ -2,8 +2,8 @@ import { booleanAttribute, Component, EventEmitter, forwardRef, HostListener, in
 import type { AfterViewInit, OnChanges, SimpleChanges } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { Option } from '@hawiyah/core';
-import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, transitionCombobox } from '@hawiyah/core/internal';
-import type { ComboboxEvent } from '@hawiyah/core/internal';
+import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, observeScriptFocus, transitionCombobox } from '@hawiyah/core/internal';
+import type { ComboboxEvent, ScriptFocus } from '@hawiyah/core/internal';
 import { setConstraintValidity } from './platform';
 import { HwTexts } from './text';
 import { controlAria, HwFieldFrameComponent } from './field';
@@ -11,9 +11,9 @@ import { HwEditableControl } from './value-control';
 
 /** The field is div.hw-field; div.hw-combobox wraps only the input, the hidden input, the list and the status, because
  * the list is positioned against it. Hint and error follow the box. */
-@Component({ selector: 'hw-combobox', standalone: true, imports: [HwFieldFrameComponent],
+@Component({ selector: 'hw-combobox', exportAs: 'hwCombobox', standalone: true, imports: [HwFieldFrameComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwComboboxComponent), multi: true }],
-  template: `@let field = frame;<div class="hw-field" [hw-field-frame]="field"><div class="hw-combobox"><input #input type="text" class="hw-input" [attr.data-size]="field.size" [attr.data-variant]="field.variant" role="combobox" aria-autocomplete="list" autocomplete="off" [id]="controlId" [attr.form]="form" [value]="state.query" [disabled]="disabled" [readOnly]="readOnly" [attr.aria-readonly]="readOnly || null" [required]="required" [attr.placeholder]="placeholder || null" [attr.aria-expanded]="state.open" [attr.aria-controls]="controlId + '-listbox'" [attr.aria-activedescendant]="state.open && state.activeIndex >= 0 ? controlId + '-option-' + state.activeIndex : null" ${controlAria} (input)="inputChanged($event)" (compositionstart)="composing = true" (compositionend)="compositionEnded($event)" (focus)="refocusing || dispatch({type: 'open'}); focusEvents.emit($event)" (click)="dispatch({type: 'open'})" (keydown)="keydown($event)" (blur)="blur($event)"><input type="hidden" [attr.name]="name || null" [attr.form]="form" [value]="state.value" [disabled]="disabled"><ul #list class="hw-listbox" role="listbox" [id]="controlId + '-listbox'" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="field.labelId" [hidden]="!state.open">@for (option of visibleOptions; track option.value; let i = $index) {<li class="hw-option" role="option" [id]="controlId + '-option-' + i" [attr.aria-selected]="state.value === option.value" [attr.aria-disabled]="option.disabled || null" [attr.data-active]="state.activeIndex === i ? '' : null" (mousedown)="$event.preventDefault()" (click)="select(option)">{{ option.label }}</li>}@if (visibleOptions.length === 0) {<li class="hw-hint" role="presentation">{{ texts.need('emptyMessage', emptyMessage) }}</li>}</ul><span class="hw-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ state.open ? texts.call('getResultsMessage', getResultsMessage, [visibleOptions.length]) : '' }}</span></div></div>` })
+  template: `@let field = frame;<div class="hw-field" [hw-field-frame]="field"><div class="hw-combobox"><input #input type="text" class="hw-input" [attr.data-size]="field.size" [attr.data-variant]="field.variant" role="combobox" aria-autocomplete="list" autocomplete="off" [id]="controlId" [attr.form]="form" [value]="state.query" [disabled]="disabled" [readOnly]="readOnly" [attr.aria-readonly]="readOnly || null" [required]="required" [attr.placeholder]="placeholder || null" [attr.aria-expanded]="state.open" [attr.aria-controls]="controlId + '-listbox'" [attr.aria-activedescendant]="state.open && state.activeIndex >= 0 ? controlId + '-option-' + state.activeIndex : null" ${controlAria} (input)="inputChanged($event)" (compositionstart)="composing = true" (compositionend)="compositionEnded($event)" (focus)="script?.active || dispatch({type: 'open'}); focusEvents.emit($event)" (click)="dispatch({type: 'open'})" (keydown)="keydown($event)" (blur)="blur($event)"><input type="hidden" [attr.name]="name || null" [attr.form]="form" [value]="state.value" [disabled]="disabled"><ul #list class="hw-listbox" role="listbox" [id]="controlId + '-listbox'" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="field.labelId" [hidden]="!state.open">@for (option of visibleOptions; track option.value; let i = $index) {<li class="hw-option" role="option" [id]="controlId + '-option-' + i" [attr.aria-selected]="state.value === option.value" [attr.aria-disabled]="option.disabled || null" [attr.data-active]="state.activeIndex === i ? '' : null" (mousedown)="$event.preventDefault()" (click)="select(option)">{{ option.label }}</li>}@if (visibleOptions.length === 0) {<li class="hw-hint" role="presentation">{{ texts.need('emptyMessage', emptyMessage) }}</li>}</ul><span class="hw-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ state.open ? texts.call('getResultsMessage', getResultsMessage, [visibleOptions.length]) : '' }}</span></div></div>` })
 export class HwComboboxComponent extends HwEditableControl<string> implements OnChanges, AfterViewInit {
   override value = '';
   @Input() override size?: 'sm' | 'md' | 'lg';
@@ -56,6 +56,7 @@ export class HwComboboxComponent extends HwEditableControl<string> implements On
     this.syncValidity();
     const input = this.input?.nativeElement;
     if (!input) return;
+    this.script = observeScriptFocus(input);
     const Observer = input.ownerDocument.defaultView?.MutationObserver;
     if (Observer) {
       this.disabledObserver = new Observer(() => { if (this.blocked) this.dispatch({type: 'close'}, false); this.syncValidity(); this.changeDetector.markForCheck(); });
@@ -64,7 +65,7 @@ export class HwComboboxComponent extends HwEditableControl<string> implements On
       }
     }
   }
-  ngOnDestroy(): void { this.disabledObserver?.disconnect(); }
+  ngOnDestroy(): void { this.disabledObserver?.disconnect(); this.script?.destroy(); }
   private get constrained(): boolean { return this.required && !this.disabled && !this.state.value; }
   /** A violated constraint without a message still blocks submission; it is exposed as invalid only after a failed submission. */
   private syncValidity(): void {
@@ -92,9 +93,9 @@ export class HwComboboxComponent extends HwEditableControl<string> implements On
   protected compositionEnded(event: Event): void { this.composing = false; this.search((event.target as HTMLInputElement).value); }
   @HostListener('document:pointerdown', ['$event']) protected outside(event: Event): void { if (!this.host.nativeElement.contains(event.target as Node)) this.dispatch({type: 'close'}); }
   private search(query: string): void { if (this.blocked) { if (this.input) this.input.nativeElement.value = this.state.query; return; } this.dispatch({type: 'input', query}); this.queryChange.emit(query); if (this.state.value !== this.value) this.update(this.state.value); }
-  /** True while the component itself gives the input focus after a selection: that focus does not reopen the list. */
-  protected refocusing = false;
-  protected select(option: Option): void { if (this.blocked || option.disabled) return; this.dispatch({type: 'select', value: option.value}); if (this.state.value !== this.value) this.update(this.state.value); this.refocusing = true; this.input?.nativeElement.focus(); this.refocusing = false; }
+  /** Tells a script that moves the focus here from the reader: only the reader opens the list by reaching the input. */
+  protected script?: ScriptFocus;
+  protected select(option: Option): void { if (this.blocked || option.disabled) return; this.dispatch({type: 'select', value: option.value}); if (this.state.value !== this.value) this.update(this.state.value); this.input?.nativeElement.focus(); }
   protected blur(event: FocusEvent): void { this.dispatch({type: 'close'}); this.touch(); this.blurEvents.emit(event); }
   protected keydown(event: KeyboardEvent): void {
     if (event.isComposing || this.composing || event.altKey || event.ctrlKey || event.metaKey || this.blocked) return;

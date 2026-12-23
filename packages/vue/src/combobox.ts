@@ -1,10 +1,10 @@
-import { computed, defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
+import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
 import type { PropType } from 'vue';
 import type { Option } from '@hawiyah/core';
 import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
-import type { ComboboxEvent } from '@hawiyah/core/internal';
+import type { ComboboxEvent, ComboboxState } from '@hawiyah/core/internal';
 import { controlAttributes, fieldAppearanceProps, fieldDecorationProps, fieldStateProps, renderField, useFieldControl } from './field.js';
-import { followElement, needText, textOf, useFormReset, useSettings, validity } from './shared.js';
+import { controlHandle, followElement, needText, textOf, useFormReset, useScriptFocus, useSettings, validity } from './shared.js';
 
 export const Combobox = defineComponent({
   name: 'HwCombobox', inheritAttrs: false,
@@ -44,11 +44,14 @@ export const Combobox = defineComponent({
       if (open && index >= 0) element.value?.ownerDocument.getElementById(`${field.value.id}-option-${index}`)?.scrollIntoView?.({ block: 'nearest' });
     }, { flush: 'post' });
     let lastEmitted: string | undefined;
+    // A second change before the next render builds on the first one, also when the state is bound.
+    let pending: ComboboxState | undefined;
+    const asked = () => pending ?? effective.value;
     function dispatch(event: ComboboxEvent) {
       if (blocked() && event.type !== 'close' && event.type !== 'reset') return;
-      const previous = effective.value;
+      const previous = asked();
       const next = transitionCombobox(previous, event, props.options);
-      state.value = next;
+      state.value = pending = next; void nextTick(() => { pending = undefined; });
       if (next.value !== previous.value) { lastEmitted = next.value; emit('update:modelValue', next.value); }
       if (next.open !== previous.open) emit('update:open', next.open);
     }
@@ -66,12 +69,11 @@ export const Combobox = defineComponent({
     useFormReset(element, () => dispatch({ type: 'reset', value: props.defaultValue }), () => {
       if (element.value) element.value.value = effective.value.query;
     });
-    // The focus the component itself gives the input after a selection does not reopen the list.
-    let refocusing = false;
+    const scripted = useScriptFocus(element);
     const outside = (event: Event) => { if (!root.value?.contains(event.target as Node)) dispatch({ type: 'close' }); };
     onMounted(() => element.value?.ownerDocument.addEventListener('pointerdown', outside));
     onBeforeUnmount(() => element.value?.ownerDocument.removeEventListener('pointerdown', outside));
-    expose({ element, focus: () => element.value?.focus(), close: () => dispatch({ type: 'close' }), show: () => dispatch({ type: 'open' }) });
+    expose({ ...controlHandle(element), close: () => dispatch({ type: 'close' }), show: () => dispatch({ type: 'open' }) });
     return () => {
       const { name, form, ...inputAttrs } = attrs;
       const listId = `${field.value.id}-listbox`;
@@ -82,19 +84,19 @@ export const Combobox = defineComponent({
         h('input', mergeProps(inputAttrs, controlAttributes(field.value), { ref: element, form, class: 'hw-input', 'data-size': field.value.size, 'data-variant': field.value.variant, type: 'text', role: 'combobox', autocomplete: 'off', 'aria-autocomplete': 'list', 'aria-readonly': field.value.readOnly || undefined, 'aria-expanded': open, 'aria-controls': listId,
           'aria-activedescendant': open && active && !active.disabled ? `${field.value.id}-option-${state.value.activeIndex}` : undefined, value: query,
           onInput: (event: Event) => { const input = event.target as HTMLInputElement; if (blocked()) { input.value = query; return; } const nextQuery = input.value; dispatch({ type: 'input', query: nextQuery }); emit('update:query', nextQuery); },
-          onFocus: (event: FocusEvent) => { if (!event.defaultPrevented && !refocusing) dispatch({ type: 'open' }); },
+          onFocus: (event: FocusEvent) => { if (!event.defaultPrevented && !scripted()) dispatch({ type: 'open' }); },
           onClick: (event: MouseEvent) => { if (!event.defaultPrevented && !open) dispatch({ type: 'open' }); },
           onKeydown: (event: KeyboardEvent) => {
             if (event.defaultPrevented || event.isComposing || blocked()) return;
-            const key = event.key;
+            const key = event.key, { open, activeIndex } = asked();
             if (key === 'ArrowDown' || key === 'ArrowUp' || (open && (key === 'PageDown' || key === 'PageUp'))) {
               event.preventDefault(); dispatch({ type: 'navigate', key, pageSize: getListboxPageSize(list.value) });
             } else if (key === 'Home' || key === 'End' || key === 'ArrowLeft' || key === 'ArrowRight') {
               // The input is editable: the caret moves, and visual focus returns from the list to the input.
-              if (open && state.value.activeIndex >= 0) dispatch({ type: 'deactivate' });
+              if (open && activeIndex >= 0) dispatch({ type: 'deactivate' });
             } else if (key === 'Enter') {
               // The active option, else the best match of a typed query; otherwise Enter stays with the form.
-              const option = getComboboxCommitOption(effective.value, props.options);
+              const option = getComboboxCommitOption(asked(), props.options);
               if (option) { event.preventDefault(); dispatch({ type: 'select', value: option.value }); }
             }
             else if (event.key === 'Escape' && open) { event.preventDefault(); event.stopPropagation(); dispatch({ type: 'close' }); }
@@ -105,7 +107,7 @@ export const Combobox = defineComponent({
         h('ul', { ref: list, id: listId, role: 'listbox', class: 'hw-listbox', 'aria-label': attrs['aria-label'], 'aria-labelledby': field.value.labelId, hidden: !open }, [
           ...results.value.map((option, index) => h('li', { key: option.value, id: `${field.value.id}-option-${index}`, role: 'option', class: 'hw-option', 'aria-selected': effective.value.value === option.value, 'aria-disabled': option.disabled || undefined,
             'data-active': state.value.activeIndex === index ? 'true' : undefined, 'data-state': state.value.activeIndex === index ? 'active' : undefined,
-            onPointerdown: (event: PointerEvent) => event.preventDefault(), onClick: () => { if (!option.disabled) { dispatch({ type: 'select', value: option.value }); refocusing = true; element.value?.focus(); refocusing = false; } },
+            onPointerdown: (event: PointerEvent) => event.preventDefault(), onClick: () => { if (!option.disabled) { dispatch({ type: 'select', value: option.value }); element.value?.focus(); } },
           }, option.label)), !results.value.length && h('li', { role: 'presentation', class: 'hw-hint' }, needText('Combobox', 'emptyMessage', props.emptyMessage)),
         ]),
         h('span', { class: 'hw-sr-only', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, open ? resultsText(results.value.length) : ''),

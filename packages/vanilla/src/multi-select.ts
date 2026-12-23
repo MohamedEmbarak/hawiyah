@@ -1,6 +1,6 @@
 import { filterOptions, observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
 import { createCleanup, isDisabled, observeFailedSubmission, setOwnValidity } from '@hawiyah/core/internal';
-import { emit, eventElement, keywords, readOnly, remember, rememberValidity, required, requireText, templated, text, validityMessage } from './dom.js';
+import { emit, eventElement, focusOn, keywords, readOnly, remember, rememberValidity, required, requireText, templated, text, validityMessage } from './dom.js';
 import { bindSettings } from './provider.js';
 import type { ValueController } from './value-controller.js';
 
@@ -65,7 +65,7 @@ export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions
   scope.listen(root, 'change', event => { const index = inputs.indexOf(event.target as HTMLInputElement); if (index < 0) return; if (readOnly(root) || isDisabled(inputs[index]!)) { inputs[index]!.checked = selected[index]!; return; } selected = inputs.map(input => input.checked); validate(); showSelected(); const value = values(); lastValue = value; emit<'MultiSelect'>(root, { value }); options.onValueChange?.(value); });
   const reset = observeFormReset(search, () => {
     if (scope.destroyed) return;
-    selected = inputs.map(input => input.checked); search.value = ''; presence.refresh(); liveStatus.textContent = ''; failed = false; applyInvalid(); filter(); showSelected();
+    selected = inputs.map(input => input.checked); search.value = ''; presence.refresh(); liveStatus.textContent = ''; filter(); showSelected();
     const value = values(); if (!sameValue(lastValue, value)) { lastValue = value; emit<'MultiSelect'>(root, { value }); options.onValueChange?.(value); }
   });
   scope.add(() => reset.destroy());
@@ -76,5 +76,5 @@ export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions
     for (let parent = root.parentElement; parent; parent = parent.parentElement) if (parent.tagName === 'FIELDSET') observer.observe(parent, { attributes: true, attributeFilter: ['disabled'] });
     scope.add(() => observer.disconnect());
   }
-  filter(); showSelected(); return { get value() { return values(); }, destroy: () => scope.destroy() };
+  filter(); showSelected(); return { get value() { return values(); }, focus: focusOn(scope, () => search), destroy: () => scope.destroy() };
 }

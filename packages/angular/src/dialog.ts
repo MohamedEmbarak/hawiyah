@@ -10,7 +10,7 @@ import { forwardedAriaHost } from './host-attributes';
 
 // The input named title is not a native tooltip on the wrapper element. aria-label, aria-labelledby and
 // aria-describedby written on the host are inputs: they reach the native dialog and leave the wrapper.
-@Component({ selector: 'hw-dialog', standalone: true, imports: [HwIconComponent], host: {...forwardedAriaHost, '[attr.title]': 'null'}, template: dialogTemplate('hwDialogFooter') })
+@Component({ selector: 'hw-dialog', exportAs: 'hwDialog', standalone: true, imports: [HwIconComponent], host: {...forwardedAriaHost, '[attr.title]': 'null'}, template: dialogTemplate('hwDialogFooter') })
 export class HwDialogComponent implements AfterContentChecked, AfterViewInit, OnChanges, OnDestroy {
   @Input({required: true}) title = '';
   /** Replaces the title as the name of the dialog, or names it without reference to the title. */
@@ -54,6 +54,8 @@ export class HwDialogComponent implements AfterContentChecked, AfterViewInit, On
       this.resetBackdrop();
       this.trigger = dialog.ownerDocument.activeElement as HTMLElement | null;
       this.previous = this.trigger;
+      // The browser keeps the value of an earlier close: Escape would report it again.
+      dialog.returnValue = '';
       dialog.showModal();
     } else if (!this.open && dialog.open) { this.resetBackdrop(); dialog.close(); }
   }

@@ -3,7 +3,7 @@ import type { PropType } from "vue";
 import { isDisabled } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { controlAttributes, fieldAppearanceProps, renderField, useFieldControl } from "./field.js";
-import { needText, sharedText, showHeldText, useFormReset, useValue } from "./shared.js";
+import { controlHandle, needText, sharedText, showHeldText, useFormReset, useValue } from "./shared.js";
 import { textProps } from "./value-props.js";
 
 export const PasswordField = defineComponent({
@@ -36,7 +36,7 @@ export const PasswordField = defineComponent({
       if (element.value) { element.value.value = model.value.value; element.value.type = shown.value.value ? "text" : "password"; }
     });
     const heldText = showHeldText(element, () => model.value.value);
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     return () =>
       renderField(
         field.value,

@@ -16,8 +16,8 @@ export interface NumberFieldProps extends Omit<TextFieldProps, 'type' | 'value' 
   /** Accessible names of the step buttons, which are rendered while both are given. */
   incrementLabel?: string; decrementLabel?: string;
 }
-export function NumberField({ value, defaultValue = null, onValueChange, incrementLabel, decrementLabel, onChange, size, variant, className, ref, ...all }: NumberFieldProps) {
-  const [decoration, props] = splitDecoration(all);
+export function NumberField(all: NumberFieldProps) {
+  const [decoration, { value, defaultValue = null, onValueChange, incrementLabel, decrementLabel, onChange, size, variant, className, ref, ...props }] = splitDecoration(all);
   const input = useRef<HTMLInputElement | null>(null); const [current, setCurrent] = useControllable(value, defaultValue, onValueChange);
   const field = useFieldControl(decoration, { ...props, size, variant }, { element: input });
   useFormReset(input, () => setCurrent(defaultValue));

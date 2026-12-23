@@ -5,13 +5,13 @@ import { normalizeRatingMax, normalizeRatingValue } from '@hawiyah/core';
 import { isDisabled } from '@hawiyah/core/internal';
 import { GroupLayout, splitDecoration, useFieldControl } from './field.js';
 import type { FieldDecoration } from './field.js';
-import { cssValue, cx, text, useControllable, useControlRef } from './shared.js';
+import { cssValue, cx, text, useControllable, useFailedSubmission, useRootRef } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
 export interface RatingProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'onChange' | 'defaultValue'>, FieldDecoration { value?: number; defaultValue?: number; onValueChange?: (value: number) => void; max?: number; name?: string; form?: string; readOnly?: boolean; getRatingLabel?: string | ((value: number, max: number) => string) }
-export function Rating({ value, defaultValue = 0, onValueChange, max = 5, name, form, getRatingLabel, className, ref, ...all }: RatingProps) {
-  const [decoration, props] = splitDecoration(all);
-  const [group, assign] = useControlRef(ref); const field = useFieldControl(decoration, props, { element: group, group: true }); const { required, readOnly } = field;
+export function Rating(all: RatingProps) {
+  const [decoration, { value, defaultValue = 0, onValueChange, max = 5, name, form, getRatingLabel, className, ref, ...props }] = splitDecoration(all);
+  const [group, assign] = useRootRef(ref); const field = useFieldControl(decoration, props, { element: group, group: true }); const { required, readOnly } = field;
   const optionLabel = text('Rating', 'getRatingLabel', getRatingLabel); const input = useRef<HTMLInputElement | null>(null); const total = normalizeRatingMax(max); const [stored, setCurrent] = useControllable(value, defaultValue, onValueChange); const current = Math.floor(normalizeRatingValue(stored, total));
   useFormReset(input, () => setCurrent(defaultValue));
   return <GroupLayout {...props} field={field} ref={assign} className={cx('hw-rating', className)} data-hw-readonly={readOnly || undefined}>{Array.from({ length: total }, (_, index) => index + 1).map(number => <label key={number}><input ref={number === 1 ? input : undefined} type="radio" className="hw-radio" name={name ?? field.id} form={form} value={number} checked={current === number} required={required} aria-label={optionLabel?.(number, total) || undefined} aria-disabled={readOnly || undefined} onClick={event => { if (readOnly) event.preventDefault(); }} onKeyDown={event => { if (readOnly && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(event.key)) event.preventDefault(); }} onChange={event => { if (!readOnly && !isDisabled(event.currentTarget)) setCurrent(number); }} /><span aria-hidden="true" data-state={number <= current ? 'selected' : undefined}>★</span></label>)}</GroupLayout>;
