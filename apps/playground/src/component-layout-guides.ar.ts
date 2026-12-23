@@ -68,21 +68,22 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
   }),
   'service-card': localize('service-card', {
     summary: 'لخّص خدمة واحدة بتصنيفها وغرضها وأهم معلوماتها، مع رابط واضح إلى التفاصيل أو رحلة التقديم.',
-    usage: `<article class="hw-service-card" data-variant="featured" lang="ar" dir="rtl">
-  <span class="hw-badge" data-tone="info">الأعمال</span>
-  <h3>تجديد رخصة تجارية</h3>
-  <p>اطّلع على المتطلبات وجدّد الرخصة الحالية.</p>
-  <dl class="hw-description-list"><div><dt>رسوم الخدمة</dt><dd><bdi>150 <span class="hw-riyal" aria-hidden="true">⃁</span><span class="hw-sr-only">ريال سعودي</span></bdi></dd></div><div><dt>مدة المعالجة المتوقعة</dt><dd>يوم عمل واحد</dd></div></dl>
-  <a class="hw-button" href="./services/license">عرض خدمة تجديد الرخصة</a>
+    usage: `<article class="hw-card hw-card-action hw-service-card" data-variant="featured" lang="ar" dir="rtl">
+  <header class="hw-card-header"><div><span class="hw-badge" data-tone="neutral">الأعمال</span><h3 class="hw-card-title" id="license-title">تجديد رخصة تجارية</h3></div></header>
+  <div class="hw-card-body">
+    <p>اطّلع على المتطلبات وجدّد الرخصة الحالية.</p>
+    <dl class="hw-description-list"><div><dt>رسوم الخدمة</dt><dd><bdi>150 <span class="hw-riyal" aria-hidden="true">⃁</span><span class="hw-sr-only">ريال سعودي</span></bdi></dd></div><div><dt>مدة المعالجة المتوقعة</dt><dd>يوم عمل واحد</dd></div></dl>
+  </div>
+  <footer class="hw-card-footer"><a class="hw-link hw-card-link" id="license-action" href="./services/license" aria-labelledby="license-action license-title">عرض الخدمة</a></footer>
 </article>`,
     apiDescriptions: [
       'صف خدمة واحدة. تعرض الأطر العنوان بالمستوى الذي تحدده headingLevel من 1 إلى 6 (الافتراضي 3)؛ وفي HTML المباشر تختار العنصر بنفسك.',
       'وجهة الرابط ونص الإجراء؛ actionLabel مطلوب عندما تعرض البطاقة رابط الإجراء بنفسها. يتولى التطبيق التنقل وتحميل المسار.',
-      'يضيف featured إبرازًا بصريًا؛ ويقلّل compact التباعد. استخدم سمة data في الأطر التي تمرّر السمات ولا توفّر خاصية مخصّصة لهذا التنويع.',
+      'يضيف featured إبرازًا بصريًا؛ ويقلّل compact التباعد. وتُقبل أيضًا تنويعات Card.',
       'معلومات الخدمة في أزواج term وdescription في كل المحوّلات، وتُعرض في dl.hw-description-list.',
     ],
     lifecycle: ['اعرض بطاقة لكل خدمة معروفة، واستخدم معرّف خدمة ثابتًا عند عرض مجموعة بطاقات.', 'تتنقل الروابط بصورة عادية. تغيّر التوفر أو الرسوم أو المدة التقديرية هو تحديث لبيانات التطبيق.', 'لا توجد وحدة لجلب البيانات أو إرسال الطلبات تحتاج إلى تهيئة أو إنهاء.'],
-    accessibility: ['امنح رابط الإجراء اسمًا مميزًا عندما تكرر عدة بطاقات عبارة «عرض الخدمة».', 'أبقِ الروابط والأزرار منفصلة؛ ولا تغلف البطاقة كلها برابط إن كانت تتضمن عناصر تفاعلية أخرى.', 'أضف aria-hidden="true" إلى أيقونات الخدمة الزخرفية فقط.'],
+    accessibility: ['يُقرأ رابط الإجراء مع عنوان بطاقته، فيجوز أن تكرر عدة بطاقات عبارة «عرض الخدمة».', 'البطاقة كلها منطقة النقر لرابطها الواحد، وتبقى الروابط والأزرار الأخرى فيها قابلة للاستخدام؛ ولا تغلف البطاقة برابط.', 'أضف aria-hidden="true" إلى أيقونات الخدمة الزخرفية فقط.'],
     variants: ['افتراضية', 'مميّزة', 'مختصرة'],
     frameworkNotes: 'تستخدم React وVue وAngular الخصائص title وdescription وcategory وmetadata؛ وتسبق شارة التصنيف العنوان، وتقع الأيقونة في div.hw-service-card-icon. يمرّر React الخاصيتين icon وaction، ويستخدم Vue فتحتي icon وaction، ويُسقط Angular عنصرين يحملان hwServiceIcon وhwServiceAction. ولا يظهر رابط الإجراء الذي تعرضه البطاقة بنفسها إلا مع href.',
     limitations: ['تعرض البطاقة المعلومات التي يقدّمها التطبيق؛ ولا تتحقق من الأهلية ولا تضمن مدة إنجاز الخدمة.'],

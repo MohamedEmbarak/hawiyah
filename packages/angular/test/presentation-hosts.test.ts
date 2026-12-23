@@ -81,14 +81,14 @@ describe('Angular presentational hosts', () => {
     expect(initials!.getAttribute('role')).toBe('img'); expect(initials!.getAttribute('aria-label')).toBe('Omar Hassan'); expect(initials!.getAttribute('data-size')).toBe('lg'); expect(initials!.getAttribute('data-variant')).toBe('square'); expect(initials!.textContent).toBe('OH');
   });
 
-  it('[ATTR-03][content-display-1] hw-card: aria-label, aria-labelledby and aria-describedby, static and bound, are on the article or the anchor; the host has none', () => {
+  it('[ATTR-03][content-display-1] hw-card: aria-label, aria-labelledby and aria-describedby, static and bound, are on the article, and its name is on the link too; the host has none', () => {
     const { root, update } = page(`<h2 id="heading">Heading</h2><p id="note">Note</p>
       <hw-card aria-label="Static name" aria-describedby="note"><p>Body</p></hw-card><hw-card aria-labelledby="heading" href="/next"><p>Body</p></hw-card><hw-card [aria-label]="name" [aria-describedby]="'note'" variant="elevated"><p>Body</p></hw-card>`, { name: 'Bound name' });
     const cards = [...root.querySelectorAll('hw-card')], targets = cards.map(card => card.querySelector('.hw-card')!);
     for (const card of cards) for (const attribute of ['aria-label', 'aria-labelledby', 'aria-describedby']) expect(card.hasAttribute(attribute), attribute).toBe(false);
-    expect(targets.map(target => target.localName)).toEqual(['article', 'a', 'article']);
+    expect(targets.map(target => target.localName)).toEqual(['article', 'article', 'article']);
     expect(targets[0]!.getAttribute('aria-label')).toBe('Static name'); expect(targets[0]!.getAttribute('aria-describedby')).toBe('note'); expect(targets[0]!.hasAttribute('data-variant')).toBe(false);
-    expect(targets[1]!.getAttribute('aria-labelledby')).toBe('heading'); expect(targets[1]!.hasAttribute('aria-label')).toBe(false);
+    for (const target of [targets[1]!, targets[1]!.querySelector('a[href="/next"]')!]) { expect(target.getAttribute('aria-labelledby')).toBe('heading'); expect(target.hasAttribute('aria-label')).toBe(false); }
     expect(targets[2]!.getAttribute('aria-label')).toBe('Bound name'); expect(targets[2]!.getAttribute('aria-describedby')).toBe('note'); expect(targets[2]!.getAttribute('data-variant')).toBe('elevated');
     update({ name: 'Renamed' }); expect(targets[2]!.getAttribute('aria-label')).toBe('Renamed');
   });

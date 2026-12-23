@@ -90,6 +90,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     createAccordion
     createAppliedFilters
     createCalendar
+    createCard
     createCarousel
     createCheckboxGroup
     createCombobox
@@ -153,6 +154,15 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     ButtonGroup
     Calendar
     Card
+    CardBody
+    CardDescription
+    CardFooter
+    CardHeader
+    CardIcon
+    CardLink
+    CardMedia
+    CardRoot
+    CardTitle
     Carousel
     Center
     Checkbox
@@ -259,6 +269,15 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     ButtonGroup
     Calendar
     Card
+    CardBody
+    CardDescription
+    CardFooter
+    CardHeader
+    CardIcon
+    CardLink
+    CardMedia
+    CardRoot
+    CardTitle
     Carousel
     Center
     Checkbox
@@ -367,7 +386,18 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwButtonDirective
     HwButtonGroupComponent
     HwCalendarComponent
+    HwCardActionsDirective
+    HwCardBodyDirective
     HwCardComponent
+    HwCardDescriptionDirective
+    HwCardDetailsDirective
+    HwCardFooterDirective
+    HwCardHeaderDirective
+    HwCardIconComponent
+    HwCardLinkDirective
+    HwCardMediaDirective
+    HwCardRootDirective
+    HwCardTitleDirective
     HwCarouselComponent
     HwCenterComponent
     HwCheckboxComponent

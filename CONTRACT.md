@@ -442,7 +442,7 @@ heading take the option or `data-hw-heading-level`.
   NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation, ErrorSummary,
   PortalHeader (the groups of a branch), PortalFooter, SiteVerification,
   CookieConsent, NotificationList, ResultsView and ServiceDetails; 3 for EmptyState, Timeline,
-  ServiceCard, SummaryCard, Calendar (the month) and the slide titles of the Angular Carousel.
+  Card, ServiceCard, SummaryCard, Calendar (the month) and the slide titles of the Angular Carousel.
 - A heading under another one of the same component is one level below it: the
   items of NotificationList, the requirements of ServiceDetails, the month of
   DatePicker, the empty message of ResultsView. No level passes 6.
@@ -557,7 +557,7 @@ is only observable.
 | `queryChange` | `hw-combobox` | the text of the filter |
 | `currentChange` | `hw-content-navigation` | the id of the section |
 | `indexChange` | `hw-carousel` | the index of the slide |
-| `expandedChange` | `hw-accordion`, `hw-tree-view` | the values of the open items; the ids of the open branches |
+| `expandedChange` | `hw-accordion`, `hw-card`, `hw-tree-view` | the values of the open items; whether the details of the card show; the ids of the open branches |
 | `sortKeyChange` | `hw-data-table` | the key of the column |
 | `sortDirectionChange` | `hw-data-table` | `'ascending'` or `'descending'` |
 | `sortChange` | `hw-results-view` | the `value` of the sort option |

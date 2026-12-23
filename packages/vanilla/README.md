@@ -157,6 +157,7 @@ is a function that returns the whole string, or a string with the same
 | `createDatePicker` | `calendarLabel`, `openLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage`; `calendarSystemLabel`, `gregorianLabel`, `hijriLabel` while the switch is shown (`calendarSwitchable`, or `data-hw-calendar-switchable="false"` to leave it out); `unavailableMessage` when `isDateDisabled` is given; `locale` is required |
 | `createDateFields` | `incompleteMessage`, `invalidMessage`; `requiredMessage` when the group is required; `unsupportedMessage` while the calendar is `islamic-umalqura`; `label` (when the group has no legend, `aria-label` or `aria-labelledby`), `dayLabel`, `monthLabel`, `yearLabel` (when the input has no label). The inputs take `data-size` and `data-variant` of the fieldset unless they state their own |
 | `createIdentifierField` | `invalidMessage`; `label` (when the input has no label, `aria-label` or `aria-labelledby`) |
+| `createCard` | `expandLabel`, `collapseLabel`; the text of the authored button is the one of the state that the page starts with |
 | `createCarousel` | `label`, `getSlideLabel(position, total)` (one-based), `emptyLabel`; optional `carouselDescription`, `slideDescription` |
 | `createCheckboxGroup` | `requiredMessage` when the group is required; `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createCombobox` | `getResultsMessage(count)`; `requiredMessage` when the input is required |
@@ -504,6 +505,18 @@ its copy button is enhanced: the CopyButton markup with `data-hw-text`,
 `createStepProgress(root, options?)` (registered as `data-hw="step-progress"`)
 keeps the Stepper list and the ring on the same step. It holds no interactive
 element, so it takes no focus, and it dispatches no event.
+
+## Card
+
+`createCard(root, options?)` (registered as `data-hw="card"`) opens and closes a part of a
+card: the `button` in `.hw-card-expand` and the region `.hw-card-details`. A card without
+such a part needs no controller. The controller names the button with the title of the card,
+connects it with the region and keeps `aria-expanded`. The card starts closed, or open when
+the button says `aria-expanded="true"`. Leave `hidden` out of the markup, so that the part
+shows on a page without script. The controller has `expanded` and `setExpanded(expanded)` and
+reports `expanded`, also when the search of the browser finds the text and opens the card. A
+card with `data-disabled="true"`, or with a button that is `disabled` or has
+`aria-disabled="true"`, does not open. See [cards](../../docs/nic-cards.md) for the markup.
 
 ## SideNavigation
 
@@ -873,13 +886,14 @@ on `a.hw-link`, an application class included.
 #### ServiceCard
 
 The badge precedes the `h3` in the header; the title is not a link, and the
-footer holds the one action.
+footer holds the one action. `hw-card-link` makes the whole card the target of that
+link, which is read with the title.
 
 ```html
-<article class="hw-card hw-service-card">
-  <header class="hw-card-header"><div><span class="hw-badge" data-tone="neutral">Licences</span><h3>Commercial licence</h3></div></header>
+<article class="hw-card hw-card-action hw-service-card">
+  <header class="hw-card-header"><div><span class="hw-badge" data-tone="neutral">Licences</span><h3 class="hw-card-title" id="licence-title">Commercial licence</h3></div></header>
   <div class="hw-card-body"><p>Issue a licence.</p><dl class="hw-description-list"><div><dt>Duration</dt><dd>3 days</dd></div><div><dt>Fee</dt><dd>100</dd></div></dl></div>
-  <footer class="hw-card-footer"><a class="hw-link" href="/apply">Apply</a></footer>
+  <footer class="hw-card-footer"><a class="hw-link hw-card-link" id="licence-action" href="/apply" aria-labelledby="licence-action licence-title">Apply</a></footer>
 </article>
 ```
 
@@ -919,7 +933,7 @@ navigation, secondary links, breadcrumbs, content container and footer.
 
 ## NIC card composition
 
-See [cards](../../docs/nic-cards.md) for source-mapped spacing, variants, whole-card links, disabled semantics and content classes. Native framework consumers include `?preview=nic`; vanilla uses the documented semantic HTML recipe.
+See [cards](../../docs/nic-cards.md) for source-mapped spacing, variants, the parts of a card, links, disabled semantics and the part that opens. Native framework consumers include `?preview=nic`; vanilla uses the documented semantic HTML.
 
 See [NIC button variants](../../docs/nic-buttons.md) for all ten appearances,
 interaction states, dark-surface use and density adaptations.

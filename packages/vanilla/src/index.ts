@@ -9,6 +9,9 @@ export type { StepperOptions, StepperController } from './stepper.js';
 import { createAccordion } from './accordion.js';
 export { createAccordion };
 export type { AccordionOptions, AccordionController } from './accordion.js';
+import { createCard } from './card.js';
+export { createCard };
+export type { CardOptions, CardController } from './card.js';
 import { createPortalHeader } from './portal.js';
 import { createSkipLink } from './skip-link.js';
 export { createSkipLink };
@@ -126,6 +129,7 @@ const factories = {
   accordion: createAccordion,
   'applied-filters': createAppliedFilters,
   calendar: createCalendar,
+  card: createCard,
   carousel: createCarousel,
   'checkbox-group': createCheckboxGroup,
   combobox: createCombobox,

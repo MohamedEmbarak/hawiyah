@@ -137,14 +137,16 @@ describe('hw-service-card', () => {
     expect(card.getAttribute('data-variant')).toBe('featured');
     expect([...card.children].map(child => `${child.localName}.${child.className}`)).toEqual(['header.hw-card-header', 'div.hw-card-body', 'footer.hw-card-footer']);
     const [icon, heading] = [...card.querySelector('header')!.children];
-    expect(icon!.className).toBe('hw-service-card-icon'); expect(icon!.getAttribute('aria-hidden')).toBe('true'); expect(contentOf(icon!)).toEqual([]);
-    expect([...heading!.children].map(child => `${child.localName}.${child.className}`)).toEqual(['span.hw-badge', 'h3.']); expect(heading!.firstElementChild!.getAttribute('data-tone')).toBe('neutral'); expect(heading!.firstElementChild!.textContent).toBe('Community');
+    expect(icon!.className).toBe('hw-icon-background hw-card-icon hw-service-card-icon'); expect(icon!.getAttribute('aria-hidden')).toBe('true'); expect(contentOf(icon!)).toEqual([]);
+    expect([...heading!.children].map(child => `${child.localName}.${child.className}`)).toEqual(['span.hw-badge', 'h3.hw-card-title']); expect(heading!.firstElementChild!.getAttribute('data-tone')).toBe('neutral'); expect(heading!.firstElementChild!.textContent).toBe('Community');
     const title = card.querySelector('h3')!; expect(title.textContent).toBe('Event permit'); expect(title.querySelector('a')).toBeNull(); expect(contentOf(title).map(node => node.nodeType)).toEqual([Node.TEXT_NODE]);
     const body = card.querySelector('.hw-card-body')!;
     expect([...body.children].map(child => child.localName)).toEqual(['p', 'dl']); expect(body.querySelector('p')!.textContent).toBe('Apply for a permit.');
     expect(facts(body)).toEqual([['dt:Duration', 'dd:3 days'], ['dt:Fee', 'dd:No fee']]); expect(body.querySelector('dl')!.hasAttribute('data-variant')).toBe(false);
     expect(card.querySelector('.hw-service-card-meta, hw-description-list')).toBeNull();
     const action = card.querySelector('footer > a.hw-link')!; expect(action.getAttribute('href')).toBe('/permit'); expect(action.textContent).toBe('View the service');
+    // The whole card is the target of the link, which is read with the title.
+    expect(card.classList.contains('hw-card-action')).toBe(true); expect(action.classList.contains('hw-card-link')).toBe(true); expect(action.getAttribute('aria-labelledby')!.split(' ').map(id => root.querySelector(`#${id}`)!.textContent)).toEqual(['View the service', 'Event permit']);
     expect(card.querySelectorAll('a, button, [tabindex]')).toHaveLength(1);
   });
 

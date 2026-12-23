@@ -27,21 +27,22 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
   },
   'service-card': {
     summary: 'Summarize one service with its category, purpose, key facts and an explicit link to details or the application journey.',
-    usage: `<article class="hw-service-card" data-variant="featured">
-  <span class="hw-badge" data-tone="info">Business</span>
-  <h3>Renew a commercial license</h3>
-  <p>Check requirements and renew an existing license.</p>
-  <dl class="hw-description-list"><div><dt>Service fee</dt><dd><bdi><span class="hw-riyal" aria-hidden="true">⃁</span><span class="hw-sr-only">Saudi riyals</span> 150</bdi></dd></div><div><dt>Expected processing time</dt><dd>1 working day</dd></div></dl>
-  <a class="hw-button" href="./services/license">View license renewal</a>
+    usage: `<article class="hw-card hw-card-action hw-service-card" data-variant="featured">
+  <header class="hw-card-header"><div><span class="hw-badge" data-tone="neutral">Business</span><h3 class="hw-card-title" id="license-title">Renew a commercial license</h3></div></header>
+  <div class="hw-card-body">
+    <p>Check requirements and renew an existing license.</p>
+    <dl class="hw-description-list"><div><dt>Service fee</dt><dd><bdi><span class="hw-riyal" aria-hidden="true">⃁</span><span class="hw-sr-only">Saudi riyals</span> 150</bdi></dd></div><div><dt>Expected processing time</dt><dd>1 working day</dd></div></dl>
+  </div>
+  <footer class="hw-card-footer"><a class="hw-link hw-card-link" id="license-action" href="./services/license" aria-labelledby="license-action license-title">View service</a></footer>
 </article>`,
     api: [
       { name: 'title / description', type: 'heading and descriptive content', description: 'Describe one service. The adapters render the title as a heading at headingLevel, 1 to 6 (default 3); vanilla markup uses the element you choose.' },
       { name: 'href / actionLabel', type: 'string', description: 'Native destination and its action text; actionLabel is required when the card renders its own action link. Navigation and route loading belong to the application.' },
-      { name: 'data-variant', type: 'featured | compact', description: 'Featured adds emphasis; compact reduces spacing. Pass as a data attribute where the adapter does not expose this as a typed prop.' },
+      { name: 'data-variant', type: 'featured | compact', description: 'Featured adds emphasis; compact reduces spacing. The variants of Card are accepted too.' },
       { name: 'metadata', type: '{ term, description }[]', description: 'Service facts as term/description pairs in every adapter, rendered as dl.hw-description-list.' },
     ],
     lifecycle: ['Render a card for each known service; use a stable service ID when rendering a collection.', 'Links navigate normally. Changing availability, fees or processing estimates is an application data update.', 'There is no fetch or submission controller to initialize or destroy.'],
-    accessibility: ['Give the action a specific accessible name when multiple cards repeat “View service”.', 'Keep nested links and buttons separate; do not wrap the whole card in a link when it already contains interactive controls.', 'Mark purely decorative service icons aria-hidden="true".'],
+    accessibility: ['The action is read with the title of its card, so several cards may repeat “View service”.', 'The whole card is the target of its one link; other links and buttons in it stay usable. Do not wrap a card in a link.', 'Mark purely decorative service icons aria-hidden="true".'],
     variants: ['Default', 'Featured', 'Compact'], related: ['service-details', 'grid', 'badge'],
     frameworkNotes: 'React, Vue and Angular use title, description, category and metadata; the category badge precedes the title and the icon sits in div.hw-service-card-icon. React passes icon and action, Vue uses icon/action slots, and Angular projects elements marked hwServiceIcon and hwServiceAction. The packaged action is a link rendered only with href.',
     limitations: ['Displays caller-supplied information; it does not check eligibility or guarantee service completion times.'], source: 'packages/react/src/service-card.tsx',
