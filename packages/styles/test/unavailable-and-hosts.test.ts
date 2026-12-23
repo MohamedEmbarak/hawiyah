@@ -78,7 +78,7 @@ describe('controls that stay focusable while unavailable',()=>{
     expect(token(declarations(chip,'.hw-chip button:disabled'),'color')).toBe('on-disabled');
     expect(forced(chip)).toContain('.hw-chip button:disabled { color: GrayText; }');
     expect(forced(tree)).toContain('.hw-tree-toggle { color: ButtonText; }'); expect(forced(tree)).toContain('.hw-tree-toggle:disabled { color: GrayText; }');
-    expect(forced(feedback)).toContain(`.hw-feedback [aria-pressed='true'] { outline-color: Highlight; }`);
+    expect(forced(feedback)).toContain(`.hw-feedback .hw-button[aria-pressed='true']:is(:disabled, [aria-disabled='true']):not(:focus-visible) { outline: 2px solid GrayText; outline-offset: -2px; }`);
   });
   it('marks a read-only dropzone without disabling its file input',()=>{
     expect(declarations(dropzone,`.hw-file-dropzone[data-hw-readonly='true']`)).toBe('border-style: solid;');

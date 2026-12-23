@@ -44,18 +44,18 @@ describe('toggle groups and feedback', () => {
     controller.select(false); controller.destroy(); controller.destroy(); expect(root.outerHTML).toBe(before);
   });
   it('[FEEDBACK-05] a form reset restores the authored choice, comment, hidden input and empty status; without a submit button the choice reports feedback', async () => {
-    const form = mount(`<form><div class="hw-feedback" data-hw="feedback" role="group" aria-label="Helpful?" data-hw-success-message="Thanks."><div class="hw-feedback-actions"><button type="button" class="hw-button" data-variant="secondary" data-hw-value="yes" aria-pressed="true">Yes</button><button type="button" class="hw-button" data-variant="secondary" data-hw-value="no" aria-pressed="false">No</button></div><div class="hw-feedback-comment" data-hw-feedback-comment hidden><label for="c">Comment</label><textarea id="c">Clear</textarea><button type="button" class="hw-button" data-hw-feedback-submit>Send</button></div><p role="status" data-hw-feedback-status></p><input type="hidden" name="helpful" value="yes" data-hw-feedback-value></div></form>`) as HTMLFormElement;
+    const form = mount(`<form><div class="hw-feedback" data-hw="feedback" role="group" aria-label="Helpful?" data-hw-success-message="Thanks."><div class="hw-feedback-actions"><button type="button" class="hw-button" data-variant="secondary" data-hw-value="yes" aria-pressed="true">Yes</button><button type="button" class="hw-button" data-variant="secondary" data-hw-value="no" aria-pressed="false">No</button></div><div class="hw-feedback-comment" data-hw-feedback-comment hidden><label for="c">Comment</label><textarea id="c">Clear</textarea><button type="button" class="hw-button" data-hw-feedback-submit>Send</button></div><div role="status" data-hw-feedback-status></div><input type="hidden" name="helpful" value="yes" data-hw-feedback-value></div></form>`) as HTMLFormElement;
     const root = form.firstElementChild as HTMLElement; const changed = vi.fn(); const controller = createFeedback(root, { onValueChange: changed });
     expect(controller.value).toEqual({ helpful: true, comment: 'Clear' }); const textarea = root.querySelector('textarea')!;
     controller.select(false); textarea.value = 'Late'; textarea.dispatchEvent(new Event('input', { bubbles: true })); controller.submit();
-    expect(root.querySelector('[data-hw-feedback-status]')!.textContent).toBe('Thanks.'); changed.mockClear();
+    expect(root.querySelector('[data-hw-feedback-status]')!.textContent!.trim()).toBe('Thanks.'); changed.mockClear();
     form.reset(); await Promise.resolve();
     expect(controller.value).toEqual({ helpful: true, comment: 'Clear' }); expect(textarea.value).toBe('Clear'); expect(new FormData(form).get('helpful')).toBe('yes');
     expect(root.querySelector('[data-hw-feedback-status]')!.textContent).toBe(''); expect(root.querySelector('[data-hw-value="yes"]')!.getAttribute('aria-pressed')).toBe('true'); expect(changed.mock.calls).toEqual([[{ helpful: true, comment: 'Clear' }]]);
     controller.destroy();
     const plain = mount('<div data-hw="feedback" role="group" aria-label="Helpful?" data-hw-success-message="Thanks."><button type="button" data-hw-value="yes" aria-pressed="false">Yes</button><button type="button" data-hw-value="no" aria-pressed="false">No</button><p role="status" data-hw-feedback-status></p></div>');
     const sent = vi.fn(); const quick = createFeedback(plain, { onFeedback: sent }); plain.querySelector<HTMLButtonElement>('[data-hw-value="no"]')!.click();
-    expect(sent.mock.calls).toEqual([[{ helpful: false, comment: '' }]]); expect(plain.querySelector('[data-hw-feedback-status]')!.textContent).toBe('Thanks.'); quick.destroy();
+    expect(sent.mock.calls).toEqual([[{ helpful: false, comment: '' }]]); expect(plain.querySelector('[data-hw-feedback-status]')!.textContent!.trim()).toBe('Thanks.'); quick.destroy();
   });
   it('[FEEDBACK-07] authored reasons: the fieldset of the chosen answer is shown, the value lists its checked boxes in order, a new answer empties it, and reset and cleanup restore the authored state', async () => {
     const reason = (value: string, label: string, checked = false) => `<label class="hw-choice"><input class="hw-checkbox" type="checkbox" name="reason" value="${value}"${checked ? ' checked' : ''}>${label}</label>`;

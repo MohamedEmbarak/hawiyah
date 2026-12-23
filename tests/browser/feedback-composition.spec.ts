@@ -84,7 +84,8 @@ for (const framework of ['react','vue','angular']) test(`${framework} feedback v
   const frame = page.frameLocator('.hw-ide-frame');
   const output = frame.locator('.demo > output');
   for (const variant of ['text','icon-text','icon']) {
-    const root = frame.locator(`.hw-feedback[data-choice-variant="${variant}"]`);
+    // A choice of texts is the look without an attribute.
+    const root = frame.locator(variant === 'text' ? '.hw-feedback:not([data-choice-variant])' : `.hw-feedback[data-choice-variant="${variant}"]`);
     const actions = root.locator('.hw-feedback-actions');
     // Every adapter renders the two choices as toggle buttons; the projects show value.helpful.
     const choices = actions.locator('button');

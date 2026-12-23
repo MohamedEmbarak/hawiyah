@@ -132,7 +132,7 @@ export type { ServiceCardProps } from './service-card.js';
 export type { ServiceDetailsProps } from './service-details.js';
 export type { PortalNavLink, PortalNavItem, PortalHeaderProps } from './portal-header.js';
 export type { PortalFooterLink, PortalFooterGroup, PortalFooterProps } from './portal-footer.js';
-export type { FeedbackValue, FeedbackProps } from './feedback.js';
+export type { FeedbackStatus, FeedbackValue, FeedbackProps } from './feedback.js';
 export type { ConsentChoice, CookieConsentProps } from './cookie-consent.js';
 export type { NotificationItem, NotificationListProps } from './notification-list.js';
 export type { LayoutComponentProps, LayoutProps, Responsive, LayoutSpacing, LayoutAlign, LayoutJustify, LayoutBreakpoint, LayoutSide } from './layout.js';

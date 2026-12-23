@@ -29,6 +29,9 @@ export interface FeedbackValue {
   comment: string;
   reasons?: string[];
 }
+/** Where the answer is that Feedback or RatingFeedback has reported: not sent, on its way, arrived or failed. The
+ * application sets it. */
+export type FeedbackStatus = 'idle' | 'loading' | 'success' | 'error';
 /** The choice CookieConsent reports through its consent action. */
 export type ConsentChoice = 'accepted' | 'rejected';
 

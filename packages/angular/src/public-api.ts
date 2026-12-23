@@ -76,7 +76,7 @@ export type { HwAvatarItem } from './avatar-group';
 export type { HwConsentChoice } from './cookie-consent';
 export type { HwDataTableColumn, HwDataTableRow } from './data-table';
 export type { HwDescriptionItem } from './description-list';
-export type { HwFeedbackValue } from './feedback';
+export type { HwFeedbackStatus, HwFeedbackValue } from './feedback';
 export type { HwNotificationItem } from './notification-list';
 export type { HwPortalFooterGroup, HwPortalFooterLink } from './portal-footer';
 export type { HwPortalNavItem, HwPortalNavLink } from './portal-header';
