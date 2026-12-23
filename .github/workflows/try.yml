@@ -17,7 +17,7 @@ jobs:
         run: pnpm build:packages 2>&1 | tee try.log
       - name: Run
         run: |
-          pnpm exec vitest run --reporter=default tests/parts.test.ts 2>&1 | tee try.log
+          pnpm exec vitest run --reporter=default packages/zz-packages.test.ts 2>&1 | tee try.log
       - name: Report
         if: always()
         run: node .github/try-report.mjs unit-1
@@ -36,7 +36,7 @@ jobs:
         run: pnpm build:packages 2>&1 | tee try.log
       - name: Run
         run: |
-          pnpm exec vitest run --reporter=default packages/zz-guide.test.ts 2>&1 | tee try.log
+          pnpm exec vitest run --reporter=default packages/zz-frameworks.test.ts 2>&1 | tee try.log
       - name: Report
         if: always()
         run: node .github/try-report.mjs unit-2
