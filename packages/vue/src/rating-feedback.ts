@@ -1,5 +1,5 @@
 import { defineComponent, h, mergeProps, ref, useId } from 'vue';
-import type { PropType, SlotsType } from 'vue';
+import type { PropType } from 'vue';
 import type { HeadingLevel, Option, RatingFeedbackValue } from '@hawiyah/core';
 import { getGroupControl, keepReasons, sameAnswer } from '@hawiyah/core/internal';
 import { Rating } from './rating.js';
@@ -9,7 +9,9 @@ export type { RatingFeedbackValue } from '@hawiyah/core';
 
 const unnamed = () => '';
 /** A question about a service that is answered with stars. The first star opens the step with the reasons for it, a comment and
- * the button that sends; `feedback` reports the whole answer. A star alone sends nothing. */
+ * the button that sends; `feedback` reports the whole answer. A star alone sends nothing. The slot `summary` says what others
+ * have said, for example RatingDisplay with the average and the number of votes as text: it is no part of the answer and stays
+ * when the thanks take the place of the question. */
 export const RatingFeedback = defineComponent({
   name: 'HwRatingFeedback',
   inheritAttrs: false,
@@ -41,12 +43,6 @@ export const RatingFeedback = defineComponent({
     /** The reader sent the answer. */
     feedback: (_value: RatingFeedbackValue) => true,
   },
-  slots: Object as SlotsType<{
-    default?: () => unknown;
-    /** What others have said, for example RatingDisplay with the average and the number of votes as text. It is no part of the
-     * answer and stays when the thanks take the place of the question. */
-    summary?: () => unknown;
-  }>,
   setup(props, { attrs, emit, slots, expose }) {
     const generated = useId(), root = ref<HTMLElement>();
     expose(controlHandle(root, section => { const stars = section.querySelector('.hw-rating'); return stars ? getGroupControl(stars) : section.querySelector<HTMLElement>('.hw-feedback-success'); }));
@@ -68,7 +64,7 @@ export const RatingFeedback = defineComponent({
         ...sending.thanks(),
         asks && question && h(headingTag(props.headingLevel, 2), { id: `${id}-title` }, question),
         asks && description && h('p', { class: 'hw-rating-feedback-description', id: `${id}-description` }, description),
-        hasContent(summary) && h('div', { class: 'hw-rating-feedback-summary' }, summary as never),
+        hasContent(summary) && h('div', { class: 'hw-rating-feedback-summary' }, summary),
         // A form reset is applied to the whole answer above, so the stars have nothing of their own to go back to.
         asks && h(Rating, { label: question, 'aria-describedby': description && `${id}-description`, modelValue: current.rating, defaultValue: current.rating, 'onUpdate:modelValue': rate, max: props.max, name: props.name, getRatingLabel: optionLabel ?? unnamed, disabled: props.disabled, readonly: sending.busy() }),
         asks && current.rating > 0 && answerStep('RatingFeedback', model, sending, {
