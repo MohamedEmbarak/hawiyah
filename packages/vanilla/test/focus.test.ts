@@ -43,6 +43,7 @@ const controls: Row[] = [
   ['createTreeView', '<ul aria-label="x"><li role="treeitem" data-hw-value="a">A</li><li role="treeitem" data-hw-value="b" aria-selected="true">B</li></ul>', '[data-hw-value=b]'],
   ['createCopyButton', '<span data-hw-text="1"><button>Copy</button><span class="hw-copy-message"></span></span>', 'button'],
   ['createFeedback', '<div data-hw-success-message="s"><button data-hw-value="yes">Yes</button><button data-hw-value="no">No</button></div>', '[data-hw-value=yes]'],
+  ['createRatingFeedback', '<section data-hw-success-message="s"><fieldset class="hw-rating"><legend>x</legend><input type="radio" name="s" value="1"><input type="radio" name="s" value="2" checked></fieldset><div data-hw-feedback-comment><button data-hw-feedback-submit>Send</button></div></section>', '[value="2"]'],
   ['createPopover', popup, '[data-hw-trigger]'], ['createMenu', popup, '[data-hw-trigger]'],
 ];
 /** Not a control of a form: they keep the focus in a disabled fieldset, or there is nothing to disable. */

@@ -5,6 +5,7 @@ export { prepareAnnouncer } from './announce.js';
 export { createCleanup, undoOnError } from './cleanup.js';
 export type { CleanupScope } from './cleanup.js';
 export { focusedBeside, openWithFocus } from './dialog.js';
+export { keepReasons, sameAnswer } from './feedback.js';
 export { isDisabled, restoreFocus, restoreFocusAfterClose } from './focus.js';
 export { focusContent, getGroupControl, observeScriptFocus, replaceFocus } from './control-focus.js';
 export type { ScriptFocus } from './control-focus.js';

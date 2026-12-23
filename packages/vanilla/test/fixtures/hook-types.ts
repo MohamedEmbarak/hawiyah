@@ -1,6 +1,6 @@
 // Type fixture of hook-types.test.ts. It is compiled, never run: a line under @ts-expect-error has to be refused, and an
 // unused marker is an error itself. Every other line has to compile.
-import type { ConsentChoice, CopyResult, FeedbackValue, SortDirection, SummaryListActionEvent } from '../../src/index.js';
+import type { ConsentChoice, CopyResult, FeedbackValue, RatingFeedbackValue, SortDirection, SummaryListActionEvent } from '../../src/index.js';
 import { enhance, getController } from '../../src/index.js';
 import type * as vanilla from '../../src/index.js';
 import { emit } from '../../src/dom.js';
@@ -80,6 +80,7 @@ exactly<Equal<vanilla.PortalHeaderChangeDetail, { open: boolean }>>();
 exactly<Equal<vanilla.RadioGroupChangeDetail, { value: string }>>();
 exactly<Equal<vanilla.RangeSliderChangeDetail, { value: [number, number] }>>();
 exactly<Equal<vanilla.RatingChangeDetail, { value: number }>>();
+exactly<Equal<vanilla.RatingFeedbackChangeDetail, { value: RatingFeedbackValue } | { feedback: RatingFeedbackValue }>>();
 exactly<Equal<vanilla.ResultsViewChangeDetail, { sort: string } | { pageSize: number } | { retry: true }>>();
 exactly<Equal<vanilla.SearchFieldChangeDetail, { value: string } | { search: string }>>();
 exactly<Equal<vanilla.SummaryListChangeDetail, { action: SummaryListActionEvent }>>();

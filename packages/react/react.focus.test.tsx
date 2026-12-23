@@ -54,6 +54,7 @@ const controls: Row[] = [
   ['RangeSlider', props => <H.RangeSlider {...props} label="x" lowerLabel="l" upperLabel="u" />, 'input[type=range]', 'fieldset'],
   ['MultiSelect', props => <H.MultiSelect {...props} label="x" options={options} emptyMessage="e" />, 'input[type=search], input[type=text]', 'fieldset'],
   ['Feedback', props => <H.Feedback {...props} label="x" successMessage="s" />, '.hw-feedback-actions button', '.hw-feedback'],
+  ['RatingFeedback', props => <H.RatingFeedback {...props} label="x" successMessage="s" defaultValue={{ rating: 3, comment: '' }} />, 'input[value="3"]', '.hw-rating-feedback'],
   ['Calendar', props => <H.Calendar {...props as object} label="x" value="2026-03-15" />, '[data-date="2026-03-15"]', '.hw-calendar'],
   ['TreeView', props => <H.TreeView {...props} label="x" items={branch} defaultExpanded={['a']} value="b" />, '[role=treeitem]:nth-child(2)', '[role=tree]'],
   ['Popover', props => <H.Popover {...props} label="x" trigger={<button type="button">open</button>}>x</H.Popover>, 'button', '.hw-popover'],

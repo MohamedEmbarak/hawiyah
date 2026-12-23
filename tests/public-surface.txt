@@ -120,6 +120,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     createRadioGroup
     createRangeSlider
     createRating
+    createRatingFeedback
     createResultsView
     createSearchField
     createSideNavigation
@@ -212,6 +213,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     RangeSlider
     Rating
     RatingDisplay
+    RatingFeedback
     ResultsView
     SearchField
     SecondaryNav
@@ -318,6 +320,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     RangeSlider
     Rating
     RatingDisplay
+    RatingFeedback
     ResultsView
     SearchField
     SecondaryNav
@@ -430,6 +433,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwRangeSliderComponent
     HwRatingComponent
     HwRatingDisplayComponent
+    HwRatingFeedbackComponent
     HwResultsViewComponent
     HwSearchFieldComponent
     HwSecondaryNavComponent

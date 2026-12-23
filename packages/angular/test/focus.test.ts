@@ -52,6 +52,7 @@ const controls: Row[] = [
   ['HwRatingComponent', 'hw-rating label="x" [value]="3"', 'input[value="3"]'], ['HwRangeSliderComponent', 'hw-range-slider label="x" lowerLabel="l" upperLabel="u"', 'input[type=range]'],
   ['HwMultiSelectComponent', 'hw-multi-select label="x" [options]="options" emptyMessage="e" searchLabel="s"', 'input[type=search], input[type=text]'],
   ['HwFeedbackComponent', 'hw-feedback label="x" successMessage="s"', '.hw-feedback-actions button'],
+  ['HwRatingFeedbackComponent', `hw-rating-feedback label="x" successMessage="s" [value]="{rating: 3, comment: ''}"`, 'input[value="3"]'],
   ['HwCalendarComponent', 'hw-calendar label="x" value="2026-03-15"', '[data-date="2026-03-15"]'], ['HwTreeViewComponent', 'hw-tree-view label="x" [items]="nodes" [expanded]="branches" value="b"', '[role=treeitem]:nth-child(2)'],
   ['HwPopoverComponent', 'hw-popover label="x" triggerLabel="open"', 'button'], ['HwMenuComponent', 'hw-menu label="x" [items]="actions" triggerLabel="open"', 'button'],
 ];

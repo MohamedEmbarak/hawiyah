@@ -1,7 +1,7 @@
 export { Button, Checkbox, Radio, Switch, TextField, Textarea, Select, FileUpload, IconButton, PasswordField, SearchField, NumberField, Slider, PinInput, TagInput, MultiSelect, FileDropzone, Combobox, DatePicker, NavigationDrawer, CopyButton, SideNavigation } from './native-attributes.js';
 // The types of these carry the members they expose, and the value of ToggleGroup follows `multiple`.
 export { Dialog, Drawer, Popover, Calendar, ConfirmationPanel, ResultsView, ToggleGroup } from './native-attributes.js';
-export { Card, Collapsible, Feedback, FilterGroup, Link, Menu, PageHeader, RangeSlider, Rating, Tabs, TreeView } from './native-attributes.js';
+export { Card, Collapsible, Feedback, FilterGroup, Link, Menu, PageHeader, RangeSlider, Rating, RatingFeedback, Tabs, TreeView } from './native-attributes.js';
 export { Field } from './field.js';
 export { Tooltip } from './tooltip.js';
 export type { TabItem } from './tabs.js';
@@ -54,6 +54,7 @@ export { NotificationList } from './notification-list.js';
 export type { PortalNavLink, PortalNavItem } from './portal-header.js';
 export type { PortalFooterLink, PortalFooterGroup } from './portal-footer.js';
 export type { FeedbackStatus, FeedbackValue } from './feedback.js';
+export type { RatingFeedbackValue } from './rating-feedback.js';
 export type { ConsentChoice } from './cookie-consent.js';
 export type { NotificationItem } from './notification-list.js';
 export { Container, Stack, Inline, Grid, Columns, Sidebar, Center, Spacer, AspectRatio, Section } from './layout.js';

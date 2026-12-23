@@ -105,7 +105,7 @@ field); `evaluateFileSelection`, `matchesFileAccept`, `fileUploadProgress` (file
 `prepareRemovalFocus` (focus after a control removes its own item);
 `focusErrorTarget` (focus on a field with an error); `getDateViolation`, `parseDateFields`,
 `getIdentifierViolation` and `normalizePinInput` (values that a server checks again); the
-types `FeedbackValue`, `FeedbackStatus` and `ConsentChoice`. `packages/core/API.md` specifies them.
+types `FeedbackValue`, `RatingFeedbackValue`, `FeedbackStatus` and `ConsentChoice`. `packages/core/API.md` specifies them.
 
 Internal, from `@hawiyah/core/internal`: what only the adapters call, such as
 `getNextEnabledIndex(current, key, items, direction?, orientation?, wrap = true): number` where
@@ -334,8 +334,9 @@ submits the application's value again.
   notification only where it changed: popups close, a calendar shows its first
   month (the given one, else that of the value, else that of today) unless the
   month is controlled, a query or draft is cleared, PasswordField returns to
-  hidden, file lists are emptied, custom validity is recomputed and an
-  `aria-invalid` set by a failed submission is removed.
+  hidden, file lists are emptied, RatingFeedback shows its question again in the
+  place of the thanks, custom validity is recomputed and an `aria-invalid` set by
+  a failed submission is removed.
 - Timing. The state is settled one microtask after a reset started from script
   (`form.reset()`), and before the next paint after a reset the reader
   activates, because the browser resets the controls only after that event has
@@ -441,7 +442,7 @@ heading take the option or `data-hw-heading-level`.
 - The default is 1 for PageHeader, MobileTopBar and ConfirmationPanel; 2 for Dialog, Drawer,
   NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation, ErrorSummary,
   PortalHeader (the groups of a branch), PortalFooter, SiteVerification,
-  CookieConsent, NotificationList, ResultsView and ServiceDetails; 3 for EmptyState, Timeline,
+  CookieConsent, NotificationList, RatingFeedback, ResultsView and ServiceDetails; 3 for EmptyState, Timeline,
   ServiceCard, SummaryCard, Calendar (the month) and the slide titles of the Angular Carousel.
 - A heading under another one of the same component is one level below it: the
   items of NotificationList, the requirements of ServiceDetails, the month of
@@ -531,7 +532,7 @@ and three members derived from it.
   `false` once. In vanilla the native `disabled` of the trigger is the state:
   `show()` does nothing then.
 - An action is not state and is named by its verb with the same payload in
-  every adapter (Menu `action`, CookieConsent `consent`, Feedback `feedback`,
+  every adapter (Menu `action`, CookieConsent `consent`, Feedback and RatingFeedback `feedback`,
   PinInput `complete`, which reports the code once when the reader has entered its
   last digit, after the value change).
   It has one channel on the component; an item carries data, not a callback.
@@ -551,7 +552,7 @@ is only observable.
 
 | Output | Components | Value |
 | --- | --- | --- |
-| `valueChange` | the value controls, `hw-tabs`, `hw-feedback` | the value |
+| `valueChange` | the value controls, `hw-tabs`, `hw-feedback`, `hw-rating-feedback` | the value |
 | `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-site-verification` | `boolean` |
 | `visibleChange` | `hw-password-field` | `boolean` |
 | `queryChange` | `hw-combobox` | the text of the filter |
@@ -593,7 +594,7 @@ An action with a name of its own has the same noun in every adapter.
 | --- | --- | --- |
 | `action` | `hw-menu`, `hw-summary-list` | the `value` of the item; the `SummaryListActionEvent` |
 | `consent` | `hw-cookie-consent` | the `ConsentChoice` |
-| `feedback` | `hw-feedback` | the `FeedbackValue` |
+| `feedback` | `hw-feedback`, `hw-rating-feedback` | the `FeedbackValue`; the `RatingFeedbackValue` |
 | `copyResult` | `hw-copy-button` | the `CopyResult` |
 
 The optional actions of "Text and localisation" are rendered only while their
@@ -681,7 +682,8 @@ focus to that control. Every other component gives its root element.
 Where it goes:
 
 - a group: the checked radio, else the first enabled control; the filter input of
-  MultiSelect, the day of DateFields, the first answer of Feedback;
+  MultiSelect, the day of DateFields, the first answer of Feedback, the stars of
+  RatingFeedback;
 - Calendar, TreeView and Tabs: the day, row or tab in the tab order;
 - Popover and Menu: the trigger; Collapsible and FilterGroup: the summary;
 - PageHeader, ResultsView and ConfirmationPanel: the title, which is no tab stop;

@@ -16,7 +16,7 @@ Content: Link, IconButton, ButtonGroup, Chip, DescriptionList, Stat, Timeline,
 Meter, AvatarGroup, DataTable.
 
 Platform patterns: ServiceCard, ServiceDetails, PortalHeader, PortalFooter,
-Feedback, CookieConsent, NotificationList, SiteVerification, SecondaryNav, PortalLayout, MobileTopBar, NavigationDrawer,
+Feedback, RatingFeedback, CookieConsent, NotificationList, SiteVerification, SecondaryNav, PortalLayout, MobileTopBar, NavigationDrawer,
 SideNavigation.
 
 Layout: Container, Stack, Inline, Grid, Columns, Sidebar, Center, Spacer,

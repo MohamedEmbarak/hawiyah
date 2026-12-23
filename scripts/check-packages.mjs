@@ -286,7 +286,7 @@ for (const name of ['DatePicker','Calendar','Grid','Stack','Menu','TreeView','Da
 assert.equal(typeof vanilla.createCalendar,'function');
 assert.equal(typeof vanilla.createTreeView,'function');
 assert.equal(typeof vanilla.createPortalHeader,'function');
-for (const name of ['createNavigationDrawer','createStepper','createRating','createPasswordField','createSearchField','createCopyButton','createSideNavigation',
+for (const name of ['createNavigationDrawer','createStepper','createRating','createRatingFeedback','createPasswordField','createSearchField','createCopyButton','createSideNavigation',
   'createSummaryList','createStepProgress','createFilterPanel','createAppliedFilters','createResultsView','createDateFields','createIdentifierField','createRadioGroup','createCheckboxGroup','createErrorSummary']) assert.equal(typeof vanilla[name],'function');
 for (const name of ['copyText','bindLinkNavigation','getNavigationGroupEntries','getDateViolation','observeFormReset','sameValue','prepareRemovalFocus','evaluateFileSelection',
   'getStepProgress','parseDateFields','getDateFieldParts','normalizeIdentifier','formatIdentifier','getIdentifierViolation','focusErrorTarget']) assert.equal(typeof core[name],'function','core missing '+name);
@@ -294,7 +294,7 @@ for (const name of ['copyText','bindLinkNavigation','getNavigationGroupEntries',
 for (const name of ['createCopyFeedback','isLinkNavigationHandled','getNavigationItemKind','isNavigationGroupOpen','getNavigationCurrentId','revealNavigationCurrent','observeContentNavigation','createTypeahead',
   'isTypeaheadKey','getPortalBranchSummary','getSummaryListActions','prepareSummaryListFocus','checkLabelInName','getStepProgressState','closeFilterPanel','prepareAppliedFilterFocus',
   'prepareFilterClearFocus','resolveIdentifierFormat','setCheckboxGroupValidity','getErrorTarget','getErrorSummaryEntries',
-  'getGroupControl','focusContent','replaceFocus','observeScriptFocus']) {
+  'getGroupControl','focusContent','replaceFocus','observeScriptFocus','keepReasons','sameAnswer']) {
   assert.equal(typeof internal[name],'function','core/internal missing '+name); assert.ok(!(name in core),name+' must not be a public name of core');
 }
 for (const name of ['HwTooltipTriggerDirective','HwLinkDirective']) assert.equal(typeof angular[name],'function','Angular missing '+name);

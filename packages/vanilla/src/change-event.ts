@@ -33,6 +33,7 @@ export type PortalHeaderChangeDetail = ChangeDetails['PortalHeader'];
 export type RadioGroupChangeDetail = ChangeDetails['RadioGroup'];
 export type RangeSliderChangeDetail = ChangeDetails['RangeSlider'];
 export type RatingChangeDetail = ChangeDetails['Rating'];
+export type RatingFeedbackChangeDetail = ChangeDetails['RatingFeedback'];
 export type ResultsViewChangeDetail = ChangeDetails['ResultsView'];
 export type SearchFieldChangeDetail = ChangeDetails['SearchField'];
 export type SummaryListChangeDetail = ChangeDetails['SummaryList'];

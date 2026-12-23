@@ -58,6 +58,7 @@ const rows: [component: string, expected: string[], template: string, step?: () 
   ['PortalHeader', ['menuLabel', 'skipLabel'], `<hw-portal-header brand="b" navigationLabel="n" mainId="m" [links]="[{ label: 'l', href: '/' }]" />`],
   ['PortalLayout', ['menuLabel', 'skipLabel', 'externalLabel'], `<hw-portal-layout brand="b" navigationLabel="n" [headerProps]="{ links: [{ label: 'l', href: '/' }] }" [footerProps]="{ links: [{ label: 'l', href: '/', external: true }] }" footerLabel="f">x</hw-portal-layout>`],
   ['Rating', ['getRatingLabel'], `<hw-rating label="r" />`],
+  ['RatingFeedback', ['getRatingLabel', 'commentLabel', 'submitLabel'], `<hw-rating-feedback label="r" successMessage="s" />`, async () => click('.hw-rating input')],
   ['ResultsView', ['loadingMessage', 'sortLabel', 'pageSizeLabel'], `<hw-results-view title="r" status="loading" [sortOptions]="options" [pageSizeOptions]="[1, 2]">x</hw-results-view>`],
   ['ResultsView', ['retryLabel'], `<hw-results-view title="r" status="error" errorMessage="e" (retried)="nothing()">x</hw-results-view>`],
   ['SearchField', ['clearLabel', 'searchLabel', 'getResultsMessage'], `<hw-search-field label="s" showSearchButton [suggestions]="['first']" />`, async () => type('hw-search-field input', 'f')],
