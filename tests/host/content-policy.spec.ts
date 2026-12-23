@@ -125,7 +125,8 @@ for (const adapter of ADAPTERS) {
 
   test(`CONTENT-POLICY-02 ${adapter}: without style attributes a page of the server keeps everything but its layout values`, async ({ page }) => {
     const problems = await open(page, `strict/${adapter}/server`);
-    // Angular writes the layout values again as soon as it starts. The stars of a page without a framework are plain markup.
+    // Angular writes the layout values again as soon as it starts; hydration.test.ts of its package reads them on a page that
+    // it hydrates. The stars of a page without a framework are plain markup.
     await expect.poll(() => values(page)).toEqual({ ...every, ...(adapter !== 'angular' && { columns: 1 }), ...(adapter === 'vanilla' && { fourthStar: 0 }) });
     await use(page);
     const refused = await problems();

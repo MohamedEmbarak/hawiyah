@@ -120,4 +120,9 @@ describe('a provider inside another', () => {
     expect(findText(reader(inner), 'Pagination', 'nextLabel', undefined)).toBeUndefined();
     expect(inheritSettings(undefined, {})).toEqual({ texts: undefined, locale: undefined, calendar: undefined });
   });
+
+  it('[text-nested] takes an empty language or calendar for one that is not given, as everywhere', () => {
+    const outer: HawiyahSettings = { locale: 'ar-SA', calendar: 'islamic-umalqura' };
+    expect(inheritSettings(outer, { locale: '', calendar: '' as 'gregory' })).toEqual({ texts: undefined, ...outer });
+  });
 });

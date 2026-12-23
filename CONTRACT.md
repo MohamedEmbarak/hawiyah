@@ -218,7 +218,9 @@ no language registry, no translations and no default strings.
   and DataTable, which collates text, require it. A component that only shows
   a value prints what the application's function returns (Slider and RangeSlider
   `formatValue`, RangeSlider `getRangeLabel(lower, upper)`) or the value as
-  given, and writes no separator between two values.
+  given, and writes no separator between two values. The one exception is a figure
+  that is hidden from assistive technology and stands beside a text that says the
+  same: the ring of StepProgress and the score of RatingDisplay, such as `2/5`.
 - A missing locale of a component is treated like a missing text that the provider
   can give: no type error, and in every adapter a warning in development before a
   helper would be called. The component then renders
@@ -254,9 +256,8 @@ for the application and `<HawiyahProvider>` for a part of the page in Vue,
   the first.
 - A change of the values updates everything that is shown, an open dialog included, and
   keeps the focus: another calendar shows the month of the day that has it. A calendar
-  that the reader chose stays. The one exception is a figure
-  that is hidden from assistive technology and stands beside a text that says the
-  same: the ring of StepProgress and the score of RatingDisplay, such as `2/5`.
+  that the reader chose stays. Another language is no change of a value: no control
+  reports one, and a form of Angular hears nothing of it.
 - The values belong to the tree: a React context, a Vue injection, an Angular injector,
   the root of `enhance`. Nothing is kept in a module, so two requests on a server never
   share a value.
@@ -368,8 +369,9 @@ An `error`, a failed submission and a violation win over an explicit
 Reason 3 holds for every form control, whether or not the component checks a
 constraint itself: a native constraint and a custom validity the application sets
 count alike, the value can become valid through the reader or through the
-application, and a group ends with its last invalid control. Core
-`observeFailedSubmission` is the shared observer.
+application, and a group ends with its last invalid control. A text field that the
+markup of a vanilla RadioGroup or CheckboxGroup also holds counts for itself, not
+for the group. Core `observeFailedSubmission` is the shared observer.
 
 A rule the component checks itself blocks the submission through the custom
 validity of its input. While the rule is broken, its message stands in place of
@@ -423,7 +425,7 @@ buttons, the password toggle, the search submit) follows the size. The native
 the two attributes.
 
 DateFields renders them on its fieldset and on each of its three inputs, whose labels
-follow the size. `createDateFields` gives the two of an authored fieldset to the
+take the small text of `sm`. `createDateFields` gives the two of an authored fieldset to the
 inputs that state none of their own.
 
 The optional regions of InputGroup are `start` and `end` in every adapter, and an
@@ -524,8 +526,10 @@ and three members derived from it.
   those of the Angular components. It reports once and at once, and a call that
   changes nothing reports nothing. React has no such methods: the ref of Dialog is
   the native dialog, whose `close()` reports with the native `close` event.
-- `disabled` closes an open Popover or Menu, and one that the application opens
-  while it is disabled stays closed. Both report `false` once.
+- In React, Vue and Angular `disabled` closes an open Popover or Menu, and one
+  that the application opens while it is disabled stays closed. Both report
+  `false` once. In vanilla the native `disabled` of the trigger is the state:
+  `show()` does nothing then.
 - An action is not state and is named by its verb with the same payload in
   every adapter (Menu `action`, CookieConsent `consent`, Feedback `feedback`,
   PinInput `complete`, which reports the code once when the reader has entered its
@@ -581,7 +585,7 @@ Something that happened in the component is a past participle.
 | `markedRead` | `hw-notification-list` | the id of the notification |
 | `preferencesRequested` | `hw-cookie-consent` | nothing |
 | `cancelled` | `hw-dialog`, `hw-drawer` | nothing; the reader pressed Escape |
-| `closed` | `hw-dialog`, `hw-drawer` | the `returnValue` of the native dialog, whoever closed it |
+| `closed` | `hw-dialog`, `hw-drawer` | the `returnValue` of this closing: empty unless `close(value)` or a `form[method=dialog]` gave one |
 
 An action with a name of its own has the same noun in every adapter.
 
@@ -643,8 +647,14 @@ A control's own activation never drops keyboard focus to the document body.
   that is itself removed by the application (Alert, CookieConsent) moves no
   focus; the application places it.
 - A popup that closes returns focus to its trigger only when focus was inside
-  it. When focus moves to an element outside a non-modal popup, the popup
-  closes without moving focus.
+  it, whoever closed it: a key, a control of its content, a method or the bound
+  state. A press outside, Tab and focus that moves to an element outside a
+  non-modal popup close it without moving focus. `close(true)` and
+  `close(false)` of the vanilla controllers and the Angular components decide it
+  for one call.
+- A Menu that opens focuses its first enabled item, or the last one after
+  ArrowUp, whoever opened it. One that is open on the first render leaves focus
+  where it is.
 - Read-only is not disabled: a read-only control keeps its place in the tab
   order, its name and its value in `FormData`, and cannot be changed by
   pointer, keyboard, paste or drop.
@@ -652,6 +662,46 @@ A control's own activation never drops keyboard focus to the document body.
   `autofocus` in the content (`autoFocus` in React), else the first control,
   which is the close button. React also takes `initialFocus`, a ref to the
   element, which wins over `autoFocus`.
+
+## Refs and focus
+
+A component with a control has `focus(options?: FocusOptions)`, which moves the
+focus to that control. Every other component gives its root element.
+
+- React: `ref` is a native element: the control of a button, a link or a field (the
+  text field of DatePicker), the `dialog` of Dialog and Drawer, and the root of
+  everything else. Where the root is not the control, its `focus()` is the one of
+  the component. ConfirmationPanel has a handle with `focus()` and the root as
+  `element`.
+- Vue: a template ref has `element`, which is what `ref` is in React, and `focus()`.
+- Angular: the class has `focus()`. Every component and directive has `exportAs`, the
+  name of its selector in camel case, so `#city="hwCombobox"` reads it in a template.
+- Vanilla: the controller has `focus()` where its root is not the control.
+
+Where it goes:
+
+- a group: the checked radio, else the first enabled control; the filter input of
+  MultiSelect, the day of DateFields, the first answer of Feedback;
+- Calendar, TreeView and Tabs: the day, row or tab in the tab order;
+- Popover and Menu: the trigger; Collapsible and FilterGroup: the summary;
+- PageHeader, ResultsView and ConfirmationPanel: the title, which is no tab stop;
+  ErrorSummary: the summary itself.
+
+What holds for all of them:
+
+- On a disabled control `focus()` does nothing. A control that is read-only, or that
+  carries `aria-disabled` and stays in the tab order, takes the focus.
+- `focus()` never opens a list. Combobox and SearchField open when the reader reaches
+  the input with Tab or a click, not when a script moves the focus there: the
+  application, a form library or a link of an ErrorSummary. The state `open`
+  opens the list of Combobox (`show()` in Vue and vanilla).
+- The library moves the focus itself only in the cases that this contract names: a
+  removal, a dialog or a popup that closes, an error summary, an in-page link.
+- Core has the parts in `@hawiyah/core/internal`: `getGroupControl`, `focusContent`,
+  `replaceFocus` and `observeScriptFocus`.
+- The focus test of each adapter (`react.focus.test.tsx`, `focus.test.ts`) names every
+  component: a new one gets a row with its control, or a place in the list of those
+  that have none.
 
 ## In-page links
 
@@ -730,8 +780,9 @@ without JavaScript.
   others start, and `onError(error, { element, name })` gets the error, or else the
   console. A factory checks its markup before it changes it, and registers each
   change in a `createCleanup` scope, so an error that shows later is undone as well.
-  A callback that throws stops the start: everything is released and `enhance`
-  throws that error.
+  A controller that runs and cannot take the texts, the language or the calendar of a
+  later `enhance` is reported in the same way, and the others change. A callback that
+  throws stops the start: everything is released and `enhance` throws that error.
 - With `observe: true`, hooks in content that is added to the root later start, and
   those in content that is removed are released. An element that only moves keeps its
   controller. It is never used on a tree of React, Vue or Angular.
@@ -747,7 +798,8 @@ without "on", and for a state also without "Change" (`onExpandedChange` is
 `onCopyResult` is `detail.copyResult`). The payload is the one the option receives.
 The event is typed for every element and for the document: `HwChangeEvent<Detail>`,
 where `HwChangeDetail` has each key of each controller, all optional, and
-`<Name>ChangeDetail` is the detail of one controller. These types are written from
+`<Name>ChangeDetail` is the detail of one controller. A listener that knows its
+component reads `event.detail as TabsChangeDetail`. These types are written from
 the `on<Name>` options, and a controller sends with `emit<'Tabs'>(root, detail)`, so
 an event without its option does not compile.
 Every controller `create<Name>` returns the exported type `<Name>Controller` and

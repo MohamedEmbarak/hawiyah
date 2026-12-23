@@ -18,11 +18,14 @@ export const FeaturedIcon = defineComponent({
     iconStyle: String as PropType<'light' | 'outline' | 'dark'>,
     /** `circle` without it. */
     shape: String as PropType<'circle' | 'square'>,
+    /** Whether the icon turns in a right-to-left page. The arrows to the left, to the right and out of the page do so without
+     * it; `false` is for a direction that is meant physically, `true` for an arrow of the application. */
+    directional: { type: Boolean, default: undefined },
   },
   setup(props, { attrs }) {
     const element = ref<HTMLElement>(), check = () => checkIcon('FeaturedIcon', element.value);
     onMounted(check); onUpdated(check);
     return () => h('span', mergeProps(attrs, { class: 'hw-icon-background', 'data-variant': 'featured', 'data-size': props.size ?? attrs['data-size'], 'data-tone': props.tone ?? attrs['data-tone'], 'data-style': props.iconStyle ?? attrs['data-style'], 'data-shape': props.shape ?? attrs['data-shape'], ...iconRole(attrs) }),
-      h('span', { ref: element, class: 'hw-icon', 'data-icon': props.icon, 'data-directional': isDirectionalIcon(props.icon) ? 'true' : undefined }));
+      h('span', { ref: element, class: 'hw-icon', 'data-icon': props.icon, 'data-directional': isDirectionalIcon(props.icon, props.directional) ? 'true' : undefined }));
   },
 });

@@ -1,8 +1,9 @@
 import { observeFormReset, observeFieldValue } from '@hawiyah/core';
-import { createCleanup, getSearchSuggestions, isDisabled, requestSearchDialogClose, type SearchSuggestionMatch } from '@hawiyah/core/internal';
+import { createCleanup, getSearchSuggestions, hasText, isDisabled, observeScriptFocus, requestSearchDialogClose, type SearchSuggestionMatch } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
-import { emit, ensureId, eventElement, nativeChange, readOnly, remember, required, requireText, templated, text, writeText } from './dom.js';
+import { emit, ensureId, eventElement, focusOn, nativeChange, readOnly, remember, required, requireText, templated, text, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
+import type { FocusableController } from './value-controller.js';
 
 export interface SearchFieldOptions {
   /** Accessible name of the clear button: the option, else its authored aria-label or text, else data-hw-clear-label. Required. */
@@ -14,7 +15,7 @@ export interface SearchFieldOptions {
   onValueChange?: (value: string) => void;
   onSearch?: (query: string) => void;
 }
-export interface SearchFieldController {
+export interface SearchFieldController extends FocusableController {
   readonly value: string;
   clear(): void;
   setValue(value: string): void;
@@ -35,7 +36,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
   // The icon replaces the button's children below, so authored text is read first and kept as the name.
   const authored = button.getAttribute('aria-label')?.trim() || button.textContent?.trim() || undefined;
   const write = bindSettings(scope, root, 'SearchField', () => { if (status?.textContent) announce(); });
-  write(() => writeText(button, 'aria-label', 'SearchField', 'clearLabel', options.clearLabel ?? authored ?? text(root, 'clearLabel')));
+  write(() => writeText(button, 'aria-label', 'SearchField', 'clearLabel', text(root, 'clearLabel', [options.clearLabel, authored].find(hasText))));
   const resultsMessage = templated(root, 'getResultsMessage', options.getResultsMessage, (count: number) => ({ count }));
   button.setAttribute('aria-controls', ensureId(scope, input, 'search'));
   const icon = input.ownerDocument.createElement('span'); icon.className = 'hw-search-clear-icon'; icon.setAttribute('aria-hidden', 'true'); button.replaceChildren(icon);
@@ -148,7 +149,9 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
   scope.listen(button, 'click', clear);
   scope.listen(input, 'beforeinput', event => { if (blocked()) event.preventDefault(); });
   scope.listen(input, 'input', changed); scope.listen(input, 'change', changed);
-  scope.listen(input, 'focus', renderSuggestions); scope.listen(input, 'blur', close);
+  // Only the reader opens the suggestions by reaching the input, not a script that moves the focus here.
+  const script = observeScriptFocus(input); scope.add(script.destroy);
+  scope.listen(input, 'focus', () => { if (!script.active) renderSuggestions(); }); scope.listen(input, 'blur', close);
   scope.listen(input, 'compositionstart', () => { composing = true; close(); });
   scope.listen(input, 'compositionend', () => { composing = false; renderSuggestions(); });
   scope.listen(input, 'keydown', event => {
@@ -199,6 +202,6 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
     get value() { return input.value; }, clear,
     setValue(value) { if (!scope.destroyed) { input.value = value; previous = value; close(); renderBase(); mark.refresh(); } },
     setSuggestions(items) { if (!scope.destroyed) { explicitSuggestions = [...items]; renderSuggestions(); } },
-    destroy: () => scope.destroy(),
+    focus: focusOn(scope, () => input), destroy: () => scope.destroy(),
   };
 }

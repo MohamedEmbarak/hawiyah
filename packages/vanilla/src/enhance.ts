@@ -11,11 +11,13 @@ type Factories = Record<string, (element: never, options?: never) => Controller>
  * dialog stays open. */
 export interface EnhanceOptions extends HawiyahSettings {
   /** Called for each element whose controller cannot start, with the name of its hook. The element stays as it was written
-   * and all others start. Without this option the error goes to the console. When the callback throws while `enhance`
-   * runs, everything is released and `enhance` throws that error, which suits a test. */
+   * and all others start. Also called for one that runs and cannot take the texts, the language or the calendar of this
+   * `enhance`. Without this option the error goes to the console. When the callback throws while `enhance` runs,
+   * everything is released and `enhance` throws that error, which suits a test. */
   onError?: (error: unknown, context: { element: HTMLElement; name: string }) => void;
   /** True also starts the hooks in content that a script adds inside the root later, and releases those in content that it
-   * removes. An element that only moves keeps its controller. Never on a tree of React, Vue or Angular. */
+   * removes. An element that only moves keeps its controller. The content comes as it was written, not as a copy of a page
+   * whose controllers run. Never on a tree of React, Vue or Angular. */
   observe?: boolean;
 }
 
@@ -23,13 +25,16 @@ export interface EnhanceOptions extends HawiyahSettings {
 const registry = new WeakMap<Element, { name: string; controller: Controller; references: number }>();
 /** The elements whose controller could not start. */
 const refused = new WeakSet<Element>();
+/** What a group of choices answers for. Any other control inside it, such as a text field for another answer, is not its own. */
+const choices: Record<string, string> = { 'checkbox-group': 'input[type="checkbox"]', 'radio-group': 'input[type="radio"]' };
 /** What enhance() adds to native controls, one line for each helper. */
 const controls: [selector: string, observe: (control: never, ownValidity: string) => { destroy(): void } | undefined][] = [
   ['.hw-input, .hw-textarea, .hw-select', (control: FieldValueElement) => observeFieldValue(control)],
   ['.hw-checkbox, .hw-radio, .hw-switch', (control: HTMLInputElement) => observeReadonlyChoice(control)],
   ['.hw-input, .hw-textarea, .hw-select, .hw-checkbox, .hw-radio, .hw-switch, .hw-slider', (control: HTMLElement, ownValidity: string) => {
-    const owner = control.closest(ownValidity);
-    return owner && !refused.has(owner) ? undefined : markFailedSubmission(control);
+    for (let owner = control.closest<HTMLElement>(ownValidity); owner; owner = owner.parentElement?.closest<HTMLElement>(ownValidity) ?? null)
+      if (!refused.has(owner) && control.matches(choices[owner.dataset.hw!] ?? '*')) return;
+    return markFailedSubmission(control);
   }],
 ];
 
@@ -63,11 +68,10 @@ export function enhanceWith(factories: Factories, ownValidity: readonly string[]
   const page = target.ownerDocument ?? target as Document, view = page.defaultView;
   const Observer = options.observe ? view?.MutationObserver : undefined;
   const scope = createCleanup(), ownValiditySelector = ownValidity.map(name => `[data-hw="${name}"]`).join(', ');
-  // First, so that every controller reads them when it starts and they go after the last one has ended.
-  scope.add(provideSettings(target, options));
   // What this call holds, by element, so that content which is removed can be released on its own.
   const started = new Map<Element, () => void>(), observed = new Map<Element, () => void>();
-  const report = options.onError ?? ((error, { element, name }) => console.error(`Hawiyah: data-hw="${name}" could not start, so the element stays as it was written.`, element, error));
+  const orLog = (what: string): NonNullable<EnhanceOptions['onError']> => options.onError ?? ((error, { element, name }) => console.error(`Hawiyah: data-hw="${name}" ${what}`, element, error));
+  const report = orLog('could not start, so the element stays as it was written.');
   /** While the parser writes the page, an element that nothing follows can still get children. An observed one starts later. */
   const unfinished = (element: Element) => {
     if (!Observer || page.readyState !== 'loading') return false;
@@ -92,7 +96,11 @@ export function enhanceWith(factories: Factories, ownValidity: readonly string[]
     }
     for (const [control, observers] of added) observed.set(control, scope.add(() => observers.forEach(observer => observer.destroy())));
   };
-  try { start(target, error => { throw error; }); } catch (error) {
+  try {
+    // First, so that every controller reads them when it starts and they go after the last one has ended.
+    provideSettings(scope, target, options, orLog('could not take the texts, the language or the calendar of enhance().'));
+    start(target, error => { throw error; });
+  } catch (error) {
     try { scope.destroy(); } catch { /* The error of the callback is the one to pass on. */ }
     throw error;
   }
