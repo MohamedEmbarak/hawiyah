@@ -38,10 +38,31 @@ jobs:
       - run: tar xzf built.tgz
       - name: Run
         run: |
-          pnpm exec vitest run --reporter=default packages/angular/test/ssr.test.ts packages/react/react.slider.test.tsx packages/react/react.input-contracts.test.tsx packages/react/react.forms-parity.test.tsx tests/validation-state.test.ts 2>&1 | tee try.log
+          pnpm exec vitest run --reporter=default packages/core/test packages/vanilla/test/slider.test.ts packages/react/react.slider.test.tsx packages/vue/test/slider.test.ts packages/angular/test/sliders.test.ts 2>&1 | tee try.log
       - name: Report
         if: always()
         run: node .github/try-report.mjs unit-1
+        env: { OUTCOME: '${{ job.status }}' }
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Run
+        run: |
+          (pnpm typecheck:fixtures && pnpm typecheck:playground) 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs types
         env: { OUTCOME: '${{ job.status }}' }
   host-chromium:
     runs-on: ubuntu-latest
@@ -61,7 +82,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/slider.spec.ts tests/host/range-slider.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/slider.spec.ts tests/host/range-slider.spec.ts tests/host/filter-panel.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: chromium }
       - name: Report
         if: always()
@@ -85,7 +106,7 @@ jobs:
         run: pnpm exec playwright install --with-deps firefox > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/slider.spec.ts tests/host/range-slider.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/slider.spec.ts tests/host/range-slider.spec.ts tests/host/filter-panel.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: firefox }
       - name: Report
         if: always()
@@ -109,9 +130,33 @@ jobs:
         run: pnpm exec playwright install --with-deps webkit > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/slider.spec.ts tests/host/range-slider.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/slider.spec.ts tests/host/range-slider.spec.ts tests/host/filter-panel.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: webkit }
       - name: Report
         if: always()
         run: node .github/try-report.mjs host-webkit
+        env: { OUTCOME: '${{ job.status }}' }
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium > /dev/null
+      - run: node scripts/prepare-demo.mjs
+      - name: Run
+        run: |
+          pnpm exec playwright test --reporter=line tests/browser/basic-input-projects.spec.ts 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs browser
         env: { OUTCOME: '${{ job.status }}' }

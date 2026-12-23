@@ -113,6 +113,20 @@ describe('bindSlider', () => {
     const { finished, drag, release, write } = slider('value="50"'); drag(60, 50); write(70); drag(50); release(); expect(finished.mock.calls).toEqual([[70]]);
   });
   it('[SLIDER-COMMIT-01] a change that no reader made has no end', () => { const { finished, release, write } = slider('value="50"'); write(20); release(); expect(finished).not.toHaveBeenCalled(); });
+  it('[SLIDER-COMMIT-02] the end of the gesture finishes a change for which WebKit sends no event, once', () => {
+    vi.useFakeTimers();
+    try {
+      const { input, finished, press, point, drag, release, write, binding } = slider('value="10"'), up = () => document.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }));
+      drag(20, 30); up(); expect(finished).not.toHaveBeenCalled(); vi.runAllTimers(); expect(finished.mock.calls).toEqual([[10]]);
+      // The browser reports it itself, and a second pointer that is let go belongs to no change.
+      finished.mockClear(); drag(40); up(); release(); vi.runAllTimers(); up(); vi.runAllTimers(); expect(finished.mock.calls).toEqual([[30]]);
+      // The browser has taken the pointer of a finger, whose touch still ends.
+      finished.mockClear(); drag(50); input.dispatchEvent(new Event('touchend', { bubbles: true })); vi.runAllTimers(); expect(finished.mock.calls).toEqual([[40]]);
+      // A key that the browser answers: its value follows the event.
+      finished.mockClear(); press('ArrowRight'); input.valueAsNumber = 51; input.dispatchEvent(new Event('input', { bubbles: true })); vi.runAllTimers(); expect(finished.mock.calls).toEqual([[50]]);
+      finished.mockClear(); write(60); point(); up(); vi.runAllTimers(); drag(70); up(); binding.destroy(); vi.runAllTimers(); expect(finished).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  });
   it('[SLIDER-READONLY-01] a read-only slider stays where it is, and leaves the other keys and the way back of the browser', () => {
     const { input, press, point } = slider('value="50" aria-readonly="true"', marks);
     expect([point(), press('ArrowLeft'), press('PageDown'), press('End'), press('Home', { ctrlKey: true })]).toEqual([true, true, true, true, true]); expect([press('Tab'), press('ArrowLeft', { altKey: true })]).toEqual([false, false]); expect(input.value).toBe('50');

@@ -1,97 +1,103 @@
+/* Rating
+   fieldset.hw-field.hw-rating[data-hw-readonly=true][data-size="sm|md|lg"][data-variant="default|brand"][aria-invalid] >
+     legend.hw-label
+     label > input[type=radio][value="1"][aria-label] + span[aria-hidden=true], one for each star
+     span.hw-rating-text[aria-hidden=true], the word for the value
+     p.hw-hint#{id}-hint, p.hw-error#{id}-error
+   With half stars one star is span.hw-rating-item > label[data-half=start] of the value 0.5 + label[data-half=end] of the value 1.
+   div.hw-rating-display[role=img][aria-label][data-size][data-variant] >
+     span.hw-rating-stars[aria-hidden=true] > span.hw-rating-star > span.hw-rating-fill[style="--hw-rating-fill: 50%"]
+     span.hw-rating-score[aria-hidden=true]
+   A star is two masks of the packaged icon, its shape and its outline, so no font changes its height. */
+.hw-rating, .hw-rating-display {
+  /* One size for the star, its cell and its fill. */
+  --_hw-rating-size: var(--hw-rating-star-size, var(--hw-profile-rating-size, 1.75rem));
+  /* The colours of a full and of an empty star, each with its outline. A state changes these and nothing else. */
+  --_hw-rating-on: var(--_hw-rating-ink, var(--hw-color-rating-fill)); --_hw-rating-on-edge: var(--_hw-rating-on);
+  --_hw-rating-off: var(--hw-color-rating-empty); --_hw-rating-off-edge: var(--hw-color-rating-outline);
+  /* The stars of the answer, which are empty while the pointer shows another one. */
+  --_hw-rating-chosen: var(--_hw-rating-on); --_hw-rating-chosen-edge: var(--_hw-rating-on-edge);
+}
+/* 30px is the size of the NIC sheet (global.css 3427 to 3502), see docs/nic-rating.md. Small and large are proposals: the
+   record of the official text names the three sizes without their measures. */
+:where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) { --hw-profile-rating-size: 30px; }
+:where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) { --hw-profile-rating-size: initial; }
+:is(.hw-rating, .hw-rating-display)[data-size='sm'] { --hw-rating-star-size: 1.25rem; }
+:is(.hw-rating, .hw-rating-display)[data-size='lg'] { --hw-rating-star-size: 2.5rem; }
+:is(.hw-rating, .hw-rating-display)[data-variant='brand'] { --_hw-rating-ink: var(--hw-color-primary-text); }
+
 .hw-rating { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-1); margin: 0; padding: 0; border: 0; }
 .hw-rating > legend { padding: 0; margin-block-end: var(--hw-space-2); }
-.hw-rating label { position: relative; display: inline-grid; place-items: center; min-inline-size: 2.5rem; min-block-size: var(--hw-control-height); border-radius: var(--hw-radius-sm); color: var(--hw-color-primary-text); font-size: 1.75rem; line-height: 1; cursor: pointer; }
-.hw-rating label input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hw-rating label:has(input:focus-visible) { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
-.hw-rating label > span[aria-hidden='true'] { color: var(--hw-color-text-muted); }
-.hw-rating label:is(:has(input:checked), :has(~ label input:checked)) { background: var(--hw-color-primary-subtle); }
-.hw-rating label:is(:has(input:checked), :has(~ label input:checked)) > span[aria-hidden='true'] { color: var(--hw-color-primary-text); }
-@media (hover: hover) {
-  .hw-rating:not([data-hw-readonly='true']):not([aria-readonly='true']):has(label:hover input:not(:disabled)) label { background: transparent; }
-  .hw-rating:not([data-hw-readonly='true']):not([aria-readonly='true']):has(label:hover input:not(:disabled)) label > span[aria-hidden='true'] { color: var(--hw-color-text-muted); }
-  .hw-rating:not([data-hw-readonly='true']):not([aria-readonly='true']):has(label:hover input:not(:disabled)) label:is(:hover, :has(~ label:hover input:not(:disabled))) { background: var(--hw-color-primary-subtle); }
-  .hw-rating:not([data-hw-readonly='true']):not([aria-readonly='true']):has(label:hover input:not(:disabled)) label:is(:hover, :has(~ label:hover input:not(:disabled))) > span[aria-hidden='true'] { color: var(--hw-color-primary-text); }
+/* The cell of a star is what a finger meets, so it does not shrink with a small star. The radio covers it, where a screen
+   reader that is explored by touch looks for it. */
+.hw-rating label { position: relative; display: grid; box-sizing: border-box; inline-size: max(2.5rem, var(--_hw-rating-size) + 0.5rem); block-size: max(var(--hw-control-height), var(--_hw-rating-size) + 0.5rem); border-radius: var(--hw-radius-sm); background: var(--_hw-rating-cell, transparent); cursor: pointer; }
+.hw-rating label input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.hw-rating-item { display: inline-flex; border-radius: var(--hw-radius-sm); background: var(--_hw-rating-cell, transparent); }
+.hw-rating-item > label { inline-size: max(1.5rem, (var(--_hw-rating-size) + 0.5rem) / 2); }
+/* A character in the markup is not shown: older pages have one. */
+.hw-rating label > span[aria-hidden='true'], .hw-rating-star { position: relative; font-size: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.hw-rating label > span[aria-hidden='true'] { overflow: hidden; border-radius: inherit; }
+.hw-rating label > span[aria-hidden='true']::before, .hw-rating label > span[aria-hidden='true']::after, .hw-rating-star::before, .hw-rating-star::after, .hw-rating-fill::before {
+  content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 100%;
+  background: var(--_hw-star, var(--_hw-rating-off)); transition: background-color var(--hw-duration-rating) ease;
+  -webkit-mask: url('../assets/star-solid.svg') center / var(--_hw-rating-size) no-repeat; mask: url('../assets/star-solid.svg') center / var(--_hw-rating-size) no-repeat;
 }
+.hw-rating label > span[aria-hidden='true']::after, .hw-rating-star::after { background: var(--_hw-star-edge, var(--_hw-rating-off-edge)); -webkit-mask-image: url('../assets/icons/star.svg'); mask-image: url('../assets/icons/star.svg'); }
+/* Each half draws the whole star, twice as wide as itself, and shows its own side of it. */
+.hw-rating [data-half] > span[aria-hidden='true']::before, .hw-rating [data-half] > span[aria-hidden='true']::after { inline-size: 200%; }
+.hw-rating [data-half='end'] > span[aria-hidden='true']::before, .hw-rating [data-half='end'] > span[aria-hidden='true']::after { inset-inline: auto 0; }
+
+/* The chosen star and those before it are full. A browser without :has() fills the chosen one alone. */
+.hw-rating :is(input:checked + span, label:has(~ label input:checked) > span, .hw-rating-item:has(~ .hw-rating-item input:checked) span) { --_hw-star: var(--_hw-rating-chosen); --_hw-star-edge: var(--_hw-rating-chosen-edge); }
+/* The pointer shows the answer that a press would give, and a pressed star shows it on a touch screen too. */
+@media (hover: hover) {
+  .hw-rating:not([data-hw-readonly='true'], [aria-readonly='true']):has(label:hover input:not(:disabled)):not(:has(label:active)) { --_hw-rating-chosen: var(--_hw-rating-off); --_hw-rating-chosen-edge: var(--_hw-rating-off-edge); }
+  .hw-rating:not([data-hw-readonly='true'], [aria-readonly='true']):has(label:hover input:not(:disabled)):not(:has(label:active)) :is(label:hover > span, label:has(~ label:hover) > span, .hw-rating-item:has(~ .hw-rating-item:hover) span) { --_hw-star: var(--_hw-rating-on); --_hw-star-edge: var(--_hw-rating-on-edge); }
+}
+.hw-rating:not([data-hw-readonly='true'], [aria-readonly='true']):has(label:active input:not(:disabled)) { --_hw-rating-ink: var(--hw-color-rating-pressed); --_hw-rating-chosen: var(--_hw-rating-off); --_hw-rating-chosen-edge: var(--_hw-rating-off-edge); }
+.hw-rating:not([data-hw-readonly='true'], [aria-readonly='true']):has(label:active input:not(:disabled)) :is(label:active > span, label:has(~ label:active) > span, .hw-rating-item:has(~ .hw-rating-item:active) span) { --_hw-star: var(--_hw-rating-on); --_hw-star-edge: var(--_hw-rating-on-edge); }
+/* The ring lies inside the cell and covers no other star. */
+.hw-rating input:focus-visible + span { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: calc(-1 * var(--hw-focus-width)); }
+/* Error: the edge of the stars, because a rating has no frame of its own. Read-only: the full colours on the fill of a
+   read-only field. Unavailable: grey stars. */
+.hw-rating[aria-invalid='true'] { --_hw-rating-on-edge: var(--hw-color-danger); --_hw-rating-off-edge: var(--hw-color-danger); }
+.hw-rating:is([data-hw-readonly='true'], [aria-readonly='true']) { --_hw-rating-cell: var(--hw-color-surface-hover); }
 .hw-rating:is([data-hw-readonly='true'], [aria-readonly='true']) label { cursor: default; }
+.hw-rating:is(:disabled, :has(input:disabled)) { --_hw-rating-ink: var(--hw-color-on-disabled); --_hw-rating-on-edge: var(--_hw-rating-on); --_hw-rating-off: transparent; --_hw-rating-off-edge: var(--hw-color-border); --_hw-rating-cell: transparent; }
+.hw-rating:is(:disabled, :has(input:disabled)) label { cursor: not-allowed; }
+
+/* The word for the value has a line of its own height, also without a word, and a width that no word changes: nothing moves
+   while the pointer goes over the stars. Beside five stars it needs about 30rem, and below that it stands under them. */
+.hw-rating-text { flex: 1 1 16rem; min-inline-size: 0; min-block-size: calc(1em * var(--hw-leading-normal)); color: var(--hw-color-text); font-size: var(--hw-text-md); line-height: var(--hw-leading-normal); overflow-wrap: anywhere; }
+.hw-rating[data-size='sm'] > .hw-rating-text { font-size: var(--hw-text-sm); }
+.hw-rating[data-size='lg'] > .hw-rating-text { font-size: var(--hw-text-lg); }
+.hw-rating:is(:disabled, :has(input:disabled)) > .hw-rating-text { color: var(--hw-color-on-disabled); }
 .hw-rating > :is(.hw-hint, .hw-error) { flex-basis: 100%; }
-@media (max-width: 39.999rem) {
-  .hw-rating label { min-inline-size: 2.25rem; }
-}
-@media (forced-colors: active) {
-  .hw-rating label:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
-  .hw-rating label:has(~ label input:checked) { outline: 2px solid Highlight; outline-offset: -2px; }
-  .hw-rating:has(input:disabled) label:has(input:disabled) { outline-color: GrayText; }
-  .hw-rating label:has(input:focus-visible) { outline: var(--hw-focus-width) solid CanvasText; outline-offset: var(--hw-focus-offset); }
-}
 .hw-rating > .hw-hint { color: var(--hw-color-field-helper, var(--hw-color-text-muted)); font-size: var(--hw-profile-helper-size, var(--hw-text-sm)); }
-.hw-rating > .hw-error {
-  color: var(--hw-color-field-error-text, var(--hw-color-danger));
-  font-size: var(--hw-profile-error-size, var(--hw-text-sm));
-}
-/* NIC global.css 3427–3502: 30px stars and a 200ms fractional-fill transition.
-   Native radio targets, visible boundaries and direction-aware fill are Hawiyah
-   accessibility adaptations. See docs/nic-rating.md. */
-:where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
-  --hw-profile-rating-size: 30px;
-}
-:where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
-  --hw-profile-rating-size: initial;
-}
-.hw-rating label > span[aria-hidden='true'] {
-  font-size: var(--hw-profile-rating-size, 1.75rem);
-  color: var(--hw-color-rating-empty);
-  -webkit-text-stroke: .5px var(--hw-color-rating-outline);
-  transition: color var(--hw-duration-rating) ease;
-}
-.hw-rating label:is(:has(input:checked), :has(~ label input:checked)) > span[aria-hidden='true'] {
-  color: var(--hw-color-rating-fill); -webkit-text-stroke-color: currentColor;
-}
-@media (hover: hover) {
-  .hw-rating:not([data-hw-readonly='true']):not([aria-readonly='true']):has(label:hover input:not(:disabled)) label > span[aria-hidden='true'] {
-    color: var(--hw-color-rating-empty); -webkit-text-stroke-color: var(--hw-color-rating-outline);
-  }
-  .hw-rating:not([data-hw-readonly='true']):not([aria-readonly='true']):has(label:hover input:not(:disabled)) label:is(:hover, :has(~ label:hover input:not(:disabled))) > span[aria-hidden='true'] {
-    color: var(--hw-color-rating-fill); -webkit-text-stroke-color: currentColor;
-  }
-}
-/* Unavailable: grey stars without the tint. Read-only: the chosen stars keep their colour, on the fill of a read-only
-   field. Error: the edge of the stars, because a rating has no frame of its own. */
-.hw-rating:has(input:disabled) label:has(input:disabled) { background: transparent; cursor: not-allowed; }
-.hw-rating:has(input:disabled) label:has(input:disabled) > span[aria-hidden='true'] { color: transparent; -webkit-text-stroke-color: var(--hw-color-on-disabled); }
-.hw-rating:has(input:disabled) label:has(input:disabled):is(:has(input:checked), :has(~ label input:checked)) > span[aria-hidden='true'] { color: var(--hw-color-on-disabled); }
-.hw-rating:is([data-hw-readonly='true'], [aria-readonly='true']) label:is(:has(input:checked), :has(~ label input:checked)):not(:has(input:disabled)) { background: var(--hw-color-surface-hover); }
-.hw-rating[aria-invalid='true'] label:not(:has(input:disabled)) > span[aria-hidden='true'] { -webkit-text-stroke: 1px var(--hw-color-danger); }
+.hw-rating > .hw-error { color: var(--hw-color-field-error-text, var(--hw-color-danger)); font-size: var(--hw-profile-error-size, var(--hw-text-sm)); }
 /* The gap between the stars is smaller than the one between the parts of a field. */
 .hw-rating > .hw-hint { margin-block-start: var(--hw-space-1); }
 .hw-rating > .hw-error { margin-block-start: calc(var(--hw-space-1) + var(--hw-profile-error-offset, 0px)); }
+
 .hw-rating-display { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); max-inline-size: 100%; }
 .hw-rating-stars { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-inline-size: 0; }
-.hw-rating-star {
-  position: relative; display: inline-block; flex: none;
-  inline-size: var(--hw-profile-rating-size, 1.75rem); block-size: var(--hw-profile-rating-size, 1.75rem);
-  font-family: sans-serif; font-size: var(--hw-profile-rating-size, 1.75rem);
-  font-weight: 400; line-height: var(--hw-profile-rating-size, 1.75rem); text-align: center;
-  color: var(--hw-color-rating-empty); -webkit-text-stroke: .5px var(--hw-color-rating-outline);
-}
-.hw-rating-fill {
-  position: absolute; inset-inline-start: 0; inset-block-start: 0;
-  inline-size: clamp(0%, var(--hw-rating-fill, 0%), 100%); block-size: 100%;
-  overflow: hidden; color: var(--hw-color-rating-fill); -webkit-text-stroke-color: currentColor;
-  transition: inline-size var(--hw-duration-rating) ease;
-}
-.hw-rating-fill::before {
-  content: '★'; position: absolute; inset-inline-start: 0; inset-block-start: 0;
-  inline-size: var(--hw-profile-rating-size, 1.75rem); block-size: 100%;
-}
-.hw-rating-score { font-weight: var(--hw-weight-bold); color: var(--hw-color-text); direction: ltr; unicode-bidi: isolate; }
+.hw-rating-star { flex: none; isolation: isolate; inline-size: var(--_hw-rating-size); block-size: var(--_hw-rating-size); }
+.hw-rating-fill { position: absolute; z-index: 1; inset-block: 0; inset-inline-start: 0; inline-size: clamp(0%, var(--hw-rating-fill, 0%), 100%); overflow: hidden; transition: inline-size var(--hw-duration-rating) ease; }
+.hw-rating-fill::before { inline-size: var(--_hw-rating-size); background: var(--_hw-rating-on); }
+.hw-rating-score { color: var(--hw-color-text); font-size: var(--hw-text-md); font-weight: var(--hw-weight-bold); unicode-bidi: isolate; }
+.hw-rating-display[data-size='sm'] > .hw-rating-score { font-size: var(--hw-text-sm); }
+.hw-rating-display[data-size='lg'] > .hw-rating-score { font-size: var(--hw-text-lg); }
+
 @media (prefers-reduced-motion: reduce) {
-  .hw-rating label > span[aria-hidden='true'], .hw-rating-fill { transition: none; }
+  .hw-rating label > span[aria-hidden='true']::before, .hw-rating label > span[aria-hidden='true']::after, .hw-rating-fill { transition: none; }
 }
 @media (forced-colors: active) {
-  .hw-rating:has(input:disabled) label:has(input:disabled) > span[aria-hidden='true'] { color: GrayText; }
-  /* The frames of a read-only answer have the colour of text: the selection colour reads as editable. */
-  .hw-rating:is([data-hw-readonly='true'], [aria-readonly='true']) label:is(:has(input:checked), :has(~ label input:checked)):not(:has(input:disabled)) { outline-color: CanvasText; }
-  .hw-rating-star { color: Canvas; -webkit-text-stroke-color: CanvasText; forced-color-adjust: none; }
-  .hw-rating-fill { color: Highlight; -webkit-text-stroke-color: Highlight; forced-color-adjust: none; }
-  .hw-rating[aria-invalid='true'] > label:not(:has(input:focus-visible)) { outline: 1px dashed CanvasText; outline-offset: -1px; }
+  .hw-rating, .hw-rating-display { --_hw-rating-on: Highlight; --_hw-rating-off: Canvas; --_hw-rating-off-edge: CanvasText; }
+  .hw-rating label > span[aria-hidden='true'], .hw-rating-star { forced-color-adjust: none; }
+  .hw-rating input:focus-visible + span { outline-color: CanvasText; }
+  /* The selection colour reads as editable, so a read-only answer has the colour of text. */
+  .hw-rating:is([data-hw-readonly='true'], [aria-readonly='true']) { --_hw-rating-on: CanvasText; }
+  .hw-rating[aria-invalid='true'] { --_hw-rating-on-edge: var(--_hw-rating-on); --_hw-rating-off-edge: CanvasText; }
+  .hw-rating[aria-invalid='true'] label { outline: 1px dashed CanvasText; outline-offset: -1px; }
+  .hw-rating:is(:disabled, :has(input:disabled)) { --_hw-rating-on: GrayText; --_hw-rating-off: Canvas; --_hw-rating-off-edge: GrayText; }
 }
