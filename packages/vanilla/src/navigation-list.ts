@@ -79,8 +79,10 @@ export function enhanceNavigationList(scope: CleanupScope, root: HTMLElement, na
 
 /** Disabled native links cannot be disabled with ARIA alone. Preserve their original attributes for cleanup, then remove them from navigation/tab order. */
 function guardDisabledRows(scope: CleanupScope, navigation: HTMLElement): void {
+  const interactive = 'a,summary,button,input,select,textarea,[tabindex]';
   for (const disabled of navigation.querySelectorAll<HTMLElement>('[aria-disabled="true"]')) {
-    for (const element of [disabled, ...disabled.querySelectorAll<HTMLElement>('a,summary,button,input,select,textarea,[tabindex]')]) {
+    // Plain text is no stop of the keyboard already, and a tabindex would let the pointer focus it.
+    for (const element of [...disabled.matches(interactive) ? [disabled] : [], ...disabled.querySelectorAll<HTMLElement>(interactive)]) {
       remember(scope, element, ['href', 'tabindex', 'inert']);
       element.removeAttribute('href'); element.tabIndex = -1;
       if (element !== disabled) element.setAttribute('inert', '');

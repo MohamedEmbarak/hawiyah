@@ -47,7 +47,7 @@ describe('SideNavigation', () => {
   it('[sn-kinds] leaves each row kind as authored', () => {
     const nav = mount(side(items)); createSideNavigation(nav);
     const rowOf = (id: string) => nav.querySelector(`li[data-hw-value="${id}"]`)!.firstElementChild!;
-    expect(rowOf('old').outerHTML).toBe('<span class="hw-navigation-drawer-row" aria-disabled="true" tabindex="-1"><span class="hw-navigation-drawer-label">قديم</span></span>');
+    expect(rowOf('old').outerHTML).toBe('<span class="hw-navigation-drawer-row" aria-disabled="true"><span class="hw-navigation-drawer-label">قديم</span></span>');
     expect(nav.querySelector('[data-hw-value="hidden"]')).toBeNull();
     expect(rowOf('components').localName).toBe('details'); expect(rowOf('components').firstElementChild!.outerHTML).toBe('<summary class="hw-navigation-drawer-row"><span class="hw-navigation-drawer-label">المكونات</span></summary>');
     expect(rowOf('home').outerHTML).toBe('<a class="hw-navigation-drawer-row" href="/"><span class="hw-icon" data-icon="home-01" aria-hidden="true"></span><span class="hw-navigation-drawer-label">الرئيسية</span></a>');

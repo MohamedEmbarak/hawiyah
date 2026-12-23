@@ -515,6 +515,8 @@ the space.
 
 - The largest height of all registered bars is `--hw-floating-offset` on the root element.
   It follows the size of the bars. A bar that is not shown counts as 0.
+- SecondaryNav with `placement="bottom"` calls it itself, in the windows where the
+  stylesheet keeps it at the bottom.
 - On a server nothing happens.
 
 ## Application text
@@ -657,7 +659,7 @@ import from it. The comment of each function in `src/` is its reference.
   also when a router takes it), `foldNavigation` (what closes a folded list of pages),
   `observeContentNavigation`, `getPortalBranchSummary`, `normalizePaginationTotal`,
   `normalizePaginationPage`.
-- Lists of pages: `getNavigationItemKind`, `getNavigationEntries`,
+- Lists of pages: `getNavigationItemKind`, `getNavigationEntries`, `hasExternalLink`,
   `isNavigationLinkCurrent`, `isNavigationGroupCurrent`, `isNavigationGroupOpen`,
   `getNavigationCurrentId`, `checkNavigationActions`; which groups are open:
   `getNavigationGroups`, `getOpenNavigationGroups`, `toggleNavigationGroup`,
