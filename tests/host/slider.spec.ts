@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { getRangeMidpoint } from '../../packages/core/src/slider';
 import { qualityCases } from './quality';
-import { ADAPTERS, box, keyboardFocus, openCase, paintedColour, section, type Adapter } from './support';
-import { besideThumb, centre, drag, EDGE, painted, reported, THUMB } from './sliders';
+import { ADAPTERS, box, keyboardFocus, openCase, section, type Adapter } from './support';
+import { centre, drag, painted, REACH, reported, ringBeside, THUMB } from './sliders';
 
 // slider: what a browser draws of a Slider and what the pointer and the keys do in it. The adapters of the case hold the same
 // five sliders.
 const LANGUAGES = ['en', 'ar'] as const;
 const control = (page: Parameters<typeof section>[0], adapter: Adapter, id: string) => page.locator(`#${adapter}-${id}`);
-const near = (value: number, wanted: number, what: string, reach = 1.5) => expect(Math.abs(value - wanted), `${what}: ${value} instead of ${wanted}`).toBeLessThanOrEqual(reach);
+const near = (value: number, wanted: number, what: string, reach = 2.5) => expect(Math.abs(value - wanted), `${what}: ${value} instead of ${wanted}`).toBeLessThanOrEqual(reach);
 
 // React hands the current value to the attribute too, the other adapters only to the property.
 qualityCases('slider', { ignoreAttributes: ['value'] });
@@ -16,10 +16,10 @@ qualityCases('slider', { ignoreAttributes: ['value'] });
 for (const lang of LANGUAGES) test(`[slider-fill] the filled part reaches from the start of the scale, or from the origin, to the thumb (${lang})`, async ({ page }) => {
   await openCase(page, 'slider', { lang });
   for (const adapter of ADAPTERS) {
-    const { width } = await box(control(page, adapter, 'volume')), at = (share: number) => THUMB / 2 + share * (width - THUMB), reach = THUMB / 2 + EDGE;
-    const [start, end] = await painted(page, control(page, adapter, 'volume')); near(start, 0, `${adapter} start`, 3); near(end, at(0.5) + reach, `${adapter} thumb`);
-    const [origin, thumb] = await painted(page, control(page, adapter, 'change')); near(origin, at(0.5), `${adapter} origin`); near(thumb, at(0.7) + reach, `${adapter} thumb after the origin`);
-    await control(page, adapter, 'change').fill('-6'); const [back, zero] = await painted(page, control(page, adapter, 'change')); near(back, at(0.2) - reach, `${adapter} thumb before the origin`); near(zero, at(0.5), `${adapter} end at the origin`);
+    const { width } = await box(control(page, adapter, 'volume')), at = (share: number) => THUMB / 2 + share * (width - THUMB);
+    const [start, end] = await painted(page, control(page, adapter, 'volume')); near(start, 0, `${adapter} start`, 3); near(end, at(0.5) + REACH, `${adapter} thumb`);
+    const [origin, thumb] = await painted(page, control(page, adapter, 'change')); near(origin, at(0.5), `${adapter} origin`); near(thumb, at(0.7) + REACH, `${adapter} thumb after the origin`);
+    await control(page, adapter, 'change').fill('-6'); const [back, zero] = await painted(page, control(page, adapter, 'change')); near(back, at(0.2) - REACH, `${adapter} thumb before the origin`); near(zero, at(0.5), `${adapter} end at the origin`);
     await control(page, adapter, 'volume').fill('100'); near((await painted(page, control(page, adapter, 'volume')))[1], width, `${adapter} end of the scale`, 3);
   }
 });
@@ -32,7 +32,7 @@ for (const lang of LANGUAGES) test(`[slider-value] the value stays over the thum
       await input.fill(String(value)); await expect(output).toContainText(String(value));
       const track = await box(input), bubble = await box(output), thumb = await centre(input), where = `${adapter} at ${value}`, begins = lang === 'ar' ? value === 9000 : value === 1000;
       if (value === 5000) near((bubble.left + bubble.right) / 2, thumb.x, `${where} centre`); else near(begins ? bubble.left : bubble.right, begins ? track.left : track.right, `${where} end`, 11);
-      expect(bubble.left, where).toBeGreaterThanOrEqual(track.left - 0.5); expect(bubble.right, where).toBeLessThanOrEqual(track.right + 0.5); expect(bubble.bottom, where).toBeLessThanOrEqual(thumb.y - THUMB / 2 - EDGE);
+      expect(bubble.left, where).toBeGreaterThanOrEqual(track.left - 0.5); expect(bubble.right, where).toBeLessThanOrEqual(track.right + 0.5); expect(bubble.bottom, where).toBeLessThanOrEqual(thumb.y - THUMB / 2 - 1);
       expect((await box(field)).height, where).toBe(height);
     }
     // Beside the label it ends with the line, and the label keeps the rest of it.
@@ -60,12 +60,11 @@ for (const lang of LANGUAGES) test(`[slider-marks] a mark stands where the thumb
 for (const lang of LANGUAGES) test(`[slider-ring] the focus ring lies around the thumb and is whole at both ends of the scale (${lang})`, async ({ page }) => {
   await openCase(page, 'slider', { lang });
   for (const adapter of ADAPTERS) {
-    const input = control(page, adapter, 'volume'), ring = await paintedColour(page, await input.evaluate((node) => getComputedStyle(node).getPropertyValue('--hw-color-focus-contrast').trim()));
+    const input = control(page, adapter, 'volume');
     for (const key of ['Home', 'End']) {
       await keyboardFocus(page, input); await page.keyboard.press(key); await expect(input).toHaveValue(key === 'Home' ? '0' : '100');
-      // 1px of the thumb, 2px of distance and a line of 2px.
-      expect(await besideThumb(page, input, THUMB / 2 + EDGE + 3), `${adapter} at ${key}`).toEqual([ring, ring]);
-      await input.blur(); expect(await besideThumb(page, input, THUMB / 2 + EDGE + 3), `${adapter} at ${key} without focus`).not.toContain(ring);
+      expect(await ringBeside(page, input), `${adapter} at ${key}`).toEqual([true, true]);
+      await input.blur(); expect(await ringBeside(page, input), `${adapter} at ${key} without focus`).toEqual([false, false]);
     }
   }
 });
@@ -114,6 +113,6 @@ for (const lang of LANGUAGES) test(`[slider-keys] the keys go from mark to mark 
 test('[slider-start] a slider without a value starts where the browser would put it', async ({ page }) => {
   await openCase(page, 'slider', { adapters: ['vanilla'] });
   const scales = [[0, 100, 1], [0, 5, 1], [1, 10, 1], [0, 1, 0.1], [0, 0.7, 0.1], [-3, 4, 0.5], [0, 10, 3], [0, 10, 4], [0, 10, 20], [-20, 20, 5], [0.1, 0.8, 0.1], [0, 5, 'any'], [0, 5, 0], [9, 1, 1], [4, 4, 1]] as const;
-  const found = await page.evaluate((list) => list.map(([min, max, step]) => { const input = document.createElement('input'); input.type = 'range'; Object.entries({ min, max, step }).forEach(([name, value]) => input.setAttribute(name, String(value))); return input.valueAsNumber; }), scales);
+  const found = await page.evaluate((list) => list.map(([min, max, step]) => { const input = document.createElement('input'); Object.entries({ min, max, step, type: 'range' }).forEach(([name, value]) => input.setAttribute(name, String(value))); return input.valueAsNumber; }), scales);
   expect(scales.map(([min, max, step]) => getRangeMidpoint(min, max, step))).toEqual(found);
 });

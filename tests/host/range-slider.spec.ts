@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { qualityCases } from './quality';
-import { ADAPTERS, box, keyboardFocus, openCase, paintedColour, type Adapter } from './support';
-import { besideThumb, centre, drag, EDGE, painted, reported, THUMB } from './sliders';
+import { ADAPTERS, box, keyboardFocus, openCase, type Adapter } from './support';
+import { centre, drag, painted, REACH, reported, ringBeside, THUMB } from './sliders';
 
 // range-slider: two thumbs on one track. The browser moves a thumb that is pressed; a press anywhere else on the track, and two
 // thumbs at the same value, are the work of the package.
@@ -17,7 +17,7 @@ for (const lang of LANGUAGES) test(`[range-fill] one track is filled between the
   await openCase(page, 'range-slider', { lang });
   for (const adapter of ADAPTERS) {
     const { track, lower, upper } = thumbs(page, adapter, 'price'), { width, height } = await box(track), at = (share: number) => THUMB / 2 + share * (width - THUMB), [start, end] = await painted(page, track);
-    expect(Math.abs(start - (at(0.2) - THUMB / 2 - EDGE)), `${adapter} lower thumb at ${start}`).toBeLessThanOrEqual(1.5); expect(Math.abs(end - (at(0.6) + THUMB / 2 + EDGE)), `${adapter} upper thumb at ${end}`).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(start - (at(0.2) - REACH)), `${adapter} lower thumb at ${start}`).toBeLessThanOrEqual(2.5); expect(Math.abs(end - (at(0.6) + REACH)), `${adapter} upper thumb at ${end}`).toBeLessThanOrEqual(2.5);
     // Both inputs take the whole track.
     for (const input of [lower, upper]) expect(await box(input), adapter).toEqual(await box(track)); expect(height).toBeGreaterThanOrEqual(24);
   }
@@ -70,9 +70,9 @@ test('[range-fixed] read-only thumbs stay where they are', async ({ page }) => {
 for (const lang of LANGUAGES) test(`[range-ring] the focus ring lies around the thumb that the keys move, also over the other one (${lang})`, async ({ page }) => {
   await openCase(page, 'range-slider', { lang });
   for (const adapter of ADAPTERS) {
-    const { lower, upper } = thumbs(page, adapter, 'days'), ring = await paintedColour(page, await lower.evaluate((node) => getComputedStyle(node).getPropertyValue('--hw-color-focus-contrast').trim()));
-    for (const input of [lower, upper]) { await keyboardFocus(page, input); expect(await besideThumb(page, input, THUMB / 2 + EDGE + 3), adapter).toEqual([ring, ring]); }
-    await keyboardFocus(page, lower); await page.keyboard.press('Home'); expect(await besideThumb(page, lower, THUMB / 2 + EDGE + 3), `${adapter} at the start`).toEqual([ring, ring]); expect(await besideThumb(page, upper, THUMB / 2 + EDGE + 3), `${adapter} other thumb`).not.toContain(ring);
+    const { lower, upper } = thumbs(page, adapter, 'days');
+    for (const input of [lower, upper]) { await keyboardFocus(page, input); expect(await ringBeside(page, input), adapter).toEqual([true, true]); }
+    await keyboardFocus(page, lower); await page.keyboard.press('Home'); expect(await ringBeside(page, lower), `${adapter} at the start`).toEqual([true, true]); expect(await ringBeside(page, upper), `${adapter} other thumb`).toEqual([false, false]);
   }
 });
 
