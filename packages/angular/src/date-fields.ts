@@ -1,9 +1,9 @@
 import { booleanAttribute, Component, forwardRef, Input, type AfterViewChecked, type OnChanges, type SimpleChanges } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
 import { parseDateFields, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE, type CalendarSystem, type DateFieldPart, type DateFieldParts, type DateFieldsViolation } from '@hawiyah/core';
-import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, isDisabled, normalizeDateFieldText, observeFieldFocus, rewriteInputText, splitDateMessage, type DateFieldsDraft, type DateFieldsState, type DateFieldsStateOptions } from '@hawiyah/core/internal';
+import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, isDisabled, normalizeDateFieldText, observeFieldFocus, reportViolation, rewriteInputText, type DateFieldsDraft, type DateFieldsState, type DateFieldsStateOptions } from '@hawiyah/core/internal';
 import { HwExpandedValueControl } from './value-control';
-import { groupFocus } from './field-templates';
+import { groupFocus, HwGroupFrameComponent } from './field';
 import { observeHost, setConstraintValidity } from './platform';
 import { HwTexts } from './text';
 
@@ -11,20 +11,16 @@ import { HwTexts } from './text';
  * calendar, '' while the inputs are empty or hold no valid date. As a validator it reports `required`,
  * `dateIncomplete`, `calendarUnsupported` and `calendarDate`. */
 @Component({
-  selector: 'hw-date-fields', standalone: true,
+  selector: 'hw-date-fields', standalone: true, imports: [HwGroupFrameComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwDateFieldsComponent), multi: true }, { provide: NG_VALIDATORS, useExisting: forwardRef(() => HwDateFieldsComponent), multi: true }],
-  template: `<fieldset class="hw-field hw-date-fields" [attr.data-size]="size" [attr.data-variant]="variant" [id]="controlId" [disabled]="disabled" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="labelledBy" [attr.aria-describedby]="descriptionIds" [attr.aria-invalid]="invalid" ${groupFocus}>
+  template: `@let field = frame;<fieldset class="hw-field hw-date-fields" [hw-group-frame]="field" [labelHidden]="labelHidden" [attr.data-size]="field.size" [attr.data-variant]="field.variant" [id]="controlId" [attr.aria-label]="ariaLabel" ${groupFocus}>
     @let shown = state;
-    @if (label) {<legend class="hw-label" [class.hw-sr-only]="labelHidden">{{ label }}@if (required) {<span class="hw-required-marker" aria-hidden="true"> *</span>}</legend>}
     <div class="hw-date-fields-inputs">@for (part of partNames; track part) {<label class="hw-date-fields-part" [attr.data-part]="part">
       @if (partLabel(part); as text) {<span class="hw-label">{{ text }}</span>}
-      <input class="hw-input" [attr.data-size]="size" [attr.data-variant]="variant" type="text" inputmode="numeric" [id]="controlId + '-' + part" [attr.form]="form" [readOnly]="readOnly" [attr.autocomplete]="partAutocomplete(part)" [attr.aria-required]="required || null" [attr.aria-invalid]="(reported ? shown.part === part : submissionInvalid) || null" [value]="shown.parts[part]"
+      <input class="hw-input" [attr.data-size]="field.size" [attr.data-variant]="field.variant" type="text" inputmode="numeric" [id]="controlId + '-' + part" [attr.form]="form" [readOnly]="readOnly" [attr.autocomplete]="partAutocomplete(part)" [attr.aria-required]="required || null" [attr.aria-invalid]="!disabled && (reported ? shown.part === part : submissionInvalid) || null" [value]="shown.parts[part]"
         (input)="type(part, $any($event.target))" (compositionstart)="composing = true" (compositionend)="composing = false; type(part, $any($event.target))">
     </label>}</div>
     @if (name) {<input type="hidden" [name]="name" [attr.form]="form" [value]="shown.value">}
-    @if (hint) {<p class="hw-hint" [id]="decorationId + '-hint'">{{ hint }}</p>}
-    @if (error) {<p class="hw-error" [id]="decorationId + '-error'">{{ error }}</p>}
-    @else if (shownError) {<p class="hw-error" [id]="decorationId + '-error'" role="alert">@for (text of messageParts; track $index) {@if (text.date) {<bdi dir="ltr">{{ text.text }}</bdi>} @else {<ng-container>{{ text.text }}</ng-container>}}</p>}
   </fieldset>`,
 })
 export class HwDateFieldsComponent extends HwExpandedValueControl<string> implements OnChanges, AfterViewChecked, Validator {
@@ -51,8 +47,8 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
   @Input({ required: true }) invalidMessage = '';
   /** For a date outside the Umm al-Qura table. Required with that calendar. */
   @Input() unsupportedMessage = '';
-  @Input() size: 'sm' | 'md' | 'lg' = 'md';
-  @Input() variant: 'outline' | 'filled' = 'outline';
+  @Input() override size?: 'sm' | 'md' | 'lg';
+  @Input() override variant?: 'outline' | 'filled';
   protected readonly texts = new HwTexts('hw-date-fields');
   private get system(): CalendarSystem { return this.texts.shared('calendar', this.calendar) ?? 'gregory'; }
   protected readonly partNames = DATE_FIELD_PARTS;
@@ -72,7 +68,6 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
     // Not while the view of the application is being rendered: its form reads the new state in the next render. Another language is no news for the form.
     this.texts.watch(calendar => queueMicrotask(() => { this.follow(); this.constrain(); if (calendar && !this.calendar) this.validatorChanged(); this.changeDetector.markForCheck(); }));
   }
-  override ngDoCheck(): void { super.ngDoCheck(); if (!this.named) this.texts.need('label', this.label); }
   private get rules(): DateFieldsStateOptions { return { calendar: this.system, min: this.min || undefined, max: this.max || undefined, required: this.required, readOnly: this.readOnly }; }
   protected get state(): DateFieldsState { return getDateFieldsState(this.value, this.draft, this.rules); }
   protected get reported(): boolean { const { violation, unshown } = this.state; return violation !== '' && (this.submissionInvalid || unshown || this.committed === violation); }
@@ -82,10 +77,11 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
     return (violation === 'empty' ? this.texts.need('requiredMessage', this.requiredMessage, 'required is set') : violation === 'incomplete' ? this.texts.need('incompleteMessage', this.incompleteMessage)
       : violation === 'invalid' ? this.texts.need('invalidMessage', this.invalidMessage) : violation === 'unsupported' ? this.texts.need('unsupportedMessage', this.unsupportedMessage, "calendar is 'islamic-umalqura'") : null) ?? '';
   }
-  protected get messageParts() { return splitDateMessage(this.message); }
-  protected override get shownError(): string { return this.error || (this.reported ? this.message : ''); }
   /** An error of the application names no input, so the group carries it; a violation is marked on the input to correct. */
-  protected override get invalid(): true | null { return this.error || this.ariaInvalid || this.field?.invalid ? true : null; }
+  protected override resolveFrame() {
+    const frame = super.resolveFrame({ group: true, failed: false, texts: this.texts, dated: true });
+    return this.reported ? reportViolation(frame, this.message, false) : frame;
+  }
   protected partLabel(part: DateFieldPart): string | null { return this.texts.need(`${part}Label`, part === 'day' ? this.dayLabel : part === 'month' ? this.monthLabel : this.yearLabel); }
   protected partAutocomplete(part: DateFieldPart): string | null { return getDateFieldAutocomplete(this.autocomplete, part, this.system) ?? null; }
   private input(part: DateFieldPart): HTMLInputElement | undefined { return this.hostElement.querySelector<HTMLInputElement>(`[data-part="${part}"] input`) ?? undefined; }
@@ -123,6 +119,7 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
     if (this.draft && (changes['calendar'] || changes['min'] || changes['max'])) queueMicrotask(() => this.follow());
     this.validatorChanged();
   }
+  protected override fieldChanged(): void { this.validatorChanged(); }
   // The rules only: the base class ends a failed submission after the render, and asks for the render that shows it.
   ngAfterViewChecked(): void { this.constrain(); }
   protected override settle(): void { this.constrain(); super.settle(); }
