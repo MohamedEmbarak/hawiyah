@@ -103,6 +103,7 @@ Table: Hooks and factories of @hawiyah/vanilla
 | `data-hw="radio-group"` | `createRadioGroup` | [Radio group](../components/radio-group.md) |
 | `data-hw="range-slider"` | `createRangeSlider` | [Range slider](../components/range-slider.md) |
 | `data-hw="rating"` | `createRating` | [Rating](../components/rating.md) |
+| `data-hw="rating-feedback"` | `createRatingFeedback` | [Rating feedback](../components/rating-feedback.md) |
 | `data-hw="results-view"` | `createResultsView` | [Results view](../components/results-view.md) |
 | `data-hw="search-field"` | `createSearchField` | [Search field](../components/search-field.md) |
 | `data-hw="side-navigation"` | `createSideNavigation` | [Side navigation](../components/side-navigation.md) |

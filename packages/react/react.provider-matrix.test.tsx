@@ -57,6 +57,7 @@ const rows: [component: string, expected: string[], node: ReactNode, step?: () =
   ['PortalHeader', ['menuLabel', 'skipLabel'], <H.PortalHeader brand="b" navigationLabel="n" mainId="m" links={[{ label: 'l', href: '/' }]} />],
   ['PortalLayout', ['menuLabel', 'skipLabel', 'externalLabel'], <H.PortalLayout brand="b" navigationLabel="n" headerProps={{ links: [{ label: 'l', href: '/' }] }} footerProps={{ links: [{ label: 'l', href: '/', external: true }] }} footerLabel="f">x</H.PortalLayout>],
   ['Rating', ['getRatingLabel'], <H.Rating label="r" />],
+  ['RatingFeedback', ['getRatingLabel', 'commentLabel', 'submitLabel'], <H.RatingFeedback label="r" successMessage="s" />, async () => click('.hw-rating input')],
   ['ResultsView', ['loadingMessage', 'sortLabel', 'pageSizeLabel'], <H.ResultsView title="r" status="loading" sortOptions={options} pageSizeOptions={[1, 2]}>x</H.ResultsView>],
   ['ResultsView', ['retryLabel'], <H.ResultsView title="r" status="error" errorMessage="e" onRetry={nothing}>x</H.ResultsView>],
   ['SearchField', ['clearLabel', 'searchLabel', 'getResultsMessage'], <H.SearchField label="s" showSearchButton suggestions={['first']} />, async () => type('.hw-search-field input', 'f')],

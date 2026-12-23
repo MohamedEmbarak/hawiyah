@@ -107,7 +107,7 @@ A controller whose root is not the control has `focus(options?: FocusOptions)`. 
 the focus to the control: the input of a field, the checked or first enabled choice of a
 group, the day of `createCalendar` or the row of `createTreeView` in the tab order (or
 the row with a value, `focus(value)`), the selected tab, the trigger of a popover or a
-menu, the first answer of `createFeedback`, the title of `createResultsView`, the
+menu, the first answer of `createFeedback`, the stars of `createRatingFeedback`, the title of `createResultsView`, the
 summary of `createErrorSummary`. A disabled control does not take it, and a list does not
 open: the combobox and the search field open when the reader reaches the input with Tab
 or a click, or with `show()` of the combobox.
@@ -117,7 +117,7 @@ or a click, or with `show()` of the combobox.
 The [expansion markup contract](./EXPANSION-API.md) covers password visibility,
 range and PIN inputs, tag editing, checkbox MultiSelect, file dropzone, calendar
 and date picker, toggle group, popover, menu, drawer, toast region, tree, carousel,
-sortable table, feedback and consent controls. These are real DOM enhancements;
+sortable table, feedback, rating feedback and consent controls. These are real DOM enhancements;
 static content and native controls use ordinary semantic HTML recipes.
 
 Native buttons, fields, select, file input, progress, and details/summary accordions
@@ -172,7 +172,8 @@ is a function that returns the whole string, or a string with the same
 | `createContentNavigation` | `label` |
 | `createCopyButton` | `label` (when the button has no `aria-label`, `aria-labelledby` or text), `copiedMessage`, `failedMessage` |
 | `createErrorSummary` | `title` (when no `.hw-error-summary-title` is authored); the `message` of each item |
-| `createFeedback` | `successMessage`; `loadingMessage` and `errorMessage` when `setStatus` shows "loading" and "error" (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons="yes"]` and `[data-hw-feedback-reasons="no"]` groups of checkboxes inside `[data-hw-feedback-comment]`: the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
+| `createFeedback` | `successMessage`; `loadingMessage` and `errorMessage` when `setStatus` shows "loading" and "error" (the question, choices, comment label and submit text are authored markup). Optional reasons are authored `fieldset[data-hw-feedback-reasons]` groups of checkboxes inside `[data-hw-feedback-comment]`, marked with the answers they belong to (`yes`, `no`): the one for the current answer is shown, the value carries `reasons` and the controller adds `setReasons(reasons)` |
+| `createRatingFeedback` | `successMessage`; `loadingMessage` and `errorMessage` as for `createFeedback` (the question, the names of the stars, the comment label and the submit text are authored markup). The groups of reasons are marked with the ratings they belong to, such as `data-hw-feedback-reasons="1 2"` |
 | `createFilterPanel` | `label` (when the form has no `aria-label` or `aria-labelledby`); `getActiveMessage(count)` (`data-hw-active-message="{count} …"`) while the count is above 0. The texts of the buttons are authored |
 | `createAppliedFilters` | `label` (when the root has no `aria-label` or `aria-labelledby`); `getRemoveLabel(item)` (`data-hw-remove-label="… {label}"`) for each remove button without a name or a text |
 | `createFileDropzone` | `getRejectedMessage(rejected)` when `accept` or `maxSize` is set (asked for at the moment of a rejection otherwise); when `[data-hw-file-status]` exists: `getSelectedMessage(files)`, `unsupportedDropMessage` |

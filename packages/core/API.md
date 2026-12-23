@@ -379,8 +379,12 @@ place, such as a sticky header, is measured and left free, and the page's own
   `helpful` is `null` until the reader has chosen. `reasons` is present while
   Feedback offers reasons for either answer: the values of the checked reasons
   of the current answer, in list order, emptied when the answer changes.
+- `RatingFeedbackValue` is `{ rating: number; comment: string; reasons?: string[] }`;
+  `rating` is 0 until the reader has chosen a star. `reasons` is present while
+  RatingFeedback offers reasons: the values of the checked ones, in list order. Another
+  star keeps those that it offers too.
 - `FeedbackStatus` is `'idle' | 'loading' | 'success' | 'error'`: where the answer is that
-  Feedback has reported. The application sets it.
+  Feedback or RatingFeedback has reported. The application sets it.
 - `CloseRequest` is `{ reason, event, defaultPrevented, preventDefault() }`: a dialog is
   about to close because the reader asked for it. `reason` is `'escape'`, `'backdrop'`,
   `'close-button'` or `'swipe'`, and `event` the native event. `preventDefault()` keeps
@@ -648,5 +652,6 @@ import from it. The comment of each function in `src/` is its reference.
   `isNavigationGroupOpen`, `getNavigationCurrentId`, `getPortalBranchSummary`,
   `normalizePaginationTotal`, `normalizePaginationPage`. The type `NavigationEntry` is
   the next form of `NavigationItem`, with sections and actions; no component reads it yet.
-- State of one component: `createCopyFeedback`, `getStepProgressState`,
+- State of one component: `createCopyFeedback`, `getStepProgressState`, `keepReasons` and
+  `sameAnswer` (the answer of Feedback and RatingFeedback),
   `getSearchSuggestions`, `requestSearchDialogClose`.

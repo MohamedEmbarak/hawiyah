@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, shallowRef } from 'vue';
 import type { App, Component } from 'vue';
-import { Accordion, Calendar, Carousel, CheckboxGroup, Collapsible, Combobox, DataTable, DateFields, Feedback, FilterGroup, FilterPanel, Menu, MultiSelect, Pagination, PasswordField, Popover, PortalHeader, RangeSlider, SiteVerification, TagInput, ToggleGroup, TreeView } from '../src/index.js';
+import { Accordion, Calendar, Carousel, CheckboxGroup, Collapsible, Combobox, DataTable, DateFields, Feedback, FilterGroup, FilterPanel, Menu, MultiSelect, Pagination, PasswordField, Popover, PortalHeader, RangeSlider, RatingFeedback, SiteVerification, TagInput, ToggleGroup, TreeView } from '../src/index.js';
 import type { FeedbackValue } from '../src/index.js';
 import { reach } from '../../core/test/fixtures/reader-focus.js';
 
@@ -21,6 +21,8 @@ const press = (selector: string, key: string) => () => { all(selector)[0]!.dispa
 const shownMonth = () => `2026-0${['January 2026', 'February 2026', 'March 2026'].indexOf(all('.hw-calendar-heading [aria-live]')[0]!.textContent!) + 1}-01`;
 /** The ISO date that the three inputs show. */
 const typedDate = () => { const [day, month, year] = all<HTMLInputElement>('.hw-date-fields .hw-input').map(input => input.value.padStart(2, '0')); return `${year}-${month}-${day}`; };
+/** The stars and the comment that RatingFeedback shows. */
+const rated = () => ({ rating: Number(all<HTMLInputElement>('input[type="radio"]').find(star => star.checked)?.value ?? 0), comment: all<HTMLTextAreaElement>('textarea')[0]!.value });
 
 interface Case {
   view: Component; props: Record<string, unknown>; /** The bound state, `modelValue` or the name of the state. */ state: string; start: unknown;
@@ -49,6 +51,8 @@ const cases: Record<string, Case> = {
     changes: [type('input[type="range"]', 0, '20'), type('input[type="range"]', 1, '80')], reports: [[20, 90], [20, 80]], alone: [10, 80], shown: () => all<HTMLInputElement>('input[type="range"]').map(input => input.valueAsNumber) },
   Feedback: { view: Feedback, state: 'modelValue', start: answer('', []), props: { label: 'Useful?', yesLabel: 'Yes', noLabel: 'No', commentLabel: 'Comment', submitLabel: 'Send', successMessage: 'Thanks', reasonsLabel: 'Reasons', yesReasons: [{ value: 'clear', label: 'Clear' }] },
     changes: [click('input[type="checkbox"]'), type('textarea', 0, 'Thanks')], reports: [answer('', ['clear']), answer('Thanks', ['clear'])], alone: answer('Thanks', []), shown: () => answer(all<HTMLTextAreaElement>('textarea')[0]!.value, checked()) },
+  RatingFeedback: { view: RatingFeedback, state: 'modelValue', start: { rating: 2, comment: '' }, props: { label: 'Rate', getRatingLabel: String, commentLabel: 'Comment', submitLabel: 'Send', successMessage: 'Thanks' },
+    changes: [click('input[type="radio"]', 3), type('textarea', 0, 'Slow')], reports: [{ rating: 4, comment: '' }, { rating: 4, comment: 'Slow' }], alone: { rating: 2, comment: 'Slow' }, shown: rated },
 };
 function mount({ view, props, state, start }: Case, controlled = true, accept = true) {
   const value = shallowRef(start), initial = state === 'modelValue' ? 'defaultValue' : `default${state[0]!.toUpperCase()}${state.slice(1)}`;

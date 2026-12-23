@@ -37,6 +37,7 @@ const controls: Row[] = [
   ['Rating', { label: 'x', defaultValue: 3 }, 'input[value="3"]', 'fieldset'], ['RangeSlider', { label: 'x', lowerLabel: 'l', upperLabel: 'u' }, 'input[type=range]', 'fieldset'],
   ['MultiSelect', { label: 'x', options, emptyMessage: 'e' }, 'input[type=search], input[type=text]', 'fieldset'],
   ['Feedback', { label: 'x', successMessage: 's' }, '.hw-feedback-actions button', '.hw-feedback'],
+  ['RatingFeedback', { label: 'x', successMessage: 's', defaultValue: { rating: 3, comment: '' } }, 'input[value="3"]', '.hw-rating-feedback'],
   ['Calendar', { label: 'x', modelValue: '2026-03-15' }, '.hw-calendar-day[data-selected]', '.hw-calendar'],
   ['TreeView', { label: 'x', items: [{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }], defaultExpanded: ['a'], modelValue: 'b' }, '[role=treeitem]:nth-child(2)', '[role=tree]'],
   ['Popover', { label: 'x' }, 'button', '.hw-popover', trigger], ['Menu', { label: 'x', items: [{ value: 'a', label: 'A' }] }, 'button', '.hw-menu', trigger],

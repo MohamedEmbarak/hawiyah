@@ -99,7 +99,7 @@ More helpers for lists, forms, files and focus, each documented in [API.md](./AP
 | `normalizePinInput(raw, length, previous?, inputType?)` | Digits of a one-time code, normalized before the length is applied. |
 | `parseDateFields(parts, options?)`, `getDateFieldParts(value, calendar?)` | A date from the texts of its three parts, with the part to correct, and the way back. |
 | `identifierFormats`, `normalizeIdentifier(text, format)`, `formatIdentifier(value, format)`, `getIdentifierViolation(value, format)` | The form of an IBAN and of three Saudi numbers. A value of the right form is not a verified one. |
-| `FeedbackValue`, `FeedbackStatus`, `ConsentChoice` | Value types shared by Feedback and CookieConsent. |
+| `FeedbackValue`, `RatingFeedbackValue`, `FeedbackStatus`, `ConsentChoice` | Value types shared by Feedback, RatingFeedback and CookieConsent. |
 | `announce(message, options?)` | Says a text to screen readers that nobody can see. |
 | `observeOverflow(element, options?)` | The edges of a scrolling area that hide something. |
 | `reserveBottomSpace(element)` | The height of a bar at the bottom of the window, as `--hw-floating-offset`. |

@@ -36,7 +36,8 @@ for (const adapter of ADAPTERS) {
     await page.keyboard.press('Enter'); await page.keyboard.press('Space'); await answers.first().click({ force: true }); await comment.focus(); await page.keyboard.type(' at all');
     const value = { helpful: false, comment: 'No example', reasons: ['missing'] };
     expect(await reported(page, adapter)).toEqual([value]); await expect(answers.nth(1)).toHaveAttribute('aria-pressed', 'true'); await expect(comment).toHaveValue('No example');
-    await send.focus(); await arrive(page, adapter, 'error');
+    // Back to the button with the keyboard: Firefox shows the ring of a focus that a script moves only after a key.
+    await page.keyboard.press('Tab'); await expect(send).toBeFocused(); await arrive(page, adapter, 'error');
     await expect(root.getByRole('alert')).toHaveText('Your answer did not arrive. Send it again.'); await expect(send).toBeFocused(); await expect(send).not.toHaveAttribute('aria-busy', 'true');
     expect((await box(alert)).top).toBeGreaterThanOrEqual((await box(send)).bottom);
     await page.keyboard.press('Enter'); await expect(send).toHaveAttribute('aria-busy', 'true'); await expect(alert).toHaveCount(0); expect(await reported(page, adapter)).toEqual([value, value]);

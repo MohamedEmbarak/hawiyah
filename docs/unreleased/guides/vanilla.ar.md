@@ -116,6 +116,7 @@ document.querySelector('#updated').textContent = Hawiyah.formatCalendarDate('202
 | `data-hw="radio-group"` | `createRadioGroup` | [مجموعة أزرار اختيار](../components/radio-group.md) |
 | `data-hw="range-slider"` | `createRangeSlider` | [نطاق رقمي](../components/range-slider.md) |
 | `data-hw="rating"` | `createRating` | [تقييم](../components/rating.md) |
+| `data-hw="rating-feedback"` | `createRatingFeedback` | [تقييم الخدمة](../components/rating-feedback.md) |
 | `data-hw="results-view"` | `createResultsView` | [عرض النتائج](../components/results-view.md) |
 | `data-hw="search-field"` | `createSearchField` | [حقل بحث](../components/search-field.md) |
 | `data-hw="side-navigation"` | `createSideNavigation` | [التنقل الجانبي](../components/side-navigation.md) |

@@ -66,6 +66,7 @@
 @import './components/layout.css';
 @import './components/drawer.css';
 @import './components/feedback.css';
+@import './components/rating-feedback.css';
 @import './components/choice-control.css';
 @import './components/slider.css';
 @import './components/field.css';

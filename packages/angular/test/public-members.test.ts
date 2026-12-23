@@ -18,7 +18,7 @@ const methods: Record<string, string[]> = {
   // HW_FIELD: what a field offers to the control inside it.
   HwFieldComponent: ['descriptionIds', 'invalid', 'labelId'],
   // Every form control, and the other components that have a control or a title to focus.
-  ...Object.fromEntries([...valueControls, 'HwButtonDirective', 'HwLinkDirective', 'HwIconButtonComponent', 'HwCopyButtonComponent', 'HwCardComponent', 'HwFeedbackComponent', 'HwTabsComponent', 'HwCollapsibleComponent', 'HwFilterGroupComponent',
+  ...Object.fromEntries([...valueControls, 'HwButtonDirective', 'HwLinkDirective', 'HwIconButtonComponent', 'HwCopyButtonComponent', 'HwCardComponent', 'HwFeedbackComponent', 'HwRatingFeedbackComponent', 'HwTabsComponent', 'HwCollapsibleComponent', 'HwFilterGroupComponent',
     'HwPageHeaderComponent', 'HwResultsViewComponent', 'HwConfirmationPanelComponent', 'HwErrorSummaryComponent'].map(name => [name, ['focus']])),
   HwDialogComponent: ['close', 'show'], HwDrawerComponent: ['close', 'show'], HwNavigationDrawerComponent: ['close', 'show'],
   HwPopoverComponent: ['close', 'focus', 'show', 'toggle'], HwMenuComponent: ['close', 'focus', 'show', 'toggle'], HwPortalHeaderComponent: ['close'],

@@ -490,6 +490,40 @@ The optional `input[type=hidden][data-hw-feedback-value]` receives `yes`, `no` o
 `select(helpful)`, `setComment(comment)`, `submit()` and `destroy()`;
 `options.value` is the initial value. Nothing is sent anywhere by the package.
 
+RatingFeedback asks about a service with stars. Its root is a section named by its
+heading. The first star opens the step with the reasons, the comment and the button
+that sends; a star alone sends nothing.
+
+```html
+<section class="hw-rating-feedback" data-hw="rating-feedback" aria-labelledby="service-title" data-hw-success-message="Thank you for your answer." data-hw-loading-message="Sending your answer" data-hw-error-message="Your answer did not arrive. Send it again.">
+  <div role="status" data-hw-feedback-status></div>
+  <h2 id="service-title">How would you rate this service?</h2>
+  <div class="hw-rating-feedback-summary">4.2 of 5, 1,284 votes</div>
+  <fieldset class="hw-rating">
+    <legend class="hw-label">How would you rate this service?</legend>
+    <label><input type="radio" class="hw-radio" name="service" value="1" aria-label="1 of 3 stars"><span aria-hidden="true">★</span></label>
+    <label><input type="radio" class="hw-radio" name="service" value="2" aria-label="2 of 3 stars"><span aria-hidden="true">★</span></label>
+    <label><input type="radio" class="hw-radio" name="service" value="3" aria-label="3 of 3 stars"><span aria-hidden="true">★</span></label>
+  </fieldset>
+  <div class="hw-rating-feedback-comment" data-hw-feedback-comment hidden>
+    <fieldset class="hw-field hw-feedback-reasons" data-hw-feedback-reasons="1 2"><legend class="hw-label">What was the reason?</legend><label class="hw-choice"><input class="hw-checkbox" type="checkbox" value="slow">It took too long</label></fieldset>
+    <div class="hw-field"><label class="hw-label" for="service-comment">Tell us more</label><textarea class="hw-textarea" id="service-comment"></textarea></div>
+    <button type="button" class="hw-button" data-hw-feedback-submit>Send</button>
+  </div>
+</section>
+```
+
+Its value is `{ rating, comment }` (`rating` is 0 before a choice), with `reasons` while
+the markup holds groups of them: each names the ratings it belongs to in
+`data-hw-feedback-reasons`, and another star keeps the comment and the reasons that it
+offers too. `.hw-rating` has no `data-hw` of its own here. A change reports
+`onValueChange(value)` and `hw:change` `{ value }`, the button `onFeedback(value)` and
+`{ feedback: value }`. The four statuses are those of Feedback;
+`.hw-rating-feedback-summary` stays in view beside the thanks. A reset of the form
+restores the answer of the markup and shows the question again. The controller exposes
+`value`, `status`, `setStatus(status, message?)`, `select(rating)`,
+`setComment(comment)`, `setReasons(reasons)`, `submit()`, `focus()` and `destroy()`.
+
 CookieConsent is a section labelled by its h2 with Accept (primary), Reject
 (secondary) and an optional Preferences button (ghost, handled by the
 application) inside `div.hw-button-group`. Accept or Reject reports
