@@ -237,11 +237,38 @@ classes inside `hw-field`.
 The public members of a component class are its inputs, its outputs, the members
 of Angular Forms and these methods: `show()` and `close()` of Dialog, Drawer and
 NavigationDrawer; `show()`, `close()` and `toggle()` of Popover and Menu;
-`close()` of PortalHeader; and `focus()` of SearchField, DateFields,
-IdentifierField, IconButton, CopyButton, ErrorSummary, ConfirmationPanel and
-ResultsView. Every other member is `protected` or `private`, so a template
-reference or a `viewChild` cannot read it. To focus another control, focus the
-element whose id is its `controlId`.
+`close()` of PortalHeader; and `focus()`. Every other member is `protected` or
+`private`, so a template reference or a `viewChild` cannot read it.
+
+Every component and directive has a name for template references, the one of its
+selector in camel case: `hwCombobox`, `hwTextField`, and `hwButton` and `hwLink` for
+the directives, whose reference is otherwise the native element.
+
+```html
+<hw-combobox #city="hwCombobox" label="City" [options]="cities" emptyMessage="No matching city" [getResultsMessage]="results" />
+<button hwButton type="button" (click)="city.focus()">Change the city</button>
+```
+
+### Focus
+
+`focus(options?: FocusOptions)` moves the focus to the control of a component:
+
+| Components | `focus()` goes to |
+| --- | --- |
+| `hwButton`, `hwLink`, `hwCardLink`, IconButton, CopyButton | the `button` or the `a` |
+| Card, `hwCardRoot`, ServiceCard | the link of the card, or the button of one that opens; without either the card itself |
+| every field with one control, DatePicker among them | the `input`, `textarea` or `select` |
+| RadioGroup, CheckboxGroup, ToggleGroup, Rating, RangeSlider, MultiSelect, DateFields | the checked radio, else the first enabled control: the filter input of MultiSelect, the day of DateFields |
+| Calendar, TreeView, Tabs | the day, the row or the tab in the tab order |
+| Popover, Menu | the trigger |
+| Collapsible, FilterGroup | the summary |
+| Feedback | the first answer |
+| PageHeader, ResultsView, ConfirmationPanel | the title |
+| ErrorSummary | the summary itself |
+
+A disabled control does not take the focus, and a list does not open: Combobox and
+SearchField open when the reader reaches the input with Tab or a click. Every other
+component gives its host element and nothing to focus.
 
 ### Attributes on wrapper hosts
 

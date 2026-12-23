@@ -31,8 +31,8 @@ export const ServiceCard = defineComponent({
     variant: String as PropType<"default" | "flat" | "elevated" | "outlined" | "ghost" | "compact" | "featured">,
     disabled: Boolean,
   },
-  setup(props, { attrs, slots }) {
-    const { owner, root } = useCard(props, attrs);
+  setup(props, { attrs, slots, expose }) {
+    const { owner, root } = useCard(props, attrs, expose);
     return () => {
       const linked = !slots.action && Boolean(props.href), id = `${owner.base()}-action`;
       return root([

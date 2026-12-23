@@ -49,9 +49,7 @@ component of the application.
 ## Common conventions
 
 Native attributes, events, `className`, ARIA attributes and React 19 `ref` props
-are passed to the component's principal native element. `TextField`, `Textarea`,
-`Select`, `Checkbox`, `Radio`, `Switch`, `Combobox` and `FileUpload` forward refs
-to their actual inputs, not their label wrappers. Use normal React
+are passed to the component's principal native element. Use normal React
 `value`/`defaultValue` or `checked`/`defaultChecked` and `onChange` for native
 controls. `Button` defaults to `type="button"`; explicitly opt into form submit.
 
@@ -64,6 +62,31 @@ control; use the same `controlId` and input `id` if choosing your own identifier
 `Radio` and `Checkbox` are single options; `RadioGroup` and `CheckboxGroup` render a
 whole group with its legend. For another layout, compose single options in a native
 `fieldset` with a `legend`.
+
+### Refs and focus
+
+`ref` gives a native element, and `ref.current.focus()` moves the focus to the
+control of the component, also where that element is a root around the control:
+
+| Components | `ref` | `focus()` goes to |
+| --- | --- | --- |
+| `Button`, `IconButton`, `CopyButton`, `Link`, `CardLink` | the `button` or the `a` | itself |
+| `Card`, `CardRoot`, `ServiceCard` | the `article` | the link of the card, or the button of one that opens; without either the card itself |
+| `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `PasswordField`, `NumberField`, `IdentifierField`, `SearchField`, `Combobox`, `TagInput`, `PinInput`, `Slider`, `FileUpload`, `FileDropzone`, `DatePicker` | the `input`, `textarea` or `select` | itself |
+| `RadioGroup`, `CheckboxGroup`, `ToggleGroup`, `Rating`, `RangeSlider`, `MultiSelect`, `DateFields` | the `fieldset` | the checked radio, else the first enabled control: the filter input of `MultiSelect`, the day of `DateFields` |
+| `Calendar`, `TreeView`, `Tabs` | the root | the day, the row or the tab in the tab order |
+| `Popover`, `Menu` | the root | the trigger |
+| `Collapsible`, `FilterGroup` | the `details` | the summary |
+| `Feedback` | the root | the first answer |
+| `PageHeader`, `ResultsView` | the root | the title |
+| `ConfirmationPanel` | `ConfirmationPanelHandle`: `focus()` and `element`, the root | the title |
+| `ErrorSummary` | the root | itself |
+| `Dialog`, `Drawer`, `NavigationDrawer` | the `dialog` | native; `open` opens and closes it |
+| every other component | the root | native |
+
+A disabled control does not take the focus, and a list does not open: `Combobox` and
+`SearchField` open when the reader reaches the input with Tab or a click. A form
+library that focuses the first field with an error needs nothing but the `ref`.
 
 ### Forms: reset, required marker and validation
 

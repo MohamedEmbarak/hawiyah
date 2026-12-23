@@ -1,10 +1,10 @@
 import { defineComponent, h, inject, isVNode, mergeProps, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, provide, ref, useId } from 'vue';
 import type { InjectionKey, PropType, VNode } from 'vue';
 import type { HeadingLevel, IconName } from '@hawiyah/core';
-import { checkCard, createCardDetails, hasText } from '@hawiyah/core/internal';
+import { checkCard, createCardDetails, getCardControl, hasText, isDisabled } from '@hawiyah/core/internal';
 import type { CardDetails } from '@hawiyah/core/internal';
 import { FeaturedIcon } from './featured-icon.js';
-import { cssValue, hasContent, headingTag, needText, useValue } from './shared.js';
+import { controlHandle, cssValue, hasContent, headingTag, needText, useValue } from './shared.js';
 
 type Attributes = Record<string, unknown>;
 const cardVariant = String as PropType<'default' | 'flat' | 'elevated' | 'outlined' | 'ghost'>;
@@ -22,8 +22,9 @@ const cardKey: InjectionKey<CardOwner> = Symbol('hawiyah-card');
 const cardTitleKey: InjectionKey<boolean> = Symbol('hawiyah-card-title');
 
 /** The root of a card, for the components that write one. Called in setup. `root` renders it; `action` says that the card
- * writes its link itself. */
-export function useCard(props: { readonly variant?: string; readonly mediaPlacement?: string; readonly disabled?: boolean; readonly disabledReason?: string }, attrs: Attributes) {
+ * writes its link itself. The exposed `focus()` goes to the link of the card or to its button. */
+export function useCard(props: { readonly variant?: string; readonly mediaPlacement?: string; readonly disabled?: boolean; readonly disabledReason?: string }, attrs: Attributes, expose: (exposed: object) => void) {
+  const element = ref<HTMLElement>(); expose(controlHandle(element, getCardControl));
   const generated = `hw-card-${useId()}`, named = ref<string>(), linked = ref(false);
   // The attributes are not reactive: the parts are told here when the id of the card changes.
   const base = ref(String(attrs.id ?? generated)); onBeforeUpdate(() => { base.value = String(attrs.id ?? generated); });
@@ -35,6 +36,7 @@ export function useCard(props: { readonly variant?: string; readonly mediaPlacem
   const root = (children: unknown[], action = false, className?: string): VNode => {
     const { onClick, ...rest } = attrs;
     return h('article', mergeProps(rest, {
+      ref: element,
       class: ['hw-card', (action || linked.value) && 'hw-card-action', className],
       'data-variant': props.variant ?? attrs['data-variant'], 'data-media-placement': props.mediaPlacement, 'data-disabled': props.disabled || undefined,
       onClick: (event: MouseEvent) => {
@@ -48,7 +50,7 @@ export function useCard(props: { readonly variant?: string; readonly mediaPlacem
 /** The bare card: it holds the parts that the application puts in it. Its title has the id `{id}-title`. */
 export const CardRoot = defineComponent({
   name: 'HwCardRoot', inheritAttrs: false, props: cardRootProps,
-  setup(props, { attrs, slots }) { const card = useCard(props, attrs); return () => card.root([slots.default?.()]); },
+  setup(props, { attrs, slots, expose }) { const card = useCard(props, attrs, expose); return () => card.root([slots.default?.()]); },
 });
 /** The picture of a card. It is content: its image has an alternative text, empty when it only decorates. */
 export const CardMedia = defineComponent({
@@ -104,12 +106,14 @@ export function cardAnchor(card: CardOwner | undefined, { href, disabled, ...att
 export const CardLink = defineComponent({
   name: 'HwCardLink', inheritAttrs: false,
   props: { href: String, /** A link is disabled with its card, too. */ disabled: Boolean },
-  setup(props, { attrs, slots }) {
-    const card = inject(cardKey, undefined), title = inject(cardTitleKey, false);
+  setup(props, { attrs, slots, expose }) {
+    const card = inject(cardKey, undefined), title = inject(cardTitleKey, false), element = ref<HTMLElement>();
+    // A disabled link takes the focus only with a reason that can be read.
+    expose(controlHandle(element, link => isDisabled(link) && link.tabIndex < 0 ? undefined : link));
     onMounted(() => card?.link(true)); onBeforeUnmount(() => card?.link(false));
     return () => {
       const button = !title, id = attrs.id ?? (button && card ? `${card.base()}-action` : undefined);
-      return cardAnchor(card, { ...mergeProps(button ? { 'data-variant': 'secondary', 'aria-labelledby': card && !hasText(attrs['aria-label']) ? `${String(id)} ${card.titleId()}` : undefined } : {}, attrs, { id, class: [button && 'hw-button', 'hw-card-link'] }), ...props }, slots.default?.());
+      return cardAnchor(card, { ...mergeProps(button ? { 'data-variant': 'secondary', 'aria-labelledby': card && !hasText(attrs['aria-label']) ? `${String(id)} ${card.titleId()}` : undefined } : {}, attrs, { id, class: [button && 'hw-button', 'hw-card-link'] }), ...props, ref: element }, slots.default?.());
     };
   },
 });
@@ -138,8 +142,8 @@ export const Card = defineComponent({
     expanded: { type: Boolean, default: undefined }, defaultExpanded: Boolean,
   },
   emits: { 'update:expanded': (_expanded: boolean) => true },
-  setup(props, { attrs, slots, emit }) {
-    const { owner, root } = useCard(props, attrs), model = useValue(() => props.expanded, props.defaultExpanded, expanded => emit('update:expanded', expanded));
+  setup(props, { attrs, slots, emit, expose }) {
+    const { owner, root } = useCard(props, attrs, expose), model = useValue(() => props.expanded, props.defaultExpanded, expanded => emit('update:expanded', expanded));
     return () => {
       const id = owner.base(), linked = props.href !== undefined, titled = hasText(props.title), start = props.mediaPlacement === 'start', bottom = props.mediaPlacement === 'bottom';
       const media = slots.media?.(), details = slots.details?.(), actions = slots.actions?.(), children = slots.default?.();

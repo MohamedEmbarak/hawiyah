@@ -141,7 +141,7 @@ describe('Angular server rendering', () => {
     // The only reports are the three development warnings: nothing throws and core is never called without a locale.
     expect(errors.map(error => error.split('. ')[0]).sort()).toEqual(['console.warn: Hawiyah: hw-calendar requires "locale"', 'console.warn: Hawiyah: hw-data-table requires "locale"', 'console.warn: Hawiyah: hw-date-picker requires "locale"']);
     expect(html).not.toMatch(/hw-calendar-toolbar|hw-calendar-grid|<th scope="col">/); expect(html.match(/<div class="hw-field hw-calendar"/g)).toHaveLength(2);
-    expect(html).toMatch(/<input type="hidden"[^>]*name="day"[^>]*value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"[^>]*name="date"[^>]*value="2024-03-11"/);
+    expect(html).toMatch(/<input type="hidden"(?=[^>]* name="day")[^>]* value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"(?=[^>]* name="date")[^>]* value="2024-03-11"/);
     expect(html).toMatch(/<output[^>]*hidden=""[^>]*><\/output>/); expect(html).toMatch(/<input[^>]*type="text"[^>]*value="2024-03-11"/);
     expect([...html.replace(/<!--.*?-->/g, '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(match => match[1])).toEqual(['b', 'c', 'a']); expect(html).toMatch(/<th[^>]*aria-sort="ascending"/);
     // With a locale the same page renders the grids, the formatted date and the sorted rows, and reports nothing.

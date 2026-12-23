@@ -72,7 +72,7 @@ const fixture: FixtureCase = {
       <div data-look="plain"><article class="hw-card"><div class="hw-card-body">${text.plain}</div></article></div>
       <div data-look="compact">${service(text, 'compact')}</div>
       <div data-look="featured">${service(text, 'featured')}</div>
-      <div data-look="group"><h2 id="vanilla-group">${text.group}</h2><ul class="hw-grid" role="list" aria-labelledby="vanilla-group" style="--hw-layout-columns: 3">${text.places.map((place) => `<li><article class="hw-card hw-card-action"><header class="hw-card-header" data-orientation="vertical"><h3 class="hw-card-title" id="vanilla-${place.id}-title">${place.title}</h3><div class="hw-card-description">${place.text}</div></header><footer class="hw-card-footer"><a class="hw-button hw-card-link" id="vanilla-${place.id}-action" data-variant="secondary" href="#${place.id}" aria-labelledby="vanilla-${place.id}-action vanilla-${place.id}-title">${text.open}</a></footer></article></li>`).join('')}</ul></div>
+      <div data-look="group"><h2 id="vanilla-group">${text.group}</h2><ul class="hw-grid" role="list" aria-labelledby="vanilla-group" style="--hw-layout-columns: 1; --hw-layout-columns-md: 3">${text.places.map((place) => `<li><article class="hw-card hw-card-action"><header class="hw-card-header" data-orientation="vertical"><h3 class="hw-card-title" id="vanilla-${place.id}-title">${place.title}</h3><div class="hw-card-description">${place.text}</div></header><footer class="hw-card-footer"><a class="hw-button hw-card-link" id="vanilla-${place.id}-action" data-variant="secondary" href="#${place.id}" aria-labelledby="vanilla-${place.id}-action vanilla-${place.id}-title">${text.open}</a></footer></article></li>`).join('')}</ul></div>
     </div>`);
     return enhance(root);
   },
@@ -88,7 +88,7 @@ const fixture: FixtureCase = {
       item('speaking', h(Card, { header: h('h3', null, text.news), href: '#news' })),
       item('plain', h(Card, null, text.plain)),
       ...(['compact', 'featured'] as const).map((variant) => item(variant, h(ServiceCard, { variant, icon, title: text.events, category: text.category, description: text.eventsText, metadata: text.metadata, href: `#${variant}`, actionLabel: text.start }))),
-      item('group', [h('h2', { key: 'title', id: 'react-group' }, text.group), h('ul', { key: 'cards', className: 'hw-grid', role: 'list', 'aria-labelledby': 'react-group', style: layoutStyles({ columns: 3 }) }, text.places.map((place) => h('li', { key: place.id }, h(Card, { title: place.title, description: place.text, href: `#${place.id}`, actionLabel: text.open }))))]),
+      item('group', [h('h2', { key: 'title', id: 'react-group' }, text.group), h('ul', { key: 'cards', className: 'hw-grid', role: 'list', 'aria-labelledby': 'react-group', style: layoutStyles({ columns: { base: 1, md: 3 } }) }, text.places.map((place) => h('li', { key: place.id }, h(Card, { title: place.title, description: place.text, href: `#${place.id}`, actionLabel: text.open }))))]),
     ]));
   },
   vue(root, { t }) {
@@ -103,7 +103,7 @@ const fixture: FixtureCase = {
       item('speaking', vh(VueCard, { href: '#news' }, { header: () => vh('h3', text.news) })),
       item('plain', vh(VueCard, () => text.plain)),
       ...(['compact', 'featured'] as const).map((variant) => item(variant, vh(VueServiceCard, { variant, title: text.events, category: text.category, description: text.eventsText, metadata: text.metadata, href: `#${variant}`, actionLabel: text.start }, { icon: () => vh(VueIcon, { name: 'building-03' }) }))),
-      vh('div', { 'data-look': 'group' }, [vh('h2', { id: 'vue-group' }, text.group), vh(VueGrid, { as: 'ul', columns: 3, role: 'list', 'aria-labelledby': 'vue-group' }, () => text.places.map((place) => vh('li', { key: place.id }, [vh(VueCard, { title: place.title, description: place.text, href: `#${place.id}`, actionLabel: text.open })])))]),
+      vh('div', { 'data-look': 'group' }, [vh('h2', { id: 'vue-group' }, text.group), vh(VueGrid, { as: 'ul', columns: { base: 1, md: 3 }, role: 'list', 'aria-labelledby': 'vue-group' }, () => text.places.map((place) => vh('li', { key: place.id }, [vh(VueCard, { title: place.title, description: place.text, href: `#${place.id}`, actionLabel: text.open })])))]),
     ]) });
   },
   angular(root, { t }) {
@@ -121,7 +121,7 @@ const fixture: FixtureCase = {
         <div data-look="speaking"><hw-card href="#news"><h3 hwCardHeader>{{ text.news }}</h3></hw-card></div>
         <div data-look="plain"><hw-card>{{ text.plain }}</hw-card></div>
         @for (variant of variants; track variant) {<div [attr.data-look]="variant"><hw-service-card [variant]="variant" [title]="text.events" [category]="text.category" [description]="text.eventsText" [metadata]="text.metadata" [href]="'#' + variant" [actionLabel]="text.start"><hw-icon hwServiceIcon name="building-03" /></hw-service-card></div>}
-        <div data-look="group"><h2 id="angular-group">{{ text.group }}</h2><ul hwGrid [columns]="3" role="list" aria-labelledby="angular-group">@for (place of text.places; track place.id) {<li><hw-card [title]="place.title" [description]="place.text" [href]="'#' + place.id" [actionLabel]="text.open" /></li>}</ul></div>
+        <div data-look="group"><h2 id="angular-group">{{ text.group }}</h2><ul hwGrid [columns]="{ base: 1, md: 3 }" role="list" aria-labelledby="angular-group">@for (place of text.places; track place.id) {<li><hw-card [title]="place.title" [description]="place.text" [href]="'#' + place.id" [actionLabel]="text.open" /></li>}</ul></div>
       </div>`,
     })
     class FixtureCard {

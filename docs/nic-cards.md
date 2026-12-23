@@ -110,6 +110,14 @@ In HTML the hook `data-hw="card"` (`createCard`) runs the same button and region
 
 Leave `hidden` out of the markup, so that the part shows on a page without script.
 
+## A group of cards
+
+Equal cards are a list named by the heading above them: `ul.hw-grid` with `role="list"`,
+which Safari needs once the markers are gone, and `aria-labelledby`; in Vue
+`<Grid as="ul">`, in Angular `<ul hwGrid>`. Each `li` holds one card. The cards of one row
+are as high as the row, and their feet stand on one line, so the buttons line up. The
+buttons may have the same words, because each is read with the title of its card.
+
 ## Appearance
 
 The semantic colors `--hw-color-card`, `--hw-color-card-text`,

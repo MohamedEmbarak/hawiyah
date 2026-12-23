@@ -2,11 +2,11 @@
 import { createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, MouseEvent, ReactNode, RefObject } from 'react';
 import type { HeadingLevel, IconName } from '@hawiyah/core';
-import { checkCard, createCardDetails, hasText } from '@hawiyah/core/internal';
+import { checkCard, createCardDetails, getCardControl, hasText } from '@hawiyah/core/internal';
 import type { CardDetails } from '@hawiyah/core/internal';
 import { FeaturedIcon } from './featured-icon.js';
 import type { FeaturedIconProps } from './featured-icon.js';
-import { cssValue, cx, headingTag, text, useControllable, useControlRef } from './shared.js';
+import { cssValue, cx, headingTag, text, useControllable, useControlRef, useLinkRef, useRootRef } from './shared.js';
 
 /** What the parts of a card know of the card around them. `base` starts the ids. */
 interface CardContextValue { base: string; titleId: string; disabled?: boolean; /** Id of the text that says why. */ reason?: string; nameTitle: (id: string | undefined) => void; link: (present: boolean) => void }
@@ -25,11 +25,15 @@ export function CardRoot(props: CardRootProps) {
   const generated = useId();
   return <CardFrame {...props} base={props.id ?? `hw-card-${generated}`} />;
 }
+/** The `focus()` of a card goes to its link or to its button; without either it is the native one of the card. */
+const focusCard = (root: HTMLElement, options?: FocusOptions) => {
+  const control = getCardControl(root); if (control === root) HTMLElement.prototype.focus.call(root, options); else control?.focus(options);
+};
 /** `action` says that the card writes its link itself. */
-export function CardFrame({ base, action = false, reason, variant, mediaPlacement, disabled, className, onClick, ...props }: CardRootProps & { base: string; action?: boolean; reason?: string }) {
-  const [named, nameTitle] = useState<string>(), [linked, link] = useState(false), titleId = named ?? `${base}-title`;
+export function CardFrame({ base, action = false, reason, variant, mediaPlacement, disabled, className, onClick, ref, ...props }: CardRootProps & { base: string; action?: boolean; reason?: string }) {
+  const [named, nameTitle] = useState<string>(), [linked, link] = useState(false), titleId = named ?? `${base}-title`, [, assign] = useRootRef(ref, focusCard);
   return <CardContext.Provider value={useMemo(() => ({ base, titleId, disabled, reason, nameTitle, link }), [base, titleId, disabled, reason])}>
-    <article {...props} className={cx('hw-card', (action || linked) && 'hw-card-action', className)} data-variant={variant ?? (props as Record<string, unknown>)['data-variant'] as string} data-media-placement={mediaPlacement} data-disabled={disabled || undefined} onClick={event => {
+    <article {...props} ref={assign} className={cx('hw-card', (action || linked) && 'hw-card-action', className)} data-variant={variant ?? (props as Record<string, unknown>)['data-variant'] as string} data-media-placement={mediaPlacement} data-disabled={disabled || undefined} onClick={event => {
       if (disabled) { event.preventDefault(); event.stopPropagation(); return; }
       onClick?.(event);
     }} />
@@ -63,10 +67,10 @@ export function CardIcon({ size = 'lg', tone = 'primary', iconStyle = 'light', c
 }
 export interface CardLinkProps extends ComponentPropsWithRef<'a'> { /** A link is disabled with its card, too. */ disabled?: boolean }
 /** The anchor of a card. While it is disabled it takes the focus only with a reason that can be read. */
-export function CardAnchor({ disabled, href, role, tabIndex, onClick, onAuxClick, ...props }: CardLinkProps) {
+export function CardAnchor({ disabled, href, role, tabIndex, onClick, onAuxClick, ref, ...props }: CardLinkProps) {
   const card = useContext(CardContext), unavailable = disabled || card?.disabled, reason = unavailable ? card?.reason : undefined;
   const guard = (listener?: (event: MouseEvent<HTMLAnchorElement>) => void) => (event: MouseEvent<HTMLAnchorElement>) => { if (unavailable) { event.preventDefault(); event.stopPropagation(); } else listener?.(event); };
-  return <a aria-describedby={reason} {...props} href={unavailable ? undefined : href} role={unavailable ? 'link' : role} aria-disabled={unavailable || undefined} tabIndex={unavailable ? reason ? 0 : -1 : tabIndex} onClick={guard(onClick)} onAuxClick={guard(onAuxClick)} />;
+  return <a aria-describedby={reason} {...props} ref={useLinkRef(ref)} href={unavailable ? undefined : href} role={unavailable ? 'link' : role} aria-disabled={unavailable || undefined} tabIndex={unavailable ? reason ? 0 : -1 : tabIndex} onClick={guard(onClick)} onAuxClick={guard(onAuxClick)} />;
 }
 /** The one link of a card, whose area is the whole card. In CardTitle it is the title; elsewhere it is a button that is read
  * with the title. */

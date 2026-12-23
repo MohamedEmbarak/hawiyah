@@ -1,6 +1,6 @@
 import { filterOptions, observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
 import { createCleanup, isDisabled, observeFailedSubmission, setOwnValidity } from '@hawiyah/core/internal';
-import { emit, eventElement, keywords, readOnly, remember, rememberValidity, required, requireText, templated, text, validityMessage } from './dom.js';
+import { emit, eventElement, focusOn, keywords, readOnly, remember, rememberValidity, required, requireText, templated, text, validityMessage } from './dom.js';
 import { bindSettings } from './provider.js';
 import type { ValueController } from './value-controller.js';
 
@@ -76,5 +76,5 @@ export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions
     for (let parent = root.parentElement; parent; parent = parent.parentElement) if (parent.tagName === 'FIELDSET') observer.observe(parent, { attributes: true, attributeFilter: ['disabled'] });
     scope.add(() => observer.disconnect());
   }
-  filter(); showSelected(); return { get value() { return values(); }, destroy: () => scope.destroy() };
+  filter(); showSelected(); return { get value() { return values(); }, focus: focusOn(scope, () => search), destroy: () => scope.destroy() };
 }

@@ -54,13 +54,24 @@ A template ref of a component has the members in this table, and
 `InstanceType<typeof X>` has their types, as in
 `useTemplateRef<InstanceType<typeof TextField>>('name')`:
 
-| Components | Members |
-| --- | --- |
-| `Button`, `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `NumberField`, `PasswordField`, `SearchField`, `Slider`, `PinInput`, `TagInput`, `FileUpload`, `FileDropzone`, `DatePicker`, `DateFields`, `IdentifierField` | `element`, the native element that holds the control, and `focus()` |
-| `Combobox` | `element`, `focus()`, `show()`, `close()` |
-| `Dialog`, `Drawer`, `NavigationDrawer` | `element`, the native `dialog`, `show(trigger?)` and `close()` |
-| `Popover`, `Menu` | `show()`, `close()` |
-| `Calendar`, `ConfirmationPanel`, `CopyButton`, `ErrorSummary`, `IconButton`, `ResultsView` | `focus()` |
+| Components | Members | `focus()` goes to |
+| --- | --- | --- |
+| `Button`, `IconButton`, `CopyButton`, `Link`, `CardLink` | `element`, the `button` or the `a`, and `focus()` | the element |
+| `Card`, `CardRoot`, `ServiceCard` | `element`, the `article`, and `focus()` | the link of the card, or the button of one that opens; without either the card itself |
+| `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `PasswordField`, `NumberField`, `IdentifierField`, `SearchField`, `TagInput`, `PinInput`, `Slider`, `FileUpload`, `FileDropzone`, `DatePicker` | `element`, the `input`, `textarea` or `select`, and `focus()` | the element |
+| `Combobox` | `element`, the `input`, `focus()`, `show()` and `close()` | the element |
+| `RadioGroup`, `CheckboxGroup`, `ToggleGroup`, `Rating`, `RangeSlider`, `MultiSelect`, `DateFields` | `element`, the `fieldset`, and `focus()` | the checked radio, else the first enabled control: the filter input of `MultiSelect`, the day of `DateFields` |
+| `Calendar`, `TreeView`, `Tabs` | `element`, the root, and `focus()` | the day, the row or the tab in the tab order |
+| `Popover`, `Menu` | `element`, the root, `focus()`, `show()` and `close()` | the trigger |
+| `Collapsible`, `FilterGroup` | `element`, the `details`, and `focus()` | the summary |
+| `Feedback` | `element`, the root, and `focus()` | the first answer |
+| `PageHeader`, `ResultsView`, `ConfirmationPanel` | `element`, the root, and `focus()` | the title |
+| `ErrorSummary` | `element`, the root, and `focus()` | the element |
+| `Dialog`, `Drawer`, `NavigationDrawer` | `element`, the native `dialog`, `show(trigger?)` and `close()` | |
+
+Every other component has no members; its root is `$el`. A disabled control does not take
+the focus, and a list does not open: `Combobox` and `SearchField` open when the reader
+reaches the input with Tab or a click.
 
 Text inputs, select, combobox and tabs use `v-model`; omitting it
 uses internal state initialized by `defaultValue`. Every other state is named:
