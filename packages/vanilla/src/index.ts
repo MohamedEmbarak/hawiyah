@@ -81,7 +81,7 @@ export type { FeedbackOptions, FeedbackController, FeedbackValue } from './feedb
 export type { ConsentChoice, CookieConsentOptions, CookieConsentController } from './cookie-consent.js';
 export type { TreeViewOptions, TreeViewController, TreeViewNode } from './tree-view.js';
 export type { CarouselOptions, CarouselController } from './carousel.js';
-export type { SortDirection, DataTableOptions, DataTableController } from './data-table.js';
+export type { SortDirection, DataTableOptions, DataTableController, DataTableSort, DataTableSortColumn } from './data-table.js';
 export type { CalendarOptions, CalendarController } from './calendar.js';
 export type { DatePickerOptions, DatePickerController } from './date-picker.js';
 export type { RangeSliderController } from './range-slider.js';

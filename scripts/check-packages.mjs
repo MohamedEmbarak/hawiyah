@@ -252,7 +252,7 @@ assert.equal(typeof vanilla.createTreeView,'function');
 assert.equal(typeof vanilla.createPortalHeader,'function');
 for (const name of ['createNavigationDrawer','createStepper','createRating','createPasswordField','createSearchField','createCopyButton','createSideNavigation',
   'createSummaryList','createStepProgress','createFilterPanel','createAppliedFilters','createResultsView','createDateFields','createIdentifierField','createRadioGroup','createCheckboxGroup','createErrorSummary']) assert.equal(typeof vanilla[name],'function');
-for (const name of ['copyText','bindLinkNavigation','getNavigationGroupEntries','getDateViolation','observeFormReset','sameValue','prepareRemovalFocus','evaluateFileSelection',
+for (const name of ['copyText','bindLinkNavigation','bindRowLinks','getNavigationGroupEntries','getDateViolation','observeFormReset','sameValue','prepareRemovalFocus','evaluateFileSelection',
   'getStepProgress','parseDateFields','getDateFieldParts','normalizeIdentifier','formatIdentifier','getIdentifierViolation','focusErrorTarget']) assert.equal(typeof core[name],'function','core missing '+name);
 // What only the adapters use has its own entry, which promises nothing between versions.
 for (const name of ['createCopyFeedback','isLinkNavigationHandled','getNavigationItemKind','isNavigationGroupOpen','getNavigationCurrentId','revealNavigationCurrent','observeContentNavigation','createTypeahead',

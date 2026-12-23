@@ -53,7 +53,7 @@ describe('hw-table', () => {
     const hosts = [...root.querySelectorAll('hw-table')];
     for (const host of hosts) for (const name of forwarded) expect(host.hasAttribute(name), name).toBe(false);
     const [captioned, labelled, labelledBy] = hosts.map(host => ({ wrap: host.querySelector('div.hw-table-wrap')!, table: host.querySelector('table.hw-table')!, caption: host.querySelector('caption') }));
-    expect(captioned!.wrap.getAttribute('role')).toBe('region'); expect(captioned!.wrap.getAttribute('aria-labelledby')).toBe(captioned!.caption!.id); expect(captioned!.caption!.id).toMatch(/^hw-table-caption-/); expect(captioned!.wrap.hasAttribute('aria-label')).toBe(false); expect(captioned!.wrap.getAttribute('tabindex')).toBe('0');
+    expect(captioned!.wrap.getAttribute('role')).toBe('region'); expect(captioned!.wrap.getAttribute('aria-labelledby')).toBe(captioned!.caption!.id); expect(captioned!.caption!.id).toMatch(/^hw-table-/); expect(captioned!.wrap.hasAttribute('aria-label')).toBe(false); expect(captioned!.wrap.getAttribute('tabindex')).toBe('0');
     expect(labelled!.caption).toBeNull(); expect(labelled!.wrap.hasAttribute('role')).toBe(false); expect(labelled!.wrap.hasAttribute('aria-labelledby')).toBe(false);
     expect(labelled!.table.getAttribute('aria-label')).toBe('Requests'); expect(labelled!.table.getAttribute('aria-describedby')).toBe('heading');
     expect(labelledBy!.table.getAttribute('aria-labelledby')).toBe('heading'); expect(labelledBy!.caption).toBeNull();
@@ -118,10 +118,10 @@ describe('hw-data-table', () => {
 
   it('[DATA-TABLE-02][ATTR-03] the wrapper is a region named by the caption; forwarded attributes reach the table', () => {
     const { root } = page(`<p id="note">Note</p><hw-data-table caption="Requests" aria-describedby="note" aria-label="Open requests" emptyMessage="None" locale="en" [columns]="columns" [rows]="rows" />`, { columns, rows });
-    const host = root.querySelector('hw-data-table')!, wrap = host.querySelector(':scope > div')!, caption = host.querySelector('caption')!;
+    const host = root.querySelector('hw-data-table')!, wrap = host.querySelector(':scope > div.hw-data-table > div.hw-table-wrap')!, caption = host.querySelector('caption')!;
     for (const name of forwarded) expect(host.hasAttribute(name), name).toBe(false);
-    expect(wrap.className).toBe('hw-table-wrap hw-data-table'); expect(wrap.getAttribute('role')).toBe('region'); expect(wrap.getAttribute('tabindex')).toBe('0'); expect(wrap.hasAttribute('aria-label')).toBe(false);
-    expect(caption.id).toMatch(/^hw-data-table-caption-/); expect(wrap.getAttribute('aria-labelledby')).toBe(caption.id); expect(caption.textContent).toBe('Requests');
+    expect(wrap.getAttribute('role')).toBe('region'); expect(wrap.getAttribute('tabindex')).toBe('0'); expect(wrap.hasAttribute('aria-label')).toBe(false);
+    expect(caption.id).toMatch(/^hw-table-/); expect(wrap.getAttribute('aria-labelledby')).toBe(caption.id); expect(caption.textContent).toBe('Requests');
     expect(host.querySelector('table')!.getAttribute('aria-describedby')).toBe('note'); expect(host.querySelector('table')!.getAttribute('aria-label')).toBe('Open requests');
   });
 });

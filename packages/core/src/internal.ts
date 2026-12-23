@@ -80,3 +80,6 @@ export { resolveIdentifierFormat, getIdentifierInputMode } from './identifier-fi
 export { bindGroupLabel, observeFieldFocus } from './field-focus.js';
 export type { FieldFocusHandlers, FieldFocusObserver } from './field-focus.js';
 export { observeScrollableBody, observeVisibleArea } from './visible-area.js';
+export { arrangeTableRows, checkTableRowKey, checkTableVariant, createSortReport, getNextSortDirection, getSortIcon, getTableCellName, getTableColumns, getTableMinSize, getTableRowAttributes, getTableRowOptions, getTableSortValue, isMissingValue, observeTableArea, observeTableBulk } from './table.js';
+export type { SortDirection, SortReport, TableArea, TableAreaObserver, TableAttributes, TableColumnOptions, TableColumnParts, TableRowGroup } from './table.js';
+export type { SortValue } from './sort.js';

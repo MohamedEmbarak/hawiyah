@@ -49,7 +49,9 @@ describe('data table', () => {
     expect([...root.tBodies[0]!.rows].map(row => row.cells[0]!.textContent)).toEqual(['Alpha', 'Beta']);
     expect(keys.mock.calls).toEqual([['name']]); expect(directions.mock.calls).toEqual([['ascending']]);
     button.click(); expect(keys).toHaveBeenCalledTimes(1); expect(directions.mock.calls).toEqual([['ascending'], ['descending']]);
-    expect(details).toEqual([{ sortKey: 'name', sortDirection: 'ascending' }, { sortKey: 'name', sortDirection: 'descending' }]); controller.destroy();
+    // [data-table-sort-mode] `sort` holds the two as one value, for a request to a server.
+    const [first, second] = [{ sortKey: 'name', sortDirection: 'ascending' }, { sortKey: 'name', sortDirection: 'descending' }];
+    expect(details).toEqual([{ ...first, sort: first }, { ...second, sort: second }]); controller.destroy();
   });
   it('[EVENT-02] an unsorted table reports empty strings, as the framework adapters do', () => {
     const controller = createDataTable(table().querySelector<HTMLElement>('table')!); expect(controller.sortKey).toBe(''); expect(controller.sortDirection).toBe(''); controller.destroy();

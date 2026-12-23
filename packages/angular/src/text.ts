@@ -44,8 +44,12 @@ export class HwTexts {
   call<A extends unknown[]>(name: string, get: string | ((...args: A) => string) | null | undefined, args: A, when?: string): string | null { return (this.read(name, get, when) as ((...args: A) => string) | undefined)?.(...args) || null; }
   /** `need` for an optional text, `locale` or `calendar`: no report. */
   shared<T extends string>(name: string, value: T | null | undefined): T | null { return (findText(this.reader, this.component, name, value) as T | undefined) ?? null; }
-  /** `call` for a text that adds a part to the component. It is read from the component alone, so that a provider never adds one. */
-  own<A extends unknown[]>(name: string, get: string | ((...args: A) => string) | null | undefined, args: A): string | null { return (findText({ provider: '', key: this.key }, this.component, name, get) as ((...args: A) => string) | undefined)?.(...args) || null; }
+  /** `call` for a text that adds a part to the component, a plain one or one with a value. It is read from the component alone,
+   * so that a provider never adds one. */
+  own<A extends unknown[]>(name: string, get: string | ((...args: A) => string) | null | undefined, args: A): string | null {
+    const text = findText({ provider: '', key: this.key }, this.component, name, get) as string | ((...args: A) => string) | undefined;
+    return (typeof text === 'function' ? text(...args) : text) || null;
+  }
   /** Calls `update` after each change of what the provider holds, for a text that is written outside the template, such
    * as a custom validity: the change of a signal runs no lifecycle hook. */
   watch(update: () => void): void {

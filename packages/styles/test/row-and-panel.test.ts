@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { sheet, sheets } from './cascade';
+import { cascade, sheet, sheets } from './cascade';
 
 describe('selected table rows', () => {
   it('[ROW-01] a selected row is styled by data-selected, also in forced colors, and by no aria-selected', () => {
     for (const file of sheets) expect(sheet(file), file).not.toMatch(/\btr\[aria-selected/u);
-    const selected = `tr:is([data-selected=''], [data-selected='true'])`; const tables = sheet('table.css');
-    expect(tables).toContain(`.hw-table tbody ${selected}:hover,`); expect(tables.slice(tables.indexOf('forced-colors'))).toContain(`.hw-table tbody ${selected} { outline: 2px solid Highlight;`);
-    document.body.innerHTML = '<table><tbody><tr data-selected></tr><tr data-selected="true"></tr><tr data-selected="false"></tr><tr aria-selected="true"></tr></tbody></table>';
-    expect([...document.querySelectorAll('tr')].map(row => row.matches(selected))).toEqual([true, true, false, false]); document.body.innerHTML = '';
+    const tables = sheet('table.css'), hover = ['(hover: hover)'], forced = ['(forced-colors: active)'];
+    document.body.innerHTML = '<table class="hw-table"><tbody><tr data-selected></tr><tr data-selected="true"></tr><tr data-selected="false"></tr><tr aria-selected="true"></tr></tbody></table>';
+    const values = (property: string, media: string[] = []) => [...document.querySelectorAll('tr')].map(row => cascade(tables, row, property, media)), chosen = 'var(--hw-color-primary-subtle-hover)';
+    expect(values('background')).toEqual([chosen, chosen, undefined, undefined]); expect(values('outline', forced)).toEqual(['2px solid Highlight', '2px solid Highlight', undefined, undefined]);
+    // The pointer does not take the colour of the choice away.
+    const moved = new Proxy(document.querySelector('tr')!, { get: (row, name) => name === 'matches' ? (selector: string) => row.matches(selector.replaceAll(':hover', '')) : Reflect.get(row, name, row) });
+    expect(cascade(tables, moved, 'background', hover)).toBe(chosen); document.body.innerHTML = '';
   });
 });
 

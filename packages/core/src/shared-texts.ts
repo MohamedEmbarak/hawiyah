@@ -245,9 +245,13 @@ const textValues: Readonly<Record<string, (...args: never[]) => TextValues>> = {
   getRemoveLabel: (entry: string | { label: unknown }) => ({ label: typeof entry === 'string' ? entry : entry.label }),
   getResultsMessage: (count: number) => ({ count }),
   getRetryLabel: (name: string) => ({ label: name }),
+  // The text can name every field of the row.
+  getRowDetailsLabel: (row: object) => row as TextValues,
+  getRowSelectionLabel: (row: object) => row as TextValues,
   getSelectedMessage: (selected: number | readonly unknown[]) => ({ count: typeof selected === 'number' ? selected : selected.length }),
   getSlideLabel: (position: number, total: number) => ({ position, total }),
   getSortLabel: (column: { label: unknown }) => ({ label: column.label }),
+  getSortMessage: (column: { label: unknown }) => ({ label: column.label }),
   getValueLabel: (value: number, max: number) => ({ value, max }),
 };
 // The name a string at the component may use as well, because its function calls the value so.

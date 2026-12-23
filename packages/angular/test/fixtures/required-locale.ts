@@ -22,7 +22,6 @@ export class Provided { gap = (start: number, end: number) => `${start} to ${end
 @Component({ selector: 'app-missing', standalone: true, imports, template: `
 <hw-date-picker label="Date" />
 <hw-date-fields label="Date" />
-<hw-data-table caption="Requests" />
 <hw-dialog />
 <hw-tag-input label="Tags" [getRemoveLabel]="count" />` })
 export class Missing { count = (count: number) => String(count); }

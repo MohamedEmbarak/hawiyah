@@ -535,6 +535,9 @@ is only observable.
 | `expandedChange` | `hw-accordion`, `hw-tree-view` | the values of the open items; the ids of the open branches |
 | `sortKeyChange` | `hw-data-table` | the key of the column |
 | `sortDirectionChange` | `hw-data-table` | `'ascending'` or `'descending'` |
+| `selectedKeysChange` | `hw-data-table` | the keys of the chosen rows, also those of rows on other pages |
+| `expandedKeysChange` | `hw-data-table` | the keys of the rows whose details are open |
+| `collapsedGroupsChange` | `hw-table`, `hw-data-table` | the headings of the closed groups |
 | `sortChange` | `hw-results-view` | the `value` of the sort option |
 | `pageChange` | `hw-pagination` | the page number |
 | `pageSizeChange` | `hw-results-view` | the number of results on a page |
@@ -556,6 +559,7 @@ Something that happened in the component is a past participle.
 | `rejected` | `hw-file-dropzone` | the rejected files |
 | `removed` | `hw-chip`, `hw-applied-filters`, `hw-file-upload-list` | nothing; the id of the filter or file |
 | `retried` | `hw-results-view`, `hw-file-upload-list` | nothing; the id of the file |
+| `sorted` | `hw-data-table` | `{ sortKey, sortDirection }`, once for each press of a heading |
 | `dismissed` | `hw-alert`, `hw-toast-region`, `hw-notification-list` | nothing; the id of the message or notification |
 | `markedRead` | `hw-notification-list` | the id of the notification |
 | `preferencesRequested` | `hw-cookie-consent` | nothing |

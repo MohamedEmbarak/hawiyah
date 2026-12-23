@@ -16,7 +16,6 @@ it('[angular-provider-types] what provideHawiyah can give is no longer required 
     `Type '(count: number) => string' is not assignable to type 'string | ((tag: string) => string) | undefined'`,
     `Required input 'invalidMessage' from component HwDatePickerComponent must be specified`,
     `Required inputs 'incompleteMessage', 'invalidMessage' from component HwDateFieldsComponent must be specified`,
-    `Required input 'emptyMessage' from component HwDataTableComponent must be specified`,
     `Required input 'title' from component HwDialogComponent must be specified`,
   ]);
 }, 120_000);

@@ -34,7 +34,7 @@ describe('text is supplied by the application', () => {
     expect(about(warnings, 'hw-spinner', 'label')).toHaveLength(1); expect(about(warnings, 'hw-stepper', 'label')).toHaveLength(1);
     expect(warnings).toHaveLength(4);
     // A text that is common to all components can also come from the provider, and the warning says so.
-    expect(warnings[0]).toBe('Hawiyah: hw-dialog requires "closeLabel". Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.');
+    expect(about(warnings, 'hw-dialog', 'closeLabel')).toEqual(['Hawiyah: hw-dialog requires "closeLabel". Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.']);
     expect(about(warnings, 'hw-table', 'emptyMessage')).toEqual(['Hawiyah: hw-table requires "emptyMessage". Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.']);
     // Nothing in the document reads as a default: no English, no Arabic, no placeholder text.
     expect(root.textContent).toBe('ReviewBodySecondBodyRequestsIdOne');
@@ -430,7 +430,7 @@ describe('locale is supplied by the application', () => {
     const source = files.map(file => readFileSync(join(directory, file), 'utf8')).join('\n');
     expect(source.match(/@Input\(\) locale = '';/g)).toHaveLength(3); expect(source.match(/@Input\([^)]*\)\s*locale\b/g)).toHaveLength(3);
     expect(source.match(/this\.texts\.need\('locale', this\.locale\)/g)).toHaveLength(3); expect(source.match(/\bthis\.locale\b/g)).toHaveLength(3);
-    expect(source.match(/\b(sortRows|getCalendarMonth|formatCalendarDate)\(/g)).toHaveLength(5);
-    expect(source.match(/sortRows\(this\.rows, this\.sortKey, this\.sortDirection, locale\)|formatCalendarDate\([^,]+, \{locale: language,|\blocale, calendar: this\.system,/g)).toHaveLength(5);
+    expect(source.match(/\b(arrangeTableRows|getCalendarMonth|formatCalendarDate)\(/g)).toHaveLength(5); expect(source).not.toMatch(/\bsortRows\(/);
+    expect(source.match(/\bdirection: this\.sortDirection, locale \}|formatCalendarDate\([^,]+, \{locale: language,|\blocale, calendar: this\.system,/g)).toHaveLength(5);
   });
 });

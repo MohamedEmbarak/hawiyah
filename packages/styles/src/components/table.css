@@ -1,24 +1,28 @@
-.hw-table-wrap { position: relative; min-inline-size: 0; overflow-x: auto; border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); }
-.hw-table-wrap:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
-.hw-table { inline-size: 100%; border-collapse: collapse; color: var(--hw-color-text); font-size: var(--hw-text-sm); text-align: start; }
-.hw-table caption { padding: var(--hw-space-4) var(--hw-space-5); color: var(--hw-color-text); font-weight: var(--hw-weight-semibold); text-align: start; }
-.hw-table :where(th, td) { padding: var(--hw-density-cell-padding) var(--hw-space-5); border-block-end: 1px solid var(--hw-color-border); text-align: start; vertical-align: middle; }
-.hw-table thead { background: var(--hw-color-surface-muted); color: var(--hw-color-text-muted); }
-.hw-table th { font-weight: var(--hw-weight-semibold); white-space: nowrap; }
-.hw-table tbody tr:last-child > * { border-block-end: 0; }
-.hw-table tbody tr:hover { background: var(--hw-color-canvas); }
-.hw-table tr:is([data-selected=''], [data-selected='true']) { background: var(--hw-color-primary-subtle); }
-.hw-table [data-numeric] { font-variant-numeric: tabular-nums; text-align: end; }
-@media (max-width: 40rem) {
-  .hw-table :where(th, td) { padding-inline: var(--hw-space-3); }
-}
-.hw-table-wrap { position: relative; }
-.hw-table[data-variant='striped'] tbody tr:nth-child(even) { background: var(--hw-color-canvas); }
-.hw-table[data-variant='bordered'] :is(th, td) + :is(th, td) { border-inline-start: 1px solid var(--hw-color-border); }
-.hw-table[data-size='sm'] :is(th, td) { padding-block: var(--hw-space-2); font-size: var(--hw-text-xs); }
-.hw-table[data-size='lg'] :is(th, td) { padding-block: var(--hw-space-5); }
-/* NIC global.css 1770–1886. Only Hawiyah data tables; never calendar grids.
-   See docs/nic-tables.md for source dependencies and intentional adaptations. */
+/*
+The same markup in the four adapters. A part or an attribute that belongs to an option stands only with it.
+
+div.hw-table-wrap[tabindex][role=region][aria-labelledby][data-overflow][data-responsive=stack][data-stack-at][data-container=false]
+  table.hw-table[data-variant][data-size][data-dividers][data-layout=fixed][data-sticky-header][data-sticky-footer][data-loading][data-clickable-rows][aria-busy]
+    caption > text, or span.hw-table-caption-title + span.hw-table-description
+    colgroup > col.hw-table-control + col[style=inline-size]
+    thead > tr > th[scope=col][id][aria-sort][data-numeric][data-align][data-sticky][data-wrap] > text or button[data-hw-sort],
+        or div.hw-table-heading > (button[data-hw-sort] or span.hw-table-heading-label) + span.hw-table-heading-actions
+    tbody > tr[data-selected] > (th[scope=row][id] or td)[data-numeric][data-align][data-nowrap][data-sticky]
+              > span.hw-table-cell-label[aria-hidden] + content or span.hw-table-missing + span.hw-table-reason
+          > tr.hw-table-group > th[scope=rowgroup][colspan] > text or button.hw-table-group-toggle[aria-expanded]
+          > tr.hw-table-details > td[colspan]
+          > tr > td.hw-table-empty[colspan]
+    tfoot > tr > (th[scope=row] or td)
+
+The area is a tab stop with a role and a name only while a side hides something (core observeTableArea). It has all three
+before that is known, so that a table without script can be scrolled with the keyboard. The same observer writes the lengths
+--hw-table-visible-size, --hw-table-header-size, --hw-table-footer-size, --hw-table-caption-size,
+--hw-table-sticky-start-size and --hw-table-sticky-end-size on the area.
+For an application: --hw-table-max-block-size, --hw-table-sticky-offset, --hw-table-control-inline-size and
+--hw-table-surface, the colour under a row that stays in view where the table has no surface of its own.
+
+NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/nic-tables.md.
+*/
 :where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
   --hw-profile-table-radius: .5rem;
   --hw-profile-table-cell-height: 3rem;
@@ -39,39 +43,318 @@
   --hw-profile-table-small-padding: initial;
   --hw-profile-table-large-padding: initial;
 }
-.hw-table-wrap { border-radius: var(--hw-profile-table-radius, var(--hw-radius-lg)); }
-.hw-table { font-size: var(--hw-profile-table-font, var(--hw-text-sm)); }
-.hw-table :where(th, td) {
+
+/* The scrolling area. A grid, so that the shadows lie in the cell of the table and stay at the edges while it scrolls. */
+.hw-table-wrap {
+  --_hw-table-shadow: rgb(17 25 39 / .18);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+  max-block-size: var(--hw-table-max-block-size, none);
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-block: var(--hw-table-header-size, 3rem) var(--hw-table-footer-size, 0px);
+  scroll-padding-inline: var(--hw-table-sticky-start-size, 0px) var(--hw-table-sticky-end-size, 0px);
+  border: 1px solid var(--hw-color-border);
+  border-radius: var(--hw-profile-table-radius, var(--hw-radius-lg));
+  background: var(--hw-color-surface);
+}
+@supports (color: light-dark(white, black)) {
+  .hw-table-wrap { --_hw-table-shadow: light-dark(rgb(17 25 39 / .18), rgb(0 0 0 / .55)); }
+}
+.hw-table-wrap:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
+.hw-table-wrap[data-container='false'] { border: 0; border-radius: 0; background: none; }
+.hw-table-wrap:is([data-overflow='start'], [data-overflow='both'])::before,
+.hw-table-wrap:is([data-overflow='end'], [data-overflow='both'])::after {
+  content: '';
+  position: sticky;
+  z-index: 4;
+  grid-area: 1 / 1;
+  inset-inline-start: var(--hw-table-sticky-start-size, 0px);
+  justify-self: start;
+  inline-size: .75rem;
+  margin-block-start: var(--hw-table-caption-size, 0px);
+  background: linear-gradient(calc(90deg * var(--_hw-inline-sign, 1)), var(--_hw-table-shadow), transparent);
+  pointer-events: none;
+}
+.hw-table-wrap:is([data-overflow='end'], [data-overflow='both'])::after {
+  inset-inline: auto var(--hw-table-sticky-end-size, 0px);
+  justify-self: end;
+  background: linear-gradient(calc(-90deg * var(--_hw-inline-sign, 1)), var(--_hw-table-shadow), transparent);
+}
+
+.hw-table {
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--hw-color-text);
+  font-size: var(--hw-profile-table-font, var(--hw-text-sm));
+  text-align: start;
+}
+.hw-table[data-size='sm'] { --hw-table-cell-height: var(--hw-profile-table-small-height, auto); --hw-table-cell-padding: var(--hw-profile-table-small-padding, var(--hw-space-2) var(--hw-space-5)); font-size: var(--hw-text-sm); }
+.hw-table[data-size='lg'] { --hw-table-cell-height: var(--hw-profile-table-large-height, auto); --hw-table-cell-padding: var(--hw-profile-table-large-padding, var(--hw-space-5)); }
+.hw-table[data-layout='fixed'] { table-layout: fixed; }
+
+/* The caption stays readable while a wide table scrolls under it. */
+.hw-table > caption {
+  position: sticky;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: var(--hw-table-visible-size, 100%);
+  padding: var(--hw-space-4) var(--hw-profile-table-cell-padding-inline, var(--hw-space-5));
+  color: var(--hw-color-text);
+  font-weight: var(--hw-weight-semibold);
+  text-align: start;
+}
+.hw-table-caption-title, .hw-table-description { display: block; }
+.hw-table-description { margin-block-start: var(--hw-space-1); color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); font-weight: var(--hw-weight-regular); }
+
+.hw-table > :where(thead, tbody, tfoot) > :where(tr) > :where(th, td) {
   box-sizing: border-box;
   block-size: var(--hw-table-cell-height, var(--hw-profile-table-cell-height, auto));
   padding: var(--hw-table-cell-padding, var(--hw-profile-table-cell-padding, var(--hw-density-cell-padding) var(--hw-space-5)));
+  border-block-end: 1px solid var(--hw-color-border);
+  text-align: start;
+  vertical-align: middle;
 }
-.hw-table thead th { font-weight: var(--hw-profile-table-heading-weight, var(--hw-weight-semibold)); }
-.hw-table thead { color: var(--hw-dga-on, var(--hw-color-text)) var(--hw-dga-off, var(--hw-color-text-muted)); }
-.hw-table thead th + th { border-inline-start: var(--hw-profile-table-heading-border, 0px) solid var(--hw-color-border); }
-.hw-table-heading { display: inline-flex; align-items: center; justify-content: space-between; gap: .5rem; inline-size: 100%; font-size: .75rem; font-weight: 500; line-height: 1.125rem; color: var(--hw-color-text-muted); }
-/* Author this span with aria-hidden="true"; aria-sort carries the meaning. */
-.hw-table-sort-icon::before { content: ''; display: inline-block; inline-size: 1rem; block-size: 1rem; vertical-align: middle; background: currentColor; mask: url('../assets/icons/arrow-data-transfer-vertical.svg') center / contain no-repeat; }
-th[aria-sort='ascending'] .hw-table-sort-icon::before { mask-image: url('../assets/icons/arrow-up-02.svg'); }
-th[aria-sort='descending'] .hw-table-sort-icon::before { mask-image: url('../assets/icons/arrow-down-02.svg'); }
-.hw-table tbody tr:hover { background: var(--hw-color-table-row-hover, var(--hw-color-canvas)); }
-.hw-table tbody tr:nth-child(odd):hover { background: var(--hw-color-table-row-hover-odd, var(--hw-color-canvas)); }
-/* Selection stays visible while hovering, including on striped rows. */
-.hw-table tbody tr:is([data-selected=''], [data-selected='true']),
-.hw-table[data-variant='striped'] tbody tr:is([data-selected=''], [data-selected='true']) { background: var(--hw-color-primary-subtle); }
-.hw-table[data-variant='striped'] tbody tr:hover { background: var(--hw-color-table-row-hover, var(--hw-color-canvas)); }
-.hw-table[data-variant='striped'] tbody tr:nth-child(odd):hover { background: var(--hw-color-table-row-hover-odd, var(--hw-color-canvas)); }
-.hw-table tbody tr:is([data-selected=''], [data-selected='true']):hover,
-.hw-table[data-variant='striped'] tbody tr:is([data-selected=''], [data-selected='true']):hover { background: var(--hw-color-primary-subtle); }
-/* Existing size extensions remain explicit, with row height as a minimum. */
-.hw-table[data-size='sm'] { --hw-table-cell-height: var(--hw-profile-table-small-height, auto); --hw-table-cell-padding: var(--hw-profile-table-small-padding, var(--hw-space-2) var(--hw-space-5)); }
-.hw-table[data-size='lg'] { --hw-table-cell-height: var(--hw-profile-table-large-height, auto); --hw-table-cell-padding: var(--hw-profile-table-large-padding, var(--hw-space-5)); }
-.hw-table[data-size]:is([data-size='sm'], [data-size='lg']) :is(th, td) { padding: var(--hw-table-cell-padding); }
+.hw-table > thead { background: var(--hw-color-surface-subtle); color: var(--hw-dga-on, var(--hw-color-text)) var(--hw-dga-off, var(--hw-color-text-muted)); }
+.hw-table > thead > tr > th { font-weight: var(--hw-profile-table-heading-weight, var(--hw-weight-semibold)); white-space: nowrap; }
+.hw-table > thead > tr > th + th { border-inline-start: var(--hw-profile-table-heading-border, 0px) solid var(--hw-color-border); }
+/* A heading of a row wraps and keeps room for a few words. */
+.hw-table > tbody > tr > th { min-inline-size: 8rem; font-weight: var(--hw-weight-semibold); overflow-wrap: anywhere; }
+.hw-table > tbody:last-child > tr:last-child > * { border-block-end: 0; }
+.hw-table > tfoot > tr > * { border-block: 0; border-block-start: 1px solid var(--hw-color-border-strong); font-weight: var(--hw-weight-semibold); }
+.hw-table > tbody:has(+ tfoot) > tr:last-child > * { border-block-end: 0; }
+
+/* Columns. Figures stand at the right edge in both directions, because digits run from left to right in both: the units then
+   stand under each other. */
+.hw-table > * > tr > [data-numeric] { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.hw-table > * > tr > [data-align='start'] { text-align: start; }
+.hw-table > * > tr > [data-align='center'] { text-align: center; }
+.hw-table > * > tr > [data-align='end'] { text-align: end; }
+.hw-table > * > tr > [data-nowrap] { overflow-wrap: normal; white-space: nowrap; }
+.hw-table > thead > tr > [data-wrap],
+.hw-table[data-layout='fixed'] > thead > tr > th { white-space: normal; }
+.hw-table[data-layout='fixed'] > * > tr > * { overflow-wrap: anywhere; }
+.hw-table > colgroup > .hw-table-control { inline-size: var(--hw-table-control-inline-size, 3rem); }
+.hw-table-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; inline-size: 100%; }
+.hw-table-heading-actions { display: inline-flex; flex: none; align-items: center; gap: var(--hw-space-1); margin-block: -.5rem; }
+.hw-table-heading-compact { color: var(--hw-color-text-muted); font-size: .75rem; font-weight: 500; line-height: 1.125rem; }
+
+/* Lines. The one below the header stays with "none", as the only sign of the header. */
+.hw-table:is([data-dividers='columns'], [data-dividers='none']) > tbody > tr > * { border-block-end: 0; }
+.hw-table:is([data-dividers='columns'], [data-dividers='grid']) > * > tr > * + * { border-inline-start: 1px solid var(--hw-color-border); }
+.hw-table[data-dividers='none'] > thead > tr > th + th { border-inline-start: 0; }
+
+/* Without a container the text lines up with the page. */
+.hw-table-wrap[data-container='false'] > .hw-table > caption { padding-inline: 0; }
+.hw-table-wrap[data-container='false'] > .hw-table > thead { background: none; }
+.hw-table-wrap:where([data-container='false']) > .hw-table > * > tr > :first-child { padding-inline-start: 0; }
+.hw-table-wrap:where([data-container='false']) > .hw-table > * > tr > :last-child { padding-inline-end: 0; }
+
+/* Rows. Each of these selectors weighs the same, so the later one wins: stripes, the pointer, the choice. */
+.hw-table[data-variant='striped'] > tbody > tr:nth-child(even) { background: var(--hw-color-canvas); }
+@supports selector(:nth-child(1 of a)) {
+  .hw-table[data-variant='striped'] > tbody > tr:nth-child(even) { background: none; }
+  .hw-table[data-variant='striped'] > tbody > tr:nth-child(even of :where(:not(.hw-table-details, .hw-table-group))),
+  .hw-table[data-variant='striped'] > tbody > tr:nth-child(even of :where(:not(.hw-table-details, .hw-table-group))) + .hw-table-details { background: var(--hw-color-canvas); }
+}
+@media (hover: hover) {
+  .hw-table > tbody > tr:not(.hw-table-details, .hw-table-group):hover { background: var(--hw-color-table-row-hover, var(--hw-color-canvas)); }
+  .hw-table > tbody > tr:not(.hw-table-details, .hw-table-group):where(:nth-child(odd)):hover { background: var(--hw-color-table-row-hover-odd, var(--hw-color-canvas)); }
+  .hw-table[data-clickable-rows] > tbody > tr:hover :is(th[scope='row'] a[href], a[href][data-hw-row-link]) { text-decoration-line: underline; }
+}
+.hw-table > tbody > tr:not(.hw-table-details):is([data-selected=''], [data-selected='true']),
+.hw-table > tbody > tr:is([data-selected=''], [data-selected='true']) + .hw-table-details { background: var(--hw-color-primary-subtle-hover); }
+.hw-table[data-clickable-rows] > tbody > tr:not(.hw-table-details, .hw-table-group, [data-hw-placeholder]) { cursor: pointer; }
+.hw-table > tbody > .hw-table-group > th { background: var(--hw-color-surface-subtle); }
+.hw-table-group-toggle {
+  position: sticky;
+  inset-inline-start: var(--hw-profile-table-cell-padding-inline, var(--hw-space-5));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hw-space-2);
+  min-block-size: 2rem;
+  margin-block: -.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--hw-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.hw-table-group-toggle::before { content: ''; flex: none; inline-size: 1rem; block-size: 1rem; background: currentColor; mask: url('../assets/icons/arrow-down-01.svg') center / contain no-repeat; transition: transform var(--hw-duration-fast); }
+.hw-table-group-toggle[aria-expanded='true']::before { transform: rotate(180deg); }
+.hw-table-group-toggle:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
+
+/* What stands in a cell. */
+.hw-table-cell-label { display: none; }
+.hw-table-missing { color: var(--hw-color-text-muted); font-weight: var(--hw-weight-regular); }
+.hw-table-reason { display: block; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); font-weight: var(--hw-weight-regular); white-space: normal; }
+.hw-table-actions { display: flex; justify-content: flex-end; gap: var(--hw-space-1); }
+/* What spans all columns stays in the visible part of a table that scrolls sideways. A class of the content wins. */
+:where(.hw-table > tbody > tr > .hw-table-empty, .hw-table > tbody > .hw-table-details > td) > * { --_hw-table-edge: var(--hw-profile-table-cell-padding-inline, var(--hw-space-5)); position: sticky; inset-inline-start: var(--_hw-table-edge); box-sizing: border-box; max-inline-size: calc(var(--hw-table-visible-size, 100%) - 2 * var(--_hw-table-edge)); }
+.hw-table > tbody > tr:not(.hw-table-details) > :is(th, td):not(.hw-table-empty) :is(.hw-input, .hw-select) { inline-size: 100%; min-block-size: var(--hw-control-height-sm); }
+.hw-table > tbody > tr:not(.hw-table-details) > :is(th, td):not(.hw-table-empty) .hw-field { margin: 0; }
+.hw-table > tbody > tr:not(.hw-table-details) > :is(th, td) > :is(.hw-switch, .hw-checkbox) { margin: 0; vertical-align: middle; }
+.hw-table > tbody > tr:not(.hw-table-details) > :is(th, td) .hw-avatar { inline-size: 2rem; block-size: 2rem; }
+/* A short value in code stays whole; a long one may still break. */
+.hw-table > * > tr > * .hw-code { overflow-wrap: break-word; }
+
+/* The header stays in view: at the top of an area with a height of its own, else at the top of the page while the table fits
+   its width. The area scrolls nothing then, and its corners are cut by a path, which does not end the stickiness. */
+.hw-table[data-sticky-header] > thead > tr > * {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: var(--hw-table-sticky-offset, var(--hw-sticky-offset, 0px));
+  border-block-end-color: var(--hw-color-border-strong);
+  background: var(--hw-color-surface-subtle);
+}
+.hw-table-wrap[style*='--hw-table-max-block-size'] > .hw-table[data-sticky-header] > thead > tr > * { inset-block-start: 0; }
+.hw-table-wrap[data-overflow='none']:not([style*='--hw-table-max-block-size']):has(> .hw-table[data-sticky-header]) { overflow: visible; clip-path: inset(0 round var(--hw-profile-table-radius, var(--hw-radius-lg))); }
+.hw-table-wrap:not([style*='--hw-table-max-block-size']) > .hw-table[data-sticky-header] > tbody :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-block-start: calc(var(--hw-table-sticky-offset, var(--hw-sticky-offset, 0px)) + var(--hw-table-header-size, 3rem)); }
+.hw-table[data-sticky-footer] > tfoot > tr > * { position: sticky; z-index: 2; inset-block-end: 0; background: var(--hw-table-surface, var(--hw-color-surface)); }
+.hw-table-wrap:not([style*='--hw-table-max-block-size']) > .hw-table[data-sticky-footer] > tfoot > tr > * { inset-block-end: auto; }
+@media print {
+  .hw-table-wrap { max-block-size: none; overflow: visible; }
+  .hw-table:is([data-sticky-header], [data-sticky-footer]) > * > tr > * { inset-block: auto !important; }
+}
+/* In a low window, as at 400 percent zoom, the rows keep their room. */
+@media (max-height: 30rem) {
+  .hw-table-wrap { max-block-size: none; }
+  .hw-table:is([data-sticky-header], [data-sticky-footer]) > * > tr > * { inset-block: auto !important; }
+}
+
+/* The first and the last column stay in view from 30rem of the table on: one of them would take half of a phone. Without
+   :has() nothing is a container of this name, and the columns scroll with the others. */
+.hw-table-wrap:has(> .hw-table > thead > tr > [data-sticky]) { --_hw-table-sticky: hw-table; container-type: inline-size; container-name: var(--_hw-table-stack, hw-table-plain) var(--_hw-table-sticky); min-inline-size: min(100%, 16rem); }
+@container hw-table (min-width: 30rem) {
+  .hw-table > tbody > tr:has(> [data-sticky]) { background: var(--hw-table-surface, var(--hw-color-surface)); }
+  .hw-table > tbody > tr:has(> [data-sticky]):is([data-selected=''], [data-selected='true']) { background: var(--hw-color-primary-subtle-hover); }
+  .hw-table > * > tr > [data-sticky] { position: sticky; z-index: 1; background: inherit; }
+  .hw-table > thead > tr > [data-sticky] { z-index: 3; background: var(--hw-color-surface-subtle); }
+  .hw-table > tfoot > tr > [data-sticky] { z-index: 3; background: var(--hw-table-surface, var(--hw-color-surface)); }
+  .hw-table > * > tr > [data-sticky='start'] { inset-inline-start: 0; }
+  .hw-table > * > tr > .hw-table-expand + [data-sticky='start'],
+  .hw-table > * > tr > .hw-table-select:first-child + [data-sticky='start'] { inset-inline-start: var(--hw-table-control-inline-size, 3rem); }
+  .hw-table > * > tr > .hw-table-expand + .hw-table-select + [data-sticky='start'] { inset-inline-start: calc(2 * var(--hw-table-control-inline-size, 3rem)); }
+  .hw-table > * > tr > [data-sticky='end'] { inset-inline-end: 0; }
+}
+
+/* A line below the header while rows are on their way. */
+.hw-table[data-loading] > thead > tr:last-child > * { box-shadow: inset 0 -2px 0 var(--hw-color-primary); animation: hw-table-loading 1.6s ease-in-out infinite; }
+@keyframes hw-table-loading { 50% { box-shadow: inset 0 -2px 0 var(--hw-color-primary-subtle-hover); } }
+@media (prefers-reduced-motion: reduce) {
+  .hw-table[data-loading] > thead > tr:last-child > * { animation: none; }
+  .hw-table-group-toggle::before { transition: none; }
+}
+@media (pointer: coarse) {
+  .hw-table-group-toggle, .hw-table-heading-actions > .hw-button { min-block-size: 2.75rem; min-inline-size: 2.75rem; }
+}
 @media (max-width: 40rem) {
-  .hw-table :where(th, td),
-  .hw-table[data-size]:is([data-size='sm'], [data-size='lg']) :is(th, td) { padding-inline: var(--hw-profile-table-cell-padding-inline, var(--hw-space-3)); }
+  .hw-table > caption,
+  .hw-table > :where(thead, tbody, tfoot) > :where(tr) > :where(th, td) { padding-inline: var(--hw-profile-table-cell-padding-inline, var(--hw-space-3)); }
+}
+/* Rows as blocks of labels and values, while the table itself is narrower than data-stack-at. The heading of the row is the
+   title of its block and stands first, beside the button for the details and the box; the other cells follow with their
+   labels. The controls of the header stay above the blocks, so that sorting and choosing all rows work on a phone.
+   A label takes its room from the padding of the cell and floats there, so that the value may hold text and elements.
+   A query cannot read an attribute: the three blocks hold the same rules, which packages/styles/test/table.test.ts compares.
+   A heading without a control is hidden from the eye in a rule of its own, because a browser without :has() drops it whole
+   and then shows every heading. */
+.hw-table-wrap[data-responsive='stack'] { --_hw-table-stack: hw-table-sm; container-type: inline-size; container-name: var(--_hw-table-stack) var(--_hw-table-sticky, hw-table-plain); min-inline-size: min(100%, 16rem); }
+.hw-table-wrap[data-stack-at='md'] { --_hw-table-stack: hw-table-md; }
+.hw-table-wrap[data-stack-at='lg'] { --_hw-table-stack: hw-table-lg; }
+@container hw-table-sm (max-width: 40rem) {
+  .hw-table-wrap[data-responsive='stack'] > .hw-table { --_hw-table-inline: var(--hw-profile-table-cell-padding-inline, var(--hw-space-3)); --_hw-table-label: max(7rem, 40cqi); --_hw-table-arrow: 0; display: block; min-inline-size: 0 !important; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(caption, thead, tbody, tfoot) { display: block; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > colgroup, .hw-table-wrap[data-responsive='stack'] > .hw-table > tfoot > tr > :empty { display: none; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr { display: flex; flex-wrap: wrap; align-items: center; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody:first-of-type { margin-block-start: -1px; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; padding-block: var(--hw-space-4); border-block-start: 1px solid var(--hw-color-border-strong); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-group { display: block; padding-block: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-details { display: block; padding-block: 0 var(--hw-space-4); border: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > * > tr > * { display: flow-root; position: relative; inset: auto; grid-column: 1 / -1; block-size: auto; min-inline-size: 0 !important; padding: var(--hw-space-1) var(--_hw-table-inline); border: 0; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-group > th { padding-block: var(--hw-space-3); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > :not([colspan]) { padding-inline-start: calc(var(--_hw-table-inline) + var(--_hw-table-label)); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > .hw-table-expand { grid-area: 1 / 1; padding: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > .hw-table-select { grid-area: 1 / 2; padding: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > th[scope='row']:not(th[scope='row'] ~ th[scope='row']) { grid-area: 1 / 3; padding-inline-start: var(--_hw-table-inline); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > tr > :is(.hw-table-expand, .hw-table-select) ~ th[scope='row']:not(th[scope='row'] ~ th[scope='row']) { padding-inline-start: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > * > .hw-table-cell-label { display: inline-block; float: inline-start; box-sizing: border-box; inline-size: var(--_hw-table-label); margin-inline-start: calc(-1 * var(--_hw-table-label)); padding-inline-end: var(--hw-space-3); color: var(--hw-color-text-muted); font-weight: var(--hw-weight-regular); vertical-align: top; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > * { padding-block: var(--hw-space-2); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > .hw-table-select { flex: 0 0 100%; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > .hw-table-select > label { display: flex; align-items: center; gap: var(--hw-space-2); min-block-size: 2rem; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > * .hw-table-cell-label { display: inline; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table .hw-table-actions { justify-content: flex-start; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table[data-loading] > tbody:first-of-type { box-shadow: inset 0 2px 0 var(--hw-color-primary); }
+  .hw-table-wrap[data-responsive='stack'][data-container='false'] > .hw-table { --_hw-table-inline: 0px; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > :not(:has(a[href], button, input, select, textarea, summary, [tabindex])) { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container hw-table-md (max-width: 48rem) {
+  .hw-table-wrap[data-responsive='stack'] > .hw-table { --_hw-table-inline: var(--hw-profile-table-cell-padding-inline, var(--hw-space-3)); --_hw-table-label: max(7rem, 40cqi); --_hw-table-arrow: 0; display: block; min-inline-size: 0 !important; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(caption, thead, tbody, tfoot) { display: block; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > colgroup, .hw-table-wrap[data-responsive='stack'] > .hw-table > tfoot > tr > :empty { display: none; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr { display: flex; flex-wrap: wrap; align-items: center; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody:first-of-type { margin-block-start: -1px; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; padding-block: var(--hw-space-4); border-block-start: 1px solid var(--hw-color-border-strong); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-group { display: block; padding-block: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-details { display: block; padding-block: 0 var(--hw-space-4); border: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > * > tr > * { display: flow-root; position: relative; inset: auto; grid-column: 1 / -1; block-size: auto; min-inline-size: 0 !important; padding: var(--hw-space-1) var(--_hw-table-inline); border: 0; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-group > th { padding-block: var(--hw-space-3); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > :not([colspan]) { padding-inline-start: calc(var(--_hw-table-inline) + var(--_hw-table-label)); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > .hw-table-expand { grid-area: 1 / 1; padding: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > .hw-table-select { grid-area: 1 / 2; padding: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > th[scope='row']:not(th[scope='row'] ~ th[scope='row']) { grid-area: 1 / 3; padding-inline-start: var(--_hw-table-inline); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > tr > :is(.hw-table-expand, .hw-table-select) ~ th[scope='row']:not(th[scope='row'] ~ th[scope='row']) { padding-inline-start: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > * > .hw-table-cell-label { display: inline-block; float: inline-start; box-sizing: border-box; inline-size: var(--_hw-table-label); margin-inline-start: calc(-1 * var(--_hw-table-label)); padding-inline-end: var(--hw-space-3); color: var(--hw-color-text-muted); font-weight: var(--hw-weight-regular); vertical-align: top; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > * { padding-block: var(--hw-space-2); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > .hw-table-select { flex: 0 0 100%; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > .hw-table-select > label { display: flex; align-items: center; gap: var(--hw-space-2); min-block-size: 2rem; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > * .hw-table-cell-label { display: inline; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table .hw-table-actions { justify-content: flex-start; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table[data-loading] > tbody:first-of-type { box-shadow: inset 0 2px 0 var(--hw-color-primary); }
+  .hw-table-wrap[data-responsive='stack'][data-container='false'] > .hw-table { --_hw-table-inline: 0px; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > :not(:has(a[href], button, input, select, textarea, summary, [tabindex])) { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container hw-table-lg (max-width: 64rem) {
+  .hw-table-wrap[data-responsive='stack'] > .hw-table { --_hw-table-inline: var(--hw-profile-table-cell-padding-inline, var(--hw-space-3)); --_hw-table-label: max(7rem, 40cqi); --_hw-table-arrow: 0; display: block; min-inline-size: 0 !important; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(caption, thead, tbody, tfoot) { display: block; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > colgroup, .hw-table-wrap[data-responsive='stack'] > .hw-table > tfoot > tr > :empty { display: none; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr { display: flex; flex-wrap: wrap; align-items: center; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody:first-of-type { margin-block-start: -1px; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; padding-block: var(--hw-space-4); border-block-start: 1px solid var(--hw-color-border-strong); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-group { display: block; padding-block: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-details { display: block; padding-block: 0 var(--hw-space-4); border: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > * > tr > * { display: flow-root; position: relative; inset: auto; grid-column: 1 / -1; block-size: auto; min-inline-size: 0 !important; padding: var(--hw-space-1) var(--_hw-table-inline); border: 0; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > .hw-table-group > th { padding-block: var(--hw-space-3); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > :not([colspan]) { padding-inline-start: calc(var(--_hw-table-inline) + var(--_hw-table-label)); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > .hw-table-expand { grid-area: 1 / 1; padding: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > .hw-table-select { grid-area: 1 / 2; padding: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > th[scope='row']:not(th[scope='row'] ~ th[scope='row']) { grid-area: 1 / 3; padding-inline-start: var(--_hw-table-inline); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > tbody > tr > :is(.hw-table-expand, .hw-table-select) ~ th[scope='row']:not(th[scope='row'] ~ th[scope='row']) { padding-inline-start: 0; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > :is(tbody, tfoot) > tr > * > .hw-table-cell-label { display: inline-block; float: inline-start; box-sizing: border-box; inline-size: var(--_hw-table-label); margin-inline-start: calc(-1 * var(--_hw-table-label)); padding-inline-end: var(--hw-space-3); color: var(--hw-color-text-muted); font-weight: var(--hw-weight-regular); vertical-align: top; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > * { padding-block: var(--hw-space-2); }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > .hw-table-select { flex: 0 0 100%; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > .hw-table-select > label { display: flex; align-items: center; gap: var(--hw-space-2); min-block-size: 2rem; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > * .hw-table-cell-label { display: inline; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table .hw-table-actions { justify-content: flex-start; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table[data-loading] > tbody:first-of-type { box-shadow: inset 0 2px 0 var(--hw-color-primary); }
+  .hw-table-wrap[data-responsive='stack'][data-container='false'] > .hw-table { --_hw-table-inline: 0px; }
+  .hw-table-wrap[data-responsive='stack'] > .hw-table > thead > tr > :not(:has(a[href], button, input, select, textarea, summary, [tabindex])) { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (forced-colors: active) {
-  .hw-table-wrap, .hw-table :is(th, td) { border-color: CanvasText; }
-  .hw-table tbody tr:is([data-selected=''], [data-selected='true']) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .hw-table-wrap, .hw-table > * > tr > * { border-color: CanvasText; }
+  .hw-table-wrap::before, .hw-table-wrap::after { display: none; }
+  .hw-table > tbody > tr:is([data-selected=''], [data-selected='true']) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .hw-table > * > tr > [data-sticky='start'] { border-inline-end: 1px solid CanvasText; }
+  .hw-table > * > tr > [data-sticky='end'] { border-inline-start: 1px solid CanvasText; }
+  .hw-table[data-loading] > thead > tr:last-child > * { border-block-end: 2px solid Highlight; }
+  .hw-table-group-toggle::before { background: ButtonText; forced-color-adjust: none; }
 }

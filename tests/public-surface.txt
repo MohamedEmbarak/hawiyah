@@ -35,6 +35,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     UMALQURA_MIN_DATE
     announce
     bindLinkNavigation
+    bindRowLinks
     convertCalendarDate
     copyText
     evaluateFileSelection
@@ -450,6 +451,8 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwSwitchComponent
     HwTabComponent
     HwTableComponent
+    HwTableDirective
+    HwTableWrapDirective
     HwTabsComponent
     HwTagInputComponent
     HwTextFieldComponent

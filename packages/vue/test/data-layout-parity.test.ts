@@ -133,9 +133,9 @@ it('[DATA-TABLE-01] DataTable: rowKey reuses the same tr elements after sorting'
   expect(new Set(after)).toEqual(new Set(before)); expect(after[0]).toBe(before[2]);
 });
 
-it('[DATA-TABLE-02] DataTable: the wrapper has hw-table-wrap and hw-data-table, role=region and the caption as its name', () => {
+it('[DATA-TABLE-02] DataTable: the scrolling area inside hw-data-table has role=region and the caption as its name', () => {
   const host = mount(() => dataTable());
-  const wrapper = host.querySelector('div.hw-table-wrap.hw-data-table[tabindex="0"]')!;
+  const wrapper = host.querySelector('div.hw-data-table > div.hw-table-wrap[tabindex="0"]')!;
   expect(wrapper.getAttribute('role')).toBe('region');
   expect(wrapper.getAttribute('aria-labelledby')).toBe(host.querySelector('caption')!.id);
 });

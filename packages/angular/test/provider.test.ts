@@ -132,8 +132,8 @@ it('[angular-provider-missing] reports a text that is missing everywhere once, w
   expect(all('dialog header button').map(button => button.hasAttribute('aria-label'))).toEqual([false, false]);
   expect(root.textContent).not.toContain('From the file');
   expect(warnings).toEqual([
-    'Hawiyah: hw-dialog requires "closeLabel". Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.',
     'Hawiyah: hw-data-table requires "emptyMessage". Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.',
+    'Hawiyah: hw-dialog requires "closeLabel". Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.',
   ]);
 });
 

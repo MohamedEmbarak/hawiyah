@@ -139,3 +139,5 @@ export type { ErrorSummaryItem } from './error-summary.js';
 export { toneIcons } from './tone-icons.js';
 export type { TypeScale } from './type-scale.js';
 export type { FieldValidationIssue } from './validation.js';
+export { bindRowLinks } from './row-links.js';
+export type { RowLinks } from './row-links.js';

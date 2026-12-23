@@ -168,8 +168,8 @@ describe('Table and DataTable', () => {
     const columns = [{ key: 'name' as const, label: 'Name', sortable: true, rowHeader: true, cell: (row: Row) => <><span className="hw-badge">New</span><a href={`#${row.id}`}>{row.name}</a></> }, { key: 'fee' as const, label: 'Fee' }];
     await render(<DataTable<Row> caption="Services" emptyMessage="None" locale="en" rows={rows} rowKey={row => row.id} columns={columns} />);
     expect(container.querySelector('th[scope=row] .hw-badge + a[href="#b"]')).not.toBeNull(); expect(Array.from(container.querySelectorAll('tbody td'), cell => cell.textContent)).toEqual(['', '10']);
-    const wrap = container.querySelector('.hw-table-wrap')!;
-    expect(wrap.classList.contains('hw-data-table')).toBe(true); expect(wrap.getAttribute('role')).toBe('region'); expect(wrap.getAttribute('aria-labelledby')).toBe(container.querySelector('caption')!.id);
+    const wrap = container.querySelector('.hw-data-table > .hw-table-wrap')!;
+    expect(wrap.getAttribute('role')).toBe('region'); expect(wrap.getAttribute('aria-labelledby')).toBe(container.querySelector('caption')!.id);
     expect(container.querySelector('table')!.className).toBe('hw-table');
     const [first, second] = container.querySelectorAll('tbody tr');
     await click(container.querySelector('th button')!);

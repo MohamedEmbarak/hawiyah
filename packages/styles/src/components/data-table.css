@@ -1,12 +1,71 @@
-:where(.hw-data-table th button):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-color-focus);
-  outline-offset: var(--hw-focus-offset);
+/*
+div.hw-data-table
+  div.hw-table-toolbar                                  only with one of its two parts
+    div.hw-table-tools.hw-toolbar                       what the application puts above the table
+    div.hw-table-bulk[data-active=true while a row is chosen]
+      p.hw-table-selected[role=status]                  there from the first render, because it is a status
+      div.hw-table-bulk-actions                         only while a row is chosen
+  div.hw-table-wrap > table.hw-table                    table.css
+    th.hw-table-expand > span.hw-sr-only or button[aria-expanded] > span.hw-icon
+    td.hw-table-expand > button.hw-button.hw-icon-button[aria-expanded][aria-controls while it is open] > span.hw-icon
+    th.hw-table-select, td.hw-table-select > label.hw-table-select-target > input.hw-checkbox or input.hw-radio
+    th[aria-sort] > button.hw-button[data-hw-sort] > text + span.hw-icon[data-icon]
+  div.hw-table-footer
+  input[type=hidden]                                    for each chosen key that has no row here, with a name for the form
+
+Angular cannot tell whether something is projected: it writes the tools and the footer at all times, empty ones without space.
+*/
+.hw-table-tools, .hw-table-bulk[data-active] { margin-block-end: var(--hw-space-3); }
+.hw-table-tools:empty, .hw-table-footer:empty { display: none; }
+.hw-table-footer { margin-block-start: var(--hw-space-3); }
+/* Not hidden while it is empty: a status that comes together with its text is often not read. */
+.hw-table-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2) var(--hw-space-4); }
+.hw-table-bulk[data-active] { min-block-size: 3rem; padding: var(--hw-space-2) var(--hw-space-4); border-radius: var(--hw-profile-table-radius, var(--hw-radius-lg)); background: var(--hw-color-primary-subtle); color: var(--hw-color-text); }
+.hw-table-selected { margin: 0; font-size: var(--hw-text-sm); font-weight: var(--hw-weight-semibold); }
+.hw-table-bulk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); }
+
+.hw-table [data-hw-sort] {
+  --hw-button-hover: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hw-space-2);
+  block-size: auto;
+  min-block-size: 2rem;
+  margin: -0.25rem;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: var(--hw-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5rem;
+  text-align: inherit;
+  cursor: pointer;
 }
-.hw-data-table { position: relative; }
-.hw-data-table th button { display: inline-flex; align-items: center; gap: var(--hw-space-2); min-block-size: 2rem; margin: -0.25rem; padding: 0.25rem; border: 0; border-radius: var(--hw-radius-sm); background: transparent; color: inherit; font: inherit; font-weight: inherit; text-align: start; cursor: pointer; }
-.hw-data-table th button:hover { color: var(--hw-color-primary-text); }
-.hw-data-table [aria-sort='ascending'], .hw-data-table [aria-sort='descending'] { color: var(--hw-color-primary-text); }
-.hw-data-table th button { block-size: auto; min-block-size: 2rem; line-height: 1.5rem; }
-.hw-data-table th button:hover,
-.hw-data-table [aria-sort='ascending'],
-.hw-data-table [aria-sort='descending'] { color: var(--hw-color-link); }
+.hw-table [data-hw-sort]:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
+@media (hover: hover) {
+  .hw-table [data-hw-sort]:hover { color: var(--hw-color-link-hover); }
+}
+.hw-table > thead > tr > :is([aria-sort='ascending'], [aria-sort='descending']) { color: var(--hw-color-link-hover); }
+/* The label of figures ends where the figures end: the arrow stands to its left in both directions. */
+.hw-table > thead > tr > [data-numeric]:not([data-align]) [data-hw-sort] > .hw-icon { order: var(--_hw-table-arrow, calc(-1 * var(--_hw-inline-sign, 1))); }
+/* Author this span with aria-hidden="true"; aria-sort carries the meaning. New markup has an icon in its place. */
+.hw-table-sort-icon::before { content: ''; display: inline-block; inline-size: 1rem; block-size: 1rem; vertical-align: middle; background: currentColor; mask: url('../assets/icons/arrow-data-transfer-vertical.svg') center / contain no-repeat; }
+th[aria-sort='ascending'] .hw-table-sort-icon::before { mask-image: url('../assets/icons/arrow-up-02.svg'); }
+th[aria-sort='descending'] .hw-table-sort-icon::before { mask-image: url('../assets/icons/arrow-down-02.svg'); }
+
+/* The two columns of the table itself. A press anywhere in the cell reaches the box: the label covers it. The position weighs
+   nothing, because a cell that stays in view has its own. */
+:where(.hw-table > * > tr > .hw-table-select) { position: relative; }
+.hw-table > * > tr > :is(.hw-table-expand, .hw-table-select) { inline-size: var(--hw-table-control-inline-size, 3rem); min-inline-size: var(--hw-table-control-inline-size, 3rem); padding: 0; text-align: center; }
+.hw-table-select-target { display: grid; place-items: center; cursor: pointer; }
+.hw-table-select-target::after { content: ''; position: absolute; inset: 0; }
+.hw-table-expand > .hw-button { vertical-align: middle; }
+.hw-table-expand > .hw-button > .hw-icon { transition: transform var(--hw-duration-fast); }
+.hw-table-expand > [aria-expanded='true'] > .hw-icon { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .hw-table-expand > .hw-button > .hw-icon { transition: none; }
+}
+@media (pointer: coarse) {
+  .hw-table [data-hw-sort] { min-block-size: 2.75rem; }
+}
