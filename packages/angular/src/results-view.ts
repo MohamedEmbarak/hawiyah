@@ -1,6 +1,6 @@
 import { Component, ElementRef, EventEmitter, inject, Input, numberAttribute, Output, signal } from '@angular/core';
 import { prepareRemovalFocus } from '@hawiyah/core';
-import type { Option } from '@hawiyah/core';
+import type { HeadingLevel, Option } from '@hawiyah/core';
 import { HwSelectComponent } from './select';
 import { forwardedAriaHost } from './host-attributes';
 import { injectId } from './ids';
@@ -23,7 +23,7 @@ export class HwResultsViewComponent {
   /** Text of the heading, which names the section unless an aria-label or aria-labelledby does. */
   @Input({required: true}) title = '';
   /** Level of the heading, 1 to 6. The heading of the empty message is one level below it. */
-  @Input({transform: numberAttribute}) headingLevel = 2;
+  @Input() headingLevel: HeadingLevel = 2;
   @Input() status: HwResultsStatus = 'ready';
   /** Status text while `status` is "ready", with the count in it. Required then. */
   @Input() resultsMessage = '';

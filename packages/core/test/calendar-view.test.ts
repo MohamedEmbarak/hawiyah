@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarView, observeDisplayedMonths } from '../src/calendar-view.js';
+import { getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, observeDisplayedMonths } from '../src/calendar-view.js';
 import type { CalendarCell, CalendarView, CalendarViewOptions } from '../src/calendar-view.js';
 import { UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '../src/index.js';
 
@@ -60,7 +60,7 @@ describe('getCalendarView', () => {
   });
 
   it('[CALENDAR-12] tells whether a day inside the limits lies before the first and after the last shown month', () => {
-    const edges = (options: Partial<CalendarViewOptions>) => { const { previous, next, hasPrevious, hasNext } = show(options); return [hasPrevious && previous, hasNext && next]; };
+    const edges = (options: Partial<CalendarViewOptions>) => { const view = show(options), step = (way: 'previous' | 'next') => getCalendarStep(view.months[0]!.first, way, { displayed: options.months, ...options }) ?? false; expect([view.hasPrevious, view.hasNext]).toEqual([step('previous') !== false, step('next') !== false]); return [step('previous'), step('next')]; };
     expect(edges({})).toEqual(['2026-09-01', '2026-11-01']); expect(edges({ min: '2026-10-01', max: '2026-10-31' })).toEqual([false, false]); expect(edges({ min: '2026-09-30', max: '2026-11-01' })).toEqual(['2026-09-01', '2026-11-01']);
     expect(edges({ months: 2, max: '2026-11-30' })).toEqual(['2026-09-01', false]); expect(edges({ months: 2, max: '2026-12-01' })).toEqual(['2026-09-01', '2026-11-01']);
     expect(edges({ months: 2, displayed: 1, max: '2026-11-30' })).toEqual(['2026-09-01', '2026-11-01']);

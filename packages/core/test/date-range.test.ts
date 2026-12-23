@@ -55,7 +55,7 @@ it('[RANGE-LIMITS-02] after the first day the choice stops at the limits and at 
   expect(view({ maxDays: 3 }, '2026-10-16').preview('2026-10-15')).toBe('middle'); expect(view({ maxDays: 3 }, '2026-10-17').preview('2026-10-15')).toBeUndefined();
 });
 
-it('[CALENDAR-15] lists, weekdays and the function refuse a date together, and an entry that is no date is reported once', () => {
+it('[CALENDAR-23] lists, weekdays and the function refuse a date together, and an entry that is no date is reported once', () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const check = (value: string) => getDateViolation(value, { calendar: 'gregory', disabledDates, disabledWeekdays: [5, 6], isDateDisabled: date => date === '2026-10-12' });
   const disabledDates = ['2026-10-14', '14/10/2026', '2026-02-30'];

@@ -74,7 +74,7 @@ export { confirmationIcons } from './confirmation-panel.js';
 export { getStepProgressState } from './step-progress.js';
 export type { StepProgressState } from './step-progress.js';
 export { closeFilterPanel, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from './filter-panel.js';
-export { getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarView, getSupportedRangeText, observeDisplayedMonths } from './calendar-view.js';
+export { getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getSupportedRangeText, observeDisplayedMonths } from './calendar-view.js';
 export type { CalendarCell, CalendarMonthChoices, CalendarView, CalendarViewMonth, CalendarViewOptions, CalendarWeekday } from './calendar-view.js';
 export { getDateRangeView, getRefusalRule, observeRangeChoice, selectRangeDate } from './date-range.js';
 export type { DateRangeChoice, DateRangeChoiceHandlers, DateRangeRules, DateRangeView } from './date-range.js';

@@ -67,10 +67,7 @@ export interface CalendarWeekday {
 export interface CalendarView {
   weekdays: CalendarWeekday[];
   months: CalendarViewMonth[];
-  /** The first day of the month that a month button shows first. */
-  previous: string;
-  next: string;
-  /** False when no day inside `min` and `max` lies there. */
+  /** Whether a day inside `min` and `max` lies before and after the displayed months. */
   hasPrevious: boolean;
   hasNext: boolean;
 }
@@ -83,6 +80,8 @@ const riyadhToday = () => today('Asia/Riyadh').toString();
 /** Months counted through the years of a calendar system, so that neighbours differ by one. */
 function monthOf(value: string, calendar: CalendarSystem): number { const { year, month } = getCalendarDateParts(value, calendar); return year * 12 + month - 1; }
 const firstDayOf = (month: number, calendar: CalendarSystem) => convertCalendarDate({ year: Math.floor(month / 12), month: month % 12 + 1, day: 1 }, calendar);
+/** The month that stands first when `day` is asked for: at the end of a calendar system the last month stands in the last displayed place. */
+const firstMonthOf = (day: string, calendar: CalendarSystem, displayed: number) => Math.min(monthOf(hold(day, ...supportedDates[calendar]), calendar), monthOf(supportedDates[calendar][1], calendar) - displayed + 1);
 
 /** The first and the last day between `min` and `max` that the calendar system has. */
 function boundsOf({ calendar = 'gregory', min, max }: CalendarBounds): [string, string] {
@@ -109,15 +108,14 @@ function drawMonth(month: number, now: string, { calendar = 'gregory', locale, w
  * first day of the month that can be chosen, or the first one that can have the focus. */
 export function getCalendarView(options: CalendarViewOptions): CalendarView {
   const { calendar = 'gregory', min, max, months: count = 1, displayed = count, range, focused, disabled = false, loading = false } = options;
-  const [low, high] = boundsOf(options), [firstDate, lastDate] = supportedDates[calendar], now = riyadhToday();
+  const [low, high] = boundsOf(options), now = riyadhToday();
   const value = dateOf(range ? range.value[0] || range.value[1] : options.value);
   const inBounds = (date: string) => date >= low && date <= high;
   const anchor = dateOf(options.month) ?? (value && isDateInRange(value, min, max) ? value : hold(now, low, high));
-  // At the end of a calendar system the last month stands in the last displayed place.
-  const end = monthOf(lastDate, calendar), shown = Math.min(monthOf(hold(anchor, firstDate, lastDate), calendar), end - displayed + 1);
+  const shown = firstMonthOf(anchor, calendar, displayed), first = firstDayOf(shown, calendar);
   // A limit that is no date leaves no day to choose, as in `isDateInRange`.
   const broken = Boolean(min && !dateOf(min)) || Boolean(max && !dateOf(max));
-  const drawn = Array.from({ length: Math.min(count, end - shown + 1) }, (_, index) => drawMonth(shown + index, now, options));
+  const drawn = Array.from({ length: Math.min(count, monthOf(supportedDates[calendar][1], calendar) - shown + 1) }, (_, index) => drawMonth(shown + index, now, options));
   const days = drawn.map(({ month }) => month.days), all = days.flat();
   const choice = range && getDateRangeView(range, options, hold(all[0]!.value, low, high), hold(all.at(-1)!.value, low, high), options.reached);
   const cells = days.map(list => list.map((day): CalendarCell => {
@@ -136,9 +134,16 @@ export function getCalendarView(options: CalendarViewOptions): CalendarView {
   return {
     weekdays: drawn[0]!.weekdays,
     months: drawn.map(({ month }, index) => ({ first: firstDayOf(shown + index, calendar), label: month.label, weeks: Array.from({ length: 6 }, (_, week) => cells[index]!.slice(week * 7, week * 7 + 7)) })),
-    previous: firstDayOf(Math.max(shown - 1, monthOf(firstDate, calendar)), calendar), next: firstDayOf(Math.min(shown + 1, end), calendar),
-    hasPrevious: shown > monthOf(low, calendar), hasNext: shown + displayed - 1 < monthOf(high, calendar),
+    hasPrevious: getCalendarStep(first, 'previous', { ...options, displayed }) !== undefined, hasNext: getCalendarStep(first, 'next', { ...options, displayed }) !== undefined,
   };
+}
+
+/** The first day of the month that stands first after a press on a month button, or nothing when no day inside `min` and
+ * `max` lies there. `shown` is a day of the month that stands first before it. */
+export function getCalendarStep(shown: string, way: 'previous' | 'next', { displayed = 1, ...bounds }: CalendarBounds & { displayed?: number }): string | undefined {
+  const { calendar = 'gregory' } = bounds, [low, high] = boundsOf(bounds), first = firstMonthOf(shown, calendar, displayed);
+  if (way === 'previous' ? first <= monthOf(low, calendar) : first + displayed - 1 >= monthOf(high, calendar)) return undefined;
+  return firstDayOf(first + (way === 'previous' ? -1 : 1), calendar);
 }
 
 /** The day that a key leads to from a day of the grid; nothing for a key that the grid does not use. A key that would leave
@@ -159,7 +164,7 @@ export function getCalendarKeyTarget(value: string, { key, shiftKey, altKey, ctr
 /** A day of the month that has to stand first so that `day` can be seen, or nothing while it is in a displayed month. Going
  * on, the month of the day stands last. `shown` is a day of the first shown month. */
 export function getCalendarPage(day: string, shown: string, { calendar = 'gregory', displayed = 1 }: { calendar?: CalendarSystem; displayed?: number }): string | undefined {
-  const date = hold(day, ...supportedDates[calendar]), target = monthOf(date, calendar), first = monthOf(shown, calendar);
+  const date = hold(day, ...supportedDates[calendar]), target = monthOf(date, calendar), first = firstMonthOf(shown, calendar, displayed);
   if (target >= first && target < first + displayed) return undefined;
   return target < first || displayed === 1 ? date : moveCalendarDate(date, 1 - displayed, 'month', calendar);
 }

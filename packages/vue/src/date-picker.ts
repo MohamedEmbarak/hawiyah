@@ -2,12 +2,13 @@ import { computed, defineComponent, h, mergeProps, nextTick, provide, ref, watch
 import type { PropType } from "vue";
 import { formatCalendarDate, getDateViolation, isCalendarDateSupported, isDateInRange, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from "@hawiyah/core";
 import type { CalendarSystem, HeadingLevel } from "@hawiyah/core";
-import { isDisabled, normalizeHeadingLevel, setOwnValidity } from "@hawiyah/core/internal";
+import { fillText, getRefusalRule, hasText, isDisabled, normalizeHeadingLevel, setOwnValidity } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { decorate } from "./field.js";
 import { Dialog } from "./dialog.js";
 import { appearanceProps, calendarOwner, decorationProps, dialogOwner, joinIds, needText, optionalText, sharedText, useField, useFormReset, useSettings, useValue, showHeldText, useFailedSubmission } from "./shared.js";
 import { calendarProps, Calendar, dateMessage } from "./calendar.js";
+import type { CalendarSlots } from "./calendar.js";
 
 export const DatePicker = defineComponent({
   name: "HwDatePicker",
@@ -28,7 +29,6 @@ export const DatePicker = defineComponent({
     openLabel: String,
     closeLabel: String,
     invalidMessage: { type: String, required: true },
-    unavailableMessage: String,
     placeholder: String,
     /** Level of the dialog title, 1 to 6; the month heading is one level below it. */
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
@@ -37,7 +37,8 @@ export const DatePicker = defineComponent({
     "update:modelValue": (_value: string) => true,
     "update:calendar": (_value: CalendarSystem) => true,
   },
-  setup(props, { attrs, emit, expose }) {
+  slots: Object as CalendarSlots,
+  setup(props, { attrs, slots, emit, expose }) {
     provide(dialogOwner, "DatePicker");
     provide(calendarOwner, "DatePicker");
     const settings = useSettings();
@@ -89,13 +90,19 @@ export const DatePicker = defineComponent({
         ? formatCalendarDate(value, { locale: locale.value, calendar: calendarSystem.value, dateStyle: "full" })
         : "";
     });
-    // One violation order in the four adapters (core getDateViolation).
+    const refusal = () => ({ isDateDisabled: props.isDateDisabled, disabledDates: props.disabledDates, disabledWeekdays: props.disabledWeekdays });
+    // One violation order in the four adapters (core getDateViolation). Whether a typed date is free is known when the application has looked it up.
     const validationProblem = computed((): "invalidMessage" | "unsupportedMessage" | "unavailableMessage" | "" => {
-      const violation = getDateViolation(draft.value, { min: props.min, max: props.max, calendar: calendarSystem.value, isDateDisabled: props.isDateDisabled });
+      const violation = getDateViolation(draft.value, { min: props.min, max: props.max, calendar: calendarSystem.value, ...(props.loading ? {} : refusal()) });
       return violation ? `${violation}Message` : "";
     });
     // The application supplies every message. A missing one still blocks submission (a single-space custom validity).
-    const validationText = computed(() => validationProblem.value ? needText("DatePicker", validationProblem.value, props[validationProblem.value], validationProblem.value === "unavailableMessage" ? "isDateDisabled is given" : undefined, settings) : undefined);
+    const validationText = computed(() => {
+      const problem = validationProblem.value, reason = problem === "unavailableMessage" ? props.getUnavailableMessage?.(draft.value) : undefined;
+      if (hasText(reason)) return reason;
+      const message = problem ? needText("DatePicker", problem, props[problem], problem === "unavailableMessage" ? getRefusalRule(refusal()) : undefined, settings) : undefined;
+      return message && problem === "unavailableMessage" && locale.value ? fillText("DatePicker", problem, message, { date: formatCalendarDate(draft.value, { locale: locale.value, calendar: calendarSystem.value, dateStyle: "full" }) }) : message;
+    });
     const validationMessage = computed(() => validationProblem.value ? validationText.value ?? " " : "");
     watchEffect(() => setOwnValidity(element.value, validationMessage.value));
     useFailedSubmission(element, field.failed);
@@ -109,11 +116,11 @@ export const DatePicker = defineComponent({
     }, () => { if (element.value) element.value.value = shown.value; });
     expose({ element, focus: () => element.value?.focus() });
     return () => (needText("DatePicker", "locale", props.locale),
-      props.isDateDisabled && needText("DatePicker", "unavailableMessage", props.unavailableMessage, "isDateDisabled is given"),
+      getRefusalRule(refusal()) && needText("DatePicker", "unavailableMessage", props.unavailableMessage, getRefusalRule(refusal())),
       decorate(
         {...props, label: optionalText(attrs['aria-label']) || optionalText(attrs['aria-labelledby']) || (!props.label && field.controlAttrs.value['aria-labelledby']) ? optionalText(props.label) : needText("DatePicker", "label", props.label)},
         field.id.value,
-        h("div", { class: "hw-date-picker" }, [
+        h("div", { class: "hw-date-picker", "data-months": props.visibleMonths === 2 ? 2 : undefined }, [
           h("div", { class: "hw-date-picker-control" }, [
             h(
               "input",
@@ -203,14 +210,12 @@ export const DatePicker = defineComponent({
                 headingLevel: normalizeHeadingLevel(props.headingLevel, 2, 1),
                 key: opening.value,
                 label: sharedText("DatePicker", "calendarLabel", props.calendarLabel),
-                // Not a control of the surrounding form: only the picker resets it.
-                form: "",
                 ref: calendar,
                 modelValue: model.value.value,
                 "onUpdate:modelValue": (value: string) => {
                   if (!blocked()) { commit(value); open.value = false; }
                 },
-              }),
+              }, slots),
             ],
           ),
         ]),

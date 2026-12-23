@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode, RefObject } from 'react';
 import { formatCalendarDate, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate } from '@hawiyah/core';
 import type { CalendarDayState, CalendarSystem, HeadingLevel, WeekdayFormat } from '@hawiyah/core';
-import { fillText, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, observeDisplayedMonths, requireText } from '@hawiyah/core/internal';
+import { fillText, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, observeDisplayedMonths, requireText } from '@hawiyah/core/internal';
 import type { CalendarCell, CalendarMonthChoices, DateRangeChoice, DateRangeRules } from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
@@ -101,14 +101,20 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
   if (names.year !== undefined && names.month === undefined) requireText(component, 'monthLabel', undefined, 'yearLabel is given');
   const generated = useId(), id = props.id ?? generated, monthId = `${id}-month`;
   const [root, assignRoot] = useControlRef<HTMLElement>(ref);
-  // Only another month is reported, and not one that follows a value.
-  const following = useRef(false);
+  const quiet = useRef(false);
   const firstMonth = (date: string) => defaultMonth ?? (isDateInRange(date, min, max) ? date : undefined);
-  const [visibleMonth, setMonth] = useControllable<string | undefined>(month, firstMonth(anchor), next => { if (next && view && !following.current && getCalendarPage(next, first, { calendar }) !== undefined) onMonthChange?.(next); });
+  const [visibleMonth, setMonth] = useControllable<string | undefined>(month, firstMonth(anchor), next => { if (next && !quiet.current) onMonthChange?.(next); });
   const [focused, setFocused] = useState<string | undefined>(isDateInRange(anchor) ? anchor : undefined);
   const [displayedMonths, setDisplayed] = useState<number | undefined>(undefined), displayed = visibleMonths === 2 ? displayedMonths ?? 2 : 1;
   const view = tag === undefined ? undefined : getCalendarView({ ...rules, locale: tag, month: visibleMonth, value: anchor, range, reached, weekStartsOn, weekdayFormat, months: visibleMonths, displayed, focused, disabled, loading });
   const first = view?.months[0]!.first ?? '';
+  /** Asks for another month, from the one asked for last: two presses in one task move two months. */
+  const show = (find: (shown: string) => string | undefined) => setMonth(held => {
+    const shown = held && isDateInRange(held) ? held : first, next = view && find(shown);
+    return next !== undefined && getCalendarPage(next, shown, { calendar }) !== undefined ? next : held;
+  });
+  /** Moves the months without a report: they follow a value, or remember the day that has the focus. */
+  const follow = (date: string | undefined) => { quiet.current = true; setMonth(date); quiet.current = false; };
   // What the status says about one press. It goes with another value, another month and the end of a choice of two days.
   const [message, setMessage] = useState<{ reason?: string; chosen?: string; month: string; start?: string } | undefined>(undefined);
   const said = view && message && message.start === range?.pending && (message.chosen ?? chosen) === chosen && getCalendarPage(message.month, first, { calendar }) === undefined ? message : undefined;
@@ -122,12 +128,14 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
     known.current = chosen;
     // A value of the application is the new tab stop, also under a controlled month; the months follow only a day inside min and max that they do not show.
     setFocused(isDateInRange(anchor) ? anchor : undefined);
-    if (month === undefined && isDateInRange(anchor, min, max) && (!view || displayed === 1 || getCalendarPage(anchor, first, { calendar, displayed }) !== undefined)) { following.current = true; setMonth(anchor); following.current = false; }
+    if (month === undefined && isDateInRange(anchor, min, max) && (!view || displayed === 1 || getCalendarPage(anchor, first, { calendar, displayed }) !== undefined)) follow(anchor);
   }, [chosen]);
   useFormReset({ get current() { return onReset ? field?.current ?? root.current : null; } }, () => {
     const back = onReset!(); known.current = back.chosen; setFocused(back.anchor || undefined); setMessage(undefined);
     // The first month again, without one the month of today; a bound value that takes the default back does not move it.
-    if (month === undefined) setMonth(firstMonth(back.anchor) ?? (tag === undefined ? undefined : getCalendarView({ min, max, locale: tag, calendar }).months[0]!.first));
+    if (month !== undefined) return;
+    const start = firstMonth(back.anchor) ?? (tag === undefined ? undefined : getCalendarView({ min, max, locale: tag, calendar }).months[0]!.first);
+    if (view && start) show(() => start); else follow(start);
   });
   useEffect(() => {
     if (!root.current) return;
@@ -137,7 +145,7 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
   function goTo(date: string) {
     const page = getCalendarPage(date, first, { calendar, displayed });
     if (page === undefined) { buttons.current.get(date)?.focus(); return; }
-    wanted.current = { date, asked: true }; setMessage(undefined); setMonth(page);
+    wanted.current = { date, asked: true }; setMessage(undefined); show(() => page);
   }
   // Another calendar system shows other days: the one that has the focus stays in view and keeps it.
   const system = useRef(calendar);
@@ -153,7 +161,7 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
   if (!view || tag === undefined) return <section {...props} ref={assignRoot} id={id} className={cx('hw-calendar', className)} aria-label={names.label} data-calendar={calendar}>{children}</section>;
   const fullDate = (date: string) => formatCalendarDate(date, { locale: tag, calendar, dateStyle: 'full' });
   const choices = names.month !== undefined && names.year !== undefined ? getCalendarMonthChoices({ month: first, locale: tag, calendar, min, max }) : undefined;
-  const turn = (date: string) => { setFocused(undefined); setMessage(undefined); setMonth(date); };
+  const turn = (find: (shown: string) => string | undefined) => { setFocused(undefined); setMessage(undefined); show(find); };
   function press({ day, refused }: CalendarCell, button: HTMLButtonElement) {
     // Safari gives a pressed button no focus.
     button.focus();
@@ -161,7 +169,7 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
     const next = refused ? false : onChoose(day.value), start = range?.pending;
     if (next === false) { setMessage({ reason: day.value, month: first, start }); return; }
     if (next !== undefined) { known.current = next; setMessage({ chosen: next, month: day.outside ? day.value : first }); }
-    if (day.outside) setMonth(day.value);
+    if (day.outside) show(() => day.value);
   }
   function reasonFor(date: string) {
     const own = getUnavailableMessage?.(date, range?.pending);
@@ -170,12 +178,12 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
   const unsupported = (range ? range.value : [anchor]).some(date => isDateInRange(date) && !isCalendarDateSupported(date, calendar));
   const news = loading ? names.loading : said?.reason !== undefined ? reasonFor(said.reason) : prompt ?? (said?.chosen !== undefined ? chosenMessage : undefined) ?? (unsupported ? names.unsupported : undefined);
   const chooser = (part: 'month' | 'year', name: string | undefined, options: (CalendarMonthChoices['years'][number] & { disabled?: boolean })[]) =>
-    <select className={`hw-select hw-calendar-${part}-select`} data-size="sm" aria-label={name} form="" value={first} disabled={disabled} onChange={event => turn(event.currentTarget.value)}>
+    <select className={`hw-select hw-calendar-${part}-select`} data-size="sm" aria-label={name} form="" value={first} disabled={disabled} onChange={event => { const target = event.currentTarget.value; turn(() => target); }}>
       {options.map(option => <option key={option.label} value={option.value} disabled={option.disabled}>{option.label}</option>)}
     </select>;
   // `disabled` would take the focus from the button that has just shown the last month.
-  const monthButton = (part: 'prev' | 'next', name: string | undefined, target: string, allowed: boolean) =>
-    <Button variant="ghost" className={`hw-calendar-${part}`} aria-label={name} disabled={disabled} aria-disabled={(!disabled && !allowed) || undefined} onClick={() => { if (allowed) turn(target); }}><Icon name={part === 'prev' ? 'arrow-left-01' : 'arrow-right-01'} size="md" /></Button>;
+  const monthButton = (way: 'previous' | 'next', allowed: boolean) =>
+    <Button variant="ghost" className={way === 'next' ? 'hw-calendar-next' : 'hw-calendar-prev'} aria-label={names[way]} disabled={disabled} aria-disabled={(!disabled && !allowed) || undefined} onClick={() => turn(shown => getCalendarStep(shown, way, { calendar, min, max, displayed }))}><Icon name={way === 'next' ? 'arrow-right-01' : 'arrow-left-01'} size="md" /></Button>;
   function dayButton(cell: CalendarCell, column: number) {
     const { day, refused, tabStop } = cell, content = renderDay?.(day);
     return <button type="button" className="hw-calendar-day" data-date={day.value} data-outside={day.outside || undefined} data-content={hasText(content) || undefined}
@@ -184,7 +192,7 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
       onFocus={() => {
         inGrid.current = true; wanted.current = undefined; setFocused(day.value); setMessage(held => held?.reason !== undefined && held.reason !== day.value ? undefined : held);
         // The month is remembered by the day, so that another calendar system shows the month of this day.
-        if (!day.outside) { const shown = column ? moveCalendarDate(day.value, -column, 'month', calendar) : day.value; setMonth(shown); onDayFocus?.(shown); }
+        if (!day.outside) { const shown = column ? moveCalendarDate(day.value, -column, 'month', calendar) : day.value; follow(shown); onDayFocus?.(shown); }
       }}
       onBlur={() => { inGrid.current = false; wanted.current = undefined; }}
       onClick={event => press(cell, event.currentTarget)}
@@ -201,13 +209,13 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
     <div className="hw-calendar-months" role="application" aria-labelledby={descriptionIds(name, monthId)}>
       {view.months.map((shown, index) => { const headingId = index ? `${monthId}-${index + 1}` : monthId; return <div key={index} className="hw-calendar-month">
         <header className="hw-calendar-header">
-          {index === 0 && monthButton('prev', names.previous, view.previous, view.hasPrevious)}
+          {index === 0 && monthButton('previous', view.hasPrevious)}
           <div className="hw-calendar-heading">
             <Heading id={headingId} className={choices && index === 0 ? 'hw-sr-only' : undefined} aria-live="polite" aria-atomic="true">{shown.label}</Heading>
             {choices && index === 0 && <>{chooser('month', names.month, choices.months)}{chooser('year', names.year, choices.years)}</>}
             {hijri && index === 0 && <Tooltip className="hw-calendar-info" content={getSupportedRangeText(names.range)}><span tabIndex={0} role="img" className="hw-calendar-info-icon hw-tooltip-trigger" aria-label={names.range}><Icon name="information-circle" /></span></Tooltip>}
           </div>
-          {index === 0 && monthButton('next', names.next, view.next, view.hasNext)}
+          {index === 0 && monthButton('next', view.hasNext)}
         </header>
         <table className="hw-calendar-grid" role="grid" aria-multiselectable={range ? true : undefined} aria-readonly={readOnly || undefined} aria-busy={loading || undefined} aria-labelledby={headingId}>
           <thead><tr>{view.weekdays.map(({ text: visible, compact, name: full }) => <th key={full} scope="col">{visible === full && !compact ? visible : <><span className="hw-calendar-weekday" aria-hidden="true">{visible}</span>{compact && <span className="hw-calendar-weekday-compact" aria-hidden="true">{compact}</span>}<span className="hw-sr-only">{full}</span></>}</th>)}</tr></thead>
