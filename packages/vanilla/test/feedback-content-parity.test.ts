@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCookieConsent, createFeedback, createToastRegion, enhance } from '../src/index.js';
+import { columnsHtml } from '../../core/test/fixtures/service-details.js';
 
 // Vanilla fixtures of the cross-adapter feedback, content and service-pattern cases: the documented authored markup and its controllers.
 let warn: ReturnType<typeof vi.spyOn>;
@@ -15,10 +16,10 @@ const shape = (root: Element) => [...root.children].map(node => node.localName +
 // the README example of the component, and every hw- class in it must be a class the package stylesheet styles.
 const readme = readFileSync(join(process.cwd(), 'packages/vanilla/README.md'), 'utf8');
 const stylesheet = readdirSync(join(process.cwd(), 'packages/styles/src'), { encoding: 'utf8', recursive: true }).filter(name => name.endsWith('.css')).map(name => readFileSync(join(process.cwd(), 'packages/styles/src', name), 'utf8')).join('\n');
-function documented(heading: string): HTMLElement {
+function documented(heading: string, example = 0): HTMLElement {
   const at = new RegExp(`^#{3,4} ${heading}$`, 'mu').exec(readme); if (!at) throw new Error(`packages/vanilla/README.md has no "${heading}" example`);
   const rest = readme.slice(at.index + at[0].length); const next = /^#{2,4} /mu.exec(rest);
-  const block = /```html\n([\s\S]*?)\n```/u.exec(next ? rest.slice(0, next.index) : rest);
+  const block = [...(next ? rest.slice(0, next.index) : rest).matchAll(/```html\n([\s\S]*?)\n```/gu)][example];
   if (!block) throw new Error(`"${heading}" has no html example`);
   const root = mount(`<div>${block[1]!.replace(/>\s+</gu, '><')}</div>`);
   const unstyled = [...new Set([root, ...root.querySelectorAll('*')].flatMap(node => [...node.classList]))].filter(name => name.startsWith('hw-') && !new RegExp(`\\.${name}(?![\\w-])`, 'u').test(stylesheet));
@@ -197,5 +198,9 @@ describe('service patterns (authored markup)', () => {
     const root = documented('ServiceDetails').firstElementChild!;
     expect([root.localName, root.className]).toEqual(['article', 'hw-service-details']);
     expect(shape(root)).toEqual(['header', 'dl.hw-description-list', 'section', 'footer']); expect(shape(root.querySelector('section')!)).toEqual(['h3', 'ul']); expect(root.lastElementChild!.querySelector('button')).not.toBeNull();
+  });
+  it('[service-details-markup] the documented ServiceDetails with the card of its facts has the elements of the packaged one', () => {
+    const elements = (html: string) => { document.body.innerHTML = html; return [...new Set([...document.querySelectorAll("article [class*='hw-service'], article [role], article .hw-icon, article .hw-description-list")].map(node => `${node.parentElement!.localName} > ${node.localName}.${node.className} ${node.getAttribute('role') ?? ''}${node.getAttribute('data-icon') ?? ''}`))].sort(); };
+    const own = elements(documented('ServiceDetails', 1).innerHTML); expect(own).toEqual(elements(columnsHtml));
   });
 });

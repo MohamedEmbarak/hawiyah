@@ -58,13 +58,14 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
     api: [
       { name: 'title / description', type: 'content', description: 'Service heading and a concise introduction, supplied by the application like every other text.' },
       { name: 'metadata / requirements', type: '{ term, description }[] / content[]', description: 'Paired service facts and an optional requirements list in every adapter; requirementsLabel is required when requirements are given.' },
+      { name: 'steps / documents / metadataLabel', type: '(string | { title, content })[] / { label, href, description, meta }[] / string', description: 'With one of them the facts stand in a card with the heading metadataLabel beside the rest. stepsLabel and documentsLabel are required with their lists.' },
       { name: 'description-list layout', type: 'composition', description: 'Facts render as a stacked dl.hw-description-list; compose DescriptionList with variant="horizontal" in the content for terms beside values.' },
       { name: 'action', type: 'React node / Vue slot / Angular projected content', description: 'Place the journey entry action after the information users need to decide.' },
     ],
     lifecycle: ['Render the current service record and its requirements before collecting application data.', 'Replace content when a route or service changes; maintain a coherent heading structure and focus the new page heading through the router.', 'This content composition registers no observers or DOM controllers.'],
     accessibility: ['Use real lists for requirements and description lists for labeled facts.', 'Keep help links descriptive and identify required documents in text, not only icons or color.'],
-    variants: ['Description-list facts', 'Requirements with action', 'Application-owned additional sections'], related: ['service-card', 'description-list', 'page-header'],
-    frameworkNotes: 'Every adapter renders article.hw-service-details with metadata, an optional requirements section and the action in its footer. React passes action, Vue uses the action slot and Angular projects an element marked hwServiceAction.',
+    variants: ['Description-list facts', 'Requirements with action', 'Steps and documents beside a card of facts', 'Application-owned additional sections'], related: ['service-card', 'description-list', 'page-header'],
+    frameworkNotes: 'Every adapter renders article.hw-service-details with metadata, optional sections for steps, requirements and documents, and the action in its footer or in the card of the facts. React passes action, contact and faq, Vue uses the slots of these names and Angular projects elements marked hwServiceAction, hwServiceContact and hwServiceFaq.',
     limitations: ['Eligibility checks, current policy and authoritative service data must come from the service owner.'], source: 'packages/react/src/service-details.tsx',
   },
   'portal-header': {

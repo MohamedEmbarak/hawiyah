@@ -23,9 +23,9 @@ export function specificity(selector: string): number {
   return inner + 100 * (outer.match(/[.[]|(?<!:):(?!:)/g) ?? []).length + (outer.match(/(?<![\w.:[=-])[a-z][\w-]*|::[\w-]+/g) ?? []).length;
 }
 /** The value that `css` gives to `property` of `element`. jsdom applies rules in source order: it compares no specificity
- * and evaluates no media query. `media` names the queries that match; the others are left out. */
+ * and evaluates no media or container query. `media` names the queries that match; the others are left out. */
 export function cascade(css: string, element: Element, property: string, media: readonly string[] = []): string | undefined {
-  const flat = css.replace(/@media ([^{]+)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g, (_, query: string, body: string) => media.includes(query.trim()) ? body : '');
+  const flat = css.replace(/@(?:media|container) ([^{]+)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g, (_, query: string, body: string) => media.includes(query.trim()) ? body : '');
   let value: string | undefined, weight = -1;
   for (const [, selectors, body] of flat.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
     const declared = new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*([^;]+)`).exec(body!)?.[1]!.trim();

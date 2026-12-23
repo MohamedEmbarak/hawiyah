@@ -917,6 +917,42 @@ link, which is read with the title.
 </article>
 ```
 
+With steps, required documents or a heading for the facts, the facts stand in a card beside
+the rest. Two columns start where the article is 60rem wide; below, the card follows the
+other parts. The numbers of the steps are drawn, and `role="list"` keeps both lists a list
+in Safari. The icon of a document stands in the place of the marker: `download-01` in the
+link to a file, `file-01` before a name without one.
+
+```html
+<article class="hw-service-details" data-layout="columns">
+  <header><h2>Building permit</h2><p>Ask for a permit and follow it.</p></header>
+  <div class="hw-service-layout">
+    <div class="hw-service-main">
+      <section><h3>Steps</h3>
+        <ol class="hw-service-steps" role="list">
+          <li>Fill in the form</li>
+          <li><div class="hw-service-step-title">Pay the fee</div><div>Within three days.</div></li>
+        </ol>
+      </section>
+      <section><h3>Requirements</h3><ul><li>A deed</li></ul></section>
+      <section><h3>Required documents</h3>
+        <ul class="hw-service-documents" role="list">
+          <li><a class="hw-link" href="/form.pdf" aria-describedby="form-file"><span class="hw-icon" data-icon="download-01" aria-hidden="true"></span>Application form</a> <bdi class="hw-service-document-meta" id="form-file">PDF, 240 KB</bdi><div class="hw-service-document-description">Signed by the owner.</div></li>
+          <li><span class="hw-icon" data-icon="file-01" aria-hidden="true"></span>Copy of the deed</li>
+        </ul>
+      </section>
+    </div>
+    <aside class="hw-service-aside" aria-labelledby="permit-facts">
+      <h3 id="permit-facts">Service details</h3>
+      <dl class="hw-description-list"><div><dt>Duration</dt><dd>5 working days</dd></div><div><dt>Fee</dt><dd>300 riyals</dd></div></dl>
+      <p>Call 19900</p>
+      <a class="hw-link" href="/faq">Frequently asked questions</a>
+      <button type="button" class="hw-button">Start</button>
+    </aside>
+  </div>
+</article>
+```
+
 ## Native input types
 
 Use native inputs inside a labelled `.hw-field`; names, autocomplete, required,

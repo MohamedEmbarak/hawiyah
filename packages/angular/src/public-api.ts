@@ -80,6 +80,7 @@ export { HwPortalFooterComponent } from './portal-footer';
 export { HwPortalHeaderComponent } from './portal-header';
 export { HwServiceCardComponent } from './service-card';
 export { HwServiceDetailsComponent } from './service-details';
+export type { HwServiceDocument, HwServiceStep } from './service-details';
 export { HwStatComponent } from './stat';
 export { HwTimelineComponent } from './timeline';
 export type { HwAvatarItem } from './avatar-group';

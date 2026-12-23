@@ -145,6 +145,7 @@ export type { AvatarGroupProps } from './avatar-group.js';
 export type { DataTableColumn, DataTableProps } from './data-table.js';
 export type { ServiceCardProps } from './service-card.js';
 export type { ServiceDetailsProps } from './service-details.js';
+export type { ServiceDocument, ServiceStep } from './service-details.js';
 export type { PortalNavLink, PortalNavItem, PortalHeaderProps } from './portal-header.js';
 export type { PortalFooterLink, PortalFooterGroup, PortalFooterProps } from './portal-footer.js';
 export type { FeedbackValue, FeedbackProps } from './feedback.js';

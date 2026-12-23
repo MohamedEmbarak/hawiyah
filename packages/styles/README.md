@@ -363,6 +363,8 @@ import searchIcon from '@hawiyah/styles/assets/icons/search-01.svg';
 The stylesheet includes the mapped DGA profile, input state transitions and portal
 compositions. `hw-service-container` provides the 1280px content region;
 `hw-service-layout` composes `hw-service-main` and `hw-service-aside` with a 32px gap.
+Inside `hw-service-details` the width of the article decides about the two columns and not
+that of the page.
 `hw-form-layout` supports a desktop progress column and a single-column mobile
 flow. `hw-stepper-responsive` groups the desktop list with a mobile summary;
 `hw-stepper-ring` uses `--hw-step-progress` for its decorative progress ring.

@@ -9,6 +9,7 @@
 .hw-template-heading { padding-block: var(--hw-space-8); }
 .hw-template-heading h1 { margin: 0 0 var(--hw-space-4); font-size: clamp(2rem,4vw,3rem); line-height: 1.25; font-weight: 600; }
 .hw-template-heading p { max-inline-size: 70ch; color: var(--hw-color-text-muted); font-size: var(--hw-text-lg); line-height: 1.75; }
+.hw-template-content > .hw-service-details { padding-block-start: var(--hw-space-8); }
 .hw-template-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--hw-space-6); }
 /* e-Participation local frames 1:19173/1:19174 use four columns and a 24px gap. */
 .hw-template-grid[data-participation-topics] { grid-template-columns: repeat(4,minmax(0,1fr)); padding-block: var(--hw-space-2); }
@@ -22,8 +23,8 @@
 .hw-template .hw-service-main .hw-template-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .hw-template-prose { line-height: 1.85; }
 .hw-template-prose h2 { font-size: var(--hw-text-xl); margin-block: 0 var(--hw-space-4); }
-.hw-template-prose :is(ul,ol) { padding-inline-start: var(--hw-space-6); }
-.hw-template-prose li + li { margin-block-start: var(--hw-space-3); }
+.hw-template-prose :is(ul,ol):not([class]) { padding-inline-start: var(--hw-space-6); }
+.hw-template-prose :is(ul,ol):not([class]) > li + li { margin-block-start: var(--hw-space-3); }
 .hw-template-prose section + section { margin-block-start: var(--hw-space-8); }
 .hw-template-prose section { scroll-margin-block-start: 2rem; }
 .hw-template-fieldset { min-inline-size: 0; border: 0; padding: 0; margin: 0; }
