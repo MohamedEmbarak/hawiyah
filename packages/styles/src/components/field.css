@@ -30,5 +30,6 @@
    of the window, or to the sticky header that gives its height as --hw-sticky-offset (foundations.css). */
 :where(.hw-field, .hw-toggle-group, .hw-rating) { scroll-margin-block-start: var(--hw-space-2); }
 /* Tab, and a browser that reports an invalid control, lead to the control itself and scroll no further than they must.
-   With the height of a label above it, the label comes into view too. */
+   With the height of a label above it, the label comes into view too. Safari alone goes to the caret of a text field and
+   reads no margin there: the line of the caret stands below the header, and the label can stay above it. */
 :where(.hw-field) :where(.hw-input, .hw-textarea, .hw-select, .hw-slider) { scroll-margin-block-start: calc(var(--hw-text-sm) * var(--hw-leading-normal) + var(--hw-space-2)); }
