@@ -2,8 +2,9 @@ import { formatCalendarDate, getCalendarMonth, getDirection, isCalendarDateSuppo
 import type { CalendarMonth, CalendarSystem, HeadingLevel } from '@hawiyah/core';
 import { createCleanup, hasText, isDisabled, normalizeHeadingLevel, undoOnError } from '@hawiyah/core/internal';
 import { createTooltip } from './tooltip.js';
-import { calendarSystem, emit, ensureId, eventElement, named, nameRoot, nativeChange, readOnly, remember, requireText, templated, text, writeContent, writeOptional, writeText } from './dom.js';
+import { calendarSystem, emit, ensureId, eventElement, focusOn, named, nameRoot, nativeChange, readOnly, remember, requireText, templated, text, writeContent, writeOptional, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
+import type { FocusableController } from './value-controller.js';
 
 // Isolate displayed ISO dates from surrounding RTL prose without changing values.
 export function appendDateMessage(node: HTMLElement, message: string) {
@@ -44,7 +45,7 @@ export interface CalendarOptions extends CalendarTexts {
   onSelect?: (value: string) => void;
   onCalendarChange?: (calendar: CalendarSystem) => void;
 }
-export interface CalendarController {
+export interface CalendarController extends FocusableController {
   readonly value: string; readonly calendar: CalendarSystem;
   select(value: string): void; setValue(value: string): void; setMonth(value: string): void; setCalendar(calendar: CalendarSystem): void; destroy(): void;
 }
@@ -84,6 +85,7 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
     return {
       get value() { return drawn ? drawn.value : value; }, get calendar() { return drawn ? drawn.calendar : calendar; },
       select: date => (drawn?.select ?? select)(date), setValue: date => (drawn?.setValue ?? setValue)(date), setMonth: date => drawn?.setMonth(date), setCalendar: system => (drawn?.setCalendar ?? setCalendar)(system),
+      focus: options => drawn?.focus(options),
       destroy() { scope.destroy(); drawn?.destroy(); },
     };
   }
@@ -240,5 +242,5 @@ export function createCalendar(root: HTMLElement, options: CalendarOptions = {})
     scope.add(() => resets.destroy());
   }
   const Observer = document.defaultView?.MutationObserver; if (Observer) { const observer = new Observer(() => { if (!scope.destroyed) render(); }); observer.observe(root, { attributes: true, attributeFilter: ['data-hw-disabled', 'aria-disabled', 'data-hw-readonly', 'aria-readonly'] }); scope.add(() => observer.disconnect()); }
-  render(); return { get value() { return value; }, get calendar() { return calendar; }, select, setValue, setMonth, setCalendar, destroy: () => scope.destroy() };
+  render(); return { get value() { return value; }, get calendar() { return calendar; }, select, setValue, setMonth, setCalendar, focus: focusOn(scope, () => host.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')), destroy: () => scope.destroy() };
 }

@@ -4,7 +4,7 @@ import { formatCalendarDate, getCalendarMonth, getDirection, isCalendarDateSuppo
 import type { CalendarDay, CalendarSystem, HeadingLevel } from "@hawiyah/core";
 import { Button } from "./button.js";
 import { Tooltip } from "./tooltip.js";
-import { calendarOwner, headingTag, needText, optionalText, ownText, rootLabel, sharedText, useFormReset, useSettings, useTextOwner, useValue } from "./shared.js";
+import { calendarOwner, controlHandle, headingTag, needText, optionalText, ownText, rootLabel, sharedText, useFormReset, useSettings, useTextOwner, useValue } from "./shared.js";
 
 export function dateMessage(message: string) {
   return message.split(/([0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2})/u).map(part =>
@@ -134,11 +134,8 @@ export const Calendar = defineComponent({
       if (props.month === undefined) { if (moved) month.set(first); else month.sync(first); }
       focused.value = undefined;
     });
-    expose({
-      focus: () => {
-        if (locale.value && focusValue.value) buttons.get(focusValue.value)?.focus();
-      },
-    });
+    const root = ref<HTMLElement>();
+    expose(controlHandle(root, () => locale.value && !props.disabled && focusValue.value ? buttons.get(focusValue.value) : undefined));
     function move(
       value: string,
       amount: number,
@@ -213,14 +210,14 @@ export const Calendar = defineComponent({
     return () => {
       const { name, form, ...root } = attrs;
       // No built-in locale: without the application's locale nothing that Intl would produce is rendered (no toolbar, weekdays or grid).
-      if (!needText(owner, "locale", props.locale)) return h("div", mergeProps(root, { class: "hw-calendar" }), [h("input", { ref: hidden, type: "hidden", name, form, value: submitted(), disabled: props.disabled })]);
+      if (!needText(owner, "locale", props.locale)) return h("div", mergeProps(root, { ref: root, class: "hw-calendar" }), [h("input", { ref: hidden, type: "hidden", name, form, value: submitted(), disabled: props.disabled })]);
       const hijri = system.value === "islamic-umalqura";
       const unsupportedText = hijri ? needText(owner, "unsupportedMessage", props.unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined;
       const rangeText = hijri ? needText(owner, "rangeLabel", props.rangeLabel, "calendar is 'islamic-umalqura'") : undefined;
       const previousText = needText(owner, "previousLabel", props.previousLabel), nextText = needText(owner, "nextLabel", props.nextLabel);
       const previousAllowed = page.value.hasPrevious;
       const nextAllowed = page.value.hasNext;
-      return h("div", mergeProps(root, { class: "hw-calendar" }), [
+      return h("div", mergeProps(root, { ref: root, class: "hw-calendar" }), [
         h("input", {
           ref: hidden,
           type: "hidden",

@@ -3,7 +3,7 @@ import type {PropType} from 'vue';
 import {getSearchSuggestions, isDisabled, requestSearchDialogClose} from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import { decorate } from './field.js';
-import {appearanceProps, decorationProps, needText, optionalText, showHeldText, textOf, useFailedSubmission, useField, useFormReset, useValue} from './shared.js';
+import {appearanceProps, controlHandle, decorationProps, needText, optionalText, showHeldText, textOf, useFailedSubmission, useField, useFormReset, useScriptFocus, useValue} from './shared.js';
 
 export const SearchField = defineComponent({
   name: 'HwSearchField', inheritAttrs: false,
@@ -29,7 +29,7 @@ export const SearchField = defineComponent({
     const choose=(index:number)=>{if(!editable() || composing.value)return;const match=matches.value[index];if(!match)return;write(match.value);element.value?.focus();close();};
     useFormReset(element,()=>{close();composing.value=false;model.set(props.defaultValue);},()=>{if(element.value)element.value.value=model.value.value;});
     const heldText=showHeldText(element,()=>model.value.value);
-    expose({element,focus:()=>{if(element.value && !isDisabled(element.value))element.value.focus();}});
+    expose(controlHandle(element));const scripted=useScriptFocus(element);
     watch(model.value,()=>{active.value=-1;});
     watch(()=>props.modelValue,value=>{if(value!==expectedValue)close();expectedValue=undefined;});
     watch(()=>[JSON.stringify(props.suggestions),props.maxSuggestions,props.disabled,props.readonly],close);
@@ -59,7 +59,7 @@ export const SearchField = defineComponent({
             autocomplete:attrs.autocomplete??(props.suggestions!==undefined?'off':undefined),role:props.suggestions!==undefined?'combobox':attrs.role,
             'aria-autocomplete':props.suggestions!==undefined?'list':attrs['aria-autocomplete'],'aria-expanded':props.suggestions!==undefined?expanded.value:attrs['aria-expanded'],'aria-controls':props.suggestions!==undefined?listId.value:attrs['aria-controls'],'aria-activedescendant':expanded.value && active.value>=0 && active.value<matches.value.length?`${listId.value}-${active.value}`:undefined,
             onInput:(event:Event)=>{if(event.defaultPrevented || !editable())return;write((event.target as HTMLInputElement).value);active.value=-1;opened.value=!composing.value;},
-            onFocus:(event:FocusEvent)=>{if(!event.defaultPrevented && editable() && !composing.value)opened.value=true;},onBlur:close,
+            onFocus:(event:FocusEvent)=>{if(!event.defaultPrevented && editable() && !composing.value && !scripted())opened.value=true;},onBlur:close,
             onCompositionstart:()=>{composing.value=true;close();},onCompositionend:(event:CompositionEvent)=>{composing.value=false;if(!event.defaultPrevented && editable())opened.value=true;},
             onKeydown:(event:KeyboardEvent)=>{
               if(event.defaultPrevented || composing.value || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || !element.value || isDisabled(element.value))return;

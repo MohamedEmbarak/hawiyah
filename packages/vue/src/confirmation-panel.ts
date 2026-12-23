@@ -3,7 +3,7 @@ import type { PropType } from 'vue';
 import { confirmationIcons, hasText } from '@hawiyah/core/internal';
 import type { ConfirmationTone } from '@hawiyah/core';
 import { CopyButton } from './copy-button.js';
-import { Icon } from './icon.js';
+import { controlHandle, Icon } from './icon.js';
 import { needText, optionalText } from './shared.js';
 import { headingTag } from './shared.js';
 
@@ -26,8 +26,8 @@ export const ConfirmationPanel = defineComponent({
   },
   setup(props, { attrs, slots, expose }) {
     const generated = `hw-${useId()}`;
-    const headingNode = ref<HTMLElement>();
-    expose({ focus: () => headingNode.value?.focus() });
+    const root = ref<HTMLElement>(), headingNode = ref<HTMLElement>();
+    expose(controlHandle(root, () => headingNode.value));
     return () => {
       const titleId = `${attrs.id ?? generated}-title`;
       const heading = needText('ConfirmationPanel', 'title', props.title);
@@ -38,7 +38,7 @@ export const ConfirmationPanel = defineComponent({
       const copyLabel = value && optionalText(props.copyLabel);
       const copiedMessage = copyLabel && needText('ConfirmationPanel', 'copiedMessage', props.copiedMessage, 'copyLabel is given');
       const failedMessage = copyLabel && needText('ConfirmationPanel', 'failedMessage', props.failedMessage, 'copyLabel is given');
-      return h('section', mergeProps(attrs, { class: 'hw-confirmation', 'data-tone': props.tone, 'aria-labelledby': heading && !named ? titleId : attrs['aria-labelledby'] }), [
+      return h('section', mergeProps(attrs, { ref: root, class: 'hw-confirmation', 'data-tone': props.tone, 'aria-labelledby': heading && !named ? titleId : attrs['aria-labelledby'] }), [
         h('span', { class: 'hw-confirmation-icon' }, h(Icon, { name: confirmationIcons[props.tone] })),
         heading && h(headingTag(props.headingLevel, 1), { ref: headingNode, class: 'hw-confirmation-title', id: titleId, tabindex: -1 }, heading),
         hasText(props.description) && h('p', { class: 'hw-confirmation-description' }, props.description),
