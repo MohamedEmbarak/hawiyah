@@ -54,6 +54,14 @@ before the version numbers were raised, GitHub CI run 229 passed:
 Open: the manual review with a screen reader, in Arabic and English, and the review
 on real phones. Neither has been done for this release.
 
+On 2026-12-23 the publish workflow passed the whole CI on the tag `v0.4.0` (commit
+`8cdcc4c`, run 51270865696) and published the seven packages with the `latest`
+dist-tag and npm provenance. The checksum of the downloaded `@hawiyah/core` file is
+the one that the registry names. In a build of `site/` with the packages of this version, all
+2,856 runs of the live examples (every example of the 97 components and 4 page
+templates, in four frameworks and two languages) ended without an error in
+Chromium.
+
 ## 2026-11-18 npm release 0.3.0 (dist-tag next)
 
 All seven packages moved to 0.3.0 together. At commit `aa4768e`, with Node.js

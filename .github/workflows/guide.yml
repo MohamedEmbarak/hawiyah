@@ -22,7 +22,7 @@ name: Guide
 on:
   push:
     # The branches of single areas of 1.0 are checked here once they are joined: one run takes most of the machines.
-    branches-ignore: ['feature/v1-rich-*', 'feature/v1-next']
+    branches-ignore: ['feature/v1-rich-*']
     paths:
       - 'guide/**'
       - 'docs/**'
