@@ -153,6 +153,13 @@ describe('the frame around the rows', () => {
     expect(places(folded, ' data-collapsible="true" data-open="false"')).toEqual(['flex', 'none', 'none']); expect(places(folded, ' data-collapsible="true" data-open="true"')).toEqual(['flex', 'block', 'block']);
     expect(places(folded, '')).toEqual(['none', 'block', 'block']);
   });
+  it('[nr-regions] a navigation that stays in view has a list that scrolls, and in a low window it scrolls as a whole', () => {
+    const low = palette('dga', 'light', ['(min-width: 64rem)']), roomy = palette('dga', 'light', ['(min-width: 64rem)', '(min-width: 64rem) and (min-height: 30rem)']);
+    const boxes = (look: typeof wide, attributes: string) => ['nav', '.hw-side-navigation-header', '.hw-side-navigation-body'].map(part => { const element = show(side(attributes), part); return [look.style(element, 'position'), look.style(element, 'display'), look.style(element, 'flex'), look.style(element, 'overflow-y')]; });
+    expect(boxes(roomy, ' data-sticky="true"')).toEqual([['sticky', 'flex', '', 'auto'], ['', '', 'none', ''], ['', '', '0 1 auto', 'auto']]);
+    expect(boxes(low, ' data-sticky="true"')).toEqual([['sticky', 'block', '', 'auto'], ['', '', '', ''], ['', '', '', '']]);
+    for (const [look, attributes] of [[roomy, ''], [wide, ' data-sticky="true"']] as const) expect(boxes(look, attributes)).toEqual([['', 'block', '', ''], ['', '', '', ''], ['', '', '', '']]);
+  });
   const row = (attributes = '') => `<nav class="hw-secondary-nav"${attributes}><ul><li><a href="/">Requests</a></li></ul></nav>`;
   it('[nr-overflow] a section has one row on a phone and more where there is room, unless it says which', () => {
     const wraps = (look: typeof wide, attributes?: string) => look.style(show(row(attributes), 'ul'), 'flex-wrap');

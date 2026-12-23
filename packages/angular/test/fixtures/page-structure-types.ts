@@ -54,7 +54,7 @@ export class Accepted {
 <hw-stepper label="Progress" completeLabel="Complete" upcomingLabel="Upcoming" [items]="[{value: 'a', label: 'A', status: 'active'}]" />
 <a hwLink href="/a" variant="subtle">A</a>
 <hw-side-navigation label="Site" [items]="[]" [expanded]="'services'" />
-<hw-secondary-nav label="Section" [items]="[]" placement="top" />
+<hw-secondary-nav label="Section" [items]="[]" placement="fixed" />
 <hw-calendar label="Date" ${month} [direction]="'rtl'" />
 <hw-date-picker label="Date" ${picker} [direction]="'rtl'" />
 <hw-tabs label="Details" overflowLabel="More" [direction]="'rtl'" />
