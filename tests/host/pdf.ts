@@ -1,9 +1,11 @@
 import { inflateSync } from 'node:zlib';
 
+const arabic = /\p{Script=Arabic}/u;
+
 /**
  * The pages of a PDF from Chromium: what draws each page, with its colours, and its text without white space, because a PDF
- * holds runs of glyphs and no words. A run from right to left is stored from left to right and marked as reversed; it comes
- * back in the order in which it is read.
+ * holds runs of glyphs and no words. A run from right to left is stored from left to right and marked as reversed, and so
+ * are the words of a line whose spaces come from another font; both come back in the order in which they are read.
  */
 export function pdfPages(file: Buffer): { text: string; drawing: string }[] {
   const source = file.toString('latin1');
@@ -37,21 +39,29 @@ export function pdfPages(file: Buffer): { text: string; drawing: string }[] {
   };
   const read = (id: string, resources: string): { text: string; drawing: string } => {
     const names = named(resources, 'Font'), drawings = named(resources, 'XObject');
-    let drawing = object(id).content(), text = '', run: string[] = [], reversed = false, replaced = false, decode: (codes: string) => string[] = () => [];
-    for (const [token, name, actual, codes, form] of drawing.matchAll(/\/(\w+) [\d.]+ Tf|\/ActualText <FEFF(\w*)>|<(\w+)>(?=[^<>]*T[jJ])|\/(\w+) Do|\/ReversedChars|\bEMC\b|\bET\b/gu)) {
+    let drawing = object(id).content(), run: string[] = [], reversed = false, replaced = false, placed = false, x = 0, y = 0, decode: (codes: string) => string[] = () => [];
+    const runs: { text: string; x: number; y: number }[] = [];
+    for (const [token, name, actual, codes, form, left, line, place] of drawing.matchAll(/\/(\w+) [\d.]+ Tf|\/ActualText <FEFF(\w*)>|<(\w+)>(?=[^<>]*T[jJ])|\/(\w+) Do|([-\d.]+) ([-\d.]+) T([md])\b|\/ReversedChars|\bEMC\b|\bET\b/gu)) {
       if (name) {
         const key = names.get(name)!;
         if (!fonts.has(key)) fonts.set(key, font(key));
         decode = fonts.get(key)!;
       } else if (actual !== undefined) { run.push(characters(actual)); replaced = true; }
-      else if (codes) { if (!replaced) run.push(...decode(codes)); }
+      else if (codes) { placed = true; if (!replaced) run.push(...decode(codes)); }
       else if (form) {
         const key = drawings.get(form)!;
-        if (object(key).dictionary.includes('/Form')) { const inner = read(key, object(key).dictionary); text += inner.text; drawing += inner.drawing; }
+        if (object(key).dictionary.includes('/Form')) { const inner = read(key, object(key).dictionary); runs.push({ text: inner.text, x: 0, y: NaN }); drawing += inner.drawing; }
       }
+      // A run begins where its first glyph stands: at a point of the page (Tm) and as far from it as the first step (Td) says.
+      else if (place === 'm') { x = Number(left); y = Number(line); } else if (place) { if (!placed) x += Number(left); }
       else if (token === '/ReversedChars') reversed = true;
       else if (token === 'EMC') replaced = false;
-      else { text += (reversed ? run.reverse() : run).join(''); run = []; reversed = false; }
+      else { runs.push({ text: (reversed ? run.reverse() : run).join(''), x, y }); run = []; reversed = false; placed = false; }
+    }
+    let text = '', words: typeof runs = [];
+    for (const item of [...runs.filter((part) => part.text.trim()), { text: '', x: 0, y: NaN }]) {
+      if (item.y !== words[0]?.y || !arabic.test(item.text)) { text += words.sort((a, b) => b.x - a.x).map((word) => word.text).join(''); words = []; }
+      if (arabic.test(item.text)) words.push(item); else text += item.text;
     }
     return { text: text.normalize('NFKC').replaceAll(/\s/gu, ''), drawing };
   };

@@ -56,9 +56,10 @@ for (const paper of papers) {
   }
 }
 
-/** What stands on the sheet, read from the layout: the text in view, what is cut off, and the text on a coloured fill. */
+/** What stands on the sheet, read from the layout: the text in view, what is cut off, the text on a coloured fill, and the
+ * parts that would stay in view while a page scrolls. */
 const sheet = (root: Locator) => root.evaluate((element) => {
-  const texts: string[] = [], cut: string[] = [], filled: string[] = [];
+  const texts: string[] = [], cut: string[] = [], filled: string[] = [], fixed: string[] = [];
   const name = (node: Element) => `${node.tagName.toLowerCase()}${[...node.classList].map((part) => `.${part}`).join('')}`;
   const shown = (node: Element) => node.checkVisibility({ visibilityProperty: true });
   const edges = element.getBoundingClientRect();
@@ -82,11 +83,12 @@ const sheet = (root: Locator) => root.evaluate((element) => {
     }
   }
   for (const node of element.querySelectorAll<HTMLElement>('*')) {
-    const { overflowX, overflowY } = getComputedStyle(node);
+    const { overflowX, overflowY, position } = getComputedStyle(node);
+    if (/^(sticky|fixed)$/u.test(position) && shown(node)) fixed.push(name(node));
     if ((overflowX === 'visible' && overflowY === 'visible') || node.clientWidth <= 1 || node.clientHeight <= 1 || !shown(node)) continue;
     if (node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1) cut.push(`${name(node)} shows ${node.clientWidth} × ${node.clientHeight} of ${node.scrollWidth} × ${node.scrollHeight}`);
   }
-  return { texts: texts.join('\n'), cut: [...new Set(cut)], filled: [...new Set(filled)] };
+  return { texts: texts.join('\n'), cut: [...new Set(cut)], filled: [...new Set(filled)], fixed };
 });
 /** The page as paper shows it. Transitions run in the emulation, but not on paper. */
 async function onSheet(page: Page, id: string, options: OpenOptions = {}): Promise<void> {
@@ -96,12 +98,12 @@ async function onSheet(page: Page, id: string, options: OpenOptions = {}): Promi
 
 const shown = ['confirmation-panel', 'print-service', 'print-table', 'print-article', 'step-progress', 'summary-list', 'results-view', 'request-list', 'shared-rules', 'LOOK-01', 'LOOK-02', 'LOOK-03', 'icon'];
 for (const id of shown) {
-  test(`[${id}] on paper nothing is cut off and no text stands on a fill`, async ({ page }) => {
+  test(`[${id}] on paper nothing is cut off or fixed, and no text stands on a fill`, async ({ page }) => {
     await onSheet(page, id, { lang: 'ar', mode: 'dark' });
     for (const adapter of ADAPTERS) {
       if (!(await section(page, adapter).count())) continue;
-      const { cut, filled } = await sheet(section(page, adapter));
-      expect({ cut, filled }, adapter).toEqual({ cut: [], filled: [] });
+      const { cut, filled, fixed } = await sheet(section(page, adapter));
+      expect({ cut, filled, fixed }, adapter).toEqual({ cut: [], filled: [], fixed: [] });
     }
   });
 }

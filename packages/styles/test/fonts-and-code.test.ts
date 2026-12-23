@@ -113,6 +113,6 @@ describe('code and prose stylesheets',()=>{
     for(const selector of element) {expect(selector,selector).toContain(':not([class])');expect(selector,selector).toContain(':not(:where(.hw-prose [class] *))');}
     // Everything else is the container and the flow spacing of its direct children.
     for(const selector of flow) expect(selector,selector).toMatch(/^\.hw-prose(?: > [^{]+)?$/);
-    expect(sheets.at(-1)).toBe('prose.css');
+    expect(sheets.slice(-2)).toEqual(['prose.css','print.css']);
   });
 });

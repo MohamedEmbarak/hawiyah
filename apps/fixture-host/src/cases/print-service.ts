@@ -65,10 +65,10 @@ const fixture: FixtureCase = {
           vh(Vue.SideNavigation, text.sections),
           vh(Vue.Stack, () => [
             vh(Vue.ServiceDetails, text.details, { action: () => vh(Vue.Button, () => text.start) }),
-            vh(Vue.Tabs, { ...text.tabs, items: text.tabs.items.map(({ value, label }) => ({ value, label })) }, Object.fromEntries(text.tabs.items.map((item) => [item.value, paragraph(item.content)]))),
+            vh(Vue.Tabs, text.tabs, { panel: ({ item }: { item: { content: string } }) => vh('p', item.content) }),
             vh(Vue.Accordion, { items: text.questions }),
             vh(Vue.Collapsible, { label: text.more.label }, paragraph(text.more.content)),
-            vh(Vue.Carousel, { ...text.steps, defaultIndex: 1, slides: text.steps.slides.map(({ id }) => ({ id })) }, Object.fromEntries(text.steps.slides.map((item) => [item.id, paragraph(item.content)]))),
+            vh(Vue.Carousel, { ...text.steps, defaultIndex: 1 }, { slide: ({ item }: { item: { content: string } }) => vh('p', item.content) }),
             vh(Vue.Timeline, text.timeline),
             vh(Vue.Alert, paragraph(text.notice)),
             vh(Vue.Checkbox, { label: text.confirmed, defaultValue: true }),
