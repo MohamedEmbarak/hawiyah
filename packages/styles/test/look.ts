@@ -67,7 +67,7 @@ const lab = (rgb: Channels) => {
 const inherits = (property: string) => property.startsWith('--') || ['color', 'cursor', 'font-size', 'font-weight', 'line-height'].includes(property);
 
 /** One palette. `media` names the queries that match besides (hover: hover), `brand` the tokens that an application sets. */
-export function palette(theme: Theme, mode: ColorMode, media: readonly string[] = [], brand: Record<string, string> = {}) {
+export function palette(theme: Theme, mode: Exclude<ColorMode, 'system'>, media: readonly string[] = [], brand: Record<string, string> = {}) {
   const branch = (css: string, name: 'on' | 'off') => css.replace(new RegExp(String.raw`var\(--hw-dga-${name},?(${inner})\)`, 'g'), (name === 'on') === (theme === 'hawiyah') ? '$1' : '');
   const css = branch(branch(source, 'on'), 'off').replace(calls('light-dark'), (_, pair: string) => list(pair)[mode === 'light' ? 0 : 1]!);
   const rules = new Map<string, { selectors: Selector[]; value: string }[]>();

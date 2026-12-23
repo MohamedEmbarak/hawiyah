@@ -61,9 +61,11 @@ css += `:where(:root) {\n  color-scheme: light;\n${declarations(foundation)}\n${
 for (const [themeName, theme] of Object.entries(themes)) {
   css += `:where([data-hw-theme="${themeName}"]${themeName === 'dga' ? ', [data-hw-theme="custom"]' : ''}) {\n${declarations(themeFoundations[themeName] || foundation)}\n${slotsToCss(theme)}\n}\n\n`;
 }
-// Dark is for the screen: on paper every boundary has its light values.
-css += `:where([data-hw-mode="light"], [data-hw-mode="dark"]) {\n  color-scheme: light;\n${declarations(modeAliases('light'))}\n}\n\n`;
-css += `@media screen {\n  :where([data-hw-mode="dark"]) {\n    color-scheme: dark;\n${indent(declarations(modeAliases('dark')))}\n  }\n}\n\n`;
+// Dark is for the screen: on paper every boundary has its light values. "system" has the values that the device asks for:
+// `light-dark()` below follows its color-scheme, and the media query is for browsers without that function.
+css += `:where([data-hw-mode="light"], [data-hw-mode="dark"], [data-hw-mode="system"]) {\n  color-scheme: light;\n${declarations(modeAliases('light'))}\n}\n\n`;
+css += `@media screen {\n  :where([data-hw-mode="dark"]) {\n    color-scheme: dark;\n${indent(declarations(modeAliases('dark')))}\n  }\n\n  :where([data-hw-mode="system"]) {\n    color-scheme: light dark;\n  }\n}\n\n`;
+css += `@media screen and (prefers-color-scheme: dark) {\n  :where([data-hw-mode="system"]) {\n${indent(declarations(modeAliases('dark')))}\n  }\n}\n\n`;
 css += `@supports (color: light-dark(white, black)) {\n  :where(:root, [data-hw-theme], [data-hw-mode]) {\n${colorKeys.map(key => `    --hw-color-${key}: ${key in aliases ? aliasValue(key) : `light-dark(var(--hw-palette-light-${key}), var(--hw-palette-dark-${key}))`};`).join('\n')}\n  }\n}\n\n`;
 // "auto" has the sizes of comfortable, and those of mobile for a finger or in a narrow window. An element inside it with a
 // density of its own keeps that one. On a phone the text of a field has at least 16px too: Safari on iOS enlarges the page

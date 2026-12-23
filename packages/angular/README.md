@@ -51,7 +51,8 @@ whole application to the root element of `index.html`:
 ```
 
 With `auto` the browser takes the [sizes for phones](../styles/README.md#sizes-for-phones)
-for a finger or in a narrow window.
+for a finger or in a narrow window. `data-hw-mode="system"` is light or dark, as the device
+says, and follows it while the page is open.
 
 Theme, locale and text direction are independent. Use `dga` for the Platforms Code
 palette or `custom` with your own documented CSS token overrides.

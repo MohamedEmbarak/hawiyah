@@ -2,6 +2,7 @@
 source:
   summary: 52b237df6add
   theme-mode-and-density: 43a62a2dda36
+  light-and-dark-mode: 000000000000
   themes: 737dec41412c
   density: 4e9c61d40d5f
   semantic-tokens: bcfa6e08cb13
@@ -22,7 +23,7 @@ source:
 | الخاصية | القيم | القيمة الافتراضية عند غياب الخاصية |
 | --- | --- | --- |
 | `data-hw-theme` | dga وhawiyah وcustom | الملف التعريفي المرجعي لهيئة الحكومة الرقمية، وهو نفسه dga. |
-| `data-hw-mode` | light وdark | الوضع الفاتح (light). |
+| `data-hw-mode` | light وdark وsystem | الوضع الفاتح (light). |
 | `data-hw-density` | comfortable وcompact وmobile وauto | الكثافة comfortable. |
 
 وهذه القيم نفسها هي الأنواع Theme وColorMode وDensity التي تصدّرها `@hawiyah/tokens`، وتنطبق الخصائص نفسها في طرق الاستخدام الأربع كلها، لأن كل محوّل يعتمد على ورقة أنماط واحدة. ويكتبها التطبيق الجديد على عنصره الجذر بالكثافة auto، فتأخذ عناصر التحكم على الهاتف أحجام الهواتف، كما يذكر قسم [الكثافة](#density).
@@ -33,9 +34,7 @@ source:
 </html>
 ```
 
-لا تتبع ورقة الأنماط مخطط الألوان الذي يضبطه النظام. فالتطبيق يختار الوضع، ويحفظ اختياره، ويكتبه في الخاصية. وتستخدم الأوضاع والسمات المتداخلة الدالة light-dark() من CSS وخاصية CSS المسماة color-scheme، وتدعمهما Chrome وEdge من الإصدار 123، وFirefox من الإصدار 120، وSafari من الإصدار 17.5، والإصدارات اللاحقة لها. ويتلقى المتصفح الأقدم لوحة الألوان الفاتحة وبدائل داكنة صريحة، ولا يدعم كل تركيب متداخل.
-
-وللورق دائمًا الألوان الفاتحة للسمة. ويبيّن دليل [الطباعة على الورق](../guides/printing.md) ما يتغيّر أيضًا في الصفحة المطبوعة.
+تستخدم الأوضاع والسمات المتداخلة الدالة light-dark() من CSS وخاصية CSS المسماة color-scheme، وتدعمهما Chrome وEdge من الإصدار 123، وFirefox من الإصدار 120، وSafari من الإصدار 17.5، والإصدارات اللاحقة لها. ويتلقى المتصفح الأقدم لوحة الألوان الفاتحة وبدائل داكنة صريحة، ولا يدعم كل تركيب متداخل.
 
 والمحدِّدات الافتراضية ذات درجة خصوصية صفرية، فيتقدّم عليها محدِّد الأصناف أو محدِّد الخصائص العادي في التطبيق دون !important.
 
@@ -84,6 +83,92 @@ template: `<div data-hw-theme="hawiyah" data-hw-mode="dark" data-hw-density="com
     <a hwCardFooter class="hw-button" href="/requests/sr-2041">عرض تفاصيل الطلب</a>
   </hw-card>
 </div>`
+```
+
+## الوضع الفاتح والوضع الداكن
+
+الوضع فاتح على كل جهاز ما لم يكتب التطبيق وضعًا آخر، فلا تصبح الصفحة داكنة من تلقاء نفسها قبل أن يتحقق أحد من مظهرها في الوضع الداكن. أما القيمة system فهي الوضع الفاتح أو الوضع الداكن كما يطلب الجهاز. ولا تحتاج إلى برنامج نصي، ويتغيّر الوضع والصفحة مفتوحة عندما يتغيّر إعداد الجهاز.
+
+ويحتفظ جزء الصفحة بالوضع المكتوب عليه، مثل خريطة بالوضع الفاتح في صفحة داكنة. ويحدّد هذا الجزء لون خلفيته ولون نصه، لأن لون النص الذي يرثه حُسب خارجه. وللورق دائمًا الألوان الفاتحة للسمة، ويبيّن دليل [الطباعة على الورق](../guides/printing.md) ما يتغيّر أيضًا في الصفحة المطبوعة.
+
+```html title="index.html"
+<html lang="en" dir="ltr" data-hw-mode="system" data-hw-density="auto">
+  <body>
+    <main>…</main>
+    <figure class="map" data-hw-mode="light">…</figure>
+  </body>
+</html>
+```
+
+```css title="src/map.css"
+.map {
+  background: var(--hw-color-surface);
+  color: var(--hw-color-text);
+}
+```
+
+### اختيار القارئ
+
+يمكن للتطبيق أن يعرض على القارئ ثلاثة خيارات: الوضع الفاتح، والوضع الداكن، ووضع الجهاز. ولا تحفظ الحزم هذا الاختيار، بل يحفظه التطبيق. وإذا حفظه في ملف تعريف ارتباط، استطاع الخادم أن يقرأه وأن يكتب الخاصية في الصفحة.
+
+أما الصفحة التي لا يكتبها خادم، فتأخذ الاختيار من برنامج نصي صغير. وهذا البرنامج ملف مستقل في رأس الصفحة، دون defer. فيعرف المتصفح الوضع قبل أن يرسم الصفحة، وتسمح بالملف [سياسة المحتوى](../guides/content-policy.md) التي ترفض البرامج النصية المكتوبة داخل الصفحة.
+
+```html title="index.html"
+<head>
+  <meta charset="utf-8">
+  <title>Services</title>
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" data-mode="light">
+  <meta name="theme-color" content="#1f2a37" media="(prefers-color-scheme: dark)" data-mode="dark">
+  <script src="/colour-mode.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+```
+
+```js title="public/colour-mode.js"
+function showMode(mode) {
+  document.documentElement.dataset.hwMode = mode;
+  // The bar of the browser has the colour of the mode, or of the device.
+  for (const bar of document.querySelectorAll('meta[name="theme-color"]')) {
+    const own = bar.dataset.mode;
+    bar.media = mode === 'system' ? `(prefers-color-scheme: ${own})` : own === mode ? 'all' : 'not all';
+  }
+}
+
+function chooseMode(mode) {
+  document.cookie = `colour-mode=${mode}; path=/; max-age=31536000; samesite=lax`;
+  showMode(mode);
+}
+
+const chosen = /(?:^|; )colour-mode=(light|dark|system)/.exec(document.cookie)?.[1];
+if (chosen) showMode(chosen);
+```
+
+ويستدعي عنصر التحكم في التطبيق الدالة chooseMode() بالقيمة light أو dark أو system. ويعطي عنصرا meta بالاسم theme-color شريطَ المتصفح على الهاتف لون الصفحة، وهو `--hw-color-surface` في السمة dga لكل وضع.
+
+### الصور والخرائط والرسوم البيانية
+
+يُكتب اللون الذي يختلف في الوضع الداكن بالدالة light-dark()، كما يبيّن قسم [رموز التصميم الدلالية](#semantic-tokens) للعلامة التجارية. وللصورة التي تحتاج إلى مظهر آخر في الوضع الداكن قاعدتان: قاعدة للقيمة dark، وقاعدة للقيمة system على جهاز داكن.
+
+```css title="src/logo.css"
+@media screen {
+  [data-hw-mode="dark"] .agency-logo { filter: brightness(0) invert(1); }
+}
+@media screen and (prefers-color-scheme: dark) {
+  [data-hw-mode="system"] .agency-logo { filter: brightness(0) invert(1); }
+}
+```
+
+والبرنامج النصي الذي يرسم بألوان خاصة به، مثل خريطة أو رسم بياني، يقرأ الخاصية، ويسأل المتصفح عن وضع الجهاز عندما تكون القيمة system. والدالة drawChart في الشيفرة هي دالة التطبيق.
+
+```js title="src/chart.js"
+const device = matchMedia('(prefers-color-scheme: dark)');
+
+export function isDark() {
+  const mode = document.documentElement.dataset.hwMode;
+  return mode === 'dark' || (mode === 'system' && device.matches);
+}
+
+device.addEventListener('change', drawChart);
 ```
 
 ## السمات
@@ -177,23 +262,23 @@ template: `<div data-hw-theme="hawiyah" data-hw-mode="dark" data-hw-density="com
 ```css title="src/agency-theme.css"
 [data-hw-theme="custom"],
 [data-hw-theme="custom"] [data-hw-mode] {
-  --hw-color-primary: #1754a6;
-  --hw-color-primary-hover: #12458b;
-  --hw-color-primary-active: #103c78;
-  --hw-color-primary-subtle: #eaf2ff;
-  --hw-color-primary-subtle-hover: #d6e5ff;
-  --hw-color-primary-text: #134585;
-  --hw-color-on-primary: #fff;
+  --hw-color-primary: light-dark(#1754a6, #8ab4f0);
+  --hw-color-primary-hover: light-dark(#12458b, #a9c8f5);
+  --hw-color-primary-active: light-dark(#103c78, #c4d9f8);
+  --hw-color-primary-subtle: light-dark(#eaf2ff, #1c3557);
+  --hw-color-primary-subtle-hover: light-dark(#d6e5ff, #234169);
+  --hw-color-primary-text: light-dark(#134585, #8ab4f0);
+  --hw-color-on-primary: light-dark(#ffffff, #10202f);
 }
 ```
 
 ويحتاج لون العلامة التجارية إلى الألوان المرافقة له. فالأدوار hover وactive وsubtle وsubtle-hover وtext وon-primary في الشيفرة أعلاه متلازمة، ويتحقق التطبيق من تباينها وفق المتطلبات التي تنطبق على محتواه، في الوضع الفاتح وفي الوضع الداكن، لأن الحزمة لا تستطيع التحقق من لون يختاره التطبيق.
 
-وتعيد الحزمة تعريف أدوار الألوان على كل عنصر يحمل `data-hw-theme` أو `data-hw-mode`، ولذلك يعيد المحدِّد الثاني في الشيفرة تعريف العلامة التجارية داخل وضع متداخل. وتضبط الشيفرة قيمة واحدة للوضعين؛ والتطبيق الذي له لوحة ألوان داكنة منفصلة يضيف قاعدة `[data-hw-mode="dark"]` بالقيم الداكنة داخل @media screen، فيحتفظ الورق بالقيم الفاتحة.
+وتعيد الحزمة تعريف أدوار الألوان على كل عنصر يحمل `data-hw-theme` أو `data-hw-mode`، ولذلك يعيد المحدِّد الثاني في الشيفرة تعريف العلامة التجارية داخل وضع متداخل. واللون الأول في كل زوج للوضع الفاتح وللورق، واللون الثاني للوضع الداكن، ويأخذ المتصفح لون أقرب وضع، حتى عندما يختار الجهاز هذا الوضع. والتطبيق الذي يخدم أيضًا متصفحات لا تعرف light-dark() يكتب اللون الفاتح وحده أولًا، ثم يكتب الأزواج في قاعدة @supports تسأل عن هذه الدالة.
 
 ### المتغيرات في الشيفرة
 
-تعيد الدالة createThemeVariables(overrides?, options?) من `@hawiyah/tokens` كائنًا بسيطًا كاملًا يضمّ متغيرات CSS العامة. ولا تحتاج إلى DOM، ويمكن تشغيلها أثناء العرض على الخادم. والخيارات افتراضيًا هي السمة dga والوضع الفاتح والكثافة comfortable، وتبدأ custom من الملف التعريفي dga. ولا تقبل الدالة الكثافة auto: فالكائن الواحد لا يتسع لأحجام شاشتين، ولذلك تُطلق الدالة خطأً يذكر اسم الخاصية. وتُتجاهل المفاتيح التي ليست أسماء متغيرات. ويُطبَّق الكائن المُعاد كائنَ أنماط، أو خاصيةَ style يولّدها العرض على الخادم. ولا يعيد المثال تعريف إلا ثلاثة أدوار؛ فتبقى الألوان المرافقة الأخرى على قيم dga، والتطبيق الذي يغيّر العلامة التجارية يضبط الأدوار السبعة في الشيفرة السابقة.
+تعيد الدالة createThemeVariables(overrides?, options?) من `@hawiyah/tokens` كائنًا بسيطًا كاملًا يضمّ متغيرات CSS العامة. ولا تحتاج إلى DOM، ويمكن تشغيلها أثناء العرض على الخادم. والخيارات افتراضيًا هي السمة dga والوضع الفاتح والكثافة comfortable، وتبدأ custom من الملف التعريفي dga. ولا تقبل الدالة الكثافة auto: فالكائن الواحد لا يتسع لأحجام شاشتين، ولذلك تُطلق الدالة خطأً يذكر اسم الخاصية. وتعطي القيمة system للوضع قيمًا بالدالة light-dark()، تتبع خاصية CSS المسماة color-scheme في العنصر، ولذلك يحمل العنصر أيضًا `data-hw-mode="system"`. وتُتجاهل المفاتيح التي ليست أسماء متغيرات. ويُطبَّق الكائن المُعاد كائنَ أنماط، أو خاصيةَ style يولّدها العرض على الخادم. ولا يعيد المثال تعريف إلا ثلاثة أدوار؛ فتبقى الألوان المرافقة الأخرى على قيم dga، والتطبيق الذي يغيّر العلامة التجارية يضبط الأدوار السبعة في الشيفرة السابقة.
 
 ```ts title="src/theme.ts"
 import { createThemeVariables } from '@hawiyah/tokens';

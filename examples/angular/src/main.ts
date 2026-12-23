@@ -84,7 +84,7 @@ class AppComponent {
   appointmentLabel(calendar: CalendarSystem): string { return isCalendarDateSupported(this.appointmentDate, calendar) ? formatCalendarDate(this.appointmentDate, { locale: this.arabic() ? 'ar-SA' : 'en-SA', calendar, dateStyle: 'full' }) : this.arabic() ? 'خارج نطاق التقويم المدعوم' : 'Outside the supported calendar range'; }
   reviewOpen = false; eventTitle = ''; city = ''; eventType = 'indoor'; description = ''; consent = false; files: readonly File[] = [];
   readonly themes: Option[] = [{value:'dga',label:'DGA informed'}, {value:'hawiyah',label:'Hawiyah'}, {value:'custom',label:'Custom'}];
-  readonly modes: Option[] = [{value:'light',label:'Light'}, {value:'dark',label:'Dark'}];
+  readonly modes: Option[] = [{value:'light',label:'Light'}, {value:'dark',label:'Dark'}, {value:'system',label:'As on this device'}];
   readonly densities: Option[] = [{value:'auto',label:'As on this device'}, {value:'comfortable',label:'Comfortable'}, {value:'compact',label:'Compact'}];
   readonly cities: Option[] = [{value:'riyadh',label:'الرياض · Riyadh'}, {value:'jeddah',label:'جدة · Jeddah'}, {value:'dammam',label:'الدمام · Dammam'}, {value:'abha',label:'أبها · Abha',disabled:true}];
   get eventTypes(): Option[] { return this.arabic() ? [{value:'indoor',label:'داخلية'}, {value:'outdoor',label:'خارجية'}] : [{value:'indoor',label:'Indoor gathering'}, {value:'outdoor',label:'Outdoor event'}]; }

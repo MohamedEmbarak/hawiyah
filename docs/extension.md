@@ -22,6 +22,16 @@ For example, an application can define a scoped light theme:
 }
 ```
 
+A color that differs in dark is written once with both values, on the boundaries of the theme and of the modes inside it. It follows `data-hw-mode="light"`, `"dark"` and `"system"`, and is light on paper:
+
+```css
+[data-hw-theme="custom"],
+[data-hw-theme="custom"] [data-hw-mode] {
+  --hw-color-primary: light-dark(#005b56, #7bd4c6);
+  --hw-color-on-primary: light-dark(#ffffff, #142d30);
+}
+```
+
 These are illustrative application overrides, not official DGA token values. Inspect `packages/tokens/tokens.json` for the complete source and `packages/tokens/src/index.ts` for the typed helper:
 
 ```ts

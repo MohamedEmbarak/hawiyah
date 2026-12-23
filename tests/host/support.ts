@@ -9,7 +9,7 @@ export const ADAPTERS: readonly Adapter[] = ['vanilla', 'react', 'vue', 'angular
 export interface OpenOptions {
   lang?: 'ar' | 'en';
   dir?: 'rtl' | 'ltr';
-  mode?: 'light' | 'dark';
+  mode?: 'light' | 'dark' | 'system';
   density?: 'comfortable' | 'compact' | 'mobile' | 'auto';
   adapters?: readonly Adapter[];
   viewport?: { width: number; height: number };

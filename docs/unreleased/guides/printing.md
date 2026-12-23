@@ -36,18 +36,17 @@ Table: Values of data-hw-print
 <p data-hw-print="only">The current opening hours are on www.example.gov.sa.</p>
 ```
 
-A colour that the application sets itself keeps its value on paper. The dark colours of a brand therefore stand in a rule for the screen, and paper gets the light ones.
+A colour that the application sets itself keeps its value on paper. The dark colour of a brand therefore stands in the function light-dark(), which gives the first colour on paper, or in a rule inside @media screen.
 
 ```css title="src/agency-theme.css"
-@media screen {
-  [data-hw-theme="custom"][data-hw-mode="dark"] {
-    --hw-color-primary: #7fb2f0;
-    --hw-color-on-primary: #0b1f3a;
-  }
+[data-hw-theme="custom"],
+[data-hw-theme="custom"] [data-hw-mode] {
+  --hw-color-primary: light-dark(#1754a6, #7fb2f0);
+  --hw-color-on-primary: light-dark(#ffffff, #0b1f3a);
 }
 ```
 
-The variables that createThemeVariables returns stand in a `style` attribute, so they apply on paper as they are. [Themes and typography](../guides/theming.md) shows how an application writes a theme into its stylesheet instead.
+The variables that createThemeVariables returns stand in a `style` attribute, so they apply on paper as they are. Those of the mode system are pairs of this kind, and light on paper. [Themes and typography](../guides/theming.md) shows how an application writes a theme into its stylesheet instead.
 
 ## A print button
 

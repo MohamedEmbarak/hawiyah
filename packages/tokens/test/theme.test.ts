@@ -63,6 +63,23 @@ describe('DGA default and explicit legacy theme contracts', () => {
     // A part with a density of its own keeps it, because no rule of "auto" weighs more than its rule.
     expect(css.match(/^.*data-hw-density.*$/gmu)!.filter(line => !/^\s*:where\([^()]*\) \{$/u.test(line))).toEqual([]);
   });
+  it('gives both colours for the mode of the device, and leaves everything that is no colour as it is', () => {
+    for (const theme of ['dga', 'hawiyah', 'custom'] as const) {
+      const [light, dark, system] = (['light', 'dark', 'system'] as const).map(mode => createThemeVariables({}, {theme, mode}) as Record<string, string>);
+      // The two colours are those whose contrast contrast.test.mjs measures. An alias, such as the colours of code, follows its target.
+      expect(system, theme).toEqual(Object.fromEntries(Object.entries(light!).map(([name, value]) => [name, name.startsWith('--hw-color-') && !value.startsWith('var(') ? `light-dark(${value}, ${dark![name]})` : value])));
+    }
+    expect(createThemeVariables({}, {mode:'system'})['--hw-color-canvas']).toBe('light-dark(#F9FAFB, #111927)');
+    expect(createThemeVariables({'--hw-color-primary':'#123456'}, {mode:'system'})['--hw-color-primary']).toBe('#123456');
+  });
+  it('writes the dark values for the screen alone, and asks the device only for "system"', () => {
+    const css = readFileSync(resolve(__dirname, '../src/tokens.css'), 'utf8'), blocks = css.replace(/\/\*[\s\S]*?\*\//gu, '').trim().split(/\n\n(?=\S)/u);
+    // With light-dark() a boundary follows its color-scheme; the values without it stand in the two rules for dark.
+    const dark = blocks.filter(block => /color-scheme: [a-z ]*dark|: var\(--hw-palette-dark/u.test(block)).map(block => [block.split(' {\n')[0], [...block.matchAll(/^  (:where\(.*\)) \{$/gmu)].map(match => match[1])]);
+    expect(dark).toEqual([['@media screen', [':where([data-hw-mode="dark"])', ':where([data-hw-mode="system"])']], ['@media screen and (prefers-color-scheme: dark)', [':where([data-hw-mode="system"])']]]);
+    // On paper, and before the two, every boundary is light: also "system", and a page without the attribute.
+    expect(blocks.filter(block => block.includes('color-scheme: light;')).map(block => block.split(' {\n')[0])).toEqual([':where(:root)', ':where([data-hw-mode="light"], [data-hw-mode="dark"], [data-hw-mode="system"])']);
+  });
   it('makes the large size larger than the default one and draws one focus ring in every theme', () => {
     for (const theme of ['dga', 'hawiyah', 'custom'] as const) for (const mode of ['light', 'dark'] as const) {
       const heights = (density: 'comfortable' | 'compact' | 'mobile') => {
