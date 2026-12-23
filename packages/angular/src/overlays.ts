@@ -53,6 +53,8 @@ export class HwDialogComponent implements AfterContentChecked, AfterViewInit, On
       this.resetBackdrop();
       this.trigger = dialog.ownerDocument.activeElement as HTMLElement | null;
       this.previous = this.trigger;
+      // The browser keeps the value of an earlier close: Escape would report it again.
+      dialog.returnValue = '';
       dialog.showModal();
     } else if (!this.open && dialog.open) { this.resetBackdrop(); dialog.close(); }
   }

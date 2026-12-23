@@ -1,12 +1,12 @@
 export { Button, Checkbox, Radio, Switch, TextField, Textarea, Select, FileUpload, IconButton, PasswordField, SearchField, NumberField, Slider, PinInput, TagInput, MultiSelect, FileDropzone, Combobox, DatePicker, NavigationDrawer, CopyButton, SideNavigation } from './native-attributes.js';
 // The types of these carry the members they expose, and the value of ToggleGroup follows `multiple`.
-export { Dialog, Drawer, Popover, Menu, Calendar, ConfirmationPanel, ResultsView, ToggleGroup } from './native-attributes.js';
+export { Dialog, Drawer, Popover, Menu, Calendar, ConfirmationPanel, Rating, ResultsView, ToggleGroup } from './native-attributes.js';
 export { Field } from './forms.js';
 export { Tabs, Tooltip } from './interactive.js';
 export type { TabItem } from './interactive.js';
 export { Accordion, Card, Badge, Alert, Table, Pagination, Breadcrumb, Progress, Skeleton, Spinner, Avatar, Divider, Stepper, EmptyState } from './display.js';
 export type { AccordionItem, TableColumn, BreadcrumbItem, StepItem, Tone } from './display.js';
-export { InputGroup, RangeSlider, Rating, RatingDisplay } from './controls.js';
+export { InputGroup, RangeSlider, RatingDisplay } from './controls.js';
 export { ToastRegion, Collapsible, TreeView, Carousel } from './expansion-interactive.js';
 export type { MenuItem, ToastMessage, TreeNode, CarouselSlide } from './expansion-interactive.js';
 export { Link, ButtonGroup, Chip, DescriptionList, Stat, Timeline, Meter, AvatarGroup, DataTable } from './content.js';

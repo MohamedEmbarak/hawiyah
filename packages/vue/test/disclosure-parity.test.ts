@@ -82,8 +82,10 @@ it('[COLLAPSIBLE-01][disclosure-data-5] disabled: the summary is aria-disabled a
 it('[COLLAPSIBLE-02] disabled and opened by the application stays open; the reader cannot close it', async () => {
   const changes = vi.fn();
   const host = mount(() => h(Collapsible, { label: 'More', disabled: true, open: true, 'onUpdate:open': changes }, () => 'Body'));
-  host.querySelector<HTMLElement>('summary')!.click(); await nextTick();
-  expect(host.querySelector('details')!.open).toBe(true); expect(changes).not.toHaveBeenCalled();
+  const details = host.querySelector('details')!; host.querySelector<HTMLElement>('summary')!.click(); await nextTick();
+  expect(details.open).toBe(true); expect(changes).not.toHaveBeenCalled();
+  // A toggle that reaches the element another way, such as find in page, is put back.
+  details.open = false; details.dispatchEvent(new Event('toggle')); await nextTick(); expect(details.open).toBe(true); expect(changes).not.toHaveBeenCalled();
 });
 
 const carouselText = { label: 'Highlights', previousLabel: 'Previous slide', nextLabel: 'Next slide', emptyLabel: 'No slides', indicatorsLabel: 'Choose a slide', getSlideLabel: (position: number, total: number) => `${position} of ${total}` };

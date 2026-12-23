@@ -8,7 +8,6 @@ import { headingTag, needText, useFragmentLinks } from "./shared.js";
 import type { HeadingLevel, LayoutProps } from "@hawiyah/core";
 
 const layoutProps = {
-  as: { type: String, default: "div" },
   gap: [Number, String, Object] as PropType<LayoutProps["gap"]>,
   padding: [Number, String, Object] as PropType<LayoutProps["padding"]>,
   align: String as PropType<LayoutProps["align"]>,
@@ -61,6 +60,7 @@ export const AppShell = defineComponent({
   inheritAttrs: false,
   props: {
     ...layoutProps,
+    as: { type: String, default: "div" },
     mainId: String,
     skipLabel: { type: String, required: true },
   },

@@ -7,7 +7,7 @@ export interface PopoverOptions {
   /** The edge of the trigger that the panel lines up with (data-align on the root); 'start' without it. */
   align?: 'start' | 'end';
 }
-export interface PopoverController { readonly open: boolean; show(): void; close(restore?: boolean): void; destroy(): void }
+export interface PopoverController { readonly open: boolean; show(): void; /** Focus that is inside the panel returns to the trigger; `restore` true or false decides it instead. */ close(restore?: boolean): void; destroy(): void }
 export function createPopover(root: HTMLElement, options: PopoverOptions = {}): PopoverController {
   const trigger = required<HTMLElement>(root, '[data-hw-trigger]');
   const panel = required<HTMLElement>(root, '[data-hw-panel]');
@@ -18,7 +18,7 @@ export function createPopover(root: HTMLElement, options: PopoverOptions = {}): 
   if (!panel.hasAttribute('role')) panel.setAttribute('role', 'region');
   let open = !panel.hidden; let release: (() => void) | undefined; scope.add(() => release?.());
   const render = () => { panel.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); release?.(); release = open ? keepPanelInView(panel) : undefined; };
-  const close = (restore = false) => { if (scope.destroyed || !open) return; open = false; render(); if (restore) restoreFocus(trigger); emit(root, { open }); options.onOpenChange?.(open); };
+  const close = (restore = panel.contains(root.ownerDocument.activeElement)) => { if (scope.destroyed || !open) return; open = false; render(); if (restore) restoreFocus(trigger); emit(root, { open }); options.onOpenChange?.(open); };
   const show = () => {
     if (scope.destroyed || open || isDisabled(trigger)) return; open = true; render();
     if (options.focusOnOpen) { const focus = panel.querySelector<HTMLElement>('input:not(:disabled), button:not(:disabled), a[href], select:not(:disabled), textarea:not(:disabled), [tabindex="0"]'); if (focus) focus.focus(); else { panel.tabIndex = -1; panel.focus(); } }
@@ -28,8 +28,8 @@ export function createPopover(root: HTMLElement, options: PopoverOptions = {}): 
   scope.listen(root, 'click', event => { if (eventElement(event)?.closest('[data-hw-close]')) { event.preventDefault(); close(true); } });
   // An Escape that a control inside the panel has used for itself (default-prevented) is not the popover's.
   scope.listen(root, 'keydown', event => { if ((event as KeyboardEvent).key === 'Escape' && open && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); close(true); } });
-  scope.listen(root.ownerDocument, 'pointerdown', event => { if (!root.contains(event.target as Node | null)) close(); });
-  scope.listen(root, 'focusout', event => { const next = (event as FocusEvent).relatedTarget as Node | null; if (next && !root.contains(next)) close(); });
+  scope.listen(root.ownerDocument, 'pointerdown', event => { if (!root.contains(event.target as Node | null)) close(false); });
+  scope.listen(root, 'focusout', event => { const next = (event as FocusEvent).relatedTarget as Node | null; if (next && !root.contains(next)) close(false); });
   render();
   return { get open() { return open; }, show, close, destroy() { if (scope.destroyed) return; if (open && panel.contains(root.ownerDocument.activeElement)) restoreFocus(trigger); scope.destroy(); } };
 }
@@ -52,7 +52,7 @@ export function createMenu(root: HTMLElement, options: MenuOptions = {}): MenuCo
     const current = items.indexOf(eventElement(event)?.closest<HTMLElement>('[role="menuitem"]') as HTMLElement);
     if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key.key)) { event.preventDefault(); navigate(current, key.key); }
     else if ((key.key === 'Enter' || key.key === ' ') && current >= 0 && !isDisabled(items[current]!)) { event.preventDefault(); items[current]!.click(); }
-    else if (key.key === 'Tab') disclosure.close();
+    else if (key.key === 'Tab') disclosure.close(false);
     else if (isTypeaheadKey(key)) { const next = typeahead.next(key.key, items.map(item => item.textContent ?? ''), current, index => isDisabled(items[index]!)); if (next >= 0) { event.preventDefault(); focus(next); } }
   });
   // The trigger takes focus before the action, so a dialog the action opens returns focus to it; an action that moves focus elsewhere wins.

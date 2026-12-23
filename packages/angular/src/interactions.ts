@@ -2,7 +2,7 @@ import { booleanAttribute, ChangeDetectorRef, Component, Directive, ElementRef, 
 import { NgTemplateOutlet } from '@angular/common';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { getDirection, type Direction, type HeadingLevel, type Option } from '@hawiyah/core';
-import { createTypeahead, focusClickedTrigger, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, normalizeHeadingLevel, observeReadonlyChoice, prepareToastDismissFocus } from '@hawiyah/core/internal';
+import { createTypeahead, focusClickedTrigger, getNextEnabledIndex, isTypeaheadKey, keepPanelInView, normalizeHeadingLevel, observeReadonlyChoice, prepareToastDismissFocus, restoreFocus } from '@hawiyah/core/internal';
 import { HwExpandedValueControl } from './advanced-controls';
 import { controlAria, fieldEnd, groupFocus } from './field-templates';
 import { HwDialogComponent } from './overlays';
@@ -71,14 +71,16 @@ export class HwPopoverComponent extends HwNamedRoot {
   private placed = ''; private release?: () => void;
   /** Shifts the panel back inside the viewport once it is rendered open; the shift goes when it closes. */
   protected place() { const next = this.open ? this.align : ''; if (!this.browser || next === this.placed) return; this.release?.(); this.placed = next; this.release = next && this.panel ? keepPanelInView(this.panel.nativeElement) : undefined; }
-  ngAfterViewChecked() { this.place(); }
+  ngAfterViewChecked() { this.place(); if (this.closedByBinding) { this.closedByBinding = false; if (this.holdsFocus) restoreFocus(this.opener); } }
   ngOnDestroy() { this.release?.(); }
   /** The open state the component itself last produced; a different bound value was written by the application. */
   private settled = false;
   /** True during ngOnChanges when the application, not the reader, opened the popup. */
   protected openedByBinding = false;
+  /** True until the render, when the application closed the popup. */
+  private closedByBinding = false;
   ngOnChanges(changes: SimpleChanges) {
-    this.openedByBinding = Boolean(changes['open']) && this.open && !this.settled; this.settled = this.open;
+    this.openedByBinding = Boolean(changes['open']) && this.open && !this.settled; this.closedByBinding = Boolean(changes['open']) && !this.open && this.settled; this.settled = this.open;
     // Closed by `disabled`. The report follows this change detection, in which the application may have shown the state already.
     if (this.disabled && this.open) { this.open = this.settled = false; queueMicrotask(() => this.openChange.emit(false)); }
   }
@@ -86,10 +88,12 @@ export class HwPopoverComponent extends HwNamedRoot {
   /** @internal The click of the trigger. */
   press() { focusClickedTrigger(this.opener); this.toggle(); }
   show() { if (this.disabled || this.open) return; this.open = this.settled = true; this.changeDetector.markForCheck(); this.openChange.emit(true); }
-  close(restore = false) { if (!this.open) return; this.open = this.settled = false; this.changeDetector.markForCheck(); this.openChange.emit(false); if (restore) this.opener?.focus(); }
-  @HostListener('document:pointerdown', ['$event']) protected outside(event: Event) { if (!this.host.nativeElement.contains(event.target as Node)) this.close(); }
+  private get holdsFocus() { return Boolean(this.panel?.nativeElement.contains(this.host.nativeElement.ownerDocument.activeElement)); }
+  /** Focus that is inside the panel returns to the trigger; `restore` true or false decides it instead. */
+  close(restore = this.holdsFocus) { if (!this.open) return; this.open = this.settled = false; this.changeDetector.markForCheck(); if (restore) restoreFocus(this.opener); this.openChange.emit(false); }
+  @HostListener('document:pointerdown', ['$event']) protected outside(event: Event) { if (!this.host.nativeElement.contains(event.target as Node)) this.close(false); }
   /** Focus moved to an element outside trigger and panel: the popup closes and focus stays where it went. Focus that goes nowhere closes nothing. */
-  @HostListener('focusout', ['$event']) protected left(event: FocusEvent) { const next = event.relatedTarget as Node | null; if (next && !this.host.nativeElement.contains(next)) this.close(); }
+  @HostListener('focusout', ['$event']) protected left(event: FocusEvent) { const next = event.relatedTarget as Node | null; if (next && !this.host.nativeElement.contains(next)) this.close(false); }
   @HostListener('document:keydown.escape', ['$event']) protected escape(event: Event) { if (this.open && !event.defaultPrevented && this.host.nativeElement.contains(event.target as Node) && !this.nestedOpen(event.target as Element)) { event.preventDefault(); event.stopPropagation(); this.close(true); } }
   /** An open popover or menu between the target and this host takes the Escape first: one level closes per key. */
   private nestedOpen(target: Element) {
@@ -113,7 +117,7 @@ export class HwMenuComponent extends HwPopoverComponent {
   }
   override ngAfterViewChecked() { super.ngAfterViewChecked(); if (!this.pendingFocus) return; this.pendingFocus = false; if (this.open) this.panel?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitem"]')[this.active]?.focus(); }
   override ngOnDestroy() { super.ngOnDestroy(); this.typeahead.reset(); }
-  override close(restore = false) { this.typeahead.reset(); super.close(restore); }
+  override close(restore?: boolean) { this.typeahead.reset(); super.close(restore); }
   override show() { if (this.disabled) return; super.show(); this.active = getNextEnabledIndex(-1, 'Home', this.items, 'ltr', 'vertical'); this.focusActive(); }
   private focusActive() { this.changeDetector.detectChanges(); this.place(); this.panel?.nativeElement.querySelectorAll<HTMLElement>('[role="menuitem"]')[this.active]?.focus(); }
   /** @internal Called by the trigger directive. */ triggerKey(event: KeyboardEvent) { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); this.show(); if (event.key === 'ArrowUp') { this.active = getNextEnabledIndex(-1, 'End', this.items, 'ltr', 'vertical'); this.focusActive(); } } }
@@ -121,14 +125,14 @@ export class HwMenuComponent extends HwPopoverComponent {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) { event.preventDefault(); this.active = getNextEnabledIndex(this.active, event.key, this.items, 'ltr', 'vertical'); this.focusActive(); }
     else if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); this.close(true); }
-    else if (event.key === 'Tab') this.close();
+    else if (event.key === 'Tab') this.close(false);
     // A link item is activated by Space as a button item is; Enter activates both natively.
     else if (event.key === ' ' && (event.target as Element).matches('a[role="menuitem"]')) { event.preventDefault(); (event.target as HTMLElement).click(); }
     else if (!event.isComposing && isTypeaheadKey(event)) { const next = this.typeahead.next(event.key, this.items.map(item => item.label), this.active, index => Boolean(this.items[index]?.disabled)); if (next >= 0) { event.preventDefault(); this.active = next; this.focusActive(); } }
   }
   /** A disabled link item does not navigate; an enabled one reports its value, closes the menu and then navigates natively.
    * The trigger takes focus before the action, so a dialog the action opens returns focus to it; an action that moves focus elsewhere wins. */
-  protected choose(item: HwMenuItem, event?: Event) { if (this.disabled || item.disabled) { event?.preventDefault(); return; } this.opener?.focus(); this.action.emit(item.value); this.close(true); }
+  protected choose(item: HwMenuItem, event?: Event) { if (this.disabled || item.disabled) { event?.preventDefault(); return; } restoreFocus(this.opener); this.action.emit(item.value); this.close(); }
 }
 
 /** What both trigger directives share: the disabled state, written last because hwButton writes the same attribute. */

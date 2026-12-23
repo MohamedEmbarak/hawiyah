@@ -45,10 +45,12 @@ export function decorate(props: FieldDecoration, id: string, content: VNodeChild
   ]);
 }
 const valueProps = { ...decorationProps, modelValue: String, defaultValue: String, placeholder: String } as const;
+/** What only one member of a family has. native-attributes.ts takes it out of the types of the others. */
+const selectProps = { options: { type: Array as PropType<readonly Option[]>, default: () => [] } } as const, checkboxProps = { indeterminate: Boolean } as const;
 function textControl(tag: 'input' | 'textarea' | 'select', className: string, name: string) {
   return defineComponent({
     name, inheritAttrs: false,
-    props: { ...valueProps, ...appearanceProps, options: { type: Array as PropType<readonly Option[]>, default: () => [] } },
+    props: { ...valueProps, ...appearanceProps, ...(tag === 'select' ? selectProps : {}) as typeof selectProps },
     emits: { 'update:modelValue': (_value: string) => true },
     setup(props, { attrs, slots, emit, expose }) {
       const field = useField(props, attrs, true);
@@ -78,7 +80,7 @@ function textControl(tag: 'input' | 'textarea' | 'select', className: string, na
       const heldText = tag === 'select' ? {} : showHeldText(element as Ref<HTMLInputElement | undefined>, () => model.value.value ?? '');
       return () => {
         const slotOptions = tag === 'select' ? slots.default?.() : undefined;
-        const hasEmptyOption = props.options.some(option => option.value === '') || slotOptions?.some(node => node.type === 'option' && node.props?.value === '');
+        const hasEmptyOption = props.options?.some(option => option.value === '') || slotOptions?.some(node => node.type === 'option' && node.props?.value === '');
         const prompt = props.placeholder && !hasEmptyOption && (attrs.multiple == null || attrs.multiple === false) ? h('option', {value: ''}, props.placeholder) : null;
         const options = tag === 'select' ? [prompt, ...props.options.map(option => h('option', {
           key: option.value, value: option.value, disabled: option.disabled,
@@ -101,13 +103,13 @@ export const TextField = textControl('input', 'hw-input', 'HwTextField');
 export const Textarea = textControl('textarea', 'hw-textarea', 'HwTextarea');
 export const Select = textControl('select', 'hw-select', 'HwSelect');
 
-/** Lets a bound radio show its value again. A choice takes the mark from another radio of the group, which gets no event. */
-const boundRadios = new WeakMap<Element, () => void>();
+/** What a radio does with the choice of another one of its group. The browser takes its mark, without an event. */
+const radios = new WeakMap<Element, (chosen: string) => void>();
 
 function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio' | 'switch', normalize: (value: boolean | string) => Value) {
   return defineComponent({
     name: `Hw${kind[0]!.toUpperCase()}${kind.slice(1)}`, inheritAttrs: false,
-    props: { ...decorationProps, modelValue: { type: [Boolean, String] as PropType<boolean | string>, default: undefined }, defaultValue: { type: [Boolean, String] as PropType<boolean | string>, default: false }, value: { type: String, default: 'on' }, readonly: Boolean, indeterminate: Boolean },
+    props: { ...decorationProps, modelValue: { type: [Boolean, String] as PropType<boolean | string>, default: undefined }, defaultValue: { type: [Boolean, String] as PropType<boolean | string>, default: false }, value: { type: String, default: 'on' }, readonly: Boolean, ...(kind === 'checkbox' ? checkboxProps : {}) as typeof checkboxProps },
     emits: { 'update:modelValue': (_value: Value) => true },
     setup(props, { attrs, slots, emit, expose }) {
       const field = useField(props, attrs);
@@ -120,10 +122,8 @@ function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio' | 'sw
         if (props.readonly) return;
         const input = event.target as HTMLInputElement;
         model.set(kind === 'radio' ? props.value : input.checked);
-        void nextTick(() => {
-          show();
-          if (kind === 'radio') for (const peer of (input.getRootNode() as ParentNode).querySelectorAll<HTMLInputElement>('input[type="radio"]')) if (peer.name === input.name && peer.form === input.form) boundRadios.get(peer)?.();
-        });
+        void nextTick(show);
+        if (kind === 'radio' && input.name) for (const peer of (input.getRootNode() as ParentNode).querySelectorAll<HTMLInputElement>('input[type="radio"]')) if (peer !== input && peer.name === input.name && peer.form === input.form) radios.get(peer)?.(props.value);
       };
       const syncDefault = () => {
         const input = element.value;
@@ -145,7 +145,8 @@ function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio' | 'sw
       }, show);
       let readonlyGuard: ReturnType<typeof observeReadonlyChoice> | undefined;
       onMounted(() => { if (element.value) readonlyGuard = observeReadonlyChoice(element.value); syncDefault(); });
-      onMounted(() => { if (element.value && kind === 'radio') boundRadios.set(element.value, () => { if (props.modelValue !== undefined) show(); }); });
+      // Without a bound value it holds the choice too, so that it reports when it is chosen again; with one it shows that value again.
+      onMounted(() => { if (element.value && kind === 'radio') radios.set(element.value, chosen => { if (props.modelValue === undefined) model.sync(chosen); else void nextTick(show); }); });
       onUpdated(() => { readonlyGuard?.refresh(); syncDefault(); });
       onBeforeUnmount(() => readonlyGuard?.destroy());
       watchEffect(() => { if (element.value) element.value.indeterminate = kind === 'checkbox' && props.indeterminate; });

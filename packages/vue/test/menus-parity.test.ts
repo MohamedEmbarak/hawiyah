@@ -283,6 +283,49 @@ it('[FOCUS-08] a focusout without relatedTarget leaves Popover and Menu open and
   expect(host.querySelector<HTMLElement>('.hw-menu-content')!.hidden).toBe(false); expect(host.querySelector<HTMLElement>('.hw-popover-panel')!.hidden).toBe(false);
 });
 
+type Popup = { show(): void; close(): void };
+/** A field beside a popup, which the methods, the bound state or a control of its content closes. */
+async function popup(kind: string, keep = false) {
+  const open = ref(false), instance = ref<Popup>(); let leave = () => {};
+  const props = { ref: instance, label: 'Actions', triggerLabel: 'Actions', open: open.value, 'onUpdate:open': (next: boolean) => { if (next || !keep) open.value = next; } };
+  const host = mount(() => h('div', [h('input', { id: 'field' }), kind === 'Menu' ? h(Menu, { ...props, open: open.value, items: [{ value: 'archive', label: 'Archive' }] })
+    : h(Popover, { ...props, open: open.value }, { default: ({ close }: { close: () => void }) => { leave = close; return h('button', { type: 'button' }, 'Archive'); } })]));
+  const inside = host.querySelector<HTMLElement>('[role=menuitem], .hw-popover-panel button')!, field = host.querySelector<HTMLElement>('#field')!;
+  const enter = async () => { open.value = true; await settle(); inside.focus(); await settle(); expect(document.activeElement).toBe(inside); };
+  return { open, instance, field, enter, leave: () => leave(), hidden: () => inside.closest('[hidden]') !== null, focused: () => document.activeElement!.textContent || document.activeElement!.id };
+}
+it.each(['Menu', 'Popover'])('[FOCUS-09] %s: focus inside returns to the trigger, whoever closes it', async kind => {
+  const { open, instance, enter, hidden, focused, leave } = await popup(kind);
+  await enter(); open.value = false; await settle(); expect(hidden()).toBe(true); expect(focused()).toBe('Actions');
+  await enter(); instance.value!.close(); await settle(); expect(hidden()).toBe(true); expect(focused()).toBe('Actions');
+  if (kind === 'Popover') { await enter(); leave(); await settle(); expect(hidden()).toBe(true); expect(focused()).toBe('Actions'); }
+});
+it.each(['Menu', 'Popover'])('[FOCUS-10] %s: a press outside and Tab do not send the reader back to the trigger', async kind => {
+  const { enter, hidden, focused, open } = await popup(kind);
+  await enter(); document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); await settle(); expect(hidden()).toBe(true); expect(focused()).not.toBe('Actions');
+  if (kind === 'Menu') { await enter(); await key(document.activeElement!, 'Tab'); expect(hidden()).toBe(true); expect(focused()).not.toBe('Actions'); }
+  // An application that keeps the popup open then closes it later: the reader is back inside.
+  app!.unmount(); document.body.replaceChildren(); const kept = await popup(kind, true); await kept.enter(); document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); await settle(); expect(kept.hidden()).toBe(false);
+  kept.open.value = false; await settle(); expect(kept.focused()).toBe('Actions'); expect(open.value).toBe(false);
+});
+it('[FOCUS-10] Popover: focus in another field stays there when the popover closes', async () => {
+  const { open, instance, field, focused, hidden, leave } = await popup('Popover');
+  for (const close of [() => { open.value = false; }, () => instance.value!.close()]) { field.focus(); instance.value!.show(); await settle(); expect(hidden()).toBe(false); close(); await settle(); expect(hidden()).toBe(true); expect(focused()).toBe('field'); }
+  // The content still holds the function after the reader has left, for example when a request ends.
+  field.focus(); leave(); await settle(); expect(focused()).toBe('field');
+});
+it('[MENU-10] a menu that the application opens starts at its first enabled item, also after another one was active', async () => {
+  const open = ref(false); const host = mount(() => menu({ items: letters, open: open.value, 'onUpdate:open': (next: boolean) => { open.value = next; } }));
+  open.value = true; await settle(); expect(document.activeElement!.textContent).toBe('Apple'); await key(document.activeElement!, 'End'); expect(document.activeElement!.textContent).toBe('Dragon fruit');
+  await key(document.activeElement!, 'Escape'); expect(document.activeElement).toBe(trigger(host)); open.value = true; await settle(); expect(document.activeElement!.textContent).toBe('Apple');
+});
+it('[MENU-11] a menu that starts open leaves focus where it is; the arrows of the trigger lead into it', async () => {
+  const host = mount(() => h('div', [h('input', { id: 'field', onVnodeMounted: vnode => (vnode.el as HTMLElement).focus() }), menu({ defaultOpen: true })])); await settle();
+  expect(host.querySelector<HTMLElement>('[role=menu]')!.hidden).toBe(false); expect(document.activeElement!.id).toBe('field');
+  // The arrows of the trigger lead into the open menu too.
+  for (const [name, item] of [['ArrowDown', 'Edit'], ['ArrowUp', 'Help']] as const) { trigger(host).focus(); await key(trigger(host), name); expect(document.activeElement!.textContent).toBe(item); }
+});
+
 it('[FOCUS-05][nav-b-8] Popover: Escape with focus outside leaves it open and focus where it is', async () => {
   const changes = vi.fn();
   const host = mount(() => popover({ defaultOpen: true, 'onUpdate:open': changes }));

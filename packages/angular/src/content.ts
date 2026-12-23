@@ -78,7 +78,7 @@ export class HwLinkDirective implements DoCheck, AfterViewChecked, OnDestroy {
 export class HwIconButtonComponent extends HwNamedRoot {
   protected readonly texts = new HwTexts('hw-icon-button'); @Input() type: 'button' | 'submit' | 'reset' = 'button';
   @Input({transform: booleanAttribute}) disabled = false; @Input({transform: booleanAttribute}) loading = false;
-  @Input() pressed: boolean | null = null; @Input() variant = 'ghost'; @Input() size = 'md'; @Input() shape: 'square' | 'circle' = 'square';
+  @Input() pressed: boolean | null = null; @Input() variant: 'primary' | 'default' | 'secondary' | 'outline' | 'outline-white' | 'light' | 'danger' | 'ghost' | 'soft' | 'link' = 'ghost'; @Input() size: 'sm' | 'md' | 'lg' = 'md'; @Input() shape: 'square' | 'circle' = 'square';
   @Input() form?: string | null; @Input() name = ''; @Input() value = ''; @Input() controls = '';
   @Input({transform: (value: unknown) => value == null ? null : booleanAttribute(value)}) expanded: boolean | null = null; @Input() hasPopup: 'true' | 'false' | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog' | null = null;
   @Output() readonly activated = new EventEmitter<MouseEvent>(); @ViewChild('button') private button?: ElementRef<HTMLButtonElement>;
@@ -189,7 +189,7 @@ export class HwServiceCardComponent {
   /** Service facts, printed as the application wrote them, as one description list. */
   @Input() metadata: readonly HwDescriptionItem[] = [];
   /** The whole text and accessible name of the action link; nothing is appended to it. Required when href is given, unless [hwServiceAction] content replaces the link. */
-  @Input() actionLabel = ''; @Input() variant = 'default'; protected readonly texts = new HwTexts('hw-service-card');
+  @Input() actionLabel = ''; @Input() variant: 'default' | 'flat' | 'elevated' | 'outlined' | 'ghost' | 'compact' | 'featured' = 'default'; protected readonly texts = new HwTexts('hw-service-card');
 }
 // The footer is always rendered, without white space, and the stylesheet hides it while no [hwServiceAction] content is projected.
 @Component({selector: 'hw-service-details', standalone: true, imports: [NgTemplateOutlet], host: {'[attr.title]': 'null'}, template: `<article class="hw-service-details"><header>${headingTemplate('titleLevel', '{{ title }}')}@if (description) {<p>{{ description }}</p>}</header>@if (metadata.length) {<dl class="hw-description-list">@for (item of metadata; track $index) {<div><dt>{{ item.term }}</dt><dd>{{ item.description }}</dd></div>}</dl>}@if (requirements.length) {<section>@if (texts.need('requirementsLabel', requirementsLabel, 'requirements are given')) {${headingTemplate('innerLevel', '{{ requirementsLabel }}')}}<ul>@for (requirement of requirements; track $index; let index = $index) {<li>@if (requirementTemplate) {<ng-container [ngTemplateOutlet]="requirementTemplate" [ngTemplateOutletContext]="{$implicit: requirement, index: index}" />} @else {<ng-container>{{ requirement }}</ng-container>}</li>}</ul></section>}<ng-content /><footer><ng-content select="[hwServiceAction]" /></footer></article>`})

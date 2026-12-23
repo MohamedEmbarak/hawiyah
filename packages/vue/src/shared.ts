@@ -76,6 +76,16 @@ export function useValue<T>(read: () => T | undefined, initial: T, emit: (value:
   };
   return { value, asked, set, sync };
 }
+/** The toggle listener of a details element. The browser opens one by itself, for example when it finds text in it. When the
+ * application keeps its value then, no render follows, so the element is given the value again. */
+export function nativeToggle({ value, set }: Pick<ReturnType<typeof useValue<boolean>>, 'value' | 'set'>) {
+  return (event: Event) => {
+    const details = event.currentTarget as HTMLDetailsElement;
+    if (details.open === value.value) return;
+    set(details.open);
+    void nextTick(() => { if (details.open !== value.value) details.open = value.value; });
+  };
+}
 /** The listeners that write the held text back when the application refuses what the reader typed: the bound value then
  * stays as it was, so no render does it. Text in composition waits for its end, because a write would break it off. */
 export function showHeldText(element: Ref<HTMLInputElement | HTMLTextAreaElement | undefined>, held: () => string) {
