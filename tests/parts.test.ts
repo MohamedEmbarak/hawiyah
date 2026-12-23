@@ -1,11 +1,11 @@
 import '@angular/compiler';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as angular from '../packages/angular/dist/fesm2022/hawiyah-angular.mjs';
 import * as react from '../packages/react/src/index';
 import * as vanilla from '../packages/vanilla/src/index';
 import * as vue from '../packages/vue/src/index';
-import { readParts, readme, withTables } from '../scripts/parts.mjs';
+import { pageTables, readParts, readme, staleRows, withTables } from '../scripts/parts.mjs';
 import { stubNativeDialog } from './helpers/native-dialog';
 import { adapters, compared, isState, render, rendered, type Adapter, type Fixture, type Libraries, type Rendered } from './parts/support';
 
@@ -36,6 +36,7 @@ const unsettled: Record<string, string> = {
   'hw-calendar-day[data-outside]': 'in part `data-outside=""`, in part `"true"`', 'hw-calendar-day[data-selected]': 'the same', 'hw-calendar-day[aria-selected]': 'on the cell of the day in all four',
   'hw-pagination-gap-trigger[aria-disabled]': 'in a disabled fieldset, where the pagination without a framework has no such button',
   'hw-menu[data-side]': 'no component writes it, and no page explains it', 'hw-popover[data-side]': 'the same',
+  'hw-pin-input[data-size]': 'on an input that has the class itself; the component has no size yet',
 };
 const css = ['packages/styles/src', 'packages/styles/src/components'].flatMap(folder => readdirSync(folder).filter(file => file.endsWith('.css')).map(file => readFileSync(`${folder}/${file}`, 'utf8'))).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -131,5 +132,14 @@ describe('The parts of the components', () => {
   it('[PARTS-07] the tables of the README are written from the files', () => {
     const text = readFileSync(readme, 'utf8').replaceAll('\r\n', '\n');
     expect(text === withTables(text, files), 'packages/styles/README.md is behind packages/styles/parts: run node scripts/parts.mjs').toBe(true);
+  });
+
+  it('[PARTS-08] the tables of the parts on the page of a component say what the files say', () => {
+    const page = `# Tooltip\n\n${pageTables([files['tooltip']!])}\n\nTable: Keyboard interaction of Tooltip\n\n| Key | What it does |\n`;
+    expect(staleRows(page, files, 'tooltip')).toEqual([]);
+    expect(staleRows(page.replace('hw-tooltip-trigger', 'hw-tooltip-button'), files, 'tooltip').map(line => line.split('`')[1])).toEqual(['hw-tooltip-button', 'hw-tooltip-trigger']);
+    // Only the pages that wait for a release describe the lists of today.
+    const folder = 'docs/unreleased/components', pages = existsSync(folder) ? readdirSync(folder).flatMap(name => /^([a-z-]+)\.md$/.exec(name)?.[1] ?? []) : [];
+    expect(pages.flatMap(id => staleRows(readFileSync(`${folder}/${id}.md`, 'utf8'), files, id).map(line => `${folder}/${id}.md: ${line}`)), 'node scripts/parts.mjs --page <id> prints the tables of a page').toEqual([]);
   });
 });
