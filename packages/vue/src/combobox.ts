@@ -1,8 +1,8 @@
-import { computed, defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
+import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
 import type { PropType } from 'vue';
 import type { Option } from '@hawiyah/core';
 import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
-import type { ComboboxEvent } from '@hawiyah/core/internal';
+import type { ComboboxEvent, ComboboxState } from '@hawiyah/core/internal';
 import { decorate } from './field.js';
 import { appearanceProps, controlHandle, decorationProps, needText, textOf, useFailedSubmission, useField, useFormReset, useScriptFocus, useSettings, validity } from './shared.js';
 
@@ -49,11 +49,14 @@ export const Combobox = defineComponent({
       if (open && index >= 0) element.value?.ownerDocument.getElementById(`${field.id.value}-option-${index}`)?.scrollIntoView?.({ block: 'nearest' });
     }, { flush: 'post' });
     let lastEmitted: string | undefined;
+    // A second change before the next render builds on the first one, also when the state is bound.
+    let pending: ComboboxState | undefined;
+    const asked = () => pending ?? effective.value;
     function dispatch(event: ComboboxEvent) {
       if (blocked() && event.type !== 'close' && event.type !== 'reset') return;
-      const previous = effective.value;
+      const previous = asked();
       const next = transitionCombobox(previous, event, props.options);
-      state.value = next;
+      state.value = pending = next; void nextTick(() => { pending = undefined; });
       if (next.value !== previous.value) { lastEmitted = next.value; emit('update:modelValue', next.value); }
       if (next.open !== previous.open) emit('update:open', next.open);
     }
@@ -90,15 +93,15 @@ export const Combobox = defineComponent({
           onClick: (event: MouseEvent) => { if (!event.defaultPrevented && !open) dispatch({ type: 'open' }); },
           onKeydown: (event: KeyboardEvent) => {
             if (event.defaultPrevented || event.isComposing || blocked()) return;
-            const key = event.key;
+            const key = event.key, { open, activeIndex } = asked();
             if (key === 'ArrowDown' || key === 'ArrowUp' || (open && (key === 'PageDown' || key === 'PageUp'))) {
               event.preventDefault(); dispatch({ type: 'navigate', key, pageSize: getListboxPageSize(list.value) });
             } else if (key === 'Home' || key === 'End' || key === 'ArrowLeft' || key === 'ArrowRight') {
               // The input is editable: the caret moves, and visual focus returns from the list to the input.
-              if (open && state.value.activeIndex >= 0) dispatch({ type: 'deactivate' });
+              if (open && activeIndex >= 0) dispatch({ type: 'deactivate' });
             } else if (key === 'Enter') {
               // The active option, else the best match of a typed query; otherwise Enter stays with the form.
-              const option = getComboboxCommitOption(effective.value, props.options);
+              const option = getComboboxCommitOption(asked(), props.options);
               if (option) { event.preventDefault(); dispatch({ type: 'select', value: option.value }); }
             }
             else if (event.key === 'Escape' && open) { event.preventDefault(); event.stopPropagation(); dispatch({ type: 'close' }); }

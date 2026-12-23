@@ -13,12 +13,12 @@ import { HwTexts } from './text';
 @Component({
   selector: 'hw-date-fields', exportAs: 'hwDateFields', standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwDateFieldsComponent), multi: true }, { provide: NG_VALIDATORS, useExisting: forwardRef(() => HwDateFieldsComponent), multi: true }],
-  template: `<fieldset class="hw-field hw-date-fields" [id]="controlId" [disabled]="disabled" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="labelledBy" [attr.aria-describedby]="descriptionIds" [attr.aria-invalid]="invalid" ${groupFocus}>
+  template: `<fieldset class="hw-field hw-date-fields" [attr.data-size]="size" [attr.data-variant]="variant" [id]="controlId" [disabled]="disabled" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="labelledBy" [attr.aria-describedby]="descriptionIds" [attr.aria-invalid]="invalid" ${groupFocus}>
     @let shown = state;
     @if (label) {<legend class="hw-label" [class.hw-sr-only]="labelHidden">{{ label }}@if (required) {<span class="hw-required-marker" aria-hidden="true"> *</span>}</legend>}
     <div class="hw-date-fields-inputs">@for (part of partNames; track part) {<label class="hw-date-fields-part" [attr.data-part]="part">
       @if (partLabel(part); as text) {<span class="hw-label">{{ text }}</span>}
-      <input class="hw-input" type="text" inputmode="numeric" [id]="controlId + '-' + part" [attr.form]="form" [readOnly]="readOnly" [attr.autocomplete]="partAutocomplete(part)" [attr.aria-required]="required || null" [attr.aria-invalid]="(reported ? shown.part === part : submissionInvalid) || null" [value]="shown.parts[part]"
+      <input class="hw-input" [attr.data-size]="size" [attr.data-variant]="variant" type="text" inputmode="numeric" [id]="controlId + '-' + part" [attr.form]="form" [readOnly]="readOnly" [attr.autocomplete]="partAutocomplete(part)" [attr.aria-required]="required || null" [attr.aria-invalid]="(reported ? shown.part === part : submissionInvalid) || null" [value]="shown.parts[part]"
         (input)="type(part, $any($event.target))" (compositionstart)="composing = true" (compositionend)="composing = false; type(part, $any($event.target))">
     </label>}</div>
     @if (name) {<input type="hidden" [name]="name" [attr.form]="form" [value]="shown.value">}
@@ -51,6 +51,8 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
   @Input({ required: true }) invalidMessage = '';
   /** For a date outside the Umm al-Qura table. Required with that calendar. */
   @Input() unsupportedMessage = '';
+  @Input() size: 'sm' | 'md' | 'lg' = 'md';
+  @Input() variant: 'outline' | 'filled' = 'outline';
   protected readonly texts = new HwTexts('hw-date-fields');
   private get system(): CalendarSystem { return this.texts.shared('calendar', this.calendar) ?? 'gregory'; }
   protected readonly partNames = DATE_FIELD_PARTS;

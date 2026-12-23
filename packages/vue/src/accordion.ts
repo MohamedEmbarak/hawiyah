@@ -8,14 +8,14 @@ import type { PlainSlot } from './shared.js';
 export interface AccordionItem { value: string; title: string; content?: VNodeChild; /** Initially open; read only when neither `expanded` nor `defaultExpanded` is given. */ open?: boolean }
 const AccordionDetail = defineComponent({
   props: { title: { type: String, required: true }, open: Boolean, name: String },
-  emits: { change: (_open: boolean) => true },
+  emits: { change: (_open?: boolean) => true },
   slots: Object as SlotsType<{ title?: PlainSlot; default?: PlainSlot }>,
   setup(props, { slots, emit }) {
     const details = ref<HTMLDetailsElement>();
     const content = ref<HTMLElement>();
     const initialOpen = props.open;
     let motion: AccordionMotion | undefined;
-    const change = (next: boolean) => emit('change', next);
+    const change = (next?: boolean) => emit('change', next);
     const setupMotion = () => {
       motion?.destroy();
       if (props.name) details.value!.setAttribute('name', props.name); else details.value!.removeAttribute('name');
@@ -28,7 +28,7 @@ const AccordionDetail = defineComponent({
     onBeforeUnmount(() => motion?.destroy());
     return () => h('details', { ref: details, class: 'hw-accordion-item', name: props.name, open: initialOpen, onToggle: () => motion?.nativeToggle() }, [
       // A link, button or form control inside a rich title acts on its own and does not toggle the item.
-      h('summary', { class: 'hw-accordion-trigger', onClick: (event: MouseEvent) => { if ((event.target as Element).closest('a,button,input,select,textarea')) return; event.preventDefault(); change(!props.open); } }, slots.title?.() ?? props.title),
+      h('summary', { class: 'hw-accordion-trigger', onClick: (event: MouseEvent) => { if ((event.target as Element).closest('a,button,input,select,textarea')) return; event.preventDefault(); change(); } }, slots.title?.() ?? props.title),
       h('div', { ref: content, class: 'hw-accordion-content' }, slots.default?.()),
     ]);
   },
@@ -49,9 +49,14 @@ export const Accordion = defineComponent({
     const group = `hw-${useId()}`;
     const model = useValue<readonly string[] | undefined>(() => props.expanded, props.defaultExpanded, value => emit('update:expanded', [...value!]));
     // Until an item is toggled, the items with `open` are open, also those that arrive later.
-    const current = computed(() => { const values = model.value.value ?? props.items.filter(item => item.open).map(item => item.value); return props.exclusive ? values.slice(0, 1) : values; });
-    // A peer that closes because another item opened asks for a state that is already held: one change, one report.
-    const request = (value: string, open: boolean) => { if (open !== current.value.includes(value)) model.set(open ? props.exclusive ? [value] : [...current.value, value] : current.value.filter(other => other !== value)); };
-    return () => h('div', mergeProps(attrs, { class: 'hw-accordion' }), props.items.map((item, index) => h(AccordionDetail, { key: item.value, title: item.title, name: props.exclusive ? group : undefined, open: current.value.includes(item.value), onChange: (next: boolean) => request(item.value, next) }, { default: () => slots.content?.({ item, index }) ?? item.content, ...(slots.title ? { title: () => slots.title!({ item, index }) } : {}) })));
+    const shown = (held: readonly string[] | undefined) => { const values = held ?? props.items.filter(item => item.open).map(item => item.value); return props.exclusive ? values.slice(0, 1) : values; };
+    const current = computed(() => shown(model.value.value));
+    // Without `open` the item is toggled. A peer that closes because another item opened asks for a state that is already
+    // held: one change, one report.
+    const request = (value: string, open?: boolean) => {
+      const values = shown(model.asked()), opened = values.includes(value);
+      if (open !== opened) model.set(opened ? values.filter(other => other !== value) : props.exclusive ? [value] : [...values, value]);
+    };
+    return () => h('div', mergeProps(attrs, { class: 'hw-accordion' }), props.items.map((item, index) => h(AccordionDetail, { key: item.value, title: item.title, name: props.exclusive ? group : undefined, open: current.value.includes(item.value), onChange: (next?: boolean) => request(item.value, next) }, { default: () => slots.content?.({ item, index }) ?? item.content, ...(slots.title ? { title: () => slots.title!({ item, index }) } : {}) })));
   },
 });

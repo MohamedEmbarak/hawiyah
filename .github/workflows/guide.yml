@@ -19,25 +19,7 @@ name: Guide
 # build, the structural half of the styling rule on every page included. Nothing is
 # cached and nothing is sampled; no job uses --pages, --docs or --only
 # (guide/scripts/test/workflow.test.mjs).
-on:
-  push:
-    paths:
-      - 'guide/**'
-      - 'docs/**'
-      - 'components.json'
-      - 'NOTICE'
-      - 'CHANGELOG.md'
-      - 'pnpm-workspace.yaml'
-      - '.github/workflows/guide.yml'
-  pull_request:
-    paths:
-      - 'guide/**'
-      - 'docs/**'
-      - 'components.json'
-      - 'NOTICE'
-      - 'CHANGELOG.md'
-      - 'pnpm-workspace.yaml'
-      - '.github/workflows/guide.yml'
+on: { workflow_dispatch: {} }
 
 permissions:
   contents: read

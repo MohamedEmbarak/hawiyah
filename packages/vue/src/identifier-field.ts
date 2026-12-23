@@ -1,15 +1,16 @@
-import { computed, defineComponent, h, mergeProps, nextTick, onUpdated, ref, watch, watchEffect } from 'vue';
+import { computed, defineComponent, h, mergeProps, nextTick, ref, watch, watchEffect } from 'vue';
 import type { PropType } from 'vue';
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@hawiyah/core';
 import type { IdentifierFormat } from '@hawiyah/core';
 import { getIdentifierInputMode, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
-import { controlHandle, decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
+import { appearanceProps, controlHandle, decorationProps, joinIds, needText, optionalText, requiredMarker, useFailedSubmission, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
 
 /** An identity, registration or account number of a known format. Attributes reach the input. */
 export const IdentifierField = defineComponent({
   name: 'HwIdentifierField', inheritAttrs: false,
   props: {
     ...decorationProps,
+    ...appearanceProps,
     /** The canonical identifier: Latin digits, upper-case letters, no separators. It can be incomplete or invalid. */
     modelValue: String,
     defaultValue: { type: String, default: '' },
@@ -36,8 +37,8 @@ export const IdentifierField = defineComponent({
     const editing = ref(false);
     const shown = computed(() => draft.value !== undefined && normalize(draft.value) === current.value ? draft.value : editing.value ? current.value : formatIdentifier(current.value, props.format));
     const committed = ref(false);
-    // Kept here and not by useFailedSubmission: Vue applies the rule after the event, and only then is the validity right.
     const { failed } = field;
+    useFailedSubmission(element, failed);
     const reported = computed(() => violation.value !== '' && (committed.value || failed.value));
     const show = () => { if (element.value && element.value.value !== shown.value) element.value.value = shown.value; };
     let composing = false;
@@ -59,14 +60,12 @@ export const IdentifierField = defineComponent({
     });
     useFormReset(element, () => {
       const initial = normalize(props.defaultValue); if (initial !== current.value) model.set(initial);
-      draft.value = undefined; committed.value = false; failed.value = false;
+      draft.value = undefined; committed.value = false;
     }, show);
     watchEffect(() => {
       const message = needText('IdentifierField', 'invalidMessage', props.invalidMessage);
       setOwnValidity(element.value, violation.value ? message ?? ' ' : '');
     }, { flush: 'post' });
-    // After every render, because the browser's own `required` follows the value and the attribute, not the violation.
-    onUpdated(() => { if (failed.value && element.value?.validity.valid) failed.value = false; });
     // The reader did not commit a value that the application gives.
     watch(current, value => { if (value !== typed) { typed = value; committed.value = false; } });
     expose(controlHandle(element));
@@ -79,11 +78,11 @@ export const IdentifierField = defineComponent({
       return h('div', { class: 'hw-field' }, [
         label && h('label', { class: 'hw-label', id: `${decoration}-label`, for: control.id }, [label, control.required && requiredMarker()]),
         h('input', mergeProps(attrs, control, {
+          'data-size': props.size, 'data-variant': props.variant,
           ref: element, class: 'hw-input hw-identifier-field', type: 'text', dir: 'ltr', inputmode: mode, spellcheck: 'false', autocapitalize: mode === 'text' ? 'characters' : 'off',
           name: grouped ? undefined : props.name, form: props.form, disabled: props.disabled, readonly: props.readonly, value: shown.value,
           'aria-describedby': joinIds(describedBy, error && `${decoration}-error`), 'aria-invalid': reported.value ? true : invalid,
           onInput: (event: Event) => type(event.target as HTMLInputElement),
-          onInvalid: () => { failed.value = true; },
           onCompositionstart: () => { composing = true; },
           onCompositionend: (event: Event) => { composing = false; type(event.target as HTMLInputElement); },
         })),

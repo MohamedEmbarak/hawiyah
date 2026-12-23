@@ -5,7 +5,7 @@ discovers them; direct `create{Name}` controllers return idempotent `destroy()`,
 `focus(options?)` where the root is not the control.
 Every option `on<Name>` has a bubbling `hw:change` event whose `detail` key is
 `<name>` (a state without "Change": `onValueChange` is `detail.value`, `onAction`
-is `detail.action`). Supply visible
+is `detail.action`); its type is `{Name}ChangeDetail`. Supply visible
 labels, hint/error IDs, native input names and disabled/required state.
 Static/native recipes at the end require no enhancement.
 
@@ -301,6 +301,52 @@ when the value changed.
 `onSelect` fires even when confirming the current date; value callbacks fire only
 when the value changes. The composed picker emits one public value event.
 
+DateFields asks for a date the reader knows, and IdentifierField for a number of a
+known format. Both are authored markup; the messages are attributes of the root:
+
+```html
+<fieldset class="hw-field hw-date-fields" data-hw="date-fields" data-hw-name="birth" data-hw-required="true"
+  data-hw-min="1900-01-01" data-hw-max="2026-12-31" data-hw-autocomplete="bday" aria-describedby="birth-hint"
+  data-hw-required-message="Enter your date of birth."
+  data-hw-incomplete-message="Enter the day, the month and the four digits of the year."
+  data-hw-invalid-message="Enter a real date from 1900-01-01 to 2026-12-31.">
+  <legend class="hw-label">Date of birth<span class="hw-required-marker" aria-hidden="true"> *</span></legend>
+  <div class="hw-date-fields-inputs">
+    <label class="hw-date-fields-part" data-part="day"><span class="hw-label">Day</span><input class="hw-input" type="text" inputmode="numeric" data-hw-part="day"></label>
+    <label class="hw-date-fields-part" data-part="month"><span class="hw-label">Month</span><input class="hw-input" type="text" inputmode="numeric" data-hw-part="month"></label>
+    <label class="hw-date-fields-part" data-part="year"><span class="hw-label">Year</span><input class="hw-input" type="text" inputmode="numeric" data-hw-part="year"></label>
+  </div>
+  <p class="hw-hint" id="birth-hint">As written in your passport, for example 27 3 1990.</p>
+</fieldset>
+<div class="hw-field" data-hw="identifier-field" data-hw-format="national-id"
+  data-hw-invalid-message="Enter the 10 digits of a national ID number. The first digit is 1.">
+  <label class="hw-label" for="national-id">National ID number</label>
+  <input class="hw-input" id="national-id" name="national-id" type="text" inputmode="numeric" aria-describedby="national-id-hint" data-hw-identifier-input>
+  <p class="hw-hint" id="national-id-hint">10 digits that start with 1.</p>
+</div>
+```
+
+`createDateFields(root, options)` returns `value` (the ISO date, `''` while the inputs
+are empty or hold no valid date), `calendar`, `setValue(value)`, which reports nothing,
+`setCalendar(calendar)` and `destroy()`. Its other attributes are `data-hw-value`,
+`data-hw-calendar` (`gregory`, the default, or `islamic-umalqura`) and
+`data-hw-unsupported-message`, required with that calendar. `data-hw-label`,
+`data-hw-day-label`, `data-hw-month-label` and `data-hw-year-label` name what the
+markup leaves without a name. With a name, a hidden input after the row holds the date.
+`disabled` belongs on the fieldset, `readonly` on the three inputs and `form` on them.
+`data-size` and `data-variant` of the fieldset apply to the inputs that state none.
+
+`createIdentifierField(root, options)` returns `value`, the number without spaces, and
+`setValue(value)`, which reports nothing, and `destroy()`. `data-hw-format` is
+`national-id`, `residency`, `commercial-registration` or `iban`, or a rule as JSON:
+`data-hw-format='{"length":10,"prefix":["1","2"],"characters":"digits"}'`. Without a
+known format it throws. With a format in groups, a hidden input takes over the `name`.
+
+Both leave every typed character in view and remove an authored `maxlength`. Their
+message is written as the one of DatePicker is, into an empty `[data-hw-error]` or a new
+`p.hw-error[role=alert]` after the hint, when focus leaves the field or after a failed
+submission. An authored `.hw-error` with text wins.
+
 ```html
 <fieldset class="hw-toggle-group" data-hw="toggle-group" aria-describedby="view-hint"><legend class="hw-label">View<span class="hw-required-marker" aria-hidden="true"> *</span></legend><label><input type="radio" name="view" value="list" required>List</label><label><input type="radio" name="view" value="grid" required>Grid</label><p class="hw-hint" id="view-hint">Choose how results are shown.</p></fieldset>
 <div class="hw-toggle-group" data-hw="toggle-group" data-hw-multiple="true" role="group" aria-label="Text style"><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-value="bold" aria-pressed="false">Bold</button><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-value="italic" aria-pressed="false">Italic</button></div>
@@ -529,6 +575,17 @@ Standard form attributes and ARIA relationships belong on the button itself.
 The existing `data-icon-only` marker remains supported. Decorative background
 circles use `.hw-icon-background` around `.hw-icon`; they are not buttons.
 
+An icon and a Featured icon are authored markup as well. An icon beside a text is hidden;
+one that says something on its own has `role="img"` and an `aria-label` instead. The
+arrows to the left, to the right and out of the page, and an own arrow, take
+`data-directional="true"`:
+
+```html
+<span class="hw-icon" data-icon="home-01" aria-hidden="true"></span>
+<span class="hw-icon" data-icon="lock-password" role="img" aria-label="Private"></span>
+<span class="hw-icon-background" data-variant="featured" data-size="lg" data-tone="primary" data-style="light" data-shape="square" aria-hidden="true"><span class="hw-icon" data-icon="home-01"></span></span>
+```
+
 ## Responsive tabs
 
 `createTabs(root, { value, activationMode, overflow, overflowLabel,
@@ -635,7 +692,8 @@ fetched or executed.
 
 The generated popup sits inside `.hw-search-control`, with `.hw-search-suggestions`
 listbox and `.hw-search-option` rows. Only opt-in fields receive combobox roles,
-expanded/active-descendant state and disabled native browser autocomplete. Match
+expanded/active-descendant state and `autocomplete="off"`, unless the input has
+an `autocomplete` of its own. Match
 segments are created with text nodes and `strong`, including strings that resemble
 HTML. The listbox is named by the field label. A separate polite status reports available results. Empty queries and zero
 matches never display an empty popup.

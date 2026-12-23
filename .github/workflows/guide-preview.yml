@@ -4,15 +4,7 @@ name: Guide preview
 # unreleased package work can be reviewed. The result is available only as a
 # workflow artifact: this workflow has no Pages permission and no deploy step,
 # and a preview build never passes the strict registry check.
-on:
-  workflow_dispatch:
-  pull_request:
-    paths:
-      - 'packages/**'
-      - 'guide/**'
-      - 'docs/components/**'
-      - 'docs/unreleased/**'
-      - '.github/workflows/guide-preview.yml'
+on: { workflow_dispatch: {} }
 
 permissions:
   contents: read

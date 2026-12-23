@@ -30,7 +30,7 @@ describe('Alert', () => {
     expect(plain!.querySelector('button')).toBeNull();
     const button = dismissable!.querySelector('button')!;
     expect(attributesOf(button)).toEqual({ 'aria-label': 'Dismiss', class: 'hw-button hw-alert-dismiss', 'data-size': 'md', 'data-variant': 'ghost', type: 'button' });
-    expect(attributesOf(button.firstElementChild!)).toEqual({ 'aria-hidden': 'true', class: 'hw-icon', 'data-icon': 'cancel-01', 'data-size': 'md' });
+    expect(attributesOf(button.firstElementChild!)).toEqual({ 'aria-hidden': 'true', class: 'hw-icon', 'data-icon': 'cancel-01', 'data-size': 'md', size: 'md' });
     // The button follows the content box and is the last child of the alert.
     expect(contentOf(dismissable!).map(node => (node as Element).localName)).toEqual(['div', 'button']);
   });
@@ -121,7 +121,7 @@ describe('Chip', () => {
     const [removable, plain, disabled] = [...root.querySelectorAll('.hw-chip')];
     expect(removable!.localName).toBe('hw-chip'); expect(attributesOf(removable!)).toEqual({ class: 'hw-chip', 'data-tone': 'neutral' });
     const button = removable!.querySelector('button')!;
-    expect(attributesOf(button)).toEqual({ 'aria-label': 'Remove Riyadh', type: 'button' }); expect(contentOf(button).map(node => markup(node as Element))).toEqual(['<span aria-hidden="true" class="hw-icon" data-icon="cancel-01" data-size="md"></span>']);
+    expect(attributesOf(button)).toEqual({ 'aria-label': 'Remove Riyadh', type: 'button' }); expect(contentOf(button).map(node => markup(node as Element))).toEqual(['<hw-icon aria-hidden="true" class="hw-icon" data-icon="cancel-01" data-size="md" size="md"></hw-icon>']);
     expect(attributesOf(plain!)).toEqual({ class: 'hw-chip', 'data-size': 'sm', 'data-tone': 'info', 'data-variant': 'outline' });
     expect(disabled!.querySelector('button')!.disabled).toBe(true);
   });

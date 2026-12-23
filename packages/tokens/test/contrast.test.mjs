@@ -76,8 +76,8 @@ for (const [name, theme] of Object.entries(source.themes)) {
     test(`${name} ${mode}: the fills of hover and read-only differ from the box under them and keep their text readable`, () => {
       const on = (foreground, background) => Math.min(...['canvas', 'surface', 'surface-raised'].map(surface => ratio(color[foreground], color[background], color[surface])));
       for (const text of ['text', 'text-muted', 'text-subtle', 'link-hover', 'link-neutral', 'on-action-secondary']) assert.ok(on(text, 'surface-hover') >= 4.5, `${text}/surface-hover: ${on(text, 'surface-hover').toFixed(2)}:1`);
-      // The label of a soft or a pressed button takes the link colour while its tint is one step stronger.
-      assert.ok(on('link', 'primary-subtle-hover') >= 4.5, `link/primary-subtle-hover: ${on('link', 'primary-subtle-hover').toFixed(2)}:1`);
+      // The stylesheets mix a deeper shade of primary-text for a label on this fill; control-states.test.ts measures it.
+      assert.ok(on('text', 'primary-subtle-hover') >= 4.5, `text/primary-subtle-hover: ${on('text', 'primary-subtle-hover').toFixed(2)}:1`);
       for (const line of ['border-strong', 'focus', 'focus-contrast']) assert.ok(on(line, 'surface-hover') >= 3, `${line}/surface-hover: ${on(line, 'surface-hover').toFixed(2)}:1`);
       // The smallest step of the source is neutral-100 on white, 1.10:1. Less than 1.08:1 is not seen.
       const steps = [
@@ -89,6 +89,26 @@ for (const [name, theme] of Object.entries(source.themes)) {
         const measured = ratio(color[fill], flat);
         assert.ok(measured >= 1.08, `${fill}/${under}: ${measured.toFixed(2)}:1`);
       }
+    });
+    test(`${name} ${mode}: rows on a grey panel, filled fields, stars and the edge of a card`, () => {
+      const on = (foreground, background) => Math.min(...['canvas', 'surface', 'surface-raised'].map(surface => ratio(color[foreground], color[background], color[surface])));
+      const readable = [
+        ...['text', 'text-muted', 'text-subtle', 'link-hover'].map(text => [text, 'surface-muted-hover']),
+        // The placeholder of a filled field is written in field-helper.
+        ...['field-background-lighter', 'field-background-darker'].flatMap(fill => ['text', 'text-muted', 'field-helper'].map(text => [text, fill])),
+        ['field-placeholder', 'field-background'],
+      ];
+      for (const [text, fill] of readable) assert.ok(on(text, fill) >= 4.5, `${text}/${fill}: ${on(text, fill).toFixed(2)}:1`);
+      // The marker of a current row and the stars are shapes, not text.
+      for (const [shape, fill] of [['primary-text', 'surface-muted-hover'], ['rating-pressed', 'surface'], ['rating-pressed', 'canvas']]) assert.ok(on(shape, fill) >= 3, `${shape}/${fill}: ${on(shape, fill).toFixed(2)}:1`);
+      for (const [fill, under] of [['surface-muted-hover', 'surface-muted'], ['field-background-lighter', 'field-background'], ['field-background-darker', 'field-background-lighter']])
+        assert.ok(on(fill, under) >= 1.08, `${fill}/${under}: ${on(fill, under).toFixed(2)}:1`);
+      // One grey for what does not react and for what is under the pointer: a second name, so an application changes both at once.
+      assert.equal(values.color['surface-subtle'].$value, '{color.surface-hover}');
+      // What is empty or an edge is quieter than what is filled in or written.
+      for (const [quiet, loud, under, share] of [['field-placeholder', 'text', 'field-background', 0.6], ['rating-empty', 'rating-fill', 'surface', 1], ['card-border', 'card-text', 'card', 0.5]])
+        assert.ok(on(quiet, under) < on(loud, under) * share, `${quiet} ${on(quiet, under).toFixed(2)}:1, ${loud} ${on(loud, under).toFixed(2)}:1 on ${under}`);
+      if (mode === 'dark') assert.equal(color['card-border'].toLowerCase(), color.border.toLowerCase());
     });
     test(`${name} ${mode}: every hover colour differs from the colour at rest`, () => {
       const steps = Object.keys(color).filter(key => key.endsWith('-hover') && color[key.slice(0, -6)]);

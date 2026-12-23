@@ -5,6 +5,7 @@ import { copyFeedbackIcons, createCopyFeedback } from '@hawiyah/core/internal';
 import type { CopyFeedbackState, CopyResult } from '@hawiyah/core';
 import type { CopyFeedback } from '@hawiyah/core/internal';
 import type { ButtonProps } from './button.js';
+import { Icon } from './icon.js';
 import { cx, text } from './shared.js';
 
 export type { CopyResult, CopyStatus } from '@hawiyah/core';
@@ -39,7 +40,7 @@ export function CopyButton({ text: value, label, copiedMessage, failedMessage, d
   }, []);
   const status = state === 'idle' ? undefined : messages[state];
   return <span className={cx('hw-copy', className)} style={style} data-state={state}>
-    <button {...props} type="button" className={display === 'text' ? 'hw-button' : 'hw-button hw-icon-button'} data-variant={variant} data-size={size} aria-label={display === 'text' ? undefined : name} disabled={disabled} onClick={event => { onClick?.(event); if (!disabled) void controller.current?.copy(); }}><span className="hw-icon" data-icon={copyFeedbackIcons[state]} aria-hidden="true" />{display === 'text' ? name : null}</button>
+    <button {...props} type="button" className={display === 'text' ? 'hw-button' : 'hw-button hw-icon-button'} data-variant={variant} data-size={size} aria-label={display === 'text' ? undefined : name} disabled={disabled} onClick={event => { onClick?.(event); if (!disabled) void controller.current?.copy(); }}><Icon name={copyFeedbackIcons[state]} />{display === 'text' ? name : null}</button>
     <span className="hw-copy-message" role="status" aria-live="polite" aria-atomic="true">{status || null}</span>
   </span>;
 }

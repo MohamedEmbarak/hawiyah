@@ -1,5 +1,5 @@
-import type { Page } from '@playwright/test';
-import { openCase, section, type Adapter, type OpenOptions } from './support';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { computed, openCase, section, type Adapter, type OpenOptions } from './support';
 
 /** What the reader sees of one control. Colours are flat: an alpha colour is laid on what is under it. */
 export interface Look {
@@ -12,8 +12,10 @@ export interface Look {
   height: number;
   radius: string;
 }
-/** The focus ring of one control, with its contrast to what it lies on. */
-export interface Ring { style: string; width: string; offset: string; around: number; inside: number }
+/** The focus ring of one control with its colour, its contrast to what it lies on, the edge of the focused control, and the texts beside the control that the ring covers. */
+export interface Ring { ring: { style: string; width: string; offset: string }; color: string; edge: string; around: number; inside: number; covers: string[] }
+/** The text of a label, a hint or an error, and its distance to what is above it; for a label, to what is below it. */
+export interface Words { text: string; gap: number }
 interface Tools {
   look(element: Element, text?: Element): Look;
   flat(color: string, under: string): string;
@@ -72,6 +74,11 @@ export async function looks(page: Page, adapter: Adapter, selector: string, text
   })), [selector, text] as const);
 }
 
+/** What another adapter must show too. Each browser counts a height in fractions of a pixel of its own, which change with the place on the page. */
+export function like(all: Record<string, Look>): Record<string, Look> {
+  return Object.fromEntries(Object.entries(all).map(([name, look]) => [name, { ...look, height: expect.closeTo(look.height, 0) as unknown as number }]));
+}
+
 /** Colour tokens as flat colours. */
 export async function tokens(page: Page, ...names: string[]): Promise<Record<string, string>> {
   return section(page, 'vanilla').evaluate((root, all) => Object.fromEntries(all.map((name) => [name, window.hwLook.token(root, name)])), names);
@@ -84,7 +91,47 @@ export async function rings(page: Page, adapter: Adapter, controls: readonly (re
     const control = root.querySelector<HTMLElement>(`[data-look="${name}"] ${selector}`)!; control.focus();
     if (!control.matches(':focus-visible')) throw new Error(`${name} has no keyboard focus`);
     const element = drawn ? control.closest(drawn)! : control, style = getComputedStyle(element), around = window.hwLook.fill(element.parentElement), inside = window.hwLook.fill(element);
-    return { name, style: style.outlineStyle, width: style.outlineWidth, offset: style.outlineOffset, around: [window.hwLook.flat(style.outlineColor, around), around], inside: [window.hwLook.flat(style.outlineColor, inside), inside] };
+    const color = window.hwLook.flat(style.outlineColor, inside);
+    const own = element.getBoundingClientRect(), reach = Number.parseFloat(style.outlineOffset) + Number.parseFloat(style.outlineWidth), walker = document.createTreeWalker(element.closest('[data-look]')!, NodeFilter.SHOW_TEXT), covers: string[] = [];
+    while (walker.nextNode()) {
+      const text = walker.currentNode, range = document.createRange(); range.selectNodeContents(text);
+      if (text.textContent!.trim() && !element.contains(text) && !text.parentElement!.closest('.hw-sr-only') && [...range.getClientRects()].some((box) => Math.min(box.right, own.right + reach) - Math.max(box.left, own.left - reach) > 0.5 && Math.min(box.bottom, own.bottom + reach) - Math.max(box.top, own.top - reach) > 0.5)) covers.push(text.textContent!.trim());
+    }
+    return { name, ring: { style: style.outlineStyle, width: style.outlineWidth, offset: style.outlineOffset }, color, edge: window.hwLook.look(element).edge, covers, around: [window.hwLook.flat(style.outlineColor, around), around], inside: [color, inside] };
   }), controls);
-  return Object.fromEntries(found.map(({ name, around, inside, ...ring }) => [name, { ...ring, around: ratio(around[0]!, around[1]!), inside: ratio(inside[0]!, inside[1]!) }]));
+  return Object.fromEntries(found.map(({ name, around, inside, ...rest }) => [name, { ...rest, around: ratio(around[0]!, around[1]!), inside: ratio(inside[0]!, inside[1]!) }]));
+}
+
+/** The label, the hint and the error in each named box whose name ends in `state`. */
+export async function wording(page: Page, adapter: Adapter, state: string): Promise<Record<string, Record<'label' | 'hint' | 'error', Words | null>>> {
+  return section(page, adapter).evaluate((root, end) => Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-look]')].filter((holder) => holder.dataset.look!.endsWith(` ${end}`)).map((holder) => {
+    const seen = [...holder.querySelectorAll('*')].filter((element) => element.getClientRects().length && !element.closest('.hw-sr-only'));
+    const part = (selector: string, side: 'above' | 'below') => {
+      const element = holder.querySelector(selector); if (!element) return null;
+      const style = getComputedStyle(element), { top, bottom } = element.getBoundingClientRect();
+      const boxes = seen.filter((other) => element.compareDocumentPosition(other) === (side === 'above' ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING)).map((other) => other.getBoundingClientRect());
+      return { text: `${style.fontSize}/${style.lineHeight} ${style.fontWeight} ${style.color}`, gap: Math.round(side === 'above' ? top - Math.max(...boxes.map((box) => box.bottom)) : Math.min(...boxes.map((box) => box.top)) - bottom) };
+    };
+    return [holder.dataset.look!, { label: part('legend, .hw-label', 'below'), hint: part('.hw-hint', 'above'), error: part('.hw-error', 'above') }];
+  })), state);
+}
+
+/** The colours that the browser painted across the starting edge of an element, halfway down, 3px on each side. They are
+    pixels of the screen: a line that starts between two CSS pixels would lose its colour in a scaled picture. */
+export async function paintedEdge(page: Page, element: Locator): Promise<string[]> {
+  await element.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = (await element.boundingBox())!, { direction } = await computed(element, ['direction']);
+  const image = await page.screenshot({ scale: 'device', clip: { x: Math.round(direction === 'rtl' ? x + width : x) - 3, y: Math.round(y + height / 2), width: 6, height: 1 } });
+  return page.evaluate(async (data) => {
+    const bitmap = await createImageBitmap(await (await fetch(data)).blob()), context = Object.assign(document.createElement('canvas'), { width: bitmap.width, height: 1 }).getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const { data: pixels } = context.getImageData(0, 0, bitmap.width, 1);
+    return Array.from({ length: bitmap.width }, (_, index) => `rgb(${[...pixels.slice(index * 4, index * 4 + 3)].join(', ')})`);
+  }, `data:image/png;base64,${image.toString('base64')}`);
+}
+
+/** Whether one of the painted colours is `color`. On a curve, a browser that draws without a graphics card mixes a tenth of the ground into it. */
+export function painted(colors: readonly string[], color: string): boolean {
+  const channels = (value: string) => value.match(/\d+/g)!.map(Number), wanted = channels(color);
+  return colors.some((value) => channels(value).every((channel, index) => Math.abs(channel - wanted[index]!) <= 24));
 }

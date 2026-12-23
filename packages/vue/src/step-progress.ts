@@ -3,7 +3,7 @@ import type { PropType } from 'vue';
 import { getStepProgressState } from '@hawiyah/core/internal';
 import { Stepper } from './stepper.js';
 import type { StepItem } from './stepper.js';
-import { needText, optionalText, ownText, rootLabel, stepperOwner, textOf, withoutName } from './shared.js';
+import { cssValue, needText, optionalText, ownText, rootLabel, stepperOwner, textOf, withoutName } from './shared.js';
 
 /** Where the reader is in a sequence of steps: the Stepper list, or a ring with the current and the next step. It moves nothing by itself. */
 export const StepProgress = defineComponent({
@@ -40,7 +40,7 @@ export const StepProgress = defineComponent({
       return h('div', mergeProps(withoutName(attrs), { class: 'hw-stepper-responsive', 'data-display': props.display, 'data-tone': props.tone }), [
         h(Stepper, { items: props.items, current: props.current, activeIndex: props.activeIndex, completeLabel, upcomingLabel, ...naming }),
         h('div', { class: 'hw-stepper-mobile', role: 'group', ...naming }, [
-          h('span', { class: 'hw-stepper-ring', 'aria-hidden': 'true', style: { '--hw-step-progress': `${state.progress}%` } }, `${print(state.position)}/${print(state.total)}`),
+          h('span', { class: 'hw-stepper-ring', 'aria-hidden': 'true', ...cssValue('--hw-step-progress', `${state.progress}%`) }, `${print(state.position)}/${print(state.total)}`),
           h('div', { class: 'hw-stepper-summary' }, [
             position && h('p', { class: 'hw-stepper-position' }, position),
             state.current && h('strong', {}, state.current.label),

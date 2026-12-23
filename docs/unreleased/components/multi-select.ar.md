@@ -3,7 +3,7 @@ source:
   summary: 4949377cce05
   example: ed9b99477fac
   variants-and-states: a2dbb5f30f77
-  api: 460791f7079f
+  api: 2bece1cb7910
   accessibility: 05fced9260a7
   rtl-and-localisation: 7e878cc10f92
   platforms-code-reference: f61e8426b9a2
@@ -380,7 +380,7 @@ export class ExampleComponent {
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
-| `update:modelValue` | event | `(value: readonly string[]) => void` | `false` | — |
+| `update:modelValue` | event | `(value: string[]) => void` | `false` | — |
 
 يربط `v-model` مصفوفة القيم المحدَّدة، وتضبط الخاصية `defaultValue` التحديد الأولي لمجموعة غير متحكَّم فيها. والخصائص `options` و`searchLabel` و`emptyMessage` و`getResultsMessage` مطلوبة. وتُعرض `emptyMessage` نصًّا إرشاديًا بين الخيارات عندما لا يطابق أي خيار، وتملأ `getResultsMessage` منطقة حالة غير مقاطِعة تبقى فارغة حتى يصفّي القارئ. وتعرض `getSelectedMessage` فقرة الحالة الظاهرة. والخاصيتان `disabled` و`readonly` منطقيتان: تبقى مربعات الاختيار المخصّصة للقراءة فقط قابلة للتركيز، وتحمل `aria-disabled="true"`. وتحتاج `required` إلى `requiredMessage`؛ واشرح الحد الأدنى للتحديد في `hint`. وتصل الخصائص الأخرى، مثل `name`، إلى المكوّن، وتُكتب `name` على عناصر إدخال مخفية متكرّرة للقيم المحدَّدة. ولا يسرد الجدول أي منفذ لأن الإصدار المنشور لا يقرأ أي منفذ.
 
@@ -402,7 +402,7 @@ export class ExampleComponent {
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
 | `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `string[]` | `false` | `[]` |
+| `value` | input | `readonly string[]` | `false` | `[]` |
 | `readOnly` | input | `boolean` | `false` | `false` |
 | `options` | input | `readonly Option[]` | `false` | `[]` |
 | `searchLabel` | input | `string` | `true` | — |

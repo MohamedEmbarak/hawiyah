@@ -5,6 +5,7 @@ import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
 import { Chip } from './chip.js';
 import { Button } from './button.js';
+import { Icon } from './icon.js';
 import { assignRef, cx, focusSummary, rootLabel, text, useControllable, useRootRef } from './shared.js';
 import type { RootName } from './shared.js';
 
@@ -71,7 +72,7 @@ export function FilterPanel({ label, filterLabel, activeCount = 0, getActiveMess
   useLayoutEffect(() => { if (!onClear) { cleared.current?.(); cleared.current = undefined; } }, [onClear]);
   return <form {...props} className={cx('hw-filter-panel', className)} action={action} method={method} aria-label={rootLabel('FilterPanel', props, label)} data-open={open} onSubmit={submit}
     onInvalidCapture={event => { onInvalidCapture?.(event); if (event.currentTarget.dataset.open !== 'true') follow(event.currentTarget, true); }}>
-    <Button variant="outline" className="hw-filter-panel-toggle" aria-expanded={open} aria-controls={contentId} onClick={() => setOpen(!open)}><span className="hw-icon" data-icon="filter-horizontal" aria-hidden="true" />{text('FilterPanel', 'filterLabel', filterLabel)}{active && <> <span className="hw-filter-panel-count">{active}</span></>}</Button>
+    <Button variant="outline" className="hw-filter-panel-toggle" aria-expanded={open} aria-controls={contentId} onClick={() => setOpen(held => !held)}><Icon name="filter-horizontal" />{text('FilterPanel', 'filterLabel', filterLabel)}{active && <> <span className="hw-filter-panel-count">{active}</span></>}</Button>
     <div ref={content} className="hw-filter-panel-content" id={contentId}>
       {children}
       <div className="hw-filter-panel-actions">
@@ -96,10 +97,10 @@ export function FilterGroup({ label, open: controlled, defaultOpen = true, onOpe
   const generated = useId(), labelId = `${props.id ?? `hw-filter-group-${generated}`}-label`;
   const { open, setOpen, follow } = useDisclosure<HTMLDetailsElement>(controlled, defaultOpen, onOpenChange, (details, next) => { if (details.open !== next) details.open = next; });
   const [, assign] = useRootRef(ref, focusSummary);
-  return <details {...props} ref={assign} className={cx('hw-filter-group', className)} aria-labelledby={props['aria-labelledby'] ?? (hasText(props['aria-label']) ? undefined : labelId)} open={open}
+  return <details {...props} ref={assign} className={cx('hw-filter-group', className)} aria-labelledby={props['aria-labelledby'] ?? (hasText(props['aria-label']) || !hasText(label) ? undefined : labelId)} open={open}
     onToggle={event => { onToggle?.(event); const details = event.currentTarget; if (details.open !== open) follow(details, details.open); }}
     onInvalidCapture={event => { onInvalidCapture?.(event); if (!event.currentTarget.open) follow(event.currentTarget, true); }}>
-    <summary className="hw-filter-group-summary" id={labelId} onClick={event => { event.preventDefault(); setOpen(!open); }}>{text('FilterGroup', 'label', label)}</summary>
+    <summary className="hw-filter-group-summary" id={labelId} onClick={event => { event.preventDefault(); setOpen(held => !held); }}>{text('FilterGroup', 'label', label)}</summary>
     <div className="hw-filter-group-content">{children}</div>
   </details>;
 }

@@ -9,6 +9,8 @@ export { Field } from './field.js';
 export { Tooltip } from './tooltip.js';
 export type { TabItem } from './tabs.js';
 export { Badge } from './badge.js';
+export { Icon } from './icon.js';
+export { FeaturedIcon } from './featured-icon.js';
 export { Alert } from './alert.js';
 export { Pagination } from './pagination.js';
 export { Progress } from './progress.js';
@@ -51,6 +53,7 @@ export { Container, Stack, Inline, Grid, Columns, Sidebar, Center, Spacer, Aspec
 export { AppShell } from './app-shell.js';
 export { PortalLayout } from './portal-layout.js';
 export type { CalendarSystem, Direction, FileUploadItem, HeadingLevel, LayoutProps, Option, Orientation, Responsive } from '@hawiyah/core';
+export type { IconName } from '@hawiyah/core';
 
 export type { SecondaryNavItem } from './secondary-nav.js';
 export type { PortalLayoutHeaderProps, PortalLayoutFooterProps } from './portal-layout.js';

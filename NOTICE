@@ -12,6 +12,13 @@ HijriDate 2.3.0, Copyright (c) 2018 Mohammed Alshehri, licensed under MIT.
 The full notice and provenance are in packages/core/third-party in the
 source repository and third-party in the core package.
 
+The script for pages without a build step, dist/browser/hawiyah.min.js in
+@hawiyah/vanilla, also includes @internationalized/date, Copyright 2020 Adobe,
+licensed under the Apache License, Version 2.0, and the calendar table above
+with its full notice. Portions of @internationalized/date are based on code
+from the TC39 Temporal proposal and from ICU; the NOTICE file of its source
+repository, https://github.com/adobe/react-spectrum, holds their licences.
+
 Brand source fonts are licensed separately under the SIL Open Font License
 1.1. The unmodified notices accompany their files in brand/third-party.
 Font software and third-party dependencies retain their own licenses.

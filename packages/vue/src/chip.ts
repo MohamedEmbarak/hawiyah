@@ -1,6 +1,7 @@
 import { defineComponent, h, mergeProps, onUnmounted } from "vue";
 import type { PropType, SlotsType } from "vue";
 import { prepareRemovalFocus } from "@hawiyah/core";
+import { Icon } from "./icon.js";
 import { listener, listens, needText } from "./shared.js";
 import type { PlainSlot } from "./shared.js";
 
@@ -46,7 +47,7 @@ export const Chip = defineComponent({
                   emit("remove");
                 },
               },
-              h('span', { class: 'hw-icon', 'data-icon': 'cancel-01', 'data-size': 'md', 'aria-hidden': 'true' }),
+              h(Icon, { name: 'cancel-01', size: 'md' }),
             ),
         ],
       );

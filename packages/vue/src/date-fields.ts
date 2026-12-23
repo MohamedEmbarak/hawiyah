@@ -4,13 +4,14 @@ import { observeFieldValue, parseDateFields } from '@hawiyah/core';
 import type { CalendarSystem, DateFieldPart, DateFieldParts, DateFieldsViolation } from '@hawiyah/core';
 import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, normalizeDateFieldText, rewriteInputText, setOwnValidity, splitDateMessage } from '@hawiyah/core/internal';
 import type { DateFieldsDraft } from '@hawiyah/core/internal';
-import { controlHandle, decorationProps, joinIds, needText, optionalText, requiredMarker, sharedText, useField, useFieldFocus, useFormReset, useSettings, useValue } from './shared.js';
+import { appearanceProps, controlHandle, decorationProps, joinIds, needText, optionalText, requiredMarker, sharedText, useFailedSubmission, useField, useFieldFocus, useFormReset, useSettings, useValue } from './shared.js';
 
 /** A known date, such as a birth date, typed as day, month and year. Attributes reach the fieldset. */
 export const DateFields = defineComponent({
   name: 'HwDateFields', inheritAttrs: false,
   props: {
     ...decorationProps,
+    ...appearanceProps,
     /** The Gregorian ISO date in either calendar, '' while the inputs are empty or hold no valid date. */
     modelValue: String,
     defaultValue: { type: String, default: '' },
@@ -54,8 +55,9 @@ export const DateFields = defineComponent({
     const state = computed(() => getDateFieldsState(model.value.value, draft.value, options.value));
     // Shown once focus left the group with it, or after a failed submission; an unshown value is reported at once.
     const committed = ref<DateFieldsViolation>('');
-    // Kept here and not by useFailedSubmission: Vue applies the rule after the event, and only then is the validity right.
+    // Not the state of `field`: a failed submission marks the input to correct, not the group.
     const failed = ref(false);
+    useFailedSubmission(element, failed);
     const reported = computed(() => state.value.violation !== '' && (failed.value || state.value.unshown || committed.value === state.value.violation));
     const message = computed(() => {
       const { violation } = state.value;
@@ -90,10 +92,9 @@ export const DateFields = defineComponent({
     watchEffect(() => {
       const inputs = DATE_FIELD_PARTS.map(part => input(part));
       inputs.forEach((target, index) => setOwnValidity(target, state.value.part === DATE_FIELD_PARTS[index] ? message.value ?? ' ' : ''));
-      if (failed.value && inputs.every(target => target?.validity.valid)) failed.value = false;
     }, { flush: 'post' });
     useFieldFocus(element, { leave: () => { if (!props.readonly) committed.value = state.value.violation === 'empty' ? '' : state.value.violation; } });
-    useFormReset(element, () => { draft.value = undefined; committed.value = ''; failed.value = false; model.set(props.defaultValue); }, () => {
+    useFormReset(element, () => { draft.value = undefined; committed.value = ''; model.set(props.defaultValue); }, () => {
       for (const part of DATE_FIELD_PARTS) { const target = input(part); if (target) target.value = state.value.parts[part]; }
     });
     const handle = controlHandle(element, () => input('day'));
@@ -115,6 +116,7 @@ export const DateFields = defineComponent({
       const errorId = `${field.decorationId.value}-error`;
       return h('fieldset', mergeProps(attrs, {
         ref: element, id: id.value, class: 'hw-field hw-date-fields', disabled: props.disabled,
+        'data-size': props.size, 'data-variant': props.variant,
         'aria-labelledby': attrs['aria-labelledby'] ?? (props.label ? undefined : labelledBy),
         'aria-describedby': joinIds(describedBy, shown && errorId), 'aria-invalid': invalid,
       }), [
@@ -125,10 +127,10 @@ export const DateFields = defineComponent({
             // No maxlength: the browser would cut a pasted ' 15' before the space is removed.
             id: `${id.value}-${part}`, class: 'hw-input', type: 'text', inputmode: 'numeric',
             form: props.form, readonly: props.readonly, autocomplete: getDateFieldAutocomplete(props.autocomplete, part, calendar.value),
+            'data-size': props.size, 'data-variant': props.variant,
             'aria-required': needed.value || undefined, 'aria-invalid': (reported.value ? state.value.part === part : failed.value) || undefined,
             value: state.value.parts[part],
             onInput: (event: Event) => type(part, event.target as HTMLInputElement),
-            onInvalid: () => { failed.value = true; },
             onCompositionstart: () => { composing = true; },
             onCompositionend: (event: Event) => { composing = false; type(part, event.target as HTMLInputElement); },
           }),

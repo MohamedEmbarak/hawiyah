@@ -1,6 +1,6 @@
 import { defineComponent, h, mergeProps, ref } from "vue";
 import type { SlotsType } from "vue";
-import { controlHandle, useValue } from "./shared.js";
+import { controlHandle, nativeToggle, useValue } from "./shared.js";
 import type { PlainSlot } from "./shared.js";
 
 export const Collapsible = defineComponent({
@@ -22,6 +22,7 @@ export const Collapsible = defineComponent({
       props.defaultOpen,
       (v) => emit("update:open", v),
     );
+    const toggled = nativeToggle(model);
     return () =>
       h(
         "details",
@@ -30,8 +31,8 @@ export const Collapsible = defineComponent({
           class: "hw-collapsible",
           open: model.value.value,
           onToggle: (event: Event) => {
-            const element = event.target as HTMLDetailsElement;
-            if (element.open !== model.value.value) model.set(element.open);
+            if (props.disabled) (event.currentTarget as HTMLDetailsElement).open = model.value.value;
+            else toggled(event);
           },
         }),
         [
@@ -40,7 +41,8 @@ export const Collapsible = defineComponent({
             {
               "aria-disabled": props.disabled || undefined,
               onClick: (event: MouseEvent) => {
-                if (props.disabled) event.preventDefault();
+                event.preventDefault();
+                if (!props.disabled) model.set(!model.asked());
               },
             },
             props.label,

@@ -1,7 +1,7 @@
 import { defineComponent, h, mergeProps, ref, watch } from "vue";
 import { normalizePinInput } from "@hawiyah/core";
 import { decorate } from "./field.js";
-import { controlHandle, showHeldText, useField, useFormReset, useValue } from "./shared.js";
+import { controlHandle, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
 import { textProps } from "./value-props.js";
 
 export const PinInput = defineComponent({
@@ -17,23 +17,22 @@ export const PinInput = defineComponent({
     const element = ref<HTMLInputElement>();
     const normalizedLength = () => Math.max(1, Math.floor(props.length) || 6);
     const normalize = (value: string) => normalizePinInput(value, normalizedLength());
-    // aria-invalid: focus left an incomplete code, or a submission failed on the input.
+    // Focus left an incomplete code.
     const incomplete = ref(false);
-    const failed = ref(false);
     const model = useValue(
       () => props.modelValue,
       normalize(props.defaultValue),
       (v) => emit("update:modelValue", v),
     );
-    useFormReset(element, () => { incomplete.value = false; failed.value = false; model.set(normalize(props.defaultValue)); }, () => {
+    useFormReset(element, () => { incomplete.value = false; model.set(normalize(props.defaultValue)); }, () => {
       if (element.value) element.value.value = normalize(model.value.value);
     });
     const heldText = showHeldText(element, () => normalize(model.value.value));
     watch(() => model.value.value, () => {
       const code = normalize(model.value.value);
       if (!code || code.length === normalizedLength()) incomplete.value = false;
-      if (failed.value && element.value?.validity.valid) failed.value = false;
     }, { flush: "post" });
+    useFailedSubmission(element, field.failed);
     expose(controlHandle(element));
     return () => {
       const length = normalizedLength();
@@ -53,7 +52,7 @@ export const PinInput = defineComponent({
             value: normalize(model.value.value),
             disabled: props.disabled,
             readonly: props.readonly,
-            "aria-invalid": incomplete.value || failed.value ? true : field.controlAttrs.value["aria-invalid"],
+            "aria-invalid": incomplete.value ? true : field.controlAttrs.value["aria-invalid"],
             onInput: (event: Event) => {
               if (props.disabled || props.readonly) return;
               const input = event.target as HTMLInputElement;
@@ -69,7 +68,6 @@ export const PinInput = defineComponent({
               const code = normalize(model.value.value);
               incomplete.value = code.length > 0 && code.length < length;
             },
-            onInvalid: () => { failed.value = true; },
           }, heldText),
         ),
       );

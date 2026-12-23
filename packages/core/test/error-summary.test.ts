@@ -1,13 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bindFragmentLink } from '../src/fragment-link.js';
-import { cancelMissingErrorLink, focusErrorTarget, getErrorSummaryEntries, getErrorTarget } from '../src/error-summary.js';
+import { cancelMissingErrorLink, focusErrorSummary, focusErrorTarget, getErrorSummaryEntries, getErrorTarget } from '../src/error-summary.js';
 import { resetTextWarnings } from '../src/text.js';
 
 beforeEach(() => resetTextWarnings());
-afterEach(() => { document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { document.body.replaceChildren(); Reflect.deleteProperty(document, 'elementFromPoint'); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 const page = (html: string) => { document.body.innerHTML = html; };
 const byId = (id: string) => document.getElementById(id)!;
 const target = (id: string) => getErrorTarget(byId(id))?.id ?? null;
+/** jsdom has no layout. An element with `data-at="900 80"` stands 900 px down the page and is 80 px high; one with
+ * `data-bar="0 72"` keeps that place on the screen, over the others. A scroll moves the page, as scrollIntoView would. */
+function layout(html: string, height = 800) {
+  page(html); vi.stubGlobal('innerHeight', height); let scrolled = 0; const scrolls: string[] = [];
+  const parts = [...document.querySelectorAll<HTMLElement>('[data-at], [data-bar]')].map(element => ({ element, bar: element.dataset.bar !== undefined, at: (element.dataset.bar ?? element.dataset.at)!.split(' ').map(Number) as [number, number] }));
+  for (const { element, bar, at: [start, size] } of parts) {
+    const rect = () => { const top = bar ? start : start - scrolled; return { left: 0, right: 320, width: 320, top, bottom: top + size, height: size } as DOMRect; };
+    element.getBoundingClientRect = rect;
+    element.scrollIntoView = options => { expect(options).toEqual({ block: 'start', behavior: 'instant' }); scrolls.push(element.id); scrolled = start - Number.parseFloat(element.style.scrollMarginBlockStart); };
+  }
+  document.elementFromPoint = (_, y) => y < 0 || y >= height ? null : [...parts.filter(part => !part.bar), ...parts.filter(part => part.bar)].reverse().find(({ element }) => { const { top, bottom } = element.getBoundingClientRect(); return y >= top && y < bottom; })?.element ?? document.documentElement;
+  return { scrolls, top: (id: string) => byId(id).getBoundingClientRect().top };
+}
 
 describe('getErrorTarget', () => {
   it('returns the element itself when it can take focus', () => {
@@ -59,12 +72,43 @@ describe('focusErrorTarget', () => {
     for (const element of document.querySelectorAll<HTMLElement>('[id]')) element.scrollIntoView = () => { seen.push(element.id); };
     focusErrorTarget(byId('field')); focusErrorTarget(byId('group')); focusErrorTarget(byId('inner')); expect(seen).toEqual(['wrap', 'group', 'outer']);
   });
+  it('shows the start of the field below a sticky header, and leaves no style behind', () => {
+    const { top, scrolls } = layout('<header data-bar="0 72" style="position: sticky"></header><div class="hw-field" id="wrap" data-at="900 80"><label data-at="900 24">Label</label><input id="field" data-at="930 40"></div>');
+    focusErrorTarget(byId('field')); expect(top('wrap')).toBe(80); expect(new Set(scrolls)).toEqual(new Set(['wrap'])); expect(byId('wrap').hasAttribute('style')).toBe(false); expect(document.activeElement).toBe(byId('field'));
+  });
+  it('goes below a second bar too, but not below something that fills the screen or that scrolls with the page', () => {
+    const field = '<div class="hw-field" id="wrap" data-at="900 80" style="color: red"><input id="field" data-at="930 40"></div>';
+    const two = layout(`<header data-bar="0 72" style="position: sticky"></header><nav style="position: fixed" data-bar="72 48"></nav>${field}`); focusErrorTarget(byId('field')); expect(two.top('wrap')).toBe(128); expect(byId('wrap').getAttribute('style')).toBe('color: red;');
+    const panel = layout(`<aside data-bar="0 800" style="position: fixed"></aside>${field}`); focusErrorTarget(byId('field')); expect(panel.top('wrap')).toBe(8); expect(panel.scrolls).toHaveLength(1);
+    const plain = layout(`<p data-bar="0 72">Not sticky</p>${field}`); focusErrorTarget(byId('field')); expect(plain.top('wrap')).toBe(8);
+  });
+  it('scrolls to the field in a host that has no box of its own', () => {
+    const { scrolls } = layout('<my-field id="host" data-at="0 0" style="display: contents"><div class="hw-field" id="wrap" data-at="900 80"><input id="field" data-at="930 40"></div></my-field>');
+    focusErrorTarget(byId('host')); expect(scrolls).toEqual(['wrap']);
+  });
+  it('ends the animation of a details that it opens before it scrolls', () => {
+    const { scrolls } = layout('<details id="more"><summary>More</summary><div class="hw-field" id="wrap" data-at="900 80"><input id="field"></div></details>'); const finished = vi.fn(() => expect(scrolls).toEqual([]));
+    byId('more').getAnimations = () => [{ finish() { throw new Error('An endless animation has no end.'); } }, { finish: finished }] as unknown as Animation[];
+    focusErrorTarget(byId('field')); expect(finished).toHaveBeenCalledTimes(1); expect(scrolls).toEqual(['wrap']);
+  });
   it('focuses an element without a control until it loses focus', () => {
     page('<div id="empty">Text</div><button id="next"></button>'); focusErrorTarget(byId('empty')); expect(document.activeElement).toBe(byId('empty')); byId('next').focus(); expect(byId('empty').hasAttribute('tabindex')).toBe(false);
   });
   it('leaves no tabindex on an element that cannot take focus', () => {
     page('<input id="off" disabled>'); focusErrorTarget(byId('off')); expect(byId('off').hasAttribute('tabindex')).toBe(false); expect(document.activeElement).toBe(document.body);
   });
+});
+
+describe('focusErrorSummary', () => {
+  const header = '<header data-bar="0 72" style="position: sticky"></header>'; const summary = (at: string) => `<div id="errors" tabindex="-1" data-at="${at}"></div>`;
+  it('focuses the summary and leaves the page where it is while all of the summary is in view', () => {
+    const { top, scrolls } = layout(header + summary('200 240')); const focus = vi.spyOn(byId('errors'), 'focus'); focusErrorSummary(byId('errors'));
+    expect(document.activeElement).toBe(byId('errors')); expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]); expect(scrolls).toEqual([]); expect(top('errors')).toBe(200);
+  });
+  it('shows its start below a sticky header when it is out of view, partly covered or longer than the screen', () => {
+    for (const at of ['-600 240', '0 240', '700 240', '100 1200']) { const { top } = layout(header + summary(at)); focusErrorSummary(byId('errors')); expect(top('errors'), at).toBe(80); }
+  });
+  it('focuses the summary in a document without layout', () => { page(summary('0 0')); focusErrorSummary(byId('errors')); expect(document.activeElement).toBe(byId('errors')); });
 });
 
 describe('getErrorSummaryEntries', () => {

@@ -62,11 +62,11 @@ export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions
   // The whole group: a choice, which can make the filter input valid, happens beside it.
   const submission = observeFailedSubmission(root, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
   scope.listen(root, 'click', event => { const target = eventElement(event); if (readOnly(root) && target?.matches('input[type="checkbox"], label')) event.preventDefault(); });
-  scope.listen(root, 'change', event => { const index = inputs.indexOf(event.target as HTMLInputElement); if (index < 0) return; if (readOnly(root) || isDisabled(inputs[index]!)) { inputs[index]!.checked = selected[index]!; return; } selected = inputs.map(input => input.checked); validate(); showSelected(); const value = values(); lastValue = value; emit(root, { value }); options.onValueChange?.(value); });
+  scope.listen(root, 'change', event => { const index = inputs.indexOf(event.target as HTMLInputElement); if (index < 0) return; if (readOnly(root) || isDisabled(inputs[index]!)) { inputs[index]!.checked = selected[index]!; return; } selected = inputs.map(input => input.checked); validate(); showSelected(); const value = values(); lastValue = value; emit<'MultiSelect'>(root, { value }); options.onValueChange?.(value); });
   const reset = observeFormReset(search, () => {
     if (scope.destroyed) return;
-    selected = inputs.map(input => input.checked); search.value = ''; presence.refresh(); liveStatus.textContent = ''; failed = false; applyInvalid(); filter(); showSelected();
-    const value = values(); if (!sameValue(lastValue, value)) { lastValue = value; emit(root, { value }); options.onValueChange?.(value); }
+    selected = inputs.map(input => input.checked); search.value = ''; presence.refresh(); liveStatus.textContent = ''; filter(); showSelected();
+    const value = values(); if (!sameValue(lastValue, value)) { lastValue = value; emit<'MultiSelect'>(root, { value }); options.onValueChange?.(value); }
   });
   scope.add(() => reset.destroy());
   const Observer = root.ownerDocument.defaultView?.MutationObserver;

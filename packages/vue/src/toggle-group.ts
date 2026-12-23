@@ -62,7 +62,6 @@ export const ToggleGroup = defineComponent({
     const constraint = ref<HTMLInputElement>(), settings = useSettings();
     watchEffect(() => {
       constraint.value?.setCustomValidity(validity("ToggleGroup", "requiredMessage", Boolean(!props.disabled && !submitted.value.length), props.requiredMessage, "multiple and required are set", settings));
-      if (constraint.value && failed.value && constraint.value.validity.valid) failed.value = false;
     }, { flush: "post" });
     return () => {
       // A forwarded aria-label or aria-labelledby names the group; otherwise `label` is required text.
@@ -85,7 +84,6 @@ export const ToggleGroup = defineComponent({
           props.multiple && props.required
             ? h("input", {
                 ref: constraint, type: "checkbox", class: "hw-sr-only", tabindex: -1, "aria-hidden": "true", form: props.form,
-                onInvalid: () => { failed.value = true; },
                 onFocus: () => group.value?.querySelector<HTMLElement>("button:not(:disabled)")?.focus(),
               })
             : null,
@@ -106,11 +104,9 @@ export const ToggleGroup = defineComponent({
                     "aria-disabled": props.readonly || undefined,
                     onClick: () => {
                       if (disabled || props.readonly) return;
-                      const values = Array.isArray(model.value.value)
-                        ? model.value.value
-                        : [];
+                      const held = model.asked(), values = Array.isArray(held) ? held : [];
                       model.set(
-                        selected
+                        values.includes(option.value)
                           ? values.filter((value) => value !== option.value)
                           : [...values, option.value],
                       );

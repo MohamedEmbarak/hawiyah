@@ -64,10 +64,8 @@ for (const [framework,language,locale] of formats) {
         await expect(list.getByRole('listitem')).toHaveCount(2);
         const unread = list.locator('[data-state="unread"], [data-unread="true"], [data-read="false"]');
         await expect(unread).toHaveCount(1);
-        if (framework !== 'angular') {
-          await unread.getByRole('button',{name:ar?/تحديد كمقروء/:/Mark as read/}).click();
-          await expect(unread).toHaveCount(0);
-        }
+        await unread.getByRole('button',{name:ar?/تحديد كمقروء/:/Mark as read/}).click();
+        await expect(unread).toHaveCount(0);
         await root.locator('[data-mark-all]').click();
         await expect(unread).toHaveCount(0);
         await expect(status).toHaveText(ar?'تم التحديد كمقروء.':'Marked as read.');

@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode, Ref } from 'react';
 import { getPortalBranchSummary } from '@hawiyah/core/internal';
 import type { HeadingLevel } from '@hawiyah/core';
+import { Icon } from './icon.js';
 import { assignRef, cx, headingTag, text, useBrandCheck, useControllable, useFragmentLink } from './shared.js';
 import { Link } from './link.js';
 
@@ -63,7 +64,7 @@ export function PortalHeader({ brand, homeHref = '/', brandLabel, links, navigat
     {mainId && <a ref={skipLink.ref} className="hw-skip-link" href={skipLink.href}>{copy.skip}</a>}
     {notice && <div className="hw-portal-notice">{notice}</div>}
     {homeHref ? <Link ref={brandRef as Ref<HTMLAnchorElement>} href={homeHref} className="hw-portal-brand" aria-label={brandName}>{brand}</Link> : <div ref={brandRef as Ref<HTMLDivElement>} className="hw-portal-brand" role={brandName ? 'img' : undefined} aria-label={brandName}>{brand}</div>}
-    {!!links?.length && <><button ref={trigger} className="hw-button hw-portal-menu-toggle" type="button" aria-expanded={open} aria-controls={navId} onClick={() => { setBranch(null); setOpen(!open); }}><span className="hw-icon" data-icon={open ? 'cancel-01' : 'menu-01'} aria-hidden="true" />{copy.menu}</button>
+    {!!links?.length && <><button ref={trigger} className="hw-button hw-portal-menu-toggle" type="button" aria-expanded={open} aria-controls={navId} onClick={() => { setBranch(null); setOpen(held => !held); }}><Icon name={open ? 'cancel-01' : 'menu-01'} />{copy.menu}</button>
         <nav id={navId} aria-label={copy.navigation} data-open={open}><ul>{links.map(item => {
           const groups = item.groups?.filter(group => group.links.length);
           if (!groups?.length) return <li key={item.href}>{link(item)}</li>;

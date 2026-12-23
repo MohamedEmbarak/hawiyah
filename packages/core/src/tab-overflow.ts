@@ -7,7 +7,10 @@ export interface TabOverflowOptions {
 }
 
 /** Read-only layout observation: adapters own visibility, disclosure DOM and focus.
- * Without layout APIs (a server DOM) nothing is measured and no timer is started. */
+ * Without layout APIs (a server DOM) nothing is measured and no timer is started.
+ *
+ * `observeItemOverflow` in overflow.ts takes its place, for every row and with the width of the button as an input. No new
+ * caller. */
 export function observeTabOverflow(options: TabOverflowOptions): TabOverflowObserver {
   const { container } = options;
   const view = container.ownerDocument?.defaultView;
@@ -56,7 +59,8 @@ export function observeTabOverflow(options: TabOverflowOptions): TabOverflowObse
   } };
 }
 
-/** NIC's 991px compact threshold and 72px disclosure reserve, using actual container width. */
+/** NIC's 991px compact threshold and 72px disclosure reserve, using actual container width. `observeItemOverflow` has no
+ * threshold of its own: a component that keeps this one asks for it before it starts the observer. */
 export function getTabOverflowIndices(widths: readonly number[], width: number, gap = 3): number[] {
   if (!Number.isFinite(width) || width <= 0 || width > 991 || widths.length < 2) return [];
   const sizes = widths.map(value => Number.isFinite(value) ? Math.max(0, value) : 0);

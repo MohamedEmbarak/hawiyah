@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import { resetTextWarnings } from '@hawiyah/core';
 import { Accordion, ErrorSummary, RadioGroup } from './src/index.js';
 import type { ErrorSummaryProps } from './src/index.js';
@@ -31,6 +31,11 @@ function markup(node: Node): string {
   return `<${element.localName}${[...element.attributes].map(attribute => ` ${attribute.name}="${attribute.value}"`).sort().join('')}>${[...element.childNodes].map(markup).join('')}</${element.localName}>`;
 }
 const ofSummary = (props: Partial<ErrorSummaryProps> = {}) => <ErrorSummary title="تعذر إرسال الطلب" items={items} {...props} />;
+/** jsdom has no layout and no scrollIntoView: a summary that takes focus counts as out of view. */
+const watchScrolling = () => {
+  const scrolled: Element[] = []; HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) { scrolled.push(this); };
+  onTestFinished(() => { Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView'); }); return scrolled;
+};
 
 beforeEach(() => { resetTextWarnings(); warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined); container = document.createElement('div'); document.body.append(container); });
 afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; container.remove(); vi.restoreAllMocks(); });
@@ -44,6 +49,9 @@ it('[es-markup] renders the documented markup with Arabic text in a right-to-lef
 it('[es-heading] headingLevel chooses the element, which names the summary through a generated id', async () => {
   await render(ofSummary({ headingLevel: 3 }));
   const heading = summary().firstElementChild!; expect(heading.localName).toBe('h3'); expect(heading.id).toBeTruthy(); expect(summary().getAttribute('aria-labelledby')).toBe(heading.id);
+});
+it('[es-heading-range] a heading level that HTML does not have becomes the nearest one', async () => {
+  for (const [level, element] of [[9, 'h6'], [0, 'h1'], [3.7, 'h3'], [Number.NaN, 'h2']] as const) { await render(ofSummary({ headingLevel: level as ErrorSummaryProps['headingLevel'] })); expect(summary().firstElementChild!.localName).toBe(element); }
 });
 it('[es-empty] renders nothing without items', async () => {
   await render(ofSummary({ items: [] })); expect(container.innerHTML).toBe(''); expect(document.activeElement).toBe(document.body);
@@ -77,6 +85,10 @@ it('[es-no-autofocus] leaves focus alone with autoFocus false; the ref focuses t
   const ref = createRef<HTMLDivElement>();
   await render(ofSummary({ autoFocus: false, ref })); expect(document.activeElement).toBe(document.body);
   ref.current!.focus(); expect(document.activeElement).toBe(summary());
+});
+it('[es-scroll] shows the summary from its start when it takes focus, by itself and on request', async () => {
+  const scrolled = watchScrolling(), ref = createRef<HTMLDivElement>(); await render(ofSummary({ ref })); expect(scrolled).toEqual([summary()]);
+  ref.current!.focus(); expect(scrolled).toEqual([summary(), summary()]); summary().blur(); ref.current!.focus({ preventScroll: true }); expect(scrolled).toHaveLength(2); expect(document.activeElement).toBe(summary());
 });
 it('[es-link] activating a link focuses the control and leaves the address to the application', async () => {
   await render(<>{ofSummary()}<input id="name" /></>);

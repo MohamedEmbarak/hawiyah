@@ -3,8 +3,10 @@ import type { ConfirmationTone } from '@hawiyah/core';
 import { confirmationIcons, hasText } from '@hawiyah/core/internal';
 import { HwCopyButtonComponent } from './copy-button';
 import { forwardedAriaHost } from './host-attributes';
+import { HwIconComponent } from './icon';
 import { injectId } from './ids';
 import { HwTexts } from './text';
+import { normalizeHeadingLevel } from '@hawiyah/core/internal';
 
 export type { ConfirmationTone } from '@hawiyah/core';
 
@@ -12,8 +14,8 @@ export type { ConfirmationTone } from '@hawiyah/core';
  * hwConfirmationActions renders last; the stylesheet hides either region while nothing is projected into it. The panel
  * never takes focus by itself: call focus() after navigation or after the panel replaced the form. */
 @Component({
-  selector: 'hw-confirmation-panel', exportAs: 'hwConfirmationPanel', standalone: true, imports: [HwCopyButtonComponent], host: { ...forwardedAriaHost, '[attr.title]': 'null' },
-  template: `<section class="hw-confirmation" [attr.data-tone]="tone" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby ?? (!ariaLabel && hasText(title) ? titleId : null)" [attr.aria-describedby]="ariaDescribedby"><span class="hw-confirmation-icon"><span class="hw-icon" [attr.data-icon]="icons[tone]" aria-hidden="true"></span></span>@if (texts.need('title', title); as text) {@switch (headingLevel) {@case (2) {<h2 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h2>}@case (3) {<h3 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h3>}@case (4) {<h4 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h4>}@case (5) {<h5 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h5>}@case (6) {<h6 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h6>}@default {<h1 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h1>}}}@if (hasText(description)) {<p class="hw-confirmation-description">{{ description }}</p>}@if (referenceValue; as value) {<p class="hw-confirmation-reference">@if (texts.need('referenceLabel', referenceLabel, 'reference is given'); as label) {<span>{{ label }}</span>&ngsp;}<bdi class="hw-confirmation-reference-value">{{ value }}</bdi>@if (copyable) {<hw-copy-button [text]="value" [label]="copyLabel" [copiedMessage]="texts.shared('copiedMessage', copiedMessage) ?? ''" [failedMessage]="texts.shared('failedMessage', failedMessage) ?? ''" />}</p>}<div class="hw-confirmation-content"><ng-content /></div><div class="hw-confirmation-actions"><ng-content select="[hwConfirmationActions]" /></div></section>`,
+  selector: 'hw-confirmation-panel', exportAs: 'hwConfirmationPanel', standalone: true, imports: [HwCopyButtonComponent, HwIconComponent], host: { ...forwardedAriaHost, '[attr.title]': 'null' },
+  template: `<section class="hw-confirmation" [attr.data-tone]="tone" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby ?? (!ariaLabel && hasText(title) ? titleId : null)" [attr.aria-describedby]="ariaDescribedby"><span class="hw-confirmation-icon"><hw-icon [name]="icons[tone]" /></span>@if (texts.need('title', title); as text) {@switch (titleLevel) {@case (2) {<h2 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h2>}@case (3) {<h3 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h3>}@case (4) {<h4 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h4>}@case (5) {<h5 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h5>}@case (6) {<h6 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h6>}@default {<h1 #heading class="hw-confirmation-title" [id]="titleId" tabindex="-1">{{ text }}</h1>}}}@if (hasText(description)) {<p class="hw-confirmation-description">{{ description }}</p>}@if (referenceValue; as value) {<p class="hw-confirmation-reference">@if (texts.need('referenceLabel', referenceLabel, 'reference is given'); as label) {<span>{{ label }}</span>&ngsp;}<bdi class="hw-confirmation-reference-value">{{ value }}</bdi>@if (copyable) {<hw-copy-button [text]="value" [label]="copyLabel" [copiedMessage]="texts.shared('copiedMessage', copiedMessage) ?? ''" [failedMessage]="texts.shared('failedMessage', failedMessage) ?? ''" />}</p>}<div class="hw-confirmation-content"><ng-content /></div><div class="hw-confirmation-actions"><ng-content select="[hwConfirmationActions]" /></div></section>`,
 })
 export class HwConfirmationPanelComponent {
   /** Written on the host, these reach the section; the host keeps none of them. */
@@ -23,6 +25,7 @@ export class HwConfirmationPanelComponent {
   /** The outcome in words: heading of the panel and name of its region. */
   @Input({ required: true }) title = '';
   @Input() headingLevel: 1 | 2 | 3 | 4 | 5 | 6 = 1;
+  protected get titleLevel() { return normalizeHeadingLevel(this.headingLevel, 1); }
   @Input() description = '';
   @Input() tone: ConfirmationTone = 'success';
   /** Used together: the label of the reference and the reference itself. */

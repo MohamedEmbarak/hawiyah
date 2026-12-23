@@ -58,6 +58,9 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
     const input = inputs[part];
     const presence = observeFieldValue(input); scope.add(() => presence.destroy());
     remember(scope, input, ['id', 'type', 'inputmode', 'maxlength', 'autocomplete', 'required', 'aria-required', 'aria-invalid', 'aria-label']);
+    remember(scope, input, ['data-size', 'data-variant']);
+    // The size and the variant are written once, on the group.
+    for (const look of ['data-size', 'data-variant']) { const value = root.getAttribute(look); if (value && !input.hasAttribute(look)) input.setAttribute(look, value); }
     rememberValidity(scope, input); scope.add(() => { input.value = originalTexts[part]; });
     if (!input.id) input.id = `${id}-${part}`;
     input.type = 'text'; input.inputMode = 'numeric';
@@ -118,7 +121,7 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
       const form = inputs.day.getAttribute('form'); if (form) canonical.setAttribute('form', form); else canonical.removeAttribute('form');
     }
   };
-  const notify = () => { if (notified === held) return; notified = held; emit(root, { value: held }); options.onValueChange?.(held); };
+  const notify = () => { if (notified === held) return; notified = held; emit<'DateFields'>(root, { value: held }); options.onValueChange?.(held); };
   const write = (parts: DateFieldParts, value: string) => { held = value; draft = { parts, value, calendar: system }; };
   // Texts that were no date before can be one under new rules, and the other way round.
   const follow = () => { const state = read(); if (draft && state.parts === draft.parts && state.value !== held) write(draft.parts, state.value); render(); notify(); };
@@ -147,7 +150,7 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
   scope.add(() => { focus.destroy(); label.destroy(); });
   const resets = observeFormReset(inputs.day, () => {
     if (scope.destroyed) return;
-    held = initial.value; draft = initial.draft; committed = ''; failed = false; follow();
+    held = initial.value; draft = initial.draft; committed = ''; follow();
   });
   scope.add(() => resets.destroy());
   const setCalendar = (next: CalendarSystem) => { if (scope.destroyed) return; chosen = true; if (next === system) return; system = next; follow(); };

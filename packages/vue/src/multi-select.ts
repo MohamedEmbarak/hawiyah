@@ -1,4 +1,4 @@
-import { computed, defineComponent, h, mergeProps, ref, watchEffect } from "vue";
+import { computed, defineComponent, h, mergeProps, nextTick, ref, watchEffect } from "vue";
 import type { PropType } from "vue";
 import { filterOptions } from "@hawiyah/core";
 import type { Option } from "@hawiyah/core";
@@ -38,7 +38,8 @@ export const MultiSelect = defineComponent({
       (v) => emit("update:modelValue", [...v]),
     );
     // Keep caller state intact; only known, enabled choices count or submit.
-    const selected = computed(() => model.value.value.filter(value => props.options.some(option => option.value === value && !option.disabled)));
+    const available = (value: string) => props.options.some(option => option.value === value && !option.disabled);
+    const selected = computed(() => model.value.value.filter(available));
     useFormReset(element, () => {
       query.value = "";
       announce.value = false;
@@ -111,13 +112,16 @@ export const MultiSelect = defineComponent({
                     onChange: (event: Event) => {
                       if (props.disabled || props.readonly || option.disabled)
                         return;
+                      const box = event.target as HTMLInputElement, kept = model.asked().filter(available);
                       model.set(
-                        (event.target as HTMLInputElement).checked
-                          ? [...selected.value, option.value]
-                          : selected.value.filter(
+                        box.checked
+                          ? [...kept, option.value]
+                          : kept.filter(
                               (value) => value !== option.value,
                             ),
                       );
+                      // A choice that a controlled value did not follow is taken back.
+                      void nextTick(() => { box.checked = selected.value.includes(option.value); });
                     },
                   }),
                   option.label,

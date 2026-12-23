@@ -86,6 +86,11 @@ DGA. Reduced motion removes transitions/animations rather than delaying state
 changes; it is an accessibility adaptation, not a property proven by Figma.
 All four adapters use shared CSS and continue to own their DOM. Hajj is excluded.
 
+Changed on 2026-12-23: a ring that says "busy" does not stop under reduced motion any
+more; it stands still and fades over two seconds (`--hw-animation-busy`). That property
+is put together on the root and on elements with `data-hw-theme`, so
+`--hw-duration-spinner` is overridden there. Elsewhere `--hw-animation-busy` itself is.
+
 ## Implemented mobile tab-bar presentation — 2026-11-01
 
 SecondaryNav now offers an opt-in mobile variant in all four adapters: equal-width icon-over-label page links, 24 px icons, a 70 px minimum height, safe-area padding and a top selection indicator. Source `8332:24202` → `8332:24242` → `8332:24282` informs 300 ms ease-out color transitions; no positional or panel motion is inferred. Semantic theme colors and currentColor icons are documented adaptations. Reduced motion and the original Hawiyah theme remain immediate. See [the composition contract](mobile-navigation.md).

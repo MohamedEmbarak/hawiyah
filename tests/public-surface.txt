@@ -26,6 +26,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
   ./reset.css
   ./riyal.css
   ./styles.css
+  ./styles.min.css
 
 @hawiyah/core
   .
@@ -33,6 +34,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     SaudiUmalquraCalendar
     UMALQURA_MAX_DATE
     UMALQURA_MIN_DATE
+    announce
     bindLinkNavigation
     convertCalendarDate
     copyText
@@ -52,9 +54,12 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     getDateViolation
     getDirection
     getIdentifierViolation
+    getMatchSegments
     getNavigationGroupEntries
+    getOptionSegments
     getPaginationItems
     getStepProgress
+    groupOptions
     identifierFormats
     isCalendarDateSupported
     isDateInRange
@@ -69,11 +74,14 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     normalizeSearch
     observeFieldValue
     observeFormReset
+    observeOverflow
     parseDateFields
     prepareRemovalFocus
+    reserveBottomSpace
     resetTextWarnings
     sameValue
     sortRows
+    toneIcons
   ./internal (for the adapters of the same version; its names are not part of the promise)
   ./package.json
 
@@ -126,6 +134,8 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     createTooltip
     createTreeView
     enhance
+    getController
+  ./browser/hawiyah.min.js
   ./package.json
 
 @hawiyah/react
@@ -165,6 +175,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Drawer
     EmptyState
     ErrorSummary
+    FeaturedIcon
     Feedback
     Field
     FileDropzone
@@ -174,6 +185,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     FilterPanel
     Grid
     HawiyahProvider
+    Icon
     IconButton
     IdentifierField
     Inline
@@ -269,6 +281,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     Drawer
     EmptyState
     ErrorSummary
+    FeaturedIcon
     Feedback
     Field
     FileDropzone
@@ -278,6 +291,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     FilterPanel
     Grid
     HawiyahProvider
+    Icon
     IconButton
     IdentifierField
     Inline
@@ -376,6 +390,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwDrawerComponent
     HwEmptyStateComponent
     HwErrorSummaryComponent
+    HwFeaturedIconComponent
     HwFeedbackComponent
     HwFieldComponent
     HwFileDropzoneComponent
@@ -385,6 +400,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwFilterPanelComponent
     HwGridComponent
     HwIconButtonComponent
+    HwIconComponent
     HwIdSource
     HwIdentifierFieldComponent
     HwInlineComponent

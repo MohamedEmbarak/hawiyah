@@ -318,7 +318,7 @@ Table: Options of createCombobox
 | `onOpenChange` | `(open: boolean) => void` | `false` | — |
 | `onQueryChange` | `(query: string) => void` | `false` | — |
 
-`createCombobox(root, options)` enhances an element with the class `hw-combobox`; `enhance()` does so for `data-hw="combobox"`. The markup is the API: inside the root write a native input with `data-hw-combobox-input`, a hidden input with `data-hw-combobox-value` that carries the `name` of the form field, a `ul` with `data-hw-combobox-list` whose items carry a unique non-empty `data-hw-value` (an item with `aria-disabled="true"` cannot be committed), and, optionally, a status element with `data-hw-combobox-status`. An item may also carry `data-hw-keywords`, extra search terms separated by spaces or by Latin or Arabic commas, such as "modal, popup" on a Dialog item: filtering matches them, and the item shows only its text. Write the `hw-field` label, hint and error around the root, not inside it, so that the list opens directly under the input. `getResultsMessage` is required text, given as the option or as the attribute `data-hw-results-message`, in which the placeholder {count} stands for the number of results; `requiredMessage` is required when the input is `required`. `value` sets the initial selection. `onValueChange`, `onOpenChange` and `onQueryChange` are called for the reader's actions, and the same changes are dispatched as `hw:change` on the root with a detail of the new value with its label, the open state or the query text; test whether the detail holds a value before reading it. The controller has no option for an empty-list message. The returned object has `value`, `open`, `select`, `show`, `close` and `destroy`.
+`createCombobox(root, options)` enhances an element with the class `hw-combobox`; `enhance()` does so for `data-hw="combobox"`. The markup is the API: inside the root write a native input with `data-hw-combobox-input`, a hidden input with `data-hw-combobox-value` that carries the `name` of the form field, a `ul` with `data-hw-combobox-list` whose items carry a unique non-empty `data-hw-value` (an item with `aria-disabled="true"` cannot be committed), and, optionally, a status element with `data-hw-combobox-status`. `data-size` (`sm`, `md` or `lg`) and `data-variant` (`outline` or `filled`) on the native input set its size and its appearance; without them the combobox is medium and outline. An item may also carry `data-hw-keywords`, extra search terms separated by spaces or by Latin or Arabic commas, such as "modal, popup" on a Dialog item: filtering matches them, and the item shows only its text. Write the `hw-field` label, hint and error around the root, not inside it, so that the list opens directly under the input. `getResultsMessage` is required text, given as the option or as the attribute `data-hw-results-message`, in which the placeholder {count} stands for the number of results; `requiredMessage` is required when the input is `required`. `value` sets the initial selection. `onValueChange`, `onOpenChange` and `onQueryChange` are called for the reader's actions, and the same changes are dispatched as `hw:change` on the root with a detail of the new value with its label, the open state or the query text; test whether the detail holds a value before reading it. The controller has no option for an empty-list message. The returned object has `value`, `open`, `select`, `show`, `close` and `destroy`.
 
 ### React
 
@@ -341,6 +341,8 @@ Table: Props of Combobox
 | `error` | `ReactNode` | `false` | — |
 | `required` | `boolean` | `false` | — |
 | `requiredMessage` | `string` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 
 `options` and the two texts `emptyMessage` and `getResultsMessage` are required, because the component contains no words of its own. Each option has a `value`, a `label` and, optionally, `disabled` and `keywords`, an array of extra search terms that filtering matches and the list never renders. `value` with `onValueChange` makes the combobox controlled: apply `onValueChange`, including its empty string when the reader edits the selection; `defaultValue` leaves it uncontrolled. `onQueryChange` receives the typed text only, never a selection, a reset or an application write. `open`, `defaultOpen` and `onOpenChange` control the list, and `onOpenChange` reports the reader's actions only. `label`, `hint` and `error` are renderable content and are placed in a surrounding field; `required` needs `requiredMessage`. `name` belongs to a hidden input that holds the selected value. The other props of a native input, including `form`, `disabled`, `readOnly` and `ref`, reach the text input. Without `label`, give the input an accessible name with `aria-label` or `aria-labelledby`.
 
@@ -364,6 +366,8 @@ Table: Props, events and slots of Combobox
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | `'outline'` |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `update:open` | event | `(open: boolean) => void` | `false` | — |
 | `update:query` | event | `(query: string) => void` | `false` | — |
@@ -392,6 +396,8 @@ Table: Inputs, outputs and content of hw-combobox
 | `readOnly` | input | `boolean` | `false` | `false` |
 | `options` | input | `readonly Option[]` | `false` | `[]` |
 | `placeholder` | input | `string` | `false` | `''` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
+| `variant` | input | `'outline' \| 'filled'` | `false` | `'outline'` |
 | `emptyMessage` | input | `string` | `true` | — |
 | `requiredMessage` | input | `string` | `false` | `''` |
 | `getResultsMessage` | input | `(count: number) => string` | `true` | — |

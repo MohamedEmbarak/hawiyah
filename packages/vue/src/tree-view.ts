@@ -2,7 +2,8 @@ import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, re
 import type { PropType } from "vue";
 import { getDirection } from "@hawiyah/core";
 import { createTypeahead, getNextEnabledIndex, isTypeaheadKey } from "@hawiyah/core/internal";
-import { controlHandle, rootLabel, textOf, useValue } from "./shared.js";
+import { Icon } from "./icon.js";
+import { controlHandle, cssValue, rootLabel, textOf, useValue } from "./shared.js";
 
 export interface TreeNode {
   id: string;
@@ -85,9 +86,9 @@ export const TreeView = defineComponent({
     };
     const toggle = (id: string) =>
       expanded.set(
-        expanded.value.value.includes(id)
-          ? expanded.value.value.filter((value) => value !== id)
-          : [...expanded.value.value, id],
+        expanded.asked().includes(id)
+          ? expanded.asked().filter((value) => value !== id)
+          : [...expanded.asked(), id],
       );
     return () =>
       h(
@@ -129,7 +130,7 @@ export const TreeView = defineComponent({
               "aria-selected": model.value.value === row.node.id,
               "aria-disabled": props.disabled || row.node.disabled || undefined,
               tabindex: !props.disabled && active === row.node.id ? 0 : -1,
-              style: { "--hw-tree-depth": row.depth - 1 },
+              ...cssValue("--hw-tree-depth", row.depth - 1),
               onFocus: () => {
                 focused.value = row.node.id;
               },
@@ -205,7 +206,7 @@ export const TreeView = defineComponent({
                       focus(row.node.id);
                     },
                   },
-                  h('span', { class: 'hw-icon', 'data-icon': isOpen ? 'minus-sign' : 'add-01', 'data-size': 'sm', 'aria-hidden': 'true' }),
+                  h(Icon, { name: isOpen ? 'minus-sign' : 'add-01', size: 'sm' }),
                 ),
               h("span", { id: labelId(row.node) }, row.node.label),
             ],

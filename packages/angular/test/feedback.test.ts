@@ -22,7 +22,7 @@ describe('Feedback', () => {
     expect(contentOf(group).map(node => (node as Element).localName)).toEqual(['p', 'div', 'p', 'p']); expect(attributesOf(group.querySelector('.hw-feedback-actions')!)).toEqual({ class: 'hw-feedback-actions' });
     const buttons = [...group.querySelectorAll('.hw-feedback-actions > button')];
     expect(buttons.map(attributesOf)).toEqual([0, 1].map(() => ({ 'aria-pressed': 'false', class: 'hw-button', 'data-size': 'md', 'data-variant': 'secondary', type: 'button' })));
-    expect(buttons.map(button => contentOf(button).map(node => markup(node as Element)).join(''))).toEqual(['<span aria-hidden="true" class="hw-icon hw-feedback-icon" data-icon="thumbs-up"></span><span class="hw-feedback-label">Yes</span>', '<span aria-hidden="true" class="hw-icon hw-feedback-icon" data-icon="thumbs-down"></span><span class="hw-feedback-label">No</span>']);
+    expect(buttons.map(button => contentOf(button).map(node => markup(node as Element)).join(''))).toEqual(['<hw-icon aria-hidden="true" class="hw-icon hw-feedback-icon" data-icon="thumbs-up"></hw-icon><span class="hw-feedback-label">Yes</span>', '<hw-icon aria-hidden="true" class="hw-icon hw-feedback-icon" data-icon="thumbs-down"></hw-icon><span class="hw-feedback-label">No</span>']);
     expect(group.querySelector('textarea, .hw-feedback-comment')).toBeNull(); expect(attributesOf(group.querySelector('[role=status]')!)).toEqual({ role: 'status' }); expect(group.querySelector('[role=status]')!.textContent).toBe('');
     expect(root.querySelector('form, fieldset, legend, input, h2, section')).toBeNull(); expect(group.lastElementChild!.id).toBe('extra');
   });

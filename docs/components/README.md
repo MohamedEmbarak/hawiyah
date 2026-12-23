@@ -319,7 +319,8 @@ exist in the installed packages:
   props, inputs, outputs, events and slots of another component are accepted
   only through a link in the same sentence, as above; a name that no installed
   package and no specification of `vocabulary-allow.json` defines fails.
-- A quoted literal is a value of a member type or of an enumerated attribute of
+- A quoted literal is a value of a member type, also of one that the API table
+  prints by its name or of a field of an item, or of an enumerated attribute of
   the component. The value of an attribute or member (`aria-busy="true"`,
   `[role="tab"]`, `orientation="vertical"`) is a value of that attribute or
   member only, or, for a `data-*` attribute, a value that a published module
@@ -867,7 +868,8 @@ Besides the rules above, the Arabic page mirrors the English page:
   Latin by nature: the value of an input or a component whose `type` is `email`,
   `url`, `tel` or `number`, in every form (`value`, `defaultValue`,
   `default-value`, the Angular `value` and `[value]`), a value without any
-  letter (`3`, `1,250.00`), and markup text that is one host name
+  letter (`3`, `1,250.00`), a shown value that is one number with capital
+  letters (an IBAN), and markup text that is one host name
   (`portal.example.test`); the `name` of a component when the group reads that
   string as reader text (the `name` of an Avatar, which the `html` block writes as
   its accessible name); and any phrase of

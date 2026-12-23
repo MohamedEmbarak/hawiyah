@@ -1,7 +1,7 @@
 import { missingTextWarnings } from './fixtures/texts';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { HwRadioGroupComponent } from '@hawiyah/angular';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -58,13 +58,13 @@ it('[rg-orientation] writes the orientation and hides the legend visually on req
   expect(group().dataset['orientation']).toBe('horizontal'); expect(group().firstElementChild!.className).toBe('hw-label hw-sr-only'); expect(group().firstElementChild!.textContent).toBe('طريقة الاستلام');
 });
 it('[rg-name-attribute] an aria-label or aria-labelledby names the group: no legend and no warning', () => {
-  const { root } = view(`<h2 id="heading">Delivery</h2><hw-radio-group aria-label="Delivery" [options]="options" /><hw-radio-group aria-labelledby="heading" [options]="options" />`);
+  const warnings = missingTextWarnings(); const { root } = view(`<h2 id="heading">Delivery</h2><hw-radio-group aria-label="Delivery" [options]="options" /><hw-radio-group aria-labelledby="heading" [options]="options" />`);
   const groups = [...root.querySelectorAll('fieldset')];
-  expect(groups.map(item => item.querySelector('legend'))).toEqual([null, null]); expect(groups[0]!.getAttribute('aria-label')).toBe('Delivery'); expect(groups[1]!.getAttribute('aria-labelledby')).toBe('heading');
+  expect(groups.map(item => item.querySelector('legend'))).toEqual([null, null]); expect(groups[0]!.getAttribute('aria-label')).toBe('Delivery'); expect(groups[1]!.getAttribute('aria-labelledby')).toBe('heading'); expect(warnings).toEqual([]);
 });
-it('[rg-missing-label] a missing label renders no legend; label stays optional here, as before, so nothing is reported', () => {
-  const warnings = missingTextWarnings(); const { root } = view('<hw-radio-group [options]="options" />');
-  expect(root.querySelector('legend')).toBeNull(); expect(root.querySelector('fieldset[aria-label], fieldset[aria-labelledby]')).toBeNull(); expect(warnings).toEqual([]);
+it('[rg-missing-label] a missing label renders no legend and warns once', () => {
+  const warnings = missingTextWarnings(); const { root } = view('<hw-radio-group [options]="options" /><hw-radio-group [options]="options" />');
+  expect(root.querySelector('legend')).toBeNull(); expect(root.querySelector('fieldset[aria-label], fieldset[aria-labelledby]')).toBeNull(); expect(warnings.map(message => message.split('.')[0])).toEqual(['Hawiyah: hw-radio-group requires "label"']);
 });
 it('[rg-choose] a click chooses one option and reports it once', async () => {
   const changed = vi.fn(); const { click, checked, submitted } = view(`<form><hw-radio-group ${attributes} (valueChange)="changed($event)" /></form>`, { changed });
@@ -95,6 +95,16 @@ it('[rg-form] the native radios carry form, required and disabled', () => {
   const { radios, form, group, submitted, update } = view(`<form id="outer"></form><hw-radio-group ${attributes} form="outer" required value="post" [disabled]="disabled" />`, { disabled: false });
   expect(radios().every(radio => radio.form === form() && radio.required)).toBe(true); expect(group().hasAttribute('form')).toBe(false); expect(submitted()).toEqual(['delivery=post']);
   update({ disabled: true }); expect(group().disabled).toBe(true); expect(radios().every(radio => radio.disabled)).toBe(true); expect(submitted()).toEqual([]);
+});
+it('[rg-form-model] a form of Angular Forms is sent with an empty required group: required is an error of the form model, which the application shows through error', async () => {
+  const control = new FormControl(''), sent = vi.fn();
+  class Host { options = options; model = new FormGroup({ delivery: control }); send() { control.markAsTouched(); sent(control.errors); } get error() { return control.touched && control.hasError('required') ? 'اختر طريقة الاستلام' : ''; } }
+  Component({ standalone: true, imports: [ReactiveFormsModule, HwRadioGroupComponent], template: `<form [formGroup]="model" (ngSubmit)="send()"><hw-radio-group ${attributes} formControlName="delivery" required [error]="error" /></form>` })(Host);
+  const fixture = TestBed.createComponent(Host), root = fixture.nativeElement as HTMLElement; document.body.append(root); fixture.detectChanges();
+  const { group, form, submit, click } = helpers({ root, update: () => fixture.detectChanges() });
+  expect(form().noValidate).toBe(true); expect(group().hasAttribute('aria-invalid')).toBe(false);
+  submit(); expect(sent.mock.calls).toEqual([[{ required: true }]]); expect(root.querySelector('.hw-error')!.textContent).toBe('اختر طريقة الاستلام'); expect(group().getAttribute('aria-invalid')).toBe('true');
+  await click(1); expect(control.value).toBe('branch'); expect(control.errors).toBeNull(); expect(group().hasAttribute('aria-invalid')).toBe(false);
 });
 it('[rg-reset] a form reset restores the default and reports it once', async () => {
   const changed = vi.fn(); const { reset, click, checked, submitted } = view(`<form><hw-radio-group ${attributes} value="branch" (valueChange)="changed($event)" /></form>`, { changed });

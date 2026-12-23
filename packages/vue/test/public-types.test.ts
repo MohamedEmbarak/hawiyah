@@ -13,8 +13,8 @@ const control = ['element', 'focus'], overlay = ['close', 'show'];
 /** The members each component passes to expose(); a component that is not listed exposes none. */
 const exposed: Record<string, string[]> = {
   ...Object.fromEntries(['Button', 'Checkbox', 'DateFields', 'DatePicker', 'FileDropzone', 'FileUpload', 'IdentifierField', 'NumberField', 'PasswordField', 'PinInput', 'Radio', 'SearchField', 'Select', 'Slider', 'Switch', 'TagInput', 'TextField', 'Textarea'].map(name => [name, control])),
-  ...Object.fromEntries(['Calendar', 'Card', 'CheckboxGroup', 'Collapsible', 'ConfirmationPanel', 'CopyButton', 'ErrorSummary', 'Feedback', 'FilterGroup', 'IconButton', 'Link', 'Menu', 'MultiSelect', 'PageHeader', 'RadioGroup', 'RangeSlider', 'Rating', 'ResultsView', 'Tabs', 'ToggleGroup', 'TreeView'].map(name => [name, control])),
-  ...Object.fromEntries(['Combobox', 'Popover'].map(name => [name, [...overlay, ...control].sort()])), ...Object.fromEntries(['Dialog', 'Drawer', 'NavigationDrawer'].map(name => [name, ['close', 'element', 'show']])),
+  ...Object.fromEntries(['Calendar', 'Card', 'CheckboxGroup', 'Collapsible', 'ConfirmationPanel', 'CopyButton', 'ErrorSummary', 'Feedback', 'FilterGroup', 'IconButton', 'Link', 'MultiSelect', 'PageHeader', 'RadioGroup', 'RangeSlider', 'Rating', 'ResultsView', 'Tabs', 'ToggleGroup', 'TreeView'].map(name => [name, control])),
+  ...Object.fromEntries(['Combobox', 'Menu', 'Popover'].map(name => [name, [...overlay, ...control].sort()])), ...Object.fromEntries(['Dialog', 'Drawer', 'NavigationDrawer'].map(name => [name, ['close', 'element', 'show']])),
 };
 /** A value for each required prop, which is enough for every component to render. */
 const values = new Map<unknown, unknown>([[Array, []], [Function, String], [Number, 1], [Object, {}], [String, 'x']]), named: Record<string, string> = { locale: 'en-GB', format: 'iban' };
@@ -41,9 +41,30 @@ it('[SURFACE-05] the instance type of a component has every member that the comp
   expect(errors(`import type * as library from '@hawiyah/vue';\n${Object.entries(found).map(([name, members]) => `export type ${name} = Pick<InstanceType<typeof library.${name}>, ${(members as string[]).map(member => `'${member}'`).join(' | ')}>;`).join('\n')}\n`)).toEqual([]);
 }, 120_000);
 
+it('[SURFACE-09] no component offers a prop that means something only for another one of its family', () => {
+  const has = (component: unknown, name: string) => name in (component as { props: object }).props;
+  expect([has(library.Select, 'options'), has(library.Checkbox, 'indeterminate'), has(library.AppShell, 'as')]).toEqual([true, true, true]);
+  expect([has(library.TextField, 'options'), has(library.Textarea, 'options'), has(library.Radio, 'indeterminate'), has(library.Switch, 'indeterminate'), has(library.PageHeader, 'as')]).toEqual([false, false, false, false, false]);
+});
+
+// The API table of a component page is written from the declaration. The reader of the guide follows a wrapper type through
+// its first type argument; an intersection written in place at the export would leave the page without a table.
+it('[SURFACE-12] the guide reads the props of every component from its declaration', async () => {
+  const { vueMembers } = await import('../../../guide/scripts/api-tables/declarations-vue.mjs');
+  const entry = resolve('packages/vue/dist/index.d.ts'), program = ts.createProgram([entry], { strict: true, noEmit: true, skipLibCheck: true, types: [], target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler });
+  const checker = program.getTypeChecker(), entrySymbol = checker.getSymbolAtLocation(program.getSourceFile(entry)!)!;
+  const context = { ts, program, checker, modules: { vue: { exports: new Map(checker.getExportsOfModule(entrySymbol).map(item => [item.name, item])) } } };
+  // createHawiyah is the plugin of the application, not a component.
+  const { createHawiyah, ...components } = library; expect(createHawiyah).toBeTypeOf('function');
+  const read = Object.fromEntries(Object.keys(components).map(name => { const { problems, members } = vueMembers(context, name) as { problems?: string[]; members: { name: string; kind: string }[] }; return [name, problems?.length ? problems : members.filter(member => member.kind === 'prop').map(member => member.name).sort()]; }));
+  // The listener of a declared event is in the table as the event.
+  const props = ({ props = {}, emits = {} }: { props?: object; emits?: object | string[] }) => { const listeners = (Array.isArray(emits) ? emits : Object.keys(emits)).map((event: string) => `on${event[0]!.toUpperCase()}${event.slice(1)}`); return Object.keys(props).filter(prop => !listeners.includes(prop)).sort(); };
+  expect(read).toEqual(Object.fromEntries(Object.entries(components).map(([name, component]) => [name, props(component as Parameters<typeof props>[0])])));
+}, 120_000);
+
 /** Hands its slots on as a whole, so it declares those of the component that draws them. */
 const handedOn: Record<string, string> = { Drawer: 'Dialog' };
-it('[SURFACE-09] a component declares every slot that it draws and no other, so a template knows their names', () => {
+it('[SURFACE-13] a component declares every slot that it draws and no other, so a template knows their names', () => {
   const source = (name: string) => String((library as unknown as Record<string, { setup?: unknown }>)[handedOn[name] ?? name]!.setup ?? '');
   const drawn = Object.keys(library).map(name => [name, [...new Set([...source(name).matchAll(/\bslots(?:\.(\w+)|\[`(cell-)\$\{)/g)].map(([, slot, cell]) => cell ? '`cell-${string}`' : `'${slot}'`))]] as const).filter(([, names]) => names.length);
   expect(drawn.length).toBeGreaterThan(50);
@@ -55,7 +76,7 @@ ${drawn.map(([name, names]) => `export const ${name}: Same<Names<InstanceType<ty
 `)).toEqual([]);
 }, 120_000);
 
-it('[SURFACE-10] an event stands in `emits` or as a listener prop, never as both', () => {
+it('[SURFACE-14] an event stands in `emits` or as a listener prop, never as both', () => {
   // Vue does not update a component for a changed listener of an event in `emits`. A component that asks the prop whether
   // a listener is bound, to show its button, would miss one that is bound or removed later.
   const both = Object.entries(library as unknown as Record<string, { emits?: object; props?: object }>).flatMap(([name, { emits, props }]) => Object.keys(emits ?? {}).filter(event => `on${event[0]!.toUpperCase()}${event.slice(1)}` in (props ?? {})).map(event => `${name}: ${event}`));
@@ -63,7 +84,7 @@ it('[SURFACE-10] an event stands in `emits` or as a listener prop, never as both
   expect(both.filter(entry => entry !== 'CookieConsent: preferences')).toEqual([]);
 });
 
-it('[SURFACE-06] a strict template takes a list event into a list the application may change, a template ref calls the exposed methods, and a slot and a function know the own fields of an entry, or take any field of an empty list', () => {
+it('[SURFACE-06][SURFACE-11] a strict template takes a list event into a list the application may change, the native attributes that reach a control, and the own fields of an entry in a slot and a function, or any field of an empty list; a template ref calls the exposed methods', () => {
   const cli = createRequire(import.meta.url).resolve('vue-tsc/bin/vue-tsc.js');
   let report = ''; try { execFileSync(process.execPath, [cli, '--noEmit', '--pretty', 'false', '-p', resolve('packages/vue/test/fixtures/public-types/tsconfig.json')], { encoding: 'utf8' }); } catch (error) { report = String((error as { stdout?: string }).stdout ?? error); }
   expect(report).toBe('');

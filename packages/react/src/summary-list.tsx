@@ -3,7 +3,7 @@ import { useId, useLayoutEffect, useRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { checkDistinctName, checkLabelInName, getSummaryListActions, hasText, prepareSummaryListFocus } from '@hawiyah/core/internal';
 import type { SummaryListAction, SummaryListActionEvent, SummaryListItem as SummaryListItemOf } from '@hawiyah/core';
-import { cx, text } from './shared.js';
+import { cx, headingTag, text } from './shared.js';
 
 export type { SummaryListAction, SummaryListActionEvent } from '@hawiyah/core';
 /** A string or number `value` is isolated in bdi; any other content is rendered as given. */
@@ -56,7 +56,7 @@ export function SummaryCard({ title, headingLevel = 3, actions, children, classN
   const generated = useId();
   const titleId = `${props.id ?? generated}-title`;
   const heading = text('SummaryCard', 'title', title);
-  const Heading = `h${headingLevel}` as 'h3';
+  const Heading = headingTag(headingLevel, 3);
   return <section {...props} className={cx('hw-card', 'hw-summary-card', className)} aria-labelledby={props['aria-labelledby'] ?? (heading && !hasText(props['aria-label']) ? titleId : undefined)}>
     {(heading || hasText(actions)) && <div className="hw-summary-card-header">
       {heading && <Heading className="hw-summary-card-title" id={titleId}>{heading}</Heading>}

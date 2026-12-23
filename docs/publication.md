@@ -72,7 +72,7 @@ same time as the others:
 | Job | What it runs |
 |---|---|
 | `check` | `pnpm test`, `pnpm typecheck:playground` and `pnpm typecheck:fixtures` |
-| `packages` | `pnpm check:packages`, then the same with `--minimum` |
+| `packages` | `pnpm check:packages`, `node scripts/check-next.mjs` (a Next.js application with the packed React package), then `pnpm check:packages --minimum` |
 | `browser` | `node scripts/prepare-demo.mjs` and `pnpm test:browser`, in six parts |
 | `engines` | `pnpm test:host` in Chromium, in Firefox and in WebKit (`HAWIYAH_HOST_BROWSERS`), each in two parts |
 | `frameworks` | `pnpm test:portals` and `node tests/browser/framework-calendars.mjs` on the built React, Vue and Angular example applications |
@@ -141,6 +141,12 @@ All seven packages share one version and release together.
    interrupted release resumes by running it again. Prerelease versions such
    as `0.3.0-beta.1` publish under the `next` dist-tag and leave `latest` alone.
    The same script can publish from a maintainer machine logged in to npm.
+
+   A last job adds `hawiyah-<version>.zip` to the GitHub release of the tag: the
+   script, the stylesheet, the icons, the fonts, the licences and an example page
+   for teams without npm. `check:packages` makes the archive from the verified
+   packages and unpacks it again. When the tag has no release yet, the job creates
+   a draft, which a maintainer publishes.
 5. Merge the release commit to `main` only after the packages are on npm: the
    Pages guide deploys from `main` and tells readers to `npm install` them.
 6. To keep a private mirror (another Git host and npm registry) in step with

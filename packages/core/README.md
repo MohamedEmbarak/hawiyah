@@ -83,10 +83,13 @@ after a route change remain the application's.
 SideNavigation show for a group: the page of the group first, when the group has an
 `href`, then its children.
 
-More helpers for forms, files and focus, each documented in [API.md](./API.md):
+More helpers for lists, forms, files and focus, each documented in [API.md](./API.md):
 
 | Helper | Purpose |
 | --- | --- |
+| `groupOptions(options)` | The options of a list, gathered under the names of their groups in the order in which the list shows them. |
+| `getOptionSegments(label, query)`, `getMatchSegments(text, query)` | A text in pieces, with what a search found marked. The pieces are text, never markup. |
+| `toneIcons` | The packaged icon for each tone of a message. |
 | `observeFormReset(control, onReset)`, `sameValue(a, b)` | One listener for a native form reset, reported after the browser has reset the controls; the comparison behind "notify only when the value changed". |
 | `observeFieldValue(element)` | Marks a native field the application writes as filled or empty, for its border. |
 | `evaluateFileSelection(files, rules?)`, `matchesFileAccept(file, accept)` | One rule for a batch of chosen or dropped files: accepted whole or not at all, with a reason per rejected file. |
@@ -97,6 +100,10 @@ More helpers for forms, files and focus, each documented in [API.md](./API.md):
 | `parseDateFields(parts, options?)`, `getDateFieldParts(value, calendar?)` | A date from the texts of its three parts, with the part to correct, and the way back. |
 | `identifierFormats`, `normalizeIdentifier(text, format)`, `formatIdentifier(value, format)`, `getIdentifierViolation(value, format)` | The form of an IBAN and of three Saudi numbers. A value of the right form is not a verified one. |
 | `FeedbackValue`, `ConsentChoice` | Value types shared by Feedback and CookieConsent. |
+| `announce(message, options?)` | Says a text to screen readers that nobody can see. |
+| `observeOverflow(element, options?)` | The edges of a scrolling area that hide something. |
+| `reserveBottomSpace(element)` | The height of a bar at the bottom of the window, as `--hw-floating-offset`. |
+| `CloseRequest`, `FocusTarget` | Types shared by the dialogs: a request to close that can be refused, and where the focus goes. |
 
 ```ts
 import { observeFormReset, sameValue } from '@hawiyah/core';

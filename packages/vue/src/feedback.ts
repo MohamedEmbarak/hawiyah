@@ -1,8 +1,9 @@
-import { defineComponent, h, mergeProps, ref, useId } from "vue";
+import { defineComponent, h, mergeProps, nextTick, ref, useId } from "vue";
 import type { PropType, SlotsType } from "vue";
 import { toggleOption } from "@hawiyah/core/internal";
 import type { FeedbackValue, Option } from "@hawiyah/core";
 import { Button } from "./button.js";
+import { Icon } from "./icon.js";
 import { Textarea } from "./textarea.js";
 import { controlHandle, needText, optionalText, useValue } from "./shared.js";
 import type { PlainSlot } from "./shared.js";
@@ -59,9 +60,9 @@ export const Feedback = defineComponent({
           variant: "secondary",
           disabled: props.disabled,
           "aria-pressed": current.helpful === helpful,
-          onClick: () => { if (props.disabled || model.value.value.helpful === helpful) return; change(offersReasons ? { ...model.value.value, helpful, reasons: [] } : { ...model.value.value, helpful }); },
+          onClick: () => { const held = model.asked(); if (props.disabled || held.helpful === helpful) return; change(offersReasons ? { ...held, helpful, reasons: [] } : { ...held, helpful }); },
         },
-        () => [h('span', { class: 'hw-icon hw-feedback-icon', 'data-icon': helpful ? 'thumbs-up' : 'thumbs-down', 'aria-hidden': 'true' }), h('span', { class: 'hw-feedback-label' }, helpful ? copy.yes : copy.no)],
+        () => [h(Icon, { class: 'hw-feedback-icon', name: helpful ? 'thumbs-up' : 'thumbs-down' }), h('span', { class: 'hw-feedback-label' }, helpful ? copy.yes : copy.no)],
       );
       return h(
         "div",
@@ -76,7 +77,13 @@ export const Feedback = defineComponent({
                 ...reasons.map((option) => h("label", { class: "hw-choice", key: option.value }, [
                   h("input", {
                     class: "hw-checkbox", type: "checkbox", value: option.value, checked: !!current.reasons?.includes(option.value), disabled: option.disabled,
-                    onChange: (event: Event) => { if (!props.disabled) change({ ...model.value.value, reasons: toggleOption(reasons, model.value.value.reasons, option.value, (event.currentTarget as HTMLInputElement).checked) }); },
+                    onChange: (event: Event) => {
+                      if (props.disabled) return;
+                      const box = event.currentTarget as HTMLInputElement;
+                      change({ ...model.asked(), reasons: toggleOption(reasons, model.asked().reasons, option.value, box.checked) });
+                      // A choice that a controlled value did not follow is taken back.
+                      void nextTick(() => { box.checked = !!model.value.value.reasons?.includes(option.value); });
+                    },
                   }),
                   option.label,
                 ])),
@@ -84,7 +91,7 @@ export const Feedback = defineComponent({
               h(Textarea, {
                 label: copy.comment,
                 modelValue: current.comment,
-                "onUpdate:modelValue": (comment: string) => change({ ...model.value.value, comment }),
+                "onUpdate:modelValue": (comment: string) => change({ ...model.asked(), comment }),
                 disabled: props.disabled,
               }),
               h(

@@ -61,9 +61,10 @@ export const Pagination = defineComponent({
       if(blocked() || !Number.isFinite(requested)) return;
       const next = normalizePaginationPage(requested, total.value); close();
       if(gap) {gap.querySelector<HTMLElement>('summary')?.focus(); pendingFocus = next !== current.value ? next : null;}
-      if(next !== current.value) model.set(next);
+      if(next !== normalizePaginationPage(model.asked(), total.value)) model.set(next);
       void nextTick(focusCurrent);
     };
+    const step = (by: number) => select(normalizePaginationPage(model.asked(), total.value) + by);
     const jump = (node: HTMLElement, start: number, end: number) => {
       const input = node.querySelector<HTMLInputElement>('input');
       if(!input || blocked()) return;
@@ -82,7 +83,7 @@ export const Pagination = defineComponent({
         if(details) {event.preventDefault(); details.open = false; details.querySelector<HTMLElement>('summary')?.focus();}
       },
     }), [
-      h('button', {class: 'hw-button hw-pagination-arrow', 'data-variant': 'ghost', 'data-hw-previous': '', type: 'button', 'aria-label': needText('Pagination', 'previousLabel', props.previousLabel), disabled: props.disabled, 'aria-disabled': !props.disabled && current.value === 1 ? 'true' : undefined, onClick: () => select(current.value - 1)}),
+      h('button', {class: 'hw-button hw-pagination-arrow', 'data-variant': 'ghost', 'data-hw-previous': '', type: 'button', 'aria-label': needText('Pagination', 'previousLabel', props.previousLabel), disabled: props.disabled, 'aria-disabled': !props.disabled && current.value === 1 ? 'true' : undefined, onClick: () => step(-1)}),
       ...getPaginationItems(current.value, total.value, props.siblingCount).map(item => {
         if(typeof item === 'number') return h('button', {key: item, class: 'hw-button hw-pagination-item', 'data-variant': 'ghost', 'data-hw-page': item, type: 'button', disabled: props.disabled, 'aria-label': pageLabel(item), 'aria-current': current.value === item ? 'page' : undefined, onClick: () => select(item)}, props.formatPage(item));
         if(props.disabled) return h('span', {key: 'gap-' + item.start, class: 'hw-pagination-ellipsis', 'aria-hidden': 'true'}, '…');
@@ -96,7 +97,7 @@ export const Pagination = defineComponent({
             ])),
         ]);
       }),
-      h('button', {class: 'hw-button hw-pagination-arrow', 'data-variant': 'ghost', 'data-hw-next': '', type: 'button', 'aria-label': needText('Pagination', 'nextLabel', props.nextLabel), disabled: props.disabled, 'aria-disabled': !props.disabled && current.value === total.value ? 'true' : undefined, onClick: () => select(current.value + 1)}),
+      h('button', {class: 'hw-button hw-pagination-arrow', 'data-variant': 'ghost', 'data-hw-next': '', type: 'button', 'aria-label': needText('Pagination', 'nextLabel', props.nextLabel), disabled: props.disabled, 'aria-disabled': !props.disabled && current.value === total.value ? 'true' : undefined, onClick: () => step(1)}),
     ]);
   },
 });

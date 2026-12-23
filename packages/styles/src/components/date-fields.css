@@ -14,6 +14,7 @@
      <p class="hw-error" id="{id}-error" role="alert">{message}</p>
    </fieldset>
 
+   data-size and data-variant are on the fieldset and on each of the three inputs, as on every field.
    The hidden input exists with a name only. aria-invalid is on the input to correct, and on the fieldset for an
    error of the application, which names no input. A hidden label adds hw-sr-only to the legend. */
 .hw-date-fields { margin: 0; padding: 0; border: 0; }
@@ -24,7 +25,11 @@
 .hw-date-fields-part { --_hw-part-size: var(--hw-date-fields-part-size, 5rem); display: grid; gap: var(--hw-space-1); flex: 1 1 calc(var(--_hw-part-size) * 0.75); min-inline-size: 0; max-inline-size: var(--_hw-part-size); }
 .hw-date-fields-part[data-part='year'] { --_hw-part-size: var(--hw-date-fields-year-size, 7rem); }
 .hw-date-fields-part > .hw-label { font-weight: var(--hw-weight-regular); overflow-wrap: anywhere; }
+/* Above small inputs the labels take the small text too; they never outgrow the legend. */
+.hw-date-fields[data-size='sm'] .hw-date-fields-part > .hw-label { font-size: var(--hw-text-sm); }
 .hw-date-fields-part > .hw-input { direction: ltr; font-variant-numeric: tabular-nums; text-align: center; }
+/* A date inside the message of the component stays in one piece: a browser breaks a line behind a hyphen. */
+.hw-date-fields [role='alert'] > bdi { white-space: nowrap; }
 /* An input of an incomplete or wrong date is not valid by itself, so its line stays neutral until the date is one. */
 .hw-date-fields:invalid .hw-input:where(:valid) { background-image: linear-gradient(var(--hw-color-field-active), var(--hw-color-field-active)); }
 .hw-date-fields[aria-invalid='true'] .hw-input:where(:not(:disabled)) {

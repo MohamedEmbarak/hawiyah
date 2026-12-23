@@ -2,7 +2,8 @@ import {expect,test,type Locator} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 async function geometry(group:Locator,mobile=false){
   const segments=group.locator(':scope > label, :scope > button');
-  await expect(group).toHaveCSS('column-gap','0px');await expect(group).toHaveCSS('padding-inline-start','8px');
+  // A group with its label in view starts at the edge of the other fields of a form.
+  await expect(group).toHaveCSS('column-gap','0px');await expect(group).toHaveCSS('padding-inline-start','0px');
   await expect(segments.first()).toHaveCSS('font-size','16px');await expect(segments.first()).toHaveCSS('line-height','24px');
   const boxes=await segments.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
   for(const box of boxes){expect(box.height).toBe(mobile?48:36);expect(box.width).toBeGreaterThanOrEqual(76);}
@@ -24,6 +25,8 @@ async function attached(group:Locator){
 for(const dir of ['rtl','ltr'])test(`NIC segmented states and grouped actions in ${dir}`,async({page},info)=>{
   test.setTimeout(120000);await page.goto('/#component/toggle-group');const previews=page.locator('.component-preview');await previews.evaluateAll((nodes,dir)=>nodes.forEach(node=>{node.setAttribute('dir',dir);node.setAttribute('data-hw-mode','light');}),dir);
   const group=previews.first().locator('.hw-toggle-group'),labels=group.locator('label');await geometry(group);
+  // Without it the side padding of the source stays.
+  const legend=group.locator('legend');await legend.evaluate(el=>el.classList.add('hw-sr-only'));await expect(group).toHaveCSS('padding-inline-start','8px');await legend.evaluate(el=>el.classList.remove('hw-sr-only'));
   await expect(labels.first()).toHaveCSS('background-color','rgb(12, 17, 27)');await expect(labels.first()).toHaveCSS('color','rgb(255, 255, 255)');
   await labels.nth(1).hover();await expect(labels.nth(1)).toHaveCSS('background-color','rgb(249, 250, 251)');
   await page.mouse.down();await expect(labels.nth(1)).toHaveCSS('background-color','rgb(12, 17, 27)');await page.mouse.up();await expect(group.locator('input').nth(1)).toBeChecked();

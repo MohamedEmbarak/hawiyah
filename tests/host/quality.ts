@@ -151,7 +151,8 @@ export function qualityCases(id: string, { prepare, ignoreAttributes = [], small
       await openCase(page, id);
       await ready(page);
       for (const adapter of ADAPTERS) expect.soft(await withoutFocusIndicator(page, adapter), adapter).toEqual([]);
-      const endless = await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === 'running' && animation.effect?.getComputedTiming().iterations === Infinity).length);
+      // A ring that says "busy" stands still and fades (--hw-animation-busy). Nothing else moves without an end, a skeleton neither.
+      const endless = await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === 'running' && animation.effect?.getComputedTiming().iterations === Infinity && ((animation as CSSAnimation).animationName !== 'hw-pulse' || (animation.effect as KeyframeEffect).target?.matches('.hw-skeleton'))).length);
       expect(endless, 'endless animations under reduced motion').toBe(0);
     });
 }

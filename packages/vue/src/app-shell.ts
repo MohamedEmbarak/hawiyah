@@ -11,6 +11,7 @@ export const AppShell = defineComponent({
   inheritAttrs: false,
   props: {
     ...layoutProps,
+    as: { type: String, default: "div" },
     mainId: String,
     skipLabel: String,
   },

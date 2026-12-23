@@ -1,9 +1,12 @@
 .hw-tag-input { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); min-block-size: var(--hw-control-height); padding: var(--hw-space-2); border: 1px solid var(--hw-color-border-strong); border-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); background: var(--hw-color-surface); }
-.hw-tag-input:focus-within { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); border-color: var(--hw-color-primary); }
-.hw-tag-input:has([aria-invalid='true']) { border-color: var(--hw-color-danger); }
+/* The frame answers for its text field, with the edges of the other fields. A tag has a button with a ring of its own. */
+.hw-tag-input:hover:not(:has(> input:is(:disabled, [readonly]))) { border-color: var(--hw-color-field-hover, var(--hw-color-primary)); }
+.hw-tag-input:has(> input:focus-visible) { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
+.hw-tag-input:has(> input:focus-visible:not([readonly])) { border-color: var(--hw-dga-on, var(--hw-color-primary)) var(--hw-dga-off, var(--hw-color-field-active)); }
+.hw-tag-input.hw-tag-input:has(> input[aria-invalid='true']) { border-color: var(--hw-color-danger); }
 .hw-tag-input > :is(ul, ol, [data-hw-tags]) { display: contents; margin: 0; padding: 0; list-style: none; }
 .hw-tag-input > input:not([type='hidden']) { flex: 1 1 8rem; inline-size: auto; min-inline-size: min(100%, 8rem); min-block-size: 2rem; padding: var(--hw-space-1); border: 0; border-radius: var(--hw-radius-sm); background: transparent; }
-.hw-tag-input > input:focus-visible { outline: none; box-shadow: none; }
+.hw-tag-input > input:is(:focus-visible, [readonly]:focus-visible) { outline: none; box-shadow: none; }
 .hw-tag-input:has(input:disabled) { border-color: var(--hw-color-border); background: var(--hw-dga-on, var(--hw-color-disabled)) var(--hw-dga-off, transparent); color: var(--hw-color-on-disabled); }
 .hw-tag-input:has(> input[readonly]:not(:disabled)) { background: var(--hw-color-surface-hover); }
 .hw-tag-input:has(> input:disabled) .hw-chip { --hw-tone: var(--hw-color-on-disabled); --hw-tone-bg: transparent; }
