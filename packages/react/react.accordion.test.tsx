@@ -1,7 +1,9 @@
 import { act, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Accordion } from './src/accordion.js';
+import { Collapsible } from './src/collapsible.js';
 import { accordionCases, accordionItems, accordionMarkupCases, type MountAccordion } from '../core/test/fixtures/accordion.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -25,7 +27,7 @@ it('honors controlled disclosure and calls its change callback only once per req
   expect(changed).toHaveBeenCalledOnce();
   await act(() => summary.click());
   expect(details.open).toBe(false); expect(changed).toHaveBeenCalledTimes(2); expect(changed).toHaveBeenLastCalledWith([]);
-  expect(container.querySelector('.hw-accordion-content')!.hasAttribute('inert')).toBe(true);
+  expect(summary.getAttribute('aria-expanded')).toBe('false');
 });
 
 it('closes an uncontrolled exclusive peer and preserves its logical state after rerender', async () => {
@@ -48,6 +50,16 @@ it('removes the previous group when exclusive changes from true to false', async
   await act(() => container.querySelectorAll('summary')[1]!.click());
   expect([...container.querySelectorAll('details')].map(item => item.open)).toEqual([true, true]);
   expect([...container.querySelectorAll('details')].every(item => !item.hasAttribute('name'))).toBe(true);
+});
+
+it('[acc-early] a section that the reader or a link opened before the script ran stays open and is reported once; one that is disabled closes', async () => {
+  const container = document.createElement('div'); document.body.append(container); const changes: unknown[] = [], error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const page = <><Accordion exclusive items={accordionItems.map(item => ({ ...item, open: item.value === 'fees', disabled: item.value === 'docs' }))} onExpandedChange={next => changes.push(next)} /><Collapsible label="More" onOpenChange={next => changes.push(next)}>Text</Collapsible></>;
+  container.innerHTML = renderToString(page); const details = [...container.querySelectorAll('details')], state = () => details.map(part => part.open); expect(state()).toEqual([true, false, false, false]);
+  // What the browser does with two sections of one name, and with the part that has none.
+  details[0]!.open = false; for (const part of details.slice(1)) part.open = true;
+  await act(async () => { roots.push(hydrateRoot(container, page)); }); await act(async () => { for (const part of details) part.dispatchEvent(new Event('toggle')); });
+  expect(state()).toEqual([false, true, false, true]); expect(changes).toEqual([['time'], true]); expect(error).not.toHaveBeenCalled(); error.mockRestore();
 });
 
 const mount: MountAccordion = async props => {

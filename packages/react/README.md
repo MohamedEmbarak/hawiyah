@@ -759,8 +759,9 @@ scrolls without changing the URL (with `updateHash` the resolved URL is written
 with `history.replaceState`); keyboard activation also focuses the target.
 Links render as `#id` on the server and on the first client render; once mounted,
 they keep pointing at the current document under a `<base href>`. Skip links in
-`AppShell`, `PortalHeader` and `PortalLayout` do the same. Modified anchor
-clicks retain browser behavior. Disabled entries remain noninteractive text
+`AppShell`, `PortalHeader` and `PortalLayout` do the same. A closed section around
+the target, of `Accordion` or `Collapsible` too, opens first, through its own state.
+Modified anchor clicks retain browser behavior. Disabled entries remain noninteractive text
 links; no section content is created or hidden. An activation reports one
 change: the marker goes to the chosen section and does not step through the
 sections a smooth scroll passes.

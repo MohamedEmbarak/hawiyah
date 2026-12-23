@@ -1,4 +1,5 @@
 import { focusContent } from './control-focus.js';
+import { whenRevealed } from './reveal.js';
 
 // In-page links are rendered as a bare "#id", which is what a server can know.
 // A document with <base href> resolves that against the base instead of the page,
@@ -70,7 +71,7 @@ export function bindFragmentLink(link: HTMLAnchorElement, options: FragmentLinkO
     const target = targetId ? document.getElementById(targetId) : null;
     if (destroyed || !target) return false;
     if (options.navigate) { if (options.navigate(targetId, target) === false) return false; }
-    else { target.scrollIntoView?.({ block: 'start', behavior: 'instant' as ScrollBehavior }); focus(target); }
+    else whenRevealed(target, () => { if (!destroyed) { target.scrollIntoView?.({ block: 'start', behavior: 'instant' as ScrollBehavior }); focus(target); } });
     if (options.updateHash) { try { view.history?.replaceState(view.history.state, '', href(targetId)); } catch { /* opaque origins cannot rewrite the URL */ } }
     return true;
   };

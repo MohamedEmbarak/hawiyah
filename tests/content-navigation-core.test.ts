@@ -54,29 +54,39 @@ it('ignores closed details content despite measurable boxes and refreshes when o
  const details=document.createElement('details');details.innerHTML='<summary>Additional information</summary>';nested.before(details);details.append(nested);
  rect(nested,()=>50);setItems([{id:'first',label:'First'},{id:'nested',label:'Collapsed section'}]);await frame();
  expect(getComputedStyle(nested).display).not.toBe('none');expect(getComputedStyle(nested).visibility).toBe('visible');expect(nested.getBoundingClientRect().height).toBeGreaterThan(0);
- expect(onCurrentChange).toHaveBeenLastCalledWith('first');expect(observer.navigate('nested',{focus:true})).toBe(false);expect(window.scrollTo).not.toHaveBeenCalled();expect(nested.hasAttribute('tabindex')).toBe(false);
+ expect(onCurrentChange).toHaveBeenLastCalledWith('first');
  // No refresh(), scroll or resize call: observing the native open attribute is required.
  details.open=true;await frame();expect(onCurrentChange).toHaveBeenLastCalledWith('nested');expect(observer.navigate('nested')).toBe(true);
- details.open=false;await frame();expect(onCurrentChange).toHaveBeenLastCalledWith('first');expect(observer.navigate('nested')).toBe(false);expect(first.isConnected).toBe(true);
+ viewportY=1;details.open=false;await frame();expect(onCurrentChange).toHaveBeenLastCalledWith('first');expect(first.isConnected).toBe(true);
 });
-it('allows the first direct summary and its descendants but excludes a later summary while closed',async()=>{
+it('[acc-find] opens a closed section through its summary, once, before it scrolls to a target inside and focuses it',async()=>{
+ const {nested,observer,onCurrentChange}=setup();
+ const details=document.createElement('details'),pressed=vi.fn();details.innerHTML='<summary>Additional information</summary>';nested.before(details);details.append(nested);details.querySelector('summary')!.addEventListener('click',pressed);await frame();
+ expect(observer.navigate('nested',{focus:true})).toBe(true);expect(pressed).toHaveBeenCalledTimes(1);expect(details.open).toBe(true);
+ expect(window.scrollTo).toHaveBeenLastCalledWith({top:520,behavior:'smooth'});expect(document.activeElement).toBe(nested);expect(onCurrentChange).toHaveBeenLastCalledWith('nested');
+ details.open=false;details.querySelector('summary')!.setAttribute('aria-disabled','true');expect(observer.navigate('nested')).toBe(false);expect(details.open).toBe(false);
+});
+it('[acc-find] answers at once and scrolls in the next frame when a framework still opens the section',async()=>{
+ const {nested,observer}=setup();
+ const details=document.createElement('details');details.innerHTML='<summary aria-expanded="false">Additional information</summary>';nested.before(details);details.append(nested);
+ const summary=details.querySelector('summary')!;summary.addEventListener('click',event=>{event.preventDefault();queueMicrotask(()=>{summary.setAttribute('aria-expanded','true');details.open=true;});});await frame();
+ expect(observer.navigate('nested',{focus:true})).toBe(true);expect(window.scrollTo).not.toHaveBeenCalled();await frame();
+ expect(window.scrollTo).toHaveBeenLastCalledWith({top:520,behavior:'smooth'});expect(document.activeElement).toBe(nested);
+});
+it('reaches the first direct summary and its descendants while closed, and opens the details for a later summary',async()=>{
  const {first,nested,observer,setItems}=setup();
  const details=document.createElement('details'),summary=document.createElement('summary'),second=document.createElement('summary');
  summary.id='summary';summary.textContent='Visible summary';second.id='second-summary';second.textContent='Hidden later summary';
  first.before(details);summary.append(nested);details.append(summary,first,second);
  setItems([{id:'summary',label:'Summary'},{id:'nested',label:'Within summary'},{id:'first',label:'Body'},{id:'second-summary',label:'Later summary'}]);await frame();
- expect(observer.navigate('summary')).toBe(true);expect(observer.navigate('nested')).toBe(true);expect(observer.navigate('first')).toBe(false);expect(observer.navigate('second-summary')).toBe(false);
- details.open=true;await frame();expect(observer.navigate('first')).toBe(true);expect(observer.navigate('second-summary')).toBe(true);
+ for(const [id,opened] of [['summary',false],['nested',false],['first',true],['second-summary',true]] as const){details.open=false;expect(observer.navigate(id),id).toBe(true);expect(details.open,id).toBe(opened);}
 });
 it('applies each closed ancestor independently for nested details',async()=>{
  const {first,nested,last,observer,setItems}=setup();
  const outer=document.createElement('details'),outerSummary=document.createElement('summary'),inner=document.createElement('details'),innerSummary=document.createElement('summary');
  first.before(outer);outerSummary.append(first);innerSummary.append(nested);inner.append(innerSummary,last);outer.append(outerSummary,inner);
  setItems([{id:'first',label:'Outer summary'},{id:'nested',label:'Inner summary'},{id:'last',label:'Inner body'}]);await frame();
- expect(observer.navigate('first')).toBe(true);expect(observer.navigate('nested')).toBe(false);expect(observer.navigate('last')).toBe(false);
- inner.open=true;await frame();expect(observer.navigate('nested')).toBe(false);expect(observer.navigate('last')).toBe(false);
- outer.open=true;await frame();expect(observer.navigate('nested')).toBe(true);expect(observer.navigate('last')).toBe(true);
- inner.open=false;await frame();expect(observer.navigate('nested')).toBe(true);expect(observer.navigate('last')).toBe(false);
+ for(const [id,opened] of [['first',[false,false]],['nested',[true,false]],['last',[true,true]]] as const){outer.open=inner.open=false;expect(observer.navigate(id),id).toBe(true);expect([outer.open,inner.open],id).toEqual(opened);}
 });
 it('scrolls only a configured container, rebinding it after refresh and ignoring outside targets',async()=>{
  const {navigation,first,nested,last,observer,onCurrentChange,setRoot}=setup();const root=document.createElement('div');document.body.append(root);root.append(first,nested);rect(root,()=>50,300);number(root,'clientHeight',300);number(root,'clientTop',2);number(root,'scrollHeight',1000);root.scrollTop=0;root.scrollTo=vi.fn();rect(first,()=>72-root.scrollTop);rect(nested,()=>652-root.scrollTop);setRoot(root);await frame();expect(onCurrentChange).toHaveBeenLastCalledWith('first');expect(observer.navigate('last')).toBe(false);

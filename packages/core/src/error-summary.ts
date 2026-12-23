@@ -1,5 +1,6 @@
 import { canTakeFocus, focusableElements, focusContent, getGroupControl } from './control-focus.js';
 import { getFragmentId } from './fragment-link.js';
+import { reveal, whenRevealed } from './reveal.js';
 import { warnInDevelopment } from './text.js';
 
 /** One entry of ErrorSummary. The message is the whole text of its link. */
@@ -13,21 +14,6 @@ export interface ErrorSummaryItem {
  * `focus()` of a group reaches. */
 export function getErrorTarget(element: Element): HTMLElement | null {
   return element.matches(focusableElements) && canTakeFocus(element) ? element as HTMLElement : getGroupControl(element);
-}
-
-/** Opens every closed `details` that hides `element`, the outermost first. The summary is clicked, as the reader would,
- * so that an accordion or a controlled disclosure opens through its own state. */
-function reveal(element: Element): void {
-  const closed: HTMLDetailsElement[] = [];
-  for (let details = element.closest('details'); details; details = details.parentElement?.closest('details') ?? null) {
-    if (!details.open && element.closest('summary')?.parentElement !== details) closed.unshift(details);
-  }
-  for (const details of closed) {
-    ([...details.children].find(child => child.localName === 'summary') as HTMLElement | undefined)?.click();
-    details.open = true;
-    // An accordion that still opens would move the field away from the place it is scrolled to.
-    for (const animation of details.getAnimations?.() ?? []) try { animation.finish(); } catch { /* one without an end */ }
-  }
 }
 
 /** Px between what the reader is led to and the edge above it. */
@@ -94,7 +80,7 @@ export function getErrorSummaryEntries(items: readonly ErrorSummaryItem[]): (Err
  * element without an available control takes focus itself, until it loses it. */
 export function focusErrorTarget(element: HTMLElement): void {
   const view = element.ownerDocument.defaultView;
-  const move = () => {
+  whenRevealed(element, () => {
     const control = getErrorTarget(element);
     const target = control ?? element;
     reveal(target);
@@ -104,10 +90,7 @@ export function focusErrorTarget(element: HTMLElement): void {
     // An Angular host has no box of its own to scroll to (display: contents).
     showStart(field && (field.contains(element) || view?.getComputedStyle(element).display === 'contents') ? field : element);
     if (control || element.matches(focusableElements)) target.focus(); else focusContent(element, { preventScroll: true });
-  };
-  reveal(element);
-  // A framework accordion lifts `inert` from its content with its next render.
-  if (element.closest('[inert]') && view?.requestAnimationFrame) view.requestAnimationFrame(move); else move();
+  });
 }
 
 /** Click listener for the links of ErrorSummary, run after bindFragmentLink. A plain activation left to the browser

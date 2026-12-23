@@ -32,6 +32,8 @@ export function createAccordionMotion(details: HTMLDetailsElement, content: HTML
     state: details.getAttribute('data-hw-expanded'),
   };
   let target = details.open;
+  /** The state that the browser has shown by itself, for example where the reader searches the page. */
+  let shown: boolean | undefined;
   let animation: Animation | undefined;
   let destroyed = false;
   let peers: Set<AccordionMotion> | undefined;
@@ -50,13 +52,16 @@ export function createAccordionMotion(details: HTMLDetailsElement, content: HTML
   const cancel = () => {
     if (animation) { animation.onfinish = null; animation.oncancel = null; animation.cancel(); animation = undefined; }
   };
-  const accessibility = () => {
+  /** A closed `details` keeps its content from the keyboard and from assistive technology, and the search of the page and a link
+   * can still reach it. So the content is only taken away while it can be seen folding, and as long as the reader may not open it. */
+  const accessibility = (folding = !!animation) => {
     const active = 'activeElement' in tree ? (tree as Document | ShadowRoot).activeElement : details.ownerDocument.activeElement;
     if (!target && content.contains(active)) summary.focus({ preventScroll: true });
     summary.setAttribute('aria-expanded', String(target));
     details.dataset.hwExpanded = String(target);
-    content.toggleAttribute('inert', !target || initial.inert);
-    if (target) restore(content, 'aria-hidden', initial.hidden); else content.setAttribute('aria-hidden', 'true');
+    const away = !target && (folding || !!options.disabled?.());
+    content.toggleAttribute('inert', away || initial.inert);
+    if (away) content.setAttribute('aria-hidden', 'true'); else restore(content, 'aria-hidden', initial.hidden);
   };
   const finish = () => {
     cancel();
@@ -67,14 +72,18 @@ export function createAccordionMotion(details: HTMLDetailsElement, content: HTML
   const move = (open: boolean, immediate = false) => {
     if (destroyed) return;
     const changed = target !== open;
+    // What the browser has shown stays as it is: measured or moved, it would leave the place that the browser scrolled to.
+    if (open === shown) immediate = true;
+    shown = undefined;
     target = open;
     if (open && (changed || immediate)) for (const peer of peers ?? []) if (peer !== controller && peer.open) peer.request(false);
-    accessibility();
-    const style = view?.getComputedStyle?.(details);
+    const style = immediate ? undefined : view?.getComputedStyle?.(details);
     const token = style?.getPropertyValue('--hw-duration-accordion').trim() ?? '';
     const duration = Math.max(0, Number.parseFloat(token) * (token.endsWith('ms') ? 1 : 1000)) || 0;
     const easing = style?.getPropertyValue('--hw-ease-accordion').trim() || 'ease-in-out';
-    if (immediate || !duration || media?.matches || typeof details.animate !== 'function') { finish(); return; }
+    const still = immediate || !duration || media?.matches || typeof details.animate !== 'function';
+    accessibility(!still);
+    if (still) { finish(); return; }
     const from = details.getBoundingClientRect().height;
     cancel();
     details.open = true;
@@ -107,7 +116,7 @@ export function createAccordionMotion(details: HTMLDetailsElement, content: HTML
         // A controlled adapter can decline the request; never leave DOM and
         // accessibility state disagreeing while waiting for its next render.
         details.open = physical;
-        if (!options.disabled?.()) controller.request(requested);
+        if (requested !== target && !options.disabled?.()) { shown = requested; controller.request(requested); }
       }
     },
     refresh() { if (!destroyed) accessibility(); },

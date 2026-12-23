@@ -1,5 +1,6 @@
 // The four adapters render the same accordion, so their tests run the same cases: each one mounts it in its own way.
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { bindFragmentLink } from '../../src/fragment-link';
 
 export interface AccordionItem { value: string; title: string; content: string; open?: boolean; disabled?: boolean }
 export interface AccordionProps { items?: AccordionItem[]; exclusive?: boolean; disabled?: boolean; expanded?: string[]; headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | false }
@@ -55,6 +56,20 @@ export function accordionCases(mount: MountAccordion): void {
     for (const title of titles) await view.act(() => title.click()); expect(open(view)).toEqual([]);
     await view.update({ disabled: false }); expect(titles.map(title => title.hasAttribute('aria-disabled'))).toEqual([false, false, false]);
     await view.act(() => titles[0]!.click()); expect(open(view)).toEqual(['Fees']); expect(view.changes).toEqual([['fees']]);
+  });
+
+  it('[acc-find] a closed item leaves its content to the search of the page, and one that the browser opens for it is reported once', async () => {
+    const view = await mount({ items: changed({ docs: { disabled: true } }) }), { details, titles, contents } = parts(view);
+    const away = () => contents.map(content => [content.hasAttribute('inert'), content.getAttribute('aria-hidden')]), rest = [[false, null], [false, null], [true, 'true']]; expect(away()).toEqual(rest);
+    await view.act(() => toggle(details[1]!, true)); await view.act(() => details[1]!.dispatchEvent(new Event('toggle')));
+    expect(open(view)).toEqual(['Processing time']); expect(titles[1]!.getAttribute('aria-expanded')).toBe('true'); expect(view.changes).toEqual([['time']]);
+    await view.act(() => titles[1]!.click()); expect(open(view)).toEqual([]); expect(away()).toEqual(rest);
+  });
+
+  it('[acc-find] a link of the page opens the item around its target through the state of the accordion, once, and moves the focus there', async () => {
+    const view = await mount({}), target = parts(view).contents[2]!, link = document.createElement('a'); target.id = 'licence'; link.href = '#licence'; document.body.append(link); const bound = bindFragmentLink(link);
+    for (const run of [() => link.click(), () => link.click()]) { await view.act(run); await vi.waitFor(() => expect(document.activeElement).toBe(target)); link.focus(); }
+    expect(open(view)).toEqual(['Documents']); expect(view.changes).toEqual([['docs']]); bound.destroy();
   });
 }
 

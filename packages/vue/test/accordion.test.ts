@@ -1,7 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { createApp, defineComponent, h, nextTick, ref, shallowRef } from 'vue';
+import { createApp, createSSRApp, defineComponent, h, nextTick, ref, shallowRef } from 'vue';
+import { renderToString } from '@vue/server-renderer';
 import type { App } from 'vue';
 import { Accordion } from '../src/accordion.js';
+import { Collapsible } from '../src/collapsible.js';
 import { accordionCases, accordionItems, accordionMarkupCases, type MountAccordion } from '../../core/test/fixtures/accordion.js';
 
 const apps: App[] = [];
@@ -19,7 +21,7 @@ it('supports controlled changes without duplicate native toggle notifications', 
   expect(changed).toHaveBeenCalledExactlyOnceWith(['one']);
   expanded.value = []; await nextTick();
   expect(container.querySelector('details')!.open).toBe(false);
-  expect(container.querySelector('.hw-accordion-content')!.hasAttribute('inert')).toBe(true);
+  expect(container.querySelector('summary')!.getAttribute('aria-expanded')).toBe('false');
   expect(changed).toHaveBeenCalledOnce();
 });
 
@@ -29,6 +31,16 @@ it('keeps native disclosure interactive with open:false and no update listener',
   apps.push(app); app.mount(container);
   container.querySelector('summary')!.click(); await nextTick();
   expect(container.querySelector('details')!.open).toBe(true);
+});
+
+it('[acc-early] a section that the reader or a link opened before the script ran stays open and is reported once; one that is disabled closes', async () => {
+  const container = document.createElement('div'); document.body.append(container); const changes: unknown[] = [], warn = vi.spyOn(console, 'warn').mockImplementation(() => {}), error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const page = { render: () => [h(Accordion, { exclusive: true, items: accordionItems.map(item => ({ ...item, open: item.value === 'fees', disabled: item.value === 'docs' })), 'onUpdate:expanded': (next: string[]) => { changes.push(next); } }), h(Collapsible, { label: 'More', 'onUpdate:open': (next: boolean) => { changes.push(next); } }, () => 'Text')] };
+  container.innerHTML = await renderToString(createSSRApp(page)); const details = [...container.querySelectorAll('details')], state = () => details.map(part => part.open); expect(state()).toEqual([true, false, false, false]);
+  // What the browser does with two sections of one name, and with the part that has none.
+  details[0]!.open = false; for (const part of details.slice(1)) part.open = true;
+  const app = createSSRApp(page); apps.push(app); app.mount(container); await nextTick(); for (const part of details) part.dispatchEvent(new Event('toggle')); await nextTick();
+  expect(state()).toEqual([false, true, false, true]); expect(changes).toEqual([['time'], true]); warn.mockRestore(); error.mockRestore();
 });
 
 const mount: MountAccordion = async props => {

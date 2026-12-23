@@ -21,7 +21,11 @@ export function useDetails(state: () => DetailsState, request: (open?: boolean) 
     motion = createAccordionMotion(element.value!, content.value!, request, { disabled: () => Boolean(state().disabled) });
     motion.setOpen(open, true);
   };
-  onMounted(start);
+  onMounted(() => {
+    // The reader, or a link to what is inside, may have opened the element of the server before this script ran.
+    const details = element.value!, opened = details.open && !state().open;
+    start(); if (opened) { details.open = true; motion!.nativeToggle(); }
+  });
   watch(() => state().name, () => { if (element.value) start(); }, { flush: 'post' });
   watch(() => state().open, next => motion?.setOpen(next), { flush: 'post' });
   watch(() => state().disabled, () => motion?.refresh(), { flush: 'post' });

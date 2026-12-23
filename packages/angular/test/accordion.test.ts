@@ -21,7 +21,7 @@ it('preserves native user toggles with open:false and synchronizes changed input
   fixture.componentRef.setInput('expanded', ['one']); fixture.detectChanges();
   fixture.componentRef.setInput('expanded', []); fixture.detectChanges();
   expect(details.open).toBe(false);
-  expect(details.querySelector('.hw-accordion-content')!.hasAttribute('inert')).toBe(true);
+  expect(details.querySelector('summary')!.getAttribute('aria-expanded')).toBe('false');
   expect(changed).toHaveBeenCalledOnce();
 });
 
@@ -36,6 +36,13 @@ it('coordinates exclusive peers without duplicate delayed toggle events', () => 
   expect(details.map(item => item.open)).toEqual([false, true]);
   details.forEach(item => item.dispatchEvent(new Event('toggle')));
   expect(changed.mock.calls).toEqual([[['two']]]);
+});
+
+it('[acc-early] a press that hydration plays again leaves the item as the browser has shown it', () => {
+  const fixture = TestBed.createComponent(HwAccordionComponent); fixture.componentRef.setInput('items', accordionItems); fixture.detectChanges(); const changed = vi.fn(); fixture.componentInstance.expandedChange.subscribe(changed);
+  const details = fixture.nativeElement.querySelector('details') as HTMLDetailsElement, press = () => { const event = new MouseEvent('click', { bubbles: true, cancelable: true }); Object.defineProperties(event, { eventPhase: { get: () => 101 }, preventDefault: { value: () => { throw new Error('`preventDefault` called during event replay.'); } } }); details.querySelector('summary')!.dispatchEvent(event); fixture.detectChanges(); };
+  // The element of this item was closed when the script found it, so the press had closed it.
+  press(); expect(details.open).toBe(false); expect(changed).not.toHaveBeenCalled(); details.querySelector('summary')!.click(); fixture.detectChanges(); expect(details.open).toBe(true); press(); expect(details.open).toBe(false); expect(changed.mock.calls).toEqual([[['fees']], [[]]]);
 });
 
 const mount: MountAccordion = async props => {

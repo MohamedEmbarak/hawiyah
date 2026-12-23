@@ -78,7 +78,7 @@ it('creates accordion motion when child collections are not iterable and getRoot
   const motion = createAccordionMotion(details, content!);
   expect(summary!.getAttribute('aria-expanded')).toBe('true');
   motion.setOpen(false, true);
-  expect(details.open).toBe(false); expect(content!.hasAttribute('inert')).toBe(true);
+  expect(details.open).toBe(false); expect(summary!.getAttribute('aria-expanded')).toBe('false');
   motion.destroy();
   expect(summary!.hasAttribute('aria-expanded')).toBe(false);
 });

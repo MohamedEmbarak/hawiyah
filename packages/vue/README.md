@@ -246,7 +246,8 @@ Packaged in-page links (the `AppShell`, `PortalHeader` and `PortalLayout` skip
 links and `ContentNavigation` links) render `href="#id"` on the server and on
 first render. From the first interaction after mounting they resolve against the
 current document under any `<base href>`; a plain activation scrolls to the
-target and focuses it without writing the URL fragment.
+target and focuses it without writing the URL fragment. A closed section around
+the target, of `Accordion` or `Collapsible` too, opens first, through its own state.
 
 Migration notes for the required locale (breaking): `DataTable` requires
 `locale` (it defaulted to `ar-SA`); `Stat` no longer formats numbers and has no

@@ -108,7 +108,7 @@ it('[es-details] opens the closed details around the field before focus moves', 
   await click(links()[0]!); expect(container.querySelector('details')!.open).toBe(true); expect(openAtFocus).toBe(true); expect(document.activeElement).toBe(document.getElementById('name'));
 });
 it('[es-accordion] opens a closed accordion item through its own state and then focuses the field inside', async () => {
-  await render(() => [ofSummary(), h(Accordion, { items: [{ value: 'a', title: 'More', content: h('input', { id: 'name' }) }] })]); expect(container.querySelector('.hw-accordion-content')!.hasAttribute('inert')).toBe(true);
+  await render(() => [ofSummary(), h(Accordion, { items: [{ value: 'a', title: 'More', content: h('input', { id: 'name' }) }] })]); expect(container.querySelector('.hw-accordion-item')!.hasAttribute('open')).toBe(false);
   await click(links()[0]!); await frame(); expect(container.querySelector('summary')!.getAttribute('aria-expanded')).toBe('true'); expect(document.activeElement).toBe(document.getElementById('name'));
 });
 it('[es-link-missing] a link to a field that does not exist moves nothing and warns once', async () => {

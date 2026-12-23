@@ -1,3 +1,5 @@
+import { whenRevealed } from './reveal.js';
+
 export interface ContentNavigationItem {
   id: string;
   label: string;
@@ -47,7 +49,8 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
   const reducedMotion = () => view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   // 'auto' can inherit a consumer's CSS smooth scrolling; 'instant' cannot.
   const scrollBehavior = (smooth: boolean): ScrollBehavior => smooth && !reducedMotion() ? 'smooth' : 'instant';
-  const targets = () => {
+  /** The sections of the available entries that are in the scrolled area, seen or not. */
+  const sections = () => {
     const found: Array<{ id: string; element: HTMLElement }> = [];
     const seenIds = new Set<string>();
     const seenItems = new Set<ContentNavigationItem>();
@@ -61,22 +64,24 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
       seenIds.add(item.id);
       if (item.disabled) continue;
       const element = document.getElementById(item.id);
-      if (!element?.isConnected || element.closest('[hidden], [inert]') || (scrollRoot && !scrollRoot.contains(element))) continue;
-      let concealed = view?.getComputedStyle(element).visibility === 'hidden';
-      for (let ancestor: HTMLElement | null = element; ancestor && !concealed; ancestor = ancestor.parentElement) {
-        concealed = view?.getComputedStyle(ancestor).display === 'none';
-        // Closed details can report visible styles and nonzero descendant boxes.
-        // Only the first direct summary subtree remains exposed while closed.
-        if (!concealed && ancestor !== element && ancestor.localName === 'details' && !ancestor.hasAttribute('open')) {
-          const summary: Element | undefined = [...ancestor.children].find(child => child.localName === 'summary');
-          concealed = !summary?.contains(element);
-        }
-      }
-      if (concealed) continue;
-      found.push({ id: item.id, element });
+      if (element?.isConnected && (!scrollRoot || scrollRoot.contains(element))) found.push({ id: item.id, element });
     }
     return found;
   };
+  const targets = () => sections().filter(({ element }) => {
+    if (element.closest('[hidden], [inert]')) return false;
+    let concealed = view?.getComputedStyle(element).visibility === 'hidden';
+    for (let ancestor: HTMLElement | null = element; ancestor && !concealed; ancestor = ancestor.parentElement) {
+      concealed = view?.getComputedStyle(ancestor).display === 'none';
+      // Closed details can report visible styles and nonzero descendant boxes.
+      // Only the first direct summary subtree remains exposed while closed.
+      if (!concealed && ancestor !== element && ancestor.localName === 'details' && !ancestor.hasAttribute('open')) {
+        const summary: Element | undefined = [...ancestor.children].find(child => child.localName === 'summary');
+        concealed = !summary?.contains(element);
+      }
+    }
+    return !concealed;
+  });
   const ensureLinkVisible = (id: string, smooth: boolean) => {
     if (navigation.clientHeight <= 0 || navigation.scrollHeight <= navigation.clientHeight) return;
     const link = [...navigation.querySelectorAll<HTMLElement>('[data-hw-section]')].find(link => link.dataset.hwSection === id);
@@ -173,30 +178,38 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
     }
     target.focus({ preventScroll: true });
   };
+  const scrollTo = (id: string, focus: boolean) => {
+    const target = targets().find(item => item.id === id)?.element;
+    if (destroyed || !target) return false;
+    const viewportTop = scrollRoot ? scrollRoot.getBoundingClientRect().top + scrollRoot.clientTop : 0;
+    const top = Math.max(0, target.getBoundingClientRect().top - viewportTop + position() - offset());
+    endHold(); settled = undefined;
+    if (scrollRoot) scrollRoot.scrollTo?.({ top, behavior: scrollBehavior(true) });
+    else view?.scrollTo({ top, behavior: scrollBehavior(true) });
+    if (focus) focusTarget(target);
+    // The scroll ends at the target or at the end of the scroll range, whichever comes first.
+    const end = Math.min(top, maxScroll()), distance = Math.abs(position() - end);
+    if (distance <= 1) settled = { id, position: position() };
+    else {
+      hold = { id, top: end, distance };
+      for (const type of takeover) view.addEventListener(type, onTakeover, { capture: true, passive: true });
+      armIdle();
+    }
+    updateCurrent(id, true);
+    return true;
+  };
   refresh();
   return {
     refresh,
     navigate(id, { focus = false } = {}) {
       if (destroyed) return false;
       bindRoot();
-      const target = targets().find(item => item.id === id)?.element;
-      if (!target) return false;
-      const viewportTop = scrollRoot ? scrollRoot.getBoundingClientRect().top + scrollRoot.clientTop : 0;
-      const top = Math.max(0, target.getBoundingClientRect().top - viewportTop + position() - offset());
-      endHold(); settled = undefined;
-      if (scrollRoot) scrollRoot.scrollTo?.({ top, behavior: scrollBehavior(true) });
-      else view?.scrollTo({ top, behavior: scrollBehavior(true) });
-      if (focus) focusTarget(target);
-      // The scroll ends at the target or at the end of the scroll range, whichever comes first.
-      const end = Math.min(top, maxScroll()), distance = Math.abs(position() - end);
-      if (distance <= 1) settled = { id, position: position() };
-      else {
-        hold = { id, top: end, distance };
-        for (const type of takeover) view.addEventListener(type, onTakeover, { capture: true, passive: true });
-        armIdle();
-      }
-      updateCurrent(id, true);
-      return true;
+      const section = sections().find(item => item.id === id)?.element;
+      if (!section) return false;
+      // A section that a framework still opens is scrolled to in the next frame: that is an answer as well.
+      let found = true;
+      whenRevealed(section, () => { found = scrollTo(id, focus); });
+      return found;
     },
     destroy() {
       if (destroyed) return;

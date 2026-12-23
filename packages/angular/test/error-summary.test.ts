@@ -104,7 +104,7 @@ it('[es-details] opens the closed details around the field before focus moves', 
 });
 it('[es-accordion] opens a closed accordion item through its own state and then focuses the field inside', async () => {
   const expanded = vi.fn(); const { root, links, update } = view(`<hw-error-summary ${attributes} /><ng-template #inside><input id="name"></ng-template><hw-accordion [items]="sections" [contentTemplate]="inside" (expandedChange)="expanded($event)" />`, { sections: [{ value: 'a', title: 'More' }], expanded });
-  expect(root.querySelector('.hw-accordion-content')!.hasAttribute('inert')).toBe(true);
+  expect(root.querySelector('.hw-accordion-item')!.hasAttribute('open')).toBe(false);
   click(links()[0]!); update(); await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
   expect(expanded.mock.calls).toEqual([[['a']]]); expect(root.querySelector('summary')!.getAttribute('aria-expanded')).toBe('true'); expect(document.activeElement).toBe(document.getElementById('name'));
 });

@@ -421,7 +421,8 @@ Packaged in-page links keep `href="#id"` in markup. `createSkipLink(link)`
 (registered as `data-hw="skip-link"`) and `createContentNavigation` bind them: on
 interaction the href resolves to the current document under any `<base href>`,
 and a plain activation scrolls to the target and moves focus to it without
-writing the URL fragment. `createContentNavigation` accepts `updateHash`
+writing the URL fragment. A closed section around the target, of an Accordion or a
+Collapsible too, opens first, through its own state. `createContentNavigation` accepts `updateHash`
 (`data-hw-update-hash="true"`) to write the resolved URL with
 `history.replaceState`. A skip link inside `[data-hw="portal-header"]` is bound
 by the header and shares one binding with `enhance()`. In

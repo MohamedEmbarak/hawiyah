@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, Directive, ElementRef, EventEmitter, HostListener, Input, Output, QueryList, TemplateRef, ViewChildren, inject } from '@angular/core';
+import { afterNextRender, booleanAttribute, Component, Directive, ElementRef, EventEmitter, HostListener, Input, Output, QueryList, TemplateRef, ViewChildren, inject } from '@angular/core';
 import type { AfterViewChecked, AfterViewInit, OnChanges, OnDestroy } from '@angular/core';
 import { createAccordionMotion, normalizeHeadingLevel } from '@hawiyah/core/internal';
 import type { AccordionMotion } from '@hawiyah/core/internal';
@@ -18,6 +18,9 @@ export interface HwAccordionItem { value: string; title: string; content?: strin
 export class HwAccordionMotionDirective implements AfterViewChecked, AfterViewInit, OnChanges, OnDestroy {
   private readonly element = inject<ElementRef<HTMLDetailsElement>>(ElementRef).nativeElement;
   private readonly browser = injectIsBrowser();
+  /** The reader, or a link to what is inside, may have opened the element of the server before this script ran. */
+  private readonly opened = this.browser && this.element.open;
+  constructor() { if (this.opened) afterNextRender(() => { if (!this.desired) { this.element.open = true; this.motion?.nativeToggle(); } }); }
   private motion?: AccordionMotion;
   /** Read from the markup, which an application may write itself. */
   private readonly disabled = () => this.element.querySelector(':scope > summary')?.getAttribute('aria-disabled') === 'true';
@@ -56,6 +59,8 @@ export class HwAccordionMotionDirective implements AfterViewChecked, AfterViewIn
     const target = event.target as Element;
     if (target.closest('summary')?.parentElement !== this.element) return;
     if (target.closest('a,button,input,select,textarea')) return;
+    // Hydration plays a press again that the browser has answered already: `opened` is what the reader saw then.
+    if (event.eventPhase === 101) { if (this.opened !== this.desired && !this.disabled()) this.change(this.opened); return; }
     event.preventDefault(); if (!this.disabled()) this.change(!this.desired);
   }
   @HostListener('toggle') protected toggle() { this.motion?.nativeToggle(); }

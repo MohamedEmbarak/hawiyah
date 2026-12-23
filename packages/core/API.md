@@ -415,7 +415,9 @@ existing sections in the same document; nested items are supported and duplicate
 IDs are considered once. Disabled, missing, hidden, inert and CSS-concealed
 sections are excluded. Content inside closed details is excluded except the
 first direct summary subtree; every closed ancestor is checked. Changes to
-`open` refresh tracking.
+`open` refresh tracking. An activated link opens the closed details around its
+target first, through the summary, so an Accordion opens through its own state and
+reports it once. A section that is `aria-disabled` stays closed.
 
 Current selection is deterministic: the latest target whose top has passed the
 viewport start plus offset plus 20px; otherwise the first upcoming target. At an

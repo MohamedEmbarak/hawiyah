@@ -44,6 +44,27 @@ describe('accordion motion lifecycle', () => {
     expect(f.details.open).toBe(false); expect(f.details.style.overflow).toBe('');
   });
 
+  it('[acc-find] a closed item leaves its content to the browser, which finds it, and gives the authored attributes back; a disabled one keeps it away', () => {
+    const f = fixture(); let disabled = false; const read = () => [f.content.getAttribute('inert'), f.content.getAttribute('aria-hidden')];
+    const controller = createAccordionMotion(f.details, f.content, undefined, { disabled: () => disabled }); cleanups.push(() => controller.destroy());
+    expect(read()).toEqual([null, null]);
+    controller.setOpen(true, true); controller.setOpen(false); expect(read()).toEqual(['', 'true']); f.animations[0]!.onfinish!(); expect(read()).toEqual([null, null]);
+    disabled = true; controller.refresh(); expect(read()).toEqual(['', 'true']); controller.setOpen(true, true); expect(read()).toEqual([null, null]);
+    controller.setOpen(false, true); expect(read()).toEqual(['', 'true']); disabled = false; controller.refresh(); expect(read()).toEqual([null, null]);
+    const authored = fixture(); authored.content.setAttribute('inert', ''); authored.content.setAttribute('aria-hidden', 'false');
+    const other = createAccordionMotion(authored.details, authored.content); cleanups.push(() => other.destroy());
+    other.setOpen(true, true); other.setOpen(false, true); expect([authored.content.getAttribute('inert'), authored.content.getAttribute('aria-hidden')]).toEqual(['', 'false']);
+  });
+
+  it('[acc-find] what the browser opened itself stays as it is shown: no motion and no measuring before the answer of the application', () => {
+    const f = fixture(), measured = vi.spyOn(f.details, 'getBoundingClientRect'); let answer: ((open: boolean) => void) | undefined = open => controller.setOpen(open);
+    const controller = createAccordionMotion(f.details, f.content, open => answer?.(open)); cleanups.push(() => controller.destroy());
+    f.details.open = true; controller.nativeToggle(); expect(f.details.open).toBe(true); expect(controller.open).toBe(true); expect(f.animations).toHaveLength(0); expect(measured).not.toHaveBeenCalled();
+    controller.setOpen(false); expect(f.animations).toHaveLength(1); f.animations[0]!.onfinish!();
+    // The application may answer later, or not at all.
+    answer = undefined; f.details.open = true; controller.nativeToggle(); expect(f.details.open).toBe(false); controller.setOpen(true); expect(f.animations).toHaveLength(1); expect(f.details.open).toBe(true);
+  });
+
   it('reverses from the current frame and cannot be completed by a stale animation', () => {
     const f = fixture(); const controller = createAccordionMotion(f.details, f.content); cleanups.push(() => controller.destroy());
     controller.setOpen(true); f.setFrame(140); controller.setOpen(false);

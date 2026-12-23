@@ -853,8 +853,9 @@ with `provideClientHydration()`. On the server the components emit markup only:
   rendered without whitespace on both sides, so an empty one stays `:empty`.
   No focus hand-over, timer or listener runs on the server.
 - An accordion item that is open is rendered as `<details open>`, and an
-  exclusive group keeps its native `name`; `aria-expanded`, `inert` and motion
-  are added when the browser takes over.
+  exclusive group keeps its native `name`; `aria-expanded` and motion are added
+  when the browser takes over. A section that the reader, or a link to what is
+  inside, opened before that stays open and is reported once.
 - Each `hw-tab` renders its own panel, so projected tab content stays in the
   view that declares it. Angular can therefore hydrate a tabset in place.
 
@@ -880,7 +881,8 @@ and on the first client render. In the browser, from the reader's first
 interaction, the `href` of each link resolves to the current document under any
 `<base href>`, a plain activation scrolls to and focuses the target without
 writing the URL, and modified clicks keep browser behaviour with the corrected
-address. `NgModel` delivers its value in a microtask after the first render, so
+address. A closed section around the target, of `hw-accordion` or `hw-collapsible`
+too, opens first, through its own state. `NgModel` delivers its value in a microtask after the first render, so
 a calendar bound through `ngModel` rebuilds its day grid once after hydration;
 `[(value)]` and reactive forms do not.
 

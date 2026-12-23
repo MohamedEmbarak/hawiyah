@@ -109,6 +109,16 @@ describe('Angular hydration of server-rendered components', () => {
     expect([...shells[0]!.children].map(child => child.localName)).toEqual(['a', 'div', 'aside', 'main', 'div']); expect(shells[1]!.querySelector('.hw-app-shell-sidebar')!.childElementCount).toBe(0); expect(shells[1]!.getAttribute('data-side')).toBe('end');
   });
 
+  it('[acc-early] a section that the reader or a link opened before the script ran stays open; one that is disabled closes', async () => {
+    const parts = () => [...document.querySelectorAll<HTMLDetailsElement>('hw-accordion:nth-of-type(2) details, hw-collapsible details')], state = () => parts().map(part => part.open);
+    await hydrate(scenarios.find(scenario => scenario.name === 'accordion and collapsible')!, () => {
+      expect(state()).toEqual([true, false, false, false, true, false]);
+      // What the browser does with sections of one name, and with a part that has none.
+      const [first, second, third, , , closed] = parts(); first!.open = false; second!.open = true; closed!.open = true; third!.open = true;
+    });
+    expect(errors).toEqual([]); expect(state()).toEqual([false, true, false, false, true, true]); expect(parts().map(part => part.querySelector('summary')!.getAttribute('aria-expanded'))).toEqual(['false', 'true', 'false', 'false', 'true', 'true']);
+  });
+
   // The guide "Content policy": without style-src-attr the browser refuses the values that the server wrote into style attributes.
   it.each(['layout primitives', 'avatars and rating display', 'step progress', 'carousel and toast region', 'hw-tree-view with [(value)]'])('[CONTENT-POLICY-08] %s: hydration sets each value again that the policy has refused', async name => {
     const values = ({ style }: HTMLElement) => Array.from(style, property => `${property}: ${style.getPropertyValue(property)}`);

@@ -38,8 +38,8 @@ export function collapsibleCases(mount: MountCollapsible): void {
     expect([content!.localName, content!.className, content!.textContent!.trim()]).toEqual(['div', 'hw-collapsible-content', collapsibleText.content]);
     expect(content!.id).toBeTruthy(); expect(summary!.getAttribute('aria-controls')).toBe(content!.id); expect(state(view)).toEqual([false, 'false', 'false']);
     await view.act(() => summary!.click()); expect(state(view)).toEqual([true, 'true', 'true']); expect(content!.hasAttribute('inert')).toBe(false);
-    // The browser opens and closes it by itself, for example when it finds text in it.
-    await view.act(() => toggle(root, false)); await view.act(() => root.dispatchEvent(new Event('toggle'))); expect(state(view)).toEqual([false, 'false', 'false']); expect(view.changes).toEqual([true, false]);
+    // The browser opens and closes it by itself, for example when it finds text in it: nothing hides the closed part from that.
+    await view.act(() => toggle(root, false)); expect([content!.hasAttribute('inert'), content!.hasAttribute('aria-hidden')]).toEqual([false, false]); await view.act(() => root.dispatchEvent(new Event('toggle'))); expect(state(view)).toEqual([false, 'false', 'false']); expect(view.changes).toEqual([true, false]);
   });
 
   it('[collapsible-motion] the part opens and closes in one movement, and a second press turns it round where it is', async () => {
