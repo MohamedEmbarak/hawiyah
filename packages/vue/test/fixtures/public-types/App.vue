@@ -1,7 +1,7 @@
 <!-- Checked by public-types.test.ts with vue-tsc and strict templates. No test renders it. -->
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Accordion, Calendar, CheckboxGroup, Combobox, Dialog, Drawer, FileDropzone, FileUpload, HawiyahProvider, Menu, MultiSelect, NavigationDrawer, Popover, Pagination, RangeSlider, ResultsView, TagInput, TextField, ToggleGroup, TreeView } from '@hawiyah/vue';
+import { Accordion, Breadcrumb, Calendar, CheckboxGroup, Combobox, Dialog, Drawer, FileDropzone, FileUpload, HawiyahProvider, Menu, MultiSelect, NavigationDrawer, PageNavigation, Popover, Pagination, RangeSlider, ResultsView, Tabs, TagInput, TextField, ToggleGroup, TreeView } from '@hawiyah/vue';
 
 const given: readonly string[] = ['a'], options = [{ value: 'a', label: 'A' }], text = (value: unknown) => String(value);
 const values = ref<string[]>([]), value = ref('a'), either = ref<string | string[]>([]), several = ref(false), files = ref<File[]>([]), pair = ref<[number, number]>([0, 1]);
@@ -30,6 +30,19 @@ defineExpose({ use });
   <RangeSlider label="Fee" lower-label="From" upper-label="To" :model-value="[0, 1] as const" @update:model-value="pair = $event" />
   <FileUpload label="Files" @update:files="files = $event" />
   <FileDropzone label="Files" drop-label="Drop" @update:files="files = $event" @reject="files = $event" />
+  <Breadcrumb label="Path" expand-label="Show all pages" :items="[{ label: 'Home', href: '/' }, { label: 'Requests' }]">
+    <template #item="{ item, index, current }">{{ item.label.trim() }} {{ index.toFixed() }} <b v-if="current === true">!</b></template>
+  </Breadcrumb>
+  <Tabs label="Request" overflow-label="More sections" align="fill" mount="visited" :items="[{ value: 'files', label: 'Files' }]">
+    <template #tab="{ item, index, selected }">{{ item.label.trim() }} {{ index.toFixed() }} <b v-if="selected === true">!</b></template>
+    <template #panel="{ item, index }">{{ item.value.trim() }} {{ index.toFixed() }}</template>
+    <template #actions><button type="button">Print</button></template>
+  </Tabs>
+  <!-- @vue-expect-error The tabs stand at the start, in the center, at the end or over the whole width. -->
+  <Tabs label="Request" overflow-label="More sections" align="between" :items="[]" />
+  <PageNavigation label="Pages of the guide" :previous="{ href: '/start', label: 'Previous page' }" :next="{ href: '/fees', label: 'Next page', title: 'Fees' }" />
+  <!-- @vue-expect-error A link to a page needs its address. -->
+  <PageNavigation label="Pages of the guide" :next="{ label: 'Next page' }" />
   <HawiyahProvider :texts="{ closeLabel: 'Close', getPageLabel: 'Page {page}', getGapLabel: (start, end) => `${start.toFixed()} to ${end.toFixed()}`, components: { Dialog: { closeLabel: 'Close window' } } }" locale="en-GB" calendar="islamic-umalqura">
     <Dialog title="Terms" />
     <Pagination label="Results" :total-pages="9" get-page-label="Go to page {page}" />

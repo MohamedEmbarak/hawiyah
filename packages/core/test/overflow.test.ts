@@ -61,11 +61,20 @@ describe('observeItemOverflow', () => {
     expect(resize(300)).toEqual([]); expect(resize(200)).toEqual([1, 2]); expect(resize(0)).toEqual([1, 2]); expect(seen).toEqual([[2], [], [1, 2]]);
   });
   it('[OVERFLOW-04] reports the first answer also when nothing is hidden, and works without a listener', () => { expect(row(900, [100, 100]).seen).toEqual([[]]); const { list, buttons } = row(900, [100, 100]); const observer = observeItemOverflow(list, buttons, 0); ends.push(observer.destroy); expect(observer.hidden).toEqual([]); });
+  it('[OVERFLOW-04] an error in the first answer is passed on and leaves nothing that watches', () => {
+    const list = add('<div><button>Tab</button></div>'), left = countListeners(); giveBox(list, { left: 0, top: 0, width: 100, height: 40 });
+    expect(() => observeItemOverflow(list, () => [list.querySelector('button')!], 0, () => { throw new Error('A mistake.'); })).toThrow('A mistake.'); expect(watched()).toBe(0); expect(left()).toEqual([]);
+  });
   it('[OVERFLOW-04] counts with the space between padding and borders, with the gap and the margins', () => {
     const read = window.getComputedStyle.bind(window); const values: Record<string, Record<string, string>> = { DIV: { paddingInlineStart: '10px', paddingInlineEnd: '6px', borderInlineStartWidth: '3px', borderInlineEndWidth: '1px', columnGap: '10px' }, BUTTON: { marginInlineStart: '4px', marginInlineEnd: '1px' } };
     vi.spyOn(window, 'getComputedStyle').mockImplementation(element => values[element.tagName] as unknown as CSSStyleDeclaration ?? read(element));
     // Two entries of 105 pixels with a gap of 10 need 220, and 20 around them.
     const { resize } = row(240, [100, 100]); expect(resize(240)).toEqual([]); expect(resize(238)).toEqual([1]);
+  });
+  it('[OVERFLOW-04] counts the space around the entries also when they stand in a list inside of the row', () => {
+    const bar = add('<div><div style="padding-inline-start: 12px; padding-inline-end: 12px"><button>Tab</button><button>Tab</button></div></div>'), buttons = [...bar.querySelectorAll('button')], box = { left: 0, top: 0, width: 224, height: 40 };
+    giveBox(bar, box); for (const button of buttons) giveBox(button, { left: 0, top: 0, width: 100, height: 40 }); const observer = observeItemOverflow(bar, () => buttons, 50); ends.push(observer.destroy);
+    expect(observer.hidden).toEqual([]); box.width = 222; observer.refresh(); frame(); expect(observer.hidden).toEqual([1]);
   });
   it('[OVERFLOW-04] counts an entry without a box with its last width, and reads the reserve each time', () => {
     let reserve = 50; const { observer, resize } = row(240, [100, 100, 100], () => reserve); expect(observer.hidden).toEqual([1, 2]); observer.refresh(); frame(); expect(observer.hidden).toEqual([1, 2]); reserve = 30; observer.refresh(); frame(); expect(observer.hidden).toEqual([2]); expect(resize(300)).toEqual([]);

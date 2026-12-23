@@ -307,9 +307,9 @@ describe('Angular server rendering', () => {
     // The last page: Next is aria-disabled and not disabled.
     expect(canonical(steps.html)).toMatch(/<button aria-disabled="true" aria-label="Next page" class="hw-button hw-pagination-arrow" data-hw-next="" data-variant="ghost" type="button">/);
     // Without scripts each page is a link, and so is the way back and on; the status is there for a narrow page.
-    const linked = canonical(steps.html).split('aria-label="Linked pages"')[1]!.split('</nav>')[0]!;
-    expect(linked).toMatch(/<a class="hw-button hw-pagination-arrow" data-hw-previous="" data-variant="ghost" href="https:\/\/example.org\/requests\?page=6" rel="prev"><span class="hw-pagination-arrow-label">Previous page<\/span><\/a>/);
-    expect(linked).toContain('<span class="hw-pagination-status">Page 7 of 200</span>'); expect(linked).toMatch(/<a aria-current="page" aria-label="Page 7"[^>]*href="https:\/\/example.org\/requests\?page=7"[^>]*>7<\/a>/);
+    const pageLinks = canonical(steps.html).split('aria-label="Linked pages"')[1]!.split('</nav>')[0]!;
+    expect(pageLinks).toMatch(/<a class="hw-button hw-pagination-arrow" data-hw-previous="" data-variant="ghost" href="https:\/\/example.org\/requests\?page=6" rel="prev"><span class="hw-pagination-arrow-label">Previous page<\/span><\/a>/);
+    expect(pageLinks).toContain('<span class="hw-pagination-status">Page 7 of 200</span>'); expect(pageLinks).toMatch(/<a aria-current="page" aria-label="Page 7"[^>]*href="https:\/\/example.org\/requests\?page=7"[^>]*>7<\/a>/);
     expect(canonical(steps.html).split('aria-label="Pages without an end"')[1]!.split('</nav>')[0]).toMatch(/data-display="compact".*<span class="hw-pagination-status">Page 2<\/span>.*aria-hidden="true"[^>]*>…<\/span>/s);
     const tables = await render(named('tables with cell templates'));
     expect(tables.errors).toEqual([]);

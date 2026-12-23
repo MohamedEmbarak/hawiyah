@@ -8,6 +8,7 @@ import { cssValue, rootLabel, textOf, useValue } from "./shared.js";
 export interface TreeNode {
   id: string;
   label: string;
+  /** The item can be reached and is announced as unavailable. It cannot be chosen, opened or closed. */
   disabled?: boolean;
   children?: readonly TreeNode[];
 }
@@ -44,6 +45,8 @@ export const TreeView = defineComponent({
       (v) => emit("update:expanded", [...v]),
     );
     const focused = ref("");
+    /** Whether an item has the focus now. */
+    const inside = ref(false);
     const elements = new Map<string, HTMLElement>();
     const typeahead = createTypeahead();
     onBeforeUnmount(() => typeahead.reset());
@@ -100,8 +103,9 @@ export const TreeView = defineComponent({
         visible.value.map((row, index) => {
           const branch = Boolean(row.node.children?.length);
           const isOpen = expanded.value.value.includes(row.node.id);
+          // Tab enters the tree at an item that can be chosen. While the focus is in the tree, its place is the item that has it, also an unavailable one.
           const active = visible.value.some(
-            (item) => item.node.id === focused.value && !item.node.disabled,
+            (item) => item.node.id === focused.value && (inside.value || !item.node.disabled),
           )
             ? focused.value
             : (visible.value.find(
@@ -130,6 +134,10 @@ export const TreeView = defineComponent({
               ...cssValue("--hw-tree-depth", row.depth - 1),
               onFocus: () => {
                 focused.value = row.node.id;
+                inside.value = true;
+              },
+              onBlur: () => {
+                inside.value = false;
               },
               onClick: () => {
                 if (!props.disabled && !row.node.disabled) {
@@ -138,7 +146,7 @@ export const TreeView = defineComponent({
                 }
               },
               onKeydown: (event: KeyboardEvent) => {
-                if (props.disabled || row.node.disabled || event.isComposing) return;
+                if (props.disabled || event.isComposing) return;
                 const forward =
                   getDirection(event.currentTarget as Element) === "rtl"
                     ? "ArrowLeft"
@@ -156,28 +164,24 @@ export const TreeView = defineComponent({
                     "ltr",
                     "vertical",
                     false,
+                    () => true,
                   );
                   if (next >= 0) focus(visible.value[next]!.node.id);
                 } else if (event.key === forward && branch) {
                   event.preventDefault();
-                  if (!isOpen) toggle(row.node.id);
-                  else {
-                    const child = row.node.children?.find(
-                      (node) => !node.disabled,
-                    );
-                    if (child) focus(child.id);
-                  }
+                  if (isOpen) focus(row.node.children![0]!.id);
+                  else if (!row.node.disabled) toggle(row.node.id);
                 } else if (event.key === back) {
                   event.preventDefault();
-                  if (branch && isOpen) toggle(row.node.id);
+                  if (branch && isOpen && !row.node.disabled) toggle(row.node.id);
                   else if (row.parent) focus(row.parent);
                 } else if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
-                  model.set(row.node.id);
+                  if (!row.node.disabled) model.set(row.node.id);
                 } else if (isTypeaheadKey(event)) {
                   // Type-ahead over the visible (expanded) nodes only.
                   const labels = visible.value.map((item) => elements.get(item.node.id)?.lastElementChild?.textContent ?? "");
-                  const next = typeahead.next(event.key, labels, index, (position) => Boolean(visible.value[position]!.node.disabled));
+                  const next = typeahead.next(event.key, labels, index);
                   if (next >= 0) {
                     event.preventDefault();
                     focus(visible.value[next]!.node.id);

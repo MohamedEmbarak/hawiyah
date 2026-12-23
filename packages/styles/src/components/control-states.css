@@ -2,7 +2,7 @@
    the components. A state that one control has alone is in the sheet of that control. */
 /* The primary text colour, one step deeper, for a label on the fill of the pointer, which is a step deeper too. It is
    mixed on the control and is no token, so it follows the brand of an application. */
-:where(.hw-button, .hw-option, .hw-multi-select-options > label, .hw-search-option, .hw-portal-branch > summary, .hw-secondary-nav a) {
+:where(.hw-button, .hw-option, .hw-multi-select-options > label, .hw-search-option, .hw-portal-branch > summary, .hw-secondary-nav a, .hw-tab) {
   --_hw-primary-text-deep: color-mix(in srgb, var(--hw-color-text) 20%, var(--hw-color-primary-text));
 }
 /* A button inside the frame of a field has no room for a ring outside, so its ring runs along its own edge. One

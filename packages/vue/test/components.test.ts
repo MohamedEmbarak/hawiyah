@@ -64,10 +64,11 @@ describe('Vue controls', () => {
     expect(inputs[1]!.value).toBe('Alpha');
   });
 
-  it('makes tabs follow RTL, skip disabled items and preserve manual activation', async () => {
+  it('makes tabs follow RTL, reach a disabled item without choosing it and preserve manual activation', async () => {
     const host = mount(defineComponent(() => () => h('div', { dir: 'rtl' }, [h(Tabs, { ...tabsText, label: 'Details', activationMode: 'manual', items: [{ value: 'a', label: 'First', content: 'A' }, { value: 'b', label: 'Disabled', disabled: true }, { value: 'c', label: 'Last', content: 'C' }] })])));
     const tabs = host.querySelectorAll<HTMLButtonElement>('[role=tab]');
     tabs[0]!.focus(); await key(tabs[0]!, 'ArrowLeft');
+    expect(document.activeElement).toBe(tabs[1]); tabs[1]!.click(); await key(tabs[1]!, 'ArrowLeft');
     expect(document.activeElement).toBe(tabs[2]); expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
     tabs[2]!.click(); await nextTick();
     expect(tabs[2]!.getAttribute('aria-selected')).toBe('true');

@@ -182,7 +182,8 @@ the detail below.
 
 Options `{ value?, activationMode?: 'automatic'|'manual', onValueChange? }`.
 Controller `{ value, select(value), destroy }`. Value defaults to `data-hw-value`
-then tab ID. `aria-orientation="vertical"` on tablist changes arrow keys.
+then tab ID. `aria-orientation="vertical"` on tablist changes arrow keys. A `disabled` tab becomes
+`aria-disabled="true"` until `destroy`: the keys reach it and do not select it.
 `data-hw-activation="manual"` on root enables manual activation. Detail `{value}`.
 
 ### Native modal dialog

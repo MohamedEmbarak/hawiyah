@@ -456,11 +456,13 @@ an item, it writes one slot or template for all items, which receives the item a
 its index; there is no slot for one id or value.
 
 - Vue: `#item="{ item, index }"` on DescriptionList, Timeline,
-  NotificationList and SummaryList; `#tab` and `#panel` with the same two values on Tabs.
+  NotificationList and SummaryList; `#tab` and `#panel` with the same two values on Tabs,
+  where `#tab` adds `selected`.
   Breadcrumb adds `current`: whether the item is the page the reader is on.
 - Angular: the input `itemTemplate`, whose context is `$implicit` (the item) and
   `index`, on the same four, and on Breadcrumb with `current`. The tabs are `hw-tab`
-  elements with projected panels.
+  elements with projected panels, in which `<ng-template hwTabLabel let-selected>` is what
+  the tab shows in place of its `label`.
 - React: the fields of an item (`title`, `description`, `content`, `label`) are nodes,
   so an item carries its own content.
 - In DescriptionList the content stands in place of the description, in SummaryList in
@@ -639,6 +641,12 @@ A control's own activation never drops keyboard focus to the document body.
   indicator, keeps its name and ignores activation. The `disabled` attribute
   remains for unavailability the reader did not cause on that control. The same
   control as a link has no `href` then, but `role="link"` and `tabindex="0"`.
+- An item among others that the arrow keys walk through (an item of a Menu, a tab,
+  an item of a TreeView) keeps its place while it is unavailable. It carries
+  `aria-disabled="true"` and not `disabled`, the keys reach it, and a screen reader
+  reads it with its state; neither the focus nor a press chooses it. Tab does not
+  enter the list there, and a list that is unavailable as a whole stays out of the
+  tab order. Why an item is unavailable stands in the text of the page or in the item.
 - A control that its own activation removes (the remove button of a chip or a
   tag, the dismiss button of a notification, the remove button of a file) hands
   focus to the same control of the next item, else of the previous item, else to
@@ -676,8 +684,8 @@ read the location during server rendering.
 ## Routed links
 
 Packaged links (Breadcrumb, NavigationDrawer, SideNavigation, SecondaryNav,
-PortalHeader, PortalFooter, Card, ServiceCard, SummaryList, Link, and Pagination
-with `getPageHref`) are plain `a[href]` anchors in every adapter and stay so:
+PortalHeader, PortalFooter, Card, ServiceCard, SummaryList, PageNavigation, Link, and
+Pagination with `getPageHref`) are plain `a[href]` anchors in every adapter and stay so:
 pages work without script, and "open in new tab" and "copy link" keep working. No
 adapter depends on a router. An application with a client-side router calls core
 `bindLinkNavigation(root, {navigate, base?})`

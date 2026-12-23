@@ -346,7 +346,9 @@ attributes. An item with a toggle or `aria-expanded` and no child item after it
 gives one development warning, since its child has usually lost its `aria-level`.
 
 `createTabs` looks for each panel inside its root, so a root may be enhanced
-before it is inserted into the document; a panel outside the root is rejected.
+before it is inserted into the document; a panel outside the root is rejected. The arrow
+keys reach a disabled tab, so the controller writes `aria-disabled="true"` in place of its
+`disabled` until `destroy()`. An unavailable item of `createTreeView` can be reached too.
 
 **ToggleGroup.** Single mode: `label > input[type=radio] + text` per option
 (no class, span or `data-selected`), empty value `''`, `required` on the radios.
@@ -793,6 +795,20 @@ written on a meter only when the application has them.
 <meter class="hw-meter" aria-label="Score" min="0" max="100" value="80" low="30" high="70" optimum="90"></meter>
 <span class="hw-skeleton" data-variant="circle" aria-hidden="true"></span>
 <span class="hw-spinner" role="status" data-size="lg"><span class="hw-sr-only">Loading</span></span>
+```
+
+#### PageNavigation
+
+The links to the page before and the page after this one, for pages that belong to a
+series, such as a guide. The direction and the title name a link, so keep the space
+between them; the title is optional. The first page has the second link alone, and the
+last page the first.
+
+```html
+<nav class="hw-page-navigation" aria-label="Pages of the guide">
+  <a class="hw-page-navigation-link" data-hw-previous rel="prev" href="/guide/conditions"><span class="hw-icon" data-icon="arrow-left-01" data-directional="true" aria-hidden="true"></span><span class="hw-page-navigation-direction">Previous page</span> <span class="hw-page-navigation-title">Conditions</span></a>
+  <a class="hw-page-navigation-link" data-hw-next rel="next" href="/guide/fees"><span class="hw-icon" data-icon="arrow-right-01" data-directional="true" aria-hidden="true"></span><span class="hw-page-navigation-direction">Next page</span> <span class="hw-page-navigation-title">Fees</span></a>
+</nav>
 ```
 
 #### EmptyState

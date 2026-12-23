@@ -32,7 +32,7 @@ export const Breadcrumb = defineComponent({
   },
   emits: { 'update:expanded': (expanded: boolean) => typeof expanded === 'boolean' },
   /** What an item shows, inside its link or text. */
-  slots: Object as SlotsType<{ item?: { item: BreadcrumbItem; index: number; current: boolean } }>,
+  slots: Object as SlotsType<{ item: { item: BreadcrumbItem; index: number; current: boolean } }>,
   setup(props, { attrs, emit, slots }) {
     const { value: expanded, set } = useValue(() => props.expanded, props.defaultExpanded, value => emit('update:expanded', value));
     const list = ref<HTMLElement>(), more = ref<HTMLElement>();

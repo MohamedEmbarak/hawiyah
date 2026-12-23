@@ -339,10 +339,10 @@ describe('hw-tree-view', () => {
     vi.advanceTimersByTime(600);
     const unmatched = press(active(), 'z'); fixture.detectChanges(); expect(active()).toBe(node('a/b c')); expect(unmatched.defaultPrevented).toBe(false);
     vi.advanceTimersByTime(600);
-    // With the branch open its enabled children are reached and the disabled one is skipped.
+    // With the branch open its children are reached, also an unavailable one.
     const open = tree(`[expanded]="['services']"`);
-    open.node('services').focus(); press(open.node('services'), 'l'); open.fixture.detectChanges(); expect(active()).toBe(open.node('services'));
-    vi.advanceTimersByTime(600); press(open.node('services'), 'p'); open.fixture.detectChanges(); expect(active()).toBe(open.node('permits'));
+    open.node('services').focus(); press(open.node('services'), 'l'); open.fixture.detectChanges(); expect(active()).toBe(open.node('licences'));
+    vi.advanceTimersByTime(600); press(active(), 'p'); open.fixture.detectChanges(); expect(active()).toBe(open.node('payments'));
   });
 
   it('[RO-04] a read-only tree expands and collapses through the toggle, the arrow keys and type-ahead, and selects nothing', () => {

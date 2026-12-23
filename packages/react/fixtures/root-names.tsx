@@ -1,7 +1,7 @@
 // Type fixture for react.text-contract.test.tsx. It is compiled, never run: every element marked
 // with @ts-expect-error must be rejected by the compiler (an unused marker is itself an error),
 // and every unmarked element must compile.
-import { Button, Collapsible, ContentNavigation, Menu, Popover, PortalHeader, PortalLayout, SideNavigation, SiteVerification, Tabs, TreeView } from '../src/index.js';
+import { Button, Collapsible, ContentNavigation, Menu, PageNavigation, Popover, PortalHeader, PortalLayout, SideNavigation, SiteVerification, Tabs, TreeView } from '../src/index.js';
 
 const items = [{ id: 'intro', label: 'Introduction' }];
 const tabs = [{ value: 'one', label: 'One', content: 'First' }];
@@ -26,6 +26,8 @@ export const accepted = <>
   <Popover label="Filters" trigger={<Button>Filters</Button>}>Content</Popover>
   <Popover aria-labelledby="filters-heading" trigger={<Button>Filters</Button>}>Content</Popover>
   <Menu {...menu} aria-label="Actions" />
+  <PageNavigation label="Pages of the guide" next={{ href: '/fees', label: 'Next page', title: 'Fees' }} />
+  <PageNavigation aria-labelledby="guide-heading" previous={{ href: '/start', label: 'Previous page' }} />
   <Collapsible label="More">Content</Collapsible>
   <PortalHeader {...header} links={[{ label: 'Home', href: '/' }]} homeHref="" />
   <PortalLayout {...layout} footerProps={{ externalLabel: 'Opens in a new window' }} />
@@ -47,6 +49,8 @@ export const rejected = <>
   <Tabs items={tabs} overflow="scroll" />
   {/* @ts-expect-error a label, an aria-label or an aria-labelledby is required */}
   <Menu {...menu} />
+  {/* @ts-expect-error a label, an aria-label or an aria-labelledby is required */}
+  <PageNavigation next={{ href: '/fees', label: 'Next page' }} />
   {/* @ts-expect-error a label, an aria-label or an aria-labelledby is required */}
   <Popover trigger={<Button>Filters</Button>}>Content</Popover>
   {/* @ts-expect-error Popover title is replaced by label */}

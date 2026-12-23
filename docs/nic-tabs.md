@@ -33,11 +33,20 @@ are aligned to its start and wrap, and from a page width of 40rem the panel stan
 the column, which takes at most 16rem or half of the width. A column never collapses
 into the menu. An `icon` of a tab is 14px, like the text, and stands 8px before it.
 
+The source has no actions beside the tabs either, and its tabs always stand at the start.
+Actions of a page or a card stand at the end of the row, over the same rail, and leave at
+least half of the row to the tabs. On a page narrower than 40rem they keep their size, and go
+to a line of their own where the first tab would lose its room; under a column they stand
+below it. `align` sets the tabs
+in the center or at the end, or shares the whole width among them.
+
 The source's global `.disabled` rules apply a disabled background and underline
 with `!important`, overriding the tab-specific transparent declaration for
-class-disabled anchors. Native disabled buttons avoid that global class leak.
-Hawiyah uses native disabled semantics and semantic disabled text, with no link
-underline on a tab button. In the source the later focus rule also
+class-disabled anchors. Buttons without that class avoid the leak.
+Hawiyah states the unavailability on the button and mutes its text, with no link
+underline on a tab button. Since 2026-12-23 an unavailable tab has `aria-disabled="true"`
+in place of `disabled`: the arrow keys reach it, so that a screen reader reads it with its
+state, and it keeps the outline of the focus and its muted text. In the source the later focus rule also
 overrides the pressed background once a pointer-pressed tab receives focus. Since
 2026-12-23 the pressed fill wins here, so that a press can be seen on the tab that has
 the focus.
@@ -48,7 +57,10 @@ React, Vue and Angular retain controlled/uncontrolled selection and manual/
 automatic activation. They add `overflow: 'menu' | 'scroll'` (default `menu`)
 and `overflowLabel`, required when overflow uses the menu. Vanilla accepts these options plus
 `data-hw-overflow` / `data-hw-overflow-label`; destroy restores authored DOM and
-attributes. No vanilla controller owns native framework trees.
+attributes. No vanilla controller owns native framework trees. `align` (`data-align` on
+`div.hw-tabs`), the actions and own content of a tab are the same in the four adapters;
+`mount` says in React, Vue and Angular when the content of a panel is rendered, while every
+panel element exists from the start, so that `aria-controls` always points to one.
 
 In Angular each `hw-tab` renders its own `section.hw-tab-panel`; `hw-tabs`
 renders the tab list and supplies the panel identifiers and the selection. The
@@ -68,8 +80,10 @@ originals are hidden from assistive technology and keyboard traversal. If all
 labels are too wide, the empty visible tablist is hidden from assistive technology
 and every destination remains available in the disclosure.
 
-Arrow/Home/End navigation skips omitted and disabled tabs; manual activation
-waits for Enter/Space. Tab reaches the disclosure, Enter/Space opens it and Tab
+Arrow/Home/End navigation skips omitted tabs and reaches a disabled one without choosing
+it; Tab enters the list at the selected tab. Manual activation
+waits for Enter/Space. Where the row scrolls, the selected tab and the one that a key
+reaches are brought into view, and the page itself does not move. Tab reaches the disclosure, Enter/Space opens it and Tab
 visits destinations. Escape closes it and restores summary focus; outside
 activation closes it. Selection returns focus to the disclosure. Resize recovers
 focus when a focused destination moves. Panels remain labelled and keyboard

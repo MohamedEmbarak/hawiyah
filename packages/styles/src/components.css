@@ -95,6 +95,7 @@
 @import './components/search-field.css';
 @import './components/file-upload-list.css';
 @import './components/pagination.css';
+@import './components/page-navigation.css';
 @import './components/toast-region.css';
 @import './components/summary-card.css';
 @import './components/number-field.css';

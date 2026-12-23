@@ -614,6 +614,8 @@ form input is needed. See [rating evidence and API](../../docs/nic-rating.md).
 Collapsible uses details/summary. Link, IconButton, ButtonGroup, Chip,
 DescriptionList, Stat, Timeline, Meter, AvatarGroup, ServiceCard, ServiceDetails,
 PortalHeader/Footer and NotificationList use semantic HTML and matching CSS.
+PageNavigation, the links to the page before and the page after this one, is a `nav` with
+one or two links; its markup stands in the README, "Markup of the static components".
 Layout primitives use the documented core `layoutStyles` API and CSS variables.
 None of these static/native recipes needs enhancement or fabricated backend work.
 
@@ -658,7 +660,27 @@ a focused disclosure destination that becomes visible receives focus on its
 original tab; a newly hidden focused tab transfers focus to the summary.
 Visible tabs retain automatic/manual activation and direction-aware arrow keys.
 Disabled tabs remain unavailable, including inherited fieldset disabled state
-and its first-legend exception. All-disabled groups have no active panel.
+and its first-legend exception. All-disabled groups have no active panel. The arrow keys,
+Home and End reach a disabled tab and do not select it. A button with `disabled` could not
+have the focus, so the controller writes `aria-disabled="true"` in its place, and puts
+`disabled` back on `destroy()`; remove `aria-disabled` to make the tab available later.
+
+A row that scrolls shows the selected tab at the start and after every change. In a row
+that is wider than its tabs, `data-align="center"`, `"end"` or `"fill"` on the root says
+where they stand; `fill` shares the whole width among them. One or two quiet buttons at the
+end of the row stand in an element after the tab list, outside of it:
+
+```html
+<div class="hw-tabs" data-hw="tabs" data-align="fill" data-hw-overflow-label="More sections">
+  <div class="hw-tab-list" role="tablist" aria-label="Request">…</div>
+  <div class="hw-tab-actions"><button class="hw-button" type="button" data-variant="ghost">Print</button></div>
+  <section class="hw-tab-panel" id="files">…</section>
+</div>
+```
+
+The panels are yours: to load one when it is first needed, fill it when `hw:change` reports
+its value, and set `data-hw-activation="manual"`, so that the arrow keys do not load every
+panel that they pass.
 
 `aria-orientation="vertical"` on the tab list sets the tabs in a column, which never
 collapses. The controller repeats the value as `data-orientation` on the root, and from

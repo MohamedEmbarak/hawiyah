@@ -76,6 +76,8 @@ it('hydrates generated associations without recovery or node replacement and ret
     const tabs = [...container.querySelectorAll<HTMLButtonElement>('[role=tab]')];
     await act(async () => tabs[0]!.focus());
     await act(async () => tabs[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })));
+    expect(document.activeElement).toBe(tabs[1]); expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
+    await act(async () => tabs[1]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })));
     expect(document.activeElement).toBe(tabs[2]);
     expect(tabs[2]!.getAttribute('aria-selected')).toBe('true');
     expect(document.getElementById(tabs[2]!.getAttribute('aria-controls')!)!.hidden).toBe(false);

@@ -41,16 +41,18 @@ describe('tabs', () => {
     const outside = mount(tabMarkup); const stray = outside.querySelector<HTMLElement>(`[id="${outside.querySelector('[role="tab"]')!.getAttribute('aria-controls')}"]`)!; document.body.append(stray);
     expect(() => createTabs(outside)).toThrow('aria-controls pointing to a panel inside its root'); stray.remove();
   });
-  it('moves visually in RTL, skips disabled tabs, and restores authored DOM', () => {
+  it('moves visually in RTL, reaches a disabled tab without choosing it, and restores authored DOM', () => {
     const root = mount(tabMarkup);
     const before = root.outerHTML;
     const controller = createTabs(root);
     const tabs = [...root.querySelectorAll<HTMLElement>('[role="tab"]')];
     tabs[0]!.focus();
     key(tabs[0]!, 'ArrowLeft');
+    expect(document.activeElement).toBe(tabs[1]); expect(controller.value).toBe('one');
+    key(tabs[1]!, 'ArrowLeft');
     expect(controller.value).toBe('three');
     expect(document.activeElement).toBe(tabs[2]);
-    key(tabs[2]!, 'ArrowRight');
+    key(tabs[2]!, 'Home');
     expect(controller.value).toBe('one');
     key(tabs[0]!, 'End');
     expect(controller.value).toBe('four');
