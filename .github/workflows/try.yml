@@ -1,0 +1,27 @@
+name: Try
+on: { push: { branches: ['feature/try-**'] } }
+permissions: { contents: read }
+concurrency: { group: 'try-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  host-firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build:packages 2>&1 | tee try.log
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps firefox > /dev/null
+      - name: Run
+        run: |
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/filter-panel.spec.ts -g 'FILTER-PANEL-0[56] vanilla' --repeat-each 40 2>&1 | tee try.log
+        env: { HAWIYAH_HOST_BROWSERS: firefox }
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs host-firefox
+        env: { OUTCOME: '${{ job.status }}' }
