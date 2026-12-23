@@ -51,3 +51,10 @@ it('[SURFACE-03] a list input takes a read-only list and reports a list the appl
     `Property 'triggerKey' does not exist on type 'HwMenuComponent'`,
   ]);
 }, 240_000);
+
+it('[SURFACE-10] an input with a fixed set of values takes only these, as in React and Vue', () => {
+  const options = { ...compiler, experimentalDecorators: true, strictTemplates: true }, fixture = resolve(import.meta.dirname, 'fixtures/closed-sets.ts');
+  const program = new NgtscProgram([fixture], options, ts.createCompilerHost(options));
+  expect([...program.getTsOptionDiagnostics(), ...program.getTsSyntacticDiagnostics(), ...program.getTsSemanticDiagnostics()].map(message)).toEqual([]);
+  expect(program.getNgSemanticDiagnostics().map(diagnostic => /^Type '"?(\w+)"?' is not assignable/.exec(message(diagnostic))?.[1])).toEqual(['round', 'xl', 'large', '7']);
+}, 240_000);
