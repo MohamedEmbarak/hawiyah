@@ -280,7 +280,7 @@ tables, and the look does not change with the level.
 | `Badge` | Static label; `tone="neutral\|success\|warning\|danger\|info"`, `variant="soft\|outline\|dot"`; [source and adaptations](../../docs/nic-badges.md). |
 | `Alert` | `tone="info\|success\|warning\|danger"`, `variant="outline\|minimal"`, optional text `title`, children. Default role is status (danger: alert); set `role="status"` for a danger message rendered with the page. `onDismiss` renders a ghost close button (`button.hw-alert-dismiss`) named by the then-required `closeLabel`. The alert never hides itself: the application removes it and moves focus to the element the message was about or to the heading of the surrounding region, never leaving it on the body. |
 | `ErrorSummary` | Lists what stopped a form from being sent and leads to each field. Required `title` (its heading and accessible name, `headingLevel` 2) and `items: {fieldId,message}[]`, which the application builds and empties; `fieldId` is the id of the control, or of the group or wrapper that holds it. Nothing is rendered while `items` is empty. Children stand between the title and the list. `autoFocus` (true) moves focus to the summary when `items` goes from none to some; call `focus()` of its ref after a repeated failed submission. Both show it from its title on. A link opens the closed `details` around its field, scrolls the field into view with its label, also below a sticky header, and focuses the control, or the checked radio of a group; the address stays as it is. |
-| `Table<Row>` | `caption`, `columns: {key,label,cell?(row,index),rowHeader?}[]` (without `cell` the row value under `key` is printed as text), `rows`, `rowKey(row,index)` (default: the index), `wrapperProps`, `emptyMessage` (required with `columns`); alternatively native table children. |
+| `Table<Row>` | With `columns` and `rows`: `caption`, the name of the table and of its scrolling area; `emptyMessage`, or `empty` with other content; `rowKey(row,index)` (default: the index). Without `columns`: native table children in the same frame. The look, the column options, groups, totals and loading: [Tables](#tables). `wrapperProps` reaches the scrolling area, every other attribute and the `ref` the table. |
 | `Pagination` | `totalPages`, `page`/`defaultPage`, `onPageChange`; at the first or last page the previous / next arrow is `aria-disabled="true"`, keeps focus and ignores activation (`disabled` only with `disabled`); required `label`, `previousLabel`, `nextLabel`, `getPageLabel(page)`; optional `formatPage`; `siblingCount` (default 1), `disabled`, `hideOnSinglePage` (default false). Ellipsis disclosures use the required `getGapLabel(start,end)`, `jumpLabel`, `goLabel`; gaps above 100 pages use bounded integer entry. Parent fetches/slices data; no navigation or scrolling is imposed. |
 | `Breadcrumb` | `items: {label,href?,current?,disabled?}[]`, required `label`. The current item is text (`span[aria-current=page]`, never a link): the first item with `current`, else the last item. |
 | `Progress` | One native `progress.hw-progress`; `label` is its accessible name (or pass `aria-label` / `aria-labelledby`), no visible label is rendered. `value` and `max` (100) are written as given; omit `value` for indeterminate. `size="sm\|lg"`. |
@@ -564,7 +564,7 @@ applies a callback.
 | `FilterGroup` | Native `details` with `label` in its `summary`, which names the group; `open`/`defaultOpen` (default true), `onOpenChange`, children. |
 | `AppliedFilters` | The filters in use as chips in a group named by `label` (or `aria-label` / `aria-labelledby`): `items: {id,label}[]`. `onRemove(id)` renders a button in each chip, named by `getRemoveLabel(item)`, which is then required. The application removes the item; focus then moves to the next chip, else to the previous one, else to the nearest FilterPanel. Renders nothing without items. |
 | `ResultsView` | Section around a list, named by its required `title`; `headingLevel` (default 2). `status="ready\|loading\|empty\|error"` (default `ready`) decides which text is required: `resultsMessage`, `loadingMessage`, `emptyTitle` (with `emptyDescription`; `empty` replaces the whole message) or `errorMessage` (with `onRetry` and `retryLabel`). `sortLabel` with `sortOptions` and `pageSizeLabel` with `pageSizeOptions` render the two selects (`sort`/`defaultSort`/`onSortChange`, `pageSize`/`defaultPageSize`/`onPageSizeChange`, `formatPageSize(size)`), and `toolbar` follows them. `pagination` stands below the children. After a change of page call `focus()` of its ref, which focuses the heading; focus on a retry button that disappears moves there by itself. |
-| `DataTable<Row>` | Required caption/rows/columns; columns have key/label/sortable/`cell(row,index)`/rowHeader (without `cell` the value is printed as text). Required `emptyMessage`; required `locale` (collation; no default, `"ar-SA"` gives the order of 0.2; without it rows stay in source order and a warning is logged); optional rowKey; the sort is two states, `sortKey`/`defaultSortKey`/`onSortKeyChange` (`''` = unsorted) and `sortDirection`/`defaultSortDirection` (`'ascending'`)/`onSortDirectionChange`, each notified only when it changes; `getSortLabel(column,direction)` (without it the button is named by the column label). Stable immutable localized sorting and native aria-sort headers; `div.hw-table-wrap.hw-data-table[role=region]` wraps `table.hw-table`. |
+| `DataTable<Row>` | A Table that also sorts its rows, lets the reader choose them and opens their details: [Tables](#tables). Required `caption`, `columns`, `rows` and `emptyMessage` (or `empty`), and `locale` for the collation of text (no default, `"ar-SA"` gives the order of 0.2; without it rows stay in source order and a warning is logged). The sort is two states, `sortKey`/`defaultSortKey`/`onSortKeyChange` (`''` = unsorted) and `sortDirection`/`defaultSortDirection` (`'ascending'`)/`onSortDirectionChange`, each notified only when it changes; `onSort({sortKey, sortDirection})` once for each press. `getSortLabel(column,direction)` names a sort button; without it the label of the column does. |
 | `ServiceCard` | Required title (`headingLevel` 3); description/category/icon/`metadata: {term,description}[]` (a `dl` only when it has entries), `href` with `actionLabel` or an `action` slot, body children. Card anatomy: header with `div.hw-service-card-icon`, category badge and the title; body; footer with the action. |
 | `ServiceDetails` | Required title (`headingLevel` 2; the heading of the requirements is one level below it); description/metadata/action and children; `requirements` (nodes) with the then-required `requirementsLabel`, rendered as a section only when it has entries; the action is in a footer. |
 | `PortalHeader` | Required `brand` (text, artwork or both), `navigationLabel` and `menuLabel`; optional `brandLabel` (accessible name of an artwork-only brand), `homeHref` (default `'/'`; an empty string renders the brand as a div, with `role="img"` when `brandLabel` is given), `links`, actions/notice and children; `open`/`defaultOpen`/`onOpenChange` for the menu below 48rem (close it after a client-side route change with `open`) (`notice` renders in `div.hw-portal-notice`, the first region after the skip link and before the brand, with no role or text requirement of its own; `actions` render in `div.hw-portal-header-actions`, which replaces `hw-portal-actions`; each container exists only when given); `mainId` adds a skip link and requires `skipLabel`. Navigation items are label/href/current. Optional top-level `groups` contain a label (a heading, `headingLevel` 2) and child links. See [grouped navigation](../../docs/nic-portal-navigation.md). |
@@ -585,9 +585,8 @@ your own, and replace the whole container when the content arrives.
 ```
 
 Feedback callbacks report local user choices; applications own asynchronous
-submission outcomes. DataTable provides native sorting, without editing,
-virtualization, selection or a remote data engine; existing Table remains fully
-composable for those integrations.
+submission outcomes. DataTable sorts, chooses and opens rows, without cell editing,
+virtualization or fetching; Table takes native children for other integrations.
 
 ### Layout primitives
 
@@ -691,17 +690,66 @@ alert/notification tones, header/footer composition and guide-only navigation co
 [Link and breadcrumb states](../../docs/nic-links.md) document neutral/standalone variants, disabled destinations, source contrast substitutions and native adapter APIs.
 
 
-### Table presentation and empty results
+### Tables
 
-`Table` and `DataTable` expose `variant="default|striped|bordered"`,
-`size="sm|md|lg"` and `emptyMessage`. DGA cells have a 48px default minimum;
-40px/56px alternate sizes and striped/bordered variants are Hawiyah extensions.
-Captions name keyboard-focusable horizontal scroll containers; row-header
-columns render native `th scope="row"`. Empty data spans the column count and
-shows the required `emptyMessage`. Sorting does not mutate caller records.
-React/Vue native `data-variant` and `data-size` attributes remain supported;
-typed props take precedence. `wrapperProps` customizes the scroll container.
-See [table evidence and adaptations](../../docs/nic-tables.md).
+`Table` shows rows. `DataTable` also sorts them, lets the reader choose them and opens
+their details. Both draw one frame, in `DataTable` inside `div.hw-data-table`: the
+scrolling area `div.hw-table-wrap` and the native `table.hw-table`.
+
+```tsx
+<DataTable caption="Requests" locale="en-GB" emptyMessage="No requests" rows={requests} rowKey={row => row.id}
+  columns={[
+    { key: 'id', label: 'Number', rowHeader: true, cell: row => <a href={`/requests/${row.id}`}>{row.id}</a> },
+    { key: 'service', label: 'Service', sortable: true, minWidth: '14rem' },
+    { key: 'date', label: 'Submitted on', sortable: true, sortStart: 'descending', nowrap: true, cell: row => formatDate(row.date, { locale: 'en-GB' }) },
+    { key: 'fee', label: 'Fee', sortable: true, numeric: true, missingMessage: 'Not set yet', footer: total },
+  ]}
+  selectionMode="multiple" selectAllLabel="Choose all requests" getRowSelectionLabel={row => `Choose request ${row.id}`}
+  getSelectedMessage={count => `${count} chosen`} bulkActions={({ selectedKeys, clear }) => <Button onClick={() => withdraw(selectedKeys)}>Withdraw</Button>} />
+```
+
+- **Look**: `variant="default|striped"`, `size="sm|md|lg"` (rows of 40, 48 and 56px),
+  `dividers="rows|columns|grid|none"`, `container={false}` without border and surface,
+  `layout="fixed"` with widths that hold when other rows come, `description` below the
+  caption, `captionHidden`.
+- **Columns**: `key` and `label`; `cell(row, index, {labelledBy})` for other content than
+  the value, where `labelledBy` holds the ids for the `aria-labelledby` of a control;
+  `header` and `headerActions` in the heading, `labelHidden` for a column of actions;
+  `rowHeader`, `numeric` (at the right edge in both directions), `align`, `nowrap`,
+  `width`, `minWidth`, `missingMessage`, `footer` (totals), `sticky="start|end"`.
+- **Small screens**: the area scrolls, or `responsive="stack"` shows each row as a block
+  of labels and values while the table is narrower than `stackAt` (`sm` 40rem, `md`
+  48rem, `lg` 64rem). The area is a tab stop only while it hides something.
+- **Height**: `maxHeight` with `stickyHeader` and `stickyFooter`. Without `maxHeight` the
+  header stays at the top of the page while the table fits its width;
+  `--hw-table-sticky-offset` moves it below a bar of the application.
+- **Sorting**: `sortable`, `sortValue(row)` where the shown text has no order,
+  `sortStart="descending"`. `sortMode="server"` leaves the rows as they are given: load
+  them in `onSort`. `getSortMessage(column, direction)` is said once the new order is on
+  the page, `sortHint` stands hidden in the caption.
+- **Choice**: `selectionMode="multiple|single"` with `selectedKeys` /
+  `defaultSelectedKeys` / `onSelectedKeysChange`; the keys of rows on other pages stay
+  chosen. `rowKey` and `getRowSelectionLabel(row)` are required, `selectAllLabel` with
+  boxes, `selectionLabel` with radios, `getSelectedMessage(count)` with `bulkActions`.
+  `isRowSelectable(row)` or `getRowDisabledReason(row)`, which is printed in the row.
+  `selectionName` submits the keys with a form, `selectionRequired` asks for one.
+- **Details**: `renderRowDetails(row)` with `expandedKeys` / `defaultExpandedKeys` /
+  `onExpandedKeysChange`, `getRowDetailsLabel(row)` and `rowDetailsLabel` (or
+  `expandAllLabel` for a button that opens all); `isRowExpandable(row)`.
+- **Groups**: `getRowGroup(row)` gives the heading of a row, `renderRowGroup` other
+  content; `collapsibleGroups` with `collapsedGroups` / `defaultCollapsedGroups` /
+  `onCollapsedGroupsChange`.
+- **Rows**: `clickableRows` passes a press in a row to the link in its row header cell, or
+  to the one with `data-hw-row-link`. `getRowProps(row)` adds a class, a style, `data-*`
+  and `aria-*`.
+- **States**: `loading` shows `skeletonRows` (5) placeholders, or a line below the header
+  beside rows that are there; `loadingMessage` is said to screen readers, and is left out
+  inside a ResultsView, which says it itself. `emptyMessage`, or `empty`.
+- **Regions**: `toolbar` above and `footer` below the table, outside its scrolling area.
+
+Sorting does not change the rows of the application. The tables hold no text of their
+own; `locale` and no other option comes from `HawiyahProvider`. See
+[table evidence and adaptations](../../docs/nic-tables.md).
 
 Rating inputs select whole numbers; finite prefilled values are clamped to the normalized maximum and floored. Fractional averages belong in `RatingDisplay`. Nonfinite maxima fall back to 5 and nonfinite values to 0. Option and display names come from `getRatingLabel` and `getValueLabel`.
 

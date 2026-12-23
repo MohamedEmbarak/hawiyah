@@ -23,7 +23,7 @@ async function mount(adapter: string, sortable: boolean, texts: {locale?: string
   const columns=[{key:'name',label:'الاسم',header:'الاسم',rowHeader:true,sortable:false,cell:(row:typeof rows[number])=>row.name},{key:'count',label:'العدد',header:'العدد',sortable:true,cell:(row:typeof rows[number])=>row.count}];
   // Sorting collates with the application's locale (required whenever sorting is used); Table has no locale.
   const {locale,...copy}=texts;
-  const state={rows,caption:'السجلات',variant:'bordered',size:'sm',...copy,...(sortable&&locale?{locale}:{})};
+  const state={rows,caption:'السجلات',variant:'default',dividers:'grid',size:'sm',...copy,...(sortable&&locale?{locale}:{})};
   let sync:()=>Promise<void>;
   if(adapter==='react') {
     const root=createRoot(host);sync=async()=>{await act(()=>root.render(r((sortable?ReactDataTable:ReactTable) as any,{...state,columns})));};
@@ -45,7 +45,7 @@ for(const adapter of ['react','vue','angular'])for(const sortable of [false,true
     expect(wrapper.tabIndex).toBe(0);expect(wrapper.getAttribute('role')).toBe('region');
     const label=wrapper.getAttribute('aria-label')??document.getElementById(wrapper.getAttribute('aria-labelledby')!)?.textContent;
     expect(label).toBe('السجلات');wrapper.focus();expect(document.activeElement).toBe(wrapper);
-    expect(m.table.dataset.variant).toBe('bordered');expect(m.table.dataset.size).toBe('sm');
+    expect(m.table.dataset.variant).toBe('default');expect(m.table.dataset.dividers).toBe('grid');expect(m.table.dataset.size).toBe('sm');
     expect(m.table.querySelectorAll('thead th[scope="col"]')).toHaveLength(2);
     expect(m.table.querySelectorAll('tbody th[scope="row"]')).toHaveLength(2);
     m.state.variant='striped';m.state.size='lg';await m.sync();expect(m.table.dataset.variant).toBe('striped');expect(m.table.dataset.size).toBe('lg');

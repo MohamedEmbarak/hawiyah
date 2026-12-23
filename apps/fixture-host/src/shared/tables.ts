@@ -97,14 +97,15 @@ export function dataTableCase(stack: boolean): FixtureCase {
   };
   return {
     vanilla(root, { t }) {
-      const text = tableTexts(t), record = recorder(root); html(root, markup(t, stack));
+      const text = tableTexts(t), log = recorder(root); html(root, markup(t, stack));
+      // The setters report like the reader does. What the page itself chooses at the start is not a part of the log.
+      let started = false; const record = (entry: unknown) => { if (started) log(entry); };
       const label = { service: text.service, day: text.day, fee: text.fee } as Record<string, string>;
       const table = createDataTable(root.querySelector<HTMLElement>('.hw-data-table')!, {
         locale: text.locale, getSelectedMessage: text.selected, getSortMessage: ({ key }, direction) => text.sorted(label[key]!, direction),
         onSort: (sort) => record({ sort }), onSelectedKeysChange: (keys) => record({ keys }), onExpandedKeysChange: (open) => record({ open }),
       });
-      table.setSelectedKeys(chosen); table.setExpandedKeys(['REQ-1001']);
-      root.closest('section')!.dataset.log = '[]';
+      table.setSelectedKeys(chosen); table.setExpandedKeys(['REQ-1001']); started = true;
       return () => table.destroy();
     },
     react(root, { t }) {

@@ -9,12 +9,15 @@ for(const locale of ['ar','en'])test(`table galleries expose all ready variants 
     const examples=page.locator('#component-examples .ready-example');await expect(examples).toHaveCount(6);
     for(let i=0;i<6;i++){
       const example=examples.nth(i);await expect(example.locator('.source-details pre')).toHaveCount(4);
-      await expect(example.locator('.hw-table-wrap')).toHaveAttribute('tabindex','0');
+      // The controller takes the tab stop away while nothing is hidden. A table without one keeps that of its markup.
+      const area=example.locator('.hw-table-wrap');
+      if(component==='table')await expect(area).toHaveAttribute('tabindex','0');
+      else await expect.poll(()=>area.evaluate(el=>(el.getAttribute('tabindex')==='0')===(el.scrollWidth-el.clientWidth>1))).toBe(true);
       await expect(example.locator('caption')).not.toBeEmpty();
       await expect(example.locator('thead th[scope="col"]')).toHaveCount(2);
     }
     await expect(examples.nth(1).locator('table')).toHaveAttribute('data-variant','striped');
-    await expect(examples.nth(2).locator('table')).toHaveAttribute('data-variant','bordered');
+    await expect(examples.nth(2).locator('table')).toHaveAttribute('data-dividers','grid');
     await expect(examples.nth(3).locator('table')).toHaveAttribute('data-size','sm');
     await expect(examples.nth(4).locator('table')).toHaveAttribute('data-size','lg');
     await expect(examples.last().locator('tbody td')).toHaveText(locale==='ar'?'لا توجد طلبات':'No requests found');
@@ -55,7 +58,7 @@ async function states(table: Locator) {
     await table.evaluate((el,size)=>el.setAttribute('data-size',size),size);
     expect((await rows.first().boundingBox())!.height).toBeCloseTo(height,0);
   }
-  await table.evaluate(el=>{el.removeAttribute('data-size');el.setAttribute('data-variant','bordered');});
+  await table.evaluate(el=>{el.removeAttribute('data-size');el.setAttribute('data-dividers','grid');});
   await expect(rows.first().locator('td').last()).toHaveCSS('border-inline-start-width','1px');
 }
 for(const locale of ['ar','en'])test(`NIC table source geometry, variants and scrolling in ${locale}`,async({page},info)=>{
@@ -75,7 +78,7 @@ for(const locale of ['ar','en'])test(`NIC table source geometry, variants and sc
   expect((await new AxeBuilder({page}).include('.guide-demo .hw-table-wrap').analyze()).violations).toEqual([]);
   await page.setViewportSize({width:390,height:844});
   await table.evaluate(el=>{(el as HTMLElement).style.minWidth='600px';});
-  await wrap.focus();await expect(wrap).toBeFocused();
+  await expect(wrap).toHaveAttribute('tabindex','0');await wrap.focus();await expect(wrap).toBeFocused();
   const before=await wrap.evaluate(el=>el.scrollLeft);await wrap.press(locale==='ar'?'ArrowLeft':'ArrowRight');
   await expect.poll(()=>wrap.evaluate((el,before)=>Math.abs(el.scrollLeft-before),before)).toBeGreaterThan(0);
   expect(await wrap.evaluate(el=>el.getBoundingClientRect().right)).toBeLessThanOrEqual(390);
@@ -105,7 +108,7 @@ for(const [framework,languages] of Object.entries({react:['javascript','typescri
   await expect(frame.locator('table').nth(1).locator('tbody td')).toHaveText('لا توجد سجلات');
   await expect(frame.locator('table').nth(1).locator('tbody td')).toHaveAttribute('colspan','2');
   await page.setViewportSize({width:390,height:844});await table.evaluate(el=>{(el as HTMLElement).style.minWidth='600px';});
-  const wrap=table.locator('..');await wrap.focus();await expect(wrap).toBeFocused();await expect(wrap).toHaveAttribute('role','region');
+  const wrap=table.locator('..');await expect(wrap).toHaveAttribute('tabindex','0');await wrap.focus();await expect(wrap).toBeFocused();await expect(wrap).toHaveAttribute('role','region');
   await expect.poll(()=>wrap.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
   await wrap.press('ArrowLeft');await expect.poll(()=>wrap.evaluate(el=>Math.abs(el.scrollLeft))).toBeGreaterThan(0);
   await page.locator('.hw-ide-frame').scrollIntoViewIfNeeded();await root.screenshot({path:info.outputPath(`tables-${framework}.png`)});
@@ -115,6 +118,6 @@ for(const [framework,languages] of Object.entries({react:['javascript','typescri
   const plain=page.frameLocator('.hw-ide-frame').locator('table');await geometry(plain);
   await expect(plain.locator('tbody th[scope="row"]')).toHaveCount(2);
   await plain.evaluate(el=>{(el as HTMLElement).style.minWidth='600px';});
-  const plainWrap=plain.locator('..');await plainWrap.focus();await plainWrap.press('ArrowLeft');
+  const plainWrap=plain.locator('..');await expect(plainWrap).toHaveAttribute('tabindex','0');await plainWrap.focus();await plainWrap.press('ArrowLeft');
   await expect.poll(()=>plainWrap.evaluate(el=>Math.abs(el.scrollLeft))).toBeGreaterThan(0);
 });
