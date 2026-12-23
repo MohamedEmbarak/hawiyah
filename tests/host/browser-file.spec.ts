@@ -77,6 +77,23 @@ for (const policy of Object.keys(policies)) {
   });
 }
 
+for (const width of [320, 1280]) {
+  test(`BROWSER-FILE-10 ${width} px: the example page keeps its margins, and its dialog stands in the middle of the window`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    // The dialog moves while it opens.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, 'plain');
+    const opener = page.getByRole('button', { name: 'طلب جديد' }), heading = page.getByRole('heading', { level: 1 });
+    const boxes = [await heading.boundingBox(), await opener.boundingBox()].map((box) => box!);
+    expect(Math.min(...boxes.map((box) => box.y)), 'space above the first line').toBeGreaterThanOrEqual(16);
+    expect(Math.max(...boxes.map((box) => box.x + box.width)), 'space at the start of the line').toBeLessThanOrEqual(width - 16);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await opener.click();
+    const box = (await page.getByRole('dialog', { name: 'طلب جديد' }).boundingBox())!;
+    expect(Math.abs(box.y - (800 - box.y - box.height)), `the dialog stands at ${box.y} px and is ${box.height} px high`).toBeLessThanOrEqual(2);
+  });
+}
+
 test('BROWSER-FILE-08: a page that has the script twice starts each component once', async ({ page }) => {
   expect(pages['twice.html']!.match(/<script/gu)).toHaveLength(2);
   const problems = await open(page, 'guide', 'twice.html');

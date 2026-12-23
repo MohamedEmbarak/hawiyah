@@ -149,7 +149,7 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
   scope.add(() => { focus.destroy(); label.destroy(); });
   const resets = observeFormReset(inputs.day, () => {
     if (scope.destroyed) return;
-    held = initial.value; draft = initial.draft; committed = ''; failed = false; follow();
+    held = initial.value; draft = initial.draft; committed = ''; follow();
   });
   scope.add(() => resets.destroy());
   const setCalendar = (next: CalendarSystem) => { if (scope.destroyed) return; chosen = true; if (next === system) return; system = next; follow(); };

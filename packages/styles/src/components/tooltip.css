@@ -69,14 +69,15 @@
   inset-block-start: 50%;
   translate: 0 -50%;
 }
-/* It fades like a panel (panel.css): in everywhere, and out where the browser can keep it in view for so long. */
+/* It fades like a panel, see panel.css. */
 @media (prefers-reduced-motion: no-preference) {
   .hw-tooltip { animation: hw-tooltip-in var(--hw-duration-fast) var(--hw-ease-standard); }
   @supports (overlay: auto) {
-    .hw-tooltip[hidden] {
-      opacity: 0; pointer-events: none;
-      transition: opacity var(--hw-duration-fast) var(--hw-ease-standard), display var(--hw-duration-fast) allow-discrete, overlay var(--hw-duration-fast) allow-discrete;
+    .hw-tooltip {
+      animation: none; transition: opacity var(--hw-duration-fast) var(--hw-ease-standard), display var(--hw-duration-fast) allow-discrete, overlay var(--hw-duration-fast) allow-discrete;
+      @starting-style { opacity: 0; }
     }
+    .hw-tooltip[hidden] { opacity: 0; pointer-events: none; }
   }
 }
 @keyframes hw-tooltip-in { from { opacity: 0; } }

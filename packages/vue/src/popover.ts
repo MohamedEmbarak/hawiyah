@@ -4,7 +4,7 @@ import { focusClickedTrigger, restoreFocus } from "@hawiyah/core/internal";
 import type { ButtonVariant } from "./button.js";
 import { mountProp, useContentMount } from "./content-mount.js";
 import { needText, rootLabel, useValue, withoutName } from "./shared.js";
-import { usePanelInView, usePanelMotion, useClosedWhileDisabled } from "./panel.js";
+import { usePanelInView, usePanelMotion, useFocusReturn, useClosedWhileDisabled } from "./panel.js";
 
 export const Popover = defineComponent({
   name: "HwPopover",
@@ -40,15 +40,16 @@ export const Popover = defineComponent({
     );
     const shown = computed(() => model.value.value && !props.disabled);
     const close = (focus = false) => {
-      model.set(false);
       if (focus) restoreFocus(trigger());
+      model.set(false);
     };
     usePanelInView(panel, () => shown.value, () => props.align);
+    const leave = useFocusReturn(panel, () => shown.value, trigger);
     const { present, ended } = useContentMount(() => props.mount, shown);
     usePanelMotion(panel, () => shown.value, (open) => { ended(open); emit("openChangeComplete", open); });
     const outside = (event: Event) => {
       if (model.value.value && !root.value?.contains(event.target as Node))
-        close();
+        leave(close);
     };
     useClosedWhileDisabled(() => props.disabled && model.value.value, close);
     onMounted(() =>
@@ -58,7 +59,7 @@ export const Popover = defineComponent({
       root.value?.ownerDocument.removeEventListener("pointerdown", outside),
     );
     expose({
-      close: () => { if (model.asked()) close(true); },
+      close: () => close(),
       show: () => {
         if (!props.disabled) model.set(true);
       },
@@ -108,7 +109,7 @@ export const Popover = defineComponent({
               "aria-labelledby": attrs["aria-labelledby"],
               hidden: !shown.value,
             },
-            present() ? slots.default?.({ close: () => close(true) }) : undefined,
+            present() ? slots.default?.({ close: () => { if (model.asked()) close(true); } }) : undefined,
           ),
         ],
       );

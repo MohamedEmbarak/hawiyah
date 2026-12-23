@@ -23,8 +23,13 @@ export class HwHostAttribute {
     if (current === written) { if (this.authored === null) this.renderer.removeAttribute(this.host, this.name); else this.renderer.setAttribute(this.host, this.name, this.authored); }
     this.written = undefined;
   }
-  /** Like `set`, but only where the application writes nothing: its value stays. */
-  fill(value: string | null): void { const current = this.host.getAttribute(this.name); if (current === null || current === this.written || current === value) this.set(value); }
+  /** As set, but only while the application has written nothing here: an aria-label of the application names the
+   * component before its own label does, as in every adapter (CONTRACT.md, Accessible names). */
+  offer(value: string | null): void {
+    const current = this.host.getAttribute(this.name);
+    if (current !== this.written && current !== value) this.authored = current;
+    this.set(this.authored?.trim() ? null : value);
+  }
 }
 
 /** Call in an injection context. The static value is read through HostAttributeToken, not from the hydrated DOM. */

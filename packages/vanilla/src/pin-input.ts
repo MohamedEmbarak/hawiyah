@@ -34,7 +34,7 @@ export function createPinInput(root: HTMLElement, options: PinInputOptions = {})
   scope.listen(input, 'input', event => { if (!composing && !isDisabled(input) && !input.readOnly) enter((event as InputEvent).inputType); });
   scope.listen(input, 'blur', () => { const size = input.value.length; incomplete = size > 0 && size < length; applyInvalid(); });
   const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
-  const reset = observeFormReset(input, () => { if (scope.destroyed) return; incomplete = false; failed = false; render(true); });
+  const reset = observeFormReset(input, () => { if (scope.destroyed) return; incomplete = false; render(true); });
   scope.add(() => reset.destroy());
   render(); return { get value() { return input.value; }, destroy: () => scope.destroy() };
 }

@@ -3,15 +3,17 @@
 .hw-popover > :is([data-hw-panel], .hw-popover-panel, [data-hw-popover-panel]), .hw-menu > :is([role='menu'], [data-hw-panel], .hw-menu-content) { box-sizing: border-box; position: absolute; z-index: var(--hw-z-popover); inset-block-start: calc(100% + var(--hw-space-2)); inset-inline-start: 0; inline-size: max-content; max-inline-size: min(24rem, calc(100vw - 2rem)); margin: 0; padding: var(--hw-space-4); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface-raised); color: var(--hw-color-text); box-shadow: var(--hw-shadow-md); translate: var(--hw-panel-shift, none); }
 .hw-popover[data-side='top'] > :is([data-hw-panel], .hw-popover-panel), .hw-menu[data-side='top'] > :is([role='menu'], [data-hw-panel], .hw-menu-content) { inset-block-start: auto; inset-block-end: calc(100% + var(--hw-space-2)); }
 :is(.hw-popover, .hw-menu)[data-align='end'] > :is([data-hw-panel], .hw-popover-panel, [role='menu'], .hw-menu-content) { inset-inline-start: auto; inset-inline-end: 0; }
-/* A panel fades in. It fades out where the browser can keep what has closed in view for so long, and goes at once elsewhere.
-   The state and the focus never wait, and on its way out a panel takes no press. */
+/* A panel fades in. Where the browser can keep what has closed in view for so long it fades out as well, and one that opens
+   again on its way out turns back; elsewhere it goes at once. The state and the focus never wait, and on its way out a panel
+   takes no press. */
 @media (prefers-reduced-motion: no-preference) {
   .hw-popover > :is([data-hw-panel], .hw-popover-panel, [data-hw-popover-panel]), .hw-menu > :is([role='menu'], [data-hw-panel], .hw-menu-content) { animation: hw-panel-in var(--hw-duration-fast) var(--hw-ease-standard); }
   @supports (overlay: auto) {
-    .hw-popover > :is([data-hw-panel], .hw-popover-panel, [data-hw-popover-panel])[hidden], .hw-menu > :is([role='menu'], [data-hw-panel], .hw-menu-content)[hidden] {
-      opacity: 0; pointer-events: none;
-      transition: opacity var(--hw-duration-fast) var(--hw-ease-standard), display var(--hw-duration-fast) allow-discrete, overlay var(--hw-duration-fast) allow-discrete;
+    .hw-popover > :is([data-hw-panel], .hw-popover-panel, [data-hw-popover-panel]), .hw-menu > :is([role='menu'], [data-hw-panel], .hw-menu-content) {
+      animation: none; transition: opacity var(--hw-duration-fast) var(--hw-ease-standard), display var(--hw-duration-fast) allow-discrete, overlay var(--hw-duration-fast) allow-discrete;
+      @starting-style { opacity: 0; }
     }
+    .hw-popover > :is([data-hw-panel], .hw-popover-panel, [data-hw-popover-panel])[hidden], .hw-menu > :is([role='menu'], [data-hw-panel], .hw-menu-content)[hidden] { opacity: 0; pointer-events: none; }
   }
 }
 @keyframes hw-panel-in { from { opacity: 0; } }
