@@ -1,10 +1,10 @@
 import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watchEffect } from "vue";
 import type { PropType } from "vue";
-import { observeReadonlyChoice } from "@hawiyah/core/internal";
+import { getGroupControl, observeReadonlyChoice } from "@hawiyah/core/internal";
 import type { Option } from "@hawiyah/core";
 import { Button } from "./button.js";
 import { fieldDecorationProps, fieldStateProps, renderGroup, useFieldControl } from "./field.js";
-import { useFormReset, useSettings, useValue, validity } from "./shared.js";
+import { controlHandle, useFormReset, useSettings, useValue, validity } from "./shared.js";
 
 export const ToggleGroup = defineComponent({
   name: "HwToggleGroup",
@@ -31,9 +31,10 @@ export const ToggleGroup = defineComponent({
     },
   },
   emits: { "update:modelValue": (_value: string | string[]) => true },
-  setup(props, { attrs, slots, emit }) {
+  setup(props, { attrs, slots, emit, expose }) {
     const element = ref<HTMLInputElement>();
     const group = ref<HTMLFieldSetElement>();
+    expose(controlHandle(group, getGroupControl));
     const field = useFieldControl(props, attrs, { element: group, component: "ToggleGroup", group: true });
     let guards: ReturnType<typeof observeReadonlyChoice>[]=[];
     const bindGuards=()=>{guards.forEach(guard=>guard.destroy());guards=Array.from(group.value?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? [],observeReadonlyChoice);};

@@ -1,9 +1,9 @@
 import { h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue';
-import type { PropType, Slots, VNode } from 'vue';
+import type { PropType, SetupContext, VNode } from 'vue';
 import type { Option, Orientation } from '@hawiyah/core';
-import { hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
+import { getGroupControl, hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
 import { fieldDecorationProps, fieldStateProps, renderGroup, useFieldControl } from './field.js';
-import { useFormReset } from './shared.js';
+import { controlHandle, useFormReset } from './shared.js';
 
 /** Props shared by RadioGroup and CheckboxGroup. Native attributes go to the fieldset. */
 export const choiceGroupProps = {
@@ -31,8 +31,9 @@ interface ChoiceGroupState {
   message?: (required: boolean | undefined) => string;
 }
 /** The one fieldset of RadioGroup and CheckboxGroup, as a render function. Internal: not exported from index.ts. */
-export function useChoiceGroup(props: ChoiceGroupProps, { attrs, slots }: { attrs: Record<string, unknown>; slots: Slots }, { component, type, selected, choose, restore, message }: ChoiceGroupState): () => VNode {
+export function useChoiceGroup(props: ChoiceGroupProps, { attrs, slots, expose }: Pick<SetupContext, 'attrs' | 'slots' | 'expose'>, { component, type, selected, choose, restore, message }: ChoiceGroupState): () => VNode {
   const group = ref<HTMLFieldSetElement>();
+  expose(controlHandle(group, getGroupControl));
   const inputs = () => [...group.value?.querySelectorAll<HTMLInputElement>(`input[type="${type}"]`) ?? []];
   // Read while rendering, so that another text of the provider renders the group and reaches the inputs.
   let validityText: string | undefined;

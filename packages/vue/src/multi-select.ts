@@ -4,7 +4,7 @@ import { filterOptions } from "@hawiyah/core";
 import type { Option } from "@hawiyah/core";
 import { setOwnValidity } from "@hawiyah/core/internal";
 import { renderGroup, useFieldControl } from "./field.js";
-import { needText, optionalText, ownText, textOf, useFormReset, useSettings, useValue, validity } from "./shared.js";
+import { controlHandle, needText, optionalText, ownText, textOf, useFormReset, useSettings, useValue, validity } from "./shared.js";
 import { arrayProps } from "./value-props.js";
 
 export const MultiSelect = defineComponent({
@@ -23,8 +23,9 @@ export const MultiSelect = defineComponent({
     requiredMessage: String,
   },
   emits: { "update:modelValue": (_value: string[]) => true },
-  setup(props, { attrs, slots, emit }) {
-    const element = ref<HTMLInputElement>();
+  setup(props, { attrs, slots, emit, expose }) {
+    const element = ref<HTMLInputElement>(), group = ref<HTMLFieldSetElement>();
+    expose(controlHandle(group, () => element.value));
     const field = useFieldControl(props, attrs, { element, component: "MultiSelect", group: true });
     const query = ref("");
     // The results status stays empty until the reader filters, and again after a reset.
@@ -133,7 +134,7 @@ export const MultiSelect = defineComponent({
           ),
         ],
         // The search input takes the attributes and the id.
-        { root: { class: "hw-field hw-multi-select", "aria-label": ariaLabel, "data-hw-readonly": readOnly ? "true" : undefined } },
+        { root: { ref: group, class: "hw-field hw-multi-select", "aria-label": ariaLabel, "data-hw-readonly": readOnly ? "true" : undefined } },
       );
     };
   },

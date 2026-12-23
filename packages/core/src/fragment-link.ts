@@ -1,3 +1,5 @@
+import { focusContent } from './control-focus.js';
+
 // In-page links are rendered as a bare "#id", which is what a server can know.
 // A document with <base href> resolves that against the base instead of the page,
 // so the browser-side helpers below keep the link pointing at the current document.
@@ -62,20 +64,7 @@ export function bindFragmentLink(link: HTMLAnchorElement, options: FragmentLinkO
     if (link.getAttribute('href') !== next) link.setAttribute('href', next);
     written = next;
   };
-  const focus = (target: HTMLElement) => {
-    restoreTabIndex?.();
-    if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
-      target.setAttribute('tabindex', '-1');
-      const restore = () => {
-        if (target.getAttribute('tabindex') === '-1') target.removeAttribute('tabindex');
-        target.removeEventListener('blur', restore);
-        if (restoreTabIndex === restore) restoreTabIndex = undefined;
-      };
-      restoreTabIndex = restore;
-      target.addEventListener('blur', restore, { once: true });
-    }
-    target.focus({ preventScroll: true });
-  };
+  const focus = (target: HTMLElement) => { restoreTabIndex?.(); restoreTabIndex = focusContent(target, { preventScroll: true }); };
   const activate = () => {
     const targetId = id();
     const target = targetId ? document.getElementById(targetId) : null;

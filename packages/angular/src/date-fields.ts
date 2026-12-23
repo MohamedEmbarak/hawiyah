@@ -1,7 +1,7 @@
 import { booleanAttribute, Component, forwardRef, Input, type AfterViewChecked, type OnChanges, type SimpleChanges } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
 import { parseDateFields, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE, type CalendarSystem, type DateFieldPart, type DateFieldParts, type DateFieldsViolation } from '@hawiyah/core';
-import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, isDisabled, normalizeDateFieldText, observeFieldFocus, reportViolation, rewriteInputText, type DateFieldsDraft, type DateFieldsState, type DateFieldsStateOptions } from '@hawiyah/core/internal';
+import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, normalizeDateFieldText, observeFieldFocus, reportViolation, rewriteInputText, type DateFieldsDraft, type DateFieldsState, type DateFieldsStateOptions } from '@hawiyah/core/internal';
 import { HwExpandedValueControl } from './value-control';
 import { groupFocus, HwGroupFrameComponent } from './field';
 import { observeHost, setConstraintValidity } from './platform';
@@ -11,7 +11,7 @@ import { HwTexts } from './text';
  * calendar, '' while the inputs are empty or hold no valid date. As a validator it reports `required`,
  * `dateIncomplete`, `calendarUnsupported` and `calendarDate`. */
 @Component({
-  selector: 'hw-date-fields', standalone: true, imports: [HwGroupFrameComponent],
+  selector: 'hw-date-fields', exportAs: 'hwDateFields', standalone: true, imports: [HwGroupFrameComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwDateFieldsComponent), multi: true }, { provide: NG_VALIDATORS, useExisting: forwardRef(() => HwDateFieldsComponent), multi: true }],
   template: `@let field = frame;<fieldset class="hw-field hw-date-fields" [hw-group-frame]="field" [labelHidden]="labelHidden" [attr.data-size]="field.size" [attr.data-variant]="field.variant" [id]="controlId" [attr.aria-label]="ariaLabel" ${groupFocus}>
     @let shown = state;
@@ -85,7 +85,6 @@ export class HwDateFieldsComponent extends HwExpandedValueControl<string> implem
   protected partLabel(part: DateFieldPart): string | null { return this.texts.need(`${part}Label`, part === 'day' ? this.dayLabel : part === 'month' ? this.monthLabel : this.yearLabel); }
   protected partAutocomplete(part: DateFieldPart): string | null { return getDateFieldAutocomplete(this.autocomplete, part, this.system) ?? null; }
   private input(part: DateFieldPart): HTMLInputElement | undefined { return this.hostElement.querySelector<HTMLInputElement>(`[data-part="${part}"] input`) ?? undefined; }
-  focus(): void { const day = this.input('day'); if (day && !isDisabled(day)) day.focus(); }
 
   // The inputs have no maxlength: the browser would cut a pasted ' 15' before the space is removed.
   protected type(part: DateFieldPart, input: HTMLInputElement): void {

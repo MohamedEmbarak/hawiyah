@@ -4,7 +4,7 @@ import { prepareRemovalFocus } from "@hawiyah/core";
 import { isDisabled, setOwnValidity } from "@hawiyah/core/internal";
 import { controlAttributes, renderField, useFieldControl } from "./field.js";
 import { Icon } from "./icon.js";
-import { textOf, useFormReset, useSettings, useValue, validity } from "./shared.js";
+import { controlHandle, textOf, useFormReset, useSettings, useValue, validity } from "./shared.js";
 import { arrayProps } from "./value-props.js";
 
 export const TagInput = defineComponent({
@@ -38,7 +38,7 @@ export const TagInput = defineComponent({
     const missing = computed(() => Boolean(field.value.required && !model.value.value.length));
     const settings = useSettings();
     watchEffect(() => setOwnValidity(element.value, validity("TagInput", "requiredMessage", missing.value, props.requiredMessage, "required is set", settings)), { flush: "post" });
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     const remove = (value: string) => {
       if (!blocked()) model.set(model.asked().filter((item) => item !== value));
     };

@@ -1,9 +1,9 @@
 import { defineComponent, h, mergeProps, nextTick, ref } from "vue";
 import type { PropType } from "vue";
 import { normalizeRatingMax, normalizeRatingValue } from "@hawiyah/core";
-import { isDisabled } from "@hawiyah/core/internal";
+import { getGroupControl, isDisabled } from "@hawiyah/core/internal";
 import { renderGroup, useFieldControl } from "./field.js";
-import { cssValue, optionalText, textOf, useFormReset, useValue } from "./shared.js";
+import { controlHandle, cssValue, optionalText, textOf, useFormReset, useValue } from "./shared.js";
 import { numberProps } from "./value-props.js";
 
 // A rating counts from 1 in whole stars.
@@ -18,9 +18,10 @@ export const Rating = defineComponent({
     getRatingLabel: [String, Function] as PropType<string | ((value: number, max: number) => string)>,
   },
   emits: { "update:modelValue": (_value: number) => true },
-  setup(props, { attrs, slots, emit }) {
+  setup(props, { attrs, slots, emit, expose }) {
     const element = ref<HTMLInputElement>();
-    const group = ref<HTMLElement>();
+    const group = ref<HTMLFieldSetElement>();
+    expose(controlHandle(group, getGroupControl));
     const field = useFieldControl(props, attrs, { element: group, group: true });
     const model = useValue(
       () => props.modelValue,

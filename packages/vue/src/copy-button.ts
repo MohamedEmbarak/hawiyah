@@ -3,7 +3,7 @@ import type { PropType } from 'vue';
 import { copyFeedbackIcons, createCopyFeedback } from '@hawiyah/core/internal';
 import type { CopyFeedbackState, CopyResult } from '@hawiyah/core';
 import { Icon } from './icon.js';
-import { needText } from './shared.js';
+import { controlHandle, needText } from './shared.js';
 
 export const CopyButton = defineComponent({
   name: 'HwCopyButton', inheritAttrs: false,
@@ -25,7 +25,7 @@ export const CopyButton = defineComponent({
       onStateChange: next => { state.value = next; }, onResult: result => emit('copyResult', result),
     });
     onBeforeUnmount(() => feedback.destroy());
-    expose({ focus: () => button.value?.focus() });
+    expose(controlHandle(button));
     return () => {
       // All three texts are checked on every render, so a missing message is reported before a copy ever fails.
       const label = needText('CopyButton', 'label', props.label), copied = needText('CopyButton', 'copiedMessage', props.copiedMessage), failed = needText('CopyButton', 'failedMessage', props.failedMessage);

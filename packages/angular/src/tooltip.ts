@@ -3,7 +3,7 @@ import { injectId } from './ids';
 
 // The host is the positioned wrapper; the one focusable element projected into it is marked hwTooltipTrigger.
 // The input named align is not the legacy presentational attribute of the wrapper element.
-@Component({ selector: 'hw-tooltip', standalone: true, host: {class: 'hw-tooltip-anchor', '[attr.align]': 'null', '(focusin)': 'focusEntered()', '(focusout)': 'focusLeft($event)', '(mouseenter)': 'pointerEntered()', '(mouseleave)': 'pointerLeft()', '(keydown)': 'escape($event)'}, template: `<ng-content /><span class="hw-tooltip" role="tooltip" [id]="tooltipId" [attr.data-placement]="placement" [attr.data-align]="align" [hidden]="!visible">{{ content }}</span>` })
+@Component({ selector: 'hw-tooltip', exportAs: 'hwTooltip', standalone: true, host: {class: 'hw-tooltip-anchor', '[attr.align]': 'null', '(focusin)': 'focusEntered()', '(focusout)': 'focusLeft($event)', '(mouseenter)': 'pointerEntered()', '(mouseleave)': 'pointerLeft()', '(keydown)': 'escape($event)'}, template: `<ng-content /><span class="hw-tooltip" role="tooltip" [id]="tooltipId" [attr.data-placement]="placement" [attr.data-align]="align" [hidden]="!visible">{{ content }}</span>` })
 export class HwTooltipComponent implements OnDestroy {
   @Input() placement: 'top' | 'bottom' | 'start' | 'end' = 'top';
   @Input() align: 'start' | 'center' | 'end' = 'start';
@@ -54,7 +54,7 @@ export class HwTooltipComponent implements OnDestroy {
 
 /** Marks the one focusable element inside an hw-tooltip that the tooltip describes: a button, a link,
  * or text with tabindex="0". An aria-describedby written on that element is kept, before the tooltip id. */
-@Directive({ selector: '[hwTooltipTrigger]', standalone: true, host: {class: 'hw-tooltip-trigger', '[attr.aria-describedby]': 'ids'} })
+@Directive({ selector: '[hwTooltipTrigger]', exportAs: 'hwTooltipTrigger', standalone: true, host: {class: 'hw-tooltip-trigger', '[attr.aria-describedby]': 'ids'} })
 export class HwTooltipTriggerDirective {
   private readonly tooltip = inject(HwTooltipComponent);
   @Input({alias: 'aria-describedby'}) describedBy: string | null = null;

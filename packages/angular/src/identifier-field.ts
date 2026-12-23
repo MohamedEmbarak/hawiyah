@@ -1,7 +1,7 @@
 import { Component, ElementRef, forwardRef, Input, ViewChild, type AfterViewChecked, type OnChanges, type SimpleChanges } from '@angular/core';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier, type IdentifierFormat, type IdentifierViolation } from '@hawiyah/core';
-import { getIdentifierInputMode, isDisabled, observeFieldFocus, reportViolation, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
+import { getIdentifierInputMode, observeFieldFocus, reportViolation, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
 import { HwExpandedValueControl } from './value-control';
 import { controlAria, controlFocus, HwFieldFrameComponent } from './field';
 import { observeHost, setConstraintValidity } from './platform';
@@ -11,7 +11,7 @@ export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
 /** An identity, registration or account number of a known format. The value is the canonical identifier: Latin digits,
  * upper-case letters, no separators. It can be incomplete or invalid; as a validator it then reports `identifier`. */
 @Component({
-  selector: 'hw-identifier-field', standalone: true, imports: [HwFieldFrameComponent],
+  selector: 'hw-identifier-field', exportAs: 'hwIdentifierField', standalone: true, imports: [HwFieldFrameComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwIdentifierFieldComponent), multi: true }, { provide: NG_VALIDATORS, useExisting: forwardRef(() => HwIdentifierFieldComponent), multi: true }],
   template: `@let field = frame;<div class="hw-field" [hw-field-frame]="field">
     <input #input class="hw-input hw-identifier-field" [attr.data-size]="field.size" [attr.data-variant]="field.variant" type="text" dir="ltr" spellcheck="false" [id]="controlId" [attr.inputmode]="mode" [attr.autocapitalize]="mode === 'text' ? 'characters' : 'off'" [attr.name]="grouped ? null : name || null" [attr.form]="form" [value]="shown" [disabled]="disabled" [readOnly]="readOnly" [required]="required" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null"
@@ -71,7 +71,6 @@ export class HwIdentifierFieldComponent extends HwExpandedValueControl<string> i
     const frame = super.resolveFrame({ texts: this.texts });
     return this.reported ? reportViolation(frame, this.texts.need('invalidMessage', this.invalidMessage) ?? undefined) : frame;
   }
-  focus(): void { const input = this.input?.nativeElement; if (input && !isDisabled(input)) input.focus(); }
 
   protected type(input: HTMLInputElement): void {
     // A composed text is rewritten when its composition ends, so that the input method keeps its place.

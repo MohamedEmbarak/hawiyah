@@ -3,7 +3,7 @@ import type { DoCheck } from '@angular/core';
 import { injectHostAttribute } from './host-attributes';
 
 /** The host is the avatar. While no image is shown it is role="img" named by `name`. */
-@Component({selector: 'hw-avatar', standalone: true, host: {class: 'hw-avatar', '[attr.data-size]': 'size', '[attr.data-variant]': 'variant'}, template: `@if (src && !imageFailed) {<img [src]="src" [alt]="name" (error)="imageFailed = true">} @else {<span aria-hidden="true">{{ initials }}</span>}`})
+@Component({selector: 'hw-avatar', exportAs: 'hwAvatar', standalone: true, host: {class: 'hw-avatar', '[attr.data-size]': 'size', '[attr.data-variant]': 'variant'}, template: `@if (src && !imageFailed) {<img [src]="src" [alt]="name" (error)="imageFailed = true">} @else {<span aria-hidden="true">{{ initials }}</span>}`})
 export class HwAvatarComponent implements DoCheck {
   @Input({required: true}) name = '';
   @Input() size?: 'sm' | 'md' | 'lg' | 'xl' | '40' | '64' | '80' | '120';

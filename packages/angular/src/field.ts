@@ -129,7 +129,7 @@ export class HwGroupFrameComponent extends HwFrame {
 
 /** Wraps one control with its label, hint and error. A Hawiyah value control declared inside it takes the field's id
  * and is named, described, required and invalid through it; a native control is bound through a template reference. */
-@Component({ selector: 'hw-field', standalone: true, imports: [HwFieldFrameComponent], host: forwardedAriaHost, providers: [{ provide: HW_FIELD, useExisting: forwardRef(() => HwFieldComponent) }], template: `<div class="hw-field" [hw-field-frame]="frame"><ng-content /></div>` })
+@Component({ selector: 'hw-field', exportAs: 'hwField', standalone: true, imports: [HwFieldFrameComponent], host: forwardedAriaHost, providers: [{ provide: HW_FIELD, useExisting: forwardRef(() => HwFieldComponent) }], template: `<div class="hw-field" [hw-field-frame]="frame"><ng-content /></div>` })
 export class HwFieldComponent implements HwFieldContext {
   @Input() controlId = injectId('hw-field');
   @Input() label = '';

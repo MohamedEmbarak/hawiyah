@@ -2,7 +2,7 @@ import { computed, defineComponent, h, mergeProps, ref, watch } from "vue";
 import { normalizePinInput } from "@hawiyah/core";
 import { reportViolation } from "@hawiyah/core/internal";
 import { controlAttributes, renderField, useFieldControl } from "./field.js";
-import { showHeldText, useFormReset, useValue } from "./shared.js";
+import { controlHandle, showHeldText, useFormReset, useValue } from "./shared.js";
 import { textProps } from "./value-props.js";
 
 export const PinInput = defineComponent({
@@ -34,7 +34,7 @@ export const PinInput = defineComponent({
       const code = normalize(model.value.value);
       if (!code || code.length === normalizedLength()) incomplete.value = false;
     }, { flush: "post" });
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     return () => {
       const length = normalizedLength();
       return renderField(

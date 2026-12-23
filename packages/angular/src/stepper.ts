@@ -4,7 +4,7 @@ import { HwNamedRoot } from './root-name';
 
 /** `value` keys the step; `current` of the stepper names the current step by it. */
 export interface HwStepItem { value: string; label: string; description?: string; status?: 'complete' | 'current' | 'upcoming' }
-@Component({ selector: 'hw-stepper', standalone: true, template: `<ol class="hw-stepper" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (step of items; track step.value; let i = $index) {<li class="hw-step" [attr.aria-current]="state(i) === 'current' ? 'step' : null" [attr.data-state]="state(i)"><span>{{ step.label }}</span>@if (stateText(i); as text) {<span class="hw-sr-only" data-hw-step-status>{{ text }}</span>}@if (step.description) {<p class="hw-hint">{{ step.description }}</p>}</li>}</ol>` })
+@Component({ selector: 'hw-stepper', exportAs: 'hwStepper', standalone: true, template: `<ol class="hw-stepper" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (step of items; track step.value; let i = $index) {<li class="hw-step" [attr.aria-current]="state(i) === 'current' ? 'step' : null" [attr.data-state]="state(i)"><span>{{ step.label }}</span>@if (stateText(i); as text) {<span class="hw-sr-only" data-hw-step-status>{{ text }}</span>}@if (step.description) {<p class="hw-hint">{{ step.description }}</p>}</li>}</ol>` })
 export class HwStepperComponent extends HwNamedRoot {
   protected readonly texts = new HwTexts(inject(HW_TEXT_OWNER, { optional: true }) ?? 'hw-stepper');
   @Input() items: readonly HwStepItem[] = [];

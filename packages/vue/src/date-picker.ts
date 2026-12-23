@@ -5,8 +5,8 @@ import type { CalendarSystem, HeadingLevel } from "@hawiyah/core";
 import { isDisabled, normalizeHeadingLevel, reportViolation, setOwnValidity } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { controlAttributes, fieldAppearanceProps, fieldDecorationProps, fieldStateProps, renderField, useFieldControl } from "./field.js";
+import { calendarOwner, controlHandle, dialogOwner, needText, optionalText, sharedText, showHeldText, useFormReset, useSettings, useValue } from "./shared.js";
 import { Dialog } from "./dialog.js";
-import { calendarOwner, dialogOwner, needText, optionalText, sharedText, useFormReset, useSettings, useValue, showHeldText } from "./shared.js";
 import { calendarProps, Calendar, dateMessage } from "./calendar.js";
 
 export const DatePicker = defineComponent({
@@ -108,7 +108,7 @@ export const DatePicker = defineComponent({
       editing.value = false;
       open.value = false;
     }, () => { if (element.value) element.value.value = shown.value; });
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     return () => (needText("DatePicker", "locale", props.locale),
       props.isDateDisabled && needText("DatePicker", "unavailableMessage", props.unavailableMessage, "isDateDisabled is given"),
       renderField(

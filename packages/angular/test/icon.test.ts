@@ -20,12 +20,17 @@ describe('hw-icon and hw-featured-icon', () => {
     expect(blank).toEqual({ class: 'hw-icon', 'data-icon': 'download-01', 'aria-hidden': 'true' });
     for (const icon of icons(root)) expect(icon.childNodes).toHaveLength(0);
   });
-  it('[ICON-04] a name that the application writes on the host makes the icon an image too, and is back when label ends', () => {
+  it('[ICON-04] a name that the application writes on the host makes the icon an image too, and wins over label', () => {
     const { root, update } = page(`<hw-icon name="download-01" [label]="label" aria-label="Get the file" /><hw-icon name="download-01" aria-labelledby="title" /><hw-icon name="download-01" [attr.aria-label]="own" />`, { label: '' as string | undefined, own: null as string | null });
     const [given, referred, bound] = icons(root) as [HTMLElement, HTMLElement, HTMLElement], state = (icon: HTMLElement) => ['role', 'aria-label', 'aria-hidden'].map(name => icon.getAttribute(name));
     expect(state(given)).toEqual(['img', 'Get the file', null]); expect(state(referred)).toEqual(['img', null, null]); expect(state(bound)).toEqual([null, null, 'true']);
-    update({ label: 'Download', own: 'Get it' }); expect(state(given)).toEqual(['img', 'Download', null]); expect(state(bound)).toEqual(['img', 'Get it', null]);
+    update({ label: 'Download', own: 'Get it' }); expect(state(given)).toEqual(['img', 'Get the file', null]); expect(state(bound)).toEqual(['img', 'Get it', null]);
     update({ label: undefined, own: null }); expect(state(given)).toEqual(['img', 'Get the file', null]); expect(state(bound)).toEqual([null, null, 'true']);
+  });
+  it('[ICON-04] label names the icon as long as the application binds no aria-label, and again when that one ends', () => {
+    const { root, update } = page(`<hw-icon name="download-01" [label]="label" [attr.aria-label]="own" />`, { label: 'Download', own: null as string | null }), name = () => icons(root)[0]!.getAttribute('aria-label');
+    expect(name()).toBe('Download'); update({ own: 'Get it' }); expect(name()).toBe('Get it'); update({ label: 'Save' }); expect(name()).toBe('Get it');
+    update({ own: null }); expect(name()).toBe('Save'); update({ own: ' ' }); expect(name()).toBe('Save');
   });
   it('[ICON-05] the five arrows turn with the direction, unless directional is false; another icon turns when it is asked to', () => {
     const { root, update } = page(`<hw-icon [name]="name" [directional]="directional" />`, { name: 'arrow-left-01', directional: undefined as boolean | undefined });
@@ -48,6 +53,16 @@ describe('hw-icon and hw-featured-icon', () => {
     expect(markup(tiles[0]!)).toBe(recipe('class="hw-icon-background" data-variant="featured" data-size="lg" data-tone="primary" data-style="light" data-shape="square" aria-hidden="true"', 'data-icon="home-01"'));
     expect(markup(tiles[1]!)).toBe(recipe('class="hw-icon-background own" data-variant="featured" aria-hidden="true"', 'data-icon="arrow-right-01" data-directional="true"'));
     expect(markup(tiles[2]!)).toBe(recipe('class="hw-icon-background" data-variant="featured" data-tone="danger" role="img" aria-label="Failed"', 'data-icon="alert-02"'));
+  });
+  it('[ICON-06] keeps the size, the tone, the style and the shape of authored markup while the input has no value', () => {
+    const { root, update } = page(`<hw-featured-icon icon="alert-02" data-size="lg" data-tone="danger" data-style="dark" data-shape="square" [size]="size" [tone]="tone" />`, { size: undefined as 'sm' | undefined, tone: undefined as 'info' | undefined });
+    const tile = root.querySelector<HTMLElement>('hw-featured-icon')!, look = () => ['size', 'tone', 'style', 'shape'].map(name => tile.dataset[name]);
+    expect(look()).toEqual(['lg', 'danger', 'dark', 'square']); update({ size: 'sm', tone: 'info' }); expect(look()).toEqual(['sm', 'info', 'dark', 'square']);
+    update({ size: undefined, tone: undefined }); expect(look()).toEqual(['lg', 'danger', 'dark', 'square']);
+  });
+  it('[ICON-05] the icon of a tile turns as hw-icon does', () => {
+    const { root } = page(`<hw-featured-icon icon="arrow-right-01" /><hw-featured-icon icon="arrow-right-01" [directional]="false" /><hw-featured-icon icon="own-arrow" directional />`);
+    expect([...root.querySelectorAll('.hw-icon')].map(icon => icon.getAttribute('data-directional'))).toEqual(['true', null, 'true']);
   });
   it('[ICON-03] stays silent in a unit test, which draws nothing', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

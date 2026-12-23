@@ -2,8 +2,8 @@ import { computed, defineComponent, h, mergeProps, onBeforeUnmount, onMounted, r
 import type { PropType } from "vue";
 import { focusClickedTrigger, restoreFocus } from "@hawiyah/core/internal";
 import type { ButtonVariant } from "./button.js";
-import { needText, rootLabel, useValue, withoutName } from "./shared.js";
-import { usePanelInView, useClosedWhileDisabled } from "./panel.js";
+import { controlHandle, needText, rootLabel, useValue, withoutName } from "./shared.js";
+import { usePanelInView, useFocusReturn, useClosedWhileDisabled } from "./panel.js";
 
 export const Popover = defineComponent({
   name: "HwPopover",
@@ -34,13 +34,14 @@ export const Popover = defineComponent({
     );
     const shown = computed(() => model.value.value && !props.disabled);
     const close = (focus = false) => {
-      model.set(false);
       if (focus) restoreFocus(trigger());
+      model.set(false);
     };
     usePanelInView(panel, () => shown.value, () => props.align);
+    const leave = useFocusReturn(panel, () => shown.value, trigger);
     const outside = (event: Event) => {
       if (model.value.value && !root.value?.contains(event.target as Node))
-        close();
+        leave(close);
     };
     useClosedWhileDisabled(() => props.disabled && model.value.value, close);
     onMounted(() =>
@@ -50,7 +51,8 @@ export const Popover = defineComponent({
       root.value?.ownerDocument.removeEventListener("pointerdown", outside),
     );
     expose({
-      close: () => { if (model.asked()) close(true); },
+      ...controlHandle(root, trigger),
+      close: () => close(),
       show: () => {
         if (!props.disabled) model.set(true);
       },
@@ -100,7 +102,7 @@ export const Popover = defineComponent({
               "aria-labelledby": attrs["aria-labelledby"],
               hidden: !shown.value,
             },
-            slots.default?.({ close: () => close(true) }),
+            slots.default?.({ close: () => { if (model.asked()) close(true); } }),
           ),
         ],
       );

@@ -7,7 +7,7 @@ import { HwTexts } from './text';
 
 /** Any number of choices from a visible list, in a fieldset. `value` holds the checked values, reported in option order.
  * `required` means at least one; `requiredMessage` is then the custom validity message of a group without a choice. */
-@Component({ selector: 'hw-checkbox-group', standalone: true, imports: [HwGroupFrameComponent],
+@Component({ selector: 'hw-checkbox-group', exportAs: 'hwCheckboxGroup', standalone: true, imports: [HwGroupFrameComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwCheckboxGroupComponent), multi: true }],
   template: choiceGroupTemplate('checkbox') })
 export class HwCheckboxGroupComponent extends HwChoiceGroup<string[], readonly string[]> {

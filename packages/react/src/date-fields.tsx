@@ -7,8 +7,8 @@ import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFiel
 import type { DateFieldsDraft } from '@hawiyah/core/internal';
 import { GroupLayout, splitDecoration, useFieldControl } from './field.js';
 import type { FieldAppearance, FieldDecoration, FieldName } from './field.js';
+import { cx, sharedText, text, useControllable, useFailedSubmission, useFieldValueRef, useRootRef } from './shared.js';
 import { useFieldFocus, useFormReset } from './expanded-shared.js';
-import { assignRef, cx, sharedText, text, useControllable, useFailedSubmission, useFieldValueRef } from './shared.js';
 
 interface DateFieldsBaseProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'defaultValue' | 'onChange'>, Omit<FieldDecoration, 'label'>, FieldAppearance {
   /** The Gregorian ISO date in either calendar, '' while the inputs are empty or hold no valid date. */
@@ -49,7 +49,8 @@ export function DateFields(all: DateFieldsProps) {
     incomplete: text('DateFields', 'incompleteMessage', incompleteMessage), invalid: text('DateFields', 'invalidMessage', invalidMessage),
     unsupported: calendar === 'islamic-umalqura' ? text('DateFields', 'unsupportedMessage', unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined,
   };
-  const group = useRef<HTMLFieldSetElement | null>(null); const inputs = useRef<Record<DateFieldPart, HTMLInputElement | null>>({ day: null, month: null, year: null }); const day = useRef<HTMLInputElement | null>(null);
+  const inputs = useRef<Record<DateFieldPart, HTMLInputElement | null>>({ day: null, month: null, year: null }); const day = useRef<HTMLInputElement | null>(null);
+  const [group, assign] = useRootRef(ref, (_group, options) => day.current?.focus(options));
   const composing = useRef(false);
   const [held, hold] = useControllable(value, defaultValue, onValueChange);
   const [draft, setDraft] = useState<DateFieldsDraft>();
@@ -60,12 +61,14 @@ export function DateFields(all: DateFieldsProps) {
   const reported = state.violation !== '' && (failed || state.unshown || committed === state.violation);
   const message = state.violation === '' ? undefined : messages[state.violation];
   const field = reported ? reportViolation(frame, message && splitDateMessage(message).map((part, index) => part.date ? <bdi key={index} dir="ltr">{part.text}</bdi> : part.text), false) : frame;
-  const write = (parts: DateFieldsDraft['parts'], next: string) => { setDraft({ parts, value: next, calendar }); hold(next); };
+  // A script, or a handler of the application, can fill the next input before the first is rendered: until then these are the texts.
+  const written = useRef<DateFieldsDraft['parts'] | undefined>(undefined); written.current = undefined;
+  const write = (parts: DateFieldsDraft['parts'], next: string) => { written.current = parts; setDraft({ parts, value: next, calendar }); hold(next); };
   const type = (part: DateFieldPart, input: HTMLInputElement) => {
     // A composed text is rewritten when its composition ends, so that the input method keeps its place.
     const typed = composing.current ? input.value : rewriteInputText(input, normalizeDateFieldText);
-    if (typed === state.parts[part]) return;
-    const parts = { ...state.parts, [part]: typed }; const next = parseDateFields(parts, options);
+    const shown = written.current ?? state.parts; if (typed === shown[part]) return;
+    const parts = { ...shown, [part]: typed }; const next = parseDateFields(parts, options);
     write(parts, next.value);
     if (next.violation !== committed) commit('');
   };
@@ -78,7 +81,7 @@ export function DateFields(all: DateFieldsProps) {
   useEffect(() => { if (draft && state.parts === draft.parts && state.value !== held) write(draft.parts, state.value); }, [calendar, min, max]);
   // A layout effect: useFailedSubmission reads the validity in an effect of the same render.
   useLayoutEffect(() => { for (const part of DATE_FIELD_PARTS) setOwnValidity(inputs.current[part], state.part === part ? message ?? ' ' : ''); }, [state.part, message]);
-  return <GroupLayout {...props} field={field} labelHidden={labelHidden} ref={node => { group.current = node; assignRef(ref, node); }} id={id} className={cx('hw-field hw-date-fields', className)} data-size={field.size} data-variant={field.variant}>
+  return <GroupLayout {...props} field={field} labelHidden={labelHidden} ref={assign} id={id} className={cx('hw-field hw-date-fields', className)} data-size={field.size} data-variant={field.variant}>
     <div className="hw-date-fields-inputs">{DATE_FIELD_PARTS.map(part => <label key={part} className="hw-date-fields-part" data-part={part}>
       {labels[part] !== undefined && <span className="hw-label">{labels[part]}</span>}
       <PartInput ref={node => { inputs.current[part] = node; if (part === 'day') day.current = node; }} id={`${id}-${part}`} form={form} readOnly={readOnly} autoComplete={getDateFieldAutocomplete(autoComplete, part, calendar)}
