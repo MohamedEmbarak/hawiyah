@@ -64,5 +64,5 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) { const observer = new Observer(availability); observer.observe(root, { attributes: true, subtree: true, attributeFilter: ['disabled', 'data-hw-readonly', 'aria-readonly'] }); scope.add(() => observer.disconnect()); }
   availability();
-  return { get values() { return [...values]; }, setValues(next) { if (!scope.destroyed) { write(next); report(); } }, destroy: () => scope.destroy() };
+  return { get values() { return [...values]; }, setValues(next) { if (!scope.destroyed) { write(next); values = read(); settle(); } }, destroy: () => scope.destroy() };
 }

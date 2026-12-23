@@ -498,7 +498,8 @@ and three members derived from it.
   (React); `modelValue`, `defaultValue`, `update:modelValue` (Vue); `value`,
   `valueChange` and ControlValueAccessor (Angular). The empty value of NumberField
   is `null` in every adapter; text that is not a number yet stays in the input and
-  counts as `null`.
+  counts as `null`. `setValue` of a vanilla controller writes the value without a
+  notification, as a bound value does in the framework adapters.
 - The files of FileUpload and FileDropzone are the state `files`: `onFilesChange(files)`
   in React and vanilla (`detail.files`), `update:files` in Vue. A rejected batch is
   the action `reject` with the rejected files as its whole payload (`onReject(files)`,

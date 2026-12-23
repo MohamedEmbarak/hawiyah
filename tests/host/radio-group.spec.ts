@@ -21,7 +21,11 @@ for (const adapter of ADAPTERS) {
       await openCase(page, 'radio-group', { lang, adapters: [adapter] });
       const [first, second, third] = [0, 1, 2].map((index) => option(page, adapter, 'language', index)) as [Locator, Locator, Locator];
       const chosen = async (value: string) => expect((await choices(page, adapter)).language).toEqual([value]);
-      await first.focus();
+      // A group without a choice is one stop too: its first option on the way down the page.
+      await page.keyboard.press('Tab');
+      await expect(option(page, adapter, 'delivery', 0)).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(first).toBeFocused();
       await page.keyboard.press('ArrowDown');
       await expect(second).toBeFocused();
       await chosen('en');
