@@ -1,22 +1,20 @@
 'use client';
-import { useEffect, useId, useLayoutEffect, useRef } from 'react';
-import type { ComponentPropsWithRef, ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 import type { Option, Orientation } from '@hawiyah/core';
 import { hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
-import { assignRef, cx, descriptionIds, requiredMarker, text, useFieldControl, useFieldId } from './shared.js';
-import type { FieldName } from './shared.js';
+import { GroupLayout, splitDecoration, useFieldControl } from './field.js';
+import type { FieldDecoration, FieldName } from './field.js';
+import { assignRef, cx } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
 /** Props shared by RadioGroup and CheckboxGroup. Native attributes go to the fieldset. */
-export type ChoiceGroupProps = Omit<ComponentPropsWithRef<'fieldset'>, 'children' | 'defaultValue' | 'onChange'> & FieldName & {
+export type ChoiceGroupProps = Omit<ComponentPropsWithRef<'fieldset'>, 'children' | 'defaultValue' | 'onChange'> & Omit<FieldDecoration, 'label'> & FieldName & {
   /** `description` is shown under the label of an option and describes its input. */
   options: readonly Option[];
   /** Hides the legend visually; it stays the accessible name of the group. */
   labelHidden?: boolean;
   orientation?: Orientation;
-  hint?: ReactNode;
-  error?: ReactNode;
-  required?: boolean;
   readOnly?: boolean;
 };
 interface ChoiceGroupState {
@@ -29,19 +27,15 @@ interface ChoiceGroupState {
   message?: (required: boolean | undefined) => string;
 }
 /** The one fieldset of RadioGroup and CheckboxGroup. Internal: not exported from index.ts. */
-export function ChoiceGroup({ component, type, selected, choose, restore, message, ...props }: ChoiceGroupProps & ChoiceGroupState) {
-  const { options, label, labelHidden, orientation, hint, error, name, form, required, readOnly, disabled, className, ref, ...native } = props;
+export function ChoiceGroup({ component, type, selected, choose, restore, message, options, labelHidden, orientation, name, form, className, ref, ...all }: ChoiceGroupProps & ChoiceGroupState) {
+  const [decoration, props] = splitDecoration(all);
   const group = useRef<HTMLFieldSetElement | null>(null);
-  const field = useFieldControl({ ...native, required }, group);
-  const generated = `hw-${useId()}`;
-  // Inside a Field the group takes its id; the ids of the Field's own hint and error stay with the Field.
-  const decorationId = useFieldId() === undefined ? field.id : generated;
-  const labelledBy = hasText(label) ? native['aria-labelledby'] : field['aria-labelledby'];
-  const legend = hasText(native['aria-label']) || hasText(labelledBy) ? label : text(component, 'label', label);
+  const field = useFieldControl(decoration, props, { element: group, component, group: true });
+  const { disabled, readOnly } = field;
   const inputs = () => Array.from(group.current?.querySelectorAll<HTMLInputElement>(`input[type="${type}"]`) ?? []);
   const inputName = type === 'radio' ? name || field.id : name || undefined;
   const validity = message?.(field.required);
-  // A layout effect: useFieldControl reads the validity in an effect of the same render.
+  // A layout effect: the frame reads the validity in its effect of the same render.
   useLayoutEffect(() => { if (validity !== undefined) setCheckboxGroupValidity(inputs(), validity); });
   useEffect(() => {
     if (!readOnly) return;
@@ -50,9 +44,7 @@ export function ChoiceGroup({ component, type, selected, choose, restore, messag
   });
   // A reset is not a reader action: read-only and disabled groups reset too. The extra render writes `checked` back.
   useFormReset(group, restore);
-  return <fieldset {...native} id={field.id} ref={node => { group.current = node; assignRef(ref, node); }} className={cx(`hw-field hw-${type}-group`, className)} data-orientation={orientation} disabled={disabled}
-    aria-labelledby={labelledBy} aria-describedby={descriptionIds(field['aria-describedby'], hint ? `${decorationId}-hint` : undefined, error ? `${decorationId}-error` : undefined)} aria-invalid={error ? true : field['aria-invalid']}>
-    {hasText(legend) && <legend className={labelHidden ? 'hw-label hw-sr-only' : 'hw-label'}>{legend}{field.required && requiredMarker}</legend>}
+  return <GroupLayout {...props} field={field} labelHidden={labelHidden} id={field.id} ref={node => { group.current = node; assignRef(ref, node); }} className={cx(`hw-field hw-${type}-group`, className)} data-orientation={orientation}>
     <div className="hw-choice-list">{options.map((option, index) => {
       const id = `${field.id}-${index}`;
       const described = hasText(option.description);
@@ -63,7 +55,5 @@ export function ChoiceGroup({ component, type, selected, choose, restore, messag
         {described ? <><span id={`${id}-label`}>{option.label}</span><span className="hw-choice-description" id={`${id}-description`}>{option.description}</span></> : option.label}
       </label>;
     })}</div>
-    {hint && <p className="hw-hint" id={`${decorationId}-hint`}>{hint}</p>}
-    {error && <p className="hw-error" id={`${decorationId}-error`}>{error}</p>}
-  </fieldset>;
+  </GroupLayout>;
 }

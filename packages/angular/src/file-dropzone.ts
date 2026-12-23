@@ -1,14 +1,14 @@
 import { booleanAttribute, Component, ElementRef, EventEmitter, forwardRef, Input, Output, ViewChild } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { evaluateFileSelection } from '@hawiyah/core';
-import { hasText, isDisabled, isFileDrag } from '@hawiyah/core/internal';
+import { hasText, isDisabled, isFileDrag, reportViolation } from '@hawiyah/core/internal';
 import { writeFiles } from './platform';
 import { HwTexts } from './text';
-import { controlAria, controlFocus, fieldDescriptionIds, fieldEnd, fieldLabel } from './field-templates';
+import { controlAria, controlFocus, HwFieldFrameComponent } from './field';
 import { HwExpandedValueControl } from './value-control';
 
 /** The dropzone renders no file list: the native input shows the names, and an hw-file-upload-list can be projected after the status. */
-@Component({selector: 'hw-file-dropzone', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwFileDropzoneComponent), multi: true}], template: `<div #root class="hw-field hw-file-dropzone" [attr.data-state]="dragging ? 'dragging' : rejectedFiles.length || error ? 'error' : null" [attr.data-hw-readonly]="readOnly ? 'true' : null" (dragover)="dragover($event)" (dragleave)="dragleave($event)" (drop)="drop($event)">${fieldLabel}@if (texts.need('dropLabel', dropLabel); as instruction) {<p class="hw-file-dropzone-instruction" [id]="decorationId + '-instruction'">{{ instruction }}</p>}<input #input class="hw-input" type="file" [id]="controlId" [name]="name" [attr.accept]="accept || null" [multiple]="multiple" [disabled]="disabled" [required]="required" [attr.capture]="capture || null" [attr.form]="form || null" [attr.aria-disabled]="readOnly ? 'true' : null" ${controlAria} (click)="guardClick($event)" (change)="selected($event)" ${controlFocus}>@if (getSelectedMessage) {<p role="status">{{ value.length ? texts.own('getSelectedMessage', getSelectedMessage, [value]) : '' }}</p>}<ng-content />${fieldEnd}</div>`})
+@Component({selector: 'hw-file-dropzone', standalone: true, imports: [HwFieldFrameComponent], providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwFileDropzoneComponent), multi: true}], template: `@let field = frame;<div #root class="hw-field hw-file-dropzone" [hw-field-frame]="field" [attr.data-state]="dragging ? 'dragging' : rejectedFiles.length && !disabled || field.parts.error ? 'error' : null" [attr.data-hw-readonly]="readOnly ? 'true' : null" (dragover)="dragover($event)" (dragleave)="dragleave($event)" (drop)="drop($event)">@if (texts.need('dropLabel', dropLabel); as instruction) {<p class="hw-file-dropzone-instruction" [id]="controlId + '-instruction'">{{ instruction }}</p>}<input #input class="hw-input" type="file" [id]="controlId" [attr.name]="name || null" [attr.accept]="accept || null" [multiple]="multiple" [disabled]="disabled" [required]="required" [attr.capture]="capture || null" [attr.form]="form || null" [attr.aria-disabled]="readOnly ? 'true' : null" ${controlAria} (click)="guardClick($event)" (change)="selected($event)" ${controlFocus}>@if (getSelectedMessage) {<p role="status">{{ value.length ? texts.own('getSelectedMessage', getSelectedMessage, [value]) : '' }}</p>}<ng-content /></div>`})
 export class HwFileDropzoneComponent extends HwExpandedValueControl<File[], readonly File[]> {
   override value: readonly File[] = []; protected emptyValue() { return []; } @Input() accept = ''; @Input({transform: booleanAttribute}) multiple = false; /** Visible instruction inside the drop area. */ @Input() dropLabel = ''; /** Optional status text after a selection; it receives the selected files. The status element is rendered only while this is bound. */ @Input() getSelectedMessage?: string | ((files: readonly File[]) => string); protected readonly texts = new HwTexts('hw-file-dropzone');
   /** Largest size of one file in bytes. A larger file is rejected. */
@@ -19,21 +19,20 @@ export class HwFileDropzoneComponent extends HwExpandedValueControl<File[], read
   @Input() getRejectedMessage?: string | ((rejected: readonly File[]) => string);
   /** The files of the last rejected selection, until the next accepted one or a reset. */
   protected rejectedFiles: readonly File[] = [];
-  // The field label names the input unless aria-label, aria-labelledby or a surrounding hw-field does.
   override ngDoCheck(): void {
     super.ngDoCheck();
-    if (!this.named) this.texts.need('label', this.label);
     if (this.accept || this.maxSize) this.texts.has('getRejectedMessage', this.getRejectedMessage, 'accept or maxSize is set');
   }
   /** Read-only: the input stays focusable and submitted, and a click does not open the chooser. */
   protected guardClick(event: Event) { if (this.readOnly) event.preventDefault(); }
   private get rejection(): string | null { return this.rejectedFiles.length ? this.texts.call('getRejectedMessage', this.getRejectedMessage, [this.rejectedFiles], this.accept || this.maxSize ? 'accept or maxSize is set' : 'a selection was rejected') : null; }
   /** The application's error wins; a rejection is the message the component produces, rendered as an alert. It sets no custom validity. */
-  protected override get shownError(): string { return this.error || this.rejection || ''; }
-  protected override get invalid(): true | null { return super.invalid || this.rejectedFiles.length ? true : null; }
-  /** The instruction describes the input, after the application's and the field's ids and ahead of the hint and the error. */
-  protected override get descriptionIds(): string | null { return fieldDescriptionIds(this.ariaDescribedby, this.field?.descriptionIds, hasText(this.dropLabel) ? `${this.decorationId}-instruction` : '', this.hint && `${this.decorationId}-hint`, this.shownError && `${this.decorationId}-error`); }
-  @Output() readonly rejected = new EventEmitter<File[]>(); @ViewChild('input') private input?: ElementRef<HTMLInputElement>; @ViewChild('root') private root?: ElementRef<HTMLElement>; protected dragging = false;
+  protected override resolveFrame() {
+    // The field label names the input unless aria-label, aria-labelledby or a surrounding hw-field does. The instruction describes it.
+    const frame = super.resolveFrame({ part: hasText(this.texts.shared('dropLabel', this.dropLabel)) && 'instruction', texts: this.texts });
+    return this.rejectedFiles.length ? reportViolation(frame, this.rejection ?? undefined) : frame;
+  }
+  @Output() readonly rejected = new EventEmitter<File[]>(); @ViewChild('input') private input?: ElementRef<HTMLInputElement>; @ViewChild('root', {read: ElementRef}) private root?: ElementRef<HTMLElement>; protected dragging = false;
   private get unavailable() { return this.disabled || this.readOnly || !this.input || isDisabled(this.input.nativeElement); }
   // A batch replaces the selection, and a batch with any rejected file leaves the dropzone empty.
   private commit(files: File[], list?: FileList) {

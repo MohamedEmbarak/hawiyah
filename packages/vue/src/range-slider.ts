@@ -1,7 +1,8 @@
 import { defineComponent, h, mergeProps, nextTick, ref } from "vue";
 import type { PropType } from "vue";
 import { clampRange, isDisabled } from "@hawiyah/core/internal";
-import { needText, ownText, requiredMarker, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { renderGroup, useFieldControl } from "./field.js";
+import { needText, ownText, useFormReset, useValue } from "./shared.js";
 import { numberProps } from "./value-props.js";
 
 export const RangeSlider = defineComponent({
@@ -26,12 +27,11 @@ export const RangeSlider = defineComponent({
     form: String,
   },
   emits: { "update:modelValue": (_value: [number, number]) => true },
-  setup(props, { attrs, emit }) {
-    const field = useField(props, attrs);
+  setup(props, { attrs, slots, emit }) {
     const element = ref<HTMLInputElement>();
     const upper = ref<HTMLInputElement>();
     const group = ref<HTMLElement>();
-    useFailedSubmission(group, field.failed);
+    const field = useFieldControl(props, attrs, { element: group, group: true });
     const target = (): readonly [number, number] => props.defaultValue ?? [props.min, props.max];
     const model = useValue(
       () => props.modelValue,
@@ -58,23 +58,17 @@ export const RangeSlider = defineComponent({
       );
       const rangeLabel = ownText("RangeSlider", "getRangeLabel", props.getRangeLabel) as ((lower: number | string, upper: number | string) => string) | undefined;
       const printed = (value: number) => typeof props.getRangeLabel === "string" ? props.formatValue?.(value) ?? value : value;
-      return h(
-        "fieldset",
-        mergeProps(attrs, {
-          ref: group,
-          class: "hw-field hw-range-slider",
-          disabled: props.disabled,
-          "aria-describedby": field.controlAttrs.value["aria-describedby"],
-          "aria-invalid": field.controlAttrs.value["aria-invalid"],
-        }),
+      const { id, givenId, disabled, readOnly } = field.value;
+      return renderGroup(
+        field.value,
+        slots,
         [
-          props.label && h("legend", { class: "hw-label" }, [props.label, props.required && requiredMarker()]),
           ...(["lower", "upper"] as const).map((side, index) =>
             h("label", { class: "hw-label" }, [
               side === "lower" ? needText("RangeSlider", "lowerLabel", props.lowerLabel) : needText("RangeSlider", "upperLabel", props.upperLabel),
               h("input", {
                 ref: index === 0 ? element : upper,
-                id: `${field.id.value}-${side}`,
+                id: `${id}-${side}`,
                 type: "range",
                 class: "hw-slider",
                 name: side === "lower" ? props.lowerName ?? props.name : props.upperName ?? props.name,
@@ -84,18 +78,18 @@ export const RangeSlider = defineComponent({
                 max: index === 0 ? values[1] : props.max,
                 step: props.step,
                 value: values[index],
-                disabled: props.disabled,
-                "aria-readonly": props.readonly || undefined,
+                disabled,
+                "aria-readonly": readOnly || undefined,
                 onPointerdown: (event: PointerEvent) => {
-                  if (props.readonly) event.preventDefault();
+                  if (readOnly) event.preventDefault();
                 },
                 onKeydown: (event: KeyboardEvent) => {
-                  if (props.readonly && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key))
+                  if (readOnly && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key))
                     event.preventDefault();
                 },
                 onInput: (event: Event) => {
                   const input = event.target as HTMLInputElement;
-                  if (props.readonly || isDisabled(input)) {
+                  if (readOnly || isDisabled(input)) {
                     input.value = String(values[index]);
                     return;
                   }
@@ -108,20 +102,9 @@ export const RangeSlider = defineComponent({
             ]),
           ),
           rangeLabel &&
-            h("output", { class: "hw-range-slider-value", for: `${field.id.value}-lower ${field.id.value}-upper` }, rangeLabel(printed(values[0]), printed(values[1]))),
-          props.hint &&
-            h(
-              "p",
-              { id: `${field.id.value}-hint`, class: "hw-hint" },
-              props.hint,
-            ),
-          props.error &&
-            h(
-              "p",
-              { id: `${field.id.value}-error`, class: "hw-error" },
-              props.error,
-            ),
+            h("output", { class: "hw-range-slider-value", for: `${id}-lower ${id}-upper` }, rangeLabel(printed(values[0]), printed(values[1]))),
         ],
+        { root: mergeProps(attrs, { id: givenId, ref: group, class: "hw-field hw-range-slider" }) },
       );
     };
   },

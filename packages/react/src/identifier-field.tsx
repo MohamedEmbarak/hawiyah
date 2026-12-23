@@ -2,11 +2,12 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@hawiyah/core';
 import type { IdentifierFormat } from '@hawiyah/core';
-import { getIdentifierInputMode, hasText, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
+import { getIdentifierInputMode, reportViolation, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
+import { controlAttributes, FieldLayout, InputControl, splitDecoration, useFieldControl } from './field.js';
+import type { FieldName } from './field.js';
 import type { TextFieldProps } from './text-field.js';
 import { useFieldFocus, useFormReset } from './expanded-shared.js';
-import { assignRef, ControlField, cx, InputControl, text, useControllable, useFailedSubmission, useFieldControl } from './shared.js';
-import type { FieldName } from './shared.js';
+import { assignRef, cx, text, useControllable } from './shared.js';
 
 export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
 /** The component writes the omitted attributes: the format decides them, and a maxlength would cut a pasted text. */
@@ -24,9 +25,10 @@ interface IdentifierFieldBaseProps extends Omit<TextFieldProps, FixedAttributes 
 export type IdentifierFieldProps = IdentifierFieldBaseProps & FieldName;
 
 /** An identity, registration or account number of a known format. */
-export function IdentifierField({ value, defaultValue = '', onValueChange, format, invalidMessage, label, hint, error, name, ref, className, onCompositionStart, onCompositionEnd, size = 'md', variant = 'outline', ...props }: IdentifierFieldProps) {
-  const input = useRef<HTMLInputElement | null>(null); const field = useFieldControl(props); const composing = useRef(false);
-  const caption = hasText(label) ? label : hasText(props['aria-label']) || hasText(field['aria-labelledby']) ? undefined : text('IdentifierField', 'label', label);
+export function IdentifierField({ value, defaultValue = '', onValueChange, format, invalidMessage, name, ref, className, onCompositionStart, onCompositionEnd, size, variant, ...all }: IdentifierFieldProps) {
+  const [decoration, props] = splitDecoration(all);
+  const input = useRef<HTMLInputElement | null>(null); const composing = useRef(false);
+  const frame = useFieldControl(decoration, { ...props, size, variant }, { element: input, component: 'IdentifierField' }); const { disabled, readOnly } = frame;
   const message = text('IdentifierField', 'invalidMessage', invalidMessage);
   const normalize = (typed: string) => normalizeIdentifier(typed, format);
   const initial = normalize(defaultValue); const [held, hold] = useControllable(value, initial, onValueChange); const current = normalize(held);
@@ -34,8 +36,8 @@ export function IdentifierField({ value, defaultValue = '', onValueChange, forma
   // What is shown follows from texts alone, so a format object written inline in the render changes nothing.
   const [draft, setDraft] = useState<string>(); const [editing, setEditing] = useState(false);
   const shown = draft !== undefined && normalize(draft) === current ? draft : editing ? current : formatIdentifier(current, format);
-  const [committed, commit] = useState(false); const failed = useFailedSubmission(input);
-  const reported = violation !== '' && (committed || failed); const typed = useRef(current);
+  const [committed, commit] = useState(false);
+  const field = violation !== '' && (committed || frame.failed) ? reportViolation(frame, message) : frame; const typed = useRef(current);
   const mode = getIdentifierInputMode(format), grouped = Boolean(resolveIdentifierFormat(format).groups?.length);
   const type = (element: HTMLInputElement) => {
     // A composed text is rewritten when its composition ends, so that the input method keeps its place.
@@ -47,20 +49,20 @@ export function IdentifierField({ value, defaultValue = '', onValueChange, forma
     if (!getIdentifierViolation(next, format)) commit(false);
   };
   useFieldFocus(input, {
-    enter: () => { if (props.readOnly) return; if (!composing.current) rewriteInputText(input.current!, normalize); setEditing(true); },
-    leave: () => { setEditing(false); if (!props.readOnly) commit(violation !== ''); },
+    enter: () => { if (readOnly) return; if (!composing.current) rewriteInputText(input.current!, normalize); setEditing(true); },
+    leave: () => { setEditing(false); if (!readOnly) commit(violation !== ''); },
   });
   useFormReset(input, () => { if (initial !== current) hold(initial); setDraft(undefined); commit(false); });
   // The reader did not commit a value that the application gives.
   useLayoutEffect(() => { if (typed.current !== current) { typed.current = current; commit(false); } }, [current]);
-  // A layout effect: useFailedSubmission reads the validity in an effect of the same render.
+  // A layout effect: the frame reads the validity in its effect of the same render.
   useLayoutEffect(() => { setOwnValidity(input.current, violation ? message ?? ' ' : ''); }, [violation, message]);
-  return <ControlField label={caption} hint={hint} error={error || (reported ? message : undefined)} errorRole={error ? undefined : 'alert'} required={props.required} controlId={props.id}>
-    <InputControl {...props} ref={node => { input.current = node; assignRef(ref, node); }} className={cx('hw-identifier-field', className)} type="text" dir="ltr" inputMode={mode} spellCheck={false} autoCapitalize={mode === 'text' ? 'characters' : 'off'}
-      data-size={size} data-variant={variant}
-      name={grouped ? undefined : name} value={shown} aria-invalid={reported ? true : props['aria-invalid']}
+  return <FieldLayout field={field}>
+    <InputControl {...props} {...controlAttributes(field)} ref={node => { input.current = node; assignRef(ref, node); }} className={cx('hw-identifier-field', className)} type="text" dir="ltr" inputMode={mode} spellCheck={false} autoCapitalize={mode === 'text' ? 'characters' : 'off'}
+      data-size={field.size} data-variant={field.variant}
+      name={grouped ? undefined : name} value={shown}
       onChange={event => type(event.currentTarget)}
       onCompositionStart={event => { onCompositionStart?.(event); composing.current = true; }} onCompositionEnd={event => { onCompositionEnd?.(event); composing.current = false; type(event.currentTarget); }} />
-    {grouped && name && <input type="hidden" name={name} form={props.form} disabled={props.disabled} value={current} />}
-  </ControlField>;
+    {grouped && name && <input type="hidden" name={name} form={props.form} disabled={disabled} value={current} />}
+  </FieldLayout>;
 }

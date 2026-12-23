@@ -1,11 +1,11 @@
 'use client';
-import {useCallback, useEffect, useId, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {getSearchSuggestions, isDisabled, requestSearchDialogClose} from '@hawiyah/core/internal';
 import { Button } from './button.js';
-import { TextField } from './text-field.js';
+import {controlAttributes, FieldLayout, InputControl, splitDecoration, useFieldControl} from './field.js';
+import type {FieldName} from './field.js';
 import type { TextFieldProps } from './text-field.js';
-import {assignRef, Field, text as copy, useControllable} from './shared.js';
-import type {FieldName} from './shared.js';
+import {assignRef, text as copy, useControllable} from './shared.js';
 import {useFormReset} from './expanded-shared.js';
 
 interface SearchFieldBaseProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'onSearch' | 'label'> {
@@ -18,18 +18,19 @@ interface SearchFieldBaseProps extends Omit<TextFieldProps, 'type' | 'value' | '
 export type SearchFieldProps = SearchFieldBaseProps & FieldName
   & { showSearchButton?: boolean; searchLabel?: string }
   & { suggestions?: readonly string[]; getResultsMessage?: string | ((count: number) => string) };
-export function SearchField({value, defaultValue = '', onValueChange, clearLabel, suggestions, maxSuggestions = 8, getResultsMessage, onSearch, showSearchButton = false, searchLabel, label, hint, error, ref, onChange, onKeyDown, onFocus, onBlur, onCompositionStart, onCompositionEnd, ...props}: SearchFieldProps) {
+export function SearchField({ value, defaultValue = '', onValueChange, clearLabel, suggestions, maxSuggestions = 8, getResultsMessage, onSearch, showSearchButton = false, searchLabel, size, variant, ref, onChange, onKeyDown, onFocus, onBlur, onCompositionStart, onCompositionEnd, ...all }: SearchFieldProps) {
+  const [decoration, props] = splitDecoration(all);
   const names = {clear: copy('SearchField', 'clearLabel', clearLabel), search: showSearchButton ? copy('SearchField', 'searchLabel', searchLabel, 'showSearchButton is on') : undefined, results: suggestions !== undefined ? copy('SearchField', 'getResultsMessage', getResultsMessage, 'suggestions are given') : undefined};
-  if (!props['aria-label'] && !props['aria-labelledby']) copy('SearchField', 'label', label);
-  const id = useId(), input = useRef<HTMLInputElement | null>(null), root = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement | null>(null), root = useRef<HTMLDivElement>(null);
+  const field = useFieldControl(decoration, {...props, size, variant}, {element: input, component: 'SearchField'});
   const [text, setText] = useControllable(value, defaultValue, onValueChange);
   const [opened, setOpened] = useState(false), [active, setActive] = useState(-1);
   const composing = useRef(false), expectedValue = useRef<string | undefined>(undefined);
   const close = () => {setOpened(false);setActive(-1);};
-  const canEdit = () => !!input.current && !props.readOnly && !input.current.readOnly && !isDisabled(input.current);
+  const canEdit = () => !!input.current && !field.readOnly && !input.current.readOnly && !isDisabled(input.current);
   const matches = getSearchSuggestions(text, suggestions ?? [], maxSuggestions);
-  const expanded = opened && suggestions !== undefined && !props.readOnly && !props.disabled && !composing.current && matches.length > 0;
-  const listId = `${props.id ?? id}-suggestions`;
+  const expanded = opened && suggestions !== undefined && !field.readOnly && !field.disabled && !composing.current && matches.length > 0;
+  const listId = `${field.id}-suggestions`;
   const suggestionSignature = JSON.stringify(suggestions);
   const write = (next: string) => {expectedValue.current = next;setText(next);};
   const setInput = useCallback((node: HTMLInputElement | null) => {
@@ -41,7 +42,7 @@ export function SearchField({value, defaultValue = '', onValueChange, clearLabel
   useFormReset(input, () => {close();composing.current=false;setText(defaultValue);});
   useEffect(() => {setActive(-1);}, [text]);
   useEffect(() => {if(value !== expectedValue.current)close();expectedValue.current=undefined;}, [value]);
-  useEffect(close, [suggestionSignature, maxSuggestions, props.readOnly, props.disabled]);
+  useEffect(close, [suggestionSignature, maxSuggestions, field.readOnly, field.disabled]);
   useEffect(()=>{
     if(!expanded || active<0)return;const list=input.current?.ownerDocument.getElementById(listId),option=list?.children[active] as HTMLElement|undefined;
     if(!list || !option)return;const outer=list.getBoundingClientRect(),inner=option.getBoundingClientRect();
@@ -59,9 +60,9 @@ export function SearchField({value, defaultValue = '', onValueChange, clearLabel
   }, []);
   const choose=(index:number)=>{if(!canEdit() || composing.current)return;const match=matches[index];if(!match)return;write(match.value);input.current?.focus();close();};
   const search=()=>{if(!input.current || isDisabled(input.current) || composing.current)return;const query=text.trim();if(query)onSearch?.(query);close();};
-  return <Field ref={root} label={label} hint={hint} error={error} required={props.required} controlId={props.id ?? id} className="hw-search-field">
+  return <FieldLayout ref={root} field={field} className="hw-search-field">
     <div className="hw-input-group"><div className="hw-search-control">
-      <TextField {...props} ref={setInput} type="search" value={text} autoComplete={props.autoComplete ?? (suggestions !== undefined ? 'off' : undefined)} role={suggestions !== undefined ? 'combobox' : props.role} aria-autocomplete={suggestions !== undefined ? 'list' : props['aria-autocomplete']} aria-expanded={suggestions !== undefined ? expanded : props['aria-expanded']} aria-controls={suggestions !== undefined ? listId : props['aria-controls']} aria-activedescendant={expanded && active >= 0 && active < matches.length ? `${listId}-${active}` : undefined}
+      <InputControl {...props} {...controlAttributes(field)} data-size={field.size} data-variant={field.variant} ref={setInput} type="search" value={text} autoComplete={props.autoComplete ?? (suggestions !== undefined ? 'off' : undefined)} role={suggestions !== undefined ? 'combobox' : props.role} aria-autocomplete={suggestions !== undefined ? 'list' : props['aria-autocomplete']} aria-expanded={suggestions !== undefined ? expanded : props['aria-expanded']} aria-controls={suggestions !== undefined ? listId : props['aria-controls']} aria-activedescendant={expanded && active >= 0 && active < matches.length ? `${listId}-${active}` : undefined}
         onChange={event=>{onChange?.(event);if(event.defaultPrevented || !canEdit())return;write(event.currentTarget.value);setActive(-1);setOpened(!composing.current);}}
         onFocus={event=>{onFocus?.(event);if(!event.defaultPrevented && canEdit() && !composing.current)setOpened(true);}}
         onBlur={event=>{onBlur?.(event);close();}}
@@ -74,9 +75,9 @@ export function SearchField({value, defaultValue = '', onValueChange, clearLabel
           if(canEdit() && matches.length && (event.key==='ArrowDown' || event.key==='ArrowUp')){event.preventDefault();setOpened(true);setActive(index=>event.key==='ArrowDown'?(index+1)%matches.length:(index<=0?matches.length-1:index-1));return;}
           if(event.key==='Enter'){if(expanded && active>=0){event.preventDefault();choose(active);}else search();}
         }}/>
-      <Button className="hw-search-clear" variant="ghost" hidden={!text || props.readOnly} disabled={props.disabled} aria-label={names.clear} aria-controls={props.id ?? id} onPointerDown={event=>{if(event.button===0)event.preventDefault();}} onMouseDown={event=>{if(event.button===0)event.preventDefault();}} onClick={()=>{if(canEdit()){write('');input.current?.focus();close();}}}><span className="hw-search-clear-icon" aria-hidden="true" /></Button>
-      {suggestions !== undefined && <div className="hw-search-suggestions" id={listId} role="listbox" aria-label={props['aria-label'] || undefined} aria-labelledby={props['aria-label'] ? undefined : props['aria-labelledby'] ?? (label != null ? `${props.id ?? id}-label` : undefined)} hidden={!expanded}>{matches.map((match,index)=><div className="hw-search-option" dir="auto" key={match.value} id={`${listId}-${index}`} role="option" aria-selected={index===active} onPointerDown={event=>{if(event.button===0)event.preventDefault();}} onMouseDown={event=>{if(event.button===0)event.preventDefault();}} onClick={()=>choose(index)}>{match.segments.map((segment,i)=>segment.match?<strong key={i}>{segment.text}</strong>:segment.text)}</div>)}</div>}
-    </div>{showSearchButton && <Button className="hw-search-submit" size={props.size} disabled={props.disabled} aria-label={names.search} onClick={search}><span className="hw-search-submit-icon" aria-hidden="true" /></Button>}</div>
-    {suggestions !== undefined && <span className="hw-sr-only" role="status" aria-live="polite" aria-atomic="true">{opened && !props.readOnly && !props.disabled && !composing.current && text.trim() ? names.results?.(matches.length) : ''}</span>}
-  </Field>;
+      <Button className="hw-search-clear" variant="ghost" hidden={!text || field.readOnly} disabled={field.disabled} aria-label={names.clear} aria-controls={field.id} onPointerDown={event=>{if(event.button===0)event.preventDefault();}} onMouseDown={event=>{if(event.button===0)event.preventDefault();}} onClick={()=>{if(canEdit()){write('');input.current?.focus();close();}}}><span className="hw-search-clear-icon" aria-hidden="true" /></Button>
+      {suggestions !== undefined && <div className="hw-search-suggestions" id={listId} role="listbox" aria-label={props['aria-label'] || undefined} aria-labelledby={props['aria-label'] ? undefined : props['aria-labelledby'] ?? field.labelId} hidden={!expanded}>{matches.map((match,index)=><div className="hw-search-option" dir="auto" key={match.value} id={`${listId}-${index}`} role="option" aria-selected={index===active} onPointerDown={event=>{if(event.button===0)event.preventDefault();}} onMouseDown={event=>{if(event.button===0)event.preventDefault();}} onClick={()=>choose(index)}>{match.segments.map((segment,i)=>segment.match?<strong key={i}>{segment.text}</strong>:segment.text)}</div>)}</div>}
+    </div>{showSearchButton && <Button className="hw-search-submit" size={field.size} disabled={field.disabled} aria-label={names.search} onClick={search}><span className="hw-search-submit-icon" aria-hidden="true" /></Button>}</div>
+    {suggestions !== undefined && <span className="hw-sr-only" role="status" aria-live="polite" aria-atomic="true">{opened && !field.readOnly && !field.disabled && !composing.current && text.trim() ? names.results?.(matches.length) : ''}</span>}
+  </FieldLayout>;
 }

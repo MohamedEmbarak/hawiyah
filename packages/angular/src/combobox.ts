@@ -6,19 +6,18 @@ import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getLi
 import type { ComboboxEvent } from '@hawiyah/core/internal';
 import { setConstraintValidity } from './platform';
 import { HwTexts } from './text';
-import { controlAria, fieldEnd, fieldLabel } from './field-templates';
-import { HwValueControl } from './value-control';
+import { controlAria, HwFieldFrameComponent } from './field';
+import { HwEditableControl } from './value-control';
 
 /** The field is div.hw-field; div.hw-combobox wraps only the input, the hidden input, the list and the status, because
  * the list is positioned against it. Hint and error follow the box. */
-@Component({ selector: 'hw-combobox', standalone: true,
+@Component({ selector: 'hw-combobox', standalone: true, imports: [HwFieldFrameComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwComboboxComponent), multi: true }],
-  template: `<div class="hw-field">${fieldLabel}<div class="hw-combobox"><input #input type="text" class="hw-input" [attr.data-size]="size" [attr.data-variant]="variant" role="combobox" aria-autocomplete="list" autocomplete="off" [id]="controlId" [attr.form]="form" [value]="state.query" [disabled]="disabled" [readOnly]="readOnly" [attr.aria-readonly]="readOnly || null" [required]="required" [attr.placeholder]="placeholder || null" [attr.aria-expanded]="state.open" [attr.aria-controls]="controlId + '-listbox'" [attr.aria-activedescendant]="state.open && state.activeIndex >= 0 ? controlId + '-option-' + state.activeIndex : null" ${controlAria} (input)="inputChanged($event)" (compositionstart)="composing = true" (compositionend)="compositionEnded($event)" (focus)="refocusing || dispatch({type: 'open'}); focusEvents.emit($event)" (click)="dispatch({type: 'open'})" (keydown)="keydown($event)" (blur)="blur($event)"><input type="hidden" [name]="name" [attr.form]="form" [value]="state.value" [disabled]="disabled"><ul #list class="hw-listbox" role="listbox" [id]="controlId + '-listbox'" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby ?? (ariaLabel || !label ? null : decorationId + '-label')" [hidden]="!state.open">@for (option of visibleOptions; track option.value; let i = $index) {<li class="hw-option" role="option" [id]="controlId + '-option-' + i" [attr.aria-selected]="state.value === option.value" [attr.aria-disabled]="option.disabled || null" [attr.data-active]="state.activeIndex === i ? '' : null" (mousedown)="$event.preventDefault()" (click)="select(option)">{{ option.label }}</li>}@if (visibleOptions.length === 0) {<li class="hw-hint" role="presentation">{{ texts.need('emptyMessage', emptyMessage) }}</li>}</ul><span class="hw-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ state.open ? texts.call('getResultsMessage', getResultsMessage, [visibleOptions.length]) : '' }}</span></div>${fieldEnd}</div>` })
-export class HwComboboxComponent extends HwValueControl<string> implements OnChanges, AfterViewInit {
+  template: `@let field = frame;<div class="hw-field" [hw-field-frame]="field"><div class="hw-combobox"><input #input type="text" class="hw-input" [attr.data-size]="field.size" [attr.data-variant]="field.variant" role="combobox" aria-autocomplete="list" autocomplete="off" [id]="controlId" [attr.form]="form" [value]="state.query" [disabled]="disabled" [readOnly]="readOnly" [attr.aria-readonly]="readOnly || null" [required]="required" [attr.placeholder]="placeholder || null" [attr.aria-expanded]="state.open" [attr.aria-controls]="controlId + '-listbox'" [attr.aria-activedescendant]="state.open && state.activeIndex >= 0 ? controlId + '-option-' + state.activeIndex : null" ${controlAria} (input)="inputChanged($event)" (compositionstart)="composing = true" (compositionend)="compositionEnded($event)" (focus)="refocusing || dispatch({type: 'open'}); focusEvents.emit($event)" (click)="dispatch({type: 'open'})" (keydown)="keydown($event)" (blur)="blur($event)"><input type="hidden" [attr.name]="name || null" [attr.form]="form" [value]="state.value" [disabled]="disabled"><ul #list class="hw-listbox" role="listbox" [id]="controlId + '-listbox'" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="field.labelId" [hidden]="!state.open">@for (option of visibleOptions; track option.value; let i = $index) {<li class="hw-option" role="option" [id]="controlId + '-option-' + i" [attr.aria-selected]="state.value === option.value" [attr.aria-disabled]="option.disabled || null" [attr.data-active]="state.activeIndex === i ? '' : null" (mousedown)="$event.preventDefault()" (click)="select(option)">{{ option.label }}</li>}@if (visibleOptions.length === 0) {<li class="hw-hint" role="presentation">{{ texts.need('emptyMessage', emptyMessage) }}</li>}</ul><span class="hw-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ state.open ? texts.call('getResultsMessage', getResultsMessage, [visibleOptions.length]) : '' }}</span></div></div>` })
+export class HwComboboxComponent extends HwEditableControl<string> implements OnChanges, AfterViewInit {
   override value = '';
-  @Input() size: 'sm' | 'md' | 'lg' = 'md';
-  @Input() variant: 'outline' | 'filled' = 'outline';
-  @Input({transform: booleanAttribute}) readOnly = false;
+  @Input() override size?: 'sm' | 'md' | 'lg';
+  @Input() override variant?: 'outline' | 'filled';
   @Input() options: readonly Option[] = [];
   @Input() placeholder = '';
   /** Shown in the list when nothing matches. */
@@ -52,6 +51,7 @@ export class HwComboboxComponent extends HwValueControl<string> implements OnCha
     if (this.blocked) this.dispatch({type: 'close'}, false);
     this.syncValidity();
   }
+  protected override fieldChanged(): void { if (this.blocked) this.dispatch({type: 'close'}, false); this.syncValidity(); }
   ngAfterViewInit(): void {
     this.syncValidity();
     const input = this.input?.nativeElement;

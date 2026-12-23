@@ -116,6 +116,10 @@ the `Field` ids, the hint and the error, without duplicates. An application
 acted (a `FileDropzone` rejection) renders in the same element with
 `role="alert"`, and the application's `error` wins when both exist.
 
+Every control and every group takes the id, the name, the description, the
+`required` and the invalid state of the `Field` around it, so it needs no `label`
+of its own there.
+
 A required control with a visible label shows one marker,
 `<span class="hw-required-marker" aria-hidden="true"> *</span>`, as the last child
 of its `label.hw-label` or `legend.hw-label`; it is present exactly when the
@@ -132,7 +136,8 @@ the control (its `invalid` event; until its validity is valid again, through the
 reader or the application, or the form resets), or the reader committed a value the component rejects itself
 (`PinInput` incomplete after blur, `FileDropzone` rejection). A required empty
 control is not marked before a submission, and a missing message text never
-marks it.
+marks it. A disabled control is not validated: only an `error` or an
+`aria-invalid` of the application marks it.
 
 Locale, direction, theme, mode and density are independent application choices.
 Set `lang`, `dir`, `data-hw-theme="hawiyah|dga|custom"`,
@@ -165,10 +170,11 @@ passed to the root satisfies it. Such root names (`AppliedFilters`, `AvatarGroup
 `Calendar`, `Carousel`, `ContentNavigation`, `Feedback`, `FilterPanel`, `Meter`, `NotificationList`, `Pagination`, `Progress`,
 `SecondaryNav`, `SideNavigation`, `Spinner`, `StepProgress`, `Stepper`, `Tabs`, `Timeline`, `ToastRegion`, `ToggleGroup`, `TreeView`,
 the menu of `Menu`, the panel of `Popover`,
-the legend of `MultiSelect`, and the field label of `DatePicker`, `FileDropzone` and `SearchField`) are declared without
+the legend of `CheckboxGroup`, `DateFields`, `MultiSelect` and `RadioGroup`, and the field label of `DatePicker`, `FileDropzone`,
+`IdentifierField` and `SearchField`) are declared without
 `required: true` and checked at render: the warning comes only when `label`,
-`aria-label`, `aria-labelledby` and (for fields) a parent `Field` label are all
-absent, and no empty `aria-label` is written. A `Spinner` marked
+`aria-label`, `aria-labelledby` and (for fields and groups) a parent `Field` label
+are all absent, and no empty `aria-label` is written. A `Spinner` marked
 `aria-hidden="true"` needs no name. Every other text marked required below is
 `required: true`, unless it is one of the common texts.
 
