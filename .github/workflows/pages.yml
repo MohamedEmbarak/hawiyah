@@ -1,0 +1,62 @@
+name: Deploy guide to GitHub Pages
+
+# Deploys the simple guide in site/ that the workflow Site (site.yml) built and
+# checked. It runs when a run of Site on main has passed, and deploys that run's
+# build artifact as it was checked: nothing is built again here. The earlier
+# guide in guide/ is still checked by the workflow Guide (guide.yml) but is no
+# longer deployed.
+on: { workflow_dispatch: {} }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Download the checked build of the run
+        uses: actions/download-artifact@v8
+        with:
+          name: site-build
+          path: site/dist
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      # The same check the job build of site.yml ran on this artifact.
+      - name: The build is deployable
+        working-directory: site
+        run: |
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/preview.html
+          test -f dist/data/catalog.json
+          grep -q 'src="/hawiyah/assets/' dist/index.html
+          grep -q '"/hawiyah/"' dist/404.html
+          if grep -Eq '(src|href)="/(assets|runtime)/' dist/index.html; then
+            echo "site: dist/index.html has an address outside /hawiyah/"; exit 1
+          fi
+          echo "site: dist/ is a production build under /hawiyah/"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

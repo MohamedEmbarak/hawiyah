@@ -15,11 +15,13 @@
 /* Compact custom date field. Native input density and focus remain authoritative. */
 .hw-date-picker-control { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; inline-size: 100%; }
 .hw-date-picker-control > .hw-input { inline-size: 100%; min-inline-size: 0; padding-inline-end: 3rem; border-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); }
-.hw-date-picker-control > .hw-date-picker-trigger { position: absolute; inset-inline-end: 0.125rem; inset-block: 0.125rem; inline-size: 2.5rem; min-block-size: 0; padding: 0; margin: 0; border: 0; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text-muted); box-shadow: none; }
+.hw-date-picker-control > .hw-date-picker-trigger { display: flex; align-items: center; justify-content: center; position: absolute; inset-inline-end: 0.125rem; inset-block: 0.125rem; inline-size: 2.5rem; min-block-size: 0; padding: 0; margin: 0; border: 0; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text-muted); box-shadow: none; }
 .hw-date-picker-control > .hw-date-picker-trigger:hover:not(:disabled) { background: var(--hw-color-surface-hover); color: var(--hw-color-text); }
 .hw-date-picker-trigger:disabled { cursor: not-allowed; }
 .hw-date-picker-icon { display: inline-block; inline-size: 1.25rem; block-size: 1.25rem; background: currentColor; -webkit-mask: var(--hw-date-picker-icon, url('../assets/icons/calendar-03.svg')) center / contain no-repeat; mask: var(--hw-date-picker-icon, url('../assets/icons/calendar-03.svg')) center / contain no-repeat; }
 .hw-date-picker > .hw-date-picker-control { flex: 0 0 100%; }
+/* The Angular host of the dialog is no row of the field, so the hint and the error keep their distance. */
+.hw-date-picker > hw-dialog { display: contents; }
 @media (forced-colors: active) {
   .hw-date-picker-icon { forced-color-adjust: none; background: ButtonText; }
   .hw-date-picker-trigger:disabled > .hw-date-picker-icon { background: GrayText; }
