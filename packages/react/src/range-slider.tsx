@@ -1,9 +1,10 @@
 'use client';
-import { useId, useRef } from 'react';
+import { useRef } from 'react';
 import type { ComponentPropsWithRef, CSSProperties } from 'react';
 import { clampRange, getRangeProgress, getSliderScale, isDisabled, moveRangeThumb, type RangeThumb } from '@hawiyah/core/internal';
-import { cssValue, cx, descriptionIds, ownText, requiredMarker, text, useControllable, useFailedSubmission, useRootRef } from './shared.js';
-import type { FieldDecoration } from './shared.js';
+import { GroupLayout, splitDecoration, useFieldControl } from './field.js';
+import type { FieldDecoration } from './field.js';
+import { cssValue, cx, ownText, text, useControllable, useRootRef } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 import { limitIds, SliderLegend, useSlider, valueText, type SliderScaleProps } from './slider-parts.js';
 
@@ -19,7 +20,7 @@ export interface RangeSliderProps extends Omit<ComponentPropsWithRef<'fieldset'>
   /** The smallest distance between the two values, in the unit of the value. A thumb stops there and never pushes the other one. */
   minDistance?: number;
   lowerLabel: string; upperLabel: string;
-  name?: string; lowerName?: string; upperName?: string; form?: string; readOnly?: boolean; required?: boolean;
+  name?: string; lowerName?: string; upperName?: string; form?: string; readOnly?: boolean;
   /** Shows each value beside the label of its thumb. */
   showValue?: boolean;
   /** The text of one value, for the shown one and for assistive technology. */
@@ -27,9 +28,10 @@ export interface RangeSliderProps extends Omit<ComponentPropsWithRef<'fieldset'>
   /** Visible output of both values. In a string `{lower}` and `{upper}` are the values as `formatValue` prints them. */
   getRangeLabel?: string | ((lower: number, upper: number) => string);
 }
-export function RangeSlider({ value, defaultValue, onValueChange, onCommit, min, max, step, minDistance, lowerLabel, upperLabel, minLabel, maxLabel, marks, snapToMarks, name, lowerName, upperName, form, readOnly, required, showValue, formatValue, getRangeLabel, label, hint, error, className, disabled, ref, ...props }: RangeSliderProps) {
-  const [group, assign] = useRootRef(ref); const failed = useFailedSubmission(group);
-  const id = useId(), first = useRef<HTMLInputElement | null>(null), track = useRef<HTMLDivElement | null>(null);
+export function RangeSlider(all: RangeSliderProps) {
+  const [decoration, { value, defaultValue, onValueChange, onCommit, min, max, step, minDistance, lowerLabel, upperLabel, minLabel, maxLabel, marks, snapToMarks, name, lowerName, upperName, form, showValue, formatValue, getRangeLabel, className, ref, ...props }] = splitDecoration(all);
+  const [group, assign] = useRootRef(ref), field = useFieldControl(decoration, props, { element: group, group: true }), { id, readOnly } = field;
+  const first = useRef<HTMLInputElement | null>(null), track = useRef<HTMLDivElement | null>(null);
   const scale = getSliderScale({ min, max, step, marks, snapToMarks }), initial = defaultValue ?? [scale.nearest(scale.min), scale.nearest(scale.max)] as const;
   const [stored, setStored] = useControllable<readonly [number, number]>(value, initial, next => onValueChange?.([next[0], next[1]]));
   const current = clampRange(stored, scale.min, scale.max, 'lower'), [start, end] = current.map(each => getRangeProgress(each, scale.min, scale.max)) as [number, number];
@@ -43,7 +45,7 @@ export function RangeSlider({ value, defaultValue, onValueChange, onCommit, min,
     const wanted = control.valueAsNumber;
     slider.current?.step(current); setStored(held => moveRangeThumb(held, side, wanted, scale, minDistance));
   };
-  return <fieldset {...props} ref={assign} disabled={disabled} className={cx('hw-field hw-range-slider', className)} aria-describedby={descriptionIds(props['aria-describedby'], hint ? `${id}-hint` : undefined, error ? `${id}-error` : undefined)} aria-invalid={failed || (error ? true : props['aria-invalid'])}>{label != null && <legend className="hw-label">{label}{required && requiredMarker}</legend>}
+  return <GroupLayout {...props} field={field} ref={assign} className={cx('hw-field hw-range-slider', className)}>
     <div className="hw-range-slider-labels">{thumbs.map(({ side, own, name }) => <span key={side}><label className="hw-label" htmlFor={`${id}-${side}`}>{name}</label>{showValue && <output className="hw-slider-value" htmlFor={`${id}-${side}`} aria-live="off">{formatValue ? formatValue(own) : String(own)}</output>}</span>)}</div>
     <div className="hw-range-slider-track" data-joined="true" data-equal={current[0] === current[1] || undefined} data-readonly={readOnly || undefined} style={{ '--hw-range-start': start, '--hw-range-end': end } as CSSProperties} ref={node => { track.current = node; cssValue('--hw-range-start', start).ref(node); cssValue('--hw-range-end', end).ref(node); }}>
       {/* `required` shows the marker only: HTML does not allow it on a range input, which always has a value. */}
@@ -52,5 +54,5 @@ export function RangeSlider({ value, defaultValue, onValueChange, onCommit, min,
     </div>
     <SliderLegend component="RangeSlider" id={id} minLabel={minLabel} maxLabel={maxLabel} marks={marks} scale={scale} from={current[0]} to={current[1]} />
     {rangeLabel && <output className="hw-range-slider-value" htmlFor={`${id}-lower ${id}-upper`} aria-live="off">{rangeLabel(printed(current[0]), printed(current[1]))}</output>}
-    {hint && <p className="hw-hint" id={`${id}-hint`}>{hint}</p>}{error && <p className="hw-error" id={`${id}-error`}>{error}</p>}</fieldset>;
+  </GroupLayout>;
 }

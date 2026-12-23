@@ -2,7 +2,8 @@ import { defineComponent, h, mergeProps, nextTick, ref } from "vue";
 import type { PropType } from "vue";
 import { normalizeRatingMax, normalizeRatingValue } from "@hawiyah/core";
 import { getGroupControl, isDisabled, normalizeRatingStep, observeRatingPointer } from "@hawiyah/core/internal";
-import { controlHandle, cssValue, decorationProps, followElement, optionalText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { fieldDecorationProps, fieldStateProps, renderGroup, useFieldControl } from "./field.js";
+import { controlHandle, cssValue, followElement, optionalText, textOf, useFormReset, useValue } from "./shared.js";
 
 /** What Rating and RatingDisplay have in common. */
 const lookProps = {
@@ -15,13 +16,12 @@ export const Rating = defineComponent({
   name: "HwRating",
   inheritAttrs: false,
   props: {
-    ...decorationProps,
+    ...fieldDecorationProps,
+    ...fieldStateProps,
     ...lookProps,
     modelValue: Number,
     defaultValue: { type: Number, default: 0 },
     max: { type: Number, default: 5 },
-    disabled: Boolean,
-    readonly: Boolean,
     /** 0.5 makes each half of a star a choice of its own. Without it only whole stars can be chosen. */
     step: { type: Number as PropType<1 | 0.5>, default: 1 },
     /** Accessible name of each star. */
@@ -31,12 +31,11 @@ export const Rating = defineComponent({
     getValueMessage: Function as PropType<(value: number, max: number) => string>,
   },
   emits: { "update:modelValue": (_value: number) => true },
-  setup(props, { attrs, emit, expose }) {
-    const field = useField(props, attrs);
+  setup(props, { attrs, slots, emit, expose }) {
     const element = ref<HTMLInputElement>();
     const group = ref<HTMLFieldSetElement>();
     expose(controlHandle(group, getGroupControl));
-    useFailedSubmission(group, field.failed);
+    const field = useFieldControl(props, attrs, { element: group, group: true });
     const model = useValue(
       () => props.modelValue,
       props.defaultValue,
@@ -59,73 +58,52 @@ export const Rating = defineComponent({
       return () => pointer.destroy();
     });
     const word = () => {
-      const value = props.readonly || props.disabled ? answer() : pointed.value ?? answer();
+      const value = field.value.readOnly || field.value.disabled ? answer() : pointed.value ?? answer();
       return value ? props.getValueMessage?.(value, normalizeRatingMax(props.max)) : "";
     };
     return () => {
       const count = normalizeRatingMax(props.max), current = answer();
+      const { id, givenId, required, readOnly } = field.value;
       const { name, form, ...rest } = attrs;
       const choice = (value: number, half?: "start" | "end") =>
         h("label", { key: value, "data-half": half }, [
           h("input", {
             ref: value === (half ? 0.5 : 1) ? element : undefined,
             type: "radio",
-            name: name ?? `${field.id.value}-rating`,
+            name: name ?? `${id}-rating`,
             form,
             value,
             checked: current === value,
-            required: props.required,
-            disabled: props.disabled,
+            required,
             "aria-label": textOf("Rating", "getRatingLabel", props.getRatingLabel, [value, count]),
-            "aria-disabled": props.readonly || undefined,
+            "aria-disabled": readOnly || undefined,
             onClick: (event: MouseEvent) => {
-              if (props.readonly) {
+              if (readOnly) {
                 event.preventDefault();
                 syncRadios();
               }
             },
             onKeydown: (event: KeyboardEvent) => {
-              if (props.readonly && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(event.key)) event.preventDefault();
+              if (readOnly && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(event.key)) event.preventDefault();
             },
             onChange: (event: Event) => {
-              if (!props.readonly && !isDisabled(event.currentTarget as HTMLInputElement))
+              if (!readOnly && !isDisabled(event.currentTarget as HTMLInputElement))
                 model.set(value);
               void nextTick(syncRadios);
             },
           }),
           h("span", { "aria-hidden": "true" }),
         ]);
-      return h(
-        "fieldset",
-        mergeProps(rest, {
-          ref: group,
-          class: "hw-field hw-rating",
-          disabled: props.disabled,
-          "data-size": props.size,
-          "data-variant": props.variant,
-          "data-hw-readonly": props.readonly || undefined,
-          "aria-describedby": field.controlAttrs.value["aria-describedby"],
-          "aria-invalid": field.controlAttrs.value["aria-invalid"],
-        }),
+      return renderGroup(
+        field.value,
+        slots,
         [
-          props.label && h("legend", { class: "hw-label" }, [props.label, props.required && requiredMarker()]),
           ...Array.from({ length: count }, (_, index) => props.step === 0.5
             ? h("span", { key: index + 1, class: "hw-rating-item" }, [choice(index + 0.5, "start"), choice(index + 1, "end")])
             : choice(index + 1)),
           props.getValueMessage && h("span", { class: "hw-rating-text", "aria-hidden": "true" }, word()),
-          props.hint &&
-            h(
-              "p",
-              { id: `${field.id.value}-hint`, class: "hw-hint" },
-              props.hint,
-            ),
-          props.error &&
-            h(
-              "p",
-              { id: `${field.id.value}-error`, class: "hw-error" },
-              props.error,
-            ),
         ],
+        { root: mergeProps(rest, { id: givenId, ref: group, class: "hw-field hw-rating", "data-size": props.size, "data-variant": props.variant, "data-hw-readonly": readOnly || undefined }) },
       );
     };
   },

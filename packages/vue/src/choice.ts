@@ -1,7 +1,8 @@
 import { onMounted, onUpdated, onBeforeUnmount, defineComponent, h, mergeProps, nextTick, ref, watchEffect } from 'vue';
 import type { PropType } from 'vue';
 import { observeReadonlyChoice } from '@hawiyah/core/internal';
-import { controlHandle, decorationProps, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
+import { controlAttributes, fieldDecorationProps, fieldStateProps, renderField, useFieldControl } from './field.js';
+import { controlHandle, useFormReset, useValue } from './shared.js';
 
 const checkboxProps = { indeterminate: Boolean } as const;
 
@@ -11,17 +12,16 @@ const radios = new WeakMap<Element, (chosen: string) => void>();
 export function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio' | 'switch', normalize: (value: boolean | string) => Value) {
   return defineComponent({
     name: `Hw${kind[0]!.toUpperCase()}${kind.slice(1)}`, inheritAttrs: false,
-    props: { ...decorationProps, modelValue: { type: [Boolean, String] as PropType<boolean | string>, default: undefined }, defaultValue: { type: [Boolean, String] as PropType<boolean | string>, default: false }, value: { type: String, default: 'on' }, readonly: Boolean, ...(kind === 'checkbox' ? checkboxProps : {}) as typeof checkboxProps },
+    props: { ...fieldDecorationProps, modelValue: { type: [Boolean, String] as PropType<boolean | string>, default: undefined }, defaultValue: { type: [Boolean, String] as PropType<boolean | string>, default: false }, value: { type: String, default: 'on' }, readonly: fieldStateProps.readonly, ...(kind === 'checkbox' ? checkboxProps : {}) as typeof checkboxProps },
     emits: { 'update:modelValue': (_value: Value) => true },
     setup(props, { attrs, slots, emit, expose }) {
-      const field = useField(props, attrs);
       const element = ref<HTMLInputElement>();
-      useFailedSubmission(element, field.failed);
+      const field = useFieldControl(props, attrs, { element });
       const model = useValue(() => props.modelValue, props.defaultValue, value => emit('update:modelValue', normalize(value)));
       const show = () => { if (element.value) element.value.checked = kind === 'radio' ? model.value.value === props.value : Boolean(model.value.value); };
       // An application that does not accept the choice changes no prop, so no render takes the mark back.
       const choose = (event: Event) => {
-        if (props.readonly) return;
+        if (field.value.readOnly) return;
         const input = event.target as HTMLInputElement;
         model.set(kind === 'radio' ? props.value : input.checked);
         void nextTick(show);
@@ -53,16 +53,9 @@ export function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio
       onBeforeUnmount(() => readonlyGuard?.destroy());
       watchEffect(() => { if (element.value) element.value.indeterminate = kind === 'checkbox' && props.indeterminate; });
       expose(controlHandle(element));
-      return () => h('div', { class: 'hw-field' }, [
-        h('label', { class: 'hw-choice', for: field.id.value, id: props.label ? `${field.id.value}-label` : undefined }, [
-          h('input', mergeProps(attrs, field.controlAttrs.value, { ref: element, class: `hw-${kind}`, type: kind === 'radio' ? 'radio' : 'checkbox', role: kind === 'switch' ? 'switch' : attrs.role,
-            readOnly: props.readonly, 'aria-disabled': props.readonly || attrs['aria-disabled'], value: props.value, checked: kind === 'radio' ? model.value.value === props.value : Boolean(model.value.value),
-            onChange: choose })),
-          props.label ?? slots.default?.(),
-        ]),
-        props.hint && h('p', { class: 'hw-hint', id: `${field.id.value}-hint` }, props.hint),
-        props.error && h('p', { class: 'hw-error', id: `${field.id.value}-error` }, props.error),
-      ]);
+      return () => renderField(field.value, slots, h('input', mergeProps(attrs, controlAttributes(field.value), { ref: element, class: `hw-${kind}`, type: kind === 'radio' ? 'radio' : 'checkbox', role: kind === 'switch' ? 'switch' : attrs.role,
+        'aria-disabled': field.value.readOnly || attrs['aria-disabled'], value: props.value, checked: kind === 'radio' ? model.value.value === props.value : Boolean(model.value.value),
+        onChange: choose })), { choice: true });
     },
   });
 }

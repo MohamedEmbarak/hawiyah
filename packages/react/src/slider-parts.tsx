@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { sameValue, type SliderMark } from '@hawiyah/core';
-import { bindSlider, getSliderMarks, type SliderBinding, type SliderScale } from '@hawiyah/core/internal';
+import { bindSlider, getSliderMarks, hasText, joinIds, type SliderBinding, type SliderScale } from '@hawiyah/core/internal';
 import { cssValue } from './shared.js';
 
 /** What Slider and RangeSlider have in common. */
@@ -16,13 +16,14 @@ export interface SliderScaleProps {
   /** Only the values of the marks can be chosen. `min` and `max` are then the outer marks, unless they are given. */
   snapToMarks?: boolean;
 }
-/** The ids of the two texts at the ends of the scale, for aria-describedby. */
-export const limitIds = (id: string, { minLabel, maxLabel }: SliderScaleProps) => [minLabel != null && `${id}-min`, maxLabel != null && `${id}-max`].filter(Boolean).join(' ') || undefined;
+/** The two texts at the ends of the scale, which describe a thumb, as parts of the frame and as a list of ids. */
+export const limitParts = ({ minLabel, maxLabel }: SliderScaleProps) => [hasText(minLabel) && 'min', hasText(maxLabel) && 'max'];
+export const limitIds = (id: string, limits: SliderScaleProps) => joinIds(...limitParts(limits).map(part => part && `${id}-${part}`));
 /** The marks and the two ends of the scale, below the track. `from` and `to` are the ends of the filled part. */
 export function SliderLegend({ component, id, minLabel, maxLabel, marks, scale, from, to }: SliderScaleProps & { component: string; id: string; scale: SliderScale; from: number; to: number }) {
   return <>
     {marks && <div className="hw-slider-marks" aria-hidden="true">{getSliderMarks(component, marks, scale, from, to).map(({ value, label, place, active }) => <span key={value} className="hw-slider-mark" data-active={active || undefined} {...cssValue('--hw-slider-mark', place)}>{label && <span className="hw-slider-mark-label">{label}</span>}</span>)}</div>}
-    {(minLabel != null || maxLabel != null) && <div className="hw-slider-limits">{minLabel != null && <span className="hw-slider-min" id={`${id}-min`}>{minLabel}</span>}{maxLabel != null && <span className="hw-slider-max" id={`${id}-max`}>{maxLabel}</span>}</div>}
+    {(hasText(minLabel) || hasText(maxLabel)) && <div className="hw-slider-limits">{hasText(minLabel) && <span className="hw-slider-min" id={`${id}-min`}>{minLabel}</span>}{hasText(maxLabel) && <span className="hw-slider-max" id={`${id}-max`}>{maxLabel}</span>}</div>}
   </>;
 }
 /** The text of a value for aria-valuetext: that of the application, else the label of the mark on which it stands. */

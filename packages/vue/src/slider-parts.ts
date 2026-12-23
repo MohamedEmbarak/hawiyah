@@ -2,9 +2,9 @@ import { h, nextTick } from "vue";
 import type { PropType, Ref, VNodeChild } from "vue";
 import { sameValue } from "@hawiyah/core";
 import type { SliderMark } from "@hawiyah/core";
-import { bindSlider, getSliderMarks } from "@hawiyah/core/internal";
+import { bindSlider, getSliderMarks, hasText, joinIds } from "@hawiyah/core/internal";
 import type { SliderBinding, SliderScale } from "@hawiyah/core/internal";
-import { cssValue, followElement, joinIds } from "./shared.js";
+import { cssValue, followElement } from "./shared.js";
 
 /** What Slider and RangeSlider have in common. */
 export const scaleProps = {
@@ -19,16 +19,17 @@ export const scaleProps = {
 } as const;
 interface ScaleTexts { minLabel?: string; maxLabel?: string; marks?: readonly SliderMark[] }
 
-/** The ids of the two texts at the ends of the scale, for aria-describedby. */
-export const limitIds = (id: string, { minLabel, maxLabel }: ScaleTexts) => joinIds(minLabel && `${id}-min`, maxLabel && `${id}-max`);
+/** The two texts at the ends of the scale, which describe a thumb, as parts of the frame and as a list of ids. */
+export const limitParts = ({ minLabel, maxLabel }: ScaleTexts) => [hasText(minLabel) && "min", hasText(maxLabel) && "max"];
+export const limitIds = (id: string, texts: ScaleTexts) => joinIds(...limitParts(texts).map(part => part && `${id}-${part}`));
 /** The marks and the two ends of the scale, below the track. `from` and `to` are the ends of the filled part. */
 export function sliderLegend(component: string, id: string, { minLabel, maxLabel, marks }: ScaleTexts, scale: SliderScale, from: number, to: number): VNodeChild[] {
   return [
     marks && h("div", { class: "hw-slider-marks", "aria-hidden": "true" }, getSliderMarks(component, marks, scale, from, to).map(({ value, label, place, active }) =>
       h("span", { key: value, class: "hw-slider-mark", "data-active": active ? "true" : undefined, ...cssValue("--hw-slider-mark", place) }, label ? [h("span", { class: "hw-slider-mark-label" }, label)] : []))),
-    (minLabel || maxLabel) && h("div", { class: "hw-slider-limits" }, [
-      minLabel && h("span", { class: "hw-slider-min", id: `${id}-min` }, minLabel),
-      maxLabel && h("span", { class: "hw-slider-max", id: `${id}-max` }, maxLabel),
+    (hasText(minLabel) || hasText(maxLabel)) && h("div", { class: "hw-slider-limits" }, [
+      hasText(minLabel) && h("span", { class: "hw-slider-min", id: `${id}-min` }, minLabel),
+      hasText(maxLabel) && h("span", { class: "hw-slider-max", id: `${id}-max` }, maxLabel),
     ]),
   ];
 }

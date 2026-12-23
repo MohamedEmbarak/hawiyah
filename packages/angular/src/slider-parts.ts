@@ -2,14 +2,13 @@ import { booleanAttribute, Directive, ElementRef, EventEmitter, Input, Output } 
 import type { AfterViewChecked } from '@angular/core';
 import { sameValue } from '@hawiyah/core';
 import type { SliderMark } from '@hawiyah/core';
-import { bindSlider, getRangeProgress, getSliderMarks, getSliderScale } from '@hawiyah/core/internal';
+import { bindSlider, getRangeProgress, getSliderMarks, getSliderScale, hasText, joinIds } from '@hawiyah/core/internal';
 import type { PlacedMark, SliderBinding, SliderScale } from '@hawiyah/core/internal';
-import { fieldDescriptionIds } from './field-templates';
 import { observeHost } from './platform';
 import { HwExpandedValueControl } from './value-control';
 
 /** The marks and the two ends of the scale, below the track. */
-export const sliderLegend = `@if (marks) {<div class="hw-slider-marks" aria-hidden="true">@for (mark of placedMarks; track mark.value) {<span class="hw-slider-mark" [attr.data-active]="mark.active || null" [style.--hw-slider-mark]="mark.place">@if (mark.label) {<span class="hw-slider-mark-label">{{ mark.label }}</span>}</span>}</div>}@if (minLabel || maxLabel) {<div class="hw-slider-limits">@if (minLabel) {<span class="hw-slider-min" [id]="controlId + '-min'">{{ minLabel }}</span>}@if (maxLabel) {<span class="hw-slider-max" [id]="controlId + '-max'">{{ maxLabel }}</span>}</div>}`;
+export const sliderLegend = `@if (marks) {<div class="hw-slider-marks" aria-hidden="true">@for (mark of placedMarks; track mark.value) {<span class="hw-slider-mark" [attr.data-active]="mark.active || null" [style.--hw-slider-mark]="mark.place">@if (mark.label) {<span class="hw-slider-mark-label">{{ mark.label }}</span>}</span>}</div>}@if (limits[0] || limits[1]) {<div class="hw-slider-limits">@if (limits[0]) {<span class="hw-slider-min" [id]="controlId + '-min'">{{ minLabel }}</span>}@if (limits[1]) {<span class="hw-slider-max" [id]="controlId + '-max'">{{ maxLabel }}</span>}</div>}`;
 /** The scale on a native input. It stands before the value, which the browser limits to it. */
 export const sliderScale = `[min]="scale.min" [max]="scale.max" [attr.step]="scale.step ?? null"`;
 
@@ -56,7 +55,9 @@ export abstract class HwSliderControl<T extends Given, Given = T> extends HwExpa
   ngAfterViewChecked(): void { this.syncDom(); }
   protected get scale(): SliderScale { return getSliderScale(this); }
   protected get placedMarks(): PlacedMark[] { return getSliderMarks(this.component, this.marks ?? [], this.scale, ...this.filled); }
-  protected get limitIds(): string | null { return fieldDescriptionIds(this.minLabel && `${this.controlId}-min`, this.maxLabel && `${this.controlId}-max`); }
+  /** The two texts at the ends of the scale, which describe a thumb, as parts of the frame and as a list of ids. */
+  protected get limits() { return [hasText(this.minLabel) && 'min', hasText(this.maxLabel) && 'max'] as const; }
+  protected get limitIds(): string | null { return joinIds(...this.limits.map(part => part && `${this.controlId}-${part}`)) ?? null; }
   protected place(value: number): number { const { min, max } = this.scale; return getRangeProgress(value, min, max); }
   protected print(value: number): string { return this.formatValue ? this.formatValue(value) : String(value); }
   protected valueText(value: number): string | null { return this.formatValue ? this.formatValue(value) : this.marks?.find(mark => mark.value === value)?.label ?? null; }

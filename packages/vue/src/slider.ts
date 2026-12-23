@@ -1,9 +1,9 @@
-import { cloneVNode, computed, defineComponent, h, isVNode, mergeProps, ref } from "vue";
+import { computed, defineComponent, h, mergeProps, ref } from "vue";
 import type { PropType } from "vue";
 import { getRangeOrigin, getRangeProgress, getSliderScale, isDisabled } from "@hawiyah/core/internal";
-import { decorate } from "./field.js";
-import { controlHandle, cssValue, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
-import { limitIds, scaleProps, sliderLegend, useSlider, valueText } from "./slider-parts.js";
+import { controlAttributes, renderField, useFieldControl } from "./field.js";
+import { controlHandle, cssValue, showHeldText, useFormReset, useValue } from "./shared.js";
+import { limitParts, scaleProps, sliderLegend, useSlider, valueText } from "./slider-parts.js";
 import { numberProps } from "./value-props.js";
 
 export const Slider = defineComponent({
@@ -24,10 +24,9 @@ export const Slider = defineComponent({
     /** Once when the reader has finished a change: at the release of the pointer, and after each key. */
     commit: (_value: number) => true,
   },
-  setup(props, { attrs, emit, expose }) {
-    const field = useField(props, attrs, false, id => limitIds(id, props));
+  setup(props, { attrs, slots, emit, expose }) {
     const element = ref<HTMLInputElement>();
-    useFailedSubmission(element, field.failed);
+    const field = useFieldControl(props, attrs, { element, more: () => limitParts(props) });
     const scale = computed(() => getSliderScale(props));
     const target = () => props.defaultValue ?? scale.value.start;
     const model = useValue(
@@ -42,15 +41,15 @@ export const Slider = defineComponent({
     const slider = useSlider(element, () => scale.value, () => model.value.value, (value) => emit("commit", value));
     expose(controlHandle(element));
     return () => {
-      const value = model.value.value, id = field.id.value, { min, max, step } = scale.value;
+      const value = model.value.value, { id, readOnly } = field.value, { min, max, step } = scale.value;
       const place = cssValue("--hw-slider-value", getRangeProgress(value, min, max));
       const origin = props.origin === undefined ? undefined : cssValue("--hw-slider-origin", getRangeOrigin(props.origin, min, max));
-      const frame = decorate(
-        props,
-        id,
+      return renderField(
+        field.value,
+        slots,
         [h(
           "input",
-          mergeProps(attrs, field.controlAttrs.value, {
+          mergeProps(attrs, controlAttributes(field.value), {
             ref: element,
             class: "hw-slider",
             type: "range",
@@ -58,14 +57,14 @@ export const Slider = defineComponent({
             max,
             step,
             value,
-            // A range input always has a value: `required` shows the marker only.
+            // A range input always has a value: `required` shows the marker only, and HTML gives it no readonly.
             required: undefined,
+            readonly: undefined,
             "aria-valuetext": valueText(value, props.formatValue, props.marks) ?? attrs["aria-valuetext"],
-            disabled: props.disabled,
-            "aria-readonly": props.readonly || undefined,
+            "aria-readonly": readOnly || undefined,
             onInput: (event: Event) => {
               const input = event.target as HTMLInputElement;
-              if (props.readonly || isDisabled(input)) {
+              if (readOnly || isDisabled(input)) {
                 input.value = String(model.value.value);
                 return;
               }
@@ -77,12 +76,9 @@ export const Slider = defineComponent({
           }, heldText, place, origin ?? {}),
         ), ...sliderLegend("Slider", id, props, scale.value, props.origin ?? min, value),
         props.showValue && h("output", { class: "hw-slider-value", for: id, "aria-live": "off", ...place }, props.formatValue ? props.formatValue(value) : String(value))],
-        undefined,
-        id,
-        // Its parts need the frame, also without a label, a hint and an error.
-        props.showValue || props.marks || props.minLabel || props.maxLabel ? "" : undefined,
+        // Its own parts need the wrapper, also without a label, a hint and an error.
+        { bare: !(props.showValue || props.marks || props.minLabel || props.maxLabel), root: { "data-value-placement": props.showValue ? props.valuePlacement : undefined } },
       );
-      return props.showValue && isVNode(frame) ? cloneVNode(frame, { "data-value-placement": props.valuePlacement }) : frame;
     };
   },
 });

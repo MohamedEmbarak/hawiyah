@@ -189,7 +189,8 @@ describe('text is supplied by the application', () => {
     // What remains is required text: the labels of the search field and the radio group, the two thumb labels and the visible label of the filter input.
     expect([...root.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent)).toEqual(['Find', 'Branch', 'Minimum', 'Maximum', 'Search options']);
     expect([...root.querySelectorAll('[placeholder]')].map(node => node.getAttribute('placeholder'))).toEqual([]);
-    expect(warnings).toEqual([]);
+    // A native control may be named by a label of the application; nothing names the fieldset of the multi select.
+    expect(warnings.map(warning => warning.split('.')[0])).toEqual(['Hawiyah: hw-multi-select requires "label"']);
     // The same fields with their text: one label or legend each, and the placeholder as written.
     const named = page(fields.replace(/ controlId="(\w+)"/g, ' controlId="named-$1" label="Field $1" placeholder="Hint $1"').replace(/ label="(?:Find|Branch)"/g, '')).root;
     expect([...named.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent!.trim())).toEqual(['Field text', 'Field area', 'Field select', 'Field combo', 'Field password', 'Field number', 'Field pin', 'Field tags', 'Field search', 'Field radio', 'Field range', 'Minimum', 'Maximum', 'Field rating', 'Field multi', 'Search options']);

@@ -2,15 +2,19 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openLook, tokens } from './look';
 import { qualityCases } from './quality';
 import { reported } from './sliders';
-import { ADAPTERS, box, computed, keyboardFocus, openCase, section, type Adapter } from './support';
+import { ADAPTERS, box, computed, keyboardFocus, middleRow, openCase, paintedColour, section, type Adapter } from './support';
 
 // rating: what a browser draws of the stars, and what the pointer and the keys do with them. The adapters of the case hold the
 // same five ratings and the same two scores.
 const LANGUAGES = ['en', 'ar'] as const;
 const rating = (page: Page, adapter: Adapter, id: string) => section(page, adapter).locator(`fieldset:has(input[name="${id}"])`);
 const radio = (root: Locator, value: number) => root.locator(`input[value="${value}"]`);
-/** The colours of the shape of every star, or half of one. */
-const colours = (root: Locator) => root.locator('label > span').evaluateAll((stars) => stars.map((star) => getComputedStyle(star, '::before').backgroundColor));
+/** What is painted in the middle of every star. WebKit computes the colour of the shape from an earlier state than it paints. */
+async function colours(page: Page, root: Locator) {
+  await root.scrollIntoViewIfNeeded(); const cells = await root.locator('label').evaluateAll((all) => all.map((cell) => { const { left, top, width, height } = cell.getBoundingClientRect(); return { left, top, width, height }; })), { left, top, height } = cells[0]!, { left: end, width } = cells.at(-1)!;
+  const row = await middleRow(page, await page.screenshot({ clip: { x: left, y: top, width: end + width - left, height }, animations: 'disabled' })), scale = row.length / (end + width - left);
+  return cells.map((cell) => row[Math.floor((cell.left - left + cell.width / 2) * scale)]);
+}
 const upTo = (count: number, full: string, empty: string, all = 5) => Array.from({ length: all }, (_, index) => index < count ? full : empty);
 const submitted = (page: Page, adapter: Adapter, name: string) => section(page, adapter).locator('form').evaluate((form: HTMLFormElement, key) => new FormData(form).getAll(key), name);
 
@@ -19,17 +23,17 @@ qualityCases('rating', { ignoreAttributes: ['checked'] });
 
 for (const mode of ['light', 'dark'] as const) test(`[rating-pressed] the pressed star wins over the one under the pointer, and both over the answer (${mode})`, async ({ page }) => {
   await openLook(page, 'rating', { mode });
-  const named = await tokens(page, 'rating-fill', 'rating-empty', 'rating-pressed', 'surface-hover'), full = named['rating-fill']!, empty = named['rating-empty']!, pressed = named['rating-pressed']!;
+  const named = await tokens(page, 'rating-fill', 'rating-empty', 'rating-pressed', 'surface-hover'), [full, empty, pressed] = [await paintedColour(page, named['rating-fill']!), await paintedColour(page, named['rating-empty']!), await paintedColour(page, named['rating-pressed']!)];
   for (const adapter of ADAPTERS) {
     const root = rating(page, adapter, 'service'), star = (value: number) => root.locator('label').nth(value - 1);
-    await page.mouse.move(0, 0); expect(await colours(root), adapter).toEqual(upTo(3, full, empty));
-    await star(1).hover(); expect(await colours(root), `${adapter} over the first`).toEqual(upTo(1, full, empty));
-    await star(4).hover(); expect(await colours(root), `${adapter} over the fourth`).toEqual(upTo(4, full, empty));
-    await page.mouse.down(); expect(await colours(root), `${adapter} pressed`).toEqual(upTo(4, pressed, empty)); await page.mouse.up(); await page.mouse.move(0, 0);
-    expect(await colours(root), `${adapter} chosen`).toEqual(upTo(4, full, empty)); expect(await reported(page, adapter, 'service')).toEqual([['value', 4]]); expect(await submitted(page, adapter, 'service')).toEqual(['4']);
+    await page.mouse.move(0, 0); expect(await colours(page, root), adapter).toEqual(upTo(3, full, empty));
+    await star(1).hover(); expect(await colours(page, root), `${adapter} over the first`).toEqual(upTo(1, full, empty));
+    await star(4).hover(); expect(await colours(page, root), `${adapter} over the fourth`).toEqual(upTo(4, full, empty));
+    await page.mouse.down(); expect(await colours(page, root), `${adapter} pressed`).toEqual(upTo(4, pressed, empty)); await page.mouse.up(); await page.mouse.move(0, 0);
+    expect(await colours(page, root), `${adapter} chosen`).toEqual(upTo(4, full, empty)); expect(await reported(page, adapter, 'service')).toEqual([['value', 4]]); expect(await submitted(page, adapter, 'service')).toEqual(['4']);
     // A star has no box, and a read-only one stands on the fill of a read-only field.
     for (const [id, fill] of [['service', 'rgba(0, 0, 0, 0)'], ['sent', named['surface-hover']!]] as const) expect(await rating(page, adapter, id).locator('label').evaluateAll((cells) => [...new Set(cells.map((cell) => getComputedStyle(cell).backgroundColor))]), `${adapter} ${id}`).toEqual([fill]);
-    const fixed = rating(page, adapter, 'sent'); await fixed.locator('label').first().hover(); await page.mouse.down(); expect(await colours(fixed), `${adapter} read-only`).toEqual(upTo(4, full, empty)); await page.mouse.up();
+    const fixed = rating(page, adapter, 'sent'); await fixed.locator('label').first().hover(); await page.mouse.down(); expect(await colours(page, fixed), `${adapter} read-only`).toEqual(upTo(4, full, empty)); await page.mouse.up();
     expect(await reported(page, adapter, 'sent')).toEqual([]); expect(await submitted(page, adapter, 'sent')).toEqual(['4']);
   }
 });
@@ -92,10 +96,10 @@ test('[rating-size] one variable gives a star, its cell and its fill their size'
   await openCase(page, 'rating');
   for (const adapter of ADAPTERS) {
     const root = rating(page, adapter, 'service'), score = section(page, adapter).locator('.hw-rating-display').first(), star = (of: Locator) => computed(of, ['mask-size'], '::before');
-    for (const [id, size] of [['service', '30px'], ['visit', '40px'], ['page', '20px']] as const) expect(await star(rating(page, adapter, id).locator('label > span').first()), `${adapter} ${id}`).toEqual({ 'mask-size': size });
+    for (const [id, size] of [['service', '30px'], ['visit', '40px'], ['page', '20px']] as const) expect(await star(rating(page, adapter, id).locator('label > span').first()), `${adapter} ${id}`).toEqual({ 'mask-size': `${size} auto` });
     expect((await box(score.locator('.hw-rating-star').first())).width, adapter).toBe(20); expect((await box(rating(page, adapter, 'page').locator('label').first())).width, `${adapter} a small star keeps its cell`).toBe(40);
     for (const part of [root, score]) await part.evaluate((node) => (node as HTMLElement).style.setProperty('--hw-rating-star-size', '3rem'));
-    expect(await star(root.locator('label > span').first()), adapter).toEqual({ 'mask-size': '48px' }); expect((await box(root.locator('label').first())).width, adapter).toBe(56);
-    const display = score.locator('.hw-rating-star'); expect((await box(display.first())).width, adapter).toBe(48); expect((await box(display.nth(3).locator('.hw-rating-fill'))).width, `${adapter} half of the fourth`).toBe(24); expect(await star(display.nth(3).locator('.hw-rating-fill')), adapter).toEqual({ 'mask-size': '48px' });
+    expect(await star(root.locator('label > span').first()), adapter).toEqual({ 'mask-size': '48px auto' }); expect((await box(root.locator('label').first())).width, adapter).toBe(56);
+    const display = score.locator('.hw-rating-star'); expect((await box(display.first())).width, adapter).toBe(48); expect((await box(display.nth(3).locator('.hw-rating-fill'))).width, `${adapter} half of the fourth`).toBe(24); expect(await star(display.nth(3).locator('.hw-rating-fill')), adapter).toEqual({ 'mask-size': '48px auto' });
   }
 });

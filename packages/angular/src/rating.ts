@@ -3,14 +3,14 @@ import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { normalizeRatingMax, normalizeRatingValue } from '@hawiyah/core';
 import { isDisabled, normalizeRatingStep, observeRatingPointer } from '@hawiyah/core/internal';
 import { HwTexts } from './text';
-import { controlAria, fieldEnd, fieldLegend, groupFocus } from './field-templates';
+import { groupFocus, HwGroupFrameComponent } from './field';
 import { observeHost } from './platform';
 import { HwExpandedValueControl } from './value-control';
 
 /** One choice of the value in the variable `rating`. */
 const choice = `<input type="radio" [name]="name || controlId" [attr.form]="form" [value]="rating" [checked]="answer === rating" [required]="required" [attr.aria-label]="texts.call('getRatingLabel', getRatingLabel, [rating, total])" [attr.aria-disabled]="readOnly || null" (click)="guardClick($event)" (keydown)="guardKey($event)" (change)="changed($event, rating)" (blur)="touch()"><span aria-hidden="true"></span>`;
 
-@Component({selector: 'hw-rating', exportAs: 'hwRating', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwRatingComponent), multi: true}], template: `<fieldset class="hw-field hw-rating" [disabled]="disabled" [attr.data-size]="size ?? null" [attr.data-variant]="variant ?? null" [attr.data-hw-readonly]="readOnly || null" ${controlAria} ${groupFocus}>${fieldLegend}@for (star of stars; track star) {@if (step === 0.5) {<span class="hw-rating-item">@for (rating of [star - 0.5, star]; track rating) {<label [attr.data-half]="$first ? 'start' : 'end'">${choice}</label>}</span>} @else {@let rating = star; <label>${choice}</label>}}@if (getValueMessage) {<span class="hw-rating-text" aria-hidden="true">{{ word }}</span>}${fieldEnd}</fieldset>`})
+@Component({selector: 'hw-rating', exportAs: 'hwRating', standalone: true, imports: [HwGroupFrameComponent], providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwRatingComponent), multi: true}], template: `@let field = frame;<fieldset class="hw-field hw-rating" [hw-group-frame]="field" [attr.id]="field.givenId" [attr.data-size]="size ?? null" [attr.data-variant]="variant ?? null" [attr.data-hw-readonly]="readOnly || null" [attr.aria-label]="ariaLabel" ${groupFocus}>@for (star of stars; track star) {@if (step === 0.5) {<span class="hw-rating-item">@for (rating of [star - 0.5, star]; track rating) {<label [attr.data-half]="$first ? 'start' : 'end'">${choice}</label>}</span>} @else {@let rating = star; <label>${choice}</label>}}@if (getValueMessage) {<span class="hw-rating-text" aria-hidden="true">{{ word }}</span>}</fieldset>`})
 export class HwRatingComponent extends HwExpandedValueControl<number> {
   override value = 0; protected emptyValue() { return 0; }
   @Input() max = 5;
@@ -27,6 +27,7 @@ export class HwRatingComponent extends HwExpandedValueControl<number> {
   @Input() getValueMessage?: (value: number, max: number) => string;
   private pointed?: number;
   protected readonly texts = new HwTexts('hw-rating');
+  protected override resolveFrame() { return super.resolveFrame({ group: true }); }
   constructor() {
     super();
     observeHost(host => observeRatingPointer(host.querySelector('fieldset')!, value => { this.pointed = value; if (this.getValueMessage) this.changeDetector.markForCheck(); }));
