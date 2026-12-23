@@ -18,5 +18,5 @@ it('[frame-scroll] every field and every group has one room above it, and a cont
   // A control beside its label, and one without a field around it, needs no room for a label.
   expect(margins(`<div class="hw-field"><label class="hw-choice"><input class="hw-checkbox" type="checkbox"></label></div>${controls}`, '.hw-checkbox, body > :not(.hw-field)')).toEqual(Array(5).fill(undefined));
   // The page keeps the place of a sticky header free for all of them, once.
-  expect(sheet('foundations.css')).toContain('scroll-padding-block-start: var(--hw-sticky-offset, 0px);'); expect(css.match(/--hw-sticky-offset/g)).toHaveLength(1);
+  expect(sheet('foundations.css')).toContain('scroll-padding-block-start: var(--hw-sticky-offset, 0px);'); expect(css.match(/scroll-(?:margin|padding)[\w-]*:[^;}]*--hw-sticky-offset/g)).toHaveLength(1);
 });

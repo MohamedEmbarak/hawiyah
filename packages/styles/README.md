@@ -226,6 +226,7 @@ about cookies and a floating button write their sizes to `html`: `--hw-sticky-of
 that a link leads to and the control that receives the focus then stop beside them, not under
 them (`scroll-padding`). Each is 0 until something writes it. A field and a group stop
 `--hw-space-2` further, and a control with room for the label above it (`scroll-margin`).
+The header of a table that stays at the top of the page stands below the sticky header.
 
 **The page behind a modal dialog.** `data-hw-scroll-locked` on `html` keeps it still on the
 screen and leaves it whole on paper; the value `gutter` keeps the place of a scroll bar that

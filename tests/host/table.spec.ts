@@ -122,6 +122,12 @@ for (const adapter of ADAPTERS) {
     expect(await scroll(from + 160)).toBe(0);
     await wrap.evaluate((node) => { node.style.setProperty('--hw-table-sticky-offset', '40px'); });
     expect((await box(head)).top).toBe(40);
+    // The page keeps the place of its own sticky header free. What leads to a control in a row stops right below both headers.
+    await page.evaluate(() => { document.documentElement.style.setProperty('--hw-sticky-offset', '64px'); });
+    await wrap.evaluate((node) => { node.style.removeProperty('--hw-table-sticky-offset'); node.querySelector('tbody > tr:nth-child(3) > td')!.insertAdjacentHTML('beforeend', ' <a href="#own">1</a>'); });
+    const link = wrap.locator('a[href="#own"]'); await link.evaluate((node) => { node.scrollIntoView({ block: 'start' }); });
+    const bar = await box(head); expect(bar.top).toBe(64); expect(Math.abs((await box(link)).top - bar.bottom)).toBeLessThanOrEqual(1);
+    await page.evaluate(() => { document.documentElement.style.removeProperty('--hw-sticky-offset'); });
     // It never leaves the table, and in a low window it does not take the room of the rows.
     expect(await scroll(from + 380)).toBeLessThan(0);
     await page.setViewportSize({ width: 900, height: 400 });

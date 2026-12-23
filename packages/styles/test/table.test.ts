@@ -57,6 +57,10 @@ it('[table-css-height] on paper and in a low window an area has the height of it
   const height = (media: string[] = []) => cascade(all, at('.hw-table-wrap'), 'max-block-size', media); expect([height(), height(['print']), height(['(max-height: 30rem)'])]).toEqual(['var(--hw-table-max-block-size, none)', 'none', 'none']);
   for (const cell of ['thead th', 'tfoot td']) { expect(cascade(all, at(cell), 'position')).toBe('sticky'); for (const media of ['print', '(max-height: 30rem)']) expect(cascade(all, at(cell), 'inset-block', [media])).toBe('auto !important'); }
 });
+it('[table-css-page-header] a header at the top of the page stands below that of the page, and a control keeps free only what the table adds', () => {
+  const at = table('<tr><th scope="row"><a href="#1">1</a></th></tr>', 'data-sticky-header="true"');
+  expect(cascade(all, at('thead th'), 'inset-block-start')).toBe('var(--hw-table-sticky-offset, var(--hw-sticky-offset, 0px))'); expect(cascade(all, at('a'), 'scroll-margin-block-start')).toBe('calc(var(--hw-table-sticky-offset, 0px) + var(--hw-table-header-size, 3rem))');
+});
 it('[table-css-still] the line of a loading table and the arrows of its rows stand still under reduced motion', () => {
   const at = table(`<tr class="hw-table-group"><th><button class="hw-table-group-toggle" aria-expanded="true">North</button></th></tr><tr><td class="hw-table-expand"><button class="hw-button" aria-expanded="true"><span class="hw-icon"></span></button></td></tr>`, 'data-loading="true"'); const still = ['(prefers-reduced-motion: reduce)'];
   expect(cascade(all, at('thead th'), 'animation')).toContain('infinite'); expect(cascade(all, at('thead th'), 'animation', still)).toBe('none'); expect(cascade(all, at('.hw-table-expand .hw-icon'), 'transition', still)).toBe('none');

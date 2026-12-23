@@ -214,7 +214,8 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
 .hw-table > * > tr > * .hw-code { overflow-wrap: break-word; }
 
 /* The header stays in view: at the top of an area with a height of its own, else at the top of the page while the table fits
-   its width. The area scrolls nothing then, and its corners are cut by a path, which does not end the stickiness. */
+   its width. The area scrolls nothing then, and its corners are cut by a path, which does not end the stickiness. The page
+   keeps the place of its own sticky header free (foundations.css), so a control adds only what the table puts below that. */
 .hw-table[data-sticky-header] > thead > tr > * {
   position: sticky;
   z-index: 2;
@@ -224,7 +225,7 @@ NIC global.css 1770-1886. Only Hawiyah tables; never calendar grids. See docs/ni
 }
 .hw-table-wrap[data-max-height] > .hw-table[data-sticky-header] > thead > tr > * { inset-block-start: 0; }
 .hw-table-wrap[data-overflow='none']:not([data-max-height]):has(> .hw-table[data-sticky-header]) { overflow: visible; clip-path: inset(0 round var(--hw-profile-table-radius, var(--hw-radius-lg))); }
-.hw-table-wrap:not([data-max-height]) > .hw-table[data-sticky-header] > tbody :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-block-start: calc(var(--hw-table-sticky-offset, var(--hw-sticky-offset, 0px)) + var(--hw-table-header-size, 3rem)); }
+.hw-table-wrap:not([data-max-height]) > .hw-table[data-sticky-header] > tbody :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-block-start: calc(var(--hw-table-sticky-offset, 0px) + var(--hw-table-header-size, 3rem)); }
 .hw-table[data-sticky-footer] > tfoot > tr > * { position: sticky; z-index: 2; inset-block-end: 0; background: var(--hw-table-surface, var(--hw-color-surface)); }
 .hw-table-wrap:not([data-max-height]) > .hw-table[data-sticky-footer] > tfoot > tr > * { inset-block-end: auto; }
 @media print {
