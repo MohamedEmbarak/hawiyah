@@ -8,7 +8,7 @@ import { Icon } from './icon.js';
 import { AnswerStep, useSending } from './sending.js';
 import type { SendingProps } from './sending.js';
 import { cx, text, useControllable, useRootRef } from './shared.js';
-import type { FieldName } from './shared.js';
+import type { FieldName } from './field.js';
 export type { FeedbackValue } from '@hawiyah/core';
 
 export type { FeedbackStatus } from '@hawiyah/core';
