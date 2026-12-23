@@ -57,6 +57,11 @@ describe('createHoverTimer', () => {
     const { trigger, changes } = part(); enter(trigger); send(trigger, 'pointerdown'); send(trigger, 'pointerup'); leave(trigger); focus(trigger); expect(changes).toEqual([true]); trigger.blur();
     send(trigger, 'pointerdown', touch); send(trigger, 'pointercancel', touch); focus(trigger); expect(changes).toEqual([true, false, true]);
   });
+  it('[HOVER-03] opens for the keyboard after a finger that slipped off the trigger, for which the browser sends no click', () => {
+    const { trigger, changes } = part(); const away = { ...touch, clientX: 80 }; send(trigger, 'pointerdown', touch); send(trigger, 'pointermove', away); send(trigger, 'pointerup', away); wait(400); focus(trigger); expect(changes).toEqual([true]);
+    // The focus of a tap comes when the finger has gone, and its click right after.
+    const field = part('<input>'); send(field.trigger, 'pointerdown', touch); send(field.trigger, 'pointerup', touch); wait(300); focus(field.trigger); field.trigger.click(); expect(field.changes).toEqual([]);
+  });
   it('[HOVER-04] closes when the trigger is pressed, and stays closed until the pointer has left or the focus has moved', () => {
     const { trigger, changes } = part(); enter(trigger); wait(300); send(trigger, 'pointerdown'); expect(changes).toEqual([true, false]); send(trigger, 'pointerup'); trigger.click(); wait(2000); expect(changes).toEqual([true, false]);
     leave(trigger); wait(2000); enter(trigger); wait(300); expect(changes).toEqual([true, false, true]); leave(trigger); wait(2000); changes.length = 0;
@@ -103,7 +108,7 @@ describe('createHoverTimer', () => {
     });
     it('[HOVER-06] stops the one click that follows, before the application hears it', () => {
       const { trigger } = part(); const heard = vi.fn(); document.addEventListener('click', heard, true); trigger.addEventListener('click', heard);
-      const click = () => { const event = new MouseEvent('click', { bubbles: true, cancelable: true }); trigger.dispatchEvent(event); return event; };
+      const click = () => { const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }); trigger.dispatchEvent(event); return event; };
       down(trigger); wait(500); send(trigger, 'pointerup', touch); expect(click().defaultPrevented).toBe(true); expect(heard).not.toHaveBeenCalled(); expect(click().defaultPrevented).toBe(false); expect(heard).toHaveBeenCalledTimes(2);
       // The next tap works, and so does a click that comes much later.
       heard.mockClear(); down(trigger); wait(500); send(trigger, 'pointerup', touch); down(trigger); send(trigger, 'pointerup', touch); click(); expect(heard).toHaveBeenCalledTimes(2); down(trigger); wait(500); send(trigger, 'pointerup', touch); wait(400); click(); expect(heard).toHaveBeenCalledTimes(4); document.removeEventListener('click', heard, true);
