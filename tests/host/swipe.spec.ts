@@ -53,7 +53,7 @@ for (const adapter of ADAPTERS) {
     await drawer.getByRole('checkbox', { name: 'Keep it open' }).uncheck();
     expect(await finger(drawer.getByRole('link', { name: 'Rules' }), far), 'the click after a swipe').toBe(true); await expect(drawer).toHaveCount(0); expect(new URL(page.url()).hash).toBe('');
     // A tap on the link is no swipe.
-    await show(root, 'Open the drawer'); expect(await finger(drawer.getByRole('link', { name: 'Rules' }), [[2, 1, 30]]), 'a tap').toBe(false); expect(new URL(page.url()).hash).toBe('#rules'); await expect(drawer).toBeVisible();
+    await show(root, 'Open the drawer'); expect(await finger(drawer.getByRole('link', { name: 'Rules' }), [[2, 1, 30]]), 'a tap').toBe(false); await expect.poll(() => new URL(page.url()).hash).toBe('#rules'); await expect(drawer).toBeVisible();
     await wide.evaluate(node => { node.scrollLeft = 0; }); await finger(wide, far); await expect(drawer, 'from the start of the area').toHaveCount(0);
     // A dialog in the middle of the window has no edge.
     const dialog = await show(root, 'Open the dialog'); for (const [x, y] of [[300, 0], [-300, 0], [0, 300]] as const) await finger(dialog.getByRole('heading').first(), steps(x, y, 5, 14)); await expect(dialog).toBeVisible();

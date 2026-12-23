@@ -21,7 +21,7 @@ abstract class HwAuthoredDialogDirective extends HwDialogBaseDirective implement
   private readonly references = {'aria-labelledby': injectHostAttribute('aria-labelledby'), 'aria-describedby': injectHostAttribute('aria-describedby')};
   ngDoCheck(): void { this.closedby.set(this.closeOnEscape ? null : 'none'); this.look.set({tone: this.tone, handle: this.handle}); }
   override ngAfterViewChecked(): void { this.writeReferences(); super.ngAfterViewChecked(); }
-  protected override writeReferences(): void { const parts = this.parts(); for (const attribute of ['aria-labelledby', 'aria-describedby'] as const) this.references[attribute].fill(parts[attribute].join(' ') || null); }
+  protected override writeReferences(): void { const parts = this.parts(); for (const attribute of ['aria-labelledby', 'aria-describedby'] as const) this.references[attribute].offer(parts[attribute].join(' ') || null); }
 }
 
 /** A dialog that the application puts together: this is the native dialog with its behaviour, and the parts go inside. */
@@ -117,7 +117,7 @@ export class HwDialogCloseComponent implements AfterContentChecked {
     const { element, texts } = this;
     const named = !!element.textContent?.trim() || element.hasAttribute('aria-labelledby') || !!element.querySelector('[aria-label], img[alt]:not([alt=""])');
     const label = named ? null : texts.shared('closeLabel', this.label);
-    this.name.fill(label);
+    this.name.offer(label);
     if (!named && label === null && !element.hasAttribute('aria-label')) texts.need('label', '', 'it has no text');
   }
   protected press(event: Event): void { if (!event.defaultPrevented) this.modal.requestClose(event); }

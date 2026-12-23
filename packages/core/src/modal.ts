@@ -165,6 +165,8 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
     }
     modal.opener = undefined;
     const marked = [...dialog.querySelectorAll('[autofocus]')].some(element => element.closest('dialog') === dialog);
+    // The browser keeps the value of an earlier closing, and Escape would report it again.
+    dialog.returnValue = '';
     openWithFocus(dialog, initialFocus !== undefined || marked ? initialFocus : defaultFocus?.(dialog) ?? undefined);
     if (!dialog.open) return;
     shown = createCleanup();

@@ -1,4 +1,5 @@
-/* Artwork remains unchanged; the alpha mask adopts the surrounding text color. */
+/* Artwork remains unchanged; the alpha mask adopts the surrounding text color. A name without artwork draws nothing: the mask
+ * is then a transparent image, as it is when a file does not load. */
 .hw-icon {
   display: inline-block;
   flex: none;
@@ -6,8 +7,8 @@
   block-size: var(--hw-icon-size, var(--hw-icon-context-size, 1.5rem));
   vertical-align: middle;
   background-color: currentColor;
-  -webkit-mask: var(--hw-icon-image, none) center / contain no-repeat;
-  mask: var(--hw-icon-image, none) center / contain no-repeat;
+  -webkit-mask: var(--hw-icon-image, linear-gradient(transparent, transparent)) center / contain no-repeat;
+  mask: var(--hw-icon-image, linear-gradient(transparent, transparent)) center / contain no-repeat;
 }
 .hw-icon[hidden] { display: none; }
 .hw-icon[data-icon='search-01'] { --hw-icon-image: url('./assets/icons/search-01.svg'); }
