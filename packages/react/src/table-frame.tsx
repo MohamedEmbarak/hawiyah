@@ -4,11 +4,11 @@
 import { Fragment, isValidElement, useEffect, useId, useRef, useState } from 'react';
 import type { AriaAttributes, ComponentPropsWithRef, CSSProperties, HTMLAttributes, Key, ReactNode } from 'react';
 import { bindRowLinks } from '@hawiyah/core';
-import { arrangeTableRows, checkTableVariant, getNextSortDirection, getSortIcon, getTableCellName, getTableColumns, getTableMinSize, getTableRowAttributes, getTableSortValue, hasText, isMissingValue, observeReadonlyChoice, observeTableArea, warnInDevelopment } from '@hawiyah/core/internal';
+import { arrangeTableRows, checkTableVariant, getNextSortDirection, getSortIcon, getTableCellName, getTableColumns, getTableMinSize, getTableRowAttributes, getTableSortValue, hasText, isMissingValue, joinIds, observeReadonlyChoice, observeTableArea, warnInDevelopment } from '@hawiyah/core/internal';
 import type { SortDirection, TableArea, TableColumnParts } from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
-import { cssValue, cx, descriptionIds, ownText, useControllable, useControlRef } from './shared.js';
+import { cssValue, cx, ownText, useControllable, useControlRef } from './shared.js';
 
 /** What an application may add to a row: classes, styles, a title, a language, `data-*` and `aria-*`. Handlers are not passed
  * on, because a row is no control; they belong to a button or a link inside it. */
@@ -240,7 +240,7 @@ export function TableFrame<Row>({
 
   return <ScrollArea name={named ? id : undefined} maxHeight={maxHeight} data-responsive={stack ? 'stack' : undefined} data-stack-at={stack ? stackAt : undefined} data-container={container ? undefined : 'false'}
     {...wrapperProps} className={cx('hw-table-wrap', wrapperProps?.className)}>
-    <table aria-labelledby={named && described ? id : undefined} {...props} ref={assignTable} role={role('table') ?? props.role} aria-describedby={descriptionIds(props['aria-describedby'], named && described ? `${id}-description` : undefined)} aria-busy={loading ? true : props['aria-busy']}
+    <table aria-labelledby={named && described ? id : undefined} {...props} ref={assignTable} role={role('table') ?? props.role} aria-describedby={joinIds(props['aria-describedby'], named && described && `${id}-description`)} aria-busy={loading ? true : props['aria-busy']}
       data-variant={look} data-size={size ?? props['data-size']} data-dividers={dividers} data-layout={layout === 'fixed' ? 'fixed' : undefined} data-sticky-header={stickyHeader ? 'true' : undefined} data-sticky-footer={stickyFooter ? 'true' : undefined}
       data-loading={loading ? 'true' : undefined} data-clickable-rows={clickableRows ? 'true' : undefined} className={cx('hw-table', className)} style={{ '--hw-table-min-size': minSize, ...style } as CSSProperties}>
       {named && <caption id={described ? undefined : id} className={captionHidden ? 'hw-sr-only' : undefined}>

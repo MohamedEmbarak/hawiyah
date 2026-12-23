@@ -7,7 +7,7 @@
        <p class="hw-results-status" role="status">24 requests</p>
        <div class="hw-results-controls">
          <div class="hw-results-control"><div class="hw-field"><label class="hw-label" for="{id}-sort" id="{id}-sort-label">Sort by</label>
-           <select class="hw-select" id="{id}-sort" aria-labelledby="{id}-sort-label">options</select></div></div>
+           <select class="hw-select" id="{id}-sort">options</select></div></div>
          <div class="hw-results-control">the same with {id}-page-size</div>
          the toolbar region
        </div>
@@ -25,7 +25,7 @@
    present only while it is "loading". The button that loads more is there while the application listens, there is more and
    the status is "ready"; while more is on its way it has aria-busy="true" and aria-disabled="true". In vanilla the element
    around it gets hidden. The headings follow the level of the title. In Angular the .hw-results-control is the hw-select
-   host, which names its select with label[for] alone. */
+   host. */
 /* align-content: beside a taller column of a grid the rows keep their height. */
 .hw-results { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--hw-space-4); min-inline-size: 0; color: var(--hw-color-text); font-family: var(--hw-font-sans); font-size: var(--hw-text-md); line-height: var(--hw-leading-normal); }
 .hw-results-header { align-items: baseline; justify-content: start; min-inline-size: 0; }
