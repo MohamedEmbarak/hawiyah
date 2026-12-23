@@ -57,7 +57,7 @@ export async function markup(page: Page, adapter: Adapter, ignore: readonly stri
       // control inside a Field keeps a frame of its own, which is a plain box while no text stands around the control.
       const wrapper = !own.length && !text && (node.localName.includes('-') || (box && !attributes.length))
         || node.matches('.hw-field .hw-field:not(fieldset, :has(> .hw-label, > .hw-choice, > .hw-hint, > .hw-error))');
-      if (!wrapper) lines.push(`${'  '.repeat(depth)}${box ? 'box' : node.localName}${own.map((name) => `.${name}`).join('')}${attributes.length ? ` [${attributes.join(', ')}]` : ''}${text ? ` ${text}` : ''}`);
+      if (!wrapper) lines.push(`${'  '.repeat(depth)}${region ? 'section' : box ? 'box' : node.localName}${own.map((name) => `.${name}`).join('')}${attributes.length ? ` [${attributes.join(', ')}]` : ''}${text ? ` ${text}` : ''}`);
       if (node.localName === 'svg') return;
       for (const child of node.children) visit(child, wrapper ? depth : depth + 1);
     };
