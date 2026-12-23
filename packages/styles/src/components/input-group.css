@@ -64,6 +64,9 @@
   /* The plate behind the sign is higher than the addon and would cut its edge. */
   .hw-input-addon .hw-riyal { forced-color-adjust: none; }
 }
+/* Joined with the submit button: a square end, and the ring inside the edge, so it does not run over the button. */
+.hw-input-group > .hw-search-control:not(:last-child) > .hw-input { border-start-end-radius: 0; border-end-end-radius: 0; }
+.hw-input-group > .hw-search-control:not(:last-child) > .hw-input:focus-visible { outline-offset: calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
 /* A group with an addon draws one line under all of its parts. */
 .hw-input-group:has(> .hw-input-addon) > :is(.hw-input, .hw-select):is(:autofill, :-webkit-autofill) { --_hw-autofill-line: transparent; }
 @media (forced-colors: active) {

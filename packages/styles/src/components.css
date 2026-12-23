@@ -82,10 +82,10 @@
 @import './components/rating.css';
 @import './components/service-details.css';
 @import './components/tooltip.css';
-@import './components/calendar.css';
-@import './components/portal-footer.css';
-@import './components/filter-panel.css';
 @import './components/password-field.css';
+@import './components/portal-footer.css';
+@import './components/calendar.css';
+@import './components/filter-panel.css';
 @import './components/button.css';
 @import './components/menu.css';
 @import './components/data-table.css';

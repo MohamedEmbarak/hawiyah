@@ -32,7 +32,7 @@ A page that no bundler builds loads two files, one stylesheet and one classic sc
 
 With the attribute `data-hw-auto` on its own tag, the script enhances the whole document when it is read, and afterwards it starts the components in content that another script adds and releases those in content that is removed. The page needs no inline script, so it works under a strict [Content policy](../guides/content-policy.md). A page that contains the tag twice starts each component once.
 
-Without the attribute nothing happens until the page calls the script through its one global object, which has the name Hawiyah. The object holds the exports of both packages and the version of the library.
+Without the attribute nothing happens until the page calls the script through its one global object, which has the name Hawiyah. The object holds the exports of both packages and the version of the library. A page that passes options, such as the texts that its components share, starts in this way as well.
 
 ```html title="index.html"
 <script src="/vendor/hawiyah/hawiyah.min.js" defer></script>
@@ -135,13 +135,14 @@ release();
 root.remove();
 ```
 
-An element whose controller cannot start, for example because a required part of its markup is missing, stays as it was written, and all others start. The error and the element are written to the console. The second argument of `enhance()` changes this, and it also lets the function follow a page that changes.
+An element whose controller cannot start, for example because a required part of its markup is missing, stays as it was written, and all others start. The error and the element are written to the console. The second argument of `enhance()` changes this. It also holds the texts that the components share, and it lets the function follow a page that changes.
 
 Table: The options of enhance()
 
 | Option | Use |
 | --- | --- |
-| onError | A function that receives the error of an element that cannot start, and an object with the element and the name of its hook. It replaces the message on the console. A function that throws ends the start: everything is released and `enhance()` throws the same error, which suits a test. |
+| texts, locale and calendar | The texts that mean the same in every component, the locale and the calendar, for each controller inside the root. The section on text below names the order of the sources. |
+| onError | A function that receives the error of an element that cannot start, and an object with the element and the name of its hook. It also receives the error of a running component that cannot take the texts, the locale or the calendar of a later call. It replaces the message on the console. A function that throws ends the start: everything is released and `enhance()` throws the same error, which suits a test. |
 | observe | With the value true, hooks in content that a script adds to the root later start as well, and those in content that is removed are released. An element that only moves keeps its controller. |
 
 The option observe is for a page whose parts are loaded by script, for example by htmx, by Turbo or by a content management system. It follows elements that are added and removed. It does not start a component again whose inner parts are replaced: replace the element that carries the hook. It is never used on a tree that React, Vue or Angular renders.
@@ -154,6 +155,18 @@ enhance(document, {
   onError: (error, { element, name }) => reportProblem(`${name}: ${error}`, element),
 });
 ```
+
+A component starts from the markup as the server wrote it. A copy of a page on which components run also holds what their controllers added. A component that starts from the copy adds it a second time, so a calendar shows its month twice. Turbo and htmx keep such copies for the back button. A page that uses one of them lets the browser ask the server instead:
+
+```html title="index.html"
+<!-- Turbo, in the head of the page -->
+<meta name="turbo-cache-control" content="no-cache">
+
+<!-- htmx, on an element of the page -->
+<main hx-history="false">…</main>
+```
+
+Where a copy is needed, the application calls the function that `enhance()` returned before the copy is made, and `enhance()` again afterwards.
 
 `getController()` returns the controller that `enhance()` started on an element, or undefined. The name of the hook gives the result its type. `enhance()` ends this controller, so the application does not destroy it.
 
@@ -182,7 +195,7 @@ if (dialog) {
 }
 ```
 
-The members of each controller, its options and its events are on the page of its component, in the JavaScript part of the API section. A controller that reports a change does so with a bubbling `hw:change` event on its root, and the detail of the event depends on the component. Some controllers, such as the [Side navigation](../components/side-navigation.md), dispatch no event.
+The members of each controller, its options and its events are on the page of its component, in the JavaScript part of the API section. A controller that reports a change does so with a bubbling `hw:change` event on its root, and the detail of the event depends on the component. Some controllers, such as that of the [Tooltip](../components/tooltip.md), dispatch no event.
 
 The import of the package gives the event its type, on an element and on the document. One listener on the document can serve every component: the target of the event is the root of the component that reports.
 
@@ -197,7 +210,18 @@ document.addEventListener('hw:change', event => {
 });
 ```
 
-The detail holds each key of each controller, and all of them are optional, because the listener receives the event of every component. The type of the detail of one component has its name, such as `TabsChangeDetail`, and `HwChangeEvent` is the type of the event with a detail.
+The detail holds each key of each controller, and all of them are optional, because the listener receives the event of every component. A listener that knows its component names the type of the detail, which carries the name of the component:
+
+```ts title="src/tabs.ts"
+import type { TabsChangeDetail } from '@hawiyah/vanilla';
+
+document.querySelector('#request')?.addEventListener('hw:change', event => {
+  const { value } = event.detail as TabsChangeDetail;
+  console.info(`Tab ${value}`);
+});
+```
+
+`HwChangeEvent` is the type of the event with a detail, for a function of the application that takes the event.
 
 The [Accordion](../components/accordion.md) below is one component of the table. Its markup is native `details` elements, so every section opens and closes without script, and `enhance()` adds the controller that animates the change and reports it. The same example is written in the four ways of use.
 
@@ -260,14 +284,31 @@ An application that removes or re-renders a subtree calls the release function o
 
 ## Text, locale and warnings
 
-Every text that a controller places on an element it creates comes from the application. A controller uses the first source that has text: the authored markup, then the controller option of the same name, then an attribute of the form `data-hw-` followed by the kebab-case name on the controller root. An authored name of a root or landmark is never replaced. Three options replace the authored name of an inner control when they are passed explicitly: `clearLabel` of the [Search field](../components/search-field.md), `showLabel` of the [Password field](../components/password-field.md) and `brandLabel` of the [Portal header](../components/portal-header.md). A function input, such as the label of a page, is a template attribute named without the word get, whose placeholders are filled from the data. The four attributes of the listing below are read when the root holds an items container, whose markup the [Pagination](../components/pagination.md) page shows.
+Every text that a controller places on an element it creates comes from the application. A controller uses the first source that has text: the authored markup, then the controller option of the same name, then an attribute of the form `data-hw-` followed by the kebab-case name on the controller root, then the texts that `enhance()` received. An authored name of a root or landmark is never replaced. Three options replace the authored name of an inner control when they are passed explicitly: `clearLabel` of the [Search field](../components/search-field.md), `showLabel` of the [Password field](../components/password-field.md) and `brandLabel` of the [Portal header](../components/portal-header.md). A function input, such as the label of a page, is a template attribute named without the word get, whose placeholders are filled from the data. The four attributes of the listing below are read when the root holds an items container, whose markup the [Pagination](../components/pagination.md) page shows.
 
 ```html title="index.html"
 <nav data-hw="pagination" aria-label="Search results pages" data-hw-page-label="Page {page}"
   data-hw-gap-label="Pages {start} to {end}" data-hw-jump-label="Go to page" data-hw-go-label="Go">…</nav>
 ```
 
-A controller that formats a number or a date, or sorts text, takes a locale as an option or as the attribute `data-hw-locale` on its root. The [Calendar](../components/calendar.md) and the [Date picker](../components/date-picker.md) require it always, and the [Data table](../components/data-table.md) requires it when a column sorts. When a required text is missing, the controller renders nothing in its place and does not throw. When a required locale is missing, it does not throw either, and the feature renders unformatted or unsorted: the Calendar renders no grid, and the Data table keeps its rows in source order. A warning is written once for each component and input in development. A page without a build step counts as development unless a script that stands before the one of the library sets the global flag __HAWIYAH_DEV__ to false.
+The texts of `enhance()` are those that mean the same in every component, such as the message of a required field, so each is written once. A text for one component stands under components, with the name of its factory without the word create. These texts fill a place that has no text and add no part to a component.
+
+```js title="src/main.js"
+import { enhance } from '@hawiyah/vanilla';
+
+enhance(document, {
+  locale: 'en-GB',
+  texts: {
+    getPageLabel: 'Page {page}',
+    requiredMessage: 'Enter a value.',
+    components: { Combobox: { requiredMessage: 'Choose an item from the list.' } },
+  },
+});
+```
+
+To change them while the page is shown, call `enhance()` on the same root with the new values, and release the first call afterwards. The controllers stay, so an open dialog stays open.
+
+A controller that formats a number or a date, or sorts text, takes a locale as an option, from the attribute `data-hw-locale` on its root or from `enhance()`. The [Calendar](../components/calendar.md) and the [Date picker](../components/date-picker.md) require it always, and the [Data table](../components/data-table.md) requires it when a column sorts. When a required text is missing, the controller renders nothing in its place and does not throw. When a required locale is missing, it does not throw either, and the feature renders unformatted or unsorted: the Calendar renders no grid, and the Data table keeps its rows in source order. A warning is written once for each component and input in development. A page without a build step counts as development unless a script that stands before the one of the library sets the global flag __HAWIYAH_DEV__ to false.
 
 The README of `@hawiyah/vanilla` lists the text inputs of every controller in one table.
 
