@@ -1,7 +1,7 @@
 import { effect, inject, InjectionToken, untracked } from '@angular/core';
 import type { Signal } from '@angular/core';
 import type { HawiyahSettings } from '@hawiyah/core';
-import { findText, needText, requireText } from '@hawiyah/core/internal';
+import { findText, hasText, needText, requireText } from '@hawiyah/core/internal';
 import type { FoundText, TextReader } from '@hawiyah/core/internal';
 
 declare const ngDevMode: unknown;
@@ -38,6 +38,8 @@ export class HwTexts {
   private read<T>(name: string, value: T, when?: string): FoundText<T> | undefined { return typeof ngDevMode === 'undefined' || ngDevMode !== false ? needText(this.reader, this.component, name, value, when) : findText(this.reader, this.component, name, value); }
   /** A required string: the usable text of the component or the provider, otherwise null. */
   need(name: string, value: string | null | undefined, when?: string): string | null { return this.read(name, value, when) ?? null; }
+  /** `need` for a text whose name means something else in the provider, such as the `hideLabel` of a password: it is read from the component alone. */
+  needOwn(name: string, value: string | null | undefined, when?: string): string | null { return (typeof ngDevMode === 'undefined' || ngDevMode !== false ? requireText(this.component, name, value, when) : hasText(value)) ? value! : null; }
   /** Whether a required text or text function was supplied, without rendering it. A missing one is reported like the others. */
   has(name: string, value: unknown, when?: string): boolean { return this.read(name, value, when) !== undefined; }
   /** A required text with a value: the string filled, or what the application's function returns for `args`, otherwise null. */

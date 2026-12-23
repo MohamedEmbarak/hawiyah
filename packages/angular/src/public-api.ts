@@ -73,7 +73,7 @@ export { HwServiceDetailsComponent } from './service-details';
 export { HwStatComponent } from './stat';
 export { HwTimelineComponent } from './timeline';
 export type { HwAvatarItem } from './avatar-group';
-export type { HwConsentChoice } from './cookie-consent';
+export type { HwConsentChoice, HwConsentStatus } from './cookie-consent';
 export type { HwDataTableColumn, HwDataTableRow } from './data-table';
 export type { HwDescriptionItem } from './description-list';
 export type { HwFeedbackValue } from './feedback';

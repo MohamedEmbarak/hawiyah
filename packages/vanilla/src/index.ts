@@ -75,7 +75,7 @@ export { createCalendar, createDatePicker };
 export { createToggleGroup, createFeedback, createCookieConsent, createTreeView, createCarousel, createDataTable };
 export type { ToggleGroupOptions, ToggleGroupController } from './toggle-group.js';
 export type { FeedbackOptions, FeedbackController, FeedbackValue } from './feedback.js';
-export type { ConsentChoice, CookieConsentOptions, CookieConsentController } from './cookie-consent.js';
+export type { ConsentChoice, ConsentStatus, CookieConsentOptions, CookieConsentController } from './cookie-consent.js';
 export type { TreeViewOptions, TreeViewController, TreeViewNode } from './tree-view.js';
 export type { CarouselOptions, CarouselController } from './carousel.js';
 export type { SortDirection, DataTableOptions, DataTableController } from './data-table.js';

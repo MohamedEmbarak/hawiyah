@@ -31,6 +31,7 @@ export interface FeedbackValue {
 }
 /** The choice CookieConsent reports through its consent action. */
 export type ConsentChoice = 'accepted' | 'rejected';
+export type { ConsentStatus, CookieCategory } from './consent.js';
 
 export interface NumberFormatOptions extends Intl.NumberFormatOptions {
   /** BCP 47 tag, or a priority list of tags, handed to Intl. There is no default. */
