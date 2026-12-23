@@ -35,6 +35,8 @@ page of `docs/unreleased/` that holds them with the files.
 - `tests/parts/<id>.ts` writes a component once for each adapter, in the state that shows its
   parts. `tests/parts.test.ts` renders the four and compares them with each other and
   with the lists: same classes, same elements, same states, and none that is missing here.
+  What the adapters do not write alike yet stands there under `apart`, each with its
+  reason, and goes with the difference: the test names an exception that nothing needs.
 - A class of the application goes to the root of a component, as `className` or `class`.
   Where that name belongs to a native element inside, as in a table or a field, the
   wrapper takes its own through `wrapperProps`. No component takes classes or styles for

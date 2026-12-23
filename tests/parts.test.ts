@@ -32,8 +32,8 @@ const everything = async (adapter: Adapter) => { const all: Rendered[] = []; for
 
 /** States that the stylesheet draws and that are not listed, because the four adapters do not write them alike yet. */
 const unsettled: Record<string, string> = {
-  'hw-calendar-day[aria-disabled]': 'in a calendar that only shows, Angular writes it and the others do not',
   'hw-calendar-day[data-outside]': 'in part `data-outside=""`, in part `"true"`', 'hw-calendar-day[data-selected]': 'the same', 'hw-calendar-day[aria-selected]': 'on the cell of the day in all four',
+  'hw-calendar-day[data-today]': 'only without a framework, beside the `aria-current` of all four',
   'hw-pagination-gap-trigger[aria-disabled]': 'in a disabled fieldset, where the pagination without a framework has no such button',
   'hw-menu[data-side]': 'no component writes it, and no page explains it', 'hw-popover[data-side]': 'the same',
   'hw-pin-input[data-size]': 'on an input that has the class itself; the component has no size yet',
@@ -51,8 +51,8 @@ beforeAll(() => {
 const allows = (attributes: Attributes | undefined, name: string, value?: string) => { const values = attributes?.[name]; return !!values && (value === undefined || !values.length || values.includes(value)); };
 
 /** What an adapter renders and the files do not list. */
-function unlisted(id: string, adapter: Adapter, all: Rendered[]): string[] {
-  const apart = fixtures[id]!.apart ?? {}, where = names[adapter], enter = `Enter it in packages/styles/parts; an inner detail stands under "apart" in tests/parts/${id}.ts.`;
+function unlisted(id: string, adapter: Adapter, all: Rendered[], apart = fixtures[id]!.apart ?? {}): string[] {
+  const where = names[adapter], enter = `Enter it in packages/styles/parts; an inner detail stands under "apart" in tests/parts/${id}.ts.`;
   return all.flatMap(({ element, classes, attributes }) => {
     const known = classes.flatMap(name => byClass.get(name) ?? []), node = `<${element} class="${classes.join(' ')}">`;
     return [
@@ -63,14 +63,19 @@ function unlisted(id: string, adapter: Adapter, all: Rendered[]): string[] {
   });
 }
 
+/** One fixture in the four adapters. */
+async function four(id: string) { const seen = {} as Record<Adapter, Rendered[]>; for (const adapter of adapters) seen[adapter] = await rendering(id, adapter); return seen; }
+/** What the comparison sees of an adapter. The host of an Angular component is an element of its own; the list names it beside the element of the others. */
+function besideReact(seen: Record<Adapter, Rendered[]>, adapter: Adapter, fixture: Pick<Fixture, 'apart'>) {
+  const own = compared(seen.react, fixture);
+  return compared(seen[adapter], fixture).map((node, index) => node.element.includes('-') ? { ...node, element: own[index]?.element ?? node.element } : node);
+}
+
 describe('The parts of the components', () => {
   it.each(Object.keys(fixtures))('[PARTS-01] %s: four adapters, one markup, and every class and state of it is listed', async id => {
-    const seen = {} as Record<Adapter, Rendered[]>;
-    for (const adapter of adapters) seen[adapter] = await rendering(id, adapter);
+    const seen = await four(id);
     expect([...new Set(adapters.flatMap(adapter => unlisted(id, adapter, seen[adapter])))]).toEqual([]);
-    const own = compared(seen.react, fixtures[id]!);
-    // The host of an Angular component is an element of its own; the list names it beside the element of the others.
-    for (const adapter of adapters) expect(compared(seen[adapter], fixtures[id]!).map((node, index) => node.element.includes('-') ? { ...node, element: own[index]?.element ?? node.element } : node), `${names[adapter]} renders what React renders`).toEqual(own);
+    for (const adapter of adapters) expect(besideReact(seen, adapter, fixtures[id]!), `${names[adapter]} renders what React renders`).toEqual(besideReact(seen, 'react', fixtures[id]!));
   });
 
   it('[PARTS-02] every listed part and every state of it shows in the four adapters', async () => {
@@ -102,13 +107,15 @@ describe('The parts of the components', () => {
   });
 
   it('[PARTS-05] every state that the stylesheet draws is listed', async () => {
-    const all: Rendered[] = [], problems = new Set<string>(); for (const adapter of adapters) all.push(...await everything(adapter));
-    for (const [, name, list] of css.matchAll(/\.(hw-[a-z0-9-]+)((?:\[[^\]]+\])+)/g)) for (const [, attribute, value] of list!.matchAll(/\[([\w-]+)(?:[~|^$*]?=['"]?([^'"\]]*)['"]?)?\]/g)) {
+    const all: Rendered[] = [], problems = new Set<string>(), drawn = new Set<string>(); for (const adapter of adapters) all.push(...await everything(adapter));
+    for (const [, name, list] of css.matchAll(/\.(hw-[a-z0-9-]+)((?:\[[^\]]+\]|:(?!has\()[a-z-]+(?:\([^()]*\))?)+)/g)) for (const [, attribute, value] of list!.matchAll(/\[([\w-]+)(?:[~|^$*]?=['"]?([^'"\]]*)['"]?)?\]/g)) {
+      drawn.add(`${name}[${attribute}]`);
       const part = byClass.get(name!); if (!part || !isState(attribute!) || `${name}[${attribute}]` in unsettled) continue;
       const beside = new Set(all.filter(node => node.classes.includes(name!)).flatMap(node => node.classes));
       if (![part, ...[...beside].flatMap(other => byClass.get(other) ?? [])].some(({ attributes, authored }) => allows(attributes, attribute!, value) || allows(authored, attribute!, value))) problems.add(`${name}[${attribute}${value === undefined ? '' : `="${value}"`}]`);
     }
     expect([...problems].sort()).toEqual([]);
+    expect(Object.keys(unsettled).filter(state => !drawn.has(state)), 'the stylesheet does not draw these any more: take them out of "unsettled"').toEqual([]);
   });
 
   it('[PARTS-06] every property that an application may set has the default of the stylesheet', () => {
@@ -141,5 +148,14 @@ describe('The parts of the components', () => {
     // Only the pages that wait for a release describe the lists of today.
     const folder = 'docs/unreleased/components', pages = existsSync(folder) ? readdirSync(folder).flatMap(name => /^([a-z-]+)\.md$/.exec(name)?.[1] ?? []) : [];
     expect(pages.flatMap(id => staleRows(readFileSync(`${folder}/${id}.md`, 'utf8'), files, id).map(line => `${folder}/${id}.md: ${line}`)), 'node scripts/parts.mjs --page <id> prints the tables of a page').toEqual([]);
+  });
+
+  it('[PARTS-09] an exception goes when the adapters agree without it', async () => {
+    const needless: string[] = [];
+    for (const [id, { apart = {} }] of Object.entries(fixtures)) for (const name of Object.keys(apart)) {
+      const seen = await four(id), rest = Object.fromEntries(Object.entries(apart).filter(([key]) => key !== name));
+      if (adapters.every(adapter => !unlisted(id, adapter, seen[adapter], rest).length && JSON.stringify(besideReact(seen, adapter, { apart: rest })) === JSON.stringify(besideReact(seen, 'react', { apart: rest })))) needless.push(`tests/parts/${id}.ts: ${name}`);
+    }
+    expect(needless, 'take these out of "apart"').toEqual([]);
   });
 });

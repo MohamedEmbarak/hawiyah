@@ -120,7 +120,7 @@ component writes; one marked "your own" is written by the application alone.
 | Drawer | `hw-drawer` with `data-side="start\|end\|bottom"` |
 | Empty state | `hw-empty`; `hw-empty-icon` |
 | Error summary | `hw-error-summary`; `hw-error-summary-title`; `hw-error-summary-list` |
-| Featured icon | `hw-icon-background` with `data-variant="featured"`, `data-size="xs\|sm\|md\|lg\|xl"`, `data-tone="primary\|neutral\|info\|success\|warning\|danger"`, `data-style="light\|outline\|dark"`, `data-shape="circle\|square"` |
+| Featured icon | `hw-icon-background` with `data-variant="featured"`, `data-size="xs\|sm\|md\|lg\|xl"`, `data-tone="primary\|neutral\|info\|success\|warning\|danger"`, `data-style="light\|outline\|dark"`, `data-shape="circle\|square"`, your own `data-tone="brand\|error"`. `brand` and `error`, the words of the Platforms Code, mean `primary` and `danger`. |
 | Feedback | `hw-feedback` with `data-choice-variant="text\|icon\|icon-text"`; `hw-feedback-actions`; `hw-feedback-icon`; `hw-feedback-label`; `hw-feedback-comment`; `hw-feedback-reasons` |
 | Field | `hw-field`; `hw-label`; `hw-required-marker`; `hw-input` with `data-size="sm\|md\|lg"`, `data-variant="outline\|filled"`, `aria-invalid="true"`, `aria-disabled="true"`, `aria-expanded="true\|false"`; `hw-hint`; `hw-error` |
 | File dropzone | `hw-file-dropzone` with `data-state="dragging\|error"`, `data-hw-readonly="true"`; `hw-file-dropzone-instruction`. The file input of a read-only area stays enabled and carries `aria-disabled="true"`. |
