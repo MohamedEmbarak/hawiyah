@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Option } from '@hawiyah/core';
 import { Combobox } from './src/combobox.js';
+import { reach } from '../core/test/fixtures/reader-focus.js';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const roots: ReturnType<typeof createRoot>[] = [];
 afterEach(async () => { vi.restoreAllMocks(); for (const root of roots.splice(0)) await act(() => root.unmount()); document.body.replaceChildren(); });
@@ -42,7 +43,7 @@ describe('React Combobox keys', () => {
   it('commits the top visible match with Enter when no option is active', async () => {
     const changed = vi.fn();
     const { input, form } = await mount(changed);
-    await act(() => input.focus()); await type(input, 'cert');
+    await act(() => reach(input)); await type(input, 'cert');
     expect(await press(input, 'Enter')).toBe(true);
     expect(changed).toHaveBeenLastCalledWith('copy', options[2]);
     expect(input.value).toBe('Copy of birth certificate'); expect(input.getAttribute('aria-expanded')).toBe('false');
@@ -52,7 +53,7 @@ describe('React Combobox keys', () => {
   it('leaves Enter to the form without a typed query, a match or with a committed value', async () => {
     const changed = vi.fn();
     const { input } = await mount(changed);
-    await act(() => input.focus());
+    await act(() => reach(input));
     expect(await press(input, 'Enter')).toBe(false);
     await type(input, 'missing'); expect(await press(input, 'Enter')).toBe(false);
     await type(input, 'drawer'); await press(input, 'Enter'); await act(() => input.click());
@@ -61,7 +62,7 @@ describe('React Combobox keys', () => {
   });
   it('pages the active option by the options visible in the list, or by ten without layout', async () => {
     const { container, input, list } = await mount();
-    await act(() => input.focus());
+    await act(() => reach(input));
     expect(await press(input, 'PageDown')).toBe(true); expect(active(container)).toBe('Item 4');
     layout(list, 4);
     expect(await press(input, 'PageDown')).toBe(true); expect(active(container)).toBe('Item 8');
@@ -73,7 +74,7 @@ describe('React Combobox keys', () => {
   });
   it('leaves Home and End to the caret and returns visual focus to the input', async () => {
     const { container, input } = await mount();
-    await act(() => input.focus());
+    await act(() => reach(input));
     expect(await press(input, 'Home')).toBe(false);
     await press(input, 'ArrowDown'); expect(active(container)).toBe('Dialog');
     expect(await press(input, 'End')).toBe(false);
@@ -83,7 +84,7 @@ describe('React Combobox keys', () => {
   });
   it('filters by keywords without rendering them, and folds Arabic letter variants', async () => {
     const { container, input } = await mount();
-    await act(() => input.focus());
+    await act(() => reach(input));
     await type(input, 'Modal'); expect(shown(container)).toEqual(['Dialog']);
     await type(input, 'popup win'); expect(shown(container)).toEqual(['Dialog']);
     await type(input, 'نافذه'); expect(shown(container)).toEqual(['Dialog']);

@@ -3,7 +3,8 @@
 // file says what is shown and lets the focus follow. Nothing here stores a choice.
 import { announce } from './announce.js';
 import { focusedBeside, type FocusTarget } from './dialog.js';
-import { focusText, restoreFocus } from './focus.js';
+import { focusContent } from './control-focus.js';
+import { restoreFocus } from './focus.js';
 
 /** How far saving a choice about cookies has come. */
 export type ConsentStatus = 'idle' | 'loading' | 'success' | 'error';
@@ -52,7 +53,7 @@ export function createConsentFocus(region: HTMLElement, view: ConsentView): Cons
       if (before === 'closed') return;
       const element = active();
       const text = region.querySelector<HTMLElement>(next === 'message' ? '.hw-cookie-consent-message' : ':scope > :is(h1, h2, h3, h4, h5, h6)');
-      if (!element || region.contains(element)) focusText(text ?? region);
+      if (!element || region.contains(element)) focusContent(text ?? region);
       else if (next === 'message') announce(text?.textContent ?? '');
     },
   };

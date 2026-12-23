@@ -168,9 +168,9 @@ it('[fp-remove-late] recovers focus once a delayed removal is rendered, and not 
 });
 it('[fp-text] renders nothing for missing text and reports each once', () => {
   const warnings = missingTextWarnings();
-  const { root, update } = page('<hw-filter-panel filterLabel="" applyLabel="" [activeCount]="1" (cleared)="noop()"><hw-filter-group label="" /></hw-filter-panel><hw-applied-filters [items]="items" (removed)="noop()" />', { items: items.slice(0, 1), noop: () => {} }); update();
+  const { root, update } = page('<hw-filter-panel filterLabel="" applyLabel="" [activeCount]="1" (cleared)="noop()"><hw-filter-group label="" /><hw-filter-group label="  " /></hw-filter-panel><hw-applied-filters [items]="items" (removed)="noop()" />', { items: items.slice(0, 1), noop: () => {} }); update();
   const { form, toggle, list, chips } = parts(root);
-  expect(form.hasAttribute('aria-label')).toBe(false); expect(toggle.textContent).toBe(''); expect(root.querySelector('.hw-filter-panel-count')).toBeNull(); expect(root.querySelector('.hw-filter-panel-actions')!.textContent).toBe(''); expect(root.querySelector('summary')!.textContent).toBe(''); expect(root.querySelector('details')!.hasAttribute('aria-labelledby')).toBe(false);
+  expect(form.hasAttribute('aria-label')).toBe(false); expect(toggle.textContent).toBe(''); expect(root.querySelector('.hw-filter-panel-count')).toBeNull(); expect(root.querySelector('.hw-filter-panel-actions')!.textContent).toBe(''); expect(root.querySelector('summary')!.textContent).toBe(''); expect(root.querySelectorAll('details')).toHaveLength(2); expect(root.querySelector('details[aria-labelledby]')).toBeNull();
   expect(list.hasAttribute('aria-label')).toBe(false); expect(chips()[0]!.hasAttribute('aria-label')).toBe(false);
   expect(warnings.map(message => /requires "([^"]+)"/.exec(message)![1]).sort()).toEqual(['applyLabel', 'clearLabel', 'filterLabel', 'getActiveMessage', 'getRemoveLabel', 'label', 'label', 'label']);
 });
