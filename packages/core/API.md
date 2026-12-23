@@ -614,6 +614,9 @@ import from it. The comment of each function in `src/` is its reference.
 - Forms: `observeFailedSubmission`, `setOwnValidity` (keeps a custom validity of the
   application), `observeReadonlyChoice`, `setCheckboxGroupValidity`,
   `rewriteInputText`, `stepNumberInput`, `isNumberStepLimit`, `clampRange`,
+  the parts of Slider and RangeSlider (`getSliderScale`, `getRangeProgress`, `getRangeOrigin`,
+  `getRangeMidpoint`, `getSliderMarks`, `nearestMark`, `getMarkForKey`, `moveRangeThumb`, and
+  `bindSlider` for the pointer and the keys),
   `isFileDrag`, `createFileUploadAnnouncer`, `observeFieldFocus`,
   `bindGroupLabel`, and the parts of DateFields and IdentifierField.
 - Checking a value: `getValidateOn` (when a field checks), `getValidationIssue`,

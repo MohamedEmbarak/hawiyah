@@ -151,22 +151,28 @@ export const arabicExpandedGuides: Record<string, GuideInput> = {
   slider: localized('slider', {
     summary: 'اختيار قيمة رقمية واحدة عبر شريط نطاق أصلي مسمّى. يناسب الضبط النسبي أكثر من الإدخال الرقمي الدقيق.',
     usage: `<label class="hw-field"><span class="hw-label">مستوى الصوت</span>
-  <input class="hw-slider" type="range" name="volume" min="0" max="100" step="5" value="40">
+  <input class="hw-slider" type="range" name="volume" data-hw="slider" min="0" max="100" step="5" value="40">
 </label>`,
-    lifecycle: ['اعرض شريطًا ذا حدود رقمية منتهية وقيمة ابتدائية.', 'يتولى المتصفح التفاعل بالمؤشر ولوحة المفاتيح. يعيد onValueChange في React عددًا؛ ويمكن الاستماع إلى input في HTML.', 'تعيد إعادة الضبط القيمة الابتدائية وتبلغ عنها إذا تغيّرت. لا يحتاج الشريط البسيط إلى متحكم إضافي.'],
-    api: ['حدود النطاق ومقدار التغيير.', 'القيمة الرقمية الحالية أو الابتدائية ومعالج التغييرات في React.', 'تضيف showValue المخرج الظاهر output.hw-slider-value. تقدّم formatValue نصه وaria-valuetext للحقل، ولا تُكتب aria-valuetext إلا معها.', 'القيمة الابتدائية؛ وبدونها يبدأ الشريط من منتصف المسافة بين min وmax.'],
+    lifecycle: ['اعرض شريطًا ذا حدود رقمية منتهية وقيمة ابتدائية.', 'يتولى المتصفح التفاعل بالمؤشر ولوحة المفاتيح. يعيد onValueChange كل عدد، ويعيد onCommit التغيير المكتمل (في HTML: hw:change بالقيمة {value} ثم {commit}).', 'تعيد إعادة الضبط القيمة الابتدائية وتبلغ عنها إذا تغيّرت. يلوّن createSlider الشريط حتى القيمة؛ وبدونه يعمل الحقل الأصلي بشريط غير ملوّن.'],
+    api: ['حدود النطاق ومقدار التغيير.', 'القيمة الرقمية الحالية أو الابتدائية ومعالج التغييرات في React.', 'تضيف showValue المخرج الظاهر output.hw-slider-value. تقدّم formatValue نصه وaria-valuetext للحقل.', 'علامات بنصوصها أسفل الشريط، ونصّا طرفيه. تُقرأ القيمة الواقعة على علامة بنص العلامة عند غياب formatValue.', 'القيمة الابتدائية؛ وبدونها يبدأ الشريط من منتصف المسافة بين min وmax.'],
     accessibility: ['وفّر تسمية ظاهرة ونصًا يوضح الوحدة.', 'استخدم aria-valuetext عندما يحتاج العدد إلى تفسير قابل للقراءة.', 'وفّر NumberField إذا كان اختيار قيمة دقيقة على الشريط صعبًا.'],
   }),
   'range-slider': localized('range-slider', {
     summary: 'اختيار حد أدنى وحد أعلى عبر حقلي نطاق أصليين. يتوقف كل مقبض عند الآخر حتى تبقى القيمتان مرتبتين.',
-    usage: `<fieldset class="hw-range-slider" data-hw="range-slider" data-hw-range-label="{lower} – {upper}">
-  <legend>نطاق الميزانية</legend>
-  <label>الحد الأدنى<input class="hw-slider" type="range" data-hw-lower name="minimum" min="0" max="100" value="20"></label>
-  <label>الحد الأعلى<input class="hw-slider" type="range" data-hw-upper name="maximum" min="0" max="100" value="80"></label>
-  <output data-hw-range-output></output>
+    usage: `<fieldset class="hw-field hw-range-slider" data-hw="range-slider" data-hw-range-label="{lower} – {upper}">
+  <legend class="hw-label">نطاق الميزانية</legend>
+  <div class="hw-range-slider-labels">
+    <span><label class="hw-label" for="minimum">الحد الأدنى</label></span>
+    <span><label class="hw-label" for="maximum">الحد الأعلى</label></span>
+  </div>
+  <div class="hw-range-slider-track">
+    <input class="hw-slider" type="range" id="minimum" data-hw-lower name="minimum" min="0" max="100" value="20">
+    <input class="hw-slider" type="range" id="maximum" data-hw-upper name="maximum" min="0" max="100" value="80">
+  </div>
+  <output class="hw-range-slider-value" data-hw-range-output></output>
 </fieldset>`,
-    lifecycle: ['هيّئ حقلي النطاق بعد تركيبهما بحدود متوافقة؛ تُضبط القيم الابتدائية داخل النطاق وبترتيب صحيح.', 'تصدر حركة المقبض hw:change بالقيمة {value:[lower,upper]}، وتبقى القيمتان الأصليتان جزءًا من بيانات النموذج.', 'تعيد إعادة الضبط النطاق الابتدائي وتصدر hw:change إذا تغيّرت القيمة. يمنع وضع القراءة فقط التعديل دون افتراض أن range يدعم readonly أصلًا.', 'يستعيد destroy القيم والصفات ونص المخرج الأصلي.'],
-    api: ['علامتان لحقلي النطاق المسمّيين.', 'حدود مشتركة منتهية ومعالج يستقبل زوج القيم.', 'النطاق المرتب الحالي؛ قراءة فقط من المتحكم.', 'النص الظاهر لمخرج النطاق؛ ولا يُعرض مخرج بدونه (في Vanilla: مطلوب عند وجود [data-hw-range-output]).', 'تكتب formatValue قيمة aria-valuetext لكل مقبض، ولا تحمل الحقول هذه السمة بدونها. وتنسّق locale الاختيارية في Vanilla أعداد نص النطاق عند غياب formatValue.', 'تسميتان مستقلتان مطلوبتان للمقبضين (في Vanilla: التسميتان المكتوبتان في البنية).', 'الزوج الابتدائي؛ وبدونه يبدأ المقبضان عند [min, max].'],
+    lifecycle: ['هيّئ حقلي النطاق بعد تركيبهما بحدود متوافقة؛ تُضبط القيم الابتدائية داخل النطاق وبترتيب صحيح.', 'تصدر حركة المقبض hw:change بالقيمة {value:[lower,upper]}، ويصدر التغيير المكتمل بالقيمة {commit:[lower,upper]}، وتبقى القيمتان الأصليتان جزءًا من بيانات النموذج.', 'تعيد إعادة الضبط النطاق الابتدائي وتصدر hw:change إذا تغيّرت القيمة. يمنع وضع القراءة فقط التعديل دون افتراض أن range يدعم readonly أصلًا.', 'يستعيد destroy القيم والصفات ونص المخرج الأصلي.'],
+    api: ['علامتان لحقلي النطاق المسمّيين.', 'حدود مشتركة منتهية ومعالج يستقبل زوج القيم.', 'النطاق المرتب الحالي؛ قراءة فقط من المتحكم.', 'النص الظاهر لمخرج النطاق؛ ولا يُعرض مخرج بدونه (في Vanilla: مطلوب عند وجود [data-hw-range-output]).', 'تكتب formatValue قيمة aria-valuetext لكل مقبض، وبدونها لا تحملها إلا قيمة واقعة على علامة، ونصها نص العلامة. وتنسّق locale الاختيارية في Vanilla أعداد نص النطاق عند غياب formatValue.', 'تسميتان مستقلتان مطلوبتان للمقبضين (في Vanilla: التسميتان المكتوبتان في البنية).', 'الزوج الابتدائي؛ وبدونه يبدأ المقبضان عند [min, max].'],
     accessibility: ['سمِّ كل حد على حدة؛ لا تكفي تسمية المجموعة وحدها.', 'حافظ على التعديل بالأسهم وميّز القيمتين بالنص.', 'لا تعتمد على اللون وحده لتحديد المقبض النشط.'],
     frameworkNotes: 'يقبل React زوجًا في value أو defaultValue ومعالج onValueChange. يرسل lowerName وupperName القيمتين باسمين، أو يرسل name مكررًا. تضبط min وmax وstep الحقلين الأصليين.',
   }),

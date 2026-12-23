@@ -38,7 +38,7 @@ jobs:
       - run: tar xzf built.tgz
       - name: Run
         run: |
-          pnpm exec vitest run --reporter=default packages/angular/test packages/vanilla/test packages/styles/test packages/react packages/vue/test tests 2>&1 | tee try.log
+          pnpm exec vitest run --reporter=default packages/angular/test packages/vanilla/test packages/styles/test packages/react packages/vue/test tests packages/core/test 2>&1 | tee try.log
       - name: Report
         if: always()
         run: node .github/try-report.mjs unit-1

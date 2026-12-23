@@ -130,9 +130,11 @@ for (const [framework, language, locale] of projects) {
         case 'range-slider': {
           const lower = form.getByRole('slider', {name: ar ? 'الحد الأدنى للأيام' : 'Minimum days'});
           const upper = form.getByRole('slider', {name: ar ? 'الحد الأعلى للأيام' : 'Maximum days'});
-          await expect(lower).toHaveAttribute('max', '80');
-          await expect(upper).toHaveAttribute('min', '20');
-          await upper.press('Home'); await lower.press('Home'); await upper.press('Home');
+          // Each thumb has the whole scale and stops at the other one.
+          await expect(lower).toHaveAttribute('max', '100');
+          await expect(upper).toHaveAttribute('min', '0');
+          await upper.press('Home'); await expect(upper).toHaveValue('20');
+          await lower.press('Home'); await upper.press('Home');
           await expect(output).toHaveText('0 – 0');
           expect(await submitted(form, 'minDays')).toBe('0');
           expect(await submitted(form, 'maxDays')).toBe('0');

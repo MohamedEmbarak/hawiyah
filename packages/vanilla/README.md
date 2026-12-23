@@ -260,8 +260,8 @@ No controller chooses a locale, reads `lang` or falls back to the host locale. A
 
 Output is unchanged when the application passes the locale that used to be the default (`ar-SA`).
 
-`createRangeSlider` takes an optional `locale` for the numbers of its range label
-(see [Forms](#forms)).
+`createSlider` and `createRangeSlider` take an optional `locale` for the numbers in
+their outputs (see [Forms](#forms)).
 
 ## Forms
 
@@ -274,7 +274,10 @@ label shows one marker as the last child of its `label.hw-label` or
 The marker is never the only carrier: text-like controls keep `required`, radio
 groups keep it on each radio, and MultiSelect, TagInput and a multiple
 ToggleGroup explain the requirement in their hint. No controller adds or removes the marker. A Slider is a
-labelled range input; the application writes its own output next to it.
+labelled range input. `createSlider(input)` (`data-hw="slider"` on the input) fills its
+track up to the value, writes each `output.hw-slider-value` whose `for` names it, places
+the authored `.hw-slider-marks` and reports the finished change; without it the native
+control works with a plain track. See [EXPANSION-API.md](EXPANSION-API.md).
 
 **Native form reset.** A reset of the owning form (also through the `form`
 attribute) is a value change made by the form. Each controller returns to the
@@ -367,7 +370,7 @@ empty value `[]`, values submitted as hidden inputs under `data-hw-name`;
 `data-hw-required="true"` with `data-hw-required-message` asks for at least one
 option, through a visually hidden unnamed checkbox that the controller adds and
 that blocks the submission. Read-only is `data-hw-readonly="true"`. See
-[EXPANSION-API.md](EXPANSION-API.md) for RangeSlider, TagInput, PinInput,
+[EXPANSION-API.md](EXPANSION-API.md) for Slider, RangeSlider, TagInput, PinInput,
 MultiSelect, PasswordField and FileDropzone.
 
 **RadioGroup and CheckboxGroup.** `createRadioGroup` (`data-hw="radio-group"`) and
