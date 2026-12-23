@@ -24,7 +24,8 @@
 .hw-result:first-child { padding-block-start: 0; }
 .hw-result:last-child { padding-block-end: 0; }
 .hw-result + .hw-result { border-block-start: 1px solid var(--hw-color-border); }
-.hw-result-body { flex: 1 1 0%; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-2); min-inline-size: 0; overflow-wrap: anywhere; }
+/* It begins with one pixel, so that a picture as wide as the list gets the row below. */
+.hw-result-body { flex: 1 1 1px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-2); min-inline-size: 0; overflow-wrap: anywhere; }
 .hw-result-title { margin: 0; font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
 .hw-result-description { margin: 0; color: var(--hw-color-text-muted); }
 .hw-result-metadata { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-1) var(--hw-space-4); color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
