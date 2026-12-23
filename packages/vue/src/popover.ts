@@ -1,9 +1,9 @@
-import { defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { computed, defineComponent, h, mergeProps, onBeforeUnmount, onMounted, ref, useId } from "vue";
 import type { PropType, Slot, SlotsType } from "vue";
 import { focusClickedTrigger, restoreFocus } from "@hawiyah/core/internal";
 import type { ButtonVariant } from "./button.js";
 import { controlHandle, needText, rootLabel, useValue, withoutName } from "./shared.js";
-import { usePanelInView } from "./panel.js";
+import { usePanelInView, useFocusReturn, useClosedWhileDisabled } from "./panel.js";
 
 /** For the application's own trigger, as a whole: `v-bind="attrs"`. */
 interface PopoverTriggerAttrs { disabled?: boolean; "aria-expanded": boolean; "aria-controls": string; onClick: () => void }
@@ -35,16 +35,18 @@ export const Popover = defineComponent({
       props.defaultOpen,
       (v) => emit("update:open", v),
     );
+    const shown = computed(() => model.value.value && !props.disabled);
     const close = (focus = false) => {
-      model.set(false);
       if (focus) restoreFocus(trigger());
+      model.set(false);
     };
-    usePanelInView(panel, () => model.value.value, () => props.align);
+    usePanelInView(panel, () => shown.value, () => props.align);
+    const leave = useFocusReturn(panel, () => shown.value, trigger);
     const outside = (event: Event) => {
       if (model.value.value && !root.value?.contains(event.target as Node))
-        close();
+        leave(close);
     };
-    watch(() => props.disabled, (disabled) => { if (disabled && model.value.value) close(); });
+    useClosedWhileDisabled(() => props.disabled && model.value.value, close);
     onMounted(() =>
       root.value?.ownerDocument.addEventListener("pointerdown", outside),
     );
@@ -53,7 +55,7 @@ export const Popover = defineComponent({
     );
     expose({
       ...controlHandle(root, trigger),
-      close: () => close(true),
+      close: () => close(),
       show: () => {
         if (!props.disabled) model.set(true);
       },
@@ -61,9 +63,9 @@ export const Popover = defineComponent({
     // `disabled` is left out while false, so that the disabled state of the application's own element stands.
     const triggerAttrs = () => ({
       ...(props.disabled ? { disabled: true } : {}),
-      "aria-expanded": model.value.value,
+      "aria-expanded": shown.value,
       "aria-controls": id,
-      onClick: () => { if (!props.disabled) { focusClickedTrigger(trigger()); model.set(!model.value.value); } },
+      onClick: () => { if (!props.disabled) { focusClickedTrigger(trigger()); model.set(!model.asked()); } },
     });
     return () =>
       h(
@@ -87,7 +89,7 @@ export const Popover = defineComponent({
           },
         }),
         [
-          slots.trigger?.({ attrs: triggerAttrs(), open: model.value.value }) ?? h(
+          slots.trigger?.({ attrs: triggerAttrs(), open: shown.value }) ?? h(
             "button",
             { type: "button", class: "hw-button", "data-variant": props.triggerVariant, ...triggerAttrs() },
             needText("Popover", "triggerLabel", props.triggerLabel, "no trigger slot is given"),
@@ -101,9 +103,9 @@ export const Popover = defineComponent({
               role: "region",
               "aria-label": rootLabel("Popover", props.label, attrs),
               "aria-labelledby": attrs["aria-labelledby"],
-              hidden: !model.value.value,
+              hidden: !shown.value,
             },
-            slots.default?.({ close: () => close(true) }),
+            slots.default?.({ close: () => { if (model.asked()) close(true); } }),
           ),
         ],
       );

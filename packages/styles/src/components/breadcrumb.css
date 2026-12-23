@@ -34,7 +34,7 @@
 .hw-breadcrumb a { color: var(--hw-color-link-neutral); transition: color var(--hw-profile-breadcrumb-duration, 0ms) ease; }
 .hw-breadcrumb a:visited { color: var(--hw-color-link-neutral); }
 .hw-breadcrumb a:hover { color: var(--hw-color-link-neutral-hover); }
-.hw-breadcrumb a:focus-visible { color: var(--hw-color-link-neutral); text-decoration: none; outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; }
+.hw-breadcrumb a:focus-visible { color: var(--hw-color-link-neutral); text-decoration: none; outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
 .hw-breadcrumb a:active { color: var(--hw-color-link-neutral-active); }
 .hw-breadcrumb [aria-current='page'] { color: var(--hw-color-breadcrumb-current); font-weight: var(--hw-profile-breadcrumb-weight, var(--hw-weight-medium)); }
 .hw-breadcrumb [aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }

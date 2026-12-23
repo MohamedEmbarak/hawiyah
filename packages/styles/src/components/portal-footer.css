@@ -28,6 +28,21 @@
   background: var(--hw-dga-on, var(--hw-color-canvas)) var(--hw-dga-off, var(--hw-color-footer));
   color: var(--hw-dga-on, var(--hw-color-text)) var(--hw-dga-off, var(--hw-color-on-footer));
 }
+/* What stands on the footer takes the colour of its text (data-on-color in foundations.css). Its tint is that of the button
+   outline-white, with 28% in place of 30% while it is pressed, so that the text keeps 4.5:1. In dark the footer is the brand
+   green, which needs the black tint. The footer of the other theme has the colour of the page: there the switch, which has no
+   fallback here, makes the three invalid, as if they were not written. */
+.hw-portal-footer:where(:not([data-on-color])) {
+  --hw-on-color: var(--hw-dga-on) var(--hw-color-on-footer);
+  --hw-on-color-hover: var(--hw-dga-on) rgb(0 0 0 / .08);
+  --hw-on-color-pressed: var(--hw-dga-on) rgb(0 0 0 / .16);
+}
+@supports (color: light-dark(white, black)) {
+  .hw-portal-footer:where(:not([data-on-color])) {
+    --hw-on-color-hover: var(--hw-dga-on) light-dark(color-mix(in srgb, var(--hw-color-on-footer) 20%, transparent), rgb(0 0 0 / .08));
+    --hw-on-color-pressed: var(--hw-dga-on) light-dark(color-mix(in srgb, var(--hw-color-on-footer) 28%, transparent), rgb(0 0 0 / .16));
+  }
+}
 .hw-portal-footer nav a, .hw-portal-footer > p, .hw-portal-footer > small { color: var(--hw-dga-on, var(--hw-color-primary-text)) var(--hw-dga-off, var(--hw-color-on-footer)); }
 .hw-portal-footer a:focus-visible { outline-color: currentColor; }
 .hw-portal-footer > .hw-service-container { inline-size: min(80rem, 100%); }

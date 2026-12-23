@@ -14,11 +14,12 @@ The published `styles.css` is one flat stylesheet: the build inlines the tokens
 from `@hawiyah/tokens/tokens.css` and every component file in source order, so it
 contains no `@import` and a page can link it directly, without a bundler. Fonts
 and icons are referenced relative to the file, so serve the package's `dist`
-directory as it is (for example, copy `dist/styles.css` together with
-`dist/assets/`):
+directory as it is (for example, copy `dist/styles.min.css` together with
+`dist/assets/`). `styles.min.css` has the rules of `styles.css` without its comments
+and spaces, for a page that no build step makes smaller:
 
 ```html
-<link rel="stylesheet" href="/vendor/hawiyah/styles.css">
+<link rel="stylesheet" href="/vendor/hawiyah/styles.min.css">
 <!-- Optional, only for a new application whose base styling you own: -->
 <link rel="stylesheet" href="/vendor/hawiyah/reset.css">
 ```
@@ -59,13 +60,15 @@ compiler, or CSS-in-JS runtime.
 | Family | Classes and attributes |
 | --- | --- |
 | Actions | `hw-button`; `data-variant="primary|default|secondary|outline|outline-white|light|danger|ghost|soft|link"`; `data-size="sm|md|lg"`; `data-icon-only` |
-| Icons | `hw-icon-button`; `data-shape="square|circle"`; `hw-icon-background` with `data-size="xs|md|xl"` |
+| Icons | `hw-icon` with `data-icon` and `data-size="sm|md|lg|xl|2xl"`; `hw-icon-button`; `data-shape="square|circle"`; `hw-icon-background` with `data-size="xs|md|xl"`; `hw-icon-background` with `data-variant="featured"`, `data-size="sm|md|lg|xl"`, `data-tone`, `data-style="light|outline|dark"`, `data-shape="square"` ([Featured icon](../../docs/dga-featured-icons.md)) |
 | Forms | `hw-field`, `hw-label`, `hw-input`, `hw-textarea`, `hw-select`, `hw-hint`, `hw-error`; `aria-invalid="true"` |
-| Date fields | `hw-date-fields` on the `fieldset`, `hw-date-fields-inputs` around the three labels |
+| Date fields | `hw-date-fields` on the `fieldset`, `hw-date-fields-inputs` around the three labels; `data-size` and `data-variant` on the `fieldset` and on each `hw-input` |
 | Date field parts | `hw-date-fields-part` on each label; `data-part="day|month|year"`; `--hw-date-fields-part-size` (5rem) and `--hw-date-fields-year-size` (7rem) set the widths |
 | Identifier field | `hw-identifier-field` on the `hw-input` |
 | Search | `hw-search-field`, `hw-search-control`, `hw-search-clear`, `hw-search-suggestions`, `hw-search-option`, `hw-search-submit`; composition: `hw-search-form`, `hw-search-terms`, `hw-search-term`, `hw-search-advanced`; active option uses `aria-selected="true"` |
 | Choices | `hw-choice` on a label; `hw-checkbox`, `hw-radio`, `hw-switch` on native inputs |
+| Choice groups | `hw-radio-group` and `hw-checkbox-group` on a `fieldset` with `hw-field`; `data-orientation="vertical|horizontal"` |
+| Choice group parts | `hw-choice-list` around the options; `hw-choice-description` on the text under the label of an option |
 | Tabs | `hw-tabs`, `hw-tab-list`, `hw-tab`, `hw-tab-panel`; `aria-selected`; optional vertical `aria-orientation` |
 | Tab overflow | `hw-tab-bar`, `hw-tabs-overflow` (`details`), `hw-tab-overflow-trigger` (`summary`), `hw-tab-overflow-menu`, `hw-tab-overflow-item`; controller-owned `data-hw-overflow-hidden`; [source and keyboard notes](../../docs/nic-tabs.md) |
 | Content navigation | `hw-content-nav`, `hw-content-nav-heading`, `hw-content-nav-list`, `hw-content-nav-sublist`, `hw-content-nav-link`, `hw-content-nav-marker`, `hw-content-nav-label`; `aria-current="location"`; optional `data-sticky="true"`, `--hw-content-nav-top`, `--hw-content-nav-bottom-reserve`, `--hw-content-nav-indent` |
@@ -73,13 +76,20 @@ compiler, or CSS-in-JS runtime.
 | Combobox | `hw-combobox`, `hw-input`, `hw-listbox`, `hw-option`; `data-active` for keyboard focus, `aria-selected` for committed selection; `--hw-listbox-max-block-size` sets the height of the open list (default `18rem`), and an option row is `--hw-control-height` tall, padding included, unless its label wraps |
 | Surfaces | `hw-card`, `hw-card-header`, `hw-card-body`, `hw-card-footer` |
 | Feedback | `hw-badge` and `hw-alert`; `data-tone="neutral|success|warning|danger|info"` (neutral is badge default); badges support `data-variant="soft|outline|dot"` and `hw-badges` wrapping groups; [source notes](../../docs/nic-badges.md) |
+| Error summary | `hw-error-summary`, with `hw-error-summary-title` on its heading and `hw-error-summary-list` on its list of links |
 | Data | `hw-table-wrap`, `hw-table`, `hw-pagination`, `hw-breadcrumb`; native table semantics, `aria-current="page"`; `data-numeric` on numeric cells; `data-selected` on the `tr` of a selected row |
 | Pagination | `hw-pagination-item`, `hw-pagination-arrow`, `hw-pagination-gap` (`details`), `hw-pagination-gap-trigger` (`summary`), `hw-pagination-menu`, `hw-pagination-jump`; [source and keyboard notes](../../docs/nic-pagination.md) |
 | Rating | `hw-rating` for native integer radios; `hw-rating-display`, `hw-rating-stars`, `hw-rating-star`, `hw-rating-fill`, `hw-rating-score` for non-interactive fractional scores; [source and accessibility notes](../../docs/nic-rating.md) |
 | Disclosure | `hw-accordion`; `hw-accordion-item` on `details`; `hw-accordion-trigger` on `summary`; optional `hw-accordion-content` |
 | Popover and menu | `hw-popover`, `hw-popover-panel`, `hw-menu`, `hw-menu-content`, `hw-menu-item`; `data-align="start|end"` on the root; an open panel is moved by the controller-owned `--hw-panel-shift` to stay inside the viewport |
 | Status | `hw-progress`, `hw-skeleton`, `hw-spinner`, `hw-avatar`, `hw-divider` |
+| Mark on a corner | `hw-indicator-mark`; `data-dot`; `data-tone="danger|primary|neutral|info|success|warning"`; [shared rules](#rules-that-components-share) |
+| Colored surface | `data-on-color="true|false"` on the surface; what stands on it reads `--hw-on-color`, `--hw-on-color-hover` and `--hw-on-color-pressed`; [shared rules](#rules-that-components-share) |
 | Avatar options | `hw-avatar`; `data-size="40|64|80|120|sm|md|lg|xl"`, `data-variant="circle|square"`; [geometry and theme notes](../../docs/nic-avatars.md) |
+| Filter panel | `hw-filter-panel` on the `form`, with `data-open="true|false"`, the state of the content below 48rem |
+| Filter panel parts | `hw-filter-panel-toggle`, `hw-filter-panel-count`, `hw-filter-panel-content`, `hw-filter-panel-actions`; `hw-filter-group` on `details`, `hw-filter-group-summary`, `hw-filter-group-content`; `hw-applied-filters` around the list of chips |
+| Results view | `hw-results` on the `section`, with `data-status="ready|loading|empty|error"` |
+| Results view parts | `hw-results-header`, `hw-results-title`, `hw-results-status`, `hw-results-controls`, `hw-results-control`, `hw-results-content`, `hw-results-pagination` |
 | Workflow | `hw-toolbar`, `hw-chip`, `hw-empty`, `hw-stepper`, `hw-step`, `hw-timeline`, `hw-upload`, `hw-tooltip` |
 | Step progress | `hw-stepper-responsive` with `data-display="responsive|radial|list"` and `data-tone="primary|neutral"` |
 | Step progress parts | `hw-stepper-mobile`, `hw-stepper-ring` (`--hw-step-progress` sets its fill), `hw-stepper-summary` |
@@ -154,18 +164,71 @@ A state looks the same in every control, in both modes and in the three themes:
 
 | State | Look | Set by |
 | --- | --- | --- |
-| Under the pointer | A fill in `--hw-color-surface-hover`, or in `--hw-color-primary-subtle-hover` where the fill at rest is `--hw-color-primary-subtle`. | `:hover` |
+| Under the pointer | A row, a day or a button without a fill gets `--hw-color-surface-hover`, and a soft or selected one `--hw-color-primary-subtle-hover`. A filled button takes the next step of its color, a text field changes its edge, and a checkbox or a radio button shows a round halo. | `:hover` |
 | Focused | A ring of `--hw-focus-width` (2px) that stands `--hw-focus-offset` (2px) away from the control. Where controls are joined, as in a toggle group, it lies inside the edge. A text field that can be edited shows a line at its bottom edge instead in the DGA theme. | `:focus-visible` |
 | Unavailable | Text in `--hw-color-on-disabled`, the label of a choice too, and an edge in `--hw-color-border`. No opacity, and no box around a variant that has none, such as `ghost`. | `disabled`; `aria-disabled="true"` on a button |
-| Read-only | Text at full strength, the edge of an active field and a fill in `--hw-color-surface-hover`. Nothing answers the pointer. | `readonly` on a field or a choice, `aria-readonly="true"` on a slider, `data-hw-readonly="true"` on a toggle group or a rating |
+| Read-only | Text at full strength, the edge of an active field and a fill in `--hw-color-surface-hover`. Nothing answers the pointer. | `readonly` on a field or a choice, `aria-disabled="true"` on a file input, `aria-readonly="true"` on a slider or a calendar grid, `data-hw-readonly="true"` on a toggle group, a rating, a multi-select or a drop zone |
 | Invalid | An edge in `--hw-color-danger`, which is dashed in forced colors. | `aria-invalid="true"` on the control, or on the `fieldset` of a group |
-| Busy | The colors of the button at rest and a turning ring, which stands still under reduced motion. The ring takes the place of the first icon, so nothing moves; without an icon it follows the text. | `aria-busy="true"` on a button |
+| Busy | The colors of the button at rest and a turning ring, which stands still and fades under reduced motion. The ring takes the place of the first icon, so nothing moves; without an icon it follows the text. | `aria-busy="true"` on a button |
 
 A control in a `fieldset` has no frame of the browser, and its `legend` stands above
 the controls as the label of a field does. An autofilled field keeps the fill, the text
 color and the line of the library. An attached button group without `data-orientation`
 stands as one column below 36rem when a button in it has text;
 `data-orientation="horizontal"` keeps the row.
+
+### Rules that components share
+
+**A mark on a corner.** `.hw-indicator-mark` puts a count, or with `data-dot` a dot, on the
+upper end corner of its parent, which keeps its size. It is red; `data-tone` takes `neutral`,
+`primary`, `info`, `success` or `warning`. In a browser without `:has()`, such as Firefox 120, it
+stands on the corner of a button, and beside the icon in every other parent. The words belong to
+the name of the control:
+
+```html
+<button class="hw-button hw-icon-button" type="button" aria-label="Messages, 3 unread">
+  <span class="hw-icon" data-icon="message-01" aria-hidden="true"></span>
+  <span class="hw-indicator-mark" aria-hidden="true">3</span>
+</button>
+```
+
+**A colored surface.** `data-on-color="true"` on a hero or a bar in the brand color gives what
+stands on it three values: `--hw-on-color` for text, icons and focus rings,
+`--hw-on-color-hover` and `--hw-on-color-pressed` for the fill under the pointer. They are not
+set anywhere else, so a rule names its usual color as the fallback:
+
+```css
+.site-bar { background: var(--hw-color-primary); color: var(--hw-color-on-primary); }
+.site-bar-action { color: var(--hw-on-color, var(--hw-color-link)); }
+.site-bar-action:hover { background: var(--hw-on-color-hover, var(--hw-color-surface-hover)); }
+```
+
+The tints are black, because white text on the brand green falls below 4.5:1 under a white
+one. A dark neutral surface has the opposite need and sets the three from its own text color:
+
+```css
+.site-notice {
+  background: var(--hw-color-inverse);
+  color: var(--hw-color-on-inverse);
+  --hw-on-color: var(--hw-color-on-inverse);
+  --hw-on-color-hover: color-mix(in srgb, var(--hw-on-color) 20%, transparent);
+  --hw-on-color-pressed: color-mix(in srgb, var(--hw-on-color) 30%, transparent);
+}
+```
+
+The portal footer does this by itself. A light card on a colored surface takes the values
+back with `data-on-color="false"`; dialogs, menus, lists and tooltips that open there do so
+without it.
+
+**What stays at the edges of the window.** A sticky header, a bar at the bottom, the question
+about cookies and a floating button write their sizes to `html`: `--hw-sticky-offset`,
+`--hw-floating-offset`, `--hw-cookie-consent-size` and `--hw-floating-block-size`. The heading
+that a link leads to and the control that receives the focus then stop beside them, not under
+them (`scroll-padding`). Each is 0 until something writes it.
+
+**The page behind a modal dialog.** `data-hw-scroll-locked` on `html` keeps it still on the
+screen and leaves it whole on paper; the value `gutter` keeps the place of a scroll bar that
+takes space.
 
 ## Opt-in fonts
 
@@ -206,9 +269,9 @@ are embedded in the SVG; Aref Ruqaa is not a runtime dependency or a font reques
 ## Curated interface icons
 
 The shared stylesheet includes 62 self-hosted Hugeicons Stroke Rounded icons.
-They work in vanilla, React, Vue and Angular without a renderer dependency; each
-framework owns the ordinary `span` it renders. In React use `className` in place
-of `class` in this example:
+React and Vue render one with `Icon`, Angular with `hw-icon`; the type `IconName`
+of `@hawiyah/core` lists the names. The markup is the same everywhere, and HTML
+writes it by hand:
 
 ```html
 <button type="button" class="hw-button hw-icon-button" data-variant="ghost" aria-label="بحث">
@@ -235,10 +298,28 @@ commit recorded with its SHA-256 in `assets/icons/provenance.json`:
 | Display preferences | `sun-03`, `moon-02`, `translate`, `left-to-right-list-bullet`, `right-to-left-list-bullet` |
 | Brand | `github` |
 
-Only `arrow-left-01`, `arrow-right-01`, `arrow-left-02`, `arrow-right-02` and
-`arrow-up-right-01` mirror in right-to-left, and only with `data-directional="true"`
-(their `directionalOptIn` in the provenance file). The two text-direction icons,
-`play` and the brand mark keep their physical orientation.
+`saudi-riyal` is the sign of the currency. It comes with `riyal.css`, not from Hugeicons, and
+is used in the same way.
+
+An icon mirrors in right-to-left only with `data-directional="true"`. The components
+write it for `arrow-left-01`, `arrow-right-01`, `arrow-left-02`, `arrow-right-02` and
+`arrow-up-right-01` (their `directionalOptIn` in the provenance file). The two
+text-direction icons, `play` and the brand mark keep their physical orientation.
+
+A name without artwork draws nothing; in development React, Vue and Angular say so in the console.
+
+An icon of the application is a CSS rule that sets `--hw-icon-image`. Any single-colour
+SVG or PNG with a transparent ground serves; the mask draws it in the colour of the text:
+
+```css
+.hw-icon[data-icon='stamp'] { --hw-icon-image: url('/icons/stamp.svg'); }
+```
+
+Write the address from the root of the site, as here. The browser looks for a relative one
+beside the stylesheet of Hawiyah, where the mask stands; it is right only when a bundler
+rewrites it.
+
+An own arrow that means forward or back takes `data-directional="true"` too.
 
 The CSS alpha mask uses `currentColor` and defaults to
 `1.5rem` (24px at the usual root size). Set the scoped `--hw-icon-size` variable
@@ -252,13 +333,14 @@ inside framework wrappers. Target dimensions follow the selected density;
 `--hw-icon-size` still overrides the artwork. Use `data-shape="circle"` for a round
 action. Background icons are noninteractive decoration: `.hw-icon-background`
 uses 48px circles; `data-size="xs"` uses 30px and `xl` remains 48px as in the source.
-Set `data-size="sm|md|lg|xl|2xl"` on `.hw-icon` for 14/20/24/30/48px artwork.
+Set `data-size="sm|md|lg|xl|2xl"` on `.hw-icon` for 14/20/24/30/48px artwork. Above
+24px the Platforms Code asks for the Featured icon, so the components offer the first
+three sizes.
 Keep the wrapper hidden for decoration or give it meaningful image semantics.
 
-Only left/right arrows with `data-directional="true"` mirror in RTL. Use this for
-semantic forward/back navigation, not physical direction. Other glyphs keep their
-orientation. Do not apply mirroring to logos, flags, text alignment, or media
-controls by default. Forced-colors mode retains a system-colored mask.
+Use `data-directional="true"` for semantic forward/back navigation, not for a
+physical direction, and never for logos, flags, text alignment or media controls.
+Forced-colors mode retains a system-colored mask.
 
 SVG files are unchanged from a pinned commit of the official MIT-licensed
 [Hugeicons repository](https://github.com/hugeicons/hugeicons). The original ten names map to
@@ -283,13 +365,33 @@ compositions. `hw-service-container` provides the 1280px content region;
 `hw-form-layout` supports a desktop progress column and a single-column mobile
 flow. `hw-stepper-responsive` groups the desktop list with a mobile summary;
 `hw-stepper-ring` uses `--hw-step-progress` for its decorative progress ring.
-Provide an accessible current/total label alongside that ring.
+Provide an accessible current/total label alongside that ring:
+`hw-stepper-summary` holds the place in the sequence (`hw-stepper-position`), the
+current step in a `strong` element and the next step (`hw-stepper-next`).
 
 Keep source order meaningful: progress summary, form, then contextual guidance.
 Portal headers/footers retain their public `hw-portal-*` classes. The adapters
 provide responsive disclosure behavior; vanilla uses `createPortalHeader` or
 `enhance`. Template content, validation and integrations remain application responsibilities.
 The Figma-derived examples are available in the guide's template gallery.
+
+### Content policy
+
+A content security policy needs no exception for the stylesheet: it is a file, its icons
+and fonts are files beside it, and it holds no address with data in it. What a component
+hands to it on the server stands in a `style` attribute, as custom properties only:
+
+| Component | Custom properties |
+| --- | --- |
+| Layout components, AppShell and PageHeader | `--hw-layout-*` |
+| Carousel | `--hw-carousel-index` |
+| RatingDisplay | `--hw-rating-fill` |
+| StepProgress | `--hw-step-progress` |
+| TreeView | `--hw-tree-depth` |
+
+The smallest header is `default-src 'self'; style-src 'self'; style-src-attr
+'unsafe-inline'`. A site that refuses attributes as well sets the layout values in its own
+stylesheet, on a class of its own: `.request-cards { --hw-layout-columns: 3; }`.
 
 ### Opt-in mobile control sizing
 
@@ -318,9 +420,24 @@ track (`--hw-ease-switch-track`) and thumb (`--hw-ease-switch`). Spinners use
 `--hw-duration-spinner: 1000ms` for a linear full rotation. Hawiyah keeps its original
 180 ms switch and 700 ms spinner defaults. Override these roles independently
 of generic durations. Reduced-motion preferences stop button/switch/field
-transitions and loading animations while preserving state and focus behavior.
+transitions while preserving state and focus behavior.
 The reference JSON records source nodes and the four-segment spinner mapping;
 these values do not establish universal DGA motion or visual parity.
+
+Every ring that says "busy", such as the spinner and the ring of a busy button, moves by one
+property, `--hw-animation-busy`. It turns with `--hw-duration-spinner`; under reduced motion
+the ring stands still and fades between full and 45% opacity over two seconds, so that it
+does not look like a drawing. Skeletons and a progress bar without a value do not move then.
+`--hw-animation-busy: none` stops the rings inside the element it is set on. For the whole
+page, name the parts with a theme of their own as well:
+
+```css
+:root, [data-hw-theme] { --hw-animation-busy: none; }
+```
+
+Set `--hw-duration-spinner` on the root or on an element with `data-hw-theme`, where the
+motion is put together. A motion of your own belongs into
+`@media (prefers-reduced-motion: no-preference)`.
 
 The NIC accordion profile uses 150 ms hover/focus color transitions and the
 separate `--hw-duration-accordion-indicator: 200ms` chevron role. Disclosure

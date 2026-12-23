@@ -7,7 +7,7 @@ import type * as library from '@hawiyah/react';
 const text = (value: unknown) => String(value), options = [{ value: 'a', label: 'A' }], given: readonly string[] = ['a'];
 export function Accepted() {
   const [values, setValues] = useState<string[]>([]); const [files, setFiles] = useState<File[]>([]); const [value, setValue] = useState('a');
-  const panel = createRef<library.ConfirmationPanelHandle>(), report = (result: library.CopyResult) => { void result.status; }, change = (event: library.SummaryListActionEvent) => { setValue(event.action); panel.current?.focus(); };
+  const panel = createRef<HTMLElement>(), report = (result: library.CopyResult) => { void result.status; }, change = (event: library.SummaryListActionEvent) => { setValue(event.action); panel.current?.focus(); };
   const edit: library.SummaryListAction = { value: 'edit', label: 'Edit' };
   return <>
     <MultiSelect label="Sites" searchLabel="Filter" emptyMessage="None" getResultsMessage={text} options={options} value={given} onValueChange={setValues} />

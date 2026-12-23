@@ -7,6 +7,9 @@
       "vue": ["yesReasons", "noReasons", "reasonsLabel"],
       "angular": ["yesReasons", "noReasons", "reasonsLabel"]
     },
+    "radio": {
+      "angular": ["orientation", "labelHidden"]
+    },
     "site-verification": {
       "react": ["actions"],
       "vue": ["actions"],

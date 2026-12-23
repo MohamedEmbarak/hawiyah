@@ -3,7 +3,7 @@ import type { PropType, Slot, SlotsType } from "vue";
 import { createTypeahead, getNextEnabledIndex, isTypeaheadKey, restoreFocus } from "@hawiyah/core/internal";
 import type { ButtonVariant } from "./button.js";
 import { controlHandle, needText, rootLabel, useValue, withoutName } from "./shared.js";
-import { usePanelInView } from "./panel.js";
+import { usePanelInView, useFocusReturn, useClosedWhileDisabled } from "./panel.js";
 
 export interface MenuItem {
   value: string;
@@ -37,37 +37,47 @@ export const Menu = defineComponent({
     const panel = ref<HTMLElement>();
     // The trigger may be the application's own element, so it is found through the menu it controls.
     const trigger = () => root.value?.querySelector<HTMLElement>(`[aria-controls="${id}"]`);
-    expose(controlHandle(root, trigger));
     const open = useValue(() => props.open, props.defaultOpen, (v) => emit("update:open", v));
+    const shown = computed(() => open.value.value && !props.disabled);
     const focused = ref(0);
     const items = new Map<number, HTMLElement>();
     const typeahead = createTypeahead();
     let openOnLast = false;
     let acting = false;
-    const close = (focus = true) => {
+    const close = (focus = false) => {
       typeahead.reset();
-      open.set(false);
       if (focus) restoreFocus(trigger());
+      open.set(false);
     };
-    usePanelInView(panel, () => open.value.value, () => props.align);
+    usePanelInView(panel, () => shown.value, () => props.align);
+    const leave = useFocusReturn(panel, () => shown.value, trigger);
+    const enter = (last: boolean) => {
+      focused.value = getNextEnabledIndex(-1, last ? "End" : "Home", props.items);
+      items.get(focused.value)?.focus();
+    };
     const show = (last = false) => {
       if (props.disabled) return;
+      if (shown.value && open.asked()) { enter(last); return; }
       openOnLast = last;
       open.set(true);
     };
+    expose({
+      ...controlHandle(root, trigger),
+      close: () => close(),
+      show: () => show(),
+    });
     // Whenever the menu opens (a press, a key or the application's state) the first enabled item, or the
     // last one after ArrowUp, becomes active and takes focus after the render; nothing runs on the server.
-    watch(() => open.value.value, (isOpen) => {
+    watch(shown, (isOpen) => {
       if (!isOpen) { typeahead.reset(); return; }
-      focused.value = getNextEnabledIndex(-1, openOnLast ? "End" : "Home", props.items);
+      enter(openOnLast);
       openOnLast = false;
-      items.get(focused.value)?.focus();
     }, { flush: "post" });
-    watch(() => props.disabled, (disabled) => { if (disabled && open.value.value) close(false); });
+    useClosedWhileDisabled(() => props.disabled && open.value.value, close);
     const active = computed(() => props.items[focused.value] && !props.items[focused.value]!.disabled ? focused.value : getNextEnabledIndex(-1, "Home", props.items));
     const outside = (event: Event) => {
       if (open.value.value && !root.value?.contains(event.target as Node))
-        close(false);
+        leave(close);
     };
     onMounted(() =>
       root.value?.ownerDocument.addEventListener("pointerdown", outside),
@@ -80,9 +90,9 @@ export const Menu = defineComponent({
     const triggerAttrs = () => ({
       ...(props.disabled ? { disabled: true } : {}),
       "aria-haspopup": "menu" as const,
-      "aria-expanded": open.value.value,
+      "aria-expanded": shown.value,
       "aria-controls": id,
-      onClick: () => (open.value.value ? close() : show()),
+      onClick: () => (open.asked() ? close(true) : show()),
       onKeydown: (event: KeyboardEvent) => {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
@@ -100,11 +110,11 @@ export const Menu = defineComponent({
           onFocusout: (event: FocusEvent) => {
             const next = event.relatedTarget as Node | null;
             if (open.value.value && !acting && next && !root.value?.contains(next))
-              close(false);
+              close();
           },
         }),
         [
-          slots.trigger?.({ attrs: triggerAttrs(), open: open.value.value }) ?? h(
+          slots.trigger?.({ attrs: triggerAttrs(), open: shown.value }) ?? h(
             "button",
             { type: "button", class: "hw-button", "data-variant": props.triggerVariant, ...triggerAttrs() },
             needText("Menu", "triggerLabel", props.triggerLabel, "no trigger slot is given"),
@@ -118,7 +128,7 @@ export const Menu = defineComponent({
               role: "menu",
               "aria-label": rootLabel("Menu", props.label, attrs),
               "aria-labelledby": attrs["aria-labelledby"],
-              hidden: !open.value.value,
+              hidden: !shown.value,
               onKeydown: (event: KeyboardEvent) => {
                 if (event.isComposing) return;
                 if (
@@ -136,9 +146,9 @@ export const Menu = defineComponent({
                 } else if (event.key === "Escape" && !event.defaultPrevented) {
                   event.preventDefault();
                   event.stopPropagation();
-                  close();
+                  close(true);
                 } else if (event.key === "Tab") {
-                  close(false);
+                  leave(close);
                 } else if (event.key === " " && !event.altKey && !event.ctrlKey && !event.metaKey && props.items[focused.value]?.href) {
                   // A link ignores Space; a menu item does not.
                   event.preventDefault();
@@ -183,7 +193,7 @@ export const Menu = defineComponent({
                     acting = true;
                     restoreFocus(trigger());
                     try { emit("action", item.value); } finally { acting = false; }
-                    close(false);
+                    close();
                   },
                 },
                 item.label,

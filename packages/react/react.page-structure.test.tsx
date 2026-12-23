@@ -12,6 +12,7 @@ import ts from 'typescript';
 import { resetTextWarnings } from '@hawiyah/core';
 import { focusPath, stubNativeDialog } from '../../tests/helpers/native-dialog';
 import { Calendar, ContentNavigation, CookieConsent, DatePicker, Dialog, Drawer, EmptyState, MobileTopBar, NavigationDrawer, NotificationList, PageHeader, PortalFooter, PortalHeader, PortalLayout, ServiceCard, ServiceDetails, SiteVerification, TextField, Timeline } from './src/index.js';
+import { ConfirmationPanel, ResultsView, SummaryCard } from './src/index.js';
 import type { HeadingLevel, PortalLayoutProps } from './src/index.js';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -47,6 +48,9 @@ const printed: { name: string; level: HeadingLevel; titles: string[]; nested?: s
   { name: 'NavigationDrawer', level: 2, titles: ['Menu'], node: headingLevel => <NavigationDrawer title="Menu" closeLabel="Close" navigationLabel="Main" items={[]} headingLevel={headingLevel} /> },
   { name: 'Calendar', level: 3, titles: ['October 2026'], node: headingLevel => <Calendar label="Date" {...month} defaultValue="2026-10-20" headingLevel={headingLevel} /> },
   { name: 'DatePicker', level: 2, titles: ['Choose a date'], nested: ['October 2026'], node: headingLevel => <DatePicker label="Date" {...picker} defaultValue="2026-10-20" headingLevel={headingLevel} /> },
+  { name: 'SummaryCard', level: 3, titles: ['Applicant'], node: headingLevel => <SummaryCard title="Applicant" headingLevel={headingLevel} /> },
+  { name: 'ConfirmationPanel', level: 1, titles: ['Request sent'], node: headingLevel => <ConfirmationPanel title="Request sent" headingLevel={headingLevel} /> },
+  { name: 'ResultsView', level: 2, titles: ['Requests'], nested: ['No requests'], node: headingLevel => <ResultsView title="Requests" resultsMessage="0 requests" loadingMessage="Loading" errorMessage="Failed" status="empty" emptyTitle="No requests" headingLevel={headingLevel} /> },
 ];
 const outline = () => Array.from(container.querySelectorAll('h1, h2, h3, h4, h5, h6'), heading => `${heading.localName} ${heading.textContent}`);
 const expected = (level: number, titles: readonly string[], nested: readonly string[] = []) => [...titles.map(title => `h${level} ${title}`), ...nested.map(title => `h${Math.min(6, level + 1)} ${title}`)];

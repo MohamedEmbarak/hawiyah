@@ -1,6 +1,7 @@
 'use client';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import type { HeadingLevel } from '@hawiyah/core';
+import { Icon } from './icon.js';
 import { cx, headingTag, text } from './shared.js';
 
 interface MobileTopBarBaseProps extends Omit<ComponentPropsWithRef<'header'>, 'title'> {
@@ -13,7 +14,7 @@ export type MobileTopBarProps = MobileTopBarBaseProps & { backHref?: string; bac
 export function MobileTopBar({ title, subtitle, variant = 'internal', headingLevel, backHref, backLabel, leading, actions, children, className, ...props }: MobileTopBarProps) {
   const Heading = headingTag(headingLevel, 1);
   return <header {...props} className={cx('hw-mobile-top-bar', className)} data-variant={variant}>
-    {(leading || backHref) && <div className="hw-mobile-top-bar-leading">{leading ?? <a className="hw-mobile-top-bar-back" href={backHref} aria-label={text('MobileTopBar', 'backLabel', backLabel, 'backHref is given')}><span className="hw-icon" data-icon="arrow-left-01" data-directional="true" aria-hidden="true" /></a>}</div>}
+    {(leading || backHref) && <div className="hw-mobile-top-bar-leading">{leading ?? <a className="hw-mobile-top-bar-back" href={backHref} aria-label={text('MobileTopBar', 'backLabel', backLabel, 'backHref is given')}><Icon name="arrow-left-01" /></a>}</div>}
     <div className="hw-mobile-top-bar-copy"><Heading className="hw-mobile-top-bar-title">{title}</Heading>{subtitle && <p className="hw-mobile-top-bar-subtitle">{subtitle}</p>}</div>
     {actions && <div className="hw-mobile-top-bar-actions">{actions}</div>}{children}
   </header>;

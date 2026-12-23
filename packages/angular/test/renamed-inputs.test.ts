@@ -8,7 +8,8 @@ it('[SHAPE-03][RENAME-02] the renamed and removed inputs, outputs and item field
   const fixture = resolve(import.meta.dirname, 'fixtures/renamed-inputs.ts');
   const options = { strict: true, noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts'], skipLibCheck: true, experimentalDecorators: true, types: [], strictTemplates: true };
   const program = new NgtscProgram([fixture], options, ts.createCompilerHost(options));
-  const message = (diagnostic: ts.Diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ');
+  // TypeScript writes a union in the order in which it met the members.
+  const message = (diagnostic: ts.Diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ').replace(/"\w+"(?: \| "\w+")+/g, union => union.split(' | ').sort().join(' | '));
   expect([...program.getTsOptionDiagnostics(), ...program.getTsSyntacticDiagnostics(), ...program.getTsSemanticDiagnostics()].map(message)).toEqual([]);
   // The two fixture components share one import list; an unused import (NG8113) is not the subject here.
   const findings = program.getNgSemanticDiagnostics().map(diagnostic => ({ code: Math.abs(diagnostic.code) % 10000, message: message(diagnostic).split('.')[0] })).filter(finding => finding.code !== 8113);
@@ -21,12 +22,8 @@ it('[SHAPE-03][RENAME-02] the renamed and removed inputs, outputs and item field
     // (sortChange) is no output any more: the binding is a DOM event listener, whose event has no sort direction.
     { code: 2339, message: `Property 'direction' does not exist on type 'Event'` },
     { code: 2353, message: `Object literal may only specify known properties, and '"id"' does not exist in type 'HwMenuItem'` },
-    // Timeline and NotificationList items: state -> status ('pending' -> 'upcoming'), unread -> read, time -> dateLabel.
-    { code: 2353, message: `Object literal may only specify known properties, and '"state"' does not exist in type 'HwTimelineItem'` },
-    { code: 2353, message: `Object literal may only specify known properties, and '"time"' does not exist in type 'HwTimelineItem'` },
+    // Timeline items: 'pending' -> 'upcoming', 'active' -> 'current'. The fixture holds the renamed fields of an item in a list with a type.
     { code: 2322, message: `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'` },
-    { code: 2353, message: `Object literal may only specify known properties, and '"unread"' does not exist in type 'HwNotificationItem'` },
-    { code: 2353, message: `Object literal may only specify known properties, and '"time"' does not exist in type 'HwNotificationItem'` },
     // The value of hw-feedback is {helpful, comment}.
     { code: 2322, message: `Type 'boolean' is not assignable to type 'FeedbackValue'` },
     { code: 8002, message: `Can't bind to 'current' since it isn't a known property of 'hw-carousel'` },

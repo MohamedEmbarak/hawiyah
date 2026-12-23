@@ -3,6 +3,7 @@ import { sameValue, type Option, type Orientation } from '@hawiyah/core';
 import { controlAria, fieldEnd, groupFocus } from './field-templates';
 import { HwValueControl } from './value-control';
 import { injectIsBrowser } from './platform';
+import type { HwTexts } from './text';
 
 /** The one template of hw-radio-group and hw-checkbox-group. Internal: not exported from public-api.ts.
  * A checkbox carries no `required`, which would ask for each of them, and no generated name. */
@@ -20,6 +21,7 @@ export abstract class HwChoiceGroup<T extends Given, Given = T> extends HwValueC
   @Input({transform: booleanAttribute}) labelHidden = false;
   @Input() orientation: Orientation = 'vertical';
   protected readonly browser = injectIsBrowser();
+  protected abstract readonly texts: HwTexts;
   /** Whether `required` was unmet when the submission failed. */
   private unmet = false;
   protected abstract selected(value: string): boolean;
@@ -27,7 +29,11 @@ export abstract class HwChoiceGroup<T extends Given, Given = T> extends HwValueC
   /** Whether the held value meets `required`, whatever the inputs still show. */
   protected abstract get satisfied(): boolean;
   // A value written by the application reaches the inputs only with the render that shows the invalid state.
-  override ngDoCheck(): void { super.ngDoCheck(); if (!this.submissionInvalid) this.unmet = !this.satisfied; else if (this.unmet && this.satisfied) this.submissionInvalid = false; }
+  override ngDoCheck(): void {
+    super.ngDoCheck();
+    if (!this.named) this.texts.need('label', this.label);
+    if (!this.submissionInvalid) this.unmet = !this.satisfied; else if (this.unmet && this.satisfied) this.submissionInvalid = false;
+  }
   /** The reader's choice. A form model that answers with its old value changes no binding, so the inputs are written back. */
   protected pick(next: T): void { this.update(next); if (!sameValue(this.value, next)) this.syncDom(); }
   protected inputs(): HTMLInputElement[] { return Array.from(this.hostElement.querySelectorAll<HTMLInputElement>('.hw-choice-list input')); }

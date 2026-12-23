@@ -2,6 +2,7 @@ import { defineComponent, h, mergeProps, nextTick, ref } from "vue";
 import type { PropType } from "vue";
 import { prepareToastDismissFocus } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
+import { Icon } from "./icon.js";
 import { rootLabel, textOf } from "./shared.js";
 
 export interface ToastMessage {
@@ -47,7 +48,7 @@ export const ToastRegion = defineComponent({
               if (recover) void nextTick(recover);
             }
           },
-        }, () => h('span', { class: 'hw-icon', 'data-icon': 'cancel-01', 'data-size': 'md', 'aria-hidden': 'true' })),
+        }, () => h(Icon, { name: 'cancel-01', size: 'md' })),
       ]));
     return () => {
       const variant = props.variant ?? attrs['data-variant'];

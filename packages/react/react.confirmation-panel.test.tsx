@@ -5,7 +5,6 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { resetTextWarnings } from '@hawiyah/core';
 import { ConfirmationPanel } from './src/index.js';
-import type { ConfirmationPanelHandle } from './src/index.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const roots: { unmount(): void }[] = [];
@@ -46,9 +45,9 @@ it('[cp-tone] the tone sets data-tone and the decorative icon', async () => {
 });
 
 it('[cp-focus] takes no focus by itself; focus() moves it to the heading, which is outside the tab order', async () => {
-  const ref = createRef<ConfirmationPanelHandle>(); const { container } = await mount(<ConfirmationPanel ref={ref} title="Request sent" />);
+  const ref = createRef<HTMLElement>(); const { container } = await mount(<ConfirmationPanel ref={ref} title="Request sent" />);
   expect(document.activeElement).toBe(document.body); ref.current!.focus();
-  expect(document.activeElement).toBe(container.querySelector('h1')); expect(container.querySelector('h1')!.tabIndex).toBe(-1); expect(ref.current!.element).toBe(container.querySelector('section'));
+  expect(document.activeElement).toBe(container.querySelector('h1')); expect(container.querySelector('h1')!.tabIndex).toBe(-1); expect(ref.current).toBe(container.querySelector('section'));
 });
 
 it('[cp-copy] the button copies the reference and reports in its own status; it needs all three texts', async () => {
@@ -59,6 +58,11 @@ it('[cp-copy] the button copies the reference and reports in its own status; it 
   await render(<ConfirmationPanel title="Request sent" {...reference} />); expect(container.querySelector('button')).toBeNull(); expect(warn).not.toHaveBeenCalled();
   await render(<Untyped title="Request sent" {...reference} copyLabel="Copy" copiedMessage="Copied" />); expect(container.querySelector('button')).toBeNull();
   expect(messages()).toEqual([expect.stringMatching(/^Hawiyah: ConfirmationPanel requires "failedMessage" when copyLabel is given/)]);
+});
+
+it('[cp-copy-alone] a panel without a reference has no copy button and asks for none of its texts', async () => {
+  const { container } = await mount(<Untyped title="Request sent" copyLabel="Copy" />);
+  expect(container.querySelector('button, .hw-confirmation-reference')).toBeNull(); expect(warn).not.toHaveBeenCalled();
 });
 
 it('[cp-missing-text] a missing title or half of the reference renders nothing in its place and warns once', async () => {
@@ -83,7 +87,7 @@ it('[cp-rtl] an Arabic panel isolates the reference and sets no direction', asyn
 });
 
 it('[cp-ssr] renders on the server and hydrates without a mismatch or a change of focus', async () => {
-  const error = vi.spyOn(console, 'error').mockImplementation(() => {}); const recovered = vi.fn(); const ref = createRef<ConfirmationPanelHandle>();
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {}); const recovered = vi.fn(); const ref = createRef<HTMLElement>();
   const page = <StrictMode><ConfirmationPanel ref={ref} title="Request sent" {...reference} {...copy}><p>Next</p></ConfirmationPanel></StrictMode>;
   const container = document.createElement('div'); document.body.append(container); container.innerHTML = renderToString(page); const heading = container.querySelector('h1')!, id = heading.id;
   await act(async () => { roots.push(hydrateRoot(container, page, { onRecoverableError: recovered })); });

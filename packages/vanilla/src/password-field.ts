@@ -35,7 +35,7 @@ export function createPasswordField(root: HTMLElement, options: PasswordFieldOpt
     else { const icon = input.ownerDocument.createElement('span'); icon.className = 'hw-password-icon'; icon.setAttribute('aria-hidden', 'true'); button.replaceChildren(icon); }
     if (present) button.setAttribute('aria-label', label!); else button.removeAttribute('aria-label'); button.disabled = isDisabled(input);
   };
-  const notifyVisible = () => { const visible = input.type === 'text'; emit(root, { visible }); options.onVisibleChange?.(visible); };
+  const notifyVisible = () => { const visible = input.type === 'text'; emit<'PasswordField'>(root, { visible }); options.onVisibleChange?.(visible); };
   const toggle = () => { if (scope.destroyed || isDisabled(input)) return; input.type = input.type === 'password' ? 'text' : 'password'; render(); notifyVisible(); };
   scope.listen(button, 'click', toggle);
   const reset = observeFormReset(input, () => { if (scope.destroyed) return; const wasVisible = input.type === 'text'; input.type = 'password'; render(); if (wasVisible) notifyVisible(); });

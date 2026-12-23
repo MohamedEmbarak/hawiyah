@@ -108,8 +108,10 @@ for (const adapter of ADAPTERS) {
     test(`REQUEST-LIST-02 ${adapter}: at 320 px the panel opens, filters, counts and closes with the keyboard alone (${lang})`, async ({ page }) => {
       test.slow();
       await openCase(page, CASE, { lang, adapters: [adapter], viewport: NARROW });
-      expect(await tabOrder(page)).toEqual(['toggle', ...RESULTS]);
       const toggle = section(page, adapter).locator('.hw-filter-panel-toggle'), label = t('Filter', 'تصفية');
+      // The panel folds in the first frame after it has been measured: before that, Tab would enter a filter that is about to go.
+      await expect(toggle).toBeVisible();
+      expect(await tabOrder(page)).toEqual(['toggle', ...RESULTS]);
       await tabTo(page, 'toggle');
       await page.keyboard.press('Enter');
       await expect(toggle).toHaveAttribute('aria-expanded', 'true');

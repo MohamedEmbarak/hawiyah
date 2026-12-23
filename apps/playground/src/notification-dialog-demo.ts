@@ -119,7 +119,7 @@ const outcome = ref('');
     <h2>${heading}</h2>
     <Dialog v-for="notice in notices" :key="notice.tone" data-variant="notification" :data-tone="notice.tone"
       :title="notice.title" :description="notice.message" close-label="${close}">
-      <template #trigger="{open}"><Button :data-notice-open="notice.tone" variant="secondary" aria-haspopup="dialog" @click="open">{{ notice.title }}</Button></template>
+      <template #trigger="{attrs}"><Button :data-notice-open="notice.tone" variant="secondary" v-bind="attrs">{{ notice.title }}</Button></template>
       <template v-if="notice.primary || notice.secondary" #footer="{close}">
         <Button v-if="notice.primary" data-notice-action @click="outcome = notice.primary; close()">{{ notice.primary }}</Button>
         <Button v-if="notice.secondary" data-notice-action variant="secondary" @click="outcome = notice.secondary; close()">{{ notice.secondary }}</Button>

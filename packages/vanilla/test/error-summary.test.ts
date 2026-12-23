@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import { resetTextWarnings } from '@hawiyah/core';
 import { createAccordion, createErrorSummary, enhance, type ErrorSummaryController, type ErrorSummaryOptions } from '../src/index.js';
 
@@ -24,6 +24,11 @@ function markup(node: Node): string {
 const empty = (attributes = '', content = '') => `<div class="hw-error-summary" data-hw="error-summary" ${attributes}>${content}</div>`;
 const authored = '<h2 class="hw-error-summary-title">Errors</h2><ul class="hw-error-summary-list"><li><a class="hw-link" href="#name">Enter the name</a></li></ul>';
 function create(html: string, options: ErrorSummaryOptions = {}): ErrorSummaryController { document.body.innerHTML = html; return controller = createErrorSummary(summary(), options); }
+/** jsdom has no layout and no scrollIntoView: a summary that takes focus counts as out of view. */
+const watchScrolling = () => {
+  const scrolled: Element[] = []; HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) { scrolled.push(this); };
+  onTestFinished(() => { Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView'); }); return scrolled;
+};
 
 beforeEach(() => { resetTextWarnings(); warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined); });
 afterEach(() => { controller?.destroy(); controller = undefined; document.body.replaceChildren(); vi.restoreAllMocks(); });
@@ -37,7 +42,13 @@ it('[es-markup] writes the documented markup with Arabic text in a right-to-left
 it('[es-heading] headingLevel or data-hw-heading-level chooses the element, which names the summary through a generated id', () => {
   create(empty('data-hw-title="Errors" data-hw-heading-level="4"'), { items }); const heading = summary().firstElementChild!;
   expect(heading.localName).toBe('h4'); expect(heading.id).toBeTruthy(); expect(summary().getAttribute('aria-labelledby')).toBe(heading.id); controller!.destroy();
-  create(empty('data-hw-title="Errors"'), { items, headingLevel: 3 }); expect(summary().firstElementChild!.localName).toBe('h3');
+  create(empty('data-hw-title="Errors"'), { items, headingLevel: 3 }); expect(summary().firstElementChild!.localName).toBe('h3'); controller!.destroy();
+  for (const [level, element] of [[9, 'h6'], [0, 'h1'], [3.7, 'h3'], [Number.NaN, 'h2']] as const) { create(empty('data-hw-title="Errors"'), { items, headingLevel: level as ErrorSummaryOptions['headingLevel'] }); expect(summary().firstElementChild!.localName).toBe(element); controller!.destroy(); }
+});
+it('[es-heading-authored] an authored heading is used as written; an empty one is filled and emptied again', () => {
+  create(empty('data-hw-title="Attribute"', authored), { title: 'Option', items }); const heading = () => summary().querySelector('.hw-error-summary-title')!;
+  expect(heading().textContent).toBe('Errors'); expect(summary().getAttribute('aria-labelledby')).toBe(heading().id); controller!.destroy();
+  create(empty('data-hw-title="Attribute"', '<h2 class="hw-error-summary-title"></h2>'), { items }); expect(heading().textContent).toBe('Attribute'); controller!.destroy(); expect(heading().textContent).toBe('');
 });
 it('[es-empty] is hidden without items', () => {
   create(empty('data-hw-title="Errors"')); expect(summary().hidden).toBe(true); expect(document.activeElement).toBe(document.body);
@@ -70,6 +81,10 @@ it('[es-focus-kept] an error that leaves takes no focus from the link of another
 it('[es-no-autofocus] leaves focus alone when it is off; focus() focuses the root on request', () => {
   create(empty('data-hw-title="Errors" data-hw-auto-focus="false"'), { items }); expect(document.activeElement).toBe(document.body); controller!.focus(); expect(document.activeElement).toBe(summary()); controller!.destroy();
   create(empty('data-hw-title="Errors"'), { items, autoFocus: false }); expect(document.activeElement).toBe(document.body);
+});
+it('[es-scroll] shows the summary from its start when it takes focus, by itself and on request', () => {
+  const scrolled = watchScrolling(); create(empty('data-hw-title="Errors"'), { items }); expect(scrolled).toEqual([summary()]);
+  controller!.focus(); expect(scrolled).toEqual([summary(), summary()]); expect(document.activeElement).toBe(summary());
 });
 it('[es-link] activating a link focuses the control and leaves the address to the application', () => {
   create(`${empty('data-hw-title="Errors"')}<input id="name">`, { items });

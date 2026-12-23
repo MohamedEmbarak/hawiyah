@@ -1,9 +1,9 @@
 'use client';
 import { useId, useRef } from 'react';
-import type { ComponentPropsWithRef, CSSProperties } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 import { normalizeRatingMax, normalizeRatingValue } from '@hawiyah/core';
 import { isDisabled } from '@hawiyah/core/internal';
-import { cx, descriptionIds, requiredMarker, text, useControllable, useFailedSubmission, useRootRef } from './shared.js';
+import { cssValue, cx, descriptionIds, requiredMarker, text, useControllable, useFailedSubmission, useRootRef } from './shared.js';
 import type { FieldDecoration } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
@@ -24,7 +24,7 @@ export function RatingDisplay({ value = 0, max = 5, showValue = true, getValueLa
   const total = normalizeRatingMax(max), score = normalizeRatingValue(value, total);
   const name = props['aria-label'] ?? (props['aria-labelledby'] ? undefined : text('RatingDisplay', 'getValueLabel', getValueLabel)?.(score, total));
   return <div {...props} className={cx('hw-rating-display', className)} role="img" aria-label={name || undefined}>
-    <span className="hw-rating-stars" aria-hidden="true">{Array.from({length: total}, (_, index) => <span className="hw-rating-star" key={index}>★<span className="hw-rating-fill" style={{'--hw-rating-fill': `${Math.min(1, Math.max(0, score - index)) * 100}%`} as CSSProperties} /></span>)}</span>
+    <span className="hw-rating-stars" aria-hidden="true">{Array.from({length: total}, (_, index) => <span className="hw-rating-star" key={index}>★<span className="hw-rating-fill" {...cssValue('--hw-rating-fill', `${Math.min(1, Math.max(0, score - index)) * 100}%`)} /></span>)}</span>
     {showValue && <span className="hw-rating-score" aria-hidden="true">{score}/{total}</span>}
   </div>;
 }

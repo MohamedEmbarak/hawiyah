@@ -25,13 +25,13 @@ export function createRating(root: HTMLElement, options: RatingOptions = {}): Ra
     });
     scope.listen(input, 'change', () => {
       if (readOnly(root) || isDisabled(input)) { restore(); return; }
-      value = selected(); emit(root, { value }); options.onValueChange?.(value);
+      value = selected(); emit<'Rating'>(root, { value }); options.onValueChange?.(value);
     });
   }
   const reset = observeFormReset(inputs[0]!, () => {
     if (scope.destroyed) return;
     const previous = value; value = selected();
-    if (previous !== value) { emit(root, { value }); options.onValueChange?.(value); }
+    if (previous !== value) { emit<'Rating'>(root, { value }); options.onValueChange?.(value); }
   });
   scope.add(() => reset.destroy());
   const Observer = root.ownerDocument.defaultView?.MutationObserver;

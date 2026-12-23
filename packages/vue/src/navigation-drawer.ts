@@ -1,8 +1,9 @@
 import { computed, defineComponent, h, provide, ref } from 'vue';
 import type { PropType, Slot, SlotsType, VNodeChild } from 'vue';
 import { Drawer } from './drawer.js';
+import { Icon } from './icon.js';
 import { drawerOwner, needText } from './shared.js';
-import type { OpenModal, PlainSlot } from './shared.js';
+import type { ModalTrigger, PlainSlot } from './shared.js';
 
 import { getNavigationGroupEntries } from '@hawiyah/core';
 import { getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen } from '@hawiyah/core/internal';
@@ -11,7 +12,7 @@ import type { HeadingLevel, NavigationItem } from '@hawiyah/core';
 /** One entry of NavigationDrawer and SideNavigation: the fields of core NavigationItem. */
 export interface NavigationDrawerItem extends NavigationItem { children?: readonly NavigationDrawerItem[] }
 function label(item: NavigationDrawerItem): VNodeChild[] {
-  return [item.icon && h('span', { class: 'hw-icon', 'data-icon': item.icon, 'aria-hidden': 'true' }), h('span', { class: 'hw-navigation-drawer-label' }, item.label)];
+  return [item.icon && h(Icon, { name: item.icon }), h('span', { class: 'hw-navigation-drawer-label' }, item.label)];
 }
 /** The list of NavigationDrawer and SideNavigation (internal; not exported from the package entry). A group's open
  * attribute is the pure isNavigationGroupOpen value: Vue patches it only when that value changes, so the reader's toggles stand. */
@@ -36,11 +37,11 @@ export const NavigationDrawer = defineComponent({
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
   emits: { 'update:open': (_value: boolean) => true },
-  slots: Object as SlotsType<{ trigger?: Slot<{ open: OpenModal }>; user?: PlainSlot; footer?: Slot<{ close: () => void }> }>,
+  slots: Object as SlotsType<{ trigger?: Slot<ModalTrigger>; user?: PlainSlot; footer?: Slot<{ close: () => void }> }>,
   setup(props, { attrs, slots, emit, expose }) {
     provide(drawerOwner, 'NavigationDrawer');
-    const drawer = ref<{ show(): void; close(): void; element: HTMLDialogElement }>();
-    expose({ show: () => drawer.value?.show(), close: () => drawer.value?.close(), element: computed(() => drawer.value?.element) });
+    const drawer = ref<{ show(trigger?: HTMLElement | Event): void; close(): void; element: HTMLDialogElement }>();
+    expose({ show: (trigger?: HTMLElement | Event) => drawer.value?.show(trigger), close: () => drawer.value?.close(), element: computed(() => drawer.value?.element) });
     return () => h(Drawer, { ...attrs,
       ref: drawer, title: props.title, description: props.description, headingLevel: props.headingLevel, open: props.open, defaultOpen: props.defaultOpen,
       closeLabel: props.closeLabel, closeOnBackdrop: props.closeOnBackdrop, side: props.side, class: ['hw-navigation-drawer', attrs.class],

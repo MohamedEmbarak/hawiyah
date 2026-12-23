@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { afterNextRender, booleanAttribute, Component, ElementRef, inject, Injector, Input } from '@angular/core';
 import { getNavigationGroupEntries } from '@hawiyah/core';
 import { getNavigationCurrentId, getNavigationItemKind, isNavigationGroupOpen, revealNavigationCurrent } from '@hawiyah/core/internal';
+import { HwIconComponent } from './icon';
 import type { HwNavigationDrawerItem } from './navigation-drawer';
 import { navigationListTemplate } from './navigation-list';
 import { HwTexts } from './text';
@@ -10,7 +11,7 @@ import { hostHasName, injectHostAttribute } from './host-attributes';
 export type HwSideNavigationItem = HwNavigationDrawerItem;
 /** The page list of NavigationDrawer outside a drawer: native links and native disclosure, no listener.
  * The host element is the navigation landmark, because a sticky box must be the child of the application's column. */
-@Component({ selector: 'hw-side-navigation, nav[hwSideNavigation]', exportAs: 'hwSideNavigation', standalone: true, imports: [NgTemplateOutlet], host: { class: 'hw-side-navigation hw-navigation-drawer-nav', '[attr.role]': 'role', '[attr.data-sticky]': "sticky ? 'true' : null" }, template: `<ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: items }" />${navigationListTemplate}` })
+@Component({ selector: 'hw-side-navigation, nav[hwSideNavigation]', exportAs: 'hwSideNavigation', standalone: true, imports: [HwIconComponent, NgTemplateOutlet], host: { class: 'hw-side-navigation hw-navigation-drawer-nav', '[attr.role]': 'role', '[attr.data-sticky]': "sticky ? 'true' : null" }, template: `<ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: items }" />${navigationListTemplate}` })
 export class HwSideNavigationComponent<Item extends HwNavigationDrawerItem = HwNavigationDrawerItem> {
   /** The same array NavigationDrawer takes. The application marks the current page with `current` on each route change. */
   @Input({ required: true }) items: readonly Item[] = [];

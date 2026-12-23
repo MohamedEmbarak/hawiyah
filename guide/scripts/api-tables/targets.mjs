@@ -12,6 +12,10 @@
 // it (file-upload, app-shell). A further export that is not exported is a
 // problem of step 30.
 //
+// shownBeside names the page that documents the same exports as its own: while
+// that page is published, this one only shows them and does not count as a
+// second owner (ownership.mjs).
+//
 // These lists are the lead's: every entry
 // carries approvedBy and a reason, writers propose entries in their result
 // files and never edit them, and scripts/api-tables/test/lists.test.mjs fails on
@@ -28,8 +32,9 @@ export const TARGET_OVERRIDES = {
   },
   radio: {
     angular: ['HwRadioGroupComponent'],
+    shownBeside: 'radio-group',
     approvedBy: 'lead',
-    reason: '@hawiyah/angular 0.3.0 exports no HwRadioComponent or HwRadioDirective; its radio buttons are rendered by HwRadioGroupComponent (hw-radio-group) from its options input.',
+    reason: '@hawiyah/angular exports no HwRadioComponent or HwRadioDirective; its radio buttons are rendered by HwRadioGroupComponent (hw-radio-group) from its options input. The page radio-group documents that class as soon as it is published.',
   },
   tooltip: {
     angular: ['HwTooltipComponent', 'HwTooltipTriggerDirective'],
@@ -55,6 +60,14 @@ export const TARGET_OVERRIDES = {
     angular: ['HwFileUploadComponent', 'HwFileUploadListComponent'],
     approvedBy: 'lead',
     reason: 'The list of selected files is exported as createFileUploadList by @hawiyah/vanilla, FileUploadList by @hawiyah/react and @hawiyah/vue and HwFileUploadListComponent by @hawiyah/angular 0.3.0; components.json has no id of its own for it, so the FileUpload page documents it after the upload field (vanilla: after the stylesheet table of hw-upload, since there is no createFileUpload).',
+  },
+  'filter-panel': {
+    vanilla: ['createFilterPanel', 'createAppliedFilters'],
+    react: ['FilterPanel', 'FilterGroup', 'AppliedFilters'],
+    vue: ['FilterPanel', 'FilterGroup', 'AppliedFilters'],
+    angular: ['HwFilterPanelComponent', 'HwFilterGroupComponent', 'HwAppliedFiltersComponent'],
+    approvedBy: 'lead',
+    reason: 'FilterGroup (hw-filter-group) folds the controls of one filter inside the panel, and AppliedFilters (createAppliedFilters, hw-applied-filters) shows the filters that the panel applied; components.json has no id of its own for them, so the FilterPanel page documents the three.',
   },
   'app-shell': {
     vanilla: ['createAppShell', 'createSkipLink'],

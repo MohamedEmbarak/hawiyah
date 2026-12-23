@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { qualityCases } from './quality';
-import { ADAPTERS, box, computed, knownGap, middleRow, openCase, section, type Adapter } from './support';
+import { ADAPTERS, box, computed, knownGap, middleRow, openCase, paintedColour, section, type Adapter } from './support';
 
 // The vanilla Stepper reads and writes data-active-index on its list: with it an HTML author states the current step
 // (docs/components/stepper.md). React, Vue and Angular take the same number as activeIndex and write no attribute.
@@ -12,6 +12,14 @@ qualityCases('step-progress-views', { ignoreAttributes });
 const shown = (page: Page, adapter: Adapter) => section(page, adapter).locator('.hw-stepper-responsive').evaluateAll((roots) => roots.map((root) =>
   [root.querySelector('ol')!.checkVisibility() ? 'list' : '', root.querySelector('.hw-stepper-mobile')!.checkVisibility() ? 'ring' : ''].filter(Boolean).join(' and ')));
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+/** Contrast of two colours of middleRow, as WCAG 2.2 defines it. */
+const contrast = (one: string, other: string) => {
+  const light = (colour: string) => {
+    const [red, green, blue] = colour.split(',').map((channel) => Number(channel) / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue! + 0.05;
+  };
+  return Math.max(light(one), light(other)) / Math.min(light(one), light(other));
+};
 
 for (const adapter of ADAPTERS) {
   test(`step-progress ${adapter} [sph-one-view] one view is displayed and named at every width: the list from 960 px, the ring below it, and always the same one when display is fixed`, async ({ page }) => {
@@ -74,6 +82,18 @@ for (const adapter of ADAPTERS) {
     }
   });
 
+  test(`step-progress-views ${adapter} [sph-ring-contrast] the filled part of the ring stands out from the rest by 3:1, in light and dark mode and in both tones`, async ({ page }) => {
+    for (const mode of ['light', 'dark'] as const) {
+      await openCase(page, 'step-progress-views', { adapters: [adapter], mode });
+      const progress = section(page, adapter).locator('.hw-stepper-responsive').first();
+      for (const tone of ['primary', 'neutral']) {
+        await progress.evaluate((node: HTMLElement, value) => { node.dataset.tone = value; }, tone);
+        const row = await middleRow(page, await progress.locator('.hw-stepper-ring').screenshot());
+        expect(contrast(row.at(-3)!, row[2]!), `${mode}, ${tone}: ${row.at(-3)} and ${row[2]}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
   test(`step-progress-views ${adapter} [sph-line] the list alone joins its markers by a line through their middle at 320 px, in both directions`, async ({ page }) => {
     for (const lang of ['en', 'ar'] as const) {
       await openCase(page, 'step-progress-views', { adapters: [adapter], lang, viewport: { width: 320, height: 900 } });
@@ -111,6 +131,21 @@ for (const adapter of ADAPTERS) {
     expect([marker[4], marker[27]], 'the disc').toEqual([ink, ink]);
     expect(marker.slice(10, 24).filter((colour) => colour !== ink).length, 'the check mark in it').toBeGreaterThan(0);
     expect(line.flatMap((colour, index) => colour === ink ? [index] : []), 'the line').toEqual([15, 16]);
+  });
+
+  test(`step-progress-views ${adapter} [sph-forced-ring] forced colours fill the ring up to the current step, inside a thin circle`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'WebKit has no forced colours.');
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    await openCase(page, 'step-progress-views', { adapters: [adapter] });
+    const rings = section(page, adapter).locator('.hw-stepper-ring');
+    const [filled, empty] = [await paintedColour(page, 'Highlight'), await paintedColour(page, 'Canvas')];
+    // Two steps of rounding can differ by one in a colour with opacity.
+    const near = (one: string, other: string) => one.split(',').every((channel, index) => Math.abs(Number(channel) - Number(other.split(',')[index])) <= 2);
+    const named = (row: string[]) => [row[2]!, row.at(-3)!].map((colour) => near(colour, filled) ? 'filled' : near(colour, empty) ? 'empty' : colour);
+    const [part, full] = [await middleRow(page, await rings.nth(0).screenshot()), await middleRow(page, await rings.nth(1).screenshot())];
+    // Step 2 of 5 fills the right side; the circle at the edge is there on both sides.
+    expect(named(part), `step 2 of 5, ${filled} on ${empty}`).toEqual(['empty', 'filled']); expect(named(full), 'complete').toEqual(['filled', 'filled']);
+    for (const edge of [part[0], part.at(-1), full[0], full.at(-1)]) expect(contrast(edge!, empty), `circle ${edge}`).toBeGreaterThanOrEqual(3);
   });
 
   test(`step-progress-views ${adapter} [sph-print] paper keeps the ring, the markers, the check mark and the lines`, async ({ page }) => {

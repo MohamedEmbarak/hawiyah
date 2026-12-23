@@ -51,9 +51,16 @@ it('[cg-keyboard] leaves Space and Tab to the native checkboxes', () => {
   create(markup());
   for (const key of [' ', 'Tab', 'ArrowDown']) { const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }); box('sms').dispatchEvent(event); expect(event.defaultPrevented).toBe(false); }
 });
-it('[cg-controlled] value and setValue() replace the choices, ignore unknown values and report a change once', () => {
-  const onValueChange = vi.fn(); create(markup(), { value: ['sms', 'mail', 'unknown'], onValueChange }); expect(controller!.value).toEqual(['mail', 'sms']); expect(onValueChange).not.toHaveBeenCalled();
-  controller!.setValue(['app', 'unknown']); controller!.setValue(['app']); controller!.setValue([]); expect(onValueChange.mock.calls).toEqual([[['app']], [[]]]); expect(checked()).toEqual([]);
+it('[cg-controlled] value and setValue() replace the choices and ignore unknown values without a notification, and the next choice is compared with them', async () => {
+  const onValueChange = vi.fn(), changed = vi.fn(); create(markup(), { value: ['sms', 'mail', 'unknown'], onValueChange }); group().addEventListener('hw:change', changed); expect(controller!.value).toEqual(['mail', 'sms']);
+  controller!.setValue(['app', 'unknown']); expect(controller!.value).toEqual(['app']); expect(checked()).toEqual(['app']); controller!.setValue([]); expect(controller!.value).toEqual([]);
+  controller!.setValue(['sms']); expect(onValueChange).not.toHaveBeenCalled(); expect(changed).not.toHaveBeenCalled();
+  await click('app'); expect(onValueChange.mock.calls).toEqual([[['sms', 'app']]]); expect(changed).toHaveBeenCalledTimes(1);
+});
+it('[cg-required-value] setValue() ends the rule of a required group and its failed submission, and brings the rule back', () => {
+  create(`<form>${markup({ attributes: 'data-hw-required="true" data-hw-required-message="Choose one"' })}</form>`); form().requestSubmit(); expect(group().getAttribute('aria-invalid')).toBe('true');
+  controller!.setValue(['sms']); expect(form().checkValidity()).toBe(true); expect(group().hasAttribute('aria-invalid')).toBe(false);
+  controller!.setValue([]); expect(box('mail').validationMessage).toBe('Choose one'); expect(group().hasAttribute('aria-invalid')).toBe(false);
 });
 it('[cg-form] follows the form that the checkboxes name by form, and adds no name', async () => {
   const onValueChange = vi.fn(); create(`<form id="outer"></form>${markup({ checked: 'checked' }).replaceAll('<input', '<input form="outer"')}`, { onValueChange }); expect(submitted()).toEqual(['channels=mail']);
@@ -90,6 +97,18 @@ it('[cg-reset] a form reset restores the default, reports it once and lifts the 
   await click('mail'); form().requestSubmit(); expect(group().getAttribute('aria-invalid')).toBe('true'); onValueChange.mockClear();
   await reset(); expect(onValueChange.mock.calls).toEqual([[['mail']]]); expect(checked()).toEqual(['mail']); expect(group().hasAttribute('aria-invalid')).toBe(false);
   await reset(); expect(onValueChange).toHaveBeenCalledTimes(1);
+});
+it('[cg-invalid-nested] a required text field inside the group says for itself that it is empty, and the group follows its own choices', async () => {
+  const html = `<form>${markup({ attributes: 'data-hw-required="true" data-hw-required-message="اختر قناة واحدة على الأقل"' }).replace('</fieldset>', '<input class="hw-input" aria-label="قناة أخرى" required></fieldset>')}</form>`;
+  const invalid = () => [group(), document.querySelector('.hw-input')!].map(element => element.getAttribute('aria-invalid'));
+  create(html); form().requestSubmit(); expect(invalid()[0]).toBe('true'); await click('mail'); expect(invalid()[0]).toBeNull(); form().requestSubmit(); expect(invalid()[0]).toBeNull();
+  controller!.destroy(); document.body.innerHTML = html; const release = enhance(); box('mail').click(); await settle(); form().requestSubmit(); expect(invalid()).toEqual([null, 'true']); release();
+});
+
+it('[cg-invalid-application] an aria-invalid that the application sets later stays through a change and a reset, until the application removes it', async () => {
+  create(`<form>${markup()}</form>`, { required: true, requiredMessage: 'Choose one' }); group().setAttribute('aria-invalid', 'true');
+  await click('mail'); expect(group().getAttribute('aria-invalid')).toBe('true'); await reset(); expect(group().getAttribute('aria-invalid')).toBe('true');
+  group().removeAttribute('aria-invalid'); await click('sms'); expect(group().hasAttribute('aria-invalid')).toBe(false);
 });
 it('[cg-readonly] a read-only group keeps and submits its value and refuses pointer and Space, then edits again', async () => {
   const onValueChange = vi.fn(); create(`<form>${markup({ checked: 'checked', attributes: 'data-hw-readonly="true"' })}</form>`, { onValueChange }); await click('mail'); await click('sms');

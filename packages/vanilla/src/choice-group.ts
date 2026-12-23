@@ -3,6 +3,7 @@ import { createCleanup, getGroupControl, hasText, observeReadonlyChoice, setChec
 import { emit, ensureId, focusOn, nameRoot, readOnly, remember, rememberValidity, text } from './dom.js';
 import { bindSettings } from './provider.js';
 import type { FocusableController } from './value-controller.js';
+import { markFailedSubmission } from './failed-submission.js';
 
 interface ChoiceGroupState {
   component: string;
@@ -24,8 +25,7 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   if (!inputs.length) throw new Error(`Hawiyah: ${component} requires native ${type === 'radio' ? 'radio' : 'checkbox'} inputs.`);
   const scope = createCleanup();
   bindSettings(scope, root, component, () => settle());
-  remember(scope, root, ['aria-label', 'aria-invalid']);
-  const authoredInvalid = root.getAttribute('aria-invalid');
+  remember(scope, root, ['aria-label']);
   if (!hasText(root.querySelector('legend')?.textContent)) nameRoot(root, component, text(root, 'label', label));
   const authored = new Map(inputs.map(input => {
     const { checked } = input;
@@ -42,19 +42,12 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   const write = (next: readonly string[]) => { for (const input of inputs) input.checked = next.includes(input.value); guards.forEach(guard => guard.refresh()); };
   if (initial) write(initial);
   let values = read();
-  let failed = false;
-  const settle = () => {
-    if (message !== undefined) setCheckboxGroupValidity(inputs, message());
-    // A disabled group is not validated, and the `required` of its radios stays.
-    if (failed && inputs.every(input => input.matches(':disabled') || input.validity.valid)) failed = false;
-    if (failed) root.setAttribute('aria-invalid', 'true');
-    else if (authoredInvalid === null) root.removeAttribute('aria-invalid');
-    else root.setAttribute('aria-invalid', authoredInvalid);
-  };
+  const mark = markFailedSubmission(root, inputs); scope.add(() => mark.destroy());
+  const settle = () => { if (message !== undefined) setCheckboxGroupValidity(inputs, message()); mark.refresh(); };
   const report = () => {
     const next = read(); settle();
     if (sameValue(next, values)) return;
-    values = next; emit(root, { value: type === 'radio' ? values[0] ?? '' : [...values] }); onChange([...values]);
+    values = next; emit<'RadioGroup' | 'CheckboxGroup'>(root, type === 'radio' ? { value: values[0] ?? '' } : { value: [...values] }); onChange([...values]);
   };
   const availability = () => {
     for (const [input, original] of authored) {
@@ -65,15 +58,12 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
     }
     settle();
   };
-  for (const input of inputs) {
-    scope.listen(input, 'change', () => { if (!input.readOnly) report(); });
-    scope.listen(input, 'invalid', () => { failed = true; root.setAttribute('aria-invalid', 'true'); });
-  }
+  for (const input of inputs) scope.listen(input, 'change', () => { if (!input.readOnly) report(); });
   // The browser has restored the authored choice; a value given by the application replaces it.
-  const reset = observeFormReset(root, () => { failed = false; if (initial) write(initial); report(); });
+  const reset = observeFormReset(root, () => { if (initial) write(initial); report(); });
   scope.add(() => reset.destroy());
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) { const observer = new Observer(availability); observer.observe(root, { attributes: true, subtree: true, attributeFilter: ['disabled', 'data-hw-readonly', 'aria-readonly'] }); scope.add(() => observer.disconnect()); }
   availability();
-  return { get values() { return [...values]; }, setValues(next) { if (!scope.destroyed) { write(next); report(); } }, focus: focusOn(scope, () => getGroupControl(root)), destroy: () => scope.destroy() };
+  return { get values() { return [...values]; }, setValues(next) { if (!scope.destroyed) { write(next); values = read(); settle(); } }, focus: focusOn(scope, () => getGroupControl(root)), destroy: () => scope.destroy() };
 }

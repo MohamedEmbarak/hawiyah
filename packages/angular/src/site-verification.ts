@@ -1,16 +1,17 @@
-import {Component,Input,Output,EventEmitter} from '@angular/core';
+import {booleanAttribute,Component,Input,Output,EventEmitter} from '@angular/core';
 import type {HeadingLevel} from '@hawiyah/core';
 import {normalizeHeadingLevel} from '@hawiyah/core/internal';
 import {headingTemplate} from './heading-template';
+import {HwIconComponent} from './icon';
 import {HwTexts} from './text';
 
-@Component({selector:'hw-site-verification', exportAs: 'hwSiteVerification',standalone:true,template:`
+@Component({selector:'hw-site-verification', exportAs: 'hwSiteVerification',standalone:true,imports:[HwIconComponent],template:`
   <aside class="hw-site-verification" [attr.aria-label]="texts.need('label', label)">
     <details [open]="open" (toggle)="toggled($event)">
-      <summary><span class="hw-verification-mark"><ng-content select="[hwVerificationMark]" /></span><span>{{texts.need('label', label)}}</span><span class="hw-verification-toggle">{{texts.need('detailsLabel', detailsLabel)}}<span class="hw-icon" data-icon="arrow-down-01" aria-hidden="true"></span></span></summary>
+      <summary><span class="hw-verification-mark"><ng-content select="[hwVerificationMark]" /></span><span>{{texts.need('label', label)}}</span><span class="hw-verification-toggle">{{texts.need('detailsLabel', detailsLabel)}}<hw-icon name="arrow-down-01" /></span></summary>
       <div class="hw-verification-content"><div class="hw-verification-checks">
-        @if(domain){<section><span class="hw-icon" data-icon="link-04" aria-hidden="true"></span><div>${headingTemplate('titleLevel',"{{texts.need('domainLabel', domainLabel)}} <bdi>{{domain}}</bdi>")}<p>{{texts.need('domainDescription', domainDescription)}}</p></div></section>}
-        <section><span class="hw-icon" data-icon="lock-password" aria-hidden="true"></span><div>${headingTemplate('titleLevel',"{{texts.need('httpsLabel', httpsLabel)}}")}<p>{{texts.need('httpsDescription', httpsDescription)}}</p></div></section>
+        @if(domain){<section><hw-icon name="link-04" /><div>${headingTemplate('titleLevel',"{{texts.need('domainLabel', domainLabel)}} <bdi>{{domain}}</bdi>")}<p>{{texts.need('domainDescription', domainDescription)}}</p></div></section>}
+        <section><hw-icon name="lock-password" /><div>${headingTemplate('titleLevel',"{{texts.need('httpsLabel', httpsLabel)}}")}<p>{{texts.need('httpsDescription', httpsDescription)}}</p></div></section>
       </div>
       @if(registrationHref){<p class="hw-verification-registration"><a [href]="registrationHref" [attr.target]="registrationExternal ? '_blank' : null" [attr.rel]="registrationExternal ? 'noopener noreferrer' : null">{{texts.need('registrationLabel', registrationLabel, 'registrationHref is set')}} @if(registrationNumber){<bdi>{{registrationNumber}}</bdi>}@if(registrationExternal){@if(texts.need('externalLabel', externalLabel, 'registrationHref is set and registrationExternal is on'); as external){<span class="hw-sr-only"> {{external}}</span>}}</a></p>}
       <ng-content />
@@ -28,11 +29,11 @@ export class HwSiteVerificationComponent {
   @Input({required:true}) httpsLabel=''; @Input({required:true}) httpsDescription='';
   /** registrationLabel is required when registrationHref is set, externalLabel when the link is also external. */
   @Input() registrationHref=''; @Input() registrationLabel=''; @Input() registrationNumber='';
-  @Input() registrationExternal=true; @Input() externalLabel='';
+  @Input({transform:booleanAttribute}) registrationExternal=true; @Input() externalLabel='';
   /** Level of the two check headings, 1 to 6. */
   @Input() headingLevel:HeadingLevel=2;
   protected get titleLevel(){return normalizeHeadingLevel(this.headingLevel,2);}
   protected readonly texts=new HwTexts('hw-site-verification');
-  @Input() open=false; @Output() readonly openChange=new EventEmitter<boolean>();
+  @Input({transform:booleanAttribute}) open=false; @Output() readonly openChange=new EventEmitter<boolean>();
   protected toggled(event:Event){const next=(event.currentTarget as HTMLDetailsElement).open;if(next!==this.open){this.open=next;this.openChange.emit(next);}}
 }

@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- A page without a build step. Serve this folder from a web server: a browser that opens the page as a file does not load the icons. -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>طلبات الخدمات</title>
+  <!-- Optional: a reset for a new page, and the fonts that the tokens name. -->
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="styles.min.css">
+  <!-- data-hw-auto starts every element with data-hw, also one that another script adds later. -->
+  <script src="hawiyah.min.js" data-hw-auto defer></script>
+</head>
+<body>
+  <div class="hw-app-shell"><main class="hw-app-shell-main hw-prose">
+    <header class="hw-page-header">
+      <div class="hw-page-header-main">
+        <div><h1>طلبات الخدمات</h1><p>راجع الطلبات التي قدّمتها، واحجز موعدًا في الفرع.</p></div>
+        <div class="hw-page-header-actions"><button class="hw-button" type="button" data-variant="primary" data-size="md" data-hw-dialog-open="new-request">طلب جديد</button></div>
+      </div>
+    </header>
+
+    <div class="hw-tabs" data-hw="tabs" data-hw-overflow-label="تبويبات أخرى">
+      <div class="hw-tab-list" role="tablist" aria-label="الطلبات والمواعيد" aria-orientation="horizontal">
+        <button class="hw-tab" type="button" role="tab" id="tab-requests" aria-controls="panel-requests" aria-selected="true" data-hw-value="requests">الطلبات</button>
+        <button class="hw-tab" type="button" role="tab" id="tab-appointment" aria-controls="panel-appointment" aria-selected="false" data-hw-value="appointment">الموعد</button>
+      </div>
+
+      <section class="hw-tab-panel" id="panel-requests" role="tabpanel" aria-labelledby="tab-requests">
+        <div class="hw-table-wrap hw-data-table" tabindex="0" role="region" aria-labelledby="requests-caption" data-hw="data-table" data-hw-locale="ar">
+          <table class="hw-table">
+            <caption id="requests-caption">الطلبات الأخيرة</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-hw-key="reference"><button class="hw-button" type="button" data-variant="ghost" data-size="md" data-hw-sort="reference">الرقم المرجعي<span class="hw-table-sort-icon" aria-hidden="true"></span></button></th>
+                <th scope="col" data-hw-key="service"><button class="hw-button" type="button" data-variant="ghost" data-size="md" data-hw-sort="service">الخدمة<span class="hw-table-sort-icon" aria-hidden="true"></span></button></th>
+                <th scope="col">الحالة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>طلب-1042</td><td>نسخة من مستند</td><td>قيد المراجعة</td></tr>
+              <tr><td>طلب-1043</td><td>تغيير العنوان</td><td>مكتمل</td></tr>
+              <tr><td>طلب-1044</td><td>تحديث الملف الشخصي</td><td>بانتظار المستندات</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="hw-tab-panel" id="panel-appointment" role="tabpanel" aria-labelledby="tab-appointment" hidden>
+        <form class="hw-stack" method="get">
+          <div class="hw-field">
+            <label class="hw-label" for="branch" id="branch-label">الفرع</label>
+            <div class="hw-combobox" data-hw="combobox" data-hw-results-message="عدد النتائج: {count}">
+              <input class="hw-input" id="branch" type="text" autocomplete="off" data-hw-combobox-input>
+              <input type="hidden" name="branch" value="" data-hw-combobox-value>
+              <ul class="hw-listbox" data-hw-combobox-list aria-labelledby="branch-label" hidden>
+                <li class="hw-option" role="option" aria-selected="false" data-hw-value="riyadh">الرياض</li>
+                <li class="hw-option" role="option" aria-selected="false" data-hw-value="jeddah">جدة</li>
+                <li class="hw-option" role="option" aria-selected="false" data-hw-value="dammam">الدمام</li>
+              </ul>
+            </div>
+          </div>
+          <div class="hw-date-picker" data-hw="date-picker" data-hw-locale="ar" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-calendar-system-label="نظام التقويم" data-hw-gregorian-label="ميلادي" data-hw-hijri-label="هجري (أم القرى)" data-hw-range-label="النطاق المدعوم" data-hw-invalid-message="أدخل التاريخ بالصيغة YYYY-MM-DD." data-hw-unsupported-message="يقع هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى.">
+            <label class="hw-label" for="appointment">تاريخ الموعد</label>
+            <div class="hw-date-picker-control">
+              <input class="hw-input" id="appointment" name="appointment" type="text" placeholder="سنة-شهر-يوم" aria-describedby="appointment-hint" data-hw-date-input>
+              <button type="button" aria-label="فتح التقويم" data-hw-date-trigger>التقويم</button>
+            </div>
+            <p class="hw-hint" id="appointment-hint">استخدم الصيغة YYYY-MM-DD.</p>
+            <dialog class="hw-dialog" aria-label="اختر تاريخ الموعد" data-hw-date-dialog>
+              <header class="hw-dialog-header"><h2>اختر تاريخ الموعد</h2><button class="hw-button" type="button" data-variant="ghost" data-size="md" data-hw-date-close>إغلاق</button></header>
+              <div class="hw-dialog-body"><div class="hw-calendar" data-hw-date-calendar></div></div>
+            </dialog>
+          </div>
+          <div><button class="hw-button" type="submit" data-variant="primary" data-size="md">حجز الموعد</button></div>
+        </form>
+      </section>
+    </div>
+  </main></div>
+
+  <dialog class="hw-dialog" id="new-request" data-hw="dialog" aria-labelledby="new-request-title">
+    <header class="hw-dialog-header">
+      <h2 id="new-request-title">طلب جديد</h2>
+      <button class="hw-button" type="button" data-variant="ghost" data-size="md" aria-label="إغلاق" data-hw-dialog-close><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button>
+    </header>
+    <div class="hw-dialog-body"><p>جهّز نسخة من وثيقة الإقامة قبل تقديم الطلب.</p></div>
+    <footer class="hw-dialog-footer"><button class="hw-button" type="button" data-variant="primary" data-size="md" data-hw-dialog-close>متابعة</button></footer>
+  </dialog>
+</body>
+</html>

@@ -1,8 +1,8 @@
 'use client';
-import { useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import type { HeadingLevel, SiteVerificationOptions } from '@hawiyah/core';
-import { cx, headingTag, text } from './shared.js';
+import { Icon } from './icon.js';
+import { cx, headingTag, text, useControllable, useNativeToggle } from './shared.js';
 
 interface SiteVerificationBaseProps extends ComponentPropsWithRef<'aside'>, Omit<SiteVerificationOptions, 'registrationHref' | 'registrationLabel' | 'externalLabel' | 'registrationExternal'> {
   mark?: ReactNode;
@@ -20,16 +20,15 @@ interface SiteVerificationBaseProps extends ComponentPropsWithRef<'aside'>, Omit
 export type SiteVerificationProps = SiteVerificationBaseProps & { registrationExternal?: boolean; externalLabel?: string } & ({ registrationHref?: undefined; registrationLabel?: string } | { registrationHref?: string; registrationLabel: string });
 export function SiteVerification({label, detailsLabel, domainLabel, domainDescription, httpsLabel, httpsDescription, registrationLabel, externalLabel, registrationExternal=true, domain, registrationHref, registrationNumber, mark, actions, open, defaultOpen=false, onOpenChange, headingLevel, children, className, ...props}: SiteVerificationProps) {
   const Heading=headingTag(headingLevel,2);
-  const name=(key:string,value:string|undefined,when?:string)=>text('SiteVerification',key,value,when),[localOpen,setLocalOpen]=useState(defaultOpen);
+  const name=(key:string,value:string|undefined,when?:string)=>text('SiteVerification',key,value,when),[expanded,setExpanded]=useControllable(open,defaultOpen,onOpenChange),toggled=useNativeToggle(expanded,setExpanded);
   const copy={label:name('label',label),detailsLabel:name('detailsLabel',detailsLabel),domainLabel:name('domainLabel',domainLabel),domainDescription:name('domainDescription',domainDescription),httpsLabel:name('httpsLabel',httpsLabel),httpsDescription:name('httpsDescription',httpsDescription),registrationLabel:registrationHref?name('registrationLabel',registrationLabel,'registrationHref is set'):undefined,externalLabel:registrationHref&&registrationExternal?name('externalLabel',externalLabel,'registrationHref is set and registrationExternal is on'):undefined};
-  const expanded=open ?? localOpen;
   return <aside {...props} className={cx('hw-site-verification',className)} aria-label={props['aria-label'] ?? copy.label}>
-    <details open={expanded} onToggle={event=>{const next=event.currentTarget.open;if(next!==expanded){setLocalOpen(next);onOpenChange?.(next);}}}>
-      <summary onClick={event=>{if(open!==undefined){event.preventDefault();onOpenChange?.(!open);}}}>{mark && <span className="hw-verification-mark">{mark}</span>}<span>{copy.label}</span><span className="hw-verification-toggle">{copy.detailsLabel}<span className="hw-icon" data-icon="arrow-down-01" aria-hidden="true" /></span></summary>
+    <details open={expanded} onToggle={toggled}>
+      <summary onClick={event=>{event.preventDefault();setExpanded(held=>!held);}}>{mark && <span className="hw-verification-mark">{mark}</span>}<span>{copy.label}</span><span className="hw-verification-toggle">{copy.detailsLabel}<Icon name="arrow-down-01" /></span></summary>
       <div className="hw-verification-content">
         <div className="hw-verification-checks">
-          {domain && <section><span className="hw-icon" data-icon="link-04" aria-hidden="true" /><div><Heading>{copy.domainLabel} <bdi>{domain}</bdi></Heading><p>{copy.domainDescription}</p></div></section>}
-          <section><span className="hw-icon" data-icon="lock-password" aria-hidden="true" /><div><Heading>{copy.httpsLabel}</Heading><p>{copy.httpsDescription}</p></div></section>
+          {domain && <section><Icon name="link-04" /><div><Heading>{copy.domainLabel} <bdi>{domain}</bdi></Heading><p>{copy.domainDescription}</p></div></section>}
+          <section><Icon name="lock-password" /><div><Heading>{copy.httpsLabel}</Heading><p>{copy.httpsDescription}</p></div></section>
         </div>
         {registrationHref && <p className="hw-verification-registration"><a href={registrationHref} target={registrationExternal ? '_blank' : undefined} rel={registrationExternal ? 'noopener noreferrer' : undefined}>{copy.registrationLabel}{registrationNumber && <> <bdi>{registrationNumber}</bdi></>}{registrationExternal && copy.externalLabel && <span className="hw-sr-only"> {copy.externalLabel}</span>}</a></p>}
         {children}

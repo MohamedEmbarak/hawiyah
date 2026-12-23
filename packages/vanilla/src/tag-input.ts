@@ -67,7 +67,7 @@ export function createTagInput(root: HTMLElement, options: TagInputOptions = {})
     setOwnValidity(input, requiredValue && !value.length && input.getAttribute('aria-disabled') !== 'true' ? validityMessage('TagInput', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set') : '');
     if (failed && input.validity.valid) { failed = false; applyInvalid(); }
   };
-  const notify = () => { render(); emit(root, { value: [...value] }); options.onValueChange?.([...value]); };
+  const notify = () => { render(); emit<'TagInput'>(root, { value: [...value] }); options.onValueChange?.([...value]); };
   const add = (tag: string) => { if (scope.destroyed || isDisabled(input) || readOnly(root, input)) return; const next = tag.trim(); if (!next || value.some(existing => normalizeSearch(existing) === normalizeSearch(next))) return; value.push(next); input.value = ''; notify(); };
   const removeTag = (tag: string, button?: HTMLElement) => {
     if (scope.destroyed || isDisabled(input) || readOnly(root, input)) return; const index = value.indexOf(tag); if (index < 0) return;
@@ -87,8 +87,8 @@ export function createTagInput(root: HTMLElement, options: TagInputOptions = {})
   const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
   const reset = observeFormReset(input, () => {
     if (scope.destroyed) return;
-    const previous = value; value = [...initial]; input.value = ''; failed = false; applyInvalid(); render();
-    if (!sameValue(previous, value)) { emit(root, { value: [...value] }); options.onValueChange?.([...value]); }
+    const previous = value; value = [...initial]; input.value = ''; render();
+    if (!sameValue(previous, value)) { emit<'TagInput'>(root, { value: [...value] }); options.onValueChange?.([...value]); }
   });
   scope.add(() => reset.destroy());
   const Observer = input.ownerDocument.defaultView?.MutationObserver;

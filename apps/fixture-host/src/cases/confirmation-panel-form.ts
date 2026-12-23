@@ -3,7 +3,7 @@
 // form and calls its focus(). "Send another request" brings an empty form back, and the application focuses its field.
 import { Component, Injector, ViewChild, afterNextRender, inject, signal } from '@angular/core';
 import { HwButtonDirective, HwConfirmationPanelComponent, HwTextFieldComponent } from '@hawiyah/angular';
-import { Button, ConfirmationPanel, TextField, type ConfirmationPanelHandle } from '@hawiyah/react';
+import { Button, ConfirmationPanel, TextField } from '@hawiyah/react';
 import { enhance } from '@hawiyah/vanilla';
 import { Button as VueButton, ConfirmationPanel as VueConfirmationPanel, TextField as VueTextField } from '@hawiyah/vue';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -57,7 +57,7 @@ const fixture: FixtureCase = {
     const { field, send, panel: content, again } = texts(t);
     function LicenceRequest() {
       const [business, setBusiness] = useState<string>();
-      const panel = useRef<ConfirmationPanelHandle>(null), input = useRef<HTMLInputElement>(null), started = useRef(false);
+      const panel = useRef<HTMLElement>(null), input = useRef<HTMLInputElement>(null), started = useRef(false);
       useEffect(() => {
         if (business !== undefined) { started.current = true; panel.current?.focus(); } else if (started.current) input.current?.focus();
       }, [business]);

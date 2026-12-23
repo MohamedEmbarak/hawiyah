@@ -79,11 +79,16 @@ import type { TreeNode } from './tree-view.js';
 
 // Vue forwards $attrs at runtime. Describe those native attributes to template
 // checkers without turning them into runtime props or consuming DOM listeners.
-export type WithNativeAttributes<Component extends new (...args: never[]) => {$props: object}, Attributes, Exposed = unknown> =
+// The first type argument is the component itself: the guide follows it to write the table of the props.
+type AnyComponent = new (...args: never[]) => {$props: object};
+export type WithNativeAttributes<Component extends AnyComponent, Attributes, Exposed = unknown, Unused extends string = never> =
   Pick<Component, keyof Component> &
-  (new (...args: ConstructorParameters<Component>) => InstanceType<Component> & Exposed & {
-    $props: InstanceType<Component>['$props'] & Omit<Attributes, keyof InstanceType<Component>['$props']>;
+  (new (...args: ConstructorParameters<Component>) => Offered<Component, Unused> & Exposed & {
+    $props: Offered<Component, Unused>['$props'] & Omit<Attributes, keyof InstanceType<Component>['$props']>;
   });
+/** The instance of a component without the props that only another member of its family has. */
+type Offered<Component extends AnyComponent, Unused extends string> = [Unused] extends [never] ? InstanceType<Component> :
+  Omit<InstanceType<Component>, '$props' | Unused> & { $props: Omit<InstanceType<Component>['$props'], Unused> };
 
 // defineComponent does not type what a component passes to expose(), so these types add it to the instance that a
 // template ref holds. packages/vue/test/public-types.test.ts compares them with the exposed members of each component.
@@ -99,14 +104,16 @@ interface ModalOverlay extends Overlay { readonly element: HTMLDialogElement | n
 type FixedInput = Omit<InputHTMLAttributes, 'type' | 'value'>;
 type CheckedInput = Omit<FixedInput, 'checked'>;
 type FileInput = Omit<FixedInput, 'files'>;
-type NamedControl = Pick<InputHTMLAttributes, 'name'>;
+type NamedControl = Pick<InputHTMLAttributes, 'id' | 'name' | 'form'>;
+/** One in which the reader types. */
+type TypedControl = NamedControl & Pick<InputHTMLAttributes, 'placeholder'>;
 
 export const Button = ButtonBase as unknown as WithNativeAttributes<typeof ButtonBase, ButtonHTMLAttributes, NativeElement<HTMLButtonElement>>;
 export const Checkbox = CheckboxBase as unknown as WithNativeAttributes<typeof CheckboxBase, CheckedInput, NativeElement<HTMLInputElement>>;
-export const Radio = RadioBase as unknown as WithNativeAttributes<typeof RadioBase, CheckedInput, NativeElement<HTMLInputElement>>;
-export const Switch = SwitchBase as unknown as WithNativeAttributes<typeof SwitchBase, CheckedInput, NativeElement<HTMLInputElement>>;
-export const TextField = TextFieldBase as unknown as WithNativeAttributes<typeof TextFieldBase, InputHTMLAttributes, NativeElement<HTMLInputElement>>;
-export const Textarea = TextareaBase as unknown as WithNativeAttributes<typeof TextareaBase, TextareaHTMLAttributes, NativeElement<HTMLTextAreaElement>>;
+export const Radio = RadioBase as unknown as WithNativeAttributes<typeof RadioBase, CheckedInput, NativeElement<HTMLInputElement>, 'indeterminate'>;
+export const Switch = SwitchBase as unknown as WithNativeAttributes<typeof SwitchBase, CheckedInput, NativeElement<HTMLInputElement>, 'indeterminate'>;
+export const TextField = TextFieldBase as unknown as WithNativeAttributes<typeof TextFieldBase, InputHTMLAttributes, NativeElement<HTMLInputElement>, 'options'>;
+export const Textarea = TextareaBase as unknown as WithNativeAttributes<typeof TextareaBase, TextareaHTMLAttributes, NativeElement<HTMLTextAreaElement>, 'options'>;
 export const Select = SelectBase as unknown as WithNativeAttributes<typeof SelectBase, SelectHTMLAttributes, NativeElement<HTMLSelectElement>>;
 export const FileUpload = FileUploadBase as unknown as WithNativeAttributes<typeof FileUploadBase, FileInput, NativeElement<HTMLInputElement>>;
 
@@ -116,14 +123,14 @@ export const PasswordField = PasswordFieldBase as unknown as WithNativeAttribute
 export const SearchField = SearchFieldBase as unknown as WithNativeAttributes<typeof SearchFieldBase, FixedInput, NativeElement<HTMLInputElement>>;
 export const NumberField = NumberFieldBase as unknown as WithNativeAttributes<typeof NumberFieldBase, FixedInput, NativeElement<HTMLInputElement>>;
 export const Slider = SliderBase as unknown as WithNativeAttributes<typeof SliderBase, FixedInput, NativeElement<HTMLInputElement>>;
-export const PinInput = PinInputBase as unknown as WithNativeAttributes<typeof PinInputBase, NamedControl, NativeElement<HTMLInputElement>>;
-export const TagInput = TagInputBase as unknown as WithNativeAttributes<typeof TagInputBase, NamedControl, NativeElement<HTMLInputElement>>;
-export const MultiSelect = MultiSelectBase as unknown as WithNativeAttributes<typeof MultiSelectBase, NamedControl, NativeElement<HTMLFieldSetElement>>;
+export const PinInput = PinInputBase as unknown as WithNativeAttributes<typeof PinInputBase, TypedControl, NativeElement<HTMLInputElement>>;
+export const TagInput = TagInputBase as unknown as WithNativeAttributes<typeof TagInputBase, TypedControl, NativeElement<HTMLInputElement>>;
+export const MultiSelect = MultiSelectBase as unknown as WithNativeAttributes<typeof MultiSelectBase, TypedControl, NativeElement<HTMLFieldSetElement>>;
 export const FileDropzone = FileDropzoneBase as unknown as WithNativeAttributes<typeof FileDropzoneBase, NamedControl, NativeElement<HTMLInputElement>>;
 
-export const Combobox = ComboboxBase as unknown as WithNativeAttributes<typeof ComboboxBase, NamedControl, NativeElement<HTMLInputElement> & Overlay>;
+export const Combobox = ComboboxBase as unknown as WithNativeAttributes<typeof ComboboxBase, TypedControl, NativeElement<HTMLInputElement> & Overlay>;
 
-export const DatePicker = DatePickerBase as unknown as WithNativeAttributes<typeof DatePickerBase, Pick<InputHTMLAttributes, 'id' | 'name' | 'form' | 'autocomplete'>, NativeElement<HTMLInputElement>>;
+export const DatePicker = DatePickerBase as unknown as WithNativeAttributes<typeof DatePickerBase, TypedControl & Pick<InputHTMLAttributes, 'autocomplete'>, NativeElement<HTMLInputElement>>;
 
 // class and style go to the root span; every other native attribute and listener goes to the button.
 export const CopyButton = CopyButtonBase as unknown as WithNativeAttributes<typeof CopyButtonBase, Omit<ButtonHTMLAttributes, 'type' | 'aria-label'>, NativeElement<HTMLButtonElement>>;
@@ -142,76 +149,84 @@ export const ErrorSummary = ErrorSummaryBase as unknown as WithNativeAttributes<
 export const Dialog = DialogBase as unknown as WithExposed<typeof DialogBase, ModalOverlay>;
 export const Drawer = DrawerBase as unknown as WithExposed<typeof DrawerBase, ModalOverlay>;
 export const Popover = PopoverBase as unknown as WithExposed<typeof PopoverBase, NativeElement & Overlay>;
-export const Calendar = CalendarBase as unknown as WithExposed<typeof CalendarBase, NativeElement>;
+export const Calendar = CalendarBase as unknown as WithNativeAttributes<typeof CalendarBase, NamedControl, NativeElement>;
 export const ConfirmationPanel = ConfirmationPanelBase as unknown as WithExposed<typeof ConfirmationPanelBase, NativeElement>;
 export const Link = LinkBase as unknown as WithExposed<typeof LinkBase, NativeElement<HTMLAnchorElement>>;
 export const Card = CardBase as unknown as WithExposed<typeof CardBase, NativeElement>;
 export const PageHeader = PageHeaderBase as unknown as WithExposed<typeof PageHeaderBase, NativeElement>;
 export const Collapsible = CollapsibleBase as unknown as WithExposed<typeof CollapsibleBase, NativeElement<HTMLDetailsElement>>;
 export const FilterGroup = FilterGroupBase as unknown as WithExposed<typeof FilterGroupBase, NativeElement<HTMLDetailsElement>>;
-export const Rating = RatingBase as unknown as WithExposed<typeof RatingBase, NativeElement<HTMLFieldSetElement>>;
+export const Rating = RatingBase as unknown as WithNativeAttributes<typeof RatingBase, FieldsetHTMLAttributes, NativeElement<HTMLFieldSetElement>>;
 export const RangeSlider = RangeSliderBase as unknown as WithExposed<typeof RangeSliderBase, NativeElement<HTMLFieldSetElement>>;
 export const Feedback = FeedbackBase as unknown as WithExposed<typeof FeedbackBase, NativeElement>;
 // With `multiple` the value is a list and without it a string, so a strict template takes a string ref or a list ref.
 type Chosen<Multiple extends boolean, List> = Multiple extends true ? List : string;
-type ToggleGroupInstance = InstanceType<typeof ToggleGroupBase>;
-type ToggleGroupProps<Multiple extends boolean> = Omit<ToggleGroupInstance['$props'], 'multiple' | 'modelValue' | 'defaultValue' | 'onUpdate:modelValue'> & {
+type ToggleGroupProps<Multiple extends boolean> = Omit<InstanceType<typeof ToggleGroupBase>['$props'], 'multiple' | 'modelValue' | 'defaultValue' | 'onUpdate:modelValue'> & {
   multiple?: Multiple; modelValue?: Chosen<Multiple, readonly string[]>; defaultValue?: Chosen<Multiple, readonly string[]>; 'onUpdate:modelValue'?: (value: Chosen<Multiple, string[]>) => unknown;
 };
-export const ToggleGroup = ToggleGroupBase as unknown as Pick<typeof ToggleGroupBase, keyof typeof ToggleGroupBase> &
-  (new <Multiple extends boolean = false>(props: ToggleGroupProps<Multiple>, ...rest: ConstructorParameters<typeof ToggleGroupBase>) => Omit<ToggleGroupInstance, '$props'> & NativeElement<HTMLFieldSetElement> & { $props: ToggleGroupProps<Multiple> });
+type WithMultiple<Component extends AnyComponent, Exposed> = Pick<Component, keyof Component> &
+  (new <Multiple extends boolean = false>(props: ToggleGroupProps<Multiple>, ...rest: ConstructorParameters<Component>) => Omit<InstanceType<Component>, '$props'> & Exposed & { $props: ToggleGroupProps<Multiple> });
+export const ToggleGroup = ToggleGroupBase as unknown as WithMultiple<typeof ToggleGroupBase, NativeElement<HTMLFieldSetElement>>;
 export const ResultsView = ResultsViewBase as unknown as WithExposed<typeof ResultsViewBase, NativeElement>;
 
-// The entry of a list may carry fields of the application (CONTRACT.md "Item content"). `Own` names the props that hold the
-// entries or hand one back and `Slots` the slots that draw one, so a strict template knows the application's type there.
-type OfEntries<Component extends abstract new (...args: never[]) => { $props: object; $slots: object }, Own, Slots = InstanceType<Component>['$slots'], Exposed = unknown> =
-  Omit<InstanceType<Component>, '$props' | '$slots'> & Exposed & { $props: Omit<InstanceType<Component>['$props'], keyof Own> & Own; $slots: Slots };
-type Options<Component> = Pick<Component, keyof Component>;
+// The entry of a list may carry fields of the application (CONTRACT.md "Item content"), so a strict template knows the
+// application's type wherever a component hands an entry over.
 /** An empty list written in the template (`:items="[]"`) has entries of the type `never`, which has no field: any field is right there. */
 type Entry<Item> = [Item] extends [never] ? any : Item;
+type EntryText<Item> = string | ((item: Entry<Item>) => string);
 type EntrySlot<Item> = Slot<{ item: Entry<Item>; index: number }>;
-
-type AccordionOf<Item> = OfEntries<typeof AccordionBase, { items: readonly Item[] }, { title?: EntrySlot<Item>; content?: EntrySlot<Item> }>;
-export const Accordion = AccordionBase as unknown as Options<typeof AccordionBase> & (new <Item extends AccordionItem = AccordionItem>(props: AccordionOf<Item>['$props']) => AccordionOf<Item>);
-type TabsOf<Item> = OfEntries<typeof TabsBase, { items: readonly Item[] }, { tab?: EntrySlot<Item>; panel?: EntrySlot<Item> }, NativeElement>;
-export const Tabs = TabsBase as unknown as Options<typeof TabsBase> & (new <Item extends TabItem = TabItem>(props: TabsOf<Item>['$props']) => TabsOf<Item>);
-type CarouselOf<Item> = OfEntries<typeof CarouselBase, { slides: readonly Item[] }, { slide?: EntrySlot<Item> }>;
-export const Carousel = CarouselBase as unknown as Options<typeof CarouselBase> & (new <Item extends CarouselSlide = CarouselSlide>(props: CarouselOf<Item>['$props']) => CarouselOf<Item>);
-type DescriptionListOf<Item> = OfEntries<typeof DescriptionListBase, { items: readonly Item[] }, { item?: EntrySlot<Item> }>;
-export const DescriptionList = DescriptionListBase as unknown as Options<typeof DescriptionListBase> & (new <Item extends DescriptionItem = DescriptionItem>(props: DescriptionListOf<Item>['$props']) => DescriptionListOf<Item>);
-type TimelineOf<Item> = OfEntries<typeof TimelineBase, { items: readonly Item[] }, { item?: EntrySlot<Item> }>;
-export const Timeline = TimelineBase as unknown as Options<typeof TimelineBase> & (new <Item extends TimelineItem = TimelineItem>(props: TimelineOf<Item>['$props']) => TimelineOf<Item>);
-type NotificationListOf<Item> = OfEntries<typeof NotificationListBase, { items: readonly Item[]; getMarkReadLabel?: string | ((item: Entry<Item>) => string); getDismissLabel?: string | ((item: Entry<Item>) => string) }, { item?: EntrySlot<Item> }>;
-export const NotificationList = NotificationListBase as unknown as Options<typeof NotificationListBase> & (new <Item extends NotificationItem = NotificationItem>(props: NotificationListOf<Item>['$props']) => NotificationListOf<Item>);
-type SummaryListOf<Item> = OfEntries<typeof SummaryListBase, { items: readonly Item[]; getActionLabel?: string | ((action: SummaryListAction, item: Entry<Item>) => string) }, { value?: EntrySlot<Item> }>;
-export const SummaryList = SummaryListBase as unknown as Options<typeof SummaryListBase> & (new <Item extends SummaryListItem = SummaryListItem>(props: SummaryListOf<Item>['$props']) => SummaryListOf<Item>);
-
 type CellSlots<Row, Column> = { [name: `cell-${string}`]: Slot<{ row: Entry<Row>; index: number; column: Column }> | undefined };
-type TableOf<Row> = OfEntries<typeof TableBase, { columns?: readonly TableColumn<Row>[]; rows?: readonly Row[]; rowKey?: (row: Entry<Row>, index: number) => string | number }, { default?: PlainSlot } & CellSlots<Row, TableColumn<Row>>>;
-export const Table = TableBase as unknown as Options<typeof TableBase> & (new <Row extends object = Record<string, unknown>>(props: TableOf<Row>['$props']) => TableOf<Row>);
-type DataTableOf<Row> = OfEntries<typeof DataTableBase, { columns: readonly DataTableColumn<Row>[]; rows: readonly Row[]; rowKey?: (row: Entry<Row>, index: number) => string | number; getSortLabel?: string | ((column: DataTableColumn<Row>, direction: 'ascending' | 'descending') => string) }, CellSlots<Row, DataTableColumn<Row>>>;
-export const DataTable = DataTableBase as unknown as Options<typeof DataTableBase> & (new <Row extends object = Record<string, unknown>>(props: DataTableOf<Row>['$props']) => DataTableOf<Row>);
+/** For each component of a list the props that hold its entries or receive one, and the slots that draw one. */
+interface Entries<Item> {
+  Accordion: { $props: { items: readonly Item[] }; $slots: { title?: EntrySlot<Item>; content?: EntrySlot<Item> } };
+  AppliedFilters: { $props: { items: readonly Item[]; getRemoveLabel?: EntryText<Item> } };
+  Breadcrumb: { $props: { items: readonly Item[] } };
+  Carousel: { $props: { slides: readonly Item[] }; $slots: { slide?: EntrySlot<Item> } };
+  DataTable: { $props: { columns: readonly DataTableColumn<Item>[]; rows: readonly Item[]; rowKey?: (row: Entry<Item>, index: number) => string | number;
+    getSortLabel?: string | ((column: DataTableColumn<Item>, direction: 'ascending' | 'descending') => string) }; $slots: CellSlots<Item, DataTableColumn<Item>> };
+  DescriptionList: { $props: { items: readonly Item[] }; $slots: { item?: EntrySlot<Item> } };
+  FileUploadList: { $props: { files: readonly Item[] } };
+  Menu: { $props: { items: readonly Item[] } };
+  NavigationDrawer: { $props: { items: readonly Item[] } };
+  NotificationList: { $props: { items: readonly Item[]; getMarkReadLabel?: EntryText<Item>; getDismissLabel?: EntryText<Item> }; $slots: { item?: EntrySlot<Item> } };
+  SecondaryNav: { $props: { items: readonly Item[] } };
+  SideNavigation: { $props: { items: readonly Item[] } };
+  StepProgress: { $props: { items: readonly Item[]; getNextLabel?: EntryText<Item> } };
+  Stepper: { $props: { items: readonly Item[] } };
+  SummaryList: { $props: { items: readonly Item[]; getActionLabel?: string | ((action: SummaryListAction, item: Entry<Item>) => string) }; $slots: { item?: EntrySlot<Item> } };
+  Table: { $props: { columns?: readonly TableColumn<Item>[]; rows?: readonly Item[]; rowKey?: (row: Entry<Item>, index: number) => string | number };
+    $slots: { default?: PlainSlot } & CellSlots<Item, TableColumn<Item>> };
+  Tabs: { $props: { items: readonly Item[] }; $slots: { tab?: EntrySlot<Item>; panel?: EntrySlot<Item> } };
+  Timeline: { $props: { items: readonly Item[] }; $slots: { item?: EntrySlot<Item> } };
+  ToastRegion: { $props: { messages: readonly Item[]; getDismissLabel?: EntryText<Item> } };
+  TreeView: { $props: { items: readonly Item[]; getExpandLabel?: EntryText<Item>; getCollapseLabel?: EntryText<Item> } };
+}
+type OfEntries<Component extends AnyComponent, Own extends { $props: object }, Exposed, Attributes> = Omit<InstanceType<Component>, keyof Own> & Omit<Own, '$props'> & Exposed & {
+  $props: Omit<InstanceType<Component>['$props'], keyof Own['$props']> & Own['$props'] & Omit<Attributes, keyof InstanceType<Component>['$props']>;
+};
+/** The component with the type of its entries as a parameter, `Default` where nothing tells it. `Least` is what every entry has to be. */
+type WithEntries<Component extends AnyComponent, Name extends keyof Entries<never>, Default extends Least, Exposed = unknown, Attributes = unknown, Least = Default> = Pick<Component, keyof Component> &
+  (new <Item extends Least = Default>(props: OfEntries<Component, Entries<Item>[Name], Exposed, Attributes>['$props']) => OfEntries<Component, Entries<Item>[Name], Exposed, Attributes>);
 
-type TreeViewOf<Item> = OfEntries<typeof TreeViewBase, { items: readonly Item[]; getExpandLabel?: string | ((node: Entry<Item>) => string); getCollapseLabel?: string | ((node: Entry<Item>) => string) }, InstanceType<typeof TreeViewBase>['$slots'], NativeElement>;
-export const TreeView = TreeViewBase as unknown as Options<typeof TreeViewBase> & (new <Item extends TreeNode = TreeNode>(props: TreeViewOf<Item>['$props']) => TreeViewOf<Item>);
-type StepProgressOf<Item> = OfEntries<typeof StepProgressBase, { items: readonly Item[]; getNextLabel?: string | ((item: Entry<Item>) => string) }>;
-export const StepProgress = StepProgressBase as unknown as Options<typeof StepProgressBase> & (new <Item extends StepItem = StepItem>(props: StepProgressOf<Item>['$props']) => StepProgressOf<Item>);
-type ToastRegionOf<Item> = OfEntries<typeof ToastRegionBase, { messages: readonly Item[]; getDismissLabel?: string | ((message: Entry<Item>) => string) }>;
-export const ToastRegion = ToastRegionBase as unknown as Options<typeof ToastRegionBase> & (new <Item extends ToastMessage = ToastMessage>(props: ToastRegionOf<Item>['$props']) => ToastRegionOf<Item>);
-type AppliedFiltersOf<Item> = OfEntries<typeof AppliedFiltersBase, { items: readonly Item[]; getRemoveLabel?: string | ((item: Entry<Item>) => string) }>;
-export const AppliedFilters = AppliedFiltersBase as unknown as Options<typeof AppliedFiltersBase> & (new <Item extends AppliedFilterItem = AppliedFilterItem>(props: AppliedFiltersOf<Item>['$props']) => AppliedFiltersOf<Item>);
-type MenuOf<Item> = OfEntries<typeof MenuBase, { items: readonly Item[] }, InstanceType<typeof MenuBase>['$slots'], NativeElement>;
-export const Menu = MenuBase as unknown as Options<typeof MenuBase> & (new <Item extends MenuItem = MenuItem>(props: MenuOf<Item>['$props']) => MenuOf<Item>);
-type BreadcrumbOf<Item> = OfEntries<typeof BreadcrumbBase, { items: readonly Item[] }>;
-export const Breadcrumb = BreadcrumbBase as unknown as Options<typeof BreadcrumbBase> & (new <Item extends BreadcrumbItem = BreadcrumbItem>(props: BreadcrumbOf<Item>['$props']) => BreadcrumbOf<Item>);
-type StepperOf<Item> = OfEntries<typeof StepperBase, { items: readonly Item[] }>;
-export const Stepper = StepperBase as unknown as Options<typeof StepperBase> & (new <Item extends StepItem = StepItem>(props: StepperOf<Item>['$props']) => StepperOf<Item>);
-type SecondaryNavOf<Item> = OfEntries<typeof SecondaryNavBase, { items: readonly Item[] }>;
-export const SecondaryNav = SecondaryNavBase as unknown as Options<typeof SecondaryNavBase> & (new <Item extends SecondaryNavItem = SecondaryNavItem>(props: SecondaryNavOf<Item>['$props']) => SecondaryNavOf<Item>);
-type FileUploadListOf<Item> = OfEntries<typeof FileUploadListBase, { files: readonly Item[] }>;
-export const FileUploadList = FileUploadListBase as unknown as Options<typeof FileUploadListBase> & (new <Item extends FileUploadItem = FileUploadItem>(props: FileUploadListOf<Item>['$props']) => FileUploadListOf<Item>);
-type NavigationDrawerOf<Item> = OfEntries<WithNativeAttributes<typeof NavigationDrawerBase, Pick<HTMLAttributes, 'id'>, Overlay & Pick<ModalOverlay, 'element'>>, { items: readonly Item[] }>;
-export const NavigationDrawer = NavigationDrawerBase as unknown as Options<typeof NavigationDrawerBase> & (new <Item extends NavigationDrawerItem = NavigationDrawerItem>(props: NavigationDrawerOf<Item>['$props']) => NavigationDrawerOf<Item>);
+export const Accordion = AccordionBase as unknown as WithEntries<typeof AccordionBase, 'Accordion', AccordionItem>;
+export const AppliedFilters = AppliedFiltersBase as unknown as WithEntries<typeof AppliedFiltersBase, 'AppliedFilters', AppliedFilterItem>;
+export const Breadcrumb = BreadcrumbBase as unknown as WithEntries<typeof BreadcrumbBase, 'Breadcrumb', BreadcrumbItem>;
+export const Carousel = CarouselBase as unknown as WithEntries<typeof CarouselBase, 'Carousel', CarouselSlide>;
+// A row is any object: `any` lets an interface of the application in, which has no index signature.
+export const DataTable = DataTableBase as unknown as WithEntries<typeof DataTableBase, 'DataTable', Record<string, unknown>, unknown, unknown, Record<string, any>>;
+export const DescriptionList = DescriptionListBase as unknown as WithEntries<typeof DescriptionListBase, 'DescriptionList', DescriptionItem>;
+export const FileUploadList = FileUploadListBase as unknown as WithEntries<typeof FileUploadListBase, 'FileUploadList', FileUploadItem>;
+export const Menu = MenuBase as unknown as WithEntries<typeof MenuBase, 'Menu', MenuItem, NativeElement & Overlay>;
+export const NavigationDrawer = NavigationDrawerBase as unknown as WithEntries<typeof NavigationDrawerBase, 'NavigationDrawer', NavigationDrawerItem, ModalOverlay, Pick<HTMLAttributes, 'id'>>;
+export const NotificationList = NotificationListBase as unknown as WithEntries<typeof NotificationListBase, 'NotificationList', NotificationItem>;
+export const SecondaryNav = SecondaryNavBase as unknown as WithEntries<typeof SecondaryNavBase, 'SecondaryNav', SecondaryNavItem>;
 // Every native attribute reaches the nav; aria-label or aria-labelledby names it in place of label.
-type SideNavigationOf<Item> = OfEntries<WithNativeAttributes<typeof SideNavigationBase, HTMLAttributes>, { items: readonly Item[] }>;
-export const SideNavigation = SideNavigationBase as unknown as Options<typeof SideNavigationBase> & (new <Item extends NavigationDrawerItem = NavigationDrawerItem>(props: SideNavigationOf<Item>['$props']) => SideNavigationOf<Item>);
+export const SideNavigation = SideNavigationBase as unknown as WithEntries<typeof SideNavigationBase, 'SideNavigation', NavigationDrawerItem, unknown, HTMLAttributes>;
+export const StepProgress = StepProgressBase as unknown as WithEntries<typeof StepProgressBase, 'StepProgress', StepItem>;
+export const Stepper = StepperBase as unknown as WithEntries<typeof StepperBase, 'Stepper', StepItem>;
+export const SummaryList = SummaryListBase as unknown as WithEntries<typeof SummaryListBase, 'SummaryList', SummaryListItem>;
+export const Table = TableBase as unknown as WithEntries<typeof TableBase, 'Table', Record<string, unknown>, unknown, unknown, Record<string, any>>;
+export const Tabs = TabsBase as unknown as WithEntries<typeof TabsBase, 'Tabs', TabItem, NativeElement>;
+export const Timeline = TimelineBase as unknown as WithEntries<typeof TimelineBase, 'Timeline', TimelineItem>;
+export const ToastRegion = ToastRegionBase as unknown as WithEntries<typeof ToastRegionBase, 'ToastRegion', ToastMessage>;
+export const TreeView = TreeViewBase as unknown as WithEntries<typeof TreeViewBase, 'TreeView', TreeNode, NativeElement>;

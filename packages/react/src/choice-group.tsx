@@ -30,7 +30,7 @@ interface ChoiceGroupState {
 }
 /** The one fieldset of RadioGroup and CheckboxGroup. Internal: not exported from index.ts. */
 export function ChoiceGroup({ component, type, selected, choose, restore, message, ...props }: ChoiceGroupProps & ChoiceGroupState) {
-  const { options, label, labelHidden = false, orientation = 'vertical', hint, error, name, form, required, readOnly, disabled, className, ref, ...native } = props;
+  const { options, label, labelHidden, orientation, hint, error, name, form, required, readOnly, disabled, className, ref, ...native } = props;
   const [group, assign] = useRootRef(ref);
   const field = useFieldControl({ ...native, required }, group);
   const generated = `hw-${useId()}`;

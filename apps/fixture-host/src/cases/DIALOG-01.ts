@@ -41,7 +41,7 @@ const fixture: FixtureCase = {
     return mountVue(root, {
       render: () => vh('div', [
         vh(VueDialog, { title: text.title, closeLabel: text.close }, {
-          trigger: ({ open }: { open: () => void }) => vh('button', { type: 'button', class: 'hw-button', onClick: open }, text.open),
+          trigger: ({ attrs }: { attrs: Record<string, unknown> }) => vh('button', { type: 'button', class: 'hw-button', ...attrs }, text.open),
           default: () => vh('p', text.body),
         }),
         vh('input', { class: 'hw-input', 'aria-label': text.field }),

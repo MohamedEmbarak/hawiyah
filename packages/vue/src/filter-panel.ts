@@ -4,7 +4,8 @@ import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
 import { Chip } from './chip.js';
 import { Button } from './button.js';
-import { controlHandle, listener, listens, needText, rootLabel, textOf, useValue } from './shared.js';
+import { Icon } from './icon.js';
+import { controlHandle, listener, listens, nativeToggle, needText, rootLabel, textOf, useValue } from './shared.js';
 import type { PlainSlot } from './shared.js';
 
 export type { AppliedFilterItem } from '@hawiyah/core';
@@ -40,7 +41,7 @@ export const FilterPanel = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const act = emit as (event: string, ...values: unknown[]) => void;
     const generated = useId();
-    const { value: open, set: setOpen } = useValue(() => props.open, props.defaultOpen, next => emit('update:open', next));
+    const { value: open, asked, set: setOpen } = useValue(() => props.open, props.defaultOpen, next => emit('update:open', next));
     const submit = (event: Event) => {
       const form = event.currentTarget as HTMLFormElement;
       if (!listens(props.onApply) || event.target !== form || event.defaultPrevented) return;
@@ -70,8 +71,8 @@ export const FilterPanel = defineComponent({
       const contentId = `${attrs.id ?? `hw-filter-panel-${generated}`}-content`;
       const active = props.activeCount > 0 ? textOf('FilterPanel', 'getActiveMessage', props.getActiveMessage, [props.activeCount], 'activeCount is above 0') : undefined;
       return h('form', mergeProps(attrs, { ref: root, class: 'hw-filter-panel', action: props.action, method: props.method, 'aria-label': rootLabel('FilterPanel', props.label, attrs), 'data-open': String(open.value), onSubmit: submit, onInvalidCapture: reveal }), [
-        h(Button, { variant: 'outline', class: 'hw-filter-panel-toggle', 'aria-expanded': open.value, 'aria-controls': contentId, onClick: () => setOpen(!open.value) }, () => [
-          h('span', { class: 'hw-icon', 'data-icon': 'filter-horizontal', 'aria-hidden': 'true' }), needText('FilterPanel', 'filterLabel', props.filterLabel),
+        h(Button, { variant: 'outline', class: 'hw-filter-panel-toggle', 'aria-expanded': open.value, 'aria-controls': contentId, onClick: () => setOpen(!asked()) }, () => [
+          h(Icon, { name: 'filter-horizontal' }), needText('FilterPanel', 'filterLabel', props.filterLabel),
           active && [' ', h('span', { class: 'hw-filter-panel-count' }, active)],
         ]),
         h('div', { class: 'hw-filter-panel-content', id: contentId }, [
@@ -100,14 +101,8 @@ export const FilterGroup = defineComponent({
   setup(props, { attrs, slots, emit, expose }) {
     const generated = useId(), element = ref<HTMLDetailsElement>();
     expose(controlHandle(element, details => details.querySelector<HTMLElement>(':scope > summary')));
-    const { value: open, set: setOpen } = useValue(() => props.open, props.defaultOpen, next => emit('update:open', next));
-    // The browser opens details by itself (find in page). When the application keeps its value, the element shows that value again.
-    const toggled = (event: Event) => {
-      const details = event.currentTarget as HTMLDetailsElement;
-      if (details.open === open.value) return;
-      setOpen(details.open);
-      void nextTick(() => { if (details.open !== open.value) details.open = open.value; });
-    };
+    const model = useValue(() => props.open, props.defaultOpen, next => emit('update:open', next));
+    const { value: open, asked, set: setOpen } = model, toggled = nativeToggle(model);
     // Opened, and the layout read, before the render, as in FilterPanel.
     const reveal = (event: Event) => {
       const details = event.currentTarget as HTMLDetailsElement;
@@ -115,8 +110,8 @@ export const FilterGroup = defineComponent({
     };
     return () => {
       const labelId = `${attrs.id ?? `hw-filter-group-${generated}`}-label`;
-      return h('details', mergeProps(attrs, { ref: element, class: 'hw-filter-group', 'aria-labelledby': attrs['aria-labelledby'] ?? (hasText(attrs['aria-label']) ? undefined : labelId), open: open.value, onToggle: toggled, onInvalidCapture: reveal }), [
-        h('summary', { class: 'hw-filter-group-summary', id: labelId, onClick: (event: MouseEvent) => { event.preventDefault(); setOpen(!open.value); } }, needText('FilterGroup', 'label', props.label)),
+      return h('details', mergeProps(attrs, { ref: element, class: 'hw-filter-group', 'aria-labelledby': attrs['aria-labelledby'] ?? (hasText(attrs['aria-label']) || !hasText(props.label) ? undefined : labelId), open: open.value, onToggle: toggled, onInvalidCapture: reveal }), [
+        h('summary', { class: 'hw-filter-group-summary', id: labelId, onClick: (event: MouseEvent) => { event.preventDefault(); setOpen(!asked()); } }, needText('FilterGroup', 'label', props.label)),
         h('div', { class: 'hw-filter-group-content' }, slots.default?.()),
       ]);
     };

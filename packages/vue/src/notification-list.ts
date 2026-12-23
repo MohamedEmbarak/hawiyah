@@ -4,6 +4,7 @@ import { prepareRemovalFocus } from "@hawiyah/core";
 import type { HeadingLevel } from "@hawiyah/core";
 import { Button } from "./button.js";
 import { Badge } from "./badge.js";
+import { Icon } from "./icon.js";
 import { Link } from "./link.js";
 import { headingTag, listener, listens, needText, optionalText, textOf } from "./shared.js";
 
@@ -97,7 +98,7 @@ export const NotificationList = defineComponent({
                           "aria-label": itemLabel("getDismissLabel", item, "a dismiss listener is bound"),
                           onClick: (event: MouseEvent) => act(event, "[data-hw-dismiss]", () => emit("dismiss", item.id)),
                         },
-                        () => h('span', { class: 'hw-icon', 'data-icon': 'cancel-01', 'data-size': 'md', 'aria-hidden': 'true' }),
+                        () => h(Icon, { name: 'cancel-01', size: 'md' }),
                       ),
                     ],
                   );

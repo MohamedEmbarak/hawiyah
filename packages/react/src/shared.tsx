@@ -1,8 +1,8 @@
 'use client';
-import { createContext, isValidElement, use, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
+import { createContext, isValidElement, use, useCallback, useContext, useEffect, useId, useReducer, useRef, useState } from 'react';
 import { observeFieldValue, sameValue, type FieldValueElement, type FieldValueObserver, type HawiyahSettings, type HeadingLevel } from '@hawiyah/core';
 import { bindFragmentLink, checkItemContent, findText, getFragmentHref, getGroupControl, hasText, isDisabled, needText, normalizeHeadingLevel, observeFailedSubmission, observeScriptFocus, replaceFocus, requireText, type FailedSubmissionObserver, type FoundText, type FragmentLinkOptions, type ScriptFocus, type TextReader } from '@hawiyah/core/internal';
-import type { ComponentPropsWithRef, Dispatch, HTMLAttributes, ReactNode, Ref, RefObject, SetStateAction } from 'react';
+import type { ComponentPropsWithRef, CSSProperties, Dispatch, HTMLAttributes, ReactNode, Ref, RefObject, SetStateAction } from 'react';
 
 export const cx = (...classes: (string | undefined | false)[]) => classes.filter(Boolean).join(' ');
 /** What the nearest HawiyahProvider holds. */
@@ -132,16 +132,39 @@ export function useScriptFocus<T extends HTMLElement>(ref: Ref<T> | undefined) {
     return attachRef(ref, node, () => current.destroy());
   }, [ref])] as const;
 }
+/** The attributes of an element that hands CSS a value: the `style` that a server writes, and a ref that sets the value once
+ * more. A content policy may refuse the attribute, hydration leaves it as it is, and the style object is always allowed. */
+export function cssValue(name: `--hw-${string}`, value: string | number) {
+  return { style: { [name]: value } as CSSProperties, ref: (element: HTMLElement | null): void => { element?.style.setProperty(name, String(value)); } };
+}
 export function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
   if (typeof ref === 'function') ref(value);
   else if (ref) ref.current = value;
 }
-export function useControllable<T>(value: T | undefined, defaultValue: T, onChange?: (value: T) => void): [T, (value: T) => void] {
+/** State that the application controls (`value`) or the component holds. A change is reported once. The setter takes the next
+ * value, or a function of the value asked for last: a second change before the next render builds on the first one. */
+export function useControllable<T>(value: T | undefined, defaultValue: T, onChange?: (value: T) => void): [T, (next: T | ((current: T) => T)) => void] {
   const [internal, setInternal] = useState(defaultValue);
-  return [value === undefined ? internal : value, (next) => {
-    if (value === undefined) setInternal(next);
-    if (!sameValue(next, value === undefined ? internal : value)) onChange?.(next);
+  const current = value === undefined ? internal : value;
+  // Each render brings what the application decided, so a change that it did not accept is not the base of the next one.
+  const asked = useRef(current); asked.current = current;
+  const [, render] = useReducer((count: number) => count + 1, 0);
+  return [current, next => {
+    const held = asked.current, wanted = typeof next === 'function' ? (next as (current: T) => T)(held) : next;
+    asked.current = wanted;
+    if (value === undefined) setInternal(wanted);
+    if (sameValue(wanted, held)) return;
+    if (value !== undefined) render();
+    onChange?.(wanted);
   }];
+}
+/** The toggle listener of a details element. The browser opens one by itself, for example when it finds text in it. When the
+ * application keeps its value then, the attribute does not change, so the element is given the value again after the render. */
+export function useNativeToggle(open: boolean, setOpen: (open: boolean) => void) {
+  const held = useRef(open); held.current = open;
+  const [toggled, setToggled] = useState<{ details: HTMLDetailsElement } | undefined>(undefined);
+  useEffect(() => { if (toggled && toggled.details.open !== held.current) toggled.details.open = held.current; }, [toggled]);
+  return ({ currentTarget: details }: { currentTarget: HTMLDetailsElement }) => { if (details.open !== open) { setOpen(details.open); setToggled({ details }); } };
 }
 export type { Dispatch, SetStateAction };
 export interface FieldDecoration {

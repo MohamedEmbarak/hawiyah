@@ -31,7 +31,7 @@ import { parser as jsBase } from '@lezer/javascript';
 import { sectionId } from './hash.mjs';
 import { parseMarkdown, plainText } from './parse.mjs';
 import { angularTextParts } from './highlight.mjs';
-import { LATIN_PHRASE, READER_NAMES, READER_SUFFIX, SHOWN_VALUE_NAMES, TOKEN_NAMES, bareName, isComponentTag, styleHooks, unquote, valueShownBy } from './parity.mjs';
+import { LATIN_PHRASE, LETTERED_NUMBER, READER_NAMES, READER_SUFFIX, SHOWN_VALUE_NAMES, TOKEN_NAMES, bareName, isComponentTag, styleHooks, unquote, valueShownBy } from './parity.mjs';
 
 const ARABIC = /[؀-ۿ]/;
 const VALUE_NAMES = new Set(['value', 'defaultvalue', 'default-value', 'modelvalue', 'model-value', 'v-model', 'checked', 'selected']);
@@ -223,10 +223,10 @@ const tokenName = (bare, property = false) => (VALUE_NAMES.has(bare) && !propert
  * Whether a candidate is a value that HWC-PAR8 reads as shown on its own: the value
  * of a native element that shows it (a text input, a text area, an output; not an
  * input of type email, url, tel or number, whose value is Latin by nature), and the
- * name or defaultValue of a data object.
+ * name or defaultValue of a data object. A number with capital letters is no text.
  */
 export function nativeShownValue(candidate) {
-  if (candidate.kind !== 'string' || !candidate.name) return false;
+  if (candidate.kind !== 'string' || !candidate.name || LETTERED_NUMBER.test(candidate.key)) return false;
   const bare = bareName(candidate.name);
   if (candidate.property) return bare === 'name' || bare === 'defaultvalue';
   return SHOWN_VALUE_NAMES.has(bare) && !isComponent(candidate.tag) && valueShownBy(candidate.tag ?? '', candidate.type);

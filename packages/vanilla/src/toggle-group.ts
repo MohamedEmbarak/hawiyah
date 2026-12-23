@@ -59,7 +59,7 @@ export function createToggleGroup(root: HTMLElement, options: ToggleGroupOptions
     if (scope.destroyed || !item || blocked(root) || isDisabled(item) || readOnly(root)) { if (!scope.destroyed) render(); return; }
     const next = multiple ? values.includes(value) ? values.filter(current => current !== value) : [...values, value] : [value];
     if (next.length === values.length && next.every((entry, index) => entry === values[index])) return;
-    values = next; render(); const result = getValue(); emit(root, { value: result }); options.onValueChange?.(result);
+    values = next; render(); const result = getValue(); emit<'ToggleGroup'>(root, { value: result }); options.onValueChange?.(result);
   };
   scope.listen(root, multiple ? 'click' : 'change', event => {
     const item = eventElement(event)?.closest<HTMLElement>(multiple ? 'button[data-hw-value]' : 'input[type="radio"]');
@@ -71,7 +71,7 @@ export function createToggleGroup(root: HTMLElement, options: ToggleGroupOptions
   const reset = observeFormReset(radios[0] ?? root, () => {
     if (scope.destroyed) return;
     const previous = values; values = [...initial]; render();
-    if (!sameValue(previous, values)) { const result = getValue(); emit(root, { value: result }); options.onValueChange?.(result); }
+    if (!sameValue(previous, values)) { const result = getValue(); emit<'ToggleGroup'>(root, { value: result }); options.onValueChange?.(result); }
   });
   scope.add(() => reset.destroy());
   const ReadonlyObserver=root.ownerDocument.defaultView?.MutationObserver; if(ReadonlyObserver){const observer=new ReadonlyObserver(render);observer.observe(root,{attributes:true,attributeFilter:['data-hw-readonly','aria-readonly','data-hw-required']});scope.add(()=>observer.disconnect());}

@@ -15,7 +15,7 @@ export function createFileUpload(root: HTMLElement, options: FileUploadOptions =
   const presence = observeFieldValue(input); scope.add(() => presence.destroy());
   const mark = markFailedSubmission(input); scope.add(() => mark.destroy());
   const read = () => [...(input.files || [])]; let held = read();
-  const report = () => { const files = read(); if (sameValue(held, files)) return; held = files; emit(root, { files }); options.onFilesChange?.(files); };
+  const report = () => { const files = read(); if (sameValue(held, files)) return; held = files; emit<'FileUpload'>(root, { files }); options.onFilesChange?.(files); };
   scope.listen(input, 'change', report);
   const reset = observeFormReset(input, () => { if (!scope.destroyed) report(); }); scope.add(() => reset.destroy());
   return { get files() { return read(); }, focus: focusOn(scope, () => input), destroy: () => scope.destroy() };

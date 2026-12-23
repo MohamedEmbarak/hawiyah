@@ -37,6 +37,9 @@ const printed: { name: string; level: number; titles: string[]; nested?: string[
   { name: 'NavigationDrawer', level: 2, titles: ['Menu'], tag: 'hw-navigation-drawer title="Menu" closeLabel="Close" navigationLabel="Main" [items]="[]"' },
   { name: 'Calendar', level: 3, titles: ['October 2026'], tag: `hw-calendar label="Date" ${month} value="2026-10-20"` },
   { name: 'DatePicker', level: 2, titles: ['Choose a date'], nested: ['October 2026'], tag: `hw-date-picker label="Date" ${picker} value="2026-10-20"` },
+  { name: 'SummaryCard', level: 3, titles: ['Applicant'], tag: 'hw-summary-card title="Applicant"' },
+  { name: 'ConfirmationPanel', level: 1, titles: ['Request sent'], tag: 'hw-confirmation-panel title="Request sent"' },
+  { name: 'ResultsView', level: 2, titles: ['Requests'], nested: ['No requests'], tag: 'hw-results-view title="Requests" status="empty" emptyTitle="No requests"' },
 ];
 const outline = (root: ParentNode) => Array.from(root.querySelectorAll('h1, h2, h3, h4, h5, h6'), heading => `${heading.localName} ${heading.textContent}`);
 const expected = (level: number, titles: readonly string[], nested: readonly string[] = []) => [...titles.map(title => `h${level} ${title}`), ...nested.map(title => `h${Math.min(6, level + 1)} ${title}`)];
@@ -144,9 +147,9 @@ describe('first focus of hw-dialog and hw-drawer', () => {
       root.querySelector<HTMLElement>('#open')!.focus(); update({ open: true }); expect(document.activeElement).toBe(root.querySelector('dialog header button')); update({ open: false }); expect(active()).toBe('open');
     });
     it(`[OUTPUT-02] ${tag}: (closed) carries the return value given to close(), once, after (openChange)`, () => {
-      const { root, state, fixture, update } = page(`<${tag} #overlay ${texts} [open]="true" (openChange)="events.push($event)" (closed)="events.push($event)"><button type="button" id="save" (click)="overlay.close('saved')">Save</button></${tag}>`, { events: [] as unknown[] });
+      const { root, state, fixture, update } = page(`<${tag} #overlay ${texts} [open]="true" (openChange)="events.push($event)" (closed)="events.push($event)"><button type="button" id="save" (click)="overlay.close('saved')">Save</button><button type="button" id="again" (click)="overlay.show()">Open again</button></${tag}>`, { events: [] as unknown[] });
       state.events.length = 0; root.querySelector<HTMLElement>('#save')!.click(); fixture.detectChanges(); expect(state.events).toEqual([false, 'saved']);
-      state.events.length = 0; update({}); root.querySelector('dialog')!.showModal(); root.querySelector('dialog')!.returnValue = ''; root.querySelector<HTMLElement>('dialog header button')!.click(); fixture.detectChanges(); expect(state.events).toEqual([false, '']);
+      root.querySelector<HTMLElement>('#again')!.click(); update({}); state.events.length = 0; root.querySelector<HTMLElement>('dialog header button')!.click(); fixture.detectChanges(); expect(state.events).toEqual([false, '']);
     });
   }
 });
@@ -161,9 +164,11 @@ describe('names without an old form', () => {
     const [first, second] = [...root.querySelectorAll<HTMLElement>('[role=tab]')]; press(first!, 'ArrowLeft'); expect(document.activeElement).toBe(second); expect(root.querySelector('.hw-tabs')!.getAttribute('dir')).toBe('rtl');
     const branch = root.querySelector<HTMLElement>('[role=treeitem]')!; press(branch, 'ArrowLeft'); expect(branch.getAttribute('aria-expanded')).toBe('true');
   });
-  it('[LEGACY-03] a text field writes autocomplete only when the application gives it', () => {
-    const { root } = page(`<hw-text-field label="Name" /><hw-text-field label="Email" autocomplete="email" />`); const [plain, email] = [...root.querySelectorAll('input')];
-    expect(plain!.hasAttribute('autocomplete')).toBe(false); expect(email!.getAttribute('autocomplete')).toBe('email');
+  it('[LEGACY-03] a text, password and search field write autocomplete only when the application gives it; a search field with suggestions writes off', () => {
+    const password = 'label="Password" showLabel="Show" hideLabel="Hide"', search = 'label="Search" clearLabel="Clear"', state = { suggestions: ['Permits'], results: String };
+    const { root } = page(`<hw-text-field label="Name" /><hw-text-field label="Email" autocomplete="email" /><hw-password-field ${password} /><hw-password-field ${password} autocomplete="new-password" />
+      <hw-search-field ${search} /><hw-search-field ${search} autocomplete="on" /><hw-search-field ${search} [suggestions]="suggestions" [getResultsMessage]="results" /><hw-search-field ${search} autocomplete="on" [suggestions]="suggestions" [getResultsMessage]="results" />`, state);
+    expect([...root.querySelectorAll('input')].map(input => input.getAttribute('autocomplete'))).toEqual([null, 'email', null, 'new-password', null, 'on', 'off', 'on']);
   });
 });
 
@@ -171,7 +176,8 @@ it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-siz
   const fixture = resolve(import.meta.dirname, 'fixtures/page-structure-types.ts');
   const options = { strict: true, noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts'], skipLibCheck: true, experimentalDecorators: true, types: [], strictTemplates: true };
   const program = new NgtscProgram([fixture], options, ts.createCompilerHost(options));
-  const message = (diagnostic: ts.Diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ');
+  // TypeScript writes a union in the order in which it met the members.
+  const message = (diagnostic: ts.Diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ').replace(/"\w+"(?: \| "\w+")+/g, union => union.split(' | ').sort().join(' | '));
   expect([...program.getTsOptionDiagnostics(), ...program.getTsSyntacticDiagnostics(), ...program.getTsSemanticDiagnostics()].map(message)).toEqual([]);
   // The two fixture components share one import list; an unused import (NG8113) is not the subject here.
   const findings = program.getNgSemanticDiagnostics().map(diagnostic => ({ code: Math.abs(diagnostic.code) % 10000, message: message(diagnostic).split('.')[0]! })).filter(finding => finding.code !== 8113).map(finding => finding.message);
@@ -198,7 +204,7 @@ it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-siz
     `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"completed"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"subtle"' is not assignable to type '"default" | "neutral" | "standalone" | undefined'`,
-    `Type '4' is not assignable to type '"sm" | "md" | "lg"'`,
+    `Type '4' is not assignable to type '"lg" | "md" | "sm"'`,
     `Type '7' is not assignable to type 'HeadingLevel'`,
     `Type 'string' is not assignable to type 'number'`,
   ]);

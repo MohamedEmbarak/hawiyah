@@ -112,7 +112,7 @@ function drawer(t: Translate): Markup {
   ${field.replace('class=', 'className=').replace('checkbox">', 'checkbox" />')}
 </Drawer>`,
     vue: `<Drawer side="end" title="${title}" close-label="${close}">
-  <template #trigger="{ open }"><button type="button" class="hw-button" @click="open">${trigger}</button></template>
+  <template #trigger="{ attrs }"><button type="button" class="hw-button" v-bind="attrs">${trigger}</button></template>
   ${field}
 </Drawer>`,
     angular: `<button type="button" class="hw-button" #opener (click)="filters.show(opener)">${trigger}</button>

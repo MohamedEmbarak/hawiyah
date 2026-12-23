@@ -30,6 +30,8 @@ interface Control {
   group?: string;
   /** What the reader does to make the control valid. */
   fix(host: HTMLElement): void;
+  /** The first step towards it, which leaves the control without a valid value. */
+  begin?(host: HTMLElement): void;
   /** A value the application sets to make it valid: absent for a native selection, `undefined` props for the empty state. */
   value?: { empty: unknown; valid: unknown; react?: string };
   /** HTML has no constraint for the control, so the application sets a custom validity. */
@@ -56,9 +58,10 @@ const controls: Record<string, Control> = {
   NumberField: { react: 'NumberField', vue: 'NumberField', angular: 'hw-number-field', vanilla: `<div data-hw="number-field">${label}<input class="hw-input" type="number" ${common} required data-hw-number-input></div>`, fix: typed('2'), value: { empty: null, valid: 2 } },
   SearchField: { react: 'SearchField', vue: 'SearchField', angular: 'hw-search-field', props: { clearLabel: 'Clear' }, vanilla: `<div data-hw="search-field">${label}<input class="hw-input" type="search" ${common} required data-hw-search-input><button type="button" data-hw-search-clear aria-label="Clear"></button></div>`, fix: typed('text'), value: { empty: '', valid: 'text' } },
   Combobox: { react: 'Combobox', vue: 'Combobox', angular: 'hw-combobox', props: { options, emptyMessage: 'None', getResultsMessage: String, requiredMessage: 'Choose an option.' }, vanilla: `<div class="hw-combobox" data-hw="combobox" data-hw-results-message="{count}" data-hw-required-message="Choose an option.">${label}<input class="hw-input" id="field" required data-hw-combobox-input><input type="hidden" name="field" data-hw-combobox-value><ul class="hw-listbox" data-hw-combobox-list><li role="option" data-hw-option data-hw-value="a">Alpha</li></ul></div>`,
+    begin: typed('Alp'),
     fix: host => { field(host).focus(); type(field(host), 'Alpha'); key(field(host), 'ArrowDown'); key(field(host), 'Enter'); }, value: { empty: '', valid: 'a' } },
-  DatePicker: { react: 'DatePicker', vue: 'DatePicker', angular: 'hw-date-picker', props: date, vanilla: `<div class="hw-date-picker" data-hw="date-picker" ${dateAttributes}>${label}<input class="hw-input" ${common} required data-hw-date-input><button type="button" data-hw-date-trigger aria-label="Open"></button><dialog data-hw-date-dialog aria-label="Date"><button type="button" data-hw-date-close>Close</button><div data-hw-date-calendar></div></dialog></div>`, fix: typed('2026-10-28'), value: { empty: '', valid: '2026-10-28' } },
-  PinInput: { react: 'PinInput', vue: 'PinInput', angular: 'hw-pin-input', vanilla: `<div data-hw="pin-input">${label}<input class="hw-input" ${common} required data-hw-pin-input></div>`, fix: typed('123456'), value: { empty: '', valid: '123456' } },
+  DatePicker: { react: 'DatePicker', vue: 'DatePicker', angular: 'hw-date-picker', props: date, vanilla: `<div class="hw-date-picker" data-hw="date-picker" ${dateAttributes}>${label}<input class="hw-input" ${common} required data-hw-date-input><button type="button" data-hw-date-trigger aria-label="Open"></button><dialog data-hw-date-dialog aria-label="Date"><button type="button" data-hw-date-close>Close</button><div data-hw-date-calendar></div></dialog></div>`, fix: typed('2026-10-28'), begin: typed('2026-'), value: { empty: '', valid: '2026-10-28' } },
+  PinInput: { react: 'PinInput', vue: 'PinInput', angular: 'hw-pin-input', vanilla: `<div data-hw="pin-input">${label}<input class="hw-input" ${common} required data-hw-pin-input></div>`, fix: typed('123456'), begin: typed('123'), value: { empty: '', valid: '123456' } },
   TagInput: { react: 'TagInput', vue: 'TagInput', angular: 'hw-tag-input', props: { getRemoveLabel: String, requiredMessage: 'Add a tag.' }, vanilla: `<div class="hw-tag-input" data-hw="tag-input" data-hw-remove-label="Remove {tag}" data-hw-required-message="Add a tag."><ul data-hw-tags></ul>${label}<input class="hw-input" ${common} required data-hw-tag-input></div>`, fix: host => { type(field(host), 'one'); key(field(host), 'Enter'); }, value: { empty: [], valid: ['one'] } },
   MultiSelect: { react: 'MultiSelect', vue: 'MultiSelect', angular: 'hw-multi-select', props: { options, searchLabel: 'Search', emptyMessage: 'None', getResultsMessage: String, getSelectedMessage: String, requiredMessage: 'Choose one.' }, target: 'fieldset.hw-multi-select, input[type=search]',
     vanilla: '<fieldset class="hw-multi-select" data-hw="multi-select" data-hw-required="true" data-hw-results-message="{count}" data-hw-required-message="Choose one."><legend>Field</legend><input class="hw-input" type="search" aria-label="Search" data-hw-multiselect-search><label data-hw-option><input class="hw-checkbox" type="checkbox" name="field" value="a">Alpha</label></fieldset>', fix: pick('input[type=checkbox]'), value: { empty: [], valid: ['a'] } },
@@ -68,8 +71,9 @@ const controls: Record<string, Control> = {
   CheckboxGroup: { react: 'CheckboxGroup', vue: 'CheckboxGroup', angular: 'hw-checkbox-group', props: { options, requiredMessage: 'Choose one.' }, target: 'fieldset', vanilla: `<fieldset class="hw-field hw-checkbox-group" data-hw="checkbox-group" data-hw-required="true" data-hw-required-message="Choose one."><legend>Field</legend>${options.map(option => `<label class="hw-choice"><input class="hw-checkbox" type="checkbox" name="field" value="${option.value}">${option.label}</label>`).join('')}</fieldset>`, fix: pick('input[type=checkbox]'), value: { empty: [], valid: ['a'] } },
   DateFields: { react: 'DateFields', vue: 'DateFields', angular: 'hw-date-fields', props: { dayLabel: 'Day', monthLabel: 'Month', yearLabel: 'Year', requiredMessage: 'Enter the date.', incompleteMessage: 'Complete the date.', invalidMessage: 'Enter a valid date.' }, target: '[data-part="day"] input, [data-hw-part="day"]', group: 'fieldset',
     vanilla: `<fieldset class="hw-field hw-date-fields" data-hw="date-fields" data-hw-name="field" data-hw-required="true" data-hw-required-message="Enter the date." data-hw-incomplete-message="Complete the date." data-hw-invalid-message="Enter a valid date."><legend>Field</legend>${['day', 'month', 'year'].map(part => `<label>${part}<input class="hw-input" data-hw-part="${part}"></label>`).join('')}</fieldset>`,
+    begin: host => type(host.querySelector('input:not([type=hidden])')!, '5'),
     fix: host => [...host.querySelectorAll<HTMLInputElement>('input:not([type=hidden])')].forEach((input, index) => type(input, ['5', '3', '2026'][index]!)), value: { empty: '', valid: '2026-03-05' } },
-  IdentifierField: { react: 'IdentifierField', vue: 'IdentifierField', angular: 'hw-identifier-field', props: { format: { length: 10, characters: 'digits' }, invalidMessage: 'Enter ten digits.' }, vanilla: `<div data-hw="identifier-field" data-hw-format='{"length":10,"characters":"digits"}' data-hw-invalid-message="Enter ten digits.">${label}<input class="hw-input" ${common} required data-hw-identifier-input></div>`, fix: typed('1012345678'), value: { empty: '', valid: '1012345678' } },
+  IdentifierField: { react: 'IdentifierField', vue: 'IdentifierField', angular: 'hw-identifier-field', props: { format: { length: 10, characters: 'digits' }, invalidMessage: 'Enter ten digits.' }, vanilla: `<div data-hw="identifier-field" data-hw-format='{"length":10,"characters":"digits"}' data-hw-invalid-message="Enter ten digits.">${label}<input class="hw-input" ${common} required data-hw-identifier-input></div>`, fix: typed('1012345678'), begin: typed('10'), value: { empty: '', valid: '1012345678' } },
   Rating: { react: 'Rating', vue: 'Rating', angular: 'hw-rating', props: { getRatingLabel: String }, target: 'fieldset', vanilla: `<fieldset class="hw-rating" data-hw="rating"><legend>Field</legend>${[1, 2, 3].map(value => `<label><input class="hw-radio" type="radio" name="field" value="${value}" required aria-label="${value}"></label>`).join('')}</fieldset>`, fix: pick('input[value="2"]'), value: { empty: 0, valid: 2 } },
   ToggleGroup: { react: 'ToggleGroup', vue: 'ToggleGroup', angular: 'hw-toggle-group', props: { options }, target: 'fieldset', vanilla: `<fieldset class="hw-toggle-group" data-hw="toggle-group"><legend>Field</legend>${options.map(option => `<label><input type="radio" name="field" value="${option.value}" required>${option.label}</label>`).join('')}</fieldset>`, fix: pick('input[value=a]'), value: { empty: '', valid: 'a' } },
   Slider: { react: 'Slider', vue: 'Slider', angular: 'hw-slider', custom: true, vanilla: `${label}<input class="hw-slider" type="range" ${common}>`, fix: accept('input') },
@@ -122,6 +126,13 @@ for (const adapter of ['react', 'vue', 'angular', 'vanilla'] as const) describe(
     await view.settle(() => view.form.reset()); expect(state(view, control)).toEqual([null]);
     await submit(view, control); expect(state(view, control)).toEqual(['true']);
     await view.settle(() => view.form.reset()); expect(state(view, control)).toEqual([null]);
+    // A submission that fails right after a reset, in the same task, is the later of the two.
+    await view.settle(() => { view.form.reset(); view.form.requestSubmit(); }); expect(state(view, control)).toEqual(['true']);
+  });
+  it.each(table.filter(([, control]) => control.begin))('[validation-unfinished] %s stays invalid after a value that does not keep its rule yet', async (_name, control) => {
+    const view = await mount(adapter, control); await submit(view, control); await view.settle(() => control.begin!(view.form));
+    expect(view.form.querySelectorAll('[aria-invalid="true"]')).toHaveLength(1); expect([...view.form.querySelectorAll('input')].every(input => input.validity.valid)).toBe(false);
+    await view.settle(() => control.fix(view.form)); expect(view.form.querySelector('[aria-invalid="true"]')).toBeNull();
   });
   it.each(table)('[validation-custom] %s counts a custom validity of the application, until the application withdraws it', async (_name, control) => {
     const view = await mount(adapter, control, { required: undefined }), natives = () => view.form.querySelectorAll<HTMLInputElement>('input:not([type=hidden]), select, textarea');
@@ -154,6 +165,12 @@ for (const adapter of ['react', 'vue', 'angular', 'vanilla'] as const) describe(
     const view = await mount(adapter, control, { [name]: control.value!.empty, ...(adapter === 'react' && control.value!.react ? { onChange: () => {} } : {}) });
     await submit(view, control); expect(state(view, control)).toEqual(['true']);
     await view.set({ [name]: control.value!.valid }); expect(state(view, control)).toEqual([null]);
+  });
+  // Angular has no controlled-only mode: the application writes the former value back.
+  if (adapter !== 'angular') it.each(table.filter(([, control]) => control.value))('[validation-refused] %s stays invalid when the application does not accept the value', async (_name, control) => {
+    const name = adapter === 'react' ? control.value!.react ?? 'value' : 'modelValue';
+    const view = await mount(adapter, control, { [name]: control.value!.empty, ...(adapter === 'react' && control.value!.react ? { onChange: () => {} } : {}) });
+    await submit(view, control); expect(state(view, control)).toEqual(['true']); await view.settle(() => control.fix(view.form)); expect(state(view, control)).toEqual(['true']);
   });
   it.each(table)('[validation-application] %s is invalid for an application error and for an explicit aria-invalid', async (_name, control) => {
     const view = await mount(adapter, control, { error: 'Not accepted' }), read = () => state(view, control, control.group); expect(read()).toEqual(['true']);

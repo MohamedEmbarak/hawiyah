@@ -34,6 +34,8 @@ export async function expectFocus(page: Page, part: string, message?: string): P
  * keeps that part as the active element. */
 export async function tabOrder(page: Page): Promise<string[]> {
   await page.evaluate(() => {
+    // The one of an earlier call may still be there: Chrome can put off the timer that removes it, and Tab would stop at it.
+    document.getElementById('focus-start')?.remove();
     const start = document.createElement('button');
     start.id = 'focus-start';
     document.body.prepend(start);

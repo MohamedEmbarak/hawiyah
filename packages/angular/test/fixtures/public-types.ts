@@ -39,7 +39,7 @@ interface Permit { id: string; value: string; label: string; title: string; term
 <ng-template #office [hwItem]="rows" let-item let-index="index">{{ item.office.toUpperCase() }} {{ index.toFixed() }}</ng-template>
 <hw-accordion [items]="rows" [titleTemplate]="office" [contentTemplate]="office" /><hw-carousel label="A" previousLabel="B" nextLabel="N" getSlideLabel="{position}" emptyLabel="None" [slides]="rows" [slideTemplate]="office" />
 <hw-description-list [items]="rows" [itemTemplate]="office" /><hw-timeline label="A" [items]="rows" [itemTemplate]="office" />
-<hw-notification-list label="A" emptyMessage="None" [items]="rows" [getMarkReadLabel]="name" [getDismissLabel]="name" [itemTemplate]="office" /><hw-summary-list [items]="rows" missingMessage="None" [getActionLabel]="action" [valueTemplate]="office" />
+<hw-notification-list label="A" emptyMessage="None" [items]="rows" [getMarkReadLabel]="name" [getDismissLabel]="name" [itemTemplate]="office" /><hw-summary-list [items]="rows" missingMessage="None" [getActionLabel]="action" [itemTemplate]="office" />
 <hw-tree-view label="A" [items]="rows" [getExpandLabel]="name" [getCollapseLabel]="name" /><hw-toast-region label="A" [messages]="rows" [getDismissLabel]="name" />
 <hw-applied-filters label="A" [items]="rows" [getRemoveLabel]="name" /><hw-step-progress label="A" [items]="rows" getProgressLabel="{position}" [getNextLabel]="name" />` })
 export class Entries {

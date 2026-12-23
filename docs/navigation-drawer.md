@@ -41,8 +41,9 @@ tree or tablist roles, roving tabindex, or custom arrow-key navigation.
 - Vue exports `NavigationDrawer` and `NavigationDrawerItem`. Supply `items`,
   `title`, optional `navigationLabel`, `side`, `open`/`update:open`, `defaultOpen`,
   `description`, `closeLabel` and `closeOnBackdrop`. Slots are `trigger` with
-  `{ open }`, `user`, and `footer` with `{ close }`. The component exposes
-  `show()`, `close()` and the underlying dialog `element`.
+  `{ attrs, open }` (bind `attrs` to one element; `open` is the state), `user`, and
+  `footer` with `{ close }`. The component exposes `show(trigger?)`, `close()` and
+  the underlying dialog `element`.
 - Angular exports `HwNavigationDrawerComponent` (`hw-navigation-drawer`) and
   `HwNavigationDrawerItem`. Supply `items`, `title`, `navigationLabel`, `side`,
   `open`/`openChange`, `closeLabel` and `closeOnBackdrop`. Project optional user

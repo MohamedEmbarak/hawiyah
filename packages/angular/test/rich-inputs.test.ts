@@ -217,7 +217,7 @@ describe('hw-tag-input', () => {
     expect(shape(box)).toEqual(['ul', 'input.hw-input']); expect(box.firstElementChild!.getAttribute('role')).toBe('list'); expect(input.type).toBe('text'); expect(input.getAttribute('aria-required')).toBe('true'); expect(input.required).toBe(false);
     const chip = box.querySelector('li.hw-chip')!, [name, button, hidden] = contentOf(chip) as [Text, HTMLButtonElement, HTMLInputElement];
     expect(contentOf(chip)).toHaveLength(3); expect(name.nodeType).toBe(Node.TEXT_NODE); expect(name.textContent).toBe('alpha');
-    expect(button.type).toBe('button'); expect(button.hasAttribute('class')).toBe(false); expect(button.getAttribute('aria-label')).toBe('Remove alpha'); expect(button.querySelector('span.hw-icon[data-icon="cancel-01"][data-size="md"][aria-hidden="true"]')).not.toBeNull();
+    expect(button.type).toBe('button'); expect(button.hasAttribute('class')).toBe(false); expect(button.getAttribute('aria-label')).toBe('Remove alpha'); expect(button.querySelector('hw-icon.hw-icon[data-icon="cancel-01"][data-size="md"][aria-hidden="true"]')).not.toBeNull();
     expect(hidden.type).toBe('hidden'); expect(hidden.name).toBe('tags'); expect(hidden.value).toBe('alpha');
     // An empty input still renders its list.
     expect(shape(tags('label="Empty"').box)).toEqual(['ul', 'input.hw-input']);

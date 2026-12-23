@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { copyText, hold, openOtherWindow, rendered, typeAndSubmit, watchSubmissions } from './fields';
+import { copyText, hold, loneMarks, openOtherWindow, rendered, typeAndSubmit, watchSubmissions } from './fields';
 import { qualityCases } from './quality';
 import { ADAPTERS, box, openCase, section, type Adapter } from './support';
 
@@ -246,6 +246,7 @@ for (const adapter of ADAPTERS) {
     expect(await clipped()).toEqual([]);
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'sideways overflow').toBeLessThanOrEqual(0);
+    expect(await loneMarks(section(page, adapter)), 'required marks on a line of their own').toEqual([]);
     // An IBAN, and a number in the card, are longer than their field then: the browser scrolls the text with the caret.
     expect((await clipped()).filter((id) => !/-(?:account|paid|companion)$/.test(id))).toEqual([]);
   });

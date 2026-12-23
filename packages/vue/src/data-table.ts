@@ -1,6 +1,7 @@
 import { defineComponent, h, mergeProps, useId } from "vue";
 import type { PropType, Slot, SlotsType, VNodeChild } from "vue";
 import { sortRows } from "@hawiyah/core";
+import { Icon } from "./icon.js";
 import { needText, optionalText, ownText, useValue } from "./shared.js";
 
 export interface DataTableColumn<Row = Record<string, unknown>> {
@@ -100,17 +101,16 @@ export const DataTable = defineComponent({
                           type: "button",
                           "aria-label": optionalText(ownText("DataTable", "getSortLabel", props.getSortLabel)?.(column, next)),
                           onClick: () => {
+                            const again = key.asked() === column.key && direction.asked() === "ascending";
                             key.set(column.key);
-                            direction.set(next);
+                            direction.set(again ? "descending" : "ascending");
                           },
                         },
                         [
                           column.label,
-                          h("span", {
-                            class: "hw-icon",
-                            "data-size": "sm",
-                            "aria-hidden": "true",
-                            "data-icon": active
+                          h(Icon, {
+                            size: "sm",
+                            name: active
                               ? direction.value.value === "ascending"
                                 ? "arrow-up-02"
                                 : "arrow-down-02"

@@ -6,7 +6,6 @@ import type { WithNativeAttributes } from "./native-attributes.js";
 import type { PlainSlot } from "./shared.js";
 
 export const layoutProps = {
-  as: { type: String, default: "div" },
   gap: [Number, String, Object] as PropType<LayoutProps["gap"]>,
   padding: [Number, String, Object] as PropType<LayoutProps["padding"]>,
   align: String as PropType<LayoutProps["align"]>,

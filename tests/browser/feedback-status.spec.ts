@@ -50,14 +50,14 @@ test('[SKELETON-04] the documented loading pattern is one status with the loadin
   expect(await page.locator('main [aria-busy], main [aria-label]').count()).toBe(0);
 });
 
-test('[SPINNER-04] the spinner box is 16, 20 and 32px for sm, default and lg and stops under reduced motion',async({page})=>{
+test('[SPINNER-04] the spinner box is 16, 20 and 32px for sm, default and lg and fades in place of turning under reduced motion',async({page})=>{
   const body=['sm','','lg'].map(size=>`<span class="hw-spinner" id="spinner-${size||'md'}" role="status" ${size?`data-size="${size}"`:''}><span class="hw-sr-only">Loading</span></span>`).join(' ');
   await openFixture(page,body);
   // The layout box, not the bounding box of the rotating element.
   for(const [size,side] of [['sm',16],['md',20],['lg',32]] as const) expect(await page.locator(`#spinner-${size}`).evaluate(node=>[(node as HTMLElement).offsetWidth,(node as HTMLElement).offsetHeight])).toEqual([side,side]);
   await expect(page.locator('#spinner-md')).toHaveCSS('animation-name','hw-spin');
   await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(page.locator('#spinner-md')).toHaveCSS('animation-name','none');
+  await expect(page.locator('#spinner-md')).toHaveCSS('animation-name','hw-pulse');
 });
 
 const list=(variant?:string)=>`<dl class="hw-description-list" ${variant?`data-variant="${variant}"`:''} id="list-${variant??'default'}"><div><dt>Processing time</dt><dd>3 working days</dd></div><div><dt>Fee</dt><dd>100</dd></div></dl>`;

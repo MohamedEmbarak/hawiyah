@@ -13,6 +13,9 @@ export interface FieldContext { id: string; labelId?: string; describedby?: stri
 const fieldKey: InjectionKey<ComputedRef<FieldContext>> = Symbol('hawiyah-field');
 /** The element of a printed heading: the level the application asked for, else the component's own; `nested` as in core normalizeHeadingLevel. */
 export const headingTag = (level: HeadingLevel | undefined, fallback: HeadingLevel, nested = 0) => `h${normalizeHeadingLevel(level, fallback, nested)}`;
+/** The properties of an element that hands CSS a value: the `style` that a server writes, and the same value once more after
+ * mounting. A content policy may refuse the attribute, hydration leaves it as it is, and the style object is always allowed. */
+export const cssValue = (name: `--hw-${string}`, value: string | number) => ({ style: { [name]: value }, onVnodeMounted: ({ el }: VNode) => { (el as HTMLElement).style.setProperty(name, String(value)); } });
 export function provideField(value: ComputedRef<FieldContext>) { provide(fieldKey, value); }
 export function joinIds(...values: unknown[]): string | undefined {
   const ids = values.filter(Boolean).flatMap(value => String(value).trim().split(/\s+/)).filter(Boolean);
@@ -26,7 +29,7 @@ export function useField(props: FieldDecoration, attrs: Record<string, unknown>,
   const labelId = computed(() => props.label ? `${decorationId.value}-label` : parent?.value.labelId);
   const describedby = computed(() => joinIds(attrs['aria-describedby'], parent?.value.describedby,
     props.hint && `${decorationId.value}-hint`, props.error && `${decorationId.value}-error`));
-  // Written by useFailedSubmission; a component that keeps this state itself leaves it false.
+  // Written by useFailedSubmission; a component that marks its own parts, such as DateFields, leaves it false.
   const failed = ref(false);
   const controlAttrs = computed(() => ({ id: id.value, 'aria-labelledby': attrs['aria-labelledby'] ?? (attrs['aria-label'] ? undefined : labelId.value),
     'aria-describedby': describedby.value, 'aria-invalid': props.error || parent?.value.invalid || failed.value ? true : attrs['aria-invalid'],
@@ -68,19 +71,39 @@ export function useItemContent(component: string, entries: () => Iterable<Elemen
   onMounted(check); onUpdated(check);
 }
 /** Keeps `failed` true from the `invalid` event of the control or group in `element` until it is valid again or its
- * form resets (CONTRACT.md "Validation state"). The check after each render sees a value the application wrote. */
+ * form resets (CONTRACT.md "Validation state"). The check after each render sees a value the application wrote. The check of
+ * a value change waits for the render, which applies the rule of the component or takes a refused value back. */
 export function useFailedSubmission(element: Ref<Element | undefined>, failed: Ref<boolean>) {
   let observer: FailedSubmissionObserver | undefined;
-  followElement(element, current => { const next = observer = observeFailedSubmission(current, value => { failed.value = value; }); return () => next.destroy(); });
+  followElement(element, current => { const next = observer = observeFailedSubmission(current, value => { failed.value = value; }, check => { void nextTick(check); }); return () => next.destroy(); });
   onUpdated(() => { if (failed.value) observer?.refresh(); });
 }
 export function useValue<T>(read: () => T | undefined, initial: T, emit: (value: T) => void) {
   const local = ref(initial) as Ref<T>;
   const value = computed(() => read() === undefined ? local.value : read() as T);
-  const sync = (next: T) => { local.value = next; };
+  // A bound value follows a change in the next render, or not at all when the application does not accept it.
+  let pending: { value: T } | undefined;
+  /** The value asked for last: a second change in the same task builds on it instead of the value that is still shown. */
+  const asked = () => pending ? pending.value : value.value;
+  const sync = (next: T) => { pending = undefined; local.value = next; };
   // Notifies only for a change: arrays and tuples are compared by content (core sameValue).
-  const set = (next: T) => { const changed = !sameValue(next, value.value); sync(next); if (changed) emit(next); };
-  return { value, set, sync };
+  const set = (next: T) => {
+    const changed = !sameValue(next, asked()); local.value = next;
+    if (!changed) return;
+    pending = { value: next }; emit(next);
+    void nextTick(() => { pending = undefined; });
+  };
+  return { value, asked, set, sync };
+}
+/** The toggle listener of a details element. The browser opens one by itself, for example when it finds text in it. When the
+ * application keeps its value then, no render follows, so the element is given the value again. */
+export function nativeToggle({ value, set }: Pick<ReturnType<typeof useValue<boolean>>, 'value' | 'set'>) {
+  return (event: Event) => {
+    const details = event.currentTarget as HTMLDetailsElement;
+    if (details.open === value.value) return;
+    set(details.open);
+    void nextTick(() => { if (details.open !== value.value) details.open = value.value; });
+  };
 }
 /** The listeners that write the held text back when the application refuses what the reader typed: the bound value then
  * stays as it was, so no render does it. Text in composition waits for its end, because a write would break it off. */
@@ -189,6 +212,6 @@ export function useBrandName(component: string, element: () => Element | null | 
 /** A slot that hands nothing over. One with values is `name?: Slot<{ … }>` in the `slots` option: the shorter `name?: { … }`
  * hands over `undefined` as well, which a strict template refuses. */
 export type PlainSlot = () => VNode[];
-/** `trigger` is the element that opens the dialog, or the event of its activation; it receives the focus on close. */
-export type OpenModal = (trigger?: HTMLElement | Event) => void;
+/** What a modal dialog hands to its `trigger` slot: the attributes of the control that opens it, and whether it is open. */
+export interface ModalTrigger { attrs: { 'aria-haspopup': 'dialog'; onClick: (event: MouseEvent) => void }; open: boolean }
 export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';

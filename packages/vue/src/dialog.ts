@@ -3,8 +3,9 @@ import type { PropType, Slot, SlotsType } from 'vue';
 import type { HeadingLevel } from '@hawiyah/core';
 import { restoreFocusAfterClose } from '@hawiyah/core/internal';
 import { Button } from './button.js';
+import { Icon } from './icon.js';
 import { dialogOwner, headingTag, needText, useTextOwner, useValue } from './shared.js';
-import type { OpenModal } from './shared.js';
+import type { ModalTrigger } from './shared.js';
 
 export const Dialog = defineComponent({
   name: 'HwDialog', inheritAttrs: false,
@@ -12,7 +13,7 @@ export const Dialog = defineComponent({
     /** Level of the title, 1 to 6. */
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 } },
   emits: { 'update:open': (_open: boolean) => true },
-  slots: Object as SlotsType<{ trigger?: Slot<{ open: OpenModal }>; default?: Slot<{ close: () => void }>; footer?: Slot<{ close: () => void }> }>,
+  slots: Object as SlotsType<{ trigger?: Slot<ModalTrigger>; default?: Slot<{ close: () => void }>; footer?: Slot<{ close: () => void }> }>,
   setup(props, { attrs, slots, emit, expose }) {
     const id = `hw-${useId()}`, owner = useTextOwner(dialogOwner, 'Dialog');
     const element = ref<HTMLDialogElement>();
@@ -35,7 +36,9 @@ export const Dialog = defineComponent({
     }, { flush: 'post' });
     onBeforeUnmount(() => { if (element.value?.open) { element.value.close(); returnFocus(); } });
     expose({ element, show, close });
-    return () => [slots.trigger?.({ open: show }), h('dialog', mergeProps(attrs, {
+    // The shape of the Popover and Menu slot. A modal dialog hides its trigger, so nothing on it says whether the dialog is open.
+    const triggerAttrs = { 'aria-haspopup': 'dialog' as const, onClick: (event: MouseEvent) => show(event) };
+    return () => [slots.trigger?.({ attrs: triggerAttrs, open: model.value.value }), h('dialog', mergeProps(attrs, {
       ref: element, class: 'hw-dialog', 'aria-labelledby': attrs['aria-labelledby'] ?? `${id}-title`, 'aria-describedby': attrs['aria-describedby'] ?? (props.description ? `${id}-description` : undefined),
       onCancel: (event: Event) => { backdropStarted = false; if (!event.defaultPrevented) { event.preventDefault(); close(); } },
       // The event comes in a later task: a dialog that is open again by then has not closed.
@@ -53,7 +56,7 @@ export const Dialog = defineComponent({
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) close();
       },
     }), [
-      h('header', { class: 'hw-dialog-header' }, [h(headingTag(props.headingLevel, 2), { id: `${id}-title` }, props.title), h(Button, { variant: 'ghost', 'aria-label': needText(owner, 'closeLabel', props.closeLabel), onClick: close }, () => h('span', { class: 'hw-icon', 'data-icon': 'cancel-01', 'data-size': 'md', 'aria-hidden': 'true' }))]),
+      h('header', { class: 'hw-dialog-header' }, [h(headingTag(props.headingLevel, 2), { id: `${id}-title` }, props.title), h(Button, { variant: 'ghost', 'aria-label': needText(owner, 'closeLabel', props.closeLabel), onClick: close }, () => h(Icon, { name: 'cancel-01', size: 'md' }))]),
       h('div', { class: 'hw-dialog-body' }, [props.description && h('p', { id: `${id}-description` }, props.description), slots.default?.({ close })]),
       slots.footer && h('footer', { class: 'hw-dialog-footer' }, slots.footer({ close })),
     ])];

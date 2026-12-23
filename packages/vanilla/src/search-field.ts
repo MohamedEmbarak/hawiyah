@@ -78,7 +78,9 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
       status = input.ownerDocument.createElement('div'); status.className = 'hw-sr-only'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true');
       popupHost.append(list); root.append(status);
     }
-    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-expanded', String(open)); input.setAttribute('aria-controls', list.id); input.setAttribute('autocomplete', 'off');
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-expanded', String(open)); input.setAttribute('aria-controls', list.id);
+    // The browser shows no second list, unless the application has written an autocomplete of its own.
+    if (!input.hasAttribute('autocomplete')) input.setAttribute('autocomplete', 'off');
   };
   scope.add(() => { list?.remove(); status?.remove(); restoreAria(); });
   const renderBase = () => {
@@ -126,7 +128,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
       if ((event as InputEvent).isComposing || composing || suppressSuggestions) close(); else renderSuggestions();
     }
     if (input.value === previous) return;
-    previous = input.value; emit(root, { value: input.value }); options.onValueChange?.(input.value);
+    previous = input.value; emit<'SearchField'>(root, { value: input.value }); options.onValueChange?.(input.value);
   };
   const dispatchChange = () => {
     const EventType = input.ownerDocument.defaultView?.Event;
@@ -163,7 +165,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
       event.preventDefault(); active = key.key === 'ArrowDown' ? (active + 1) % matches.length : (active < 0 ? matches.length - 1 : (active + matches.length - 1) % matches.length); updateActive();
     } else if (key.key === 'Enter') {
       if (open && active >= 0 && !blocked()) { event.preventDefault(); choose(active); }
-      else { const query = input.value.trim(); close(); if (query) { emit(root, { search: query }); options.onSearch?.(query); } }
+      else { const query = input.value.trim(); close(); if (query) { emit<'SearchField'>(root, { search: query }); options.onSearch?.(query); } }
     }
   });
   const optionFrom = (event: Event) => {
@@ -184,7 +186,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
   const reset = observeFormReset(input, () => {
     if (scope.destroyed) return;
     const changedValue = input.value !== previous; previous = input.value; composing = false; close(); renderBase();
-    if (changedValue) { emit(root, { value: input.value }); options.onValueChange?.(input.value); }
+    if (changedValue) { emit<'SearchField'>(root, { value: input.value }); options.onValueChange?.(input.value); }
   });
   scope.add(() => reset.destroy());
   const Observer = input.ownerDocument.defaultView?.MutationObserver;

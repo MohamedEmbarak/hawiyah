@@ -79,7 +79,7 @@ export const PasswordField = defineComponent({
                     "aria-pressed": shown.value.value,
                     "aria-controls": field.id.value,
                     onClick: () => {
-                      if (element.value && !isDisabled(element.value)) shown.set(!shown.value.value);
+                      if (element.value && !isDisabled(element.value)) shown.set(!shown.asked());
                     },
                   },
                   () => props.toggleVariant === 'text' ? (shown.value.value ? sharedText("PasswordField", "hideLabel", props.hideLabel) : sharedText("PasswordField", "showLabel", props.showLabel)) : h('span', { class: 'hw-password-icon', 'aria-hidden': 'true' }),

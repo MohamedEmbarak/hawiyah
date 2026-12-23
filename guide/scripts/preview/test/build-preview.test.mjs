@@ -3,10 +3,12 @@ import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  annotation,
   copied,
   copyGuide,
   copyRepositoryFiles,
   findTarballs,
+  lastLines,
   NAMES,
   repositoryFiles,
   parseArgs,
@@ -180,5 +182,15 @@ describe("arguments", () => {
     expect(() => parseArgs([])).toThrow(/--commit needs a commit sha/);
     expect(() => parseArgs(["--commit", "HEAD"])).toThrow(PreviewRefusal);
     expect(() => parseArgs(["--other"])).toThrow(/unknown argument/);
+  });
+});
+
+describe("what a failure says", () => {
+  it("keeps the last lines, without empty lines and colours", () => {
+    expect(lastLines("one\n\n\u001b[31mtwo\u001b[0m  \r\nthree\n", 2)).toBe("two\nthree");
+    expect(lastLines("")).toBe("");
+  });
+  it("is one line for GitHub Actions, whatever the message holds", () => {
+    expect(annotation("100% of\r\nit")).toBe("::error title=Guide preview::100%25 of%0D%0Ait");
   });
 });

@@ -1,0 +1,327 @@
+{
+  "id": "checkbox-group",
+  "name": "CheckboxGroup",
+  "labelAr": "مجموعة مربعات اختيار",
+  "category": "forms",
+  "description": "Any number of choices from a visible list of native checkboxes in a labelled group, which can require at least one.",
+  "cssClasses": [
+    "hw-checkbox-group",
+    "hw-choice-list",
+    "hw-choice-description"
+  ],
+  "interaction": "interactive",
+  "sourceType": "interactive",
+  "planned": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "built": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "verified": [
+    "vanilla",
+    "react",
+    "vue",
+    "angular"
+  ],
+  "evidence": [
+    {
+      "adapter": "vanilla",
+      "kind": "behavior",
+      "source": "packages/vanilla/test/checkbox-group.test.ts",
+      "tests": [
+        "[cg-markup] leaves the authored markup as it is, with Arabic text in a right-to-left page, and restores it",
+        "[cg-missing-label] a group without a name gets none and warns once; data-hw-label names it",
+        "[cg-name-attribute] an authored aria-label or aria-labelledby names the group without a warning",
+        "[cg-choose] reports the checked values in option order and submits one entry for each",
+        "[cg-disabled-value] a checked option that is disabled stays in the value and is not submitted",
+        "[cg-keyboard] leaves Space and Tab to the native checkboxes",
+        "[cg-controlled] value and setValue() replace the choices and ignore unknown values without a notification, and the next choice is compared with them",
+        "[cg-required-value] setValue() ends the rule of a required group and its failed submission, and brings the rule back",
+        "[cg-form] follows the form that the checkboxes name by form, and adds no name",
+        "[cg-required] an empty required group blocks submission on its first enabled checkbox, which holds the message",
+        "[cg-required-moves] the message follows the first enabled checkbox, and a disabled group has no rule",
+        "[cg-required-outer] a fieldset around the group that is enabled later brings the rule back",
+        "[cg-missing-message] a missing requiredMessage warns once and still blocks submission",
+        "[cg-reset] a form reset restores the default, reports it once and lifts the invalid state",
+        "[cg-invalid-application] an aria-invalid that the application sets later stays through a change and a reset, until the application removes it",
+        "[cg-readonly] a read-only group keeps and submits its value and refuses pointer and Space, then edits again",
+        "[cg-cleanup] destroy() restores the choices and custom validity, stops following the form, and the group can be created again",
+        "[cg-enhance] enhance() binds data-hw=\"checkbox-group\""
+      ],
+      "scope": "Unit assertions in jsdom: the markup and the name of the group, the values in the order of the options and one entry for each in a form, the rule of at least one choice on the first available checkbox, a form reset and a read-only group.",
+      "command": "pnpm exec vitest run packages/vanilla/test/checkbox-group.test.ts",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "react",
+      "kind": "behavior",
+      "source": "packages/react/react.checkbox-group.test.tsx",
+      "tests": [
+        "[cg-markup] renders the documented fieldset with Arabic text in a right-to-left page",
+        "[cg-name-attribute] an aria-label or aria-labelledby names the group: no legend and no warning; labelHidden keeps the legend",
+        "[cg-missing-label] a missing label renders no legend and warns once",
+        "[cg-choose] reports the checked values in option order and submits one entry for each",
+        "[cg-disabled-value] a checked option that is disabled stays in the value and is not submitted",
+        "[cg-keyboard] leaves Space and Tab to the native checkboxes",
+        "[cg-controlled] shows the value of the application until it changes, and compares lists by content",
+        "[cg-required] an empty required group blocks submission on its first enabled checkbox, which holds the message",
+        "[cg-required-moves] the message follows the first enabled checkbox, and a disabled group has no rule",
+        "[cg-required-outer] a fieldset around the group that is enabled later brings the rule back without rendering the group",
+        "[cg-missing-message] a missing requiredMessage warns once and still blocks submission",
+        "[cg-reset] a form reset restores the default, reports it once and lifts the invalid state",
+        "[cg-readonly] a read-only group keeps and submits its value and refuses pointer and Space, then edits again",
+        "[cg-form] belongs to the form named by form and has no generated name",
+        "[cg-field] a surrounding Field gives the id, the name, the descriptions and required",
+        "[cg-cleanup] an unmounted group no longer follows the form"
+      ],
+      "scope": "Unit assertions in jsdom: the markup and the name of the group, the values in the order of the options and one entry for each in a form, the rule of at least one choice on the first available checkbox, a form reset and a read-only group.",
+      "command": "pnpm exec vitest run packages/react/react.checkbox-group.test.tsx",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "vue",
+      "kind": "behavior",
+      "source": "packages/vue/test/checkbox-group.test.ts",
+      "tests": [
+        "[cg-markup] renders the documented fieldset with Arabic text in a right-to-left page",
+        "[cg-name-attribute] an aria-label or aria-labelledby names the group: no legend and no warning; labelHidden keeps the legend",
+        "[cg-missing-label] a missing label renders no legend and warns once",
+        "[cg-choose] reports the checked values in option order and submits one entry for each",
+        "[cg-disabled-value] a checked option that is disabled stays in the value and is not submitted",
+        "[cg-keyboard] leaves Space and Tab to the native checkboxes",
+        "[cg-controlled] shows the value of the application until it changes, and compares lists by content",
+        "[cg-required] an empty required group blocks submission on its first enabled checkbox, which holds the message",
+        "[cg-required-moves] the message follows the first enabled checkbox, and a disabled group has no rule",
+        "[cg-required-outer] a fieldset around the group that is enabled later brings the rule back without rendering the group",
+        "[cg-missing-message] a missing requiredMessage warns once and still blocks submission",
+        "[cg-reset] a form reset restores the default, reports it once and lifts the invalid state",
+        "[cg-readonly] a read-only group keeps and submits its value and refuses pointer and Space, then edits again",
+        "[cg-form] belongs to the form named by form and has no generated name",
+        "[cg-field] a surrounding Field gives the id, the name, the descriptions and required",
+        "[cg-cleanup] an unmounted group no longer follows the form"
+      ],
+      "scope": "Unit assertions in jsdom: the markup and the name of the group, the values in the order of the options and one entry for each in a form, the rule of at least one choice on the first available checkbox, a form reset and a read-only group.",
+      "command": "pnpm exec vitest run packages/vue/test/checkbox-group.test.ts",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "angular",
+      "kind": "behavior",
+      "source": "packages/angular/test/checkbox-group.test.ts",
+      "tests": [
+        "[cg-markup] renders the documented fieldset with Arabic text in a right-to-left page",
+        "[cg-name-attribute] an aria-label or aria-labelledby names the group: no legend and no warning; labelHidden keeps the legend",
+        "[cg-missing-label] a missing label renders no legend and warns once",
+        "[cg-choose] reports the checked values in option order and submits one entry for each",
+        "[cg-disabled-value] a checked option that is disabled stays in the value and is not submitted",
+        "[cg-keyboard] leaves Space and Tab to the native checkboxes",
+        "[cg-controlled] shows the value the application writes, and the old one when a form model refuses the choice",
+        "[cg-given-list] takes a read-only list, leaves it as it is and reports lists of its own, after a reset too",
+        "[cg-form-model] a form of Angular Forms is sent with an empty required group: required is an error of the form model, which the application shows through error",
+        "[cg-required] an empty required group blocks submission on its first enabled checkbox, which holds the message",
+        "[cg-required-moves] the message follows the first enabled checkbox, and a disabled group has no rule",
+        "[cg-required-outer] a fieldset around the group that is enabled later brings the rule back",
+        "[cg-missing-message] a missing requiredMessage warns once and still blocks submission",
+        "[cg-reset] a form reset restores the default, reports it once and lifts the invalid state",
+        "[cg-readonly] a read-only group keeps and submits its value and refuses pointer and Space, then edits again",
+        "[cg-form] belongs to the form named by form and has no generated name",
+        "[cg-field] a surrounding hw-field gives the id, the name, the descriptions and required",
+        "[cg-cleanup] a destroyed group no longer follows the form"
+      ],
+      "scope": "Unit assertions in jsdom: the markup and the name of the group, the values in the order of the options and one entry for each in a form, the rule of at least one choice on the first available checkbox, a form model of Angular Forms, a form reset and a read-only group.",
+      "command": "pnpm exec vitest run packages/angular/test/checkbox-group.test.ts",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "react",
+      "kind": "hydration",
+      "source": "packages/react/react.checkbox-group.test.tsx",
+      "tests": [
+        "[cg-ssr] renders on the server and hydrates without a mismatch, with the same ids and a working group"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch.",
+      "command": "pnpm exec vitest run packages/react/react.checkbox-group.test.tsx",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "vue",
+      "kind": "hydration",
+      "source": "packages/vue/test/checkbox-group.test.ts",
+      "tests": [
+        "[cg-ssr] renders on the server and hydrates without a mismatch, with the same ids and a working group"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch.",
+      "command": "pnpm exec vitest run packages/vue/test/checkbox-group.test.ts",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "angular",
+      "kind": "hydration",
+      "source": "packages/angular/test/hydration.test.ts",
+      "tests": [
+        "hydrates hw-checkbox-group with [(value)] in place",
+        "hydrates hw-checkbox-group with ngModel in place",
+        "hydrates hw-checkbox-group with formControl in place"
+      ],
+      "scope": "Server output hydrated in jsdom without a mismatch; the nodes and the ids of the server are kept.",
+      "command": "pnpm exec vitest run packages/angular/test/hydration.test.ts",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "vanilla",
+      "kind": "browser-behavior",
+      "source": "tests/host/checkbox-group.spec.ts",
+      "tests": [
+        "[cg-keys] vanilla: Tab stops at every option that is available, in both directions, and Space checks it",
+        "[cg-submit] vanilla: the browser reports an empty required group at its first available checkbox, one choice is enough, and each choice sends an entry",
+        "[cg-reset] vanilla: a reset brings every choice back and ends the failed submission",
+        "[cg-legend] a group has no frame, and its options start as far below the legend as below the label of a field",
+        "[cg-lines] the control stands beside the first line of its label, and the description below the last one",
+        "[cg-narrow] a horizontal group is one row at 1280 px and wraps at 320 px, and no option leaves its group",
+        "[cg-text-size] text of 200 % keeps every option on the screen and beside its first line at 320 px",
+        "[cg-states] a disabled, a read-only and an invalid option look different from the others (light)",
+        "[cg-states] a disabled, a read-only and an invalid option look different from the others (dark)",
+        "[cg-forced-colours] forced colours tell a disabled and an invalid option from the others",
+        "[cg-readonly] vanilla: a read-only group takes focus and refuses the pointer and the keys",
+        "checkbox-group quality: no accessibility violation (ar, light)",
+        "checkbox-group quality: no accessibility violation (ar, dark)",
+        "checkbox-group quality: no accessibility violation (en, light)",
+        "checkbox-group quality: no accessibility violation (en, dark)",
+        "checkbox-group quality: fits 320 px with targets of at least 24 px (ar)",
+        "checkbox-group quality: fits 320 px with targets of at least 24 px (en)"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: Tab and Space, the report of an empty required group by the browser at its first available checkbox, submission and reset, a read-only group, the room below the legend, the control beside the first line of a long label, a horizontal group at 1280 and 320 px, text of 200 %, the look of disabled, read-only and invalid options in light and dark mode and in forced colours, and the axe rules for WCAG 2.2 AA in both languages. No screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/checkbox-group.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "react",
+      "kind": "browser-behavior",
+      "source": "tests/host/checkbox-group.spec.ts",
+      "tests": [
+        "[cg-keys] react: Tab stops at every option that is available, in both directions, and Space checks it",
+        "[cg-submit] react: the browser reports an empty required group at its first available checkbox, one choice is enough, and each choice sends an entry",
+        "[cg-reset] react: a reset brings every choice back and ends the failed submission",
+        "[cg-legend] a group has no frame, and its options start as far below the legend as below the label of a field",
+        "[cg-lines] the control stands beside the first line of its label, and the description below the last one",
+        "[cg-narrow] a horizontal group is one row at 1280 px and wraps at 320 px, and no option leaves its group",
+        "[cg-text-size] text of 200 % keeps every option on the screen and beside its first line at 320 px",
+        "[cg-states] a disabled, a read-only and an invalid option look different from the others (light)",
+        "[cg-states] a disabled, a read-only and an invalid option look different from the others (dark)",
+        "[cg-forced-colours] forced colours tell a disabled and an invalid option from the others",
+        "[cg-readonly] react: a read-only group takes focus and refuses the pointer and the keys",
+        "checkbox-group quality: no accessibility violation (ar, light)",
+        "checkbox-group quality: no accessibility violation (ar, dark)",
+        "checkbox-group quality: no accessibility violation (en, light)",
+        "checkbox-group quality: no accessibility violation (en, dark)",
+        "checkbox-group quality: fits 320 px with targets of at least 24 px (ar)",
+        "checkbox-group quality: fits 320 px with targets of at least 24 px (en)"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: Tab and Space, the report of an empty required group by the browser at its first available checkbox, submission and reset, a read-only group, the room below the legend, the control beside the first line of a long label, a horizontal group at 1280 and 320 px, text of 200 %, the look of disabled, read-only and invalid options in light and dark mode and in forced colours, and the axe rules for WCAG 2.2 AA in both languages. No screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/checkbox-group.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "vue",
+      "kind": "browser-behavior",
+      "source": "tests/host/checkbox-group.spec.ts",
+      "tests": [
+        "[cg-keys] vue: Tab stops at every option that is available, in both directions, and Space checks it",
+        "[cg-submit] vue: the browser reports an empty required group at its first available checkbox, one choice is enough, and each choice sends an entry",
+        "[cg-reset] vue: a reset brings every choice back and ends the failed submission",
+        "[cg-legend] a group has no frame, and its options start as far below the legend as below the label of a field",
+        "[cg-lines] the control stands beside the first line of its label, and the description below the last one",
+        "[cg-narrow] a horizontal group is one row at 1280 px and wraps at 320 px, and no option leaves its group",
+        "[cg-text-size] text of 200 % keeps every option on the screen and beside its first line at 320 px",
+        "[cg-states] a disabled, a read-only and an invalid option look different from the others (light)",
+        "[cg-states] a disabled, a read-only and an invalid option look different from the others (dark)",
+        "[cg-forced-colours] forced colours tell a disabled and an invalid option from the others",
+        "[cg-readonly] vue: a read-only group takes focus and refuses the pointer and the keys",
+        "checkbox-group quality: no accessibility violation (ar, light)",
+        "checkbox-group quality: no accessibility violation (ar, dark)",
+        "checkbox-group quality: no accessibility violation (en, light)",
+        "checkbox-group quality: no accessibility violation (en, dark)",
+        "checkbox-group quality: fits 320 px with targets of at least 24 px (ar)",
+        "checkbox-group quality: fits 320 px with targets of at least 24 px (en)"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: Tab and Space, the report of an empty required group by the browser at its first available checkbox, submission and reset, a read-only group, the room below the legend, the control beside the first line of a long label, a horizontal group at 1280 and 320 px, text of 200 %, the look of disabled, read-only and invalid options in light and dark mode and in forced colours, and the axe rules for WCAG 2.2 AA in both languages. No screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/checkbox-group.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-23"
+    },
+    {
+      "adapter": "angular",
+      "kind": "browser-behavior",
+      "source": "tests/host/checkbox-group.spec.ts",
+      "tests": [
+        "[cg-keys] angular: Tab stops at every option that is available, in both directions, and Space checks it",
+        "[cg-submit] angular: the browser reports an empty required group at its first available checkbox, one choice is enough, and each choice sends an entry",
+        "[cg-reset] angular: a reset brings every choice back and ends the failed submission",
+        "[cg-legend] a group has no frame, and its options start as far below the legend as below the label of a field",
+        "[cg-lines] the control stands beside the first line of its label, and the description below the last one",
+        "[cg-narrow] a horizontal group is one row at 1280 px and wraps at 320 px, and no option leaves its group",
+        "[cg-text-size] text of 200 % keeps every option on the screen and beside its first line at 320 px",
+        "[cg-states] a disabled, a read-only and an invalid option look different from the others (light)",
+        "[cg-states] a disabled, a read-only and an invalid option look different from the others (dark)",
+        "[cg-forced-colours] forced colours tell a disabled and an invalid option from the others",
+        "[cg-readonly] angular: a read-only group takes focus and refuses the pointer and the keys",
+        "checkbox-group quality: no accessibility violation (ar, light)",
+        "checkbox-group quality: no accessibility violation (ar, dark)",
+        "checkbox-group quality: no accessibility violation (en, light)",
+        "checkbox-group quality: no accessibility violation (en, dark)",
+        "checkbox-group quality: fits 320 px with targets of at least 24 px (ar)",
+        "checkbox-group quality: fits 320 px with targets of at least 24 px (en)"
+      ],
+      "scope": "Chrome on Windows, in Arabic and English: Tab and Space, the report of an empty required group by the browser at its first available checkbox, submission and reset, a read-only group, the room below the legend, the control beside the first line of a long label, a horizontal group at 1280 and 320 px, text of 200 %, the look of disabled, read-only and invalid options in light and dark mode and in forced colours, and the axe rules for WCAG 2.2 AA in both languages. No screen reader was used.",
+      "command": "pnpm exec playwright test --config playwright.host.config.ts tests/host/checkbox-group.spec.ts --workers 2",
+      "result": "passed",
+      "date": "2026-12-23"
+    }
+  ],
+  "notes": [
+    "HTML has no rule of at least one checkbox. The first available checkbox holds requiredMessage as its custom validity while none is chosen, and no checkbox carries the native required.",
+    "The group checks no other rule: a limit on the number of choices belongs to the application and its server.",
+    "A form of Angular Forms turns off the validation of the browser; there required is a rule of the form model, and the application shows its message through error."
+  ],
+  "implementationSources": {
+    "react": [
+      "packages/react/src/checkbox-group.tsx",
+      "packages/react/src/choice-group.tsx"
+    ],
+    "vue": [
+      "packages/vue/src/checkbox-group.ts",
+      "packages/vue/src/choice-group.ts"
+    ],
+    "angular": [
+      "packages/angular/src/checkbox-group.ts",
+      "packages/angular/src/choice-group.ts"
+    ],
+    "vanilla": [
+      "packages/vanilla/src/checkbox-group.ts",
+      "packages/vanilla/src/choice-group.ts",
+      "packages/styles/src/radio-group.css"
+    ],
+    "core": [
+      "packages/core/src/checkbox-group.ts",
+      "packages/core/src/readonly-choice.ts",
+      "packages/core/src/failed-submission.ts",
+      "packages/core/src/form-reset.ts"
+    ]
+  },
+  "documentation": "https://mohamedembarak.github.io/hawiyah/#component/checkbox-group"
+}

@@ -29,22 +29,22 @@ The label and the hint are written by the field around the group, and the label 
 ```vue live example=basic
 <Field control-id="basic-amount" label="Amount in Saudi riyals" hint="Enter the amount without a currency symbol." v-slot="field">
   <InputGroup>
-    <template #prefix><span class="hw-riyal" aria-hidden="true">⃁</span></template>
+    <template #start><span class="hw-riyal" aria-hidden="true">⃁</span></template>
     <input class="hw-input" :id="field.id" name="amount" inputmode="decimal" :aria-describedby="field.describedby" />
-    <template #suffix>per month</template>
+    <template #end>per month</template>
   </InputGroup>
 </Field>
 ```
 
 ```ts live example=basic framework=angular
-template: `<hw-field #f controlId="basic-amount" label="Amount in Saudi riyals" hint="Enter the amount without a currency symbol."><hw-input-group><ng-container hwPrefix><span class="hw-riyal" aria-hidden="true">⃁</span></ng-container><input class="hw-input" [id]="f.controlId" name="amount" inputmode="decimal" [attr.aria-describedby]="f.descriptionIds"><ng-container hwSuffix>per month</ng-container></hw-input-group></hw-field>`
+template: `<hw-field #f controlId="basic-amount" label="Amount in Saudi riyals" hint="Enter the amount without a currency symbol."><hw-input-group><ng-container hwInputStart><span class="hw-riyal" aria-hidden="true">⃁</span></ng-container><input class="hw-input" [id]="f.controlId" name="amount" inputmode="decimal" [attr.aria-describedby]="f.descriptionIds"><ng-container hwInputEnd>per month</ng-container></hw-input-group></hw-field>`
 ```
 
 ## Variants and states
 
 ### Small
 
-The size of the row is the size of its control: `data-size` with the value `sm` or `lg` on the native `hw-input` sets it, and without it the control is medium. The group element itself has no size, so `data-size` on the group changes nothing.
+The size of the row is the size of its control: `data-size` on the native `hw-input` sets it, with the values of [TextField](text-field.md), and without it the control is medium. The group element itself has no size, so `data-size` on the group changes nothing.
 
 ```html live example=small differences=input-group-adapter-attributes
 <div class="hw-field">
@@ -67,14 +67,14 @@ The size of the row is the size of its control: `data-size` with the value `sm` 
 ```vue live example=small
 <Field control-id="small-fee" label="Fee per copy in Saudi riyals" v-slot="field">
   <InputGroup>
-    <template #prefix><span class="hw-riyal" aria-hidden="true">⃁</span></template>
+    <template #start><span class="hw-riyal" aria-hidden="true">⃁</span></template>
     <input class="hw-input" :id="field.id" name="fee" inputmode="decimal" data-size="sm" />
   </InputGroup>
 </Field>
 ```
 
 ```ts live example=small framework=angular
-template: `<hw-field #f controlId="small-fee" label="Fee per copy in Saudi riyals"><hw-input-group><ng-container hwPrefix><span class="hw-riyal" aria-hidden="true">⃁</span></ng-container><input class="hw-input" [id]="f.controlId" name="fee" inputmode="decimal" data-size="sm"></hw-input-group></hw-field>`
+template: `<hw-field #f controlId="small-fee" label="Fee per copy in Saudi riyals"><hw-input-group><ng-container hwInputStart><span class="hw-riyal" aria-hidden="true">⃁</span></ng-container><input class="hw-input" [id]="f.controlId" name="fee" inputmode="decimal" data-size="sm"></hw-input-group></hw-field>`
 ```
 
 ## API
@@ -90,7 +90,7 @@ Table: Attributes of the hw-input-group element
 > [!NOTE]
 > These classes and attributes are read from the published stylesheet and are outside the stable contract of 0.3.0.
 
-InputGroup has no JavaScript controller. The markup is the API: write an element with the class `hw-input-group` whose direct children are the native control, with the class `hw-input` or `hw-select`, and the addons, each an element with the class `hw-input-addon`. Write the `label` and the hint outside the group, in an element with the class `hw-field`. The height of the row follows `data-size` with `sm` or `lg` on the control, not on the group. `enhance()` of the vanilla package sets the value-presence state of a hand-written control; the group needs no attribute for it.
+InputGroup has no JavaScript controller. The markup is the API: write an element with the class `hw-input-group` whose direct children are the native control, with the class `hw-input` or `hw-select`, and the addons, each an element with the class `hw-input-addon`. Write the `label` and the hint outside the group, in an element with the class `hw-field`. The height of the row follows `data-size` on the control, not on the group. `enhance()` of the vanilla package sets the value-presence state of a hand-written control; the group needs no attribute for it.
 
 ### React
 
@@ -109,11 +109,11 @@ Table: Props, events and slots of InputGroup
 
 | Name | Kind | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `prefix` | slot | — | `false` | — |
+| `start` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
-| `suffix` | slot | — | `false` | — |
+| `end` | slot | — | `false` | — |
 
-The `prefix` slot and the `suffix` slot hold the addons, and the `default` slot holds the control. An addon is rendered only when its slot is given. The published declaration types no slot. InputGroup does not label the control: write the label and the hint in a surrounding `Field`. The attributes of the component, such as `class`, reach the group element; `data-size` there changes nothing, because the stylesheet reads it on the control. InputGroup does not track the value presence of a native control, so the value state of the joined row (`data-hw-filled`) is not set in Vue.
+The `start` slot and the `end` slot hold the addons, and the `default` slot holds the control. An addon is rendered only while its slot renders content. The published declaration types no slot. InputGroup does not label the control: write the label and the hint in a surrounding `Field`. The attributes of the component, such as `class`, reach the group element; `data-size` there changes nothing, because the stylesheet reads it on the control. InputGroup does not track the value presence of a native control, so the value state of the joined row (`data-hw-filled`) is not set in Vue.
 
 ### Angular
 
@@ -121,12 +121,11 @@ Table: Inputs, outputs and content of hw-input-group
 
 | Name | Kind | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
-| `[hwPrefix]` | content | — | `false` | — |
+| `[hwInputStart]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
-| `[hwSuffix]` | content | — | `false` | — |
+| `[hwInputEnd]` | content | — | `false` | — |
 
-`HwInputGroupComponent` (`hw-input-group`) projects the elements with `hwPrefix` into the prefix addon, the elements with `hwSuffix` into the suffix addon, and all other content, the control, between them. `size` writes `data-size` on the group, which the stylesheet does not select, so `sm` and `lg` change nothing: size the control with its own `data-size`. The component tracks the presence of a value in projected native `hw-input` and `hw-select` controls after render, so the stylesheet applies its value state without the vanilla enhancer. The addons remain ordinary content, so give a decorative icon an appropriate accessible treatment. The component does not label the control: use a surrounding `hw-field` or a `label` of the control itself, and write the label and the hint outside the group. The content row `*` is the projected control.
+`HwInputGroupComponent` (`hw-input-group`) projects the elements with `hwInputStart` into the addon before the control, the elements with `hwInputEnd` into the addon after it, and all other content, the control, between them. Import `HwInputStartDirective` and `HwInputEndDirective` with the component: they report the marked content, and an addon is rendered only while there is some. The group has no size of its own: size the control with its `data-size`. The component tracks the presence of a value in projected native `hw-input` and `hw-select` controls after render, so the stylesheet applies its value state without the vanilla enhancer. The addons remain ordinary content, so give a decorative icon an appropriate accessible treatment. The component does not label the control: use a surrounding `hw-field` or a `label` of the control itself, and write the label and the hint outside the group. The content row `*` is the projected control.
 
 ## Accessibility
 
