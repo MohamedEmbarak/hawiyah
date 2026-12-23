@@ -181,7 +181,7 @@ describe('hw-service-card', () => {
   it('[card-service] its own link covers the card, also when the application writes it with hwCardLink; another action does not', () => {
     const { root } = page(`<hw-service-card title="Building permit" href="/permit" actionLabel="Start" /><hw-service-card title="Own" href="/permit"><a hwServiceAction href="/permit">Start</a></hw-service-card><hw-service-card title="Router"><a hwServiceAction hwLink hwCardLink href="/permit">Start</a></hw-service-card><hw-service-card title="Closed" href="/permit" actionLabel="Start" disabled />`);
     const [card, own, router, closed] = [...root.querySelectorAll('article')];
-    expect(plain(card!.querySelector('a')!)).toBe(markup(`<a class="hw-link hw-card-link" id="${card!.querySelector('h3')!.id.replace('-title', '-action')}" href="/permit" aria-labelledby="${card!.querySelector('h3')!.id.replace('-title', '-action')} ${card!.querySelector('h3')!.id}">Start</a>`));
+    expect(plain(card!.querySelector('a')!)).toBe(markup(`<a class="hw-card-link hw-link" id="${card!.querySelector('h3')!.id.replace('-title', '-action')}" href="/permit" aria-labelledby="${card!.querySelector('h3')!.id.replace('-title', '-action')} ${card!.querySelector('h3')!.id}">Start</a>`));
     expect([card, own, router, closed].map(article => article!.classList.contains('hw-card-action'))).toEqual([true, false, true, true]); expect([card, own].map(article => article!.hasAttribute('data-variant'))).toEqual([false, false]);
     expect([closed!.querySelector('a')!.getAttribute('aria-disabled'), closed!.dataset['disabled']]).toEqual(['true', 'true']); expect(router!.querySelector('a')!.className.split(' ').sort()).toEqual(['hw-card-link', 'hw-link']);
   });

@@ -3,7 +3,7 @@
 // picture; a card that opens; one that cannot be used and says why; a card made of parts with its picture at the bottom; a
 // link without a title of its own; a plain card; and service cards, compact and featured.
 import { Component } from '@angular/core';
-import { HwButtonDirective, HwCardActionsDirective, HwCardBodyDirective, HwCardComponent, HwCardDescriptionDirective, HwCardDetailsDirective, HwCardFooterDirective, HwCardHeaderDirective, HwCardIconComponent, HwCardLinkDirective, HwCardMediaDirective, HwCardRootDirective, HwCardTitleDirective, HwLinkDirective, HwServiceCardComponent } from '@hawiyah/angular';
+import { HwButtonDirective, HwCardActionsDirective, HwCardBodyDirective, HwCardComponent, HwCardDescriptionDirective, HwCardDetailsDirective, HwCardFooterDirective, HwCardHeaderDirective, HwCardIconComponent, HwCardLinkDirective, HwCardMediaDirective, HwCardRootDirective, HwCardTitleDirective, HwIconComponent, HwLinkDirective, HwServiceCardComponent } from '@hawiyah/angular';
 import { Button, Card, CardBody, CardDescription, CardFooter, CardHeader, CardIcon, CardLink, CardMedia, CardRoot, CardTitle, Icon, Link, ServiceCard } from '@hawiyah/react';
 import { enhance } from '@hawiyah/vanilla';
 import { Button as VueButton, Card as VueCard, CardBody as VueCardBody, CardDescription as VueCardDescription, CardFooter as VueCardFooter, CardHeader as VueCardHeader, CardIcon as VueCardIcon, CardLink as VueCardLink, CardMedia as VueCardMedia, CardRoot as VueCardRoot, CardTitle as VueCardTitle, Icon as VueIcon, Link as VueLink, ServiceCard as VueServiceCard } from '@hawiyah/vue';
@@ -41,7 +41,7 @@ const texts = (t: FixtureContext['t']) => ({
 type Texts = ReturnType<typeof texts>;
 
 const tile = (icon: string) => `<span class="hw-icon-background hw-card-icon" data-variant="featured" data-size="lg" data-tone="primary" data-style="light" aria-hidden="true"><span class="hw-icon" data-icon="${icon}"></span></span>`;
-const service = (text: Texts, variant: string) => `<article class="hw-card hw-card-action hw-service-card" data-variant="${variant}"><header class="hw-card-header"><div class="hw-icon-background hw-card-icon hw-service-card-icon" data-variant="featured" data-size="lg" data-tone="primary" data-style="light" aria-hidden="true"><span class="hw-icon" data-icon="building-03"></span></div><div><span class="hw-badge" data-tone="neutral">${text.category}</span><h3 class="hw-card-title" id="vanilla-${variant}-title">${text.events}</h3></div></header>
+const service = (text: Texts, variant: string) => `<article class="hw-card hw-card-action hw-service-card" data-variant="${variant}"><header class="hw-card-header"><div class="hw-icon-background hw-card-icon hw-service-card-icon" data-variant="featured" data-size="lg" data-tone="primary" data-style="light" aria-hidden="true"><span class="hw-icon" data-icon="building-03" aria-hidden="true"></span></div><div><span class="hw-badge" data-tone="neutral">${text.category}</span><h3 class="hw-card-title" id="vanilla-${variant}-title">${text.events}</h3></div></header>
   <div class="hw-card-body"><p>${text.eventsText}</p><dl class="hw-description-list">${text.metadata.map((item) => `<div><dt>${item.term}</dt><dd>${item.description}</dd></div>`).join('')}</dl></div><footer class="hw-card-footer"><a class="hw-link hw-card-link" id="vanilla-${variant}-action" href="#${variant}" aria-labelledby="vanilla-${variant}-action vanilla-${variant}-title">${text.start}</a></footer></article>`;
 const media = (text: Texts, attributes = '') => `<div class="hw-card-media" ${attributes}><img src="${picture}" alt="${text.alt}"></div>`;
 
@@ -100,7 +100,7 @@ const fixture: FixtureCase = {
     @Component({
       selector: 'fixture-card',
       standalone: true,
-      imports: [HwButtonDirective, HwCardActionsDirective, HwCardBodyDirective, HwCardComponent, HwCardDescriptionDirective, HwCardDetailsDirective, HwCardFooterDirective, HwCardHeaderDirective, HwCardIconComponent, HwCardLinkDirective, HwCardMediaDirective, HwCardRootDirective, HwCardTitleDirective, HwLinkDirective, HwServiceCardComponent],
+      imports: [HwButtonDirective, HwCardActionsDirective, HwCardBodyDirective, HwCardComponent, HwCardDescriptionDirective, HwCardDetailsDirective, HwCardFooterDirective, HwCardHeaderDirective, HwCardIconComponent, HwCardLinkDirective, HwCardMediaDirective, HwCardRootDirective, HwCardTitleDirective, HwIconComponent, HwLinkDirective, HwServiceCardComponent],
       template: `<div class="hw-grid">
         <div data-look="service"><hw-card [title]="text.permit" [description]="text.permitText" href="#permit" [actionLabel]="text.start"><img hwCardMedia ratio="16/9" [src]="picture" [alt]="text.alt"><button hwCardActions hwButton type="button" variant="ghost" size="sm">{{ text.save }}</button>{{ text.time }}<a hwCardFooter hwLink href="#guide">{{ text.guide }}</a></hw-card></div>
         <div data-look="title"><hw-card mediaPlacement="start" variant="outlined" icon="building-03" [title]="text.events" [description]="text.eventsText" href="#events"><img hwCardMedia [src]="picture" [alt]="text.alt"></hw-card></div>
@@ -109,7 +109,7 @@ const fixture: FixtureCase = {
         <div data-look="parts"><article hwCardRoot mediaPlacement="bottom"><header hwCardHeader><hw-card-icon icon="building-03" /><h4 hwCardTitle>{{ text.parks }}</h4><div hwCardDescription>{{ text.parksText }}</div></header><div hwCardBody>{{ text.time }}</div><footer hwCardFooter><a hwCardLink href="#parks">{{ text.open }}</a></footer><div hwCardMedia ratio="4/1"><img [src]="picture" [alt]="text.alt"></div></article></div>
         <div data-look="speaking"><hw-card href="#news"><h3 hwCardHeader>{{ text.news }}</h3></hw-card></div>
         <div data-look="plain"><hw-card>{{ text.plain }}</hw-card></div>
-        @for (variant of variants; track variant) {<div [attr.data-look]="variant"><hw-service-card [variant]="variant" [title]="text.events" [category]="text.category" [description]="text.eventsText" [metadata]="text.metadata" [href]="'#' + variant" [actionLabel]="text.start"><span hwServiceIcon class="hw-icon" data-icon="building-03"></span></hw-service-card></div>}
+        @for (variant of variants; track variant) {<div [attr.data-look]="variant"><hw-service-card [variant]="variant" [title]="text.events" [category]="text.category" [description]="text.eventsText" [metadata]="text.metadata" [href]="'#' + variant" [actionLabel]="text.start"><hw-icon hwServiceIcon name="building-03" /></hw-service-card></div>}
       </div>`,
     })
     class FixtureCard {

@@ -23,11 +23,12 @@ for (const direction of ['rtl', 'ltr']) test(`vanilla NIC card composition has s
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await card.hover(); await expect(card).toHaveCSS('background-color', 'rgb(249, 250, 251)');
+  // The ring changes nothing else: the card keeps the fill of the pointer that is over it.
   await card.focus(); await expect(card).toHaveCSS('outline-color', 'rgb(0, 0, 0)');
-  await expect(card).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(card).toHaveCSS('background-color', 'rgb(249, 250, 251)');
   await page.keyboard.press('Enter'); await expect(page.locator('#details')).toBeFocused();
   await expect(page.locator('[data-variant="outlined"]')).toHaveCSS('box-shadow', 'none');
   await page.locator('#nic-cards').evaluate(node => node.setAttribute('data-hw-mode', 'dark'));
   await card.focus(); await expect(card).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
-  await expect(card).toHaveCSS('background-color', 'rgb(31, 42, 55)');
+  await page.mouse.move(0, 0); await expect(card).toHaveCSS('background-color', 'rgb(31, 42, 55)');
 });

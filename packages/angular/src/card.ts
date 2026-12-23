@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { booleanAttribute, ChangeDetectorRef, Component, ContentChild, Directive, ElementRef, EventEmitter, inject, Injectable, Input, Output, signal, ViewChild } from '@angular/core';
+import { booleanAttribute, ChangeDetectorRef, Component, contentChild, Directive, ElementRef, EventEmitter, inject, Injectable, Input, Output, signal, ViewChild } from '@angular/core';
 import type { AfterViewChecked, AfterViewInit, DoCheck, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import type { HeadingLevel, IconName } from '@hawiyah/core';
 import { checkCard, createCardDetails, hasText, isDirectionalIcon, normalizeHeadingLevel, warnInDevelopment } from '@hawiyah/core/internal';
@@ -55,8 +55,10 @@ export class HwCardRootDirective implements DoCheck {
  * mark goes on the picture itself. */
 @Directive({selector: '[hwCardMedia]', exportAs: 'hwCardMedia', standalone: true, host: {'[class.hw-card-media]': 'drawn', '[style.--hw-card-media-ratio]': 'drawn && ratio || null'}})
 export class HwCardMediaDirective {
+  private readonly given = signal<string | undefined>(undefined);
   /** A CSS ratio, such as `16/9`. The picture or the video fills the place. */
-  @Input() ratio?: string;
+  @Input() set ratio(value: string | undefined) { this.given.set(value); }
+  get ratio(): string | undefined { return this.given(); }
   protected readonly drawn = injectDrawn();
 }
 /** At most two icon buttons, or one menu, at the end of the title. */
@@ -65,9 +67,9 @@ export class HwCardActionsDirective { protected readonly drawn = injectDrawn(); 
 /** The part of hw-card that opens, with its button before it. */
 @Directive({selector: '[hwCardDetails]', exportAs: 'hwCardDetails', standalone: true})
 export class HwCardDetailsDirective {}
-@Directive({selector: '[hwCardHeader]', exportAs: 'hwCardHeader', standalone: true, host: {'[class.hw-card-header]': 'drawn', '[attr.data-orientation]': "drawn ? 'vertical' : null", '[attr.data-actions]': "drawn && actions ? 'true' : null"}})
+@Directive({selector: '[hwCardHeader]', exportAs: 'hwCardHeader', standalone: true, host: {'[class.hw-card-header]': 'drawn', '[attr.data-orientation]': "drawn ? 'vertical' : null", '[attr.data-actions]': "drawn && actions() ? 'true' : null"}})
 export class HwCardHeaderDirective {
-  @ContentChild(HwCardActionsDirective, {descendants: false}) protected actions?: HwCardActionsDirective;
+  protected readonly actions = contentChild(HwCardActionsDirective, {descendants: false});
   protected readonly drawn = injectDrawn();
 }
 /** The title of a card, on the heading of the application. Its id is the one that hwCardLink reads; an `id` written here
@@ -134,7 +136,7 @@ export class HwCardLinkDirective extends HwDisabledLink implements DoCheck, OnDe
 const linkAttributes = `[attr.href]="disabled ? null : href" [attr.target]="target" [attr.rel]="rel" [attr.role]="disabled ? 'link' : null" [attr.aria-disabled]="disabled || null" [attr.tabindex]="disabled ? (reason ? 0 : -1) : null" [attr.aria-describedby]="reason"`;
 /** A region that the application marks, in the element that the card gives it, once its directive says that it is there. */
 function region(name: string, tag: string): string {
-  return `@if (${name}) {<div ${tag}><ng-container [ngTemplateOutlet]="${name}Content" /></div>} @else {<ng-container [ngTemplateOutlet]="${name}Content" />}`;
+  return `@if (${name}()) {<div ${tag}><ng-container [ngTemplateOutlet]="${name}Content" /></div>} @else {<ng-container [ngTemplateOutlet]="${name}Content" />}`;
 }
 
 /** A card with an anatomy: a picture, an icon, a title, a description, `[hwCardHeader]`, actions, the content, the part that
@@ -147,10 +149,10 @@ function region(name: string, tag: string): string {
   <ng-template #mediaContent><ng-content select="[hwCardMedia]" /></ng-template>
   <ng-template #actionsContent><ng-content select="[hwCardActions]" /></ng-template>
   <ng-template #detailsContent><ng-content select="[hwCardDetails]" /></ng-template>
-  <ng-template #picture>${region('media', 'class="hw-card-media" [style.--hw-card-media-ratio]="media.ratio || null"')}</ng-template>
+  <ng-template #picture>${region('media', 'class="hw-card-media" [style.--hw-card-media-ratio]="media()?.ratio || null"')}</ng-template>
   <ng-template #heading>@if (linked && !action) {<a class="hw-card-link" ${linkAttributes}>{{ title }}</a>} @else {<ng-container>{{ title }}</ng-container>}</ng-template>
-  <ng-template #content><header #header class="hw-card-header" [attr.id]="speaking ? base + '-header' : null" [attr.data-orientation]="stacked ? 'vertical' : null" [attr.data-actions]="actions ? 'true' : null">@if (icon) {<hw-card-icon [icon]="icon" />}@if (titled) {${headingTemplate('titleLevel', '<ng-container [ngTemplateOutlet]="heading" />', ' class="hw-card-title" [attr.id]="titleId"')}}@if (hasText(description)) {<div class="hw-card-description">{{ description }}</div>}@if (reason) {<p class="hw-card-reason" [attr.id]="reason">{{ disabledReason }}</p>}<ng-content select="[hwCardHeader]" />${region('actions', 'class="hw-card-actions"')}</header><div class="hw-card-body" [attr.id]="speaking ? base + '-body' : null"><ng-content /></div>@if (label; as text) {<div class="hw-card-expand"><button #button type="button" class="hw-button" [attr.id]="base + '-expand'" data-variant="link" data-size="sm" [attr.aria-expanded]="expanded" [attr.aria-controls]="base + '-details'" [attr.aria-labelledby]="titled ? base + '-expand ' + titleId : null" [attr.aria-describedby]="reason" [attr.aria-disabled]="disabled || null" (click)="toggle()">{{ text }}</button></div>}@if (!linked) {${region('details', `#region class="hw-card-details" [attr.id]="base + '-details'" [attr.hidden]="label && closed ? 'until-found' : null"`)}}<footer class="hw-card-footer">@if (action) {<a class="hw-button hw-card-link" data-variant="secondary" [attr.id]="base + '-action'" [attr.aria-labelledby]="titled ? base + '-action ' + titleId : null" ${linkAttributes}>{{ actionLabel }}</a>}<ng-content select="[hwCardFooter]" /></footer></ng-template>
-  <article class="hw-card" [class.hw-card-action]="linked || card.links() > 0" [attr.data-variant]="variant" [attr.data-media-placement]="mediaPlacement" [attr.data-disabled]="disabled || null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" (click)="guard($event)">@if (mediaPlacement !== 'bottom') {<ng-container [ngTemplateOutlet]="picture" />}@if (media && mediaPlacement === 'start') {<div class="hw-card-content"><ng-container [ngTemplateOutlet]="content" /></div>} @else {<ng-container [ngTemplateOutlet]="content" />}@if (speaking) {<a #speaker class="hw-card-link" ${linkAttributes} [attr.aria-label]="ariaLabel"></a>}@if (mediaPlacement === 'bottom') {<ng-container [ngTemplateOutlet]="picture" />}</article>`,
+  <ng-template #content><header #header class="hw-card-header" [attr.id]="speaking ? base + '-header' : null" [attr.data-orientation]="stacked ? 'vertical' : null" [attr.data-actions]="actions() ? 'true' : null">@if (icon) {<hw-card-icon [icon]="icon" />}@if (titled) {${headingTemplate('titleLevel', '<ng-container [ngTemplateOutlet]="heading" />', ' class="hw-card-title" [attr.id]="titleId"')}}@if (hasText(description)) {<div class="hw-card-description">{{ description }}</div>}@if (reason) {<p class="hw-card-reason" [attr.id]="reason">{{ disabledReason }}</p>}<ng-content select="[hwCardHeader]" />${region('actions', 'class="hw-card-actions"')}</header><div class="hw-card-body" [attr.id]="speaking ? base + '-body' : null"><ng-content /></div>@if (label; as text) {<div class="hw-card-expand"><button #button type="button" class="hw-button" [attr.id]="base + '-expand'" data-variant="link" data-size="sm" [attr.aria-expanded]="expanded" [attr.aria-controls]="base + '-details'" [attr.aria-labelledby]="titled ? base + '-expand ' + titleId : null" [attr.aria-describedby]="reason" [attr.aria-disabled]="disabled || null" (click)="toggle()">{{ text }}</button></div>}@if (!linked) {${region('details', `#region class="hw-card-details" [attr.id]="base + '-details'" [attr.hidden]="label && closed ? 'until-found' : null"`)}}<footer class="hw-card-footer">@if (action) {<a class="hw-button hw-card-link" data-variant="secondary" [attr.id]="base + '-action'" [attr.aria-labelledby]="titled ? base + '-action ' + titleId : null" ${linkAttributes}>{{ actionLabel }}</a>}<ng-content select="[hwCardFooter]" /></footer></ng-template>
+  <article class="hw-card" [class.hw-card-action]="linked || card.links() > 0" [attr.data-variant]="variant" [attr.data-media-placement]="mediaPlacement" [attr.data-disabled]="disabled || null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" (click)="guard($event)">@if (mediaPlacement !== 'bottom') {<ng-container [ngTemplateOutlet]="picture" />}@if (media() && mediaPlacement === 'start') {<div class="hw-card-content"><ng-container [ngTemplateOutlet]="content" /></div>} @else {<ng-container [ngTemplateOutlet]="content" />}@if (speaking) {<a #speaker class="hw-card-link" ${linkAttributes} [attr.aria-label]="ariaLabel"></a>}@if (mediaPlacement === 'bottom') {<ng-container [ngTemplateOutlet]="picture" />}</article>`,
 })
 export class HwCardComponent implements DoCheck, AfterViewInit, AfterViewChecked, OnDestroy {
   @Input() variant?: 'default' | 'flat' | 'elevated' | 'outlined' | 'ghost';
@@ -184,9 +186,10 @@ export class HwCardComponent implements DoCheck, AfterViewInit, AfterViewChecked
   @Input() collapseLabel = '';
   @Input({transform: booleanAttribute}) expanded = false;
   @Output() readonly expandedChange = new EventEmitter<boolean>();
-  @ContentChild(HwCardMediaDirective, {descendants: false}) protected media?: HwCardMediaDirective;
-  @ContentChild(HwCardActionsDirective, {descendants: false}) protected actions?: HwCardActionsDirective;
-  @ContentChild(HwCardDetailsDirective, {descendants: false}) protected details?: HwCardDetailsDirective;
+  // Signal queries: marked content that appears or leaves in the application's own template renders the card again.
+  protected readonly media = contentChild(HwCardMediaDirective, {descendants: false});
+  protected readonly actions = contentChild(HwCardActionsDirective, {descendants: false});
+  protected readonly details = contentChild(HwCardDetailsDirective, {descendants: false});
   @ViewChild('header') private readonly header?: ElementRef<HTMLElement>;
   @ViewChild('speaker') private readonly speaker?: ElementRef<HTMLElement>;
   @ViewChild('button') private readonly button?: ElementRef<HTMLElement>;
@@ -202,13 +205,13 @@ export class HwCardComponent implements DoCheck, AfterViewInit, AfterViewChecked
   private readonly browser = injectIsBrowser();
   protected get linked(): boolean { return this.href !== undefined; }
   protected get titled(): boolean { return hasText(this.title); }
-  protected get stacked(): boolean { return this.titled || Boolean(this.icon) || hasText(this.description) || Boolean(this.actions) || Boolean(this.reason); }
+  protected get stacked(): boolean { return this.titled || Boolean(this.icon) || hasText(this.description) || Boolean(this.actions()) || Boolean(this.reason); }
   protected get action(): boolean { return this.linked && hasText(this.actionLabel); }
   /** A link without a text of its own is named by what the card says. */
   protected get speaking(): boolean { return this.linked && !this.titled && !this.action; }
   /** Text of the button that opens the card. Both texts are asked for at once: without them there is no button, and the part is open. */
   protected get label(): string | null {
-    if (!this.details || this.linked) return null;
+    if (!this.details() || this.linked) return null;
     const more = this.texts.need('expandLabel', this.expandLabel, '[hwCardDetails] is given'), less = this.texts.need('collapseLabel', this.collapseLabel, '[hwCardDetails] is given');
     return more && less ? this.expanded ? less : more : null;
   }
@@ -223,8 +226,8 @@ export class HwCardComponent implements DoCheck, AfterViewInit, AfterViewChecked
   ngDoCheck(): void { this.card.disabled = this.disabled; this.card.reason = this.reason; }
   ngAfterViewInit(): void {
     if (typeof ngDevMode !== 'undefined' && ngDevMode === false) return;
-    checkCard('hw-card', {href: this.linked, named: this.titled || this.action || hasText(this.ariaLabel) || hasText(this.ariaLabelledby), details: Boolean(this.details)});
-    const missing = ([['hwCardMedia', this.media], ['hwCardActions', this.actions], ['hwCardDetails', this.details]] as const).find(([mark, found]) => !found && [...this.host.querySelectorAll(`[${mark}]`)].some(element => element.closest('hw-card, .hw-card') === this.host.querySelector('.hw-card')));
+    checkCard('hw-card', {href: this.linked, named: this.titled || this.action || hasText(this.ariaLabel) || hasText(this.ariaLabelledby), details: Boolean(this.details())});
+    const missing = ([['hwCardMedia', this.media()], ['hwCardActions', this.actions()], ['hwCardDetails', this.details()]] as const).find(([mark, found]) => !found && [...this.host.querySelectorAll(`[${mark}]`)].some(element => element.closest('hw-card, .hw-card') === this.host.querySelector('.hw-card')));
     if (missing) warnInDevelopment(`hw-card\u0000${missing[0]}`, `Hawiyah: hw-card has content marked [${missing[0]}], but the component that writes it does not import H${missing[0].slice(1)}Directive, so the content has no place in the card.`);
   }
   ngAfterViewChecked(): void {

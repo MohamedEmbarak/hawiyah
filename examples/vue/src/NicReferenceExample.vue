@@ -34,8 +34,8 @@ const t = (ar: string, en: string) => english.value ? en : ar;
     <section class="hw-grid" style="--hw-layout-columns:1;--hw-layout-columns-md:2">
       <Card data-testid="base-card"><template #header><h2 class="hw-card-title">{{ t('بطاقة معلومات', 'Information card') }}</h2></template><p class="hw-card-description">{{ t('محتوى واضح بمسافات موحدة.', 'Clear content with consistent spacing.') }}</p><template #footer><span>{{ t('تفاصيل إضافية', 'Additional details') }}</span></template></Card>
       <Card data-testid="border-card" variant="outlined"><template #header><h2 class="hw-card-title">{{ t('بطاقة بإطار', 'Bordered card') }}</h2></template><p class="hw-card-description">{{ t('إطار دون ظل.', 'A border without a shadow.') }}</p></Card>
-      <Card data-testid="action-card" href="#card-destination"><template #header><h2 class="hw-card-title">{{ t('عرض التفاصيل', 'View details') }}</h2></template><p class="hw-card-description">{{ t('الرابط يشمل البطاقة كاملة.', 'The complete card is a native link.') }}</p></Card>
-      <Card data-testid="disabled-card" href="#disabled-destination" :disabled="disabled" @click="activations++"><template #header><h2 class="hw-card-title">{{ t('خدمة اختيارية', 'Optional service') }}</h2></template><p class="hw-card-description">{{ t('يمكن تغيير إتاحتها.', 'Availability can be changed.') }}</p></Card>
+      <Card data-testid="action-card" href="#card-destination" :heading-level="2" :title="t('عرض التفاصيل', 'View details')" :description="t('العنوان هو الرابط، والبطاقة كاملة منطقة النقر.', 'The title is the link, and the whole card is its target.')" />
+      <Card data-testid="disabled-card" href="#disabled-destination" :disabled="disabled" :heading-level="2" :title="t('خدمة اختيارية', 'Optional service')" :description="t('يمكن تغيير إتاحتها.', 'Availability can be changed.')" @click="activations++" />
     </section>
     <button class="hw-button" data-testid="toggle-card" @click="disabled = !disabled">{{ t('تغيير الإتاحة', 'Toggle availability') }}</button>
     <output data-testid="card-activations">{{ activations }}</output>

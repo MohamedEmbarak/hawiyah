@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { qualityCases } from './quality';
-import { ADAPTERS, box, computed, keyboardFocus, openCase, section, type Adapter } from './support';
+import { ADAPTERS, box, computed, keyboardFocus, middleRow, openCase, section, type Adapter } from './support';
 
 // The link of a card is as large as the card: its ::after covers it, whatever the size of its own box.
 qualityCases('card', { smallTargets: ['.hw-card-link'] });
@@ -10,7 +10,7 @@ const card = (page: Page, adapter: Adapter, name: string) => look(page, adapter,
 const link = (page: Page, adapter: Adapter, name: string) => look(page, adapter, name).locator('.hw-card-link');
 /** Gives the place of a card a width of its own. */
 const wide = (page: Page, adapter: Adapter, name: string, width: number) => look(page, adapter, name).evaluate((node, size) => { (node as HTMLElement).style.inlineSize = `${size}px`; }, width);
-/** Presses a point of a card, counted from its corner, with the mouse. */
+/** Presses a point of a card, counted from its corner, with the mouse. A corner itself is round, so nothing is there. */
 const pressAt = async (page: Page, adapter: Adapter, name: string, at: (area: { width: number; height: number }) => { x: number; y: number }) => {
   const area = card(page, adapter, name); await area.scrollIntoViewIfNeeded(); await area.click({ position: at(await box(area)) });
 };
@@ -18,7 +18,7 @@ const pressAt = async (page: Page, adapter: Adapter, name: string, at: (area: { 
 for (const adapter of ADAPTERS) {
   test(`card ${adapter} [card-area] the whole card is the target of its one link, and every other control in it keeps its own`, async ({ page }) => {
     await openCase(page, 'card', { adapters: [adapter] });
-    for (const [name, address] of [['service', '#permit'], ['title', '#events'], ['parts', '#parks'], ['speaking', '#news'], ['featured', '#featured']] as const) for (const corner of [() => ({ x: 6, y: 6 }), ({ width, height }: { width: number; height: number }) => ({ x: width - 6, y: height - 6 })]) {
+    for (const [name, address] of [['service', '#permit'], ['title', '#events'], ['parts', '#parks'], ['speaking', '#news'], ['featured', '#featured']] as const) for (const corner of [() => ({ x: 12, y: 12 }), ({ width, height }: { width: number; height: number }) => ({ x: width - 12, y: height - 12 })]) {
       await page.evaluate(() => { history.replaceState(null, '', '#none'); }); await pressAt(page, adapter, name, corner); expect(new URL(page.url()).hash, name).toBe(address);
     }
     const saved = card(page, adapter, 'service').getByRole('button', { name: 'Save' });
@@ -132,7 +132,10 @@ for (const adapter of ADAPTERS) {
 
 for (const dir of ['ltr', 'rtl'] as const) test(`card [card-arrow] the arrow stands at the end of the first line of the title and points onwards (${dir})`, async ({ page }) => {
   await openCase(page, 'card', { adapters: ['vanilla'], dir }); const title = link(page, 'vanilla', 'title');
-  const arrow = await computed(title, ['float', 'transform', 'background-color'], '::before'); expect(arrow['float']).toBe(dir === 'ltr' ? 'right' : 'left'); expect(arrow['transform']).toBe(dir === 'ltr' ? 'matrix(1, 0, 0, 1, 0, 0)' : 'matrix(-1, 0, 0, 1, 0, 0)');
+  await expect.poll(async () => (await computed(title, ['transform'], '::before'))['transform']).toBe(dir === 'ltr' ? 'matrix(1, 0, 0, 1, 0, 0)' : 'matrix(-1, 0, 0, 1, 0, 0)');
+  // The last 20px of the first line, 4px below its upper edge, show the colour of a link.
+  await title.scrollIntoViewIfNeeded(); const place = await box(title), drawn = await middleRow(page, await page.screenshot({ clip: { x: dir === 'ltr' ? place.right - 20 : place.left, y: place.top + 4, width: 20, height: 20 } }));
+  expect(drawn.filter((colour) => colour === '22,106,69,255').length).toBeGreaterThan(8);
   // Every line of the title leaves its place free.
   const [lines, own] = await title.evaluate((node) => { const range = document.createRange(); range.selectNodeContents(node); return [[...range.getClientRects()].map((area) => [area.left, area.right]), node.getBoundingClientRect().toJSON() as DOMRect] as const; });
   expect(lines.length).toBeGreaterThan(1); for (const [left, right] of lines) if (dir === 'ltr') expect(right).toBeLessThanOrEqual(own.right - 27); else expect(left).toBeGreaterThanOrEqual(own.left + 27);
