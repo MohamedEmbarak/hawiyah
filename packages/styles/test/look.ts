@@ -27,10 +27,12 @@ function longhands(property: string, value: string): [string, string][] {
   return [[`${property}-width`, width!], [`${property}-style`, style], [`${property}-color`, color]];
 }
 const names = (text: string) => [...text.matchAll(/\.([a-z][\w-]*)/g)].map(match => match[1]!);
+/** A class that a selector excludes is none that the document must hold. */
+const excluded = new RegExp(String.raw`:not\(${inner}\)`, 'g');
 function needs(selector: string): string[][] {
   const groups: string[][] = [];
   const outer = selector.replace(new RegExp(String.raw`:([\w-]+)\((${inner})\)`, 'g'), (_, name: string, argument: string) => {
-    const parts = list(argument.replace(calls(':(?:not|has)'), '')).map(names); if ((name === 'is' || name === 'where') && parts.every(part => part.length)) groups.push(parts.map(part => part[0]!));
+    const parts = list(argument).map(part => names(part.replace(excluded, ''))); if ((name === 'is' || name === 'where') && parts.every(part => part.length)) groups.push(parts.map(part => part[0]!));
     return '';
   });
   return [...groups, ...names(outer).map(name => [name])];

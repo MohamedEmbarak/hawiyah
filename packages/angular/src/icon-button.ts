@@ -29,8 +29,8 @@ export class HwIconButtonComponent extends HwButtonRoot implements OnDestroy {
   @Input() tooltipPlacement?: 'top' | 'bottom' | 'start' | 'end';
   /** A short text on the corner of the icon, such as "3" or "99+". */
   @Input() badge = '';
-  /** The words of the mark, such as "3 unread notifications", which describe the button. Required with `badge`; alone they
-   * draw a dot. */
+  /** The words of the mark, such as "3 unread notifications", which the name of the button takes in after `label`. Required
+   * with `badge`; alone they draw a dot. */
   @Input() badgeLabel = '';
   protected readonly texts = new HwTexts('hwIconButton');
   protected readonly ownTooltip = Boolean(inject(HwTooltipTriggerDirective, {self: true, optional: true}));
@@ -40,6 +40,8 @@ export class HwIconButtonComponent extends HwButtonRoot implements OnDestroy {
   /** The words of the bubble. A signal, because an aria-label that the application binds on the button changes no input. */
   protected readonly shownName = signal('');
   private readonly description = injectHostAttribute('aria-describedby');
+  private readonly names = injectHostAttribute('aria-labelledby');
+  private readonly ownId = injectHostAttribute('id');
   private bound?: { bubble: HTMLElement; destroy(): void };
   @ViewChild('bubble') protected set bubble(reference: ElementRef<HTMLElement> | undefined) {
     const bubble = reference?.nativeElement;
@@ -53,7 +55,11 @@ export class HwIconButtonComponent extends HwButtonRoot implements OnDestroy {
     this.name.fallback(this.label || null);
     if (!this.label && !hostHasName(this.element)) this.texts.need('label', this.label);
     this.shownName.set(this.label || (this.element.getAttribute('aria-label') ?? ''));
-    this.description.add([this.words && `${this.id}-badge`, this.external && !this.native && `${this.id}-external`]);
+    // The number is a visible text, so the name has to hold it: the button names itself, whose aria-label counts, and the words.
+    const words = this.words;
+    this.ownId.fallback(words ? this.generatedId : null);
+    this.names.add([words && `${this.id}-badge`], this.id);
+    this.description.add([this.external && !this.native && `${this.id}-external`]);
   }
   ngOnDestroy(): void { this.bound?.destroy(); }
 }

@@ -1,8 +1,8 @@
-import { getCurrentInstance, h, inject, mergeProps, ref } from 'vue';
+import { getCurrentInstance, h, inject, mergeProps, ref, withDirectives } from 'vue';
 import type { ExtractPropTypes, PropType, VNode, VNodeArrayChildren } from 'vue';
 import { warnIgnored } from '@hawiyah/core/internal';
 import { buttonDefaultsKey } from './button-context.js';
-import { guardPress, useLoadingMessage } from './press.js';
+import { useLoadingMessage, vGuardPress } from './press.js';
 import { needText, useValue } from './shared.js';
 
 /** The look of a Button, also used by the packaged triggers of Menu and Popover. */
@@ -47,7 +47,7 @@ export function useButtonRoot(component: string, props: ExtractPropTypes<typeof 
   const reachable = () => unavailable() && (props.focusableWhenDisabled ?? around?.value.focusableWhenDisabled ?? false);
   // Unavailable for the reader but not for the browser: the press is stopped here.
   const guarded = () => leads() ? unavailable() : reachable() || props.loading && !unavailable();
-  const guard = guardPress(guarded);
+  const guard = (button: VNode) => withDirectives(button, [[vGuardPress, guarded]]);
   useLoadingMessage(component, () => props.loading && !leads(), () => props.loadingMessage);
   const held = useValue(() => props.pressed, props.defaultPressed ?? false, pressed => emit('update:pressed', pressed));
   const toggles = () => props.pressed !== undefined || props.defaultPressed !== undefined || Boolean(instance.vnode.props?.['onUpdate:pressed']);
@@ -56,14 +56,14 @@ export function useButtonRoot(component: string, props: ExtractPropTypes<typeof 
   const render = (own: Record<string, unknown>, content: VNodeArrayChildren, newTab: (message: string) => VNode = message => h('span', { class: 'hw-sr-only' }, ` ${message}`)): VNode => {
     const look = { class: 'hw-button', ref: element, 'data-variant': props.variant, 'data-size': props.size ?? around?.value.size ?? 'md', 'data-on-color': props.onColor ?? attrs['data-on-color'] };
     if (!leads()) {
-      return h('button', mergeProps({ onClickCapture: guard }, attrs, look, { type: props.type, disabled: unavailable() && !reachable(), 'aria-disabled': guarded() || attrs['aria-disabled'], 'aria-busy': props.loading || attrs['aria-busy'], 'aria-pressed': toggles() ? held.value.value : attrs['aria-pressed'] }, toggles() ? { onClick: toggle } : {}, own), content);
+      return guard(h('button', mergeProps(attrs, look, { type: props.type, disabled: unavailable() && !reachable(), 'aria-disabled': guarded() || attrs['aria-disabled'], 'aria-busy': props.loading || attrs['aria-busy'], 'aria-pressed': toggles() ? held.value.value : attrs['aria-pressed'] }, toggles() ? { onClick: toggle } : {}, own), content));
     }
     if (props.loading) warnIgnored(component, 'loading', 'on a link');
     if (toggles()) warnIgnored(component, 'pressed', 'on a link');
     const message = props.external ? needText(component, 'externalLabel', props.externalLabel, 'external is set') : undefined;
-    return h('a', mergeProps({ onClickCapture: guard, onAuxclickCapture: guard }, attrs, look, unavailable()
+    return guard(h('a', mergeProps(attrs, look, unavailable()
       ? { href: undefined, role: 'link', 'aria-disabled': true, tabindex: reachable() ? 0 : -1 } : { href: props.href },
-      props.external ? { target: '_blank', rel: [attrs.rel, 'noopener', 'noreferrer'].filter(Boolean).join(' ') } : {}, own), message ? [...content, newTab(message)] : content);
+      props.external ? { target: '_blank', rel: [attrs.rel, 'noopener', 'noreferrer'].filter(Boolean).join(' ') } : {}, own), message ? [...content, newTab(message)] : content));
   };
   return render;
 }

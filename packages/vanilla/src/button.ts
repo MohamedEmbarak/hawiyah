@@ -1,5 +1,5 @@
 import { announce } from '@hawiyah/core';
-import { bindTooltipBubble, createCleanup, observeFormSubmit, prepareAnnouncer } from '@hawiyah/core/internal';
+import { bindTooltipBubble, createCleanup, observeFormSubmit } from '@hawiyah/core/internal';
 import type { PanelPlacement } from '@hawiyah/core/internal';
 import { emit, remember, requireText, text } from './dom.js';
 import { bindSettings } from './provider.js';
@@ -84,6 +84,5 @@ export function createButton(root: HTMLElement, options: ButtonOptions = {}): Bu
   // The browser can bring the page back from the history as it was left.
   if (view) scope.listen(view, 'pageshow', event => { if ((event as PageTransitionEvent).persisted && submitted) setLoading(false); });
   if (loading) say(); else if (loadsOnSubmit()) requireText('Button', 'loadingMessage', message(), 'loadOnSubmit is set');
-  if (message()) prepareAnnouncer();
   return { get loading() { return loading; }, setLoading, get pressed() { return pressed(); }, setPressed, destroy: () => scope.destroy() };
 }

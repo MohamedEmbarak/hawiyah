@@ -571,13 +571,14 @@ accessible name. Set `data-variant` explicitly,
 `data-size="sm|md|lg"`, and optional `data-shape="circle"`. A bubble with the same words as
 the name shows while the pointer rests on the button or it has the keyboard focus. It is the
 last child and needs no script; `data-hw="button"` on the button places it so that it always
-fits on the page, closes it on Escape and opens it on a long press. The words of a mark have
-`hidden`: they describe the button and are no text of it, which its name would have to hold:
+fits on the page, closes it on Escape and opens it on a long press. The number of a mark is a
+visible text, so the name holds it: `aria-labelledby` names the button itself, whose
+`aria-label` counts, and then the words of the mark, which have `hidden`:
 
 ```html
-<button class="hw-button hw-icon-button" data-hw="button" type="button" data-variant="ghost" aria-label="Notifications" aria-describedby="news">
+<button class="hw-button hw-icon-button" data-hw="button" type="button" id="news" data-variant="ghost" aria-label="Notifications" aria-labelledby="news news-badge">
   <span aria-hidden="true"><span class="hw-icon" data-icon="message-01"></span><span class="hw-indicator-mark" aria-hidden="true">3</span></span>
-  <span id="news" hidden>3 unread notifications</span>
+  <span id="news-badge" hidden>3 unread notifications</span>
   <span class="hw-tooltip hw-icon-button-tooltip" aria-hidden="true" data-placement="bottom" hidden>Notifications</span>
 </button>
 ```

@@ -68,7 +68,7 @@ describe('controls that stay focusable while unavailable',()=>{
     expect(forced(carousel)).toContain(`.hw-carousel-arrow:is(:disabled, [aria-disabled='true'])::before { background: GrayText; }`);
     expect(forced(pagination)).toContain(`.hw-pagination-arrow:is(:disabled, [aria-disabled='true'])::before { background: GrayText; }`);
     expect(forced(pagination)).toContain(`.hw-pagination :is(.hw-pagination-arrow, .hw-pagination-gap-trigger)[aria-disabled='true']:focus-visible { outline-color: Highlight; }`);
-    expect(forced(buttons)).toContain(`.hw-button[aria-disabled='true']:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }`);
+    expect(forced(buttons)).toContain(`.hw-button[aria-disabled='true']:focus-visible { outline: var(--hw-focus-width) solid Highlight; outline-offset: var(--hw-focus-offset); }`);
   });
   it('shows a disabled collapsible trigger, chip button and tree toggle, also in forced colours',()=>{
     const trigger=`.hw-collapsible > :is(summary, .hw-collapsible-trigger, [data-hw-trigger])[aria-disabled='true']`;
@@ -83,7 +83,7 @@ describe('controls that stay focusable while unavailable',()=>{
   it('marks a read-only dropzone without disabling its file input',()=>{
     expect(declarations(dropzone,`.hw-file-dropzone[data-hw-readonly='true']`)).toBe('border-style: solid;');
     expect(declarations(dropzone,`.hw-file-dropzone input[type='file'][aria-disabled='true']`)).toBe('cursor: default;');
-    expect(dropzone).toContain(`.hw-file-dropzone:focus-within, .hw-file-dropzone[data-state='dragging'] {`);
+    expect(dropzone).toContain(`.hw-file-dropzone:focus-within:where(:not([data-hw-readonly='true'])), .hw-file-dropzone[data-state='dragging'] {`);
   });
 });
 

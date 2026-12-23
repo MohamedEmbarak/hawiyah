@@ -18,8 +18,8 @@ export function buttonMarkup({ text = '', label, icon: first, iconEnd, variant =
   const state = link
     ? { ...disabled ? { role: 'link', 'aria-disabled': 'true', tabindex: focusableWhenDisabled ? '0' : '-1' } : { href }, ...external ? { target: '_blank', rel: 'noopener noreferrer' } : {} }
     : { type, 'aria-pressed': held === undefined ? undefined : String(held), 'aria-busy': loading, 'aria-disabled': loading && !disabled || disabled && focusableWhenDisabled };
-  const ids = [described, badgeLabel && `${id}-badge`, alone && external && `${id}-external`].filter(Boolean).join(' ');
-  return `<${link ? 'a' : 'button'}${attributes({ class: `hw-button${alone ? ' hw-icon-button' : ''}${own ? ` ${own}` : ''}`, ...state, 'data-variant': variant, 'data-size': size, 'data-shape': shape, 'data-full-width': fullWidth, 'data-on-color': onColor === undefined ? undefined : String(onColor), 'aria-label': label, 'aria-describedby': ids || undefined, 'data-hw-loading-message': loadingMessage, ...rest })}${!link && disabled && !focusableWhenDisabled ? ' disabled=""' : ''}>${content}</${link ? 'a' : 'button'}>`;
+  const ids = [described, alone && external && `${id}-external`].filter(Boolean).join(' ');
+  return `<${link ? 'a' : 'button'}${attributes({ class: `hw-button${alone ? ' hw-icon-button' : ''}${own ? ` ${own}` : ''}`, ...state, 'data-variant': variant, 'data-size': size, 'data-shape': shape, 'data-full-width': fullWidth, 'data-on-color': onColor === undefined ? undefined : String(onColor), id: badgeLabel ? id : undefined, 'aria-label': label, 'aria-labelledby': badgeLabel ? `${id} ${id}-badge` : undefined, 'aria-describedby': ids || undefined, 'data-hw-loading-message': loadingMessage, ...rest })}${!link && disabled && !focusableWhenDisabled ? ' disabled=""' : ''}>${content}</${link ? 'a' : 'button'}>`;
 }
 
 /** The same button in an Angular template. `more` holds what the template binds besides, such as `(click)="save()"`. */

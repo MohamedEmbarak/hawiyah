@@ -3,10 +3,10 @@
        <span class="hw-icon" data-icon="download-01" aria-hidden="true"></span>Download
      </button>
      <a class="hw-button" href="/requests">Requests</a>
-   A button that is an icon alone has its name in aria-label and shows it in the bubble. A mark on the icon needs its words:
-     <button class="hw-button hw-icon-button" type="button" aria-label="Notifications" aria-describedby="news">
+   A button that is an icon alone has its name in aria-label and shows it in the bubble. The words of a mark join the name:
+     <button class="hw-button hw-icon-button" type="button" id="news" aria-label="Notifications" aria-labelledby="news news-badge">
        <span aria-hidden="true"><span class="hw-icon" data-icon="message-01"></span><span class="hw-indicator-mark" aria-hidden="true">3</span></span>
-       <span id="news" hidden>3 unread notifications</span>
+       <span id="news-badge" hidden>3 unread notifications</span>
        <span class="hw-tooltip hw-icon-button-tooltip" aria-hidden="true" hidden>Notifications</span>
      </button>
    States: disabled, or aria-disabled="true" for one that stays in the tab order; aria-busy="true" with aria-disabled="true"
@@ -331,9 +331,9 @@ button.hw-icon-button { -webkit-touch-callout: none; }
 @media (forced-colors: active) {
   .hw-button { border: 1px solid ButtonText; }
   /* Retain a visible keyboard indicator even while the key is held down. */
-  .hw-button:focus-visible:not(:disabled, [aria-disabled='true']) { outline: 2px solid Highlight; outline-offset: 2px; }
+  .hw-button:focus-visible:not(:disabled, [aria-disabled='true']) { outline: var(--hw-focus-width) solid Highlight; outline-offset: var(--hw-focus-offset); }
   .hw-button:is(:disabled, [aria-disabled='true']) { border-color: GrayText; color: GrayText; }
-  .hw-button[aria-disabled='true']:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .hw-button[aria-disabled='true']:focus-visible { outline: var(--hw-focus-width) solid Highlight; outline-offset: var(--hw-focus-offset); }
   .hw-button[aria-busy='true'] { --_hw-busy-ring: ButtonText; }
   .hw-button[aria-busy='true']:is(:disabled, [aria-disabled='true']) { border-color: ButtonText; color: ButtonText; }
   /* Pressed takes the system selection colours, as selected segments do, also while it is saved. */

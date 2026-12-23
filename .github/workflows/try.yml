@@ -100,7 +100,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/button.spec.ts tests/host/look.spec.ts tests/host/busy-motion.spec.ts tests/host/icon.spec.ts tests/host/shared-rules.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/button.spec.ts tests/host/look.spec.ts tests/host/confirmation-panel.spec.ts tests/host/filter-panel.spec.ts tests/host/results-view.spec.ts tests/host/step-progress.spec.ts tests/host/summary-list.spec.ts tests/host/initial-focus.spec.ts tests/host/content-policy.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: chromium }
       - name: Report
         if: always()
@@ -123,7 +123,7 @@ jobs:
         run: pnpm exec playwright install --with-deps firefox > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/button.spec.ts tests/host/look.spec.ts tests/host/busy-motion.spec.ts tests/host/icon.spec.ts tests/host/shared-rules.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/button.spec.ts tests/host/look.spec.ts tests/host/confirmation-panel.spec.ts tests/host/filter-panel.spec.ts tests/host/results-view.spec.ts tests/host/step-progress.spec.ts tests/host/summary-list.spec.ts tests/host/initial-focus.spec.ts tests/host/content-policy.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: firefox }
       - name: Report
         if: always()
@@ -146,9 +146,32 @@ jobs:
         run: pnpm exec playwright install --with-deps webkit > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/button.spec.ts tests/host/look.spec.ts tests/host/busy-motion.spec.ts tests/host/icon.spec.ts tests/host/shared-rules.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/button.spec.ts tests/host/look.spec.ts tests/host/confirmation-panel.spec.ts tests/host/filter-panel.spec.ts tests/host/results-view.spec.ts tests/host/step-progress.spec.ts tests/host/summary-list.spec.ts tests/host/initial-focus.spec.ts tests/host/content-policy.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: webkit }
       - name: Report
         if: always()
         run: node .github/try-report.mjs host-webkit
+        env: { OUTCOME: '${{ job.status }}' }
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        id: build
+        run: pnpm build:packages 2>&1 | tee try.log
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium > /dev/null
+      - run: node scripts/prepare-demo.mjs
+      - name: Run
+        run: |
+          pnpm exec playwright test --reporter=line tests/browser/nic-buttons.spec.ts tests/browser/nic-icons.spec.ts 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs browser
         env: { OUTCOME: '${{ job.status }}' }

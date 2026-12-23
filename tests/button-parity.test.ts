@@ -11,10 +11,11 @@ import { renderToString as renderVue } from 'vue/server-renderer';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { resetTextWarnings } from '../packages/core/dist/index.js';
 import { buttonMarkup, type ButtonShape } from '../apps/fixture-host/src/shared/button-markup';
+import { provideHawiyah } from '../packages/angular/dist/fesm2022/hawiyah-angular.mjs';
 import { page } from '../packages/angular/test/fixtures/page';
-import { Button as ReactButton, ButtonGroup as ReactGroup, IconButton as ReactIconButton, Tooltip as ReactTooltip } from '../packages/react/src/index';
-import { createButton, type ButtonController } from '../packages/vanilla/src/index';
-import { Button as VueButton, ButtonGroup as VueGroup, IconButton as VueIconButton, Tooltip as VueTooltip } from '../packages/vue/src/index';
+import { Button as ReactButton, ButtonGroup as ReactGroup, HawiyahProvider as ReactProvider, IconButton as ReactIconButton, Tooltip as ReactTooltip } from '../packages/react/src/index';
+import { createButton, provideSettings, type ButtonController } from '../packages/vanilla/src/index';
+import { Button as VueButton, ButtonGroup as VueGroup, HawiyahProvider as VueProvider, IconButton as VueIconButton, Tooltip as VueTooltip } from '../packages/vue/src/index';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 type Props = Record<string, unknown>;
@@ -87,15 +88,15 @@ async function mount(adapter: Adapter, scene: Scene, around: (button: HTMLElemen
 function markup(node: Node, id?: string): string {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
   if (node.nodeType !== Node.ELEMENT_NODE) return '';
-  const element = node as Element, own = id ?? (element.getAttribute('aria-describedby') ?? '').split(' ').map(part => /^(.*)-(badge|external)$/.exec(part)?.[1]).find(Boolean);
-  const value = (attribute: Attr) => own && ['id', 'aria-describedby'].includes(attribute.name) ? attribute.value.replaceAll(own, 'hw-button') : attribute.name === 'class' ? [...element.classList].sort().join(' ') : attribute.value;
+  const element = node as Element, own = id ?? ['aria-labelledby', 'aria-describedby'].flatMap(name => (element.getAttribute(name) ?? '').split(' ')).map(part => /^(.*)-(badge|external)$/.exec(part)?.[1]).find(Boolean);
+  const value = (attribute: Attr) => own && ['id', 'aria-labelledby', 'aria-describedby'].includes(attribute.name) ? attribute.value.replaceAll(own, 'hw-button') : attribute.name === 'class' ? [...element.classList].sort().join(' ') : attribute.value;
   // hw-icon is the span of the icon in Angular, whose selector hwButton stays on the element as an attribute.
   const tag = element.localName === 'hw-icon' ? 'span' : element.localName;
   return `<${tag}${[...element.attributes].filter(({ name, value }) => !/^(_ng|ng-|data-hw-bound$|hwbutton$|hwiconbutton$)/.test(name) && !(name === 'class' && !value)).map(attribute => ` ${attribute.name}="${value(attribute)}"`).sort().join('')}>${[...element.childNodes].map(child => markup(child, own ?? 'none')).join('')}</${tag}>`;
 }
 const written = (scene: Scene) => { const template = document.createElement('template'); template.innerHTML = authored(scene); return markup(template.content.firstElementChild!); };
-// Vue leaves an event alone that is not newer than its listener, and the clock of the tests stands still.
-const press = async (button: HTMLElement) => { let through = true; vi.advanceTimersByTime(10); await act(async () => { through = button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); }); for (const update of refresh) update(); await nextTick(); return through; };
+// The clock of the tests stands still. A button of Vue with a guard among its own listeners would lose every press here.
+const press = async (button: HTMLElement) => { let through = true; await act(async () => { through = button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); }); for (const update of refresh) update(); await nextTick(); return through; };
 /** What the page has announced so far, in the order in which it was written. */
 function listen(): string[] {
   const said: string[] = [];
@@ -211,6 +212,14 @@ it.each(['vue', 'angular'] as const)('[BUTTON-17] %s reports the states that a l
   expect(['aria-busy', 'aria-pressed', 'aria-disabled'].map(name => button().getAttribute(name))).toEqual([null, null, null]);
   expect(warnings().map(message => /ignores "(\w+)" on a link/.exec(message)?.[1])).toEqual(['loading', 'pressed']);
 });
+it.each(adapters)('[BUTTON-18] %s says the message that the application gives once for all buttons', async adapter => {
+  const said = listen(), texts = { components: { Button: { loadingMessage: 'Sending your request' } } }, host = document.createElement('div'); document.body.append(host);
+  if (adapter === 'vanilla') { cleanup.push(provideSettings(document, { texts })); host.innerHTML = buttonMarkup({ text: 'Send' }); const controller = createButton(host.firstElementChild as HTMLElement); cleanup.push(() => controller.destroy()); controller.setLoading(true); }
+  if (adapter === 'react') { const root = createRoot(host); cleanup.push(() => act(async () => root.unmount())); await act(async () => root.render(r(ReactProvider, { texts }, r(ReactButton, { loading: true }, 'Send')))); }
+  if (adapter === 'vue') { const app = createApp({ render: () => h(VueProvider, { texts }, () => h(VueButton, { loading: true }, () => 'Send')) }); app.mount(host); cleanup.push(() => app.unmount()); }
+  if (adapter === 'angular') { TestBed.configureTestingModule({ providers: [provideHawiyah({ texts })] }); page('<button hwButton loading>Send</button>', {}); }
+  await settle(); expect(said).toEqual(['Sending your request']); expect(warnings()).toEqual([]);
+});
 it.each(adapters)('[ICON-BUTTON-01] %s shows its name for the keyboard, follows a new one and hides it on Escape and on a press', async adapter => {
   const { button, set } = await mount(adapter, { icon: true, props: { label: 'Search', icon: 'search-01' } });
   const bubble = () => button().querySelector<HTMLElement>('.hw-icon-button-tooltip')!; expect(bubble().hidden).toBe(true);
@@ -226,10 +235,11 @@ it.each(frameworks)('[ICON-BUTTON-02] %s: a button without a name reports it and
 });
 it.each(frameworks)('[ICON-BUTTON-03] %s: a mark without its words reports them, and the words alone draw a dot', async adapter => {
   const { button, set } = await mount(adapter, { icon: true, props: { label: 'Notifications', icon: 'message-01', badge: '3' } });
-  expect(button().querySelector('.hw-indicator-mark')!.textContent).toBe('3'); expect(button().hasAttribute('aria-describedby')).toBe(false); expect(warnings().map(message => /requires "(\w+)" when badge is given/.exec(message)?.[1])).toEqual(['badgeLabel']);
+  expect(button().querySelector('.hw-indicator-mark')!.textContent).toBe('3'); expect(button().hasAttribute('aria-labelledby')).toBe(false); expect(warnings().map(message => /requires "(\w+)" when badge is given/.exec(message)?.[1])).toEqual(['badgeLabel']);
   await set({ badge: undefined, badgeLabel: 'Unread notifications' }); const mark = button().querySelector('.hw-indicator-mark')!; expect([mark.textContent, mark.hasAttribute('data-dot')]).toEqual(['', true]);
-  expect(document.getElementById(button().getAttribute('aria-describedby')!)!.textContent).toBe('Unread notifications');
-  await set({ badgeLabel: undefined }); expect(button().querySelector('.hw-indicator-mark, [id$="-badge"]')).toBeNull(); expect(button().hasAttribute('aria-describedby')).toBe(false);
+  // The number is a visible text, so the name holds it: the button names itself, whose aria-label counts, and then the words.
+  const names = button().getAttribute('aria-labelledby')!.split(' ').map(id => document.getElementById(id)!); expect(names).toEqual([button(), button().querySelector('[id$="-badge"]')]); expect(names[1]!.textContent).toBe('Unread notifications');
+  await set({ badgeLabel: undefined }); expect(button().querySelector('.hw-indicator-mark, [id$="-badge"]')).toBeNull(); expect(button().hasAttribute('aria-labelledby')).toBe(false);
 });
 it('[ICON-BUTTON-04] inside a Tooltip of the application only that one shows', async () => {
   const react = document.createElement('div'), vue = document.createElement('div'); document.body.append(react, vue);

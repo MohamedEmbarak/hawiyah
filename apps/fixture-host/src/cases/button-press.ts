@@ -30,7 +30,8 @@ function parts({ t, adapter }: FixtureContext) {
     copy: { label: t('Copy the reference', 'نسخ المرجع'), icon: 'copy-01' },
   } satisfies Record<string, string | ButtonShape | readonly ButtonShape[]>;
 }
-const wide = 'padding-inline: 12rem';
+// Room for a name at both sides of the row. A narrow page has none.
+const room = 'max(0px, 50vw - 12rem)', wide = `padding-inline: ${room}`;
 
 const fixture: FixtureCase = {
   vanilla(root, context) {
@@ -60,7 +61,7 @@ const fixture: FixtureCase = {
         ['follow', reactButton(part.follow, { defaultPressed: false, onPressedChange: (pressed: boolean) => log(['pressed', pressed]) })],
         ['joined', h(ButtonGroup, { label: part.group, variant: 'attached' }, all(part.joined))],
         ['dialog', h(Dialog, { title: part.open, closeLabel: part.close, trigger: h<ButtonActionProps>(Button, { variant: 'secondary' }, part.open) }, reactButton(part.copy))],
-      ]), h('div', { className: 'fixture-ends', 'data-look': 'ends' }, all(part.ends)), h('div', { className: 'fixture-row', 'data-look': 'sides', style: { paddingInline: '12rem' } }, all(part.sides)));
+      ]), h('div', { className: 'fixture-ends', 'data-look': 'ends' }, all(part.ends)), h('div', { className: 'fixture-row', 'data-look': 'sides', style: { paddingInline: room } }, all(part.sides)));
     }
     return mountReact(root, h(Fixture));
   },

@@ -9,7 +9,8 @@ import { ADAPTERS, box, computed, openCase, section, type Adapter } from './supp
 qualityCases('button');
 qualityCases('button-ground');
 // data-look is the fixture's own name for a scene, which the card of Angular carries on its host.
-qualityCases('button-layout', { ignoreAttributes: ['data-look'] });
+// The layout components of Vue write the defaults of Split on every element.
+qualityCases('button-layout', { ignoreAttributes: ['data-look', 'data-side', 'data-collapse-at'] });
 
 const at = (page: Page, adapter: Adapter, name: string) => section(page, adapter).locator(`[data-look="${name}"] .hw-button`).first();
 const languages = ['en', 'ar'] as const;
@@ -161,7 +162,7 @@ for (const adapter of ADAPTERS) {
     await page.keyboard.press('Escape'); await expect(name).toBeHidden(); await expect(button).toBeFocused();
     // The next one takes over, and nothing in the joined group covers it.
     await page.keyboard.press('Tab'); const next = bubble(section(page, adapter).locator('[data-look="joined"] .hw-button').nth(1)); await expect(next).toBeVisible(); await expect(name).toBeHidden();
-    expect(await next.evaluate((node) => { const { left, top, width, height } = node.getBoundingClientRect(); node.style.pointerEvents = 'auto'; const found = [0.05, 0.5, 0.95].map((part) => document.elementFromPoint(left + width * part, top + height / 2)); node.style.pointerEvents = ''; return found.every((element) => element === node); })).toBe(true);
+    expect(await next.evaluate((node) => { const { left, top, width, height } = node.getBoundingClientRect(); node.style.pointerEvents = 'auto'; const found = [0.05, 0.5, 0.95].map((part) => document.elementFromPoint(left + width * part, top + height / 2)); node.style.pointerEvents = ''; return found.map((element) => element === node ? 'the name' : element?.outerHTML.slice(0, 120) ?? `outside the window: ${left}, ${top}, ${width} x ${height}`); })).toEqual(['the name', 'the name', 'the name']);
   });
 
   for (const lang of languages) test(`button-press ${adapter} [ICON-BUTTON-11] a long name stays in the window at both ends of a narrow page, and takes the side it is given (${lang})`, async ({ page }) => {
@@ -178,9 +179,10 @@ for (const adapter of ADAPTERS) {
   });
 
   test(`button-press ${adapter} [ICON-BUTTON-12] in a dialog the name lies above it, and Escape closes the name first`, async ({ page }) => {
-    await open(page, adapter); await section(page, adapter).getByRole('button', { name: 'Request details' }).click();
+    // The keyboard opens the dialog: after a press of the mouse Firefox shows no focus that a script moves.
+    await open(page, adapter); await section(page, adapter).getByRole('button', { name: 'Request details' }).focus(); await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog'), button = dialog.getByRole('button', { name: 'Copy the reference' }); await expect(dialog).toBeVisible();
-    await page.keyboard.press('Shift'); await button.focus(); await expect(bubble(button)).toBeVisible();
+    await button.focus(); await expect(bubble(button)).toBeVisible();
     const name = await box(bubble(button)); expect(name.top).toBeGreaterThanOrEqual(0); expect(name.width).toBeGreaterThan(80);
     await page.keyboard.press('Escape'); await expect(bubble(button)).toBeHidden(); await expect(dialog).toBeVisible(); await page.keyboard.press('Escape'); await expect(dialog).toBeHidden();
   });

@@ -29,12 +29,12 @@ export class HwHostAttribute {
     if (current !== value && current !== (this.written ?? null) || current === null && this.written === undefined) this.authored = current;
     this.set(this.authored?.trim() ? null : value);
   }
-  /** Adds ids to those that the application wrote, as in aria-describedby. */
-  add(ids: ReadonlyArray<string | null | undefined | false>): void {
+  /** Adds ids to those that the application wrote, as in aria-describedby. Where it wrote none, `otherwise` stands for them. */
+  add(ids: ReadonlyArray<string | null | undefined | false>, otherwise?: string): void {
     const own = ids.filter((id): id is string => Boolean(id)), current = this.host.getAttribute(this.name);
     // The server writes all of them in one attribute, so the own ones are taken out of what a browser finds there.
-    const authored = current === (this.written ?? null) ? this.authored : current?.split(/\s+/).filter(id => id && !own.includes(id)).join(' ') || null;
-    this.set(own.length ? [authored, ...own].filter(Boolean).join(' ') : null);
+    const authored = current === (this.written ?? null) ? this.authored : current?.split(/\s+/).filter(id => id && id !== otherwise && !own.includes(id)).join(' ') || null;
+    this.set(own.length ? [authored ?? otherwise, ...own].filter(Boolean).join(' ') : null);
     this.authored = authored;
   }
 }

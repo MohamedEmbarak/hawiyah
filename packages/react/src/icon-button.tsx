@@ -22,8 +22,8 @@ export type IconButtonProps = (ButtonActionProps | ButtonLinkProps) & {
   tooltipPlacement?: 'top' | 'bottom' | 'start' | 'end';
   /** A short text on the corner of the icon, such as "3" or "99+". */
   badge?: string;
-  /** The words of the mark, such as "3 unread notifications", which describe the button. Required with `badge`; alone they
-   * draw a dot. */
+  /** The words of the mark, such as "3 unread notifications", which the name of the button takes in after `label`. Required
+   * with `badge`; alone they draw a dot. */
   badgeLabel?: string;
 };
 export function IconButton({ label, icon, shape, variant = 'ghost', tooltip = true, tooltipPlacement, badge, badgeLabel, className, children, ...props }: IconButtonProps) {
@@ -31,8 +31,10 @@ export function IconButton({ label, icon, shape, variant = 'ghost', tooltip = tr
   const bubble = useTooltipBubble(tooltipPlacement), inTooltip = useContext(TooltipTriggerContext);
   const shown = hasText(label) ? label : props['aria-label'];
   const counted = hasText(badge), words = counted ? text('IconButton', 'badgeLabel', badgeLabel, 'badge is given') : ownText('IconButton', 'badgeLabel', badgeLabel);
-  return <ButtonRoot component="IconButton" {...props} variant={variant} data-shape={shape ?? props['data-shape']} aria-label={rootLabel('IconButton', props, label)}
-    aria-describedby={descriptionIds(props['aria-describedby'], words && `${id}-badge`, props.external ? `${id}-external` : undefined)} className={cx('hw-icon-button', className)}
+  // The number is a visible text, so the name has to hold it: the button names itself, whose aria-label counts, and the words.
+  return <ButtonRoot component="IconButton" {...props} id={words ? id : props.id} variant={variant} data-shape={shape ?? props['data-shape']} aria-label={rootLabel('IconButton', props, label)}
+    aria-labelledby={words ? descriptionIds(hasText(props['aria-labelledby']) ? props['aria-labelledby'] : id, `${id}-badge`) : props['aria-labelledby']}
+    aria-describedby={descriptionIds(props['aria-describedby'], props.external ? `${id}-external` : undefined)} className={cx('hw-icon-button', className)}
     newTab={message => <span id={`${id}-external`} hidden>{message}</span>}>
     <span aria-hidden="true">{icon ? <Icon name={icon} /> : children}{(counted || words) && <span className="hw-indicator-mark" data-dot={counted ? undefined : ''} aria-hidden="true">{badge}</span>}</span>
     {words && <span id={`${id}-badge`} hidden>{words}</span>}

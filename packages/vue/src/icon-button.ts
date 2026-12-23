@@ -24,8 +24,8 @@ export const IconButton = defineComponent({
     tooltipPlacement: String as PropType<'top' | 'bottom' | 'start' | 'end'>,
     /** A short text on the corner of the icon, such as "3" or "99+". */
     badge: String,
-    /** The words of the mark, such as "3 unread notifications", which describe the button. Required with `badge`; alone they
-     * draw a dot. */
+    /** The words of the mark, such as "3 unread notifications", which the name of the button takes in after `label`. Required
+     * with `badge`; alone they draw a dot. */
     badgeLabel: String,
   },
   emits: buttonEmits,
@@ -38,7 +38,9 @@ export const IconButton = defineComponent({
       const badge = optionalText(props.badge), words = badge ? needText('IconButton', 'badgeLabel', props.badgeLabel, 'badge is given') : ownText('IconButton', 'badgeLabel', props.badgeLabel);
       return render({
         class: 'hw-icon-button', 'data-shape': props.shape ?? attrs['data-shape'], 'aria-label': rootLabel('IconButton', props.label, attrs),
-        'aria-describedby': joinIds(attrs['aria-describedby'], words && `${id}-badge`, props.href !== undefined && props.external && `${id}-external`),
+        // The number is a visible text, so the name has to hold it: the button names itself, whose aria-label counts, and the words.
+        ...words ? { id, 'aria-labelledby': joinIds(optionalText(attrs['aria-labelledby'] as string | undefined) ?? id, `${id}-badge`) } : {},
+        'aria-describedby': joinIds(attrs['aria-describedby'], props.href !== undefined && props.external && `${id}-external`),
       }, [
         h('span', { 'aria-hidden': 'true' }, [
           ...props.icon ? [h(Icon, { name: props.icon })] : slots.default?.() ?? [],
