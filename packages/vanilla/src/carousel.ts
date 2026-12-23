@@ -41,7 +41,7 @@ export function createCarousel(root: HTMLElement, options: CarouselOptions = {})
   const authored=new Set([...slides,...dots].filter(node=>node.hasAttribute('aria-label')));
   requireText('Carousel','getSlideLabel',text(root,'getSlideLabel',options.getSlideLabel));requireText('Carousel','emptyLabel',text(root,'emptyLabel',options.emptyLabel));
   // At a bound the arrow stays focusable: aria-disabled only; the native attribute is for unavailability the reader did not cause.
-  const disable=(button:HTMLElement|null,unavailable:boolean,bound=false)=>{if(!button)return;if(button.tagName==='BUTTON')(button as HTMLButtonElement).disabled=unavailable;button.setAttribute('aria-disabled',String(unavailable||bound));};
+  const disable=(button:HTMLElement|null,unavailable:boolean,bound=false)=>{if(!button)return;const native=button.tagName==='BUTTON'&&unavailable;if(button.tagName==='BUTTON')(button as HTMLButtonElement).disabled=native;button.setAttribute('aria-disabled',String(!native&&(unavailable||bound)));};
   const render=()=>{
     slides.forEach((slide,position)=>{const inactive=position!==index;slide.hidden=inactive;slide.toggleAttribute('inert',inactive);slide.setAttribute('aria-hidden',String(inactive));if(!authored.has(slide))writeText(slide,'aria-label','Carousel','getSlideLabel',label(position));});
     if(track)root.style.setProperty('--hw-carousel-index',String(index));

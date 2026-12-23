@@ -1,0 +1,14 @@
+{
+  "name": "Spinner",
+  "parts": [
+    {
+      "class": "hw-spinner",
+      "element": "span, hw-spinner",
+      "description": "The ring that says that something is going on.",
+      "attributes": {
+        "data-size": ["sm", "lg"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

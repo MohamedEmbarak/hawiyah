@@ -1,0 +1,45 @@
+{
+  "name": "Navigation drawer",
+  "parts": [
+    {
+      "class": "hw-navigation-drawer",
+      "element": "dialog",
+      "description": "A drawer with the navigation of an application; it carries `hw-dialog` and `hw-drawer` too.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-navigation-drawer-user",
+      "element": "div",
+      "description": "The person who is signed in, above the links.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-navigation-drawer-nav",
+      "element": "nav",
+      "description": "The links. Side navigation has the same rows.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-navigation-drawer-group",
+      "element": "details",
+      "description": "A row that opens more rows.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-navigation-drawer-row",
+      "element": "a, summary, span",
+      "description": "One row; a row that cannot be opened is a `span`.",
+      "attributes": {
+        "aria-current": ["page"],
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-navigation-drawer-label",
+      "element": "span",
+      "description": "The text of the row.",
+      "since": "0.2.0"
+    }
+  ]
+}

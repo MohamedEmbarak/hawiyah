@@ -1,0 +1,97 @@
+{
+  "name": "Tabs",
+  "note": "An unavailable tab carries `aria-disabled=\"true\"`, never `disabled`. The component writes `data-hw-overflow-hidden` on a tab that stands in the menu.",
+  "parts": [
+    {
+      "class": "hw-tabs",
+      "element": "div",
+      "description": "The tabs and their panels.",
+      "attributes": {
+        "data-orientation": ["vertical"],
+        "data-align": ["center", "end", "fill"]
+      },
+      "authored": {
+        "data-variant": ["pills"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab-bar",
+      "element": "div",
+      "description": "The list and the menu beside it.",
+      "attributes": {
+        "data-orientation": ["horizontal", "vertical"],
+        "data-truncated": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab-list",
+      "element": "div",
+      "description": "The list of tabs.",
+      "attributes": {
+        "aria-orientation": ["horizontal", "vertical"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab",
+      "element": "button",
+      "description": "One tab.",
+      "attributes": {
+        "aria-selected": ["true", "false"],
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab-label",
+      "element": "span",
+      "description": "The text of a tab that has an icon.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-tab-actions",
+      "element": "div",
+      "description": "What stands at the end of the row, such as a button.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-tab-panel",
+      "element": "section, div",
+      "description": "What the tab shows.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tabs-overflow",
+      "element": "details",
+      "description": "The menu of the tabs that find no room.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab-overflow-trigger",
+      "element": "summary",
+      "description": "Its button.",
+      "attributes": {
+        "data-active": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab-overflow-menu",
+      "element": "div",
+      "description": "Its list.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab-overflow-item",
+      "element": "button",
+      "description": "One of these tabs.",
+      "attributes": {
+        "aria-pressed": ["true", "false"],
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "name": "Carousel",
+  "parts": [
+    {
+      "class": "hw-carousel",
+      "element": "section",
+      "description": "The slides and their controls.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-carousel-viewport",
+      "element": "div",
+      "description": "The window that shows one slide.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-carousel-slides",
+      "element": "div",
+      "description": "The same element as the window: the region of the slides.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-carousel-track",
+      "element": "div",
+      "description": "The row of slides that moves.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-carousel-slide",
+      "element": "div",
+      "description": "One slide.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-carousel-empty",
+      "element": "p",
+      "description": "The text that stands there without slides.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-carousel-controls",
+      "element": "div",
+      "description": "The row under the slides.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-carousel-pagination",
+      "element": "div",
+      "description": "The dots.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-carousel-dot",
+      "element": "button",
+      "description": "One dot, the way to its slide.",
+      "attributes": {
+        "aria-current": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-carousel-arrows",
+      "element": "div",
+      "description": "The two arrows.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-carousel-arrow",
+      "element": "button",
+      "description": "The button to the slide before or after.",
+      "attributes": {
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-carousel-status",
+      "element": "span",
+      "description": "The place in the row, for screen readers.",
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-carousel-gap",
+      "default": "1rem",
+      "description": "The space between two slides.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-carousel-index",
+      "default": "0",
+      "description": "The number of the slide in view, from 0. The component writes it; in HTML without it the first slide stands there.",
+      "since": "0.2.0"
+    }
+  ]
+}

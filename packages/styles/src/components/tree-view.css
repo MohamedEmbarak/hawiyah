@@ -11,7 +11,6 @@
 :is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }
 :is(.hw-tree-item, .hw-tree-view [role='treeitem']):focus-visible { outline-offset: -2px; }
 :is(.hw-tree-item, .hw-tree-view [role='treeitem'])[hidden] { display: none; }
-.hw-tree-row { display: flex; align-items: center; gap: var(--hw-space-2); }
 :is(.hw-tree-item, .hw-tree-view [role='treeitem']) button { color: inherit; }
 /* The expand and collapse button of a tree item: a 1.75rem target outside the tab order. */
 .hw-tree-toggle { display: inline-grid; flex: none; place-items: center; min-inline-size: 1.75rem; min-block-size: 1.75rem; padding: 0; border: 0; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text-muted); font: inherit; cursor: pointer; }

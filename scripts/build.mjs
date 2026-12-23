@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, copyFileSync, readdirSync, readFileSync, cpSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, relative, resolve, sep } from "node:path";
+import { readParts } from "./parts.mjs";
 import { hashTree, manifestPath, manifestRoot } from "./dist-manifest.mjs";
 import { minifyCss } from "./minify-css.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -105,6 +106,8 @@ for (const name of packageNames.filter((name) => !only || only.includes(name))) 
   if (name === "styles") {
     cpSync(resolve(root, "brand/assets"), resolve(cwd, "dist/assets"), {recursive: true});
     cpSync(resolve(cwd, "src/assets"), resolve(cwd, "dist/assets"), {recursive: true});
+    // The public classes, states and custom properties of every component, for the tests and editors of an application.
+    writeFileSync(resolve(cwd, "dist", "parts.json"), JSON.stringify(readParts(), null, 2) + "\n");
     // The files of src are the public ones; src/components holds one sheet for each
     // component. Each public file is published as one flat stylesheet that a page can
     // link directly. Only styles.css includes the tokens.

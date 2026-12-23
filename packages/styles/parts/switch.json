@@ -1,0 +1,15 @@
+{
+  "name": "Switch",
+  "parts": [
+    {
+      "class": "hw-switch",
+      "element": "input",
+      "description": "The native checkbox with the look of a switch.",
+      "attributes": {
+        "aria-invalid": ["true"],
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

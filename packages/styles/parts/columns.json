@@ -1,0 +1,11 @@
+{
+  "name": "Columns",
+  "parts": [
+    {
+      "class": "hw-columns",
+      "element": "div, hw-columns",
+      "description": "Columns of equal width; their number can change with the width of the window.",
+      "since": "0.2.0"
+    }
+  ]
+}

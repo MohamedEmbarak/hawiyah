@@ -1,0 +1,42 @@
+{
+  "name": "Stat",
+  "parts": [
+    {
+      "class": "hw-stat",
+      "element": "div, hw-stat",
+      "description": "One number with its name.",
+      "attributes": {
+        "data-variant": ["plain"],
+        "data-tone": ["neutral", "success", "danger"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stat-label",
+      "element": "span",
+      "description": "The name.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stat-value",
+      "element": "strong",
+      "description": "The number.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stat-description",
+      "element": "p",
+      "description": "The sentence under it.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-stat-trend",
+      "element": "span",
+      "description": "The change since before.",
+      "attributes": {
+        "data-tone": ["neutral", "success", "danger"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Section",
+  "parts": [
+    {
+      "class": "hw-section",
+      "element": "section",
+      "description": "A part of the page with space inside its edge.",
+      "attributes": {
+        "data-tone": ["default", "muted", "brand"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

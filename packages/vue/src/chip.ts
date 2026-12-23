@@ -18,7 +18,7 @@ export const Chip = defineComponent({
       default: "neutral",
     },
     variant: String as PropType<"soft" | "outline">,
-    size: String as PropType<"sm" | "lg">,
+    size: String as PropType<"sm" | "md" | "lg">,
     onRemove: listener<[]>(),
   },
   setup(props, { attrs, slots, emit }) {

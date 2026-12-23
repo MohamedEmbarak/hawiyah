@@ -1,0 +1,27 @@
+{
+  "name": "Alert",
+  "parts": [
+    {
+      "class": "hw-alert",
+      "element": "div, hw-alert",
+      "description": "The message with its edge and its icon.",
+      "attributes": {
+        "data-tone": ["neutral", "info", "success", "warning", "danger"],
+        "data-variant": ["default", "outline", "minimal"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-alert-content",
+      "element": "div",
+      "description": "The title and the text, beside the icon.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-alert-dismiss",
+      "element": "button",
+      "description": "The button that closes the message, a direct child of the message.",
+      "since": "0.3.0"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Breadcrumb",
+  "note": "The last entry carries `aria-current=\"page\"`.",
+  "parts": [
+    {
+      "class": "hw-breadcrumb",
+      "element": "nav",
+      "description": "The way to the page as a list of links.",
+      "attributes": {
+        "data-truncated": ["true"],
+        "data-on-color": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-breadcrumb-back",
+      "element": "a",
+      "description": "The link to the parent page, which stands in place of the way on a phone.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-breadcrumb-more",
+      "element": "button",
+      "description": "The button that shows the entries between the first and the last one.",
+      "attributes": {
+        "aria-expanded": ["false"]
+      },
+      "since": "1.0.0"
+    }
+  ]
+}

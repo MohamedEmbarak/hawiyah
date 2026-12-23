@@ -1,0 +1,14 @@
+{
+  "name": "File upload",
+  "parts": [
+    {
+      "class": "hw-upload",
+      "element": "div",
+      "description": "The field that takes a file.",
+      "authored": {
+        "data-state": ["dragging", "error"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

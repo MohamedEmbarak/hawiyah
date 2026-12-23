@@ -1,0 +1,29 @@
+{
+  "name": "Page navigation",
+  "parts": [
+    {
+      "class": "hw-page-navigation",
+      "element": "nav",
+      "description": "The page before and the page after this one, at the end of a page.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-page-navigation-link",
+      "element": "a",
+      "description": "One of the two links.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-page-navigation-direction",
+      "element": "span",
+      "description": "Where the link leads, such as \"Next page\".",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-page-navigation-title",
+      "element": "span",
+      "description": "The title of that page.",
+      "since": "1.0.0"
+    }
+  ]
+}

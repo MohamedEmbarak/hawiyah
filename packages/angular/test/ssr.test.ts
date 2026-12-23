@@ -361,7 +361,7 @@ describe('Angular server rendering', () => {
     expect(hostsOf(html, 'hw-content-navigation')[0]!.content).toMatch(/<nav[^>]*aria-labelledby="root-heading"/); expect(hostsOf(html, 'hw-content-navigation')[0]!.content).not.toMatch(/<h2/);
     expect(canonical(html)).toMatch(/<hw-side-navigation aria-label="Documentation" class="hw-side-navigation hw-navigation-drawer-nav"[^>]*role="navigation"/); expect(canonical(html)).toMatch(/<nav aria-labelledby="root-heading" class="hw-side-navigation hw-navigation-drawer-nav"/);
     const carousel = hostsOf(html, 'hw-carousel')[0]!.content;
-    expect(carousel).toMatch(/<section[^>]*aria-describedby="root-note"[^>]*aria-label="Highlights"[^>]*class="hw-carousel"/); expect(carousel).toMatch(/<button aria-disabled="true" aria-label="Next slide" class="hw-button hw-carousel-arrow" data-hw-next="" type="button">/); expect(carousel).not.toMatch(/<button[^>]*data-hw-previous=""[^>]*(aria-disabled|disabled)/);
+    expect(carousel).toMatch(/<section[^>]*aria-describedby="root-note"[^>]*aria-label="Highlights"[^>]*class="hw-carousel"/); expect(carousel).toMatch(/<button aria-disabled="true" aria-label="Next slide" class="hw-button hw-carousel-arrow" data-hw-next="" data-size="md" data-variant="secondary" type="button">/); expect(carousel).not.toMatch(/<button[^>]*data-hw-previous=""[^>]*(aria-disabled|disabled)/);
   });
 
   it('[SSR-01][service-patterns-2][service-patterns-7] renders the service card and details anatomy with empty regions that hold nothing', async () => {

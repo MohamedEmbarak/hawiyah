@@ -150,8 +150,9 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
       // At the first or last page the arrow keeps focus: aria-disabled only.
       if (links && node.localName === 'a') { if (step) linkTo(node, page + step, step < 0 ? 'prev' : 'next'); continue; }
       const unavailable = blocked() || off.has(node);
-      node.setAttribute('aria-disabled', String(unavailable || step !== 0 && page === (step < 0 ? 1 : last)));
-      if (node.localName === 'button') node.toggleAttribute('disabled', unavailable);
+      const native = node.localName === 'button' && unavailable;
+      node.setAttribute('aria-disabled', String(!native && (unavailable || step !== 0 && page === (step < 0 ? 1 : last))));
+      if (node.localName === 'button') node.toggleAttribute('disabled', native);
     }
     if (options.hideOnSinglePage ?? root.dataset.hwHideSingle === 'true') root.hidden = last === 1;
   };

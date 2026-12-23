@@ -1,0 +1,15 @@
+{
+  "name": "Sidebar",
+  "parts": [
+    {
+      "class": "hw-sidebar",
+      "element": "div, hw-sidebar",
+      "description": "A side area beside the content; one column in a narrow window.",
+      "attributes": {
+        "data-side": ["start", "end"],
+        "data-collapse-at": ["sm", "md", "lg"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}
