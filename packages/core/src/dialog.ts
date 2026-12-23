@@ -81,8 +81,9 @@ export function openWithFocus(dialog: HTMLDialogElement, target?: FocusTarget | 
     return focused => {
       // The title has given back what lets it take the focus, so it is asked for like the first time.
       if (!focused || focused === titleOf(dialog)) { enter(); return; }
-      // The dialog itself is the target for a moment, so that nothing in it scrolls. A field keeps the place of the caret.
-      show(dialog, dialog); focused.focus();
+      const { selectionStart, selectionEnd } = focused as HTMLInputElement; show(dialog, focused);
+      // Safari puts the caret at the start of a field that takes the focus this way.
+      if (typeof selectionStart === 'number') (focused as HTMLInputElement).setSelectionRange(selectionStart, selectionEnd);
     };
   });
 }

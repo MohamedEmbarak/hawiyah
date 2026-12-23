@@ -203,7 +203,7 @@ describe('openInTopLayer', () => {
     // The browser sends the event later, when the dialog is open again.
     dialog.close = () => { dialog.open = false; open.delete(dialog); (document.activeElement as HTMLElement).blur(); sent.push(() => dialog.dispatchEvent(new Event('close'))); };
     openWithFocus(dialog, 'title'); const close = openInTopLayer(outer); expect([...open]).toEqual([outer, dialog]); expect(document.activeElement).toBe(dialog.querySelector('h2'));
-    dialog.querySelector('input')!.focus(); close(); const again = openInTopLayer(outer); expect([...open]).toEqual([outer, dialog]); expect(document.activeElement).toBe(dialog.querySelector('input')); expect(dialog.querySelector('[autofocus]')).toBeNull();
+    const field = dialog.querySelector('input')!; field.value = 'abcdef'; field.focus(); field.setSelectionRange(2, 4); close(); field.addEventListener('focus', () => field.setSelectionRange(0, 0), { once: true }); const again = openInTopLayer(outer); expect([field.selectionStart, field.selectionEnd]).toEqual([2, 4]); expect([...open]).toEqual([outer, dialog]); expect(document.activeElement).toBe(dialog.querySelector('input')); expect(dialog.querySelector('[autofocus]')).toBeNull();
     expect(sent).toHaveLength(2); for (const send of sent.splice(0)) send(); expect(heard).not.toHaveBeenCalled(); dialog.close(); sent.pop()!(); expect(heard).toHaveBeenCalledTimes(1); again();
   });
   it('[PANEL-20] tolerates a panel that the browser or the framework has taken away', () => {

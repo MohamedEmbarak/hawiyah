@@ -121,15 +121,16 @@ export function corePanelCases() {
       await page.keyboard.press('Escape'); expect((await log(page))[0]).toBe('#panel'); await expect(page.locator('#panel')).toBeHidden();
     });
 
-    test('[PANEL-33] a dialog stays in front of the panel around it that opens after it, or once more while the reader is in the dialog', async ({ page }) => {
+    test('[PANEL-33] a dialog stays in front of the panel around it that opens after it, or once more while the reader is in the dialog', async ({ page, browserName }) => {
       await open(page, '<button id="trigger">Open</button><div id="around" class="panel" style="inline-size:420px;background:gold" hidden><p style="height:400px">Around</p><dialog id="dialog" aria-labelledby="title" style="width:300px;height:160px;overflow:auto;background:white"><h2 id="title">Title</h2><div style="height:400px"></div><input id="field" value="abcdef" style="width:80px"><div style="height:400px"></div></dialog></div>'); const field = page.locator('#field');
       /** What is painted in the dialog where the panel lies too. A press, and so elementFromPoint, passes over what is inert. */
       const painted = async () => { await settle(page); return (await page.screenshot({ clip: { x: 400, y: 340, width: 4, height: 4 } })).toString('base64'); };
       const [panel, dialog] = [() => { window.undo = window.show('#around', '#trigger'); }, () => { document.querySelector<HTMLElement>('#around')!.hidden = false; const dialog = document.querySelector<HTMLDialogElement>('#dialog')!; dialog.onclose = () => window.log.push(`close ${dialog.open}`); window.core.openWithFocus(dialog, 'title'); }];
       await page.evaluate(panel); const covered = await painted(); await page.evaluate(dialog); const { left, top, right, bottom } = await box(page.locator('#dialog')); expect(left < 390 && right > 410 && top < 330 && bottom > 350).toBe(true); const inFront = await painted(); expect(inFront).not.toBe(covered); await page.evaluate(() => { document.querySelector<HTMLDialogElement>('#dialog')!.close(); window.undo(); }); await logged(page, 'close false');
       await page.evaluate(dialog); await page.evaluate(panel); expect(await painted()).toBe(inFront); await expect(page.locator('#title')).toBeFocused();
-      await field.focus(); await field.evaluate(field => { (field as HTMLInputElement).setSelectionRange(2, 4); window.undo(); window.undo = window.show('#around', '#trigger', { align: 'end' }); }); expect(await painted()).toBe(inFront);
-      expect(await onTop(field)).toBe(true); await page.keyboard.type('X'); await expect(field).toHaveValue('abXef'); expect(await log(page)).toEqual([]);
+      await field.focus(); await page.locator('#dialog').evaluate(dialog => { dialog.scrollTop += 25; }); const { top: before } = await box(field); await field.evaluate(field => { (field as HTMLInputElement).setSelectionRange(2, 4); window.undo(); window.undo = window.show('#around', '#trigger', { align: 'end' }); }); expect(await painted()).toBe(inFront);
+      // Whether a dialog remembers how far it was scrolled while it is closed is up to the browser; Firefox has not been asked.
+      expect(await onTop(field)).toBe(true); if (browserName !== 'firefox') expect((await box(field)).top).toBeCloseTo(before, 0); await page.keyboard.type('X'); await expect(field).toHaveValue('abXef'); expect(await log(page)).toEqual([]);
     });
 
     test('[PANEL-34] without the top layer it is moved beside its trigger, and the page gains no space to scroll', async ({ page }) => {
