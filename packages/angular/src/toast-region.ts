@@ -1,7 +1,7 @@
 import { Component, ElementRef, EventEmitter, Input, Output, signal, ViewChild } from '@angular/core';
-import { prepareToastDismissFocus } from '@hawiyah/core/internal';
+import { bindToastSwipe, prepareToastDismissFocus } from '@hawiyah/core/internal';
 import { HwIconComponent } from './icon';
-import { HwObservedEmitter } from './platform';
+import { HwObservedEmitter, observeHost } from './platform';
 import { HwTexts } from './text';
 
 export interface HwToastMessage { id: string; title?: string; message: string; tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger'; urgent?: boolean; dismissible?: boolean; }
@@ -10,11 +10,11 @@ export interface HwToastMessage { id: string; title?: string; message: string; t
     @for (group of groups; track group) {
       <div [attr.role]="group === 'polite' ? 'status' : 'alert'" [attr.aria-live]="group" [attr.data-hw-live]="group" aria-relevant="additions text">
         @for (toast of group === 'polite' ? polite : urgent; track toast.id) {
-          <article class="hw-toast" [attr.data-hw-toast]="toast.id" [attr.data-tone]="toast.tone || 'info'">
+          <article #notice class="hw-toast" [attr.data-hw-toast]="toast.id" [attr.data-tone]="toast.tone || 'info'">
             @if (variant === 'banner') {<span class="hw-toast-icon" aria-hidden="true"></span>}
             <div class="hw-toast-content">@if (toast.title) {<strong>{{toast.title}}</strong>}<p>{{toast.message}}</p></div>
             @if (toast.dismissible !== false && hasDismissListener()) {
-              <button type="button" class="hw-button hw-toast-dismiss" data-variant="ghost" data-hw-dismiss [attr.aria-label]="texts.call('getDismissLabel', getDismissLabel, [toast], 'a message can be dismissed')" (click)="requestDismiss(toast, $event)"><hw-icon name="cancel-01" size="md" /></button>
+              <button type="button" class="hw-button hw-toast-dismiss" data-variant="ghost" data-hw-dismiss [attr.aria-label]="texts.call('getDismissLabel', getDismissLabel, [toast], 'a message can be dismissed')" (click)="requestDismiss(toast, notice)"><hw-icon name="cancel-01" size="md" /></button>
             }
           </article>
         }
@@ -36,10 +36,14 @@ export class HwToastRegionComponent {
   private pending?: () => void;
   protected get polite() { return this.messages.filter(message => !message.urgent); }
   protected get urgent() { return this.messages.filter(message => message.urgent); }
-  protected requestDismiss(toast: HwToastMessage, event: Event) {
+  constructor() {
+    observeHost(() => ({ destroy: bindToastSwipe(this.region!.nativeElement, notice => {
+      const toast = this.messages.find(message => message.id === notice.dataset['hwToast']); if (toast) this.requestDismiss(toast, notice);
+    }) }));
+  }
+  protected requestDismiss(toast: HwToastMessage, notice: HTMLElement) {
     if (toast.dismissible === false || !this.dismissed.observed) return;
-    const notice = (event.currentTarget as HTMLElement).closest<HTMLElement>('[data-hw-toast]');
-    if (notice && this.region) this.pending = prepareToastDismissFocus(this.region.nativeElement, notice);
+    if (this.region) this.pending = prepareToastDismissFocus(this.region.nativeElement, notice);
     this.dismissed.emit(toast.id);
   }
   ngAfterViewChecked() { this.pending?.(); this.pending = undefined; }

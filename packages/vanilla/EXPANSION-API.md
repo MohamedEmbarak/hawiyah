@@ -383,6 +383,8 @@ Without `data-orientation` a joined group with text stands as one column below 3
 
 Popover uses normal Tab and closes on outside press, on Escape with focus inside
 it (focus returns to the trigger) and when focus leaves it (focus is not moved).
+`onOpenChange(open)` and `{ open }` report the change, `onOpenChangeComplete(open)` and
+`{ openChangeComplete }` the state that was reached when the movement has ended.
 Menu adds roving ArrowUp/Down/Home/End over enabled items and type-ahead: one
 printable character without Ctrl, Meta or Alt moves to
 the next enabled item whose label starts with the typed text, which is forgotten

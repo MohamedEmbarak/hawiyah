@@ -1,6 +1,6 @@
-import { defineComponent, h, mergeProps, nextTick, ref } from "vue";
+import { defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import type { PropType } from "vue";
-import { prepareToastDismissFocus } from "@hawiyah/core/internal";
+import { bindToastSwipe, prepareToastDismissFocus } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { Icon } from "./icon.js";
 import { rootLabel, textOf } from "./shared.js";
@@ -33,6 +33,16 @@ export const ToastRegion = defineComponent({
   setup(props, {attrs, emit}) {
     const region = ref<HTMLElement>();
     const onceUsed = ref(false);
+    const dismiss = (notice: HTMLElement | null, id: string) => {
+      const recover = region.value && notice ? prepareToastDismissFocus(region.value, notice) : undefined;
+      try { emit('dismiss', id); } finally {
+        if (listens(props.onDismissOnce)) onceUsed.value = true;
+        if (recover) void nextTick(recover);
+      }
+    };
+    let endSwipe: (() => void) | undefined;
+    onMounted(() => { endSwipe = bindToastSwipe(region.value!, notice => dismiss(notice, notice.dataset.hwToast!)); });
+    onBeforeUnmount(() => endSwipe?.());
     const render = (urgent: boolean, banner: boolean) => props.messages
       .filter(message => Boolean(message.urgent) === urgent)
       .map(message => h('article', {key: message.id, class: 'hw-toast', 'data-hw-toast': message.id, 'data-tone': message.tone ?? 'info'}, [
@@ -40,14 +50,7 @@ export const ToastRegion = defineComponent({
         h('div', {class: 'hw-toast-content'}, [message.title && h('strong', message.title), h('p', message.message)]),
         message.dismissible !== false && (listens(props.onDismiss) || (!onceUsed.value && listens(props.onDismissOnce))) && h(Button, {
           type: 'button', variant: 'ghost', class: 'hw-toast-dismiss', 'data-hw-dismiss': '', 'aria-label': textOf('ToastRegion', 'getDismissLabel', props.getDismissLabel, [message], 'a message can be dismissed'),
-          onClick: (event: MouseEvent) => {
-            const notice = (event.currentTarget as HTMLElement).closest<HTMLElement>('[data-hw-toast]');
-            const recover = region.value && notice ? prepareToastDismissFocus(region.value, notice) : undefined;
-            try { emit('dismiss', message.id); } finally {
-              if (listens(props.onDismissOnce)) onceUsed.value = true;
-              if (recover) void nextTick(recover);
-            }
-          },
+          onClick: (event: MouseEvent) => dismiss((event.currentTarget as HTMLElement).closest('article'), message.id),
         }, () => h(Icon, { name: 'cancel-01', size: 'md' })),
       ]));
     return () => {

@@ -66,7 +66,7 @@ exactly<Equal<vanilla.NumberFieldChangeDetail, { value: number | null }>>();
 exactly<Equal<vanilla.PaginationChangeDetail, { page: number }>>();
 exactly<Equal<vanilla.PasswordFieldChangeDetail, { visible: boolean }>>();
 exactly<Equal<vanilla.PinInputChangeDetail, { value: string } | { complete: string }>>();
-exactly<Equal<vanilla.PopoverChangeDetail, { open: boolean }>>();
+exactly<Equal<vanilla.PopoverChangeDetail, { open: boolean } | { openChangeComplete: boolean }>>();
 exactly<Equal<vanilla.PortalHeaderChangeDetail, { open: boolean }>>();
 exactly<Equal<vanilla.RadioGroupChangeDetail, { value: string }>>();
 exactly<Equal<vanilla.RangeSliderChangeDetail, { value: [number, number] }>>();

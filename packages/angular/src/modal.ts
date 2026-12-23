@@ -1,9 +1,10 @@
 import { afterNextRender, booleanAttribute, ChangeDetectorRef, Directive, ElementRef, EventEmitter, inject, Injector, Input, Output, signal } from '@angular/core';
 import type { AfterViewChecked, OnDestroy } from '@angular/core';
 import { toneIcons } from '@hawiyah/core';
-import type { CloseRequest, FocusTarget, IconName } from '@hawiyah/core';
+import type { CloseRequest, ContentMount, FocusTarget, IconName } from '@hawiyah/core';
 import { createCleanup, createModal } from '@hawiyah/core/internal';
 import type { Modal } from '@hawiyah/core/internal';
+import { OverlayContent } from './content-mount';
 import { injectIsBrowser } from './platform';
 
 /** The attributes by which a dialog refers to the parts that name and describe it. */
@@ -35,8 +36,12 @@ export abstract class HwModalDirective implements AfterViewChecked, OnDestroy {
   /** @internal */ tone?: DialogTone;
   /** @internal */ side?: string;
   /** @internal */ narrowLayout?: string;
+  /** @internal */ mount: ContentMount = 'all';
   /** @internal Whether a finger can push the dialog over the lower edge, so that its header shows a bar for it. */
   get handle(): boolean { return this.closeOnBackdrop && (this.side === 'bottom' || this.narrowLayout === 'sheet'); }
+
+  /** @internal The templates that the application gives for the content. */
+  readonly lazy = new OverlayContent(this, () => this.component, () => this.close());
 
   protected abstract readonly native: HTMLDialogElement;
   /** The name of the component in the warnings of core. */
@@ -98,7 +103,7 @@ export abstract class HwModalDirective implements AfterViewChecked, OnDestroy {
     const modal = this.modal = createModal(native, () => ({
       component: this.component, closeOnBackdrop: this.closeOnBackdrop, closeOnEscape: this.closeOnEscape,
       initialFocus: elementOf(this.initialFocus), defaultFocus: () => this.defaultFocus(), finalFocus: elementOf(this.focusAfter),
-      onCloseRequest: request => this.askToClose(request), onClose: () => this.close(), onOpenChangeComplete: open => this.openChangeCompleted.emit(open),
+      onCloseRequest: request => this.askToClose(request), onClose: () => this.close(), onOpenChangeComplete: open => { if (!open) this.lazy.left(); this.openChangeCompleted.emit(open); },
     }));
     scope.add(() => modal.destroy());
     // Not in the template: the listeners of the application on the same dialog come first and can prevent the event.
@@ -116,6 +121,7 @@ export abstract class HwModalDirective implements AfterViewChecked, OnDestroy {
     if (!modal || this.open === this.told && !(decided && this.open && !this.native.open)) return;
     // Content that a component around it puts into the page later cannot open yet.
     if (this.open && !this.native.isConnected) { afterNextRender(() => { if (this.native.isConnected) this.follow(true); }, {injector: this.injector}); return; }
+    if (this.open) this.lazy.opened();
     this.told = this.open; modal.sync(this.open);
     if (!this.open) this.hidden();
   }
@@ -146,6 +152,9 @@ export abstract class HwDialogBaseDirective extends HwModalDirective {
   @Input() size?: 'sm' | 'md' | 'lg' | 'full';
   /** Kind of message: the header shows its icon in its colour. Say the kind in the title or the text as well. */
   @Input() override tone?: DialogTone;
+  /** When `<ng-template hwDialogContent>` is rendered: `all` from the start, `visited` with the first opening, after which it
+   * stays with what the reader typed, and `active` only while the dialog is open. Other content is always there. */
+  @Input() override mount: ContentMount = 'all';
   /** Before Escape, a press beside the dialog, a close button or a swipe closes it. `$event.preventDefault()` keeps it open. */
   @Output() readonly closeRequest = new EventEmitter<CloseRequest>();
   /** The dialog closed; carries the `returnValue` of the native dialog. */

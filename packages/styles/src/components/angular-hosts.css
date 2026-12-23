@@ -20,6 +20,7 @@
 :where(hw-table, hw-data-table, hw-carousel):where(:not([hidden])) { display: block; min-inline-size: 0; max-inline-size: 100%; }
 /* The box of .hw-popover and .hw-menu, so the host flows inline like the root it wraps. */
 :where(hw-popover, hw-menu):where(:not([hidden])) { display: inline-block; max-inline-size: 100%; }
-/* No box: the fieldset of a toggle group is the flex or grid item, as it is without a host, and a
-   sticky content navigation keeps the application's column as its containing block. */
-:where(hw-toggle-group, hw-content-navigation):where(:not([hidden])) { display: contents; }
+/* No box: the fieldset of a toggle group is the flex or grid item, as it is without a host, a sticky
+   content navigation keeps the application's column as its containing block, and a closed dialog
+   takes no gap in a stack. */
+:where(hw-toggle-group, hw-content-navigation, hw-dialog, hw-drawer, hw-navigation-drawer, hw-confirm-dialog):where(:not([hidden])) { display: contents; }

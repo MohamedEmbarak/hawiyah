@@ -170,7 +170,7 @@ is a function that returns the whole string, or a string with the same
 | `createSummaryList` | `getActionLabel(action, item)` for each link or button of a row that has no name in the markup |
 | `createTabs` | `overflowLabel` when overflow is `menu` |
 | `createTagInput` | `getRemoveLabel(tag)`; `requiredMessage` when required |
-| `createToastRegion` | `label`; `getDismissLabel(toast)` (the toast element; template attribute `{title}`) for dismissible toasts |
+| `createToastRegion` | `label`; `getDismissLabel(toast)` (the toast element; template attribute `{title}`) for dismissible toasts, which a finger can also push away |
 | `createToggleGroup` | `requiredMessage` for a required multiple group |
 
 ### Common texts, language and calendar
@@ -319,7 +319,8 @@ panel open.
 `createPopover` and `createMenu` keep an open panel inside the viewport: it is
 shifted on opening and on resize, in both directions of text. `data-align="end"`
 on the root (or the option `align`) lines the panel up with the end edge of the
-trigger instead of the start edge.
+trigger instead of the start edge. `onOpenChangeComplete(open)` and `hw:change` with
+`{ openChangeComplete: open }` tell when the movement of a popover has ended.
 
 `createTreeView` sets the indentation of each row (`--hw-tree-depth`, from the
 authored `aria-level`), so authored markup shows every level at one indent until

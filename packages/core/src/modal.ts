@@ -7,6 +7,7 @@ import { cancelDialog, createCloseRequest, openWithFocus, type CloseRequest, typ
 import { restoreFocusAfterClose } from './focus.js';
 import { afterMotion } from './motion-end.js';
 import { getOpenModal, lockPageScroll } from './page-lock.js';
+import { bindSwipeDismiss, type SwipeEdge } from './swipe.js';
 import { hasText, warnInDevelopment } from './text.js';
 import { observeScrollableBody, observeVisibleArea } from './visible-area.js';
 
@@ -14,7 +15,7 @@ import { observeScrollableBody, observeVisibleArea } from './visible-area.js';
 export interface ModalSettings {
   /** The name of the component, for the warnings. */
   component: string;
-  /** Whether a press beside the dialog closes it. Default true. */
+  /** Whether a press beside the dialog closes it, and a finger that pushes it over the edge where it stands. Default true. */
   closeOnBackdrop?: boolean | undefined;
   /** Whether Escape and the Back gesture close it. Default true. */
   closeOnEscape?: boolean | undefined;
@@ -135,6 +136,20 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
     endBody?.(); body = next; endBody = next && observeScrollableBody(next, dialog.getAttribute('aria-labelledby')?.trim().split(/\s+/)[0] || null);
   };
 
+  const isBeside = ({ clientX, clientY, target }: MouseEvent) => {
+    if (target !== dialog) return false;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    return clientX < left || clientX > right || clientY < top || clientY > bottom;
+  };
+
+  /** Neither a dialog inside this one nor the area beside it is the panel that the finger pushes away. */
+  const canSwipe = (event: PointerEvent, edge: SwipeEdge) => {
+    const target = event.target as Element;
+    if (settings().closeOnBackdrop === false || target.closest('dialog') !== dialog || isBeside(event)) return false;
+    // Up and down the finger scrolls the body, so a panel at the lower edge is pushed by its header.
+    return edge === 'start' || edge === 'end' || [...dialog.children].some(part => part.matches('header, .hw-drawer-header') && part.contains(target));
+  };
+
   const settle = (open: boolean) => {
     endMotion?.();
     endMotion = afterMotion(dialog, () => { endMotion = undefined; settings().onOpenChangeComplete?.(open); });
@@ -156,6 +171,7 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
     shown.add(lockPageScroll(dialog)); shown.add(observeVisibleArea(dialog));
     shown.add(() => { endBody?.(); endBody = body = undefined; }); followBody();
     shown.listen(view!, 'keydown', escape);
+    shown.add(bindSwipeDismiss(dialog, { canStart: canSwipe, onDismiss: event => requestClose('swipe', event) }));
     if (view!.ResizeObserver) {
       // A page that is put aside, as KeepAlive of Vue and a router of Angular do, takes the dialog out of the document. No
       // event says so, and the page would stay locked.
@@ -182,12 +198,6 @@ export function createModal(dialog: HTMLDialogElement, settings: () => ModalSett
     if (dialog.open) dialog.close();
     returnFocus(report);
     if (report) settle(false);
-  };
-
-  const isBeside = ({ clientX, clientY, target }: MouseEvent) => {
-    if (target !== dialog) return false;
-    const { left, right, top, bottom } = dialog.getBoundingClientRect();
-    return clientX < left || clientX > right || clientY < top || clientY > bottom;
   };
 
   const modal: Modal = {

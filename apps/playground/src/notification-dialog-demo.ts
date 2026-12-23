@@ -3,6 +3,8 @@ import type {Locale} from './data';
 import type {ProjectFramework, ProjectLanguage} from './project-compiler';
 import type {ProjectExample} from './project-examples';
 
+const glyphs: Record<string, string> = {success:'checkmark-circle-02', info:'information-circle', warning:'alert-02', danger:'cancel-circle', neutral:'minus-sign-circle'};
+
 function notices(locale: Locale) {
   const ar = locale === 'ar';
   return [
@@ -20,12 +22,13 @@ const closeLabel = (locale: Locale) => locale === 'ar' ? 'إغلاق الإشع�
 
 export function notificationDialogMarkup(locale: Locale, prefix = 'notice-project') {
   const content = notices(locale).map(notice => {
-    const buttons = [notice.primary, notice.secondary].map((action, index) => action
-      ? `<button class="hw-button" data-variant="${index ? 'secondary' : 'primary'}" data-notice-action type="button">${action}</button>` : '').join('\n');
+    // The main action comes last in every dialog: at the end of the row, and above the other in a narrow window.
+    const buttons = [notice.secondary, notice.primary].map((action, index) => action
+      ? `<button class="hw-button" data-variant="${index ? 'primary' : 'secondary'}" data-notice-action type="button">${action}</button>` : '').join('\n');
     return `<div data-notice-case>
   <button type="button" class="hw-button" data-variant="secondary" data-notice-open="${notice.tone}" aria-haspopup="dialog">${notice.title}</button>
   <dialog class="hw-dialog" data-variant="notification" data-tone="${notice.tone}" aria-labelledby="${prefix}-${notice.tone}-title" aria-describedby="${prefix}-${notice.tone}-message">
-    <header class="hw-dialog-header"><h2 id="${prefix}-${notice.tone}-title">${notice.title}</h2><button type="button" class="hw-button" data-variant="ghost" data-hw-dialog-close aria-label="${closeLabel(locale)}"><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button></header>
+    <header class="hw-dialog-header"><span class="hw-icon-background hw-dialog-icon" data-variant="featured" data-size="lg" data-tone="${notice.tone}" aria-hidden="true"><span class="hw-icon" data-icon="${glyphs[notice.tone]}" data-size="lg"></span></span><h2 id="${prefix}-${notice.tone}-title">${notice.title}</h2><button type="button" class="hw-button" data-variant="ghost" data-hw-dialog-close aria-label="${closeLabel(locale)}"><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button></header>
     <div class="hw-dialog-body"><p id="${prefix}-${notice.tone}-message">${notice.message}</p></div>${buttons ? `\n    <footer class="hw-dialog-footer">${buttons}</footer>` : ''}
   </dialog>
 </div>`;
@@ -55,7 +58,8 @@ export function bindNotificationDialogs(root: HTMLElement, signal: AbortSignal) 
 export function notificationDialogProject(framework: ProjectFramework, language: ProjectLanguage, locale: Locale): ProjectExample {
   const typed = language === 'typescript';
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
-  const source = JSON.stringify(notices(locale), null, 2);
+  // The tone is one of five words, which TypeScript has to know.
+  const source = `${JSON.stringify(notices(locale), null, 2)}${typed ? ' as const' : ''}`;
   const entry = framework === 'angular' ? 'main.ts' : `main.${typed ? 'ts' : 'js'}${framework === 'react' ? 'x' : ''}`;
   const heading = title(locale), close = closeLabel(locale);
   const project = (file: string, html: string, js: string, host: string): ProjectExample => ({
@@ -95,12 +99,12 @@ export default function App() {
   const [outcome, setOutcome] = useState('');
   return <main className="demo" data-notice-project lang="${locale}" dir="${dir}">
     <h2>${heading}</h2>
-    {notices.map(notice => <Dialog key={notice.tone} data-variant="notification" data-tone={notice.tone} title={notice.title}
+    {notices.map(notice => <Dialog key={notice.tone} variant="notification" tone={notice.tone} title={notice.title}
       description={notice.message} closeLabel="${close}"
       trigger={<Button data-notice-open={notice.tone} variant="secondary">{notice.title}</Button>}
       footer={notice.primary || notice.secondary ? ({close}) => <>
-        {notice.primary && <Button data-notice-action onClick={() => {setOutcome(notice.primary); close();}}>{notice.primary}</Button>}
         {notice.secondary && <Button data-notice-action variant="secondary" onClick={() => {setOutcome(notice.secondary); close();}}>{notice.secondary}</Button>}
+        {notice.primary && <Button data-notice-action onClick={() => {setOutcome(notice.primary); close();}}>{notice.primary}</Button>}
       </> : undefined} />)}
     <output data-notice-outcome>{outcome}</output>
   </main>;
@@ -117,12 +121,12 @@ const outcome = ref('');
 <template>
   <main class="demo" data-notice-project lang="${locale}" dir="${dir}">
     <h2>${heading}</h2>
-    <Dialog v-for="notice in notices" :key="notice.tone" data-variant="notification" :data-tone="notice.tone"
+    <Dialog v-for="notice in notices" :key="notice.tone" variant="notification" :tone="notice.tone"
       :title="notice.title" :description="notice.message" close-label="${close}">
       <template #trigger="{attrs}"><Button :data-notice-open="notice.tone" variant="secondary" v-bind="attrs">{{ notice.title }}</Button></template>
       <template v-if="notice.primary || notice.secondary" #footer="{close}">
-        <Button v-if="notice.primary" data-notice-action @click="outcome = notice.primary; close()">{{ notice.primary }}</Button>
         <Button v-if="notice.secondary" data-notice-action variant="secondary" @click="outcome = notice.secondary; close()">{{ notice.secondary }}</Button>
+        <Button v-if="notice.primary" data-notice-action @click="outcome = notice.primary; close()">{{ notice.primary }}</Button>
       </template>
     </Dialog>
     <output data-notice-outcome>{{ outcome }}</output>
@@ -138,11 +142,10 @@ import { HwButtonDirective, HwDialogComponent } from '@hawiyah/angular';
     <h2>${heading}</h2>
     @for (notice of notices; track notice.tone) {
       <button #trigger hwButton type="button" variant="secondary" [attr.data-notice-open]="notice.tone" aria-haspopup="dialog" (click)="dialog.show(trigger)">{{ notice.title }}</button>
-      <hw-dialog #dialog data-variant="notification" [attr.data-tone]="notice.tone" [title]="notice.title" [aria-describedby]="'notice-message-' + notice.tone" closeLabel="${close}">
-        <p [id]="'notice-message-' + notice.tone">{{ notice.message }}</p>
+      <hw-dialog #dialog variant="notification" [tone]="notice.tone" [title]="notice.title" [description]="notice.message" closeLabel="${close}">
         <ng-container hwDialogFooter>
-          @if (notice.primary) {<button hwButton type="button" data-notice-action (click)="outcome = notice.primary; dialog.close()">{{ notice.primary }}</button>}
           @if (notice.secondary) {<button hwButton type="button" data-notice-action variant="secondary" (click)="outcome = notice.secondary; dialog.close()">{{ notice.secondary }}</button>}
+          @if (notice.primary) {<button hwButton type="button" data-notice-action (click)="outcome = notice.primary; dialog.close()">{{ notice.primary }}</button>}
         </ng-container>
       </hw-dialog>
     }

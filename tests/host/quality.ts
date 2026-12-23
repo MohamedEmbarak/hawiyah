@@ -86,7 +86,9 @@ async function withoutFocusIndicator(page: Page, adapter: Adapter): Promise<stri
   await root.evaluate((element) => {
     const start = document.createElement('button');
     start.id = 'focus-start';
-    element.before(start);
+    // Everything beside a modal dialog is inert, so there the way begins inside.
+    const dialog = element.querySelector('dialog[open]');
+    if (dialog) dialog.prepend(start); else element.before(start);
     start.focus();
   });
   const plain: string[] = [];
@@ -112,6 +114,8 @@ export function qualityCases(id: string, { prepare, ignoreAttributes = [], small
     for (const adapters of modal ? ADAPTERS.map((adapter) => [adapter]) : [ADAPTERS]) {
       await openCase(page, id, { ...options, adapters });
       for (const adapter of adapters) await prepare?.(page, adapter);
+      // A panel that still fades in has the colours of what is behind it as well.
+      await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity).map((animation) => animation.finished)).then(() => undefined));
       await check(adapters);
     }
   };

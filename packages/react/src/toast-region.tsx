@@ -1,7 +1,7 @@
 'use client';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { prepareToastDismissFocus } from '@hawiyah/core/internal';
+import { bindToastSwipe, prepareToastDismissFocus } from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
 import { assignRef, cx, rootLabel, text } from './shared.js';
@@ -26,17 +26,19 @@ export function ToastRegion({ messages, onDismiss, label, getDismissLabel, varia
     pending.current?.();
     pending.current = undefined;
   }, [request]);
+  const dismiss = (notice: HTMLElement | null, id: string) => {
+    if (region.current && notice) pending.current = prepareToastDismissFocus(region.current, notice);
+    try { onDismiss?.(id); } finally {
+      // Even a rejected request gets a commit boundary and discards its snapshot.
+      setRequest(previous => previous + 1);
+    }
+  };
+  const latest = useRef(dismiss); useLayoutEffect(() => { latest.current = dismiss; });
+  useEffect(() => bindToastSwipe(region.current!, notice => latest.current(notice, notice.dataset.hwToast!)), []);
   const render = (message: ToastMessage) => <article key={message.id} className="hw-toast" data-hw-toast={message.id} data-tone={message.tone ?? 'info'}>
     {presentation === 'banner' && <span className="hw-toast-icon" aria-hidden="true" />}
     <div className="hw-toast-content">{message.title && <strong>{message.title}</strong>}<p>{message.message}</p></div>
-    {onDismiss && message.dismissible !== false && <Button type="button" variant="ghost" className="hw-toast-dismiss" data-hw-dismiss="" aria-label={dismissLabel?.(message) || undefined} onClick={event => {
-      const notice = event.currentTarget.closest<HTMLElement>('[data-hw-toast]');
-      if (region.current && notice) pending.current = prepareToastDismissFocus(region.current, notice);
-      try { onDismiss(message.id); } finally {
-        // Even a rejected request gets a commit boundary and discards its snapshot.
-        setRequest(previous => previous + 1);
-      }
-    }}><Icon name="cancel-01" size="md" /></Button>}
+    {onDismiss && message.dismissible !== false && <Button type="button" variant="ghost" className="hw-toast-dismiss" data-hw-dismiss="" aria-label={dismissLabel?.(message) || undefined} onClick={event => dismiss(event.currentTarget.closest('article'), message.id)}><Icon name="cancel-01" size="md" /></Button>}
   </article>;
   return <section {...props} ref={element => {region.current = element; assignRef(ref, element);}} className={cx('hw-toast-region', className)} tabIndex={props.tabIndex ?? -1} aria-label={name} data-variant={presentation} data-position={position ?? data['data-position']}>
     <div role="status" aria-live="polite" aria-relevant="additions text" data-hw-live="polite">{messages.filter(message => !message.urgent).map(render)}</div>

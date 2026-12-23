@@ -5,6 +5,7 @@ import type { HeadingLevel, IconName } from '@hawiyah/core';
 import { hasText } from '@hawiyah/core/internal';
 import { Button } from './button.js';
 import type { ButtonVariant } from './button.js';
+import { mountProp } from './content-mount.js';
 import { dialogLook, drawerLook, modalEmits, modalProps, useDialogPart, useModal, useReference } from './dialog-frame.js';
 import { FeaturedIcon } from './featured-icon.js';
 import { Icon } from './icon.js';
@@ -13,19 +14,19 @@ import { hasContent, headingTag, needText, sharedText } from './shared.js';
 /** A dialog that the application puts together: this is the native dialog with its behaviour, and the parts go inside. */
 export const DialogRoot = defineComponent({
   name: 'HwDialogRoot', inheritAttrs: false,
-  props: { ...modalProps, ...dialogLook }, emits: modalEmits,
+  props: { ...modalProps, ...dialogLook, mount: mountProp }, emits: modalEmits,
   setup(props, context) {
     const { attrs, slots } = context; const modal = useModal('DialogRoot', props, context);
-    return () => [slots.trigger?.(modal.trigger()), h('dialog', mergeProps(attrs, modal.bindings()), slots.default?.({ close: modal.close }))];
+    return () => [slots.trigger?.(modal.trigger()), h('dialog', mergeProps(attrs, modal.bindings()), modal.present() ? slots.default?.({ close: modal.close }) : undefined)];
   },
 });
 /** DialogRoot at an edge of the window. */
 export const DrawerRoot = defineComponent({
   name: 'HwDrawerRoot', inheritAttrs: false,
-  props: { ...modalProps, ...drawerLook }, emits: modalEmits,
+  props: { ...modalProps, ...drawerLook, mount: mountProp }, emits: modalEmits,
   setup(props, context) {
     const { attrs, slots } = context; const modal = useModal('DrawerRoot', props, context);
-    return () => [slots.trigger?.(modal.trigger()), h('dialog', mergeProps(attrs, modal.bindings()), slots.default?.({ close: modal.close }))];
+    return () => [slots.trigger?.(modal.trigger()), h('dialog', mergeProps(attrs, modal.bindings()), modal.present() ? slots.default?.({ close: modal.close }) : undefined)];
   },
 });
 /** Holds the title and, beside it, a DialogClose. It stays in view while the body scrolls. */

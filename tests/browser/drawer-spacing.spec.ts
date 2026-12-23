@@ -50,10 +50,11 @@ test('the drawer body space follows only the ruled drawer header', async ({ page
     await openFixture(page, markup, { name });
     return page.locator('#drawer > .hw-dialog-body').evaluate(node => getComputedStyle(node).paddingTop);
   };
-  // A plain dialog keeps its body flush: its header has no rule and ends in its own padding.
-  expect(await top(drawer('en', 'end', 'header', 'hw-dialog'), 'drawer-spacing-dialog')).toBe('0px');
-  // A header that is not a header element or .hw-drawer-header carries no rule, so no space is added.
-  expect(await top(drawer('en', 'end', 'div'), 'drawer-spacing-div-header')).toBe('0px');
+  // The header of a plain dialog has no rule and ends in its own padding. The body leaves 4px, so that the ring around its
+  // first control is not cut off where the body scrolls.
+  expect(await top(drawer('en', 'end', 'header', 'hw-dialog'), 'drawer-spacing-dialog')).toBe('4px');
+  // A header that is not a header element or .hw-drawer-header carries no rule, so no other space is added.
+  expect(await top(drawer('en', 'end', 'div'), 'drawer-spacing-div-header')).toBe('4px');
   // The navigation drawer keeps its own body padding.
   expect(await top(drawer('en', 'start', 'header', 'hw-dialog hw-drawer hw-navigation-drawer'), 'drawer-spacing-navigation')).toBe('0px');
 });

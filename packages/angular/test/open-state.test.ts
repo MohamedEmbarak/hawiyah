@@ -18,7 +18,7 @@ const settled = () => new Promise(resolve => setTimeout(resolve, 5));
 
 const dialog = 'title="Review" closeLabel="Close"', verification = 'label="Official site" detailsLabel="Check" domainLabel="Domain" domainDescription="Matches" httpsLabel="HTTPS" httpsDescription="Secure"';
 const components: Record<string, string> = {
-  'hw-dialog': dialog, 'hw-drawer': dialog, 'hw-navigation-drawer': `${dialog} navigationLabel="Main" [items]="[]"`,
+  'hw-dialog': dialog, 'hw-drawer': dialog, 'hw-confirm-dialog': 'title="Delete" description="The file is gone afterwards." confirmLabel="Delete" cancelLabel="Keep"', 'hw-navigation-drawer': `${dialog} navigationLabel="Main" [items]="[]"`,
   'hw-popover': 'label="Details" triggerLabel="Details"', 'hw-menu': 'label="Actions" triggerLabel="Actions" [items]="items"',
   'hw-collapsible': 'label="Details"', 'hw-combobox': 'label="City" emptyMessage="None" [getResultsMessage]="name" [options]="items"',
   'hw-filter-panel': 'label="Filter requests" filterLabel="Filter" applyLabel="Apply"', 'hw-filter-group': 'label="Status"',
@@ -39,7 +39,7 @@ describe('open', () => {
     expect(data.changed).not.toHaveBeenCalled();
   });
 
-  for (const tag of ['hw-dialog', 'hw-drawer', 'hw-navigation-drawer', 'hw-popover', 'hw-menu']) it(`[OPEN-04] ${tag}: show() and close() report the change at once and once, and a call that changes nothing reports nothing`, async () => {
+  for (const tag of ['hw-dialog', 'hw-drawer', 'hw-confirm-dialog', 'hw-navigation-drawer', 'hw-popover', 'hw-menu']) it(`[OPEN-04] ${tag}: show() and close() report the change at once and once, and a call that changes nothing reports nothing`, async () => {
     const data = state(); const { root, state: host, fixture } = page(`<button type="button" id="show" (click)="part.show(); part.show()">Show</button><button type="button" id="close" (click)="part.close(); part.close()">Close</button><${tag} #part ${components[tag]} [(open)]="open" (openChange)="changed($event)" />`, data);
     const press = async (id: string) => { root.querySelector<HTMLElement>(id)!.click(); const heard = data.changed.mock.calls.flat(), open = host.open; fixture.detectChanges(); await settled(); fixture.detectChanges(); expect(data.changed.mock.calls.flat()).toEqual(heard); return [heard, open]; };
     expect(await press('#close')).toEqual([[], false]);

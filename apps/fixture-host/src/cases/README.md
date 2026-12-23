@@ -14,6 +14,7 @@ branch, not the published ones, and it is not the public guide.
   English and can be set on its own.
 - `mode` sets `data-hw-mode`; the theme is `dga` and the density `comfortable`.
 - `adapters` limits the adapters rendered, in the order given.
+- A case can read more from the address through `context.params`; a test passes it with the option `params` of `openCase`.
 
 Each adapter renders into
 `section[data-adapter][lang][dir][data-hw-theme][data-hw-mode][data-hw-density]`
@@ -59,7 +60,8 @@ A component gets the shared checks of `tests/host/quality.ts` with one line,
 without sideways scrolling and with targets of at least 24 px; the same markup
 and height in the four adapters; a visible focus indicator, in forced colours
 too; no endless animation under reduced motion. `prepare` opens a panel first,
-and each exception names its reason at the call.
+and each exception names its reason at the call. `modal` gives every adapter a
+page of its own, because a modal dialog makes everything beside it inert.
 
 `tests/host/inventory.json` records the disposition of every spec in
 `tests/browser` (move, port or retire); `tests/host-inventory.test.ts` keeps it
