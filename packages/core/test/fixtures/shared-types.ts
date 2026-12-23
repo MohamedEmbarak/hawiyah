@@ -32,6 +32,9 @@ const rows: readonly { disabled?: boolean; reason?: string }[] = [];
 export const next = [getNextEnabledIndex(0, 'End', rows, 'ltr', 'vertical', true, row => !row.disabled || Boolean(row.reason)), getPageEnabledIndex(0, 'PageDown', rows, 5, row => Boolean(row.reason))];
 
 export const link: NavigationLink = { label: 'Services', href: '/services', current: true, external: false, disabled: false, icon: 'home-01', description: 'All services', badge: '3', badgeLabel: '3 new', lang: 'en' };
+// Every icon of the library is an IconName, so an editor offers the packaged ones here too.
+holds<Same<NavigationLink['icon'], IconName | undefined>>();
+holds<Same<Extract<NavigationItem, { type: 'action' }>['icon'], IconName | undefined>>();
 // @ts-expect-error a link has an address
 export const nowhere: NavigationLink = { label: 'Services' };
 export const node: NavigationLink<{ type: 'b' }> = { label: { type: 'b' }, href: '/', description: { type: 'b' } };

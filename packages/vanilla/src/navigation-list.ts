@@ -9,6 +9,8 @@ export interface NavigationListOptions {
   /** An authored `button.hw-navigation-drawer-row` was pressed: the `data-hw-value` of its entry. */
   onAction?: (id: string) => void;
 }
+/** The components whose event reports what happens in the list. */
+type Owner = 'NavigationDrawer' | 'SideNavigation';
 export interface NavigationListController {
   /** The `data-hw-value` of the entries whose groups are open, in the order of the list. */
   readonly expanded: string[];
@@ -49,7 +51,7 @@ export function enhanceNavigationList(scope: CleanupScope, root: HTMLElement, na
   /** Several groups may have changed together; the browser tells each of them apart, one after the other, and later. */
   const report = () => {
     const next = read(); before = new Set(open()); if (scope.destroyed || sameValue(next, expanded)) return false;
-    expanded = next; emit(root, { expanded: [...next] }); options.onExpandedChange?.([...next]);
+    expanded = next; emit<Owner>(root, { expanded: [...next] }); options.onExpandedChange?.([...next]);
     return true;
   };
   // The event does not bubble.
@@ -62,7 +64,7 @@ export function enhanceNavigationList(scope: CleanupScope, root: HTMLElement, na
   scope.listen(navigation, 'click', event => {
     const button = eventElement(event)?.closest<HTMLButtonElement>('button.hw-navigation-drawer-row');
     const id = button && navigation.contains(button) && !button.closest('[aria-disabled="true"], [inert]') ? valueOf(button) : undefined;
-    if (id !== undefined) { emit(root, { action: id }); options.onAction?.(id); }
+    if (id !== undefined) { emit<Owner>(root, { action: id }); options.onAction?.(id); }
   });
   return {
     get expanded() { return [...expanded]; },

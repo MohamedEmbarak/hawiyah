@@ -11,7 +11,7 @@
 .hw-verification-toggle .hw-icon { inline-size: 1rem; block-size: 1rem; transition: transform 200ms ease; }
 .hw-site-verification details[open] .hw-verification-toggle .hw-icon { transform: rotate(180deg); }
 .hw-site-verification summary:hover .hw-verification-toggle { color: var(--hw-color-text); }
-.hw-site-verification summary:focus-visible, .hw-site-verification a:focus-visible { outline: 2px solid var(--hw-color-focus-contrast); outline-offset: 2px; border-radius: var(--hw-radius-sm); }
+.hw-site-verification summary:focus-visible, .hw-site-verification a:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); border-radius: var(--hw-radius-sm); }
 .hw-verification-content { padding-block: var(--hw-space-4) var(--hw-space-6); }
 .hw-verification-checks { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap: var(--hw-space-6); }
 .hw-verification-checks > section { display: flex; align-items: start; gap: var(--hw-space-3); min-inline-size: 0; }

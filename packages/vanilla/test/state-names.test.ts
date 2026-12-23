@@ -117,7 +117,7 @@ describe('events', () => {
       const sources = [source, ...[...source.matchAll(/from '\.\/([\w-]+)\.js'/gu)].map(([, name]) => read(`${name}.ts`))].join('\n');
       for (const [, name] of source.matchAll(/options\.on([A-Z]\w*)\?\.\(/gu)) {
         const detail = `${name![0]!.toLowerCase()}${name!.slice(1).replace(/Change$/u, '')}`;
-        if (![...sources.matchAll(/emit\(\w+, ?\{([^}]*)\}?/gu)].some(([, keys]) => new RegExp(`\\b${detail}\\b`, 'u').test(keys!))) missing.push(`${file}: ${detail}`);
+        if (![...sources.matchAll(/emit<[^>]+>\(\w+, ?([^;]*);/gu)].some(([, keys]) => new RegExp(`\\b${detail}\\b`, 'u').test(keys!))) missing.push(`${file}: ${detail}`);
       }
     }
     expect(missing).toEqual([]);

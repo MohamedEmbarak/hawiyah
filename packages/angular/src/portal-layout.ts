@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import type { HeadingLevel } from '@hawiyah/core';
+import { hasExternalLink } from '@hawiyah/core/internal';
 import { HwPortalFooterComponent } from './portal-footer';
 import { HwPortalHeaderComponent } from './portal-header';
 import type { HwPortalFooterGroup, HwPortalFooterLink } from './portal-footer';
@@ -25,10 +26,10 @@ export interface HwPortalLayoutFooterProps {
 }
 @Component({selector: 'hw-portal-layout', standalone: true, imports: [HwPortalHeaderComponent, HwPortalFooterComponent, HwBreadcrumbComponent, HwSecondaryNavComponent], template: `
   <div class="hw-portal-layout" [attr.dir]="dir || null">
-    <hw-portal-header [brand]="brand" [brandLabel]="brandLabel" [homeHref]="header.homeHref ?? '/'" [links]="header.links ?? []" [headingLevel]="header.headingLevel ?? 2" [mainId]="mainId" [navigationId]="header.navigationId ?? navigationId" [skipLabel]="texts.shared('skipLabel', skipLabel) ?? ''" [menuLabel]="texts.shared('menuLabel', menuLabel) ?? ''" [navigationLabel]="navigationLabel" [externalLabel]="externalLabel"><ng-content select="[hwPortalNotice]" ngProjectAs="[hwPortalNotice]" /><ng-content select="[hwBrand]" ngProjectAs="[hwBrand]" /><ng-content select="[hwPortalActions]" /></hw-portal-header>
-    @if (secondaryNavigation.length) {<hw-secondary-nav [items]="secondaryNavigation" [label]="texts.need('secondaryLabel', secondaryLabel, 'secondaryNavigation items are given') ?? ''" [externalLabel]="externalLabel" />}
+    <hw-portal-header [brand]="brand" [brandLabel]="brandLabel" [homeHref]="header.homeHref ?? '/'" [links]="header.links ?? []" [headingLevel]="header.headingLevel ?? 2" [mainId]="mainId" [navigationId]="header.navigationId ?? navigationId" [skipLabel]="texts.need('skipLabel', skipLabel) ?? ''" [menuLabel]="texts.need('menuLabel', menuLabel) ?? ''" [navigationLabel]="navigationLabel" [externalLabel]="external(externalLabel, header.links)"><ng-content select="[hwPortalNotice]" ngProjectAs="[hwPortalNotice]" /><ng-content select="[hwBrand]" ngProjectAs="[hwBrand]" /><ng-content select="[hwPortalActions]" /></hw-portal-header>
+    @if (secondaryNavigation.length) {<hw-secondary-nav [items]="secondaryNavigation" [label]="texts.need('secondaryLabel', secondaryLabel, 'secondaryNavigation items are given') ?? ''" [externalLabel]="external(externalLabel, secondaryNavigation)" />}
     <main [id]="mainId" tabindex="-1" class="hw-portal-layout-main hw-container">@if (breadcrumbs.length) {<hw-breadcrumb [items]="breadcrumbs" [label]="texts.need('breadcrumbLabel', breadcrumbLabel, 'breadcrumbs are given') ?? ''" />}<ng-content /></main>
-    <hw-portal-footer [brand]="footer.brand ?? brand" [brandLabel]="footer.brandLabel ?? brandLabel" [description]="footer.description ?? ''" [copyright]="footer.copyright ?? ''" [links]="footer.links ?? []" [navigationLabel]="footer.links?.length ? texts.need('footerLabel', footerLabel, 'footer links are given') ?? '' : ''" [groups]="footer.groups ?? []" [legalLinks]="footer.legalLinks ?? []" [legalLinksLabel]="footer.legalLinksLabel ?? ''" [supportLabel]="footer.supportLabel ?? ''" [externalLabel]="footer.externalLabel ?? externalLabel" [headingLevel]="footer.headingLevel ?? 2"><ng-content select="[hwFooterBrand]" ngProjectAs="[hwFooterBrand]" /><ng-content select="[hwFooterSupport]" ngProjectAs="[hwFooterSupport]" /><ng-content select="[hwFooterPartners]" ngProjectAs="[hwFooterPartners]" /><ng-content select="[hwPortalFooter]" /></hw-portal-footer>
+    <hw-portal-footer [brand]="footer.brand ?? brand" [brandLabel]="footer.brandLabel ?? brandLabel" [description]="footer.description ?? ''" [copyright]="footer.copyright ?? ''" [links]="footer.links ?? []" [navigationLabel]="footer.links?.length ? texts.need('footerLabel', footerLabel, 'footer links are given') ?? '' : ''" [groups]="footer.groups ?? []" [legalLinks]="footer.legalLinks ?? []" [legalLinksLabel]="footer.legalLinksLabel ?? ''" [supportLabel]="footer.supportLabel ?? ''" [externalLabel]="external(footer.externalLabel || externalLabel, footer.links, footer.groups, footer.legalLinks)" [headingLevel]="footer.headingLevel ?? 2"><ng-content select="[hwFooterBrand]" ngProjectAs="[hwFooterBrand]" /><ng-content select="[hwFooterSupport]" ngProjectAs="[hwFooterSupport]" /><ng-content select="[hwFooterPartners]" ngProjectAs="[hwFooterPartners]" /><ng-content select="[hwPortalFooter]" /></hw-portal-footer>
   </div>`})
 export class HwPortalLayoutComponent {
   /** Plain brand text for the header and the footer. Optional: projected [hwBrand] artwork can stand alone in the header, and brandLabel then names it.
@@ -50,4 +51,6 @@ export class HwPortalLayoutComponent {
   protected readonly navigationId = injectId('hw-portal-navigation');
   protected get header(): HwPortalLayoutHeaderProps { return this.headerProps ?? {}; }
   protected get footer(): HwPortalLayoutFooterProps { return this.footerProps ?? {}; }
+  /** The words for the external links of a part, asked for under the name of the layout. */
+  protected external(words: string, ...lists: Parameters<typeof hasExternalLink>[0][]): string { return lists.some(hasExternalLink) && this.texts.need('externalLabel', words, 'a link is external') || ''; }
 }

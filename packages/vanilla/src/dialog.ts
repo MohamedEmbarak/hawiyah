@@ -25,7 +25,7 @@ export function createDialog(dialog: HTMLDialogElement, options: DialogOptions =
   const notify = () => {
     if (notifiedOpen === dialog.open) return;
     notifiedOpen = dialog.open;
-    emit(dialog, { open: dialog.open });
+    emit<'Dialog'>(dialog, { open: dialog.open });
     options.onOpenChange?.(dialog.open);
   };
   const finishClose = () => {

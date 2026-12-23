@@ -36,7 +36,7 @@ export function createSideNavigation(nav: HTMLElement, options: SideNavigationOp
   const render = () => { if (toggle) { nav.dataset.open = String(open); toggle.setAttribute('aria-expanded', String(open)); } };
   const setOpen = (next: boolean) => {
     if (scope.destroyed || !toggle || next === open) return;
-    open = next; render(); if (open) reveal(); emit(nav, { open }); options.onOpenChange?.(open);
+    open = next; render(); if (open) reveal(); emit<'SideNavigation'>(nav, { open }); options.onOpenChange?.(open);
   };
   if (toggle) {
     remember(scope, nav, ['data-collapsible', 'data-open']); remember(scope, toggle, ['type', 'aria-expanded', 'aria-controls']);

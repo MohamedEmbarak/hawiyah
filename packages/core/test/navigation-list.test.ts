@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkNavigationActions, followNavigationGroups, getNavigationGroups, getOpenNavigationGroups, isNavigationCurrentShown, toggleNavigationGroup } from '../src/navigation-groups.js';
-import { getNavigationCurrentId, getNavigationEntries, getNavigationGroupEntries, getNavigationItemKind, isNavigationGroupCurrent, isNavigationGroupOpen, isNavigationLinkCurrent, revealNavigationCurrent, revealNavigationRow, type NavigationItem, type NavigationLinkItem } from '../src/navigation-list.js';
+import { getNavigationCurrentId, getNavigationEntries, getNavigationGroupEntries, getNavigationItemKind, hasExternalLink, isNavigationGroupCurrent, isNavigationGroupOpen, isNavigationLinkCurrent, revealNavigationCurrent, revealNavigationRow, type NavigationItem, type NavigationLinkItem } from '../src/navigation-list.js';
 import { resetTextWarnings } from '../src/text.js';
 
 const page = (id: string, extra: Partial<NavigationLinkItem> = {}): NavigationLinkItem => ({ id, label: id, href: `/${id}`, ...extra });
@@ -26,6 +26,11 @@ describe('navigation list rules', () => {
     expect(entries[0]).toMatchObject({ href: '/forms', current: true, children: undefined, expanded: undefined });
     const plain: NavigationItem = { id: 'forms', label: 'Forms', children: [page('select')] };
     expect(getNavigationGroupEntries(plain)).toBe(plain.type === undefined && plain.children); expect(getNavigationGroupEntries(page('leaf'))).toEqual([{ ...page('leaf'), id: 'leaf-page', children: undefined, expanded: undefined }]);
+  });
+  it('[nl-external] finds a link that leaves the site in a list, in its groups and in a branch', () => {
+    const near = { label: 'a', href: '/a' }, far = { label: 'b', href: 'https://example.test', external: true };
+    for (const list of [[far], [near, far], [{ title: 'g', links: [near, far] }], [{ label: 'x', groups: [{ title: 'g', links: [near] }, { title: 'h', links: [far] }] }]]) expect(hasExternalLink(list), JSON.stringify(list)).toBe(true);
+    for (const list of [undefined, [], [near], [{ ...far, external: false }], [{ title: 'g', links: [near] }], [{ label: 'x', groups: [{ title: 'g', links: [] }] }]]) expect(hasExternalLink(list), JSON.stringify(list)).toBe(false);
   });
   it('opens a group when expanded is true or a rendered link inside it is the current page', () => {
     expect(isNavigationGroupOpen({ id: 'g', label: 'g', children: [page('a')] })).toBe(false);

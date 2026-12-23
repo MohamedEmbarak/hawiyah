@@ -113,7 +113,7 @@
   overflow-wrap: anywhere;
 }
 .hw-portal-footer :is(.hw-portal-footer-group, .hw-portal-footer-legal, .hw-portal-footer-support) a:not(.hw-button):hover { color: inherit; text-decoration: underline; opacity: var(--hw-profile-footer-link-hover-opacity, 1); }
-.hw-portal-footer a:focus-visible, .hw-portal-footer button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; opacity: 1; }
+.hw-portal-footer a:focus-visible, .hw-portal-footer button:focus-visible { outline: var(--hw-focus-width) solid currentColor; outline-offset: var(--hw-focus-offset); opacity: 1; }
 .hw-portal-footer-brand { display: grid; align-content: start; gap: var(--hw-space-4); }
 .hw-portal-footer-brand :is(p, strong) { margin: 0; color: inherit; }
 .hw-portal-footer-brand p { max-inline-size: 38ch; font-size: 0.875rem; line-height: 1.5rem; }

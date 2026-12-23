@@ -133,6 +133,17 @@ describe('without a pointer, with system colours and with less motion', () => {
   });
 });
 
+describe('the focus tokens of the application', () => {
+  it('[nr-ring] every ring of the navigation and of the footer takes its width and its distance from the two tokens', () => {
+    const wide = palette('custom', 'light', [], { '--hw-focus-width': '3px', '--hw-focus-offset': '4px' }), focus = ' data-is="focus-visible focus"';
+    const ring = (html: string) => ['outline-width', 'outline-offset'].map(property => wide.style(show(html, '#row'), property));
+    // A row that touches its neighbours has the ring inside its edge.
+    for (const html of [rows.link(focus), rows.action(focus), rows.group(focus), `<nav class="hw-secondary-nav"><ul><li><a id="row" href="/"${focus}>Requests</a></li></ul></nav>`]) expect(ring(html), html).toEqual(['3px', 'calc(-1 * 3px)']);
+    for (const html of [`<header class="hw-mobile-top-bar"><a id="row" class="hw-mobile-top-bar-back" href="/"${focus}>Back</a></header>`, `<footer class="hw-portal-footer"><nav class="hw-portal-footer-group"><a id="row" class="hw-link" href="/"${focus}>Privacy</a></nav></footer>`, `<footer class="hw-portal-footer"><button id="row"${focus}>Contact</button></footer>`,
+      `<section class="hw-site-verification"><details><summary id="row"${focus}>How to know</summary></details></section>`, `<section class="hw-site-verification"><a id="row" class="hw-link" href="/"${focus}>Licence</a></section>`]) expect(ring(html), html).toEqual(['3px', '4px']);
+  });
+});
+
 describe('the frame around the rows', () => {
   const wide = palette('dga', 'light'), folded = palette('dga', 'light', ['(scripting: enabled) and (max-width: 63.999rem)']), phone = palette('dga', 'light', ['(max-width: 47.999rem)']), tall = palette('dga', 'light', ['(max-width: 47.999rem)', '(max-width: 47.999rem) and (min-height: 30rem)']), paper = palette('dga', 'light', ['print']);
   const side = (attributes: string) => `<nav class="hw-side-navigation hw-navigation-drawer-nav"${attributes}><button class="hw-button hw-side-navigation-toggle" data-variant="secondary">Services</button><div class="hw-side-navigation-header">x</div><div class="hw-side-navigation-body"><ul></ul></div></nav>`;

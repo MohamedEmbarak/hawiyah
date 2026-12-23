@@ -47,6 +47,8 @@ export type NavigationItem<Own = NavigationItemText> = NavigationLinkItem<Own> |
 export type AnyNavigationItem = NavigationItem<object>;
 /** The part of an entry that holds others. */
 interface Parent<Entry> { id: string; href?: string; children?: readonly Entry[] }
+/** A link of a header or a footer, or what holds some. */
+interface LinkHolder { external?: boolean; links?: readonly LinkHolder[]; groups?: readonly LinkHolder[] }
 
 export type NavigationItemKind = 'section' | 'action' | 'disabled' | 'group' | 'link' | 'text';
 
@@ -83,6 +85,11 @@ export function getNavigationGroupEntries<Entry extends { id: string }>(item: Pa
 /** Whether the entry is rendered as a link with aria-current="page". An external link never is: it leads to another site. */
 export function isNavigationLinkCurrent(item: { href?: string; current?: boolean; external?: boolean }): boolean {
   return Boolean(item.current && item.href && !item.external);
+}
+
+/** Whether a list of links holds one of another site: the links of a header with their groups, or the columns of a footer. */
+export function hasExternalLink(items: readonly LinkHolder[] | undefined): boolean {
+  return items?.some(item => item.external || hasExternalLink(item.links) || hasExternalLink(item.groups)) ?? false;
 }
 
 /** Whether a link rendered inside the entry, or the entry itself as a link, is the current page. */

@@ -2,7 +2,6 @@ import { computed, defineComponent, h, mergeProps, nextTick, ref, watch } from "
 import type { PropType } from "vue";
 import { formatCalendarDate, getCalendarMonth, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from "@hawiyah/core";
 import type { CalendarDay, CalendarSystem, HeadingLevel } from "@hawiyah/core";
-import { hasText } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
 import { Tooltip } from "./tooltip.js";
 import { calendarOwner, headingTag, needText, optionalText, ownText, rootLabel, sharedText, useFormReset, useSettings, useTextOwner, useValue } from "./shared.js";

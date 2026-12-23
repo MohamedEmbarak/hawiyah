@@ -4,13 +4,18 @@ import { getFirstInvalidControl, getValidateOn, getValidationIssue, observeFormS
 afterEach(() => { document.body.replaceChildren(); });
 const page = (html: string) => { document.body.innerHTML = html; return document.body; };
 const input = (selector: string) => document.querySelector<HTMLInputElement>(selector)!;
-const order = ['valueMissing', 'typeMismatch', 'patternMismatch', 'tooLong', 'tooShort', 'rangeUnderflow', 'rangeOverflow', 'stepMismatch', 'badInput'] as const;
+const order = ['badInput', 'valueMissing', 'typeMismatch', 'patternMismatch', 'tooLong', 'tooShort', 'rangeUnderflow', 'rangeOverflow', 'stepMismatch'] as const;
 
 describe('getValidationIssue', () => {
   it('[ISSUE-01] names the first failure in one fixed order', () => {
     // Each issue together with all that come after it.
     order.forEach((issue, index) => expect(getValidationIssue(Object.fromEntries(order.map((name, at) => [name, at >= index])))).toBe(issue));
     expect(getValidationIssue({})).toBeUndefined(); expect(getValidationIssue(null)).toBeUndefined(); expect(getValidationIssue(undefined)).toBeUndefined();
+  });
+
+  it('[ISSUE-03] does not call a text missing that is there and cannot be read, as the browser does not either', () => {
+    // A required number field with "1e", or a required date with one part: the value is empty.
+    expect(getValidationIssue({ valueMissing: true, badInput: true })).toBe('badInput'); expect(getValidationIssue({ valueMissing: true, badInput: false })).toBe('valueMissing');
   });
 
   it('[ISSUE-02] reads the validity of real controls, and a custom validity is no issue of its own', () => {

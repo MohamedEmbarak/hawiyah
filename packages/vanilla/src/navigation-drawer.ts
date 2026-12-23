@@ -1,4 +1,4 @@
-import { createCleanup, whenLinkFollowed } from '@hawiyah/core/internal';
+import { createCleanup, hasText, whenLinkFollowed } from '@hawiyah/core/internal';
 import { createDrawer } from './drawer.js';
 import type { DialogController, DialogOptions } from './dialog.js';
 import { eventElement, named, remember, text, writeText } from './dom.js';
@@ -18,7 +18,7 @@ export function createNavigationDrawer(dialog: HTMLDialogElement, options: Navig
   remember(scope, navigation, ['aria-label']);
   dialog.classList.add('hw-dialog', 'hw-drawer', 'hw-navigation-drawer');
   if (!dialog.hasAttribute('data-side')) dialog.dataset.side = 'start';
-  if (options.navigationLabel !== undefined || !named(navigation)) writeText(navigation, 'aria-label', 'NavigationDrawer', 'navigationLabel', text(dialog, 'navigationLabel', options.navigationLabel));
+  if (hasText(options.navigationLabel) || !named(navigation)) writeText(navigation, 'aria-label', 'NavigationDrawer', 'navigationLabel', text(dialog, 'navigationLabel', options.navigationLabel));
   const list = enhanceNavigationList(scope, dialog, navigation, options);
   let drawer: DialogController;
   // The current page may have moved while the drawer was closed: the groups follow it each time the drawer is shown.

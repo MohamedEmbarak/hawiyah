@@ -2,7 +2,7 @@
 // release. The published adapters depend on this exact version of @hawiyah/core, so the two always fit. An application
 // imports from @hawiyah/core. Both entries export from the same modules, so state such as the text warnings exists once.
 export { prepareAnnouncer } from './announce.js';
-export { createCleanup } from './cleanup.js';
+export { createCleanup, undoOnError } from './cleanup.js';
 export type { CleanupScope } from './cleanup.js';
 export { openWithFocus } from './dialog.js';
 export { isDisabled, restoreFocus, restoreFocusAfterClose } from './focus.js';
@@ -55,7 +55,7 @@ export type { ContentNavigationOptions, ContentNavigationObserver } from './cont
 export { getFragmentHref, getFragmentId, bindFragmentLink } from './fragment-link.js';
 export type { FragmentLink, FragmentLinkOptions } from './fragment-link.js';
 export { foldNavigation, isLinkNavigationHandled, whenLinkFollowed } from './link-navigation.js';
-export { getNavigationItemKind, getNavigationEntries, isNavigationLinkCurrent, isNavigationGroupCurrent, isNavigationGroupOpen, getNavigationCurrentId, revealNavigationCurrent, revealNavigationRow } from './navigation-list.js';
+export { getNavigationItemKind, getNavigationEntries, hasExternalLink, isNavigationLinkCurrent, isNavigationGroupCurrent, isNavigationGroupOpen, getNavigationCurrentId, revealNavigationCurrent, revealNavigationRow } from './navigation-list.js';
 export type { AnyNavigationItem, NavigationItemKind } from './navigation-list.js';
 export { getNavigationGroups, getOpenNavigationGroups, toggleNavigationGroup, followNavigationGroups, isNavigationCurrentShown, checkNavigationActions } from './navigation-groups.js';
 export type { NavigationGroup } from './navigation-groups.js';

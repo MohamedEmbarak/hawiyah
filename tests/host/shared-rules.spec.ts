@@ -39,6 +39,31 @@ for (const dir of ['ltr', 'rtl'] as const)
     }
   });
 
+for (const dir of ['ltr', 'rtl'] as const)
+  test(`shared-rules [mark-parent] the mark stays with its icon, also in a browser without :has() (${dir})`, async ({ page }) => {
+    const place = async (name: string) => {
+      const icon = await box(look(page, name).locator('.hw-icon')), own = await box(mark(page, name));
+      return { gap: dir === 'ltr' ? own.left - icon.right : icon.left - own.right, middle: own.top + own.height / 2, top: icon.top, bottom: icon.bottom };
+    };
+    await openCase(page, 'shared-rules', { lang: dir === 'rtl' ? 'ar' : 'en', adapters });
+    // On the corner of the link, which is as large as its icon.
+    const corner = await place('link');
+    expect(corner.gap).toBeLessThan(-10); expect(corner.middle).toBeCloseTo(corner.top + 4.5, 0);
+    // The sheet as Firefox 120 reads it, the oldest browser of the library: it drops what it does not know.
+    await page.route('**/*.css', async (route) => {
+      const response = await route.fetch(), css = await response.text(), old = css.replace(/[^{}]*:has\(> \.hw-indicator-mark\)[^{]*\{[^}]*\}/, '').replace(/@supports not selector\(:has\(\*\)\)/, '@media all');
+      await route.fulfill({ response, body: old });
+    });
+    await page.reload(); await expect(mark(page, 'link')).toBeVisible();
+    expect(await computed(look(page, 'link'), ['position'])).toEqual({ position: 'static' });
+    const line = await place('link');
+    expect(line.gap).toBeGreaterThanOrEqual(0); expect(line.gap).toBeLessThanOrEqual(16);
+    expect(line.middle).toBeGreaterThan(line.top); expect(line.middle).toBeLessThan(line.bottom);
+    // A button has its place from its own sheet, so its mark stands on the corner in every browser.
+    const button = await box(look(page, 'button')), own = await box(mark(page, 'button'));
+    expect(button.top - own.top).toBeGreaterThan(0); expect(dir === 'ltr' ? own.right - button.right : button.left - own.left).toBeGreaterThan(0);
+  });
+
 test('shared-rules [mark-forced] forced colours give the mark an edge and keep its size', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'WebKit has no forced colours.');
   await page.emulateMedia({ forcedColors: 'active' });
