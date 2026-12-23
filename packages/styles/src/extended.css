@@ -273,8 +273,9 @@ input.hw-pin-input, .hw-pin-input input:not([type='hidden']) { --hw-field-height
 /* Alternative native adapter anatomy uses the same visual contract. */
 .hw-popover-panel > :first-child { margin-block-start: 0; }.hw-popover-panel > :last-child { margin-block-end: 0; }
 .hw-popover-panel > :is(h2, h3) { margin-block-end: var(--hw-space-3); font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); }
-.hw-toggle-group > :is(.hw-hint, .hw-error) { flex-basis: 100%; margin-block: var(--hw-space-2) 0; }
-.hw-toggle-group > .hw-error { margin-block-start: calc(var(--hw-space-2) + var(--hw-profile-error-offset, 0px)); }
+/* The gap between the segments stands above the hint and the error too. */
+.hw-toggle-group > :is(.hw-hint, .hw-error) { flex-basis: 100%; margin-block: calc(var(--hw-space-2) - var(--_hw-segment-gap, 0px)) 0; }
+.hw-toggle-group > .hw-error { margin-block-start: calc(var(--hw-space-2) + var(--hw-profile-error-offset, 0px) - var(--_hw-segment-gap, 0px)); }
 .hw-pin-slots { display: flex; flex-wrap: wrap; gap: var(--hw-space-2); direction: ltr; }
 .hw-pin-slots > span { display: grid; place-items: center; inline-size: 2.5rem; min-block-size: 2.75rem; border: 1px solid var(--hw-color-border-strong); border-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); background: var(--hw-color-surface); font-family: var(--hw-font-mono); font-size: var(--hw-text-lg); }
 /* The cells follow the state of the input whose digits they show. */

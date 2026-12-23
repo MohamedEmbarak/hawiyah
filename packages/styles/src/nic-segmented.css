@@ -43,7 +43,8 @@
   --hw-profile-segment-mobile-flex: initial;
 }
 .hw-toggle-group:not([data-variant='outline']) {
-  gap: var(--hw-profile-segment-gap, var(--hw-space-1));
+  --_hw-segment-gap: var(--hw-profile-segment-gap, var(--hw-space-1));
+  gap: var(--_hw-segment-gap);
   padding: var(--hw-profile-segment-group-padding, var(--hw-space-1));
   border-width: var(--hw-profile-segment-group-border, 1px);
   background: var(--hw-profile-segment-group-background, var(--hw-color-surface-muted));

@@ -76,7 +76,7 @@ export async function looks(page: Page, adapter: Adapter, selector: string, text
 
 /** What another adapter must show too. Each browser counts a height in fractions of a pixel of its own, which change with the place on the page. */
 export function like(all: Record<string, Look>): Record<string, Look> {
-  return Object.fromEntries(Object.entries(all).map(([name, look]) => [name, { ...look, height: expect.closeTo(look.height, 0) }]));
+  return Object.fromEntries(Object.entries(all).map(([name, look]) => [name, { ...look, height: expect.closeTo(look.height, 0) as unknown as number }]));
 }
 
 /** Colour tokens as flat colours. */

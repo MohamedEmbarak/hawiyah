@@ -360,15 +360,17 @@ test.describe('LOOK-03 choices and groups', () => {
 
 for (const id of ['LOOK-02', 'LOOK-03']) for (const lang of languages) test(`${id} the label, the hint and the error have one size, one colour and one distance (${lang})`, async ({ page }) => {
   await openLook(page, id, { lang });
-  // These hold their label, hint and error in a frame of their own.
-  const framed = (theme: string, control: string) => ['file', 'multi'].includes(control) || theme === 'hawiyah' && ['segments', 'several'].includes(control);
   for (const theme of themes) {
     await wear(page, theme); const reference = await wording(page, 'vanilla', 'error'), standard = Object.values(reference).find((words) => words.label)!;
     for (const adapter of ADAPTERS) {
       const all = await wording(page, adapter, 'error'); expect(all, `${theme} ${adapter} against vanilla`).toEqual(reference);
       for (const [name, { label, hint, error }] of Object.entries(all)) {
         const where = `${theme} ${adapter} ${name}`; expect([(label ?? standard.label)!.text, hint!.text, error!.text], where).toEqual([standard.label!.text, standard.hint!.text, standard.error!.text]);
-        if (!framed(theme, name.split(' ')[0]!)) expect([label ? label.gap : 8, hint!.gap, error!.gap], where).toEqual([8, 8, theme === 'hawiyah' ? 8 : 4]);
+        // The rows in the frame of a multi-select and of a file area stand 12px apart. DGA sets the error 4px nearer to the hint everywhere.
+        const control = name.split(' ')[0]!, framed = ['file', 'multi'].includes(control), row = framed ? 12 : 8;
+        expect([hint!.gap, error!.gap], where).toEqual([row, theme === 'hawiyah' ? row : row - 4]);
+        // The hawiyah theme draws a box around the default segments. Its edge and padding stand between them and the label.
+        if (label && !framed) expect(label.gap, where).toBe(theme === 'hawiyah' && ['segments', 'several'].includes(control) ? 13 : 8);
       }
     }
   }
