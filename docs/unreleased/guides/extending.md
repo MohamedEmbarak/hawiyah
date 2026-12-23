@@ -188,7 +188,7 @@ When a block needs structure that the parts do not offer, the [note on extension
 
 ## Select the parts of a component
 
-The parts of a component have classes, such as `hw-card-body` for the body of a card and `hw-content-nav` for the root of a content navigation. The `@hawiyah/styles` README lists these classes with their elements and their state attributes, and the custom properties of each component with their defaults. The package exports the same list as `@hawiyah/styles/parts.json`, which a test or an editor of the application can read. What the list holds stays until the next major version. A class that it does not hold is private, also when its name begins with hw-.
+The parts of a component have classes, such as `hw-card-body` for the body of a card and `hw-content-nav` for the root of a content navigation. The `@hawiyah/styles` README lists these classes with their state attributes, and the custom properties of each component with their defaults. The package exports the same list, with the element of each part, as `@hawiyah/styles/parts.json`, which a test or an editor of the application can read. What the list holds stays until the next major version. A class that it does not hold is private, also when its name begins with hw-.
 
 With these classes an application places a part on its own page: its width, its position, or whether it is printed.
 

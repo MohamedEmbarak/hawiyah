@@ -3,7 +3,7 @@
   "parts": [
     {
       "class": "hw-avatar",
-      "element": "span, hw-avatar",
+      "element": "span, img, hw-avatar",
       "description": "The picture of a person, or the initials.",
       "attributes": {
         "data-size": ["sm", "md", "lg", "xl", "40", "64", "80", "120"],
