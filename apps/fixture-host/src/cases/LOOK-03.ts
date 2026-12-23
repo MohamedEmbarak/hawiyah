@@ -27,7 +27,7 @@ const texts = (t: FixtureContext['t']) => ({
   date: { locale: t('en', 'ar'), label: t('Submission date', 'تاريخ التقديم'), previousLabel: t('Previous month', 'الشهر السابق'), nextLabel: t('Next month', 'الشهر التالي') },
   rate: t('Rate the service', 'قيم الخدمة'), getRatingLabel: (value: number, max: number) => t(`${value} of ${max}`, `${value} من ${max}`),
 });
-const narrow = 'max-inline-size: 15rem';
+const narrow = 'max-inline-size: 15rem', sides = ['lower', 'upper'] as const;
 
 const fixture: FixtureCase = {
   vanilla(root, { t }) {
@@ -45,8 +45,8 @@ const fixture: FixtureCase = {
         case 'checkbox-group': return `<fieldset class="hw-field hw-checkbox-group" style="${narrow}" data-hw="checkbox-group"${group}><legend class="hw-label">${text.contact}</legend><div class="hw-choice-list">${options('checkbox')}</div>${message}</fieldset>`;
         case 'segments': case 'segments-outline': return segments(kind === 'segments' ? 'segmented' : 'outline', false);
         case 'several': case 'several-outline': return segments(kind === 'several' ? 'segmented' : 'outline', true);
-        case 'slider': return `<div class="hw-field"><label class="hw-label" for="${id}">${text.copies}</label><input class="hw-slider" id="${id}" type="range" min="1" max="10" value="5"${disabled}${state === 'read-only' ? ' readonly aria-readonly="true"' : ''}${invalid}>${message}</div>`;
-        case 'range': return `<fieldset class="hw-field hw-range-slider" data-hw="range-slider"${group}><legend class="hw-label">${text.price}</legend>${(['lower', 'upper'] as const).map((side) => `<label class="hw-label">${text[side]}<input class="hw-slider" type="range" min="0" max="100" value="${side === 'lower' ? 20 : 60}" data-hw-${side}${state === 'read-only' ? ' readonly aria-readonly="true"' : ''}></label>`).join('')}${message}</fieldset>`;
+        case 'slider': return `<div class="hw-field"><label class="hw-label" for="${id}">${text.copies}</label><input class="hw-slider" id="${id}" type="range" data-hw="slider" min="1" max="10" value="5"${disabled}${state === 'read-only' ? ' readonly aria-readonly="true"' : ''}${invalid}>${message}</div>`;
+        case 'range': return `<fieldset class="hw-field hw-range-slider" data-hw="range-slider"${group}><legend class="hw-label">${text.price}</legend><div class="hw-range-slider-labels">${sides.map((side) => `<span><label class="hw-label" for="${id}-${side}">${text[side]}</label></span>`).join('')}</div><div class="hw-range-slider-track">${sides.map((side) => `<input class="hw-slider" id="${id}-${side}" type="range" min="0" max="100" value="${side === 'lower' ? 20 : 60}" data-hw-${side}>`).join('')}</div>${message}</fieldset>`;
         case 'calendar': return `<div class="hw-calendar" data-hw="calendar" data-hw-locale="${text.date.locale}" aria-label="${text.date.label}" data-hw-previous-label="${text.date.previousLabel}" data-hw-next-label="${text.date.nextLabel}" data-hw-value="2026-03-12"${state === 'disabled' ? ' data-hw-disabled="true"' : state === 'read-only' ? ' data-hw-readonly="true"' : ''}></div>`;
         default: return `<fieldset class="hw-field hw-rating" data-hw="rating"${group}><legend class="hw-label">${text.rate}</legend>${[1, 2, 3, 4, 5].map((value) => `<label><input type="radio" name="${id}" value="${value}" aria-label="${text.getRatingLabel(value, 5)}"${value === 3 ? ' checked' : ''}${locked}><span aria-hidden="true">★</span></label>`).join('')}${message}</fieldset>`;
       }

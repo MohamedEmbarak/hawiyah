@@ -223,7 +223,7 @@ test.describe('LOOK-02 fields', () => {
 
 test.describe('LOOK-03 choices and groups', () => {
   /** The parts of every slider, which the sheet colours through these variables. */
-  const sliders = (page: Page, adapter: Adapter) => section(page, adapter).evaluate((root) => Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-look^="slider"], [data-look^="range"]')].map((holder) => [holder.dataset.look!, [...holder.querySelectorAll('input[type="range"]')].map((input) => ['edge', 'track', 'thumb', 'ring'].map((part) => getComputedStyle(input).getPropertyValue(`--_hw-slider-${part}`)).join())])));
+  const sliders = (page: Page, adapter: Adapter) => section(page, adapter).evaluate((root) => Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-look^="slider"], [data-look^="range"]')].map((holder) => [holder.dataset.look!, [...holder.querySelectorAll('input[type="range"], .hw-range-slider-track')].map((part) => ['edge', 'fill', 'thumb', 'ring'].map((name) => getComputedStyle(part).getPropertyValue(`--_hw-slider-${name}`)).join())])));
   for (const mode of modes) test(`LOOK-03 a choice shows read-only, unavailable and an error in its own way (${mode})`, async ({ page }) => {
     await openLook(page, 'LOOK-03', { mode });
     for (const theme of themes) {
