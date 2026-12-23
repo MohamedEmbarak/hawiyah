@@ -418,7 +418,8 @@ for (const check of [
     name: "Vanilla Tabs",
     entry: 'export {createTabs} from "@hawiyah/vanilla";',
     forbidden: /data-hw-combobox|data-hw-tooltip|hw-calendar|2423999/,
-    budget: 6144,
+    // The shared texts of enhance(root, settings) and the clean-up scope are about a third of it.
+    budget: 8192,
   },
 ]) {
   writeFileSync(resolve(consumer, "minimal.ts"), check.entry);
