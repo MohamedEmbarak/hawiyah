@@ -36,6 +36,7 @@ import {ResultsView as ResultsViewBase} from './results-view.js';
 import { Card as CardBase } from './card.js';
 import { Collapsible as CollapsibleBase } from './collapsible.js';
 import { Feedback as FeedbackBase } from './feedback.js';
+import { RatingFeedback as RatingFeedbackBase } from './rating-feedback.js';
 import { FilterGroup as FilterGroupBase } from './filter-panel.js';
 import { Link as LinkBase } from './link.js';
 import { Menu as MenuBase } from './menu.js';
@@ -134,6 +135,7 @@ export const TreeView = TreeViewBase as unknown as WithExposed<typeof TreeViewBa
 export const Rating = RatingBase as unknown as WithNativeAttributes<typeof RatingBase, FieldsetHTMLAttributes, NativeElement<HTMLFieldSetElement>>;
 export const RangeSlider = RangeSliderBase as unknown as WithExposed<typeof RangeSliderBase, NativeElement<HTMLFieldSetElement>>;
 export const Feedback = FeedbackBase as unknown as WithExposed<typeof FeedbackBase, NativeElement>;
+export const RatingFeedback = RatingFeedbackBase as unknown as WithExposed<typeof RatingFeedbackBase, NativeElement>;
 // With `multiple` the value is a list and without it a string, so a strict template takes a string ref or a list ref.
 type Chosen<Multiple extends boolean, List> = Multiple extends true ? List : string;
 type ToggleGroupProps<Multiple extends boolean> = Omit<InstanceType<typeof ToggleGroupBase>['$props'], 'multiple' | 'modelValue' | 'defaultValue' | 'onUpdate:modelValue'> & {

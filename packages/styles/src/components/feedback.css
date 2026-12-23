@@ -1,9 +1,11 @@
 .hw-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-4); padding: var(--hw-space-5); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-canvas); }
+/* A word that is longer than its place, in an answer, a reason or a message, is broken there and does not widen the page. */
+.hw-feedback, .hw-rating-feedback { overflow-wrap: anywhere; }
 .hw-feedback > p:not(.hw-feedback-success) { margin: 0; font-size: var(--hw-text-sm); }
 .hw-feedback > p:first-child:not(.hw-feedback-success) { flex: 1 1 12rem; font-size: var(--hw-text-md); font-weight: var(--hw-weight-semibold); }
 .hw-feedback [role='status'] { flex-basis: 100%; color: var(--hw-color-primary-text); }
 /* Out of the row while it has nothing to say, so it brings no gap; it stays in the page and is announced when it is filled. */
-.hw-feedback [role='status']:empty { position: absolute; }
+.hw-feedback [role='status']:empty, .hw-rating-feedback > [role='status']:empty { position: absolute; }
 /* The answers are toggle buttons, and the chosen one has the look of a button that stays pressed. While no answer is accepted
    it keeps a fill that the other one has not. */
 .hw-feedback .hw-button[aria-pressed='true'] {
@@ -18,11 +20,11 @@
 .hw-feedback .hw-button[aria-pressed='true']:is(:hover, :active):not(:disabled, [aria-disabled='true']) { --hw-button-fg: var(--_hw-primary-text-deep); }
 .hw-feedback .hw-button[aria-pressed='false'] { --hw-button-disabled-bg: transparent; }
 .hw-feedback .hw-button[aria-pressed] { --hw-button-disabled-border: var(--hw-color-border); }
-/* The step after the answer: reasons, comment and the button that sends. It is selected by its name, so that nothing else in
-   the component gets a display. */
-.hw-feedback-comment { display: grid; gap: var(--hw-space-3); flex-basis: 100%; }
-.hw-feedback-comment[hidden] { display: none; }
-.hw-feedback-comment > .hw-button { justify-self: start; }
+/* The step after the answer of Feedback and RatingFeedback: reasons, comment and the button that sends. It is selected by its
+   name, so that nothing else in the component gets a display. */
+.hw-feedback-comment, .hw-rating-feedback-comment { display: grid; gap: var(--hw-space-3); flex-basis: 100%; }
+:is(.hw-feedback-comment, .hw-rating-feedback-comment)[hidden] { display: none; }
+:is(.hw-feedback-comment, .hw-rating-feedback-comment) > .hw-button { justify-self: start; }
 /* The thanks of Feedback and RatingFeedback, in the place of the question and the answer. The message can hold a link, so the
    icon stands beside its first line without cutting the text into columns. */
 .hw-feedback-success {
@@ -80,8 +82,8 @@
 .hw-feedback:is([data-choice-variant='icon'], [data-choice-variant='icon-text']) .hw-feedback-icon { display: inline-block; }
 .hw-feedback[data-choice-variant='icon'] .hw-feedback-actions .hw-button { min-inline-size: var(--hw-control-height); padding-inline: var(--hw-space-2); }
 /* Reasons for the current answer: a group of checkboxes before the comment field, without a box of its own. */
-.hw-feedback .hw-feedback-reasons { margin: 0; padding: 0; border: 0; min-inline-size: 0; gap: var(--hw-space-2); }
-.hw-feedback .hw-feedback-reasons > legend { padding: 0; margin-block-end: var(--hw-space-2); }
+:is(.hw-feedback, .hw-rating-feedback) .hw-feedback-reasons { margin: 0; padding: 0; border: 0; min-inline-size: 0; gap: var(--hw-space-2); }
+:is(.hw-feedback, .hw-rating-feedback) .hw-feedback-reasons > legend { padding: 0; margin-block-end: var(--hw-space-2); }
 /* On a small screen the answers stand below the question. Two short ones share the row, long ones take it one by one, and the
    button that sends has the full width. */
 @media (max-width: 39.999rem) {

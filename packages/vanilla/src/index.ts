@@ -62,6 +62,7 @@ import { createCalendar } from './calendar.js';
 import { createDatePicker } from './date-picker.js';
 import { createToggleGroup } from './toggle-group.js';
 import { createFeedback } from './feedback.js';
+import { createRatingFeedback } from './rating-feedback.js';
 import { createCookieConsent } from './cookie-consent.js';
 import { createTreeView } from './tree-view.js';
 import { createCarousel } from './carousel.js';
@@ -75,6 +76,8 @@ export { createCalendar, createDatePicker };
 export { createToggleGroup, createFeedback, createCookieConsent, createTreeView, createCarousel, createDataTable };
 export type { ToggleGroupOptions, ToggleGroupController } from './toggle-group.js';
 export type { FeedbackOptions, FeedbackController, FeedbackStatus, FeedbackValue } from './feedback.js';
+export { createRatingFeedback };
+export type { RatingFeedbackOptions, RatingFeedbackController, RatingFeedbackValue } from './rating-feedback.js';
 export type { ConsentChoice, CookieConsentOptions, CookieConsentController } from './cookie-consent.js';
 export type { TreeViewOptions, TreeViewController, TreeViewNode } from './tree-view.js';
 export type { CarouselOptions, CarouselController } from './carousel.js';
@@ -156,6 +159,7 @@ const factories = {
   'radio-group': createRadioGroup,
   'range-slider': createRangeSlider,
   rating: createRating,
+  'rating-feedback': createRatingFeedback,
   'results-view': createResultsView,
   'search-field': createSearchField,
   'side-navigation': createSideNavigation,

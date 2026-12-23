@@ -14,7 +14,8 @@
   hw-summary-list, hw-summary-card, hw-confirmation-panel, hw-step-progress,
   hw-filter-panel, hw-filter-group, hw-results-view,
   hw-date-fields, hw-identifier-field,
-  hw-progress, hw-meter, hw-description-list, hw-timeline, hw-notification-list, hw-feedback
+  hw-progress, hw-meter, hw-description-list, hw-timeline, hw-notification-list, hw-feedback,
+  hw-rating-feedback
 ):where(:not([hidden])) { display: block; }
 /* Wide content scrolls inside these hosts instead of widening a narrow parent. */
 :where(hw-table, hw-data-table, hw-carousel):where(:not([hidden])) { display: block; min-inline-size: 0; max-inline-size: 100%; }

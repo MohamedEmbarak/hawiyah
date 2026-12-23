@@ -1,0 +1,35 @@
+/* The question about a service that is answered with stars. The step that the first star opens, its reasons and the thanks have
+   the looks of feedback.css. */
+.hw-rating-feedback {
+  display: grid;
+  min-inline-size: 0;
+  padding: var(--hw-space-5);
+  border: 1px solid var(--hw-color-border);
+  border-radius: var(--hw-radius-lg);
+  background: var(--hw-color-canvas);
+  color: var(--hw-color-text);
+  font-family: var(--hw-font-sans);
+  font-size: var(--hw-text-md);
+  line-height: var(--hw-leading-normal);
+}
+.hw-rating-feedback > :is(h1, h2, h3, h4, h5, h6) { margin: 0; color: var(--hw-color-heading); font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
+.hw-rating-feedback > .hw-rating-feedback-description { margin: 0; margin-block-start: var(--hw-space-1); color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
+/* What others have said: the application writes the numbers as text beside the stars. */
+.hw-rating-feedback-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-1) var(--hw-space-3); min-inline-size: 0; margin-block-start: var(--hw-space-2); color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
+.hw-rating-feedback-summary:empty { display: none; }
+/* The heading shows the question, and the legend says it to a reader who comes to the stars with the keyboard. */
+.hw-rating-feedback .hw-rating > legend { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hw-rating-feedback > :is(.hw-rating, hw-rating) { margin-block-start: var(--hw-space-3); }
+.hw-rating-feedback-comment { margin-block-start: var(--hw-space-4); }
+@media (max-width: 47.999rem) {
+  .hw-rating-feedback-comment > .hw-button { justify-self: stretch; }
+}
+/* From this width on the stars stand at the end, beside the question and what belongs to it. The first row takes the height
+   that the stars need, so a question alone stands in the middle of them. */
+@media (min-width: 48rem) {
+  .hw-rating-feedback { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto; column-gap: var(--hw-space-6); }
+  .hw-rating-feedback > * { grid-column: 1 / -1; }
+  .hw-rating-feedback > :is(h1, h2, h3, h4, h5, h6, .hw-rating-feedback-description, .hw-rating-feedback-summary) { grid-column: 1; }
+  .hw-rating-feedback > :is(h1, h2, h3, h4, h5, h6) { align-self: center; }
+  .hw-rating-feedback > :is(.hw-rating, hw-rating) { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin-block-start: 0; }
+}
