@@ -3,7 +3,7 @@ import { markup, qualityCases } from './quality';
 import { accessibilityTree, clipped, doubleTextSize, expectFocus, findRoles, NARROW, reported, tabOrder, WIDE } from './request-parts';
 import { ADAPTERS, box, openCase, section, type Adapter } from './support';
 
-const STATES = ['results-view', 'results-view-loading', 'results-view-empty', 'results-view-error'] as const;
+const STATES = ['results-view', 'results-view-loading', 'results-view-empty', 'results-view-error', 'results-view-more'] as const;
 const root = (page: Page, adapter: Adapter) => section(page, adapter).locator('.hw-results');
 const header = (page: Page, adapter: Adapter) => root(page, adapter).locator('.hw-results-header');
 const status = (page: Page, adapter: Adapter) => root(page, adapter).locator('.hw-results-status');
@@ -40,6 +40,8 @@ for (const adapter of ADAPTERS) {
       expect(await clipped(page, adapter)).toEqual([]);
       const narrow = await box(header(page, adapter)), controls = await box(header(page, adapter).locator('.hw-results-controls'));
       expect(controls.top).toBeGreaterThan((await box(status(page, adapter))).bottom);
+      const first = await box(select(page, adapter, 0)), second = await box(select(page, adapter, 1));
+      expect(Math.abs(first[start] - second[start]), 'the selects start at one line').toBeLessThan(1);
       for (const index of [0, 1]) {
         const { left, right } = await box(select(page, adapter, index));
         expect(left).toBeGreaterThanOrEqual(narrow.left - 0.5);
@@ -157,6 +159,19 @@ for (const adapter of ADAPTERS) {
     }
   });
 
+  test(`RESULTS-VIEW-13 ${adapter}: a retry with the mouse leads to the heading when its button goes`, async ({ page, context }) => {
+    await openCase(page, 'request-list', { adapters: [adapter], viewport: WIDE });
+    await context.setOffline(true);
+    await select(page, adapter, 0).selectOption('oldest');
+    const retry = root(page, adapter).locator('.hw-alert button');
+    await expect(retry).toBeVisible();
+    await page.evaluate(() => { document.body.dataset.hold = ''; });
+    await context.setOffline(false);
+    await retry.click();
+    await expect(root(page, adapter)).toHaveAttribute('data-status', 'loading');
+    await expectFocus(page, 'title');
+  });
+
   test(`RESULTS-VIEW-10 ${adapter}: the text of the status is in view while no empty message shows`, async ({ page }) => {
     await openCase(page, 'results-view-empty', { adapters: [adapter], viewport: WIDE });
     const width = async () => (await box(status(page, adapter))).width, text = 'No request matches the filters';
@@ -166,6 +181,58 @@ for (const adapter of ADAPTERS) {
     await root(page, adapter).locator('.hw-empty').evaluate((message) => { message.remove(); });
     expect(await width()).toBeGreaterThan(100);
     expect(await clipped(page, adapter)).toEqual([]);
+  });
+}
+
+/** Collects what the status of the view says from now on, and holds the answers of the application back. */
+const watchStatus = (page: Page, adapter: Adapter) => status(page, adapter).evaluate((node) => {
+  document.body.dataset.hold = '';
+  const said: string[] = (node as HTMLElement & { said?: string[] }).said = [];
+  new MutationObserver(() => said.push(node.textContent!)).observe(node, { characterData: true, childList: true, subtree: true });
+});
+const said = (page: Page, adapter: Adapter) => status(page, adapter).evaluate((node) => (node as HTMLElement & { said: string[] }).said);
+const answer = (page: Page) => page.evaluate(() => { delete document.body.dataset.hold; });
+const ring = (page: Page, adapter: Adapter) => root(page, adapter).locator('.hw-results-more button').evaluate((button) => { const { content, borderTopWidth, inlineSize } = getComputedStyle(button, '::after'); return content === 'none' ? null : [borderTopWidth, inlineSize]; });
+
+for (const adapter of ADAPTERS) {
+  test(`RESULTS-VIEW-11 ${adapter}: the button that loads more keeps the focus while it is busy, then the first new result has it`, async ({ page }) => {
+    await openCase(page, 'results-view-more', { adapters: [adapter], viewport: { width: 1280, height: 500 } });
+    const button = root(page, adapter).locator('.hw-results-more button'), links = root(page, adapter).locator('.hw-results-content a');
+    await watchStatus(page, adapter);
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(await ring(page, adapter)).toEqual(['2px', '20px']);
+    await expect(button).toHaveCSS('cursor', 'progress');
+    await page.keyboard.press('Enter');
+    await expectFocus(page, 'more');
+    expect(await reported(page, adapter)).toEqual([{ loadMore: true }]);
+    await answer(page);
+    await expect(links).toHaveCount(18);
+    await expectFocus(page, 'link 9');
+    await expect(links.nth(8)).toBeInViewport();
+    expect(await said(page, adapter), 'read once').toEqual(['18 of 28 requests']);
+    await expect(button).not.toHaveAttribute('aria-busy');
+    expect(await ring(page, adapter)).toBeNull();
+  });
+
+  test(`RESULTS-VIEW-12 ${adapter}: after a click the page stays where it is, and the last batch takes the button away`, async ({ page }) => {
+    await openCase(page, 'results-view-more', { adapters: [adapter], viewport: { width: 1280, height: 500 } });
+    const button = root(page, adapter).locator('.hw-results-more button'), links = root(page, adapter).locator('.hw-results-content a');
+    await button.click();
+    await expect(links).toHaveCount(18);
+    await expectFocus(page, 'link 9');
+    // The reader has scrolled up to read while the answer is on its way.
+    await page.evaluate(() => { document.body.dataset.hold = ''; });
+    await button.click();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await answer(page);
+    await expect(links).toHaveCount(28);
+    await expect(button).toBeHidden();
+    await expectFocus(page, 'link 19');
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await page.keyboard.press('Tab');
+    await expectFocus(page, 'link 20');
   });
 }
 

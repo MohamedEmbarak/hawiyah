@@ -18,6 +18,7 @@ const control = (id: string, label: string, options: string) => `<div class="hw-
 const viewMarkup = `<section class="hw-results" data-status="ready" aria-labelledby="{id}-title"><div class="hw-results-header hw-toolbar"><h2 class="hw-results-title" id="{id}-title" tabindex="-1">Requests</h2><p class="hw-results-status" role="status">24 requests</p><div class="hw-results-controls">${control('sort', 'Sort by', '<option value="new">Newest</option><option value="old">Oldest</option>')}${control('page-size', 'Per page', '<option value="10">10</option><option value="25">25</option>')}<button>Grid</button></div></div><div class="hw-results-content"><ul></ul></div><div class="hw-results-pagination"><nav></nav></div></section>`;
 const emptyMarkup = '<div class="hw-empty"><h3>No requests</h3><p>Change the filters.</p></div>';
 const alertMarkup = '<div class="hw-alert" data-tone="danger" role="alert"><div class="hw-alert-content"><p>The requests could not be loaded.</p><button type="button" class="hw-button" data-variant="secondary" data-size="md">Try again</button></div></div>';
+const moreMarkup = '<div class="hw-results-more"><button type="button" class="hw-button" data-variant="secondary" data-size="md">Load more</button></div>';
 function markup(source: Node | string): string {
   if (typeof source === 'string') { const holder = document.createElement('template'); holder.innerHTML = source; return [...holder.content.childNodes].map(markup).join(''); }
   if (source.nodeType === Node.TEXT_NODE) return source.textContent!;
@@ -80,10 +81,41 @@ it('[rv-retry-focus] moves focus to the heading when the retry button is removed
   const view = (current: ResultsStatus) => <StrictMode><ResultsView {...texts} status={current} retryLabel="Try again" onRetry={() => {}}><input /></ResultsView></StrictMode>;
   await render(view('error')); await press(find('.hw-alert button')); expect(document.activeElement).toBe(find('.hw-alert button')); await render(view('loading')); expect(document.activeElement).toBe(find('h2'));
   await render(view('error')); await press(find('.hw-alert button')); find('input').focus(); await render(view('loading')); expect(document.activeElement).toBe(find('input'));
+  // Safari does not focus a button that is clicked.
+  await render(view('error')); find('input').blur(); await act(async () => find('.hw-alert button').click()); await render(view('loading')); expect(document.activeElement).toBe(find('h2'));
 });
 it('[rv-retry-unbound] moves focus to the heading when a retry takes the handler and its button away', async () => {
   function Once() { const [left, setLeft] = useState(1); return <ResultsView {...texts} status="error" retryLabel="Try again" onRetry={left ? () => setLeft(0) : undefined} />; }
   await render(<Once />); await press(find('.hw-alert button')); expect(find('.hw-alert button')).toBeNull(); expect(document.activeElement).toBe(find('h2'));
+});
+/** What a screen reader is told and nobody sees. */
+const heard = async () => { await new Promise(resolve => setTimeout(resolve, 300)); return document.querySelector('[data-hw-announcer][role="status"]')?.textContent; };
+const more = { hasMore: true, loadMoreLabel: 'Load more', onLoadMore: () => {} };
+const moreButton = () => find('.hw-results-more button');
+it('[rv-more] shows a button below the content only while there is more, the status is "ready" and the handler is bound', async () => {
+  const load = vi.fn(), view = (props: Partial<ResultsViewProps> = {}) => render(<ResultsView {...texts} {...more} onLoadMore={load} pagination={<nav />} {...props}><ul /></ResultsView>);
+  await view(); expect(markup(find('.hw-results-more'))).toBe(markup(moreMarkup)); expect(find('.hw-results-more').previousElementSibling).toBe(find('.hw-results-content')); expect(find('.hw-results-more').nextElementSibling).toBe(find('.hw-results-pagination'));
+  await press(moreButton()); expect(load.mock.calls).toEqual([[]]);
+  for (const props of [{ hasMore: false }, { onLoadMore: undefined }, { status: 'loading' }, { status: 'error' }, { status: 'empty' }] as const) { await view(props); expect(find('.hw-results-more'), JSON.stringify(props)).toBeNull(); }
+});
+it('[rv-more-loading] keeps the focus on the busy button, ignores a press, leaves the results as they are and is heard once', async () => {
+  const load = vi.fn(), view = (props: Partial<ResultsViewProps> = {}) => render(<ResultsView {...texts} {...more} onLoadMore={load} {...props}><ul /></ResultsView>);
+  await view(); const button = moreButton() as HTMLButtonElement; await press(button); await view({ loadingMore: true });
+  expect(moreButton()).toBe(button); expect([button.getAttribute('aria-busy'), button.getAttribute('aria-disabled'), button.disabled]).toEqual(['true', 'true', false]); expect(document.activeElement).toBe(button);
+  await press(button); expect(load).toHaveBeenCalledTimes(1); expect(section().dataset.status).toBe('ready'); expect(find('.hw-results-content').hasAttribute('aria-busy')).toBe(false); expect(status().textContent).toBe('24 requests'); expect(await heard()).toBe('Loading requests');
+  await view(); expect([button.hasAttribute('aria-busy'), button.hasAttribute('aria-disabled')]).toEqual([false, false]); await press(button); expect(load).toHaveBeenCalledTimes(2); expect(warnings()).toEqual([]);
+  await view({ loadingMore: true, loadingMessage: undefined }); expect(warnings()).toEqual(['loadingMessage']);
+});
+it('[rv-more-focus] moves the focus to the first new control and writes the new count once', async () => {
+  const written: MutationRecord[] = [], view = (rows: string[], props: Partial<ResultsViewProps> = {}) => render(<StrictMode><ResultsView {...texts} {...more} resultsMessage={`${rows.length} of 5 requests`} {...props}><ul>{rows.map(row => <li key={row}>{row.startsWith('-') ? row : <a href={`#${row}`}>{row}</a>}</li>)}</ul></ResultsView></StrictMode>);
+  await view(['a', 'b']); const observer = new MutationObserver(records => written.push(...records)); observer.observe(status(), { characterData: true, childList: true, subtree: true });
+  await press(moreButton()); await view(['a', 'b'], { loadingMore: true }); expect(document.activeElement).toBe(moreButton()); await view(['a', 'b', 'c', 'd']); expect(document.activeElement!.textContent).toBe('c'); expect(written).toHaveLength(1); observer.disconnect();
+  await press(moreButton()); await view(['a', 'b', 'c', 'd', '-e']); expect(document.activeElement).toBe(moreButton());
+  await press(moreButton()); await view(['a', 'b', 'c', 'd', '-e', 'f'], { hasMore: false }); expect(document.activeElement!.textContent).toBe('f');
+});
+it('[rv-more-last] moves the focus to the heading when the button goes with a batch that has no control', async () => {
+  const view = (props: Partial<ResultsViewProps> = {}) => render(<ResultsView {...texts} {...more} {...props}><a href="#a">a</a></ResultsView>);
+  await view(); await press(moreButton()); await view({ loadingMore: true }); await view({ hasMore: false }); expect(document.activeElement).toBe(find('h2'));
 });
 it('[rv-sort] reports the chosen value once, and shows a bound value until the application changes it', async () => {
   const change = vi.fn(); await render(<ResultsView {...texts} {...sorts} defaultSort="old" onSortChange={change} />); expect(select('sort').value).toBe('old'); expect(change).not.toHaveBeenCalled();
@@ -124,17 +156,17 @@ it('[rv-focus] focus() focuses the heading, which is not a tab stop, and nothing
 });
 it('[rv-text] renders nothing for missing text and reports each once', async () => {
   const View = ResultsView as unknown as (props: Partial<ResultsViewProps>) => ReactNode;
-  for (let turn = 0; turn < 2; turn++) await render(<><View /><View status="loading" /><View status="empty" /><View status="error" onRetry={() => {}} /></>);
-  expect(container.querySelectorAll('h2, h3')).toHaveLength(0); expect([...container.querySelectorAll('section')].map(node => node.hasAttribute('aria-labelledby'))).toEqual([false, false, false, false]); expect(container.textContent).toBe('');
-  expect(warnings().sort()).toEqual(['emptyTitle', 'errorMessage', 'loadingMessage', 'resultsMessage', 'retryLabel', 'title']);
+  for (let turn = 0; turn < 2; turn++) await render(<><View /><View status="loading" /><View status="empty" /><View status="error" onRetry={() => {}} /><View hasMore onLoadMore={() => {}} /></>);
+  expect(container.querySelectorAll('h2, h3')).toHaveLength(0); expect([...container.querySelectorAll('section')].map(node => node.hasAttribute('aria-labelledby'))).toEqual([false, false, false, false, false]); expect(container.textContent).toBe('');
+  expect(warnings().sort()).toEqual(['emptyTitle', 'errorMessage', 'loadMoreLabel', 'loadingMessage', 'resultsMessage', 'retryLabel', 'title']);
 });
 it('[rv-rtl] shows Arabic text as given and writes no direction', async () => {
   await render(<div dir="rtl"><ResultsView title="الطلبات" resultsMessage="٢٤ طلبًا" sortLabel="الترتيب" sortOptions={[{ value: 'new', label: 'الأحدث' }]} /></div>);
   expect(find('h2').textContent).toBe('الطلبات'); expect(status().textContent).toBe('٢٤ طلبًا'); expect(find('label').textContent).toBe('الترتيب'); expect(select('sort').textContent).toBe('الأحدث'); expect(container.querySelectorAll('[dir]')).toHaveLength(1);
 });
 it('[rv-server] renders on the server and hydrates without a mismatch', async () => {
-  const node = <><ResultsView {...texts} {...sorts} {...sizes} defaultSort="old" pagination={<nav />}><ul /></ResultsView><ResultsView {...texts} status="empty" /><ResultsView {...texts} status="error" retryLabel="Try again" onRetry={() => {}} /></>;
-  container.innerHTML = renderToString(node); expect(select('sort').value).toBe('old'); expect(status().textContent).toBe('24 requests'); const recovered = vi.fn(), live = status();
+  const node = <><ResultsView {...texts} {...sorts} {...sizes} defaultSort="old" pagination={<nav />}><ul /></ResultsView><ResultsView {...texts} status="empty" /><ResultsView {...texts} status="error" retryLabel="Try again" onRetry={() => {}} /><ResultsView {...texts} {...more} loadingMore /></>;
+  container.innerHTML = renderToString(node); expect(moreButton().getAttribute('aria-busy')).toBe('true'); expect(select('sort').value).toBe('old'); expect(status().textContent).toBe('24 requests'); const recovered = vi.fn(), live = status();
   await act(async () => { root = hydrateRoot(container, node, { onRecoverableError: recovered }); });
   expect(recovered).not.toHaveBeenCalled(); expect(status()).toBe(live); await choose('sort', 'new'); expect(select('sort').value).toBe('new');
 });

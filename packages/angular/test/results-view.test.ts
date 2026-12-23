@@ -13,6 +13,7 @@ const control = (id: string, label: string, options: string) => `<hw-select clas
 const viewMarkup = `<section class="hw-results" data-status="ready" aria-labelledby="{id}-title"><div class="hw-results-header hw-toolbar"><h2 class="hw-results-title" id="{id}-title" tabindex="-1">Requests</h2><p class="hw-results-status" role="status">24 requests</p><div class="hw-results-controls">${control('sort', 'Sort by', '<option value="new">Newest</option><option value="old">Oldest</option>')}${control('page-size', 'Per page', '<option value="10">10</option><option value="25">25</option>')}<button hwresultstoolbar="">Grid</button></div></div><div class="hw-results-content"><ul></ul></div><div class="hw-results-pagination"><nav hwresultspagination=""></nav></div></section>`;
 const emptyMarkup = '<div class="hw-empty"><h3>No requests</h3><p>Change the filters.</p></div>';
 const alertMarkup = '<div class="hw-alert" data-tone="danger" role="alert"><div class="hw-alert-content"><p>The requests could not be loaded.</p><button type="button" class="hw-button" data-variant="secondary" data-size="md">Try again</button></div></div>';
+const moreMarkup = '<div class="hw-results-more"><button type="button" class="hw-button" data-variant="secondary" data-size="md">Load more</button></div>';
 /** What the existing hw-select and Angular write themselves is left out. */
 function markup(source: Node | string): string {
   if (typeof source === 'string') { const holder = document.createElement('template'); holder.innerHTML = source; return [...holder.content.childNodes].map(markup).join(''); }
@@ -71,6 +72,38 @@ it('[rv-retry-focus] moves focus to the heading when the retry button is removed
   const { root, update } = page(`<hw-results-view ${texts} [status]="status" retryLabel="Try again" (retried)="noop()"><input></hw-results-view>`, { status: 'error', noop: () => {} }); const { heading, retry } = parts(root);
   press(retry(), update); expect(document.activeElement).toBe(retry()); update({ status: 'loading' }); expect(document.activeElement).toBe(heading);
   update({ status: 'error' }); press(retry(), update); root.querySelector('input')!.focus(); update({ status: 'loading' }); expect(document.activeElement).toBe(root.querySelector('input'));
+  // Safari does not focus a button that is clicked.
+  update({ status: 'error' }); root.querySelector('input')!.blur(); retry().click(); update({ status: 'loading' }); expect(document.activeElement).toBe(heading);
+});
+/** What a screen reader is told and nobody sees. */
+const heard = async () => { await new Promise(resolve => setTimeout(resolve, 300)); return document.querySelector('[data-hw-announcer][role="status"]')?.textContent; };
+const settled = () => new Promise(resolve => setTimeout(resolve));
+const moreButton = (root: HTMLElement) => root.querySelector<HTMLButtonElement>('.hw-results-more button')!;
+it('[rv-more] shows a button below the content only while there is more, the status is "ready" and the listener is bound', () => {
+  const load = vi.fn(); const { root, update } = page(`<hw-results-view ${texts} [status]="status" [hasMore]="hasMore" loadMoreLabel="Load more" (moreRequested)="load($event)"><nav hwResultsPagination></nav></hw-results-view>`, { status: 'ready', hasMore: true, load });
+  const button = root.querySelector('.hw-results-more')!; expect(markup(button)).toBe(markup(moreMarkup)); expect(button.previousElementSibling).toBe(parts(root).content); expect(button.nextElementSibling).toBe(root.querySelector('.hw-results-pagination'));
+  press(moreButton(root), update); expect(load.mock.calls).toEqual([[undefined]]);
+  for (const change of [{ hasMore: false }, { status: 'loading' }, { status: 'error' }, { status: 'empty' }]) { update({ status: 'ready', hasMore: true, ...change }); expect(moreButton(root), JSON.stringify(change)).toBeNull(); }
+  expect(moreButton(page(`<hw-results-view ${texts} hasMore loadMoreLabel="Load more" />`).root)).toBeNull();
+});
+it('[rv-more-loading] keeps the focus on the busy button, ignores a press, leaves the results as they are and is heard once', async () => {
+  const warnings = missingTextWarnings(), load = vi.fn(); const { root, update } = page('<hw-results-view title="Requests" resultsMessage="24 requests" [loadingMessage]="message" hasMore [loadingMore]="loading" loadMoreLabel="Load more" (moreRequested)="load()" />', { loading: false, load, message: 'Loading requests' });
+  const button = moreButton(root), { section, status, content } = parts(root); press(button, update); update({ loading: true });
+  expect(moreButton(root)).toBe(button); expect([button.getAttribute('aria-busy'), button.getAttribute('aria-disabled'), button.disabled]).toEqual(['true', 'true', false]); expect(document.activeElement).toBe(button);
+  press(button, update); expect(load).toHaveBeenCalledTimes(1); expect(section.dataset.status).toBe('ready'); expect(content.hasAttribute('aria-busy')).toBe(false); expect(status.textContent).toBe('24 requests'); expect(await heard()).toBe('Loading requests');
+  update({ loading: false }); expect([button.hasAttribute('aria-busy'), button.hasAttribute('aria-disabled')]).toEqual([false, false]); press(button, update); expect(load).toHaveBeenCalledTimes(2); expect(warnings).toEqual([]);
+  update({ loading: true, message: '' }); expect(warnings.map(message => /requires "([^"]+)"/.exec(message)![1])).toEqual(['loadingMessage']);
+});
+it('[rv-more-focus] moves the focus to the first new control and writes the new count once', async () => {
+  const written: MutationRecord[] = []; const { root, update } = page(`<hw-results-view title="Requests" [resultsMessage]="rows.length + ' of 5 requests'" loadingMessage="Loading requests" [hasMore]="hasMore" [loadingMore]="loading" loadMoreLabel="Load more" (moreRequested)="noop()"><ul>@for (row of rows; track row) {<li>@if (row[0] === '-') {<span>{{ row }}</span>} @else {<a [href]="'#' + row">{{ row }}</a>}</li>}</ul></hw-results-view>`, { rows: ['a', 'b'], hasMore: true, loading: false, noop: () => {} });
+  const observer = new MutationObserver(records => written.push(...records)); observer.observe(parts(root).status, { characterData: true, childList: true, subtree: true });
+  press(moreButton(root), update); update({ loading: true }); await settled(); expect(document.activeElement).toBe(moreButton(root)); update({ rows: ['a', 'b', 'c', 'd'], loading: false }); await settled(); expect(document.activeElement!.textContent).toBe('c'); expect(written).toHaveLength(1); observer.disconnect();
+  press(moreButton(root), update); update({ rows: ['a', 'b', 'c', 'd', '-e'] }); await settled(); expect(document.activeElement).toBe(moreButton(root));
+  press(moreButton(root), update); update({ rows: ['a', 'b', 'c', 'd', '-e', 'f'], hasMore: false }); await settled(); expect(document.activeElement!.textContent).toBe('f');
+});
+it('[rv-more-last] moves the focus to the heading when the button goes with a batch that has no control', async () => {
+  const { root, update } = page(`<hw-results-view ${texts} [hasMore]="hasMore" [loadingMore]="loading" loadMoreLabel="Load more" (moreRequested)="noop()"><a href="#a">a</a></hw-results-view>`, { hasMore: true, loading: false, noop: () => {} });
+  press(moreButton(root), update); update({ loading: true }); await settled(); update({ hasMore: false, loading: false }); await settled(); expect(document.activeElement).toBe(parts(root).heading);
 });
 it('[rv-sort] reports the chosen value once and follows the bound value', () => {
   const change = vi.fn(); const { root, update, state } = page(`<hw-results-view ${texts} ${controls} [sort]="sort" (sortChange)="sort = $event; change($event)" />`, { sorts, sizes, sort: 'old', change }); const select = parts(root).select('sort');
@@ -111,9 +144,9 @@ it('[rv-focus] focus() focuses the heading, which is not a tab stop, and nothing
 });
 it('[rv-text] renders nothing for missing text and reports each once', () => {
   const warnings = missingTextWarnings();
-  const { root, update } = page('<hw-results-view title="" /><hw-results-view title="" status="loading" /><hw-results-view title="" status="empty" /><hw-results-view title="" status="error" (retried)="noop()" />', { noop: () => {} }); update();
-  expect(root.querySelectorAll('h2, h3')).toHaveLength(0); expect([...root.querySelectorAll('section')].map(node => node.hasAttribute('aria-labelledby'))).toEqual([false, false, false, false]); expect(root.textContent).toBe('');
-  expect(warnings.map(message => /requires "([^"]+)"/.exec(message)![1]).sort()).toEqual(['emptyTitle', 'errorMessage', 'loadingMessage', 'resultsMessage', 'retryLabel', 'title']);
+  const { root, update } = page('<hw-results-view title="" /><hw-results-view title="" status="loading" /><hw-results-view title="" status="empty" /><hw-results-view title="" status="error" (retried)="noop()" /><hw-results-view title="" hasMore (moreRequested)="noop()" />', { noop: () => {} }); update();
+  expect(root.querySelectorAll('h2, h3')).toHaveLength(0); expect([...root.querySelectorAll('section')].map(node => node.hasAttribute('aria-labelledby'))).toEqual([false, false, false, false, false]); expect(root.textContent).toBe('');
+  expect(warnings.map(message => /requires "([^"]+)"/.exec(message)![1]).sort()).toEqual(['emptyTitle', 'errorMessage', 'loadMoreLabel', 'loadingMessage', 'resultsMessage', 'retryLabel', 'title']);
 });
 it('[rv-rtl] shows Arabic text as given and writes no direction', () => {
   const { root } = page('<div dir="rtl"><hw-results-view title="الطلبات" resultsMessage="٢٤ طلبًا" sortLabel="الترتيب" [sortOptions]="sorts" /></div>', { sorts: [{ value: 'new', label: 'الأحدث' }] }); const { heading, status, select } = parts(root);

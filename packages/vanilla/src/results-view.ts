@@ -1,17 +1,18 @@
-import { observeFormReset, prepareRemovalFocus } from '@hawiyah/core';
-import { createCleanup, hasText } from '@hawiyah/core/internal';
-import { emit, ensureId, eventElement, focusOn, named, ownText, remember, required, requireText, text, writeContent } from './dom.js';
+import { announce, observeFormReset, prepareRemovalFocus } from '@hawiyah/core';
+import { createCleanup, hasText, prepareAdditionFocus, prepareAnnouncer } from '@hawiyah/core/internal';
+import { buttonType, emit, ensureId, eventElement, focusOn, named, ownText, remember, required, requireText, text, writeContent } from './dom.js';
 import { bindSettings } from './provider.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
-/** The heading, the labels, the options, the empty message and the retry button are authored. The status texts fall back to
+/** The heading, the labels, the options, the empty message and the buttons are authored. The status texts fall back to
  * `data-hw-*` attributes on the section. */
 export interface ResultsViewOptions {
   /** Else the authored data-status, else "ready". */
   status?: ResultsStatus;
   /** Status text while the status is "ready", with the count in it (data-hw-results-message). Required then. */
   resultsMessage?: string;
-  /** Status text while the status is "loading" (data-hw-loading-message). Required then. */
+  /** Status text while the status is "loading" (data-hw-loading-message), and what a screen reader hears when loading more
+   * begins. Required then. */
   loadingMessage?: string;
   /** Status text and heading of .hw-empty while the status is "empty" (data-hw-empty-title), else that heading as authored. Required then. */
   emptyTitle?: string;
@@ -25,6 +26,9 @@ export interface ResultsViewOptions {
   onPageSizeChange?: (pageSize: number) => void;
   /** The authored [data-hw-results-retry] button in the alert was activated. */
   onRetry?: () => void;
+  /** The authored [data-hw-load-more] button in .hw-results-more was activated. Add results at the end of the content and
+   * count them with `setStatus('ready', message)`: the focus goes to the first new control. */
+  onLoadMore?: () => void;
 }
 export interface ResultsViewController {
   readonly status: ResultsStatus;
@@ -36,14 +40,22 @@ export interface ResultsViewController {
   /** The value of the page size select, or 0 without one. */
   readonly pageSize: number;
   setPageSize(pageSize: number): void;
+  /** Whether .hw-results-more shows while the status is "ready": the content does not have all results yet. At first it
+   * is whether the markup leaves out its `hidden`. */
+  readonly hasMore: boolean;
+  setHasMore(hasMore: boolean): void;
+  /** Whether more results are on their way. The button is busy then, and a press on it does nothing. */
+  readonly loadingMore: boolean;
+  setLoadingMore(loadingMore: boolean): void;
   /** Focuses the heading: call it after a page change. */
   focus(options?: FocusOptions): void;
   destroy(): void;
 }
 
 /** Enhances an authored section.hw-results with its header, its content and, where the application uses them, the alert, the
- * empty message or the [data-hw-results-empty] region that replaces it, and the pagination. The controller shows and hides
- * them for each status and leaves the content as it is. The application fetches, sorts and counts. */
+ * empty message or the [data-hw-results-empty] region that replaces it, and the pagination or the button that loads more.
+ * The controller shows and hides them for each status and leaves the content as it is. The application fetches, sorts and
+ * counts. */
 export function createResultsView(root: HTMLElement, options: ResultsViewOptions = {}): ResultsViewController {
   const title = required<HTMLElement>(root, '.hw-results-title');
   const live = required<HTMLElement>(root, '.hw-results-status');
@@ -52,6 +64,7 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
   const alert = root.querySelector<HTMLElement>(':scope > .hw-alert');
   const empty = root.querySelector<HTMLElement>(':scope > [data-hw-results-empty], :scope > .hw-empty');
   const pagination = root.querySelector<HTMLElement>(':scope > .hw-results-pagination');
+  const more = root.querySelector<HTMLElement>(':scope > .hw-results-more'), moreButton = more?.querySelector<HTMLElement>('[data-hw-load-more]');
   const alertText = alert?.querySelector<HTMLElement>('.hw-alert-content > p');
   // A region of the application says what it wants; the default message shows the text that is announced.
   const emptyHeading = empty?.matches('[data-hw-results-empty]') ? undefined : empty?.querySelector<HTMLElement>('h1, h2, h3, h4, h5, h6');
@@ -60,7 +73,8 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
   const scope = createCleanup();
   bindSettings(scope, root, 'ResultsView', () => render());
   remember(scope, root, ['data-status', 'aria-labelledby']); remember(scope, title, ['tabindex']); remember(scope, live, ['role']); remember(scope, content, ['aria-busy', 'hidden']);
-  for (const element of [alert, empty, pagination]) if (element) remember(scope, element, ['hidden', 'role']);
+  for (const element of [alert, empty, pagination, more]) if (element) remember(scope, element, ['hidden', 'role']);
+  if (moreButton) { remember(scope, moreButton, ['aria-busy', 'aria-disabled']); buttonType(scope, moreButton); }
   for (const element of [live, alertText, emptyHeading]) if (element) { const nodes = [...element.childNodes]; scope.add(() => element.replaceChildren(...nodes)); }
   for (const select of [sortSelect, pageSizeSelect]) if (select) { const { value } = select; scope.add(() => { select.value = value; }); }
 
@@ -80,10 +94,12 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
   // The status text written in the markup stands until the application gives one.
   const authoredStatus = live.textContent?.trim();
   if (!hasText(messages[status]) && status !== 'error' && hasText(authoredStatus)) messages[status] = authoredStatus;
+  let hasMore = !!more && !more.hidden, loadingMore = moreButton?.getAttribute('aria-busy') === 'true';
   let retried: (() => void) | undefined;
+  // The common text of `enhance` comes after what the markup says.
+  const loadingMessage = () => hasText(messages.loading) ? messages.loading : text(root, 'loadingMessage');
   const write = (element: HTMLElement) => {
-    // The common text of `enhance` comes after what the markup says.
-    const message = status === 'loading' && !hasText(messages.loading) ? text(root, 'loadingMessage') : messages[status];
+    const message = status === 'loading' ? loadingMessage() : messages[status];
     // Text that stays the same is not written again: a live region would announce it again.
     if (!hasText(message) || element.textContent?.trim() !== message) writeContent(element, 'ResultsView', names[status], message, `status is "${status}"`);
   };
@@ -95,6 +111,8 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
     if (alert) alert.hidden = status !== 'error';
     if (empty) empty.hidden = status !== 'empty';
     content.hidden = status === 'empty'; if (pagination) pagination.hidden = status === 'empty';
+    if (more) more.hidden = !hasMore || status !== 'ready';
+    if (moreButton) for (const name of ['aria-busy', 'aria-disabled']) if (loadingMore) moreButton.setAttribute(name, 'true'); else moreButton.removeAttribute(name);
     if (status === 'loading') content.setAttribute('aria-busy', 'true'); else content.removeAttribute('aria-busy');
     // A retry usually leads to "loading", which hides the button that has focus.
     if (status !== 'error') { retried?.(); retried = undefined; }
@@ -103,6 +121,15 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
     if (scope.destroyed) return;
     status = next; if (message !== undefined) messages[next] = message;
     render();
+  };
+
+  const setLoadingMore = (next: boolean) => {
+    if (scope.destroyed || next === loadingMore) return;
+    loadingMore = next; render();
+    if (!next || !moreButton || more!.hidden) return;
+    // Heard only: the ring in the button shows it, and the status keeps the count.
+    const message = loadingMessage();
+    if (requireText('ResultsView', 'loadingMessage', message, 'loadingMore is true')) announce(message!);
   };
 
   const selected = (select: HTMLSelectElement | null) => select?.value ?? '';
@@ -131,10 +158,22 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
     retried = prepareRemovalFocus(root, button, { item: ':scope > .hw-alert', control: '[data-hw-results-retry]', fallback: title });
     emit<'ResultsView'>(root, { retry: true }); options.onRetry?.();
   });
+  if (moreButton) {
+    let stop = () => {}; scope.add(() => stop());
+    if (!named(moreButton)) requireText('ResultsView', 'loadMoreLabel', moreButton.textContent);
+    prepareAnnouncer();
+    scope.listen(moreButton, 'click', event => {
+      if (loadingMore) return;
+      stop = prepareAdditionFocus(root, moreButton, { content, scroll: (event as MouseEvent).detail === 0, item: ':scope > .hw-results-more', control: '[data-hw-load-more]', fallback: title });
+      emit<'ResultsView'>(root, { loadMore: true }); options.onLoadMore?.();
+    });
+  }
   return {
     get status() { return status; }, setStatus,
     get sort() { return selected(sortSelect); }, setSort(sort) { if (!scope.destroyed) { choose(sortSelect, sort); sync(); } },
     get pageSize() { return Number(selected(pageSizeSelect)); }, setPageSize(pageSize) { if (!scope.destroyed) { choose(pageSizeSelect, String(pageSize)); sync(); } },
+    get hasMore() { return hasMore; }, setHasMore(next) { if (!scope.destroyed) { hasMore = next; render(); } },
+    get loadingMore() { return loadingMore; }, setLoadingMore,
     focus: focusOn(scope, () => title), destroy: () => scope.destroy(),
   };
 }

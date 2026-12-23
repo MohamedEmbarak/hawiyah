@@ -17,6 +17,8 @@ export function focusedPart(page: Page): Promise<string> {
     if (node.matches('.hw-results-controls select')) return ['sort', 'page size'][place('.hw-results-controls select') - 1]!;
     if (node.matches('.hw-results-controls button')) return 'toolbar';
     if (node.matches('.hw-results > .hw-alert button')) return 'retry';
+    if (node.matches('.hw-results-more button')) return 'more';
+    if (node.matches('.hw-results-content a')) return `link ${place('.hw-results-content a')}`;
     if (node.matches('.hw-empty button')) return 'empty action';
     if (node.matches('.hw-table-wrap')) return 'table';
     if (node.matches('.hw-pagination *')) return `page ${node.dataset.hwPage ?? (node.matches('[data-hw-previous]') ? 'previous' : node.matches('[data-hw-next]') ? 'next' : node.textContent)}`;
