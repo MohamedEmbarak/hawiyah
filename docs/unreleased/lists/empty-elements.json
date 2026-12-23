@@ -1,6 +1,13 @@
 {
   "add": [
     {
+      "component": "error-summary",
+      "class": "hw-error-summary",
+      "reason": "The root of the summary is authored in vanilla markup and is the host element in @hawiyah/angular, so both keep it hidden and empty while nothing is listed; React and Vue render the summary with the first error.",
+      "reference": "@hawiyah/react README.md: \"Nothing is rendered while `items` is empty.\"",
+      "approvedBy": "lead"
+    },
+    {
       "component": "confirmation-panel",
       "class": "hw-confirmation-content",
       "reason": "@hawiyah/angular always renders div.hw-confirmation-content, which the stylesheet hides while nothing is projected into it; React and Vue render the region only when it has content.",

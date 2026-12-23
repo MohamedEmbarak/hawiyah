@@ -59,6 +59,9 @@ are associated with the control in the order application ids, Field ids, hint id
 error id, and errors set `aria-invalid`. Required native controls retain browser
 constraint validation. `Field` provides label/description context for one
 control; use the same `controlId` and input `id` if choosing your own identifier.
+Every control and every group takes the id, the name, the description, the
+`required` and the invalid state of the `Field` around it, so it needs no `label`
+of its own there: write `label={undefined}` where its type asks for one.
 `Radio` and `Checkbox` are single options; `RadioGroup` and `CheckboxGroup` render a
 whole group with its legend. For another layout, compose single options in a native
 `fieldset` with a `legend`.
@@ -124,7 +127,8 @@ value itself (an incomplete PinInput code left on blur, a FileDropzone rejection
 This holds for every form control; on a group (RangeSlider, Rating, MultiSelect,
 ToggleGroup) the fieldset carries the attribute, on MultiSelect the filter input too.
 A required control that is still empty before any submission is not marked, and a
-missing message text never changes the state. The `invalid` event is not
+missing message text never changes the state. A disabled control is not validated:
+only an `error` or an `aria-invalid` of the application marks it. The `invalid` event is not
 default-prevented, so the browser still focuses the control and shows its message.
 
 Set `dir` and `lang` independently at the document or subtree. Horizontal Tabs
