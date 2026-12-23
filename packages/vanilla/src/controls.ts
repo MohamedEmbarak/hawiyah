@@ -230,7 +230,7 @@ export function createPinInput(root: HTMLElement, options: PinInputOptions = {})
   scope.listen(input, 'input', event => { if (!composing && !isDisabled(input) && !input.readOnly) enter((event as InputEvent).inputType); });
   scope.listen(input, 'blur', () => { const size = input.value.length; incomplete = size > 0 && size < length; applyInvalid(); });
   const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
-  const reset = observeFormReset(input, () => { if (scope.destroyed) return; incomplete = false; failed = false; render(true); });
+  const reset = observeFormReset(input, () => { if (scope.destroyed) return; incomplete = false; render(true); });
   scope.add(() => reset.destroy());
   render(); return { get value() { return input.value; }, destroy: () => scope.destroy() };
 }
@@ -317,7 +317,7 @@ export function createTagInput(root: HTMLElement, options: TagInputOptions = {})
   const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
   const reset = observeFormReset(input, () => {
     if (scope.destroyed) return;
-    const previous = value; value = [...initial]; input.value = ''; failed = false; applyInvalid(); render();
+    const previous = value; value = [...initial]; input.value = ''; render();
     if (!sameValue(previous, value)) { emit(root, { value: [...value] }); options.onValueChange?.([...value]); }
   });
   scope.add(() => reset.destroy());
@@ -393,7 +393,7 @@ export function createMultiSelect(root: HTMLElement, options: MultiSelectOptions
   scope.listen(root, 'change', event => { const index = inputs.indexOf(event.target as HTMLInputElement); if (index < 0) return; if (readOnly(root) || isDisabled(inputs[index]!)) { inputs[index]!.checked = selected[index]!; return; } selected = inputs.map(input => input.checked); validate(); showSelected(); const value = values(); lastValue = value; emit(root, { value }); options.onValueChange?.(value); });
   const reset = observeFormReset(search, () => {
     if (scope.destroyed) return;
-    selected = inputs.map(input => input.checked); search.value = ''; presence.refresh(); liveStatus.textContent = ''; failed = false; applyInvalid(); filter(); showSelected();
+    selected = inputs.map(input => input.checked); search.value = ''; presence.refresh(); liveStatus.textContent = ''; filter(); showSelected();
     const value = values(); if (!sameValue(lastValue, value)) { lastValue = value; emit(root, { value }); options.onValueChange?.(value); }
   });
   scope.add(() => reset.destroy());

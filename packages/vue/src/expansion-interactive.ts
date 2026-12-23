@@ -18,7 +18,7 @@ import { createTypeahead, focusClickedTrigger, getNextEnabledIndex, isTypeaheadK
 import type { HeadingLevel, Option } from "@hawiyah/core";
 import { Button, type ButtonVariant } from "./forms.js";
 import { Dialog } from "./interactive.js";
-import { joinIds, needText, optionalText, requiredMarker, rootLabel, textOf, useFailedSubmission, useFormReset, useValue, validity, withoutName } from "./shared.js";
+import { joinIds, nativeToggle, needText, optionalText, requiredMarker, rootLabel, textOf, useFailedSubmission, useFormReset, useValue, validity, withoutName } from "./shared.js";
 
 export const ToggleGroup = defineComponent({
   name: "HwToggleGroup",
@@ -181,6 +181,14 @@ function usePanelInView(panel: Ref<HTMLElement | undefined>, open: () => boolean
   watch([open, align], place, { flush: "post" });
   onBeforeUnmount(() => release?.());
 }
+/** Focus that is inside the panel when it closes returns to the trigger, whoever closed it: a method, or a control of the content
+ * through the state of the application. The function it returns closes without that: the reader goes elsewhere. */
+function useFocusReturn(panel: Ref<HTMLElement | undefined>, open: () => boolean, trigger: () => HTMLElement | null | undefined) {
+  let leaving = false;
+  // Before the render, while the panel is still displayed.
+  watch(open, (now) => { if (!now && !leaving && panel.value?.contains(panel.value.ownerDocument.activeElement)) restoreFocus(trigger()); });
+  return (close: () => void) => { leaving = true; close(); void nextTick(() => { leaving = false; }); };
+}
 /** A disabled popup is closed and says so, whether `disabled` or the open state came last. */
 function useClosedWhileDisabled(blocked: () => boolean, close: () => void) {
   onMounted(() => { if (blocked()) close(); });
@@ -215,13 +223,14 @@ export const Popover = defineComponent({
     );
     const shown = computed(() => model.value.value && !props.disabled);
     const close = (focus = false) => {
-      model.set(false);
       if (focus) restoreFocus(trigger());
+      model.set(false);
     };
     usePanelInView(panel, () => shown.value, () => props.align);
+    const leave = useFocusReturn(panel, () => shown.value, trigger);
     const outside = (event: Event) => {
       if (model.value.value && !root.value?.contains(event.target as Node))
-        close();
+        leave(close);
     };
     useClosedWhileDisabled(() => props.disabled && model.value.value, close);
     onMounted(() =>
@@ -231,7 +240,7 @@ export const Popover = defineComponent({
       root.value?.ownerDocument.removeEventListener("pointerdown", outside),
     );
     expose({
-      close: () => { if (model.asked()) close(true); },
+      close: () => close(),
       show: () => {
         if (!props.disabled) model.set(true);
       },
@@ -281,7 +290,7 @@ export const Popover = defineComponent({
               "aria-labelledby": attrs["aria-labelledby"],
               hidden: !shown.value,
             },
-            slots.default?.({ close: () => close(true) }),
+            slots.default?.({ close: () => { if (model.asked()) close(true); } }),
           ),
         ],
       );
@@ -323,34 +332,39 @@ export const Menu = defineComponent({
     const typeahead = createTypeahead();
     let openOnLast = false;
     let acting = false;
-    const close = (focus = true) => {
+    const close = (focus = false) => {
       typeahead.reset();
-      open.set(false);
       if (focus) restoreFocus(trigger());
+      open.set(false);
     };
     usePanelInView(panel, () => shown.value, () => props.align);
+    const leave = useFocusReturn(panel, () => shown.value, trigger);
+    const enter = (last: boolean) => {
+      focused.value = getNextEnabledIndex(-1, last ? "End" : "Home", props.items);
+      items.get(focused.value)?.focus();
+    };
     const show = (last = false) => {
       if (props.disabled) return;
+      if (shown.value && open.asked()) { enter(last); return; }
       openOnLast = last;
       open.set(true);
     };
     expose({
-      close: () => { if (open.asked()) close(); },
+      close: () => close(),
       show: () => show(),
     });
     // Whenever the menu opens (a press, a key or the application's state) the first enabled item, or the
     // last one after ArrowUp, becomes active and takes focus after the render; nothing runs on the server.
     watch(shown, (isOpen) => {
       if (!isOpen) { typeahead.reset(); return; }
-      focused.value = getNextEnabledIndex(-1, openOnLast ? "End" : "Home", props.items);
+      enter(openOnLast);
       openOnLast = false;
-      items.get(focused.value)?.focus();
     }, { flush: "post" });
-    useClosedWhileDisabled(() => props.disabled && open.value.value, () => close(false));
+    useClosedWhileDisabled(() => props.disabled && open.value.value, close);
     const active = computed(() => props.items[focused.value] && !props.items[focused.value]!.disabled ? focused.value : getNextEnabledIndex(-1, "Home", props.items));
     const outside = (event: Event) => {
       if (open.value.value && !root.value?.contains(event.target as Node))
-        close(false);
+        leave(close);
     };
     onMounted(() =>
       root.value?.ownerDocument.addEventListener("pointerdown", outside),
@@ -365,7 +379,7 @@ export const Menu = defineComponent({
       "aria-haspopup": "menu" as const,
       "aria-expanded": shown.value,
       "aria-controls": id,
-      onClick: () => (open.asked() ? close() : show()),
+      onClick: () => (open.asked() ? close(true) : show()),
       onKeydown: (event: KeyboardEvent) => {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
@@ -383,7 +397,7 @@ export const Menu = defineComponent({
           onFocusout: (event: FocusEvent) => {
             const next = event.relatedTarget as Node | null;
             if (open.value.value && !acting && next && !root.value?.contains(next))
-              close(false);
+              close();
           },
         }),
         [
@@ -419,9 +433,9 @@ export const Menu = defineComponent({
                 } else if (event.key === "Escape" && !event.defaultPrevented) {
                   event.preventDefault();
                   event.stopPropagation();
-                  close();
+                  close(true);
                 } else if (event.key === "Tab") {
-                  close(false);
+                  leave(close);
                 } else if (event.key === " " && !event.altKey && !event.ctrlKey && !event.metaKey && props.items[focused.value]?.href) {
                   // A link ignores Space; a menu item does not.
                   event.preventDefault();
@@ -466,7 +480,7 @@ export const Menu = defineComponent({
                     acting = true;
                     restoreFocus(trigger());
                     try { emit("action", item.value); } finally { acting = false; }
-                    close(false);
+                    close();
                   },
                 },
                 item.label,
@@ -593,6 +607,7 @@ export const Collapsible = defineComponent({
       props.defaultOpen,
       (v) => emit("update:open", v),
     );
+    const toggled = nativeToggle(model);
     return () =>
       h(
         "details",
@@ -600,11 +615,8 @@ export const Collapsible = defineComponent({
           class: "hw-collapsible",
           open: model.value.value,
           onToggle: (event: Event) => {
-            const element = event.target as HTMLDetailsElement;
-            if (element.open === model.value.value) return;
-            model.set(element.open);
-            // An application that keeps its value changes no prop, so no render closes the element again.
-            void nextTick(() => { if (element.open !== model.value.value) element.open = model.value.value; });
+            if (props.disabled) (event.currentTarget as HTMLDetailsElement).open = model.value.value;
+            else toggled(event);
           },
         }),
         [
@@ -613,7 +625,8 @@ export const Collapsible = defineComponent({
             {
               "aria-disabled": props.disabled || undefined,
               onClick: (event: MouseEvent) => {
-                if (props.disabled) event.preventDefault();
+                event.preventDefault();
+                if (!props.disabled) model.set(!model.asked());
               },
             },
             props.label,

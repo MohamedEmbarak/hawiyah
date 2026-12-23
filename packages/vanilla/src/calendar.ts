@@ -347,7 +347,7 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
   scope.listen(input, 'blur', () => { editing = false; validate(); });
   const resets = observeFormReset(input, () => {
     if (scope.destroyed) return;
-    draft = input.defaultValue; value = isDateInRange(draft) ? draft : ''; failed = false;
+    draft = input.defaultValue; value = isDateInRange(draft) ? draft : '';
     calendar.setValue(value); validate(); modal.close();
     if (lastNotifiedValue !== value) { lastNotifiedValue = value; emit(root, { value }); options.onValueChange?.(value); }
   });

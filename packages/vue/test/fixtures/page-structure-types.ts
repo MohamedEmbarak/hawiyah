@@ -1,6 +1,6 @@
 // Type fixture for page-structure.test.ts. It is compiled, never run: every value marked with @ts-expect-error must be
 // rejected by the compiler (an unused marker is itself an error), and every unmarked value must compile.
-import type { CalendarSystem, Combobox, DataTable, DataTableColumn, Dialog, Direction, Drawer, EmptyState, FileUploadItem, FileUploadList, HeadingLevel, Link, MobileTopBar, NumberField, Option, Orientation, PageHeader, PasswordField, PinInput, PortalLayout, PortalLayoutFooterProps, PortalLayoutHeaderProps, PortalNavItem, Rating, SearchField, SecondaryNavItem, Select, StepItem, Textarea, TextField } from '../../src/index.js';
+import type { CalendarSystem, Combobox, DataTable, DataTableColumn, Dialog, Direction, Drawer, EmptyState, FileUploadItem, FileUploadList, HeadingLevel, Link, MobileTopBar, NumberField, Option, Orientation, PageHeader, PasswordField, PinInput, PortalLayout, PortalLayoutFooterProps, PortalLayoutHeaderProps, PortalNavItem, Radio, Rating, SearchField, SecondaryNavItem, Select, StepItem, Switch, Textarea, TextField } from '../../src/index.js';
 
 type Props<Component extends abstract new (...args: never) => { $props: unknown }> = InstanceType<Component>['$props'];
 const layout = { brand: 'Portal', skipLabel: 'Skip', menuLabel: 'Menu', navigationLabel: 'Main' };
@@ -64,6 +64,16 @@ export const rejected = {
   text: { label: 'Name', size: 4 } satisfies Props<typeof TextField>,
   // @ts-expect-error [field-size] the native size attribute is not offered
   select: { label: 'City', size: 4 } satisfies Props<typeof Select>,
+  // @ts-expect-error [SURFACE-09] only a Select has options
+  textOptions: { label: 'Name', options } satisfies Props<typeof TextField>,
+  // @ts-expect-error [SURFACE-09] only a Select has options
+  areaOptions: { label: 'Notes', options } satisfies Props<typeof Textarea>,
+  // @ts-expect-error [SURFACE-09] only a Checkbox has a mixed state
+  mixedRadio: { label: 'A', indeterminate: true } satisfies Props<typeof Radio>,
+  // @ts-expect-error [SURFACE-09] only a Checkbox has a mixed state
+  mixedSwitch: { label: 'A', indeterminate: true } satisfies Props<typeof Switch>,
+  // @ts-expect-error [SURFACE-09] the root of a page header is always a header element
+  tag: { title: 'Services', as: 'div' } satisfies Props<typeof PageHeader>,
   // @ts-expect-error [ful-type] items was renamed files
   items: { label: 'Documents', files: [], items: [] } satisfies Props<typeof FileUploadList>,
   // @ts-expect-error [ful-type] each text is a prop of its own

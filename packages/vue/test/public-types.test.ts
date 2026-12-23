@@ -37,7 +37,26 @@ it('[SURFACE-05] the instance type of a component has every member that the comp
   expect(ts.getPreEmitDiagnostics(ts.createProgram([file], options, host)).map(diagnostic => ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ').slice(0, 200))).toEqual([]);
 }, 120_000);
 
-it('[SURFACE-06] a strict template takes a list event into a list the application may change, and a template ref calls the exposed methods', () => {
+it('[SURFACE-09] no component offers a prop that means something only for another one of its family', () => {
+  const has = (component: unknown, name: string) => name in (component as { props: object }).props;
+  expect([has(library.Select, 'options'), has(library.Checkbox, 'indeterminate'), has(library.AppShell, 'as')]).toEqual([true, true, true]);
+  expect([has(library.TextField, 'options'), has(library.Textarea, 'options'), has(library.Radio, 'indeterminate'), has(library.Switch, 'indeterminate'), has(library.PageHeader, 'as')]).toEqual([false, false, false, false, false]);
+});
+
+// The API table of a component page is written from the declaration. The reader of the guide follows a wrapper type through
+// its first type argument; an intersection written in place at the export would leave the page without a table.
+it('[SURFACE-12] the guide reads the props of every component from its declaration', async () => {
+  const { vueMembers } = await import('../../../guide/scripts/api-tables/declarations-vue.mjs');
+  const entry = resolve('packages/vue/dist/index.d.ts'), program = ts.createProgram([entry], { strict: true, noEmit: true, skipLibCheck: true, types: [], target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler });
+  const checker = program.getTypeChecker(), entrySymbol = checker.getSymbolAtLocation(program.getSourceFile(entry)!)!;
+  const context = { ts, program, checker, modules: { vue: { exports: new Map(checker.getExportsOfModule(entrySymbol).map(item => [item.name, item])) } } };
+  const read = Object.fromEntries(Object.keys(library).map(name => { const { problems, members } = vueMembers(context, name) as { problems?: string[]; members: { name: string; kind: string }[] }; return [name, problems?.length ? problems : members.filter(member => member.kind === 'prop').map(member => member.name).sort()]; }));
+  // The listener of a declared event is in the table as the event.
+  const props = ({ props = {}, emits = {} }: { props?: object; emits?: object | string[] }) => { const listeners = (Array.isArray(emits) ? emits : Object.keys(emits)).map((event: string) => `on${event[0]!.toUpperCase()}${event.slice(1)}`); return Object.keys(props).filter(prop => !listeners.includes(prop)).sort(); };
+  expect(read).toEqual(Object.fromEntries(Object.entries(library).map(([name, component]) => [name, props(component as Parameters<typeof props>[0])])));
+}, 120_000);
+
+it('[SURFACE-06][SURFACE-11] a strict template takes a list event into a list the application may change, the native attributes that reach a control, and a template ref calls the exposed methods', () => {
   const cli = createRequire(import.meta.url).resolve('vue-tsc/bin/vue-tsc.js');
   let report = ''; try { execFileSync(process.execPath, [cli, '--noEmit', '--pretty', 'false', '-p', resolve('packages/vue/test/fixtures/public-types/tsconfig.json')], { encoding: 'utf8' }); } catch (error) { report = String((error as { stdout?: string }).stdout ?? error); }
   expect(report).toBe('');

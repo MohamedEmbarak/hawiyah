@@ -296,15 +296,17 @@ function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQ
   }, [open, state.activeIndex, field.id]);
   // The focus the component itself gives the input after a selection does not reopen the list.
   const refocusing = useRef(false);
+  // A second change before the next render builds on the first one.
+  const latest = useRef(effectiveState); latest.current = effectiveState;
   function dispatch(event: ComboboxEvent) {
     if (blocked() && event.type !== 'close' && event.type !== 'reset') return;
-    const next = transitionCombobox(effectiveState, event, options);
-    setState(next);
-    if (next.value !== selected) {
+    const held = latest.current, next = transitionCombobox(held, event, options);
+    latest.current = next; setState(next);
+    if (next.value !== held.value) {
       lastEmittedValue.current = next.value;
       onValueChange?.(next.value, options.find(option => option.value === next.value));
     }
-    if (next.open !== open) onOpenChange?.(next.open);
+    if (next.open !== held.open) onOpenChange?.(next.open);
   }
   return <div className="hw-combobox" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) dispatch({ type: 'close' }); }}>
     <input {...props} {...field} ref={presenceRef} form={form} disabled={disabled} className={cx('hw-input', className)} data-size={size} data-variant={variant} type="text" role="combobox" autoComplete="off" aria-autocomplete="list" aria-readonly={props.readOnly || undefined} aria-expanded={open} aria-controls={listId} aria-activedescendant={open && active && !active.disabled ? `${field.id}-option-${state.activeIndex}` : undefined}
@@ -314,16 +316,16 @@ function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQ
       onKeyDown={event => {
         onKeyDown?.(event);
         if (event.defaultPrevented || event.nativeEvent.isComposing || blocked()) return;
-        const key = event.key;
+        const key = event.key, { open, activeIndex } = latest.current;
         if (key === 'ArrowDown' || key === 'ArrowUp' || (open && (key === 'PageDown' || key === 'PageUp'))) {
           event.preventDefault();
           dispatch({ type: 'navigate', key, pageSize: getListboxPageSize(list.current) });
         } else if (key === 'Home' || key === 'End' || key === 'ArrowLeft' || key === 'ArrowRight') {
           // The input is editable: the caret moves, and visual focus returns from the list to the input.
-          if (open && state.activeIndex >= 0) dispatch({ type: 'deactivate' });
+          if (open && activeIndex >= 0) dispatch({ type: 'deactivate' });
         } else if (key === 'Enter') {
           // The active option, else the best match of a typed query; otherwise Enter stays with the form.
-          const option = getComboboxCommitOption(effectiveState, options);
+          const option = getComboboxCommitOption(latest.current, options);
           if (option) { event.preventDefault(); dispatch({ type: 'select', value: option.value }); }
         } else if (event.key === 'Escape' && open) {
           event.preventDefault(); event.stopPropagation(); dispatch({ type: 'close' });

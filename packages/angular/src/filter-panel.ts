@@ -66,7 +66,7 @@ export class HwFilterPanelComponent extends HwNamedRoot {
 
 /** A native disclosure around the controls of one filter: a group that `label` names, unless an aria-label or
  * aria-labelledby on the host does. It opens when the browser reports an invalid control inside it. */
-@Component({selector: 'hw-filter-group', standalone: true, host: forwardedAriaHost, template: `<details class="hw-filter-group" [attr.aria-label]="ariaLabel || null" [attr.aria-labelledby]="ariaLabelledby || (ariaLabel || !label ? null : labelId)" [attr.aria-describedby]="ariaDescribedby || null" [attr.open]="open ? '' : null" (toggle)="toggled($event)"><summary class="hw-filter-group-summary" [id]="labelId">{{ texts.need('label', label) }}</summary><div class="hw-filter-group-content"><ng-content /></div></details>`})
+@Component({selector: 'hw-filter-group', standalone: true, host: forwardedAriaHost, template: `<details class="hw-filter-group" [attr.aria-label]="ariaLabel || null" [attr.aria-labelledby]="ariaLabelledby || (hasText(ariaLabel) || !hasText(label) ? null : labelId)" [attr.aria-describedby]="ariaDescribedby || null" [attr.open]="open ? '' : null" (toggle)="toggled($event)"><summary class="hw-filter-group-summary" [id]="labelId">{{ texts.need('label', label) }}</summary><div class="hw-filter-group-content"><ng-content /></div></details>`})
 export class HwFilterGroupComponent {
   @Input({alias: 'aria-label'}) ariaLabel: string | null = null;
   @Input({alias: 'aria-labelledby'}) ariaLabelledby: string | null = null;
@@ -77,6 +77,7 @@ export class HwFilterGroupComponent {
   @Input({transform: booleanAttribute}) open = true;
   @Output() readonly openChange = new EventEmitter<boolean>();
   protected readonly texts = new HwTexts('hw-filter-group');
+  protected readonly hasText = hasText;
   protected readonly labelId = `${injectId('hw-filter-group')}-label`;
   private readonly changeDetector = inject(ChangeDetectorRef);
   constructor() { onInvalidInside(() => { if (!this.open) { this.setOpen(true); this.changeDetector.detectChanges(); } }); }
