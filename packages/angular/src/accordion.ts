@@ -1,5 +1,5 @@
 import { booleanAttribute, Component, Directive, ElementRef, EventEmitter, HostListener, Input, Output, QueryList, TemplateRef, ViewChildren, inject } from '@angular/core';
-import type { AfterViewInit, OnChanges, OnDestroy } from '@angular/core';
+import type { AfterViewChecked, AfterViewInit, OnChanges, OnDestroy } from '@angular/core';
 import { createAccordionMotion } from '@hawiyah/core/internal';
 import type { AccordionMotion } from '@hawiyah/core/internal';
 import { NgTemplateOutlet } from '@angular/common';
@@ -8,13 +8,18 @@ import { injectId } from './ids';
 import { forwardedAriaHost } from './host-attributes';
 
 /** `value` keys the item and is what `expanded` lists; `title` is plain text also when a title template displays the item.
- * `open` is the initial state, read only while `expanded` is not given. */
-export interface HwAccordionItem { value: string; title: string; content?: string; open?: boolean }
+ * `open` is the initial state, read only while `expanded` is not given. The reader can reach the title of a `disabled` item
+ * but not open or close it; the application still can. */
+export interface HwAccordionItem { value: string; title: string; content?: string; open?: boolean; disabled?: boolean }
+/** Moves the content of a details element. `aria-disabled="true"` on its summary makes it unavailable to the reader. */
 @Directive({selector: 'details[hwAccordionOpen]', standalone: true, host: { '[attr.open]': 'initialOpen ? "" : null' }})
-export class HwAccordionMotionDirective implements AfterViewInit, OnChanges, OnDestroy {
+export class HwAccordionMotionDirective implements AfterViewChecked, AfterViewInit, OnChanges, OnDestroy {
   private readonly element = inject<ElementRef<HTMLDetailsElement>>(ElementRef).nativeElement;
   private readonly browser = injectIsBrowser();
   private motion?: AccordionMotion;
+  /** Read from the markup, which an application may write itself. */
+  private readonly disabled = () => this.element.querySelector(':scope > summary')?.getAttribute('aria-disabled') === 'true';
+  private wasDisabled = false;
   private localOpen = false;
   protected initialOpen = false;
   @Input() hwAccordionOpen: boolean | undefined;
@@ -29,6 +34,7 @@ export class HwAccordionMotionDirective implements AfterViewInit, OnChanges, OnD
   /** @internal The state the accordion holds, which differs when the application declined or limited a change. */
   follow(open: boolean) { if (open !== this.localOpen) { this.localOpen = open; this.motion?.setOpen(open); } }
   ngAfterViewInit() { this.setupMotion(); }
+  ngAfterViewChecked() { if (!this.motion) return; const disabled = this.disabled(); if (disabled !== this.wasDisabled) { this.wasDisabled = disabled; this.motion.refresh(); } }
   ngOnChanges(changes: import('@angular/core').SimpleChanges) {
     if (changes['hwAccordionOpen']) this.localOpen = this.hwAccordionOpen ?? false;
     if (!this.motion) this.initialOpen = this.desired;
@@ -41,19 +47,19 @@ export class HwAccordionMotionDirective implements AfterViewInit, OnChanges, OnD
     if (this.group) this.element.setAttribute('name', this.group); else this.element.removeAttribute('name');
     // A server render keeps native details semantics; motion starts with hydration.
     if (!this.browser) return;
-    this.motion = createAccordionMotion(this.element, this.element.querySelector<HTMLElement>(':scope > .hw-accordion-content')!, this.change);
+    this.motion = createAccordionMotion(this.element, this.element.querySelector<HTMLElement>(':scope > .hw-accordion-content')!, this.change, { disabled: this.disabled });
     this.motion.setOpen(this.desired, true);
   }
   @HostListener('click', ['$event']) protected click(event: MouseEvent) {
     const target = event.target as Element;
     if (target.closest('summary')?.parentElement !== this.element) return;
     if (target.closest('a,button,input,select,textarea')) return;
-    event.preventDefault(); this.change(!this.desired);
+    event.preventDefault(); if (!this.disabled()) this.change(!this.desired);
   }
   @HostListener('toggle') protected toggle() { this.motion?.nativeToggle(); }
   ngOnDestroy() { this.motion?.destroy(); }
 }
-@Component({selector: 'hw-accordion', standalone: true, imports: [HwAccordionMotionDirective, NgTemplateOutlet], host: forwardedAriaHost, template: `<div class="hw-accordion" [attr.role]="ariaLabel || ariaLabelledby ? 'group' : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (item of items; track item.value; let index = $index) {<details class="hw-accordion-item" [hwAccordionOpen]="current.includes(item.value)" [hwAccordionGroup]="exclusive ? groupName : undefined" (hwAccordionOpenChange)="request(item.value, $event)"><summary class="hw-accordion-trigger">@if (titleTemplate) {<ng-container [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.title }}</ng-container>}</summary><div class="hw-accordion-content">@if (contentTemplate) {<ng-container [ngTemplateOutlet]="contentTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.content }}</ng-container>}</div></details>}<ng-content /></div>`})
+@Component({selector: 'hw-accordion', standalone: true, imports: [HwAccordionMotionDirective, NgTemplateOutlet], host: forwardedAriaHost, template: `<div class="hw-accordion" [attr.role]="ariaLabel || ariaLabelledby ? 'group' : null" [attr.aria-label]="ariaLabel" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby">@for (item of items; track item.value; let index = $index) {<details class="hw-accordion-item" [hwAccordionOpen]="current.includes(item.value)" [hwAccordionGroup]="exclusive ? groupName : undefined" (hwAccordionOpenChange)="request(item.value, $event)"><summary class="hw-accordion-trigger" [attr.aria-disabled]="disabled || item.disabled || null">@if (titleTemplate) {<ng-container [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.title }}</ng-container>}</summary><div class="hw-accordion-content">@if (contentTemplate) {<ng-container [ngTemplateOutlet]="contentTemplate" [ngTemplateOutletContext]="{$implicit: item, index: index}" />} @else {<ng-container>{{ item.content }}</ng-container>}</div></details>}<ng-content /></div>`})
 export class HwAccordionComponent {
   @Input() items: readonly HwAccordionItem[] = [];
   /** Displays the title of each item in its summary; it must render text, which names the summary. */
@@ -66,6 +72,8 @@ export class HwAccordionComponent {
   @Input({alias: 'aria-describedby'}) ariaDescribedby: string | null = null;
   /** At most one item is open: opening one reports `[value]` once. */
   @Input({transform: booleanAttribute}) exclusive = false;
+  /** `disabled` for every item. */
+  @Input({transform: booleanAttribute}) disabled = false;
   @Input() groupName = injectId('hw-accordion');
   /** Values of the open items. Until it is given or an item is toggled, the items with `open` are open. */
   @Input() expanded?: readonly string[];

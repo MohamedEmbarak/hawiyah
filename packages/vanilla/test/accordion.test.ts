@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createAccordion } from '../src/accordion.js';
+import { accordionCases, accordionItems, type AccordionProps } from '../../core/test/fixtures/accordion.js';
 
 afterEach(() => document.body.replaceChildren());
 it('[EXPANDED-02] [EXPANDED-03] enhances native details; opening an item of a named group reports once, with the one open item, and cleans up', () => {
@@ -51,4 +52,13 @@ it('rejects multiple content wrappers so no closing sibling remains keyboard rea
   root.innerHTML = '<details class="hw-accordion-item"><summary>A</summary><div>First</div><button>Outside</button></details>';
   expect(() => createAccordion(root)).toThrow('exactly one content wrapper');
   expect(root.querySelector('summary')!.hasAttribute('aria-expanded')).toBe(false);
+});
+
+accordionCases(async ({ items = accordionItems, exclusive, expanded, ...props }) => {
+  const root = document.createElement('div'); root.className = 'hw-accordion'; document.body.append(root);
+  root.innerHTML = items.map(item => `<details class="hw-accordion-item" data-hw-value="${item.value}"${exclusive ? ' name="group"' : ''}${expanded?.includes(item.value) || item.open ? ' open' : ''}><summary class="hw-accordion-trigger">${item.title}</summary><div class="hw-accordion-content">${item.content}</div></details>`).join('');
+  const write = ({ disabled }: AccordionProps) => root.querySelectorAll('summary').forEach((title, index) => { if (disabled || items[index]!.disabled) title.setAttribute('aria-disabled', 'true'); else title.removeAttribute('aria-disabled'); });
+  write(props); const changes: string[][] = [], controller = createAccordion(root, { onExpandedChange: next => { changes.push(next); } });
+  // The attributes are read by an observer, which answers in a microtask.
+  return { root, changes, act: async run => { run(); await Promise.resolve(); }, update: async next => { if (next.expanded) controller.setExpanded(next.expanded); write({ ...props, ...next }); await Promise.resolve(); } };
 });

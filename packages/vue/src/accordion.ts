@@ -4,9 +4,15 @@ import type { AccordionMotion } from '@hawiyah/core/internal';
 import type { PropType, VNodeChild } from 'vue';
 import { useValue } from './shared.js';
 
-export interface AccordionItem { value: string; title: string; content?: VNodeChild; /** Initially open; read only when neither `expanded` nor `defaultExpanded` is given. */ open?: boolean }
+export interface AccordionItem {
+  value: string; title: string; content?: VNodeChild;
+  /** Initially open; read only when neither `expanded` nor `defaultExpanded` is given. */
+  open?: boolean;
+  /** The reader can reach the title but not open or close the item; the application still can. */
+  disabled?: boolean;
+}
 const AccordionDetail = defineComponent({
-  props: { title: { type: String, required: true }, open: Boolean, name: String },
+  props: { title: { type: String, required: true }, open: Boolean, name: String, disabled: Boolean },
   emits: { change: (_open?: boolean) => true },
   setup(props, { slots, emit }) {
     const details = ref<HTMLDetailsElement>();
@@ -17,16 +23,17 @@ const AccordionDetail = defineComponent({
     const setupMotion = () => {
       motion?.destroy();
       if (props.name) details.value!.setAttribute('name', props.name); else details.value!.removeAttribute('name');
-      motion = createAccordionMotion(details.value!, content.value!, change);
+      motion = createAccordionMotion(details.value!, content.value!, change, { disabled: () => props.disabled });
       motion.setOpen(props.open, true);
     };
     onMounted(setupMotion);
     watch(() => props.name, () => { if (details.value) setupMotion(); }, { flush: 'post' });
     watch(() => props.open, next => motion?.setOpen(next), { flush: 'post' });
+    watch(() => props.disabled, () => motion?.refresh(), { flush: 'post' });
     onBeforeUnmount(() => motion?.destroy());
     return () => h('details', { ref: details, class: 'hw-accordion-item', name: props.name, open: initialOpen, onToggle: () => motion?.nativeToggle() }, [
       // A link, button or form control inside a rich title acts on its own and does not toggle the item.
-      h('summary', { class: 'hw-accordion-trigger', onClick: (event: MouseEvent) => { if ((event.target as Element).closest('a,button,input,select,textarea')) return; event.preventDefault(); change(); } }, slots.title?.() ?? props.title),
+      h('summary', { class: 'hw-accordion-trigger', 'aria-disabled': props.disabled || undefined, onClick: (event: MouseEvent) => { if ((event.target as Element).closest('a,button,input,select,textarea')) return; event.preventDefault(); if (!props.disabled) change(); } }, slots.title?.() ?? props.title),
       h('div', { ref: content, class: 'hw-accordion-content' }, slots.default?.()),
     ]);
   },
@@ -40,6 +47,8 @@ export const Accordion = defineComponent({
     /** Values of the open items. */
     expanded: Array as PropType<readonly string[]>,
     defaultExpanded: Array as PropType<readonly string[]>,
+    /** `disabled` for every item. */
+    disabled: Boolean,
   },
   emits: { 'update:expanded': (_value: string[]) => true },
   setup(props, { attrs, slots, emit }) {
@@ -54,6 +63,6 @@ export const Accordion = defineComponent({
       const values = shown(model.asked()), opened = values.includes(value);
       if (open !== opened) model.set(opened ? values.filter(other => other !== value) : props.exclusive ? [value] : [...values, value]);
     };
-    return () => h('div', mergeProps(attrs, { class: 'hw-accordion' }), props.items.map((item, index) => h(AccordionDetail, { key: item.value, title: item.title, name: props.exclusive ? group : undefined, open: current.value.includes(item.value), onChange: (next?: boolean) => request(item.value, next) }, { default: () => slots.content?.({ item, index }) ?? item.content, ...(slots.title ? { title: () => slots.title!({ item, index }) } : {}) })));
+    return () => h('div', mergeProps(attrs, { class: 'hw-accordion' }), props.items.map((item, index) => h(AccordionDetail, { key: item.value, title: item.title, name: props.exclusive ? group : undefined, open: current.value.includes(item.value), disabled: props.disabled || item.disabled, onChange: (next?: boolean) => request(item.value, next) }, { default: () => slots.content?.({ item, index }) ?? item.content, ...(slots.title ? { title: () => slots.title!({ item, index }) } : {}) })));
   },
 });

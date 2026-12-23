@@ -38,7 +38,7 @@ export { checkIcon, isDirectionalIcon } from './icons.js';
 export { createHoverTimer } from './hover-timer.js';
 export type { HoverTimer, HoverTimerOptions } from './hover-timer.js';
 export { createAccordionMotion } from './accordion-motion.js';
-export type { AccordionMotion } from './accordion-motion.js';
+export type { AccordionMotion, AccordionMotionOptions } from './accordion-motion.js';
 export { observeItemOverflow, revealInline } from './overflow.js';
 export type { ItemOverflowObserver } from './overflow.js';
 export { getOpenModal, lockPageScroll, observeOpenModal } from './page-lock.js';

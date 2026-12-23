@@ -1,7 +1,7 @@
 import { sameValue } from '@hawiyah/core';
-import { createAccordionMotion, createCleanup } from '@hawiyah/core/internal';
+import { createAccordionMotion, createCleanup, isDisabled } from '@hawiyah/core/internal';
 import type { AccordionMotion } from '@hawiyah/core/internal';
-import { emit } from './dom.js';
+import { emit, watchDisabled } from './dom.js';
 
 export interface AccordionOptions {
   onExpandedChange?: (expanded: string[]) => void;
@@ -13,7 +13,8 @@ export interface AccordionController {
   destroy(): void;
 }
 
-/** Enhance existing details; the first content wrapper is animated without moving DOM. */
+/** Enhance existing details; the first content wrapper is animated without moving DOM. `aria-disabled="true"` on a summary
+ * keeps the reader from opening or closing its item. */
 export function createAccordion(root: HTMLElement, options: AccordionOptions = {}): AccordionController {
   const scope = createCleanup();
   const items = [...root.querySelectorAll<HTMLDetailsElement>(':scope > .hw-accordion-item')];
@@ -42,12 +43,13 @@ export function createAccordion(root: HTMLElement, options: AccordionOptions = {
       if (details.open) expanded.push(value);
       // A peer that closes because this item opened is already out of `expanded`: one change, one report.
       const motion = createAccordionMotion(details, content, open => setExpanded(open
-        ? [...expanded.filter(other => other !== value && !sameGroup(other, value)), value] : expanded.filter(other => other !== value)));
+        ? [...expanded.filter(other => other !== value && !sameGroup(other, value)), value] : expanded.filter(other => other !== value)), { disabled: () => isDisabled(summary) });
       controllers.set(value, motion);
       scope.add(() => motion.destroy());
+      watchDisabled(scope, summary, () => motion.refresh());
       scope.listen(summary, 'click', event => {
         if ((event.target as Element).closest('a,button,input,select,textarea')) return;
-        event.preventDefault(); motion.request(!motion.open);
+        event.preventDefault(); if (!isDisabled(summary)) motion.request(!motion.open);
       });
       scope.listen(details, 'toggle', () => motion.nativeToggle());
     });

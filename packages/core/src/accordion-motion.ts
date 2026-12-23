@@ -3,7 +3,14 @@ export interface AccordionMotion {
   setOpen(open: boolean, immediate?: boolean): void;
   request(open: boolean): void;
   nativeToggle(): void;
+  /** Reads `disabled` again after it changed. */
+  refresh(): void;
   destroy(): void;
+}
+export interface AccordionMotionOptions {
+  /** Whether the reader may not open or close the item now. The browser may not either: its toggle is taken back. The
+   * application still can, and an exclusive item closes when another one opens. */
+  disabled?: () => boolean;
 }
 
 const groups = new WeakMap<Node, Map<string, Set<AccordionMotion>>>();
@@ -12,7 +19,7 @@ const groups = new WeakMap<Node, Map<string, Set<AccordionMotion>>>();
  * No browser globals are read during module evaluation, and a DOM without iterable
  * child collections or getRootNode (server rendering) is tolerated. */
 export function createAccordionMotion(details: HTMLDetailsElement, content: HTMLElement,
-  onOpenChange?: (open: boolean) => void): AccordionMotion {
+  onOpenChange?: (open: boolean) => void, options: AccordionMotionOptions = {}): AccordionMotion {
   const summary = Array.prototype.find.call(details.children, (child: Element) => child.localName === 'summary') as HTMLElement | undefined;
   if (!summary) throw new Error('Hawiyah: accordion items require a summary.');
   const view = details.ownerDocument.defaultView;
@@ -100,9 +107,10 @@ export function createAccordionMotion(details: HTMLDetailsElement, content: HTML
         // A controlled adapter can decline the request; never leave DOM and
         // accessibility state disagreeing while waiting for its next render.
         details.open = physical;
-        controller.request(requested);
+        if (!options.disabled?.()) controller.request(requested);
       }
     },
+    refresh() { if (!destroyed) accessibility(); },
     destroy() {
       if (destroyed) return;
       finish(); destroyed = true;

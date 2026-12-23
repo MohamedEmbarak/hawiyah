@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { createApp, defineComponent, h, nextTick, ref } from 'vue';
+import { createApp, defineComponent, h, nextTick, ref, shallowRef } from 'vue';
 import type { App } from 'vue';
 import { Accordion } from '../src/accordion.js';
+import { accordionCases, accordionItems } from '../../core/test/fixtures/accordion.js';
 
 const apps: App[] = [];
 afterEach(() => { apps.splice(0).forEach(app => app.unmount()); document.body.replaceChildren(); });
@@ -28,4 +29,11 @@ it('keeps native disclosure interactive with open:false and no update listener',
   apps.push(app); app.mount(container);
   container.querySelector('summary')!.click(); await nextTick();
   expect(container.querySelector('details')!.open).toBe(true);
+});
+
+accordionCases(async props => {
+  const container = document.createElement('div'); document.body.append(container);
+  const changes: string[][] = [], current = shallowRef({ items: accordionItems, ...props });
+  const app = createApp({ render: () => h(Accordion, { ...current.value, 'onUpdate:expanded': (next: string[]) => { changes.push(next); } }) }); apps.push(app); app.mount(container);
+  return { root: container.querySelector<HTMLElement>('.hw-accordion')!, changes, act: async run => { run(); await nextTick(); }, update: async next => { current.value = { ...current.value, ...next }; await nextTick(); } };
 });

@@ -8,7 +8,6 @@
 .hw-accordion-trigger::-webkit-details-marker { display: none; }
 .hw-accordion-trigger::after { content: ''; display: inline-block; flex: none; inline-size: 1.25rem; block-size: 1.25rem; color: var(--hw-color-text-muted); background: currentColor; mask: url('../assets/icons/add-01.svg') center / contain no-repeat; }
 .hw-accordion-item[open] > .hw-accordion-trigger::after { mask-image: url('../assets/icons/minus-sign.svg'); }
-.hw-accordion-trigger:hover { background: var(--hw-color-surface-hover); }
 .hw-accordion-trigger:focus-visible { outline-offset: -4px; }
 .hw-accordion-content, .hw-accordion-item > :not(summary) { padding: 0 var(--hw-space-5) var(--hw-space-5); color: var(--hw-color-text-muted); }
 /* Native details remain the no-script fallback. Motion is owned by each adapter. */
@@ -77,13 +76,15 @@
   line-height: var(--hw-profile-accordion-trigger-leading, inherit);
   background: var(--hw-accordion-trigger-background);
   overflow-anchor: none;
-  transition: color var(--hw-profile-accordion-surface-duration, 0ms) ease-in-out,
-    background-color var(--hw-profile-accordion-surface-duration, 0ms) ease-in-out;
+  transition: color var(--hw-profile-accordion-surface-duration, var(--hw-duration-fast)) ease-in-out,
+    background-color var(--hw-profile-accordion-surface-duration, var(--hw-duration-fast)) ease-in-out;
 }
-.hw-accordion-trigger:hover { --hw-accordion-trigger-background: var(--hw-color-surface-hover); }
+@media (hover: hover) { .hw-accordion-trigger:hover:where(:not([aria-disabled='true'])) { --hw-accordion-trigger-background: var(--hw-color-surface-hover); } }
 .hw-accordion-trigger:focus {
   background: var(--hw-dga-on, var(--hw-accordion-trigger-background)) var(--hw-dga-off, var(--hw-color-accordion-focus));
 }
+/* After the focus, so that a press can be seen on the trigger that has it. */
+.hw-accordion-trigger:active:where(:not([aria-disabled='true'])) { background: var(--hw-color-action-outline-active); color: var(--hw-color-text); }
 .hw-accordion-trigger:focus-visible {
   outline-width: var(--hw-dga-on, var(--hw-focus-width)) var(--hw-dga-off, 2px);
   outline-color: var(--hw-dga-on, var(--hw-color-focus)) var(--hw-dga-off, var(--hw-color-focus-contrast));
@@ -118,6 +119,9 @@
   transform: rotate(0deg);
 }
 .hw-accordion-item[data-hw-expanded='true'] > .hw-accordion-trigger::after { transform: rotate(-180deg); }
+/* An unavailable title keeps its place in the tab order and its focus ring; it answers to nothing else. */
+.hw-accordion-trigger[aria-disabled='true'] { background: transparent; color: var(--hw-color-on-disabled); cursor: not-allowed; }
+.hw-accordion-trigger[aria-disabled='true']::after { color: var(--hw-color-on-disabled); }
 @media (prefers-reduced-motion: reduce) {
   .hw-accordion-trigger, .hw-accordion-trigger::after { transition: none; }
 }
@@ -125,4 +129,5 @@
   .hw-accordion, .hw-accordion-item + .hw-accordion-item { border-color: CanvasText; }
   .hw-accordion-trigger:focus-visible { outline-color: Highlight; }
   .hw-accordion-trigger::after { color: ButtonText; forced-color-adjust: none; }
+  .hw-accordion-trigger[aria-disabled='true'], .hw-accordion-trigger[aria-disabled='true']::after { color: GrayText; }
 }

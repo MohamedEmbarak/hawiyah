@@ -139,6 +139,26 @@ describe('accordion motion lifecycle', () => {
     expect(change).not.toHaveBeenCalled();
   });
 
+  it('[ACC-DISABLED-01] takes a native toggle of a disabled item back without a request; the application still opens and closes it', () => {
+    const f = fixture(); const change = vi.fn(); let disabled = true;
+    const controller = createAccordionMotion(f.details, f.content, change, { disabled: () => disabled }); cleanups.push(() => controller.destroy());
+    f.details.open = true; controller.nativeToggle();
+    expect(f.details.open).toBe(false); expect(controller.open).toBe(false); expect(change).not.toHaveBeenCalled();
+    controller.setOpen(true, true); expect(f.details.open).toBe(true);
+    f.details.open = false; controller.nativeToggle();
+    expect(f.details.open).toBe(true); expect(change).not.toHaveBeenCalled();
+    controller.setOpen(false, true); expect(f.details.open).toBe(false);
+    disabled = false; controller.refresh(); f.details.open = true; controller.nativeToggle();
+    expect(change).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it('[ACC-DISABLED-02] a disabled item of a group closes when another one opens', () => {
+    const one = fixture(true, 'group'); const two = fixture(false, 'group');
+    const first = createAccordionMotion(one.details, one.content, undefined, { disabled: () => true }); const second = createAccordionMotion(two.details, two.content);
+    cleanups.push(() => first.destroy(), () => second.destroy());
+    second.setOpen(true); expect(first.open).toBe(false); expect(second.open).toBe(true);
+  });
+
   it.each(['zero duration', 'missing WAAPI'])('preserves immediate disclosure with %s', reason => {
     const f = fixture();
     if (reason === 'zero duration') f.details.style.setProperty('--hw-duration-accordion', '0ms');
