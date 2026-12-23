@@ -26,10 +26,11 @@ export function fileProject(id: FileProjectId, framework: ProjectFramework, lang
   const local = ar ? 'تُعرض أسماء الملفات محليًا فقط.' : 'Filenames are displayed locally.';
   const statesTitle = ar ? 'أمثلة حالات الرفع' : 'Upload state examples';
   const statesHint = ar ? 'حالات توضيحية. يزوّد التطبيق حالة الرفع الفعلية ونسبته، ويعالج طلب الإزالة.' : 'Illustrative states. The application supplies actual upload status and progress, and handles removal requests.';
-  const statusText = ar ? {selected:'جاهز للرفع',uploading:'جارٍ الرفع',complete:'اكتمل الرفع',error:'تعذر الرفع',remove:'إزالة الملف'} : {selected:'Ready to upload',uploading:'Uploading',complete:'Upload complete',error:'Upload failed',remove:'Remove file'};
-  // Accessible names of the progress bar and remove button name the file, as before.
+  const statusText = ar ? {selected:'جاهز للرفع',uploading:'جارٍ الرفع',complete:'اكتمل الرفع',error:'تعذر الرفع',remove:'إزالة الملف',retry:'إعادة المحاولة'} : {selected:'Ready to upload',uploading:'Uploading',complete:'Upload complete',error:'Upload failed',remove:'Remove file',retry:'Try again'};
+  // The accessible names of the progress bar and the two buttons name the file.
   const nameParameter = typed || framework === 'angular' ? '(name: string)' : 'name';
-  const statusLabels = `${JSON.stringify(statusText).slice(0, -1)},"getProgressLabel":${nameParameter} => ${JSON.stringify(statusText.uploading + ' ')} + name,"getRemoveLabel":${nameParameter} => ${JSON.stringify(statusText.remove + ' ')} + name}`;
+  const nameFunction = (word: string) => `${nameParameter} => '${word} ' + name`;
+  const selectedName = ar ? 'الملفات المختارة' : 'Files to attach';
   const unsupportedDrop = ar ? 'استخدم اختيار الملفات لإرفاق المستندات.' : 'Use the file chooser to attach documents.';
   const filesParameter = typed || framework === 'angular' ? '(files: readonly File[])' : 'files';
   // Single-quoted so the same source also fits inside a Vue attribute.
@@ -70,28 +71,70 @@ function removeSelectedFile(id${typed || framework === 'angular' ? ': string' : 
 <html lang="${locale}" dir="${dir}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${label}</title></head>
 <body><form ${formAttrs}>
-  <div class="hw-field ${drop ? 'hw-file-dropzone' : 'hw-upload'}"${drop ? ' data-file-dropzone' : ''}>
+  <div class="hw-field ${drop ? 'hw-file-dropzone' : 'hw-upload'}"${drop ? ' data-file-dropzone' : ' data-hw="file-upload"'}>
     <label class="hw-label" for="documents">${label}</label>
     <input id="documents" class="hw-input" type="file" ${inputAttrs} aria-describedby="file-hint"${drop ? ' data-hw-file-input' : ''}>
     <p id="file-hint" class="hw-hint">${help}</p>${drop ? '\n    <p role="status" data-hw-file-status></p>' : ''}
   </div>
   <label><input type="checkbox" class="hw-checkbox" data-file-disable> ${disabled}</label>
-  <div>${count} <output data-file-count>0</output><div data-file-names></div></div>
+  <div>${count} <output data-file-count>0</output><div class="hw-file-upload-list" data-file-names><ul class="hw-upload-list" role="list" aria-label="${selectedName}"></ul></div></div>
   ${buttons}
   <div>${result} <output data-file-submitted>—</output></div>
   <p class="hw-hint">${local}</p>
-</form><section class="demo"><h2>${statesTitle}</h2><p>${statesHint}</p><div data-upload-states></div></section><script type="module" src="./main.${ext}"></script></body></html>`;
-    const js = `import { createFileUploadList, ${drop ? 'createFileDropzone' : 'enhance'} } from '@hawiyah/vanilla';
+</form><section class="demo"><h2>${statesTitle}</h2><p>${statesHint}</p><div class="hw-file-upload-list" data-upload-states><ul class="hw-upload-list" role="list" aria-label="${statesTitle}"></ul></div></section><script type="module" src="./main.${ext}"></script></body></html>`;
+    const js = `import { createFileUploadList, ${drop ? 'createFileDropzone' : 'createFileUpload'} } from '@hawiyah/vanilla';
 ${typed ? "import type { FileUploadItem } from '@hawiyah/core';" : ''}
 import './style.css';
 
-let transferItems${typed ? ': FileUploadItem[]' : ''} = ${statusItems};
-const transferHost = document.querySelector('[data-upload-states]');
-if (!(transferHost instanceof HTMLElement)) throw new Error('Missing upload list');
-const transferList = createFileUploadList(transferHost, {items: transferItems, labels: ${statusLabels}, onRemove(id) {
-  transferItems = transferItems.filter(item => item.id !== id);
-  transferList.update(transferItems);
-}});
+const texts = ${JSON.stringify(statusText)};
+function element(tag${typed ? ': string' : ''}, className${typed ? ': string' : ''}, text${typed ? '?: string' : ''}) {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function action(kind${typed ? ": 'remove' | 'retry'" : ''}, name${typed ? ': string' : ''}) {
+  const button = element('button', 'hw-button hw-upload-' + kind, texts[kind]);
+  button.setAttribute('type', 'button');
+  button.setAttribute('data-variant', 'ghost');
+  button.setAttribute('data-size', 'sm');
+  button.setAttribute('data-hw-' + kind, '');
+  button.setAttribute('aria-label', texts[kind] + ' ' + name);
+  return button;
+}
+// The application writes the rows; createFileUploadList enhances what is written.
+function fileRow(file${typed ? ': FileUploadItem' : ''}, retry = false) {
+  const row = element('li', 'hw-upload-item');
+  row.dataset.hwFile = file.id;
+  row.dataset.status = file.status;
+  if (file.message) row.dataset.message = 'true';
+  const name = element('span', 'hw-upload-name');
+  name.append(element('bdi', '', file.name));
+  row.append(name, element('span', 'hw-upload-status', file.message || texts[file.status]));
+  if (file.status === 'uploading') {
+    const progress = document.createElement('progress');
+    progress.max = 100;
+    if (file.progress !== undefined) progress.value = file.progress;
+    progress.setAttribute('aria-label', texts.uploading + ' ' + file.name);
+    row.append(progress);
+  }
+  if (retry && file.status === 'error') row.append(action('retry', file.name));
+  row.append(action('remove', file.name));
+  return row;
+}
+
+const transferItems${typed ? ': FileUploadItem[]' : ''} = ${statusItems};
+const transferRoot = document.querySelector('[data-upload-states]');
+if (!(transferRoot instanceof HTMLElement)) throw new Error('Missing upload list');
+const transferRow = (id${typed ? ': string' : ''}) => transferRoot.querySelector('[data-hw-file="' + id + '"]');
+transferRoot.querySelector('ul')?.append(...transferItems.map(file => fileRow(file, true)));
+const transferList = createFileUploadList(transferRoot, {
+  onRemove(id) { transferRow(id)?.remove(); },
+  onRetry(id) {
+    const file = transferItems.find(item => item.id === id);
+    if (file) transferRow(id)?.replaceWith(fileRow({...file, status: 'uploading', message: undefined}));
+  },
+});
 window.addEventListener('pagehide', () => transferList.destroy(), {once: true});
 
 ${formDataHelper}
@@ -103,13 +146,17 @@ const count = document.querySelector('[data-file-count]');
 const names = document.querySelector('[data-file-names]');
 const submitted = document.querySelector('[data-file-submitted]');
 if (!(form instanceof HTMLFormElement) || !(input instanceof HTMLInputElement) ||
-    !(toggle instanceof HTMLInputElement) || !count || !names || !submitted) throw new Error('Missing form controls');
-const selectedList = createFileUploadList(names${typed ? ' as HTMLElement' : ''}, {items: [], labels: ${statusLabels}, onRemove: removeSelectedFile});
+    !(toggle instanceof HTMLInputElement) || !count || !(names instanceof HTMLElement) || !submitted) throw new Error('Missing form controls');
+const selectedList = createFileUploadList(names, {onRemove: removeSelectedFile});
 
 function showFiles(files${typed ? ': readonly File[]' : ''}) {
   count${typed ? '!' : ''}.textContent = String(files.length);
-  selectedList.update(files.map((file, index) => ({id: String(index), name: file.name, status: 'selected'})));
+  names${typed ? '!' : ''}.querySelector('ul')?.replaceChildren(...files.map((file, index) => fileRow({id: String(index), name: file.name, status: 'selected'})));
 }
+const setDisabled = (value${typed ? ': boolean' : ''}) => {
+  input.disabled = value;
+  names.querySelectorAll('button').forEach(button => { button.disabled = value; });
+};
 
 const listeners = new AbortController();
 const events = {signal: listeners.signal};
@@ -119,21 +166,21 @@ const controller = createFileDropzone(zone, {
   getSelectedMessage: ${selectedMessage},
   getRejectedMessage: ${rejectedMessage},
   unsupportedDropMessage: ${JSON.stringify(unsupportedDrop)},
-  onValueChange: showFiles,
-});` : `const release = enhance(form);
-input.addEventListener('change', () => showFiles(Array.from(input.files || [])), events);`}
-toggle.addEventListener('change', () => { input.disabled = toggle.checked; selectedList.setDisabled(toggle.checked); }, events);
+  onFilesChange: showFiles,
+});` : `const upload = form.querySelector('[data-hw="file-upload"]');
+if (!(upload instanceof HTMLElement)) throw new Error('Missing file upload');
+const controller = createFileUpload(upload, {onFilesChange: showFiles});`}
+toggle.addEventListener('change', () => setDisabled(toggle.checked), events);
 form.addEventListener('submit', event => {
   event.preventDefault();
   submitted.textContent = submittedNames(form);
 }, events);
 form.addEventListener('reset', () => {
-  input.disabled = false;
-  selectedList.setDisabled(false);
+  setDisabled(false);
   showFiles([]);
   submitted.textContent = '—';
 }, events);
-window.addEventListener('pagehide', () => { listeners.abort(); selectedList.destroy(); ${drop ? 'controller.destroy()' : 'release()'}; }, {once: true});
+window.addEventListener('pagehide', () => { listeners.abort(); selectedList.destroy(); controller.destroy(); }, {once: true});
 `;
     return {names:{html:'index.html', css:'style.css', js:`main.${ext}`}, files:{html,css,js}, entry:`main.${ext}`, host:''};
   }
@@ -142,7 +189,7 @@ window.addEventListener('pagehide', () => { listeners.abort(); selectedList.dest
     const jsx = typed ? 'tsx' : 'jsx';
     const html = `import { useState } from 'react';
 import { Button, FileUploadList, ${component} } from '@hawiyah/react';
-${typed ? "import type { FileUploadItem } from '@hawiyah/core';" : ''}
+${typed ? "import type { FileUploadItem } from '@hawiyah/react';" : ''}
 
 ${formDataHelper}
 
@@ -157,11 +204,13 @@ export default function App() {
   }} onReset={() => { setFiles([]); setDisabled(false); setSubmitted('—'); }}>
     <${component} label="${label}" hint="${help}" ${inputAttrs} disabled={disabled} onFilesChange={setFiles}${drop ? ` dropLabel="${label}" getSelectedMessage={${selectedMessage}} getRejectedMessage={${rejectedMessage}}` : ''} />
     <label><input className="hw-checkbox" type="checkbox" checked={disabled} onChange={event => setDisabled(event.target.checked)} /> ${disabled}</label>
-    <div>${count} <output data-file-count>{files.length}</output><div data-file-names><FileUploadList items={files.map((file, index) => ({id: String(index), name: file.name, status: 'selected'}))} labels={${statusLabels}} disabled={disabled} onRemove={removeSelectedFile} /></div></div>
+    <div>${count} <output data-file-count>{files.length}</output><div data-file-names><FileUploadList label="${selectedName}" files={files.map((file, index) => ({id: String(index), name: file.name, status: 'selected'}))} selectedLabel="${statusText.selected}" removeLabel="${statusText.remove}" getRemoveLabel={${nameFunction(statusText.remove)}} disabled={disabled} onRemove={removeSelectedFile} /></div></div>
     <div className="hw-inline"><Button type="submit">${submit}</Button><Button type="reset" variant="secondary">${reset}</Button></div>
     <div>${result} <output data-file-submitted>{submitted}</output></div>
     <p className="hw-hint">${local}</p>
-  </form><section className="demo"><h2>${statesTitle}</h2><p>${statesHint}</p><FileUploadList items={transfers} labels={${statusLabels}} onRemove={id => setTransfers(items => items.filter(item => item.id !== id))} /></section></>;
+  </form><section className="demo"><h2>${statesTitle}</h2><p>${statesHint}</p><FileUploadList label="${statesTitle}" files={transfers} selectedLabel="${statusText.selected}" uploadingLabel="${statusText.uploading}" completeLabel="${statusText.complete}" errorLabel="${statusText.error}" getProgressLabel={${nameFunction(statusText.uploading)}}
+    removeLabel="${statusText.remove}" getRemoveLabel={${nameFunction(statusText.remove)}} onRemove={id => setTransfers(items => items.filter(item => item.id !== id))}
+    retryLabel="${statusText.retry}" getRetryLabel={${nameFunction(statusText.retry)}} onRetry={id => setTransfers(items => items.map(item => item.id === id ? {...item, status: 'uploading', message: undefined} : item))} /></section></>;
 }
 `;
     return {names:{html:`App.${jsx}`, css:'style.css', js:`main.${jsx}`}, files:{html,css,js:`import { createRoot } from 'react-dom/client';\nimport App from './App';\nimport './style.css';\n\ncreateRoot(document.getElementById('app')${typed ? '!' : ''}).render(<App />);\n`},entry:`main.${jsx}`,host:'<div id="app"></div>'};
@@ -171,10 +220,10 @@ export default function App() {
     const html = `<script setup${typed ? ' lang="ts"' : ''}>
 import { ref, computed } from 'vue';
 import { Button, FileUploadList, ${component} } from '@hawiyah/vue';
-${typed ? "import type { FileUploadItem } from '@hawiyah/core';" : ''}
+${typed ? "import type { FileUploadItem } from '@hawiyah/vue';" : ''}
 const transfers = ref${typed ? '<FileUploadItem[]>' : ''}(${statusItems});
-const transferLabels = ${statusLabels};
 function removeTransfer(id${typed ? ': string' : ''}) { transfers.value = transfers.value.filter(item => item.id !== id); }
+function retryTransfer(id${typed ? ': string' : ''}) { transfers.value = transfers.value.map(item => item.id === id ? {...item, status: 'uploading', message: undefined} : item); }
 
 ${formDataHelper}
 
@@ -196,12 +245,13 @@ function reset() {
   <form ${formAttrs} @submit.prevent="inspect" @reset="reset">
     <${component} label="${label}" hint="${help}" ${inputAttrs} :disabled="disabled" @update:files="files = $event"${drop ? ` drop-label="${label}" :get-selected-message="${selectedMessage}" :get-rejected-message="${rejectedMessage.replaceAll('"', "'")}"` : ''} />
     <label><input class="hw-checkbox" type="checkbox" v-model="disabled"> ${disabled}</label>
-    <div>${count} <output data-file-count>{{ files.length }}</output><div data-file-names><FileUploadList :items="selectedItems" :labels="transferLabels" :disabled="disabled" removable @remove="removeSelectedFile" /></div></div>
+    <div>${count} <output data-file-count>{{ files.length }}</output><div data-file-names><FileUploadList label="${selectedName}" :files="selectedItems" selected-label="${statusText.selected}" remove-label="${statusText.remove}" :get-remove-label="${nameFunction(statusText.remove)}" :disabled="disabled" @remove="removeSelectedFile" /></div></div>
     <div class="hw-inline"><Button type="submit">${submit}</Button><Button type="reset" variant="secondary">${reset}</Button></div>
     <div>${result} <output data-file-submitted>{{ submitted }}</output></div>
     <p class="hw-hint">${local}</p>
   </form>
-  <section class="demo"><h2>${statesTitle}</h2><p>${statesHint}</p><FileUploadList :items="transfers" :labels="transferLabels" removable @remove="removeTransfer" /></section>
+  <section class="demo"><h2>${statesTitle}</h2><p>${statesHint}</p><FileUploadList label="${statesTitle}" :files="transfers" selected-label="${statusText.selected}" uploading-label="${statusText.uploading}" complete-label="${statusText.complete}" error-label="${statusText.error}" :get-progress-label="${nameFunction(statusText.uploading)}"
+    remove-label="${statusText.remove}" :get-remove-label="${nameFunction(statusText.remove)}" @remove="removeTransfer" retry-label="${statusText.retry}" :get-retry-label="${nameFunction(statusText.retry)}" @retry="retryTransfer" /></section>
 </template>
 `;
     return {names:{html:'App.vue',css:'style.css',js:`main.${ext}`},files:{html,css,js:"import { createApp } from 'vue';\nimport App from './App.vue';\nimport './style.css';\n\ncreateApp(App).mount('#app');\n"},entry:`main.${ext}`,host:'<div id="app"></div>'};
@@ -209,7 +259,7 @@ function reset() {
 
   const html = `import { Component } from '@angular/core';
 import { HwButtonDirective, HwFileUploadListComponent, Hw${component}Component } from '@hawiyah/angular';
-import type { FileUploadItem } from '@hawiyah/core';
+import type { HwFileUploadItem } from '@hawiyah/angular';
 
 ${formDataHelper}
 
@@ -218,19 +268,23 @@ ${formDataHelper}
   template: \`<form ${formAttrs} (submit)="inspect($event)" (reset)="reset()">
     <${selector} label="${label}" hint="${help}" ${inputAttrs} [disabled]="disabled" [value]="files" (valueChange)="files = $event"${drop ? ` dropLabel="${label}" [getSelectedMessage]="selectionMessage" [getRejectedMessage]="rejectionMessage"` : ''} />
     <label><input class="hw-checkbox" type="checkbox" [checked]="disabled" (change)="disabled = $any($event.target).checked"> ${disabled}</label>
-    <div>${count} <output data-file-count>{{ files.length }}</output><div data-file-names><hw-file-upload-list [items]="selectedItems" [labels]="transferLabels" [disabled]="disabled" removable (remove)="removeSelectedFile($event)" /></div></div>
+    <div>${count} <output data-file-count>{{ files.length }}</output><div data-file-names><hw-file-upload-list label="${selectedName}" [files]="selectedItems" selectedLabel="${statusText.selected}" removeLabel="${statusText.remove}" [getRemoveLabel]="removeName" [disabled]="disabled" (removed)="removeSelectedFile($event)" /></div></div>
     <div class="hw-inline"><button hwButton type="submit">${submit}</button><button hwButton type="reset" variant="secondary">${reset}</button></div>
     <div>${result} <output data-file-submitted>{{ submitted }}</output></div>
     <p class="hw-hint">${local}</p>
-  </form><section class="demo"><h2>${statesTitle}</h2><p>${statesHint}</p><hw-file-upload-list [items]="transfers" [labels]="transferLabels" removable (remove)="removeTransfer($event)" /></section>\`,
+  </form><section class="demo"><h2>${statesTitle}</h2><p>${statesHint}</p><hw-file-upload-list label="${statesTitle}" [files]="transfers" selectedLabel="${statusText.selected}" uploadingLabel="${statusText.uploading}" completeLabel="${statusText.complete}" errorLabel="${statusText.error}" [getProgressLabel]="progressName"
+    removeLabel="${statusText.remove}" [getRemoveLabel]="removeName" (removed)="removeTransfer($event)" retryLabel="${statusText.retry}" [getRetryLabel]="retryName" (retried)="retryTransfer($event)" /></section>\`,
 })
 export class AppComponent {
-  transfers: FileUploadItem[] = ${statusItems};
-  transferLabels = ${statusLabels};
+  transfers: HwFileUploadItem[] = ${statusItems};
+  progressName = ${nameFunction(statusText.uploading)};
+  removeName = ${nameFunction(statusText.remove)};
+  retryName = ${nameFunction(statusText.retry)};
   removeTransfer(id: string) { this.transfers = this.transfers.filter(item => item.id !== id); }
+  retryTransfer(id: string) { this.transfers = this.transfers.map(item => item.id === id ? {...item, status: 'uploading', message: undefined} : item); }
   files: ${drop ? '' : 'readonly '}File[] = [];
   removeSelectedFile = removeSelectedFile;
-  get selectedItems(): FileUploadItem[] { return this.files.map((file, index) => ({id: String(index), name: file.name, status: 'selected'})); }
+  get selectedItems(): HwFileUploadItem[] { return this.files.map((file, index) => ({id: String(index), name: file.name, status: 'selected'})); }
   disabled = false;
   submitted = '—';${drop ? `
   selectionMessage = ${selectedMessage};

@@ -2,8 +2,8 @@
 source:
   summary: 9448b6157119
   example: 0d67aec1b194
-  variants-and-states: 68e2029bfdbc
-  api: 33d337f6c3e0
+  variants-and-states: 2b2a77a3b4e7
+  api: 72e10955fd61
   accessibility: 307e5793549f
   rtl-and-localisation: 66da134656b4
   platforms-code-reference: 87b149deef84
@@ -194,7 +194,7 @@ function remove(id: string) {
 
 ```ts live example=dismissal framework=angular
 import { Component, signal } from '@angular/core';
-import { HwToastRegionComponent, type HwToast } from '@hawiyah/angular';
+import { HwToastRegionComponent, type HwToastMessage } from '@hawiyah/angular';
 
 @Component({
   selector: 'app-example',
@@ -210,12 +210,12 @@ import { HwToastRegionComponent, type HwToast } from '@hawiyah/angular';
   `,
 })
 export class ExampleComponent {
-  readonly messages = signal<HwToast[]>([
+  readonly messages = signal<HwToastMessage[]>([
     { id: 'saved', title: 'حُفظت المسودة', message: 'حُفظت تغييراتك على الطلب.', tone: 'success' },
     { id: 'documents', title: 'مستندات مطلوبة', message: 'أرفق المستندات المؤيدة قبل التقديم.', tone: 'warning' },
   ]);
 
-  readonly dismissLabel = (message: HwToast): string => `إغلاق: ${message.title}`;
+  readonly dismissLabel = (message: HwToastMessage): string => `إغلاق: ${message.title}`;
 
   remove(id: string): void {
     this.messages.update((current) => current.filter((message) => message.id !== id));
@@ -283,10 +283,10 @@ template: `<hw-toast-region
 | `variant` | `'default' \| 'inline' \| 'banner'` | `false` | — |
 | `position` | `'inline' \| 'top-start' \| 'top-end' \| 'bottom-start' \| 'bottom-end'` | `false` | — |
 | `label` | `string` | `false` | — |
-| `getDismissLabel` | `(toast: HTMLElement) => string` | `false` | — |
+| `getDismissLabel` | `string \| ((toast: HTMLElement) => string)` | `false` | — |
 | `onDismiss` | `(id: string) => void` | `false` | — |
 
-تضيف الدالة `createToastRegion(root, options)` السلوك إلى منطقة كتبها التطبيق؛ وتنشئها الدالة `enhance()` لكل عنصر يحمل `data-hw="toast-region"`. ويُرجع المتحكم `dismiss(target)`، التي تأخذ معرّف رسالة أو عنصرها، و`destroy()`. والترميز هو الواجهة البرمجية: عنصر `section` بالصنف `hw-toast-region`، ومنطقة حيّة للرسائل التي تُعلَن دون مقاطعة ومنطقة حيّة للرسائل العاجلة، وفي كل منهما عنصر `article` بالصنف `hw-toast`، تُضبط فيه الخاصية `data-hw-toast` على معرّف الرسالة، والخاصية `data-tone` على لونها الدلالي. والرسالة عنصر `div` بالصنف `hw-toast-content` يحتوي على عنوان اختياري في عنصر `strong` وعلى فقرة. ولزر الإغلاق الصنفان `hw-button` و`hw-toast-dismiss` والخاصية `data-hw-dismiss`، وتمنع الخاصية `data-hw-dismissible` على عنصر `article`، بالقيمة false، إغلاقَ الرسالة. ويُكتب الخياران `variant` و`position` في الخاصيتين `data-variant` و`data-position` على المنطقة، ولشكل الشريط عنصر `span` بالصنف `hw-toast-icon` قبل المحتوى. والخيار `label` هو الاسم الميسّر للمنطقة؛ وهو مطلوب ما لم يكن للترميز اسم من قبل بالخاصية `aria-label` أو `aria-labelledby`، ولا يكتبه المتحكم إلا إذا لم يكن للمنطقة اسم. وتتلقّى `getDismissLabel` عنصر الرسالة وتُرجع اسم زر إغلاقها، وهي مطلوبة ما دامت رسالة قابلة للإغلاق وليس لزرها اسم خاص به. ويُخفي المتحكم الرسالة المغلقة، ويُرسل الحدث `hw:change` وفي تفاصيله معرّف الرسالة المغلقة، ويستدعي `onDismiss` بالمعرّف، ثم ينقل التركيز إلى إجراء مجاور أو إلى المنطقة، إذا كان التركيز على الرسالة المغلقة فقط. ولا تحتاج الأمثلة الثابتة في هذه الصفحة، التي تعرض الرسائل فقط، إلى متحكم؛ ولا تحتاج المنطقة إلى `data-hw="toast-region"` إلا للإغلاق وللتحقق من اسمها.
+تضيف الدالة `createToastRegion(root, options)` السلوك إلى منطقة كتبها التطبيق؛ وتنشئها الدالة `enhance()` لكل عنصر يحمل `data-hw="toast-region"`. ويُرجع المتحكم `dismiss(target)`، التي تأخذ معرّف رسالة أو عنصرها، و`destroy()`. والترميز هو الواجهة البرمجية: عنصر `section` بالصنف `hw-toast-region`، ومنطقة حيّة للرسائل التي تُعلَن دون مقاطعة ومنطقة حيّة للرسائل العاجلة، وفي كل منهما عنصر `article` بالصنف `hw-toast`، تُضبط فيه الخاصية `data-hw-toast` على معرّف الرسالة، والخاصية `data-tone` على لونها الدلالي. والرسالة عنصر `div` بالصنف `hw-toast-content` يحتوي على عنوان اختياري في عنصر `strong` وعلى فقرة. ولزر الإغلاق الصنفان `hw-button` و`hw-toast-dismiss` والخاصية `data-hw-dismiss`، وتمنع الخاصية `data-hw-dismissible` على عنصر `article`، بالقيمة false، إغلاقَ الرسالة. ويُكتب الخياران `variant` و`position` في الخاصيتين `data-variant` و`data-position` على المنطقة، ولشكل الشريط عنصر `span` بالصنف `hw-toast-icon` قبل المحتوى. والخيار `label` هو الاسم الميسّر للمنطقة؛ وهو مطلوب ما لم يكن للترميز اسم من قبل بالخاصية `aria-label` أو `aria-labelledby`، ولا يكتبه المتحكم إلا إذا لم يكن للمنطقة اسم. والخيار `getDismissLabel` دالة تتلقّى عنصر الرسالة وتُرجع اسم زر إغلاقها، أو سلسلة نصية يمثّل فيها `{title}` عنوان الرسالة، وهو مطلوب ما دامت رسالة قابلة للإغلاق وليس لزرها اسم خاص به. ويُخفي المتحكم الرسالة المغلقة، ويُرسل الحدث `hw:change` وفي تفاصيله `{ dismiss }`، وهو معرّف الرسالة المغلقة، ويستدعي `onDismiss` بالمعرّف، ثم ينقل التركيز إلى إجراء مجاور أو إلى المنطقة، إذا كان التركيز على الرسالة المغلقة فقط. ولا تحتاج الأمثلة الثابتة في هذه الصفحة، التي تعرض الرسائل فقط، إلى متحكم؛ ولا تحتاج المنطقة إلى `data-hw="toast-region"` إلا للإغلاق وللتحقق من اسمها.
 
 ### React
 
@@ -301,9 +301,9 @@ template: `<hw-toast-region
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `string` | `false` | — |
 | `onDismiss` | `(id: string) => void` | `false` | — |
-| `getDismissLabel` | `(message: ToastMessage) => string` | `false` | — |
+| `getDismissLabel` | `string \| ((message: ToastMessage) => string)` | `false` | — |
 
-لكل `ToastMessage` الحقلان المطلوبان `id` و`message`، والحقل الاختياري `title`، والحقل `tone` بإحدى القيم `neutral` أو `info` أو `success` أو `warning` أو `danger`، والحقلان `urgent` و`dismissible`. والحقل `message` محتوى قابل للعرض يُعرض في فقرة، والرسالة التي لا تحمل `tone` تأخذ `info`. وتحتاج المنطقة إلى اسم من `label` أو `aria-label` أو `aria-labelledby`. ولا تظهر أزرار الإغلاق إلا عند تمرير `onDismiss`، وتكون `getDismissLabel` عندئذ مطلوبة. والرسالة التي قيمة `dismissible` فيها `false` ليس لها زر. وتتلقّى `onDismiss` المعرّف؛ ولا تزيل المنطقة الرسالة، فأزلها من `messages` في المعالج. وتنقل المنطقة التركيز بعد أن يقبل التطبيق الإزالة، وتراعي الرسالة التي يُبقيها التطبيق أو التركيز الذي ينقله التطبيق.
+لكل `ToastMessage` الحقلان المطلوبان `id` و`message`، والحقل الاختياري `title`، والحقل `tone` بإحدى القيم `neutral` أو `info` أو `success` أو `warning` أو `danger`، والحقلان `urgent` و`dismissible`. والحقل `message` محتوى قابل للعرض يُعرض في فقرة، والرسالة التي لا تحمل `tone` تأخذ `info`. وتحتاج المنطقة إلى اسم من `label` أو `aria-label` أو `aria-labelledby`. ولا تظهر أزرار الإغلاق إلا عند تمرير `onDismiss`، وتحتاج عندئذ إلى اسم من `getDismissLabel`: دالة تتلقّى الرسالة، أو سلسلة نصية يمثّل فيها `{title}` عنوانها. واكتبه هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. والرسالة التي قيمة `dismissible` فيها `false` ليس لها زر. وتتلقّى `onDismiss` المعرّف؛ ولا تزيل المنطقة الرسالة، فأزلها من `messages` في المعالج. وتنقل المنطقة التركيز بعد أن يقبل التطبيق الإزالة، وتراعي الرسالة التي يُبقيها التطبيق أو التركيز الذي ينقله التطبيق.
 
 ### Vue
 
@@ -313,13 +313,13 @@ template: `<hw-toast-region
 | --- | --- | --- | --- | --- |
 | `messages` | prop | `readonly ToastMessage[]` | `true` | — |
 | `label` | prop | `string` | `false` | — |
-| `getDismissLabel` | prop | `(message: ToastMessage) => string` | `false` | — |
+| `getDismissLabel` | prop | `string \| ((message: ToastMessage) => string)` | `false` | — |
 | `variant` | prop | `'default' \| 'inline' \| 'banner'` | `false` | — |
 | `position` | prop | `'inline' \| 'top-start' \| 'top-end' \| 'bottom-start' \| 'bottom-end'` | `false` | — |
 | `onDismiss` | prop | `ToastDismissHandler \| ToastDismissHandler[]` | `false` | — |
 | `onDismissOnce` | prop | `ToastDismissHandler \| ToastDismissHandler[]` | `false` | — |
 
-حقول الرسالة هي `id` و`message`، وهما مطلوبان، والحقول الاختيارية `title` و`tone` و`urgent` و`dismissible`. وتحتاج المنطقة إلى اسم من `label`. ويظهر زر الإغلاق عندما يستمع التطبيق إلى الإغلاق بمستمع v-on، وتكون `getDismissLabel` عندئذ مطلوبة؛ والرسالة التي قيمة `dismissible` فيها `false` ليس لها زر. ويتلقّى المستمع معرّف الرسالة، ويزيل التطبيق الرسالة من `messages`. ويسرد الجدول `onDismiss` و`onDismissOnce` خصائصَ للمكوّن، لأن التصريح المنشور يعرّف أنواع المستمعات على هذا النحو. ويُظهر المستمع من نوع once الأزرار حتى أول استدعاء له ثم يزيلها، ما لم يستمع `onDismiss` أيضًا. ولا يصرّح المكوّن بأي منفذ.
+حقول الرسالة هي `id` و`message`، وهما مطلوبان، والحقول الاختيارية `title` و`tone` و`urgent` و`dismissible`. وتحتاج المنطقة إلى اسم من `label`. ويظهر زر الإغلاق عندما يستمع التطبيق إلى الإغلاق بمستمع v-on، ويحتاج عندئذ إلى اسم من `getDismissLabel`: دالة تتلقّى الرسالة، أو سلسلة نصية يمثّل فيها `{title}` عنوانها. واكتبه هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`؛ والرسالة التي قيمة `dismissible` فيها `false` ليس لها زر. ويتلقّى المستمع معرّف الرسالة، ويزيل التطبيق الرسالة من `messages`. ويسرد الجدول `onDismiss` و`onDismissOnce` خصائصَ للمكوّن، لأن التصريح المنشور يعرّف أنواع المستمعات على هذا النحو. ويُظهر المستمع من نوع once الأزرار حتى أول استدعاء له ثم يزيلها، ما لم يستمع `onDismiss` أيضًا. ولا يصرّح المكوّن بأي منفذ.
 
 ### Angular
 
@@ -330,11 +330,11 @@ template: `<hw-toast-region
 | `variant` | input | `'default' \| 'inline' \| 'banner'` | `false` | `'default'` |
 | `position` | input | `'inline' \| 'top-start' \| 'top-end' \| 'bottom-start' \| 'bottom-end'` | `false` | — |
 | `label` | input | `string` | `true` | — |
-| `messages` | input | `readonly HwToast[]` | `false` | `[]` |
-| `getDismissLabel` | input | `(message: HwToast) => string` | `false` | — |
+| `messages` | input | `readonly HwToastMessage[]` | `false` | `[]` |
+| `getDismissLabel` | input | `string \| ((message: HwToastMessage) => string)` | `false` | — |
 | `dismissed` | output | `string` | `false` | — |
 
-يُطبَّق `HwToastRegionComponent` على `hw-toast-region`. والمُدخل `label` يسمّي المنطقة، وهو مطلوب. ولكل `HwToast` في `messages` الحقلان `id` و`message`، واختياريًا الحقول `title` و`tone` و`urgent` و`dismissible`. والرسالة التي لا تحمل `tone` تأخذ `info`. ويفعّل ربط `(dismissed)` أزرار الإغلاق، ويُرسل المُخرج `dismissed` معرّف الرسالة المغلقة؛ فأزل تلك الرسالة من `messages` في المعالج. ويسمّي `getDismissLabel` كل زر، وهو مطلوب ما دامت رسالة قابلة للإغلاق. والرسالة التي قيمة `dismissible` فيها `false` ليس لها زر. ولا يعرض المكوّن أي محتوى مُسقَط.
+يُطبَّق `HwToastRegionComponent` على `hw-toast-region`. والمُدخل `label` يسمّي المنطقة، وهو مطلوب. ولكل `HwToastMessage` في `messages` الحقلان `id` و`message`، واختياريًا الحقول `title` و`tone` و`urgent` و`dismissible`. والرسالة التي لا تحمل `tone` تأخذ `info`. ويفعّل ربط `(dismissed)` أزرار الإغلاق، ويُرسل المُخرج `dismissed` معرّف الرسالة المغلقة؛ فأزل تلك الرسالة من `messages` في المعالج. ويسمّي `getDismissLabel` كل زر ما دامت رسالة قابلة للإغلاق: وهو دالة تتلقّى الرسالة، أو سلسلة نصية يمثّل فيها `{title}` عنوانها. واكتبه هنا، أو مرة واحدة لكل المكوّنات عبر `provideHawiyah`. والرسالة التي قيمة `dismissible` فيها `false` ليس لها زر. ولا يعرض المكوّن أي محتوى مُسقَط.
 
 ## إمكانية الوصول
 

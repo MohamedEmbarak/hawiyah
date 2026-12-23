@@ -121,6 +121,29 @@ A read-only field keeps its value in the form and stays in the tab order, so a r
 template: `<hw-text-field label="Organisation" name="organisation" autocomplete="organization" value="Example Trading Company" [readOnly]="true" />`
 ```
 
+### Size and appearance
+
+`size` sets the height to `sm`, `md` or `lg`, and `variant` selects the `outline` or the `filled` appearance. Keep one size and one appearance for the fields of a form.
+
+```html live example=filled differences=text-field-adapter-attributes
+<div class="hw-field">
+  <label class="hw-label" for="filled-city" id="filled-city-label">City</label>
+  <input class="hw-input" id="filled-city" name="city" data-size="lg" data-variant="filled">
+</div>
+```
+
+```tsx live example=filled
+<TextField label="City" name="city" size="lg" variant="filled" />
+```
+
+```vue live example=filled
+<TextField label="City" name="city" size="lg" variant="filled" />
+```
+
+```ts live example=filled framework=angular
+template: `<hw-text-field label="City" name="city" size="lg" variant="filled" />`
+```
+
 ## API
 
 ### JavaScript
@@ -131,13 +154,14 @@ Table: Attributes of the hw-input element
 | --- | --- | --- | --- |
 | `class` | `'hw-input'` | `true` | — |
 | `aria-invalid` | `'true'` | `false` | — |
+| `aria-disabled` | `'true'` | `false` | — |
 | `readonly` | `boolean` | `false` | — |
-| `type` | `'number' \| 'search'` | `false` | — |
+| `type` | `'file' \| 'number' \| 'search'` | `false` | — |
 | `data-size` | `'lg' \| 'sm'` | `false` | — |
 | `data-variant` | `'filled'` | `false` | — |
 | `data-hw-filled` | `'true'` | `false` | — |
 
-TextField has no JavaScript controller. The markup is the API: write a native input element with the class `hw-input` inside an element with the class `hw-field`, a `label` with the class `hw-label` whose `for` names the input, and, where needed, a paragraph with the class `hw-hint` or `hw-error` after the input. Associate the paragraph with the input through `aria-describedby`; no script does it. For an invalid field write `aria-invalid="true"` on the input together with the visible `hw-error` message. `data-size` with `sm` or `lg` changes the height, and `data-variant="filled"` selects the filled appearance; without them the field is outline and medium. `readonly` is the native attribute. The stylesheet selects `type="number"` and `type="search"` for their own appearance; other native types need no attribute of the stylesheet. `data-hw-filled` is a state attribute that `enhance()` of the vanilla package sets to `true` or `false` on a hand-written field according to whether the input holds a value; write no value yourself.
+TextField has no JavaScript controller. The markup is the API: write a native input element with the class `hw-input` inside an element with the class `hw-field`, a `label` with the class `hw-label` whose `for` names the input, and, where needed, a paragraph with the class `hw-hint` or `hw-error` after the input. Associate the paragraph with the input through `aria-describedby`; no script does it. For an invalid field write `aria-invalid="true"` on the input together with the visible `hw-error` message. `data-size` changes the height, and `data-variant="filled"` selects the filled appearance; without them the field is outline and medium. `readonly` is the native attribute. The stylesheet selects `type="number"`, `type="search"` and `type="file"` for their own appearance; other native types need no attribute of the stylesheet. `data-hw-filled` is a state attribute that `enhance()` of the vanilla package sets to `true` or `false` on a hand-written field according to whether the input holds a value; write no value yourself.
 
 ### React
 
@@ -148,8 +172,10 @@ Table: Props of TextField
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 
-TextField also accepts the props of a native input element, including `name`, `type`, `value`, `defaultValue`, `onChange`, `required`, `disabled`, `readOnly`, `autoComplete` and `ref`; they reach the input, and the ref reaches the input, not its label. Use `value` with `onChange` for a controlled field, or `defaultValue` for an uncontrolled one. The label, the hint and the error are renderable React content. The hint and the error render as paragraphs after the input and are associated with it, and a non-empty `error` sets `aria-invalid`. A required field with a visible label shows one marker; do not write an asterisk into `label`. When none of `label`, `hint` and `error` is given, TextField renders the input alone and needs an accessible name from `aria-label` or `aria-labelledby`, or from a surrounding `Field`. The value is a string for every input type; a native number input still reports a string, so parse it where the application uses it, or use `NumberField` for a numeric value. TextField has no size or variant prop: write `data-size` or `data-variant` as a native attribute, and they reach the input.
+TextField also accepts the props of a native input element, including `name`, `type`, `value`, `defaultValue`, `onChange`, `required`, `disabled`, `readOnly`, `autoComplete` and `ref`; they reach the input, and the ref reaches the input, not its label. Use `value` with `onChange` for a controlled field, or `defaultValue` for an uncontrolled one. The label, the hint and the error are renderable React content. The hint and the error render as paragraphs after the input and are associated with it, and a non-empty `error` sets `aria-invalid`. A required field with a visible label shows one marker; do not write an asterisk into `label`. When none of `label`, `hint` and `error` is given, TextField renders the input alone and needs an accessible name from `aria-label` or `aria-labelledby`, or from a surrounding `Field`. The value is a string for every input type; a native number input still reports a string, so parse it where the application uses it, or use `NumberField` for a numeric value. `size` changes the height and `variant` the appearance; they default to `md` and `outline`.
 
 ### Vue
 
@@ -157,7 +183,6 @@ Table: Props, events and slots of TextField
 
 | Name | Kind | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `options` | prop | `readonly Option[]` | `false` | — |
 | `modelValue` | prop | `string` | `false` | — |
 | `defaultValue` | prop | `string` | `false` | — |
 | `placeholder` | prop | `string` | `false` | — |
@@ -165,10 +190,11 @@ Table: Props, events and slots of TextField
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
-| `default` | slot | — | `false` | — |
 
-`v-model` binds the string value, and `defaultValue` sets the initial value of an uncontrolled field. The value is a string for every input type. `label`, `hint` and `error` are strings; the hint and the error render as paragraphs after the input and are associated with it, and a non-empty `error` sets `aria-invalid`. `required` shows one marker after the label and sets the native attribute. The other attributes, such as `name`, `type`, `disabled`, `readonly` and `autocomplete`, and the listeners reach the native input. The component exposes `element` and `focus()` through a template ref. TextField has no size or variant prop: write `data-size` or `data-variant` as a native attribute, and they reach the input. The table lists the `options` prop because the published declaration of TextField contains it, and the `default` slot because the published build reads it; the declaration types no slot. Both are read only for a select that shares the factory of the component, so a text input uses neither.
+`v-model` binds the string value, and `defaultValue` sets the initial value of an uncontrolled field. The value is a string for every input type. `label`, `hint` and `error` are strings; the hint and the error render as paragraphs after the input and are associated with it, and a non-empty `error` sets `aria-invalid`. `required` shows one marker after the label and sets the native attribute. The other attributes, such as `name`, `type`, `disabled`, `readonly` and `autocomplete`, and the listeners reach the native input. The component exposes `element` and `focus()` through a template ref. `size` changes the height and `variant` the appearance; they default to `md` and `outline`. TextField has no slot.
 
 ### Angular
 
@@ -187,13 +213,13 @@ Table: Inputs, outputs and content of hw-text-field
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
-| `visualVariant` | input | `'outline' \| 'filled'` | `false` | `'outline'` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | input | `'outline' \| 'filled'` | `false` | — |
 | `type` | input | `'text' \| 'email' \| 'password' \| 'tel' \| 'url' \| 'search' \| 'date' \| 'datetime-local' \| 'month' \| 'week' \| 'time' \| 'number' \| 'color' \| 'range'` | `false` | `'text'` |
 | `placeholder` | input | `string` | `false` | `''` |
-| `autocomplete` | input | `string` | `false` | `'off'` |
+| `autocomplete` | input | `string` | `false` | `''` |
 | `inputmode` | input | `string` | `false` | `''` |
 | `min` | input | `string \| number \| null` | `false` | `null` |
 | `max` | input | `string \| number \| null` | `false` | `null` |
@@ -201,18 +227,18 @@ Table: Inputs, outputs and content of hw-text-field
 | `minLength` | input | `number \| null` | `false` | `null` |
 | `maxLength` | input | `number \| null` | `false` | `null` |
 | `pattern` | input | `string \| null` | `false` | `null` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-`HwTextFieldComponent` (`hw-text-field`) renders the field, the label, the native input, the hint and the error. Bind `[(value)]` for a two-way string value; the component also works as a form control through its value accessor. The component writes a value into the native input only when the model changes from outside and the input does not already show it, so text being typed is never rewritten. `size` and `visualVariant` style the native input. `required`, `disabled` and `readOnly` are boolean inputs, so `[required]="true"` and a bare `required` attribute both set it. `min`, `max`, `step`, `minLength`, `maxLength` and `pattern` forward the native constraints where the input type supports them. A field needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-text-field`, or the label of a surrounding `hw-field`; these attributes are forwarded to the input and removed from the host. `controlId` sets the id of the input; the application's id wins, then the id of a surrounding `hw-field`, then a generated one. Without an `autocomplete` input the field writes `autocomplete="off"`, so write a standard token, such as `name` or `email`, where the field asks for the reader's own information.
+`HwTextFieldComponent` (`hw-text-field`) renders the field, the label, the native input, the hint and the error. Bind `[(value)]` for a two-way string value; the component also works as a form control through its value accessor. The component writes a value into the native input only when the model changes from outside and the input does not already show it, so text being typed is never rewritten. `size` and `variant`, by default `md` and `outline`, style the native input. `required`, `disabled` and `readOnly` are boolean inputs, so `[required]="true"` and a bare `required` attribute both set it. `min`, `max`, `step`, `minLength`, `maxLength` and `pattern` forward the native constraints where the input type supports them. A field needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-text-field`, or the label of a surrounding `hw-field`; these attributes are forwarded to the input and removed from the host. `controlId` sets the id of the input; the application's id wins, then the id of a surrounding `hw-field`, then a generated one. The field writes `autocomplete` only when the application gives it, so write a standard token, such as `name` or `email`, where the field asks for the reader's own information.
 
 ## Accessibility
 
 TextField is a native input element, so the browser provides its role, its focus behaviour, its text editing and its keyboard handling. The label is a native `label` element whose `for` names the input, so the label text is the accessible name and a click on it focuses the field. The hint and the error are associated with the input as its description.
 
-- `aria-invalid="true"` is set when the application passes a non-empty `error` or passes `aria-invalid`, or when a surrounding `Field` or `hw-field` has an error. TextField does not mark itself after a failed submission.
+- `aria-invalid="true"` is set when the application passes a non-empty `error` or passes `aria-invalid`, or when a surrounding `Field` or `hw-field` has an error. A failed submission sets it as well, until the value is valid or the form is reset; in HTML, `enhance()` does this.
 - The stylesheet animates the field with a transition and removes it when the reader asks for reduced motion.
 - When the browser blocks a submission because a required field is empty, the browser focuses the field and shows its own message.
 - The required marker is hidden from assistive technology; the native `required` attribute carries the requirement.

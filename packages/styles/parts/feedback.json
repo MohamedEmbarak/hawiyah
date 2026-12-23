@@ -1,0 +1,45 @@
+{
+  "name": "Feedback",
+  "parts": [
+    {
+      "class": "hw-feedback",
+      "element": "div",
+      "description": "The question whether a page has helped.",
+      "attributes": {
+        "data-choice-variant": ["text", "icon", "icon-text"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-feedback-actions",
+      "element": "div",
+      "description": "The two answers.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-feedback-icon",
+      "element": "span, hw-icon",
+      "description": "The icon of an answer.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-feedback-label",
+      "element": "span",
+      "description": "The text of an answer.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-feedback-comment",
+      "element": "div",
+      "description": "The questions after an answer.",
+      "hook": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-feedback-reasons",
+      "element": "fieldset",
+      "description": "The reasons to choose from.",
+      "since": "0.4.0"
+    }
+  ]
+}

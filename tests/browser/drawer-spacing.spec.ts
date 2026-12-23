@@ -52,7 +52,7 @@ test('the drawer body space follows only the ruled drawer header', async ({ page
   };
   // A plain dialog keeps its body flush: its header has no rule and ends in its own padding.
   expect(await top(drawer('en', 'end', 'header', 'hw-dialog'), 'drawer-spacing-dialog')).toBe('0px');
-  // A header that is not a header element or .hw-drawer-header carries no rule, so no space is added.
+  // A header that is not a header element carries no rule, so no space is added.
   expect(await top(drawer('en', 'end', 'div'), 'drawer-spacing-div-header')).toBe('0px');
   // The navigation drawer keeps its own body padding.
   expect(await top(drawer('en', 'start', 'header', 'hw-dialog hw-drawer hw-navigation-drawer'), 'drawer-spacing-navigation')).toBe('0px');

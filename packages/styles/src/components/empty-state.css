@@ -1,0 +1,10 @@
+.hw-empty { display: grid; justify-items: center; gap: var(--hw-space-3); padding: var(--hw-space-12) var(--hw-space-6); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); color: var(--hw-color-text); text-align: center; }
+.hw-empty > svg { inline-size: 2.5rem; block-size: 2.5rem; padding: var(--hw-space-4); border-radius: var(--hw-radius-xl); background: var(--hw-color-surface-muted); color: var(--hw-color-text-muted); box-sizing: content-box; }
+/* React and Vue wrap the icon in a decorative span; that wrapper becomes the same tile. */
+.hw-empty > :is(.hw-empty-icon, span[aria-hidden='true']:first-child) { display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; padding: var(--hw-space-4); border-radius: var(--hw-radius-xl); background: var(--hw-color-surface-muted); color: var(--hw-color-text-muted); box-sizing: content-box; }
+.hw-empty > :is(.hw-empty-icon, span[aria-hidden='true']:first-child) > :is(svg, .hw-icon) { inline-size: 100%; block-size: 100%; }
+/* Same selector as the tile, so an empty icon region (Angular renders it always) is hidden. */
+.hw-empty > :is(.hw-empty-icon, span[aria-hidden='true']:first-child):empty { display: none; }
+.hw-empty :where(h1, h2, h3, h4, h5, h6, p) { max-inline-size: 34rem; margin: 0; }
+.hw-empty :where(h1, h2, h3, h4, h5, h6) { font-size: var(--hw-text-lg); font-weight: var(--hw-weight-semibold); }
+.hw-empty p { color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }

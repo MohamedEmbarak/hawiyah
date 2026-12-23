@@ -1,0 +1,56 @@
+{
+  "name": "Confirmation panel",
+  "parts": [
+    {
+      "class": "hw-confirmation",
+      "element": "section",
+      "description": "The page part that says that a request has arrived.",
+      "attributes": {
+        "data-tone": ["success", "info", "warning"]
+      },
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-confirmation-icon",
+      "element": "span",
+      "description": "The icon above the title.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-confirmation-title",
+      "element": "h1, h2, h3, h4, h5, h6",
+      "description": "What has happened.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-confirmation-description",
+      "element": "p",
+      "description": "The sentence under the title.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-confirmation-reference",
+      "element": "p",
+      "description": "The reference number with its label.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-confirmation-reference-value",
+      "element": "bdi",
+      "description": "The number alone.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-confirmation-content",
+      "element": "div",
+      "description": "What the application adds, such as the next steps.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-confirmation-actions",
+      "element": "div",
+      "description": "The buttons at the end.",
+      "since": "0.4.0"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+:where(.hw-link):focus-visible {
+  outline: var(--hw-focus-width) solid var(--hw-color-focus);
+  outline-offset: var(--hw-focus-offset);
+}
+.hw-link { border-radius: 2px; color: var(--hw-color-primary-text); font-family: var(--hw-font-sans); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.hw-link:hover { text-decoration-thickness: 2px; }
+.hw-link[aria-current] { font-weight: var(--hw-weight-semibold); }
+.hw-link[data-variant='standalone'] { display: inline-flex; align-items: center; gap: var(--hw-space-2); font-weight: var(--hw-weight-medium); text-decoration: none; }
+.hw-link[aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+/* Inline SVGs may be display:block in a consuming reset. Keep the label and
+   its icon on one flex row without changing link semantics or color variants. */
+.hw-link:has(> svg, > .hw-icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hw-space-2);
+  max-inline-size: 100%;
+  vertical-align: middle;
+}
+.hw-link > :is(svg, .hw-icon) { flex: none; }
+.hw-link { --hw-link-rest: var(--hw-color-link); --hw-link-hover: var(--hw-color-link-hover); --hw-link-active: var(--hw-color-link-active); --hw-link-visited: var(--hw-color-link-visited); color: var(--hw-link-rest); }
+/* Hosts may supply their own decorative indicator using data-hw-external-icon.
+   A class-less link inside .hw-prose is marked the same way (prose.css). */
+:is(.hw-link, .hw-portal-header a, :where(.hw-prose) :where(a:not([class])):not(:where(.hw-prose [class] *)))[target='_blank']:not([data-hw-external-icon='none']):not(:has([data-hw-external-icon], .hw-portal-footer-external))::after {
+  /* The no-break space joins the arrow to the last word, so the arrow never stands alone on a line. The arrow is
+     decoration, so its text alternative is empty. The colour fills the square of the mask alone: WebKit leaves the
+     rest of an inline box unmasked. */
+  content: '\00a0'; content: '\00a0' / '';
+  --_hw-arrow-side: var(--_hw-rtl-only) left;
+  flex: none; padding-inline-end: 1em;
+  background: linear-gradient(currentColor, currentColor) var(--_hw-arrow-side, right) center / 1em 1em no-repeat;
+  mask: url('../assets/icons/link-square-02.svg') var(--_hw-arrow-side, right) center / 1em 1em no-repeat;
+}
+.hw-link[data-variant='neutral'] { --hw-link-rest: var(--hw-color-link-neutral); --hw-link-hover: var(--hw-color-link-neutral-hover); --hw-link-active: var(--hw-color-link-neutral-active); --hw-link-visited: var(--hw-color-link-neutral); color: var(--hw-link-rest); text-decoration: none; }
+.hw-link:visited { color: var(--hw-link-visited); }
+.hw-link:hover { color: var(--hw-link-hover); text-decoration: underline; text-decoration-thickness: var(--hw-profile-link-hover-thickness, 2px); }
+.hw-link:focus-visible { color: var(--hw-link-rest); outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
+.hw-link:active { color: var(--hw-link-active); }
+.hw-link[data-variant='standalone']:is(:hover, :active) { text-decoration: none; }
+.hw-link[aria-disabled='true'], .hw-link[aria-disabled='true']:is(:hover, :active, :visited) { color: var(--hw-color-on-disabled); text-decoration: underline; cursor: not-allowed; }
+/* A variant without an underline has none when it is unavailable either. */
+.hw-link[data-variant]:not([data-variant='default'])[aria-disabled='true'] { text-decoration: none; }
+@media (forced-colors: active) {
+  :is(.hw-link, .hw-portal-header a, :where(.hw-prose) :where(a:not([class])):not(:where(.hw-prose [class] *)))[target='_blank']::after { color: LinkText; forced-color-adjust: none; }
+  .hw-link, .hw-link[data-variant] { --hw-link-rest: LinkText; --hw-link-hover: LinkText; --hw-link-active: LinkText; --hw-link-visited: VisitedText; color: LinkText; }
+  .hw-link:visited { color: VisitedText; }
+  .hw-link:is(:hover, :active, :focus-visible) { color: LinkText; }
+  .hw-link:focus-visible { outline-color: Highlight; }
+  .hw-link[aria-disabled='true'], .hw-link[aria-disabled='true']:is(:hover, :active, :visited) { color: GrayText; }
+}

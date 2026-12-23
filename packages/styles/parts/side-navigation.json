@@ -1,0 +1,28 @@
+{
+  "name": "Side navigation",
+  "parts": [
+    {
+      "class": "hw-side-navigation",
+      "element": "nav",
+      "description": "The navigation beside the content; its rows are those of the navigation drawer.",
+      "attributes": {
+        "data-sticky": ["true"]
+      },
+      "since": "0.3.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-side-navigation-top",
+      "default": "var(--hw-space-4)",
+      "description": "The distance to the upper edge of the window while it is sticky.",
+      "since": "0.3.0"
+    },
+    {
+      "name": "--hw-side-navigation-bottom-reserve",
+      "default": "var(--hw-space-4)",
+      "description": "The height that stays free under it while it is sticky.",
+      "since": "0.3.0"
+    }
+  ]
+}

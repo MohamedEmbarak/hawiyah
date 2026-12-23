@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as core from '../src/index.js';
+import * as internal from '../src/internal.js';
 import { getCalendarMonth } from '../src/calendar.js';
 import { formatTextTemplate, hasText, requireText, resetTextWarnings } from '../src/text.js';
 
@@ -68,7 +69,7 @@ describe('text templates', () => {
 
 describe('no built-in strings in core', () => {
   it('exports no label registry and no transitional placeholder', () => {
-    for (const name of ['getCalendarLabels', 'getSiteVerificationLabels', 'fileUploadLabels']) expect(core, name).not.toHaveProperty(name);
+    for (const name of ['getCalendarLabels', 'getSiteVerificationLabels', 'fileUploadLabels']) for (const entry of [core, internal]) expect(entry, name).not.toHaveProperty(name);
   });
 
   it('holds no Arabic text and no language switch in source', async () => {

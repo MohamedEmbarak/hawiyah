@@ -1,0 +1,37 @@
+.hw-avatar { display: inline-grid; flex: none; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; overflow: hidden; border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-full); background: var(--hw-color-primary-subtle); color: var(--hw-color-primary-text); font-size: var(--hw-text-sm); font-weight: var(--hw-weight-semibold); }
+.hw-avatar img, img.hw-avatar { inline-size: 2.75rem; block-size: 2.75rem; object-fit: cover; }
+@media (forced-colors: active) {
+  .hw-avatar { border: 1px solid ButtonText; }
+}
+.hw-avatar[data-size='sm'] { inline-size: 2rem; block-size: 2rem; font-size: var(--hw-text-xs); }
+.hw-avatar[data-size='lg'] { inline-size: 3.5rem; block-size: 3.5rem; font-size: var(--hw-text-lg); }
+.hw-avatar[data-size='xl'] { inline-size: 5rem; block-size: 5rem; font-size: var(--hw-text-2xl); }
+.hw-avatar img { inline-size: 100%; block-size: 100%; }
+.hw-avatar[data-variant='square'] { border-radius: var(--hw-radius-md); }
+/* NIC global.css 3156–3181. Explicit source sizes are additive;
+   existing sm/lg/xl options remain Hawiyah extensions. */
+:where(:root:not([data-hw-theme]), [data-hw-theme='dga'], [data-hw-theme='custom']) {
+  --hw-profile-avatar-size: 2.5rem;
+}
+:where([data-hw-theme]:not([data-hw-theme='dga'], [data-hw-theme='custom'])) {
+  --hw-profile-avatar-size: initial;
+}
+.hw-avatar, img.hw-avatar {
+  inline-size: var(--hw-avatar-size, var(--hw-profile-avatar-size, 2.75rem));
+  block-size: var(--hw-avatar-size, var(--hw-profile-avatar-size, 2.75rem));
+  border-width: var(--hw-profile-avatar-border, 1px);
+  border-color: var(--hw-color-avatar-border);
+  object-fit: cover; object-position: center;
+}
+.hw-avatar[data-size='sm'] { --hw-avatar-size: 2rem; }
+.hw-avatar[data-size='lg'] { --hw-avatar-size: 3.5rem; }
+.hw-avatar[data-size='xl'], .hw-avatar[data-size='80'] { --hw-avatar-size: 5rem; }
+.hw-avatar[data-size='40'] { --hw-avatar-size: 2.5rem; }
+.hw-avatar[data-size='64'] { --hw-avatar-size: 4rem; }
+.hw-avatar[data-size='120'] { --hw-avatar-size: 7.5rem; }
+.hw-avatar[data-size='64'] { font-size: var(--hw-text-lg); }
+.hw-avatar:is([data-size='80'], [data-size='120']) { font-size: var(--hw-text-2xl); }
+.hw-avatar > img { display: block; min-inline-size: 0; min-block-size: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: center; }
+@media (forced-colors: active) {
+  .hw-avatar { border-color: CanvasText; }
+}

@@ -162,8 +162,10 @@ Table: Attributes of the hw-button element
 | `disabled` | `boolean` | `false` | — |
 | `aria-busy` | `'true'` | `false` | — |
 | `aria-disabled` | `'true'` | `false` | — |
-| `aria-pressed` | `'true'` | `false` | — |
+| `aria-pressed` | `'true' \| 'false'` | `false` | — |
 | `data-shape` | `'circle'` | `false` | — |
+| `aria-expanded` | `'true' \| 'false'` | `false` | — |
+| `aria-current` | `'page'` | `false` | — |
 
 Button has no JavaScript controller. The markup is the API: write a native button element with the class `hw-button`, and always write its `type`, because the browser default of a button in a form is `submit`. For the loading state, write `disabled` and `aria-busy="true"` together and remove both when the operation ends. `data-icon-only` is listed with `hw-button`, `data-variant` and `data-size` in the Actions row of the stable class and state API of `@hawiyah/styles`; it is written without a value. Without `data-variant` and `data-size` a button is `primary` and `md`, as the `@hawiyah/styles` README states. `disabled` is the native attribute. `aria-disabled="true"` gives the disabled look while the button stays in the tab order with a visible focus indicator; it does not stop a click by itself, so the application ignores the activation. On a button with `data-icon-only`, `aria-pressed="true"` marks the pressed state of a toggle and `data-shape="circle"` makes the button round; use Icon button for that case.
 

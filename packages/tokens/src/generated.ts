@@ -1,8 +1,8 @@
 // Generated from tokens.json. Do not edit by hand.
 export const tokens = {
   "font": {
-    "sans": "\"IBM Plex Sans Arabic\", \"IBM Plex Sans\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
-    "mono": "\"IBM Plex Mono\", \"Hawiyah Code Arabic\", \"SFMono-Regular\", Consolas, monospace"
+    "sans": "\"HawiyahRiyal\", \"IBM Plex Sans Arabic\", \"IBM Plex Sans\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
+    "mono": "\"HawiyahRiyal\", \"IBM Plex Mono\", \"Hawiyah Code Arabic\", \"SFMono-Regular\", Consolas, monospace"
   },
   "text": {
     "xs": "0.75rem",
@@ -113,8 +113,8 @@ export const tokens = {
     "gutter-mobile": "1rem"
   },
   "focus": {
-    "width": "3px",
-    "offset": "3px"
+    "width": "2px",
+    "offset": "2px"
   },
   "z": {
     "sticky": 10,
@@ -142,6 +142,9 @@ export const tokens = {
     "surface": "#FFFFFF",
     "surface-raised": "#FFFFFF",
     "surface-muted": "#F3F4F6",
+    "surface-muted-hover": "#FFFFFF",
+    "surface-hover": "#F3F4F6",
+    "surface-subtle": "var(--hw-color-surface-hover)",
     "text": "#161616",
     "text-muted": "#384250",
     "text-subtle": "#4D5761",
@@ -152,6 +155,7 @@ export const tokens = {
     "primary-active": "#14573a",
     "on-primary": "#FFFFFF",
     "primary-subtle": "#F3FCF6",
+    "primary-subtle-hover": "#DFF6E7",
     "primary-text": "#1B8354",
     "focus": "#161616",
     "success": "#067647",
@@ -173,6 +177,8 @@ export const tokens = {
     "field-hover": "#384250",
     "field-active": "#0c111b",
     "field-background": "#FFFFFF",
+    "field-background-lighter": "#F3F4F6",
+    "field-background-darker": "#E5E7EB",
     "field-placeholder": "#6C737F",
     "footer": "#074D31",
     "on-footer": "#FFFFFF",
@@ -236,6 +242,7 @@ export const tokens = {
     "carousel-dot-border": "#384250",
     "rating-empty": "#d0d5dd",
     "rating-fill": "#1B8354",
+    "rating-pressed": "#14573A",
     "rating-outline": "#384250",
     "pagination-menu-border": "#e5e7eb",
     "content-nav-marker-hover": "#98A2B3",
@@ -269,7 +276,7 @@ export const tokens = {
   "control": {
     "height": "2.5rem",
     "height-sm": "2rem",
-    "height-lg": "2.5rem",
+    "height-lg": "2.75rem",
     "padding-inline": "1rem",
     "field-min-height": "0px"
   },
@@ -294,6 +301,9 @@ export const themes = {
         "surface": "#ffffff",
         "surface-raised": "#ffffff",
         "surface-muted": "#f0f1eb",
+        "surface-muted-hover": "#ffffff",
+        "surface-hover": "#f0f1eb",
+        "surface-subtle": "var(--hw-color-surface-hover)",
         "text": "#142d30",
         "text-muted": "#4c6264",
         "text-subtle": "#5c7071",
@@ -304,6 +314,7 @@ export const themes = {
         "primary-active": "#004740",
         "on-primary": "#ffffff",
         "primary-subtle": "#c8e7dd",
+        "primary-subtle-hover": "#a2e0d5",
         "primary-text": "#005b56",
         "focus": "#156bcd",
         "success": "#176447",
@@ -325,6 +336,8 @@ export const themes = {
         "field-hover": "#006a64",
         "field-active": "#156bcd",
         "field-background": "#ffffff",
+        "field-background-lighter": "#f0f1eb",
+        "field-background-darker": "#d9e0da",
         "field-placeholder": "#5c7071",
         "footer": "#142d30",
         "on-footer": "#ffffff",
@@ -335,7 +348,7 @@ export const themes = {
         "focus-contrast": "#156bcd",
         "card-border": "#758e8c",
         "action-default": "#142d30",
-        "action-default-hover": "#142d30",
+        "action-default-hover": "#283c3c",
         "action-default-active": "#142d30",
         "on-action-default": "#ffffff",
         "action-secondary": "#ffffff",
@@ -388,6 +401,7 @@ export const themes = {
         "carousel-dot-border": "#4c6264",
         "rating-empty": "#4c6264",
         "rating-fill": "#005b56",
+        "rating-pressed": "#005b56",
         "rating-outline": "#4c6264",
         "pagination-menu-border": "#d9e0da",
         "content-nav-marker-hover": "#5c7071",
@@ -425,6 +439,9 @@ export const themes = {
         "surface": "#172728",
         "surface-raised": "#213334",
         "surface-muted": "#283c3c",
+        "surface-muted-hover": "#172728",
+        "surface-hover": "#283c3c",
+        "surface-subtle": "var(--hw-color-surface-hover)",
         "text": "#eef6f1",
         "text-muted": "#b9cdca",
         "text-subtle": "#9cb5b2",
@@ -435,6 +452,7 @@ export const themes = {
         "primary-active": "#b9ede2",
         "on-primary": "#073a35",
         "primary-subtle": "#1a4540",
+        "primary-subtle-hover": "#005650",
         "primary-text": "#a2e0d5",
         "focus": "#8abfff",
         "success": "#93dfae",
@@ -456,6 +474,8 @@ export const themes = {
         "field-hover": "#7bd4c6",
         "field-active": "#8abfff",
         "field-background": "#172728",
+        "field-background-lighter": "#283c3c",
+        "field-background-darker": "#3a5150",
         "field-placeholder": "#9cb5b2",
         "footer": "#e8f4ed",
         "on-footer": "#142d30",
@@ -464,9 +484,9 @@ export const themes = {
         "card-text": "#eef6f1",
         "card-hover": "#283c3c",
         "focus-contrast": "#8abfff",
-        "card-border": "#748f8b",
+        "card-border": "#3a5150",
         "action-default": "#e8f4ed",
-        "action-default-hover": "#e8f4ed",
+        "action-default-hover": "#c8e7dd",
         "action-default-active": "#e8f4ed",
         "on-action-default": "#142d30",
         "action-secondary": "#172728",
@@ -517,9 +537,10 @@ export const themes = {
         "carousel-dot": "#283c3c",
         "carousel-dot-hover": "#3a5150",
         "carousel-dot-border": "#b9cdca",
-        "rating-empty": "#b9cdca",
+        "rating-empty": "#3a5150",
         "rating-fill": "#a2e0d5",
-        "rating-outline": "#b9cdca",
+        "rating-pressed": "#a2e0d5",
+        "rating-outline": "#748f8b",
         "pagination-menu-border": "#3a5150",
         "content-nav-marker-hover": "#9cb5b2",
         "search-term-border": "#3a5150",
@@ -558,6 +579,9 @@ export const themes = {
         "surface": "#FFFFFF",
         "surface-raised": "#FFFFFF",
         "surface-muted": "#F3F4F6",
+        "surface-muted-hover": "#FFFFFF",
+        "surface-hover": "#F3F4F6",
+        "surface-subtle": "var(--hw-color-surface-hover)",
         "text": "#161616",
         "text-muted": "#384250",
         "text-subtle": "#4D5761",
@@ -568,6 +592,7 @@ export const themes = {
         "primary-active": "#14573a",
         "on-primary": "#FFFFFF",
         "primary-subtle": "#F3FCF6",
+        "primary-subtle-hover": "#DFF6E7",
         "primary-text": "#1B8354",
         "focus": "#161616",
         "success": "#067647",
@@ -589,6 +614,8 @@ export const themes = {
         "field-hover": "#384250",
         "field-active": "#0c111b",
         "field-background": "#FFFFFF",
+        "field-background-lighter": "#F3F4F6",
+        "field-background-darker": "#E5E7EB",
         "field-placeholder": "#6C737F",
         "footer": "#074D31",
         "on-footer": "#FFFFFF",
@@ -652,6 +679,7 @@ export const themes = {
         "carousel-dot-border": "#384250",
         "rating-empty": "#d0d5dd",
         "rating-fill": "#1B8354",
+        "rating-pressed": "#14573A",
         "rating-outline": "#384250",
         "pagination-menu-border": "#e5e7eb",
         "content-nav-marker-hover": "#98A2B3",
@@ -689,6 +717,9 @@ export const themes = {
         "surface": "#1F2A37",
         "surface-raised": "#1F2A37",
         "surface-muted": "#1F2A37",
+        "surface-muted-hover": "#384250",
+        "surface-hover": "#384250",
+        "surface-subtle": "var(--hw-color-surface-hover)",
         "text": "#FFFFFF",
         "text-muted": "#F3F4F6",
         "text-subtle": "#E5E7EB",
@@ -699,6 +730,7 @@ export const themes = {
         "primary-active": "#14573a",
         "on-primary": "#FFFFFF",
         "primary-subtle": "#1B83541A",
+        "primary-subtle-hover": "#104631",
         "primary-text": "#54C08A",
         "focus": "#FFFFFF",
         "success": "#47CD89",
@@ -720,7 +752,9 @@ export const themes = {
         "field-hover": "#E5E7EB",
         "field-active": "#FCFCFD",
         "field-background": "#1F2A37",
-        "field-placeholder": "#E5E7EB",
+        "field-background-lighter": "#384250",
+        "field-background-darker": "#4D5761",
+        "field-placeholder": "#9DA4AE",
         "footer": "#1B8354",
         "on-footer": "#FFFFFF",
         "danger-background": "#d92c20",
@@ -728,9 +762,9 @@ export const themes = {
         "card-text": "#f9fafb",
         "card-hover": "#384250",
         "focus-contrast": "#ffffff",
-        "card-border": "#d2d6db",
+        "card-border": "#6C737F",
         "action-default": "#0c111b",
-        "action-default-hover": "#1f2a37",
+        "action-default-hover": "#384250",
         "action-default-active": "#4d5761",
         "on-action-default": "#ffffff",
         "action-secondary": "#384250",
@@ -781,9 +815,10 @@ export const themes = {
         "carousel-dot": "#1F2A37",
         "carousel-dot-hover": "#6C737F",
         "carousel-dot-border": "#F3F4F6",
-        "rating-empty": "#F3F4F6",
+        "rating-empty": "#4D5761",
         "rating-fill": "#54C08A",
-        "rating-outline": "#F3F4F6",
+        "rating-pressed": "#88D8AD",
+        "rating-outline": "#9DA4AE",
         "pagination-menu-border": "#6C737F",
         "content-nav-marker-hover": "#E5E7EB",
         "search-term-border": "#6C737F",
@@ -820,8 +855,8 @@ export const themes = {
 export const themeFoundations = {
   "dga": {
     "font": {
-      "sans": "\"IBM Plex Sans Arabic\", \"IBM Plex Sans\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
-      "mono": "\"IBM Plex Mono\", \"Hawiyah Code Arabic\", \"SFMono-Regular\", Consolas, monospace"
+      "sans": "\"HawiyahRiyal\", \"IBM Plex Sans Arabic\", \"IBM Plex Sans\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
+      "mono": "\"HawiyahRiyal\", \"IBM Plex Mono\", \"Hawiyah Code Arabic\", \"SFMono-Regular\", Consolas, monospace"
     },
     "text": {
       "xs": "0.75rem",
@@ -932,8 +967,8 @@ export const themeFoundations = {
       "gutter-mobile": "1rem"
     },
     "focus": {
-      "width": "3px",
-      "offset": "3px"
+      "width": "2px",
+      "offset": "2px"
     },
     "z": {
       "sticky": 10,
@@ -959,8 +994,8 @@ export const themeFoundations = {
   },
   "hawiyah": {
     "font": {
-      "sans": "\"IBM Plex Sans Arabic\", \"IBM Plex Sans\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
-      "mono": "\"IBM Plex Mono\", \"Hawiyah Code Arabic\", \"SFMono-Regular\", Consolas, monospace"
+      "sans": "\"HawiyahRiyal\", \"IBM Plex Sans Arabic\", \"IBM Plex Sans\", \"Noto Sans Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
+      "mono": "\"HawiyahRiyal\", \"IBM Plex Mono\", \"Hawiyah Code Arabic\", \"SFMono-Regular\", Consolas, monospace"
     },
     "text": {
       "xs": "0.75rem",
@@ -1071,8 +1106,8 @@ export const themeFoundations = {
       "gutter-mobile": "1rem"
     },
     "focus": {
-      "width": "3px",
-      "offset": "3px"
+      "width": "2px",
+      "offset": "2px"
     },
     "z": {
       "sticky": 10,
@@ -1103,7 +1138,7 @@ export const densities = {
     "control": {
       "height": "2.5rem",
       "height-sm": "2rem",
-      "height-lg": "2.5rem",
+      "height-lg": "2.75rem",
       "padding-inline": "1rem",
       "field-min-height": "0px"
     },
@@ -1304,6 +1339,9 @@ export const tokenNames = {
     "surface": "--hw-color-surface",
     "surface-raised": "--hw-color-surface-raised",
     "surface-muted": "--hw-color-surface-muted",
+    "surface-muted-hover": "--hw-color-surface-muted-hover",
+    "surface-hover": "--hw-color-surface-hover",
+    "surface-subtle": "--hw-color-surface-subtle",
     "text": "--hw-color-text",
     "text-muted": "--hw-color-text-muted",
     "text-subtle": "--hw-color-text-subtle",
@@ -1314,6 +1352,7 @@ export const tokenNames = {
     "primary-active": "--hw-color-primary-active",
     "on-primary": "--hw-color-on-primary",
     "primary-subtle": "--hw-color-primary-subtle",
+    "primary-subtle-hover": "--hw-color-primary-subtle-hover",
     "primary-text": "--hw-color-primary-text",
     "focus": "--hw-color-focus",
     "success": "--hw-color-success",
@@ -1335,6 +1374,8 @@ export const tokenNames = {
     "field-hover": "--hw-color-field-hover",
     "field-active": "--hw-color-field-active",
     "field-background": "--hw-color-field-background",
+    "field-background-lighter": "--hw-color-field-background-lighter",
+    "field-background-darker": "--hw-color-field-background-darker",
     "field-placeholder": "--hw-color-field-placeholder",
     "footer": "--hw-color-footer",
     "on-footer": "--hw-color-on-footer",
@@ -1398,6 +1439,7 @@ export const tokenNames = {
     "carousel-dot-border": "--hw-color-carousel-dot-border",
     "rating-empty": "--hw-color-rating-empty",
     "rating-fill": "--hw-color-rating-fill",
+    "rating-pressed": "--hw-color-rating-pressed",
     "rating-outline": "--hw-color-rating-outline",
     "pagination-menu-border": "--hw-color-pagination-menu-border",
     "content-nav-marker-hover": "--hw-color-content-nav-marker-hover",
@@ -1564,6 +1606,9 @@ export const cssVariableNames = [
   "--hw-color-surface",
   "--hw-color-surface-raised",
   "--hw-color-surface-muted",
+  "--hw-color-surface-muted-hover",
+  "--hw-color-surface-hover",
+  "--hw-color-surface-subtle",
   "--hw-color-text",
   "--hw-color-text-muted",
   "--hw-color-text-subtle",
@@ -1574,6 +1619,7 @@ export const cssVariableNames = [
   "--hw-color-primary-active",
   "--hw-color-on-primary",
   "--hw-color-primary-subtle",
+  "--hw-color-primary-subtle-hover",
   "--hw-color-primary-text",
   "--hw-color-focus",
   "--hw-color-success",
@@ -1595,6 +1641,8 @@ export const cssVariableNames = [
   "--hw-color-field-hover",
   "--hw-color-field-active",
   "--hw-color-field-background",
+  "--hw-color-field-background-lighter",
+  "--hw-color-field-background-darker",
   "--hw-color-field-placeholder",
   "--hw-color-footer",
   "--hw-color-on-footer",
@@ -1658,6 +1706,7 @@ export const cssVariableNames = [
   "--hw-color-carousel-dot-border",
   "--hw-color-rating-empty",
   "--hw-color-rating-fill",
+  "--hw-color-rating-pressed",
   "--hw-color-rating-outline",
   "--hw-color-pagination-menu-border",
   "--hw-color-content-nav-marker-hover",

@@ -8,7 +8,8 @@ import { resolve } from 'node:path';
 import ts from 'typescript';
 import { resetTextWarnings } from '@hawiyah/core';
 import { Combobox, FileDropzone, FileUpload, MultiSelect, PasswordField, PinInput, SearchField, TagInput } from './src/index.js';
-import type { ComboboxProps, FileDropzoneProps, MultiSelectProps, SearchFieldProps, TagInputProps } from './src/index.js';
+import { reach } from '../core/test/fixtures/reader-focus.js';
+import type { ComboboxProps, FileDropzoneProps, MultiSelectProps, PinInputProps, SearchFieldProps, TagInputProps } from './src/index.js';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const roots: ReturnType<typeof createRoot>[] = [];
@@ -67,7 +68,7 @@ it('[STATE-01][STATE-02][STATE-03][rich-inputs-2] open is notified for reader ac
   const opened = vi.fn();
   const { host, render } = await mount(<Combobox label="المدينة" {...comboTexts} onOpenChange={opened} />);
   const input = q(host, 'input[role=combobox]');
-  await act(async () => { input.focus(); });
+  await act(async () => { reach(input); });
   expect(opened.mock.calls).toEqual([[true]]); expect(input.getAttribute('aria-expanded')).toBe('true');
   await act(async () => { key(input, 'Escape'); });
   expect(opened.mock.calls).toEqual([[true], [false]]); expect(q(host, 'ul').hidden).toBe(true);
@@ -83,8 +84,8 @@ it('[STATE-01][STATE-02][STATE-03][rich-inputs-2] open is notified for reader ac
 it('[COMBOBOX-05] focus on the input opens the popup and notifies open once; a read-only input stays closed', async () => {
   const opened = vi.fn(); const { host } = await mount(<><Combobox label="المدينة" {...comboTexts} onOpenChange={opened} /><Combobox label="المدينة" {...comboTexts} readOnly /></>);
   const [input, readOnly] = [...host.querySelectorAll<HTMLInputElement>('input[role=combobox]')];
-  await act(async () => input!.focus()); expect(input!.getAttribute('aria-expanded')).toBe('true'); expect(host.querySelector<HTMLElement>('[role=listbox]')!.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
-  await act(async () => readOnly!.focus()); expect(readOnly!.getAttribute('aria-expanded')).toBe('false');
+  await act(async () => reach(input!)); expect(input!.getAttribute('aria-expanded')).toBe('true'); expect(host.querySelector<HTMLElement>('[role=listbox]')!.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
+  await act(async () => reach(readOnly!)); expect(readOnly!.getAttribute('aria-expanded')).toBe('false');
 });
 it('[COMBOBOX-06] an option chosen with the pointer while the input has no focus sets the value and leaves the list closed', async () => {
   const opened = vi.fn(); const value = vi.fn();
@@ -274,6 +275,17 @@ it('[PININPUT-01][PININPUT-02][rich-inputs-12] separators and Arabic-Indic digit
   expect(input.value).toBe('456123'); expect(changed).not.toHaveBeenCalled();
   await act(async () => { setValue(input, '9876543', 'insertFromPaste'); });
   expect(input.value).toBe('987654'); expect(changed.mock.calls).toEqual([['987654']]);
+});
+
+it('[PININPUT-05] onComplete runs once, after the value change, when the reader fills the last digit; not for a reset, the application or a read-only input', async () => {
+  const seen: string[] = []; const pin = (props: Partial<PinInputProps>, key?: string) => <form><PinInput key={key} id="pin" label="الرمز" length={4} onValueChange={value => seen.push(`change ${value}`)} onComplete={value => seen.push(`complete ${value}`)} {...props} /></form>;
+  const { host, form, render } = await mount(pin({ defaultValue: '1234' })); const input = q(host, '#pin'); expect(seen).toEqual([]);
+  await act(async () => { setValue(input, '123'); }); await act(async () => { setValue(input, '1239'); }); expect(seen.splice(0)).toEqual(['change 123', 'change 1239', 'complete 1239']);
+  await act(async () => { setValue(input, '12397', 'insertText'); }); expect(seen).toEqual([]);
+  await act(async () => { setValue(input, '55-66', 'insertFromPaste'); }); expect(seen.splice(0)).toEqual(['change 5566', 'complete 5566']);
+  await reset(form); expect(seen.splice(0)).toEqual(['change 1234']);
+  await render(pin({ value: '12' }, 'controlled')); await render(pin({ value: '1234' }, 'controlled')); expect(seen).toEqual([]);
+  await render(pin({ defaultValue: '12', readOnly: true }, 'locked')); const locked = q(host, '#pin'); await act(async () => { setValue(locked, '9999'); }); expect(seen).toEqual([]); expect(locked.value).toBe('12');
 });
 
 it('[INV-08][INV-03][INV-05][RESET-01][RESET-07][rich-inputs-12] an incomplete PIN is invalid after blur or a failed submission until complete, empty or reset', async () => {
@@ -493,13 +505,13 @@ it('[SSR-01][STATE-05][SSR-03] server HTML equals the first client render; no in
   await act(async () => root.unmount());
 });
 
-it('[RENAME-02][TEXT-01][TEXT-02][NAME-04] removed and required props are type errors', () => {
+it('[RENAME-02][TEXT-01][TEXT-02][NAME-04][nf-type][field-size][ful-type] removed and required props are type errors', () => {
   // jsdom gives import.meta.url no file scheme; Vitest runs from the repository root.
   const fixture = resolve('packages/react/fixtures/rich-inputs-types.tsx');
   const program = ts.createProgram([fixture], { strict: true, noEmit: true, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], skipLibCheck: true, isolatedModules: true });
   const diagnostics = ts.getPreEmitDiagnostics(program).map(diagnostic => `${diagnostic.file?.fileName.split('/').pop() ?? ''}:${diagnostic.file && diagnostic.start !== undefined ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start).line + 1 : 0} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`);
   expect(diagnostics).toEqual([]);
-  expect(readFileSync(fixture, 'utf8').match(/{\/\* @ts-expect-error/g)).toHaveLength(4);
+  expect(readFileSync(fixture, 'utf8').match(/{\/\* @ts-expect-error/g)).toHaveLength(12);
 }, 60_000);
 
 void (null as unknown as TagInputProps);

@@ -1,10 +1,10 @@
 ---
 source:
   summary: f4e80ef79eb0
-  example: 4cca9330f099
-  variants-and-states: ce7dceb0d8e3
-  api: c4989e30c61f
-  accessibility: b28c94dd4671
+  example: 384e1b1b973e
+  variants-and-states: c25d567089a3
+  api: 03f687bb6f3e
+  accessibility: cec59b5a09f7
   rtl-and-localisation: 5de3015dba73
   platforms-code-reference: 3c040b126973
 ---
@@ -45,7 +45,7 @@ source:
 
 ```vue live example=basic
 <Drawer title="تفاصيل الطلب" close-label="إغلاق">
-  <template #trigger="{ open }"><Button variant="secondary" @click="open">تفاصيل الطلب</Button></template>
+  <template #trigger="{ attrs }"><Button variant="secondary" v-bind="attrs">تفاصيل الطلب</Button></template>
   <p>استُلم طلبك، وهو بانتظار المراجعة.</p>
   <template #footer="{ close }"><Button variant="primary" @click="close">تم</Button></template>
 </Drawer>
@@ -91,7 +91,7 @@ template: `<button hwButton variant="secondary" (click)="details.show()">تفا�
 
 ```vue live example=start
 <Drawer side="start" title="تصفية الطلبات" close-label="إغلاق">
-  <template #trigger="{ open }"><Button variant="secondary" @click="open">تصفية الطلبات</Button></template>
+  <template #trigger="{ attrs }"><Button variant="secondary" v-bind="attrs">تصفية الطلبات</Button></template>
   <p>اختر حالة الطلبات التي تريد عرضها.</p>
 </Drawer>
 ```
@@ -133,7 +133,7 @@ template: `<button hwButton variant="secondary" (click)="filter.show()">تصفي
 
 ```vue live example=bottom
 <Drawer side="bottom" title="سجل الطلب" close-label="إغلاق">
-  <template #trigger="{ open }"><Button variant="secondary" @click="open">سجل الطلب</Button></template>
+  <template #trigger="{ attrs }"><Button variant="secondary" v-bind="attrs">سجل الطلب</Button></template>
   <p>يسرد السجل كل تغيير على طلبك بترتيب حدوثه.</p>
 </Drawer>
 ```
@@ -174,9 +174,11 @@ template: `<button hwButton variant="secondary" (click)="history.show()">سجل 
 | `children` | `ReactNode \| ((context: { close: () => void }) => ReactNode)` | `false` | — |
 | `footer` | `ReactNode \| ((context: { close: () => void }) => ReactNode)` | `false` | — |
 | `closeOnBackdrop` | `boolean` | `false` | — |
-| `closeLabel` | `string` | `true` | — |
+| `closeLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
+| `initialFocus` | `RefObject<HTMLElement \| null>` | `false` | — |
 
-يأخذ `Drawer` خصائص `Dialog`، ويضيف الخاصية `side` التي تكتب خاصية HTML `data-side` للوحة. والخاصيتان `title` و`closeLabel` مطلوبتان: العنوان هو عنصر العنوان الذي يسمّي اللوحة، و`closeLabel` هي الاسم الميسّر لزر الإغلاق. والخاصية `trigger` عنصر واحد يشبه الزر ويفتح اللوحة. استخدم `open` مع `onOpenChange` للوحة متحكَّم فيها. وتأخذ `children` و`footer` محتوى، أو دالة تتلقّى كائن سياق فيه دالة إغلاق تُغلق اللوحة. وليس للصفين `closeOnBackdrop` و`defaultOpen` قيمة افتراضية في هذا الجدول، لأن `Drawer` يمرّرهما إلى `Dialog`؛ وتذكر [صفحة المكوّن: حوار](dialog.md) سلوكهما.
+يأخذ `Drawer` خصائص `Dialog`، ويضيف الخاصية `side` التي تكتب خاصية HTML `data-side` للوحة. والخاصية `title` مطلوبة، وهي عنصر العنوان الذي يسمّي اللوحة؛ وتضبط `headingLevel` مستواه من 1 إلى 6، وهو 2 دونها. والخاصية `closeLabel` هي الاسم الميسّر لزر الإغلاق؛ فاكتبها هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. وتأخذ `initialFocus` مرجعًا إلى العنصر الذي يتلقّى التركيز عند كل فتح. والخاصية `trigger` عنصر واحد يشبه الزر ويفتح اللوحة. استخدم `open` مع `onOpenChange` للوحة متحكَّم فيها. وتأخذ `children` و`footer` محتوى، أو دالة تتلقّى كائن سياق فيه دالة إغلاق تُغلق اللوحة. وليس للصفين `closeOnBackdrop` و`defaultOpen` قيمة افتراضية في هذا الجدول، لأن `Drawer` يمرّرهما إلى `Dialog`؛ وتذكر [صفحة المكوّن: حوار](dialog.md) سلوكهما.
 
 ### Vue
 
@@ -188,15 +190,16 @@ template: `<button hwButton variant="secondary" (click)="history.show()">سجل 
 | `defaultOpen` | prop | `boolean` | `false` | `false` |
 | `title` | prop | `string` | `true` | — |
 | `description` | prop | `string` | `false` | — |
-| `closeLabel` | prop | `string` | `true` | — |
+| `closeLabel` | prop | `string` | `false` | — |
 | `side` | prop | `'start' \| 'end' \| 'bottom'` | `false` | `'end'` |
 | `closeOnBackdrop` | prop | `boolean` | `false` | `true` |
 | `update:open` | event | `(value: boolean) => void` | `false` | — |
 | `trigger` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
 | `footer` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-تنطبق خصائص `Dialog`، مع إضافة الخاصية `side`. اربط حالة الفتح بالتوجيه v-model على `open`، وتجعل الخاصية `defaultOpen` اللوحة غير المتحكَّم فيها تبدأ مفتوحة. والخاصيتان `title` و`closeLabel` سلسلتان نصيتان مطلوبتان. ويتلقّى المنفذ `trigger` الكائن `{ open }`، وفيه دالة تفتح اللوحة؛ فاكتب الزر واستدعِ الدالة من معالج النقر. ويتلقّى المنفذ الافتراضي والمنفذ `footer` الكائن `{ close }`، ولا تُعرض منطقة التذييل إلا عند توفير المنفذ `footer`. ويسرد الجدول المنافذ التي يقرؤها الإصدار المنشور؛ ولا يعرّف التصريح نوع أي منها.
+تنطبق خصائص `Dialog`، مع إضافة الخاصية `side`. اربط حالة الفتح بالتوجيه v-model على `open`، وتجعل الخاصية `defaultOpen` اللوحة غير المتحكَّم فيها تبدأ مفتوحة. والخاصية `title` سلسلة نصية مطلوبة، وتضبط `headingLevel` مستوى عنوانها من 1 إلى 6. وتسمّي `closeLabel` زر الإغلاق؛ فاكتبها هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. ويتلقّى المنفذ `trigger` الكائن `{ attrs, open }`: فاكتب الزر واربط به `attrs` بالتوجيه v-bind، فيضيف معالج النقر الذي يفتح اللوحة والخاصية `aria-haspopup`. والقيمة `open` في المنفذ هي حالة اللوحة. ويتلقّى المنفذ الافتراضي والمنفذ `footer` الكائن `{ close }`، ولا تُعرض منطقة التذييل إلا عند توفير المنفذ `footer`. ويسرد الجدول المنافذ التي يقرؤها الإصدار المنشور؛ ولا يعرّف التصريح نوع أي منها.
 
 ### Angular
 
@@ -210,16 +213,18 @@ template: `<button hwButton variant="secondary" (click)="history.show()">سجل 
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `titleId` | input | `string` | `false` | — |
 | `open` | input | `boolean` | `false` | `false` |
-| `closeLabel` | input | `string` | `true` | — |
+| `closeLabel` | input | `string` | `false` | `''` |
 | `closeOnBackdrop` | input | `boolean` | `false` | `true` |
 | `side` | input | `'start' \| 'end' \| 'bottom'` | `false` | `'end'` |
 | `openChange` | output | `boolean` | `false` | — |
 | `cancelled` | output | `void` | `false` | — |
-| `returnValue` | output | `string` | `false` | — |
 | `*` | content | — | `false` | — |
 | `[hwDrawerFooter]` | content | — | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
+| `description` | input | `string` | `false` | `''` |
+| `closed` | output | `string` | `false` | — |
 
-يُطبَّق `HwDrawerComponent` على `hw-drawer`، ويأخذ مُدخلات `hw-dialog` ومخرجاته وطرائقه، مع إضافة المُدخل `side`. والمُدخلان `title` و`closeLabel` مطلوبان. اربط `[(open)]` ربطًا ثنائي الاتجاه بحالة الفتح، أو استدعِ طريقتَي الفتح والإغلاق في المكوّن عبر متغير مرجع القالب، كما يفعل المثال. والخصائص `aria-label` و`aria-labelledby` و`aria-describedby` المكتوبة على `hw-drawer` مُدخلات يمرّرها المكوّن إلى عنصر `dialog` الأصلي؛ وتحلّ `aria-labelledby` محلّ العنوان في الاسم. ويذهب المحتوى الذي يحمل `hwDrawerFooter` إلى التذييل، والمحتوى الآخر إلى المتن. وتُعرض منطقة التذييل دائمًا، وتخفيها ورقة الأنماط ما دام لا يُسقَط فيها شيء.
+يُطبَّق `HwDrawerComponent` على `hw-drawer`، ويأخذ مُدخلات `hw-dialog` ومخرجاته وطرائقه، مع إضافة المُدخل `side`. والمُدخل `title` مطلوب، ويضبط `headingLevel` مستوى عنوانه من 1 إلى 6. ويسمّي المُدخل `closeLabel` زر الإغلاق؛ فاكتبه هنا، أو مرة واحدة لكل المكوّنات عبر `provideHawiyah`. ويعرض المُدخل `description` في بداية المتن فقرة تصف اللوحة، ويُرسل المُخرج `closed` القيمة المُرجَعة للحوار الأصلي كلما أُغلق. اربط `[(open)]` ربطًا ثنائي الاتجاه بحالة الفتح، أو استدعِ طريقتَي الفتح والإغلاق في المكوّن عبر متغير مرجع القالب، كما يفعل المثال. والخصائص `aria-label` و`aria-labelledby` و`aria-describedby` المكتوبة على `hw-drawer` مُدخلات يمرّرها المكوّن إلى عنصر `dialog` الأصلي؛ وتحلّ `aria-labelledby` محلّ العنوان في الاسم. ويذهب المحتوى الذي يحمل `hwDrawerFooter` إلى التذييل، والمحتوى الآخر إلى المتن. وتُعرض منطقة التذييل دائمًا، وتخفيها ورقة الأنماط ما دام لا يُسقَط فيها شيء.
 
 ## إمكانية الوصول
 
@@ -227,7 +232,7 @@ template: `<button hwButton variant="secondary" (click)="history.show()">سجل 
 
 - يعيد إغلاق اللوحة الجانبية التركيزَ إلى العنصر الذي فتحها، إذا كان ذلك العنصر ما زال متصلًا بالصفحة.
 - يحمل زر الإغلاق أيقونة دون نص، فيأتي اسمه الميسّر من التطبيق: `closeLabel` في React وVue وAngular، والخاصية `aria-label` في ترميز vanilla.
-- يكون التركيز الأولي على عنصر مناسب داخل اللوحة؛ فاكتب عليه الخاصية الأصلية autofocus. وتنقل لوحات vanilla وVue وAngular التركيز إلى العنصر المعلَّم؛ وفي React لا تعرض الخاصية `autoFocus` على عنصر ابن خاصيةَ autofocus، فيقع التركيز على زر الإغلاق.
+- يكون التركيز الأولي على عنصر مناسب داخل اللوحة؛ فاكتب عليه الخاصية الأصلية autofocus. وفي React اكتب `autoFocus` على عنصر التحكم، أو مرّر مرجعه في `initialFocus`. ودون عنصر معلَّم يبدأ التركيز على زر الإغلاق.
 - تلغي ورقة الأنماط الحركة التي تُفتح بها اللوحة عندما يطلب القارئ تقليل الحركة.
 - اللوحة الجانبية مشروطة. استخدمها لمحتوى يحتاج إليه القارئ بينما تنتظر الصفحة، ولا تستخدمها لقائمة تنقل تبقى مفتوحة بجانب الصفحة؛ فالتخطيط الجانبي في المكتبة مكوّن مستقل.
 

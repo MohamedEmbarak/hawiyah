@@ -1,7 +1,7 @@
 // Type fixture for required-locale.test.ts. It is compiled, never run: every call marked
 // with @ts-expect-error must be rejected by the compiler (an unused marker is itself an
 // error), and every unmarked call must compile.
-import { formatCalendarDate, formatDate, formatNumber, getCalendarMonth, sortRows, type DateFormatOptions, type NumberFormatOptions } from '../../src/index.js';
+import { formatCalendarDate, formatDate, formatNumber, formatRiyal, formatRiyalToParts, getCalendarMonth, sortRows, type DateFormatOptions, type NumberFormatOptions, type RiyalFormatOptions } from '../../src/index.js';
 
 const rows = [{ value: 'b' }, { value: 'a' }];
 
@@ -13,6 +13,8 @@ sortRows(rows, 'value', 'ascending', 'ar-SA');
 sortRows(rows, 'value', 'descending', ['ar-SA', 'en']);
 getCalendarMonth({ locale: 'ar-SA' });
 formatCalendarDate('2026-01-01', { locale: 'ar-SA' });
+formatRiyal(1, { locale: 'ar-SA', maximumFractionDigits: 0 });
+formatRiyalToParts(1, { locale: ['en', 'ar-SA'] });
 
 // @ts-expect-error formatNumber has no default options.
 formatNumber(1);
@@ -36,9 +38,17 @@ sortRows(rows, 'value', 'ascending', undefined);
 getCalendarMonth({});
 // @ts-expect-error locale is required.
 formatCalendarDate('2026-01-01', {});
+// @ts-expect-error formatRiyal has no default options.
+formatRiyal(1);
+// @ts-expect-error locale is required.
+formatRiyalToParts(1, { maximumFractionDigits: 0 });
+// @ts-expect-error the currency is always SAR.
+formatRiyal(1, { locale: 'en', currency: 'USD' });
+// @ts-expect-error locale is required in the options type.
+const riyalOptions: RiyalFormatOptions = {};
 // @ts-expect-error locale is required in the options type.
 const numberOptions: NumberFormatOptions = {};
 // @ts-expect-error locale is required in the options type.
 const dateOptions: DateFormatOptions = { timeZone: 'UTC' };
 
-export { numberOptions, dateOptions };
+export { numberOptions, dateOptions, riyalOptions };

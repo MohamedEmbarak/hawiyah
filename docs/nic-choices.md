@@ -22,6 +22,14 @@ Angular exposes `readOnly` and Vue `readonly` (its spelling for every control)
 for Checkbox, Radio and Switch. React's existing `readOnly` uses the same guard. Disabled controls retain native
 disabled behavior. The switch's geometry is unchanged by this task.
 
+Changed on 2026-12-22: a read-only choice has the strong border, the fill
+`--hw-color-surface-hover` and its mark in the primary text color instead of a
+lower opacity; a disabled choice mutes its mark and its label with
+`--hw-color-on-disabled`; an invalid choice has a red edge; the marks grow with the
+text size; and the control stands beside the first line of a long label. The original
+Hawiyah theme leaves a choice to the platform, except a read-only and an invalid one:
+the library draws those two, because WebKit paints no edge on a platform control.
+
 The guide shows default, selected, disabled and read-only examples. Keep labels
 clickable using `.hw-choice`; the 20px glyph is not the whole interaction target.
 The source's radio focus square is adapted to an outline around the native

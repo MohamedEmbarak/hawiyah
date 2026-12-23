@@ -4,7 +4,7 @@ Hawiyah has a shared foundation and native framework renderers. Vanilla comes fi
 
 The default appearance is `dga`, based on the verified foundation values in the supplied Platforms Code snapshot exported on **2026-10-29**. The `hawiyah` theme is an explicit visual option. This changes the shared appearance without changing framework rendering ownership or the `hw-` API. [The reference record](dga-reference.md) separates mapped evidence, implementation choices, and unresolved source coverage.
 
-The implementation has seven packages and an 85-entry catalog across four adapters. This scope includes native controls, interactive components, content/service compositions, and 12 CSS layout primitives. The [coverage guide](coverage.md) distinguishes these from native input aliases and external integration recipes. Source presence and verification remain separate in the catalog.
+The implementation has seven packages and a 97-entry catalog across four adapters. This scope includes native controls, interactive components, content/service compositions, and 12 CSS layout primitives. The [coverage guide](coverage.md) distinguishes these from native input aliases and external integration recipes. Source presence and verification remain separate in the catalog.
 
 ```mermaid
 flowchart TD
@@ -40,7 +40,7 @@ The Angular example uses Vite and deliberately loads `@angular/compiler` for JIT
 
 ## Styling contract
 
-Public component classes use the `hw-` prefix; design variables use `--hw-`. Component styles are scoped to their classes. A separately imported reset allows existing applications to adopt Hawiyah incrementally.
+Public component classes use the `hw-` prefix; design variables use `--hw-`. `packages/styles/parts/<id>.json` lists the public classes, states and properties of each component; the build joins the files into `@hawiyah/styles/parts.json`. Component styles are scoped to their classes. A separately imported reset allows existing applications to adopt Hawiyah incrementally.
 
 Theme, color mode, density, direction, and locale are separate axes:
 
@@ -73,7 +73,7 @@ React inputs preserve native input props and events. Angular form controls imple
 
 ## Internationalization
 
-The packages contain no user-visible strings and choose no locale. Every text a component places itself is an input the application supplies, with the same name in every adapter; see [CONTRACT.md](../CONTRACT.md#text-and-localisation). The core uses `Intl` for general number and timestamp formatting with the locale the caller passes, and explicit calendar, numbering system, and time-zone options. There is no default locale: `formatNumber`, `formatDate`, `sortRows`, `getCalendarMonth`, and `formatCalendarDate` throw a `TypeError` without one. Direction is supplied separately from locale.
+The packages contain no user-visible strings and choose no locale. Every text a component places itself is an input the application supplies, with the same name in every adapter; what means the same in every component, the locale and the calendar are written once in the provider of the adapter; see [CONTRACT.md](../CONTRACT.md#common-texts-language-and-calendar). The core uses `Intl` for general number and timestamp formatting with the locale the caller passes, and explicit calendar, numbering system, and time-zone options. There is no default locale: `formatNumber`, `formatDate`, `sortRows`, `getCalendarMonth`, and `formatCalendarDate` throw a `TypeError` without one. Direction is supplied separately from locale.
 
 ```ts
 import { formatDate, formatNumber } from '@hawiyah/core';

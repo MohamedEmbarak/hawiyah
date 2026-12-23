@@ -2,10 +2,16 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App, type Component } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
-import { FileUpload } from '../src/forms.js';
-import { Combobox } from '../src/interactive.js';
-import { FileDropzone, MultiSelect, PasswordField, PinInput, SearchField, TagInput } from '../src/controls.js';
+import { FileUpload } from '../src/file-upload.js';
+import { Combobox } from '../src/combobox.js';
+import { FileDropzone } from '../src/file-dropzone.js';
+import { MultiSelect } from '../src/multi-select.js';
+import { PasswordField } from '../src/password-field.js';
+import { PinInput } from '../src/pin-input.js';
+import { SearchField } from '../src/search-field.js';
+import { TagInput } from '../src/tag-input.js';
 import { comboboxText, dropzoneText, multiSelectText, tagInputText } from './texts.js';
+import { reach } from '../../core/test/fixtures/reader-focus.js';
 
 let app: App | undefined;
 let warn: ReturnType<typeof vi.spyOn>;
@@ -56,7 +62,7 @@ it('[STATE-01] Combobox open, uncontrolled: focus opens and notifies true once; 
   const opened: boolean[] = [];
   const host = mount(() => h(Combobox, { ...comboboxText, label: 'City', options, 'onUpdate:open': (value: boolean) => opened.push(value) }));
   const input = host.querySelector<HTMLInputElement>('[role=combobox]')!;
-  input.focus(); await nextTick();
+  reach(input); await nextTick();
   expect(input.getAttribute('aria-expanded')).toBe('true'); expect(opened).toEqual([true]);
   key(input, 'Escape'); await nextTick();
   expect(input.getAttribute('aria-expanded')).toBe('false'); expect(host.querySelector('ul')!.hidden).toBe(true); expect(opened).toEqual([true, false]);
@@ -99,8 +105,8 @@ it('[STATE-05] Combobox with defaultOpen and with open renders the list open on 
 it('[COMBOBOX-05] focus on the input opens the popup and notifies open once; a read-only input stays closed', async () => {
   const opened = vi.fn(); const host = mount(() => h('div', [h(Combobox, { ...comboboxText, label: 'City', options, 'onUpdate:open': opened }), h(Combobox, { ...comboboxText, label: 'City', options, readonly: true })]));
   const [input, readOnly] = [...host.querySelectorAll<HTMLInputElement>('input[role=combobox]')];
-  input!.focus(); await settle(); expect(input!.getAttribute('aria-expanded')).toBe('true'); expect(host.querySelector<HTMLElement>('[role=listbox]')!.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
-  readOnly!.focus(); await settle(); expect(readOnly!.getAttribute('aria-expanded')).toBe('false');
+  reach(input!); await settle(); expect(input!.getAttribute('aria-expanded')).toBe('true'); expect(host.querySelector<HTMLElement>('[role=listbox]')!.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
+  reach(readOnly!); await settle(); expect(readOnly!.getAttribute('aria-expanded')).toBe('false');
 });
 
 it('[COMBOBOX-06] an option chosen with the pointer while the input has no focus sets the value and leaves the list closed', async () => {
@@ -129,7 +135,7 @@ interface Case { name: string; component: Component; props: Record<string, unkno
 const control = (host: HTMLElement, selector = 'input:not([type=hidden])') => host.querySelector<HTMLInputElement>(selector)!;
 const cases: Case[] = [
   { name: 'Combobox', component: Combobox, props: { ...comboboxText, label: 'City', options, defaultValue: 'a' },
-    change: host => { control(host).focus(); host.querySelectorAll<HTMLElement>('[role=option]')[2]!.click(); }, shown: host => control(host).value,
+    change: host => { reach(control(host)); host.querySelectorAll<HTMLElement>('[role=option]')[2]!.click(); }, shown: host => control(host).value,
     target: 'a', other: 'c', shownTarget: 'Alpha', shownOther: 'Gamma', submitted: [['a'], ['c']] },
   { name: 'PasswordField', component: PasswordField, props: { ...passwordText, label: 'Password', defaultValue: 'a' }, change: host => type(control(host), 'b'), shown: host => control(host).value,
     target: 'a', other: 'b', shownTarget: 'a', shownOther: 'b', submitted: [['a'], ['b']] },
@@ -221,7 +227,7 @@ it('[RESET-09] secondary state returns: popup closed and notified, filter and re
   const form = host.querySelector('form')!;
   form.checkValidity(); await nextTick();
   expect(host.querySelectorAll('[aria-invalid=true]').length).toBeGreaterThan(0);
-  const combobox = host.querySelector<HTMLInputElement>('[role=combobox]')!; combobox.focus(); await nextTick();
+  const combobox = host.querySelector<HTMLInputElement>('[role=combobox]')!; reach(combobox); await nextTick();
   const filter = host.querySelector<HTMLInputElement>('input[type=search]')!; type(filter, 'Al'); await nextTick();
   const draft = host.querySelector<HTMLInputElement>('.hw-tag-input > input')!; type(draft, 'draft'); await nextTick();
   host.querySelector<HTMLButtonElement>('.hw-password-toggle')!.click(); await nextTick();
@@ -317,7 +323,7 @@ for (const [name, render, owner] of [
     let prevented = true; element.addEventListener('invalid', event => { prevented = event.defaultPrevented; });
     form.checkValidity(); await nextTick();
     expect(invalid().every(value => value === 'true')).toBe(true); expect(prevented).toBe(false);
-    if (name === 'Combobox') { element.focus(); await nextTick(); host.querySelector<HTMLElement>('[role=option]')!.click(); }
+    if (name === 'Combobox') { reach(element); await nextTick(); host.querySelector<HTMLElement>('[role=option]')!.click(); }
     if (name === 'TagInput') { type(element, 'x'); key(element, 'Enter'); }
     if (name === 'MultiSelect') host.querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
     await nextTick(); await nextTick();
@@ -388,6 +394,14 @@ it('[FOCUS-04][rich-inputs-8] removing a focused chip moves focus to the next, e
   expect(host.querySelectorAll('li')).toHaveLength(0); expect(document.activeElement).toBe(input);
 });
 
+it('[FOCUS-04] a tag that the application takes away later hands focus to the next one, else to the text input', async () => {
+  const tags = ref(['a', 'b']);
+  const host = mount(() => h(TagInput, { ...tagInputText, label: 'Tags', getRemoveLabel: (tag: string) => `Remove ${tag}`, modelValue: tags.value }));
+  const show = async (next: string[]) => { tags.value = next; await nextTick(); }; const remove = (tag: string) => host.querySelector<HTMLButtonElement>(`[aria-label="Remove ${tag}"]`)!;
+  remove('a').focus(); remove('a').click(); await show(['a', 'b']); expect(document.activeElement).toBe(remove('a')); await show(['b']); expect(document.activeElement).toBe(remove('b'));
+  remove('b').click(); await show(['b']); await show([]); expect(document.activeElement).toBe(host.querySelector('.hw-tag-input > input'));
+});
+
 it('[RO-02][rich-inputs-8] read-only TagInput: remove buttons are present and disabled; keys and clicks change nothing', async () => {
   const changed = vi.fn();
   const host = mount(() => h(TagInput, { ...tagInputText, label: 'Tags', readonly: true, defaultValue: ['a'], 'onUpdate:modelValue': changed }));
@@ -417,6 +431,18 @@ it('[PININPUT-02] one more typed character keeps the full code and notifies noth
   expect(input.value).toBe('1234'); expect(events).toEqual([]);
   type(input, '987654', 'insertFromPaste'); await nextTick();
   expect(input.value).toBe('9876'); expect(events).toEqual(['9876']);
+});
+
+it('[PININPUT-05] complete is emitted once, after the value change, when the reader fills the last digit; not for a reset, the application or a read-only input', async () => {
+  const events: string[] = []; const value = ref<string | undefined>(undefined), locked = ref(false);
+  const host = mount(() => h('form', [h(PinInput, { label: 'Code', length: 4, defaultValue: '1234', modelValue: value.value, readonly: locked.value, 'onUpdate:modelValue': (next: string) => { events.push(`change ${next}`); }, onComplete: (code: string) => { events.push(`complete ${code}`); } })]));
+  const input = host.querySelector('input')!; expect(events).toEqual([]);
+  type(input, '123'); await nextTick(); type(input, '1239', 'insertText'); await nextTick(); expect(events.splice(0)).toEqual(['change 123', 'change 1239', 'complete 1239']);
+  type(input, '12397', 'insertText'); await nextTick(); expect(events).toEqual([]);
+  type(input, '55-66', 'insertFromPaste'); await nextTick(); expect(events.splice(0)).toEqual(['change 5566', 'complete 5566']);
+  host.querySelector('form')!.reset(); await nextTick(); expect(events.splice(0)).toEqual(['change 1234']);
+  value.value = '12'; await nextTick(); value.value = '4321'; await nextTick(); expect(input.value).toBe('4321'); expect(events).toEqual([]);
+  value.value = '12'; locked.value = true; await nextTick(); type(input, '9999'); await nextTick(); expect(events).toEqual([]);
 });
 
 it('[INV-08][INV-03][INV-05][rich-inputs-12] an incomplete code is invalid after blur, after a failed submission, until complete, empty or reset', async () => {

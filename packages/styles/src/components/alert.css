@@ -1,0 +1,15 @@
+.hw-alert[data-tone='success'] { --hw-tone: var(--hw-color-success); --hw-tone-bg: var(--hw-color-success-subtle); }
+.hw-alert[data-tone='warning'] { --hw-tone: var(--hw-color-warning); --hw-tone-bg: var(--hw-color-warning-subtle); }
+.hw-alert[data-tone='danger'] { --hw-tone: var(--hw-color-danger); --hw-tone-bg: var(--hw-color-danger-subtle); }
+.hw-alert[data-tone='info'] { --hw-tone: var(--hw-color-info); --hw-tone-bg: var(--hw-color-info-subtle); }
+.hw-alert { --hw-tone: var(--hw-color-info); --hw-tone-bg: var(--hw-color-info-subtle); display: flex; align-items: start; gap: var(--hw-space-3); padding: var(--hw-space-4); border: 1px solid var(--hw-color-border); border-inline-start: 3px solid var(--hw-tone); border-radius: var(--hw-radius-md); background: var(--hw-tone-bg); color: var(--hw-tone); font-size: var(--hw-text-sm); }
+.hw-alert > svg { flex: none; inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: 0.15rem; }
+.hw-alert :where(h2, h3, h4, p) { margin-block: 0; }
+.hw-alert :where(h2, h3, h4) { font-size: inherit; font-weight: var(--hw-weight-semibold); }
+.hw-alert[data-tone='neutral'] { --hw-tone: var(--hw-color-text-muted); --hw-tone-bg: var(--hw-color-canvas); }
+.hw-alert-content { flex: 1; min-inline-size: 0; }
+.hw-alert a { color: inherit; text-underline-offset: 0.2em; }
+/* The dismiss button keeps its size and does not make a one-line alert taller. */
+.hw-alert > .hw-alert-dismiss { flex: none; margin-block: calc(-1 * var(--hw-space-2)); margin-inline-end: calc(-1 * var(--hw-space-2)); }
+.hw-alert[data-variant='outline'] { background: transparent; border-color: var(--hw-tone); }
+.hw-alert[data-variant='minimal'] { padding-inline: 0; border: 0; background: transparent; }

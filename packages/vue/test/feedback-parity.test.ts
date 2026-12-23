@@ -132,3 +132,35 @@ it('[SSR-01][service-patterns-13] server HTML without a choice and with {helpful
   expect([...warn.mock.calls, ...errors.mock.calls].map(call => String(call[0])).filter(message => /hydration/i.test(message))).toEqual([]);
   errors.mockRestore();
 });
+
+const reasons = { yesReasons: [{ value: 'clear', label: 'Clear' }, { value: 'quick', label: 'Quick' }], noReasons: [{ value: 'unclear', label: 'Unclear' }, { value: 'missing', label: 'Missing information' }, { value: 'old', label: 'Out of date' }], reasonsLabel: 'What was the reason?' };
+it('[FEEDBACK-07] the reasons of the chosen answer are a labelled group of checkboxes before the comment field; the value lists the checked ones in list order and a new answer empties it', async () => {
+  const change = vi.fn();
+  const host = mount(() => h(Feedback, { ...texts, ...reasons, 'onUpdate:modelValue': change }));
+  expect(host.querySelector('fieldset')).toBeNull();
+  choice(host, 'No').click(); await nextTick();
+  expect(change).toHaveBeenCalledExactlyOnceWith({ helpful: false, comment: '', reasons: [] });
+  const group = host.querySelector('.hw-feedback-comment > fieldset.hw-field.hw-feedback-reasons')!;
+  expect(group.nextElementSibling!.querySelector('textarea')).not.toBeNull(); expect(group.querySelector(':scope > legend.hw-label')!.textContent).toBe('What was the reason?');
+  const boxes = () => [...host.querySelectorAll<HTMLInputElement>('.hw-feedback-reasons label.hw-choice > input.hw-checkbox[type=checkbox]')];
+  expect(boxes().map(box => [box.value, box.parentElement!.textContent, box.checked, box.name])).toEqual([['unclear', 'Unclear', false, ''], ['missing', 'Missing information', false, ''], ['old', 'Out of date', false, '']]);
+  boxes()[2]!.click(); await nextTick(); boxes()[0]!.click(); await nextTick();
+  expect(change).toHaveBeenLastCalledWith({ helpful: false, comment: '', reasons: ['unclear', 'old'] }); expect(boxes().map(box => box.checked)).toEqual([true, false, true]);
+  boxes()[0]!.click(); await nextTick(); expect(change).toHaveBeenLastCalledWith({ helpful: false, comment: '', reasons: ['old'] });
+  choice(host, 'Yes').click(); await nextTick();
+  expect(change).toHaveBeenLastCalledWith({ helpful: true, comment: '', reasons: [] });
+  expect(boxes().map(box => [box.value, box.checked])).toEqual([['clear', false], ['quick', false]]);
+});
+
+it('[FEEDBACK-07] an answer without reasons shows none and still carries an empty list; disabled disables the group; a missing legend warns', async () => {
+  const change = vi.fn();
+  const first = mount(() => h(Feedback, { ...texts, noReasons: reasons.noReasons, reasonsLabel: 'Why?', 'onUpdate:modelValue': change }));
+  choice(first, 'Yes').click(); await nextTick();
+  expect(first.querySelector('fieldset')).toBeNull(); expect(change).toHaveBeenCalledExactlyOnceWith({ helpful: true, comment: '', reasons: [] });
+  app?.unmount();
+  const disabled = mount(() => h(Feedback, { ...texts, ...reasons, disabled: true, modelValue: { helpful: true, comment: '', reasons: ['quick'] } }));
+  expect(disabled.querySelector<HTMLFieldSetElement>('.hw-feedback-reasons')!.disabled).toBe(true); expect([...disabled.querySelectorAll<HTMLInputElement>('.hw-feedback-reasons input')].map(box => box.checked)).toEqual([false, true]);
+  app?.unmount();
+  const unnamed = mount(() => h(Feedback, { ...texts, yesReasons: reasons.yesReasons, defaultValue: { helpful: true, comment: '' } }));
+  expect(unnamed.querySelector('.hw-feedback-reasons legend')).toBeNull(); expect(warnings().some(message => message.startsWith('Hawiyah: Feedback requires "reasonsLabel"'))).toBe(true);
+});

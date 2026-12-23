@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-The library is a pnpm workspace of seven packages (`@hawiyah/tokens`, `styles`, `core`, `vanilla`, `react`, `vue`, `angular`) that share one version (0.3.0 at the time of writing).
+The library is a pnpm workspace of seven packages (`@hawiyah/tokens`, `styles`, `core`, `vanilla`, `react`, `vue`, `angular`) that share one version (0.4.0 at the time of writing).
 
 The public guide is being replaced by a small static site in `site/` (Vite + TypeScript), built beside the Angular guide in `guide/`. The Angular guide stays deployed until the owner switches the GitHub Pages workflow. The new site builds its own chrome with `@hawiyah/styles` and `@hawiyah/vanilla`, and renders every example with the published packages pinned at one exact version, never with the workspace sources.
 
@@ -18,7 +18,7 @@ Front-end developers at Saudi government agencies who build digital platforms th
 
 ## Product Purpose
 
-Hawiyah (هوية) is a UI component library built to comply with the DGA Platforms Code, licensed under Apache 2.0. It gives one stylesheet and four ways of use (vanilla JavaScript, React, Vue, Angular) over 85 components, in Arabic and English.
+Hawiyah (هوية) is a UI component library built to comply with the DGA Platforms Code, licensed under Apache 2.0. It gives one stylesheet and four ways of use (vanilla JavaScript, React, Vue, Angular) over 97 components, in Arabic and English.
 
 The guide exists to get a developer going: a short brief, the install for their framework, and one live editor where any component and example can be tried in every framework and combination without leaving the page. Full documentation stays in the Markdown files on GitHub (`docs/components/`, `docs/guides/`), and the guide links to them instead of repeating them.
 
@@ -52,7 +52,7 @@ One stylesheet shared by four adapters, so the same component looks and behaves 
 
 ## Evidence on Hand
 
-- 85 components (`components.json`), with English and Arabic pages and live examples in four frameworks (`docs/components/`).
+- 97 components (`components.json`), with English and Arabic pages and live examples in four frameworks (`docs/components/`).
 - Twelve guides (`docs/guides/index.json`): getting started, vanilla, React, Vue, Angular, theming, layouts, lifecycle, calendars, accessibility, extending, alignment.
 - Compliance evidence and open items: `docs/dga-*.md`, `CHANGELOG.md` (Known defects).
 - Brand kit: `brand/`.

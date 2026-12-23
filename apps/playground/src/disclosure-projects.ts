@@ -30,7 +30,7 @@ function tooltip(t: Translate): Markup {
     vanilla: wrap(variants.map(([placement, align]) => `<span class="hw-tooltip-anchor" data-hw="tooltip"><span tabindex="0" data-hw-tooltip-trigger>${term} (${placement}/${align})</span><span class="hw-tooltip" role="tooltip" data-placement="${placement}" data-align="${align}" hidden>${tip}</span></span>`)),
     react: wrap(variants.map(([placement, align]) => `<Tooltip content="${tip}" placement="${placement}" align="${align}"><span tabIndex={0}>${term} (${placement}/${align})</span></Tooltip>`)).replace('class=', 'className=').replace('style="gap:4rem;padding:4rem;justify-content:center"', 'style={{gap:"4rem",padding:"4rem",justifyContent:"center"}}'),
     vue: wrap(variants.map(([placement, align]) => `<Tooltip content="${tip}" placement="${placement}" align="${align}"><span tabindex="0">${term} (${placement}/${align})</span></Tooltip>`)),
-    angular: wrap(variants.map(([placement, align]) => `<hw-tooltip text="${tip}" placement="${placement}" align="${align}"><span hwTooltipTrigger tabindex="0">${term} (${placement}/${align})</span></hw-tooltip>`)),
+    angular: wrap(variants.map(([placement, align]) => `<hw-tooltip content="${tip}" placement="${placement}" align="${align}"><span hwTooltipTrigger tabindex="0">${term} (${placement}/${align})</span></hw-tooltip>`)),
   };
 }
 
@@ -53,24 +53,24 @@ function output(label: string, expression: string, framework: 'react' | 'vue' | 
   const value = framework === 'vanilla' ? '—' : framework === 'react' ? `{${expression}}` : `{{ ${expression} }}`;
   return `<p>${label} <output aria-label="${label}" data-project-selection>${value}</output></p>`;
 }
-const selectionScript = (typed: boolean) => `
+const selectionScript = (typed: boolean, key: 'value' | 'action') => `
 const selection = root.querySelector('[data-project-selection]');
 const onSelection = (event${typed ? ': Event' : ''}) => {
-  if (selection instanceof HTMLOutputElement && event instanceof CustomEvent && typeof event.detail?.value === 'string') {
-    selection.value = event.detail.value;
+  if (selection instanceof HTMLOutputElement && event instanceof CustomEvent && typeof event.detail?.${key} === 'string') {
+    selection.value = event.detail.${key};
   }
 };
 root.addEventListener('hw:change', onSelection);
 window.addEventListener('pagehide', () => root.removeEventListener('hw:change', onSelection), {once: true});
 `;
-function withSelection(sample: Markup, label: string, typed: boolean): Markup {
+function withSelection(sample: Markup, label: string, typed: boolean, key: 'value' | 'action' = 'value'): Markup {
   return {
     react: sample.react + '\n' + output(label, "value || '—'", 'react'),
     vue: sample.vue + '\n' + output(label, "value || '—'", 'vue'),
     angular: sample.angular + '\n' + output(label, "value || '—'", 'angular'),
     vanilla: sample.vanilla + '\n' + output(label, '', 'vanilla'),
     initialValue: "''", angularMember: sample.angularMember,
-    vanillaScript: selectionScript(typed),
+    vanillaScript: selectionScript(typed, key),
   };
 }
 
@@ -92,7 +92,7 @@ function menu(t: Translate, typed: boolean): Markup {
     vue: `<Menu label="${label}" trigger-label="${label}" :items='${data}' @action="value = $event" />`,
     angular: `<hw-menu label="${label}" triggerLabel="${label}" [items]="actions" (action)="value = $event" />`,
     angularMember: `\n  readonly actions = ${data};`,
-  }, t('Last action ID', 'معرّف آخر إجراء'), typed);
+  }, t('Last action ID', 'معرّف آخر إجراء'), typed, 'action');
 }
 
 function drawer(t: Translate): Markup {
@@ -112,7 +112,7 @@ function drawer(t: Translate): Markup {
   ${field.replace('class=', 'className=').replace('checkbox">', 'checkbox" />')}
 </Drawer>`,
     vue: `<Drawer side="end" title="${title}" close-label="${close}">
-  <template #trigger="{ open }"><button type="button" class="hw-button" @click="open">${trigger}</button></template>
+  <template #trigger="{ attrs }"><button type="button" class="hw-button" v-bind="attrs">${trigger}</button></template>
   ${field}
 </Drawer>`,
     angular: `<button type="button" class="hw-button" #opener (click)="filters.show(opener)">${trigger}</button>

@@ -47,5 +47,40 @@
     "reason": "@hawiyah/angular 0.3.0 always renders div.hw-page-header-actions, empty when nothing is projected; React and Vue render the region only with actions.",
     "reference": "CHANGELOG.md, 0.3.0, Known defects in 0.3.0: PageHeader (Angular) always renders `div.hw-page-header-actions`, empty when",
     "approvedBy": "lead"
+  },
+  {
+    "component": "error-summary",
+    "class": "hw-error-summary",
+    "reason": "The root of the summary is authored in vanilla markup and is the host element in @hawiyah/angular, so both keep it hidden and empty while nothing is listed; React and Vue render the summary with the first error.",
+    "reference": "@hawiyah/react README.md: \"Nothing is rendered while `items` is empty.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "confirmation-panel",
+    "class": "hw-confirmation-content",
+    "reason": "@hawiyah/angular always renders div.hw-confirmation-content, which the stylesheet hides while nothing is projected into it; React and Vue render the region only when it has content.",
+    "reference": "@hawiyah/angular README.md: \"ConfirmationPanel (`hw-confirmation-panel`) always renders `div.hw-confirmation-content` and `div.hw-confirmation-actions`, and the stylesheet hides a region while it is empty.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "confirmation-panel",
+    "class": "hw-confirmation-actions",
+    "reason": "@hawiyah/angular always renders div.hw-confirmation-actions, which the stylesheet hides while nothing is projected into it; React and Vue render the region only when it has content.",
+    "reference": "@hawiyah/angular README.md: \"ConfirmationPanel (`hw-confirmation-panel`) always renders `div.hw-confirmation-content` and `div.hw-confirmation-actions`, and the stylesheet hides a region while it is empty.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "results-view",
+    "class": "hw-results-controls",
+    "reason": "@hawiyah/angular always renders div.hw-results-controls, which the stylesheet hides while nothing is in it; React and Vue render the region only with content.",
+    "reference": "@hawiyah/angular README.md: \"ResultsView (`hw-results-view`) always renders `div.hw-results-controls` and `div.hw-results-pagination`, and the stylesheet hides a region while it is empty.\"",
+    "approvedBy": "lead"
+  },
+  {
+    "component": "results-view",
+    "class": "hw-results-pagination",
+    "reason": "@hawiyah/angular always renders div.hw-results-pagination, which the stylesheet hides while nothing is in it; React and Vue render the region only with content.",
+    "reference": "@hawiyah/angular README.md: \"ResultsView (`hw-results-view`) always renders `div.hw-results-controls` and `div.hw-results-pagination`, and the stylesheet hides a region while it is empty.\"",
+    "approvedBy": "lead"
   }
 ]

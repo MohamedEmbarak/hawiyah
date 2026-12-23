@@ -2,7 +2,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
 import { formatCalendarDate } from '@hawiyah/core';
-import { DatePicker } from './src/calendar.js';
+import { DatePicker } from './src/date-picker.js';
 const pickerTexts = { locale: 'ar-SA', calendarLabel: 'اختر التاريخ', openLabel: 'فتح التقويم', closeLabel: 'إغلاق التقويم', previousLabel: 'الشهر السابق', nextLabel: 'الشهر التالي', calendarSystemLabel: 'نظام التقويم', gregorianLabel: 'ميلادي', hijriLabel: 'هجري · أم القرى', rangeLabel: 'التواريخ الهجرية المدعومة', invalidMessage: 'أدخل تاريخًا ميلاديًا متاحًا بصيغة YYYY-MM-DD.', unsupportedMessage: 'خارج نطاق أم القرى' };
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;

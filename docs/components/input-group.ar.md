@@ -1,9 +1,9 @@
 ---
 source:
   summary: 0400412c4c60
-  example: 985584730254
-  variants-and-states: 74717d08e86e
-  api: 6159caf09fff
+  example: 1b5ba28c1df1
+  variants-and-states: 8c5ad60edc59
+  api: 989be33696a9
   accessibility: 266c7096a9db
   rtl-and-localisation: 9c55e1dd13c6
   platforms-code-reference: 2bcbeb6f3a7b
@@ -14,13 +14,13 @@ source:
 
 ## مثال
 
-يكتب الحقلُ المحيط بالمجموعة التسميةَ والنصَّ الإرشادي، وتسمّي التسمية عنصر الإدخال الأصلي داخلها. والبادئة واللاحقة ملحقان يذكران وحدة القيمة. وفي React لا يمنح الحقل عنصر الإدخال الأصلي إلا `for` الخاص بتسميته، فيكرّر عنصر الإدخال معرّف الحقل في `id` الخاص به، ويكتب `aria-describedby` الخاص به بنفسه.
+يكتب الحقلُ المحيط بالمجموعة التسميةَ والنصَّ الإرشادي، وتسمّي التسمية عنصر الإدخال الأصلي داخلها. والبادئة واللاحقة ملحقان يذكران وحدة القيمة. والبادئة هنا رمز الريال السعودي، أي المحرف U+20C1 في عنصر `span` بالصنف `hw-riyal` مخفيّ عن التقنيات المساعدة، لأن التسمية تذكر العملة؛ انظر [ملاحظات الريال السعودي](../saudi-riyal.md). وفي React لا يمنح الحقل عنصر الإدخال الأصلي إلا `for` الخاص بتسميته، فيكرّر عنصر الإدخال معرّف الحقل في `id` الخاص به، ويكتب `aria-describedby` الخاص به بنفسه.
 
 ```html live example=basic differences=input-group-adapter-attributes
 <div class="hw-field">
-  <label class="hw-label" for="basic-amount" id="basic-amount-label">المبلغ</label>
+  <label class="hw-label" for="basic-amount" id="basic-amount-label">المبلغ بالريال السعودي</label>
   <div class="hw-input-group">
-    <span class="hw-input-addon">ر.س</span>
+    <span class="hw-input-addon"><span class="hw-riyal" aria-hidden="true">⃁</span></span>
     <input class="hw-input" id="basic-amount" name="amount" inputmode="decimal" aria-describedby="basic-amount-hint">
     <span class="hw-input-addon">شهريًا</span>
   </div>
@@ -29,62 +29,62 @@ source:
 ```
 
 ```tsx live example=basic
-<Field controlId="basic-amount" label="المبلغ" hint="أدخل المبلغ دون رمز العملة.">
-  <InputGroup start="ر.س" end="شهريًا">
+<Field controlId="basic-amount" label="المبلغ بالريال السعودي" hint="أدخل المبلغ دون رمز العملة.">
+  <InputGroup start={<span className="hw-riyal" aria-hidden="true">⃁</span>} end="شهريًا">
     <input className="hw-input" id="basic-amount" name="amount" inputMode="decimal" aria-describedby="basic-amount-hint" />
   </InputGroup>
 </Field>
 ```
 
 ```vue live example=basic
-<Field control-id="basic-amount" label="المبلغ" hint="أدخل المبلغ دون رمز العملة." v-slot="field">
+<Field control-id="basic-amount" label="المبلغ بالريال السعودي" hint="أدخل المبلغ دون رمز العملة." v-slot="field">
   <InputGroup>
-    <template #prefix>ر.س</template>
+    <template #start><span class="hw-riyal" aria-hidden="true">⃁</span></template>
     <input class="hw-input" :id="field.id" name="amount" inputmode="decimal" :aria-describedby="field.describedby" />
-    <template #suffix>شهريًا</template>
+    <template #end>شهريًا</template>
   </InputGroup>
 </Field>
 ```
 
 ```ts live example=basic framework=angular
-template: `<hw-field #f controlId="basic-amount" label="المبلغ" hint="أدخل المبلغ دون رمز العملة."><hw-input-group><ng-container hwPrefix>ر.س</ng-container><input class="hw-input" [id]="f.controlId" name="amount" inputmode="decimal" [attr.aria-describedby]="f.descriptionIds"><ng-container hwSuffix>شهريًا</ng-container></hw-input-group></hw-field>`
+template: `<hw-field #f controlId="basic-amount" label="المبلغ بالريال السعودي" hint="أدخل المبلغ دون رمز العملة."><hw-input-group><ng-container hwInputStart><span class="hw-riyal" aria-hidden="true">⃁</span></ng-container><input class="hw-input" [id]="f.controlId" name="amount" inputmode="decimal" [attr.aria-describedby]="f.descriptionIds"><ng-container hwInputEnd>شهريًا</ng-container></hw-input-group></hw-field>`
 ```
 
 ## الأشكال والحالات
 
 ### حجم صغير
 
-حجم الصف هو حجم عنصر التحكم فيه: تضبطه الخاصية `data-size` بالقيمة `sm` أو `lg` على عنصر `hw-input` الأصلي، ودونها يكون عنصر التحكم بالحجم المتوسط. وليس لعنصر المجموعة نفسه حجم، فلا تغيّر الخاصية `data-size` على المجموعة شيئًا.
+حجم الصف هو حجم عنصر التحكم فيه: تضبطه الخاصية `data-size` على عنصر `hw-input` الأصلي بقيم [الإدخال النصي](text-field.md)، ودونها يكون عنصر التحكم بالحجم المتوسط. وليس لعنصر المجموعة نفسه حجم، فلا تغيّر الخاصية `data-size` على المجموعة شيئًا.
 
 ```html live example=small differences=input-group-adapter-attributes
 <div class="hw-field">
-  <label class="hw-label" for="small-fee" id="small-fee-label">رسوم النسخة الواحدة</label>
+  <label class="hw-label" for="small-fee" id="small-fee-label">رسوم النسخة الواحدة بالريال السعودي</label>
   <div class="hw-input-group">
-    <span class="hw-input-addon">ر.س</span>
+    <span class="hw-input-addon"><span class="hw-riyal" aria-hidden="true">⃁</span></span>
     <input class="hw-input" id="small-fee" name="fee" inputmode="decimal" data-size="sm">
   </div>
 </div>
 ```
 
 ```tsx live example=small
-<Field controlId="small-fee" label="رسوم النسخة الواحدة">
-  <InputGroup start="ر.س">
+<Field controlId="small-fee" label="رسوم النسخة الواحدة بالريال السعودي">
+  <InputGroup start={<span className="hw-riyal" aria-hidden="true">⃁</span>}>
     <input className="hw-input" id="small-fee" name="fee" inputMode="decimal" data-size="sm" />
   </InputGroup>
 </Field>
 ```
 
 ```vue live example=small
-<Field control-id="small-fee" label="رسوم النسخة الواحدة" v-slot="field">
+<Field control-id="small-fee" label="رسوم النسخة الواحدة بالريال السعودي" v-slot="field">
   <InputGroup>
-    <template #prefix>ر.س</template>
+    <template #start><span class="hw-riyal" aria-hidden="true">⃁</span></template>
     <input class="hw-input" :id="field.id" name="fee" inputmode="decimal" data-size="sm" />
   </InputGroup>
 </Field>
 ```
 
 ```ts live example=small framework=angular
-template: `<hw-field #f controlId="small-fee" label="رسوم النسخة الواحدة"><hw-input-group><ng-container hwPrefix>ر.س</ng-container><input class="hw-input" [id]="f.controlId" name="fee" inputmode="decimal" data-size="sm"></hw-input-group></hw-field>`
+template: `<hw-field #f controlId="small-fee" label="رسوم النسخة الواحدة بالريال السعودي"><hw-input-group><ng-container hwInputStart><span class="hw-riyal" aria-hidden="true">⃁</span></ng-container><input class="hw-input" [id]="f.controlId" name="fee" inputmode="decimal" data-size="sm"></hw-input-group></hw-field>`
 ```
 
 ## الواجهة البرمجية
@@ -100,7 +100,7 @@ template: `<hw-field #f controlId="small-fee" label="رسوم النسخة ال�
 > [!NOTE]
 > تُقرأ هذه الأصناف والخصائص من ورقة الأنماط المنشورة، وهي خارج الواجهة المستقرة للإصدار 0.3.0.
 
-ليس لمجموعة الإدخال متحكم في JavaScript، فالترميز هو واجهتها البرمجية: اكتب عنصرًا بالصنف `hw-input-group` أبناؤه المباشرون هم عنصر التحكم الأصلي، بالصنف `hw-input` أو `hw-select`، والملحقات، وكل ملحق عنصر بالصنف `hw-input-addon`. واكتب عنصر `label` والنص الإرشادي خارج المجموعة، في عنصر بالصنف `hw-field`. ويتبع ارتفاع الصف الخاصية `data-size` بالقيمة `sm` أو `lg` على عنصر التحكم، لا على المجموعة. وتضبط الدالة `enhance()` من حزمة vanilla حالة وجود القيمة في عنصر التحكم المكتوب يدويًا؛ فلا تحتاج المجموعة إلى أي خاصية لذلك.
+ليس لمجموعة الإدخال متحكم في JavaScript، فالترميز هو واجهتها البرمجية: اكتب عنصرًا بالصنف `hw-input-group` أبناؤه المباشرون هم عنصر التحكم الأصلي، بالصنف `hw-input` أو `hw-select`، والملحقات، وكل ملحق عنصر بالصنف `hw-input-addon`. واكتب عنصر `label` والنص الإرشادي خارج المجموعة، في عنصر بالصنف `hw-field`. ويتبع ارتفاع الصف الخاصية `data-size` على عنصر التحكم، لا على المجموعة. وتضبط الدالة `enhance()` من حزمة vanilla حالة وجود القيمة في عنصر التحكم المكتوب يدويًا؛ فلا تحتاج المجموعة إلى أي خاصية لذلك.
 
 ### React
 
@@ -119,11 +119,11 @@ template: `<hw-field #f controlId="small-fee" label="رسوم النسخة ال�
 
 | الاسم | الفئة | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- | --- |
-| `prefix` | slot | — | `false` | — |
+| `start` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
-| `suffix` | slot | — | `false` | — |
+| `end` | slot | — | `false` | — |
 
-يضمّ المنفذان `prefix` و`suffix` الملحقين، ويضمّ المنفذ `default` عنصر التحكم. ولا يُعرض الملحق إلا عند تمرير منفذه. ولا يعرّف التصريح المنشور نوع أي منفذ. ولا يمنح InputGroup عنصر التحكم تسمية: فاكتب التسمية والنص الإرشادي في مكوّن `Field` يحيط به. وتصل خصائص HTML للمكوّن، مثل `class`، إلى عنصر المجموعة؛ ولا تغيّر الخاصية `data-size` هناك شيئًا، لأن ورقة الأنماط تقرؤها على عنصر التحكم. ولا يتتبّع InputGroup وجود القيمة في عنصر التحكم الأصلي، فلا تُضبط حالة القيمة للصف المدمج (`data-hw-filled`) في Vue.
+يضمّ المنفذان `start` و`end` الملحقين، ويضمّ المنفذ `default` عنصر التحكم. ولا يُعرض الملحق إلا ما دام منفذه يعرض محتوى. ولا يعرّف التصريح المنشور نوع أي منفذ. ولا يمنح InputGroup عنصر التحكم تسمية: فاكتب التسمية والنص الإرشادي في مكوّن `Field` يحيط به. وتصل خصائص HTML للمكوّن، مثل `class`، إلى عنصر المجموعة؛ ولا تغيّر الخاصية `data-size` هناك شيئًا، لأن ورقة الأنماط تقرؤها على عنصر التحكم. ولا يتتبّع InputGroup وجود القيمة في عنصر التحكم الأصلي، فلا تُضبط حالة القيمة للصف المدمج (`data-hw-filled`) في Vue.
 
 ### Angular
 
@@ -131,12 +131,11 @@ template: `<hw-field #f controlId="small-fee" label="رسوم النسخة ال�
 
 | الاسم | الفئة | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- | --- |
-| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
-| `[hwPrefix]` | content | — | `false` | — |
+| `[hwInputStart]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
-| `[hwSuffix]` | content | — | `false` | — |
+| `[hwInputEnd]` | content | — | `false` | — |
 
-يُسقط `HwInputGroupComponent` (`hw-input-group`) العناصر التي تحمل `hwPrefix` في ملحق البادئة، والعناصر التي تحمل `hwSuffix` في ملحق اللاحقة، وكل محتوى آخر، وهو عنصر التحكم، بينهما. ويكتب المُدخل `size` الخاصية `data-size` على المجموعة، ولا تستهدفها ورقة الأنماط، فلا تغيّر القيمتان `sm` و`lg` شيئًا: فاضبط حجم عنصر التحكم بالخاصية `data-size` الخاصة به. ويتتبّع المكوّن بعد العرض وجود القيمة في عناصر التحكم الأصلية `hw-input` و`hw-select` المُسقَطة، فتطبّق ورقة الأنماط حالة القيمة دون دالة التحسين في حزمة vanilla. وتبقى الملحقات محتوى عاديًا، فعالج الأيقونة الزخرفية فيها معالجة مناسبة لإمكانية الوصول. ولا يمنح المكوّن عنصر التحكم تسمية: فاستخدم عنصر `hw-field` يحيط به أو عنصر `label` خاصًا بعنصر التحكم نفسه، واكتب التسمية والنص الإرشادي خارج المجموعة. وصف المحتوى `*` هو عنصر التحكم المُسقَط.
+يُسقط `HwInputGroupComponent` (`hw-input-group`) العناصر التي تحمل `hwInputStart` في الملحق السابق لعنصر التحكم، والعناصر التي تحمل `hwInputEnd` في الملحق التالي له، وكل محتوى آخر، وهو عنصر التحكم، بينهما. واستورد `HwInputStartDirective` و`HwInputEndDirective` مع المكوّن، فهما اللذان يُبلغان عن المحتوى المعلَّم، ولا يُعرض الملحق إلا ما دام له محتوى. وليس للمجموعة حجم خاص بها: فاضبط حجم عنصر التحكم بالخاصية `data-size` الخاصة به. ويتتبّع المكوّن بعد العرض وجود القيمة في عناصر التحكم الأصلية `hw-input` و`hw-select` المُسقَطة، فتطبّق ورقة الأنماط حالة القيمة دون دالة التحسين في حزمة vanilla. وتبقى الملحقات محتوى عاديًا، فعالج الأيقونة الزخرفية فيها معالجة مناسبة لإمكانية الوصول. ولا يمنح المكوّن عنصر التحكم تسمية: فاستخدم عنصر `hw-field` يحيط به أو عنصر `label` خاصًا بعنصر التحكم نفسه، واكتب التسمية والنص الإرشادي خارج المجموعة. وصف المحتوى `*` هو عنصر التحكم المُسقَط.
 
 ## إمكانية الوصول
 

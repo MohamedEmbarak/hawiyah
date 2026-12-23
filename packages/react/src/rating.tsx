@@ -1,0 +1,32 @@
+'use client';
+import { useRef } from 'react';
+import type { ComponentPropsWithRef } from 'react';
+import { normalizeRatingMax, normalizeRatingValue } from '@hawiyah/core';
+import { isDisabled } from '@hawiyah/core/internal';
+import { GroupLayout, splitDecoration, useFieldControl } from './field.js';
+import type { FieldDecoration } from './field.js';
+import { cssValue, cx, text, useControllable, useFailedSubmission, useRootRef } from './shared.js';
+import { useFormReset } from './expanded-shared.js';
+
+export interface RatingProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'onChange' | 'defaultValue'>, FieldDecoration { value?: number; defaultValue?: number; onValueChange?: (value: number) => void; max?: number; name?: string; form?: string; readOnly?: boolean; getRatingLabel?: string | ((value: number, max: number) => string) }
+export function Rating(all: RatingProps) {
+  const [decoration, { value, defaultValue = 0, onValueChange, max = 5, name, form, getRatingLabel, className, ref, ...props }] = splitDecoration(all);
+  const [group, assign] = useRootRef(ref); const field = useFieldControl(decoration, props, { element: group, group: true }); const { required, readOnly } = field;
+  const optionLabel = text('Rating', 'getRatingLabel', getRatingLabel); const input = useRef<HTMLInputElement | null>(null); const total = normalizeRatingMax(max); const [stored, setCurrent] = useControllable(value, defaultValue, onValueChange); const current = Math.floor(normalizeRatingValue(stored, total));
+  useFormReset(input, () => setCurrent(defaultValue));
+  return <GroupLayout {...props} field={field} ref={assign} className={cx('hw-field hw-rating', className)} data-hw-readonly={readOnly || undefined}>{Array.from({ length: total }, (_, index) => index + 1).map(number => <label key={number}><input ref={number === 1 ? input : undefined} type="radio" name={name ?? field.id} form={form} value={number} checked={current === number} required={required} aria-label={optionLabel?.(number, total) || undefined} aria-disabled={readOnly || undefined} onClick={event => { if (readOnly) event.preventDefault(); }} onKeyDown={event => { if (readOnly && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(event.key)) event.preventDefault(); }} onChange={event => { if (!readOnly && !isDisabled(event.currentTarget)) setCurrent(number); }} /><span aria-hidden="true">★</span></label>)}</GroupLayout>;
+}
+/** Read-only aggregate score; use Rating for integer input selection.
+ * `getValueLabel` returns the complete text alternative, for example the subject and the score. */
+export interface RatingDisplayProps extends ComponentPropsWithRef<'div'> {
+  value?: number; max?: number; showValue?: boolean;
+  getValueLabel: string | ((value: number, max: number) => string);
+}
+export function RatingDisplay({ value = 0, max = 5, showValue = true, getValueLabel, className, ...props }: RatingDisplayProps) {
+  const total = normalizeRatingMax(max), score = normalizeRatingValue(value, total);
+  const name = props['aria-label'] ?? (props['aria-labelledby'] ? undefined : text('RatingDisplay', 'getValueLabel', getValueLabel)?.(score, total));
+  return <div {...props} className={cx('hw-rating-display', className)} role="img" aria-label={name || undefined}>
+    <span className="hw-rating-stars" aria-hidden="true">{Array.from({length: total}, (_, index) => <span className="hw-rating-star" key={index}>★<span className="hw-rating-fill" {...cssValue('--hw-rating-fill', `${Math.min(1, Math.max(0, score - index)) * 100}%`)} /></span>)}</span>
+    {showValue && <span className="hw-rating-score" aria-hidden="true">{score}/{total}</span>}
+  </div>;
+}

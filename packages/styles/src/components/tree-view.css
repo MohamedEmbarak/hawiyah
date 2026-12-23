@@ -1,0 +1,21 @@
+:where(:is(.hw-tree-item, .hw-tree-view [role='treeitem'])):focus-visible {
+  outline: var(--hw-focus-width) solid var(--hw-color-focus);
+  outline-offset: var(--hw-focus-offset);
+}
+/* The tree is one flat list in every adapter: each item sets --hw-tree-depth (its aria-level minus one) and is indented by --hw-tree-indent per level. */
+.hw-tree-view { --hw-tree-indent: calc(var(--hw-space-2) + 2 * var(--hw-space-3) + 1px); margin: 0; padding: var(--hw-space-2); list-style: none; border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-md); background: var(--hw-color-surface); }
+:is(.hw-tree-item, .hw-tree-view [role='treeitem']) { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: var(--hw-space-2); min-block-size: var(--hw-control-height-sm); padding: var(--hw-space-2); padding-inline-start: calc(var(--hw-space-2) + var(--hw-tree-depth, 0) * var(--hw-tree-indent)); border-radius: var(--hw-radius-sm); color: var(--hw-color-text); font-size: var(--hw-text-sm); cursor: pointer; }
+:is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-selected='true'] { background: var(--hw-color-primary-subtle); color: var(--hw-color-primary-text); }
+:is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-disabled='true'] { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+:is(.hw-tree-item, .hw-tree-view [role='treeitem']):focus-visible { outline-offset: -2px; }
+:is(.hw-tree-item, .hw-tree-view [role='treeitem'])[hidden] { display: none; }
+:is(.hw-tree-item, .hw-tree-view [role='treeitem']) button { color: inherit; }
+/* The expand and collapse button of a tree item: a 1.75rem target outside the tab order. */
+.hw-tree-toggle { display: inline-grid; flex: none; place-items: center; min-inline-size: 1.75rem; min-block-size: 1.75rem; padding: 0; border: 0; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text-muted); font: inherit; cursor: pointer; }
+.hw-tree-toggle:hover:not(:disabled) { background: var(--hw-color-surface-hover); }
+.hw-tree-toggle:disabled { cursor: not-allowed; }
+@media (forced-colors: active) {
+  :is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .hw-tree-toggle { color: ButtonText; }
+  .hw-tree-toggle:disabled { color: GrayText; }
+}

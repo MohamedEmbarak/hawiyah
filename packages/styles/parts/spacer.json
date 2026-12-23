@@ -1,0 +1,11 @@
+{
+  "name": "Spacer",
+  "parts": [
+    {
+      "class": "hw-spacer",
+      "element": "div, hw-spacer",
+      "description": "Space that grows between two items.",
+      "since": "0.2.0"
+    }
+  ]
+}

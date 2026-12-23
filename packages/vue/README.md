@@ -48,16 +48,46 @@ does not access browser globals. Vue 3.5+ and native `<dialog>` support are requ
 A server-rendered open dialog becomes modal after mounting.
 
 Native attributes and event listeners fall through to the primary control. Classes
-are merged, and internal event handlers preserve consumer listeners. Field controls
-expose `element` and `focus()` through a Vue template ref; `Button` does too.
-`Dialog` exposes `element`, `show()` and `close()`. `Combobox` adds `show()` and `close()`.
+are merged, and internal event handlers preserve consumer listeners.
 
-Text inputs, select, combobox, tabs and pagination use `v-model`; omitting it
-uses internal state initialized by `defaultValue`. Checkbox/switch values are
+A template ref of a component has the members in this table, and
+`InstanceType<typeof X>` has their types, as in
+`useTemplateRef<InstanceType<typeof TextField>>('name')`:
+
+| Components | Members | `focus()` goes to |
+| --- | --- | --- |
+| `Button`, `IconButton`, `CopyButton`, `Link`, `Card` with `href` | `element`, the `button` or the `a`, and `focus()` | the element |
+| `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `PasswordField`, `NumberField`, `IdentifierField`, `SearchField`, `TagInput`, `PinInput`, `Slider`, `FileUpload`, `FileDropzone`, `DatePicker` | `element`, the `input`, `textarea` or `select`, and `focus()` | the element |
+| `Combobox` | `element`, the `input`, `focus()`, `show()` and `close()` | the element |
+| `RadioGroup`, `CheckboxGroup`, `ToggleGroup`, `Rating`, `RangeSlider`, `MultiSelect`, `DateFields` | `element`, the `fieldset`, and `focus()` | the checked radio, else the first enabled control: the filter input of `MultiSelect`, the day of `DateFields` |
+| `Calendar`, `TreeView`, `Tabs` | `element`, the root, and `focus()` | the day, the row or the tab in the tab order |
+| `Popover`, `Menu` | `element`, the root, `focus()`, `show()` and `close()` | the trigger |
+| `Collapsible`, `FilterGroup` | `element`, the `details`, and `focus()` | the summary |
+| `Feedback` | `element`, the root, and `focus()` | the first answer |
+| `PageHeader`, `ResultsView`, `ConfirmationPanel` | `element`, the root, and `focus()` | the title |
+| `ErrorSummary` | `element`, the root, and `focus()` | the element |
+| `Dialog`, `Drawer`, `NavigationDrawer` | `element`, the native `dialog`, `show(trigger?)` and `close()` | |
+
+Every other component has no members; its root is `$el`. A disabled control does not take
+the focus, and a list does not open: `Combobox` and `SearchField` open when the reader
+reaches the input with Tab or a click.
+
+Text inputs, select, combobox and tabs use `v-model`; omitting it
+uses internal state initialized by `defaultValue`. Every other state is named:
+`Pagination` `v-model:page` / `defaultPage`, `Carousel` `v-model:index` /
+`defaultIndex`, `Accordion` and `TreeView` `v-model:expanded` /
+`defaultExpanded`, `Calendar` `v-model:month` / `defaultMonth`, `DatePicker`
+`v-model:calendar` / `defaultCalendar`, `Collapsible` `v-model:open` /
+`defaultOpen`. Checkbox/switch values are
 booleans; radio values are strings matched against the radio's `value` prop.
 `Dialog` and `Combobox` use `v-model:open` / `defaultOpen`; `PasswordField` uses
 `v-model:visible` / `defaultVisible`. A prop left undefined is uncontrolled; a
 change made by the application is never echoed as an event.
+
+A component that prints a heading takes `heading-level`, 1 to 6; the default is in the
+tables below, and the look does not change with the level. The content of an item is
+one slot, `#item="{ item, index }"` (`#tab` and `#panel` in `Tabs`), never a slot per
+id; check `item` in the slot where one item differs.
 
 ### Native form reset
 
@@ -96,6 +126,10 @@ the `Field` ids, the hint and the error, without duplicates. An application
 acted (a `FileDropzone` rejection) renders in the same element with
 `role="alert"`, and the application's `error` wins when both exist.
 
+Every control and every group takes the id, the name, the description, the
+`required` and the invalid state of the `Field` around it, so it needs no `label`
+of its own there.
+
 A required control with a visible label shows one marker,
 `<span class="hw-required-marker" aria-hidden="true"> *</span>`, as the last child
 of its `label.hw-label` or `legend.hw-label`; it is present exactly when the
@@ -108,11 +142,12 @@ text and has no prop.
 
 `aria-invalid="true"` is on the control (the fieldset for a group) exactly when
 `error` is given, the application passes `aria-invalid`, a submission failed on
-the control (its `invalid` event; until its validity is valid again or the form
-resets), or the reader committed a value the component rejects itself
+the control (its `invalid` event; until its validity is valid again, through the
+reader or the application, or the form resets), or the reader committed a value the component rejects itself
 (`PinInput` incomplete after blur, `FileDropzone` rejection). A required empty
 control is not marked before a submission, and a missing message text never
-marks it.
+marks it. A disabled control is not validated: only an `error` or an
+`aria-invalid` of the application marks it.
 
 Locale, direction, theme, mode and density are independent application choices.
 Set `lang`, `dir`, `data-hw-theme="hawiyah|dga|custom"`,
@@ -127,31 +162,87 @@ Hawiyah ships no built-in strings. Every text a component places itself
 live-region and validation messages, templated text) is a prop, and none has a
 default. Props that are always needed are declared `required: true`; props
 needed only when a feature is switched on (for example `requiredMessage` when
-`required` is set) are optional and checked at render time. Templated text is a
-function prop named `get…Label` or `get…Message`; it receives the data and
-returns the whole string, and the component adds nothing to it.
+`required` is set) are optional and checked at render time. A text that means the
+same in every component can be written once for the application, so its prop is
+optional as well; where the tables below call it required, it comes from the prop
+or from `createHawiyah`. Templated text is named `get…Label` or `get…Message`: a
+function that receives the data and returns the whole string, or a string with the
+names of the values in braces (`get-page-label="الصفحة {page}"`). The component adds
+nothing to it.
 
 When required text is missing the component renders nothing in its place: no
 text node, and the attribute is omitted rather than rendered empty. Structure
 and behaviour are unchanged, a failed constraint still blocks submission, and
-core `requireText` warns once per component and prop in development
+the component warns once per prop in development
 (`Hawiyah: <Component> requires "<prop>"…`). Production builds do not warn.
 `label` on a component names its root; an `aria-label` or `aria-labelledby`
-passed to the root satisfies it. Such root names (`AvatarGroup`, `Breadcrumb`, `ButtonGroup`,
-`Calendar`, `Carousel`, `ContentNavigation`, `Feedback`, `Meter`, `NotificationList`, `Pagination`, `Progress`,
-`SecondaryNav`, `SideNavigation`, `Spinner`, `Stepper`, `Tabs`, `Timeline`, `ToastRegion`, `ToggleGroup`, `TreeView`,
+passed to the root satisfies it. Such root names (`AppliedFilters`, `AvatarGroup`, `Breadcrumb`, `ButtonGroup`,
+`Calendar`, `Carousel`, `ContentNavigation`, `Feedback`, `FilterPanel`, `Meter`, `NotificationList`, `Pagination`, `Progress`,
+`SecondaryNav`, `SideNavigation`, `Spinner`, `StepProgress`, `Stepper`, `Tabs`, `Timeline`, `ToastRegion`, `ToggleGroup`, `TreeView`,
 the menu of `Menu`, the panel of `Popover`,
-the legend of `MultiSelect`, and the field label of `DatePicker`, `FileDropzone` and `SearchField`) are declared without
-`required: true` and checked at render: `requireText` warns only when `label`,
-`aria-label`, `aria-labelledby` and (for fields) a parent `Field` label are all
-absent, and no empty `aria-label` is written. A `Spinner` marked
+the legend of `CheckboxGroup`, `DateFields`, `MultiSelect` and `RadioGroup`, and the field label of `DatePicker`, `FileDropzone`,
+`IdentifierField` and `SearchField`) are declared without
+`required: true` and checked at render: the warning comes only when `label`,
+`aria-label`, `aria-labelledby` and (for fields and groups) a parent `Field` label
+are all absent, and no empty `aria-label` is written. A `Spinner` marked
 `aria-hidden="true"` needs no name. Every other text marked required below is
-`required: true`.
+`required: true`, unless it is one of the common texts.
 
-The adapter chooses no locale. `locale` is only a formatting argument, required by
+### Common texts, language and calendar
+
+`createHawiyah` gives every component of the application the texts that mean the
+same everywhere, the `locale` and the `calendar`, so that each is written once:
+
+```ts
+import { createApp, ref } from "vue";
+import { createHawiyah, type HawiyahTexts } from "@hawiyah/vue";
+
+const texts = ref<HawiyahTexts>({
+  closeLabel: "إغلاق",
+  previousLabel: "السابق",
+  nextLabel: "التالي",
+  getPageLabel: "الصفحة {page}",
+  getResultsMessage: (count) => (count === 0 ? "لا توجد نتائج" : `عدد النتائج: ${count}`),
+  components: { Dialog: { closeLabel: "إغلاق النافذة" } },
+});
+
+createApp(App).use(createHawiyah({ texts, locale: "ar-SA", calendar: "islamic-umalqura" })).mount("#app");
+```
+
+```vue
+<!-- A part of the page in another language. -->
+<HawiyahProvider :texts="english" locale="en-GB">
+  <section lang="en" dir="ltr">…</section>
+</HawiyahProvider>
+```
+
+- The prop at a component comes first, then the text for that component under
+  `components`, then the common text. Where all three are missing, the development
+  warning names the component, the prop and the provider.
+- Each option of `createHawiyah` is a value, a ref or a getter. A change updates
+  everything that is shown, an open dialog included.
+- `HawiyahCommonTexts` lists the names with one sentence each. `label`, `title`,
+  `emptyMessage`, `navigationLabel` and the other texts that mean something else in
+  each component stay with the component.
+- A text with a value is a string with names in braces or a function. A function of
+  the provider receives the same values in the same order, as plain strings and
+  numbers: `getExpandLabel: (label) => …`, while the prop of `TreeView` receives the
+  node. Forms of plural need the function.
+- The provider fills texts and adds no part: a text that switches a part on, such as
+  `getSelectedMessage` of `FileDropzone`, is read from the component alone.
+- `HawiyahProvider` replaces each value that it gets as a whole; texts are not merged
+  with those of the application.
+- Neither renders an element nor writes `lang` or `dir`; set them on the page or on
+  the part of it. Theme and density of a part are `data-hw-theme` and
+  `data-hw-density`.
+- On a server, make the plugin with the application of each request, so that two
+  languages do not mix.
+
+The adapter chooses no locale. `locale` is only a formatting argument, needed, as a
+prop or from `createHawiyah`, by
 the components that format dates or sort text (`Calendar`, `DatePicker`,
 `DataTable`); there is no `ar-SA` or host default. Without it the component
-warns through `requireText` and renders nothing that `Intl` would have
+warns in development and renders nothing that `Intl` would have
 produced: `Calendar` keeps its root and hidden input but renders no toolbar,
 weekdays or grid; `DatePicker` keeps the ISO text as typed and shows no
 formatted date; `DataTable` keeps the rows in their source order. Nothing in
@@ -159,10 +250,9 @@ this package calls `Intl`, `toLocaleString` or `localeCompare` itself.
 
 Packaged in-page links (the `AppShell`, `PortalHeader` and `PortalLayout` skip
 links and `ContentNavigation` links) render `href="#id"` on the server and on
-first render. After mounting they are bound with core `bindFragmentLink`, so
-from the first interaction they resolve against the current document under any
-`<base href>`; a plain activation scrolls to the target and focuses it without
-writing the URL fragment.
+first render. From the first interaction after mounting they resolve against the
+current document under any `<base href>`; a plain activation scrolls to the
+target and focuses it without writing the URL fragment.
 
 Migration notes for the required locale (breaking): `DataTable` requires
 `locale` (it defaulted to `ar-SA`); `Stat` no longer formats numbers and has no
@@ -202,7 +292,7 @@ Migration notes for dates, overlays, disclosure, data, navigation and service pa
 | `Accordion` | a slot named after each item's value (`<template #faq-1>`) | one scoped slot `#content="{item, index}"` (and `#title`) | `<template #a>X</template>` -> `<template #content="{item}"><template v-if="item.value === 'a'">X</template></template>` |
 | `Table` | column `header` | column `label` | `{header: 'Name'}` -> `{label: 'Name'}` |
 | `Table`, `DataTable` | cell slot `cell:<key>` with `{row, index}` | `cell-<key>` with `{row, index, column}` | `<template #cell:name="{row}">` -> `<template #cell-name="{row}">` |
-| `PageHeader` | a fractional `level` produced an invalid tag (`h2.5`) | the level is truncated and clamped to 1..6 | none |
+| `PageHeader` | a fractional heading level produced an invalid tag (`h2.5`) | the level is truncated and clamped to 1..6 | none |
 | `Carousel`, `Pagination` | the arrow at a bound was `disabled` | `aria-disabled="true"`, focusable, ignores activation | selectors on `.hw-pagination-arrow:disabled` -> `[aria-disabled='true']` |
 | `Breadcrumb` | the current item with an `href` was a link | `span[aria-current=page]` text | none |
 | `Stepper` | no state text | required `completeLabel` and `upcomingLabel` | pass both texts |
@@ -245,19 +335,22 @@ Migration notes for feedback, content and service patterns (breaking, 0.3.0):
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Button`                | `variant`, `size`, `loading`; defaults to `type="button"`                                                                                                             |
 | `Field`                 | `label`, `hint`, `error`, `required`, `controlId`; provides association to a child field control; scoped default slot exposes IDs for native controls                 |
-| `TextField`, `Textarea` | String `v-model`, `defaultValue`, field decoration; standard input/textarea attributes                                                                                |
-| `Select`                | String `v-model`, `options: Option[]`; native option children also accepted; reset target `defaultValue`, else the first enabled option (the prompt with `placeholder`) |
+| `TextField`, `Textarea` | String `v-model`, `defaultValue`, field decoration; `size` (`sm`, `md`, `lg`; default `md`) and `variant` (`outline`, `filled`; default `outline`), written as `data-size` and `data-variant` (the native `size` attribute is not offered); standard input/textarea attributes |
+| `Select`                | String `v-model`, `size` and `variant` as for `TextField`, `options: Option[]`; native option children also accepted; reset target `defaultValue`, else the first enabled option (the prompt with `placeholder`) |
 | `Checkbox`, `Switch`    | Boolean `v-model`, `defaultValue`, `value` (submitted, default `on`), `readonly`, label/hint/error; label content from `label` or the default slot; checkbox supports `indeterminate` |
-| `Radio`                 | A single option: string `v-model`, `value`, `readonly`, shared native `name`; compose a group inside a fieldset with a legend                                          |
-| `Combobox`              | String `v-model`, `options`, `disabled`, `readonly`; `v-model:open` (`open` controlled when not undefined, `defaultOpen=false`; ignored while disabled or read-only); required `emptyMessage` and `getResultsMessage(count)`; `requiredMessage` when `required` is set; `update:query` is emitted only for typed text; exposes `show()` and `close()`. Structure: `div.hw-field > label, div.hw-combobox, p.hw-hint, p.hw-error`; `div.hw-combobox` wraps only the input, hidden input, listbox and status |
-| `Tabs` | `items`, `label` (or `aria-label` / `aria-labelledby`, written on the tablist and never on `div.hw-tabs`), string `v-model`, `orientation`, `activationMode`, `overflow: menu/scroll` (default menu), `overflowLabel` (required when `overflow` is `menu`); item content or named value slots, optional `tab:value` label slots. Compact horizontal containers move excess labels into a keyboard-accessible disclosure; vertical tabs remain visible. |
-| `Dialog` | Required `title` and `closeLabel`, `description` (the native dialog's `aria-describedby`), `closeOnBackdrop`; default/footer slots receive `{close}`, trigger slot receives `{open}`; `footer.hw-dialog-footer` is rendered only when the footer slot is given |
-| `Accordion` | `items: {value,title,content?,open?}[]`, `exclusive`; native details; scoped slots `#title="{item, index}"` (rich content of the summary, which must contain text) and `#content="{item, index}"`; a click on a link, button or form control inside a rich title does not toggle; emits `toggle(value,open)` |
+| `Radio`                 | A single option: string `v-model`, `value`, `readonly`, shared native `name`; `RadioGroup` renders a whole group |
+| `RadioGroup` | One choice from a visible list, as native radios in a fieldset: string `v-model` (`''` while nothing is chosen), `defaultValue`, `options: Option[]`, whose `description` is shown under the label of the option and describes its radio, `label` (the legend; required unless `aria-label`, `aria-labelledby` or a surrounding `Field` names the group), `labelHidden` (hides the legend visually; it stays the name), `hint`, `error`, `required`, `orientation` (`vertical`, `horizontal`; default `vertical`), `name` (generated without one), `form`, `disabled`, `readonly`. Every other attribute reaches `fieldset.hw-field.hw-radio-group` |
+| `CheckboxGroup` | Any number of choices: the props of `RadioGroup` with a `string[]` `v-model`, reported in the order of the options. `required` means at least one and then needs `requiredMessage`, the validation text of a group without a choice, which the first enabled checkbox holds. The checkboxes share `name`, which is not generated: a form submits one entry for each checked option that is enabled |
+| `Combobox`              | String `v-model`, `size` and `variant` as for `TextField`, `options`, `disabled`, `readonly`; `v-model:open` (`open` controlled when not undefined, `defaultOpen=false`; ignored while disabled or read-only); required `emptyMessage` and `getResultsMessage(count)`; `requiredMessage` when `required` is set; `update:query` is emitted only for typed text; exposes `show()` and `close()`. Structure: `div.hw-field > label, div.hw-combobox, p.hw-hint, p.hw-error`; `div.hw-combobox` wraps only the input, hidden input, listbox and status |
+| `Tabs` | `items`, `label` (or `aria-label` / `aria-labelledby`, written on the tablist and never on `div.hw-tabs`), string `v-model`, `orientation`, `activationMode`, `overflow: menu/scroll` (default menu), `overflowLabel` (required when `overflow` is `menu`); the item's `label` and `content`, or the slots `#tab="{item, index}"` and `#panel="{item, index}"` in their place. Compact horizontal containers move excess labels into a keyboard-accessible disclosure; vertical tabs remain visible. |
+| `Dialog` | Required `title` (`headingLevel` 2) and `closeLabel`, `description` (the native dialog's `aria-describedby`), `closeOnBackdrop`; the first focus goes to the control with `autofocus` in the content, else to the close button; default/footer slots receive `{close}`; slot `#trigger="{ attrs, open }"` for the application's own trigger ([below](#expanded-interactions)); exposes `show(trigger?)` and `close()`; `footer.hw-dialog-footer` is rendered only when the footer slot is given |
+| `Accordion` | `items: {value,title,content?,open?}[]`, `exclusive`; native details; scoped slots `#title="{item, index}"` (rich content of the summary, which must contain text) and `#content="{item, index}"`; a click on a link, button or form control inside a rich title does not toggle; the state is the array of open item values: `v-model:expanded` / `defaultExpanded` (an item's `open` counts only while neither is given). With `exclusive`, opening an item emits `update:expanded` once, with the one open item |
 | `Card`                  | `header`, default and `footer` slots                                                                                                                                  |
 | `Badge` | Static label; `tone="neutral\|success\|warning\|danger\|info"`, `variant="soft\|outline\|dot"`; [source and adaptations](../../docs/nic-badges.md). |
 | `Alert` | `tone="info\|success\|warning\|danger"`, `variant="default\|outline\|minimal"`, `title`, default slot. Default role is status (danger: alert); set `role="status"` for a danger message rendered with the page. `@dismiss` renders a ghost close button (`button.hw-alert-dismiss`) named by the then-required `close-label`. The alert never hides itself: the application removes it and moves focus to the element the message was about or to the heading of the surrounding region, never leaving it on the body |
+| `ErrorSummary` | Lists what stopped a form from being sent and leads to each field: required `title` (its heading and accessible name, `headingLevel` 2) and `items: {fieldId,message}[]`, which the application builds and empties; `fieldId` is the id of the control, or of the group or wrapper that holds it. Nothing is rendered while `items` is empty. The default slot stands between the title and the list. `autoFocus` (true) moves focus to the summary when `items` goes from none to some; the exposed `focus()` serves a repeated failed submission. Both show it from its title on. A link opens the closed `details` around its field, scrolls the field into view with its label, also below a sticky header, and focuses the control, or the checked radio of a group; the address stays as it is |
 | `Table` | `columns`, `rows`, `rowKey`, `caption` (the wrapper is `role=region` named by the caption only while a caption is given); `emptyMessage` when `columns` is given; column `{key,label,cell?,rowHeader?}`; scoped `cell-<key>` slots receive `{row,index,column}` and win over `cell(row,index)`; a column without either prints the value as text (nothing for null or undefined); omit columns to compose native children |
-| `Pagination` | Numeric `v-model`/`defaultValue`, `totalPages`, required `label`, `previousLabel`, `nextLabel`, `getPageLabel(page)`, `formatPage(page)`, `siblingCount=1`, `disabled`, `hideOnSinglePage=false`. At the first or last page the arrow is `aria-disabled="true"`, keeps focus and ignores activation; `disabled` is set only on a disabled pagination. Ellipsis disclosures use required `getGapLabel(start,end)`, `jumpLabel`, `goLabel`; gaps above 100 pages use bounded integer entry. Parent fetches/slices data; no navigation or scrolling is imposed. |
+| `Pagination` | Numeric `v-model:page` / `defaultPage`, `totalPages`, required `label`, `previousLabel`, `nextLabel`, `getPageLabel(page)`, `formatPage(page)`, `siblingCount=1`, `disabled`, `hideOnSinglePage=false`. At the first or last page the arrow is `aria-disabled="true"`, keeps focus and ignores activation; `disabled` is set only on a disabled pagination. Ellipsis disclosures use required `getGapLabel(start,end)`, `jumpLabel`, `goLabel`; gaps above 100 pages use bounded integer entry. Parent fetches/slices data; no navigation or scrolling is imposed. |
 | `Breadcrumb` | `items: {label,href?,current?,disabled?}[]`, `label` (or `aria-label` / `aria-labelledby`). The current item is the first with `current: true`, else the last; it is `span[aria-current=page]` text, never a link. A disabled item is `span[role=link][aria-disabled=true]` |
 | `Progress` | One native `progress.hw-progress` named by `label` (or `aria-label` / `aria-labelledby`); no visible label is rendered. `value` omitted = indeterminate; `value` and `max` (default 100) are written as given; `size="sm\|lg"` |
 | `Skeleton` | Decorative span, hidden from assistive technology; `variant="text\|circle"`; size with `style` or `class`. Announce loading with the pattern below the expanded-content table |
@@ -267,12 +360,17 @@ Migration notes for feedback, content and service patterns (breaking, 0.3.0):
 | `Tooltip`               | Plain `content`, one focusable trigger in default slot; description IDs merge with the trigger                                                                        |
 | `FileUpload`            | Native input attributes plus field decoration; emits `update:files(File[])` (on reset `[]` only when files were held); optional default slot rendered after the input, before the hint |
 | `Stepper` | `items: {value,label,description?,status?}[]`, `current` (a value) or `activeIndex`, required `label`, `completeLabel` and `upcomingLabel`: each complete or upcoming step carries `span.hw-sr-only[data-hw-step-status]` with that text after its label (none on the current step, which has `aria-current=step`); the description is a sibling `p.hw-hint` |
-| `EmptyState` | `title`, `description`; `#icon` (decorative, in `span.hw-empty-icon[aria-hidden]` before the `h3`), default and `#action` slots |
+| `EmptyState` | `title`, `description`; `#icon` (decorative, in `span.hw-empty-icon[aria-hidden]` before the title), default and `#action` slots; `headingLevel` 3 |
 
-`Field` associates one control; use a native fieldset and legend for groups.
+`Field` associates one control; `RadioGroup` and `CheckboxGroup` bring the fieldset
+and the legend of a group.
 Combobox is local, editable, single selection: editing clears the submitted value,
-arrow keys skip disabled options, Enter commits explicitly, Escape/Tab/blur/outside
-close without committing. `name` is attached to a hidden input containing the
+arrow keys skip disabled options, PageDown/PageUp move the active option by the
+options the open list shows, Home/End move the text caret, Enter commits the
+active option or, without one, the best match of the typed query, and
+Escape/Tab/blur/outside close without committing. An option's `keywords` are
+extra search terms that are matched and never rendered; searching folds the
+Arabic letter variants (أ إ آ ٱ, ؤ, ئ, ى, ة) as well as case and diacritics. `name` is attached to a hidden input containing the
 selected option value. Required validation checks selection, not merely typed text.
 Readonly comboboxes never open or change selection. Tabs use roving focus and
 RTL-aware horizontal arrows; manual mode selects through native Enter/Space.
@@ -293,19 +391,21 @@ All use native Vue rendering, shared CSS, and the same attrs/slots conventions.
 
 | Component       | Props, models and events                                                                                                                                                                                                                                                                                                                       |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `InputGroup`    | `prefix`, default and `suffix` slots; the consuming field supplies its label                                                                                                                                                                                                                                                                   |
-| `PasswordField` | String `v-model`, `defaultValue`, field decoration, `disabled`, `readonly`; `v-model:visible` (`visible` controlled when not undefined, `defaultVisible=false`, emits `update:visible`; a reset hides the value); required `showLabel`, `hideLabel` name the reveal button (and are its text with `toggleVariant="text"`); input and button form one input group                                                                                                                                                                         |
-| `SearchField`   | String `v-model`, `defaultValue`, field decoration, required `clearLabel`; optional `suggestions`, `maxSuggestions` (8), `getResultsMessage(count)` (required when `suggestions` are given), `showSearchButton` (false), `searchLabel` (required when `showSearchButton` is on; it names the button only, the input is named by `label`); emits `search(query)`. Input attributes and exposed `element`/`focus()` remain supported. |
-| `NumberField`   | `v-model: number \| ''`; native `min`, `max`, `step` and `required`; clearing preserves an empty value instead of inventing zero                                                                                                                                                                                                               |
+| `InputGroup`    | `start`, default and `end` slots; an addon element exists only while its slot renders content; the consuming field supplies its label |
+| `PasswordField` | String `v-model`, `size` and `variant` as for `TextField`, `defaultValue`, field decoration, `disabled`, `readonly`; `v-model:visible` (`visible` controlled when not undefined, `defaultVisible=false`, emits `update:visible`; a reset hides the value); required `showLabel`, `hideLabel` name the reveal button (and are its text with `toggleVariant="text"`); input and button form one input group                                                                                                                                                                         |
+| `SearchField`   | String `v-model`, `size` and `variant` as for `TextField`, `defaultValue`, field decoration, required `clearLabel`; optional `suggestions`, `maxSuggestions` (8), `getResultsMessage(count)` (required when `suggestions` are given), `showSearchButton` (false), `searchLabel` (required when `showSearchButton` is on; it names the button only, the input is named by `label`); emits `search(query)`. Input attributes and exposed `element`/`focus()` remain supported. |
+| `NumberField`   | `v-model: number \| null`, `defaultValue` (`null`), `size`, `variant`; native `min`, `max`, `step` and `required`. `null` is the empty field and text that is not a number yet (`-`, `1e`), which stays in the input. `incrementLabel` and `decrementLabel` name the two step buttons, which are rendered while both are given (one alone warns and renders none): they call the input's own `stepUp()` / `stepDown()`, start an empty field from `min` or 0, carry `aria-disabled="true"` at a limit and on a read-only field, and are disabled with the field |
 | `Slider`        | Numeric `v-model`, `defaultValue` (no default: the empty value is `(min + max) / 2`), `min=0`, `max=100`, `step=1`, field decoration, `disabled`, `readonly`; `showValue=false` renders `output.hw-slider-value` after the input; `formatValue(value)` gives that text and `aria-valuetext` (without it the output shows `String(value)` and no `aria-valuetext` is written); native range keyboard behavior                                                                                                                                                                                                      |
 | `RangeSlider`   | Tuple `v-model: readonly [number,number]`, `defaultValue` (no default: `[min, max]`), `min`, `max`, `step`; `label`, required `lowerLabel` and `upperLabel`; `name` submits both thumbs (lower, upper), `lowerName` / `upperName` override it, `form` reaches both inputs; optional `formatValue(value)` (each thumb's `aria-valuetext`) and `getRangeLabel(lower, upper)` (an `output.hw-range-slider-value` after the two labels; none without it, and no separator is written). Structure: `fieldset.hw-field.hw-range-slider > legend, label > input#{id}-lower, label > input#{id}-upper, output, p.hw-hint, p.hw-error`; two native ranges enforce lower ≤ upper                                                                                                                                                        |
 | `Rating`        | Numeric `v-model`, `defaultValue`, `max=5` (1–20), native `name`, `required`, `label`, `hint`, `error`, `disabled`, `readonly`; required `getRatingLabel(value,max)` names each native radio                                                                                                                                                           |
 | `RatingDisplay` | Numeric `value=0`, `max=5` (1–20), `showValue=true`, `getValueLabel(value,max)`, which returns the whole text alternative, required unless the application passes `aria-label` (which wins) or `aria-labelledby` (then no `aria-label` is written); noninteractive fractional aggregate score with one accessible image name. |
-| `PinInput`      | String `v-model`, `length=6`, field decoration; one input with `one-time-code`, numeric keyboard and `pattern`, no `maxlength`: typed, pasted, dropped and autofilled text is normalised (Arabic-Indic and Persian digits become Latin, other characters are dropped) before the length applies, and one more typed character into a full code changes nothing; an incomplete code is `aria-invalid` after blur; emits `complete(value)`                                                                                                                                                       |
+| `PinInput`      | String `v-model`, `length=6`, field decoration; one input with `one-time-code`, numeric keyboard and `pattern`, no `maxlength`: typed, pasted, dropped and autofilled text is normalised (Arabic-Indic and Persian digits become Latin, other characters are dropped) before the length applies, and one more typed character into a full code changes nothing; an incomplete code is `aria-invalid` after blur; emits `complete(value)` once, after the value change, when the reader has entered the last digit                                                                                                                                                       |
 | `TagInput`      | String-array `v-model`, `defaultValue`, `name`, `required`, field decoration; Enter or comma commits a unique trimmed tag (there is no Add button); Backspace on an empty draft removes the last tag and keeps focus in the input; removing a focused chip moves focus to the remove button now at its place, else the previous one, else the input; required `getRemoveLabel(tag)`; `requiredMessage` when `required` is set (explain the requirement in `hint`). Structure: `div.hw-field > label, div.hw-tag-input > (ul[role=list] > li.hw-chip > text, button, input[type=hidden]), input.hw-input; p.hw-hint, p.hw-error`; remove buttons are disabled while disabled or read-only                                                                                                                                  |
+| `IdentifierField` | String `v-model`, `defaultValue`: the canonical identifier (Latin digits, upper-case letters, no separators), complete or not; `size` and `variant` as for `TextField`, field decoration, `name`, `form`, `disabled`, `readonly`; required `format` and `invalidMessage`. `format` is `national-id`, `residency` or `commercial-registration` (ten digits that start with 1, 2 and 7; nothing else about them is checked), `iban` (the Saudi IBAN: `SA` and 22 more characters, check digits included), or a rule `{length, prefix?, characters: 'digits' \| 'alphanumeric', groups?, check?: 'mod-97'}`, for example `{ length: 10, prefix: ['1', '2'], characters: 'digits' }` for a national ID or a residency number. A format says how a number is written, never that it was issued. Typed and pasted text loses spaces, hyphens and direction marks and Arabic-Indic and Persian digits become ASCII; every other character stays in view, and the input carries no `maxlength`. A format with groups shows them while the field is idle and the plain number while it is edited; the value never holds the spaces, and with a `name` a hidden input submits it. The number is written left to right in every page. The message appears when focus leaves the field or after a failed submission; the application's `error` replaces it. The other attributes reach the input; the ref has `element` and `focus()` |
+| `DateFields` | A date the reader knows, such as a birth date, typed as day, month and year. ISO Gregorian `v-model`, `defaultValue`; `''` while the inputs are empty or hold no valid date. `calendar="gregory\|islamic-umalqura"`, `min` and `max` (inclusive ISO dates), `autocomplete` (`bday` becomes `bday-day`, `bday-month` and `bday-year`, in the Gregorian calendar only), `labelHidden`, `size` and `variant` as for `TextField` (for the three inputs, whose labels take the small text of `sm`), field decoration, `name`, `form`, `disabled`, `readonly`; required `label` (the legend; or `aria-label` / `aria-labelledby`), `dayLabel`, `monthLabel`, `yearLabel`, `incompleteMessage` and `invalidMessage`; `requiredMessage` when `required` is set, `unsupportedMessage` when `calendar` is `islamic-umalqura`. Structure: `fieldset.hw-field.hw-date-fields` > `legend.hw-label` > `div.hw-date-fields-inputs` of `label.hw-date-fields-part` (`span.hw-label` and `input.hw-input#{id}-{part}`) > hidden input (with a `name`) > hint > error. Spaces and direction marks are removed and Arabic-Indic and Persian digits become ASCII; every other character stays in view, and the inputs carry no `maxlength`. Focus never moves to the next input by itself. The message appears when focus leaves the group or after a failed submission, with `aria-invalid` on the input to correct; the application's `error` replaces it and marks the group. The other attributes reach the fieldset; the ref has `element` and `focus()`, which focuses the day |
 | `MultiSelect`   | String-array `v-model`, `defaultValue`, `options`, `label` (or `aria-label` / `aria-labelledby` on the fieldset), required `searchLabel` (the visible label of the filter input), `emptyMessage` (shown as `p.hw-hint` among the options) and `getResultsMessage(count)` (a polite status, empty until the reader filters); optional `getSelectedMessage(count)` renders `p.hw-multi-select-selected[role=status]`; `requiredMessage` when `required` is set (explain the minimum in `hint`); read-only checkboxes stay focusable with `aria-disabled="true"`; normalized search and native checkboxes in `div.hw-multi-select-options > label.hw-choice`, repeated hidden values for `name`; no combobox role                                                                                                                                     |
-| `Calendar` | ISO-string `v-model`, `defaultValue`, `month`, `min`, `max`, `locale`, `calendar`, `weekStartsOn`, `isDateDisabled(value)` (a rejected day is a disabled button, never the tab stop; arrows skip it in the direction of travel); required `locale` (month and weekday names come from Intl; without it only the root and hidden input render), `label` (or `aria-label` / `aria-labelledby`), `previousLabel`, `nextLabel`; `unsupportedMessage` and `rangeLabel` when `calendar` is `islamic-umalqura`; `p.hw-sr-only[role=status]` follows `table.hw-calendar-grid` from the first render and holds `unsupportedMessage` while the value cannot be shown; the tab stop of an empty calendar is today when available; optional `getDayLabel(value)` overrides the Intl day name; emits `update:month` when browsing; a form reset returns to `defaultValue` and the `month` prop |
-| `DatePicker` | Calendar props plus field decoration and string `v-model`; custom ISO text input and modal Calendar (opening moves focus to the selected day, or today); `v-model:calendar` switches `gregory` / `islamic-umalqura` while preserving ISO value (the switch is part of DatePicker only, directly before the calendar); `calendarSwitchable=true`; required `locale`, `label` (or `aria-label` / `aria-labelledby`), `calendarLabel`, `openLabel`, `closeLabel`, `previousLabel`, `nextLabel`, `calendarSystemLabel`, `gregorianLabel`, `hijriLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage`; `unavailableMessage` when `isDateDisabled` is given; optional `placeholder` (no default) and `getDayLabel(value)`. Order: label (with the required marker), control, hint, one `p.hw-error#{id}-error`: the application's `error` without a role, else the violated constraint's message with `role=alert` (ISO dates in `bdi[dir=ltr]`). Violation order in the four adapters: not a date, outside the calendar's range, outside min/max, `isDateDisabled`. `aria-invalid` with `error`, a violation or a failed submission (until valid or reset). A form reset returns to `defaultValue`, closes the dialog and clears the draft and message |
+| `Calendar` | ISO-string `v-model`, `defaultValue`, `v-model:month` / `defaultMonth` (any ISO date inside the month; `month` is controlled), `min`, `max`, `locale`, `calendar`, `weekStartsOn`, `isDateDisabled(value)` (a rejected day is a disabled button, never the tab stop; arrows skip it in the direction of travel); required `locale` (month and weekday names come from Intl; without it only the root and hidden input render), `label` (or `aria-label` / `aria-labelledby`), `previousLabel`, `nextLabel`; `unsupportedMessage` and `rangeLabel` when `calendar` is `islamic-umalqura`; `p.hw-sr-only[role=status]` follows `table.hw-calendar-grid` from the first render and holds `unsupportedMessage` while the value cannot be shown; the tab stop of an empty calendar is today when available; optional `getDayLabel(value)` overrides the Intl day name; the month is a heading (`headingLevel` 3); emits `update:month` once when browsing or a form reset shows another month; `calendar` is a plain prop: a standalone calendar has no switch; a form reset returns to `defaultValue` and to `defaultMonth`, else to the month of `defaultValue`, else to that of today |
+| `DatePicker` | Calendar props (without `month`: the picker opens on the selected day, or today) plus `size`, `variant`, field decoration and string `v-model`; custom ISO text input and modal Calendar (opening moves focus to the selected day, or today); `v-model:calendar` / `defaultCalendar` switches `gregory` / `islamic-umalqura` while preserving ISO value (the switch is part of DatePicker only, directly before the calendar); `calendarSwitchable=true`, where `false` renders no switch; required `locale`, `label` (or `aria-label` / `aria-labelledby`), `calendarLabel`, `openLabel`, `closeLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage`; `calendarSystemLabel`, `gregorianLabel` and `hijriLabel` while the switch is shown; `unavailableMessage` when `isDateDisabled` is given; optional `placeholder` (no default), `getDayLabel(value)` and `headingLevel` (2, the dialog title; the month is one level below it). Order: label (with the required marker), control, hint, one `p.hw-error#{id}-error`: the application's `error` without a role, else the violated constraint's message with `role=alert` (ISO dates in `bdi[dir=ltr]`). Violation order in the four adapters: not a date, outside the calendar's range, outside min/max, `isDateDisabled`. `aria-invalid` with `error`, a violation or a failed submission (until valid or reset). A form reset returns to `defaultValue`, closes the dialog and clears the draft and message |
 | `FileDropzone`  | Field decoration, native `name`/`form`, `accept`, `multiple`, `maxSize` in bytes, `disabled`, `readonly`, required `dropLabel` (the visible instruction, which describes the input; without it no instruction paragraph is rendered and the input's `aria-describedby` does not reference it); `getRejectedMessage(rejected)` is required when `accept` or `maxSize` is set (and asked for when a batch is rejected without them); optional `getSelectedMessage(files)` renders a selection status; emits `update:files(File[])` (only when the list changed) and `reject(rejected: File[])`. A batch replaces the selection; a batch with any rejected file (type, size, or more than one file without `multiple`) leaves the dropzone empty, reports every rejected file and shows `getRejectedMessage(rejected)` as the field's `p.hw-error[role=alert]` with `aria-invalid` on the input until an accepted batch or a reset; it sets no custom validity, so server-side validation stays the application's task. Structure: `div.hw-field.hw-file-dropzone[data-state=dragging\|error][data-hw-readonly] > label, p.hw-file-dropzone-instruction, input, p[role=status], default slot, p.hw-hint, p.hw-error`; no built-in file list (compose `FileUploadList` in the slot). A file dragover is always cancelled, with `dropEffect` `none` while disabled or read-only; other drags are left alone. Read-only keeps the input enabled, focusable and submitted with `aria-disabled="true"` and blocks the chooser and drops. The input is named by `label`, a parent `Field` label, `aria-label` or `aria-labelledby`; `dropLabel` no longer doubles as the field label                                                                                                 |
 
 Value controls support form reset (see "Native form reset"). Arrays reset to
@@ -391,14 +491,44 @@ endorsement or a claim about religious moon-sighting determinations.
 
 | Component     | Contract                                                                                                                                                                                                                                                                               |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ToggleGroup` | `options`, `label` (optional when `aria-label` or `aria-labelledby` names the fieldset; otherwise required text), `hint`, `error`, `required` (single selection: each radio is required and a failed submission marks the fieldset `aria-invalid` until a choice or a reset; not enforced in multiple mode, use `MultiSelect` or `error`), `name` and `form` (on the radios and hidden inputs, never on the fieldset), `variant: segmented\|outline`; string `v-model` uses native radio selection (`label > input[type=radio] + text`); `multiple` uses string-array `v-model` and `button.hw-button[data-variant=secondary][data-size=md][aria-pressed]`; `defaultValue` has no default (the empty value is `''`, or `[]` in multiple mode); `disabled`, `readonly` (`aria-disabled` on the options, `data-hw-readonly` on the fieldset); hint and error follow the options; `labelHidden` hides the legend visually (`hw-label hw-sr-only`) while it stays the group's accessible name: use it only where the option texts make the purpose visible, as in a toolbar                                                              |
-| `Popover` | `label` (the panel's accessible name; or `aria-label` / `aria-labelledby`, moved from the root to the panel; prints nothing: a visible heading is content referenced with `aria-labelledby`), `triggerLabel` (required unless the `trigger` slot is given), `triggerVariant` (Button variant, default `secondary`), `v-model:open` / `defaultOpen`, `disabled` (an open popover closes); default slot `{close}`; `div.hw-popover-panel[role=region]`; ordinary Tab navigation; closes on Escape from inside (focus returns to the trigger), on an outside press and when focus moves outside (focus stays where it went) |
-| `Menu` | `label` (names the menu; or `aria-label` / `aria-labelledby`; not printed on the trigger), `triggerLabel` (required unless the `trigger` slot is given), `triggerVariant` (default `secondary`), `items: {value,label,disabled?,href?}[]`, `v-model:open` / `defaultOpen`, `disabled`; emits `action(value)` once per activation, then closes and focuses the trigger (a link item then navigates). Structure `div.hw-menu > button, div.hw-menu-content[role=menu] > .hw-menu-item` (a disabled button item is `disabled`, a disabled link item `aria-disabled=true` without `href`). Click, Enter or Space on the trigger opens on the first enabled item, ArrowDown / ArrowUp on the first / last; Home/End/ArrowUp/ArrowDown skip disabled items; type-ahead (500 ms, a repeated letter cycles; an unmatched key keeps its default); Escape returns focus; Tab, an outside press or focus moving outside close without moving focus |
-| `Drawer`      | Dialog API (required `title` and `closeLabel`) with `side: start\|end\|bottom`; modal native dialog and preserved trigger focus; default/footer/trigger scoped slots inherited                                                                                                                                             |
+| `ToggleGroup` | `options`, `label` (optional when `aria-label` or `aria-labelledby` names the fieldset; otherwise required text), `hint`, `error`, `required` (at least one option; a failed submission marks the fieldset `aria-invalid` until a choice or a reset. With `multiple` the validation text is the application's `requiredMessage`, required under that condition, carried by a visually hidden unnamed checkbox in the group), `name` and `form` (on the radios and hidden inputs, never on the fieldset), `variant: segmented\|outline`; string `v-model` uses native radio selection (`label > input[type=radio] + text`); `multiple` uses string-array `v-model` and `button.hw-button[data-variant=secondary][data-size=md][aria-pressed]`; `defaultValue` has no default (the empty value is `''`, or `[]` in multiple mode); `disabled`, `readonly` (`aria-disabled` on the options, `data-hw-readonly` on the fieldset); hint and error follow the options; `labelHidden` hides the legend visually (`hw-label hw-sr-only`) while it stays the group's accessible name: use it only where the option texts make the purpose visible, as in a toolbar                                                              |
+| `Popover` | `label` (the panel's accessible name; or `aria-label` / `aria-labelledby`, moved from the root to the panel; prints nothing: a visible heading is content referenced with `aria-labelledby`), `triggerLabel` (required unless the `trigger` slot is given), `triggerVariant` (Button variant, default `secondary`), slot `#trigger="{ attrs, open }"` for the application's own element (see below), `align: start\|end` (default `start`), `v-model:open` / `defaultOpen`, `disabled` (an open popover closes); default slot `{close}`; exposes `show()` and `close()`; focus that is inside when it closes returns to the trigger, also when the application sets `open`; `div.hw-popover-panel[role=region]`; ordinary Tab navigation; closes on Escape from inside (focus returns to the trigger), on an outside press and when focus moves outside (focus stays where it went) |
+| `Menu` | `label` (names the menu; or `aria-label` / `aria-labelledby`; not printed on the trigger), `triggerLabel` (required unless the `trigger` slot is given), `triggerVariant` (default `secondary`), slot `#trigger="{ attrs, open }"` as in `Popover`, `align: start\|end` (default `start`), `items: {value,label,disabled?,href?}[]`, `v-model:open` / `defaultOpen`, `disabled`, exposed `show()` and `close()`; focuses the trigger, emits `action(value)` once per activation and closes (a link item then navigates); focus that the action moves stays where it went. Space activates a link item too. Structure `div.hw-menu > button, div.hw-menu-content[role=menu] > .hw-menu-item` (a disabled button item is `disabled`, a disabled link item `aria-disabled=true` without `href`). Click, Enter or Space on the trigger opens on the first enabled item, ArrowDown / ArrowUp on the first / last; Home/End/ArrowUp/ArrowDown skip disabled items; type-ahead (500 ms, a repeated letter cycles; an unmatched key keeps its default); Escape returns focus; Tab, an outside press or focus moving outside close without moving focus |
+| `Drawer`      | Dialog API (required `title` and `closeLabel`) with `side: start\|end\|bottom`; modal native dialog and preserved trigger focus; the slots and the exposed `show(trigger?)` and `close()` of Dialog                                                                                                                                             |
 | `ToastRegion` | `messages: {id,title?,message,tone?,urgent?,dismissible?}[]`, required `label`, `getDismissLabel(message)` (required when a message can be dismissed), `@dismiss="remove"`. Set `variant="banner"` and optionally `position="inline"` or a corner. A dismissal listener enables the close action. |
-| `Collapsible` | `label`, boolean `v-model`, `defaultValue`, `disabled` (`summary[aria-disabled=true]` stays focusable; click, Enter and Space change nothing; the application can still set the value); native details/summary with default content slot |
-| `TreeView` | `items: {id,label,disabled?,children?}[]`, `label` (or `aria-label` / `aria-labelledby`), selected-id `v-model`, `defaultValue`, `v-model:expanded`, `defaultExpanded`, `disabled`; required `getExpandLabel(node)` / `getCollapseLabel(node)` name `button.hw-tree-toggle` (outside the tab order, for pointer and screen-reader activation: it expands without selecting and focuses the item); each item is named by its label span (`aria-labelledby`); flattened visible tree with level/position, `--hw-tree-depth`, roving focus, RTL expansion arrows and type-ahead over visible nodes. The tree does not submit a value with a native form |
-| `Carousel` | Required `label`, `slides: {id,content?}[]`, `previousLabel`, `nextLabel`, `emptyLabel` and one-based `getSlideLabel(position,total)`, which names each slide and indicator and is the live status; `v-model/defaultValue`, `wrap=true`, named slide-ID slots. Without `wrap`, the arrow at the first or last slide is `aria-disabled="true"`, keeps focus and ignores activation; both arrows are `disabled` with fewer than two slides. `showIndicators=true` with `indicatorsLabel` required while indicators are shown; optional `carouselDescription` / `slideDescription` (`aria-roledescription`, omitted when absent); inert inactive slides, explicit navigation and no autoplay. [Source and motion notes](../../docs/nic-carousel.md). |
+| `Collapsible` | `label`, `v-model:open` / `defaultOpen`, `disabled` (`summary[aria-disabled=true]` stays focusable; click, Enter and Space change nothing; the application can still set the value); native details/summary with default content slot |
+| `TreeView` | `items: {id,label,disabled?,children?}[]`, `label` (or `aria-label` / `aria-labelledby`), selected-id `v-model`, `defaultValue`, `v-model:expanded`, `defaultExpanded`, `disabled`; required `getExpandLabel(node)` / `getCollapseLabel(node)` name `button.hw-tree-toggle` (outside the tab order, for pointer and screen-reader activation: it expands without selecting and focuses the item); each item is named by its label span (`aria-labelledby`); flattened visible tree with level/position, `--hw-tree-depth`, roving focus that stops at the first and last item, RTL expansion arrows and type-ahead over visible nodes. The tree does not submit a value with a native form |
+| `Carousel` | Required `label`, `slides: {id,content?}[]` (an array of your own slide type may have further fields; the slot receives them), `previousLabel`, `nextLabel`, `emptyLabel` and one-based `getSlideLabel(position,total)`, which names each slide and indicator and is the live status; `v-model:index` / `defaultIndex` (zero-based), `loop=false`; every slide is rendered by the slot `#slide="{ item, index }"`, else its `content`. Without `loop`, the arrow at the first or last slide is `aria-disabled="true"`, keeps focus and ignores activation; both arrows are `disabled` with fewer than two slides. `showIndicators=true` with `indicatorsLabel` required while indicators are shown; optional `carouselDescription` / `slideDescription` (`aria-roledescription`, omitted when absent); inert inactive slides, explicit navigation and no autoplay. [Source and motion notes](../../docs/nic-carousel.md). |
+
+The `trigger` slot of `Popover` and `Menu` is the whole trigger: the packaged
+button is not rendered. Bind `attrs` to one focusable element. They hold
+`aria-expanded`, `aria-controls`, `aria-haspopup` (Menu), `disabled` and the
+listeners, so nothing else is needed on the element:
+
+```vue
+<Menu label="Request actions" :items="actions" align="end" @action="run">
+  <template #trigger="{ attrs, open }">
+    <button type="button" class="hw-button hw-icon-button" data-variant="ghost" aria-label="Actions" v-bind="attrs">
+      <span class="hw-icon" :data-icon="open ? 'cancel-01' : 'menu-01'" aria-hidden="true" />
+    </button>
+  </template>
+</Menu>
+```
+
+`Dialog`, `Drawer` and `NavigationDrawer` pass the same two to their `trigger`
+slot. There `attrs` hold the listener that opens and `aria-haspopup="dialog"`, and
+no `aria-expanded`: a modal dialog hides its trigger. Focus returns to the element
+that binds them, or to the element given to the exposed `show(trigger?)`:
+
+```vue
+<Dialog title="Review the request" close-label="Close">
+  <template #trigger="{ attrs }"><Button v-bind="attrs">Review</Button></template>
+  Check your answers before you send them.
+</Dialog>
+```
+
+An open panel stays inside the viewport: it is never wider than the viewport and
+moves back inside on opening and on resize, in both directions of text.
 
 Popover is a disclosure, not a focus trap. Menu is for commands/navigation;
 TreeView does not claim drag-and-drop. Toast and notification dismissal is
@@ -409,22 +539,32 @@ caller-owned: update the supplied message array in response to the emitted ID.
 | Component          | Contract                                                                                                                                                                                                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Link` | Native anchor attrs, `href`, `variant`, `disabled` (no `href`, `role=link`, `aria-disabled`, `tabindex=-1`, activation cancelled), `external` (`target="_blank"`; `noopener noreferrer` are added to an authored `rel`) |
+| `Icon` | `name: IconName` (the packaged names, or an own one), `size="sm\|md\|lg"` (14, 20, 24px; without it the size that the component around it gives, 24px on its own), `label`, `directional`. `span.hw-icon`, hidden from assistive technology; with `label` it is an image with that name. The arrows to the left, to the right and out of the page turn in a right-to-left page; `:directional="false"` keeps one that is meant physically, `directional` turns an own one. An own drawing is a CSS rule that sets `--hw-icon-image`; in development a warning names an icon without artwork |
+| `FeaturedIcon` | For an icon larger than 24px: `icon`, `size="sm\|md\|lg\|xl"` (32, 40, 48, 56px; `md`), `tone="neutral\|primary\|info\|success\|warning\|danger"` (`primary`), `iconStyle="light\|outline\|dark"` (`light`), `shape="circle\|square"` (`circle`), `directional` as for the icon. Decoration beside a text; an `aria-label` makes it an image |
 | `IconButton`       | Required accessible `label` (an `aria-label` or `aria-labelledby` attribute names it instead; without any of them the button is unnamed and a development warning reports it), `variant`, `size`, `disabled`, `loading`; default decorative icon slot                                                                                                                                                                                        |
 | `ButtonGroup` | `role=group` named by `label` (or `aria-label` / `aria-labelledby`, which win); default buttons slot; `variant="default\|attached"`, `orientation` |
-| `Chip` | `label` or default slot, `tone`, `variant="soft\|outline"`, `size="sm\|lg"`, `disabled`. `@remove` renders a plain remove button (no `hw-button` class) named by the then-required `remove-label`; the chip does not remove itself. When the application removes a chip whose button had focus, focus moves to the next chip's remove button, else the previous one; when the last chip goes, the application places focus |
-| `DescriptionList` | `items: {term,description}[]`, `variant: stacked\|horizontal\|compact` (stacked by default, no `data-variant`); `item:index` slots receive `{item}` |
+| `Chip` | `label` or default slot, `tone`, `variant="soft\|outline"`, `size="sm\|md\|lg"`, `disabled`. `@remove` renders a plain remove button (no `hw-button` class) named by the then-required `remove-label`; the chip does not remove itself. When the application removes a chip whose button had focus, focus moves to the next chip's remove button, else the previous one; when the last chip goes, the application places focus |
+| `DescriptionList` | `items: {term,description}[]`, `variant: stacked\|horizontal\|compact` (stacked by default, no `data-variant`); `#item="{item, index}"` displays the description of each item in its place |
 | `Stat` | `label`, string/number `value` printed as given, `description`, `trend`; `#value` and `#trend` slots take rich content and win over the props (for example the riyal pattern of [docs/saudi-riyal.md](../../docs/saudi-riyal.md)); `tone="neutral\|success\|danger"`, `variant="plain"`, `trendTone="success\|danger"` (on the trend); no `locale`: format the number in the application (`formatNumber(value, { locale })` from `@hawiyah/core`) |
-| `Timeline` | `label` (or `aria-label` / `aria-labelledby`), `items: {id,title,description?,dateTime?,dateLabel?,status?: complete\|current\|upcoming}[]`; `li.hw-timeline-item` with `h3`, `time`, `p`; `dateLabel` is the visible date and `dateTime` the ISO value (no `time` without `dateLabel`); named item-ID slots; `aria-current="step"` on the current item |
+| `Timeline` | `label` (or `aria-label` / `aria-labelledby`), `items: {id,title,description?,dateTime?,dateLabel?,status?: complete\|current\|upcoming}[]`; `li.hw-timeline-item` with `h3`, `time`, `p`; `dateLabel` is the visible date and `dateTime` the ISO value (no `time` without `dateLabel`); `headingLevel` (3) for the titles; `#item="{item, index}"` adds content after the description; `aria-current="step"` on the current item |
 | `Meter` | One native `meter.hw-meter` named by `label` (or `aria-label` / `aria-labelledby`); defaults `min` 0, `max` 100, `value` 0; `low`, `high`, `optimum` only when given; no visible label and no size option |
+| `SummaryList` | `items: {id,term,value?,actions?: {value,label,href?}[]}[]`; a `value` is a string, isolated in `bdi`, or rendered by `#item="{item, index}"`. Required `missingMessage`, the text of an item without a value. `getActionLabel(action,item)` returns the full accessible name of each link and button and is required once an item has actions. An action without `href` is a button, rendered only while `@action` is bound, which receives `{item, action}`; when the application then removes the row, focus moves to the same action of the next row, else of the previous one, else to the list |
+| `SummaryCard` | Section named by its required `title`; `headingLevel` (default 3), `#actions` beside the heading, default slot |
+| `ConfirmationPanel` | Section named by its required `title`; `headingLevel` (default 1), `description`, `tone="success\|info\|warning"`, `referenceLabel` with `reference`, `copyLabel` with `copiedMessage` and `failedMessage` (a CopyButton for the reference), default slot, `#actions`. It never takes focus by itself: call the exposed `focus()`, which focuses the heading, once the panel has replaced the form. A printed page leaves out the copy button and the actions |
+| `StepProgress` | The Stepper list from 60rem and below it a ring with the current and the next step, or one of the two at every width: `display="responsive\|radial\|list"`, `tone="primary\|neutral"`. `items`, `current`, `activeIndex`, `completeLabel`, `upcomingLabel` and the name as in Stepper; required `getProgressLabel(position,total)`, optional `getNextLabel(item)` and `formatValue(value)` for the two numbers in the ring. Static progress, not navigation |
 | `AvatarGroup` | Required `label` and `getOverflowLabel(count)`, `items: AvatarItem[]` (`{name,src?,initials?,size?,variant?}`), `max` |
+| `FilterPanel` | A native `form` around the filters of a list, named by `label` (or `aria-label` / `aria-labelledby`); it must not stand inside another form. Below 48rem its button with `filterLabel` opens and closes it (`v-model:open` / `defaultOpen`); from 48rem the content always shows. `activeCount` with `getActiveMessage(count)` states the number of filters in use in that button. `@apply` receives the `FormData` of the submitted form; below 48rem the panel has closed by then and focus is on its button. Without `@apply` the browser submits the form to `action` with `method` (default `get`). While `@clear` is bound, the button with `clearLabel` is rendered; it clears nothing by itself. An invalid control opens the panel and its group |
+| `FilterGroup` | Native `details` with `label` in its `summary`, which names the group; `v-model:open` / `defaultOpen` (default true), default slot |
+| `AppliedFilters` | The filters in use as chips in a group named by `label` (or `aria-label` / `aria-labelledby`): `items: {id,label}[]`. While `@remove` is bound, which receives the `id`, each chip has a button named by `getRemoveLabel(item)`, which is then required. The application removes the item; focus then moves to the next chip, else to the previous one, else to the nearest FilterPanel. Renders nothing without items |
+| `ResultsView` | Section around a list, named by its required `title`; `headingLevel` (default 2). `status="ready\|loading\|empty\|error"` (default `ready`) decides which text is required: `resultsMessage`, `loadingMessage`, `emptyTitle` (with `emptyDescription`; the `empty` slot replaces the whole message) or `errorMessage` (with `@retry` and `retryLabel`). `sortLabel` with `sortOptions` and `pageSizeLabel` with `pageSizeOptions` render the two selects (`v-model:sort` / `defaultSort`, `v-model:page-size` / `defaultPageSize`, `formatPageSize(size)`), and the `toolbar` slot follows them. The `pagination` slot stands below the default slot. After a change of page call the exposed `focus()`, which focuses the heading; focus on a retry button that disappears moves there by itself |
 | `DataTable` | `caption`, `rows: Record<string,unknown>[]`, `columns: {key,label,cell?,sortable?,rowHeader?}[]`, `rowKey`, required `locale` (sorts text with `sortRows`; without it the rows keep their source order) and `emptyMessage`; `v-model:sort-key`, `v-model:sort-direction` (each notified only when it changed), initial `defaultSortKey` / `defaultSortDirection`; optional `getSortLabel(column,nextDirection)` (without it a sort button is named by the column label and `aria-sort` carries the state); scoped `cell-<key>` slots receive `{row,index,column}` and win over `cell(row,index)`; `div.hw-table-wrap.hw-data-table[role=region]` named by the caption |
-| `ServiceCard` | `title`, `description`, `category` (a neutral badge before the `h3`), `metadata: {term,description}[]` (a stacked `dl.hw-description-list` in the body, only with entries), `href`, `actionLabel` (required when `href` is set and no `action` slot is given); `icon` (in `div.hw-service-card-icon[aria-hidden]`), default and `action` slots. Card anatomy: header, body, footer with the action (`a.hw-link` from `href`, or the slot); no footer without either |
-| `ServiceDetails` | `title`, `description`, `metadata: {term,description}[]` (a stacked `dl.hw-description-list`), `requirements: string[]` with `requirementsLabel` (required when requirements are given; `section > h3, ul`), scoped `#requirement="{item, index}"` slot for rich entries; default slot; the `action` slot renders in a `footer`, last child of `article.hw-service-details` |
-| `PortalHeader` | `brand` and/or `brand` slot artwork, `brandLabel`, `homeHref` (default `/`; empty renders the brand as a `div`, with `role=img` and `aria-label` when `brandLabel` is given), `links: {label,href,current?}[]`, required `navigationLabel` and `menuLabel`, `mainId` with `skipLabel`; `v-model:open` / `defaultOpen` (the navigation disclosure below 48rem: toggle, Escape, outside press, focus leaving and link activation each notify once); `brand`, `notice` and `actions` slots (the notice renders in `div.hw-portal-notice` between the skip link and the brand; actions in `div.hw-portal-header-actions` after the navigation, which replaces `hw-portal-actions`; each container only when its slot is given). Optional top-level `groups` contain a label and child links; one press on another group heading opens it and closes the open one. See [portal layout](PORTAL.md). See [grouped navigation](../../docs/nic-portal-navigation.md). |
-| `PortalFooter`     | `brand` and/or `brand` slot, `brandLabel`, `copyright`, `links`, `groups`, `legalLinks`, `description`; required `externalLabel`; `navigationLabel` when `links` are given, `legalLinksLabel` when `legalLinks` are given, `supportLabel` with the `support` slot; default content slot                                                                                                                                                                                                                            |
-| `Feedback` | A `div.hw-feedback[role=group]` named by the visible question `label` (a `p`; or `aria-label` / `aria-labelledby`); required `yesLabel`, `noLabel`, `commentLabel`, `submitLabel`, `successMessage`. `v-model` is a core `FeedbackValue` `{helpful: boolean \| null, comment}` (`defaultValue` `{helpful: null, comment: ''}`); the two choices are pressed-state buttons in `div.hw-feedback-actions`; after the first choice `div.hw-feedback-comment` holds the comment `Textarea` and the submit button, which emits `feedback(value)` and fills the `p[role=status]`; a later change empties it. `disabled` disables every control. Nothing is sent anywhere and the component takes no part in form submission |
-| `CookieConsent` | A `section` named by its `title` heading (`aria-labelledby`; an application `aria-label` / `aria-labelledby` wins); required `description`, `acceptLabel`, `rejectLabel`; `v-model:open`, `defaultOpen=true`; Accept (primary) and Reject (secondary) emit `consent('accepted' \| 'rejected')` (core `ConsentChoice`) and close; `@preferences` renders the last, ghost button with the then-required `preferencesLabel`; `policyHref` renders a policy link after the description, with the then-required `policyLabel`. `variant="banner"` is fixed at the block end: it must not cover focused controls (WCAG 2.4.11), so give the page matching end padding while it is open. No hidden storage or third-party initialization; persistence and focus after closing belong to the application |
-| `NotificationList` | A `section` named by the visible `label` heading (`h2`; or `aria-label` / `aria-labelledby` without one); items `{id,title,description?,href?,dateTime?,dateLabel?,read?}` render `li[data-state=unread\|read]` with an `h3` title (an `a.hw-link` with `href`) and an info badge showing the required `unreadLabel` on unread items; required `emptyMessage` (a plain `p` when there are no items). `@read(id)` with the then-required `getMarkReadLabel(item)` (text button on unread items); `@dismiss(id)` with the then-required `getDismissLabel(item)` (icon button). The list is application state: after an action focus moves to the same control of the next item, else the previous one, else the list (`tabindex="-1"` while an action is bound); named ID slots |
+| `ServiceCard` | `title` (`headingLevel` 3), `description`, `category` (a neutral badge before the title), `metadata: {term,description}[]` (a stacked `dl.hw-description-list` in the body, only with entries), `href`, `actionLabel` (required when `href` is set and no `action` slot is given); `icon` (in `div.hw-service-card-icon[aria-hidden]`), default and `action` slots. Card anatomy: header, body, footer with the action (`a.hw-link` from `href`, or the slot); no footer without either |
+| `ServiceDetails` | `title` (`headingLevel` 2; the heading of the requirements is one level below it), `description`, `metadata: {term,description}[]` (a stacked `dl.hw-description-list`), `requirements: string[]` with `requirementsLabel` (required when requirements are given; `section > h3, ul`), scoped `#requirement="{item, index}"` slot for rich entries; default slot; the `action` slot renders in a `footer`, last child of `article.hw-service-details` |
+| `PortalHeader` | `brand` and/or `brand` slot artwork, `brandLabel`, `homeHref` (default `/`; empty renders the brand as a `div`, with `role=img` and `aria-label` when `brandLabel` is given), `links: {label,href,current?}[]`, required `navigationLabel` and `menuLabel`, `mainId` with `skipLabel`; `v-model:open` / `defaultOpen` (the navigation disclosure below 48rem: toggle, Escape, outside press, focus leaving and link activation each notify once); `brand`, `notice` and `actions` slots (the notice renders in `div.hw-portal-notice` between the skip link and the brand; actions in `div.hw-portal-header-actions` after the navigation, which replaces `hw-portal-actions`; each container only when its slot is given). Optional top-level `groups` contain a label (a heading, `headingLevel` 2) and child links; one press on another group heading opens it and closes the open one. See [portal layout](PORTAL.md). See [grouped navigation](../../docs/nic-portal-navigation.md). |
+| `PortalFooter`     | `brand` and/or `brand` slot, `brandLabel`, `copyright`, `links`, `groups`, `legalLinks`, `description`, `headingLevel` (2); required `externalLabel`; `navigationLabel` when `links` are given, `legalLinksLabel` when `legalLinks` are given, `supportLabel` with the `support` slot; default content slot                                                                                                                                                                                                                            |
+| `Feedback` | A `div.hw-feedback[role=group]` named by the visible question `label` (a `p`; or `aria-label` / `aria-labelledby`); required `yesLabel`, `noLabel`, `commentLabel`, `submitLabel`, `successMessage`. `v-model` is a core `FeedbackValue` `{helpful: boolean \| null, comment}` (`defaultValue` `{helpful: null, comment: ''}`); the two choices are pressed-state buttons in `div.hw-feedback-actions`; after the first choice `div.hw-feedback-comment` holds the comment `Textarea` and the submit button, which emits `feedback(value)` and fills the `p[role=status]`; a later change empties it. `disabled` disables every control. Optional `yesReasons` and `noReasons` (`Option[]`) show the reasons of the chosen answer as checkboxes before the comment field, in a group named by `reasonsLabel` (required then); while either is given the value carries `reasons`, the checked values in list order, emptied when the answer changes. Nothing is sent anywhere and the component takes no part in form submission |
+| `CookieConsent` | A `section` named by its `title` heading (`headingLevel` 2; `aria-labelledby`; an application `aria-label` / `aria-labelledby` wins); required `description`, `acceptLabel`, `rejectLabel`; `v-model:open`, `defaultOpen=true`; Accept (primary) and Reject (secondary) emit `consent('accepted' \| 'rejected')` (core `ConsentChoice`) and close; `@preferences` renders the last, ghost button with the then-required `preferencesLabel`; `policyHref` renders a policy link after the description, with the then-required `policyLabel`. `variant="banner"` is fixed at the block end: it must not cover focused controls (WCAG 2.4.11), so give the page matching end padding while it is open. No hidden storage or third-party initialization; persistence and focus after closing belong to the application |
+| `NotificationList` | A `section` named by the visible `label` heading (`headingLevel` 2, the item titles one level below it; or `aria-label` / `aria-labelledby` without a heading); items `{id,title,description?,href?,dateTime?,dateLabel?,read?}` render `li[data-state=unread\|read]` with an `h3` title (an `a.hw-link` with `href`) and an info badge showing the required `unreadLabel` on unread items; required `emptyMessage` (a plain `p` when there are no items). `@read(id)` with the then-required `getMarkReadLabel(item)` (text button on unread items); `@dismiss(id)` with the then-required `getDismissLabel(item)` (icon button). The list is application state: after an action focus moves to the same control of the next item, else the previous one, else the list (`tabindex="-1"` while an action is bound); `#item="{item, index}"` adds content after the date and before the buttons |
 
 DataTable sorting is immutable, stable and uses the application's `locale`. It remains a native table;
 use the existing Table component for unrestricted table composition. Platform
@@ -467,7 +607,7 @@ All layout primitives forward native HTML attributes and accept `as` (default
 | `AspectRatio` | Media frame with positive `ratio`, e.g. `16 / 9`                                                                      |
 | `Section`     | Semantic section; name it with native `aria-label` or a heading                                                       |
 | `AppShell`    | Use `header`, `sidebar`, default main content and `footer` slots. The skip link (required `skipLabel`) focuses main; set `mainId` to choose its target ID. |
-| `PageHeader` | `title` (required unless the `#title` slot gives rich heading content), `description`, heading `level=1` (truncated and clamped to 1..6); `title`, `breadcrumb`, `actions`, default slots; outer element is always header |
+| `PageHeader` | `title` (required unless the `#title` slot gives rich heading content), `description`, `headingLevel` (1; truncated and clamped to 1..6); `title`, `breadcrumb` and `actions` slots; the default slot follows the row of the title and the actions; outer element is always header |
 
 ```vue
 <Container max-width="72rem">
@@ -498,11 +638,11 @@ does not simulate these engines or handle provider credentials or transactions.
 | Component          | API |
 | ------------------ | --- |
 | `MobileTopBar`     | Required `title`; `subtitle`, `variant="main|internal"`, `headingLevel` (1); `backHref` with `backLabel` (required when `backHref` is set); `leading`, `title`, `subtitle`, `actions` slots |
-| `NavigationDrawer` | Drawer API: `v-model:open`, `defaultOpen`, `closeOnBackdrop`, `side="start|end"`, `description`; required `title`, `items`, `navigationLabel` and `closeLabel`; `trigger`, `user` and `footer` slots. Items `{id, label, href?, icon?, current?, disabled?, expanded?, children?}`: the group that holds the current page, or has `expanded: true`, is rendered open (the reader's own toggles stand until that value changes). A link click closes the drawer unless it was prevented, or when core `bindLinkNavigation` handed it to the router |
+| `NavigationDrawer` | Drawer API: `v-model:open`, `defaultOpen`, `closeOnBackdrop`, `side="start|end"`, `description`; required `title` (`headingLevel` 2), `items`, `navigationLabel` and `closeLabel`; `trigger` (as in Dialog), `user` and `footer` slots; exposes `show(trigger?)` and `close()`. Items `{id, label, href?, icon?, current?, disabled?, expanded?, children?}`: the group that holds the current page, or has `expanded: true`, is rendered open (the reader's own toggles stand until that value changes). A link click closes the drawer unless it was prevented, or when core `bindLinkNavigation` handed it to the router |
 | `SideNavigation`   | Required `items` (the `NavigationDrawer` item model; `SideNavigationItem` is the same type) and `label` (or `aria-label` / `aria-labelledby`); `sticky` (false). See [side navigation](#side-navigation) |
 | `CopyButton`       | Required `text` (string or function read at activation), `label`, `copiedMessage` and `failedMessage`; `display="icon\|text"` (icon), `variant` (ghost), `size` (md), `feedbackDuration` (3000), `disabled`; emits `copyResult({status, text})`. See [copy button](#copy-button) |
-| `SiteVerification` | `v-model:open`, `defaultOpen`; required `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel`, `httpsDescription`; `domain`; `registrationHref` with `registrationNumber` and `registrationLabel` (required when `registrationHref` is set) and `externalLabel` (required when `registrationExternal`, default on, applies); `mark` and default slots |
-| `FileUploadList`   | `items`, `disabled`, `removable`; required `labels` (core `FileUploadLabels`: `selected`, `uploading`, `complete`, `error`, `remove`, `getProgressLabel(name)`, `getRemoveLabel(name)`); emits `remove(id)` |
+| `SiteVerification` | `v-model:open`, `defaultOpen`; `headingLevel` (2) for the headings of the two checks; required `label`, `detailsLabel`, `domainLabel`, `domainDescription`, `httpsLabel`, `httpsDescription`; `domain`; `registrationHref` with `registrationNumber` and `registrationLabel` (required when `registrationHref` is set) and `externalLabel` (required when `registrationExternal`, default on, applies); `mark` and default slots; an `actions` slot for up to two secondary elements beside the stamp (a share link, a link to accessibility tools), which follow the disclosure and stay visible while it is closed |
+| `FileUploadList`   | `files: FileUploadItem[]` (`{id, name, size?, href?, status, progress?, message?, removable?}`), `disabled`; `label` (or `aria-label` / `aria-labelledby`) names the list; `selectedLabel`, `uploadingLabel`, `completeLabel`, `errorLabel` (each while a file has that status and no `message`), `getProgressLabel(name)` (while a file is uploading); `@remove="id => …"` with `removeLabel` and `getRemoveLabel(name)`; `@retry="id => …"` with `retryLabel` and `getRetryLabel(name)`. A button exists only while its listener is bound, retry only on a failed file. Focus follows a removed row (next remove button, previous one, the list) and a changed status or message is announced once |
 
 ## Portal shell
 
@@ -510,7 +650,8 @@ does not simulate these engines or handle provider credentials or transactions.
 portal shell with responsive navigation, breadcrumbs and footer; the application supplies every label.
 `PortalLayout` requires `skipLabel`, `menuLabel` and `navigationLabel` in every use,
 `secondaryLabel` with `secondaryNavigation`, `breadcrumbLabel` with `breadcrumbs` and
-`footerLabel` with `footerLinks`.
+`footerLabel` with `footerProps.links`. The data of the header and the footer is in
+`headerProps` and `footerProps`, as in React and Angular.
 Run the Vue example with `?preview=portal` to use the native composed shell.
 
 ## NIC card composition
@@ -574,9 +715,9 @@ configuration clear active-option state. No remote search service is called.
 
 `ContentNavigation` follows application-owned section IDs using nested
 `items: {id, label, disabled?, children?}[]`. Options are a required `label` (the
-landmark name and heading text), `showHeading` (true), `sticky` (false),
+landmark name and heading text, `headingLevel` 2), `showHeading` (true), `sticky` (false),
 `scrollRoot` (null/window), `offset` (80px) and `updateHash` (false; when true the
-resolved URL is written with `history.replaceState`). `@current-change="onCurrentChange"` reports the current section ID. Links render `href="#id"` and are bound with core `bindFragmentLink`. Ordinary
+resolved URL is written with `history.replaceState`). `@update:current="onCurrentChange"` reports the current section ID, which the application can observe but not set. Links render `href="#id"` and follow the current document under a `<base href>`. Ordinary
 activation scrolls without changing the URL by default; keyboard activation also focuses
 the target. Modified anchor clicks retain browser behavior. Disabled entries
 remain noninteractive text links; no section content is created or hidden.
@@ -596,9 +737,9 @@ sections a smooth scroll passes, and stays on the target the reader chose.
 
 ### Copy button
 
-`CopyButton` copies a value with the asynchronous Clipboard API (core
-`createCopyFeedback`); it never reads the clipboard and has no `execCommand`
-fallback. Place it beside the visible value it copies.
+`CopyButton` copies a value with the asynchronous Clipboard API; it never reads
+the clipboard and has no `execCommand` fallback. Place it beside the visible
+value it copies.
 
 ```vue
 <script setup>

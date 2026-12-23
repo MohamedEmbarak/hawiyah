@@ -1,13 +1,13 @@
 ---
 source:
   summary: f6971181fab5
-  example: 0c6cb27f4b77
-  composition: d70a89771ff8
+  example: 3ee83d1088e3
+  composition: cf155f7eb3be
   platforms-code-reference: e608ed3ff86e
 ---
 # نموذج طلب خدمة
 
-قالب نموذج لطلب خدمة: ترويسة صفحة، ونموذج يضمّ حقولًا نصية وقائمة اختيار ومجموعة أزرار اختيار وحقلًا لاختيار التاريخ وحقلًا لرفع ملف. ويميّز القالب الحقول المطلوبة، وفيه ملخّص للأخطاء على مستوى النموذج وزرّا التقديم والإلغاء، ويُعرض في حالة السكون ومع أخطاء التحقق.
+قالب نموذج لطلب خدمة: ترويسة صفحة، ونموذج يضمّ حقولًا نصية وقائمة اختيار ومجموعة أزرار اختيار وحقلًا لاختيار التاريخ وحقلًا لرفع ملف. ويميّز القالب الحقول المطلوبة، وفيه ملخص للأخطاء على مستوى النموذج وزرّا التقديم والإلغاء، ويُعرض في حالة السكون ومع أخطاء التحقق.
 
 ## مثال
 
@@ -17,7 +17,7 @@ source:
 
 لا يحمل أي حقل رسالة. ولا يحمل قيمة ثابتة إلا تاريخ الموعد، كي لا يعتمد المثال على تاريخ اليوم، وتبقى الحقول الأخرى فارغة. وتعرض الحقول المطلوبة علامة واحدة بعد تسميتها، وتحتفظ بالخاصية الأصلية `required`. ويُحدَّد خيار واحد من خيارات طريقة الاستلام، فتحمل المجموعة قيمة دائمًا. ويحمل النموذج الخاصية novalidate، فيتولى التطبيق التحقق ويكتب الرسائل بنفسه؛ ومن دونها يعرض المتصفح رسائله الخاصة.
 
-```html live example=rest static differences=text-field-adapter-attributes,select-adapter-attributes,file-upload-adapter-labelledby,radio-adapter-markup,date-picker-adapter-markup,stack-vue-layout-attributes,inline-vue-layout-attributes,date-picker-value-order,date-picker-adapter-height frame
+```html live example=rest static differences=text-field-adapter-attributes,select-adapter-attributes,file-upload-adapter-labelledby,radio-group-adapter-attributes,date-picker-adapter-markup,stack-vue-layout-attributes,inline-vue-layout-attributes,date-picker-value-order,date-picker-adapter-height frame
 <div class="hw-stack">
   <header class="hw-page-header">
     <div class="hw-page-header-main">
@@ -49,11 +49,13 @@ source:
           <option value="replacement">استبدال</option>
         </select>
       </div>
-      <fieldset class="hw-field">
+      <fieldset class="hw-field hw-radio-group" id="rest-delivery" data-hw="radio-group" data-orientation="vertical">
         <legend class="hw-label">كيف تفضّل استلام القرار؟</legend>
-        <label class="hw-choice" for="rest-delivery-post"><input class="hw-radio" id="rest-delivery-post" name="delivery" type="radio" value="post" checked>عبر البريد</label>
-        <label class="hw-choice" for="rest-delivery-email"><input class="hw-radio" id="rest-delivery-email" name="delivery" type="radio" value="email">عبر البريد الإلكتروني</label>
-        <label class="hw-choice" for="rest-delivery-office"><input class="hw-radio" id="rest-delivery-office" name="delivery" type="radio" value="office">الاستلام حضوريًا</label>
+        <div class="hw-choice-list">
+          <label class="hw-choice" for="rest-delivery-0"><input class="hw-radio" id="rest-delivery-0" name="delivery" type="radio" value="post" checked>عبر البريد</label>
+          <label class="hw-choice" for="rest-delivery-1"><input class="hw-radio" id="rest-delivery-1" name="delivery" type="radio" value="email">عبر البريد الإلكتروني</label>
+          <label class="hw-choice" for="rest-delivery-2"><input class="hw-radio" id="rest-delivery-2" name="delivery" type="radio" value="office">الاستلام حضوريًا</label>
+        </div>
       </fieldset>
       <div class="hw-date-picker" data-hw="date-picker" data-hw-locale="ar" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-calendar-system-label="نظام التقويم" data-hw-gregorian-label="ميلادي" data-hw-hijri-label="هجري (أم القرى)" data-hw-range-label="النطاق المدعوم" data-hw-invalid-message="أدخل التاريخ بالصيغة YYYY-MM-DD." data-hw-unsupported-message="يقع هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى.">
         <label class="hw-label" for="rest-date">تاريخ الموعد المفضّل<span class="hw-required-marker" aria-hidden="true"> *</span></label>
@@ -103,12 +105,17 @@ source:
           { value: 'replacement', label: 'استبدال' },
         ]}
       />
-      <fieldset className="hw-field">
-        <legend className="hw-label">كيف تفضّل استلام القرار؟</legend>
-        <Radio label="عبر البريد" name="delivery" value="post" defaultChecked />
-        <Radio label="عبر البريد الإلكتروني" name="delivery" value="email" />
-        <Radio label="الاستلام حضوريًا" name="delivery" value="office" />
-      </fieldset>
+      <RadioGroup
+        id="rest-delivery"
+        label="كيف تفضّل استلام القرار؟"
+        name="delivery"
+        defaultValue="post"
+        options={[
+          { value: 'post', label: 'عبر البريد' },
+          { value: 'email', label: 'عبر البريد الإلكتروني' },
+          { value: 'office', label: 'الاستلام حضوريًا' },
+        ]}
+      />
       <DatePicker id="rest-date" name="appointment" defaultValue="2026-03-12" required locale="ar" label="تاريخ الموعد المفضّل" hint="استخدم الصيغة YYYY-MM-DD." placeholder="سنة-شهر-يوم" calendarLabel="اختر تاريخ الموعد" openLabel="فتح التقويم" closeLabel="إغلاق" previousLabel="الشهر السابق" nextLabel="الشهر التالي" calendarSystemLabel="نظام التقويم" gregorianLabel="ميلادي" hijriLabel="هجري (أم القرى)" rangeLabel="النطاق المدعوم" invalidMessage="أدخل التاريخ بالصيغة YYYY-MM-DD." unsupportedMessage="يقع هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى." />
       <FileUpload id="rest-document" label="المستند الداعم" name="document" accept=".pdf,.jpg,.png" required hint="أرفق ملفًا بصيغة PDF أو JPG أو PNG لا يزيد حجمه على 2 ميغابايت." />
       <Inline>
@@ -141,12 +148,17 @@ source:
           { value: 'replacement', label: 'استبدال' },
         ]"
       />
-      <fieldset class="hw-field">
-        <legend class="hw-label">كيف تفضّل استلام القرار؟</legend>
-        <Radio label="عبر البريد" name="delivery" value="post" default-value="post" />
-        <Radio label="عبر البريد الإلكتروني" name="delivery" value="email" default-value="post" />
-        <Radio label="الاستلام حضوريًا" name="delivery" value="office" default-value="post" />
-      </fieldset>
+      <RadioGroup
+        id="rest-delivery"
+        label="كيف تفضّل استلام القرار؟"
+        name="delivery"
+        default-value="post"
+        :options="[
+          { value: 'post', label: 'عبر البريد' },
+          { value: 'email', label: 'عبر البريد الإلكتروني' },
+          { value: 'office', label: 'الاستلام حضوريًا' },
+        ]"
+      />
       <DatePicker id="rest-date" name="appointment" default-value="2026-03-12" required locale="ar" label="تاريخ الموعد المفضّل" hint="استخدم الصيغة YYYY-MM-DD." placeholder="سنة-شهر-يوم" calendar-label="اختر تاريخ الموعد" open-label="فتح التقويم" close-label="إغلاق" previous-label="الشهر السابق" next-label="الشهر التالي" calendar-system-label="نظام التقويم" gregorian-label="ميلادي" hijri-label="هجري (أم القرى)" range-label="النطاق المدعوم" invalid-message="أدخل التاريخ بالصيغة YYYY-MM-DD." unsupported-message="يقع هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى." />
       <FileUpload id="rest-document" label="المستند الداعم" name="document" accept=".pdf,.jpg,.png" required hint="أرفق ملفًا بصيغة PDF أو JPG أو PNG لا يزيد حجمه على 2 ميغابايت." />
       <Inline>
@@ -179,7 +191,7 @@ template: `<hw-stack>
           { value: 'replacement', label: 'استبدال' },
         ]"
       />
-      <hw-radio-group label="كيف تفضّل استلام القرار؟" name="delivery" value="post" [options]="[
+      <hw-radio-group controlId="rest-delivery" label="كيف تفضّل استلام القرار؟" name="delivery" value="post" [options]="[
         { value: 'post', label: 'عبر البريد' },
         { value: 'email', label: 'عبر البريد الإلكتروني' },
         { value: 'office', label: 'الاستلام حضوريًا' },
@@ -197,9 +209,9 @@ template: `<hw-stack>
 
 ### النموذج مع أخطاء التحقق
 
-تحقّق التطبيق من الطلب المُرسَل. وملخّص الأخطاء تنبيه بلون الخطر يقع في بداية النموذج، قبل جملة الحقول المطلوبة، ويسرد كل مشكلة رابطًا يقود إلى حقلها. ويعرض كل حقل فيه مشكلة رسالته في فقرة بعد عنصر التحكم، ويميّز عنصر التحكم بالخاصية `aria-invalid="true"`، ويصفه بالرسالة. ويحمل الملخّص الخاصية `role="status"` لأن الترميز يُعرض مع الصفحة وليس حدثًا لاحقًا؛ أما التطبيق الذي يضيف الملخّص بعد الإرسال فيستخدم الدور الافتراضي للون الخطر، الذي يقاطع القارئ، وينقل التركيز إلى الملخّص. ولا يقبل التنبيه التركيز، لذلك يضيف التطبيق إلى الملخّص الخاصية `tabindex` بالقيمة -1 قبل أن ينقل التركيز إليه. والترميز ثابت: لا يتضمّن برنامجًا نصيًا ولا يتحقق من القيم.
+تحقّق التطبيق من الطلب المُرسَل. ويقع [ملخص الأخطاء](../components/error-summary.md) في بداية النموذج، قبل جملة الحقول المطلوبة، ويسرد كل مشكلة رابطًا يقود إلى حقلها. ويعرض كل حقل فيه مشكلة رسالته في فقرة بعد عنصر التحكم، ويميّز عنصر التحكم بالخاصية `aria-invalid="true"`، ويصفه بالرسالة. وينتقل التركيز إلى الملخص عندما تظهر أخطاؤه بعد الإرسال، فيقرأ قارئ الشاشة عنوانه أولًا. وفي هذا المثال أُوقفت الخاصية `autoFocus` في [ملخص الأخطاء](../components/error-summary.md)، لأن الأخطاء جزء من الصفحة منذ البداية. وعندما يُعيد القارئ الإرسال وتبقى أخطاء، ينقل التطبيق التركيز إلى الملخص مرة أخرى. والترميز ثابت: لا يتضمّن برنامجًا نصيًا ولا يتحقق من القيم.
 
-```html live example=errors static differences=text-field-adapter-attributes,select-adapter-attributes,file-upload-adapter-labelledby,radio-adapter-markup,date-picker-adapter-markup,stack-vue-layout-attributes,inline-vue-layout-attributes,date-picker-value-order,date-picker-adapter-height frame
+```html live example=errors static differences=text-field-adapter-attributes,select-adapter-attributes,file-upload-adapter-labelledby,radio-group-adapter-attributes,date-picker-adapter-markup,stack-vue-layout-attributes,inline-vue-layout-attributes,date-picker-value-order,date-picker-adapter-height frame
 <div class="hw-stack">
   <header class="hw-page-header">
     <div class="hw-page-header-main">
@@ -208,14 +220,16 @@ template: `<hw-stack>
   </header>
   <form novalidate>
     <div class="hw-stack">
-      <div class="hw-alert" data-tone="danger" role="status">
-        <div class="hw-alert-content"><strong>لم يُقدَّم الطلب.</strong><p>صحّح ما يلي، ثم قدّم الطلب مرة أخرى.</p><ul class="hw-stack">
+      <div class="hw-error-summary" id="errors-summary" role="group" tabindex="-1" aria-labelledby="errors-summary-title" data-hw="error-summary" data-hw-auto-focus="false">
+        <h2 class="hw-error-summary-title" id="errors-summary-title">لم يُقدَّم الطلب.</h2>
+        <p>صحّح ما يلي، ثم قدّم الطلب مرة أخرى.</p>
+        <ul class="hw-error-summary-list">
           <li><a class="hw-link" href="#errors-name">أدخل اسمك الكامل.</a></li>
           <li><a class="hw-link" href="#errors-email">أدخل البريد الإلكتروني بالصيغة name@example.com.</a></li>
           <li><a class="hw-link" href="#errors-type">اختر نوع الطلب.</a></li>
           <li><a class="hw-link" href="#errors-date">اختر يوم عمل للموعد.</a></li>
           <li><a class="hw-link" href="#errors-document">أرفق المستند الداعم قبل تقديم الطلب.</a></li>
-        </ul></div>
+        </ul>
       </div>
       <p>الحقول المميّزة بعلامة النجمة (*) مطلوبة.</p>
       <div class="hw-field">
@@ -243,11 +257,13 @@ template: `<hw-stack>
         </select>
         <p class="hw-error" id="errors-type-error">اختر نوع الطلب.</p>
       </div>
-      <fieldset class="hw-field">
+      <fieldset class="hw-field hw-radio-group" id="errors-delivery" data-hw="radio-group" data-orientation="vertical">
         <legend class="hw-label">كيف تفضّل استلام القرار؟</legend>
-        <label class="hw-choice" for="errors-delivery-post"><input class="hw-radio" id="errors-delivery-post" name="delivery" type="radio" value="post" checked>عبر البريد</label>
-        <label class="hw-choice" for="errors-delivery-email"><input class="hw-radio" id="errors-delivery-email" name="delivery" type="radio" value="email">عبر البريد الإلكتروني</label>
-        <label class="hw-choice" for="errors-delivery-office"><input class="hw-radio" id="errors-delivery-office" name="delivery" type="radio" value="office">الاستلام حضوريًا</label>
+        <div class="hw-choice-list">
+          <label class="hw-choice" for="errors-delivery-0"><input class="hw-radio" id="errors-delivery-0" name="delivery" type="radio" value="post" checked>عبر البريد</label>
+          <label class="hw-choice" for="errors-delivery-1"><input class="hw-radio" id="errors-delivery-1" name="delivery" type="radio" value="email">عبر البريد الإلكتروني</label>
+          <label class="hw-choice" for="errors-delivery-2"><input class="hw-radio" id="errors-delivery-2" name="delivery" type="radio" value="office">الاستلام حضوريًا</label>
+        </div>
       </fieldset>
       <div class="hw-date-picker" data-hw="date-picker" data-hw-locale="ar" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-calendar-system-label="نظام التقويم" data-hw-gregorian-label="ميلادي" data-hw-hijri-label="هجري (أم القرى)" data-hw-range-label="النطاق المدعوم" data-hw-invalid-message="أدخل التاريخ بالصيغة YYYY-MM-DD." data-hw-unsupported-message="يقع هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى.">
         <label class="hw-label" for="errors-date">تاريخ الموعد المفضّل<span class="hw-required-marker" aria-hidden="true"> *</span></label>
@@ -283,16 +299,20 @@ template: `<hw-stack>
   />
   <form noValidate>
     <Stack>
-      <Alert tone="danger" role="status" title="لم يُقدَّم الطلب.">
+      <ErrorSummary
+        id="errors-summary"
+        title="لم يُقدَّم الطلب."
+        autoFocus={false}
+        items={[
+          { fieldId: 'errors-name', message: 'أدخل اسمك الكامل.' },
+          { fieldId: 'errors-email', message: 'أدخل البريد الإلكتروني بالصيغة name@example.com.' },
+          { fieldId: 'errors-type', message: 'اختر نوع الطلب.' },
+          { fieldId: 'errors-date', message: 'اختر يوم عمل للموعد.' },
+          { fieldId: 'errors-document', message: 'أرفق المستند الداعم قبل تقديم الطلب.' },
+        ]}
+      >
         <p>صحّح ما يلي، ثم قدّم الطلب مرة أخرى.</p>
-        <ul className="hw-stack">
-          <li><Link href="#errors-name">أدخل اسمك الكامل.</Link></li>
-          <li><Link href="#errors-email">أدخل البريد الإلكتروني بالصيغة name@example.com.</Link></li>
-          <li><Link href="#errors-type">اختر نوع الطلب.</Link></li>
-          <li><Link href="#errors-date">اختر يوم عمل للموعد.</Link></li>
-          <li><Link href="#errors-document">أرفق المستند الداعم قبل تقديم الطلب.</Link></li>
-        </ul>
-      </Alert>
+      </ErrorSummary>
       <p>الحقول المميّزة بعلامة النجمة (*) مطلوبة.</p>
       <TextField id="errors-name" label="الاسم الكامل" name="full-name" autoComplete="name" required hint="اكتب الاسم كما هو مدوَّن في وثيقة إثبات الهوية." error="أدخل اسمك الكامل." />
       <TextField id="errors-email" label="البريد الإلكتروني" name="email" type="email" autoComplete="email" defaultValue="applicant.example.com" required error="أدخل البريد الإلكتروني بالصيغة name@example.com." />
@@ -310,12 +330,17 @@ template: `<hw-stack>
           { value: 'replacement', label: 'استبدال' },
         ]}
       />
-      <fieldset className="hw-field">
-        <legend className="hw-label">كيف تفضّل استلام القرار؟</legend>
-        <Radio label="عبر البريد" name="delivery" value="post" defaultChecked />
-        <Radio label="عبر البريد الإلكتروني" name="delivery" value="email" />
-        <Radio label="الاستلام حضوريًا" name="delivery" value="office" />
-      </fieldset>
+      <RadioGroup
+        id="errors-delivery"
+        label="كيف تفضّل استلام القرار؟"
+        name="delivery"
+        defaultValue="post"
+        options={[
+          { value: 'post', label: 'عبر البريد' },
+          { value: 'email', label: 'عبر البريد الإلكتروني' },
+          { value: 'office', label: 'الاستلام حضوريًا' },
+        ]}
+      />
       <DatePicker id="errors-date" name="appointment" defaultValue="2026-03-14" required locale="ar" label="تاريخ الموعد المفضّل" hint="استخدم الصيغة YYYY-MM-DD." error="اختر يوم عمل للموعد." placeholder="سنة-شهر-يوم" calendarLabel="اختر تاريخ الموعد" openLabel="فتح التقويم" closeLabel="إغلاق" previousLabel="الشهر السابق" nextLabel="الشهر التالي" calendarSystemLabel="نظام التقويم" gregorianLabel="ميلادي" hijriLabel="هجري (أم القرى)" rangeLabel="النطاق المدعوم" invalidMessage="أدخل التاريخ بالصيغة YYYY-MM-DD." unsupportedMessage="يقع هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى." />
       <FileUpload id="errors-document" label="المستند الداعم" name="document" accept=".pdf,.jpg,.png" required hint="أرفق ملفًا بصيغة PDF أو JPG أو PNG لا يزيد حجمه على 2 ميغابايت." error="أرفق المستند الداعم قبل تقديم الطلب." />
       <Inline>
@@ -332,16 +357,20 @@ template: `<hw-stack>
   <PageHeader title="طلب خدمة" description="أكمل النموذج لتقديم طلب خدمة. ويمكنك مراجعة الطلب قبل إرساله." />
   <form novalidate>
     <Stack>
-      <Alert tone="danger" role="status" title="لم يُقدَّم الطلب.">
+      <ErrorSummary
+        id="errors-summary"
+        title="لم يُقدَّم الطلب."
+        :auto-focus="false"
+        :items="[
+          { fieldId: 'errors-name', message: 'أدخل اسمك الكامل.' },
+          { fieldId: 'errors-email', message: 'أدخل البريد الإلكتروني بالصيغة name@example.com.' },
+          { fieldId: 'errors-type', message: 'اختر نوع الطلب.' },
+          { fieldId: 'errors-date', message: 'اختر يوم عمل للموعد.' },
+          { fieldId: 'errors-document', message: 'أرفق المستند الداعم قبل تقديم الطلب.' },
+        ]"
+      >
         <p>صحّح ما يلي، ثم قدّم الطلب مرة أخرى.</p>
-        <ul class="hw-stack">
-          <li><Link href="#errors-name">أدخل اسمك الكامل.</Link></li>
-          <li><Link href="#errors-email">أدخل البريد الإلكتروني بالصيغة name@example.com.</Link></li>
-          <li><Link href="#errors-type">اختر نوع الطلب.</Link></li>
-          <li><Link href="#errors-date">اختر يوم عمل للموعد.</Link></li>
-          <li><Link href="#errors-document">أرفق المستند الداعم قبل تقديم الطلب.</Link></li>
-        </ul>
-      </Alert>
+      </ErrorSummary>
       <p>الحقول المميّزة بعلامة النجمة (*) مطلوبة.</p>
       <TextField id="errors-name" label="الاسم الكامل" name="full-name" autocomplete="name" required hint="اكتب الاسم كما هو مدوَّن في وثيقة إثبات الهوية." error="أدخل اسمك الكامل." />
       <TextField id="errors-email" label="البريد الإلكتروني" name="email" type="email" autocomplete="email" default-value="applicant.example.com" required error="أدخل البريد الإلكتروني بالصيغة name@example.com." />
@@ -359,12 +388,17 @@ template: `<hw-stack>
           { value: 'replacement', label: 'استبدال' },
         ]"
       />
-      <fieldset class="hw-field">
-        <legend class="hw-label">كيف تفضّل استلام القرار؟</legend>
-        <Radio label="عبر البريد" name="delivery" value="post" default-value="post" />
-        <Radio label="عبر البريد الإلكتروني" name="delivery" value="email" default-value="post" />
-        <Radio label="الاستلام حضوريًا" name="delivery" value="office" default-value="post" />
-      </fieldset>
+      <RadioGroup
+        id="errors-delivery"
+        label="كيف تفضّل استلام القرار؟"
+        name="delivery"
+        default-value="post"
+        :options="[
+          { value: 'post', label: 'عبر البريد' },
+          { value: 'email', label: 'عبر البريد الإلكتروني' },
+          { value: 'office', label: 'الاستلام حضوريًا' },
+        ]"
+      />
       <DatePicker id="errors-date" name="appointment" default-value="2026-03-14" required locale="ar" label="تاريخ الموعد المفضّل" hint="استخدم الصيغة YYYY-MM-DD." error="اختر يوم عمل للموعد." placeholder="سنة-شهر-يوم" calendar-label="اختر تاريخ الموعد" open-label="فتح التقويم" close-label="إغلاق" previous-label="الشهر السابق" next-label="الشهر التالي" calendar-system-label="نظام التقويم" gregorian-label="ميلادي" hijri-label="هجري (أم القرى)" range-label="النطاق المدعوم" invalid-message="أدخل التاريخ بالصيغة YYYY-MM-DD." unsupported-message="يقع هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى." />
       <FileUpload id="errors-document" label="المستند الداعم" name="document" accept=".pdf,.jpg,.png" required hint="أرفق ملفًا بصيغة PDF أو JPG أو PNG لا يزيد حجمه على 2 ميغابايت." error="أرفق المستند الداعم قبل تقديم الطلب." />
       <Inline>
@@ -381,16 +415,20 @@ template: `<hw-stack>
   <hw-page-header title="طلب خدمة" description="أكمل النموذج لتقديم طلب خدمة. ويمكنك مراجعة الطلب قبل إرساله." />
   <form novalidate>
     <hw-stack>
-      <hw-alert tone="danger" role="status" title="لم يُقدَّم الطلب.">
+      <hw-error-summary
+        id="errors-summary"
+        title="لم يُقدَّم الطلب."
+        [autoFocus]="false"
+        [items]="[
+          { fieldId: 'errors-name', message: 'أدخل اسمك الكامل.' },
+          { fieldId: 'errors-email', message: 'أدخل البريد الإلكتروني بالصيغة name@example.com.' },
+          { fieldId: 'errors-type', message: 'اختر نوع الطلب.' },
+          { fieldId: 'errors-date', message: 'اختر يوم عمل للموعد.' },
+          { fieldId: 'errors-document', message: 'أرفق المستند الداعم قبل تقديم الطلب.' },
+        ]"
+      >
         <p>صحّح ما يلي، ثم قدّم الطلب مرة أخرى.</p>
-        <ul class="hw-stack">
-          <li><a hwLink href="#errors-name">أدخل اسمك الكامل.</a></li>
-          <li><a hwLink href="#errors-email">أدخل البريد الإلكتروني بالصيغة name@example.com.</a></li>
-          <li><a hwLink href="#errors-type">اختر نوع الطلب.</a></li>
-          <li><a hwLink href="#errors-date">اختر يوم عمل للموعد.</a></li>
-          <li><a hwLink href="#errors-document">أرفق المستند الداعم قبل تقديم الطلب.</a></li>
-        </ul>
-      </hw-alert>
+      </hw-error-summary>
       <p>الحقول المميّزة بعلامة النجمة (*) مطلوبة.</p>
       <hw-text-field controlId="errors-name" label="الاسم الكامل" name="full-name" autocomplete="name" [required]="true" hint="اكتب الاسم كما هو مدوَّن في وثيقة إثبات الهوية." error="أدخل اسمك الكامل." />
       <hw-text-field controlId="errors-email" label="البريد الإلكتروني" name="email" type="email" autocomplete="email" value="applicant.example.com" [required]="true" error="أدخل البريد الإلكتروني بالصيغة name@example.com." />
@@ -408,7 +446,7 @@ template: `<hw-stack>
           { value: 'replacement', label: 'استبدال' },
         ]"
       />
-      <hw-radio-group label="كيف تفضّل استلام القرار؟" name="delivery" value="post" [options]="[
+      <hw-radio-group controlId="errors-delivery" label="كيف تفضّل استلام القرار؟" name="delivery" value="post" [options]="[
         { value: 'post', label: 'عبر البريد' },
         { value: 'email', label: 'عبر البريد الإلكتروني' },
         { value: 'office', label: 'الاستلام حضوريًا' },
@@ -428,11 +466,10 @@ template: `<hw-stack>
 
 - [عنوان الصفحة](../components/page-header.md) يسمّي الخدمة ويذكر ما يستطيع القارئ فعله في الصفحة. والعنوان هو العنصر `h1` في الصفحة.
 - [الترتيب العمودي](../components/stack.md) يُبقي جملة الحقول المطلوبة والحقول والإجراءات في عمود واحد، بمسافة واحدة بينها. ويقع العنصر `form` بين ترتيبين عموديين: يضمّ الخارجي منهما الترويسة والنموذج، ويضمّ الداخلي جملة الحقول المطلوبة والحقول والإجراءات.
-- [التنبيه](../components/alert.md) يحمل ملخّص الأخطاء. ولا يتضمّن الإصدار 0.3.0 من هوية مكوّنًا لملخّص الأخطاء: فالتنبيه يضمّ عنوانًا وجملة واحدة وقائمة روابط يكتبها التطبيق، وينقل التطبيق التركيز إليه بعد إرسال لم ينجح، وهذا يتطلّب الخاصية `tabindex` بالقيمة -1 على التنبيه لأنه لا يقبل التركيز.
-- [الرابط](../components/link.md) هو كل بند من بنود ملخّص الأخطاء، ويقود إلى الحقل الذي فيه المشكلة.
+- [ملخص الأخطاء](../components/error-summary.md) يسرد ما منع تقديم الطلب. ويكتب التطبيق عنوانه وجملة واحدة وقائمة المشكلات، ويُفرغ القائمة عندما لا يبقى خطأ. ويُظهر كل رابط حقله مع تسميته، وينقل التركيز إلى عنصر التحكم.
 - [الإدخال النصي](../components/text-field.md) يجمع الاسم والبريد الإلكتروني ورقم الجوال. ويعرض الحقل المطلوب علامته، ويظهر الخطأ بعد عنصر التحكم.
 - [قائمة الاختيار](../components/select.md) تجمع نوع الطلب؛ ويدعو خيارها الأول الفارغ القارئَ إلى الاختيار، وهو القيمة التي يرفضها المتصفح عندما يكون الحقل مطلوبًا.
-- [الخيار الواحد](../components/radio.md) يجمع طريقة الاستلام. ففي ترميز vanilla وفي مثالَي React وVue يكتب التطبيق العنصرين `fieldset` و`legend`، ولا يعرض زر الاختيار علامة الحقل المطلوب؛ ويستخدم مثال Angular المكوّن `hw-radio-group` الذي يعرضهما. ولا تُميَّز المجموعة بأنها مطلوبة، ويحدّد التطبيق خيارًا واحدًا مسبقًا كي تحمل المجموعة قيمة دائمًا.
+- [مجموعة أزرار الاختيار](../components/radio-group.md) تجمع طريقة الاستلام من قائمة قصيرة تبقى ظاهرة، وعنوانها هو السؤال. ولا تُميَّز المجموعة بأنها مطلوبة، ويحدّد التطبيق خيارًا واحدًا مسبقًا كي تحمل المجموعة قيمة دائمًا.
 - [اختيار التاريخ](../components/date-picker.md) يجمع تاريخ الموعد المفضّل تاريخًا بصيغة ISO. ويحمل الحقل قيمة ثابتة في المثالين، كي لا يعتمد المثال على تاريخ اليوم.
 - [رفع الملف](../components/file-upload.md) يختار المستند الداعم. ولا يرسل الملف؛ فالنقل والتحقق في الخادم من مسؤولية التطبيق.
 - [الترتيب الأفقي](../components/inline.md) يضع الإجراءين في صف واحد، وينتقل أحدهما إلى سطر جديد عندما يضيق الصف.

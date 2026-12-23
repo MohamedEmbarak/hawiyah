@@ -16,7 +16,7 @@ beforeAll(() => {
 });
 afterEach(() => { vi.useRealTimers(); TestBed.resetTestingModule(); document.body.replaceChildren(); });
 
-const calendarText = 'locale="en-GB" direction="ltr" previousLabel="Previous month" nextLabel="Next month"';
+const calendarText = 'locale="en-GB" dir="ltr" previousLabel="Previous month" nextLabel="Next month"';
 const pickerText = 'locale="en-GB" calendarLabel="Choose a date" openLabel="Open calendar" closeLabel="Close" previousLabel="Previous month" nextLabel="Next month" calendarSystemLabel="Calendar system" gregorianLabel="Gregorian" hijriLabel="Hijri" rangeLabel="Supported dates" invalidMessage="Enter a valid date." unsupportedMessage="Choose a date from 1900-04-30."';
 /** Friday and Saturday. */
 const weekend = (value: string) => [5, 6].includes(new Date(`${value}T12:00:00Z`).getUTCDay());
@@ -75,6 +75,19 @@ describe('hw-calendar', () => {
     expect(status().textContent).toBe('Choose a date from 1900-04-30.'); expect(status().querySelector('bdi[dir=ltr]')!.textContent).toBe('1900-04-30');
     update({ value: '2026-10-28' }); expect(status().childNodes.length ? [...status().childNodes].every(node => node.nodeType === Node.COMMENT_NODE) : true).toBe(true); expect(status().textContent).toBe('');
     update({ calendar: 'gregory', value: '1900-01-01' }); expect(status().textContent).toBe('');
+  });
+
+  it('[CALENDAR-09] a read-only calendar is a read-only grid, as in the other adapters, and calls no day unavailable', () => {
+    const { root, update } = page(`<hw-calendar label="Day" ${calendarText} value="2026-10-30" [readOnly]="locked" />`, { locked: true });
+    const grid = root.querySelector('table[role=grid]')!;
+    expect(grid.getAttribute('aria-readonly')).toBe('true'); expect(root.querySelectorAll('.hw-calendar-day[aria-disabled]')).toHaveLength(0);
+    update({ locked: false }); expect(grid.hasAttribute('aria-readonly')).toBe(false);
+  });
+
+  it('[CALENDAR-08] a form never submits a date that the calendar rejects', () => {
+    const show = (attributes: string, value = '2026-10-30') => submitted(page(`<form><hw-calendar label="Day" name="date" ${calendarText} value="${value}" ${attributes} /></form>`, { weekend }).root.querySelector('form')!);
+    expect(show('')).toEqual(['date=2026-10-30']); expect(show('[isDateDisabled]="weekend"')).toEqual(['date=']); expect(show('max="2026-10-29"')).toEqual(['date=']);
+    expect(show('calendar="islamic-umalqura" rangeLabel="Supported dates" unsupportedMessage="Not shown."', '1900-01-01')).toEqual(['date=']);
   });
 
   it('[CALENDAR-07] a value beyond max keeps the month; a cleared value puts the tab stop back on today', () => {

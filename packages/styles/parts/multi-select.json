@@ -1,0 +1,27 @@
+{
+  "name": "Multi-select",
+  "parts": [
+    {
+      "class": "hw-multi-select",
+      "element": "fieldset",
+      "description": "Many choices with a search above them.",
+      "attributes": {
+        "aria-invalid": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-multi-select-options",
+      "element": "div",
+      "description": "The list of choices, which scrolls.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-multi-select-selected",
+      "element": "p",
+      "description": "The number of chosen options in words.",
+      "hook": true,
+      "since": "0.3.0"
+    }
+  ]
+}

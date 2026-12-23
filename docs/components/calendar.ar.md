@@ -3,9 +3,9 @@ source:
   summary: 98d2af258879
   example: d4421bd66d8d
   variants-and-states: 874a785479d3
-  api: 33a8f9649456
+  api: 2190181407f2
   accessibility: 3d3f17af64e2
-  rtl-and-localisation: 8a4c932e18cc
+  rtl-and-localisation: 7f4d29fe1b41
   platforms-code-reference: 522fca55d237
 ---
 # تقويم
@@ -17,19 +17,19 @@ source:
 للتقويم اسم يبيّن التاريخ الذي يختاره القارئ، وأسماء لزرّي الشهر السابق والشهر التالي. والإعدادات المحلية `locale` مطلوبة: فأسماء الأشهر وأيام الأسبوع مأخوذة من Intl بحسب هذه الإعدادات المحلية، ولا يوفّر المكوّن أي نص من عنده. ويكتب ترميز vanilla أيضًا تسمية النطاق، لأن `createCalendar` تتطلّب `rangeLabel` في كل تقويم، بينما لا تحتاج إليها مكوّنات React وVue وAngular إلا مع `calendar="islamic-umalqura"`. ويُفتح المثال على شهر ثابت، فلا يعتمد على تاريخ اليوم.
 
 ```html live example=basic static differences=calendar-adapter-markup,calendar-adapter-tree,calendar-vanilla-height
-<div class="hw-calendar" data-hw="calendar" data-hw-locale="ar" aria-label="تاريخ الموعد" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-range-label="النطاق المدعوم" data-hw-value="2026-03-12"></div>
+<div class="hw-calendar" data-hw="calendar" data-hw-locale="en" aria-label="تاريخ الموعد" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-range-label="النطاق المدعوم" data-hw-value="2026-03-12"></div>
 ```
 
 ```tsx live example=basic
-<Calendar locale="ar" label="تاريخ الموعد" previousLabel="الشهر السابق" nextLabel="الشهر التالي" defaultValue="2026-03-12" />
+<Calendar locale="en" label="تاريخ الموعد" previousLabel="الشهر السابق" nextLabel="الشهر التالي" defaultValue="2026-03-12" />
 ```
 
 ```vue live example=basic
-<Calendar locale="ar" label="تاريخ الموعد" previous-label="الشهر السابق" next-label="الشهر التالي" default-value="2026-03-12" />
+<Calendar locale="en" label="تاريخ الموعد" previous-label="الشهر السابق" next-label="الشهر التالي" default-value="2026-03-12" />
 ```
 
 ```ts live example=basic framework=angular
-template: `<hw-calendar locale="ar" label="تاريخ الموعد" previousLabel="الشهر السابق" nextLabel="الشهر التالي" value="2026-03-12" />`
+template: `<hw-calendar locale="en" label="تاريخ الموعد" previousLabel="الشهر السابق" nextLabel="الشهر التالي" value="2026-03-12" />`
 ```
 
 ## الأشكال والحالات
@@ -39,19 +39,19 @@ template: `<hw-calendar locale="ar" label="تاريخ الموعد" previousLabe
 قيمتا `min` و`max` تاريخان ميلاديان بصيغة ISO. ولا يمكن تحديد يوم خارجهما ولا نقل التركيز إليه، ولا يُعطَّل زر الشهر إلا عندما يقع الشهر المجاور كله خارج الحدود.
 
 ```html live example=bounds static differences=calendar-adapter-markup,calendar-adapter-tree,calendar-vanilla-height
-<div class="hw-calendar" data-hw="calendar" data-hw-locale="ar" aria-label="تاريخ الاستلام" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-range-label="النطاق المدعوم" data-hw-value="2026-03-12" data-hw-min="2026-03-05" data-hw-max="2026-03-25"></div>
+<div class="hw-calendar" data-hw="calendar" data-hw-locale="en" aria-label="تاريخ الاستلام" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-range-label="النطاق المدعوم" data-hw-value="2026-03-12" data-hw-min="2026-03-05" data-hw-max="2026-03-25"></div>
 ```
 
 ```tsx live example=bounds
-<Calendar locale="ar" label="تاريخ الاستلام" previousLabel="الشهر السابق" nextLabel="الشهر التالي" defaultValue="2026-03-12" min="2026-03-05" max="2026-03-25" />
+<Calendar locale="en" label="تاريخ الاستلام" previousLabel="الشهر السابق" nextLabel="الشهر التالي" defaultValue="2026-03-12" min="2026-03-05" max="2026-03-25" />
 ```
 
 ```vue live example=bounds
-<Calendar locale="ar" label="تاريخ الاستلام" previous-label="الشهر السابق" next-label="الشهر التالي" default-value="2026-03-12" min="2026-03-05" max="2026-03-25" />
+<Calendar locale="en" label="تاريخ الاستلام" previous-label="الشهر السابق" next-label="الشهر التالي" default-value="2026-03-12" min="2026-03-05" max="2026-03-25" />
 ```
 
 ```ts live example=bounds framework=angular
-template: `<hw-calendar locale="ar" label="تاريخ الاستلام" previousLabel="الشهر السابق" nextLabel="الشهر التالي" value="2026-03-12" min="2026-03-05" max="2026-03-25" />`
+template: `<hw-calendar locale="en" label="تاريخ الاستلام" previousLabel="الشهر السابق" nextLabel="الشهر التالي" value="2026-03-12" min="2026-03-05" max="2026-03-25" />`
 ```
 
 ### بداية الأسبوع
@@ -59,19 +59,19 @@ template: `<hw-calendar locale="ar" label="تاريخ الاستلام" previous
 قيمة `weekStartsOn` رقم يبدأ من 0 ليوم الأحد؛ ويبدأ الأسبوع في المثال الآتي بيوم السبت.
 
 ```html live example=week-start static differences=calendar-adapter-markup,calendar-adapter-tree,calendar-vanilla-height
-<div class="hw-calendar" data-hw="calendar" data-hw-locale="ar" aria-label="تاريخ الزيارة" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-range-label="النطاق المدعوم" data-hw-value="2026-03-12" data-hw-week-starts-on="6"></div>
+<div class="hw-calendar" data-hw="calendar" data-hw-locale="en" aria-label="تاريخ الزيارة" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-range-label="النطاق المدعوم" data-hw-value="2026-03-12" data-hw-week-starts-on="6"></div>
 ```
 
 ```tsx live example=week-start
-<Calendar locale="ar" label="تاريخ الزيارة" previousLabel="الشهر السابق" nextLabel="الشهر التالي" defaultValue="2026-03-12" weekStartsOn={6} />
+<Calendar locale="en" label="تاريخ الزيارة" previousLabel="الشهر السابق" nextLabel="الشهر التالي" defaultValue="2026-03-12" weekStartsOn={6} />
 ```
 
 ```vue live example=week-start
-<Calendar locale="ar" label="تاريخ الزيارة" previous-label="الشهر السابق" next-label="الشهر التالي" default-value="2026-03-12" :week-starts-on="6" />
+<Calendar locale="en" label="تاريخ الزيارة" previous-label="الشهر السابق" next-label="الشهر التالي" default-value="2026-03-12" :week-starts-on="6" />
 ```
 
 ```ts live example=week-start framework=angular
-template: `<hw-calendar locale="ar" label="تاريخ الزيارة" previousLabel="الشهر السابق" nextLabel="الشهر التالي" value="2026-03-12" [weekStartsOn]="6" />`
+template: `<hw-calendar locale="en" label="تاريخ الزيارة" previousLabel="الشهر السابق" nextLabel="الشهر التالي" value="2026-03-12" [weekStartsOn]="6" />`
 ```
 
 ### أم القرى
@@ -79,19 +79,19 @@ template: `<hw-calendar locale="ar" label="تاريخ الزيارة" previousLa
 عند ضبط `calendar` على `islamic-umalqura` تعرض الشبكة أشهر تقويم أم القرى وأيامه، وتبقى القيمة تاريخًا ميلاديًا بصيغة ISO. وتسمّي `rangeLabel` المعلومات الخاصة بالنطاق المدعوم، وتُعلَن `unsupportedMessage` عندما تقع القيمة خارج هذا النطاق.
 
 ```html live example=umalqura static differences=calendar-adapter-markup,calendar-adapter-tree,calendar-vanilla-height
-<div class="hw-calendar" data-hw="calendar" data-hw-locale="ar" data-hw-calendar="islamic-umalqura" aria-label="تاريخ الموعد" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-range-label="النطاق المدعوم" data-hw-unsupported-message="هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى." data-hw-value="2026-03-12"></div>
+<div class="hw-calendar" data-hw="calendar" data-hw-locale="en" data-hw-calendar="islamic-umalqura" aria-label="تاريخ الموعد" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-range-label="النطاق المدعوم" data-hw-unsupported-message="هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى." data-hw-value="2026-03-12"></div>
 ```
 
 ```tsx live example=umalqura
-<Calendar locale="ar" calendar="islamic-umalqura" label="تاريخ الموعد" previousLabel="الشهر السابق" nextLabel="الشهر التالي" rangeLabel="النطاق المدعوم" unsupportedMessage="هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى." defaultValue="2026-03-12" />
+<Calendar locale="en" calendar="islamic-umalqura" label="تاريخ الموعد" previousLabel="الشهر السابق" nextLabel="الشهر التالي" rangeLabel="النطاق المدعوم" unsupportedMessage="هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى." defaultValue="2026-03-12" />
 ```
 
 ```vue live example=umalqura
-<Calendar locale="ar" calendar="islamic-umalqura" label="تاريخ الموعد" previous-label="الشهر السابق" next-label="الشهر التالي" range-label="النطاق المدعوم" unsupported-message="هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى." default-value="2026-03-12" />
+<Calendar locale="en" calendar="islamic-umalqura" label="تاريخ الموعد" previous-label="الشهر السابق" next-label="الشهر التالي" range-label="النطاق المدعوم" unsupported-message="هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى." default-value="2026-03-12" />
 ```
 
 ```ts live example=umalqura framework=angular
-template: `<hw-calendar locale="ar" calendar="islamic-umalqura" label="تاريخ الموعد" previousLabel="الشهر السابق" nextLabel="الشهر التالي" rangeLabel="النطاق المدعوم" unsupportedMessage="هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى." value="2026-03-12" />`
+template: `<hw-calendar locale="en" calendar="islamic-umalqura" label="تاريخ الموعد" previousLabel="الشهر السابق" nextLabel="الشهر التالي" rangeLabel="النطاق المدعوم" unsupportedMessage="هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى." value="2026-03-12" />`
 ```
 
 ### للقراءة فقط
@@ -99,19 +99,19 @@ template: `<hw-calendar locale="ar" calendar="islamic-umalqura" label="تاري�
 يتيح التقويم المخصّص للقراءة فقط التنقل بين الأشهر، ولا يغيّر القيمة المحدَّدة.
 
 ```html live example=readonly static differences=calendar-adapter-markup,calendar-adapter-tree,calendar-vanilla-height
-<div class="hw-calendar" data-hw="calendar" data-hw-locale="ar" aria-label="تاريخ التقديم" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-range-label="النطاق المدعوم" data-hw-value="2026-03-12" data-hw-readonly="true"></div>
+<div class="hw-calendar" data-hw="calendar" data-hw-locale="en" aria-label="تاريخ التقديم" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي" data-hw-range-label="النطاق المدعوم" data-hw-value="2026-03-12" data-hw-readonly="true"></div>
 ```
 
 ```tsx live example=readonly
-<Calendar locale="ar" label="تاريخ التقديم" previousLabel="الشهر السابق" nextLabel="الشهر التالي" defaultValue="2026-03-12" readOnly />
+<Calendar locale="en" label="تاريخ التقديم" previousLabel="الشهر السابق" nextLabel="الشهر التالي" defaultValue="2026-03-12" readOnly />
 ```
 
 ```vue live example=readonly
-<Calendar locale="ar" label="تاريخ التقديم" previous-label="الشهر السابق" next-label="الشهر التالي" default-value="2026-03-12" readonly />
+<Calendar locale="en" label="تاريخ التقديم" previous-label="الشهر السابق" next-label="الشهر التالي" default-value="2026-03-12" readonly />
 ```
 
 ```ts live example=readonly framework=angular
-template: `<hw-calendar locale="ar" label="تاريخ التقديم" previousLabel="الشهر السابق" nextLabel="الشهر التالي" value="2026-03-12" [readOnly]="true" />`
+template: `<hw-calendar locale="en" label="تاريخ التقديم" previousLabel="الشهر السابق" nextLabel="الشهر التالي" value="2026-03-12" [readOnly]="true" />`
 ```
 
 ## الواجهة البرمجية
@@ -122,7 +122,7 @@ template: `<hw-calendar locale="ar" label="تاريخ التقديم" previousLa
 
 | الخيار | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- |
-| `getDayLabel` | `(value: string) => string` | `false` | — |
+| `getDayLabel` | `string \| ((value: string) => string)` | `false` | — |
 | `value` | `string` | `false` | — |
 | `month` | `string` | `false` | — |
 | `min` | `string` | `false` | — |
@@ -142,8 +142,10 @@ template: `<hw-calendar locale="ar" label="تاريخ التقديم" previousLa
 | `nextLabel` | `string` | `false` | — |
 | `unsupportedMessage` | `string` | `false` | — |
 | `rangeLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
+| `onMonthChange` | `(month: string) => void` | `false` | — |
 
-تملأ `createCalendar(root, options)` العنصر `root` بشريط أدوات وصفّ لأيام الأسبوع وشبكة للأيام، وتُرجع متحكمًا فيه `value` و`calendar` و`select` و`setValue` و`setMonth` و`setCalendar` و`destroy`. ويقرأ الجذر أيضًا هذه الخيارات خصائصَ: `locale` و`value` و`month` و`min` و`max` و`calendar` و`weekStartsOn` و`name` و`disabled`، والنصوص الخمسة `label` و`previousLabel` و`nextLabel` و`rangeLabel` و`unsupportedMessage`، كلٌّ منها بالصيغة `data-hw-<name>` بأحرف صغيرة تفصل بين كلماتها شرطات، كما تفعل الأمثلة؛ وتُكتب `readOnly` بالصيغة `data-hw-readonly="true"`. ولا تُقرأ `getDayLabel` و`isDateDisabled` و`onValueChange` و`onSelect` و`onCalendarChange` إلا من الخيارات. وتتيح الخاصية `data-hw="calendar"` للدالة `enhance()` من حزمة vanilla إنشاء المتحكم؛ ويتقدّم الخيار الممرَّر إلى الدالة المُنشئة على الخاصية. ولا تنشر الخيارات قيمًا افتراضية في الإصدار 0.3.0: فدون `calendar` يكون العرض ميلاديًا، ودون `weekStartsOn` يبدأ الأسبوع بيوم الأحد. والخيار `locale` مطلوب لأي عرض، لأن المتحكم لا يعرض شيئًا مما ينتجه Intl ما دام فارغًا، والخيارات `label` و`previousLabel` و`nextLabel` نصوص يكتبها التطبيق وليست لها قيمة افتراضية؛ والخيار `rangeLabel` مطلوب في كل تقويم، والخيار `unsupportedMessage` لازم ما دامت قيمة `calendar` هي `islamic-umalqura`. وتُستدعى `onValueChange` عندما تتغيّر القيمة، و`onSelect` عندما يحدّد القارئ يومًا، و`onCalendarChange` عندما تغيّر `setCalendar` تقويم العرض. وترفض `isDateDisabled` يومًا، واليوم المرفوض زر معطَّل. وليس في التقويم المستقل عنصر للتبديل بين التقويمين، فاستدعِ `setCalendar` من عنصر تحكم في تطبيقك. وعند ضبط `name` يُرسَل التاريخ المحدَّد عبر عنصر إدخال مخفي، وتعيد إعادة التعيين الأصلية للنموذج القيمةَ التي كتبها المطوّر.
+تملأ `createCalendar(root, options)` العنصر `root` بشريط أدوات وصفّ لأيام الأسبوع وشبكة للأيام، وتُرجع متحكمًا فيه `value` و`calendar` و`select` و`setValue` و`setMonth` و`setCalendar` و`focus` و`destroy`. ويقرأ الجذر أيضًا هذه الخيارات خصائصَ: `locale` و`value` و`month` و`min` و`max` و`calendar` و`weekStartsOn` و`name` و`disabled`، والنصوص الخمسة `label` و`previousLabel` و`nextLabel` و`rangeLabel` و`unsupportedMessage`، كلٌّ منها بالصيغة `data-hw-<name>` بأحرف صغيرة تفصل بين كلماتها شرطات، كما تفعل الأمثلة؛ وتُكتب `readOnly` بالصيغة `data-hw-readonly="true"`. ويُكتب `headingLevel`، وهو مستوى عنوان الشهر، بالصيغة `data-hw-heading-level`، وتحمل `data-hw-day-label` قيمة `getDayLabel` سلسلةً نصية يقوم فيها {value} مقام التاريخ بصيغة ISO. ولا تُقرأ `isDateDisabled` ودوال الإبلاغ إلا من الخيارات. وتتيح الخاصية `data-hw="calendar"` للدالة `enhance()` من حزمة vanilla إنشاء المتحكم؛ ويتقدّم الخيار الممرَّر إلى الدالة المُنشئة على الخاصية. ولا تصرّح الخيارات بقيم افتراضية: فدون `calendar` يكون العرض ميلاديًا، ويكون عنوان الشهر من المستوى الثالث، ودون `weekStartsOn` يبدأ الأسبوع بيوم الأحد. والخيار `locale` مطلوب لأي عرض، لأن المتحكم لا يعرض شيئًا مما ينتجه Intl ما دام فارغًا، والخيارات `label` و`previousLabel` و`nextLabel` نصوص يكتبها التطبيق وليست لها قيمة افتراضية؛ والخيار `rangeLabel` مطلوب في كل تقويم، والخيار `unsupportedMessage` لازم ما دامت قيمة `calendar` هي `islamic-umalqura`. ويمكن أن تعطي `enhance()` قيمة `locale` و`calendar` وكل النصوص ما عدا `label` مرة واحدة لجزء كامل من الصفحة. وتُستدعى `onValueChange` عندما تتغيّر القيمة، و`onSelect` عندما يحدّد القارئ يومًا، و`onMonthChange` عندما يُعرض شهر آخر، و`onCalendarChange` عندما تغيّر `setCalendar` تقويم العرض. وترفض `isDateDisabled` يومًا، واليوم المرفوض زر معطَّل. وليس في التقويم المستقل عنصر للتبديل بين التقويمين، فاستدعِ `setCalendar` من عنصر تحكم في تطبيقك. وعند ضبط `name` يُرسَل التاريخ المحدَّد عبر عنصر إدخال مخفي، وتعيد إعادة التعيين الأصلية للنموذج القيمةَ التي كتبها المطوّر.
 
 ### React
 
@@ -159,24 +161,25 @@ template: `<hw-calendar locale="ar" label="تاريخ التقديم" previousLa
 | `onMonthChange` | `(month: string) => void` | `false` | — |
 | `min` | `string` | `false` | — |
 | `max` | `string` | `false` | — |
-| `locale` | `string` | `true` | — |
+| `locale` | `string` | `false` | — |
 | `weekStartsOn` | `number` | `false` | `0` |
 | `isDateDisabled` | `(value: string) => boolean` | `false` | — |
 | `disabled` | `boolean` | `false` | — |
 | `readOnly` | `boolean` | `false` | — |
-| `previousLabel` | `string` | `true` | — |
-| `nextLabel` | `string` | `true` | — |
-| `getDayLabel` | `(value: string) => string` | `false` | — |
+| `previousLabel` | `string` | `false` | — |
+| `nextLabel` | `string` | `false` | — |
+| `getDayLabel` | `string \| ((value: string) => string)` | `false` | — |
 | `name` | `string` | `false` | — |
 | `form` | `string` | `false` | — |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `string` | `false` | — |
-| `calendar` | `'gregory' \| 'islamic-umalqura'` | `false` | `'gregory'` |
+| `calendar` | `'gregory' \| 'islamic-umalqura'` | `false` | — |
 | `rangeLabel` | `string` | `false` | — |
 | `unsupportedMessage` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-يحمل Calendar تاريخًا ميلاديًا في سلسلة نصية بصيغة ISO. مرّر `value` مع `onValueChange` لتقويم متحكَّم فيه، أو `defaultValue` لتقويم غير متحكَّم فيه، تبدأ قيمته بسلسلة نصية فارغة؛ وتؤدي `month` مع `onMonthChange`، و`defaultMonth`، الدور نفسه للشهر المعروض. والخصائص `locale` و`previousLabel` و`nextLabel` مطلوبة، وتسمّي `label` أو `aria-label` أو `aria-labelledby` العنصر الجذر، وهو منطقة `section`؛ ويسمّي عنوانُ الشهر الشبكةَ. والخاصيتان `rangeLabel` و`unsupportedMessage` لازمتان عندما تكون قيمة `calendar` هي `islamic-umalqura`؛ وتُعلَن `unsupportedMessage` في فقرة حالة بعد الشبكة ما دام عرض القيمة غير ممكن. والقيمة الافتراضية لـ`weekStartsOn` هي `0`، ولـ`calendar` هي `'gregory'`. وتتلقّى `isDateDisabled` و`getDayLabel` تاريخًا بصيغة ISO؛ فترفض الأولى يومًا، وتستبدل الثانية اسم اليوم الذي ينتجه Intl. وترسل `name` و`form` التاريخ المحدَّد عبر عنصر إدخال مخفي. وليس لـ`disabled` و`readOnly` قيمة افتراضية، وهما غير مفعّلتين عند غيابهما.
+يحمل Calendar تاريخًا ميلاديًا في سلسلة نصية بصيغة ISO. مرّر `value` مع `onValueChange` لتقويم متحكَّم فيه، أو `defaultValue` لتقويم غير متحكَّم فيه، تبدأ قيمته بسلسلة نصية فارغة؛ وتؤدي `month` مع `onMonthChange`، و`defaultMonth`، الدور نفسه للشهر المعروض. والخصائص `locale` و`previousLabel` و`nextLabel` مطلوبة، هنا أو عبر `HawiyahProvider`، وتسمّي `label` أو `aria-label` أو `aria-labelledby` العنصر الجذر، وهو منطقة `section`؛ ويسمّي عنوانُ الشهر الشبكةَ. والخاصيتان `rangeLabel` و`unsupportedMessage` لازمتان عندما تكون قيمة `calendar` هي `islamic-umalqura`؛ وتُعلَن `unsupportedMessage` في فقرة حالة بعد الشبكة ما دام عرض القيمة غير ممكن. والقيمة الافتراضية لـ`weekStartsOn` هي `0`. ودون `calendar` يُعرض تقويم المزوّد، وإلا فالتقويم الميلادي. وتضبط `headingLevel` مستوى عنوان الشهر، وهو الثالث دونها. وتتلقّى `isDateDisabled` و`getDayLabel` تاريخًا بصيغة ISO؛ فترفض الأولى يومًا، وتستبدل الثانية اسم اليوم الذي ينتجه Intl. ويمكن أن تكون `getDayLabel` أيضًا سلسلة نصية يقوم فيها {value} مقام التاريخ. وترسل `name` و`form` التاريخ المحدَّد عبر عنصر إدخال مخفي. وليس لـ`disabled` و`readOnly` قيمة افتراضية، وهما غير مفعّلتين عند غيابهما.
 
 ### Vue
 
@@ -189,22 +192,24 @@ template: `<hw-calendar locale="ar" label="تاريخ التقديم" previousLa
 | `month` | prop | `string` | `false` | — |
 | `min` | prop | `string` | `false` | — |
 | `max` | prop | `string` | `false` | — |
-| `locale` | prop | `string` | `true` | — |
-| `calendar` | prop | `'gregory' \| 'islamic-umalqura'` | `false` | `'gregory'` |
+| `locale` | prop | `string` | `false` | — |
+| `calendar` | prop | `'gregory' \| 'islamic-umalqura'` | `false` | — |
 | `weekStartsOn` | prop | `number` | `false` | `0` |
 | `disabled` | prop | `boolean` | `false` | `false` |
 | `readonly` | prop | `boolean` | `false` | `false` |
 | `label` | prop | `string` | `false` | — |
-| `previousLabel` | prop | `string` | `true` | — |
-| `nextLabel` | prop | `string` | `true` | — |
+| `previousLabel` | prop | `string` | `false` | — |
+| `nextLabel` | prop | `string` | `false` | — |
 | `unsupportedMessage` | prop | `string` | `false` | — |
 | `rangeLabel` | prop | `string` | `false` | — |
-| `getDayLabel` | prop | `(value: string) => string` | `false` | — |
+| `getDayLabel` | prop | `string \| ((value: string) => string)` | `false` | — |
 | `isDateDisabled` | prop | `(value: string) => boolean` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `update:month` | event | `(value: string) => void` | `false` | — |
+| `defaultMonth` | prop | `string` | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `3` |
 
-يربط `v-model` السلسلة النصية بصيغة ISO، وتضبط الخاصية `defaultValue` القيمة الأولية لتقويم غير متحكَّم فيه؛ ويُرسل المكوّن الحدث `update:month` عندما ينتقل القارئ إلى شهر آخر، وتضبط الخاصية `month` الشهر المعروض. والخصائص `locale` و`previousLabel` و`nextLabel` مطلوبة؛ وتسمّي الخاصية `label` الشبكة، أو اكتب `aria-label` أو `aria-labelledby`. والخاصيتان `rangeLabel` و`unsupportedMessage` لازمتان عندما تكون قيمة `calendar` هي `islamic-umalqura`. والقيمة الافتراضية لـ`calendar` هي `'gregory'`، ولـ`weekStartsOn` هي `0`، ولـ`disabled` و`readonly` هي `false`. وتأخذ `isDateDisabled` و`getDayLabel` تاريخًا بصيغة ISO: فاليوم المرفوض زر معطَّل، واسم اليوم يحلّ محلّ الاسم الذي ينتجه Intl. ولا يسرد الجدول أي منفذ، لأن الإصدار المنشور لا يقرأ أي منفذ.
+يربط `v-model` السلسلة النصية بصيغة ISO، وتضبط الخاصية `defaultValue` القيمة الأولية لتقويم غير متحكَّم فيه؛ ويُرسل المكوّن الحدث `update:month` عندما ينتقل القارئ إلى شهر آخر، وتضبط الخاصية `month` الشهر المعروض، وتضبط `defaultMonth` الشهر الأول حين لا يتحكم التطبيق في الشهر. والخصائص `locale` و`previousLabel` و`nextLabel` مطلوبة، هنا أو عبر `HawiyahProvider`؛ وتسمّي الخاصية `label` الشبكة، أو اكتب `aria-label` أو `aria-labelledby`. والخاصيتان `rangeLabel` و`unsupportedMessage` لازمتان عندما تكون قيمة `calendar` هي `islamic-umalqura`. ودون `calendar` يُعرض تقويم المزوّد، وإلا فالتقويم الميلادي. والقيمة الافتراضية لـ`weekStartsOn` هي `0`، ولـ`headingLevel`، وهو مستوى عنوان الشهر، هي `3`، ولـ`disabled` و`readonly` هي `false`. وتأخذ `isDateDisabled` و`getDayLabel` تاريخًا بصيغة ISO: فاليوم المرفوض زر معطَّل، واسم اليوم يحلّ محلّ الاسم الذي ينتجه Intl. ولا يسرد الجدول أي منفذ، لأن الإصدار المنشور لا يقرأ أي منفذ.
 
 ### Angular
 
@@ -223,29 +228,30 @@ template: `<hw-calendar locale="ar" label="تاريخ التقديم" previousLa
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `readOnly` | input | `boolean` | `false` | `false` |
-| `locale` | input | `string` | `true` | — |
-| `previousLabel` | input | `string` | `true` | — |
-| `nextLabel` | input | `string` | `true` | — |
+| `readOnly` | input | `boolean` | `false` | — |
+| `locale` | input | `string` | `false` | `''` |
+| `previousLabel` | input | `string` | `false` | `''` |
+| `nextLabel` | input | `string` | `false` | `''` |
 | `rangeLabel` | input | `string` | `false` | `''` |
 | `rangeTooltipId` | input | `string` | `false` | `''` |
-| `getDayLabel` | input | `(value: string) => string` | `false` | — |
+| `getDayLabel` | input | `string \| ((value: string) => string)` | `false` | — |
 | `isDateDisabled` | input | `(value: string) => boolean` | `false` | — |
 | `unsupportedMessage` | input | `string` | `false` | `''` |
 | `month` | input | `string` | `false` | `''` |
 | `min` | input | `string` | `false` | `''` |
 | `max` | input | `string` | `false` | `''` |
-| `calendar` | input | `'gregory' \| 'islamic-umalqura'` | `false` | `'gregory'` |
+| `calendar` | input | `'gregory' \| 'islamic-umalqura'` | `false` | — |
 | `weekStartsOn` | input | `number` | `false` | `0` |
-| `direction` | input | `'ltr' \| 'rtl'` | `false` | — |
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 | `monthChange` | output | `string` | `false` | — |
+| `dir` | input | `'ltr' \| 'rtl'` | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `3` |
 
-يربط `HwCalendarComponent` (`hw-calendar`) القيمة `[(value)]` ربطًا ثنائي الاتجاه بالسلسلة النصية بصيغة ISO، ويُرسل المُخرج `monthChange` عندما ينتقل القارئ بين الأشهر. ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به. والمُدخلات `locale` و`previousLabel` و`nextLabel` مطلوبة، ويسمّي المُدخل `label` الشبكة ما لم تسمّها `aria-label` أو `aria-labelledby` أو عنصر `hw-field` يحيط بالتقويم؛ وتُمرَّر هذه الخصائص إلى الشبكة. وما دام `locale` فارغًا لا يُعرض شريط الأدوات ولا الشبكة. والمُدخلان `rangeLabel` و`unsupportedMessage` مطلوبان مع `calendar="islamic-umalqura"`؛ ويضبط `rangeTooltipId` معرّف التلميح الذي يصف معلومات النطاق. ويضبط `direction` اتجاه التقويم كله، ويكتبه في الخاصية `dir` على الجذر، ويتقدّم على اتجاه الصفحة، في مفاتيح الأسهم أيضًا. وتُستدعى `isDateDisabled` في أثناء العرض، فيجب أن تكون دالة خالصة. والقيمة الافتراضية لـ`calendar` هي `'gregory'`، ولـ`weekStartsOn` هي `0`.
+يربط `HwCalendarComponent` (`hw-calendar`) القيمة `[(value)]` ربطًا ثنائي الاتجاه بالسلسلة النصية بصيغة ISO، ويُرسل المُخرج `monthChange` عندما ينتقل القارئ بين الأشهر. ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به. والمُدخلات `locale` و`previousLabel` و`nextLabel` مطلوبة، هنا أو عبر `provideHawiyah`، ويسمّي المُدخل `label` الشبكة ما لم تسمّها `aria-label` أو `aria-labelledby` أو عنصر `hw-field` يحيط بالتقويم؛ وتُمرَّر هذه الخصائص إلى الشبكة. وما دام `locale` فارغًا لا يُعرض شريط الأدوات ولا الشبكة. والمُدخلان `rangeLabel` و`unsupportedMessage` مطلوبان مع `calendar="islamic-umalqura"`؛ ويضبط `rangeTooltipId` معرّف التلميح الذي يصف معلومات النطاق. ويضبط `dir` اتجاه التقويم كله، ويكتبه في الخاصية `dir` على الجذر، ويتقدّم على اتجاه الصفحة، في مفاتيح الأسهم أيضًا. وتُستدعى `isDateDisabled` في أثناء العرض، فيجب أن تكون دالة خالصة. ودون `calendar` يُعرض تقويم المزوّد، وإلا فالتقويم الميلادي. والقيمة الافتراضية لـ`weekStartsOn` هي `0`، ولـ`headingLevel`، وهو مستوى عنوان الشهر، هي `3`.
 
 ## إمكانية الوصول
 
@@ -266,7 +272,7 @@ template: `<hw-calendar locale="ar" label="تاريخ التقديم" previousLa
 
 ## الاتجاه والتوطين
 
-القيم والحدود تواريخ ميلادية بصيغة ISO في كل لغة وفي كل تقويم. وتقويم العرض والإعدادات المحلية والاتجاه مستقلة بعضها عن بعض: فلا تضبط `locale` إلا طريقة كتابة Intl لأسماء الأشهر وأيام الأسبوع والأيام، ولا تختار الاتجاه، الذي يأخذه التقويم من الصفحة، أو من `direction` في Angular. وفي صفحة من اليمين إلى اليسار تتبع مفاتيح الأسهم الأفقية وزرّا الشهر الاتجاه المرئي. وليس في المكوّن نص مدمج، فتُكتب التسمية واسما زرّي الشهر وتسمية النطاق ورسالة التاريخ غير المدعوم بلغة الصفحة.
+القيم والحدود تواريخ ميلادية بصيغة ISO في كل لغة وفي كل تقويم. وتقويم العرض والإعدادات المحلية والاتجاه مستقلة بعضها عن بعض: فلا تضبط `locale` إلا طريقة كتابة Intl لأسماء الأشهر وأيام الأسبوع والأيام، ولا تختار الاتجاه، الذي يأخذه التقويم من الصفحة، أو من `dir` في Angular. وفي صفحة من اليمين إلى اليسار تتبع مفاتيح الأسهم الأفقية وزرّا الشهر الاتجاه المرئي. وليس في المكوّن نص مدمج، فتُكتب التسمية واسما زرّي الشهر وتسمية النطاق ورسالة التاريخ غير المدعوم بلغة الصفحة.
 
 تأتي حسابات تقويم أم القرى والتسميات الرقمية للأيام من جدول مرجعي مثبَّت، لا من التحويل الذي يجريه المتصفح، وتغطي المدة من 1924-08-01 إلى 2077-11-16 (من 1343 إلى 1500 هـ). ويبقى التاريخ الميلادي الواقع خارج هذا النطاق قيمةً للتقويم، ويُعلن التقويم `unsupportedMessage`؛ ولا يلجأ التقويم إلى أي بديل يغيّر معنى التاريخ.
 

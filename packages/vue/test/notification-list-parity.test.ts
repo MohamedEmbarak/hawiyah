@@ -3,7 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
-import { NotificationList, type NotificationItem } from '../src/patterns.js';
+import { NotificationList } from '../src/notification-list.js';
+import type { NotificationItem } from '../src/notification-list.js';
 
 let app: App | undefined;
 let warn: ReturnType<typeof vi.spyOn>;
@@ -127,6 +128,19 @@ it('[FOCUS-04][R11][R12] dismiss moves focus to the next item, then the previous
   dismiss('A').click(); await nextTick(); await nextTick();
   const section = host.querySelector('section')!;
   expect(document.activeElement).toBe(section); expect(section.getAttribute('tabindex')).toBe('-1');
+});
+
+it('[FOCUS-04] an item that leaves only after a confirmation hands focus on once the dialog has closed', async () => {
+  const items = ref(['A', 'B', 'C']);
+  const host = mount(() => h(NotificationList, { ...texts, items: items.value.map(title => ({ id: title, title })), getDismissLabel: (item: NotificationItem) => `Dismiss ${item.title}`, onDismiss: () => undefined }));
+  const show = async (titles: string[]) => { items.value = titles; await nextTick(); };
+  const dismiss = (title: string) => host.querySelector<HTMLButtonElement>(`[aria-label="Dismiss ${title}"]`)!;
+  const dialog = document.createElement('dialog'), confirm = document.createElement('button'); dialog.append(confirm); document.body.append(dialog);
+  dismiss('A').focus(); dismiss('A').click(); dialog.open = true; confirm.focus();
+  await show(['A', 'B', 'C']); await show(['B', 'C']); expect(document.activeElement).toBe(confirm);
+  dialog.open = false; dialog.dispatchEvent(new Event('close')); expect(document.activeElement).toBe(dismiss('B'));
+  // The answer of a server: several renders later, with focus still on the control.
+  dismiss('B').click(); await show(['B', 'C']); await show(['C']); expect(document.activeElement).toBe(dismiss('C')); dialog.remove();
 });
 
 it('[TEXT-01][TEXT-02][content-display-21] missing action texts: no mark-read button and one warning; dismiss without aria-label and one warning; none without handlers', () => {

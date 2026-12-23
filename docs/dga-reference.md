@@ -52,7 +52,7 @@ Use a value according to its role. A primary text token, a link token, and a fil
 
 These are source values, not a claim that every possible foreground/background pairing meets the accessibility target. An implementation may need an explicitly documented adaptation for its actual surface and state. Keep source correspondence and contrast results separate; do not silently relabel an adjusted value as the original.
 
-The public [foundation reference](../packages/tokens/reference/dga-foundations.json) contains the selected variables and adaptations. Color entries in [tokens.json](../packages/tokens/tokens.json) carry source nodes/names in `$extensions.org.hawiyah.dga`; [DGA component styles](../packages/styles/src/dga.css) record relevant template nodes. One deliberate adaptation uses Neutral 600 for shared subtle text in light mode because that role is also used on muted surfaces. The field-placeholder role retains its original semantic value. The source resting field-border token remains `#9DA4AE` in light mode; rendered input borders use the stronger control-border value `#6C737F` for contrast. DGA fields use an animated bottom line that uses a dark neutral while empty or not yet valid, turns green for nonempty valid values including prefilled values, and turns red after user-invalid editing or an explicit application error. There is no additional outer outline. This underline color is an intentional adaptation from the source’s neutral pressed-field color. Read-only fields, legacy-theme fields and forced-colors mode retain a single inset keyboard indicator. These are documented implementation adaptations, not unchanged source values.
+The public [foundation reference](../packages/tokens/reference/dga-foundations.json) contains the selected variables and adaptations. Color entries in [tokens.json](../packages/tokens/tokens.json) carry source nodes/names in `$extensions.org.hawiyah.dga`; [component styles](../packages/styles/src/components) record relevant template nodes. One deliberate adaptation uses Neutral 600 for shared subtle text in light mode because that role is also used on muted surfaces. The field-placeholder role retains its original semantic value. The source resting field-border token remains `#9DA4AE` in light mode; rendered input borders use the stronger control-border value `#6C737F` for contrast. DGA fields use an animated bottom line that uses a dark neutral while empty or not yet valid, turns green for nonempty valid values including prefilled values, and turns red after user-invalid editing or an explicit application error. There is no additional outer outline. This underline color is an intentional adaptation from the source’s neutral pressed-field color. Read-only fields, fields of the original Hawiyah theme and fields in forced-colors mode have the focus ring of the other controls instead of the line: 2px wide and 2px away from the edge, or inside the edge of a field that is joined with an addon. These are documented implementation adaptations, not unchanged source values.
 
 Other source references:
 
@@ -94,8 +94,10 @@ Shared control height tokens now apply to both DGA and Hawiyah themes. At the de
 
 | Density | Default size | Small (`sm`) | Large (`lg`) |
 |---|---|---|---|
-| `comfortable` | 40 px | 32 px | 40 px |
+| `comfortable` | 40 px | 32 px | 44 px |
 | `compact` | 32 px | 24 px | 40 px |
+
+Since 2026-12-22 the large size of `comfortable` is 44 px instead of 40 px, which was also its default size. The three sizes of `comfortable` are those of the mobile button set below, and the three of `compact` are those that the web source declares.
 
 Review existing layouts and touch targets when adopting these sizes; a control height alone does not establish complete target-size compliance.
 
@@ -156,3 +158,8 @@ easing, CSS ease for the track) and a 700 ms spinner cycle. Custom starts from
 DGA. Reduced motion removes transitions/animations rather than delaying state
 changes; it is an accessibility adaptation, not a property proven by Figma.
 All four adapters use shared CSS and continue to own their DOM. Hajj is excluded.
+
+Changed on 2026-12-23: a ring that says "busy" does not stop under reduced motion any
+more; it stands still and fades over two seconds (`--hw-animation-busy`). That property
+is put together on the root and on elements with `data-hw-theme`, so
+`--hw-duration-spinner` is overridden there. Elsewhere `--hw-animation-busy` itself is.

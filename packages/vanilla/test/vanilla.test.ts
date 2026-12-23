@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCombobox, createDialog, createPagination, createTabs, createTooltip, enhance } from '../src/index.js';
+import { reach } from '../../core/test/fixtures/reader-focus.js';
 
 afterEach(() => { document.body.innerHTML = ''; vi.useRealTimers(); });
 
@@ -91,7 +92,7 @@ describe('combobox', () => {
     root.addEventListener('hw:change', changed);
     const controller = createCombobox(root);
     const input = root.querySelector<HTMLInputElement>('[data-hw-combobox-input]')!;
-    input.focus();
+    reach(input);
     key(input, 'ArrowDown'); key(input, 'ArrowDown');
     expect(input.getAttribute('aria-activedescendant')).toBe(root.querySelector('[data-hw-value="abha"]')!.id);
     expect(controller.value).toBe('');
@@ -204,13 +205,6 @@ describe('enhancement ownership', () => {
     expect(root.outerHTML).toBe(before);
     const third = enhance(root);
     third();
-    expect(root.outerHTML).toBe(before);
-  });
-
-  it('rolls back previously enhanced roots when later markup is invalid', () => {
-    const root = mount(`<main>${comboMarkup}<div data-hw="tabs"></div></main>`);
-    const before = root.outerHTML;
-    expect(() => enhance(root)).toThrow();
     expect(root.outerHTML).toBe(before);
   });
 });

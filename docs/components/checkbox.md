@@ -231,7 +231,7 @@ Table: Inputs, outputs and content of hw-checkbox
 Checkbox is a native input with `type="checkbox"`, so the browser provides its role, its focus behaviour, its checked state and form submission. The label is a native `label` element with the class `hw-choice` that holds the input and the text, so the label text is the accessible name and a click on it toggles the box.
 
 - <kbd>Space</kbd> toggles the checkbox, as for a native checkbox; <kbd>Tab</kbd> moves focus to it and away from it.
-- A checkbox is independent. Several related checkboxes are composed by the application inside a native `fieldset` with a `legend` that names the group; Checkbox has no group component.
+- A checkbox is independent. [CheckboxGroup](./checkbox-group.md) renders several related checkboxes in a `fieldset` whose `legend` names them, and can require at least one choice.
 - A checkbox shows no required marker. Word a requirement in the label, and write `required` on the input where the browser should enforce it.
 - The hint and the error are associated with the input through `aria-describedby`, and a non-empty `error` sets `aria-invalid`.
 - A read-only checkbox stays focusable and submits its value, while pointer and keyboard activation leave the value unchanged. A disabled checkbox is a separate native state.

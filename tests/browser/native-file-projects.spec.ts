@@ -45,7 +45,11 @@ for (const [framework, language, locale] of formats) {
       await expect(transfers.locator('li')).toHaveCount(4);
       await expect(transfers.locator('progress')).toHaveAttribute('value', '45');
       await expect(transfers.locator('[data-status="error"]')).toContainText('retry.pdf');
-      await transfers.locator('[data-status="error"] button').click();
+      const failed = transfers.locator('li', {hasText: 'retry.pdf'});
+      await failed.locator('.hw-upload-retry').click();
+      await expect(failed).toHaveAttribute('data-status', 'uploading');
+      await expect(transfers.locator('.hw-upload-retry')).toHaveCount(0);
+      await failed.locator('.hw-upload-remove').click();
       await expect(transfers.locator('li')).toHaveCount(3);
       await expect(transfers.locator('[data-status="error"]')).toHaveCount(0);
       const input = form.locator('input[type="file"]');

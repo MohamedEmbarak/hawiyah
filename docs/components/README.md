@@ -60,7 +60,7 @@ table, the outcome of each keyboard step and the equivalence of the four results
 No check proves that a sentence is true: that is the reviewer's work.
 
 The lead's lists are `exclusions.json`, `defaults.json`,
-`vocabulary-exceptions.json`, and `TARGET_OVERRIDES`, `VUE_SLOT_PATTERNS` and
+`vocabulary-exceptions.json`, `vue-slot-patterns.json`, and `TARGET_OVERRIDES` and
 `UNOWNED_EXPORTS` of `targets.mjs` (in `guide/scripts/api-tables/`);
 `arabic-exceptions.json`, `claim-exceptions.json`,
 `live-component-exceptions.json` and `marketing-terms.json` (in
@@ -217,8 +217,7 @@ Table: Header rows of the API tables
 - A Vue table lists the slots the published `@hawiyah/vue` build reads, as rows
   of kind `slot`, although 0.3.0 types none of them. A slot whose name the build
   computes is written as a pattern, for example `tab:<value>` on the Tabs page;
-  each pattern is an entry of `VUE_SLOT_PATTERNS` in
-  `guide/scripts/api-tables/targets.mjs`.
+  each pattern is an entry of `guide/scripts/api-tables/vue-slot-patterns.json`.
 - A table that documents several exports lists the members of the first by
   name and the members of each further export with a qualifier: an Angular
   class by its element (`hw-tab value` and `hw-tab *` on the Tabs page), a
@@ -319,7 +318,8 @@ exist in the installed packages:
   props, inputs, outputs, events and slots of another component are accepted
   only through a link in the same sentence, as above; a name that no installed
   package and no specification of `vocabulary-allow.json` defines fails.
-- A quoted literal is a value of a member type or of an enumerated attribute of
+- A quoted literal is a value of a member type, also of one that the API table
+  prints by its name or of a field of an item, or of an enumerated attribute of
   the component. The value of an attribute or member (`aria-busy="true"`,
   `[role="tab"]`, `orientation="vertical"`) is a value of that attribute or
   member only, or, for a `data-*` attribute, a value that a published module
@@ -867,8 +867,10 @@ Besides the rules above, the Arabic page mirrors the English page:
   Latin by nature: the value of an input or a component whose `type` is `email`,
   `url`, `tel` or `number`, in every form (`value`, `defaultValue`,
   `default-value`, the Angular `value` and `[value]`), a value without any
-  letter (`3`, `1,250.00`), and markup text that is one host name
-  (`portal.example.test`); the `name` of a component when the group reads that
+  letter (`3`, `1,250.00`), a shown value that is one number with capital
+  letters (an IBAN), and markup text or a string that is one host name
+  (`portal.example.test`) or one email address (`support@example.com`); the
+  `name` of a component when the group reads that
   string as reader text (the `name` of an Avatar, which the `html` block writes as
   its accessible name); and any phrase of
   two Latin words under another name that is not a token name (`class`, `id`,

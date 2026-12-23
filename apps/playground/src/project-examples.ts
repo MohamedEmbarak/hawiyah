@@ -132,7 +132,7 @@ export function projectExample(
       files: {
         html: `<!doctype html>\n<html lang="${locale}" dir="${ar ? "rtl" : "ltr"}">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hawiyah example</title></head>\n<body>\n<div id="app">\n${html}\n</div>\n<script type="module" src="./main.${ext}"></script>\n</body>\n</html>\n`,
         css,
-        js: `import { enhance } from '@hawiyah/vanilla';\nimport './style.css';\n\nconst root = document.querySelector${typed ? "<HTMLElement>" : ""}('#app');\nif (!root) throw new Error('Missing app root');\nconst cleanup = enhance(root);\n${vanillaExampleScript}root.addEventListener('hw:change', event => console.log(${typed ? "(event as CustomEvent).detail" : "event.detail"}));\nwindow.addEventListener('pagehide', cleanup, { once: true });\n`,
+        js: `import { enhance } from '@hawiyah/vanilla';\nimport './style.css';\n\nconst root = document.querySelector${typed ? "<HTMLElement>" : ""}('#app');\nif (!root) throw new Error('Missing app root');\nconst cleanup = enhance(root);\n${vanillaExampleScript}root.addEventListener('hw:change', event => console.log(event.detail));\nwindow.addEventListener('pagehide', cleanup, { once: true });\n`,
       },
     };
   if (id === "calendar" || id === "date-picker") return calendarProject(id, framework, language, locale);
@@ -223,7 +223,7 @@ export function projectExample(
     const groups=JSON.stringify([{title:t('Explore the platform','استكشف المنصة'),links:[{label:t('Services','الخدمات'),href:'#services'},{label:t('About us','عن المنصة'),href:'#about'}]},{title:t('Useful links','روابط مفيدة'),links:[{label:t('Service guide','دليل الخدمات'),href:'#guide'},{label:t('Contact us','تواصل معنا'),href:'#contact'}]}]);
     const legalLinks=JSON.stringify([{label:t('Privacy policy','سياسة الخصوصية'),href:'#privacy'},{label:t('Accessibility','إمكانية الوصول'),href:'#accessibility'}]);
     const description=t('Find services, track requests and get support in one place.','تعرّف على الخدمات، وتابع طلباتك، واحصل على الدعم من مكان واحد.'),support=t('Help and contact','المساعدة والتواصل'),help=t('Help centre','مركز المساعدة'),legal=t('Example platform · 2026','منصة توضيحية · 2026'),policies=t('Policies and accessibility','السياسات وإمكانية الوصول');
-    react=`<PortalFooter brand={<span className="hw-portal-footer-wordmark" role="img" aria-label="هوية" />} description="${description}" groups={${groups}} legalLinks={${legalLinks}} legalLinksLabel="${policies}" legal="${legal}" supportLabel="${support}" externalLabel="${portalTexts(locale).externalLabel}" support={<div className="hw-portal-footer-actions"><a className="hw-button" data-variant="outline-white" href="#help">${help}</a></div>} />`;
+    react=`<PortalFooter brand={<span className="hw-portal-footer-wordmark" role="img" aria-label="هوية" />} description="${description}" groups={${groups}} legalLinks={${legalLinks}} legalLinksLabel="${policies}" copyright="${legal}" supportLabel="${support}" externalLabel="${portalTexts(locale).externalLabel}" support={<div className="hw-portal-footer-actions"><a className="hw-button" data-variant="outline-white" href="#help">${help}</a></div>} />`;
     vue=`<PortalFooter description="${description}" :groups='${groups}' :legal-links='${legalLinks}' legal-links-label="${policies}" copyright="${legal}" support-label="${support}" external-label="${portalTexts(locale).externalLabel}"><template #brand><span class="hw-portal-footer-wordmark" role="img" aria-label="هوية"></span></template><template #support><div class="hw-portal-footer-actions"><a class="hw-button" data-variant="outline-white" href="#help">${help}</a></div></template></PortalFooter>`;
     angularMember=`\n  groups = ${groups};\n  policies = ${legalLinks};`;
     angular=`<hw-portal-footer description="${description}" [groups]="groups" [legalLinks]="policies" legalLinksLabel="${policies}" copyright="${legal}" supportLabel="${support}" externalLabel="${portalTexts(locale).externalLabel}"><span hwFooterBrand class="hw-portal-footer-wordmark" role="img" aria-label="هوية"></span><div hwFooterSupport class="hw-portal-footer-actions"><a class="hw-button" data-variant="outline-white" href="#help">${help}</a></div></hw-portal-footer>`;
@@ -281,6 +281,8 @@ export function projectExample(
     angular = cardActionMarkup(locale, 'angular');
   } else if (id === "accordion") {
     state = true;
+    initialValue = "[]";
+    customStateType = "string[]";
     const items = [
       {
         value: "first",
@@ -296,9 +298,9 @@ export function projectExample(
         content: t("3 working days", "3 أيام عمل"),
       },
     ];
-    react = `<Accordion exclusive items={${JSON.stringify(items)}.map(item => ({...item, onOpenChange: open => setValue(item.value + ':' + open)}))} /><output>{value}</output>`;
-    vue = `<Accordion exclusive :items='${JSON.stringify(items)}' @toggle="(itemValue, open) => value = itemValue + ':' + open" /><output>{{ value }}</output>`;
-    angular = `<hw-accordion exclusive [items]="items" (toggled)="value = $event.value + ':' + $event.open" /><output>{{ value }}</output>`;
+    react = `<Accordion exclusive items={${JSON.stringify(items)}} expanded={value} onExpandedChange={setValue} /><output>{value.join(', ')}</output>`;
+    vue = `<Accordion exclusive :items='${JSON.stringify(items)}' v-model:expanded="value" /><output>{{ value.join(', ') }}</output>`;
+    angular = `<hw-accordion exclusive [items]="items" [(expanded)]="value" /><output>{{ value.join(', ') }}</output>`;
     angularMember = `\n  items = ${JSON.stringify(items)};`;
   } else if (id === "table") {
     const caption = t("Applications", "الطلبات"),

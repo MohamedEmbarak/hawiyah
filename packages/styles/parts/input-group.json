@@ -1,0 +1,17 @@
+{
+  "name": "Input group",
+  "parts": [
+    {
+      "class": "hw-input-group",
+      "element": "div",
+      "description": "An input and what is joined to it in one frame.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-input-addon",
+      "element": "span",
+      "description": "A sign or a word before or after the input.",
+      "since": "0.2.0"
+    }
+  ]
+}

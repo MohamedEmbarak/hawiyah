@@ -1,0 +1,17 @@
+{
+  "name": "Portal layout",
+  "parts": [
+    {
+      "class": "hw-portal-layout",
+      "element": "div",
+      "description": "A page of a portal: header, main region and footer.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-portal-layout-main",
+      "element": "main",
+      "description": "The main region.",
+      "since": "0.2.0"
+    }
+  ]
+}

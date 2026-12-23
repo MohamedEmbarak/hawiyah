@@ -8,8 +8,8 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {createApp, createSSRApp, h, nextTick, reactive} from 'vue';
 import {renderToString} from 'vue/server-renderer';
 import {afterEach, beforeAll, expect, it, vi} from 'vitest';
-import {Pagination as ReactPagination} from '../packages/react/src/display';
-import {Pagination as VuePagination} from '../packages/vue/src/display';
+import { Pagination as ReactPagination } from '../packages/react/src/pagination';
+import { Pagination as VuePagination } from '../packages/vue/src/pagination';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const cleanup: Array<() => void | Promise<void>> = [];
@@ -27,7 +27,7 @@ async function mount(adapter: string, initial: Partial<State> = {}, controlled =
     sync = async () => {await act(() => root.render(r(ReactPagination, {...copy, ...state, page: controlled ? state.page : undefined, defaultPage: state.page, onPageChange: changed, id: 'consumer-pages', className: 'consumer-pages'})));};
     flush = async () => {await act(async () => {await Promise.resolve();});};
   } else if(adapter === 'vue') {
-    const model = reactive({...state}); const app = createApp({render: () => h(VuePagination, {...copy, ...model, modelValue: controlled ? model.page : undefined, defaultValue: model.page, 'onUpdate:modelValue': changed, id: 'consumer-pages', class: 'consumer-pages'})});
+    const model = reactive({...state}); const app = createApp({render: () => h(VuePagination, {...copy, ...model, page: controlled ? model.page : undefined, defaultPage: model.page, 'onUpdate:page': changed, id: 'consumer-pages', class: 'consumer-pages'})});
     app.mount(host); cleanup.push(() => app.unmount());
     sync = async () => {Object.assign(model,state);await nextTick();}; flush = async () => {await nextTick();};
   } else {
@@ -124,6 +124,6 @@ for(const adapter of ['react','vue'])it(`${adapter}: a rejected controlled gap s
 });
 
 it('React and Vue SSR render closed, named disclosures and bounded controls',async()=>{
-  const renders=[renderToStaticMarkup(r(ReactPagination,{...texts,totalPages:10000,defaultPage:5000})),await renderToString(createSSRApp({render:()=>h(VuePagination,{...texts,totalPages:10000,defaultValue:5000})}))];
+  const renders=[renderToStaticMarkup(r(ReactPagination,{...texts,totalPages:10000,defaultPage:5000})),await renderToString(createSSRApp({render:()=>h(VuePagination,{...texts,totalPages:10000,defaultPage:5000})}))];
   for(const html of renders){const host=document.createElement('div');host.innerHTML=html;expect(host.querySelectorAll('button').length).toBeLessThan(15);expect(host.querySelectorAll('details:not([open])')).toHaveLength(2);expect(host.querySelector('summary')?.getAttribute('aria-label')).toBe('الصفحات 2 إلى 4998');expect(host.querySelector('a[href]')).toBeNull();}
 });

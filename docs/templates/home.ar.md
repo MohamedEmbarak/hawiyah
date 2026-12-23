@@ -1,7 +1,7 @@
 ---
 source:
   summary: 83b257050ea5
-  example: d0168f1adf3c
+  example: 5191d32b2e0e
   composition: 0de69d369291
   platforms-code-reference: 4f5d8a82e5a0
 ---
@@ -140,17 +140,21 @@ source:
   skip-label="الانتقال إلى المحتوى الرئيسي"
   menu-label="القائمة"
   navigation-label="التنقل الرئيسي"
-  :links="[
-    { label: 'الخدمات', href: '/services', current: true },
-    { label: 'الطلبات', href: '/requests' },
-    { label: 'المستندات', href: '/documents' },
-  ]"
+  :header-props="{
+    links: [
+      { label: 'الخدمات', href: '/services', current: true },
+      { label: 'الطلبات', href: '/requests' },
+      { label: 'المستندات', href: '/documents' },
+    ],
+  }"
   footer-label="روابط التذييل"
-  :footer-links="[
-    { label: 'سياسة الخصوصية', href: '/privacy' },
-    { label: 'شروط الاستخدام', href: '/terms' },
-  ]"
-  :footer-props="{ externalLabel: 'يُفتح في نافذة جديدة' }"
+  :footer-props="{
+    externalLabel: 'يُفتح في نافذة جديدة',
+    links: [
+      { label: 'سياسة الخصوصية', href: '/privacy' },
+      { label: 'شروط الاستخدام', href: '/terms' },
+    ],
+  }"
 >
   <Stack>
     <PageHeader title="الخدمات" description="ابحث عن خدمة، وابدأ طلبًا." />
@@ -190,17 +194,21 @@ template: `<hw-portal-layout
   skipLabel="الانتقال إلى المحتوى الرئيسي"
   menuLabel="القائمة"
   navigationLabel="التنقل الرئيسي"
-  [links]="[
-    { label: 'الخدمات', href: '/services', current: true },
-    { label: 'الطلبات', href: '/requests' },
-    { label: 'المستندات', href: '/documents' },
-  ]"
+  [headerProps]="{
+    links: [
+      { label: 'الخدمات', href: '/services', current: true },
+      { label: 'الطلبات', href: '/requests' },
+      { label: 'المستندات', href: '/documents' },
+    ],
+  }"
   footerLabel="روابط التذييل"
-  [footerLinks]="[
-    { label: 'سياسة الخصوصية', href: '/privacy' },
-    { label: 'شروط الاستخدام', href: '/terms' },
-  ]"
-  externalLabel="يُفتح في نافذة جديدة"
+  [footerProps]="{
+    externalLabel: 'يُفتح في نافذة جديدة',
+    links: [
+      { label: 'سياسة الخصوصية', href: '/privacy' },
+      { label: 'شروط الاستخدام', href: '/terms' },
+    ],
+  }"
 >
   <hw-stack>
     <hw-page-header title="الخدمات" description="ابحث عن خدمة، وابدأ طلبًا." />
@@ -351,17 +359,21 @@ template: `<hw-portal-layout
   skip-label="الانتقال إلى المحتوى الرئيسي"
   menu-label="القائمة"
   navigation-label="التنقل الرئيسي"
-  :links="[
-    { label: 'الخدمات', href: '/services', current: true },
-    { label: 'الطلبات', href: '/requests' },
-    { label: 'المستندات', href: '/documents' },
-  ]"
+  :header-props="{
+    links: [
+      { label: 'الخدمات', href: '/services', current: true },
+      { label: 'الطلبات', href: '/requests' },
+      { label: 'المستندات', href: '/documents' },
+    ],
+  }"
   footer-label="روابط التذييل"
-  :footer-links="[
-    { label: 'سياسة الخصوصية', href: '/privacy' },
-    { label: 'شروط الاستخدام', href: '/terms' },
-  ]"
-  :footer-props="{ externalLabel: 'يُفتح في نافذة جديدة' }"
+  :footer-props="{
+    externalLabel: 'يُفتح في نافذة جديدة',
+    links: [
+      { label: 'سياسة الخصوصية', href: '/privacy' },
+      { label: 'شروط الاستخدام', href: '/terms' },
+    ],
+  }"
 >
   <Stack>
     <PageHeader title="الخدمات" description="ابحث عن خدمة، وابدأ طلبًا." />
@@ -400,17 +412,21 @@ template: `<hw-portal-layout
   skipLabel="الانتقال إلى المحتوى الرئيسي"
   menuLabel="القائمة"
   navigationLabel="التنقل الرئيسي"
-  [links]="[
-    { label: 'الخدمات', href: '/services', current: true },
-    { label: 'الطلبات', href: '/requests' },
-    { label: 'المستندات', href: '/documents' },
-  ]"
+  [headerProps]="{
+    links: [
+      { label: 'الخدمات', href: '/services', current: true },
+      { label: 'الطلبات', href: '/requests' },
+      { label: 'المستندات', href: '/documents' },
+    ],
+  }"
   footerLabel="روابط التذييل"
-  [footerLinks]="[
-    { label: 'سياسة الخصوصية', href: '/privacy' },
-    { label: 'شروط الاستخدام', href: '/terms' },
-  ]"
-  externalLabel="يُفتح في نافذة جديدة"
+  [footerProps]="{
+    externalLabel: 'يُفتح في نافذة جديدة',
+    links: [
+      { label: 'سياسة الخصوصية', href: '/privacy' },
+      { label: 'شروط الاستخدام', href: '/terms' },
+    ],
+  }"
 >
   <hw-stack>
     <hw-page-header title="الخدمات" description="ابحث عن خدمة، وابدأ طلبًا." />

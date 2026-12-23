@@ -1,8 +1,8 @@
 /* Generated from tokens.json. Run pnpm --filter @hawiyah/tokens generate. */
 :where(:root) {
   color-scheme: light;
-  --hw-font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
-  --hw-font-mono: "IBM Plex Mono", "Hawiyah Code Arabic", "SFMono-Regular", Consolas, monospace;
+  --hw-font-sans: "HawiyahRiyal", "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --hw-font-mono: "HawiyahRiyal", "IBM Plex Mono", "Hawiyah Code Arabic", "SFMono-Regular", Consolas, monospace;
   --hw-text-xs: 0.75rem;
   --hw-text-sm: 0.875rem;
   --hw-text-md: 1rem;
@@ -93,8 +93,8 @@
   --hw-content-max: 80rem;
   --hw-content-gutter: 2rem;
   --hw-content-gutter-mobile: 1rem;
-  --hw-focus-width: 3px;
-  --hw-focus-offset: 3px;
+  --hw-focus-width: 2px;
+  --hw-focus-offset: 2px;
   --hw-z-sticky: 10;
   --hw-z-popover: 30;
   --hw-z-tooltip: 40;
@@ -116,6 +116,8 @@
   --hw-palette-light-surface: #FFFFFF;
   --hw-palette-light-surface-raised: #FFFFFF;
   --hw-palette-light-surface-muted: #F3F4F6;
+  --hw-palette-light-surface-muted-hover: #FFFFFF;
+  --hw-palette-light-surface-hover: #F3F4F6;
   --hw-palette-light-text: #161616;
   --hw-palette-light-text-muted: #384250;
   --hw-palette-light-text-subtle: #4D5761;
@@ -126,6 +128,7 @@
   --hw-palette-light-primary-active: #14573a;
   --hw-palette-light-on-primary: #FFFFFF;
   --hw-palette-light-primary-subtle: #F3FCF6;
+  --hw-palette-light-primary-subtle-hover: #DFF6E7;
   --hw-palette-light-primary-text: #1B8354;
   --hw-palette-light-focus: #161616;
   --hw-palette-light-success: #067647;
@@ -147,6 +150,8 @@
   --hw-palette-light-field-hover: #384250;
   --hw-palette-light-field-active: #0c111b;
   --hw-palette-light-field-background: #FFFFFF;
+  --hw-palette-light-field-background-lighter: #F3F4F6;
+  --hw-palette-light-field-background-darker: #E5E7EB;
   --hw-palette-light-field-placeholder: #6C737F;
   --hw-palette-light-footer: #074D31;
   --hw-palette-light-on-footer: #FFFFFF;
@@ -210,6 +215,7 @@
   --hw-palette-light-carousel-dot-border: #384250;
   --hw-palette-light-rating-empty: #d0d5dd;
   --hw-palette-light-rating-fill: #1B8354;
+  --hw-palette-light-rating-pressed: #14573A;
   --hw-palette-light-rating-outline: #384250;
   --hw-palette-light-pagination-menu-border: #e5e7eb;
   --hw-palette-light-content-nav-marker-hover: #98A2B3;
@@ -230,6 +236,8 @@
   --hw-palette-dark-surface: #1F2A37;
   --hw-palette-dark-surface-raised: #1F2A37;
   --hw-palette-dark-surface-muted: #1F2A37;
+  --hw-palette-dark-surface-muted-hover: #384250;
+  --hw-palette-dark-surface-hover: #384250;
   --hw-palette-dark-text: #FFFFFF;
   --hw-palette-dark-text-muted: #F3F4F6;
   --hw-palette-dark-text-subtle: #E5E7EB;
@@ -240,6 +248,7 @@
   --hw-palette-dark-primary-active: #14573a;
   --hw-palette-dark-on-primary: #FFFFFF;
   --hw-palette-dark-primary-subtle: #1B83541A;
+  --hw-palette-dark-primary-subtle-hover: #104631;
   --hw-palette-dark-primary-text: #54C08A;
   --hw-palette-dark-focus: #FFFFFF;
   --hw-palette-dark-success: #47CD89;
@@ -261,7 +270,9 @@
   --hw-palette-dark-field-hover: #E5E7EB;
   --hw-palette-dark-field-active: #FCFCFD;
   --hw-palette-dark-field-background: #1F2A37;
-  --hw-palette-dark-field-placeholder: #E5E7EB;
+  --hw-palette-dark-field-background-lighter: #384250;
+  --hw-palette-dark-field-background-darker: #4D5761;
+  --hw-palette-dark-field-placeholder: #9DA4AE;
   --hw-palette-dark-footer: #1B8354;
   --hw-palette-dark-on-footer: #FFFFFF;
   --hw-palette-dark-danger-background: #d92c20;
@@ -269,9 +280,9 @@
   --hw-palette-dark-card-text: #f9fafb;
   --hw-palette-dark-card-hover: #384250;
   --hw-palette-dark-focus-contrast: #ffffff;
-  --hw-palette-dark-card-border: #d2d6db;
+  --hw-palette-dark-card-border: #6C737F;
   --hw-palette-dark-action-default: #0c111b;
-  --hw-palette-dark-action-default-hover: #1f2a37;
+  --hw-palette-dark-action-default-hover: #384250;
   --hw-palette-dark-action-default-active: #4d5761;
   --hw-palette-dark-on-action-default: #ffffff;
   --hw-palette-dark-action-secondary: #384250;
@@ -322,9 +333,10 @@
   --hw-palette-dark-carousel-dot: #1F2A37;
   --hw-palette-dark-carousel-dot-hover: #6C737F;
   --hw-palette-dark-carousel-dot-border: #F3F4F6;
-  --hw-palette-dark-rating-empty: #F3F4F6;
+  --hw-palette-dark-rating-empty: #4D5761;
   --hw-palette-dark-rating-fill: #54C08A;
-  --hw-palette-dark-rating-outline: #F3F4F6;
+  --hw-palette-dark-rating-pressed: #88D8AD;
+  --hw-palette-dark-rating-outline: #9DA4AE;
   --hw-palette-dark-pagination-menu-border: #6C737F;
   --hw-palette-dark-content-nav-marker-hover: #E5E7EB;
   --hw-palette-dark-search-term-border: #6C737F;
@@ -344,6 +356,9 @@
   --hw-color-surface: var(--hw-palette-light-surface);
   --hw-color-surface-raised: var(--hw-palette-light-surface-raised);
   --hw-color-surface-muted: var(--hw-palette-light-surface-muted);
+  --hw-color-surface-muted-hover: var(--hw-palette-light-surface-muted-hover);
+  --hw-color-surface-hover: var(--hw-palette-light-surface-hover);
+  --hw-color-surface-subtle: var(--hw-color-surface-hover);
   --hw-color-text: var(--hw-palette-light-text);
   --hw-color-text-muted: var(--hw-palette-light-text-muted);
   --hw-color-text-subtle: var(--hw-palette-light-text-subtle);
@@ -354,6 +369,7 @@
   --hw-color-primary-active: var(--hw-palette-light-primary-active);
   --hw-color-on-primary: var(--hw-palette-light-on-primary);
   --hw-color-primary-subtle: var(--hw-palette-light-primary-subtle);
+  --hw-color-primary-subtle-hover: var(--hw-palette-light-primary-subtle-hover);
   --hw-color-primary-text: var(--hw-palette-light-primary-text);
   --hw-color-focus: var(--hw-palette-light-focus);
   --hw-color-success: var(--hw-palette-light-success);
@@ -375,6 +391,8 @@
   --hw-color-field-hover: var(--hw-palette-light-field-hover);
   --hw-color-field-active: var(--hw-palette-light-field-active);
   --hw-color-field-background: var(--hw-palette-light-field-background);
+  --hw-color-field-background-lighter: var(--hw-palette-light-field-background-lighter);
+  --hw-color-field-background-darker: var(--hw-palette-light-field-background-darker);
   --hw-color-field-placeholder: var(--hw-palette-light-field-placeholder);
   --hw-color-footer: var(--hw-palette-light-footer);
   --hw-color-on-footer: var(--hw-palette-light-on-footer);
@@ -438,6 +456,7 @@
   --hw-color-carousel-dot-border: var(--hw-palette-light-carousel-dot-border);
   --hw-color-rating-empty: var(--hw-palette-light-rating-empty);
   --hw-color-rating-fill: var(--hw-palette-light-rating-fill);
+  --hw-color-rating-pressed: var(--hw-palette-light-rating-pressed);
   --hw-color-rating-outline: var(--hw-palette-light-rating-outline);
   --hw-color-pagination-menu-border: var(--hw-palette-light-pagination-menu-border);
   --hw-color-content-nav-marker-hover: var(--hw-palette-light-content-nav-marker-hover);
@@ -469,7 +488,7 @@
   --hw-color-code-function: var(--hw-color-text);
   --hw-control-height: 2.5rem;
   --hw-control-height-sm: 2rem;
-  --hw-control-height-lg: 2.5rem;
+  --hw-control-height-lg: 2.75rem;
   --hw-control-padding-inline: 1rem;
   --hw-control-field-min-height: 0px;
   --hw-density-gap: 1rem;
@@ -482,8 +501,8 @@
 }
 
 :where([data-hw-theme="hawiyah"]) {
-  --hw-font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
-  --hw-font-mono: "IBM Plex Mono", "Hawiyah Code Arabic", "SFMono-Regular", Consolas, monospace;
+  --hw-font-sans: "HawiyahRiyal", "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --hw-font-mono: "HawiyahRiyal", "IBM Plex Mono", "Hawiyah Code Arabic", "SFMono-Regular", Consolas, monospace;
   --hw-text-xs: 0.75rem;
   --hw-text-sm: 0.875rem;
   --hw-text-md: 1rem;
@@ -574,8 +593,8 @@
   --hw-content-max: 78rem;
   --hw-content-gutter: 1.5rem;
   --hw-content-gutter-mobile: 1rem;
-  --hw-focus-width: 3px;
-  --hw-focus-offset: 3px;
+  --hw-focus-width: 2px;
+  --hw-focus-offset: 2px;
   --hw-z-sticky: 10;
   --hw-z-popover: 30;
   --hw-z-tooltip: 40;
@@ -597,6 +616,8 @@
   --hw-palette-light-surface: #ffffff;
   --hw-palette-light-surface-raised: #ffffff;
   --hw-palette-light-surface-muted: #f0f1eb;
+  --hw-palette-light-surface-muted-hover: #ffffff;
+  --hw-palette-light-surface-hover: #f0f1eb;
   --hw-palette-light-text: #142d30;
   --hw-palette-light-text-muted: #4c6264;
   --hw-palette-light-text-subtle: #5c7071;
@@ -607,6 +628,7 @@
   --hw-palette-light-primary-active: #004740;
   --hw-palette-light-on-primary: #ffffff;
   --hw-palette-light-primary-subtle: #c8e7dd;
+  --hw-palette-light-primary-subtle-hover: #a2e0d5;
   --hw-palette-light-primary-text: #005b56;
   --hw-palette-light-focus: #156bcd;
   --hw-palette-light-success: #176447;
@@ -628,6 +650,8 @@
   --hw-palette-light-field-hover: #006a64;
   --hw-palette-light-field-active: #156bcd;
   --hw-palette-light-field-background: #ffffff;
+  --hw-palette-light-field-background-lighter: #f0f1eb;
+  --hw-palette-light-field-background-darker: #d9e0da;
   --hw-palette-light-field-placeholder: #5c7071;
   --hw-palette-light-footer: #142d30;
   --hw-palette-light-on-footer: #ffffff;
@@ -638,7 +662,7 @@
   --hw-palette-light-focus-contrast: #156bcd;
   --hw-palette-light-card-border: #758e8c;
   --hw-palette-light-action-default: #142d30;
-  --hw-palette-light-action-default-hover: #142d30;
+  --hw-palette-light-action-default-hover: #283c3c;
   --hw-palette-light-action-default-active: #142d30;
   --hw-palette-light-on-action-default: #ffffff;
   --hw-palette-light-action-secondary: #ffffff;
@@ -691,6 +715,7 @@
   --hw-palette-light-carousel-dot-border: #4c6264;
   --hw-palette-light-rating-empty: #4c6264;
   --hw-palette-light-rating-fill: #005b56;
+  --hw-palette-light-rating-pressed: #005b56;
   --hw-palette-light-rating-outline: #4c6264;
   --hw-palette-light-pagination-menu-border: #d9e0da;
   --hw-palette-light-content-nav-marker-hover: #5c7071;
@@ -711,6 +736,8 @@
   --hw-palette-dark-surface: #172728;
   --hw-palette-dark-surface-raised: #213334;
   --hw-palette-dark-surface-muted: #283c3c;
+  --hw-palette-dark-surface-muted-hover: #172728;
+  --hw-palette-dark-surface-hover: #283c3c;
   --hw-palette-dark-text: #eef6f1;
   --hw-palette-dark-text-muted: #b9cdca;
   --hw-palette-dark-text-subtle: #9cb5b2;
@@ -721,6 +748,7 @@
   --hw-palette-dark-primary-active: #b9ede2;
   --hw-palette-dark-on-primary: #073a35;
   --hw-palette-dark-primary-subtle: #1a4540;
+  --hw-palette-dark-primary-subtle-hover: #005650;
   --hw-palette-dark-primary-text: #a2e0d5;
   --hw-palette-dark-focus: #8abfff;
   --hw-palette-dark-success: #93dfae;
@@ -742,6 +770,8 @@
   --hw-palette-dark-field-hover: #7bd4c6;
   --hw-palette-dark-field-active: #8abfff;
   --hw-palette-dark-field-background: #172728;
+  --hw-palette-dark-field-background-lighter: #283c3c;
+  --hw-palette-dark-field-background-darker: #3a5150;
   --hw-palette-dark-field-placeholder: #9cb5b2;
   --hw-palette-dark-footer: #e8f4ed;
   --hw-palette-dark-on-footer: #142d30;
@@ -750,9 +780,9 @@
   --hw-palette-dark-card-text: #eef6f1;
   --hw-palette-dark-card-hover: #283c3c;
   --hw-palette-dark-focus-contrast: #8abfff;
-  --hw-palette-dark-card-border: #748f8b;
+  --hw-palette-dark-card-border: #3a5150;
   --hw-palette-dark-action-default: #e8f4ed;
-  --hw-palette-dark-action-default-hover: #e8f4ed;
+  --hw-palette-dark-action-default-hover: #c8e7dd;
   --hw-palette-dark-action-default-active: #e8f4ed;
   --hw-palette-dark-on-action-default: #142d30;
   --hw-palette-dark-action-secondary: #172728;
@@ -803,9 +833,10 @@
   --hw-palette-dark-carousel-dot: #283c3c;
   --hw-palette-dark-carousel-dot-hover: #3a5150;
   --hw-palette-dark-carousel-dot-border: #b9cdca;
-  --hw-palette-dark-rating-empty: #b9cdca;
+  --hw-palette-dark-rating-empty: #3a5150;
   --hw-palette-dark-rating-fill: #a2e0d5;
-  --hw-palette-dark-rating-outline: #b9cdca;
+  --hw-palette-dark-rating-pressed: #a2e0d5;
+  --hw-palette-dark-rating-outline: #748f8b;
   --hw-palette-dark-pagination-menu-border: #3a5150;
   --hw-palette-dark-content-nav-marker-hover: #9cb5b2;
   --hw-palette-dark-search-term-border: #3a5150;
@@ -824,8 +855,8 @@
 }
 
 :where([data-hw-theme="dga"], [data-hw-theme="custom"]) {
-  --hw-font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
-  --hw-font-mono: "IBM Plex Mono", "Hawiyah Code Arabic", "SFMono-Regular", Consolas, monospace;
+  --hw-font-sans: "HawiyahRiyal", "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --hw-font-mono: "HawiyahRiyal", "IBM Plex Mono", "Hawiyah Code Arabic", "SFMono-Regular", Consolas, monospace;
   --hw-text-xs: 0.75rem;
   --hw-text-sm: 0.875rem;
   --hw-text-md: 1rem;
@@ -916,8 +947,8 @@
   --hw-content-max: 80rem;
   --hw-content-gutter: 2rem;
   --hw-content-gutter-mobile: 1rem;
-  --hw-focus-width: 3px;
-  --hw-focus-offset: 3px;
+  --hw-focus-width: 2px;
+  --hw-focus-offset: 2px;
   --hw-z-sticky: 10;
   --hw-z-popover: 30;
   --hw-z-tooltip: 40;
@@ -939,6 +970,8 @@
   --hw-palette-light-surface: #FFFFFF;
   --hw-palette-light-surface-raised: #FFFFFF;
   --hw-palette-light-surface-muted: #F3F4F6;
+  --hw-palette-light-surface-muted-hover: #FFFFFF;
+  --hw-palette-light-surface-hover: #F3F4F6;
   --hw-palette-light-text: #161616;
   --hw-palette-light-text-muted: #384250;
   --hw-palette-light-text-subtle: #4D5761;
@@ -949,6 +982,7 @@
   --hw-palette-light-primary-active: #14573a;
   --hw-palette-light-on-primary: #FFFFFF;
   --hw-palette-light-primary-subtle: #F3FCF6;
+  --hw-palette-light-primary-subtle-hover: #DFF6E7;
   --hw-palette-light-primary-text: #1B8354;
   --hw-palette-light-focus: #161616;
   --hw-palette-light-success: #067647;
@@ -970,6 +1004,8 @@
   --hw-palette-light-field-hover: #384250;
   --hw-palette-light-field-active: #0c111b;
   --hw-palette-light-field-background: #FFFFFF;
+  --hw-palette-light-field-background-lighter: #F3F4F6;
+  --hw-palette-light-field-background-darker: #E5E7EB;
   --hw-palette-light-field-placeholder: #6C737F;
   --hw-palette-light-footer: #074D31;
   --hw-palette-light-on-footer: #FFFFFF;
@@ -1033,6 +1069,7 @@
   --hw-palette-light-carousel-dot-border: #384250;
   --hw-palette-light-rating-empty: #d0d5dd;
   --hw-palette-light-rating-fill: #1B8354;
+  --hw-palette-light-rating-pressed: #14573A;
   --hw-palette-light-rating-outline: #384250;
   --hw-palette-light-pagination-menu-border: #e5e7eb;
   --hw-palette-light-content-nav-marker-hover: #98A2B3;
@@ -1053,6 +1090,8 @@
   --hw-palette-dark-surface: #1F2A37;
   --hw-palette-dark-surface-raised: #1F2A37;
   --hw-palette-dark-surface-muted: #1F2A37;
+  --hw-palette-dark-surface-muted-hover: #384250;
+  --hw-palette-dark-surface-hover: #384250;
   --hw-palette-dark-text: #FFFFFF;
   --hw-palette-dark-text-muted: #F3F4F6;
   --hw-palette-dark-text-subtle: #E5E7EB;
@@ -1063,6 +1102,7 @@
   --hw-palette-dark-primary-active: #14573a;
   --hw-palette-dark-on-primary: #FFFFFF;
   --hw-palette-dark-primary-subtle: #1B83541A;
+  --hw-palette-dark-primary-subtle-hover: #104631;
   --hw-palette-dark-primary-text: #54C08A;
   --hw-palette-dark-focus: #FFFFFF;
   --hw-palette-dark-success: #47CD89;
@@ -1084,7 +1124,9 @@
   --hw-palette-dark-field-hover: #E5E7EB;
   --hw-palette-dark-field-active: #FCFCFD;
   --hw-palette-dark-field-background: #1F2A37;
-  --hw-palette-dark-field-placeholder: #E5E7EB;
+  --hw-palette-dark-field-background-lighter: #384250;
+  --hw-palette-dark-field-background-darker: #4D5761;
+  --hw-palette-dark-field-placeholder: #9DA4AE;
   --hw-palette-dark-footer: #1B8354;
   --hw-palette-dark-on-footer: #FFFFFF;
   --hw-palette-dark-danger-background: #d92c20;
@@ -1092,9 +1134,9 @@
   --hw-palette-dark-card-text: #f9fafb;
   --hw-palette-dark-card-hover: #384250;
   --hw-palette-dark-focus-contrast: #ffffff;
-  --hw-palette-dark-card-border: #d2d6db;
+  --hw-palette-dark-card-border: #6C737F;
   --hw-palette-dark-action-default: #0c111b;
-  --hw-palette-dark-action-default-hover: #1f2a37;
+  --hw-palette-dark-action-default-hover: #384250;
   --hw-palette-dark-action-default-active: #4d5761;
   --hw-palette-dark-on-action-default: #ffffff;
   --hw-palette-dark-action-secondary: #384250;
@@ -1145,9 +1187,10 @@
   --hw-palette-dark-carousel-dot: #1F2A37;
   --hw-palette-dark-carousel-dot-hover: #6C737F;
   --hw-palette-dark-carousel-dot-border: #F3F4F6;
-  --hw-palette-dark-rating-empty: #F3F4F6;
+  --hw-palette-dark-rating-empty: #4D5761;
   --hw-palette-dark-rating-fill: #54C08A;
-  --hw-palette-dark-rating-outline: #F3F4F6;
+  --hw-palette-dark-rating-pressed: #88D8AD;
+  --hw-palette-dark-rating-outline: #9DA4AE;
   --hw-palette-dark-pagination-menu-border: #6C737F;
   --hw-palette-dark-content-nav-marker-hover: #E5E7EB;
   --hw-palette-dark-search-term-border: #6C737F;
@@ -1171,6 +1214,9 @@
   --hw-color-surface: var(--hw-palette-light-surface);
   --hw-color-surface-raised: var(--hw-palette-light-surface-raised);
   --hw-color-surface-muted: var(--hw-palette-light-surface-muted);
+  --hw-color-surface-muted-hover: var(--hw-palette-light-surface-muted-hover);
+  --hw-color-surface-hover: var(--hw-palette-light-surface-hover);
+  --hw-color-surface-subtle: var(--hw-color-surface-hover);
   --hw-color-text: var(--hw-palette-light-text);
   --hw-color-text-muted: var(--hw-palette-light-text-muted);
   --hw-color-text-subtle: var(--hw-palette-light-text-subtle);
@@ -1181,6 +1227,7 @@
   --hw-color-primary-active: var(--hw-palette-light-primary-active);
   --hw-color-on-primary: var(--hw-palette-light-on-primary);
   --hw-color-primary-subtle: var(--hw-palette-light-primary-subtle);
+  --hw-color-primary-subtle-hover: var(--hw-palette-light-primary-subtle-hover);
   --hw-color-primary-text: var(--hw-palette-light-primary-text);
   --hw-color-focus: var(--hw-palette-light-focus);
   --hw-color-success: var(--hw-palette-light-success);
@@ -1202,6 +1249,8 @@
   --hw-color-field-hover: var(--hw-palette-light-field-hover);
   --hw-color-field-active: var(--hw-palette-light-field-active);
   --hw-color-field-background: var(--hw-palette-light-field-background);
+  --hw-color-field-background-lighter: var(--hw-palette-light-field-background-lighter);
+  --hw-color-field-background-darker: var(--hw-palette-light-field-background-darker);
   --hw-color-field-placeholder: var(--hw-palette-light-field-placeholder);
   --hw-color-footer: var(--hw-palette-light-footer);
   --hw-color-on-footer: var(--hw-palette-light-on-footer);
@@ -1265,6 +1314,7 @@
   --hw-color-carousel-dot-border: var(--hw-palette-light-carousel-dot-border);
   --hw-color-rating-empty: var(--hw-palette-light-rating-empty);
   --hw-color-rating-fill: var(--hw-palette-light-rating-fill);
+  --hw-color-rating-pressed: var(--hw-palette-light-rating-pressed);
   --hw-color-rating-outline: var(--hw-palette-light-rating-outline);
   --hw-color-pagination-menu-border: var(--hw-palette-light-pagination-menu-border);
   --hw-color-content-nav-marker-hover: var(--hw-palette-light-content-nav-marker-hover);
@@ -1302,6 +1352,9 @@
   --hw-color-surface: var(--hw-palette-dark-surface);
   --hw-color-surface-raised: var(--hw-palette-dark-surface-raised);
   --hw-color-surface-muted: var(--hw-palette-dark-surface-muted);
+  --hw-color-surface-muted-hover: var(--hw-palette-dark-surface-muted-hover);
+  --hw-color-surface-hover: var(--hw-palette-dark-surface-hover);
+  --hw-color-surface-subtle: var(--hw-color-surface-hover);
   --hw-color-text: var(--hw-palette-dark-text);
   --hw-color-text-muted: var(--hw-palette-dark-text-muted);
   --hw-color-text-subtle: var(--hw-palette-dark-text-subtle);
@@ -1312,6 +1365,7 @@
   --hw-color-primary-active: var(--hw-palette-dark-primary-active);
   --hw-color-on-primary: var(--hw-palette-dark-on-primary);
   --hw-color-primary-subtle: var(--hw-palette-dark-primary-subtle);
+  --hw-color-primary-subtle-hover: var(--hw-palette-dark-primary-subtle-hover);
   --hw-color-primary-text: var(--hw-palette-dark-primary-text);
   --hw-color-focus: var(--hw-palette-dark-focus);
   --hw-color-success: var(--hw-palette-dark-success);
@@ -1333,6 +1387,8 @@
   --hw-color-field-hover: var(--hw-palette-dark-field-hover);
   --hw-color-field-active: var(--hw-palette-dark-field-active);
   --hw-color-field-background: var(--hw-palette-dark-field-background);
+  --hw-color-field-background-lighter: var(--hw-palette-dark-field-background-lighter);
+  --hw-color-field-background-darker: var(--hw-palette-dark-field-background-darker);
   --hw-color-field-placeholder: var(--hw-palette-dark-field-placeholder);
   --hw-color-footer: var(--hw-palette-dark-footer);
   --hw-color-on-footer: var(--hw-palette-dark-on-footer);
@@ -1396,6 +1452,7 @@
   --hw-color-carousel-dot-border: var(--hw-palette-dark-carousel-dot-border);
   --hw-color-rating-empty: var(--hw-palette-dark-rating-empty);
   --hw-color-rating-fill: var(--hw-palette-dark-rating-fill);
+  --hw-color-rating-pressed: var(--hw-palette-dark-rating-pressed);
   --hw-color-rating-outline: var(--hw-palette-dark-rating-outline);
   --hw-color-pagination-menu-border: var(--hw-palette-dark-pagination-menu-border);
   --hw-color-content-nav-marker-hover: var(--hw-palette-dark-content-nav-marker-hover);
@@ -1433,6 +1490,9 @@
     --hw-color-surface: light-dark(var(--hw-palette-light-surface), var(--hw-palette-dark-surface));
     --hw-color-surface-raised: light-dark(var(--hw-palette-light-surface-raised), var(--hw-palette-dark-surface-raised));
     --hw-color-surface-muted: light-dark(var(--hw-palette-light-surface-muted), var(--hw-palette-dark-surface-muted));
+    --hw-color-surface-muted-hover: light-dark(var(--hw-palette-light-surface-muted-hover), var(--hw-palette-dark-surface-muted-hover));
+    --hw-color-surface-hover: light-dark(var(--hw-palette-light-surface-hover), var(--hw-palette-dark-surface-hover));
+    --hw-color-surface-subtle: var(--hw-color-surface-hover);
     --hw-color-text: light-dark(var(--hw-palette-light-text), var(--hw-palette-dark-text));
     --hw-color-text-muted: light-dark(var(--hw-palette-light-text-muted), var(--hw-palette-dark-text-muted));
     --hw-color-text-subtle: light-dark(var(--hw-palette-light-text-subtle), var(--hw-palette-dark-text-subtle));
@@ -1443,6 +1503,7 @@
     --hw-color-primary-active: light-dark(var(--hw-palette-light-primary-active), var(--hw-palette-dark-primary-active));
     --hw-color-on-primary: light-dark(var(--hw-palette-light-on-primary), var(--hw-palette-dark-on-primary));
     --hw-color-primary-subtle: light-dark(var(--hw-palette-light-primary-subtle), var(--hw-palette-dark-primary-subtle));
+    --hw-color-primary-subtle-hover: light-dark(var(--hw-palette-light-primary-subtle-hover), var(--hw-palette-dark-primary-subtle-hover));
     --hw-color-primary-text: light-dark(var(--hw-palette-light-primary-text), var(--hw-palette-dark-primary-text));
     --hw-color-focus: light-dark(var(--hw-palette-light-focus), var(--hw-palette-dark-focus));
     --hw-color-success: light-dark(var(--hw-palette-light-success), var(--hw-palette-dark-success));
@@ -1464,6 +1525,8 @@
     --hw-color-field-hover: light-dark(var(--hw-palette-light-field-hover), var(--hw-palette-dark-field-hover));
     --hw-color-field-active: light-dark(var(--hw-palette-light-field-active), var(--hw-palette-dark-field-active));
     --hw-color-field-background: light-dark(var(--hw-palette-light-field-background), var(--hw-palette-dark-field-background));
+    --hw-color-field-background-lighter: light-dark(var(--hw-palette-light-field-background-lighter), var(--hw-palette-dark-field-background-lighter));
+    --hw-color-field-background-darker: light-dark(var(--hw-palette-light-field-background-darker), var(--hw-palette-dark-field-background-darker));
     --hw-color-field-placeholder: light-dark(var(--hw-palette-light-field-placeholder), var(--hw-palette-dark-field-placeholder));
     --hw-color-footer: light-dark(var(--hw-palette-light-footer), var(--hw-palette-dark-footer));
     --hw-color-on-footer: light-dark(var(--hw-palette-light-on-footer), var(--hw-palette-dark-on-footer));
@@ -1527,6 +1590,7 @@
     --hw-color-carousel-dot-border: light-dark(var(--hw-palette-light-carousel-dot-border), var(--hw-palette-dark-carousel-dot-border));
     --hw-color-rating-empty: light-dark(var(--hw-palette-light-rating-empty), var(--hw-palette-dark-rating-empty));
     --hw-color-rating-fill: light-dark(var(--hw-palette-light-rating-fill), var(--hw-palette-dark-rating-fill));
+    --hw-color-rating-pressed: light-dark(var(--hw-palette-light-rating-pressed), var(--hw-palette-dark-rating-pressed));
     --hw-color-rating-outline: light-dark(var(--hw-palette-light-rating-outline), var(--hw-palette-dark-rating-outline));
     --hw-color-pagination-menu-border: light-dark(var(--hw-palette-light-pagination-menu-border), var(--hw-palette-dark-pagination-menu-border));
     --hw-color-content-nav-marker-hover: light-dark(var(--hw-palette-light-content-nav-marker-hover), var(--hw-palette-dark-content-nav-marker-hover));
@@ -1562,7 +1626,7 @@
 :where([data-hw-density="comfortable"]) {
   --hw-control-height: 2.5rem;
   --hw-control-height-sm: 2rem;
-  --hw-control-height-lg: 2.5rem;
+  --hw-control-height-lg: 2.75rem;
   --hw-control-padding-inline: 1rem;
   --hw-control-field-min-height: 0px;
   --hw-density-gap: 1rem;

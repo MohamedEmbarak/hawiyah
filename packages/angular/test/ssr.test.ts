@@ -69,8 +69,8 @@ describe('Angular server rendering', () => {
     const hosts = [...html.matchAll(/<hw-copy-button([^>]*)>(.*?)<\/hw-copy-button>/g)];
     expect(hosts).toHaveLength(2);
     for (const host of hosts) { expect(host[1]).toContain('class="hw-copy"'); expect(host[1]).toContain('data-state="idle"'); }
-    expect(canonical(hosts[0]![2]!)).toBe(canonical('<button type="button" class="hw-button hw-icon-button" data-variant="ghost" data-size="md" aria-label="Copy the command"><span class="hw-icon" data-icon="copy-01" aria-hidden="true"></span></button><span class="hw-copy-message" role="status" aria-live="polite" aria-atomic="true"></span>'));
-    expect(canonical(hosts[1]![2]!)).toBe(canonical('<button type="button" class="hw-button" data-variant="primary" data-size="lg"><span class="hw-icon" data-icon="copy-01" aria-hidden="true"></span>Copy</button><span class="hw-copy-message" role="status" aria-live="polite" aria-atomic="true"></span>'));
+    expect(canonical(hosts[0]![2]!)).toBe(canonical('<button type="button" class="hw-button hw-icon-button" data-variant="ghost" data-size="md" aria-label="Copy the command"><hw-icon class="hw-icon" data-icon="copy-01" aria-hidden="true"></hw-icon></button><span class="hw-copy-message" role="status" aria-live="polite" aria-atomic="true"></span>'));
+    expect(canonical(hosts[1]![2]!)).toBe(canonical('<button type="button" class="hw-button" data-variant="primary" data-size="lg"><hw-icon class="hw-icon" data-icon="copy-01" aria-hidden="true"></hw-icon>Copy</button><span class="hw-copy-message" role="status" aria-live="polite" aria-atomic="true"></span>'));
   });
 
   it('[sn-server] renders the whole side navigation, the open groups and the current page', async () => {
@@ -86,7 +86,7 @@ describe('Angular server rendering', () => {
     // The group of the current page and the expanded group are open before any script runs; the nested closed group is not.
     expect([...list.matchAll(/<details class="hw-navigation-drawer-group"( open="")?><summary class="hw-navigation-drawer-row"><span class="hw-navigation-drawer-label">([^<]*)</g)].map(match => [match[2], !!match[1]])).toEqual([['Guides', true], ['More', false], ['Reference', true]]);
     expect(list).toContain(canonical('<li data-hw-value="install"><a class="hw-navigation-drawer-row" href="https://example.org/guides/install" aria-current="page">'));
-    expect(list).toContain('<li data-hw-value="guides-page"><a class="hw-navigation-drawer-row" href="https://example.org/guides">'); expect(list).toContain(canonical('<span class="hw-navigation-drawer-row" aria-disabled="true"><span class="hw-navigation-drawer-label">Disabled</span></span>')); expect(list).toContain(canonical('<a class="hw-navigation-drawer-row" href="https://example.org/"><span class="hw-icon" data-icon="home-01" aria-hidden="true"></span>'));
+    expect(list).toContain('<li data-hw-value="guides-page"><a class="hw-navigation-drawer-row" href="https://example.org/guides">'); expect(list).toContain(canonical('<span class="hw-navigation-drawer-row" aria-disabled="true"><span class="hw-navigation-drawer-label">Disabled</span></span>')); expect(list).toContain(canonical('<a class="hw-navigation-drawer-row" href="https://example.org/"><hw-icon class="hw-icon" data-icon="home-01" aria-hidden="true"></hw-icon>'));
   });
 
   it('[al-server-hydration] renders the class of every layout primitive on its host', async () => {
@@ -127,7 +127,7 @@ describe('Angular server rendering', () => {
   });
 
   it('lets the application choose the ids of nested parts and leaves none on a wrapper element', async () => {
-    const { html, errors } = await render({ name: 'ids', covers: [], template: `<hw-tooltip text="Hint" tooltipId="hint"><span hwTooltipTrigger tabindex="0">Target</span></hw-tooltip><hw-popover label="Filters" triggerLabel="Filters" panelId="filters"><p>Body</p></hw-popover><hw-menu label="Actions" triggerLabel="Actions" panelId="actions" [items]="[{value: 'edit', label: 'Edit'}]" /><hw-calendar label="Date" locale="en-SA" calendar="islamic-umalqura" previousLabel="Previous month" nextLabel="Next month" rangeLabel="Supported dates" unsupportedMessage="Outside the supported range" rangeTooltipId="range" value="2024-03-11" /><hw-navigation-drawer title="Menu" titleId="drawer-title" navigationLabel="Main" closeLabel="Close" [items]="[]" /><hw-portal-layout brand="Portal" navigationId="site-navigation" mainId="site-main" skipLabel="Skip" menuLabel="Menu" navigationLabel="Main" externalLabel="external" [links]="[{label: 'Home', href: 'https://example.org/'}]" />` });
+    const { html, errors } = await render({ name: 'ids', covers: [], template: `<hw-tooltip content="Hint" tooltipId="hint"><span hwTooltipTrigger tabindex="0">Target</span></hw-tooltip><hw-popover label="Filters" triggerLabel="Filters" panelId="filters"><p>Body</p></hw-popover><hw-menu label="Actions" triggerLabel="Actions" panelId="actions" [items]="[{value: 'edit', label: 'Edit'}]" /><hw-calendar label="Date" locale="en-SA" calendar="islamic-umalqura" previousLabel="Previous month" nextLabel="Next month" rangeLabel="Supported dates" unsupportedMessage="Outside the supported range" rangeTooltipId="range" value="2024-03-11" /><hw-navigation-drawer title="Menu" titleId="drawer-title" navigationLabel="Main" closeLabel="Close" [items]="[]" /><hw-portal-layout brand="Portal" mainId="site-main" skipLabel="Skip" menuLabel="Menu" navigationLabel="Main" [headerProps]="{navigationId: 'site-navigation', links: [{label: 'Home', href: 'https://example.org/'}]}" [footerProps]="{externalLabel: 'external'}" />` });
     expect(errors).toEqual([]);
     for (const id of ['hint', 'filters', 'actions', 'range', 'drawer-title', 'site-navigation', 'site-main']) expect(html.match(new RegExp(`\\sid="${id}"`, 'g')), id).toHaveLength(1);
     expect(html).toMatch(/<span[^>]*role="tooltip"[^>]*id="range"/); expect(html).toMatch(/<h2[^>]*id="drawer-title"/); expect(html).toMatch(/<nav[^>]*id="site-navigation"/);
@@ -141,7 +141,7 @@ describe('Angular server rendering', () => {
     // The only reports are the three development warnings: nothing throws and core is never called without a locale.
     expect(errors.map(error => error.split('. ')[0]).sort()).toEqual(['console.warn: Hawiyah: hw-calendar requires "locale"', 'console.warn: Hawiyah: hw-data-table requires "locale"', 'console.warn: Hawiyah: hw-date-picker requires "locale"']);
     expect(html).not.toMatch(/hw-calendar-toolbar|hw-calendar-grid|<th scope="col">/); expect(html.match(/<div class="hw-field hw-calendar"/g)).toHaveLength(2);
-    expect(html).toMatch(/<input type="hidden"[^>]*name="day"[^>]*value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"[^>]*name="date"[^>]*value="2024-03-11"/);
+    expect(html).toMatch(/<input type="hidden"(?=[^>]* name="day")[^>]* value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"(?=[^>]* name="date")[^>]* value="2024-03-11"/);
     expect(html).toMatch(/<output[^>]*hidden=""[^>]*><\/output>/); expect(html).toMatch(/<input[^>]*type="text"[^>]*value="2024-03-11"/);
     expect([...html.replace(/<!--.*?-->/g, '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(match => match[1])).toEqual(['b', 'c', 'a']); expect(html).toMatch(/<th[^>]*aria-sort="ascending"/);
     // With a locale the same page renders the grids, the formatted date and the sorted rows, and reports nothing.
@@ -211,10 +211,10 @@ describe('Angular server rendering', () => {
     const files = await render(named('file upload and dropzone with projected content'));
     expect(files.errors).toEqual([]);
     const upload = hostsOf(files.html, 'hw-file-upload')[0]!.content, zone = hostsOf(files.html, 'hw-file-dropzone')[0]!.content;
-    expect(upload).toMatch(/^<div class="hw-field hw-upload"><label[^>]*>Documents<span[^>]*> \*<\/span><\/label><input[^>]*><hw-file-upload-list>.*<\/hw-file-upload-list><\/div>$/s);
+    expect(upload).toMatch(/^<div class="hw-field hw-upload"><label[^>]*>Documents<span[^>]*> \*<\/span><\/label><input[^>]*><hw-file-upload-list[^>]*>.*<\/hw-file-upload-list><\/div>$/s);
     expect(upload).toMatch(/<input[^>]*capture="environment"[^>]*form="outer"/); expect(upload).not.toMatch(/<input[^>]*\saccept=/);
     // The dropzone on the server: read-only without disabled, an empty status, no file list, no error and no invalid state.
-    expect(zone).toMatch(/^<div class="hw-field hw-file-dropzone" data-hw-readonly="true"><label[^>]*>Attachments<\/label><p class="hw-file-dropzone-instruction"[^>]*>Drop files here<\/p><input[^>]*><p role="status"><\/p><hw-file-upload-list>/);
+    expect(zone).toMatch(/^<div class="hw-field hw-file-dropzone" data-hw-readonly="true"><label[^>]*>Attachments<\/label><p class="hw-file-dropzone-instruction"[^>]*>Drop files here<\/p><input[^>]*><p role="status"><\/p><hw-file-upload-list[^>]*>/);
     expect(zone).toMatch(/<input[^>]*accept="\.pdf"[^>]*aria-disabled="true"/); expect(zone).not.toMatch(/hw-error|aria-invalid|<input[^>]*\sdisabled|data-state/);
   });
 
@@ -228,7 +228,7 @@ describe('Angular server rendering', () => {
     const [single, multiple] = hostsOf(groups.html, 'hw-toggle-group').map(host => host.content);
     expect(single).toMatch(/^<fieldset[^>]*aria-describedby="([^" ]+)-hint \1-error"[^>]*aria-invalid="true"[^>]*><legend class="hw-label">City<span aria-hidden="true" class="hw-required-marker"> \*<\/span><\/legend><label><input[^>]*form="outer"[^>]*name="city"[^>]*required=""[^>]*>Riyadh<\/label>/);
     expect(single).toMatch(/<p class="hw-hint" id="[^"]+">Hint<\/p><p class="hw-error" id="[^"]+">Error<\/p><\/fieldset>$/);
-    expect(multiple).toMatch(/<legend class="hw-label">Cities<\/legend><input disabled="" form="outer" type="hidden"><button aria-pressed="true" class="hw-button" data-size="md" data-variant="secondary" type="button">Riyadh<\/button>/);
+    expect(multiple).toMatch(/<legend class="hw-label">Cities<span aria-hidden="true" class="hw-required-marker"> \*<\/span><\/legend><input disabled="" form="outer" type="hidden"><input aria-hidden="true" class="hw-sr-only" form="outer" tabindex="-1" type="checkbox"><button aria-pressed="true" class="hw-button" data-size="md" data-variant="secondary" type="button">Riyadh<\/button>/);
     expect(multiple).toMatch(/<p class="hw-error" id="[^"]+">Error<\/p><input form="outer" name="cities" type="hidden" value="riyadh"><\/fieldset>$/);
   });
 
@@ -260,7 +260,7 @@ describe('Angular server rendering', () => {
       target.addEventListener = function (this: unknown, ...args: unknown[]) { types.push(String(args[0])); return original.apply(this, args); };
       restore = () => { target.addEventListener = original; };
       return { cities, rating: text.rating, remove: text.remove, results: text.results, files: text.files };
-    }, template: `<form id="f" ngNoForm><hw-text-field name="a" /><hw-textarea name="b" /><hw-select name="c" [options]="cities" /><hw-checkbox name="d" label="D" /><hw-switch name="e" label="E" /><hw-radio-group name="g" [options]="cities" /><hw-number-field name="h" /><hw-slider name="i" /><hw-range-slider name="j" lowerLabel="Minimum" upperLabel="Maximum" /><hw-rating name="k" [getRatingLabel]="rating" /><hw-toggle-group name="l" label="L" [options]="cities" /><hw-toggle-group name="m" label="M" multiple [options]="cities" />
+    }, template: `<form id="f" ngNoForm><hw-text-field name="a" /><hw-textarea name="b" /><hw-select name="c" [options]="cities" /><hw-checkbox name="d" label="D" /><hw-switch name="e" label="E" /><hw-radio-group name="g" label="G" [options]="cities" /><hw-number-field name="h" /><hw-slider name="i" /><hw-range-slider name="j" lowerLabel="Minimum" upperLabel="Maximum" /><hw-rating name="k" [getRatingLabel]="rating" /><hw-toggle-group name="l" label="L" [options]="cities" /><hw-toggle-group name="m" label="M" multiple [options]="cities" />
       <hw-combobox name="n" label="N" [options]="cities" emptyMessage="None" [getResultsMessage]="results" /><hw-password-field name="o" label="O" showLabel="Show" hideLabel="Hide" /><hw-search-field name="p" label="P" clearLabel="Clear" /><hw-pin-input name="q" label="Q" /><hw-tag-input name="r" label="R" [getRemoveLabel]="remove" /><hw-multi-select name="s" label="S" [options]="cities" searchLabel="Filter" emptyMessage="None" [getResultsMessage]="results" /><hw-file-upload name="t" label="T" /><hw-file-dropzone name="u" label="U" dropLabel="Drop" /></form>` });
     restore();
     expect(errors).toEqual([]); expect(types.filter(type => type === 'reset')).toEqual([]);
@@ -323,6 +323,18 @@ describe('Angular server rendering', () => {
     expect(canonical(shell.html)).toMatch(/<h3>Embedded<\/h3><p>Inside a page<\/p>/); expect(hostsOf(shell.html, 'hw-page-header')[0]!.content).not.toMatch(/<h1/);
   });
 
+  it('[HEADING-04][ITEM-CONTENT-05][PORTAL-LAYOUT-04] renders the heading levels, the item templates and the parts of the portal layout', async () => {
+    const { html, errors } = await render(named('heading levels, item templates and portal layout parts'));
+    expect(errors).toEqual([]);
+    const bare = html.replace(/<!--.*?-->/g, ''), headings = [...bare.matchAll(/<(h[1-6])\b[^>]*>(.*?)<\/\1>/g)].map(match => `${match[1]} ${match[2]}`);
+    expect(headings).toEqual(['h3 Popular', 'h1 Requests', 'h4 Sent', 'h6 Messages', 'h6 Approved', 'h2 No drafts', 'h5 Permit', 'h6 Requirements', 'h4 One', 'h3 Footer links', 'h3 Services', 'h3 Help and contact', 'h3 Edit', 'h4 Filters']);
+    expect([...bare.matchAll(/<span class="line">(.*?)<\/span>/g)].map(match => match[1])).toEqual(['0. Fee', '0. sent', '0. n1']); expect(bare).toMatch(/<dd><span class="line">0\. Fee<\/span><\/dd>/);
+    expect(canonical(html)).toMatch(/<a aria-label="[^"]*" class="hw-portal-brand" href="https:\/\/example.org\/en">|<a class="hw-portal-brand" href="https:\/\/example.org\/en">/); expect(bare).toMatch(/<nav[^>]*id="parts-navigation"/);
+    const footer = hostsOf(bare, 'hw-portal-footer')[0]!.content; for (const text of ['Demonstration.', '2026', 'https://example.org/contact', 'opens in a new window', 'aria-label="Policies"', 'Call 199099', 'alt="Partner"', 'More']) expect(footer).toContain(text);
+    expect(bare).toMatch(/<\/button><\/div><\/div><p>Below the title<\/p><\/header>/);
+    expect(bare).toMatch(/<div class="hw-dialog-body"><p[^>]*id="([^"]+)"[^>]*>Changes are saved at once\.<\/p><input[^>]*autofocus/);
+  });
+
   it('[SSR-01][ATTR-05][nav-b-1][E08] renders named roots, link items and tree toggles, and starts no type-ahead timer on the server', async () => {
     const delays: unknown[] = [];
     const timeout = globalThis.setTimeout;
@@ -332,7 +344,7 @@ describe('Angular server rendering', () => {
     expect(errors).toEqual([]); expect(delays).not.toContain(500);
     for (const tag of ['hw-popover', 'hw-menu', 'hw-tabs', 'hw-secondary-nav', 'hw-tree-view', 'hw-content-navigation', 'hw-carousel']) for (const host of hostsOf(html, tag)) expect(host.attributes, tag).not.toMatch(/\saria-(label|labelledby|describedby)=/);
     const [popover, bound] = hostsOf(html, 'hw-popover');
-    expect(popover!.content).toMatch(/^<div class="hw-popover"><button[^>]*aria-expanded="true"[^>]*data-variant="ghost"/); expect(popover!.content).toMatch(/<div[^>]*aria-labelledby="popover-heading"[^>]*class="hw-popover-panel"[^>]*role="region"/);
+    expect(popover!.content).toMatch(/^<div class="hw-popover" data-align="start"><button[^>]*aria-expanded="true"[^>]*data-variant="ghost"/); expect(popover!.content).toMatch(/<div[^>]*aria-labelledby="popover-heading"[^>]*class="hw-popover-panel"[^>]*role="region"/);
     expect(bound!.content).toMatch(/<div[^>]*aria-describedby="root-note"[^>]*aria-label="Bound filters"[^>]*class="hw-popover-panel"[^>]*hidden=""/); expect(bound!.content).toMatch(/<button[^>]*data-variant="secondary"/);
     const menu = hostsOf(html, 'hw-menu')[0]!.content;
     expect(menu).toMatch(/<div[^>]*aria-label="Actions"[^>]*class="hw-menu-content"[^>]*role="menu"/); expect(menu).not.toMatch(/hw-menu-panel|<ul|<li/);
@@ -344,7 +356,7 @@ describe('Angular server rendering', () => {
     expect(hostsOf(html, 'hw-content-navigation')[0]!.content).toMatch(/<nav[^>]*aria-labelledby="root-heading"/); expect(hostsOf(html, 'hw-content-navigation')[0]!.content).not.toMatch(/<h2/);
     expect(canonical(html)).toMatch(/<hw-side-navigation aria-label="Documentation" class="hw-side-navigation hw-navigation-drawer-nav"[^>]*role="navigation"/); expect(canonical(html)).toMatch(/<nav aria-labelledby="root-heading" class="hw-side-navigation hw-navigation-drawer-nav"/);
     const carousel = hostsOf(html, 'hw-carousel')[0]!.content;
-    expect(carousel).toMatch(/<section[^>]*aria-describedby="root-note"[^>]*aria-label="Highlights"[^>]*class="hw-carousel"/); expect(carousel).toMatch(/<button aria-disabled="true" aria-label="Next slide" class="hw-button hw-carousel-arrow" data-hw-next="" type="button">/); expect(carousel).not.toMatch(/<button[^>]*data-hw-previous=""[^>]*(aria-disabled|disabled)/);
+    expect(carousel).toMatch(/<section[^>]*aria-describedby="root-note"[^>]*aria-label="Highlights"[^>]*class="hw-carousel"/); expect(carousel).toMatch(/<button aria-disabled="true" aria-label="Next slide" class="hw-button hw-carousel-arrow" data-hw-next="" data-size="md" data-variant="secondary" type="button">/); expect(carousel).not.toMatch(/<button[^>]*data-hw-previous=""[^>]*(aria-disabled|disabled)/);
   });
 
   it('[SSR-01][service-patterns-2][service-patterns-7] renders the service card and details anatomy with empty regions that hold nothing', async () => {
@@ -367,7 +379,7 @@ describe('Angular server rendering', () => {
     expect(alerts.map(alert => /\srole="([^"]+)"/.exec(alert.attributes)![1])).toEqual(['status', 'alert', 'status', 'status']); expect(alerts.map(alert => /\sdata-tone="([^"]+)"/.exec(alert.attributes)![1])).toEqual(['warning', 'danger', 'danger', 'info']);
     for (const alert of alerts) { expect(alert.attributes).toContain(' class="hw-alert"'); expect(alert.attributes).not.toMatch(/\stitle=/); }
     expect(alerts.map(alert => /\sdata-variant="([^"]+)"/.exec(alert.attributes)?.[1])).toEqual([undefined, undefined, 'outline', undefined]);
-    expect(alerts[0]!.content).toBe('<div class="hw-alert-content"><strong>Check</strong>Message</div><button aria-label="Dismiss" class="hw-button hw-alert-dismiss" data-size="md" data-variant="ghost" type="button"><span aria-hidden="true" class="hw-icon" data-icon="cancel-01" data-size="md"></span></button>');
+    expect(alerts[0]!.content).toBe('<div class="hw-alert-content"><strong>Check</strong>Message</div><button aria-label="Dismiss" class="hw-button hw-alert-dismiss" data-size="md" data-variant="ghost" type="button"><hw-icon aria-hidden="true" class="hw-icon" data-icon="cancel-01" data-size="md" size="md"></hw-icon></button>');
     expect(alerts[1]!.content).toBe('<div class="hw-alert-content">Failed</div>');
     const actions = canonical((await render(named('button, link and icon button'))).html);
     expect(actions).toContain('<button class="hw-button" data-size="md" data-variant="primary" hwbutton="" type="button">Save</button>');
@@ -415,7 +427,7 @@ describe('Angular server rendering', () => {
     // The other presentational hosts are the styled element on the server too.
     for (const [tag, name] of [['hw-badge', 'hw-badge'], ['hw-chip', 'hw-chip'], ['hw-skeleton', 'hw-skeleton'], ['hw-spinner', 'hw-spinner']]) for (const host of hostsOf(html, tag)) { expect(host.attributes, tag).toContain(` class="${name}"`); expect(host.content, tag).not.toContain(`class="${name}"`); }
     expect(hostsOf(html, 'hw-spinner').map(host => host.content)).toEqual(['<span class="hw-sr-only">Loading</span>', '']); expect(hostsOf(html, 'hw-skeleton').map(host => host.content)).toEqual(['', '']);
-    expect(hostsOf(html, 'hw-chip')[1]!.content).toBe('Removable<button aria-label="Remove" type="button"><span aria-hidden="true" class="hw-icon" data-icon="cancel-01" data-size="md"></span></button>');
+    expect(hostsOf(html, 'hw-chip')[1]!.content).toBe('Removable<button aria-label="Remove" type="button"><hw-icon aria-hidden="true" class="hw-icon" data-icon="cancel-01" data-size="md" size="md"></hw-icon></button>');
   });
 
   it('[SSR-03][feedback-status-12][actions-7] a removable chip, a dismissible alert, a notification list and a disabled link start no timer and add no capturing or global listener on the server', async () => {
@@ -447,7 +459,7 @@ describe('Angular server rendering', () => {
     const service = await render(named('service content, feedback and consent')), lists = await render(named('tables and lists'));
     expect([...service.errors, ...lists.errors]).toEqual([]);
     const [first, chosen] = hostsOf(service.html, 'hw-feedback');
-    const choice = (icon: string, label: string, pressed: boolean) => `<button aria-pressed="${pressed}" class="hw-button" data-size="md" data-variant="secondary" type="button"><span aria-hidden="true" class="hw-icon hw-feedback-icon" data-icon="${icon}"></span><span class="hw-feedback-label">${label}</span></button>`;
+    const choice = (icon: string, label: string, pressed: boolean) => `<button aria-pressed="${pressed}" class="hw-button" data-size="md" data-variant="secondary" type="button"><hw-icon aria-hidden="true" class="hw-icon hw-feedback-icon" data-icon="${icon}"></hw-icon><span class="hw-feedback-label">${label}</span></button>`;
     expect(first!.content).toBe(`<div aria-labelledby="hw-feedback-1-label" class="hw-feedback" data-choice-variant="icon-text" role="group"><p id="hw-feedback-1-label">Was this page helpful?</p><div class="hw-feedback-actions">${choice('thumbs-up', 'Yes', false)}${choice('thumbs-down', 'No', false)}</div><p role="status"></p></div>`);
     expect(chosen!.content).toMatch(new RegExp(`^<div aria-label="Page feedback" class="hw-feedback" data-choice-variant="text" role="group"><div class="hw-feedback-actions">${choice('thumbs-up', 'Yes', false)}${choice('thumbs-down', 'No', true)}</div><div class="hw-feedback-comment"><hw-textarea[^>]*>`));
     expect(chosen!.content).toMatch(/<label class="hw-label" for="([^"]+)" id="[^"]+">Tell us more<\/label><textarea class="hw-textarea"[^>]* id="\1"[^>]*>x<\/textarea>/); expect(chosen!.content).toMatch(/<\/hw-textarea><button class="hw-button" data-size="md" data-variant="primary" type="button">Send<\/button><\/div><p role="status"><\/p><\/div>$/);

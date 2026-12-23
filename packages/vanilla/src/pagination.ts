@@ -1,5 +1,7 @@
-import { createCleanup, getPaginationItems, isDisabled, requireText } from '@hawiyah/core';
-import { emit, eventElement, nameRoot, remember, templated, text, writeContent, writeText } from './dom.js';
+import { getPaginationItems } from '@hawiyah/core';
+import { createCleanup, isDisabled } from '@hawiyah/core/internal';
+import { emit, eventElement, nameRoot, remember, requireText, templated, text, writeContent, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 
 export interface PaginationOptions {
   page?: number;
@@ -10,10 +12,10 @@ export interface PaginationOptions {
   /** Accessible name of the root, unless the authored nav is named (data-hw-label). */
   label?: string;
   /** Accessible name of a generated page button (data-hw-page-label="… {page}"). Required with an items container. */
-  getPageLabel?: (page: number) => string;
+  getPageLabel?: string | ((page: number) => string);
   formatPage?: (page: number) => string;
   /** Accessible name of a gap disclosure (data-hw-gap-label="… {start} … {end}"). Required with an items container. */
-  getGapLabel?: (start: number, end: number) => string;
+  getGapLabel?: string | ((start: number, end: number) => string);
   /** Label of the page-number input inside a large gap (data-hw-jump-label). Required with an items container. */
   jumpLabel?: string;
   /** Text of the jump button (data-hw-go-label). Required with an items container. */
@@ -38,18 +40,22 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
   const scope = createCleanup();
   const initiallyDisabled = new Map(authored.map(node => [node, isDisabled(node)]));
   authored.forEach(node => remember(scope, node, ['aria-current', 'aria-disabled', 'disabled']));
-  remember(scope, root, ['hidden']);
+  remember(scope, root, ['hidden', 'data-disabled']);
   if (container) {
     const children = [...container.childNodes];
     scope.add(() => container.replaceChildren(...children));
   }
   const blocked = () => !!options.disabled || isDisabled(root) || !!root.closest('fieldset[disabled]');
+  // The texts of what `render` created: written again when `enhance` brings others, so that an open gap and a typed page stay.
+  let written: (() => void)[] = [];
+  const write = (step: () => void) => { written.push(step); step(); };
+  bindSettings(scope, root, 'Pagination', () => { for (const step of written) step(); });
   const pageLabel = templated(root, 'getPageLabel', options.getPageLabel, (page: number) => ({ page }));
   const gapLabel = templated(root, 'getGapLabel', options.getGapLabel, (start: number, end: number) => ({ start, end }));
   remember(scope, root, ['aria-label']); nameRoot(root, 'Pagination', text(root, 'label', options.label));
   if (container) {
-    requireText('Pagination', 'getPageLabel', options.getPageLabel ?? root.getAttribute('data-hw-page-label'));
-    requireText('Pagination', 'getGapLabel', options.getGapLabel ?? root.getAttribute('data-hw-gap-label'));
+    requireText('Pagination', 'getPageLabel', text(root, 'getPageLabel', options.getPageLabel));
+    requireText('Pagination', 'getGapLabel', text(root, 'getGapLabel', options.getGapLabel));
     requireText('Pagination', 'jumpLabel', text(root, 'jumpLabel', options.jumpLabel)); requireText('Pagination', 'goLabel', text(root, 'goLabel', options.goLabel));
   }
   const close = (except?: HTMLDetailsElement) => {
@@ -62,11 +68,13 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
     button.type = 'button'; button.className = 'hw-button hw-pagination-item';
     button.dataset.variant = 'ghost'; button.dataset.hwPage = String(value);
     button.textContent = options.formatPage?.(value) ?? String(value);
-    writeText(button, 'aria-label', 'Pagination', 'getPageLabel', pageLabel(value));
+    write(() => writeText(button, 'aria-label', 'Pagination', 'getPageLabel', pageLabel(value)));
     return button;
   };
   const render = () => {
+    if (options.disabled || isDisabled(root)) root.dataset.disabled = 'true'; else delete root.dataset.disabled;
     if (container) {
+      written = [];
       const fragment = root.ownerDocument.createDocumentFragment();
       for (const item of getPaginationItems(page, total, options.siblingCount ?? Number(root.dataset.hwSiblings ?? 1))) {
         if (typeof item === 'number') { fragment.append(pageButton(item)); continue; }
@@ -77,14 +85,15 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
         }
         const details = root.ownerDocument.createElement('details'); details.className = 'hw-pagination-gap';
         const summary = root.ownerDocument.createElement('summary'); summary.className = 'hw-pagination-gap-trigger';
-        writeText(summary, 'aria-label', 'Pagination', 'getGapLabel', gapLabel(item.start, item.end)); summary.textContent = '…';
+        write(() => writeText(summary, 'aria-label', 'Pagination', 'getGapLabel', gapLabel(item.start, item.end))); summary.textContent = '…';
         const menu = root.ownerDocument.createElement('div'); menu.className = 'hw-pagination-menu';
         if (item.end - item.start + 1 <= 100) {
           for (let value = item.start; value <= item.end; value++) menu.append(pageButton(value));
         } else {
           const jump = root.ownerDocument.createElement('div'); jump.className = 'hw-pagination-jump';
           const label = root.ownerDocument.createElement('label'); label.className = 'hw-label';
-          writeContent(label, 'Pagination', 'jumpLabel', text(root, 'jumpLabel', options.jumpLabel));
+          const caption = root.ownerDocument.createTextNode(''); label.append(caption);
+          write(() => writeContent(caption, 'Pagination', 'jumpLabel', text(root, 'jumpLabel', options.jumpLabel)));
           const input = root.ownerDocument.createElement('input');
           input.className = 'hw-input'; input.type = 'number'; input.inputMode = 'numeric';
           // Page jumping is navigation, not a field in a surrounding application form.
@@ -93,7 +102,7 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
           input.value = String(item.start); input.dataset.hwJumpInput = ''; input.dataset.hwFilled = 'true'; label.append(input);
           const submit = root.ownerDocument.createElement('button');
           submit.type = 'button'; submit.className = 'hw-button'; submit.dataset.hwJumpSubmit = '';
-          writeContent(submit, 'Pagination', 'goLabel', text(root, 'goLabel', options.goLabel));
+          write(() => writeContent(submit, 'Pagination', 'goLabel', text(root, 'goLabel', options.goLabel)));
           jump.append(label, submit); menu.append(jump);
         }
         details.append(summary, menu); fragment.append(details);
@@ -106,8 +115,9 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
       // At the first or last page the arrow keeps focus: aria-disabled only.
       const unavailable = blocked() || !!initiallyDisabled.get(node);
       const bound = target === 'previous' ? page === 1 : target === 'next' ? page === total : false;
-      node.setAttribute('aria-disabled', String(unavailable || bound));
-      if (node.localName === 'button') node.toggleAttribute('disabled', unavailable);
+      const native = node.localName === 'button' && unavailable;
+      node.setAttribute('aria-disabled', String(!native && (unavailable || bound)));
+      if (node.localName === 'button') node.toggleAttribute('disabled', native);
     }
     if (options.hideOnSinglePage ?? root.dataset.hwHideSingle === 'true') root.hidden = total === 1;
   };
@@ -116,7 +126,7 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
     const focus = !!container?.contains(root.ownerDocument.activeElement);
     page = nextPage; close(); render();
     if (focus) container?.querySelector<HTMLElement>(`[data-hw-page="${page}"]`)?.focus();
-    emit(root, {page}); options.onPageChange?.(page);
+    emit<'Pagination'>(root, {page}); options.onPageChange?.(page);
   };
   const jump = (target: Element) => {
     const input = target.closest('.hw-pagination-jump')?.querySelector<HTMLInputElement>('[data-hw-jump-input]');

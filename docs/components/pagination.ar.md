@@ -1,12 +1,12 @@
 ---
 source:
   summary: 2f0d558dc7da
-  example: 583974c16cc3
-  variants-and-states: 32d85dbe95e5
-  api: 7dd153045d85
+  example: 3a4c854724f3
+  variants-and-states: 23d85d76ea53
+  api: b238ff4412fe
   accessibility: 9030fd24a5d0
   rtl-and-localisation: 3eb4798a72a5
-  platforms-code-reference: 3ed5a8a565d7
+  platforms-code-reference: 5e7b914f4275
 ---
 # ترقيم الصفحات
 
@@ -42,7 +42,7 @@ source:
 <Pagination
   label="صفحات الطلبات"
   :total-pages="10"
-  :default-value="1"
+  :default-page="1"
   previous-label="الصفحة السابقة"
   next-label="الصفحة التالية"
   :get-page-label="(page: number) => `الصفحة ${page}`"
@@ -109,7 +109,7 @@ export class BasicExample {
 <Pagination
   label="صفحات الطلبات"
   :total-pages="20"
-  :default-value="6"
+  :default-page="6"
   previous-label="الصفحة السابقة"
   next-label="الصفحة التالية"
   :get-page-label="(page: number) => `الصفحة ${page}`"
@@ -175,7 +175,7 @@ export class MiddleExample {
 <Pagination
   label="صفحات الطلبات"
   :total-pages="10"
-  :default-value="3"
+  :default-page="3"
   disabled
   previous-label="الصفحة السابقة"
   next-label="الصفحة التالية"
@@ -242,7 +242,7 @@ export class DisabledExample {
 <Pagination
   label="صفحات الطلبات"
   :total-pages="250"
-  :default-value="1"
+  :default-page="1"
   previous-label="الصفحة السابقة"
   next-label="الصفحة التالية"
   :get-page-label="(page: number) => `الصفحة ${page}`"
@@ -291,14 +291,14 @@ export class LongRangeExample {
 | `disabled` | `boolean` | `false` | — |
 | `hideOnSinglePage` | `boolean` | `false` | — |
 | `label` | `string` | `false` | — |
-| `getPageLabel` | `(page: number) => string` | `false` | — |
+| `getPageLabel` | `string \| ((page: number) => string)` | `false` | — |
 | `formatPage` | `(page: number) => string` | `false` | — |
-| `getGapLabel` | `(start: number, end: number) => string` | `false` | — |
+| `getGapLabel` | `string \| ((start: number, end: number) => string)` | `false` | — |
 | `jumpLabel` | `string` | `false` | — |
 | `goLabel` | `string` | `false` | — |
 | `onPageChange` | `(page: number) => void` | `false` | — |
 
-ليس لترقيم الصفحات شكل يقتصر على ورقة الأنماط: فالترميز تولّده `createPagination` أو يُكتب يدويًا. اكتب عنصر `nav` بالصنف `hw-pagination` مع `data-hw="pagination"`، ثم إمّا عناصر تحكم مكتوبة في الترميز تحمل الخاصية `data-hw-page`، وقيمتها previous أو next أو رقم صفحة (ويحمل السهمان أيضًا `data-hw-previous` أو `data-hw-next`، وتعكس ورقة الأنماط اتجاه سهم الصفحة السابقة عبر `data-hw-previous`)، وإمّا عنصرًا يحمل `data-hw-pagination-items` بين السهمين، يملؤه المتحكم بأزرار الصفحات وعناصر الإظهار والإخفاء بعلامة الحذف. ويقرأ المتحكم من الجذر `data-hw-total` و`data-hw-current` و`data-hw-siblings` و`data-hw-hide-single`؛ وتحمل `data-hw-page-label` و`data-hw-gap-label`، والخاصيتان المقابلتان لتسمية حقل الانتقال وتسمية زر الانتقال، الأسماءَ، مع {page} و{start} و{end} مواضعَ للقيم. ولا تنشر الخيارات قيمة افتراضية في الإصدار 0.3.0؛ ويأخذ الإصدار المنشور الصفحة 1 صفحةً حالية عندما لا تُمرَّر أي صفحة، ويأخذ `siblingCount` بالقيمة 1. ويجب أن تكون `totalPages` عددًا صحيحًا موجبًا آمنًا، وإلا طرح المتحكم خطأً. ومع حاوية البنود تكون `getPageLabel` و`getGapLabel` و`jumpLabel` و`goLabel` مطلوبة، خياراتٍ أو خصائص على الجذر. وتتلقى `onPageChange` الصفحة الجديدة. وللمتحكم الذي تُرجعه الدالة `page` و`select(page)` و`destroy()`؛ وتتجاهل `select` الصفحة التي ليست عددًا صحيحًا داخل النطاق، والصفحة الحالية، وترقيم الصفحات المعطَّل، وتعيد `destroy` العناصر الأبناء والخصائص الأصلية.
+ليس لترقيم الصفحات شكل يقتصر على ورقة الأنماط: فالترميز تولّده `createPagination` أو يُكتب يدويًا. اكتب عنصر `nav` بالصنف `hw-pagination` مع `data-hw="pagination"`، ثم إمّا عناصر تحكم مكتوبة في الترميز تحمل الخاصية `data-hw-page`، وقيمتها previous أو next أو رقم صفحة (ويحمل السهمان أيضًا `data-hw-previous` أو `data-hw-next`، وتعكس ورقة الأنماط اتجاه سهم الصفحة السابقة عبر `data-hw-previous`)، وإمّا عنصرًا يحمل `data-hw-pagination-items` بين السهمين، يملؤه المتحكم بأزرار الصفحات وعناصر الإظهار والإخفاء بعلامة الحذف. ويقرأ المتحكم من الجذر `data-hw-total` و`data-hw-current` و`data-hw-siblings` و`data-hw-hide-single`؛ وتحمل `data-hw-page-label` و`data-hw-gap-label`، والخاصيتان المقابلتان لتسمية حقل الانتقال وتسمية زر الانتقال، الأسماءَ، مع {page} و{start} و{end} مواضعَ للقيم. ولا تصرّح الخيارات بقيمة افتراضية؛ ودونها تكون الصفحة 1 هي الصفحة الحالية، وتكون قيمة `siblingCount` هي 1. ويجب أن تكون `totalPages` عددًا صحيحًا موجبًا آمنًا، وإلا طرح المتحكم خطأً. ومع حاوية البنود تكون `getPageLabel` و`getGapLabel` و`jumpLabel` و`goLabel` مطلوبة، خياراتٍ أو خصائص على الجذر أو عبر `enhance()`. وتتلقى `onPageChange` الصفحة الجديدة. وللمتحكم الذي تُرجعه الدالة `page` و`select(page)` و`destroy()`؛ وتتجاهل `select` الصفحة التي ليست عددًا صحيحًا داخل النطاق، والصفحة الحالية، وترقيم الصفحات المعطَّل، وتعيد `destroy` العناصر الأبناء والخصائص الأصلية.
 
 يمنع التحديدَ الخيارُ `disabled`، والخاصية `aria-disabled="true"` على الجذر، وعنصر `fieldset` معطَّل يحيط بالمكوّن. ويُخفي الخيار `hideOnSinglePage`، والخاصية `data-hw-hide-single` بالقيمة `true`، ترقيمَ الصفحات ذا الصفحة الواحدة؛ ولا أثر للخاصية بأي قيمة أخرى.
 
@@ -312,21 +312,21 @@ export class LongRangeExample {
 | `defaultPage` | `number` | `false` | `1` |
 | `totalPages` | `number` | `true` | — |
 | `onPageChange` | `(page: number) => void` | `false` | — |
-| `previousLabel` | `string` | `true` | — |
-| `nextLabel` | `string` | `true` | — |
-| `getPageLabel` | `(page: number) => string` | `true` | — |
+| `previousLabel` | `string` | `false` | — |
+| `nextLabel` | `string` | `false` | — |
+| `getPageLabel` | `string \| ((page: number) => string)` | `false` | — |
 | `formatPage` | `(page: number) => ReactNode` | `false` | — |
 | `siblingCount` | `number` | `false` | `1` |
 | `disabled` | `boolean` | `false` | `false` |
 | `hideOnSinglePage` | `boolean` | `false` | `false` |
-| `getGapLabel` | `(start: number, end: number) => string` | `true` | — |
-| `jumpLabel` | `string` | `true` | — |
-| `goLabel` | `string` | `true` | — |
+| `getGapLabel` | `string \| ((start: number, end: number) => string)` | `false` | — |
+| `jumpLabel` | `string` | `false` | — |
+| `goLabel` | `string` | `false` | — |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `string` | `false` | — |
 
-تجعل `page` مع `onPageChange` الصفحة متحكَّمًا فيها، وتضبط `defaultPage` صفحة البداية لترقيم صفحات غير متحكَّم فيه. وتُقيَّد الصفحة بنطاق `totalPages`. والخصائص `previousLabel` و`nextLabel` و`getPageLabel` و`getGapLabel` و`jumpLabel` و`goLabel` نصوص مطلوبة يوفّرها التطبيق، ويحتاج ترقيم الصفحات إلى اسم من `label` أو `aria-label` أو `aria-labelledby`. والقيمة الافتراضية لـ`formatPage` هي الدالة String، ويمكن أن تُرجع محتوى React. وتضبط `siblingCount` عدد أزرار الصفحات على كل جانب من الصفحة الحالية. وتمنع `disabled` التحديد، وتُخفي `hideOnSinglePage` المعلم عندما تكون قيمة `totalPages` هي 1. وتصل خصائص عنصر `nav` الأصلي الأخرى إلى المعلم، ويصل المرجع إلى العنصر نفسه.
+تجعل `page` مع `onPageChange` الصفحة متحكَّمًا فيها، وتضبط `defaultPage` صفحة البداية لترقيم صفحات غير متحكَّم فيه. وتُقيَّد الصفحة بنطاق `totalPages`. والخصائص `previousLabel` و`nextLabel` و`getPageLabel` و`getGapLabel` و`jumpLabel` و`goLabel` نصوص مطلوبة، تُعطى هنا أو للتطبيق كله عبر `HawiyahProvider`. ويمكن أن تكون `getPageLabel` سلسلة نصية يقوم فيها {page} مقام الرقم، و`getGapLabel` سلسلة نصية فيها {start} و{end}. ويحتاج ترقيم الصفحات إلى اسم من `label` أو `aria-label` أو `aria-labelledby`. والقيمة الافتراضية لـ`formatPage` هي الدالة String، ويمكن أن تُرجع محتوى React. وتضبط `siblingCount` عدد أزرار الصفحات على كل جانب من الصفحة الحالية. وتمنع `disabled` التحديد، وتُخفي `hideOnSinglePage` المعلم عندما تكون قيمة `totalPages` هي 1. وتصل خصائص عنصر `nav` الأصلي الأخرى إلى المعلم، ويصل المرجع إلى العنصر نفسه.
 
 ### Vue
 
@@ -334,23 +334,23 @@ export class LongRangeExample {
 
 | الاسم | الفئة | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- | --- |
-| `modelValue` | prop | `number` | `false` | — |
-| `defaultValue` | prop | `number` | `false` | `1` |
 | `totalPages` | prop | `number` | `true` | — |
 | `label` | prop | `string` | `false` | — |
-| `previousLabel` | prop | `string` | `true` | — |
-| `nextLabel` | prop | `string` | `true` | — |
-| `getPageLabel` | prop | `(page: number) => string` | `true` | — |
+| `previousLabel` | prop | `string` | `false` | — |
+| `nextLabel` | prop | `string` | `false` | — |
+| `getPageLabel` | prop | `string \| ((page: number) => string)` | `false` | — |
 | `formatPage` | prop | `(page: number) => string` | `false` | — |
 | `siblingCount` | prop | `number` | `false` | `1` |
 | `disabled` | prop | `boolean` | `false` | `false` |
 | `hideOnSinglePage` | prop | `boolean` | `false` | `false` |
-| `getGapLabel` | prop | `(start: number, end: number) => string` | `true` | — |
-| `jumpLabel` | prop | `string` | `true` | — |
-| `goLabel` | prop | `string` | `true` | — |
-| `update:modelValue` | event | `(value: number) => void` | `false` | — |
+| `getGapLabel` | prop | `string \| ((start: number, end: number) => string)` | `false` | — |
+| `jumpLabel` | prop | `string` | `false` | — |
+| `goLabel` | prop | `string` | `false` | — |
+| `page` | prop | `number` | `false` | — |
+| `defaultPage` | prop | `number` | `false` | `1` |
+| `update:page` | event | `(value: number) => void` | `false` | — |
 
-يربط `v-model` الصفحة، وتضبط `defaultValue` صفحة البداية لترقيم صفحات غير متحكَّم فيه؛ ويحمل الحدث `update:modelValue` الصفحة الجديدة. وتسمّي `label` المعلم، والتسميات والدالتان `getPageLabel` و`getGapLabel` مطلوبة. والقيمة الافتراضية لـ`formatPage` هي الدالة String، وتُرجع سلسلة نصية. وتسلك `siblingCount` و`disabled` و`hideOnSinglePage` السلوك نفسه كما في React. ولا يقرأ الإصدار المنشور أي منفذ.
+اربط `page` عبر `v-model`؛ وتضبط `defaultPage` صفحة البداية لترقيم صفحات غير متحكَّم فيه؛ ويحمل الحدث `update:page` الصفحة الجديدة. وتسمّي `label` المعلم، والتسميات الأخرى و`getPageLabel` و`getGapLabel` مطلوبة، هنا أو عبر `HawiyahProvider`. وتأخذ `getPageLabel` و`getGapLabel` دالة أو سلسلة نصية، كما في React. والقيمة الافتراضية لـ`formatPage` هي الدالة String، وتُرجع سلسلة نصية. وتسلك `siblingCount` و`disabled` و`hideOnSinglePage` السلوك نفسه كما في React. ولا يقرأ الإصدار المنشور أي منفذ.
 
 ### Angular
 
@@ -364,19 +364,19 @@ export class LongRangeExample {
 | `label` | input | `string` | `false` | `''` |
 | `page` | input | `number` | `false` | `1` |
 | `totalPages` | input | `number` | `false` | `1` |
-| `previousLabel` | input | `string` | `true` | — |
-| `nextLabel` | input | `string` | `true` | — |
-| `getPageLabel` | input | `(page: number) => string` | `true` | — |
+| `previousLabel` | input | `string` | `false` | `''` |
+| `nextLabel` | input | `string` | `false` | `''` |
+| `getPageLabel` | input | `string \| ((page: number) => string)` | `false` | — |
 | `formatPage` | input | `(page: number) => string` | `false` | — |
 | `siblingCount` | input | `number` | `false` | `1` |
 | `disabled` | input | `boolean` | `false` | `false` |
 | `hideOnSinglePage` | input | `boolean` | `false` | `false` |
-| `getGapLabel` | input | `(start: number, end: number) => string` | `true` | — |
-| `jumpLabel` | input | `string` | `true` | — |
-| `goLabel` | input | `string` | `true` | — |
+| `getGapLabel` | input | `string \| ((start: number, end: number) => string)` | `false` | — |
+| `jumpLabel` | input | `string` | `false` | `''` |
+| `goLabel` | input | `string` | `false` | `''` |
 | `pageChange` | output | `number` | `false` | — |
 
-يعرض `HwPaginationComponent` (`hw-pagination`) العنصر `nav`. اربط `[(page)]` ربطًا ثنائي الاتجاه بالصفحة الحالية؛ ويُرسل المُخرج `pageChange` الصفحة الجديدة. والقيمة الافتراضية لـ`totalPages` هي 1. ويُربط مُدخل الدالة، مثل `getPageLabel`، بخاصية في مكوّن التطبيق الذي يضمّ ترقيم الصفحات، لأن القالب لا يستطيع تعريف دالة سهمية. ويحتاج ترقيم الصفحات إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-pagination`. والقيمة الافتراضية لـ`formatPage` هي الدالة String. وتسلك `siblingCount` و`disabled` و`hideOnSinglePage` السلوك نفسه كما في React.
+يعرض `HwPaginationComponent` (`hw-pagination`) العنصر `nav`. اربط `[(page)]` ربطًا ثنائي الاتجاه بالصفحة الحالية؛ ويُرسل المُخرج `pageChange` الصفحة الجديدة. والقيمة الافتراضية لـ`totalPages` هي 1. ويُربط مُدخل الدالة، مثل `getPageLabel`، بخاصية في مكوّن التطبيق الذي يضمّ ترقيم الصفحات، لأن القالب لا يستطيع تعريف دالة سهمية؛ ولا تحتاج السلسلة النصية التي يقوم فيها {page} مقام الرقم إلى خاصية. ويمكن أن يعطي `provideHawiyah` كل التسميات ما عدا `label` للتطبيق كله. ويحتاج ترقيم الصفحات إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-pagination`. والقيمة الافتراضية لـ`formatPage` هي الدالة String. وتسلك `siblingCount` و`disabled` و`hideOnSinglePage` السلوك نفسه كما في React.
 
 ## إمكانية الوصول
 
@@ -413,5 +413,5 @@ export class LongRangeExample {
 ### المصادر
 
 - تربط [ملاحظات ترقيم الصفحات](../nic-pagination.md) نطاقات الصفحات المعروضة، وهندسة عناصر التحكم، والخط السفلي للصفحة الحالية، وعناصر الإظهار والإخفاء، ومظهر الأجهزة المحمولة، الواردة في ورقة أنماط كود المنصات المزوَّدة وبرنامجه النصي، وتذكر درجة الثقة في بعض عمليات الربط.
-- تسجّل [ملاحظات ترقيم الصفحات](../nic-pagination.md) قرار الإصدار 0.3.0 بأن يحمل السهم عند الحدّ `aria-disabled` ويحتفظ بالتركيز، وبأن تحتفظ هوية بـ`siblingCount` بينما تتبع الدالة المساعدة المشتركة نطاقات الصفحات الافتراضية في المصدر.
+- تسجّل [ملاحظات ترقيم الصفحات](../nic-pagination.md) القرار بأن يحمل السهم عند الحدّ `aria-disabled` ويحتفظ بالتركيز، وبأن تحتفظ هوية بـ`siblingCount` بينما تتبع الدالة المساعدة المشتركة نطاقات الصفحات الافتراضية في المصدر.
 - لا يُنقل تحميل البيانات وتصفيتها والتمرير من المصدر، كما تذكر [ملاحظات ترقيم الصفحات](../nic-pagination.md)؛ فهي تبقى من مسؤولية التطبيق.

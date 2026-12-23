@@ -37,7 +37,7 @@ The footer names each group of links with a heading and gives each navigation re
       ],
     },
   ]}
-  legal="Example Portal, all rights reserved."
+  copyright="Example Portal, all rights reserved."
   legalLinks={[
     { label: 'Privacy policy', href: '/privacy' },
     { label: 'Terms of use', href: '/terms' },
@@ -206,11 +206,9 @@ Table: Attributes of the hw-portal-footer element
 | Option | Type | Required | Default |
 | --- | --- | --- | --- |
 | `class` | `'hw-portal-footer'` | `true` | — |
+| `data-on-color` | `boolean` | `false` | — |
 
-> [!NOTE]
-> These classes and attributes are read from the published stylesheet and are outside the stable contract of 0.3.0.
-
-PortalFooter has no JavaScript controller. The markup is the API: write a `footer` with the class `hw-portal-footer`. Inside it, a `div` with the class `hw-portal-footer-main` holds the groups, and a `div` with the class `hw-portal-footer-bottom` holds the legal text and the legal links. A brand region is a `div` with the class `hw-portal-footer-brand`, which holds an optional `div` with the class `hw-portal-footer-brand-marks` for artwork or a name, and a paragraph for the description. Each group of links is a `nav` with the class `hw-portal-footer-group`, an `aria-label` and a second-level heading with the same text, followed by a list with the class `hw-portal-footer-links`. A section with the class `hw-portal-footer-support` and a `div` with the class `hw-portal-footer-support-content` hold support content; the legal links stand in a `nav` with the class `hw-portal-footer-legal`, and `hw-portal-footer-partners` holds partner artwork. A link that opens a new window carries the indicator class `hw-portal-footer-external` and a text with the class `hw-sr-only` that names the behaviour. Write `aria-label` on each `nav` and on the support section, and, where a brand holds only artwork, on the brand marks with `role="group"`.
+PortalFooter has no JavaScript controller. The markup is the API: write a `footer` with the class `hw-portal-footer`. Inside it, a `div` with the class `hw-portal-footer-main` holds the groups, and a `div` with the class `hw-portal-footer-bottom` holds the legal text and the legal links. A brand region is a `div` with the class `hw-portal-footer-brand`, which holds an optional `div` with the class `hw-portal-footer-brand-marks` for artwork or a name, and a paragraph for the description. Each group of links is a `nav` with the class `hw-portal-footer-group`, an `aria-label` and a heading with the same text, on the second level or on the one that the page needs, followed by a list with the class `hw-portal-footer-links`. A section with the class `hw-portal-footer-support` and a `div` with the class `hw-portal-footer-support-content` hold support content; the legal links stand in a `nav` with the class `hw-portal-footer-legal`, and `hw-portal-footer-partners` holds partner artwork. A link that opens a new window carries the indicator class `hw-portal-footer-external` and a text with the class `hw-sr-only` that names the behaviour. Write `aria-label` on each `nav` and on the support section, and, where a brand holds only artwork, on the brand marks with `role="group"`.
 
 ### React
 
@@ -221,18 +219,19 @@ Table: Props of PortalFooter
 | `brand` | `ReactNode` | `false` | — |
 | `brandLabel` | `string` | `false` | — |
 | `description` | `ReactNode` | `false` | — |
-| `legal` | `ReactNode` | `false` | — |
 | `groups` | `readonly PortalFooterGroup[]` | `false` | `[]` |
 | `partners` | `ReactNode` | `false` | — |
-| `externalLabel` | `string` | `true` | — |
+| `externalLabel` | `string` | `false` | — |
 | `links` | `readonly PortalFooterLink[]` | `false` | — |
 | `legalLinks` | `readonly PortalFooterLink[]` | `false` | `[]` |
 | `legalLinksLabel` | `string` | `false` | — |
 | `support` | `ReactNode` | `false` | — |
 | `supportLabel` | `string` | `false` | — |
 | `navigationLabel` | `string` | `false` | — |
+| `copyright` | `ReactNode` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-`externalLabel` is required: it is the text that assistive technology reads after a link marked `external`. `links` renders the first navigation group and needs `navigationLabel`, which names the region and is its heading. Each entry of `groups` has a `title` and its `links`; the title names the region and is its heading, and a group without links is omitted. Each link has a `label`, an `href` and an optional `external` flag; with it the link opens in a new window with the link types noopener and noreferrer and shows an indicator. `legalLinks` renders a navigation region at the bottom and needs `legalLinksLabel`, and `legal` is the line of text before it. `brand` is renderable content for the brand region, such as artwork or a name; `brandLabel` names that region as a group and is the accessible name of an artwork-only brand. `description` is a paragraph in the brand region. `support` renders a section with `supportLabel` as its name and its heading, `partners` renders at the bottom, and children render in an extra region of the main area. Every label, title and text is supplied by the application; `groups` and `legalLinks` default to an empty array, and the component also accepts the attributes of a `footer` element.
+`externalLabel` is the text that assistive technology reads after a link marked `external`. Give `externalLabel` here, or once for all components with `HawiyahProvider`. `links` renders the first navigation group and needs `navigationLabel`, which names the region and is its heading. Each entry of `groups` has a `title` and its `links`; the title names the region and is its heading, and a group without links is omitted. Each link has a `label`, an `href` and an optional `external` flag; with it the link opens in a new window with the link types noopener and noreferrer and shows an indicator. `legalLinks` renders a navigation region at the bottom and needs `legalLinksLabel`, and `copyright` is the line of text before it. `brand` is renderable content for the brand region, such as artwork or a name; `brandLabel` names that region as a group and is the accessible name of an artwork-only brand. `description` is a paragraph in the brand region. `support` renders a section with `supportLabel` as its name and its heading, `partners` renders at the bottom, and children render in an extra region of the main area. Every label, title and text is supplied by the application; `groups` and `legalLinks` default to an empty array. `headingLevel` sets the level of the headings of the groups and of the support section, from 1 to 6, and is 2 where it is not given; the component also accepts the attributes of a `footer` element.
 
 ### Vue
 
@@ -250,13 +249,14 @@ Table: Props, events and slots of PortalFooter
 | `navigationLabel` | prop | `string` | `false` | — |
 | `legalLinksLabel` | prop | `string` | `false` | — |
 | `supportLabel` | prop | `string` | `false` | — |
-| `externalLabel` | prop | `string` | `true` | — |
+| `externalLabel` | prop | `string` | `false` | — |
 | `brand` | slot | — | `false` | — |
 | `support` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
 | `partners` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-`externalLabel` is required and is read by assistive technology after a link marked `external`. `links` renders the first navigation group and needs `navigationLabel`, `groups` renders further groups named by their `title`, and `legalLinks` renders the legal navigation and needs `legalLinksLabel`; `links`, `groups` and `legalLinks` default to an empty array. A link has a `label`, an `href` and an optional `external` flag, and an external link opens in a new window with the link types noopener and noreferrer. `copyright` is the line of text at the bottom, which Vue names `copyright` where React names it `legal`. `brand` is a text that the component writes in a `strong` element after the content of the `brand` slot, and `brandLabel` names that region as a group. `description` is a paragraph in the brand region. The `support` slot renders a section named by `supportLabel`, the `partners` slot renders at the bottom, and the default slot renders in an extra region of the main area. The table lists the four slots because the published build reads them; the declaration types none.
+`externalLabel` is read by assistive technology after a link marked `external`. Give `externalLabel` here, or once for all components with `createHawiyah` or `HawiyahProvider`. `links` renders the first navigation group and needs `navigationLabel`, `groups` renders further groups named by their `title`, and `legalLinks` renders the legal navigation and needs `legalLinksLabel`; `links`, `groups` and `legalLinks` default to an empty array. A link has a `label`, an `href` and an optional `external` flag, and an external link opens in a new window with the link types noopener and noreferrer. `copyright` is the line of text at the bottom. `headingLevel` sets the level of the headings of the groups and of the support section, from 1 to 6. `brand` is a text that the component writes in a `strong` element after the content of the `brand` slot, and `brandLabel` names that region as a group. `description` is a paragraph in the brand region. The `support` slot renders a section named by `supportLabel`, the `partners` slot renders at the bottom, and the default slot renders in an extra region of the main area. The table lists the four slots because the published build reads them; the declaration types none.
 
 ### Angular
 
@@ -274,19 +274,20 @@ Table: Inputs, outputs and content of hw-portal-footer
 | `legalLinks` | input | `readonly HwPortalFooterLink[]` | `false` | `[]` |
 | `legalLinksLabel` | input | `string` | `false` | `''` |
 | `supportLabel` | input | `string` | `false` | `''` |
-| `externalLabel` | input | `string` | `true` | — |
+| `externalLabel` | input | `string` | `false` | `''` |
 | `[hwFooterBrand]` | content | — | `false` | — |
 | `[hwFooterSupport]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
 | `[hwFooterPartners]` | content | — | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-`HwPortalFooterComponent` applies to `hw-portal-footer` and renders the `footer` inside the host element. `externalLabel` is required and is read by assistive technology after a link marked `external`. `links` renders the first navigation group and needs `navigationLabel`, `groups` renders further groups named by their `title`, and `legalLinks` renders the legal navigation and needs `legalLinksLabel`. A link has a `label`, an `href` and an optional `external` flag, and an external link opens in a new window with the link types noopener and noreferrer. `copyright` is the line of text at the bottom. `brand` is a text that the component writes in a `strong` element, after any content marked `hwFooterBrand`, and `brandLabel` names that region as a group. `description` is a paragraph in the brand region. Content marked `hwFooterSupport` fills the support section, which is shown only when it has content and then needs `supportLabel`; otherwise the section stays in the document with the `hidden` attribute, no heading and no name. Content marked `hwFooterPartners` renders at the bottom, and other content renders in an extra region of the main area.
+`HwPortalFooterComponent` applies to `hw-portal-footer` and renders the `footer` inside the host element. `externalLabel` is read by assistive technology after a link marked `external`. Give `externalLabel` here, or once for all components with `provideHawiyah`. `links` renders the first navigation group and needs `navigationLabel`, `groups` renders further groups named by their `title`, and `legalLinks` renders the legal navigation and needs `legalLinksLabel`. A link has a `label`, an `href` and an optional `external` flag, and an external link opens in a new window with the link types noopener and noreferrer. `copyright` is the line of text at the bottom. `headingLevel` sets the level of the headings of the groups and of the support section, from 1 to 6. `brand` is a text that the component writes in a `strong` element, after any content marked `hwFooterBrand`, and `brandLabel` names that region as a group. `description` is a paragraph in the brand region. Content marked `hwFooterSupport` fills the support section, which is shown only when it has content and then needs `supportLabel`; otherwise the section stays in the document with the `hidden` attribute, no heading and no name. Content marked `hwFooterPartners` renders at the bottom, and other content renders in an extra region of the main area.
 
 ## Accessibility
 
 PortalFooter renders a native `footer` element, which the browser exposes as the content information landmark of the page when it is not inside an `article`, `aside`, `main`, `nav` or `section` element. Each group of links is a `nav` element with an accessible name, so a reader of landmarks can tell the groups apart.
 
-- A group has a second-level heading that repeats its name, so the footer is also readable by headings. Place the footer after the main content, in a page whose heading order allows second-level headings there.
+- A group has a heading that repeats its name, so the footer is also readable by headings. The heading is on the second level unless `headingLevel` sets another. Place the footer after the main content, with headings on a level that the heading order of the page allows there.
 - Give every region a different name. Two navigation regions with the same name give a reader of landmarks no way to tell them apart, and the component takes each name from the application.
 - A link marked `external` opens a new window, shows an indicator that assistive technology does not read, and carries the text of `externalLabel` in its name, so the reader is told that the link opens a new window.
 - Where a brand is artwork only, give `brandLabel` so that the region has a name; React and Vue report an unnamed brand region when the content has none, and Angular reports it only in development mode.

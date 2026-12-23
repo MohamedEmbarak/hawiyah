@@ -1,0 +1,53 @@
+{
+  "entries": [
+    {
+      "id": "tabs",
+      "name": "<value>",
+      "expression": "item.value",
+      "approvedBy": "lead",
+      "reason": "Tabs renders each panel from the slot named after the value of its item (slots[item.value] in the published build), else from the item content."
+    },
+    {
+      "id": "tabs",
+      "name": "tab:<value>",
+      "expression": "`tab:${item.value}`",
+      "approvedBy": "lead",
+      "reason": "Tabs renders the text of each tab, in the tab list and in the overflow menu, from the slot tab:<value> (slots[`tab:${item.value}`] in the published build), else from the item label."
+    },
+    {
+      "id": "table",
+      "name": "cell-<key>",
+      "expression": "`cell-${column.key}`",
+      "approvedBy": "lead",
+      "reason": "Table renders each body cell from the slot cell-<column key> (slots[`cell-${column.key}`] in dist/display.js of the published build), else from the column cell function or the row value."
+    },
+    {
+      "id": "data-table",
+      "name": "cell-<key>",
+      "expression": "`cell-${column.key}`",
+      "approvedBy": "lead",
+      "reason": "DataTable renders each body cell from the slot cell-<column key> (slots[`cell-${column.key}`] in dist/content.js of the published build), else from the row value."
+    },
+    {
+      "id": "description-list",
+      "name": "item:<index>",
+      "expression": "`item:${index}`",
+      "approvedBy": "lead",
+      "reason": "DescriptionList renders the description of item <index> from the slot item:<index> (slots[`item:${index}`] in dist/content.js of the published build), else from item.description."
+    },
+    {
+      "id": "timeline",
+      "name": "<id>",
+      "expression": "item.id",
+      "approvedBy": "lead",
+      "reason": "Timeline renders additional content of an item from the slot named after the item id (slots[item.id] in dist/content.js of the published build)."
+    },
+    {
+      "id": "notification-list",
+      "name": "<id>",
+      "expression": "item.id",
+      "approvedBy": "lead",
+      "reason": "NotificationList renders additional content of an item from the slot named after the item id (slots[item.id] in dist/patterns.js of the published build)."
+    }
+  ]
+}

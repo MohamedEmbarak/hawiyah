@@ -3,7 +3,7 @@ source:
   summary: a48e3f6317bd
   example: e50f7ea09221
   variants-and-states: 1988f9ea1570
-  api: c8fcad7e5fda
+  api: ab2f5eda01ed
   accessibility: a3734807eb6c
   rtl-and-localisation: 9937b7564a17
   platforms-code-reference: a4d0b1f05936
@@ -146,10 +146,7 @@ template: `<hw-mobile-top-bar [headingLevel]="2" title="المستندات ال�
 | الخيار | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- |
 | `class` | `'hw-mobile-top-bar'` | `true` | — |
-| `data-variant` | `'main'` | `false` | — |
-
-> [!NOTE]
-> تُقرأ هذه الأصناف والخصائص من ورقة الأنماط المنشورة، وهي خارج الواجهة المستقرة للإصدار 0.3.0.
+| `data-variant` | `'main' \| 'internal'` | `false` | — |
 
 ليس للترويسة العلوية للجوال متحكم في JavaScript، ولا تحتاج إلى استدعاء `enhance()`. فالترميز هو واجهتها البرمجية: اكتب عنصر `header` بالصنف `hw-mobile-top-bar`. ومنطقة البداية الاختيارية عنصر `div` بالصنف `hw-mobile-top-bar-leading`، يحتوي على رابط الرجوع (عنصر `a` بالصنف `hw-mobile-top-bar-back`) أو على عنصر تحكم من التطبيق. ويحتوي عنصر `div` بالصنف `hw-mobile-top-bar-copy` على العنوان، وهو عنصر عنوان بالصنف `hw-mobile-top-bar-title`، وعلى العنوان الفرعي، وهو فقرة بالصنف `hw-mobile-top-bar-subtitle`. ويحتوي عنصر `div` الاختياري بالصنف `hw-mobile-top-bar-actions` على الإجراءات. وليس لرابط الرجوع نص، فيكتب المطوّر الخاصية `aria-label` الخاصة به، وأيقونةً من أيقونات الحزم تحمل `data-directional="true"`، فتعكسها ورقة الأنماط في الصفحات المكتوبة من اليمين إلى اليسار. وتكبّر الخاصية `data-variant="main"` العنوان؛ ودونها يكون للشريط مظهر الصفحة الداخلية.
 
@@ -162,7 +159,7 @@ template: `<hw-mobile-top-bar [headingLevel]="2" title="المستندات ال�
 | `title` | `ReactNode` | `true` | — |
 | `subtitle` | `ReactNode` | `false` | — |
 | `variant` | `'main' \| 'internal'` | `false` | `'internal'` |
-| `headingLevel` | `1 \| 2 \| 3` | `false` | `1` |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 | `leading` | `ReactNode` | `false` | — |
 | `actions` | `ReactNode` | `false` | — |
 | `backHref` | `string` | `false` | — |
@@ -179,7 +176,7 @@ template: `<hw-mobile-top-bar [headingLevel]="2" title="المستندات ال�
 | `title` | prop | `string` | `true` | — |
 | `subtitle` | prop | `string` | `false` | — |
 | `variant` | prop | `'main' \| 'internal'` | `false` | `'internal'` |
-| `headingLevel` | prop | `1 \| 2 \| 3` | `false` | `1` |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `1` |
 | `backHref` | prop | `string` | `false` | — |
 | `backLabel` | prop | `string` | `false` | — |
 | `leading` | slot | — | `false` | — |
@@ -199,7 +196,7 @@ template: `<hw-mobile-top-bar [headingLevel]="2" title="المستندات ال�
 | `title` | input | `string` | `true` | — |
 | `subtitle` | input | `string` | `false` | `''` |
 | `variant` | input | `'main' \| 'internal'` | `false` | `'internal'` |
-| `headingLevel` | input | `1 \| 2 \| 3` | `false` | `1` |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `1` |
 | `backHref` | input | `string` | `false` | `''` |
 | `backLabel` | input | `string` | `false` | `''` |
 | `[hwTopBarLeading]` | content | — | `false` | — |

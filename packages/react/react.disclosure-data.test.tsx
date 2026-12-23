@@ -59,7 +59,7 @@ describe('Tooltip', () => {
 });
 
 describe('Accordion', () => {
-  const items = (changed = vi.fn()) => [{ value: 'faq-1', title: <><span className="hw-icon" data-icon="help-circle" aria-hidden="true" />Fees <a href="#fees">details</a></>, content: <><p>Paragraph</p><a href="#more">More</a></>, onOpenChange: changed }];
+  const items = () => [{ value: 'faq-1', title: <><span className="hw-icon" data-icon="help-circle" aria-hidden="true" />Fees <a href="#fees">details</a></>, content: <><p>Paragraph</p><a href="#more">More</a></> }];
   it('[RICH-01][disclosure-data-3] rich title and content render inside the summary and the content region', async () => {
     await render(<Accordion items={items()} />);
     expect(container.querySelector('summary.hw-accordion-trigger a[href="#fees"]')).not.toBeNull(); expect(container.querySelector('summary.hw-accordion-trigger .hw-icon')).not.toBeNull();
@@ -67,10 +67,10 @@ describe('Accordion', () => {
   });
   it('[RICH-02][SHAPE-02] a click on the title link does not toggle; a click on the title text toggles and notifies with the item', async () => {
     const changed = vi.fn();
-    await render(<Accordion items={items(changed)} />);
+    await render(<Accordion items={items()} onExpandedChange={changed} />);
     container.querySelector('a[href="#fees"]')!.addEventListener('click', event => event.preventDefault());
     await click(container.querySelector('a[href="#fees"]')!); expect(changed).not.toHaveBeenCalled();
-    await click(container.querySelector('summary')!); expect(changed).toHaveBeenCalledWith(true); expect(container.querySelector('details')!.open).toBe(true);
+    await click(container.querySelector('summary')!); expect(changed).toHaveBeenCalledExactlyOnceWith(['faq-1']); expect(container.querySelector('details')!.open).toBe(true);
   });
   it('[SHAPE-01] one fixture {value, title, content, open} renders the text and open state', async () => {
     await render(<Accordion items={[{ value: 'a', title: 'A', content: 'Alpha', open: true }, { value: 'b', title: 'B', content: 'Beta' }]} />);
@@ -90,7 +90,9 @@ describe('Collapsible', () => {
     await click(summary); await key(summary, 'Enter'); await key(summary, ' ');
     expect(container.querySelector('details')!.open).toBe(false); expect(changed).not.toHaveBeenCalled();
     await render(<Collapsible label="More" disabled open onOpenChange={changed}>Body</Collapsible>);
-    await click(summary); expect(container.querySelector('details')!.open).toBe(true); expect(changed).not.toHaveBeenCalled();
+    const details = container.querySelector('details')!; await click(summary); expect(details.open).toBe(true); expect(changed).not.toHaveBeenCalled();
+    // A toggle that reaches the element another way, such as find in page, is put back.
+    await act(async () => { details.open = false; details.dispatchEvent(new Event('toggle')); }); expect(details.open).toBe(true); expect(changed).not.toHaveBeenCalled();
   });
 });
 
@@ -188,20 +190,20 @@ describe('Table and DataTable', () => {
 });
 
 describe('PageHeader', () => {
-  it('[PAGE-HEADER-01][layout-3] level chooses the heading element, clamped and truncated', async () => {
-    await render(<PageHeader title="Services" level={2} />);
+  it('[PAGE-HEADER-01][layout-3] headingLevel chooses the heading element, clamped and truncated', async () => {
+    await render(<PageHeader title="Services" headingLevel={2} />);
     expect(container.querySelector('h2')!.textContent).toBe('Services'); expect(container.querySelector('h1')).toBeNull();
     await render(<PageHeader title="Services" />); expect(container.querySelector('h1')).not.toBeNull();
     for (const [level, tag] of [[0, 'h1'], [9, 'h6'], [2.5, 'h2'], [NaN, 'h1']] as const) {
-      await render(<PageHeader title="Services" level={level as 1} />); expect(container.querySelector('.hw-page-header-main h1, .hw-page-header-main h2, .hw-page-header-main h6')!.localName).toBe(tag);
+      await render(<PageHeader title="Services" headingLevel={level as 1} />); expect(container.querySelector('.hw-page-header-main h1, .hw-page-header-main h2, .hw-page-header-main h6')!.localName).toBe(tag);
     }
   });
   it('[RICH-01] a rich title is rendered inside the heading', async () => {
     await render(<PageHeader title={<>Services <a href="#all">all</a></>} />);
     expect(container.querySelector('h1 a[href="#all"]')).not.toBeNull();
   });
-  it('[SSR-01] server HTML with level 3 equals the first client render', async () => {
-    expect(await hydrates(<PageHeader title="Services" level={3} />)).toContain('<h3>');
+  it('[SSR-01] server HTML with headingLevel 3 equals the first client render', async () => {
+    expect(await hydrates(<PageHeader title="Services" headingLevel={3} />)).toContain('<h3>');
   });
 });
 

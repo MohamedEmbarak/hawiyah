@@ -27,7 +27,7 @@ jobs:
       actions: read
     steps:
       - name: Download the checked build of the run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: site-build
           path: site/dist
@@ -47,7 +47,7 @@ jobs:
             echo "site: dist/index.html has an address outside /hawiyah/"; exit 1
           fi
           echo "site: dist/ is a production build under /hawiyah/"
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist
 
@@ -63,4 +63,4 @@ jobs:
     steps:
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

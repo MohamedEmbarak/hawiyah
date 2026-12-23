@@ -14,8 +14,12 @@ for(const [framework,languages] of Object.entries({react:['javascript','typescri
     const preview=page.frameLocator('.hw-ide-frame');
     await expect(preview.locator('.hw-toggle-group')).toHaveCount(6);
     await expect(preview.locator('.hw-toggle-group').first()).toBeVisible();
-    await preview.locator('input[type="radio"]').nth(1).check({force:true});
-    await expect(preview.locator('output')).toHaveText('second');
+    // The preview frame can still reload once after the editor reports ready, and a click on
+    // the frame being replaced is lost. Click again until the new value shows.
+    await expect(async()=>{
+      await preview.locator('input[type="radio"]').nth(1).check({force:true,timeout:5000});
+      await expect(preview.locator('output')).toHaveText('second',{timeout:2000});
+    }).toPass({timeout:30000});
     await expect(page.locator('[data-ide-editor="html"]')).toContainText(`@hawiyah/${framework}`);
     await page.locator('[data-ide-file="js"]').click();
     await expect(page.locator('[data-ide-editor="js"]')).toContainText("import './style.css'");
@@ -66,9 +70,11 @@ const formats: ProjectFormat[] = [
 type CatalogEntry = {id: string; cssClasses: string[]};
 const manifest: {components: CatalogEntry[]} = JSON.parse(readFileSync(new URL('../../components.json',import.meta.url),'utf8'));
 const routeAliases: Record<string,string> = {'file-upload':'upload', 'empty-state':'empty'};
-const catalog = manifest.components.map(entry => ({...entry, id:routeAliases[entry.id] ?? entry.id}));
+// The components of 0.4.0 have their live examples in the public guide (site/), and no page in this earlier local one.
+const onlyInPublicGuide = new Set(['checkbox-group','confirmation-panel','date-fields','error-summary','featured-icon','filter-panel','icon','identifier-field','radio-group','results-view','step-progress','summary-list']);
+const catalog = manifest.components.filter(entry => !onlyInPublicGuide.has(entry.id)).map(entry => ({...entry, id:routeAliases[entry.id] ?? entry.id}));
 
-test('every public catalog entry has a native project, and unknown native recipes are rejected', () => {
+test('every catalog entry of this guide has a native project, and unknown native recipes are rejected', () => {
   expect([...nativeProjectComponents].sort()).toEqual(catalog.map(entry => entry.id).sort());
   expect(() => projectExample('unregistered-example','react','typescript','ar','')).toThrow(/Native project recipe pending/);
 });
@@ -173,9 +179,10 @@ async function checkNativeInteraction(component: string, preview: FrameLocator) 
     const items = preview.locator('details');
     await items.first().locator('summary').press('Enter');
     await expect(items.first()).toHaveAttribute('open','');
-    await expect(preview.locator('output').first()).toHaveText('first:true');
+    await expect(preview.locator('output').first()).toHaveText('first');
     await items.nth(1).locator('summary').press('Enter');
     await expect(items.nth(1)).toHaveAttribute('open',''); await expect(items.first()).not.toHaveAttribute('open','');
+    await expect(preview.locator('output').first()).toHaveText('second');
   } else if (component === 'tabs') {
     const example = preview.locator('[data-tabs-demo="basic"]');
     const tabs = example.getByRole('tab');

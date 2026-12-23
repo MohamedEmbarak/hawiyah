@@ -1,0 +1,48 @@
+{
+  "name": "Code block",
+  "parts": [
+    {
+      "class": "hw-code-block",
+      "element": "figure",
+      "description": "A longer piece of code with a heading.",
+      "attributes": {
+        "data-wrap": ["true"]
+      },
+      "recipe": true,
+      "note": "Markup only, until a component writes it.",
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-block-header",
+      "element": "figcaption, div",
+      "description": "The row above the code.",
+      "recipe": true,
+      "note": "Markup only, until a component writes it.",
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-block-title",
+      "element": "span, p",
+      "description": "The name of the file or of the language.",
+      "recipe": true,
+      "note": "Markup only, until a component writes it.",
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-block-actions",
+      "element": "div",
+      "description": "The buttons beside the name, such as a copy button.",
+      "recipe": true,
+      "note": "Markup only, until a component writes it.",
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-block-content",
+      "element": "pre",
+      "description": "The code itself, which scrolls sideways.",
+      "recipe": true,
+      "note": "Markup only, until a component writes it.",
+      "since": "0.3.0"
+    }
+  ]
+}

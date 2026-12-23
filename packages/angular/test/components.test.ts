@@ -9,6 +9,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { HwCheckboxComponent, HwComboboxComponent, HwSelectComponent, HwTabComponent, HwTabsComponent, HwTextareaComponent, HwTextFieldComponent } from '@hawiyah/angular';
 import * as hawiyah from '@hawiyah/angular';
 import { attributesOf, page } from './fixtures/page';
+import { reach } from '../../core/test/fixtures/reader-focus';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
 afterEach(() => TestBed.resetTestingModule());
@@ -23,15 +24,15 @@ function key(element: Element, key: string) { element.dispatchEvent(new Keyboard
 
 describe('Angular native component behavior', () => {
   for (const component of [HwTextFieldComponent, HwTextareaComponent, HwSelectComponent]) {
-    it(`forwards changing size and visualVariant inputs in ${component.name}`, () => {
-      const fixture = TestBed.createComponent<{size:string; visualVariant:string}>(component);
+    it(`forwards changing size and variant inputs in ${component.name}`, () => {
+      const fixture = TestBed.createComponent<{size:string; variant:string}>(component);
       fixture.componentRef.setInput('label', 'الخدمة');
-      fixture.componentRef.setInput('size', 'sm'); fixture.componentRef.setInput('visualVariant', 'filled');
+      fixture.componentRef.setInput('size', 'sm'); fixture.componentRef.setInput('variant', 'filled');
       fixture.detectChanges();
       const control = fixture.nativeElement.querySelector('input, textarea, select') as HTMLElement;
       expect(control.dataset.size).toBe('sm'); expect(control.dataset.variant).toBe('filled');
       expect(fixture.nativeElement.querySelector(`label[for="${control.id}"]`)).not.toBeNull();
-      fixture.componentRef.setInput('size', 'lg'); fixture.componentRef.setInput('visualVariant', 'outline');
+      fixture.componentRef.setInput('size', 'lg'); fixture.componentRef.setInput('variant', 'outline');
       fixture.detectChanges();
       expect(control.dataset.size).toBe('lg'); expect(control.dataset.variant).toBe('outline');
     });
@@ -53,7 +54,7 @@ describe('Angular native component behavior', () => {
     class Host { city = ''; options = [{value: 'riyadh', label: 'الرياض'}, {value: 'disabled', label: 'Unavailable', disabled: true}, {value:'jeddah', label:'جدة'}]; }
     const fixture = host(Host, `<hw-combobox ${withText.combobox} label="City" controlId="city" [(value)]="city" [options]="options" />`);
     const input = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLInputElement;
-    input.focus(); key(input, 'ArrowDown'); fixture.detectChanges();
+    reach(input); key(input, 'ArrowDown'); fixture.detectChanges();
     expect(input.getAttribute('aria-activedescendant')).toBe('city-option-0');
     key(input, 'ArrowDown'); fixture.detectChanges();
     expect(input.getAttribute('aria-activedescendant')).toBe('city-option-2');
@@ -100,7 +101,7 @@ describe('Angular native component behavior', () => {
 
   it('navigates RTL tabs with disabled skipping and manual activation', () => {
     class Host { tab = 'one'; }
-    const fixture = host(Host, `<hw-tabs ${withText.tabs} label="Sections" direction="rtl" activationMode="manual" [(value)]="tab"><hw-tab value="one" label="One">First</hw-tab><hw-tab value="two" label="Two" [disabled]="true">Second</hw-tab><hw-tab value="three" label="Three">Third</hw-tab></hw-tabs>`);
+    const fixture = host(Host, `<hw-tabs ${withText.tabs} label="Sections" dir="rtl" activationMode="manual" [(value)]="tab"><hw-tab value="one" label="One">First</hw-tab><hw-tab value="two" label="Two" [disabled]="true">Second</hw-tab><hw-tab value="three" label="Three">Third</hw-tab></hw-tabs>`);
     const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLButtonElement>;
     tabs[0]!.focus(); key(tabs[0]!, 'ArrowLeft'); fixture.detectChanges();
     expect(fixture.nativeElement.ownerDocument.activeElement).toBe(tabs[2]);
@@ -116,7 +117,7 @@ describe('Angular native component behavior', () => {
     Component({standalone: true, imports: [hawiyah.HwRadioGroupComponent], template: `<form><hw-radio-group controlId="branch" label="Branch" name="branch" hint="Hint" error="Error" required [options]="cities" [(value)]="branch" /></form>`})(Host);
     const fixture = TestBed.createComponent(Host); fixture.detectChanges();
     const form: HTMLFormElement = fixture.nativeElement.querySelector('form'), fieldset = form.querySelector('hw-radio-group > fieldset.hw-field')!;
-    expect([...fieldset.children].map(child => `${child.localName}.${child.className}`)).toEqual(['legend.hw-label', 'label.hw-choice', 'label.hw-choice', 'p.hw-hint', 'p.hw-error']);
+    expect([...fieldset.children].map(child => `${child.localName}.${child.className}`)).toEqual(['legend.hw-label', 'div.hw-choice-list', 'p.hw-hint', 'p.hw-error']);
     expect(fieldset.querySelector('legend')!.textContent).toBe('Branch *'); expect(fieldset.getAttribute('aria-describedby')).toBe('branch-hint branch-error'); expect(fieldset.getAttribute('aria-invalid')).toBe('true');
     const radios = [...fieldset.querySelectorAll<HTMLInputElement>('label.hw-choice > input.hw-radio[type=radio]')];
     expect(radios.map(radio => [radio.id, radio.name, radio.required, radio.checked])).toEqual([['branch-0', 'branch', true, false], ['branch-1', 'branch', true, true]]);

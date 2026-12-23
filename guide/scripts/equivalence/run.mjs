@@ -155,13 +155,14 @@ function ignoreErrors(entry, at) {
 /** The repository CHANGELOG.md, which every known difference must cite. */
 export const CHANGELOG_FILE = resolve(GUIDE_DIR, '..', 'CHANGELOG.md');
 
-const SOURCE_FORM = /^CHANGELOG\.md, (\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?), ([^,:]+?): (.+)$/;
+const SOURCE_FORM = /^CHANGELOG\.md, (Unreleased|\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?), ([^,:]+?): (.+)$/;
 const squeeze = (text) => text.replace(/\s+/g, ' ').trim();
 
 /**
  * Checks a source "CHANGELOG.md, <version>, <section>: <text of the entry>"
  * against the CHANGELOG text: the version has a "## <version>" section, it holds
- * a heading "<section>", and the quoted text appears in that subsection.
+ * a heading "<section>", and the quoted text appears in that subsection. A
+ * difference of the coming version cites "Unreleased, Known defects".
  * Returns an error message or null.
  */
 export function changelogSourceError(source, changelog) {
@@ -342,7 +343,8 @@ export function documentReferenceError(reference, { changelog = readChangelog(),
 /**
  * The designed differences of one component: { emptyClasses, vanillaAttributes,
  * angularHosts }, where angularHosts maps each listed Angular host element to the tag
- * it is compared with ({ 'hw-avatar': 'span' }).
+ * it is compared with ({ 'hw-avatar': 'span' }). An entry about the host of its own
+ * component applies wherever that component is used.
  */
 export function designedOf(id, lists) {
   // A guide or a template composes components, so the designed differences of every component apply to its groups.
@@ -350,7 +352,8 @@ export function designedOf(id, lists) {
   return {
     emptyClasses: [...new Set(lists.empty.filter(own).map((entry) => entry.class))],
     vanillaAttributes: [...new Set(lists.hooks.filter(own).map((entry) => entry.attribute))],
-    angularHosts: Object.fromEntries((lists.hosts ?? []).filter(own).map((entry) => [entry.element, entry.tag])),
+    // The host of a component (hw-icon of icon) also stands inside other components, as the icon of an Alert does.
+    angularHosts: Object.fromEntries((lists.hosts ?? []).filter((entry) => own(entry) || entry.element === `hw-${entry.component}`).map((entry) => [entry.element, entry.tag])),
   };
 }
 

@@ -6,11 +6,20 @@ name: Guide preview
 # and a preview build never passes the strict registry check.
 on:
   workflow_dispatch:
+  # The pages of the coming version are checked before their pull request is open.
+  push:
+    branches: ['feature/**']
+    paths:
+      - 'docs/unreleased/**'
+      - 'guide/scripts/preview/**'
+      - 'guide/scripts/unreleased/**'
+      - '.github/workflows/guide-preview.yml'
   pull_request:
     paths:
       - 'packages/**'
       - 'guide/**'
       - 'docs/components/**'
+      - 'docs/unreleased/**'
       - '.github/workflows/guide-preview.yml'
 
 permissions:
@@ -25,10 +34,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Uses the pnpm version pinned in package.json "packageManager".
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: pnpm
@@ -50,7 +59,7 @@ jobs:
           HAWIYAH_BASE_PATH: /hawiyah/
         run: npm run preview:local -- --commit ${{ github.sha }}
       - name: Upload the preview
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: guide-preview-${{ github.sha }}
           path: .artifacts/guide-preview/guide/dist/browser

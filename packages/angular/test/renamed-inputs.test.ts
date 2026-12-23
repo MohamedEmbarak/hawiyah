@@ -14,7 +14,8 @@ it('[SHAPE-03][RENAME-02] the renamed and removed inputs, outputs and item field
   const findings = program.getNgSemanticDiagnostics().map(diagnostic => ({ code: Math.abs(diagnostic.code) % 10000, message: message(diagnostic).split('.')[0] })).filter(finding => finding.code !== 8113);
   expect(findings).toEqual([
     { code: 2353, message: `Object literal may only specify known properties, and '"id"' does not exist in type 'HwAccordionItem'` },
-    { code: 2339, message: `Property 'id' does not exist on type '{ value: string; open: boolean; }'` },
+    // (toggled) is no output any more: the open items are the state `expanded`.
+    { code: 2339, message: `Property 'value' does not exist on type 'Event'` },
     // [current]="1": the current step is named by its value.
     { code: 2322, message: `Type 'number' is not assignable to type 'string'` },
     // (sortChange) is no output any more: the binding is a DOM event listener, whose event has no sort direction.
@@ -24,10 +25,11 @@ it('[SHAPE-03][RENAME-02] the renamed and removed inputs, outputs and item field
     { code: 2353, message: `Object literal may only specify known properties, and '"state"' does not exist in type 'HwTimelineItem'` },
     { code: 2353, message: `Object literal may only specify known properties, and '"time"' does not exist in type 'HwTimelineItem'` },
     { code: 2322, message: `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'` },
-    { code: 2353, message: `Object literal may only specify known properties, and '"unread"' does not exist in type 'HwNotification'` },
-    { code: 2353, message: `Object literal may only specify known properties, and '"time"' does not exist in type 'HwNotification'` },
+    { code: 2353, message: `Object literal may only specify known properties, and '"unread"' does not exist in type 'HwNotificationItem'` },
+    { code: 2353, message: `Object literal may only specify known properties, and '"time"' does not exist in type 'HwNotificationItem'` },
     // The value of hw-feedback is {helpful, comment}.
     { code: 2322, message: `Type 'boolean' is not assignable to type 'FeedbackValue'` },
+    { code: 8002, message: `Can't bind to 'current' since it isn't a known property of 'hw-carousel'` },
     { code: 8002, message: `Can't bind to 'steps' since it isn't a known property of 'hw-stepper'` },
     { code: 8002, message: `Can't bind to 'nodes' since it isn't a known property of 'hw-tree-view'` },
     { code: 8002, message: `Can't bind to 'expandedIds' since it isn't a known property of 'hw-tree-view'` },
@@ -44,9 +46,6 @@ it('[SHAPE-03][RENAME-02] the renamed and removed inputs, outputs and item field
     { code: 8002, message: `Can't bind to 'visible' since it isn't a known property of 'hw-cookie-consent'` },
     // hw-link is removed: the link is a[hwLink].
     { code: 8001, message: `'hw-link' is not a known element:\n1` },
-    { code: 8008, message: `Required inputs 'completeLabel', 'upcomingLabel' from component HwStepperComponent must be specified` },
-    { code: 8008, message: `Required inputs 'getExpandLabel', 'getCollapseLabel' from component HwTreeViewComponent must be specified` },
-    { code: 8008, message: `Required inputs 'commentLabel', 'submitLabel' from component HwFeedbackComponent must be specified` },
     { code: 8008, message: `Required input 'description' from component HwCookieConsentComponent must be specified` },
   ]);
 }, 120_000);

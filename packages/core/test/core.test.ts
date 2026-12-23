@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  createCleanup, createComboboxState, filterOptions, formatDate, formatNumber,
-  getComboboxOptions, getNextEnabledIndex, normalizeSearch, transitionCombobox,
-} from '../src/index.js';
+import { filterOptions, formatDate, formatNumber, normalizeSearch } from '../src/index.js';
+import { createCleanup, createComboboxState, getComboboxOptions, getNextEnabledIndex, transitionCombobox } from '../src/internal.js';
 
 const cities = [
   { value: 'riyadh', label: 'الرِّيَاض' },
@@ -24,6 +22,11 @@ describe('search and navigation', () => {
     expect(getNextEnabledIndex(0, 'ArrowRight', cities, 'rtl')).toBe(2);
     expect(getNextEnabledIndex(2, 'ArrowDown', cities, 'rtl', 'vertical')).toBe(0);
     expect(getNextEnabledIndex(-1, 'ArrowUp', cities, 'rtl', 'vertical')).toBe(2);
+    // Without wrapping, an arrow with no enabled item in its direction keeps the current index.
+    expect(getNextEnabledIndex(2, 'ArrowDown', cities, 'ltr', 'vertical', false)).toBe(2);
+    expect(getNextEnabledIndex(0, 'ArrowUp', cities, 'ltr', 'vertical', false)).toBe(0);
+    expect(getNextEnabledIndex(0, 'ArrowDown', cities, 'ltr', 'vertical', false)).toBe(2);
+    expect(getNextEnabledIndex(-1, 'ArrowDown', cities, 'ltr', 'vertical', false)).toBe(0);
     expect(getNextEnabledIndex(2, 'Home', cities)).toBe(0);
     expect(getNextEnabledIndex(0, 'End', cities)).toBe(2);
     expect(getNextEnabledIndex(0, 'ArrowDown', cities)).toBe(0);

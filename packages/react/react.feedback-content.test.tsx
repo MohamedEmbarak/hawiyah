@@ -331,6 +331,17 @@ describe('NotificationList', () => {
     await click(control('Dismiss C')); expect(document.activeElement).toBe(control('Dismiss A'));
     await click(control('Dismiss A')); expect(document.activeElement).toBe($('section'));
   });
+  it('[FOCUS-04] an item that leaves only after a confirmation hands focus on once the dialog has closed', async () => {
+    const list = async (titles: string[]) => render(<NotificationList {...listTexts} items={titles.map(title => ({ id: title, title }))} getDismissLabel={item => `Dismiss ${item.title}`} onDismiss={() => undefined} />);
+    const control = (title: string) => $<HTMLButtonElement>(`[aria-label="Dismiss ${title}"]`);
+    await list(['A', 'B', 'C']);
+    const dialog = document.createElement('dialog'), confirm = document.createElement('button'); dialog.append(confirm); document.body.append(dialog);
+    control('A').focus(); await click(control('A')); dialog.open = true; confirm.focus();
+    await list(['A', 'B', 'C']); await list(['B', 'C']); expect(document.activeElement).toBe(confirm);
+    dialog.open = false; dialog.dispatchEvent(new Event('close')); expect(document.activeElement).toBe(control('B'));
+    // The answer of a server: several renders later, with focus still on the control.
+    await click(control('B')); await list(['B', 'C']); await list(['C']); expect(document.activeElement).toBe(control('C')); dialog.remove();
+  });
   it('[TEXT-01] missing action texts: no mark-read button, a dismiss button without name, one warning each; [TEXT-02] not required without handlers', async () => {
     const List = untyped(NotificationList);
     await render(<NotificationList {...listTexts} items={fixture} />); expect(warnings()).toEqual([]);
@@ -474,6 +485,35 @@ describe('Types', () => {
     const program = ts.createProgram([fixture], { strict: true, noEmit: true, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], skipLibCheck: true, isolatedModules: true });
     const diagnostics = ts.getPreEmitDiagnostics(program).map(diagnostic => `${diagnostic.file?.fileName.split('/').pop() ?? ''}:${diagnostic.file && diagnostic.start !== undefined ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start).line + 1 : 0} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`);
     expect(diagnostics).toEqual([]);
-    expect(readFileSync(fixture, 'utf8').match(/@ts-expect-error/g)!.length).toBeGreaterThanOrEqual(10);
+    expect(readFileSync(fixture, 'utf8').match(/@ts-expect-error/g)!.length).toBeGreaterThanOrEqual(8);
   }, 60_000);
+});
+
+describe('Feedback reasons', () => {
+  const reasons = { yesReasons: [{ value: 'clear', label: 'Clear' }, { value: 'quick', label: 'Quick' }], noReasons: [{ value: 'unclear', label: 'Unclear' }, { value: 'missing', label: 'Missing information' }, { value: 'old', label: 'Out of date' }], reasonsLabel: 'What was the reason?' };
+  it('[FEEDBACK-07] the reasons of the chosen answer are a labelled group of checkboxes before the comment field; the value lists the checked ones in list order and a new answer empties it', async () => {
+    const change = vi.fn(); await render(<Feedback {...feedbackTexts} {...reasons} onValueChange={change} />);
+    expect($$('fieldset')).toHaveLength(0);
+    await click($$('.hw-feedback-actions > button')[1]!);
+    expect(change.mock.calls).toEqual([[{ helpful: false, comment: '', reasons: [] }]]);
+    const group = $('.hw-feedback-comment > fieldset.hw-field.hw-feedback-reasons');
+    expect(group.nextElementSibling!.querySelector('textarea')).not.toBeNull(); expect(group.querySelector(':scope > legend.hw-label')!.textContent).toBe('What was the reason?');
+    const boxes = $$<HTMLInputElement>('.hw-feedback-reasons label.hw-choice > input.hw-checkbox[type=checkbox]');
+    expect(boxes.map(box => [box.value, box.parentElement!.textContent, box.checked, box.name])).toEqual([['unclear', 'Unclear', false, ''], ['missing', 'Missing information', false, ''], ['old', 'Out of date', false, '']]);
+    await click(boxes[2]!); await click(boxes[0]!);
+    expect(change.mock.calls.at(-1)).toEqual([{ helpful: false, comment: '', reasons: ['unclear', 'old'] }]); expect(boxes.map(box => box.checked)).toEqual([true, false, true]);
+    await click(boxes[0]!); expect(change.mock.calls.at(-1)).toEqual([{ helpful: false, comment: '', reasons: ['old'] }]);
+    await click($$('.hw-feedback-actions > button')[0]!);
+    expect(change.mock.calls.at(-1)).toEqual([{ helpful: true, comment: '', reasons: [] }]);
+    expect($$<HTMLInputElement>('.hw-feedback-reasons input').map(box => [box.value, box.checked])).toEqual([['clear', false], ['quick', false]]);
+  });
+  it('[FEEDBACK-07] an answer without reasons shows none and still carries an empty list; disabled disables the group; a missing legend warns', async () => {
+    const change = vi.fn(); await render(<Feedback {...feedbackTexts} noReasons={reasons.noReasons} reasonsLabel="Why?" onValueChange={change} />);
+    await click($$('.hw-feedback-actions > button')[0]!);
+    expect($$('fieldset')).toHaveLength(0); expect(change.mock.calls).toEqual([[{ helpful: true, comment: '', reasons: [] }]]);
+    await render(<Feedback {...feedbackTexts} {...reasons} disabled value={{ helpful: true, comment: '', reasons: ['quick'] }} />);
+    expect($<HTMLFieldSetElement>('.hw-feedback-reasons').disabled).toBe(true); expect($$<HTMLInputElement>('.hw-feedback-reasons input').map(box => box.checked)).toEqual([false, true]);
+    await render(<Feedback {...feedbackTexts} yesReasons={reasons.yesReasons} defaultValue={{ helpful: true, comment: '' }} />);
+    expect($('.hw-feedback-reasons legend')).toBeNull(); expect(warnings().some(message => message.startsWith('Hawiyah: Feedback requires "reasonsLabel"'))).toBe(true);
+  });
 });

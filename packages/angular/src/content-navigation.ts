@@ -1,16 +1,17 @@
 import {booleanAttribute, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, Output, ViewChild, inject} from '@angular/core';
 import {NgTemplateOutlet} from '@angular/common';
-import {observeContentNavigation} from '@hawiyah/core';
-import type {ContentNavigationItem} from '@hawiyah/core';
+import {normalizeHeadingLevel, observeContentNavigation} from '@hawiyah/core/internal';
+import type {ContentNavigationItem, HeadingLevel} from '@hawiyah/core';
+import {headingTemplate} from './heading-template';
 import {injectIsBrowser} from './platform';
 import {bindAngularFragmentLinks} from './fragment-links';
 import {HwTexts} from './text';
 import {HwNamedRoot} from './root-name';
 
-export type {ContentNavigationItem} from '@hawiyah/core';
-@Component({selector: 'hw-content-navigation', standalone: true, imports: [NgTemplateOutlet], template: `
+export type HwContentNavigationItem = ContentNavigationItem;
+@Component({selector: 'hw-content-navigation', exportAs: 'hwContentNavigation', standalone: true, imports: [NgTemplateOutlet], template: `
 <nav #navigation class="hw-content-nav" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-sticky]="sticky || null">
-  @if (showHeading && label) {<h2 class="hw-content-nav-heading">{{ label }}</h2>}
+  @if (showHeading && label) {${headingTemplate('titleLevel', '{{ label }}', ' class="hw-content-nav-heading"')}}
   <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{items: items, nested: false}" />
 </nav>
 <ng-template #list let-entries="items" let-nested="nested"><ul [class]="nested ? 'hw-content-nav-sublist' : 'hw-content-nav-list'">
@@ -21,19 +22,22 @@ export type {ContentNavigationItem} from '@hawiyah/core';
   </li>}
 </ul></ng-template>`})
 export class HwContentNavigationComponent extends HwNamedRoot {
-  @Input({required: true}) items: readonly ContentNavigationItem[] = [];
+  @Input({required: true}) items: readonly HwContentNavigationItem[] = [];
   /** Also write the reached section to the address bar with history.replaceState. Off by default, so hash-routed applications keep their route. */
   @Input({transform: booleanAttribute}) updateHash = false;
   @Input({transform: booleanAttribute}) showHeading = true;
+  /** Level of the heading, 1 to 6. */
+  @Input() headingLevel: HeadingLevel = 2;
+  protected get titleLevel() {return normalizeHeadingLevel(this.headingLevel, 2);}
   @Input({transform: booleanAttribute}) sticky = false;
   @Input() scrollRoot: HTMLElement | null = null;
   @Input() offset = 80;
   @Output() readonly currentChange = new EventEmitter<string>();
-  @ViewChild('navigation') navigation?: ElementRef<HTMLElement>;
+  @ViewChild('navigation') private navigation?: ElementRef<HTMLElement>;
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly browser = injectIsBrowser();
   private observer?: ReturnType<typeof observeContentNavigation>;
-  current = '';
+  protected current = '';
   protected keyboard = false;
   protected readonly texts = new HwTexts('hw-content-navigation');
   /** The links keep the bare "#id" a server can know; in the browser core keeps each one resolving to the
@@ -43,7 +47,7 @@ export class HwContentNavigationComponent extends HwNamedRoot {
     const component = this;
     bindAngularFragmentLinks('a.hw-content-nav-link', () => ({navigate: id => component.observer?.navigate(id, {focus: component.keyboard}) ?? false, get updateHash() {return component.updateHash;}}));
   }
-  fragment(id: string): string {return `#${encodeURIComponent(id)}`;}
+  protected fragment(id: string): string {return `#${encodeURIComponent(id)}`;}
   /** Remembers whether the activation came from the keyboard, which moves focus to the section. It returns nothing:
    * Angular cancels an event whose template listener returns false, and a cancelled click is never handed on. */
   protected noteActivation(event: MouseEvent): void {this.keyboard = event.detail === 0;}

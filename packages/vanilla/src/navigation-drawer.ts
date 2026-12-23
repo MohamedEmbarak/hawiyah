@@ -1,5 +1,5 @@
-import { createCleanup, isLinkNavigationHandled, type CleanupScope } from '@hawiyah/core';
-import { createDrawer } from './disclosures.js';
+import { createCleanup, hasText, isLinkNavigationHandled, type CleanupScope } from '@hawiyah/core/internal';
+import { createDrawer } from './drawer.js';
 import type { DialogController, DialogOptions } from './dialog.js';
 import { eventElement, named, remember, text, writeText } from './dom.js';
 
@@ -17,7 +17,7 @@ export function createNavigationDrawer(dialog: HTMLDialogElement, options: Navig
   remember(scope, navigation, ['aria-label']);
   dialog.classList.add('hw-dialog', 'hw-drawer', 'hw-navigation-drawer');
   if (!dialog.hasAttribute('data-side')) dialog.dataset.side = 'start';
-  if (options.navigationLabel !== undefined || !named(navigation)) writeText(navigation, 'aria-label', 'NavigationDrawer', 'navigationLabel', text(dialog, 'navigationLabel', options.navigationLabel));
+  if (hasText(options.navigationLabel) || !named(navigation)) writeText(navigation, 'aria-label', 'NavigationDrawer', 'navigationLabel', text(dialog, 'navigationLabel', options.navigationLabel));
   guardDisabledRows(scope, navigation);
   const follow = followCurrentGroups(scope, navigation);
   const refresh = () => { if (!scope.destroyed) follow(); };

@@ -6,6 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { text, withText } from './fixtures/application-text';
 import { contentOf, page } from './fixtures/page';
 import { missingTextWarnings } from './fixtures/texts';
+import { reach } from '../../core/test/fixtures/reader-focus';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
 afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren(); });
@@ -69,9 +70,9 @@ describe('hw-combobox', () => {
 
   it('[COMBOBOX-05] focus on the input opens the popup and notifies open once; a read-only input stays closed', () => {
     const { input, list, fixture, root } = combobox('(openChange)="opened($event)"', { opened: vi.fn() }); const opened = (fixture.componentInstance as unknown as { opened: ReturnType<typeof vi.fn> }).opened;
-    input.focus(); fixture.detectChanges(); expect(input.getAttribute('aria-expanded')).toBe('true'); expect(list.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
+    reach(input); fixture.detectChanges(); expect(input.getAttribute('aria-expanded')).toBe('true'); expect(list.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
     TestBed.resetTestingModule(); root.remove();
-    const readOnly = combobox('readOnly'); readOnly.input.focus(); readOnly.fixture.detectChanges(); expect(readOnly.input.getAttribute('aria-expanded')).toBe('false');
+    const readOnly = combobox('readOnly'); reach(readOnly.input); readOnly.fixture.detectChanges(); expect(readOnly.input.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('[COMBOBOX-06] an option chosen with the pointer while the input has no focus sets the value and leaves the list closed', () => {
@@ -216,7 +217,7 @@ describe('hw-tag-input', () => {
     expect(shape(box)).toEqual(['ul', 'input.hw-input']); expect(box.firstElementChild!.getAttribute('role')).toBe('list'); expect(input.type).toBe('text'); expect(input.getAttribute('aria-required')).toBe('true'); expect(input.required).toBe(false);
     const chip = box.querySelector('li.hw-chip')!, [name, button, hidden] = contentOf(chip) as [Text, HTMLButtonElement, HTMLInputElement];
     expect(contentOf(chip)).toHaveLength(3); expect(name.nodeType).toBe(Node.TEXT_NODE); expect(name.textContent).toBe('alpha');
-    expect(button.type).toBe('button'); expect(button.hasAttribute('class')).toBe(false); expect(button.getAttribute('aria-label')).toBe('Remove alpha'); expect(button.querySelector('span.hw-icon[data-icon="cancel-01"][data-size="md"][aria-hidden="true"]')).not.toBeNull();
+    expect(button.type).toBe('button'); expect(button.hasAttribute('class')).toBe(false); expect(button.getAttribute('aria-label')).toBe('Remove alpha'); expect(button.querySelector('hw-icon.hw-icon[data-icon="cancel-01"][data-size="md"][aria-hidden="true"]')).not.toBeNull();
     expect(hidden.type).toBe('hidden'); expect(hidden.name).toBe('tags'); expect(hidden.value).toBe('alpha');
     // An empty input still renders its list.
     expect(shape(tags('label="Empty"').box)).toEqual(['ul', 'input.hw-input']);
@@ -290,6 +291,17 @@ describe('hw-pin-input', () => {
     const changed = vi.fn(), { fixture, input } = pin('value="123456" (valueChange)="changed($event)"', { changed });
     type(input, '1234567', 'insertText'); fixture.detectChanges(); expect(input.value).toBe('123456'); expect(changed).not.toHaveBeenCalled();
     type(input, '987654321', 'insertFromPaste'); fixture.detectChanges(); expect(input.value).toBe('987654'); expect(changed.mock.calls).toEqual([['987654']]);
+  });
+
+  it('[PININPUT-05] (completed) is emitted once, after the value change, when the reader fills the last digit; not for a reset, the application or a read-only input', async () => {
+    const seen: string[] = [], { fixture, input, form, update } = pin('[length]="4" [value]="value" [readOnly]="readOnly" (valueChange)="changed($event)" (completed)="done($event)"', { value: '1234', readOnly: false, changed: (value: string) => { seen.push(`change ${value}`); }, done: (value: string) => { seen.push(`complete ${value}`); } });
+    expect(seen).toEqual([]);
+    type(input, '123'); type(input, '1239', 'insertText'); fixture.detectChanges(); expect(seen.splice(0)).toEqual(['change 123', 'change 1239', 'complete 1239']);
+    type(input, '12397', 'insertText'); fixture.detectChanges(); expect(seen).toEqual([]);
+    type(input, '55-66', 'insertFromPaste'); fixture.detectChanges(); expect(seen.splice(0)).toEqual(['change 5566', 'complete 5566']);
+    form.reset(); await Promise.resolve(); fixture.detectChanges(); expect(seen.splice(0)).toEqual(['change 1234']);
+    update({ value: '12' }); update({ value: '4321' }); expect(input.value).toBe('4321'); expect(seen).toEqual([]);
+    update({ value: '12', readOnly: true }); type(input, '9999'); fixture.detectChanges(); expect(seen).toEqual([]);
   });
 
   it('[INV-08][INV-03][INV-05] an incomplete code is invalid after blur, and after a failed submission, until it is complete, empty or the form resets', async () => {

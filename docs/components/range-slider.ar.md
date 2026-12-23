@@ -3,7 +3,7 @@ source:
   summary: 45f627ddf8df
   example: 002c76954029
   variants-and-states: ade55116787b
-  api: 25b52fa916fa
+  api: 040a4438d72f
   accessibility: f1f29d9265a3
   rtl-and-localisation: 4bb51c3d2aa9
   platforms-code-reference: 79f90e25a833
@@ -281,7 +281,7 @@ export class ExampleComponent {
 | `onValueChange` | `(value: [number, number]) => void` | `false` | — |
 | `locale` | `string` | `false` | — |
 | `formatValue` | `(value: number) => string` | `false` | — |
-| `getRangeLabel` | `(lower: number, upper: number) => string` | `false` | — |
+| `getRangeLabel` | `string \| ((lower: number, upper: number) => string)` | `false` | — |
 
 تهيّئ الدالة `createRangeSlider(root, options)` عنصر `fieldset` بالصنف `hw-range-slider`، وتفعل الدالة `enhance()` ذلك للعنصر الذي يحمل `data-hw="range-slider"`. والترميز هو الواجهة البرمجية: اكتب عنصرَي إدخال نطاق أصليين بالصنف `hw-slider`، يحمل الأول `data-hw-lower` ويحمل الثاني `data-hw-upper`، وكل منهما داخل عنصر `label` بالصنف `hw-label` يحمل نصه الظاهر، تحت عنصر `legend`. وتُقرأ `min` و`max` من عنصرَي الإدخال ما لم تُمرَّرا خيارين. ويُبقي المتحكم القيمة الدنيا مساوية للقيمة العليا أو أقل منها، ويكتب حدّ كل مقبض في `max` أو `min` للمقبض الآخر، ويحصر القيمتين في النطاق. ويتلقى العنصر الذي يحمل `data-hw-range-output` نص النطاق، الذي تُنتجه `getRangeLabel` أو توفّره الخاصية `data-hw-range-label`، ويحلّ فيه الرمزان النائبان {lower} و{upper} محل الرقمين؛ والنص مطلوب عندما يوجد ذلك العنصر. وتمنح `formatValue` كل مقبض قيمة `aria-valuetext` الخاصة به، وتنسّق أرقام نص النطاق، وتنسّق `locale` تلك الأرقام عندما لا تُمرَّر `formatValue`؛ وتضبطها الخاصية `data-hw-locale` أيضًا. وتجعل `data-hw-readonly="true"` على الجذر، أو `aria-readonly="true"`، المجموعة مخصّصة للقراءة فقط. وتتلقى `onValueChange` زوج القيمتين، ويُرسَل الحدث `hw:change` على الجذر بالتغيير نفسه. ويحتوي الكائن المُرجَع على `value` و`destroy`.
 
@@ -306,12 +306,12 @@ export class ExampleComponent {
 | `readOnly` | `boolean` | `false` | — |
 | `required` | `boolean` | `false` | — |
 | `formatValue` | `(value: number) => string` | `false` | — |
-| `getRangeLabel` | `(lower: number, upper: number) => string` | `false` | — |
+| `getRangeLabel` | `string \| ((lower: number, upper: number) => string)` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 
-الخاصيتان `lowerLabel` و`upperLabel` مطلوبتان، وهما التسميتان الظاهرتان للمقبضين؛ والخاصية الاختيارية `label` هي عنصر `legend` للمجموعة. وتجعل `value` مع `onValueChange` المجموعة متحكَّمًا فيها، وتتركها `defaultValue` غير متحكَّم فيها؛ وكلتاهما زوج من الأرقام، ودون أي منهما يكون الزوج أدنى قيمة وأعلى قيمة. وتحدّ `min` و`max` المقبضين كليهما، ولا يتجاوز أحد المقبضين الآخر. وتُرسل `name` القيمتين باسم واحد، بترتيب الدنيا ثم العليا، بينما تمنح `lowerName` و`upperName` كل قيمة اسمها الخاص؛ وتربط `form` عنصرَي الإدخال بنموذج في موضع آخر. وتعرض `required` العلامة في عنصر `legend` فقط، لأن HTML لا تسمح بالخاصية `required` على عنصر إدخال النطاق. وتمنح `formatValue` كل مقبض قيمة `aria-valuetext` الخاصة به، ودونها لا تكون لأي مقبض قيمة منها. وتعرض `getRangeLabel` عنصر `output` يحمل النص الظاهر الكامل للنطاق؛ ولا يُكتب أي فاصل. وتُبقي `readOnly` المقبضين قابلين للتركيز ومُرسَلين.
+الخاصيتان `lowerLabel` و`upperLabel` مطلوبتان، وهما التسميتان الظاهرتان للمقبضين؛ والخاصية الاختيارية `label` هي عنصر `legend` للمجموعة. وتجعل `value` مع `onValueChange` المجموعة متحكَّمًا فيها، وتتركها `defaultValue` غير متحكَّم فيها؛ وكلتاهما زوج من الأرقام، ودون أي منهما يكون الزوج أدنى قيمة وأعلى قيمة. وتحدّ `min` و`max` المقبضين كليهما، ولا يتجاوز أحد المقبضين الآخر. وتُرسل `name` القيمتين باسم واحد، بترتيب الدنيا ثم العليا، بينما تمنح `lowerName` و`upperName` كل قيمة اسمها الخاص؛ وتربط `form` عنصرَي الإدخال بنموذج في موضع آخر. وتعرض `required` العلامة في عنصر `legend` فقط، لأن HTML لا تسمح بالخاصية `required` على عنصر إدخال النطاق. وتمنح `formatValue` كل مقبض قيمة `aria-valuetext` الخاصة به، ودونها لا تكون لأي مقبض قيمة منها. وتعرض `getRangeLabel` عنصر `output` يحمل النص الظاهر الكامل للنطاق، من سلسلة نصية فيها الرمزان النائبان {lower} و{upper} أو من دالة؛ ولا يُكتب أي فاصل. وتُبقي `readOnly` المقبضين قابلين للتركيز ومُرسَلين.
 
 ### Vue
 
@@ -323,7 +323,7 @@ export class ExampleComponent {
 | `defaultValue` | prop | `readonly [number, number]` | `false` | — |
 | `lowerLabel` | prop | `string` | `true` | — |
 | `upperLabel` | prop | `string` | `true` | — |
-| `getRangeLabel` | prop | `(lower: number, upper: number) => string` | `false` | — |
+| `getRangeLabel` | prop | `string \| ((lower: number, upper: number) => string)` | `false` | — |
 | `name` | prop | `string` | `false` | — |
 | `lowerName` | prop | `string` | `false` | — |
 | `upperName` | prop | `string` | `false` | — |
@@ -331,16 +331,16 @@ export class ExampleComponent {
 | `min` | prop | `number` | `false` | `0` |
 | `max` | prop | `number` | `false` | `100` |
 | `step` | prop | `number` | `false` | `1` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `formatValue` | prop | `(value: number) => string` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
-| `update:modelValue` | event | `(value: readonly [number, number]) => void` | `false` | — |
+| `update:modelValue` | event | `(value: [number, number]) => void` | `false` | — |
 
-يربط `v-model` زوج القيمتين، وليس للخاصية `defaultValue` قيمة افتراضية: ودونها يكون الزوج أدنى قيمة وأعلى قيمة. والخاصيتان `lowerLabel` و`upperLabel` تسميتان ظاهرتان مطلوبتان، و`label` هي عنصر `legend` للمجموعة. وتُرسل `name` القيمتين، وتتجاوزها `lowerName` و`upperName` لمقبض واحد؛ وتصل `form` إلى عنصرَي الإدخال. وتمنح `formatValue` كل مقبض قيمة `aria-valuetext` الخاصة به، وتعرض `getRangeLabel` عنصر `output` بعد التسميتين؛ ولا يوجد عنصر `output` دونها، ولا يُكتب أي فاصل. والخاصيتان `disabled` و`readonly` منطقيتان. وتعرض `required` العلامة في عنصر `legend` فقط. ولا يسرد الجدول أي منفذ لأن الإصدار المنشور لا يقرأ أي منفذ.
+يربط `v-model` زوج القيمتين، وليس للخاصية `defaultValue` قيمة افتراضية: ودونها يكون الزوج أدنى قيمة وأعلى قيمة. والخاصيتان `lowerLabel` و`upperLabel` تسميتان ظاهرتان مطلوبتان، و`label` هي عنصر `legend` للمجموعة. وتُرسل `name` القيمتين، وتتجاوزها `lowerName` و`upperName` لمقبض واحد؛ وتصل `form` إلى عنصرَي الإدخال. وتمنح `formatValue` كل مقبض قيمة `aria-valuetext` الخاصة به، وتعرض `getRangeLabel`، وهي سلسلة نصية فيها الرمزان النائبان {lower} و{upper} أو دالة، عنصر `output` بعد التسميتين؛ ولا يوجد عنصر `output` دونها، ولا يُكتب أي فاصل. والخاصيتان `disabled` و`readonly` منطقيتان. وتعرض `required` العلامة في عنصر `legend` فقط. ولا يسرد الجدول أي منفذ لأن الإصدار المنشور لا يقرأ أي منفذ.
 
 ### Angular
 
@@ -359,9 +359,9 @@ export class ExampleComponent {
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `[number, number]` | `false` | `[0, 100]` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
+| `value` | input | `readonly [number, number]` | `false` | `[0, 100]` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `min` | input | `number` | `false` | `0` |
 | `max` | input | `number` | `false` | `100` |
 | `step` | input | `number` | `false` | `1` |
@@ -370,12 +370,12 @@ export class ExampleComponent {
 | `lowerName` | input | `string` | `false` | `''` |
 | `upperName` | input | `string` | `false` | `''` |
 | `formatValue` | input | `(value: number) => string` | `false` | — |
-| `getRangeLabel` | input | `(lower: number, upper: number) => string` | `false` | — |
+| `getRangeLabel` | input | `string \| ((lower: number, upper: number) => string)` | `false` | — |
 | `valueChange` | output | `[number, number]` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-يعرض `HwRangeSliderComponent` (`hw-range-slider`) عنصر `fieldset` وعنصر `legend` وعنصرَي إدخال النطاق مع تسميتيهما وعنصر `output` الاختياري والنص الإرشادي والخطأ، ويعمل عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به، وقيمته زوج من الأرقام؛ والقيمة null المكتوبة تعيد أدنى قيمة وأعلى قيمة. والمُدخلان `lowerLabel` و`upperLabel` تسميتان ظاهرتان مطلوبتان. ويمنح `lowerName` و`upperName` كل مقبض اسمه الخاص؛ ودونهما يُرسل `name` القيمتين بترتيب الدنيا ثم العليا. والمُدخلان `formatValue` و`getRangeLabel` مُدخلا دالتين، ويُربطان بمتغيّرين عضوين في مكوّن التطبيق؛ ويعرض `getRangeLabel` عنصر `output` بنص النطاق الكامل، ودونه لا يُعرض أي عنصر `output`. ويُرسل `valueChange` الزوج الجديد. ويُرسَل `focused` و`blurred` عندما يدخل التركيز عنصر `fieldset` وعندما يغادره؛ ولا يُرسَل شيء عند الانتقال بين المقبضين. ويتوقف المقبض الذي يحاول تجاوز الآخر عند قيمة المقبض الآخر.
+يعرض `HwRangeSliderComponent` (`hw-range-slider`) عنصر `fieldset` وعنصر `legend` وعنصرَي إدخال النطاق مع تسميتيهما وعنصر `output` الاختياري والنص الإرشادي والخطأ، ويعمل عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به، وقيمته زوج من الأرقام؛ والقيمة null المكتوبة تعيد أدنى قيمة وأعلى قيمة. والمُدخلان `lowerLabel` و`upperLabel` تسميتان ظاهرتان مطلوبتان. ويمنح `lowerName` و`upperName` كل مقبض اسمه الخاص؛ ودونهما يُرسل `name` القيمتين بترتيب الدنيا ثم العليا. والمُدخل `formatValue` دالة تُربط بمتغيّر عضو في مكوّن التطبيق، و`getRangeLabel` دالة مثلها أو سلسلة نصية فيها الرمزان النائبان {lower} و{upper}؛ ويعرض `getRangeLabel` عنصر `output` بنص النطاق الكامل، ودونه لا يُعرض أي عنصر `output`. ويُرسل `valueChange` الزوج الجديد. ويُرسَل `focused` و`blurred` عندما يدخل التركيز عنصر `fieldset` وعندما يغادره؛ ولا يُرسَل شيء عند الانتقال بين المقبضين. ويتوقف المقبض الذي يحاول تجاوز الآخر عند قيمة المقبض الآخر.
 
 ## إمكانية الوصول
 

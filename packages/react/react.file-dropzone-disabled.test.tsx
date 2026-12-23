@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
-import { FileDropzone } from './src/expanded-controls.js';
+import { FileDropzone } from './src/file-dropzone.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const roots: ReturnType<typeof createRoot>[] = [];

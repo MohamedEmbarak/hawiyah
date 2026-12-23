@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { TARGET_OVERRIDES, UNOWNED_EXPORTS, VUE_SLOT_PATTERNS } from '../api-tables/targets.mjs';
+import { TARGET_OVERRIDES, UNOWNED_EXPORTS } from '../api-tables/targets.mjs';
 
 const guideDir = fileURLToPath(new URL('../../', import.meta.url));
 const hash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
@@ -21,7 +21,7 @@ function leadListContents() {
     'scripts/api-tables/defaults.json': file('scripts/api-tables/defaults.json'),
     'scripts/api-tables/vocabulary-exceptions.json': file('scripts/api-tables/vocabulary-exceptions.json'),
     'scripts/api-tables/targets.mjs TARGET_OVERRIDES': JSON.stringify(TARGET_OVERRIDES),
-    'scripts/api-tables/targets.mjs VUE_SLOT_PATTERNS': JSON.stringify(VUE_SLOT_PATTERNS),
+    'scripts/api-tables/vue-slot-patterns.json': file('scripts/api-tables/vue-slot-patterns.json'),
     'scripts/api-tables/targets.mjs UNOWNED_EXPORTS': JSON.stringify(UNOWNED_EXPORTS),
     'scripts/content/arabic-exceptions.json': file('scripts/content/arabic-exceptions.json'),
     'scripts/content/claim-exceptions.json': file('scripts/content/claim-exceptions.json'),
@@ -41,15 +41,15 @@ const PINS = {
   'scripts/api-tables/exclusions.json': 'b90c2dabf88c6668',
   'scripts/api-tables/defaults.json': '3b28cdd0835770a5',
   'scripts/api-tables/vocabulary-exceptions.json': 'df3489e2983ada44',
-  'scripts/api-tables/targets.mjs TARGET_OVERRIDES': '3234c5ebc700689a',
-  'scripts/api-tables/targets.mjs VUE_SLOT_PATTERNS': '1a3e723ebc631429',
+  'scripts/api-tables/targets.mjs TARGET_OVERRIDES': 'bae590d3e4bef15c',
+  'scripts/api-tables/vue-slot-patterns.json': '6e6fbd3ccacb73a9',
   'scripts/api-tables/targets.mjs UNOWNED_EXPORTS': '4f53cda18c2baa0c',
   'scripts/content/arabic-exceptions.json': '39231a34951b2255',
   'scripts/content/claim-exceptions.json': '37517e5f3dc66819',
   'scripts/content/live-component-exceptions.json': '9924a5b8b5e71573',
   'scripts/content/marketing-terms.json': '9c68b16ef9d5c5c8',
   'scripts/page-guards/latin-allowlist.json': 'd9790fbe907d403e',
-  'scripts/equivalence/keyboard-exceptions.json': 'e2cd8a4267419155',
+  'scripts/equivalence/keyboard-exceptions.json': 'b9134298afb58c1b',
   'scripts/equivalence/known-differences.json': 'd30afd4679b1e691',
   'scripts/equivalence/empty-elements.json': 'ec4ca3fe1b5a06cf',
   'scripts/equivalence/vanilla-hooks.json': 'bb5d2c8fecd4c734',

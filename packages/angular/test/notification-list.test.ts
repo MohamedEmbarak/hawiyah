@@ -13,7 +13,7 @@ const fixture: Item[] = [{ id: 'a', title: 'Ready', href: '/x', description: 'D'
 const three: Item[] = [{ id: 'a', title: 'First' }, { id: 'b', title: 'Second' }, { id: 'c', title: 'Third', read: true }, { id: 'd', title: 'Fourth' }];
 const texts = { markRead: (item: Item) => `Mark ${item.title} as read`, dismiss: (item: Item) => `Dismiss ${item.title}` };
 const base = 'label="Notifications" emptyMessage="No notifications" unreadLabel="Unread"';
-const icon = '<span aria-hidden="true" class="hw-icon" data-icon="cancel-01" data-size="md"></span>';
+const icon = '<hw-icon aria-hidden="true" class="hw-icon" data-icon="cancel-01" data-size="md" size="md"></hw-icon>';
 
 // The Angular side of tests/notification-list-parity.test.ts: the same case ids and assertions on the DOM.
 describe('NotificationList', () => {
@@ -57,10 +57,10 @@ describe('NotificationList', () => {
     expect(root.querySelector('.hw-sr-only')).toBeNull(); expect(read!.querySelector('.hw-badge')).toBeNull();
   });
 
-  it('[TEXT-03][content-display-21][R11][R12] without listeners no button; a text button per unread item with (read); an icon button per item with (dismissed)', () => {
+  it('[TEXT-03][content-display-21][R11][R12] without listeners no button; a text button per unread item with (markedRead); an icon button per item with (dismissed)', () => {
     const { root } = page(`<hw-notification-list id="plain" ${base} [items]="items" [getMarkReadLabel]="texts.markRead" [getDismissLabel]="texts.dismiss" />
-      <hw-notification-list id="read" ${base} [items]="items" [getMarkReadLabel]="texts.markRead" (read)="seen.push($event)" /><hw-notification-list id="dismiss" ${base} [items]="items" [getDismissLabel]="texts.dismiss" (dismissed)="seen.push($event)" />
-      <hw-notification-list id="both" ${base} [items]="items" [getMarkReadLabel]="texts.markRead" [getDismissLabel]="texts.dismiss" (read)="seen.push($event)" (dismissed)="seen.push($event)" />`, { items: three, texts, seen: [] as string[] });
+      <hw-notification-list id="read" ${base} [items]="items" [getMarkReadLabel]="texts.markRead" (markedRead)="seen.push($event)" /><hw-notification-list id="dismiss" ${base} [items]="items" [getDismissLabel]="texts.dismiss" (dismissed)="seen.push($event)" />
+      <hw-notification-list id="both" ${base} [items]="items" [getMarkReadLabel]="texts.markRead" [getDismissLabel]="texts.dismiss" (markedRead)="seen.push($event)" (dismissed)="seen.push($event)" />`, { items: three, texts, seen: [] as string[] });
     const list = (id: string) => root.querySelector(`#${id} section`)!;
     expect(list('plain').querySelector('button')).toBeNull(); expect(list('plain').hasAttribute('tabindex')).toBe(false);
     expect([...list('read').querySelectorAll('li')].map(item => item.querySelectorAll('button').length)).toEqual([1, 1, 0, 1]); expect(list('read').getAttribute('tabindex')).toBe('-1');
@@ -72,7 +72,7 @@ describe('NotificationList', () => {
   });
 
   it('[NOTIFICATION-03] activating each button notifies once with the item id; nothing changes until the application updates items', () => {
-    const { root, state, update } = page(`<hw-notification-list ${base} [items]="items" [getMarkReadLabel]="texts.markRead" [getDismissLabel]="texts.dismiss" (read)="read.push($event)" (dismissed)="dismissed.push($event)" />`, { items: three, texts, read: [] as string[], dismissed: [] as string[] });
+    const { root, state, update } = page(`<hw-notification-list ${base} [items]="items" [getMarkReadLabel]="texts.markRead" [getDismissLabel]="texts.dismiss" (markedRead)="read.push($event)" (dismissed)="dismissed.push($event)" />`, { items: three, texts, read: [] as string[], dismissed: [] as string[] });
     const before = root.querySelector('section')!.innerHTML.replace(/<!--[^>]*-->/g, '');
     root.querySelectorAll<HTMLElement>('[data-hw-mark-read]')[1]!.click(); update(); root.querySelectorAll<HTMLElement>('[data-hw-dismiss]')[2]!.click(); update();
     expect(state.read).toEqual(['b']); expect(state.dismissed).toEqual(['c']); expect(root.querySelector('section')!.innerHTML.replace(/<!--[^>]*-->/g, '')).toBe(before);
@@ -88,11 +88,22 @@ describe('NotificationList', () => {
   });
 
   it('[FOCUS-04] marking the focused unread item read moves focus to the next unread item\'s mark-read button, and to the section when none is left', () => {
-    const { root, update } = page(`<hw-notification-list ${base} [items]="items" [getMarkReadLabel]="texts.markRead" (read)="read($event)" />`, { items: three, texts, read(this: { items: Item[] }, id: string) { this.items = this.items.map(item => item.id === id ? { ...item, read: true } : item); } });
+    const { root, update } = page(`<hw-notification-list ${base} [items]="items" [getMarkReadLabel]="texts.markRead" (markedRead)="read($event)" />`, { items: three, texts, read(this: { items: Item[] }, id: string) { this.items = this.items.map(item => item.id === id ? { ...item, read: true } : item); } });
     const press = (name: string) => { const button = [...root.querySelectorAll<HTMLButtonElement>('[data-hw-mark-read]')].find(entry => entry.textContent === `Mark ${name} as read`)!; button.focus(); button.click(); update(); };
     press('First'); expect(document.activeElement!.textContent).toBe('Mark Second as read');
     press('Second'); expect(document.activeElement!.textContent).toBe('Mark Fourth as read');
     press('Fourth'); expect(root.querySelector('[data-hw-mark-read]')).toBeNull(); expect(document.activeElement).toBe(root.querySelector('section.hw-notification-list'));
+  });
+
+  it('[FOCUS-04] an item that leaves only after a confirmation hands focus on once the dialog has closed', () => {
+    const { root, state, update } = page(`<hw-notification-list ${base} [items]="items" [getDismissLabel]="texts.dismiss" (dismissed)="seen.push($event)" />`, { items: three.slice(0, 3), texts, seen: [] as string[] });
+    const dismiss = (name: string) => root.querySelector<HTMLButtonElement>(`button[aria-label="Dismiss ${name}"]`)!;
+    const dialog = document.createElement('dialog'), confirm = document.createElement('button'); dialog.append(confirm); document.body.append(dialog);
+    dismiss('First').focus(); dismiss('First').click(); dialog.open = true; confirm.focus(); update();
+    state.items = three.slice(1, 3); update(); expect(document.activeElement).toBe(confirm);
+    dialog.open = false; dialog.dispatchEvent(new Event('close')); expect(document.activeElement).toBe(dismiss('Second'));
+    // The answer of a server: several checks later, with focus still on the control.
+    dismiss('Second').click(); update(); state.items = three.slice(2, 3); update(); expect(document.activeElement).toBe(dismiss('Third')); dialog.remove();
   });
 
   it('[FOCUS-04] nothing moves while the application keeps the item', () => {
@@ -101,12 +112,12 @@ describe('NotificationList', () => {
     expect(document.activeElement).toBe(button);
   });
 
-  it('[TEXT-01] (read) without getMarkReadLabel: no mark-read button and one warning; (dismissed) without getDismissLabel: a button without aria-label and one warning', () => {
+  it('[TEXT-01] (markedRead) without getMarkReadLabel: no mark-read button and one warning; (dismissed) without getDismissLabel: a button without aria-label and one warning', () => {
     const warnings = missingTextWarnings();
-    const { root, update } = page(`<hw-notification-list ${base} [items]="items" (read)="seen.push($event)" (dismissed)="seen.push($event)" />`, { items: three, seen: [] as string[] });
+    const { root, update } = page(`<hw-notification-list ${base} [items]="items" (markedRead)="seen.push($event)" (dismissed)="seen.push($event)" />`, { items: three, seen: [] as string[] });
     update();
     expect(root.querySelector('[data-hw-mark-read]')).toBeNull(); expect(root.querySelectorAll('[data-hw-dismiss]')).toHaveLength(4); for (const button of root.querySelectorAll('[data-hw-dismiss]')) expect(button.hasAttribute('aria-label')).toBe(false);
-    expect(warnings.map(warning => warning.split('.')[0])).toEqual(['Hawiyah: hw-notification-list requires "getMarkReadLabel" when a read listener is bound', 'Hawiyah: hw-notification-list requires "getDismissLabel" when a dismissed listener is bound']);
+    expect(warnings.map(warning => warning.split('.')[0])).toEqual(['Hawiyah: hw-notification-list requires "getMarkReadLabel" when a markedRead listener is bound', 'Hawiyah: hw-notification-list requires "getDismissLabel" when a dismissed listener is bound']);
   });
 
   it('[TEXT-02] neither text is required without its listener', () => {

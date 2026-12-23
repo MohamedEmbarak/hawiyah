@@ -275,8 +275,9 @@ Table: Attributes of the hw-table-wrap and hw-table elements
 | `data-numeric` | `boolean` | `false` | — |
 | `data-variant` | `'bordered' \| 'striped'` | `false` | — |
 | `data-size` | `'lg' \| 'sm'` | `false` | — |
+| `data-selected` | `boolean` | `false` | — |
 
-Table has no JavaScript controller. The markup is the API: write a native `table` with the class `hw-table` inside a `div` with the class `hw-table-wrap`. The wrapper needs `tabindex` set to zero so that a keyboard user can scroll it, `role="region"`, and an `aria-labelledby` that names the `id` of the `caption`, which is the visible name of the table. Give every column header a scope of col and the header cell of a row a scope of row. `data-variant` selects the striped or bordered appearance and `data-size` takes `sm` or `lg`; both are written on the `table`, and without them the table is plain and medium. `data-numeric` is a presence attribute for a cell that holds a number; it aligns the cell to the end and uses tabular figures. A sortable header is written by the application: place a `span` with the class `hw-table-sort-icon` and `aria-hidden="true"` inside the header button, and write `aria-sort` on the `th`, which the icon follows.
+Table has no JavaScript controller. The markup is the API: write a native `table` with the class `hw-table` inside a `div` with the class `hw-table-wrap`. The wrapper needs `tabindex` set to zero so that a keyboard user can scroll it, `role="region"`, and an `aria-labelledby` that names the `id` of the `caption`, which is the visible name of the table. Give every column header a scope of col and the header cell of a row a scope of row. `data-variant` selects the striped or bordered appearance and `data-size` takes `sm` or `lg`; both are written on the `table`, and without them the table is plain and medium. `data-numeric` is a presence attribute for a cell that holds a number; it aligns the cell to the end and uses tabular figures. `data-selected` is a presence attribute for a row, a `tr`, that the reader has selected, for example with a checkbox in it; it colours the row. A sortable header is written by the application: place a `span` with the class `hw-table-sort-icon` and `aria-hidden="true"` inside the header button, and write `aria-sort` on the `th`, which the icon follows.
 
 ### React
 
@@ -344,7 +345,7 @@ Table is a native `table`, so the browser provides its roles and its table navig
 - Without a caption, the wrapper of the components is not a region and has no name. Write a caption, or in Angular `aria-label` or `aria-labelledby` on `hw-table`.
 - The empty row is one cell that spans all columns, so the message is read in the place of the data.
 - Colour and shading, as in the striped and bordered variants, are decoration: the structure of the table does not depend on them.
-- The rows highlight on hover in the stylesheet, and the table adds no selection and no sorting. A table with such behaviour is written by the application, with `aria-sort` on a sortable header; for sorting, the packages also offer DataTable. `aria-selected` on a row is supported by WAI-ARIA only in a grid or a tree grid, not in a native table, so a selectable table needs that structure.
+- The rows highlight on hover in the stylesheet, and the table adds no selection and no sorting. A table with such behaviour is written by the application, with `aria-sort` on a sortable header; for sorting, the packages also offer DataTable. WAI-ARIA supports `aria-selected` on a row only in a grid or a tree grid, not in a native table. In a native table, let a checkbox in each row carry the selection for assistive technology, and mark the row with `data-selected` for its colour.
 
 ## RTL and localisation
 

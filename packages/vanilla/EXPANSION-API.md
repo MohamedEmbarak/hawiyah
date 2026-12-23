@@ -1,8 +1,11 @@
 # Expansion markup contract
 
 All roots below use `data-hw` and the matching `.hw-*` class. `enhance(root)`
-discovers them; direct `create{Name}` controllers return idempotent `destroy()`.
-Selection/change controllers bubble `hw:change` with their value. Supply visible
+discovers them; direct `create{Name}` controllers return idempotent `destroy()`, and
+`focus(options?)` where the root is not the control.
+Every option `on<Name>` has a bubbling `hw:change` event whose `detail` key is
+`<name>` (a state without "Change": `onValueChange` is `detail.value`, `onAction`
+is `detail.action`); its type is `{Name}ChangeDetail`. Supply visible
 labels, hint/error IDs, native input names and disabled/required state.
 Static/native recipes at the end require no enhancement.
 
@@ -13,8 +16,10 @@ text. A text that a controller places on an element it creates is taken from the
 authored markup first, then from `data-hw-<kebab-name>` on the controller root
 (a template attribute such as `data-hw-page-label="Page {page}"` for a function
 input `getPageLabel(page)`), then from the controller option of the same name,
-which wins. A missing required text renders nothing and logs one development
-warning through core `requireText`; a validation constraint without its message
+which wins. A text that means the same in every component, `locale` and `calendar`
+can be given once instead, with `enhance(root, { texts, locale, calendar })`. A
+missing required text renders nothing and logs one development
+warning; a validation constraint without its message
 still blocks submission. The examples below pass every required text; see the
 [package README](README.md) for the full list.
 
@@ -30,9 +35,10 @@ Search fields can opt into an inset clear action:
 </div>
 ```
 
-`createSearchField(root, { clearLabel, getResultsMessage, onValueChange })` returns `value`,
+`createSearchField(root, { clearLabel, getResultsMessage, onValueChange, onSearch })` returns `value`,
 `clear()`, `setValue(value)`, `setSuggestions(items)` and `destroy()`. Clear emits native input/change
-and one `hw:change`; setValue synchronizes silently. Read-only and disabled
+and one `hw:change` `{ value }`; `onSearch(query)` and `{ search: query }` report a
+submitted query; setValue synchronizes silently. Read-only and disabled
 fields cannot be cleared. Search submission belongs to the application form.
 See [search field behavior](../../docs/search-field.md).
 
@@ -77,6 +83,8 @@ code is ignored. The length is `length`, else an authored `maxlength`, else 6;
 the controller removes `maxlength` while it is active (restored by `destroy()`)
 and keeps `pattern`, `inputmode` and `required`. An incomplete code is
 `aria-invalid="true"` after focus leaves it, until it is empty or complete.
+`onComplete(value)` and `hw:change` with `detail.complete` report the code once, after
+the value change, when the reader has entered the last digit; not after a reset.
 
 MultiSelect uses actual checkboxes; filtered selections remain checked and
 submitted. Native fieldset disabled works normally. The search input is named by
@@ -93,6 +101,29 @@ text, else `data-hw-show-label`) and `hideLabel` (`data-hw-hide-label`).
 `createPasswordField` returns `visible`, `toggle()` and `destroy()` and takes
 `onVisibleChange(visible)`; `hw:change` carries `{ visible }`. A form reset hides
 the value and notifies `false` when it was visible.
+
+NumberField is a native number input in a `[data-hw="number-field"]` root; its two step
+buttons are optional authored markup, both or neither:
+
+```html
+<div class="hw-field hw-number-field" data-hw="number-field">
+  <label class="hw-label" for="seats">Seats</label>
+  <div class="hw-number-field-control">
+    <button type="button" class="hw-button hw-number-field-decrement" data-variant="secondary" data-size="md" data-hw-number-decrement aria-label="One fewer seat"><span class="hw-icon" data-icon="minus-sign" data-size="md" aria-hidden="true"></span></button>
+    <input class="hw-input" id="seats" name="seats" type="number" min="1" max="20" data-size="md" data-variant="outline" data-hw-number-input>
+    <button type="button" class="hw-button hw-number-field-increment" data-variant="secondary" data-size="md" data-hw-number-increment aria-label="One more seat"><span class="hw-icon" data-icon="add-01" data-size="md" aria-hidden="true"></span></button>
+  </div>
+</div>
+```
+
+`createNumberField(root, { incrementLabel, decrementLabel, onValueChange })` returns
+`value`, `setValue(value)` (silent) and `destroy()`. The value is `number | null`:
+`null` is the empty field and text that is not a number yet, which stays in the input.
+A button without a name of its own takes the option, else `data-hw-increment-label` or
+`data-hw-decrement-label` on the root. The buttons call the input's own `stepUp()` and
+`stepDown()` and report through its `input` and `change` events; an empty field starts
+from `min`, or 0. At a limit and on a read-only field a button has
+`aria-disabled="true"` and keeps focus; it is disabled with the field.
 
 For required MultiSelect selection, set `data-hw-required="true"` on its root or
 pass `{ required: true, requiredMessage: 'Choose at least one service.' }` to
@@ -163,8 +194,9 @@ accept/multiple/disabled come from the input. Each chosen or dropped batch is
 checked with core `evaluateFileSelection`: a batch with any file of another type,
 above the size limit, or with more than one file on an input without `multiple`
 is rejected as a whole. The input is then emptied, `onReject(files)` is called
-once and `hw:change` carries `{ value, rejected: true, rejectedFiles }`;
-`onValueChange` fires only when the held files changed. An accepted drop assigns
+once and `hw:change` carries `{ reject: files }`, the rejected files.
+`onFilesChange(files)` and `hw:change` with `{ files }` follow only when the held
+files changed; the controller reads them as `files`. An accepted drop assigns
 the drop's own file list to the input. Server-side validation stays the
 application's task. `[data-hw-file-status]` carries only `getSelectedMessage(files)`
 and `unsupportedDropMessage`. A rejection is written with
@@ -181,6 +213,38 @@ a drop changes nothing. `data-hw-readonly="true"` keeps the input focusable,
 writes `aria-disabled="true"` on it and blocks the chooser; the chosen files
 still submit. The dropzone renders no file list; compose FileUploadList inside
 it. The template attributes receive `{count}`.
+
+`createFileUpload(root, { onFilesChange })` reports a plain file input
+(`<div class="hw-field hw-upload" data-hw="file-upload">` with the label and
+`input[type=file]`): `hw:change` carries `{ files }`, a reset that empties the input
+reports `[]` once, and the controller has `files` and `destroy()`.
+
+FileUploadList is authored markup. The application writes the rows with every text in
+them and changes them; each part except the name and the status is optional:
+
+```html
+<div class="hw-file-upload-list" data-hw="file-upload-list">
+  <ul class="hw-upload-list" role="list" aria-label="Your documents">
+    <li class="hw-upload-item" data-hw-file="plan" data-status="error" data-message="true">
+      <span class="hw-upload-name"><a class="hw-link" href="/files/plan.pdf"><bdi>plan.pdf</bdi></a></span>
+      <span class="hw-file-size">1.2 MB</span>
+      <span class="hw-upload-status">The connection was lost.</span>
+      <button type="button" class="hw-button hw-upload-retry" data-variant="ghost" data-size="sm" data-hw-retry aria-label="Try again: plan.pdf">Try again</button>
+      <button type="button" class="hw-button hw-upload-remove" data-variant="ghost" data-size="sm" data-hw-remove aria-label="Remove plan.pdf">Remove</button>
+    </li>
+  </ul>
+</div>
+```
+
+`data-status` is `selected`, `uploading`, `complete` or `error`; `data-message="true"`
+marks a status text that is a message of the application and keeps it visible. A row that
+is uploading holds `<progress max="100" value="45" aria-label="Uploading plan.pdf">`.
+`createFileUploadList(root, { label, onRemove, onRetry })` reports the buttons
+(`onRemove(id)`, `onRetry(id)`; `hw:change` with `{ remove: id }` or `{ retry: id }`)
+and removes nothing itself. When the application removes the row, also later, focus goes
+to the next remove button, else the previous one, else the list. A changed `data-status`,
+or a changed message, is announced once in a polite region that the controller adds.
+`label` (or `data-hw-label`) names the list when the markup does not.
 
 DatePicker includes a labelled Gregorian/Hijri selector, rendered directly before
 the calendar root in the dialog body; a standalone Calendar has none (call
@@ -203,14 +267,21 @@ There is no civil arithmetic fallback or claim of current official-service parit
 
 Direct Calendar options include `value`, `month`, `min`, `max`, `locale`, `calendar`,
 `weekStartsOn`, `disabled`, `readOnly`, `name`, `isDateDisabled`, `onValueChange`,
-`onSelect`, and `onCalendarChange`, plus the texts `label`, `previousLabel`,
-`nextLabel`, `rangeLabel`, `unsupportedMessage` and the optional `getDayLabel(value)`. `locale` (or
-`data-hw-locale`) is required; month and weekday names come from Intl for it.
+`onSelect`, `onMonthChange` (once, when browsing or a form reset shows another month;
+an ISO date inside it) and `onCalendarChange`, plus the texts `label`, `previousLabel`,
+`nextLabel`, `rangeLabel`, `unsupportedMessage` and the optional `getDayLabel(value)`.
+The month is a heading: `headingLevel` (or `data-hw-heading-level`), 1 to 6, is its
+level in a Calendar (default 3) and the level of your dialog title in a DatePicker
+(default 2), where the month is one level below it. `locale` (or
+`data-hw-locale`, else that of `enhance`) is required; month and weekday names come
+from Intl for it.
 Without it the controller does not throw: it warns in development and renders
 no switch, toolbar or grid (DatePicker keeps its input, validation and trigger
 and shows no formatted date).
 DatePicker takes the same texts except `label`, and adds `calendarSystemLabel`,
-`gregorianLabel`, `hijriLabel` (its switch), `calendarLabel`,
+`gregorianLabel`, `hijriLabel` (its switch; not needed with
+`calendarSwitchable: false` or `data-hw-calendar-switchable="false"`, which render
+none), `calendarLabel`,
 `openLabel` (unless the trigger has its own text or `aria-label`),
 `invalidMessage` and, with `isDateDisabled`, `unavailableMessage`. Its controller has `value`, `calendar`,
 `select`, silent `setValue`, `setMonth`, `setCalendar`, and `destroy`. DatePicker
@@ -230,6 +301,52 @@ when the value changed.
 `onSelect` fires even when confirming the current date; value callbacks fire only
 when the value changes. The composed picker emits one public value event.
 
+DateFields asks for a date the reader knows, and IdentifierField for a number of a
+known format. Both are authored markup; the messages are attributes of the root:
+
+```html
+<fieldset class="hw-field hw-date-fields" data-hw="date-fields" data-hw-name="birth" data-hw-required="true"
+  data-hw-min="1900-01-01" data-hw-max="2026-12-31" data-hw-autocomplete="bday" aria-describedby="birth-hint"
+  data-hw-required-message="Enter your date of birth."
+  data-hw-incomplete-message="Enter the day, the month and the four digits of the year."
+  data-hw-invalid-message="Enter a real date from 1900-01-01 to 2026-12-31.">
+  <legend class="hw-label">Date of birth<span class="hw-required-marker" aria-hidden="true"> *</span></legend>
+  <div class="hw-date-fields-inputs">
+    <label class="hw-date-fields-part" data-part="day"><span class="hw-label">Day</span><input class="hw-input" type="text" inputmode="numeric" data-hw-part="day"></label>
+    <label class="hw-date-fields-part" data-part="month"><span class="hw-label">Month</span><input class="hw-input" type="text" inputmode="numeric" data-hw-part="month"></label>
+    <label class="hw-date-fields-part" data-part="year"><span class="hw-label">Year</span><input class="hw-input" type="text" inputmode="numeric" data-hw-part="year"></label>
+  </div>
+  <p class="hw-hint" id="birth-hint">As written in your passport, for example 27 3 1990.</p>
+</fieldset>
+<div class="hw-field" data-hw="identifier-field" data-hw-format="national-id"
+  data-hw-invalid-message="Enter the 10 digits of a national ID number. The first digit is 1.">
+  <label class="hw-label" for="national-id">National ID number</label>
+  <input class="hw-input" id="national-id" name="national-id" type="text" inputmode="numeric" aria-describedby="national-id-hint" data-hw-identifier-input>
+  <p class="hw-hint" id="national-id-hint">10 digits that start with 1.</p>
+</div>
+```
+
+`createDateFields(root, options)` returns `value` (the ISO date, `''` while the inputs
+are empty or hold no valid date), `calendar`, `setValue(value)`, which reports nothing,
+`setCalendar(calendar)` and `destroy()`. Its other attributes are `data-hw-value`,
+`data-hw-calendar` (`gregory`, the default, or `islamic-umalqura`) and
+`data-hw-unsupported-message`, required with that calendar. `data-hw-label`,
+`data-hw-day-label`, `data-hw-month-label` and `data-hw-year-label` name what the
+markup leaves without a name. With a name, a hidden input after the row holds the date.
+`disabled` belongs on the fieldset, `readonly` on the three inputs and `form` on them.
+`data-size` and `data-variant` of the fieldset apply to the inputs that state none.
+
+`createIdentifierField(root, options)` returns `value`, the number without spaces, and
+`setValue(value)`, which reports nothing, and `destroy()`. `data-hw-format` is
+`national-id`, `residency`, `commercial-registration` or `iban`, or a rule as JSON:
+`data-hw-format='{"length":10,"prefix":["1","2"],"characters":"digits"}'`. Without a
+known format it throws. With a format in groups, a hidden input takes over the `name`.
+
+Both leave every typed character in view and remove an authored `maxlength`. Their
+message is written as the one of DatePicker is, into an empty `[data-hw-error]` or a new
+`p.hw-error[role=alert]` after the hint, when focus leaves the field or after a failed
+submission. An authored `.hw-error` with text wins.
+
 ```html
 <fieldset class="hw-toggle-group" data-hw="toggle-group" aria-describedby="view-hint"><legend class="hw-label">View<span class="hw-required-marker" aria-hidden="true"> *</span></legend><label><input type="radio" name="view" value="list" required>List</label><label><input type="radio" name="view" value="grid" required>Grid</label><p class="hw-hint" id="view-hint">Choose how results are shown.</p></fieldset>
 <div class="hw-toggle-group" data-hw="toggle-group" data-hw-multiple="true" role="group" aria-label="Text style"><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-value="bold" aria-pressed="false">Bold</button><button type="button" class="hw-button" data-variant="secondary" data-size="md" data-hw-value="italic" aria-pressed="false">Italic</button></div>
@@ -241,8 +358,12 @@ when the value changes. The composed picker emits one public value event.
 
 A single group's empty value is `''`, a multiple group's `[]`. In single mode
 `required` on the radios applies; a failed submission sets `aria-invalid="true"`
-on the root until an option is chosen or the form resets. `required` is not
-enforced in multiple mode; use MultiSelect or the application's own error.
+on the root until an option is chosen or the form resets. A multiple group is
+required with `data-hw-required="true"` (or the option `required`) and
+`data-hw-required-message` (`requiredMessage`), the validation text: the
+controller then adds one unnamed checkbox, hidden visually and from assistive
+technology, that blocks the submission while nothing is chosen and hands the
+focus to the first option. `destroy()` removes it.
 Hint and error are `p` elements after the options, referenced by the root's
 `aria-describedby`.
 Set `data-hw-readonly="true"` on the group to prevent pointer/keyboard selection
@@ -257,22 +378,28 @@ leaves it as written. Hide it only where the option texts make the purpose
 visible, as in a toolbar.
 Use `.hw-button-group` with `data-variant="attached"` and optional
 `data-orientation="vertical"` for independent joined actions; it needs no controller.
+Without `data-orientation` a joined group with text stands as one column below 36rem;
+`data-orientation="horizontal"` keeps the row.
 
 
 Popover uses normal Tab and closes on outside press, on Escape with focus inside
 it (focus returns to the trigger) and when focus leaves it (focus is not moved).
-Menu adds roving ArrowUp/Down/Home/End over enabled items and type-ahead (core
-`createTypeahead`): one printable character without Ctrl, Meta or Alt moves to
+Menu adds roving ArrowUp/Down/Home/End over enabled items and type-ahead: one
+printable character without Ctrl, Meta or Alt moves to
 the next enabled item whose label starts with the typed text, which is forgotten
 500 ms after the last key or when the menu closes; a repeated letter cycles, and a
 key without a match keeps its default action. `createMenu(root, { onAction,
 onOpenChange })`: `onAction(value)` reports an activated item's `data-hw-value`
 once (a link item then navigates natively; a disabled item reports nothing) and
-`hw:change` carries `{ value }`; `onOpenChange(open)` and `hw:change` `{ open }`
+`hw:change` carries `{ action: value }`; `onOpenChange(open)` and `hw:change` `{ open }`
 report the state. The trigger takes focus before `onAction` runs, so a dialog the
-action opens returns focus to it. Drawer reuses native Dialog.
+action opens returns focus to it. `data-align="end"` on the root of a popover or
+menu (or the option `align`) lines the panel up with the end edge of the trigger;
+the default is `start`. An open panel is never wider than the viewport and is
+shifted back inside it on opening and on resize. Drawer reuses native Dialog.
 Toast messages are caller-owned and have no automatic expiration; each dismiss
-button hides its closest `[data-hw-toast]`. Urgent messages can have role=alert;
+button hides its closest `[data-hw-toast]` and reports `onDismiss(id)` and
+`hw:change` `{ dismiss: id }`. Urgent messages can have role=alert;
 the region defaults to polite status.
 
 ```html
@@ -305,8 +432,10 @@ toggle has an authored `aria-label`, which stays when neither is given. Its
 `.hw-icon` shows `add-01` collapsed and `minus-sign` expanded. Pressing it expands
 or collapses without selecting, also in a read-only tree, and focuses the item.
 The `expanded` option (`readonly string[]`) sets the initial expansion; the
-controller exposes `expanded`, `onExpandedChange(expanded)` reports changes and
-`hw:change` carries `{ value, expanded }`. Arrows follow RTL expansion direction and visible
+controller exposes `expanded` and `focus()`, which goes to the row in the tab
+order, or with a value to the shown row that has it. `onExpandedChange(expanded)`
+reports changes and `hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and
+`{ value }`. Arrows follow RTL expansion direction and visible
 nodes; Enter/Space selects. Type-ahead follows the Menu rules over the visible
 nodes. Carousel protects inactive slides with hidden/inert
 state and announces position with `getSlideLabel(position, total)` (one-based;
@@ -318,14 +447,17 @@ of a carousel that does not loop, the arrow gets `aria-disabled="true"` instead 
 for fewer than two slides, an authored `disabled` or a disabled root. Optional `[data-hw-carousel-track]` and
 `[data-hw-carousel-dot="0"]` markers enable the shared sliding track and authored
 position buttons; see [carousel source/API notes](../../docs/nic-carousel.md);
+`index` or `data-hw-index` is the initial slide (zero-based), `onIndexChange(index)`
+and `hw:change` `{ index }` report a change, and `data-hw-loop="true"` (`loop`)
+makes the arrows wrap;
 there is no autoplay. DataTable sorts existing tbody rows immutably and restores
-their original order on cleanup. `locale` (or `data-hw-locale`) controls collation and is required when a
+their original order on cleanup. `locale` (or `data-hw-locale`, else that of `enhance`) controls collation and is required when a
 column is sortable; without it the controller warns in development, updates
 `aria-sort` and emits as usual, and keeps the source order. A header activation
 sorts ascending, or descending when that column is already ascending;
 `onSortKeyChange(key)` fires when the column changed, then
 `onSortDirectionChange(direction)` when the direction changed, and `hw:change`
-carries `{ sortKey, sortDirection }`. Optional
+carries `{ sortKey, sortDirection }`, each `''` while the table is unsorted. Optional
 cell `data-hw-sort-value` overrides displayed text.
 
 Feedback is a named group (`role="group"` labelled by its question) with two
@@ -351,9 +483,9 @@ application) inside `div.hw-button-group`. Accept or Reject reports
 `onConsent(choice)` and `hw:change` `{ consent }`, then closes: the root gets
 `hidden`, `onOpenChange(false)` and `hw:change` `{ open: false }`. The controller
 has `open`, `setOpen(open)`, `choose(choice)` and `destroy()`; `options.open`
-(default true) is the initial state. It does not enable scripts or persist
-consent without application code; the optional `storageKey` enables local
-persistence and a stored choice starts it closed. After it closes, send focus to
+(default true) is the initial state. It does not enable scripts or store
+consent: the application stores the choice, and passes `open: false` or renders
+no banner while it has one. After it closes, send focus to
 the element the page continues with, such as the main heading.
 
 DataTable header buttons can include `<span class="hw-table-sort-icon" aria-hidden="true"></span>`
@@ -417,6 +549,8 @@ button-based demos or scroll the document.
 
 InputGroup groups `.hw-input-addon` with native `.hw-input`. Password/Search/Number
 use password/search/number inputs (NumberField delegates step/min/max/empty).
+`.hw-input`, `.hw-textarea` and `.hw-select` take `data-size="sm|md|lg"` and
+`data-variant="outline|filled"`; write the same `data-size` on a button inside the field.
 Slider is a labelled range input; Rating is a labelled native radio group.
 
 Rating selection uses authored integer radio values. A non-interactive fractional
@@ -440,6 +574,17 @@ accessible name; no enhancer is needed. Set `data-variant` explicitly,
 Standard form attributes and ARIA relationships belong on the button itself.
 The existing `data-icon-only` marker remains supported. Decorative background
 circles use `.hw-icon-background` around `.hw-icon`; they are not buttons.
+
+An icon and a Featured icon are authored markup as well. An icon beside a text is hidden;
+one that says something on its own has `role="img"` and an `aria-label` instead. The
+arrows to the left, to the right and out of the page, and an own arrow, take
+`data-directional="true"`:
+
+```html
+<span class="hw-icon" data-icon="home-01" aria-hidden="true"></span>
+<span class="hw-icon" data-icon="lock-password" role="img" aria-label="Private"></span>
+<span class="hw-icon-background" data-variant="featured" data-size="lg" data-tone="primary" data-style="light" data-shape="square" aria-hidden="true"><span class="hw-icon" data-icon="home-01"></span></span>
+```
 
 ## Responsive tabs
 
@@ -501,13 +646,13 @@ for window scrolling; an explicit `scrollRoot` option, including `null`, overrid
 it. The default offset is 80px; an explicit option overrides `data-hw-offset`.
 A configured root that has not mounted does not fall back to scrolling the page.
 The navigation is named by its own `aria-label`/`aria-labelledby`, else `label`
-(`data-hw-label`). Its links keep `href="#id"` in markup and are bound with core
-`bindFragmentLink`: on interaction the href resolves to the current document
-under any `<base href>`. The URL fragment is not written unless `updateHash`
-(`data-hw-update-hash="true"`) is set, which writes it with `history.replaceState`.
-An activation reports one change: while the scroll it started is in progress the
-target stays current, so the marker does not step through the sections a smooth
-scroll passes. Wheel, touch or a scrolling key hands the marker back to measurement.
+(`data-hw-label`). Its links keep `href="#id"` in markup; on interaction the href
+resolves to the current document under any `<base href>`. The URL fragment is
+not written unless `updateHash` (`data-hw-update-hash="true"`) is set, which
+writes it with `history.replaceState`. An activation reports one change: while
+the scroll it started is in progress the target stays current, so the marker
+does not step through the sections a smooth scroll passes. Wheel, touch or a
+scrolling key hands the marker back to measurement.
 
 The controller preserves authored list/anchor structure, derives destinations
 from `data-hw-section` or decoded fragment-only hrefs, and marks the current link
@@ -547,7 +692,8 @@ fetched or executed.
 
 The generated popup sits inside `.hw-search-control`, with `.hw-search-suggestions`
 listbox and `.hw-search-option` rows. Only opt-in fields receive combobox roles,
-expanded/active-descendant state and disabled native browser autocomplete. Match
+expanded/active-descendant state and `autocomplete="off"`, unless the input has
+an `autocomplete` of its own. Match
 segments are created with text nodes and `strong`, including strings that resemble
 HTML. The listbox is named by the field label. A separate polite status reports available results. Empty queries and zero
 matches never display an empty popup.
@@ -592,8 +738,8 @@ Each banner contains `.hw-toast-icon[aria-hidden="true"]`, `.hw-toast-content`
 and an optional `button.hw-toast-dismiss[data-hw-dismiss]`. Identify the notice
 with `data-hw-toast="id"` or `id="id" data-hw-toast`. A notice marked
 `data-hw-dismissible="false"` stays visible and its authored close action is
-hidden. Dismissal hides the owned notice, emits `hw:change` with `{dismissed}`
-and reports `onDismiss`. If the dismissed notice held focus, the next available
+hidden. Dismissal hides the owned notice, emits `hw:change` with `{dismiss: id}`
+and reports `onDismiss(id)`. If the dismissed notice held focus, the next available
 close button receives focus, followed by the nearest preceding button or the
 region. The controller restores authored attributes on teardown. The host owns
 message creation, expiry policy and removal.

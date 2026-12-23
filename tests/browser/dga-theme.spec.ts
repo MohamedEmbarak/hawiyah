@@ -42,7 +42,7 @@ for (const mode of ['light', 'dark']) {
       await expect(field).toHaveCSS('box-shadow', 'none');
       await expect(field).toHaveCSS('outline-width', '2px');
       await expect(field).toHaveCSS('outline-style', 'solid');
-      await expect(field).toHaveCSS('outline-offset', '-2px');
+      await expect(field).toHaveCSS('outline-offset', '2px');
     }
     await page.keyboard.press('Tab'); await expect(page.locator('#after-readonly')).toBeFocused();
     await page.emulateMedia({forcedColors: 'active'});

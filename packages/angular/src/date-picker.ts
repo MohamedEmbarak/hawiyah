@@ -1,0 +1,108 @@
+import { booleanAttribute, Component, ElementRef, EventEmitter, forwardRef, Input, Output, ViewChild } from '@angular/core';
+import type { AfterViewInit, OnChanges, SimpleChanges } from '@angular/core';
+import { NG_VALIDATORS, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { AbstractControl, ValidationErrors, Validator } from '@angular/forms';
+import { formatCalendarDate, getDateViolation, isCalendarDateSupported, isDateInRange, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from '@hawiyah/core';
+import type { CalendarSystem, DateViolation, Direction, HeadingLevel } from '@hawiyah/core';
+import { isDisabled, normalizeHeadingLevel, reportViolation } from '@hawiyah/core/internal';
+import { setConstraintValidity } from './platform';
+import { HW_TEXT_OWNER, HwTexts } from './text';
+import { HwDialogComponent } from './dialog';
+import { controlAria, HwFieldFrameComponent } from './field';
+import { HwCalendarComponent } from './calendar';
+import { HwExpandedValueControl } from './value-control';
+
+@Component({selector: 'hw-date-picker', exportAs: 'hwDatePicker', standalone: true, imports: [HwFieldFrameComponent, HwDialogComponent, HwCalendarComponent], viewProviders: [{provide: HW_TEXT_OWNER, useValue: 'hw-date-picker'}], providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwDatePickerComponent), multi: true}, {provide: NG_VALIDATORS, useExisting: forwardRef(() => HwDatePickerComponent), multi: true}], template: `@let field = frame;<div class="hw-field hw-date-picker" [hw-field-frame]="field"><div class="hw-date-picker-control"><input #dateInput class="hw-input" [attr.data-size]="field.size" [attr.data-variant]="field.variant" type="text" [attr.placeholder]="placeholder || null" [id]="controlId" [value]="displayedDate" aria-haspopup="dialog" [attr.aria-controls]="controlId + '-dialog'" [min]="min" [max]="max" [disabled]="disabled" [readOnly]="readOnly" [required]="required" [attr.form]="form" ${controlAria} (input)="edit($any($event.target).value)" (keydown)="inputKeydown($event)" (focus)="beginEditing(); focusEvents.emit($event)" (blur)="endEditing($event)"><button #trigger class="hw-button hw-date-picker-trigger" data-variant="ghost" data-size="md" type="button" [disabled]="disabled || readOnly" aria-haspopup="dialog" [attr.aria-expanded]="pickerOpen" [attr.aria-controls]="controlId + '-dialog'" [attr.aria-label]="texts.need('openLabel', openLabel)" (click)="openCalendar(trigger)"><span class="hw-date-picker-icon" aria-hidden="true"></span></button></div><input type="hidden" [attr.name]="name || null" [attr.form]="form" [value]="canonicalValue" [disabled]="disabled"><output class="hw-sr-only hw-date-picker-value" [id]="controlId + '-formatted'" [attr.for]="controlId" [hidden]="!formattedDate" aria-live="polite" aria-atomic="true">{{ formattedDate }}</output><hw-dialog #dialog (openChange)="pickerOpen = $event" [title]="texts.need('calendarLabel', calendarLabel) ?? ''" [titleId]="controlId + '-dialog-title'" [closeLabel]="closeLabel" [headingLevel]="headingLevel">@if (calendarSwitchable) {<div class="hw-calendar-options"><div class="hw-calendar-system hw-calendar-switch" role="radiogroup" [attr.aria-label]="texts.need('calendarSystemLabel', calendarSystemLabel, 'calendarSwitchable is true')" [attr.data-calendar]="system"><label><input type="radio" [name]="controlId + '-calendar-system'" form="" value="gregory" [checked]="system === 'gregory'" [disabled]="disabled || readOnly" (change)="switchCalendar('gregory')"><span>{{ texts.need('gregorianLabel', gregorianLabel, 'calendarSwitchable is true') }}</span></label><label><input type="radio" [name]="controlId + '-calendar-system'" form="" value="islamic-umalqura" [checked]="system === 'islamic-umalqura'" [disabled]="disabled || readOnly" (change)="switchCalendar('islamic-umalqura')"><span>{{ texts.need('hijriLabel', hijriLabel, 'calendarSwitchable is true') }}</span></label></div></div>}<hw-calendar #pickerCalendar form="" [controlId]="controlId + '-calendar'" [label]="calendarLabel" [value]="canonicalValue" [min]="min" [max]="max" [locale]="locale" [calendar]="system" [weekStartsOn]="weekStartsOn" [dir]="dir" [headingLevel]="monthLevel" [disabled]="disabled || readOnly" [previousLabel]="previousLabel" [nextLabel]="nextLabel" [rangeLabel]="rangeLabel" [unsupportedMessage]="unsupportedMessage" [isDateDisabled]="isDateDisabled" [getDayLabel]="getDayLabel" (valueChange)="selected($event)" /></hw-dialog></div>`})
+export class HwDatePickerComponent extends HwExpandedValueControl<string> implements OnChanges, AfterViewInit, Validator {
+  @Input() override size?: 'sm' | 'md' | 'lg'; @Input() override variant?: 'outline' | 'filled';
+  override value = ''; protected emptyValue() { return ''; } @Input() min = ''; @Input() max = ''; /** The calendar of the field. Without it the one of provideHawiyah until the reader chooses, else the Gregorian. */ @Input() calendar?: CalendarSystem; @Input() weekStartsOn = 0; @Input() dir?: Direction; @ViewChild('dialog') private dialog?: HwDialogComponent; @ViewChild('pickerCalendar') private pickerCalendar?: HwCalendarComponent; @Output() readonly calendarChange = new EventEmitter<CalendarSystem>();
+  @ViewChild('dateInput') private dateInput?: ElementRef<HTMLInputElement>;
+  /** Level of the dialog title, 1 to 6; the month heading is one level below it. */
+  @Input() headingLevel: HeadingLevel = 2;
+  protected get monthLevel() { return normalizeHeadingLevel(this.headingLevel, 2, 1); }
+  protected readonly texts = new HwTexts('hw-date-picker');
+  protected get system(): CalendarSystem { return this.texts.shared('calendar', this.calendar) ?? 'gregory'; }
+  // Not while the view of the application is being rendered: its form reads the new state in the next render. Another language is no news for the form.
+  constructor() { super(); this.texts.watch(calendar => queueMicrotask(() => { this.syncValidity(calendar && !this.calendar); this.changeDetector.markForCheck(); })); }
+  /** Field label. Required unless aria-label, aria-labelledby or a surrounding hw-field names the input. */
+  @Input() override label = '';
+  /** BCP 47 tag handed to Intl for the formatted date and the calendar. There is no default: without it the typed ISO date is shown as typed, no formatted date is announced and the calendar is empty. */
+  @Input() locale = '';
+  /** Null, with one development warning, while the application has not supplied a locale. No core helper is called then. */
+  private get language(): string | null { return this.texts.need('locale', this.locale); }
+  /** Dialog title and accessible name of the calendar inside it. */
+  @Input() calendarLabel = '';
+  /** Accessible names of the trigger, the dialog close button and the month buttons. */
+  @Input() openLabel = ''; @Input() closeLabel = ''; @Input() previousLabel = ''; @Input() nextLabel = '';
+  /** False hides the Gregorian/Hijri switch; its three texts are then not asked for. */
+  @Input({transform: booleanAttribute}) calendarSwitchable = true;
+  /** Accessible name of the switch, and the text of its two options. Required while the switch is shown. */
+  @Input() calendarSystemLabel = ''; @Input() gregorianLabel = ''; @Input() hijriLabel = '';
+  /** Name of the supported-range information shown with the Umm al-Qura calendar and lead-in of its tooltip. */
+  @Input() rangeLabel = '';
+  /** Validation message for malformed or out-of-range typed input. */
+  @Input({required: true}) invalidMessage = '';
+  /** Message when the date cannot be shown in the Umm al-Qura calendar. The application may build it from UMALQURA_MIN_DATE and UMALQURA_MAX_DATE. */
+  @Input() unsupportedMessage = '';
+  /** Optional predicate for days that cannot be chosen; value is the ISO date. It runs while rendering, on the server too, and must be pure. */
+  @Input() isDateDisabled?: (value: string) => boolean;
+  /** Validation message for a typed date that isDateDisabled rejects. Required when isDateDisabled is given. */
+  @Input() unavailableMessage = '';
+  /** Optional accessible name of a day button of the calendar; value is the ISO date. */
+  @Input() getDayLabel?: string | ((value: string) => string);
+  /** Optional format hint. No placeholder attribute is rendered without it. */
+  @Input() placeholder = '';
+  private draft = ''; protected pickerOpen = false; private editing = false;
+  private validatorChanged: () => void = () => {};
+  protected get canonicalValue() { return isDateInRange(this.value) ? this.value : ''; }
+  protected get formattedDate(): string { const { language, system } = this; return language && this.canonicalValue && isCalendarDateSupported(this.canonicalValue, system) ? formatCalendarDate(this.canonicalValue, {locale: language, calendar: system, dateStyle: 'full'}) : ''; }
+  protected get displayedDate(): string { const { language, system } = this; return !this.editing && this.draft && !this.violation && isCalendarDateSupported(this.draft, system) && language ? formatCalendarDate(this.draft, {locale: language, calendar: system, dateStyle: 'medium'}) : this.draft; }
+  protected beginEditing(): void { if (!this.blocked) { this.dateInput!.nativeElement.value = this.draft; this.dateInput!.nativeElement.select(); this.editing = true; } }
+  protected endEditing(event: FocusEvent): void { this.editing = false; this.touch(); this.blurEvents.emit(event); }
+  /** The formatted date describes the input. The one error element holds the application's error, else the message of the violated constraint. */
+  protected override resolveFrame() {
+    const frame = super.resolveFrame({ part: this.formattedDate && 'formatted', texts: this.texts, dated: true });
+    return this.violation ? reportViolation(frame, this.validationMessage) : frame;
+  }
+  private get unsupportedDate() { return this.violation === 'unsupported'; }
+  /** Which constraint the typed date violates. Validation never depends on the message text. */
+  private get violation(): DateViolation { return getDateViolation(this.draft, {min: this.min || undefined, max: this.max || undefined, calendar: this.system, isDateDisabled: this.isDateDisabled}); }
+  /** The application's message for the violated constraint, or '' when it supplied none. */
+  private get validationMessage(): string {
+    const violation = this.violation;
+    return (violation === 'invalid' ? this.texts.need('invalidMessage', this.invalidMessage) : violation === 'unsupported' ? this.texts.need('unsupportedMessage', this.unsupportedMessage) : violation === 'unavailable' ? this.texts.need('unavailableMessage', this.unavailableMessage, 'isDateDisabled is given') : null) ?? '';
+  }
+  validate(control: AbstractControl): ValidationErrors | null {
+    if (this.disabled || control.disabled || this.readOnly) return null;
+    if (this.required && !this.draft) return {required: true};
+    if (this.unsupportedDate) return {calendarUnsupported: {calendar: this.system, min: UMALQURA_MIN_DATE, max: UMALQURA_MAX_DATE, actual: this.draft}};
+    if (this.violation === 'unavailable') return {calendarUnavailable: {actual: this.draft}};
+    return this.violation ? {calendarDate: {actual: this.draft, min: this.min, max: this.max}} : null;
+  }
+  registerOnValidatorChange(fn: () => void): void { this.validatorChanged = fn; }
+  private syncValidity(rules = true): void {
+    setConstraintValidity(this.dateInput?.nativeElement, !this.disabled && !!this.violation, this.validationMessage);
+    this.dialog?.dialog?.nativeElement.setAttribute('id', `${this.controlId}-dialog`);
+    if (rules) this.validatorChanged();
+    if (this.submissionInvalid && this.dateInput?.nativeElement.validity.valid) this.submissionInvalid = false;
+  }
+  protected override afterReset() { this.draft = this.value; this.editing = false; this.dialog?.close(); this.syncValidity(); }
+  protected override syncDom() { const input = this.dateInput?.nativeElement; if (input) input.value = this.displayedDate; }
+  private get blocked() { return this.disabled || this.readOnly || !this.dateInput || isDisabled(this.dateInput.nativeElement); }
+  ngAfterViewInit(): void { this.syncValidity(); }
+  protected edit(value: string): void {
+    if (this.blocked) return;
+    this.draft = value; if (!value || isDateInRange(value)) super.update(value); this.syncValidity();
+    // Enter can follow before Angular renders, as from a barcode scanner: a form reads the date in the hidden input.
+    this.changeDetector.detectChanges();
+  }
+  protected override update(value: string): void { if (this.disabled || this.readOnly || value && !isDateInRange(value)) return; this.draft = value; super.update(value); this.syncValidity(); }
+  protected inputKeydown(event: KeyboardEvent) { if (!event.defaultPrevented && !event.isComposing && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.key === 'ArrowDown' && !this.blocked) { event.preventDefault(); this.openCalendar(this.dateInput!.nativeElement); } }
+  protected openCalendar(trigger: HTMLElement) { if (this.blocked) return; this.dialog?.show(trigger); this.pickerCalendar?.focusSelected(); }
+  protected switchCalendar(calendar: CalendarSystem) { if (this.blocked) return; this.calendar = calendar; this.syncValidity(); this.calendarChange.emit(calendar); this.changeDetector.markForCheck(); }
+  protected selected(value: string) { if (this.blocked) return; this.update(value); this.touch(); this.dialog?.close(); }
+  ngOnChanges(changes: SimpleChanges) { if (changes['value']) this.draft = this.value; this.fieldChanged(); }
+  protected override fieldChanged() { if (this.disabled || this.readOnly) this.dialog?.close(); this.syncValidity(); }
+  override setDisabledState(disabled: boolean) { super.setDisabledState(disabled); if (disabled) this.dialog?.close(); this.syncValidity(); }
+  override writeValue(value: string | null) { super.writeValue(value); this.draft = this.value; if (!value) this.dialog?.close(); this.syncValidity(); }
+}

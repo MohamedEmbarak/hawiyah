@@ -22,6 +22,10 @@ sets `body[data-fixture-ready="true"]` two frames after the last mount, or
 `body[data-fixture-error]` when a case fails to mount. `tests/host/support.ts`
 (`openCase`) waits for either.
 
+`pnpm test:host` builds this page once and serves the result, so nothing loads it
+again while a test runs. `pnpm --filter @hawiyah/fixture-host dev` serves it with
+live reload while you write a case.
+
 ## Writing a case
 
 A case module exports, as default, an object with one mount function per
@@ -50,6 +54,13 @@ evidence as `file:line`), read through `knownGap(id)` in `support.ts`.
 Playwright then fails once the defect is fixed, and the marker and the entry
 are removed together.
 
+A component gets the shared checks of `tests/host/quality.ts` with one line,
+`qualityCases('<case>')`: axe in Arabic and English, light and dark; 320 px
+without sideways scrolling and with targets of at least 24 px; the same markup
+and height in the four adapters; a visible focus indicator, in forced colours
+too; no endless animation under reduced motion. `prepare` opens a panel first,
+and each exception names its reason at the call.
+
 `tests/host/inventory.json` records the disposition of every spec in
 `tests/browser` (move, port or retire); `tests/host-inventory.test.ts` keeps it
 complete.
@@ -61,6 +72,7 @@ pnpm build:packages
 pnpm test:host -- --output <directory outside the repository>
 ```
 
-`HAWIYAH_HOST_PORT` changes the port (4190 by default) and `HAWIYAH_CHROMIUM`
-names a Chromium executable. In CI the results are written to
+`HAWIYAH_HOST_PORT` changes the port (4195 by default), `HAWIYAH_CHROMIUM`
+names a Chromium executable, and `HAWIYAH_HOST_BROWSERS` names the browsers to
+run in, for example `firefox,webkit` (`chromium` by default). CI runs all three. In CI the results are written to
 `test-results/host`.

@@ -1,0 +1,40 @@
+import { booleanAttribute, Component, forwardRef, Input } from '@angular/core';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
+import { normalizeRatingMax, normalizeRatingValue } from '@hawiyah/core';
+import { isDisabled } from '@hawiyah/core/internal';
+import { HwTexts } from './text';
+import { groupFocus, HwGroupFrameComponent } from './field';
+import { HwExpandedValueControl } from './value-control';
+
+@Component({selector: 'hw-rating', exportAs: 'hwRating', standalone: true, imports: [HwGroupFrameComponent], providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwRatingComponent), multi: true}], template: `@let field = frame;<fieldset class="hw-field hw-rating" [hw-group-frame]="field" [attr.id]="field.givenId" [attr.data-hw-readonly]="readOnly || null" [attr.aria-label]="ariaLabel" ${groupFocus}>@for (rating of ratings; track rating) {<label><input type="radio" [name]="name || controlId" [attr.form]="form" [value]="rating" [checked]="currentInput === rating" [required]="required" [attr.aria-label]="texts.call('getRatingLabel', getRatingLabel, [rating, total])" [attr.aria-disabled]="readOnly || null" (click)="guardClick($event)" (keydown)="guardKey($event)" (change)="changed($event, rating)" (blur)="touch()"><span aria-hidden="true">★</span></label>}</fieldset>`})
+export class HwRatingComponent extends HwExpandedValueControl<number> {
+  override value = 0; protected emptyValue() { return 0; }
+  @Input() max = 5;
+  /** Accessible name of each rating option. */
+  @Input() getRatingLabel?: string | ((value: number, max: number) => string);
+  protected readonly texts = new HwTexts('hw-rating');
+  protected override resolveFrame() { return super.resolveFrame({ group: true }); }
+  protected get total() { return normalizeRatingMax(this.max); }
+  protected get currentInput() { return Math.floor(normalizeRatingValue(this.value, this.total)); }
+  protected get ratings() { return Array.from({length: this.total}, (_, i) => i + 1); }
+  private show(fieldset: Element | null | undefined) { fieldset?.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach(radio => { radio.checked = Number(radio.value) === this.currentInput; }); }
+  private restore(input: HTMLInputElement) { this.show(input.closest('fieldset')); }
+  protected override syncDom() { this.show(this.hostElement); }
+  protected guardClick(event: MouseEvent) { if (this.readOnly) { event.preventDefault(); this.restore(event.currentTarget as HTMLInputElement); } }
+  protected guardKey(event: KeyboardEvent) { if (this.readOnly && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(event.key)) event.preventDefault(); }
+  protected changed(event: Event, rating: number) { const input = event.currentTarget as HTMLInputElement; if (this.readOnly || isDisabled(input)) { this.restore(input); return; } this.update(rating); }
+}
+/** Aggregate score with fractional fill; this component has no form controls. */
+@Component({selector: 'hw-rating-display', exportAs: 'hwRatingDisplay', standalone: true, template: `<div class="hw-rating-display" role="img" [attr.aria-label]="texts.call('getValueLabel', getValueLabel, [score, total])"><span class="hw-rating-stars" aria-hidden="true">@for (star of stars; track star) {<span class="hw-rating-star">★<span class="hw-rating-fill" [style.--hw-rating-fill]="fill(star) + '%'"></span></span>}</span>@if (showValue) {<span class="hw-rating-score" aria-hidden="true">{{ score }}/{{ total }}</span>}</div>`})
+export class HwRatingDisplayComponent {
+  @Input() value = 0;
+  @Input() max = 5;
+  @Input({transform: booleanAttribute}) showValue = true;
+  /** The whole text alternative of the display, for example the subject and its score. */
+  @Input({required: true}) getValueLabel!: string | ((value: number, max: number) => string);
+  protected readonly texts = new HwTexts('hw-rating-display');
+  protected get total() { return normalizeRatingMax(this.max); }
+  protected get score() { return normalizeRatingValue(this.value, this.total); }
+  protected get stars() { return Array.from({length: this.total}, (_, index) => index); }
+  protected fill(index: number) { return Math.min(1, Math.max(0, this.score - index)) * 100; }
+}

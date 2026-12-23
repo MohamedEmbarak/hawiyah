@@ -1,0 +1,41 @@
+{
+  "name": "Filter panel",
+  "parts": [
+    {
+      "class": "hw-filter-panel",
+      "element": "form",
+      "description": "The filters of a list. `data-open` is the state of the content below 48rem.",
+      "attributes": {
+        "data-open": ["true", "false"]
+      },
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-filter-panel-toggle",
+      "element": "button",
+      "description": "The button that shows the filters below 48rem.",
+      "attributes": {
+        "aria-expanded": ["true", "false"]
+      },
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-filter-panel-count",
+      "element": "span",
+      "description": "The number of filters in use, in that button.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-filter-panel-content",
+      "element": "div",
+      "description": "The filters.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-filter-panel-actions",
+      "element": "div",
+      "description": "The buttons that apply and clear them.",
+      "since": "0.4.0"
+    }
+  ]
+}

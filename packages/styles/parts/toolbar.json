@@ -1,0 +1,12 @@
+{
+  "name": "Toolbar",
+  "parts": [
+    {
+      "class": "hw-toolbar",
+      "element": "div",
+      "description": "A row of controls that wraps; a search in it takes the free width.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ]
+}

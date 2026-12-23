@@ -1,9 +1,9 @@
 ---
 source:
   summary: 5294306438b7
-  example: 6f7a3e312f0d
-  variants-and-states: 0d54e377e45e
-  api: 20a037b842fa
+  example: 556f2f1646c9
+  variants-and-states: 79a11fef668e
+  api: 69a9c901a534
   accessibility: f301c8d756cf
   rtl-and-localisation: a380bb00ffe0
   platforms-code-reference: c68dd5cb5af6
@@ -36,7 +36,7 @@ source:
 ```
 
 ```ts live example=basic framework=angular
-template: `<hw-tooltip text="الرقم المدوَّن في إشعار تأكيد طلبك." placement="bottom" align="center">
+template: `<hw-tooltip content="الرقم المدوَّن في إشعار تأكيد طلبك." placement="bottom" align="center">
   <button hwButton hwTooltipTrigger variant="secondary">الرقم المرجعي</button>
 </hw-tooltip>`
 ```
@@ -67,7 +67,7 @@ template: `<hw-tooltip text="الرقم المدوَّن في إشعار تأك�
 ```
 
 ```ts live example=placement framework=angular
-template: `<hw-tooltip text="التاريخ الذي استُلم فيه الطلب." placement="end" align="center">
+template: `<hw-tooltip content="التاريخ الذي استُلم فيه الطلب." placement="end" align="center">
   <button hwButton hwTooltipTrigger variant="outline">تاريخ التقديم</button>
 </hw-tooltip>`
 ```
@@ -84,7 +84,7 @@ template: `<hw-tooltip text="التاريخ الذي استُلم فيه الط�
 | `placement` | `'top' \| 'bottom' \| 'start' \| 'end'` | `false` | — |
 | `align` | `'start' \| 'center' \| 'end'` | `false` | — |
 
-تهيّئ الدالة `createTooltip(root, options)` ترميزًا موجودًا، وتفعل الدالة `enhance()` الشيء نفسه لعنصر يحمل `data-hw="tooltip"`. ويحتوي الجذر على عنصر يحمل الخاصية `data-hw-tooltip-trigger`، وينبغي أن يكون قابلًا للتركيز، وعلى عنصر دوره tooltip؛ ويُطلق المتحكم خطأً إذا غاب أيٌّ منهما. اكتب الصنف `hw-tooltip` على عنصر التلميح، لأن الأنماط تستهدفه. ويضيف المتحكم معرّف التلميح إلى الخاصية `aria-describedby` للمشغِّل، ويُبقي المعرّفات الموجودة فيها، ويخفي التلميح. وتُكتب قيمتا `placement` و`align` في الخاصيتين `data-placement` و`data-align` لعنصر التلميح، ويمكن أن يحملهما العنصر في الترميز أيضًا. والخيار `hideDelay` هو الوقت بالملّي ثانية بين مغادرة المؤشر المشغِّلَ أو التلميح وبين إخفاء التلميح؛ ودونه تنتظر الشيفرة المنشورة 80 ملّي ثانية. ويُرجع المتحكم `show()` و`hide()` و`destroy()`، وتعيد `destroy()` الخصائص التي غيّرها المتحكم إلى حالها. ولا تفعل `show()` شيئًا ما دام المشغِّل معطَّلًا.
+تهيّئ الدالة `createTooltip(root, options)` ترميزًا موجودًا، وتفعل الدالة `enhance()` الشيء نفسه لعنصر يحمل `data-hw="tooltip"`. ويحتوي الجذر على عنصر يحمل الخاصية `data-hw-tooltip-trigger`، وينبغي أن يكون قابلًا للتركيز، وعلى عنصر دوره tooltip؛ ويُطلق المتحكم خطأً إذا غاب أيٌّ منهما. اكتب الصنف `hw-tooltip` على عنصر التلميح، لأن الأنماط تستهدفه. ويضيف المتحكم معرّف التلميح إلى الخاصية `aria-describedby` للمشغِّل، ويُبقي المعرّفات الموجودة فيها، ويخفي التلميح. وتُكتب قيمتا `placement` و`align` في الخاصيتين `data-placement` و`data-align` لعنصر التلميح، ويمكن أن يحملهما العنصر في الترميز أيضًا. والخيار `hideDelay` هو الوقت بالملّي ثانية بين مغادرة المؤشر المشغِّلَ أو التلميح وبين إخفاء التلميح؛ وقيمته دون الخيار 80 ملّي ثانية. ويُرجع المتحكم `show()` و`close()` و`destroy()`، وتعيد `destroy()` الخصائص التي غيّرها المتحكم إلى حالها. ولا تفعل `show()` شيئًا ما دام المشغِّل معطَّلًا.
 
 ### React
 
@@ -120,12 +120,12 @@ template: `<hw-tooltip text="التاريخ الذي استُلم فيه الط�
 | --- | --- | --- | --- | --- |
 | `placement` | input | `'top' \| 'bottom' \| 'start' \| 'end'` | `false` | `'top'` |
 | `align` | input | `'start' \| 'center' \| 'end'` | `false` | `'start'` |
-| `text` | input | `string` | `true` | — |
 | `tooltipId` | input | `string` | `false` | — |
 | `*` | content | — | `false` | — |
 | `[hwTooltipTrigger] aria-describedby` | input | `string \| null` | `false` | `null` |
+| `content` | input | `string` | `true` | — |
 
-يأخذ `HwTooltipComponent` (`hw-tooltip`) المُدخل المطلوب `text`. والعنصر المضيف هو الغلاف الذي يُحدَّد موضع التلميح بالنسبة إليه، ولا يعرض عنصرًا قابلًا للتركيز خاصًا به. ويحيط بعنصر واحد فقط قابل للتركيز يحمل `hwTooltipTrigger`: زر، أو رابط، أو نص يقبل التركيز عبر الخاصية `tabindex`. ودون مشغِّل يحمل هذه العلامة لا يوصف أي عنصر، ولا يدعم الإصدار 0.3.0 كتابة `hwTooltipTrigger` على مكوّن غلاف من مكوّنات هوية، مثل `hw-text-field`؛ فاكتبه على عنصر أصلي. ويأخذ المشغِّل الصنف `hw-tooltip-trigger` وخاصية `aria-describedby` تسرد معرّفاته الخاصة أولًا ثم معرّف التلميح. ويضبط المُدخل `tooltipId` معرّف عنصر التلميح؛ ودونه يُولَّد معرّف، ولا يبقى أي معرّف على الغلاف. ويأخذ التوجيه `HwTooltipTriggerDirective` (`[hwTooltipTrigger]`) المُدخل `aria-describedby` للمعرّفات التي يشير إليها المشغِّل من قبل.
+يأخذ `HwTooltipComponent` (`hw-tooltip`) المُدخل المطلوب `content`، وهو نص عادي. والعنصر المضيف هو الغلاف الذي يُحدَّد موضع التلميح بالنسبة إليه، ولا يعرض عنصرًا قابلًا للتركيز خاصًا به. ويحيط بعنصر واحد فقط قابل للتركيز يحمل `hwTooltipTrigger`: زر، أو رابط، أو نص يقبل التركيز عبر الخاصية `tabindex`. ودون مشغِّل يحمل هذه العلامة لا يوصف أي عنصر، ولا يُدعم أن تُكتب `hwTooltipTrigger` على مكوّن غلاف من مكوّنات هوية، مثل `hw-text-field`؛ فاكتبه على عنصر أصلي. ويأخذ المشغِّل الصنف `hw-tooltip-trigger` وخاصية `aria-describedby` تسرد معرّفاته الخاصة أولًا ثم معرّف التلميح. ويضبط المُدخل `tooltipId` معرّف عنصر التلميح؛ ودونه يُولَّد معرّف، ولا يبقى أي معرّف على الغلاف. ويأخذ التوجيه `HwTooltipTriggerDirective` (`[hwTooltipTrigger]`) المُدخل `aria-describedby` للمعرّفات التي يشير إليها المشغِّل من قبل.
 
 ## إمكانية الوصول
 

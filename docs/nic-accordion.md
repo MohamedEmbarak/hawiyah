@@ -23,6 +23,8 @@ later NIC web composition.
 ## Preserved adaptations
 
 - Keyboard focus retains a visible 2px outline; the source clears outlines.
+- Since 2026-12-22 the hover fill is `--hw-color-surface-hover`: Neutral 100 in light mode
+  as before, and `#384250` in dark mode, where the former fill equals a card.
 - Dark mode uses a semantic border and `#384250` focus surface instead of fixed
   light-mode primitives. Text/focus contrast is checked against those surfaces.
 - Original Hawiyah retains its padding, radius and immediate motion; nested

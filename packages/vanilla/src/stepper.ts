@@ -1,5 +1,6 @@
-import { requireText } from '@hawiyah/core';
-import { nameRoot, text } from './dom.js';
+import { createCleanup } from '@hawiyah/core/internal';
+import { nameRoot, requireText, text } from './dom.js';
+import { bindSettings } from './provider.js';
 
 export interface StepperOptions {
   /** Zero-based active step. -1 = not started; step count = complete. */
@@ -20,9 +21,12 @@ export interface StepperController {
 }
 
 /** Updates existing semantic list items; does not add navigation or replace content. */
-export function createStepper(element: HTMLOListElement, options: StepperOptions = {}): StepperController {
+export function createStepper(element: HTMLOListElement, options: StepperOptions = {}): StepperController { return bindStepper(element, options, 'Stepper'); }
+
+/** createStepper for a component that holds a Stepper: `owner` is the name under which a missing text is reported, once. Not exported from the package. */
+export function bindStepper(element: HTMLOListElement, options: StepperOptions, owner: string): StepperController {
   const saved = new Map<HTMLElement, Map<string, string | null>>();
-  let destroyed = false;
+  const scope = createCleanup(); bindSettings(scope, element, owner, () => refresh());
   const steps = () => Array.from(element.children).filter((child): child is HTMLLIElement => child.tagName === 'LI' && child.classList.contains('hw-step'));
   const remember = (node: HTMLElement, names: readonly string[]) => {
     if (!saved.has(node)) saved.set(node, new Map(names.map(name => [name, node.getAttribute(name)])));
@@ -30,14 +34,19 @@ export function createStepper(element: HTMLOListElement, options: StepperOptions
   remember(element, ['aria-label', 'data-active-index']);
   // State text of complete and upcoming steps: authored [data-hw-step-status] children keep their original text for destroy(); created spans are removed.
   const authoredStatus = new Map<HTMLElement, string | null>(); const createdStatus = new Set<HTMLElement>();
+  scope.add(() => {
+    saved.forEach((attributes, node) => attributes.forEach((value, name) => value === null ? node.removeAttribute(name) : node.setAttribute(name, value)));
+    createdStatus.forEach(status => status.remove());
+    authoredStatus.forEach((value, status) => { status.textContent = value; });
+  });
   const declared = element.getAttribute('data-active-index');
-  let activeIndex = options.activeIndex ?? (declared !== null && declared.trim() !== '' ? Number(declared) : steps().findIndex(step => step.getAttribute('aria-current') === 'step' || ['current', 'active'].includes(step.dataset.state ?? '')));
+  let activeIndex = options.activeIndex ?? (declared !== null && declared.trim() !== '' ? Number(declared) : steps().findIndex(step => step.getAttribute('aria-current') === 'step' || step.dataset.state === 'current'));
   const refresh = () => {
-    if (destroyed) return;
+    if (scope.destroyed) return;
     const items = steps();
     activeIndex = Number.isInteger(activeIndex) && activeIndex >= -1 && activeIndex <= items.length ? activeIndex : -1;
     element.dataset.activeIndex = String(activeIndex);
-    nameRoot(element, 'Stepper', text(element, 'label', options.label));
+    nameRoot(element, owner, text(element, 'label', options.label));
     items.forEach((step, index) => {
       remember(step, ['data-state', 'aria-current']);
       const explicit = step.dataset.status;
@@ -47,7 +56,7 @@ export function createStepper(element: HTMLOListElement, options: StepperOptions
       else step.removeAttribute('aria-current');
       const name = state === 'complete' ? 'completeLabel' : state === 'upcoming' ? 'upcomingLabel' : undefined;
       const value = name && text(element, name, options[name]);
-      const wanted = name && requireText('Stepper', name, value) ? value as string : undefined;
+      const wanted = name && requireText(owner, name, value) ? value as string : undefined;
       let status = step.querySelector<HTMLElement>(':scope > [data-hw-step-status]');
       if (status && !createdStatus.has(status)) {
         if (!authoredStatus.has(status)) authoredStatus.set(status, status.textContent);
@@ -64,15 +73,8 @@ export function createStepper(element: HTMLOListElement, options: StepperOptions
   refresh();
   return {
     get activeIndex() { return activeIndex; },
-    setActiveIndex(index) { if (!destroyed) { activeIndex = index; refresh(); } },
+    setActiveIndex(index) { if (!scope.destroyed) { activeIndex = index; refresh(); } },
     refresh,
-    destroy() {
-      if (destroyed) return;
-      destroyed = true;
-      saved.forEach((attributes, node) => attributes.forEach((value, name) => value === null ? node.removeAttribute(name) : node.setAttribute(name, value)));
-      saved.clear();
-      createdStatus.forEach(status => status.remove()); createdStatus.clear();
-      authoredStatus.forEach((value, status) => { status.textContent = value; }); authoredStatus.clear();
-    },
+    destroy: () => scope.destroy(),
   };
 }

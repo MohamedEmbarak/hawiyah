@@ -56,13 +56,13 @@ describe('hw-toggle-group markup', () => {
 });
 
 describe('hw-toggle-group required and reset', () => {
-  it('[REQ-01][REQ-02][REQ-04] required in single mode: one marker as last child of the legend and required on every radio; none otherwise, and none in multiple mode', () => {
-    const { root } = page(`<hw-toggle-group label="View" required [options]="options" /><hw-toggle-group label="Free" [options]="options" /><hw-toggle-group label="Views" required multiple [options]="options" />`, { options });
+  it('[REQ-01][REQ-02][REQ-04] required in single mode: one marker as last child of the legend and required on every radio; none otherwise; a multiple group has the marker and one constraint input', () => {
+    const { root } = page(`<hw-toggle-group label="View" required [options]="options" /><hw-toggle-group label="Free" [options]="options" /><hw-toggle-group label="Views" required multiple requiredMessage="Choose a view." [options]="options" />`, { options });
     const [required, free, multiple] = [...root.querySelectorAll('fieldset')];
     const marker = required!.querySelector('legend > .hw-required-marker:last-child')!;
     expect(marker.textContent).toBe(' *'); expect(marker.getAttribute('aria-hidden')).toBe('true'); expect(required!.querySelectorAll('.hw-required-marker')).toHaveLength(1);
     expect([...required!.querySelectorAll('input')].every(radio => radio.required)).toBe(true);
-    expect(free!.querySelector('.hw-required-marker')).toBeNull(); expect([...free!.querySelectorAll('input')].some(radio => radio.required)).toBe(false); expect(multiple!.querySelector('.hw-required-marker')).toBeNull();
+    expect(free!.querySelector('.hw-required-marker')).toBeNull(); expect([...free!.querySelectorAll('input')].some(radio => radio.required)).toBe(false); expect(multiple!.querySelectorAll('legend > .hw-required-marker:last-child')).toHaveLength(1); expect(multiple!.querySelectorAll('input[type="checkbox"]')).toHaveLength(1);
   });
 
   it('[INV-01][INV-03][INV-04][INV-05] a failed submission marks the required group invalid until an option is chosen or the form resets', async () => {

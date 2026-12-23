@@ -425,13 +425,21 @@ body {
   }
 }
 
+/* The component picker: a search field over a category browser (src/picker.ts). The panel
+   opens under the field; picker.ts sets --pick-start and --pick-width to keep it on the
+   screen, and --pick-room to the height left under the field. */
 .pick-component {
+  position: relative;
   flex: 1 1 18rem;
   min-inline-size: 12rem;
   max-inline-size: 26rem;
 }
 
-.pick-combobox > .hw-input {
+.pick-field {
+  position: relative;
+}
+
+.pick-field > .hw-input {
   inline-size: 100%;
   padding-inline: 2.5rem 2.5rem;
   text-overflow: ellipsis;
@@ -450,73 +458,360 @@ body {
   color: var(--hw-color-text-muted);
 }
 
-.pick-key {
-  inset-inline-end: 0.625rem;
-  min-inline-size: 1.5rem;
-  padding: 0 0.375rem;
+.pick-key,
+.pick-keys kbd {
   border: 1px solid var(--hw-color-border);
   border-block-end-width: 2px;
   border-radius: 0.3125rem;
   background: var(--hw-color-surface-muted);
   color: var(--hw-color-text-muted);
+}
+
+.pick-key {
+  inset-inline-end: 0.625rem;
+  min-inline-size: 1.5rem;
+  padding: 0 0.375rem;
   font: 500 0.75rem/1.5 var(--hw-font-mono);
   text-align: center;
   transition: opacity 160ms ease;
 }
 
-.pick-combobox:focus-within .pick-key {
+.pick-field:focus-within .pick-key {
   opacity: 0;
 }
 
-/* No keyboard, no shortcut hint. */
+/* No keyboard, no shortcut hints. */
 @media (hover: none), (max-width: 40rem) {
   .pick-key {
     display: none;
   }
 
-  .pick-combobox > .hw-input {
+  .pick-field > .hw-input {
     padding-inline-end: 0.75rem;
   }
 }
 
-.pick-list {
-  min-inline-size: 18rem;
+.pick-panel {
+  position: absolute;
+  inset-block-start: calc(100% + 0.375rem);
+  inset-inline-start: var(--pick-start, 0);
+  z-index: var(--hw-z-popover, 30);
+  display: grid;
+  grid-template:
+    'rail pane' minmax(0, 1fr)
+    'keys keys' auto
+    / 13.5rem minmax(0, 1fr);
+  inline-size: var(--pick-width, min(50rem, 100vw - 1rem));
+  /* One height for every category and every search, so the panel never jumps under the pointer. */
+  block-size: min(var(--pick-room, 32rem), 32rem);
+  overflow: hidden;
+  border: 1px solid var(--hw-color-border);
+  border-radius: var(--hw-radius-md);
+  background: var(--hw-color-surface-raised);
+  box-shadow: var(--hw-shadow-lg);
+  transition: opacity 140ms var(--ease-out), translate 240ms var(--ease-out);
 }
 
-.pick-list :is(.pick-group, .pick-empty)[hidden] {
+.pick-panel[hidden] {
   display: none;
 }
 
-.pick-group-list {
+@starting-style {
+  .pick-panel {
+    opacity: 0;
+    translate: 0 -0.375rem;
+  }
+}
+
+/* The categories, with their counts; in a search, the number of results in each. */
+.pick-rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem;
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--hw-color-border);
+  scrollbar-width: thin;
+  scrollbar-color: var(--hw-color-border-strong) transparent;
+}
+
+.pick-tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  border-radius: var(--hw-radius-sm);
+  background: none;
+  color: var(--hw-color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+}
+
+.pick-tab:hover {
+  background: var(--hw-color-surface-muted);
+}
+
+.pick-tab[aria-selected='true'] {
+  background: var(--hw-color-primary-subtle);
+  color: var(--hw-color-primary-text);
+  font-weight: 600;
+}
+
+.pick-tab[aria-disabled='true'] {
+  background: none;
+  color: var(--hw-color-text-muted);
+  cursor: default;
+}
+
+/* Inside a scrolling rail, an outside ring would be cut off. */
+.pick-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Whole pages and the Platforms Code's patterns stand apart from the building blocks;
+   in a search, every result stands apart from the categories. */
+.pick-tab:is([data-category=''], [data-category='platforms']) {
+  margin-block-end: 0.5rem;
+}
+
+.pick-tab-name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick-tab-count {
+  color: var(--hw-color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.pick-tab[aria-selected='true'] .pick-tab-count {
+  color: inherit;
+}
+
+.pick-pane {
+  grid-area: pane;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.pick-pane-head {
+  margin: 0;
+  padding: 0.875rem 1.125rem 0.375rem;
+  color: var(--hw-color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.pick-scroll {
+  flex: 1;
+  min-block-size: 0;
+  padding: 0 0.5rem 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hw-color-border-strong) transparent;
+}
+
+.pick-options {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Group headings stay at the top of the list while their options scroll under them. */
-.pick-group-label {
-  position: sticky;
-  inset-block-start: calc(-1 * var(--hw-space-1));
-  z-index: 1;
-  display: block;
-  padding: 0.5rem 0.75rem 0.25rem;
-  background: var(--hw-color-surface-raised);
-  color: var(--hw-color-text-muted);
-  font-size: 0.75rem;
+/* Browsing, a category's names run down two columns; a search ranks its results in one. */
+.pick-options.is-browsing {
+  columns: 2;
+  column-gap: 0.25rem;
+}
+
+.pick-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.5rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--hw-radius-sm);
+  break-inside: avoid;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+/* The row Enter would open: a tint under the pointer, the focus ring from the keyboard. */
+.pick-option[aria-selected='true'] {
+  background: var(--hw-color-surface-muted);
+}
+
+.pick-panel.is-keyboard .pick-option[aria-selected='true'] {
+  box-shadow: inset 0 0 0 2px var(--hw-color-focus);
+}
+
+/* The component shown now: a tick, and the accent. */
+.pick-option[data-current] {
+  color: var(--hw-color-primary-text);
   font-weight: 600;
 }
 
-.pick-alt {
-  margin-inline-start: auto;
+.pick-tick {
+  flex: none;
+  visibility: hidden;
+}
+
+.pick-option[data-current] .pick-tick {
+  visibility: visible;
+}
+
+.pick-name {
+  /* The name keeps its width; only a name longer than the row, beside its tick, is cut. */
+  flex: 0 0 auto;
+  max-inline-size: calc(100% - 1.5rem);
+  /* Pushes the other name and the category to the end of the row, in either direction. */
+  margin-inline-end: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick-alt,
+.pick-cat {
   color: var(--hw-color-text-muted);
   font-size: 0.75rem;
   font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Where the row is short, the second name gives way. */
+.pick-alt {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pick-cat {
+  flex: none;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--hw-color-border);
+  border-radius: 999px;
 }
 
 .pick-empty {
-  padding: 0.75rem;
+  max-inline-size: 40ch;
+  margin: 0;
+  padding: 0.25rem 0.625rem;
   color: var(--hw-color-text-muted);
   font-size: 0.875rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.pick-keys {
+  grid-area: keys;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-block-start: 1px solid var(--hw-color-border);
+  color: var(--hw-color-text-muted);
+  font-size: 0.75rem;
+}
+
+.pick-keys-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pick-keys kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.375rem;
+  block-size: 1.25rem;
+  padding: 0 0.3125rem;
+  font: 500 0.6875rem/1 var(--hw-font-mono);
+}
+
+@media (hover: none) {
+  .pick-keys {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .pick-option {
+    min-block-size: 2.75rem;
+  }
+
+  .pick-tab {
+    min-block-size: 2.5rem;
+  }
+}
+
+/* A narrow screen: the categories become a row of chips over the list, and the panel takes
+   the full height left under the field. */
+@media (max-width: 47rem) {
+  .pick-panel {
+    grid-template:
+      'rail' auto
+      'pane' minmax(0, 1fr)
+      'keys' auto
+      / minmax(0, 1fr);
+    block-size: var(--pick-room, 32rem);
+  }
+
+  .pick-rail {
+    flex-direction: row;
+    gap: 0.375rem;
+    padding: 0.625rem 0.75rem;
+    overflow: auto hidden;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--hw-color-border);
+    scrollbar-width: none;
+  }
+
+  .pick-tab {
+    gap: 0.5rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--hw-color-border);
+    border-radius: 999px;
+  }
+
+  .pick-tab[aria-selected='true'] {
+    border-color: color-mix(in srgb, var(--hw-color-primary) 45%, transparent);
+  }
+
+  .pick-tab:is([data-category=''], [data-category='platforms']) {
+    margin-block-end: 0;
+    margin-inline-end: 0.5rem;
+  }
+
+  .pick-tab-name {
+    overflow: visible;
+  }
+
+  /* A search keeps only the chips that have results. */
+  .pick-tab[aria-disabled='true']:not([aria-selected='true']) {
+    display: none;
+  }
+
+  .pick-options.is-browsing {
+    columns: 14rem 2;
+  }
 }
 
 .pick-example {
@@ -1221,7 +1516,9 @@ body {
   .settings-chevron,
   .file-tab::after,
   .frame-note,
-  .splitter-grip {
+  .splitter-grip,
+  .pick-key,
+  .pick-panel {
     transition-duration: 1ms;
   }
 

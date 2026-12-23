@@ -1,0 +1,56 @@
+{
+  "name": "Results view",
+  "parts": [
+    {
+      "class": "hw-results",
+      "element": "section",
+      "description": "The results of a search or a list.",
+      "attributes": {
+        "data-status": ["ready", "loading", "empty", "error"]
+      },
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-results-header",
+      "element": "div",
+      "description": "The row above the results.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-results-title",
+      "element": "h1, h2, h3, h4, h5, h6",
+      "description": "The heading.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-results-status",
+      "element": "p",
+      "description": "The number of results, for everybody and for screen readers.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-results-controls",
+      "element": "div",
+      "description": "The controls at the end of the row.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-results-control",
+      "element": "div, hw-select",
+      "description": "One control, such as the order of the results.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-results-content",
+      "element": "div",
+      "description": "The results, or what stands in their place.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-results-pagination",
+      "element": "div",
+      "description": "The pages under the results.",
+      "since": "0.4.0"
+    }
+  ]
+}

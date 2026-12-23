@@ -1,5 +1,8 @@
-import { createCleanup, getDirection, getNextEnabledIndex, isDisabled, observeTabOverflow } from '@hawiyah/core';
-import { emit, ensureId, eventElement, remember, required, text, writeOptional, writeText } from './dom.js';
+import { getDirection } from '@hawiyah/core';
+import { createCleanup, getNextEnabledIndex, isDisabled, observeTabOverflow } from '@hawiyah/core/internal';
+import { emit, ensureId, eventElement, focusOn, remember, required, text, writeOptional, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
+import type { FocusableController } from './value-controller.js';
 
 export interface TabsOptions {
   value?: string;
@@ -10,7 +13,7 @@ export interface TabsOptions {
   onValueChange?: (value: string) => void;
 }
 
-export interface TabsController {
+export interface TabsController extends FocusableController {
   readonly value: string;
   select(value: string): void;
   destroy(): void;
@@ -34,7 +37,7 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
   const manual = (options.activationMode ?? root.dataset.hwActivation) === 'manual';
   const overflowMode = () => (options.overflow ?? root.dataset.hwOverflow) === 'scroll' ? 'scroll' : 'menu';
   const overflowEnabled = () => overflowMode() === 'menu' && list.getAttribute('aria-orientation') !== 'vertical';
-  const bar = root.ownerDocument.createElement('div'); bar.className = 'hw-tab-bar';
+  const bar = root.ownerDocument.createElement('div'); bar.className = 'hw-tab-bar'; bar.dataset.orientation = list.getAttribute('aria-orientation') === 'vertical' ? 'vertical' : 'horizontal';
   const details = root.ownerDocument.createElement('details'); details.className = 'hw-tabs-overflow'; details.hidden = true;
   const summary = root.ownerDocument.createElement('summary'); summary.className = 'hw-tab-overflow-trigger'; summary.textContent = '…';
   const menu = root.ownerDocument.createElement('div'); menu.className = 'hw-tab-overflow-menu';
@@ -63,9 +66,13 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
   if (selected < 0) selected = tabs.findIndex(tab => !isDisabled(tab));
   const blocked = () => isDisabled(root) || tabs.every(isDisabled);
   const firstVisible = () => tabs.findIndex((tab, index) => !hidden.has(index) && !isDisabled(tab));
-  const render = (focusIndex = selected) => {
+  const nameOverflow = () => {
     const overflowLabel = text(root, 'overflowLabel', options.overflowLabel);
     if (overflowMode() === 'menu') writeText(summary, 'aria-label', 'Tabs', 'overflowLabel', overflowLabel, "overflow is 'menu'"); else writeOptional(summary, 'aria-label', overflowLabel);
+  };
+  bindSettings(scope, root, 'Tabs', nameOverflow);
+  const render = (focusIndex = selected) => {
+    nameOverflow();
     if (selected < 0 || isDisabled(tabs[selected]!)) selected = tabs.findIndex(tab => !isDisabled(tab));
     if (hidden.has(focusIndex) || focusIndex < 0 || isDisabled(tabs[focusIndex]!)) focusIndex = firstVisible();
     bar.dataset.hwOverflow = overflowMode(); list.dataset.hwOverflow = overflowMode();
@@ -95,7 +102,7 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
     if (index < 0 || isDisabled(tabs[index]!)) return;
     const changed = selected !== index;
     selected = index; details.open = false; render();
-    if (changed) { emit(root, { value }); options.onValueChange?.(value); }
+    if (changed) { emit<'Tabs'>(root, { value }); options.onValueChange?.(value); }
   };
   scope.listen(list, 'click', event => {
     const tab = eventElement(event)?.closest<HTMLElement>('[role="tab"]');
@@ -175,5 +182,9 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
     scope.add(() => mutations.disconnect());
   }
   render();
-  return { get value() { return values[selected] ?? ''; }, select, destroy: () => scope.destroy() };
+  return {
+    get value() { return values[selected] ?? ''; }, select,
+    // The overflow button is the only stop while the menu holds every tab.
+    focus: focusOn(scope, () => tabs.find(tab => tab.tabIndex === 0) ?? (details.hidden || blocked() ? undefined : summary)), destroy: () => scope.destroy(),
+  };
 }

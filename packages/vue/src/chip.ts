@@ -1,0 +1,53 @@
+import { defineComponent, h, mergeProps, onUnmounted } from "vue";
+import type { PropType } from "vue";
+import { prepareRemovalFocus } from "@hawiyah/core";
+import { Icon } from "./icon.js";
+import { listener, listens, needText } from "./shared.js";
+
+export const Chip = defineComponent({
+  name: "HwChip",
+  inheritAttrs: false,
+  props: {
+    label: String,
+    disabled: Boolean,
+    removeLabel: String,
+    tone: {
+      type: String as PropType<
+        "neutral" | "success" | "warning" | "danger" | "info"
+      >,
+      default: "neutral",
+    },
+    variant: String as PropType<"soft" | "outline">,
+    size: String as PropType<"sm" | "md" | "lg">,
+    onRemove: listener<[]>(),
+  },
+  setup(props, { attrs, slots, emit }) {
+    // Focus hand-over prepared at activation and run once the application has removed the chip.
+    let pending: (() => void) | undefined;
+    onUnmounted(() => pending?.());
+    return () =>
+      h(
+        "span",
+        mergeProps(attrs, { class: "hw-chip", "data-tone": props.tone, "data-variant": props.variant ?? attrs["data-variant"], "data-size": props.size ?? attrs["data-size"] }),
+        [
+          props.label ?? slots.default?.(),
+          listens(props.onRemove) &&
+            h(
+              "button",
+              {
+                type: "button",
+                disabled: props.disabled,
+                "aria-label": needText("Chip", "removeLabel", props.removeLabel, "a remove listener is bound"),
+                onClick: (event: MouseEvent) => {
+                  const button = event.currentTarget as HTMLElement;
+                  const parent = button.parentElement?.parentElement;
+                  pending = parent ? prepareRemovalFocus(parent, button, { item: ":scope > .hw-chip", control: ":scope > button" }) : undefined;
+                  emit("remove");
+                },
+              },
+              h(Icon, { name: 'cancel-01', size: 'md' }),
+            ),
+        ],
+      );
+  },
+});

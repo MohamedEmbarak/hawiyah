@@ -2,9 +2,9 @@
 source:
   summary: 3d0ed8eb66b7
   example: d90cf1d9aa4b
-  variants-and-states: 9b693dfea695
-  api: c68a7eea9a78
-  accessibility: 66358ca822c7
+  variants-and-states: 32769e369ec1
+  api: e0c388a7ce8d
+  accessibility: beb7e6a71dfd
   rtl-and-localisation: e499c7e85396
   platforms-code-reference: 414161a516eb
 ---
@@ -158,11 +158,11 @@ template: `<hw-search-field label="البحث في الطلبات" name="query" 
 | `clearLabel` | `string` | `false` | — |
 | `suggestions` | `readonly string[]` | `false` | — |
 | `maxSuggestions` | `number` | `false` | — |
-| `getResultsMessage` | `(count: number) => string` | `false` | — |
+| `getResultsMessage` | `string \| ((count: number) => string)` | `false` | — |
 | `onValueChange` | `(value: string) => void` | `false` | — |
 | `onSearch` | `(query: string) => void` | `false` | — |
 
-تهيّئ الدالة `createSearchField` عنصرًا بالصنف `hw-search-field` يحتوي داخل العنصر `hw-search-control` على عنصر إدخال أصلي من النوع `search` يحمل الخاصية `data-hw-search-input`، وزر مسح يحمل الخاصية `data-hw-search-clear`؛ وتجري التهيئة نفسها للعنصر الذي يحمل `data-hw="search-field"` عبر الدالة `enhance()`. ويأخذ زر المسح اسمه من `clearLabel`، أو من خاصيته `aria-label` أو من نصه قبل أن تحلّ الأيقونة محلّ النص. ويُرجع المتحكم `value` و`clear()` و`setValue(value)` و`setSuggestions(items)` و`destroy()`. وتُرسل `clear()` حدثَي الإدخال والتغيير الأصليين، وحدثًا واحدًا `hw:change` يحمل `{ value }`؛ وتُزامن `setValue` الحقل دون إرسال أحداث. وتأتي الاقتراحات من الخيار `suggestions`، أو في الترميز من مصفوفة JSON من السلاسل النصية في الخاصية `data-hw-suggestions` على الجذر؛ وتضبط الخاصية `data-hw-max-suggestions` الحد الأقصى، وهو 8 إذا لم تُكتب هي ولا الخيار، وتعطي الخاصية `data-hw-results-message` نص الإعلان، مع موضع لعدد النتائج المطابقة. وعند وجود الاقتراحات تكون رسالة النتائج مطلوبة. ويتلقّى `onSearch` عبارة البحث بعد حذف المسافات من طرفيها عند الضغط على Enter إذا لم يكن هناك اقتراح نشط. وإرسال البحث من مسؤولية نموذج التطبيق: استخدم معالج الإرسال أو `onSearch` للبحث الواحد، لا كليهما.
+تهيّئ الدالة `createSearchField` عنصرًا بالصنف `hw-search-field` يحتوي داخل العنصر `hw-search-control` على عنصر إدخال أصلي من النوع `search` يحمل الخاصية `data-hw-search-input`، وزر مسح يحمل الخاصية `data-hw-search-clear`؛ وتجري التهيئة نفسها للعنصر الذي يحمل `data-hw="search-field"` عبر الدالة `enhance()`. ويأخذ زر المسح اسمه من `clearLabel`، أو من خاصيته `aria-label` أو من نصه قبل أن تحلّ الأيقونة محلّ النص. ويُرجع المتحكم `value` و`clear()` و`setValue(value)` و`setSuggestions(items)` و`focus()` و`destroy()`. وتُرسل `clear()` حدثَي الإدخال والتغيير الأصليين، وحدثًا واحدًا `hw:change` يحمل `{ value }`، وتُرسَل عبارة البحث المقدَّمة في الحدث `hw:change` بالقيمة `{ search }`؛ وتُزامن `setValue` الحقل دون إرسال أحداث. وتأتي الاقتراحات من الخيار `suggestions`، أو في الترميز من مصفوفة JSON من السلاسل النصية في الخاصية `data-hw-suggestions` على الجذر؛ وتضبط الخاصية `data-hw-max-suggestions` الحد الأقصى، وهو 8 إذا لم تُكتب هي ولا الخيار، وتعطي الخاصية `data-hw-results-message` نص الإعلان، مع موضع لعدد النتائج المطابقة. وعند وجود الاقتراحات تكون رسالة النتائج مطلوبة. ويتلقّى `onSearch` عبارة البحث بعد حذف المسافات من طرفيها عند الضغط على Enter إذا لم يكن هناك اقتراح نشط. وإرسال البحث من مسؤولية نموذج التطبيق: استخدم معالج الإرسال أو `onSearch` للبحث الواحد، لا كليهما.
 
 ### React
 
@@ -173,20 +173,22 @@ template: `<hw-search-field label="البحث في الطلبات" name="query" 
 | `value` | `string` | `false` | — |
 | `defaultValue` | `string` | `false` | `''` |
 | `onValueChange` | `(value: string) => void` | `false` | — |
-| `clearLabel` | `string` | `true` | — |
+| `clearLabel` | `string` | `false` | — |
 | `maxSuggestions` | `number` | `false` | `8` |
 | `onSearch` | `(query: string) => void` | `false` | — |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
 | `showSearchButton` | `boolean` | `false` | `false` |
 | `searchLabel` | `string` | `false` | — |
 | `suggestions` | `readonly string[]` | `false` | — |
-| `getResultsMessage` | `(count: number) => string` | `false` | — |
+| `getResultsMessage` | `string \| ((count: number) => string)` | `false` | — |
 
-يقبل SearchField أيضًا خصائص عنصر الإدخال الأصلي، مثل `name` و`required` و`disabled` و`readOnly`. مرّر `value` مع `onValueChange` لحقل متحكَّم فيه، أو `defaultValue` لحقل غير متحكَّم فيه. والخاصية `clearLabel` مطلوبة؛ وتلزم `searchLabel` عند ضبط `showSearchButton`، وتلزم `getResultsMessage` عند تمرير `suggestions`. ويتلقّى `onSearch` عبارة البحث بعد حذف المسافات من طرفيها عند الضغط على Enter إذا لم يكن هناك اقتراح نشط، ويبقى إرسال النموذج الأصلي متاحًا. ويحتاج الحقل إلى `label` أو `aria-label` أو `aria-labelledby`.
+يقبل SearchField أيضًا خصائص عنصر الإدخال الأصلي، مثل `name` و`required` و`disabled` و`readOnly`. مرّر `value` مع `onValueChange` لحقل متحكَّم فيه، أو `defaultValue` لحقل غير متحكَّم فيه. ويحتاج الحقل إلى `clearLabel`، وإلى `searchLabel` عند ضبط `showSearchButton`، وإلى `getResultsMessage` عند تمرير `suggestions`: فاكتبها هنا أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. و`getResultsMessage` سلسلة نصية فيها الرمز النائب {count}، أو دالة. والقيمة الافتراضية لـ`size` هي `md`، ولـ`variant` هي `outline`. ويتلقّى `onSearch` عبارة البحث بعد حذف المسافات من طرفيها عند الضغط على Enter إذا لم يكن هناك اقتراح نشط، ويبقى إرسال النموذج الأصلي متاحًا. ويحتاج الحقل إلى `label` أو `aria-label` أو `aria-labelledby`.
 
 ### Vue
 
@@ -196,22 +198,24 @@ template: `<hw-search-field label="البحث في الطلبات" name="query" 
 | --- | --- | --- | --- | --- |
 | `modelValue` | prop | `string` | `false` | — |
 | `defaultValue` | prop | `string` | `false` | `''` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
-| `clearLabel` | prop | `string` | `true` | — |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
+| `clearLabel` | prop | `string` | `false` | — |
 | `suggestions` | prop | `readonly string[]` | `false` | — |
 | `maxSuggestions` | prop | `number` | `false` | `8` |
-| `getResultsMessage` | prop | `(count: number) => string` | `false` | — |
+| `getResultsMessage` | prop | `string \| ((count: number) => string)` | `false` | — |
 | `showSearchButton` | prop | `boolean` | `false` | `false` |
 | `searchLabel` | prop | `string` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `search` | event | `(value: string) => void` | `false` | — |
 
-يربط `v-model` القيمة النصية، وتضبط الخاصية `defaultValue` عبارة البحث الأولية لحقل غير متحكَّم فيه. ويُبلغ الحدث `search` بعبارة البحث عند الضغط على Enter إذا لم يكن هناك اقتراح نشط؛ ويتجاهل الضغط في أثناء تركيب النص، والضغط مع Ctrl أو Alt أو Meta أو Shift. والخاصية `clearLabel` مطلوبة، وتصل خصائص HTML الأخرى، مثل `name`، إلى عنصر الإدخال الأصلي. ولا يعرّف التصريح المنشور نوع أي منفذ، ولا يقرأ الإصدار المنشور أي منفذ.
+يربط `v-model` القيمة النصية، وتضبط الخاصية `defaultValue` عبارة البحث الأولية لحقل غير متحكَّم فيه. ويُبلغ الحدث `search` بعبارة البحث عند الضغط على Enter إذا لم يكن هناك اقتراح نشط؛ ويتجاهل الضغط في أثناء تركيب النص، والضغط مع Ctrl أو Alt أو Meta أو Shift. ويحتاج الحقل إلى `clearLabel`، وإلى `searchLabel` عند ضبط `showSearchButton`، وإلى `getResultsMessage` عند تمرير `suggestions`: فاكتبها هنا أو مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`. و`getResultsMessage` سلسلة نصية فيها الرمز النائب {count}، أو دالة. والقيمة الافتراضية لـ`size` هي `md`، ولـ`variant` هي `outline`. وتصل خصائص HTML الأخرى، مثل `name`، إلى عنصر الإدخال الأصلي. ولا يعرّف التصريح المنشور نوع أي منفذ، ولا يقرأ الإصدار المنشور أي منفذ.
 
 ### Angular
 
@@ -230,30 +234,32 @@ template: `<hw-search-field label="البحث في الطلبات" name="query" 
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | input | `'outline' \| 'filled'` | `false` | — |
+| `readOnly` | input | `boolean` | `false` | — |
 | `placeholder` | input | `string` | `false` | `''` |
-| `autocomplete` | input | `string` | `false` | `'off'` |
+| `autocomplete` | input | `string` | `false` | `''` |
 | `autofocus` | input | `boolean` | `false` | `false` |
-| `clearLabel` | input | `string` | `true` | — |
+| `clearLabel` | input | `string` | `false` | `''` |
 | `searchLabel` | input | `string` | `false` | `''` |
 | `suggestions` | input | `readonly string[]` | `false` | — |
 | `maxSuggestions` | input | `number` | `false` | `8` |
-| `getResultsMessage` | input | `(count: number) => string` | `false` | — |
+| `getResultsMessage` | input | `string \| ((count: number) => string)` | `false` | — |
 | `showSearchButton` | input | `boolean` | `false` | `false` |
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 | `searched` | output | `string` | `false` | — |
 
-يعرض `HwSearchFieldComponent` (`hw-search-field`) الحقل والتسمية وعنصر إدخال البحث وزر المسح والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة النصية؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج. ويُبلغ المُخرج `searched` بعبارة البحث عند الضغط على Enter إذا لم يكن هناك اقتراح نشط، ويتجاهل الضغط في أثناء تركيب النص، والضغط مع Ctrl أو Alt أو Meta أو Shift. والمُدخل `clearLabel` مطلوب؛ ويلزم `searchLabel` عند ضبط `showSearchButton`، ويلزم `getResultsMessage` عند تمرير `suggestions`. ويحتاج الحقل إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-search-field`؛ وتُمرَّر هذه الخصائص إلى عنصر الإدخال. ويضبط `controlId` معرّف عنصر الإدخال. ودون المُدخل `autocomplete` يكتب الحقل `autocomplete="off"`.
+يعرض `HwSearchFieldComponent` (`hw-search-field`) الحقل والتسمية وعنصر إدخال البحث وزر المسح والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة النصية؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج. ويُبلغ المُخرج `searched` بعبارة البحث عند الضغط على Enter إذا لم يكن هناك اقتراح نشط، ويتجاهل الضغط في أثناء تركيب النص، والضغط مع Ctrl أو Alt أو Meta أو Shift. ويحتاج الحقل إلى `clearLabel`، وإلى `searchLabel` عند ضبط `showSearchButton`، وإلى `getResultsMessage` عند تمرير `suggestions`: فاكتبها هنا أو مرة واحدة لكل المكوّنات في `provideHawiyah`. و`getResultsMessage` سلسلة نصية فيها الرمز النائب {count}، أو دالة. والقيمة الافتراضية لـ`size` هي `md`، ولـ`variant` هي `outline`. ويحتاج الحقل إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-search-field`؛ وتُمرَّر هذه الخصائص إلى عنصر الإدخال. ويضبط `controlId` معرّف عنصر الإدخال. ولا يكتب الحقل الخاصية `autocomplete` إلا إذا مرّرها التطبيق، أو لتعطيل الإكمال التلقائي الأصلي عند وجود الاقتراحات.
 
 ## إمكانية الوصول
 
 عنصر الإدخال عنصر أصلي من النوع `search` تسمّيه تسميته، فيوفّر المتصفح دوره وتحرير النص فيه والتعامل مع لوحة المفاتيح. وزر المسح زر أصلي يسمّيه `clearLabel`؛ ويُخفى ما دامت عبارة البحث فارغة أو كان الحقل مخصّصًا للقراءة فقط، ولا يفعل شيئًا في الحقل المعطَّل.
 
-عند وجود الاقتراحات، يأخذ ذلك الحقل وحده أدوار المربع المركّب (combobox) وحالتَي التوسّع والعنصر النشط. وعندئذٍ فقط تعطّل vanilla وReact وVue أيضًا الإكمال التلقائي الأصلي في المتصفح؛ أما Angular فتعطّله في كل حقل، كما تذكر فقرة Angular أعلاه. والقائمة مربع قائمة (listbox) تسمّيه تسمية الحقل، ويبقى التركيز على عنصر الإدخال، وتعلن منطقة حالة منفصلة غير مقاطِعة عدد النتائج المطابقة عبر `getResultsMessage`. ولا تفتح عبارة البحث الفارغة أو العبارة التي لا تطابق أي اقتراح قائمةً فارغة أبدًا.
+عند وجود الاقتراحات، يأخذ ذلك الحقل وحده أدوار المربع المركّب (combobox) وحالتَي التوسّع والعنصر النشط. وعندئذٍ فقط يُعطَّل أيضًا الإكمال التلقائي الأصلي في المتصفح. والقائمة مربع قائمة (listbox) تسمّيه تسمية الحقل، ويبقى التركيز على عنصر الإدخال، وتعلن منطقة حالة منفصلة غير مقاطِعة عدد النتائج المطابقة عبر `getResultsMessage`. ولا تفتح عبارة البحث الفارغة أو العبارة التي لا تطابق أي اقتراح قائمةً فارغة أبدًا.
 
 جدول: التفاعل من لوحة المفاتيح مع المكوّن: حقل بحث
 

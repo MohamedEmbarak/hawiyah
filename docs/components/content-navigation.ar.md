@@ -3,7 +3,7 @@ source:
   summary: b9e026e4e282
   example: cab566649344
   variants-and-states: 9cbab55e50f6
-  api: 90427386b9c6
+  api: 9239df1e3657
   accessibility: 0f41444ab5bd
   rtl-and-localisation: a4edeb850084
   platforms-code-reference: 86e798c6aaf3
@@ -222,7 +222,7 @@ template: `<hw-content-navigation
 | `label` | `string` | `false` | — |
 | `updateHash` | `boolean` | `false` | — |
 
-ليس للتنقل داخل الصفحة شكل يقتصر على ورقة الأنماط ويتتبّع القسم الحالي: اكتب عنصر `nav` بالصنف `hw-content-nav` والخاصية `data-hw="content-navigation"`، وسمِّه بالخاصية `aria-label`، ثم قوائم بالصنفين `hw-content-nav-list` و`hw-content-nav-sublist`، ولكل بند رابطًا بالصنف `hw-content-nav-link`، وعلامةً بالصنف `hw-content-nav-marker`، وتسميةً بالصنف `hw-content-nav-label`. وللعنوان الاختياري الصنف `hw-content-nav-heading`. ويسمّي الرابط قسمه بخاصية href تحمل معرّف المقطع الخاص بقسمه، أو بالخاصية `data-hw-section`. ويضبط المتحكم `aria-current="location"` على رابط القسم الحالي. ويُقرأ من الجذر كلٌّ من `data-hw-scroll-root`، وقيمتها معرّف العنصر الذي يُمرَّر، و`data-hw-offset` و`data-hw-update-hash`. ولا تنشر الخيارات قيمة افتراضية في الإصدار 0.3.0؛ ويستخدم الإصدار المنشور القيمة 80 للإزاحة، والنافذةَ جذرًا للتمرير. والخيار `scrollRoot` هو العنصر الذي يُمرَّر، وإذا لم يُعثر على الجذر المضبوط فلا يعود المتحكم إلى تمرير الصفحة. والخيار `offset` هو المسافة من أعلى جذر التمرير التي تُعدّ بداية القسم. ويكتب الخيار `updateHash` عنوان URL المحسوب عبر history.replaceState. ويتلقى `onCurrentChange` معرّف القسم الحالي. وللمتحكم المُرجَع الأعضاء `current` و`refresh()` و`navigate(id, options)` و`destroy()`؛ ويُرجع `navigate` ما إذا وجد قسمًا ينتقل إليه بالتمرير، وينقل الخيار `focus` في خياراته التركيز إلى القسم. ويُرسل المتحكم أيضًا الحدث `hw:change` مع `detail.current`.
+ليس للتنقل داخل الصفحة شكل يقتصر على ورقة الأنماط ويتتبّع القسم الحالي: اكتب عنصر `nav` بالصنف `hw-content-nav` والخاصية `data-hw="content-navigation"`، وسمِّه بالخاصية `aria-label`، ثم قوائم بالصنفين `hw-content-nav-list` و`hw-content-nav-sublist`، ولكل بند رابطًا بالصنف `hw-content-nav-link`، وعلامةً بالصنف `hw-content-nav-marker`، وتسميةً بالصنف `hw-content-nav-label`. وللعنوان الاختياري الصنف `hw-content-nav-heading`. ويسمّي الرابط قسمه بخاصية href تحمل معرّف المقطع الخاص بقسمه، أو بالخاصية `data-hw-section`. ويضبط المتحكم `aria-current="location"` على رابط القسم الحالي. ويُقرأ من الجذر كلٌّ من `data-hw-scroll-root`، وقيمتها معرّف العنصر الذي يُمرَّر، و`data-hw-offset` و`data-hw-update-hash`. ولا تصرّح الخيارات بقيمة افتراضية؛ ودونها تكون الإزاحة 80، وتكون النافذة جذر التمرير. والخيار `scrollRoot` هو العنصر الذي يُمرَّر، وإذا لم يُعثر على الجذر المضبوط فلا يعود المتحكم إلى تمرير الصفحة. والخيار `offset` هو المسافة من أعلى جذر التمرير التي تُعدّ بداية القسم. ويكتب الخيار `updateHash` عنوان URL المحسوب عبر history.replaceState. ويتلقى `onCurrentChange` معرّف القسم الحالي. وللمتحكم المُرجَع الأعضاء `current` و`refresh()` و`navigate(id, options)` و`destroy()`؛ ويُرجع `navigate` ما إذا وجد قسمًا ينتقل إليه بالتمرير، وينقل الخيار `focus` في خياراته التركيز إلى القسم. ويُرسل المتحكم أيضًا الحدث `hw:change` مع `detail.current`.
 
 ### React
 
@@ -240,8 +240,9 @@ template: `<hw-content-navigation
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-الخاصية `items` هي قائمة البنود؛ ولكل `ContentNavigationItem` الحقلان `id` و`label`، والحقل الاختياري `disabled`، والحقل الاختياري `children` بالشكل نفسه. وتسمّي الخاصية `label` المعلَم وتُعرض عنوانًا له، إلا إذا كانت قيمة `showHeading` هي false؛ وتسمّي `aria-label` أو `aria-labelledby` المعلَم بدلًا منها، ولا يُعرض عنوان دون `label`. والقيمة الافتراضية لـ`showHeading` هي true، ولـ`sticky` هي false، ولـ`scrollRoot` هي null، وتعني النافذة، ولـ`offset` هي 80، ولـ`updateHash` هي false. وتثبّت الخاصية `sticky` المعلَم على الشاشات العريضة، ويتلقى `onCurrentChange` معرّف القسم الحالي. ويصل المرجع إلى عنصر `nav`.
+الخاصية `items` هي قائمة البنود؛ ولكل `ContentNavigationItem` الحقلان `id` و`label`، والحقل الاختياري `disabled`، والحقل الاختياري `children` بالشكل نفسه. وتسمّي الخاصية `label` المعلَم وتُعرض عنوانًا له، إلا إذا كانت قيمة `showHeading` هي false؛ وتسمّي `aria-label` أو `aria-labelledby` المعلَم بدلًا منها، ولا يُعرض عنوان دون `label`. وتضبط `headingLevel` مستوى العنوان، وهو الثاني دونها. والقيمة الافتراضية لـ`showHeading` هي true، ولـ`sticky` هي false، ولـ`scrollRoot` هي null، وتعني النافذة، ولـ`offset` هي 80، ولـ`updateHash` هي false. وتثبّت الخاصية `sticky` المعلَم على الشاشات العريضة، ويتلقى `onCurrentChange` معرّف القسم الحالي. ويصل المرجع إلى عنصر `nav`.
 
 ### Vue
 
@@ -256,9 +257,10 @@ template: `<hw-content-navigation
 | `updateHash` | prop | `boolean` | `false` | `false` |
 | `scrollRoot` | prop | `HTMLElement \| null` | `false` | `null` |
 | `offset` | prop | `number` | `false` | `80` |
-| `currentChange` | event | `(id: string) => void` | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
+| `update:current` | event | `(id: string) => void` | `false` | — |
 
-تعمل الخصائص `items` و`label` و`showHeading` و`sticky` و`scrollRoot` و`offset` و`updateHash` كما في React، بالقيم الافتراضية نفسها. والحدث `currentChange` يحمل معرّف القسم الحالي. ولا يسرد الجدول أي منفذ، لأن الإصدار المنشور لا يقرأ أي منفذ.
+تعمل الخصائص `items` و`label` و`showHeading` و`headingLevel` و`sticky` و`scrollRoot` و`offset` و`updateHash` كما في React، بالقيم الافتراضية نفسها. والحدث `update:current` يحمل معرّف القسم الحالي. ولا يسرد الجدول أي منفذ، لأن الإصدار المنشور لا يقرأ أي منفذ.
 
 ### Angular
 
@@ -270,15 +272,16 @@ template: `<hw-content-navigation
 | `aria-labelledby` | input | `string \| null` | `false` | `null` |
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `label` | input | `string` | `false` | `''` |
-| `items` | input | `readonly ContentNavigationItem[]` | `true` | — |
+| `items` | input | `readonly HwContentNavigationItem[]` | `true` | — |
 | `updateHash` | input | `boolean` | `false` | `false` |
 | `showHeading` | input | `boolean` | `false` | `true` |
 | `sticky` | input | `boolean` | `false` | `false` |
 | `scrollRoot` | input | `HTMLElement \| null` | `false` | `null` |
 | `offset` | input | `number` | `false` | `80` |
 | `currentChange` | output | `string` | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-يعرض `HwContentNavigationComponent` (`hw-content-navigation`) عنصر `nav`. وتعمل المُدخلات `items` و`showHeading` و`sticky` و`scrollRoot` و`offset` و`updateHash` كما في React، بالقيم الافتراضية نفسها. ويُرسل المُخرج `currentChange` معرّف القسم الحالي. ويحتاج المعلَم إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-content-navigation`.
+يعرض `HwContentNavigationComponent` (`hw-content-navigation`) عنصر `nav`. وتعمل المُدخلات `items` و`showHeading` و`headingLevel` و`sticky` و`scrollRoot` و`offset` و`updateHash` كما في React، بالقيم الافتراضية نفسها. ويُرسل المُخرج `currentChange` معرّف القسم الحالي. ويحتاج المعلَم إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-content-navigation`.
 
 ## إمكانية الوصول
 

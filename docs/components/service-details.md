@@ -157,9 +157,6 @@ Table: Attributes of the hw-service-details element
 | --- | --- | --- | --- |
 | `class` | `'hw-service-details'` | `true` | — |
 
-> [!NOTE]
-> These classes and attributes are read from the published stylesheet and are outside the stable contract of 0.3.0.
-
 ServiceDetails has no JavaScript controller. The markup is the API: write an `article` with the class `hw-service-details` that holds, in order, a `header` with a second-level heading and a paragraph, a description list element with the class `hw-description-list` for the facts, a `section` with a third-level heading and a `ul` for the requirements, further content, and a `footer` with the action. The action is the element that the application supplies, such as a `button` with the class `hw-button` for a command or a link for a destination. A part the service does not need is left out.
 
 ### React
@@ -174,8 +171,9 @@ Table: Props of ServiceDetails
 | `action` | `ReactNode` | `false` | — |
 | `requirements` | `readonly ReactNode[]` | `false` | — |
 | `requirementsLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-`title` is required and renders as a second-level heading. `description` renders in a paragraph after it. Each item of `metadata` has a `term` and a `description`, and a description list renders only when the array has entries. `requirements` is a list of renderable nodes that renders as a list in a section, only when it has entries, and `requirementsLabel` is the heading of that section; it is required when `requirements` is given. Children render after the requirements. `action` renders in a `footer` that is the last child of the article, only when it is given. The other props reach the `article` element.
+`title` is required and renders as a heading at the level of `headingLevel`, 2 unless it is set. `description` renders in a paragraph after it. Each item of `metadata` has a `term` and a `description`, and a description list renders only when the array has entries. `requirements` is a list of renderable nodes that renders as a list in a section, only when it has entries, and `requirementsLabel` is the heading of that section; it is required when `requirements` is given. Children render after the requirements. `action` renders in a `footer` that is the last child of the article, only when it is given. The other props reach the `article` element.
 
 ### Vue
 
@@ -191,8 +189,9 @@ Table: Props, events and slots of ServiceDetails
 | `requirement` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
 | `action` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-`title` is required and renders as a second-level heading, and `description` renders in a paragraph after it. Each item of `metadata` has a `term` and a `description`, and a stacked description list renders only when the prop has entries. `requirements` is a list of strings, rendered as a list in a section only when it has entries, and `requirementsLabel` is the heading of that section; it is required when `requirements` is given. The `requirement` slot receives each string as the item and its position as the index, and replaces the plain text of the entry. The default slot adds content after the requirements, and the `action` slot renders in a `footer` that is the last child of the article, only when it is given. The other attributes reach the `article` element. The table lists the three slots because the published build reads them; the declaration types none.
+`title` is required and renders as a heading at the level of `headingLevel`, 2 unless it is set, and `description` renders in a paragraph after it. Each item of `metadata` has a `term` and a `description`, and a stacked description list renders only when the prop has entries. `requirements` is a list of strings, rendered as a list in a section only when it has entries, and `requirementsLabel` is the heading of that section; it is required when `requirements` is given. The `requirement` slot receives each string as the item and its position as the index, and replaces the plain text of the entry. The default slot adds content after the requirements, and the `action` slot renders in a `footer` that is the last child of the article, only when it is given. The other attributes reach the `article` element. The table lists the three slots because the published build reads them; the declaration types none.
 
 ### Angular
 
@@ -202,18 +201,19 @@ Table: Inputs, outputs and content of hw-service-details
 | --- | --- | --- | --- | --- |
 | `title` | input | `string` | `true` | — |
 | `description` | input | `string` | `false` | `''` |
-| `metadata` | input | `readonly HwDescription[]` | `false` | `[]` |
+| `metadata` | input | `readonly HwDescriptionItem[]` | `false` | `[]` |
 | `requirements` | input | `readonly string[]` | `false` | `[]` |
 | `requirementTemplate` | input | `TemplateRef<{ $implicit: string; index: number }>` | `false` | — |
 | `requirementsLabel` | input | `string` | `false` | `''` |
 | `*` | content | — | `false` | — |
 | `[hwServiceAction]` | content | — | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-`HwServiceDetailsComponent` applies to `hw-service-details`. `title` is required and renders as a second-level heading, and `description` renders in a paragraph after it. Each item of `metadata` has a `term` and a `description`, and a description list renders only when the input has entries. `requirements` is a list of strings, rendered as a list in a section only when it has entries, and `requirementsLabel` is the heading of that section; it is required when `requirements` is given. `requirementTemplate` takes a template reference that receives each string as the implicit value and its position as the index, and replaces the plain text of the entry. Other projected content is added after the requirements, and content marked `hwServiceAction` renders in the `footer`. The `footer` is always rendered, and the stylesheet hides it while no action is projected. For facts laid out in a row, project the `hw-description-list` element of [DescriptionList](description-list.md) in its horizontal variant as default content; it renders after the requirements, not in place of the list of the `metadata` input.
+`HwServiceDetailsComponent` applies to `hw-service-details`. `title` is required and renders as a heading at the level of `headingLevel`, 2 unless it is set, and `description` renders in a paragraph after it. Each item of `metadata` has a `term` and a `description`, and a description list renders only when the input has entries. `requirements` is a list of strings, rendered as a list in a section only when it has entries, and `requirementsLabel` is the heading of that section; it is required when `requirements` is given. `requirementTemplate` takes a template reference that receives each string as the implicit value and its position as the index, and replaces the plain text of the entry. Other projected content is added after the requirements, and content marked `hwServiceAction` renders in the `footer`. The `footer` is always rendered, and the stylesheet hides it while no action is projected. For facts laid out in a row, project the `hw-description-list` element of [DescriptionList](description-list.md) in its horizontal variant as default content; it renders after the requirements, not in place of the list of the `metadata` input.
 
 ## Accessibility
 
-ServiceDetails renders an `article`. Its title is a second-level heading and the title of the requirements is a third-level heading, so the headings of the page stay in order when the article stands below a first-level heading. The component is not interactive as a whole: the action in the footer is the element that the application supplies, so its keyboard use, its focus and its name follow that element.
+ServiceDetails renders an `article`. Its title is a second-level heading unless `headingLevel` sets another level, and the title of the requirements stands one level below it. Choose the level below the heading above the article, so that the headings of the page stay in order. The component is not interactive as a whole: the action in the footer is the element that the application supplies, so its keyboard use, its focus and its name follow that element.
 
 - The facts are a description list element, so each term and its description stand in one group of the list.
 - The requirements are a list under their own heading, so assistive technology reports the number of entries. Write `requirementsLabel` as a phrase that names the list, such as "Requirements".

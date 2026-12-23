@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // check:page: the proof of one component page for its writer, run after one production build of the guide:
 //
-//   npm run check:page -- <id> [--lang en] [--draft] [--docs <dir>] [--workers <n>]
+//   npm run check:page -- <id> [--lang en] [--draft] [--static] [--docs <dir>] [--workers <n>]
 //
 // It runs, for that page only, the content step (structure, links, live groups
 // and, when the Arabic page exists, parity), the compile of its live groups, the
@@ -28,7 +28,8 @@
 // without the entry the run names the file to add it to. --draft leaves out
 // HWE-KEYS (the keys of the keyboard table equal the keys the steps of the
 // page's checks press), since a check is written after the page; the steps that
-// exist still assert their outcomes. check:page is a
+// exist still assert their outcomes. --static leaves out step 80 and needs no
+// production build; check:unreleased uses it. check:page is a
 // writer's tool: it never replaces the full build of a stage gate.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -58,7 +59,7 @@ export const LOCK_DIR = join(guideDir, '.cache', 'check-page');
 const toPosix = (path) => path.split('\\').join('/');
 
 export function parseArgs(argv) {
-  const options = { id: null, lang: null, draft: false, docs: null, workers: null };
+  const options = { id: null, lang: null, draft: false, static: false, docs: null, workers: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const value = () => {
@@ -69,12 +70,13 @@ export function parseArgs(argv) {
     };
     if (arg === '--lang') options.lang = value();
     else if (arg === '--draft') options.draft = true;
+    else if (arg === '--static') options.static = true;
     else if (arg === '--docs') options.docs = value();
     else if (arg === '--workers') options.workers = value();
     else if (!arg.startsWith('--') && options.id === null) options.id = arg;
     else throw new Error(`check:page: unknown argument ${arg}`);
   }
-  if (!options.id || !isKey(options.id)) throw new Error('usage: npm run check:page -- <id> | guide:<id> | template:<id> [--lang en] [--draft] [--docs <dir>] [--workers <n>]');
+  if (!options.id || !isKey(options.id)) throw new Error('usage: npm run check:page -- <id> | guide:<id> | template:<id> [--lang en] [--draft] [--static] [--docs <dir>] [--workers <n>]');
   if (options.lang !== null && options.lang !== 'en') throw new Error('check:page: --lang takes en (the English page alone); without it every language that exists is checked');
   return options;
 }
@@ -271,7 +273,7 @@ function stage(log, name, started, findings, extra = '') {
 
 /**
  * Runs check:page. Returns { ok, findings: string[], timings: { [stage]: ms }, lines }.
- * Options: id, lang, draft, docs, workers, basePath, log, browserDir, pendingFile, lockDir.
+ * Options: id, lang, draft, static, docs, workers, basePath, log, browserDir, pendingFile, lockDir.
  */
 export async function checkPage(options) {
   const log = options.log ?? ((line) => console.log(line));
@@ -279,7 +281,7 @@ export async function checkPage(options) {
   const timings = {};
   const failures = [];
   const browserDir = options.browserDir ?? 'dist/browser';
-  if (!existsSync(join(guideDir, browserDir, 'runtime', 'import-map.json'))) {
+  if (!options.static && !existsSync(join(guideDir, browserDir, 'runtime', 'import-map.json'))) {
     throw new Error(`check:page: ${browserDir}/runtime/import-map.json does not exist; run HAWIYAH_BASE_PATH=/hawiyah/ npm run build once first`);
   }
   const release = await takeLock(id, { dir: options.lockDir ?? LOCK_DIR, log });
@@ -350,7 +352,9 @@ export async function checkPage(options) {
 
     // 5. Step 80 for the groups of the page.
     started = Date.now();
-    if (compileLines.length) {
+    if (options.static) {
+      log('check:page: equivalence not run: --static');
+    } else if (compileLines.length) {
       log('check:page: equivalence not run: the live groups do not compile');
     } else if (!content.groups.length) {
       log('check:page: equivalence not run: the page has no live group');

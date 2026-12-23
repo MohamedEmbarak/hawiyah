@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateFileSelection, isFileDrag, matchesFileAccept } from '../src/index.js';
+import { evaluateFileSelection, matchesFileAccept } from '../src/index.js';
+import { isFileDrag } from '../src/internal.js';
 
 const file = (name: string, type: string, size = 10) => ({ name, type, size });
 const pdf = file('report.pdf', 'application/pdf'); const png = file('photo.png', 'image/png'); const text = file('notes.txt', 'text/plain');

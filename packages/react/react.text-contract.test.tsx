@@ -64,7 +64,7 @@ it('passes the documented arguments to templated texts and adds nothing to the r
     <Pagination {...pageTexts} getPageLabel={page} totalPages={2} />
     <Rating label="التقييم" max={3} getRatingLabel={rating} />
     <DataTable caption="الطلبات" locale="ar-SA" emptyMessage="لا توجد سجلات" getSortLabel={sort} columns={[{ key: 'name', label: 'الاسم', sortable: true }]} rows={[{ name: 'أ' }]} />
-    <FileUploadList items={[{ id: 'one', name: 'a.pdf', status: 'uploading', progress: 40 }]} labels={{ selected: 'جاهز', uploading: 'جارٍ الرفع', complete: 'اكتمل', error: 'تعذر', remove: 'إزالة', getProgressLabel: progress, getRemoveLabel: name => `إزالة ${name}` }} />
+    <FileUploadList label="المستندات" files={[{ id: 'one', name: 'a.pdf', status: 'uploading', progress: 40 }]} uploadingLabel="جارٍ الرفع" getProgressLabel={progress} />
   </>);
   expect(slide).toHaveBeenCalledWith(1, 2); expect(slide).toHaveBeenCalledWith(2, 2); expect(slide).not.toHaveBeenCalledWith(0, 2);
   expect(container.querySelector('.hw-carousel-slide')!.getAttribute('aria-label')).toBe('1/2');
@@ -143,14 +143,14 @@ it('omits names that application functions return empty and keeps required contr
 const calendarTexts = { label: 'التقويم', previousLabel: 'الشهر السابق', nextLabel: 'الشهر التالي' };
 const pickerTexts = { label: 'التاريخ', calendarLabel: 'اختر التاريخ', openLabel: 'فتح التقويم', closeLabel: 'إغلاق التقويم', previousLabel: 'الشهر السابق', nextLabel: 'الشهر التالي', calendarSystemLabel: 'نظام التقويم', gregorianLabel: 'ميلادي', hijriLabel: 'هجري', rangeLabel: 'النطاق المدعوم', invalidMessage: 'تاريخ غير صالح', unsupportedMessage: 'تاريخ خارج النطاق' };
 
-it('makes a missing locale and a preferences action without its label type errors', () => {
+it('[react-provider-types] asks at the component only for the texts that the provider does not know', () => {
   // jsdom gives import.meta.url no file scheme; Vitest runs from the repository root.
   const fixture = resolve('packages/react/fixtures/required-locale.tsx');
   const program = ts.createProgram([fixture], { strict: true, noEmit: true, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], skipLibCheck: true, isolatedModules: true });
   const diagnostics = ts.getPreEmitDiagnostics(program).map(diagnostic => `${diagnostic.file?.fileName.split('/').pop() ?? ''}:${diagnostic.file && diagnostic.start !== undefined ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start).line + 1 : 0} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`);
-  // An accepted element under @ts-expect-error is reported as an unused directive, so an empty list proves all four are rejected.
+  // An accepted element under @ts-expect-error is reported as an unused directive, so an empty list proves all are rejected.
   expect(diagnostics).toEqual([]);
-  expect(readFileSync(fixture, 'utf8').match(/{\/\* @ts-expect-error/g)).toHaveLength(4);
+  expect(readFileSync(fixture, 'utf8').match(/{\/\* @ts-expect-error/g)).toHaveLength(8);
 }, 60_000);
 
 it('reports a tab list without a label and writes no empty name', async () => {
@@ -202,7 +202,7 @@ it('names ContentNavigation by its label, or by an aria-label or aria-labelledby
   const program = ts.createProgram([fixture], { strict: true, noEmit: true, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], skipLibCheck: true, isolatedModules: true });
   const diagnostics = ts.getPreEmitDiagnostics(program).map(diagnostic => `${diagnostic.file?.fileName.split('/').pop() ?? ''}:${diagnostic.file && diagnostic.start !== undefined ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start).line + 1 : 0} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`);
   expect(diagnostics).toEqual([]);
-  expect(readFileSync(fixture, 'utf8').match(/{\/\* @ts-expect-error/g)).toHaveLength(12);
+  expect(readFileSync(fixture, 'utf8').match(/{\/\* @ts-expect-error/g)).toHaveLength(11);
 }, 60_000);
 
 it('renders Calendar and DatePicker without Intl output and without throwing when locale is missing, and as core formats it when given', async () => {

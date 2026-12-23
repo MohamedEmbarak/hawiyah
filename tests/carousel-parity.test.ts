@@ -8,9 +8,9 @@ import {createRoot} from 'react-dom/client';
 import {createApp, createSSRApp, h, nextTick, reactive} from 'vue';
 import {renderToString} from 'vue/server-renderer';
 import {afterEach, beforeAll, expect, it, vi} from 'vitest';
-import {Carousel as ReactCarousel} from '../packages/react/src/expanded-interactive';
-import {Carousel as VueCarousel} from '../packages/vue/src/expansion-interactive';
-import {createCarousel} from '../packages/vanilla/src/content';
+import { Carousel as ReactCarousel } from '../packages/react/src/carousel';
+import { Carousel as VueCarousel } from '../packages/vue/src/carousel';
+import { createCarousel } from '../packages/vanilla/src/carousel';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const cleanup: Array<() => void | Promise<void>> = [];
@@ -29,10 +29,10 @@ async function mount(adapter: string, options: {count?: number; current?: number
   if(adapter==='react') {
     const root=createRoot(host);sync=async()=>{await act(()=>root.render(r(ReactCarousel,{...copy,id:attrs.id,className:attrs.class,title:attrs.title,style:attrs.style,label:'المحتوى',ref,slides:Array.from({length:state.count},(_,index)=>r('a',{href:`#slide-${index}`},`Content ${index+1}`)),index:options.controlled?state.current:undefined,defaultIndex:state.current,loop:state.loop,showIndicators:state.showIndicators,onIndexChange:changed})));};cleanup.push(async()=>{await act(()=>root.unmount());});
   } else if(adapter==='vue') {
-    const model=reactive({...state});const app=createApp({render:()=>h(VueCarousel,{...attrs,...copy,label:'المحتوى',slides:Array.from({length:model.count},(_,index)=>({id:`slide-${index}`,content:h('a',{href:`#slide-${index}`},`Content ${index+1}`)})),modelValue:options.controlled?model.current:undefined,defaultValue:model.current,wrap:model.loop,showIndicators:model.showIndicators,'onUpdate:modelValue':changed})});app.mount(host);sync=async()=>{Object.assign(model,state);await nextTick();};cleanup.push(()=>app.unmount());
+    const model=reactive({...state});const app=createApp({render:()=>h(VueCarousel,{...attrs,...copy,label:'المحتوى',slides:Array.from({length:model.count},(_,index)=>({id:`slide-${index}`,content:h('a',{href:`#slide-${index}`},`Content ${index+1}`)})),index:options.controlled?model.current:undefined,defaultIndex:model.current,loop:model.loop,showIndicators:model.showIndicators,'onUpdate:index':changed})});app.mount(host);sync=async()=>{Object.assign(model,state);await nextTick();};cleanup.push(()=>app.unmount());
   } else {
-    const fixture=TestBed.createComponent(HwCarouselComponent);host.append(fixture.nativeElement);fixture.componentInstance.currentChange.subscribe(changed);
-    sync=async()=>{for(const [key,value] of Object.entries(copy))fixture.componentRef.setInput(key,value);fixture.componentRef.setInput('label','المحتوى');fixture.componentRef.setInput('slides',Array.from({length:state.count},(_,index)=>({id:`slide-${index}`,title:`Item ${index+1}`,content:`Content ${index+1}`})));fixture.componentRef.setInput('current',state.current);fixture.componentRef.setInput('loop',state.loop);fixture.componentRef.setInput('showIndicators',state.showIndicators);fixture.detectChanges();};cleanup.push(()=>fixture.destroy());
+    const fixture=TestBed.createComponent(HwCarouselComponent);host.append(fixture.nativeElement);fixture.componentInstance.indexChange.subscribe(changed);
+    sync=async()=>{for(const [key,value] of Object.entries(copy))fixture.componentRef.setInput(key,value);fixture.componentRef.setInput('label','المحتوى');fixture.componentRef.setInput('slides',Array.from({length:state.count},(_,index)=>({id:`slide-${index}`,title:`Item ${index+1}`,content:`Content ${index+1}`})));fixture.componentRef.setInput('index',state.current);fixture.componentRef.setInput('loop',state.loop);fixture.componentRef.setInput('showIndicators',state.showIndicators);fixture.detectChanges();};cleanup.push(()=>fixture.destroy());
   }
   await sync();const root=host.querySelector<HTMLElement>('.hw-carousel')!;
   return {host,root,state,changed,ref,sync,click:async(selector:string)=>{await act(async()=>{root.querySelector<HTMLButtonElement>(selector)!.click();await nextTick();});await sync();}};
@@ -87,7 +87,7 @@ for(const adapter of ['react','vue','angular']) {
 }
 
 it('vue: SSR omits inert on the active slide and protects inactive content',async()=>{
-  const html=await renderToString(createSSRApp({render:()=>h(VueCarousel,{...texts,label:'المحتوى',slides:[{id:'first',content:h('a',{href:'#first'},'First')},{id:'second',content:h('a',{href:'#second'},'Second')}],defaultValue:1})}));
+  const html=await renderToString(createSSRApp({render:()=>h(VueCarousel,{...texts,label:'المحتوى',slides:[{id:'first',content:h('a',{href:'#first'},'First')},{id:'second',content:h('a',{href:'#second'},'Second')}],defaultIndex:1})}));
   const container=document.createElement('div');container.innerHTML=html;
   const slides=[...container.querySelectorAll<HTMLElement>('.hw-carousel-slide')];expect(slides).toHaveLength(2);
   expect(slides[0].hasAttribute('inert')).toBe(true);expect(slides[0].hasAttribute('hidden')).toBe(true);expect(slides[0].getAttribute('aria-hidden')).toBe('true');
@@ -104,7 +104,7 @@ it('angular: custom slide templates retain context, actions and inactive-slide p
   }
   Component({standalone:true,imports:[HwCarouselComponent],template:`
     <ng-template #slide let-item let-index="index"><article class="custom-card"><strong>{{ item.title }} / {{ index }}</strong><button type="button" class="slide-action" (click)="activated(item.id, index)">Open {{ item.title }}</button></article></ng-template>
-    <hw-carousel label="Featured cards" previousLabel="Previous slide" nextLabel="Next slide" indicatorsLabel="Choose slide" emptyLabel="No slides" [getSlideLabel]="slideLabel" [slides]="slides" [slideTemplate]="slide" [(current)]="current" />
+    <hw-carousel label="Featured cards" previousLabel="Previous slide" nextLabel="Next slide" indicatorsLabel="Choose slide" emptyLabel="No slides" [getSlideLabel]="slideLabel" [slides]="slides" [slideTemplate]="slide" [(index)]="current" />
   `})(TemplateHost);
   const fixture=TestBed.createComponent(TemplateHost);document.body.append(fixture.nativeElement);cleanup.push(()=>fixture.destroy());fixture.detectChanges();
   const root=fixture.nativeElement.querySelector('.hw-carousel') as HTMLElement;
@@ -119,7 +119,7 @@ it('angular: custom slide templates retain context, actions and inactive-slide p
 
 it('vanilla: authored controls and slides restore exactly after dot navigation and teardown',()=>{
   const root=document.createElement('section');root.lang='ar';root.setAttribute('aria-label','المحتوى');root.className='hw-carousel';root.innerHTML='<div class="hw-carousel-viewport"><div class="hw-carousel-track" data-hw-carousel-track><article class="hw-carousel-slide" data-hw-slide><a href="#first">First</a></article><article class="hw-carousel-slide" data-hw-slide hidden><a href="#second">Second</a></article></div></div><div class="hw-carousel-controls"><button type="button" data-hw-previous>Previous</button><button type="button" data-hw-carousel-dot="0" aria-label="First"></button><button type="button" data-hw-carousel-dot="1" aria-label="Second"></button><button type="button" data-hw-next>Next</button><span data-hw-carousel-status>Ready</span></div>';
-  document.body.append(root);const before=root.outerHTML,slides=[...root.querySelectorAll('[data-hw-slide]')],changed=vi.fn();const controller=createCarousel(root,{onValueChange:changed});
+  document.body.append(root);const before=root.outerHTML,slides=[...root.querySelectorAll('[data-hw-slide]')],changed=vi.fn();const controller=createCarousel(root,{onIndexChange:changed});
   root.querySelector<HTMLButtonElement>('[data-hw-carousel-dot="1"]')!.click();expect(controller.index).toBe(1);expect(changed).toHaveBeenLastCalledWith(1);expect(slides[0].hasAttribute('inert')).toBe(true);expect(slides[0].getAttribute('aria-hidden')).toBe('true');expect(root.querySelector('[data-hw-carousel-dot="1"]')?.getAttribute('aria-current')).toBe('true');
   controller.select(1);expect(changed).toHaveBeenCalledTimes(1);controller.destroy();expect(root.outerHTML).toBe(before);expect([...root.querySelectorAll('[data-hw-slide]')]).toEqual(slides);controller.select(0);expect(changed).toHaveBeenCalledTimes(1);
 });

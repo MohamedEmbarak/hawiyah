@@ -24,10 +24,11 @@ and `view-off-slash`. Text direction uses `left-to-right-list-bullet` and
 left-to-right or right-to-left text icon, so the nearest names that show the
 start edge were chosen. No icon was drawn or edited.
 
-Mirroring stays opt-in through `data-directional="true"` and is limited to the
-icons whose provenance sets `directionalOptIn`: the horizontal arrows and
-`arrow-up-right-01`. Text-direction, media and brand icons keep their physical
-orientation. `tests/browser/icon-catalog.spec.ts` checks the hashes, a rule per
+Mirroring stays opt-in through `data-directional="true"`. The components write it
+for the icons whose provenance sets `directionalOptIn`, the horizontal arrows and
+`arrow-up-right-01`, and an application writes it for an arrow of its own.
+Text-direction, media and brand icons keep their physical orientation: never write
+it there. `tests/browser/icon-catalog.spec.ts` checks the hashes, a rule per
 file, colour inheritance and that only opted-in icons mirror.
 
 | Source | Observed value | Implementation / adaptation | Confidence |
@@ -57,6 +58,12 @@ consistently `ghost`. React callers relying on its previous implicit primary
 appearance should explicitly pass `variant="primary"`. Ordinary Button defaults
 are unchanged. Vanilla recipes explicitly set their variant and use native
 `disabled` / `aria-busy` attributes.
+
+Changed on 2026-12-22: `lg` is 44px in comfortable density; a loading button keeps the
+colors of its variant, also when it is pressed, and its icon becomes a ring; and a
+pressed button has a primary edge and a deeper tint under the pointer, so that it does
+not look like a button that is only pointed at. An icon beside the text of an ordinary
+Button is 20px, and 16px in `sm`, in every theme.
 
 Use `aria-pressed` in React/Vue/HTML and `pressed` in Angular for an
 application-controlled toggle. Its selected appearance stays readable on hover

@@ -1,4 +1,5 @@
-import { getNavigationGroupEntries, getNavigationItemKind, isNavigationGroupOpen, resetTextWarnings, type NavigationItem } from '@hawiyah/core';
+import { getNavigationGroupEntries, resetTextWarnings, type NavigationItem } from '@hawiyah/core';
+import { getNavigationItemKind, isNavigationGroupOpen } from '@hawiyah/core/internal';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createNavigationDrawer, createSideNavigation, enhance } from '../src/index.js';
 

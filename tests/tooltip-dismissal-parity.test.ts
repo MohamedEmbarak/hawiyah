@@ -8,8 +8,8 @@ import {act, createElement} from 'react';
 import {createRoot} from 'react-dom/client';
 import {createApp, h, nextTick} from 'vue';
 import {afterEach, beforeAll, expect, it, vi} from 'vitest';
-import {Tooltip as ReactTooltip} from '../packages/react/src/interactive';
-import {Tooltip as VueTooltip} from '../packages/vue/src/interactive';
+import { Tooltip as ReactTooltip } from '../packages/react/src/tooltip';
+import { Tooltip as VueTooltip } from '../packages/vue/src/tooltip';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
@@ -18,7 +18,7 @@ afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren();
 type Adapter = 'react' | 'vue' | 'angular';
 // The Angular trigger is the application's own element, marked with hwTooltipTrigger and named like the React and Vue ones.
 class AngularHost {}
-Component({standalone: true, imports: [HwTooltipComponent, HwTooltipTriggerDirective], template: `<hw-tooltip text="معلومات إضافية" placement="bottom" align="center"><button hwTooltipTrigger aria-label="التفاصيل" aria-describedby="other-hint"></button></hw-tooltip>`})(AngularHost);
+Component({standalone: true, imports: [HwTooltipComponent, HwTooltipTriggerDirective], template: `<hw-tooltip content="معلومات إضافية" placement="bottom" align="center"><button hwTooltipTrigger aria-label="التفاصيل" aria-describedby="other-hint"></button></hw-tooltip>`})(AngularHost);
 async function setup(adapter: Adapter) {
   const host = document.createElement('div');
   const external = document.createElement('button');

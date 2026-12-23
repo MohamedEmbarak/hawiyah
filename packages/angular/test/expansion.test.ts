@@ -27,6 +27,7 @@ function host<T extends object>(type: new () => T, template: string) {
   const fixture = TestBed.createComponent(type); fixture.detectChanges(); return fixture;
 }
 function key(element: Element, key: string) { element.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true})); }
+function switchCalendar(root: HTMLElement, calendar: 'gregory' | 'islamic-umalqura') { root.querySelector<HTMLInputElement>(`.hw-calendar-switch input[value="${calendar}"]`)!.click(); }
 function input(element: HTMLInputElement, value: string) { element.value = value; element.dispatchEvent(new Event('input', {bubbles: true})); }
 
 describe('Angular expansion behavior', () => {
@@ -95,7 +96,7 @@ describe('Angular expansion behavior', () => {
 
   it('navigates calendar dates in RTL, clamps at min/max, and switches display calendar without changing ISO selection', () => {
     const fixture = TestBed.createComponent(HwCalendarComponent); supplyText(fixture, text.calendar);
-    fixture.componentRef.setInput('label', 'Choose date'); fixture.componentRef.setInput('value', '2026-10-15'); fixture.componentRef.setInput('locale', 'en'); fixture.componentRef.setInput('direction', 'rtl'); fixture.componentRef.setInput('min', '2026-10-14'); fixture.componentRef.setInput('max', '2026-10-16'); fixture.detectChanges();
+    fixture.componentRef.setInput('label', 'Choose date'); fixture.componentRef.setInput('value', '2026-10-15'); fixture.componentRef.setInput('locale', 'en'); fixture.componentRef.setInput('dir', 'rtl'); fixture.componentRef.setInput('min', '2026-10-14'); fixture.componentRef.setInput('max', '2026-10-16'); fixture.detectChanges();
     const date = fixture.nativeElement.querySelector('[data-date="2026-10-15"]') as HTMLButtonElement;
     date.focus(); key(date, 'ArrowLeft'); fixture.detectChanges();
     expect(document.activeElement?.getAttribute('data-date')).toBe('2026-10-16');
@@ -114,19 +115,21 @@ describe('Angular expansion behavior', () => {
     const opener = fixture.nativeElement.querySelector('button[aria-haspopup="dialog"]') as HTMLButtonElement;
     opener.click(); fixture.detectChanges();
     let committed = 0; fixture.componentInstance.valueChange.subscribe(() => committed++);
-    (fixture.nativeElement.querySelector('.hw-calendar-switch input[value="islamic-umalqura"]') as HTMLInputElement).click(); fixture.detectChanges();
+    switchCalendar(fixture.nativeElement, 'islamic-umalqura'); fixture.detectChanges();
     expect(fixture.componentInstance.calendar).toBe('islamic-umalqura'); expect(committed).toBe(0);
     expect(fixture.componentInstance.value).toBe('2026-10-15');
     expect((fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement).value).toBe(formatCalendarDate('2026-10-15', { calendar: 'islamic-umalqura', locale: 'en', dateStyle: 'medium' }));
-    fixture.componentInstance.pickerCalendar!.navigate('2027-01-01'); fixture.detectChanges(); dialog.close(); fixture.detectChanges();
+    const month = () => dialog.querySelector('.hw-calendar-heading h3')!.textContent, selected = month();
+    for (let step = 0; step < 3; step++) { (dialog.querySelector('.hw-calendar-next') as HTMLButtonElement).click(); fixture.detectChanges(); }
+    expect(month()).not.toBe(selected); dialog.close(); fixture.detectChanges();
     opener.click(); fixture.detectChanges();
-    expect(fixture.componentInstance.pickerCalendar!.month).toBe('2026-10-15');
+    expect(month()).toBe(selected);
     expect(document.activeElement?.getAttribute('data-date')).toBe('2026-10-15');
   });
 
   it('bounds Saudi calendar keyboard navigation and labels historical dates from the Saudi table', () => {
     const fixture = TestBed.createComponent(HwCalendarComponent); supplyText(fixture, text.calendar);
-    fixture.componentRef.setInput('label', 'Date'); fixture.componentRef.setInput('value', '1924-08-01'); fixture.componentRef.setInput('calendar', 'islamic-umalqura'); fixture.componentRef.setInput('locale', 'en'); fixture.componentRef.setInput('direction', 'ltr'); fixture.detectChanges();
+    fixture.componentRef.setInput('label', 'Date'); fixture.componentRef.setInput('value', '1924-08-01'); fixture.componentRef.setInput('calendar', 'islamic-umalqura'); fixture.componentRef.setInput('locale', 'en'); fixture.componentRef.setInput('dir', 'ltr'); fixture.detectChanges();
     const first = fixture.nativeElement.querySelector('[data-date="1924-08-01"]') as HTMLButtonElement;
     // The day name is Intl's full date for the locale; the adapter adds no words or punctuation of its own.
     expect(first.getAttribute('aria-label')).toBe(formatCalendarDate('1924-08-01', { calendar: 'islamic-umalqura', locale: 'en', dateStyle: 'full' })); expect(first.getAttribute('aria-label')).toContain('Muharram 1, 1343');
@@ -173,11 +176,11 @@ describe('Angular expansion behavior', () => {
     fixture.componentRef.setInput('unsupportedMessage', 'خارج النطاق 1924-08-01 إلى 2077-11-16.'); fixture.detectChanges();
     expect([...fixture.nativeElement.querySelectorAll('[role=status] bdi[dir=ltr]')].map(node => (node as HTMLElement).textContent)).toEqual(['1924-08-01', '2077-11-16']);
     expect(control.value).toBe('1900-01-01');
-    fixture.componentInstance.switchCalendar('gregory'); fixture.detectChanges();
+    switchCalendar(fixture.nativeElement, 'gregory'); fixture.detectChanges();
     expect(control.value).toBe(formatCalendarDate('1900-01-01', { locale: 'ar-SA', dateStyle: 'medium' })); expect(control.checkValidity()).toBe(true);
     fixture.componentRef.setInput('min', '1950-01-01'); fixture.detectChanges();
     expect(control.checkValidity()).toBe(false); expect(control.validity.customError).toBe(true);
-    fixture.componentRef.setInput('min', ''); fixture.componentInstance.switchCalendar('islamic-umalqura'); fixture.detectChanges();
+    fixture.componentRef.setInput('min', ''); switchCalendar(fixture.nativeElement, 'islamic-umalqura'); fixture.detectChanges();
     input(control, '2078-01-01'); fixture.detectChanges();
     expect(control.checkValidity()).toBe(false);
     input(control, '2026-10-15'); fixture.detectChanges();
@@ -195,11 +198,11 @@ describe('Angular expansion behavior', () => {
     expect(output.htmlFor.value).toBe(control.id);
     expect(control.getAttribute('aria-describedby')!.split(' ')).toContain(output.id);
     expect(control.getAttribute('aria-describedby')).toContain(control.id + '-hint');
-    (fixture.nativeElement.querySelector('.hw-calendar-switch input[value="gregory"]') as HTMLInputElement).click(); fixture.detectChanges();
+    switchCalendar(fixture.nativeElement, 'gregory'); fixture.detectChanges();
     expect(control.value).toBe(formatCalendarDate('2029-08-11', { locale: 'en-SA', dateStyle: 'medium' }));
     expect(output.textContent).toBe(formatCalendarDate('2029-08-11', { calendar: 'gregory', locale: 'en-SA', dateStyle: 'full' }));
     fixture.componentInstance.writeValue(''); fixture.detectChanges(); expect(output.hidden).toBe(true); expect(output.textContent).toBe('');
-    fixture.componentInstance.writeValue('1900-01-01'); fixture.componentInstance.switchCalendar('islamic-umalqura'); fixture.detectChanges(); expect(output.hidden).toBe(true); expect(output.textContent).toBe(''); expect(control.checkValidity()).toBe(false);
+    fixture.componentInstance.writeValue('1900-01-01'); switchCalendar(fixture.nativeElement, 'islamic-umalqura'); fixture.detectChanges(); expect(output.hidden).toBe(true); expect(output.textContent).toBe(''); expect(control.checkValidity()).toBe(false);
   });
 
   it('updates reactive-form calendar validation on switching, value writes, disable and reset', () => {
@@ -252,7 +255,7 @@ describe('Angular expansion behavior', () => {
   });
 
   it('expands RTL trees, skips disabled children and supports keyboard selection', () => {
-    const fixture = TestBed.createComponent(HwTreeViewComponent); supplyText(fixture, text.treeView); fixture.componentRef.setInput('label', 'Services'); fixture.componentRef.setInput('direction', 'rtl'); fixture.componentRef.setInput('items', [{id: 'parent', label: 'Parent', children: [{id: 'blocked', label: 'Blocked', disabled: true}, {id: 'child', label: 'Child'}]}]); fixture.detectChanges();
+    const fixture = TestBed.createComponent(HwTreeViewComponent); supplyText(fixture, text.treeView); fixture.componentRef.setInput('label', 'Services'); fixture.componentRef.setInput('dir', 'rtl'); fixture.componentRef.setInput('items', [{id: 'parent', label: 'Parent', children: [{id: 'blocked', label: 'Blocked', disabled: true}, {id: 'child', label: 'Child'}]}]); fixture.detectChanges();
     const parent = fixture.nativeElement.querySelector('[role="treeitem"]') as HTMLElement; parent.focus(); key(parent, 'ArrowLeft'); fixture.detectChanges();
     expect(parent.getAttribute('aria-expanded')).toBe('true'); key(parent, 'ArrowLeft'); fixture.detectChanges();
     expect(document.activeElement?.getAttribute('data-node')).toBe('child'); key(document.activeElement!, ' '); fixture.detectChanges();

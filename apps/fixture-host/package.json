@@ -1,11 +1,12 @@
 {
   "name": "@hawiyah/fixture-host",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Browser test host that renders the workspace packages of Hawiyah with the four adapters on one page",
   "scripts": {
-    "dev": "vite --host 127.0.0.1"
+    "dev": "vite --host 127.0.0.1",
+    "serve": "vite build --logLevel warn && vite preview"
   },
   "dependencies": {
     "@angular/common": "22.2.3",

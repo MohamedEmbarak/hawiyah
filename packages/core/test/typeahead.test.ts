@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createTypeahead, isTypeaheadKey } from '../src/index.js';
+import { createTypeahead, isTypeaheadKey } from '../src/internal.js';
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
@@ -73,6 +73,8 @@ describe('createTypeahead', () => {
     expect(typeahead.next('ا', arabic, 1)).toBe(2);
     typeahead.reset();
     expect(typeahead.next('E', arabic, 0)).toBe(3);
+    typeahead.reset();
+    expect(typeahead.next('١', ['2 rooms', '1 room'], -1)).toBe(1);
     typeahead.reset();
   });
 });

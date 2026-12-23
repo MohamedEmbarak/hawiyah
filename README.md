@@ -16,17 +16,17 @@ Preview the [live editor in Arabic](docs/previews/component-editor-ar-dark.png),
 
 Hawiyah implements the **DGA Platforms Code**, the **Unified Design System** for the **Kingdom of Saudi Arabia (KSA)** — **كود المنصات، نظام التصميم الموحد، هيئة الحكومة الرقمية** — across foundations, components, and service patterns. **Compliance is documented requirement by requirement, with test evidence and open items.** Hawiyah is maintained independently and is not an official DGA product. Read [DGA alignment](docs/alignment.md) before describing a product as compliant. The [DGA reference and migration guide](docs/dga-reference.md) records the supplied 2026-10-29 snapshots, semantic light/dark values, reference nodes, and remaining gaps. The export date is not an official release number. All 23 local files are now decoded; the earlier six-file transfer limit is resolved. No standalone web Components Library was supplied. See the [source inventory](docs/dga-source-inventory.md) and [audit follow-up](docs/dga-audit-followup.md) for evidence and remaining gaps. The application-specific Hajj template is outside Hawiyah scope.
 
-The guide is one page: a live editor, with five short steps to install and use the packages in a drawer. Search any of the 85 components or the four page templates, run an example from the published packages in vanilla, React, Vue or Angular, in TypeScript or JavaScript, and edit the code. The full documentation stays in Markdown: a page for each component in [docs/components](docs/components/), the [guides](docs/guides/), and four [templates](docs/templates/) that compose the components into a service portal [home page](docs/templates/home.md), a [service page](docs/templates/service.md), a [request form](docs/templates/form.md) and [search results](docs/templates/search.md).
+The guide is one page: a live editor, with five short steps to install and use the packages in a drawer. Search any of the 97 components or the four page templates, run an example from the published packages in vanilla, React, Vue or Angular, in TypeScript or JavaScript, and edit the code. The full documentation stays in Markdown: a page for each component in [docs/components](docs/components/), the [guides](docs/guides/), and four [templates](docs/templates/) that compose the components into a service portal [home page](docs/templates/home.md), a [service page](docs/templates/service.md), a [request form](docs/templates/form.md) and [search results](docs/templates/search.md).
 
 Reusable `PortalLayout` and `SecondaryNav` APIs are documented in each adapter's `PORTAL.md` guide.
 
 ## Development status
 
-Hawiyah is an **Apache 2.0 public source preview, version 0.3**. Seven packages support an **85-entry component catalog** across vanilla, React, Vue, and Angular: forms, interaction, content, Saudi service patterns, and 12 layout primitives. Version 0.3.0 is published on npm under the `@hawiyah` scope with the `latest` and `next` dist-tags; it is a pre-1.0 release, so a minor version may still change APIs. Publication, a source directory, or a working demo does not establish production readiness.
+Hawiyah is an **Apache 2.0 public source preview, version 0.4**. Seven packages support a **97-entry component catalog** across vanilla, React, Vue, and Angular: forms, interaction, content, Saudi service patterns, and 12 layout primitives. Version 0.4.0 is published on npm under the `@hawiyah` scope with the `latest` dist-tag; it is a pre-1.0 release, so a minor version may still change APIs. The [changelog](CHANGELOG.md) describes the breaking changes; no upgrade guide is written before 1.0.0. Publication, a source directory, or a working demo does not establish production readiness.
 
 The [roadmap](docs/roadmap.md) separates planned scope, implemented work, and verified behavior. [components.json](components.json) provides the same distinctions in a form that tools and coding assistants can read. Exact framework coverage and verification must be checked there rather than inferred from the package names.
 
-The guide's interface is in Arabic and English. Its preview shows each example in either language and direction, in light or dark mode, and in each density, rendered from the published 0.3.0 packages in any of the four frameworks. The differences between adapters that 0.3.0 still has are recorded under Known defects in the [changelog](CHANGELOG.md).
+The guide's interface is in Arabic and English. Its preview shows each example in either language and direction, in light or dark mode, and in each density, rendered from the published 0.4.0 packages in any of the four frameworks. The differences between adapters that 0.4.0 still has are recorded under Known defects in the [changelog](CHANGELOG.md).
 
 ## What the system is designed to provide
 
@@ -45,7 +45,7 @@ The guide's interface is in Arabic and English. Its preview shows each example i
 |---|---|
 | `@hawiyah/tokens` | Design values and semantic theme variables |
 | `@hawiyah/styles` | Component CSS, layout helpers, and a separately imported reset |
-| `@hawiyah/core` | Framework-independent behavior, text-requirement checks, and formatting helpers that take the application's locale |
+| `@hawiyah/core` | Framework-independent formatting, date, form and file helpers that take the application's locale, and the behavior the adapters share |
 | `@hawiyah/vanilla` | HTML enhancement controllers with cleanup |
 | `@hawiyah/react` | React components using the shared foundation |
 | `@hawiyah/vue` | Vue components using the shared foundation |
@@ -101,7 +101,7 @@ Load the styles through the consuming application's package setup:
 import '@hawiyah/styles/styles.css';
 ```
 
-`styles.css` is one flat file that includes the tokens, so a page can also link it directly without a bundler. The reset is optional; import `@hawiyah/styles/reset.css` before the component stylesheet if the application needs it. The [behavior contract](packages/core/API.md) and [vanilla expansion guide](packages/vanilla/EXPANSION-API.md) document enhancement APIs and markup. A framework adapter owns its rendered DOM; do not run vanilla enhancement over React, Vue, or Angular component trees.
+`styles.css` is one flat file that includes the tokens, so a page can also link it directly without a bundler. A page without a build step links `styles.min.css`, the same rules in less space, and the script [`hawiyah.min.js`](packages/vanilla/README.md#without-a-build-step); each release on GitHub has both in one zip. The reset is optional; import `@hawiyah/styles/reset.css` before the component stylesheet if the application needs it. The [behavior contract](packages/core/API.md) and [vanilla expansion guide](packages/vanilla/EXPANSION-API.md) document enhancement APIs and markup. A framework adapter owns its rendered DOM; do not run vanilla enhancement over React, Vue, or Angular component trees.
 
 The React adapter uses ordinary controlled inputs. Components contain no text of their own, so the application passes the label and every other text, and the locale where a component formats dates or numbers or sorts text:
 
@@ -125,7 +125,7 @@ export function ResultPages({ page, onPageChange }: { page: number; onPageChange
 }
 ```
 
-A missing required text is a type error in React and Angular; in every adapter the component renders nothing in its place and warns once in development. [CONTRACT.md](CONTRACT.md#text-and-localisation) defines the text and locale rules, and each adapter README lists its inputs. The [changelog](CHANGELOG.md) maps every former built-in text to the input that replaces it, and lists per component and adapter each name and markup that 0.3.0 renames or removes, with its migration. In 0.3.0 the four adapters share one behaviour for native form reset, accessible names, validation messages, read-only state and controlled state.
+Texts that mean the same in every component, the locale and the calendar can be written once, in `HawiyahProvider` (React), `createHawiyah` (Vue), `provideHawiyah` (Angular) or `enhance(root, { texts, locale, calendar })` (vanilla). A missing text that only the component can give is a type error in React and Angular; in every adapter the component renders nothing in place of a missing required text and warns once in development. [CONTRACT.md](CONTRACT.md#text-and-localisation) defines the text and locale rules, and each adapter README lists its inputs. The [changelog](CHANGELOG.md) maps every former built-in text to the input that replaces it, and lists per component and adapter each name and markup that 0.3.0 renames or removes, with its migration. Since 0.3.0 the four adapters share one behaviour for native form reset, accessible names, validation messages, read-only state and controlled state.
 
 Set `lang` and `dir` on the application container, and load the fonts appropriate to the product. No component reads `lang` or sets a default `dir`. Styles declare font families; consumers control font loading. `@hawiyah/styles/fonts.css` is an opt-in stylesheet with IBM Plex Sans Arabic (400 to 700) and IBM Plex Mono (400), which `styles.css` never imports; see [docs/fonts.md](docs/fonts.md).
 

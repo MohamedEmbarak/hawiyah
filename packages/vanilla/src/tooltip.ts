@@ -1,8 +1,8 @@
-import { createCleanup, isDisabled } from '@hawiyah/core';
+import { createCleanup, isDisabled } from '@hawiyah/core/internal';
 import { ensureId, remember, required } from './dom.js';
 
 export interface TooltipOptions { hideDelay?: number; placement?: 'top' | 'bottom' | 'start' | 'end'; align?: 'start' | 'center' | 'end' }
-export interface TooltipController { show(): void; hide(): void; destroy(): void }
+export interface TooltipController { show(): void; close(): void; destroy(): void }
 
 /** Descriptive text only; use a dialog/popover for interactive content. */
 export function createTooltip(root: HTMLElement, options: TooltipOptions = {}): TooltipController {
@@ -28,27 +28,27 @@ export function createTooltip(root: HTMLElement, options: TooltipOptions = {}): 
     if (scope.destroyed || isDisabled(trigger) || dismissed) return;
     clearTimer(); tooltip.hidden = false;
   };
-  const hide = () => { if (!scope.destroyed) { clearTimer(); tooltip.hidden = true; } };
-  const scheduleHide = () => {
+  const close = () => { if (!scope.destroyed) { clearTimer(); tooltip.hidden = true; } };
+  const scheduleClose = () => {
     clearTimer();
-    timer = setTimeout(() => { if (!overTrigger && !overTooltip && !focused) hide(); }, options.hideDelay ?? 80);
+    timer = setTimeout(() => { if (!overTrigger && !overTooltip && !focused) close(); }, options.hideDelay ?? 80);
   };
   scope.listen(trigger, 'pointerenter', () => { overTrigger = true; dismissed = false; show(); });
-  scope.listen(trigger, 'pointerleave', () => { overTrigger = false; scheduleHide(); });
+  scope.listen(trigger, 'pointerleave', () => { overTrigger = false; scheduleClose(); });
   scope.listen(tooltip, 'pointerenter', () => { overTooltip = true; show(); });
-  scope.listen(tooltip, 'pointerleave', () => { overTooltip = false; scheduleHide(); });
+  scope.listen(tooltip, 'pointerleave', () => { overTooltip = false; scheduleClose(); });
   scope.listen(trigger, 'focus', () => { focused = true; dismissed = false; show(); });
-  scope.listen(trigger, 'blur', () => { focused = false; if (!overTrigger && !overTooltip) hide(); });
+  scope.listen(trigger, 'blur', () => { focused = false; if (!overTrigger && !overTooltip) close(); });
   scope.listen(root.ownerDocument, 'keydown', event => {
     if ((event as KeyboardEvent).key === 'Escape' && !tooltip.hidden) {
-      event.preventDefault(); event.stopPropagation(); dismissed = true; hide();
+      event.preventDefault(); event.stopPropagation(); dismissed = true; close();
     }
   });
   scope.listen(root.ownerDocument, 'pointerdown', event => {
     if (!root.contains(event.target as Node | null)) {
-      focused = false; overTrigger = false; overTooltip = false; dismissed = true; hide();
+      focused = false; overTrigger = false; overTooltip = false; dismissed = true; close();
     }
   });
   tooltip.hidden = true;
-  return { show, hide, destroy: () => scope.destroy() };
+  return { show, close, destroy: () => scope.destroy() };
 }

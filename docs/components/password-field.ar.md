@@ -1,9 +1,9 @@
 ---
 source:
   summary: 9421ca827070
-  example: 77a55a237f6b
+  example: 1f3b87a3a26f
   variants-and-states: 4e745606e264
-  api: ca92c4e54f61
+  api: c0fe23d92bab
   accessibility: 080604af65d0
   rtl-and-localisation: fb4cc01f7207
   platforms-code-reference: fdedb54fe9b6
@@ -35,7 +35,7 @@ source:
 ```
 
 ```ts live example=basic framework=angular
-template: `<hw-password-field label="كلمة المرور" name="password" showLabel="إظهار كلمة المرور" hideLabel="إخفاء كلمة المرور" />`
+template: `<hw-password-field label="كلمة المرور" name="password" autocomplete="current-password" showLabel="إظهار كلمة المرور" hideLabel="إخفاء كلمة المرور" />`
 ```
 
 ## الأشكال والحالات
@@ -107,7 +107,7 @@ template: `<hw-password-field label="كلمة المرور الجديدة" name=
 | `toggleVariant` | `'icon' \| 'text'` | `false` | — |
 | `onVisibleChange` | `(visible: boolean) => void` | `false` | — |
 
-تهيّئ الدالة `createPasswordField` عنصرًا بالصنف `hw-password-field` يحتوي على عنصر إدخال أصلي يحمل الخاصية `data-hw-password-input`، وزر يحمل الخاصية `data-hw-password-toggle`؛ وتجري التهيئة نفسها للعنصر الذي يحمل `data-hw="password-field"` عبر الدالة `enhance()`. اكتب عنصر `label` قبل العنصر `hw-password-control`، الذي لا يحتوي إلا على عنصر الإدخال والزر، ليقع زر الإظهار والإخفاء في نهاية عنصر الإدخال. ويُرجع المتحكم `visible` و`toggle()` و`destroy()`. والاسمان مطلوبان. مرّر `showLabel` و`hideLabel`؛ أو اكتب اسم الإظهار في الخاصية `aria-label` التي يكتبها المطوّر على الزر أو في نص الزر، أو في الخاصية `data-hw-show-label`، واكتب اسم الإخفاء في الخاصية `data-hw-hide-label`، كلًّا منهما على الزر أو على الجذر. ويتقدّم الخيار على الخاصية. ويُقرأ `toggleVariant` أيضًا من الخاصية `data-hw-toggle-variant`؛ وإذا غاب كلاهما استخدم المتحكم القيمة `icon`، ويُدرج الأيقونة ما لم يكن الشكل `text`. ويتلقّى `onVisibleChange` الحالة الجديدة، ويحمل الحدث `hw:change` القيمة `{ visible }`. وتُخفي إعادة تعيين النموذج القيمة، وتُبلغ بالقيمة `false` مرة واحدة إذا كانت القيمة ظاهرة.
+تهيّئ الدالة `createPasswordField` عنصرًا بالصنف `hw-password-field` يحتوي على عنصر إدخال أصلي يحمل الخاصية `data-hw-password-input`، وزر يحمل الخاصية `data-hw-password-toggle`؛ وتجري التهيئة نفسها للعنصر الذي يحمل `data-hw="password-field"` عبر الدالة `enhance()`. اكتب عنصر `label` قبل العنصر `hw-password-control`، الذي لا يحتوي إلا على عنصر الإدخال والزر، ليقع زر الإظهار والإخفاء في نهاية عنصر الإدخال. ويُرجع المتحكم `visible` و`toggle()` و`focus()` و`destroy()`. والاسمان مطلوبان. مرّر `showLabel` و`hideLabel`؛ أو اكتب اسم الإظهار في الخاصية `aria-label` التي يكتبها المطوّر على الزر أو في نص الزر، أو في الخاصية `data-hw-show-label`، واكتب اسم الإخفاء في الخاصية `data-hw-hide-label`، كلًّا منهما على الزر أو على الجذر. ويتقدّم الخيار على الخاصية. ويُقرأ `toggleVariant` أيضًا من الخاصية `data-hw-toggle-variant`؛ وإذا غاب كلاهما استخدم المتحكم القيمة `icon`، ويُدرج الأيقونة ما لم يكن الشكل `text`. ويتلقّى `onVisibleChange` الحالة الجديدة، ويحمل الحدث `hw:change` القيمة `{ visible }`. وتُخفي إعادة تعيين النموذج القيمة، وتُبلغ بالقيمة `false` مرة واحدة إذا كانت القيمة ظاهرة.
 
 ### React
 
@@ -118,14 +118,16 @@ template: `<hw-password-field label="كلمة المرور الجديدة" name=
 | `visible` | `boolean` | `false` | — |
 | `defaultVisible` | `boolean` | `false` | `false` |
 | `onVisibleChange` | `(visible: boolean) => void` | `false` | — |
-| `showLabel` | `string` | `true` | — |
-| `hideLabel` | `string` | `true` | — |
+| `showLabel` | `string` | `false` | — |
+| `hideLabel` | `string` | `false` | — |
 | `toggleVariant` | `'icon' \| 'text'` | `false` | `'icon'` |
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 
-يقبل PasswordField خصائص TextField عدا `type`، مثل `name` و`value` و`defaultValue` و`onChange` و`required` و`disabled` و`readOnly` و`autoComplete`، وتصل إلى عنصر الإدخال. مرّر `visible` مع `onVisibleChange` للتحكم في ظهور كلمة المرور، أو `defaultVisible` لحقل غير متحكَّم فيه. والخاصيتان `showLabel` و`hideLabel` مطلوبتان، وهما الاسمان الميسّران لزر الإظهار والإخفاء. ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر التحكم.
+يقبل PasswordField خصائص TextField عدا `type`، مثل `name` و`value` و`defaultValue` و`onChange` و`required` و`disabled` و`readOnly` و`autoComplete`، وتصل إلى عنصر الإدخال. مرّر `visible` مع `onVisibleChange` للتحكم في ظهور كلمة المرور، أو `defaultVisible` لحقل غير متحكَّم فيه. والخاصيتان `showLabel` و`hideLabel` هما الاسمان الميسّران لزر الإظهار والإخفاء؛ فاكتبهما هنا أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. والقيمة الافتراضية لـ`size` هي `md`، ولـ`variant` هي `outline`. ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر التحكم.
 
 ### Vue
 
@@ -133,23 +135,25 @@ template: `<hw-password-field label="كلمة المرور الجديدة" name=
 
 | الاسم | الفئة | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- | --- |
-| `showLabel` | prop | `string` | `true` | — |
-| `hideLabel` | prop | `string` | `true` | — |
+| `showLabel` | prop | `string` | `false` | — |
+| `hideLabel` | prop | `string` | `false` | — |
 | `toggleVariant` | prop | `'icon' \| 'text'` | `false` | `'icon'` |
 | `visible` | prop | `boolean` | `false` | — |
 | `defaultVisible` | prop | `boolean` | `false` | `false` |
 | `modelValue` | prop | `string` | `false` | — |
 | `defaultValue` | prop | `string` | `false` | `''` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `update:visible` | event | `(visible: boolean) => void` | `false` | — |
 
-يربط `v-model` القيمة النصية، ويربط `v-model` مع الوسيط `visible` ظهور كلمة المرور؛ وتضبط الخاصيتان `defaultValue` و`defaultVisible` الحالة الأولية لحقل غير متحكَّم فيه. والخاصيتان `showLabel` و`hideLabel` مطلوبتان. وتصل خصائص HTML الأخرى، مثل `name` و`autocomplete`، إلى عنصر الإدخال الأصلي. ولا يعرّف التصريح المنشور نوع أي منفذ، ولا يقرأ الإصدار المنشور أي منفذ.
+يربط `v-model` القيمة النصية، ويربط `v-model` مع الوسيط `visible` ظهور كلمة المرور؛ وتضبط الخاصيتان `defaultValue` و`defaultVisible` الحالة الأولية لحقل غير متحكَّم فيه. واكتب `showLabel` و`hideLabel` هنا أو مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`. والقيمة الافتراضية لـ`size` هي `md`، ولـ`variant` هي `outline`. وتصل خصائص HTML الأخرى، مثل `name` و`autocomplete`، إلى عنصر الإدخال الأصلي. ولا يعرّف التصريح المنشور نوع أي منفذ، ولا يقرأ الإصدار المنشور أي منفذ.
 
 ### Angular
 
@@ -168,21 +172,23 @@ template: `<hw-password-field label="كلمة المرور الجديدة" name=
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `readOnly` | input | `boolean` | `false` | `false` |
-| `autocomplete` | input | `string` | `false` | `'current-password'` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | input | `'outline' \| 'filled'` | `false` | — |
+| `readOnly` | input | `boolean` | `false` | — |
+| `autocomplete` | input | `string` | `false` | `''` |
 | `placeholder` | input | `string` | `false` | `''` |
 | `toggleVariant` | input | `'icon' \| 'text'` | `false` | `'icon'` |
-| `showLabel` | input | `string` | `true` | — |
-| `hideLabel` | input | `string` | `true` | — |
+| `showLabel` | input | `string` | `false` | `''` |
+| `hideLabel` | input | `string` | `false` | `''` |
 | `visible` | input | `boolean` | `false` | `false` |
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 | `visibleChange` | output | `boolean` | `false` | — |
 
-يعرض `HwPasswordFieldComponent` (`hw-password-field`) الحقل والتسمية وعنصر الإدخال وزر الإظهار والإخفاء والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة النصية، و`[(visible)]` بظهور كلمة المرور؛ ولا تغيّر القيمة التي تكتبها نماذج Angular ظهور كلمة المرور. والمُدخلان `showLabel` و`hideLabel` مطلوبان. ودون المُدخل `autocomplete` يكتب الحقل `autocomplete="current-password"`، فاكتب القيمة القياسية لكلمة المرور الجديدة عندما يختار القارئ كلمة مرور. ويضبط `controlId` معرّف عنصر الإدخال.
+يعرض `HwPasswordFieldComponent` (`hw-password-field`) الحقل والتسمية وعنصر الإدخال وزر الإظهار والإخفاء والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة النصية، و`[(visible)]` بظهور كلمة المرور؛ ولا تغيّر القيمة التي تكتبها نماذج Angular ظهور كلمة المرور. واكتب `showLabel` و`hideLabel` هنا أو مرة واحدة لكل المكوّنات في `provideHawiyah`. والقيمة الافتراضية لـ`size` هي `md`، ولـ`variant` هي `outline`. ولا يكتب الحقل الخاصية `autocomplete` إلا إذا مرّرها التطبيق، فاكتب القيمة القياسية لكلمة المرور الحالية أو لكلمة المرور الجديدة. ويضبط `controlId` معرّف عنصر الإدخال.
 
 ## إمكانية الوصول
 

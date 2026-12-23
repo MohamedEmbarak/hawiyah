@@ -45,6 +45,21 @@ describe('DGA default and explicit legacy theme contracts', () => {
     expect(createThemeVariables({}, {density:'compact'})['--hw-control-field-min-height']).toBe('0px');
     expect(createThemeVariables({'--hw-control-height':'3rem'}, {density:'mobile'})['--hw-control-height']).toBe('3rem');
   });
+  it('makes the large size larger than the default one and draws one focus ring in every theme', () => {
+    for (const theme of ['dga', 'hawiyah', 'custom'] as const) for (const mode of ['light', 'dark'] as const) {
+      const heights = (density: 'comfortable' | 'compact' | 'mobile') => {
+        const values = createThemeVariables({}, {theme, mode, density});
+        return [values['--hw-control-height-sm'], values['--hw-control-height'], values['--hw-control-height-lg']];
+      };
+      expect(heights('comfortable')).toEqual(['2rem', '2.5rem', '2.75rem']);
+      expect(heights('compact')).toEqual(['1.5rem', '2rem', '2.5rem']);
+      expect(heights('mobile')).toEqual(['2rem', '2.5rem', '2.75rem']);
+      const values = createThemeVariables({}, {theme, mode});
+      expect([values['--hw-focus-width'], values['--hw-focus-offset']]).toEqual(['2px', '2px']);
+      expect(values['--hw-color-surface-hover']).toMatch(/^#[\da-f]{6}$/i);
+      expect(values['--hw-color-primary-subtle-hover']).toMatch(/^#[\da-f]{6}$/i);
+    }
+  });
   it('uses the mapped reference in plain exports, custom defaults and SSR variables', () => {
     expect(tokens.color.primary).toBe('#1B8354');
     const defaults = createThemeVariables();
@@ -81,6 +96,6 @@ describe('DGA default and explicit legacy theme contracts', () => {
     }
     expect(roles.every(role => (cssVariableNames as readonly string[]).includes(`--hw-color-code-${role}`))).toBe(true);
     expect((tokens.color as Record<string, string>)['code-keyword']).toBe('var(--hw-color-info)');
-    expect(tokens.font.mono.split(',').slice(0, 2).map(family => family.trim())).toEqual(['"IBM Plex Mono"', '"Hawiyah Code Arabic"']);
+    expect(tokens.font.mono.split(',').slice(0, 3).map(family => family.trim())).toEqual(['"HawiyahRiyal"', '"IBM Plex Mono"', '"Hawiyah Code Arabic"']);
   });
 });

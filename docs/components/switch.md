@@ -135,8 +135,11 @@ Table: Attributes of the hw-switch element
 | Option | Type | Required | Default |
 | --- | --- | --- | --- |
 | `class` | `'hw-switch'` | `true` | — |
+| `readonly` | `boolean` | `false` | — |
+| `aria-disabled` | `'true'` | `false` | — |
+| `aria-invalid` | `'true'` | `false` | — |
 
-Switch has no JavaScript controller. The markup is the API: write an element with the class `hw-field` that holds a `label` with the class `hw-choice`, and inside the label a native input with `type="checkbox"`, `role="switch"` and the class `hw-switch`, followed by the label text. Add a paragraph with the class `hw-hint` or `hw-error` after the label and associate it with the input through `aria-describedby`; no script does it. For an invalid setting write `aria-invalid="true"` on the input together with the visible `hw-error` message. `checked`, `disabled` and `required` are native attributes, and a form submits the native `value` of a checked input, `on` by default; write `value` on the input to set another one. For a read-only switch write `readonly` and `aria-disabled="true"` on the input; the guard that keeps the value unchanged is installed by `enhance()` of the vanilla package, and the stylesheet gives a read-only switch no presentation of its own.
+Switch has no JavaScript controller. The markup is the API: write an element with the class `hw-field` that holds a `label` with the class `hw-choice`, and inside the label a native input with `type="checkbox"`, `role="switch"` and the class `hw-switch`, followed by the label text. Add a paragraph with the class `hw-hint` or `hw-error` after the label and associate it with the input through `aria-describedby`; no script does it. For an invalid setting write `aria-invalid="true"` on the input together with the visible `hw-error` message. `checked`, `disabled` and `required` are native attributes, and a form submits the native `value` of a checked input, `on` by default; write `value` on the input to set another one. For a read-only switch write `readonly` and `aria-disabled="true"` on the input; the guard that keeps the value unchanged is installed by `enhance()` of the vanilla package, and the stylesheet gives a read-only switch its own neutral appearance.
 
 ### React
 
@@ -159,8 +162,7 @@ Table: Props, events and slots of Switch
 | `modelValue` | prop | `boolean \| string` | `false` | — |
 | `defaultValue` | prop | `boolean \| string` | `false` | `false` |
 | `value` | prop | `string` | `false` | `'on'` |
-| `readonly` | prop | `boolean` | `false` | `false` |
-| `indeterminate` | prop | `boolean` | `false` | `false` |
+| `readonly` | prop | `boolean` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
@@ -168,7 +170,7 @@ Table: Props, events and slots of Switch
 | `update:modelValue` | event | `(value: boolean) => void` | `false` | — |
 | `default` | slot | — | `false` | — |
 
-`v-model` binds the boolean value, and `defaultValue` sets the initial value of an uncontrolled switch. `label`, `hint` and `error` are strings; the hint and the error render as paragraphs after the label and are associated with the input, and a non-empty `error` sets `aria-invalid`. `value` is the native value a checked switch submits. The other attributes, such as `name` and `disabled`, and the listeners reach the native input; `readonly` leaves the value unchanged while the switch stays focusable. The table lists `indeterminate` because the published declaration of Switch shares its factory with Checkbox; a switch has no mixed state and the prop has no effect on it, so leave it unset. The `default` slot is read by the published build and the declaration types no slot; it holds the label content when `label` is not given.
+`v-model` binds the boolean value, and `defaultValue` sets the initial value of an uncontrolled switch. `label`, `hint` and `error` are strings; the hint and the error render as paragraphs after the label and are associated with the input, and a non-empty `error` sets `aria-invalid`. `value` is the native value a checked switch submits. The other attributes, such as `name` and `disabled`, and the listeners reach the native input; `readonly` leaves the value unchanged while the switch stays focusable. A switch has no mixed state. The `default` slot is read by the published build and the declaration types no slot; it holds the label content when `label` is not given.
 
 ### Angular
 
@@ -187,9 +189,9 @@ Table: Inputs, outputs and content of hw-switch
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `boolean` | `false` | `false` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `submitValue` | input | `string \| null` | `false` | `null` |
 | `valueChange` | output | `boolean` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |

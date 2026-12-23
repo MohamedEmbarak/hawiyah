@@ -1,5 +1,4 @@
 import { createSearchField } from './search-field.js';
-import { observeReadonlyChoice, observeFieldValue, type FieldValueElement, type FieldValueObserver } from '@hawiyah/core';
 import { createTabs } from './tabs.js';
 import { createContentNavigation } from './content-navigation.js';
 export { createContentNavigation };
@@ -20,101 +19,186 @@ export type { NavigationDrawerOptions, NavigationDrawerController } from './navi
 import { createSideNavigation } from './side-navigation.js';
 export { createSideNavigation };
 export type { SideNavigationOptions, SideNavigationController } from './side-navigation.js';
+import { createStepProgress } from './step-progress.js';
+export { createStepProgress };
+export type { StepProgressOptions, StepProgressController, StepProgressStep } from './step-progress.js';
+import { createSummaryList } from './summary-list.js';
+export { createSummaryList };
+export type { SummaryListOptions, SummaryListController } from './summary-list.js';
+export type { SummaryListAction, SummaryListActionEvent, SummaryListItem } from '@hawiyah/core';
 import { createCopyButton } from './copy-button.js';
+import { createFilterPanel, createAppliedFilters } from './filter-panel.js';
+import { createResultsView } from './results-view.js';
 export { createCopyButton };
 export type { CopyButtonOptions, CopyButtonController } from './copy-button.js';
 export type { CopyStatus, CopyResult } from '@hawiyah/core';
+import { createDateFields } from './date-fields.js';
+export { createDateFields };
+export type { DateFieldsOptions, DateFieldsController } from './date-fields.js';
+import { createIdentifierField } from './identifier-field.js';
+export { createIdentifierField };
+export type { IdentifierFieldOptions, IdentifierFieldController } from './identifier-field.js';
+export type { IdentifierFormat, IdentifierFormatRule } from '@hawiyah/core';
 export { createPortalHeader };
 export type { PortalHeaderOptions, PortalHeaderController } from './portal.js';
 import { createDialog } from './dialog.js';
 import { createCombobox } from './combobox.js';
 import { createTooltip } from './tooltip.js';
 import { createPagination } from './pagination.js';
-import { createPasswordField, createRangeSlider, createRating, createPinInput, createTagInput, createMultiSelect, createFileDropzone } from './controls.js';
-import { createPopover, createMenu, createDrawer, createToastRegion } from './disclosures.js';
-import { createCalendar, createDatePicker } from './calendar.js';
-import { createToggleGroup, createFeedback, createCookieConsent, createTreeView, createCarousel, createDataTable } from './content.js';
+import { createPasswordField } from './password-field.js';
+import { createNumberField } from './number-field.js';
+import { createRangeSlider } from './range-slider.js';
+import { createRating } from './rating.js';
+import { createPinInput } from './pin-input.js';
+import { createTagInput } from './tag-input.js';
+import { createMultiSelect } from './multi-select.js';
+import { createFileUpload } from './file-upload.js';
+import { createFileDropzone } from './file-dropzone.js';
+import { createPopover } from './popover.js';
+import { createMenu } from './menu.js';
+import { createDrawer } from './drawer.js';
+import { createToastRegion } from './toast-region.js';
+import { createCalendar } from './calendar.js';
+import { createDatePicker } from './date-picker.js';
+import { createToggleGroup } from './toggle-group.js';
+import { createFeedback } from './feedback.js';
+import { createCookieConsent } from './cookie-consent.js';
+import { createTreeView } from './tree-view.js';
+import { createCarousel } from './carousel.js';
+import { createDataTable } from './data-table.js';
 
 export { createTabs, createDialog, createCombobox, createTooltip, createPagination };
 export { createSearchField };
 export type { SearchFieldOptions, SearchFieldController } from './search-field.js';
-export { createPasswordField, createRangeSlider, createRating, createPinInput, createTagInput, createMultiSelect, createFileDropzone, createPopover, createMenu, createDrawer, createToastRegion };
+export { createPasswordField, createNumberField, createRangeSlider, createRating, createPinInput, createTagInput, createMultiSelect, createFileUpload, createFileDropzone, createPopover, createMenu, createDrawer, createToastRegion };
 export { createCalendar, createDatePicker };
 export { createToggleGroup, createFeedback, createCookieConsent, createTreeView, createCarousel, createDataTable };
-export type { ToggleGroupOptions, ToggleGroupController, FeedbackOptions, FeedbackController, FeedbackValue, ConsentChoice, CookieConsentOptions, CookieConsentController, TreeViewOptions, TreeViewController, TreeViewNode, CarouselOptions, CarouselController, SortDirection, DataTableOptions, DataTableController } from './content.js';
-export type { CalendarOptions, CalendarController, DatePickerOptions, DatePickerController } from './calendar.js';
-export type { ValueController, PasswordFieldOptions, PasswordFieldController, RangeSliderOptions, RatingOptions, PinInputOptions, TagInputOptions, MultiSelectOptions, FileDropzoneOptions } from './controls.js';
-export type { PopoverOptions, PopoverController, MenuOptions, ToastRegionOptions } from './disclosures.js';
+export type { ToggleGroupOptions, ToggleGroupController } from './toggle-group.js';
+export type { FeedbackOptions, FeedbackController, FeedbackValue } from './feedback.js';
+export type { ConsentChoice, CookieConsentOptions, CookieConsentController } from './cookie-consent.js';
+export type { TreeViewOptions, TreeViewController, TreeViewNode } from './tree-view.js';
+export type { CarouselOptions, CarouselController } from './carousel.js';
+export type { SortDirection, DataTableOptions, DataTableController } from './data-table.js';
+export type { CalendarOptions, CalendarController } from './calendar.js';
+export type { DatePickerOptions, DatePickerController } from './date-picker.js';
+export type { RangeSliderController } from './range-slider.js';
+export type { RatingController } from './rating.js';
+export type { PinInputController } from './pin-input.js';
+export type { TagInputController } from './tag-input.js';
+export type { MultiSelectController } from './multi-select.js';
+export type { ValueController } from './value-controller.js';
+export type { PasswordFieldOptions, PasswordFieldController } from './password-field.js';
+export type { NumberFieldOptions, NumberFieldController } from './number-field.js';
+export type { RangeSliderOptions } from './range-slider.js';
+export type { RatingOptions } from './rating.js';
+export type { PinInputOptions } from './pin-input.js';
+export type { TagInputOptions } from './tag-input.js';
+export type { MultiSelectOptions } from './multi-select.js';
+export type { FileUploadOptions, FileUploadController } from './file-upload.js';
+export type { FileDropzoneOptions } from './file-dropzone.js';
+export type { PopoverOptions, PopoverController } from './popover.js';
+export type { MenuOptions, MenuController } from './menu.js';
+export type { DrawerOptions, DrawerController } from './drawer.js';
+export type { ToastRegionOptions, ToastRegionController } from './toast-region.js';
 export type { TabsOptions, TabsController } from './tabs.js';
 export type { DialogOptions, DialogController } from './dialog.js';
 export type { ComboboxOptions, ComboboxController } from './combobox.js';
 export type { TooltipOptions, TooltipController } from './tooltip.js';
 export type { PaginationOptions, PaginationController } from './pagination.js';
+import { createRadioGroup } from './radio-group.js';
+export { createRadioGroup };
+export type { RadioGroupOptions, RadioGroupController } from './radio-group.js';
+import { createCheckboxGroup } from './checkbox-group.js';
+export { createCheckboxGroup };
+export type { CheckboxGroupOptions, CheckboxGroupController } from './checkbox-group.js';
+import { createErrorSummary } from './error-summary.js';
+export { createErrorSummary };
+export type { ErrorSummaryOptions, ErrorSummaryController, ErrorSummaryItem } from './error-summary.js';
 
-type Controller = { destroy(): void };
-const registry = new WeakMap<HTMLElement, { controller: Controller; references: number }>();
-const factories: Record<string, (element: HTMLElement) => Controller> = {
-  'content-navigation': createContentNavigation,
-  stepper: element => createStepper(element as HTMLOListElement),
+import { enhanceWith, runningController, type Controller, type EnhanceOptions } from './enhance.js';
+export type { EnhanceOptions };
+export type { HawiyahCommonTexts, HawiyahSettings, HawiyahTexts } from '@hawiyah/core';
+
+// The controllers that enhance() starts, one line for each: the name written in data-hw and the factory. A new controller
+// adds its line, and is started, observed and typed by it. The guides read these names from the built file, so the table
+// keeps its name and its place and holds nothing else.
+const factories = {
   accordion: createAccordion,
-  'navigation-drawer': element => createNavigationDrawer(element as HTMLDialogElement),
-  'side-navigation': createSideNavigation, 'copy-button': createCopyButton,
+  'applied-filters': createAppliedFilters,
+  calendar: createCalendar,
+  carousel: createCarousel,
+  'checkbox-group': createCheckboxGroup,
+  combobox: createCombobox,
+  'content-navigation': createContentNavigation,
+  'cookie-consent': createCookieConsent,
+  'copy-button': createCopyButton,
+  'data-table': createDataTable,
+  'date-fields': createDateFields,
+  'date-picker': createDatePicker,
+  dialog: createDialog,
+  drawer: createDrawer,
+  'error-summary': createErrorSummary,
+  feedback: createFeedback,
+  'file-dropzone': createFileDropzone,
+  'file-upload': createFileUpload,
+  'file-upload-list': createFileUploadList,
+  'filter-panel': createFilterPanel,
+  'identifier-field': createIdentifierField,
+  menu: createMenu,
+  'multi-select': createMultiSelect,
+  'navigation-drawer': createNavigationDrawer,
+  'number-field': createNumberField,
+  pagination: createPagination,
+  'password-field': createPasswordField,
+  'pin-input': createPinInput,
+  popover: createPopover,
   'portal-header': createPortalHeader,
-  'skip-link': element => createSkipLink(element as HTMLAnchorElement),
-  tabs: createTabs, dialog: element => createDialog(element as HTMLDialogElement), combobox: createCombobox,
-  'search-field': createSearchField, tooltip: createTooltip, pagination: createPagination, 'password-field': createPasswordField,
-  'range-slider': createRangeSlider, rating: createRating, 'pin-input': createPinInput, 'tag-input': createTagInput,
-  'multi-select': createMultiSelect, 'file-dropzone': createFileDropzone,
-  popover: createPopover, menu: createMenu, drawer: element => createDrawer(element as HTMLDialogElement),
+  'radio-group': createRadioGroup,
+  'range-slider': createRangeSlider,
+  rating: createRating,
+  'results-view': createResultsView,
+  'search-field': createSearchField,
+  'side-navigation': createSideNavigation,
+  'skip-link': createSkipLink,
+  'step-progress': createStepProgress,
+  stepper: createStepper,
+  'summary-list': createSummaryList,
+  tabs: createTabs,
+  'tag-input': createTagInput,
   'toast-region': createToastRegion,
-  calendar: createCalendar, 'date-picker': createDatePicker,
-  'toggle-group': createToggleGroup, feedback: createFeedback, 'cookie-consent': createCookieConsent,
-  'tree-view': createTreeView, carousel: createCarousel, 'data-table': createDataTable,
-};
-const selector = Object.keys(factories).map(name => `[data-hw="${name}"]`).join(', ');
+  'toggle-group': createToggleGroup,
+  tooltip: createTooltip,
+  'tree-view': createTreeView,
+} satisfies Record<string, (element: never, options?: never) => Controller>;
+/** The hooks whose controller shows a failed submission itself: enhance() leaves the native controls inside it alone. In a group
+ * of choices these are the choices; a text field among them shows its own. */
+const ownValidity = ['checkbox-group', 'combobox', 'date-fields', 'date-picker', 'file-dropzone', 'identifier-field', 'multi-select', 'pin-input', 'radio-group', 'range-slider', 'rating', 'tag-input', 'toggle-group'] satisfies (keyof typeof factories)[];
 
-/** Enhance existing semantic HTML; call the returned function before removing it. */
-export function enhance(root?: ParentNode): () => void {
-  const target = root ?? (typeof document === 'undefined' ? undefined : document);
-  if (!target) return () => {};
-  const elements = [...target.querySelectorAll<HTMLElement>(selector)];
-  if ('matches' in target && typeof target.matches === 'function' && target.matches(selector)) elements.unshift(target as HTMLElement);
-  const acquired: HTMLElement[] = [];
-  const fields: FieldValueObserver[] = [];
-  let destroyed = false;
-  const release = () => {
-    if (destroyed) return;
-    destroyed = true;
-    for (const field of fields) field.destroy();
-    let failed = false;
-    let firstError: unknown;
-    for (const element of acquired.reverse()) {
-      const entry = registry.get(element);
-      if (!entry || --entry.references > 0) continue;
-      registry.delete(element);
-      try { entry.controller.destroy(); } catch (error) { if (!failed) firstError = error; failed = true; }
-    }
-    if (failed) throw firstError;
-  };
-  try {
-    for (const element of elements) {
-      const existing = registry.get(element);
-      if (existing) { existing.references++; acquired.push(element); continue; }
-      const factory = factories[element.dataset.hw || ''];
-      if (!factory) continue;
-      const controller = factory(element);
-      registry.set(element, { controller, references: 1 });
-      acquired.push(element);
-    }
-    const inputs = [...target.querySelectorAll<FieldValueElement>('.hw-input, .hw-textarea, .hw-select')];
-    if ('matches' in target && typeof target.matches === 'function' && target.matches('.hw-input, .hw-textarea, .hw-select')) inputs.unshift(target as FieldValueElement);
-    for (const input of inputs) fields.push(observeFieldValue(input));
-    const choices = [...target.querySelectorAll<HTMLInputElement>('.hw-checkbox, .hw-radio, .hw-switch')];
-    if ('matches' in target && typeof target.matches === 'function' && target.matches('.hw-checkbox, .hw-radio, .hw-switch')) choices.unshift(target as HTMLInputElement);
-    for (const input of choices) fields.push(observeReadonlyChoice(input));
-  } catch (error) { release(); throw error; }
-  return release;
+/** The controller of each hook: `HwControllerMap['tabs']` is `TabsController`. */
+export type HwControllerMap = { [Name in keyof typeof factories]: ReturnType<(typeof factories)[Name]> };
+/** Enhance existing semantic HTML; call the returned function before removing it. The options also give the common texts, the
+ * language and the calendar once for every controller in the root. */
+export function enhance(root?: ParentNode, options?: EnhanceOptions): () => void {
+  return enhanceWith(factories, ownValidity, root, options);
 }
 
-export { createFileUploadList } from './file-upload-list.js';
-export type { FileUploadListOptions } from './file-upload-list.js';
+/** The controller that `enhance` started on the element for this hook. `enhance` ends it, so do not call its `destroy`. */
+export function getController<Name extends keyof HwControllerMap>(element: Element, name: Name): HwControllerMap[Name] | undefined {
+  return runningController(element, name) as HwControllerMap[Name] | undefined;
+}
+
+export type * from './change-event.js';
+import type { HwChangeEvent } from './change-event.js';
+declare global {
+  // Every element, so that a listener on what document.querySelector returns is typed too.
+  interface ElementEventMap { 'hw:change': HwChangeEvent }
+  interface DocumentEventMap { 'hw:change': HwChangeEvent }
+}
+
+import { createFileUploadList } from './file-upload-list.js';
+export { createFileUploadList };
+export type { FileUploadListOptions, FileUploadListController } from './file-upload-list.js';
+export { createFilterPanel, createAppliedFilters };
+export type { FilterPanelOptions, FilterPanelController, AppliedFiltersOptions, AppliedFiltersController, AppliedFilterItem } from './filter-panel.js';
+export { createResultsView };
+export type { ResultsStatus, ResultsViewOptions, ResultsViewController } from './results-view.js';

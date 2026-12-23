@@ -35,7 +35,7 @@ template: `<hw-collapsible label="Documents required for this request">
 
 ### Open
 
-A collapsible starts closed. To start it open, set the initial state: the native `open` attribute in the vanilla markup, `defaultOpen` in React, `defaultValue` in Vue and `open` in Angular.
+A collapsible starts closed. To start it open, set the initial state: the native `open` attribute in the vanilla markup, `defaultOpen` in React and Vue and `open` in Angular.
 
 ```html live example=open differences=collapsible-adapter-markup
 <details class="hw-collapsible" open>
@@ -51,7 +51,7 @@ A collapsible starts closed. To start it open, set the initial state: the native
 ```
 
 ```vue live example=open
-<Collapsible label="Processing time" default-value>
+<Collapsible label="Processing time" default-open>
   <p>A request is reviewed within five working days of submission.</p>
 </Collapsible>
 ```
@@ -101,9 +101,7 @@ Table: Attributes of the hw-collapsible element
 | --- | --- | --- | --- |
 | `class` | `'hw-collapsible'` | `true` | — |
 | `open` | `boolean` | `false` | — |
-
-> [!NOTE]
-> These classes and attributes are read from the published stylesheet and are outside the stable contract of 0.3.0.
+| `aria-disabled` | `'true'` | `false` | — |
 
 Collapsible has no JavaScript controller. The markup is the API: write a native `details` element with the class `hw-collapsible`, a `summary` as its first child that holds the label, and one `div` with the content after it. `open` is the native boolean attribute that shows the content; without it the content is hidden. The stylesheet draws the plus or minus indicator in the summary and a border between the summary and the content. For a disabled appearance write `aria-disabled="true"` on the `summary`; no script then stops the toggle, so a hand-written disabled collapsible still opens on activation.
 
@@ -128,13 +126,13 @@ Table: Props, events and slots of Collapsible
 | Name | Kind | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `label` | prop | `string` | `true` | — |
-| `modelValue` | prop | `boolean` | `false` | — |
-| `defaultValue` | prop | `boolean` | `false` | `false` |
 | `disabled` | prop | `boolean` | `false` | `false` |
-| `update:modelValue` | event | `(value: boolean) => void` | `false` | — |
 | `default` | slot | — | `false` | — |
+| `open` | prop | `boolean` | `false` | — |
+| `defaultOpen` | prop | `boolean` | `false` | `false` |
+| `update:open` | event | `(value: boolean) => void` | `false` | — |
 
-`label` is the text of the summary and is required. Use `v-model` for a controlled boolean state, or `defaultValue`, which is `false` unless set, for an uncontrolled one; `update:modelValue` carries the new state after the reader toggles the summary. While `disabled` is set the summary has `aria-disabled="true"` and stays focusable, a click does nothing, and the application can still change the value. The default slot fills the `div` after the summary. The other attributes reach the `details` element. The table lists the `default` slot because the published build reads it; the declaration types no slot.
+`label` is the text of the summary and is required. Bind `open` with `v-model` for a controlled boolean state, or `defaultOpen`, which is `false` unless set, for an uncontrolled one; `update:open` carries the new state after the reader toggles the summary. While `disabled` is set the summary has `aria-disabled="true"` and stays focusable, a click does nothing, and the application can still change the value. The default slot fills the `div` after the summary. The other attributes reach the `details` element. The table lists the `default` slot because the published build reads it; the declaration types no slot.
 
 ### Angular
 

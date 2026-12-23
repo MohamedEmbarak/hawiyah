@@ -41,9 +41,11 @@ A tab list has a name that describes the group of panels. Each tab label names i
     { value: 'history', label: 'History' },
   ]"
 >
-  <template #overview><p>The request is under review.</p></template>
-  <template #documents><p>Two documents are attached to the request.</p></template>
-  <template #history><p>The request was submitted and assigned to a reviewer.</p></template>
+  <template #panel="{ item }">
+    <p v-if="item.value === 'overview'">The request is under review.</p>
+    <p v-else-if="item.value === 'documents'">Two documents are attached to the request.</p>
+    <p v-else-if="item.value === 'history'">The request was submitted and assigned to a reviewer.</p>
+  </template>
 </Tabs>
 ```
 
@@ -98,9 +100,11 @@ A vertical tab list places the tabs in a column, before the panels. Up Arrow and
     { value: 'notifications', label: 'Notifications' },
   ]"
 >
-  <template #profile><p>Name, email address and mobile number.</p></template>
-  <template #security><p>Password and verification methods.</p></template>
-  <template #notifications><p>Messages about requests and appointments.</p></template>
+  <template #panel="{ item }">
+    <p v-if="item.value === 'profile'">Name, email address and mobile number.</p>
+    <p v-else-if="item.value === 'security'">Password and verification methods.</p>
+    <p v-else-if="item.value === 'notifications'">Messages about requests and appointments.</p>
+  </template>
 </Tabs>
 ```
 
@@ -153,9 +157,11 @@ With manual activation the arrow keys move focus between the tabs without changi
     { value: 'receive', label: 'Receive' },
   ]"
 >
-  <template #apply><p>Fill in the application form.</p></template>
-  <template #pay><p>Pay the service fee.</p></template>
-  <template #receive><p>Receive the document by email.</p></template>
+  <template #panel="{ item }">
+    <p v-if="item.value === 'apply'">Fill in the application form.</p>
+    <p v-else-if="item.value === 'pay'">Pay the service fee.</p>
+    <p v-else-if="item.value === 'receive'">Receive the document by email.</p>
+  </template>
 </Tabs>
 ```
 
@@ -210,10 +216,12 @@ A disabled tab stays in the list and shows that its panel exists but is not avai
     { value: 'history', label: 'History' },
   ]"
 >
-  <template #overview><p>The decision is available after the review.</p></template>
-  <template #decision><p>No decision has been issued.</p></template>
-  <template #documents><p>Two documents are attached to the request.</p></template>
-  <template #history><p>The request was submitted and assigned to a reviewer.</p></template>
+  <template #panel="{ item }">
+    <p v-if="item.value === 'overview'">The decision is available after the review.</p>
+    <p v-else-if="item.value === 'decision'">No decision has been issued.</p>
+    <p v-else-if="item.value === 'documents'">Two documents are attached to the request.</p>
+    <p v-else-if="item.value === 'history'">The request was submitted and assigned to a reviewer.</p>
+  </template>
 </Tabs>
 ```
 
@@ -240,7 +248,7 @@ Table: Options of createTabs
 | `overflowLabel` | `string` | `false` | — |
 | `onValueChange` | `(value: string) => void` | `false` | — |
 
-`enhance()` from `@hawiyah/vanilla` calls `createTabs(root, options)` for every element with `data-hw="tabs"`; call `createTabs` directly to pass options. The root contains a `[role="tablist"]` with one `[role="tab"]` button for each panel, and each tab names its panel inside the root through `aria-controls`. The value of a tab is its `data-hw-value`, else its id. Without a `value` option the selected tab is the first tab with `aria-selected="true"`, else the first enabled tab. The root attributes `data-hw-activation="manual"`, `data-hw-overflow` and `data-hw-overflow-label` replace the options of the same name, and `aria-orientation="vertical"` on the tab list makes the list vertical. `overflowLabel` is required while `overflow` is `menu`. The controller returns `{ value, select(value), destroy() }`, dispatches `hw:change` with `detail.value` on the root, and `destroy()` restores the authored markup.
+`enhance()` from `@hawiyah/vanilla` calls `createTabs(root, options)` for every element with `data-hw="tabs"`; call `createTabs` directly to pass options. The root contains a `[role="tablist"]` with one `[role="tab"]` button for each panel, and each tab names its panel inside the root through `aria-controls`. The value of a tab is its `data-hw-value`, else its id. Without a `value` option the selected tab is the first tab with `aria-selected="true"`, else the first enabled tab. The root attributes `data-hw-activation="manual"`, `data-hw-overflow` and `data-hw-overflow-label` replace the options of the same name, and `aria-orientation="vertical"` on the tab list makes the list vertical. `overflowLabel` is required while `overflow` is `menu`, here or through `enhance()`. The controller returns `{ value, select(value), focus(), destroy() }`, dispatches `hw:change` with `detail.value` on the root, and `destroy()` restores the authored markup.
 
 ### React
 
@@ -260,7 +268,7 @@ Table: Props of Tabs
 | `overflow` | `'menu' \| 'scroll'` | `false` | `'menu'` |
 | `overflowLabel` | `string` | `false` | — |
 
-A `TabItem` is `{ value, label, content, disabled? }`; `label` and `content` are React nodes. One of `label`, `aria-label` and `aria-labelledby` is required: it names the tab list, not the `div.hw-tabs` root. `overflowLabel` is required unless `overflow` is `scroll`. Pass `value` with `onValueChange` for a controlled selection, or `defaultValue` for an uncontrolled one. Tabs also accepts the props of a `div` element, which reach the root.
+A `TabItem` is `{ value, label, content, disabled? }`; `label` and `content` are React nodes. One of `label`, `aria-label` and `aria-labelledby` is required: it names the tab list, not the `div.hw-tabs` root. `overflowLabel` is required unless `overflow` is `scroll`, here or through `HawiyahProvider`. Pass `value` with `onValueChange` for a controlled selection, or `defaultValue` for an uncontrolled one. Tabs also accepts the props of a `div` element, which reach the root.
 
 ### Vue
 
@@ -277,10 +285,10 @@ Table: Props, events and slots of Tabs
 | `overflow` | prop | `'menu' \| 'scroll'` | `false` | `'menu'` |
 | `overflowLabel` | prop | `string` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
-| `tab:<value>` | slot | — | `false` | — |
-| `<value>` | slot | — | `false` | — |
+| `tab` | slot | — | `false` | — |
+| `panel` | slot | — | `false` | — |
 
-A `TabItem` is `{ value, label, content?, disabled? }`, where `label` is a string. A panel shows the slot named after the item value, else `content`; an optional slot `tab:<value>` replaces the text of a tab. The declarations of 0.3.0 do not type these slots; the table lists the slots the published build reads, without a type. `v-model` binds the selected value. The tab list is named by `label`, or by an `aria-label` or `aria-labelledby` attribute, which reaches the tab list. `overflowLabel` is required while `overflow` is `menu`.
+A `TabItem` is `{ value, label, content?, disabled? }`, where `label` is a string. The scoped slot `panel` renders the content of every panel, else a panel shows the `content` of its item; the optional scoped slot `tab` replaces the text of the tabs. Both receive the item and its zero-based position, as the examples show for `panel`. The declarations do not type these slots, so the table lists them without a type. `v-model` binds the selected value. The tab list is named by `label`, or by an `aria-label` or `aria-labelledby` attribute, which reaches the tab list. `overflowLabel` is required while `overflow` is `menu`, here or through `HawiyahProvider`.
 
 ### Angular
 
@@ -295,7 +303,7 @@ Table: Inputs, outputs and content of hw-tabs and hw-tab
 | `aria-labelledby` | input | `string \| null` | `false` | `null` |
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `orientation` | input | `'horizontal' \| 'vertical'` | `false` | `'horizontal'` |
-| `direction` | input | `'ltr' \| 'rtl'` | `false` | — |
+| `dir` | input | `'ltr' \| 'rtl'` | `false` | — |
 | `activationMode` | input | `'automatic' \| 'manual'` | `false` | `'automatic'` |
 | `overflow` | input | `'menu' \| 'scroll'` | `false` | `'menu'` |
 | `overflowLabel` | input | `string` | `false` | `''` |
@@ -306,7 +314,7 @@ Table: Inputs, outputs and content of hw-tabs and hw-tab
 | `hw-tab disabled` | input | `boolean` | `false` | `false` |
 | `hw-tab *` | content | — | `false` | — |
 
-`HwTabsComponent` (`hw-tabs`) contains one `HwTabComponent` (`hw-tab`) for each panel; the rows that start with `hw-tab` are the inputs and the content of `hw-tab`. Bind `[(value)]` for a two-way selection. `label` names the tab list and is required unless `aria-label` or `aria-labelledby` is written on `hw-tabs`; `overflowLabel` is required unless `overflow` is `scroll`. Without an `id` the component generates one for its tabs and panels. Each `hw-tab` renders its projected content in its own `section.hw-tab-panel`, and the stylesheet gives the `hw-tab` element `display: contents`, so the panels keep the layout of the other adapters and the tabset can be hydrated after server rendering.
+`HwTabsComponent` (`hw-tabs`) contains one `HwTabComponent` (`hw-tab`) for each panel; the rows that start with `hw-tab` are the inputs and the content of `hw-tab`. Bind `[(value)]` for a two-way selection. `label` names the tab list and is required unless `aria-label` or `aria-labelledby` is written on `hw-tabs`; `overflowLabel` is required unless `overflow` is `scroll`, here or through `provideHawiyah`. Without an `id` the component generates one for its tabs and panels. Each `hw-tab` renders its projected content in its own `section.hw-tab-panel`, and the stylesheet gives the `hw-tab` element `display: contents`, so the panels keep the layout of the other adapters and the tabset can be hydrated after server rendering.
 
 ## Accessibility
 
@@ -336,7 +344,7 @@ Table: Keyboard interaction of Tabs
 Tabs have no built-in text: the name of the tab list, the labels of the tabs, the panel content and `overflowLabel` are written by the application in the language of the page. The component inherits the language and the direction of the page, and the packaged styles use logical properties.
 
 - In a horizontal list the arrow keys follow the visual order of the tabs: in a right-to-left page Left Arrow moves to the next tab and Right Arrow to the previous one.
-- The vanilla controller and the React and Vue components read the computed direction of the tab list; the Angular component reads it as well, and its `direction` input sets it explicitly.
+- The vanilla controller and the React and Vue components read the computed direction of the tab list; the Angular component reads it as well, and its `dir` input sets it explicitly.
 - Vertical lists use Up Arrow and Down Arrow in both directions.
 - Tab values are identifiers, not text, and stay the same in every language.
 

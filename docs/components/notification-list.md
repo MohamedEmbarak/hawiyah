@@ -174,7 +174,7 @@ import { HwNotificationListComponent } from '@hawiyah/angular';
     [items]="items"
     [getMarkReadLabel]="markReadLabel"
     [getDismissLabel]="dismissLabel"
-    (read)="onRead($event)"
+    (markedRead)="onRead($event)"
     (dismissed)="onDismissed($event)"
   />`,
 })
@@ -234,16 +234,17 @@ Table: Props of NotificationList
 | --- | --- | --- | --- |
 | `items` | `readonly NotificationItem[]` | `true` | — |
 | `emptyMessage` | `ReactNode` | `true` | — |
-| `unreadLabel` | `string` | `true` | — |
+| `unreadLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
 | `onRead` | `(id: string) => void` | `false` | — |
-| `getMarkReadLabel` | `(item: NotificationItem) => string` | `false` | — |
+| `getMarkReadLabel` | `string \| ((item: NotificationItem) => string)` | `false` | — |
 | `onDismiss` | `(id: string) => void` | `false` | — |
-| `getDismissLabel` | `(item: NotificationItem) => string` | `false` | — |
+| `getDismissLabel` | `string \| ((item: NotificationItem) => string)` | `false` | — |
 
-`items` is required, and each `NotificationItem` has a required `id` and `title` and the optional `description`, `href`, `dateTime`, `dateLabel` and `read`. An item is unread until `read` is `true`. `unreadLabel` is required: it is the visible text of the badge that an unread item shows. `emptyMessage` is required: it renders as a paragraph in place of the list. The heading comes from `label`; `aria-label` or `aria-labelledby` named on the component replace it, and `label` then renders a heading only when it is given. `dateLabel` is the visible date and `dateTime` its machine-readable value; an item without `dateLabel` shows no date. `description` renders in a paragraph, so it must be phrasing content. `onRead` and `onDismiss` receive the id of the item. `onRead` adds a text button on each unread item whose text is the string that `getMarkReadLabel` returns for the item, and `onDismiss` adds an icon button on each item named by the string that `getDismissLabel` returns for the item; the matching function is required once its handler is given. After an action the focus moves to the same control of the next item, else the previous one, else the section. The list is application state: the component removes nothing.
+`items` is required, and each `NotificationItem` has a required `id` and `title` and the optional `description`, `href`, `dateTime`, `dateLabel` and `read`. An item is unread until `read` is `true`. `unreadLabel` is the visible text of the badge that an unread item shows. `emptyMessage` is required: it renders as a paragraph in place of the list. The heading comes from `label`; `aria-label` or `aria-labelledby` named on the component replace it, and `label` then renders a heading only when it is given. `dateLabel` is the visible date and `dateTime` its machine-readable value; an item without `dateLabel` shows no date. `description` renders in a paragraph, so it must be phrasing content. `onRead` and `onDismiss` receive the id of the item. `onRead` adds a text button on each unread item whose text comes from `getMarkReadLabel`, and `onDismiss` adds an icon button on each item named by `getDismissLabel`; the matching text is needed once its handler is given. `getMarkReadLabel` and `getDismissLabel` are each a function that receives the item, or a string in which `{title}` stands for its title; give them and `unreadLabel` here, or once for all components with `HawiyahProvider`. `headingLevel` sets the level of the list heading, from 1 to 6; the item titles stand one level below it. After an action the focus moves to the same control of the next item, else the previous one, else the section. The list is application state: the component removes nothing.
 
 ### Vue
 
@@ -254,14 +255,15 @@ Table: Props, events and slots of NotificationList
 | `items` | prop | `readonly NotificationItem[]` | `true` | — |
 | `label` | prop | `string` | `false` | — |
 | `emptyMessage` | prop | `string` | `true` | — |
-| `unreadLabel` | prop | `string` | `true` | — |
-| `getMarkReadLabel` | prop | `(item: NotificationItem) => string` | `false` | — |
-| `getDismissLabel` | prop | `(item: NotificationItem) => string` | `false` | — |
+| `unreadLabel` | prop | `string` | `false` | — |
+| `getMarkReadLabel` | prop | `string \| ((item: NotificationItem) => string)` | `false` | — |
+| `getDismissLabel` | prop | `string \| ((item: NotificationItem) => string)` | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 | `onRead` | prop | `((id: string) => void) \| ((id: string) => void)[]` | `false` | — |
 | `onDismiss` | prop | `((id: string) => void) \| ((id: string) => void)[]` | `false` | — |
-| `<id>` | slot | — | `false` | — |
+| `item` | slot | — | `false` | — |
 
-`items` is required, and each `NotificationItem` has a required `id` and `title` and the optional `description`, `href`, `dateTime`, `dateLabel` and `read`. An item is unread until `read` is `true`. `unreadLabel` and `emptyMessage` are required, as for the other adapters: the first is the visible text of the badge of an unread item, and the second renders in place of the list. `label` renders the visible heading; `aria-label` or `aria-labelledby` given on the component changes only the name of the section. The `onRead` listener adds a text button on each unread item whose text is the string that `getMarkReadLabel` returns for the item, and the `onDismiss` listener adds an icon button on each item named by the string that `getDismissLabel` returns for the item; the matching function is required once its listener is bound. The listeners receive the id of the item. A slot named by the `id` of an item adds its content to that item. After an action the focus moves to the same control of the next item, else the previous one, else the section, which has a tabindex of -1 while a listener is bound. The list is application state: the component removes nothing. The table lists the slot as `<id>` because its name is computed from the items; the declaration types no slot.
+`items` is required, and each `NotificationItem` has a required `id` and `title` and the optional `description`, `href`, `dateTime`, `dateLabel` and `read`. An item is unread until `read` is `true`. `emptyMessage` is required and renders in place of an empty list, and `unreadLabel` is the visible text of the badge of an unread item. `label` renders the visible heading; `aria-label` or `aria-labelledby` given on the component changes only the name of the section. The `onRead` listener adds a text button on each unread item whose text comes from `getMarkReadLabel`, and the `onDismiss` listener adds an icon button on each item named by `getDismissLabel`; the matching text is needed once its listener is bound. `getMarkReadLabel` and `getDismissLabel` are each a function that receives the item, or a string in which `{title}` stands for its title; give them and `unreadLabel` here, or once for all components with `HawiyahProvider`. `headingLevel` sets the level of the list heading, from 1 to 6; the item titles stand one level below it. The listeners receive the id of the item. The `item` slot receives `{ item, index }` and adds its content to each item, after its description and date and before its buttons. After an action the focus moves to the same control of the next item, else the previous one, else the section, which has a tabindex of -1 while a listener is bound. The list is application state: the component removes nothing. The table lists the slot the published build reads; the declaration types none.
 
 ### Angular
 
@@ -273,26 +275,28 @@ Table: Inputs, outputs and content of hw-notification-list
 | `aria-labelledby` | input | `string \| null` | `false` | `null` |
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `label` | input | `string` | `false` | `''` |
-| `items` | input | `readonly HwNotification[]` | `false` | `[]` |
+| `items` | input | `readonly HwNotificationItem[]` | `false` | `[]` |
 | `emptyMessage` | input | `string` | `true` | — |
-| `unreadLabel` | input | `string` | `true` | — |
-| `getDismissLabel` | input | `(item: HwNotification) => string` | `false` | — |
-| `getMarkReadLabel` | input | `(item: HwNotification) => string` | `false` | — |
+| `unreadLabel` | input | `string` | `false` | `''` |
+| `getDismissLabel` | input | `string \| ((item: HwNotificationItem) => string)` | `false` | — |
+| `getMarkReadLabel` | input | `string \| ((item: HwNotificationItem) => string)` | `false` | — |
+| `itemTemplate` | input | `TemplateRef<{ $implicit: HwNotificationItem; index: number }>` | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 | `dismissed` | output | `string` | `false` | — |
-| `read` | output | `string` | `false` | — |
+| `markedRead` | output | `string` | `false` | — |
 
-`HwNotificationListComponent` applies to `hw-notification-list`. `items` is a list of `HwNotification` with a required `id` and `title` and the optional `description`, `href`, `dateTime`, `dateLabel` and `read`. `unreadLabel` and `emptyMessage` are required. `label` renders the visible heading that names the section; `aria-label` or `aria-labelledby` written on `hw-notification-list` name the section instead and need no heading. The `read` output emits the id of an item from a text button on each unread item whose text is the string that `getMarkReadLabel` returns for the item, and the `dismissed` output emits the id from an icon button named by `getDismissLabel`. Each button is rendered only while a listener is bound to its output, and the matching function is required then. After an action the focus moves to the same control of the next item, else the previous one, else the section, which has a tabindex of -1 while a listener is bound. The list is application state: the component removes nothing.
+`HwNotificationListComponent` applies to `hw-notification-list`. `items` is a list of `HwNotificationItem` with a required `id` and `title` and the optional `description`, `href`, `dateTime`, `dateLabel` and `read`. `emptyMessage` is required, and `unreadLabel` is the visible text of the badge of an unread item. `label` renders the visible heading that names the section; `aria-label` or `aria-labelledby` written on `hw-notification-list` name the section instead and need no heading. The `markedRead` output emits the id of an item from a text button on each unread item whose text comes from `getMarkReadLabel`, and the `dismissed` output emits the id from an icon button named by `getDismissLabel`. Each button is rendered only while a listener is bound to its output, and the matching text is needed then. `getMarkReadLabel` and `getDismissLabel` are each a function that receives the item, or a string in which `{title}` stands for its title; give them and `unreadLabel` here, or once for all components with `provideHawiyah`. `headingLevel` sets the level of the list heading, from 1 to 6; the item titles stand one level below it. `itemTemplate` takes a template that adds content to each item, after its description and date and before its buttons; its context holds the item as the implicit value, and `index`. After an action the focus moves to the same control of the next item, else the previous one, else the section, which has a tabindex of -1 while a listener is bound. The list is application state: the component removes nothing.
 
 ## Accessibility
 
-NotificationList renders a `section` that is named by its visible second-level heading, and a list of items whose titles are third-level headings. The component is not a live region: it does not announce a notification that is added after the page loads. Announce an urgent message with an alert or a status message of the application, or with ToastRegion.
+NotificationList renders a `section` that is named by its visible heading, and a list of items whose titles are headings one level below it. The heading of the list is second level unless `headingLevel` sets another level. The component is not a live region: it does not announce a notification that is added after the page loads. Announce an urgent message with an alert or a status message of the application, or with ToastRegion.
 
 - The section is named by the heading that `label` renders, through `aria-labelledby`; with `aria-label` or `aria-labelledby` written on the component, that name is used and no heading is needed. Give one source of the name.
 - An unread item shows a visible badge with the text of `unreadLabel`, so the state does not rest on colour. The `data-state` attribute on the item styles it and has no text of its own.
 - A title with an address is a link with the class `hw-link`; without an address it is plain text. A date is a native `time` element, shown only when `dateLabel` is given.
 - Each read button has the visible text from `getMarkReadLabel`, and each dismiss button is an icon button named by `getDismissLabel`. Write names that include the title of the item, such as "Dismiss: Payment received", because a list of buttons that all read "Dismiss" gives a reader no way to tell them apart.
 - After an action the focus moves to the same control of the next item, else the previous one, else the section, so the reader is not left on a removed control. The section has a tabindex of -1 while an action is bound, so that it can take the focus when the list becomes empty.
-- Place the section below a first-level heading of the page, since its own heading is second level.
+- Set `headingLevel` to one level below the heading of the page under which the section stands; without it, place the section below a first-level heading.
 
 ## RTL and localisation
 

@@ -1,9 +1,9 @@
 ---
 source:
   summary: b77b1e2969f6
-  example: 4278b3efa9c1
-  variants-and-states: 6c9a131abaf2
-  api: 8939b20eb1de
+  example: 27d9eeaf9bcc
+  variants-and-states: 0ca1579398f0
+  api: 46d72eafe694
   accessibility: 4127e1b4f3b4
   rtl-and-localisation: a861acb42eb2
   platforms-code-reference: ea2a2e93e8f3
@@ -64,18 +64,19 @@ source:
   indicators-label="اختر خطوة"
   empty-label="لا توجد خطوات لعرضها"
   :get-slide-label="(position, total) => `الخطوة ${position} من ${total}`"
-  :wrap="false"
   :slides="[{ id: 'submit' }, { id: 'review' }, { id: 'decision' }]"
 >
-  <template #submit><h3>تقديم الطلب</h3><p>أكمل النموذج وأرفق المستندات التي يتطلبها الطلب.</p></template>
-  <template #review><h3>المراجعة</h3><p>يُدقَّق الطلب، وتطلب رسالةٌ أي مستند ناقص.</p></template>
-  <template #decision><h3>القرار</h3><p>يُرسَل القرار في رسالة تذكر الرقم المرجعي.</p></template>
+  <template #slide="{ item }">
+    <template v-if="item.id === 'submit'"><h3>تقديم الطلب</h3><p>أكمل النموذج وأرفق المستندات التي يتطلبها الطلب.</p></template>
+    <template v-else-if="item.id === 'review'"><h3>المراجعة</h3><p>يُدقَّق الطلب، وتطلب رسالةٌ أي مستند ناقص.</p></template>
+    <template v-else-if="item.id === 'decision'"><h3>القرار</h3><p>يُرسَل القرار في رسالة تذكر الرقم المرجعي.</p></template>
+  </template>
 </Carousel>
 ```
 
 ```ts live example=basic framework=angular
 import { Component } from '@angular/core';
-import { HwCarouselComponent, HwSlide } from '@hawiyah/angular';
+import { HwCarouselComponent, HwCarouselSlide } from '@hawiyah/angular';
 
 @Component({
   selector: 'app-basic-example',
@@ -92,7 +93,7 @@ import { HwCarouselComponent, HwSlide } from '@hawiyah/angular';
 })
 export class BasicExample {
   slideLabel = (position: number, total: number) => `الخطوة ${position} من ${total}`;
-  slides: HwSlide[] = [
+  slides: HwCarouselSlide[] = [
     { title: 'تقديم الطلب', content: 'أكمل النموذج وأرفق المستندات التي يتطلبها الطلب.' },
     { title: 'المراجعة', content: 'يُدقَّق الطلب، وتطلب رسالةٌ أي مستند ناقص.' },
     { title: 'القرار', content: 'يُرسَل القرار في رسالة تذكر الرقم المرجعي.' },
@@ -104,7 +105,7 @@ export class BasicExample {
 
 ### التكرار الدائري
 
-مع التكرار الدائري يؤدي سهم التالي في الشريحة الأخيرة إلى الشريحة الأولى، ويؤدي سهم السابق في الشريحة الأولى إلى الأخيرة. ودونه يحتفظ السهم الواقع عند أحد الطرفين بالتركيز، ويتجاهل التفعيل. ويسمّي React وAngular والمتحكم في JavaScript هذا الخيار `loop`؛ ويسمّيه Vue `wrap`.
+مع التكرار الدائري يؤدي سهم التالي في الشريحة الأخيرة إلى الشريحة الأولى، ويؤدي سهم السابق في الشريحة الأولى إلى الأخيرة. ودونه يحتفظ السهم الواقع عند أحد الطرفين بالتركيز، ويتجاهل التفعيل. والخيار هو `loop` في كل المحوّلات، وهو غير مفعَّل افتراضيًا.
 
 ```html live example=loop static differences=carousel-adapter-markup
 <section class="hw-carousel" data-hw="carousel" data-hw-loop="true" aria-label="إشعارات عن مستند" data-hw-slide-label="الإشعار {position} من {total}" data-hw-empty-label="لا توجد إشعارات لعرضها">
@@ -152,17 +153,19 @@ export class BasicExample {
   indicators-label="اختر إشعارًا"
   empty-label="لا توجد إشعارات لعرضها"
   :get-slide-label="(position, total) => `الإشعار ${position} من ${total}`"
-  :wrap="true"
+  loop
   :slides="[{ id: 'received' }, { id: 'checked' }]"
 >
-  <template #received><h3>استُلم المستند</h3><p>سُجّل المستند في سجلك.</p></template>
-  <template #checked><h3>دُقّق المستند</h3><p>المستند قيد المراجعة.</p></template>
+  <template #slide="{ item }">
+    <template v-if="item.id === 'received'"><h3>استُلم المستند</h3><p>سُجّل المستند في سجلك.</p></template>
+    <template v-else-if="item.id === 'checked'"><h3>دُقّق المستند</h3><p>المستند قيد المراجعة.</p></template>
+  </template>
 </Carousel>
 ```
 
 ```ts live example=loop framework=angular
 import { Component } from '@angular/core';
-import { HwCarouselComponent, HwSlide } from '@hawiyah/angular';
+import { HwCarouselComponent, HwCarouselSlide } from '@hawiyah/angular';
 
 @Component({
   selector: 'app-loop-example',
@@ -180,7 +183,7 @@ import { HwCarouselComponent, HwSlide } from '@hawiyah/angular';
 })
 export class LoopExample {
   slideLabel = (position: number, total: number) => `الإشعار ${position} من ${total}`;
-  slides: HwSlide[] = [
+  slides: HwCarouselSlide[] = [
     { title: 'استُلم المستند', content: 'سُجّل المستند في سجلك.' },
     { title: 'دُقّق المستند', content: 'المستند قيد المراجعة.' },
   ];
@@ -232,17 +235,18 @@ export class LoopExample {
   empty-label="لا توجد إرشادات لعرضها"
   :get-slide-label="(position, total) => `الصفحة ${position} من ${total}`"
   :show-indicators="false"
-  :wrap="false"
   :slides="[{ id: 'before' }, { id: 'after' }]"
 >
-  <template #before><h3>قبل أن تبدأ</h3><p>احرص على أن تكون بيانات التواصل الحالية في متناولك.</p></template>
-  <template #after><h3>بعد الحفظ</h3><p>تسري البيانات الجديدة على الرسائل اللاحقة.</p></template>
+  <template #slide="{ item }">
+    <template v-if="item.id === 'before'"><h3>قبل أن تبدأ</h3><p>احرص على أن تكون بيانات التواصل الحالية في متناولك.</p></template>
+    <template v-else-if="item.id === 'after'"><h3>بعد الحفظ</h3><p>تسري البيانات الجديدة على الرسائل اللاحقة.</p></template>
+  </template>
 </Carousel>
 ```
 
 ```ts live example=no-indicators framework=angular
 import { Component } from '@angular/core';
-import { HwCarouselComponent, HwSlide } from '@hawiyah/angular';
+import { HwCarouselComponent, HwCarouselSlide } from '@hawiyah/angular';
 
 @Component({
   selector: 'app-no-indicators-example',
@@ -259,7 +263,7 @@ import { HwCarouselComponent, HwSlide } from '@hawiyah/angular';
 })
 export class NoIndicatorsExample {
   slideLabel = (position: number, total: number) => `الصفحة ${position} من ${total}`;
-  slides: HwSlide[] = [
+  slides: HwCarouselSlide[] = [
     { title: 'قبل أن تبدأ', content: 'احرص على أن تكون بيانات التواصل الحالية في متناولك.' },
     { title: 'بعد الحفظ', content: 'تسري البيانات الجديدة على الرسائل اللاحقة.' },
   ];
@@ -276,14 +280,14 @@ export class NoIndicatorsExample {
 | --- | --- | --- | --- |
 | `index` | `number` | `false` | — |
 | `loop` | `boolean` | `false` | — |
-| `onValueChange` | `(index: number) => void` | `false` | — |
 | `label` | `string` | `false` | — |
-| `getSlideLabel` | `(position: number, total: number) => string` | `false` | — |
+| `getSlideLabel` | `string \| ((position: number, total: number) => string)` | `false` | — |
 | `emptyLabel` | `string` | `false` | — |
 | `carouselDescription` | `string` | `false` | — |
 | `slideDescription` | `string` | `false` | — |
+| `onIndexChange` | `(index: number) => void` | `false` | — |
 
-تقرأ الدالة `createCarousel(root, options)` الترميز المكتوب: تحمل الشرائح `data-hw-slide`، ويحمل السهمان `data-hw-previous` و`data-hw-next`، وتحمل المؤشرات `data-hw-carousel-dot` بموضع يبدأ من الصفر، ويحمل عنصر الحالة `data-hw-carousel-status`، ويحمل المسار الصنف `hw-carousel-track`. ويُرجع المتحكم `index` و`select(index)` و`previous()` و`next()` و`destroy()`؛ وتقرّب `select` القيمة إلى العدد الصحيح الأدنى وتحصرها بين الطرفين، أو تلفّها عند الطرفين مع `loop`، ولا تفعل شيئًا للموضع الحالي. ويتلقّى `onValueChange` الفهرس الجديد الذي يبدأ من الصفر. ويضبط `index` الشريحة الأولية، ويُقرأ `loop` أيضًا من `data-hw-loop` على الجذر. والخيارات `label` و`getSlideLabel` و`emptyLabel` نصوص مطلوبة؛ والخياران `carouselDescription` و`slideDescription` اختياريان. و`getSlideLabel` هي الدالة التي تأخذ موضعًا يبدأ من الواحد، وتسمّي كل شريحة وكل مؤشر، وتُعطي نص الحالة الذي يُعلَن دون مقاطعة. وفي الترميز يمكن أن يحمل الجذر نصوصه في خصائص تحمل أسماء الخيارات، وتحمل الخاصية `data-hw-slide-label` اسم الشريحة قالبًا يقوم فيه {position} و{total} مقام الرقمين؛ وتكتب الأمثلة اسم المنطقة في `aria-label`. وتأخذ كل شريحة وكل مؤشر دون `aria-label` مكتوب الاسمَ الذي تُرجعه `getSlideLabel`؛ ويبقى `aria-label` المكتوب. وفي الشريحة الأولى أو الأخيرة من عارض لا يلتفّ، يحمل السهم `aria-disabled="true"`، ويحتفظ بالتركيز، ويتجاهل التفعيل. وأزل المتحكم وأنشئه من جديد عندما يستبدل التطبيق الشرائح.
+تقرأ الدالة `createCarousel(root, options)` الترميز المكتوب: تحمل الشرائح `data-hw-slide`، ويحمل السهمان `data-hw-previous` و`data-hw-next`، وتحمل المؤشرات `data-hw-carousel-dot` بموضع يبدأ من الصفر، ويحمل عنصر الحالة `data-hw-carousel-status`، ويحمل المسار الصنف `hw-carousel-track`. ويُرجع المتحكم `index` و`select(index)` و`previous()` و`next()` و`destroy()`؛ وتقرّب `select` القيمة إلى العدد الصحيح الأدنى وتحصرها بين الطرفين، أو تلفّها عند الطرفين مع `loop`، ولا تفعل شيئًا للموضع الحالي. ويتلقّى `onIndexChange` الفهرس الجديد الذي يبدأ من الصفر. ويضبط `index` الشريحة الأولية، ويُقرأ `loop` أيضًا من `data-hw-loop` على الجذر. والخيارات `label` و`getSlideLabel` و`emptyLabel` نصوص مطلوبة؛ والخياران `carouselDescription` و`slideDescription` اختياريان. ويسمّي `getSlideLabel` كل شريحة وكل مؤشر، ويعطي نص الحالة الذي يُعلَن دون مقاطعة: وهو دالة تأخذ موضعًا يبدأ من الواحد والعدد الكلي، أو سلسلة نصية يقوم فيها {position} و{total} مقام الرقمين. وفي الترميز يمكن أن يحمل الجذر نصوصه في خصائص تحمل أسماء الخيارات، وتحمل الخاصية `data-hw-slide-label` هذه السلسلة النصية؛ وتكتب الأمثلة اسم المنطقة في `aria-label`. وتأخذ كل شريحة وكل مؤشر دون `aria-label` مكتوب الاسمَ الذي تُرجعه `getSlideLabel`؛ ويبقى `aria-label` المكتوب. وفي الشريحة الأولى أو الأخيرة من عارض لا يلتفّ، يحمل السهم `aria-disabled="true"`، ويحتفظ بالتركيز، ويتجاهل التفعيل. وأزل المتحكم وأنشئه من جديد عندما يستبدل التطبيق الشرائح.
 
 ### React
 
@@ -295,9 +299,9 @@ export class NoIndicatorsExample {
 | `index` | `number` | `false` | — |
 | `defaultIndex` | `number` | `false` | `0` |
 | `onIndexChange` | `(index: number) => void` | `false` | — |
-| `previousLabel` | `string` | `true` | — |
-| `nextLabel` | `string` | `true` | — |
-| `getSlideLabel` | `(position: number, total: number) => string` | `true` | — |
+| `previousLabel` | `string` | `false` | — |
+| `nextLabel` | `string` | `false` | — |
+| `getSlideLabel` | `string \| ((position: number, total: number) => string)` | `false` | — |
 | `loop` | `boolean` | `false` | `false` |
 | `emptyLabel` | `string` | `true` | — |
 | `carouselDescription` | `string` | `false` | — |
@@ -308,7 +312,7 @@ export class NoIndicatorsExample {
 | `showIndicators` | `boolean` | `false` | `true` |
 | `indicatorsLabel` | `string` | `false` | — |
 
-تحمل الخاصية `slides` محتوى قابلًا للعرض، بندًا لكل شريحة، ولا تُزال أي شريحة من الصفحة، فتُحفظ حالة محتواها. استخدم `index` مع `onIndexChange` لعارض متحكَّم فيه، أو `defaultIndex` لعارض غير متحكَّم فيه؛ ولا تُستدعى الدالة للموضع الحالي. والخصائص `previousLabel` و`nextLabel` و`emptyLabel` و`getSlideLabel` مطلوبة، وتتلقّى `getSlideLabel` موضعًا يبدأ من الواحد، وتُرجع الاسم الكامل للشريحة. وتحتاج المنطقة إلى `label`، أو إلى `aria-label` أو `aria-labelledby`. والخاصية `indicatorsLabel` مطلوبة ما دامت `showIndicators` مفعّلة. ولا تكتب الخاصيتان `carouselDescription` و`slideDescription` الخاصية `aria-roledescription` إلا عند كتابتهما. والقيمة الافتراضية للخاصية `loop` هي `false`، ففي الشريحة الأولى أو الأخيرة يحمل السهم `aria-disabled="true"`، ويحتفظ بالتركيز، ويتجاهل التفعيل؛ ويُعطَّل السهمان كلاهما عندما يقلّ عدد الشرائح عن اثنتين.
+تحمل الخاصية `slides` محتوى قابلًا للعرض، بندًا لكل شريحة، ولا تُزال أي شريحة من الصفحة، فتُحفظ حالة محتواها. استخدم `index` مع `onIndexChange` لعارض متحكَّم فيه، أو `defaultIndex` لعارض غير متحكَّم فيه؛ ولا تُستدعى الدالة للموضع الحالي. والخصائص `previousLabel` و`nextLabel` و`emptyLabel` و`getSlideLabel` مطلوبة، وتتلقّى `getSlideLabel` موضعًا يبدأ من الواحد، وتُرجع الاسم الكامل للشريحة، أو تكون سلسلة نصية يقوم فيها {position} و{total} مقام الرقمين. ويمكن أن يعطي `HawiyahProvider` هذه النصوص، ما عدا `emptyLabel`، للتطبيق كله. وتحتاج المنطقة إلى `label`، أو إلى `aria-label` أو `aria-labelledby`. والخاصية `indicatorsLabel` مطلوبة ما دامت `showIndicators` مفعّلة. ولا تكتب الخاصيتان `carouselDescription` و`slideDescription` الخاصية `aria-roledescription` إلا عند كتابتهما. والقيمة الافتراضية للخاصية `loop` هي `false`، ففي الشريحة الأولى أو الأخيرة يحمل السهم `aria-disabled="true"`، ويحتفظ بالتركيز، ويتجاهل التفعيل؛ ويُعطَّل السهمان كلاهما عندما يقلّ عدد الشرائح عن اثنتين.
 
 ### Vue
 
@@ -318,21 +322,21 @@ export class NoIndicatorsExample {
 | --- | --- | --- | --- | --- |
 | `slides` | prop | `readonly CarouselSlide[]` | `true` | — |
 | `label` | prop | `string` | `false` | — |
-| `modelValue` | prop | `number` | `false` | — |
-| `defaultValue` | prop | `number` | `false` | `0` |
-| `previousLabel` | prop | `string` | `true` | — |
-| `nextLabel` | prop | `string` | `true` | — |
+| `previousLabel` | prop | `string` | `false` | — |
+| `nextLabel` | prop | `string` | `false` | — |
 | `showIndicators` | prop | `boolean` | `false` | `true` |
 | `indicatorsLabel` | prop | `string` | `false` | — |
 | `emptyLabel` | prop | `string` | `true` | — |
 | `carouselDescription` | prop | `string` | `false` | — |
 | `slideDescription` | prop | `string` | `false` | — |
-| `getSlideLabel` | prop | `(position: number, total: number) => string` | `true` | — |
-| `wrap` | prop | `boolean` | `false` | `true` |
-| `update:modelValue` | event | `(value: number) => void` | `false` | — |
-| `<id>` | slot | — | `false` | — |
+| `getSlideLabel` | prop | `string \| ((position: number, total: number) => string)` | `false` | — |
+| `index` | prop | `number` | `false` | — |
+| `defaultIndex` | prop | `number` | `false` | `0` |
+| `loop` | prop | `boolean` | `false` | `false` |
+| `update:index` | event | `(value: number) => void` | `false` | — |
+| `slide` | slot | — | `false` | — |
 
-لكل بند من `slides` الحقل `id` والحقل الاختياري `content`، ويملأ المنفذ الذي يحمل اسمَ قيمة `id` تلك الشريحة؛ ويكتب الجدول اسم المنفذ بالصيغة `<id>`. ويربط `v-model` الموضع الذي يبدأ من الصفر، وتضبط الخاصية `defaultValue` الموضع الأولي. والقيمة الافتراضية للخاصية `wrap` هي `true`، خلافًا لخيار التكرار الدائري في المحوّلات الأخرى، فاكتب `:wrap="false"` لعارض يتوقف عند طرفيه، كما تفعل كتل Vue في المثال الأساسي وفي المثال الذي لا مؤشرات فيه. ودون الالتفاف يحمل السهم في الشريحة الأولى أو الأخيرة `aria-disabled="true"`، ويحتفظ بالتركيز، ويتجاهل التفعيل. والخصائص `previousLabel` و`nextLabel` و`emptyLabel` و`getSlideLabel` مطلوبة، وتسمّي الخاصية `label` المنطقة، والخاصية `indicatorsLabel` مطلوبة ما دامت `showIndicators` مفعّلة.
+لكل بند من `slides` الحقل `id` والحقل الاختياري `content`، ويعرض المنفذ ذو النطاق `slide` كل شريحة: فيتلقّى البند وموضعه الذي يبدأ من الصفر، كما تبيّن الأمثلة. واربط `index`، وهو الموضع الذي يبدأ من الصفر، عبر `v-model`؛ وتضبط الخاصية `defaultIndex` الموضع الأولي. والقيمة الافتراضية للخاصية `loop` هي `false`، فيحمل السهم في الشريحة الأولى أو الأخيرة `aria-disabled="true"`، ويحتفظ بالتركيز، ويتجاهل التفعيل. والخصائص `previousLabel` و`nextLabel` و`emptyLabel` و`getSlideLabel` مطلوبة، وتسمّي الخاصية `label` المنطقة، والخاصية `indicatorsLabel` مطلوبة ما دامت `showIndicators` مفعّلة.
 
 ### Angular
 
@@ -344,21 +348,22 @@ export class NoIndicatorsExample {
 | `aria-labelledby` | input | `string \| null` | `false` | `null` |
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `label` | input | `string` | `false` | `''` |
-| `slides` | input | `readonly HwSlide[]` | `false` | `[]` |
-| `slideTemplate` | input | `TemplateRef<{ $implicit: HwSlide; index: number }>` | `false` | — |
-| `current` | input | `number` | `false` | `0` |
+| `slides` | input | `readonly HwCarouselSlide[]` | `false` | `[]` |
+| `slideTemplate` | input | `TemplateRef<{ $implicit: HwCarouselSlide; index: number }>` | `false` | — |
 | `loop` | input | `boolean` | `false` | `false` |
 | `showIndicators` | input | `boolean` | `false` | `true` |
 | `indicatorsLabel` | input | `string` | `false` | `''` |
-| `previousLabel` | input | `string` | `true` | — |
-| `nextLabel` | input | `string` | `true` | — |
+| `previousLabel` | input | `string` | `false` | `''` |
+| `nextLabel` | input | `string` | `false` | `''` |
 | `emptyLabel` | input | `string` | `true` | — |
 | `carouselDescription` | input | `string` | `false` | `''` |
 | `slideDescription` | input | `string` | `false` | `''` |
-| `getSlideLabel` | input | `(position: number, total: number) => string` | `true` | — |
-| `currentChange` | output | `number` | `false` | — |
+| `getSlideLabel` | input | `string \| ((position: number, total: number) => string)` | `false` | — |
+| `index` | input | `number` | `false` | `0` |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `3` |
+| `indexChange` | output | `number` | `false` | — |
 
-يُطبَّق `HwCarouselComponent` على `hw-carousel`. ولكل `HwSlide` الحقول الاختيارية `id` و`title` و`content` و`src` و`alt`؛ ودون `slideTemplate` تعرض الشريحة منها الصورة، وعنصر عنوان من المستوى الثالث، وفقرة. ويأخذ المُدخل `slideTemplate` قالبًا يحمل سياقه الشريحة قيمةً ضمنية، ويحمل موضعها. اربط `[(current)]` ربطًا ثنائي الاتجاه بالموضع الذي يبدأ من الصفر؛ ولا يُرسَل المُخرج `currentChange` للموضع الحالي. وتحتاج المنطقة إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-carousel`؛ ويصل `aria-describedby` إلى المنطقة أيضًا. والمُدخل `getSlideLabel` دالة تتلقّى موضعًا يبدأ من الواحد، وتُرجع الاسم الكامل للشريحة؛ وتعرّفها الأمثلة في شيفرة المكوّن. والقيمة الافتراضية للمُدخل `loop` هي `false`، فيحمل السهم عند أحد الطرفين `aria-disabled="true"`، ويحتفظ بالتركيز، ويتجاهل التفعيل.
+يُطبَّق `HwCarouselComponent` على `hw-carousel`. ولكل `HwCarouselSlide` الحقول الاختيارية `id` و`title` و`content` و`src` و`alt`؛ ودون `slideTemplate` تعرض الشريحة منها الصورة، وعنصر عنوان، وفقرة؛ ويضبط `headingLevel` مستوى هذا العنوان، وهو الثالث افتراضيًا. ويأخذ المُدخل `slideTemplate` قالبًا يحمل سياقه الشريحة قيمةً ضمنية، ويحمل موضعها. اربط `[(index)]` ربطًا ثنائي الاتجاه بالموضع الذي يبدأ من الصفر؛ ولا يُرسَل المُخرج `indexChange` للموضع الحالي. وتحتاج المنطقة إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-carousel`؛ ويصل `aria-describedby` إلى المنطقة أيضًا. والمُدخل `getSlideLabel` دالة تتلقّى موضعًا يبدأ من الواحد، وتُرجع الاسم الكامل للشريحة، أو سلسلة نصية يقوم فيها {position} و{total} مقام الرقمين؛ وتعرّف الأمثلة الدالة في شيفرة المكوّن. والقيمة الافتراضية للمُدخل `loop` هي `false`، فيحمل السهم عند أحد الطرفين `aria-disabled="true"`، ويحتفظ بالتركيز، ويتجاهل التفعيل.
 
 ## إمكانية الوصول
 

@@ -50,14 +50,14 @@ test('[SKELETON-04] the documented loading pattern is one status with the loadin
   expect(await page.locator('main [aria-busy], main [aria-label]').count()).toBe(0);
 });
 
-test('[SPINNER-04] the spinner box is 16, 20 and 32px for sm, default and lg and stops under reduced motion',async({page})=>{
+test('[SPINNER-04] the spinner box is 16, 20 and 32px for sm, default and lg and fades in place of turning under reduced motion',async({page})=>{
   const body=['sm','','lg'].map(size=>`<span class="hw-spinner" id="spinner-${size||'md'}" role="status" ${size?`data-size="${size}"`:''}><span class="hw-sr-only">Loading</span></span>`).join(' ');
   await openFixture(page,body);
   // The layout box, not the bounding box of the rotating element.
   for(const [size,side] of [['sm',16],['md',20],['lg',32]] as const) expect(await page.locator(`#spinner-${size}`).evaluate(node=>[(node as HTMLElement).offsetWidth,(node as HTMLElement).offsetHeight])).toEqual([side,side]);
   await expect(page.locator('#spinner-md')).toHaveCSS('animation-name','hw-spin');
   await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(page.locator('#spinner-md')).toHaveCSS('animation-name','none');
+  await expect(page.locator('#spinner-md')).toHaveCSS('animation-name','hw-pulse');
 });
 
 const list=(variant?:string)=>`<dl class="hw-description-list" ${variant?`data-variant="${variant}"`:''} id="list-${variant??'default'}"><div><dt>Processing time</dt><dd>3 working days</dd></div><div><dt>Fee</dt><dd>100</dd></div></dl>`;
@@ -139,7 +139,7 @@ test('[PAGE-HEADER-02] an h3 page-header title has the font size and weight of t
 
 test('[TEXTAREA-02] [ATTR-06] the default textarea is as high inside the Angular host; form-control hosts are blocks and hidden hosts are not rendered',async({page})=>{
   const field=`<div class="hw-field"><label class="hw-label" for="ID">Notes</label><textarea class="hw-textarea" id="ID"></textarea></div>`;
-  const hosts=['hw-field','hw-text-field','hw-textarea','hw-select','hw-checkbox','hw-switch','hw-radio-group','hw-number-field','hw-slider','hw-range-slider','hw-combobox','hw-password-field','hw-search-field','hw-pin-input','hw-tag-input','hw-multi-select','hw-file-dropzone','hw-calendar','hw-date-picker','hw-progress','hw-meter','hw-description-list','hw-timeline','hw-notification-list','hw-feedback'];
+  const hosts=['hw-field','hw-text-field','hw-textarea','hw-select','hw-checkbox','hw-switch','hw-radio-group','hw-number-field','hw-slider','hw-range-slider','hw-combobox','hw-password-field','hw-search-field','hw-pin-input','hw-tag-input','hw-multi-select','hw-file-dropzone','hw-file-upload-list','hw-calendar','hw-date-picker','hw-progress','hw-meter','hw-description-list','hw-timeline','hw-notification-list','hw-feedback'];
   await openFixture(page,`<div style="inline-size:320px">${field.replaceAll('ID','bare')}<hw-textarea id="host">${field.replaceAll('ID','hosted')}</hw-textarea>${hosts.map(host=>`<${host} data-host>x</${host}><${host} data-host hidden>x</${host}>`).join('')}<hw-table id="wide" style="overflow:auto"><table><tr><td style="min-inline-size:900px">wide</td></tr></table></hw-table></div>`);
   const bare=await box(page,'#bare'),hosted=await box(page,'#hosted');
   expect(hosted.height).toBeCloseTo(bare.height,0);expect(hosted.width).toBeCloseTo(bare.width,0);expect(bare.height).toBeGreaterThanOrEqual(88);

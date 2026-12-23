@@ -54,6 +54,16 @@ readonly-multiple-outline examples. Native project recipes import the actual
 adapters; ButtonGroup adds the thirtieth native recipe with horizontal/vertical
 mixed icon and text actions. Demo handlers update local state without navigating.
 
+Changed on 2026-12-22: a group with a visible label has no inline padding, so its
+segments start under the label (the source's 0 8px stays when the label is hidden);
+the keyboard ring of a segment is 2px wide and lies 2px inside its edge, so no
+neighbor covers it; the frame of the outline variant is the border of its segments,
+which share their edges; a read-only selection keeps readable text and its border on
+`--hw-color-surface-hover`; an unavailable group fills only its chosen segment, with
+the quiet edge; an invalid group has red edges; the 1px line between
+two segments does not appear where a wrapped row begins; and an attached
+ButtonGroup with text and without an orientation is a column below 36rem.
+
 `--hw-color-segment-selected`, `--hw-color-on-segment-selected` and
 `--hw-color-segment-hover` are additive semantic roles. Original Hawiyah themes
 retain their prior grouping geometry; custom themes may override these colors.

@@ -1,4 +1,5 @@
-import { bindFragmentLink, createCleanup, getFragmentId, isDisabled, observeContentNavigation, type ContentNavigationItem, type FragmentLink } from '@hawiyah/core';
+import type { ContentNavigationItem } from '@hawiyah/core';
+import { bindFragmentLink, createCleanup, getFragmentId, isDisabled, observeContentNavigation, type FragmentLink } from '@hawiyah/core/internal';
 import { emit, eventElement, nameRoot, remember, text } from './dom.js';
 
 export interface ContentNavigationOptions {
@@ -79,7 +80,7 @@ export function createContentNavigation(root: HTMLElement, options: ContentNavig
     offset: () => options.offset ?? Number(root.dataset.hwOffset ?? 80),
     onCurrentChange(id) {
       if (scope.destroyed) return;
-      current = id; render(); emit(root, { current: id }); options.onCurrentChange?.(id);
+      current = id; render(); emit<'ContentNavigation'>(root, { current: id }); options.onCurrentChange?.(id);
     },
   });
   scope.add(observer.destroy);

@@ -71,6 +71,10 @@ only the list, not the host page. Dark/original/custom themes use semantic color
 The source's 60% clear-icon opacity is represented by an alpha foreground in
 light mode; dark mode uses an opaque foreground for contrast. Background and
 foreground transitions replace whole-control opacity so focus remains visible.
+Since 2026-12-22 the active option has the fill `--hw-color-surface-hover`, its matching
+letters a deeper shade of the primary text color, and the search icon of a button is 20px.
+A field that is joined with its search button ends square at the join, and its ring lies
+inside its edge, so the button never covers it.
 
 Native modal focus containment replaces Bootstrap. No modal width, backdrop or
 animation is attributed to the supplied search rules: those rules depend on

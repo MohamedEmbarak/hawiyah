@@ -3,8 +3,8 @@ source:
   summary: 4e54401c9299
   example: 834953611ae7
   variants-and-states: 7eecbc6a777f
-  api: eb4e1ebd1751
-  accessibility: 671f2b44335c
+  api: 112300a2b96d
+  accessibility: 973f584ff672
   rtl-and-localisation: 3ce24edb4082
   platforms-code-reference: b1101f90a692
 ---
@@ -119,11 +119,11 @@ template: `<hw-textarea label="ملاحظة المعالجة" name="note" value=
 | `class` | `'hw-textarea'` | `true` | — |
 | `aria-invalid` | `'true'` | `false` | — |
 | `readonly` | `boolean` | `false` | — |
-| `data-size` | `'lg' \| 'sm'` | `false` | — |
-| `data-variant` | `'filled'` | `false` | — |
+| `data-size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `data-variant` | `'outline' \| 'filled'` | `false` | — |
 | `data-hw-filled` | `'true'` | `false` | — |
 
-ليس للمساحة النصية متحكم في JavaScript، فالترميز هو واجهتها البرمجية: اكتب عنصر `textarea` أصليًا بالصنف `hw-textarea` داخل عنصر بالصنف `hw-field`، وعنصر `label` بالصنف `hw-label` تشير خاصيته `for` إلى عنصر المساحة النصية، وعند الحاجة فقرةً بالصنف `hw-hint` أو `hw-error` بعده. واربط الفقرة بعنصر المساحة النصية عبر الخاصية `aria-describedby`؛ فلا يربطهما أي برنامج نصي. وللحقل غير الصالح اكتب الخاصية `aria-invalid="true"` على عنصر المساحة النصية مع رسالة `hw-error` الظاهرة. وتغيّر الخاصية `data-size` ارتفاع الحقل بإحدى القيمتين `sm` و`lg`، وتضبط الخاصية `data-variant="filled"` المظهر المملوء؛ ودونهما يكون الحقل بالمظهر ذي الإطار وبالحجم المتوسط. والخاصية `readonly` هي الخاصية الأصلية. والخاصية `data-hw-filled` خاصية حالة تضبطها الدالة `enhance()` من حزمة vanilla على `true` أو `false` في الحقل المكتوب يدويًا، بحسب احتواء عنصر المساحة النصية على قيمة؛ فلا تكتب لها قيمة بنفسك.
+ليس للمساحة النصية متحكم في JavaScript، فالترميز هو واجهتها البرمجية: اكتب عنصر `textarea` أصليًا بالصنف `hw-textarea` داخل عنصر بالصنف `hw-field`، وعنصر `label` بالصنف `hw-label` تشير خاصيته `for` إلى عنصر المساحة النصية، وعند الحاجة فقرةً بالصنف `hw-hint` أو `hw-error` بعده. واربط الفقرة بعنصر المساحة النصية عبر الخاصية `aria-describedby`؛ فلا يربطهما أي برنامج نصي. وللحقل غير الصالح اكتب الخاصية `aria-invalid="true"` على عنصر المساحة النصية مع رسالة `hw-error` الظاهرة. وتغيّر الخاصية `data-size` ارتفاع الحقل، وتضبط الخاصية `data-variant="filled"` المظهر المملوء؛ ودونهما يكون الحقل بالمظهر ذي الإطار وبالحجم المتوسط. والخاصية `readonly` هي الخاصية الأصلية. والخاصية `data-hw-filled` خاصية حالة تضبطها الدالة `enhance()` من حزمة vanilla على `true` أو `false` في الحقل المكتوب يدويًا، بحسب احتواء عنصر المساحة النصية على قيمة؛ فلا تكتب لها قيمة بنفسك.
 
 ### React
 
@@ -134,8 +134,10 @@ template: `<hw-textarea label="ملاحظة المعالجة" name="note" value=
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | `'outline' \| 'filled'` | `false` | — |
 
-يقبل Textarea أيضًا خصائص عنصر المساحة النصية الأصلي، ومنها `name` و`value` و`defaultValue` و`onChange` و`required` و`disabled` و`readOnly` و`rows` و`ref`، وتصل إلى عنصر المساحة النصية؛ فالمرجع يصل إلى عنصر المساحة النصية لا إلى تسميته. مرّر `value` مع `onChange` لحقل متحكَّم فيه، أو `defaultValue` لحقل غير متحكَّم فيه. والتسمية والنص الإرشادي والخطأ محتوى React قابل للعرض. ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر المساحة النصية ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. ويعرض الحقل المطلوب ذو التسمية الظاهرة علامة واحدة؛ فلا تكتب نجمة في `label`. وعندما لا تُمرَّر أي من `label` و`hint` و`error`، يعرض Textarea عنصر المساحة النصية وحده، ويحتاج إلى اسم ميسّر من `aria-label` أو `aria-labelledby`، أو من مكوّن `Field` يحيط به. وليس لـTextarea خاصية مكوّن للحجم أو للشكل: اكتب `data-size` أو `data-variant` خاصيةَ HTML أصلية، فتصل إلى عنصر المساحة النصية.
+يقبل Textarea أيضًا خصائص عنصر المساحة النصية الأصلي، ومنها `name` و`value` و`defaultValue` و`onChange` و`required` و`disabled` و`readOnly` و`rows` و`ref`، وتصل إلى عنصر المساحة النصية؛ فالمرجع يصل إلى عنصر المساحة النصية لا إلى تسميته. مرّر `value` مع `onChange` لحقل متحكَّم فيه، أو `defaultValue` لحقل غير متحكَّم فيه. والتسمية والنص الإرشادي والخطأ محتوى React قابل للعرض. ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر المساحة النصية ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. ويعرض الحقل المطلوب ذو التسمية الظاهرة علامة واحدة؛ فلا تكتب نجمة في `label`. وعندما لا تُمرَّر أي من `label` و`hint` و`error`، يعرض Textarea عنصر المساحة النصية وحده، ويحتاج إلى اسم ميسّر من `aria-label` أو `aria-labelledby`، أو من مكوّن `Field` يحيط به. وتغيّر `size` ارتفاع الحقل، وتغيّر `variant` مظهره؛ وقيمتاهما الافتراضيتان `md` و`outline`.
 
 ### Vue
 
@@ -143,7 +145,6 @@ template: `<hw-textarea label="ملاحظة المعالجة" name="note" value=
 
 | الاسم | الفئة | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- | --- |
-| `options` | prop | `readonly Option[]` | `false` | — |
 | `modelValue` | prop | `string` | `false` | — |
 | `defaultValue` | prop | `string` | `false` | — |
 | `placeholder` | prop | `string` | `false` | — |
@@ -151,10 +152,11 @@ template: `<hw-textarea label="ملاحظة المعالجة" name="note" value=
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | prop | `'outline' \| 'filled'` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
-| `default` | slot | — | `false` | — |
 
-يربط `v-model` القيمة النصية، وتضبط الخاصية `defaultValue` القيمة الأولية لحقل غير متحكَّم فيه. والخصائص `label` و`hint` و`error` سلاسل نصية؛ ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر المساحة النصية ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. وتعرض الخاصية `required` علامة واحدة بعد التسمية، وتضبط خاصية HTML الأصلية. وتصل خصائص HTML الأخرى، مثل `name` و`disabled` و`readonly`، والمستمعات إلى عنصر المساحة النصية الأصلي. ويتيح المكوّن `element` و`focus()` عبر مرجع القالب. وليس لـTextarea خاصية مكوّن للحجم أو للشكل: اكتب `data-size` أو `data-variant` خاصيةَ HTML أصلية، فتصل إلى عنصر المساحة النصية. ويسرد الجدول الخاصية `options` لأن التصريح المنشور لـTextarea يتضمّنها، والمنفذ `default` لأن الإصدار المنشور يقرؤه؛ ولا يعرّف التصريح نوع أي منفذ. ولا يُقرأ أيٌّ منهما إلا لقائمة اختيار تشترك مع المكوّن في الدالة المُنشئة نفسها، فلا تستخدم المساحة النصية أيًّا منهما.
+يربط `v-model` القيمة النصية، وتضبط الخاصية `defaultValue` القيمة الأولية لحقل غير متحكَّم فيه. والخصائص `label` و`hint` و`error` سلاسل نصية؛ ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر المساحة النصية ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. وتعرض الخاصية `required` علامة واحدة بعد التسمية، وتضبط خاصية HTML الأصلية. وتصل خصائص HTML الأخرى، مثل `name` و`disabled` و`readonly`، والمستمعات إلى عنصر المساحة النصية الأصلي. ويتيح المكوّن `element` و`focus()` عبر مرجع القالب. وتغيّر `size` ارتفاع الحقل، وتغيّر `variant` مظهره؛ وقيمتاهما الافتراضيتان `md` و`outline`. وليس لـTextarea أي منفذ.
 
 ### Angular
 
@@ -173,25 +175,25 @@ template: `<hw-textarea label="ملاحظة المعالجة" name="note" value=
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
-| `visualVariant` | input | `'outline' \| 'filled'` | `false` | `'outline'` |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
+| `variant` | input | `'outline' \| 'filled'` | `false` | — |
 | `rows` | input | `number \| null` | `false` | `null` |
 | `placeholder` | input | `string` | `false` | `''` |
 | `maxLength` | input | `number \| null` | `false` | `null` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-يعرض `HwTextareaComponent` (`hw-textarea`) الحقل والتسمية وعنصر المساحة النصية الأصلي والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة النصية؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به. ويضبط المُدخلان `size` و`visualVariant` مظهر عنصر المساحة النصية الأصلي. والمُدخلات `required` و`disabled` و`readOnly` منطقية، فيُضبط المُدخل نفسه بكتابة `[required]="true"` أو بكتابة الخاصية `required` دون قيمة. والمُدخل `rows` اختياري، وقيمته الافتراضية `null`، فلا يكتب أي خاصية، ويأتي الارتفاع من ورقة الأنماط؛ واكتب `[rows]="4"` لعدد ثابت من الأسطر. ويمرّر المُدخل `maxLength` القيد الأصلي. ويحتاج الحقل إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-textarea`، أو إلى تسمية عنصر `hw-field` يحيط به؛ وتُمرَّر هذه الخصائص إلى عنصر المساحة النصية وتُزال من العنصر المضيف. ويضبط `controlId` معرّف عنصر المساحة النصية؛ ويتقدّم معرّف التطبيق، ثم معرّف `hw-field` المحيط، ثم معرّف مولَّد.
+يعرض `HwTextareaComponent` (`hw-textarea`) الحقل والتسمية وعنصر المساحة النصية الأصلي والنص الإرشادي والخطأ. اربط `[(value)]` ربطًا ثنائي الاتجاه بالقيمة النصية؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به. ويضبط المُدخلان `size` و`variant`، وقيمتاهما الافتراضيتان `md` و`outline`، مظهر عنصر المساحة النصية الأصلي. والمُدخلات `required` و`disabled` و`readOnly` منطقية، فيُضبط المُدخل نفسه بكتابة `[required]="true"` أو بكتابة الخاصية `required` دون قيمة. والمُدخل `rows` اختياري، وقيمته الافتراضية `null`، فلا يكتب أي خاصية، ويأتي الارتفاع من ورقة الأنماط؛ واكتب `[rows]="4"` لعدد ثابت من الأسطر. ويمرّر المُدخل `maxLength` القيد الأصلي. ويحتاج الحقل إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-textarea`، أو إلى تسمية عنصر `hw-field` يحيط به؛ وتُمرَّر هذه الخصائص إلى عنصر المساحة النصية وتُزال من العنصر المضيف. ويضبط `controlId` معرّف عنصر المساحة النصية؛ ويتقدّم معرّف التطبيق، ثم معرّف `hw-field` المحيط، ثم معرّف مولَّد.
 
 ## إمكانية الوصول
 
 المساحة النصية عنصر مساحة نصية أصلي، فيوفّر المتصفح دوره وسلوك التركيز عليه وتحرير النص فيه والتعامل مع لوحة المفاتيح. والتسمية عنصر `label` أصلي تشير خاصيته `for` إلى عنصر المساحة النصية، فيكون نص التسمية هو الاسم الميسّر، وينقل النقر عليها التركيز إلى الحقل. ويرتبط النص الإرشادي والخطأ بعنصر المساحة النصية وصفًا له.
 
-- تُضبط الخاصية `aria-invalid="true"` عندما يمرّر التطبيق قيمة غير فارغة لـ`error` أو يمرّر `aria-invalid`، أو عندما يكون في `Field` أو `hw-field` المحيط خطأ. ولا تضبط المساحة النصية هذه الخاصية من تلقاء نفسها بعد إرسال فاشل.
+- تُضبط الخاصية `aria-invalid="true"` عندما يمرّر التطبيق قيمة غير فارغة لـ`error` أو يمرّر `aria-invalid`، أو عندما يكون في `Field` أو `hw-field` المحيط خطأ. ويضبطها الإرسال الفاشل أيضًا إلى أن تصبح القيمة صالحة أو يُعاد تعيين النموذج؛ وتتولّى ذلك في HTML الدالة `enhance()`.
 - عندما يمنع المتصفح الإرسال لأن حقلًا مطلوبًا فارغ، ينقل المتصفح التركيز إلى الحقل ويعرض رسالته الخاصة.
 - تُخفى علامة الحقل المطلوب عن التقنيات المساعدة؛ وتعبّر الخاصية الأصلية `required` عن أن الحقل مطلوب.
 - تُرسَل قيمة الحقل المخصّص للقراءة فقط مع النموذج ما دامت HTML تسمح بذلك، ويبقى الحقل في ترتيب التنقل بالمفتاح Tab.

@@ -74,6 +74,12 @@
       "target": "tests/host/code-block.spec.ts (milestone 6)"
     },
     {
+      "file": "tests/browser/core-panels.spec.ts",
+      "disposition": "retire",
+      "reason": "Authored pages with the shared helpers of @hawiyah/core and @hawiyah/core/internal for panels, dialogs and gestures; no old-guide route. The cases stand in tests/browser/core-panels.ts, and the host suite runs them in the three engines.",
+      "target": "tests/host/core-panels.spec.ts"
+    },
+    {
       "file": "tests/browser/component-ide.spec.ts",
       "disposition": "retire",
       "reason": "Tests the old-guide editor (HTML, CSS and JavaScript edits, sandbox).",
@@ -84,6 +90,12 @@
       "disposition": "port",
       "reason": "Custom date popup and ISO submission, exercised in the old-guide input lab (#inputs).",
       "target": "fixture-host cases in tests/host (milestone 5)"
+    },
+    {
+      "file": "tests/browser/core-values.spec.ts",
+      "disposition": "retire",
+      "reason": "Authored pages with the shared helpers of @hawiyah/core/internal; no old-guide route. The cases stand in tests/browser/core-values.ts, and the host suite runs them in the three engines.",
+      "target": "tests/host/core-values.spec.ts"
     },
     {
       "file": "tests/browser/dga-templates.spec.ts",
@@ -210,6 +222,12 @@
       "disposition": "port",
       "reason": "Validation colours of inputs, exercised in the old-guide input lab (#inputs).",
       "target": "fixture-host cases in tests/host (milestone 5)"
+    },
+    {
+      "file": "tests/browser/listbox-geometry.spec.ts",
+      "disposition": "move",
+      "reason": "Style fixture of combobox option rows and the list height variable (style-fixture.ts); no old-guide route.",
+      "target": "tests/host/listbox-geometry.spec.ts (milestone 6)"
     },
     {
       "file": "tests/browser/mobile-density.spec.ts",
@@ -492,6 +510,12 @@
       "disposition": "retire",
       "reason": "Tests the old-guide ready-example galleries and their masonry layout.",
       "target": "guide/tests/e2e/pages"
+    },
+    {
+      "file": "tests/browser/riyal-native.spec.ts",
+      "disposition": "move",
+      "reason": "Routed static origin serving the built styles package: the riyal face for a bare U+20C1 and the saudi-riyal icon; no old-guide route.",
+      "target": "tests/host/riyal-native.spec.ts (milestone 6)"
     },
     {
       "file": "tests/browser/riyal.spec.ts",

@@ -33,7 +33,9 @@ describe('text is supplied by the application', () => {
     expect(about(warnings, 'hw-dialog', 'closeLabel')).toHaveLength(1); expect(about(warnings, 'hw-table', 'emptyMessage')).toHaveLength(1);
     expect(about(warnings, 'hw-spinner', 'label')).toHaveLength(1); expect(about(warnings, 'hw-stepper', 'label')).toHaveLength(1);
     expect(warnings).toHaveLength(4);
-    expect(warnings[0]).toBe('Hawiyah: hw-dialog requires "closeLabel". Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.');
+    // A text that is common to all components can also come from the provider, and the warning says so.
+    expect(warnings[0]).toBe('Hawiyah: hw-dialog requires "closeLabel". Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.');
+    expect(about(warnings, 'hw-table', 'emptyMessage')).toEqual(['Hawiyah: hw-table requires "emptyMessage". Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.']);
     // Nothing in the document reads as a default: no English, no Arabic, no placeholder text.
     expect(root.textContent).toBe('ReviewBodySecondBodyRequestsIdOne');
   });
@@ -52,8 +54,8 @@ describe('text is supplied by the application', () => {
     const bound = page(`<hw-alert (dismissed)="dismissible = true">Saved</hw-alert><hw-alert (dismissed)="dismissible = true">Again</hw-alert><hw-chip (removed)="dismissible = true">Tag</hw-chip>`, { dismissible: false });
     bound.fixture.detectChanges(); bound.fixture.detectChanges();
     expect(warnings).toEqual([
-      'Hawiyah: hw-alert requires "closeLabel" when a dismissed listener is bound. Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.',
-      'Hawiyah: hw-chip requires "removeLabel" when a removed listener is bound. Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.',
+      'Hawiyah: hw-alert requires "closeLabel" when a dismissed listener is bound. Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.',
+      'Hawiyah: hw-chip requires "removeLabel" when a removed listener is bound. Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.',
     ]);
     expect(bound.root.querySelectorAll('hw-alert button.hw-alert-dismiss')).toHaveLength(2); for (const button of bound.root.querySelectorAll('hw-alert button, hw-chip button')) expect(button.hasAttribute('aria-label')).toBe(false);
   });
@@ -93,20 +95,20 @@ describe('text is supplied by the application', () => {
   it('hands every templated text function its documented arguments and renders exactly what it returns', () => {
     const calls: Record<string, unknown[][]> = {};
     const record = (name: string) => (...args: unknown[]) => { (calls[name] ??= []).push(args); return `${name}(${args.map(arg => typeof arg === 'object' && arg ? (arg as { id?: string; key?: string; name?: string }).id ?? (arg as { key?: string }).key ?? (arg as { name?: string }).name : arg).join(',')})`; };
-    const state = { record: Object.fromEntries(['page', 'gap', 'slide', 'rating', 'value', 'overflow', 'toast', 'notice', 'markRead', 'results', 'selected', 'matching', 'remove', 'sort', 'day', 'progress', 'removeFile', 'suggestions'].map(name => [name, record(name)])), dismissed: [] as string[] };
+    const state = { record: Object.fromEntries(['page', 'gap', 'slide', 'rating', 'value', 'overflow', 'toast', 'notice', 'markRead', 'results', 'selected', 'matching', 'remove', 'sort', 'day', 'progress', 'removeFile', 'retryFile', 'suggestions'].map(name => [name, record(name)])), dismissed: [] as string[] };
     const { fixture, root } = page(`
       <hw-pagination label="Pages" previousLabel="Previous" nextLabel="Next" jumpLabel="Jump" goLabel="Go" [getPageLabel]="record.page" [getGapLabel]="record.gap" [totalPages]="20" [page]="10" />
       <hw-carousel label="News" previousLabel="Previous" nextLabel="Next" indicatorsLabel="Slides" emptyLabel="None" [getSlideLabel]="record.slide" [slides]="[{id: 'a', title: 'A', content: 'First'}, {id: 'b', title: 'B', content: 'Second'}]" />
       <hw-rating label="Rate" [max]="3" [getRatingLabel]="record.rating" /><hw-rating-display [value]="2.5" [max]="4" [getValueLabel]="record.value" />
       <hw-avatar-group label="Team" [max]="1" [getOverflowLabel]="record.overflow" [items]="[{name: 'Sara Ali'}, {name: 'Omar Hassan'}, {name: 'Lina Saleh'}]" />
       <hw-toast-region label="Messages" [getDismissLabel]="record.toast" [messages]="[{id: 't1', message: 'Saved'}]" (dismissed)="dismissed.push($event)" />
-      <hw-notification-list label="Inbox" emptyMessage="None" unreadLabel="Unread" [getDismissLabel]="record.notice" [getMarkReadLabel]="record.markRead" (read)="dismissed.push($event)" [items]="[{id: 'n1', title: 'Approved'}]" (dismissed)="dismissed.push($event)" />
+      <hw-notification-list label="Inbox" emptyMessage="None" unreadLabel="Unread" [getDismissLabel]="record.notice" [getMarkReadLabel]="record.markRead" (markedRead)="dismissed.push($event)" [items]="[{id: 'n1', title: 'Approved'}]" (dismissed)="dismissed.push($event)" />
       <hw-combobox label="City" emptyMessage="None" [getResultsMessage]="record.results" [options]="[{value: 'r', label: 'Riyadh'}, {value: 'j', label: 'Jeddah'}]" />
       <hw-multi-select label="Cities" searchLabel="Filter" emptyMessage="None" [getSelectedMessage]="record.selected" [getResultsMessage]="record.matching" [options]="[{value: 'r', label: 'Riyadh'}]" [value]="['r']" />
       <hw-tag-input label="Tags" [getRemoveLabel]="record.remove" [value]="['alpha']" />
       <hw-data-table caption="Requests" emptyMessage="None" locale="en" [getSortLabel]="record.sort" sortKey="title" [columns]="[{key: 'title', label: 'Title', sortable: true}, {key: 'date', label: 'Date', sortable: true}]" [rows]="[{title: 'B', date: '2'}]" />
       <hw-calendar label="Date" locale="en" previousLabel="Previous" nextLabel="Next" value="2026-10-15" [getDayLabel]="record.day" />
-      <hw-file-upload-list [labels]="{selected: 'Selected', uploading: 'Uploading', complete: 'Done', error: 'Failed', remove: 'Remove', getProgressLabel: record.progress, getRemoveLabel: record.removeFile}" [items]="[{id: 'f1', name: 'plan.pdf', status: 'uploading', progress: 40}]" removable />
+      <hw-file-upload-list label="Files" uploadingLabel="Uploading" errorLabel="Failed" removeLabel="Remove" retryLabel="Try again" [getProgressLabel]="record.progress" [getRemoveLabel]="record.removeFile" [getRetryLabel]="record.retryFile" [files]="[{id: 'f1', name: 'plan.pdf', status: 'uploading', progress: 40}, {id: 'f2', name: 'map.pdf', status: 'error'}]" (removed)="dismissed.push($event)" (retried)="dismissed.push($event)" />
       <hw-search-field label="Find" clearLabel="Clear" searchLabel="Search" [getResultsMessage]="record.suggestions" [suggestions]="['Passport renewal', 'Passport status', 'Permit']" value="Pass" />`, state);
     const label = (selector: string) => root.querySelector(selector)!.getAttribute('aria-label');
     // Pagination: the page number; a gap receives its first and last hidden page.
@@ -117,7 +119,7 @@ describe('text is supplied by the application', () => {
     expect(calls['slide']).toContainEqual([1, 2]); expect(calls['slide']).toContainEqual([2, 2]); expect(calls['slide']!.some(args => args[0] === 0)).toBe(false);
     expect(root.querySelector('hw-carousel')!.innerHTML).toContain('slide(1,2)');
     // Rating: each option value and the maximum. RatingDisplay: the score and the maximum, as the whole name.
-    expect(calls['rating']!.slice(0, 3)).toEqual([[1, 3], [2, 3], [3, 3]]); expect([...root.querySelectorAll('hw-rating .hw-sr-only')].map(node => node.textContent)).toEqual(['rating(1,3)', 'rating(2,3)', 'rating(3,3)']);
+    expect(calls['rating']!.slice(0, 3)).toEqual([[1, 3], [2, 3], [3, 3]]); expect([...root.querySelectorAll('hw-rating input')].map(node => node.getAttribute('aria-label'))).toEqual(['rating(1,3)', 'rating(2,3)', 'rating(3,3)']);
     expect(calls['value']![0]).toEqual([2.5, 4]); expect(label('.hw-rating-display')).toBe('value(2.5,4)');
     // AvatarGroup: the number of hidden avatars.
     expect(calls['overflow']![0]).toEqual([2]); expect(label('.hw-avatar-group > span.hw-avatar')).toBe('overflow(2)');
@@ -133,9 +135,10 @@ describe('text is supplied by the application', () => {
     expect([...root.querySelectorAll('hw-data-table th button')].map(button => button.getAttribute('aria-label'))).toEqual(['sort(title,descending)', 'sort(date,ascending)']);
     // Calendar: the ISO date of the day.
     expect(calls['day']!.every(args => args.length === 1 && /^\d{4}-\d{2}-\d{2}$/.test(args[0] as string))).toBe(true); expect(label('[data-date="2026-10-15"]')).toBe('day(2026-10-15)');
-    // FileUploadList: the file name, for the progress bar and for the remove button.
+    // FileUploadList: the file name, for the progress bar and for the two buttons.
     expect(calls['progress']![0]).toEqual(['plan.pdf']); expect(label('hw-file-upload-list progress')).toBe('progress(plan.pdf)');
     expect(calls['removeFile']![0]).toEqual(['plan.pdf']); expect(label('hw-file-upload-list button')).toBe('removeFile(plan.pdf)'); expect(root.querySelector('hw-file-upload-list button')!.textContent).toBe('Remove');
+    expect(calls['retryFile']![0]).toEqual(['map.pdf']); expect(label('hw-file-upload-list [data-hw-retry]')).toBe('retryFile(map.pdf)');
     // Live regions: the number of matches, once the list is open.
     const combobox = root.querySelector<HTMLInputElement>('hw-combobox input[role=combobox]')!; combobox.dispatchEvent(new Event('focus')); fixture.detectChanges();
     expect(calls['results']!.at(-1)).toEqual([2]); expect(root.querySelector('hw-combobox [role=status]')!.textContent).toBe('results(2)');
@@ -179,15 +182,16 @@ describe('text is supplied by the application', () => {
 
   it('renders no empty label, legend or placeholder where optional field text is absent', () => {
     const warnings = missingTextWarnings();
-    const fields = `<hw-text-field controlId="text" /><hw-textarea controlId="area" /><hw-select controlId="select" [options]="[]" /><hw-combobox controlId="combo" [options]="[]" ${withText.combobox} /><hw-password-field controlId="password" ${withText.passwordField} /><hw-number-field controlId="number" /><hw-pin-input controlId="pin" /><hw-tag-input controlId="tags" ${withText.tagInput} /><hw-search-field controlId="search" label="Find" ${withText.searchField} /><hw-radio-group controlId="radio" [options]="[{value: 'a', label: 'A'}]" /><hw-range-slider controlId="range" ${withText.rangeSlider} /><hw-rating controlId="rating" ${withText.rating} /><hw-multi-select controlId="multi" [options]="[]" ${withText.multiSelect} />`;
+    const fields = `<hw-text-field controlId="text" /><hw-textarea controlId="area" /><hw-select controlId="select" [options]="[]" /><hw-combobox controlId="combo" [options]="[]" ${withText.combobox} /><hw-password-field controlId="password" ${withText.passwordField} /><hw-number-field controlId="number" /><hw-pin-input controlId="pin" /><hw-tag-input controlId="tags" ${withText.tagInput} /><hw-search-field controlId="search" label="Find" ${withText.searchField} /><hw-radio-group controlId="radio" label="Branch" [options]="[{value: 'a', label: 'A'}]" /><hw-range-slider controlId="range" ${withText.rangeSlider} /><hw-rating controlId="rating" ${withText.rating} /><hw-multi-select controlId="multi" [options]="[]" ${withText.multiSelect} />`;
     const { root } = page(fields);
     expect([...root.querySelectorAll('label, legend')].filter(label => !label.textContent!.trim())).toEqual([]);
-    // What remains is required text: the search field label, the two thumb labels and the visible label of the filter input.
-    expect([...root.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent)).toEqual(['Find', 'Minimum', 'Maximum', 'Search options']);
+    // What remains is required text: the labels of the search field and the radio group, the two thumb labels and the visible label of the filter input.
+    expect([...root.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent)).toEqual(['Find', 'Branch', 'Minimum', 'Maximum', 'Search options']);
     expect([...root.querySelectorAll('[placeholder]')].map(node => node.getAttribute('placeholder'))).toEqual([]);
-    expect(warnings).toEqual([]);
+    // A native control may be named by a label of the application; nothing names the fieldset of the multi select.
+    expect(warnings.map(warning => warning.split('.')[0])).toEqual(['Hawiyah: hw-multi-select requires "label"']);
     // The same fields with their text: one label or legend each, and the placeholder as written.
-    const named = page(fields.replace(/ controlId="(\w+)"/g, ' controlId="named-$1" label="Field $1" placeholder="Hint $1"').replace(' label="Find"', '')).root;
+    const named = page(fields.replace(/ controlId="(\w+)"/g, ' controlId="named-$1" label="Field $1" placeholder="Hint $1"').replace(/ label="(?:Find|Branch)"/g, '')).root;
     expect([...named.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent!.trim())).toEqual(['Field text', 'Field area', 'Field select', 'Field combo', 'Field password', 'Field number', 'Field pin', 'Field tags', 'Field search', 'Field radio', 'Field range', 'Minimum', 'Maximum', 'Field rating', 'Field multi', 'Search options']);
     expect(named.querySelector('hw-search-field input')!.getAttribute('placeholder')).toBe('Hint search'); expect(named.querySelector('hw-password-field input')!.getAttribute('placeholder')).toBe('Hint password'); expect(named.querySelector('hw-tag-input input')!.getAttribute('placeholder')).toBe('Hint tags');
   });
@@ -219,7 +223,7 @@ describe('text is supplied by the application', () => {
   });
 
   it('never leaves an input named like a native attribute on the wrapper element', () => {
-    const { root } = page(`<hw-alert title="Check" role="alert">Body</hw-alert><hw-tooltip text="Hint" align="end" tooltipId="hint"><span hwTooltipTrigger tabindex="0">Target</span></hw-tooltip><hw-empty-state title="Nothing" /><hw-page-header title="Services" /><hw-mobile-top-bar title="Home" /><hw-service-details title="Permit" /><hw-dialog title="Review" closeLabel="Close" /><hw-popover label="Filters" triggerLabel="Filters" panelId="filters" /><hw-menu label="Actions" triggerLabel="Actions" panelId="actions" [items]="[]" />`);
+    const { root } = page(`<hw-alert title="Check" role="alert">Body</hw-alert><hw-tooltip content="Hint" align="end" tooltipId="hint"><span hwTooltipTrigger tabindex="0">Target</span></hw-tooltip><hw-empty-state title="Nothing" /><hw-page-header title="Services" /><hw-mobile-top-bar title="Home" /><hw-service-details title="Permit" /><hw-dialog title="Review" closeLabel="Close" /><hw-popover label="Filters" triggerLabel="Filters" panelId="filters" /><hw-menu label="Actions" triggerLabel="Actions" panelId="actions" [items]="[]" />`);
     // hw-alert is the alert itself: its role is the input, written on the host; its title input is still no tooltip.
     for (const host of root.children) { for (const name of ['title', 'role', 'align', 'id']) if (!(host.localName === 'hw-alert' && name === 'role')) expect(host.hasAttribute(name), `${host.localName} ${name}`).toBe(false); }
     expect(root.querySelector('.hw-alert')!.getAttribute('role')).toBe('alert'); expect(root.querySelector('.hw-alert strong')!.textContent).toBe('Check');
@@ -229,7 +233,7 @@ describe('text is supplied by the application', () => {
 
   it('draws generated ids from one source per application, scoped by APP_ID', () => {
     TestBed.configureTestingModule({ providers: [{ provide: APP_ID, useValue: 'docs' }] });
-    const { root } = page(`<hw-tooltip text="One"><span>A</span></hw-tooltip><hw-tooltip text="Two"><span>B</span></hw-tooltip><hw-popover label="Filters" triggerLabel="Filters" />`);
+    const { root } = page(`<hw-tooltip content="One"><span>A</span></hw-tooltip><hw-tooltip content="Two"><span>B</span></hw-tooltip><hw-popover label="Filters" triggerLabel="Filters" />`);
     expect([...root.querySelectorAll('[role=tooltip]')].map(node => node.id)).toEqual(['hw-tooltip-docs-1', 'hw-tooltip-docs-2']); expect(root.querySelector('.hw-popover-panel')!.id).toBe('hw-popover-docs-3');
     expect(TestBed.inject(hawiyah.HwIdSource).next('custom')).toBe('custom-docs-4');
   });
@@ -263,7 +267,7 @@ describe('brand', () => {
 
   it('passes through the layout and names footer artwork the same way', () => {
     const warnings = missingTextWarnings();
-    const { root } = page(`<hw-portal-layout brandLabel="Hawiyah home" skipLabel="Skip to content" menuLabel="Menu" navigationLabel="Main" externalLabel="opens in a new window"><svg hwBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" /></svg><p>Content</p></hw-portal-layout><hw-portal-layout id="both" brandLabel="Hawiyah home" skipLabel="Skip to content" menuLabel="Menu" navigationLabel="Main" externalLabel="opens in a new window"><svg hwBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" /></svg><svg hwFooterBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h4v4H0z" /></svg><p>Content</p></hw-portal-layout><hw-portal-footer brandLabel="Hawiyah" externalLabel="opens in a new window"><svg hwFooterBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" /></svg></hw-portal-footer>`);
+    const { root } = page(`<hw-portal-layout brandLabel="Hawiyah home" skipLabel="Skip to content" menuLabel="Menu" navigationLabel="Main" [footerProps]="{externalLabel: 'opens in a new window'}"><svg hwBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" /></svg><p>Content</p></hw-portal-layout><hw-portal-layout id="both" brandLabel="Hawiyah home" skipLabel="Skip to content" menuLabel="Menu" navigationLabel="Main" [footerProps]="{externalLabel: 'opens in a new window'}"><svg hwBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" /></svg><svg hwFooterBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h4v4H0z" /></svg><p>Content</p></hw-portal-layout><hw-portal-footer brandLabel="Hawiyah" externalLabel="opens in a new window"><svg hwFooterBrand viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" /></svg></hw-portal-footer>`);
     TestBed.tick();
     const brand = root.querySelector('hw-portal-layout .hw-portal-brand')!; expect(brand.getAttribute('aria-label')).toBe('Hawiyah home'); expect(brand.textContent).toBe(''); expect(brand.querySelector('svg')).not.toBeNull();
     // Angular projects a node once: without its own [hwFooterBrand] copy the layout's footer brand block stays empty, and an empty block is not named.
@@ -370,9 +374,9 @@ describe('locale is supplied by the application', () => {
     // Value, form participation and events are unchanged.
     input.value = '2026-11-01'; input.dispatchEvent(new Event('input', { bubbles: true })); fixture.detectChanges();
     expect(hidden.value).toBe('2026-11-01'); expect(input.value).toBe('2026-11-01'); expect(input.validity.valid).toBe(true);
-    // One warning per component and input: the nested calendar reports under hw-calendar, which has already been reported.
+    // One warning per component and input: the calendar in the date picker reports under the date picker.
     expect(warnings.map(warning => warning.split('.')[0])).toEqual(['Hawiyah: hw-calendar requires "locale"', 'Hawiyah: hw-date-picker requires "locale"']);
-    expect(warnings[0]).toBe('Hawiyah: hw-calendar requires "locale". Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.');
+    expect(warnings[0]).toBe('Hawiyah: hw-calendar requires "locale". Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.');
   });
 
   it('formats the calendar and the date picker exactly as core does with the locale that used to be the default', () => {
@@ -404,7 +408,7 @@ describe('locale is supplied by the application', () => {
     expect(root.querySelector('#plain th')!.getAttribute('aria-sort')).toBe('ascending'); expect(state.sorted).toBe('name'); expect(state.direction).toBeNull(); expect(button.getAttribute('aria-label')).toBe('Name: descending');
     expect(names('plain')).toEqual(rows.map(row => row.name));
     button.click(); fixture.detectChanges(); expect(root.querySelector('#plain th')!.getAttribute('aria-sort')).toBe('descending'); expect(names('plain')).toEqual(rows.map(row => row.name));
-    expect(warnings).toEqual(['Hawiyah: hw-data-table requires "locale". Hawiyah ships no built-in strings, so the application supplies this text; nothing is rendered in its place.']);
+    expect(warnings).toEqual(['Hawiyah: hw-data-table requires "locale". Hawiyah ships no built-in strings, so the application supplies this text, at the component or once in provideHawiyah; nothing is rendered in its place.']);
   });
 
   it('has no Intl call, no locale-sensitive method, no built-in tag and no host-locale read in the adapter source', () => {
@@ -423,10 +427,11 @@ describe('locale is supplied by the application', () => {
       for (const [name, pattern] of forbidden) if (pattern.test(code)) found.push(`${file}: ${name}`);
     }
     expect(found).toEqual([]);
-    // Every locale input is required and starts empty; every core call that takes a locale is given that input.
+    // Every locale input starts empty, and every core call that takes a locale gets the one HwTexts found: the input, else that of provideHawiyah.
     const source = files.map(file => readFileSync(join(directory, file), 'utf8')).join('\n');
-    expect(source.match(/@Input\(\{required: true\}\) locale = '';/g)).toHaveLength(3); expect(source.match(/@Input\([^)]*\)\s*locale\b/g)).toHaveLength(3);
+    expect(source.match(/@Input\(\) locale = '';/g)).toHaveLength(3); expect(source.match(/@Input\([^)]*\)\s*locale\b/g)).toHaveLength(3);
+    expect(source.match(/this\.texts\.need\('locale', this\.locale\)/g)).toHaveLength(3); expect(source.match(/\bthis\.locale\b/g)).toHaveLength(3);
     expect(source.match(/\b(sortRows|getCalendarMonth|formatCalendarDate)\(/g)).toHaveLength(5);
-    expect(source.match(/sortRows\(this\.rows, this\.sortKey, this\.sortDirection, this\.locale\)|formatCalendarDate\([^,]+, \{locale: this\.locale,|locale: this\.locale, calendar: this\.calendar, weekStartsOn/g)).toHaveLength(5);
+    expect(source.match(/sortRows\(this\.rows, this\.sortKey, this\.sortDirection, locale\)|formatCalendarDate\([^,]+, \{locale: language,|\blocale, calendar: this\.system,/g)).toHaveLength(5);
   });
 });

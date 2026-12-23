@@ -3,7 +3,7 @@ source:
   summary: 629bb8a7a6cf
   example: ecd29b6485d5
   variants-and-states: 834b3866b461
-  api: 949fda357b77
+  api: ae3738ae04fe
   accessibility: 094c429aa844
   rtl-and-localisation: 243f1ea5cb41
   platforms-code-reference: 989140b18fa8
@@ -185,7 +185,7 @@ template: `<div class="hw-inline">
 | `feedbackDuration` | `number` | `false` | — |
 | `onCopyResult` | `(result: CopyResult) => void` | `false` | — |
 
-ليس لزر النسخ شكل يقتصر على ورقة الأنماط: فالمتحكم يحتاج إلى ترميز الجذر. اكتب عنصر `span` بالصنف `hw-copy` والخاصية `data-hw="copy-button"`، وعنصر `button` أصليًا يحمل `type="button"`، وعنصر `span` بالصنف `hw-copy-message` يحمل `role="status"` والخاصيتين `aria-live` و`aria-atomic` بالقيمتين polite وtrue. وشكل الأيقونة هو الزر بالصنف `hw-icon-button` مع `aria-label`؛ والشكل النصي هو الزر وفيه التسمية نصًّا بعد الأيقونة. والشكل والحجم و`disabled` وشكل العرض ترميز يكتبه المطوّر. وتُقرأ القيمة عندما يفعّل القارئ الزر، ولا تُقرأ قبل ذلك أبدًا: يتقدّم الخيار `text`، سلسلةً نصية أو دالة، على `data-hw-text`، ويتقدّم `data-hw-text` على `data-hw-target`، وهو معرّف عنصر يُقرأ نصه. والقيمة المفقودة أو المكوّنة من مسافات بيضاء فقط نتيجتها الحالة الفارغة. والخياران `copiedMessage` و`failedMessage` مطلوبان، وكذلك `label` للزر الذي ليس له `aria-label` ولا نص؛ وتتبع أسماء الخصائص على الجذر أسماء الخيارات، بالبادئة `data-hw-` وبالشرطات، ولا تُكتب التسمية على الزر إلا إذا لم يكن له `aria-label` ولا نص. والخيار `feedbackDuration` هو المدة بالمللي ثانية التي تدوم فيها حالة النسخ الناجح، والقيمة التي ليست عددًا منتهيًا أكبر من الصفر تعني 3000، وكذلك في خاصية الجذر `data-hw-feedback-duration`. ولا تنشر الخيارات قيمة افتراضية في الإصدار 0.3.0. ويتلقى `onCopyResult` النتيجة مرة واحدة لكل تفعيل ما زال معتدًّا به، ويُرسل المتحكم الحدث `hw:change` مع تفاصيل تضمّ الحالة و`text`. ويكتب المتحكم `data-state` على الجذر، وقيمتها idle أو copied أو failed، ويغيّر الأيقونة بحسب الحالة. وللمتحكم المُرجَع الأعضاء `state`، و`copy()` الذي يُحَلّ وعده بالنتيجة، أو بالقيمة undefined عندما يتجاوزه تفعيل لاحق أو يُزال المتحكم، و`destroy()` الذي يعيد الخصائص التي كتبها المطوّر ونص الحالة.
+ليس لزر النسخ شكل يقتصر على ورقة الأنماط: فالمتحكم يحتاج إلى ترميز الجذر. اكتب عنصر `span` بالصنف `hw-copy` والخاصية `data-hw="copy-button"`، وعنصر `button` أصليًا يحمل `type="button"`، وعنصر `span` بالصنف `hw-copy-message` يحمل `role="status"` والخاصيتين `aria-live` و`aria-atomic` بالقيمتين polite وtrue. وشكل الأيقونة هو الزر بالصنف `hw-icon-button` مع `aria-label`؛ والشكل النصي هو الزر وفيه التسمية نصًّا بعد الأيقونة. والشكل والحجم و`disabled` وشكل العرض ترميز يكتبه المطوّر. وتُقرأ القيمة عندما يفعّل القارئ الزر، ولا تُقرأ قبل ذلك أبدًا: يتقدّم الخيار `text`، سلسلةً نصية أو دالة، على `data-hw-text`، ويتقدّم `data-hw-text` على `data-hw-target`، وهو معرّف عنصر يُقرأ نصه. والقيمة المفقودة أو المكوّنة من مسافات بيضاء فقط نتيجتها الحالة الفارغة. والخياران `copiedMessage` و`failedMessage` مطلوبان، وكذلك `label` للزر الذي ليس له `aria-label` ولا نص؛ وتتبع أسماء الخصائص على الجذر أسماء الخيارات، بالبادئة `data-hw-` وبالشرطات، ولا تُكتب التسمية على الزر إلا إذا لم يكن له `aria-label` ولا نص. والخيار `feedbackDuration` هو المدة بالمللي ثانية التي تدوم فيها حالة النسخ الناجح، والقيمة التي ليست عددًا منتهيًا أكبر من الصفر تعني 3000، وكذلك في خاصية الجذر `data-hw-feedback-duration`. وليس للخيارات قيمة افتراضية معلنة. ويتلقى `onCopyResult` النتيجة مرة واحدة لكل تفعيل ما زال معتدًّا به، ويُرسل المتحكم الحدث `hw:change` مع تفاصيل تضمّ الحالة و`text`. ويكتب المتحكم `data-state` على الجذر، وقيمتها idle أو copied أو failed، ويغيّر الأيقونة بحسب الحالة. وللمتحكم المُرجَع الأعضاء `state`، و`copy()` الذي يُحَلّ وعده بالنتيجة، أو بالقيمة undefined عندما يتجاوزه تفعيل لاحق أو يُزال المتحكم، و`destroy()` الذي يعيد الخصائص التي كتبها المطوّر ونص الحالة.
 
 ### React
 
@@ -195,15 +195,15 @@ template: `<div class="hw-inline">
 | --- | --- | --- | --- |
 | `text` | `string \| (() => string)` | `true` | — |
 | `label` | `string` | `true` | — |
-| `copiedMessage` | `string` | `true` | — |
-| `failedMessage` | `string` | `true` | — |
+| `copiedMessage` | `string` | `false` | — |
+| `failedMessage` | `string` | `false` | — |
 | `display` | `'icon' \| 'text'` | `false` | `'icon'` |
 | `variant` | `'link' \| 'primary' \| 'default' \| 'secondary' \| 'outline' \| 'outline-white' \| 'light' \| 'danger' \| 'ghost' \| 'soft'` | `false` | `'ghost'` |
 | `size` | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
 | `feedbackDuration` | `number` | `false` | `3000` |
 | `onCopyResult` | `(result: CopyResult) => void` | `false` | — |
 
-الخصائص `text` و`label` و`copiedMessage` و`failedMessage` مطلوبة. والخاصية `text` سلسلة نصية أو دالة يستدعيها المكوّن عند التفعيل، ولا يستدعيها قبل ذلك أبدًا؛ وتُكتب قيمتها كما هي، دون حذف المسافات البيضاء من طرفيها. والخاصية `label` هي الاسم الميسّر في عرض الأيقونة والنص الظاهر في العرض النصي، ولا تتغيّر بتغيّر الحالة. والقيمة الافتراضية لـ`display` هي `icon`، ولـ`variant` هي `ghost`، ولـ`size` هي `md`، ولـ`feedbackDuration` هي 3000؛ والقيمة التي ليست عددًا منتهيًا أكبر من الصفر تعني 3000. ويتلقى `onCopyResult` كائنًا من النوع `CopyResult` يضمّ حالةً قيمتها copied أو failed أو denied أو unavailable أو empty، والنص المنسوخ `text`، مرة واحدة لكل تفعيل ما زال معتدًّا به. وتصل الخاصيتان `className` و`style` إلى الجذر، وتصل كل الخصائص الأخرى والمرجع إلى الزر، فالخاصية `disabled` هي الخاصية الأصلية.
+الخاصيتان `text` و`label` مطلوبتان. واكتب أيضًا `copiedMessage` و`failedMessage` هنا أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. والخاصية `text` سلسلة نصية أو دالة يستدعيها المكوّن عند التفعيل، ولا يستدعيها قبل ذلك أبدًا؛ وتُكتب قيمتها كما هي، دون حذف المسافات البيضاء من طرفيها. والخاصية `label` هي الاسم الميسّر في عرض الأيقونة والنص الظاهر في العرض النصي، ولا تتغيّر بتغيّر الحالة. والقيمة الافتراضية لـ`display` هي `icon`، ولـ`variant` هي `ghost`، ولـ`size` هي `md`، ولـ`feedbackDuration` هي 3000؛ والقيمة التي ليست عددًا منتهيًا أكبر من الصفر تعني 3000. ويتلقى `onCopyResult` كائنًا من النوع `CopyResult` يضمّ حالةً قيمتها copied أو failed أو denied أو unavailable أو empty، والنص المنسوخ `text`، مرة واحدة لكل تفعيل ما زال معتدًّا به. وتصل الخاصيتان `className` و`style` إلى الجذر، وتصل كل الخصائص الأخرى والمرجع إلى الزر، فالخاصية `disabled` هي الخاصية الأصلية.
 
 ### Vue
 
@@ -213,8 +213,8 @@ template: `<div class="hw-inline">
 | --- | --- | --- | --- | --- |
 | `text` | prop | `string \| (() => string)` | `true` | — |
 | `label` | prop | `string` | `true` | — |
-| `copiedMessage` | prop | `string` | `true` | — |
-| `failedMessage` | prop | `string` | `true` | — |
+| `copiedMessage` | prop | `string` | `false` | — |
+| `failedMessage` | prop | `string` | `false` | — |
 | `display` | prop | `'icon' \| 'text'` | `false` | `'icon'` |
 | `variant` | prop | `'primary' \| 'default' \| 'secondary' \| 'outline' \| 'outline-white' \| 'light' \| 'danger' \| 'ghost' \| 'soft' \| 'link'` | `false` | `'ghost'` |
 | `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
@@ -222,7 +222,7 @@ template: `<div class="hw-inline">
 | `disabled` | prop | `boolean` | `false` | `false` |
 | `copyResult` | event | `(result: CopyResult) => void` | `false` | — |
 
-الخصائص `text` و`label` و`copiedMessage` و`failedMessage` مطلوبة، وللخصائص `display` و`variant` و`size` و`feedbackDuration` القيم الافتراضية نفسها في React. والخاصية `disabled` منطقية، وقيمتها الافتراضية false. ويحمل الحدث `copyResult` كائنًا من النوع `CopyResult`؛ ويستخدم المستمع في القالب صيغة هذا الاسم بالشرطة. ولا يسرد الجدول أي منفذ، لأن الإصدار المنشور لا يقرأ أي منفذ.
+الخاصيتان `text` و`label` مطلوبتان. واكتب أيضًا `copiedMessage` و`failedMessage` هنا أو مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`. وللخصائص `display` و`variant` و`size` و`feedbackDuration` القيم الافتراضية نفسها في React. والخاصية `disabled` منطقية، وقيمتها الافتراضية false. ويحمل الحدث `copyResult` كائنًا من النوع `CopyResult`؛ ويستخدم المستمع في القالب صيغة هذا الاسم بالشرطة. ولا يسرد الجدول أي منفذ، لأن الإصدار المنشور لا يقرأ أي منفذ.
 
 ### Angular
 
@@ -232,8 +232,8 @@ template: `<div class="hw-inline">
 | --- | --- | --- | --- | --- |
 | `text` | input | `string \| (() => string)` | `true` | — |
 | `label` | input | `string` | `true` | — |
-| `copiedMessage` | input | `string` | `true` | — |
-| `failedMessage` | input | `string` | `true` | — |
+| `copiedMessage` | input | `string` | `false` | `''` |
+| `failedMessage` | input | `string` | `false` | `''` |
 | `display` | input | `'icon' \| 'text'` | `false` | `'icon'` |
 | `variant` | input | `'primary' \| 'default' \| 'secondary' \| 'outline' \| 'outline-white' \| 'light' \| 'danger' \| 'ghost' \| 'soft' \| 'link'` | `false` | `'ghost'` |
 | `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | `'md'` |
@@ -241,7 +241,7 @@ template: `<div class="hw-inline">
 | `disabled` | input | `boolean` | `false` | `false` |
 | `copyResult` | output | `CopyResult` | `false` | — |
 
-`HwCopyButtonComponent` (`hw-copy-button`) هو الجذر: يحمل الصنف `hw-copy` والخاصية `data-state`، ويحتوي على الزر الأصلي وعنصر الحالة. والمُدخلات `text` و`label` و`copiedMessage` و`failedMessage` مطلوبة، وللمُدخلات `display` و`variant` و`size` و`feedbackDuration` و`disabled` القيم الافتراضية الواردة في الجدول. ويُرسل المُخرج `copyResult` كائنًا من النوع `CopyResult` مرة واحدة لكل تفعيل ما زال معتدًّا به، ولا يُرسل شيئًا بعد إزالة المكوّن. ولا تُمرَّر أي خاصية إلى الزر.
+`HwCopyButtonComponent` (`hw-copy-button`) هو الجذر: يحمل الصنف `hw-copy` والخاصية `data-state`، ويحتوي على الزر الأصلي وعنصر الحالة. والمُدخلان `text` و`label` مطلوبان. واكتب أيضًا `copiedMessage` و`failedMessage` هنا أو مرة واحدة لكل المكوّنات في `provideHawiyah`. وللمُدخلات `display` و`variant` و`size` و`feedbackDuration` و`disabled` القيم الافتراضية الواردة في الجدول. ويُرسل المُخرج `copyResult` كائنًا من النوع `CopyResult` مرة واحدة لكل تفعيل ما زال معتدًّا به، ولا يُرسل شيئًا بعد إزالة المكوّن. ولا تُمرَّر أي خاصية إلى الزر.
 
 ## إمكانية الوصول
 

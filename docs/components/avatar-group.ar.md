@@ -3,7 +3,7 @@ source:
   summary: 840bdbe89062
   example: 97eea086bb18
   variants-and-states: 5dd6d15ca798
-  api: 3669b8bb0132
+  api: a86ba3df20b7
   accessibility: e5fa491d6b44
   rtl-and-localisation: dd7184dab69f
   platforms-code-reference: 6e98d958ec0f
@@ -181,9 +181,6 @@ export class ExampleComponent {
 | --- | --- | --- | --- |
 | `class` | `'hw-avatar-group'` | `true` | — |
 
-> [!NOTE]
-> تُقرأ هذه الأصناف والخصائص من ورقة الأنماط المنشورة، وهي خارج الواجهة المستقرة للإصدار 0.3.0.
-
 ليس لمجموعة الصور الرمزية متحكم في JavaScript، فالترميز هو واجهتها البرمجية: اكتب عنصرًا بالصنف `hw-avatar-group` يحمل الخاصية `role="group"` وخاصية `aria-label` تسمّي المجموعة، واكتب الصور الرمزية عناصرَ أبناءً له (انظر [الصورة الرمزية](avatar.md) لترميزها). ويكتب التطبيق علامة الفائض بنفسه، عنصرًا إضافيًا بالصنف `hw-avatar` يحمل الخاصية `role="img"` وخاصية `aria-label` تذكر عدد الأشخاص المخفيين، ونصُّه هو العدد. ولا تطبّق حزمة vanilla أي برنامج نصي على الترميز.
 
 ### React
@@ -196,10 +193,10 @@ export class ExampleComponent {
 | `aria-labelledby` | `string` | `false` | — |
 | `items` | `readonly AvatarProps[]` | `true` | — |
 | `max` | `number` | `false` | `5` |
-| `getOverflowLabel` | `(count: number) => string` | `true` | — |
+| `getOverflowLabel` | `string \| ((count: number) => string)` | `false` | — |
 | `label` | `string` | `false` | — |
 
-تسرد الخاصية `items` الصور الرمزية؛ ويقبل كل بند خصائص المكوّن Avatar، والحقل `name` مطلوب في كل بند. وتعرض المجموعة أول `max` من البنود، وتُقرَّب قيمة `max` إلى أدنى عدد صحيح. وعندما تبقى بنود، تضيف المجموعة علامة نصُّها علامة الزائد (+) وعدد البنود المخفية، واسمها الميسّر هو نتيجة استدعاء `getOverflowLabel` بهذا العدد. والخاصية `label` هي الاسم الميسّر للمجموعة، وهي مطلوبة ما لم تُمرَّر `aria-label` أو `aria-labelledby`. وتصل الخصائص الأخرى لعنصر `div` الأصلي إلى عنصر المجموعة.
+تسرد الخاصية `items` الصور الرمزية؛ ويقبل كل بند خصائص المكوّن Avatar، والحقل `name` مطلوب في كل بند. وتعرض المجموعة أول `max` من البنود، وتُقرَّب قيمة `max` إلى أدنى عدد صحيح. وعندما تبقى بنود، تضيف المجموعة علامة نصُّها علامة الزائد (+) وعدد البنود المخفية، واسمها الميسّر هو `getOverflowLabel`: سلسلة نصية فيها الرمز النائب {count}، أو دالة تتلقّى هذا العدد. فاكتبه هنا أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. والخاصية `label` هي الاسم الميسّر للمجموعة، وهي مطلوبة ما لم تُمرَّر `aria-label` أو `aria-labelledby`. وتصل الخصائص الأخرى لعنصر `div` الأصلي إلى عنصر المجموعة.
 
 ### Vue
 
@@ -210,9 +207,9 @@ export class ExampleComponent {
 | `items` | prop | `readonly AvatarItem[]` | `true` | — |
 | `max` | prop | `number` | `false` | `5` |
 | `label` | prop | `string` | `false` | — |
-| `getOverflowLabel` | prop | `(count: number) => string` | `true` | — |
+| `getOverflowLabel` | prop | `string \| ((count: number) => string)` | `false` | — |
 
-تسرد الخاصية `items` الصور الرمزية؛ ولكل بند الحقل المطلوب `name` والحقول الاختيارية `src` و`initials` و`size` و`variant` من المكوّن Avatar. وتعرض المجموعة أول `max` من البنود، وتُقرَّب قيمة `max` إلى أدنى عدد صحيح. وعندما تبقى بنود، تضيف المجموعة علامة نصُّها علامة الزائد (+) وعدد البنود المخفية، واسمها الميسّر هو نتيجة استدعاء `getOverflowLabel` بهذا العدد. والخاصية `label` هي الاسم الميسّر للمجموعة، وهي مطلوبة ما لم تُمرَّر `aria-label` أو `aria-labelledby` خاصيةَ HTML. ولا يقرأ AvatarGroup أي منفذ، ولا يُرسل أي حدث.
+تسرد الخاصية `items` الصور الرمزية؛ ولكل بند الحقل المطلوب `name` والحقول الاختيارية `src` و`initials` و`size` و`variant` من المكوّن Avatar. وتعرض المجموعة أول `max` من البنود، وتُقرَّب قيمة `max` إلى أدنى عدد صحيح. وعندما تبقى بنود، تضيف المجموعة علامة نصُّها علامة الزائد (+) وعدد البنود المخفية، واسمها الميسّر هو `getOverflowLabel`: سلسلة نصية فيها الرمز النائب {count}، أو دالة تتلقّى هذا العدد. فاكتبه هنا أو مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`. والخاصية `label` هي الاسم الميسّر للمجموعة، وهي مطلوبة ما لم تُمرَّر `aria-label` أو `aria-labelledby` خاصيةَ HTML. ولا يقرأ AvatarGroup أي منفذ، ولا يُرسل أي حدث.
 
 ### Angular
 
@@ -223,9 +220,9 @@ export class ExampleComponent {
 | `label` | input | `string` | `false` | `''` |
 | `items` | input | `readonly HwAvatarItem[]` | `false` | `[]` |
 | `max` | input | `number` | `false` | `5` |
-| `getOverflowLabel` | input | `(count: number) => string` | `true` | — |
+| `getOverflowLabel` | input | `string \| ((count: number) => string)` | `false` | — |
 
-يُطبَّق `HwAvatarGroupComponent` على `hw-avatar-group`؛ والعنصر المضيف هو المجموعة نفسها، ويحمل الصنف `hw-avatar-group`. ويسرد المُدخل `items` الصور الرمزية؛ وكل بند من النوع `HwAvatarItem`، له الحقل المطلوب `name` والحقول الاختيارية `src` و`initials` و`size` و`variant` من `hw-avatar`. وتعرض المجموعة أول `max` من البنود. وعندما تبقى بنود، تضيف المجموعة علامة نصُّها علامة الزائد (+) وعدد البنود المخفية، واسمها الميسّر هو نتيجة استدعاء `getOverflowLabel` بهذا العدد. ويُكتب المُدخل `label` في الخاصية `aria-label` للعنصر المضيف، وهو مطلوب ما لم يحمل العنصر المضيف نفسه `aria-label` أو `aria-labelledby`.
+يُطبَّق `HwAvatarGroupComponent` على `hw-avatar-group`؛ والعنصر المضيف هو المجموعة نفسها، ويحمل الصنف `hw-avatar-group`. ويسرد المُدخل `items` الصور الرمزية؛ وكل بند من النوع `HwAvatarItem`، له الحقل المطلوب `name` والحقول الاختيارية `src` و`initials` و`size` و`variant` من `hw-avatar`. وتعرض المجموعة أول `max` من البنود. وعندما تبقى بنود، تضيف المجموعة علامة نصُّها علامة الزائد (+) وعدد البنود المخفية، واسمها الميسّر هو `getOverflowLabel`: سلسلة نصية فيها الرمز النائب {count}، أو دالة تتلقّى هذا العدد. فاكتبه هنا أو مرة واحدة لكل المكوّنات في `provideHawiyah`. ويُكتب المُدخل `label` في الخاصية `aria-label` للعنصر المضيف، وهو مطلوب ما لم يحمل العنصر المضيف نفسه `aria-label` أو `aria-labelledby`.
 
 ## إمكانية الوصول
 

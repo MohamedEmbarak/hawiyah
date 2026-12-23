@@ -3,7 +3,7 @@ source:
   summary: e0088f979ede
   example: a6049865f87d
   variants-and-states: 9eda1c27edaf
-  api: aa8aff435824
+  api: 8b0b33f45d25
   accessibility: a96f422a4848
   rtl-and-localisation: 447c71ea58ec
   platforms-code-reference: 9a94cddac291
@@ -145,8 +145,11 @@ template: `<hw-switch label="السماح باستخدام بيانات التو
 | الخيار | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- |
 | `class` | `'hw-switch'` | `true` | — |
+| `readonly` | `boolean` | `false` | — |
+| `aria-disabled` | `'true'` | `false` | — |
+| `aria-invalid` | `'true'` | `false` | — |
 
-ليس لمفتاح التبديل متحكم في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصرًا بالصنف `hw-field` يضمّ عنصر `label` بالصنف `hw-choice`، وداخل التسمية عنصر إدخال أصليًا يحمل `type="checkbox"` و`role="switch"` والصنف `hw-switch`، ثم نص التسمية. وأضف فقرةً بالصنف `hw-hint` أو `hw-error` بعد التسمية، واربطها بعنصر الإدخال عبر الخاصية `aria-describedby`؛ فلا يربطهما أي برنامج نصي. وللإعداد غير الصالح اكتب الخاصية `aria-invalid="true"` على عنصر الإدخال مع رسالة `hw-error` الظاهرة. والخصائص `checked` و`disabled` و`required` خصائص أصلية، ويُرسل النموذج القيمة الأصلية `value` لعنصر الإدخال المحدَّد، وهي `on` افتراضيًا؛ فاكتب الخاصية `value` على عنصر الإدخال لضبط قيمة أخرى. وللمفتاح المخصّص للقراءة فقط اكتب الخاصيتين `readonly` و`aria-disabled="true"` على عنصر الإدخال؛ وتثبّت الدالة `enhance()` من حزمة vanilla آلية المنع التي تُبقي القيمة دون تغيير، ولا تمنح ورقة الأنماط المفتاح المخصّص للقراءة فقط مظهرًا خاصًا به.
+ليس لمفتاح التبديل متحكم في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصرًا بالصنف `hw-field` يضمّ عنصر `label` بالصنف `hw-choice`، وداخل التسمية عنصر إدخال أصليًا يحمل `type="checkbox"` و`role="switch"` والصنف `hw-switch`، ثم نص التسمية. وأضف فقرةً بالصنف `hw-hint` أو `hw-error` بعد التسمية، واربطها بعنصر الإدخال عبر الخاصية `aria-describedby`؛ فلا يربطهما أي برنامج نصي. وللإعداد غير الصالح اكتب الخاصية `aria-invalid="true"` على عنصر الإدخال مع رسالة `hw-error` الظاهرة. والخصائص `checked` و`disabled` و`required` خصائص أصلية، ويُرسل النموذج القيمة الأصلية `value` لعنصر الإدخال المحدَّد، وهي `on` افتراضيًا؛ فاكتب الخاصية `value` على عنصر الإدخال لضبط قيمة أخرى. وللمفتاح المخصّص للقراءة فقط اكتب الخاصيتين `readonly` و`aria-disabled="true"` على عنصر الإدخال؛ وتثبّت الدالة `enhance()` من حزمة vanilla آلية المنع التي تُبقي القيمة دون تغيير، وتمنح ورقة الأنماط المفتاح المخصّص للقراءة فقط مظهرًا محايدًا خاصًا به.
 
 ### React
 
@@ -169,8 +172,7 @@ template: `<hw-switch label="السماح باستخدام بيانات التو
 | `modelValue` | prop | `boolean \| string` | `false` | — |
 | `defaultValue` | prop | `boolean \| string` | `false` | `false` |
 | `value` | prop | `string` | `false` | `'on'` |
-| `readonly` | prop | `boolean` | `false` | `false` |
-| `indeterminate` | prop | `boolean` | `false` | `false` |
+| `readonly` | prop | `boolean` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
@@ -178,7 +180,7 @@ template: `<hw-switch label="السماح باستخدام بيانات التو
 | `update:modelValue` | event | `(value: boolean) => void` | `false` | — |
 | `default` | slot | — | `false` | — |
 
-يربط `v-model` القيمة المنطقية، وتضبط الخاصية `defaultValue` القيمة الأولية لمفتاح غير متحكَّم فيه. والخصائص `label` و`hint` و`error` سلاسل نصية؛ ويُعرض النص الإرشادي والخطأ فقرتين بعد التسمية ويرتبطان بعنصر الإدخال، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. والخاصية `value` هي القيمة الأصلية التي يُرسلها المفتاح المفعَّل. وتصل خصائص HTML الأخرى، مثل `name` و`disabled`، والمستمعات إلى عنصر الإدخال الأصلي؛ وتُبقي الخاصية `readonly` القيمة دون تغيير، ويبقى المفتاح قابلًا للتركيز. ويسرد الجدول الخاصية `indeterminate` لأن التصريح المنشور لـSwitch يشترك مع Checkbox في الدالة المُنشئة؛ وليس للمفتاح حالة مختلطة، ولا أثر لهذه الخاصية فيه، فلا تضبطها. ويقرأ الإصدار المنشور المنفذ `default`، ولا يعرّف التصريح نوع أي منفذ؛ ويحمل المنفذ محتوى التسمية عندما لا تُمرَّر `label`.
+يربط `v-model` القيمة المنطقية، وتضبط الخاصية `defaultValue` القيمة الأولية لمفتاح غير متحكَّم فيه. والخصائص `label` و`hint` و`error` سلاسل نصية؛ ويُعرض النص الإرشادي والخطأ فقرتين بعد التسمية ويرتبطان بعنصر الإدخال، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. والخاصية `value` هي القيمة الأصلية التي يُرسلها المفتاح المفعَّل. وتصل خصائص HTML الأخرى، مثل `name` و`disabled`، والمستمعات إلى عنصر الإدخال الأصلي؛ وتُبقي الخاصية `readonly` القيمة دون تغيير، ويبقى المفتاح قابلًا للتركيز. وليس للمفتاح حالة مختلطة. ويقرأ الإصدار المنشور المنفذ `default`، ولا يعرّف التصريح نوع أي منفذ؛ ويحمل المنفذ محتوى التسمية عندما لا تُمرَّر `label`.
 
 ### Angular
 
@@ -197,9 +199,9 @@ template: `<hw-switch label="السماح باستخدام بيانات التو
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `boolean` | `false` | `false` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `submitValue` | input | `string \| null` | `false` | `null` |
 | `valueChange` | output | `boolean` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |

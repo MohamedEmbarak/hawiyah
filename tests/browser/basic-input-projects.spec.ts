@@ -102,6 +102,14 @@ for (const [framework, language, locale] of projects) {
           await input.fill('7');
           await expect(output).toHaveText('7');
           expect(await submitted(form, 'seats')).toBe('7');
+          const more = form.getByRole('button', {name: ar ? 'زيادة مقعد' : 'One more seat'});
+          await more.click();
+          await expect(output).toHaveText('8');
+          await input.fill('20');
+          await expect(more).toHaveAttribute('aria-disabled', 'true');
+          await form.getByRole('button', {name: ar ? 'إنقاص مقعد' : 'One fewer seat'}).click();
+          await expect(output).toHaveText('19');
+          expect(await submitted(form, 'seats')).toBe('19');
           await reset.click();
           await expect(input).toHaveValue('2');
           await expect(output).toHaveText('2');

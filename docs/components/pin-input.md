@@ -85,8 +85,9 @@ Table: Options of createPinInput
 | --- | --- | --- | --- |
 | `length` | `number` | `false` | — |
 | `onValueChange` | `(value: string) => void` | `false` | — |
+| `onComplete` | `(value: string) => void` | `false` | — |
 
-`createPinInput` enhances an element with the class `hw-pin-input` that holds a native input marked `data-hw-pin-input`; the same enhancement runs for `data-hw="pin-input"` through `enhance()`. The length is `length`, else the authored `maxlength`, else 6. While the controller is active it removes `maxlength`, so that a pasted value such as `123 456` is normalised before the length applies, and `destroy()` restores it. It also sets the type to text, the input mode to numeric, the autocomplete token for a one-time code and a pattern that accepts only digits of the length, replacing authored values until `destroy()` restores them, and it leaves `required` as authored. The controller returns `value` and `destroy()`. `onValueChange` receives the normalised code. An incomplete code is marked `aria-invalid="true"` after focus leaves the input, until the input is empty or complete.
+`createPinInput` enhances an element with the class `hw-pin-input` that holds a native input marked `data-hw-pin-input`; the same enhancement runs for `data-hw="pin-input"` through `enhance()`. The length is `length`, else the authored `maxlength`, else 6. While the controller is active it removes `maxlength`, so that a pasted value such as `123 456` is normalised before the length applies, and `destroy()` restores it. It also sets the type to text, the input mode to numeric, the autocomplete token for a one-time code and a pattern that accepts only digits of the length, replacing authored values until `destroy()` restores them, and it leaves `required` as authored. The controller returns `value`, `focus()` and `destroy()`. `onValueChange` receives the normalised code, and `onComplete` receives it once when the reader fills the last digit. An incomplete code is marked `aria-invalid="true"` after focus leaves the input, until the input is empty or complete.
 
 ### React
 
@@ -97,13 +98,14 @@ Table: Props of PinInput
 | `value` | `string` | `false` | — |
 | `defaultValue` | `string` | `false` | `''` |
 | `onValueChange` | `(value: string) => void` | `false` | — |
+| `onComplete` | `(value: string) => void` | `false` | — |
 | `length` | `number` | `false` | `6` |
 | `showSlots` | `boolean` | `false` | `false` |
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 
-PinInput also accepts the props of a native input element, such as `name`, `required`, `disabled`, `readOnly` and `ref`. Use `value` with `onValueChange` for a controlled field, or `defaultValue` for an uncontrolled one; the value is a string of digits. The component writes no `maxlength`. `showSlots` adds decorative slots, hidden from assistive technology, that show the entered characters; the input stays one control.
+PinInput also accepts the props of a native input element, such as `name`, `required`, `disabled`, `readOnly` and `ref`. Use `value` with `onValueChange` for a controlled field, or `defaultValue` for an uncontrolled one; the value is a string of digits. `onComplete` receives the code once when the reader fills the last digit, after `onValueChange`. The component writes no `maxlength`. `showSlots` adds decorative slots, hidden from assistive technology, that show the entered characters; the input stays one control.
 
 ### Vue
 
@@ -114,8 +116,8 @@ Table: Props, events and slots of PinInput
 | `length` | prop | `number` | `false` | `6` |
 | `modelValue` | prop | `string` | `false` | — |
 | `defaultValue` | prop | `string` | `false` | `''` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
@@ -123,7 +125,7 @@ Table: Props, events and slots of PinInput
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `complete` | event | `(value: string) => void` | `false` | — |
 
-`v-model` binds the string value, and `defaultValue` sets the initial value of an uncontrolled field. The `complete` event reports the code when it reaches `length` digits. The other attributes, such as `name`, reach the native input. The published declaration types no slot and the published build reads none.
+`v-model` binds the string value, and `defaultValue` sets the initial value of an uncontrolled field. The `complete` event reports the code once when the reader fills the last digit. The other attributes, such as `name`, reach the native input. The published declaration types no slot and the published build reads none.
 
 ### Angular
 
@@ -142,15 +144,16 @@ Table: Inputs, outputs and content of hw-pin-input
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `length` | input | `number` | `false` | `6` |
 | `valueChange` | output | `string` | `false` | — |
+| `completed` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-`HwPinInputComponent` (`hw-pin-input`) renders the field, the label, the input, the hint and the error. Bind `[(value)]` for the string value; the component also works as a form control. `length` sets the number of digits. A field needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-pin-input`. `controlId` sets the id of the input.
+`HwPinInputComponent` (`hw-pin-input`) renders the field, the label, the input, the hint and the error. Bind `[(value)]` for the string value; the component also works as a form control. `length` sets the number of digits, and the `completed` output reports the code once when the reader fills the last one. A field needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-pin-input`. `controlId` sets the id of the input.
 
 ## Accessibility
 

@@ -1,10 +1,10 @@
 ---
 source:
   summary: 65aced75bc6c
-  example: f1f5d373ec49
-  variants-and-states: d14c78f8c219
-  api: 750bef56db7d
-  accessibility: dfbeb3118d05
+  example: 0aefb46a414e
+  variants-and-states: f1d9d1fbdcb8
+  api: b4735ec40e07
+  accessibility: af99c59f2337
   rtl-and-localisation: b6b486790979
   platforms-code-reference: 204668c7649c
 ---
@@ -41,7 +41,7 @@ source:
 
 ```ts live example=basic framework=angular
 template: `<hw-page-header title="طلبات الخدمات" description="راجع الطلبات التي قدّمتها، وابدأ طلبًا جديدًا.">
-  <button hwButton variant="primary">طلب جديد</button>
+  <button hwButton hwPageHeaderActions variant="primary">طلب جديد</button>
 </hw-page-header>`
 ```
 
@@ -106,13 +106,13 @@ template: `<hw-page-header title="الطلب SR-2041" description="قُدّم ف
       { label: 'الطلب SR-2041' },
     ]"
   />
-  <button hwButton variant="secondary">تنزيل الملخص</button>
+  <button hwButton hwPageHeaderActions variant="secondary">تنزيل الملخص</button>
 </hw-page-header>`
 ```
 
 ### مستوى العنوان
 
-العنوان عنصر `h1` افتراضيًا. ويأخذ مكوّن عنوان الصفحة الموضوع في صفحة لها عنصر `h1` مستوى أدنى، ليبقى في الصفحة عنوان واحد من المستوى الأول وترتيب للعناوين بلا فجوات. ولا يغيّر المستوى إلا العنصر، ويحتفظ العنوان بحجمه.
+العنوان عنصر `h1` افتراضيًا. ويأخذ مكوّن عنوان الصفحة الموضوع في صفحة لها عنصر `h1` مستوى أدنى، ليبقى في الصفحة عنوان واحد من المستوى الأول وترتيب للعناوين بلا فجوات. ولا يغيّر المستوى إلا العنصر، ويحتفظ العنوان بحجمه. وتضبط `headingLevel` هذا المستوى.
 
 ```html live example=level
 <header class="hw-page-header">
@@ -125,7 +125,7 @@ template: `<hw-page-header title="الطلب SR-2041" description="قُدّم ف
 
 ```tsx live example=level
 <PageHeader
-  level={2}
+  headingLevel={2}
   title="المستندات المقدّمة"
   description="المستندات المرفقة بهذا الطلب."
   actions={<Button variant="secondary">إضافة مستند</Button>}
@@ -133,14 +133,14 @@ template: `<hw-page-header title="الطلب SR-2041" description="قُدّم ف
 ```
 
 ```vue live example=level
-<PageHeader :level="2" title="المستندات المقدّمة" description="المستندات المرفقة بهذا الطلب.">
+<PageHeader :heading-level="2" title="المستندات المقدّمة" description="المستندات المرفقة بهذا الطلب.">
   <template #actions><Button variant="secondary">إضافة مستند</Button></template>
 </PageHeader>
 ```
 
 ```ts live example=level framework=angular
-template: `<hw-page-header [level]="2" title="المستندات المقدّمة" description="المستندات المرفقة بهذا الطلب.">
-  <button hwButton variant="secondary">إضافة مستند</button>
+template: `<hw-page-header [headingLevel]="2" title="المستندات المقدّمة" description="المستندات المرفقة بهذا الطلب.">
+  <button hwButton hwPageHeaderActions variant="secondary">إضافة مستند</button>
 </hw-page-header>`
 ```
 
@@ -154,9 +154,6 @@ template: `<hw-page-header [level]="2" title="المستندات المقدّم�
 | --- | --- | --- | --- |
 | `class` | `'hw-page-header'` | `true` | — |
 
-> [!NOTE]
-> تُقرأ هذه الأصناف والخصائص من ورقة الأنماط المنشورة، وهي خارج الواجهة المستقرة للإصدار 0.3.0.
-
 ليس لمكوّن عنوان الصفحة متحكم في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصر `header` بالصنف `hw-page-header`. ومسار التنقل، إن وُجد، هو أول أبنائه. وصف العنوان عنصر `div` بالصنف `hw-page-header-main` يحتوي على عنصر `div` فيه عنصر العنوان وفقرة الوصف، وعلى عنصر `div` بالصنف `hw-page-header-actions` للإجراءات. ويمكن أن يحمل عنصر `div` الذي فيه العنوان الصنف `hw-page-header-content`، وتمنحه ورقة الأنماط القاعدة نفسها التي تمنحها لعنصر `div` الأول دونه. ويختار المطوّر عنصر العنوان، من `h1` إلى `h6`؛ وتمنح ورقة الأنماط العنوان الحجم نفسه في كل مستوى.
 
 ### React
@@ -169,9 +166,9 @@ template: `<hw-page-header [level]="2" title="المستندات المقدّم�
 | `description` | `ReactNode` | `false` | — |
 | `breadcrumb` | `ReactNode` | `false` | — |
 | `actions` | `ReactNode` | `false` | — |
-| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `1` |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-الخاصية `title` مطلوبة، ويُعرض العنوان في عنصر العنوان الذي تحدّده الخاصية `level`. وتأخذ `level` قيمة من 1 إلى 6، وقيمتها الافتراضية `1`؛ وتُقتطع القيمة الخارجة عن هذا النطاق إلى عدد صحيح وتُحصر فيه. ويُعرض الوصف فقرةً تحت العنوان. وتُعرض الخاصية `breadcrumb` قبل صف العنوان، وتُعرض الخاصية `actions` في عنصر `div` بالصنف `hw-page-header-actions` لا يوجد إلا عند تمرير `actions`. وتُعرض العناصر الأبناء داخل كتلة العنوان، بعد الوصف. ويعرض المكوّن عنصر `header` ويمرّر إليه خصائص المكوّن الأخرى.
+الخاصية `title` مطلوبة، ويُعرض العنوان في عنصر العنوان الذي تحدّده الخاصية `headingLevel`. وتأخذ `headingLevel` قيمة من 1 إلى 6، وقيمتها الافتراضية `1`؛ وتُقتطع القيمة الخارجة عن هذا النطاق إلى عدد صحيح وتُحصر فيه. ويُعرض الوصف فقرةً تحت العنوان. وتُعرض الخاصية `breadcrumb` قبل صف العنوان، وتُعرض الخاصية `actions` في عنصر `div` بالصنف `hw-page-header-actions` لا يوجد إلا عند تمرير `actions`. وتُعرض العناصر الأبناء بعد صف العنوان والإجراءات، أبناءً مباشرين للترويسة. ويعرض المكوّن عنصر `header` ويمرّر إليه خصائص المكوّن الأخرى.
 
 ### Vue
 
@@ -181,8 +178,6 @@ template: `<hw-page-header [level]="2" title="المستندات المقدّم�
 | --- | --- | --- | --- | --- |
 | `title` | prop | `string` | `false` | — |
 | `description` | prop | `string` | `false` | — |
-| `level` | prop | `number` | `false` | `1` |
-| `as` | prop | `string` | `false` | `'div'` |
 | `gap` | prop | `LayoutProps['gap']` | `false` | — |
 | `padding` | prop | `LayoutProps['padding']` | `false` | — |
 | `align` | prop | `'center' \| 'start' \| 'end' \| 'stretch' \| 'baseline'` | `false` | — |
@@ -190,17 +185,18 @@ template: `<hw-page-header [level]="2" title="المستندات المقدّم�
 | `wrap` | prop | `boolean` | `false` | — |
 | `columns` | prop | `LayoutProps['columns']` | `false` | — |
 | `minItemWidth` | prop | `string` | `false` | — |
-| `side` | prop | `'start' \| 'end'` | `false` | `'start'` |
+| `side` | prop | `'start' \| 'end'` | `false` | — |
 | `sidebarWidth` | prop | `string` | `false` | — |
-| `collapseAt` | prop | `'md' \| 'sm' \| 'lg'` | `false` | `'md'` |
+| `collapseAt` | prop | `'md' \| 'sm' \| 'lg'` | `false` | — |
 | `maxWidth` | prop | `string` | `false` | — |
 | `ratio` | prop | `number` | `false` | — |
 | `breadcrumb` | slot | — | `false` | — |
 | `title` | slot | — | `false` | — |
 | `actions` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `1` |
 
-الخاصية `title` مطلوبة، إلا إذا وفّر المنفذ `title` محتوى العنوان؛ فالمنفذ يحلّ محلّ الخاصية. وتعرض الخاصية `level` العنوان في عنصر العنوان المطابق لها، من 1 إلى 6، وتُقتطع القيمة الكسرية أو الخارجة عن النطاق إلى عدد صحيح وتُحصر فيه. ويُعرض المنفذ `breadcrumb` قبل صف العنوان، ويُعرض المنفذ `actions` في عنصر `div` بالصنف `hw-page-header-actions` لا يوجد إلا عند توفير المنفذ. ويُعرض المنفذ الافتراضي بعد صف العنوان، ابنًا مباشرًا للترويسة. وتُكتب خصائص التخطيط خصائصَ CSS مخصّصة للتخطيط على الترويسة، ولا تقرأ ورقة الأنماط منها في الترويسة إلا `gap` و`align` و`justify` و`wrap`؛ فلا أثر فيها لـ`padding` و`columns` و`minItemWidth` و`sidebarWidth` و`maxWidth` و`ratio`. ولا تُكتب `side` و`collapseAt` أصلًا، وتُتجاهل `as`: فالعنصر الخارجي دائمًا عنصر `header`.
+الخاصية `title` مطلوبة، إلا إذا وفّر المنفذ `title` محتوى العنوان؛ فالمنفذ يحلّ محلّ الخاصية. وتعرض الخاصية `headingLevel` العنوان في عنصر العنوان المطابق لها، من 1 إلى 6، وتُقتطع القيمة الكسرية أو الخارجة عن النطاق إلى عدد صحيح وتُحصر فيه. ويُعرض المنفذ `breadcrumb` قبل صف العنوان، ويُعرض المنفذ `actions` في عنصر `div` بالصنف `hw-page-header-actions` لا يوجد إلا عند توفير المنفذ. ويُعرض المنفذ الافتراضي بعد صف العنوان، ابنًا مباشرًا للترويسة. وتُكتب خصائص التخطيط خصائصَ CSS مخصّصة للتخطيط على الترويسة، ولا تقرأ ورقة الأنماط منها في الترويسة إلا `gap` و`align` و`justify` و`wrap`؛ فلا أثر فيها لـ`padding` و`columns` و`minItemWidth` و`sidebarWidth` و`maxWidth` و`ratio`. ولا تُكتب `side` و`collapseAt` أصلًا. والعنصر الخارجي دائمًا عنصر `header`.
 
 ### Angular
 
@@ -220,17 +216,18 @@ template: `<hw-page-header [level]="2" title="المستندات المقدّم�
 | `ratio` | input | `number` | `false` | — |
 | `title` | input | `string` | `true` | — |
 | `description` | input | `string` | `false` | `''` |
-| `level` | input | `number` | `false` | `1` |
 | `[hwBreadcrumb]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `1` |
+| `[hwPageHeaderActions]` | content | — | `false` | — |
 
-يُطبَّق `HwPageHeaderComponent` على `hw-page-header`، ويحيط عنصره المضيف بعنصر `header` بالصنف `hw-page-header`، لأن العنصر المضيف لا يمكن أن يكون عنصر `header`. والمُدخل `title` مطلوب، ويُعرض في عنصر العنوان الذي يختاره المُدخل `level`، الذي يأخذ قيمة من 1 إلى 6، وقيمته الافتراضية `1`، وتُقتطع قيمته إلى عدد صحيح وتُحصر في هذا النطاق. ويُعرض `description` فقرةً عندما لا يكون فارغًا. ويُعرض المحتوى الذي يحمل `hwBreadcrumb` قبل صف العنوان، ويُعرض كل محتوى مُسقَط آخر إجراءاتٍ، في عنصر `div` بالصنف `hw-page-header-actions` موجود دائمًا: فيكون فارغًا عندما لا يُسقَط أي إجراء. وتُكتب مُدخلات التخطيط خصائصَ CSS مخصّصة للتخطيط على الترويسة، ولا تقرأ ورقة الأنماط منها في الترويسة إلا `gap` و`align` و`justify` و`wrap`؛ فلا أثر فيها لمُدخلات التخطيط الأخرى.
+يُطبَّق `HwPageHeaderComponent` على `hw-page-header`، ويحيط عنصره المضيف بعنصر `header` بالصنف `hw-page-header`، لأن العنصر المضيف لا يمكن أن يكون عنصر `header`. والمُدخل `title` مطلوب، ويُعرض في عنصر العنوان الذي يختاره المُدخل `headingLevel`، الذي يأخذ قيمة من 1 إلى 6، وقيمته الافتراضية `1`، وتُقتطع قيمته إلى عدد صحيح وتُحصر في هذا النطاق. ويُعرض `description` فقرةً عندما لا يكون فارغًا. ويُعرض المحتوى الذي يحمل `hwBreadcrumb` قبل صف العنوان، ويُعرض المحتوى الذي يحمل `hwPageHeaderActions` في عنصر `div` بالصنف `hw-page-header-actions`. وهذا العنصر موجود دائمًا، وتخفيه ورقة الأنماط ما دام فارغًا. واكتب هذه الخاصية على كل إجراء: فالمحتوى المُسقَط الآخر يُعرض بعد صف العنوان والإجراءات. وتُكتب مُدخلات التخطيط خصائصَ CSS مخصّصة للتخطيط على الترويسة، ولا تقرأ ورقة الأنماط منها في الترويسة إلا `gap` و`align` و`justify` و`wrap`؛ فلا أثر فيها لمُدخلات التخطيط الأخرى.
 
 ## إمكانية الوصول
 
 يعرض مكوّن عنوان الصفحة عنصر `header` أصليًا فيه العنوان في عنصر عنوان، تليه فقرة الوصف ثم الإجراءات. ولا شيء فيه تفاعلي: فمسار التنقل أو الرابط أو الزر الذي يضعه التطبيق فيه يحتفظ بسلوكه الخاص مع لوحة المفاتيح وباسمه الميسّر.
 
-- استخدم عنصر `h1` واحدًا في كل صفحة. ويُبقي أولُ مكوّن عنوان صفحة فيها `level` على `1`، ويأخذ المكوّن الذي يقدّم قسمًا تحته `2` أو مستوى أدنى، فلا تكون في ترتيب العناوين فجوة.
+- استخدم عنصر `h1` واحدًا في كل صفحة. ويُبقي أولُ مكوّن عنوان صفحة فيها `headingLevel` على `1`، ويأخذ المكوّن الذي يقدّم قسمًا تحته `2` أو مستوى أدنى، فلا تكون في ترتيب العناوين فجوة.
 - يأتي مسار التنقل أولًا في ترتيب الترميز، وتأتي الإجراءات أخيرًا، فيتبع ترتيبُ التركيز ترتيبَ القراءة. وينقل التخطيط الإجراءات إلى سطر تحت العنوان، ولا يغيّر ترتيبها أبدًا.
 - سمِّ مسار التنقل عبر `label` في المكوّن Breadcrumb: فمسار التنقل معلَم `nav`، وبنده الحالي نص يحمل الخاصية `aria-current="page"`.
 - امنح الإجراء الذي يقتصر على أيقونة اسمًا ميسّرًا خاصًا به، فمكوّن عنوان الصفحة لا يضيف أي اسم.

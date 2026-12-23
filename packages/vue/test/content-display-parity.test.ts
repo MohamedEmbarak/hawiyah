@@ -4,7 +4,12 @@ import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
-import { AvatarGroup, DescriptionList, Link, Stat, Timeline, type TimelineItem } from '../src/content.js';
+import { AvatarGroup } from '../src/avatar-group.js';
+import { DescriptionList } from '../src/description-list.js';
+import { Link } from '../src/link.js';
+import { Stat } from '../src/stat.js';
+import { Timeline } from '../src/timeline.js';
+import type { TimelineItem } from '../src/timeline.js';
 
 let app: App | undefined;
 let warn: ReturnType<typeof vi.spyOn>;
@@ -47,9 +52,9 @@ it('[RICH-01][content-display-14] a rich value and trend sit inside strong.hw-st
 
 it('[STAT-02][content-display-14] tone and trendTone declare the values the stylesheet and the other adapters have', async () => {
   const { readFileSync } = await import('node:fs'); const { join } = await import('node:path');
-  const source = readFileSync(join(process.cwd(), 'packages/vue/src/content.ts'), 'utf8'); const stat = source.slice(source.indexOf('name: "HwStat"')).split('setup(')[0]!;
+  const source = readFileSync(join(process.cwd(), 'packages/vue/src/stat.ts'), 'utf8'); const stat = source.slice(source.indexOf('name: "HwStat"')).split('setup(')[0]!;
   expect(stat).toContain('tone: String as PropType<"neutral" | "success" | "danger">'); expect(stat).toContain('trendTone: String as PropType<"success" | "danger">');
-  const react = readFileSync(join(process.cwd(), 'packages/react/src/expanded-content.tsx'), 'utf8');
+  const react = readFileSync(join(process.cwd(), 'packages/react/src/stat.tsx'), 'utf8');
   expect(react).toContain("tone?: 'neutral' | 'success' | 'danger'; variant?: 'plain'; trendTone?: 'success' | 'danger'");
 });
 
@@ -116,13 +121,13 @@ it('[SHAPE-03][content-display-16] type tests: status active and the Vue date fi
 
 it('[LINK-01][actions-7] native attributes land on a.hw-link; variant, current and external with the authored rel kept', () => {
   const host = mount(() => h('div', [
-    h(Link, { href: '/a', class: 'mine', 'aria-label': 'Annual report', hreflang: 'ar', download: '', variant: 'subtle', 'aria-current': 'page' }, () => 'A'),
+    h(Link, { href: '/a', class: 'mine', 'aria-label': 'Annual report', hreflang: 'ar', download: '', variant: 'neutral', 'aria-current': 'page' }, () => 'A'),
     h(Link, { href: 'https://example.org', external: true, rel: 'author' }, () => 'B'),
     h(Link, { href: 'https://example.org', external: true }, () => 'C'),
   ]));
   const [first, second, third] = [...host.querySelectorAll('a.hw-link')];
   expect(first!.classList.contains('mine')).toBe(true);
-  expect([first!.getAttribute('aria-label'), first!.getAttribute('hreflang'), first!.hasAttribute('download'), first!.getAttribute('data-variant'), first!.getAttribute('aria-current')]).toEqual(['Annual report', 'ar', true, 'subtle', 'page']);
+  expect([first!.getAttribute('aria-label'), first!.getAttribute('hreflang'), first!.hasAttribute('download'), first!.getAttribute('data-variant'), first!.getAttribute('aria-current')]).toEqual(['Annual report', 'ar', true, 'neutral', 'page']);
   expect([second!.getAttribute('target'), second!.getAttribute('rel')]).toEqual(['_blank', 'author noopener noreferrer']);
   expect(third!.getAttribute('rel')).toBe('noopener noreferrer');
 });

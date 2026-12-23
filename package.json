@@ -1,6 +1,6 @@
 {
   "name": "hawiyah-workspace",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -9,6 +9,7 @@
     "build": "node scripts/build.mjs",
     "build:packages": "node scripts/build.mjs --packages",
     "typecheck:playground": "tsc -p apps/playground/tsconfig.json --noEmit",
+    "typecheck:fixtures": "tsc -p apps/fixture-host/tsconfig.json --noEmit",
     "test": "node --test packages/tokens/test/contrast.test.mjs && vitest run",
     "test:browser": "playwright test",
     "test:portals": "playwright test --config playwright.portals.config.ts",

@@ -22,7 +22,7 @@ describe('Feedback', () => {
     expect(contentOf(group).map(node => (node as Element).localName)).toEqual(['p', 'div', 'p', 'p']); expect(attributesOf(group.querySelector('.hw-feedback-actions')!)).toEqual({ class: 'hw-feedback-actions' });
     const buttons = [...group.querySelectorAll('.hw-feedback-actions > button')];
     expect(buttons.map(attributesOf)).toEqual([0, 1].map(() => ({ 'aria-pressed': 'false', class: 'hw-button', 'data-size': 'md', 'data-variant': 'secondary', type: 'button' })));
-    expect(buttons.map(button => contentOf(button).map(node => markup(node as Element)).join(''))).toEqual(['<span aria-hidden="true" class="hw-icon hw-feedback-icon" data-icon="thumbs-up"></span><span class="hw-feedback-label">Yes</span>', '<span aria-hidden="true" class="hw-icon hw-feedback-icon" data-icon="thumbs-down"></span><span class="hw-feedback-label">No</span>']);
+    expect(buttons.map(button => contentOf(button).map(node => markup(node as Element)).join(''))).toEqual(['<hw-icon aria-hidden="true" class="hw-icon hw-feedback-icon" data-icon="thumbs-up"></hw-icon><span class="hw-feedback-label">Yes</span>', '<hw-icon aria-hidden="true" class="hw-icon hw-feedback-icon" data-icon="thumbs-down"></hw-icon><span class="hw-feedback-label">No</span>']);
     expect(group.querySelector('textarea, .hw-feedback-comment')).toBeNull(); expect(attributesOf(group.querySelector('[role=status]')!)).toEqual({ role: 'status' }); expect(group.querySelector('[role=status]')!.textContent).toBe('');
     expect(root.querySelector('form, fieldset, legend, input, h2, section')).toBeNull(); expect(group.lastElementChild!.id).toBe('extra');
   });
@@ -108,5 +108,32 @@ describe('Feedback', () => {
   it('[FEEDBACK-01] choiceVariant is written on the group', () => {
     const { root } = page(`<hw-feedback ${texts} choiceVariant="icon" /><hw-feedback ${texts} choiceVariant="icon-text" />`);
     expect([...root.querySelectorAll('.hw-feedback')].map(group => group.getAttribute('data-choice-variant'))).toEqual(['icon', 'icon-text']);
+  });
+
+  const reasons = { yesReasons: [{ value: 'clear', label: 'Clear' }, { value: 'quick', label: 'Quick' }], noReasons: [{ value: 'unclear', label: 'Unclear' }, { value: 'missing', label: 'Missing information' }, { value: 'old', label: 'Out of date' }] };
+  const boxes = (root: Element) => [...root.querySelectorAll<HTMLInputElement>('.hw-feedback-reasons label.hw-choice > input.hw-checkbox[type=checkbox]')];
+  it('[FEEDBACK-07] the reasons of the chosen answer are a labelled group of checkboxes before the comment field; the value lists the checked ones in list order and a new answer empties it', () => {
+    const { root, state, update } = page(`<hw-feedback ${texts} [yesReasons]="yesReasons" [noReasons]="noReasons" reasonsLabel="What was the reason?" (valueChange)="values.push($event)" />`, { ...reasons, values: [] as Value[] });
+    expect(root.querySelector('fieldset')).toBeNull();
+    root.querySelectorAll<HTMLButtonElement>('.hw-feedback-actions button')[1]!.click(); update();
+    expect(state.values).toEqual([{ helpful: false, comment: '', reasons: [] }]);
+    const group = root.querySelector('.hw-feedback-comment > fieldset.hw-field.hw-feedback-reasons')!;
+    expect(group.nextElementSibling!.localName).toBe('hw-textarea'); expect(group.querySelector(':scope > legend.hw-label')!.textContent).toBe('What was the reason?');
+    expect(boxes(root).map(box => [box.value, box.parentElement!.textContent, box.checked, box.name])).toEqual([['unclear', 'Unclear', false, ''], ['missing', 'Missing information', false, ''], ['old', 'Out of date', false, '']]);
+    boxes(root)[2]!.click(); update(); boxes(root)[0]!.click(); update();
+    expect(state.values.at(-1)).toEqual({ helpful: false, comment: '', reasons: ['unclear', 'old'] }); expect(boxes(root).map(box => box.checked)).toEqual([true, false, true]);
+    boxes(root)[0]!.click(); update(); expect(state.values.at(-1)).toEqual({ helpful: false, comment: '', reasons: ['old'] });
+    root.querySelectorAll<HTMLButtonElement>('.hw-feedback-actions button')[0]!.click(); update();
+    expect(state.values.at(-1)).toEqual({ helpful: true, comment: '', reasons: [] });
+    expect(boxes(root).map(box => [box.value, box.checked])).toEqual([['clear', false], ['quick', false]]);
+  });
+
+  it('[FEEDBACK-07] an answer without reasons shows none and still carries an empty list; disabled disables the group; a missing legend warns', () => {
+    const warnings = missingTextWarnings();
+    const { root, state, update } = page(`<hw-feedback ${texts} [noReasons]="noReasons" reasonsLabel="Why?" (valueChange)="values.push($event)" /><hw-feedback id="disabled" ${texts} [yesReasons]="yesReasons" [noReasons]="noReasons" reasonsLabel="Why?" disabled [value]="{helpful: true, comment: '', reasons: ['quick']}" /><hw-feedback id="unnamed" ${texts} [yesReasons]="yesReasons" [value]="{helpful: true, comment: ''}" />`, { ...reasons, values: [] as Value[] });
+    root.querySelector<HTMLButtonElement>('hw-feedback:not([id]) .hw-feedback-actions button')!.click(); update();
+    expect(root.querySelector('hw-feedback:not([id]) fieldset')).toBeNull(); expect(state.values).toEqual([{ helpful: true, comment: '', reasons: [] }]);
+    expect(root.querySelector<HTMLFieldSetElement>('#disabled .hw-feedback-reasons')!.disabled).toBe(true); expect(boxes(root.querySelector('#disabled')!).map(box => box.checked)).toEqual([false, true]);
+    expect(root.querySelector('#unnamed .hw-feedback-reasons legend')).toBeNull(); expect(warnings.some(warning => warning.startsWith('Hawiyah: hw-feedback requires "reasonsLabel"'))).toBe(true);
   });
 });

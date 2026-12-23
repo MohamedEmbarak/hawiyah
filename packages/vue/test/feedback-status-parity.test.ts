@@ -4,10 +4,16 @@ import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
-import { Alert, EmptyState, Progress, Skeleton, Spinner } from '../src/display.js';
-import { ButtonGroup, Chip, Meter } from '../src/content.js';
-import { Button } from '../src/forms.js';
-import { ToastRegion } from '../src/expansion-interactive.js';
+import { Alert } from '../src/alert.js';
+import { EmptyState } from '../src/empty-state.js';
+import { Progress } from '../src/progress.js';
+import { Skeleton } from '../src/skeleton.js';
+import { Spinner } from '../src/spinner.js';
+import { ButtonGroup } from '../src/button-group.js';
+import { Chip } from '../src/chip.js';
+import { Meter } from '../src/meter.js';
+import { Button } from '../src/button.js';
+import { ToastRegion } from '../src/toast-region.js';
 
 let app: App | undefined;
 let warn: ReturnType<typeof vi.spyOn>;
@@ -190,7 +196,7 @@ it('[CHIP-01][feedback-status-12] the remove control is a type=button button wit
 it('[CHIP-02][feedback-status-12] Vue: removable is gone; variant and size are typed; disabled disables the button', () => {
   expect(Object.keys(Chip.props)).not.toContain('removable');
   expectTypeOf<InstanceType<typeof Chip>['$props']['variant']>().toEqualTypeOf<'soft' | 'outline' | undefined>();
-  expectTypeOf<InstanceType<typeof Chip>['$props']['size']>().toEqualTypeOf<'sm' | 'lg' | undefined>();
+  expectTypeOf<InstanceType<typeof Chip>['$props']['size']>().toEqualTypeOf<'sm' | 'md' | 'lg' | undefined>();
   const host = mount(() => h(Chip, { variant: 'outline', size: 'sm', tone: 'info', disabled: true, removeLabel: 'Remove', onRemove: () => {} }, () => 'A'));
   const chip = host.querySelector('.hw-chip')!;
   expect([chip.getAttribute('data-variant'), chip.getAttribute('data-size'), chip.getAttribute('data-tone')]).toEqual(['outline', 'sm', 'info']);

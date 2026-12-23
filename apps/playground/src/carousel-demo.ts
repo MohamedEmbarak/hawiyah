@@ -39,12 +39,11 @@ export function carouselNativeMarkup(locale: Locale,kind: CarouselDemoKind='boun
   const copy=carouselDemoCopy(locale),slides=carouselDemoSlides(locale,kind),loop=kind==='loop',indicators=kind!=='no-indicators';
   const labels=`label="${copy.label} · ${carouselDemoCases(locale).find(item=>item.kind===kind)!.title}" previousLabel="${copy.previous}" nextLabel="${copy.next}" indicatorsLabel="${copy.indicators}" emptyLabel="${copy.empty}" carouselDescription="${copy.carousel}" slideDescription="${copy.slide}"`;
   const reactSlides=`[${slides.map(slide=>`<section key="${slide.id}"><h3>${slide.title}</h3><p>${slide.content}</p></section>`).join(',')}]`;
-  const vueSlides=JSON.stringify(slides.map(slide=>({id:slide.id,content:slide.content})));
-  const vueSlots=slides.map(slide=>`<template #${slide.id}><h3>${slide.title}</h3><p>${slide.content}</p></template>`).join('');
+  const vueSlides=JSON.stringify(slides.map(slide=>({id:slide.id,title:slide.title,content:slide.content})));
   return {
     react:`<Carousel ${labels} slides={${reactSlides}} loop={${loop}} showIndicators={${indicators}} getSlideLabel={(current, total) => ${copy.positionExpression}} ${controlled?'index={value} onIndexChange={setValue} ':''}/>` ,
-    vue:`<Carousel ${labels} :slides='${vueSlides}' :wrap="${loop}" :show-indicators="${indicators}" :get-slide-label="(current, total) => ${copy.positionExpression}" ${controlled?'v-model="value" ':''}>${vueSlots}</Carousel>`,
-    angular:`${kind==='bounded'?'<ng-template #carouselSlide let-item let-index="index"><h3>{{ item.title }}</h3><p>{{ item.content }}</p></ng-template>':''}<hw-carousel ${labels} [slides]='${JSON.stringify(slides)}' [loop]="${loop}" [showIndicators]="${indicators}" [getSlideLabel]="positionLabel" ${kind==='bounded'?'[slideTemplate]="carouselSlide" ':''}${controlled?'[(current)]="value" ':''}/>` ,
+    vue:`<Carousel ${labels} :slides='${vueSlides}' :loop="${loop}" :show-indicators="${indicators}" :get-slide-label="(current, total) => ${copy.positionExpression}" ${controlled?'v-model:index="value" ':''}><template #slide="{ item }"><h3>{{ item.title }}</h3><p>{{ item.content }}</p></template></Carousel>`,
+    angular:`${kind==='bounded'?'<ng-template #carouselSlide let-item let-index="index"><h3>{{ item.title }}</h3><p>{{ item.content }}</p></ng-template>':''}<hw-carousel ${labels} [slides]='${JSON.stringify(slides)}' [loop]="${loop}" [showIndicators]="${indicators}" [getSlideLabel]="positionLabel" ${kind==='bounded'?'[slideTemplate]="carouselSlide" ':''}${controlled?'[(index)]="value" ':''}/>` ,
     angularMember:`\n  positionLabel = (current: number, total: number) => ${copy.positionExpression};`,
   };
 }

@@ -1,4 +1,4 @@
-import { createCleanup, isDisabled, restoreFocus } from '@hawiyah/core';
+import { createCleanup, isDisabled, restoreFocusAfterClose } from '@hawiyah/core/internal';
 import { emit, eventElement } from './dom.js';
 
 export interface DialogOptions {
@@ -18,13 +18,14 @@ export function createDialog(dialog: HTMLDialogElement, options: DialogOptions =
   if (dialog.localName !== 'dialog') throw new Error('Hawiyah: createDialog requires a native dialog element.');
   const scope = createCleanup();
   let trigger: HTMLElement | null = null;
+  let previous: Element | null = null; // The element that had focus before the dialog opened.
   let openedHere = false;
   let notifiedOpen = dialog.open;
   let backdropStarted = false;
   const notify = () => {
     if (notifiedOpen === dialog.open) return;
     notifiedOpen = dialog.open;
-    emit(dialog, { open: dialog.open });
+    emit<'Dialog'>(dialog, { open: dialog.open });
     options.onOpenChange?.(dialog.open);
   };
   const finishClose = () => {
@@ -32,9 +33,9 @@ export function createDialog(dialog: HTMLDialogElement, options: DialogOptions =
     backdropStarted = false;
     openedHere = false;
     notify();
-    const previous = trigger;
-    trigger = null;
-    restoreFocus(previous);
+    const [opener, before] = [trigger, previous];
+    trigger = previous = null;
+    restoreFocusAfterClose(dialog, opener, before);
   };
   const close = (returnValue?: string) => {
     if (scope.destroyed || !dialog.open) return;
@@ -50,6 +51,7 @@ export function createDialog(dialog: HTMLDialogElement, options: DialogOptions =
     const candidate = opener ?? (active && 'focus' in active ? active as HTMLElement : null);
     dialog.showModal();
     trigger = candidate;
+    previous = active;
     openedHere = true;
     notify();
   };
@@ -85,7 +87,7 @@ export function createDialog(dialog: HTMLDialogElement, options: DialogOptions =
       if (scope.destroyed) return;
       if (openedHere && dialog.open) close();
       scope.destroy();
-      trigger = null;
+      trigger = previous = null;
     },
   };
 }

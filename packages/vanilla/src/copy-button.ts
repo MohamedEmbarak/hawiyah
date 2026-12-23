@@ -1,5 +1,8 @@
-import { copyFeedbackIcons, createCleanup, createCopyFeedback, hasText, requireText, type CopyFeedbackState, type CopyResult } from '@hawiyah/core';
-import { emit, named, remember, required, text, writeContent, writeText } from './dom.js';
+import type { CopyFeedbackState, CopyResult } from '@hawiyah/core';
+import { copyFeedbackIcons, createCleanup, createCopyFeedback, hasText } from '@hawiyah/core/internal';
+import { emit, focusOn, named, remember, required, requireText, text, writeContent, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
+import type { FocusableController } from './value-controller.js';
 
 /** Texts are required; text, label and the messages fall back to `data-hw-*` attributes on the root (see README). */
 export interface CopyButtonOptions {
@@ -15,7 +18,7 @@ export interface CopyButtonOptions {
   feedbackDuration?: number;
   onCopyResult?: (result: CopyResult) => void;
 }
-export interface CopyButtonController { readonly state: CopyFeedbackState; copy(): Promise<CopyResult | undefined>; destroy(): void }
+export interface CopyButtonController extends FocusableController { readonly state: CopyFeedbackState; copy(): Promise<CopyResult | undefined>; destroy(): void }
 
 /** Enhances authored `span.hw-copy` markup: the first button copies, `.hw-copy-message` announces the outcome. */
 export function createCopyButton(root: HTMLElement, options: CopyButtonOptions = {}): CopyButtonController {
@@ -23,6 +26,7 @@ export function createCopyButton(root: HTMLElement, options: CopyButtonOptions =
   const status = required<HTMLElement>(root, '.hw-copy-message');
   const icon = button.querySelector<HTMLElement>('.hw-icon');
   const scope = createCleanup();
+  bindSettings(scope, root, 'CopyButton', () => render(feedback.state));
   remember(scope, root, ['data-state']); remember(scope, button, ['type', 'aria-label']); remember(scope, status, ['role', 'aria-live', 'aria-atomic']);
   if (icon) remember(scope, icon, ['data-icon']);
   const authored = [...status.childNodes];
@@ -53,10 +57,10 @@ export function createCopyButton(root: HTMLElement, options: CopyButtonOptions =
     getText: source,
     getDuration: () => { const value = root.getAttribute('data-hw-feedback-duration'); return options.feedbackDuration ?? (value === null ? undefined : Number(value)); },
     onStateChange: render,
-    onResult: result => { options.onCopyResult?.(result); emit(root, { status: result.status, text: result.text }); },
+    onResult: result => { options.onCopyResult?.(result); emit<'CopyButton'>(root, { copyResult: result }); },
   });
   scope.add(() => feedback.destroy());
   render('idle');
   scope.listen(button, 'click', () => { if (!button.disabled && button.getAttribute('aria-disabled') !== 'true') void feedback.copy(); });
-  return { get state() { return feedback.state; }, copy: () => feedback.copy(), destroy: () => scope.destroy() };
+  return { get state() { return feedback.state; }, copy: () => feedback.copy(), focus: focusOn(scope, () => button), destroy: () => scope.destroy() };
 }

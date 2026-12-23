@@ -1,12 +1,16 @@
-import { observeFieldValue, observeFormReset, createCleanup, requireText, createComboboxState, getComboboxOptions, isDisabled, transitionCombobox } from '@hawiyah/core';
-import type { ComboboxEvent, Option } from '@hawiyah/core';
-import { emit, ensureId, eventElement, nativeChange, remember, required, templated, text, validityMessage } from './dom.js';
+import { observeFieldValue, observeFormReset } from '@hawiyah/core';
+import type { Option } from '@hawiyah/core';
+import { createCleanup, createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, observeFailedSubmission, observeScriptFocus, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
+import type { ComboboxEvent } from '@hawiyah/core/internal';
+import { emit, ensureId, eventElement, focusOn, keywords, nativeChange, remember, rememberValidity, required, requireText, templated, text, validityMessage } from './dom.js';
+import { bindSettings } from './provider.js';
+import type { FocusableController } from './value-controller.js';
 
 export interface ComboboxOptions {
   value?: string;
   onValueChange?: (value: string) => void;
   /** Live-region announcement of the number of matches (data-hw-results-message="{count} …"). Required. */
-  getResultsMessage?: (count: number) => string;
+  getResultsMessage?: string | ((count: number) => string);
   /** Custom validity message while a required combobox has no selected option (data-hw-required-message). Required when the input is required. */
   requiredMessage?: string;
   /** Called with the new open state whenever the popup opens or closes (also as hw:change detail {open}). */
@@ -15,7 +19,7 @@ export interface ComboboxOptions {
   onQueryChange?: (query: string) => void;
 }
 
-export interface ComboboxController {
+export interface ComboboxController extends FocusableController {
   readonly value: string;
   readonly open: boolean;
   select(value: string): void;
@@ -29,8 +33,9 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
   const list = required<HTMLElement>(root, '[data-hw-combobox-list]');
   if (input.localName !== 'input') throw new Error('Hawiyah: combobox input must be a native input.');
   const nodes = [...list.querySelectorAll<HTMLElement>('[data-hw-value]')];
+  // data-hw-keywords adds search terms that filtering matches; the option shows only its text.
   const items: Option[] = nodes.map(node => ({
-    value: node.dataset.hwValue ?? '', label: node.textContent?.trim() ?? '', disabled: isDisabled(node),
+    value: node.dataset.hwValue ?? '', label: node.textContent?.trim() ?? '', disabled: isDisabled(node), keywords: keywords(node),
   }));
   if (items.some(item => !item.value) || new Set(items.map(item => item.value)).size !== items.length) {
     throw new Error('Hawiyah: combobox option values must be non-empty and unique.');
@@ -62,12 +67,11 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
   const originalInputValue = input.value;
   const originalHiddenValue = hidden?.value;
   const originalHiddenDisabled = hidden?.disabled ?? false;
-  const originalCustomValidity = input.validity.customError ? input.validationMessage : '';
   // Hidden inputs reflect their value property to the HTML attribute.
   if (hidden) remember(scope, hidden, ['value', 'disabled']);
+  rememberValidity(scope, input);
   scope.add(() => {
     input.value = originalInputValue;
-    input.setCustomValidity(originalCustomValidity);
     if (hidden) hidden.value = originalHiddenValue ?? '';
   });
   input.setAttribute('role', 'combobox');
@@ -94,8 +98,9 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
   if (!state.value && originalInputValue && options.value === undefined) state = { ...state, query: originalInputValue };
   let composing = false;
   const refreshDisabled = () => nodes.forEach((node, index) => { items[index]!.disabled = isDisabled(node); });
+  bindSettings(scope, root, 'Combobox', () => render(!!status!.textContent));
   const resultsMessage = templated(root, 'getResultsMessage', options.getResultsMessage, (count: number) => ({ count }));
-  requireText('Combobox', 'getResultsMessage', options.getResultsMessage ?? root.getAttribute('data-hw-results-message'));
+  requireText('Combobox', 'getResultsMessage', text(root, 'getResultsMessage', options.getResultsMessage));
   if (input.required) requireText('Combobox', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set');
   const render = (announce = false) => {
     const visible = getComboboxOptions(state, items);
@@ -104,9 +109,9 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     input.value = state.query;
     presence.refresh();
     if (input.readOnly) input.setAttribute('aria-readonly', 'true'); else input.removeAttribute('aria-readonly');
-    input.setCustomValidity(input.required && !state.value && !isDisabled(input)
+    setOwnValidity(input, input.required && !state.value && !isDisabled(input)
       ? validityMessage('Combobox', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set')
-      : originalCustomValidity);
+      : '');
     if (failed && input.validity.valid) { failed = false; applyInvalid(); }
     input.setAttribute('aria-expanded', String(state.open));
     list.hidden = !state.open;
@@ -136,10 +141,10 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     const previousValue = state.value; const previousOpen = state.open;
     state = transitionCombobox(state, event, items);
     render(event.type === 'input' || event.type === 'open');
-    if (previousOpen !== state.open) { emit(root, { open: state.open }); options.onOpenChange?.(state.open); }
+    if (previousOpen !== state.open) { emit<'Combobox'>(root, { open: state.open }); options.onOpenChange?.(state.open); }
     if (previousValue !== state.value) {
       if (hidden) nativeChange(hidden);
-      emit(root, { value: state.value, label: state.value ? state.query : '' });
+      emit<'Combobox'>(root, { value: state.value, label: state.value ? state.query : '' });
       options.onValueChange?.(state.value);
     }
   };
@@ -147,7 +152,7 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
   const show = () => { if (canOpen()) send({ type: 'open' }); };
   const close = () => send({ type: 'close' });
   const select = (value: string) => { if (canOpen()) send({ type: 'select', value }); };
-  const query = () => { const text = input.value; send({ type: 'input', query: text }); if (!scope.destroyed) { emit(root, { query: text }); options.onQueryChange?.(text); } };
+  const query = () => { const text = input.value; send({ type: 'input', query: text }); if (!scope.destroyed) { emit<'Combobox'>(root, { query: text }); options.onQueryChange?.(text); } };
   scope.listen(input, 'input', event => {
     if (!canOpen()) { render(); return; }
     if (!composing && !(event as InputEvent).isComposing && canOpen()) query();
@@ -158,20 +163,25 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     if (canOpen()) query(); else render();
   });
   // Focus opens the popup, as in the framework adapters; a click covers an input that already has focus.
-  // The focus the controller itself gives the input after a selection does not reopen it.
-  let refocusing = false;
-  scope.listen(input, 'focus', () => { if (!state.open && !refocusing) show(); });
+  // Focus that a script moves here does not: focus() of the controller, a link of an ErrorSummary, or the selection below.
+  const script = observeScriptFocus(input); scope.add(script.destroy);
+  scope.listen(input, 'focus', () => { if (!state.open && !script.active) show(); });
   scope.listen(input, 'click', () => { if (!state.open) show(); });
   scope.listen(input, 'keydown', event => {
     const keyboard = event as KeyboardEvent;
     if (composing || keyboard.isComposing || keyboard.altKey || keyboard.ctrlKey || keyboard.metaKey || !canOpen()) return;
     const key = keyboard.key;
-    if (key === 'ArrowDown' || key === 'ArrowUp' || (state.open && (key === 'Home' || key === 'End'))) {
+    if (key === 'ArrowDown' || key === 'ArrowUp' || (state.open && (key === 'PageDown' || key === 'PageUp'))) {
       keyboard.preventDefault();
-      send({ type: 'navigate', key });
-    } else if (key === 'Enter' && state.open && state.activeIndex >= 0) {
-      const active = getComboboxOptions(state, items)[state.activeIndex];
-      if (active && !active.disabled) { keyboard.preventDefault(); select(active.value); }
+      send({ type: 'navigate', key, pageSize: getListboxPageSize(list) });
+    } else if (key === 'Home' || key === 'End' || key === 'ArrowLeft' || key === 'ArrowRight') {
+      // The input is editable: the caret moves, and visual focus returns from the list to the input.
+      if (state.open && state.activeIndex >= 0) send({ type: 'deactivate' });
+    } else if (key === 'Enter') {
+      // The active option, else the best match of a typed query; otherwise Enter stays with the form.
+      refreshDisabled();
+      const option = getComboboxCommitOption(state, items);
+      if (option) { keyboard.preventDefault(); select(option.value); }
     } else if (key === 'Escape' && state.open) {
       keyboard.preventDefault();
       // Dismiss the child overlay before the surrounding native modal.
@@ -186,7 +196,7 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     const option = eventElement(event)?.closest<HTMLElement>('[data-hw-value]');
     if (!option || !nodes.includes(option) || option.hidden || isDisabled(option)) return;
     select(option.dataset.hwValue ?? '');
-    refocusing = true; input.focus(); refocusing = false;
+    input.focus();
   });
   scope.listen(root, 'focusout', event => {
     const related = (event as FocusEvent).relatedTarget as Node | null;
@@ -196,8 +206,8 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     const target = event.target as Node | null;
     if (!target || !root.contains(target)) close();
   });
-  scope.listen(input, 'invalid', () => { failed = true; applyInvalid(); });
-  const reset = observeFormReset(input, () => { failed = false; applyInvalid(); send({ type: 'reset', value: initialValue }); });
+  const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
+  const reset = observeFormReset(input, () => send({ type: 'reset', value: initialValue }));
   scope.add(() => reset.destroy());
   const Observer = input.ownerDocument.defaultView?.MutationObserver;
   if (Observer) {
@@ -212,5 +222,5 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     scope.add(() => observer.disconnect());
   }
   render();
-  return { get value() { return state.value; }, get open() { return state.open; }, select, show, close, destroy: () => scope.destroy() };
+  return { get value() { return state.value; }, get open() { return state.open; }, select, show, close, focus: focusOn(scope, () => input), destroy: () => scope.destroy() };
 }

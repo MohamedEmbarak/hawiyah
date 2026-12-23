@@ -320,7 +320,7 @@ Table: Options of createMultiSelect
 | `getResultsMessage` | `(count: number) => string` | `false` | — |
 | `getSelectedMessage` | `(count: number) => string` | `false` | — |
 
-`createMultiSelect(root, options)` enhances a `fieldset` with the class `hw-multi-select`; `enhance()` does so for `data-hw="multi-select"`. The markup is the API: write a search input with `data-hw-multiselect-search` and, inside a `div` with the class `hw-multi-select-options`, one `label` with the class `hw-choice` and `data-hw-option` for each option, holding a native checkbox with the class `hw-checkbox`, its `name` and its `value`. The `legend` names the group and the filter input has its own visible `label`. `getResultsMessage` is required text, given as the option or as the attribute `data-hw-results-message`, in which the placeholder {count} stands for the number of options shown; the controller creates the polite status when none is written, and writes the count only after the reader filters. `getSelectedMessage` is optional and fills the element with `data-hw-selected-status`, from the attribute `data-hw-selected-message`. `required` and `requiredMessage` can be given as options; the root also reads `data-hw-required` and `data-hw-readonly`. `onValueChange` receives the array of selected values, and the same change is dispatched as `hw:change` on the root. The returned object has `value` and `destroy`. Vanilla markup has no empty-list message in 0.3.0, and the checkboxes themselves carry the form `name`.
+`createMultiSelect(root, options)` enhances a `fieldset` with the class `hw-multi-select`; `enhance()` does so for `data-hw="multi-select"`. The markup is the API: write a search input with `data-hw-multiselect-search` and, inside a `div` with the class `hw-multi-select-options`, one `label` with the class `hw-choice` and `data-hw-option` for each option, holding a native checkbox with the class `hw-checkbox`, its `name` and its `value`. The `legend` names the group and the filter input has its own visible `label`. `getResultsMessage` is required text, given as the option or as the attribute `data-hw-results-message`, in which the placeholder {count} stands for the number of options shown; the controller creates the polite status when none is written, and writes the count only after the reader filters. `getSelectedMessage` is optional and fills the element with `data-hw-selected-status`, from the attribute `data-hw-selected-message`. `required` and `requiredMessage` can be given as options; the root also reads `data-hw-required` and `data-hw-readonly`. `onValueChange` receives the array of selected values, and the same change is dispatched as `hw:change` on the root. The returned object has `value` and `destroy`. Vanilla markup has no empty-list message, and the checkboxes themselves carry the form `name`.
 
 ### React
 
@@ -370,7 +370,7 @@ Table: Props, events and slots of MultiSelect
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
 | `required` | prop | `boolean` | `false` | — |
-| `update:modelValue` | event | `(value: readonly string[]) => void` | `false` | — |
+| `update:modelValue` | event | `(value: string[]) => void` | `false` | — |
 
 `v-model` binds the array of selected values, and `defaultValue` sets the initial selection of an uncontrolled group. `options`, `searchLabel`, `emptyMessage` and `getResultsMessage` are required. `emptyMessage` is shown as a hint among the options when no option matches, and `getResultsMessage` fills a polite status that is empty until the reader filters. `getSelectedMessage` renders the visible status paragraph. `disabled` and `readonly` are booleans: read-only checkboxes stay focusable with `aria-disabled="true"`. `required` needs `requiredMessage`; explain the minimum selection in `hint`. The other attributes, such as `name`, reach the component, and `name` is written on repeated hidden inputs for the selected values. The table lists no slot because the published build reads none.
 
@@ -392,7 +392,7 @@ Table: Inputs, outputs and content of hw-multi-select
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
 | `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `string[]` | `false` | `[]` |
+| `value` | input | `readonly string[]` | `false` | `[]` |
 | `readOnly` | input | `boolean` | `false` | `false` |
 | `options` | input | `readonly Option[]` | `false` | `[]` |
 | `searchLabel` | input | `string` | `true` | — |
@@ -431,6 +431,7 @@ Table: Keyboard interaction of MultiSelect
 MultiSelect has no built-in text: the legend, the filter label, the placeholder, `emptyMessage`, `getResultsMessage`, `getSelectedMessage` and `requiredMessage` are written by the application in the language of the page. The group follows the direction of the page, and the packaged styles use logical properties.
 
 - Search folds letter case, Arabic diacritics and the variants of alef, so a query typed without them still matches; the labels and the submitted values are not changed.
+- Search also folds ة to ه and ى to ي, and an option takes extra search terms that filtering matches and the list never shows: `keywords` on an option in React, Vue and Angular, and `data-hw-keywords` on a `data-hw-option` label in markup, separated by spaces or by Latin or Arabic commas.
 - The option `value` is a machine value and is not translated, while the `label` is the text the reader sees and searches.
 - Write the count messages in the language of the page, with the count placed where the grammar requires it, for example with the placeholder {count} in the vanilla attributes.
 

@@ -13,7 +13,7 @@ const texts = 'title="Cookies" description="We use cookies to improve the servic
 // The Angular side of tests/cookie-consent-parity.test.ts: the same case ids and assertions on the DOM.
 describe('CookieConsent', () => {
   it('[CONSENT-01][service-patterns-19] the buttons are inside div.hw-button-group in the order Accept (primary), Reject (secondary), Preferences (ghost, only with a listener)', () => {
-    const { root } = page(`<hw-cookie-consent ${texts} policyHref="/cookies" policyLabel="Cookie policy" preferencesLabel="Preferences" (preferences)="seen = true"><p id="extra">More</p></hw-cookie-consent>`, { seen: false });
+    const { root } = page(`<hw-cookie-consent ${texts} policyHref="/cookies" policyLabel="Cookie policy" preferencesLabel="Preferences" (preferencesRequested)="seen = true"><p id="extra">More</p></hw-cookie-consent>`, { seen: false });
     const region = root.querySelector('.hw-cookie-consent')!;
     expect(contentOf(region).map(node => (node as Element).localName)).toEqual(['h2', 'p', 'a', 'p', 'div']); expect(region.querySelector('p')!.textContent).toBe('We use cookies to improve the service.');
     expect(attributesOf(region.querySelector('a')!)).toEqual({ class: 'hw-link', href: '/cookies' }); expect(region.querySelector('a')!.textContent).toBe('Cookie policy');
@@ -40,7 +40,7 @@ describe('CookieConsent', () => {
   });
 
   it('[STATE-01] Accept notifies consent(\'accepted\'); Preferences only notifies and keeps the region open', () => {
-    const { root, state, update } = page(`<hw-cookie-consent ${texts} preferencesLabel="Preferences" (consent)="events.push($event)" (openChange)="events.push($event)" (preferences)="events.push('preferences')" />`, { events: [] as unknown[] });
+    const { root, state, update } = page(`<hw-cookie-consent ${texts} preferencesLabel="Preferences" (consent)="events.push($event)" (openChange)="events.push($event)" (preferencesRequested)="events.push('preferences')" />`, { events: [] as unknown[] });
     const region = root.querySelector<HTMLElement>('hw-cookie-consent')!, button = (name: string) => [...region.querySelectorAll('button')].find(entry => entry.textContent === name)!;
     button('Preferences').click(); update(); expect(state.events).toEqual(['preferences']); expect(region.hasAttribute('hidden')).toBe(false);
     button('Accept').click(); update(); expect(state.events).toEqual(['preferences', 'accepted', false]); expect(region.hasAttribute('hidden')).toBe(true);
@@ -71,10 +71,10 @@ describe('CookieConsent', () => {
 
   it('[TEXT-01] title, description, acceptLabel and rejectLabel missing: nothing in their place and one warning each; policyLabel and preferencesLabel only under their condition', () => {
     const warnings = missingTextWarnings();
-    const { root, update } = page(`<hw-cookie-consent [title]="''" [description]="''" [acceptLabel]="''" [rejectLabel]="''" policyHref="/cookies" (preferences)="seen = true" />`, { seen: false }); update();
+    const { root, update } = page(`<hw-cookie-consent [title]="''" [description]="''" [acceptLabel]="''" [rejectLabel]="''" policyHref="/cookies" (preferencesRequested)="seen = true" />`, { seen: false }); update();
     const region = root.querySelector('hw-cookie-consent')!;
     expect(region.textContent).toBe(''); expect(region.querySelector('h2')).toBeNull(); expect(region.hasAttribute('aria-labelledby')).toBe(false); expect(region.querySelectorAll('button')).toHaveLength(3);
-    expect(warnings.map(warning => warning.split('.')[0])).toEqual(['title', 'description', 'acceptLabel', 'rejectLabel', 'policyLabel" when policyHref is set', 'preferencesLabel" when a preferences listener is bound'].map(name => `Hawiyah: hw-cookie-consent requires "${name}${name.includes('"') ? '' : '"'}`));
+    expect(warnings.map(warning => warning.split('.')[0])).toEqual(['title', 'description', 'acceptLabel', 'rejectLabel', 'policyLabel" when policyHref is set', 'preferencesLabel" when a preferencesRequested listener is bound'].map(name => `Hawiyah: hw-cookie-consent requires "${name}${name.includes('"') ? '' : '"'}`));
   });
 
   it('[CONSENT-04][service-patterns-21] variant=banner writes data-variant on .hw-cookie-consent; no attribute without it', () => {

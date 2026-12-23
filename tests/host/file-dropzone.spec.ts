@@ -35,7 +35,8 @@ for (const adapter of ADAPTERS) {
 // (case files-8); by the HTML drag-and-drop processing model the browser then
 // ends the drag without a drop event, so the drop half is checked as: every drop
 // that reaches the zone is cancelled, and the page stays where it is.
-test('FILEDROPZONE-12 vanilla: a real file drag over a disabled zone reaches the zone and does not navigate', async ({ page }, testInfo) => {
+test('FILEDROPZONE-12 vanilla: a real file drag over a disabled zone reaches the zone and does not navigate', async ({ page, browserName }, testInfo) => {
+  test.skip(browserName !== 'chromium', 'Only the DevTools protocol of Chromium can start a drag with a file on disk.');
   await openCase(page, 'FILEDROPZONE-12', { adapters: ['vanilla'] });
   const zone = section(page, 'vanilla').locator('.hw-file-dropzone');
   await expect(zone.locator('input[type="file"]')).toBeDisabled();

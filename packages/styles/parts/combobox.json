@@ -1,0 +1,37 @@
+{
+  "name": "Combobox",
+  "note": "An option is `--hw-control-height` tall, unless its label wraps.",
+  "parts": [
+    {
+      "class": "hw-combobox",
+      "element": "div",
+      "description": "The input and its list; `aria-expanded` of the input says whether the list is open.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-listbox",
+      "element": "ul",
+      "description": "The list of options.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-option",
+      "element": "li",
+      "description": "One option: `aria-selected` is the choice, `data-active` the option under the keyboard.",
+      "attributes": {
+        "aria-selected": ["true", "false"],
+        "data-active": [""],
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-listbox-max-block-size",
+      "default": "18rem",
+      "description": "The height from which the open list scrolls.",
+      "since": "0.4.0"
+    }
+  ]
+}

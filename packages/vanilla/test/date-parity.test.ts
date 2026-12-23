@@ -51,6 +51,11 @@ describe('calendar parity', () => {
     controller.setValue('1900-01-01'); controller.setCalendar('gregory'); expect(status()).toHaveLength(1); expect(status()[0]!.textContent).toBe('');
     controller.destroy(); expect(status()).toHaveLength(0);
   });
+  it('[CALENDAR-08] a form never submits a date that the calendar rejects', () => {
+    const show = (attributes: string, options = {}) => { const form = mount(`<form><div data-hw-locale="en-GB" data-hw-name="date" aria-label="Date" ${attributes}></div></form>`) as HTMLFormElement; const controller = createCalendar(form.firstElementChild as HTMLElement, options); const value = new FormData(form).get('date'); controller.destroy(); return value; };
+    expect(show('data-hw-value="2026-10-30"')).toBe('2026-10-30'); expect(show('data-hw-value="2026-10-30"', { isDateDisabled: weekend })).toBe(''); expect(show('data-hw-value="2026-10-30" data-hw-max="2026-10-29"')).toBe('');
+    expect(show('data-hw-value="1900-01-01" data-hw-calendar="islamic-umalqura" data-hw-unsupported-message="Not shown."')).toBe('');
+  });
   it('[CALENDAR-07] a value beyond max keeps the month; a cleared value puts the tab stop back on today', () => {
     vi.useFakeTimers({ now: new Date('2026-10-14T09:00:00Z'), toFake: ['Date'] });
     const root = mount('<div data-hw-locale="en-GB" data-hw-value="2026-10-20" data-hw-max="2026-12-31" aria-label="Date"></div>'); const controller = createCalendar(root);
@@ -71,7 +76,7 @@ describe('calendar parity', () => {
   });
   it('[RESET-01] [RESET-02] [RESET-03] [RESET-06] a native reset restores the authored value and notifies once when it changed', async () => {
     const form = mount('<form><div data-hw-locale="en-GB" data-hw-value="2026-10-28" data-hw-name="day" aria-label="Date"></div></form>') as HTMLFormElement;
-    const root = form.firstElementChild as HTMLElement; const changed = vi.fn(); const events = vi.fn(); root.addEventListener('hw:change', events);
+    const root = form.firstElementChild as HTMLElement; const changed = vi.fn(); const events = vi.fn(); root.addEventListener('hw:change', event => { if ('value' in (event as CustomEvent).detail) events(); });
     const controller = createCalendar(root, { onValueChange: changed });
     controller.select('2026-11-05'); changed.mockClear(); events.mockClear();
     const prevent = (event: Event) => event.preventDefault(); form.addEventListener('reset', prevent); form.reset(); await Promise.resolve();
@@ -222,7 +227,7 @@ describe('date picker parity', () => {
     type(input, '1900-01-01'); controller.setCalendar('islamic-umalqura'); expect(output.textContent).toBe(''); expect(output.hidden).toBe(true); controller.destroy();
   });
   it('[FMT-06] the output is never formatted without dateStyle', () => {
-    const source = readFileSync(join(process.cwd(), 'packages/vanilla/src/calendar.ts'), 'utf8');
+    const source = ['calendar.ts', 'date-picker.ts'].map(name => readFileSync(join(process.cwd(), 'packages/vanilla/src', name), 'utf8')).join('\n');
     expect(source.match(/formatCalendarDate\([^)]*\)/gu)!.filter(call => !call.includes('dateStyle'))).toEqual([]);
   });
   it('[DATE-PICKER-08] getDayLabel names every day button of the picker calendar', () => {

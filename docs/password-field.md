@@ -3,7 +3,7 @@
 PasswordField defaults to an integrated eye toggle at the logical end of the
 input. The concealed state offers the application's `showLabel`; the revealed
 state offers its `hideLabel` with a slashed eye. Both texts are required in
-every adapter; the component has no wording of its own. The decorative 24px mask follows the text
+every adapter; the component has no wording of its own. The decorative 20px mask (24px before 2026-12-22) follows the text
 color, including forced colors. It does not mirror in RTL. The input retains its
 comfortable/compact/mobile density height; space reserved inside the input keeps
 the password text clear of the toggle.

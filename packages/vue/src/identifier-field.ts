@@ -1,0 +1,88 @@
+import { computed, defineComponent, h, mergeProps, nextTick, ref, watch, watchEffect } from 'vue';
+import type { PropType } from 'vue';
+import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@hawiyah/core';
+import type { IdentifierFormat } from '@hawiyah/core';
+import { getIdentifierInputMode, reportViolation, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
+import { controlAttributes, fieldAppearanceProps, fieldDecorationProps, fieldStateProps, renderField, useFieldControl } from './field.js';
+import { controlHandle, needText, useFieldFocus, useFormReset, useValue } from './shared.js';
+
+/** An identity, registration or account number of a known format. Attributes reach the input. */
+export const IdentifierField = defineComponent({
+  name: 'HwIdentifierField', inheritAttrs: false,
+  props: {
+    ...fieldDecorationProps,
+    ...fieldAppearanceProps,
+    /** The canonical identifier: Latin digits, upper-case letters, no separators. It can be incomplete or invalid. */
+    modelValue: String,
+    defaultValue: { type: String, default: '' },
+    /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters, groups and check.
+     * It checks how the value is written, never that it was issued. */
+    format: { type: [String, Object] as PropType<IdentifierFormat>, required: true },
+    /** Shown once focus left the field with a value that does not have the format, or after a failed submission. */
+    invalidMessage: { type: String, required: true },
+    name: String,
+    form: String,
+    ...fieldStateProps,
+  },
+  emits: { 'update:modelValue': (_value: string) => true },
+  setup(props, { attrs, slots, emit, expose }) {
+    const element = ref<HTMLInputElement>();
+    const frame = useFieldControl(props, attrs, { element, component: 'IdentifierField' });
+    const normalize = (typed: string) => normalizeIdentifier(typed, props.format);
+    const model = useValue(() => props.modelValue, normalize(props.defaultValue), value => emit('update:modelValue', value));
+    const current = computed(() => normalize(model.value.value));
+    const violation = computed(() => getIdentifierViolation(current.value, props.format));
+    // What is shown follows from texts alone, so a format object written inline in the template changes nothing.
+    const draft = ref<string>();
+    const editing = ref(false);
+    const shown = computed(() => draft.value !== undefined && normalize(draft.value) === current.value ? draft.value : editing.value ? current.value : formatIdentifier(current.value, props.format));
+    const committed = ref(false);
+    const field = computed(() => {
+      const message = needText('IdentifierField', 'invalidMessage', props.invalidMessage);
+      return violation.value !== '' && (committed.value || frame.value.failed) ? reportViolation(frame.value, message) : frame.value;
+    });
+    const show = () => { if (element.value && element.value.value !== shown.value) element.value.value = shown.value; };
+    let composing = false;
+    let typed: string | undefined;
+    const type = (target: HTMLInputElement) => {
+      // A composed text is rewritten when its composition ends, so that the input method keeps its place.
+      if (composing) draft.value = target.value; else { rewriteInputText(target, normalize); draft.value = undefined; }
+      // A browser fills the field without focus: then the value is shown in groups at once.
+      editing.value = (target.getRootNode() as Document | ShadowRoot).activeElement === target;
+      const next = typed = normalize(target.value);
+      if (next !== current.value) model.set(next);
+      if (!getIdentifierViolation(next, props.format)) committed.value = false;
+      // Vue renders nothing when the application keeps its value.
+      void nextTick(show);
+    };
+    useFieldFocus(element, {
+      enter: () => { if (field.value.readOnly) return; if (!composing) rewriteInputText(element.value!, normalize); editing.value = true; },
+      leave: () => { editing.value = false; if (!field.value.readOnly) committed.value = violation.value !== ''; },
+    });
+    useFormReset(element, () => {
+      const initial = normalize(props.defaultValue); if (initial !== current.value) model.set(initial);
+      draft.value = undefined; committed.value = false;
+    }, show);
+    watchEffect(() => {
+      const message = needText('IdentifierField', 'invalidMessage', props.invalidMessage);
+      setOwnValidity(element.value, violation.value ? message ?? ' ' : '');
+    }, { flush: 'post' });
+    // The reader did not commit a value that the application gives.
+    watch(current, value => { if (value !== typed) { typed = value; committed.value = false; } });
+    expose(controlHandle(element));
+    return () => {
+      const mode = getIdentifierInputMode(props.format), grouped = Boolean(resolveIdentifierFormat(props.format).groups?.length);
+      return renderField(field.value, slots, [
+        h('input', mergeProps(attrs, controlAttributes(field.value), {
+          'data-size': field.value.size, 'data-variant': field.value.variant,
+          ref: element, class: 'hw-input hw-identifier-field', type: 'text', dir: 'ltr', inputmode: mode, spellcheck: 'false', autocapitalize: mode === 'text' ? 'characters' : 'off',
+          name: grouped ? undefined : props.name, form: props.form, value: shown.value,
+          onInput: (event: Event) => type(event.target as HTMLInputElement),
+          onCompositionstart: () => { composing = true; },
+          onCompositionend: (event: Event) => { composing = false; type(event.target as HTMLInputElement); },
+        })),
+        grouped && props.name && h('input', { type: 'hidden', name: props.name, form: props.form, disabled: field.value.disabled, value: current.value }),
+      ]);
+    };
+  },
+});

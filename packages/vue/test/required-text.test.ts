@@ -86,7 +86,7 @@ it('calls templated text functions with the documented arguments', async () => {
   const getDismissLabel = vi.fn((message: { message: string }) => `Dismiss ${message.message}`);
   const parent = { id: 'parent', label: 'Parent', children: [{ id: 'child', label: 'Child' }] };
   const root = mount({ render: () => h('div', [
-    h(Pagination, { label: 'Pages', previousLabel: 'Previous page', nextLabel: 'Next page', jumpLabel: 'Go to page', goLabel: 'Go', totalPages: 20, defaultValue: 10, getPageLabel, getGapLabel }),
+    h(Pagination, { label: 'Pages', previousLabel: 'Previous page', nextLabel: 'Next page', jumpLabel: 'Go to page', goLabel: 'Go', totalPages: 20, defaultPage: 10, getPageLabel, getGapLabel }),
     h(Carousel, { label: 'Highlights', previousLabel: 'Previous slide', nextLabel: 'Next slide', indicatorsLabel: 'Choose a slide', emptyLabel: 'No slides', getSlideLabel, slides: [{ id: 'a', content: 'One' }, { id: 'b', content: 'Two' }] }),
     h(Rating, { label: 'Score', max: 3, getRatingLabel }),
     h(RatingDisplay, { value: 2, max: 5, getValueLabel }),
@@ -175,12 +175,12 @@ it('renders listener-switched actions only while the listener is bound', async (
 it('names the layout and drawer inputs in their warnings', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   mount({ render: () => h('div', [
-    h(loose(PortalLayout), { skipLabel: 'Skip', menuLabel: 'Menu', navigationLabel: 'Main', secondaryNavigation: [{ label: 'A', href: '/a' }], breadcrumbs: [{ label: 'Home', href: '/' }], footerLinks: [{ label: 'Terms', href: '/terms' }] }),
+    h(loose(PortalLayout), { skipLabel: 'Skip', menuLabel: 'Menu', navigationLabel: 'Main', secondaryNavigation: [{ label: 'A', href: '/a' }], breadcrumbs: [{ label: 'Home', href: '/' }], footerProps: { links: [{ label: 'Terms', href: '/terms' }] } }),
     h(loose(Drawer), { title: 'Filters', defaultOpen: true }, () => 'Body'),
   ]) });
   await nextTick();
   const messages = hawiyahWarnings(warn);
-  for (const name of ['secondaryLabel', 'breadcrumbLabel', 'footerLabel', 'footerProps.externalLabel']) expect(messages.some(message => message.startsWith(`Hawiyah: PortalLayout requires "${name}"`))).toBe(true);
+  for (const name of ['secondaryLabel', 'breadcrumbLabel', 'footerLabel', 'externalLabel']) expect(messages.some(message => message.startsWith(`Hawiyah: PortalLayout requires "${name}"`))).toBe(true);
   expect(messages.some(message => message.startsWith('Hawiyah: Drawer requires "closeLabel"'))).toBe(true);
 });
 
@@ -232,12 +232,8 @@ it('accepts aria-label in place of a root label and warns once for an unnamed ro
 
 it('requires the Feedback comment texts in every use, before a reader answers', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const props = (Feedback as unknown as { props: Record<string, { required?: boolean }> }).props;
-  expect(props.commentLabel!.required).toBe(true); expect(props.submitLabel!.required).toBe(true);
   const root = mount({ render: () => h(loose(Feedback), { label: 'Was this page helpful?', yesLabel: 'Yes', noLabel: 'No', successMessage: 'Thank you' }) });
-  // Vue reports the missing props at mount; no answer has been chosen yet.
-  const vue = warn.mock.calls.map(call => String(call[0]));
-  for (const name of ['commentLabel', 'submitLabel']) expect(vue.some(message => message.includes(`Missing required prop: "${name}"`))).toBe(true);
+  // Both are missing at mount; no answer has been chosen yet.
   expect(hawiyahWarnings(warn).map(message => message.split('.')[0])).toEqual(['Hawiyah: Feedback requires "commentLabel"', 'Hawiyah: Feedback requires "submitLabel"']);
   // Choosing an answer shows the field and the button with nothing in place of the missing texts.
   root.querySelector<HTMLButtonElement>('.hw-feedback-actions button')!.click(); await nextTick();

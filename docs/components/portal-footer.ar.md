@@ -1,10 +1,10 @@
 ---
 source:
   summary: 0b978b59270f
-  example: 9e2a26bd497a
+  example: 1ec479313f6d
   variants-and-states: dfc8f80aaa7d
-  api: c02a3a2c59cf
-  accessibility: f1f1c94c6291
+  api: 3c29981702c2
+  accessibility: d673d8cf4a13
   rtl-and-localisation: 629209572af0
   platforms-code-reference: b8d2dc26e403
 ---
@@ -47,7 +47,7 @@ source:
       ],
     },
   ]}
-  legal="بوابة المثال، جميع الحقوق محفوظة."
+  copyright="بوابة المثال، جميع الحقوق محفوظة."
   legalLinks={[
     { label: 'سياسة الخصوصية', href: '/privacy' },
     { label: 'شروط الاستخدام', href: '/terms' },
@@ -216,11 +216,9 @@ template: `<hw-portal-footer supportLabel="الدعم" externalLabel="يُفتح
 | الخيار | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- |
 | `class` | `'hw-portal-footer'` | `true` | — |
+| `data-on-color` | `boolean` | `false` | — |
 
-> [!NOTE]
-> تُقرأ هذه الأصناف والخصائص من ورقة الأنماط المنشورة، وهي خارج الواجهة المستقرة للإصدار 0.3.0.
-
-ليس لتذييل المنصة متحكم في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصر `footer` بالصنف `hw-portal-footer`. وداخله يحتوي عنصر `div` بالصنف `hw-portal-footer-main` على المجموعات، ويحتوي عنصر `div` بالصنف `hw-portal-footer-bottom` على النص القانوني والروابط القانونية. ومنطقة العلامة عنصر `div` بالصنف `hw-portal-footer-brand`، يحتوي على عنصر `div` اختياري بالصنف `hw-portal-footer-brand-marks` للصور أو للاسم، وعلى فقرة للوصف. وكل مجموعة روابط عنصر `nav` بالصنف `hw-portal-footer-group`، مع الخاصية `aria-label` وعنصر عنوان من المستوى الثاني بالنص نفسه، تليه قائمة بالصنف `hw-portal-footer-links`. ويحتوي قسم بالصنف `hw-portal-footer-support` وعنصر `div` بالصنف `hw-portal-footer-support-content` على محتوى الدعم؛ وتقع الروابط القانونية في عنصر `nav` بالصنف `hw-portal-footer-legal`، ويحتوي `hw-portal-footer-partners` على صور الشركاء. ويحمل الرابط الذي يفتح نافذة جديدة الصنف `hw-portal-footer-external` الخاص بالمؤشر ونصًا بالصنف `hw-sr-only` يذكر هذا السلوك. واكتب الخاصية `aria-label` على كل عنصر `nav` وعلى قسم الدعم، وعلى شعارات العلامة مع `role="group"` عندما لا تحتوي العلامة إلا على صور.
+ليس لتذييل المنصة متحكم في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصر `footer` بالصنف `hw-portal-footer`. وداخله يحتوي عنصر `div` بالصنف `hw-portal-footer-main` على المجموعات، ويحتوي عنصر `div` بالصنف `hw-portal-footer-bottom` على النص القانوني والروابط القانونية. ومنطقة العلامة عنصر `div` بالصنف `hw-portal-footer-brand`، يحتوي على عنصر `div` اختياري بالصنف `hw-portal-footer-brand-marks` للصور أو للاسم، وعلى فقرة للوصف. وكل مجموعة روابط عنصر `nav` بالصنف `hw-portal-footer-group`، مع الخاصية `aria-label` وعنصر عنوان بالنص نفسه، من المستوى الثاني أو من المستوى الذي تحتاج إليه الصفحة، تليه قائمة بالصنف `hw-portal-footer-links`. ويحتوي قسم بالصنف `hw-portal-footer-support` وعنصر `div` بالصنف `hw-portal-footer-support-content` على محتوى الدعم؛ وتقع الروابط القانونية في عنصر `nav` بالصنف `hw-portal-footer-legal`، ويحتوي `hw-portal-footer-partners` على صور الشركاء. ويحمل الرابط الذي يفتح نافذة جديدة الصنف `hw-portal-footer-external` الخاص بالمؤشر ونصًا بالصنف `hw-sr-only` يذكر هذا السلوك. واكتب الخاصية `aria-label` على كل عنصر `nav` وعلى قسم الدعم، وعلى شعارات العلامة مع `role="group"` عندما لا تحتوي العلامة إلا على صور.
 
 ### React
 
@@ -231,18 +229,19 @@ template: `<hw-portal-footer supportLabel="الدعم" externalLabel="يُفتح
 | `brand` | `ReactNode` | `false` | — |
 | `brandLabel` | `string` | `false` | — |
 | `description` | `ReactNode` | `false` | — |
-| `legal` | `ReactNode` | `false` | — |
 | `groups` | `readonly PortalFooterGroup[]` | `false` | `[]` |
 | `partners` | `ReactNode` | `false` | — |
-| `externalLabel` | `string` | `true` | — |
+| `externalLabel` | `string` | `false` | — |
 | `links` | `readonly PortalFooterLink[]` | `false` | — |
 | `legalLinks` | `readonly PortalFooterLink[]` | `false` | `[]` |
 | `legalLinksLabel` | `string` | `false` | — |
 | `support` | `ReactNode` | `false` | — |
 | `supportLabel` | `string` | `false` | — |
 | `navigationLabel` | `string` | `false` | — |
+| `copyright` | `ReactNode` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-الخاصية `externalLabel` مطلوبة: فهي النص الذي تقرؤه التقنيات المساعدة بعد الرابط الذي يحمل `external`. وتعرض الخاصية `links` مجموعة التنقل الأولى، وتحتاج إلى `navigationLabel`، الذي يسمّي المنطقة ويكون عنوانها. ولكل بند من `groups` الحقلان `title` و`links`؛ ويسمّي العنوان المنطقة ويكون عنوانها، وتُحذف المجموعة التي ليس فيها روابط. ولكل رابط الحقول `label` و`href` والحقل الاختياري `external`؛ وعند كتابته يُفتح الرابط في نافذة جديدة بنوعي الرابط noopener وnoreferrer، ويعرض مؤشرًا. وتعرض الخاصية `legalLinks` منطقة تنقل في الأسفل، وتحتاج إلى `legalLinksLabel`، والخاصية `legal` هي سطر النص الذي يسبقها. والخاصية `brand` محتوى قابل للعرض لمنطقة العلامة، مثل الصور أو الاسم؛ وتسمّي `brandLabel` هذه المنطقة مجموعةً، وهي الاسم الميسّر للعلامة التي لا تحتوي إلا على صور. والخاصية `description` فقرة في منطقة العلامة. وتعرض الخاصية `support` قسمًا اسمه وعنوانه قيمة `supportLabel`، وتُعرض الخاصية `partners` في الأسفل، وتُعرض العناصر الأبناء في منطقة إضافية من المنطقة الرئيسية. ويوفّر التطبيق كل تسمية وكل عنوان وكل نص؛ والقيمة الافتراضية لـ`groups` و`legalLinks` مصفوفة فارغة، ويقبل المكوّن أيضًا خصائص عنصر `footer`.
+الخاصية `externalLabel` هي النص الذي تقرؤه التقنيات المساعدة بعد الرابط الذي يحمل `external`. واكتبها هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. وتعرض الخاصية `links` مجموعة التنقل الأولى، وتحتاج إلى `navigationLabel`، الذي يسمّي المنطقة ويكون عنوانها. ولكل بند من `groups` الحقلان `title` و`links`؛ ويسمّي العنوان المنطقة ويكون عنوانها، وتُحذف المجموعة التي ليس فيها روابط. ولكل رابط الحقول `label` و`href` والحقل الاختياري `external`؛ وعند كتابته يُفتح الرابط في نافذة جديدة بنوعي الرابط noopener وnoreferrer، ويعرض مؤشرًا. وتعرض الخاصية `legalLinks` منطقة تنقل في الأسفل، وتحتاج إلى `legalLinksLabel`، والخاصية `copyright` هي سطر النص الذي يسبقها. والخاصية `brand` محتوى قابل للعرض لمنطقة العلامة، مثل الصور أو الاسم؛ وتسمّي `brandLabel` هذه المنطقة مجموعةً، وهي الاسم الميسّر للعلامة التي لا تحتوي إلا على صور. والخاصية `description` فقرة في منطقة العلامة. وتعرض الخاصية `support` قسمًا اسمه وعنوانه قيمة `supportLabel`، وتُعرض الخاصية `partners` في الأسفل، وتُعرض العناصر الأبناء في منطقة إضافية من المنطقة الرئيسية. ويوفّر التطبيق كل تسمية وكل عنوان وكل نص؛ والقيمة الافتراضية لـ`groups` و`legalLinks` مصفوفة فارغة. وتضبط `headingLevel` مستوى عناوين المجموعات وقسم الدعم، من 1 إلى 6، وهو 2 عندما لا تُكتب؛ ويقبل المكوّن أيضًا خصائص عنصر `footer`.
 
 ### Vue
 
@@ -260,13 +259,14 @@ template: `<hw-portal-footer supportLabel="الدعم" externalLabel="يُفتح
 | `navigationLabel` | prop | `string` | `false` | — |
 | `legalLinksLabel` | prop | `string` | `false` | — |
 | `supportLabel` | prop | `string` | `false` | — |
-| `externalLabel` | prop | `string` | `true` | — |
+| `externalLabel` | prop | `string` | `false` | — |
 | `brand` | slot | — | `false` | — |
 | `support` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
 | `partners` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-الخاصية `externalLabel` مطلوبة، وتقرؤها التقنيات المساعدة بعد الرابط الذي يحمل `external`. وتعرض الخاصية `links` مجموعة التنقل الأولى وتحتاج إلى `navigationLabel`، وتعرض الخاصية `groups` مجموعات أخرى تُسمّى بقيمة `title` في كل منها، وتعرض الخاصية `legalLinks` منطقة التنقل القانونية وتحتاج إلى `legalLinksLabel`؛ والقيمة الافتراضية لـ`links` و`groups` و`legalLinks` مصفوفة فارغة. ولكل رابط الحقول `label` و`href` والحقل الاختياري `external`، ويُفتح الرابط الخارجي في نافذة جديدة بنوعي الرابط noopener وnoreferrer. والخاصية `copyright` هي سطر النص في الأسفل، ويسمّيها Vue `copyright` بينما يسمّيها React `legal`. والخاصية `brand` نص يكتبه المكوّن في عنصر `strong` بعد محتوى المنفذ `brand`، وتسمّي `brandLabel` هذه المنطقة مجموعةً. والخاصية `description` فقرة في منطقة العلامة. ويعرض المنفذ `support` قسمًا تسمّيه `supportLabel`، ويُعرض المنفذ `partners` في الأسفل، ويُعرض المنفذ الافتراضي في منطقة إضافية من المنطقة الرئيسية. ويسرد الجدول المنافذ الأربعة لأن الإصدار المنشور يقرؤها؛ ولا يعرّف التصريح نوع أي منها.
+تقرأ التقنيات المساعدة الخاصية `externalLabel` بعد الرابط الذي يحمل `external`. واكتبها هنا، أو مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`. وتعرض الخاصية `links` مجموعة التنقل الأولى وتحتاج إلى `navigationLabel`، وتعرض الخاصية `groups` مجموعات أخرى تُسمّى بقيمة `title` في كل منها، وتعرض الخاصية `legalLinks` منطقة التنقل القانونية وتحتاج إلى `legalLinksLabel`؛ والقيمة الافتراضية لـ`links` و`groups` و`legalLinks` مصفوفة فارغة. ولكل رابط الحقول `label` و`href` والحقل الاختياري `external`، ويُفتح الرابط الخارجي في نافذة جديدة بنوعي الرابط noopener وnoreferrer. والخاصية `copyright` هي سطر النص في الأسفل. وتضبط `headingLevel` مستوى عناوين المجموعات وقسم الدعم، من 1 إلى 6. والخاصية `brand` نص يكتبه المكوّن في عنصر `strong` بعد محتوى المنفذ `brand`، وتسمّي `brandLabel` هذه المنطقة مجموعةً. والخاصية `description` فقرة في منطقة العلامة. ويعرض المنفذ `support` قسمًا تسمّيه `supportLabel`، ويُعرض المنفذ `partners` في الأسفل، ويُعرض المنفذ الافتراضي في منطقة إضافية من المنطقة الرئيسية. ويسرد الجدول المنافذ الأربعة لأن الإصدار المنشور يقرؤها؛ ولا يعرّف التصريح نوع أي منها.
 
 ### Angular
 
@@ -284,19 +284,20 @@ template: `<hw-portal-footer supportLabel="الدعم" externalLabel="يُفتح
 | `legalLinks` | input | `readonly HwPortalFooterLink[]` | `false` | `[]` |
 | `legalLinksLabel` | input | `string` | `false` | `''` |
 | `supportLabel` | input | `string` | `false` | `''` |
-| `externalLabel` | input | `string` | `true` | — |
+| `externalLabel` | input | `string` | `false` | `''` |
 | `[hwFooterBrand]` | content | — | `false` | — |
 | `[hwFooterSupport]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
 | `[hwFooterPartners]` | content | — | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-يُطبَّق `HwPortalFooterComponent` على `hw-portal-footer`، ويعرض عنصر `footer` داخل العنصر المضيف. والمُدخل `externalLabel` مطلوب، وتقرؤه التقنيات المساعدة بعد الرابط الذي يحمل `external`. ويعرض المُدخل `links` مجموعة التنقل الأولى ويحتاج إلى `navigationLabel`، ويعرض المُدخل `groups` مجموعات أخرى تُسمّى بقيمة `title` في كل منها، ويعرض المُدخل `legalLinks` منطقة التنقل القانونية ويحتاج إلى `legalLinksLabel`. ولكل رابط الحقول `label` و`href` والحقل الاختياري `external`، ويُفتح الرابط الخارجي في نافذة جديدة بنوعي الرابط noopener وnoreferrer. والمُدخل `copyright` هو سطر النص في الأسفل. والمُدخل `brand` نص يكتبه المكوّن في عنصر `strong`، بعد أي محتوى يحمل `hwFooterBrand`، ويسمّي `brandLabel` هذه المنطقة مجموعةً. والمُدخل `description` فقرة في منطقة العلامة. ويملأ المحتوى الذي يحمل `hwFooterSupport` قسم الدعم، الذي لا يظهر إلا عندما يكون فيه محتوى، ويحتاج عندئذ إلى `supportLabel`؛ وإلا بقي القسم في المستند بالخاصية `hidden`، دون عنوان ودون اسم. ويُعرض المحتوى الذي يحمل `hwFooterPartners` في الأسفل، ويُعرض المحتوى الآخر في منطقة إضافية من المنطقة الرئيسية.
+يُطبَّق `HwPortalFooterComponent` على `hw-portal-footer`، ويعرض عنصر `footer` داخل العنصر المضيف. وتقرأ التقنيات المساعدة المُدخل `externalLabel` بعد الرابط الذي يحمل `external`. واكتبه هنا، أو مرة واحدة لكل المكوّنات في `provideHawiyah`. ويعرض المُدخل `links` مجموعة التنقل الأولى ويحتاج إلى `navigationLabel`، ويعرض المُدخل `groups` مجموعات أخرى تُسمّى بقيمة `title` في كل منها، ويعرض المُدخل `legalLinks` منطقة التنقل القانونية ويحتاج إلى `legalLinksLabel`. ولكل رابط الحقول `label` و`href` والحقل الاختياري `external`، ويُفتح الرابط الخارجي في نافذة جديدة بنوعي الرابط noopener وnoreferrer. والمُدخل `copyright` هو سطر النص في الأسفل. ويضبط المُدخل `headingLevel` مستوى عناوين المجموعات وقسم الدعم، من 1 إلى 6. والمُدخل `brand` نص يكتبه المكوّن في عنصر `strong`، بعد أي محتوى يحمل `hwFooterBrand`، ويسمّي `brandLabel` هذه المنطقة مجموعةً. والمُدخل `description` فقرة في منطقة العلامة. ويملأ المحتوى الذي يحمل `hwFooterSupport` قسم الدعم، الذي لا يظهر إلا عندما يكون فيه محتوى، ويحتاج عندئذ إلى `supportLabel`؛ وإلا بقي القسم في المستند بالخاصية `hidden`، دون عنوان ودون اسم. ويُعرض المحتوى الذي يحمل `hwFooterPartners` في الأسفل، ويُعرض المحتوى الآخر في منطقة إضافية من المنطقة الرئيسية.
 
 ## إمكانية الوصول
 
 يعرض تذييل المنصة عنصر `footer` أصليًا، يعرضه المتصفح معلَمَ معلومات المحتوى (contentinfo) في الصفحة عندما لا يقع داخل عنصر `article` أو `aside` أو `main` أو `nav` أو `section`. وكل مجموعة روابط عنصر `nav` له اسم ميسّر، فيستطيع القارئ الذي يتنقّل بين المعالم أن يميّز بين المجموعات.
 
-- للمجموعة عنصر عنوان من المستوى الثاني يكرّر اسمها، فيمكن تصفّح التذييل بالعناوين أيضًا. ضع التذييل بعد المحتوى الرئيسي، في صفحة يسمح ترتيب العناوين فيها بعناوين من المستوى الثاني في ذلك الموضع.
+- للمجموعة عنصر عنوان يكرّر اسمها، فيمكن تصفّح التذييل بالعناوين أيضًا. وهو من المستوى الثاني ما لم تضبط `headingLevel` مستوى آخر. ضع التذييل بعد المحتوى الرئيسي، بعناوين من مستوى يسمح به ترتيب العناوين في الصفحة في ذلك الموضع.
 - امنح كل منطقة اسمًا مختلفًا. فمنطقتا التنقل اللتان تحملان الاسم نفسه لا تتيحان للقارئ الذي يتنقّل بين المعالم أي وسيلة للتمييز بينهما، ويأخذ المكوّن كل اسم من التطبيق.
 - يفتح الرابط الذي يحمل `external` نافذة جديدة، ويعرض مؤشرًا لا تقرؤه التقنيات المساعدة، ويحمل نص `externalLabel` في اسمه، فيُبلَّغ القارئ بأن الرابط يفتح نافذة جديدة.
 - عندما لا تحتوي العلامة إلا على صور، اكتب `brandLabel` ليكون للمنطقة اسم؛ ويُبلغ React وVue عن منطقة العلامة التي ليس لها اسم عندما لا يكون للمحتوى اسم، ولا يُبلغ Angular عنها إلا في وضع التطوير.

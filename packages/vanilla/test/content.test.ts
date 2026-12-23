@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createCarousel, createCookieConsent, createDataTable, createFeedback, createToggleGroup, createTreeView } from '../src/content.js';
+import { createCarousel } from '../src/carousel.js';
+import { createCookieConsent } from '../src/cookie-consent.js';
+import { createDataTable } from '../src/data-table.js';
+import { createFeedback } from '../src/feedback.js';
+import { createToggleGroup } from '../src/toggle-group.js';
+import { createTreeView } from '../src/tree-view.js';
 
 afterEach(() => { document.body.innerHTML = ''; localStorage.clear(); vi.restoreAllMocks(); vi.useRealTimers(); });
 function mount(html: string): HTMLElement { document.body.innerHTML = html; return document.body.firstElementChild as HTMLElement; }
@@ -52,23 +57,33 @@ describe('toggle groups and feedback', () => {
     const sent = vi.fn(); const quick = createFeedback(plain, { onFeedback: sent }); plain.querySelector<HTMLButtonElement>('[data-hw-value="no"]')!.click();
     expect(sent.mock.calls).toEqual([[{ helpful: false, comment: '' }]]); expect(plain.querySelector('[data-hw-feedback-status]')!.textContent).toBe('Thanks.'); quick.destroy();
   });
+  it('[FEEDBACK-07] authored reasons: the fieldset of the chosen answer is shown, the value lists its checked boxes in order, a new answer empties it, and reset and cleanup restore the authored state', async () => {
+    const reason = (value: string, label: string, checked = false) => `<label class="hw-choice"><input class="hw-checkbox" type="checkbox" name="reason" value="${value}"${checked ? ' checked' : ''}>${label}</label>`;
+    const form = mount(`<form><div class="hw-feedback" data-hw="feedback" role="group" aria-label="Helpful?" data-hw-success-message="Thanks."><div class="hw-feedback-actions"><button type="button" data-hw-value="yes" aria-pressed="false">Yes</button><button type="button" data-hw-value="no" aria-pressed="true">No</button></div><input type="hidden" name="helpful" value="no" data-hw-feedback-value><div class="hw-feedback-comment" data-hw-feedback-comment><fieldset class="hw-field hw-feedback-reasons" data-hw-feedback-reasons="yes"><legend class="hw-label">Why?</legend>${reason('clear', 'Clear')}${reason('quick', 'Quick')}</fieldset><fieldset class="hw-field hw-feedback-reasons" data-hw-feedback-reasons="no"><legend class="hw-label">Why?</legend>${reason('unclear', 'Unclear')}${reason('missing', 'Missing', true)}${reason('old', 'Out of date')}</fieldset><textarea></textarea><button type="button" data-hw-feedback-submit>Send</button></div><p role="status" data-hw-feedback-status></p></div></form>`);
+    const root = form.firstElementChild as HTMLElement; const before = root.outerHTML; const changed = vi.fn(); const controller = createFeedback(root, { onValueChange: changed });
+    const [yesSet, noSet] = [...root.querySelectorAll<HTMLFieldSetElement>('fieldset')]; const boxes = (set: Element) => [...set.querySelectorAll<HTMLInputElement>('input')];
+    expect(controller.value).toEqual({ helpful: false, comment: '', reasons: ['missing'] }); expect([yesSet!.hidden, noSet!.hidden]).toEqual([true, false]);
+    boxes(noSet!)[2]!.click(); boxes(noSet!)[0]!.click();
+    expect(changed.mock.calls.at(-1)).toEqual([{ helpful: false, comment: '', reasons: ['unclear', 'missing', 'old'] }]); expect(new FormData(form).getAll('reason')).toEqual(['unclear', 'missing', 'old']);
+    controller.select(true);
+    expect(changed.mock.calls.at(-1)).toEqual([{ helpful: true, comment: '', reasons: [] }]); expect([yesSet!.hidden, noSet!.hidden]).toEqual([false, true]); expect(boxes(noSet!).some(box => box.checked)).toBe(false);
+    boxes(yesSet!)[1]!.click(); expect(controller.value.reasons).toEqual(['quick']);
+    controller.setReasons(['clear', 'unknown', 'quick']); expect(controller.value.reasons).toEqual(['clear', 'quick']); expect(boxes(yesSet!).map(box => box.checked)).toEqual([true, true]);
+    root.setAttribute('aria-disabled', 'true'); await Promise.resolve(); expect(yesSet!.disabled).toBe(true); root.removeAttribute('aria-disabled'); await Promise.resolve();
+    changed.mockClear(); form.reset(); await Promise.resolve();
+    expect(controller.value).toEqual({ helpful: false, comment: '', reasons: ['missing'] }); expect(boxes(noSet!).map(box => box.checked)).toEqual([false, true, false]); expect(changed).toHaveBeenCalledOnce();
+    controller.select(true); boxes(yesSet!)[0]!.click(); controller.destroy(); expect(root.outerHTML).toBe(before); expect(boxes(noSet!).map(box => box.checked)).toEqual([false, true, false]);
+  });
 });
 
 describe('cookie consent', () => {
-  it('persists only with an explicit storage key and restores visibility on cleanup', () => {
+  it('[CONSENT-06] stores nothing and restores visibility on cleanup', () => {
     const root = mount(`<section data-hw="cookie-consent"><button data-hw-consent="accepted">Accept optional</button><button data-hw-consent="rejected">Reject optional</button></section>`);
     const before = root.outerHTML; const writes = vi.spyOn(Storage.prototype, 'setItem'); const changed = vi.fn(); root.addEventListener('hw:change', changed);
     const controller = createCookieConsent(root); root.querySelector<HTMLButtonElement>('button')!.click();
     expect(controller.open).toBe(false); expect(root.hidden).toBe(true); expect(writes).not.toHaveBeenCalled(); expect(changed).toHaveBeenCalledTimes(2);
     controller.destroy(); controller.destroy(); expect(root.outerHTML).toBe(before);
-    const persistent = createCookieConsent(root, {storageKey: 'hawiyah-test-consent'}); persistent.choose('rejected'); expect(localStorage.getItem('hawiyah-test-consent')).toBe('rejected'); persistent.destroy();
-    const restored = createCookieConsent(root, {storageKey: 'hawiyah-test-consent'}); expect(restored.open).toBe(false); expect(root.hidden).toBe(true); restored.destroy(); expect(root.outerHTML).toBe(before);
-  });
-
-  it('still emits a choice when the browser denies persistence', () => {
-    const root = mount(`<section><button data-hw-consent="accepted">Accept</button></section>`); const changed = vi.fn();
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new DOMException('Blocked'); }); vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('Blocked'); });
-    const controller = createCookieConsent(root, {storageKey: 'denied', onConsent: changed}); controller.choose('accepted'); expect(changed).toHaveBeenCalledWith('accepted'); expect(root.hidden).toBe(true); controller.destroy();
+    const stored = createCookieConsent(root, {open: false}); expect(stored.open).toBe(false); expect(root.hidden).toBe(true); stored.destroy(); expect(root.outerHTML).toBe(before);
   });
 });
 
@@ -106,11 +121,11 @@ describe('tree navigation', () => {
 });
 
 describe('carousel', () => {
-  it('bounds navigation, announces position, and preserves slide content and authored state', () => {
-    const root = mount(`<section data-hw="carousel" data-hw-slide-label="{position} of {total}" data-hw-empty-label="No slides" aria-label="Featured"><div><article data-hw-slide><a href="#one">First</a></article><article data-hw-slide hidden><a href="#two">Second</a></article></div><button data-hw-previous>Previous</button><span data-hw-carousel-status role="status">Ready</span><button data-hw-next>Next</button></section>`); const before = root.outerHTML; const changed = vi.fn(); const controller = createCarousel(root, {onValueChange: changed});
+  it('[INDEX-01] [INDEX-02] bounds navigation, reports the index once, announces position, and preserves slide content and authored state', () => {
+    const root = mount(`<section data-hw="carousel" data-hw-slide-label="{position} of {total}" data-hw-empty-label="No slides" aria-label="Featured"><div><article data-hw-slide><a href="#one">First</a></article><article data-hw-slide hidden><a href="#two">Second</a></article></div><button data-hw-previous>Previous</button><span data-hw-carousel-status role="status">Ready</span><button data-hw-next>Next</button></section>`); const before = root.outerHTML; const changed = vi.fn(); const controller = createCarousel(root, {onIndexChange: changed}); const details: unknown[] = []; root.addEventListener('hw:change', event => details.push((event as CustomEvent).detail));
     const previous = root.querySelector<HTMLButtonElement>('[data-hw-previous]')!; const next = root.querySelector<HTMLButtonElement>('[data-hw-next]')!;
     expect(previous.disabled).toBe(false); expect(previous.getAttribute('aria-disabled')).toBe('true'); expect(root.querySelector('[data-hw-carousel-status]')!.textContent).toBe('1 of 2');
-    next.click(); expect(controller.index).toBe(1); expect(next.getAttribute('aria-disabled')).toBe('true'); expect(root.querySelector<HTMLElement>('[data-hw-slide]')!.hidden).toBe(true); expect(changed).toHaveBeenCalledWith(1);
+    next.click(); expect(controller.index).toBe(1); expect(next.getAttribute('aria-disabled')).toBe('true'); expect(root.querySelector<HTMLElement>('[data-hw-slide]')!.hidden).toBe(true); expect(changed).toHaveBeenCalledWith(1); expect(details).toEqual([{index: 1}]);
     controller.next(); expect(changed).toHaveBeenCalledTimes(1); controller.destroy(); controller.destroy(); expect(root.outerHTML).toBe(before);
     const looping = createCarousel(root, {loop: true}); looping.previous(); expect(looping.index).toBe(1); looping.next(); expect(looping.index).toBe(0); looping.destroy();
   });

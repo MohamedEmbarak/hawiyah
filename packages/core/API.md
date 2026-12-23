@@ -1,25 +1,58 @@
-# Behavior contracts (0.2)
+# Behavior contracts
 
 Frameworks own their rendered trees. Core exports pure utilities and optional DOM
 lifecycle helpers; it does not render components. Vanilla enhances existing markup.
-This is the public 0.2 source preview. Package publication remains disabled;
-build and consume these APIs through the workspace until an npm release is announced.
+Adapters document their own props and events; this page specifies the functions
+an application imports from `@hawiyah/core` and the behavior the adapters share.
+The [versioning policy](../../docs/versioning.md) says what may change. The entry
+`@hawiyah/core/internal` is not part of it: see [Internal functions](#internal-functions).
 
 ## Core
 
 - `Direction = 'ltr' | 'rtl'`; `Orientation = 'horizontal' | 'vertical'`.
-- `Option = { value: string; label: string; disabled?: boolean }`.
-- `normalizeSearch(string)` folds Arabic diacritics/tatweel and alef variants,
-  Unicode compatibility forms, case and redundant whitespace. It does not alter
-  displayed text or values.
-- `filterOptions<T extends Option>(readonly T[], query): T[]` matches normalized
-  labels and preserves option objects, order and disabled options.
-- `getNextEnabledIndex(current, key, items, direction='ltr',
-  orientation='horizontal')` wraps arrows, skips disabled options, supports
-  Home/End, and returns -1 if none are enabled. Horizontal arrows follow visual
-  direction; vertical arrows do not change with RTL. Unhandled keys keep current.
+- `Option = { value: string; label: string; disabled?: boolean; keywords?:
+  readonly string[]; description?: string; group?: string; icon?: IconName;
+  disabledReason?: string; exclusive?: boolean; divider?: { label?: string } }`.
+  `keywords` are extra search terms (synonyms, abbreviations) that filtering
+  matches; no adapter displays them. `description` is a second text: RadioGroup
+  and CheckboxGroup show it under the label. The table of a component says which
+  of the others it shows. `exclusive` is an answer that rules out all others, such as
+  "None of these": checking it clears them, and checking another one clears it.
+- `groupOptions<T extends { group?: string }>(readonly T[]): { label?: string;
+  options: T[] }[]` gathers the options of each `group` where the first of them
+  stands. Options without a group stay in their place, each run of them as an
+  entry without a `label`. A list shows its options in this order, and its keys
+  follow it: `groupOptions(options).flatMap(group => group.options)`.
+- `normalizeSearch(string)` folds Unicode compatibility forms, combining marks
+  (Arabic diacritics and Latin accents), tatweel, case and redundant whitespace,
+  the Arabic letter variants: أ إ آ ٱ to ا, ؤ to و, ئ ى ی to ي, ة to ه and
+  ک to ك, and the Arabic-Indic and Persian digits to 0 to 9. Signs that nobody
+  sees go as well, such as the direction marks that Intl writes into an Arabic
+  date, so a typed 23/12/2026 finds it. It does not alter displayed text or
+  values. Apart from these letters, digits and signs, other scripts fold as they
+  did before these variants were added.
+- `filterOptions<T extends Option>(readonly T[], query): T[]` keeps the options
+  whose normalized label, or whose normalized keywords read in order as one run
+  of words, contain the normalized query. It preserves option objects, order and
+  disabled options; an empty query keeps every option.
+- `getOptionSegments(label, query): { text: string; match: boolean }[]` cuts the
+  label of an option that `filterOptions` found, so that a template can mark the
+  match, for example in `<mark>`. The query counts as one text, and its first
+  place in the label is marked; a match by `keywords` marks nothing.
+  `getMatchSegments(text, query)` marks every place of every word of the query,
+  as the results of a search need it. Both compare as `normalizeSearch` folds and
+  return the original letters: the pieces joined are the text again, none is
+  empty, and a letter is never cut from its vowel marks or its tatweel.
 - `formatNumber(value, { locale, ...Intl.NumberFormatOptions })`. `locale` is a
   required BCP 47 tag or priority list of tags (`string | string[]`).
+- `SAUDI_RIYAL_SIGN` is `'⃁'`. `formatRiyalToParts(value, { locale,
+  ...number options })` formats an amount in Saudi riyals as Intl parts with
+  Latin digits: Intl places the currency and keeps its spaces and direction
+  marks, and only the currency part changes, from Intl's SAR label to U+20C1.
+  English puts the sign before the number; `ar-SA` puts it after the number,
+  which shows to its left in right-to-left text. `formatRiyal` joins the parts
+  into one string. The style, the currency (`SAR`) and its display are fixed;
+  `locale` is required. See docs/saudi-riyal.md for the accessible pattern.
 - `formatDate(Date|number|string, { locale, calendar='gregory',
   timeZone='Asia/Riyadh', ...Intl.DateTimeFormatOptions })`. `locale` is
   required. The calendar and time zone defaults are not locale choices. Use ISO
@@ -27,29 +60,16 @@ build and consume these APIs through the workspace until an npm release is annou
   direction are independent. This general formatter uses the runtime's Intl
   calendar data; use `formatCalendarDate` below for canonical picker-compatible
   Hijri date-only formatting.
-- No default locale: `formatNumber`, `formatDate`, `sortRows`,
-  `getCalendarMonth` and `formatCalendarDate` have no built-in locale and never
+- No default locale: `formatNumber`, `formatRiyal`, `formatRiyalToParts`,
+  `formatDate`, `sortRows`, `getCalendarMonth` and `formatCalendarDate` have no
+  built-in locale and never
   fall back to the locale of the host. The options argument is required, a
   missing `locale` is a type error, and at run time a missing, empty or
   non-string locale throws `TypeError: Hawiyah: <helper> requires a locale from
-  the application. There is no default locale.` Adapters test for a missing
-  locale with `requireText(component, 'locale', locale)` before they call a
-  helper, so a component warns in development and never throws.
-- `createCleanup()` returns `{ add(fn), listen(target,type,listener,options?),
-  destroy(), destroyed }`; destroy is idempotent, listeners are removed, and
-  adding after destruction immediately cleans up.
-- `getDirection(element)`, `isDisabled(element)`, `restoreFocus(element)` are
-  optional DOM helpers, with no browser globals touched at import.
-- `createComboboxState(options, value='')` and
-  `transitionCombobox(state, event, options)` share the combobox transitions.
-  State is `{value, query, open, activeIndex}`; activeIndex addresses
-  `getComboboxOptions(state, options)`. That helper returns all options while a
-  committed value is present, and filters by query after editing. Events are `{type:'input', query}`,
-  `{type:'open'}`, `{type:'close'}`, `{type:'navigate', key}` (ArrowDown, ArrowUp,
-  Home, End), `{type:'select', value}`, `{type:'reset', value?}`. Input clears
-  committed value and opens; close resets activeIndex and preserves query;
-  only explicit select commits an enabled option. Adapters close on Escape,
-  Tab, blur and outside interaction, and reset to their initial value on form reset.
+  the application. There is no default locale.` A component without its
+  `locale` warns in development and never throws.
+- `getDirection(element)` is the direction of an element in the page, `'ltr'` or
+  `'rtl'`, so a script moves with the arrow keys the way the reader sees.
 
 ### Expanded pure helpers
 
@@ -57,14 +77,11 @@ build and consume these APIs through the workspace until an npm release is annou
   capacities become 5. `normalizeRatingValue(value,max)` clamps finite scores to
   0…max while preserving fractions; nonfinite scores become 0. Integer rating
   inputs floor the normalized score, while aggregate displays retain fractions.
-- `normalizePaginationTotal(total)` floors/clamps finite totals to positive
-  safe integers, with fallback 1. `normalizePaginationPage(page,total)` floors
-  and clamps a finite page to 1…total, with fallback 1.
 - `getPaginationItems(page,total,siblingCount=1): PaginationItem[]` returns
   bounded visible page numbers and inclusive `{start,end}` gaps. The sibling
   radius floors/clamps to 0…5, defaulting to 1 for nonfinite values. Empty or
   single-page gaps become direct page numbers. It never allocates every page.
-
+  `total` and `page` are floored and held inside 1…total first.
 - `normalizeDigits(value)` converts Arabic-Indic/Eastern Arabic digits to ASCII.
 - `normalizePinInput(raw, length, previous?, inputType?)` returns the digits of a
   one-time code: digits are normalized, every other character is removed, and
@@ -72,8 +89,6 @@ build and consume these APIs through the workspace until an npm release is annou
   digits. When a typed character (`inputType === 'insertText'`) would exceed the
   length and `previous` is given, `previous` is returned. Adapters therefore set
   no native `maxlength` on the input.
-- `clampRange([lower,upper], min, max, changed:'lower'|'upper')` clamps the moved
-  thumb to its peer; finite ordered bounds are required.
 - `sortRows(rows, key, 'ascending'|'descending', locale)` returns a stable
   immutable sort; numbers compare numerically, strings use Intl.Collator for the
   required `locale` (`string | string[]`, no default), and missing values remain
@@ -109,15 +124,34 @@ build and consume these APIs through the workspace until an npm release is annou
 - `SaudiUmalquraCalendar` implements @internationalized/date's Calendar interface
   for the same bounded reference; it has no civil-calendar fallback. Its table
   provenance and third-party license are bundled with core.
+- `parseDateFields({day,month,year}, {calendar?,min?,max?})` reads three texts as
+  one date and returns `{value,violation,part}`: the Gregorian ISO date, or `''` with
+  the first violation (`'empty'`, `'incomplete'`, `'invalid'`, `'unsupported'`) and the
+  part to correct. It accepts Arabic and Persian digits. DateFields itself submits the
+  ISO date; use this function for texts that arrive in three parts.
+  `getDateFieldParts(iso, calendar?)` is the way back.
+- `identifierFormats` holds the packaged formats of IdentifierField.
+  `normalizeIdentifier(text, format)` returns the canonical value,
+  `formatIdentifier(value, format)` the grouped text for display, and
+  `getIdentifierViolation(value, format)` `'incomplete'`, `'invalid'` or `''`. A value of the
+  right form is not a verified one: nothing looks a number up.
+- `getStepProgress(index, total)` is the percentage at a zero-based step, that step
+  included; 0 without steps.
 - `layoutStyles(props)` and its `LayoutProps`/`Responsive` types emit CSS variables
   for the shared layout primitives, without browser or viewport reads.
 
 ## Vanilla
 
-`enhance(root?: ParentNode): () => void` initializes descendants (and the root,
-if it matches) with supported `data-hw` hooks, including tabs, dialog, combobox,
-tooltip and pagination. [The expansion contract](../vanilla/EXPANSION-API.md) lists
-the additional control, calendar, disclosure and content hooks. Repeated
+`enhance(root?: ParentNode, options?: EnhanceOptions): () => void` initializes
+descendants (and the root, if it matches) with supported `data-hw` hooks, including
+tabs, dialog, combobox, tooltip and pagination. `options` are `HawiyahSettings`, the
+texts, the language and the calendar that the controllers in the root share (see
+[Application text](#application-text)), and `onError` and `observe`. A second call with
+other values updates the controllers in place. An element whose markup has a mistake stays
+as it was written and all others start; [the package README](../vanilla/README.md#start)
+describes `onError`, `observe` and `getController`.
+[The expansion contract](../vanilla/EXPANSION-API.md) lists the additional control,
+calendar, disclosure and content hooks. Repeated
 enhancement shares existing controllers; each cleanup releases its registration.
 Only the last release destroys the controller. Direct controllers must be
 destroyed by their owner; all `destroy()` methods are idempotent. Cleanup restores
@@ -165,7 +199,8 @@ then tab ID. `aria-orientation="vertical"` on tablist changes arrow keys.
 Options `{ closeOnBackdrop?: boolean, onOpenChange? }` (backdrop defaults true).
 Controller `{ open: boolean, show(trigger?), close(returnValue?), destroy }`.
 Native `showModal()` supplies modality, focus containment and Escape. A browser
-with native dialog support is required. `autofocus` chooses initial focus.
+with native dialog support is required. The control with `autofocus` takes the first
+focus on every opening, else the first control of the dialog.
 Open triggers use document-level delegation, so triggers may be outside root.
 Detail `{open}`. Destroy closes a dialog opened by the controller and restores
 the connected trigger. It leaves a dialog already open before enhancement open.
@@ -193,19 +228,25 @@ stable string values and plain text labels; `aria-disabled="true"` skips them.
 The optional hidden input receives the selected value and a bubbling `change`.
 Query changes clear committed selection; blur retains the query without silently
 selecting. Escape closes without selecting; Tab closes and moves focus normally.
-Arrow/Home/End navigation uses `aria-activedescendant`, keeping input focus. The
-optional status node announces localized result counts (Arabic default); a
+Arrow and PageUp/PageDown navigation uses `aria-activedescendant`, keeping input
+focus; Home, End, ArrowLeft and ArrowRight move the caret and clear the active
+option. Enter commits the active option, or without one the best match of a typed
+query: the enabled option whose label equals it, else the first enabled match.
+`data-hw-keywords` on an option holds extra
+search terms separated by spaces or commas (Latin or Arabic); they are matched
+and never shown. The
+optional status node announces the text of `getResultsMessage`; a
 missing status is generated and removed on destroy. Detail `{value, label}`;
 empty selection emits `{value:'', label:''}`. No multiselect/async/virtualization.
 When the input is required, uncommitted query text fails native validation;
-`invalidSelectionMessage` localizes the message (Arabic by default). Cleanup
+`invalidSelectionMessage` is the message. Cleanup
 restores the input's original custom validity.
 
 ### Tooltip and pagination
 
 Tooltip root: `data-hw="tooltip"`, one `[data-hw-tooltip-trigger]`, and one
 `[role="tooltip"]` with plain descriptive text and `hidden`. Controller
-`{show(), hide(), destroy()}`. Opens on hover/focus, closes on Escape/blur/outside,
+`{show(), close(), destroy()}`. Opens on hover/focus, closes on Escape/blur/outside,
 and remains open while pointer is over the tooltip. No interactive tooltip content.
 
 Pagination root: `data-hw="pagination"`, native buttons with `data-hw-page="1"`
@@ -220,14 +261,6 @@ Accordions work natively without enhancement; opt-in vanilla motion uses
 `createAccordion` or `data-hw="accordion"` with `enhance`. See
 [accordion motion](../../docs/accordion-motion.md) for adapter lifecycle and state contracts.
 
-`createAccordionMotion(details, content, onOpenChange?)` is a browser helper
-invoked by native adapter lifecycles; imports remain SSR-safe. Called against a
-server DOM (no `getRootNode`, child collections that are not iterable) it does
-not throw; adapters still create it only in the browser. It coordinates
-transient height/visibility, logical state, reduced motion and cleanup. It does
-not render or reparent framework content. See [the contract](../../docs/accordion-motion.md).
-
-
 ## Numeric display policy
 
 Hawiyah-generated numeric and calendar text always uses Latin digits (0–9), including
@@ -237,15 +270,6 @@ change this policy. Locale still controls language, month/day names and formatti
 order. No language is the default: the application passes the locale. Caller-provided
 prose is not rewritten. normalizeDigits continues to accept Arabic and Persian
 digits for input normalization.
-# Read-only native choices
-
-`observeReadonlyChoice(input: HTMLInputElement)` returns `{ refresh(), destroy() }`.
-Call after mounting a checkbox/radio, refresh after application-controlled value
-updates, and destroy before removal. It prevents activation when `readOnly` or
-`aria-disabled="true"` is set and preserves radio peers without rendering DOM.
-Adapters install it automatically; it does not make a disabled field focusable.
-Where the input has no `getRootNode` (a server DOM) the owner document is used.
-After a native form reset it reads the reset state through `observeFormReset`.
 
 ## Native form reset
 
@@ -271,31 +295,32 @@ prevented or after `destroy()`.
 
 `sameValue(a, b)` is `Object.is(a, b)`, or two arrays of equal length whose
 entries are pairwise `Object.is`. Adapters use it to notify the application
-only when a reset changed the value. `observeFieldValue` and
-`observeReadonlyChoice` use `observeFormReset` themselves.
+only when a reset changed the value.
+
+## Value presence
+
+`observeFieldValue(element)` keeps `data-hw-filled="true|false"` on a native `input`,
+`textarea` or `select`, which the styles read for the border of a filled field. It
+returns `{ refresh(), destroy() }`: call `refresh()` after a value written from script.
+The components do this themselves; use it for an `.hw-input` the application writes.
+It follows `input`, `change`, a native form reset and changed options.
+
+## Upload list
+
+`fileUploadProgress(value)` bounds a percentage to 0 to 100 and returns
+`undefined` for unknown progress. `FileUploadItem` is the shape of one
+file: `{id, name, size?, href?, status, progress?, message?, removable?}`.
 
 ## Type-ahead
 
-`createTypeahead({timeout = 500}?)` returns `{ next(key, labels, current,
-isDisabled?), reset() }` for a list with roving focus (Menu, TreeView).
+Menu and TreeView move focus to the entry whose visible text starts with what the
+reader types, compared with `normalizeSearch`.
 
-- `next` folds `key` with `normalizeSearch`, appends it to the typed text and
-  restarts the timer that clears the text `timeout` milliseconds after the last
-  key. A key that folds to nothing returns `-1` and changes nothing.
-- When every typed character is the same, the search uses that one character,
-  so repeating a letter cycles through the entries that start with it.
-- The search starts at the entry after `current` (`-1` starts at the first),
-  wraps, skips entries for which `isDisabled(index)` is true, and returns the
-  first index whose folded label starts with the typed text, or `-1`.
-- `labels` are the visible texts in visual order; in a tree, the visible nodes.
-  The caller moves focus and calls `preventDefault()` only for a result of 0 or
-  more, and calls `reset()` when the list closes or is destroyed.
-- `isTypeaheadKey({key, ctrlKey?, metaKey?, altKey?})` is true for one
-  character other than a space without Ctrl, Meta or Alt. Callers return first
-  while `event.isComposing`.
-
-An instance holds no DOM reference and starts its timer only inside `next`, so
-it may be created during server rendering. `normalizeSearch` is unchanged.
+- The typed text is cleared 500 ms after the last key.
+- The search starts after the current entry, wraps and skips disabled entries.
+  Repeating one letter cycles through the entries that start with it.
+- A key with Ctrl, Meta or Alt, a space, and a key pressed while an input method is
+  composing take no part.
 
 ## File selection
 
@@ -312,15 +337,17 @@ it may be created during server rendering. `normalizeSearch` is unchanged.
   with the end of the file name, `type/*` with the start of the MIME type, any
   other token with the whole MIME type. Tokens are separated by commas and
   trimmed; an empty list matches every file.
-- `isFileDrag(transfer)` is true when `transfer.types` contains `'Files'`.
-  A dropzone cancels `dragover` for such drags only.
 
 ## Focus after a removal
 
 `prepareRemovalFocus(container, control, {item, control, fallback?})` keeps
 keyboard focus when a control removes its own item (a chip, a tag, a
 notification). Call it at activation, before the item is removed, and call the
-returned function once after the render that removed it.
+returned function after every later render. It acts once, when the item has gone, so an
+application may remove the item only after its server has answered, or after a dialog
+has asked for confirmation. While such a dialog, outside the container, holds focus,
+the function waits until it has closed: a dialog returns focus to the control that
+opened it, and that control has gone.
 
 - `item` is a selector evaluated on `container` for the items; the innermost
   one that contains the control is the item being removed. `control` is a
@@ -333,37 +360,55 @@ returned function once after the render that removed it.
   nearest first, skipping controls that are disconnected, disabled,
   `aria-disabled` or inside `[hidden]` or `[inert]`; else to `fallback` when it
   is connected (it must be focusable, for example with `tabindex="-1"`).
-- It never throws and never scrolls. `prepareToastDismissFocus` remains the
-  helper of ToastRegion.
+- It never throws and never scrolls.
 
-## Portal branch headings
+## Focus on an error
 
-`getPortalBranchSummary(target, scope)` returns the `summary` that is, or
-contains, `target` when its parent is `details[data-hw-portal-branch]` inside
-`scope`, and `null` otherwise. PortalHeader uses it so that a press on a branch
-heading does not close the open branch before the click arrives.
+`focusErrorTarget(element)` does what a link of ErrorSummary does with the field it
+names: it opens the closed `details` around it, scrolls the whole field into view and
+focuses its first available control, or the checked radio of a group. Use it for an
+error list of the application's own.
+
+The label of the field is in view afterwards: what stays on the screen over that
+place, such as a sticky header, is measured and left free, and the page's own
+`scroll-padding` counts.
 
 ## Shared value types
 
-- `FeedbackValue` is `{ helpful: boolean | null; comment: string }`; `helpful`
-  is `null` until the reader has chosen.
+- `FeedbackValue` is `{ helpful: boolean | null; comment: string; reasons?: string[] }`;
+  `helpful` is `null` until the reader has chosen. `reasons` is present while
+  Feedback offers reasons for either answer: the values of the checked reasons
+  of the current answer, in list order, emptied when the answer changes.
+- `CloseRequest` is `{ reason, event, defaultPrevented, preventDefault() }`: a dialog is
+  about to close because the reader asked for it. `reason` is `'escape'`, `'backdrop'`,
+  `'close-button'` or `'swipe'`, and `event` the native event. `preventDefault()` keeps
+  the dialog open.
+- `FocusTarget` is `HTMLElement | null | (() => HTMLElement | null)`: where the focus goes
+  when a dialog opens or has closed. A function is asked at that moment.
 - `ConsentChoice` is `'accepted' | 'rejected'`, the payload of the consent
   action of CookieConsent.
+- `ContentMount` is `'all' | 'visited' | 'active'`: when the content of a panel is
+  rendered. `all`: from the start. `visited`: when it is shown for the first time,
+  after which it stays. `active`: only while it is shown, so its local state is lost.
+- `FieldValidationIssue` is what is wrong with a value, by the name the browser gives
+  it: `valueMissing`, `typeMismatch`, `patternMismatch`, `tooLong`, `tooShort`,
+  `rangeUnderflow`, `rangeOverflow`, `stepMismatch` or `badInput`. Of several, the
+  first in this order counts, and `badInput` before all of them: a text that cannot
+  be read leaves the value empty, but it is not a missing answer.
+- `NavigationLink<Label = string>` is `{label, href, current?, external?, disabled?,
+  icon?, description?, badge?, badgeLabel?, lang?}`, one link of a header, a footer or
+  another navigation; `NavigationLinkGroup` is `{label?, links}`. The table of a
+  component says which fields it shows.
+- `TypeScale` names the 14 sizes of the class `hw-type`, from `display-2xl` to `body-xs`.
+- `toneIcons` is the packaged icon of each tone, as an `IconName`: `info`, `success`,
+  `warning`, `danger` and `neutral`.
+- `HeadingLevelOption` is a `HeadingLevel`, or `false` for a title that need not be a heading.
+- `HeadingLevel` is `1 | 2 | 3 | 4 | 5 | 6`, the type of `headingLevel` in every adapter.
+- `IconName` is the type of every `icon` and of `name` in Icon: the packaged names, which an
+  editor offers, and any other text for an icon of the application. The build writes the
+  names from the files in `packages/styles/src/assets/icons`.
 
-## Responsive tab measurement
-
-`getTabOverflowIndices(widths, width, gap = 3)` returns omitted tab indices using
-the NIC compact threshold (991px) and disclosure reserve (72px). It returns no
-overflow when the full row fits, for a single tab, or for an unmeasured container.
-`observeTabOverflow({container, tabs, enabled, onChange})` returns
-`{refresh(), destroy()}`. It reads layout after mounting and reports changed
-index arrays on resize, text/child changes and font loading; it does not render,
-reparent, hide or focus DOM. Adapters own those operations. Imports are SSR-safe.
-When the container has no `getBoundingClientRect` or its window has no
-`getComputedStyle` (a server DOM), the returned handle does nothing: no timer
-is started and `onChange` is never called.
-
-## Content navigation observation
+## Content navigation
 
 `ContentNavigationItem` is `{id, label, disabled?, children?}`. IDs refer to
 existing sections in the same document; nested items are supported and duplicate
@@ -372,37 +417,21 @@ sections are excluded. Content inside closed details is excluded except the
 first direct summary subtree; every closed ancestor is checked. Changes to
 `open` refresh tracking.
 
-`observeContentNavigation({navigation, getItems, getScrollRoot, offset,
-onCurrentChange})` returns `{refresh(), navigate(id, {focus?}), destroy()}`.
-Call it after mounting; imports are SSR-safe. Without a window or
-`getBoundingClientRect` (a server DOM) the returned handle does nothing and
-`navigate` returns `false`. It measures existing elements and
-owns scroll/focus listeners only. Adapters retain DOM rendering, link attributes
-and application state. `getScrollRoot()` returns a scrollable element or `null`
-for the window; targets outside a supplied element are excluded. Refresh after
-changing items, offset or root. Observers also react to scroll, resize, content,
-ID/visibility changes and font loading, without recreating resize observation on
-every frame.
-
 Current selection is deterministic: the latest target whose top has passed the
 viewport start plus offset plus 20px; otherwise the first upcoming target. At an
 actual scrollable page/container bottom, the final target is selected. This keeps
-a current section through tall content and gaps. `onCurrentChange(id)` fires only
-when the ID changes (including initialization); an empty ID clears selection if
+a current section through tall content and gaps. The change is reported only
+when the ID changes (including the first one); an empty ID clears selection if
 no eligible target remains. Passive updates never focus content or scroll the
 host. An overflowing navigation region may scroll itself to reveal its current
 link, identified by `data-hw-section`.
 
-`navigate()` returns false for unavailable IDs or a destroyed observer. Valid
-navigation scrolls only the configured viewport, uses the supplied offset (80px
-fallback for nonfinite values), and respects reduced motion by explicitly using
-instant scrolling even when the consumer declares smooth-scroll CSS. It does not modify
-the URL or history. `{focus: true}` focuses the destination without additional
-scrolling and temporarily supplies `tabindex="-1"` when needed; blur or destroy
-restores that temporary attribute. Use this for keyboard/assistive-technology
-activation, rather than for passive scrolling or ordinary pointer activation.
+An activated link scrolls only the configured viewport, uses the offset (80px for a
+value that is not finite) and respects reduced motion, even when the application
+declares smooth scrolling in CSS. It does not modify the URL or history. A keyboard
+activation also focuses the destination, with a temporary `tabindex="-1"` when needed.
 
-One activation reports one change. While a scroll that `navigate()` started is in
+One activation reports one change. While the scroll of an activation is in
 progress, the target stays current and measured updates wait, so a smooth scroll
 past several sections does not step the marker through them. The hold ends when
 the scroll position reaches the target (or the end of the scroll range, when the
@@ -413,102 +442,114 @@ target is confirmed by 150 ms without movement, because it can belong to a scrol
 that a second activation replaced. The reader takes over at once with a wheel, a
 touch move or a scrolling key (arrows, Page Up/Down, Home, End, Space), and when
 the position moves away from the target, as a dragged scrollbar does; measurement
-then resumes immediately. A second `navigate()` replaces the first. After a
+then resumes immediately. A second activation replaces the first. After a
 scroll that arrived, the target stays current until the scroll position changes,
 including when the page ends before the section reaches the top; a scroll that
 stopped short of its end is measured where it stopped. A changed scroll root, a
-target that disappears and `destroy()` end the hold. An instant scroll (reduced
+target that disappears and the removal of the component end the hold. An instant scroll (reduced
 motion) needs no hold.
 
 ## Local search suggestions
 
-`getSearchSuggestions(query, suggestions, limit = 8)` returns
-`SearchSuggestionMatch[]`, where each result is
-`{value: string, segments: Array<{text: string, match: boolean}>}`. It finds the
-first case-insensitive substring after trimming the query, removing Arabic vowel
-and annotation marks, and unifying alef variants. Original display values are
-never rewritten. UTF-16 ranges map back to the source string, retaining Arabic
-marks and whole surrogate pairs/lowercase-expanding characters in highlights.
-The helper returns text segments, never HTML; render them as text and optional
-`strong` elements. General `normalizeSearch` is unchanged by this helper.
+A suggestion of SearchField matches when it contains the query as one text, both as
+`normalizeSearch` folds them: case, vowel marks, tatweel, digits, direction marks, runs of
+white space and the variants of a letter make no difference. The first match is highlighted in a
+`strong` element, cut as `getOptionSegments` does it, and the suggestion is shown as
+given.
 
-Exact duplicate values are removed, with source ordering preserved. Empty or
-marks-only queries yield no results. Limits are floored and bounded to 0–100;
-NaN uses the default 8. This is a local suggestion filter with no network,
-ranking service, application routing or remote dictionary loading.
+Exact duplicates are removed and the order of the list is kept. An empty query and a
+query of marks or tatweel only have no suggestions. `maxSuggestions` is floored and held inside
+0 to 100, 8 for a value that is not a number. The filter is local: it has no network,
+ranking or remote dictionary.
 
-`requestSearchDialogClose(input)` requests closing the nearest open native dialog
-only when it is actually modal (`:modal`) and does not specify `closedby="none"`.
-It returns true when a request was attempted, including a canceled request, so
-the adapter can prevent the search input's native Escape-to-clear behavior.
-Use it after dismissing an open suggestion list. Native `requestClose()` is used
-when available; the fallback dispatches a cancelable event from the document's
-realm and closes only if permitted and still open. Existing `returnValue` is
-preserved. Closed/nonmodal dialogs, unsupported `:modal` selectors, and
-`closedby="none"` return false without requesting a close.
-
+Escape closes an open suggestion list first, then a panel that is open in the modal
+dialog around the input, and then that dialog, unless it has `closedby="none"`.
 
 ## Toast dismissal
 
-`prepareToastDismissFocus(region, toast)` snapshots focus and the neighboring
-notices before a dismissal request. Call its returned function once after that
-request commits. If the focused notice was removed or hidden and focus was
-lost, it tries the following enabled dismiss buttons, then the nearest previous
-button, then the labelled region. The region must be programmatically focusable.
-A rejected request, a visible replacement with the same ID, disconnection or
-focus deliberately placed elsewhere leaves focus with its owner.
+When the dismissed toast held the focus, the focus goes to the next enabled dismiss
+button, else to the nearest previous one, else to the labelled region. A request that
+the application refuses, and focus that it placed elsewhere, are left alone.
+
+## Announcements
+
+`announce(message, { politeness? })` says a text to screen readers that nobody can see.
+It is for news that can only be heard, for example the new order of a list. A message
+that everybody sees has a region of its own, as in Alert and ToastRegion, and is not
+repeated here.
+
+- `politeness` is `'polite'` by default: the text waits until the reader pauses, and
+  those that come within 150 ms are said as one. `'assertive'` comes at once, interrupts,
+  and drops the polite texts that still wait.
+- The same text can be said again. An empty text says nothing.
+- The text is in the language of the page. One in another language belongs on the page,
+  where it can have `lang`.
+- The first call adds two hidden regions to the end of `body`, with `role="status"` and
+  `role="alert"`, and fills them 100 ms later, so that a screen reader knows them before.
+  The text goes away after five seconds. While a modal dialog is open the regions stand
+  inside it, because some screen readers read nothing outside. Their class `hw-sr-only`
+  needs the stylesheet.
+- On a server nothing happens.
+
+## Overflow of a scrolling area
+
+`observeOverflow(element, { axis?, onChange? }?)` says which edges of a scrolling area
+hide something. It returns `{ refresh(), destroy() }`.
+
+- `onChange` gets `'none'`, `'start'`, `'end'` or `'both'`, in the direction of the text:
+  at once, then whenever the answer changes. `axis` is `'inline'`, the default, for an
+  area that scrolls sideways, or `'block'`.
+- It follows the scroll position, the size of the element and of its children, and
+  children that come or go. `refresh()` measures again in the next frame.
+- With the axis `inline` two lengths stand on the element for the stylesheet:
+  `--hw-table-visible-size`, the width of the visible part, and `--hw-table-header-size`,
+  the height of the header of a table inside. `destroy()` removes them.
+- Nothing is reported while the element has no box, and nothing happens on a server.
+
+## Space for a bar at the bottom
+
+`reserveBottomSpace(element)` publishes the height of a bar that stays at the bottom of
+the window, so that floating buttons, messages and the control that has the focus can
+keep clear of it. Call it when the bar is in the document. The returned function releases
+the space.
+
+- The largest height of all registered bars is `--hw-floating-offset` on the root element.
+  It follows the size of the bars. A bar that is not shown counts as 0.
+- On a server nothing happens.
 
 ## Application text
 
-Core holds no user-visible or accessible-name strings and no language registry.
-The registries `getCalendarLabels`, `fileUploadLabels` and
-`getSiteVerificationLabels` are removed, together with the transitional
-`RemovedExport` placeholders that kept their names for one step: importing any
-of them is now a build error. The types
-`FileUploadLabels` and `SiteVerificationLabels` remain as the shapes the
-application fills. `FileUploadLabels` is `{selected, uploading,
-complete, error, remove, getProgressLabel(name), getRemoveLabel(name)}`.
-`SiteVerificationOptions` requires every label and has no `locale`.
+Core holds no user-visible or accessible-name strings and no language registry. A
+component that misses a required text warns once per component and input with
+`console.warn` in development and renders nothing in its place. Development means
+`process.env.NODE_ENV` is not `'production'`. A bundler replaces that expression, so a
+production bundle is silent in the browser; where nothing replaced it and `process`
+does not exist (a page without a bundler) the build counts as development, and such
+a page can set `globalThis.__HAWIYAH_DEV__` to `true` or `false`.
 
-- `hasText(value)` is true for a string with a non-space character, a finite
-  number, a function, a non-empty array containing text and any other rendered
-  value; false for `null`, `undefined`, booleans, blank strings, `NaN` and
-  empty arrays.
-- `requireText(component, name, value, when?)` returns `hasText(value)`. When the
-  text is missing it warns once per component and input with `console.warn` in
-  development and returns `false`. It never substitutes a string: the caller
-  renders nothing in its place. Development means `process.env.NODE_ENV` is not
-  `'production'`. A bundler replaces that expression, so a production bundle is
-  silent in the browser; where nothing replaced it and `process` does not exist
-  (a page without a bundler) the build counts as development, and such a page
-  can set `globalThis.__HAWIYAH_DEV__` to `true` or `false`. Nothing runs
-  at module evaluation and no browser global is read, so it is safe during server
-  rendering. `resetTextWarnings()` clears the once-only memory for tests.
-- `formatTextTemplate(template, values)` replaces `{name}` placeholders in an
-  application-supplied template and leaves unknown placeholders as written. The
-  vanilla adapter uses it for template attributes such as
-  `data-hw-page-label="… {page}"`.
+`HawiyahSettings` is what the provider of an adapter takes: `texts`, `locale` (one BCP
+47 tag) and `calendar` (`CalendarSystem`), all optional and without a default.
+`HawiyahTexts` is `HawiyahCommonTexts` with exceptions by component:
 
-## In-page links
+```ts
+const texts: HawiyahTexts = {
+  closeLabel: 'Close',
+  getPageLabel: 'Page {page}',
+  components: { Dialog: { closeLabel: 'Close window' } },
+};
+```
 
-- `getFragmentHref(id, documentUrl?, baseUrl?)` is pure. It returns `#id`
-  (percent-encoded) when no document URL is known or the base equals the document
-  URL without its fragment; the document path, query and fragment when a base on
-  the same origin differs; and the absolute document URL with the fragment when
-  the base is on another origin.
-- `getFragmentId(href)` returns the decoded fragment of `#id` or `path#id`.
-- `bindFragmentLink(link, {id?, navigate?, updateHash?})` returns `{refresh(),
-  activate(), destroy()}`. It leaves the rendered `#id` untouched when called, so
-  hydration sees the server markup. On focus, pointer contact, the context menu,
-  auxiliary clicks and clicks it rewrites the href with `getFragmentHref` for the
-  current `location` and `document.baseURI`. A plain primary click is handled in
-  the page: the target is found by id, then either `navigate(id, target)` runs or
-  the target is scrolled into view without animation and focused, with a
-  temporary `tabindex="-1"` when needed. The URL is not changed unless
-  `updateHash` is true (`history.replaceState`). Modified clicks, other `target`
-  values, a missing target and `navigate` returning `false` are left to the
-  browser. `destroy()` removes the listeners and restores `#id` only if the href
-  is still the value it wrote. On a server DOM without a window it is inert.
+`HawiyahCommonTexts` has one key for each text that means the same in every
+component, named as the input at the component, and its comment says what the text is
+for and which values it has. A `get…` text is a string with the names of its values in
+braces or a function that receives those values in the order of the comment, as plain
+strings and numbers. The text at the component comes first, then the one for the
+component (named as React and Vue export it, in every adapter), then the common one;
+an empty string counts as not given. A name in braces that the text does not have
+stays as written and is reported once in development.
+
+`resetTextWarnings()` clears the once-only memory, for tests. `SiteVerificationLabels` is
+the shape of the texts of SiteVerification; every label is required.
 
 ## Copying text
 
@@ -520,21 +561,6 @@ complete, error, remove, getProgressLabel(name), getRemoveLabel(name)}`.
   other rejection. The text is written as given, without trimming. The function
   reads `navigator` only when called, never reads the clipboard, has no
   `document.execCommand` fallback and never throws.
-- `createCopyFeedback({getText, getDuration?, onStateChange, onResult?, write?})`
-  returns `{state, status, copy(), reset(), destroy()}`. Creating it touches
-  nothing. `state` is `'idle' | 'copied' | 'failed'`; `status` is the outcome
-  behind it. `copy()` is one activation: it clears the timer, returns to `idle`
-  (which empties the status element, so a repeated message is announced again),
-  reads `getText()`, awaits `write` (`copyText` by default) and then reports
-  `copied` or `failed` through `onStateChange(state, status)`, followed by
-  `onResult({status, text})`. `copied` returns to `idle` after `getDuration()`
-  milliseconds (`COPY_FEEDBACK_DURATION`, 3000, for a value that is not a finite
-  number above zero); `failed` stays until the next activation, with no timer.
-  Only the latest activation counts: an earlier one resolves to `undefined`,
-  changes no state and reports no result. The same holds after `reset()` and
-  `destroy()`, which also clear the timer. A `getText` or `write` that throws is
-  `failed`.
-- `copyFeedbackIcons` is `{idle: 'copy-01', copied: 'tick-02', failed: 'alert-02'}`.
 
 ## Routed links
 
@@ -554,30 +580,71 @@ complete, error, remove, getProgressLabel(name), getRemoveLabel(name)}`.
   pathname, search and hash relative to the base path, starting with `/`. The
   base path is `base` when given, else the directory of a same-origin
   `<base href>`, else `/`. Returning `false` leaves the click to the browser. Any
-  other return prevents the default and records the event. If `navigate` throws,
-  the default is not prevented and the browser follows the link.
-- `isLinkNavigationHandled(event)` is true for a recorded event. A component that
-  reacts to a link activation "unless it was prevented" checks
-  `!event.defaultPrevented || isLinkNavigationHandled(event)`.
+  other return prevents the default; a navigation drawer still closes. If `navigate`
+  throws, the default is not prevented and the browser follows the link.
 
 ## Navigation lists
 
 `NavigationItem` is `{id, label, href?, icon?, current?, disabled?, expanded?,
 children?}`. NavigationDrawer and SideNavigation render it with the same markup.
 
-- `getNavigationItemKind(item)`: `disabled` (text with `aria-disabled="true"`;
-  children are not rendered), else `group` (it has children; native `details`),
-  else `link` (it has an `href`), else `text`.
 - `getNavigationGroupEntries(item)`: the children, preceded by the group itself
   as a link when the group has an `href`, under the id `<id>-page` (suffixed again
   until no child uses it).
-- `isNavigationGroupOpen(item)`: `expanded === true`, or a link rendered inside
-  the group is the current page. A disabled entry, an entry without `href` and
-  everything under a disabled group never count as current.
-- `getNavigationCurrentId(items)`: the `data-hw-value` of the first link rendered
-  with `aria-current="page"`, or `''`.
-- `revealNavigationCurrent(navigation)`: when the navigation overflows its own
-  box and `a[aria-current="page"]` is not fully visible in it, centres the link
-  by scrolling the navigation only, without animation, and returns `true`. It
-  never scrolls the page and never moves focus. A link in a closed group has no
-  box and is skipped. Without layout (a server DOM) it returns `false`.
+
+## Internal functions
+
+`@hawiyah/core/internal` exports what only the adapters of the same version use. There
+is no promise between versions: a name can change or go in any release, and the
+published adapters depend on the exact version of core. An application does not
+import from it. The comment of each function in `src/` is its reference.
+
+- Lists: `getNextEnabledIndex` (arrows wrap in visual direction, Home and End, disabled
+  options are skipped) and `getPageEnabledIndex`, whose last argument `isReachable` can
+  let disabled options in, `getListboxPageSize`,
+  `toggleOption` (list order, exclusive options, values that are not loaded),
+  `getSelectAllState`, `toggleAllOptions`, `createRovingFocus` (one tab stop for a
+  toolbar), `isRemoveKey`, `createTypeahead`, `isTypeaheadKey`, and the combobox state
+  (`createComboboxState`, `transitionCombobox`, `getComboboxOptions`,
+  `getComboboxCommitOption`).
+- Text: `requireText`, `hasText`, `formatTextTemplate`, `warnInDevelopment`,
+  `checkLabelInName`, `checkDistinctName`, `normalizeHeadingLevel`; `needText` and
+  `findText` (the text of a component, else that of the provider), `fillText` and
+  `inheritSettings` (a provider inside another).
+- Forms: `observeFailedSubmission`, `setOwnValidity` (keeps a custom validity of the
+  application), `observeReadonlyChoice`, `setCheckboxGroupValidity`,
+  `rewriteInputText`, `stepNumberInput`, `isNumberStepLimit`, `clampRange`,
+  `isFileDrag`, `createFileUploadAnnouncer`, `observeFieldFocus`,
+  `bindGroupLabel`, and the parts of DateFields and IdentifierField.
+- Checking a value: `getValidateOn` (when a field checks), `getValidationIssue`,
+  `getFirstInvalidControl`, `observeFormSubmit`, `observeRequiredMessage` (the words of
+  the application for a missing answer) and `groupClasses` (elements that stand for
+  several controls). `observeReadonlySelect` keeps the value of a read-only select.
+- Focus and lifecycle: `createCleanup`, `undoOnError` (runs a factory and destroys the
+  scopes it has opened when it throws), `isDisabled`, `restoreFocus`,
+  `restoreFocusAfterClose`, `focusClickedTrigger`, `prepareToastDismissFocus`,
+  `getErrorTarget`, `focusErrorSummary` and the focus helpers of SummaryList and FilterPanel
+  (`observeFilterPanel` keeps the control in use when a closed panel starts to hide it);
+  for `focus()` of a component `getGroupControl` (the control of a group),
+  `focusContent` (a title or a section, focusable only while it has the focus),
+  `replaceFocus` and `observeScriptFocus` (tells a script that moves the focus from the
+  reader, so that only the reader opens a list by reaching its input).
+- Open panels: `placePanel` (beside the trigger, inside the window), `openInTopLayer`,
+  `observeOutsidePress`, `watchCloseRequest` (Escape and the Back gesture, the last panel
+  first) and `createHoverTimer` (when a tooltip opens and closes, with the long press).
+  `placePanel` takes the place of `keepPanelInView`.
+- Modal dialogs: `openWithFocus`, `lockPageScroll`, `getOpenModal`, `observeOpenModal`,
+  `observeVisibleArea` (the on-screen keyboard), `observeScrollableBody` (a stop for the
+  keyboard) and `prepareAnnouncer` (the regions of `announce`, in advance).
+- Gestures: `createSwipe` turns pages, `bindSwipeDismiss` pushes an element over its edge.
+- Layout: `keepPanelInView`, `observeTabOverflow`, `getTabOverflowIndices`,
+  `createAccordionMotion`, `revealNavigationCurrent`.
+- Rows that do not fit: `observeItemOverflow` says which entries belong into a menu and
+  takes the place of `observeTabOverflow`; `revealInline` brings an entry into view.
+- Links and lists of links: `bindFragmentLink`, `getFragmentHref`, `getFragmentId`,
+  `isLinkNavigationHandled`, `observeContentNavigation`, `getNavigationItemKind`,
+  `isNavigationGroupOpen`, `getNavigationCurrentId`, `getPortalBranchSummary`,
+  `normalizePaginationTotal`, `normalizePaginationPage`. The type `NavigationEntry` is
+  the next form of `NavigationItem`, with sections and actions; no component reads it yet.
+- State of one component: `createCopyFeedback`, `getStepProgressState`,
+  `getSearchSuggestions`, `requestSearchDialogClose`.

@@ -35,7 +35,7 @@ A drawer holds supporting content that belongs to the current page, such as the 
 
 ```vue live example=basic
 <Drawer title="Request details" close-label="Close">
-  <template #trigger="{ open }"><Button variant="secondary" @click="open">Request details</Button></template>
+  <template #trigger="{ attrs }"><Button variant="secondary" v-bind="attrs">Request details</Button></template>
   <p>Your request was received and is waiting for review.</p>
   <template #footer="{ close }"><Button variant="primary" @click="close">Done</Button></template>
 </Drawer>
@@ -81,7 +81,7 @@ template: `<button hwButton variant="secondary" (click)="details.show()">Request
 
 ```vue live example=start
 <Drawer side="start" title="Filter requests" close-label="Close">
-  <template #trigger="{ open }"><Button variant="secondary" @click="open">Filter requests</Button></template>
+  <template #trigger="{ attrs }"><Button variant="secondary" v-bind="attrs">Filter requests</Button></template>
   <p>Choose the status of the requests to show.</p>
 </Drawer>
 ```
@@ -123,7 +123,7 @@ template: `<button hwButton variant="secondary" (click)="filter.show()">Filter r
 
 ```vue live example=bottom
 <Drawer side="bottom" title="Request history" close-label="Close">
-  <template #trigger="{ open }"><Button variant="secondary" @click="open">Request history</Button></template>
+  <template #trigger="{ attrs }"><Button variant="secondary" v-bind="attrs">Request history</Button></template>
   <p>The history lists each change to your request in the order it was made.</p>
 </Drawer>
 ```
@@ -164,9 +164,11 @@ Table: Props of Drawer
 | `children` | `ReactNode \| ((context: { close: () => void }) => ReactNode)` | `false` | — |
 | `footer` | `ReactNode \| ((context: { close: () => void }) => ReactNode)` | `false` | — |
 | `closeOnBackdrop` | `boolean` | `false` | — |
-| `closeLabel` | `string` | `true` | — |
+| `closeLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
+| `initialFocus` | `RefObject<HTMLElement \| null>` | `false` | — |
 
-`Drawer` takes the props of `Dialog` and adds `side`, which writes the `data-side` attribute of the drawer. `title` and `closeLabel` are required: the title is the heading that names the drawer, and `closeLabel` is the accessible name of the close button. `trigger` is one button-like element that opens the drawer. Use `open` with `onOpenChange` for a controlled drawer. `children` and `footer` take content or a function that receives a context object whose close function closes the drawer. The `closeOnBackdrop` and `defaultOpen` rows have no default in this table because `Drawer` passes them to `Dialog`; the [Dialog page](dialog.md) states their behaviour.
+`Drawer` takes the props of `Dialog` and adds `side`, which writes the `data-side` attribute of the drawer. `title` is required and is the heading that names the drawer; `headingLevel` sets its level, from 1 to 6, and it is 2 without the prop. `closeLabel` is the accessible name of the close button; give it here, or once for all components with `HawiyahProvider`. `initialFocus` takes a ref to the element that receives focus at every opening. `trigger` is one button-like element that opens the drawer. Use `open` with `onOpenChange` for a controlled drawer. `children` and `footer` take content or a function that receives a context object whose close function closes the drawer. The `closeOnBackdrop` and `defaultOpen` rows have no default in this table because `Drawer` passes them to `Dialog`; the [Dialog page](dialog.md) states their behaviour.
 
 ### Vue
 
@@ -178,15 +180,16 @@ Table: Props, events and slots of Drawer
 | `defaultOpen` | prop | `boolean` | `false` | `false` |
 | `title` | prop | `string` | `true` | — |
 | `description` | prop | `string` | `false` | — |
-| `closeLabel` | prop | `string` | `true` | — |
+| `closeLabel` | prop | `string` | `false` | — |
 | `side` | prop | `'start' \| 'end' \| 'bottom'` | `false` | `'end'` |
 | `closeOnBackdrop` | prop | `boolean` | `false` | `true` |
 | `update:open` | event | `(value: boolean) => void` | `false` | — |
 | `trigger` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
 | `footer` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-The props of `Dialog` apply, with `side` added. Bind the open state with v-model on `open`, and `defaultOpen` starts an uncontrolled drawer open. `title` and `closeLabel` are required strings. The `trigger` slot receives `{ open }`, a function that opens the drawer; write the button and call it from the click handler. The default and `footer` slots receive `{ close }`, and the footer region is rendered only when the `footer` slot is given. The table lists the slots the published build reads; the declaration types none of them.
+The props of `Dialog` apply, with `side` added. Bind the open state with v-model on `open`, and `defaultOpen` starts an uncontrolled drawer open. `title` is a required string, and `headingLevel` sets the level of its heading, from 1 to 6. `closeLabel` names the close button; give it here, or once for all components with `HawiyahProvider`. The `trigger` slot receives `{ attrs, open }`: write the button and bind `attrs` to it with v-bind, which adds the click handler that opens the drawer and the `aria-haspopup` attribute. `open` in the slot is the state of the drawer. The default and `footer` slots receive `{ close }`, and the footer region is rendered only when the `footer` slot is given. The table lists the slots the published build reads; the declaration types none of them.
 
 ### Angular
 
@@ -200,16 +203,18 @@ Table: Inputs, outputs and content of hw-drawer
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `titleId` | input | `string` | `false` | — |
 | `open` | input | `boolean` | `false` | `false` |
-| `closeLabel` | input | `string` | `true` | — |
+| `closeLabel` | input | `string` | `false` | `''` |
 | `closeOnBackdrop` | input | `boolean` | `false` | `true` |
 | `side` | input | `'start' \| 'end' \| 'bottom'` | `false` | `'end'` |
 | `openChange` | output | `boolean` | `false` | — |
 | `cancelled` | output | `void` | `false` | — |
-| `returnValue` | output | `string` | `false` | — |
 | `*` | content | — | `false` | — |
 | `[hwDrawerFooter]` | content | — | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
+| `description` | input | `string` | `false` | `''` |
+| `closed` | output | `string` | `false` | — |
 
-`HwDrawerComponent` applies to `hw-drawer` and takes the inputs, outputs and methods of `hw-dialog` with `side` added. `title` and `closeLabel` are required. Bind `[(open)]` for the open state, or call the show and close methods of the component through a template reference variable, as the example does. `aria-label`, `aria-labelledby` and `aria-describedby` written on `hw-drawer` are inputs that the component forwards to the native `dialog`; `aria-labelledby` replaces the title as the name. Content marked `hwDrawerFooter` goes into the footer, and other content into the body. The footer region is always rendered and the stylesheet hides it while nothing is projected.
+`HwDrawerComponent` applies to `hw-drawer` and takes the inputs, outputs and methods of `hw-dialog` with `side` added. `title` is required, and `headingLevel` sets the level of its heading, from 1 to 6. `closeLabel` names the close button; give it here, or once for all components with `provideHawiyah`. `description` renders a paragraph at the start of the body that describes the drawer, and `closed` emits the return value of the native dialog whenever it closes. Bind `[(open)]` for the open state, or call the show and close methods of the component through a template reference variable, as the example does. `aria-label`, `aria-labelledby` and `aria-describedby` written on `hw-drawer` are inputs that the component forwards to the native `dialog`; `aria-labelledby` replaces the title as the name. Content marked `hwDrawerFooter` goes into the footer, and other content into the body. The footer region is always rendered and the stylesheet hides it while nothing is projected.
 
 ## Accessibility
 
@@ -217,7 +222,7 @@ Drawer renders a native `dialog` element and opens it as a modal, with the same 
 
 - Closing the drawer returns focus to the element that opened it, when that element is still connected to the page.
 - The close button has an icon and no text, so its accessible name comes from the application: `closeLabel` in React, Vue and Angular, and an `aria-label` in the vanilla markup.
-- Initial focus belongs on a suitable element inside the drawer; write the native autofocus attribute on it. The vanilla, Vue and Angular drawers focus the marked element; in React, `autoFocus` on a child renders no autofocus attribute, so focus lands on the close button.
+- Initial focus belongs on a suitable element inside the drawer; write the native autofocus attribute on it. In React, write `autoFocus` on the control or pass its ref as `initialFocus`. Without a marked element, focus starts on the close button.
 - The stylesheet removes the opening animation of the drawer when the reader asks for reduced motion.
 - A drawer is modal. Use it for content that the reader needs while the page waits, and do not use it for a navigation list that stays open next to the page; the sidebar of the library is a separate component.
 

@@ -10,6 +10,11 @@ body {
   gap: 1.5rem;
   padding: 1rem;
 }
+/* Each section is a themed surface of its own, so dark mode is measured on the dark canvas. */
+section[data-adapter] {
+  background: var(--hw-color-canvas);
+  color: var(--hw-color-text);
+}
 .fixture-heading {
   margin: 0 0 0.5rem;
   font-size: 1rem;
@@ -18,5 +23,10 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
+  align-items: start;
+}
+.fixture-ends {
+  display: flex;
+  justify-content: space-between;
   align-items: start;
 }

@@ -76,7 +76,7 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
   <a class="hw-button" href="./services/license">عرض خدمة تجديد الرخصة</a>
 </article>`,
     apiDescriptions: [
-      'صف خدمة واحدة. تعرض خصائص title في الأطر عنوان h3؛ ويمكن في HTML المباشر اختيار مستوى العنوان المناسب.',
+      'صف خدمة واحدة. تعرض الأطر العنوان بالمستوى الذي تحدده headingLevel من 1 إلى 6 (الافتراضي 3)؛ وفي HTML المباشر تختار العنصر بنفسك.',
       'وجهة الرابط ونص الإجراء؛ actionLabel مطلوب عندما تعرض البطاقة رابط الإجراء بنفسها. يتولى التطبيق التنقل وتحميل المسار.',
       'يضيف featured إبرازًا بصريًا؛ ويقلّل compact التباعد. استخدم سمة data في الأطر التي تمرّر السمات ولا توفّر خاصية مخصّصة لهذا التنويع.',
       'معلومات الخدمة في أزواج term وdescription في كل المحوّلات، وتُعرض في dl.hw-description-list.',
@@ -84,7 +84,7 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
     lifecycle: ['اعرض بطاقة لكل خدمة معروفة، واستخدم معرّف خدمة ثابتًا عند عرض مجموعة بطاقات.', 'تتنقل الروابط بصورة عادية. تغيّر التوفر أو الرسوم أو المدة التقديرية هو تحديث لبيانات التطبيق.', 'لا توجد وحدة لجلب البيانات أو إرسال الطلبات تحتاج إلى تهيئة أو إنهاء.'],
     accessibility: ['امنح رابط الإجراء اسمًا مميزًا عندما تكرر عدة بطاقات عبارة «عرض الخدمة».', 'أبقِ الروابط والأزرار منفصلة؛ ولا تغلف البطاقة كلها برابط إن كانت تتضمن عناصر تفاعلية أخرى.', 'أضف aria-hidden="true" إلى أيقونات الخدمة الزخرفية فقط.'],
     variants: ['افتراضية', 'مميّزة', 'مختصرة'],
-    frameworkNotes: 'يستخدم React الخصائص title وdescription وcategory وmetadata وicon وaction. ويستخدم Vue الخصائص title وdescription وbadge وmetadata مع فتحتي icon وaction. يتطلب hw-service-card في Angular الخاصيتين title وhref، ويوفّر category وduration وfee وvariant.',
+    frameworkNotes: 'تستخدم React وVue وAngular الخصائص title وdescription وcategory وmetadata؛ وتسبق شارة التصنيف العنوان، وتقع الأيقونة في div.hw-service-card-icon. يمرّر React الخاصيتين icon وaction، ويستخدم Vue فتحتي icon وaction، ويُسقط Angular عنصرين يحملان hwServiceIcon وhwServiceAction. ولا يظهر رابط الإجراء الذي تعرضه البطاقة بنفسها إلا مع href.',
     limitations: ['تعرض البطاقة المعلومات التي يقدّمها التطبيق؛ ولا تتحقق من الأهلية ولا تضمن مدة إنجاز الخدمة.'],
   }),
   'service-details': localize('service-details', {
@@ -104,7 +104,7 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
     lifecycle: ['اعرض سجل الخدمة ومتطلباتها قبل جمع بيانات الطلب.', 'استبدل المحتوى عند تغيير المسار أو الخدمة، وحافظ على تسلسل واضح للعناوين، وانقل التركيز إلى عنوان الصفحة الجديدة عبر الموجّه.', 'لا يسجّل هذا التركيب أي مراقبين أو متحكّمات لعناصر الصفحة.'],
     accessibility: ['استخدم قوائم حقيقية للمتطلبات وقوائم وصفية للمعلومات ذات التسميات.', 'اجعل روابط المساعدة واضحة، واذكر المستندات المطلوبة نصيًا بدل الاعتماد على الأيقونات أو اللون وحدهما.'],
     variants: ['معلومات في قائمة وصفية', 'متطلبات مع إجراء', 'أقسام إضافية يملكها التطبيق'],
-    frameworkNotes: 'يعرض React عنصر article باستخدام metadata وrequirements وaction. ويعرض Vue عنصر section باستخدام items وفتحة action. يقبل hw-service-details في Angular الخصائص details وrequirements؛ ومرّر الإجراءات المخصّصة ضمن محتواه.',
+    frameworkNotes: 'يعرض كل محوّل العنصر article.hw-service-details باستخدام metadata وقسم متطلبات اختياري، ويضع الإجراء في تذييله. يمرّر React الخاصية action، ويستخدم Vue فتحة action، ويُسقط Angular عنصرًا يحمل hwServiceAction.',
     limitations: ['يجب أن تأتي ضوابط الأهلية والسياسة الحالية وبيانات الخدمة المعتمدة من الجهة المالكة للخدمة.'],
   }),
   'portal-header': localize('portal-header', {
@@ -129,7 +129,7 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
     lifecycle: ['اعرض التنقل من حالة المسار وحدّث aria-current. يملك كل إطار عناصره وحالة إظهار التنقل.', 'في Vanilla استدعِ enhance() أو createPortalHeader() بعد التركيب. لا تُخفِ التنقل في HTML الأولي كي تبقى الروابط متاحة دون JavaScript.', 'يغلق Escape التنقل ويعيد التركيز إلى الزر. يغلقه أيضًا اختيار رابط أو الضغط خارج الترويسة أو مغادرة التركيز. يبقى Tab طبيعيًا.', 'قبل استبدال HTML حرّر enhance() أو استدعِ destroy() لإزالة المستمعين واستعادة السمات الأصلية. تنهي الأطر مستمعيها تلقائيًا.'],
     accessibility: ['سمِّ التنقل ووفّر رابط تجاوز إلى هدف محتوى يحمل tabindex="-1".', 'يحتاج رابط الهوية إلى اسم حتى عندما يحتوي على صورة شعار مرسومة بالمسارات فقط: قدّم brandLabel (data-hw-brand-label في Vanilla) أو نصًا بديلًا للصورة، وإلا ظهر تحذير في وضع التطوير يذكر brandLabel.', 'يحدّث الزر aria-expanded وaria-controls. تبقى العناصر روابط تنقل عادية دون أدوار menu أو حجز التركيز.'],
     variants: ['تنقل قابل للطي تحت 48rem', 'تنقل سطح المكتب', 'ترويسة ثابتة عبر data-variant'],
-    frameworkNotes: 'يستخدم React الخصائص brand وhomeHref وlinks وnavigationLabel وactions وnotice. يستخدم Vue الخصائص brand وhomeHref وlinks وnavigationLabel مع فتحتي logo وactions. يستخدم Angular الخصائص brand وhomeHref وlinks وnavigationLabel مع إسقاط [hwBrand] والإجراءات. تدعم الأطر menuLabel وnavigationId وmainId وskipLabel وbrandLabel الاختياري؛ ولا يُعرض نص العلامة إلا إذا قدّمه التطبيق. حالة القائمة هي open مع onOpenChange في React، وv-model:open في Vue، و[(open)] في Angular. وفّر معرّفات ثابتة صريحة لجذور Angular المسلسلة بصورة مستقلة.',
+    frameworkNotes: 'يستخدم React الخصائص brand وhomeHref وlinks وnavigationLabel وactions وnotice. يستخدم Vue الخصائص brand وhomeHref وlinks وnavigationLabel مع فتحتي brand وactions. يستخدم Angular الخصائص brand وhomeHref وlinks وnavigationLabel مع إسقاط [hwBrand] والإجراءات. تدعم الأطر menuLabel وnavigationId وmainId وskipLabel وbrandLabel الاختياري؛ ولا يُعرض نص العلامة إلا إذا قدّمه التطبيق. حالة القائمة هي open مع onOpenChange في React، وv-model:open في Vue، و[(open)] في Angular. وفّر معرّفات ثابتة صريحة لجذور Angular المسلسلة بصورة مستقلة.',
     limitations: ['حد 48rem قرار تكييف في هوية وليس حدًا مؤكدًا من Figma.', 'لا تنفّذ الترويسة المصادقة أو تغيير مسارات اللغة أو إدارة حالة الحساب.'],
   }),
   'secondary-nav': localize('secondary-nav', {
@@ -155,8 +155,8 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
     usage: layoutPlatformGuides['portal-layout']!.usage,
     apiDescriptions: [
       'محتوى العلامة مطلوب، وتسمّي brandLabel العلامة المرسومة دون نص. لا تُعرض lang وdir إلا إذا قدّمهما التطبيق. يربط mainId رابط التجاوز بالمحتوى القابل للتركيز؛ يجب أن تكون المعرّفات الصريحة فريدة.',
-      'تضبط headerProps الروابط links وhomeHref والإجراءات والإشعار. تضبط footerProps الروابط وnavigationLabel وlegalLinksLabel وsupportLabel وexternalLabel وخصائص التذييل الأخرى. وskipLabel وmenuLabel وnavigationLabel في المستوى الأعلى مطلوبة؛ وتتطلب الأنواع footerLabel أيضًا عند تمرير footerProps.links.',
-      'يعرض هذان الإطاران homeHref وlinks وfooterLinks وcopyright وskipLabel وmenuLabel وnavigationLabel وfooterLabel مباشرة. فتحات Vue: ‏logo/actions/footer/default. إسقاط Angular: ‏[hwBrand]/[hwPortalActions]/[hwPortalFooter]/default.',
+      'شكل واحد في كل المحوّلات. تضبط headerProps الخصائص homeHref وlinks وnavigationId وheadingLevel؛ ويأخذ React فيها actions وnotice أيضًا. تضبط footerProps الخصائص links وgroups وlegalLinks وdescription وcopyright وexternalLabel المطلوبة. وskipLabel وmenuLabel وnavigationLabel في المستوى الأعلى مطلوبة؛ وfooterLabel مطلوبة عند تمرير footerProps.links.',
+      'محتوى يقدّمه التطبيق. فتحات Vue: ‏brand وnotice وactions وfooter وsupport وpartners وdefault. إسقاط Angular: ‏[hwBrand] و[hwPortalNotice] و[hwPortalActions] و[hwFooterBrand] و[hwFooterSupport] و[hwFooterPartners] و[hwPortalFooter] والمحتوى الافتراضي.',
       'مجموعتان اختياريتان للتنقل ومسار الصفحة. secondaryLabel وbreadcrumbLabel مطلوبتان عند تمرير مجموعتيهما. تستخدم عناصر المسار label وhref؛ ويقبل React وVue أيضًا current.',
       'ركّب الأصناف المشتركة مع معلم main واحد، وحسّن الترويسة المحددة فقط. يستبدل المعرض المضمّن main بعنصر section لتجنب تداخل معالم الصفحات.',
     ],
@@ -177,12 +177,12 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
       'هوية وسياق اختياريان؛ تجنّب تكرار قائمة تنقل طويلة أو نموذج الطلب داخل التذييل.',
       'روابط مساندة عادية. استخدم وجهات فعلية بدل روابط سياسات مؤقتة في المنتج المنشور.',
       'تسمّي navigationLabel منطقة تنقل التذييل في كل المحوّلات، وهي مطلوبة عند تمرير روابط.',
-      'يوفّر React الخاصية legal؛ ويوفّر Vue وAngular الخاصية copyright. أضف المحتوى القانوني الآخر عبر المحتوى العادي أو الإسقاط.',
+      'تحمل الخاصية copyright سطر حقوق النشر في كل المحوّلات. أضف المحتوى القانوني الآخر عبر المحتوى العادي أو الإسقاط.',
     ],
     lifecycle: ['اعرض التذييل بعد محتوى الصفحة. تستخدم روابطه تنقل المتصفح أو الموجّه المعتاد.', 'حدّث روابط السياسات والدعم من إعدادات المنصة؛ فلا يملك المكوّن حالة اختيار.', 'لا يحتاج محتوى التذييل الثابت إلى تحسين بجافاسكربت أو تنظيف.'],
     accessibility: ['استخدم footer ومنطقة nav مسمّاة، واجعل تسميتها مختلفة عن التنقل الرئيسي.', 'اختر نصوص روابط تصف السياسة أو الوجهة وتظل واضحة في وضع التباين العالي.'],
     variants: ['هوية وروابط', 'معلومات قانونية أو دعم إضافية'],
-    frameworkNotes: 'تقبل الأطر groups بعنوان وروابط وlegalLinks للسياسات. يدعم React حقول support وpartners، وVue فتحات logo/support/partners، وAngular إسقاط hwFooterBrand/hwFooterSupport/hwFooterPartners. تظل الروابط المسطحة والأوصاف وlegal/copyright والمحتوى الافتراضي مدعومة. تقبل الروابط الخارجية external=true وتتطلب externalLabel ميسّرًا. legalLinksLabel وsupportLabel مطلوبتان عند تمرير روابط قانونية أو محتوى دعم، ولا يُعرض قسم الدعم إلا مع محتواه. راجع docs/nic-footer.md.',
+    frameworkNotes: 'تقبل الأطر groups بعنوان وروابط وlegalLinks للسياسات. يدعم React حقول support وpartners، وVue فتحات brand/support/partners، وAngular إسقاط hwFooterBrand/hwFooterSupport/hwFooterPartners. تظل الروابط المسطحة والأوصاف وcopyright والمحتوى الافتراضي مدعومة. تقبل الروابط الخارجية external=true وتتطلب externalLabel ميسّرًا. legalLinksLabel وsupportLabel مطلوبتان عند تمرير روابط قانونية أو محتوى دعم، ولا يُعرض قسم الدعم إلا مع محتواه. راجع docs/nic-footer.md.',
   }),
   feedback: localize('feedback', {
     summary: 'اجمع اختيارًا صريحًا حول فائدة الصفحة، واربطه بمسار الملاحظات الذي يديره التطبيق.',
@@ -213,12 +213,11 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
   <div class="hw-button-group"><button class="hw-button" type="button" data-hw-consent="accepted">قبول الملفات الاختيارية</button><button class="hw-button" type="button" data-hw-consent="rejected">رفض الملفات الاختيارية</button></div>
 </section>`,
     apiDescriptions: [
-      'الخيارات: open الاختيارية وonOpenChange(open) وonConsent(choice) وstorageKey الاختياري. يوفّر المتحكّم open وsetOpen(open) وchoose(choice) وdestroy().',
+      'الخيارات: open الاختيارية وonOpenChange(open) وonConsent(choice). يوفّر المتحكّم open وsetOpen(open) وchoose(choice) وdestroy().',
       'يخفي الاختيار الصحيح اللوحة ويصدر الحدث المتصاعد hw:change مع {consent: choice} ثم مع {open: false}.',
-      'خيار في متحكّم Vanilla المباشر لتفعيل الحفظ في localStorage. بدونه لا يُحفظ الاختيار، ولا يمنع تعذّر التخزين المستخدم من الاختيار.',
       'يثبّت اللوحة أسفل مساحة العرض. تحقّق من أنها لا تغطي الإجراءات المهمة أو العناصر المركّز عليها.',
     ],
-    lifecycle: ['اعرض اللوحة قبل بدء التتبع الاختياري. يبدأ تحسين Vanilla من دون حفظ؛ ويمكن تفعيل storageKey عند إنشاء المتحكّم مباشرة.', 'يبلّغ القبول أو الرفض بالقرار ويخفي الواجهة. اربط الحدث بتحميل السكربتات وحفظ التفضيلات اللذين يديرهما التطبيق.', 'وفّر إجراءً دائمًا باسم «تفضيلات ملفات الارتباط» للعودة إلى القرار؛ فالمتحكّم الأساسي لا يوفّر مركز تفضيلات كاملًا.', 'تزيل destroy() المستمعين وتستعيد سمة hidden الأولية. ولا تمحو موافقة التطبيق المحفوظة.'],
+    lifecycle: ['اعرض اللوحة قبل بدء التتبع الاختياري. يقرأ التطبيق الاختيار المحفوظ ويعرض اللوحة ما دام الاختيار مطلوبًا فقط.', 'يبلّغ القبول أو الرفض بالقرار ويخفي الواجهة. اربط الحدث بتحميل السكربتات وحفظ التفضيلات اللذين يديرهما التطبيق.', 'وفّر إجراءً دائمًا باسم «تفضيلات ملفات الارتباط» للعودة إلى القرار؛ فالمتحكّم الأساسي لا يوفّر مركز تفضيلات كاملًا.', 'تزيل destroy() المستمعين وتستعيد سمة hidden الأولية. ولا تمحو موافقة التطبيق المحفوظة.'],
     accessibility: ['اجعل كلا الخيارين واضحًا ومسمّى وقابلًا للوصول بلوحة المفاتيح.', 'استخدم قسمًا أو منطقة مسمّاة. اللوحة غير حوارية ولا تحصر التركيز داخلها.'],
     variants: ['لوحة ضمن الصفحة', 'شريط ثابت'],
     frameworkNotes: 'تفصل كل المحوّلات الظهور عن القرار: في React الخصائص open/defaultOpen/onOpenChange وonConsent، وفي Vue الربط v-model:open والحدث @consent، وفي Angular الربط [(open)] والمخرج (consent)، وكلها بالقيمتين "accepted" | "rejected"؛ ويبقى preferences إجراءً مستقلًا. يأتي زر القبول قبل زر الرفض. لا تحفظ مكوّنات الأطر التفضيلات تلقائيًا.',
@@ -241,7 +240,7 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
     lifecycle: ['اعرض مجموعة الإشعارات مستخدمًا معرّفات ثابتة عبر التحديثات.', 'اجلب البيانات أو اشترك في مصدرها خارج المكوّن، وطبّق القراءة أو الحذف على حالة التطبيق.', 'حافظ على التركيز عند إزالة عنصر. ألغِ الاستقصاء الدوري أو اتصالات المقابس التي أنشأها التطبيق عند إنهاء العرض؛ فلا تملك هذه القائمة الثابتة متحكّم تحسين في Vanilla.'],
     accessibility: ['وضّح عدم القراءة بالنص إلى جانب لون الخلفية.', 'استخدم time مع datetime قابل للمعالجة عند معرفة الوقت الفعلي، وقدّم النص الظاهر للمستخدم نصًا.', 'تجنّب جعل صندوق إشعارات يتغيّر باستمرار منطقة إعلان عاجلة؛ وأعلن وصول الإشعارات المهمة بصورة منفصلة.'],
     variants: ['عناصر مقروءة وغير مقروءة', 'حالة فارغة', 'إجراءات يملكها التطبيق'],
-    frameworkNotes: 'تستخدم العناصر الحقول id وtitle وdescription وhref وread وdateTime وdateLabel في كل المحوّلات. يبلّغ React عبر onRead(id) وonDismiss(id)، ويصدر Vue الحدثين read وdismiss، ويصدر Angular المخرجين (read) و(dismissed)؛ وتسمّي getMarkReadLabel وgetDismissLabel الإجراءين. يحدّث المكوّن الأب المجموعة.',
+    frameworkNotes: 'تستخدم العناصر الحقول id وtitle وdescription وhref وread وdateTime وdateLabel في كل المحوّلات. يبلّغ React عبر onRead(id) وonDismiss(id)، ويصدر Vue الحدثين read وdismiss، ويصدر Angular المخرجين (markedRead) و(dismissed)؛ وتسمّي getMarkReadLabel وgetDismissLabel الإجراءين. يحدّث المكوّن الأب المجموعة.',
     limitations: ['لا يوفّر المكوّن خدمة دفع إشعارات أو حفظ عدد غير المقروء أو اشتراكًا في الخلفية.'],
   }),
   container: localize('container', {
@@ -377,10 +376,10 @@ export const arabicLayoutPlatformGuides: Record<string, GuideInput> = {
     <div class="hw-page-header-actions"><a class="hw-button" href="./services">بدء طلب</a></div>
   </div>
 </header>`,
-    apiDescriptions: ['عنوان مطلوب ووصف اختياري. يعرض React وAngular عنوان h1؛ ويتيح Vue اختيار مستوى من 1 إلى 6 عبر level.', 'سياق اختياري بعرض الصف الكامل. وفّر تنقلًا دلاليًا لمسار الصفحة.', 'مجموعة ملتفة من إجراءات الصفحة؛ وتجنّب العروض الثابتة عند ترجمة التسميات.', 'المسافة بين العناصر؛ تستخدم القيم الرقمية رموز تباعد بخطوة ربع rem، وتدعم المتغيّرات لواحق نقاط التوقف.'],
+    apiDescriptions: ['عنوان مطلوب ووصف اختياري. تحدد headingLevel مستوى العنوان من 1 إلى 6 (الافتراضي 1).', 'سياق اختياري بعرض الصف الكامل. وفّر تنقلًا دلاليًا لمسار الصفحة.', 'مجموعة ملتفة من إجراءات الصفحة؛ وتجنّب العروض الثابتة عند ترجمة التسميات.', 'المسافة بين العناصر؛ تستخدم القيم الرقمية رموز تباعد بخطوة ربع rem، وتدعم المتغيّرات لواحق نقاط التوقف.'],
     lifecycle: ['اعرض العنوان وإتاحة الإجراءات من المسار الحالي.', 'حدّث العنوان والإجراءات معًا بعد التنقل. يبقى تركيز الموجّه وdocument.title من مسؤوليات التطبيق.', 'تلتف الإجراءات عند تغيّر العرض، ولا يملك التخطيط مستمعين للأحداث أو خطوة إنهاء.'],
-    accessibility: ['يفضّل وجود h1 واحد على مستوى الصفحة. استخدم عنوانًا أدنى داخل تركيب مضمّن عندما يدعمه الإطار، أو اكتب HTML مباشرة.', 'اجعل الإجراء الأساسي خاصًا بالصفحة واحتفظ بتسميته المرئية.', 'إذا وُجدت ترويسة ثابتة، امنح العناوين المستهدفة بالروابط أو التركيز هامش تمرير كافيًا.'],
+    accessibility: ['يفضّل وجود h1 واحد على مستوى الصفحة. اختر عبر headingLevel مستوى أدنى داخل تركيب مضمّن.', 'اجعل الإجراء الأساسي خاصًا بالصفحة واحتفظ بتسميته المرئية.', 'إذا وُجدت ترويسة ثابتة، امنح العناوين المستهدفة بالروابط أو التركيز هامش تمرير كافيًا.'],
     variants: ['عنوان فقط', 'وصف وإجراءات', 'صف لمسار التنقل'],
-    frameworkNotes: 'يقبل PageHeader في React عقد title وdescription وbreadcrumb وactions. يقبل Vue الخصائص title وdescription وlevel مع فتحتي breadcrumb وactions. ويقبل hw-page-header في Angular الخاصيتين title وdescription، مع إسقاط [hwBreadcrumb] والمحتوى الافتراضي للإجراءات. يوفّر React حاليًا سمات header الأصلية بدل واجهة LayoutProps الكاملة؛ واضبط تباعده بمتغيّرات CSS عبر style.',
+    frameworkNotes: 'يقبل PageHeader في React الخصائص title وdescription وheadingLevel وbreadcrumb وactions. يقبل Vue الخصائص title وdescription وheadingLevel مع فتحتي breadcrumb وactions. ويقبل hw-page-header في Angular الخصائص title وdescription وheadingLevel، مع إسقاط [hwBreadcrumb] و[hwPageHeaderActions]. ويأتي أي محتوى آخر بعد صف العنوان في كل المحوّلات. يوفّر React حاليًا سمات header الأصلية بدل واجهة LayoutProps الكاملة؛ واضبط تباعده بمتغيّرات CSS عبر style.',
   }),
 };

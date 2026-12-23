@@ -136,10 +136,7 @@ Table: Attributes of the hw-mobile-top-bar element
 | Option | Type | Required | Default |
 | --- | --- | --- | --- |
 | `class` | `'hw-mobile-top-bar'` | `true` | — |
-| `data-variant` | `'main'` | `false` | — |
-
-> [!NOTE]
-> These classes and attributes are read from the published stylesheet and are outside the stable contract of 0.3.0.
+| `data-variant` | `'main' \| 'internal'` | `false` | — |
 
 MobileTopBar has no JavaScript controller and needs no call to `enhance()`. The markup is the API: write a `header` with the class `hw-mobile-top-bar`. The optional leading region is a `div` with the class `hw-mobile-top-bar-leading`, which holds the back link (an `a` with the class `hw-mobile-top-bar-back`) or a control of the application. The `div` with the class `hw-mobile-top-bar-copy` holds the title, a heading element with the class `hw-mobile-top-bar-title`, and the subtitle, a paragraph with the class `hw-mobile-top-bar-subtitle`. The optional `div` with the class `hw-mobile-top-bar-actions` holds the actions. The back link has no text, so the author writes its `aria-label` and a packaged icon with `data-directional="true"`, which the stylesheet mirrors in right-to-left pages. `data-variant="main"` enlarges the title; without it the bar has the internal appearance.
 
@@ -152,7 +149,7 @@ Table: Props of MobileTopBar
 | `title` | `ReactNode` | `true` | — |
 | `subtitle` | `ReactNode` | `false` | — |
 | `variant` | `'main' \| 'internal'` | `false` | `'internal'` |
-| `headingLevel` | `1 \| 2 \| 3` | `false` | `1` |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 | `leading` | `ReactNode` | `false` | — |
 | `actions` | `ReactNode` | `false` | — |
 | `backHref` | `string` | `false` | — |
@@ -169,7 +166,7 @@ Table: Props, events and slots of MobileTopBar
 | `title` | prop | `string` | `true` | — |
 | `subtitle` | prop | `string` | `false` | — |
 | `variant` | prop | `'main' \| 'internal'` | `false` | `'internal'` |
-| `headingLevel` | prop | `1 \| 2 \| 3` | `false` | `1` |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `1` |
 | `backHref` | prop | `string` | `false` | — |
 | `backLabel` | prop | `string` | `false` | — |
 | `leading` | slot | — | `false` | — |
@@ -189,7 +186,7 @@ Table: Inputs, outputs and content of hw-mobile-top-bar
 | `title` | input | `string` | `true` | — |
 | `subtitle` | input | `string` | `false` | `''` |
 | `variant` | input | `'main' \| 'internal'` | `false` | `'internal'` |
-| `headingLevel` | input | `1 \| 2 \| 3` | `false` | `1` |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `1` |
 | `backHref` | input | `string` | `false` | `''` |
 | `backLabel` | input | `string` | `false` | `''` |
 | `[hwTopBarLeading]` | content | — | `false` | — |

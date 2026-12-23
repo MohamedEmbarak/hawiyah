@@ -1,0 +1,11 @@
+{
+  "name": "Center",
+  "parts": [
+    {
+      "class": "hw-center",
+      "element": "div, hw-center",
+      "description": "Content in the middle of both axes.",
+      "since": "0.2.0"
+    }
+  ]
+}

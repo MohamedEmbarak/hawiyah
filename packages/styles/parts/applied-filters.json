@@ -1,0 +1,11 @@
+{
+  "name": "Applied filters",
+  "parts": [
+    {
+      "class": "hw-applied-filters",
+      "element": "div, hw-applied-filters",
+      "description": "The chips of the chosen filters and the button that clears them.",
+      "since": "0.4.0"
+    }
+  ]
+}

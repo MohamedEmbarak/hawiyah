@@ -19,7 +19,7 @@
 // published file declares is not compared in that column: native attributes of
 // exclusions.json; it is counted in the success line of step 30.
 import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { angularMembers } from './declarations-angular.mjs';
 import { reactMembers } from './declarations-react.mjs';
@@ -118,7 +118,7 @@ export function createReaders(options) {
 function installedText(readers, path) {
   if (!readers.fileCache.has(path)) {
     const file = resolve(readers.nodeModules, path);
-    const inside = file.startsWith(resolve(readers.nodeModules, '@hawiyah') + '/');
+    const inside = file.startsWith(resolve(readers.nodeModules, '@hawiyah') + sep);
     readers.fileCache.set(path, inside && existsSync(file) ? readFileSync(file, 'utf8') : null);
   }
   return readers.fileCache.get(path);
@@ -283,7 +283,7 @@ export function declaredMembers(readers, id) {
       }
       for (const expression of slots.dynamic) {
         const pattern = patterns.find((item) => item.expression === expression);
-        if (!pattern) gaps.push(`${exportName} of @hawiyah/vue reads a slot named by the expression ${expression}, and targets.mjs VUE_SLOT_PATTERNS.${id} has no entry for it`);
+        if (!pattern) gaps.push(`${exportName} of @hawiyah/vue reads a slot named by the expression ${expression}, and vue-slot-patterns.json has for ${id} no entry for it`);
         else {
           usedPatterns.add(pattern);
           if (!listed.has(prefix + pattern.name)) own.push(slot(pattern.name, 'run time (pattern)'));
@@ -293,7 +293,7 @@ export function declaredMembers(readers, id) {
       members.push(...own);
     });
     if (!problems.length) {
-      for (const pattern of patterns) if (!usedPatterns.has(pattern)) problems.push(`targets.mjs VUE_SLOT_PATTERNS.${id} names the expression ${pattern.expression}, which ${targets.vue.join(', ')} of @hawiyah/vue does not read`);
+      for (const pattern of patterns) if (!usedPatterns.has(pattern)) problems.push(`vue-slot-patterns.json names for ${id} the expression ${pattern.expression}, which ${targets.vue.join(', ')} of @hawiyah/vue does not read`);
     }
     out.vue = { members, problems, gaps, findings: [], source: 'declarations', exports: [...targets.vue] };
   }

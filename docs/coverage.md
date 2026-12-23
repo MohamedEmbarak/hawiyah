@@ -1,6 +1,6 @@
 # Component and input coverage
 
-Hawiyah's expanded catalog has **85 named entries: the initial 27 plus 53 expansion entries and 5 portal/mobile compositions**. The count represents distinct public components and layout primitives. Native input-type aliases, visual variants, editable blocks, and external integration recipes are documented separately.
+Hawiyah's expanded catalog has **97 named entries: the initial 27 plus 53 expansion entries, 5 portal/mobile compositions and the 12 entries of 0.4.0**. The count represents distinct public components and layout primitives. Native input-type aliases, visual variants, editable blocks, and external integration recipes are documented separately.
 
 This is a defined, extensible scope for modern interfaces and Saudi service platforms. It is not an exhaustive list of every possible UI, an official DGA component count, or a certification claim. [components.json](../components.json) records planned, built, and verified coverage independently for each adapter. [EXPANSION.md](../EXPANSION.md) defines the expansion contract; the [validation record](validation.md) identifies the tested snapshot.
 
@@ -8,7 +8,7 @@ This is a defined, extensible scope for modern interfaces and Saudi service plat
 
 The default `dga` foundation is mapped from verified values in the supplied **2026-10-29** snapshot; `hawiyah` is an opt-in visual theme. The local follow-up decoded **all 23 files**, including the six previously blocked by the remote transfer limit. Rendered inspection of Mobile, Home and Search supplements decoded properties; it does not establish exhaustive visual parity. Hajj is excluded from Hawiyah's requirements and implementation scope. No standalone web component library was supplied. See the [source inventory](dga-source-inventory.md) and [audit follow-up](dga-audit-followup.md).
 
-The 85-entry catalog remains Hawiyah's implementation scope. Embedded template components, resolved foundation variables, and a rendered gallery do not establish complete official component coverage. Source-version reconciliation, per-variant visual comparison, template behavior, and application-level requirements have separate evidence gates in [the reference record](dga-reference.md) and [roadmap](roadmap.md). Raw source exports remain local research inputs.
+The 97-entry catalog remains Hawiyah's implementation scope. Embedded template components, resolved foundation variables, and a rendered gallery do not establish complete official component coverage. Source-version reconciliation, per-variant visual comparison, template behavior, and application-level requirements have separate evidence gates in [the reference record](dga-reference.md) and [roadmap](roadmap.md). Raw source exports remain local research inputs.
 
 ## Catalog groups
 
@@ -53,7 +53,7 @@ Tabs (panel selection) and SecondaryNav (page links). See
 | Interactive | Hawiyah implements additional state, keyboard behavior, or lifecycle | Combobox, Calendar, Menu, TreeView, DataTable |
 | Integration | The application owns a specialist engine or service; Hawiyah supplies surrounding UI recipes | Maps, charts, editors, identity verification, payments |
 
-The first three types appear in the 85-component catalog. Integrations have a separate boundary and are not counted as implemented components. Native elements still require labels, appropriate attributes, and application validation.
+The first three types appear in the 97-component catalog. Integrations have a separate boundary and are not counted as implemented components. Native elements still require labels, appropriate attributes, and application validation.
 
 ## All 22 native input types
 
@@ -100,8 +100,8 @@ These are configurable application patterns, not identity or bank verification s
 | Data | UI recipe | Domain boundary |
 |---|---|---|
 | Phone | TextField with `type="tel"`, a visible country-code hint, and a stable label | Parse/normalize with the application's phone rules; verify ownership through the actual service |
-| Saudi IBAN | Text input in LTR direction, with a documented grouping example and copy/paste support | Preserve the value as a string; checksum or format checks do not prove account ownership or existence |
-| National ID / residency identifier | Text input with a numeric keyboard hint where applicable | Preserve identifiers as strings; application/server policy decides format and verification; do not use a numeric quantity control |
+| Saudi IBAN | IdentifierField with `format="iban"`: left to right, shown in groups while idle, copy and paste supported, its check digits verified | Preserve the value as a string; checksum or format checks do not prove account ownership or existence |
+| National ID, residency and commercial registration number | IdentifierField with `format="national-id"`, `"residency"` or `"commercial-registration"`: ten digits that start with 1, 2 or 7, a numeric keyboard, pasted separators and Arabic-Indic digits accepted | Preserve identifiers as strings; the format check says only how the number is written, the application and its server decide whether it exists and whom it belongs to; do not use a numeric quantity control |
 | Address | Separate, labelled address fields with suitable autocomplete hints and clear optionality | Address lookup/validation and any National Address integration belong to the selected service and backend |
 | One-time code | PinInput: one labelled input, paste support, one focus stop, optional decorative slots | Normalizing Arabic-Indic digits is text handling; authentication, expiry, attempts, and replay handling are server concerns |
 | Service amount | NumberField or text input selected according to the domain's precision requirements | Currency, precision, rounding, limits, and authoritative calculation belong to application rules |

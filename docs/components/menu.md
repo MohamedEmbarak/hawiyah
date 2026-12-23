@@ -118,8 +118,9 @@ Table: Options of createMenu
 | --- | --- | --- | --- |
 | `onAction` | `(value: string) => void` | `false` | — |
 | `onOpenChange` | `(open: boolean) => void` | `false` | — |
+| `align` | `'start' \| 'end'` | `false` | — |
 
-`createMenu(root, options)` enhances existing markup, and `enhance()` does the same for an element with `data-hw="menu"`. The root contains a trigger marked `data-hw-trigger` and a panel marked `data-hw-panel`, and the items are the elements of the panel with `role="menuitem"`. The controller sets `aria-haspopup` on the trigger and the menu role on the panel, gives each item a `tabindex` of -1 and moves the tab stop to the focused item. Write `data-hw-value` on an item for its value; otherwise the trimmed text of the item is the value. Name the panel with `aria-label` or `aria-labelledby`. Activating an enabled item gives the trigger focus, dispatches `hw:change` with `{ value }` and calls `onAction(value)`, and then closes the menu and calls `onOpenChange` with `false`. A dialog that the action opens therefore returns focus to the trigger when it closes, and an action that moves focus elsewhere keeps it there. An Escape that the application or a control inside the panel has cancelled leaves the menu open. The controller returns `open`, `show()`, `close(restore)` and `destroy()`.
+`createMenu(root, options)` enhances existing markup, and `enhance()` does the same for an element with `data-hw="menu"`. The root contains a trigger marked `data-hw-trigger` and a panel marked `data-hw-panel`, and the items are the elements of the panel with `role="menuitem"`. The controller sets `aria-haspopup` on the trigger and the menu role on the panel, gives each item a `tabindex` of -1 and moves the tab stop to the focused item. Write `data-hw-value` on an item for its value; otherwise the trimmed text of the item is the value. Name the panel with `aria-label` or `aria-labelledby`. Activating an enabled item gives the trigger focus, dispatches `hw:change` with the value of the item under the key action in its detail, and calls `onAction(value)`, and then closes the menu and calls `onOpenChange` with `false`. A dialog that the action opens therefore returns focus to the trigger when it closes, and an action that moves focus elsewhere keeps it there. An Escape that the application or a control inside the panel has cancelled leaves the menu open. `align` lines the menu up with the start or the end of the trigger and is written as `data-align` on the root. The controller returns `open`, `show()`, `close(restore)`, `focus()`, which focuses the trigger, and `destroy()`.
 
 ### React
 
@@ -137,8 +138,9 @@ Table: Props of Menu
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `string` | `false` | — |
+| `align` | `'start' \| 'end'` | `false` | `'start'` |
 
-`items` lists the entries. A `MenuItem` has a `value`, a renderable `label`, and optionally `disabled`, `href` and `onSelect`; an item with `href` renders as a link. `trigger` is the application's own button element, to which Menu adds `aria-haspopup`, `aria-expanded`, `aria-controls` and, while `disabled`, the `disabled` attribute, so a custom component used as the trigger must forward native button props and events. `label`, or `aria-label` or `aria-labelledby`, names the menu and is not printed on the trigger. `onAction` receives the value of the activated item. Use `open` with `onOpenChange` for a controlled menu, or `defaultOpen` for an uncontrolled one.
+`items` lists the entries. A `MenuItem` has a `value`, a renderable `label`, and optionally `disabled` and `href`; an item with `href` renders as a link. `trigger` is the application's own button element, to which Menu adds `aria-haspopup`, `aria-expanded`, `aria-controls` and, while `disabled`, the `disabled` attribute, so a custom component used as the trigger must forward native button props and events. `label`, or `aria-label` or `aria-labelledby`, names the menu and is not printed on the trigger. `onAction` receives the value of the activated item, whichever it is. `align` lines the menu up with the `'start'` or the `'end'` of the trigger. Use `open` with `onOpenChange` for a controlled menu, or `defaultOpen` for an uncontrolled one.
 
 ### Vue
 
@@ -156,8 +158,9 @@ Table: Props, events and slots of Menu
 | `update:open` | event | `(value: boolean) => void` | `false` | — |
 | `action` | event | `(value: string) => void` | `false` | — |
 | `trigger` | slot | — | `false` | — |
+| `align` | prop | `'start' \| 'end'` | `false` | `'start'` |
 
-`label` names the menu and is not printed on the trigger; `aria-label` and `aria-labelledby` can name it instead. `triggerLabel` is the text of the trigger button, which is a native `button` with the class `hw-button` and the variant `triggerVariant`, not the Button component; it is required unless the `trigger` slot gives the content of that button. The slot supplies the content of the trigger and not the trigger itself, so a button written in it ends up nested inside the packaged button. `items` lists the entries; a `MenuItem` has a `value`, a string `label`, and optionally `disabled` and `href`. `action` is emitted once for each activation with the value of the item, and then the menu closes and focuses the trigger; a link item then navigates. Use `open` with `update:open` for a controlled menu, or `defaultOpen` for an uncontrolled one. The table lists the `trigger` slot because the published build reads it; the declaration types no slot.
+`label` names the menu and is not printed on the trigger; `aria-label` and `aria-labelledby` can name it instead. `triggerLabel` is the text of the trigger button, which is a native `button` with the class `hw-button` and the variant `triggerVariant`, not the Button component; it is required unless the `trigger` slot is given. The slot replaces the packaged button with your own and receives `{ attrs, open }`: bind `attrs` to your button with v-bind, which adds the click and key handlers, the ARIA attributes and the disabled state. `open` in the slot is the state of the menu. `align` lines the menu up with the `'start'` or the `'end'` of the trigger. `items` lists the entries; a `MenuItem` has a `value`, a string `label`, and optionally `disabled` and `href`. On an activation the trigger takes focus, `action` is emitted once with the value of the item, and then the menu closes; a link item then navigates. Use `open` with `update:open` for a controlled menu, or `defaultOpen` for an uncontrolled one. The table lists the `trigger` slot because the published build reads it; the declaration types no slot.
 
 ### Angular
 
@@ -170,15 +173,17 @@ Table: Inputs, outputs and content of hw-menu
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `label` | input | `string` | `false` | `''` |
 | `panelId` | input | `string` | `false` | — |
-| `triggerLabel` | input | `string` | `true` | — |
+| `triggerLabel` | input | `string` | `false` | `''` |
 | `triggerVariant` | input | `'link' \| 'primary' \| 'default' \| 'secondary' \| 'outline' \| 'outline-white' \| 'light' \| 'danger' \| 'ghost' \| 'soft'` | `false` | `'secondary'` |
 | `disabled` | input | `boolean` | `false` | `false` |
 | `open` | input | `boolean` | `false` | `false` |
 | `items` | input | `readonly HwMenuItem[]` | `false` | `[]` |
 | `openChange` | output | `boolean` | `false` | — |
 | `action` | output | `string` | `false` | — |
+| `align` | input | `'start' \| 'end'` | `false` | `'start'` |
+| `[hwMenuTrigger]` | content | — | `false` | — |
 
-`HwMenuComponent` (`hw-menu`) renders its own trigger button, named by the required `triggerLabel` and styled by `triggerVariant`; the trigger is text only in 0.3.0. `items` lists the entries; an `HwMenuItem` has a `value`, a string `label`, and optionally `disabled` and `href`. `label` names the menu and is not printed on the trigger; it can be replaced by `aria-label` or `aria-labelledby` written on `hw-menu`. `action` emits the value of the activated item once. `panelId` sets the id of the panel; without it an id is generated. Bind `open` and `openChange` for the state. When the application sets `open`, the first enabled item becomes the tab stop and takes focus after the render.
+`HwMenuComponent` (`hw-menu`) renders a trigger button with the text of `triggerLabel` and the look of `triggerVariant`. To use a button of your own, for example with an icon, write it as a direct child of `hw-menu` and mark it `hwMenuTrigger`; the packaged button is then not rendered, and `triggerLabel` is not needed. `align` lines the menu up with the `'start'` or the `'end'` of the trigger. `items` lists the entries; an `HwMenuItem` has a `value`, a string `label`, and optionally `disabled` and `href`. `label` names the menu and is not printed on the trigger; it can be replaced by `aria-label` or `aria-labelledby` written on `hw-menu`. `action` emits the value of the activated item once. `panelId` sets the id of the panel; without it an id is generated. Bind `open` and `openChange` for the state. When the application sets `open`, the first enabled item becomes the tab stop and takes focus after the render.
 
 ## Accessibility
 
@@ -188,7 +193,7 @@ Table: Keyboard interaction of Menu
 
 | Key | Action |
 | --- | --- |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> | On the trigger, opens the menu and focuses the first enabled item; on an item, activates it, closes the menu and returns focus to the trigger; on a link item, <kbd>Space</kbd> activates it in vanilla and Angular only, because the React and Vue items leave the key to the native link, which ignores it. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | On the trigger, opens the menu and focuses the first enabled item; on an item, also on a link item, activates it, closes the menu and returns focus to the trigger. |
 | <kbd>Down Arrow</kbd>, <kbd>Up Arrow</kbd> | On the trigger, opens the menu on the first or the last enabled item; in the menu, moves focus to the next or the previous enabled item. |
 | <kbd>Home</kbd>, <kbd>End</kbd> | Moves focus to the first or the last enabled item. |
 | <kbd>Escape</kbd> | Closes the menu and returns focus to the trigger. |
@@ -197,11 +202,11 @@ Table: Keyboard interaction of Menu
 - Typing a letter moves focus to the next enabled item whose text starts with it. Letters typed within 500 ms form a prefix, and a repeated letter cycles through the items that start with it. A key that matches no item keeps its default action.
 - A press outside the menu, and focus moving to an element outside it, close it without moving focus.
 - A disabled item is skipped by the arrow keys, by Home and End, and by the typed letters.
-- In vanilla and Angular the trigger has focus when the action runs, so a dialog that the action opens returns focus to the trigger. In React and Vue the activated item still has focus when the action runs, and the menu returns focus to the trigger after it.
+- The trigger has focus when the action runs, so a dialog that the action opens returns focus to the trigger, and an action that moves focus to another element keeps it there.
 
 ## RTL and localisation
 
-Menu prints no text of its own: the trigger text, the menu name and the item labels are written by the application in the language of the page. The panel is placed with logical properties and its items follow the reading direction. The arrow keys of the menu move along the block axis, so Down Arrow and Up Arrow keep their meaning in a left-to-right and in a right-to-left page.
+Menu prints no text of its own: the trigger text, the menu name and the item labels are written by the application in the language of the page. The panel is placed with logical properties, so `align` and the items follow the reading direction, and an open panel that would leave the viewport is moved back inside it. The arrow keys of the menu move along the block axis, so Down Arrow and Up Arrow keep their meaning in a left-to-right and in a right-to-left page.
 
 - Type-ahead compares the typed letters with the text of the items, so it follows the language of the labels.
 

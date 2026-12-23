@@ -1,0 +1,29 @@
+{
+  "name": "Summary card",
+  "parts": [
+    {
+      "class": "hw-summary-card",
+      "element": "section",
+      "description": "A card around a summary list; it carries `hw-card` too.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-summary-card-header",
+      "element": "div",
+      "description": "The title and the actions.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-summary-card-title",
+      "element": "h2, h3, h4, h5, h6",
+      "description": "The title.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-summary-card-actions",
+      "element": "div",
+      "description": "The actions of the whole card.",
+      "since": "0.4.0"
+    }
+  ]
+}

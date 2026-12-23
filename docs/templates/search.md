@@ -504,7 +504,7 @@ The template is composed of the components below, each documented on its own pag
 - [Grid](../components/grid.md) places the service cards in columns.
 - [Button](../components/button.md) is the action of the empty state.
 
-Version 0.3.0 has no component for a list of results, for the count of results or for the filters and the sort order of a result list. The template writes the ordered list and the paragraph with the native elements `ol`, `li` and `p`, and it shows neither filters nor a sort control. The links state shows the pagination; the cards state has one page of three results and shows none. A component that announces a changed count of results is not part of the packages.
+The template writes the ordered list and the paragraph with the native elements `ol`, `li` and `p`, and it shows neither filters nor a sort control. The links state shows the pagination; the cards state has one page of three results and shows none. For results that change in place, [ResultsView](../components/results-view.md) holds the count, the sort control, the pagination and the loading and error states of a list, and announces a changed count; [FilterPanel](../components/filter-panel.md) holds its filters.
 
 ## Platforms Code reference
 

@@ -48,8 +48,9 @@ const pendingFile = (name, pages) => {
 };
 
 describe('arguments', () => {
-  it('takes an id, --lang en, --draft, --docs and --workers', () => {
-    expect(parseArgs(['tabs', '--lang', 'en', '--draft', '--docs', 'x', '--workers', '1'])).toEqual({ id: 'tabs', lang: 'en', draft: true, docs: 'x', workers: '1' });
+  it('takes an id, --lang en, --draft, --static, --docs and --workers', () => {
+    expect(parseArgs(['tabs', '--lang', 'en', '--draft', '--docs', 'x', '--workers', '1'])).toEqual({ id: 'tabs', lang: 'en', draft: true, static: false, docs: 'x', workers: '1' });
+    expect(parseArgs(['tabs', '--static'])).toMatchObject({ id: 'tabs', static: true, draft: false });
     expect(() => parseArgs([])).toThrow('usage: npm run check:page');
     expect(() => parseArgs(['tabs', '--lang', 'ar'])).toThrow('--lang takes en');
     expect(() => parseArgs(['tabs', '--fast'])).toThrow('unknown argument --fast');

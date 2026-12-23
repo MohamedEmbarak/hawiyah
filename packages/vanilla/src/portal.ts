@@ -1,5 +1,6 @@
-import { createCleanup, getPortalBranchSummary, hasText, isDisabled, requireText } from '@hawiyah/core';
+import { createCleanup, getPortalBranchSummary, hasText, isDisabled, requireText } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, named, remember, required, text, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 import { createSkipLink } from './skip-link.js';
 
 export interface PortalHeaderOptions {
@@ -18,15 +19,16 @@ export function createPortalHeader(root: HTMLElement, options: PortalHeaderOptio
   const trigger = required<HTMLButtonElement>(root, '[data-hw-portal-toggle]');
   const navigation = required<HTMLElement>(root, '[data-hw-portal-navigation]');
   const scope = createCleanup();
+  const write = bindSettings(scope, root, 'PortalHeader');
   remember(scope, trigger, ['aria-expanded', 'aria-controls']);
   remember(scope, navigation, ['data-open', 'aria-label']); remember(scope, trigger, ['aria-label']);
-  if (!named(trigger) && !hasText(trigger.textContent)) writeText(trigger, 'aria-label', 'PortalHeader', 'menuLabel', text(root, 'menuLabel', options.menuLabel));
+  if (!named(trigger) && !hasText(trigger.textContent)) write(() => writeText(trigger, 'aria-label', 'PortalHeader', 'menuLabel', text(root, 'menuLabel', options.menuLabel)));
   if (!named(navigation)) writeText(navigation, 'aria-label', 'PortalHeader', 'navigationLabel', text(root, 'navigationLabel', options.navigationLabel));
   const brand = [...root.querySelectorAll<HTMLElement>('.hw-portal-brand')].find(node => node.closest('[data-hw="portal-header"]') === root || !node.closest('[data-hw="portal-header"]'));
   if (brand) {
     remember(scope, brand, ['aria-label', 'role']);
     const brandLabel = text(root, 'brandLabel', options.brandLabel);
-    if (hasText(brandLabel) && (options.brandLabel !== undefined || !named(brand))) {
+    if (hasText(brandLabel) && (hasText(options.brandLabel) || !named(brand))) {
       brand.setAttribute('aria-label', brandLabel!);
       // aria-label is not exposed reliably on an element without a role.
       if (!brand.matches('a[href], [role]')) brand.setAttribute('role', 'img');
@@ -49,7 +51,7 @@ export function createPortalHeader(root: HTMLElement, options: PortalHeaderOptio
   const change = (next: boolean, restore = false) => {
     if (scope.destroyed || open === next) return;
     open = next; render(); if (restore) trigger.focus();
-    emit(root, { open }); options.onOpenChange?.(open);
+    emit<'PortalHeader'>(root, { open }); options.onOpenChange?.(open);
   };
   const close = (restore = false) => {
     if (scope.destroyed) return;

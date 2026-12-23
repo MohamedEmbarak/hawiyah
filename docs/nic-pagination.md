@@ -63,13 +63,13 @@ and real link navigation, including modifiers. Adding
 Destroy restores original item-host children, authored attributes and listeners.
 `select()` retains its strict integer/range contract and does not emit on no-ops.
 
-The core helpers `normalizePaginationTotal`, `normalizePaginationPage` and
-`getPaginationItems` keep native props finite and bounded. Totals normalize to
-positive safe integers; pages clamp to the current total. Windows contain
-numbers and inclusive `{start,end}` gap ranges; they never allocate the whole
-result set. Vanilla retains strict positive-safe-integer validation of its
-configured total. Neither adapter fetches results, changes the browser URL nor
-automatically scrolls the host application. Demo actions stay within their example.
+The core helper `getPaginationItems` returns the page window and keeps the props
+finite and bounded. Totals normalize to positive safe integers; pages clamp to
+the current total. Windows contain numbers and inclusive `{start,end}` gap
+ranges; they never allocate the whole result set. Vanilla retains strict
+positive-safe-integer validation of its configured total. Neither adapter fetches
+results, changes the browser URL nor automatically scrolls the host application.
+Demo actions stay within their example.
 
 ## Themes and adaptations
 
@@ -77,7 +77,10 @@ Original Hawiyah retains rounded, tinted current-page presentation and instant
 transitions. DGA/custom profiles use the source geometry and underline. Dark
 mode uses semantic colors; reduced motion removes transitions and forced colors
 retain focus/current-page cues. The source's low-opacity disabled treatment is
-represented with semantic disabled colors and native disabled controls.
+represented with semantic disabled colors and native disabled controls. Since
+2026-12-22 no opacity is added to these colors, an unavailable pagination marks the
+current page in the disabled text color, and the hover fill is
+`--hw-color-surface-hover` (Neutral 100 in light mode as before, `#384250` in dark mode).
 Mobile numeric targets are wider than the source's 20px minimum, and controls
 wrap instead of overflowing. Menu positioning is bounded to the pagination's
 width, rather than depending on external Bootstrap/Popper positioning code.

@@ -3,8 +3,450 @@
 All seven `@hawiyah/*` packages share one version. Versions below 1.0 may change
 APIs in a minor release; read the notes before upgrading.
 
-## Unreleased
+## 0.4.0 — 2026-12-23
 
+The library is still under development: names may change in every release before
+1.0.0, and no upgrade guide is written until then. This release has breaking changes,
+which are described below.
+
+### New components
+
+Each exists in React, Vue, Angular and vanilla with the same markup. The
+application supplies every text.
+
+- **DateFields** asks for a known date, such as a date of birth, in three inputs
+  for day, month and year, Gregorian or Umm al-Qura, and submits one ISO date. A
+  message names the input to correct.
+- **IdentifierField** takes a number of a known format: `iban` (the Saudi IBAN
+  with its check digits), `national-id`, `residency` and
+  `commercial-registration` (ten digits that start with 1, 2 and 7), or a rule of
+  the application. It accepts pasted separators and Arabic digits, shows long
+  numbers in groups while idle and submits the plain value. DateFields and
+  IdentifierField take `size` and `variant` like every other field.
+- **RadioGroup** and **CheckboxGroup** are native groups with a legend, a hint, an
+  error and options that can carry a description. CheckboxGroup can require at
+  least one option. Angular had the radio group already. In React, Vue and Angular
+  an option of CheckboxGroup with `exclusive`, such as "None of these", clears the
+  others and is cleared by them, and a checked value whose option is not in the list
+  at the moment is kept.
+- **ErrorSummary** lists what stopped a form from being sent, takes focus when it
+  appears and leads to each field.
+- **SummaryList** and **SummaryCard** show the answers of a request before it is
+  sent, with a way to change each one. The Vue slot `#item` and the Angular input
+  `itemTemplate` take custom content.
+- **ConfirmationPanel** closes a request with its reference number, a button that
+  copies it, and what happens next. Its `focus()` focuses the heading.
+- **StepProgress** shows the Stepper on wide screens and the radial progress of
+  the Platforms Code on narrow ones.
+- **FilterPanel**, **FilterGroup** and **AppliedFilters** hold the filters of a
+  list in one native form: behind a toggle on narrow screens, always visible on
+  wide ones, with the filters in use as removable chips.
+- **ResultsView** holds the heading, the status text, sorting, page size and
+  pagination of a list, and its loading, empty and error states.
+- **Icon** draws an icon by its name, with a `size`, an optional `label` and the
+  right direction in Arabic. An editor offers the packaged names (type `IconName`).
+  In Angular it is `hw-icon`; HTML pages keep `span.hw-icon` with `data-icon`.
+  `directional`, or `data-directional="true"` in HTML, turns any other arrow in a
+  right-to-left page. In development a wrong name, or a page without the styles,
+  gives one console warning.
+- **FeaturedIcon** draws the Featured icon of the Platforms Code in four sizes, six
+  tones, three styles and two shapes. In Angular it is `hw-featured-icon`.
+
+### Breaking changes
+
+0.4.0 gives one thing one name in every adapter. The type checker of an
+application finds most old names. These it does not find: a listener with an
+unknown name in an Angular template, and an old slot name in a Vue template. A
+Vue template reports a removed prop only with `strictTemplates`. Search for them.
+
+**State and events**
+
+- **Accordion** has one state, `expanded`: the values of the open items. React
+  takes `expanded`, `defaultExpanded` and `onExpandedChange`, Vue
+  `v-model:expanded` and `defaultExpanded`, Angular `[(expanded)]`, and vanilla
+  `onExpandedChange`, `detail.expanded`, `expanded` and `setExpanded(values)`.
+  This replaces the Vue `toggle` event, the Angular `(toggled)` output, the
+  vanilla `onOpenChange(value, open)` and `setOpen(value, open)`, and
+  `defaultOpen` and `onOpenChange` on a React item. `open` on an item is its
+  initial state, in React too. An `exclusive` accordion reports once, with the
+  item that is open now. In Angular, `details[hwAccordionOpen]` reports
+  `(hwAccordionOpenChange)`, so `[(hwAccordionOpen)]` works.
+- **Carousel** has the state `index` in every adapter: `v-model:index` and
+  `defaultIndex` in Vue, `[(index)]` in Angular, `onIndexChange` with
+  `detail.index` in vanilla. `loop` exists in every adapter and is off by
+  default; the Vue `wrap`, which was on by default, is gone. Vue renders the
+  slides through one slot, `#slide="{ item, index }"`.
+- **Calendar**: `month` in Vue is controlled, with `defaultMonth` for the first
+  month. In every adapter the month is reported once, and only when another month
+  is shown. A form reset returns to the first month. The Vue DatePicker no longer
+  takes `month`.
+- **NumberField**: the empty value is `null` in every adapter. React takes
+  `value` and `defaultValue` as `number | null` and reports `onValueChange`
+  beside the native `onChange`; Vue no longer uses `''`. Text that is not a
+  number yet (`-`, `1e`) stays in the input and is reported as `null` once.
+- **ToggleGroup**: `required` with `multiple` is enforced and needs
+  `requiredMessage`.
+- **Menu** in React: an item has no `onSelect`; `onAction(value)` reports every
+  item.
+- **Vue**: Collapsible takes `v-model:open` and `defaultOpen`, Pagination
+  `v-model:page` and `defaultPage`, and ContentNavigation emits
+  `update:current`.
+- **Angular outputs** follow one rule, which CONTRACT.md states with a table of
+  every output. NotificationList `(read)` is `(markedRead)`, CookieConsent
+  `(preferences)` is `(preferencesRequested)`, FileUploadList `(remove)` is
+  `(removed)`, and Dialog and Drawer `(returnValue)` is `(closed)`, which still
+  carries the return value: that of this closing, whoever closed the dialog, and an
+  empty text when there is none.
+- **Dialog, Drawer and NavigationDrawer** in Angular: `(openChange)` no longer
+  repeats a change that the application bound itself. `show()` and `close()` report
+  once and at once.
+- **Lists in Angular**: `[value]` of MultiSelect, TagInput, ToggleGroup, RangeSlider
+  and FileDropzone takes a read-only list, and `(valueChange)` reports a list that
+  the application may change.
+- **Vanilla events**: the `hw:change` detail key is the name of the option
+  without "on". Menu carries `detail.action` (was `value`), ToastRegion
+  `detail.dismiss` (was `dismissed`), CopyButton `detail.copyResult` (was
+  `status` and `text`), and FileDropzone `detail.files` and `detail.reject` (were
+  `value`, `rejected` and `rejectedFiles`). An expansion in TreeView carries
+  `detail.expanded` without `detail.value`.
+- **Vanilla controllers**: `sortKey` and `sortDirection` of `createDataTable`
+  are `''` while the table is unsorted (they were `null`), the tooltip controller
+  has `close()` instead of `hide()`, FileDropzone has `files` and `onFilesChange`,
+  and `createCookieConsent` has no `storageKey`: the application stores the
+  choice.
+- **`enhance()`** no longer throws when the markup of one component has a mistake.
+  That element stays as it was written, all others start, and the error goes to the
+  console or to the new option `onError(error, { element, name })`. Code with a
+  `try` around `enhance()` passes `onError`. A callback that throws still ends the
+  start, releases everything and passes the error on.
+- **Vanilla options**: an option that is an empty string counts as not given, so the
+  words of the markup or the `data-hw-` attribute of the same name are used.
+
+**Content and options**
+
+- **PortalLayout** has one shape in React, Vue and Angular. Header data goes into
+  `headerProps` and footer data into `footerProps`, whose `externalLabel` can also
+  come from the provider. Vue and Angular drop the top-level `homeHref`, `links`,
+  `footerLinks` and `copyright`; Angular also drops `externalLabel` and
+  `navigationId`.
+- **PageHeader**: `level` is `headingLevel`. Its content follows the row of the
+  title and the actions in every adapter. Angular projects an action only from
+  `[hwPageHeaderActions]`.
+- **FileUploadList**: `files` replaces `items`, `label` names the list, and flat
+  texts replace the `labels` object and the core type `FileUploadLabels`. A
+  button exists only while its handler is bound, so the `removable` input is
+  gone; `removable: false` on a file still hides its button. The vanilla
+  `createFileUploadList` enhances a list that the page wrote instead of rendering
+  one.
+- **Popover and Menu** in Vue: the `#trigger` slot is the whole trigger and
+  receives `{ attrs, open }`; it was the content of the packaged button. Dialog,
+  Drawer and NavigationDrawer have the same slot: bind `attrs` to your button.
+  `open` is now the state and no longer a function.
+- **One slot for the items of a list in Vue**: DescriptionList, Timeline and
+  NotificationList take `#item="{ item, index }"` in place of `item:<index>` and
+  of a slot for each item id. Tabs takes `#tab` and `#panel` with the same two
+  values in place of `tab:<value>` and `<value>`.
+- **InputGroup**: the regions are `start` and `end`: the Vue slots `start` and
+  `end`, and `[hwInputStart]` and `[hwInputEnd]` in Angular, whose `size` input
+  did nothing and is gone.
+- **Fields** take `size` (`sm`, `md`, `lg`) and `variant` (`outline`, `filled`)
+  in React, Vue and Angular; the Angular `visualVariant` is `variant`. The native
+  `size` attribute is not offered: use a native `select` for a visible row count.
+- **Names**: PortalFooter in React takes `copyright` instead of `legal`. In
+  Angular, Tooltip takes `content` instead of `text`, and `direction` of
+  Calendar, DatePicker, Tabs and TreeView is `dir`. The Angular data types carry
+  the shared name after the `Hw` prefix, for example `HwNotificationItem` and
+  `HwToastMessage`. The Vue types `PortalLink` and `DataColumn` are
+  `PortalNavItem` and `DataTableColumn`.
+- **`autocomplete` in Angular** is written only when the application passes it.
+  TextField and SearchField used to write `off`, and PasswordField
+  `current-password`. A SearchField with suggestions still writes `off`.
+- **Common texts, the locale and the calendar** are no longer required by the types of
+  a component, because the provider can supply them. The development warning reports a
+  missing one, not the compiler. A text with a value, such as `getPageLabel`, can be
+  a string: code that reads the prop type and calls it checks for a string first.
+- **Field** in React has no `errorRole`. A message that must be announced when it
+  appears gets `role="alert"` on an element inside `error`.
+- **Options that did nothing are gone**: `min` and `step` of the Vue Rating,
+  `groups` of SecondaryNavItem in React and Vue, and in Vue `options` of TextField and
+  Textarea, `indeterminate` of Radio and Switch and `as` of PageHeader.
+
+**Exports and types**
+
+- **@hawiyah/core** exports only what an application uses. What only the adapters use
+  moved to `@hawiyah/core/internal`, which carries no promise between versions.
+- **Angular**: the base classes `HwValueControl`, `HwExpandedValueControl`,
+  `HwLayout` and `HwNamedRoot` are no longer exported. A member that only a template
+  or the class itself uses is `protected` or `private`; inputs, outputs and documented
+  methods stay public. `variant` and `size` of IconButton and `variant` of ServiceCard
+  accept only their documented values.
+- **React** no longer exports the types `FieldDecoration`, `PortalHeaderBaseProps`,
+  `PortalFooterBaseProps`, `PortalFooterContentProps`, `SingleToggleGroupProps` and
+  `MultipleToggleGroupProps`. The prop types of the components stay.
+- **Vue** no longer exports the types `FieldDecoration` and `RenderContent`.
+- **`Option`** has the new optional fields `group`, `icon`, `disabledReason`,
+  `exclusive` and `divider`. A type that extends it renames a field of its own with one
+  of these names and another type.
+
+**Markup and styles**
+
+- **@hawiyah/styles** publishes whole files. `styles.css` holds everything, and
+  `components.css` the same rules without the tokens. `layout.css`, `icons.css`,
+  `code.css`, `prose.css`, `riyal.css`, `reset.css` and `fonts.css` stay for
+  single uses. Each is one flat file. `extended.css`, `password-field.css`,
+  `stepper.css` and `copy.css` are gone: `components.css` holds their rules, so
+  remove those imports. Only the named files can be imported: `button.css` and other
+  source files no longer resolve.
+- **Classes and state attributes** are the same on the parts of each component in
+  React, Vue, Angular and HTML. The class of a NumberField, a PinInput and a
+  PasswordField stands on the root of the component, Rating has `hw-field` in React,
+  and the active option of a Combobox has `data-active=""` without `data-state`.
+- **Classes that no component rendered are gone**: `hw-drawer-body`,
+  `hw-drawer-footer`, `hw-drawer-header`, `hw-link-icon`, `hw-tree-row`,
+  `hw-form-sidebar` and `hw-stepper-mobile-content`.
+- **Variables**: `--hw-focus-width` and `--hw-focus-offset` are 2px instead of 3px.
+  Hover and read-only fills use the new `--hw-color-surface-hover` instead of
+  `--hw-color-surface-muted`. A brand that sets `--hw-color-primary-subtle` also sets
+  the new `--hw-color-primary-subtle-hover`. The variables
+  `--hw-button-rest-outline`, `--hw-button-active-outline` and
+  `--hw-button-disabled-outline` are gone; use `--hw-button-border`,
+  `--hw-button-active-border` and `--hw-button-disabled-border`.
+- **Sizes**: the large size of buttons and fields is 44px in the comfortable density.
+  It was 40px, the same as the default size. The height of a Chip follows the density
+  in every size, and `size="md"` names its default size.
+- **ButtonGroup**: an attached group with text and without an orientation stands as one
+  column below 36rem instead of wrapping into rows with broken corners.
+  `orientation="horizontal"` keeps the row.
+- A selected table row is `tr[data-selected]`; `tr[aria-selected]` is no longer
+  styled.
+- Link has no `subtle` variant; use `neutral`. A step is `complete` or `current`
+  in the stylesheet; `completed` and `active` no longer match.
+- The month of the Vue Calendar is a heading, as in the other adapters.
+- The options of the Angular `hw-radio-group` stand in `div.hw-choice-list`, so
+  `fieldset > label.hw-choice` no longer matches: use `.hw-radio-group .hw-choice`. The
+  fieldset has the class `hw-radio-group` and the id of the control, and the frame that
+  browsers draw around a fieldset is gone. A group without a name warns once in
+  development.
+
+### Added to existing components
+
+- **Texts, language and calendar once**: `HawiyahProvider` in React, `createHawiyah`
+  or `HawiyahProvider` in Vue, `provideHawiyah` in Angular and the options of
+  `enhance` in vanilla take the common texts, the `locale` and the `calendar`. A value
+  at a component comes first, then the text for that component under `components`,
+  then the common text. A change updates everything that is shown, an open dialog
+  included, and keeps the focus. DatePicker, Calendar and DateFields without a
+  calendar of their own use the one of the provider, else the Gregorian one.
+- **Texts with a value** can be a string with names in braces, such as
+  `getPageLabel="Page {page}"`, at the component and in the provider. Forms of plural
+  still need the function.
+- **`focus()`** exists on every component with a control: on the `ref` in React, on the
+  template ref in Vue, on the component in Angular, where each component also has a
+  name for template references, and on the vanilla controllers whose root is not the
+  control. It goes to the control, such as the input of a field, the checked choice of
+  a group or the trigger of a Menu.
+- **One frame for all fields, groups and lists of choices**: label, hint, error, size
+  and state (required, disabled, read-only, invalid) come from the same place in
+  React, Vue and Angular.
+- **Every field** marks itself after a failed submission: `aria-invalid="true"`
+  until the value is valid or the form is reset, in every adapter. In HTML,
+  `enhance()` does this for plain fields too.
+- **NumberField** shows two step buttons with `incrementLabel` and
+  `decrementLabel`. They call the native `stepUp()` and `stepDown()`, start an
+  empty field from `min` or 0 and keep focus at a limit. HTML pages use
+  `createNumberField` or `data-hw="number-field"`.
+- **PinInput** reports a complete code once: `onComplete` in React and vanilla,
+  `complete` in Vue, `(completed)` in Angular.
+- **FileUploadList** shows the `size` of a file and a link to it (`href`), and a
+  failed file can be tried again (`onRetry`, `@retry`, `(retried)`). Focus moves
+  to the next remove button when a file is removed, also after a server has
+  answered, and a changed status is announced once with the name of its file.
+- **Vanilla file input**: `createFileUpload` reports a plain file input the way
+  FileDropzone does.
+- **Popover and Menu** take the application's own trigger element in Vue
+  (`#trigger`) and Angular (`button[hwPopoverTrigger]`, `button[hwMenuTrigger]`),
+  and `align="start"` or `"end"`. An open panel stays inside the viewport from
+  320px, in both directions.
+- **Dialog and Drawer**: `autoFocus` on a control inside a React dialog works, and
+  React takes `initialFocus`, a ref to the element that receives focus at every
+  opening. In Angular a control with `autofocus` that is created together with the
+  opening takes the focus too. `description` exists in Angular as well.
+- **DatePicker**: `calendarSwitchable` hides the calendar switch, whose three
+  texts are then not required. Vue gains `defaultCalendar`.
+- **Heading levels**: every component that prints a heading takes `headingLevel`,
+  1 to 6, with the level of 0.3.0 as the default. A heading inside a component
+  stands one level below its title. It looks the same at every level.
+- **`itemTemplate` in Angular** displays each item of DescriptionList, Timeline
+  and NotificationList with a template of the application.
+- **PortalFooter regions**: the support and partner regions are the slots
+  `support` and `partners` in Vue, and content marked `hwFooterSupport` and
+  `hwFooterPartners` in Angular.
+- **Vanilla**: Calendar reports the shown month (`onMonthChange`) and a chosen day
+  (`detail.select`), and SearchField a submitted query (`detail.search`). Every
+  controller has exported `<Name>Controller` and `<Name>Options` types.
+- **Typed `hw:change`**: the import of `@hawiyah/vanilla` types the event on every
+  element and on the document. `<Name>ChangeDetail`, such as `TabsChangeDetail`, is
+  the detail of one controller. An application that has declared the event itself
+  removes its declaration.
+- **Vanilla pages that change**: `enhance(root, { observe: true })` also starts the
+  components in content that a script adds later, and releases those in content that
+  it removes. `getController(element, name)` returns the controller of an element. A
+  second `enhance` on the same root with other texts, language or calendar updates the
+  page in place.
+- **Pages without a build step**: `@hawiyah/vanilla/browser/hawiyah.min.js` is one
+  classic script with the global `Hawiyah`; with `data-hw-auto` on its tag it starts the
+  page by itself. `@hawiyah/styles/styles.min.css` has the rules of `styles.css`
+  without comments and spaces. Each release on GitHub has `hawiyah-<version>.zip` with
+  both, the icons, the fonts, the licences and an example page.
+- **Vue**: template refs and `InstanceType<typeof X>` have the type of the methods that
+  a component exposes. Menu exposes `show()` and `close()`, and `show(trigger?)` of
+  NavigationDrawer takes the element that focus returns to. Strict templates accept
+  `name`, `form`, `id` and `placeholder` on the form controls that use them, and a
+  `ref<string[]>` takes the list of MultiSelect, TagInput, ToggleGroup and TreeView.
+- **React**: every built module with a component or a hook starts with `'use client'`,
+  which frameworks with server components require. CI builds a Next.js application with
+  the packed package.
+- **Feedback**: a reason with `exclusive` clears the others in React, Vue and Angular.
+- **New in core**: `announce` says a text to screen readers, also while a modal dialog
+  is open; `observeOverflow` says at which ends a scrolling area hides content;
+  `reserveBottomSpace` publishes the height of a bar at the bottom of the window as
+  `--hw-floating-offset`; `getOptionSegments` and `getMatchSegments` mark what a query
+  found in a text; `groupOptions` gathers options by their `group`; `toneIcons` names the
+  packaged icon of each tone. New types are `CloseRequest`, `FocusTarget`,
+  `OverflowEdges`, `OverflowOptions`, `OverflowObserver`, `ContentMount`,
+  `FieldValidationIssue`, `HeadingLevelOption`, `IconName`, `NavigationLink`,
+  `NavigationLinkGroup` and `TypeScale`.
+- **New in styles**: `@hawiyah/styles/parts.json` lists the public classes of every
+  component with their elements, state attributes and custom properties, and the README
+  of the package shows them as tables. `.hw-indicator-mark` puts a count or a dot on the
+  corner of an icon. `data-on-color` on a hero or a bar gives what stands on it readable
+  text and hover colors. A heading that a link leads to, and a control that receives the
+  focus, stop beside a sticky header or a bar at the bottom when their size stands in
+  `--hw-sticky-offset` or `--hw-floating-offset`.
+- **New color variables**: `--hw-color-surface-subtle`,
+  `--hw-color-surface-muted-hover`, `--hw-color-field-background-lighter`,
+  `--hw-color-field-background-darker` and `--hw-color-rating-pressed`.
+
+### Changes and fixes
+
+- **Look of the controls**, in every adapter:
+  - Every control has the same focus ring, also in forced colors: 2px wide and 2px away
+    from it, or inside the edge where controls are joined, so no neighbour covers it.
+  - Hover and read-only fills are visible on dark cards, and so is the hover of the
+    default button. A soft button, a pressed icon button and a selected option keep
+    their tint under the pointer, one step deeper.
+  - Unavailable controls have one look: muted text and a quiet edge, without opacity.
+    Read-only controls keep text at full strength, the edge of an active field and a
+    light fill, and do not answer the pointer.
+  - An error shows on every control that can be invalid, now also on checkbox, radio,
+    switch, slider, rating, ToggleGroup, PinInput, MultiSelect and the addon of an
+    InputGroup. In forced colors the edge is dashed.
+  - A loading button keeps the colors of its variant and shows a ring in place of its
+    icon, or after its text. Icons beside the text of a button are 20px, and 16px in a
+    small button. The outline button is as high as the other buttons.
+  - The label of a ToggleGroup stands above the segments, and groups in a fieldset no
+    longer show the frame of the browser. Their labels, hints and errors have the sizes
+    of every other field.
+  - A checkbox, a radio button or a switch stands beside the first line of a long label.
+    Its mark grows with the text size.
+  - An autofilled field keeps the colors of the library and the line of its validity.
+  - MultiSelect, TagInput, PinInput and the date fields have the corner radius of the
+    other fields, and a file field has their height. A large Textarea is no longer lower
+    than the default one.
+- **Dark mode** is quieter: the placeholder of a field no longer looks like an entered
+  value, an empty star is less bright than a chosen one, a switch that is off is quieter
+  than one that is on, and the edge of a card is the edge of other boxes. The neutral
+  Featured icon can be seen on a card.
+- **Reduced motion**: the ring of a Spinner or a busy Button stands still and fades
+  slowly. `--hw-animation-busy: none` switches it off.
+- Arrows that an application gives to NavigationDrawer, SideNavigation or SecondaryNav
+  turn in a right-to-left page.
+- A form reset is applied before the reader's next key, press or click, so a submission
+  right after it is checked against the new state. A submission that fails right after a
+  reset, in the same task, keeps its error mark.
+- Popover and Menu: when the panel closes, focus that was inside it returns to the
+  trigger, whoever closed it. Focus elsewhere on the page stays where it is, and
+  `close(false)` in Angular and vanilla leaves focus alone. In React, a Menu that the
+  application opens starts at its first enabled item, and one with `defaultOpen` no longer
+  takes focus when the page appears. In React and Vue the arrow keys of the trigger lead
+  into a Menu that is already open.
+- A disabled Popover, Menu or Collapsible stays closed. In React and Vue a Popover or Menu
+  that the application opens while it is disabled reports the closing once, and in Angular
+  one that `disabled` closes reports `false` once, without the error NG0100.
+- React and Vue: two changes in one task are both kept, also when the state is controlled,
+  for example two branches of a TreeView that open together.
+- PinInput in React ignores input while it is read-only, as in the other adapters.
+- Vanilla SearchField keeps an `autocomplete` that the markup states.
+- `open` and `registrationExternal` of the Angular SiteVerification can be written as
+  plain attributes.
+- A read-only Calendar in Angular is a read-only grid for assistive technology, and its
+  days are no longer announced as unavailable. Calendars in React and Angular keep the
+  focus on the day when the calendar system changes while they are open.
+- Every component works under the content policy `default-src 'self'; style-src 'self';
+  style-src-attr 'unsafe-inline'`, without a nonce. On a page from the server, Carousel,
+  RatingDisplay, StepProgress and TreeView in React and Vue keep their position, stars,
+  ring and depth also where the policy refuses `style` attributes.
+- A form no longer submits a date that the Calendar rejects. The hidden input
+  of the vanilla, Vue and Angular Calendar is empty while the value is outside
+  `min` and `max`, outside the range of the shown calendar or refused by
+  `isDateDisabled`, as in React. The value itself, and what the change event
+  reports, stay as the application set them.
+- Dialog, Drawer and NavigationDrawer: focus that moves on while the dialog
+  closes stays where it is. The browser reports the closing in a later task, and
+  vanilla, Vue and Angular then moved focus to the button a second time, which
+  took the reader out of the next field and lost what they typed there. In React
+  and Vue focus now also returns to a trigger that Safari did not focus when it
+  was clicked; the Vue `show()` of Dialog and Drawer takes that element, as in
+  vanilla and Angular. For the same reason a Vue or Angular dialog that was
+  closed and opened again at once, as between two steps of one question, was
+  closed a second time; it now stays open.
+- A field without a visible label keeps its control when its first hint or error
+  appears. In React and Vue the message brought a wrapper with it, which replaced
+  the input: the reader lost focus and caret while typing, and a value the
+  application did not hold. The wrapper now stands from the first render as soon
+  as `label`, `hint` or `error` is passed, also while it is `undefined`. DatePicker
+  in Vue always has it, because it can show a message of its own.
+- Vue: TextField, Textarea, PasswordField, SearchField, PinInput and Slider show
+  the bound value again when the application refuses what the reader typed, as in
+  React. Text that is still being composed stays until the composition ends. So do
+  Checkbox, Radio, Switch, Rating, RangeSlider, MultiSelect, Feedback, DatePicker,
+  Collapsible and SiteVerification, the last two in React too.
+- Vue: PinInput, DatePicker and ToggleGroup stay marked after a failed submission until
+  their value is valid, like every other field. A Radio without a bound value reports a
+  choice that is made again.
+- DatePicker in Angular submits the date that was typed last, also when Enter follows
+  before Angular has rendered, as from a barcode scanner. The form used to send the
+  earlier date or none.
+- Menu (React and Vue): the trigger takes focus before the action runs, as in
+  vanilla and Angular. A dialog that the action opens returns focus to the
+  trigger, and an action that moves focus to a field now keeps it there. Space
+  activates a link item instead of scrolling the page.
+- TreeView: ArrowUp on the first item and ArrowDown on the last keep focus
+  where it is in every adapter; vanilla, Vue and Angular used to wrap to the
+  other end.
+- The size of every part of a component includes its padding and border, also on a
+  page without `reset.css`. An open Popover was wider than a 320px viewport there.
+- The ring of the responsive Stepper shows the share of the steps in Safari too. It was
+  full there at every step.
+- An open Popover in a line of text no longer makes a narrow page scroll sideways.
+  Browsers counted the place where the panel stood before it moved into view.
+- A click on the trigger of a Popover or a Menu focuses it. Safari does not focus a
+  clicked button, so Escape did not close the Popover there.
+- A field that checks a rule itself, such as DatePicker, Combobox or a required
+  TagInput, no longer removes a custom validity that the application has set on
+  its input when its own rule holds.
+- Rating keeps an `aria-invalid` that the application sets in React and Vue, and
+  its `aria-describedby` in React. NumberField in Vue no longer rewrites `1.0` to
+  `1` while the reader types.
+- Core `prepareRemovalFocus`: the returned function can be called after every
+  render and acts when the item has gone, so an application may remove an item
+  after its server has answered, or after a dialog has asked for confirmation:
+  focus then moves to the neighbour once the dialog has closed. It used to stay
+  on the page's body. NotificationList, TagInput, Chip and FileUploadList follow it
+  in React, Vue and Angular; the first two gave up after one render before.
+- The registration link of SiteVerification uses `--hw-color-link`, which
+  meets 4.5:1 on the muted surface in every theme; it measured 4.32:1 in the
+  light DGA theme.
 - The body of a Drawer no longer touches the rule under its header. The drawer
   header ends in a border, while `.hw-dialog-body` has no top padding because a
   plain dialog header has none, so the first line of the body sat against the
@@ -12,6 +454,92 @@ APIs in a minor release; read the notes before upgrading.
   `.hw-dialog-body` that directly follows the drawer header now opens with
   `--hw-space-6`, the space the header leaves above its rule, on every side.
   Plain dialogs and the Navigation Drawer keep their spacing.
+- The mark of a required field stays on the line of the last word of its label. In
+  a narrow column, or with enlarged text, it could stand alone on the next line.
+- SiteVerification takes up to two secondary elements beside the stamp, such
+  as a share link or a link to accessibility tools (Platforms Code checklist
+  row 46): the React `actions` prop, the Vue `actions` slot, Angular content
+  marked `hwVerificationActions`, or `div.hw-verification-actions` after
+  `details` in HTML. They stay visible while the disclosure is closed.
+- Feedback can offer specific reasons for each answer, as the Platforms Code
+  template guidance describes: `yesReasons` and `noReasons` (lists of
+  `{value, label}`) with the legend `reasonsLabel`, or authored fieldsets
+  marked `data-hw-feedback-reasons` in HTML. While either list is given,
+  `FeedbackValue` carries `reasons`, the checked values in list order, emptied
+  when the answer changes. The vanilla controller adds `setReasons`.
+- The Saudi riyal sign (U+20C1) is native to the packages. `--hw-font-sans`
+  and `--hw-font-mono` name the bundled HawiyahRiyal face first, so the
+  character renders in any Hawiyah text, not only inside `.hw-riyal`; the face
+  serves every weight. `@hawiyah/styles/assets/saudi-riyal.svg` draws the same
+  outline for places that cannot hold text, and `.hw-icon[data-icon="saudi-riyal"]`
+  shows it as an icon. Core adds `SAUDI_RIYAL_SIGN`, `formatRiyal` and
+  `formatRiyalToParts`, which keep Intl's SAR formatting with Latin digits and
+  replace only the currency label. The InputGroup examples show the sign. See
+  [Saudi riyal display](docs/saudi-riyal.md).
+- A version tag publishes only after the whole CI workflow has passed on the
+  tagged commit. CI also runs the portal, component and calendar suites of the
+  React, Vue and Angular example applications.
+- `pnpm release:packages` can publish the verified tarballs to a second
+  registry, such as a private mirror: `--registry <url>` with `--token-env
+  <NAME>`, the environment variable that holds that registry's token. The
+  [publication guide](docs/publication.md#publishing-a-release) describes it.
+- Combobox and listbox, in vanilla, React, Vue and Angular:
+  - **Option rows keep the control height.** `.hw-option` now sizes by its
+    border box, so a row is `--hw-control-height` (40px) tall with its padding
+    instead of 56px.
+  - **List height is a variable.** `.hw-listbox` reads
+    `--hw-listbox-max-block-size` (default `18rem`, unchanged), so an
+    application sizes the open list without restyling `hw-` classes.
+  - **Enter commits the best match.** With no active option, Enter commits the
+    option whose label is the typed query, else the first enabled match in the
+    list. Without a typed query or a match, or once an option is committed,
+    Enter is still left to the form.
+  - **Page keys; Home and End stay with the caret.** In an open list, PageDown
+    and PageUp move the active option by the number of options the list shows
+    (10 where nothing is laid out), without wrapping. Following the WAI-ARIA
+    editable combobox pattern, Home, End, ArrowLeft and ArrowRight now move the
+    text caret and return visual focus from the list to the input, which stays
+    open. **Behaviour change:** Home and End no longer move the active option
+    to the first or last option; ArrowUp from the input still reaches the last.
+    The Vue Combobox now scrolls the active option into view, as the other
+    adapters do.
+  - **Search keywords.** `Option` takes `keywords`, extra search terms such as
+    synonyms (`['modal', 'popup']` for Dialog) that `filterOptions` matches and
+    no adapter renders; in markup, `data-hw-keywords` on a combobox option or
+    a MultiSelect `data-hw-option`, separated by spaces or by Latin or Arabic
+    commas. React, Vue and Angular MultiSelect match them through the same
+    `Option`.
+- `normalizeSearch` folds teh marbuta (ة → ه), alef maksura (ى → ي) and the
+  Farsi forms of yeh and kaf (ی → ي, ک → ك), so «مدرسه» finds «مدرسة». Hamza
+  forms (أ إ آ → ا, ؤ → و, ئ → ي), alef wasla, diacritics and tatweel were
+  already folded and are now stated and tested. Arabic-Indic (١٤٤٧) and Persian
+  (۱۴۴۷) digits count as 0 to 9, and signs that nobody sees, such as direction
+  marks, soft hyphens and joiners, are skipped. The filters of Combobox and
+  MultiSelect, the suggestions of SearchField and the type-ahead of Menu and TreeView
+  follow the same rules, and so does the check for a repeated tag in the vanilla
+  TagInput. Search keys that an application stored with it are made again.
+- ServiceCard keeps its inner space in a theme other than the default one, where its text
+  touched the border.
+- On a narrow screen the links of SiteVerification stand under the disclosure when they
+  leave it too little room.
+
+### Known defects in 0.4.0
+
+- DateFields renders different attributes in each adapter: the vanilla markup
+  carries the `data-hw-*` attributes that `createDateFields` reads, and React
+  and Vue write a `value` attribute on the three inputs, also an empty one,
+  where vanilla and Angular set the property only. The accessibility tree and
+  the appearance are the same.
+- IdentifierField renders different attributes in each adapter: the vanilla
+  markup carries the `data-hw-*` attributes that `createIdentifierField`
+  reads, React, Vue and Angular write `aria-labelledby` on the input where the
+  vanilla markup names it with `for`, and React and Vue write a `value`
+  attribute, also an empty one, where Angular sets the property only. The
+  accessibility tree and the appearance are the same.
+- RadioGroup and CheckboxGroup (Vue, Angular) set a choice as a property of the
+  input, so a chosen option has no `checked` attribute; React and the vanilla
+  markup have one. The state, the submitted values and a native reset are the
+  same.
 
 ## 0.3.0 — 2026-11-18
 

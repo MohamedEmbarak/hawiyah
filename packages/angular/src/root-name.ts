@@ -15,5 +15,5 @@ export abstract class HwNamedRoot {
   @Input() label = '';
   protected abstract readonly texts: HwTexts;
   /** The aria-label of the named element; a missing name is reported once, in development. */
-  get rootName(): string | null { return this.ariaLabel || (this.ariaLabelledby ? this.label || null : this.texts.need('label', this.label)); }
+  protected get rootName(): string | null { return this.ariaLabel || (this.ariaLabelledby ? this.label || null : this.texts.need('label', this.label)); }
 }

@@ -3,14 +3,14 @@ source:
   summary: 4d377e7e00c8
   example: 2483583abc5f
   variants-and-states: 9391b30e3cc9
-  api: 5edfaedb2d7e
+  api: cccb6ce8f9a5
   accessibility: 22e7637f28ae
   rtl-and-localisation: d0598517e3bc
   platforms-code-reference: 6fbfb0c888e6
 ---
 # مجموعة تبديل
 
-مجموعة التبديل مجموعة من الخيارات تُعرض أجزاءً متصلة. وتحدّد المجموعة افتراضيًا خيارًا واحدًا بأزرار اختيار أصلية، ومع `multiple` تعرض أزرارًا تكون مضغوطة أو غير مضغوطة، وتُرسل كل قيمة مضغوطة.
+مجموعة التبديل مجموعة من الخيارات تُعرض أجزاءً متصلة. وتحدّد المجموعة افتراضيًا خيارًا واحدًا بأزرار اختيار أصلية، وعند كتابة `multiple` تعرض أزرارًا تكون مضغوطة أو غير مضغوطة، وتُرسل كل قيمة مضغوطة.
 
 ## مثال
 
@@ -127,8 +127,10 @@ template: `<hw-toggle-group label="وسيلة التواصل المفضّلة" n
 | `name` | `string` | `false` | — |
 | `value` | `string \| readonly string[]` | `false` | — |
 | `onValueChange` | `(value: string \| string[]) => void` | `false` | — |
+| `required` | `boolean` | `false` | — |
+| `requiredMessage` | `string` | `false` | — |
 
-الدالة `createToggleGroup(root, options)` متحكم لعنصر `fieldset` بالصنف `hw-toggle-group`. وفي وضع التحديد الفردي يكون كل خيار عنصر `label` يضمّ زر اختيار أصليًا يليه نصه، دون خاصية `class` ودون عنصر `span`؛ والقيمة الفارغة هي السلسلة النصية الفارغة. وعند تمرير `multiple` يكون كل خيار زرًا بالصنف `hw-button` يحمل `data-variant="secondary"` و`data-size="md"` و`data-hw-value` و`aria-pressed`؛ والقيمة الفارغة مصفوفة فارغة، وتُرسَل كل قيمة مضغوطة في عنصر إدخال مخفي باسم `name` أو `data-hw-name`. ولا يُفرض `required` في وضع التحديد المتعدد. وتحمل المجموعة المخصّصة للقراءة فقط الخاصية `data-hw-readonly="true"`. ويُرجع المتحكم `select` و`value` و`destroy`، وتتلقى `onValueChange` السلسلة النصية، أو المصفوفة في وضع التحديد المتعدد. ولا تنشر الخيارات قيمًا افتراضية في الإصدار 0.3.0: فيكون `multiple` غير مفعَّل عند غيابه، وتفعّله في الترميز الخاصية `data-hw-multiple="true"` على الجذر. وتعيد إعادة تعيين النموذج الأصلية المجموعةَ إلى التحديد المكتوب في الترميز، وتستدعي `onValueChange` مرة واحدة عندما يتغيّر التحديد.
+الدالة `createToggleGroup(root, options)` متحكم لعنصر `fieldset` بالصنف `hw-toggle-group`. وفي وضع التحديد الفردي يكون كل خيار عنصر `label` يضمّ زر اختيار أصليًا يليه نصه، دون خاصية `class` ودون عنصر `span`؛ والقيمة الفارغة هي السلسلة النصية الفارغة. وعند تمرير `multiple` يكون كل خيار زرًا بالصنف `hw-button` يحمل `data-variant="secondary"` و`data-size="md"` و`data-hw-value` و`aria-pressed`؛ والقيمة الفارغة مصفوفة فارغة، وتُرسَل كل قيمة مضغوطة في عنصر إدخال مخفي باسم `name` أو `data-hw-name`. وتأخذ مجموعة التحديد الفردي `required` على أزرار الاختيار. وعند كتابة `multiple` يشترط الخيار `required`، أو الخاصية `data-hw-required="true"`، خيارًا واحدًا على الأقل، و`requiredMessage` أو `data-hw-required-message` هي رسالة المتصفح ما لم يُحدَّد أي خيار. وتحمل المجموعة المخصّصة للقراءة فقط الخاصية `data-hw-readonly="true"`. ويُرجع المتحكم `select` و`value` و`focus` و`destroy`، وتتلقى `onValueChange` السلسلة النصية، أو المصفوفة في وضع التحديد المتعدد. وليس للخيارات قيم افتراضية: فيكون `multiple` غير مفعَّل عند غيابه، وتفعّله في الترميز الخاصية `data-hw-multiple="true"` على الجذر. وتعيد إعادة تعيين النموذج الأصلية المجموعةَ إلى التحديد المكتوب في الترميز، وتستدعي `onValueChange` مرة واحدة عندما يتغيّر التحديد.
 
 ### React
 
@@ -145,6 +147,7 @@ template: `<hw-toggle-group label="وسيلة التواصل المفضّلة" n
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 | `required` | `boolean` | `false` | — |
+| `requiredMessage` | `string` | `false` | — |
 | `readOnly` | `boolean` | `false` | — |
 | `variant` | `'segmented' \| 'outline'` | `false` | `'segmented'` |
 | `labelHidden` | `boolean` | `false` | `false` |
@@ -153,7 +156,7 @@ template: `<hw-toggle-group label="وسيلة التواصل المفضّلة" n
 | `defaultValue` | `string \| readonly string[]` | `false` | — |
 | `onValueChange` | `((value: string) => void) \| ((value: string[]) => void)` | `false` | — |
 
-الخاصية `options` مطلوبة، وتضمّ كائنات فيها `value` و`label` والحقل الاختياري `disabled`. والخاصية `label` هي عنوان المجموعة وتسمّيها؛ ودونها لا يُعرض عنوان ويصدر تحذير، ما لم تسمِّ `aria-label` أو `aria-labelledby` المجموعة. مرّر `value` مع `onValueChange` لمجموعة متحكَّم فيها، أو `defaultValue` لمجموعة غير متحكَّم فيها؛ والقيمة سلسلة نصية، أو مصفوفة سلاسل نصية مع `multiple`، وتتلقى `onValueChange` النوع نفسه. والقيمة الافتراضية لـ`variant` هي `'segmented'`، ولـ`labelHidden` هي `false`؛ وتُخفي `labelHidden` العنوان بصريًا ويبقى هو الاسم الميسّر، فلا تستخدمها إلا عندما تُظهر نصوص الخيارات الغرض من المجموعة. ويُعرض `hint` و`error` فقرتين بعد الخيارات ويصفان المجموعة، وتضبط الخاصية `error` غير الفارغة `aria-invalid` على المجموعة. وتنطبق `required` على التحديد الفردي: تحمل أزرار الاختيار `required`، ويعرض العنوان علامة الحقل المطلوب. وتصل `name` و`form` إلى عناصر الإدخال، وتصل `readOnly` إلى الخيارات.
+الخاصية `options` مطلوبة، وتضمّ كائنات فيها `value` و`label` والحقل الاختياري `disabled`. والخاصية `label` هي عنوان المجموعة وتسمّيها؛ ودونها لا يُعرض عنوان ويصدر تحذير، ما لم تسمِّ `aria-label` أو `aria-labelledby` المجموعة. مرّر `value` مع `onValueChange` لمجموعة متحكَّم فيها، أو `defaultValue` لمجموعة غير متحكَّم فيها؛ والقيمة سلسلة نصية، أو مصفوفة سلاسل نصية مع `multiple`، وتتلقى `onValueChange` النوع نفسه. والقيمة الافتراضية لـ`variant` هي `'segmented'`، ولـ`labelHidden` هي `false`؛ وتُخفي `labelHidden` العنوان بصريًا ويبقى هو الاسم الميسّر، فلا تستخدمها إلا عندما تُظهر نصوص الخيارات الغرض من المجموعة. ويُعرض `hint` و`error` فقرتين بعد الخيارات ويصفان المجموعة، وتضبط الخاصية `error` غير الفارغة `aria-invalid` على المجموعة. وتعرض `required` علامة الحقل المطلوب في عنوان المجموعة. وفي التحديد الفردي تحمل أزرار الاختيار `required`؛ وعند كتابة `multiple` تحتاج المجموعة إلى خيار واحد على الأقل، و`requiredMessage` هي رسالة المتصفح ما لم يُحدَّد أي خيار. وتصل `name` و`form` إلى عناصر الإدخال، وتصل `readOnly` إلى الخيارات.
 
 ### Vue
 
@@ -165,19 +168,20 @@ template: `<hw-toggle-group label="وسيلة التواصل المفضّلة" n
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
-| `required` | prop | `boolean` | `false` | `false` |
+| `required` | prop | `boolean` | `false` | — |
+| `requiredMessage` | prop | `string` | `false` | — |
 | `name` | prop | `string` | `false` | — |
 | `form` | prop | `string` | `false` | — |
 | `modelValue` | prop | `string \| readonly string[]` | `false` | — |
 | `defaultValue` | prop | `string \| readonly string[]` | `false` | — |
 | `multiple` | prop | `boolean` | `false` | `false` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `labelHidden` | prop | `boolean` | `false` | `false` |
 | `variant` | prop | `'segmented' \| 'outline'` | `false` | `'segmented'` |
-| `update:modelValue` | event | `(value: string \| readonly string[]) => void` | `false` | — |
+| `update:modelValue` | event | `(value: string \| string[]) => void` | `false` | — |
 
-الخاصية `options` مطلوبة، وتضمّ كائنات فيها `value` و`label` والحقل الاختياري `disabled`. ويربط `v-model` القيمة، وهي سلسلة نصية، أو مصفوفة سلاسل نصية مع `multiple`، ويُرسل المكوّن الحدث `update:modelValue` بالقيمة الجديدة. وليس لـ`defaultValue` قيمة افتراضية: فالقيمة الفارغة هي السلسلة النصية الفارغة، أو مصفوفة فارغة في وضع التحديد المتعدد. والخاصية `label` هي عنوان المجموعة وتسمّيها ما لم تسمِّها `aria-label` أو `aria-labelledby`؛ وتُخفي `labelHidden` العنوان بصريًا ويبقى هو الاسم الميسّر. والقيمة الافتراضية لـ`variant` هي `'segmented'`. وتنطبق `required` على التحديد الفردي، والقيمة الافتراضية لكل من `multiple` و`disabled` و`readonly` هي `false`؛ وتحمل الخيارات المخصّصة للقراءة فقط `aria-disabled`، ويحمل عنصر `fieldset` الخاصية `data-hw-readonly`. وتصل `name` و`form` إلى أزرار الاختيار وعناصر الإدخال المخفية، ولا تصلان أبدًا إلى عنصر `fieldset`. ويأتي `hint` و`error` بعد الخيارات. وتعيد إعادة تعيين النموذج القيمة إلى `defaultValue`، ويُرسل المكوّن الحدث `update:modelValue` مرة واحدة، وفقط عندما تغيّر إعادة التعيين القيمة.
+الخاصية `options` مطلوبة، وتضمّ كائنات فيها `value` و`label` والحقل الاختياري `disabled`. ويربط `v-model` القيمة، وهي سلسلة نصية، أو مصفوفة سلاسل نصية مع `multiple`، ويُرسل المكوّن الحدث `update:modelValue` بالقيمة الجديدة. وليس لـ`defaultValue` قيمة افتراضية: فالقيمة الفارغة هي السلسلة النصية الفارغة، أو مصفوفة فارغة في وضع التحديد المتعدد. والخاصية `label` هي عنوان المجموعة وتسمّيها ما لم تسمِّها `aria-label` أو `aria-labelledby`؛ وتُخفي `labelHidden` العنوان بصريًا ويبقى هو الاسم الميسّر. والقيمة الافتراضية لـ`variant` هي `'segmented'`. وتعرض `required` علامة الحقل المطلوب في عنوان المجموعة. وفي التحديد الفردي تحمل أزرار الاختيار `required`؛ وعند كتابة `multiple` تحتاج المجموعة إلى خيار واحد على الأقل، و`requiredMessage` هي رسالة المتصفح ما لم يُحدَّد أي خيار. وتحمل الخيارات المخصّصة للقراءة فقط `aria-disabled`، ويحمل عنصر `fieldset` الخاصية `data-hw-readonly`. وتصل `name` و`form` إلى أزرار الاختيار وعناصر الإدخال المخفية، ولا تصلان أبدًا إلى عنصر `fieldset`. ويأتي `hint` و`error` بعد الخيارات. وتعيد إعادة تعيين النموذج القيمة إلى `defaultValue`، ويُرسل المكوّن الحدث `update:modelValue` مرة واحدة، وفقط عندما تغيّر إعادة التعيين القيمة.
 
 ### Angular
 
@@ -196,9 +200,10 @@ template: `<hw-toggle-group label="وسيلة التواصل المفضّلة" n
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
-| `value` | input | `string \| string[]` | `false` | `''` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `requiredMessage` | input | `string` | `false` | `''` |
+| `disabled` | input | `boolean` | `false` | — |
+| `value` | input | `string \| readonly string[]` | `false` | `''` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `labelHidden` | input | `boolean` | `false` | `false` |
 | `options` | input | `readonly Option[]` | `true` | — |
 | `multiple` | input | `boolean` | `false` | `false` |
@@ -207,7 +212,7 @@ template: `<hw-toggle-group label="وسيلة التواصل المفضّلة" n
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 
-يعرض `HwToggleGroupComponent` (`hw-toggle-group`) عنصر `fieldset` مع عنصر `legend`. ويربط `[(value)]` ربطًا ثنائي الاتجاه سلسلةً نصية، أو مصفوفة سلاسل نصية مع `multiple`، ويُرسلها المُخرج `valueChange`؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج. والمُدخل `label` مطلوب ما لم تسمِّ `aria-label` أو `aria-labelledby` المجموعة؛ ودون اسم لا يُعرض عنوان ويُبلَّغ عن تحذير. والقيمة الافتراضية لـ`labelHidden` هي `false`، ولـ`variant` هي `'segmented'`، ولكل من `multiple` و`disabled` و`readOnly` هي `false`. وينطبق `required` على التحديد الفردي: تحمل أزرار الاختيار `required`، ويعرض العنوان علامة الحقل المطلوب، ويضبط الإرسال الفاشل `aria-invalid` على عنصر `fieldset` إلى أن يُختار خيار أو يُعاد تعيين النموذج. ولا يُفرض `required` في وضع التحديد المتعدد، فاستخدم `error` أو نصًا إرشاديًا لذكر الحد الأدنى. ولا يُنشئ العنصر المضيف صندوقًا في التخطيط، فيكون عنصر `fieldset` هو عنصر التخطيط. وتُرسل إعادة التعيين التحديد الأولي مرة واحدة عندما يتغيّر.
+يعرض `HwToggleGroupComponent` (`hw-toggle-group`) عنصر `fieldset` مع عنصر `legend`. ويربط `[(value)]` ربطًا ثنائي الاتجاه سلسلةً نصية، أو مصفوفة سلاسل نصية مع `multiple`، ويُرسلها المُخرج `valueChange`؛ ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج. والمُدخل `label` مطلوب ما لم تسمِّ `aria-label` أو `aria-labelledby` المجموعة؛ ودون اسم لا يُعرض عنوان ويُبلَّغ عن تحذير. والقيمة الافتراضية لـ`labelHidden` هي `false`، ولـ`variant` هي `'segmented'`، ولكل من `multiple` و`disabled` و`readOnly` هي `false`. ويعرض المُدخل `required` علامة الحقل المطلوب في عنوان المجموعة. وفي التحديد الفردي تحمل أزرار الاختيار `required`؛ وعند كتابة `multiple` تحتاج المجموعة إلى خيار واحد على الأقل، و`requiredMessage` هي رسالة المتصفح ما لم يُحدَّد أي خيار. ويضبط الإرسال الفاشل `aria-invalid` على عنصر `fieldset` إلى أن يُختار خيار أو يُعاد تعيين النموذج. ولا يُنشئ العنصر المضيف صندوقًا في التخطيط، فيكون عنصر `fieldset` هو عنصر التخطيط. وتُرسل إعادة التعيين التحديد الأولي مرة واحدة عندما يتغيّر.
 
 ## إمكانية الوصول
 

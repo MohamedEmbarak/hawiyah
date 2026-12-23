@@ -114,16 +114,16 @@ Table: Props of Rating and RatingDisplay
 | `form` | `string` | `false` | — |
 | `required` | `boolean` | `false` | — |
 | `readOnly` | `boolean` | `false` | — |
-| `getRatingLabel` | `(value: number, max: number) => string` | `true` | — |
+| `getRatingLabel` | `string \| ((value: number, max: number) => string)` | `false` | — |
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
 | `RatingDisplay value` | `number` | `false` | `0` |
 | `RatingDisplay max` | `number` | `false` | `5` |
 | `RatingDisplay showValue` | `boolean` | `false` | `true` |
-| `RatingDisplay getValueLabel` | `(value: number, max: number) => string` | `true` | — |
+| `RatingDisplay getValueLabel` | `string \| ((value: number, max: number) => string)` | `true` | — |
 
-Rating accepts the props of a native `fieldset` element besides those in the table. Use `value` with `onValueChange` for a controlled rating, or `defaultValue` for an uncontrolled one; the value is a whole number, and a fraction is rounded down. `getRatingLabel` is required and returns the whole accessible name of each radio button from its value and `max`. `readOnly` keeps the radio buttons focusable, sets `aria-disabled` on them and blocks the pointer and the selection keys. `RatingDisplay` is a separate component: `getValueLabel` is required and returns the whole text alternative, `showValue` set to `false` hides only the visible score, and it has no `label`.
+Rating accepts the props of a native `fieldset` element besides those in the table. Use `value` with `onValueChange` for a controlled rating, or `defaultValue` for an uncontrolled one; the value is a whole number, and a fraction is rounded down. `getRatingLabel` is the whole accessible name of each radio button: a string with the placeholders {value} and {max}, or a function that receives both. Give it here or once for all components with `HawiyahProvider`. `readOnly` keeps the radio buttons focusable, sets `aria-disabled` on them and blocks the pointer and the selection keys. `RatingDisplay` is a separate component: `getValueLabel` is required and returns the whole text alternative, `showValue` set to `false` hides only the visible score, and it has no `label`.
 
 ### Vue
 
@@ -133,12 +133,10 @@ Table: Props, events and slots of Rating and RatingDisplay
 | --- | --- | --- | --- | --- |
 | `defaultValue` | prop | `number` | `false` | `0` |
 | `max` | prop | `number` | `false` | `5` |
-| `getRatingLabel` | prop | `(value: number, max: number) => string` | `true` | — |
+| `getRatingLabel` | prop | `string \| ((value: number, max: number) => string)` | `false` | — |
 | `modelValue` | prop | `number` | `false` | — |
-| `min` | prop | `number` | `false` | `0` |
-| `step` | prop | `number` | `false` | `1` |
-| `disabled` | prop | `boolean` | `false` | `false` |
-| `readonly` | prop | `boolean` | `false` | `false` |
+| `disabled` | prop | `boolean` | `false` | — |
+| `readonly` | prop | `boolean` | `false` | — |
 | `label` | prop | `string` | `false` | — |
 | `hint` | prop | `string` | `false` | — |
 | `error` | prop | `string` | `false` | — |
@@ -147,9 +145,9 @@ Table: Props, events and slots of Rating and RatingDisplay
 | `RatingDisplay value` | prop | `number` | `false` | `0` |
 | `RatingDisplay max` | prop | `number` | `false` | `5` |
 | `RatingDisplay showValue` | prop | `boolean` | `false` | `true` |
-| `RatingDisplay getValueLabel` | prop | `(value: number, max: number) => string` | `false` | — |
+| `RatingDisplay getValueLabel` | prop | `string \| ((value: number, max: number) => string)` | `false` | — |
 
-`v-model` binds the whole number, and `defaultValue` sets the initial value of an uncontrolled rating. The published build of Rating applies `0` for `defaultValue` and `5` for `max`; `min` and `step` are declared but the build does not read them. `getRatingLabel` is required and returns the whole accessible name of each radio button. `readonly` keeps the radio buttons focusable, sets `aria-disabled` on them and blocks the pointer and the selection keys; `disabled` disables the group. The other attributes, such as `name` and `form`, are written on the `fieldset`. `RatingDisplay` is a separate component: its `getValueLabel` is read when the element has no `aria-label` or `aria-labelledby`, and `showValue` set to `false` hides only the visible score. The published declaration types no slot and the published build reads none.
+`v-model` binds the whole number, and `defaultValue` sets the initial value of an uncontrolled rating. `defaultValue` is `0` and `max` is `5` unless given. `getRatingLabel` is the whole accessible name of each radio button: a string with the placeholders {value} and {max}, or a function that receives both. Give it here or once for all components with `createHawiyah` or `HawiyahProvider`. `readonly` keeps the radio buttons focusable, sets `aria-disabled` on them and blocks the pointer and the selection keys; `disabled` disables the group. The other attributes, such as `name` and `form`, are written on the `fieldset`. `RatingDisplay` is a separate component: its `getValueLabel` is read when the element has no `aria-label` or `aria-labelledby`, and `showValue` set to `false` hides only the visible score. The published declaration types no slot and the published build reads none.
 
 ### Angular
 
@@ -168,20 +166,20 @@ Table: Inputs, outputs and content of hw-rating and hw-rating-display
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `number` | `false` | `0` |
-| `readOnly` | input | `boolean` | `false` | `false` |
+| `readOnly` | input | `boolean` | `false` | — |
 | `max` | input | `number` | `false` | `5` |
-| `getRatingLabel` | input | `(value: number, max: number) => string` | `true` | — |
+| `getRatingLabel` | input | `string \| ((value: number, max: number) => string)` | `false` | — |
 | `valueChange` | output | `number` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 | `hw-rating-display value` | input | `number` | `false` | `0` |
 | `hw-rating-display max` | input | `number` | `false` | `5` |
 | `hw-rating-display showValue` | input | `boolean` | `false` | `true` |
-| `hw-rating-display getValueLabel` | input | `(value: number, max: number) => string` | `true` | — |
+| `hw-rating-display getValueLabel` | input | `string \| ((value: number, max: number) => string)` | `true` | — |
 
-`HwRatingComponent` (`hw-rating`) renders the group of radio buttons, the legend, the hint and the error. Bind `[(value)]` for the whole number; the component also works as a form control through its value accessor. `getRatingLabel` is required and returns the whole accessible name of each radio button. `readOnly` keeps the radio buttons focusable and blocks changes, without disabling the group. `HwRatingDisplayComponent` (`hw-rating-display`) is a separate component: `getValueLabel` is required and returns the whole text alternative, and `showValue` set to `false` hides only the visible score.
+`HwRatingComponent` (`hw-rating`) renders the group of radio buttons, the legend, the hint and the error. Bind `[(value)]` for the whole number; the component also works as a form control through its value accessor. `getRatingLabel` is the whole accessible name of each radio button: a string with the placeholders {value} and {max}, or a function that receives both. Give it here or once for all components with `provideHawiyah`. `readOnly` keeps the radio buttons focusable and blocks changes, without disabling the group. `HwRatingDisplayComponent` (`hw-rating-display`) is a separate component: `getValueLabel` is required and returns the whole text alternative, and `showValue` set to `false` hides only the visible score.
 
 ## Accessibility
 
@@ -206,7 +204,7 @@ Rating and RatingDisplay have no built-in text: the legend, the hint, the error 
 
 - Do not reverse the order of the elements for right-to-left text; the inherited direction places them.
 - The values of the radio buttons are Latin digits; write the digits of the accessible names in the numerals of the page.
-- `getRatingLabel` and `getValueLabel` return the whole text, so the application controls the order of the value and the maximum in each language.
+- `getRatingLabel` and `getValueLabel` give the whole text, so the application controls the order of the value and the maximum in each language.
 - Rating takes a maximum from 1 to 20, and the value is clamped between 0 and the maximum; a value that is not finite becomes 0.
 
 ## Platforms Code reference

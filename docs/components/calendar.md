@@ -112,7 +112,7 @@ Table: Options of createCalendar
 
 | Option | Type | Required | Default |
 | --- | --- | --- | --- |
-| `getDayLabel` | `(value: string) => string` | `false` | — |
+| `getDayLabel` | `string \| ((value: string) => string)` | `false` | — |
 | `value` | `string` | `false` | — |
 | `month` | `string` | `false` | — |
 | `min` | `string` | `false` | — |
@@ -132,8 +132,10 @@ Table: Options of createCalendar
 | `nextLabel` | `string` | `false` | — |
 | `unsupportedMessage` | `string` | `false` | — |
 | `rangeLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
+| `onMonthChange` | `(month: string) => void` | `false` | — |
 
-`createCalendar(root, options)` fills the element `root` with a toolbar, a weekday row and a day grid, and returns a controller with `value`, `calendar`, `select`, `setValue`, `setMonth`, `setCalendar` and `destroy`. The root also reads these options as attributes: `locale`, `value`, `month`, `min`, `max`, `calendar`, `weekStartsOn`, `name`, `disabled` and the five texts `label`, `previousLabel`, `nextLabel`, `rangeLabel` and `unsupportedMessage`, each as `data-hw-<name>` in kebab case, as the examples do; `readOnly` is written `data-hw-readonly="true"`. `getDayLabel`, `isDateDisabled`, `onValueChange`, `onSelect` and `onCalendarChange` are read from the options only. `data-hw="calendar"` lets `enhance()` of the vanilla package create the controller; an option passed to the factory wins over the attribute. The options publish no defaults in 0.3.0: without `calendar` the display is Gregorian, and without `weekStartsOn` the week starts on Sunday. `locale` is required for any output, because the controller renders nothing that Intl would produce while it is empty, and `label`, `previousLabel` and `nextLabel` are application text with no default; `rangeLabel` is required in every calendar, and `unsupportedMessage` is needed while `calendar` is `islamic-umalqura`. `onValueChange` is called when the value changes, `onSelect` when the reader selects a day, and `onCalendarChange` when `setCalendar` changes the display calendar. `isDateDisabled` rejects a day; a rejected day is a disabled button. A standalone calendar has no switch between the two calendars, so call `setCalendar` from your own control. When `name` is set, the selected date is submitted through a hidden input, and a native form reset restores the authored value.
+`createCalendar(root, options)` fills the element `root` with a toolbar, a weekday row and a day grid, and returns a controller with `value`, `calendar`, `select`, `setValue`, `setMonth`, `setCalendar`, `focus` and `destroy`. The root also reads these options as attributes: `locale`, `value`, `month`, `min`, `max`, `calendar`, `weekStartsOn`, `name`, `disabled` and the five texts `label`, `previousLabel`, `nextLabel`, `rangeLabel` and `unsupportedMessage`, each as `data-hw-<name>` in kebab case, as the examples do; `readOnly` is written `data-hw-readonly="true"`. `headingLevel`, the level of the month heading, is written `data-hw-heading-level`, and `data-hw-day-label` holds `getDayLabel` as a string in which {value} stands for the ISO date. `isDateDisabled` and the callbacks are read from the options only. `data-hw="calendar"` lets `enhance()` of the vanilla package create the controller; an option passed to the factory wins over the attribute. The options declare no defaults: without `calendar` the display is Gregorian, the month heading is of level 3, and without `weekStartsOn` the week starts on Sunday. `locale` is required for any output, because the controller renders nothing that Intl would produce while it is empty, and `label`, `previousLabel` and `nextLabel` are application text with no default; `rangeLabel` is required in every calendar, and `unsupportedMessage` is needed while `calendar` is `islamic-umalqura`. `enhance()` can give `locale`, `calendar` and every text except `label` once for a whole part of the page. `onValueChange` is called when the value changes, `onSelect` when the reader selects a day, `onMonthChange` when another month is shown, and `onCalendarChange` when `setCalendar` changes the display calendar. `isDateDisabled` rejects a day; a rejected day is a disabled button. A standalone calendar has no switch between the two calendars, so call `setCalendar` from your own control. When `name` is set, the selected date is submitted through a hidden input, and a native form reset restores the authored value.
 
 ### React
 
@@ -149,24 +151,25 @@ Table: Props of Calendar
 | `onMonthChange` | `(month: string) => void` | `false` | — |
 | `min` | `string` | `false` | — |
 | `max` | `string` | `false` | — |
-| `locale` | `string` | `true` | — |
+| `locale` | `string` | `false` | — |
 | `weekStartsOn` | `number` | `false` | `0` |
 | `isDateDisabled` | `(value: string) => boolean` | `false` | — |
 | `disabled` | `boolean` | `false` | — |
 | `readOnly` | `boolean` | `false` | — |
-| `previousLabel` | `string` | `true` | — |
-| `nextLabel` | `string` | `true` | — |
-| `getDayLabel` | `(value: string) => string` | `false` | — |
+| `previousLabel` | `string` | `false` | — |
+| `nextLabel` | `string` | `false` | — |
+| `getDayLabel` | `string \| ((value: string) => string)` | `false` | — |
 | `name` | `string` | `false` | — |
 | `form` | `string` | `false` | — |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `string` | `false` | — |
-| `calendar` | `'gregory' \| 'islamic-umalqura'` | `false` | `'gregory'` |
+| `calendar` | `'gregory' \| 'islamic-umalqura'` | `false` | — |
 | `rangeLabel` | `string` | `false` | — |
 | `unsupportedMessage` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
 
-Calendar holds an ISO Gregorian string. Use `value` with `onValueChange` for a controlled calendar, or `defaultValue` for an uncontrolled one, which starts at the empty string; `month` with `onMonthChange` and `defaultMonth` do the same for the month shown. `locale`, `previousLabel` and `nextLabel` are required, and `label`, `aria-label` or `aria-labelledby` names the root element, a `section` region; the month heading names the grid. `rangeLabel` and `unsupportedMessage` are needed when `calendar` is `islamic-umalqura`; `unsupportedMessage` is announced by a status paragraph after the grid while the value cannot be shown. `weekStartsOn` defaults to `0` and `calendar` to `'gregory'`. `isDateDisabled` and `getDayLabel` receive an ISO date; the first rejects a day and the second replaces the day name that Intl produces. `name` and `form` submit the selected date through a hidden input. `disabled` and `readOnly` have no default and are off when absent.
+Calendar holds an ISO Gregorian string. Use `value` with `onValueChange` for a controlled calendar, or `defaultValue` for an uncontrolled one, which starts at the empty string; `month` with `onMonthChange` and `defaultMonth` do the same for the month shown. `locale`, `previousLabel` and `nextLabel` are required, here or through `HawiyahProvider`, and `label`, `aria-label` or `aria-labelledby` names the root element, a `section` region; the month heading names the grid. `rangeLabel` and `unsupportedMessage` are needed when `calendar` is `islamic-umalqura`; `unsupportedMessage` is announced by a status paragraph after the grid while the value cannot be shown. `weekStartsOn` defaults to `0`. Without `calendar` the calendar of the provider is shown, else the Gregorian. `headingLevel` sets the level of the month heading, which is 3 without it. `isDateDisabled` and `getDayLabel` receive an ISO date; the first rejects a day and the second replaces the day name that Intl produces. `getDayLabel` may also be a string in which {value} stands for the date. `name` and `form` submit the selected date through a hidden input. `disabled` and `readOnly` have no default and are off when absent.
 
 ### Vue
 
@@ -179,22 +182,24 @@ Table: Props, events and slots of Calendar
 | `month` | prop | `string` | `false` | — |
 | `min` | prop | `string` | `false` | — |
 | `max` | prop | `string` | `false` | — |
-| `locale` | prop | `string` | `true` | — |
-| `calendar` | prop | `'gregory' \| 'islamic-umalqura'` | `false` | `'gregory'` |
+| `locale` | prop | `string` | `false` | — |
+| `calendar` | prop | `'gregory' \| 'islamic-umalqura'` | `false` | — |
 | `weekStartsOn` | prop | `number` | `false` | `0` |
 | `disabled` | prop | `boolean` | `false` | `false` |
 | `readonly` | prop | `boolean` | `false` | `false` |
 | `label` | prop | `string` | `false` | — |
-| `previousLabel` | prop | `string` | `true` | — |
-| `nextLabel` | prop | `string` | `true` | — |
+| `previousLabel` | prop | `string` | `false` | — |
+| `nextLabel` | prop | `string` | `false` | — |
 | `unsupportedMessage` | prop | `string` | `false` | — |
 | `rangeLabel` | prop | `string` | `false` | — |
-| `getDayLabel` | prop | `(value: string) => string` | `false` | — |
+| `getDayLabel` | prop | `string \| ((value: string) => string)` | `false` | — |
 | `isDateDisabled` | prop | `(value: string) => boolean` | `false` | — |
 | `update:modelValue` | event | `(value: string) => void` | `false` | — |
 | `update:month` | event | `(value: string) => void` | `false` | — |
+| `defaultMonth` | prop | `string` | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `3` |
 
-`v-model` binds the ISO string and `defaultValue` sets the initial value of an uncontrolled calendar; `update:month` is emitted when the reader browses to another month, and `month` sets the month shown. `locale`, `previousLabel` and `nextLabel` are required; `label` names the grid, or write `aria-label` or `aria-labelledby`. `rangeLabel` and `unsupportedMessage` are needed when `calendar` is `islamic-umalqura`. `calendar` defaults to `'gregory'`, `weekStartsOn` to `0`, and `disabled` and `readonly` to `false`. `isDateDisabled` and `getDayLabel` take an ISO date: a rejected day is a disabled button, and the day name replaces the one from Intl. The table lists no slot because the published build reads none.
+`v-model` binds the ISO string and `defaultValue` sets the initial value of an uncontrolled calendar; `update:month` is emitted when the reader browses to another month, `month` sets the month shown and `defaultMonth` the first month of an uncontrolled one. `locale`, `previousLabel` and `nextLabel` are required, here or through `HawiyahProvider`; `label` names the grid, or write `aria-label` or `aria-labelledby`. `rangeLabel` and `unsupportedMessage` are needed when `calendar` is `islamic-umalqura`. Without `calendar` the calendar of the provider is shown, else the Gregorian. `weekStartsOn` defaults to `0`, `headingLevel`, the level of the month heading, to `3`, and `disabled` and `readonly` to `false`. `isDateDisabled` and `getDayLabel` take an ISO date: a rejected day is a disabled button, and the day name replaces the one from Intl. The table lists no slot because the published build reads none.
 
 ### Angular
 
@@ -213,29 +218,30 @@ Table: Inputs, outputs and content of hw-calendar
 | `aria-invalid` | input | `boolean` | `false` | `false` |
 | `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
 | `value` | input | `string` | `false` | `''` |
-| `readOnly` | input | `boolean` | `false` | `false` |
-| `locale` | input | `string` | `true` | — |
-| `previousLabel` | input | `string` | `true` | — |
-| `nextLabel` | input | `string` | `true` | — |
+| `readOnly` | input | `boolean` | `false` | — |
+| `locale` | input | `string` | `false` | `''` |
+| `previousLabel` | input | `string` | `false` | `''` |
+| `nextLabel` | input | `string` | `false` | `''` |
 | `rangeLabel` | input | `string` | `false` | `''` |
 | `rangeTooltipId` | input | `string` | `false` | `''` |
-| `getDayLabel` | input | `(value: string) => string` | `false` | — |
+| `getDayLabel` | input | `string \| ((value: string) => string)` | `false` | — |
 | `isDateDisabled` | input | `(value: string) => boolean` | `false` | — |
 | `unsupportedMessage` | input | `string` | `false` | `''` |
 | `month` | input | `string` | `false` | `''` |
 | `min` | input | `string` | `false` | `''` |
 | `max` | input | `string` | `false` | `''` |
-| `calendar` | input | `'gregory' \| 'islamic-umalqura'` | `false` | `'gregory'` |
+| `calendar` | input | `'gregory' \| 'islamic-umalqura'` | `false` | — |
 | `weekStartsOn` | input | `number` | `false` | `0` |
-| `direction` | input | `'ltr' \| 'rtl'` | `false` | — |
 | `valueChange` | output | `string` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 | `monthChange` | output | `string` | `false` | — |
+| `dir` | input | `'ltr' \| 'rtl'` | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `3` |
 
-`HwCalendarComponent` (`hw-calendar`) binds `[(value)]` for the ISO string and emits `monthChange` when the reader browses. It also works as a form control through its value accessor. `locale`, `previousLabel` and `nextLabel` are required, and `label` names the grid unless `aria-label`, `aria-labelledby` or a surrounding `hw-field` does; these attributes are forwarded to the grid. While `locale` is empty the toolbar and the grid are not rendered. `rangeLabel` and `unsupportedMessage` are required with `calendar="islamic-umalqura"`; `rangeTooltipId` sets the id of the tooltip that describes the range information. `direction` sets the direction of the whole calendar, which it writes as `dir` on the root, and takes precedence over the direction of the page, including for the arrow keys. `isDateDisabled` runs while rendering, so it must be pure. `calendar` defaults to `'gregory'` and `weekStartsOn` to `0`.
+`HwCalendarComponent` (`hw-calendar`) binds `[(value)]` for the ISO string and emits `monthChange` when the reader browses. It also works as a form control through its value accessor. `locale`, `previousLabel` and `nextLabel` are required, here or through `provideHawiyah`, and `label` names the grid unless `aria-label`, `aria-labelledby` or a surrounding `hw-field` does; these attributes are forwarded to the grid. While `locale` is empty the toolbar and the grid are not rendered. `rangeLabel` and `unsupportedMessage` are required with `calendar="islamic-umalqura"`; `rangeTooltipId` sets the id of the tooltip that describes the range information. `dir` sets the direction of the whole calendar, which it writes as `dir` on the root, and takes precedence over the direction of the page, including for the arrow keys. `isDateDisabled` runs while rendering, so it must be pure. Without `calendar` the calendar of the provider is shown, else the Gregorian. `weekStartsOn` defaults to `0`, and `headingLevel`, the level of the month heading, to `3`.
 
 ## Accessibility
 
@@ -256,7 +262,7 @@ When the Umm al-Qura calendar cannot show the value, the status paragraph after 
 
 ## RTL and localisation
 
-The values and the bounds are Gregorian ISO dates in every language and calendar. The display calendar, the locale and the direction are independent: `locale` selects only how Intl writes month, weekday and day names, and it does not choose the direction, which the calendar takes from the page or, in Angular, from `direction`. In a right-to-left page the horizontal arrow keys and the month buttons follow the visual direction. The component has no built-in text, so the label, the month button names, the range label and the unsupported message are written in the language of the page.
+The values and the bounds are Gregorian ISO dates in every language and calendar. The display calendar, the locale and the direction are independent: `locale` selects only how Intl writes month, weekday and day names, and it does not choose the direction, which the calendar takes from the page or, in Angular, from `dir`. In a right-to-left page the horizontal arrow keys and the month buttons follow the visual direction. The component has no built-in text, so the label, the month button names, the range label and the unsupported message are written in the language of the page.
 
 Umm al-Qura arithmetic and numeric day labels come from a pinned reference table, not from the browser's conversion, and cover 1924-08-01 through 2077-11-16 (AH 1343 to 1500). A Gregorian date outside that range is kept as the value and the calendar announces `unsupportedMessage`; no fallback changes the meaning of a date.
 

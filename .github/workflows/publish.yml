@@ -1,6 +1,7 @@
 name: Publish packages to npm
 
-# Pushing a tag such as v0.2.0 publishes that commit's seven @hawiyah packages.
+# Pushing a tag such as v0.2.0 publishes that commit's seven @hawiyah packages,
+# after the whole CI workflow has passed on it.
 # A manual run is a dry run unless "publish" is checked.
 on:
   push:
@@ -18,19 +19,25 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm provenance, and trusted publishing once configured
 
 concurrency:
   group: npm-publish
   cancel-in-progress: false
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   publish:
+    needs: ci
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm provenance, and trusted publishing once configured
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: pnpm
@@ -55,3 +62,33 @@ jobs:
           if [ -n "$DIST_TAG" ]; then args+=(--tag "$DIST_TAG"); fi
           if [ "$PUBLISH" = "true" ]; then args+=(--publish); fi
           node scripts/publish-packages.mjs "${args[@]}"
+      # hawiyah-<version>.zip, made from the same verified packages.
+      - name: Keep the archive for teams without npm
+        uses: actions/upload-artifact@v7
+        with:
+          name: hawiyah-archive
+          path: .artifacts/package-check/hawiyah-*.zip
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  # Adds the archive to the release of the tag. Where the tag has none yet, this
+  # creates a draft, which a person publishes.
+  archive:
+    needs: publish
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the release; this job runs no code of the repository
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: hawiyah-archive
+      - name: Add the archive to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null || gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes ''
+          gh release upload "$GITHUB_REF_NAME" hawiyah-*.zip --clobber

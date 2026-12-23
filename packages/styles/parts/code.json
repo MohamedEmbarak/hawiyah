@@ -1,0 +1,89 @@
+{
+  "name": "Code",
+  "parts": [
+    {
+      "class": "hw-code",
+      "element": "code",
+      "description": "Code within a line of text.",
+      "recipe": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-kbd",
+      "element": "kbd",
+      "description": "A key of the keyboard.",
+      "recipe": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-token-comment",
+      "element": "span",
+      "description": "The colour of a comment in highlighted code.",
+      "recipe": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-token-punctuation",
+      "element": "span",
+      "description": "The colour of punctuation in highlighted code.",
+      "recipe": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-token-keyword",
+      "element": "span",
+      "description": "The colour of a keyword in highlighted code.",
+      "recipe": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-token-property",
+      "element": "span",
+      "description": "The colour of a property or a key in highlighted code.",
+      "recipe": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-token-string",
+      "element": "span",
+      "description": "The colour of a string in highlighted code.",
+      "recipe": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-token-constant",
+      "element": "span",
+      "description": "The colour of a number or another constant in highlighted code.",
+      "recipe": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-token-attribute",
+      "element": "span",
+      "description": "The colour of the name of an attribute in highlighted code.",
+      "recipe": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-token-tag",
+      "element": "span",
+      "description": "The colour of the name of an element in highlighted code.",
+      "recipe": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-token-type",
+      "element": "span",
+      "description": "The colour of a type in highlighted code.",
+      "recipe": true,
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-code-token-function",
+      "element": "span",
+      "description": "The colour of the name of a function in highlighted code.",
+      "recipe": true,
+      "since": "0.3.0"
+    }
+  ]
+}

@@ -37,6 +37,31 @@ with no `@import`, the tokens included and every relative URL present in
   against the built package. The full tarball check was not run because the
   adapter packages do not build until the string-removal change is complete.
 
+## 2026-12-23 release 0.4.0
+
+All seven packages moved to 0.4.0 together. At commit `4c988b98`, the last one
+before the version numbers were raised, GitHub CI run 229 passed:
+
+- the unit tests and the type checks;
+- the package consumers: a clean consumer of the packed tarballs on the current
+  framework versions and on the oldest supported ones, and a Next.js application
+  with the packed React package;
+- the browser suites: the full suite in Chromium, and the host suite in Firefox and
+  WebKit;
+- the portal, component and calendar suites of the React, Vue and Angular example
+  applications.
+
+Open: the manual review with a screen reader, in Arabic and English, and the review
+on real phones. Neither has been done for this release.
+
+On 2026-12-23 the publish workflow passed the whole CI on the tag `v0.4.0` (commit
+`8cdcc4c`, run 51270865696) and published the seven packages with the `latest`
+dist-tag and npm provenance. The checksum of the downloaded `@hawiyah/core` file is
+the one that the registry names. In a build of `site/` with the packages of this version, all
+2,856 runs of the live examples (every example of the 97 components and 4 page
+templates, in four frameworks and two languages) ended without an error in
+Chromium.
+
 ## 2026-11-18 npm release 0.3.0 (dist-tag next)
 
 All seven packages moved to 0.3.0 together. At commit `aa4768e`, with Node.js
@@ -680,13 +705,19 @@ pnpm --filter @hawiyah/example-angular test:browser
 node tests/browser/framework-calendars.mjs
 ```
 
+The Next.js check installs the tarballs that `pnpm check:packages` wrote and Next.js itself from the registry, so it needs a network connection. It builds a small App Router application whose server component imports the React components directly, and reads the page that Next.js prerendered:
+
+```sh
+node scripts/check-next.mjs
+```
+
 The calendar script accepts an optional `react`, `angular`, or `vue` argument. Run it after package builds; it starts local example servers when needed. `pnpm check` groups build, unit/token, and root browser checks; the isolated package check and separate framework browser commands remain explicit.
 
-The [CI workflow](../.github/workflows/ci.yml) runs `pnpm build:packages`, `pnpm test`, `pnpm typecheck:playground`, `pnpm check:packages` and, with Playwright's managed Chromium and the guide's public assets copied by `scripts/prepare-demo.mjs`, `pnpm test:browser` on every push and pull request. The portal and native framework browser commands above, the calendar script and the full `pnpm build` are not part of it and remain manual. Re-run relevant checks after implementation changes and update the evidence rather than treating this snapshot as permanent.
+The [CI workflow](../.github/workflows/ci.yml) runs on every branch push and pull request, in jobs that run at the same time: `pnpm test`, `pnpm typecheck:playground` and `pnpm typecheck:fixtures`; `pnpm check:packages` on the current framework versions, the Next.js check, then `pnpm check:packages --minimum` on the oldest versions of the peer ranges; `pnpm test:browser` with Playwright's managed Chromium and the guide's public assets copied by `scripts/prepare-demo.mjs`; `pnpm test:host` in Chromium, Firefox and WebKit; and `pnpm test:portals` with the calendar script on the three built example applications. The publish workflow runs all of it on a version tag before it publishes. The full `pnpm build` is not part of it and remains manual. Re-run relevant checks after implementation changes and update the evidence rather than treating this snapshot as permanent.
 
 ## Remaining evaluation
 
-Firefox and WebKit have not been covered by these runs. Manual screen-reader testing, a complete keyboard/accessibility audit, exhaustive mode/theme/density combinations, and a broader framework-version matrix remain open. Angular production AOT consumer integration and Angular SSR/hydration are not established. React/Vue hydration coverage is limited to the focused cases described above. The [DGA reference](dga-reference.md) records reviewed source mappings and accessibility adaptations. The local audit decoded all 23 supplied exports; the standalone web Components Library was not found. Hajj is excluded by product scope; exhaustive template parity, live official-version checking and asset redistribution permissions remain separate work in [alignment](alignment.md).
+The runs above used Chromium. Since 2026-12-22 the host suite also runs in Playwright's Firefox and WebKit builds on every push; its first complete run passed 97 tests in each of the two and skipped 1. It covers the components that have a case under `apps/fixture-host/src/cases`, and Playwright's WebKit is not Safari itself. Manual screen-reader testing, a complete keyboard/accessibility audit, exhaustive mode/theme/density combinations, and a broader framework-version matrix remain open. Angular production AOT consumer integration and Angular SSR/hydration are not established. React/Vue hydration coverage is limited to the focused cases described above. The [DGA reference](dga-reference.md) records reviewed source mappings and accessibility adaptations. The local audit decoded all 23 supplied exports; the standalone web Components Library was not found. Hajj is excluded by product scope; exhaustive template parity, live official-version checking and asset redistribution permissions remain separate work in [alignment](alignment.md).
 
 These checks describe this source and guide snapshot; later changes require relevant checks again. The GitHub Pages workflow builds and deploys the guide independently. npm packages were not published for this snapshot; the first registry release is recorded under 2026-11-09.
 

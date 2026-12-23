@@ -1,6 +1,6 @@
 {
   "name": "@hawiyah/styles",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Component styles for Hawiyah, a UI library built to comply with the DGA Platforms Code",
   "type": "module",
@@ -16,9 +16,16 @@
   "exports": {
     ".": "./dist/styles.css",
     "./styles.css": "./dist/styles.css",
+    "./styles.min.css": "./dist/styles.min.css",
     "./reset.css": "./dist/reset.css",
     "./fonts.css": "./dist/fonts.css",
-    "./*.css": "./dist/*.css",
+    "./components.css": "./dist/components.css",
+    "./icons.css": "./dist/icons.css",
+    "./layout.css": "./dist/layout.css",
+    "./riyal.css": "./dist/riyal.css",
+    "./code.css": "./dist/code.css",
+    "./prose.css": "./dist/prose.css",
+    "./parts.json": "./dist/parts.json",
     "./assets/*": "./dist/assets/*"
   },
   "dependencies": {

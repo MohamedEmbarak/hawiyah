@@ -1,0 +1,23 @@
+{
+  "name": "Error summary",
+  "parts": [
+    {
+      "class": "hw-error-summary",
+      "element": "div, hw-error-summary",
+      "description": "The errors of a form, above it.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-error-summary-title",
+      "element": "h1, h2, h3, h4, h5, h6",
+      "description": "The heading.",
+      "since": "0.4.0"
+    },
+    {
+      "class": "hw-error-summary-list",
+      "element": "ul",
+      "description": "The links to the fields with an error.",
+      "since": "0.4.0"
+    }
+  ]
+}

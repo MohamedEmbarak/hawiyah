@@ -1,0 +1,19 @@
+{
+  "$comment": "Members that the package sources of this repository already have and the published version below does not. The guide documents the published packages, so an API table leaves such a member out until its release. The Guide workflow reads the published packages, which do not declare it; a preview build (npm run preview:local) reads the local tarballs, which do, and step 30 then accepts that the table does not list it. A table never lists a name of this file. When the @hawiyah pins of guide/package.json move to a release that has these members, step 30 fails until the entries are removed and the tables are written again (npm run content:api-tables -- <id> --write).",
+  "published": "0.3.0",
+  "components": {
+    "feedback": {
+      "react": ["yesReasons", "noReasons", "reasonsLabel"],
+      "vue": ["yesReasons", "noReasons", "reasonsLabel"],
+      "angular": ["yesReasons", "noReasons", "reasonsLabel"]
+    },
+    "radio": {
+      "angular": ["orientation", "labelHidden"]
+    },
+    "site-verification": {
+      "react": ["actions"],
+      "vue": ["actions"],
+      "angular": ["[hwVerificationActions]"]
+    }
+  }
+}

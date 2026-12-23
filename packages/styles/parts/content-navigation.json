@@ -1,0 +1,74 @@
+{
+  "name": "Content navigation",
+  "parts": [
+    {
+      "class": "hw-content-nav",
+      "element": "nav",
+      "description": "The contents of a long page.",
+      "attributes": {
+        "data-sticky": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-content-nav-heading",
+      "element": "h2, h3, h4, h5, h6",
+      "description": "The heading above the list.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-content-nav-list",
+      "element": "ul",
+      "description": "The sections of the page.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-content-nav-sublist",
+      "element": "ul",
+      "description": "The sections inside a section.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-content-nav-link",
+      "element": "a, span",
+      "description": "The link to a section; an entry that cannot be opened is a `span`.",
+      "attributes": {
+        "aria-current": ["location"],
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-content-nav-marker",
+      "element": "span",
+      "description": "The mark beside the link.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-content-nav-label",
+      "element": "span",
+      "description": "The text of the link.",
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-content-nav-top",
+      "default": "145px",
+      "description": "The distance to the upper edge of the window while it is sticky.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-content-nav-bottom-reserve",
+      "default": "165px",
+      "description": "The height that stays free under it while it is sticky.",
+      "since": "0.2.0"
+    },
+    {
+      "name": "--hw-content-nav-indent",
+      "default": "16px",
+      "description": "The indent of a section inside a section.",
+      "since": "0.2.0"
+    }
+  ]
+}

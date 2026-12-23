@@ -43,7 +43,7 @@ describe('hw-side-navigation', () => {
     const { root } = page(`<hw-side-navigation label="Documentation" [items]="items" />`, { items });
     const host = root.querySelector('hw-side-navigation')!;
     expect([...host.querySelectorAll(':scope > ul > li')].map(entry => entry.getAttribute('data-hw-value'))).toEqual(['home', 'guides', 'off', 'note']);
-    expect(markup(row(host, 'home'))).toBe(markup(`<a class="hw-navigation-drawer-row" href="/home"><span class="hw-icon" data-icon="home-01" aria-hidden="true"></span>${label('Home')}</a>`));
+    expect(markup(row(host, 'home'))).toBe(markup(`<a class="hw-navigation-drawer-row" href="/home"><hw-icon class="hw-icon" data-icon="home-01" aria-hidden="true"></hw-icon>${label('Home')}</a>`));
     expect(markup(row(host, 'guides'))).toBe(markup(`<details class="hw-navigation-drawer-group" open=""><summary class="hw-navigation-drawer-row">${label('Guides')}</summary><ul><li data-hw-value="install"><a class="hw-navigation-drawer-row" href="/guides/install" aria-current="page">${label('Install')}</a></li><li data-hw-value="theme"><a class="hw-navigation-drawer-row" href="/guides/theme">${label('Theme')}</a></li></ul></details>`));
     // A disabled entry is text: no link, no tab stop, and its children are not rendered.
     expect(markup(row(host, 'off'))).toBe(markup(`<span class="hw-navigation-drawer-row" aria-disabled="true">${label('Unavailable')}</span>`));

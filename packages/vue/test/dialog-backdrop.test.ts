@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick } from 'vue';
 import type { App } from 'vue';
-import { Dialog } from '../src/interactive.js';
-import { Drawer } from '../src/expansion-interactive.js';
+import { Dialog } from '../src/dialog.js';
+import { Drawer } from '../src/drawer.js';
 
 const apps: App[] = [];
 beforeEach(() => {
@@ -21,7 +21,7 @@ for (const Component of [Dialog, Drawer]) {
       title: 'Review', defaultOpen: true, closeLabel: 'Close',
       onClick: (event: MouseEvent) => { if (preventClick) event.preventDefault(); },
       onPointerdown: (event: PointerEvent) => { if (preventDown) event.preventDefault(); },
-    }, { default: () => h('button', {}, 'Content'), trigger: ({ open }: { open: () => void }) => h('button', { onClick: open }, 'Open') }) });
+    }, { default: () => h('button', {}, 'Content'), trigger: ({ attrs }: { attrs: Record<string, unknown> }) => h('button', attrs, 'Open') }) });
     apps.push(app); app.mount(container); await nextTick();
     const dialog = container.querySelector('dialog')!;
     vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue({ left: 100, top: 100, right: 400, bottom: 400 } as DOMRect);

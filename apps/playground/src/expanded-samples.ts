@@ -49,10 +49,7 @@ export function expandedSample(
       return `<div class="hw-field hw-password-field" data-hw="password-field"><label class="hw-label" for="${uid}-input">${t("Password", "كلمة المرور")}</label><div class="hw-password-control"><input id="${uid}-input" class="hw-input" type="password" name="password" autocomplete="new-password" minlength="8" data-hw-password-input>${b(t("Show password", "إظهار كلمة المرور"), `data-hw-password-toggle data-hw-show-label="${t("Show password", "إظهار كلمة المرور")}" data-hw-hide-label="${t("Hide password", "إخفاء كلمة المرور")}"`)}</div></div>`;
     case "search-field": return searchDemoMarkup(locale,'plain',uid);
     case "number-field":
-      return label(
-        t("Quantity", "الكمية"),
-        '<input class="hw-input hw-number-field" type="number" min="0" max="50" step="1" value="3">',
-      );
+      return `<div class="hw-field" data-hw="number-field"><label class="hw-label" for="${uid}-input">${t("Quantity", "الكمية")}</label><div class="hw-number-field-control"><button type="button" class="hw-button hw-number-field-decrement" data-variant="secondary" data-hw-number-decrement aria-label="${t("One fewer", "إنقاص واحد")}"><span class="hw-icon" data-icon="minus-sign" data-size="md" aria-hidden="true"></span></button><input id="${uid}-input" class="hw-input hw-number-field" type="number" min="0" max="50" step="1" value="3" data-hw-number-input><button type="button" class="hw-button hw-number-field-increment" data-variant="secondary" data-hw-number-increment aria-label="${t("One more", "زيادة واحد")}"><span class="hw-icon" data-icon="add-01" data-size="md" aria-hidden="true"></span></button></div></div>`;
     case "slider":
       return label(
         t("Volume", "الصوت"),

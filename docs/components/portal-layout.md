@@ -10,7 +10,7 @@ The skip link leads to the main container, so a keyboard reader reaches the page
 <div class="hw-portal-layout">
   <header class="hw-portal-header" data-hw="portal-header">
     <a class="hw-skip-link" href="#main-content">Skip to main content</a>
-    <a class="hw-link hw-portal-brand" href="/">Example Portal</a>
+    <a class="hw-portal-brand" href="/">Example Portal</a>
     <button class="hw-button hw-portal-menu-toggle" type="button" data-hw-portal-toggle><span class="hw-icon" data-icon="menu-01" aria-hidden="true"></span>Menu</button>
     <nav aria-label="Main navigation" data-hw-portal-navigation>
       <ul><li><a class="hw-link" href="/requests" aria-current="page">Requests</a></li><li><a class="hw-link" href="/documents">Documents</a></li></ul>
@@ -63,16 +63,20 @@ The skip link leads to the main container, so a keyboard reader reaches the page
   skip-label="Skip to main content"
   menu-label="Menu"
   navigation-label="Main navigation"
-  :links="[
-    { label: 'Requests', href: '/requests', current: true },
-    { label: 'Documents', href: '/documents' },
-  ]"
+  :header-props="{
+    links: [
+      { label: 'Requests', href: '/requests', current: true },
+      { label: 'Documents', href: '/documents' },
+    ],
+  }"
   footer-label="Footer links"
-  :footer-links="[
-    { label: 'Privacy policy', href: '/privacy' },
-    { label: 'Terms of use', href: '/terms' },
-  ]"
-  :footer-props="{ externalLabel: 'Opens in a new window' }"
+  :footer-props="{
+    externalLabel: 'Opens in a new window',
+    links: [
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Terms of use', href: '/terms' },
+    ],
+  }"
 >
   <h1>Requests</h1>
   <p>Your submitted requests and their status appear here.</p>
@@ -86,16 +90,20 @@ template: `<hw-portal-layout
   skipLabel="Skip to main content"
   menuLabel="Menu"
   navigationLabel="Main navigation"
-  [links]="[
-    { label: 'Requests', href: '/requests', current: true },
-    { label: 'Documents', href: '/documents' },
-  ]"
+  [headerProps]="{
+    links: [
+      { label: 'Requests', href: '/requests', current: true },
+      { label: 'Documents', href: '/documents' },
+    ],
+  }"
   footerLabel="Footer links"
-  [footerLinks]="[
-    { label: 'Privacy policy', href: '/privacy' },
-    { label: 'Terms of use', href: '/terms' },
-  ]"
-  externalLabel="Opens in a new window"
+  [footerProps]="{
+    externalLabel: 'Opens in a new window',
+    links: [
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Terms of use', href: '/terms' },
+    ],
+  }"
 >
   <h1>Requests</h1>
   <p>Your submitted requests and their status appear here.</p>
@@ -112,7 +120,7 @@ A secondary navigation stands between the header and the main container, and a b
 <div class="hw-portal-layout">
   <header class="hw-portal-header" data-hw="portal-header">
     <a class="hw-skip-link" href="#secondary-content">Skip to main content</a>
-    <a class="hw-link hw-portal-brand" href="/">Example Portal</a>
+    <a class="hw-portal-brand" href="/">Example Portal</a>
     <button class="hw-button hw-portal-menu-toggle" type="button" data-hw-portal-toggle><span class="hw-icon" data-icon="menu-01" aria-hidden="true"></span>Menu</button>
     <nav aria-label="Main navigation" data-hw-portal-navigation>
       <ul><li><a class="hw-link" href="/requests" aria-current="page">Requests</a></li><li><a class="hw-link" href="/documents">Documents</a></li></ul>
@@ -169,10 +177,12 @@ A secondary navigation stands between the header and the main container, and a b
   skip-label="Skip to main content"
   menu-label="Menu"
   navigation-label="Main navigation"
-  :links="[
-    { label: 'Requests', href: '/requests', current: true },
-    { label: 'Documents', href: '/documents' },
-  ]"
+  :header-props="{
+    links: [
+      { label: 'Requests', href: '/requests', current: true },
+      { label: 'Documents', href: '/documents' },
+    ],
+  }"
   :secondary-navigation="[
     { label: 'All requests', href: '/requests', current: true },
     { label: 'Drafts', href: '/requests/drafts' },
@@ -197,10 +207,12 @@ template: `<hw-portal-layout
   skipLabel="Skip to main content"
   menuLabel="Menu"
   navigationLabel="Main navigation"
-  [links]="[
-    { label: 'Requests', href: '/requests', current: true },
-    { label: 'Documents', href: '/documents' },
-  ]"
+  [headerProps]="{
+    links: [
+      { label: 'Requests', href: '/requests', current: true },
+      { label: 'Documents', href: '/documents' },
+    ],
+  }"
   [secondaryNavigation]="[
     { label: 'All requests', href: '/requests', current: true },
     { label: 'Drafts', href: '/requests/drafts' },
@@ -211,7 +223,7 @@ template: `<hw-portal-layout
     { label: 'Requests', current: true },
   ]"
   breadcrumbLabel="Breadcrumb"
-  externalLabel="Opens in a new window"
+  [footerProps]="{ externalLabel: 'Opens in a new window' }"
 >
   <h1>Requests</h1>
   <p>Your submitted requests and their status appear here.</p>
@@ -228,9 +240,6 @@ Table: Attributes of the hw-portal-layout and hw-portal-layout-main elements
 | --- | --- | --- | --- |
 | `class` | `'hw-portal-layout' \| 'hw-portal-layout-main'` | `true` | — |
 
-> [!NOTE]
-> These classes and attributes are read from the published stylesheet and are outside the stable contract of 0.3.0.
-
 PortalLayout has no JavaScript controller of its own. The markup is the API: write a `div` with the class `hw-portal-layout` that holds, in this order, a `header` with the class `hw-portal-header`, an optional `nav` with the class `hw-secondary-nav`, a `main` with the classes `hw-portal-layout-main` and `hw-container`, and a `footer` with the class `hw-portal-footer`. The `main` element carries an `id` that the skip link names and a `tabindex` attribute with the value -1, so the skip link can move focus to it. An optional breadcrumb, a `nav` with the class `hw-breadcrumb`, stands first inside the `main` element. Mark the header with `data-hw="portal-header"` so that `enhance()` of `@hawiyah/vanilla` binds the mobile menu; the toggle button carries `data-hw-portal-toggle` and the navigation `data-hw-portal-navigation`. The header holds, in reading order, a skip link with the class `hw-skip-link`, the brand link with the class `hw-portal-brand`, the menu toggle with the classes `hw-button` and `hw-portal-menu-toggle`, and the navigation. The navigation stays visible until enhancement, so write no `hidden` and no `data-open="false"` in the initial markup. The footer follows the markup of the [PortalFooter](portal-footer.md) page.
 
 ### React
@@ -241,19 +250,19 @@ Table: Props of PortalLayout
 | --- | --- | --- | --- |
 | `brand` | `ReactNode` | `true` | — |
 | `brandLabel` | `string` | `false` | — |
-| `headerProps` | `Omit<PortalHeaderBaseProps, 'brand' \| 'brandLabel' \| 'navigationLabel' \| 'menuLabel'>` | `false` | — |
+| `headerProps` | `PortalLayoutHeaderProps` | `false` | — |
 | `mainId` | `string` | `false` | — |
-| `skipLabel` | `string` | `true` | — |
-| `menuLabel` | `string` | `true` | — |
+| `skipLabel` | `string` | `false` | — |
+| `menuLabel` | `string` | `false` | — |
 | `navigationLabel` | `string` | `true` | — |
-| `footerProps` | `PortalFooterContentProps & { links?: undefined } \| PortalFooterContentProps` | `true` | — |
+| `footerProps` | `PortalLayoutFooterProps & { links?: undefined } \| PortalLayoutFooterProps` | `false` | — |
 | `footerLabel` | `string` | `false` | — |
-| `secondaryNavigation` | `readonly PortalNavItem[]` | `false` | — |
+| `secondaryNavigation` | `readonly SecondaryNavItem[]` | `false` | — |
 | `secondaryLabel` | `string` | `false` | — |
 | `breadcrumbs` | `readonly BreadcrumbItem[]` | `false` | — |
 | `breadcrumbLabel` | `string` | `false` | — |
 
-`brand` is required and is passed to both the header and the footer; it is text, artwork or both, and `brandLabel` is the accessible name of a brand that is artwork only. `skipLabel`, `menuLabel` and `navigationLabel` are required in every use. `mainId` is the id of the main container, which the skip link names; without it the layout generates one. `headerProps` carries the remaining props of `PortalHeader` that the layout does not set itself, such as its links, the address of the brand link, its actions, its notice and the open state of its menu. `footerProps` carries the footer content under the names of the [PortalFooter](portal-footer.md) props; its `externalLabel` is required, and `footerLabel` is required with `footerProps.links` and is passed to the footer as its navigation label. `secondaryNavigation` renders a secondary navigation and needs `secondaryLabel`, and `breadcrumbs` renders a breadcrumb and needs `breadcrumbLabel`. Children are rendered in the main container after the breadcrumb. The layout sets no `lang` and no `dir`: pass them as attributes of the layout, as for any element, or set them on an ancestor. The other attributes reach the root `div`.
+`brand` is required and is passed to both the header and the footer; it is text, artwork or both, and `brandLabel` is the accessible name of a brand that is artwork only. `navigationLabel` is required. `skipLabel`, `menuLabel` and, in `footerProps`, the `externalLabel` of the [PortalFooter](portal-footer.md) are needed in every use: give them here, or once for all components with `HawiyahProvider`. `mainId` is the id of the main container, which the skip link names; without it the layout generates one. `headerProps` carries the remaining props of `PortalHeader` that the layout does not set itself, such as its links, the address of the brand link, its actions, its notice and the open state of its menu. `footerProps` carries the footer content under the names of the [PortalFooter](portal-footer.md) props; `footerLabel` is required with `footerProps.links` and is passed to the footer as its navigation label. `secondaryNavigation` renders a secondary navigation and needs `secondaryLabel`, and `breadcrumbs` renders a breadcrumb and needs `breadcrumbLabel`. Children are rendered in the main container after the breadcrumb. The layout sets no `lang` and no `dir`: pass them as attributes of the layout, as for any element, or set them on an ancestor. The other attributes reach the root `div`.
 
 ### Vue
 
@@ -263,28 +272,27 @@ Table: Props, events and slots of PortalLayout
 | --- | --- | --- | --- | --- |
 | `brand` | prop | `string` | `false` | — |
 | `brandLabel` | prop | `string` | `false` | — |
-| `homeHref` | prop | `string` | `false` | `'/'` |
-| `links` | prop | `readonly PortalLink[]` | `false` | — |
-| `secondaryNavigation` | prop | `readonly PortalLink[]` | `false` | — |
-| `footerLinks` | prop | `readonly PortalLink[]` | `false` | — |
+| `secondaryNavigation` | prop | `readonly SecondaryNavItem[]` | `false` | — |
 | `breadcrumbs` | prop | `readonly BreadcrumbItem[]` | `false` | — |
-| `copyright` | prop | `string` | `false` | — |
 | `mainId` | prop | `string` | `false` | — |
 | `dir` | prop | `'rtl' \| 'ltr' \| 'auto'` | `false` | — |
-| `skipLabel` | prop | `string` | `true` | — |
-| `menuLabel` | prop | `string` | `true` | — |
+| `skipLabel` | prop | `string` | `false` | — |
+| `menuLabel` | prop | `string` | `false` | — |
 | `navigationLabel` | prop | `string` | `true` | — |
 | `secondaryLabel` | prop | `string` | `false` | — |
 | `breadcrumbLabel` | prop | `string` | `false` | — |
 | `footerLabel` | prop | `string` | `false` | — |
-| `footerProps` | prop | `Record<string, unknown> & { externalLabel?: string; legalLinksLabel?: string; supportLabel?: string }` | `false` | — |
+| `footerProps` | prop | `PortalLayoutFooterProps` | `false` | — |
 | `brand` | slot | — | `false` | — |
 | `notice` | slot | — | `false` | — |
 | `actions` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
 | `footer` | slot | — | `false` | — |
+| `headerProps` | prop | `PortalLayoutHeaderProps` | `false` | — |
+| `support` | slot | — | `false` | — |
+| `partners` | slot | — | `false` | — |
 
-`skipLabel`, `menuLabel` and `navigationLabel` are required. `brand` is text that the header and the footer both show, and the content of the `brand` slot is rendered before that text in both; `brandLabel` names a brand that is artwork only. `homeHref` is the address of the brand link and defaults to `'/'`. `links` is the main navigation, `secondaryNavigation` needs `secondaryLabel`, `breadcrumbs` needs `breadcrumbLabel`, and `footerLinks` needs `footerLabel`; each of these arrays defaults to an empty array. `copyright` is the line of text in the footer. `footerProps` carries the further props of the footer, and the text that the footer adds to its external links is required there. `mainId` is the id of the main container, and the layout generates one without it. `dir` is written as the `dir` attribute of the root element; `lang` is not a prop and falls through to the root element with the other attributes. The `notice` slot renders above the brand and the `actions` slot after the navigation. The default slot is the page content, and the `footer` slot adds content to the footer. The table lists the five slots because the published build reads them; the declaration types none.
+`navigationLabel` is required. `skipLabel`, `menuLabel` and the `externalLabel` of `footerProps` are needed in every use: give them here, or once for all components with `createHawiyah` or `HawiyahProvider`. `brand` is text that the header and the footer both show, and the content of the `brand` slot is rendered before that text in both; `brandLabel` names a brand that is artwork only. `headerProps` carries the props of the [PortalHeader](portal-header.md) that the layout does not set itself: `links`, the main navigation, `homeHref`, the address of the brand link, `navigationId`, `open`, `defaultOpen` and `headingLevel`. `footerProps` carries the props of the [PortalFooter](portal-footer.md), such as `links`, `groups`, `legalLinks` and `copyright`; its `links` need `footerLabel`. `secondaryNavigation` needs `secondaryLabel`, and `breadcrumbs` needs `breadcrumbLabel`. `mainId` is the id of the main container, and the layout generates one without it. `dir` is written as the `dir` attribute of the root element; `lang` is not a prop and falls through to the root element with the other attributes. The `notice` slot renders above the brand and the `actions` slot after the navigation. The default slot is the page content. The `support` slot fills the support section of the footer, which `supportLabel` in `footerProps` names, the `partners` slot renders at its bottom, and the `footer` slot adds further content to it. The table lists the seven slots because the published build reads them; the declaration types none.
 
 ### Angular
 
@@ -294,30 +302,28 @@ Table: Inputs, outputs and content of hw-portal-layout
 | --- | --- | --- | --- | --- |
 | `brand` | input | `string` | `false` | `''` |
 | `brandLabel` | input | `string` | `false` | `''` |
-| `homeHref` | input | `string` | `false` | `'/'` |
 | `dir` | input | `'rtl' \| 'ltr'` | `false` | — |
 | `mainId` | input | `string` | `false` | — |
-| `links` | input | `readonly HwPortalNavItem[]` | `false` | `[]` |
-| `navigationId` | input | `string` | `false` | — |
-| `secondaryNavigation` | input | `readonly HwLinkItem[]` | `false` | `[]` |
-| `footerLinks` | input | `readonly HwPortalFooterLink[]` | `false` | `[]` |
+| `secondaryNavigation` | input | `readonly HwSecondaryNavItem[]` | `false` | `[]` |
 | `breadcrumbs` | input | `readonly HwBreadcrumbItem[]` | `false` | `[]` |
-| `copyright` | input | `string` | `false` | `''` |
-| `skipLabel` | input | `string` | `true` | — |
-| `menuLabel` | input | `string` | `true` | — |
+| `skipLabel` | input | `string` | `false` | `''` |
+| `menuLabel` | input | `string` | `false` | `''` |
 | `navigationLabel` | input | `string` | `true` | — |
 | `secondaryLabel` | input | `string` | `false` | `''` |
 | `breadcrumbLabel` | input | `string` | `false` | `''` |
 | `footerLabel` | input | `string` | `false` | `''` |
-| `externalLabel` | input | `string` | `true` | — |
 | `[hwPortalNotice]` | content | — | `false` | — |
 | `[hwBrand]` | content | — | `false` | — |
 | `[hwPortalActions]` | content | — | `false` | — |
 | `*` | content | — | `false` | — |
 | `[hwFooterBrand]` | content | — | `false` | — |
 | `[hwPortalFooter]` | content | — | `false` | — |
+| `headerProps` | input | `HwPortalLayoutHeaderProps` | `false` | `{}` |
+| `footerProps` | input | `HwPortalLayoutFooterProps` | `false` | `{}` |
+| `[hwFooterSupport]` | content | — | `false` | — |
+| `[hwFooterPartners]` | content | — | `false` | — |
 
-`HwPortalLayoutComponent` applies to `hw-portal-layout` and renders the layout `div` inside the host element. `skipLabel`, `menuLabel`, `navigationLabel` and `externalLabel` are required text, and `externalLabel` is the text that the footer adds to its external links. `brand` is text that the header and the footer both show; content marked `hwBrand` is rendered before it in the header and content marked `hwFooterBrand` before it in the footer, and `brandLabel` names a brand that is artwork only. `links` is the main navigation, `secondaryNavigation` needs `secondaryLabel`, `breadcrumbs` needs `breadcrumbLabel`, and `footerLinks` needs `footerLabel`. `copyright` is the line of text in the footer. `homeHref` is the address of the brand link. `dir` is written as the `dir` attribute of the layout. `mainId` and `navigationId` are generated from one id source for each application; pass explicit, stable ids where Angular roots are serialised independently. Content marked `hwPortalNotice` renders above the brand and content marked `hwPortalActions` after the navigation. Other content is the page content in the main container, and content marked `hwPortalFooter` is added to the footer.
+`HwPortalLayoutComponent` applies to `hw-portal-layout` and renders the layout `div` inside the host element. `navigationLabel` is required. `skipLabel`, `menuLabel` and the `externalLabel` of `footerProps`, which the footer adds to its external links, are needed in every use: give them here, or once for all components with `provideHawiyah`. `brand` is text that the header and the footer both show; content marked `hwBrand` is rendered before it in the header and content marked `hwFooterBrand` before it in the footer, and `brandLabel` names a brand that is artwork only. `headerProps` carries inputs of the [PortalHeader](portal-header.md): `links`, the main navigation, `homeHref`, the address of the brand link, `navigationId` and `headingLevel`. `footerProps` carries inputs of the [PortalFooter](portal-footer.md), such as `links`, `groups`, `legalLinks` and `copyright`; its `links` need `footerLabel`. `secondaryNavigation` needs `secondaryLabel`, and `breadcrumbs` needs `breadcrumbLabel`. `dir` is written as the `dir` attribute of the layout. `mainId` and the `navigationId` of the header are generated from one id source for each application; pass explicit, stable ids where Angular roots are serialised independently. Content marked `hwPortalNotice` renders above the brand and content marked `hwPortalActions` after the navigation. Other content is the page content in the main container, content marked `hwFooterSupport` fills the support section of the footer, which `supportLabel` in `footerProps` names, content marked `hwFooterPartners` renders at its bottom, and content marked `hwPortalFooter` is added to it. An application that binds the open state of the menu composes the [PortalHeader](portal-header.md) itself.
 
 ## Accessibility
 

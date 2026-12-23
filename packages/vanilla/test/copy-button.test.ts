@@ -62,7 +62,7 @@ describe('CopyButton', () => {
     value = 'second'; button.click(); await settle();
     expect(clipboard.writeText).toHaveBeenCalledTimes(1); expect(clipboard.writeText).toHaveBeenCalledWith('second');
     expect(root.dataset.state).toBe('copied'); expect(span.getAttribute('data-icon')).toBe('tick-02'); expect(message.textContent).toBe(texts.copiedMessage);
-    expect(results).toEqual([{ status: 'copied', text: 'second' }]); expect(events).toEqual([{ status: 'copied', text: 'second' }]);
+    expect(results).toEqual([{ status: 'copied', text: 'second' }]); expect(events).toEqual([{ copyResult: { status: 'copied', text: 'second' } }]);
   });
   it('[cb-native-button] keeps focus on the native button', async () => {
     const { button } = create();
@@ -189,7 +189,7 @@ describe('CopyButton', () => {
     expect(root.querySelector('button')!.getAttribute('aria-label')).toBe(texts.label);
     source.textContent = 'pnpm add two'; root.querySelector('button')!.click(); await settle();
     expect(clipboard.writeText).toHaveBeenLastCalledWith('pnpm add two'); expect(root.querySelector('.hw-copy-message')!.textContent).toBe(texts.copiedMessage);
-    expect(order).toEqual(['option', 'event:{"status":"copied","text":"pnpm add two"}']);
+    expect(order).toEqual(['option', 'event:{"copyResult":{"status":"copied","text":"pnpm add two"}}']);
     controller.destroy(); expect(root.isEqualNode(before)).toBe(true);
     root.setAttribute('data-hw-text', 'from attribute'); const fromAttribute = createCopyButton(root);
     root.querySelector('button')!.click(); await settle(); expect(clipboard.writeText).toHaveBeenLastCalledWith('from attribute'); fromAttribute.destroy();

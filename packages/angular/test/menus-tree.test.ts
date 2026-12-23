@@ -74,10 +74,10 @@ describe('hw-menu', () => {
     expect(panel.hidden).toBe(true); expect(active()).toBe(item); expect(opened.mock.calls).toEqual([[true], [false], [true], [false]]);
   });
 
-  it('[MENU-02] a disabled menu has a disabled trigger; disabling an open menu closes it and reports false once', () => {
+  it('[MENU-02] a disabled menu has a disabled trigger; disabling an open menu closes it and reports false once', async () => {
     const { fixture, trigger, panel, opened, update } = menu('[items]="items" [disabled]="disabled"', { disabled: false });
     trigger.click(); fixture.detectChanges(); expect(panel.hidden).toBe(false);
-    update({ disabled: true }); update();
+    update({ disabled: true }); await Promise.resolve(); update();
     expect(trigger.disabled).toBe(true); expect(panel.hidden).toBe(true); expect(opened.mock.calls).toEqual([[true], [false]]);
   });
 
@@ -187,6 +187,49 @@ describe('hw-menu', () => {
   });
 });
 
+describe('focus when a popup closes', () => {
+  /** A field beside a popup, which its methods, the bound state or a control of its content closes. */
+  function popup(tag: string) {
+    const content = tag === 'hw-menu' ? '' : '<button type="button" (click)="p.close()">Archive</button>';
+    const view = page(`<input id="field"><${tag} #p label="Actions" triggerLabel="Actions" [open]="open" (openChange)="open = $event" ${tag === 'hw-menu' ? '[items]="items"' : ''}>${content}</${tag}>
+      <button type="button" id="close" (click)="p.close()">Close</button><button type="button" id="keep" (click)="p.close(false)">Keep</button><button type="button" id="restore" (click)="p.close(true)">Restore</button>`, { open: false, items: [{ value: 'archive', label: 'Archive' }] });
+    const inside = view.root.querySelector<HTMLElement>('[role=menuitem], .hw-popover-panel button')!, find = (id: string) => view.root.querySelector<HTMLElement>('#' + id)!;
+    const enter = () => { view.update({ open: true }); inside.focus(); expect(active()).toBe(inside); };
+    // A click by script moves no focus, so the buttons stand for any code of the application.
+    return { ...view, inside, enter, field: find('field'), call: (id: string) => { find(id).click(); view.fixture.detectChanges(); }, hidden: () => inside.closest('[hidden]') !== null, focused: () => active().textContent!.trim() || active().id };
+  }
+  it.each(['hw-menu', 'hw-popover'])('[FOCUS-09] %s: focus inside returns to the trigger, whoever closes it', tag => {
+    const { enter, update, call, hidden, focused } = popup(tag);
+    enter(); update({ open: false }); expect(hidden()).toBe(true); expect(focused()).toBe('Actions');
+    for (const id of ['close', 'restore']) { enter(); call(id); expect(hidden()).toBe(true); expect(focused()).toBe('Actions'); }
+    enter(); call('keep'); expect(hidden()).toBe(true); expect(focused()).not.toBe('Actions');
+  });
+  it.each(['hw-menu', 'hw-popover'])('[FOCUS-10] %s: a press outside and Tab do not send the reader back to the trigger', tag => {
+    const { enter, fixture, hidden, focused } = popup(tag);
+    enter(); document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); fixture.detectChanges(); expect(hidden()).toBe(true); expect(focused()).not.toBe('Actions');
+    if (tag === 'hw-menu') { enter(); press(active(), 'Tab'); fixture.detectChanges(); expect(hidden()).toBe(true); expect(focused()).not.toBe('Actions'); }
+  });
+  it('[FOCUS-10] hw-popover: focus in another field stays there when the popover closes', () => {
+    const { field, update, call, hidden, focused } = popup('hw-popover'); field.focus();
+    update({ open: true }); update({ open: false }); expect(hidden()).toBe(true); expect(focused()).toBe('field');
+    update({ open: true }); call('close'); expect(hidden()).toBe(true); expect(focused()).toBe('field');
+    update({ open: true }); call('restore'); expect(hidden()).toBe(true); expect(focused()).toBe('Actions');
+  });
+  it('[FOCUS-10] focus that the application moves when the popup closes stays where it went', () => {
+    const { root, fixture } = page('<hw-popover label="Filters" triggerLabel="Filters" [open]="true" (openChange)="field.focus()"><button type="button" id="done">Done</button></hw-popover><input id="field" #field>', {});
+    const done = root.querySelector<HTMLElement>('#done')!; done.focus(); press(done, 'Escape'); fixture.detectChanges(); expect(active().id).toBe('field');
+  });
+  it('[MENU-10][MENU-11] a menu that the application opens starts at its first enabled item, also after another one was active; one that starts open takes no focus', () => {
+    const letters = ['one', 'two'].map(value => ({ value, label: value })), state = page('<input id="field" autofocus><hw-menu label="Actions" triggerLabel="Actions" [items]="letters" [(open)]="open" />', { letters, open: true });
+    expect(state.root.querySelector<HTMLElement>('[role=menu]')!.hidden).toBe(false); expect(active().getAttribute('role')).not.toBe('menuitem');
+    // The arrows of the trigger lead into the open menu too.
+    const trigger = state.root.querySelector<HTMLElement>('[aria-haspopup=menu]')!;
+    for (const [name, item] of [['ArrowDown', 'one'], ['ArrowUp', 'two']] as const) { trigger.focus(); press(trigger, name); state.fixture.detectChanges(); expect(active().textContent).toBe(item); }
+    state.update({ open: false }); state.update({ open: true }); expect(active().textContent).toBe('one'); press(active(), 'End'); state.fixture.detectChanges(); expect(active().textContent).toBe('two');
+    press(active(), 'Escape'); state.fixture.detectChanges(); state.update({ open: true }); expect(active().textContent).toBe('one');
+  });
+});
+
 describe('hw-popover', () => {
   function popover(attributes = '', state: Record<string, unknown> = {}) {
     const opened = vi.fn();
@@ -226,11 +269,10 @@ describe('hw-popover', () => {
     expect(panel.hidden).toBe(false); expect(opened.mock.calls).toEqual([[true]]);
   });
 
-  it('[FOCUS-05][nav-b-8] Escape pressed outside the popover does nothing to it and moves no focus', () => {
-    const { fixture, trigger, panel, before, opened } = popover();
-    trigger.click(); fixture.detectChanges(); before.focus();
+  it('[FOCUS-05][nav-b-8] Escape pressed outside a popover that the application opened does nothing to it and moves no focus', () => {
+    const { fixture, panel, before, opened } = popover('[(open)]="open"', { open: true }); before.focus();
     const escape = press(before, 'Escape'); fixture.detectChanges();
-    expect(panel.hidden).toBe(false); expect(active()).toBe(before); expect(opened.mock.calls).toEqual([[true]]); expect(escape.defaultPrevented).toBe(false);
+    expect(panel.hidden).toBe(false); expect(active()).toBe(before); expect(opened).not.toHaveBeenCalled(); expect(escape.defaultPrevented).toBe(false);
   });
 
   it('[POPOVER-01] Escape from the panel or from the trigger closes the popover and focuses the trigger, also when the application opened it', () => {
@@ -257,11 +299,11 @@ describe('hw-popover', () => {
     expect(panel.hidden).toBe(false); expect(active()).toBe(inside); expect(opened.mock.calls).toEqual([[true]]);
   });
 
-  it('[POPOVER-03] a disabled popover has a disabled trigger and is closed; an open one closes with one notification; content can close it', () => {
+  it('[POPOVER-03] a disabled popover has a disabled trigger and is closed; an open one closes with one notification; content can close it', async () => {
     const { fixture, trigger, panel, opened, update, host } = popover('[disabled]="disabled"', { disabled: false });
     trigger.click(); fixture.detectChanges(); host.querySelector<HTMLElement>('#done')!.click(); fixture.detectChanges();
     expect(panel.hidden).toBe(true); expect(active()).toBe(trigger); expect(opened.mock.calls).toEqual([[true], [false]]);
-    trigger.click(); fixture.detectChanges(); update({ disabled: true }); update();
+    trigger.click(); fixture.detectChanges(); update({ disabled: true }); await Promise.resolve(); update();
     expect(trigger.disabled).toBe(true); expect(panel.hidden).toBe(true); expect(opened.mock.calls).toEqual([[true], [false], [true], [false]]);
   });
 });
@@ -273,7 +315,7 @@ describe('hw-tree-view', () => {
   ];
   function tree(attributes = '', state: Record<string, unknown> = {}) {
     const changed = vi.fn(), expandedChanged = vi.fn();
-    const view = page(`<hw-tree-view label="Sections" controlId="tree" direction="ltr" ${withText.treeView} [items]="items" ${attributes} (valueChange)="changed($event)" (expandedChange)="expandedChanged($event)" /><button type="button" id="after">After</button>`, { text, items, changed, expandedChanged, ...state });
+    const view = page(`<hw-tree-view label="Sections" controlId="tree" dir="ltr" ${withText.treeView} [items]="items" ${attributes} (valueChange)="changed($event)" (expandedChange)="expandedChanged($event)" /><button type="button" id="after">After</button>`, { text, items, changed, expandedChanged, ...state });
     const host = view.root.querySelector('hw-tree-view')!;
     return { ...view, changed, expandedChanged, host, list: host.querySelector<HTMLElement>('ul[role=tree]')!, nodes: () => [...host.querySelectorAll<HTMLElement>('li[role=treeitem]')], node: (id: string) => [...host.querySelectorAll<HTMLElement>('li[role=treeitem]')].find(element => element.dataset['node'] === id)! };
   }
@@ -304,6 +346,12 @@ describe('hw-tree-view', () => {
     // A disabled node disables its toggle.
     const blocked = tree('', { items: [{ id: 'x', label: 'X', disabled: true, children: [{ id: 'y', label: 'Y' }] }] });
     expect(blocked.node('x').querySelector<HTMLButtonElement>('button.hw-tree-toggle')!.disabled).toBe(true);
+  });
+
+  it('[TREE-08] ArrowUp on the first item and ArrowDown on the last keep focus there', () => {
+    const { fixture, nodes } = tree(); const all = nodes(); all[0]!.focus();
+    expect(press(all[0]!, 'ArrowUp').defaultPrevented).toBe(true); fixture.detectChanges(); expect(active()).toBe(all[0]);
+    press(all[0]!, 'End'); fixture.detectChanges(); const last = active()!; expect(last).not.toBe(all[0]); press(last, 'ArrowDown'); fixture.detectChanges(); expect(active()).toBe(last);
   });
 
   it('[TREE-04][STATE-01] the toggle expands without selecting, reports expanded once and leaves focus on the tree item', () => {
@@ -375,7 +423,7 @@ describe('hw-tree-view', () => {
 
   it('[RESET-01][nav-b-17] the hidden input carries form and the value; a native reset returns the value and the tab stop', async () => {
     const focused = vi.fn(), blurred = vi.fn();
-    const view = page(`<form id="outer"></form><form><hw-tree-view label="Sections" name="section" form="outer" direction="ltr" ${withText.treeView} [items]="items" value="about" (focused)="focused($event)" (blurred)="blurred($event)" /></form><button type="button" id="after">After</button>`, { text, items, focused, blurred });
+    const view = page(`<form id="outer"></form><form><hw-tree-view label="Sections" name="section" form="outer" dir="ltr" ${withText.treeView} [items]="items" value="about" (focused)="focused($event)" (blurred)="blurred($event)" /></form><button type="button" id="after">After</button>`, { text, items, focused, blurred });
     const host = view.root.querySelector('hw-tree-view')!, hidden = host.querySelector<HTMLInputElement>('input[type=hidden]')!, outer = view.root.querySelector<HTMLFormElement>('#outer')!;
     const node = (id: string) => [...host.querySelectorAll<HTMLElement>('li[role=treeitem]')].find(element => element.dataset['node'] === id)!;
     expect(hidden.getAttribute('form')).toBe('outer'); expect(new FormData(outer).get('section')).toBe('about');

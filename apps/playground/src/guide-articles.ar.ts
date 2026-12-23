@@ -28,7 +28,7 @@ const samples: Record<string, readonly string[]> = {
   ],
   "theming": [
     "<main data-hw-theme=\"dga\" data-hw-mode=\"dark\"\n      data-hw-density=\"comfortable\" lang=\"ar\" dir=\"rtl\">\n  <!-- Components inherit this context. -->\n</main>",
-    "[data-hw-theme=\"custom\"] {\n  --hw-color-primary: #293b8f;\n  --hw-color-primary-hover: #1d2c70;\n  --hw-color-on-primary: #ffffff;\n  --hw-color-primary-subtle: #dadff7;\n  --hw-color-primary-text: #293b8f;\n  --hw-radius-md: 0.5rem;\n}"
+    "[data-hw-theme=\"custom\"] {\n  --hw-color-primary: #293b8f;\n  --hw-color-primary-hover: #1d2c70;\n  --hw-color-on-primary: #ffffff;\n  --hw-color-primary-subtle: #dadff7;\n  --hw-color-primary-subtle-hover: #c3cbf1;\n  --hw-color-primary-text: #293b8f;\n  --hw-radius-md: 0.5rem;\n}"
   ],
   "layouts": [
     "<main class=\"hw-container\">\n  <section class=\"hw-stack\" style=\"--hw-layout-gap:var(--hw-space-6)\">\n    <header class=\"hw-page-header\"><h1>الخدمات</h1></header>\n    <div class=\"hw-grid\" style=\"--hw-layout-columns:auto-fit;--hw-layout-min-item:18rem\">\n      <article class=\"hw-card\"><div class=\"hw-card-body\">خدمة أولى</div></article>\n      <article class=\"hw-card\"><div class=\"hw-card-body\">خدمة ثانية</div></article>\n    </div>\n  </section>\n</main>",
@@ -126,7 +126,7 @@ const articles: Record<string, string> = {
 {{code:1}}
 <h2 id="models-slots-refs">القيم وفتحات المحتوى والمراجع</h2>
 <ul>
-<li>تستخدم حقول النص والاختيار وCombobox والتبويبات وترقيم الصفحات <code>v-model</code>. قيمة Checkbox وSwitch منطقية، بينما يستخدم Dialog الصيغة <code>v-model:open</code>.</li>
+<li>تستخدم حقول النص والاختيار وCombobox والتبويبات <code>v-model</code>. قيمة Checkbox وSwitch منطقية، بينما يستخدم ترقيم الصفحات الصيغة <code>v-model:page</code> ويستخدم Dialog الصيغة <code>v-model:open</code>.</li>
 <li>إذا أردت أن يدير المكون حالته الداخلية، اترك <code>v-model</code> واستخدم <code>defaultValue</code> أو <code>defaultOpen</code>. مرّر <code>defaultValue</code> مع <code>v-model</code> عندما ينبغي أن تسترجع إعادة التعيين قيمة غير فارغة.</li>
 <li>تمر سمات HTML ومستمعات الأحداث إلى عنصر التحكم الرئيسي. تندمج أصناف CSS، وتحتفظ المعالجات الداخلية بمستمعات التطبيق.</li>
 <li>تُتيح الحقول <code>element</code> و<code>focus()</code> عبر مراجع القالب. يتيح Dialog الخصائص والدوال <code>element</code> و<code>show()</code> و<code>close()</code>.</li>
@@ -257,7 +257,7 @@ const articles: Record<string, string> = {
 <li>لا تضف حصر تركيز مخصصًا إلى الحوارات الأصلية، ولا تضع محتوى تفاعليًا داخل التلميحات الوصفية.</li>
 </ul>
 <h2 id="motion-contrast">الحركة والتحميل والتباين</h2>
-<p>احترم تفضيل <code>prefers-reduced-motion</code>: تتوقف انتقالات الأزرار والمفاتيح والحقول مع بقاء الحالة والتركيز قابلين للاستخدام. تستخدم مفاتيح DGA وcustom مدة 200 مللي ثانية بتسارع وتباطؤ تدريجي، وتستغرق دورة مؤشر التحميل ثانية واحدة بسرعة ثابتة. تحتفظ سمة هوية بمدة 180 مللي ثانية للمفتاح و700 مللي ثانية للمؤشر. يمكن تخصيص <code>--hw-duration-switch</code> و<code>--hw-ease-switch</code> و<code>--hw-ease-switch-track</code> و<code>--hw-duration-spinner</code> بصورة مستقلة. تتوفر بدائل SVG ثابتة لمؤشرات تحميل الشعار المتحركة. أعلن التحميل مرة واحدة بنص؛ لا تعلن كل هيكل مؤقت للمحتوى (Skeleton) أو كل إطار من الحركة. افحص تباين النص ومؤشرات التركيز والحدود اللازمة لتمييز الحقول وحالات الخطأ في كل سمة وكثافة.</p>
+<p>احترم تفضيل <code>prefers-reduced-motion</code>: تتوقف انتقالات الأزرار والمفاتيح والحقول مع بقاء الحالة والتركيز قابلين للاستخدام، ويتوقف مؤشر التحميل عن الدوران ويخفت ببطء. تستخدم مفاتيح DGA وcustom مدة 200 مللي ثانية بتسارع وتباطؤ تدريجي، وتستغرق دورة مؤشر التحميل ثانية واحدة بسرعة ثابتة. تحتفظ سمة هوية بمدة 180 مللي ثانية للمفتاح و700 مللي ثانية للمؤشر. يمكن تخصيص <code>--hw-duration-switch</code> و<code>--hw-ease-switch</code> و<code>--hw-ease-switch-track</code> و<code>--hw-duration-spinner</code> بصورة مستقلة. تتوفر بدائل SVG ثابتة لمؤشرات تحميل الشعار المتحركة. أعلن التحميل مرة واحدة بنص؛ لا تعلن كل هيكل مؤقت للمحتوى (Skeleton) أو كل إطار من الحركة. افحص تباين النص ومؤشرات التركيز والحدود اللازمة لتمييز الحقول وحالات الخطأ في كل سمة وكثافة.</p>
 <h2 id="test-experience">اختبر تجربة التطبيق</h2>
 {{code:0}}
 <p>تكشف الفحوص الآلية جزءًا من المشكلات فقط. اختبر قارئ شاشة، والتكبير وإعادة تدفق المحتوى، والاستخدام بلوحة المفاتيح وحدها، وأحجام أهداف اللمس، والتسميات العربية الطويلة، ومتصفحات تمثل الاستخدام المتوقع. الهدف هو WCAG 2.2 AA؛ لا يمنح استيراد هوية وحده حكمًا شاملًا بالمطابقة.</p>

@@ -13,6 +13,10 @@ The native control owns keyboard selection, platform menus, form submission and 
 
 Seven Select browser scenarios exercised the six examples in the Arabic and English guide and in the React JSX/TSX, Vue JS/TS and Angular TS editors. They cover keyboard input, label and description associations, arrow placement and changes on focus, native listbox behavior, forced colors and narrow screens. The focused shared observer, adapter and existing component suites passed, as did the workspace build and all eight token contrast checks.
 
+Changed on 2026-12-22: the chevron of a disabled select is muted with its text, and the
+hint and error sizes above also apply to the date picker, the rating, the range slider
+and the toggle group.
+
 ## November 5 icon correction
 
 The select indicator now uses an independently authored elementary chevron with

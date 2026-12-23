@@ -2,7 +2,7 @@ import '@angular/compiler';
 import './fixtures/texts';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { type ApplicationRef } from '@angular/core';
+import { ChangeDetectorRef, type ApplicationRef } from '@angular/core';
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createHost, scenarios, type Scenario } from './fixtures/scenarios';
@@ -19,11 +19,12 @@ beforeAll(() => {
   // jsdom implements neither modal dialogs nor layout observers; hydration does not depend on them.
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
   HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open'); this.dispatchEvent(new Event('close')); };
-});
+  // The server renders every scenario: 8 to 12 s on a busy computer, against a default limit of 10 s.
+}, 60_000);
 afterEach(() => { application?.destroy(); application = undefined; vi.restoreAllMocks(); });
 
-/** Loads a server-rendered page into the document and starts the same application on it. */
-async function hydrate(scenario: Scenario) {
+/** Loads a server-rendered page into the document and starts the same application on it. `arrive` runs in between. */
+async function hydrate(scenario: Scenario, arrive = () => {}) {
   const page = pages.find(entry => entry.name === scenario.name)!;
   expect(page.errors).toEqual([]);
   // Projected content that Angular cannot reach from its own view is located from document.body,
@@ -37,6 +38,7 @@ async function hydrate(scenario: Scenario) {
   expect(bodyPaths).toEqual([]);
   // Assigning markup does not run the event-replay scripts; their position in the body is what matters here.
   document.documentElement.innerHTML = page.html.slice(page.html.indexOf('<head>'), page.html.lastIndexOf('</html>'));
+  arrive();
   const host = document.querySelector('ssr-host')!;
   const before = [...host.querySelectorAll('*')];
   const serverIds = [...host.querySelectorAll('[id]')].map(element => element.id);
@@ -73,7 +75,8 @@ describe('Angular hydration of server-rendered components', () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboard });
     try {
       const page = pages.find(entry => entry.name === 'copy button')!;
-      const server = [...page.html.matchAll(/<hw-copy-button[^>]*>(.*?)<\/hw-copy-button>/g)].map(match => match[1]!.replace(/<!--.*?-->/g, ''));
+      // ngh is the note of Angular for the hydration of a component inside, here the icon.
+      const server = [...page.html.matchAll(/<hw-copy-button[^>]*>(.*?)<\/hw-copy-button>/g)].map(match => match[1]!.replace(/<!--.*?-->| ngh="\d+"/g, ''));
       const { host } = await hydrate(scenarios.find(scenario => scenario.name === 'copy button')!);
       const buttons = [...host.querySelectorAll<HTMLElement>('hw-copy-button')];
       expect(errors).toEqual([]); expect(buttons.map(button => button.innerHTML.replace(/<!--.*?-->/g, ''))).toEqual(server);
@@ -106,6 +109,43 @@ describe('Angular hydration of server-rendered components', () => {
     expect([...shells[0]!.children].map(child => child.localName)).toEqual(['a', 'div', 'aside', 'main', 'div']); expect(shells[1]!.querySelector('.hw-app-shell-sidebar')!.childElementCount).toBe(0); expect(shells[1]!.getAttribute('data-side')).toBe('end');
   });
 
+  // The guide "Content policy": without style-src-attr the browser refuses the values that the server wrote into style attributes.
+  it.each(['layout primitives', 'avatars and rating display', 'step progress', 'carousel and toast region', 'hw-tree-view with [(value)]'])('[CONTENT-POLICY-08] %s: hydration sets each value again that the policy has refused', async name => {
+    const values = ({ style }: HTMLElement) => Array.from(style, property => `${property}: ${style.getPropertyValue(property)}`);
+    let styled: { element: HTMLElement; written: string[] }[] = [];
+    await hydrate(scenarios.find(scenario => scenario.name === name)!, () => {
+      styled = [...document.querySelectorAll<HTMLElement>('ssr-host [style]')].map(element => ({ element, written: values(element) }));
+      for (const { element } of styled) element.removeAttribute('style');
+    });
+    expect(errors).toEqual([]); expect(styled.length).toBeGreaterThan(0);
+    expect(styled.map(({ element }) => element.isConnected ? values(element) : 'rendered again')).toEqual(styled.map(({ written }) => written));
+  });
+
+  // The server markup of a page and the hydrated markup, for the two components; a first client render changes neither.
+  const rendered = (html: string) => html.replace(/<!--.*?-->/gs, '').replace(/ (?:ngh|data-hw-filled)="[^"]*"/g, '');
+  it('[fp-server] hydrates the filter panel in place, and the list of applied filters still follows its label and its items', async () => {
+    const page = pages.find(entry => entry.name === 'filter panel and applied filters')!;
+    const { host, before } = await hydrate(scenarios.find(scenario => scenario.name === page.name)!);
+    expect(errors).toEqual([]); expect(before.filter(element => !element.isConnected)).toEqual([]); expect(rendered(host.innerHTML)).toBe(rendered(/<ssr-host[^>]*>(.*)<\/ssr-host>/s.exec(page.html)![1]!));
+    const [list, own] = [...host.querySelectorAll('hw-applied-filters')], state = application!.components[0]!.instance as { listName: string; filters: unknown[]; log: unknown[] };
+    // The host is OnPush: a click on Clear, which it listens to, is what renders it again.
+    const update = async () => { const { length } = state.log; host.querySelector<HTMLButtonElement>('.hw-filter-panel-actions button[type="button"]')!.click(); expect(state.log.length).toBe(length + 1); await application!.whenStable(); };
+    state.listName = 'Active filters'; await update(); expect(list!.getAttribute('aria-label')).toBe('Active filters'); expect(own!.getAttribute('aria-label')).toBe('Read only');
+    state.filters = []; await update(); expect(list!.hasAttribute('aria-label')).toBe(false); expect(list!.hasAttribute('role')).toBe(false); expect(own!.getAttribute('aria-label')).toBe('Read only');
+  });
+  it('[rv-server] hydrates the results view in place, with the selected options', async () => {
+    const page = pages.find(entry => entry.name === 'results view')!;
+    const { host, before } = await hydrate(scenarios.find(scenario => scenario.name === page.name)!);
+    expect(errors).toEqual([]); expect(before.filter(element => !element.isConnected)).toEqual([]); expect(rendered(host.innerHTML)).toBe(rendered(/<ssr-host[^>]*>(.*)<\/ssr-host>/s.exec(page.html)![1]!));
+    expect([...host.querySelectorAll('select')].map(select => select.value)).toEqual(['old', '25']);
+  });
+  it('[es-server] a hydrated error summary takes focus once and gives up its reference to the heading with the heading', async () => {
+    const { host } = await hydrate(scenarios.find(scenario => scenario.name === 'error summary')!); const [first, second] = [...host.querySelectorAll<HTMLElement>('hw-error-summary')];
+    expect(document.activeElement).toBe(first); expect([first!, second!].map(summary => summary.getAttribute('aria-labelledby'))).toEqual([first!, second!].map(summary => summary.firstElementChild!.id));
+    const page = application!.components[0]!; Object.assign(page.instance as object, { errors: [] }); page.injector.get(ChangeDetectorRef).markForCheck(); await application!.whenStable();
+    expect([first!, second!].map(summary => [summary.hidden, summary.childElementCount, summary.getAttribute('aria-labelledby')])).toEqual([[true, 0, null], [true, 0, null]]); expect(errors).toEqual([]);
+  });
+
   it('keeps hydrated tabs interactive', async () => {
     const { host } = await hydrate(scenarios.find(scenario => scenario.name === 'tabs')!);
     const tabs = [...host.querySelector('hw-tabs')!.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
@@ -135,7 +175,7 @@ describe('Angular hydration of server-rendered components', () => {
   }
 
   // Milestone 3: dates, overlays, disclosure, data, navigation, menus and shell.
-  for (const name of ['calendar and date picker with predicate, status and names', 'tables with cell templates', 'named roots, menu links and tree toggles', 'portal header open, brand without a link and page header level', 'dialog and drawer, closed and open', 'tooltip, popover and menu', 'accordion and collapsible', 'service content, feedback and consent', 'button, link and icon button', 'cards, badges and feedback', 'avatars and rating display', 'tables and lists']) {
+  for (const name of ['calendar and date picker with predicate, status and names', 'tables with cell templates', 'named roots, menu links and tree toggles', 'portal header open, brand without a link and page header level', 'heading levels, item templates and portal layout parts', 'dialog and drawer, closed and open', 'tooltip, popover and menu', 'accordion and collapsible', 'service content, feedback and consent', 'button, link and icon button', 'cards, badges and feedback', 'avatars and rating display', 'tables and lists']) {
     it(`[ATTR-05][SSR-01][SSR-02][SSR-03][SSR-04][STATE-05][RICH-04] the first client render of ${name} is the server markup`, async () => {
       const page = pages.find(entry => entry.name === name)!;
       const server = plain(/<ssr-host[^>]*>(.*)<\/ssr-host>/s.exec(page.html)![1]!);

@@ -162,7 +162,7 @@ export default function App() {
   if (framework === 'vue') {
     const trigger = `<button class="${triggerClass}" type="button" data-drawer-open aria-haspopup="dialog" aria-controls="service-menu" :aria-expanded="open" @click="open = true"${triggerLabel}>${triggerContent}</button>`;
     const panel = `<NavigationDrawer id="service-menu" title="${mainNav}" navigation-label="${mainNav}" close-label="${close}" :items="drawerItems(page.id)" v-model:open="open"><template #user>${account}</template></NavigationDrawer>`;
-    const content = shell ? `<PortalLayout brand="${portal}" dir="${dir}" main-id="service-content" skip-label="${skip}" :home-href="pages[0].href" :links="links" menu-label="${menu}" navigation-label="${mainNav}" :secondary-navigation="links" secondary-label="${sections}" breadcrumb-label="${trail}" :breadcrumbs="[{label:'${portal}',href:pages[0].href},{label:page.label,current:true}]" :footer-links="[pages[2]]" footer-label="${footer}" :footer-props="{externalLabel:'${external}'}">
+    const content = shell ? `<PortalLayout brand="${portal}" dir="${dir}" main-id="service-content" skip-label="${skip}" :header-props="{homeHref:pages[0].href,links}" menu-label="${menu}" navigation-label="${mainNav}" :secondary-navigation="links" secondary-label="${sections}" breadcrumb-label="${trail}" :breadcrumbs="[{label:'${portal}',href:pages[0].href},{label:page.label,current:true}]" footer-label="${footer}" :footer-props="{links:[pages[2]],externalLabel:'${external}'}">
       <template #actions><span>${account}</span></template>
       ${markup.vue.replaceAll('h2','h1')}
     </PortalLayout>` : secondary ? `<SecondaryNav :items="links" label="${sections}" />
@@ -196,7 +196,7 @@ function route(event${ts('MouseEvent')}) {
   const native = imports.split(', ').map(name => `Hw${name}Component`).join(', ');
   const trigger = `<button #trigger class="${triggerClass}" type="button" data-drawer-open aria-haspopup="dialog" aria-controls="service-menu" [attr.aria-expanded]="open" (click)="drawer.show(trigger)"${bar ? ' hwTopBarLeading' : ''}${triggerLabel}>${triggerContent}</button>`;
   const panel = `<hw-navigation-drawer #drawer id="service-menu" title="${mainNav}" navigationLabel="${mainNav}" closeLabel="${close}" [items]="items" [(open)]="open"><span hwNavigationDrawerUser>${account}</span></hw-navigation-drawer>`;
-  const content = shell ? `<hw-portal-layout brand="${portal}" dir="${dir}" mainId="service-content" skipLabel="${skip}" [homeHref]="pages[0].href" [links]="links" menuLabel="${menu}" navigationLabel="${mainNav}" [secondaryNavigation]="links" secondaryLabel="${sections}" breadcrumbLabel="${trail}" [breadcrumbs]="[{label:'${portal}',href:pages[0].href},{label:page.label}]" [footerLinks]="[pages[2]]" footerLabel="${footer}" externalLabel="${external}">
+  const content = shell ? `<hw-portal-layout brand="${portal}" dir="${dir}" mainId="service-content" skipLabel="${skip}" [headerProps]="{homeHref:pages[0].href,links:links}" menuLabel="${menu}" navigationLabel="${mainNav}" [secondaryNavigation]="links" secondaryLabel="${sections}" breadcrumbLabel="${trail}" [breadcrumbs]="[{label:'${portal}',href:pages[0].href},{label:page.label}]" footerLabel="${footer}" [footerProps]="{links:[pages[2]],externalLabel:'${external}'}">
       <span hwPortalActions>${account}</span>
       ${markup.angular.replaceAll('h2','h1')}
     </hw-portal-layout>` : secondary ? `<hw-secondary-nav [items]="links" label="${sections}" />

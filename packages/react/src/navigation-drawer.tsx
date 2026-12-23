@@ -1,15 +1,18 @@
+'use client';
 import { useEffect, useImperativeHandle, useRef } from 'react';
 import type { ComponentPropsWithRef, MouseEvent, ReactNode } from 'react';
-import { getNavigationCurrentId, getNavigationGroupEntries, getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen, revealNavigationCurrent } from '@hawiyah/core';
-import type { NavigationItem } from '@hawiyah/core';
-import { Drawer } from './expanded-interactive.js';
-import type { DrawerProps } from './expanded-interactive.js';
+import { getNavigationGroupEntries } from '@hawiyah/core';
+import { getNavigationCurrentId, getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen, revealNavigationCurrent } from '@hawiyah/core/internal';
+import type { IconName, NavigationItem } from '@hawiyah/core';
+import { DialogPanel } from './dialog.js';
+import type { DrawerProps } from './drawer.js';
+import { Icon } from './icon.js';
 import { cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 
 /** One item model for NavigationDrawer and SideNavigation. `expanded` opens a group; the group that holds the current page opens by itself. */
 export interface NavigationDrawerItem extends NavigationItem {
-  id: string; label: string; href?: string; icon?: string; current?: boolean;
+  id: string; label: string; href?: string; icon?: IconName; current?: boolean;
   disabled?: boolean; expanded?: boolean; children?: readonly NavigationDrawerItem[];
 }
 /** The same item model; one array feeds SideNavigation and NavigationDrawer. */
@@ -23,7 +26,7 @@ export interface NavigationDrawerProps extends Omit<DrawerProps, 'children' | 's
 }
 
 function label(item: NavigationItem) {
-  return <>{item.icon && <span className="hw-icon" data-icon={item.icon} aria-hidden="true" />}<span className="hw-navigation-drawer-label">{item.label}</span></>;
+  return <>{item.icon && <Icon name={item.icon} />}<span className="hw-navigation-drawer-label">{item.label}</span></>;
 }
 /** The list of NavigationDrawer and SideNavigation. Groups are native disclosures; `open` is written only when its computed value changes, so the reader's own toggles stand. */
 function entries(items: readonly NavigationItem[]): ReactNode {
@@ -50,11 +53,11 @@ function routeActivation(event: MouseEvent<HTMLElement>, close: () => void) {
 /** Page navigation in an existing modal Drawer; groups are native disclosures. */
 export function NavigationDrawer({ items, navigationLabel, userContent, side = 'start', closeLabel, className, ...props }: NavigationDrawerProps) {
   const name = text('NavigationDrawer', 'navigationLabel', navigationLabel);
-  return <Drawer {...props} side={side} closeLabel={closeLabel} className={cx('hw-navigation-drawer', className)}>
+  return <DialogPanel {...props} component="NavigationDrawer" closeLabel={closeLabel} className={cx('hw-drawer', 'hw-navigation-drawer', className)} data-side={side}>
     {({ close }) => <>{userContent && <div className="hw-navigation-drawer-user">{userContent}</div>}
       <nav className="hw-navigation-drawer-nav" aria-label={name} onClick={event => routeActivation(event, close)}>{entries(items)}</nav>
     </>}
-  </Drawer>;
+  </DialogPanel>;
 }
 
 interface SideNavigationBaseProps extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {

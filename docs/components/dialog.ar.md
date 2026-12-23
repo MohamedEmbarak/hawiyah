@@ -1,10 +1,10 @@
 ---
 source:
   summary: aeade12cdf4c
-  example: 1a5afb10b509
-  variants-and-states: a1a0942c746a
-  api: 1671bd321132
-  accessibility: e00ab3999692
+  example: a85ac236df52
+  variants-and-states: 2cae96de747f
+  api: 0136134c2013
+  accessibility: 48e021c11e81
   rtl-and-localisation: c5dc1735c22d
   platforms-code-reference: f3f7ea58263d
 ---
@@ -45,7 +45,7 @@ source:
 
 ```vue live example=basic
 <Dialog title="مراجعة الطلب" close-label="إغلاق">
-  <template #trigger="{ open }"><Button variant="primary" @click="open">مراجعة الطلب</Button></template>
+  <template #trigger="{ attrs }"><Button variant="primary" v-bind="attrs">مراجعة الطلب</Button></template>
   <p>راجع تفاصيل طلبك قبل تقديمه.</p>
   <template #footer="{ close }"><Button variant="primary" @click="close">تقديم الطلب</Button></template>
 </Dialog>
@@ -63,7 +63,7 @@ template: `<button hwButton variant="primary" (click)="review.show()">مراجع
 
 ### الوصف
 
-يضيف الوصف جملة تحت العنوان، ويشير إليها الحوار وصفًا له. ويأخذه React وVue في الخاصية `description`. وفي vanilla وAngular يكتب التطبيق الفقرة ولها `id`، ويوجّه إليها `aria-describedby`.
+يضيف الوصف جملة تحت العنوان، ويشير إليها الحوار وصفًا له. ويأخذه React وVue وAngular في `description`. وفي vanilla يكتب التطبيق الفقرة ولها `id`، ويوجّه إليها `aria-describedby`.
 
 ```html live example=description static differences=dialog-adapter-markup
 <button class="hw-button" type="button" data-variant="secondary" data-size="md" data-hw-dialog-open="description-dialog">سحب الطلب</button>
@@ -93,15 +93,13 @@ template: `<button hwButton variant="primary" (click)="review.show()">مراجع
   close-label="إغلاق"
   description="لا يمكن إعادة فتح الطلب المسحوب. ويمكنك تقديم طلب جديد في أي وقت."
 >
-  <template #trigger="{ open }"><Button variant="secondary" @click="open">سحب الطلب</Button></template>
+  <template #trigger="{ attrs }"><Button variant="secondary" v-bind="attrs">سحب الطلب</Button></template>
 </Dialog>
 ```
 
 ```ts live example=description framework=angular
 template: `<button hwButton variant="secondary" (click)="withdraw.show()">سحب الطلب</button>
-<hw-dialog #withdraw title="سحب الطلب" closeLabel="إغلاق" aria-describedby="withdraw-text">
-  <p id="withdraw-text">لا يمكن إعادة فتح الطلب المسحوب. ويمكنك تقديم طلب جديد في أي وقت.</p>
-</hw-dialog>`
+<hw-dialog #withdraw title="سحب الطلب" closeLabel="إغلاق" description="لا يمكن إعادة فتح الطلب المسحوب. ويمكنك تقديم طلب جديد في أي وقت." />`
 ```
 
 ## الواجهة البرمجية
@@ -132,9 +130,11 @@ template: `<button hwButton variant="secondary" (click)="withdraw.show()">سحب
 | `children` | `ReactNode \| ((context: { close: () => void }) => ReactNode)` | `false` | — |
 | `footer` | `ReactNode \| ((context: { close: () => void }) => ReactNode)` | `false` | — |
 | `closeOnBackdrop` | `boolean` | `false` | `true` |
-| `closeLabel` | `string` | `true` | — |
+| `closeLabel` | `string` | `false` | — |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | — |
+| `initialFocus` | `RefObject<HTMLElement \| null>` | `false` | — |
 
-تُعرض الخاصية `title` في عنصر عنوان من المستوى الثاني يسمّي الحوار، والخاصية `closeLabel` هي الاسم الميسّر لزر الإغلاق؛ وكلتاهما مطلوبة. وتعرض الخاصية `description` فقرة في بداية المتن، ويشير إليها `aria-describedby`. والخاصية `trigger` عنصر واحد يشبه الزر؛ ويمرّر Dialog معالج `onClick` الخاص به، فيشغّل المعالج الأصلي أولًا، ولا يفتح الحوار إذا منع ذلك المعالج السلوك الافتراضي. ويضبط أيضًا الخاصية `aria-haspopup` لزر الفتح على القيمة dialog. استخدم `open` مع `onOpenChange` لحوار متحكَّم فيه، أو `defaultOpen` لحوار غير متحكَّم فيه يبدأ مفتوحًا. وتأخذ `children` و`footer` محتوى، أو دالة تتلقّى كائن سياق فيه دالة إغلاق تُغلق الحوار. وقيمة `closeOnBackdrop` هي `true` ما لم تُضبط على `false`. ويقبل Dialog أيضًا خصائص عنصر `dialog` الأصلي، ومنها `onCancel`؛ فاستدعِ فيها preventDefault على الحدث لإبقاء الحوار مفتوحًا عندما يضغط القارئ المفتاح <kbd>Escape</kbd>. وفي React لا تعرض الخاصية `autoFocus` على عنصر ابن خاصيةَ autofocus، فيُفتح الحوار والتركيز على زر الإغلاق بدلًا من العنصر المعلَّم.
+الخاصية `title` مطلوبة، وتُعرض في عنصر عنوان يسمّي الحوار، من المستوى الثاني ما لم تضبط `headingLevel` مستوى آخر من 1 إلى 6. والخاصية `closeLabel` هي الاسم الميسّر لزر الإغلاق؛ فاكتبها هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. وتعرض الخاصية `description` فقرة في بداية المتن، ويشير إليها `aria-describedby`. والخاصية `trigger` عنصر واحد يشبه الزر؛ ويمرّر Dialog معالج `onClick` الخاص به، فيشغّل المعالج الأصلي أولًا، ولا يفتح الحوار إذا منع ذلك المعالج السلوك الافتراضي. ويضبط أيضًا الخاصية `aria-haspopup` لزر الفتح على القيمة dialog. استخدم `open` مع `onOpenChange` لحوار متحكَّم فيه، أو `defaultOpen` لحوار غير متحكَّم فيه يبدأ مفتوحًا. وتأخذ `children` و`footer` محتوى، أو دالة تتلقّى كائن سياق فيه دالة إغلاق تُغلق الحوار. وقيمة `closeOnBackdrop` هي `true` ما لم تُضبط على `false`. ويقبل Dialog أيضًا خصائص عنصر `dialog` الأصلي، ومنها `onCancel`؛ فاستدعِ فيها preventDefault على الحدث لإبقاء الحوار مفتوحًا عندما يضغط القارئ المفتاح <kbd>Escape</kbd>. ويُفتح الحوار والتركيز على عنصر التحكم الذي يحمل `autoFocus` في محتواه؛ وتأخذ الخاصية `initialFocus` مرجعًا إلى العنصر الذي يتلقّى التركيز عند كل فتح، وتتقدّم على `autoFocus`. ودونهما يبدأ التركيز على زر الإغلاق.
 
 ### Vue
 
@@ -146,14 +146,15 @@ template: `<button hwButton variant="secondary" (click)="withdraw.show()">سحب
 | `defaultOpen` | prop | `boolean` | `false` | `false` |
 | `title` | prop | `string` | `true` | — |
 | `description` | prop | `string` | `false` | — |
-| `closeLabel` | prop | `string` | `true` | — |
+| `closeLabel` | prop | `string` | `false` | — |
 | `closeOnBackdrop` | prop | `boolean` | `false` | `true` |
 | `update:open` | event | `(open: boolean) => void` | `false` | — |
 | `trigger` | slot | — | `false` | — |
 | `default` | slot | — | `false` | — |
 | `footer` | slot | — | `false` | — |
+| `headingLevel` | prop | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
 
-اربط حالة الفتح بالتوجيه v-model على `open`، وتجعل الخاصية `defaultOpen` الحوار غير المتحكَّم فيه يبدأ مفتوحًا. والخاصيتان `title` و`closeLabel` سلسلتان نصيتان مطلوبتان. وتعرض الخاصية `description` فقرة في بداية المتن، ويشير إليها `aria-describedby`. ويتلقّى المنفذ `trigger` الكائن `{ open }`، وفيه دالة تفتح الحوار؛ فاكتب الزر واستدعِ الدالة من معالج النقر. ويتلقّى المنفذ الافتراضي والمنفذ `footer` الكائن `{ close }`، ولا تُعرض منطقة التذييل إلا عند توفير المنفذ `footer`. ويتيح المكوّن `element` و`show()` و`close()` عبر مرجع القالب. ويسرد الجدول المنافذ التي يقرؤها الإصدار المنشور؛ ولا يعرّف التصريح نوع أي منها.
+اربط حالة الفتح بالتوجيه v-model على `open`، وتجعل الخاصية `defaultOpen` الحوار غير المتحكَّم فيه يبدأ مفتوحًا. والخاصية `title` سلسلة نصية مطلوبة، وتضبط `headingLevel` مستوى عنوانها من 1 إلى 6. وتسمّي `closeLabel` زر الإغلاق؛ فاكتبها هنا، أو مرة واحدة لكل المكوّنات في `HawiyahProvider`. وتعرض الخاصية `description` فقرة في بداية المتن، ويشير إليها `aria-describedby`. ويتلقّى المنفذ `trigger` الكائن `{ attrs, open }`: فاكتب الزر واربط به `attrs` بالتوجيه v-bind، فيضيف معالج النقر الذي يفتح الحوار والخاصية `aria-haspopup`. والقيمة `open` في المنفذ هي حالة الحوار. ويتلقّى المنفذ الافتراضي والمنفذ `footer` الكائن `{ close }`، ولا تُعرض منطقة التذييل إلا عند توفير المنفذ `footer`. ويتيح المكوّن `element` و`show()` و`close()` عبر مرجع القالب. ويسرد الجدول المنافذ التي يقرؤها الإصدار المنشور؛ ولا يعرّف التصريح نوع أي منها.
 
 ### Angular
 
@@ -167,15 +168,17 @@ template: `<button hwButton variant="secondary" (click)="withdraw.show()">سحب
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `titleId` | input | `string` | `false` | — |
 | `open` | input | `boolean` | `false` | `false` |
-| `closeLabel` | input | `string` | `true` | — |
+| `closeLabel` | input | `string` | `false` | `''` |
 | `closeOnBackdrop` | input | `boolean` | `false` | `true` |
 | `openChange` | output | `boolean` | `false` | — |
 | `cancelled` | output | `void` | `false` | — |
-| `returnValue` | output | `string` | `false` | — |
 | `*` | content | — | `false` | — |
 | `[hwDialogFooter]` | content | — | `false` | — |
+| `headingLevel` | input | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `false` | `2` |
+| `description` | input | `string` | `false` | `''` |
+| `closed` | output | `string` | `false` | — |
 
-يُطبَّق `HwDialogComponent` على `hw-dialog`. والمُدخل `title` هو العنوان الظاهر والاسم الميسّر الافتراضي، والمُدخل `closeLabel` يسمّي زر الإغلاق؛ وكلاهما مطلوب. اربط `[(open)]` ربطًا ثنائي الاتجاه بحالة الفتح، أو استدعِ طريقتَي الفتح والإغلاق في المكوّن عبر متغير مرجع القالب، كما يفعل المثال. والخصائص `aria-label` و`aria-labelledby` و`aria-describedby` المكتوبة على `hw-dialog` مُدخلات يمرّرها المكوّن إلى عنصر `dialog` الأصلي، ويزيلها من العنصر المضيف؛ وتحلّ `aria-labelledby` محلّ العنوان في الاسم. ولوصف الحوار، أسقِط فقرة لها `id` ووجّه إليها `aria-describedby`. ويضبط `titleId` معرّف عنصر العنوان؛ وتتقدّم قيمة التطبيق على المعرّف المولَّد. ويُرسَل المُخرج `cancelled` عندما يُغلَق الحوار بالمفتاح <kbd>Escape</kbd>، ويُرسل المُخرج `returnValue` القيمة المُرجَعة للحوار الأصلي عند إغلاقه. ويذهب المحتوى الذي يحمل `hwDialogFooter` إلى التذييل، والمحتوى الآخر إلى المتن. وتُعرض منطقة التذييل دائمًا، وتخفيها ورقة الأنماط ما دام لا يُسقَط فيها شيء؛ ولعرض التذييل بحسب شرط، ضع العنصر المعلَّم داخل ذلك الشرط.
+يُطبَّق `HwDialogComponent` على `hw-dialog`. والمُدخل `title` مطلوب: وهو العنوان الظاهر والاسم الميسّر الافتراضي، ويضبط `headingLevel` مستواه من 1 إلى 6. ويسمّي المُدخل `closeLabel` زر الإغلاق؛ فاكتبه هنا، أو مرة واحدة لكل المكوّنات عبر `provideHawiyah`. اربط `[(open)]` ربطًا ثنائي الاتجاه بحالة الفتح، أو استدعِ طريقتَي الفتح والإغلاق في المكوّن عبر متغير مرجع القالب، كما يفعل المثال. والخصائص `aria-label` و`aria-labelledby` و`aria-describedby` المكتوبة على `hw-dialog` مُدخلات يمرّرها المكوّن إلى عنصر `dialog` الأصلي، ويزيلها من العنصر المضيف؛ وتحلّ `aria-labelledby` محلّ العنوان في الاسم. ويعرض المُدخل `description` في بداية المتن فقرة تصف الحوار؛ ولوصفه بعنصر من عندك، أسقِط العنصر وله `id` ووجّه إليه `aria-describedby`. ويضبط `titleId` معرّف عنصر العنوان؛ وتتقدّم قيمة التطبيق على المعرّف المولَّد. ويُرسَل المُخرج `cancelled` عندما يُغلَق الحوار بالمفتاح <kbd>Escape</kbd>، ويُرسل المُخرج `closed` القيمة المُرجَعة للحوار الأصلي كلما أُغلق. ويذهب المحتوى الذي يحمل `hwDialogFooter` إلى التذييل، والمحتوى الآخر إلى المتن. وتُعرض منطقة التذييل دائمًا، وتخفيها ورقة الأنماط ما دام لا يُسقَط فيها شيء؛ ولعرض التذييل بحسب شرط، ضع العنصر المعلَّم داخل ذلك الشرط.
 
 ## إمكانية الوصول
 
@@ -183,7 +186,7 @@ template: `<button hwButton variant="secondary" (click)="withdraw.show()">سحب
 
 - يعيد إغلاق الحوار التركيزَ إلى العنصر الذي فتحه، إذا كان ذلك العنصر ما زال متصلًا بالصفحة.
 - يحمل زر الإغلاق أيقونة دون نص، فيأتي اسمه الميسّر من التطبيق: `closeLabel` في React وVue وAngular، والخاصية `aria-label` في ترميز vanilla.
-- يكون التركيز الأولي على عنصر مناسب داخل الحوار؛ فاكتب عليه الخاصية الأصلية autofocus. وتنقل حوارات vanilla وVue وAngular التركيز إلى العنصر المعلَّم؛ وفي React لا تعرض الخاصية `autoFocus` على عنصر ابن خاصيةَ autofocus، فيقع التركيز على زر الإغلاق.
+- يكون التركيز الأولي على عنصر مناسب داخل الحوار؛ فاكتب عليه الخاصية الأصلية autofocus. وفي React اكتب `autoFocus` على عنصر التحكم، أو مرّر مرجعه في `initialFocus`. ودون عنصر معلَّم يبدأ التركيز على زر الإغلاق.
 - يجب أن تبقى النافذة المنبثقة التي تُفتح داخل الحوار، مثل قائمة أو تلميح، عنصرًا متفرّعًا من الحوار لتظهر فوقه. ويُغلق المفتاح <kbd>Escape</kbd> القائمة المفتوحة قبل أن يصل إلى الحوار.
 - تلغي ورقة الأنماط الحركة التي يُفتح بها الحوار عندما يطلب القارئ تقليل الحركة.
 - يقطع الحوار سير المهمة. استخدمه لتأكيد أو لمراجعة قصيرة أو لرسالة مهمة، واستخدم صفحة لإدخال البيانات المفصّلة.

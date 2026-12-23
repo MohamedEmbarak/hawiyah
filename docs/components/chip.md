@@ -93,9 +93,9 @@ Table: Attributes of the hw-chip element
 | Option | Type | Required | Default |
 | --- | --- | --- | --- |
 | `class` | `'hw-chip'` | `true` | — |
-| `data-tone` | `'danger' \| 'info' \| 'success' \| 'warning'` | `false` | — |
-| `data-variant` | `'outline'` | `false` | — |
-| `data-size` | `'lg' \| 'sm'` | `false` | — |
+| `data-tone` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `false` | — |
+| `data-variant` | `'soft' \| 'outline'` | `false` | — |
+| `data-size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
 
 Chip has no JavaScript controller. The markup is the API: write a `span` with the class `hw-chip` and its text. `data-tone` selects the tone, and the neutral tone is the one written without it: the stylesheet selects `data-tone` only for `success`, `warning`, `danger` and `info`. React, Vue and Angular always write `data-tone` (`neutral` by default), so their result carries an attribute that the markup of this page leaves out. `data-variant="outline"` selects the outline appearance and `data-size` takes `sm` or `lg`. A remove control is a plain `button` with `type="button"` and an `aria-label`, holding a `span` with the class `hw-icon` and `data-icon="cancel-01"`, placed inside the chip; it does not take the class `hw-button`. The application removes the chip itself. Before it removes a chip whose button has focus, it calls `prepareRemovalFocus` of `@hawiyah/core` with four arguments: the container of the chips, the remove button that was activated, and an options object that holds the selector of the chip, the selector of its remove button and, optionally, an element that receives focus when no other chip has an available button, which is how the call itself places focus after the last chip. The application runs the function that the call returns after the removal. Focus then moves to the remove button of the next chip, otherwise of the previous one. Without that element, the application places focus when the last chip is removed.
 
@@ -108,7 +108,7 @@ Table: Props of Chip
 | `disabled` | `boolean` | `false` | — |
 | `tone` | `'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `false` | `'neutral'` |
 | `variant` | `'soft' \| 'outline'` | `false` | — |
-| `size` | `'sm' \| 'lg'` | `false` | — |
+| `size` | `'sm' \| 'md' \| 'lg'` | `false` | — |
 | `onRemove` | `() => void` | `false` | — |
 | `removeLabel` | `string` | `false` | — |
 
@@ -125,7 +125,7 @@ Table: Props, events and slots of Chip
 | `removeLabel` | prop | `string` | `false` | — |
 | `tone` | prop | `'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `false` | `'neutral'` |
 | `variant` | prop | `'soft' \| 'outline'` | `false` | — |
-| `size` | prop | `'sm' \| 'lg'` | `false` | — |
+| `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
 | `onRemove` | prop | `(() => void) \| (() => void)[]` | `false` | — |
 | `default` | slot | — | `false` | — |
 
@@ -139,7 +139,7 @@ Table: Inputs, outputs and content of hw-chip
 | --- | --- | --- | --- | --- |
 | `tone` | input | `'neutral' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `false` | `'neutral'` |
 | `variant` | input | `'soft' \| 'outline'` | `false` | — |
-| `size` | input | `'sm' \| 'lg'` | `false` | — |
+| `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
 | `disabled` | input | `boolean` | `false` | `false` |
 | `removeLabel` | input | `string` | `false` | `''` |
 | `removed` | output | `void` | `false` | — |

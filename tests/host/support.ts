@@ -26,8 +26,13 @@ export async function openCase(page: Page, id: string, options: OpenOptions = {}
   });
   if (options.viewport) await page.setViewportSize(options.viewport);
   const errors: string[] = [];
+  const output: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(`/?${params}`);
+  page.on('console', (message) => output.push(`${message.type()}: ${message.text()}`));
+  await page.goto(`/?${params}`).catch((error: Error) => {
+    // The report of a run shows the message only, so it carries what the page said.
+    throw new Error(`${error.message}\nConsole of the page: ${output.slice(-10).join(' | ') || 'empty'}`, { cause: error });
+  });
   await page.waitForFunction(() => document.body.dataset.fixtureReady === 'true' || document.body.dataset.fixtureError !== undefined);
   const failure = await page.evaluate(() => document.body.dataset.fixtureError ?? null);
   expect(failure, `fixture ${id} failed to mount`).toBeNull();
@@ -103,4 +108,17 @@ export async function middleRow(page: Page, png: Buffer): Promise<string[]> {
     for (let index = 0; index < data.length; index += 4) colours.push(`${data[index]},${data[index + 1]},${data[index + 2]},${data[index + 3]}`);
     return colours;
   }, png.toString('base64'));
+}
+
+/** A colour as the browser paints it on the page. Chromium gives the system colour Highlight an opacity of 80 % on Linux, which its computed value hides. */
+export async function paintedColour(page: Page, colour: string): Promise<string> {
+  const id = 'painted-colour';
+  await page.evaluate(([name, value]) => {
+    const probe = document.createElement('i'); probe.id = name!;
+    probe.style.cssText = `position: fixed; inset-block-start: 0; inset-inline-start: 0; z-index: 99999; inline-size: 16px; block-size: 16px; background: linear-gradient(${value}, ${value}), Canvas; forced-color-adjust: none`;
+    document.body.append(probe);
+  }, [id, colour]);
+  const row = await middleRow(page, await page.locator(`#${id}`).screenshot());
+  await page.locator(`#${id}`).evaluate((node) => node.remove());
+  return row[8]!;
 }

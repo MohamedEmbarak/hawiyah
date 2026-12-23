@@ -8,9 +8,9 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createApp, h, nextTick } from 'vue';
 import { afterEach, beforeAll, expect, it } from 'vitest';
-import { TagInput as ReactTags } from '../packages/react/src/expanded-controls.js';
-import { TagInput as VueTags } from '../packages/vue/src/controls.js';
-import { createTagInput } from '../packages/vanilla/src/controls.js';
+import { TagInput as ReactTags } from '../packages/react/src/tag-input.js';
+import { TagInput as VueTags } from '../packages/vue/src/tag-input.js';
+import { createTagInput } from '../packages/vanilla/src/tag-input.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const disposers: (() => void | Promise<void>)[] = [];

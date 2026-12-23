@@ -3,7 +3,7 @@ source:
   summary: 421b7d9c72f6
   example: 9b7f6a99ca77
   variants-and-states: cc1cc8030691
-  api: f9ede7e02149
+  api: 44db68ebfec6
   accessibility: fde8c31f952d
   rtl-and-localisation: f0b6d337f83f
   platforms-code-reference: d98931e17a0c
@@ -172,8 +172,10 @@ template: `<button hwButton disabled>متابعة</button>`
 | `disabled` | `boolean` | `false` | — |
 | `aria-busy` | `'true'` | `false` | — |
 | `aria-disabled` | `'true'` | `false` | — |
-| `aria-pressed` | `'true'` | `false` | — |
+| `aria-pressed` | `'true' \| 'false'` | `false` | — |
 | `data-shape` | `'circle'` | `false` | — |
+| `aria-expanded` | `'true' \| 'false'` | `false` | — |
+| `aria-current` | `'page'` | `false` | — |
 
 ليس للزر متحكم في JavaScript، فالترميز هو واجهته البرمجية: اكتب عنصر زر أصليًا بالصنف `hw-button`، واكتب له دائمًا الخاصية `type`، لأن النوع الافتراضي للزر داخل النموذج في المتصفح هو `submit`. ولحالة التحميل اكتب الخاصيتين `disabled` و`aria-busy="true"` معًا، واحذفهما عند انتهاء العملية. وتُدرج الخاصية `data-icon-only` مع `hw-button` و`data-variant` و`data-size` في صف الإجراءات من جدول الواجهة المستقرة للأصناف والحالات في `@hawiyah/styles`، وتُكتب بلا قيمة. ودون `data-variant` و`data-size` يكون الزر `primary` و`md`، كما يذكر ملف README في `@hawiyah/styles`. والخاصية `disabled` هي خاصية التعطيل الأصلية. أما الخاصية `aria-disabled="true"` فتمنح الزر مظهر التعطيل مع بقائه في ترتيب التنقل بالمفتاح Tab ومؤشر تركيز ظاهر، ولا تمنع النقر بذاتها، فيتجاهل التطبيق التفعيل. وعلى زر يحمل `data-icon-only` تدل الخاصية `aria-pressed="true"` على حالة الضغط لزر تبديل، وتجعل الخاصية `data-shape="circle"` الزر دائريًا؛ واستخدم زر الأيقونة لهذه الحالة.
 

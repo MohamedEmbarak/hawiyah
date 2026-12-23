@@ -34,9 +34,11 @@ boundary, not a simulated implementation.
 - Layout primitives use `.hw-container`, `.hw-stack`, `.hw-inline`, `.hw-grid`,
   `.hw-columns`, `.hw-sidebar`, `.hw-center`, `.hw-spacer`, `.hw-aspect-ratio`,
   `.hw-section`, `.hw-app-shell`, `.hw-page-header`.
-- InputGroup uses `.hw-input-group` and `.hw-input-addon`.
+- InputGroup uses `.hw-input-group` and `.hw-input-addon`; its regions are `start` and `end`.
 - ToggleGroup: native radio group for single selection; buttons with aria-pressed
   for multiple selection. `.hw-toggle-group`; data-variant=segmented|outline.
+  `required` asks for at least one option in both modes; a multiple group then
+  needs `requiredMessage`.
 - MultiSelect: searchable checkbox list, explicit label, a visible filter label,
   checked values; name produces repeated native form values. The required
   `getResultsMessage(count)` fills a polite status after the reader filters.
@@ -44,10 +46,13 @@ boundary, not a simulated implementation.
 - PinInput: one accessible native input with autocomplete=one-time-code and
   numeric keyboard; optional visual slots are decorative. Support paste and
   Arabic-Indic digits, normalised before the length applies (no native
-  `maxlength`). No six-field focus trap.
+  `maxlength`). No six-field focus trap. The action `complete` reports the code once
+  when the reader has entered its last digit.
 - RangeSlider: two labelled native ranges, enforce lower <= upper; the optional
   output shows `getRangeLabel(lower, upper)` and no adapter writes a separator. NumberField
-  delegates native input number semantics (step/min/max/empty).
+  delegates native input number semantics (step/min/max/empty); its empty value is
+  `null`, and its two optional step buttons (`incrementLabel`, `decrementLabel`)
+  call the native `stepUp()` and `stepDown()`.
 - Calendar: labelled month toolbar, weekday headings, focusable date grid;
   arrows/Home/End/PageUp/PageDown; min/max and disabled selection; locale and
   calendar independent of direction. `locale` is required, has no default and
@@ -55,6 +60,7 @@ boundary, not a simulated implementation.
   other label from the application. Values are ISO Gregorian dates.
 - DatePicker: editable Gregorian ISO text plus accessible labelled dialog Calendar;
   display calendar can be gregory or islamic-umalqura. No handwritten conversions.
+  `calendarSwitchable` (default true) shows the switch and its three texts.
   The custom calendar is the only picker popup. Malformed drafts stay visible and
   invalid; a hidden named input submits canonical ISO. See docs/date-input.md.
 - FileDropzone: honor the native input's effective disabled state, including an
@@ -65,14 +71,19 @@ boundary, not a simulated implementation.
   only, with `dropEffect` `'none'` while unavailable. A batch replaces the
   selection; a batch with any rejected file (type, `maxSize`, count) leaves it
   empty and is reported through `getRejectedMessage(rejected)`. No dropzone
-  renders a file list; compose FileUploadList. File selection is not upload transport.
+  renders a file list; compose FileUploadList, whose remove and retry buttons
+  exist only while the application handles them. File selection is not upload transport.
 - Popover: a disclosure with a trigger, labelled region, outside press/Escape;
   interactive children use normal Tab; `label` names the panel and prints
   nothing. Menu: items {value,label,disabled?,href?}, menu/menuitem keyboard
   semantics, Home/End/ArrowUp/ArrowDown, type-ahead, focus return; the trigger
   has focus when the action runs, so a dialog it opens returns focus there. Both
-  close when focus moves outside them and leave a default-prevented Escape alone. Drawer composes native modal dialog
-  with data-side=start|end|bottom and proper focus behavior. Dialog/Drawer backdrop
+  close when focus moves outside them and leave a default-prevented Escape alone.
+  The trigger is the application's own element (see CONTRACT.md "Triggers and
+  panels"); `align=start|end` places the panel, which stays inside the viewport. Drawer composes native modal dialog
+  with data-side=start|end|bottom and proper focus behavior. Dialog and Drawer take
+  `title`, `description` (the first paragraph of the body, referenced by
+  `aria-describedby`) and `headingLevel`. Dialog/Drawer backdrop
   dismissal requires a primary pointer gesture that starts and ends outside the
   panel. Content drags, cancelled gestures and prevented events do not dismiss it;
   close/reopen clears the gesture state. Escape and explicit close remain available.
@@ -87,7 +98,8 @@ boundary, not a simulated implementation.
   rows and warns in development about a toggle without a child item. No
   drag/drop claim.
 - Carousel: previous/next buttons and current slide status, no autoplay by
-  default. At a bound the arrow is `aria-disabled="true"` and keeps focus.
+  default. State `index` (zero-based); `loop` is false by default. At a bound the
+  arrow is `aria-disabled="true"` and keeps focus.
 - ContentNavigation: semantic nested section links with scroll-following current
   state, a configurable offset and an optional bounded scroll root. Keep IDs and
   content application-owned. Ordinary selection scrolls locally without changing
@@ -106,7 +118,13 @@ boundary, not a simulated implementation.
   createPortalHeader and enhances data-hw="portal-header".
 - SecondaryNav: named ordinary page links with aria-current; no tab/menu roles.
   PortalLayout composes header, optional secondary links/breadcrumb, focusable
-  main target and footer. It has no default strings and sets no direction of
+  main target and footer. It has one shape in React, Vue and Angular: `brand`,
+  `brandLabel`, `headerProps`, `footerProps`, `footerLabel`, `secondaryNavigation`,
+  `secondaryLabel`, `breadcrumbs`, `breadcrumbLabel`, `mainId`, `skipLabel`,
+  `menuLabel` and `navigationLabel`. What the header or the footer displays as data
+  is in `headerProps` (`homeHref`, `links`, ...) and `footerProps` (`links`,
+  `copyright`, `externalLabel`, `legalLinks`, ...); a region is a node in React, a slot
+  in Vue and projected content in Angular. It has no default strings and sets no direction of
   its own: the application supplies every label and, where it wants one, `dir`.
   Its skip link follows the in-page link contract in CONTRACT.md. Follow the
   adapter PORTAL.md for exact props. Angular generates ids from one `HwIdSource`
@@ -116,8 +134,9 @@ boundary, not a simulated implementation.
   native form reset returns each control to its reset target and notifies once
   when the value changed; read-only keeps a control focusable and submitted.
 - All locales: no component in this expansion chooses a locale. Calendar,
-  DatePicker and DataTable take a required `locale` (vanilla: the option or
-  `data-hw-locale`). A missing locale warns through `requireText` in development and
+  DatePicker and DataTable need a `locale` (vanilla: the option or
+  `data-hw-locale`), which the provider can give. A missing locale warns through
+  `needText` in development and
   the Intl-derived output is left out; see CONTRACT.md "Text and localisation".
 - All text: no component in this expansion ships a string. Accessible names,
   labels of internal controls, status, empty and validation messages and
@@ -142,26 +161,31 @@ Gregorian date strings. Weeks contain seven days. weekStartsOn defaults Sunday 0
 `isDateInRange(value,min?,max?)` validates actual dates and bounds.
 Use pinned @internationalized/date for date-only arithmetic with Hawiyah’s published-reference Umm al-Qura provider. Month starts come from the versioned HijriDate table, never hand-written astronomical approximations or implicit runtime fallback. See docs/date-calendars.md for provenance and limits.
 `normalizeDigits(value)` converts Arabic-Indic and Eastern Arabic digits.
-`clampRange([lower,upper],min,max,changed:'lower'|'upper')` returns numeric pair.
 `sortRows(rows,key,direction:'ascending'|'descending',locale)` immutable stable sort;
 `locale` (`string | string[]`) is required and has no default. `formatNumber(value,
 {locale,...})` and `formatDate(value,{locale,...})` likewise require `locale`; a
 missing locale is a type error and throws a TypeError at run time.
-`requireText(component,name,value,when?)` and `hasText(value)` report missing
-application text in development; `formatTextTemplate(template,values)` fills
+`copyText(text): Promise<'copied'|'denied'|'unavailable'|'failed'|'empty'>` writes
+to the clipboard inside the call only.
+`bindLinkNavigation(root,{navigate,base?})` returns `{destroy()}`: one delegated
+click listener that hands plain same-origin link activations to the application's
+router. `NavigationItem = {id,label,href?,icon?,current?,disabled?,expanded?,
+children?}`; `getNavigationGroupEntries(item)` is pure.
+
+For the adapters only, from `@hawiyah/core/internal`:
+`clampRange([lower,upper],min,max,changed:'lower'|'upper')` returns numeric pair.
+`requireText(component,name,value,when?,provider?)` and `hasText(value)` report missing
+application text in development; `needText` and `findText` read a text from the
+component, else from the provider; `formatTextTemplate(template,values)` fills
 `{name}` placeholders in application templates. `getFragmentHref(id,documentUrl?,
 baseUrl?)`, `getFragmentId(href)` and `bindFragmentLink(link,options?)` keep
 packaged in-page links on the current document under `<base href>`.
-`copyText(text): Promise<'copied'|'denied'|'unavailable'|'failed'|'empty'>` writes
-to the clipboard inside the call only. `createCopyFeedback({getText,getDuration?,
+`createCopyFeedback({getText,getDuration?,
 onStateChange,onResult?,write?})` returns `{state,status,copy(),reset(),destroy()}`
 with state `idle|copied|failed`; `copyFeedbackIcons` names the icon per state.
-`bindLinkNavigation(root,{navigate,base?})` returns `{destroy()}`: one delegated
-click listener that hands plain same-origin link activations to the application's
-router; `isLinkNavigationHandled(event)` tells a component that such a click went
-ahead. `NavigationItem = {id,label,href?,icon?,current?,disabled?,expanded?,
-children?}`; `getNavigationItemKind(item)` returns `disabled|group|link|text`,
-`getNavigationGroupEntries(item)`, `isNavigationGroupOpen(item)` and
+`isLinkNavigationHandled(event)` tells a component that a click went ahead to the
+router. `getNavigationItemKind(item)` returns `disabled|group|link|text`,
+`isNavigationGroupOpen(item)` and
 `getNavigationCurrentId(items)` are pure, and `revealNavigationCurrent(nav)`
 scrolls the current link into view inside the navigation's own scroll box.
 `observeContentNavigation` keeps the target of `navigate()` current while the
@@ -198,6 +222,10 @@ attribute selector (`<ul hwStack>`); there is no inner wrapper. AppShell regions
 are `div.hw-app-shell-header`, `aside.hw-app-shell-sidebar`,
 `main.hw-app-shell-main` and `div.hw-app-shell-footer` in every adapter: banner
 and contentinfo landmarks come from what the application places inside.
+PageHeader is `header.hw-page-header`: `div.hw-page-header-main` holds the title at
+`headingLevel` (default 1), the description and `div.hw-page-header-actions`, and
+the default content follows it. The actions are `actions` in React, `#actions` in
+Vue and `[hwPageHeaderActions]` in Angular.
 
 ## Coordinating changes
 

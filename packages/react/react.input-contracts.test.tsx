@@ -1,7 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { FileDropzone, PinInput, TagInput } from './src/expanded-controls.js';
+import { FileDropzone } from './src/file-dropzone.js';
+import { PinInput } from './src/pin-input.js';
+import { TagInput } from './src/tag-input.js';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const roots: ReturnType<typeof createRoot>[] = [];
@@ -32,6 +34,15 @@ it('requires committed tags, announces required, and permits an empty draft with
   expect(new FormData(form).getAll('tags')).toEqual(['هوية']);
   await act(async () => host.querySelector<HTMLButtonElement>('button')!.click()); expect(form.checkValidity()).toBe(false);
   await act(async () => form.reset()); expect(form.checkValidity()).toBe(true); expect(new FormData(form).getAll('tags')).toEqual(['هوية']);
+});
+
+it('[FOCUS-04] a tag that the application takes away later hands focus to the next one, else to the text input', async () => {
+  const { host, root } = mount();
+  const show = async (tags: string[]) => { await act(async () => root.render(<TagInput label="Tags" getRemoveLabel={tag => `Remove ${tag}`} value={tags} onValueChange={() => undefined} />)); };
+  const remove = (tag: string) => host.querySelector<HTMLButtonElement>(`[aria-label="Remove ${tag}"]`)!;
+  await show(['a', 'b']); remove('a').focus(); await act(async () => remove('a').click());
+  await show(['a', 'b']); expect(document.activeElement).toBe(remove('a')); await show(['b']); expect(document.activeElement).toBe(remove('b'));
+  await act(async () => remove('b').click()); await show(['b']); await show([]); expect(document.activeElement).toBe(host.querySelector('.hw-tag-input > input'));
 });
 
 it('normalizes external PIN digits without mutating the controlled source', async () => {

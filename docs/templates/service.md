@@ -163,7 +163,7 @@ The page is a static state. The action is a button because it starts a request i
 - [Timeline](../components/timeline.md) lists the steps of the service in order, each with a title and a description. No step carries a state, because the reader has not started the service. The titles of its items are third-level headings, so the timeline stands below the second-level heading of the service details.
 - [Button](../components/button.md) is the action that starts the service.
 
-Version 0.3.0 has no part of ServiceDetails for steps, so the steps are content that the application places inside it, and the order of the parts is fixed by the component: facts, documents, steps, action. The Timeline is chosen over [Stepper](../components/stepper.md) because a Stepper shows the state of each stage of the reader's own progress, which a list of steps before the start does not have. [DescriptionList](../components/description-list.md) is not placed by the page, because ServiceDetails writes the facts in its own description list.
+ServiceDetails has no part for steps, so the steps are content that the application places inside it, and the order of the parts is fixed by the component: facts, documents, steps, action. The Timeline is chosen over [Stepper](../components/stepper.md) because a Stepper shows the state of each stage of the reader's own progress, which a list of steps before the start does not have. [DescriptionList](../components/description-list.md) is not placed by the page, because ServiceDetails writes the facts in its own description list.
 
 ## Platforms Code reference
 

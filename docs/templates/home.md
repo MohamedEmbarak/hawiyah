@@ -133,17 +133,21 @@ The search field has a visible label and a search button, and each card is a ser
   skip-label="Skip to main content"
   menu-label="Menu"
   navigation-label="Main navigation"
-  :links="[
-    { label: 'Services', href: '/services', current: true },
-    { label: 'Requests', href: '/requests' },
-    { label: 'Documents', href: '/documents' },
-  ]"
+  :header-props="{
+    links: [
+      { label: 'Services', href: '/services', current: true },
+      { label: 'Requests', href: '/requests' },
+      { label: 'Documents', href: '/documents' },
+    ],
+  }"
   footer-label="Footer links"
-  :footer-links="[
-    { label: 'Privacy policy', href: '/privacy' },
-    { label: 'Terms of use', href: '/terms' },
-  ]"
-  :footer-props="{ externalLabel: 'Opens in a new window' }"
+  :footer-props="{
+    externalLabel: 'Opens in a new window',
+    links: [
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Terms of use', href: '/terms' },
+    ],
+  }"
 >
   <Stack>
     <PageHeader title="Services" description="Find a service and start a request." />
@@ -183,17 +187,21 @@ template: `<hw-portal-layout
   skipLabel="Skip to main content"
   menuLabel="Menu"
   navigationLabel="Main navigation"
-  [links]="[
-    { label: 'Services', href: '/services', current: true },
-    { label: 'Requests', href: '/requests' },
-    { label: 'Documents', href: '/documents' },
-  ]"
+  [headerProps]="{
+    links: [
+      { label: 'Services', href: '/services', current: true },
+      { label: 'Requests', href: '/requests' },
+      { label: 'Documents', href: '/documents' },
+    ],
+  }"
   footerLabel="Footer links"
-  [footerLinks]="[
-    { label: 'Privacy policy', href: '/privacy' },
-    { label: 'Terms of use', href: '/terms' },
-  ]"
-  externalLabel="Opens in a new window"
+  [footerProps]="{
+    externalLabel: 'Opens in a new window',
+    links: [
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Terms of use', href: '/terms' },
+    ],
+  }"
 >
   <hw-stack>
     <hw-page-header title="Services" description="Find a service and start a request." />
@@ -344,17 +352,21 @@ With a list of `suggestions`, the field of [SearchField](../components/search-fi
   skip-label="Skip to main content"
   menu-label="Menu"
   navigation-label="Main navigation"
-  :links="[
-    { label: 'Services', href: '/services', current: true },
-    { label: 'Requests', href: '/requests' },
-    { label: 'Documents', href: '/documents' },
-  ]"
+  :header-props="{
+    links: [
+      { label: 'Services', href: '/services', current: true },
+      { label: 'Requests', href: '/requests' },
+      { label: 'Documents', href: '/documents' },
+    ],
+  }"
   footer-label="Footer links"
-  :footer-links="[
-    { label: 'Privacy policy', href: '/privacy' },
-    { label: 'Terms of use', href: '/terms' },
-  ]"
-  :footer-props="{ externalLabel: 'Opens in a new window' }"
+  :footer-props="{
+    externalLabel: 'Opens in a new window',
+    links: [
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Terms of use', href: '/terms' },
+    ],
+  }"
 >
   <Stack>
     <PageHeader title="Services" description="Find a service and start a request." />
@@ -393,17 +405,21 @@ template: `<hw-portal-layout
   skipLabel="Skip to main content"
   menuLabel="Menu"
   navigationLabel="Main navigation"
-  [links]="[
-    { label: 'Services', href: '/services', current: true },
-    { label: 'Requests', href: '/requests' },
-    { label: 'Documents', href: '/documents' },
-  ]"
+  [headerProps]="{
+    links: [
+      { label: 'Services', href: '/services', current: true },
+      { label: 'Requests', href: '/requests' },
+      { label: 'Documents', href: '/documents' },
+    ],
+  }"
   footerLabel="Footer links"
-  [footerLinks]="[
-    { label: 'Privacy policy', href: '/privacy' },
-    { label: 'Terms of use', href: '/terms' },
-  ]"
-  externalLabel="Opens in a new window"
+  [footerProps]="{
+    externalLabel: 'Opens in a new window',
+    links: [
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Terms of use', href: '/terms' },
+    ],
+  }"
 >
   <hw-stack>
     <hw-page-header title="Services" description="Find a service and start a request." />

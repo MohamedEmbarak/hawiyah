@@ -4,6 +4,7 @@
 //   '<file>: <framework> table lists <name> (<kind>, required <r>); the declarations have <...>'
 //       a name the declarations do not have, or another kind or required flag;
 //   '<file>: <framework> table lists no <name>; the declarations have <name> (<kind>, required <r>)';
+//       except for a name of unreleased.json, which no published version has;
 //   '<file>: <framework> table gives <name> the type <cell>; the declarations have <type>';
 //   '<file>: <framework> table gives <name> the default <cell>; the installed packages give <default>'.
 // Types are compared in the canonical form of types.mjs (white space, quotes,
@@ -40,7 +41,7 @@ const shown = (value) => (value === EM_DASH || value === null || value === undef
 /**
  * @param {{ name: string, kind: string, required: boolean | null, type?: string, default?: string }[]} rows table rows
  * @param {{ name: string, kind: string, required: boolean, type?: string | null, default?: string | null, compare?: any }[]} members
- * @param {{ file: string, label: string, checkRequired?: boolean }} options
+ * @param {{ file: string, label: string, checkRequired?: boolean, unreleased?: Set<string> }} options
  * @returns {any[]} findings
  */
 export function compareTable(rows, members, options) {
@@ -89,7 +90,7 @@ export function compareTable(rows, members, options) {
     }
   }
   for (const [key, member] of declared) {
-    if (!listed.has(key)) findings.push(finding(file, `${label} table lists no ${member.name}; the declarations have ${describe(member, checkRequiredOf(member))}`));
+    if (!listed.has(key) && !options.unreleased?.has(member.name)) findings.push(finding(file, `${label} table lists no ${member.name}; the declarations have ${describe(member, checkRequiredOf(member))}`));
   }
   return findings;
 }

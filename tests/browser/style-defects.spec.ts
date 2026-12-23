@@ -24,7 +24,7 @@ test('a pressed icon button stays distinguishable in forced colours',async({page
 });
 for(const mode of ['light','dark'] as const)
   test(`the upload-list remove action keeps its glyph contrast on hover and focus (${mode})`,async({page})=>{
-    await openFixture(page,`<ul class="hw-upload-list"><li class="hw-upload-item" data-status="complete"><span class="hw-upload-name">report.pdf</span><span class="hw-upload-status" role="status">Uploaded</span><button type="button" class="hw-button" data-variant="subtle" aria-label="Remove report.pdf" id="remove">Remove</button></li></ul>`,{mode});
+    await openFixture(page,`<ul class="hw-upload-list"><li class="hw-upload-item" data-status="complete"><span class="hw-upload-name">report.pdf</span><span class="hw-upload-status" role="status">Uploaded</span><button type="button" class="hw-button hw-upload-remove" data-variant="ghost" data-size="sm" aria-label="Remove report.pdf" id="remove">Remove</button></li></ul>`,{mode});
     const primaryHover=await page.evaluate(()=>{const probe=document.createElement('i');probe.style.color='var(--hw-button-hover)';document.querySelector('#remove')!.append(probe);const value=getComputedStyle(probe).color;probe.remove();return value;});
     for(const action of ['hover','focus'] as const) {
       if(action==='hover') await page.locator('#remove').hover();

@@ -26,7 +26,7 @@ A tooltip supplements the name of a control; it does not replace it. The trigger
 ```
 
 ```ts live example=basic framework=angular
-template: `<hw-tooltip text="The number printed on the confirmation of your request." placement="bottom" align="center">
+template: `<hw-tooltip content="The number printed on the confirmation of your request." placement="bottom" align="center">
   <button hwButton hwTooltipTrigger variant="secondary">Reference number</button>
 </hw-tooltip>`
 ```
@@ -57,7 +57,7 @@ template: `<hw-tooltip text="The number printed on the confirmation of your requ
 ```
 
 ```ts live example=placement framework=angular
-template: `<hw-tooltip text="The date on which the request was received." placement="end" align="center">
+template: `<hw-tooltip content="The date on which the request was received." placement="end" align="center">
   <button hwButton hwTooltipTrigger variant="outline">Submission date</button>
 </hw-tooltip>`
 ```
@@ -74,7 +74,7 @@ Table: Options of createTooltip
 | `placement` | `'top' \| 'bottom' \| 'start' \| 'end'` | `false` | — |
 | `align` | `'start' \| 'center' \| 'end'` | `false` | — |
 
-`createTooltip(root, options)` enhances existing markup, and `enhance()` does the same for an element with `data-hw="tooltip"`. The root contains an element with the attribute `data-hw-tooltip-trigger`, which should be focusable, and an element whose role is tooltip; the controller throws when either is missing. Write the class `hw-tooltip` on the tooltip element, because the styles select it. The controller adds the id of the tooltip to the `aria-describedby` of the trigger, keeps ids already there, and hides the tooltip. `placement` and `align` are written to `data-placement` and `data-align` of the tooltip element, which can also carry them in markup. `hideDelay` is the time in milliseconds between the pointer leaving the trigger or the tooltip and the hiding; the published code waits 80 ms without it. The controller returns `show()`, `hide()` and `destroy()`, which restores the attributes it changed. `show()` does nothing while the trigger is disabled.
+`createTooltip(root, options)` enhances existing markup, and `enhance()` does the same for an element with `data-hw="tooltip"`. The root contains an element with the attribute `data-hw-tooltip-trigger`, which should be focusable, and an element whose role is tooltip; the controller throws when either is missing. Write the class `hw-tooltip` on the tooltip element, because the styles select it. The controller adds the id of the tooltip to the `aria-describedby` of the trigger, keeps ids already there, and hides the tooltip. `placement` and `align` are written to `data-placement` and `data-align` of the tooltip element, which can also carry them in markup. `hideDelay` is the time in milliseconds between the pointer leaving the trigger or the tooltip and the hiding; it is 80 ms without the option. The controller returns `show()`, `close()` and `destroy()`, which restores the attributes it changed. `show()` does nothing while the trigger is disabled.
 
 ### React
 
@@ -110,12 +110,12 @@ Table: Inputs, outputs and content of hw-tooltip and [hwTooltipTrigger]
 | --- | --- | --- | --- | --- |
 | `placement` | input | `'top' \| 'bottom' \| 'start' \| 'end'` | `false` | `'top'` |
 | `align` | input | `'start' \| 'center' \| 'end'` | `false` | `'start'` |
-| `text` | input | `string` | `true` | — |
 | `tooltipId` | input | `string` | `false` | — |
 | `*` | content | — | `false` | — |
 | `[hwTooltipTrigger] aria-describedby` | input | `string \| null` | `false` | `null` |
+| `content` | input | `string` | `true` | — |
 
-`HwTooltipComponent` (`hw-tooltip`) takes the required `text`. Its host is the positioned wrapper and renders no focusable element of its own. It wraps exactly one focusable element marked `hwTooltipTrigger`: a button, a link, or text that takes focus through a `tabindex` attribute. Without a marked trigger nothing is described, and `hwTooltipTrigger` on a Hawiyah wrapper component such as `hw-text-field` is not supported in 0.3.0; mark a native element. The trigger gets the class `hw-tooltip-trigger` and an `aria-describedby` that lists its own ids first and then the tooltip id. `tooltipId` sets the id of the tooltip element; without it an id is generated, and no id is left on the wrapper. The directive `HwTooltipTriggerDirective` (`[hwTooltipTrigger]`) takes `aria-describedby` for the ids the trigger already references.
+`HwTooltipComponent` (`hw-tooltip`) takes the required `content`, which is plain text. Its host is the positioned wrapper and renders no focusable element of its own. It wraps exactly one focusable element marked `hwTooltipTrigger`: a button, a link, or text that takes focus through a `tabindex` attribute. Without a marked trigger nothing is described, and `hwTooltipTrigger` on a Hawiyah wrapper component such as `hw-text-field` is not supported; mark a native element. The trigger gets the class `hw-tooltip-trigger` and an `aria-describedby` that lists its own ids first and then the tooltip id. `tooltipId` sets the id of the tooltip element; without it an id is generated, and no id is left on the wrapper. The directive `HwTooltipTriggerDirective` (`[hwTooltipTrigger]`) takes `aria-describedby` for the ids the trigger already references.
 
 ## Accessibility
 

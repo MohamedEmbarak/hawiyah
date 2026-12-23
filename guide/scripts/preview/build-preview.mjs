@@ -8,7 +8,8 @@
 // copies guide/ to .artifacts/guide-preview/guide/ and the other files of the
 // working tree beside it (so that '..' of the copy is the repository, as the
 // content pipeline and the registry check expect), points the copy's seven
-// @hawiyah dependencies at the tarballs, installs, confirms that the strict
+// @hawiyah dependencies at the tarballs, places the pages that wait for a release
+// (docs/unreleased/), installs, confirms that the strict
 // registry check rejects the copy, and builds it with --preview <commit>.
 // The repository's guide/package.json and package-lock.json are never modified:
 // every write happens in the copy.
@@ -16,6 +17,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { stageDrafts } from "../unreleased/drafts.mjs";
 
 export const NAMES = ["tokens", "styles", "core", "vanilla", "react", "vue", "angular"];
 
@@ -174,10 +176,28 @@ export function parseArgs(argv) {
   return { commit };
 }
 
+/** The last lines of a program's output, without empty lines and colours: what a failure says about itself. */
+export function lastLines(output, count = 12) {
+  return output.replace(/\u001b\[[0-9;]*m/g, "").split(/\r?\n/).map((line) => line.trimEnd()).filter(Boolean).slice(-count).join("\n");
+}
+
+/** A message as an annotation of GitHub Actions, which the page of the run shows without a sign-in. */
+export function annotation(message) {
+  return `::error title=Guide preview::${message.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")}`;
+}
+
 function run(command, args, options) {
   const result = spawnSync(command, args, { stdio: options.capture ? "pipe" : "inherit", encoding: "utf8", maxBuffer: 64 * 1024 * 1024, ...options });
   if (result.error) throw result.error;
   return result;
+}
+
+/** Runs a program, prints what it printed, and names its last lines when it fails. */
+function step(name, command, args, options) {
+  const result = run(command, args, { ...options, capture: true });
+  const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
+  process.stdout.write(output);
+  if (result.status !== 0) throw new Error(`${name} exited ${result.status}\n${lastLines(output)}`);
 }
 
 function main() {
@@ -196,11 +216,12 @@ function main() {
   const count = copyRepositoryFiles(paths.repoDir, paths.previewRoot, repositoryFiles(listing.stdout, paths.repoDir));
   copyGuide(guideDir, paths.copyDir);
   prepareCopy(paths.copyDir, tarballs);
+  const drafts = stageDrafts(paths.repoDir, paths.previewRoot);
   console.log(`preview: copied the guide to ${relative(guideDir, paths.copyDir)} and ${count} repository files beside it`);
+  console.log(`preview: ${drafts.length} page(s) of docs/unreleased${drafts.length ? `: ${drafts.join(", ")}` : ""}`);
 
   // (4) Install in the copy.
-  const install = run("npm", ["install", "--no-audit", "--no-fund"], { cwd: paths.copyDir });
-  if (install.status !== 0) throw new Error(`npm install in the preview copy exited ${install.status}`);
+  step("npm install in the preview copy", "npm", ["install", "--no-audit", "--no-fund"], { cwd: paths.copyDir });
 
   // (5) Negative control: the strict registry check never passes a preview tree.
   const strictEnv = { ...process.env };
@@ -210,16 +231,15 @@ function main() {
   const problem = strictCheckProblem(strict.status, strictOutput);
   if (problem) {
     process.stdout.write(strictOutput);
-    throw new Error(problem);
+    throw new Error(`${problem}\n${lastLines(strictOutput)}`);
   }
   console.log("preview: the strict registry check rejects the preview tree as expected (HWREG-R1, HWREG-R3)");
 
   // (6) The preview build.
-  const build = run(process.execPath, [join("scripts", "build.mjs"), "--preview", commit], {
+  step("the preview build", process.execPath, [join("scripts", "build.mjs"), "--preview", commit], {
     cwd: paths.copyDir,
     env: { ...process.env, HAWIYAH_PREVIEW_BUILD: "1" },
   });
-  if (build.status !== 0) throw new Error(`the preview build exited ${build.status}`);
   if (!existsSync(join(paths.browserDir, "preview.json"))) throw new Error("the preview build wrote no preview.json");
 
   // (7) The result line.
@@ -231,7 +251,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     main();
   } catch (error) {
     const refusal = error instanceof PreviewRefusal;
-    console.log(`preview: ${refusal ? "REFUSED" : "FAILED"} ${error instanceof Error ? error.message : String(error)}`);
-    process.exit(1);
+    const message = `${refusal ? "REFUSED" : "FAILED"} ${error instanceof Error ? error.message : String(error)}`;
+    console.log(`preview: ${message}`);
+    if (process.env.GITHUB_ACTIONS) console.log(annotation(message));
+    // Not process.exit(): it would cut off what a full pipe has not taken yet.
+    process.exitCode = 1;
   }
 }

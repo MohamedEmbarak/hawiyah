@@ -1,7 +1,7 @@
 import { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Accordion } from './src/display.js';
+import { Accordion } from './src/accordion.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const roots: ReturnType<typeof createRoot>[] = [];
@@ -12,25 +12,25 @@ it('honors controlled disclosure and calls its change callback only once per req
   const root = createRoot(container); roots.push(root);
   const changed = vi.fn();
   function Example() {
-    const [open, setOpen] = useState(false);
-    return <Accordion items={[{ value: 'one', title: 'Heading', content: <button>Action</button>, open, onOpenChange(next) { changed(next); setOpen(next); } }]} />;
+    const [expanded, setExpanded] = useState<readonly string[]>([]);
+    return <Accordion expanded={expanded} onExpandedChange={next => { changed(next); setExpanded(next); }} items={[{ value: 'one', title: 'Heading', content: <button>Action</button> }]} />;
   }
   await act(() => root.render(<Example />));
   const details = container.querySelector('details')!;
   const summary = container.querySelector('summary')!;
   await act(() => summary.click());
-  expect(details.open).toBe(true); expect(changed).toHaveBeenCalledExactlyOnceWith(true);
+  expect(details.open).toBe(true); expect(changed).toHaveBeenCalledExactlyOnceWith(['one']);
   await act(() => details.dispatchEvent(new Event('toggle')));
   expect(changed).toHaveBeenCalledOnce();
   await act(() => summary.click());
-  expect(details.open).toBe(false); expect(changed).toHaveBeenCalledTimes(2);
+  expect(details.open).toBe(false); expect(changed).toHaveBeenCalledTimes(2); expect(changed).toHaveBeenLastCalledWith([]);
   expect(container.querySelector('.hw-accordion-content')!.hasAttribute('inert')).toBe(true);
 });
 
 it('closes an uncontrolled exclusive peer and preserves its logical state after rerender', async () => {
   const container = document.createElement('div'); document.body.append(container);
   const root = createRoot(container); roots.push(root);
-  const items = [{ value: 'one', title: 'First', content: 'First body', defaultOpen: true }, { value: 'two', title: 'Second', content: 'Second body' }];
+  const items = [{ value: 'one', title: 'First', content: 'First body', open: true }, { value: 'two', title: 'Second', content: 'Second body' }];
   await act(() => root.render(<Accordion exclusive items={items} />));
   await act(() => container.querySelectorAll('summary')[1]!.click());
   expect([...container.querySelectorAll('details')].map(item => item.open)).toEqual([false, true]);
@@ -41,7 +41,7 @@ it('closes an uncontrolled exclusive peer and preserves its logical state after 
 it('removes the previous group when exclusive changes from true to false', async () => {
   const container = document.createElement('div'); document.body.append(container);
   const root = createRoot(container); roots.push(root);
-  const items = [{ value: 'one', title: 'First', content: 'First body', defaultOpen: true }, { value: 'two', title: 'Second', content: 'Second body' }];
+  const items = [{ value: 'one', title: 'First', content: 'First body', open: true }, { value: 'two', title: 'Second', content: 'Second body' }];
   await act(() => root.render(<Accordion exclusive items={items} />));
   await act(() => root.render(<Accordion exclusive={false} items={items} />));
   await act(() => container.querySelectorAll('summary')[1]!.click());

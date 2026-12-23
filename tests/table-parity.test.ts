@@ -6,11 +6,11 @@ import {act, createElement as r} from 'react';
 import {createRoot} from 'react-dom/client';
 import {createApp, h, nextTick, reactive} from 'vue';
 import {afterEach, beforeAll, expect, it, vi} from 'vitest';
-import {Table as ReactTable} from '../packages/react/src/display';
-import {DataTable as ReactDataTable} from '../packages/react/src/expanded-content';
-import {Table as VueTable} from '../packages/vue/src/display';
-import {DataTable as VueDataTable} from '../packages/vue/src/content';
-import {createDataTable} from '../packages/vanilla/src/content';
+import { Table as ReactTable } from '../packages/react/src/table';
+import { DataTable as ReactDataTable } from '../packages/react/src/data-table';
+import { Table as VueTable } from '../packages/vue/src/table';
+import { DataTable as VueDataTable } from '../packages/vue/src/data-table';
+import { createDataTable } from '../packages/vanilla/src/data-table';
 import {resetTextWarnings} from '../packages/core/dist/index.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;

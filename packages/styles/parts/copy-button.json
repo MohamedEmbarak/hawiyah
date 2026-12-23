@@ -1,0 +1,20 @@
+{
+  "name": "Copy button",
+  "parts": [
+    {
+      "class": "hw-copy",
+      "element": "span, hw-copy-button",
+      "description": "The button and its message.",
+      "attributes": {
+        "data-state": ["idle", "copied", "failed"]
+      },
+      "since": "0.3.0"
+    },
+    {
+      "class": "hw-copy-message",
+      "element": "span",
+      "description": "The message after copying.",
+      "since": "0.3.0"
+    }
+  ]
+}

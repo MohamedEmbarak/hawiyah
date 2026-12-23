@@ -24,7 +24,7 @@ it('server-renders all 50 additions without browser globals or implicit engines'
     <N.AvatarGroup label="Team" getOverflowLabel={count => `${count} more people`} items={[{ name: 'Demo User' }]} />
     <N.DataTable caption="Requests" emptyMessage="No records" columns={[{ key: 'name', label: 'Name', sortable: true }]} rows={[{ name: 'Example' }]} />
     <N.ServiceCard title="Permit" description="Apply for a permit" href="#apply" actionLabel="View service" /><N.ServiceDetails title="Permit" requirementsLabel="Requirements" requirements={['Contact details']} />
-    <N.PortalHeader brand="Independent portal" navigationLabel="Main navigation" menuLabel="Menu" links={[{ label: 'Home', href: '/' }]} /><N.PortalFooter legal="Independent example" externalLabel="Opens in a new window" />
+    <N.PortalHeader brand="Independent portal" navigationLabel="Main navigation" menuLabel="Menu" links={[{ label: 'Home', href: '/' }]} /><N.PortalFooter copyright="Independent example" externalLabel="Opens in a new window" />
     <N.Feedback label="Was this helpful?" yesLabel="Yes" noLabel="No" commentLabel="Tell us more (optional)" submitLabel="Send feedback" successMessage="Thank you for your feedback." /><N.CookieConsent title="Cookies" description="Choose a preference" acceptLabel="Accept optional cookies" rejectLabel="Reject optional cookies" />
     <N.NotificationList label="Notifications" emptyMessage="No notifications" unreadLabel="Unread" items={[{ id: 'a', title: 'Received' }]} />
     <N.Container maxWidth="72rem"><N.Stack gap={4}><N.Inline wrap gap={{ base: 2, md: 4 }}>Inline</N.Inline></N.Stack></N.Container>

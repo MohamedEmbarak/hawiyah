@@ -2,10 +2,10 @@
 source:
   summary: 19203031ece8
   example: eb66e2378967
-  variants-and-states: fecec46d3423
-  api: 2d738c75ae6f
-  accessibility: 99b5c9d72387
-  rtl-and-localisation: f6a1f01b0a54
+  variants-and-states: 3558cac4fce9
+  api: d19a8fa1050a
+  accessibility: b2379fe0cee1
+  rtl-and-localisation: b641aa0edb75
   platforms-code-reference: 98629843943a
 ---
 # رفع ملف
@@ -110,42 +110,43 @@ template: `<hw-file-upload label="المستند الداعم" name="document" [
 
 ### قائمة الملفات
 
-يعرض FileUploadList صفًّا واحدًا لكل بند يمرّره التطبيق: الاسم والحالة. ويُخفى بصريًا نص الحالة في الصف المحدَّد أو المكتمل الذي ليس له `message`، ويعرض الصف المكتمل علامة صح بدلًا منه؛ ويبقى ذلك النص متاحًا للتقنيات المساعدة. وتبقى `message` ونص الحالة في صف الخطأ وتقدّم الملف الجاري رفعه ظاهرةً تحت الاسم. وللصف الذي حالته الرفع الجاري شريط تقدّم أيضًا، له اسم ميسّر خاص به. وتوضع القائمة بعد عنصر الإدخال داخل الحقل. ولا ترفع القائمة الملفات ولا تزيلها. ويتولّى التطبيق البنود، ويحدّث حالتها، ويزيل البند عندما تطلب القائمة ذلك؛ ويحدّث أيضًا الملفات المحدَّدة لديه وقائمة الملفات الأصلية في عنصر الإدخال عندما تدخل تلك الملفات في إرسال النموذج، لأن إزالة الصف لا تزيل الملف من عنصر الإدخال.
+يعرض FileUploadList صفًّا واحدًا لكل ملف يمرّره التطبيق: الاسم والحالة. ويُخفى بصريًا نص الحالة في الصف المحدَّد أو المكتمل الذي ليس له `message`، ويعرض الصف المكتمل علامة صح بدلًا منه؛ ويبقى ذلك النص متاحًا للتقنيات المساعدة. وتبقى `message` ونص الحالة في صف الخطأ وتقدّم الملف الجاري رفعه ظاهرةً تحت الاسم. وللصف الذي حالته الرفع الجاري شريط تقدّم أيضًا، له اسم ميسّر خاص به. وتوضع القائمة بعد عنصر الإدخال داخل الحقل. ولا ترفع القائمة الملفات ولا تزيلها. ويتولّى التطبيق الملفات، ويحدّث حالتها، ويزيل الملف عندما تطلب القائمة ذلك؛ ويحدّث أيضًا الملفات المحدَّدة لديه وقائمة الملفات الأصلية في عنصر الإدخال عندما تدخل تلك الملفات في إرسال النموذج، لأن إزالة الصف لا تزيل الملف من عنصر الإدخال.
 
-تتبع أزرار الإزالة إحدى قاعدتين. ففي React وفي متحكم vanilla يكون للصف زر إزالة ما دام التطبيق يمرّر `onRemove`. وفي Vue وAngular يكون للصف زر إزالة عند ضبط `removable`، سواء رُبط معالج أم لم يُربط، ويحمل الحدث `remove` معرّف البند؛ وتربط أمثلة Vue وAngular أدناه معالجًا له. ولا تفعل معالجات الأمثلة شيئًا: يكتب التطبيق المعالج الذي يزيل البند.
+لا يوجد الزر إلا ما دام التطبيق يعالجه. فللصف زر إزالة ما دامت `onRemove` مُمرَّرة في React، وما دام المستمع المقابل لها مربوطًا في Vue (ويُكتب @remove)، وما دام `(removed)` مربوطًا في Angular. وللملف الذي تعذّر رفعه زر يبدأ رفعه من جديد بالقاعدة نفسها: `onRetry` في React، و@retry في Vue، و`(retried)` في Angular. ويبلّغ كل منها عن معرّف الملف. ولا تفعل معالجات الأمثلة شيئًا: يكتب التطبيق المعالج الذي يزيل الملف أو يرسله من جديد.
 
-للبند الحقول `id` و`name` و`status`، وقيمة `status` هي `selected` أو `uploading` أو `complete` أو `error`، وله اختياريًا الحقل `message` الذي يحلّ محلّ نص الحالة، والحقل `progress`، وهو رقم من 0 إلى 100 للملف الجاري رفعه، والحقل `removable`، وتُكتب قيمته false لترك صف واحد دون زر إزالة. ويأتي نص كل حالة، والنص `remove`، والدالتان `getProgressLabel` و`getRemoveLabel`، اللتان تُرجعان الاسمين الميسّرين لشريط التقدّم ولزر الإزالة لملف واحد، من `labels`، وهي مطلوبة. وترسم ورقة الأنماط زر الإزالة أيقونةَ إلغاء، وتخفي النص `remove`، فيُسمّى الزر بما تُرجعه `getRemoveLabel`. وليس في المكوّن نص مدمج.
+للملف الحقول `id` و`name` و`status`، وقيمة `status` هي `selected` أو `uploading` أو `complete` أو `error`. وله اختياريًا الحقل `message` الذي يحلّ محلّ نص الحالة، والحقل `size` الذي يكتبه التطبيق مع وحدته، والحقل `href` الذي يجعل الاسم رابطًا إلى الملف المحفوظ، والحقل `progress`، وهو رقم من 0 إلى 100 للملف الجاري رفعه، والحقل `removable`، وتُكتب قيمته false لترك صف واحد دون زر إزالة. وتسمّي `label` القائمة. ونصوص الحالات هي `selectedLabel` و`uploadingLabel` و`completeLabel` و`errorLabel`، ولا يلزم كل منها إلا ما دام لملف دون `message` تلك الحالة. وترسم ورقة الأنماط زر الإزالة أيقونةَ إلغاء، وتخفي نصه `removeLabel`، فتسمّيه `getRemoveLabel`. وفي `getRemoveLabel` و`getRetryLabel` و`getProgressLabel` يحلّ اسم الملف محلّ `{name}` في السلسلة النصية، وتتلقّاه الدالة. وليس في المكوّن نص مدمج.
 
 ```html live example=list static differences=file-upload-adapter-labelledby
 <div class="hw-field hw-upload">
   <label class="hw-label" for="list-documents" id="list-documents-label">المستندات الداعمة</label>
   <input class="hw-input" id="list-documents" name="documents" type="file" multiple>
-  <ul class="hw-upload-list">
-    <li class="hw-upload-item" data-status="complete"><span class="hw-upload-name">بطاقة الهوية.pdf</span><span class="hw-upload-status" role="status">تم الإرسال</span><button type="button" class="hw-button" data-variant="subtle" aria-label="إزالة بطاقة الهوية.pdf">إزالة</button></li>
-    <li class="hw-upload-item" data-status="selected"><span class="hw-upload-name">إثبات العنوان.pdf</span><span class="hw-upload-status" role="status">جاهز للإرسال</span><button type="button" class="hw-button" data-variant="subtle" aria-label="إزالة إثبات العنوان.pdf">إزالة</button></li>
-    <li class="hw-upload-item" data-status="error" data-message="true"><span class="hw-upload-name">الصورة الشخصية.jpg</span><span class="hw-upload-status" role="status">حجم الملف أكبر من 2 ميغابايت.</span><button type="button" class="hw-button" data-variant="subtle" aria-label="إزالة الصورة الشخصية.jpg">إزالة</button></li>
-  </ul>
+  <div class="hw-file-upload-list" data-hw="file-upload-list">
+    <ul class="hw-upload-list" role="list" aria-label="الملفات المختارة" tabindex="-1">
+      <li class="hw-upload-item" data-hw-file="a" data-status="complete"><span class="hw-upload-name"><bdi>بطاقة الهوية.pdf</bdi></span><span class="hw-upload-status">تم الإرسال</span><button type="button" class="hw-button hw-upload-remove" data-variant="ghost" data-size="sm" data-hw-remove aria-label="إزالة بطاقة الهوية.pdf">إزالة</button></li>
+      <li class="hw-upload-item" data-hw-file="b" data-status="selected"><span class="hw-upload-name"><bdi>إثبات العنوان.pdf</bdi></span><span class="hw-upload-status">جاهز للإرسال</span><button type="button" class="hw-button hw-upload-remove" data-variant="ghost" data-size="sm" data-hw-remove aria-label="إزالة إثبات العنوان.pdf">إزالة</button></li>
+      <li class="hw-upload-item" data-hw-file="c" data-status="error" data-message="true"><span class="hw-upload-name"><bdi>الصورة الشخصية.jpg</bdi></span><span class="hw-upload-status">حجم الملف أكبر من 2 ميغابايت.</span><button type="button" class="hw-button hw-upload-retry" data-variant="ghost" data-size="sm" data-hw-retry aria-label="إعادة إرسال الصورة الشخصية.jpg">إعادة المحاولة</button><button type="button" class="hw-button hw-upload-remove" data-variant="ghost" data-size="sm" data-hw-remove aria-label="إزالة الصورة الشخصية.jpg">إزالة</button></li>
+    </ul>
+  </div>
 </div>
 ```
 
 ```tsx live example=list
 <FileUpload label="المستندات الداعمة" name="documents" multiple>
   <FileUploadList
-    items={[
+    label="الملفات المختارة"
+    files={[
       { id: 'a', name: 'بطاقة الهوية.pdf', status: 'complete' },
       { id: 'b', name: 'إثبات العنوان.pdf', status: 'selected' },
       { id: 'c', name: 'الصورة الشخصية.jpg', status: 'error', message: 'حجم الملف أكبر من 2 ميغابايت.' },
     ]}
-    labels={{
-      selected: 'جاهز للإرسال',
-      uploading: 'جارٍ الإرسال',
-      complete: 'تم الإرسال',
-      error: 'لم يُرسَل',
-      remove: 'إزالة',
-      getProgressLabel: name => `تقدّم رفع ${name}`,
-      getRemoveLabel: name => `إزالة ${name}`,
-    }}
+    selectedLabel="جاهز للإرسال"
+    completeLabel="تم الإرسال"
+    removeLabel="إزالة"
+    getRemoveLabel="إزالة {name}"
+    retryLabel="إعادة المحاولة"
+    getRetryLabel="إعادة إرسال {name}"
     onRemove={() => undefined}
+    onRetry={() => undefined}
   />
 </FileUpload>
 ```
@@ -153,22 +154,20 @@ template: `<hw-file-upload label="المستند الداعم" name="document" [
 ```vue live example=list
 <FileUpload label="المستندات الداعمة" name="documents" multiple>
   <FileUploadList
-    :items="[
+    label="الملفات المختارة"
+    :files="[
       { id: 'a', name: 'بطاقة الهوية.pdf', status: 'complete' },
       { id: 'b', name: 'إثبات العنوان.pdf', status: 'selected' },
       { id: 'c', name: 'الصورة الشخصية.jpg', status: 'error', message: 'حجم الملف أكبر من 2 ميغابايت.' },
     ]"
-    :labels="{
-      selected: 'جاهز للإرسال',
-      uploading: 'جارٍ الإرسال',
-      complete: 'تم الإرسال',
-      error: 'لم يُرسَل',
-      remove: 'إزالة',
-      getProgressLabel: (name: string) => `تقدّم رفع ${name}`,
-      getRemoveLabel: (name: string) => `إزالة ${name}`,
-    }"
-    removable
+    selected-label="جاهز للإرسال"
+    complete-label="تم الإرسال"
+    remove-label="إزالة"
+    get-remove-label="إزالة {name}"
+    retry-label="إعادة المحاولة"
+    get-retry-label="إعادة إرسال {name}"
     @remove="() => undefined"
+    @retry="() => undefined"
   />
 </FileUpload>
 ```
@@ -181,24 +180,26 @@ import { HwFileUploadComponent, HwFileUploadListComponent } from '@hawiyah/angul
   selector: 'app-list-example',
   imports: [HwFileUploadComponent, HwFileUploadListComponent],
   template: `<hw-file-upload label="المستندات الداعمة" name="documents" [multiple]="true">
-    <hw-file-upload-list [items]="items" [labels]="labels" [removable]="true" (remove)="null" />
+    <hw-file-upload-list
+      label="الملفات المختارة"
+      [files]="files"
+      selectedLabel="جاهز للإرسال"
+      completeLabel="تم الإرسال"
+      removeLabel="إزالة"
+      getRemoveLabel="إزالة {name}"
+      retryLabel="إعادة المحاولة"
+      getRetryLabel="إعادة إرسال {name}"
+      (removed)="null"
+      (retried)="null"
+    />
   </hw-file-upload>`,
 })
 export class ListExample {
-  items = [
+  files = [
     { id: 'a', name: 'بطاقة الهوية.pdf', status: 'complete' as const },
     { id: 'b', name: 'إثبات العنوان.pdf', status: 'selected' as const },
     { id: 'c', name: 'الصورة الشخصية.jpg', status: 'error' as const, message: 'حجم الملف أكبر من 2 ميغابايت.' },
   ];
-  labels = {
-    selected: 'جاهز للإرسال',
-    uploading: 'جارٍ الإرسال',
-    complete: 'تم الإرسال',
-    error: 'لم يُرسَل',
-    remove: 'إزالة',
-    getProgressLabel: (name: string) => `تقدّم رفع ${name}`,
-    getRemoveLabel: (name: string) => `إزالة ${name}`,
-  };
 }
 ```
 
@@ -206,20 +207,20 @@ export class ListExample {
 
 ### JavaScript
 
-جدول: خصائص العنصر hw-upload وخيارات createFileUploadList
+جدول: خيارات createFileUpload وcreateFileUploadList
 
 | الخيار | النوع | مطلوب | القيمة الافتراضية |
 | --- | --- | --- | --- |
-| `class` | `'hw-upload'` | `true` | — |
-| `data-state` | `'dragging' \| 'error'` | `false` | — |
-| `createFileUploadList items` | `readonly FileUploadItem[]` | `true` | — |
-| `createFileUploadList labels` | `FileUploadLabels` | `true` | — |
-| `createFileUploadList disabled` | `boolean` | `false` | — |
+| `onFilesChange` | `(files: File[]) => void` | `false` | — |
+| `createFileUploadList label` | `string` | `false` | — |
 | `createFileUploadList onRemove` | `(id: string) => void` | `false` | — |
+| `createFileUploadList onRetry` | `(id: string) => void` | `false` | — |
 
-الحقل ترميز: اكتب عنصرًا بالصنفين `hw-field` و`hw-upload` يضمّ عنصر `label` بالصنف `hw-label` تشير خاصيته `for` إلى عنصر الإدخال، وعنصر `input` أصليًا يحمل `type="file"`، وعند الحاجة فقرةً بالصنف `hw-hint` أو `hw-error` بعد عنصر الإدخال. واربط الفقرة بعنصر الإدخال عبر الخاصية `aria-describedby`؛ فلا يربطهما أي برنامج نصي. وتهيّئ الخصائص الأصلية `accept` و`multiple` و`name` و`form` و`required` و`disabled` عنصر الإدخال. وتأخذ الخاصية `data-state` القيمة `dragging` أو `error`: ترسم القيمة `dragging` إطارًا باللون الأساسي وخلفية، وترسم القيمة `error` إطارًا بلون الخطر فقط. وللحقل غير الصالح اكتب الخاصية `aria-invalid="true"` على عنصر الإدخال مع رسالة `hw-error` الظاهرة.
+الحقل ترميز: اكتب عنصرًا بالصنفين `hw-field` و`hw-upload` يضمّ عنصر `label` بالصنف `hw-label` تشير خاصيته `for` إلى عنصر الإدخال، وعنصر `input` أصليًا يحمل `type="file"`، وعند الحاجة فقرةً بالصنف `hw-hint` أو `hw-error` بعد عنصر الإدخال. واربط الفقرة بعنصر الإدخال عبر الخاصية `aria-describedby`؛ فلا يربطهما أي برنامج نصي. وتهيّئ الخصائص الأصلية `accept` و`multiple` و`name` و`form` و`required` و`disabled` عنصر الإدخال. وللحقل غير الصالح اكتب الخاصية `aria-invalid="true"` على عنصر الإدخال مع رسالة `hw-error` الظاهرة.
 
-تعرض الدالة `createFileUploadList` القائمة. وتأخذ في `root` العنصر الذي سيحتويها، وهو عنصر خاص بها يلي عنصر الإدخال، لا الحقل نفسه، لأنها تضع عنصر `ul` بالصنف `hw-upload-list` مكان كل أبناء الجذر، وتُرجع `update` و`setDisabled` و`destroy`. فتعرض `update(items)` مصفوفة جديدة من البنود، وتعطّل `setDisabled` أزرار الإزالة، وتعيد `destroy` الأبناء الأصليين للجذر. ويعرض مثال html لقائمة الملفات القائمة بعد عرضها، مكتوبة يدويًا داخل الحقل للمقارنة؛ ولا تفعل أزرار الإزالة فيه شيئًا، لأن المثال لا يحتوي على برنامج نصي. والخيار `labels` مطلوب، ويضمّ كل نص القائمة، كما يصفه القسم «قائمة الملفات» تحت «الأشكال والحالات». ولا يُعرض زر إزالة لبند إلا عند تمرير `onRemove`؛ ويستدعي الزر `onRemove` بمعرّف البند ولا يزيل الصف، فيحدّث التطبيق القائمة.
+تبلّغ الدالة `createFileUpload` عن التحديد في حقل كهذا. وتأخذ العنصر الذي يضمّ عنصر الإدخال جذرًا لها، وتجده الدالة `enhance()` بالخاصية `data-hw="file-upload"`، وتستدعي `onFilesChange` مع الملفات مصفوفةً في كل مرة تتغيّر فيها؛ وتبلّغ إعادة ضبط النموذج التي تُفرغ عنصر الإدخال عن مصفوفة فارغة مرة واحدة. ويُرجع المتحكم `files` و`focus()` و`destroy()`.
+
+تهيّئ الدالة `createFileUploadList` قائمةً تكتبها الصفحة، كما في مثال html لقائمة الملفات. والجذر عنصر بالصنف `hw-file-upload-list` وبالخاصية `data-hw="file-upload-list"`، ويضمّ عنصر `ul` بالصنف `hw-upload-list`. ويحمل كل عنصر `li` معرّف ملفه في `data-hw-file` وحالته في `data-status`، ويحمل الخاصية `data-message` عندما يكون نصه رسالة. ويكتب التطبيق الصفوف بكل ما فيها من نص، ويغيّرها. ويستدعي الزر الذي يحمل `data-hw-remove` الخيار `onRemove`، ويستدعي الزر الذي يحمل `data-hw-retry` الخيار `onRetry`، مع معرّف الملف؛ ولا يغيّر أي منهما الصف. ويسمّي الخيار `label` القائمة عندما لا يسمّيها الترميز. وتُنهي `destroy()` التهيئة.
 
 ### React
 
@@ -232,14 +233,26 @@ export class ListExample {
 | `label` | `ReactNode` | `false` | — |
 | `hint` | `ReactNode` | `false` | — |
 | `error` | `ReactNode` | `false` | — |
-| `FileUploadList items` | `readonly FileUploadItem[]` | `true` | — |
-| `FileUploadList labels` | `FileUploadLabels` | `true` | — |
+| `FileUploadList files` | `readonly FileUploadItem[]` | `true` | — |
+| `FileUploadList selectedLabel` | `string` | `false` | — |
+| `FileUploadList uploadingLabel` | `string` | `false` | — |
+| `FileUploadList completeLabel` | `string` | `false` | — |
+| `FileUploadList errorLabel` | `string` | `false` | — |
+| `FileUploadList getProgressLabel` | `string \| ((name: string) => string)` | `false` | — |
 | `FileUploadList disabled` | `boolean` | `false` | — |
+| `FileUploadList aria-label` | `string` | `false` | — |
+| `FileUploadList aria-labelledby` | `string` | `false` | — |
+| `FileUploadList label` | `string` | `false` | — |
 | `FileUploadList onRemove` | `(id: string) => void` | `false` | — |
+| `FileUploadList removeLabel` | `string` | `false` | — |
+| `FileUploadList getRemoveLabel` | `string \| ((name: string) => string)` | `false` | — |
+| `FileUploadList onRetry` | `(id: string) => void` | `false` | — |
+| `FileUploadList retryLabel` | `string` | `false` | — |
+| `FileUploadList getRetryLabel` | `string \| ((name: string) => string)` | `false` | — |
 
 يقبل FileUpload أيضًا خصائص عنصر الإدخال الأصلي، ومنها `name` و`accept` و`multiple` و`required` و`disabled` و`onChange` و`ref`، وتصل إلى عنصر إدخال الملف. وتتلقّى `onFilesChange` الملفات المحدَّدة مصفوفةً في كل مرة يتغيّر فيها التحديد، وتبلّغ إعادة الضبط الأصلية للنموذج عن مصفوفة فارغة مرة واحدة إذا كان المكوّن يحتفظ بملفات. وتُعرض `children` بعد عنصر الإدخال وقبل النص الإرشادي؛ فمرّر فيها `FileUploadList` لسرد الملفات. والتسمية والنص الإرشادي والخطأ محتوى React قابل للعرض؛ ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر الإدخال ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. ويعرض الحقل المطلوب ذو التسمية الظاهرة علامة واحدة.
 
-يأخذ FileUploadList الخاصيتين `items` و`labels`، وكلتاهما مطلوبة، والخاصية `disabled`. ولا يعرض زر إزالة لبند إلا ما دامت `onRemove` مُمرَّرة، وتتلقّى `onRemove` معرّف البند؛ ويزيل التطبيق البند بنفسه. ولزر الإزالة الصنف `hw-button`، وليس للبند الذي قيمة `removable` فيه false زر إزالة.
+يأخذ FileUploadList الخاصية المطلوبة `files`، والخاصية `label` التي تسمّي القائمة، والخاصية `disabled` التي تعطّل أزرارها. وتتلقّى `onRemove` و`onRetry` معرّف الملف؛ ويزيل التطبيق الملف أو يرسله من جديد. ولكل منهما زرّه: تحتاج `onRemove` إلى `removeLabel` و`getRemoveLabel`، وتحتاج `onRetry` إلى `retryLabel` و`getRetryLabel`. وتلزم `getProgressLabel` ما دام هناك ملف جارٍ رفعه. ويمكن كتابة نصوص الحالات والأزرار مرة واحدة لكل المكوّنات في `HawiyahProvider`؛ أما `label` و`getProgressLabel` فتُكتبان هنا.
 
 ### Vue
 
@@ -253,15 +266,24 @@ export class ListExample {
 | `required` | prop | `boolean` | `false` | — |
 | `update:files` | event | `(files: File[]) => void` | `false` | — |
 | `default` | slot | — | `false` | — |
-| `FileUploadList items` | prop | `readonly FileUploadItem[]` | `true` | — |
-| `FileUploadList labels` | prop | `FileUploadLabels` | `true` | — |
+| `FileUploadList files` | prop | `readonly FileUploadItem[]` | `true` | — |
+| `FileUploadList label` | prop | `string` | `false` | — |
+| `FileUploadList selectedLabel` | prop | `string` | `false` | — |
+| `FileUploadList uploadingLabel` | prop | `string` | `false` | — |
+| `FileUploadList completeLabel` | prop | `string` | `false` | — |
+| `FileUploadList errorLabel` | prop | `string` | `false` | — |
+| `FileUploadList removeLabel` | prop | `string` | `false` | — |
+| `FileUploadList retryLabel` | prop | `string` | `false` | — |
+| `FileUploadList getRemoveLabel` | prop | `string \| ((name: string) => string)` | `false` | — |
+| `FileUploadList getRetryLabel` | prop | `string \| ((name: string) => string)` | `false` | — |
+| `FileUploadList getProgressLabel` | prop | `string \| ((name: string) => string)` | `false` | — |
 | `FileUploadList disabled` | prop | `boolean` | `false` | `false` |
-| `FileUploadList removable` | prop | `boolean` | `false` | `false` |
-| `FileUploadList remove` | event | `(id: string) => void` | `false` | — |
+| `FileUploadList onRemove` | prop | `((id: string) => void) \| ((id: string) => void)[]` | `false` | — |
+| `FileUploadList onRetry` | prop | `((id: string) => void) \| ((id: string) => void)[]` | `false` | — |
 
 يُرسل FileUpload الحدث `update:files` مع الملفات المحدَّدة في كل مرة يتغيّر فيها التحديد، ولا تبلّغ إعادة الضبط الأصلية عن مصفوفة فارغة إلا إذا كانت هناك ملفات محدَّدة. وتصل خصائص HTML الأخرى، مثل `name` و`accept` و`multiple` و`disabled`، إلى عنصر إدخال الملف الأصلي. ويُعرض المنفذ `default` بعد عنصر الإدخال وقبل النص الإرشادي؛ فضع فيه `FileUploadList`. والخصائص `label` و`hint` و`error` سلاسل نصية؛ ويُعرض النص الإرشادي والخطأ فقرتين بعد عنصر الإدخال ويرتبطان به، وتضبط الخاصية `error` غير الفارغة `aria-invalid`. ويسرد الجدول المنفذ `default` لأن الإصدار المنشور يقرؤه؛ ولا يعرّف التصريح نوع أي منفذ.
 
-يأخذ FileUploadList الخاصيتين `items` و`labels`، وكلتاهما مطلوبة. وتعرض الخاصية `removable` زر إزالة في كل بند ليست قيمة `removable` فيه false، ويحمل الحدث `remove` معرّف البند؛ ويزيل التطبيق البند بنفسه. وتعطّل الخاصية `disabled` أزرار الإزالة.
+يأخذ FileUploadList الخاصية المطلوبة `files`، والخاصية `label` التي تسمّي القائمة، والخاصية `disabled` التي تعطّل أزرارها. ويتلقّى المستمعان `onRemove` و`onRetry` (ويُكتبان @remove و@retry في القالب) معرّف الملف؛ ويزيل التطبيق الملف أو يرسله من جديد. ولكل منهما زرّه: يحتاج `onRemove` إلى `removeLabel` و`getRemoveLabel`، ويحتاج `onRetry` إلى `retryLabel` و`getRetryLabel`. وتلزم `getProgressLabel` ما دام هناك ملف جارٍ رفعه. ويمكن كتابة نصوص الحالات والأزرار مرة واحدة لكل المكوّنات في `createHawiyah` أو في `HawiyahProvider`؛ أما `label` و`getProgressLabel` فتُكتبان هنا.
 
 ### Angular
 
@@ -271,33 +293,45 @@ export class ListExample {
 | --- | --- | --- | --- | --- |
 | `controlId` | input | `string \| null \| undefined` | `false` | — |
 | `label` | input | `string` | `false` | `''` |
-| `name` | input | `string` | `false` | `''` |
 | `hint` | input | `string` | `false` | `''` |
 | `error` | input | `string` | `false` | `''` |
 | `aria-label` | input | `string \| null` | `false` | `null` |
 | `aria-labelledby` | input | `string \| null` | `false` | `null` |
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `aria-invalid` | input | `boolean` | `false` | `false` |
-| `form` | input | `string \| null` | `false` | `null` |
 | `required` | input | `boolean` | `false` | — |
-| `disabled` | input | `boolean` | `false` | `false` |
+| `disabled` | input | `boolean` | `false` | — |
+| `name` | input | `string` | `false` | `''` |
+| `form` | input | `string \| null` | `false` | `null` |
 | `value` | input | `readonly File[]` | `false` | `[]` |
 | `accept` | input | `string` | `false` | `''` |
 | `multiple` | input | `boolean` | `false` | `false` |
 | `capture` | input | `'user' \| 'environment' \| ''` | `false` | `''` |
-| `valueChange` | output | `readonly File[]` | `false` | — |
+| `valueChange` | output | `File[]` | `false` | — |
 | `focused` | output | `FocusEvent` | `false` | — |
 | `blurred` | output | `FocusEvent` | `false` | — |
 | `*` | content | — | `false` | — |
-| `hw-file-upload-list items` | input | `readonly FileUploadItem[]` | `false` | `[]` |
-| `hw-file-upload-list labels` | input | `FileUploadLabels` | `true` | — |
+| `hw-file-upload-list aria-label` | input | `string \| null` | `false` | `null` |
+| `hw-file-upload-list aria-labelledby` | input | `string \| null` | `false` | `null` |
+| `hw-file-upload-list aria-describedby` | input | `string \| null` | `false` | `null` |
+| `hw-file-upload-list label` | input | `string` | `false` | `''` |
+| `hw-file-upload-list files` | input | `readonly HwFileUploadItem[]` | `true` | — |
+| `hw-file-upload-list selectedLabel` | input | `string` | `false` | `''` |
+| `hw-file-upload-list uploadingLabel` | input | `string` | `false` | `''` |
+| `hw-file-upload-list completeLabel` | input | `string` | `false` | `''` |
+| `hw-file-upload-list errorLabel` | input | `string` | `false` | `''` |
+| `hw-file-upload-list removeLabel` | input | `string` | `false` | `''` |
+| `hw-file-upload-list getRemoveLabel` | input | `string \| ((name: string) => string)` | `false` | — |
+| `hw-file-upload-list retryLabel` | input | `string` | `false` | `''` |
+| `hw-file-upload-list getRetryLabel` | input | `string \| ((name: string) => string)` | `false` | — |
+| `hw-file-upload-list getProgressLabel` | input | `string \| ((name: string) => string)` | `false` | — |
 | `hw-file-upload-list disabled` | input | `boolean` | `false` | `false` |
-| `hw-file-upload-list removable` | input | `boolean` | `false` | `false` |
-| `hw-file-upload-list remove` | output | `string` | `false` | — |
+| `hw-file-upload-list removed` | output | `string` | `false` | — |
+| `hw-file-upload-list retried` | output | `string` | `false` | — |
 
-يعرض `HwFileUploadComponent` (`hw-file-upload`) الحقل والتسمية وعنصر إدخال الملف الأصلي والمحتوى المُسقَط والنص الإرشادي والخطأ. ويُرسل المُخرج `valueChange` الملفات المحدَّدة مصفوفةً للقراءة فقط، ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به. ولا تسمح المتصفحات لبرنامج نصي بملء عنصر إدخال الملف، فيستطيع النموذج مسح التحديد ولا يستطيع ملأه، وتُفرغ إعادة الضبط الأصلية التحديد وتُرسل مصفوفة فارغة مرة واحدة إذا كان المكوّن يحتفظ بملفات. ولا تُكتب الخاصية `accept` على عنصر الإدخال دون قيمة. ويُسقَط محتوى العنصر بعد عنصر الإدخال؛ فضع فيه `hw-file-upload-list`. ويحتاج الحقل إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-file-upload`، أو إلى تسمية عنصر `hw-field` يحيط به؛ وتُمرَّر هذه الخصائص إلى عنصر الإدخال وتُزال من العنصر المضيف. ويضبط `controlId` معرّف عنصر الإدخال.
+يعرض `HwFileUploadComponent` (`hw-file-upload`) الحقل والتسمية وعنصر إدخال الملف الأصلي والمحتوى المُسقَط والنص الإرشادي والخطأ. ويُرسل المُخرج `valueChange` الملفات المحدَّدة مصفوفةً، ويعمل المكوّن أيضًا عنصرَ تحكم في النموذج عبر موصّل القيمة الخاص به. ولا تسمح المتصفحات لبرنامج نصي بملء عنصر إدخال الملف، فيستطيع النموذج مسح التحديد ولا يستطيع ملأه، وتُفرغ إعادة الضبط الأصلية التحديد وتُرسل مصفوفة فارغة مرة واحدة إذا كان المكوّن يحتفظ بملفات. ولا تُكتب الخاصية `accept` على عنصر الإدخال دون قيمة. ويُسقَط محتوى العنصر بعد عنصر الإدخال؛ فضع فيه `hw-file-upload-list`. ويحتاج الحقل إلى `label`، أو إلى `aria-label` أو `aria-labelledby` مكتوبة على `hw-file-upload`، أو إلى تسمية عنصر `hw-field` يحيط به؛ وتُمرَّر هذه الخصائص إلى عنصر الإدخال وتُزال من العنصر المضيف. ويضبط `controlId` معرّف عنصر الإدخال.
 
-يأخذ `HwFileUploadListComponent` (`hw-file-upload-list`) المُدخل `items` والمُدخل المطلوب `labels` والمُدخل `disabled`. وعند ضبط `removable` يكون لكل بند ليست قيمة `removable` فيه false زر إزالة، ويُرسل المُخرج `remove` معرّف البند ليطلب من التطبيق إزالته؛ ولا يزيل المُخرج شيئًا بنفسه.
+يأخذ `HwFileUploadListComponent` (`hw-file-upload-list`) المُدخل المطلوب `files`، والمُدخل `label` الذي يسمّي القائمة، والمُدخل `disabled` الذي يعطّل أزرارها. ويُرسل المُخرجان `removed` و`retried` معرّف الملف؛ ويزيل التطبيق الملف أو يرسله من جديد. ولكل مُخرج مربوط زرّه: يحتاج `removed` إلى `removeLabel` و`getRemoveLabel`، ويحتاج `retried` إلى `retryLabel` و`getRetryLabel`. ويلزم `getProgressLabel` ما دام هناك ملف جارٍ رفعه. ويمكن كتابة نصوص الحالات والأزرار مرة واحدة لكل المكوّنات في `provideHawiyah`؛ أما `label` و`getProgressLabel` فيُكتبان هنا.
 
 ## إمكانية الوصول
 
@@ -307,22 +341,22 @@ export class ListExample {
 
 | المفتاح | الإجراء |
 | --- | --- |
-| <kbd>Tab</kbd> | ينقل التركيز إلى عنصر إدخال الملف، ثم إلى زر الإزالة التالي في القائمة أو إلى عنصر التحكم التالي في الصفحة. |
-| <kbd>Shift</kbd> + <kbd>Tab</kbd> | ينقل التركيز إلى زر الإزالة السابق أو إلى عنصر التحكم السابق في الصفحة. |
-| <kbd>Enter</kbd>، <kbd>Space</kbd> | يفتح نافذة اختيار الملفات في المتصفح عندما يكون التركيز على عنصر إدخال الملف، ويفعّل زر الإزالة عندما يكون التركيز عليه. |
+| <kbd>Tab</kbd> | ينقل التركيز إلى عنصر إدخال الملف، ثم إلى الرابط أو الزر التالي في القائمة أو إلى عنصر التحكم التالي في الصفحة. |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd> | ينقل التركيز إلى الرابط أو الزر السابق في القائمة أو إلى عنصر التحكم السابق في الصفحة. |
+| <kbd>Enter</kbd>، <kbd>Space</kbd> | يفتح نافذة اختيار الملفات في المتصفح عندما يكون التركيز على عنصر إدخال الملف، ويفعّل زر القائمة عندما يكون التركيز عليه. |
 
-- لا يزيد اختيار الملف على تحديده. ويوفّر التطبيق نص حالة كل ملف في القائمة، ويقع كل نص حالة في عنصر يحمل `role="status"`. ويعيد متحكم vanilla بناء كل الصفوف عند استدعاء `update`، فتصل الحالة المتغيّرة فيه عنصرًا جديدًا؛ وتحتفظ React وVue وAngular بالصفوف بحسب المعرّف.
-- شريط التقدّم للملف الجاري رفعه عنصر `progress` أصلي تسمّيه `getProgressLabel`، وتسمّي `getRemoveLabel` زر الإزالة، فيذكر كل منهما ملفه.
-- زر الإزالة في الصف عنصر `button` أصلي يحمل `type="button"`. ويحدّث التطبيق القائمة بعد الإزالة، ويضع التركيز بنفسه.
-- تُضبط الخاصية `aria-invalid="true"` عندما يمرّر التطبيق قيمة غير فارغة لـ`error`. ولا يفحص مكوّن رفع الملف نوع الملف ولا حجمه؛ فالخاصية `accept` توجيه لنافذة اختيار الملفات في المتصفح، ويتحقق التطبيق من الملف.
+- لا يزيد اختيار الملف على تحديده. وتُعلن القائمة الملف مرة واحدة عندما تتغيّر حالته أو رسالته، مع اسمه ونص الحالة، في منطقة تحمل `role="status"`. ولا يُعلن تقدّم الرفع.
+- شريط التقدّم للملف الجاري رفعه عنصر `progress` أصلي تسمّيه `getProgressLabel`، وتسمّي `getRemoveLabel` زر الإزالة، وتسمّي `getRetryLabel` زر إعادة المحاولة، فيذكر كل منها ملفه.
+- أزرار الصف عناصر `button` أصلية تحمل `type="button"`. وعندما يختفي زر لأن التطبيق غيّر القائمة، ينتقل التركيز إلى الزر نفسه في الملف التالي، وإلا ففي الملف السابق، وإلا فإلى القائمة، حتى عندما يأتي التغيير بعد النقر بمدة.
+- تُضبط الخاصية `aria-invalid="true"` عندما يمرّر التطبيق قيمة غير فارغة لـ`error`، وبعد إرسال رفضه المتصفح بسبب هذا الحقل، إلى أن يصبح الحقل صالحًا أو يُعاد ضبط النموذج. ولا يفحص مكوّن رفع الملف نوع الملف ولا حجمه؛ فالخاصية `accept` توجيه لنافذة اختيار الملفات في المتصفح، ويتحقق التطبيق من الملف.
 - تُخفى علامة الحقل المطلوب عن التقنيات المساعدة؛ وتعبّر الخاصية الأصلية `required` عن أن الحقل مطلوب.
-- عنصر الإدخال المعطَّل لا يقبل التركيز ولا يفتح نافذة الاختيار. ولا تصل `disabled` الخاصة بـFileUpload إلى القائمة: تتبع أزرار الإزالة `disabled` الخاصة بـFileUploadList، أو `setDisabled` في متحكم vanilla.
+- عنصر الإدخال المعطَّل لا يقبل التركيز ولا يفتح نافذة الاختيار. ولا تصل `disabled` الخاصة بـFileUpload إلى القائمة: تتبع أزرار القائمة `disabled` الخاصة بـFileUploadList، وتتبع في الترميز الخاصية الأصلية `disabled` لكل زر.
 
 ## الاتجاه والتوطين
 
-ليس في مكوّن رفع الملف نص مدمج: يكتب التطبيق التسمية والنص الإرشادي والخطأ وكلمات الحالة ونص الإزالة واسمَي شريط التقدّم وزر الإزالة بلغة الصفحة. أما نص زر الاختيار والنص الذي يعرضه المتصفح عندما لا يُختار أي ملف أو تُختار عدة ملفات فهما من المتصفح نفسه، ويتبعان لغة المتصفح؛ واسم الملف المختار هو اسم ملف المستخدم. ويرث العنصر لغة الصفحة واتجاهها، وتستخدم الأنماط المضمّنة في الحزم خصائص CSS المنطقية، فتتبع التسمية والفقرات وكل صف من القائمة اتجاه القراءة.
+ليس في مكوّن رفع الملف نص مدمج: يكتب التطبيق التسمية والنص الإرشادي والخطأ وكلمات الحالة ونصوص الأزرار وأسماء القائمة وشريط التقدّم والأزرار بلغة الصفحة. أما نص زر الاختيار والنص الذي يعرضه المتصفح عندما لا يُختار أي ملف أو تُختار عدة ملفات فهما من المتصفح نفسه، ويتبعان لغة المتصفح؛ واسم الملف المختار هو اسم ملف المستخدم. ويرث العنصر لغة الصفحة واتجاهها، وتستخدم الأنماط المضمّنة في الحزم خصائص CSS المنطقية، فتتبع التسمية والفقرات وكل صف من القائمة اتجاه القراءة.
 
-- اسم الملف بيانات، ويحتفظ بنظام كتابته. وتقع الحالة في سطر مستقل تحت الاسم. ولا يعزل أي محوّل اتجاه الاسم، فيأخذ الاسم المكتوب بنظام الكتابة الآخر اتجاه الصفحة، وقد تعيد خوارزمية الاتجاه الثنائي للنص ترتيب علامات الترقيم فيه.
+- اسم الملف بيانات، ويحتفظ بنظام كتابته. وتقع الحالة في سطر مستقل تحت الاسم. ويقع الاسم في عنصر `bdi`، فيحتفظ الاسم المكتوب بنظام الكتابة الآخر باتجاهه، وتبقى علامات الترقيم فيه في مواضعها.
 
 ## مرجع كود المنصات
 

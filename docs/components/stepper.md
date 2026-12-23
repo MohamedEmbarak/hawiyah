@@ -185,7 +185,7 @@ Table: Options of createStepper
 | `completeLabel` | `string` | `false` | — |
 | `upcomingLabel` | `string` | `false` | — |
 
-Stepper has no stylesheet-only form that tracks state: write an `ol` element with the class `hw-stepper` and `data-hw="stepper"`, and a `li` element with the class `hw-step` for each step, holding a `span` with the label and, where needed, a `p` with the class `hw-hint` for the description. `createStepper` sets the state of each step, from an explicit `data-status` of complete, current or upcoming on the step, which takes precedence over the index, otherwise from the index, which is complete, current or upcoming, in `data-state`, sets `aria-current="step"` on the current step and writes the index it uses in `data-active-index` on the list. `activeIndex` is zero-based; -1 means that the process has not started, and a number equal to the count of steps means that all are complete. A value that is not an integer in that range is treated as -1. Without `activeIndex`, the controller reads `data-active-index` from the list, then the step that has `aria-current="step"` or a `data-state` of `current` or `active`. `completeLabel` and `upcomingLabel` are required text for the steps that need it; they are options, or the attributes of the list for the complete label and the upcoming label, and the controller writes them as a visually hidden `span` with the attribute `data-hw-step-status` after the label of each complete and each upcoming step, never on the current step. `label` names the list. The options publish no default in 0.3.0. The returned controller has `activeIndex`, `setActiveIndex(index)`, `refresh()` and `destroy()`.
+Stepper has no stylesheet-only form that tracks state: write an `ol` element with the class `hw-stepper` and `data-hw="stepper"`, and a `li` element with the class `hw-step` for each step, holding a `span` with the label and, where needed, a `p` with the class `hw-hint` for the description. `createStepper` sets the state of each step, from an explicit `data-status` of complete, current or upcoming on the step, which takes precedence over the index, otherwise from the index, which is complete, current or upcoming, in `data-state`, sets `aria-current="step"` on the current step and writes the index it uses in `data-active-index` on the list. `activeIndex` is zero-based; -1 means that the process has not started, and a number equal to the count of steps means that all are complete. A value that is not an integer in that range is treated as -1. Without `activeIndex`, the controller reads `data-active-index` from the list, then the step that has `aria-current="step"` or a `data-state` of `current`. `completeLabel` and `upcomingLabel` are required text for the steps that need it; they are options, the attributes `data-hw-complete-label` and `data-hw-upcoming-label` of the list, or texts given through `enhance()`, and the controller writes them as a visually hidden `span` with the attribute `data-hw-step-status` after the label of each complete and each upcoming step, never on the current step. `label` names the list. The options declare no default. The returned controller has `activeIndex`, `setActiveIndex(index)`, `refresh()` and `destroy()`.
 
 ### React
 
@@ -196,13 +196,13 @@ Table: Props of Stepper
 | `items` | `readonly StepItem[]` | `true` | — |
 | `current` | `string` | `false` | — |
 | `activeIndex` | `number` | `false` | — |
-| `completeLabel` | `string` | `true` | — |
-| `upcomingLabel` | `string` | `true` | — |
+| `completeLabel` | `string` | `false` | — |
+| `upcomingLabel` | `string` | `false` | — |
 | `aria-label` | `string` | `false` | — |
 | `aria-labelledby` | `string` | `false` | — |
 | `label` | `string` | `false` | — |
 
-`items` is the list of steps; each `StepItem` has a `value`, a `label`, an optional `description` and an optional `status` that is one of current, complete and upcoming. `current` is the `value` of the current step. `activeIndex` takes precedence over `current`: steps before it are complete, the step at it is current, and later steps are upcoming. An explicit `status` of an item takes precedence over both. With neither `current` nor `activeIndex`, no step is current. `completeLabel` and `upcomingLabel` are required, and the list needs a name from `label`, `aria-label` or `aria-labelledby`. The other props of a native `ol` element reach the list.
+`items` is the list of steps; each `StepItem` has a `value`, a `label`, an optional `description` and an optional `status` that is one of current, complete and upcoming. `current` is the `value` of the current step. `activeIndex` takes precedence over `current`: steps before it are complete, the step at it is current, and later steps are upcoming. An explicit `status` of an item takes precedence over both. With neither `current` nor `activeIndex`, no step is current. `completeLabel` and `upcomingLabel` are required, here or through `HawiyahProvider`, and the list needs a name from `label`, `aria-label` or `aria-labelledby`. The other props of a native `ol` element reach the list.
 
 ### Vue
 
@@ -214,10 +214,10 @@ Table: Props, events and slots of Stepper
 | `current` | prop | `string` | `false` | — |
 | `activeIndex` | prop | `number` | `false` | — |
 | `label` | prop | `string` | `false` | — |
-| `completeLabel` | prop | `string` | `true` | — |
-| `upcomingLabel` | prop | `string` | `true` | — |
+| `completeLabel` | prop | `string` | `false` | — |
+| `upcomingLabel` | prop | `string` | `false` | — |
 
-`items`, `current` and `activeIndex` behave as in React; the `label` of an item is a string. `label` names the list, and `completeLabel` and `upcomingLabel` are required. The table lists no slot and no event because the build reads none.
+`items`, `current` and `activeIndex` behave as in React; the `label` of an item is a string. `label` names the list, and `completeLabel` and `upcomingLabel` are required, here or through `HawiyahProvider`. The table lists no slot and no event because the build reads none.
 
 ### Angular
 
@@ -229,13 +229,13 @@ Table: Inputs, outputs and content of hw-stepper
 | `aria-labelledby` | input | `string \| null` | `false` | `null` |
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `label` | input | `string` | `false` | `''` |
-| `items` | input | `readonly HwStep[]` | `false` | `[]` |
+| `items` | input | `readonly HwStepItem[]` | `false` | `[]` |
 | `current` | input | `string` | `false` | — |
 | `activeIndex` | input | `number` | `false` | — |
-| `completeLabel` | input | `string` | `true` | — |
-| `upcomingLabel` | input | `string` | `true` | — |
+| `completeLabel` | input | `string` | `false` | `''` |
+| `upcomingLabel` | input | `string` | `false` | `''` |
 
-`HwStepperComponent` (`hw-stepper`) renders the `ol` element. `items`, `current` and `activeIndex` behave as in React, and `items` is empty by default. The list needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-stepper`; `completeLabel` and `upcomingLabel` are required. The component has no output because the stepper is not interactive.
+`HwStepperComponent` (`hw-stepper`) renders the `ol` element. `items`, `current` and `activeIndex` behave as in React, and `items` is empty by default. The list needs a `label`, or `aria-label` or `aria-labelledby` written on `hw-stepper`; `completeLabel` and `upcomingLabel` are required, here or through `provideHawiyah`. The component has no output because the stepper is not interactive.
 
 ## Accessibility
 

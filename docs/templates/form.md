@@ -10,7 +10,7 @@ The page header names the service and the form follows it in one column. A sente
 
 No field has a message. Only the appointment date holds a fixed value, so that the example does not depend on today's date; the other fields are empty. The required fields show one marker after their label and keep the native `required` attribute. The delivery option has one option selected, so the group always holds a value. The form has the attribute novalidate, so the application validates and writes the messages itself; without it the browser shows its own messages.
 
-```html live example=rest static differences=text-field-adapter-attributes,select-adapter-attributes,file-upload-adapter-labelledby,radio-adapter-markup,date-picker-adapter-markup,stack-vue-layout-attributes,inline-vue-layout-attributes,date-picker-value-order,date-picker-adapter-height frame
+```html live example=rest static differences=text-field-adapter-attributes,select-adapter-attributes,file-upload-adapter-labelledby,radio-group-adapter-attributes,date-picker-adapter-markup,stack-vue-layout-attributes,inline-vue-layout-attributes,date-picker-value-order,date-picker-adapter-height frame
 <div class="hw-stack">
   <header class="hw-page-header">
     <div class="hw-page-header-main">
@@ -42,11 +42,13 @@ No field has a message. Only the appointment date holds a fixed value, so that t
           <option value="replacement">Replacement</option>
         </select>
       </div>
-      <fieldset class="hw-field">
+      <fieldset class="hw-field hw-radio-group" id="rest-delivery" data-hw="radio-group" data-orientation="vertical">
         <legend class="hw-label">How would you like to receive the decision?</legend>
-        <label class="hw-choice" for="rest-delivery-post"><input class="hw-radio" id="rest-delivery-post" name="delivery" type="radio" value="post" checked>By post</label>
-        <label class="hw-choice" for="rest-delivery-email"><input class="hw-radio" id="rest-delivery-email" name="delivery" type="radio" value="email">By email</label>
-        <label class="hw-choice" for="rest-delivery-office"><input class="hw-radio" id="rest-delivery-office" name="delivery" type="radio" value="office">Collect in person</label>
+        <div class="hw-choice-list">
+          <label class="hw-choice" for="rest-delivery-0"><input class="hw-radio" id="rest-delivery-0" name="delivery" type="radio" value="post" checked>By post</label>
+          <label class="hw-choice" for="rest-delivery-1"><input class="hw-radio" id="rest-delivery-1" name="delivery" type="radio" value="email">By email</label>
+          <label class="hw-choice" for="rest-delivery-2"><input class="hw-radio" id="rest-delivery-2" name="delivery" type="radio" value="office">Collect in person</label>
+        </div>
       </fieldset>
       <div class="hw-date-picker" data-hw="date-picker" data-hw-locale="en" data-hw-previous-label="Previous month" data-hw-next-label="Next month" data-hw-calendar-system-label="Calendar system" data-hw-gregorian-label="Gregorian" data-hw-hijri-label="Hijri (Umm al-Qura)" data-hw-range-label="Supported range" data-hw-invalid-message="Enter a date in the form YYYY-MM-DD." data-hw-unsupported-message="This date is outside the supported Umm al-Qura range.">
         <label class="hw-label" for="rest-date">Preferred appointment date<span class="hw-required-marker" aria-hidden="true"> *</span></label>
@@ -96,12 +98,17 @@ No field has a message. Only the appointment date holds a fixed value, so that t
           { value: 'replacement', label: 'Replacement' },
         ]}
       />
-      <fieldset className="hw-field">
-        <legend className="hw-label">How would you like to receive the decision?</legend>
-        <Radio label="By post" name="delivery" value="post" defaultChecked />
-        <Radio label="By email" name="delivery" value="email" />
-        <Radio label="Collect in person" name="delivery" value="office" />
-      </fieldset>
+      <RadioGroup
+        id="rest-delivery"
+        label="How would you like to receive the decision?"
+        name="delivery"
+        defaultValue="post"
+        options={[
+          { value: 'post', label: 'By post' },
+          { value: 'email', label: 'By email' },
+          { value: 'office', label: 'Collect in person' },
+        ]}
+      />
       <DatePicker id="rest-date" name="appointment" defaultValue="2026-03-12" required locale="en" label="Preferred appointment date" hint="Use the form YYYY-MM-DD." placeholder="YYYY-MM-DD" calendarLabel="Choose appointment date" openLabel="Open calendar" closeLabel="Close" previousLabel="Previous month" nextLabel="Next month" calendarSystemLabel="Calendar system" gregorianLabel="Gregorian" hijriLabel="Hijri (Umm al-Qura)" rangeLabel="Supported range" invalidMessage="Enter a date in the form YYYY-MM-DD." unsupportedMessage="This date is outside the supported Umm al-Qura range." />
       <FileUpload id="rest-document" label="Supporting document" name="document" accept=".pdf,.jpg,.png" required hint="Attach a PDF, JPG or PNG file of up to 2 MB." />
       <Inline>
@@ -134,12 +141,17 @@ No field has a message. Only the appointment date holds a fixed value, so that t
           { value: 'replacement', label: 'Replacement' },
         ]"
       />
-      <fieldset class="hw-field">
-        <legend class="hw-label">How would you like to receive the decision?</legend>
-        <Radio label="By post" name="delivery" value="post" default-value="post" />
-        <Radio label="By email" name="delivery" value="email" default-value="post" />
-        <Radio label="Collect in person" name="delivery" value="office" default-value="post" />
-      </fieldset>
+      <RadioGroup
+        id="rest-delivery"
+        label="How would you like to receive the decision?"
+        name="delivery"
+        default-value="post"
+        :options="[
+          { value: 'post', label: 'By post' },
+          { value: 'email', label: 'By email' },
+          { value: 'office', label: 'Collect in person' },
+        ]"
+      />
       <DatePicker id="rest-date" name="appointment" default-value="2026-03-12" required locale="en" label="Preferred appointment date" hint="Use the form YYYY-MM-DD." placeholder="YYYY-MM-DD" calendar-label="Choose appointment date" open-label="Open calendar" close-label="Close" previous-label="Previous month" next-label="Next month" calendar-system-label="Calendar system" gregorian-label="Gregorian" hijri-label="Hijri (Umm al-Qura)" range-label="Supported range" invalid-message="Enter a date in the form YYYY-MM-DD." unsupported-message="This date is outside the supported Umm al-Qura range." />
       <FileUpload id="rest-document" label="Supporting document" name="document" accept=".pdf,.jpg,.png" required hint="Attach a PDF, JPG or PNG file of up to 2 MB." />
       <Inline>
@@ -172,7 +184,7 @@ template: `<hw-stack>
           { value: 'replacement', label: 'Replacement' },
         ]"
       />
-      <hw-radio-group label="How would you like to receive the decision?" name="delivery" value="post" [options]="[
+      <hw-radio-group controlId="rest-delivery" label="How would you like to receive the decision?" name="delivery" value="post" [options]="[
         { value: 'post', label: 'By post' },
         { value: 'email', label: 'By email' },
         { value: 'office', label: 'Collect in person' },
@@ -190,9 +202,9 @@ template: `<hw-stack>
 
 ### Form with validation errors
 
-The application has validated the submission. The error summary is a danger Alert at the start of the form, before the notice of required fields, and lists each problem as a link to its field. Each field with a problem shows its message in a paragraph after the control, marks the control with `aria-invalid="true"` and describes it with the message. The summary has `role="status"` because the markup is rendered with the page and is not a late event; an application that adds the summary after a submission uses the default role of the danger tone, which interrupts the reader, and moves focus to the summary. The Alert is not focusable, so the application gives the summary the `tabindex` attribute with the value -1 before it moves focus. The markup is static: it holds no script and does not validate.
+The application has validated the submission. [ErrorSummary](../components/error-summary.md) stands at the start of the form, before the notice of required fields, and lists each problem as a link to its field. Each field with a problem shows its message in a paragraph after the control, marks the control with `aria-invalid="true"` and describes it with the message. The summary takes focus when its errors appear after a submission, so a screen reader reads its title first. In this example `autoFocus` of [ErrorSummary](../components/error-summary.md) is off, because the errors are part of the page from the start. When the reader submits again and errors remain, the application moves focus to the summary once more. The markup is static: it holds no script and does not validate.
 
-```html live example=errors static differences=text-field-adapter-attributes,select-adapter-attributes,file-upload-adapter-labelledby,radio-adapter-markup,date-picker-adapter-markup,stack-vue-layout-attributes,inline-vue-layout-attributes,date-picker-value-order,date-picker-adapter-height frame
+```html live example=errors static differences=text-field-adapter-attributes,select-adapter-attributes,file-upload-adapter-labelledby,radio-group-adapter-attributes,date-picker-adapter-markup,stack-vue-layout-attributes,inline-vue-layout-attributes,date-picker-value-order,date-picker-adapter-height frame
 <div class="hw-stack">
   <header class="hw-page-header">
     <div class="hw-page-header-main">
@@ -201,14 +213,16 @@ The application has validated the submission. The error summary is a danger Aler
   </header>
   <form novalidate>
     <div class="hw-stack">
-      <div class="hw-alert" data-tone="danger" role="status">
-        <div class="hw-alert-content"><strong>The request was not submitted.</strong><p>Correct the following and submit the request again.</p><ul class="hw-stack">
+      <div class="hw-error-summary" id="errors-summary" role="group" tabindex="-1" aria-labelledby="errors-summary-title" data-hw="error-summary" data-hw-auto-focus="false">
+        <h2 class="hw-error-summary-title" id="errors-summary-title">The request was not submitted.</h2>
+        <p>Correct the following and submit the request again.</p>
+        <ul class="hw-error-summary-list">
           <li><a class="hw-link" href="#errors-name">Enter your full name.</a></li>
           <li><a class="hw-link" href="#errors-email">Enter an email address in the form name@example.com.</a></li>
           <li><a class="hw-link" href="#errors-type">Select the type of request.</a></li>
           <li><a class="hw-link" href="#errors-date">Choose a working day for the appointment.</a></li>
           <li><a class="hw-link" href="#errors-document">Attach the supporting document before you submit the request.</a></li>
-        </ul></div>
+        </ul>
       </div>
       <p>Fields marked with an asterisk (*) are required.</p>
       <div class="hw-field">
@@ -236,11 +250,13 @@ The application has validated the submission. The error summary is a danger Aler
         </select>
         <p class="hw-error" id="errors-type-error">Select the type of request.</p>
       </div>
-      <fieldset class="hw-field">
+      <fieldset class="hw-field hw-radio-group" id="errors-delivery" data-hw="radio-group" data-orientation="vertical">
         <legend class="hw-label">How would you like to receive the decision?</legend>
-        <label class="hw-choice" for="errors-delivery-post"><input class="hw-radio" id="errors-delivery-post" name="delivery" type="radio" value="post" checked>By post</label>
-        <label class="hw-choice" for="errors-delivery-email"><input class="hw-radio" id="errors-delivery-email" name="delivery" type="radio" value="email">By email</label>
-        <label class="hw-choice" for="errors-delivery-office"><input class="hw-radio" id="errors-delivery-office" name="delivery" type="radio" value="office">Collect in person</label>
+        <div class="hw-choice-list">
+          <label class="hw-choice" for="errors-delivery-0"><input class="hw-radio" id="errors-delivery-0" name="delivery" type="radio" value="post" checked>By post</label>
+          <label class="hw-choice" for="errors-delivery-1"><input class="hw-radio" id="errors-delivery-1" name="delivery" type="radio" value="email">By email</label>
+          <label class="hw-choice" for="errors-delivery-2"><input class="hw-radio" id="errors-delivery-2" name="delivery" type="radio" value="office">Collect in person</label>
+        </div>
       </fieldset>
       <div class="hw-date-picker" data-hw="date-picker" data-hw-locale="en" data-hw-previous-label="Previous month" data-hw-next-label="Next month" data-hw-calendar-system-label="Calendar system" data-hw-gregorian-label="Gregorian" data-hw-hijri-label="Hijri (Umm al-Qura)" data-hw-range-label="Supported range" data-hw-invalid-message="Enter a date in the form YYYY-MM-DD." data-hw-unsupported-message="This date is outside the supported Umm al-Qura range.">
         <label class="hw-label" for="errors-date">Preferred appointment date<span class="hw-required-marker" aria-hidden="true"> *</span></label>
@@ -276,16 +292,20 @@ The application has validated the submission. The error summary is a danger Aler
   />
   <form noValidate>
     <Stack>
-      <Alert tone="danger" role="status" title="The request was not submitted.">
+      <ErrorSummary
+        id="errors-summary"
+        title="The request was not submitted."
+        autoFocus={false}
+        items={[
+          { fieldId: 'errors-name', message: 'Enter your full name.' },
+          { fieldId: 'errors-email', message: 'Enter an email address in the form name@example.com.' },
+          { fieldId: 'errors-type', message: 'Select the type of request.' },
+          { fieldId: 'errors-date', message: 'Choose a working day for the appointment.' },
+          { fieldId: 'errors-document', message: 'Attach the supporting document before you submit the request.' },
+        ]}
+      >
         <p>Correct the following and submit the request again.</p>
-        <ul className="hw-stack">
-          <li><Link href="#errors-name">Enter your full name.</Link></li>
-          <li><Link href="#errors-email">Enter an email address in the form name@example.com.</Link></li>
-          <li><Link href="#errors-type">Select the type of request.</Link></li>
-          <li><Link href="#errors-date">Choose a working day for the appointment.</Link></li>
-          <li><Link href="#errors-document">Attach the supporting document before you submit the request.</Link></li>
-        </ul>
-      </Alert>
+      </ErrorSummary>
       <p>Fields marked with an asterisk (*) are required.</p>
       <TextField id="errors-name" label="Full name" name="full-name" autoComplete="name" required hint="Write the name as it appears on your identity document." error="Enter your full name." />
       <TextField id="errors-email" label="Email address" name="email" type="email" autoComplete="email" defaultValue="applicant.example.com" required error="Enter an email address in the form name@example.com." />
@@ -303,12 +323,17 @@ The application has validated the submission. The error summary is a danger Aler
           { value: 'replacement', label: 'Replacement' },
         ]}
       />
-      <fieldset className="hw-field">
-        <legend className="hw-label">How would you like to receive the decision?</legend>
-        <Radio label="By post" name="delivery" value="post" defaultChecked />
-        <Radio label="By email" name="delivery" value="email" />
-        <Radio label="Collect in person" name="delivery" value="office" />
-      </fieldset>
+      <RadioGroup
+        id="errors-delivery"
+        label="How would you like to receive the decision?"
+        name="delivery"
+        defaultValue="post"
+        options={[
+          { value: 'post', label: 'By post' },
+          { value: 'email', label: 'By email' },
+          { value: 'office', label: 'Collect in person' },
+        ]}
+      />
       <DatePicker id="errors-date" name="appointment" defaultValue="2026-03-14" required locale="en" label="Preferred appointment date" hint="Use the form YYYY-MM-DD." error="Choose a working day for the appointment." placeholder="YYYY-MM-DD" calendarLabel="Choose appointment date" openLabel="Open calendar" closeLabel="Close" previousLabel="Previous month" nextLabel="Next month" calendarSystemLabel="Calendar system" gregorianLabel="Gregorian" hijriLabel="Hijri (Umm al-Qura)" rangeLabel="Supported range" invalidMessage="Enter a date in the form YYYY-MM-DD." unsupportedMessage="This date is outside the supported Umm al-Qura range." />
       <FileUpload id="errors-document" label="Supporting document" name="document" accept=".pdf,.jpg,.png" required hint="Attach a PDF, JPG or PNG file of up to 2 MB." error="Attach the supporting document before you submit the request." />
       <Inline>
@@ -325,16 +350,20 @@ The application has validated the submission. The error summary is a danger Aler
   <PageHeader title="Request a service" description="Complete the form to submit a service request. You can review the request before it is sent." />
   <form novalidate>
     <Stack>
-      <Alert tone="danger" role="status" title="The request was not submitted.">
+      <ErrorSummary
+        id="errors-summary"
+        title="The request was not submitted."
+        :auto-focus="false"
+        :items="[
+          { fieldId: 'errors-name', message: 'Enter your full name.' },
+          { fieldId: 'errors-email', message: 'Enter an email address in the form name@example.com.' },
+          { fieldId: 'errors-type', message: 'Select the type of request.' },
+          { fieldId: 'errors-date', message: 'Choose a working day for the appointment.' },
+          { fieldId: 'errors-document', message: 'Attach the supporting document before you submit the request.' },
+        ]"
+      >
         <p>Correct the following and submit the request again.</p>
-        <ul class="hw-stack">
-          <li><Link href="#errors-name">Enter your full name.</Link></li>
-          <li><Link href="#errors-email">Enter an email address in the form name@example.com.</Link></li>
-          <li><Link href="#errors-type">Select the type of request.</Link></li>
-          <li><Link href="#errors-date">Choose a working day for the appointment.</Link></li>
-          <li><Link href="#errors-document">Attach the supporting document before you submit the request.</Link></li>
-        </ul>
-      </Alert>
+      </ErrorSummary>
       <p>Fields marked with an asterisk (*) are required.</p>
       <TextField id="errors-name" label="Full name" name="full-name" autocomplete="name" required hint="Write the name as it appears on your identity document." error="Enter your full name." />
       <TextField id="errors-email" label="Email address" name="email" type="email" autocomplete="email" default-value="applicant.example.com" required error="Enter an email address in the form name@example.com." />
@@ -352,12 +381,17 @@ The application has validated the submission. The error summary is a danger Aler
           { value: 'replacement', label: 'Replacement' },
         ]"
       />
-      <fieldset class="hw-field">
-        <legend class="hw-label">How would you like to receive the decision?</legend>
-        <Radio label="By post" name="delivery" value="post" default-value="post" />
-        <Radio label="By email" name="delivery" value="email" default-value="post" />
-        <Radio label="Collect in person" name="delivery" value="office" default-value="post" />
-      </fieldset>
+      <RadioGroup
+        id="errors-delivery"
+        label="How would you like to receive the decision?"
+        name="delivery"
+        default-value="post"
+        :options="[
+          { value: 'post', label: 'By post' },
+          { value: 'email', label: 'By email' },
+          { value: 'office', label: 'Collect in person' },
+        ]"
+      />
       <DatePicker id="errors-date" name="appointment" default-value="2026-03-14" required locale="en" label="Preferred appointment date" hint="Use the form YYYY-MM-DD." error="Choose a working day for the appointment." placeholder="YYYY-MM-DD" calendar-label="Choose appointment date" open-label="Open calendar" close-label="Close" previous-label="Previous month" next-label="Next month" calendar-system-label="Calendar system" gregorian-label="Gregorian" hijri-label="Hijri (Umm al-Qura)" range-label="Supported range" invalid-message="Enter a date in the form YYYY-MM-DD." unsupported-message="This date is outside the supported Umm al-Qura range." />
       <FileUpload id="errors-document" label="Supporting document" name="document" accept=".pdf,.jpg,.png" required hint="Attach a PDF, JPG or PNG file of up to 2 MB." error="Attach the supporting document before you submit the request." />
       <Inline>
@@ -374,16 +408,20 @@ template: `<hw-stack>
   <hw-page-header title="Request a service" description="Complete the form to submit a service request. You can review the request before it is sent." />
   <form novalidate>
     <hw-stack>
-      <hw-alert tone="danger" role="status" title="The request was not submitted.">
+      <hw-error-summary
+        id="errors-summary"
+        title="The request was not submitted."
+        [autoFocus]="false"
+        [items]="[
+          { fieldId: 'errors-name', message: 'Enter your full name.' },
+          { fieldId: 'errors-email', message: 'Enter an email address in the form name@example.com.' },
+          { fieldId: 'errors-type', message: 'Select the type of request.' },
+          { fieldId: 'errors-date', message: 'Choose a working day for the appointment.' },
+          { fieldId: 'errors-document', message: 'Attach the supporting document before you submit the request.' },
+        ]"
+      >
         <p>Correct the following and submit the request again.</p>
-        <ul class="hw-stack">
-          <li><a hwLink href="#errors-name">Enter your full name.</a></li>
-          <li><a hwLink href="#errors-email">Enter an email address in the form name@example.com.</a></li>
-          <li><a hwLink href="#errors-type">Select the type of request.</a></li>
-          <li><a hwLink href="#errors-date">Choose a working day for the appointment.</a></li>
-          <li><a hwLink href="#errors-document">Attach the supporting document before you submit the request.</a></li>
-        </ul>
-      </hw-alert>
+      </hw-error-summary>
       <p>Fields marked with an asterisk (*) are required.</p>
       <hw-text-field controlId="errors-name" label="Full name" name="full-name" autocomplete="name" [required]="true" hint="Write the name as it appears on your identity document." error="Enter your full name." />
       <hw-text-field controlId="errors-email" label="Email address" name="email" type="email" autocomplete="email" value="applicant.example.com" [required]="true" error="Enter an email address in the form name@example.com." />
@@ -401,7 +439,7 @@ template: `<hw-stack>
           { value: 'replacement', label: 'Replacement' },
         ]"
       />
-      <hw-radio-group label="How would you like to receive the decision?" name="delivery" value="post" [options]="[
+      <hw-radio-group controlId="errors-delivery" label="How would you like to receive the decision?" name="delivery" value="post" [options]="[
         { value: 'post', label: 'By post' },
         { value: 'email', label: 'By email' },
         { value: 'office', label: 'Collect in person' },
@@ -421,11 +459,10 @@ template: `<hw-stack>
 
 - [PageHeader](../components/page-header.md) names the service and states what the reader can do on the page. The title is the `h1` of the page.
 - [Stack](../components/stack.md) keeps the notice, the fields and the actions in one column with one space between them. The `form` element stands between two stacks: the outer one holds the header and the form, the inner one holds the notice, the fields and the actions.
-- [Alert](../components/alert.md) carries the error summary. Hawiyah 0.3.0 has no error summary component: the alert holds a title, one sentence and a list of links, written by the application, and the application moves focus to it after a failed submission, which needs the `tabindex` attribute with the value -1 on the alert because it is not focusable.
-- [Link](../components/link.md) is each entry of the error summary and leads to the field with the problem.
+- [ErrorSummary](../components/error-summary.md) lists what stopped the request from being submitted. The application writes its title, one sentence and the list of problems, and empties the list when nothing is wrong any more. A link shows its field with the label and moves focus to the control.
 - [TextField](../components/text-field.md) collects the name, the email address and the mobile number. A required field shows its marker and an error shows after the control.
 - [Select](../components/select.md) collects the type of request; its empty first option prompts the reader and is the value that the browser rejects when the field is required.
-- [Radio](../components/radio.md) collects the delivery option. In the vanilla, React and Vue blocks the application writes the `fieldset` and the `legend`, and a radio shows no required marker; the Angular block uses `hw-radio-group`, which renders them. The group is not marked as required, and the application preselects one option so that the group always holds a value.
+- [RadioGroup](../components/radio-group.md) collects the delivery option from a short list that stays visible; its legend is the question. The group is not marked as required, and the application preselects one option so that the group always holds a value.
 - [DatePicker](../components/date-picker.md) collects the preferred appointment date as an ISO date. The group holds a fixed value, so that the example does not depend on today's date.
 - [FileUpload](../components/file-upload.md) selects the supporting document. It does not send the file; transport and server validation belong to the application.
 - [Inline](../components/inline.md) lays the two actions in one row, which wraps when the row is narrow.

@@ -29,7 +29,8 @@ for (const direction of ['rtl', 'ltr']) {
       await page.emulateMedia({reducedMotion:'reduce'});
       for (const selector of ['.hw-button','.hw-switch','.hw-input']) await expect(scope.locator(selector)).toHaveCSS('transition-duration','0s');
       expect(await control.evaluate(node=>getComputedStyle(node,'::before').transitionDuration)).toBe('0s');
-      for (const selector of ['.hw-spinner','.hw-skeleton']) await expect(scope.locator(selector)).toHaveCSS('animation-name','none');
+      // The ring stands still and fades; the shape of a skeleton says enough without a motion.
+      await expect(scope.locator('.hw-spinner')).toHaveCSS('animation-name','hw-pulse'); await expect(scope.locator('.hw-skeleton')).toHaveCSS('animation-name','none');
       await control.focus(); await page.keyboard.press('Space'); await expect(control).toBeChecked();
       await page.keyboard.press('Space'); await expect(control).not.toBeChecked();
       await page.emulateMedia({reducedMotion:'no-preference'});

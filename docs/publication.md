@@ -1,14 +1,14 @@
 # Public source, guide, and package releases
 
 Hawiyah is available from [MohamedEmbarak/hawiyah](https://github.com/MohamedEmbarak/hawiyah)
-as a **0.3 source preview**, with a guide at
+as a **0.4 source preview**, with a guide at
 [GitHub Pages](https://mohamedembarak.github.io/hawiyah/). Original project code,
 documentation, and artwork use [Apache License 2.0](../LICENSE). Bundled fonts
 and calendar reference data retain their own licenses and attribution; see
 [NOTICE](../NOTICE) and their adjacent third-party notices.
 
-**Version 0.3.0 is on npm with the `latest` and `next` dist-tags.** The
-public guide documents 0.3.0. 0.2.0 was the first registry release of
+**Version 0.4.0 is on npm with the `latest` dist-tag.** The
+public guide documents 0.4.0. 0.2.0 was the first registry release of
 all seven `@hawiyah/*` packages. These are pre-1.0 releases: a minor version may still change
 APIs, and publication is not a production-readiness or DGA certification claim.
 
@@ -23,7 +23,7 @@ same tarballs the package check verified.
 ## The public guide
 
 The guide is one page: five short steps to install and use the packages, beside
-a live editor that runs any example of the 85 components in vanilla JavaScript,
+a live editor that runs any example of the 97 components in vanilla JavaScript,
 React, Vue or Angular, in Arabic or English, either direction, light or dark
 mode, and each density. Its source is `site/` (Vite, outside the pnpm
 workspace); it installs the published `@hawiyah/*` packages at the version it
@@ -63,25 +63,25 @@ build output through GitHub Pages without building it again.
 
 ## Continuous integration
 
-The [CI workflow](../.github/workflows/ci.yml) runs on every push and pull
-request, with read-only repository permissions; a newer run on the same ref
-cancels the older one. It installs with the pinned pnpm and Node.js 24, then
-runs:
+The [CI workflow](../.github/workflows/ci.yml) runs on every branch push and
+pull request, with read-only repository permissions; a newer run on the same ref
+cancels the older one. Every job installs with the pinned pnpm and Node.js 24,
+builds the packages with `pnpm build:packages`, and then runs its own part at the
+same time as the others:
 
-```sh
-pnpm install --frozen-lockfile
-pnpm build:packages
-pnpm test
-pnpm typecheck:playground
-pnpm check:packages
-pnpm exec playwright install --with-deps chromium
-node scripts/prepare-demo.mjs
-pnpm test:browser
-```
+| Job | What it runs |
+|---|---|
+| `check` | `pnpm test`, `pnpm typecheck:playground` and `pnpm typecheck:fixtures` |
+| `packages` | `pnpm check:packages`, `node scripts/check-next.mjs` (a Next.js application with the packed React package), then `pnpm check:packages --minimum` |
+| `browser` | `node scripts/prepare-demo.mjs` and `pnpm test:browser`, in six parts |
+| `engines` | `pnpm test:host` in Chromium, in Firefox and in WebKit (`HAWIYAH_HOST_BROWSERS`), each in two parts |
+| `frameworks` | `pnpm test:portals` and `node tests/browser/framework-calendars.mjs` on the built React, Vue and Angular example applications |
 
-It deploys and publishes nothing. The Pages and publish workflows do not wait
-for it, so check its result on the commit before merging to `main` or tagging a
-release. The Pages workflow waits for the Site workflow only.
+A browser test that fails is named on the page of the run.
+
+It deploys and publishes nothing. The publish workflow runs all of it on the
+tagged commit and publishes only when it passes. The Pages workflow waits for
+the Site workflow only, so check the CI result before merging to `main`.
 
 ## Package contents
 
@@ -127,8 +127,9 @@ All seven packages share one version and release together.
    [changelog](../CHANGELOG.md), commit, and confirm the working tree is clean.
 4. Push the tag `v<version>` on the release commit, for example by creating a
    GitHub release. The [publish workflow](../.github/workflows/publish.yml)
-   checks that the tag matches the package version, repeats the build and
-   consumer check, and runs `node scripts/publish-packages.mjs --publish` with
+   first runs the whole CI workflow on the tagged commit and stops if it fails.
+   It then checks that the tag matches the package version, repeats the build
+   and consumer check, and runs `node scripts/publish-packages.mjs --publish` with
    npm provenance. It authenticates with the `NPM_TOKEN` repository secret: a
    granular npm token with read and write access to the `@hawiyah` scope and
    two-factor bypass enabled. Once the packages exist, a trusted publisher for
@@ -140,8 +141,28 @@ All seven packages share one version and release together.
    interrupted release resumes by running it again. Prerelease versions such
    as `0.3.0-beta.1` publish under the `next` dist-tag and leave `latest` alone.
    The same script can publish from a maintainer machine logged in to npm.
+
+   A last job adds `hawiyah-<version>.zip` to the GitHub release of the tag: the
+   script, the stylesheet, the icons, the fonts, the licences and an example page
+   for teams without npm. `check:packages` makes the archive from the verified
+   packages and unpacks it again. When the tag has no release yet, the job creates
+   a draft, which a maintainer publishes.
 5. Merge the release commit to `main` only after the packages are on npm: the
    Pages guide deploys from `main` and tells readers to `npm install` them.
+6. To keep a private mirror (another Git host and npm registry) in step with
+   the release, push `main` and the tag to the mirror's Git remote, then
+   publish the same release to its registry from a clean checkout of the tag:
+
+   ```sh
+   pnpm release:packages --publish --registry <url> --token-env <NAME>
+   ```
+
+   `--registry` publishes to that registry instead of the one npm is
+   configured with, after the same build and checks. `--token-env` names the
+   environment variable that holds the registry token: npm reads it through a
+   generated config file that names only the variable, so the token is never
+   written to disk or passed as an argument. Without `--publish` this is a dry
+   run, and versions already on the mirror are skipped.
 
 A published version cannot be reused, even after `npm unpublish`. Fix a bad
 release with a new patch version, and use `npm deprecate` to warn consumers
@@ -172,6 +193,7 @@ suggest official ownership or certification. Read [DGA alignment](alignment.md)
 before making a deployment-specific compliance statement.
 
 Track changes to types, exports, behavior, CSS contracts, and adapter support.
-Breaking changes need migration instructions. The [validation record](validation.md)
+The [versioning policy](versioning.md) says what a patch, a minor and a major
+may contain. Breaking changes need migration instructions. The [validation record](validation.md)
 distinguishes passing checks from remaining evaluation; keep that distinction in
 release notes and package descriptions.

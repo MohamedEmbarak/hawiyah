@@ -71,3 +71,49 @@ describe('prepareRemovalFocus', () => {
     expect(document.activeElement).toBe(b);
   });
 });
+
+describe('prepareRemovalFocus over several renders', () => {
+  it('[REMOVAL-FOCUS-06] waits while the control keeps its focus, and gives up once focus has left it', () => {
+    const { root, item, remove, options } = list();
+    remove(0).focus();
+    const late = prepareRemovalFocus(root, remove(0), options); late(); late();
+    item(0).remove(); late();
+    expect(document.activeElement).toBe(remove(1));
+    const left = prepareRemovalFocus(root, remove(1), options); document.getElementById('elsewhere')!.focus(); left();
+    document.getElementById('elsewhere')!.blur(); item(1).remove(); left();
+    expect(document.activeElement).toBe(document.body);
+  });
+});
+
+describe('prepareRemovalFocus and a dialog that asks first', () => {
+  /** The first of three items was activated, and the dialog that asks for confirmation holds focus. */
+  const confirming = (dialog = '<dialog open><button id="confirm">Remove it</button></dialog>') => {
+    const { root, item, remove, options } = list(); document.body.insertAdjacentHTML('beforeend', dialog);
+    remove(0).focus(); const restore = prepareRemovalFocus(root, remove(0), options); document.getElementById('confirm')!.focus(); restore();
+    const asking = document.querySelector<HTMLDialogElement>('dialog')!;
+    return { root, restore, options, remove: () => { item(0).remove(); restore(); }, hide: () => { asking.open = false; }, closed: () => { asking.dispatchEvent(new Event('close')); }, focused: () => document.activeElement!.id };
+  };
+  it('[REMOVAL-FOCUS-07] focus stays in the open dialog and moves to the next item once the dialog has closed', () => {
+    const { restore, remove, hide, closed, focused } = confirming();
+    remove(); restore(); expect(focused()).toBe('confirm');
+    hide(); restore(); closed(); expect(focused()).toBe('remove-1');
+    document.getElementById('elsewhere')!.focus(); restore(); closed(); expect(focused()).toBe('elsewhere');
+  });
+  it('[REMOVAL-FOCUS-07] a closed dialog that still holds focus, and one that the application takes away, give way', () => {
+    const closing = confirming(); closing.hide(); closing.remove(); expect(closing.focused()).toBe('remove-1');
+    const leaving = confirming(); leaving.remove(); document.querySelector('dialog')!.remove(); leaving.restore(); expect(leaving.focused()).toBe('remove-1');
+  });
+  it('[REMOVAL-FOCUS-07] a dialog that was cancelled gives focus back, and a removal after that still finds its place', () => {
+    const { restore, remove, hide, closed, focused } = confirming();
+    hide(); document.getElementById('remove-0')!.focus(); closed(); restore(); expect(focused()).toBe('remove-0'); remove(); expect(focused()).toBe('remove-1');
+  });
+  it('[REMOVAL-FOCUS-07] focus that the application placed elsewhere stays there, also in a dialog of its own', () => {
+    const { remove, hide, closed, focused } = confirming();
+    remove(); hide(); document.getElementById('elsewhere')!.focus(); closed(); expect(focused()).toBe('elsewhere');
+    const own = confirming('<div role="dialog"><button id="confirm">Remove it</button></div>'); own.remove(); expect(own.focused()).toBe('confirm');
+  });
+  it('[REMOVAL-FOCUS-07] a list inside a dialog does not wait for that dialog', () => {
+    const { root, item, remove, options } = list(2); const dialog = document.createElement('dialog'); dialog.open = true; document.body.append(dialog); dialog.append(root);
+    remove(0).focus(); const restore = prepareRemovalFocus(root, remove(0), options); item(0).remove(); restore(); expect(document.activeElement).toBe(remove(1));
+  });
+});

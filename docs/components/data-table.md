@@ -232,7 +232,7 @@ Table: Options of createDataTable
 | `onSortKeyChange` | `(key: string) => void` | `false` | — |
 | `onSortDirectionChange` | `(direction: 'ascending' \| 'descending') => void` | `false` | — |
 
-`createDataTable(root, options)` takes a wrapper or a native `table` with a body. A header that can be sorted carries `data-hw-key` with the key of its column and holds a button with `data-hw-sort` set to the same key; the controller sets the scope of the header and an `aria-sort` that states no order on it. `locale` is required when a column is sortable, as a BCP 47 tag, and it can also be written as `data-hw-locale` on the root; without it the rows stay in source order. A column that holds numbers has `data-hw-type` set to `number` on its header, and a cell can state its sort value with `data-hw-sort-value`. The controller returns `sortKey`, `sortDirection`, `sort(key, direction)` and `destroy()`. Activating a sort button sorts ascending, and activating the same one again toggles the direction. The rows are reordered by moving the authored row nodes, so the markup of a row and its listeners are kept, and the sort is stable. `onSortKeyChange` is called when the key changes and `onSortDirectionChange` when the direction changes. The controller also dispatches `hw:change` with `sortKey` and `sortDirection` in its detail. Destroy the controller to restore the original row order.
+`createDataTable(root, options)` takes a wrapper or a native `table` with a body. A header that can be sorted carries `data-hw-key` with the key of its column and holds a button with `data-hw-sort` set to the same key; the controller sets the scope of the header and an `aria-sort` that states no order on it. `locale` is required when a column is sortable, as a BCP 47 tag, and it can also be written as `data-hw-locale` on the root; without it the rows stay in source order. A column that holds numbers has `data-hw-type` set to `number` on its header, and a cell can state its sort value with `data-hw-sort-value`. The controller returns `sortKey` and `sortDirection`, which are empty strings while the table is not sorted, `sort(key, direction)` and `destroy()`. Activating a sort button sorts ascending, and activating the same one again toggles the direction. The rows are reordered by moving the authored row nodes, so the markup of a row and its listeners are kept, and the sort is stable. `onSortKeyChange` is called when the key changes and `onSortDirectionChange` when the direction changes. The controller also dispatches `hw:change` with `sortKey` and `sortDirection` in its detail. Destroy the controller to restore the original row order.
 
 ### React
 
@@ -255,11 +255,11 @@ Table: Props of DataTable
 | `sortDirection` | `'ascending' \| 'descending'` | `false` | — |
 | `defaultSortDirection` | `'ascending' \| 'descending'` | `false` | — |
 | `onSortDirectionChange` | `(direction: 'ascending' \| 'descending') => void` | `false` | — |
-| `locale` | `string` | `true` | — |
+| `locale` | `string` | `false` | — |
 | `emptyMessage` | `ReactNode` | `true` | — |
-| `getSortLabel` | `(column: DataTableColumn<Row>, direction: 'ascending' \| 'descending') => string` | `false` | — |
+| `getSortLabel` | `string \| ((column: DataTableColumn<Row>, direction: 'ascending' \| 'descending') => string)` | `false` | — |
 
-`caption`, `columns`, `rows`, `locale` and `emptyMessage` are required. A column has a `key`, a `label`, and optionally `sortable`, `rowHeader` and a `cell` function that receives the row and its position; without `cell` the value is printed as text. The sort has two parts that are notified separately: use `sortKey` with `onSortKeyChange` and `sortDirection` with `onSortDirectionChange` for a controlled table, or `defaultSortKey` and `defaultSortDirection` for an uncontrolled one. An empty string as the key means unsorted, and the direction applied by default is `'ascending'`. Each callback is called only when its own value changes. The rows are sorted in a copy, so the array of the application is not changed. `locale` has no default: without it the rows stay in source order and a warning is logged in development. `getSortLabel` names a sort button and receives the direction that the button will apply; without it the button is named by the column label. `rowKey` returns the key of a row; without it the index of the row is the key. `variant` and `size` write `data-variant` and `data-size` on the table, and the other props reach the native table; `wrapperProps` reach the wrapper.
+`caption`, `columns`, `rows` and `emptyMessage` are required. `locale` is needed as soon as a column is sortable; give it here, or once for all components with `HawiyahProvider`. A column has a `key`, a `label`, and optionally `sortable`, `rowHeader` and a `cell` function that receives the row and its position; without `cell` the value is printed as text. The sort has two parts that are notified separately: use `sortKey` with `onSortKeyChange` and `sortDirection` with `onSortDirectionChange` for a controlled table, or `defaultSortKey` and `defaultSortDirection` for an uncontrolled one. An empty string as the key means unsorted, and the direction applied by default is `'ascending'`. Each callback is called only when its own value changes. The rows are sorted in a copy, so the array of the application is not changed. `locale` has no default: without it the rows stay in source order and a warning is logged in development. `getSortLabel` names a sort button and receives the direction that the button will apply; without it the button is named by the column label. `rowKey` returns the key of a row; without it the index of the row is the key. `variant` and `size` write `data-variant` and `data-size` on the table, and the other props reach the native table; `wrapperProps` reach the wrapper.
 
 ### Vue
 
@@ -271,21 +271,21 @@ Table: Props, events and slots of DataTable
 | `size` | prop | `'sm' \| 'md' \| 'lg'` | `false` | — |
 | `wrapperProps` | prop | `Record<string, unknown>` | `false` | — |
 | `emptyMessage` | prop | `string` | `true` | — |
-| `columns` | prop | `readonly DataColumn[]` | `true` | — |
+| `columns` | prop | `readonly DataTableColumn[]` | `true` | — |
 | `rows` | prop | `readonly Record<string, unknown>[]` | `true` | — |
 | `caption` | prop | `string` | `true` | — |
 | `sortKey` | prop | `string` | `false` | — |
 | `defaultSortKey` | prop | `string` | `false` | `''` |
 | `sortDirection` | prop | `'ascending' \| 'descending'` | `false` | — |
 | `defaultSortDirection` | prop | `'ascending' \| 'descending'` | `false` | `'ascending'` |
-| `locale` | prop | `string` | `true` | — |
+| `locale` | prop | `string` | `false` | — |
 | `rowKey` | prop | `(row: Record<string, unknown>, index: number) => string \| number` | `false` | — |
-| `getSortLabel` | prop | `(column: DataColumn, direction: 'ascending' \| 'descending') => string` | `false` | — |
+| `getSortLabel` | prop | `string \| ((column: DataTableColumn, direction: 'ascending' \| 'descending') => string)` | `false` | — |
 | `update:sortKey` | event | `(value: string) => void` | `false` | — |
 | `update:sortDirection` | event | `(value: 'ascending' \| 'descending') => void` | `false` | — |
 | `cell-<key>` | slot | — | `false` | — |
 
-Bind the sort key and the sort direction with `v-model` for a controlled table, one binding for each; `defaultSortKey` and `defaultSortDirection` set the initial state, and each update event is emitted only when its value changed. `caption`, `columns`, `rows`, `locale` and `emptyMessage` are required. A column has a `key`, a `label` and optionally `sortable`, `rowHeader` and a `cell` function that receives the row and its position. A scoped slot named `cell-<key>` receives the row, its position and the column, and takes precedence over `cell`. Sorting is stable, uses the `locale` of the application and does not change the `rows` array; without `locale` the rows keep their source order. `getSortLabel` names a sort button and receives the direction that the button will apply; without it the column label names the button and `aria-sort` carries the state. `rowKey` returns the key of a row.
+Bind the sort key and the sort direction with `v-model` for a controlled table, one binding for each; `defaultSortKey` and `defaultSortDirection` set the initial state, and each update event is emitted only when its value changed. `caption`, `columns`, `rows` and `emptyMessage` are required. `locale` is needed as soon as a column is sortable; give it here, or once for all components with `HawiyahProvider`. A column has a `key`, a `label` and optionally `sortable`, `rowHeader` and a `cell` function that receives the row and its position. A scoped slot named `cell-<key>` receives the row, its position and the column, and takes precedence over `cell`. Sorting is stable, uses the `locale` of the application and does not change the `rows` array; without `locale` the rows keep their source order. `getSortLabel` names a sort button and receives the direction that the button will apply; without it the column label names the button and `aria-sort` carries the state. `rowKey` returns the key of a row.
 
 ### Angular
 
@@ -298,19 +298,19 @@ Table: Inputs, outputs and content of hw-data-table
 | `aria-describedby` | input | `string \| null` | `false` | `null` |
 | `rowKey` | input | `(row: Row, index: number) => string \| number` | `false` | — |
 | `caption` | input | `string` | `true` | — |
-| `columns` | input | `readonly HwDataColumn<Row>[]` | `false` | `[]` |
+| `columns` | input | `readonly HwDataTableColumn<Row>[]` | `false` | `[]` |
 | `rows` | input | `readonly Row[]` | `false` | `[]` |
-| `locale` | input | `string` | `true` | — |
+| `locale` | input | `string` | `false` | `''` |
 | `emptyMessage` | input | `string` | `true` | — |
 | `sortKey` | input | `string` | `false` | `''` |
 | `sortDirection` | input | `'ascending' \| 'descending'` | `false` | `'ascending'` |
 | `variant` | input | `'default' \| 'striped' \| 'bordered'` | `false` | — |
 | `size` | input | `'sm' \| 'md' \| 'lg'` | `false` | — |
-| `getSortLabel` | input | `(column: HwDataColumn<Row>, direction: 'ascending' \| 'descending') => string` | `false` | — |
+| `getSortLabel` | input | `string \| ((column: HwDataTableColumn<Row>, direction: 'ascending' \| 'descending') => string)` | `false` | — |
 | `sortKeyChange` | output | `string` | `false` | — |
 | `sortDirectionChange` | output | `'ascending' \| 'descending'` | `false` | — |
 
-`HwDataTableComponent` applies to `hw-data-table`. Bind `[(sortKey)]` and `[(sortDirection)]`; values written once are the initial state. Activating a sortable header emits `sortKeyChange` when the key changed and then `sortDirectionChange` when the direction changed. A column has a `key`, a `label` and optionally `sortable`, `rowHeader` and `cell`, a template whose context holds the row as the implicit value, its position and the column; it renders inside the `td`, or inside the `th` of a row header, and without it the value is text. `locale` is required and has no default, because the rows are sorted with a collator. `getSortLabel` names a sort button and receives the direction that the button will apply. `aria-label`, `aria-labelledby` and `aria-describedby` written on `hw-data-table` reach the table.
+`HwDataTableComponent` applies to `hw-data-table`. Bind `[(sortKey)]` and `[(sortDirection)]`; values written once are the initial state. Activating a sortable header emits `sortKeyChange` when the key changed and then `sortDirectionChange` when the direction changed. A column has a `key`, a `label` and optionally `sortable`, `rowHeader` and `cell`, a template whose context holds the row as the implicit value, its position and the column; it renders inside the `td`, or inside the `th` of a row header, and without it the value is text. `locale` is needed as soon as a column is sortable, because the rows are sorted with a collator; it has no default, so give it here, or once for all components with `provideHawiyah`. `getSortLabel` names a sort button and receives the direction that the button will apply. `aria-label`, `aria-labelledby` and `aria-describedby` written on `hw-data-table` reach the table.
 
 ## Accessibility
 
