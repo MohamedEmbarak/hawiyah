@@ -126,14 +126,10 @@ export function observeItemOverflow(list: HTMLElement, items: () => readonly HTM
     for (const item of observed) if (!entries.includes(item)) sizes?.unobserve(item);
     for (const item of entries) if (!observed.includes(item)) sizes?.observe(item);
     observed = [...entries];
-    // The entries stand in the list or in an element inside of it, which can have a space of its own around them.
-    const row = entries[0]?.parentElement ?? list; let { width } = list.getBoundingClientRect();
-    for (const box of new Set([list, row])) {
-      const css = view.getComputedStyle(box);
-      width -= amount(css.paddingInlineStart) + amount(css.paddingInlineEnd) + amount(css.borderInlineStartWidth) + amount(css.borderInlineEndWidth);
-    }
+    const css = view.getComputedStyle(list);
+    const width = list.getBoundingClientRect().width - amount(css.paddingInlineStart) - amount(css.paddingInlineEnd) - amount(css.borderInlineStartWidth) - amount(css.borderInlineEndWidth);
     if (width <= 0) return;
-    const gap = amount(view.getComputedStyle(row).columnGap);
+    const gap = amount(view.getComputedStyle(entries[0]?.parentElement ?? list).columnGap);
     const next = getItemOverflow(entries.map(item => {
       const overflow = item.getAttribute('data-hw-overflow');
       return { width: widthOf(item), overflow: overflow === 'never' || overflow === 'always' ? overflow : undefined };
@@ -147,13 +143,15 @@ export function observeItemOverflow(list: HTMLElement, items: () => readonly HTM
   const labels = view.MutationObserver ? new view.MutationObserver(task.request) : undefined;
   sizes?.observe(list); labels?.observe(list, { childList: true, characterData: true, subtree: true });
   const { fonts } = document; fonts?.addEventListener('loadingdone', task.request);
-  const destroy = () => {
-    if (destroyed) return;
-    destroyed = true; task.cancel(); sizes?.disconnect(); labels?.disconnect(); fonts?.removeEventListener('loadingdone', task.request);
+  measure();
+  return {
+    get hidden() { return hidden; },
+    refresh() { if (!destroyed) task.request(); },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true; task.cancel(); sizes?.disconnect(); labels?.disconnect(); fonts?.removeEventListener('loadingdone', task.request);
+    },
   };
-  // The caller cannot end what it never got, so a mistake in its first answer ends it here.
-  try { measure(); } catch (error) { destroy(); throw error; }
-  return { get hidden() { return hidden; }, refresh() { if (!destroyed) task.request(); }, destroy };
 }
 
 /** Moves the content of a scrolling area to a position: at once, also when a stylesheet asks for smooth scrolling. */

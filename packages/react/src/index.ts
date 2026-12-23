@@ -43,8 +43,6 @@ export type { PaginationProps } from './pagination.js';
 export { Pagination } from './pagination.js';
 export type { BreadcrumbItem, BreadcrumbProps } from './breadcrumb.js';
 export { Breadcrumb } from './breadcrumb.js';
-export type { PageNavigationLink, PageNavigationProps } from './page-navigation.js';
-export { PageNavigation } from './page-navigation.js';
 export type { ProgressProps } from './progress.js';
 export { Progress } from './progress.js';
 export type { SkeletonProps } from './skeleton.js';

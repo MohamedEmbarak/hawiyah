@@ -20,7 +20,6 @@
 @media (prefers-reduced-motion: reduce) { :is(.hw-tree-item, .hw-tree-view [role='treeitem']) { transition: none; } }
 @media (forced-colors: active) {
   :is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
-  :is(.hw-tree-item, .hw-tree-view [role='treeitem'])[aria-disabled='true'] { color: GrayText; }
   .hw-tree-toggle { color: ButtonText; }
   .hw-tree-toggle:disabled { color: GrayText; }
 }

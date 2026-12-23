@@ -4,7 +4,6 @@ import type { AfterViewChecked, AfterViewInit, OnChanges, OnDestroy } from '@ang
 import { focusCurrentPage, getPaginationJump, getPaginationView, isPlainClick, normalizePaginationPage, placeGapMenus } from '@hawiyah/core/internal';
 import type { PaginationView } from '@hawiyah/core/internal';
 import { observeAngularFieldPresence } from './field-presence';
-import { preventDefault } from './platform';
 import { HwNamedRoot } from './root-name';
 import { HwTexts } from './text';
 
@@ -107,13 +106,13 @@ export class HwPaginationComponent extends HwNamedRoot implements AfterViewInit,
     if (!this.root || this.pendingFocus !== this.shown.current) return;
     this.pendingFocus = undefined; focusCurrentPage(this.root.nativeElement);
   }
-  protected guardClick(event: MouseEvent) { if (this.blocked()) { preventDefault(event); event.stopPropagation(); this.syncInherited(); } }
+  protected guardClick(event: MouseEvent) { if (this.blocked()) { event.preventDefault(); event.stopPropagation(); this.syncInherited(); } }
   protected toggled(event: Event) { const details = event.currentTarget as HTMLDetailsElement; if (this.blocked()) this.syncInherited(); else if (details.open) this.close(details); }
   protected key(event: KeyboardEvent) {
-    if (this.blocked() && ['Enter', ' '].includes(event.key)) { preventDefault(event); this.syncInherited(); return; }
+    if (this.blocked() && ['Enter', ' '].includes(event.key)) { event.preventDefault(); this.syncInherited(); return; }
     if (event.defaultPrevented || event.key !== 'Escape') return;
     const details = (event.target as HTMLElement).closest<HTMLDetailsElement>('.hw-pagination-gap[open]');
-    if (details) { preventDefault(event); details.open = false; details.querySelector<HTMLElement>('summary')?.focus(); }
+    if (details) { event.preventDefault(); details.open = false; details.querySelector<HTMLElement>('summary')?.focus(); }
   }
   protected select(page: number, gap?: HTMLDetailsElement | null): void {
     if (this.blocked()) return;
@@ -126,10 +125,10 @@ export class HwPaginationComponent extends HwNamedRoot implements AfterViewInit,
   protected jumpPage(text: string, item: { start: number; end: number }): number | undefined { return getPaginationJump(text, item); }
   protected jump(event: Event, field: HTMLInputElement, item: { start: number; end: number }) {
     const page = getPaginationJump(field.value, item);
-    if (!page) { preventDefault(event); this.tried.add(item.start); field.reportValidity(); return; }
+    if (!page) { event.preventDefault(); this.tried.add(item.start); field.reportValidity(); return; }
     // From the field: a browser that restores a form sends no event for the value.
     const address = this.address(page, this.shown.last); if (address) (event.currentTarget as HTMLElement).setAttribute('href', address);
     this.choose(event, page);
   }
-  protected enter(event: Event) { preventDefault(event); (event.currentTarget as HTMLElement).closest('.hw-pagination-jump')?.querySelector<HTMLElement>('[data-hw-jump-submit]')?.click(); }
+  protected enter(event: Event) { event.preventDefault(); (event.currentTarget as HTMLElement).closest('.hw-pagination-jump')?.querySelector<HTMLElement>('[data-hw-jump-submit]')?.click(); }
 }

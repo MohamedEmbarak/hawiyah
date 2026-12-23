@@ -1,5 +1,5 @@
 import { getDirection } from '@hawiyah/core';
-import { createCleanup, getNextEnabledIndex, isDisabled, observeTabOverflow, revealInline } from '@hawiyah/core/internal';
+import { createCleanup, getNextEnabledIndex, isDisabled, observeTabOverflow } from '@hawiyah/core/internal';
 import { emit, ensureId, eventElement, remember, required, text, writeOptional, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
 
@@ -47,18 +47,17 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
   remember(scope, root, ['data-orientation']);
   remember(scope, list, ['data-hw-overflow']);
   tabs.forEach((tab, index) => {
-    remember(scope, tab, ['aria-selected', 'tabindex', 'data-hw-overflow-hidden', 'aria-hidden', 'disabled', 'aria-disabled']);
-    // An unavailable tab can be reached and says that it is unavailable. A disabled button could not have the focus.
-    if (tab.hasAttribute('disabled')) { tab.removeAttribute('disabled'); tab.setAttribute('aria-disabled', 'true'); }
+    remember(scope, tab, ['aria-selected', 'tabindex', 'data-hw-overflow-hidden', 'aria-hidden']);
     const panel = panels[index]!;
     remember(scope, panel, ['hidden', 'role', 'aria-labelledby', 'tabindex']);
     panel.setAttribute('role', 'tabpanel');
     panel.setAttribute('aria-labelledby', ensureId(scope, tab, 'tab'));
     if (!panel.hasAttribute('tabindex')) panel.tabIndex = 0;
   });
-  const overflowButtons = tabs.map((_, index) => {
+  const overflowButtons = tabs.map((tab, index) => {
     const button = root.ownerDocument.createElement('button');
     button.type = 'button'; button.className = 'hw-tab-overflow-item'; button.dataset.hwOverflowIndex = String(index);
+    button.setAttribute('aria-controls', panels[index]!.id);
     return button;
   });
   const shown = new WeakMap<HTMLElement, string>();
@@ -72,45 +71,35 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
     for (const node of button.querySelectorAll('[id]')) node.removeAttribute('id');
   };
   let hidden = new Set<number>();
-  /** The tab that has the focus. */
-  let focused = -1;
   let selected = options.value === undefined
     ? tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true' && !isDisabled(tab))
     : values.findIndex((value, index) => value === options.value && !isDisabled(tabs[index]!));
   if (selected < 0) selected = tabs.findIndex(tab => !isDisabled(tab));
   const blocked = () => isDisabled(root) || tabs.every(isDisabled);
   const firstVisible = () => tabs.findIndex((tab, index) => !hidden.has(index) && !isDisabled(tab));
-  /** Whether a tab cannot have the focus: it stands in the menu, or a fieldset that is off holds it. */
-  const unreachable = (index: number) => hidden.has(index) || tabs[index]!.matches(':disabled');
-  /** Tab enters the list at the selected tab. While the focus is in the list, its place is the tab that has it, also an unavailable one. */
-  const placeEntry = () => {
-    const entry = focused >= 0 && !unreachable(focused) ? focused : selected >= 0 && !hidden.has(selected) ? selected : firstVisible();
-    tabs.forEach((tab, index) => { tab.tabIndex = index === entry ? 0 : -1; });
-  };
-  /** Brings a tab into view where the row scrolls. While tabs stand in the menu, all others are in view. */
-  const reveal = (index: number, smooth: boolean) => { if (tabs[index] && !hidden.size && orientation() === 'horizontal') revealInline(list, tabs[index], { smooth }); };
   const nameOverflow = () => {
     const overflowLabel = text(root, 'overflowLabel', options.overflowLabel);
     if (overflowMode() === 'menu') writeText(summary, 'aria-label', 'Tabs', 'overflowLabel', overflowLabel, "overflow is 'menu'"); else writeOptional(summary, 'aria-label', overflowLabel);
   };
   bindSettings(scope, root, 'Tabs', nameOverflow);
-  const render = () => {
+  const render = (focusIndex = selected) => {
     nameOverflow();
     if (selected < 0 || isDisabled(tabs[selected]!)) selected = tabs.findIndex(tab => !isDisabled(tab));
+    if (hidden.has(focusIndex) || focusIndex < 0 || isDisabled(tabs[focusIndex]!)) focusIndex = firstVisible();
     bar.dataset.hwOverflow = overflowMode(); list.dataset.hwOverflow = overflowMode();
     bar.dataset.orientation = orientation(); if (hidden.size) bar.dataset.truncated = 'true'; else delete bar.dataset.truncated;
     if (orientation() === 'vertical') root.dataset.orientation = 'vertical'; else delete root.dataset.orientation;
     tabs.forEach((tab, index) => {
       tab.setAttribute('aria-selected', String(index === selected));
+      tab.tabIndex = !hidden.has(index) && index === focusIndex ? 0 : -1;
       if (hidden.has(index)) { tab.dataset.hwOverflowHidden = 'true'; tab.setAttribute('aria-hidden', 'true'); }
       else { tab.removeAttribute('data-hw-overflow-hidden'); tab.removeAttribute('aria-hidden'); }
       panels[index]!.hidden = index !== selected;
       const button = overflowButtons[index]!;
       fillEntry(button, tab);
-      if (isDisabled(tab) || isDisabled(root)) button.setAttribute('aria-disabled', 'true'); else button.removeAttribute('aria-disabled');
+      button.disabled = isDisabled(tab) || isDisabled(root);
       button.setAttribute('aria-pressed', String(index === selected));
     });
-    placeEntry();
     details.hidden = hidden.size === 0;
     summary.toggleAttribute('data-active', hidden.has(selected));
     if (hidden.has(selected)) summary.setAttribute('data-active', 'true');
@@ -123,24 +112,19 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
     if (index < 0 || isDisabled(tabs[index]!)) return;
     const changed = selected !== index;
     selected = index; details.open = false; render();
-    if (changed) { reveal(index, true); emit<'Tabs'>(root, { value }); options.onValueChange?.(value); }
+    if (changed) { emit<'Tabs'>(root, { value }); options.onValueChange?.(value); }
   };
   scope.listen(list, 'click', event => {
     const tab = eventElement(event)?.closest<HTMLElement>('[role="tab"]');
     const index = tab ? tabs.indexOf(tab) : -1;
     if (index >= 0) { event.preventDefault(); if (!hidden.has(index)) select(values[index]!); }
   });
-  scope.listen(list, 'focusin', event => {
-    const tab = eventElement(event)?.closest<HTMLElement>('[role="tab"]');
-    focused = tab ? tabs.indexOf(tab) : -1; placeEntry();
-  });
-  scope.listen(list, 'focusout', event => { if (!list.contains((event as FocusEvent).relatedTarget as Node | null)) { focused = -1; placeEntry(); } });
   scope.listen(list, 'keydown', event => {
     const keyboard = event as KeyboardEvent;
     if (keyboard.altKey || keyboard.ctrlKey || keyboard.metaKey || keyboard.isComposing || isDisabled(root)) return;
     const tab = eventElement(event)?.closest<HTMLElement>('[role="tab"]');
     const index = tab ? tabs.indexOf(tab) : -1;
-    if (index < 0 || hidden.has(index)) return;
+    if (index < 0 || hidden.has(index) || isDisabled(tabs[index]!)) return;
     if (manual && (keyboard.key === 'Enter' || keyboard.key === ' ')) {
       keyboard.preventDefault(); select(values[index]!); return;
     }
@@ -148,10 +132,11 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
       (orientation() === 'vertical' ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight']).includes(keyboard.key);
     if (!recognized) return;
     keyboard.preventDefault();
-    const next = getNextEnabledIndex(index, keyboard.key, tabs.map((_, i) => ({ disabled: unreachable(i) })), getDirection(list), orientation());
+    const next = getNextEnabledIndex(index, keyboard.key, tabs.map((item, i) => ({ disabled: isDisabled(item) || hidden.has(i) })), getDirection(list), orientation());
     if (next < 0) return;
-    if (!manual) select(values[next]!);
-    tabs[next]!.focus(); reveal(next, true);
+    if (!manual) select(values[next]!); else render(next);
+    tabs[next]!.focus();
+    if (!overflowEnabled()) tabs[next]!.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   });
   scope.listen(details, 'click', event => {
     if (blocked()) { event.preventDefault(); details.open = false; return; }
@@ -180,16 +165,16 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
     hidden = new Set(indices);
     menu.replaceChildren(...indices.map(index => overflowButtons[index]!));
     if (!hidden.size) details.open = false;
-    render(); reveal(selected, false);
+    render();
     if (focusedTab >= 0 && hidden.has(focusedTab) && !blocked()) summary.focus({preventScroll: true});
-    else if (focusInDisclosure && focusedOverflow >= 0 && !hidden.has(focusedOverflow)) {
-      details.open = false; tabs[focusedOverflow]!.focus({preventScroll: true});
+    else if (focusInDisclosure && focusedOverflow >= 0 && !hidden.has(focusedOverflow) && !isDisabled(tabs[focusedOverflow]!)) {
+      details.open = false; render(focusedOverflow); tabs[focusedOverflow]!.focus({preventScroll: true});
     } else if (focusInDisclosure && !hidden.size) {
       const target = selected >= 0 && !isDisabled(tabs[selected]!) ? selected : firstVisible();
       tabs[target]?.focus({preventScroll: true});
     } else if (focusInDisclosure && !blocked()) {
       // Replacing the disclosure's children can blur a retained destination too.
-      if (activeElement && menu.contains(activeElement)) (activeElement as HTMLElement).focus({preventScroll: true});
+      if (activeElement && menu.contains(activeElement) && !isDisabled(activeElement)) (activeElement as HTMLElement).focus({preventScroll: true});
       else summary.focus({preventScroll: true});
     }
   });
@@ -205,6 +190,6 @@ export function createTabs(root: HTMLElement, options: TabsOptions = {}): TabsCo
     }
     scope.add(() => mutations.disconnect());
   }
-  render(); reveal(selected, false);
+  render();
   return { get value() { return values[selected] ?? ''; }, select, destroy: () => scope.destroy() };
 }

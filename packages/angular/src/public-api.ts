@@ -92,12 +92,9 @@ export { HwStepProgressComponent } from './step-progress';
 
 export { HwBreadcrumbComponent } from './breadcrumb';
 export { HwPaginationComponent } from './pagination';
-export { HwPageNavigationComponent } from './page-navigation';
 export { HwStepperComponent } from './stepper';
 export { HwTabComponent, HwTabsComponent } from './tabs';
-export { HwTabContentDirective, HwTabLabelDirective } from './tabs';
 export type { HwBreadcrumbItem } from './breadcrumb';
-export type { HwPageNavigationLink } from './page-navigation';
 export type { HwStepItem } from './stepper';
 export { HwNavigationDrawerComponent } from './navigation-drawer';
 export type { HwNavigationDrawerItem } from './navigation-drawer';

@@ -68,17 +68,15 @@ export function createTreeView(root: HTMLElement, options: TreeViewOptions = {})
       if (name) toggle.setAttribute('aria-label', name); else { toggle.removeAttribute('aria-label'); requireText('TreeView', input, undefined); }
       icon?.setAttribute('data-icon', open ? 'minus-sign' : 'add-01');
     });
-    // Tab enters the tree at an item that can be chosen. While the focus is in the tree, its place is the item that has it, also an unavailable one.
-    const reachable = visible().filter(item => !isDisabled(item) || item === root.ownerDocument.activeElement);
-    if (!reachable.some(item => item.dataset.hwValue === focused)) focused = (reachable.find(item => item.dataset.hwValue === value) ?? reachable.find(item => !isDisabled(item)))?.dataset.hwValue ?? '';
-    items.forEach(item => { item.setAttribute('aria-selected', String(item.dataset.hwValue === value)); item.tabIndex = !blocked(root) && item.dataset.hwValue === focused ? 0 : -1; });
+    const available = visible().filter(item => !isDisabled(item));
+    if (!available.some(item => item.dataset.hwValue === focused)) focused = available.find(item => item.dataset.hwValue === value)?.dataset.hwValue ?? available[0]?.dataset.hwValue ?? '';
+    items.forEach(item => { item.setAttribute('aria-selected', String(item.dataset.hwValue === value)); item.tabIndex = !blocked(root) && !isDisabled(item) && item.dataset.hwValue === focused ? 0 : -1; });
   };
-  const focus = (next: string) => { if (scope.destroyed || blocked(root)) return; const item = visible().find(item => item.dataset.hwValue === next); if (!item) return; if (!isDisabled(item)) { focused = next; render(); } item.focus(); };
+  const focus = (next: string) => { if (scope.destroyed || blocked(root)) return; const item = visible().find(item => item.dataset.hwValue === next && !isDisabled(item)); if (!item) return; focused = next; render(); item.focus(); };
   const select = (next: string) => { const item = visible().find(item => item.dataset.hwValue === next); if (scope.destroyed || !item || blocked(root) || readOnly(root) || isDisabled(item) || next === value) return; value = next; focused = next; render(); emit<'TreeView'>(root, { value }); options.onValueChange?.(value); };
   const toggle = (next: string) => { const item = items.find(item => item.dataset.hwValue === next); if (scope.destroyed || !item || !branches.has(item) || blocked(root) || isDisabled(item)) return; const closing = expanded.has(next); const restoreFocus = closing && within(items.find(candidate => candidate.contains(root.ownerDocument.activeElement)), item); if (closing) expanded.delete(next); else expanded.add(next); const focusedItem = items.find(item => item.dataset.hwValue === focused); if (closing && within(focusedItem, item)) focused = next; render(); if (restoreFocus) item.focus(); emit<'TreeView'>(root, { expanded: [...expanded] }); options.onExpandedChange?.([...expanded]); };
   const typeahead = createTypeahead(); scope.add(() => typeahead.reset());
-  scope.listen(root, 'focusin', event => { const item = eventElement(event)?.closest<HTMLElement>('[role="treeitem"]'); if (item && items.includes(item)) { focused = item.dataset.hwValue!; render(); } });
-  scope.listen(root, 'focusout', event => { const item = eventElement(event); if (item && items.includes(item as HTMLElement) && isDisabled(item)) render(); });
+  scope.listen(root, 'focusin', event => { const item = eventElement(event)?.closest<HTMLElement>('[role="treeitem"]'); if (item && items.includes(item) && !isDisabled(item)) { focused = item.dataset.hwValue!; render(); } });
   scope.listen(root, 'click', event => {
     const target = eventElement(event); const item = target?.closest<HTMLElement>('[role="treeitem"]'); if (!item || !items.includes(item) || blocked(root) || isDisabled(item)) return;
     if (target?.closest('[data-hw-tree-toggle]')) { event.preventDefault(); toggle(item.dataset.hwValue!); focus(item.dataset.hwValue!); }
@@ -86,13 +84,13 @@ export function createTreeView(root: HTMLElement, options: TreeViewOptions = {})
   });
   scope.listen(root, 'keydown', event => {
     const key = event as KeyboardEvent; const item = eventElement(event)?.closest<HTMLElement>('[role="treeitem"]');
-    if (!item || !items.includes(item) || blocked(root) || key.altKey || key.ctrlKey || key.metaKey || key.isComposing) return;
+    if (!item || !items.includes(item) || blocked(root) || isDisabled(item) || key.altKey || key.ctrlKey || key.metaKey || key.isComposing) return;
     const current = visible(); const index = current.indexOf(item); const rtl = getDirection(root) === 'rtl'; const id = item.dataset.hwValue!;
-    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key.key)) { key.preventDefault(); const next = getNextEnabledIndex(index, key.key, current.map(() => ({})), 'ltr', 'vertical', false); if (current[next]) focus(current[next]!.dataset.hwValue!); }
-    else if (key.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) { key.preventDefault(); if (branches.has(item)) { if (!expanded.has(id)) toggle(id); else focus(current.find(candidate => parent(candidate) === item)!.dataset.hwValue!); } }
-    else if (key.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) { key.preventDefault(); if (branches.has(item) && expanded.has(id) && !isDisabled(item)) toggle(id); else { const ancestor = parent(item); if (ancestor) focus(ancestor.dataset.hwValue!); } }
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key.key)) { key.preventDefault(); const next = getNextEnabledIndex(index, key.key, current.map(item => ({disabled: isDisabled(item)})), 'ltr', 'vertical', false); if (current[next]) focus(current[next]!.dataset.hwValue!); }
+    else if (key.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) { key.preventDefault(); if (branches.has(item)) { if (!expanded.has(id)) toggle(id); else { const child = current.find(candidate => parent(candidate) === item && !isDisabled(candidate)); if (child) focus(child.dataset.hwValue!); } } }
+    else if (key.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) { key.preventDefault(); if (branches.has(item) && expanded.has(id)) toggle(id); else { const ancestor = parent(item); if (ancestor) focus(ancestor.dataset.hwValue!); } }
     else if (key.key === 'Enter' || key.key === ' ') { key.preventDefault(); select(id); }
-    else if (isTypeaheadKey(key)) { const next = typeahead.next(key.key, current.map(labelOf), index); if (next >= 0) { key.preventDefault(); focus(current[next]!.dataset.hwValue!); } }
+    else if (isTypeaheadKey(key)) { const next = typeahead.next(key.key, current.map(labelOf), index, position => isDisabled(current[position]!)); if (next >= 0) { key.preventDefault(); focus(current[next]!.dataset.hwValue!); } }
   });
   watchDisabled(scope, root, render); render(); return { get value() { return value; }, get expanded() { return [...expanded]; }, select, toggle, focus, destroy: () => scope.destroy() };
 }

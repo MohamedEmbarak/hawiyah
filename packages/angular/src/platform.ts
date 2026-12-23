@@ -16,10 +16,6 @@ export function observeHost(start: (host: HTMLElement) => { destroy(): void }): 
   inject(DestroyRef).onDestroy(() => observer?.destroy());
 }
 
-/** Keeps the browser from what it does itself with an event. When hydration plays an event again, the browser has already done
- * it, and Angular reports a call of `preventDefault` there: its phase is then `EventPhase.REPLAY`. */
-export function preventDefault(event: Event): void { if (event.eventPhase !== 101) event.preventDefault(); }
-
 /** Validation never depends on text: a constraint whose message the application did not
  * supply still blocks submission, with a single space as its custom validity. */
 export function setConstraintValidity(element: HTMLInputElement | undefined, violated: boolean, message: string | null | undefined): void {
