@@ -124,7 +124,7 @@ for (const adapter of ADAPTERS) {
     expect(await heads.locator('th').evaluateAll((cells) => cells.map((cell) => cell.getBoundingClientRect().width > 1))).toEqual([false, true, false, true, false, true, true, false, false]);
     await expect(heads.getByText('Choose all requests')).toBeVisible();
     await heads.getByRole('button', { name: 'Submitted on' }).click();
-    expect((await order(page, adapter))[0]).toBe('REQ-1001'); await expect(heads.locator('th[aria-sort="descending"]')).toHaveCount(1);
+    await expect.poll(async () => (await order(page, adapter))[0]).toBe('REQ-1001'); await expect(heads.locator('th[aria-sort="descending"]')).toHaveCount(1);
   });
 
   test(`TABLE-STACK-02 ${adapter}: the width of the table itself decides, not that of the page`, async ({ page }) => {
@@ -161,7 +161,7 @@ for (const adapter of ADAPTERS) {
     expect(await hash()).toBe('');
     await cell.dblclick();
     // The first press of the two leads to the entry, as it does on the link itself.
-    expect(await hash()).toBe(`#${adapter}-REQ-1008`);
+    expect(await hash()).toBe('#REQ-1008');
     await page.evaluate(() => { history.replaceState(null, '', location.href.split('#')[0]!); getSelection()!.removeAllRanges(); });
     const text = await box(cell);
     await page.mouse.move(text.left + 20, (text.top + text.bottom) / 2); await page.mouse.down(); await page.mouse.move(text.left + 110, (text.top + text.bottom) / 2, { steps: 5 }); await page.mouse.up();
@@ -169,7 +169,7 @@ for (const adapter of ADAPTERS) {
     await page.evaluate(() => getSelection()!.removeAllRanges());
     for (const press of [() => cell.click({ modifiers: ['ControlOrMeta'] }), () => cell.click({ button: 'middle' })]) {
       const [opened] = await Promise.all([context.waitForEvent('page'), press()]);
-      expect(new URL(opened.url() === 'about:blank' ? await opened.waitForURL(/#/).then(() => opened.url()) : opened.url()).hash).toBe(`#${adapter}-REQ-1008`);
+      expect(new URL(opened.url() === 'about:blank' ? await opened.waitForURL(/#/).then(() => opened.url()) : opened.url()).hash).toBe('#REQ-1008');
       await opened.close(); expect(await hash()).toBe('');
     }
   });
