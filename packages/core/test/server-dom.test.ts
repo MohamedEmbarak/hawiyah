@@ -1,10 +1,15 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createAccordionMotion } from '../src/accordion-motion.js';
 import { observeContentNavigation } from '../src/content-navigation.js';
+import { observeFieldFocus } from '../src/field-focus.js';
 import { observeFieldValue } from '../src/field-value.js';
 import { observeFormReset } from '../src/form-reset.js';
 import { observeReadonlyChoice } from '../src/readonly-choice.js';
+import { observeReadonlySelect } from '../src/readonly-select.js';
+import { observeRequiredMessage } from '../src/required-message.js';
+import { createRovingFocus } from '../src/roving-focus.js';
 import { observeTabOverflow } from '../src/tab-overflow.js';
+import { getFirstInvalidControl, observeFormSubmit } from '../src/validation.js';
 
 // Server DOM implementations (the one bundled with Angular's platform-server, for example)
 // have timers but no layout, no getRootNode and array-like, non-iterable child collections.
@@ -74,4 +79,16 @@ it('creates accordion motion when child collections are not iterable and getRoot
   expect(details.open).toBe(false); expect(content!.hasAttribute('inert')).toBe(true);
   motion.destroy();
   expect(summary!.hasAttribute('aria-expanded')).toBe(false);
+});
+
+it('[SERVER-DOM-01] adds no listener and writes nothing where the DOM has no getRootNode, no validity and no observers', () => {
+  document.body.innerHTML = '<form><div><select data-hw-readonly="true" required><option value="">-</option></select><input type="radio" name="x" required><button>One</button></div></form>';
+  const authored = document.body.innerHTML, field = document.querySelector('div')!, select = document.querySelector('select')!, radio = document.querySelector('input')!, form = document.querySelector('form')!, view = document.defaultView!, { MutationObserver } = view;
+  for (const element of [field, select, radio, form]) without(element, 'getRootNode', 'setCustomValidity', 'willValidate', 'validity', 'elements');
+  view.MutationObserver = undefined as unknown as typeof MutationObserver;
+  const listen = vi.spyOn(EventTarget.prototype, 'addEventListener'), never = () => { throw new Error('unreachable'); };
+  const helpers = [createRovingFocus(field), observeRequiredMessage([select, radio], () => 'Choose'), observeReadonlySelect(select), observeFormSubmit(select, never), observeFieldFocus(field, { enter: never, release: never, leave: never })];
+  for (const helper of helpers) { if ('refresh' in helper) helper.refresh(); helper.destroy(); helper.destroy(); }
+  expect(listen).not.toHaveBeenCalled(); expect(document.body.innerHTML).toBe(authored); expect(getFirstInvalidControl(form)).toBeNull();
+  listen.mockRestore(); view.MutationObserver = MutationObserver;
 });

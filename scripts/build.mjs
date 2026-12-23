@@ -69,6 +69,9 @@ if (only && (!only.length || only.some((name) => !packageNames.includes(name))))
 }
 if ((!only || only.includes("tokens")) && existsSync(resolve(root, "packages/tokens/scripts/generate.mjs")))
   run("node", ["packages/tokens/scripts/generate.mjs"]);
+// The names of the packaged icons, for the type IconName.
+if (!only || only.includes("core"))
+  run("node", ["packages/core/scripts/generate-icons.mjs"]);
 for (const name of packageNames.filter((name) => !only || only.includes(name))) {
   const cwd = resolve(root, "packages", name);
   if (!existsSync(resolve(cwd, "package.json"))) continue;

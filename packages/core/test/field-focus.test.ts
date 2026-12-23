@@ -70,6 +70,67 @@ describe('observeFieldFocus', () => {
   });
 });
 
+describe('observeFieldFocus with release', () => {
+  function observeAll(field = element('group')) {
+    const calls: string[] = [];
+    observers.push(observeFieldFocus(field, { enter: () => { calls.push('enter'); }, release: () => { calls.push('release'); }, leave: () => { calls.push('leave'); } }));
+    return calls;
+  }
+
+  it('[FIELD-RELEASE-01] runs when the press that takes the focus ends and before its click, and leave after the click', async () => {
+    const calls = observeAll(); element('next').addEventListener('mouseup', () => { calls.push('mouseup'); }); element('next').addEventListener('click', () => { calls.push('click'); });
+    element('year').focus(); await settle(); press('next'); await settle(); expect(calls).toEqual(['enter']);
+    send('next', 'mouseup'); send('next', 'click'); expect(calls).toEqual(['enter', 'release', 'mouseup', 'click']); await settle(); expect(calls).toEqual(['enter', 'release', 'mouseup', 'click', 'leave']);
+  });
+
+  it('[FIELD-RELEASE-02] runs at once, before leave, when a key or a script moves the focus, and not for a move inside or another window', async () => {
+    const calls = observeAll(); element('month').focus(); await settle();
+    element('year').focus(); expect(calls).toEqual(['enter']);
+    vi.spyOn(document, 'hasFocus').mockReturnValueOnce(false); element('year').dispatchEvent(new FocusEvent('focusout', { bubbles: true })); expect(calls).toEqual(['enter']);
+    element('next').focus(); expect(calls).toEqual(['enter', 'release', 'leave']); await settle(); expect(calls).toEqual(['enter', 'release', 'leave']);
+  });
+
+  it('[FIELD-RELEASE-03] puts the value into the data of the submit button that is pressed, and lifts what would block the submission', async () => {
+    document.body.innerHTML = '<form><div id="field"><input id="draft"><input type="hidden" name="tag" disabled></div><button id="send" name="send" value="yes">Send</button></form>';
+    const draft = element('draft') as HTMLInputElement, tag = document.querySelector<HTMLInputElement>('[name="tag"]')!, sent: string[][] = [];
+    document.querySelector('form')!.addEventListener('submit', event => { event.preventDefault(); sent.push([...new FormData(event.target as HTMLFormElement, event.submitter)].map(([name, value]) => `${name}=${String(value)}`)); });
+    observers.push(observeFieldFocus(element('field'), { release: () => { tag.value = draft.value; tag.disabled = false; draft.setCustomValidity(''); } }));
+    draft.focus(); draft.value = 'permits'; draft.setCustomValidity('Enter a word'); await settle();
+    press('send'); send('send', 'mouseup'); element('send').click(); expect(sent).toEqual([['tag=permits', 'send=yes']]);
+  });
+
+  it('[FIELD-RELEASE-04] waits for a click that brings the focus back: on the field itself, on a label of it and on the label of a group', async () => {
+    const calls = observeAll(); element('year').focus(); await settle();
+    // The empty area of the field, whose click the component answers with focus.
+    press('group'); send('group', 'mouseup'); expect(calls).toEqual(['enter']); send('group', 'click'); element('year').focus(); await settle(); expect(calls).toEqual(['enter', 'enter']);
+    press('part'); send('part', 'mouseup'); send('part', 'click'); element('month').focus(); await settle(); expect(calls).toEqual(['enter', 'enter', 'enter']);
+    observers.push(bindGroupLabel(element('group'), () => element('month').focus()));
+    press('label'); send('label', 'mouseup'); send('label', 'click'); expect(document.activeElement).toBe(element('month')); await settle(); expect(calls).toEqual(['enter', 'enter', 'enter', 'enter']);
+    // The click did not bring it back after all, and a link inside the label takes it away.
+    press('group'); send('group', 'mouseup'); expect(calls).toHaveLength(4); await settle(); expect(calls.slice(4)).toEqual(['release', 'leave']);
+    element('year').focus(); await settle(); const link = element('label').querySelector('a')!; link.id = 'link'; press('link'); send('link', 'mouseup'); expect(calls.slice(6)).toEqual(['enter', 'release']); await settle(); expect(calls.slice(6)).toEqual(['enter', 'release', 'leave']);
+  });
+
+  it.each([['dragend', {}], ['contextmenu', {}], ['mousemove', { buttons: 0 }], ['keydown', {}]] as const)('[FIELD-RELEASE-05] runs with %s when that ends the press', async (type, init) => {
+    const calls = observeAll(); element('year').focus(); await settle(); press('next'); send('next', 'mousemove', { buttons: 1 }); expect(calls).toEqual(['enter']);
+    send('next', type, init); expect(calls).toEqual(['enter', 'release']); send('next', 'mouseup'); expect(calls).toEqual(['enter', 'release']); await settle(); expect(calls).toEqual(['enter', 'release', 'leave']);
+  });
+
+  it('[FIELD-RELEASE-06] leaves no timer and no call after destroy', async () => {
+    const calls = observeAll(), clear = vi.spyOn(window, 'clearTimeout'), set = vi.spyOn(window, 'setTimeout'); element('year').focus(); await settle();
+    press('next'); send('next', 'mouseup'); expect(calls).toEqual(['enter', 'release']); const timer = set.mock.results.at(-1)!.value as number;
+    const observer = observers.pop()!; observer.destroy(); observer.destroy(); expect(clear).toHaveBeenCalledWith(timer); await settle(); expect(calls).toEqual(['enter', 'release']);
+    element('year').focus(); const late = observeAll(); await settle(); press('next'); observers.pop()!.destroy(); send('next', 'mouseup'); await settle(); expect(late).toEqual(['enter']);
+  });
+
+  it('[FIELD-RELEASE-07] tells nothing more when release has ended the observer', async () => {
+    const end = () => { const calls: string[] = [], observer = observeFieldFocus(element('group'), { release: () => { calls.push('release'); observer.destroy(); }, leave: () => { calls.push('leave'); } }); observers.push(observer); return calls; };
+    element('year').focus(); const byKey = end(); await settle(); element('next').focus(); await settle(); expect(byKey).toEqual(['release']);
+    element('year').focus(); const byPress = end(); await settle(); press('next'); const timers = vi.spyOn(window, 'setTimeout'); send('next', 'mouseup'); expect(timers).not.toHaveBeenCalled(); await settle(); expect(byPress).toEqual(['release']);
+    element('year').focus(); const byScript = end(); await settle(); press('group'); send('group', 'mouseup'); await settle(); expect(byScript).toEqual(['release']);
+  });
+});
+
 describe('bindGroupLabel', () => {
   it('[GROUP-LABEL-01] moves focus for a click on the label of the group, and on its text', () => {
     observers.push(bindGroupLabel(element('group'), () => element('month').focus()));

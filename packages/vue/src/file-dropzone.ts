@@ -2,7 +2,7 @@ import { defineComponent, h, mergeProps, ref } from "vue";
 import type { PropType } from "vue";
 import { evaluateFileSelection } from "@hawiyah/core";
 import { isDisabled, isFileDrag } from "@hawiyah/core/internal";
-import { decorationProps, joinIds, needText, optionalText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset } from "./shared.js";
+import { decorationProps, joinIds, needText, optionalText, ownText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset } from "./shared.js";
 
 export const FileDropzone = defineComponent({
   name: "HwFileDropzone",
@@ -15,10 +15,10 @@ export const FileDropzone = defineComponent({
     multiple: Boolean,
     /** Largest accepted file in bytes. */
     maxSize: Number,
-    dropLabel: { type: String, required: true },
-    getSelectedMessage: Function as PropType<(files: readonly File[]) => string>,
+    dropLabel: String,
+    getSelectedMessage: [String, Function] as PropType<string | ((files: readonly File[]) => string)>,
     /** Error text for a rejected batch; required when accept or maxSize is set. */
-    getRejectedMessage: Function as PropType<(rejected: readonly File[]) => string>,
+    getRejectedMessage: [String, Function] as PropType<string | ((rejected: readonly File[]) => string)>,
   },
   emits: {
     "update:files": (_files: File[]) => true,
@@ -67,7 +67,7 @@ export const FileDropzone = defineComponent({
     };
     return () => {
       const id = field.id.value;
-      const dropLabel = needText("FileDropzone", "dropLabel", props.dropLabel);
+      const dropLabel = needText("FileDropzone", "dropLabel", props.dropLabel), selectedMessage = ownText("FileDropzone", "getSelectedMessage", props.getSelectedMessage);
       const restricted = Boolean(props.accept) || props.maxSize != null;
       if (restricted) needText("FileDropzone", "getRejectedMessage", props.getRejectedMessage, "accept or maxSize is set");
       const message = props.error || !rejected.value.length ? undefined
@@ -126,7 +126,7 @@ export const FileDropzone = defineComponent({
                 select((event.target as HTMLInputElement).files),
             }),
           ),
-          props.getSelectedMessage && h("p", { role: "status" }, selection.value.length ? textOf("FileDropzone", "getSelectedMessage", props.getSelectedMessage, [selection.value]) : undefined),
+          selectedMessage && h("p", { role: "status" }, selection.value.length ? optionalText(selectedMessage(selection.value)) : undefined),
           slots.default?.(),
           props.hint && h("p", { class: "hw-hint", id: `${id}-hint` }, props.hint),
           errorText && h("p", { class: "hw-error", id: `${id}-error`, role: message ? "alert" : undefined }, errorText),

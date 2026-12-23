@@ -1,6 +1,6 @@
 import { Component, forwardRef, Input } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
-import { hasText, setCheckboxGroupValidity, toggleOption } from '@hawiyah/core/internal';
+import { setCheckboxGroupValidity, toggleOption } from '@hawiyah/core/internal';
 import { choiceGroupTemplate, HwChoiceGroup } from './choice-group';
 import { HwTexts } from './text';
 
@@ -14,6 +14,7 @@ export class HwCheckboxGroupComponent extends HwChoiceGroup<string[], readonly s
   /** Required text when `required` is set. */
   @Input() requiredMessage = '';
   protected readonly texts = new HwTexts('hw-checkbox-group');
+  constructor() { super(); this.texts.watch(() => this.validate()); }
   protected selected(value: string): boolean { return this.value.includes(value); }
   protected choose(value: string, checked: boolean): void { this.pick(toggleOption(this.options, this.value, value, checked)); }
   protected get satisfied(): boolean { const enabled = this.options.filter(option => !option.disabled); return !this.required || this.disabled || !enabled.length || enabled.some(option => this.selected(option.value)); }
@@ -27,5 +28,5 @@ export class HwCheckboxGroupComponent extends HwChoiceGroup<string[], readonly s
   protected override settle(): void { this.validate(); super.settle(); }
   protected override syncDom(): void { super.syncDom(); this.validate(); }
   // A missing message still blocks submission.
-  private validate(): void { if (this.browser) setCheckboxGroupValidity(this.inputs(), this.required ? hasText(this.requiredMessage) ? this.requiredMessage : ' ' : ''); }
+  private validate(): void { if (this.browser) setCheckboxGroupValidity(this.inputs(), this.required ? this.texts.need('requiredMessage', this.requiredMessage, 'required is set') ?? ' ' : ''); }
 }

@@ -1,6 +1,7 @@
 import { defineComponent, h, mergeProps } from 'vue';
 import type { PropType } from 'vue';
 import type { HeadingLevel } from '@hawiyah/core';
+import { Icon } from './icon.js';
 import { headingTag, needText } from './shared.js';
 
 export const MobileTopBar = defineComponent({
@@ -12,7 +13,7 @@ export const MobileTopBar = defineComponent({
     backHref: String, backLabel: String,
   },
   setup(props, { attrs, slots }) { return () => h('header', mergeProps(attrs, { class: 'hw-mobile-top-bar', 'data-variant': props.variant }), [
-    (slots.leading || props.backHref) && h('div', { class: 'hw-mobile-top-bar-leading' }, slots.leading?.() ?? [h('a', { class: 'hw-mobile-top-bar-back', href: props.backHref, 'aria-label': needText('MobileTopBar', 'backLabel', props.backLabel, 'backHref is set') }, h('span', { class: 'hw-icon', 'data-icon': 'arrow-left-01', 'data-directional': 'true', 'aria-hidden': 'true' }))]),
+    (slots.leading || props.backHref) && h('div', { class: 'hw-mobile-top-bar-leading' }, slots.leading?.() ?? [h('a', { class: 'hw-mobile-top-bar-back', href: props.backHref, 'aria-label': needText('MobileTopBar', 'backLabel', props.backLabel, 'backHref is set') }, h(Icon, { name: 'arrow-left-01' }))]),
     h('div', { class: 'hw-mobile-top-bar-copy' }, [h(headingTag(props.headingLevel, 1), { class: 'hw-mobile-top-bar-title' }, slots.title?.() ?? props.title), (props.subtitle || slots.subtitle) && h('p', { class: 'hw-mobile-top-bar-subtitle' }, slots.subtitle?.() ?? props.subtitle)]),
     slots.actions && h('div', { class: 'hw-mobile-top-bar-actions' }, slots.actions()), slots.default?.(),
   ]); },

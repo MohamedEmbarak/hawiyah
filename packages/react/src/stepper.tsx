@@ -10,9 +10,9 @@ interface StepperBaseProps extends ComponentPropsWithRef<'ol'> {
   /** Zero-based active step; -1 means not started, items.length means complete. Overrides current. */
   activeIndex?: number;
   /** Visually hidden state text after the label of a complete step. */
-  completeLabel: string;
+  completeLabel?: string;
   /** Visually hidden state text after the label of an upcoming step. */
-  upcomingLabel: string;
+  upcomingLabel?: string;
 }
 export type StepperProps = StepperBaseProps & RootName;
 export function Stepper({ items, current, activeIndex, completeLabel, upcomingLabel, label, className, ...props }: StepperProps) {

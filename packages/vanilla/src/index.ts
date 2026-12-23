@@ -117,6 +117,7 @@ export type { ErrorSummaryOptions, ErrorSummaryController, ErrorSummaryItem } fr
 
 import { enhanceWith, runningController, type Controller, type EnhanceOptions } from './enhance.js';
 export type { EnhanceOptions };
+export type { HawiyahCommonTexts, HawiyahSettings, HawiyahTexts } from '@hawiyah/core';
 
 // The controllers that enhance() starts, one line for each: the name written in data-hw and the factory. A new controller
 // adds its line, and is started, observed and typed by it. The guides read these names from the built file, so the table
@@ -175,7 +176,8 @@ const ownValidity = ['checkbox-group', 'combobox', 'date-fields', 'date-picker',
 /** The controller of each hook: `HwControllerMap['tabs']` is `TabsController`. */
 export type HwControllerMap = { [Name in keyof typeof factories]: ReturnType<(typeof factories)[Name]> };
 
-/** Enhance existing semantic HTML; call the returned function before removing it. */
+/** Enhance existing semantic HTML; call the returned function before removing it. The options also give the common texts, the
+ * language and the calendar once for every controller in the root. */
 export function enhance(root?: ParentNode, options?: EnhanceOptions): () => void {
   return enhanceWith(factories, ownValidity, root, options);
 }

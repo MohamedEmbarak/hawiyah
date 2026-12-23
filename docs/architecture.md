@@ -73,7 +73,7 @@ React inputs preserve native input props and events. Angular form controls imple
 
 ## Internationalization
 
-The packages contain no user-visible strings and choose no locale. Every text a component places itself is an input the application supplies, with the same name in every adapter; see [CONTRACT.md](../CONTRACT.md#text-and-localisation). The core uses `Intl` for general number and timestamp formatting with the locale the caller passes, and explicit calendar, numbering system, and time-zone options. There is no default locale: `formatNumber`, `formatDate`, `sortRows`, `getCalendarMonth`, and `formatCalendarDate` throw a `TypeError` without one. Direction is supplied separately from locale.
+The packages contain no user-visible strings and choose no locale. Every text a component places itself is an input the application supplies, with the same name in every adapter; what means the same in every component, the locale and the calendar are written once in the provider of the adapter; see [CONTRACT.md](../CONTRACT.md#common-texts-language-and-calendar). The core uses `Intl` for general number and timestamp formatting with the locale the caller passes, and explicit calendar, numbering system, and time-zone options. There is no default locale: `formatNumber`, `formatDate`, `sortRows`, `getCalendarMonth`, and `formatCalendarDate` throw a `TypeError` without one. Direction is supplied separately from locale.
 
 ```ts
 import { formatDate, formatNumber } from '@hawiyah/core';

@@ -203,8 +203,9 @@ describe('required multiple toggle group', () => {
 it('[TYPE-01] the removed names are gone from the types', () => {
   expectTypeOf<AccordionItem>().not.toHaveProperty('onOpenChange'); expectTypeOf<AccordionItem>().not.toHaveProperty('defaultOpen'); expectTypeOf<AccordionProps>().toHaveProperty('onExpandedChange');
   expectTypeOf<CarouselProps['index']>().toEqualTypeOf<number | undefined>(); expectTypeOf<CalendarProps['onMonthChange']>().toEqualTypeOf<((month: string) => void) | undefined>();
-  expectTypeOf<{ multiple: true; required: true; label: string; options: [] }>().not.toMatchTypeOf<ToggleGroupProps>();
-  expectTypeOf<Extract<DatePickerProps, { calendarSwitchable: false }>['hijriLabel']>().toEqualTypeOf<string | undefined>();
+  // HawiyahProvider can give these two, so the types do not ask for them; a name that is not a common text is asked for.
+  expectTypeOf<{ multiple: true; required: true; label: string; options: [] }>().toMatchTypeOf<ToggleGroupProps>(); expectTypeOf<DatePickerProps['hijriLabel']>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<{ multiple: true; required: true; options: [] }>().not.toMatchTypeOf<ToggleGroupProps>();
   const Controlled = () => { const [index, setIndex] = useState(0); return <Carousel slides={[]} index={index} onIndexChange={setIndex} label="" previousLabel="" nextLabel="" indicatorsLabel="" emptyLabel="" getSlideLabel={String} />; };
   expect(Controlled).toBeTypeOf('function');
 });

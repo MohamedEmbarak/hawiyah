@@ -10,14 +10,14 @@ import {useFormReset} from './expanded-shared.js';
 
 interface SearchFieldBaseProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'onSearch' | 'label'> {
   value?: string; defaultValue?: string; onValueChange?: (value: string) => void;
-  clearLabel: string; maxSuggestions?: number; onSearch?: (query: string) => void;
+  clearLabel?: string; maxSuggestions?: number; onSearch?: (query: string) => void;
 }
 /** The field and its suggestion list are named by `label` (or aria-label / aria-labelledby).
  * `searchLabel` names the search button and is required with `showSearchButton`;
  * `getResultsMessage` announces the suggestion count and is required with `suggestions`. */
 export type SearchFieldProps = SearchFieldBaseProps & FieldName
-  & ({ showSearchButton?: false; searchLabel?: string } | { showSearchButton?: boolean; searchLabel: string })
-  & ({ suggestions?: undefined; getResultsMessage?: (count: number) => string } | { suggestions?: readonly string[]; getResultsMessage: (count: number) => string });
+  & { showSearchButton?: boolean; searchLabel?: string }
+  & { suggestions?: readonly string[]; getResultsMessage?: string | ((count: number) => string) };
 export function SearchField({value, defaultValue = '', onValueChange, clearLabel, suggestions, maxSuggestions = 8, getResultsMessage, onSearch, showSearchButton = false, searchLabel, label, hint, error, ref, onChange, onKeyDown, onFocus, onBlur, onCompositionStart, onCompositionEnd, ...props}: SearchFieldProps) {
   const names = {clear: copy('SearchField', 'clearLabel', clearLabel), search: showSearchButton ? copy('SearchField', 'searchLabel', searchLabel, 'showSearchButton is on') : undefined, results: suggestions !== undefined ? copy('SearchField', 'getResultsMessage', getResultsMessage, 'suggestions are given') : undefined};
   if (!props['aria-label'] && !props['aria-labelledby']) copy('SearchField', 'label', label);

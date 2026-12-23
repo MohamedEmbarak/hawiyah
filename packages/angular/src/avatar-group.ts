@@ -12,7 +12,7 @@ export class HwAvatarGroupComponent implements DoCheck {
   /** Name of the group. Required unless the host carries aria-label or aria-labelledby. */
   @Input() label = ''; @Input() items: readonly HwAvatarItem[] = []; @Input() max = 5;
   /** Accessible name of the "+N" marker; count is the number of hidden avatars. */
-  @Input({required: true}) getOverflowLabel!: (count: number) => string;
+  @Input() getOverflowLabel?: string | ((count: number) => string);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly role = injectHostAttribute('role'); private readonly name = injectHostAttribute('aria-label');
   ngDoCheck(): void { this.role.set('group'); this.name.set(this.label || null); if (!this.label && !hostHasName(this.host)) this.texts.need('label', this.label); }

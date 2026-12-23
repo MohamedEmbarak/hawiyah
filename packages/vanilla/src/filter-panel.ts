@@ -1,6 +1,7 @@
 import type { AppliedFilterItem } from '@hawiyah/core';
-import { closeFilterPanel, createCleanup, observeFilterPanel, prepareAppliedFilterFocus, requireText } from '@hawiyah/core/internal';
-import { emit, ensureId, eventElement, named, nameRoot, remember, required, templated, text, writeText } from './dom.js';
+import { closeFilterPanel, createCleanup, observeFilterPanel, prepareAppliedFilterFocus } from '@hawiyah/core/internal';
+import { emit, ensureId, eventElement, named, nameRoot, remember, required, requireText, templated, text, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 
 export type { AppliedFilterItem } from '@hawiyah/core';
 
@@ -10,7 +11,7 @@ export interface FilterPanelOptions {
   /** Name of the form (data-hw-label), unless the markup names it. Required. */
   label?: string;
   /** Text shown in the toggle while the count is above 0 (data-hw-active-message="{count} active"). Required then. */
-  getActiveMessage?: (count: number) => string;
+  getActiveMessage?: string | ((count: number) => string);
   /** Number of filters in use (data-hw-active-count). Without it an authored .hw-filter-panel-count stays as written. */
   activeCount?: number;
   /** Whether the content shows below 48rem; else the authored data-open, else false. From 48rem it always shows. */
@@ -44,8 +45,11 @@ export function createFilterPanel(form: HTMLFormElement, options: FilterPanelOpt
   let count = toggle.querySelector<HTMLElement>('.hw-filter-panel-count');
   if (count) { const element = count, nodes = [...element.childNodes]; remember(scope, element, ['hidden']); scope.add(() => element.replaceChildren(...nodes)); }
   scope.add(() => { if (count && !authored.some(node => node.contains(count))) toggle.replaceChildren(...authored); });
+  let given: number | undefined;
+  bindSettings(scope, form, 'FilterPanel', () => { if (given !== undefined) setActiveCount(given); });
   const setActiveCount = (active: number) => {
     if (scope.destroyed) return;
+    given = active;
     const message = active > 0 ? activeMessage(active) : undefined;
     const shown = active > 0 && requireText('FilterPanel', 'getActiveMessage', message, 'activeCount is above 0');
     if (shown && !count) { count = form.ownerDocument.createElement('span'); count.className = 'hw-filter-panel-count'; toggle.append(' ', count); }
@@ -93,7 +97,7 @@ export interface AppliedFiltersOptions {
   /** The filters in use. Without it the authored li[data-hw-value] are the items and stay as written. */
   items?: readonly AppliedFilterItem[];
   /** Name of a remove button that has none (data-hw-remove-label="Remove {label}"). Required then. */
-  getRemoveLabel?: (item: AppliedFilterItem) => string;
+  getRemoveLabel?: string | ((item: AppliedFilterItem) => string);
   /** The remove button of a chip was activated. The application removes the item, through setItems or in its own markup. */
   onRemove?: (id: string) => void;
 }
@@ -111,7 +115,10 @@ export function createAppliedFilters(root: HTMLElement, options: AppliedFiltersO
   const removeLabel = templated(root, 'getRemoveLabel', options.getRemoveLabel, (item: AppliedFilterItem) => ({ label: item.label }));
   // An application that authored remove buttons listens to hw:change, so the chips rendered later have them too.
   const removable = !!options.onRemove || !!root.querySelector('.hw-chip > button');
-  const name = (button: HTMLElement, item: AppliedFilterItem) => writeText(button, 'aria-label', 'AppliedFilters', 'getRemoveLabel', removeLabel(item), 'a chip can be removed');
+  // The buttons without a name of their own.
+  const unnamed = new WeakMap<Element, AppliedFilterItem>();
+  const name = (button: HTMLElement, item: AppliedFilterItem) => { unnamed.set(button, item); writeText(button, 'aria-label', 'AppliedFilters', 'getRemoveLabel', removeLabel(item), 'a chip can be removed'); };
+  bindSettings(scope, root, 'AppliedFilters', () => { for (const button of root.querySelectorAll<HTMLElement>('.hw-chip > button')) { const item = unnamed.get(button); if (item) name(button, item); } });
   let pending: { control: Element; focus: () => void } | undefined;
   const settle = () => {
     if (scope.destroyed) return;

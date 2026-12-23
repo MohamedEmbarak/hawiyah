@@ -65,13 +65,17 @@ and none of them has a default label. The application passes every string:
   is projected content or data, as before.
 - Text that a component places itself is a named input. Strings are named
   `...Label` (names and visible labels) or `...Message` (status, live-region and
-  validation text). Templated text is a function input named `get...Label` or
-  `get...Message`; it receives the data and returns the whole string, and the
+  validation text). Templated text is an input named `get...Label` or
+  `get...Message`: a function that receives the data and returns the whole string, or
+  a string with the names of the values in braces (`getPageLabel="الصفحة {page}"`). The
   component adds no words or punctuation to it.
 - Text needed in every use is `@Input({ required: true })`, so a missing one is a
   template type error. Text needed only when a feature is switched on (an
   alert with a bound `(dismissed)`, a required combobox, a header with `mainId`) is an optional
-  input that is required under that condition. The tables below say which.
+  input that is required under that condition. The tables below say which. A text that
+  means the same in every component can be written once with `provideHawiyah`, so its
+  input is optional as well; where the tables call it required, it comes from the input
+  or from the provider.
 - When a required text is missing at run time, the component renders nothing in
   its place and omits the attribute; it does not invent a name or hide the
   control. In development it warns once per component and input through
@@ -83,8 +87,8 @@ and none of them has a default label. The application passes every string:
   `@hawiyah/core`, which hands it to `Intl`. There is no default locale. Calendar
   and DatePicker require it because month names, weekday names and the era come
   from `Intl`; DataTable requires it because text is sorted with a collator. The
-  input is named `locale` in all three and a template without it does not compile
-  (NG8008). A locale that is empty at run time is reported once like a missing
+  input is named `locale` in all three, and `provideHawiyah` can fill it. A locale
+  that is missing at run time is reported once like a missing
   text (`Hawiyah: hw-calendar requires "locale"`), and nothing that `Intl` would
   have produced is rendered: Calendar keeps its root element, hidden input, hint
   and error but renders no toolbar and no grid; DatePicker keeps its field,
@@ -105,6 +109,55 @@ and none of them has a default label. The application passes every string:
 pageLabel = (page: number) => `الصفحة ${page}`;
 gapLabel = (start: number, end: number) => `الصفحات من ${start} إلى ${end}`;
 ```
+
+### Common texts, language and calendar
+
+`provideHawiyah` gives every component below it the texts that mean the same
+everywhere, the `locale` and the `calendar`, so that each is written once. It goes
+into the `providers` of the application, of a route, or of a component or directive
+for a part of the page:
+
+```ts
+import { provideHawiyah, type HawiyahTexts } from '@hawiyah/angular';
+
+const texts: HawiyahTexts = {
+  closeLabel: 'إغلاق',
+  previousLabel: 'السابق',
+  nextLabel: 'التالي',
+  getPageLabel: 'الصفحة {page}',
+  getResultsMessage: count => (count === 0 ? 'لا توجد نتائج' : `عدد النتائج: ${count}`),
+  components: { Dialog: { closeLabel: 'إغلاق النافذة' } },
+};
+
+bootstrapApplication(App, {
+  providers: [provideHawiyah({ texts, locale: 'ar-SA', calendar: 'islamic-umalqura' })],
+});
+```
+
+- The input at a component comes first, then the text for that component under
+  `components`, then the common text. Where all three are missing, the development
+  warning names the component, the input and `provideHawiyah`. The keys of
+  `components` are the names without `Hw` and `Component`, the same in every adapter:
+  `Dialog` for `hw-dialog`.
+- Each option is a value or a signal. A change of the signal updates everything that
+  is shown, an open dialog included.
+- `provideHawiyah(() => ({ … }))` runs in the injection context of the provider and may
+  call `inject`. Use it on a server, where the configuration of the application is one
+  object for all requests and the language comes from the request:
+  `provideHawiyah(() => inject(LanguageService).settings())`.
+- `HawiyahCommonTexts` lists the names with one sentence each. `label`, `title`,
+  `emptyMessage`, `navigationLabel` and the other texts that mean something else in
+  each component stay with the component.
+- A text with a value is a string with names in braces or a function. A function of
+  the provider receives the same values in the same order, as plain strings and
+  numbers: `getExpandLabel: label => …`, while the input of `hw-tree-view` receives the
+  node. Forms of plural need the function.
+- The provider fills texts and adds no part: a text that switches a part on, such as
+  `getSelectedMessage` of `hw-file-dropzone`, is read from the component alone.
+- A provider below another replaces each value that it gets as a whole; texts are not
+  merged. The `providers` of a component reach the content that is projected into it.
+- It does not write `lang` or `dir`; set them on the page or on the part of it. Theme
+  and density of a part are `data-hw-theme` and `data-hw-density`.
 
 Inputs renamed in this release, without aliases: Combobox `validationMessage` →
 `requiredMessage` and `resultsMessage` → `getResultsMessage`; SearchField
@@ -878,6 +931,8 @@ behavior. Readonly controls retain submitted values where HTML permits it.
 | TreeView | String selection; `items: {id,label,disabled?,children?}[]`, `[(expanded)]` (ids of the expanded branches; a value written once is the initial state), `dir`; `label` names the tree and is required unless `aria-label`, `aria-labelledby` or a surrounding `hw-field` names it. Required `getExpandLabel(node)` and `getCollapseLabel(node)` name `button.hw-tree-toggle`, the first child of a branch item: it is for pointer and screen-reader activation, has `tabindex="-1"`, expands or collapses without selecting and leaves focus on the tree item; it also works in a read-only tree. Each item is named by its label element (`aria-labelledby`) and carries `--hw-tree-depth` for its indentation. Roving focus that stops at the first and last item, RTL arrows, Home/End, Enter/Space selection, and type-ahead over the visible nodes (as in Menu). `name`, `form`, `readOnly`, `hint`, `error` and the native reset exist in Angular only in 0.3.0. Caller supplies unique IDs. |
 | Carousel | Required slides; `label` names the region (required unless `aria-label` or `aria-labelledby` is written on `hw-carousel`; both and `aria-describedby` reach `section.hw-carousel`); `[(index)]` (zero-based), `loop=false`, `slides` and optional `slideTemplate` with `{ $implicit: HwCarouselSlide, index }`, `headingLevel` (the slide titles, 3), required one-based `getSlideLabel(position,total)`, `previousLabel`, `nextLabel` and `emptyLabel`. `showIndicators=true` needs `indicatorsLabel`; `carouselDescription` and `slideDescription` (`aria-roledescription`) are optional and rendered only when supplied. On the first and the last slide of a carousel that does not loop the previous / next arrow has `aria-disabled="true"`, keeps focus and ignores activation; both arrows are natively disabled only with fewer than two slides. Inert inactive slides, explicit navigation and no autoplay. [Source and motion notes](../../docs/nic-carousel.md). |
 | `HwLinkDirective / a[hwLink]` | The link is the application's own anchor: `<a hwLink href="/x">Text</a>`. `href`, `routerLink`, `hreflang`, `download`, ARIA and every other native attribute and event stay on the real element, which gets the class `hw-link`. Inputs: `variant: default/neutral/standalone` (no `data-variant` unless given), `current` (writes `aria-current="page"`), `external` (writes `target="_blank"` and adds `noopener noreferrer` to the `rel` the anchor was written with), `disabled`. A disabled link has no `href`, `role="link"`, `aria-disabled="true"` and `tabindex="-1"`; click and auxclick are cancelled before the browser, a router directive or a listener of the application sees them, and the `href` the application last wrote is put back when `disabled` ends. Without these inputs the directive writes none of the attributes: an `aria-current="step"`, `target`, `rel`, `role` or `tabindex` of the application stays. Works with `routerLink` and with core `bindLinkNavigation` (see Client-side routing). The link is a directive only; the former link component is removed (migration under "Changed in 0.3.0 outside form controls"). [States](../../docs/nic-links.md). |
+| Icon — `HwIconComponent` | `hw-icon`; the host is the icon (`hw-icon.hw-icon`). `name: IconName` (required: a packaged name, or an own one), `size: sm/md/lg` (14, 20, 24px; without it the size that the component around it gives, 24px on its own), `label`, `directional`. Hidden from assistive technology; with `label`, or an `aria-label` on the host, it is an image with that name. The arrows to the left, to the right and out of the page turn in a right-to-left page; `[directional]="false"` keeps one that is meant physically. An own drawing is a CSS rule that sets `--hw-icon-image`; in development a warning names an icon without artwork. |
+| FeaturedIcon — `HwFeaturedIconComponent` | `hw-featured-icon`, for an icon larger than 24px; the host is the tile. `icon` (required), `size: sm/md/lg/xl` (32, 40, 48, 56px; `md`), `tone: neutral/primary/info/success/warning/danger` (`primary`), `iconStyle: light/outline/dark` (`light`), `shape: circle/square` (`circle`). Decoration beside a text; an `aria-label` on the host makes it an image. |
 | IconButton | `hw-icon-button`; `label` is the accessible name, required unless `aria-label` or `aria-labelledby` is written on the host (see Names); `aria-describedby` is forwarded as well and the host keeps none of the three. `type` (button), `disabled`, `loading`, `pressed`, `expanded`, `controls`, `hasPopup`, `variant` (ghost), `size` (md), `shape: square/circle`, `form`, `name`, `value`; `activated(MouseEvent)`; public `focus()`. Project a decorative icon. |
 | ButtonGroup | `hw-button-group`; the host is the group (`hw-button-group.hw-button-group[role=group]`); `variant: default/attached`, `orientation: horizontal/vertical` (no `data-variant` and no `data-orientation` unless given); project native buttons or IconButtons. `label` is written as the `aria-label` of the host and is required unless the host itself carries `aria-label` or `aria-labelledby`; while `label` is given it wins over an application `aria-label`, which returns when `label` is removed: give one source of the name. |
 | Chip | `hw-chip`; the host is the chip (`hw-chip.hw-chip`); `tone: neutral/success/warning/danger/info` (default `neutral`), `variant: soft/outline` (no `data-variant` unless given), `size: sm/lg`, `disabled`. Remove: while a `(removed)` listener is bound the chip ends with a plain `button[type=button]` (no `hw-button` class; 24px square from the chip rule) that holds the `cancel-01` icon and is named by `removeLabel`, required then and not otherwise; `disabled` disables it. `(removed)` has no payload and asks the application to remove the chip. A chip removed while its button had focus hands focus to the remove button of the next chip beside it, else of the previous one; when the last chip goes the application places focus, for example on the control that adds chips. |

@@ -33,6 +33,14 @@ export const accepted = {
   combobox: { label: 'City', options, emptyMessage: 'None', getResultsMessage: (count: number) => `${count}`, size: 'sm', variant: 'filled' } satisfies Props<typeof Combobox>,
   files: { label: 'Documents', files: uploads, errorLabel: 'Failed', onRemove: (id: string) => { void id; }, removeLabel: 'Remove', getRemoveLabel: (name: string) => name, onRetry: (id: string) => { void id; }, retryLabel: 'Try again', getRetryLabel: (name: string) => name } satisfies Props<typeof FileUploadList>,
 };
+export const provided = {
+  // [vue-provider-types] the provider can hold these texts, so the types do not ask for them at the component.
+  layout: { brand: 'Portal', navigationLabel: 'Main', footerProps: {} } satisfies Props<typeof PortalLayout>,
+  dialog: { title: 'Edit' } satisfies Props<typeof Dialog>,
+  table: { caption: 'Rows', emptyMessage: 'None', rows: [], columns: [column] } satisfies Props<typeof DataTable>,
+  // A text with a value is a function, or a string with names in braces.
+  rating: { label: 'Rate', getRatingLabel: '{value} of {max}' } satisfies Props<typeof Rating>,
+};
 export const rejected = {
   // @ts-expect-error [PAGE-HEADER-01] level was renamed headingLevel
   header: { title: 'Services', level: 2 } satisfies Props<typeof PageHeader>,
@@ -46,8 +54,6 @@ export const rejected = {
   copyright: { ...layout, footerProps, copyright: '2026' } satisfies Props<typeof PortalLayout>,
   // @ts-expect-error [PORTAL-LAYOUT-01] the home address is headerProps.homeHref
   homeHref: { ...layout, footerProps, homeHref: '/en' } satisfies Props<typeof PortalLayout>,
-  // @ts-expect-error [PORTAL-LAYOUT-01] the external text of the footer is required
-  externalLabel: { ...layout, footerProps: {} } satisfies Props<typeof PortalLayout>,
   // @ts-expect-error [LEGACY-01] a rating starts at 0 and has whole steps
   rating: { label: 'Rate', getRatingLabel: (value: number) => `${value}`, min: 1, step: 0.5 } satisfies Props<typeof Rating>,
   // @ts-expect-error [LEGACY-01] a secondary link has no groups

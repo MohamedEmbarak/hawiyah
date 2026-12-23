@@ -16,11 +16,12 @@ not a supplied standalone web component library.
 
 The set contains Brand, Gray, Error, Warning, Success and Info roles, Light,
 Outline and Dark treatments, and circular/square variants. The outline uses a
-1px inside stroke. The composition is now available through the existing
-`.hw-icon-background` class with `data-variant="featured"`. Use `data-size`,
-`data-shape="square"`, `data-tone="brand|neutral|error|warning|success|info"`
-and `data-style="light|outline|dark"`. Omitted values are md, circle, brand and
-light. All four adapters own this ordinary markup through their normal slots.
+1px inside stroke. The composition is available as `FeaturedIcon` in React and Vue,
+as `hw-featured-icon` in Angular, and in HTML through the existing
+`.hw-icon-background` class with `data-variant="featured"`. In HTML use `data-size`,
+`data-shape="square"`, `data-tone="primary|neutral|danger|warning|success|info"`
+and `data-style="light|outline|dark"`. Omitted values are md, circle, primary and
+light. `brand` and `error`, the words of the set, mean `primary` and `danger`.
 
 ```html
 <p>

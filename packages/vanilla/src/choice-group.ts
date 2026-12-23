@@ -1,6 +1,7 @@
 import { observeFormReset, sameValue } from '@hawiyah/core';
 import { createCleanup, hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
 import { emit, ensureId, nameRoot, readOnly, remember, rememberValidity, text } from './dom.js';
+import { bindSettings } from './provider.js';
 import { markFailedSubmission } from './failed-submission.js';
 
 interface ChoiceGroupState {
@@ -10,7 +11,7 @@ interface ChoiceGroupState {
   /** Values given by the application: shown first, and restored by a form reset. */
   initial?: readonly string[];
   /** Custom validity of a required checkbox group without a choice. */
-  message?: string;
+  message?: () => string;
   onChange: (values: string[]) => void;
 }
 export interface ChoiceGroup { readonly values: string[]; setValues(values: readonly string[]): void; destroy(): void }
@@ -22,6 +23,7 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   });
   if (!inputs.length) throw new Error(`Hawiyah: ${component} requires native ${type === 'radio' ? 'radio' : 'checkbox'} inputs.`);
   const scope = createCleanup();
+  bindSettings(scope, root, component, () => settle());
   remember(scope, root, ['aria-label']);
   if (!hasText(root.querySelector('legend')?.textContent)) nameRoot(root, component, text(root, 'label', label));
   const authored = new Map(inputs.map(input => {
@@ -40,7 +42,7 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   if (initial) write(initial);
   let values = read();
   const mark = markFailedSubmission(root); scope.add(() => mark.destroy());
-  const settle = () => { if (message !== undefined) setCheckboxGroupValidity(inputs, message); mark.refresh(); };
+  const settle = () => { if (message !== undefined) setCheckboxGroupValidity(inputs, message()); mark.refresh(); };
   const report = () => {
     const next = read(); settle();
     if (sameValue(next, values)) return;

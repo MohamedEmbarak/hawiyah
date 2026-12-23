@@ -1,6 +1,7 @@
 import { observeFormReset, sameValue } from '@hawiyah/core';
 import { createCleanup, isDisabled, observeReadonlyChoice } from '@hawiyah/core/internal';
 import { emit, eventElement, readOnly, remember, text, validityMessage, ownItems, buttonType, blocked, watchDisabled } from './dom.js';
+import { bindSettings } from './provider.js';
 import type { ValueController } from './value-controller.js';
 import { markFailedSubmission } from './failed-submission.js';
 
@@ -18,6 +19,7 @@ export function createToggleGroup(root: HTMLElement, options: ToggleGroupOptions
   const buttons = ownItems<HTMLElement>(root, 'button[data-hw-value]');
   const items = multiple ? buttons : radios;
   const scope = createCleanup();
+  bindSettings(scope, root, 'ToggleGroup', () => validate());
   const originals = radios.map(input => input.checked);
   const originalReadOnly=radios.map(input=>input.readOnly);
   const originalAria=new Map(items.map(item=>[item,item.getAttribute('aria-disabled')])); const readonlyMarked=new Set<HTMLElement>();

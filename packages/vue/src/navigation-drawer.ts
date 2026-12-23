@@ -1,7 +1,8 @@
-import { computed, defineComponent, h, ref } from 'vue';
+import { computed, defineComponent, h, provide, ref } from 'vue';
 import type { PropType, VNodeChild } from 'vue';
 import { Drawer } from './drawer.js';
-import { needText } from './shared.js';
+import { Icon } from './icon.js';
+import { drawerOwner, needText } from './shared.js';
 
 import { getNavigationGroupEntries } from '@hawiyah/core';
 import { getNavigationItemKind, isLinkNavigationHandled, isNavigationGroupOpen } from '@hawiyah/core/internal';
@@ -10,7 +11,7 @@ import type { HeadingLevel, NavigationItem } from '@hawiyah/core';
 /** One entry of NavigationDrawer and SideNavigation: the fields of core NavigationItem. */
 export interface NavigationDrawerItem extends NavigationItem { children?: readonly NavigationDrawerItem[] }
 function label(item: NavigationDrawerItem): VNodeChild[] {
-  return [item.icon && h('span', { class: 'hw-icon', 'data-icon': item.icon, 'aria-hidden': 'true' }), h('span', { class: 'hw-navigation-drawer-label' }, item.label)];
+  return [item.icon && h(Icon, { name: item.icon }), h('span', { class: 'hw-navigation-drawer-label' }, item.label)];
 }
 /** The list of NavigationDrawer and SideNavigation (internal; not exported from the package entry). A group's open
  * attribute is the pure isNavigationGroupOpen value: Vue patches it only when that value changes, so the reader's toggles stand. */
@@ -29,18 +30,19 @@ export const NavigationDrawer = defineComponent({
   name: 'HwNavigationDrawer', inheritAttrs: false,
   props: {
     title: { type: String, required: true }, items: { type: Array as PropType<readonly NavigationDrawerItem[]>, required: true },
-    navigationLabel: { type: String, required: true }, closeLabel: { type: String, required: true },
+    navigationLabel: { type: String, required: true }, closeLabel: String,
     open: { type: Boolean, default: undefined }, defaultOpen: Boolean, closeOnBackdrop: { type: Boolean, default: true },
     side: { type: String as PropType<'start' | 'end'>, default: 'start' }, description: String,
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 2 },
   },
   emits: { 'update:open': (_value: boolean) => true },
   setup(props, { attrs, slots, emit, expose }) {
+    provide(drawerOwner, 'NavigationDrawer');
     const drawer = ref<{ show(trigger?: HTMLElement | Event): void; close(): void; element: HTMLDialogElement }>();
     expose({ show: (trigger?: HTMLElement | Event) => drawer.value?.show(trigger), close: () => drawer.value?.close(), element: computed(() => drawer.value?.element) });
     return () => h(Drawer, { ...attrs,
       ref: drawer, title: props.title, description: props.description, headingLevel: props.headingLevel, open: props.open, defaultOpen: props.defaultOpen,
-      closeLabel: needText('NavigationDrawer', 'closeLabel', props.closeLabel) as string, closeOnBackdrop: props.closeOnBackdrop, side: props.side, class: ['hw-navigation-drawer', attrs.class],
+      closeLabel: props.closeLabel, closeOnBackdrop: props.closeOnBackdrop, side: props.side, class: ['hw-navigation-drawer', attrs.class],
       'onUpdate:open': (value: boolean) => emit('update:open', value),
     }, {
       trigger: slots.trigger, footer: slots.footer,

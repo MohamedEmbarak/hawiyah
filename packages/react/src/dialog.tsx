@@ -3,6 +3,7 @@ import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState } fro
 import type { ButtonHTMLAttributes, ComponentPropsWithRef, ReactElement, ReactNode, RefObject } from 'react';
 import type { HeadingLevel } from '@hawiyah/core';
 import { restoreFocusAfterClose } from '@hawiyah/core/internal';
+import { Icon } from './icon.js';
 import { assignRef, cx, headingTag, text, useControllable } from './shared.js';
 import { Button } from './button.js';
 
@@ -17,7 +18,7 @@ export interface DialogProps extends Omit<ComponentPropsWithRef<'dialog'>, 'open
   footer?: ReactNode | ((context: { close: () => void }) => ReactNode);
   closeOnBackdrop?: boolean;
   /** Name of the header close button, which is always rendered. */
-  closeLabel: string;
+  closeLabel?: string;
   /** Level of the title, 1 to 6 (default 2). */
   headingLevel?: HeadingLevel;
   /** The element inside the dialog that takes focus on every opening. It wins over `autoFocus` on a control of the
@@ -47,7 +48,8 @@ function showModal(dialog: HTMLDialogElement, target: HTMLElement | null | undef
   try { dialog.showModal(); } finally { if (mark) inside.removeAttribute('autofocus'); }
   if (inside && dialog.ownerDocument.activeElement !== inside) inside.focus();
 }
-export function Dialog({ open: controlled, defaultOpen = false, onOpenChange, title, description, trigger, children, footer, closeOnBackdrop = true, closeLabel, headingLevel, initialFocus, ref, className, onCancel, onClose, onClick, onPointerDown, onPointerCancel, ...props }: DialogProps) {
+/** The dialog of Dialog, of the drawers and of DatePicker; `component` is the one whose `closeLabel` it reads. Internal: not exported from index.ts. */
+export function DialogPanel({ component, open: controlled, defaultOpen = false, onOpenChange, title, description, trigger, children, footer, closeOnBackdrop = true, closeLabel, headingLevel, initialFocus, ref, className, onCancel, onClose, onClick, onPointerDown, onPointerCancel, ...props }: DialogProps & { component: string }) {
   const Heading = headingTag(headingLevel, 2);
   const id = useId();
   const [open, setOpen] = useControllable(controlled, defaultOpen, onOpenChange);
@@ -114,9 +116,10 @@ export function Dialog({ open: controlled, defaultOpen = false, onOpenChange, ti
         const bounds = event.currentTarget.getBoundingClientRect();
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) close();
       }}>
-      <header className="hw-dialog-header" ref={header => autoFocus.watch(header?.parentElement)}><Heading id={`${id}-title`}>{title}</Heading><Button variant="ghost" aria-label={text('Dialog', 'closeLabel', closeLabel)} onClick={close}><span className="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true" /></Button></header>
+      <header className="hw-dialog-header" ref={header => autoFocus.watch(header?.parentElement)}><Heading id={`${id}-title`}>{title}</Heading><Button variant="ghost" aria-label={text(component, 'closeLabel', closeLabel)} onClick={close}><Icon name="cancel-01" size="md" /></Button></header>
       <div className="hw-dialog-body">{description && <p id={`${id}-description`}>{description}</p>}{typeof children === 'function' ? children(context) : children}</div>
       {footer && <footer className="hw-dialog-footer">{typeof footer === 'function' ? footer(context) : footer}</footer>}
     </dialog>
   </>;
 }
+export function Dialog(props: DialogProps) { return <DialogPanel {...props} component="Dialog" />; }

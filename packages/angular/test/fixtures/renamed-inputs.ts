@@ -50,12 +50,10 @@ export class Current {
 <hw-carousel label="News" previousLabel="Previous" nextLabel="Next" emptyLabel="None" [getSlideLabel]="slide" [current]="1" />
 <hw-stepper label="Progress" completeLabel="Complete" upcomingLabel="Not started" [steps]="[]" />
 <hw-stepper label="Progress" completeLabel="Complete" upcomingLabel="Not started" [items]="[]" [current]="1" />
-<hw-stepper label="Progress" [items]="[]" />
 <hw-data-table caption="Requests" emptyMessage="None" locale="en" (sortChange)="seen($event.direction)" />
 <hw-menu label="Actions" triggerLabel="Actions" [items]="[{id: 'edit', label: 'Edit'}]" />
 <hw-tree-view label="Sections" [nodes]="[]" [getExpandLabel]="name" [getCollapseLabel]="name" />
 <hw-tree-view label="Sections" [items]="[]" [(expandedIds)]="expanded" [getExpandLabel]="name" [getCollapseLabel]="name" />
-<hw-tree-view label="Sections" [items]="[]" />
 <hw-dialog title="Review" closeLabel="Close" [describedBy]="'note'" />
 <hw-service-card title="Permit" [duration]="'3 days'" />
 <hw-service-card title="Permit" [fee]="'No fee'" />
@@ -74,6 +72,5 @@ export class Current {
 <hw-feedback label="Helpful?" yesLabel="Yes" noLabel="No" commentLabel="More" submitLabel="Send" successMessage="Thanks" [value]="true" />
 <hw-cookie-consent title="Cookies" description="Optional" acceptLabel="Accept" rejectLabel="Reject" [visible]="true" />
 <hw-link href="/x">Text</hw-link>
-<hw-feedback label="Helpful?" yesLabel="Yes" noLabel="No" successMessage="Thanks" />
 <hw-cookie-consent title="Cookies" acceptLabel="Accept" rejectLabel="Reject" />` })
 export class Removed { count = (count: number) => String(count); expanded: readonly string[] = []; name = (node: HwTreeNode) => node.label; slide = (position: number) => String(position); seen(value: unknown) { return value; } }

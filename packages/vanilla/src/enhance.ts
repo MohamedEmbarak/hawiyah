@@ -1,11 +1,15 @@
-import { observeFieldValue, type FieldValueElement } from '@hawiyah/core';
+import { observeFieldValue, type FieldValueElement, type HawiyahSettings } from '@hawiyah/core';
 import { createCleanup, observeReadonlyChoice, undoOnError } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
+import { provideSettings } from './provider.js';
 
 export interface Controller { destroy(): void }
 type Factories = Record<string, (element: never, options?: never) => Controller>;
 
-export interface EnhanceOptions {
+/** The texts, the language and the calendar are for every controller in the root. A value that is not given stays that of the
+ * `enhance` around it. A later `enhance` on the same root with other values updates the controllers in place, so that a
+ * dialog stays open. */
+export interface EnhanceOptions extends HawiyahSettings {
   /** Called for each element whose controller cannot start, with the name of its hook. The element stays as it was written
    * and all others start. Without this option the error goes to the console. When the callback throws while `enhance`
    * runs, everything is released and `enhance` throws that error, which suits a test. */
@@ -59,6 +63,8 @@ export function enhanceWith(factories: Factories, ownValidity: readonly string[]
   const page = target.ownerDocument ?? target as Document, view = page.defaultView;
   const Observer = options.observe ? view?.MutationObserver : undefined;
   const scope = createCleanup(), ownValiditySelector = ownValidity.map(name => `[data-hw="${name}"]`).join(', ');
+  // First, so that every controller reads them when it starts and they go after the last one has ended.
+  scope.add(provideSettings(target, options));
   // What this call holds, by element, so that content which is removed can be released on its own.
   const started = new Map<Element, () => void>(), observed = new Map<Element, () => void>();
   const report = options.onError ?? ((error, { element, name }) => console.error(`Hawiyah: data-hw="${name}" could not start, so the element stays as it was written.`, element, error));

@@ -1,6 +1,7 @@
 import { observeFormReset, prepareRemovalFocus } from '@hawiyah/core';
-import { createCleanup, hasText, requireText } from '@hawiyah/core/internal';
-import { emit, ensureId, eventElement, named, remember, required, text, writeContent } from './dom.js';
+import { createCleanup, hasText } from '@hawiyah/core/internal';
+import { emit, ensureId, eventElement, named, ownText, remember, required, requireText, text, writeContent } from './dom.js';
+import { bindSettings } from './provider.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
 /** The heading, the labels, the options, the empty message and the retry button are authored. The status texts fall back to
@@ -57,6 +58,7 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
   const sortSelect = header.querySelector<HTMLSelectElement>('select[data-hw-results-sort]');
   const pageSizeSelect = header.querySelector<HTMLSelectElement>('select[data-hw-results-page-size]');
   const scope = createCleanup();
+  bindSettings(scope, root, 'ResultsView', () => render());
   remember(scope, root, ['data-status', 'aria-labelledby']); remember(scope, title, ['tabindex']); remember(scope, live, ['role']); remember(scope, content, ['aria-busy', 'hidden']);
   for (const element of [alert, empty, pagination]) if (element) remember(scope, element, ['hidden', 'role']);
   for (const element of [live, alertText, emptyHeading]) if (element) { const nodes = [...element.childNodes]; scope.add(() => element.replaceChildren(...nodes)); }
@@ -69,7 +71,7 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
 
   const messages: Record<ResultsStatus, string | undefined> = {
     ready: text(root, 'resultsMessage', options.resultsMessage),
-    loading: text(root, 'loadingMessage', options.loadingMessage),
+    loading: ownText(root, 'loadingMessage', options.loadingMessage),
     empty: text(root, 'emptyTitle', options.emptyTitle) ?? emptyHeading?.textContent?.trim(),
     error: text(root, 'errorMessage', options.errorMessage) ?? alertText?.textContent?.trim(),
   };
@@ -80,8 +82,10 @@ export function createResultsView(root: HTMLElement, options: ResultsViewOptions
   if (!hasText(messages[status]) && status !== 'error' && hasText(authoredStatus)) messages[status] = authoredStatus;
   let retried: (() => void) | undefined;
   const write = (element: HTMLElement) => {
+    // The common text of `enhance` comes after what the markup says.
+    const message = status === 'loading' && !hasText(messages.loading) ? text(root, 'loadingMessage') : messages[status];
     // Text that stays the same is not written again: a live region would announce it again.
-    if (!hasText(messages[status]) || element.textContent?.trim() !== messages[status]) writeContent(element, 'ResultsView', names[status], messages[status], `status is "${status}"`);
+    if (!hasText(message) || element.textContent?.trim() !== message) writeContent(element, 'ResultsView', names[status], message, `status is "${status}"`);
   };
   const render = () => {
     root.dataset.status = status;

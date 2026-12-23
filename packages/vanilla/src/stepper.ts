@@ -1,5 +1,6 @@
-import { createCleanup, requireText } from '@hawiyah/core/internal';
-import { nameRoot, text } from './dom.js';
+import { createCleanup } from '@hawiyah/core/internal';
+import { nameRoot, requireText, text } from './dom.js';
+import { bindSettings } from './provider.js';
 
 export interface StepperOptions {
   /** Zero-based active step. -1 = not started; step count = complete. */
@@ -25,7 +26,7 @@ export function createStepper(element: HTMLOListElement, options: StepperOptions
 /** createStepper for a component that holds a Stepper: `owner` is the name under which a missing text is reported, once. Not exported from the package. */
 export function bindStepper(element: HTMLOListElement, options: StepperOptions, owner: string): StepperController {
   const saved = new Map<HTMLElement, Map<string, string | null>>();
-  const scope = createCleanup();
+  const scope = createCleanup(); bindSettings(scope, element, owner, () => refresh());
   const steps = () => Array.from(element.children).filter((child): child is HTMLLIElement => child.tagName === 'LI' && child.classList.contains('hw-step'));
   const remember = (node: HTMLElement, names: readonly string[]) => {
     if (!saved.has(node)) saved.set(node, new Map(names.map(name => [name, node.getAttribute(name)])));

@@ -2,14 +2,15 @@ import { booleanAttribute, AfterContentChecked, AfterViewInit, ChangeDetectorRef
 import { isPlatformBrowser } from '@angular/common';
 import type { HeadingLevel } from '@hawiyah/core';
 import { normalizeHeadingLevel, restoreFocusAfterClose } from '@hawiyah/core/internal';
+import { HwIconComponent } from './icon';
 import { injectId } from './ids';
-import { HwTexts } from './text';
+import { HW_TEXT_OWNER, HwTexts } from './text';
 import { dialogTemplate } from './dialog-template';
 import { forwardedAriaHost } from './host-attributes';
 
 // The input named title is not a native tooltip on the wrapper element. aria-label, aria-labelledby and
 // aria-describedby written on the host are inputs: they reach the native dialog and leave the wrapper.
-@Component({ selector: 'hw-dialog', standalone: true, host: {...forwardedAriaHost, '[attr.title]': 'null'}, template: dialogTemplate('hwDialogFooter') })
+@Component({ selector: 'hw-dialog', standalone: true, imports: [HwIconComponent], host: {...forwardedAriaHost, '[attr.title]': 'null'}, template: dialogTemplate('hwDialogFooter') })
 export class HwDialogComponent implements AfterContentChecked, AfterViewInit, OnChanges, OnDestroy {
   @Input({required: true}) title = '';
   /** Replaces the title as the name of the dialog, or names it without reference to the title. */
@@ -26,7 +27,7 @@ export class HwDialogComponent implements AfterContentChecked, AfterViewInit, On
   protected get descriptionId(): string { return `${this.titleId}-description`; }
   @Input({transform: booleanAttribute}) open = false;
   /** Accessible name of the header close button. */
-  @Input({required: true}) closeLabel = '';
+  @Input() closeLabel = '';
   @Input({transform: booleanAttribute}) closeOnBackdrop = true;
   @Output() readonly openChange = new EventEmitter<boolean>();
   @Output() readonly cancelled = new EventEmitter<void>();
@@ -41,7 +42,7 @@ export class HwDialogComponent implements AfterContentChecked, AfterViewInit, On
   private ready = false;
   private changed = false;
   private backdropStarted = false;
-  protected readonly texts = new HwTexts('hw-dialog');
+  protected readonly texts = new HwTexts(inject(HW_TEXT_OWNER, { optional: true }) ?? 'hw-dialog');
   ngAfterViewInit(): void { this.ready = true; this.sync(); }
   ngOnChanges(): void { this.changed = true; }
   /** The projected content of the same pass exists by now, so an [autofocus] that is created with the opening takes the first focus. */

@@ -3,7 +3,7 @@ import type { PropType } from 'vue';
 import { getStepProgressState } from '@hawiyah/core/internal';
 import { Stepper } from './stepper.js';
 import type { StepItem } from './stepper.js';
-import { cssValue, needText, optionalText, rootLabel, stepperOwner, textOf, withoutName } from './shared.js';
+import { cssValue, needText, optionalText, ownText, rootLabel, stepperOwner, textOf, withoutName } from './shared.js';
 
 /** Where the reader is in a sequence of steps: the Stepper list, or a ring with the current and the next step. It moves nothing by itself. */
 export const StepProgress = defineComponent({
@@ -17,11 +17,11 @@ export const StepProgress = defineComponent({
     /** Names the list and the group of the radial view; an aria-label or aria-labelledby replaces it there. */
     label: String,
     /** Visually hidden state text of a complete step and of an upcoming step in the list. */
-    completeLabel: { type: String, required: true }, upcomingLabel: { type: String, required: true },
+    completeLabel: String, upcomingLabel: String,
     /** Visible text of the place in the sequence. `position` is 0 before the first step and `total` once all are complete. */
-    getProgressLabel: { type: Function as PropType<(position: number, total: number) => string>, required: true },
+    getProgressLabel: { type: [String, Function] as PropType<string | ((position: number, total: number) => string)>, required: true },
     /** Text for the step after the current one. Not rendered on the last step. */
-    getNextLabel: Function as PropType<(item: StepItem) => string>,
+    getNextLabel: [String, Function] as PropType<string | ((item: StepItem) => string)>,
     /** Prints the two numbers inside the decorative ring, for example with the digits of the page; as given without it. */
     formatValue: Function as PropType<(value: number) => string>,
     /** responsive shows the list from 60rem and the radial view below it; radial and list show one view at every width. */
@@ -33,10 +33,10 @@ export const StepProgress = defineComponent({
     return () => {
       const naming = { 'aria-label': rootLabel('StepProgress', props.label, attrs), 'aria-labelledby': attrs['aria-labelledby'] as string | undefined };
       // The empty string keeps a missing text a text for the inner Stepper, which renders nothing for it either.
-      const completeLabel = needText('StepProgress', 'completeLabel', props.completeLabel) ?? '', upcomingLabel = needText('StepProgress', 'upcomingLabel', props.upcomingLabel) ?? '';
+      const completeLabel = needText('StepProgress', 'completeLabel', props.completeLabel), upcomingLabel = needText('StepProgress', 'upcomingLabel', props.upcomingLabel);
       const state = getStepProgressState(props.items, props.current, props.activeIndex);
       const position = textOf('StepProgress', 'getProgressLabel', props.getProgressLabel, [state.position, state.total]);
-      const next = state.next && optionalText(props.getNextLabel?.(state.next));
+      const next = state.next && optionalText(ownText('StepProgress', 'getNextLabel', props.getNextLabel)?.(state.next));
       const print = props.formatValue ?? String;
       return h('div', mergeProps(withoutName(attrs), { class: 'hw-stepper-responsive', 'data-display': props.display, 'data-tone': props.tone }), [
         h(Stepper, { items: props.items, current: props.current, activeIndex: props.activeIndex, completeLabel, upcomingLabel, ...naming }),

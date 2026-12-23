@@ -1,10 +1,11 @@
 import { formatCalendarDate, getDateViolation, isCalendarDateSupported, isDateInRange, observeFieldValue, observeFormReset } from '@hawiyah/core';
 import type { CalendarSystem, HeadingLevel } from '@hawiyah/core';
-import { createCleanup, hasText, isDisabled, normalizeHeadingLevel, observeFailedSubmission, requireText, setOwnValidity } from '@hawiyah/core/internal';
+import { createCleanup, hasText, isDisabled, normalizeHeadingLevel, observeFailedSubmission, setOwnValidity } from '@hawiyah/core/internal';
 import { createDialog } from './dialog.js';
-import { emit, ensureId, eventElement, named, nativeChange, remember, rememberValidity, required, text, validityMessage, writeContent, writeText } from './dom.js';
+import { calendarSystem, emit, ensureId, eventElement, named, nativeChange, ownText, remember, rememberValidity, required, requireText, text, validityMessage, writeContent, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 import type { CalendarTexts, CalendarController } from './calendar.js';
-import { calendarLocale, appendDateMessage, pickerCalendars, createCalendar, pickerOpenings } from './calendar.js';
+import { calendarLocale, appendDateMessage, pickerCalendars, createCalendar, pickerOpenings, pickerUpdates } from './calendar.js';
 
 /** Text the date picker places on the elements it creates. Each is also read from `data-hw-<kebab-name>` on the root. */
 export interface DatePickerTexts extends Omit<CalendarTexts, 'label'> {
@@ -20,14 +21,16 @@ export interface DatePickerTexts extends Omit<CalendarTexts, 'label'> {
   unavailableMessage?: string;
 }
 /** A BCP 47 `locale` (options.locale or data-hw-locale) is required: dates are formatted with Intl. Without it the picker warns in development, keeps the typed ISO value, its validation and the trigger, shows no formatted date and leaves the dialog calendar empty. */
-export interface DatePickerOptions extends DatePickerTexts { calendar?: CalendarSystem; /** False hides the calendar switch (data-hw-calendar-switchable="false"); true when omitted. */ calendarSwitchable?: boolean; locale?: string; getDayLabel?: (value: string) => string; onValueChange?: (value: string) => void; onCalendarChange?: (calendar: CalendarSystem) => void; isDateDisabled?: (value: string) => boolean; /** Level of the authored dialog title (default 2; data-hw-heading-level); the month heading is one level below it. */ headingLevel?: HeadingLevel }
+export interface DatePickerOptions extends DatePickerTexts { calendar?: CalendarSystem; /** False hides the calendar switch (data-hw-calendar-switchable="false"); true when omitted. */ calendarSwitchable?: boolean; locale?: string; getDayLabel?: string | ((value: string) => string); onValueChange?: (value: string) => void; onCalendarChange?: (calendar: CalendarSystem) => void; isDateDisabled?: (value: string) => boolean; /** Level of the authored dialog title (default 2; data-hw-heading-level); the month heading is one level below it. */ headingLevel?: HeadingLevel }
 export interface DatePickerController extends CalendarController { show(): void; close(): void }
 export function createDatePicker(root: HTMLElement, options: DatePickerOptions = {}): DatePickerController {
-  const locale = calendarLocale(root, options.locale, 'DatePicker');
+  let locale = calendarLocale(root, options.locale, 'DatePicker');
   const say = (name: keyof DatePickerTexts) => text(root, name, options[name]);
   const input = required<HTMLInputElement>(root, '[data-hw-date-input]'); const trigger = required<HTMLButtonElement>(root, '[data-hw-date-trigger]');
   const dialog = required<HTMLDialogElement>(root, '[data-hw-date-dialog]'); const host = required<HTMLElement>(dialog, '[data-hw-date-calendar]');
   const scope = createCleanup(); const originalValue = input.value;
+  // The texts outside the calendar and the validation are written once, and again when `enhance` brings others.
+  const write = bindSettings(scope, root, 'DatePicker', () => { locale = calendarLocale(root, options.locale, 'DatePicker', false) ?? locale; pickerUpdates.get(host)?.(); validate(); });
   const presence = observeFieldValue(input); scope.add(() => presence.destroy());
   let value = isDateInRange(input.value) ? input.value : ''; let lastNotifiedValue = value; let draft = input.value; let editing = false; let renderedValue = input.value;
   remember(scope, input, ['type', 'name', 'aria-describedby', 'aria-invalid', 'aria-haspopup', 'aria-expanded', 'aria-controls']);
@@ -39,7 +42,8 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
   remember(scope, trigger, ['aria-haspopup', 'aria-controls', 'aria-expanded', 'disabled']); trigger.setAttribute('aria-haspopup', 'dialog'); trigger.setAttribute('aria-controls', dialogId);
   remember(scope, trigger, ['class', 'aria-label']);
   const originalTriggerContent = [...trigger.childNodes]; scope.add(() => trigger.replaceChildren(...originalTriggerContent));
-  if (!hasText(trigger.getAttribute('aria-label'))) writeText(trigger, 'aria-label', 'DatePicker', 'openLabel', trigger.textContent?.trim() || say('openLabel'));
+  const triggerText = trigger.textContent?.trim();
+  if (!hasText(trigger.getAttribute('aria-label'))) write(() => writeText(trigger, 'aria-label', 'DatePicker', 'openLabel', triggerText || say('openLabel')));
   trigger.classList.add('hw-date-picker-trigger');
   const icon = input.ownerDocument.createElement('span'); icon.className = 'hw-date-picker-icon'; icon.setAttribute('aria-hidden', 'true'); trigger.replaceChildren(icon);
   const control = input.parentElement;
@@ -82,21 +86,20 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
   // A failed submission marks the field until it is valid again or the form resets.
   let failed = false; const submission = observeFailedSubmission(input, next => { if (next !== failed) { failed = next; validate(); } }); scope.add(() => submission.destroy());
   remember(scope, dialog, ['aria-label']); remember(scope, host, ['aria-labelledby']);
-  if (!named(dialog)) writeText(dialog, 'aria-label', 'DatePicker', 'calendarLabel', say('calendarLabel'));
+  if (!named(dialog)) write(() => writeText(dialog, 'aria-label', 'DatePicker', 'calendarLabel', say('calendarLabel')));
   else if (!named(host) && dialog.hasAttribute('aria-labelledby')) host.setAttribute('aria-labelledby', dialog.getAttribute('aria-labelledby')!);
   requireText('DatePicker', 'invalidMessage', say('invalidMessage')); requireText('DatePicker', 'unsupportedMessage', say('unsupportedMessage'));
   if (options.isDateDisabled) requireText('DatePicker', 'unavailableMessage', say('unavailableMessage'), 'isDateDisabled is given');
   const modal = createDialog(dialog); scope.add(() => modal.destroy());
-  const system = options.calendar ?? (root.dataset.hwCalendar === 'islamic-umalqura' ? 'islamic-umalqura' : 'gregory');
   const blocked = () => isDisabled(input) || input.readOnly;
   // The Gregorian / Hijri switch belongs to the picker: directly before the calendar root in the dialog body.
   const optionsRow = input.ownerDocument.createElement('div'); optionsRow.className = 'hw-calendar-options';
   const systemGroup = input.ownerDocument.createElement('div'); systemGroup.className = 'hw-calendar-system hw-calendar-switch'; systemGroup.setAttribute('role', 'radiogroup');
   const switchable = options.calendarSwitchable ?? root.dataset.hwCalendarSwitchable !== 'false';
   if (switchable) {
-    writeText(systemGroup, 'aria-label', 'DatePicker', 'calendarSystemLabel', say('calendarSystemLabel'), 'calendarSwitchable is true');
+    write(() => writeText(systemGroup, 'aria-label', 'DatePicker', 'calendarSystemLabel', say('calendarSystemLabel'), 'calendarSwitchable is true'));
     for (const [id, name] of [['gregory', 'gregorianLabel'], ['islamic-umalqura', 'hijriLabel']] as const) {
-      const label = input.ownerDocument.createElement('label'); const radio = input.ownerDocument.createElement('input'); radio.type = 'radio'; radio.name = `${dialogId}-system`; radio.setAttribute('form', ''); radio.value = id; radio.dataset.hwCalendarSystem = ''; const caption = input.ownerDocument.createElement('span'); writeContent(caption, 'DatePicker', name, say(name), 'calendarSwitchable is true'); label.append(radio, caption); systemGroup.append(label);
+      const label = input.ownerDocument.createElement('label'); const radio = input.ownerDocument.createElement('input'); radio.type = 'radio'; radio.name = `${dialogId}-system`; radio.setAttribute('form', ''); radio.value = id; radio.dataset.hwCalendarSystem = ''; const caption = input.ownerDocument.createElement('span'); write(() => writeContent(caption, 'DatePicker', name, say(name), 'calendarSwitchable is true')); label.append(radio, caption); systemGroup.append(label);
     }
     optionsRow.append(systemGroup); host.before(optionsRow); scope.add(() => optionsRow.remove());
   }
@@ -120,7 +123,7 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
   };
   pickerCalendars.add(host); scope.add(() => pickerCalendars.delete(host));
   const calendar = createCalendar(host, {
-    value, get min() { return input.min || undefined; }, get max() { return input.max || undefined; }, locale, calendar: system, isDateDisabled: options.isDateDisabled, getDayLabel: options.getDayLabel,
+    value, get min() { return input.min || undefined; }, get max() { return input.max || undefined; }, get locale() { return locale; }, get calendar() { return calendarSystem(root, options.calendar); }, isDateDisabled: options.isDateDisabled, getDayLabel: ownText(root, 'getDayLabel', options.getDayLabel),
     get label() { return dialog.getAttribute('aria-label') ?? undefined; }, get previousLabel() { return say('previousLabel'); }, get nextLabel() { return say('nextLabel'); }, get unsupportedMessage() { return say('unsupportedMessage'); },
     get rangeLabel() { return say('rangeLabel'); }, headingLevel: normalizeHeadingLevel(options.headingLevel ?? root.dataset.hwHeadingLevel, 2, 1),
     onSelect(date) { if (blocked() || !isDateInRange(date, input.min || undefined, input.max || undefined)) return; input.value = date; nativeChange(input); modal.close(); },

@@ -134,8 +134,9 @@ boundary, not a simulated implementation.
   native form reset returns each control to its reset target and notifies once
   when the value changed; read-only keeps a control focusable and submitted.
 - All locales: no component in this expansion chooses a locale. Calendar,
-  DatePicker and DataTable take a required `locale` (vanilla: the option or
-  `data-hw-locale`). A missing locale warns through `requireText` in development and
+  DatePicker and DataTable need a `locale` (vanilla: the option or
+  `data-hw-locale`), which the provider can give. A missing locale warns through
+  `needText` in development and
   the Intl-derived output is left out; see CONTRACT.md "Text and localisation".
 - All text: no component in this expansion ships a string. Accessible names,
   labels of internal controls, status, empty and validation messages and
@@ -173,8 +174,9 @@ children?}`; `getNavigationGroupEntries(item)` is pure.
 
 For the adapters only, from `@hawiyah/core/internal`:
 `clampRange([lower,upper],min,max,changed:'lower'|'upper')` returns numeric pair.
-`requireText(component,name,value,when?)` and `hasText(value)` report missing
-application text in development; `formatTextTemplate(template,values)` fills
+`requireText(component,name,value,when?,provider?)` and `hasText(value)` report missing
+application text in development; `needText` and `findText` read a text from the
+component, else from the provider; `formatTextTemplate(template,values)` fills
 `{name}` placeholders in application templates. `getFragmentHref(id,documentUrl?,
 baseUrl?)`, `getFragmentId(href)` and `bindFragmentLink(link,options?)` keep
 packaged in-page links on the current document under `<base href>`.

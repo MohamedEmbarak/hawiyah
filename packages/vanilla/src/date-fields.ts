@@ -1,8 +1,9 @@
 import { observeFieldValue, observeFormReset, parseDateFields } from '@hawiyah/core';
 import type { CalendarSystem, DateFieldPart, DateFieldParts, DateFieldsViolation } from '@hawiyah/core';
-import { bindGroupLabel, createCleanup, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, observeFailedSubmission, observeFieldFocus, requireText, rewriteInputText, setOwnValidity, splitDateMessage } from '@hawiyah/core/internal';
+import { bindGroupLabel, createCleanup, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, hasText, normalizeDateFieldText, observeFailedSubmission, observeFieldFocus, rewriteInputText, setOwnValidity, splitDateMessage } from '@hawiyah/core/internal';
 import type { DateFieldsDraft } from '@hawiyah/core/internal';
-import { emit, ensureId, named, nameRoot, remember, rememberValidity, required as find, text, validityMessage, writeText } from './dom.js';
+import { calendarSystem, emit, ensureId, named, nameRoot, remember, rememberValidity, required as find, requireText, text, validityMessage, writeText } from './dom.js';
+import { bindSettings } from './provider.js';
 import { createFieldMessage } from './field-message.js';
 
 /** Each text is also read from `data-hw-<kebab-name>` on the root. */
@@ -43,7 +44,9 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
   const texts = (): DateFieldParts => ({ day: inputs.day.value, month: inputs.month.value, year: inputs.year.value });
   const needed = options.required ?? (root.dataset.hwRequired === 'true' || all.some(input => input.required));
   const autocomplete = options.autocomplete ?? root.dataset.hwAutocomplete;
-  let system: CalendarSystem = options.calendar ?? (root.dataset.hwCalendar === 'islamic-umalqura' ? 'islamic-umalqura' : 'gregory');
+  // The calendar of `enhance` counts until the application chooses one.
+  let system = calendarSystem(root, options.calendar), chosen = false;
+  const rewrite = bindSettings(scope, root, 'DateFields', () => { if (!chosen) system = calendarSystem(root, options.calendar); follow(); });
   const rules = () => ({ calendar: system, min: options.min ?? root.dataset.hwMin, max: options.max ?? root.dataset.hwMax, required: needed, readOnly: inputs.day.readOnly });
 
   const id = ensureId(scope, root, 'date-fields');
@@ -64,7 +67,7 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
     input.removeAttribute('maxlength');
     // The three inputs are one required date: the browser would ask for each one in its own words.
     input.required = false; if (needed) input.setAttribute('aria-required', 'true');
-    if (!named(input) && ![...input.labels ?? []].some(label => hasText(label.textContent))) writeText(input, 'aria-label', 'DateFields', `${part}Label`, say(`${part}Label`));
+    if (!named(input) && ![...input.labels ?? []].some(label => hasText(label.textContent))) rewrite(() => writeText(input, 'aria-label', 'DateFields', `${part}Label`, say(`${part}Label`)));
   }
   const name = options.name ?? root.dataset.hwName;
   const canonical = name ? root.ownerDocument.createElement('input') : undefined;
@@ -149,11 +152,11 @@ export function createDateFields(root: HTMLElement, options: DateFieldsOptions =
     held = initial.value; draft = initial.draft; committed = ''; failed = false; follow();
   });
   scope.add(() => resets.destroy());
-  const setCalendar = (next: CalendarSystem) => { if (scope.destroyed || next === system) return; system = next; follow(); };
+  const setCalendar = (next: CalendarSystem) => { if (scope.destroyed) return; chosen = true; if (next === system) return; system = next; follow(); };
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) {
     const observer = new Observer(records => {
-      if (records.some(record => record.attributeName === 'data-hw-calendar')) system = root.dataset.hwCalendar === 'islamic-umalqura' ? 'islamic-umalqura' : 'gregory';
+      if (records.some(record => record.attributeName === 'data-hw-calendar')) { system = calendarSystem(root); chosen = root.hasAttribute('data-hw-calendar'); }
       follow();
     });
     observer.observe(root, { attributes: true, attributeFilter: ['disabled', 'data-hw-calendar', 'data-hw-min', 'data-hw-max'] });

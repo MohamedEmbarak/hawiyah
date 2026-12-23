@@ -2,6 +2,7 @@ import { booleanAttribute, ChangeDetectorRef, Component, DestroyRef, ElementRef,
 import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus } from '@hawiyah/core/internal';
 import { forwardedAriaHost, hostHasName, injectHostAttribute } from './host-attributes';
+import { HwIconComponent } from './icon';
 import { injectId } from './ids';
 import { HwObservedEmitter, injectIsBrowser } from './platform';
 import { HwNamedRoot } from './root-name';
@@ -21,15 +22,15 @@ function onInvalidInside(reveal: () => void): void {
  * controls and does the filtering. While an (applied) listener is bound it receives the data of the submitted form and the
  * native submission is prevented. (cleared) clears nothing by itself: the defaults of the form may be filters that are
  * applied already, so the application resets its own state. */
-@Component({selector: 'hw-filter-panel', standalone: true, template: `<form class="hw-filter-panel" [attr.action]="action || null" [attr.method]="method" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-open]="open" (submit)="submit($event)"><button type="button" class="hw-button hw-filter-panel-toggle" data-variant="outline" data-size="md" [attr.aria-expanded]="open" [attr.aria-controls]="contentId" (click)="setOpen(!open)"><span class="hw-icon" data-icon="filter-horizontal" aria-hidden="true"></span>{{ texts.need('filterLabel', filterLabel) }}@if (activeMessage; as message) {{{ ' ' }}<span class="hw-filter-panel-count">{{ message }}</span>}</button><div class="hw-filter-panel-content" [id]="contentId"><ng-content /><div class="hw-filter-panel-actions"><button type="submit" class="hw-button" data-variant="primary" data-size="md">{{ texts.need('applyLabel', applyLabel) }}</button>@if (hasClearListener()) {<button type="button" class="hw-button" data-variant="ghost" data-size="md" (click)="cleared.emit()">{{ texts.need('clearLabel', clearLabel, 'a clear listener is bound') }}</button>}</div></div></form>`})
+@Component({selector: 'hw-filter-panel', standalone: true, imports: [HwIconComponent], template: `<form class="hw-filter-panel" [attr.action]="action || null" [attr.method]="method" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-open]="open" (submit)="submit($event)"><button type="button" class="hw-button hw-filter-panel-toggle" data-variant="outline" data-size="md" [attr.aria-expanded]="open" [attr.aria-controls]="contentId" (click)="setOpen(!open)"><hw-icon name="filter-horizontal" />{{ texts.need('filterLabel', filterLabel) }}@if (activeMessage; as message) {{{ ' ' }}<span class="hw-filter-panel-count">{{ message }}</span>}</button><div class="hw-filter-panel-content" [id]="contentId"><ng-content /><div class="hw-filter-panel-actions"><button type="submit" class="hw-button" data-variant="primary" data-size="md">{{ texts.need('applyLabel', applyLabel) }}</button>@if (hasClearListener()) {<button type="button" class="hw-button" data-variant="ghost" data-size="md" (click)="cleared.emit()">{{ texts.need('clearLabel', clearLabel, 'a clear listener is bound') }}</button>}</div></div></form>`})
 export class HwFilterPanelComponent extends HwNamedRoot {
   /** Text of the toggle, shown below 48rem. */
-  @Input({required: true}) filterLabel = '';
+  @Input() filterLabel = '';
   /** Text shown in the toggle while activeCount is above 0. Required then. */
-  @Input() getActiveMessage?: (count: number) => string;
+  @Input() getActiveMessage?: string | ((count: number) => string);
   @Input({transform: numberAttribute}) activeCount = 0;
   /** Text of the submit button. */
-  @Input({required: true}) applyLabel = '';
+  @Input() applyLabel = '';
   /** Text of the clear button, which is rendered while a (cleared) listener is bound. Required then. */
   @Input() clearLabel = '';
   /** Address of the native submission, used while no (applied) listener is bound. */
@@ -88,13 +89,13 @@ export type HwAppliedFilterItem = AppliedFilterItem;
 /** The filters in use, as chips. The host is the group, and is hidden and unnamed while there are no items. The application
  * removes the item. When that removes the button that had focus, focus goes to the next chip, else the previous one, else
  * the toggle of the nearest hw-filter-panel while it is displayed, else the first control of that panel. */
-@Component({selector: 'hw-applied-filters', standalone: true, host: {'[class.hw-applied-filters]': 'items.length > 0'}, template: `@if (items.length) {<ul role="list">@for (item of items; track item.id) {<li><span class="hw-chip" data-tone="neutral">{{ item.label }}@if (hasRemoveListener()) {<button type="button" [attr.aria-label]="texts.call('getRemoveLabel', getRemoveLabel, [item], 'a remove listener is bound')" (click)="requestRemoval(item.id)"><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button>}</span></li>}</ul>}`})
+@Component({selector: 'hw-applied-filters', standalone: true, imports: [HwIconComponent], host: {'[class.hw-applied-filters]': 'items.length > 0'}, template: `@if (items.length) {<ul role="list">@for (item of items; track item.id) {<li><span class="hw-chip" data-tone="neutral">{{ item.label }}@if (hasRemoveListener()) {<button type="button" [attr.aria-label]="texts.call('getRemoveLabel', getRemoveLabel, [item], 'a remove listener is bound')" (click)="requestRemoval(item.id)"><hw-icon name="cancel-01" size="md" /></button>}</span></li>}</ul>}`})
 export class HwAppliedFiltersComponent {
   /** Name of the group. Required unless aria-label or aria-labelledby is written on the host. */
   @Input() label = '';
   @Input({required: true}) items: readonly HwAppliedFilterItem[] = [];
   /** Accessible name of the remove button of a chip, which is rendered while a (removed) listener is bound. Required then. */
-  @Input() getRemoveLabel?: (item: HwAppliedFilterItem) => string;
+  @Input() getRemoveLabel?: string | ((item: HwAppliedFilterItem) => string);
   protected readonly hasRemoveListener = signal(false);
   /** The id of the item to remove. */
   @Output() readonly removed: EventEmitter<string> = new HwObservedEmitter<string>(observed => this.hasRemoveListener.set(observed));

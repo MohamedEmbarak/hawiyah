@@ -7,7 +7,7 @@ import { cssValue, cx, descriptionIds, requiredMarker, text, useControllable, us
 import type { FieldDecoration } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
-export interface RatingProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'onChange' | 'defaultValue'>, FieldDecoration { value?: number; defaultValue?: number; onValueChange?: (value: number) => void; max?: number; name?: string; form?: string; required?: boolean; readOnly?: boolean; getRatingLabel: (value: number, max: number) => string }
+export interface RatingProps extends Omit<ComponentPropsWithRef<'fieldset'>, 'onChange' | 'defaultValue'>, FieldDecoration { value?: number; defaultValue?: number; onValueChange?: (value: number) => void; max?: number; name?: string; form?: string; required?: boolean; readOnly?: boolean; getRatingLabel?: string | ((value: number, max: number) => string) }
 export function Rating({ value, defaultValue = 0, onValueChange, max = 5, name, form, required, readOnly, getRatingLabel, label, hint, error, className, disabled, ref, ...props }: RatingProps) {
   const [group, assign] = useControlRef(ref); const failed = useFailedSubmission(group);
   const optionLabel = text('Rating', 'getRatingLabel', getRatingLabel); const id = useId(); const input = useRef<HTMLInputElement | null>(null); const total = normalizeRatingMax(max); const [stored, setCurrent] = useControllable(value, defaultValue, onValueChange); const current = Math.floor(normalizeRatingValue(stored, total));
@@ -18,7 +18,7 @@ export function Rating({ value, defaultValue = 0, onValueChange, max = 5, name, 
  * `getValueLabel` returns the complete text alternative, for example the subject and the score. */
 export interface RatingDisplayProps extends ComponentPropsWithRef<'div'> {
   value?: number; max?: number; showValue?: boolean;
-  getValueLabel: (value: number, max: number) => string;
+  getValueLabel: string | ((value: number, max: number) => string);
 }
 export function RatingDisplay({ value = 0, max = 5, showValue = true, getValueLabel, className, ...props }: RatingDisplayProps) {
   const total = normalizeRatingMax(max), score = normalizeRatingValue(value, total);

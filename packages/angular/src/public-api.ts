@@ -2,6 +2,8 @@
 // contracts HW_FIELD and HwIdSource. Every name is listed, never `export *`: a base class, a template or a helper
 // stays internal. A name added here stays for the whole major version. tests/public-surface.txt records the list.
 export type { CalendarSystem, Direction, HeadingLevel, LayoutProps, Option, Orientation, Responsive } from '@hawiyah/core';
+export type { IconName } from '@hawiyah/core';
+export type { HawiyahCommonTexts, HawiyahSettings, HawiyahTexts } from '@hawiyah/core';
 export { HwIdSource } from './ids';
 
 export { HW_FIELD } from './value-control';
@@ -40,6 +42,8 @@ export type { HwErrorSummaryItem } from './error-summary';
 export { HwButtonDirective } from './button';
 export { HwCardComponent } from './card';
 export { HwBadgeComponent } from './badge';
+export { HwIconComponent } from './icon';
+export { HwFeaturedIconComponent } from './featured-icon';
 export { HwAlertComponent } from './alert';
 export { HwAccordionComponent, HwAccordionMotionDirective } from './accordion';
 export { HwTableComponent } from './table';
@@ -126,3 +130,5 @@ export type { HwTreeNode } from './tree-view';
 export { HwAppShellComponent } from './app-shell';
 export { HwAspectRatioComponent, HwCenterComponent, HwColumnsComponent, HwContainerComponent, HwGridComponent, HwInlineComponent, HwSectionComponent, HwSidebarComponent, HwSpacerComponent, HwStackComponent } from './layout';
 export { HwPageHeaderComponent } from './page-header';
+export { provideHawiyah } from './provider';
+export type { HawiyahOptions } from './provider';

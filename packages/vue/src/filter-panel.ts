@@ -4,6 +4,7 @@ import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
 import { Chip } from './chip.js';
 import { Button } from './button.js';
+import { Icon } from './icon.js';
 import { listener, listens, needText, rootLabel, textOf, useValue } from './shared.js';
 
 export type { AppliedFilterItem } from '@hawiyah/core';
@@ -18,12 +19,12 @@ export const FilterPanel = defineComponent({
     /** Name of the form, unless an aria-label or aria-labelledby names it. */
     label: String,
     /** Text of the toggle, shown below 48rem. */
-    filterLabel: { type: String, required: true },
+    filterLabel: String,
     /** Text shown in the toggle while activeCount is above 0. Required then. */
-    getActiveMessage: Function as PropType<(count: number) => string>,
+    getActiveMessage: [String, Function] as PropType<string | ((count: number) => string)>,
     activeCount: { type: Number, default: 0 },
     /** Text of the submit button. */
-    applyLabel: { type: String, required: true },
+    applyLabel: String,
     /** Text of the clear button, which is rendered while a clear listener is bound. Required then. */
     clearLabel: String,
     /** Address of the native submission, used while no apply listener is bound. */
@@ -69,7 +70,7 @@ export const FilterPanel = defineComponent({
       const active = props.activeCount > 0 ? textOf('FilterPanel', 'getActiveMessage', props.getActiveMessage, [props.activeCount], 'activeCount is above 0') : undefined;
       return h('form', mergeProps(attrs, { ref: root, class: 'hw-filter-panel', action: props.action, method: props.method, 'aria-label': rootLabel('FilterPanel', props.label, attrs), 'data-open': String(open.value), onSubmit: submit, onInvalidCapture: reveal }), [
         h(Button, { variant: 'outline', class: 'hw-filter-panel-toggle', 'aria-expanded': open.value, 'aria-controls': contentId, onClick: () => setOpen(!asked()) }, () => [
-          h('span', { class: 'hw-icon', 'data-icon': 'filter-horizontal', 'aria-hidden': 'true' }), needText('FilterPanel', 'filterLabel', props.filterLabel),
+          h(Icon, { name: 'filter-horizontal' }), needText('FilterPanel', 'filterLabel', props.filterLabel),
           active && [' ', h('span', { class: 'hw-filter-panel-count' }, active)],
         ]),
         h('div', { class: 'hw-filter-panel-content', id: contentId }, [
@@ -129,7 +130,7 @@ export const AppliedFilters = defineComponent({
     label: String,
     items: { type: Array as PropType<readonly AppliedFilterItem[]>, required: true },
     /** Accessible name of the remove button of a chip, which is rendered while a remove listener is bound. Required then. */
-    getRemoveLabel: Function as PropType<(item: AppliedFilterItem) => string>,
+    getRemoveLabel: [String, Function] as PropType<string | ((item: AppliedFilterItem) => string)>,
     onRemove: listener<[id: string]>(),
   },
   setup(props, { attrs, emit }) {

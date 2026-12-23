@@ -4,12 +4,13 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { hasText, toggleOption } from '@hawiyah/core/internal';
 import type { FeedbackValue, Option } from '@hawiyah/core';
 import { Button } from './button.js';
+import { Icon } from './icon.js';
 import { Textarea } from './textarea.js';
 import { cx, text, useControllable } from './shared.js';
 import type { FieldName } from './shared.js';
 export type { FeedbackValue } from '@hawiyah/core';
 
-interface FeedbackBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue'> { value?: FeedbackValue; defaultValue?: FeedbackValue; onValueChange?: (value: FeedbackValue) => void; onFeedback?: (value: FeedbackValue) => void; yesLabel: string; noLabel: string; commentLabel: string; submitLabel: string; successMessage: ReactNode; disabled?: boolean; choiceVariant?: 'text' | 'icon' | 'icon-text';
+interface FeedbackBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue'> { value?: FeedbackValue; defaultValue?: FeedbackValue; onValueChange?: (value: FeedbackValue) => void; onFeedback?: (value: FeedbackValue) => void; yesLabel?: string; noLabel?: string; commentLabel?: string; submitLabel?: string; successMessage: ReactNode; disabled?: boolean; choiceVariant?: 'text' | 'icon' | 'icon-text';
   /** Optional reasons offered after each answer, as checkboxes before the comment field. While either list is given the value carries `reasons`. */
   yesReasons?: readonly Option[]; noReasons?: readonly Option[];
   /** Legend of the reasons; required while the current answer has reasons. */
@@ -26,7 +27,7 @@ export function Feedback({ label, value, defaultValue = noFeedback, onValueChang
   const offersReasons = !!(yesReasons?.length || noReasons?.length), reasons = current.helpful === null ? undefined : (current.helpful ? yesReasons : noReasons);
   const choose = (helpful: boolean) => { if (!disabled) setCurrent(held => held.helpful === helpful ? held : offersReasons ? { ...held, helpful, reasons: [] } : { ...held, helpful }); };
   const reasonsLegend = reasons?.length ? text('Feedback', 'reasonsLabel', reasonsLabel, 'the current answer has reasons') : undefined;
-  const choice = (helpful: boolean) => <Button variant="secondary" disabled={disabled} aria-pressed={current.helpful === helpful} onClick={() => choose(helpful)}><span className="hw-icon hw-feedback-icon" data-icon={helpful ? 'thumbs-up' : 'thumbs-down'} aria-hidden="true" /><span className="hw-feedback-label">{helpful ? copy.yes : copy.no}</span></Button>;
+  const choice = (helpful: boolean) => <Button variant="secondary" disabled={disabled} aria-pressed={current.helpful === helpful} onClick={() => choose(helpful)}><Icon name={helpful ? 'thumbs-up' : 'thumbs-down'} className="hw-feedback-icon" /><span className="hw-feedback-label">{helpful ? copy.yes : copy.no}</span></Button>;
   return <div {...props} role="group" className={cx('hw-feedback', className)} data-choice-variant={choiceVariant} aria-labelledby={props['aria-labelledby'] ?? (question && !hasText(props['aria-label']) ? `${id}-label` : undefined)}>
     {question && <p id={`${id}-label`}>{question}</p>}
     <div className="hw-feedback-actions">{choice(true)}{choice(false)}</div>

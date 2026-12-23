@@ -1,19 +1,21 @@
 import { getDirection } from '@hawiyah/core';
-import { createCleanup, createTypeahead, isTypeaheadKey, hasText, getNextEnabledIndex, isDisabled, requireText, warnInDevelopment } from '@hawiyah/core/internal';
-import { emit, ensureId, eventElement, named, readOnly, remember, templated, buttonType, blocked, watchDisabled } from './dom.js';
+import { createCleanup, createTypeahead, isTypeaheadKey, hasText, getNextEnabledIndex, isDisabled, warnInDevelopment } from '@hawiyah/core/internal';
+import { emit, ensureId, eventElement, named, ownText, readOnly, remember, requireText, templated, buttonType, blocked, watchDisabled } from './dom.js';
+import { bindSettings } from './provider.js';
 import type { ValueController } from './value-controller.js';
 
 export interface TreeViewNode { id: string; label: string }
 export interface TreeViewOptions {
   value?: string; expanded?: readonly string[]; onValueChange?: (value: string) => void; onExpandedChange?: (expanded: string[]) => void;
   /** Accessible name of a collapsed branch's toggle (data-hw-expand-label="… {label}"). Required when a toggle has no authored aria-label. */
-  getExpandLabel?: (node: TreeViewNode) => string;
+  getExpandLabel?: string | ((node: TreeViewNode) => string);
   /** Accessible name of an expanded branch's toggle (data-hw-collapse-label="… {label}"). Required when a toggle has no authored aria-label. */
-  getCollapseLabel?: (node: TreeViewNode) => string;
+  getCollapseLabel?: string | ((node: TreeViewNode) => string);
 }
 export interface TreeViewController extends ValueController<string> { readonly expanded: string[]; select(value: string): void; toggle(value: string): void; focus(value: string): void }
 export function createTreeView(root: HTMLElement, options: TreeViewOptions = {}): TreeViewController {
   const scope = createCleanup();
+  bindSettings(scope, root, 'TreeView', () => render());
   const items = [...root.querySelectorAll<HTMLElement>('[role="treeitem"]')].filter(item => !item.parentElement?.closest('[data-hw="tree-view"]') || item.parentElement.closest('[data-hw="tree-view"]') === root);
   const values = items.map(item => item.dataset.hwValue ?? '');
   if (values.some(value => !value) || new Set(values).size !== values.length) throw new Error('Hawiyah: tree items require unique non-empty data-hw-value attributes.');
@@ -60,10 +62,10 @@ export function createTreeView(root: HTMLElement, options: TreeViewOptions = {})
     branches.forEach(item => item.setAttribute('aria-expanded', String(expanded.has(item.dataset.hwValue!))));
     toggles.forEach(({ toggle, icon, authored }, item) => {
       const open = expanded.has(item.dataset.hwValue!); const node = { id: item.dataset.hwValue!, label: labelOf(item).trim() };
-      const name = open ? collapseLabel(node) : expandLabel(node);
-      if (hasText(name)) toggle.setAttribute('aria-label', name!);
-      else if (hasText(authored)) toggle.setAttribute('aria-label', authored!);
-      else { toggle.removeAttribute('aria-label'); requireText('TreeView', open ? 'getCollapseLabel' : 'getExpandLabel', undefined); }
+      const input = open ? 'getCollapseLabel' : 'getExpandLabel', own = hasText(ownText<unknown>(root, input, options[input])), label = (open ? collapseLabel : expandLabel)(node);
+      // The name in the markup comes after the text of the tree and before the common text of `enhance`.
+      const name = (own ? [label, authored] : [authored, label]).find(hasText);
+      if (name) toggle.setAttribute('aria-label', name); else { toggle.removeAttribute('aria-label'); requireText('TreeView', input, undefined); }
       icon?.setAttribute('data-icon', open ? 'minus-sign' : 'add-01');
     });
     const available = visible().filter(item => !isDisabled(item));

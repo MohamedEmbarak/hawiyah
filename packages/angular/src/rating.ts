@@ -11,7 +11,7 @@ export class HwRatingComponent extends HwExpandedValueControl<number> {
   override value = 0; protected emptyValue() { return 0; }
   @Input() max = 5;
   /** Accessible name of each rating option. */
-  @Input({required: true}) getRatingLabel!: (value: number, max: number) => string;
+  @Input() getRatingLabel?: string | ((value: number, max: number) => string);
   protected readonly texts = new HwTexts('hw-rating');
   protected get total() { return normalizeRatingMax(this.max); }
   protected get currentInput() { return Math.floor(normalizeRatingValue(this.value, this.total)); }
@@ -30,7 +30,7 @@ export class HwRatingDisplayComponent {
   @Input() max = 5;
   @Input({transform: booleanAttribute}) showValue = true;
   /** The whole text alternative of the display, for example the subject and its score. */
-  @Input({required: true}) getValueLabel!: (value: number, max: number) => string;
+  @Input({required: true}) getValueLabel!: string | ((value: number, max: number) => string);
   protected readonly texts = new HwTexts('hw-rating-display');
   protected get total() { return normalizeRatingMax(this.max); }
   protected get score() { return normalizeRatingValue(this.value, this.total); }

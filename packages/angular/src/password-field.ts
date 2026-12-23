@@ -12,7 +12,7 @@ export class HwPasswordFieldComponent extends HwExpandedValueControl<string> {
   /** `current-password` or `new-password`: the application knows which one the field asks for. Written only when given. */
   @Input() autocomplete = ''; @Input() placeholder = ''; @Input() toggleVariant: 'icon' | 'text' = 'icon';
   /** Name (and, with toggleVariant="text", visible text) of the toggle while the value is hidden, and while it is shown. */
-  @Input({required: true}) showLabel = ''; @Input({required: true}) hideLabel = '';
+  @Input() showLabel = ''; @Input() hideLabel = '';
   protected readonly texts = new HwTexts('hw-password-field');
   protected get toggleLabel(): string | null { return this.visible ? this.texts.need('hideLabel', this.hideLabel) : this.texts.need('showLabel', this.showLabel); }
   @ViewChild('passwordInput') private input?: ElementRef<HTMLInputElement>;

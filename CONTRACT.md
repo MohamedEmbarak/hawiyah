@@ -112,6 +112,7 @@ Internal, from `@hawiyah/core/internal`: what only the adapters call, such as
 items have optional disabled, key is KeyboardEvent.key, orientation horizontal|vertical;
 with `wrap` false an arrow key at either end returns `current`.
 `requireText`, `hasText` and `formatTextTemplate` report and format application text;
+`needText` and `findText` read it from the component and from the provider;
 `getFragmentHref`, `getFragmentId` and `bindFragmentLink` serve in-page links (both below);
 `observeFieldFocus` and `bindGroupLabel` serve the focus of DateFields and IdentifierField.
 The last section of `packages/core/API.md` lists them by purpose. A new helper starts here,
@@ -120,9 +121,10 @@ DOM utilities may be invoked by adapters but may not render into framework trees
 
 ## Text and localisation
 
-The packages are agnostic to localisation. They offer layout direction and
-nothing else in that area: no language registry, no translations and no default
-strings.
+The packages are agnostic to localisation. They offer layout direction and one
+place for the texts, the language of values and the calendar that the application
+supplies (see Common texts, language and calendar), and nothing else in that area:
+no language registry, no translations and no default strings.
 
 - Every user-visible string and every accessible-name string is content that the
   application supplies: children, a slot, projected content or authored markup
@@ -133,12 +135,15 @@ strings.
   Angular input and a vanilla controller option. Strings are `<thing>Label` or
   `<thing>Message`; templated text is a function `get<Thing>Label(...)` or
   `get<Thing>Message(...)` with one signature in every adapter, returning the
-  whole string. Adapters never join texts with words or language-specific
-  punctuation.
+  whole string, or a string with the names of its values in braces
+  (`getPageLabel="Page {page}"`), so that a translation file can hold it. Forms of
+  plural stay with the function. Adapters never join texts with words or
+  language-specific punctuation.
 - Vanilla uses authored markup as written; otherwise the controller option of the
   same name; otherwise `data-hw-<name>` on the controller root (for a function
   input, a template such as `data-hw-page-label="… {page}"`, filled by
-  `formatTextTemplate`). The option wins over the attribute. An authored name of
+  `formatTextTemplate`); otherwise the text of the nearest `enhance`. The option wins
+  over the attribute. An authored name of
   a root or landmark (`aria-label`, `aria-labelledby`) is never replaced. In three
   controllers an option that is passed explicitly replaces the authored name of
   an inner control: SearchField `clearLabel`, PasswordField `showLabel` and
@@ -150,6 +155,9 @@ strings.
   only when a prop, slot, handler or attribute switches a feature on is required
   under that condition. Text whose need depends on runtime data (an empty list,
   overflow, a failed validation) is required always. Optional text has no default.
+  A name in `HawiyahCommonTexts`, `locale` and `calendar` are the exception: the
+  provider can give them, so no type requires them at the component and the
+  development warning takes over.
 - A root or field name (`label`) is satisfied by an `aria-label`, an
   `aria-labelledby` or a parent Field label in every adapter (see Accessible
   names). React types this as a union; Vue declares such a name without
@@ -160,13 +168,15 @@ strings.
   the application has bound its handler, and its text is required under that
   condition. An optional status whose text is a function (FileDropzone
   `getSelectedMessage`) is rendered only when the function is supplied.
-- Adapters call `requireText(component, name, value, when?)` from `@hawiyah/core/internal`
-  where a required text would be rendered. It warns once per component and input
+- A component reads every text through the function of its adapter, where the text
+  would be rendered: `text()` of `shared` in React and Vue, `HwTexts` in Angular,
+  `text()` and `requireText()` of `dom.ts` in vanilla. All of them call `needText`
+  from `@hawiyah/core/internal`. It warns once per component and input
   in development and does nothing in production builds; it is safe during server
   rendering. The warning names the component as its adapter exposes it: the
   component name in vanilla, React and Vue (`Hawiyah: FileDropzone requires
   "label"`) and the selector in Angular (`Hawiyah: hw-file-dropzone requires
-  "label"`).
+  "label"`). It also names the provider where that could give the text.
 - When a missing text is reported depends on the adapter and is not part of the
   contract: React reports every required text of a component when it renders;
   vanilla reports most texts when the controller is created and some when they
@@ -183,8 +193,10 @@ strings.
   data. One space may separate two inline runs: the screen-reader-only external
   link text is `<span class="hw-sr-only"> text</span>` with the space inside, and
   a data value follows its label as label, space, `<bdi>value</bdi>`.
-- A component that passes a text to an inner component reports a missing one
-  under its own name first; the inner component may report it once more.
+- A component made of another one (the calendar in a DatePicker, the drawer in a
+  NavigationDrawer) looks its texts up and reports them under the name that the
+  application wrote. A component that passes a text to an inner component reports a
+  missing one under its own name first; the inner component may report it once more.
 - Direction is read from `dir` and never from `lang`. No component sets `dir`
   unless the application supplies it. No adapter reads `lang`, the document
   language or a locale to choose a string, a default or a behaviour.
@@ -192,29 +204,65 @@ strings.
   tags) handed to Intl. Formatting adds no words of its own.
 - There is no default locale. Core `formatNumber`, `formatDate`, `sortRows`,
   `getCalendarMonth` and `formatCalendarDate` take a required locale; none falls
-  back to a built-in locale or to the locale of the host. A missing locale is a
-  type error and throws a `TypeError` ("Hawiyah: <helper> requires a locale from
-  the application.") at run time. The `formatDate` defaults for calendar
+  back to a built-in locale or to the locale of the host. A missing locale of a
+  helper is a type error and throws a `TypeError` ("Hawiyah: <helper> requires a
+  locale from the application.") at run time. The `formatDate` defaults for calendar
   (`gregory`) and time zone (`Asia/Riyadh`) are not locale choices and remain.
 - No adapter chooses a locale, and nothing under `packages/*/src` calls `Intl` or
   `toLocaleString` without a locale that came from the application. A component
   that formats a number or a date, or sorts text, takes a `locale` input with the
   same name in every adapter (vanilla: the `locale` option or `data-hw-locale` on
-  the controller root), or a formatter function from the application. Calendar
+  the controller root; the provider can fill it everywhere), or a formatter function
+  from the application. Calendar
   and DatePicker, which print month names, weekday names and the era from Intl,
   and DataTable, which collates text, require it. A component that only shows
   a value prints what the application's function returns (Slider and RangeSlider
   `formatValue`, RangeSlider `getRangeLabel(lower, upper)`) or the value as
-  given, and writes no separator between two values. The one exception is a figure
-  that is hidden from assistive technology and stands beside a text that says the
-  same: the ring of StepProgress and the score of RatingDisplay, such as `2/5`.
-- A missing locale is treated like missing text: a type error in React and
-  Angular, and in every adapter `requireText(component, 'locale', locale)` warns
-  in development before a helper would be called. The component then renders
+  given, and writes no separator between two values.
+- A missing locale of a component is treated like a missing text that the provider
+  can give: no type error, and in every adapter a warning in development before a
+  helper would be called. The component then renders
   nothing that Intl would have produced (no month grid, no formatted value, rows
   in their source order) and does not throw.
 - Thrown errors and console warnings are developer diagnostics in English. They
   never reach the document.
+
+### Common texts, language and calendar
+
+An application writes what is the same in every component once, as
+`HawiyahSettings` of `@hawiyah/core`: `texts` (`HawiyahTexts`), `locale` and
+`calendar`. The provider is `<HawiyahProvider>` in React, `createHawiyah(settings)`
+for the application and `<HawiyahProvider>` for a part of the page in Vue,
+`provideHawiyah(settings)` in Angular and `enhance(root, settings)` in vanilla.
+
+- The order is the input at the component, the text for the component
+  (`components: { Dialog: { closeLabel } }`), the common text. An empty string counts
+  as not given. A component has the name that React and Vue export, in every adapter.
+- `HawiyahCommonTexts` holds the names whose text means the same everywhere. `label`,
+  `title`, `emptyMessage`, `navigationLabel` and every other name whose meaning depends
+  on the component are not in it and are never taken from the provider.
+- The provider fills texts and never adds a part. A text that switches a part on, such
+  as `getSelectedMessage`, is read from the component alone (`ownText`, `HwTexts.own`);
+  an optional text that the provider may fill is read without a warning (`sharedText`,
+  `HwTexts.shared`).
+- A function of the provider receives plain values in the order that the documentation
+  of the name gives, the same values that a string names in braces: `{label}` of a tree
+  node, not the node. A function at a component keeps its own arguments. A name that a
+  text does not have stays as written and is reported once in development.
+- A provider inside another replaces each value it is given as a whole; texts are not
+  merged name by name, so a part of the page in another language never shows a word of
+  the first.
+- A change of the values updates everything that is shown, an open dialog included, and
+  keeps the focus: another calendar shows the month of the day that has it. A calendar
+  that the reader chose stays. The one exception is a figure
+  that is hidden from assistive technology and stands beside a text that says the
+  same: the ring of StepProgress and the score of RatingDisplay, such as `2/5`.
+- The values belong to the tree: a React context, a Vue injection, an Angular injector,
+  the root of `enhance`. Nothing is kept in a module, so two requests on a server never
+  share a value.
+- The provider writes nothing into the document: `lang` and `dir` stay with the
+  application. Theme and density of a part of the page are `data-hw-theme` and
+  `data-hw-density`; other common inputs belong in a component of the application.
 
 ## Accessible names
 
@@ -675,6 +723,8 @@ included, and returns the function that releases them. Each controller is also
 exported for direct use with cleanup. Native static elements and details work
 without JavaScript.
 
+- The options hold the common texts, the language and the calendar for every controller
+  in the root ("Common texts, language and calendar"), and `onError` and `observe`.
 - A mistake in the markup concerns one element: it stays as it was written, all
   others start, and `onError(error, { element, name })` gets the error, or else the
   console. A factory checks its markup before it changes it, and registers each

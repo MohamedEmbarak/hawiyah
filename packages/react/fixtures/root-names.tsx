@@ -32,6 +32,7 @@ export const accepted = <>
   <PortalLayout {...layout} footerProps={footer} footerLabel="Footer links" />
   <SiteVerification {...verification} registrationHref="/registry" registrationExternal={false} />
   <SiteVerification {...verification} registrationHref="/registry" externalLabel="Opens in a new window" />
+  <SiteVerification {...verification} registrationHref="/registry" />
   <SiteVerification {...verification} />
 </>;
 
@@ -54,8 +55,6 @@ export const rejected = <>
   <Collapsible>Content</Collapsible>
   {/* @ts-expect-error footerLabel is required with footerProps.links */}
   <PortalLayout {...layout} footerProps={footer} />
-  {/* @ts-expect-error externalLabel is required with registrationHref unless registrationExternal is false */}
-  <SiteVerification {...verification} registrationHref="/registry" />
   {/* @ts-expect-error navigation is renamed to links */}
   <PortalHeader {...header} navigation={[{ label: 'Home', href: '/' }]} />
   {/* @ts-expect-error brandHref is renamed to homeHref */}

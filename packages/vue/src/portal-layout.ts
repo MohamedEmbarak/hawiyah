@@ -5,7 +5,7 @@ import { Breadcrumb } from './breadcrumb.js';
 import type { BreadcrumbItem } from './breadcrumb.js';
 import { PortalHeader } from './portal-header.js';
 import { PortalFooter } from './portal-footer.js';
-import { needText } from './shared.js';
+import { needText, sharedText } from './shared.js';
 import type { PortalFooterGroup, PortalFooterLink } from './portal-footer.js';
 import type { PortalNavItem } from './portal-header.js';
 import type { SecondaryNavItem } from './secondary-nav.js';
@@ -24,7 +24,7 @@ export interface PortalLayoutFooterProps extends HTMLAttributes {
   brand?: string; brandLabel?: string; description?: string; copyright?: string;
   links?: readonly PortalFooterLink[]; groups?: readonly PortalFooterGroup[];
   legalLinks?: readonly PortalFooterLink[]; legalLinksLabel?: string; supportLabel?: string;
-  externalLabel: string; headingLevel?: HeadingLevel;
+  externalLabel?: string; headingLevel?: HeadingLevel;
 }
 export const PortalLayout = defineComponent({
   name: 'HwPortalLayout', inheritAttrs: false,
@@ -35,18 +35,18 @@ export const PortalLayout = defineComponent({
     breadcrumbs: { type: Array as PropType<readonly BreadcrumbItem[]>, default: () => [] },
     mainId: String,
     dir: String as PropType<'rtl' | 'ltr' | 'auto'>,
-    skipLabel: { type: String, required: true },
-    menuLabel: { type: String, required: true }, navigationLabel: { type: String, required: true },
+    skipLabel: String,
+    menuLabel: String, navigationLabel: { type: String, required: true },
     secondaryLabel: String, breadcrumbLabel: String, footerLabel: String,
-    footerProps: { type: Object as PropType<PortalLayoutFooterProps>, required: true },
+    footerProps: Object as PropType<PortalLayoutFooterProps>,
   },
   setup(props, { attrs, slots }) {
     const id = useId();
     return () => { const mainId = props.mainId ?? `${id}-main`; return h('div', mergeProps(attrs, { class: 'hw-portal-layout', dir: props.dir }), [
-      h(PortalHeader, { ...props.headerProps, brand: props.brand, brandLabel: props.brandLabel, mainId, skipLabel: props.skipLabel, menuLabel: props.menuLabel, navigationLabel: props.navigationLabel }, { brand: slots.brand, notice: slots.notice, actions: slots.actions }),
+      h(PortalHeader, { ...props.headerProps, brand: props.brand, brandLabel: props.brandLabel, mainId, skipLabel: sharedText('PortalLayout', 'skipLabel', props.skipLabel), menuLabel: sharedText('PortalLayout', 'menuLabel', props.menuLabel), navigationLabel: props.navigationLabel }, { brand: slots.brand, notice: slots.notice, actions: slots.actions }),
       props.secondaryNavigation.length > 0 && h(SecondaryNav, { items: props.secondaryNavigation, label: needText('PortalLayout', 'secondaryLabel', props.secondaryLabel, 'secondaryNavigation is given') as string }),
       h('main', { id: mainId, tabindex: -1, class: 'hw-portal-layout-main hw-container' }, [props.breadcrumbs.length > 0 && h(Breadcrumb, { items: props.breadcrumbs, label: needText('PortalLayout', 'breadcrumbLabel', props.breadcrumbLabel, 'breadcrumbs are given') as string }), slots.default?.()]),
-      h(PortalFooter, { brand: props.brand, brandLabel: props.brandLabel, ...props.footerProps, externalLabel: needText('PortalLayout', 'footerProps.externalLabel', props.footerProps?.externalLabel) as string, navigationLabel: props.footerProps?.links?.length ? needText('PortalLayout', 'footerLabel', props.footerLabel, 'footer links are given') : undefined }, { brand: slots.brand, support: slots.support, partners: slots.partners, default: slots.footer }),
+      h(PortalFooter, { brand: props.brand, brandLabel: props.brandLabel, ...props.footerProps, externalLabel: needText('PortalFooter', 'externalLabel', props.footerProps?.externalLabel), navigationLabel: props.footerProps?.links?.length ? needText('PortalLayout', 'footerLabel', props.footerLabel, 'footer links are given') : undefined }, { brand: slots.brand, support: slots.support, partners: slots.partners, default: slots.footer }),
     ]); };
   },
 });
