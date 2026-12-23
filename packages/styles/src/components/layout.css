@@ -1,11 +1,11 @@
 /* One edge for the page. Its header, secondary navigation, content, footer and the stamp of the platform keep this distance
    to the window: 32px, and 16px below 37.5rem (Figma variables 50:3/4/5: 1280 / 32 / 16px; the frame widths are not
    breakpoints). An application moves all of them with --hw-portal-gutter. */
-:where(.hw-container, .hw-portal-layout, .hw-portal-header, .hw-secondary-nav, .hw-portal-footer, .hw-site-verification) {
+:where(.hw-container, .hw-portal-layout, .hw-portal-header, .hw-secondary-nav, .hw-portal-footer, .hw-site-verification, .hw-app-shell) {
   --_hw-page-gutter: var(--hw-portal-gutter, var(--hw-content-gutter, 2rem));
 }
 @media (max-width: 37.499rem) {
-  :where(.hw-container, .hw-portal-layout, .hw-portal-header, .hw-secondary-nav, .hw-portal-footer, .hw-site-verification) {
+  :where(.hw-container, .hw-portal-layout, .hw-portal-header, .hw-secondary-nav, .hw-portal-footer, .hw-site-verification, .hw-app-shell) {
     --_hw-page-gutter: var(--hw-portal-gutter, var(--hw-content-gutter-mobile, 1rem));
   }
 }

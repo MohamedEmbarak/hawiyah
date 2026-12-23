@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { layoutBreakpoints, layoutItemStyles, layoutStyles, type LayoutItemProps, type LayoutProps } from '../src/index.js';
+import { layoutBreakpoints, layoutItemStyles, layoutStyles, type LayoutItemProps } from '../src/index.js';
 import { checkLayoutProps, getLayoutAttributes, getLayoutRole } from '../src/internal.js';
 
 const space = (step: number) => `var(--hw-space-${step}, ${step === 0 ? '0px' : `${step / 4}rem`})`;
 
 describe('layoutStyles', () => {
-  const cases: Array<[string, LayoutProps, Record<string, string | number>]> = [
+  const cases: Array<[string, Parameters<typeof layoutStyles>[0], Record<string, string | number>]> = [
     ['nothing without a prop', {}, {}],
     ['one value for every width', { gap: 4, padding: '2rem' }, { '--hw-layout-gap': space(4), '--hw-layout-padding': '2rem' }],
     ['[LAYOUT-34] only the steps that are given', { direction: { base: 'column', md: 'row' } }, { '--hw-layout-direction': 'column', '--hw-layout-direction-md': 'row', '--hw-layout-row': 0, '--hw-layout-row-md': 1 }],
@@ -20,6 +20,7 @@ describe('layoutStyles', () => {
     ['[LAYOUT-61] padding of the two axes', { paddingBlock: 2, paddingInline: { base: 4, lg: '3rem' } }, { '--hw-layout-padding-block': space(2), '--hw-layout-padding-inline': space(4), '--hw-layout-padding-inline-lg': '3rem' }],
     ['adaptive columns in place of a number', { columns: 3, minItemWidth: '14rem' }, { '--hw-layout-min-item': '14rem', '--hw-layout-columns': 'auto-fit' }],
     ['sizes and the ratio', { maxWidth: '40rem', sidebarWidth: '20rem', ratio: 2 }, { '--hw-layout-sidebar-width': '20rem', '--hw-layout-max-width': '40rem', '--hw-layout-ratio': 2 }],
+    ['[SHELL-03] the width of the second area of a shell', { asideWidth: '24rem' }, { '--hw-layout-aside-width': '24rem' }],
     ['nothing for what adapters write as attributes', { side: 'end', collapseAt: 'lg', hideBelow: 'md', hideFrom: 'xl', queryContainer: true }, {}],
   ];
   it.each(cases)('writes %s', (_, props, styles) => expect(layoutStyles(props)).toEqual(styles));
@@ -53,6 +54,8 @@ it('[LAYOUT-60][LAYOUT-63][LAYOUT-64] gives an attribute for each prop that diff
     'data-size': 'narrow', 'data-dividers': 'true', 'data-template': 'main-aside', 'data-sticky': 'true', 'data-side': 'start', 'data-collapse-at': 'lg', 'data-fit': 'contain', 'data-tone': 'brand',
   });
   expect(getLayoutAttributes({})).toEqual({});
+  // A shell says which of its parts stay in view.
+  expect((['none', 'header', 'sidebar', 'all'] as const).map(sticky => getLayoutAttributes({ sticky })['data-sticky'])).toEqual([undefined, 'header', 'sidebar', 'all']);
   expect(getLayoutAttributes({ size: 'default', dividers: false, template: 'equal', sticky: false, fit: 'cover', tone: 'default', queryContainer: false, hideBelow: undefined })).toEqual({});
 });
 

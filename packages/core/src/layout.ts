@@ -1,3 +1,4 @@
+import type { AppShellSticky } from './app-shell.js';
 import { warnInDevelopment } from './text.js';
 
 /** CSS-driven layouts. Safe to call during SSR; no DOM or viewport access. */
@@ -75,6 +76,8 @@ export interface LayoutOwnProps {
   fit?: 'cover' | 'contain';
   /** Section: the ground behind the section. */
   tone?: 'default' | 'muted' | 'brand';
+  /** AppShell: the width of the second side area, `20rem` without it. It takes at most 30% of the shell. */
+  asideWidth?: string;
 }
 
 /** The place of a GridItem in the grid around it. */
@@ -137,7 +140,7 @@ function responsive<T>(styles: Record<string, string | number>, name: string, va
  * attributes. Consumers may spread this object into a framework style object, or set
  * its properties using element.style.setProperty(name, String(value)) in vanilla HTML.
  */
-export function layoutStyles(props: LayoutProps = {}): Record<string, string | number> {
+export function layoutStyles(props: LayoutProps & Pick<LayoutOwnProps, 'asideWidth'> = {}): Record<string, string | number> {
   const styles: Record<string, string | number> = {};
   responsive(styles, '--hw-layout-gap', props.gap, space);
   responsive(styles, '--hw-layout-row-gap', props.rowGap, space);
@@ -158,6 +161,7 @@ export function layoutStyles(props: LayoutProps = {}): Record<string, string | n
   responsive(styles, '--hw-layout-justify', props.justify, value => justifyValues[value]);
   responsive(styles, '--hw-layout-wrap', props.wrap, value => value ? 'wrap' : 'nowrap');
   if (props.sidebarWidth !== undefined) styles['--hw-layout-sidebar-width'] = cssLength(props.sidebarWidth);
+  if (props.asideWidth !== undefined) styles['--hw-layout-aside-width'] = cssLength(props.asideWidth);
   if (props.maxWidth !== undefined) styles['--hw-layout-max-width'] = cssLength(props.maxWidth);
   if (props.ratio !== undefined) {
     if (!Number.isFinite(props.ratio) || props.ratio <= 0) throw new RangeError('Hawiyah: Layout aspect ratio must be a positive finite number.');
@@ -187,13 +191,13 @@ export function layoutItemStyles(props: LayoutItemProps = {}): Record<string, st
   return styles;
 }
 
-type AttributeProps = LayoutSharedProps & LayoutOwnProps & Pick<LayoutProps, 'side' | 'collapseAt'>;
-/** The attribute of each prop that is no style. A default value has none. */
+type AttributeProps = LayoutSharedProps & Omit<LayoutOwnProps, 'sticky'> & Pick<LayoutProps, 'side' | 'collapseAt'> & { sticky?: boolean | AppShellSticky };
+/** The attribute of each prop that is no style. `side` and `collapseAt` are written as given; of the others a default value has none. */
 const attributes: Readonly<Record<string, (props: AttributeProps) => string | false | null | undefined>> = {
   'data-size': ({ size }) => size !== 'default' && size,
   'data-dividers': ({ dividers }) => dividers && 'true',
   'data-template': ({ template }) => template !== 'equal' && template,
-  'data-sticky': ({ sticky }) => sticky && 'true',
+  'data-sticky': ({ sticky }) => sticky === true ? 'true' : sticky !== 'none' && sticky,
   'data-side': ({ side }) => side,
   'data-collapse-at': ({ collapseAt }) => collapseAt,
   'data-fit': ({ fit }) => fit !== 'cover' && fit,

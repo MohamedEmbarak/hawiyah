@@ -56,3 +56,14 @@ export function countListeners(): () => string[] {
   }
   return () => left.map(({ target, type }) => `${target === window ? 'window' : target === document ? 'document' : target instanceof Element ? target.localName : 'other'}:${type}`);
 }
+
+/** A window in which the stylesheet keeps the header of a shell in view where `data-sticky` names it. The header is 72px high,
+ * and both side areas are longer than the window. */
+export function giveShellLayout(): void {
+  stubObservers();
+  const sheet = document.createElement('style'); sheet.textContent = "[data-sticky='header'] > .hw-app-shell-header, [data-sticky='all'] > .hw-app-shell-header { position: sticky; }"; document.head.append(sheet);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) { return rect({ left: 0, top: 0, width: 900, height: this.matches('.hw-app-shell-header') ? 72 : 0 }); });
+  for (const [name, value] of [['clientHeight', 400], ['scrollHeight', 900]] as const) vi.spyOn(Element.prototype, name, 'get').mockImplementation(function (this: Element) { return this.matches('aside') ? value : 0; });
+}
+/** What `sticky` has written on the page: the height that is kept free at the top, and the tab stop of each side area. */
+export const keptInView = () => [document.documentElement.style.getPropertyValue('--hw-sticky-offset'), ...Array.from(document.querySelectorAll('aside:not(:empty)'), side => side.getAttribute('tabindex'))];

@@ -166,10 +166,10 @@ it('[SSR-01][layout-3] server HTML with headingLevel 3 equals the first client r
   expect(mismatches).toEqual([]); expect(host.innerHTML).toBe(server); expect(server).toMatch(/<h3 [^>]*>Services<\/h3>/);
 });
 
-it('[LAYOUT-01][E06] AppShell: main and the sidebar are direct children of .hw-app-shell; no body wrapper', () => {
+// The box around the side areas ends before the footer, and with it an area that stays in view.
+it('[LAYOUT-01][SHELL-03] AppShell: the side areas and the main region stand in one body', () => {
   const host = mount(() => h(AppShell, { skipLabel: 'Skip to content' }, { sidebar: () => h('nav', { 'aria-label': 'Sections' }, 'Links'), default: () => 'Content' }));
   const shell = host.querySelector('.hw-app-shell')!;
-  expect(shell.querySelector(':scope > main.hw-app-shell-main')).not.toBeNull();
-  expect(shell.querySelector(':scope > aside.hw-app-shell-sidebar')).not.toBeNull();
-  expect(shell.querySelector('.hw-app-shell-body')).toBeNull();
+  expect([...shell.children].map(child => child.className)).toEqual(['hw-skip-link', 'hw-app-shell-body']);
+  expect([...shell.querySelector('.hw-app-shell-body')!.children].map(child => `${child.localName}.${child.className}`)).toEqual(['aside.hw-app-shell-sidebar', 'main.hw-app-shell-main']);
 });

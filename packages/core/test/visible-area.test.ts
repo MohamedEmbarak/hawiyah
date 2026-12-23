@@ -60,6 +60,9 @@ describe('observeScrollableBody', () => {
     const { body, state, stop: end } = dialog('<p>Text</p>', { attributes: 'tabindex="-1" role="region" aria-label="Terms"' }); expect(state()).toEqual(['0', 'region', null]); change(body, { scrollHeight: 200 }); expect(state()).toEqual(['-1', 'region', null]); change(body, { scrollHeight: 900 }); end(); expect(state()).toEqual(['-1', 'region', null]); expect(body.getAttribute('aria-label')).toBe('Terms');
     expect(dialog('<p>Text</p>', { titleId: null }).state()).toEqual(['0', 'group', null]); expect(dialog('<p>Text</p>', { attributes: 'aria-labelledby="other"' }).state()).toEqual(['0', 'group', 'other']);
   });
+  it('[VISIBLE-03] an element that is a landmark stays one', () => {
+    document.body.innerHTML = '<aside aria-label="Help">Text</aside>'; const area = document.querySelector('aside')!; size(area, { clientHeight: 200, scrollHeight: 900, clientWidth: 300, scrollWidth: 300, scrollTop: 0 }); ends.push(observeScrollableBody(area, null)); expect(area.getAttributeNames()).toEqual(['aria-label', 'tabindex']);
+  });
   it('[VISIBLE-04] marks the dialog while its body is scrolled', () => {
     for (const tag of ['dialog', 'div role="dialog"']) { const { root, body, stop: end } = dialog('<p>Text</p>', { tag }); const marked = () => root.hasAttribute('data-hw-body-scrolled'); expect(marked()).toBe(false); body.scrollTop = 1; body.dispatchEvent(new Event('scroll')); expect(marked()).toBe(false); frame(); expect(marked()).toBe(true); body.scrollTop = 0; body.dispatchEvent(new Event('scroll')); frame(); expect(marked()).toBe(false); body.scrollTop = 50; body.dispatchEvent(new Event('scroll')); frame(); end(); expect(marked()).toBe(false); document.body.replaceChildren(); }
   });

@@ -48,9 +48,10 @@ function hasTabStop(area: HTMLElement): boolean {
 
 /**
  * Lets the keyboard scroll the body of a dialog. While the body overflows and Tab stops nowhere inside it, it is a stop of its
- * own: `tabindex="0"` with `role="group"` and the title as its name. A role or a name of the application stays. The stop goes
- * when it is no longer needed, but not while it has the focus. The dialog around the body carries `data-hw-body-scrolled`
- * while the body is scrolled, from which the stylesheet draws a line under the header.
+ * own: `tabindex="0"` with `role="group"` and the title as its name. A role or a name of the application stays, and so does
+ * the meaning of an element such as `aside`. The stop goes when it is no longer needed, but not while it has the focus. The
+ * dialog around the body carries `data-hw-body-scrolled` while the body is scrolled, from which the stylesheet draws a line
+ * under the header.
  *
  * Call it when the dialog has opened. The returned function ends it when the dialog closes and puts the attributes back.
  */
@@ -60,7 +61,7 @@ export function observeScrollableBody(body: HTMLElement, titleId: string | null)
   let takeBack: (() => void) | undefined;
   const makeStop = () => {
     const given: Record<string, string> = { tabindex: '0' }; const authored = body.getAttribute('tabindex');
-    if (!body.hasAttribute('role')) given.role = 'group';
+    if (body.matches('div:not([role])')) given.role = 'group';
     if (titleId && !body.hasAttribute('aria-label') && !body.hasAttribute('aria-labelledby')) given['aria-labelledby'] = titleId;
     for (const [name, value] of Object.entries(given)) body.setAttribute(name, value);
     takeBack = () => {

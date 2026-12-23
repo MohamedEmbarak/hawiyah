@@ -120,10 +120,11 @@ describe('hw-portal-header brand and structure', () => {
     expect([...root.querySelectorAll('nav > ul > li')].map(item => item.firstElementChild!.localName === 'details' ? `branch:${item.querySelector('summary')!.textContent}` : `link:${item.textContent}`)).toEqual(['branch:Services', 'branch:Permits', 'link:About']);
   });
 
-  it('[LAYOUT-01][E06] the regions of an app shell are direct children of the shell', () => {
-    const { root } = page(`<hw-app-shell skipLabel="Skip" mainId="main"><nav hwAppShellSidebar>Side</nav><p>Body</p></hw-app-shell>`);
+  // The box around the side areas ends before the footer, and with it an area that stays in view.
+  it('[LAYOUT-01][SHELL-03] the side areas and the main region of an app shell stand in one body', () => {
+    const { root } = page(`<hw-app-shell skipLabel="Skip" mainId="main"><nav hwShellSidebar aria-label="Sections">Side</nav><p>Body</p></hw-app-shell>`);
     const shell = root.querySelector('.hw-app-shell')!;
-    expect(shell.querySelector(':scope > main.hw-app-shell-main')).not.toBeNull(); expect(shell.querySelector(':scope > aside.hw-app-shell-sidebar')).not.toBeNull(); expect(shell.querySelector('.hw-app-shell-body')).toBeNull();
+    expect([...shell.children].map(child => child.className)).toEqual(['hw-skip-link', 'hw-app-shell-header', 'hw-app-shell-body', 'hw-app-shell-footer']); expect([...shell.querySelector('.hw-app-shell-body')!.children].map(child => `${child.localName}.${child.className}`)).toEqual(['aside.hw-app-shell-sidebar', 'main.hw-app-shell-main', 'aside.hw-app-shell-aside']);
   });
 });
 

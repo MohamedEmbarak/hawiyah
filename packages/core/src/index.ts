@@ -20,6 +20,7 @@ export { SaudiUmalquraCalendar, getCalendarDateParts, convertCalendarDate, isCal
 export type { CalendarDateParts } from './saudi-calendar.js';
 export { layoutBreakpoints, layoutItemStyles, layoutStyles } from './layout.js';
 export type { LayoutBreakpoint, Responsive, LayoutSpaceToken, LayoutSpacing, LayoutAlign, LayoutDirection, LayoutElement, LayoutJustify, LayoutSide, LayoutSharedProps, LayoutProps, LayoutOwnProps, LayoutItemProps } from './layout.js';
+export type { AppShellSticky } from './app-shell.js';
 
 /** The value of Feedback. `helpful` is null until the reader has chosen. `reasons` is present while Feedback offers
  * reasons for either answer: the values of the checked reasons of the current answer, in list order. Choosing another

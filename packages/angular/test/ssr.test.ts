@@ -104,8 +104,10 @@ describe('Angular server rendering', () => {
     expect(html).toMatch(/<hw-section[^>]*role="region"[^>]*aria-label="Summary"|<hw-section[^>]*aria-label="Summary"[^>]*role="region"/); expect(html).toMatch(/<p hwinline=""[^>]*style="[^"]*--hw-layout-wrap:\s*wrap/);
     const plain = canonical(html);
     expect(plain).toMatch(/<hw-app-shell[^>]*><a class="hw-skip-link" href="#shell-main">Skip to content<\/a><div class="hw-app-shell-header">/);
-    // A shell without a header, a sidebar or a footer keeps three empty regions for the stylesheet to hide.
-    expect(plain).toContain(canonical('<div class="hw-app-shell-header"></div><aside class="hw-app-shell-sidebar"></aside><main class="hw-app-shell-main" tabindex="-1" id="bare-main">')); expect(plain).toContain('<div class="hw-app-shell-footer"></div></hw-app-shell>');
+    // A shell with nothing but its main region keeps four empty ones for the stylesheet to hide.
+    expect(plain).toContain(canonical('<div class="hw-app-shell-header"></div><div class="hw-app-shell-body"><aside class="hw-app-shell-sidebar"></aside><main class="hw-app-shell-main" tabindex="-1" id="bare-main">')); expect(plain).toContain('</main><aside class="hw-app-shell-aside"></aside></div><div class="hw-app-shell-footer"></div></hw-app-shell>');
+    // The names of the two side areas are in the server markup.
+    expect(plain).toMatch(/<aside(?=[^>]*class="hw-app-shell-sidebar")(?=[^>]*aria-label="Sections")/); expect(plain).toMatch(/<aside(?=[^>]*class="hw-app-shell-aside")(?=[^>]*aria-label="Help")/);
   });
 
   it('[LAYOUT-32][LAYOUT-33][LAYOUT-60] writes the same attributes on every layout as React and Vue', async () => {

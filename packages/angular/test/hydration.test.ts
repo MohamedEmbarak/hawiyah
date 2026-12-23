@@ -106,7 +106,7 @@ describe('Angular hydration of server-rendered components', () => {
     expect((host.querySelector('ul[hwStack]') as HTMLElement).style.getPropertyValue('--hw-layout-gap')).toContain('--hw-space-2'); expect(host.querySelector('section[hwSection]')!.getAttribute('aria-label')).toBe('Native section');
     expect([...host.querySelector('hw-sidebar')!.children].map(child => child.localName)).toEqual(['nav', 'div']);
     const shells = [...host.querySelectorAll('hw-app-shell')];
-    expect([...shells[0]!.children].map(child => child.localName)).toEqual(['a', 'div', 'aside', 'main', 'div']); expect(shells[1]!.querySelector('.hw-app-shell-sidebar')!.childElementCount).toBe(0); expect(shells[1]!.getAttribute('data-side')).toBe('end');
+    expect([...shells[0]!.children].map(child => child.localName)).toEqual(['a', 'div', 'div', 'div']); expect([...shells[0]!.querySelector('.hw-app-shell-body')!.children].map(child => child.localName)).toEqual(['aside', 'main', 'aside']); expect(shells[0]!.getAttribute('data-sticky')).toBe('all'); expect(shells[1]!.querySelector('.hw-app-shell-sidebar')!.childElementCount).toBe(0); expect(shells[1]!.getAttribute('data-side')).toBe('end');
   });
 
   // The guide "Content policy": without style-src-attr the browser refuses the values that the server wrote into style attributes.

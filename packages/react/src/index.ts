@@ -137,7 +137,7 @@ export type { ConsentChoice, CookieConsentProps } from './cookie-consent.js';
 export type { NotificationItem, NotificationListProps } from './notification-list.js';
 export type { LayoutComponent, LayoutComponentProps, GridItemProps, LayoutProps, LayoutOwnProps, LayoutItemProps, LayoutElement, Responsive, LayoutSpacing, LayoutAlign, LayoutDirection, LayoutJustify, LayoutBreakpoint, LayoutSide } from './layout.js';
 export { Container, Stack, Inline, Grid, GridItem, Columns, Sidebar, Center, Spacer, AspectRatio, Section } from './layout.js';
-export type { AppShellProps } from './app-shell.js';
+export type { AppShellProps, AppShellSticky } from './app-shell.js';
 export { AppShell } from './app-shell.js';
 export type { PageHeaderProps } from './page-header.js';
 export { PageHeader } from './page-header.js';

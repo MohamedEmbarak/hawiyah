@@ -29,9 +29,9 @@ describe('React server rendering', () => {
     expect(html).toContain('type="file"');
     expect(html).not.toMatch(/<dialog[^>]*\sopen(?:=|\s|>)/u);
   });
-  it('[LAYOUT-01][E06] AppShell renders sidebar and main as direct children, without a body wrapper', () => {
+  // The box around the side areas ends before the footer, and with it an area that stays in view.
+  it('[LAYOUT-01][SHELL-03] AppShell renders the side areas and the main region in one body between the header and the footer', () => {
     const html = renderToString(<Hawiyah.AppShell skipLabel="Skip to content" header="Header" sidebar="Side" footer="Footer">Main</Hawiyah.AppShell>);
-    expect(html).not.toContain('hw-app-shell-body');
-    expect(html).toMatch(/^<div class="hw-app-shell"><a [^>]*class="hw-skip-link"[^>]*>Skip to content<\/a><div class="hw-app-shell-header">Header<\/div><aside class="hw-app-shell-sidebar">Side<\/aside><main [^>]*class="hw-app-shell-main">Main<\/main><div class="hw-app-shell-footer">Footer<\/div><\/div>$/u);
+    expect(html).toMatch(/^<div class="hw-app-shell"><a [^>]*class="hw-skip-link"[^>]*>Skip to content<\/a><div class="hw-app-shell-header">Header<\/div><div class="hw-app-shell-body"><aside class="hw-app-shell-sidebar">Side<\/aside><main [^>]*class="hw-app-shell-main">Main<\/main><\/div><div class="hw-app-shell-footer">Footer<\/div><\/div>$/u);
   });
 });

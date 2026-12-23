@@ -1,4 +1,4 @@
-import type { LayoutElement, LayoutItemProps, LayoutOwnProps, LayoutProps } from '../../src/index.js';
+import type { AppShellSticky, LayoutElement, LayoutItemProps, LayoutOwnProps, LayoutProps } from '../../src/index.js';
 
 /** What a layout writes on its element, the same in React, Vue and Angular: class, role, name and data attributes, and in
  * `style` the custom properties alone. `attributes` are those of the application. In Angular a layout with `as`, and a
@@ -52,3 +52,22 @@ export function layoutAttributes(html: string): Array<Record<string, string>> {
     .map(([, name, value = '']) => [name!, name === 'style' ? properties(value) : value] as const).filter(([name, value]) => !/^(?:hw[a-z]+|_?ng.*)$/.test(name) && !(name === 'style' && !value))))
     .filter(({ class: name }) => /^hw-/.test(name ?? ''));
 }
+
+/** What a shell writes for its props, the same in React, Vue and Angular: its own attributes, and its parts in the order of
+ * the document, a side area with its name. Each region of `regions` holds its own word. */
+export interface ShellCase {
+  props: Pick<LayoutOwnProps, 'side' | 'sidebarWidth' | 'asideWidth'> & { sidebarLabel?: string; asideLabel?: string; sticky?: AppShellSticky };
+  regions: readonly ('header' | 'sidebar' | 'aside' | 'footer')[];
+  written: Record<string, string>;
+  parts: readonly string[];
+}
+export const shellCases: readonly ShellCase[] = [
+  { props: {}, regions: [], written: { class: 'hw-app-shell' }, parts: ['main'] },
+  { props: { side: 'start', sticky: 'none' }, regions: ['sidebar'], written: { class: 'hw-app-shell', 'data-side': 'start' }, parts: ['sidebar', 'main'] },
+  { props: { side: 'end', sticky: 'header', sidebarLabel: 'Sections' }, regions: ['header', 'sidebar', 'footer'], written: { class: 'hw-app-shell', 'data-side': 'end', 'data-sticky': 'header' }, parts: ['header', 'sidebar Sections', 'main', 'footer'] },
+  { props: { asideLabel: 'Help', asideWidth: '12rem', sticky: 'sidebar' }, regions: ['aside'], written: { class: 'hw-app-shell', 'data-sticky': 'sidebar', style: '--hw-layout-aside-width: 12rem' }, parts: ['main', 'aside Help'] },
+  { props: { sidebarLabel: 'Sections', sidebarWidth: '16rem', asideLabel: 'Help', asideWidth: '12rem', sticky: 'all' }, regions: ['header', 'sidebar', 'aside', 'footer'], written: { class: 'hw-app-shell', 'data-sticky': 'all', style: '--hw-layout-aside-width: 12rem; --hw-layout-sidebar-width: 16rem' }, parts: ['header', 'sidebar Sections', 'main', 'aside Help', 'footer'] },
+];
+/** The parts of a shell in its markup. Angular renders every region, and the stylesheet hides an empty one. */
+export const shellParts = (html: string): string[] => layoutAttributes(html.replace(/<!--.*?-->/g, '').replace(/<(div|aside)\b[^>]*><\/\1>/g, ''))
+  .flatMap(({ class: name, 'aria-label': label }) => { const part = /^hw-app-shell-(?!body$)(\w+)$/.exec(name!)?.[1]; return part ? [label ? `${part} ${label}` : part] : []; });

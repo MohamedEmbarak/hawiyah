@@ -11,6 +11,8 @@ export type { ScriptFocus } from './control-focus.js';
 export { hasText, requireText, formatTextTemplate, warnInDevelopment } from './text.js';
 export { groupClasses } from './group-classes.js';
 export { checkLayoutProps, getLayoutAttributes, getLayoutRole, layoutAttributeNames } from './layout.js';
+export { observeAppShell } from './app-shell.js';
+export { reserveTopSpace } from './sticky-offset.js';
 export { findText, needText, fillText, inheritSettings } from './shared-texts.js';
 export type { FoundText, TextReader } from './shared-texts.js';
 export { toggleOption } from './options.js';

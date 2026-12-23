@@ -1,21 +1,72 @@
-.hw-app-shell { position: relative; --hw-layout-gap: 0px; display: grid; grid-template-areas: 'header' 'sidebar' 'main' 'footer'; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; min-block-size: 100dvh; background: var(--hw-color-canvas); color: var(--hw-color-text); }
-.hw-app-shell > :is(header, .hw-app-shell-header) { grid-area: header; }
-.hw-app-shell > :is(aside, nav, .hw-app-shell-sidebar) { grid-area: sidebar; }
-.hw-app-shell > :is(main, .hw-app-shell-main) { grid-area: main; }
-.hw-app-shell > :is(footer, .hw-app-shell-footer) { grid-area: footer; }
-/* Angular projection leaves empty region elements when callers omit a slot. */
-.hw-app-shell > :is(.hw-app-shell-header, .hw-app-shell-sidebar, .hw-app-shell-footer):empty { display: none; }
-.hw-app-shell-sidebar { padding: var(--hw-space-5); border-block-end: 1px solid var(--hw-color-border); background: var(--hw-color-surface); }
-.hw-app-shell-main { padding: clamp(1rem, 3vw, 3rem); }
-@media (min-width: 64rem) {
-  .hw-app-shell:has(.hw-app-shell-sidebar:not(:empty), > aside:not(:empty), > nav:not(:empty)) { grid-template-areas: 'header header' 'sidebar main' 'footer footer'; grid-template-columns: min(30%, var(--hw-layout-sidebar-width)) minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
-  .hw-app-shell[data-side='end']:has(.hw-app-shell-sidebar:not(:empty), > aside:not(:empty), > nav:not(:empty)) { grid-template-areas: 'header header' 'main sidebar' 'footer footer'; grid-template-columns: minmax(0, 1fr) min(30%, var(--hw-layout-sidebar-width)); }
-  .hw-app-shell-sidebar { border-block-end: 0; border-inline-end: 1px solid var(--hw-color-border); }
-  .hw-app-shell[data-side='end'] .hw-app-shell-sidebar { border-inline-end: 0; border-inline-start: 1px solid var(--hw-color-border); }
+/* The frame of a page: a header, the body with one or two side areas around the main region, and a footer. One template has
+   a place for each region. A region that is left out, empty or hidden leaves a track without a size, and the gap goes with
+   it, because each region brings the gap beside it as a margin. Landmarks without a class get the same places. */
+.hw-app-shell {
+  --hw-layout-gap: 0px;
+  --hw-layout-aside-width: 20rem;
+  --_hw-shell-row: var(--hw-layout-current-row-gap, var(--hw-layout-current-gap));
+  --_hw-shell-column: var(--hw-layout-current-column-gap, var(--hw-layout-current-gap));
+  /* 1 when the sidebar stands at the end of the line and the second area at its start. */
+  --_hw-shell-end: 0;
+  position: relative;
+  min-block-size: 100dvh;
+  background: var(--hw-color-canvas);
+  color: var(--hw-color-text);
 }
-/* Authored markup may group the body for composition; display:contents preserves the
-   same outer grid while the landmarks themselves remain real elements. */
-.hw-app-shell-body { display: contents; }
-.hw-app-shell-body > .hw-app-shell-sidebar { grid-area: sidebar; }
-.hw-app-shell-body > .hw-app-shell-main { grid-area: main; }
-.hw-app-shell:not(:has(.hw-app-shell-sidebar:not(:empty), > aside:not(:empty), > nav:not(:empty))) { grid-template-areas: 'header' 'main' 'footer'; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
+.hw-app-shell[data-side='end'] { --_hw-shell-end: 1; }
+:is(.hw-app-shell, .hw-app-shell-body) { display: grid; grid-template: 'header' auto 'sidebar' auto 'main' 1fr 'aside' auto 'footer' auto / minmax(0, 1fr); gap: 0; }
+/* From the header to the footer. An area that stays in view goes no further than the box around it, so with the body it never
+   covers the footer. */
+.hw-app-shell-body { grid-area: 2 / 1 / -2 / -1; }
+:where(.hw-app-shell, .hw-app-shell-body) > :is(header, .hw-app-shell-header) { grid-area: header; margin-block-end: var(--_hw-shell-row); }
+:where(.hw-app-shell, .hw-app-shell-body) > :is(aside, nav, .hw-app-shell-sidebar):where(:not(.hw-app-shell-aside)) { grid-area: sidebar; margin-block-end: var(--_hw-shell-row); }
+:where(.hw-app-shell, .hw-app-shell-body) > :is(main, .hw-app-shell-main) { grid-area: main; }
+:where(.hw-app-shell, .hw-app-shell-body) > .hw-app-shell-aside { grid-area: aside; margin-block-start: var(--_hw-shell-row); }
+:where(.hw-app-shell, .hw-app-shell-body) > :is(footer, .hw-app-shell-footer) { grid-area: footer; margin-block-start: var(--_hw-shell-row); }
+/* Angular projection leaves empty region elements when callers omit a slot. */
+:is(.hw-app-shell-header, .hw-app-shell-sidebar, .hw-app-shell-aside, .hw-app-shell-footer):empty { display: none; }
+/* A header and a footer of the platform bring the space to the edge of the window themselves. */
+:is(.hw-app-shell-header, .hw-app-shell-footer):not(:has(.hw-portal-header, .hw-secondary-nav, .hw-portal-footer, .hw-site-verification)) { padding: var(--hw-space-4) var(--_hw-page-gutter); }
+.hw-app-shell-main { padding: var(--hw-space-8) var(--_hw-page-gutter); }
+:is(.hw-app-shell-sidebar, .hw-app-shell-aside) { box-sizing: border-box; padding: var(--hw-space-6) var(--_hw-page-gutter); border: 0 solid var(--hw-color-border); background: var(--hw-color-surface); }
+.hw-app-shell-sidebar { border-block-end-width: 1px; }
+.hw-app-shell-aside { border-block-start-width: 1px; }
+/* The space at the edge stands once: a Container in one of these regions adds none. */
+:where(.hw-app-shell-main, .hw-app-shell-sidebar, .hw-app-shell-aside) > * { --hw-portal-gutter: 0px; }
+:where(.hw-app-shell-header, .hw-app-shell-footer):not(:has(.hw-portal-header, .hw-secondary-nav, .hw-portal-footer, .hw-site-verification)) > * { --hw-portal-gutter: 0px; }
+/* A side area goes with its only content where that is hidden, such as a navigation that stands in a drawer there. */
+@media not all and (min-width: 64rem) {
+  :is(.hw-app-shell-sidebar, .hw-app-shell-aside):has(> [data-hw-hide-below='lg']:only-child) { display: none; }
+}
+@media not all and (min-width: 80rem) {
+  :is(.hw-app-shell-sidebar, .hw-app-shell-aside):has(> [data-hw-hide-below='xl']:only-child) { display: none; }
+}
+/* Paper has one column. */
+@media screen and (min-width: 64rem) {
+  :is(.hw-app-shell, .hw-app-shell-body) { grid-template: 'header header' auto 'sidebar main' 1fr 'sidebar aside' auto 'footer footer' auto / auto minmax(0, 1fr); }
+  .hw-app-shell[data-side='end'], .hw-app-shell[data-side='end'] > .hw-app-shell-body { grid-template: 'header header' auto 'main sidebar' 1fr 'aside sidebar' auto 'footer footer' auto / minmax(0, 1fr) auto; }
+  :where(.hw-app-shell, .hw-app-shell-body) > :is(aside, nav, .hw-app-shell-sidebar):where(:not(.hw-app-shell-aside)) { box-sizing: border-box; inline-size: min(30cqi, var(--hw-layout-sidebar-width)); margin-block: 0; margin-inline: calc(var(--_hw-shell-end) * var(--_hw-shell-column)) calc((1 - var(--_hw-shell-end)) * var(--_hw-shell-column)); }
+  .hw-app-shell-sidebar { border-block-width: 0; border-inline-width: calc(var(--_hw-shell-end) * 1px) calc((1 - var(--_hw-shell-end)) * 1px); }
+}
+@media screen and (min-width: 80rem) {
+  :is(.hw-app-shell, .hw-app-shell-body) { grid-template: 'header header header' auto 'sidebar main aside' 1fr 'footer footer footer' auto / auto minmax(0, 1fr) auto; }
+  .hw-app-shell[data-side='end'], .hw-app-shell[data-side='end'] > .hw-app-shell-body { grid-template: 'header header header' auto 'aside main sidebar' 1fr 'footer footer footer' auto / auto minmax(0, 1fr) auto; }
+  :where(.hw-app-shell, .hw-app-shell-body) > .hw-app-shell-aside { inline-size: min(30cqi, var(--hw-layout-aside-width)); margin-block: 0; margin-inline: calc((1 - var(--_hw-shell-end)) * var(--_hw-shell-column)) calc(var(--_hw-shell-end) * var(--_hw-shell-column)); }
+  .hw-app-shell-aside { border-block-width: 0; border-inline-width: calc((1 - var(--_hw-shell-end)) * 1px) calc(var(--_hw-shell-end) * 1px); }
+}
+/* What stays in view, in a window that has room for it. The page keeps the height of the header free (foundations.css): 5rem
+   for one row, until the adapters have measured it (core reserveTopSpace, which knows this value by its second name). */
+@media screen and (min-width: 64rem) and (min-height: 30rem) {
+  :where(:root:has(.hw-app-shell:is([data-sticky='header'], [data-sticky='all']) > :is(header, .hw-app-shell-header):not(:empty))) { --_hw-sticky-offset: 5rem; --hw-sticky-offset: var(--_hw-sticky-offset); }
+  .hw-app-shell:is([data-sticky='header'], [data-sticky='all']) > :is(header, .hw-app-shell-header) { position: sticky; z-index: var(--hw-z-sticky); inset-block-start: 0; background: var(--hw-color-surface); }
+  .hw-app-shell:is([data-sticky='header'], [data-sticky='all']) > .hw-app-shell-header:not(:has(.hw-portal-header, .hw-secondary-nav)) { border-block-end: 1px solid var(--hw-color-border); }
+  .hw-app-shell:is([data-sticky='sidebar'], [data-sticky='all']) > .hw-app-shell-body > .hw-app-shell-sidebar { position: sticky; inset-block-start: var(--hw-sticky-offset, 0px); align-self: start; min-block-size: min(100%, calc(100dvh - var(--hw-sticky-offset, 0px))); max-block-size: calc(100dvh - var(--hw-sticky-offset, 0px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+@media screen and (min-width: 80rem) and (min-height: 30rem) {
+  .hw-app-shell:is([data-sticky='sidebar'], [data-sticky='all']) > .hw-app-shell-body > .hw-app-shell-aside { position: sticky; inset-block-start: var(--hw-sticky-offset, 0px); align-self: start; min-block-size: min(100%, calc(100dvh - var(--hw-sticky-offset, 0px))); max-block-size: calc(100dvh - var(--hw-sticky-offset, 0px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+/* On paper the side areas come after the content. */
+@media print {
+  .hw-app-shell { min-block-size: 0; }
+  :is(.hw-app-shell, .hw-app-shell-body) { grid-template: 'header' auto 'main' auto 'sidebar' auto 'aside' auto 'footer' auto / minmax(0, 1fr); }
+}

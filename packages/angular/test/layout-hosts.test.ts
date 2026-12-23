@@ -169,14 +169,15 @@ describe('Angular layout hosts', () => {
     const { root } = page(`<hw-app-shell id="full" skipLabel="Skip to content" mainId="full-main" side="end"><header hwShellHeader>Header</header><nav hwShellSidebar aria-label="Sections">Sidebar</nav><p>Body</p><footer hwShellFooter>Footer</footer></hw-app-shell><hw-app-shell id="bare" skipLabel="Skip to content" mainId="bare-main"><p>Body</p></hw-app-shell>`);
     const full = root.querySelector('#full')!, bare = root.querySelector('#bare')!;
     const regions = (shell: Element) => [...shell.children].map(child => `${child.localName}.${child.className}`);
-    expect(regions(full)).toEqual(['a.hw-skip-link', 'div.hw-app-shell-header', 'aside.hw-app-shell-sidebar', 'main.hw-app-shell-main', 'div.hw-app-shell-footer']); expect(regions(bare)).toEqual(regions(full));
+    expect(regions(full)).toEqual(['a.hw-skip-link', 'div.hw-app-shell-header', 'div.hw-app-shell-body', 'div.hw-app-shell-footer']); expect(regions(bare)).toEqual(regions(full));
+    expect(regions(full.querySelector('.hw-app-shell-body')!)).toEqual(['aside.hw-app-shell-sidebar', 'main.hw-app-shell-main', 'aside.hw-app-shell-aside']); expect(regions(bare.querySelector('.hw-app-shell-body')!)).toEqual(regions(full.querySelector('.hw-app-shell-body')!));
     expect(full.getAttribute('data-side')).toBe('end'); expect(bare.hasAttribute('data-side')).toBe(false);
     // The shell renders no header and no footer element: the projected header is the only banner.
     expect([...full.querySelectorAll('header')]).toEqual([full.querySelector('.hw-app-shell-header > header[hwShellHeader]')]); expect([...full.querySelectorAll('footer')]).toEqual([full.querySelector('.hw-app-shell-footer > footer[hwShellFooter]')]);
     expect(full.querySelector('.hw-app-shell-sidebar > nav')!.textContent).toBe('Sidebar'); expect(full.querySelector('main')!.textContent).toBe('Body');
     expect(bare.querySelector('header, footer')).toBeNull();
     // Without content a region holds nothing but Angular's anchors, so the stylesheet's :empty rule hides it.
-    for (const region of ['header', 'sidebar', 'footer']) expect(contentOf(bare.querySelector(`.hw-app-shell-${region}`)!), region).toEqual([]);
+    for (const region of ['header', 'sidebar', 'aside', 'footer']) expect(contentOf(bare.querySelector(`.hw-app-shell-${region}`)!), region).toEqual([]);
   });
 
   it('[al-skip-link] keeps the skip link first, pointing at main, and moves focus there', () => {
