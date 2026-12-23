@@ -2,7 +2,9 @@
   outline: var(--hw-focus-width) solid var(--hw-color-focus);
   outline-offset: var(--hw-focus-offset);
 }
-.hw-carousel { position: relative; min-inline-size: 0; }
+/* The carousel fills its place, and the slides beside the one in view never widen that: without the containment they count
+   for the smallest width of a grid column, and the page scrolls sideways. */
+.hw-carousel { position: relative; inline-size: -moz-available; inline-size: -webkit-fill-available; inline-size: stretch; min-inline-size: 0; }
 .hw-carousel-viewport, .hw-carousel-slides { min-inline-size: 0; overflow: hidden; border-radius: var(--hw-radius-lg); }
 .hw-carousel-slide, .hw-carousel > [role='group'] { min-inline-size: 0; padding: var(--hw-space-5); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); }
 .hw-carousel-slide > :is(img, video) { display: block; max-inline-size: 100%; block-size: auto; border-radius: var(--hw-radius-md); }
@@ -23,7 +25,7 @@
   --hw-profile-carousel-arrow-radius: initial;
 }
 .hw-carousel[data-hw-carousel-ready] { padding-block-end: 4rem; }
-.hw-carousel-viewport { overflow: hidden; padding-block: .5rem; }
+.hw-carousel-viewport { contain: inline-size; overflow: hidden; padding-block: .5rem; }
 .hw-carousel-track {
   display: flex; gap: var(--hw-carousel-gap, 1rem); inline-size: 100%;
   transform: translateX(calc(var(--hw-carousel-drag, 0px) - var(--_hw-inline-sign, 1) * var(--hw-carousel-index, 0) * (100% + var(--hw-carousel-gap, 1rem))));

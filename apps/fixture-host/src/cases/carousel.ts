@@ -23,7 +23,7 @@ export default {
     html(root, rows.map(({ id, label, count }) => {
       const arrow = (side: 'previous' | 'next', name: string) => `<button class="hw-button hw-carousel-arrow" data-variant="secondary" data-size="md" type="button" data-hw-${side} aria-label="${name}"></button>`;
       return `<div data-row="${id}"><section class="hw-carousel" data-hw="carousel" aria-label="${label}">
-        <div class="hw-carousel-viewport"><div class="hw-carousel-track" data-hw-carousel-track>${stories(count).map((story) => `<div class="hw-carousel-slide" data-hw-slide><h3>${story.title}</h3><p>${story.text}</p><a class="hw-link" href="#${story.id}">${story.link}</a></div>`).join('')}</div></div>
+        <div class="hw-carousel-viewport hw-carousel-slides"><div class="hw-carousel-track" data-hw-carousel-track>${stories(count).map((story) => `<div class="hw-carousel-slide" data-hw-slide><h3>${story.title}</h3><p>${story.text}</p><a class="hw-link" href="#${story.id}">${story.link}</a></div>`).join('')}</div></div>
         <div class="hw-carousel-controls hw-inline">
           <div class="hw-carousel-pagination" role="group" aria-label="${texts.indicatorsLabel}">${stories(count).map((_, index) => `<button class="hw-carousel-dot" type="button" data-hw-carousel-dot="${index}"></button>`).join('')}</div>
           <div class="hw-carousel-arrows">${arrow('previous', texts.previousLabel)}${arrow('next', texts.nextLabel)}</div>
