@@ -218,7 +218,9 @@ no language registry, no translations and no default strings.
   and DataTable, which collates text, require it. A component that only shows
   a value prints what the application's function returns (Slider and RangeSlider
   `formatValue`, RangeSlider `getRangeLabel(lower, upper)`) or the value as
-  given, and writes no separator between two values.
+  given, and writes no separator between two values. The one exception is a figure
+  that is hidden from assistive technology and stands beside a text that says the
+  same: the ring of StepProgress and the score of RatingDisplay, such as `2/5`.
 - A missing locale of a component is treated like a missing text that the provider
   can give: no type error, and in every adapter a warning in development before a
   helper would be called. The component then renders
@@ -254,9 +256,8 @@ for the application and `<HawiyahProvider>` for a part of the page in Vue,
   the first.
 - A change of the values updates everything that is shown, an open dialog included, and
   keeps the focus: another calendar shows the month of the day that has it. A calendar
-  that the reader chose stays. The one exception is a figure
-  that is hidden from assistive technology and stands beside a text that says the
-  same: the ring of StepProgress and the score of RatingDisplay, such as `2/5`.
+  that the reader chose stays. Another language is no change of a value: no control
+  reports one, and a form of Angular hears nothing of it.
 - The values belong to the tree: a React context, a Vue injection, an Angular injector,
   the root of `enhance`. Nothing is kept in a module, so two requests on a server never
   share a value.

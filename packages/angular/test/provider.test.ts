@@ -2,7 +2,7 @@ import '@angular/compiler';
 import './fixtures/texts';
 import { ChangeDetectionStrategy, Component, createComponent, createEnvironmentInjector, Directive, EnvironmentInjector, inject, InjectionToken, signal } from '@angular/core';
 import type { Provider } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -65,6 +65,16 @@ it('[angular-provider-owner] reads and reports the texts of a drawer, a date fie
   expect(reports.filter(report => /^hw-(calendar|stepper)\./.test(report))).toEqual([]);
 });
 
+it('[angular-provider-owner] reads and reports the texts of the header and the footer in a page shell under the shell', async () => {
+  const texts = signal<HawiyahTexts | undefined>({ ...english, components: { PortalLayout: { skipLabel: 'Skip to the service', menuLabel: 'Sections', externalLabel: 'new tab' }, PortalHeader: { skipLabel: 'Not this one', menuLabel: 'Not this one' }, PortalFooter: { externalLabel: 'Not this one' } } });
+  const fixture = await mount(`<hw-portal-layout brand="Portal" navigationLabel="Main" [headerProps]="{ links: [{ label: 'Home', href: '/' }] }" [footerProps]="{ groups: [{ title: 'More', links: [{ label: 'Terms', href: '/terms', external: true }] }] }">Content</hw-portal-layout>`, [provideHawiyah({ texts })]);
+  expect(all('.hw-skip-link, .hw-portal-menu-toggle, .hw-portal-footer .hw-sr-only').map(part => part.textContent!.trim())).toEqual(['Skip to the service', 'Sections', 'new tab']);
+  expect(warnings).toEqual([]);
+  texts.set(undefined); await fixture.whenStable();
+  const reports = warnings.map(message => message.match(/^Hawiyah: (hw-[a-z-]+) requires "(\w+)"/)!.slice(1));
+  for (const text of ['skipLabel', 'menuLabel', 'externalLabel']) expect(reports.find(report => report[1] === text)![0], text).toBe('hw-portal-layout');
+});
+
 it('[angular-provider-two-parts] speaks two languages in two parts of a page, and a part keeps what it does not replace', async () => {
   const parts = `<hw-pagination label="Results" [totalPages]="9" [page]="5" /><hw-date-fields label="Birth date" incompleteMessage="x" invalidMessage="x" />`;
   await mount(`<section id="first">${parts}</section><app-arabic id="second">${parts}<hw-calendar label="Calendar" value="2026-03-15" /></app-arabic><div appCloseWindow><hw-dialog title="Terms" /></div>`,
@@ -124,6 +134,19 @@ it('[angular-provider-change] the validity of a date follows the calendar of the
   expect(all('hw-date-picker .hw-error, hw-date-fields .hw-error').map(error => error.textContent)).toEqual([english.unsupportedMessage, english.unsupportedMessage]);
   calendar.set('gregory'); await fixture.whenStable();
   expect([date.status, fields.status]).toEqual(['VALID', 'VALID']);
+});
+
+it('[angular-provider-change] a form hears nothing of another language, and of another calendar only from the dates that take it', async () => {
+  const texts = signal<HawiyahTexts>(english), locale = signal('en-GB'), calendar = signal<'gregory' | 'islamic-umalqura'>('gregory'), heard: string[] = [], list = () => new FormControl(['a']);
+  const form = new FormGroup({ date: new FormControl('2026-03-15'), own: new FormControl('2026-03-15'), fields: new FormControl('2026-03-15'), city: new FormControl('a'), cities: list(), days: list(), views: list(), tags: list() });
+  const fixture = await mount(`<form [formGroup]="form"><hw-date-picker label="Date" invalidMessage="x" formControlName="date" /><hw-date-picker label="Own" calendar="gregory" invalidMessage="x" formControlName="own" />
+    <hw-date-fields label="Birth date" incompleteMessage="x" invalidMessage="x" formControlName="fields" /><hw-combobox label="City" required [options]="options" emptyMessage="x" formControlName="city" />
+    <hw-multi-select label="Cities" required [options]="options" emptyMessage="x" formControlName="cities" /><hw-checkbox-group label="Days" required [options]="options" formControlName="days" />
+    <hw-toggle-group label="Views" multiple required [options]="options" formControlName="views" /><hw-tag-input label="Tags" required formControlName="tags" /></form>`, [provideHawiyah({ texts, locale, calendar })], { form, options });
+  for (const [name, control] of Object.entries(form.controls)) (control as FormControl<unknown>).valueChanges.subscribe(() => heard.push(name));
+  texts.set(arabic); locale.set('ar-SA'); await fixture.whenStable(); await new Promise(done => setTimeout(done));
+  expect(name('.hw-date-picker-trigger')).toBe(arabic.openLabel); expect({ heard, dirty: form.dirty, touched: form.touched }).toEqual({ heard: [], dirty: false, touched: false });
+  calendar.set('islamic-umalqura'); await fixture.whenStable(); await new Promise(done => setTimeout(done)); expect(heard).toEqual(['date', 'fields']);
 });
 
 it('[angular-provider-missing] reports a text that is missing everywhere once, with the provider, and renders nothing for it', async () => {
