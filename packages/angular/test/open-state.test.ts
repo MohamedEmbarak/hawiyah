@@ -20,7 +20,7 @@ const dialog = 'title="Review" closeLabel="Close"', verification = 'label="Offic
 const components: Record<string, string> = {
   'hw-dialog': dialog, 'hw-drawer': dialog, 'hw-navigation-drawer': `${dialog} navigationLabel="Main" [items]="[]"`,
   'hw-popover': 'label="Details" triggerLabel="Details"', 'hw-menu': 'label="Actions" triggerLabel="Actions" [items]="items"',
-  'hw-collapsible': 'label="Details"', 'hw-combobox': 'label="City" emptyMessage="None" [getResultsMessage]="name" [options]="items"',
+  'hw-collapsible': 'label="Details"', 'hw-content-navigation': 'label="On this page" [items]="[]" collapsible', 'hw-combobox': 'label="City" emptyMessage="None" [getResultsMessage]="name" [options]="items"',
   'hw-filter-panel': 'label="Filter requests" filterLabel="Filter" applyLabel="Apply"', 'hw-filter-group': 'label="Status"',
   'hw-portal-header': 'brand="Portal" menuLabel="Menu" navigationLabel="Main" [links]="links"', 'hw-site-verification': verification,
   'hw-cookie-consent': 'title="Cookies" description="We use cookies." acceptLabel="Accept" rejectLabel="Reject"',
@@ -61,6 +61,15 @@ describe('open', () => {
       expect(dialog.open).toBe(false); await settled(); fixture.detectChanges(); expect(dialog.open).toBe(false);
     });
   }
+
+  for (const tag of ['hw-dialog', 'hw-drawer']) it(`[OPEN-08] ${tag}: (closed) gives the value of this closing, not the one of an earlier closing`, async () => {
+    const data = state(); const { root, update } = page(`<${tag} #part ${components[tag]} [(open)]="open" (closed)="closed($event)"><button type="button" id="delete" (click)="part.close('delete')">Delete</button></${tag}>`, data), dialog = root.querySelector('dialog')!;
+    update({ open: true }); root.querySelector<HTMLElement>('#delete')!.click(); await settled(); update();
+    // Escape: the browser closes the dialog without a value. Then the application closes it.
+    update({ open: true }); dialog.close(); await settled(); update();
+    update({ open: true }); update({ open: false }); await settled(); update();
+    expect(data.closed.mock.calls).toEqual([['delete'], [''], ['']]);
+  });
 
   for (const tag of ['hw-popover', 'hw-menu']) it(`[OPEN-05] ${tag}: disabling it while it is open closes it, and reports that once, after the change detection`, async () => {
     const data = state(); const { root, update, state: host } = page(`<p>{{ open }}</p><${tag} ${components[tag]} [disabled]="disabled" [(open)]="open" (openChange)="changed($event)" />`, data);

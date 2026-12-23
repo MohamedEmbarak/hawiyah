@@ -133,6 +133,7 @@ function collapsible(t: Translate): Markup {
 
 function tree(t: Translate, typed: boolean): Markup {
   const label = t('Application documents', 'مستندات الطلب');
+  const empty = t('No documents', 'لا توجد مستندات');
   const business = t('Business documents', 'مستندات المنشأة');
   const children = [{id: 'license', label: t('Commercial license', 'الرخصة التجارية')}, {id: 'address', label: t('Address proof', 'إثبات العنوان')}];
   const personal = {id: 'personal', label: t('Personal documents', 'المستندات الشخصية')};
@@ -144,11 +145,11 @@ function tree(t: Translate, typed: boolean): Markup {
   ${children.map(item => leaf(item, 2)).join('\n  ')}
   ${leaf(personal)}
 </ul>`,
-    react: `<TreeView label="${label}" items={${data}} value={value} onValueChange={setValue}
+    react: `<TreeView label="${label}" emptyMessage="${empty}" items={${data}} value={value} onValueChange={setValue}
   getExpandLabel={node => '${t('Expand', 'توسيع')} ' + node.label} getCollapseLabel={node => '${t('Collapse', 'طي')} ' + node.label} />`,
-    vue: `<TreeView label="${label}" :items='${data}' v-model="value"
+    vue: `<TreeView label="${label}" empty-message="${empty}" :items='${data}' v-model="value"
   :get-expand-label="node => '${t('Expand', 'توسيع')} ' + node.label" :get-collapse-label="node => '${t('Collapse', 'طي')} ' + node.label" />`,
-    angular: `<hw-tree-view label="${label}" [items]="documents" [(value)]="value"
+    angular: `<hw-tree-view label="${label}" emptyMessage="${empty}" [items]="documents" [(value)]="value"
   [getExpandLabel]="expandLabel" [getCollapseLabel]="collapseLabel" />`,
     angularMember: `\n  readonly documents = ${data};\n  readonly expandLabel = (node${typed ? ': {label: string}' : ''}) => '${t('Expand', 'توسيع')} ' + node.label;\n  readonly collapseLabel = (node${typed ? ': {label: string}' : ''}) => '${t('Collapse', 'طي')} ' + node.label;`,
   }, t('Selected document ID', 'معرّف المستند المحدد'), typed);

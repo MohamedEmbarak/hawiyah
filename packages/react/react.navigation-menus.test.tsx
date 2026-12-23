@@ -131,6 +131,49 @@ describe('Menu', () => {
     const outside = container.querySelector<HTMLElement>('#outside')!; await focusTo(outside);
     expect(menu().hasAttribute('hidden')).toBe(true); expect(active()).toBe(outside); expect(changed.mock.calls).toEqual([[false]]);
   });
+  it('[MENU-10] a menu that the application opens starts at its first enabled item, also after another one was active, and Escape returns focus to its trigger', async () => {
+    let show: (open: boolean) => void = () => undefined;
+    function Bound() { const [open, setOpen] = useState(false); show = setOpen; return <Menu label="Actions" items={items} trigger={<Button>Actions</Button>} open={open} onOpenChange={setOpen} />; }
+    await render(<Bound />); await act(async () => show(true)); expect(active().textContent).toBe('Archive');
+    press(menu(), 'End'); await act(async () => undefined); expect(active().textContent).toBe('Duplicate');
+    press(active(), 'Escape'); await act(async () => undefined); expect(active().textContent).toBe('Actions');
+    await act(async () => show(true)); expect(active().textContent).toBe('Archive');
+  });
+  it('[MENU-11] a menu that starts open leaves focus where it is; the arrows work once the reader is in it', async () => {
+    const page = (open: boolean) => <><button id="outside">Outside</button>{open && <Menu label="Actions" items={items} defaultOpen trigger={<Button>Actions</Button>} />}</>;
+    await render(page(false)); await focusTo(container.querySelector<HTMLElement>('#outside')!); await render(page(true));
+    expect(menu().hasAttribute('hidden')).toBe(false); expect(active().id).toBe('outside');
+    await focusTo(menu().querySelector<HTMLElement>('[tabindex="0"]')!); expect(active().textContent).toBe('Archive');
+    press(active(), 'ArrowDown'); await act(async () => undefined); expect(active().textContent).toBe('Bookmark');
+    // The arrows of the trigger lead into the open menu too.
+    const trigger = container.querySelector<HTMLElement>('[aria-haspopup=menu]')!;
+    for (const [name, item] of [['ArrowDown', 'Archive'], ['ArrowUp', 'Duplicate']] as const) { await focusTo(trigger); press(trigger, name); await act(async () => undefined); expect(active().textContent).toBe(item); }
+  });
+});
+
+describe('focus when a popup closes', () => {
+  let show: (open: boolean) => void = () => undefined; const refused = vi.fn();
+  function Bound({ kind, keep }: { kind: string; keep?: boolean }) {
+    const [open, setOpen] = useState(false); show = setOpen;
+    const popup = { label: 'Actions', trigger: <Button>Actions</Button>, open, onOpenChange: keep ? (next: boolean) => { if (next) setOpen(next); else refused(); } : setOpen };
+    return <><input id="field" />{kind === 'Menu' ? <Menu {...popup} items={[{ value: 'archive', label: 'Archive' }]} /> : <Popover {...popup}><button type="button">Archive</button></Popover>}</>;
+  }
+  const field = () => container.querySelector<HTMLElement>('#field')!, inside = () => container.querySelector<HTMLElement>('[hidden] button, [role] button, [role=menuitem]')!;
+  const enter = async (kind: string, keep?: boolean) => { await render(<Bound kind={kind} keep={keep} />); await act(async () => show(true)); await focusTo(inside()); expect(active().textContent).toBe('Archive'); };
+  const hidden = () => inside().closest('[hidden]') !== null;
+  it.each(['Menu', 'Popover'])('[FOCUS-09] %s: focus inside returns to the trigger when the application closes it', async kind => {
+    await enter(kind); await act(async () => show(false)); expect(hidden()).toBe(true); expect(active().textContent).toBe('Actions');
+  });
+  it.each(['Menu', 'Popover'])('[FOCUS-10] %s: a press outside and Tab do not send the reader back to the trigger', async kind => {
+    await enter(kind); await event(document.body, 'pointerdown'); expect(hidden()).toBe(true); expect(active().textContent).not.toBe('Actions');
+    if (kind === 'Menu') { await act(async () => { field().focus(); show(true); }); press(active(), 'Tab'); await act(async () => undefined); expect(hidden()).toBe(true); expect(active().textContent).not.toBe('Actions'); }
+    // An application that keeps the popup open then closes it later: the reader is back inside.
+    await act(async () => root.unmount()); root = createRoot(container); await enter(kind, true);
+    await event(document.body, 'pointerdown'); expect(refused).toHaveBeenCalled(); expect(hidden()).toBe(false); await act(async () => show(false)); expect(active().textContent).toBe('Actions');
+  });
+  it('[FOCUS-10] Popover: focus in another field stays there when the application closes it', async () => {
+    await render(<Bound kind="Popover" />); await focusTo(field()); await act(async () => show(true)); await act(async () => show(false)); expect(hidden()).toBe(true); expect(active()).toBe(field());
+  });
 });
 
 describe('Popover', () => {
@@ -191,7 +234,7 @@ describe('Popover', () => {
 
 describe('TreeView', () => {
   const items = [{ id: 'services', label: 'Services', children: [{ id: 'permits', label: 'Permits' }, { id: 'payments', label: 'Payments' }] }, { id: 'profile', label: 'Profile' }, { id: 'privacy', label: 'Privacy', children: [{ id: 'pdpl', label: 'Personal data' }] }];
-  const texts = { label: 'Site', getExpandLabel: (node: { id: string }) => `Expand ${node.id}`, getCollapseLabel: (node: { id: string }) => `Collapse ${node.id}` };
+  const texts = { label: 'Site', emptyMessage: 'No pages', getExpandLabel: (node: { id: string }) => `Expand ${node.id}`, getCollapseLabel: (node: { id: string }) => `Collapse ${node.id}` };
   const item = (label: string) => Array.from(container.querySelectorAll<HTMLElement>('[role=treeitem]')).find(node => node.querySelector(':scope > span')!.textContent === label)!;
   it('[TYPE-11][TYPE-12][TYPE-13][nav-b-15] type-ahead searches visible nodes only and cycles', async () => {
     await render(<TreeView {...texts} items={items} defaultExpanded={['services']} />);

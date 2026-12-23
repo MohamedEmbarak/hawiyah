@@ -172,7 +172,7 @@ it('closes popovers outside and with Escape without trapping ordinary Tab order'
   await click(buttons[0]!); await act(async () => buttons[2]!.dispatchEvent(new Event('pointerdown', { bubbles: true }))); expect(container.querySelector<HTMLElement>('[role=region]')!.hidden).toBe(true);
 });
 it('expands a flattened RTL tree and selects with keyboard', async () => {
-  const changed = vi.fn(); await render(<TreeView dir="rtl" label="Services" getExpandLabel={node => `Expand ${node.id}`} getCollapseLabel={node => `Collapse ${node.id}`} onValueChange={changed} items={[{ id: 'parent', label: 'Parent', children: [{ id: 'disabled', label: 'Unavailable', disabled: true }, { id: 'child', label: 'Child' }] }, { id: 'last', label: 'Last' }]} />);
+  const changed = vi.fn(); await render(<TreeView dir="rtl" label="Services" emptyMessage="No services" getExpandLabel={node => `Expand ${node.id}`} getCollapseLabel={node => `Collapse ${node.id}`} onValueChange={changed} items={[{ id: 'parent', label: 'Parent', children: [{ id: 'disabled', label: 'Unavailable', disabled: true }, { id: 'child', label: 'Child' }] }, { id: 'last', label: 'Last' }]} />);
   const parent = container.querySelector<HTMLElement>('[role=treeitem]')!; await act(async () => parent.focus()); await key(parent, 'ArrowLeft'); expect(parent.getAttribute('aria-expanded')).toBe('true'); await key(parent, 'ArrowLeft'); expect(document.activeElement?.getAttribute('aria-level')).toBe('2'); await key(document.activeElement!, 'Enter'); expect(changed).toHaveBeenCalledWith('child'); await key(document.activeElement!, 'ArrowRight'); expect(document.activeElement).toBe(parent);
 });
 it('sorts a native data table stably and exposes direction on headers', async () => {

@@ -2,7 +2,9 @@
   outline: var(--hw-focus-width) solid var(--hw-color-focus);
   outline-offset: var(--hw-focus-offset);
 }
-.hw-carousel { position: relative; min-inline-size: 0; }
+/* The carousel fills its place, and the slides beside the one in view never widen that: without the containment they count
+   for the smallest width of a grid column, and the page scrolls sideways. */
+.hw-carousel { position: relative; inline-size: -moz-available; inline-size: -webkit-fill-available; inline-size: stretch; min-inline-size: 0; }
 .hw-carousel-viewport, .hw-carousel-slides { min-inline-size: 0; overflow: hidden; border-radius: var(--hw-radius-lg); }
 .hw-carousel-slide, .hw-carousel > [role='group'] { min-inline-size: 0; padding: var(--hw-space-5); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); }
 .hw-carousel-slide > :is(img, video) { display: block; max-inline-size: 100%; block-size: auto; border-radius: var(--hw-radius-md); }
@@ -23,18 +25,35 @@
   --hw-profile-carousel-arrow-radius: initial;
 }
 .hw-carousel[data-hw-carousel-ready] { padding-block-end: 4rem; }
-.hw-carousel-viewport { overflow: hidden; padding-block: .5rem; }
+.hw-carousel-viewport { contain: inline-size; overflow: hidden; padding-block: .5rem; }
+/* A row shows as many slides side by side as it is wide enough for (--_hw-carousel-fit, which the script reads), and never
+   more than the application asks for. */
 .hw-carousel-track {
+  --_hw-carousel-fit: 1; --_hw-carousel-most: 1; --_hw-carousel-visible: min(var(--_hw-carousel-fit), var(--_hw-carousel-most));
   display: flex; gap: var(--hw-carousel-gap, 1rem); inline-size: 100%;
-  transform: translateX(calc(-1 * var(--_hw-inline-sign, 1) * var(--hw-carousel-index, 0) * (100% + var(--hw-carousel-gap, 1rem))));
+  transform: translateX(calc(var(--hw-carousel-drag, 0px) - var(--_hw-inline-sign, 1) * var(--hw-carousel-index, 0) * (100% + var(--hw-carousel-gap, 1rem)) / var(--_hw-carousel-visible)));
   transition: transform var(--hw-duration-carousel) var(--hw-ease-carousel);
 }
-.hw-carousel-track > .hw-carousel-slide { box-sizing: border-box; flex: 0 0 100%; inline-size: 100%; visibility: visible; transition: visibility 0s; }
+/* The browser keeps scrolling up and down and zooming; a finger that moves sideways turns the slides. */
+.hw-carousel:not([data-hw-swipe='false']) > .hw-carousel-viewport { touch-action: pan-y pinch-zoom; }
+.hw-carousel-track > .hw-carousel-slide { box-sizing: border-box; flex: 0 0 calc((100% - (var(--_hw-carousel-visible) - 1) * var(--hw-carousel-gap, 1rem)) / var(--_hw-carousel-visible)); visibility: visible; transition: visibility 0s; }
 /* hidden is retained as the no-CSS/no-enhancement fallback. In track mode the
    inactive panel occupies space, but inert and aria-hidden protect interaction
    immediately. Delayed visibility lets the outgoing panel finish sliding. */
 .hw-carousel[data-hw-carousel-ready] > .hw-carousel-viewport > .hw-carousel-track > .hw-carousel-slide[hidden] { display: block !important; }
 .hw-carousel-track > .hw-carousel-slide[aria-hidden='true'] { visibility: hidden; transition: visibility 0s linear var(--hw-duration-carousel); }
+/* Under a finger the row follows at once and the slides beside the one in view show. They stay inert. */
+.hw-carousel[data-hw-swiping] > .hw-carousel-viewport > .hw-carousel-track { transition: none; }
+.hw-carousel[data-hw-swiping] > .hw-carousel-viewport > .hw-carousel-track > .hw-carousel-slide { visibility: visible; transition: none; }
+/* The start of the next slide, in the padding at the end of the row. The slide is inert, so a press goes to the row, which
+   turns a page. After the last page nothing stands there. */
+.hw-carousel[data-hw-peek] > .hw-carousel-viewport { padding-inline-end: 2.5rem; }
+.hw-carousel-track > .hw-carousel-slide[data-hw-peeking] { visibility: visible; transition: visibility 0s; }
+.hw-carousel[data-hw-peek] > .hw-carousel-viewport:has(> .hw-carousel-track > [data-hw-peeking]) { cursor: pointer; }
+.hw-carousel[data-hw-peek] > .hw-carousel-viewport > .hw-carousel-track { cursor: auto; }
+/* The slides have the height of the tallest one, and a card that is alone in its slide fills it. The host of an Angular card
+   is a grid, which hands its height on. */
+.hw-carousel-slide > :is(.hw-card, hw-card, hw-service-card):only-child { block-size: 100%; }
 .hw-carousel[data-hw-carousel-ready] > .hw-carousel-controls {
   position: absolute; inset-inline: 0; inset-block-end: 0; margin: 0;
   padding-inline: 1rem; display: flex; flex-wrap: wrap; align-items: center;
@@ -42,18 +61,23 @@
 }
 .hw-carousel-arrows { display: flex; flex: none; gap: .75rem; margin-inline-start: auto; }
 .hw-carousel-empty { margin: 0; padding: var(--hw-space-5); color: var(--hw-color-text-muted); }
+/* The colours are the variables of the button, so that the focus, the pointer and a press find them too. An arrow at the end
+   keeps its green under the recorded opacity. */
 .hw-button.hw-carousel-arrow {
+  --hw-button-bg: var(--hw-color-primary);
+  --hw-button-focus-bg: var(--hw-color-primary);
+  --hw-button-hover: var(--hw-color-primary-hover);
+  --hw-button-active: var(--hw-color-primary-active);
+  --hw-button-fg: var(--hw-color-on-primary);
+  --hw-button-disabled-bg: var(--hw-color-primary);
   inline-size: var(--hw-profile-carousel-arrow-size, var(--hw-control-height));
   min-inline-size: var(--hw-profile-carousel-arrow-size, var(--hw-control-height));
   block-size: var(--hw-profile-carousel-arrow-size, var(--hw-control-height));
   min-block-size: var(--hw-profile-carousel-arrow-size, var(--hw-control-height));
   padding: 0; border: 0; border-radius: var(--hw-profile-carousel-arrow-radius, var(--hw-radius-md));
-  background: var(--hw-color-primary); color: var(--hw-color-on-primary);
   transition: background-color var(--hw-duration-carousel-control) ease;
 }
-.hw-button.hw-carousel-arrow:hover:not(:disabled, [aria-disabled='true']) { background: var(--hw-color-primary-hover); }
-.hw-button.hw-carousel-arrow:active:not(:disabled, [aria-disabled='true']) { background: var(--hw-color-primary-active); }
-.hw-button.hw-carousel-arrow:is(:disabled, [aria-disabled='true']) { opacity: .3; cursor: not-allowed; }
+.hw-button.hw-carousel-arrow:is(:disabled, [aria-disabled='true']) { color: var(--hw-button-fg); opacity: .3; cursor: not-allowed; }
 /* An arrow at a bound stays focusable. Opacity would fade its focus ring too, so the focused state
    shows unavailability with the disabled colours at full opacity. */
 .hw-button.hw-carousel-arrow[aria-disabled='true']:focus-visible { opacity: 1; background: var(--hw-color-disabled); color: var(--hw-color-on-disabled); }
@@ -80,6 +104,26 @@
 /* Many indicators may wrap; keep controls in flow rather than overlap content. */
 .hw-carousel[data-hw-carousel-ready]:has(.hw-carousel-dot:nth-child(n + 7)) { padding-block-end: 0; }
 .hw-carousel[data-hw-carousel-ready]:has(.hw-carousel-dot:nth-child(n + 7)) > .hw-carousel-controls { position: static; margin-block-start: .75rem; }
+/* Several slides side by side. The carousel itself is measured, not the page, so it cannot answer for its own padding, and the
+   controls stand in flow. They go where all slides are in view: their attribute says how many slides there are. */
+.hw-carousel[data-hw-slides-per-view] { container: hw-carousel / inline-size; padding-block-end: 0; }
+.hw-carousel[data-hw-slides-per-view='2'] > .hw-carousel-viewport > .hw-carousel-track { --_hw-carousel-most: 2; }
+.hw-carousel[data-hw-slides-per-view='3'] > .hw-carousel-viewport > .hw-carousel-track { --_hw-carousel-most: 3; }
+.hw-carousel[data-hw-slides-per-view='4'] > .hw-carousel-viewport > .hw-carousel-track { --_hw-carousel-most: 4; }
+.hw-carousel[data-hw-slides-per-view] > .hw-carousel-controls { position: static; margin-block-start: .75rem; }
+.hw-carousel[data-hw-slides-per-view] > .hw-carousel-controls:is([data-hw-slide-count='0'], [data-hw-slide-count='1']) { display: none; }
+@container hw-carousel (min-width: 40rem) {
+  .hw-carousel[data-hw-slides-per-view] > .hw-carousel-viewport > .hw-carousel-track { --_hw-carousel-fit: 2; }
+  .hw-carousel[data-hw-slides-per-view] > .hw-carousel-controls[data-hw-slide-count='2'] { display: none; }
+}
+@container hw-carousel (min-width: 64rem) {
+  .hw-carousel[data-hw-slides-per-view] > .hw-carousel-viewport > .hw-carousel-track { --_hw-carousel-fit: 3; }
+  .hw-carousel:is([data-hw-slides-per-view='3'], [data-hw-slides-per-view='4']) > .hw-carousel-controls[data-hw-slide-count='3'] { display: none; }
+}
+@container hw-carousel (min-width: 80rem) {
+  .hw-carousel[data-hw-slides-per-view] > .hw-carousel-viewport > .hw-carousel-track { --_hw-carousel-fit: 4; }
+  .hw-carousel[data-hw-slides-per-view='4'] > .hw-carousel-controls[data-hw-slide-count='4'] { display: none; }
+}
 @media (max-width: 25rem) {
   .hw-carousel[data-hw-carousel-ready] { padding-block-end: 0; }
   .hw-carousel[data-hw-carousel-ready] > .hw-carousel-controls { position: static; margin-block-start: .75rem; padding-inline: .25rem; }

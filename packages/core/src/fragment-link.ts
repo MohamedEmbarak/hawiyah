@@ -1,8 +1,10 @@
+import { focusContent } from './control-focus.js';
+
 // In-page links are rendered as a bare "#id", which is what a server can know.
 // A document with <base href> resolves that against the base instead of the page,
 // so the browser-side helpers below keep the link pointing at the current document.
 
-const withoutFragment = (url: string) => { const index = url.indexOf('#'); return index < 0 ? url : url.slice(0, index); };
+export const withoutFragment = (url: string) => { const index = url.indexOf('#'); return index < 0 ? url : url.slice(0, index); };
 const origin = (url: string) => /^[a-z][a-z0-9+.-]*:\/\/[^/?#]*/i.exec(url)?.[0] ?? '';
 const decode = (value: string) => { try { return decodeURIComponent(value); } catch { return value; } };
 
@@ -31,9 +33,6 @@ export interface FragmentLinkOptions {
   id?: () => string;
   /** Scroll and focus are handled by the caller; return false to leave the click to the browser. */
   navigate?: (id: string, target: HTMLElement) => boolean | void;
-  /** Also write the fragment to the address bar with history.replaceState. Off by default,
-   * so hash-routed applications keep their route. */
-  updateHash?: boolean;
 }
 export interface FragmentLink {
   /** Rewrites the href for the current document URL and base. */
@@ -62,27 +61,13 @@ export function bindFragmentLink(link: HTMLAnchorElement, options: FragmentLinkO
     if (link.getAttribute('href') !== next) link.setAttribute('href', next);
     written = next;
   };
-  const focus = (target: HTMLElement) => {
-    restoreTabIndex?.();
-    if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
-      target.setAttribute('tabindex', '-1');
-      const restore = () => {
-        if (target.getAttribute('tabindex') === '-1') target.removeAttribute('tabindex');
-        target.removeEventListener('blur', restore);
-        if (restoreTabIndex === restore) restoreTabIndex = undefined;
-      };
-      restoreTabIndex = restore;
-      target.addEventListener('blur', restore, { once: true });
-    }
-    target.focus({ preventScroll: true });
-  };
+  const focus = (target: HTMLElement) => { restoreTabIndex?.(); restoreTabIndex = focusContent(target, { preventScroll: true }); };
   const activate = () => {
     const targetId = id();
     const target = targetId ? document.getElementById(targetId) : null;
     if (destroyed || !target) return false;
     if (options.navigate) { if (options.navigate(targetId, target) === false) return false; }
     else { target.scrollIntoView?.({ block: 'start', behavior: 'instant' as ScrollBehavior }); focus(target); }
-    if (options.updateHash) { try { view.history?.replaceState(view.history.state, '', href(targetId)); } catch { /* opaque origins cannot rewrite the URL */ } }
     return true;
   };
   const onClick = (event: MouseEvent) => {

@@ -54,7 +54,7 @@ exactly<Equal<vanilla.CalendarChangeDetail, { value: string } | { month: string 
 exactly<Equal<vanilla.CarouselChangeDetail, { index: number }>>();
 exactly<Equal<vanilla.CheckboxGroupChangeDetail, { value: string[] }>>();
 exactly<Equal<vanilla.ComboboxChangeDetail, { value: string; label: string } | { open: boolean } | { query: string }>>();
-exactly<Equal<vanilla.ContentNavigationChangeDetail, { current: string }>>();
+exactly<Equal<vanilla.ContentNavigationChangeDetail, { current: string } | { open: boolean }>>();
 exactly<Equal<vanilla.CookieConsentChangeDetail, { consent: ConsentChoice } | { open: boolean }>>();
 exactly<Equal<vanilla.CopyButtonChangeDetail, { copyResult: CopyResult }>>();
 exactly<Equal<vanilla.DataTableChangeDetail, { sortKey: string; sortDirection: SortDirection }>>();
@@ -87,7 +87,7 @@ exactly<Equal<vanilla.TabsChangeDetail, { value: string }>>();
 exactly<Equal<vanilla.TagInputChangeDetail, { value: string[] }>>();
 exactly<Equal<vanilla.ToastRegionChangeDetail, { dismiss: string }>>();
 exactly<Equal<vanilla.ToggleGroupChangeDetail, { value: string | string[] }>>();
-exactly<Equal<vanilla.TreeViewChangeDetail, { value: string } | { expanded: string[] }>>();
+exactly<Equal<vanilla.TreeViewChangeDetail, { value: string | string[] } | { expanded: string[] } | { retry: string }>>();
 const narrow = (detail: vanilla.ComboboxChangeDetail) => 'value' in detail ? detail.label : detail; void narrow;
 
 // In the package: a controller sends what its options report, and nothing else.

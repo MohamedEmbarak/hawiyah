@@ -43,10 +43,9 @@ describe('Angular wrapper hosts',()=>{
 });
 
 describe('controls that stay focusable while unavailable',()=>{
-  it('styles an aria-disabled arrow like a disabled one and keeps hover and active for available arrows only',()=>{
-    expect(declarations(carousel,`.hw-button.hw-carousel-arrow:is(:disabled, [aria-disabled='true'])`)).toBe('opacity: .3; cursor: not-allowed;');
-    expect(carousel).toContain(`.hw-button.hw-carousel-arrow:hover:not(:disabled, [aria-disabled='true']) {`);
-    expect(carousel).toContain(`.hw-button.hw-carousel-arrow:active:not(:disabled, [aria-disabled='true']) {`);
+  it('styles an aria-disabled arrow like a disabled one and leaves hover and active to the button, which answers only while it is available',()=>{
+    expect(declarations(carousel,`.hw-button.hw-carousel-arrow:is(:disabled, [aria-disabled='true'])`)).toBe('color: var(--hw-button-fg); opacity: .3; cursor: not-allowed;');
+    expect(carousel).not.toMatch(/hw-carousel-arrow[^{]*:(?:hover|active)/);
     expect(carousel).not.toMatch(/hw-carousel-arrow:disabled/);
     expect(pagination).not.toMatch(/hw-pagination-arrow:disabled/);
   });

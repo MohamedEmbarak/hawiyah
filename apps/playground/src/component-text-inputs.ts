@@ -214,8 +214,12 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
   'toggle-group': [input('label', text, ['Required, or aria-label / aria-labelledby on the group', 'مطلوب دائمًا، أو aria-label / aria-labelledby على المجموعة']), input('requiredMessage', text, when('required and multiple are set', 'يُضبط required وmultiple معًا'))],
   'tree-view': [
     input('label', text, ['Required, or aria-label / aria-labelledby on the tree', 'مطلوب دائمًا، أو aria-label / aria-labelledby على الشجرة']),
+    input('emptyMessage', text, ['Required (vanilla: data-hw-empty-message, for a list that can be empty)', 'مطلوب دائمًا (في Vanilla: data-hw-empty-message لقائمة قد تكون فارغة)']),
     input('getExpandLabel', '(node) => string', ['Required (vanilla: data-hw-expand-label="… {label}", unless the toggle has an authored aria-label)', 'مطلوب دائمًا (في Vanilla: data-hw-expand-label="… {label}" ما لم يحمل زر التوسيع aria-label مكتوبًا)']),
     input('getCollapseLabel', '(node) => string', ['Required (vanilla: data-hw-collapse-label="… {label}", unless the toggle has an authored aria-label)', 'مطلوب دائمًا (في Vanilla: data-hw-collapse-label="… {label}" ما لم يحمل زر التوسيع aria-label مكتوبًا)']),
+    input('loadingMessage', text, when('a node has hasChildren or status (vanilla: data-hw-loading-message)', 'تحمل عقدة hasChildren أو status (في Vanilla: data-hw-loading-message)')),
+    input('errorMessage', text, when('a node has hasChildren or status (vanilla: data-hw-error-message)', 'تحمل عقدة hasChildren أو status (في Vanilla: data-hw-error-message)')),
+    input('retryLabel', text, when('a retry handler is bound (vanilla: data-hw-retry-label)', 'يُربط معالج retry (في Vanilla: data-hw-retry-label)')),
   ],
 };
 

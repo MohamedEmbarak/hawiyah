@@ -16,7 +16,7 @@ it('server-renders all 50 additions without browser globals or implicit engines'
     <N.Popover label="Help" trigger={<N.Button>Help</N.Button>}>Description</N.Popover>
     <N.Menu label="Actions" trigger={<N.Button>Actions</N.Button>} items={[{ value: 'a', label: 'Action' }]} />
     <N.Drawer title="Details" closeLabel="Close">Details</N.Drawer><N.ToastRegion label="Notifications" messages={[{ id: 'one', message: 'Saved' }]} />
-    <N.Collapsible label="Details">Content</N.Collapsible><N.TreeView label="Services" getExpandLabel={node => `Expand ${node.id}`} getCollapseLabel={node => `Collapse ${node.id}`} items={[{ id: 'a', label: 'Service' }]} />
+    <N.Collapsible label="Details">Content</N.Collapsible><N.TreeView label="Services" emptyMessage="No services" getExpandLabel={node => `Expand ${node.id}`} getCollapseLabel={node => `Collapse ${node.id}`} items={[{ id: 'a', label: 'Service' }]} />
     <N.Carousel label="Services" previousLabel="Previous slide" nextLabel="Next slide" indicatorsLabel="Choose a slide" emptyLabel="No slides" getSlideLabel={(position, total) => `${position} of ${total}`} slides={['One', 'Two']} /><N.Link href="#content">Read more</N.Link>
     <N.IconButton label="Add">+</N.IconButton><N.ButtonGroup label="Actions"><N.Button>Save</N.Button></N.ButtonGroup>
     <N.Chip>Tag</N.Chip><N.DescriptionList items={[{ term: 'Fee', description: 'Free' }]} /><N.Stat label="Requests" value={12} />
@@ -48,7 +48,7 @@ it('serializes layout variables without leaking presentation props onto HTML', (
 it('[SSR-01][nav-b-1][nav-b-15] server rendering of Menu and TreeView starts no type-ahead timer', () => {
   vi.useFakeTimers();
   try {
-    renderToString(<><N.Menu label="Actions" defaultOpen trigger={<N.Button>Actions</N.Button>} items={[{ value: 'a', label: 'Archive' }]} /><N.TreeView label="Services" getExpandLabel={node => `Expand ${node.id}`} getCollapseLabel={node => `Collapse ${node.id}`} items={[{ id: 'a', label: 'Service' }]} /></>);
+    renderToString(<><N.Menu label="Actions" defaultOpen trigger={<N.Button>Actions</N.Button>} items={[{ value: 'a', label: 'Archive' }]} /><N.TreeView label="Services" emptyMessage="No services" getExpandLabel={node => `Expand ${node.id}`} getCollapseLabel={node => `Collapse ${node.id}`} items={[{ id: 'a', label: 'Service' }]} /></>);
     expect(vi.getTimerCount()).toBe(0);
   } finally { vi.useRealTimers(); }
 });

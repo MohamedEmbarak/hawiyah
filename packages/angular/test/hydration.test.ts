@@ -193,7 +193,7 @@ describe('Angular hydration of server-rendered components', () => {
 
   it('[SSR-02][TREE-04][TOOLTIP-03] a hydrated tree toggles through its button and a hydrated tooltip opens on focus', async () => {
     const { host } = await hydrate(scenarios.find(scenario => scenario.name === 'named roots, menu links and tree toggles')!);
-    const tree = host.querySelector('hw-tree-view')!, branch = tree.querySelector<HTMLElement>('li[data-node="a"]')!;
+    const tree = host.querySelector('hw-tree-view')!, branch = tree.querySelector<HTMLElement>('li[aria-labelledby$="-a"]')!;
     expect(tree.querySelectorAll('li[role=treeitem]')).toHaveLength(5); expect(document.getElementById(branch.getAttribute('aria-labelledby')!)!.textContent).toBe('Services');
     branch.querySelector<HTMLButtonElement>('button.hw-tree-toggle')!.click(); await application!.whenStable();
     expect(branch.getAttribute('aria-expanded')).toBe('false'); expect(tree.querySelectorAll('li[role=treeitem]')).toHaveLength(2); expect(branch.querySelector('button')!.getAttribute('aria-label')).toBe('Expand Services');

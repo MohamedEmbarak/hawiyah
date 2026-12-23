@@ -164,7 +164,7 @@ it('reports a tab list without a label and writes no empty name', async () => {
 
 it('[NAME-01][NAME-02][NAME-03][NAME-04][E05][nav-b-9][nav-b-2] names the tablist, tree, popover panel and menu, never their roots', async () => {
   const tabs = [{ value: 'a', label: 'First', content: 'One' }];
-  const tree = { items: [{ id: 'a', label: 'A' }], getExpandLabel: () => 'Expand', getCollapseLabel: () => 'Collapse' };
+  const tree = { emptyMessage: 'None', items: [{ id: 'a', label: 'A' }], getExpandLabel: () => 'Expand', getCollapseLabel: () => 'Collapse' };
   const cases: [string, string, (name: Record<string, string>) => ReactNode][] = [
     ['Tabs', '[role=tablist]', name => <Tabs items={tabs} overflow="scroll" {...(name as { label: string })} />],
     ['TreeView', '[role=tree]', name => <TreeView {...tree} {...(name as { label: string })} />],

@@ -5,7 +5,7 @@ import { Button, Collapsible, ContentNavigation, Menu, Popover, PortalHeader, Po
 
 const items = [{ id: 'intro', label: 'Introduction' }];
 const tabs = [{ value: 'one', label: 'One', content: 'First' }];
-const tree = { items: [{ id: 'a', label: 'A' }], getExpandLabel: () => 'Expand', getCollapseLabel: () => 'Collapse' };
+const tree = { emptyMessage: 'None', items: [{ id: 'a', label: 'A' }], getExpandLabel: () => 'Expand', getCollapseLabel: () => 'Collapse' };
 const menu = { items: [{ value: 'a', label: 'A' }], trigger: <Button>Actions</Button> };
 const layout = { brand: 'Portal', skipLabel: 'Skip', menuLabel: 'Menu', navigationLabel: 'Main' };
 const footer = { externalLabel: 'Opens in a new window', links: [{ label: 'Terms', href: '/terms' }] };

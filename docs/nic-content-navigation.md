@@ -31,10 +31,11 @@ noninteractive. Heading display and desktop sticky layout are optional.
 
 Links render `href="#id"` on the server and on the first client render. In the
 browser core `bindFragmentLink` keeps each address on the current document under
-any `<base href>`; see CONTRACT.md "In-page links". Normal activation scrolls to
-the section without changing the URL or history; the optional `updateHash` writes
-the fragment with `history.replaceState`.
-Keyboard/assistive activation also focuses the target. Non-focusable sections
+any `<base href>`; see CONTRACT.md "In-page links". Following a link scrolls to
+the section and moves focus to it, with the pointer as with the keyboard, without
+changing the URL or history. With the optional `updateHash` a followed link adds an entry
+to the history, so Back returns to the section before, and scrolling to another section
+replaces the address. Non-focusable sections
 temporarily receive `tabindex="-1"`, restored on blur or cleanup. Modified links
 retain browser behavior in applications; guide demos additionally block all
 route navigation. Missing, disabled, hidden, inert, CSS-concealed and closed-details sections
@@ -72,6 +73,10 @@ is inferred for browser-managed smooth scrolling. Hajj, source navbar markup,
 global ID-prefix behavior and official certification claims remain excluded.
 Since 2026-12-22 the hover fill is `--hw-color-surface-hover`, which is Neutral 100 in
 light mode as before and `#384250` in dark mode, where the former fill equals a card.
+Since 2026-12-23 `collapsible` folds the list below 1200px, the width from which it can
+stick, behind a button with its title. The source shows its whole list above the content
+there. The focus ring takes `--hw-focus-width` and `--hw-focus-offset`, and the text sizes
+are the same in rem, so they follow the text size of the reader.
 
 ## Validation
 

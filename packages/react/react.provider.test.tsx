@@ -132,7 +132,7 @@ it('[react-provider-template] fills a string with names in braces, at the compon
     <FileUploadList label="Files" files={[{ id: '1', name: 'plan.pdf', status: 'error', progress: 0 }]} onRemove={nothing} onRetry={nothing} />
     <NotificationList label="News" emptyMessage="x" items={[{ id: '1', title: bold }]} onRead={nothing} onDismiss={nothing} />
     <ToastRegion label="Messages" messages={[{ id: '1', message: 'Saved' }, { id: '2', title: 'Sent', message: 'Request 12' }]} onDismiss={nothing} />
-    <TreeView label="Units" items={[{ id: 'hr', label: 'People', children: [{ id: 'pay', label: 'Pay' }] }]} />
+    <TreeView label="Units" emptyMessage="None" items={[{ id: 'hr', label: 'People', children: [{ id: 'pay', label: 'Pay' }] }]} />
     <SummaryList items={[{ id: 'name', term: 'full name', value: 'Sara', actions: [{ id: 'change', label: 'Change' }] }]} onAction={nothing} />
     <Rating label="Rating" count={5} />
     <StepProgress label="Steps" items={options} activeIndex={0} getProgressLabel="Step {position} of {total}" getNextLabel="Next: {label}" />

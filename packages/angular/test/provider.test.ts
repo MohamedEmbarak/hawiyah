@@ -166,7 +166,7 @@ it('[angular-provider-template] fills a string with names in braces, at the comp
     <hw-file-upload-list label="Files" [files]="[{ id: '1', name: 'plan.pdf', status: 'error' }]" (removed)="nothing()" (retried)="nothing()" />
     <hw-notification-list label="News" emptyMessage="x" [items]="[{ id: '1', title: 'Riyadh' }]" (markedRead)="nothing()" (dismissed)="nothing()" />
     <hw-toast-region label="Messages" [messages]="[{ id: '1', message: 'Saved' }, { id: '2', title: 'Sent', message: 'Request 12' }]" (dismissed)="nothing()" />
-    <hw-tree-view label="Units" [items]="[{ id: 'hr', label: 'People', children: [{ id: 'pay', label: 'Pay' }] }]" />
+    <hw-tree-view label="Units" emptyMessage="None" [items]="[{ id: 'hr', label: 'People', children: [{ id: 'pay', label: 'Pay' }] }]" />
     <hw-summary-list [items]="[{ id: 'name', term: 'full name', value: 'Sara', actions: [{ id: 'change', label: 'Change' }] }]" (action)="nothing()" />
     <hw-rating label="Rating" [max]="5" /><hw-step-progress label="Steps" [items]="options" [activeIndex]="0" getProgressLabel="Step {position} of {total}" getNextLabel="Next: {label}" />
     <hw-range-slider label="Price" lowerLabel="From" upperLabel="To" [value]="[10, 20]" [formatValue]="riyals" getRangeLabel="{lower} to {upper}" /><hw-pagination label="Results" [totalPages]="3" />`,

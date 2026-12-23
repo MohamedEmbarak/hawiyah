@@ -187,6 +187,49 @@ describe('hw-menu', () => {
   });
 });
 
+describe('focus when a popup closes', () => {
+  /** A field beside a popup, which its methods, the bound state or a control of its content closes. */
+  function popup(tag: string) {
+    const content = tag === 'hw-menu' ? '' : '<button type="button" (click)="p.close()">Archive</button>';
+    const view = page(`<input id="field"><${tag} #p label="Actions" triggerLabel="Actions" [open]="open" (openChange)="open = $event" ${tag === 'hw-menu' ? '[items]="items"' : ''}>${content}</${tag}>
+      <button type="button" id="close" (click)="p.close()">Close</button><button type="button" id="keep" (click)="p.close(false)">Keep</button><button type="button" id="restore" (click)="p.close(true)">Restore</button>`, { open: false, items: [{ value: 'archive', label: 'Archive' }] });
+    const inside = view.root.querySelector<HTMLElement>('[role=menuitem], .hw-popover-panel button')!, find = (id: string) => view.root.querySelector<HTMLElement>('#' + id)!;
+    const enter = () => { view.update({ open: true }); inside.focus(); expect(active()).toBe(inside); };
+    // A click by script moves no focus, so the buttons stand for any code of the application.
+    return { ...view, inside, enter, field: find('field'), call: (id: string) => { find(id).click(); view.fixture.detectChanges(); }, hidden: () => inside.closest('[hidden]') !== null, focused: () => active().textContent!.trim() || active().id };
+  }
+  it.each(['hw-menu', 'hw-popover'])('[FOCUS-09] %s: focus inside returns to the trigger, whoever closes it', tag => {
+    const { enter, update, call, hidden, focused } = popup(tag);
+    enter(); update({ open: false }); expect(hidden()).toBe(true); expect(focused()).toBe('Actions');
+    for (const id of ['close', 'restore']) { enter(); call(id); expect(hidden()).toBe(true); expect(focused()).toBe('Actions'); }
+    enter(); call('keep'); expect(hidden()).toBe(true); expect(focused()).not.toBe('Actions');
+  });
+  it.each(['hw-menu', 'hw-popover'])('[FOCUS-10] %s: a press outside and Tab do not send the reader back to the trigger', tag => {
+    const { enter, fixture, hidden, focused } = popup(tag);
+    enter(); document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); fixture.detectChanges(); expect(hidden()).toBe(true); expect(focused()).not.toBe('Actions');
+    if (tag === 'hw-menu') { enter(); press(active(), 'Tab'); fixture.detectChanges(); expect(hidden()).toBe(true); expect(focused()).not.toBe('Actions'); }
+  });
+  it('[FOCUS-10] hw-popover: focus in another field stays there when the popover closes', () => {
+    const { field, update, call, hidden, focused } = popup('hw-popover'); field.focus();
+    update({ open: true }); update({ open: false }); expect(hidden()).toBe(true); expect(focused()).toBe('field');
+    update({ open: true }); call('close'); expect(hidden()).toBe(true); expect(focused()).toBe('field');
+    update({ open: true }); call('restore'); expect(hidden()).toBe(true); expect(focused()).toBe('Actions');
+  });
+  it('[FOCUS-10] focus that the application moves when the popup closes stays where it went', () => {
+    const { root, fixture } = page('<hw-popover label="Filters" triggerLabel="Filters" [open]="true" (openChange)="field.focus()"><button type="button" id="done">Done</button></hw-popover><input id="field" #field>', {});
+    const done = root.querySelector<HTMLElement>('#done')!; done.focus(); press(done, 'Escape'); fixture.detectChanges(); expect(active().id).toBe('field');
+  });
+  it('[MENU-10][MENU-11] a menu that the application opens starts at its first enabled item, also after another one was active; one that starts open takes no focus', () => {
+    const letters = ['one', 'two'].map(value => ({ value, label: value })), state = page('<input id="field" autofocus><hw-menu label="Actions" triggerLabel="Actions" [items]="letters" [(open)]="open" />', { letters, open: true });
+    expect(state.root.querySelector<HTMLElement>('[role=menu]')!.hidden).toBe(false); expect(active().getAttribute('role')).not.toBe('menuitem');
+    // The arrows of the trigger lead into the open menu too.
+    const trigger = state.root.querySelector<HTMLElement>('[aria-haspopup=menu]')!;
+    for (const [name, item] of [['ArrowDown', 'one'], ['ArrowUp', 'two']] as const) { trigger.focus(); press(trigger, name); state.fixture.detectChanges(); expect(active().textContent).toBe(item); }
+    state.update({ open: false }); state.update({ open: true }); expect(active().textContent).toBe('one'); press(active(), 'End'); state.fixture.detectChanges(); expect(active().textContent).toBe('two');
+    press(active(), 'Escape'); state.fixture.detectChanges(); state.update({ open: true }); expect(active().textContent).toBe('one');
+  });
+});
+
 describe('hw-popover', () => {
   function popover(attributes = '', state: Record<string, unknown> = {}) {
     const opened = vi.fn();
@@ -270,23 +313,25 @@ describe('hw-tree-view', () => {
     { id: 'services', label: 'Services', children: [{ id: 'permits', label: 'Permits', children: [{ id: 'building', label: 'Building' }] }, { id: 'licences', label: 'Licences', disabled: true }, { id: 'payments', label: 'Payments' }] },
     { id: 'about', label: 'About' }, { id: 'press', label: 'Press' }, { id: 'a/b c', label: 'Policies', children: [{ id: 'privacy', label: 'Privacy' }] },
   ];
+  /** The id of the node that a row shows: the markup holds it in the id of the label. */
+  const idOf = (row: HTMLElement) => decodeURIComponent(row.getAttribute('aria-labelledby')!.replace(/^(?:tree|hw-control-\d+)-/, ''));
   function tree(attributes = '', state: Record<string, unknown> = {}) {
     const changed = vi.fn(), expandedChanged = vi.fn();
     const view = page(`<hw-tree-view label="Sections" controlId="tree" dir="ltr" ${withText.treeView} [items]="items" ${attributes} (valueChange)="changed($event)" (expandedChange)="expandedChanged($event)" /><button type="button" id="after">After</button>`, { text, items, changed, expandedChanged, ...state });
     const host = view.root.querySelector('hw-tree-view')!;
-    return { ...view, changed, expandedChanged, host, list: host.querySelector<HTMLElement>('ul[role=tree]')!, nodes: () => [...host.querySelectorAll<HTMLElement>('li[role=treeitem]')], node: (id: string) => [...host.querySelectorAll<HTMLElement>('li[role=treeitem]')].find(element => element.dataset['node'] === id)! };
+    return { ...view, changed, expandedChanged, host, list: host.querySelector<HTMLElement>('ul[role=tree]')!, nodes: () => [...host.querySelectorAll<HTMLElement>('li[role=treeitem]')], node: (id: string) => [...host.querySelectorAll<HTMLElement>('li[role=treeitem]')].find(element => idOf(element) === id)! };
   }
 
   it('[SHAPE-01][nav-b-17] items and expanded render the visible nodes with level, position, set size and expansion', () => {
     const { nodes } = tree(`[expanded]="['services']"`);
-    expect(nodes().map(node => [node.dataset['node'], node.getAttribute('aria-level'), node.getAttribute('aria-posinset'), node.getAttribute('aria-setsize'), node.getAttribute('aria-expanded')])).toEqual([
+    expect(nodes().map(node => [idOf(node), node.getAttribute('aria-level'), node.getAttribute('aria-posinset'), node.getAttribute('aria-setsize'), node.getAttribute('aria-expanded')])).toEqual([
       ['services', '1', '1', '4', 'true'], ['permits', '2', '1', '3', 'false'], ['licences', '2', '2', '3', null], ['payments', '2', '3', '3', null], ['about', '1', '2', '4', null], ['press', '1', '3', '4', null], ['a/b c', '1', '4', '4', 'false'],
     ]);
   });
 
   it('[TREE-01][nav-b-12] each tree item carries its depth as a custom property and no inline padding', () => {
     const { nodes } = tree(`[expanded]="['services', 'permits']"`);
-    for (const node of nodes()) { expect(node.style.getPropertyValue('--hw-tree-depth'), node.dataset['node']).toBe(String(Number(node.getAttribute('aria-level')) - 1)); expect(node.style.paddingInlineStart).toBe(''); expect(node.getAttribute('style')).not.toContain('padding'); }
+    for (const node of nodes()) { expect(node.style.getPropertyValue('--hw-tree-depth'), idOf(node)).toBe(String(Number(node.getAttribute('aria-level')) - 1)); expect(node.style.paddingInlineStart).toBe(''); expect(node.getAttribute('style')).not.toContain('padding'); }
     expect(nodes().map(node => node.getAttribute('aria-level'))).toContain('3');
   });
 
@@ -298,7 +343,7 @@ describe('hw-tree-view', () => {
     expect([closed.getAttribute('tabindex'), closed.getAttribute('aria-label'), closed.querySelector('.hw-icon')!.getAttribute('data-icon')]).toEqual(['-1', 'Expand Permits', 'arrow-down-01']);
     expect(open.querySelector('.hw-icon')!.getAttribute('aria-hidden')).toBe('true'); expect(open.querySelector('.hw-icon')!.getAttribute('data-size')).toBe('sm');
     expect(node('about').querySelector('button')).toBeNull(); expect(host.querySelector('span.hw-tree-toggle')).toBeNull();
-    for (const item of nodes()) { const label = host.ownerDocument.getElementById(item.getAttribute('aria-labelledby')!)!; expect(item.contains(label)).toBe(true); expect(label.localName).toBe('span'); expect(label.textContent).toBe(items.flatMap(entry => [entry, ...(entry.children ?? [])]).find(entry => entry.id === item.dataset['node'])!.label); }
+    for (const item of nodes()) { const label = host.ownerDocument.getElementById(item.getAttribute('aria-labelledby')!)!; expect(item.contains(label)).toBe(true); expect(label.localName).toBe('span'); expect(label.textContent).toBe(items.flatMap(entry => [entry, ...(entry.children ?? [])]).find(entry => entry.id === idOf(item))!.label); }
     expect(node('a/b c').getAttribute('aria-labelledby')).toBe('tree-a%2Fb%20c'); expect(new Set(nodes().map(item => item.getAttribute('aria-labelledby'))).size).toBe(nodes().length);
     // A disabled node disables its toggle.
     const blocked = tree('', { items: [{ id: 'x', label: 'X', disabled: true, children: [{ id: 'y', label: 'Y' }] }] });
@@ -355,7 +400,7 @@ describe('hw-tree-view', () => {
 
   it('[TEXT-01] without getExpandLabel the toggle has no name and the missing input is reported once', () => {
     const warnings = missingTextWarnings();
-    const { root, update } = page(`<hw-tree-view label="Sections" [items]="items" [getCollapseLabel]="text.treeView.getCollapseLabel" />`, { text, items });
+    const { root, update } = page(`<hw-tree-view label="Sections" emptyMessage="None" [items]="items" [getCollapseLabel]="text.treeView.getCollapseLabel" />`, { text, items });
     update();
     expect([...root.querySelectorAll('button.hw-tree-toggle')].map(button => button.hasAttribute('aria-label'))).toEqual([false, false]);
     expect(warnings.map(warning => warning.split('.')[0])).toEqual(['Hawiyah: hw-tree-view requires "getExpandLabel"']);
@@ -364,10 +409,10 @@ describe('hw-tree-view', () => {
   it('[NAME-01][NAME-02][NAME-03][NAME-04][ATTR-03][E08] the tree is named by label, aria-label, aria-labelledby or its field', () => {
     const warnings = missingTextWarnings();
     const { root, update } = page(`<h2 id="heading">Heading</h2><p id="note">Note</p>
-      <hw-tree-view label="Sections" hint="Choose one" error="Required" [items]="[]" /><hw-tree-view aria-label="Static name" aria-describedby="note" aria-invalid="true" [items]="[]" />
-      <hw-tree-view aria-labelledby="heading" [items]="[]" /><hw-field label="Section"><hw-tree-view [items]="[]" /></hw-field><hw-tree-view [items]="[]" />`);
+      <hw-tree-view label="Sections" hint="Choose one" error="Required" emptyMessage="None" [items]="[]" /><hw-tree-view aria-label="Static name" aria-describedby="note" aria-invalid="true" emptyMessage="None" [items]="[]" />
+      <hw-tree-view aria-labelledby="heading" emptyMessage="None" [items]="[]" /><hw-field label="Section"><hw-tree-view emptyMessage="None" [items]="[]" /></hw-field><hw-tree-view emptyMessage="None" [items]="[]" />`);
     update();
-    const hosts = [...root.querySelectorAll('hw-tree-view')], trees = hosts.map(host => host.querySelector('ul[role=tree]')!);
+    const hosts = [...root.querySelectorAll('hw-tree-view')], trees = hosts.map(host => host.querySelector('ul.hw-tree-view')!);
     for (const host of hosts) for (const name of [...forwarded, 'aria-invalid']) expect(host.hasAttribute(name), name).toBe(false);
     expect(trees[0]!.getAttribute('aria-label')).toBe('Sections'); expect(trees[0]!.getAttribute('aria-invalid')).toBe('true');
     expect(trees[0]!.getAttribute('aria-describedby')!.split(' ').map(id => hosts[0]!.querySelector(`[id="${id}"]`)!.className)).toEqual(['hw-hint', 'hw-error']);
@@ -382,7 +427,7 @@ describe('hw-tree-view', () => {
     const focused = vi.fn(), blurred = vi.fn();
     const view = page(`<form id="outer"></form><form><hw-tree-view label="Sections" name="section" form="outer" dir="ltr" ${withText.treeView} [items]="items" value="about" (focused)="focused($event)" (blurred)="blurred($event)" /></form><button type="button" id="after">After</button>`, { text, items, focused, blurred });
     const host = view.root.querySelector('hw-tree-view')!, hidden = host.querySelector<HTMLInputElement>('input[type=hidden]')!, outer = view.root.querySelector<HTMLFormElement>('#outer')!;
-    const node = (id: string) => [...host.querySelectorAll<HTMLElement>('li[role=treeitem]')].find(element => element.dataset['node'] === id)!;
+    const node = (id: string) => [...host.querySelectorAll<HTMLElement>('li[role=treeitem]')].find(element => idOf(element) === id)!;
     expect(hidden.getAttribute('form')).toBe('outer'); expect(new FormData(outer).get('section')).toBe('about');
     node('about').focus(); node('press').focus(); node('press').click(); view.fixture.detectChanges();
     expect(focused).toHaveBeenCalledTimes(1); expect(blurred).not.toHaveBeenCalled(); expect(new FormData(outer).get('section')).toBe('press'); expect(node('press').tabIndex).toBe(0);

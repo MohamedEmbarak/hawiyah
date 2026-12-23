@@ -30,7 +30,7 @@ const rows: [component: string, expected: string[], node: () => VNodeChild, step
   ['AppliedFilters', ['getRemoveLabel'], () => c(H.AppliedFilters, { label: 'f', items: [{ id: '1', label: 'City' }], onRemove: nothing })],
   ['AvatarGroup', ['getOverflowLabel'], () => c(H.AvatarGroup, { label: 'p', max: 1, items: [{ name: 'A' }, { name: 'B' }] })],
   ['Calendar', ['previousLabel', 'nextLabel', 'rangeLabel', 'unsupportedMessage'], () => c(H.Calendar, { label: 'c', modelValue: '1850-01-01', calendar: 'islamic-umalqura' })],
-  ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel'], () => c(H.Carousel, { label: 'c', emptyLabel: 'e', slides: ['a', 'b'] })],
+  ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel', 'getPageLabel'], () => c(H.Carousel, { label: 'c', emptyLabel: 'e', slides: ['a', 'b', 'c'], slidesPerView: 2 })],
   ['CheckboxGroup', ['requiredMessage'], () => c(H.CheckboxGroup, { label: 'c', required: true, options })],
   ['Chip', ['removeLabel'], () => c(H.Chip, { label: 'x', onRemove: nothing })],
   ['Combobox', ['requiredMessage', 'getResultsMessage'], () => c(H.Combobox, { label: 'c', required: true, options, emptyMessage: 'e' }), async () => type('.hw-combobox input', 'f')],
@@ -69,8 +69,9 @@ const rows: [component: string, expected: string[], node: () => VNodeChild, step
   ['TagInput', ['requiredMessage'], () => c(H.TagInput, { label: 't', required: true })],
   ['ToastRegion', ['getDismissLabel'], () => c(H.ToastRegion, { label: 't', messages: [{ id: '1', message: 'Saved' }], onDismiss: nothing })],
   ['ToggleGroup', ['requiredMessage'], () => c(H.ToggleGroup, { label: 't', multiple: true, required: true, options })],
-  ['TreeView', ['getExpandLabel'], () => c(H.TreeView, { label: 't', items: [{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }] })],
-  ['TreeView', ['getCollapseLabel'], () => c(H.TreeView, { label: 't', defaultExpanded: ['a'], items: [{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }] })],
+  ['TreeView', ['getExpandLabel'], () => c(H.TreeView, { label: 't', emptyMessage: 't', items: [{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }] })],
+  ['TreeView', ['loadingMessage', 'retryLabel', 'getCollapseLabel'], () => c(H.TreeView, { label: 't', emptyMessage: 't', errorMessage: 't', onRetry: nothing, defaultExpanded: ['a', 'b'], items: [{ id: 'a', label: 'A', status: 'loading' }, { id: 'b', label: 'B', status: 'error' }] })],
+  ['TreeView', ['getCollapseLabel'], () => c(H.TreeView, { label: 't', emptyMessage: 't', defaultExpanded: ['a'], items: [{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }] })],
 ];
 const seen = new Set<string>();
 const collect = () => { const text = container.innerHTML + [...container.querySelectorAll<HTMLInputElement>('input, select, textarea')].map(input => input.validationMessage).join('\n'); for (const match of text.matchAll(/(?:common|own):[\w.]+/g)) seen.add(match[0]); };

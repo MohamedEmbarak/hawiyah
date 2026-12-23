@@ -60,10 +60,10 @@ for(const adapter of ['react','vue','angular']){
     await m.run(()=>{m.scroll.scrollTop=800;m.scroll.dispatchEvent(new Event('scroll'));});expect(current(m.nav())).toBe('finish:هوية');
     if(adapter!=='angular'){expect(m.nav().id).toBe('consumer-nav');expect(m.nav().classList.contains('consumer-class')).toBe(true);}if(adapter==='react')expect(m.forwarded.current).toBe(m.nav());
   });
-  it(`${adapter}: ordinary activation scrolls locally without hashes and keyboard activation focuses the target`,async()=>{
+  it(`${adapter}: ordinary activation scrolls locally without hashes and focuses the target, with the pointer as with the keyboard`,async()=>{
     const m=await mount(adapter),oldHash=location.hash,link=m.nav().querySelector<HTMLAnchorElement>('[data-hw-section="details"]')!;
     const outside=document.createElement('button');document.body.append(outside);outside.focus();
-    await m.run(()=>link.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,button:0,detail:1})));expect(m.scroll.scrollTo).toHaveBeenLastCalledWith({top:220,behavior:'smooth'});expect(document.activeElement).toBe(outside);expect(current(m.nav())).toBe('details');expect(location.hash).toBe(oldHash);
+    await m.run(()=>link.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,button:0,detail:1})));expect(m.scroll.scrollTo).toHaveBeenLastCalledWith({top:220,behavior:'smooth'});expect(document.activeElement).toBe(m.sections[1]);outside.focus();expect(current(m.nav())).toBe('details');expect(location.hash).toBe(oldHash);
     await m.run(()=>link.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,button:0,detail:0})));expect(document.activeElement).toBe(m.sections[1]);expect(m.sections[1]!.getAttribute('tabindex')).toBe('-1');
     outside.focus();expect(m.sections[1]!.hasAttribute('tabindex')).toBe(false);
     const count=m.changed.mock.calls.length;await m.run(()=>m.scroll.dispatchEvent(new Event('scroll')));expect(m.changed).toHaveBeenCalledTimes(count);

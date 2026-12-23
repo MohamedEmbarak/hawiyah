@@ -20,8 +20,8 @@ it('enhances semantic nested anchors, tracks scroll, and emits only changed curr
  viewport.scrollTop=250;viewport.dispatchEvent(new Event('scroll'));await frame();expect(handle.current).toBe('two');expect(links(navigation)[1]!.getAttribute('aria-current')).toBe('location');expect(links(navigation)[0]!.hasAttribute('aria-current')).toBe(false);
  handle.refresh();await frame();expect(onCurrentChange).toHaveBeenCalledTimes(2);expect(viewport.scrollTo).not.toHaveBeenCalled();expect(window.scrollTo).not.toHaveBeenCalled();
 });
-it('intercepts ordinary activation without changing URL and focuses the section only for keyboard activation',async()=>{
- const {navigation,viewport,two}=setup();controller(navigation);await frame();const target=links(navigation)[1]!,hash=location.hash;target.focus();const pointer=click(target);expect(pointer.defaultPrevented).toBe(true);expect(viewport.scrollTo).toHaveBeenLastCalledWith({top:250,behavior:'smooth'});expect(document.activeElement).toBe(target);expect(location.hash).toBe(hash);
+it('intercepts ordinary activation without changing URL and focuses the section, with the pointer as with the keyboard',async()=>{
+ const {navigation,viewport,two}=setup();controller(navigation);await frame();const target=links(navigation)[1]!,hash=location.hash;target.focus();const pointer=click(target);expect(pointer.defaultPrevented).toBe(true);expect(viewport.scrollTo).toHaveBeenLastCalledWith({top:250,behavior:'smooth'});expect(document.activeElement).toBe(two);expect(location.hash).toBe(hash);target.focus();
  const keyboard=click(target,{detail:0});expect(keyboard.defaultPrevented).toBe(true);expect(document.activeElement).toBe(two);expect(two.getAttribute('tabindex')).toBe('-1');document.querySelector<HTMLButtonElement>('#outside')!.focus();expect(two.hasAttribute('tabindex')).toBe(false);
 });
 it('preserves modifier and new-window links while preventing disabled activations',async()=>{

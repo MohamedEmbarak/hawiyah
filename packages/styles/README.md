@@ -71,7 +71,7 @@ compiler, or CSS-in-JS runtime.
 | Choice group parts | `hw-choice-list` around the options; `hw-choice-description` on the text under the label of an option |
 | Tabs | `hw-tabs`, `hw-tab-list`, `hw-tab`, `hw-tab-panel`; `aria-selected`; optional vertical `aria-orientation` |
 | Tab overflow | `hw-tab-bar`, `hw-tabs-overflow` (`details`), `hw-tab-overflow-trigger` (`summary`), `hw-tab-overflow-menu`, `hw-tab-overflow-item`; controller-owned `data-hw-overflow-hidden`; [source and keyboard notes](../../docs/nic-tabs.md) |
-| Content navigation | `hw-content-nav`, `hw-content-nav-heading`, `hw-content-nav-list`, `hw-content-nav-sublist`, `hw-content-nav-link`, `hw-content-nav-marker`, `hw-content-nav-label`; `aria-current="location"`; optional `data-sticky="true"`, `--hw-content-nav-top`, `--hw-content-nav-bottom-reserve`, `--hw-content-nav-indent` |
+| Content navigation | `hw-content-nav`, `hw-content-nav-heading`, `hw-content-nav-list`, `hw-content-nav-sublist`, `hw-content-nav-link`, `hw-content-nav-marker`, `hw-content-nav-label`, and for a list that folds below 1200px `hw-content-nav-title`, `hw-content-nav-toggle`, `data-collapsible="true"`, `data-open`; `aria-current="location"`; optional `data-sticky="true"`, `--hw-content-nav-top`, `--hw-content-nav-bottom-reserve`, `--hw-content-nav-indent` |
 | Dialog | `hw-dialog` on native `dialog`; `hw-dialog-header`, `hw-dialog-body`, `hw-dialog-footer` |
 | Combobox | `hw-combobox`, `hw-input`, `hw-listbox`, `hw-option`; `data-active` for keyboard focus, `aria-selected` for committed selection; `--hw-listbox-max-block-size` sets the height of the open list (default `18rem`), and an option row is `--hw-control-height` tall, padding included, unless its label wraps |
 | Surfaces | `hw-card`, `hw-card-header`, `hw-card-body`, `hw-card-footer` |
@@ -98,7 +98,7 @@ compiler, or CSS-in-JS runtime.
 | Prose | `hw-prose` on a container styles class-less content inside it and leaves classed elements and their contents alone; [mapping and limits](../../docs/code-and-prose.md#prose) |
 | Text tone | `hw-type` with `data-tone="muted|subtle"` |
 | Sliders | `hw-slider`, `hw-range-slider`; optional value text in `output.hw-slider-value` and `output.hw-range-slider-value` |
-| Tree view | `hw-tree-view`, `hw-tree-item`, `hw-tree-toggle` (a `button`, 1.75rem target). The tree is one flat list in every adapter: each `li[role=treeitem]` holds its toggle and its label only, carries `aria-level` and `--hw-tree-depth` (the level minus one) and is indented by `--hw-tree-indent` (1.25rem) per level; every row keeps the place of a toggle, so the labels of a level stand below each other; the icon of the toggle is `arrow-down-01`, turned to the end of the line while the branch is closed; a tree item never contains its child items, and there is no `[role=group]` rule |
+| Tree view | `hw-tree-view`, `hw-tree-item`, `hw-tree-toggle` (a `button`, 1.75rem target), `hw-tree-label` (or `data-hw-tree-label`; it takes the rest of the row and wraps); in a tree with several choices `span.hw-tree-checkbox[aria-hidden=true]` between the two, drawn like a Checkbox from the `aria-checked` of the row; `hw-tree-status` on the row that says that children load (with `hw-spinner` in the place of the toggle) or could not be loaded (with `hw-tree-retry` around the text for another try); `hw-tree-empty` on the only item of a tree without nodes. The tree is one flat list in every adapter: each `li[role=treeitem]` holds its toggle, its box, an icon and its label only, carries `aria-level` and `--hw-tree-depth` (the level minus one) and is indented by `--hw-tree-indent` (1.25rem) per level; every row keeps the place of a toggle, so the labels of a level stand below each other; the icon of the toggle is `arrow-down-01`, turned to the end of the line while the branch is closed; a tree item never contains its child items, and there is no `[role=group]` rule |
 | File dropzone | `hw-file-dropzone`; `data-state="dragging|error"`; `data-hw-readonly="true"` on the root of a read-only zone, whose file input stays enabled with `aria-disabled="true"` |
 | Notifications | `hw-notification-list`; items carry `data-state="read|unread"` |
 | Alert dismiss | `hw-alert-dismiss` on the optional dismiss button, a direct child of `hw-alert` |
@@ -224,7 +224,8 @@ without it.
 about cookies and a floating button write their sizes to `html`: `--hw-sticky-offset`,
 `--hw-floating-offset`, `--hw-cookie-consent-size` and `--hw-floating-block-size`. The heading
 that a link leads to and the control that receives the focus then stop beside them, not under
-them (`scroll-padding`). Each is 0 until something writes it.
+them (`scroll-padding`). Each is 0 until something writes it. A field and a group stop
+`--hw-space-2` further, and a control with room for the label above it (`scroll-margin`).
 
 **The page behind a modal dialog.** `data-hw-scroll-locked` on `html` keeps it still on the
 screen and leaves it whole on paper; the value `gutter` keeps the place of a scroll bar that
@@ -298,17 +299,26 @@ commit recorded with its SHA-256 in `assets/icons/provenance.json`:
 | Display preferences | `sun-03`, `moon-02`, `translate`, `left-to-right-list-bullet`, `right-to-left-list-bullet` |
 | Brand | `github` |
 
+`saudi-riyal` is the sign of the currency. It comes with `riyal.css`, not from Hugeicons, and
+is used in the same way.
+
 An icon mirrors in right-to-left only with `data-directional="true"`. The components
 write it for `arrow-left-01`, `arrow-right-01`, `arrow-left-02`, `arrow-right-02` and
 `arrow-up-right-01` (their `directionalOptIn` in the provenance file). The two
 text-direction icons, `play` and the brand mark keep their physical orientation.
 
+A name without artwork draws nothing; in development React, Vue and Angular say so in the console.
+
 An icon of the application is a CSS rule that sets `--hw-icon-image`. Any single-colour
 SVG or PNG with a transparent ground serves; the mask draws it in the colour of the text:
 
 ```css
-.hw-icon[data-icon='stamp'] { --hw-icon-image: url('./stamp.svg'); }
+.hw-icon[data-icon='stamp'] { --hw-icon-image: url('/icons/stamp.svg'); }
 ```
+
+Write the address from the root of the site, as here. The browser looks for a relative one
+beside the stylesheet of Hawiyah, where the mask stands; it is right only when a bundler
+rewrites it.
 
 An own arrow that means forward or back takes `data-directional="true"` too.
 

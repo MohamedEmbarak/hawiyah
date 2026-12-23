@@ -14,7 +14,7 @@ export const text = {
   datePicker: { label: 'Date', locale: 'ar-SA', calendarLabel: 'Choose a date', openLabel: 'Open calendar', closeLabel: 'Close calendar', ...calendar, calendarSystemLabel: 'Calendar system', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri', invalidMessage: 'Enter a valid date.', unsupportedMessage: 'This date is outside the supported Umm al-Qura range.' },
   fileDropzone: { label: 'Documents', dropLabel: 'Drop files here or choose files', getSelectedMessage: (files: readonly { name: string }[]) => `${files.length} files selected`, getRejectedMessage: (files: readonly { name: string }[]) => `${files.length} files were not accepted` },
   fileUploadList: { label: 'Uploaded documents', selectedLabel: 'Selected', uploadingLabel: 'Uploading', completeLabel: 'Uploaded', errorLabel: 'Upload failed', removeLabel: 'Remove', retryLabel: 'Try again', getProgressLabel: (name: string) => `Uploading ${name}`, getRemoveLabel: (name: string) => `Remove ${name}`, getRetryLabel: (name: string) => `Try again: ${name}` },
-  treeView: { getExpandLabel: (node: { label: string }) => `Expand ${node.label}`, getCollapseLabel: (node: { label: string }) => `Collapse ${node.label}` },
+  treeView: { emptyMessage: 'No sections', getExpandLabel: (node: { label: string }) => `Expand ${node.label}`, getCollapseLabel: (node: { label: string }) => `Collapse ${node.label}` },
   stepper: { completeLabel: 'Complete', upcomingLabel: 'Not started' },
   dialog: { closeLabel: 'Close dialog' },
   popover: { triggerLabel: 'Open' },

@@ -1,7 +1,7 @@
 // Every helper for something that opens, moves or scrolls is started, brought into the middle of its work, and ended twice.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { observeOverflow, reserveBottomSpace } from '../src/index.js';
-import { bindSwipeDismiss, createHoverTimer, createSwipe, lockPageScroll, observeItemOverflow, observeOpenModal, observeOutsidePress, observeScrollableBody, observeVisibleArea, openInTopLayer, placePanel, watchCloseRequest } from '../src/internal.js';
+import { bindCarousel, bindSwipeDismiss, createHoverTimer, createSwipe, lockPageScroll, observeItemOverflow, observeOpenModal, observeOutsidePress, observeScrollableBody, observeVisibleArea, openInTopLayer, placePanel, watchCloseRequest } from '../src/internal.js';
 import { countListeners, giveBox, giveWindow, stubObservers, watched } from './fixtures/layout';
 
 let dialog: HTMLDialogElement; let body: HTMLElement; let trigger: HTMLElement;
@@ -23,6 +23,7 @@ const helpers: Record<string, () => () => void> = {
   observeOpenModal: () => observeOpenModal(document, () => {}),
   createHoverTimer: () => { const timer = createHoverTimer(document, { openDelay: 300, closeDelay: 100, onChange: () => {} }); timer.bind(trigger, body); pointer(trigger, 'pointerdown'); vi.advanceTimersByTime(500); pointer(trigger, 'pointerup'); return timer.destroy; },
   createSwipe: () => { const { destroy } = createSwipe(body, { getIndex: () => 0, getCount: () => 2, canMove: () => true, onMove: () => {}, onEnd: () => {} }); pointer(body, 'pointerdown'); pointer(body, 'pointermove', 50); return destroy; },
+  bindCarousel: () => { const { destroy } = bindCarousel(dialog, trigger, { getState: () => ({ index: 0, visible: 1, starts: [0, 1], page: 0, next: 1 }), canSwipe: () => true, onTurn: () => {}, onFit: () => {} }); pointer(trigger, 'pointerdown'); pointer(trigger, 'pointermove', 50); return destroy; },
   bindSwipeDismiss: () => { const stop = bindSwipeDismiss(body, { edge: () => 'end', onDismiss: () => true }); body.style.overflow = ''; pointer(body, 'pointerdown'); pointer(body, 'pointermove', 50); return stop; },
   observeVisibleArea: () => { const stop = observeVisibleArea(body); visualViewport!.dispatchEvent(new Event('resize')); return stop; },
   observeScrollableBody: () => { const stop = observeScrollableBody(body, 'title'); body.dispatchEvent(new Event('scroll')); return stop; },

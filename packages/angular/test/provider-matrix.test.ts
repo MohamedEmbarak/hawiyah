@@ -31,7 +31,7 @@ const rows: [component: string, expected: string[], template: string, step?: () 
   ['AppliedFilters', ['getRemoveLabel'], `<hw-applied-filters label="f" [items]="[{ id: '1', label: 'City' }]" (removed)="nothing()" />`],
   ['AvatarGroup', ['getOverflowLabel'], `<hw-avatar-group label="p" [max]="1" [items]="$any([{ name: 'A' }, { name: 'B' }])" />`],
   ['Calendar', ['previousLabel', 'nextLabel', 'rangeLabel', 'unsupportedMessage'], `<hw-calendar label="c" value="1850-01-01" calendar="islamic-umalqura" />`],
-  ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel'], `<hw-carousel label="c" emptyLabel="e" [slides]="$any([{ title: 'a' }, { title: 'b' }])" />`],
+  ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel', 'getPageLabel'], `<hw-carousel label="c" emptyLabel="e" [slides]="$any([{ title: 'a' }, { title: 'b' }, { title: 'c' }])" [slidesPerView]="2" />`],
   ['CheckboxGroup', ['requiredMessage'], `<hw-checkbox-group label="c" required [options]="options" />`],
   ['Chip', ['removeLabel'], `<hw-chip (removed)="nothing()">x</hw-chip>`],
   ['Combobox', ['requiredMessage', 'getResultsMessage'], `<hw-combobox label="c" required [options]="options" emptyMessage="e" />`, async () => type('hw-combobox input', 'f')],
@@ -70,8 +70,9 @@ const rows: [component: string, expected: string[], template: string, step?: () 
   ['TagInput', ['requiredMessage'], `<hw-tag-input label="t" required />`],
   ['ToastRegion', ['getDismissLabel'], `<hw-toast-region label="t" [messages]="[{ id: '1', message: 'Saved' }]" (dismissed)="nothing()" />`],
   ['ToggleGroup', ['requiredMessage'], `<hw-toggle-group label="t" multiple required [options]="options" />`],
-  ['TreeView', ['getExpandLabel'], `<hw-tree-view label="t" [items]="tree" />`],
-  ['TreeView', ['getCollapseLabel'], `<hw-tree-view label="t" [expanded]="['a']" [items]="tree" />`],
+  ['TreeView', ['getExpandLabel'], `<hw-tree-view label="t" emptyMessage="t" [items]="tree" />`],
+  ['TreeView', ['loadingMessage', 'retryLabel', 'getCollapseLabel'], `<hw-tree-view label="t" emptyMessage="t" errorMessage="t" (retried)="nothing()" [expanded]="['a', 'b']" [items]="[{ id: 'a', label: 'A', status: 'loading' }, { id: 'b', label: 'B', status: 'error' }]" />`],
+  ['TreeView', ['getCollapseLabel'], `<hw-tree-view label="t" emptyMessage="t" [expanded]="['a']" [items]="tree" />`],
 ];
 const seen = new Set<string>();
 const collect = () => { const text = container.innerHTML + [...container.querySelectorAll<HTMLInputElement>('input, select, textarea')].map(input => input.validationMessage).join('\n'); for (const match of text.matchAll(/(?:common|own):[\w.]+/g)) seen.add(match[0]); };

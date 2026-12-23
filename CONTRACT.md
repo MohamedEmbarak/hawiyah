@@ -164,7 +164,7 @@ no language registry, no translations and no default strings.
   `required: true` and checks it at render; Angular declares `label` as an
   optional input and checks it at render, because the host forwards the two
   attributes (see Angular hosts); vanilla uses authored markup.
-- An optional action (dismiss, mark as read, preferences, remove or retry a file) is rendered only while
+- An optional action (dismiss, mark as read, preferences, remove or retry a file, load a branch again) is rendered only while
   the application has bound its handler, and its text is required under that
   condition. An optional status whose text is a function (FileDropzone
   `getSelectedMessage`) is rendered only when the function is supplied.
@@ -369,8 +369,9 @@ An `error`, a failed submission and a violation win over an explicit
 Reason 3 holds for every form control, whether or not the component checks a
 constraint itself: a native constraint and a custom validity the application sets
 count alike, the value can become valid through the reader or through the
-application, and a group ends with its last invalid control. Core
-`observeFailedSubmission` is the shared observer.
+application, and a group ends with its last invalid control. A text field that the
+markup of a vanilla RadioGroup or CheckboxGroup also holds counts for itself, not
+for the group. Core `observeFailedSubmission` is the shared observer.
 
 A rule the component checks itself blocks the submission through the custom
 validity of its input. While the rule is broken, its message stands in place of
@@ -424,7 +425,7 @@ buttons, the password toggle, the search submit) follows the size. The native
 the two attributes.
 
 DateFields renders them on its fieldset and on each of its three inputs, whose labels
-follow the size. `createDateFields` gives the two of an authored fieldset to the
+take the small text of `sm`. `createDateFields` gives the two of an authored fieldset to the
 inputs that state none of their own.
 
 The optional regions of InputGroup are `start` and `end` in every adapter, and an
@@ -465,6 +466,10 @@ its index; there is no slot for one id or value.
   place of the value of every item that has one; in Timeline
   and NotificationList it follows the fields of the item and comes before its
   buttons. The component keeps the list, the item element, its state and its key.
+- A TreeView has nodes: `#item="{ item, index, level, expanded, selected }"` in Vue, `itemTemplate`
+  with the same values in Angular, a `label` that is a node in React. The content stands in the
+  element that names the row, in place of the label, and holds no control. In Vue and Angular the
+  label stays a string: the first letters and the names of the toggles read it.
 - A table has one slot per column instead: `cell-<key>` in Vue, `cell` of the
   column in React and Angular.
 
@@ -525,8 +530,10 @@ and three members derived from it.
   those of the Angular components. It reports once and at once, and a call that
   changes nothing reports nothing. React has no such methods: the ref of Dialog is
   the native dialog, whose `close()` reports with the native `close` event.
-- `disabled` closes an open Popover or Menu, and one that the application opens
-  while it is disabled stays closed. Both report `false` once.
+- In React, Vue and Angular `disabled` closes an open Popover or Menu, and one
+  that the application opens while it is disabled stays closed. Both report
+  `false` once. In vanilla the native `disabled` of the trigger is the state:
+  `show()` does nothing then.
 - An action is not state and is named by its verb with the same payload in
   every adapter (Menu `action`, CookieConsent `consent`, Feedback `feedback`,
   PinInput `complete`, which reports the code once when the reader has entered its
@@ -549,7 +556,7 @@ is only observable.
 | Output | Components | Value |
 | --- | --- | --- |
 | `valueChange` | the value controls, `hw-tabs`, `hw-feedback` | the value |
-| `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-site-verification` | `boolean` |
+| `openChange` | `hw-dialog`, `hw-drawer`, `hw-navigation-drawer`, `hw-popover`, `hw-menu`, `hw-collapsible`, `hw-combobox`, `hw-filter-panel`, `hw-filter-group`, `hw-portal-header`, `hw-cookie-consent`, `hw-site-verification`, `hw-content-navigation` | `boolean` |
 | `visibleChange` | `hw-password-field` | `boolean` |
 | `queryChange` | `hw-combobox` | the text of the filter |
 | `currentChange` | `hw-content-navigation` | the id of the section |
@@ -577,12 +584,12 @@ Something that happened in the component is a past participle.
 | `completed` | `hw-pin-input` | the code |
 | `rejected` | `hw-file-dropzone` | the rejected files |
 | `removed` | `hw-chip`, `hw-applied-filters`, `hw-file-upload-list` | nothing; the id of the filter or file |
-| `retried` | `hw-results-view`, `hw-file-upload-list` | nothing; the id of the file |
+| `retried` | `hw-results-view`, `hw-file-upload-list`, `hw-tree-view` | nothing; the id of the file or of the branch |
 | `dismissed` | `hw-alert`, `hw-toast-region`, `hw-notification-list` | nothing; the id of the message or notification |
 | `markedRead` | `hw-notification-list` | the id of the notification |
 | `preferencesRequested` | `hw-cookie-consent` | nothing |
 | `cancelled` | `hw-dialog`, `hw-drawer` | nothing; the reader pressed Escape |
-| `closed` | `hw-dialog`, `hw-drawer` | the `returnValue` of the native dialog, whoever closed it |
+| `closed` | `hw-dialog`, `hw-drawer` | the `returnValue` of this closing: empty unless `close(value)` or a `form[method=dialog]` gave one |
 
 An action with a name of its own has the same noun in every adapter.
 
@@ -644,8 +651,14 @@ A control's own activation never drops keyboard focus to the document body.
   that is itself removed by the application (Alert, CookieConsent) moves no
   focus; the application places it.
 - A popup that closes returns focus to its trigger only when focus was inside
-  it. When focus moves to an element outside a non-modal popup, the popup
-  closes without moving focus.
+  it, whoever closed it: a key, a control of its content, a method or the bound
+  state. A press outside, Tab and focus that moves to an element outside a
+  non-modal popup close it without moving focus. `close(true)` and
+  `close(false)` of the vanilla controllers and the Angular components decide it
+  for one call.
+- A Menu that opens focuses its first enabled item, or the last one after
+  ArrowUp, whoever opened it. One that is open on the first render leaves focus
+  where it is.
 - Read-only is not disabled: a read-only control keeps its place in the tab
   order, its name and its value in `FormData`, and cannot be changed by
   pointer, keyboard, paste or drop.
@@ -653,6 +666,46 @@ A control's own activation never drops keyboard focus to the document body.
   `autofocus` in the content (`autoFocus` in React), else the first control,
   which is the close button. React also takes `initialFocus`, a ref to the
   element, which wins over `autoFocus`.
+
+## Refs and focus
+
+A component with a control has `focus(options?: FocusOptions)`, which moves the
+focus to that control. Every other component gives its root element.
+
+- React: `ref` is a native element: the control of a button, a link or a field (the
+  text field of DatePicker), the `dialog` of Dialog and Drawer, and the root of
+  everything else. Where the root is not the control, its `focus()` is the one of
+  the component. ConfirmationPanel has a handle with `focus()` and the root as
+  `element`.
+- Vue: a template ref has `element`, which is what `ref` is in React, and `focus()`.
+- Angular: the class has `focus()`. Every component and directive has `exportAs`, the
+  name of its selector in camel case, so `#city="hwCombobox"` reads it in a template.
+- Vanilla: the controller has `focus()` where its root is not the control.
+
+Where it goes:
+
+- a group: the checked radio, else the first enabled control; the filter input of
+  MultiSelect, the day of DateFields, the first answer of Feedback;
+- Calendar, TreeView and Tabs: the day, row or tab in the tab order;
+- Popover and Menu: the trigger; Collapsible and FilterGroup: the summary;
+- PageHeader, ResultsView and ConfirmationPanel: the title, which is no tab stop;
+  ErrorSummary: the summary itself.
+
+What holds for all of them:
+
+- On a disabled control `focus()` does nothing. A control that is read-only, or that
+  carries `aria-disabled` and stays in the tab order, takes the focus.
+- `focus()` never opens a list. Combobox and SearchField open when the reader reaches
+  the input with Tab or a click, not when a script moves the focus there: the
+  application, a form library or a link of an ErrorSummary. The state `open`
+  opens the list of Combobox (`show()` in Vue and vanilla).
+- The library moves the focus itself only in the cases that this contract names: a
+  removal, a dialog or a popup that closes, an error summary, an in-page link.
+- Core has the parts in `@hawiyah/core/internal`: `getGroupControl`, `focusContent`,
+  `replaceFocus` and `observeScriptFocus`.
+- The focus test of each adapter (`react.focus.test.tsx`, `focus.test.ts`) names every
+  component: a new one gets a row with its control, or a place in the list of those
+  that have none.
 
 ## In-page links
 
@@ -663,9 +716,10 @@ the first client render. In the browser the adapter binds each link with
 current document under any `<base href>`, including after client-side route
 changes, so modified clicks, "open in new tab" and "copy link" stay on the page.
 A plain activation is handled in the page: the target is scrolled into view and
-receives focus. The URL fragment is not written unless the application asks for
+receives focus, with the pointer as with the keyboard. The URL fragment is not written unless the application asks for
 it (`updateHash` on ContentNavigation), so hash-routed applications keep their
-route. A skip link is rendered only when its target id is known. Adapters do not
+route. With `updateHash` a followed link adds an entry to the history, so Back returns to
+the section before, and another section that scrolls into view replaces the address. A skip link is rendered only when its target id is known. Adapters do not
 read the location during server rendering.
 
 ## Routed links

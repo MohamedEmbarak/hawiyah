@@ -555,6 +555,7 @@ describe("Vue calendars and interactions", () => {
             { dir: "rtl" },
             h(TreeView, {
               label: "Services",
+              emptyMessage: "No services",
               getExpandLabel: (node: { label: string }) => `Expand ${node.label}`,
               getCollapseLabel: (node: { label: string }) => `Collapse ${node.label}`,
               items: [

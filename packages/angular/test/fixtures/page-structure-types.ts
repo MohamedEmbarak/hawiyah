@@ -21,7 +21,7 @@ const layout = 'brand="Portal" skipLabel="Skip" menuLabel="Menu" navigationLabel
 <hw-dialog title="Edit" closeLabel="Close" description="About" (closed)="seen($event)" /><hw-drawer title="Edit" closeLabel="Close" description="About" (closed)="seen($event)" />
 <hw-pin-input label="Code" (completed)="seen($event)" /><hw-stepper label="Progress" completeLabel="Complete" upcomingLabel="Upcoming" [items]="steps" />
 <hw-calendar label="Date" ${month} dir="rtl" [headingLevel]="4" /><hw-date-picker label="Date" ${picker} dir="rtl" [headingLevel]="3" />
-<hw-tabs label="Details" overflowLabel="More" dir="rtl" /><hw-tree-view label="Sections" dir="rtl" [items]="[]" [getExpandLabel]="name" [getCollapseLabel]="name" />
+<hw-tabs label="Details" overflowLabel="More" dir="rtl" /><hw-tree-view label="Sections" dir="rtl" emptyMessage="None" [items]="[]" [getExpandLabel]="name" [getCollapseLabel]="name" />
 <hw-toast-region label="Messages" [messages]="toasts" [getDismissLabel]="message" />
 <hw-number-field label="Seats" [(value)]="amount" (valueChange)="counted($event)" incrementLabel="More" decrementLabel="Fewer" [min]="1" size="sm" variant="filled" /><hw-text-field label="Name" size="lg" variant="filled" /><hw-textarea label="Notes" size="sm" variant="outline" /><hw-select label="City" [options]="[]" size="lg" variant="filled" />
 <hw-password-field label="Password" showLabel="Show" hideLabel="Hide" size="sm" variant="filled" /><hw-search-field label="Search" searchLabel="Search" clearLabel="Clear" size="lg" variant="filled" /><hw-combobox label="City" [options]="[]" emptyMessage="None" [getResultsMessage]="count" size="sm" variant="filled" /><hw-date-picker label="Date" ${picker} size="sm" variant="filled" />
@@ -50,7 +50,7 @@ export class Accepted {
 <hw-calendar label="Date" ${month} [direction]="'rtl'" />
 <hw-date-picker label="Date" ${picker} [direction]="'rtl'" />
 <hw-tabs label="Details" overflowLabel="More" [direction]="'rtl'" />
-<hw-tree-view label="Sections" [direction]="'rtl'" [items]="[]" [getExpandLabel]="name" [getCollapseLabel]="name" />
+<hw-tree-view label="Sections" [direction]="'rtl'" emptyMessage="None" [items]="[]" [getExpandLabel]="name" [getCollapseLabel]="name" />
 <hw-number-field label="Seats" [value]="''" />
 <hw-text-field label="Name" [visualVariant]="'filled'" />
 <hw-textarea label="Name" [visualVariant]="'filled'" />

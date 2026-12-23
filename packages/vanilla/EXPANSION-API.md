@@ -1,7 +1,8 @@
 # Expansion markup contract
 
 All roots below use `data-hw` and the matching `.hw-*` class. `enhance(root)`
-discovers them; direct `create{Name}` controllers return idempotent `destroy()`.
+discovers them; direct `create{Name}` controllers return idempotent `destroy()`, and
+`focus(options?)` where the root is not the control.
 Every option `on<Name>` has a bubbling `hw:change` event whose `detail` key is
 `<name>` (a state without "Change": `onValueChange` is `detail.value`, `onAction`
 is `detail.action`); its type is `{Name}ChangeDetail`. Supply visible
@@ -432,8 +433,9 @@ is `arrow-down-01`, which the stylesheet turns to the end of the line while the
 branch is closed; the plus and minus signs of earlier markup become this arrow.
 Pressing it expands or collapses without selecting, also in a read-only tree, and focuses the item.
 The `expanded` option (`readonly string[]`) sets the initial expansion; the
-controller exposes `expanded`, `onExpandedChange(expanded)` reports changes and
-`hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and
+controller exposes `expanded` and `focus()`, which goes to the row in the tab
+order, or with a value to the shown row that has it. `onExpandedChange(expanded)`
+reports changes and `hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and
 `{ value }`. Arrows follow RTL expansion direction and visible
 nodes; Enter/Space selects. Type-ahead follows the Menu rules over the visible
 nodes. Carousel protects inactive slides with hidden/inert
@@ -446,6 +448,17 @@ of a carousel that does not loop, the arrow gets `aria-disabled="true"` instead 
 for fewer than two slides, an authored `disabled` or a disabled root. Optional `[data-hw-carousel-track]` and
 `[data-hw-carousel-dot="0"]` markers enable the shared sliding track and authored
 position buttons; see [carousel source/API notes](../../docs/nic-carousel.md);
+with a track inside `.hw-carousel-viewport` a finger or a pen turns the slides
+(`swipe`, `data-hw-swipe="false"` for no), and an element with `data-hw-no-swipe`
+inside a slide keeps its own gestures;
+`slidesPerView` or `data-hw-slides-per-view="3"` (1 to 4, only with a track) shows several
+slides side by side: two from 40rem of the width of the carousel, three from 64rem, four from
+80rem. `index` is then the first one in view, and the arrows and a swipe turn a page. Write one dot
+for each slide: the first ones stand for the pages, and the controller hides the rest.
+`getPageLabel(page, pages)` or `data-hw-page-label="Page {page} of {pages}"` names them and is the
+status; it is required then. `peek` or `data-hw-peek` shows the start of the next slide, and a press
+on it turns a page. Write the two attributes in the markup as well, so that the row has its layout
+before the script starts;
 `index` or `data-hw-index` is the initial slide (zero-based), `onIndexChange(index)`
 and `hw:change` `{ index }` report a change, and `data-hw-loop="true"` (`loop`)
 makes the arrows wrap;
@@ -636,8 +649,8 @@ Use a labeled semantic navigation region and ordinary nested lists/anchors:
 </div>
 ```
 
-`createContentNavigation(root, {label?, scrollRoot?, offset?, updateHash?, onCurrentChange?})` returns
-`{current, refresh(), navigate(id, {focus?}), destroy()}`. `current` is a read-only
+`createContentNavigation(root, {label?, scrollRoot?, offset?, updateHash?, open?, onCurrentChange?, onOpenChange?})` returns
+`{current, open, setOpen(open), refresh(), navigate(id, {focus?}), destroy()}`. `current` is a read-only
 ID. Changes emit `hw:change` with `{current: id}` and call `onCurrentChange`; an
 empty ID means no eligible section. `enhance()` also initializes these roots.
 The optional scroll-root attribute is an element ID, not a CSS selector. Omit it
@@ -646,12 +659,35 @@ it. The default offset is 80px; an explicit option overrides `data-hw-offset`.
 A configured root that has not mounted does not fall back to scrolling the page.
 The navigation is named by its own `aria-label`/`aria-labelledby`, else `label`
 (`data-hw-label`). Its links keep `href="#id"` in markup; on interaction the href
-resolves to the current document under any `<base href>`. The URL fragment is
-not written unless `updateHash` (`data-hw-update-hash="true"`) is set, which
-writes it with `history.replaceState`. An activation reports one change: while
+resolves to the current document under any `<base href>`. A followed link moves
+focus to its section, with the pointer as with the keyboard. The URL fragment is
+not written unless `updateHash` (`data-hw-update-hash="true"`) is set: a followed
+link then adds an entry to the history, so Back returns to the section before, and
+scrolling to another section replaces the address. An activation reports one change: while
 the scroll it started is in progress the target stays current, so the marker
 does not step through the sections a smooth scroll passes. Wheel, touch or a
 scrolling key hands the marker back to measurement.
+
+A list that folds on a small screen has a button with the text of its title. The
+controller writes `data-collapsible`, `data-open`, `aria-expanded` and `aria-controls`;
+write `data-collapsible="true" data-open="false"` yourself as well, so that the list is
+folded before the script starts.
+
+```html
+<nav class="hw-content-nav" data-hw="content-navigation" aria-label="On this page" data-collapsible="true" data-open="false">
+  <h2 class="hw-content-nav-heading">
+    <span class="hw-content-nav-title">On this page</span>
+    <button type="button" class="hw-content-nav-toggle" aria-expanded="false">On this page<span class="hw-icon" data-icon="arrow-down-01" aria-hidden="true"></span></button>
+  </h2>
+  <ul class="hw-content-nav-list"><!-- the links --></ul>
+</nav>
+```
+
+The stylesheet shows the button below 1200px and the title from there on. `open`
+(else the authored `data-open`, else false) is the state at the start; a change emits
+`hw:change` with `{open}` and calls `onOpenChange`. Following a link folds the list
+before the page scrolls, and Escape folds it and returns focus to the button. Without
+a script the list stands open under its title.
 
 The controller preserves authored list/anchor structure, derives destinations
 from `data-hw-section` or decoded fragment-only hrefs, and marks the current link

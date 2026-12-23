@@ -30,7 +30,7 @@ const rows: [component: string, expected: string[], node: ReactNode, step?: () =
   ['AppliedFilters', ['getRemoveLabel'], <H.AppliedFilters label="f" items={[{ id: '1', label: 'City' }]} onRemove={nothing} />],
   ['AvatarGroup', ['getOverflowLabel'], <H.AvatarGroup label="p" max={1} items={[{ name: 'A' }, { name: 'B' }] as never} />],
   ['Calendar', ['previousLabel', 'nextLabel', 'rangeLabel', 'unsupportedMessage'], <H.Calendar label="c" value="1850-01-01" calendar="islamic-umalqura" />],
-  ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel'], <H.Carousel label="c" emptyLabel="e" slides={['a', 'b']} />],
+  ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel', 'getPageLabel'], <H.Carousel label="c" emptyLabel="e" slides={['a', 'b', 'c']} slidesPerView={2} />],
   ['CheckboxGroup', ['requiredMessage'], <H.CheckboxGroup label="c" required options={options} />],
   ['Chip', ['removeLabel'], <H.Chip onRemove={nothing}>x</H.Chip>],
   ['Combobox', ['requiredMessage', 'getResultsMessage'], <H.Combobox label="c" required options={options} emptyMessage="e" />, async () => type('.hw-combobox input', 'f')],
@@ -69,8 +69,9 @@ const rows: [component: string, expected: string[], node: ReactNode, step?: () =
   ['TagInput', ['requiredMessage'], <H.TagInput label="t" required />],
   ['ToastRegion', ['getDismissLabel'], <H.ToastRegion label="t" messages={[{ id: '1', message: 'Saved' }]} onDismiss={nothing} />],
   ['ToggleGroup', ['requiredMessage'], <H.ToggleGroup label="t" multiple required options={options} />],
-  ['TreeView', ['getExpandLabel'], <H.TreeView label="t" items={[{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }]} />],
-  ['TreeView', ['getCollapseLabel'], <H.TreeView label="t" defaultExpanded={['a']} items={[{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }]} />],
+  ['TreeView', ['getExpandLabel'], <H.TreeView label="t" emptyMessage="t" items={[{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }]} />],
+  ['TreeView', ['loadingMessage', 'retryLabel', 'getCollapseLabel'], <H.TreeView label="t" emptyMessage="t" errorMessage="t" onRetry={nothing} defaultExpanded={['a', 'b']} items={[{ id: 'a', label: 'A', status: 'loading' }, { id: 'b', label: 'B', status: 'error' }]} />],
+  ['TreeView', ['getCollapseLabel'], <H.TreeView label="t" emptyMessage="t" defaultExpanded={['a']} items={[{ id: 'a', label: 'A', children: [{ id: 'b', label: 'B' }] }]} />],
 ];
 const seen = new Set<string>();
 const collect = () => { const text = container.innerHTML + [...container.querySelectorAll<HTMLInputElement>('input, select, textarea')].map(input => input.validationMessage).join('\n'); for (const match of text.matchAll(/(?:common|own):[\w.]+/g)) seen.add(match[0]); };

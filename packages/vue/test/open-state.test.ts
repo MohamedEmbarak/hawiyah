@@ -18,7 +18,7 @@ const dialog = { title: 'Review', closeLabel: 'Close' }, items = [{ value: 'a', 
 const components: Record<string, Record<string, unknown>> = {
   Dialog: dialog, Drawer: dialog, NavigationDrawer: { ...dialog, navigationLabel: 'Main', items: [] },
   Popover: { label: 'Details', triggerLabel: 'Details' }, Menu: { label: 'Actions', triggerLabel: 'Actions', items },
-  Collapsible: { label: 'Details' }, Combobox: { label: 'City', emptyMessage: 'None', getResultsMessage: String, options: items },
+  Collapsible: { label: 'Details' }, ContentNavigation: { label: 'On this page', items: [], collapsible: true }, Combobox: { label: 'City', emptyMessage: 'None', getResultsMessage: String, options: items },
   FilterPanel: { label: 'Filter requests', filterLabel: 'Filter', applyLabel: 'Apply' }, FilterGroup: { label: 'Status' },
   PortalHeader: { brand: 'Portal', menuLabel: 'Menu', navigationLabel: 'Main', links: [{ label: 'Home', href: '#home' }] },
   SiteVerification: { label: 'Official site', detailsLabel: 'Check', domainLabel: 'Domain', domainDescription: 'Matches', httpsLabel: 'HTTPS', httpsDescription: 'Secure' },
@@ -38,7 +38,7 @@ describe('open', () => {
     expect(changed).not.toHaveBeenCalled();
   });
 
-  const overlays = ['Dialog', 'Drawer', 'NavigationDrawer', 'Popover', 'Menu'];
+  const overlays = ['Dialog', 'Drawer', 'NavigationDrawer', 'Popover', 'Menu', 'Combobox'];
   it.each(overlays.flatMap(name => [true, false].map(bound => [name, bound] as const)))('[OPEN-04] %s: show() and close() report the change at once and once, and a call that changes nothing reports nothing (bound: %s)', async (name, bound) => {
     const open = ref(false), heard: boolean[] = [], instance = ref<{ show(): void; close(): void }>();
     mount(() => part(name, { ref: instance, ...(bound ? { open: open.value } : {}), 'onUpdate:open': (next: boolean) => { heard.push(next); open.value = next; } })); await settled(); const { show, close } = instance.value!;
@@ -46,7 +46,7 @@ describe('open', () => {
     close(); close(); expect(heard).toEqual([true, false]); await settled(); expect(heard).toEqual([true, false]);
     // Both in one task: the last call decides.
     show(); close(); await settled(); expect(heard).toEqual([true, false, true, false]); expect(open.value).toBe(false);
-    expect(container.querySelector('dialog')?.open ?? !container.querySelector<HTMLElement>('.hw-popover-panel, [role="menu"]')!.hidden).toBe(false);
+    expect(container.querySelector('dialog')?.open ?? !container.querySelector<HTMLElement>('.hw-popover-panel, [role="menu"], [role="listbox"]')!.hidden).toBe(false);
   });
 
   it.each(['Popover', 'Menu'])('[OPEN-04] %s: close() of a closed popup leaves the focus where it is', async name => {

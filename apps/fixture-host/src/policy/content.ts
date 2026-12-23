@@ -14,7 +14,7 @@ export const carousel = {
 };
 export const slides = [{ id: 'hours', content: 'Opening hours' }, { id: 'branch', content: 'New branch' }, { id: 'holiday', content: 'Holiday' }];
 export const files = {
-  label: 'Files', getExpandLabel: () => 'Expand Documents', getCollapseLabel: () => 'Collapse Documents',
+  label: 'Files', emptyMessage: 'No files', getExpandLabel: () => 'Expand Documents', getCollapseLabel: () => 'Collapse Documents',
   items: [{ id: 'documents', label: 'Documents', children: [{ id: 'form', label: 'Application form' }] }],
 };
 export const questions = [

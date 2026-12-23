@@ -141,7 +141,7 @@ describe('Angular server rendering', () => {
     // The only reports are the three development warnings: nothing throws and core is never called without a locale.
     expect(errors.map(error => error.split('. ')[0]).sort()).toEqual(['console.warn: Hawiyah: hw-calendar requires "locale"', 'console.warn: Hawiyah: hw-data-table requires "locale"', 'console.warn: Hawiyah: hw-date-picker requires "locale"']);
     expect(html).not.toMatch(/hw-calendar-toolbar|hw-calendar-grid|<th scope="col">/); expect(html.match(/<div class="hw-field hw-calendar"/g)).toHaveLength(2);
-    expect(html).toMatch(/<input type="hidden"[^>]*name="day"[^>]*value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"[^>]*name="date"[^>]*value="2024-03-11"/);
+    expect(html).toMatch(/<input type="hidden"(?=[^>]* name="day")[^>]* value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"(?=[^>]* name="date")[^>]* value="2024-03-11"/);
     expect(html).toMatch(/<output[^>]*hidden=""[^>]*><\/output>/); expect(html).toMatch(/<input[^>]*type="text"[^>]*value="2024-03-11"/);
     expect([...html.replace(/<!--.*?-->/g, '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(match => match[1])).toEqual(['b', 'c', 'a']); expect(html).toMatch(/<th[^>]*aria-sort="ascending"/);
     // With a locale the same page renders the grids, the formatted date and the sorted rows, and reports nothing.
@@ -351,12 +351,12 @@ describe('Angular server rendering', () => {
     expect(menu).toMatch(/<button class="hw-menu-item" role="menuitem" tabindex="0" type="button">Edit<\/button><a class="hw-menu-item" href="https:\/\/example.org\/help" role="menuitem" tabindex="-1">Help<\/a><a aria-disabled="true" class="hw-menu-item" role="menuitem" tabindex="-1">Gone<\/a>/);
     expect(hostsOf(html, 'hw-tabs')[0]!.content).toMatch(/<div[^>]*aria-labelledby="root-heading"[^>]*role="tablist"/); expect(hostsOf(html, 'hw-secondary-nav')[0]!.content).toMatch(/^<nav aria-label="Section"/);
     const tree = hostsOf(html, 'hw-tree-view')[0]!.content;
-    expect(tree).toMatch(/^<ul[^>]*aria-label="Sections"[^>]*role="tree"/); expect(tree).toMatch(/<li[^>]*aria-labelledby="(hw-control-\d+-a%2F1)"[^>]*aria-level="2"[^>]*style="--hw-tree-depth: ?1;?"[^>]*><button aria-label="Collapse Permits" class="hw-tree-toggle" tabindex="-1" type="button">.*?<\/button><span id="\1">Permits<\/span>/s);
+    expect(tree).toMatch(/^<ul[^>]*aria-label="Sections"[^>]*role="tree"/); expect(tree).toMatch(/<li[^>]*aria-labelledby="(hw-control-\d+-a%2F1)"[^>]*aria-level="2"[^>]*style="--hw-tree-depth: ?1;?"[^>]*><button aria-label="Collapse Permits" class="hw-tree-toggle" tabindex="-1" type="button">.*?<\/button><span class="hw-tree-label" id="\1">Permits<\/span>/s);
     expect(tree).not.toMatch(/padding-inline-start/); expect(tree).toMatch(/<input[^>]*name="section"[^>]*type="hidden"[^>]*value="a\/1"/);
     expect(hostsOf(html, 'hw-content-navigation')[0]!.content).toMatch(/<nav[^>]*aria-labelledby="root-heading"/); expect(hostsOf(html, 'hw-content-navigation')[0]!.content).not.toMatch(/<h2/);
     expect(canonical(html)).toMatch(/<hw-side-navigation aria-label="Documentation" class="hw-side-navigation hw-navigation-drawer-nav"[^>]*role="navigation"/); expect(canonical(html)).toMatch(/<nav aria-labelledby="root-heading" class="hw-side-navigation hw-navigation-drawer-nav"/);
     const carousel = hostsOf(html, 'hw-carousel')[0]!.content;
-    expect(carousel).toMatch(/<section[^>]*aria-describedby="root-note"[^>]*aria-label="Highlights"[^>]*class="hw-carousel"/); expect(carousel).toMatch(/<button aria-disabled="true" aria-label="Next slide" class="hw-button hw-carousel-arrow" data-hw-next="" type="button">/); expect(carousel).not.toMatch(/<button[^>]*data-hw-previous=""[^>]*(aria-disabled|disabled)/);
+    expect(carousel).toMatch(/<section[^>]*aria-describedby="root-note"[^>]*aria-label="Highlights"[^>]*class="hw-carousel"/); expect(carousel).toMatch(/<button aria-disabled="true" aria-label="Next slide" class="hw-button hw-carousel-arrow" data-hw-next="" data-size="md" data-variant="secondary" type="button">/); expect(carousel).not.toMatch(/<button[^>]*data-hw-previous=""[^>]*(aria-disabled|disabled)/);
   });
 
   it('[SSR-01][service-patterns-2][service-patterns-7] renders the service card and details anatomy with empty regions that hold nothing', async () => {

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { Accordion, Checkbox, Collapsible, Combobox, DateFields, FilterGroup, FilterPanel, IdentifierField, NumberField, PasswordField, PinInput, Radio, RadioGroup, Rating, ResultsView, SearchField, Select, SiteVerification, Slider, Switch, Tabs, Textarea, TextField, ToggleGroup } from './src/index.js';
+import { Accordion, Checkbox, Collapsible, Combobox, DateFields, FilterGroup, FilterPanel, IdentifierField, NumberField, PasswordField, PinInput, Radio, RadioGroup, Rating, ResultsView, SearchField, Select, SiteVerification, Slider, Switch, Tabs, Textarea, TextField, ToggleGroup, TreeView } from './src/index.js';
 
 // CONTRACT.md "Controlled and observable state": a bound value stays on screen until the application changes it. Here the
 // application hears of the change and keeps its value. The Vue counterpart has the same ids.
@@ -37,6 +37,8 @@ const cases: [string, ReactNode, () => void, () => unknown, unknown][] = [
   ['Radio', <>{options.map(option => <Radio key={option.value} {...option} name="x" checked={option.value === 'a'} onChange={heardEvent} />)}</>, click('input', 1), checked, 'b'],
   ['RadioGroup', <RadioGroup label="Field" options={options} value="a" onValueChange={hear} />, click('input', 1), checked, 'b'],
   ['ToggleGroup', <ToggleGroup label="Field" options={options} value="a" onValueChange={hear} />, click('input', 1), checked, 'b'],
+  ['TreeView', <TreeView label="Field" emptyMessage="None" items={options.map(({ value, label }) => ({ id: value, label }))} value="a" onValueChange={hear} />, click('[role="treeitem"]', 1), () => all('[role="treeitem"]').map(row => row.getAttribute('aria-selected')), 'b'],
+  ['TreeView with several choices', <TreeView multiple label="Field" emptyMessage="None" items={options.map(({ value, label }) => ({ id: value, label }))} value={['a']} onValueChange={hear} />, click('[role="treeitem"]', 1), () => all('[role="treeitem"]').map(row => row.getAttribute('aria-checked')), ['a', 'b']],
   ['Rating', <Rating label="Field" getRatingLabel={String} value={2} onValueChange={hear} />, click('input', 3), checked, 4],
   ['Tabs', <Tabs label="Field" items={options.map(option => ({ ...option, content: option.label }))} value="a" onValueChange={hear} />, click('[role="tab"]', 1), () => all('[role="tab"]').map(tab => tab.ariaSelected), 'b'],
   ['Accordion', <Accordion items={[{ value: 'a', title: 'A', content: 'A' }]} expanded={[]} onExpandedChange={hear} />, click('summary'), open, ['a']],

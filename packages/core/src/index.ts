@@ -11,6 +11,8 @@ export { groupOptions } from './options.js';
 export type { Option } from './options.js';
 export { normalizeSearch } from './search.js';
 export { getMatchSegments, getOptionSegments } from './search-segments.js';
+export { filterTree } from './tree.js';
+export type { FilteredTree } from './tree.js';
 export { getCalendarMonth, moveCalendarDate, isDateInRange, formatCalendarDate, getDateViolation } from './calendar.js';
 export type { CalendarSystem, CalendarDay, CalendarMonth, CalendarMonthOptions, CalendarDateFormatOptions, DateViolation, DateViolationOptions } from './calendar.js';
 export { normalizeDigits } from './digits.js';

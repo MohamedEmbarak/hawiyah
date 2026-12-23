@@ -90,7 +90,7 @@ it('calls templated text functions with the documented arguments', async () => {
     h(Carousel, { label: 'Highlights', previousLabel: 'Previous slide', nextLabel: 'Next slide', indicatorsLabel: 'Choose a slide', emptyLabel: 'No slides', getSlideLabel, slides: [{ id: 'a', content: 'One' }, { id: 'b', content: 'Two' }] }),
     h(Rating, { label: 'Score', max: 3, getRatingLabel }),
     h(RatingDisplay, { value: 2, max: 5, getValueLabel }),
-    h(TreeView, { label: 'Services', items: [parent], getExpandLabel, getCollapseLabel: (node: { label: string }) => `Collapse ${node.label}` }),
+    h(TreeView, { label: 'Services', emptyMessage: 'No services', items: [parent], getExpandLabel, getCollapseLabel: (node: { label: string }) => `Collapse ${node.label}` }),
     h(ToastRegion, { label: 'Notifications', messages: [{ id: 'saved', message: 'Saved' }], getDismissLabel, onDismiss: () => {} }),
   ]) });
   await nextTick();
@@ -364,7 +364,7 @@ it('[NAME-01][NAME-02][NAME-03][NAME-04][E05] Tabs and TreeView are named by lab
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const tabs = [{ value: 'a', label: 'A', content: 'First' }];
   const nodes = [{ id: 'a', label: 'A' }];
-  const tree = { items: nodes, getExpandLabel: () => 'Expand', getCollapseLabel: () => 'Collapse' };
+  const tree = { emptyMessage: 'None', items: nodes, getExpandLabel: () => 'Expand', getCollapseLabel: () => 'Collapse' };
   const root = mount({ render: () => h('div', [
     h('h2', { id: 'heading' }, 'Sections'),
     h(Tabs, { items: tabs, overflowLabel: 'More tabs', label: 'By label' }),

@@ -1,10 +1,10 @@
 import { booleanAttribute, Component, ElementRef, forwardRef, Input, ViewChild } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { isDisabled } from '@hawiyah/core/internal';
-import { controlAria, controlFocus, fieldEnd, fieldLabel } from './field-templates';
+import { controlAria, controlFocus, HwFieldFrameComponent } from './field';
 import { HwExpandedValueControl } from './value-control';
 
-@Component({selector: 'hw-slider', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwSliderComponent), multi: true}], template: `<div class="hw-field">${fieldLabel}<input #control class="hw-slider" type="range" [id]="controlId" [name]="name" [attr.form]="form" [value]="value" [min]="min" [max]="max" [step]="step" [disabled]="disabled" [attr.aria-readonly]="readOnly || null" [attr.aria-valuetext]="formatValue ? formatValue(value) : null" ${controlAria} (pointerdown)="guardPointer($event)" (keydown)="guardKey($event)" (input)="changed($event)" ${controlFocus}>@if (showValue) {<output class="hw-slider-value" [attr.for]="controlId">{{ formatValue ? formatValue(value) : value }}</output>}${fieldEnd}</div>`})
+@Component({selector: 'hw-slider', exportAs: 'hwSlider', standalone: true, imports: [HwFieldFrameComponent], providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwSliderComponent), multi: true}], template: `@let field = frame;<div class="hw-field" [hw-field-frame]="field"><input #control class="hw-slider" type="range" [id]="controlId" [attr.name]="name || null" [attr.form]="form" [value]="value" [min]="min" [max]="max" [step]="step" [disabled]="disabled" [attr.aria-readonly]="readOnly || null" [attr.aria-valuetext]="formatValue ? formatValue(value) : null" ${controlAria} (pointerdown)="guardPointer($event)" (keydown)="guardKey($event)" (input)="changed($event)" ${controlFocus}>@if (showValue) {<output class="hw-slider-value" [attr.for]="controlId">{{ formatValue ? formatValue(value) : value }}</output>}</div>`})
 export class HwSliderComponent extends HwExpandedValueControl<number> {
   override value = 0; protected emptyValue() { return this.min; }
   @Input() min = 0; @Input() max = 100; @Input() step = 1;

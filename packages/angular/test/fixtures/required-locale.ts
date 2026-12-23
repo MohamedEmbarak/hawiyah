@@ -14,7 +14,7 @@ const options: HawiyahOptions = { texts: signal(texts), locale: signal('ar-SA').
 <hw-date-picker label="Date" invalidMessage="Enter a valid date" />
 <hw-date-fields label="Date" incompleteMessage="Enter all three" invalidMessage="Enter a valid date" />
 <hw-data-table caption="Requests" emptyMessage="None" />
-<hw-dialog title="Terms" /><hw-stepper label="Progress" [items]="[]" /><hw-tree-view label="Sections" [items]="[]" getExpandLabel="Open {label}" />
+<hw-dialog title="Terms" /><hw-stepper label="Progress" [items]="[]" /><hw-tree-view label="Sections" emptyMessage="None" [items]="[]" getExpandLabel="Open {label}" />
 <hw-pagination label="Results" [totalPages]="3" getPageLabel="Page {page}" [getGapLabel]="gap" />
 <hw-tag-input label="Tags" getRemoveLabel="Remove {tag}" />` })
 export class Provided { gap = (start: number, end: number) => `${start} to ${end}`; }

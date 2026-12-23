@@ -154,7 +154,7 @@ it('[vue-provider-template] fills a string with names in braces, at the componen
     h(FileUploadList, { label: 'Files', files: [{ id: '1', name: 'plan.pdf', status: 'error' }], onRemove: nothing, onRetry: nothing }),
     h(NotificationList, { label: 'News', emptyMessage: 'x', items: [{ id: '1', title: 'Riyadh' }], onRead: nothing, onDismiss: nothing }),
     h(ToastRegion, { label: 'Messages', messages: [{ id: '1', message: 'Saved' }, { id: '2', title: 'Sent', message: 'Request 12' }], onDismiss: nothing }),
-    h(TreeView, { label: 'Units', items: [{ id: 'hr', label: 'People', children: [{ id: 'pay', label: 'Pay' }] }] }),
+    h(TreeView, { label: 'Units', emptyMessage: 'None', items: [{ id: 'hr', label: 'People', children: [{ id: 'pay', label: 'Pay' }] }] }),
     h(SummaryList, { items: [{ id: 'name', term: 'full name', value: 'Sara', actions: [{ id: 'change', label: 'Change' }] }], onAction: nothing }),
     h(Rating, { label: 'Rating', count: 5 }),
     h(StepProgress, { label: 'Steps', items: options, activeIndex: 0, getProgressLabel: 'Step {position} of {total}', getNextLabel: 'Next: {label}' }),

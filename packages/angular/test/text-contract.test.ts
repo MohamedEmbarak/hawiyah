@@ -188,7 +188,8 @@ describe('text is supplied by the application', () => {
     // What remains is required text: the labels of the search field and the radio group, the two thumb labels and the visible label of the filter input.
     expect([...root.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent)).toEqual(['Find', 'Branch', 'Minimum', 'Maximum', 'Search options']);
     expect([...root.querySelectorAll('[placeholder]')].map(node => node.getAttribute('placeholder'))).toEqual([]);
-    expect(warnings).toEqual([]);
+    // A native control may be named by a label of the application; nothing names the fieldset of the multi select.
+    expect(warnings.map(warning => warning.split('.')[0])).toEqual(['Hawiyah: hw-multi-select requires "label"']);
     // The same fields with their text: one label or legend each, and the placeholder as written.
     const named = page(fields.replace(/ controlId="(\w+)"/g, ' controlId="named-$1" label="Field $1" placeholder="Hint $1"').replace(/ label="(?:Find|Branch)"/g, '')).root;
     expect([...named.querySelectorAll('label.hw-label, legend.hw-label')].map(label => label.textContent!.trim())).toEqual(['Field text', 'Field area', 'Field select', 'Field combo', 'Field password', 'Field number', 'Field pin', 'Field tags', 'Field search', 'Field radio', 'Field range', 'Minimum', 'Maximum', 'Field rating', 'Field multi', 'Search options']);
@@ -197,7 +198,7 @@ describe('text is supplied by the application', () => {
 
   it('requires the name of a search field, a toggle group and a tree view, and renders nothing in place of a missing one', () => {
     const warnings = missingTextWarnings();
-    const { root } = page(`<hw-search-field controlId="search" clearLabel="Clear" [showSearchButton]="false" /><hw-toggle-group controlId="view" [options]="[{value: 'list', label: 'List'}]" /><hw-tree-view [items]="[{id: 'a', label: 'A'}]" /><hw-search-field controlId="named" label="Find" clearLabel="Clear" [showSearchButton]="false" /><hw-toggle-group label="View" [options]="[{value: 'list', label: 'List'}]" /><hw-tree-view label="Sections" [items]="[{id: 'a', label: 'A'}]" />`);
+    const { root } = page(`<hw-search-field controlId="search" clearLabel="Clear" [showSearchButton]="false" /><hw-toggle-group controlId="view" [options]="[{value: 'list', label: 'List'}]" /><hw-tree-view emptyMessage="None" [items]="[{id: 'a', label: 'A'}]" /><hw-search-field controlId="named" label="Find" clearLabel="Clear" [showSearchButton]="false" /><hw-toggle-group label="View" [options]="[{value: 'list', label: 'List'}]" /><hw-tree-view label="Sections" emptyMessage="None" [items]="[{id: 'a', label: 'A'}]" />`);
     expect(warnings.map(warning => warning.split('.')[0])).toEqual(['Hawiyah: hw-search-field requires "label"', 'Hawiyah: hw-toggle-group requires "label"', 'Hawiyah: hw-tree-view requires "label"']);
     const [search, named] = [...root.querySelectorAll('hw-search-field')]; const [group, namedGroup] = [...root.querySelectorAll('hw-toggle-group')]; const [tree, namedTree] = [...root.querySelectorAll('hw-tree-view')];
     expect(search!.querySelector('label')).toBeNull(); expect(named!.querySelector('label')!.textContent).toBe('Find');
@@ -333,23 +334,23 @@ describe('packaged in-page links', () => {
     links[1]!.dispatchEvent(new Event('focus')); expect(links[1]!.getAttribute('href')).toBe(`${location.pathname}#usage`); expect(links[0]!.getAttribute('href')).toBe('#intro');
     const click = new MouseEvent('click', { bubbles: true, cancelable: true }); links[1]!.dispatchEvent(click); fixture.detectChanges();
     expect(click.defaultPrevented).toBe(true); expect(location.hash).toBe('');
-    // A click without a pointer (detail 0, the Enter key) also moves focus to the section it reached.
+    // The focus moves to the section the link leads to.
     expect(state.current).toBe('usage'); expect(links[1]!.getAttribute('aria-current')).toBe('location'); expect(document.activeElement).toBe(root.querySelector('#usage'));
     // A pointer click (detail 1 or more) reaches the observer as well: the template listener returns nothing, so Angular
-    // does not cancel the event before core handles it. The page scrolls, the current link moves and focus stays where it was.
+    // does not cancel the event before core handles it. The page scrolls, the current link moves and so does the focus.
     const scrolled = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     const pointer = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }); links[0]!.dispatchEvent(pointer); fixture.detectChanges();
     expect(scrolled).toHaveBeenCalledTimes(1); expect(pointer.defaultPrevented).toBe(true); expect(state.current).toBe('intro');
-    expect(links[0]!.getAttribute('aria-current')).toBe('location'); expect(links[1]!.hasAttribute('aria-current')).toBe(false); expect(document.activeElement).toBe(root.querySelector('#usage'));
+    expect(links[0]!.getAttribute('aria-current')).toBe('location'); expect(links[1]!.hasAttribute('aria-current')).toBe(false); expect(document.activeElement).toBe(root.querySelector('#intro'));
     scrolled.mockRestore();
     // A link whose target is not in the document is left to the browser, from the keyboard and from a pointer.
     const missing = new MouseEvent('click', { bubbles: true, cancelable: true }); links[3]!.dispatchEvent(missing); expect(missing.defaultPrevented).toBe(false);
     const missingPointer = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }); links[3]!.dispatchEvent(missingPointer); expect(missingPointer.defaultPrevented).toBe(false);
     state.updateHash = true; fixture.changeDetectorRef.markForCheck(); fixture.detectChanges();
-    const replaced = vi.spyOn(history, 'replaceState');
+    const pushed = vi.spyOn(history, 'pushState');
     links[2]!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    expect(replaced).toHaveBeenCalledTimes(1); expect(String(replaced.mock.calls[0]![2])).toBe(`${location.pathname}#api`);
-    replaced.mockRestore(); history.replaceState(null, '', location.pathname);
+    expect(pushed).toHaveBeenCalledTimes(1); expect(String(pushed.mock.calls[0]![2])).toBe(`${location.pathname}#api`);
+    pushed.mockRestore(); history.replaceState(null, '', location.pathname);
   });
 });
 

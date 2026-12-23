@@ -1,31 +1,31 @@
 import { onMounted, onUpdated, onBeforeUnmount, defineComponent, h, mergeProps, nextTick, ref, watchEffect } from 'vue';
 import type { PropType } from 'vue';
 import { observeReadonlyChoice } from '@hawiyah/core/internal';
-import { decorationProps, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
+import { controlAttributes, fieldDecorationProps, fieldStateProps, renderField, useFieldControl } from './field.js';
+import { controlHandle, useFormReset, useValue } from './shared.js';
 
-/** Lets a bound radio show its value again. A choice takes the mark from another radio of the group, which gets no event. */
-const boundRadios = new WeakMap<Element, () => void>();
+const checkboxProps = { indeterminate: Boolean } as const;
+
+/** What a radio does with the choice of another one of its group. The browser takes its mark, without an event. */
+const radios = new WeakMap<Element, (chosen: string) => void>();
 
 export function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio' | 'switch', normalize: (value: boolean | string) => Value) {
   return defineComponent({
     name: `Hw${kind[0]!.toUpperCase()}${kind.slice(1)}`, inheritAttrs: false,
-    props: { ...decorationProps, modelValue: { type: [Boolean, String] as PropType<boolean | string>, default: undefined }, defaultValue: { type: [Boolean, String] as PropType<boolean | string>, default: false }, value: { type: String, default: 'on' }, readonly: Boolean, indeterminate: Boolean },
+    props: { ...fieldDecorationProps, modelValue: { type: [Boolean, String] as PropType<boolean | string>, default: undefined }, defaultValue: { type: [Boolean, String] as PropType<boolean | string>, default: false }, value: { type: String, default: 'on' }, readonly: fieldStateProps.readonly, ...(kind === 'checkbox' ? checkboxProps : {}) as typeof checkboxProps },
     emits: { 'update:modelValue': (_value: Value) => true },
     setup(props, { attrs, slots, emit, expose }) {
-      const field = useField(props, attrs);
       const element = ref<HTMLInputElement>();
-      useFailedSubmission(element, field.failed);
+      const field = useFieldControl(props, attrs, { element });
       const model = useValue(() => props.modelValue, props.defaultValue, value => emit('update:modelValue', normalize(value)));
       const show = () => { if (element.value) element.value.checked = kind === 'radio' ? model.value.value === props.value : Boolean(model.value.value); };
       // An application that does not accept the choice changes no prop, so no render takes the mark back.
       const choose = (event: Event) => {
-        if (props.readonly) return;
+        if (field.value.readOnly) return;
         const input = event.target as HTMLInputElement;
         model.set(kind === 'radio' ? props.value : input.checked);
-        void nextTick(() => {
-          show();
-          if (kind === 'radio') for (const peer of (input.getRootNode() as ParentNode).querySelectorAll<HTMLInputElement>('input[type="radio"]')) if (peer.name === input.name && peer.form === input.form) boundRadios.get(peer)?.();
-        });
+        void nextTick(show);
+        if (kind === 'radio' && input.name) for (const peer of (input.getRootNode() as ParentNode).querySelectorAll<HTMLInputElement>('input[type="radio"]')) if (peer !== input && peer.name === input.name && peer.form === input.form) radios.get(peer)?.(props.value);
       };
       const syncDefault = () => {
         const input = element.value;
@@ -47,21 +47,15 @@ export function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio
       }, show);
       let readonlyGuard: ReturnType<typeof observeReadonlyChoice> | undefined;
       onMounted(() => { if (element.value) readonlyGuard = observeReadonlyChoice(element.value); syncDefault(); });
-      onMounted(() => { if (element.value && kind === 'radio') boundRadios.set(element.value, () => { if (props.modelValue !== undefined) show(); }); });
+      // Without a bound value it holds the choice too, so that it reports when it is chosen again; with one it shows that value again.
+      onMounted(() => { if (element.value && kind === 'radio') radios.set(element.value, chosen => { if (props.modelValue === undefined) model.sync(chosen); else void nextTick(show); }); });
       onUpdated(() => { readonlyGuard?.refresh(); syncDefault(); });
       onBeforeUnmount(() => readonlyGuard?.destroy());
       watchEffect(() => { if (element.value) element.value.indeterminate = kind === 'checkbox' && props.indeterminate; });
-      expose({ element, focus: () => element.value?.focus() });
-      return () => h('div', { class: 'hw-field' }, [
-        h('label', { class: 'hw-choice', for: field.id.value, id: props.label ? `${field.id.value}-label` : undefined }, [
-          h('input', mergeProps(attrs, field.controlAttrs.value, { ref: element, class: `hw-${kind}`, type: kind === 'radio' ? 'radio' : 'checkbox', role: kind === 'switch' ? 'switch' : attrs.role,
-            readOnly: props.readonly, 'aria-disabled': props.readonly || attrs['aria-disabled'], value: props.value, checked: kind === 'radio' ? model.value.value === props.value : Boolean(model.value.value),
-            onChange: choose })),
-          props.label ?? slots.default?.(),
-        ]),
-        props.hint && h('p', { class: 'hw-hint', id: `${field.id.value}-hint` }, props.hint),
-        props.error && h('p', { class: 'hw-error', id: `${field.id.value}-error` }, props.error),
-      ]);
+      expose(controlHandle(element));
+      return () => renderField(field.value, slots, h('input', mergeProps(attrs, controlAttributes(field.value), { ref: element, class: `hw-${kind}`, type: kind === 'radio' ? 'radio' : 'checkbox', role: kind === 'switch' ? 'switch' : attrs.role,
+        'aria-disabled': field.value.readOnly || attrs['aria-disabled'], value: props.value, checked: kind === 'radio' ? model.value.value === props.value : Boolean(model.value.value),
+        onChange: choose })), { choice: true });
     },
   });
 }

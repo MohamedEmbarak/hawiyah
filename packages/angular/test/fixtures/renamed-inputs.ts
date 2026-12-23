@@ -15,7 +15,7 @@ type Request = { id: string; title: string };
 <hw-table aria-label="Requests" emptyMessage="None" [columns]="plain" [rows]="rows" [rowKey]="key" />
 <hw-menu aria-label="Actions" triggerLabel="Actions" triggerVariant="ghost" [items]="actions" (action)="chosen($event)" [(open)]="open" />
 <hw-popover aria-labelledby="heading" triggerLabel="Filters" triggerVariant="secondary" /><hw-popover label="Help" align="end"><button hwButton hwPopoverTrigger disabled>Help</button></hw-popover><hw-menu label="Actions" [items]="actions"><button type="button" hwMenuTrigger>Actions</button></hw-menu>
-<hw-tree-view aria-label="Sections" [items]="nodes" [(expanded)]="expanded" [getExpandLabel]="name" [getCollapseLabel]="name" />
+<hw-tree-view aria-label="Sections" emptyMessage="None" [items]="nodes" [(expanded)]="expanded" [getExpandLabel]="name" [getCollapseLabel]="name" />
 <hw-dialog title="Review" closeLabel="Close" aria-describedby="note" [aria-labelledby]="'heading'" /><hw-drawer title="Filters" closeLabel="Close" [aria-describedby]="'note'" aria-label="Filter" />
 <hw-tooltip content="Hint"><button type="button" hwTooltipTrigger aria-describedby="note">Target</button></hw-tooltip>
 <hw-calendar aria-label="Day" locale="en" previousLabel="Previous" nextLabel="Next" unsupportedMessage="Out of range" [isDateDisabled]="rejected" />
@@ -52,8 +52,8 @@ export class Current {
 <hw-stepper label="Progress" completeLabel="Complete" upcomingLabel="Not started" [items]="[]" [current]="1" />
 <hw-data-table caption="Requests" emptyMessage="None" locale="en" (sortChange)="seen($event.direction)" />
 <hw-menu label="Actions" triggerLabel="Actions" [items]="[{id: 'edit', label: 'Edit'}]" />
-<hw-tree-view label="Sections" [nodes]="[]" [getExpandLabel]="name" [getCollapseLabel]="name" />
-<hw-tree-view label="Sections" [items]="[]" [(expandedIds)]="expanded" [getExpandLabel]="name" [getCollapseLabel]="name" />
+<hw-tree-view label="Sections" emptyMessage="None" [nodes]="[]" [getExpandLabel]="name" [getCollapseLabel]="name" />
+<hw-tree-view label="Sections" emptyMessage="None" [items]="[]" [(expandedIds)]="expanded" [getExpandLabel]="name" [getCollapseLabel]="name" />
 <hw-dialog title="Review" closeLabel="Close" [describedBy]="'note'" />
 <hw-service-card title="Permit" [duration]="'3 days'" />
 <hw-service-card title="Permit" [fee]="'No fee'" />

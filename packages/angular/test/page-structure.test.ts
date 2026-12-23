@@ -149,7 +149,7 @@ describe('first focus of hw-dialog and hw-drawer', () => {
     it(`[OUTPUT-02] ${tag}: (closed) carries the return value given to close(), once, after (openChange)`, () => {
       const { root, state, fixture, update } = page(`<${tag} #overlay ${texts} [open]="true" (openChange)="events.push($event)" (closed)="events.push($event)"><button type="button" id="save" (click)="overlay.close('saved')">Save</button><button type="button" id="again" (click)="overlay.show()">Open again</button></${tag}>`, { events: [] as unknown[] });
       state.events.length = 0; root.querySelector<HTMLElement>('#save')!.click(); fixture.detectChanges(); expect(state.events).toEqual([false, 'saved']);
-      root.querySelector<HTMLElement>('#again')!.click(); update({}); state.events.length = 0; root.querySelector('dialog')!.returnValue = ''; root.querySelector<HTMLElement>('dialog header button')!.click(); fixture.detectChanges(); expect(state.events).toEqual([false, '']);
+      root.querySelector<HTMLElement>('#again')!.click(); update({}); state.events.length = 0; root.querySelector<HTMLElement>('dialog header button')!.click(); fixture.detectChanges(); expect(state.events).toEqual([false, '']);
     });
   }
 });
@@ -158,7 +158,7 @@ describe('names without an old form', () => {
   it('[LEGACY-02] dir sets the arrow keys of the calendar, the date picker, the tabs and the tree', () => {
     const { root, fixture } = page(`<hw-calendar label="Date" ${month} value="2026-10-14" dir="rtl" /><hw-date-picker label="Date" ${picker} value="2026-10-14" dir="rtl" />
       <hw-tabs label="Details" overflowLabel="More" dir="rtl"><hw-tab value="a" label="A" /><hw-tab value="b" label="B" /></hw-tabs>
-      <hw-tree-view label="Sections" dir="rtl" [items]="[{id: 'a', label: 'A', children: [{id: 'b', label: 'B'}]}]" [getExpandLabel]="name" [getCollapseLabel]="name" />`, { name: (node: { label: string }) => node.label });
+      <hw-tree-view label="Sections" dir="rtl" emptyMessage="None" [items]="[{id: 'a', label: 'A', children: [{id: 'b', label: 'B'}]}]" [getExpandLabel]="name" [getCollapseLabel]="name" />`, { name: (node: { label: string }) => node.label });
     const press = (target: HTMLElement, key: string) => { target.focus(); target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); fixture.detectChanges(); };
     for (const calendar of root.querySelectorAll('.hw-calendar')) { press(calendar.querySelector<HTMLElement>('[data-date="2026-10-14"]')!, 'ArrowLeft'); expect((document.activeElement as HTMLElement).dataset.date).toBe('2026-10-15'); }
     const [first, second] = [...root.querySelectorAll<HTMLElement>('[role=tab]')]; press(first!, 'ArrowLeft'); expect(document.activeElement).toBe(second); expect(root.querySelector('.hw-tabs')!.getAttribute('dir')).toBe('rtl');
@@ -203,7 +203,7 @@ it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-siz
     `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"completed"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"subtle"' is not assignable to type '"default" | "neutral" | "standalone" | undefined'`,
-    `Type '4' is not assignable to type '"sm" | "md" | "lg"'`,
+    `Type '4' is not assignable to type '"sm" | "md" | "lg" | undefined'`,
     `Type '7' is not assignable to type 'HeadingLevel'`,
     `Type 'string' is not assignable to type 'number'`,
   ]);
