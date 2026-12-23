@@ -1,5 +1,5 @@
 import { observeFieldValue, observeFormReset } from '@hawiyah/core';
-import { createCleanup, isDisabled } from '@hawiyah/core/internal';
+import { createCleanup, hasText, isDisabled } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
 import { emit, ensureId, remember, required, requireText, text } from './dom.js';
 import { bindSettings } from './provider.js';
@@ -21,8 +21,8 @@ export function createPasswordField(root: HTMLElement, options: PasswordFieldOpt
   remember(scope, input, ['type']); remember(scope, button, ['aria-pressed', 'aria-label', 'aria-controls', 'type', 'disabled', 'class', 'data-toggle-variant']);
   const children = [...button.childNodes]; scope.add(() => button.replaceChildren(...children));
   const authored = button.getAttribute('aria-label')?.trim() || button.textContent?.trim() || undefined;
-  const show = () => options.showLabel ?? authored ?? button.dataset.hwShowLabel ?? text(root, 'showLabel');
-  const hide = () => options.hideLabel ?? button.dataset.hwHideLabel ?? text(root, 'hideLabel');
+  const show = () => text(root, 'showLabel', [options.showLabel, authored, button.dataset.hwShowLabel].find(hasText));
+  const hide = () => text(root, 'hideLabel', [options.hideLabel, button.dataset.hwHideLabel].find(hasText));
   bindSettings(scope, root, 'PasswordField', () => render());
   const variant = options.toggleVariant ?? button.dataset.hwToggleVariant ?? root.dataset.hwToggleVariant ?? 'icon';
   button.type = 'button'; button.classList.add('hw-password-toggle'); button.setAttribute('aria-controls', ensureId(scope, input, 'password'));

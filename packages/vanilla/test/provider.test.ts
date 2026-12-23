@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { formatCalendarDate, formatNumber, getCalendarMonth, resetTextWarnings } from '@hawiyah/core';
-import { createAppliedFilters, createCalendar, createCarousel, createDatePicker, createFilterPanel, createMultiSelect, createPagination, createResultsView, createStepProgress, createTagInput, enhance } from '../src/index.js';
+import { createAppliedFilters, createCalendar, createCarousel, createDatePicker, createFileDropzone, createFilterPanel, createMultiSelect, createNavigationDrawer, createPagination, createPasswordField, createPortalHeader, createResultsView, createSearchField, createStepProgress, createTagInput, createToastRegion, enhance } from '../src/index.js';
 import type { EnhanceOptions, HawiyahTexts } from '../src/index.js';
 import { arabic, english } from '../../core/test/fixtures/common-texts.js';
 
@@ -37,6 +37,20 @@ it('[vanilla-provider-order] an empty option counts as not given, so the attribu
   const root = mount('<nav aria-label="Results" data-hw-go-label="Open it"><div data-hw-pagination-items></div></nav>'); start(root, { texts: english });
   const controller = createPagination(root.querySelector('nav')!, { totalPages: 400, goLabel: '', jumpLabel: '' });
   expect([texts(root, '[data-hw-jump-submit]')[0], texts(root, '.hw-pagination-jump label')[0]]).toEqual(['Open it', english.jumpLabel]); controller.destroy();
+});
+
+it('[vanilla-provider-order] an empty option leaves the words of the markup, also where a controller reads these itself', () => {
+  const root = mount(`<div id="password"><input type="password" data-hw-password-input><button data-hw-password-toggle data-hw-hide-label="Hide it">Show it</button></div>
+    <div id="search"><input data-hw-search-input><button data-hw-search-clear>Clear it</button></div>
+    <div id="files" data-hw-selected-message="{count} chosen" data-hw-unsupported-drop-message="Choose a file"><input type="file" data-hw-file-input><p data-hw-file-status></p></div>
+    <dialog id="drawer" aria-label="Menu"><nav class="hw-navigation-drawer-nav" aria-label="Services"></nav></dialog>
+    <header id="portal" data-hw-brand-label="Attribute"><a class="hw-portal-brand" href="/" aria-label="Home">B</a><button data-hw-portal-toggle>Menu</button><nav data-hw-portal-navigation aria-label="Main"></nav></header>
+    <div id="toasts" data-hw-label="Attribute" aria-label="News"></div>`);
+  start(root, { texts: english }); const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!, name = (selector: string) => find(selector).getAttribute('aria-label');
+  const password = createPasswordField(find('#password'), { showLabel: '', hideLabel: '' }), shown = name('#password button'); password.toggle();
+  const own = [password, createSearchField(find('#search'), { clearLabel: '' }), createFileDropzone(find('#files'), { getSelectedMessage: '' }), createNavigationDrawer(find('#drawer'), { navigationLabel: '' }), createPortalHeader(find('#portal'), { brandLabel: '' }), createToastRegion(find('#toasts'), { label: '' })];
+  expect([shown, name('#password button'), name('#search button'), name('#drawer nav'), name('#portal a'), name('#toasts'), ...warnings()]).toEqual(['Show it', 'Hide it', 'Clear it', 'Services', 'Home', 'News']);
+  own.forEach(controller => controller.destroy());
 });
 
 it('[vanilla-provider-direct] serves a controller that the application created itself, under its own name', () => {
