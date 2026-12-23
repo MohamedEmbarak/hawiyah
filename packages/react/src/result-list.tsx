@@ -32,6 +32,7 @@ export interface ResultListItem {
 }
 export interface ResultListSection { id: string; title: ReactNode; items: readonly ResultListItem[] }
 interface ResultListOptions extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+  /** The list, or with `sections` the element around them. */
   ref?: Ref<HTMLElement>;
   /** Level of the titles of the entries, 1 to 6 (default 3). With `sections` it is that of the sections, and the entries stand one below. */
   headingLevel?: HeadingLevel;
@@ -50,7 +51,7 @@ export type ResultListProps = ResultListOptions & (
   | { sections: readonly ResultListSection[]; items?: undefined; label?: string });
 
 /** Results of a search, news or documents. The application sorts, searches and prints the dates; the component marks the words. */
-export function ResultList({ items, sections, label, headingLevel, variant, query, renderItem, renderActions, className, ...props }: ResultListProps) {
+export function ResultList({ items, sections, label, headingLevel, variant, query, renderItem, renderActions, className, ref, ...props }: ResultListProps) {
   const generated = useId(), full = variant !== 'compact';
   const marked = (content: ReactNode) => typeof content === 'string' && hasText(query)
     ? getMatchSegments(content, query!).map((part, index) => part.match ? <mark key={index} className="hw-result-match">{part.text}</mark> : part.text) : content;
@@ -71,9 +72,9 @@ export function ResultList({ items, sections, label, headingLevel, variant, quer
       {full && image && <img className="hw-result-image" loading="lazy" src={image.src} alt={image.alt} />}
     </li>;
   });
-  if (!sections) return <ul role="list" {...props} className={cx('hw-result-list', className)} data-variant={variant} aria-label={rootLabel('ResultList', props, label)}>{entries(items, headingTag(headingLevel, 3))}</ul>;
+  if (!sections) return <ul role="list" {...props} ref={ref as Ref<HTMLUListElement>} className={cx('hw-result-list', className)} data-variant={variant} aria-label={rootLabel('ResultList', props, label)}>{entries(items, headingTag(headingLevel, 3))}</ul>;
   const Heading = headingTag(headingLevel, 3), named = hasText(label) || hasText(props['aria-label']) || hasText(props['aria-labelledby']);
-  return <div role={named ? 'group' : undefined} {...props} className={cx('hw-result-sections', className)} aria-label={props['aria-label'] ?? label}>{sections.map((section, index) => {
+  return <div role={named ? 'group' : undefined} {...props} ref={ref as Ref<HTMLDivElement>} className={cx('hw-result-sections', className)} aria-label={props['aria-label'] ?? label}>{sections.map((section, index) => {
     const title = `${props.id ?? generated}-section-${index + 1}`;
     return section.items.length > 0 && <section key={section.id} className="hw-result-section" aria-labelledby={title}>
       <Heading className="hw-result-section-title" id={title}>{section.title}</Heading>

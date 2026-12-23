@@ -905,6 +905,45 @@ new entry in a status text of the page.
 </ol>
 ```
 
+#### ResultList
+
+Results of a search, news or documents. The title is the only link of an entry, and the
+details are a list of their own. A picture with an empty `alt` is decoration: it has no
+size in a list under 30rem. A document shows its icon before the body. The words of a
+search stand in `mark.hw-result-match`: `getMatchSegments(text, query)` of `@hawiyah/core`
+finds them. `data-variant="compact"` on the list is for entries of a title and details.
+Results by section stand in `div.hw-result-sections`, each in a
+`section.hw-result-section[aria-labelledby]` with its `h3.hw-result-section-title` and a list
+whose titles are `h4`.
+
+```html
+<ul class="hw-result-list" role="list" aria-label="Search results">
+  <li class="hw-result">
+    <div class="hw-result-body">
+      <h3 class="hw-result-title"><a class="hw-link" href="/renew">Renew a driving licence</a></h3>
+      <p class="hw-result-description">Renew it before it expires.</p>
+      <ul class="hw-result-metadata" role="list">
+        <li><span class="hw-badge" data-tone="neutral">Service</span></li>
+        <li><bdi><time datetime="2026-10-27">27 October 2026</time></bdi></li>
+        <li><span class="hw-result-label">Duration</span> <bdi>2 days</bdi></li>
+      </ul>
+    </div>
+    <img class="hw-result-image" loading="lazy" src="/licence.png" alt="">
+  </li>
+  <li class="hw-result">
+    <span class="hw-result-icon" aria-hidden="true"><span class="hw-icon" data-icon="file-01" aria-hidden="true"></span></span>
+    <div class="hw-result-body">
+      <h3 class="hw-result-title">Application form</h3>
+      <p class="hw-result-description">For a new licence</p>
+      <ul class="hw-result-metadata" role="list"><li><bdi>PDF</bdi></li></ul>
+    </div>
+  </li>
+  <li class="hw-result">
+    <div class="hw-result-body"><h3 class="hw-result-title"><a class="hw-link" href="/fees">Fees</a></h3></div>
+  </li>
+</ul>
+```
+
 #### Button and Link
 
 A button inside a form states its `type`. Attributes written on the anchor stay

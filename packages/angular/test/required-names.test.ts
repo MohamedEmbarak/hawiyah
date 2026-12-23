@@ -81,6 +81,7 @@ const roots: [tag: string, attributes: string, named: string, content?: string, 
   ['hw-progress', `[value]="40"`, 'progress.hw-progress', '', 'feedback-status-7'],
   ['hw-meter', `[value]="10"`, 'meter.hw-meter', '', 'feedback-status-8'],
   ['hw-timeline', `[items]="[{id: 'sent', title: 'Sent'}]"`, 'ol.hw-timeline', '', 'content-display-16'],
+  ['hw-result-list', `[items]="[{id: 'fees', title: 'Fees'}]"`, 'ul.hw-result-list', '', 'result-list'],
   ['hw-icon-button', '', 'button.hw-icon-button', '<span class="hw-icon" data-icon="search-01"></span>', 'content-display-1'],
 ];
 for (const [tag, attributes, named, content = '', finding] of roots) {

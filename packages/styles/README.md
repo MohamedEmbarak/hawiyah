@@ -90,6 +90,8 @@ compiler, or CSS-in-JS runtime.
 | Filter panel parts | `hw-filter-panel-toggle`, `hw-filter-panel-count`, `hw-filter-panel-content`, `hw-filter-panel-actions`; `hw-filter-group` on `details`, `hw-filter-group-summary`, `hw-filter-group-content`; `hw-applied-filters` around the list of chips |
 | Results view | `hw-results` on the `section`, with `data-status="ready|loading|empty|error"` |
 | Results view parts | `hw-results-header`, `hw-results-title`, `hw-results-status`, `hw-results-controls`, `hw-results-control`, `hw-results-content`, `hw-results-pagination` |
+| Result list | `hw-result-list` on the `ul`, with `data-variant="compact"`; `hw-result` on each entry; `hw-result-sections` around several `hw-result-section`, each with its `hw-result-section-title` |
+| Result list parts | `hw-result-body`, `hw-result-title`, `hw-result-description`, `hw-result-metadata`, `hw-result-label`, `hw-result-actions`, `hw-result-icon`, `hw-result-image`; `hw-result-match` on a `mark` around a word of the search |
 | Workflow | `hw-toolbar`, `hw-chip`, `hw-empty`, `hw-stepper`, `hw-step`, `hw-timeline`, `hw-upload`, `hw-tooltip` |
 | Step progress | `hw-stepper-responsive` with `data-display="responsive|radial|list"` and `data-tone="primary|neutral"` |
 | Step progress parts | `hw-stepper-mobile`, `hw-stepper-ring` (`--hw-step-progress` sets its fill), `hw-stepper-summary` |

@@ -20,9 +20,7 @@
    and a list whose titles are one level below. */
 :where(hw-result-list):where(:not([hidden])) { display: block; }
 .hw-result-list, .hw-result-metadata { margin: 0; padding: 0; list-style: none; }
-/* The place of the picture follows the width of the list, not that of the window. */
-.hw-result-list { container: hw-result-list / inline-size; }
-.hw-result { display: flex; flex-wrap: wrap; align-items: start; gap: var(--hw-space-3) var(--hw-space-4); padding-block: var(--hw-space-5); }
+.hw-result { display: flex; flex-wrap: wrap; align-items: start; row-gap: var(--hw-space-3); padding-block: var(--hw-space-5); }
 .hw-result:first-child { padding-block-start: 0; }
 .hw-result:last-child { padding-block-end: 0; }
 .hw-result + .hw-result { border-block-start: 1px solid var(--hw-color-border); }
@@ -34,15 +32,13 @@
 .hw-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2) var(--hw-space-4); }
 .hw-result-actions:empty { display: none; }
 /* In the middle of the first line of the title. */
-.hw-result-icon { display: grid; flex: none; place-items: center; block-size: calc(var(--hw-text-lg) * var(--hw-leading-heading)); color: var(--hw-color-text-muted); }
+.hw-result-icon { display: grid; flex: none; place-items: center; block-size: calc(var(--hw-text-lg) * var(--hw-leading-heading)); margin-inline-end: var(--hw-space-3); color: var(--hw-color-text-muted); }
 
-/* A picture that says something takes a row of its own where there is little room. A decorative one leaves the page. */
-.hw-result-image { display: block; flex: 0 0 100%; inline-size: 100%; aspect-ratio: 16 / 9; border-radius: var(--hw-radius-md); object-fit: cover; }
-.hw-result-image:is([alt=''], :not([alt])) { display: none; }
-@container hw-result-list (min-width: 30rem) {
-  .hw-result { flex-wrap: nowrap; }
-  .hw-result > .hw-result-image { display: block; flex: none; inline-size: 10rem; aspect-ratio: 4 / 3; }
-}
+/* The picture follows the width of the list, not that of the window: in a list under 30rem one that says something takes a row
+   of its own, and a decorative one has no size. The factor turns the difference into all or nothing. A size container would
+   take the width of its content from the list, and hold the fixed panels of an entry. */
+.hw-result-image { flex: none; inline-size: clamp(10rem, (30rem - 100%) * 999, 100%); margin-inline-start: clamp(0rem, (100% - 30rem) * 999, var(--hw-space-4)); aspect-ratio: 3 / 2; border-radius: var(--hw-radius-md); object-fit: cover; }
+.hw-result-image:is([alt=''], :not([alt])) { inline-size: clamp(0rem, (100% - 30rem) * 999, 10rem); }
 
 .hw-result-list[data-variant='compact'] > .hw-result { padding-block: var(--hw-space-3); }
 .hw-result-list[data-variant='compact'] > .hw-result:first-child { padding-block-start: 0; }

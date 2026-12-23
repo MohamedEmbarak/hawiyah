@@ -441,7 +441,8 @@ heading take the option or `data-hw-heading-level`.
   NavigationDrawer, DatePicker (the title of its dialog), ContentNavigation, ErrorSummary,
   PortalHeader (the groups of a branch), PortalFooter, SiteVerification,
   CookieConsent, NotificationList, ResultsView and ServiceDetails; 3 for EmptyState, Timeline,
-  ServiceCard, SummaryCard, Calendar (the month) and the slide titles of the Angular Carousel.
+  ServiceCard, SummaryCard, ResultList (the entries, or the sections with the entries one level
+  below), Calendar (the month) and the slide titles of the Angular Carousel.
 - A heading under another one of the same component is one level below it: the
   items of NotificationList, the requirements of ServiceDetails, the month of
   DatePicker, the empty message of ResultsView. No level passes 6.
@@ -456,11 +457,12 @@ an item, it writes one slot or template for all items, which receives the item a
 its index; there is no slot for one id or value.
 
 - Vue: `#item="{ item, index }"` on DescriptionList, Timeline,
-  NotificationList and SummaryList; `#tab` and `#panel` with the same two values on Tabs.
+  NotificationList, SummaryList and ResultList; `#tab` and `#panel` with the same two values on Tabs.
 - Angular: the input `itemTemplate`, whose context is `$implicit` (the item) and
-  `index`, on the same four. The tabs are `hw-tab` elements with projected panels.
+  `index`, on the same five. The tabs are `hw-tab` elements with projected panels.
 - React: the fields of an item (`title`, `description`, `content`, `label`) are nodes,
-  so an item carries its own content.
+  so an item carries its own content. ResultList, whose items are often plain data,
+  also takes `renderItem(item, index)`.
 - In DescriptionList the content stands in place of the description, in SummaryList in
   place of the value of every item that has one; in Timeline
   and NotificationList it follows the fields of the item and comes before its
@@ -671,7 +673,7 @@ read the location during server rendering.
 ## Routed links
 
 Packaged links (Breadcrumb, NavigationDrawer, SideNavigation, SecondaryNav,
-PortalHeader, PortalFooter, Card, ServiceCard, SummaryList, Link) are plain `a[href]` anchors
+PortalHeader, PortalFooter, Card, ServiceCard, SummaryList, ResultList, Link) are plain `a[href]` anchors
 in every adapter and stay so: pages work without script, and "open in new tab"
 and "copy link" keep working. No adapter depends on a router. An application with
 a client-side router calls core `bindLinkNavigation(root, {navigate, base?})`
