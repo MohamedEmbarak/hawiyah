@@ -7,8 +7,8 @@ import { ADAPTERS, box, openCase, type Adapter } from './support';
 const FIELDS = ['name', 'email', 'number', 'office', 'notes', 'branch', 'distance', 'files', 'terms', 'news', 'code', 'view'] as const;
 const control = (page: Page, adapter: Adapter, id: (typeof FIELDS)[number]) => page.locator(`#${adapter}-${id}`);
 
-// The slider writes its value, its smallest and its largest one as each framework writes an attribute.
-qualityCases('field-frame');
+// React and Vue write the value of a slider as an attribute, Angular and Vue its step, and Vue the value that a checkbox sends.
+qualityCases('field-frame', { ignoreAttributes: ['step', 'value'] });
 
 test('[frame-attributes] a text field writes the same attributes in every adapter', async ({ page }) => {
   await openCase(page, 'field-frame');

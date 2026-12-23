@@ -50,7 +50,7 @@ function markup({ kind, id: name, label, hint, error, required, disabled, readOn
   if (kind === 'toggle') return `<fieldset class="hw-toggle-group" data-hw="toggle-group" data-variant="segmented" id="${id}"${state}><legend class="hw-label">${label}</legend>${options.map(option => `<label><input type="radio" name="${id}" value="${option.value}">${option.label}</label>`).join('')}${messages}</fieldset>`;
   if (kind === 'checkbox' || kind === 'switch') return `<div class="hw-field"><label class="hw-choice" for="${id}"><input class="hw-${kind}" type="checkbox"${kind === 'switch' ? ' role="switch"' : ''} ${native}>${label}</label>${messages}</div>`;
   const input = kind === 'textarea' ? `<textarea class="hw-textarea" ${look} ${native}></textarea>` : kind === 'select' ? `<select class="hw-select" ${look} ${native}>${options.map(option => `<option value="${option.value}">${option.label}</option>`).join('')}</select>`
-    : kind === 'slider' ? `<input class="hw-slider" type="range" min="0" max="100" ${native}>` : kind === 'upload' ? `<input class="hw-input" type="file" ${native}>` : `<input class="hw-input" ${look} ${native}>`;
+    : kind === 'slider' ? `<input class="hw-slider" type="range" min="0" max="100" step="1" value="50" ${native}>` : kind === 'upload' ? `<input class="hw-input" type="file" ${native}>` : `<input class="hw-input" ${look} ${native}>`;
   return `<div class="hw-field${kind === 'upload' ? ' hw-upload' : ''}">${label ? `<label class="hw-label" for="${id}">${label}${mark}</label>` : ''}${input}${messages}</div>`;
 }
 

@@ -1,6 +1,6 @@
 import { computed, defineComponent, getCurrentInstance, h, inject, mergeProps, provide, ref, useId } from 'vue';
 import type { ComputedRef, InjectionKey, PropType, Ref, Slots, VNode, VNodeArrayChildren, VNodeChild } from 'vue';
-import { resolveField } from '@hawiyah/core/internal';
+import { isDecorated, resolveField } from '@hawiyah/core/internal';
 import type { FieldDecoration, FieldFacts, FieldFrame as Frame, FieldSize, FieldState, FieldVariant } from '@hawiyah/core/internal';
 import { needText, useFailedSubmission, useSettings } from './shared.js';
 
@@ -15,8 +15,8 @@ export const fieldAppearanceProps = { size: String as PropType<FieldSize>, varia
 export const fieldKey: InjectionKey<ComputedRef<FieldState> | undefined> = Symbol('hawiyah-field');
 /** What the control receives: id, describedBy, invalid, labelId, required, disabled, readOnly, size and variant, and what the render functions draw. */
 export type FieldFrame = Frame<VNodeChild> & {
-  /** Whether the wrapper of the control stands: it stays from its first render on. */
-  wrapper: { stands: boolean };
+  /** Whether the wrapper of the control stands: it stays from its first render on. `inField`: a Field surrounds the control. */
+  wrapper: { stands: boolean; readonly inField: boolean };
 };
 interface ControlProps extends FieldDecoration { disabled?: boolean; readonly?: boolean; size?: string; variant?: string }
 interface ControlFacts extends Pick<FieldFacts, 'group'> {
@@ -31,7 +31,7 @@ interface ControlFacts extends Pick<FieldFacts, 'group'> {
 const flag = (value: unknown) => value === undefined || value === null ? undefined : value === '' || Boolean(value);
 /** The frame of a control: what stands around it and its own state go in, and what it needs comes back. Called in setup. */
 export function useFieldControl(props: ControlProps, attrs: Record<string, unknown>, { element, component, group, part }: ControlFacts = {}): ComputedRef<FieldFrame> {
-  const generated = `hw-${useId()}`, parent = inject(fieldKey, undefined), settings = useSettings(), failed = ref(false), wrapper = { stands: false };
+  const generated = `hw-${useId()}`, parent = inject(fieldKey, undefined), settings = useSettings(), failed = ref(false), wrapper = { stands: false, inField: parent !== undefined };
   // The Field around the control belongs to the control alone, not to what the application puts inside it.
   if (parent) provide(fieldKey, undefined);
   if (element) useFailedSubmission(element, failed);
@@ -71,8 +71,8 @@ interface FieldLayout {
 /** The frame around one control. The wrapper stays once it is there: one that came or went with a message would replace the
  * control and take its focus. */
 export function renderField(field: FieldFrame, slots: Slots, control: VNodeChild, { root = {}, bare = false, choice = false }: FieldLayout = {}): VNodeChild {
-  const { wrapper, parts } = field, given = getCurrentInstance()?.vnode.props;
-  wrapper.stands ||= !bare || Boolean(given && ('label' in given || 'hint' in given || 'error' in given));
+  const { wrapper, parts } = field;
+  wrapper.stands ||= !bare || isDecorated(getCurrentInstance()?.vnode.props ?? {}, wrapper.inField);
   if (!wrapper.stands) return control;
   const attributes = mergeProps({ class: 'hw-field' }, root);
   if (!choice) return fieldBox(field, control, attributes);

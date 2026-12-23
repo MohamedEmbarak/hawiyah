@@ -46,3 +46,10 @@ it('[frame-nested] a control that the application puts inside another one does n
   expect(host.querySelectorAll('#files')).toHaveLength(1); expect(host.querySelector<HTMLInputElement>('#files')!.type).toBe('file');
   const note = host.querySelector<HTMLInputElement>('input:not([type=file])')!; expect(note.labels![0]!.textContent).toBe('Note'); expect(note.hasAttribute('aria-labelledby')).toBe(false);
 });
+
+it('[frame-bare] stands without a frame of its own inside a Field, and in one from the first render on where a message can come', async () => {
+  const frames = async (own: Props, field?: Props) => (await mount(() => shown(textField, own, field))).querySelectorAll('.hw-field').length, textField = labelledControls[0]!, around = { id: 'field', label: 'Label' };
+  expect([await frames({}, around), await frames({ label: undefined }, around)]).toEqual([1, 1]);
+  expect([await frames({ error: undefined }, around), await frames({ hint: '' }, around)]).toEqual([2, 2]);
+  expect([await frames({ label: undefined }), await frames({ 'aria-label': 'Name', error: undefined }), await frames({ 'aria-label': 'Name' })]).toEqual([1, 1, 0]);
+});

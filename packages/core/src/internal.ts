@@ -30,7 +30,7 @@ export { observeRequiredMessage } from './required-message.js';
 export { observeFailedSubmission } from './failed-submission.js';
 export type { FailedSubmissionObserver } from './failed-submission.js';
 export { setOwnValidity } from './own-validity.js';
-export { joinIds, reportViolation, resolveField } from './field-frame.js';
+export { isDecorated, joinIds, reportViolation, resolveField } from './field-frame.js';
 export type { ControlState, FieldControl, FieldDecoration, FieldFacts, FieldFrame, FieldSize, FieldState, FieldVariant } from './field-frame.js';
 export { getFirstInvalidControl, getValidateOn, getValidationIssue, observeFormSubmit } from './validation.js';
 export { rewriteInputText } from './input-text.js';

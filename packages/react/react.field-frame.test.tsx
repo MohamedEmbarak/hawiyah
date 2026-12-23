@@ -49,6 +49,15 @@ it('[frame-nested] a control that the application puts inside another one does n
   const note = host.querySelector<HTMLInputElement>('input:not([type=file])')!; expect(note.labels![0]!.textContent).toBe('Note'); expect(note.hasAttribute('aria-labelledby')).toBe(false);
 });
 
+it('[frame-bare] stands without a frame of its own inside a Field, and in one from the first render on where a message can come', async () => {
+  const frames = (host: Element) => host.querySelectorAll('.hw-field').length, around = { id: 'field', label: 'Label' };
+  const inside = await mount(inField(around, <kit.TextField label={undefined} />)); expect(frames(inside.host)).toBe(1);
+  const control = inside.host.querySelector('input'); await inside.render(inField({ ...around, hint: 'Hint', error: 'Error' }, <kit.TextField label={undefined} />)); expect(inside.host.querySelector('input')).toBe(control);
+  for (const own of [<kit.TextField label={undefined} error={undefined} />, <kit.TextField hint="" />]) expect(frames((await mount(inField(around, own))).host)).toBe(2);
+  for (const own of [<kit.TextField label={undefined} />, <kit.TextField aria-label="Name" error={undefined} />]) expect(frames((await mount(own)).host)).toBe(1);
+  expect(frames((await mount(<kit.TextField aria-label="Name" />)).host)).toBe(0);
+});
+
 it('[frame-split] divides the props into what stands around a control and the rest, and adds no name that was not written', () => {
   expect(splitDecoration({ label: 'Label', error: undefined, id: 'a', disabled: true } as Props)).toEqual([{ label: 'Label', error: undefined }, { id: 'a', disabled: true }]);
   expect(Object.keys(splitDecoration({ error: undefined, id: 'a' } as Props)[0])).toEqual(['error']); expect(splitDecoration({})).toEqual([{}, {}]);

@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useId, useRef } from 'react';
-import { resolveField } from '@hawiyah/core/internal';
+import { isDecorated, resolveField } from '@hawiyah/core/internal';
 import type { ControlState, FieldFacts, FieldFrame as Frame, FieldState } from '@hawiyah/core/internal';
 import type { ComponentPropsWithRef, HTMLAttributes, ReactNode, RefObject } from 'react';
 import { cx, text, useFailedSubmission, useFieldValueRef } from './shared.js';
@@ -33,7 +33,7 @@ export function splitDecoration<Props extends FieldDecoration>(props: Props): [F
 export const FieldContext = createContext<FieldState | undefined>(undefined);
 /** What the control receives: id, describedBy, invalid, labelId, required, disabled, readOnly, size and variant, and what the layout draws. */
 export type FieldFrame = Frame<ReactNode, AriaInvalid> & {
-  /** The application passes a label, a hint or an error, an empty one included. */
+  /** The control stands in a frame: the application writes a label, a hint or an error. */
   decorated: boolean;
 };
 export interface ControlFacts extends Pick<FieldFacts, 'group' | 'part'> {
@@ -47,7 +47,7 @@ export function useFieldControl(decoration: FieldDecoration, own: ControlState<A
   const field = useContext(FieldContext), generated = `hw-field-${useId()}`, failed = useFailedSubmission(element);
   const frame = resolveField(decoration, own, { field, generated, failed, group, part });
   if (component && !frame.named) text(component, 'label', decoration.label);
-  return { ...frame, decorated: 'label' in decoration || 'hint' in decoration || 'error' in decoration };
+  return { ...frame, decorated: isDecorated(decoration, field !== undefined) };
 }
 /** The attributes that the frame gives to the native control, written after its own props. */
 export const controlAttributes = ({ id, required, disabled, readOnly, labelledBy, describedBy, invalid }: FieldFrame) => ({ id, required, disabled, readOnly, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, 'aria-invalid': invalid });

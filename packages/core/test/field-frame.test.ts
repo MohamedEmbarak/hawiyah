@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { joinIds, reportViolation, resolveField, type ControlState, type FieldDecoration, type FieldFacts, type FieldState } from '../src/internal.js';
+import { isDecorated, joinIds, reportViolation, resolveField, type ControlState, type FieldDecoration, type FieldFacts, type FieldState } from '../src/internal.js';
 
 const field: FieldState = { id: 'field', labelId: 'field-label', describedBy: 'field-hint' };
 /** A frame whose generated id is "made". */
@@ -84,6 +84,15 @@ describe('reportViolation', () => {
     const group = reportViolation(frame({}, {}, { group: true }), 'Enter a date.', false); expect([group.invalid, group.parts.error, group.describedBy]).toEqual([undefined, 'Enter a date.', 'made-error']);
     const disabled = frame({}, { disabled: true }); expect(reportViolation(disabled, 'Enter a date.')).toBe(disabled);
   });
+});
+
+it('[frame-bare] a control has its frame as soon as the application writes a text around it, an empty one included', () => {
+  for (const inField of [false, true]) {
+    expect([{ label: 'Label' }, { label: '' }, { hint: undefined }, { error: undefined }, { label: undefined, error: '' }].map(given => isDecorated(given, inField))).toEqual([true, true, true, true, true]);
+    expect([{}, { required: true }].map(given => isDecorated(given, inField))).toEqual([false, false]);
+  }
+  // A label can arrive later, such as a text that is still loading. Inside a Field it says that the Field names the control.
+  expect([false, true].map(inField => isDecorated({ label: undefined }, inField))).toEqual([true, false]);
 });
 
 it('[frame-ids] joinIds keeps the order, writes an id once and gives nothing for an empty list', () => {
