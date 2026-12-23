@@ -10,7 +10,7 @@ import type { CalendarProps, DatePickerProps } from './src/index.js';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const calendarTexts = { locale: 'en-GB', label: 'Appointment date', previousLabel: 'Previous month', nextLabel: 'Next month' };
-const pickerTexts = { locale: 'en-GB', calendarLabel: 'Choose a date', openLabel: 'Open calendar', closeLabel: 'Close calendar', previousLabel: 'Previous month', nextLabel: 'Next month', calendarSystemLabel: 'Calendar system', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri', rangeLabel: 'Supported Hijri dates', invalidMessage: 'Enter a date as YYYY-MM-DD.', unsupportedMessage: 'The Umm al-Qura calendar cannot show this date.' };
+const pickerTexts = { locale: 'en-GB', calendarLabel: 'Choose a date', openLabel: 'Open calendar', closeLabel: 'Close calendar', previousLabel: 'Previous month', nextLabel: 'Next month', calendarSystemLabel: 'Calendar system', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri', supportedRangeLabel: 'Supported Hijri dates', invalidMessage: 'Enter a date as YYYY-MM-DD.', unsupportedMessage: 'The Umm al-Qura calendar cannot show this date.' };
 const weekend = (date: string) => [5, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay());
 let container: HTMLDivElement; let root: Root; let warn: ReturnType<typeof vi.spyOn>;
 const warnings = () => (warn.mock.calls as unknown[][]).map(call => String(call[0])).filter(message => message.startsWith('Hawiyah:'));
@@ -60,9 +60,9 @@ describe('Calendar', () => {
   });
   it('[CALENDAR-05][R01] one status after the grid announces a value the Umm al-Qura calendar cannot show', async () => {
     const status = () => container.querySelector('table.hw-calendar-grid + p.hw-sr-only[role=status]')!;
-    await render(<Calendar {...calendarTexts} calendar="islamic-umalqura" rangeLabel="Supported dates" unsupportedMessage="Not shown before 1924-08-01." value="1900-01-01" />);
+    await render(<Calendar {...calendarTexts} calendar="islamic-umalqura" supportedRangeLabel="Supported dates" unsupportedMessage="Not shown before 1924-08-01." value="1900-01-01" />);
     expect(status().textContent).toBe('Not shown before 1924-08-01.'); expect(status().querySelector('bdi[dir=ltr]')!.textContent).toBe('1924-08-01');
-    await render(<Calendar {...calendarTexts} calendar="islamic-umalqura" rangeLabel="Supported dates" unsupportedMessage="Not shown before 1924-08-01." value="2026-10-28" />);
+    await render(<Calendar {...calendarTexts} calendar="islamic-umalqura" supportedRangeLabel="Supported dates" unsupportedMessage="Not shown before 1924-08-01." value="2026-10-28" />);
     expect(status().textContent).toBe('');
     await render(<Calendar {...calendarTexts} value="1900-01-01" />);
     expect(status().textContent).toBe('');
@@ -71,7 +71,7 @@ describe('Calendar', () => {
     const submitted = () => new FormData(form()).get('date'); const show = (props: Partial<CalendarProps>) => render(<form><Cal {...calendarTexts} name="date" value="2026-10-30" {...props} /></form>);
     await show({}); expect(submitted()).toBe('2026-10-30');
     await show({ isDateDisabled: weekend }); expect(submitted()).toBe(''); await show({ max: '2026-10-29' }); expect(submitted()).toBe('');
-    await show({ value: '1900-01-01', calendar: 'islamic-umalqura', rangeLabel: 'Supported dates', unsupportedMessage: 'Not shown.' }); expect(submitted()).toBe('');
+    await show({ value: '1900-01-01', calendar: 'islamic-umalqura', supportedRangeLabel: 'Supported dates', unsupportedMessage: 'Not shown.' }); expect(submitted()).toBe('');
   });
   it('[CALENDAR-07] a value beyond max keeps the month; a cleared value puts the tab stop back on today', async () => {
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-14T09:00:00Z')); let set!: (value: string) => void;
@@ -87,7 +87,7 @@ describe('Calendar', () => {
     expect(container.querySelector('.hw-calendar-switch')).toBeNull();
   });
   it('[TEXT-01][R01] islamic-umalqura without unsupportedMessage warns once and leaves the status empty; [TEXT-02] gregory does not warn', async () => {
-    await render(<Cal {...calendarTexts} calendar="islamic-umalqura" rangeLabel="Supported dates" value="1900-01-01" />);
+    await render(<Cal {...calendarTexts} calendar="islamic-umalqura" supportedRangeLabel="Supported dates" value="1900-01-01" />);
     expect(warnings().filter(message => message.includes('unsupportedMessage'))).toHaveLength(1);
     expect(container.querySelector('p[role=status]')!.textContent).toBe('');
     warn.mockClear(); resetTextWarnings();

@@ -68,7 +68,7 @@ it('[vanilla-provider-owner] reads and reports the texts of the calendar in a da
   expect(names(root, '.hw-calendar-prev')).toEqual(['Earlier month']); expect(warnings()).toEqual([]); release();
   start(root);
   const reports = warnings().map(message => message.match(/^Hawiyah: (\w+) requires "(\w+)"/)!.slice(1).join('.'));
-  expect([...new Set(reports)].sort()).toEqual(['calendarLabel', 'calendarSystemLabel', 'gregorianLabel', 'hijriLabel', 'nextLabel', 'openLabel', 'previousLabel', 'rangeLabel', 'unsupportedMessage'].map(name => `DatePicker.${name}`));
+  expect([...new Set(reports)].sort()).toEqual(['calendarLabel', 'calendarSystemLabel', 'gregorianLabel', 'hijriLabel', 'nextLabel', 'openLabel', 'previousLabel', 'supportedRangeLabel', 'unsupportedMessage'].map(name => `DatePicker.${name}`));
 });
 
 it('[vanilla-provider-owner] reads and reports the skip link of a portal header under the header, and another one under its own name', () => {

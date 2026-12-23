@@ -31,6 +31,6 @@ export const city = {
 };
 export const appointment = {
   label: 'Appointment', locale: 'en', calendarLabel: 'Choose a date', openLabel: 'Open the calendar', closeLabel: 'Close', previousLabel: 'Previous month', nextLabel: 'Next month',
-  calendarSystemLabel: 'Calendar', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri', rangeLabel: 'Supported dates', invalidMessage: 'Enter a date as YYYY-MM-DD', unsupportedMessage: 'The date is out of range',
+  calendarSystemLabel: 'Calendar', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri', supportedRangeLabel: 'Supported dates', invalidMessage: 'Enter a date as YYYY-MM-DD', unsupportedMessage: 'The date is out of range',
 };
 export const day = '2026-03-12';

@@ -1,54 +1,127 @@
-:where(.hw-calendar-day):focus-visible {
-  outline: var(--hw-focus-width) solid var(--hw-color-focus);
-  outline-offset: var(--hw-focus-offset);
+/* One month or two, each a table of seven equal columns without a pixel width of its own. */
+.hw-calendar { --_hw-calendar-outside: var(--hw-color-text-subtle); --_hw-calendar-quiet: var(--hw-dga-on, var(--hw-color-text-subtle)) var(--hw-dga-off, var(--hw-color-border-strong)); inline-size: min(100%, 23rem); padding: var(--hw-space-4); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); }
+/* In the dark dga palette the subtle text is almost as bright as the text, so a day of another month takes a darker grey. */
+@supports (color: light-dark(white, black)) {
+  .hw-calendar { --_hw-calendar-outside: var(--hw-dga-on, var(--hw-color-text-subtle)) var(--hw-dga-off, light-dark(var(--hw-color-text-subtle), var(--hw-color-border-strong))); }
 }
-/* Calendar has seven stable columns and no fixed pixel width assumption. */
-.hw-calendar { inline-size: min(100%, 23rem); padding: var(--hw-space-4); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); }
-.hw-calendar-header, .hw-calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--hw-space-2); margin-block-end: var(--hw-space-3); }
-:is(.hw-calendar-header, .hw-calendar-toolbar) > :is(h1, h2, h3, h4, h5, h6, span, strong) { flex: 1; min-inline-size: 0; margin: 0; font-size: var(--hw-text-md); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); text-align: center; overflow-wrap: anywhere; }
-:is(.hw-calendar-header, .hw-calendar-toolbar) .hw-button { min-inline-size: 2.75rem; min-block-size: 2.75rem; max-inline-size: 32%; padding: var(--hw-space-1) var(--hw-space-2); font-size: var(--hw-text-sm); overflow-wrap: anywhere; }
-.hw-calendar :is(.hw-calendar-prev, .hw-calendar-next) { flex: none; inline-size: 2.75rem; max-inline-size: 2.75rem; padding: 0; gap: 0; font-size: 0; }
-.hw-calendar :is(.hw-calendar-prev, .hw-calendar-next)::before { content: ''; display: block; inline-size: 1.5rem; block-size: 1.5rem; background-color: currentColor; -webkit-mask: var(--hw-calendar-arrow) center / contain no-repeat; mask: var(--hw-calendar-arrow) center / contain no-repeat; }
-.hw-calendar-prev { --hw-calendar-arrow: url('../assets/icons/arrow-left-01.svg'); }
-.hw-calendar-next { --hw-calendar-arrow: url('../assets/icons/arrow-right-01.svg'); }
-.hw-calendar :is(.hw-calendar-prev, .hw-calendar-next)::before { --_hw-mirror: var(--_hw-rtl-only) scaleX(-1); transform: var(--_hw-mirror, none); }
-/* A button that already holds icon markup shows that icon alone, not a second chevron. */
-.hw-calendar :is(.hw-calendar-prev, .hw-calendar-next):has(> :is(.hw-icon, svg))::before { content: none; }
-@media (forced-colors: active) {
-  .hw-calendar :is(.hw-calendar-prev, .hw-calendar-next)::before { forced-color-adjust: none; background-color: ButtonText; }
-  .hw-calendar :is(.hw-calendar-prev, .hw-calendar-next):disabled::before { background-color: GrayText; }
+@supports not (color: light-dark(white, black)) {
+  :where([data-hw-mode='dark']) .hw-calendar { --_hw-calendar-outside: var(--_hw-calendar-quiet); }
 }
-.hw-calendar-grid, .hw-calendar > table { inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0.125rem; }
-:is(.hw-calendar-grid, .hw-calendar > table) :is(th, td) { padding: 0; text-align: center; vertical-align: middle; }
-:is(.hw-calendar-grid, .hw-calendar > table) th, .hw-calendar-weekday { padding-block: var(--hw-space-2); color: var(--hw-color-text-muted); font-size: var(--hw-text-xs); font-weight: var(--hw-weight-medium); white-space: nowrap; }
-.hw-calendar-day { position: relative; box-sizing: border-box; display: inline-grid; place-items: center; inline-size: 100%; min-block-size: 2.75rem; padding: var(--hw-space-1); border: 1px solid transparent; border-radius: var(--hw-radius-sm); background: transparent; color: var(--hw-color-text); font: inherit; font-size: var(--hw-text-md); font-variant-numeric: tabular-nums; cursor: pointer; }
-.hw-calendar-day:hover:not(:disabled) { background: var(--hw-color-surface-hover); }
-.hw-calendar-day[data-outside='true'], .hw-calendar-day[data-outside=''] { color: var(--hw-color-text-subtle); }
-.hw-calendar-day:is([data-today='true'], [data-today=''], [aria-current='date']) { border-color: var(--hw-color-primary); font-weight: var(--hw-weight-semibold); }
-.hw-calendar-day:is([aria-selected='true'], [data-selected='true']), [aria-selected='true'] > .hw-calendar-day { background: var(--hw-color-primary); color: var(--hw-color-on-primary); font-weight: var(--hw-weight-semibold); }
-.hw-calendar-day:is([aria-selected='true'], [data-selected='true']):hover:not(:disabled), [aria-selected='true'] > .hw-calendar-day:hover:not(:disabled) { background: var(--hw-color-primary-hover); }
-.hw-calendar-day:disabled { color: var(--hw-color-on-disabled); text-decoration: line-through; cursor: not-allowed; }
-.hw-calendar-day:disabled:is([aria-selected='true'], [data-selected='true']), [aria-selected='true'] > .hw-calendar-day:disabled { background: var(--hw-color-disabled); }
-.hw-calendar-day:disabled:is([data-today='true'], [data-today=''], [aria-current='date']) { border-color: var(--hw-color-border); }
-/* A read-only calendar keeps its days in full colour, without an answer to the pointer; the chosen day has an edge. */
-[aria-readonly='true'] .hw-calendar-day:not(:disabled) { cursor: default; }
-[aria-readonly='true'] .hw-calendar-day:hover:not(:disabled) { background: transparent; }
-[aria-readonly='true'] :is([aria-selected='true'] > .hw-calendar-day, .hw-calendar-day[data-selected='true']):not(:disabled) { border-color: var(--hw-color-border-strong); background: var(--hw-color-surface-hover); color: var(--hw-color-text); }
-.hw-calendar-day:focus-visible { z-index: 1; outline-offset: calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
-/* On the fill of a chosen day the ring takes the colour of the number. */
-.hw-calendar-day:is([aria-selected='true'], [data-selected='true']):focus-visible, [aria-selected='true'] > .hw-calendar-day:focus-visible { outline-color: currentColor; }
-.hw-calendar-system { display: grid; gap: var(--hw-space-1); margin-block-end: var(--hw-space-3); }
-.hw-calendar-range { display: grid; gap: var(--hw-space-1); text-align: center; }
-.hw-calendar-range > bdi { white-space: nowrap; }
+.hw-calendar-months { position: relative; display: grid; gap: var(--hw-space-6); }
+.hw-calendar-month { min-inline-size: 0; }
+
+/* The head of a month: its name, or the selects of the month and the year, between the two buttons. */
+.hw-calendar-header { display: flex; align-items: center; justify-content: space-between; gap: var(--hw-space-2); min-block-size: 2.75rem; margin-block-end: var(--hw-space-1); }
+.hw-calendar-heading { position: relative; display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--hw-space-1); min-inline-size: 0; }
+.hw-calendar-heading > :is(h1, h2, h3, h4, h5, h6) { min-inline-size: 0; margin: 0; font-size: var(--hw-text-md); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); text-align: center; overflow-wrap: anywhere; }
+.hw-calendar-heading > .hw-select { flex: 0 1 auto; inline-size: auto; max-inline-size: 100%; }
+.hw-calendar :is(.hw-calendar-prev, .hw-calendar-next) { flex: none; inline-size: 2.75rem; min-block-size: 2.75rem; padding: 0; }
+.hw-calendar-info { flex: none; display: inline-flex; }
+.hw-calendar-heading .hw-calendar-info { position: static; }
+/* A mark of 16px in a target of 24px. */
+.hw-calendar-info-icon { --hw-icon-context-size: 1rem; display: inline-grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; border-radius: var(--hw-radius-full); color: var(--hw-color-text); cursor: help; }
+.hw-calendar-info .hw-tooltip { inset-block-end: calc(100% + 4px); inset-inline: auto; left: 50%; transform: translateX(-50%); inline-size: 15rem; max-inline-size: calc(100vw - 4rem); white-space: normal; text-align: start; }
+
+/* Two months stand side by side where the page has room; a screen below 48rem shows the first alone. The button for the next
+   month belongs to the first header and stands at the end of both. In a narrow place on a wide page the second month goes
+   below the first. */
+@media (max-width: 47.999rem) {
+  .hw-calendar-month + .hw-calendar-month { display: none; }
+}
+@media (min-width: 48rem) {
+  .hw-calendar[data-months='2'] { inline-size: min(100%, 46rem); }
+  .hw-calendar[data-months='2'] > .hw-calendar-months { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+  .hw-calendar[data-months='2'] .hw-calendar-header { padding-inline-end: calc(2.75rem + var(--hw-space-2)); }
+  .hw-calendar[data-months='2'] .hw-calendar-month + .hw-calendar-month > .hw-calendar-header { padding-inline-start: calc(2.75rem + var(--hw-space-2)); }
+  .hw-calendar[data-months='2'] .hw-calendar-next { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+}
+
+/* The columns touch, so that the band of a range has no gaps. */
+.hw-calendar-grid { inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 0.125rem; }
+.hw-calendar-grid :is(th, td) { padding: 0; text-align: center; vertical-align: top; }
+.hw-calendar-grid th { padding-block: var(--hw-space-2); color: var(--hw-color-text-muted); font-size: var(--hw-text-xs); font-weight: var(--hw-weight-medium); line-height: 1.5; white-space: nowrap; }
+/* Where the names of the weekdays do not fit, all seven give way to compact ones, in every language and at every text size.
+   Each name is made as wide as the widest of the seven, which data-names holds as lines of no height. The compact name
+   takes the little that is left beside it. When the name needs a line of its own, the compact one fills the first line, and
+   the second is cut off. */
+.hw-calendar-weekday { display: flex; flex-wrap: wrap; justify-content: center; block-size: 1.5em; overflow: hidden; }
+.hw-calendar-weekday > [data-names] { flex: 9999 0 auto; }
+.hw-calendar-weekday > [data-names]::after { content: attr(data-names); display: block; block-size: 0; overflow: hidden; white-space: pre; visibility: hidden; }
+.hw-calendar-weekday-compact { flex: 1 1 0; order: -1; min-inline-size: 0; overflow: hidden; }
+
+/* A day is as large as its cell, and the circle behind the number shows its state. --hw-calendar-day-radius makes it another
+   shape, such as a square. */
+.hw-calendar-day { --_hw-day-hover: var(--hw-color-surface-hover); --_hw-day-active: var(--hw-color-action-outline-active); position: relative; isolation: isolate; box-sizing: border-box; display: grid; place-items: center; inline-size: 100%; min-block-size: 2.75rem; padding: 0; border: 0; background: none; color: var(--hw-color-text); font: inherit; font-size: var(--hw-text-md); font-variant-numeric: tabular-nums; cursor: pointer; }
+.hw-calendar-day::before { content: ''; position: absolute; z-index: -1; inset: 0; box-sizing: border-box; inline-size: min(100%, 2.5rem); aspect-ratio: 1; margin: auto; border-radius: var(--hw-calendar-day-radius, var(--hw-radius-full)); background: var(--_hw-day-fill, transparent); }
+@media (hover: hover) {
+  .hw-calendar-day:hover::before { background: var(--_hw-day-hover); }
+}
+.hw-calendar-day:active::before { background: var(--_hw-day-active); }
+/* The ring goes around the circle and just fits between two rows. */
+.hw-calendar-day:focus-visible { z-index: 1; outline: none; }
+.hw-calendar-day:focus-visible::before { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
+/* The states follow in the order in which they win. */
+.hw-calendar-day:where([data-outside]) { color: var(--_hw-calendar-outside); }
+.hw-calendar-day:where([aria-current='date']) { font-weight: var(--hw-weight-semibold); }
+.hw-calendar-day:where([aria-current='date'])::before { border: 1px solid var(--hw-color-primary-text); }
+:where([data-range='middle']) > .hw-calendar-day { --_hw-day-hover: var(--hw-color-primary-subtle-hover); }
+:where([aria-selected='true']:not([data-range='middle'])) > .hw-calendar-day { --_hw-day-fill: var(--hw-color-primary); --_hw-day-hover: var(--hw-color-primary-hover); --_hw-day-active: var(--hw-color-primary-active); color: var(--hw-color-on-primary); font-weight: var(--hw-weight-semibold); }
+/* Today that is chosen too has a ring inside its fill. */
+:where([aria-selected='true']:not([data-range='middle'])) > .hw-calendar-day:where([aria-current='date'])::before { border-color: transparent; box-shadow: inset 0 0 0 1px var(--hw-color-on-primary); }
+/* A day that cannot be chosen now can still have the focus, and gives the pointer no answer: it is unavailable, the calendar
+   is read-only, or the free days are not known yet. */
+.hw-calendar-day:where([aria-disabled='true'], [aria-readonly='true'] *) { --_hw-day-hover: var(--_hw-day-fill, transparent); --_hw-day-active: var(--_hw-day-fill, transparent); cursor: default; }
+.hw-calendar-day:where([aria-disabled='true']) { color: var(--_hw-calendar-quiet); cursor: not-allowed; }
+.hw-calendar-day:where([aria-disabled='true']:not([data-content])), .hw-calendar-day:where([aria-disabled='true']) > .hw-calendar-day-number { text-decoration: line-through; }
+:where([aria-busy='true']) .hw-calendar-day, :where([aria-busy='true']) .hw-calendar-day > .hw-calendar-day-number { cursor: progress; text-decoration: none; }
+:where([aria-selected='true']:not([data-range='middle'])) > .hw-calendar-day:where([aria-disabled='true'], [aria-readonly='true'] *) { --_hw-day-fill: var(--hw-color-surface-hover); color: var(--hw-color-text); }
+:where([aria-selected='true']:not([data-range='middle'])) > .hw-calendar-day:where([aria-disabled='true'], [aria-readonly='true'] *)::before { border: 1px solid var(--hw-color-border-strong); box-shadow: none; }
+/* Outside the limits, and every day of an unavailable calendar. */
+.hw-calendar-day:where(:disabled) { --_hw-day-hover: var(--_hw-day-fill, transparent); --_hw-day-active: var(--_hw-day-fill, transparent); color: var(--hw-color-on-disabled); cursor: not-allowed; }
+.hw-calendar-day:where(:disabled[aria-current='date'])::before { border-color: var(--hw-color-border); box-shadow: none; }
+:where([aria-selected='true']:not([data-range='middle'])) > .hw-calendar-day:where(:disabled) { --_hw-day-fill: var(--hw-color-disabled); color: var(--hw-color-on-disabled); }
+
+/* The band between the ends of a range lies behind the circles. Its fill is faint, so the lines above and below carry it. While
+   the last day is asked for, the lines are dashed. */
+:where([data-range]:not([data-range='single']), [data-preview]) > .hw-calendar-day::after { content: ''; position: absolute; z-index: -2; inset: 0; box-sizing: border-box; block-size: 2.5rem; margin-block: auto; border: 0 solid var(--hw-color-primary-text); border-block-width: 1px; background: var(--hw-color-primary-subtle); }
+[data-preview] > .hw-calendar-day::after { border-style: dashed; background: none; }
+:is([data-range='start'], [data-preview='start'], td:first-child) > .hw-calendar-day::after { inset-inline-start: max(0px, (100% - 2.5rem) / 2); border-inline-start-width: 1px; border-start-start-radius: var(--hw-calendar-day-radius, var(--hw-radius-full)); border-end-start-radius: var(--hw-calendar-day-radius, var(--hw-radius-full)); }
+:is([data-range='end'], [data-preview='end'], td:last-child) > .hw-calendar-day::after { inset-inline-end: max(0px, (100% - 2.5rem) / 2); border-inline-end-width: 1px; border-start-end-radius: var(--hw-calendar-day-radius, var(--hw-radius-full)); border-end-end-radius: var(--hw-calendar-day-radius, var(--hw-radius-full)); }
+[data-range] > .hw-calendar-day:where([data-outside]) { color: var(--hw-dga-on, var(--hw-color-text-muted)) var(--hw-dga-off, var(--_hw-calendar-outside)); }
+[data-range] > .hw-calendar-day:disabled::after { border-color: var(--hw-color-border); background: var(--hw-color-surface-hover); }
+
+/* With content of the application the number and its circle stand at the top, and the row grows by one line. */
+.hw-calendar-day[data-content] { align-content: start; padding-block: 0.125rem var(--hw-space-1); }
+.hw-calendar-day[data-content]::before { inset-block: 0.125rem auto; inline-size: min(100%, 2rem); margin-block: 0; }
+.hw-calendar-day[data-content]::after { inset-block: 0.125rem auto; block-size: 2rem; margin-block: 0; }
+.hw-calendar-day-number { display: grid; place-items: center; block-size: 2rem; }
+.hw-calendar-day-content { display: block; box-sizing: border-box; inline-size: 100%; block-size: 1rem; padding-inline: 1px; overflow: hidden; color: var(--hw-color-text-muted); font-size: var(--hw-text-xs); font-weight: var(--hw-weight-regular); line-height: 1rem; text-align: center; white-space: nowrap; }
+.hw-calendar-day:is(:disabled, [aria-disabled='true']) > .hw-calendar-day-content { color: inherit; }
+
+/* What the calendar says stands below the days and takes no room while there is nothing. */
+.hw-calendar-message { margin: 0; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); overflow-wrap: anywhere; }
+.hw-calendar-message:not(:empty) { margin-block-start: var(--hw-space-2); }
+.hw-calendar-message > .hw-spinner { margin-inline-end: var(--hw-space-2); }
+.hw-calendar-footer { margin-block-start: var(--hw-space-2); color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
+.hw-calendar-footer:empty { display: none; }
+
 @media (max-width: 39.999rem) {
   .hw-calendar { padding: var(--hw-space-3); }
 }
 @media (forced-colors: active) {
-  .hw-calendar-day:is([aria-selected='true'], [data-selected='true']), [aria-selected='true'] > .hw-calendar-day { outline: 2px solid Highlight; outline-offset: -2px; }
-  .hw-calendar-day:focus-visible { outline-color: Highlight; }
-  .hw-calendar-day:is([aria-selected='true'], [data-selected='true']):focus-visible, [aria-selected='true'] > .hw-calendar-day:focus-visible { outline: 6px double Highlight; outline-offset: -6px; }
+  .hw-calendar-day:where([aria-current='date'])::before { border-color: CanvasText; }
+  .hw-calendar-day:where([aria-disabled='true'], :disabled):where(:not([aria-busy='true'] *)) { color: GrayText; }
+  :where([aria-selected='true']:not([data-range='middle'])) > .hw-calendar-day { --_hw-day-fill: Highlight; --_hw-day-hover: Highlight; --_hw-day-active: Highlight; forced-color-adjust: none; color: HighlightText; }
+  :where([aria-selected='true']:not([data-range='middle'])) > .hw-calendar-day:where([aria-current='date'])::before { border: 3px double HighlightText; box-shadow: none; }
+  :where([aria-selected='true']:not([data-range='middle'])) > .hw-calendar-day:where([aria-disabled='true'], :disabled) { --_hw-day-fill: Canvas; color: GrayText; }
+  :where([aria-selected='true']:not([data-range='middle'])) > .hw-calendar-day:where([aria-disabled='true'], :disabled)::before { border: 2px solid Highlight; }
+  :where([data-range]:not([data-range='single']), [data-preview]) > .hw-calendar-day::after { forced-color-adjust: none; border-color: Highlight; background: Canvas; }
+  [data-range] > .hw-calendar-day:disabled::after { border-color: GrayText; background: Canvas; }
+  .hw-calendar-day:focus-visible::before { outline-color: CanvasText; }
 }
-/* Native radios retain keyboard behavior; the rectangle moves in logical order. */
+
+/* The choice of the calendar in a picker. Native radios retain keyboard behavior; the rectangle moves in logical order. */
+.hw-calendar-system { display: grid; gap: var(--hw-space-1); margin-block-end: var(--hw-space-3); }
 .hw-calendar-switch { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; margin-block-end: var(--hw-space-3); border: 1px solid var(--hw-color-border-strong); border-radius: var(--hw-radius-sm); background: var(--hw-color-surface-muted); }
 .hw-calendar-switch::before { content: ''; position: absolute; z-index: -1; inset-block: 4px; inset-inline-start: 4px; inline-size: calc(50% - 4px); background: var(--hw-color-primary); border: 1px solid var(--hw-color-primary); border-radius: var(--hw-radius-sm); transition: inset-inline-start var(--hw-duration-fast) var(--hw-ease-standard); }
 .hw-calendar-switch[data-calendar='islamic-umalqura']::before { inset-inline-start: 50%; }
@@ -71,14 +144,3 @@
 .hw-calendar-options { margin-block-end: var(--hw-space-2); }
 .hw-calendar-options > .hw-calendar-switch { margin: 0; padding: 3px; }
 .hw-calendar-options > .hw-calendar-switch > label { min-block-size: 2.25rem; padding-block: var(--hw-space-1); }
-.hw-calendar :is(.hw-calendar-header, .hw-calendar-toolbar) { margin-block: 0 var(--hw-space-1); }
-.hw-calendar-heading { position: relative; display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--hw-space-1); min-inline-size: 0; }
-.hw-calendar-heading > :is(h1, h2, h3, h4, h5, h6, span:not(.hw-calendar-info)) { margin: 0; font-size: var(--hw-text-md); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
-.hw-calendar-heading .hw-calendar-info { position: static; }
-.hw-calendar-info { flex: none; display: inline-flex; color: var(--hw-color-text-muted); }
-.hw-calendar-info-icon { display: inline-grid; place-items: center; inline-size: 1rem; block-size: 1rem; border: 1px solid currentColor; border-radius: 50%; font: 600 0.6875rem/1 sans-serif; color: var(--hw-color-text-muted); cursor: help; }
-.hw-calendar-info [data-hw-tooltip-trigger] { font-size: 0; border: 0; }
-.hw-calendar-info [data-hw-tooltip-trigger]::before { content: ''; inline-size: 1rem; block-size: 1rem; background: currentColor; mask: url('../assets/icons/information-circle.svg') center / contain no-repeat; }
-.hw-calendar-info .hw-tooltip { inset-block-end: calc(100% + 4px); inset-inline: auto; left: 50%; transform: translateX(-50%); inline-size: 15rem; max-inline-size: calc(100vw - 4rem); white-space: normal; text-align: start; }
-.hw-calendar-info bdi { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.hw-calendar-info[hidden] { display: none; }

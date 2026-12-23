@@ -28,6 +28,9 @@
 }
 /* Compact chrome; retain 44px day targets and six week rows without layout shifts. */
 .hw-date-picker .hw-dialog { inline-size: min(24rem, calc(100vw - 2rem)); }
+@media (min-width: 48rem) {
+  .hw-date-picker[data-months='2'] .hw-dialog { inline-size: min(46rem, calc(100vw - 2rem)); }
+}
 .hw-date-picker .hw-dialog-header { padding: var(--hw-space-3) var(--hw-space-4) var(--hw-space-2); gap: var(--hw-space-2); }
 .hw-date-picker .hw-dialog-header > :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--hw-text-lg); }
 .hw-date-picker .hw-dialog-body { padding: 0 var(--hw-space-4) var(--hw-space-3); }

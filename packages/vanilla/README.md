@@ -162,8 +162,8 @@ is a function that returns the whole string, or a string with the same
 
 | Controller | Text inputs (required unless noted) |
 | --- | --- |
-| `createCalendar` | `label`, `previousLabel`, `nextLabel`, `rangeLabel`; `unsupportedMessage` while the calendar is `islamic-umalqura`; optional `getDayLabel(value)`; `locale` is required |
-| `createDatePicker` | `calendarLabel`, `openLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage`; `calendarSystemLabel`, `gregorianLabel`, `hijriLabel` while the switch is shown (`calendarSwitchable`, or `data-hw-calendar-switchable="false"` to leave it out); `unavailableMessage` when `isDateDisabled` is given; `locale` is required |
+| `createCalendar` | `label`, `previousLabel`, `nextLabel`, `supportedRangeLabel`; `unsupportedMessage` while the calendar is `islamic-umalqura`; optional `getDayLabel(value)`; `locale` is required |
+| `createDatePicker` | `calendarLabel`, `openLabel`, `previousLabel`, `nextLabel`, `supportedRangeLabel`, `invalidMessage`, `unsupportedMessage`; `calendarSystemLabel`, `gregorianLabel`, `hijriLabel` while the switch is shown (`calendarSwitchable`, or `data-hw-calendar-switchable="false"` to leave it out); `unavailableMessage` when `isDateDisabled` is given; `locale` is required |
 | `createDateFields` | `incompleteMessage`, `invalidMessage`; `requiredMessage` when the group is required; `unsupportedMessage` while the calendar is `islamic-umalqura`; `label` (when the group has no legend, `aria-label` or `aria-labelledby`), `dayLabel`, `monthLabel`, `yearLabel` (when the input has no label). The inputs take `data-size` and `data-variant` of the fieldset unless they state their own |
 | `createIdentifierField` | `invalidMessage`; `label` (when the input has no label, `aria-label` or `aria-labelledby`) |
 | `createCarousel` | `label`, `getSlideLabel(position, total)` (one-based), `emptyLabel`; optional `carouselDescription`, `slideDescription` |

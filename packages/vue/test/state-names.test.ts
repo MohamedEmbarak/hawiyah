@@ -133,7 +133,7 @@ describe('calendar month', () => {
 });
 
 describe('date picker calendar', () => {
-  const texts = { locale: 'en-GB', label: 'Date', calendarLabel: 'Choose a date', openLabel: 'Open calendar', closeLabel: 'Close calendar', previousLabel: 'Previous', nextLabel: 'Next', rangeLabel: 'Range', invalidMessage: 'Invalid', unsupportedMessage: 'Unsupported' };
+  const texts = { locale: 'en-GB', label: 'Date', calendarLabel: 'Choose a date', openLabel: 'Open calendar', closeLabel: 'Close calendar', previousLabel: 'Previous', nextLabel: 'Next', supportedRangeLabel: 'Range', invalidMessage: 'Invalid', unsupportedMessage: 'Unsupported' };
   const system = { calendarSystemLabel: 'Calendar', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri' };
   const checked = () => container.querySelector<HTMLInputElement>('.hw-calendar-switch input:checked')!.value;
   it('[SWITCH-01] calendarSwitchable=false renders no switch and asks for none of its texts', async () => {

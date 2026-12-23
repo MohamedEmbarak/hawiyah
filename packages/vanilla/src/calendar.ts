@@ -241,11 +241,12 @@ export function drawCalendar(scope: CleanupScope, root: HTMLElement, options: Ca
     rewrite(heading, label, () => { heading.textContent = label; });
     mark(table, 'aria-readonly', readonly()); mark(table, 'aria-busy', waits());
     const head = table.tHead!.rows[0]!, body = table.tBodies[0]!;
-    rewrite(head, weekdays, () => head.replaceChildren(...weekdays.map(({ text: visible, compact, name }) => {
+    rewrite(head, weekdays, () => head.replaceChildren(...weekdays.map(({ text: visible, compact, texts, name }) => {
       const cell = create('th'); cell.scope = 'col';
       if (visible === name && !compact) { cell.textContent = name; return cell; }
-      for (const [className, words] of [['hw-calendar-weekday', visible], ['hw-calendar-weekday-compact', compact]] as const) if (words) { const seen = create('span', className, cell); seen.setAttribute('aria-hidden', 'true'); seen.textContent = words; }
-      create('span', 'hw-sr-only', cell).textContent = name; return cell;
+      const seen = create('span', 'hw-calendar-weekday', cell); seen.setAttribute('aria-hidden', 'true'); create('span', 'hw-sr-only', cell).textContent = name;
+      if (!compact) { seen.textContent = visible; return cell; }
+      const long = create('span', '', seen); long.textContent = visible; long.dataset.names = texts; create('span', 'hw-calendar-weekday-compact', seen).textContent = compact; return cell;
     })));
     // The same days keep their buttons, and with them the focus.
     rewrite(body, [calendar, first], () => { days.clear(); body.replaceChildren(...weeks.map(week => { const row = create('tr'); for (const _ of week) create('td', '', row).setAttribute('role', 'gridcell'); return row; })); });

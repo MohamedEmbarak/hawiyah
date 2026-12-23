@@ -141,7 +141,7 @@ it('omits names that application functions return empty and keeps required contr
 });
 
 const calendarTexts = { label: 'التقويم', previousLabel: 'الشهر السابق', nextLabel: 'الشهر التالي' };
-const pickerTexts = { label: 'التاريخ', calendarLabel: 'اختر التاريخ', openLabel: 'فتح التقويم', closeLabel: 'إغلاق التقويم', previousLabel: 'الشهر السابق', nextLabel: 'الشهر التالي', calendarSystemLabel: 'نظام التقويم', gregorianLabel: 'ميلادي', hijriLabel: 'هجري', rangeLabel: 'النطاق المدعوم', invalidMessage: 'تاريخ غير صالح', unsupportedMessage: 'تاريخ خارج النطاق' };
+const pickerTexts = { label: 'التاريخ', calendarLabel: 'اختر التاريخ', openLabel: 'فتح التقويم', closeLabel: 'إغلاق التقويم', previousLabel: 'الشهر السابق', nextLabel: 'الشهر التالي', calendarSystemLabel: 'نظام التقويم', gregorianLabel: 'ميلادي', hijriLabel: 'هجري', supportedRangeLabel: 'النطاق المدعوم', invalidMessage: 'تاريخ غير صالح', unsupportedMessage: 'تاريخ خارج النطاق' };
 
 it('[react-provider-types] asks at the component only for the texts that the provider does not know', () => {
   // jsdom gives import.meta.url no file scheme; Vitest runs from the repository root.

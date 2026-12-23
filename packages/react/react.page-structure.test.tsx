@@ -26,7 +26,7 @@ beforeEach(() => { resetTextWarnings(); warn = vi.spyOn(console, 'warn').mockImp
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); warn.mockRestore(); });
 
 const month = { locale: 'en-GB', previousLabel: 'Previous', nextLabel: 'Next' };
-const picker = { ...month, calendarSystemLabel: 'Calendar', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri', rangeLabel: 'Range', calendarLabel: 'Choose a date', openLabel: 'Open', closeLabel: 'Close', unsupportedMessage: 'Not shown', invalidMessage: 'Not a date' };
+const picker = { ...month, calendarSystemLabel: 'Calendar', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri', supportedRangeLabel: 'Range', calendarLabel: 'Choose a date', openLabel: 'Open', closeLabel: 'Close', unsupportedMessage: 'Not shown', invalidMessage: 'Not a date' };
 const checks = { label: 'Site', detailsLabel: 'How to check', domainLabel: 'Domain', domainDescription: 'Compare it', httpsLabel: 'Connection', httpsDescription: 'Look for HTTPS', domain: 'example.test' };
 const branch = [{ label: 'Services', href: '/services', groups: [{ label: 'People', links: [{ label: 'Permit', href: '/permit' }] }] }];
 /** Every component that prints a heading: its default level, and the texts at that level and one below it. */

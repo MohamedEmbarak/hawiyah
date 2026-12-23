@@ -32,7 +32,7 @@ export function calendarTexts(locale: Locale) {
     label: 'Calendar', date: 'Date', calendarLabel: 'Choose date',
     previousLabel: 'Previous month', nextLabel: 'Next month',
     openLabel: 'Open calendar', closeLabel: 'Close calendar', calendarSystemLabel: 'Calendar system',
-    gregorianLabel: 'Gregorian', hijriLabel: 'Hijri · Umm al-Qura', rangeLabel: 'Supported Hijri dates',
+    gregorianLabel: 'Gregorian', hijriLabel: 'Hijri · Umm al-Qura', supportedRangeLabel: 'Supported Hijri dates',
     invalidMessage: 'Enter an available Gregorian date in YYYY-MM-DD format.',
     unavailableMessage: 'This date is unavailable.',
     unsupportedMessage: `Umm al-Qura is available from ${UMALQURA_MIN_DATE} through ${UMALQURA_MAX_DATE}. The selected ISO date is unchanged.`,
@@ -40,7 +40,7 @@ export function calendarTexts(locale: Locale) {
     label: 'التقويم', date: 'التاريخ', calendarLabel: 'اختر التاريخ',
     previousLabel: 'الشهر السابق', nextLabel: 'الشهر التالي',
     openLabel: 'فتح التقويم', closeLabel: 'إغلاق التقويم', calendarSystemLabel: 'نظام التقويم',
-    gregorianLabel: 'ميلادي', hijriLabel: 'هجري · أم القرى', rangeLabel: 'التواريخ الهجرية المدعومة',
+    gregorianLabel: 'ميلادي', hijriLabel: 'هجري · أم القرى', supportedRangeLabel: 'التواريخ الهجرية المدعومة',
     invalidMessage: 'أدخل تاريخًا ميلاديًا متاحًا بصيغة YYYY-MM-DD.',
     unavailableMessage: 'هذا التاريخ غير متاح.',
     unsupportedMessage: `يدعم تقويم أم القرى التواريخ من ${UMALQURA_MIN_DATE} إلى ${UMALQURA_MAX_DATE}. تبقى القيمة الميلادية بصيغة ISO دون تغيير.`,
@@ -49,7 +49,7 @@ export function calendarTexts(locale: Locale) {
 /** Texts of a standalone calendar month. */
 export function calendarMonthTexts(locale: Locale, umalqura: boolean) {
   const c = calendarTexts(locale);
-  return {previousLabel: c.previousLabel, nextLabel: c.nextLabel, ...(umalqura ? {rangeLabel: c.rangeLabel} : {})};
+  return {previousLabel: c.previousLabel, nextLabel: c.nextLabel, ...(umalqura ? {supportedRangeLabel: c.supportedRangeLabel} : {})};
 }
 /** Texts of a date picker; `unavailableMessage` only accompanies isDateDisabled. */
 export function datePickerTexts(locale: Locale, unavailable = false) {
@@ -77,6 +77,6 @@ export function portalHeaderTexts(locale: Locale, skip = false) {
 }
 /** Texts of a standalone vanilla calendar; the calendar-system switch belongs to DatePicker. */
 export function vanillaCalendarTexts(locale: Locale) {
-  const {previousLabel, nextLabel, rangeLabel, unsupportedMessage} = calendarTexts(locale);
-  return {previousLabel, nextLabel, rangeLabel, unsupportedMessage};
+  const {previousLabel, nextLabel, supportedRangeLabel, unsupportedMessage} = calendarTexts(locale);
+  return {previousLabel, nextLabel, supportedRangeLabel, unsupportedMessage};
 }

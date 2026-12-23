@@ -7,7 +7,7 @@ import { Combobox, DatePicker, InputGroup, NumberField, PasswordField, PinInput,
 let app: App | undefined;
 afterEach(() => { app?.unmount(); app = undefined; document.body.replaceChildren(); });
 function mount(render: () => ReturnType<typeof h>) { const container = document.createElement('div'); document.body.append(container); app = createApp({ render }); app.mount(container); return container; }
-const dates = { locale: 'en-SA', calendarLabel: 'Choose a date', openLabel: 'Open', closeLabel: 'Close', previousLabel: 'Previous', nextLabel: 'Next', calendarSystemLabel: 'Calendar', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri', rangeLabel: 'Range', invalidMessage: 'Invalid', unsupportedMessage: 'Unsupported' };
+const dates = { locale: 'en-SA', calendarLabel: 'Choose a date', openLabel: 'Open', closeLabel: 'Close', previousLabel: 'Previous', nextLabel: 'Next', calendarSystemLabel: 'Calendar', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri', supportedRangeLabel: 'Range', invalidMessage: 'Invalid', unsupportedMessage: 'Unsupported' };
 const fields: [string, Component, Record<string, unknown>][] = [
   ['TextField', TextField, {}], ['Textarea', Textarea, {}], ['Select', Select, { options: [{ value: 'a', label: 'A' }] }], ['PasswordField', PasswordField, { showLabel: 'Show', hideLabel: 'Hide' }], ['NumberField', NumberField, {}],
   ['SearchField', SearchField, { clearLabel: 'Clear', searchLabel: 'Search' }], ['Combobox', Combobox, { options: [], emptyMessage: 'None', getResultsMessage: String }], ['DatePicker', DatePicker, dates],

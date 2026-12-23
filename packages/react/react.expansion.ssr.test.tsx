@@ -2,7 +2,7 @@
 import { expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import * as N from './src/index.js';
-const pickerTexts = { locale: 'en', calendarLabel: 'Choose date', openLabel: 'Open calendar', closeLabel: 'Close calendar', previousLabel: 'Previous month', nextLabel: 'Next month', calendarSystemLabel: 'Calendar system', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri · Umm al-Qura', rangeLabel: 'Supported Hijri dates', invalidMessage: 'Enter an available Gregorian date as YYYY-MM-DD.', unsupportedMessage: 'Outside the Umm al-Qura range' };
+const pickerTexts = { locale: 'en', calendarLabel: 'Choose date', openLabel: 'Open calendar', closeLabel: 'Close calendar', previousLabel: 'Previous month', nextLabel: 'Next month', calendarSystemLabel: 'Calendar system', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri · Umm al-Qura', supportedRangeLabel: 'Supported Hijri dates', invalidMessage: 'Enter an available Gregorian date as YYYY-MM-DD.', unsupportedMessage: 'Outside the Umm al-Qura range' };
 
 it('server-renders all 50 additions without browser globals or implicit engines', () => {
   expect(typeof window).toBe('undefined');
@@ -11,7 +11,7 @@ it('server-renders all 50 additions without browser globals or implicit engines'
     <N.PasswordField label="Password" showLabel="Show password" hideLabel="Hide password" /><N.SearchField label="Search" clearLabel="Clear search" /><N.NumberField label="Quantity" min={0} />
     <N.Slider label="Volume" /><N.RangeSlider label="Budget" lowerLabel="Minimum" upperLabel="Maximum" /><N.Rating label="Rating" getRatingLabel={(value, max) => `${value} of ${max}`} />
     <N.PinInput label="Code" /><N.TagInput label="Tags" getRemoveLabel={tag => `Remove ${tag}`} /><N.MultiSelect label="Cities" searchLabel="Search cities" emptyMessage="No cities found" options={[{ value: 'riyadh', label: 'الرياض' }]} />
-    <N.Calendar locale="en" label="Calendar" previousLabel="Previous month" nextLabel="Next month" rangeLabel="Supported Hijri dates" unsupportedMessage="Outside the supported range" defaultValue="2026-10-28" calendar="islamic-umalqura" /><N.DatePicker {...pickerTexts} label="Date" defaultValue="2026-10-28" />
+    <N.Calendar locale="en" label="Calendar" previousLabel="Previous month" nextLabel="Next month" supportedRangeLabel="Supported Hijri dates" unsupportedMessage="Outside the supported range" defaultValue="2026-10-28" calendar="islamic-umalqura" /><N.DatePicker {...pickerTexts} label="Date" defaultValue="2026-10-28" />
     <N.FileDropzone label="Documents" dropLabel="Drop files here or choose files" /><N.ToggleGroup label="Mode" options={[{ value: 'a', label: 'A' }]} />
     <N.Popover label="Help" trigger={<N.Button>Help</N.Button>}>Description</N.Popover>
     <N.Menu label="Actions" trigger={<N.Button>Actions</N.Button>} items={[{ value: 'a', label: 'Action' }]} />

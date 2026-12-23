@@ -9,8 +9,8 @@ beforeAll(stubNativeDialog);
 afterEach(() => { document.body.replaceChildren(); });
 function mount(markup: string): HTMLElement { document.body.innerHTML = markup; return document.body.firstElementChild as HTMLElement; }
 const outline = (root: Element) => Array.from(root.querySelectorAll('h1, h2, h3, h4, h5, h6'), heading => `${heading.localName} ${heading.textContent}`);
-const texts = 'aria-label="Date" data-hw-previous-label="Previous" data-hw-next-label="Next" data-hw-range-label="Range"';
-const picker = (attributes = '') => `<div data-hw="date-picker" class="hw-date-picker" data-hw-locale="en-GB" data-hw-previous-label="Previous" data-hw-next-label="Next" data-hw-calendar-system-label="Calendar" data-hw-gregorian-label="Gregorian" data-hw-hijri-label="Hijri" data-hw-range-label="Range" data-hw-invalid-message="Not a date" data-hw-unsupported-message="Not shown" ${attributes}><input data-hw-date-input id="date" value="2026-10-20"><button type="button" data-hw-date-trigger>Open</button>
+const texts = 'aria-label="Date" data-hw-previous-label="Previous" data-hw-next-label="Next" data-hw-supported-range-label="Range"';
+const picker = (attributes = '') => `<div data-hw="date-picker" class="hw-date-picker" data-hw-locale="en-GB" data-hw-previous-label="Previous" data-hw-next-label="Next" data-hw-calendar-system-label="Calendar" data-hw-gregorian-label="Gregorian" data-hw-hijri-label="Hijri" data-hw-supported-range-label="Range" data-hw-invalid-message="Not a date" data-hw-unsupported-message="Not shown" ${attributes}><input data-hw-date-input id="date" value="2026-10-20"><button type="button" data-hw-date-trigger>Open</button>
   <dialog data-hw-date-dialog aria-labelledby="date-title"><h2 id="date-title">Choose a date</h2><div data-hw-date-calendar></div></dialog></div>`;
 
 it('[HEADING-03] Calendar: the month is an h3 by default and takes headingLevel or data-hw-heading-level, 1 to 6', () => {

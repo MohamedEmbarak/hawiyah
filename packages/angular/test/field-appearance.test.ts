@@ -6,7 +6,7 @@ import { page } from './fixtures/page';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
 afterEach(() => { TestBed.resetTestingModule(); document.body.replaceChildren(); });
-const dates = 'locale="en-SA" calendarLabel="Choose a date" openLabel="Open" closeLabel="Close" previousLabel="Previous" nextLabel="Next" calendarSystemLabel="Calendar" gregorianLabel="Gregorian" hijriLabel="Hijri" rangeLabel="Range" invalidMessage="Invalid" unsupportedMessage="Unsupported"';
+const dates = 'locale="en-SA" calendarLabel="Choose a date" openLabel="Open" closeLabel="Close" previousLabel="Previous" nextLabel="Next" calendarSystemLabel="Calendar" gregorianLabel="Gregorian" hijriLabel="Hijri" supportedRangeLabel="Range" invalidMessage="Invalid" unsupportedMessage="Unsupported"';
 const fields: [string, string][] = [
   ['hw-text-field', ''], ['hw-textarea', ''], ['hw-select', '[options]="[]"'], ['hw-password-field', 'showLabel="Show" hideLabel="Hide"'], ['hw-number-field', ''], ['hw-search-field', 'clearLabel="Clear" searchLabel="Search"'],
   ['hw-combobox', '[options]="[]" emptyMessage="None" [getResultsMessage]="text"'], ['hw-date-picker', dates],

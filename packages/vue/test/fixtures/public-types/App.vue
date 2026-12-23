@@ -42,7 +42,7 @@ defineExpose({ use });
   <!-- The native attributes that reach the control of a component with more than one element. -->
   <Rating id="a" label="Rating" :get-rating-label="text" name="a" form="f" />
   <Calendar id="b" locale="en" previous-label="Previous" next-label="Next" name="b" form="f" />
-  <DatePicker id="c" label="Date" locale="en" previous-label="Previous" next-label="Next" open-label="Open" close-label="Close" invalid-message="Not a date" unsupported-message="Outside the calendar" range-label="Range" calendar-label="Calendar" name="c" form="f" placeholder="2026-01-02" autocomplete="bday" />
+  <DatePicker id="c" label="Date" locale="en" previous-label="Previous" next-label="Next" open-label="Open" close-label="Close" invalid-message="Not a date" unsupported-message="Outside the calendar" supported-range-label="Range" calendar-label="Calendar" name="c" form="f" placeholder="2026-01-02" autocomplete="bday" />
   <PinInput id="d" label="Code" name="d" form="f" placeholder="000000" />
   <TagInput id="e" label="Tags" :get-remove-label="text" name="e" form="f" placeholder="Add a tag" />
   <MultiSelect id="f" label="Sites" search-label="Filter" empty-message="None" :get-results-message="text" :options="options" name="f" form="f" placeholder="City" />

@@ -13,7 +13,7 @@ export const accepted = <>
   <DataTable<Row> caption="Rows" emptyMessage="None" locale="en" rows={rows} columns={[{ key: 'name', label: 'Name', sortable: true, cell: (row, index) => `${index} ${row.name}` }]} sortKey="name" sortDirection="descending" onSortKeyChange={key => key} onSortDirectionChange={direction => direction} />
   <DataTable<Row> caption="Rows" emptyMessage="None" locale="en" rows={rows} columns={[{ key: 'name', label: 'Name' }]} defaultSortKey="name" defaultSortDirection="ascending" />
   <Calendar {...calendarTexts} />
-  <Calendar {...calendarTexts} calendar="islamic-umalqura" rangeLabel="Range" unsupportedMessage="Not shown" />
+  <Calendar {...calendarTexts} calendar="islamic-umalqura" supportedRangeLabel="Range" unsupportedMessage="Not shown" />
   <Stepper label="Progress" items={steps} completeLabel="Complete" upcomingLabel="Upcoming" />
   <Calendar label="Date" calendar="islamic-umalqura" />
   <Stepper label="Progress" items={steps} />

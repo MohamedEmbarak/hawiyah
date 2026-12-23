@@ -49,7 +49,7 @@ describe('calendar month', () => {
 });
 
 describe('date picker calendar switch', () => {
-  const picker = (attrs = '') => mount(`<div class="hw-date-picker" data-hw-locale="en" data-hw-previous-label="Previous" data-hw-next-label="Next" data-hw-range-label="Range" data-hw-invalid-message="Invalid" data-hw-unsupported-message="Unsupported" ${attrs}><input data-hw-date-input><button type="button" data-hw-date-trigger aria-label="Choose"></button><dialog data-hw-date-dialog aria-label="Choose"><div data-hw-date-calendar></div></dialog></div>`);
+  const picker = (attrs = '') => mount(`<div class="hw-date-picker" data-hw-locale="en" data-hw-previous-label="Previous" data-hw-next-label="Next" data-hw-supported-range-label="Range" data-hw-invalid-message="Invalid" data-hw-unsupported-message="Unsupported" ${attrs}><input data-hw-date-input><button type="button" data-hw-date-trigger aria-label="Choose"></button><dialog data-hw-date-dialog aria-label="Choose"><div data-hw-date-calendar></div></dialog></div>`);
   it('[SWITCH-01] calendarSwitchable=false renders no switch and asks for none of its texts', () => {
     let root = picker('data-hw-calendar-switchable="false"'); let controller = createDatePicker(root); expect(root.querySelector('.hw-calendar-options, .hw-calendar-switch')).toBeNull();
     expect(warnings('calendarSystemLabel') + warnings('gregorianLabel') + warnings('hijriLabel')).toBe(0); controller.destroy();

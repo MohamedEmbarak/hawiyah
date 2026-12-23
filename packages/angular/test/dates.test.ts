@@ -17,7 +17,7 @@ beforeAll(() => {
 afterEach(() => { vi.useRealTimers(); TestBed.resetTestingModule(); document.body.replaceChildren(); });
 
 const calendarText = 'locale="en-GB" dir="ltr" previousLabel="Previous month" nextLabel="Next month"';
-const pickerText = 'locale="en-GB" calendarLabel="Choose a date" openLabel="Open calendar" closeLabel="Close" previousLabel="Previous month" nextLabel="Next month" calendarSystemLabel="Calendar system" gregorianLabel="Gregorian" hijriLabel="Hijri" rangeLabel="Supported dates" invalidMessage="Enter a valid date." unsupportedMessage="Choose a date from 1900-04-30."';
+const pickerText = 'locale="en-GB" calendarLabel="Choose a date" openLabel="Open calendar" closeLabel="Close" previousLabel="Previous month" nextLabel="Next month" calendarSystemLabel="Calendar system" gregorianLabel="Gregorian" hijriLabel="Hijri" supportedRangeLabel="Supported dates" invalidMessage="Enter a valid date." unsupportedMessage="Choose a date from 1900-04-30."';
 /** Friday and Saturday. */
 const weekend = (value: string) => [5, 6].includes(new Date(`${value}T12:00:00Z`).getUTCDay());
 const day = (root: Element, value: string) => root.querySelector<HTMLButtonElement>(`.hw-calendar-day[data-date="${value}"]`)!;
@@ -69,7 +69,7 @@ describe('hw-calendar', () => {
   });
 
   it('[CALENDAR-05][R01] one status element after the grid announces a value the Umm al-Qura calendar cannot show', () => {
-    const { root, update } = page(`<hw-calendar label="Day" ${calendarText} rangeLabel="Supported dates" unsupportedMessage="Choose a date from 1900-04-30." [calendar]="calendar" [value]="value" />`, { calendar: 'islamic-umalqura', value: '1900-01-01' });
+    const { root, update } = page(`<hw-calendar label="Day" ${calendarText} supportedRangeLabel="Supported dates" unsupportedMessage="Choose a date from 1900-04-30." [calendar]="calendar" [value]="value" />`, { calendar: 'islamic-umalqura', value: '1900-01-01' });
     const status = () => root.querySelector('table.hw-calendar-grid + p[role=status]')!;
     expect(root.querySelectorAll('[role=status]')).toHaveLength(1); expect(status().className).toBe('hw-sr-only');
     expect(status().textContent).toBe('Choose a date from 1900-04-30.'); expect(status().querySelector('bdi[dir=ltr]')!.textContent).toBe('1900-04-30');
@@ -87,7 +87,7 @@ describe('hw-calendar', () => {
   it('[CALENDAR-08] a form never submits a date that the calendar rejects', () => {
     const show = (attributes: string, value = '2026-10-30') => submitted(page(`<form><hw-calendar label="Day" name="date" ${calendarText} value="${value}" ${attributes} /></form>`, { weekend }).root.querySelector('form')!);
     expect(show('')).toEqual(['date=2026-10-30']); expect(show('[isDateDisabled]="weekend"')).toEqual(['date=']); expect(show('max="2026-10-29"')).toEqual(['date=']);
-    expect(show('calendar="islamic-umalqura" rangeLabel="Supported dates" unsupportedMessage="Not shown."', '1900-01-01')).toEqual(['date=']);
+    expect(show('calendar="islamic-umalqura" supportedRangeLabel="Supported dates" unsupportedMessage="Not shown."', '1900-01-01')).toEqual(['date=']);
   });
 
   it('[CALENDAR-07] a value beyond max keeps the month; a cleared value puts the tab stop back on today', () => {
@@ -106,7 +106,7 @@ describe('hw-calendar', () => {
 
   it('[TEXT-01][TEXT-02][R01] unsupportedMessage is required only while the calendar is islamic-umalqura', () => {
     const warnings = missingTextWarnings();
-    const { root, update } = page(`<hw-calendar label="Day" ${calendarText} rangeLabel="Supported dates" [calendar]="calendar" value="1900-01-01" />`, { calendar: 'gregory' });
+    const { root, update } = page(`<hw-calendar label="Day" ${calendarText} supportedRangeLabel="Supported dates" [calendar]="calendar" value="1900-01-01" />`, { calendar: 'gregory' });
     expect(warnings).toEqual([]);
     update({ calendar: 'islamic-umalqura' }); update();
     expect(warnings.map(warning => warning.split('.')[0])).toEqual([`Hawiyah: hw-calendar requires "unsupportedMessage" when calendar is islamic-umalqura`]);

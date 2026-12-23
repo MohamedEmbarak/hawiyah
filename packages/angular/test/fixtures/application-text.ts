@@ -1,6 +1,6 @@
 // The text an application supplies. Hawiyah ships no strings, so the test pages pass their own:
 // one entry per component, holding the inputs that component needs for the text it renders.
-const calendar = { previousLabel: 'Previous month', nextLabel: 'Next month', rangeLabel: 'Supported dates' };
+const calendar = { previousLabel: 'Previous month', nextLabel: 'Next month', supportedRangeLabel: 'Supported dates' };
 export const text = {
   combobox: { emptyMessage: 'No results', requiredMessage: 'Select an option from the list.', getResultsMessage: (count: number) => `${count} results available` },
   passwordField: { showLabel: 'Show password', hideLabel: 'Hide password' },

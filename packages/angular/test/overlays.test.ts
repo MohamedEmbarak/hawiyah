@@ -108,7 +108,7 @@ describe('hw-tooltip', () => {
   });
 
   it('[overlays-14] the range information of an Umm al-Qura calendar is one named, focusable trigger described by its tooltip', () => {
-    const { root } = page(`<hw-calendar label="Day" locale="en-GB" calendar="islamic-umalqura" controlId="cal" previousLabel="Previous" nextLabel="Next" rangeLabel="Supported dates" unsupportedMessage="Outside the range" value="2026-10-28" />`);
+    const { root } = page(`<hw-calendar label="Day" locale="en-GB" calendar="islamic-umalqura" controlId="cal" previousLabel="Previous" nextLabel="Next" supportedRangeLabel="Supported dates" unsupportedMessage="Outside the range" value="2026-10-28" />`);
     const info = root.querySelector('hw-tooltip.hw-calendar-info')!, trigger = info.querySelector('.hw-calendar-info-icon')!;
     expect(info.classList.contains('hw-tooltip-anchor')).toBe(true); expect(info.querySelector('.hw-sr-only')).toBeNull();
     expect(trigger.getAttribute('role')).toBe('img'); expect(trigger.getAttribute('aria-label')).toBe('Supported dates'); expect(trigger.getAttribute('tabindex')).toBe('0'); expect(trigger.hasAttribute('aria-hidden')).toBe(false);

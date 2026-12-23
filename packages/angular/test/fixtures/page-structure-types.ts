@@ -8,7 +8,7 @@ import type { ContentNavigationItem } from '@hawiyah/angular';
 
 const imports = [HwCalendarComponent, HwComboboxComponent, HwContentNavigationComponent, HwDatePickerComponent, HwDescriptionListComponent, HwDialogComponent, HwDrawerComponent, HwEmptyStateComponent, HwFileUploadListComponent, HwInputEndDirective, HwInputGroupComponent, HwInputStartDirective, HwLinkDirective, HwNotificationListComponent, HwNumberFieldComponent, HwPageHeaderComponent, HwPasswordFieldComponent, HwPinInputComponent, HwPortalLayoutComponent, HwSearchFieldComponent, HwSelectComponent, HwStepperComponent, HwTabComponent, HwTabsComponent, HwTextareaComponent, HwTextFieldComponent, HwTimelineComponent, HwToastRegionComponent, HwTooltipComponent, HwTreeViewComponent];
 const month = 'locale="en-GB" previousLabel="Previous" nextLabel="Next"';
-const picker = `${month} calendarSystemLabel="Calendar" gregorianLabel="Gregorian" hijriLabel="Hijri" rangeLabel="Range" calendarLabel="Choose" openLabel="Open" closeLabel="Close" unsupportedMessage="Not shown" invalidMessage="Not a date"`;
+const picker = `${month} calendarSystemLabel="Calendar" gregorianLabel="Gregorian" hijriLabel="Hijri" supportedRangeLabel="Range" calendarLabel="Choose" openLabel="Open" closeLabel="Close" unsupportedMessage="Not shown" invalidMessage="Not a date"`;
 const layout = 'brand="Portal" skipLabel="Skip" menuLabel="Menu" navigationLabel="Main"';
 
 @Component({ selector: 'app-accepted', standalone: true, imports, template: `

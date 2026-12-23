@@ -272,9 +272,8 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
               index === 0 && monthButton("next", hasNext),
             ]),
             h("table", { class: "hw-calendar-grid", role: "grid", "aria-multiselectable": selection.range ? "true" : undefined, "aria-readonly": props.readonly || undefined, "aria-busy": props.loading ? "true" : undefined, "aria-labelledby": headingId }, [
-              h("thead", {}, h("tr", {}, weekdays.map(({ text, compact, name }) => h("th", { key: name, scope: "col" }, text === name && !compact ? text : [
-                h("span", { class: "hw-calendar-weekday", "aria-hidden": "true" }, text),
-                compact && h("span", { class: "hw-calendar-weekday-compact", "aria-hidden": "true" }, compact),
+              h("thead", {}, h("tr", {}, weekdays.map(({ text, compact, texts, name }) => h("th", { key: name, scope: "col" }, text === name && !compact ? text : [
+                h("span", { class: "hw-calendar-weekday", "aria-hidden": "true" }, compact ? [h("span", { "data-names": texts }, text), h("span", { class: "hw-calendar-weekday-compact" }, compact)] : text),
                 h("span", { class: "hw-sr-only" }, name),
               ])))),
               // A week is keyed by its first day, so that a day which stays keeps its element, and the focus with it.

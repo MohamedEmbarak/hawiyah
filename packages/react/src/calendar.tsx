@@ -221,7 +221,7 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
           {index === 0 && monthButton('next', view.hasNext)}
         </header>
         <table className="hw-calendar-grid" role="grid" aria-multiselectable={range ? true : undefined} aria-readonly={readOnly || undefined} aria-busy={loading || undefined} aria-labelledby={headingId}>
-          <thead><tr>{view.weekdays.map(({ text: visible, compact, name: full }) => <th key={full} scope="col">{visible === full && !compact ? visible : <><span className="hw-calendar-weekday" aria-hidden="true">{visible}</span>{compact && <span className="hw-calendar-weekday-compact" aria-hidden="true">{compact}</span>}<span className="hw-sr-only">{full}</span></>}</th>)}</tr></thead>
+          <thead><tr>{view.weekdays.map(({ text: visible, compact, texts, name: full }) => <th key={full} scope="col">{visible === full && !compact ? visible : <><span className="hw-calendar-weekday" aria-hidden="true">{compact ? <><span data-names={texts}>{visible}</span><span className="hw-calendar-weekday-compact">{compact}</span></> : visible}</span><span className="hw-sr-only">{full}</span></>}</th>)}</tr></thead>
           {/* A week is keyed by its first day: a day keeps its element, and the focus with it, when another calendar system puts its week in another row. */}
           <tbody>{shown.weeks.map(week => <tr key={week[0]!.day.value}>{week.map(cell => cell.empty ? <td key={cell.day.value} role="gridcell" /> : <td key={cell.day.value} role="gridcell" aria-selected={cell.day.selected} data-range={cell.day.range} data-preview={cell.preview}>{dayButton(cell, index)}</td>)}</tr>)}</tbody>
         </table>

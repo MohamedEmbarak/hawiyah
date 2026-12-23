@@ -151,12 +151,12 @@ Its two labelled thumbs remain focusable; read-only values still submit normally
   data-hw-month="2026-10-01" data-hw-min="2026-01-01" data-hw-max="2027-12-31"
   data-hw-calendar="gregory" data-hw-locale="en-GB" data-hw-name="date"
   aria-label="Choose an appointment date" data-hw-previous-label="Previous month"
-  data-hw-next-label="Next month" data-hw-range-label="Supported Hijri range"
+  data-hw-next-label="Next month" data-hw-supported-range-label="Supported Hijri range"
   data-hw-unsupported-message="This date is outside the supported Hijri range."></div>
 <div class="hw-date-picker" data-hw="date-picker" data-hw-calendar="islamic-umalqura" data-hw-locale="ar-SA"
   data-hw-calendar-label="اختر موعدًا" data-hw-previous-label="الشهر السابق" data-hw-next-label="الشهر التالي"
   data-hw-calendar-system-label="نظام التقويم" data-hw-gregorian-label="ميلادي" data-hw-hijri-label="هجري"
-  data-hw-range-label="النطاق الهجري المدعوم" data-hw-invalid-message="أدخل تاريخًا صحيحًا."
+  data-hw-supported-range-label="النطاق الهجري المدعوم" data-hw-invalid-message="أدخل تاريخًا صحيحًا."
   data-hw-unsupported-message="هذا التاريخ خارج النطاق الهجري المدعوم.">
   <label class="hw-label" for="appointment">Appointment</label>
   <div class="hw-date-picker-control"><input class="hw-input" id="appointment" type="text" placeholder="YYYY-MM-DD" data-hw-date-input name="appointment" required aria-describedby="appointment-hint">
@@ -252,7 +252,7 @@ the calendar root in the dialog body; a standalone Calendar has none (call
 systems preserves the ISO selection and keeps an open picker open.
 Numeric Hijri fields come from the pinned published HijriDate reference, with
 supported Gregorian range 1924-08-01 through 2077-11-16. The UI shows this range
-after `rangeLabel`; unsupported selections are preserved. A Calendar has one
+after `supportedRangeLabel`; unsupported selections are preserved. A Calendar has one
 `p.hw-sr-only[role=status]` after its grid, empty from the first render, that holds
 `unsupportedMessage` (required while the calendar is `islamic-umalqura`) while the
 value cannot be shown. DatePicker writes the message for a malformed,
@@ -269,7 +269,7 @@ Direct Calendar options include `value`, `month`, `min`, `max`, `locale`, `calen
 `weekStartsOn`, `disabled`, `readOnly`, `name`, `isDateDisabled`, `onValueChange`,
 `onSelect`, `onMonthChange` (once, when browsing or a form reset shows another month;
 an ISO date inside it) and `onCalendarChange`, plus the texts `label`, `previousLabel`,
-`nextLabel`, `rangeLabel`, `unsupportedMessage` and the optional `getDayLabel(value)`.
+`nextLabel`, `supportedRangeLabel`, `unsupportedMessage` and the optional `getDayLabel(value)`.
 The month is a heading: `headingLevel` (or `data-hw-heading-level`), 1 to 6, is its
 level in a Calendar (default 3) and the level of your dialog title in a DatePicker
 (default 2), where the month is one level below it. `locale` (or

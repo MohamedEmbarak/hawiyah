@@ -59,9 +59,13 @@ export interface CalendarViewMonth {
   weeks: CalendarCell[][];
 }
 export interface CalendarWeekday {
-  /** What stands above the days, and what a small calendar shows in its place when it is long. */
+  /** What stands above the days. */
   text: string;
+  /** When that is long, what a small calendar shows in its place, and the text of all seven days, each on a line of its own:
+   * the style sheet measures the widest of them, so that the seven change together. */
   compact?: string;
+  texts?: string;
+  /** The full name. */
   name: string;
 }
 export interface CalendarView {
@@ -98,7 +102,7 @@ function drawMonth(month: number, now: string, { calendar = 'gregory', locale, w
   const data = getCalendarMonth({ month: firstDayOf(month, calendar), calendar, locale, weekStartsOn, weekdayFormat, fixedWeeks: true });
   const letters = (names: string[], most: number) => names.every(name => [...name].length <= most);
   const short = letters(data.weekdays, 4) ? undefined : weekdayNames(locale, 'short', weekStartsOn), compact = short && (letters(short, 4) ? short : weekdayNames(locale, 'narrow', weekStartsOn));
-  const drawn = { month: data, weekdays: data.weekdays.map((text, index) => ({ text, compact: compact?.[index], name: data.weekdayNames[index]! })) };
+  const drawn = { month: data, weekdays: data.weekdays.map((text, index): CalendarWeekday => ({ text, ...(compact && { compact: compact[index], texts: data.weekdays.join('\n') }), name: data.weekdayNames[index]! })) };
   if (drawnMonths.size > 23) drawnMonths.clear();
   drawnMonths.set(key, drawn);
   return drawn;

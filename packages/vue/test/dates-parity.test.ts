@@ -82,7 +82,7 @@ it('[CALENDAR-08] a form never submits a date that the calendar rejects', async 
   expect(submitted()).toBe('2026-10-30');
   props.value = { isDateDisabled: weekend }; await settle(); expect(submitted()).toBe('');
   props.value = { max: '2026-10-29' }; await settle(); expect(submitted()).toBe('');
-  props.value = { modelValue: '1900-01-01', calendar: 'islamic-umalqura', rangeLabel: 'Supported dates', unsupportedMessage: 'Not shown.' }; await settle(); expect(submitted()).toBe('');
+  props.value = { modelValue: '1900-01-01', calendar: 'islamic-umalqura', supportedRangeLabel: 'Supported dates', unsupportedMessage: 'Not shown.' }; await settle(); expect(submitted()).toBe('');
 });
 
 it('[CALENDAR-07] a value beyond max keeps the month; a cleared value puts the tab stop back on today', async () => {

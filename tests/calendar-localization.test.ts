@@ -27,14 +27,14 @@ const copy = {
   ar: {
     label: 'التاريخ', calendarLabel: 'اختر التاريخ', previousLabel: 'الشهر السابق', nextLabel: 'الشهر التالي',
     openLabel: 'فتح التقويم', closeLabel: 'إغلاق التقويم', calendarSystemLabel: 'نظام التقويم',
-    gregorianLabel: 'ميلادي', hijriLabel: 'هجري · أم القرى', rangeLabel: 'التواريخ الهجرية المدعومة',
+    gregorianLabel: 'ميلادي', hijriLabel: 'هجري · أم القرى', supportedRangeLabel: 'التواريخ الهجرية المدعومة',
     invalidMessage: 'أدخل تاريخًا ميلاديًا متاحًا بصيغة YYYY-MM-DD.',
     unsupportedMessage: `يدعم تقويم أم القرى التواريخ من ${UMALQURA_MIN_DATE} إلى ${UMALQURA_MAX_DATE}. تبقى القيمة الميلادية بصيغة ISO دون تغيير.`,
   },
   en: {
     label: 'Date', calendarLabel: 'Choose date', previousLabel: 'Previous month', nextLabel: 'Next month',
     openLabel: 'Open calendar', closeLabel: 'Close calendar', calendarSystemLabel: 'Calendar system',
-    gregorianLabel: 'Gregorian', hijriLabel: 'Hijri · Umm al-Qura', rangeLabel: 'Supported Hijri dates',
+    gregorianLabel: 'Gregorian', hijriLabel: 'Hijri · Umm al-Qura', supportedRangeLabel: 'Supported Hijri dates',
     invalidMessage: 'Enter an available Gregorian date in YYYY-MM-DD format.',
     unsupportedMessage: `Umm al-Qura is available from ${UMALQURA_MIN_DATE} through ${UMALQURA_MAX_DATE}. The selected ISO date is unchanged.`,
   },
@@ -125,7 +125,7 @@ it('vanilla navigation renders the supplied copy independently of the explicit l
     expect(root.querySelector('.hw-calendar-next')?.getAttribute('aria-label')).toBe(texts.nextLabel);
     // The Gregorian / Hijri switch and its three texts belong to DatePicker, never to a standalone Calendar.
     expect(root.querySelector('.hw-calendar-switch, .hw-calendar-options')).toBeNull();
-    expect(root.querySelector('.hw-calendar-info-icon')?.getAttribute('aria-label')).toBe(texts.rangeLabel);
+    expect(root.querySelector('.hw-calendar-info-icon')?.getAttribute('aria-label')).toBe(texts.supportedRangeLabel);
     expect(api.value).toBe(initial); api.destroy();
   }
 }, 15000);

@@ -9,7 +9,7 @@
 :where(
   hw-field, hw-text-field, hw-textarea, hw-select, hw-checkbox, hw-switch, hw-radio-group, hw-checkbox-group, hw-number-field, hw-slider, hw-range-slider,
   hw-combobox, hw-password-field, hw-search-field, hw-pin-input, hw-tag-input, hw-multi-select, hw-file-dropzone, hw-file-upload, hw-file-upload-list,
-  hw-calendar, hw-date-picker, hw-accordion, hw-collapsible,
+  hw-calendar, hw-range-calendar, hw-date-picker, hw-accordion, hw-collapsible,
   hw-tree-view, hw-tabs, hw-secondary-nav, hw-pagination, hw-breadcrumb, hw-stepper, hw-service-details,
   hw-summary-list, hw-summary-card, hw-confirmation-panel, hw-step-progress,
   hw-filter-panel, hw-filter-group, hw-results-view,

@@ -18,7 +18,7 @@ const content = (t: FixtureContext['t'], lang: string) => ({
   approved: statuses(t)[2]!.label, reset: t('Reset', 'استعادة القيم'),
   date: {
     locale: lang, placeholder: 'YYYY-MM-DD', calendarLabel: t('Choose a date', 'اختيار التاريخ'), openLabel: t('Open the calendar', 'فتح التقويم'), closeLabel: t('Close', 'إغلاق'), previousLabel: t('Previous month', 'الشهر السابق'), nextLabel: t('Next month', 'الشهر التالي'),
-    calendarSystemLabel: t('Calendar system', 'نظام التقويم'), gregorianLabel: t('Gregorian', 'ميلادي'), hijriLabel: t('Hijri (Umm al-Qura)', 'هجري (أم القرى)'), rangeLabel: t('Supported range', 'النطاق المدعوم'),
+    calendarSystemLabel: t('Calendar system', 'نظام التقويم'), gregorianLabel: t('Gregorian', 'ميلادي'), hijriLabel: t('Hijri (Umm al-Qura)', 'هجري (أم القرى)'), supportedRangeLabel: t('Supported range', 'النطاق المدعوم'),
     invalidMessage: t('Enter a date in the form YYYY-MM-DD.', 'أدخل التاريخ بالصيغة YYYY-MM-DD.'), unsupportedMessage: t('This date is outside the supported Umm al-Qura range.', 'هذا التاريخ خارج النطاق المدعوم لتقويم أم القرى.'),
   },
 });
@@ -70,7 +70,7 @@ const fixture: FixtureCase = {
   },
   angular(root, { t, lang }) {
     const text = content(t, lang);
-    const date = '[locale]="text.date.locale" [placeholder]="text.date.placeholder" [calendarLabel]="text.date.calendarLabel" [openLabel]="text.date.openLabel" [closeLabel]="text.date.closeLabel" [previousLabel]="text.date.previousLabel" [nextLabel]="text.date.nextLabel" [calendarSystemLabel]="text.date.calendarSystemLabel" [gregorianLabel]="text.date.gregorianLabel" [hijriLabel]="text.date.hijriLabel" [rangeLabel]="text.date.rangeLabel" [invalidMessage]="text.date.invalidMessage" [unsupportedMessage]="text.date.unsupportedMessage"';
+    const date = '[locale]="text.date.locale" [placeholder]="text.date.placeholder" [calendarLabel]="text.date.calendarLabel" [openLabel]="text.date.openLabel" [closeLabel]="text.date.closeLabel" [previousLabel]="text.date.previousLabel" [nextLabel]="text.date.nextLabel" [calendarSystemLabel]="text.date.calendarSystemLabel" [gregorianLabel]="text.date.gregorianLabel" [hijriLabel]="text.date.hijriLabel" [supportedRangeLabel]="text.date.supportedRangeLabel" [invalidMessage]="text.date.invalidMessage" [unsupportedMessage]="text.date.unsupportedMessage"';
     @Component({
       selector: 'fixture-native-filters',
       standalone: true,

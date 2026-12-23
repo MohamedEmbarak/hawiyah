@@ -47,7 +47,7 @@ const pick = (selector: string) => (host: HTMLElement) => host.querySelector<HTM
 const accept = (kind: string) => (host: HTMLElement) => { for (const input of host.querySelectorAll('input')) input.setCustomValidity(''); event(host.querySelector('input')!, kind); };
 const options = [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }];
 const label = '<label class="hw-label" for="field">Field</label>', common = 'id="field" name="field"';
-const date = { locale: 'en-GB', calendarLabel: 'Choose a date', openLabel: 'Open', closeLabel: 'Close', previousLabel: 'Previous', nextLabel: 'Next', calendarSystemLabel: 'Calendar', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri', rangeLabel: 'Range', invalidMessage: 'Enter a valid date.', unsupportedMessage: 'Unsupported' };
+const date = { locale: 'en-GB', calendarLabel: 'Choose a date', openLabel: 'Open', closeLabel: 'Close', previousLabel: 'Previous', nextLabel: 'Next', calendarSystemLabel: 'Calendar', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri', supportedRangeLabel: 'Range', invalidMessage: 'Enter a valid date.', unsupportedMessage: 'Unsupported' };
 const dateAttributes = Object.entries(date).map(([name, value]) => `data-hw-${name.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}="${value}"`).join(' ');
 
 const controls: Record<string, Control> = {

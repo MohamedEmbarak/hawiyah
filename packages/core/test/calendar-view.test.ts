@@ -77,9 +77,10 @@ describe('getCalendarView', () => {
 
   it('[CALENDAR-16] names the weekdays in full, and shortens a long name for a small calendar', () => {
     const heads = (options: Partial<CalendarViewOptions>) => show(options).weekdays[3]!;
-    expect(heads({})).toEqual({ text: 'Wed', compact: undefined, name: 'Wednesday' }); expect(heads({ weekdayFormat: 'long' })).toEqual({ text: 'Wednesday', compact: 'Wed', name: 'Wednesday' });
-    expect(heads({ weekdayFormat: 'narrow' })).toEqual({ text: 'W', compact: undefined, name: 'Wednesday' }); expect(show({ weekStartsOn: 1 }).weekdays[0]!.name).toBe('Monday');
-    const arabic = heads({ locale: 'ar-SA' }); expect(arabic.text).toBe(arabic.name); expect([...arabic.compact!]).toHaveLength(1);
+    expect(heads({})).toEqual({ text: 'Wed', name: 'Wednesday' }); expect(heads({ weekdayFormat: 'narrow' })).toEqual({ text: 'W', name: 'Wednesday' });
+    // The style sheet measures the longest of the seven names, so each day holds them all.
+    expect(heads({ weekdayFormat: 'long' })).toEqual({ text: 'Wednesday', compact: 'Wed', texts: 'Sunday\nMonday\nTuesday\nWednesday\nThursday\nFriday\nSaturday', name: 'Wednesday' }); expect(show({ weekStartsOn: 1 }).weekdays[0]!.name).toBe('Monday');
+    const arabic = heads({ locale: 'ar-SA' }); expect(arabic.text).toBe(arabic.name); expect([...arabic.compact!]).toHaveLength(1); expect(arabic.texts!.split('\n')).toHaveLength(7);
   });
 
   it('[RANGE-CALENDAR-02] shows the places of a range, and the choice up to the reached day', () => {

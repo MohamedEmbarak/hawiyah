@@ -112,7 +112,7 @@ describe('calendar month', () => {
 });
 
 describe('date picker calendar', () => {
-  const texts = 'label="Date" locale="en-GB" calendarLabel="Choose a date" openLabel="Open calendar" closeLabel="Close" previousLabel="Previous" nextLabel="Next" rangeLabel="Range" invalidMessage="Invalid" unsupportedMessage="Unsupported"';
+  const texts = 'label="Date" locale="en-GB" calendarLabel="Choose a date" openLabel="Open calendar" closeLabel="Close" previousLabel="Previous" nextLabel="Next" supportedRangeLabel="Range" invalidMessage="Invalid" unsupportedMessage="Unsupported"';
   it('[SWITCH-01] calendarSwitchable=false renders no switch and asks for none of its texts', () => {
     const { root } = page(`<hw-date-picker ${texts} [calendarSwitchable]="false" calendar="islamic-umalqura" />`); expect(root.querySelector('.hw-calendar-options, .hw-calendar-switch')).toBeNull();
   });

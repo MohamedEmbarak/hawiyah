@@ -25,7 +25,7 @@ const content = (lang: Language) => {
       nextLabel: t('Next', 'التالي'),
       jumpLabel: t('Go to page', 'الانتقال إلى صفحة'),
       goLabel: t('Go', 'انتقال'),
-      rangeLabel: t('Dates that the Hijri calendar covers', 'التواريخ التي يشملها التقويم الهجري'),
+      supportedRangeLabel: t('Dates that the Hijri calendar covers', 'التواريخ التي يشملها التقويم الهجري'),
       unsupportedMessage: t('This date is outside the Hijri calendar.', 'هذا التاريخ خارج نطاق التقويم الهجري.'),
       getPageLabel: t('Page {page}', 'الصفحة {page}'),
       getGapLabel: (start, end) => t(`Pages ${start} to ${end}`, `الصفحات من ${start} إلى ${end}`),

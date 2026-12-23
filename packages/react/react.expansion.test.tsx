@@ -5,8 +5,8 @@ import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { formatCalendarDate, moveCalendarDate, UMALQURA_MIN_DATE, UMALQURA_MAX_DATE } from '@hawiyah/core';
 import { Button, Calendar, CookieConsent, DataTable, DatePicker, Feedback, Menu, MultiSelect, PinInput, Popover, RangeSlider, SearchField, TagInput, ToastRegion, ToggleGroup, TreeView } from './src/index.js';
-const calendarTexts = { label: 'Calendar', previousLabel: 'Previous month', nextLabel: 'Next month', rangeLabel: 'Supported Hijri dates' };
-const pickerTexts = { locale: 'en-SA', calendarLabel: 'Choose date', openLabel: 'Open calendar', closeLabel: 'Close calendar', previousLabel: 'Previous month', nextLabel: 'Next month', calendarSystemLabel: 'Calendar system', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri · Umm al-Qura', rangeLabel: 'Supported Hijri dates', invalidMessage: 'Enter an available Gregorian date as YYYY-MM-DD.', unsupportedMessage: `Hijri dates are available from ${UMALQURA_MIN_DATE} to ${UMALQURA_MAX_DATE}.` };
+const calendarTexts = { label: 'Calendar', previousLabel: 'Previous month', nextLabel: 'Next month', supportedRangeLabel: 'Supported Hijri dates' };
+const pickerTexts = { locale: 'en-SA', calendarLabel: 'Choose date', openLabel: 'Open calendar', closeLabel: 'Close calendar', previousLabel: 'Previous month', nextLabel: 'Next month', calendarSystemLabel: 'Calendar system', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri · Umm al-Qura', supportedRangeLabel: 'Supported Hijri dates', invalidMessage: 'Enter an available Gregorian date as YYYY-MM-DD.', unsupportedMessage: `Hijri dates are available from ${UMALQURA_MIN_DATE} to ${UMALQURA_MAX_DATE}.` };
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let container: HTMLDivElement; let root: Root;

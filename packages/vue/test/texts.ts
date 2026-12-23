@@ -1,5 +1,5 @@
 // Application text used by the tests. Hawiyah ships no built-in strings, so every test supplies its own.
-const monthText = { locale: 'en-US', previousLabel: 'Previous month', nextLabel: 'Next month', unsupportedMessage: 'This date is outside the supported Umm al-Qura range.', rangeLabel: 'Supported Hijri range' } as const;
+const monthText = { locale: 'en-US', previousLabel: 'Previous month', nextLabel: 'Next month', unsupportedMessage: 'This date is outside the supported Umm al-Qura range.', supportedRangeLabel: 'Supported Hijri range' } as const;
 export const calendarText = { ...monthText, label: 'Calendar' } as const;
 export const datePickerText = {
   ...monthText, calendarSystemLabel: 'Calendar system', gregorianLabel: 'Gregorian', hijriLabel: 'Hijri',
