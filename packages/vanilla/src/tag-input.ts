@@ -1,6 +1,6 @@
 import { normalizeSearch, observeFieldValue, observeFormReset, prepareRemovalFocus, sameValue } from '@hawiyah/core';
 import { createCleanup, isDisabled, observeFailedSubmission, setOwnValidity } from '@hawiyah/core/internal';
-import { emit, eventElement, readOnly, remember, rememberValidity, required, requireText, templated, text, validityMessage, writeText } from './dom.js';
+import { emit, eventElement, focusOn, readOnly, remember, rememberValidity, required, requireText, templated, text, validityMessage, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
 import type { ValueController } from './value-controller.js';
 
@@ -100,5 +100,5 @@ export function createTagInput(root: HTMLElement, options: TagInputOptions = {})
     }
     scope.add(() => observer.disconnect());
   }
-  render(); return { get value() { return [...value]; }, add, remove, destroy: () => scope.destroy() };
+  render(); return { get value() { return [...value]; }, add, remove, focus: focusOn(scope, () => input), destroy: () => scope.destroy() };
 }

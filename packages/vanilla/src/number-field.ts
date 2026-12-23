@@ -1,7 +1,7 @@
 import { observeFieldValue, observeFormReset, sameValue } from '@hawiyah/core';
 import { createCleanup, isNumberStepLimit, requireText, stepNumberInput } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
-import { emit, named, readOnly, remember, required, text, writeText } from './dom.js';
+import { emit, focusOn, named, readOnly, remember, required, text, writeText } from './dom.js';
 import type { ValueController } from './value-controller.js';
 
 /** The step buttons are optional authored markup, both or neither. Their names: the authored aria-label or text, else the option,
@@ -56,6 +56,6 @@ export function createNumberField(root: HTMLElement, options: NumberFieldOptions
   return {
     get value() { return read(); },
     setValue(value) { if (scope.destroyed) return; input.value = value === null ? '' : String(value); previous = read(); presence.refresh(); mark.refresh(); render(); },
-    destroy: () => scope.destroy(),
+    focus: focusOn(scope, () => input), destroy: () => scope.destroy(),
   };
 }

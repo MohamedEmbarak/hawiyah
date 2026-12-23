@@ -7,7 +7,7 @@ import { observeHost } from './platform';
 
 /** The scrolling area around a table whose rows the application writes itself: `<div hwTableWrap><table hwTable>…</table></div>`.
  * It is a tab stop, with a role and the caption of the table as its name, only while it hides something at one of its sides. */
-@Directive({selector: '[hwTableWrap]', standalone: true, host: {
+@Directive({selector: '[hwTableWrap]', exportAs: 'hwTableWrap', standalone: true, host: {
   class: 'hw-table-wrap', '[attr.data-responsive]': "responsive === 'stack' ? 'stack' : null", '[attr.data-stack-at]': "responsive === 'stack' ? stackAt : null",
   '[attr.data-container]': "container ? null : 'false'", '[attr.data-max-height]': "maxHeight ? 'true' : null", '[style.--hw-table-max-block-size]': 'maxHeight || null',
 }})
@@ -45,7 +45,7 @@ export class HwTableWrapDirective implements AfterContentChecked {
 }
 
 /** The look of a table whose rows the application writes itself. Its scrolling area is `[hwTableWrap]` around it. */
-@Directive({selector: 'table[hwTable]', standalone: true, host: {
+@Directive({selector: 'table[hwTable]', exportAs: 'hwTable', standalone: true, host: {
   class: 'hw-table', '[attr.role]': "wrap?.responsive === 'stack' ? 'table' : null", '[attr.data-variant]': 'variant', '[attr.data-size]': 'size', '[attr.data-dividers]': 'dividers', '[attr.data-sticky-header]': "stickyHeader ? 'true' : null",
 }})
 export class HwTableDirective implements DoCheck {

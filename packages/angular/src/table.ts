@@ -8,7 +8,7 @@ import { tableTemplate } from './table-templates';
 export type { HwTableCellContext, HwTableColumn, HwTableRow, HwTableRowProps } from './table-frame';
 
 /** A table of `columns` and `rows`. For rows that the application writes itself there is `table[hwTable]`. */
-@Component({selector: 'hw-table', standalone: true, imports: [NgTemplateOutlet, HwTableRowDirective], template: tableTemplate(false)})
+@Component({selector: 'hw-table', exportAs: 'hwTable', standalone: true, imports: [NgTemplateOutlet, HwTableRowDirective], template: tableTemplate(false)})
 export class HwTableComponent<Row extends object = HwTableRow> extends HwTableFrame<Row> {
   /** Name of the table and of its scrolling area. Required, unless `captionTemplate` or aria-label names the table. */
   @Input() caption = '';
