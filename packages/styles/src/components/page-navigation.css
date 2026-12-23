@@ -1,0 +1,45 @@
+/* PageNavigation: the page before and the page after this one, at the end of a page that belongs to a series, such as the
+   pages of a guide. One markup in the four adapters, and HTML by hand needs no script:
+   <nav class="hw-page-navigation" aria-label="Pages of the guide">
+     <a class="hw-page-navigation-link" data-hw-previous rel="prev" href="/guide/conditions">
+       <span class="hw-icon" data-icon="arrow-left-01" data-directional="true" aria-hidden="true"></span>
+       <span class="hw-page-navigation-direction">Previous page</span> <span class="hw-page-navigation-title">Conditions</span>
+     </a>
+     <a class="hw-page-navigation-link" data-hw-next rel="next" href="/guide/fees">
+       <span class="hw-icon" data-icon="arrow-right-01" data-directional="true" aria-hidden="true"></span>
+       <span class="hw-page-navigation-direction">Next page</span> <span class="hw-page-navigation-title">Fees</span>
+     </a>
+   </nav>
+   The direction and the title name the link, so the space between them stays. The title is optional. The first page has no
+   link to a previous one and the last page none to a next one; the other link keeps its side. The links stand one above the
+   other, and side by side from 40rem. */
+:where(hw-page-navigation):where(:not([hidden], :empty)) { display: block; }
+/* Without a page on either side the component renders nothing, and its host takes no place in a grid. */
+:where(hw-page-navigation:empty) { display: none; }
+.hw-page-navigation { display: grid; gap: var(--hw-space-3); }
+.hw-page-navigation[hidden] { display: none; }
+.hw-page-navigation-link {
+  --hw-icon-context-size: 1.25rem;
+  box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: center; column-gap: var(--hw-space-3);
+  min-block-size: 44px; padding: var(--hw-space-3) var(--hw-space-4);
+  border: 1px solid var(--hw-on-color, var(--hw-color-border)); border-radius: var(--hw-radius-sm);
+  color: var(--hw-on-color, var(--hw-color-text)); line-height: 1.5rem; text-decoration: none; overflow-wrap: anywhere;
+  transition: background-color var(--hw-duration-fast);
+}
+.hw-page-navigation-link > * { grid-column: 2; }
+.hw-page-navigation-link > .hw-icon { grid-area: 1 / 1 / span 2; }
+.hw-page-navigation-direction { color: var(--hw-on-color, var(--hw-color-text-muted)); font-size: var(--hw-text-sm); }
+/* The title, or the direction where it stands alone. */
+.hw-page-navigation-title, .hw-page-navigation-direction:last-child { color: inherit; font-size: var(--hw-text-md); font-weight: var(--hw-weight-semibold); }
+.hw-page-navigation-link[data-hw-next] { grid-template-columns: minmax(0, 1fr) auto; text-align: end; }
+.hw-page-navigation-link[data-hw-next] > * { grid-column: 1; }
+.hw-page-navigation-link[data-hw-next] > .hw-icon { grid-column: 2; }
+@media (min-width: 40rem) {
+  .hw-page-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hw-page-navigation-link[data-hw-next] { grid-column: 2; }
+}
+@media (hover: hover) { .hw-page-navigation-link:hover { background: var(--hw-on-color-hover, var(--hw-color-surface-hover)); } }
+.hw-page-navigation-link:focus-visible { outline: var(--hw-focus-width) solid var(--hw-on-color, var(--hw-color-focus-contrast)); outline-offset: var(--hw-focus-offset); }
+.hw-page-navigation-link:active { background: var(--hw-on-color-pressed, var(--hw-color-action-outline-active)); }
+.hw-page-navigation-link:active > .hw-page-navigation-direction { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .hw-page-navigation-link { transition: none; } }

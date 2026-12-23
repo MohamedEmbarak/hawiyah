@@ -35,7 +35,9 @@ into the menu. An `icon` of a tab is 14px, like the text, and stands 8px before 
 
 The source has no actions beside the tabs either, and its tabs always stand at the start.
 Actions of a page or a card stand at the end of the row, over the same rail, and leave at
-least half of the row to the tabs; under a column they stand below it. `align` sets the tabs
+least half of the row to the tabs. On a page narrower than 40rem they keep their size, and go
+to a line of their own where the first tab would lose its room; under a column they stand
+below it. `align` sets the tabs
 in the center or at the end, or shares the whole width among them.
 
 The source's global `.disabled` rules apply a disabled background and underline

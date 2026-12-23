@@ -614,6 +614,8 @@ form input is needed. See [rating evidence and API](../../docs/nic-rating.md).
 Collapsible uses details/summary. Link, IconButton, ButtonGroup, Chip,
 DescriptionList, Stat, Timeline, Meter, AvatarGroup, ServiceCard, ServiceDetails,
 PortalHeader/Footer and NotificationList use semantic HTML and matching CSS.
+PageNavigation, the links to the page before and the page after this one, is a `nav` with
+one or two links; its markup stands in the README, "Markup of the static components".
 Layout primitives use the documented core `layoutStyles` API and CSS variables.
 None of these static/native recipes needs enhancement or fabricated backend work.
 

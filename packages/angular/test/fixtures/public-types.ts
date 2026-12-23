@@ -1,7 +1,7 @@
 // Compiled by public-members.test.ts with the Angular compiler; no test imports it.
 // Accepted binds every list input, accepted() calls every documented method, and each line of rejected uses a member that is not public.
 import { Component, signal } from '@angular/core';
-import { HwAccordionComponent, HwCheckboxGroupComponent, HwComboboxComponent, HwConfirmationPanelComponent, HwCopyButtonComponent, HwDateFieldsComponent, HwDialogComponent, HwDrawerComponent, HwErrorSummaryComponent, HwFileDropzoneComponent, HwFileUploadComponent, HwIconButtonComponent, HwIdentifierFieldComponent, HwMenuComponent, HwMultiSelectComponent, HwNavigationDrawerComponent, HwPopoverComponent, HwPortalHeaderComponent, HwRangeSliderComponent, HwResultsViewComponent, HwSearchFieldComponent, HwTabComponent, HwTabContentDirective, HwTabLabelDirective, HwTabsComponent, HwTagInputComponent, HwTextFieldComponent, HwToggleGroupComponent, HwTreeViewComponent } from '@hawiyah/angular';
+import { HwAccordionComponent, HwCheckboxGroupComponent, HwComboboxComponent, HwConfirmationPanelComponent, HwCopyButtonComponent, HwDateFieldsComponent, HwDialogComponent, HwDrawerComponent, HwErrorSummaryComponent, HwFileDropzoneComponent, HwFileUploadComponent, HwIconButtonComponent, HwIdentifierFieldComponent, HwMenuComponent, HwMultiSelectComponent, HwNavigationDrawerComponent, HwPageNavigationComponent, HwPopoverComponent, HwPortalHeaderComponent, HwRangeSliderComponent, HwResultsViewComponent, HwSearchFieldComponent, HwTabComponent, HwTabContentDirective, HwTabLabelDirective, HwTabsComponent, HwTagInputComponent, HwTextFieldComponent, HwToggleGroupComponent, HwTreeViewComponent } from '@hawiyah/angular';
 
 const group = 'label="Sites" [options]="options"';
 const search = `${group} searchLabel="Filter" emptyMessage="None" [getResultsMessage]="count"`;
@@ -9,7 +9,7 @@ const tags = 'label="Tags" [getRemoveLabel]="name"';
 const tree = 'label="Sections" [items]="[]" [getExpandLabel]="node" [getCollapseLabel]="node"';
 const range = 'label="Fee" lowerLabel="From" upperLabel="To"';
 
-@Component({ selector: 'app-accepted', standalone: true, imports: [HwAccordionComponent, HwCheckboxGroupComponent, HwFileDropzoneComponent, HwFileUploadComponent, HwMultiSelectComponent, HwRangeSliderComponent, HwTabComponent, HwTabContentDirective, HwTabLabelDirective, HwTabsComponent, HwTagInputComponent, HwToggleGroupComponent, HwTreeViewComponent], template: `
+@Component({ selector: 'app-accepted', standalone: true, imports: [HwAccordionComponent, HwCheckboxGroupComponent, HwFileDropzoneComponent, HwFileUploadComponent, HwMultiSelectComponent, HwPageNavigationComponent, HwRangeSliderComponent, HwTabComponent, HwTabContentDirective, HwTabLabelDirective, HwTabsComponent, HwTagInputComponent, HwToggleGroupComponent, HwTreeViewComponent], template: `
 <hw-checkbox-group ${group} [value]="given" (valueChange)="held = $event" /><hw-checkbox-group ${group} [(value)]="held" /><hw-checkbox-group ${group} [(value)]="signalled" />
 <hw-multi-select ${search} [value]="given" (valueChange)="held = $event" /><hw-multi-select ${search} [(value)]="held" /><hw-multi-select ${search} [(value)]="signalled" />
 <hw-tag-input ${tags} [value]="given" (valueChange)="held = $event" /><hw-tag-input ${tags} [(value)]="held" /><hw-tag-input ${tags} [(value)]="signalled" />
@@ -19,7 +19,8 @@ const range = 'label="Fee" lowerLabel="From" upperLabel="To"';
 <hw-file-upload label="Files" [value]="givenFiles" (valueChange)="files = $event" /><hw-file-upload label="Files" [(value)]="files" />
 <hw-file-dropzone label="Files" dropLabel="Drop" [value]="givenFiles" (valueChange)="files = $event" (rejected)="files = $event" /><hw-file-dropzone label="Files" dropLabel="Drop" [(value)]="files" />
 <hw-range-slider ${range} [value]="givenPair" (valueChange)="pair = $event" /><hw-range-slider ${range} [(value)]="pair" />
-<hw-tabs label="Request" overflowLabel="More sections" align="fill" mount="visited"><button type="button" hwTabsActions>Print</button><hw-tab value="files" label="Files"><ng-template hwTabLabel let-selected>{{ state(selected) }}</ng-template><ng-template hwTabContent>Files</ng-template></hw-tab></hw-tabs>` })
+<hw-tabs label="Request" overflowLabel="More sections" align="fill" mount="visited"><button type="button" hwTabsActions>Print</button><hw-tab value="files" label="Files"><ng-template hwTabLabel let-selected>{{ state(selected) }}</ng-template><ng-template hwTabContent>Files</ng-template></hw-tab></hw-tabs>
+<hw-page-navigation label="Pages of the guide" [previous]="{ href: '/start', label: 'Previous page' }" [next]="{ href: '/fees', label: 'Next page', title: 'Fees' }" />` })
 export class Accepted {
   options = [{ value: 'a', label: 'A' }];
   given: readonly string[] = ['a']; held: string[] = []; signalled = signal<string[]>([]); chosen: string | string[] = [];

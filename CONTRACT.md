@@ -684,8 +684,8 @@ read the location during server rendering.
 ## Routed links
 
 Packaged links (Breadcrumb, NavigationDrawer, SideNavigation, SecondaryNav,
-PortalHeader, PortalFooter, Card, ServiceCard, SummaryList, Link, and Pagination
-with `getPageHref`) are plain `a[href]` anchors in every adapter and stay so:
+PortalHeader, PortalFooter, Card, ServiceCard, SummaryList, PageNavigation, Link, and
+Pagination with `getPageHref`) are plain `a[href]` anchors in every adapter and stay so:
 pages work without script, and "open in new tab" and "copy link" keep working. No
 adapter depends on a router. An application with a client-side router calls core
 `bindLinkNavigation(root, {navigate, base?})`

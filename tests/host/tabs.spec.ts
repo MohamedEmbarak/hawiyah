@@ -130,7 +130,8 @@ for (const adapter of ADAPTERS) {
       expect(await page.evaluate(() => scrollY)).toBe(0);
       const row = rowOf(page, adapter, 'months'), tabs = row.getByRole('tab'), seen = async (index: number) => { const { tabs: places, list } = await measure(row); return places[index]!.start >= list.start - 1 && places[index]!.end <= list.end + 1; };
       const { tabs: places, list } = await measure(row); expect(await seen(8)).toBe(true); expect(await seen(0)).toBe(false); expect(list.end - places[9]!.start).toBeGreaterThan(16);
-      await tabs.nth(8).focus(); const top = await page.evaluate(() => scrollY);
+      // The browser itself brings the focused tab into the window, WebKit a moment later.
+      await tabs.nth(8).focus(); let top = 0; await expect.poll(async () => { const now = await page.evaluate(() => scrollY), still = now > 0 && now === top; top = now; return still; }).toBe(true);
       for (const [key, index] of [['End', 11], ['Home', 0], ['ArrowRight', lang === 'en' ? 1 : 11], ['ArrowLeft', 0]] as const) {
         await page.keyboard.press(key); await expect(tabs.nth(index)).toBeFocused(); await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true'); await expect.poll(() => seen(index), { message: `${key} goes to tab ${index}` }).toBe(true);
       }
@@ -173,7 +174,7 @@ for (const adapter of ADAPTERS) {
         const { whole, bar, actions, panel } = await measure(row), beside = width === 1280 || width === 640;
         for (const button of actions!.buttons) { expect(button.start, at).toBeGreaterThanOrEqual(beside ? bar.end : 0); expect(button.end, at).toBeLessThanOrEqual(whole.width + 1); expect(button.height, at).toBeGreaterThanOrEqual(24); }
         // From 40rem half of the row is for the tabs. Below that they have the whole of it when they would lose their first one.
-        expect(bar.width, at).toBeGreaterThanOrEqual((beside ? whole.width / 2 : whole.width) - 1); expect(actions!.top, at).toBeGreaterThanOrEqual(beside ? 0 : bar.bottom); expect(panel.top, at).toBeGreaterThanOrEqual(actions!.bottom);
+        expect(bar.width, at).toBeGreaterThanOrEqual((beside ? whole.width / 2 : whole.width) - 1); expect(actions!.top, at).toBeGreaterThanOrEqual(beside ? 0 : bar.bottom); expect(panel.top - Math.max(bar.bottom, actions!.bottom), at).toBeCloseTo(24, 0);
         await expect.poll(() => chosen.evaluate((tab) => tab.scrollWidth - tab.clientWidth), { message: `${at}: the first tab is whole` }).toBeLessThanOrEqual(1);
       }
     }
@@ -187,6 +188,18 @@ test('tabs-parts vanilla [tabs-fill][tabs-scroll-reveal] a row that is too long 
   await openCase(page, 'tabs-parts', { adapters: ['vanilla'], viewport: { width: 500, height: 900 } });
   const row = rowOf(page, 'vanilla', 'months');
   for (const align of ['center', 'end', 'fill']) { await row.evaluate((node, value) => { node.querySelector<HTMLElement>('.hw-tabs')!.dataset.align = value; node.querySelector('.hw-tab-list')!.scrollLeft = 0; }, align); const { tabs, list } = await measure(row); expect(tabs[0]!.start, align).toBeCloseTo(list.start, 0); }
+});
+
+for (const lang of ['en', 'ar'] as const) test(`tabs-parts vanilla [tabs-scroll-reveal] a row fades out only at an edge behind which it goes on (${lang})`, async ({ page }) => {
+  await openCase(page, 'tabs-parts', { adapters: ['vanilla'], lang, viewport: { width: 420, height: 900 } });
+  test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: scroll()'))), 'This browser has no scroll timelines: the row ends at its edge.');
+  // Black tabs without space between them: what is light at an edge has faded.
+  await page.addStyleTag({ content: '[data-row="months"] .hw-tab-list { gap: 0; } [data-row="months"] .hw-tab { background: black !important; color: black !important; }' });
+  const list = rowOf(page, 'vanilla', 'months').getByRole('tablist'), scroll = (share: number) => list.evaluate((node, value) => { node.scrollLeft = (getComputedStyle(node).direction === 'rtl' ? -1 : 1) * value * (node.scrollWidth - node.clientWidth); }, share);
+  const faded = async () => { const { left, right, top, bottom } = await box(list), row = await middleRow(page, await page.screenshot({ clip: { x: Math.ceil(left), y: Math.round((top + bottom) / 2) - 1, width: Math.floor(right) - Math.ceil(left), height: 2 }, scale: 'css' })), light = (pixel: string) => Number(pixel.split(',')[0]) > 150, edges = [light(row[2]!), light(row.at(-3)!)]; return lang === 'en' ? edges : edges.reverse(); };
+  for (const [share, edges] of [[0, [false, true]], [0.5, [true, true]], [1, [true, false]], [0, [false, true]], [1, [true, false]]] as const) { await scroll(share); await expect.poll(faded, { message: `${share * 100} % of the way` }).toEqual(edges); }
+  // The row fits again, from the position at its end.
+  await page.setViewportSize({ width: 1280, height: 900 }); await expect.poll(async () => (await faded())[0]).toBe(false); expect(await list.evaluate((node) => getComputedStyle(node).maskImage)).toBe('none');
 });
 
 test('tabs-vertical vanilla [tabs-vertical-layout] HTML without the script has the same column and panel', async ({ page }) => {

@@ -20,5 +20,5 @@ it('[SURFACE-08] the types of callbacks and refs are exported, base types and th
   const fixture = resolve(import.meta.dirname, 'fixtures/public-types.tsx');
   const program = ts.createProgram([fixture], { strict: true, noEmit: true, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], skipLibCheck: true, isolatedModules: true });
   expect(ts.getPreEmitDiagnostics(program).map(diagnostic => `${diagnostic.file?.fileName.split('/').pop() ?? ''}:${diagnostic.file && diagnostic.start !== undefined ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start).line + 1 : 0} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`)).toEqual([]);
-  expect(readFileSync(fixture, 'utf8').match(/^\/\/ @ts-expect-error/gm)).toHaveLength(9);
+  expect(readFileSync(fixture, 'utf8').match(/^\/\/ @ts-expect-error/gm)).toHaveLength(10);
 }, 120_000);

@@ -200,6 +200,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     NotificationList
     NumberField
     PageHeader
+    PageNavigation
     Pagination
     PasswordField
     PinInput
@@ -306,6 +307,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     NotificationList
     NumberField
     PageHeader
+    PageNavigation
     Pagination
     PasswordField
     PinInput
@@ -418,6 +420,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
     HwNotificationListComponent
     HwNumberFieldComponent
     HwPageHeaderComponent
+    HwPageNavigationComponent
     HwPaginationComponent
     HwPasswordFieldComponent
     HwPinInputComponent

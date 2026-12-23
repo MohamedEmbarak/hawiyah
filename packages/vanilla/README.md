@@ -797,6 +797,20 @@ written on a meter only when the application has them.
 <span class="hw-spinner" role="status" data-size="lg"><span class="hw-sr-only">Loading</span></span>
 ```
 
+#### PageNavigation
+
+The links to the page before and the page after this one, for pages that belong to a
+series, such as a guide. The direction and the title name a link, so keep the space
+between them; the title is optional. The first page has the second link alone, and the
+last page the first.
+
+```html
+<nav class="hw-page-navigation" aria-label="Pages of the guide">
+  <a class="hw-page-navigation-link" data-hw-previous rel="prev" href="/guide/conditions"><span class="hw-icon" data-icon="arrow-left-01" data-directional="true" aria-hidden="true"></span><span class="hw-page-navigation-direction">Previous page</span> <span class="hw-page-navigation-title">Conditions</span></a>
+  <a class="hw-page-navigation-link" data-hw-next rel="next" href="/guide/fees"><span class="hw-icon" data-icon="arrow-right-01" data-directional="true" aria-hidden="true"></span><span class="hw-page-navigation-direction">Next page</span> <span class="hw-page-navigation-title">Fees</span></a>
+</nav>
+```
+
 #### EmptyState
 
 The optional icon sits in `span.hw-empty-icon` before the heading; the action is

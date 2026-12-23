@@ -102,14 +102,15 @@
 /* The Angular hw-tab element wraps its own panel; it generates no box of its own. */
 .hw-tabs > hw-tab { display: contents; }
 
-/* A row that scrolls fades out at each edge behind which it goes on. It follows the scroll position, so it needs no script. */
+/* A row that scrolls fades out at each edge behind which it goes on. The fade follows the scroll position, so it needs no
+   script. The last pixel of the range is never reached: a finished animation would leave its fade on a row that fits again. */
 @supports (animation-timeline: scroll()) {
-  .hw-tab-list { animation: hw-tab-fade linear both; animation-timeline: scroll(self inline); }
+  .hw-tab-list { animation: hw-tab-fade linear both; animation-timeline: scroll(self inline); animation-range: 0 calc(100% + 1px); }
   .hw-tab-list[aria-orientation='vertical'], .hw-tab-bar[data-truncated='true'] > .hw-tab-list { animation: none; }
 }
 @keyframes hw-tab-fade {
   0% { mask-image: linear-gradient(calc(-90deg * var(--_hw-inline-sign, 1)), transparent, black 24px); }
-  0.1%, 99.9% { mask-image: linear-gradient(calc(90deg * var(--_hw-inline-sign, 1)), transparent, black 24px, black calc(100% - 24px), transparent); }
+  5%, 95% { mask-image: linear-gradient(calc(90deg * var(--_hw-inline-sign, 1)), transparent, black 24px, black calc(100% - 24px), transparent); }
   100% { mask-image: linear-gradient(calc(90deg * var(--_hw-inline-sign, 1)), transparent, black 24px); }
 }
 
@@ -126,14 +127,16 @@
 .hw-tabs > .hw-tab-panel, .hw-tabs > hw-tab > .hw-tab-panel { grid-column: 1 / -1; }
 /* On a small screen the actions keep their size, and go to a line of their own where the tabs would have no room for a first
    one of 8rem and the button of the menu. */
-.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2) var(--hw-space-3); }
-.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > :is(.hw-tab-bar, .hw-tab-list) { flex: 1 1 min(100%, calc(8rem + 72px)); }
-.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > .hw-tab-actions { max-inline-size: 100%; margin-block-start: 0; }
-.hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > :is(.hw-tab-panel, hw-tab > .hw-tab-panel) { flex: none; inline-size: 100%; margin-block-start: calc(var(--hw-profile-tab-panel-gap, 0px) - var(--hw-space-2)); }
+@media (max-width: 39.999rem) {
+  .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2) var(--hw-space-3); }
+  .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > :is(.hw-tab-bar, .hw-tab-list) { flex: 1 1 min(100%, calc(8rem + 72px)); }
+  .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > .hw-tab-actions { max-inline-size: 100%; margin-block-start: 0; }
+  .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > .hw-tab-panel, .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > hw-tab > .hw-tab-panel { flex: none; box-sizing: border-box; inline-size: 100%; margin-block-start: calc(var(--hw-profile-tab-panel-gap, 0px) - var(--hw-space-2)); }
+}
 /* From 40rem one rail lies under both. Actions that need more than half of the row wrap. */
 @media (min-width: 40rem) {
-  .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(50%); gap: 0; }
-  .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > .hw-tab-actions { grid-area: 1 / 2; justify-content: end; margin-inline-start: var(--hw-space-3); }
+  .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(50%); }
+  .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty)) > .hw-tab-actions { grid-area: 1 / 2; justify-content: end; align-self: center; margin-block-start: 0; margin-inline-start: var(--hw-space-3); }
   .hw-tabs:not([data-orientation='vertical']):has(> .hw-tab-actions:not(:empty))::before {
     content: ''; grid-area: 1 / 1 / 2 / -1; align-self: end; pointer-events: none;
     block-size: var(--hw-profile-tab-rail, 1px); border-radius: 9999px; background: var(--_hw-tab-rail, var(--hw-color-border));
