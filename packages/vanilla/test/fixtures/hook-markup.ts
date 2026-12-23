@@ -4,6 +4,7 @@ export const hookMarkup: Record<string, (id: string) => string> = {
   accordion: () => '<div class="hw-accordion" data-hw="accordion"><details class="hw-accordion-item" data-hw-value="a"><summary class="hw-accordion-trigger">Fees</summary><div class="hw-accordion-content">No fees</div></details></div>',
   'applied-filters': () => '<div class="hw-applied-filters" data-hw="applied-filters" data-hw-label="Applied filters" data-hw-remove-label="Remove {label}"><ul role="list"><li data-hw-value="a"><span class="hw-chip">Approved<button type="button"></button></span></li></ul></div>',
   calendar: () => '<div class="hw-calendar" data-hw="calendar" aria-label="Date" data-hw-locale="en-GB" data-hw-value="2026-10-28" data-hw-previous-label="Previous month" data-hw-next-label="Next month" data-hw-range-label="Supported dates"></div>',
+  card: () => '<article class="hw-card" data-hw="card" data-hw-expand-label="Show the fees" data-hw-collapse-label="Hide the fees"><header class="hw-card-header" data-orientation="vertical"><h3 class="hw-card-title">Building permit</h3></header><div class="hw-card-expand"><button class="hw-button" data-variant="outline" data-size="sm" aria-expanded="false">Show the fees</button></div><div class="hw-card-details"><p>200 SAR</p></div></article>',
   carousel: () => '<section data-hw="carousel" aria-label="Services" data-hw-slide-label="{position} of {total}" data-hw-empty-label="No services"><div><article data-hw-slide>First</article><article data-hw-slide>Second</article></div><button type="button" data-hw-previous>Previous</button><span data-hw-carousel-status role="status"></span><button type="button" data-hw-next>Next</button></section>',
   'checkbox-group': id => `<fieldset class="hw-field" data-hw="checkbox-group"><legend class="hw-label">Channels</legend><label class="hw-choice"><input class="hw-checkbox" type="checkbox" name="${id}" value="mail">Mail</label></fieldset>`,
   combobox: id => `<div class="hw-combobox" data-hw="combobox" data-hw-results-message="{count} results"><input class="hw-input" data-hw-combobox-input aria-label="City"><input type="hidden" name="${id}" data-hw-combobox-value><ul class="hw-listbox" data-hw-combobox-list hidden><li data-hw-value="riyadh">Riyadh</li></ul></div>`,
@@ -54,6 +55,7 @@ export const mistakes: Record<string, [found: RegExp, replacement: string]> = {
   accordion: [/<div class="hw-accordion-content">.*?<\/div>/u, ''],
   // Found out while the month is drawn: BCP 47 writes the tag with a hyphen.
   calendar: [/en-GB/u, 'en_GB'],
+  card: [/hw-card-details/u, 'details'],
   'checkbox-group': [/<input[^>]*>/u, ''],
   combobox: [/<ul.*<\/ul>/u, ''],
   'copy-button': [/<span class="hw-copy-message".*?<\/span>/u, ''],
