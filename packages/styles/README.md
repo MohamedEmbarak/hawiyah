@@ -76,7 +76,8 @@ component, as `className` in React and as `class` in Vue and Angular.
 
 `@hawiyah/styles/parts.json` holds the same for tests and editors: for each component its
 `parts`, with the element, one sentence and the version that brought each of them, and its
-`properties`.
+`properties`. The element is the one that a component renders; a class for layout, such as
+`hw-stack`, works on other elements too.
 
 The first table holds what the components render. The values of an attribute are all that a
 component writes; one marked "your own" is written by the application alone.
@@ -582,8 +583,12 @@ An icon of the application is a CSS rule that sets `--hw-icon-image`. Any single
 SVG or PNG with a transparent ground serves; the mask draws it in the colour of the text:
 
 ```css
-.hw-icon[data-icon='stamp'] { --hw-icon-image: url('./stamp.svg'); }
+.hw-icon[data-icon='stamp'] { --hw-icon-image: url('/icons/stamp.svg'); }
 ```
+
+Write the address from the root of the site, as here. The browser looks for a relative one
+beside the stylesheet of Hawiyah, where the mask stands; it is right only when a bundler
+rewrites it.
 
 An own arrow that means forward or back takes `data-directional="true"` too.
 

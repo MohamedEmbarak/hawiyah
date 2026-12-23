@@ -2,7 +2,7 @@ import { defineComponent, h, mergeProps, ref } from "vue";
 import type { PropType } from "vue";
 import { evaluateFileSelection } from "@hawiyah/core";
 import { isDisabled, isFileDrag } from "@hawiyah/core/internal";
-import { decorationProps, joinIds, needText, optionalText, ownText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset } from "./shared.js";
+import { controlHandle, decorationProps, joinIds, needText, optionalText, ownText, requiredMarker, textOf, useFailedSubmission, useField, useFormReset } from "./shared.js";
 
 export const FileDropzone = defineComponent({
   name: "HwFileDropzone",
@@ -38,7 +38,7 @@ export const FileDropzone = defineComponent({
       selection.value = [];
       rejected.value = [];
     });
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     const unavailable = () => props.disabled || props.readonly || !element.value || isDisabled(element.value);
     const select = (list: FileList | null, drop = false) => {
       if (unavailable() || !list) return;

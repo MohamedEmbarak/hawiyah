@@ -1,7 +1,8 @@
 # Expansion markup contract
 
 All roots below use `data-hw` and the matching `.hw-*` class. `enhance(root)`
-discovers them; direct `create{Name}` controllers return idempotent `destroy()`.
+discovers them; direct `create{Name}` controllers return idempotent `destroy()`, and
+`focus(options?)` where the root is not the control.
 Every option `on<Name>` has a bubbling `hw:change` event whose `detail` key is
 `<name>` (a state without "Change": `onValueChange` is `detail.value`, `onAction`
 is `detail.action`); its type is `{Name}ChangeDetail`. Supply visible
@@ -105,11 +106,11 @@ NumberField is a native number input in a `[data-hw="number-field"]` root; its t
 buttons are optional authored markup, both or neither:
 
 ```html
-<div class="hw-field" data-hw="number-field">
+<div class="hw-field hw-number-field" data-hw="number-field">
   <label class="hw-label" for="seats">Seats</label>
   <div class="hw-number-field-control">
     <button type="button" class="hw-button hw-number-field-decrement" data-variant="secondary" data-size="md" data-hw-number-decrement aria-label="One fewer seat"><span class="hw-icon" data-icon="minus-sign" data-size="md" aria-hidden="true"></span></button>
-    <input class="hw-input hw-number-field" id="seats" name="seats" type="number" min="1" max="20" data-size="md" data-variant="outline" data-hw-number-input>
+    <input class="hw-input" id="seats" name="seats" type="number" min="1" max="20" data-size="md" data-variant="outline" data-hw-number-input>
     <button type="button" class="hw-button hw-number-field-increment" data-variant="secondary" data-size="md" data-hw-number-increment aria-label="One more seat"><span class="hw-icon" data-icon="add-01" data-size="md" aria-hidden="true"></span></button>
   </div>
 </div>
@@ -431,8 +432,9 @@ toggle has an authored `aria-label`, which stays when neither is given. Its
 `.hw-icon` shows `add-01` collapsed and `minus-sign` expanded. Pressing it expands
 or collapses without selecting, also in a read-only tree, and focuses the item.
 The `expanded` option (`readonly string[]`) sets the initial expansion; the
-controller exposes `expanded`, `onExpandedChange(expanded)` reports changes and
-`hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and
+controller exposes `expanded` and `focus()`, which goes to the row in the tab
+order, or with a value to the shown row that has it. `onExpandedChange(expanded)`
+reports changes and `hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and
 `{ value }`. Arrows follow RTL expansion direction and visible
 nodes; Enter/Space selects. Type-ahead follows the Menu rules over the visible
 nodes. Carousel protects inactive slides with hidden/inert

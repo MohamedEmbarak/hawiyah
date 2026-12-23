@@ -6,6 +6,7 @@ import type { Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Accordion, Calendar, Carousel, CheckboxGroup, Collapsible, Combobox, DataTable, DateFields, Feedback, FilterGroup, FilterPanel, Menu, MultiSelect, Pagination, PasswordField, Popover, PortalHeader, RangeSlider, SiteVerification, TagInput, ToggleGroup, TreeView } from './src/index.js';
 import type { FeedbackValue } from './src/index.js';
+import { reach } from '../core/test/fixtures/reader-focus.js';
 
 // Two changes in one task: nothing renders between them, so the second one has to build on the value that the first asked for.
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -81,7 +82,7 @@ describe('a switch and a step', () => {
   const twice: Record<string, Case> = {
     Popover: { start: false, changes: [click('[aria-expanded]'), click('[aria-expanded]')], reports: [true, false], alone: true, shown: () => !all('.hw-popover-panel')[0]!.hidden, view: ({ value, initial }, changed) => <Popover label="Help" trigger={trigger} open={value} defaultOpen={initial} onOpenChange={changed} /> },
     Menu: { start: false, changes: [click('[aria-expanded]'), click('[aria-expanded]')], reports: [true, false], alone: true, shown: () => !all('[role="menu"]')[0]!.hidden, view: ({ value, initial }, changed) => <Menu label="Actions" trigger={trigger} items={[{ value: 'edit', label: 'Edit' }]} open={value} defaultOpen={initial} onOpenChange={changed} /> },
-    Combobox: { start: false, changes: [() => all('[role="combobox"]')[0]!.focus(), press('[role="combobox"]', 'Escape')], reports: [true, false], alone: true, shown: () => all('[role="combobox"]')[0]!.getAttribute('aria-expanded') === 'true', view: ({ value, initial }, changed) => <Combobox label="City" options={options} emptyMessage="None" getResultsMessage={String} open={value} defaultOpen={initial} onOpenChange={changed} /> },
+    Combobox: { start: false, changes: [() => reach(all('[role="combobox"]')[0]!), press('[role="combobox"]', 'Escape')], reports: [true, false], alone: true, shown: () => all('[role="combobox"]')[0]!.getAttribute('aria-expanded') === 'true', view: ({ value, initial }, changed) => <Combobox label="City" options={options} emptyMessage="None" getResultsMessage={String} open={value} defaultOpen={initial} onOpenChange={changed} /> },
     Collapsible: { start: false, changes: [click('summary'), click('summary')], reports: [true, false], alone: true, shown: () => all<HTMLDetailsElement>('details')[0]!.open, view: ({ value, initial }, changed) => <Collapsible label="More" open={value} defaultOpen={initial} onOpenChange={changed} /> },
     SiteVerification: { start: false, changes: [click('summary'), click('summary')], reports: [true, false], alone: true, shown: () => all<HTMLDetailsElement>('details')[0]!.open, view: ({ value, initial }, changed) => <SiteVerification {...verification} open={value} defaultOpen={initial} onOpenChange={changed} /> },
     FilterGroup: { start: false, changes: [click('summary'), click('summary')], reports: [true, false], alone: true, shown: () => all<HTMLDetailsElement>('details')[0]!.open, view: ({ value, initial }, changed) => <FilterGroup label="Status" open={value} defaultOpen={initial} onOpenChange={changed} /> },

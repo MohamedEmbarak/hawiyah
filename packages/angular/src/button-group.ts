@@ -5,7 +5,7 @@ import { HwTexts } from './text';
 
 /** The host is the group. role and aria-label are written only while the component has a value for them: an aria-label or
  * aria-labelledby the application writes on the host names the group when `label` is not given. */
-@Component({selector: 'hw-button-group', standalone: true, host: {class: 'hw-button-group', '[attr.data-variant]': 'variant', '[attr.data-orientation]': 'orientation'}, template: `<ng-content />`})
+@Component({selector: 'hw-button-group', exportAs: 'hwButtonGroup', standalone: true, host: {class: 'hw-button-group', '[attr.data-variant]': 'variant', '[attr.data-orientation]': 'orientation'}, template: `<ng-content />`})
 export class HwButtonGroupComponent implements DoCheck {
   /** Name of the group. Required unless the host carries aria-label or aria-labelledby. */
   @Input() label = ''; @Input() variant?: 'default' | 'attached'; @Input() orientation?: 'horizontal' | 'vertical';

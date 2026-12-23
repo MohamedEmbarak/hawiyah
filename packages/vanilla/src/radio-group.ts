@@ -16,5 +16,5 @@ export interface RadioGroupController extends ValueController<string> {
 /** `value` is '' while nothing is chosen. */
 export function createRadioGroup(root: HTMLElement, options: RadioGroupOptions = {}): RadioGroupController {
   const group = createChoiceGroup(root, { component: 'RadioGroup', type: 'radio', label: options.label, initial: options.value === undefined ? undefined : [options.value], onChange: ([value = '']) => options.onValueChange?.(value) });
-  return { get value() { return group.values[0] ?? ''; }, setValue: value => group.setValues([value]), destroy: () => group.destroy() };
+  return { get value() { return group.values[0] ?? ''; }, setValue: value => group.setValues([value]), focus: group.focus, destroy: () => group.destroy() };
 }
