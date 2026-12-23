@@ -312,8 +312,12 @@ An icon of the application is a CSS rule that sets `--hw-icon-image`. Any single
 SVG or PNG with a transparent ground serves; the mask draws it in the colour of the text:
 
 ```css
-.hw-icon[data-icon='stamp'] { --hw-icon-image: url('./stamp.svg'); }
+.hw-icon[data-icon='stamp'] { --hw-icon-image: url('/icons/stamp.svg'); }
 ```
+
+Write the address from the root of the site, as here. The browser looks for a relative one
+beside the stylesheet of Hawiyah, where the mask stands; it is right only when a bundler
+rewrites it.
 
 An own arrow that means forward or back takes `data-directional="true"` too.
 

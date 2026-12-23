@@ -154,11 +154,11 @@ describe('angular-hosts.json', () => {
     ]);
     expect(validateDesignedDifferences({ empty: [], hooks: [], hosts: {} }, options).errors).toEqual(['HWE-KD scripts/equivalence/angular-hosts.json:1: the file must hold an array']);
   });
-  it('gives each component its own elements and tags', () => {
-    const lists = { empty: [], hooks: [], hosts: [entry, { ...entry, component: 'avatar-group' }, { ...entry, component: 'badge', element: 'hw-badge' }] };
-    expect(designedOf('avatar-group', lists).angularHosts).toEqual({ 'hw-avatar': 'span' });
-    expect(designedOf('badge', lists).angularHosts).toEqual({ 'hw-badge': 'span' });
-    expect(designedOf('card', lists).angularHosts).toEqual({});
+  it('gives each component its own elements and tags, and the host of a component also to the components that contain it', () => {
+    const lists = { empty: [], hooks: [], hosts: [entry, { ...entry, component: 'notification-list', element: 'hw-badge' }] };
+    expect(designedOf('avatar', lists).angularHosts).toEqual({ 'hw-avatar': 'span' });
+    expect(designedOf('card', lists).angularHosts).toEqual({ 'hw-avatar': 'span' });
+    expect(designedOf('notification-list', lists).angularHosts).toEqual({ 'hw-avatar': 'span', 'hw-badge': 'span' });
   });
   it('refuses one element compared with two tags, since a guide or a template takes the hosts of every component', () => {
     const errors = validateDesignedDifferences({ empty: [], hooks: [], hosts: [entry, { ...entry, component: 'avatar-group', tag: 'div' }] }, options).errors;
