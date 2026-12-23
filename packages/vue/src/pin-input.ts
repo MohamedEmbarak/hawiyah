@@ -1,7 +1,8 @@
-import { defineComponent, h, mergeProps, ref, watch } from "vue";
+import { computed, defineComponent, h, mergeProps, ref, watch } from "vue";
 import { normalizePinInput } from "@hawiyah/core";
-import { decorate } from "./field.js";
-import { showHeldText, useFailedSubmission, useField, useFormReset, useValue } from "./shared.js";
+import { reportViolation } from "@hawiyah/core/internal";
+import { controlAttributes, renderField, useFieldControl } from "./field.js";
+import { showHeldText, useFormReset, useValue } from "./shared.js";
 import { textProps } from "./value-props.js";
 
 export const PinInput = defineComponent({
@@ -12,13 +13,14 @@ export const PinInput = defineComponent({
     "update:modelValue": (_value: string) => true,
     complete: (_value: string) => true,
   },
-  setup(props, { attrs, emit, expose }) {
-    const field = useField(props, attrs);
+  setup(props, { attrs, slots, emit, expose }) {
     const element = ref<HTMLInputElement>();
     const normalizedLength = () => Math.max(1, Math.floor(props.length) || 6);
     const normalize = (value: string) => normalizePinInput(value, normalizedLength());
     // Focus left an incomplete code.
     const incomplete = ref(false);
+    const frame = useFieldControl(props, attrs, { element });
+    const field = computed(() => incomplete.value ? reportViolation(frame.value) : frame.value);
     const model = useValue(
       () => props.modelValue,
       normalize(props.defaultValue),
@@ -32,16 +34,15 @@ export const PinInput = defineComponent({
       const code = normalize(model.value.value);
       if (!code || code.length === normalizedLength()) incomplete.value = false;
     }, { flush: "post" });
-    useFailedSubmission(element, field.failed);
     expose({ element, focus: () => element.value?.focus() });
     return () => {
       const length = normalizedLength();
-      return decorate(
-        props,
-        field.id.value,
+      return renderField(
+        field.value,
+        slots,
         h(
           "input",
-          mergeProps(attrs, field.controlAttrs.value, {
+          mergeProps(attrs, controlAttributes(field.value), {
             ref: element,
             class: "hw-input hw-pin-input",
             type: "text",
@@ -50,11 +51,8 @@ export const PinInput = defineComponent({
             pattern: `[0-9]{${length}}`,
             dir: "ltr",
             value: normalize(model.value.value),
-            disabled: props.disabled,
-            readonly: props.readonly,
-            "aria-invalid": incomplete.value ? true : field.controlAttrs.value["aria-invalid"],
             onInput: (event: Event) => {
-              if (props.disabled || props.readonly) return;
+              if (field.value.disabled || field.value.readOnly) return;
               const input = event.target as HTMLInputElement;
               const previous = normalize(model.value.value);
               // Normalise first, then limit: separators in a pasted code cost no digit.
@@ -70,6 +68,7 @@ export const PinInput = defineComponent({
             },
           }, heldText),
         ),
+        { bare: true },
       );
     };
   },
