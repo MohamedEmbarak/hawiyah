@@ -1,6 +1,6 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { wear } from './look';
-import { qualityCases } from './quality';
 import { accessibilityTree, clipped, findRoles, inChromium } from './request-parts';
 import { ADAPTERS, box, computed, openCase, section, type Adapter } from './support';
 
@@ -124,4 +124,10 @@ for (const adapter of ['vanilla', 'react', 'vue'] as const)
     expect((await box(top)).bottom).toBeLessThan(0);
   });
 
-qualityCases('portal-layout');
+// Markup and focus of the header, the footer and the notices are checked with those components; here counts the page they make.
+for (const lang of ['ar', 'en'] as const) for (const mode of ['light', 'dark'] as const)
+  test(`portal-layout: no accessibility violation (${lang}, ${mode})`, async ({ page }) => {
+    await openPage(page, { lang, mode });
+    const { violations } = await new AxeBuilder({ page }).include('#fixture').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(violations.map((rule) => ({ rule: rule.id, nodes: rule.nodes.map((node) => `${node.target.join(' ')} ${node.failureSummary}`) }))).toEqual([]);
+  });

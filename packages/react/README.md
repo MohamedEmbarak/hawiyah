@@ -604,7 +604,7 @@ composable for those integrations.
 | `AspectRatio` | Div with positive numeric ratio. |
 | `Section` | Semantic section with common layout props. |
 | `AppShell` | Supply `header`, `sidebar` and `footer` content around the main landmark; sidebar and main are direct children of `.hw-app-shell`. The skip link, whose text is the required `skipLabel`, focuses main. Set `mainId` to choose its target ID. |
-| `PageHeader` | Native header with the title (`headingLevel` 1), description, breadcrumb and actions; children follow the row of the title and the actions. |
+| `PageHeader` | Native header with the required `title` (`headingLevel` 1), `meta` (state and facts between the title and the description, such as a `Badge` or a reference in `bdi`), `description`, `breadcrumb` and `actions` (the main action first); children follow the row of the title and the actions. Below 40rem the actions stand under the description, with `narrowLayout="stack"` below each other over the whole width. `focus()` of the `ref`, which is the `header`, focuses the title (`{id}-title`): call it after a change of the route. |
 
 The first ten primitives accept shared `LayoutProps` and native attributes/refs.
 `gap` and `padding` accept token numbers 0–16 or CSS lengths, including responsive

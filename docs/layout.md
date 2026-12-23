@@ -215,10 +215,22 @@ adapter renders one (React placed sidebar and main in it before 0.3.0). Without 
 area spans the available width. The default sidebar becomes a second column at
 `64rem`; use Sidebar for a separately configurable collapse breakpoint.
 
-PageHeader groups content and actions using `.hw-page-header-main` (optional),
-`.hw-page-header-content`, and `.hw-page-header-actions`. A breadcrumb can occupy
-its own full row. Actions wrap naturally; avoid fixed-width controls when long
-Arabic labels need additional space.
+PageHeader is a breadcrumb over the full row, then `.hw-page-header-main` with two
+parts: a `div` that holds the title (`.hw-page-header-title`), `.hw-page-header-meta`
+(state and facts: a badge, the date of the last change, a reference in `bdi`) and the
+description, and `.hw-page-header-actions`, the main action first. Tabs, filters or a
+search follow after that row.
+
+| | below 48rem | from 48rem |
+| --- | --- | --- |
+| Title of the page (`h1`) | `--hw-text-2xl` | `--hw-text-3xl` |
+| Title of a section (`h2` and below) | `--hw-text-xl` | `--hw-text-2xl` |
+
+A long title wraps and is never cut. Below 40rem the actions stand under the
+description, over the whole width; `data-narrow-layout="stack"` puts them below each
+other. The title has `tabindex="-1"`, so that a page can focus it after a change of the
+route. Text on a picture has no sure contrast, so the header has no picture behind it:
+put it into a Section with a tone.
 
 ## CSS variable contract
 

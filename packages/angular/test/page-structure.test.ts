@@ -93,6 +93,27 @@ describe('hw-page-header', () => {
     // The region is always there, because projection cannot be detected; empty, the stylesheet hides it.
     expect(plain!.querySelector('.hw-page-header-actions')!.matches(':empty')).toBe(true);
   });
+  it('[PAGE-HEADER-04] [hwPageHeaderMeta] stands between the title and the description, and an empty region is empty for the stylesheet', () => {
+    const { root } = page(`<hw-page-header title="Services" description="All of them"><span hwPageHeaderMeta>Open</span></hw-page-header><hw-page-header title="Plain" />`);
+    const [header, plain] = [...root.querySelectorAll('header.hw-page-header')];
+    expect(Array.from(header!.querySelector('.hw-page-header-main')!.children, part => part.className)).toEqual(['', 'hw-page-header-actions']);
+    expect(Array.from(header!.querySelector('.hw-page-header-main > div')!.children, part => part.className || part.localName)).toEqual(['hw-page-header-title', 'hw-page-header-meta', 'p']);
+    expect(header!.querySelector('.hw-page-header-meta')!.textContent).toBe('Open'); expect(plain!.querySelector('.hw-page-header-meta')!.matches(':empty')).toBe(true);
+  });
+  it('[PAGE-HEADER-05] focus() goes to the title', () => {
+    const { root, fixture } = page(`<hw-page-header id="page" title="Services" /><hw-page-header title="Two" /><hw-page-header title="Three" />`);
+    const [title, ...others] = [...root.querySelectorAll<HTMLElement>('h1.hw-page-header-title')]; expect([title!.id, title!.tabIndex]).toEqual(['page-title', -1]); expect(document.activeElement).toBe(document.body);
+    (fixture.debugElement.children[0]!.componentInstance as { focus(): void }).focus(); expect(document.activeElement).toBe(title);
+    expect(new Set(others.map(heading => heading.id)).size).toBe(2); expect(others.every(heading => heading.id)).toBe(true);
+  });
+  it('[PAGE-HEADER-06] narrowLayout is written only when it stacks the actions', () => {
+    const { root, update } = page(`<hw-page-header title="Services" [narrowLayout]="layout" />`, { layout: 'wrap' as string }), written = () => root.querySelector('.hw-page-header')!.getAttribute('data-narrow-layout');
+    expect(written()).toBeNull(); update({ layout: 'stack' }); expect(written()).toBe('stack');
+  });
+  it('[PAGE-HEADER-07] a missing title is reported once and prints no empty heading', () => {
+    const warnings = missingTextWarnings(), { root } = page(`<hw-page-header [title]="none" /><hw-page-header title="" />`, { none: undefined });
+    expect(root.querySelector('h1')).toBeNull(); expect(warnings.filter(message => message.includes('hw-page-header requires "title"'))).toHaveLength(1);
+  });
 });
 
 describe('hw-portal-layout', () => {
@@ -224,6 +245,7 @@ it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-siz
     `Required input 'files' from component HwFileUploadListComponent must be specified`,
     `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"completed"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
+    `Type '"sheet"' is not assignable to type '"wrap" | "stack"'`,
     `Type '"subtle"' is not assignable to type '"default" | "neutral" | "standalone" | undefined'`,
     `Type '4' is not assignable to type '"sm" | "md" | "lg"'`,
     `Type '7' is not assignable to type 'HeadingLevel'`,

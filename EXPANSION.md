@@ -223,9 +223,12 @@ are `div.hw-app-shell-header`, `aside.hw-app-shell-sidebar`,
 `main.hw-app-shell-main` and `div.hw-app-shell-footer` in every adapter: banner
 and contentinfo landmarks come from what the application places inside.
 PageHeader is `header.hw-page-header`: `div.hw-page-header-main` holds the title at
-`headingLevel` (default 1), the description and `div.hw-page-header-actions`, and
-the default content follows it. The actions are `actions` in React, `#actions` in
-Vue and `[hwPageHeaderActions]` in Angular.
+`headingLevel` (default 1), `div.hw-page-header-meta`, the description and
+`div.hw-page-header-actions`, and the default content follows it. The actions are
+`actions` in React, `#actions` in Vue and `[hwPageHeaderActions]` in Angular; the
+meta region is `meta`, `#meta` and `[hwPageHeaderMeta]`. The title
+(`.hw-page-header-title`, id `{id}-title`) takes the focus that `focus()` of the
+component sets after a change of the route.
 
 ## Coordinating changes
 

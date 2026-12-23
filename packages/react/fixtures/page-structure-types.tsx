@@ -18,7 +18,7 @@ const steps: StepperProps['items'] = [{ value: 'a', label: 'A', status: 'complet
 export const accepted = <>
   <PortalLayout {...layout} top={<SiteVerification {...stamp} />} headerProps={header} footerProps={footer} footerLabel="Footer" secondaryNavigation={[{ label: 'A', href: '/a', icon: 'home-06' }]} secondaryLabel="Section" breadcrumbs={[{ label: 'Home' }]} breadcrumbLabel="Path" mainId="content" />
   <SiteVerification {...stamp} domain="example.test" domainLabel="Domain" domainDescription="Compare it" />
-  <PageHeader title="Services" headingLevel={2} actions={<button>New</button>}>Tabs</PageHeader>
+  <PageHeader title="Services" headingLevel={2} meta={<bdi>HW-1</bdi>} actions={<button>New</button>} narrowLayout="stack">Tabs</PageHeader>
   <MobileTopBar title="Services" headingLevel={level} />
   <EmptyState title="None" headingLevel={2} />
   <Timeline label="History" items={[]} headingLevel={4} />
@@ -35,6 +35,8 @@ export const accepted = <>
 export const rejected = <>
   {/* @ts-expect-error [PAGE-HEADER-01] level was renamed headingLevel */}
   <PageHeader title="Services" level={2} />
+  {/* @ts-expect-error [PAGE-HEADER-06] the actions wrap or stack */}
+  <PageHeader title="Services" narrowLayout="sheet" />
   {/* @ts-expect-error [HEADING-03] a heading level is 1 to 6 */}
   <EmptyState title="None" headingLevel={7} />
   {/* @ts-expect-error [LEGACY-01] the variant subtle is called neutral */}

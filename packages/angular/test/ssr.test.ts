@@ -320,7 +320,7 @@ describe('Angular server rendering', () => {
     expect(open!.content).toMatch(/<div aria-label="National portal" class="hw-portal-brand" role="img"><span[^>]*hwbrand=""/); expect(open!.content.match(/hwbrand=""/g)).toHaveLength(1);
     expect(plainBrand!.content).toMatch(/<div class="hw-portal-brand"><span>Plain<\/span><\/div>/); expect(plainBrand!.content).toMatch(/<nav[^>]*data-open="false"/);
     expect(linked!.content).toMatch(/<a aria-label="Linked" class="hw-portal-brand" href="https:\/\/example.org\/"><span[^>]*hwbrand=""/);
-    expect(canonical(shell.html)).toMatch(/<h3>Embedded<\/h3><p>Inside a page<\/p>/); expect(hostsOf(shell.html, 'hw-page-header')[0]!.content).not.toMatch(/<h1/);
+    expect(canonical(shell.html)).toMatch(/<h3[^>]*>Embedded<\/h3><div class="hw-page-header-meta"><\/div><p>Inside a page<\/p>/); expect(hostsOf(shell.html, 'hw-page-header')[0]!.content).not.toMatch(/<h1/);
   });
 
   it('[HEADING-04][ITEM-CONTENT-05][PORTAL-LAYOUT-04] renders the heading levels, the item templates and the parts of the portal layout', async () => {

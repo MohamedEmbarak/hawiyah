@@ -156,7 +156,7 @@ export function expandedSample(
     case "app-shell":
       return `<div class="hw-app-shell" style="min-block-size:12rem;--hw-layout-sidebar-width:5rem"><header class="layout-demo-tile">${t("Header", "الترويسة")}</header><aside class="layout-demo-tile">${t("Nav", "التنقل")}</aside><div class="hw-app-shell-main layout-demo-tile">${t("Main content", "المحتوى الرئيسي")}</div><footer class="layout-demo-tile">${t("Footer", "التذييل")}</footer></div>`;
     case "page-header":
-      return `<header class="hw-page-header"><div class="hw-page-header-content"><span class="hw-hint">${t("YOUR WORKSPACE", "مساحة عملك")}</span><h3>${t("A clear next step.", "خطوة قادمة واضحة.")}</h3><p>${t("Page context, title and actions.", "سياق الصفحة وعنوانها وإجراءاتها.")}</p></div><div class="hw-page-header-actions">${b(t("New request", "طلب جديد"), 'data-action="demo-info"', "primary")}</div></header>`;
+      return `<header class="hw-page-header"><div class="hw-page-header-main"><div><h3 class="hw-page-header-title" tabindex="-1">${t("A clear next step.", "خطوة قادمة واضحة.")}</h3><div class="hw-page-header-meta">${t("Your workspace", "مساحة عملك")}</div><p>${t("Page context, title and actions.", "سياق الصفحة وعنوانها وإجراءاتها.")}</p></div><div class="hw-page-header-actions">${b(t("New request", "طلب جديد"), 'data-action="demo-info"', "primary")}</div></header>`;
     default:
       throw new Error(`Missing live component recipe: ${e(id)}`);
   }

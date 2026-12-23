@@ -1028,11 +1028,15 @@ Spacer, AppShell and PageHeader have the element selector only.
 - ConfirmationPanel (`hw-confirmation-panel`) always renders
   `div.hw-confirmation-content` and `div.hw-confirmation-actions`, and the
   stylesheet hides a region while it is empty.
-- PageHeader: `title`, `description`, `headingLevel` (1 to 6, default 1: the heading
+- PageHeader: required `title`, `description`, `headingLevel` (1 to 6, default 1: the heading
   element of the title; values are truncated and clamped, so a page header inside
   a page that already has its `h1` takes `[headingLevel]="2"`); `[hwBreadcrumb]` before
-  the title, `[hwPageHeaderActions]` for the actions beside it, and default content,
-  which follows the row of the title and the actions.
+  the title, `[hwPageHeaderMeta]` between the title and the description (a badge, a
+  reference in `bdi`), `[hwPageHeaderActions]` for the actions beside it, the main action
+  first, and default content, which follows the row of the title and the actions. Below
+  40rem the actions stand under the description, with `narrowLayout="stack"` below each
+  other over the whole width. `focus()` focuses the title (`{id}-title`): call it after a
+  change of the route.
 
 ```html
 <hw-app-shell mainId="services" skipLabel="انتقل إلى المحتوى" sidebarWidth="18rem">

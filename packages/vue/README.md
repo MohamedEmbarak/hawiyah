@@ -591,7 +591,7 @@ All layout primitives forward native HTML attributes and accept `as` (default
 | `AspectRatio` | Media frame with positive `ratio`, e.g. `16 / 9`                                                                      |
 | `Section`     | Semantic section; name it with native `aria-label` or a heading                                                       |
 | `AppShell`    | Use `header`, `sidebar`, default main content and `footer` slots. The skip link (required `skipLabel`) focuses main; set `mainId` to choose its target ID. |
-| `PageHeader` | `title` (required unless the `#title` slot gives rich heading content), `description`, `headingLevel` (1; truncated and clamped to 1..6); `title`, `breadcrumb` and `actions` slots; the default slot follows the row of the title and the actions; outer element is always header |
+| `PageHeader` | `title` (required unless the `#title` slot gives rich heading content), `description`, `headingLevel` (1; truncated and clamped to 1..6), `narrowLayout` (`wrap`; `stack` puts the actions below each other below 40rem, over the whole width); slots `title`, `breadcrumb`, `meta` (state and facts between the title and the description), `actions` (the main action first); the default slot follows the row of the title and the actions; outer element is always header. Exposes `focus()`, which focuses the title (`{id}-title`): call it after a change of the route |
 
 ```vue
 <Container max-width="72rem">

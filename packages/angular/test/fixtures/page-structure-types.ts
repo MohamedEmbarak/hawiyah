@@ -14,7 +14,7 @@ const layout = 'brand="Portal" skipLabel="Skip" menuLabel="Menu" navigationLabel
 @Component({ selector: 'app-accepted', standalone: true, imports, template: `
 <hw-portal-layout ${layout} [footerProps]="{}" /><hw-portal-layout ${layout}><hw-site-verification hwPortalTop label="Site" detailsLabel="Details" httpsLabel="Connection" httpsDescription="Look for HTTPS" /></hw-portal-layout>
 <hw-portal-layout ${layout} [headerProps]="header" [footerProps]="footer" footerLabel="Footer" [secondaryNavigation]="secondary" secondaryLabel="Section" [breadcrumbs]="[{label: 'Home'}]" breadcrumbLabel="Path" mainId="content" />
-<hw-page-header title="Services" [headingLevel]="2"><button type="button" hwPageHeaderActions>New</button></hw-page-header><hw-empty-state title="None" [headingLevel]="level" />
+<hw-page-header #head title="Services" [headingLevel]="2" narrowLayout="stack"><bdi hwPageHeaderMeta>HW-1</bdi><button type="button" hwPageHeaderActions (click)="head.focus()">New</button></hw-page-header><hw-empty-state title="None" [headingLevel]="level" />
 <hw-description-list [items]="facts" [itemTemplate]="fact" /><ng-template #fact let-item let-index="index">{{ index }} {{ item.description }}</ng-template>
 <hw-timeline label="History" [items]="[]" [headingLevel]="4" [itemTemplate]="fact" />
 <hw-notification-list label="Inbox" emptyMessage="None" unreadLabel="Unread" [items]="notices" [headingLevel]="3" [itemTemplate]="fact" (markedRead)="seen($event)" />
@@ -38,6 +38,7 @@ export class Accepted {
 
 @Component({ selector: 'app-rejected', standalone: true, imports, template: `
 <hw-page-header title="Services" [level]="2" />
+<hw-page-header title="Services" narrowLayout="sheet" />
 <hw-empty-state title="None" [headingLevel]="7" />
 <hw-portal-layout ${layout} [footerProps]="footer" [homeHref]="'/en'" />
 <hw-portal-layout ${layout} [footerProps]="footer" [links]="[]" />

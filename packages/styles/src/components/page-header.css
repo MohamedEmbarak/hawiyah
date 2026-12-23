@@ -1,3 +1,13 @@
+/* PageHeader: the head of a page. One markup in the four adapters:
+   <header class="hw-page-header"> <nav class="hw-breadcrumb" aria-label="Path">the breadcrumb</nav>
+     <div class="hw-page-header-main">
+       <div><h1 class="hw-page-header-title" id="requests-title" tabindex="-1">Requests</h1>
+         <div class="hw-page-header-meta">a badge, the date of the last change, a reference in bdi</div><p>What the page is for.</p></div>
+       <div class="hw-page-header-actions">buttons and links, the main action first</div></div>
+     tabs, filters or a search
+   </header>
+   data-narrow-layout="stack": below 40rem the actions stand below each other, each over the whole width. The page focuses
+   the title after a change of the route. */
 :where(.hw-page-header) {
   --hw-layout-gap: var(--hw-gap, var(--hw-space-4));
   --hw-layout-gap-sm: initial;
@@ -30,13 +40,24 @@
   padding: var(--hw-layout-current-padding);
   font-family: var(--hw-font-sans);
 }
-.hw-page-header { --hw-layout-align: start; --hw-layout-justify: space-between; display: flex; flex-wrap: var(--hw-layout-wrap); align-items: var(--hw-layout-align); justify-content: var(--hw-layout-justify); color: var(--hw-color-text); }
+.hw-page-header { --hw-layout-align: start; --hw-layout-justify: space-between; display: flex; flex-wrap: var(--hw-layout-wrap); align-items: var(--hw-layout-align); justify-content: var(--hw-layout-justify); color: var(--hw-on-color, var(--hw-color-text)); }
 .hw-page-header-content, .hw-page-header > :first-child:not(.hw-page-header-actions) { flex: 1 1 16rem; min-inline-size: 0; }
-/* The title keeps its typography at any heading level; headings in projected content are not restyled. */
-.hw-page-header :is(h1, h2), .hw-page-header :where(.hw-page-header-main > div, .hw-page-header-content) > :is(h3, h4, h5, h6) { margin: 0; font-size: clamp(var(--hw-text-xl), 3vw, var(--hw-text-3xl)); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
-.hw-page-header p { max-inline-size: 65ch; margin-block: var(--hw-space-2) 0; color: var(--hw-color-text-muted); }
-.hw-page-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-3); }
-.hw-page-header-actions:empty { display: none; }
+/* The title of the page and, one step below it, the title of a section. A heading of the other content keeps its own look. */
+.hw-page-header :where(.hw-page-header-main > div, .hw-page-header-content) > :is(h1, h2, h3, h4, h5, h6), .hw-page-header > h1 { margin: 0; color: var(--hw-on-color, var(--hw-color-heading)); font-size: var(--hw-text-2xl); font-weight: var(--hw-weight-bold); line-height: calc(32 / 24); overflow-wrap: anywhere; }
+.hw-page-header :where(.hw-page-header-main > div, .hw-page-header-content) > :is(h1, h2, h3, h4, h5, h6):not(h1) { font-size: var(--hw-text-xl); line-height: calc(30 / 20); }
+/* The page focuses the title; a reader who came by pointer sees no frame around it. */
+.hw-page-header-title:focus { outline: none; }
+.hw-page-header-title:focus-visible { border-radius: var(--hw-radius-xs); outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
+.hw-page-header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-1) var(--hw-space-3); min-inline-size: 0; margin-block-start: var(--hw-space-2); color: var(--hw-on-color, var(--hw-color-text-muted)); font-size: var(--hw-text-sm); overflow-wrap: anywhere; }
+.hw-page-header :where(.hw-page-header-main > div, .hw-page-header-content) > p, .hw-page-header > p { max-inline-size: 65ch; margin-block: var(--hw-space-2) 0; color: var(--hw-on-color, var(--hw-color-text-muted)); overflow-wrap: anywhere; }
+.hw-page-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-3); min-inline-size: 0; }
+/* Angular always renders both regions. */
+:is(.hw-page-header-meta, .hw-page-header-actions):empty { display: none; }
+@media (max-width: 39.999rem) {
+  /* Under the description, over the whole width. */
+  .hw-page-header-actions { flex: 1 1 100%; }
+  .hw-page-header[data-narrow-layout='stack'] .hw-page-header-actions { flex-direction: column; align-items: stretch; }
+}
 @media (min-width: 40rem) {
   :where(.hw-page-header) {
     --hw-layout-current-gap: var(--hw-layout-gap-sm, var(--hw-layout-gap));
@@ -68,3 +89,10 @@
 .hw-page-header-main { display: flex; flex-wrap: wrap; align-items: var(--hw-layout-align); justify-content: var(--hw-layout-justify); gap: var(--hw-layout-current-gap); flex: 1 1 100%; min-inline-size: 0; }
 .hw-page-header-main > :first-child { flex: 1 1 16rem; min-inline-size: 0; }
 .hw-page-header > :is(.hw-breadcrumb, nav) { flex-basis: 100%; }
+@media (min-width: 48rem) {
+  .hw-page-header :where(.hw-page-header-main > div, .hw-page-header-content) > :is(h1, h2, h3, h4, h5, h6), .hw-page-header > h1 { font-size: var(--hw-text-3xl); line-height: calc(38 / 30); }
+  .hw-page-header :where(.hw-page-header-main > div, .hw-page-header-content) > :is(h1, h2, h3, h4, h5, h6):not(h1) { font-size: var(--hw-text-2xl); line-height: calc(32 / 24); }
+}
+@media (forced-colors: active) {
+  .hw-page-header-title:focus-visible { outline-color: Highlight; }
+}

@@ -129,12 +129,14 @@ test('[COLLAPSIBLE-03] a disabled collapsible trigger has the disabled colour, a
   await expect(page.locator('#off > summary')).toHaveCSS('color',await probe(page,'GrayText'));
 });
 
-test('[PAGE-HEADER-02] an h3 page-header title has the font size and weight of the h1 title',async({page})=>{
+test('[PAGE-HEADER-02] the title of a section stands one step of the type scale below the title of the page, at every level',async({page})=>{
   await page.setViewportSize({width:1024,height:700});
   await openFixture(page,`<header class="hw-page-header" id="first"><div class="hw-page-header-content"><h1>Requests</h1><p>All requests.</p></div></header><header class="hw-page-header" id="third"><div class="hw-page-header-content"><h3>Requests</h3><p>All requests.</p></div></header><header class="hw-page-header" id="main"><div class="hw-page-header-main"><div><h3>Requests</h3></div><div class="hw-page-header-actions"><button type="button" class="hw-button">New</button></div></div></header>`);
   const title=(selector:string)=>page.locator(selector).evaluate(node=>{const style=getComputedStyle(node);return [style.fontSize,style.fontWeight,style.lineHeight,style.marginBlockStart,style.marginBlockEnd];});
-  const first=await title('#first h1');
-  expect(await title('#third h3')).toEqual(first);expect(await title('#main h3')).toEqual(first);
+  const size=(step:string)=>page.evaluate(name=>{const node=document.createElement('i');node.style.fontSize=`var(--hw-text-${name})`;document.body.append(node);const computed=getComputedStyle(node).fontSize;node.remove();return computed;},step);
+  const [first,third]=[await title('#first h1'),await title('#third h3')];
+  expect([first[0],third[0]]).toEqual([await size('3xl'),await size('2xl')]);expect([first[1],...first.slice(3)]).toEqual(['700','0px','0px']);
+  expect([third[1],...third.slice(3)]).toEqual(['700','0px','0px']);expect(await title('#main h3')).toEqual(third);
 });
 
 test('[TEXTAREA-02] [ATTR-06] the default textarea is as high inside the Angular host; form-control hosts are blocks and hidden hosts are not rendered',async({page})=>{

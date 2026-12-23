@@ -84,7 +84,7 @@ const fixture: FixtureCase = {
       <nav class="hw-secondary-nav" aria-label="${page.secondaryLabel}" data-variant="default"><ul>${page.secondaryNavigation.map((item) => `<li><a href="${item.href}"${item.current ? ' aria-current="page"' : ''}><span>${item.label}</span></a></li>`).join('')}</ul></nav>
       <main class="hw-portal-layout-main hw-container" id="${page.mainId}" tabindex="-1">
         <nav class="hw-breadcrumb" aria-label="${page.breadcrumbLabel}"><ol>${page.breadcrumbs.map(({ label, href }) => `<li>${href ? `<a href="${href}">${label}</a>` : `<span aria-current="page">${label}</span>`}</li>`).join('')}</ol></nav>
-        <header class="hw-page-header"><div class="hw-page-header-main"><div><h1>${text.title}</h1><p>${text.description}</p></div></div></header>
+        <header class="hw-page-header"><div class="hw-page-header-main"><div><h1 class="hw-page-header-title" tabindex="-1">${text.title}</h1><p>${text.description}</p></div></div></header>
         ${text.sticky ? `<div style="${tall}"></div>` : ''}
       </main>
       <footer class="hw-portal-footer">

@@ -1,10 +1,14 @@
-import { defineComponent, h, mergeProps } from "vue";
+import { defineComponent, h, mergeProps, ref, useId } from "vue";
 import type { PropType } from "vue";
 import { layoutStyles } from "@hawiyah/core";
 import type { HeadingLevel } from "@hawiyah/core";
-import { headingTag, needText } from "./shared.js";
+import { hasContent, headingTag, needText } from "./shared.js";
 import { layoutProps } from "./layout.js";
 
+/** The head of a page. The slots: breadcrumb, title, meta (state and facts between the title and the description), actions
+ * (at the end of the row of the title, the main action first; below 40rem under the description) and default (tabs, filters
+ * or a search after that row). The exposed focus() focuses the title: call it after a change of the route, so that the new
+ * page is read from its start. The component never takes the focus by itself. */
 export const PageHeader = defineComponent({
   name: "HwPageHeader",
   inheritAttrs: false,
@@ -12,28 +16,37 @@ export const PageHeader = defineComponent({
     ...layoutProps,
     title: String,
     description: String,
+    /** Level of the title, 1 to 6. */
     headingLevel: { type: Number as PropType<HeadingLevel>, default: 1 },
+    /** Below 40rem: "stack" puts the actions below each other, each over the whole width; "wrap" unless it is given. */
+    narrowLayout: String as PropType<"wrap" | "stack">,
   },
-  setup(props, { attrs, slots }) {
-    return () =>
-      h(
+  setup(props, { attrs, slots, expose }) {
+    const generated = `hw-${useId()}`, titleNode = ref<HTMLElement>();
+    expose({ focus: (options?: FocusOptions) => titleNode.value?.focus(options) });
+    return () => {
+      const own = slots.title?.(), title = hasContent(own) ? own : needText("PageHeader", "title", props.title);
+      const meta = slots.meta?.(), actions = slots.actions?.();
+      return h(
         "header",
         mergeProps(attrs, {
           class: "hw-page-header",
           style: layoutStyles(props),
+          "data-narrow-layout": props.narrowLayout === "stack" ? "stack" : undefined,
         }),
         [
           slots.breadcrumb?.(),
           h("div", { class: "hw-page-header-main" }, [
             h("div", {}, [
-              h(headingTag(props.headingLevel, 1), {}, slots.title?.() ?? needText("PageHeader", "title", props.title)),
+              title && h(headingTag(props.headingLevel, 1), { ref: titleNode, class: "hw-page-header-title", id: `${attrs.id ?? generated}-title`, tabindex: -1 }, title),
+              hasContent(meta) && h("div", { class: "hw-page-header-meta" }, meta),
               props.description && h("p", {}, props.description),
             ]),
-            slots.actions &&
-              h("div", { class: "hw-page-header-actions" }, slots.actions()),
+            hasContent(actions) && h("div", { class: "hw-page-header-actions" }, actions),
           ]),
           slots.default?.(),
         ],
       );
+    };
   },
 });

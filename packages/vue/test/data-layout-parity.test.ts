@@ -163,7 +163,7 @@ it('[RICH-01][layout-3] the #title slot renders a rich title inside the heading 
 
 it('[SSR-01][layout-3] server HTML with headingLevel 3 equals the first client render', async () => {
   const { server, host, mismatches } = await hydrates(() => h(PageHeader, { title: 'Services', headingLevel: 3 }));
-  expect(mismatches).toEqual([]); expect(host.innerHTML).toBe(server); expect(server).toContain('<h3>Services</h3>');
+  expect(mismatches).toEqual([]); expect(host.innerHTML).toBe(server); expect(server).toMatch(/<h3 [^>]*>Services<\/h3>/);
 });
 
 it('[LAYOUT-01][E06] AppShell: main and the sidebar are direct children of .hw-app-shell; no body wrapper', () => {

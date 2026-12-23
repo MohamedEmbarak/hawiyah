@@ -118,6 +118,27 @@ describe('PageHeader', () => {
     expect(main.nextElementSibling).toBe(header.querySelector('nav')); expect(main.querySelector('nav')).toBeNull();
     expect(main.querySelector('.hw-page-header-actions > button')!.textContent).toBe('New'); expect(header.querySelectorAll('button')).toHaveLength(1);
   });
+  it('[PAGE-HEADER-04] #meta stands between the title and the description, and an empty region is not in the page', () => {
+    mount(() => h(PageHeader, { title: 'Services', description: 'All of them' }, { meta: () => h('span', 'Open'), actions: () => h('button', 'New') }));
+    expect(Array.from(q('.hw-page-header-main').children, part => part.className)).toEqual(['', 'hw-page-header-actions']);
+    expect(Array.from(q('.hw-page-header-main > div').children, part => part.className || part.localName)).toEqual(['hw-page-header-title', 'hw-page-header-meta', 'p']);
+    app!.unmount(); mount(() => h(PageHeader, { title: 'Services', description: '' }, { meta: () => createCommentVNode('v-if'), actions: () => [createCommentVNode('v-if')] }));
+    expect(q('.hw-page-header').querySelectorAll('div, p')).toHaveLength(2);
+  });
+  it('[PAGE-HEADER-05] the exposed focus() goes to the title', () => {
+    const header = ref<InstanceType<typeof PageHeader>>(); mount(() => h(PageHeader, { ref: header, id: 'page', title: 'Services' }));
+    const title = q('h1.hw-page-header-title'); expect([title.id, title.tabIndex]).toEqual(['page-title', -1]); expect(document.activeElement).toBe(document.body);
+    header.value!.focus(); expect(document.activeElement).toBe(title);
+    app!.unmount(); mount(() => [h(PageHeader, { title: 'One' }), h(PageHeader, { title: 'Two' })]); const ids = Array.from(host.querySelectorAll('h1'), heading => heading.id); expect(ids.every(Boolean)).toBe(true); expect(new Set(ids).size).toBe(2);
+  });
+  it('[PAGE-HEADER-06] narrowLayout is written only when it stacks the actions', async () => {
+    const layout = ref<'wrap' | 'stack'>(); mount(() => h(PageHeader, { title: 'Services', narrowLayout: layout.value })); const written = () => q('.hw-page-header').getAttribute('data-narrow-layout');
+    expect(written()).toBeNull(); layout.value = 'wrap'; await nextTick(); expect(written()).toBeNull(); layout.value = 'stack'; await nextTick(); expect(written()).toBe('stack');
+  });
+  it('[PAGE-HEADER-07] a missing title is reported once and prints no empty heading', () => {
+    mount(() => [h(PageHeader), h(PageHeader, { title: '' })]);
+    expect(host.querySelector('h1')).toBeNull(); expect(warnings().filter(message => message.includes('PageHeader requires "title"'))).toHaveLength(1);
+  });
 });
 
 describe('PortalLayout', () => {
@@ -214,5 +235,5 @@ it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-siz
   const program = ts.createProgram([fixture], { strict: true, noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], types: [], skipLibCheck: true, isolatedModules: true });
   const diagnostics = ts.getPreEmitDiagnostics(program).map(diagnostic => `${diagnostic.file?.fileName.split('/').pop() ?? ''}:${diagnostic.file && diagnostic.start !== undefined ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start).line + 1 : 0} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`);
   expect(diagnostics).toEqual([]);
-  expect(readFileSync(fixture, 'utf8').match(/^ {2}\/\/ @ts-expect-error/gm)).toHaveLength(17);
+  expect(readFileSync(fixture, 'utf8').match(/^ {2}\/\/ @ts-expect-error/gm)).toHaveLength(18);
 }, 240_000);

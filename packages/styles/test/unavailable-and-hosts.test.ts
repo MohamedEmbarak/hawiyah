@@ -147,8 +147,11 @@ describe('regions that are always rendered and markup that no adapter renders an
     expect(declarations(tagInput,'.hw-tag-input > :is(ul, ol, [data-hw-tags])')).toBe('display: contents; margin: 0; padding: 0; list-style: none;');
     for(const [css,selector] of [[alert,'.hw-alert > .hw-alert-dismiss'],[tree,'.hw-tree-toggle'],[slider,'.hw-slider-value'],[tree,`:is(.hw-tree-item, .hw-tree-view [role='treeitem'])`],[carousel,`.hw-button.hw-carousel-arrow[aria-disabled='true']:focus-visible`]] as const) expect(declarations(css,selector),selector).not.toMatch(physical);
   });
-  it('keeps the page title typography at a lower heading level without restyling projected headings',()=>{
-    expect(layout).toContain('.hw-page-header :is(h1, h2), .hw-page-header :where(.hw-page-header-main > div, .hw-page-header-content) > :is(h3, h4, h5, h6) {');
+  it('[PAGE-HEADER-02] a title of every level has the look of a title, below h1 one step smaller, and a projected heading keeps its own',()=>{
+    const title='.hw-page-header :where(.hw-page-header-main > div, .hw-page-header-content) > :is(h1, h2, h3, h4, h5, h6)';
+    expect(declarations(layout,`${title}, .hw-page-header > h1`)).toContain('margin: 0;');
+    expect(declarations(layout,`${title}:not(h1)`)).toBe('font-size: var(--hw-text-xl); line-height: calc(30 / 20);');
+    expect(layout).not.toMatch(/\.hw-page-header (?:h[1-6]|:is\(h)/);
   });
   it('has no rule left for removed markup',()=>{
     for(const gone of ['.hw-popover-content','.hw-service-card-meta','data-unread','data-read=','data-dragging','data-dragover','.hw-tag-input.hw-field','.hw-tag-input > .hw-inline','.hw-feedback > h2','.hw-feedback > fieldset',`li[data-state='active']`,'.hw-calendar-info > .hw-tooltip-anchor']) expect(all,gone).not.toContain(gone);
