@@ -93,7 +93,7 @@ export type { MenuItem, MenuProps } from './menu.js';
 export { Menu } from './menu.js';
 export type { DrawerProps } from './drawer.js';
 export { Drawer } from './drawer.js';
-export type { ToastMessage, ToastRegionProps } from './toast-region.js';
+export type { ToastAction, ToastMessage, ToastRegionProps } from './toast-region.js';
 export { ToastRegion } from './toast-region.js';
 export type { CollapsibleProps } from './collapsible.js';
 export { Collapsible } from './collapsible.js';

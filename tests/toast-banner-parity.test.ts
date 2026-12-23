@@ -216,7 +216,7 @@ it('Vue consumes a one-shot dismiss listener without leaving inert actions', asy
   app.mount(host); disposal.push(() => app.unmount());
   host.querySelector<HTMLButtonElement>('[data-hw-dismiss]')!.click();
   await nextTick();
-  expect(dismiss.mock.calls).toEqual([['one']]);
+  expect(dismiss.mock.calls).toEqual([['urgent']]);
   expect(host.querySelector('[data-hw-dismiss]')).toBeNull();
   expect(host.querySelectorAll('[data-hw-toast]')).toHaveLength(4);
 });

@@ -17,7 +17,7 @@ describe('getToastDuration', () => {
     expect(warn).not.toHaveBeenCalled();
   });
   it('[TOAST-TIME-02] an urgent message, one with the tone danger and one that cannot be dismissed stay', () => {
-    for (const kept of [{ urgent: true }, { tone: 'danger' }, { dismissible: false }] as const) { expect(getToastDuration({ ...saved, ...kept, duration: 9000 }, 6000)).toBeNull(); expect(getToastDuration({ ...saved, ...kept }, 6000)).toBeNull(); }
+    for (const kept of [{ urgent: true }, { tone: 'danger' }, { dismissible: false }, { action: { label: 'Undo' } }] as const) { expect(getToastDuration({ ...saved, ...kept, duration: 9000 }, 6000)).toBeNull(); expect(getToastDuration({ ...saved, ...kept }, 6000)).toBeNull(); }
     for (const tone of ['neutral', 'info', 'success', 'warning'] as const) expect(getToastDuration({ ...saved, tone }, 6000)).toBe(6000);
   });
   it('[TOAST-TIME-03] less than five seconds count as five, with one warning in development', () => {

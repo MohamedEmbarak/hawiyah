@@ -1,5 +1,5 @@
 'use client';
-import { useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { getToastDuration, observeToastRegion } from '@hawiyah/core/internal';
 import type { ToastRegionObserver } from '@hawiyah/core/internal';
@@ -9,6 +9,7 @@ import { Icon } from './icon.js';
 import { assignRef, cx, rootLabel, text } from './shared.js';
 import type { RootName } from './shared.js';
 
+export type { ToastAction } from '@hawiyah/core';
 export type ToastMessage = ToastMessageOf<ReactNode>;
 interface ToastRegionBaseProps extends ComponentPropsWithRef<'section'> {
   messages: readonly ToastMessage[];
@@ -16,15 +17,19 @@ interface ToastRegionBaseProps extends ComponentPropsWithRef<'section'> {
   /** Where the messages stand in the window: `top-end` without it. `inline` leaves them in the flow of the page, as the variant `inline` does. A page with a header that stays at the top sets `--hw-toast-header-offset`. */
   position?: 'inline' | 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
   /** Milliseconds after which a message leaves by itself, 5000 or more. A message can have a time of its own. Without one it stays, and so does every
-   * message that is urgent, that has the tone `danger` or that cannot be dismissed. The time stops while the reader is at the messages or away from the page. */
+   * message that is urgent, that has the tone `danger` or an action, or that cannot be dismissed. The time stops while the reader is at the messages or away from the page. */
   duration?: number;
   /** The time of a message is over. Without this handler `onDismiss` hears of it. */
   onExpire?: (id: string) => void;
+  /** The action of a message was pressed. An action without `href` is a button that is rendered only with this handler. When the application
+   * takes the message away in response, the focus goes on to the next one. */
+  onAction?: (id: string) => void;
 }
 /** `getDismissLabel` names a toast's dismiss button and is required with `onDismiss`. In a string `{title}` is the text of the title, or of the message without one. */
 export type ToastRegionProps = ToastRegionBaseProps & RootName & { onDismiss?: (id: string) => void; getDismissLabel?: string | ((message: ToastMessage) => string) };
-export function ToastRegion({ messages, onDismiss, onExpire, duration, label, getDismissLabel, variant, position, className, ref, ...props }: ToastRegionProps) {
+export function ToastRegion({ messages, onDismiss, onExpire, onAction, duration, label, getDismissLabel, variant, position, className, ref, ...props }: ToastRegionProps) {
   const name = rootLabel('ToastRegion', props, label); const dismissLabel = onDismiss ? text('ToastRegion', 'getDismissLabel', getDismissLabel, 'onDismiss is given') : undefined;
+  const generated = useId();
   const region = useRef<HTMLElement | null>(null);
   const observer = useRef<ToastRegionObserver | undefined>(undefined);
   const latest = useRef({ messages, duration, onDismiss, onExpire }); latest.current = { messages, duration, onDismiss, onExpire };
@@ -42,11 +47,19 @@ export function ToastRegion({ messages, onDismiss, onExpire, duration, label, ge
   }, []);
   // Every render: the application may take a message away only after its server has answered.
   useLayoutEffect(() => { observer.current?.sync(); });
-  const render = (message: ToastMessage) => <article key={message.id} className="hw-toast" data-hw-toast={message.id} data-tone={message.tone ?? 'info'}>
+  const render = (message: ToastMessage) => {
+    const action = message.action && (message.action.href != null || onAction) ? message.action : undefined;
+    // Two messages can have the same action, so each action is described by its message.
+    const contentId = action && `${props.id ?? generated}-${encodeURIComponent(message.id)}`;
+    return <article key={message.id} className="hw-toast" data-hw-toast={message.id} data-tone={message.tone ?? 'info'}>
     {presentation === 'banner' && <span className="hw-toast-icon" aria-hidden="true" />}
-    <div className="hw-toast-content" aria-atomic="true">{message.title && <strong>{message.title}</strong>}<p>{message.message}</p></div>
+    <div className="hw-toast-content" id={contentId} aria-atomic="true">{message.title && <strong>{message.title}</strong>}<p>{message.message}</p></div>
+    {action && <div className="hw-toast-actions">{action.href != null
+      ? <a className="hw-link" href={action.href} data-hw-toast-action="" aria-describedby={contentId}>{action.label}</a>
+      : <Button type="button" variant="outline" size="sm" data-hw-toast-action="" aria-describedby={contentId} onClick={event => { observer.current?.prepareFocus(event.currentTarget); onAction?.(message.id); }}>{action.label}</Button>}</div>}
     {onDismiss && message.dismissible !== false && <Button type="button" variant="ghost" className="hw-toast-dismiss" data-hw-dismiss="" aria-label={dismissLabel?.(message) || undefined} onClick={event => { observer.current?.prepareFocus(event.currentTarget); onDismiss(message.id); }}><Icon name="cancel-01" size="md" /></Button>}
   </article>;
+  };
   return <section {...props} ref={element => {region.current = element; assignRef(ref, element);}} className={cx('hw-toast-region', className)} tabIndex={props.tabIndex ?? -1} aria-label={name} data-variant={presentation} data-position={position ?? data['data-position']}>
     <div role="alert" aria-live="assertive" aria-atomic="false" aria-relevant="additions text" data-hw-live="assertive">{messages.filter(message => message.urgent).map(render)}</div>
     <div role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions text" data-hw-live="polite">{messages.filter(message => !message.urgent).map(render)}</div>

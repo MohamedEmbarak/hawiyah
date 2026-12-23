@@ -164,8 +164,8 @@ no language registry, no translations and no default strings.
   `required: true` and checks it at render; Angular declares `label` as an
   optional input and checks it at render, because the host forwards the two
   attributes (see Angular hosts); vanilla uses authored markup.
-- An optional action (dismiss, mark as read, preferences, remove or retry a file) is rendered only while
-  the application has bound its handler, and its text is required under that
+- An optional action (dismiss, mark as read, preferences, remove or retry a file, the button of a message) is
+  rendered only while the application has bound its handler, and its text is required under that
   condition. An optional status whose text is a function (FileDropzone
   `getSelectedMessage`) is rendered only when the function is supplied.
 - A component reads every text through the function of its adapter, where the text
@@ -589,14 +589,14 @@ An action with a name of its own has the same noun in every adapter.
 
 | Output | Components | Value |
 | --- | --- | --- |
-| `action` | `hw-menu`, `hw-summary-list` | the `value` of the item; the `SummaryListActionEvent` |
+| `action` | `hw-menu`, `hw-summary-list`, `hw-toast-region` | the `value` of the item; the `SummaryListActionEvent`; the id of the message |
 | `consent` | `hw-cookie-consent` | the `ConsentChoice` |
 | `feedback` | `hw-feedback` | the `FeedbackValue` |
 | `copyResult` | `hw-copy-button` | the `CopyResult` |
 
 The optional actions of "Text and localisation" are rendered only while their
 output is bound: `cleared`, `removed`, `retried`, `dismissed`, `markedRead`,
-`preferencesRequested` and the `action` of SummaryList.
+`preferencesRequested` and the `action` of SummaryList and ToastRegion.
 
 ## Triggers and panels
 

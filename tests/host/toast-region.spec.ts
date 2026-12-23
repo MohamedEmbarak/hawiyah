@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { NARROW, WIDE } from './request-parts';
-import { ADAPTERS, box, openCase, section, type Adapter } from './support';
+import { qualityCases } from './quality';
+import { NARROW, reported, WIDE } from './request-parts';
+import { ADAPTERS, box, keyboardFocus, openCase, section, type Adapter } from './support';
+
+qualityCases('toast-region');
 
 const region = (page: Page, adapter: Adapter) => section(page, adapter).locator('.hw-toast-region');
 const toasts = (page: Page, adapter: Adapter) => region(page, adapter).locator('.hw-toast:visible');
@@ -82,8 +85,36 @@ for (const adapter of ADAPTERS) {
       const [, y = '0px'] = getComputedStyle(node).translate.split(' '), opacity = getComputedStyle(node).opacity;
       return `${opacity} ${parseFloat(y) < 0 ? 'from above' : parseFloat(y) > 0 ? 'from below' : 'in place'}`;
     });
-    const again = (attributes: Record<string, string>) => region(page, adapter).evaluate((node, values) => { node.style.display = 'none'; void node.offsetHeight; for (const [name, value] of Object.entries(values)) node.setAttribute(name, value); node.style.display = ''; }, attributes);
+    const again = (attributes: Record<string, string>) => region(page, adapter).evaluate((node, values) => { node.style.display = 'none'; node.getBoundingClientRect(); for (const [name, value] of Object.entries(values)) node.setAttribute(name, value); node.style.display = ''; }, attributes);
     for (const [position, expected] of [['top-center', '0 from above'], ['bottom-center', '0 from below'], ['inline', '0 in place']] as const) { await again({ 'data-position': position }); expect(await entrance(), position).toBe(expected); }
     await page.emulateMedia({ reducedMotion: 'reduce' }); await again({ 'data-position': 'top-end' }); expect(await entrance()).toBe('none');
+  });
+
+  test(`toast-region ${adapter} [TOAST-ACTION-03] an action stands under the words of its message, and at the end of the line where the message is wide enough`, async ({ page }) => {
+    for (const lang of ['en', 'ar'] as const) for (const viewport of [NARROW, WIDE]) {
+      await openCase(page, 'toast-region', { adapters: [adapter], lang, viewport }); await settled(page, adapter);
+      const inner = (await box(toasts(page, adapter).first())).width;
+      for (const id of ['archived', 'sent']) {
+        const toast = region(page, adapter).locator(`[data-hw-toast="${id}"]`), name = `${lang} ${viewport.width} ${id}`;
+        const [frame, title, words, action, dismiss] = [await box(toast), await box(toast.locator('strong')), await box(toast.locator('.hw-toast-content')), await box(toast.locator('[data-hw-toast-action]')), await box(toast.locator('[data-hw-dismiss]'))];
+        const start = (part: { left: number; right: number }) => lang === 'ar' ? frame.right - part.right : part.left - frame.left, end = (part: { left: number; right: number }) => lang === 'ar' ? frame.right - part.left : part.right - frame.left;
+        if (inner < 640) { expect(action.top, name).toBeGreaterThanOrEqual(words.bottom); expect(start(action), name).toBeCloseTo(start(words), 0); }
+        else {
+          expect(start(action), name).toBeGreaterThan(end(words)); expect(end(action), name).toBeLessThan(start(dismiss));
+          expect(Math.abs((action.top + action.bottom) / 2 - (title.top + title.bottom) / 2), name).toBeLessThanOrEqual(1.5);
+        }
+      }
+    }
+  });
+
+  test(`toast-region ${adapter} [TOAST-ACTION-04] the recipe: Undo reports the message, the application takes it away and the focus goes on to the next one`, async ({ page }) => {
+    await openCase(page, 'toast-region', { adapters: [adapter] });
+    const undo = toasts(page, adapter).getByRole('button', { name: 'Undo', exact: true });
+    await expect(undo).toHaveAccessibleDescription('Request archived Request 1042 is in the archive.');
+    await expect(toasts(page, adapter).getByRole('link', { name: 'View request', exact: true })).toHaveAccessibleDescription('Request sent The answer comes within three working days.');
+    await keyboardFocus(page, undo); await page.keyboard.press('Enter');
+    await expect.poll(() => ids(page, adapter)).toEqual(['failed', 'sent', 'expires', 'maintenance']);
+    expect(await reported(page, adapter)).toEqual([{ action: 'archived' }]);
+    await expect(toasts(page, adapter).getByRole('button', { name: 'Dismiss: Request sent', exact: true })).toBeFocused();
   });
 }

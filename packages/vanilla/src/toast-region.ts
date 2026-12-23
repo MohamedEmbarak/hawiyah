@@ -8,6 +8,8 @@ function toastTitle(toast: HTMLElement): string {
   const heading = toast.querySelector('[data-hw-toast-title], strong, h2, h3, h4');
   return (heading ?? toast.querySelector('.hw-toast-content, p'))?.textContent?.trim() ?? '';
 }
+/** Counts the regions and the messages that need an id. */
+let nextId = 0;
 /** The time that the author gives a message or the region. Without a number the message stays. */
 const authoredDuration = (element: HTMLElement) => element.dataset.hwDuration === undefined ? undefined : Number(element.dataset.hwDuration || NaN);
 export interface ToastRegionOptions {
@@ -20,11 +22,14 @@ export interface ToastRegionOptions {
   getDismissLabel?: string | ((toast: HTMLElement) => string);
   /** Milliseconds after which a message leaves by itself (data-hw-duration), 5000 or more. A message can have a time of its own (data-hw-duration on
    * the message, without a number to keep it). Without one it stays, and so does every message that is urgent, that has data-tone="danger", that cannot be
-   * dismissed or that holds a link. The time stops while the reader is at the messages or away from the page. */
+   * dismissed or that holds an action or a link. The time stops while the reader is at the messages or away from the page. */
   duration?: number | null;
   onDismiss?: (id: string) => void;
   /** The time of a message is over. Without this option `onDismiss` hears of it. */
   onExpire?: (id: string) => void;
+  /** The button with data-hw-toast-action in a message was pressed; a link with it needs no handler. When the application takes the message away
+   * in response, the focus goes on to the next one. */
+  onAction?: (id: string) => void;
 }
 export interface ToastRegionController { dismiss(target: string | HTMLElement): void; destroy(): void }
 export function createToastRegion(root: HTMLElement, options: ToastRegionOptions = {}): ToastRegionController {
@@ -65,8 +70,18 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
   const protectedControls = new Map<HTMLElement, string | null>();
   const generatedLabels = new Map<HTMLElement, string>();
   const dismissedNotices = new Set<HTMLElement>();
-  /** The contents that are read as a whole because of this controller. */
-  const wholeContents = new Set<HTMLElement>();
+  const idOf = (toast: HTMLElement) => toast.id || toast.dataset.hwToast || '';
+  /** What this controller has written inside the messages, to take it back. */
+  const written = new Map<HTMLElement, Map<string, string>>();
+  const write = (element: HTMLElement, name: string, value: string) => {
+    if (!written.has(element)) written.set(element, new Map());
+    element.setAttribute(name, value); written.get(element)!.set(name, value);
+  };
+  const takeBack = (element: HTMLElement) => {
+    for (const [name, value] of written.get(element) ?? []) if (element.getAttribute(name) === value) element.removeAttribute(name);
+    written.delete(element);
+  };
+  const base = root.id || `hw-toast-region-${++nextId}`;
   const restoreControl = (button: HTMLElement) => {
     const hidden = protectedControls.get(button);
     if (hidden === null) button.removeAttribute('hidden');
@@ -81,9 +96,16 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
     for (const button of protectedControls.keys()) if (!own(button)) restoreControl(button);
     for (const button of generatedLabels.keys()) if (!own(button)) restoreLabel(button);
     for (const notice of dismissedNotices) if (!own(notice)) { notice.hidden = false; dismissedNotices.delete(notice); }
-    for (const content of wholeContents) if (!own(content)) { content.removeAttribute('aria-atomic'); wholeContents.delete(content); }
+    for (const element of [...written.keys()]) if (!own(element)) takeBack(element);
     // A change inside a message is read with its title and not as a single word.
-    for (const content of root.querySelectorAll<HTMLElement>('.hw-toast-content:not([aria-atomic])')) if (own(content)) { content.setAttribute('aria-atomic', 'true'); wholeContents.add(content); }
+    for (const content of root.querySelectorAll<HTMLElement>('.hw-toast-content:not([aria-atomic])')) if (own(content)) write(content, 'aria-atomic', 'true');
+    // Two messages can have the same action, so each action is described by its message.
+    for (const action of root.querySelectorAll<HTMLElement>('[data-hw-toast-action]:not([aria-describedby])')) {
+      const toast = action.closest<HTMLElement>('[data-hw-toast]'); const content = toast?.querySelector<HTMLElement>('.hw-toast-content');
+      if (!content || !own(action)) continue;
+      if (!content.id) write(content, 'id', `${base}-${encodeURIComponent(idOf(toast!) || ++nextId)}`);
+      write(action, 'aria-describedby', content.id);
+    }
     for (const button of root.querySelectorAll<HTMLElement>('[data-hw-dismiss]')) {
       const toast = button.closest<HTMLElement>('[data-hw-toast]');
       if (!toast || !own(toast) || !own(button)) continue;
@@ -107,7 +129,7 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
   };
   const region = observeToastRegion(root, {
     getDuration: (_id, toast) => {
-      if (toast.querySelector('a[href]')) return null;
+      if (toast.querySelector('a[href], [data-hw-toast-action]')) return null;
       const live = toast.closest('[role="alert"], [aria-live="assertive"]');
       return getToastDuration({ duration: authoredDuration(toast), tone: toast.dataset.tone as ToastMessage['tone'], urgent: !!live && root.contains(live), dismissible: toast.dataset.hwDismissible !== 'false' }, options.duration === undefined ? authoredDuration(root) : options.duration);
     },
@@ -126,7 +148,7 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
     for (const button of generatedLabels.keys()) restoreLabel(button);
     for (const notice of dismissedNotices) notice.hidden = false;
     dismissedNotices.clear();
-    for (const content of wholeContents) content.removeAttribute('aria-atomic');
+    for (const element of [...written.keys()]) takeBack(element);
   });
   const close = (target: string | HTMLElement, reason: 'dismiss' | 'expire') => {
     if (scope.destroyed) return;
@@ -134,16 +156,20 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
     if (!toast || !own(toast) || !toast.hasAttribute('data-hw-toast') || toast.hidden || toast.dataset.hwDismissible === 'false') return;
     dismissedNotices.add(toast); region.prepareFocus(toast);
     toast.hidden = true;
-    const id = toast.id || toast.dataset.hwToast || '';
+    const id = idOf(toast);
     try {
       if (reason === 'expire') { emit<'ToastRegion'>(root, {expire: id}); options.onExpire?.(id); } else { emit<'ToastRegion'>(root, {dismiss: id}); options.onDismiss?.(id); }
     } finally { region.sync(); }
   };
   scope.listen(root, 'click', event => {
-    const button = eventElement(event)?.closest<HTMLElement>('[data-hw-dismiss]');
+    const button = eventElement(event)?.closest<HTMLElement>('[data-hw-dismiss], [data-hw-toast-action]:not(a[href])');
     if (!button || !own(button) || isDisabled(button)) return;
     const toast = button.closest<HTMLElement>('[data-hw-toast]');
-    if (toast && own(toast)) { event.preventDefault(); close(toast, 'dismiss'); }
+    if (!toast || !own(toast)) return;
+    event.preventDefault();
+    if (button.hasAttribute('data-hw-dismiss')) { close(toast, 'dismiss'); return; }
+    const id = idOf(toast); region.prepareFocus(button);
+    emit<'ToastRegion'>(root, {action: id}); options.onAction?.(id);
   });
   return {dismiss: target => close(target, 'dismiss'), destroy: () => scope.destroy()};
 }

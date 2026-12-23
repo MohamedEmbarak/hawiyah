@@ -34,7 +34,7 @@ export { Collapsible } from './collapsible.js';
 export { TreeView } from './tree-view.js';
 export { Carousel } from './carousel.js';
 export type { MenuItem } from './menu.js';
-export type { ToastMessage } from './toast-region.js';
+export type { ToastAction, ToastMessage } from './toast-region.js';
 export type { TreeNode } from './tree-view.js';
 export type { CarouselSlide } from './carousel.js';
 export { Link } from './link.js';

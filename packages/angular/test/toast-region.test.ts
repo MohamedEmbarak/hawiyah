@@ -42,3 +42,24 @@ it('[TOAST-TIME-21] with a listener of its own the end of the time is told apart
 it('[TOAST-TIME-22] no time is left when the region goes', () => {
   vi.useFakeTimers(); const { fixture } = page(`<hw-toast-region ${texts} [messages]="messages" [duration]="6000" (dismissed)="0" />`, { messages: [saved] }); expect(vi.getTimerCount()).toBeGreaterThan(0); fixture.destroy(); expect(vi.getTimerCount()).toBe(0);
 });
+
+const archived: HwToastMessage = { id: 'archived', title: 'Request archived', message: 'Request 1042 is in the archive.', tone: 'success', action: { label: 'Undo' } };
+const sent: HwToastMessage = { id: 'sent', message: 'The request was sent.', action: { label: 'View request', href: '/requests/1042' } };
+const describedBy = (action: Element) => document.getElementById(action.getAttribute('aria-describedby')!)?.textContent;
+
+it('[TOAST-ACTION-01] an action is a button while it is handled and a link with href; its message describes it, and it reports the id', () => {
+  const events: string[] = []; const both = [archived, { ...archived, id: 'other one', message: 'Request 1043 is in the archive.' }, sent]; const actions = (root: Element) => [...root.querySelectorAll<HTMLElement>('.hw-toast-actions > [data-hw-toast-action]')];
+  const quiet = page(`<hw-toast-region ${texts} [messages]="messages" />`, { messages: both }).root;
+  expect(actions(quiet).map(action => [action.localName, action.className, action.getAttribute('href'), action.textContent])).toEqual([['a', 'hw-link', '/requests/1042', 'View request']]); expect(quiet.querySelectorAll('.hw-toast-actions')).toHaveLength(1); expect(quiet.querySelectorAll('.hw-toast-content[id]')).toHaveLength(1);
+  const { root } = page(`<hw-toast-region ${texts} [messages]="messages" (action)="events.push($event)" />`, { messages: both, events });
+  expect(actions(root).map(action => [action.localName, action.getAttribute('type'), action.dataset.variant, action.dataset.size, action.textContent])).toEqual([['button', 'button', 'outline', 'sm', 'Undo'], ['button', 'button', 'outline', 'sm', 'Undo'], ['a', null, undefined, undefined, 'View request']]);
+  expect(actions(root).map(describedBy)).toEqual(['Request archivedRequest 1042 is in the archive.', 'Request archivedRequest 1043 is in the archive.', 'The request was sent.']);
+  actions(root)[1]!.click(); expect(events).toEqual(['other one']);
+  actions(root)[2]!.addEventListener('click', event => event.preventDefault()); actions(root)[2]!.click(); expect(events).toHaveLength(1);
+});
+
+it('[TOAST-ACTION-02] when the application takes the message away after its action, the focus goes on to the next message', () => {
+  const { root, update } = page(`<hw-toast-region ${texts} [messages]="messages" (action)="0" (dismissed)="0" />`, { messages: [saved, archived, sent] }); const undo = root.querySelector<HTMLElement>('[data-hw-toast="archived"] [data-hw-toast-action]')!;
+  undo.focus(); undo.click(); update({}); expect(document.activeElement).toBe(undo);
+  update({ messages: [saved, sent] }); expect(document.activeElement).toBe(root.querySelector('[data-hw-toast="sent"] [data-hw-dismiss]'));
+});

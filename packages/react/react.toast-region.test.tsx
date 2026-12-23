@@ -57,3 +57,25 @@ it('[TOAST-TIME-22] no time runs on the server, and none is left when the region
   expect(container.innerHTML).toBe(html); await act(() => vi.advanceTimersByTime(6000)); expect(onDismiss.mock.calls).toEqual([['saved']]);
   await act(() => root.render(<ToastRegion {...texts} messages={[{ ...saved, message: 'Saved again.' }]} duration={6000} onDismiss={onDismiss} />)); await act(() => root.unmount()); vi.advanceTimersByTime(600_000); expect(onDismiss).toHaveBeenCalledTimes(1);
 });
+
+const archived: ToastMessage = { id: 'archived', title: 'Request archived', message: 'Request 1042 is in the archive.', tone: 'success', action: { label: 'Undo' } };
+const sent: ToastMessage = { id: 'sent', message: 'The request was sent.', action: { label: 'View request', href: '/requests/1042' } };
+const describedBy = (action: Element) => document.getElementById(action.getAttribute('aria-describedby')!)?.textContent;
+
+it('[TOAST-ACTION-01] an action is a button while it is handled and a link with href; its message describes it, and it reports the id', async () => {
+  const onAction = vi.fn(); const both = [archived, { ...archived, id: 'other one', message: 'Request 1043 is in the archive.' }, sent];
+  const { container, render } = await mount(<ToastRegion {...texts} id="messages" messages={both} />); const actions = () => [...container.querySelectorAll<HTMLElement>('.hw-toast-actions > [data-hw-toast-action]')];
+  expect(actions().map(action => action.outerHTML)).toEqual(['<a class="hw-link" href="/requests/1042" data-hw-toast-action="" aria-describedby="messages-sent">View request</a>']); expect(container.querySelectorAll('.hw-toast-actions')).toHaveLength(1); expect(container.querySelectorAll('.hw-toast-content[id]')).toHaveLength(1);
+  await render(<ToastRegion {...texts} id="messages" messages={both} onAction={onAction} />);
+  expect(actions().map(action => [action.localName, action.getAttribute('type'), action.dataset.variant, action.dataset.size, action.textContent])).toEqual([['button', 'button', 'outline', 'sm', 'Undo'], ['button', 'button', 'outline', 'sm', 'Undo'], ['a', null, undefined, undefined, 'View request']]);
+  expect(actions().map(describedBy)).toEqual(['Request archivedRequest 1042 is in the archive.', 'Request archivedRequest 1043 is in the archive.', 'The request was sent.']);
+  await act(() => actions()[1]!.click()); expect(onAction.mock.calls).toEqual([['other one']]);
+  actions()[2]!.addEventListener('click', event => event.preventDefault()); await act(() => actions()[2]!.click()); expect(onAction).toHaveBeenCalledTimes(1);
+});
+
+it('[TOAST-ACTION-02] when the application takes the message away after its action, the focus goes on to the next message', async () => {
+  const region = (messages: ToastMessage[]) => <ToastRegion {...texts} messages={messages} onAction={() => {}} onDismiss={() => {}} />;
+  const { container, render } = await mount(region([saved, archived, sent])); const undo = container.querySelector<HTMLElement>('[data-hw-toast="archived"] [data-hw-toast-action]')!;
+  undo.focus(); await act(() => undo.click()); expect(document.activeElement).toBe(undo);
+  await render(region([saved, sent])); expect(document.activeElement).toBe(container.querySelector('[data-hw-toast="sent"] [data-hw-dismiss]'));
+});

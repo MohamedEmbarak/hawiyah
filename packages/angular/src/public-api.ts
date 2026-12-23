@@ -124,7 +124,7 @@ export { HwToggleGroupComponent } from './toggle-group';
 export { HwTreeViewComponent } from './tree-view';
 export type { HwCarouselSlide } from './carousel';
 export type { HwMenuItem } from './menu';
-export type { HwToastMessage } from './toast-region';
+export type { HwToastAction, HwToastMessage } from './toast-region';
 export type { HwTreeNode } from './tree-view';
 
 export { HwAppShellComponent } from './app-shell';

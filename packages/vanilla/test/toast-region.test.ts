@@ -57,3 +57,23 @@ it('[TOAST-TIME-22] no time is left after destroy, and a message that the page s
   vi.advanceTimersByTime(60_000); const one = root.querySelector<HTMLElement>('[data-hw-toast]')!; one.hidden = false; await Promise.resolve(); vi.advanceTimersByTime(5999); expect(one.hidden).toBe(false); vi.advanceTimersByTime(1); expect(one.hidden).toBe(true);
   one.hidden = false; await Promise.resolve(); expect(vi.getTimerCount()).toBe(1); region.destroy(); expect(vi.getTimerCount()).toBe(0);
 });
+
+const withAction = (id: string, action: string, own = '') => `<article class="hw-toast" data-hw-toast="${id}"><div class="hw-toast-content" ${own}><p>Request ${id} archived</p></div><div class="hw-toast-actions">${action}</div><button type="button" class="hw-button hw-toast-dismiss" data-hw-dismiss></button></article>`;
+const undo = '<button type="button" class="hw-button" data-variant="outline" data-size="sm" data-hw-toast-action>Undo</button>';
+
+it('[TOAST-ACTION-01] a button with data-hw-toast-action reports its message, which describes it, also in a message that is added later; a link only leads somewhere; destroy gives the markup back', async () => {
+  vi.useFakeTimers(); const events: unknown[] = []; const onAction = vi.fn();
+  const root = setup(`<section class="hw-toast-region" id="messages"><div data-hw-live="polite">${withAction('1042', undo)}${withAction('sent', '<a class="hw-link" href="/requests/1042" data-hw-toast-action>View request</a>', 'id="own"')}</div></section>`); const before = root.outerHTML;
+  root.addEventListener('hw:change', event => events.push((event as CustomEvent).detail)); const region = createToastRegion(root, { ...texts, duration: 6000, onAction });
+  root.querySelector('[data-hw-live]')!.insertAdjacentHTML('afterbegin', withAction('later one', undo)); await Promise.resolve(); const actions = [...root.querySelectorAll<HTMLElement>('[data-hw-toast-action]')];
+  expect(actions.map(action => action.getAttribute('aria-describedby'))).toEqual(['messages-later%20one', 'messages-1042', 'own']); expect(actions.map(action => document.getElementById(action.getAttribute('aria-describedby')!)?.textContent)).toEqual(['Request later one archived', 'Request 1042 archived', 'Request sent archived']);
+  actions[1]!.click(); actions[2]!.addEventListener('click', event => event.preventDefault()); actions[2]!.click(); expect(onAction.mock.calls).toEqual([['1042']]); expect(events).toEqual([{ action: '1042' }]);
+  // A message with an action stays, and the action alone does not take it away.
+  vi.advanceTimersByTime(600_000); expect(root.querySelectorAll('[data-hw-toast][hidden]')).toHaveLength(0);
+  actions[0]!.closest('[data-hw-toast]')!.remove(); await Promise.resolve(); expect(actions[0]!.hasAttribute('aria-describedby')).toBe(false); region.destroy(); expect(root.outerHTML).toBe(before);
+});
+
+it('[TOAST-ACTION-02] when the application takes the message away after its action, the focus goes on to the next message', async () => {
+  const root = setup(`<section class="hw-toast-region"><div data-hw-live="polite">${withAction('one', undo)}${withAction('two', undo)}</div></section>`); const region = createToastRegion(root, { ...texts, onAction: id => root.querySelector(`[data-hw-toast="${id}"]`)!.remove() });
+  const [first] = root.querySelectorAll<HTMLElement>('[data-hw-toast-action]'); first!.focus(); first!.click(); await Promise.resolve(); expect(document.activeElement).toBe(root.querySelector('[data-hw-toast="two"] [data-hw-dismiss]')); region.destroy();
+});
