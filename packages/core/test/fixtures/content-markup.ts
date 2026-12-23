@@ -1,10 +1,11 @@
 // The markup that the adapters render for the content components, and that an HTML author writes, with the values of the
 // tests that compare them. Attributes are compared by name in order. What a framework adds for itself is left out: its own
 // attributes, and the comments and empty text nodes it keeps as anchors. A small component whose root is the element of
-// Angular itself, such as hw-icon, counts as the span it is in the other adapters, without the inputs written on it.
+// Angular itself, such as hw-icon, counts as the span it is in the other adapters, without the inputs written on it. An
+// attribute that chooses the place of projected content, such as hwStatChart, is left out too.
 import { vi } from 'vitest';
 
-const own = /^(?:data-v-.*|data-hw|ng.*|_ng.*)$/u, written = /^(?:class|role|aria-.*|data-(?!hw$).*)$/u;
+const own = /^(?:data-v-.*|data-hw|ng.*|_ng.*|hw[a-z]+)$/u, written = /^(?:class|role|aria-.*|data-(?!hw$).*)$/u;
 export function contentMarkup(node: Node): string {
   if (node.nodeType === 3) return node.textContent!;
   if (node.nodeType !== 1) return '';
@@ -100,4 +101,20 @@ export const badgeMarkup = {
   before: `<span class="hw-badge" data-tone="success">${badgeIcon('checkmark-circle-02')}Verified</span>`,
   after: `<span class="hw-badge" data-tone="primary" data-variant="outline">Opens the municipality site${badgeIcon('link-square-02')}</span>`,
   plain: '<span class="hw-badge" data-tone="neutral">Draft</span>',
+} as const;
+
+/** A figure with every part. `chart`, `help`, `note` and `action` are what the application puts into the regions. */
+export const openRequests = {
+  label: 'Open requests', icon: 'file-01', value: '1,240', unit: 'requests', description: 'Since January', trend: '12%', trendDirection: 'up', trendLabel: 'Up:', trendTone: 'danger',
+  chartLabel: 'Requests rose from 200 in January to 1,240 in June', chartPlacement: 'bottom',
+} as const;
+const statUnit = '<span class="hw-stat-unit">requests</span>', statPicture = `aria-label="${openRequests.chartLabel}" class="hw-stat-chart"`;
+/** What stands inside the root. */
+export const statMarkup = {
+  full: '<span aria-hidden="true" class="hw-icon-background" data-size="sm" data-tone="primary" data-variant="featured"><span class="hw-icon" data-icon="file-01"></span></span>'
+    + `<span class="hw-stat-label">Open requests</span><span class="hw-stat-label-end"><button>What counts?</button></span><strong class="hw-stat-value"><bdi>1,240</bdi> ${statUnit}</strong><p class="hw-stat-description">Since January</p>`
+    + '<span class="hw-stat-trend" data-direction="up" data-tone="danger"><span aria-hidden="true" class="hw-icon" data-icon="arrow-up-02"></span><span class="hw-sr-only">Up: </span>12%</span>'
+    + `<div ${statPicture} data-placement="bottom" role="img"><b>chart</b></div><p>Updated today</p><div class="hw-stat-actions"><a href="/requests">All requests</a></div>`,
+  /** A rich unit before the value, a trend whose words need no arrow, and a small chart. */
+  start: `<span class="hw-stat-label">Fees</span><strong class="hw-stat-value"><span class="hw-stat-unit"><i class="hw-riyal" aria-hidden="true"></i></span> <bdi>90</bdi></strong><span class="hw-stat-trend" data-direction="none"><b>3%</b> less than in May</span><div ${statPicture} role="img"><b>chart</b></div>`.replace('class="hw-riyal" aria-hidden="true"', 'aria-hidden="true" class="hw-riyal"'),
 } as const;

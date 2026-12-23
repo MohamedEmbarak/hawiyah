@@ -45,16 +45,17 @@ describe('Stat', () => {
     const { root } = page(`<hw-stat [label]="'Requests'" [value]="1284" [description]="'This month'" [trend]="'12%'" />`);
     const stat = root.querySelector('.hw-stat')!;
     expect(stat.localName).toBe('hw-stat'); expect(attributesOf(stat)).toEqual({ class: 'hw-stat' }); expect(stat.querySelector('dl, dt, dd')).toBeNull();
-    expect(contentOf(stat).map(node => markup(node as Element))).toEqual(['<span class="hw-stat-label">Requests</span>', '<strong class="hw-stat-value">1284</strong>', '<p class="hw-stat-description">This month</p>', '<span class="hw-stat-trend">12%</span>']);
+    // The regions for content of the application are always there; the stylesheet hides an empty one.
+    expect(contentOf(stat).map(node => markup(node as Element))).toEqual(['<span class="hw-stat-label">Requests</span>', '<span class="hw-stat-label-end"></span>', '<strong class="hw-stat-value">1284<span class="hw-stat-unit"></span></strong>', '<p class="hw-stat-description">This month</p>', '<span class="hw-stat-trend">12%</span>', '<div class="hw-stat-chart"></div>', '<div class="hw-stat-actions"></div>']);
   });
 
   it('[RICH-01][content-display-14] a rich value and a rich trend are inside strong.hw-stat-value and span.hw-stat-trend; other content follows the trend', () => {
     const { root } = page(`<hw-stat label="Fee"><p>Updated today</p><bdi hwStatValue><span class="hw-riyal" aria-hidden="true"></span>120 <span class="hw-sr-only">riyals</span></bdi><span hwStatTrend><span class="hw-icon" data-icon="arrow-up-02" aria-hidden="true"></span>12%</span></hw-stat>`);
     const stat = root.querySelector('.hw-stat')!;
-    expect(contentOf(stat).map(node => (node as Element).localName)).toEqual(['span', 'strong', 'span', 'p']);
-    const value = stat.querySelector('strong.hw-stat-value')!; expect(contentOf(value)).toHaveLength(1); expect(value.firstElementChild!.localName).toBe('bdi'); expect(value.querySelector('.hw-riyal')).not.toBeNull(); expect(value.querySelector('.hw-sr-only')!.textContent).toBe('riyals');
+    expect(contentOf(stat).filter(node => node.textContent).map(node => (node as Element).localName)).toEqual(['span', 'strong', 'span', 'p']);
+    const value = stat.querySelector('strong.hw-stat-value')!; expect(contentOf(value).map(node => (node as Element).localName)).toEqual(['bdi', 'span']); expect(value.querySelector('.hw-stat-unit')!.textContent).toBe(''); expect(value.querySelector('.hw-riyal')).not.toBeNull(); expect(value.querySelector('.hw-sr-only')!.textContent).toBe('riyals');
     const trend = stat.querySelector('span.hw-stat-trend')!; expect(trend.querySelector('.hw-icon')!.getAttribute('data-icon')).toBe('arrow-up-02'); expect(trend.textContent).toBe('12%');
-    expect(stat.lastElementChild!.textContent).toBe('Updated today');
+    expect(contentOf(stat).filter(node => node.textContent).at(-1)!.textContent).toBe('Updated today');
   });
 
   it('[STAT-02] trendTone writes data-tone on the trend element, tone and variant on the root', () => {

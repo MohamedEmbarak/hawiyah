@@ -901,6 +901,28 @@ no `dl`.
 </div>
 ```
 
+#### Stat with a chart
+
+An icon, help beside the label, a unit after the value or before it, the direction
+of the trend as an arrow and in words, a chart, content of the application and one
+link or quiet button. The chart is one picture for a screen reader, so its name says
+the result. Without `data-placement="bottom"` it stands beside the value where the
+card has the room.
+
+```html
+<div class="hw-stat">
+  <span class="hw-icon-background" data-variant="featured" data-size="sm" data-tone="primary" aria-hidden="true"><span class="hw-icon" data-icon="file-01"></span></span>
+  <span class="hw-stat-label">Open requests</span>
+  <span class="hw-stat-label-end"><button>What counts?</button></span>
+  <strong class="hw-stat-value"><bdi>1,240</bdi> <span class="hw-stat-unit">requests</span></strong>
+  <p class="hw-stat-description">Since January</p>
+  <span class="hw-stat-trend" data-tone="danger" data-direction="up"><span class="hw-icon" data-icon="arrow-up-02" aria-hidden="true"></span><span class="hw-sr-only">Up: </span>12%</span>
+  <div class="hw-stat-chart" data-placement="bottom" role="img" aria-label="Requests rose from 200 in January to 1,240 in June"><b>chart</b></div>
+  <p>Updated today</p>
+  <div class="hw-stat-actions"><a href="/requests">All requests</a></div>
+</div>
+```
+
 #### Badge
 
 A label that is no control. `data-tone` is `neutral`, `primary`, `success`, `warning`,

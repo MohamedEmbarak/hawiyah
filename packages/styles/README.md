@@ -91,6 +91,8 @@ compiler, or CSS-in-JS runtime.
 | Filter panel parts | `hw-filter-panel-toggle`, `hw-filter-panel-count`, `hw-filter-panel-content`, `hw-filter-panel-actions`; `hw-filter-group` on `details`, `hw-filter-group-summary`, `hw-filter-group-content`; `hw-applied-filters` around the list of chips |
 | Results view | `hw-results` on the `section`, with `data-status="ready|loading|empty|error"` |
 | Results view parts | `hw-results-header`, `hw-results-title`, `hw-results-status`, `hw-results-controls`, `hw-results-control`, `hw-results-content`, `hw-results-pagination` |
+| Stat | `hw-stat` with `data-tone="neutral|success|danger"` and `data-variant="plain"` around `hw-stat-label`, `hw-stat-value`, `hw-stat-description` and `hw-stat-trend`, which has `data-tone="success|danger"` and `data-direction="up|down|none"` |
+| Stat parts | `hw-stat-label-end` for help beside the label, `hw-stat-unit` in the value, `hw-stat-chart` with `data-placement="end|bottom"`, and `hw-stat-actions` |
 | Result list | `hw-result-list` on the `ul`, with `data-variant="compact"`; `hw-result` on each entry; `hw-result-sections` around several `hw-result-section`, each with its `hw-result-section-title` |
 | Result list parts | `hw-result-body`, `hw-result-title`, `hw-result-description`, `hw-result-metadata`, `hw-result-label`, `hw-result-actions`, `hw-result-icon`, `hw-result-image`; `hw-result-match` on a `mark` around a word of the search |
 | Workflow | `hw-toolbar`, `hw-chip`, `hw-empty`, `hw-stepper`, `hw-step`, `hw-timeline`, `hw-upload`, `hw-tooltip` |
@@ -130,8 +132,9 @@ presentation and communicates state but does not suppress click behavior by itse
 A button with `aria-disabled="true"` stays in the tab order and keeps a focus
 indicator; the previous and next arrows of Carousel and Pagination use it at a
 bound, so that focus is not lost, and show their focus ring at full opacity.
-Regions that an adapter always renders (`hw-dialog-footer`, `hw-stat-trend`,
-`hw-empty-icon`, the footer of `hw-service-details`) take no space while empty.
+Regions that an adapter always renders (`hw-dialog-footer`, the trend, chart,
+actions and help of `hw-stat`, `hw-empty-icon`, the footer of
+`hw-service-details`) take no space while empty.
 Angular wrapper elements (`hw-text-field`, `hw-table`, `hw-popover` and the
 others) get their box from zero-specificity rules in `layout.css`, which a
 class or a rule of the application overrides and which leave `hidden` alone.
@@ -228,7 +231,8 @@ without it.
 about cookies and a floating button write their sizes to `html`: `--hw-sticky-offset`,
 `--hw-floating-offset`, `--hw-cookie-consent-size` and `--hw-floating-block-size`. The heading
 that a link leads to and the control that receives the focus then stop beside them, not under
-them (`scroll-padding`). Each is 0 until something writes it.
+them (`scroll-padding`). Each is 0 until something writes it. A field and a group stop
+`--hw-space-2` further, and a control with room for the label above it (`scroll-margin`).
 
 **The page behind a modal dialog.** `data-hw-scroll-locked` on `html` keeps it still on the
 screen and leaves it whole on paper; the value `gutter` keeps the place of a scroll bar that

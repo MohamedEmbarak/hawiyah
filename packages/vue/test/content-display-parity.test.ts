@@ -55,7 +55,7 @@ it('[STAT-02][content-display-14] tone and trendTone declare the values the styl
   const source = readFileSync(join(process.cwd(), 'packages/vue/src/stat.ts'), 'utf8'); const stat = source.slice(source.indexOf('name: "HwStat"')).split('setup(')[0]!;
   expect(stat).toContain('tone: String as PropType<"neutral" | "success" | "danger">'); expect(stat).toContain('trendTone: String as PropType<"success" | "danger">');
   const react = readFileSync(join(process.cwd(), 'packages/react/src/stat.tsx'), 'utf8');
-  expect(react).toContain("tone?: 'neutral' | 'success' | 'danger'; variant?: 'plain'; trendTone?: 'success' | 'danger'");
+  for (const line of ["  tone?: 'neutral' | 'success' | 'danger';", "  variant?: 'plain';", "  trendTone?: 'success' | 'danger';"]) expect(react).toContain(line);
 });
 
 it('[STAT-02][content-display-14] trendTone writes data-tone on the trend; tone on the root; variant plain', () => {

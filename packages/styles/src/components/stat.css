@@ -1,6 +1,25 @@
-.hw-stat { position: relative; display: grid; gap: var(--hw-space-2); padding: var(--hw-space-5); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); }
+/* Stat: one figure with its label. One markup in the four adapters; every part except the label and the value stands there only
+   when it is given:
+   <div class="hw-stat">
+     <span class="hw-icon-background" data-variant="featured" data-size="sm" data-tone="primary" aria-hidden="true"><span class="hw-icon" data-icon="file-01"></span></span>
+     <span class="hw-stat-label">Open requests</span>
+     <span class="hw-stat-label-end"><!-- help beside the label --></span>
+     <strong class="hw-stat-value"><bdi>1,240</bdi> <span class="hw-stat-unit">requests</span></strong>
+     <p class="hw-stat-description">Since January</p>
+     <span class="hw-stat-trend" data-tone="danger" data-direction="up"><span class="hw-icon" data-icon="arrow-up-02" aria-hidden="true"></span><span class="hw-sr-only">Up: </span>12%</span>
+     <div class="hw-stat-chart" data-placement="end" role="img" aria-label="Requests rose from 200 in January to 1,240 in June"><!-- the chart --></div>
+     <!-- content of the application -->
+     <div class="hw-stat-actions"><a class="hw-link" href="/requests">All requests</a></div>
+   </div>
+   Angular always writes the regions, and an empty one is not shown. */
+.hw-stat { position: relative; display: grid; align-content: start; gap: var(--hw-space-1); padding: var(--hw-space-4); border: 1px solid var(--hw-color-border); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); }
 .hw-stat-label { color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
-.hw-stat-value { font-size: var(--hw-text-3xl); font-weight: var(--hw-weight-semibold); font-variant-numeric: tabular-nums; line-height: var(--hw-leading-heading); }
+/* The icon and the label share the first cell: the label leaves room for the icon, and its first line is level with the middle
+   of it. */
+.hw-stat > .hw-icon-background:first-child { grid-area: 1 / 1; }
+.hw-stat > .hw-icon-background:first-child + .hw-stat-label { grid-area: 1 / 1 / auto / -1; padding-block: calc((2rem - 1lh) / 2); padding-inline-start: calc(2rem + var(--hw-space-2)); }
+.hw-stat-value { font-size: var(--hw-text-3xl); font-weight: var(--hw-weight-bold); font-variant-numeric: tabular-nums; line-height: 1.2667; }
+.hw-stat-unit { color: var(--hw-color-text-muted); font-size: var(--hw-text-md); font-weight: var(--hw-weight-regular); }
 .hw-stat-description { margin: 0; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
 .hw-stat[data-tone='success'] .hw-stat-value { color: var(--hw-color-success); }
 .hw-stat[data-tone='danger'] .hw-stat-value { color: var(--hw-color-danger); }
@@ -8,6 +27,33 @@
 .hw-stat dl, .hw-stat dd { margin: 0; }
 .hw-stat dt { margin-block-end: var(--hw-space-2); color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
 .hw-stat > p, .hw-stat-trend { margin: 0; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
+.hw-stat-trend { margin-block-start: var(--hw-space-1); font-weight: var(--hw-weight-medium); }
 .hw-stat-trend[data-tone='success'] { color: var(--hw-color-success); }
 .hw-stat-trend[data-tone='danger'] { color: var(--hw-color-danger); }
-.hw-stat-trend:empty { display: none; }
+/* The arrow has a column of its own beside the text, which may be several elements and wrap. */
+.hw-stat-trend:is([data-direction='up'], [data-direction='down']) { position: relative; padding-inline-start: calc(1rem + var(--hw-space-1)); }
+.hw-stat-trend:is([data-direction='up'], [data-direction='down']) > .hw-icon:first-child { --hw-icon-context-size: 1rem; position: absolute; inset-block-start: .125rem; inset-inline-start: 0; }
+.hw-stat-chart { min-inline-size: 0; padding-block: var(--hw-space-1); }
+.hw-stat-chart > :is(svg, canvas, img) { display: block; max-inline-size: 100%; }
+.hw-stat-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hw-space-2); margin-block-start: var(--hw-space-2); }
+.hw-stat-label-end:empty, .hw-stat-chart:empty, .hw-stat-actions:empty, .hw-stat-trend:empty { display: none; }
+/* Help stands beside the label, and in a browser without :has() below it. */
+.hw-stat:has(> .hw-stat-label-end:not(:empty)) { grid-template-columns: auto 1fr; column-gap: var(--hw-space-2); }
+.hw-stat:has(> .hw-stat-label-end:not(:empty)) > * { grid-column: 1 / -1; }
+.hw-stat:has(> .hw-stat-label-end:not(:empty)) > .hw-stat-label { grid-column: 1; align-self: center; }
+.hw-stat:has(> .hw-stat-label-end:not(:empty)) > .hw-stat-label-end { grid-area: 1 / 2; align-self: center; justify-self: start; }
+/* A small chart has one half of the card, beside the value and what follows it. In a card with less than 18rem of room there is
+   one half only: `dense` puts the chart in the first free place, which is then below the trend. A half has two columns, and the
+   second of the last one holds the help at the end of the first row. A chart that is higher than the text makes the last row
+   that it spans higher, the only one that may grow, so that the lines stay together. */
+.hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)) {
+  grid-auto-flow: row dense;
+  grid-template-columns: repeat(auto-fit, minmax(min-content, clamp(50% - 1.5 * var(--hw-space-4), (18rem - 100%) * 999, 100% - var(--hw-space-4)) - 2rem - .1px) minmax(min-content, 2rem));
+  grid-template-rows: auto repeat(2, minmax(min-content, 0px)) auto;
+  column-gap: var(--hw-space-4);
+}
+.hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)) > * { grid-column: 1 / -1; }
+.hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)) > :is(.hw-stat-value, .hw-stat-description, .hw-stat-trend) { grid-column: 1 / span 2; }
+.hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)) > .hw-stat-chart { grid-area: auto / -3 / span 3 / -1; align-self: center; }
+.hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)):has(> .hw-stat-label-end:not(:empty)) > .hw-stat-label { grid-column: 1 / -2; }
+.hw-stat:has(> .hw-stat-chart:not([data-placement='bottom'], :empty)) > .hw-stat-label-end { grid-area: 1 / -2; justify-self: end; }

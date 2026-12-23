@@ -204,7 +204,7 @@ it('[LEGACY-01][HEADING-03][PAGE-HEADER-01][PORTAL-LAYOUT-01][nf-type][field-siz
     `Type '"active"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"completed"' is not assignable to type '"complete" | "current" | "upcoming" | undefined'`,
     `Type '"subtle"' is not assignable to type '"default" | "neutral" | "standalone" | undefined'`,
-    `Type '4' is not assignable to type '"sm" | "md" | "lg"'`,
+    `Type '4' is not assignable to type '"sm" | "md" | "lg" | undefined'`,
     `Type '7' is not assignable to type 'HeadingLevel'`,
     `Type 'string' is not assignable to type 'number'`,
   ]);

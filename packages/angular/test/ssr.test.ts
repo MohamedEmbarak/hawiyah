@@ -141,7 +141,7 @@ describe('Angular server rendering', () => {
     // The only reports are the three development warnings: nothing throws and core is never called without a locale.
     expect(errors.map(error => error.split('. ')[0]).sort()).toEqual(['console.warn: Hawiyah: hw-calendar requires "locale"', 'console.warn: Hawiyah: hw-data-table requires "locale"', 'console.warn: Hawiyah: hw-date-picker requires "locale"']);
     expect(html).not.toMatch(/hw-calendar-toolbar|hw-calendar-grid|<th scope="col">/); expect(html.match(/<div class="hw-field hw-calendar"/g)).toHaveLength(2);
-    expect(html).toMatch(/<input type="hidden"[^>]*name="day"[^>]*value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"[^>]*name="date"[^>]*value="2024-03-11"/);
+    expect(html).toMatch(/<input type="hidden"(?=[^>]* name="day")[^>]* value="2024-03-11"/); expect(html).toMatch(/<input type="hidden"(?=[^>]* name="date")[^>]* value="2024-03-11"/);
     expect(html).toMatch(/<output[^>]*hidden=""[^>]*><\/output>/); expect(html).toMatch(/<input[^>]*type="text"[^>]*value="2024-03-11"/);
     expect([...html.replace(/<!--.*?-->/g, '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(match => match[1])).toEqual(['b', 'c', 'a']); expect(html).toMatch(/<th[^>]*aria-sort="ascending"/);
     // With a locale the same page renders the grids, the formatted date and the sorted rows, and reports nothing.
@@ -422,8 +422,8 @@ describe('Angular server rendering', () => {
     expect(filled!.content).toBe('<span aria-hidden="true" class="hw-empty-icon"><span class="hw-icon" data-icon="search-01" hwemptyicon=""></span></span><h3>No requests</h3><p>Start a request.</p><button class="hw-button" data-size="md" data-variant="primary" hwbutton="" hwemptyaction="" type="button">New</button>');
     expect(empty!.content).toBe('<span aria-hidden="true" class="hw-empty-icon"></span><h3>Nothing here</h3>');
     const [stat, rich] = hostsOf(html, 'hw-stat');
-    expect(stat!.attributes).toMatch(/ class="hw-stat" data-tone="success"/); expect(stat!.content).toBe('<span class="hw-stat-label">Requests</span><strong class="hw-stat-value">128</strong><p class="hw-stat-description">This month</p><span class="hw-stat-trend" data-tone="success">12%</span>');
-    expect(rich!.content).toBe('<span class="hw-stat-label">Fee</span><strong class="hw-stat-value"><bdi hwstatvalue=""><span aria-hidden="true" class="hw-riyal"></span>120 <span class="hw-sr-only">riyals</span></bdi></strong><span class="hw-stat-trend"></span>');
+    expect(stat!.attributes).toMatch(/ class="hw-stat" data-tone="success"/); expect(stat!.content).toBe('<span class="hw-stat-label">Requests</span><span class="hw-stat-label-end"></span><strong class="hw-stat-value">128<span class="hw-stat-unit"></span></strong><p class="hw-stat-description">This month</p><span class="hw-stat-trend" data-tone="success">12%</span><div class="hw-stat-chart"></div><div class="hw-stat-actions"></div>');
+    expect(rich!.content).toBe('<span class="hw-stat-label">Fee</span><span class="hw-stat-label-end"></span><strong class="hw-stat-value"><bdi hwstatvalue=""><span aria-hidden="true" class="hw-riyal"></span>120 <span class="hw-sr-only">riyals</span></bdi><span class="hw-stat-unit"></span></strong><span class="hw-stat-trend"></span><div class="hw-stat-chart"></div><div class="hw-stat-actions"></div>');
     // The other presentational hosts are the styled element on the server too.
     for (const [tag, name] of [['hw-badge', 'hw-badge'], ['hw-chip', 'hw-chip'], ['hw-skeleton', 'hw-skeleton'], ['hw-spinner', 'hw-spinner']]) for (const host of hostsOf(html, tag)) { expect(host.attributes, tag).toContain(` class="${name}"`); expect(host.content, tag).not.toContain(`class="${name}"`); }
     expect(hostsOf(html, 'hw-spinner').map(host => host.content)).toEqual(['<span class="hw-sr-only">Loading</span>', '']); expect(hostsOf(html, 'hw-skeleton').map(host => host.content)).toEqual(['', '']);

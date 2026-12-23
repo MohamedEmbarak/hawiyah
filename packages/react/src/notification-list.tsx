@@ -8,7 +8,7 @@ import { Button } from './button.js';
 import { Badge } from './badge.js';
 import { Icon } from './icon.js';
 import { assignRef, cx, headingTag, text } from './shared.js';
-import type { FieldName } from './shared.js';
+import type { FieldName } from './field.js';
 import { Link } from './link.js';
 
 export interface NotificationItem { id: string; title: ReactNode; description?: ReactNode; href?: string; dateTime?: string; dateLabel?: ReactNode; read?: boolean }

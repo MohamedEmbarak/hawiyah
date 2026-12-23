@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCookieConsent, createFeedback, createToastRegion, enhance } from '../src/index.js';
-import { badgeMarkup, contentMarkup, indicatorMarkup, requestHistoryMarkup, searchResultsMarkup } from '../../core/test/fixtures/content-markup.js';
+import { badgeMarkup, contentMarkup, indicatorMarkup, requestHistoryMarkup, searchResultsMarkup, statMarkup } from '../../core/test/fixtures/content-markup.js';
 
 // Vanilla fixtures of the cross-adapter feedback, content and service-pattern cases: the documented authored markup and its controllers.
 let warn: ReturnType<typeof vi.spyOn>;
@@ -144,6 +144,11 @@ describe('content display (authored markup)', () => {
     expect(shape(root.children[0]!)).toEqual(['h3', 'time', 'p']); expect([...root.children].map(node => [node.className, node.getAttribute('data-state'), node.getAttribute('aria-current')])).toEqual([['hw-timeline-item', 'complete', null], ['hw-timeline-item', 'current', 'step'], ['hw-timeline-item', 'upcoming', null]]);
     expect(contentMarkup(root)).toBe(requestHistoryMarkup);
     for (const state of ['complete', 'current']) expect(stylesheet).toMatch(new RegExp(`hw-timeline[^{]*\\[data-state='${state}'\\]`, 'u'));
+  });
+  it('[STAT-03] the documented Stat with a chart: the markup of the framework adapters', () => {
+    const root = documented('Stat with a chart').firstElementChild!;
+    // The space between the value and its unit is part of the markup, and that between two elements the layout of the example.
+    expect([...root.childNodes].map(contentMarkup).join('')).toBe(statMarkup.full.replace('</bdi> <span', '</bdi><span')); expect(readme).toContain('<bdi>1,240</bdi> <span class="hw-stat-unit">requests</span>');
   });
   it('[BADGE-05] [INDICATOR-04] [INDICATOR-05] the documented Badge and Indicator: the markup of the framework adapters', () => {
     expect([...documented('Badge').children].map(contentMarkup)).toEqual([badgeMarkup.before, badgeMarkup.after]);

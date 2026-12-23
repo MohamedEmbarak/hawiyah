@@ -79,7 +79,10 @@ validation, minimum and decimal-step constraints remain native.
 
 Stat accepts this pattern for its value and trend in every framework: React
 nodes, the Vue `#value` and `#trend` slots, and Angular `[hwStatValue]` and
-`[hwStatTrend]` content. The guide's amount addon, service fees and copyable
+`[hwStatTrend]` content. It also takes the sign with its hidden name as the unit
+of a plain number, smaller and quieter than the number, through `unit`, `#unit` or
+`[hwStatUnit]`; `unitPlacement` is then the side where Intl puts the sign, `start`
+in English and `end` in Arabic. The guide's amount addon, service fees and copyable
 examples use it too.
 
 ## Source and license

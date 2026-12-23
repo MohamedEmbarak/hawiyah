@@ -601,6 +601,24 @@ describes:
 </hw-stat>
 ```
 
+### Stat with a chart
+
+The application draws the chart. A screen reader finds one picture with the name
+`chartLabel`, so the name says the result and not the kind of chart. The arrow of
+`trendDirection` is hidden from a screen reader too, and `trendLabel` says it:
+
+```html
+<hw-stat label="Open requests" icon="file-01" [value]="1240" unit="requests"
+  trend="12%" trendDirection="up" trendLabel="Up:" trendTone="danger"
+  chartLabel="Requests rose from 200 in January to 1,240 in June">
+  <my-sparkline hwStatChart [values]="months" />
+  <a hwStatActions hwLink href="/requests">All requests</a>
+</hw-stat>
+```
+
+The chart stands beside the value where the card has the room and below it where
+it has not; `chartPlacement="bottom"` gives a large chart the whole width.
+
 ### Trigger
 
 Put `hwPopoverTrigger` or `hwMenuTrigger` on your own button, a direct child of
@@ -851,8 +869,8 @@ with `provideClientHydration()`. On the server the components emit markup only:
 - A dismiss, remove, read or preferences button is in the server markup when
   its listener is bound in the template. Feedback renders its comment step on
   the server when the value already has an answer, and its status element empty.
-  The icon region of EmptyState and the value and trend regions of Stat are
-  rendered without whitespace on both sides, so an empty one stays `:empty`.
+  The icon region of EmptyState and the regions of Stat are rendered without
+  whitespace on both sides, so an empty one stays `:empty`.
   No focus hand-over, timer or listener runs on the server.
 - An accordion item that is open is rendered as `<details open>`, and an
   exclusive group keeps its native `name`; `aria-expanded`, `inert` and motion
@@ -965,7 +983,7 @@ behavior. Readonly controls retain submitted values where HTML permits it.
 | ButtonGroup | `hw-button-group`; the host is the group (`hw-button-group.hw-button-group[role=group]`); `variant: default/attached`, `orientation: horizontal/vertical` (no `data-variant` and no `data-orientation` unless given); project native buttons or IconButtons. `label` is written as the `aria-label` of the host and is required unless the host itself carries `aria-label` or `aria-labelledby`; while `label` is given it wins over an application `aria-label`, which returns when `label` is removed: give one source of the name. |
 | Chip | `hw-chip`; the host is the chip (`hw-chip.hw-chip`); `tone: neutral/success/warning/danger/info` (default `neutral`), `variant: soft/outline` (no `data-variant` unless given), `size: sm/lg`, `disabled`. Remove: while a `(removed)` listener is bound the chip ends with a plain `button[type=button]` (no `hw-button` class; 24px square from the chip rule) that holds the `cancel-01` icon and is named by `removeLabel`, required then and not otherwise; `disabled` disables it. `(removed)` has no payload and asks the application to remove the chip. A chip removed while its button had focus hands focus to the remove button of the next chip beside it, else of the previous one; when the last chip goes the application places focus, for example on the control that adds chips. |
 | DescriptionList | `hw-description-list`; `items: {term,description}[]`, `variant: stacked/horizontal/compact` (stacked is the default and writes no `data-variant`); `dl.hw-description-list > div > dt, dd` inside the host. `[itemTemplate]` (`TemplateRef<{$implicit: HwDescriptionItem; index: number}>`) displays the description of each item in its place; further native `dt` and `dd` can be projected. |
-| Stat | `hw-stat`; the host is the stat (`hw-stat.hw-stat`): `span.hw-stat-label`, `strong.hw-stat-value`, `p.hw-stat-description` (when given), `span.hw-stat-trend`, default content. Required `label`; `value: string \| number` (printed as given), `description`, `trend`, `trendTone: success/danger` (`data-tone` on the trend), `tone: neutral/success/danger`, `variant: plain`. Rich content: project `[hwStatValue]` into the value and `[hwStatTrend]` into the trend; it is rendered after the string input, so pass one of the two. Both regions are always rendered and an empty trend is hidden by the stylesheet. A currency value carries its hidden currency name: see "Stat with a currency value". |
+| Stat | `hw-stat`; the host is the stat (`hw-stat.hw-stat`): the icon, `span.hw-stat-label`, `span.hw-stat-label-end`, `strong.hw-stat-value` with `span.hw-stat-unit`, `p.hw-stat-description` (when given), `span.hw-stat-trend`, `div.hw-stat-chart`, default content, `div.hw-stat-actions`. Required `label`; `value: string \| number` (printed as given), `icon`, `unit` with `unitPlacement: end/start`, `description`, `trend` with `trendDirection: up/down/none` for an arrow, `trendLabel` for the same in words (needed with an arrow, for example "Up:") and `trendTone: success/danger` for what is good or bad, `chartLabel`, the result of the chart in words (needed with a chart), `chartPlacement: end/bottom`, `tone: neutral/success/danger`, `variant: plain`. Projected content: `[hwStatLabelEnd]` for help beside the label, `[hwStatChart]` for a chart that the application draws, `[hwStatActions]` for one link or quiet button; `[hwStatValue]`, `[hwStatUnit]` and `[hwStatTrend]` for rich content, rendered after the string input, so pass one of the two. These regions are always rendered and the stylesheet hides an empty one. A currency value carries its hidden currency name: see "Stat with a currency value". |
 | Timeline | `hw-timeline`; `items: HwTimelineItem[]` = `{id,title,description?,dateTime?,dateLabel?,status?}` with `status: complete/current/upcoming`; items are keyed by `id`. `ol.hw-timeline[role=list] > li.hw-timeline-item[data-state={status}] > h3, time, p`; `headingLevel` (3) is the level of the titles, and `[itemTemplate]` (`$implicit` is the item, `index`) adds content after the description; the current item has `aria-current="step"`. `completeLabel` and `upcomingLabel` are required once an item has that status: the state in words, in `span.hw-sr-only[data-hw-timeline-status]` after its title. The timeline announces nothing by itself: say a new entry in a status text of the page. `dateLabel` is the visible date and `dateTime` its machine-readable value (`<time datetime>`); a `dateTime` without `dateLabel` renders no date. `label` names the list and is required unless `aria-label` or `aria-labelledby` is written on `hw-timeline` (see Names). |
 | Meter | `hw-meter`; `value` (0), `min` (0), `max` (100); `low`, `high` and `optimum` have no default and are attributes only when given, so without them the bar has the optimum colour at every value. One `meter.hw-meter` inside the host, without fallback text and without a visible label: `label` is the accessible name, required unless `aria-label` or `aria-labelledby` is written on `hw-meter` (see Names). There is no size option. |
 | SummaryList | `hw-summary-list`; required `items: HwSummaryListItem[]` = `{id,term,value?,actions?: {value,label,href?}[]}`; a `value` is a string, isolated in `bdi`, or rendered by `itemTemplate` (`TemplateRef<{$implicit: HwSummaryListItem; index: number}>`). Required `missingMessage`, the text of an item without a value. `getActionLabel(action, item)` returns the full accessible name of each link and button and is required once an item has actions. An action without `href` is a button, rendered only while `(action)` is bound, which emits `{item, action}`; when the application then removes the row, focus moves to the same action of the next row, else of the previous one, else to the list. |

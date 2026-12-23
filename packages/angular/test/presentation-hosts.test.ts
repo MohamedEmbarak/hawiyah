@@ -131,7 +131,7 @@ describe('Angular presentational hosts', () => {
   it('[RICH-04] hw-stat and hw-empty-state render their regions without whitespace, so an empty one is :empty', () => {
     const { root } = page(`<hw-stat label="Requests" value="3" /><hw-empty-state title="No requests" />`);
     // Angular's comment anchors do not count for :empty; an element or a text node, whitespace included, would.
-    for (const selector of ['.hw-stat-trend', '.hw-empty-icon']) { const region = root.querySelector(selector)!; expect(contentOf(region), selector).toHaveLength(0); expect(region.textContent, selector).toBe(''); }
-    expect(contentOf(root.querySelector('.hw-stat-value')!).map(node => node.textContent)).toEqual(['3']);
+    for (const selector of ['.hw-stat-label-end', '.hw-stat-unit', '.hw-stat-trend', '.hw-stat-chart', '.hw-stat-actions', '.hw-empty-icon']) { const region = root.querySelector(selector)!; expect(contentOf(region), selector).toHaveLength(0); expect(region.textContent, selector).toBe(''); }
+    expect(contentOf(root.querySelector('.hw-stat-value')!).map(node => node.textContent)).toEqual(['3', '']);
   });
 });
