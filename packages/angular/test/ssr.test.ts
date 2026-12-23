@@ -4,6 +4,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DOCUMENT, inject } from '@angular/core';
+import { layoutAttributes, layoutCases } from '../../core/test/fixtures/layout-cases';
 import { controls, controlScenarios, createHost, declarations, hostDocument, scenarios, selectorsOf, text, valueControls, type Scenario } from './fixtures/scenarios';
 
 const cities = [{ value: 'riyadh', label: 'Riyadh' }, { value: 'jeddah', label: 'Jeddah' }];
@@ -105,6 +106,11 @@ describe('Angular server rendering', () => {
     expect(plain).toMatch(/<hw-app-shell[^>]*><a class="hw-skip-link" href="#shell-main">Skip to content<\/a><div class="hw-app-shell-header">/);
     // A shell without a header, a sidebar or a footer keeps three empty regions for the stylesheet to hide.
     expect(plain).toContain(canonical('<div class="hw-app-shell-header"></div><aside class="hw-app-shell-sidebar"></aside><main class="hw-app-shell-main" tabindex="-1" id="bare-main">')); expect(plain).toContain('<div class="hw-app-shell-footer"></div></hw-app-shell>');
+  });
+
+  it('[LAYOUT-32][LAYOUT-33][LAYOUT-60] writes the same attributes on every layout as React and Vue', async () => {
+    const { html, errors } = await render(scenarios.find(scenario => scenario.name === 'layout values')!);
+    expect(errors).toEqual([]); expect(layoutAttributes(html)).toEqual(layoutCases.map(({ written }) => written));
   });
 
   it('[ln-server] renders packaged links with their href and binds nothing on the server', async () => {

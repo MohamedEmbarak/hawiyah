@@ -22,9 +22,11 @@ export abstract class HwLayoutElement implements DoCheck {
   }
   // Not host bindings: a host binding would remove an attribute that the application writes itself.
   ngDoCheck(): void {
-    const values = getLayoutAttributes(this);
+    const values = this.attributes();
     for (const [name, attribute] of this.written) attribute.set(values[name] ?? null);
   }
+  /** The data attributes of the host. */
+  protected attributes(): Record<string, string> { return getLayoutAttributes(this); }
 }
 
 /** Responsive sizing is expressed as CSS custom properties; no viewport script. */
