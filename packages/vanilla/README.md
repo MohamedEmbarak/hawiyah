@@ -163,6 +163,7 @@ is a function that returns the whole string, or a string with the same
 | Controller | Text inputs (required unless noted) |
 | --- | --- |
 | `createCalendar` | `label`, `previousLabel`, `nextLabel`, `rangeLabel`; `unsupportedMessage` while the calendar is `islamic-umalqura`; optional `getDayLabel(value)`; `locale` is required |
+| `createAlert` | `closeLabel` when the close button has neither text nor an accessible name |
 | `createDatePicker` | `calendarLabel`, `openLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage`; `calendarSystemLabel`, `gregorianLabel`, `hijriLabel` while the switch is shown (`calendarSwitchable`, or `data-hw-calendar-switchable="false"` to leave it out); `unavailableMessage` when `isDateDisabled` is given; `locale` is required |
 | `createDateFields` | `incompleteMessage`, `invalidMessage`; `requiredMessage` when the group is required; `unsupportedMessage` while the calendar is `islamic-umalqura`; `label` (when the group has no legend, `aria-label` or `aria-labelledby`), `dayLabel`, `monthLabel`, `yearLabel` (when the input has no label). The inputs take `data-size` and `data-variant` of the fieldset unless they state their own |
 | `createIdentifierField` | `invalidMessage`; `label` (when the input has no label, `aria-label` or `aria-labelledby`) |
@@ -685,31 +686,49 @@ is still needed before production claims.
 
 ## Feedback and content markup
 
-These components have no controller of their own; the application owns their
-state and removes what it dismisses.
+Except for the close button of the Alert, these components have no controller of
+their own; the application owns their state and removes what it dismisses.
 
 ### Alert
 
-A dismissible alert carries the authored icon button after its content; the
-alert never hides itself.
+The message is authored markup. `createAlert` (`data-hw="alert"`) connects its close
+button `[data-hw-dismiss]`: a press calls `onDismiss()` and fires `hw:change` with
+`{ dismiss: true }`. The alert never removes itself, the application does it.
 
 ```html
-<div class="hw-alert" data-tone="success" role="status" id="saved-alert">
-  <div class="hw-alert-content"><p>Your draft was saved.</p></div>
-  <button type="button" class="hw-button hw-alert-dismiss" data-variant="ghost" data-size="md" aria-label="Dismiss message"><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button>
+<h1 id="drafts">Drafts</h1>
+<div class="hw-alert" data-hw="alert" data-tone="success" role="status" data-hw-final-focus="#drafts">
+  <span class="hw-icon hw-alert-icon" data-icon="checkmark-circle-02" aria-hidden="true"></span>
+  <div class="hw-alert-content">
+    <div class="hw-alert-text"><p>Your draft was saved.</p></div>
+    <div class="hw-alert-actions"><button type="button" class="hw-button" data-variant="secondary" data-size="sm">Undo</button></div>
+  </div>
+  <button type="button" class="hw-button hw-alert-dismiss" data-variant="ghost" data-size="md" aria-label="Close" data-hw-dismiss><span class="hw-icon" data-icon="cancel-01" data-size="md" aria-hidden="true"></span></button>
 </div>
 ```
 
 ```ts
-const alert = document.getElementById('saved-alert')!;
-alert.querySelector('.hw-alert-dismiss')!.addEventListener('click', () => {
-  alert.remove();
-  // Never leave focus on the body: send it to what the message was about.
-  document.querySelector<HTMLElement>('main h1')?.focus();
+document.addEventListener('hw:change', event => {
+  if (event.detail.dismiss === true) (event.target as HTMLElement).remove();
 });
 ```
 
-A danger alert has `role="alert"`, every other tone `role="status"`.
+`data-hw-final-focus` is a selector for what takes the focus when the message has gone
+after a press on its close button or on an action, at once or after your server has
+answered; the option `finalFocus` takes an element or a function too. A heading needs no
+`tabindex` for it. The focus stays where it is when the reader has moved on, and without
+either one the application places the focus. Remove the element or give it `hidden`;
+`destroy()` may be called before that.
+
+| Part of the markup | Rule |
+| --- | --- |
+| `role` | `alert` for a danger message that the page shows after an action, `status` for every other tone. A message that was there when the page was loaded has `status` or none |
+| `.hw-alert-icon` | the glyph of the tone: `information-circle` (info), `checkmark-circle-02` (success), `alert-02` (warning), `cancel-circle` (danger), `minus-sign-circle` (neutral). Another icon and none are allowed |
+| `.hw-sr-only` before the title | a word for the tone, such as `Warning: `, when the title does not say it |
+| `.hw-alert-title` | a `p`, or a heading for a message that belongs to the page |
+| `.hw-alert-text`, `.hw-alert-actions` | the message, and one or two buttons or links after it |
+| `data-size="sm"` | for a card, a cell of a table or a notice of one line |
+| `data-placement="page"` | a notice at the top of the page, before the header: with a title `role="region"`, `aria-labelledby` and a heading, without one none of the three. When it arrives later, call `announce(message)` yourself |
 
 ### Chip
 
@@ -789,8 +808,8 @@ application content.
 #### Alert tones
 
 ```html
-<div class="hw-alert" data-tone="danger" role="alert"><div class="hw-alert-content"><p>The file was not uploaded.</p></div></div>
-<div class="hw-alert" data-tone="info" role="status"><div class="hw-alert-content"><p>Uploads close on Thursday.</p></div></div>
+<div class="hw-alert" data-tone="danger" role="alert"><span class="hw-icon hw-alert-icon" data-icon="cancel-circle" aria-hidden="true"></span><div class="hw-alert-content"><p>The file was not uploaded.</p></div></div>
+<div class="hw-alert" data-tone="info" role="status"><span class="hw-icon hw-alert-icon" data-icon="information-circle" aria-hidden="true"></span><div class="hw-alert-content"><p>Uploads close on Thursday.</p></div></div>
 ```
 
 #### Progress, Meter and Spinner

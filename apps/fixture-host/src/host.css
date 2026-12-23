@@ -30,3 +30,26 @@ section[data-adapter] {
   justify-content: space-between;
   align-items: start;
 }
+/* A list of messages inside the page of an alert case. Angular mounts it into an element of its own. */
+.fixture-messages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.fixture-messages > .fixture-angular-root {
+  display: contents;
+}
+.fixture-notices {
+  gap: 0;
+}
+.fixture-sticky {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--hw-color-border);
+  background: var(--hw-color-surface);
+}
+.fixture-long {
+  min-block-size: 120rem;
+}

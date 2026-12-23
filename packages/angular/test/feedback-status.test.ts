@@ -31,8 +31,8 @@ describe('Alert', () => {
     const button = dismissable!.querySelector('button')!;
     expect(attributesOf(button)).toEqual({ 'aria-label': 'Dismiss', class: 'hw-button hw-alert-dismiss', 'data-size': 'md', 'data-variant': 'ghost', type: 'button' });
     expect(attributesOf(button.firstElementChild!)).toEqual({ 'aria-hidden': 'true', class: 'hw-icon', 'data-icon': 'cancel-01', 'data-size': 'md', size: 'md' });
-    // The button follows the content box and is the last child of the alert.
-    expect(contentOf(dismissable!).map(node => (node as Element).localName)).toEqual(['div', 'button']);
+    // The button follows the icon of the tone and the content box and is the last child of the alert.
+    expect(contentOf(dismissable!).map(node => (node as Element).localName)).toEqual(['hw-icon', 'div', 'button']);
   });
 
   it('[ALERT-03][feedback-status-2] each activation of the dismiss button notifies once and the alert stays until the application removes it', () => {

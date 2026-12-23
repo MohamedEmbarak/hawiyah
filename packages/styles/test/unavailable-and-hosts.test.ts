@@ -141,7 +141,7 @@ describe('regions that are always rendered and markup that no adapter renders an
     expect(datePicker).not.toContain('.hw-dialog-footer');
   });
   it('lays out the alert dismiss button and the multi-select rows with logical properties',()=>{
-    expect(declarations(alert,'.hw-alert > .hw-alert-dismiss')).toBe('flex: none; margin-block: calc(-1 * var(--hw-space-2)); margin-inline-end: calc(-1 * var(--hw-space-2));');
+    expect(declarations(alert,'.hw-alert > .hw-alert-dismiss')).toBe('flex: none; block-size: var(--_hw-alert-close); min-block-size: 0; margin-block: max((var(--_hw-alert-row) - var(--_hw-alert-close)) / 2, -1 * var(--_hw-alert-padding)); margin-inline-end: calc(-1 * var(--hw-space-2)); font-size: inherit; line-height: inherit;');
     expect(declarations(multiSelect,'.hw-multi-select-options > .hw-hint')).toBe('padding-inline: var(--hw-space-2);');
     expect(declarations(multiSelect,`.hw-multi-select-options > label:has(input[aria-disabled='true'])`)).toBe('cursor: default;');
     expect(declarations(tagInput,'.hw-tag-input > :is(ul, ol, [data-hw-tags])')).toBe('display: contents; margin: 0; padding: 0; list-style: none;');

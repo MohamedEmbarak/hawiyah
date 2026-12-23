@@ -77,13 +77,14 @@ document.querySelector('#updated').textContent = Hawiyah.formatCalendarDate('202
 
 ## المكوّنات التي لها متحكم
 
-تبدأ `enhance()` 46 خطّافًا. ويسمّي كل صف الخطّاف، والدالة المُنشئة التي تصدّرها `@hawiyah/vanilla`، وصفحة المكوّن.
+تبدأ `enhance()` 48 خطّافًا. ويسمّي كل صف الخطّاف، والدالة المُنشئة التي تصدّرها `@hawiyah/vanilla`، وصفحة المكوّن.
 
 جدول: خطّافات @hawiyah/vanilla ودوالها المُنشئة
 
 | الخطّاف | الدالة المُنشئة | الصفحة |
 | --- | --- | --- |
 | `data-hw="accordion"` | `createAccordion` | [أقسام قابلة للطي](../components/accordion.md) |
+| `data-hw="alert"` | `createAlert` | [تنبيه](../components/alert.md) |
 | `data-hw="applied-filters"` | `createAppliedFilters` | [لوحة التصفية](../components/filter-panel.md) |
 | `data-hw="calendar"` | `createCalendar` | [تقويم](../components/calendar.md) |
 | `data-hw="carousel"` | `createCarousel` | [عارض شرائح](../components/carousel.md) |
@@ -131,7 +132,7 @@ document.querySelector('#updated').textContent = Hawiyah.formatCalendarDate('202
 | `data-hw="tooltip"` | `createTooltip` | [تلميح](../components/tooltip.md) |
 | `data-hw="tree-view"` | `createTreeView` | [عرض شجري](../components/tree-view.md) |
 
-وليس للمكوّنات الأخرى متحكم. فهي ترميز وأصناف فقط، ويملك التطبيق حالتها ويزيل ما يغلقه القارئ منها، ومن أمثلتها: [تنبيه](../components/alert.md)، و[وسم](../components/chip.md)، و[عنصر تحميل](../components/skeleton.md)، و[قائمة إشعارات](../components/notification-list.md)، و[إحصائية](../components/stat.md)، و[خط زمني](../components/timeline.md)، و[بطاقة خدمة](../components/service-card.md). ويوثّق ملف README الخاص بالحزمة `@hawiyah/vanilla` ترميز هذه المكوّنات، ويسرد ملف README الخاص بالحزمة `@hawiyah/styles` أصناف عناصر التخطيط الأساسية.
+وليس للمكوّنات الأخرى متحكم. فهي ترميز وأصناف فقط، ويملك التطبيق حالتها ويزيل ما يغلقه القارئ منها، ومن أمثلتها: [وسم](../components/chip.md)، و[عنصر تحميل](../components/skeleton.md)، و[قائمة إشعارات](../components/notification-list.md)، و[إحصائية](../components/stat.md)، و[خط زمني](../components/timeline.md)، و[بطاقة خدمة](../components/service-card.md). ويوثّق ملف README الخاص بالحزمة `@hawiyah/vanilla` ترميز هذه المكوّنات، ويسرد ملف README الخاص بالحزمة `@hawiyah/styles` أصناف عناصر التخطيط الأساسية.
 
 ## الترقية وإلغاؤها
 

@@ -43,11 +43,11 @@ describe('Angular presentational hosts', () => {
     expect(skeleton.childNodes).toHaveLength(0);
   });
 
-  it('[ATTR-01][feedback-status-1] hw-alert is the alert: its content box is its first child and no section or inner alert exists', () => {
+  it('[ATTR-01][feedback-status-1] hw-alert is the alert: the icon of its tone and its content box are its children and no section or inner alert exists', () => {
     const { root } = page(`<hw-alert tone="success" title="Saved" class="mine">Your draft is stored.</hw-alert>`);
     const alert = root.querySelector('hw-alert')!;
     expect(alert.className).toBe('hw-alert mine'); expect(alert.hasAttribute('title')).toBe(false); expect(alert.getAttribute('data-tone')).toBe('success'); expect(alert.hasAttribute('data-variant')).toBe(false);
-    expect(contentOf(alert).map(node => (node as Element).className)).toEqual(['hw-alert-content']); expect(alert.querySelector('.hw-alert-content')!.textContent).toBe('SavedYour draft is stored.');
+    expect(contentOf(alert).map(node => (node as Element).className)).toEqual(['hw-icon hw-alert-icon', 'hw-alert-content']); expect(alert.querySelector('.hw-alert-content')!.textContent).toBe('SavedYour draft is stored.');
   });
 
   it('[ATTR-02][feedback-status-14] hw-button-group: label writes aria-label over what the application wrote; without label the application value is back', () => {

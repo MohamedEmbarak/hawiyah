@@ -2,6 +2,7 @@
  * names apart when the markup is repeated on one page. A new hook gets its line here. */
 export const hookMarkup: Record<string, (id: string) => string> = {
   accordion: () => '<div class="hw-accordion" data-hw="accordion"><details class="hw-accordion-item" data-hw-value="a"><summary class="hw-accordion-trigger">Fees</summary><div class="hw-accordion-content">No fees</div></details></div>',
+  alert: () => '<div class="hw-alert" data-hw="alert" data-tone="success" role="status"><div class="hw-alert-content"><p>Your draft was saved.</p></div><button class="hw-button hw-alert-dismiss" data-variant="ghost" aria-label="Close" data-hw-dismiss></button></div>',
   'applied-filters': () => '<div class="hw-applied-filters" data-hw="applied-filters" data-hw-label="Applied filters" data-hw-remove-label="Remove {label}"><ul role="list"><li data-hw-value="a"><span class="hw-chip">Approved<button type="button"></button></span></li></ul></div>',
   calendar: () => '<div class="hw-calendar" data-hw="calendar" aria-label="Date" data-hw-locale="en-GB" data-hw-value="2026-10-28" data-hw-previous-label="Previous month" data-hw-next-label="Next month" data-hw-range-label="Supported dates"></div>',
   carousel: () => '<section data-hw="carousel" aria-label="Services" data-hw-slide-label="{position} of {total}" data-hw-empty-label="No services"><div><article data-hw-slide>First</article><article data-hw-slide>Second</article></div><button type="button" data-hw-previous>Previous</button><span data-hw-carousel-status role="status"></span><button type="button" data-hw-next>Next</button></section>',
@@ -53,6 +54,7 @@ export const hookMarkup: Record<string, (id: string) => string> = {
 /** A mistake for each controller that refuses one: what is replaced in the markup above, and by what. */
 export const mistakes: Record<string, [found: RegExp, replacement: string]> = {
   accordion: [/<div class="hw-accordion-content">.*?<\/div>/u, ''],
+  alert: [/ data-hw-dismiss/u, ''],
   // Found out while the month is drawn: BCP 47 writes the tag with a hyphen.
   calendar: [/en-GB/u, 'en_GB'],
   'checkbox-group': [/<input[^>]*>/u, ''],

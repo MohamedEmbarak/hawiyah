@@ -379,8 +379,10 @@ describe('Angular server rendering', () => {
     expect(alerts.map(alert => /\srole="([^"]+)"/.exec(alert.attributes)![1])).toEqual(['status', 'alert', 'status', 'status']); expect(alerts.map(alert => /\sdata-tone="([^"]+)"/.exec(alert.attributes)![1])).toEqual(['warning', 'danger', 'danger', 'info']);
     for (const alert of alerts) { expect(alert.attributes).toContain(' class="hw-alert"'); expect(alert.attributes).not.toMatch(/\stitle=/); }
     expect(alerts.map(alert => /\sdata-variant="([^"]+)"/.exec(alert.attributes)?.[1])).toEqual([undefined, undefined, 'outline', undefined]);
-    expect(alerts[0]!.content).toBe('<div class="hw-alert-content"><strong>Check</strong>Message</div><button aria-label="Dismiss" class="hw-button hw-alert-dismiss" data-size="md" data-variant="ghost" type="button"><hw-icon aria-hidden="true" class="hw-icon" data-icon="cancel-01" data-size="md" size="md"></hw-icon></button>');
-    expect(alerts[1]!.content).toBe('<div class="hw-alert-content">Failed</div>');
+    // The regions of the title and of the actions are always there and empty without content; the stylesheet hides them.
+    const icon = (name: string) => `<hw-icon aria-hidden="true" class="hw-icon hw-alert-icon" data-icon="${name}"></hw-icon>`, actionsRegion = '<div class="hw-alert-actions"></div>';
+    expect(alerts[0]!.content).toBe(`${icon('alert-02')}<div class="hw-alert-content"><div class="hw-alert-text"><p class="hw-alert-title" id="hw-alert-1-title">Check</p>Message</div>${actionsRegion}</div><button aria-label="Dismiss" class="hw-button hw-alert-dismiss" data-size="md" data-variant="ghost" type="button"><hw-icon aria-hidden="true" class="hw-icon" data-icon="cancel-01" data-size="md" size="md"></hw-icon></button>`);
+    expect(alerts[1]!.content).toBe(`${icon('cancel-circle')}<div class="hw-alert-content"><div class="hw-alert-text"><p class="hw-alert-title" id="hw-alert-2-title"></p>Failed</div>${actionsRegion}</div>`);
     const actions = canonical((await render(named('button, link and icon button'))).html);
     expect(actions).toContain('<button class="hw-button" data-size="md" data-variant="primary" hwbutton="" type="button">Save</button>');
     expect(actions).toContain('<button aria-busy="true" class="hw-button" data-size="md" data-variant="primary" disabled="" hwbutton="" loading="" type="submit">Send</button>');
@@ -452,7 +454,7 @@ describe('Angular server rendering', () => {
     expect(errors).toEqual([]); expect(captured).toEqual([]); expect(listened).not.toHaveBeenCalled(); expect(queued).toBe(baseline);
     // The only timers are those of Angular and of the page that keeps the application pending in these tests.
     expect(delays).toEqual(plainDelays);
-    expect(hostsOf(html, 'hw-chip')).toHaveLength(2); expect(canonical(html)).toContain('<section aria-labelledby="hw-notification-list-1-title" class="hw-notification-list" tabindex="-1">');
+    expect(hostsOf(html, 'hw-chip')).toHaveLength(2); expect(canonical(html)).toContain('<section aria-labelledby="hw-notification-list-2-title" class="hw-notification-list" tabindex="-1">');
   });
 
   it('[SSR-01][STATE-05][service-patterns-12][R04][R14] renders feedback with and without a choice, the notification list and the consent region open, named and closed', async () => {

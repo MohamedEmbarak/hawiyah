@@ -88,6 +88,7 @@ pnpm exec vitest run tests/public-surface.test.ts -u
 @hawiyah/vanilla
   .
     createAccordion
+    createAlert
     createAppliedFilters
     createCalendar
     createCarousel

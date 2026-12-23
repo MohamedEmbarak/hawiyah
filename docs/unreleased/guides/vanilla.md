@@ -64,13 +64,14 @@ Several components work without any script: native buttons, fields, select, file
 
 ## Components with a controller
 
-`enhance()` starts 46 hooks. Each row names the hook, the factory that `@hawiyah/vanilla` exports and the page of the component.
+`enhance()` starts 48 hooks. Each row names the hook, the factory that `@hawiyah/vanilla` exports and the page of the component.
 
 Table: Hooks and factories of @hawiyah/vanilla
 
 | Hook | Factory | Page |
 | --- | --- | --- |
 | `data-hw="accordion"` | `createAccordion` | [Accordion](../components/accordion.md) |
+| `data-hw="alert"` | `createAlert` | [Alert](../components/alert.md) |
 | `data-hw="applied-filters"` | `createAppliedFilters` | [Filter panel](../components/filter-panel.md) |
 | `data-hw="calendar"` | `createCalendar` | [Calendar](../components/calendar.md) |
 | `data-hw="carousel"` | `createCarousel` | [Carousel](../components/carousel.md) |
@@ -118,7 +119,7 @@ Table: Hooks and factories of @hawiyah/vanilla
 | `data-hw="tooltip"` | `createTooltip` | [Tooltip](../components/tooltip.md) |
 | `data-hw="tree-view"` | `createTreeView` | [Tree view](../components/tree-view.md) |
 
-The other components have no controller. They are markup and classes only, and the application owns their state and removes what it dismisses: the [Alert](../components/alert.md), the [Chip](../components/chip.md), the [Skeleton](../components/skeleton.md), the [Notification list](../components/notification-list.md), the [Stat](../components/stat.md), the [Timeline](../components/timeline.md), and the [Service card](../components/service-card.md) are examples. The package README of `@hawiyah/vanilla` documents the markup of these components, and the README of `@hawiyah/styles` lists the classes of the layout primitives.
+The other components have no controller. They are markup and classes only, and the application owns their state and removes what it dismisses: the [Chip](../components/chip.md), the [Skeleton](../components/skeleton.md), the [Notification list](../components/notification-list.md), the [Stat](../components/stat.md), the [Timeline](../components/timeline.md), and the [Service card](../components/service-card.md) are examples. The package README of `@hawiyah/vanilla` documents the markup of these components, and the README of `@hawiyah/styles` lists the classes of the layout primitives.
 
 ## Enhancing and undoing
 

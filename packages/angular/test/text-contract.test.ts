@@ -226,7 +226,7 @@ describe('text is supplied by the application', () => {
     const { root } = page(`<hw-alert title="Check" role="alert">Body</hw-alert><hw-tooltip content="Hint" align="end" tooltipId="hint"><span hwTooltipTrigger tabindex="0">Target</span></hw-tooltip><hw-empty-state title="Nothing" /><hw-page-header title="Services" /><hw-mobile-top-bar title="Home" /><hw-service-details title="Permit" /><hw-dialog title="Review" closeLabel="Close" /><hw-popover label="Filters" triggerLabel="Filters" panelId="filters" /><hw-menu label="Actions" triggerLabel="Actions" panelId="actions" [items]="[]" />`);
     // hw-alert is the alert itself: its role is the input, written on the host; its title input is still no tooltip.
     for (const host of root.children) { for (const name of ['title', 'role', 'align', 'id']) if (!(host.localName === 'hw-alert' && name === 'role')) expect(host.hasAttribute(name), `${host.localName} ${name}`).toBe(false); }
-    expect(root.querySelector('.hw-alert')!.getAttribute('role')).toBe('alert'); expect(root.querySelector('.hw-alert strong')!.textContent).toBe('Check');
+    expect(root.querySelector('.hw-alert')!.getAttribute('role')).toBe('alert'); expect(root.querySelector('.hw-alert-title')!.textContent).toBe('Check');
     expect(root.querySelector('[role=tooltip]')!.id).toBe('hint'); expect(root.querySelector('[role=tooltip]')!.getAttribute('data-align')).toBe('end'); expect(root.querySelector('.hw-tooltip-trigger')!.getAttribute('aria-describedby')).toBe('hint');
     expect(root.querySelector('.hw-popover-panel')!.id).toBe('filters'); expect(document.querySelectorAll('#filters, #actions, #hint')).toHaveLength(3);
   });

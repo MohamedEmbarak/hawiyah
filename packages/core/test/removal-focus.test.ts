@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { prepareRemovalFocus } from '../src/index.js';
+import { focusAfterRemoval } from '../src/internal.js';
 
 afterEach(() => { document.body.replaceChildren(); });
 const list = (count = 3) => {
@@ -115,5 +116,56 @@ describe('prepareRemovalFocus and a dialog that asks first', () => {
   it('[REMOVAL-FOCUS-07] a list inside a dialog does not wait for that dialog', () => {
     const { root, item, remove, options } = list(2); const dialog = document.createElement('dialog'); dialog.open = true; document.body.append(dialog); dialog.append(root);
     remove(0).focus(); const restore = prepareRemovalFocus(root, remove(0), options); item(0).remove(); restore(); expect(document.activeElement).toBe(remove(1));
+  });
+});
+
+describe('the fallback of prepareRemovalFocus', () => {
+  it('[REMOVAL-FOCUS-08] can be a heading, which takes the focus for once, or a function that is asked when the item has gone; the result says when nothing is left to do', () => {
+    const { root, item, remove, options } = list(1), heading = document.createElement('h2'); root.before(heading); let asked = 0;
+    for (const fallback of [heading, () => { asked++; return heading; }]) {
+      root.querySelector('ul')!.append(item(0) ?? Object.assign(document.createElement('li'), { id: 'item-0', innerHTML: '<button data-remove id="remove-0">Remove</button>' }));
+      remove(0).focus(); const restore = prepareRemovalFocus(root, remove(0), { ...options, fallback }); expect([restore(), asked]).toEqual([false, 0]);
+      item(0).remove(); expect([restore(), restore()]).toEqual([true, true]); expect(document.activeElement).toBe(heading); expect(heading.tabIndex).toBe(-1);
+      heading.blur(); expect(heading.hasAttribute('tabindex')).toBe(false);
+    }
+    expect(asked).toBe(1); expect(prepareRemovalFocus(root, root, options)()).toBe(true);
+  });
+});
+
+describe('focusAfterRemoval', () => {
+  const settled = () => new Promise(done => setTimeout(done, 0)), get = (id: string) => document.getElementById(id)!;
+  /** A message with an action and a close button. A click reports to the helper first, as in the adapters. */
+  const show = (target: Parameters<typeof focusAfterRemoval>[2] = () => get('target'), around = 'div') => {
+    document.body.innerHTML = `<h2 id="target">Requests</h2><${around} id="around"><div id="message"><span id="text">Saved</span><button id="action">Undo</button><button id="close"><span id="icon"></span></button></div></${around}><button id="next">Next</button>`;
+    get('message').addEventListener('click', event => focusAfterRemoval(get('message'), event, target), true); return get('message');
+  };
+  it('[REMOVAL-FOCUS-09] the focus goes to the target when the message has gone, at once or later, removed or hidden, alone or with what is around it', async () => {
+    const ways: ((message: HTMLElement) => void)[] = [message => message.remove(), message => { message.hidden = true; }, message => { message.inert = true; message.setAttribute('inert', ''); }, message => message.parentElement!.remove()];
+    for (const leave of ways) for (const later of [false, true]) {
+      const message = show(); get('close').focus(); get('close').click();
+      if (later) { message.append('Still here'); await settled(); expect(document.activeElement).toBe(get('close')); }
+      leave(message); get('close')?.blur(); await settled(); expect(document.activeElement).toBe(get('target'));
+    }
+  });
+  it('[REMOVAL-FOCUS-10] a press without the focus counts, as in Safari, on the button or on what is drawn in it, but not one on the text or outside', async () => {
+    for (const [pressed, expected] of [['close', 'target'], ['icon', 'target'], ['action', 'target'], ['text', '']] as const) {
+      const message = show(); expect(document.activeElement).toBe(document.body); get(pressed).click(); message.remove(); await settled(); expect((document.activeElement as HTMLElement).id, pressed).toBe(expected);
+    }
+    const message = show(undefined, 'main'); get('around').tabIndex = -1; get('around').focus(); get('close').click(); message.remove(); await settled(); expect(document.activeElement).toBe(get('target'));
+  });
+  it('[REMOVAL-FOCUS-11] a reader who has moved on stays there, and so does the focus while the message stays or when there is no target', async () => {
+    let message = show(); get('close').focus(); get('close').click(); get('next').focus(); message.remove(); await settled(); expect(document.activeElement).toBe(get('next'));
+    message = show(); get('close').focus(); get('close').click(); get('next').focus(); message.append('Again'); await settled(); get('next').blur(); message.remove(); await settled(); expect(document.activeElement).toBe(document.body);
+    message = show(() => null); get('close').focus(); get('close').click(); message.remove(); await settled(); expect(document.activeElement).toBe(document.body);
+  });
+  it('[REMOVAL-FOCUS-12] after a question in a dialog the focus goes to the target when the dialog has closed', async () => {
+    const message = show(); get('close').focus(); get('close').click(); document.body.insertAdjacentHTML('beforeend', '<dialog open><button id="confirm">Close it</button></dialog>'); get('confirm').focus();
+    message.remove(); await settled(); expect(document.activeElement).toBe(get('confirm'));
+    const dialog = document.querySelector('dialog')!; dialog.open = false; dialog.dispatchEvent(new Event('close')); expect(document.activeElement).toBe(get('target'));
+  });
+  it('[REMOVAL-FOCUS-13] only the last press is followed', async () => {
+    const asked: string[] = [], message = show(() => { asked.push('asked'); return get('target'); });
+    for (const id of ['action', 'action', 'close']) { get(id).focus(); get(id).click(); }
+    message.remove(); await settled(); expect(asked).toEqual(['asked']); expect(document.activeElement).toBe(get('target'));
   });
 });

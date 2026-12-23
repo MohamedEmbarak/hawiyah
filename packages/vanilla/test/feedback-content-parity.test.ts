@@ -94,8 +94,14 @@ describe('cookie consent', () => {
 describe('feedback and status (authored markup)', () => {
   it('[ALERT-01] the documented alerts: a danger alert has role=alert, every other tone role=status', () => {
     const root = documented('Alert tones'); const before = root.innerHTML; const release = enhance(root);
-    expect([...root.children].map(node => [node.getAttribute('data-tone'), node.getAttribute('role'), shape(node)])).toEqual([['danger', 'alert', ['div.hw-alert-content']], ['info', 'status', ['div.hw-alert-content']]]);
+    expect([...root.children].map(node => [node.getAttribute('data-tone'), node.getAttribute('role'), shape(node)])).toEqual([['danger', 'alert', ['span.hw-icon.hw-alert-icon', 'div.hw-alert-content']], ['info', 'status', ['span.hw-icon.hw-alert-icon', 'div.hw-alert-content']]]);
     release(); expect(root.innerHTML).toBe(before);
+  });
+  it('[ALERT-09] the documented message closes, and the focus goes to the heading that its markup names', async () => {
+    const root = documented('Alert'), release = enhance(root), [heading, message] = [...root.children] as HTMLElement[]; root.addEventListener('hw:change', event => { if (event.detail.dismiss === true) (event.target as HTMLElement).remove(); });
+    expect(shape(message!)).toEqual(['span.hw-icon.hw-alert-icon', 'div.hw-alert-content', 'button.hw-button.hw-alert-dismiss']);
+    const close = message!.querySelector<HTMLButtonElement>('[data-hw-dismiss]')!; close.focus(); close.click(); await new Promise(done => setTimeout(done, 0));
+    expect(message!.isConnected).toBe(false); expect(document.activeElement).toBe(heading); release();
   });
   it('[PROGRESS-01] [PROGRESS-02] [METER-01] [METER-02] [SKELETON-01] [SPINNER-01] [SPINNER-02] the documented elements carry their attributes and enhance() leaves them unchanged', () => {
     const root = documented('Progress, Meter and Spinner'); const before = root.innerHTML;
