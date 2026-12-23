@@ -54,7 +54,7 @@ export function choice<Value extends boolean | string>(kind: 'checkbox' | 'radio
       expose({ element, focus: () => element.value?.focus() });
       return () => renderField(field.value, slots, h('input', mergeProps(attrs, controlAttributes(field.value), { ref: element, class: `hw-${kind}`, type: kind === 'radio' ? 'radio' : 'checkbox', role: kind === 'switch' ? 'switch' : attrs.role,
         'aria-disabled': field.value.readOnly || attrs['aria-disabled'], value: props.value, checked: kind === 'radio' ? model.value.value === props.value : Boolean(model.value.value),
-        onChange: choose })), { choice: true });
+        onChange: choose })), { choice: () => slots.default?.() });
     },
   });
 }

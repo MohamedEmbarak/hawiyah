@@ -9,8 +9,8 @@ import { assignRef, useControllable } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
 export interface PinInputProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'onChange' | 'maxLength' | keyof FieldAppearance> { value?: string; defaultValue?: string; onValueChange?: (value: string) => void; /** The reader's change filled the last digit; runs after `onValueChange`. */ onComplete?: (value: string) => void; length?: number; showSlots?: boolean }
-export function PinInput(all: PinInputProps) {
-  const [decoration, { value, defaultValue = '', onValueChange, onComplete, length = 6, showSlots = false, ref, onBlur, ...props }] = splitDecoration(all);
+export function PinInput({ value, defaultValue = '', onValueChange, onComplete, length = 6, showSlots = false, ref, onBlur, ...all }: PinInputProps) {
+  const [decoration, props] = splitDecoration(all);
   const input = useRef<HTMLInputElement | null>(null); const count = Math.max(1, Math.min(32, Math.floor(length))); const normalize = (text: string, previous?: string, inputType?: string) => normalizePinInput(text, count, previous, inputType); const [stored, setStored] = useControllable(value, normalize(defaultValue), onValueChange); const current = normalize(stored);
   // An incomplete code left on blur is exposed as invalid until it is complete or empty.
   const [incomplete, setIncomplete] = useState(false);

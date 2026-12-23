@@ -12,8 +12,8 @@ import { useFormReset } from './expanded-shared.js';
 interface TagInputBaseProps extends Omit<TextFieldProps, 'type' | 'value' | 'defaultValue' | 'onChange' | 'required' | keyof FieldAppearance> { value?: readonly string[]; defaultValue?: readonly string[]; onValueChange?: (value: string[]) => void; /** Names the remove button of a tag, `{tag}` in a string. */ getRemoveLabel?: string | ((tag: string) => string) }
 /** `requiredMessage` is the custom validity message of a required tag input without tags. */
 export type TagInputProps = TagInputBaseProps & { required?: boolean; requiredMessage?: string };
-export function TagInput(all: TagInputProps) {
-  const [decoration, { value, defaultValue = [], onValueChange, getRemoveLabel, requiredMessage, name, ref, onKeyDown, ...props }] = splitDecoration(all);
+export function TagInput({ value, defaultValue = [], onValueChange, getRemoveLabel, requiredMessage, name, ref, onKeyDown, ...all }: TagInputProps) {
+  const [decoration, props] = splitDecoration(all);
   const input = useRef<HTMLInputElement | null>(null); const field = useFieldControl(decoration, props, { element: input });
   const removeLabel = text('TagInput', 'getRemoveLabel', getRemoveLabel); const requiredText = field.required ? text('TagInput', 'requiredMessage', requiredMessage, 'required is set') : undefined; const composing = useRef(false); const box = useRef<HTMLDivElement | null>(null); const restoreFocus = useRef<(() => void) | undefined>(undefined); const [query, setQuery] = useState(''); const [tags, setTags] = useControllable<readonly string[]>(value, defaultValue, next => onValueChange?.([...next]));
   useFormReset(input, () => { setTags(defaultValue); setQuery(''); });

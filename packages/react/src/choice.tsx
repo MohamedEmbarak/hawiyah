@@ -7,8 +7,8 @@ import { useFormReset } from './expanded-shared.js';
 import type { CheckboxProps } from './checkbox.js';
 
 interface ChoiceProps extends CheckboxProps { kind: 'checkbox' | 'radio' | 'switch' }
-export function Choice(all: ChoiceProps) {
-  const [decoration, { kind, className, indeterminate, ref, onClick, onKeyDown, onChange, size, ...props }] = splitDecoration(all);
+export function Choice({ kind, className, indeterminate, ref, onClick, onKeyDown, onChange, size, ...all }: ChoiceProps) {
+  const [decoration, props] = splitDecoration(all);
   const input = useRef<HTMLInputElement | null>(null);
   const field = useFieldControl(decoration, props, { element: input });
   // A native reset shows the browser default; the extra render writes a controlled `checked` back.

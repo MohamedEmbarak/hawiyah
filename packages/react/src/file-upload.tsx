@@ -11,8 +11,8 @@ export interface FileUploadProps extends Omit<TextFieldProps, 'type' | 'value' |
   onFilesChange?: (files: File[]) => void;
   children?: ReactNode;
 }
-export function FileUpload(all: FileUploadProps) {
-  const [decoration, { onFilesChange, onChange, children, ...props }] = splitDecoration(all);
+export function FileUpload({ onFilesChange, onChange, children, ...all }: FileUploadProps) {
+  const [decoration, props] = splitDecoration(all);
   const input = useRef<HTMLInputElement | null>(null); const held = useRef(0); const { ref } = props;
   const field = useFieldControl(decoration, props, { element: input });
   // The browser empties the input on a native reset; report [] once when files were held.

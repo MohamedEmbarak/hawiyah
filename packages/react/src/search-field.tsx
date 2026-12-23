@@ -18,8 +18,8 @@ interface SearchFieldBaseProps extends Omit<TextFieldProps, 'type' | 'value' | '
 export type SearchFieldProps = SearchFieldBaseProps & FieldName
   & { showSearchButton?: boolean; searchLabel?: string }
   & { suggestions?: readonly string[]; getResultsMessage?: string | ((count: number) => string) };
-export function SearchField(all: SearchFieldProps) {
-  const [decoration, {value, defaultValue = '', onValueChange, clearLabel, suggestions, maxSuggestions = 8, getResultsMessage, onSearch, showSearchButton = false, searchLabel, size, variant, ref, onChange, onKeyDown, onFocus, onBlur, onCompositionStart, onCompositionEnd, ...props}] = splitDecoration(all);
+export function SearchField({ value, defaultValue = '', onValueChange, clearLabel, suggestions, maxSuggestions = 8, getResultsMessage, onSearch, showSearchButton = false, searchLabel, size, variant, ref, onChange, onKeyDown, onFocus, onBlur, onCompositionStart, onCompositionEnd, ...all }: SearchFieldProps) {
+  const [decoration, props] = splitDecoration(all);
   const names = {clear: copy('SearchField', 'clearLabel', clearLabel), search: showSearchButton ? copy('SearchField', 'searchLabel', searchLabel, 'showSearchButton is on') : undefined, results: suggestions !== undefined ? copy('SearchField', 'getResultsMessage', getResultsMessage, 'suggestions are given') : undefined};
   const input = useRef<HTMLInputElement | null>(null), root = useRef<HTMLDivElement>(null);
   const field = useFieldControl(decoration, {...props, size, variant}, {element: input, component: 'SearchField'});

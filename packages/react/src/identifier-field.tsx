@@ -25,8 +25,8 @@ interface IdentifierFieldBaseProps extends Omit<TextFieldProps, FixedAttributes 
 export type IdentifierFieldProps = IdentifierFieldBaseProps & FieldName;
 
 /** An identity, registration or account number of a known format. */
-export function IdentifierField(all: IdentifierFieldProps) {
-  const [decoration, { value, defaultValue = '', onValueChange, format, invalidMessage, name, ref, className, onCompositionStart, onCompositionEnd, size, variant, ...props }] = splitDecoration(all);
+export function IdentifierField({ value, defaultValue = '', onValueChange, format, invalidMessage, name, ref, className, onCompositionStart, onCompositionEnd, size, variant, ...all }: IdentifierFieldProps) {
+  const [decoration, props] = splitDecoration(all);
   const input = useRef<HTMLInputElement | null>(null); const composing = useRef(false);
   const frame = useFieldControl(decoration, { ...props, size, variant }, { element: input, component: 'IdentifierField' }); const { disabled, readOnly } = frame;
   const message = text('IdentifierField', 'invalidMessage', invalidMessage);
