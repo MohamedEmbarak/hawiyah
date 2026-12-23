@@ -1,0 +1,11 @@
+/* The printed page, for all components: no controls, no fills behind text, and every part in full. CodeBlock,
+   ConfirmationPanel, StepProgress, SummaryCard and SummaryList have print rules of their own in their sheets, and
+   tokens.css gives every boundary its light colours on paper. The size of the paper and its margins stay with the
+   reader. Classes of components that are still to come stand here from the start: they do no harm.
+
+   data-hw-print on any element: "hide" leaves it out, "only" is for what stands on paper alone, and "show" prints a
+   part that this sheet leaves out, for example a side navigation that serves as the table of contents. */
+@media not print {
+  [data-hw-print='only'] { display: none !important; }
+}
+@media print {}

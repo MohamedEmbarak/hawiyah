@@ -101,5 +101,7 @@
 @import './components/summary-list.css';
 @import './components/error-summary.css';
 @import './components/control-states.css';
-/* Last: its flow rules space the components placed inside .hw-prose. */
+/* After the components: its flow rules space those placed inside .hw-prose. */
 @import './prose.css';
+/* Last: on paper it takes back what the other sheets say for the screen. */
+@import './components/print.css';

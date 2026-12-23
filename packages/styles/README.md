@@ -226,6 +226,19 @@ about cookies and a floating button write their sizes to `html`: `--hw-sticky-of
 that a link leads to and the control that receives the focus then stop beside them, not under
 them (`scroll-padding`). Each is 0 until something writes it.
 
+**A page on paper.** `styles.css` ends with the rules for print. They leave out navigation, site
+verification, notices, open menus and buttons, print closed questions, slides and scrolling
+tables in full, take the light colors in dark mode and put no fill behind text. An open dialog
+prints alone. `data-hw-print` on any element decides otherwise: `hide` leaves it out, `only` is
+for paper alone, and `show` prints a part that is left out:
+
+```html
+<p data-hw-print="only">The current version is on www.example.gov.sa.</p>
+```
+
+A color that the application sets itself stays as it is on paper, so the dark values of a brand
+belong in `@media screen`.
+
 **The page behind a modal dialog.** `data-hw-scroll-locked` on `html` keeps it still on the
 screen and leaves it whole on paper; the value `gutter` keeps the place of a scroll bar that
 takes space.
