@@ -223,7 +223,7 @@ export class HwCardComponent implements DoCheck, AfterViewInit, AfterViewChecked
   ngDoCheck(): void { this.card.disabled = this.disabled; this.card.reason = this.reason; }
   ngAfterViewInit(): void {
     if (typeof ngDevMode !== 'undefined' && ngDevMode === false) return;
-    checkCard('hw-card', {href: this.linked, title: this.titled || this.action, details: Boolean(this.details)});
+    checkCard('hw-card', {href: this.linked, named: this.titled || this.action || hasText(this.ariaLabel) || hasText(this.ariaLabelledby), details: Boolean(this.details)});
     const missing = ([['hwCardMedia', this.media], ['hwCardActions', this.actions], ['hwCardDetails', this.details]] as const).find(([mark, found]) => !found && [...this.host.querySelectorAll(`[${mark}]`)].some(element => element.closest('hw-card, .hw-card') === this.host.querySelector('.hw-card')));
     if (missing) warnInDevelopment(`hw-card\u0000${missing[0]}`, `Hawiyah: hw-card has content marked [${missing[0]}], but the component that writes it does not import H${missing[0].slice(1)}Directive, so the content has no place in the card.`);
   }

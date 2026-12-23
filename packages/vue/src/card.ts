@@ -145,7 +145,7 @@ export const Card = defineComponent({
       const media = slots.media?.(), details = slots.details?.(), actions = slots.actions?.(), children = slots.default?.();
       const moves = hasContent(details), opens = moves && !linked, acting = hasContent(actions), reason = owner.reason();
       const stacked = Boolean(titled || props.icon || hasText(props.description) || acting || reason), action = linked && hasText(props.actionLabel);
-      checkCard('Card', { href: linked, title: titled || action, details: moves });
+      checkCard('Card', { href: linked, named: titled || action || hasText(attrs['aria-label']) || hasText(attrs['aria-labelledby']), details: moves });
       // A link without a text of its own is named by what the card says.
       const speaking = linked && !titled && !action ? `${id}-${stacked || slots.header ? 'header' : 'body'}` : undefined;
       // Both texts are asked for at once. Without them there is no button, and the part is open.

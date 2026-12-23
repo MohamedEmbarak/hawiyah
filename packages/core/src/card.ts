@@ -63,9 +63,10 @@ export function createCardDetails(button: HTMLElement, region: HTMLElement, onFo
   };
 }
 
-/** Reports in development what a card cannot do with the properties it was given. `title` says whether its link has a text. */
-export function checkCard(component: string, { href, title, details }: { href: boolean; title: boolean; details: boolean }): void {
+/** Reports in development what a card cannot do with the properties it was given. `named` says whether its link has a text or
+ * a name of the application. */
+export function checkCard(component: string, { href, named, details }: { href: boolean; named: boolean; details: boolean }): void {
   if (!href) return;
   if (details) warnInDevelopment(`${component}\u0000details`, `Hawiyah: ${component} has "href" and "details". A card is one link or it opens, so the link is kept and the details are not shown.`);
-  if (!title) warnInDevelopment(`${component}\u0000title`, `Hawiyah: ${component} has "href" but no "title", so its link is read with everything that the card says. Give it a "title".`);
+  if (!named) warnInDevelopment(`${component}\u0000title`, `Hawiyah: ${component} has "href" but no "title", so its link is read with everything that the card says. Give it a "title".`);
 }

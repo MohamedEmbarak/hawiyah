@@ -27,7 +27,7 @@ export function CardRoot(props: CardRootProps) {
 }
 /** `action` says that the card writes its link itself. */
 export function CardFrame({ base, action = false, reason, variant, mediaPlacement, disabled, className, onClick, ...props }: CardRootProps & { base: string; action?: boolean; reason?: string }) {
-  const [named, nameTitle] = useState<string>(), [linked, link] = useState(action), titleId = named ?? `${base}-title`;
+  const [named, nameTitle] = useState<string>(), [linked, link] = useState(false), titleId = named ?? `${base}-title`;
   return <CardContext.Provider value={useMemo(() => ({ base, titleId, disabled, reason, nameTitle, link }), [base, titleId, disabled, reason])}>
     <article {...props} className={cx('hw-card', (action || linked) && 'hw-card-action', className)} data-variant={variant ?? (props as Record<string, unknown>)['data-variant'] as string} data-media-placement={mediaPlacement} data-disabled={disabled || undefined} onClick={event => {
       if (disabled) { event.preventDefault(); event.stopPropagation(); return; }
@@ -39,8 +39,8 @@ export interface CardMediaProps extends ComponentPropsWithRef<'div'> { /** A CSS
 /** The picture of a card. It is content: its image has an alternative text, empty when it only decorates. */
 export function CardMedia({ ratio, className, style, ref, ...props }: CardMediaProps) {
   const [element, assign] = useControlRef(ref);
-  useEffect(() => { if (ratio) cssValue('--hw-card-media-ratio', ratio).ref(element.current); }, [element, ratio]);
-  return <div {...props} ref={assign} className={cx('hw-card-media', className)} style={ratio ? { ...cssValue('--hw-card-media-ratio', ratio).style, ...style } : style} />;
+  useEffect(() => { cssValue('--hw-card-media-ratio', ratio ?? '').ref(element.current); }, [element, ratio]);
+  return <div {...props} ref={assign} className={cx('hw-card-media', className)} style={{ ...cssValue('--hw-card-media-ratio', ratio ?? '').style, ...style }} />;
 }
 export interface CardHeaderProps extends ComponentPropsWithRef<'header'> { /** At most two icon buttons, or one menu, at the end of the title. */ actions?: ReactNode }
 export function CardHeader({ actions, className, children, ...props }: CardHeaderProps) {
@@ -113,7 +113,7 @@ export function Card({ media, icon, title, headingLevel, description, header, ac
   const [open, setOpen] = useControllable(expanded, defaultExpanded, onExpandedChange);
   const linked = href !== undefined, titled = hasText(title), opens = hasText(details) && !linked, reason = disabled && hasText(disabledReason) ? `${base}-reason` : undefined;
   const stacked = Boolean(titled || icon || description || actions || reason), action = linked && hasText(actionLabel);
-  checkCard('Card', { href: linked, title: titled || action, details: hasText(details) });
+  checkCard('Card', { href: linked, named: titled || action || hasText(props['aria-label']) || hasText(props['aria-labelledby']), details: hasText(details) });
   // A link without a text of its own is named by what the card says.
   const speaking = linked && !titled && !action ? `${base}-${stacked || header ? 'header' : 'body'}` : undefined;
   // Both texts are asked for at once. Without them there is no button, and the part is open.

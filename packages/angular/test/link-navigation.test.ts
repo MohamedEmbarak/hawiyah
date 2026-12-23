@@ -64,7 +64,7 @@ describe('client-side routing with core bindLinkNavigation', () => {
 
   it('[ln-no-handler-prevents] no component handler prevents a plain navigation', async () => {
     const portal = [{ label: 'Home', href: '/home' }, { label: 'Services', href: '/services', groups: [{ label: 'Popular', links: [{ label: 'Permits', href: '/services/permits' }] }] }];
-    const { root, fixture } = page(`<hw-portal-header brand="Portal" menuLabel="Menu" navigationLabel="Main navigation" [links]="portal" /><hw-navigation-drawer title="Menu" navigationLabel="Pages" closeLabel="Close" open [items]="items" /><a hwLink href="/policy">Policy</a><hw-card href="/card"><p>Card</p></hw-card>`, { portal, items });
+    const { root, fixture } = page(`<hw-portal-header brand="Portal" menuLabel="Menu" navigationLabel="Main navigation" [links]="portal" /><hw-navigation-drawer title="Menu" navigationLabel="Pages" closeLabel="Close" open [items]="items" /><a hwLink href="/policy">Policy</a><hw-card title="Card" href="/card" />`, { portal, items });
     const header = [...root.querySelectorAll('hw-portal-header nav a')], drawer = [...root.querySelectorAll('hw-navigation-drawer nav a')];
     // The plain link, the overview link of a branch and a link of its group; the drawer's top-level link, its group's own page and a child.
     expect(header.map(link => link.getAttribute('href'))).toEqual(['/home', '/services', '/services/permits']); expect(drawer.map(link => link.getAttribute('href'))).toEqual(['/start', '/guides', '/guides/install']);
