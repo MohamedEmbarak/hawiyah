@@ -184,7 +184,12 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
   ],
   select: [input('placeholder', text, optional)],
   'service-card': [input('actionLabel', text, when('the card renders its own action link', 'تعرض البطاقة رابط الإجراء بنفسها'))],
-  'service-details': [input('requirementsLabel', text, when('requirements are given', 'تُمرَّر المتطلبات'))],
+  'service-details': [
+    input('requirementsLabel', text, when('requirements are given', 'تُمرَّر المتطلبات')),
+    input('stepsLabel', text, when('steps are given', 'تُمرَّر الخطوات')),
+    input('documentsLabel', text, when('documents are given', 'تُمرَّر المستندات')),
+    input('metadataLabel', text, when('the facts stand in a card', 'تقف المعلومات في بطاقة')),
+  ],
   'site-verification': [
     input('label', text, always),
     input('detailsLabel', text, always),

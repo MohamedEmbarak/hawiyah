@@ -16,7 +16,7 @@ test('Arabic service application validates, preserves the draft, supports review
   const template = page.locator('[data-dga-template]');
   await expect(template.getByRole('heading', { name: 'رخصة بناء', exact: true })).toBeVisible();
   await template.getByRole('tab', { name: 'المتطلبات', exact: true }).click();
-  await expect(template.getByRole('heading', { name: 'ما تحتاج إلى تجهيزه' })).toBeVisible();
+  await expect(template.getByRole('heading', { name: 'المتطلبات', exact: true })).toBeVisible();
   await template.getByRole('link', { name: 'بدء الطلب', exact: true }).click();
   const application = page.locator('[data-dga-application]');
   await application.getByRole('button', { name: 'مراجعة الطلب', exact: true }).click();

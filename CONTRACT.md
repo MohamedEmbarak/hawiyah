@@ -446,7 +446,7 @@ heading take the option or `data-hw-heading-level`.
   CookieConsent, NotificationList, ResultsView and ServiceDetails; 3 for EmptyState, Timeline,
   Card, ServiceCard, SummaryCard, Calendar (the month) and the slide titles of the Angular Carousel.
 - A heading under another one of the same component is one level below it: the
-  items of NotificationList, the requirements of ServiceDetails, the month of
+  items of NotificationList, the parts of ServiceDetails, the month of
   DatePicker, the empty message of ResultsView. No level passes 6.
 - Core `normalizeHeadingLevel` settles the level in every adapter. The stylesheet
   gives the heading of a component one look at all six levels, so the level
