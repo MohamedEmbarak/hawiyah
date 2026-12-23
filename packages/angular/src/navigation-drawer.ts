@@ -10,7 +10,7 @@ import { HW_TEXT_OWNER, HwTexts } from './text';
 
 export type { HwNavigationDrawerItem } from './navigation-list';
 // The input named title is not a native tooltip on the wrapper element.
-@Component({ selector: 'hw-navigation-drawer', standalone: true, imports: [HwDrawerComponent, HwIconComponent, NgTemplateOutlet], viewProviders: [{ provide: HW_TEXT_OWNER, useValue: 'hw-navigation-drawer' }], host: { class: 'hw-navigation-drawer-host', '[attr.title]': 'null', '[attr.data-surface]': 'surface' }, template: `
+@Component({ selector: 'hw-navigation-drawer', exportAs: 'hwNavigationDrawer', standalone: true, imports: [HwDrawerComponent, HwIconComponent, NgTemplateOutlet], viewProviders: [{ provide: HW_TEXT_OWNER, useValue: 'hw-navigation-drawer' }], host: { class: 'hw-navigation-drawer-host', '[attr.title]': 'null', '[attr.data-surface]': 'surface' }, template: `
   <hw-drawer #drawer [title]="title" [titleId]="titleId" [description]="description" [headingLevel]="headingLevel" [open]="open" [side]="side" [closeLabel]="closeLabel" [closeOnBackdrop]="closeOnBackdrop" (openChange)="changed($event)">
     <div class="hw-navigation-drawer-user"><ng-content select="[hwNavigationDrawerUser]" /></div>
     <nav class="hw-navigation-drawer-nav" [attr.aria-label]="texts.need('navigationLabel', navigationLabel)" (click)="linkFollowed($event)">${navigationListOutlet()}</nav>

@@ -4,7 +4,7 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { getDirection } from '@hawiyah/core';
 import type { Orientation } from '@hawiyah/core';
 import { getNextEnabledIndex, observeTabOverflow } from '@hawiyah/core/internal';
-import { cx, rootLabel, text, useControllable } from './shared.js';
+import { cx, rootLabel, text, useControllable, useRootRef } from './shared.js';
 import type { RootName } from './shared.js';
 
 export interface TabItem { value: string; label: ReactNode; content: ReactNode; disabled?: boolean }
@@ -18,7 +18,7 @@ interface TabsBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'defaultValue
 }
 /** With the default `overflow="menu"`, `overflowLabel` names the overflow disclosure. `label`, aria-label or aria-labelledby name the tablist. */
 export type TabsProps = TabsBaseProps & RootName & { overflow?: 'menu' | 'scroll'; overflowLabel?: string };
-export function Tabs({ items, value, defaultValue, onValueChange, label, orientation = 'horizontal', activationMode = 'automatic', overflow = 'menu', overflowLabel, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, className, ...props }: TabsProps) {
+export function Tabs({ items, value, defaultValue, onValueChange, label, orientation = 'horizontal', activationMode = 'automatic', overflow = 'menu', overflowLabel, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, className, ref, ...props }: TabsProps) {
   const id = useId();
   const [selected, select] = useControllable(value, defaultValue ?? items.find(item => !item.disabled)?.value ?? '', onValueChange);
   const [focused, setFocused] = useState<string | undefined>();
@@ -63,7 +63,9 @@ export function Tabs({ items, value, defaultValue, onValueChange, label, orienta
     else if (destination?.kind === 'tab' && (destination.value ?? focusValue)) buttons.current.get(destination.value ?? focusValue!)?.focus();
     else if (destination?.kind === 'menu') [...(disclosure.current?.querySelectorAll<HTMLElement>('[data-hw-overflow-value]') ?? [])].find(button => button.dataset.hwOverflowValue === destination.value)?.focus();
   }, [hidden, focusValue]);
-  return <div {...props} className={cx('hw-tabs', className)}>
+  // While every tab is in the overflow menu, its button is what the reader reaches.
+  const [, assign] = useRootRef(ref, (_root, options) => (focusValue === undefined ? disclosure.current?.querySelector('summary') : buttons.current.get(focusValue))?.focus(options));
+  return <div {...props} ref={assign} className={cx('hw-tabs', className)}>
     <div className="hw-tab-bar" ref={bar} data-hw-overflow={overflow} data-orientation={orientation}>
     <div className="hw-tab-list" data-hw-overflow={overflow} role="tablist" aria-label={rootLabel('Tabs', { 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby }, label)} aria-labelledby={ariaLabelledby} aria-orientation={orientation} aria-hidden={hidden.length === items.length || undefined}>
       {items.map((item, index) => <button key={item.value} type="button" role="tab" className="hw-tab" id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={active === item.value} aria-hidden={hidden.includes(index) || undefined} data-hw-overflow-hidden={hidden.includes(index) || undefined} tabIndex={!hidden.includes(index) && focusValue === item.value ? 0 : -1} disabled={item.disabled}

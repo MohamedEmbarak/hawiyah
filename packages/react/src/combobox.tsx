@@ -4,7 +4,7 @@ import type { ComponentPropsWithRef } from 'react';
 import type { Option } from '@hawiyah/core';
 import { createComboboxState, getComboboxCommitOption, getComboboxOptions, getListboxPageSize, isDisabled, setOwnValidity, transitionCombobox } from '@hawiyah/core/internal';
 import type { ComboboxEvent } from '@hawiyah/core/internal';
-import { cx, Field, isDecorated, text, useControlRef, useFieldControl, useFieldValueRef } from './shared.js';
+import { cx, Field, isDecorated, text, useControlRef, useFieldControl, useFieldValueRef, useScriptFocus } from './shared.js';
 import type { FieldAppearance, FieldDecoration } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
@@ -27,7 +27,8 @@ interface ComboboxBaseProps extends Omit<ComponentPropsWithRef<'input'>, 'value'
 export type ComboboxProps = ComboboxBaseProps & { required?: boolean; requiredMessage?: string };
 function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQueryChange, open: controlledOpen, defaultOpen = false, onOpenChange, emptyMessage, getResultsMessage, requiredMessage, className, ref, onKeyDown, onFocus, onBlur, onClick, name, form, disabled, size = 'md', variant = 'outline', ...props }: Omit<ComboboxProps, keyof FieldDecoration>) {
   const copy = { empty: text('Combobox', 'emptyMessage', emptyMessage), results: text('Combobox', 'getResultsMessage', getResultsMessage) };
-  const [input, assign] = useControlRef(ref);
+  const [script, scripted] = useScriptFocus(ref);
+  const [input, assign] = useControlRef(scripted);
   const field = useFieldControl(props, input);
   const requiredText = field.required ? text('Combobox', 'requiredMessage', requiredMessage, 'required is set') : undefined;
   const [state, setState] = useState(() => ({ ...createComboboxState(options, value ?? defaultValue), open: controlledOpen ?? defaultOpen }));
@@ -95,8 +96,6 @@ function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQ
   useEffect(() => {
     if (open && state.activeIndex >= 0) input.current?.ownerDocument.getElementById(`${field.id}-option-${state.activeIndex}`)?.scrollIntoView?.({ block: 'nearest' });
   }, [open, state.activeIndex, field.id]);
-  // The focus the component itself gives the input after a selection does not reopen the list.
-  const refocusing = useRef(false);
   // A second change before the next render builds on the first one.
   const latest = useRef(effectiveState); latest.current = effectiveState;
   function dispatch(event: ComboboxEvent) {
@@ -112,7 +111,7 @@ function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQ
   return <div className="hw-combobox" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) dispatch({ type: 'close' }); }}>
     <input {...props} {...field} ref={presenceRef} form={form} disabled={disabled} className={cx('hw-input', className)} data-size={size} data-variant={variant} type="text" role="combobox" autoComplete="off" aria-autocomplete="list" aria-readonly={props.readOnly || undefined} aria-expanded={open} aria-controls={listId} aria-activedescendant={open && active && !active.disabled ? `${field.id}-option-${state.activeIndex}` : undefined}
       value={query} onChange={event => { if (blocked()) { event.currentTarget.value = query; return; } dispatch({ type: 'input', query: event.currentTarget.value }); onQueryChange?.(event.currentTarget.value); }}
-      onFocus={event => { onFocus?.(event); if (!event.defaultPrevented && !refocusing.current) dispatch({ type: 'open' }); }} onBlur={onBlur}
+      onFocus={event => { onFocus?.(event); if (!event.defaultPrevented && !script.current?.active) dispatch({ type: 'open' }); }} onBlur={onBlur}
       onClick={event => { onClick?.(event); if (!event.defaultPrevented && !open) dispatch({ type: 'open' }); }}
       onKeyDown={event => {
         onKeyDown?.(event);
@@ -135,7 +134,7 @@ function ComboboxControl({ options, value, defaultValue = '', onValueChange, onQ
     <input type="hidden" name={name} form={form} value={selected} disabled={disabled} />
     <ul ref={list} className="hw-listbox" id={listId} role="listbox" aria-label={props['aria-label']} aria-labelledby={field['aria-labelledby']} hidden={!open}>
       {results.map((option, index) => <li key={option.value} id={`${field.id}-option-${index}`} className="hw-option" role="option" aria-selected={selected === option.value} aria-disabled={option.disabled || undefined} data-active={state.activeIndex === index ? 'true' : undefined} data-state={state.activeIndex === index ? 'active' : undefined}
-        onPointerDown={event => event.preventDefault()} onClick={() => { if (!option.disabled) { dispatch({ type: 'select', value: option.value }); refocusing.current = true; input.current?.focus(); refocusing.current = false; } }}>{option.label}</li>)}
+        onPointerDown={event => event.preventDefault()} onClick={() => { if (!option.disabled) { dispatch({ type: 'select', value: option.value }); input.current?.focus(); } }}>{option.label}</li>)}
       {!results.length && copy.empty && <li role="presentation" className="hw-hint">{copy.empty}</li>}
     </ul>
     <span id={statusId} className="hw-sr-only" role="status" aria-live="polite" aria-atomic="true">{open ? copy.results?.(results.length) : ''}</span>
