@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { sheet } from './cascade';
 import { palette } from './look';
 
 /* The arrows, the dots and the slides of the carousel in every palette. */
@@ -40,5 +41,15 @@ describe('the row', () => {
   it('[carousel-swipe] follows the finger without a transition, with the slide beside it in sight', () => {
     const shown = (attributes = '') => { const [, row, beside] = track(attributes); return [look.style(row!, 'transition').split(' ')[0], look.style(beside!, 'visibility')]; };
     expect(shown()).toEqual(['transform', 'hidden']); expect(shown('data-hw-swiping')).toEqual(['none', 'visible']);
+  });
+  it('[carousel-slides-per-view] never has more slides side by side than the application asks for, and one until the carousel is wide enough', () => {
+    const visible = (attributes: string) => look.style(track(attributes)[1]!, '--_hw-carousel-visible');
+    expect(['', 'data-hw-slides-per-view="2"', 'data-hw-slides-per-view="3"', 'data-hw-slides-per-view="4"'].map(visible)).toEqual(['min(1, 1)', 'min(1, 2)', 'min(1, 3)', 'min(1, 4)']);
+    // The widths, in the order of the sheet. The browser tests measure them.
+    const widths = [...sheet('carousel.css').matchAll(/@container hw-carousel \(min-width: ([\d.]+)rem\) \{\s*\.hw-carousel\[data-hw-slides-per-view\] > \.hw-carousel-viewport > \.hw-carousel-track \{ --_hw-carousel-fit: (\d); \}/g)].map(([, width, fit]) => [width, fit]); expect(widths).toEqual([['40', '2'], ['64', '3'], ['80', '4']]);
+  });
+  it('[carousel-slides-per-view] shows the start of the next slide in the padding at the end of the row', () => {
+    const [viewport] = track('data-hw-slides-per-view="2" data-hw-peek'), next = document.querySelector('.hw-carousel-slide:last-child')!; expect(look.style(viewport!, 'padding-inline-end')).toBe('2.5rem'); expect(look.style(next, 'visibility')).toBe('hidden'); expect(look.style(track()[0]!, 'padding-inline-end')).toBe('');
+    track('data-hw-slides-per-view="2" data-hw-peek'); const beside = document.querySelector('.hw-carousel-slide:last-child')!; beside.setAttribute('data-hw-peeking', ''); expect(look.style(beside, 'visibility')).toBe('visible');
   });
 });

@@ -30,7 +30,7 @@ const rows: [component: string, expected: string[], node: () => VNodeChild, step
   ['AppliedFilters', ['getRemoveLabel'], () => c(H.AppliedFilters, { label: 'f', items: [{ id: '1', label: 'City' }], onRemove: nothing })],
   ['AvatarGroup', ['getOverflowLabel'], () => c(H.AvatarGroup, { label: 'p', max: 1, items: [{ name: 'A' }, { name: 'B' }] })],
   ['Calendar', ['previousLabel', 'nextLabel', 'rangeLabel', 'unsupportedMessage'], () => c(H.Calendar, { label: 'c', modelValue: '1850-01-01', calendar: 'islamic-umalqura' })],
-  ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel'], () => c(H.Carousel, { label: 'c', emptyLabel: 'e', slides: ['a', 'b'] })],
+  ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel', 'getPageLabel'], () => c(H.Carousel, { label: 'c', emptyLabel: 'e', slides: ['a', 'b', 'c'], slidesPerView: 2 })],
   ['CheckboxGroup', ['requiredMessage'], () => c(H.CheckboxGroup, { label: 'c', required: true, options })],
   ['Chip', ['removeLabel'], () => c(H.Chip, { label: 'x', onRemove: nothing })],
   ['Combobox', ['requiredMessage', 'getResultsMessage'], () => c(H.Combobox, { label: 'c', required: true, options, emptyMessage: 'e' }), async () => type('.hw-combobox input', 'f')],

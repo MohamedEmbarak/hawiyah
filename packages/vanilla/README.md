@@ -103,6 +103,15 @@ document.querySelector('#request')?.addEventListener('hw:change', event => {
 `HwChangeEvent<TabsChangeDetail>` is the event with that detail, for a function that
 takes it.
 
+A controller whose root is not the control has `focus(options?: FocusOptions)`. It moves
+the focus to the control: the input of a field, the checked or first enabled choice of a
+group, the day of `createCalendar` or the row of `createTreeView` in the tab order (or
+the row with a value, `focus(value)`), the selected tab, the trigger of a popover or a
+menu, the first answer of `createFeedback`, the title of `createResultsView`, the
+summary of `createErrorSummary`. A disabled control does not take it, and a list does not
+open: the combobox and the search field open when the reader reaches the input with Tab
+or a click, or with `show()` of the combobox.
+
 ## Scope
 
 The [expansion markup contract](./EXPANSION-API.md) covers password visibility,
@@ -157,7 +166,7 @@ is a function that returns the whole string, or a string with the same
 | `createDatePicker` | `calendarLabel`, `openLabel`, `previousLabel`, `nextLabel`, `rangeLabel`, `invalidMessage`, `unsupportedMessage`; `calendarSystemLabel`, `gregorianLabel`, `hijriLabel` while the switch is shown (`calendarSwitchable`, or `data-hw-calendar-switchable="false"` to leave it out); `unavailableMessage` when `isDateDisabled` is given; `locale` is required |
 | `createDateFields` | `incompleteMessage`, `invalidMessage`; `requiredMessage` when the group is required; `unsupportedMessage` while the calendar is `islamic-umalqura`; `label` (when the group has no legend, `aria-label` or `aria-labelledby`), `dayLabel`, `monthLabel`, `yearLabel` (when the input has no label). The inputs take `data-size` and `data-variant` of the fieldset unless they state their own |
 | `createIdentifierField` | `invalidMessage`; `label` (when the input has no label, `aria-label` or `aria-labelledby`) |
-| `createCarousel` | `label`, `getSlideLabel(position, total)` (one-based), `emptyLabel`; optional `carouselDescription`, `slideDescription`. `swipe: false` or `data-hw-swipe="false"` turns swiping off |
+| `createCarousel` | `label`, `getSlideLabel(position, total)` (one-based), `emptyLabel`; optional `carouselDescription`, `slideDescription`. `swipe: false` or `data-hw-swipe="false"` turns swiping off; `slidesPerView` or `data-hw-slides-per-view` above 1 needs `getPageLabel(page, pages)` |
 | `createCheckboxGroup` | `requiredMessage` when the group is required; `label` (when the group has no legend, `aria-label` or `aria-labelledby`) |
 | `createCombobox` | `getResultsMessage(count)`; `requiredMessage` when the input is required |
 | `createContentNavigation` | `label` |

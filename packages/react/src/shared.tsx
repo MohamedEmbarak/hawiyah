@@ -1,7 +1,7 @@
 'use client';
 import { createContext, isValidElement, use, useCallback, useContext, useEffect, useId, useReducer, useRef, useState } from 'react';
 import { observeFieldValue, sameValue, type FieldValueElement, type FieldValueObserver, type HawiyahSettings, type HeadingLevel } from '@hawiyah/core';
-import { bindFragmentLink, findText, getFragmentHref, hasText, needText, normalizeHeadingLevel, observeFailedSubmission, requireText, type FailedSubmissionObserver, type FoundText, type FragmentLinkOptions, type TextReader } from '@hawiyah/core/internal';
+import { bindFragmentLink, findText, getFragmentHref, getGroupControl, hasText, isDisabled, needText, normalizeHeadingLevel, observeFailedSubmission, observeScriptFocus, replaceFocus, requireText, type FailedSubmissionObserver, type FoundText, type FragmentLinkOptions, type ScriptFocus, type TextReader } from '@hawiyah/core/internal';
 import type { ComponentPropsWithRef, CSSProperties, Dispatch, HTMLAttributes, ReactNode, Ref, RefObject, SetStateAction } from 'react';
 
 export const cx = (...classes: (string | undefined | false)[]) => classes.filter(Boolean).join(' ');
@@ -98,6 +98,37 @@ export function useFailedSubmission(element?: RefObject<Element | null>): boolea
 export function useControlRef<T extends Element>(ref: Ref<T> | undefined) {
   const element = useRef<T | null>(null);
   return [element, useCallback((node: T | null): void | (() => void) => { element.current = node; if (typeof ref === 'function') return ref(node); assignRef(ref, node); }, [ref])] as const;
+}
+const focusGroup = (group: Element, options?: FocusOptions) => getGroupControl(group)?.focus(options);
+/** As useControlRef, for a root that is not the control: the application receives the root, and its `focus()` goes where
+ * `focus` moves it, to the control of the group unless the component says otherwise. */
+export function useRootRef<T extends HTMLElement>(ref: Ref<T> | undefined, focus: (root: T, options?: FocusOptions) => void = focusGroup) {
+  const latest = useRef(focus); latest.current = focus;
+  const [root, assign] = useControlRef(ref);
+  return [root, useCallback((node: T | null): void | (() => void) => { if (node) Object.assign(node, { focus: (options?: FocusOptions) => latest.current(node, options) }); return assign(node); }, [assign])] as const;
+}
+/** The `focus()` of a native disclosure. */
+export const focusSummary = (details: HTMLElement, options?: FocusOptions) => details.querySelector<HTMLElement>(':scope > summary')?.focus(options);
+/** Gives `node` to the application's ref. React calls the result when it takes the element away; `end` runs first. */
+function attachRef<T>(ref: Ref<T> | undefined, node: T, end: () => void): () => void {
+  const cleanup = typeof ref === 'function' ? ref(node) : (assignRef(ref, node), undefined);
+  return () => { end(); if (typeof cleanup === 'function') cleanup(); else assignRef(ref, null); };
+}
+/** The ref of a link. A disabled link keeps tabindex="-1", so that it does not lose a focus it has; `focus()` passes over
+ * it, as over a disabled button. */
+export function useLinkRef<T extends HTMLElement>(ref: Ref<T> | undefined) {
+  const callback = useCallback((node: T | null): void | (() => void) => node ? attachRef(ref, node, replaceFocus(node, (native, options) => { if (!isDisabled(node)) native(options); })) : assignRef(ref, null), [ref]);
+  return ref ? callback : undefined;
+}
+/** The ref of a control that opens a list when the reader reaches it. `active` of the first value is true while a script
+ * moves the focus there, which opens nothing. */
+export function useScriptFocus<T extends HTMLElement>(ref: Ref<T> | undefined) {
+  const script = useRef<ScriptFocus | undefined>(undefined);
+  return [script, useCallback((node: T | null): void | (() => void) => {
+    if (!node) { assignRef(ref, null); return; }
+    const current = script.current = observeScriptFocus(node);
+    return attachRef(ref, node, () => current.destroy());
+  }, [ref])] as const;
 }
 /** The attributes of an element that hands CSS a value: the `style` that a server writes, and a ref that sets the value once
  * more. A content policy may refuse the attribute, hydration leaves it as it is, and the style object is always allowed. */

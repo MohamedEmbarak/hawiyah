@@ -1,3 +1,4 @@
+import { focusContent } from './control-focus.js';
 import { getFragmentHref, getFragmentId, withoutFragment } from './fragment-link.js';
 
 export interface ContentNavigationItem {
@@ -65,7 +66,7 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
   /** Where the page has to stand to show an element below the offset. */
   const topOf = (element: HTMLElement, inset = offset()) => Math.max(0, element.getBoundingClientRect().top - (scrollRoot ? scrollRoot.getBoundingClientRect().top + scrollRoot.clientTop : 0) + position() - inset);
   const observed = new Set<Element>();
-  const focusCleanups = new Map<HTMLElement, () => void>();
+  let releaseFocus: (() => void) | undefined;
   const offset = () => { const value = options.offset(); return Number.isFinite(value) ? Math.max(0, value) : 80; };
   const reducedMotion = () => view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   // 'auto' can inherit a consumer's CSS smooth scrolling; 'instant' cannot.
@@ -199,17 +200,6 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
   view?.addEventListener('resize', refresh);
   const fonts = document.fonts;
   fonts?.addEventListener('loadingdone', refresh);
-  const focusTarget = (target: HTMLElement) => {
-    if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
-      target.setAttribute('tabindex', '-1');
-      const cleanup = () => {
-        if (target.getAttribute('tabindex') === '-1') target.removeAttribute('tabindex');
-        target.removeEventListener('blur', cleanup); focusCleanups.delete(target);
-      };
-      focusCleanups.set(target, cleanup); target.addEventListener('blur', cleanup, { once: true });
-    }
-    target.focus({ preventScroll: true });
-  };
   const find = (id: string) => { bindRoot(); return targets().find(item => item.id === id)?.element; };
   const navigate = (id: string, focus: boolean, smooth: boolean) => {
     const target = destroyed ? undefined : find(id);
@@ -218,7 +208,7 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
     endHold(); settled = undefined; returned = undefined;
     if (scrollRoot) scrollRoot.scrollTo?.({ top, behavior: scrollBehavior(smooth) });
     else view?.scrollTo({ top, behavior: scrollBehavior(smooth) });
-    if (focus) focusTarget(target);
+    if (focus) { releaseFocus?.(); releaseFocus = focusContent(target, { preventScroll: true }); }
     // The scroll ends at the target or at the end of the scroll range, whichever comes first.
     const end = Math.min(top, maxScroll()), distance = Math.abs(position() - end);
     if (distance <= 1) settled = { id, position: position() };
@@ -271,7 +261,7 @@ export function observeContentNavigation(options: ContentNavigationOptions): Con
       view.removeEventListener('popstate', onPopState); navigation.removeEventListener('keydown', onKeyDown);
       fonts?.removeEventListener('loadingdone', refresh);
       mutation?.disconnect(); resize?.disconnect(); observed.clear();
-      for (const cleanup of [...focusCleanups.values()]) cleanup();
+      releaseFocus?.();
     },
   };
 }

@@ -49,9 +49,7 @@ component of the application.
 ## Common conventions
 
 Native attributes, events, `className`, ARIA attributes and React 19 `ref` props
-are passed to the component's principal native element. `TextField`, `Textarea`,
-`Select`, `Checkbox`, `Radio`, `Switch`, `Combobox` and `FileUpload` forward refs
-to their actual inputs, not their label wrappers. Use normal React
+are passed to the component's principal native element. Use normal React
 `value`/`defaultValue` or `checked`/`defaultChecked` and `onChange` for native
 controls. `Button` defaults to `type="button"`; explicitly opt into form submit.
 
@@ -64,6 +62,30 @@ control; use the same `controlId` and input `id` if choosing your own identifier
 `Radio` and `Checkbox` are single options; `RadioGroup` and `CheckboxGroup` render a
 whole group with its legend. For another layout, compose single options in a native
 `fieldset` with a `legend`.
+
+### Refs and focus
+
+`ref` gives a native element, and `ref.current.focus()` moves the focus to the
+control of the component, also where that element is a root around the control:
+
+| Components | `ref` | `focus()` goes to |
+| --- | --- | --- |
+| `Button`, `IconButton`, `CopyButton`, `Link`, `Card` with `href` | the `button` or the `a` | itself |
+| `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `PasswordField`, `NumberField`, `IdentifierField`, `SearchField`, `Combobox`, `TagInput`, `PinInput`, `Slider`, `FileUpload`, `FileDropzone`, `DatePicker` | the `input`, `textarea` or `select` | itself |
+| `RadioGroup`, `CheckboxGroup`, `ToggleGroup`, `Rating`, `RangeSlider`, `MultiSelect`, `DateFields` | the `fieldset` | the checked radio, else the first enabled control: the filter input of `MultiSelect`, the day of `DateFields` |
+| `Calendar`, `TreeView`, `Tabs` | the root | the day, the row or the tab in the tab order |
+| `Popover`, `Menu` | the root | the trigger |
+| `Collapsible`, `FilterGroup` | the `details` | the summary |
+| `Feedback` | the root | the first answer |
+| `PageHeader`, `ResultsView` | the root | the title |
+| `ConfirmationPanel` | `ConfirmationPanelHandle`: `focus()` and `element`, the root | the title |
+| `ErrorSummary` | the root | itself |
+| `Dialog`, `Drawer`, `NavigationDrawer` | the `dialog` | native; `open` opens and closes it |
+| every other component | the root | native |
+
+A disabled control does not take the focus, and a list does not open: `Combobox` and
+`SearchField` open when the reader reaches the input with Tab or a click. A form
+library that focuses the first field with an error needs nothing but the `ref`.
 
 ### Forms: reset, required marker and validation
 
@@ -524,7 +546,7 @@ input validation; `unavailableMessage`, required with it, is the custom date val
 | `ToastRegion` | `messages: {id,title?,message,tone?,urgent?,dismissible?}[]` (`message` is phrasing content in a `p`), required `label`, `onDismiss(id)` with the then-required `getDismissLabel(message)`. Choose `variant="banner"` and optionally `position="inline"` or a corner. Dismiss buttons require an `onDismiss` handler. |
 | `Collapsible` | Native details with `label` (the summary content), open/defaultOpen/onOpenChange, disabled (summary `aria-disabled`, stays focusable) and children. |
 | `TreeView` | Named by `label`, or an `aria-label` / `aria-labelledby` prop; required `getExpandLabel(node)`, `getCollapseLabel(node)` and `items: {id,label,disabled?,children?}[]`; value/defaultValue/onValueChange and expanded/defaultExpanded/onExpandedChange. Visible nodes have tree levels, positions and roving focus; horizontal expansion follows RTL; ArrowUp on the first item and ArrowDown on the last keep focus there; type-ahead searches the visible nodes. A branch has `button.hw-tree-toggle` (not a tab stop) for pointer and screen-reader activation; items carry `--hw-tree-depth`. The tree does not submit a value with a native form. |
-| `Carousel` | At the first or last slide (without `loop`) the arrow is `aria-disabled="true"`, keeps focus and ignores activation; `disabled` only with fewer than two slides. Required label/slides, `previousLabel`, `nextLabel`, `emptyLabel` and one-based `getSlideLabel(position,total)`; `index/defaultIndex/onIndexChange`, `loop=false`, renderable `slides`. `showIndicators=true` requires `indicatorsLabel`; optional `carouselDescription`/`slideDescription` set aria-roledescription only when given. A finger or a pen turns the slides too (`swipe`, default `true`); an element with `data-hw-no-swipe` inside a slide keeps its own gestures. Inert inactive slides, explicit navigation and no autoplay. [Source and motion notes](../../docs/nic-carousel.md). |
+| `Carousel` | At the first or last slide (without `loop`) the arrow is `aria-disabled="true"`, keeps focus and ignores activation; `disabled` only with fewer than two slides. Required label/slides, `previousLabel`, `nextLabel`, `emptyLabel` and one-based `getSlideLabel(position,total)`; `index/defaultIndex/onIndexChange`, `loop=false`, renderable `slides`. `showIndicators=true` requires `indicatorsLabel`; optional `carouselDescription`/`slideDescription` set aria-roledescription only when given. A finger or a pen turns the slides too (`swipe`, default `true`); an element with `data-hw-no-swipe` inside a slide keeps its own gestures. `slidesPerView` (1 to 4, default 1) is the largest number of slides side by side: two from 40rem of the width of the carousel, three from 64rem, four from 80rem. `index` is then the first one in view, the arrows, the indicators and a swipe turn a page, a change of the width keeps the first slide, and `getPageLabel(page,pages)` is required: it names the indicators and is the live status while several slides are in view. `peek` shows the start of the next slide, and a press on it turns a page. Inert inactive slides, explicit navigation and no autoplay. [Source and motion notes](../../docs/nic-carousel.md). |
 
 ```tsx
 // Toast state is ordinary application state. There is no global singleton.

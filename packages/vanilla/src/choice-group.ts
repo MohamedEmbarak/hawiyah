@@ -1,7 +1,8 @@
 import { observeFormReset, sameValue } from '@hawiyah/core';
-import { createCleanup, hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
-import { emit, ensureId, nameRoot, readOnly, remember, rememberValidity, text } from './dom.js';
+import { createCleanup, getGroupControl, hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
+import { emit, ensureId, focusOn, nameRoot, readOnly, remember, rememberValidity, text } from './dom.js';
 import { bindSettings } from './provider.js';
+import type { FocusableController } from './value-controller.js';
 import { markFailedSubmission } from './failed-submission.js';
 
 interface ChoiceGroupState {
@@ -14,7 +15,7 @@ interface ChoiceGroupState {
   message?: () => string;
   onChange: (values: string[]) => void;
 }
-export interface ChoiceGroup { readonly values: string[]; setValues(values: readonly string[]): void; destroy(): void }
+export interface ChoiceGroup extends FocusableController { readonly values: string[]; setValues(values: readonly string[]): void; destroy(): void }
 /** The native inputs of an authored fieldset, for createRadioGroup and createCheckboxGroup. They hold the state; values
  * are reported in document order. Internal: not exported from index.ts. */
 export function createChoiceGroup(root: HTMLElement, { component, type, label, initial, message, onChange }: ChoiceGroupState): ChoiceGroup {
@@ -64,5 +65,5 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) { const observer = new Observer(availability); observer.observe(root, { attributes: true, subtree: true, attributeFilter: ['disabled', 'data-hw-readonly', 'aria-readonly'] }); scope.add(() => observer.disconnect()); }
   availability();
-  return { get values() { return [...values]; }, setValues(next) { if (!scope.destroyed) { write(next); values = read(); settle(); } }, destroy: () => scope.destroy() };
+  return { get values() { return [...values]; }, setValues(next) { if (!scope.destroyed) { write(next); values = read(); settle(); } }, focus: focusOn(scope, () => getGroupControl(root)), destroy: () => scope.destroy() };
 }

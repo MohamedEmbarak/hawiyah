@@ -100,7 +100,8 @@ boundary, not a simulated implementation.
 - Carousel: previous/next buttons and current slide status, no autoplay by
   default. State `index` (zero-based); `loop` is false by default. At a bound the
   arrow is `aria-disabled="true"` and keeps focus. A finger or a pen turns the
-  slides too, unless `swipe` is false.
+  slides too, unless `swipe` is false. `slidesPerView` shows up to four slides
+  side by side, as many as the carousel is wide enough for, and then a page turns.
 - ContentNavigation: semantic nested section links with scroll-following current
   state, a configurable offset and an optional bounded scroll root. Keep IDs and
   content application-owned. Ordinary selection scrolls locally without changing

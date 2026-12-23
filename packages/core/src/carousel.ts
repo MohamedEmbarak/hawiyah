@@ -75,11 +75,12 @@ export interface CarouselMotion {
  * as well. And it tells how many slides there is room for, which only the stylesheet knows.
  */
 export function bindCarousel(root: HTMLElement, track: HTMLElement, { getState, canSwipe, onTurn, onFit }: CarouselMotionOptions): CarouselMotion {
-  const viewport = track.parentElement!; const view = getView(root); const scope = createCleanup(); let fit: number | undefined;
+  const view = getView(root); if (!view) return { measure() {}, destroy() {} };
+  const viewport = track.parentElement!; const scope = createCleanup(); let fit: number | undefined;
   const measure = () => {
     if (scope.destroyed || !root.hasAttribute('data-hw-slides-per-view')) return;
     // Without the stylesheet there is no number.
-    const room = Number(view?.getComputedStyle(track).getPropertyValue(FIT)); if (!(room >= 1) || room === fit) return;
+    const room = Number(view.getComputedStyle(track).getPropertyValue(FIT)); if (!(room >= 1) || room === fit) return;
     const first = fit === undefined; fit = room; onFit(room, first);
   };
   scope.add(createSwipe(viewport, {
@@ -96,7 +97,7 @@ export function bindCarousel(root: HTMLElement, track: HTMLElement, { getState, 
     const { left, right } = last.getBoundingClientRect();
     if (beside.getBoundingClientRect().left > left ? clientX > right : clientX < left) onTurn(1);
   });
-  if (view?.ResizeObserver) { const width = new view.ResizeObserver(measure); width.observe(root); scope.add(() => width.disconnect()); }
+  if (view.ResizeObserver) { const width = new view.ResizeObserver(measure); width.observe(root); scope.add(() => width.disconnect()); }
   measure();
   return { measure, destroy: scope.destroy };
 }

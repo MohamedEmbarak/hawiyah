@@ -31,7 +31,7 @@ const rows: [component: string, expected: string[], template: string, step?: () 
   ['AppliedFilters', ['getRemoveLabel'], `<hw-applied-filters label="f" [items]="[{ id: '1', label: 'City' }]" (removed)="nothing()" />`],
   ['AvatarGroup', ['getOverflowLabel'], `<hw-avatar-group label="p" [max]="1" [items]="$any([{ name: 'A' }, { name: 'B' }])" />`],
   ['Calendar', ['previousLabel', 'nextLabel', 'rangeLabel', 'unsupportedMessage'], `<hw-calendar label="c" value="1850-01-01" calendar="islamic-umalqura" />`],
-  ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel'], `<hw-carousel label="c" emptyLabel="e" [slides]="$any([{ title: 'a' }, { title: 'b' }])" />`],
+  ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel', 'getPageLabel'], `<hw-carousel label="c" emptyLabel="e" [slides]="$any([{ title: 'a' }, { title: 'b' }, { title: 'c' }])" [slidesPerView]="2" />`],
   ['CheckboxGroup', ['requiredMessage'], `<hw-checkbox-group label="c" required [options]="options" />`],
   ['Chip', ['removeLabel'], `<hw-chip (removed)="nothing()">x</hw-chip>`],
   ['Combobox', ['requiredMessage', 'getResultsMessage'], `<hw-combobox label="c" required [options]="options" emptyMessage="e" />`, async () => type('hw-combobox input', 'f')],

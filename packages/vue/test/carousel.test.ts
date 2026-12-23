@@ -26,7 +26,7 @@ it('[carousel-swipe] a slide that the application keeps comes back after the swi
 
 it('[carousel-ssr] renders on the server and hydrates without a mismatch', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}), errors = vi.spyOn(console, 'error').mockImplementation(() => {});
-  const make = () => createSSRApp({ render: () => h(Carousel, { ...carouselTexts, slides: slides(3), defaultIndex: 1, swipe: false }) });
-  const container = place(); container.innerHTML = await renderToString(make()); const served = container.querySelector<HTMLElement>('.hw-carousel')!, before = served.outerHTML; expect(inView(served)).toEqual([1]); expect(served.dataset.hwSwipe).toBe('false');
+  const make = () => createSSRApp({ render: () => h(Carousel, { ...carouselTexts, slides: slides(7), defaultIndex: 2, slidesPerView: 3, peek: true, swipe: false }) });
+  const container = place(); container.innerHTML = await renderToString(make()); const served = container.querySelector<HTMLElement>('.hw-carousel')!, before = served.outerHTML; expect(inView(served)).toEqual([2, 3, 4]); expect(served.dataset.hwSwipe).toBe('false'); expect(served.querySelector('[role="status"]')!.textContent).toBe('Page 1 of 3'); expect(served.querySelector('[data-hw-peeking] a')!.textContent).toBe('Story 6');
   const app = make(); apps.push(app); app.mount(container); await settled(); expect(container.querySelector('.hw-carousel')).toBe(served); expect(served.outerHTML).toBe(before); expect([...warn.mock.calls, ...errors.mock.calls]).toEqual([]);
 });

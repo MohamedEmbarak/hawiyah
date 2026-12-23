@@ -1,8 +1,9 @@
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier, observeFieldValue, observeFormReset } from '@hawiyah/core';
 import type { IdentifierFormat } from '@hawiyah/core';
 import { createCleanup, getIdentifierInputMode, hasText, observeFailedSubmission, observeFieldFocus, requireText, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
-import { emit, ensureId, named, remember, rememberValidity, required, text, validityMessage, writeText } from './dom.js';
+import { emit, ensureId, focusOn, named, remember, rememberValidity, required, text, validityMessage, writeText } from './dom.js';
 import { createFieldMessage } from './field-message.js';
+import type { FocusableController } from './value-controller.js';
 
 export interface IdentifierFieldOptions {
   /** The name of a packaged format ('iban', 'national-id', 'residency' or 'commercial-registration'), or a rule with length, prefix, characters, groups and check:
@@ -16,7 +17,7 @@ export interface IdentifierFieldOptions {
   label?: string;
   onValueChange?: (value: string) => void;
 }
-export interface IdentifierFieldController {
+export interface IdentifierFieldController extends FocusableController {
   /** The canonical identifier: Latin digits, upper-case letters, no separators. It can be incomplete or invalid. */
   readonly value: string;
   /** Does not report the value it was given. */
@@ -97,6 +98,6 @@ export function createIdentifierField(root: HTMLElement, options: IdentifierFiel
   return {
     get value() { return current; },
     setValue(value) { if (scope.destroyed) return; current = notified = normalize(value); committed = false; render(); },
-    destroy: () => scope.destroy(),
+    focus: focusOn(scope, () => input), destroy: () => scope.destroy(),
   };
 }

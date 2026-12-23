@@ -11,7 +11,7 @@ import {HwTexts} from './text';
 import {HwNamedRoot} from './root-name';
 
 export type HwContentNavigationItem = ContentNavigationItem;
-@Component({selector: 'hw-content-navigation', standalone: true, imports: [HwIconComponent, NgTemplateOutlet], template: `
+@Component({selector: 'hw-content-navigation', exportAs: 'hwContentNavigation', standalone: true, imports: [HwIconComponent, NgTemplateOutlet], template: `
 <nav #navigation class="hw-content-nav" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.data-sticky]="sticky || null" [attr.data-collapsible]="collapsible || null" [attr.data-open]="collapsible ? open : null">
   @if (showHeading && label) {${headingTemplate('titleLevel', `{{ collapsible ? '' : label }}@if (collapsible) {<span class="hw-content-nav-title">{{ label }}</span><ng-container [ngTemplateOutlet]="button" />}`, ' class="hw-content-nav-heading"')}} @else if (collapsible) {<ng-container [ngTemplateOutlet]="button" />}
   <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{items: items, nested: false}" />

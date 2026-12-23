@@ -1,7 +1,8 @@
 # Expansion markup contract
 
 All roots below use `data-hw` and the matching `.hw-*` class. `enhance(root)`
-discovers them; direct `create{Name}` controllers return idempotent `destroy()`.
+discovers them; direct `create{Name}` controllers return idempotent `destroy()`, and
+`focus(options?)` where the root is not the control.
 Every option `on<Name>` has a bubbling `hw:change` event whose `detail` key is
 `<name>` (a state without "Change": `onValueChange` is `detail.value`, `onAction`
 is `detail.action`); its type is `{Name}ChangeDetail`. Supply visible
@@ -432,8 +433,9 @@ is `arrow-down-01`, which the stylesheet turns to the end of the line while the
 branch is closed; the plus and minus signs of earlier markup become this arrow.
 Pressing it expands or collapses without selecting, also in a read-only tree, and focuses the item.
 The `expanded` option (`readonly string[]`) sets the initial expansion; the
-controller exposes `expanded`, `onExpandedChange(expanded)` reports changes and
-`hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and
+controller exposes `expanded` and `focus()`, which goes to the row in the tab
+order, or with a value to the shown row that has it. `onExpandedChange(expanded)`
+reports changes and `hw:change` carries `{ expanded }`; a selection reports `onValueChange(value)` and
 `{ value }`. Arrows follow RTL expansion direction and visible
 nodes; Enter/Space selects. Type-ahead follows the Menu rules over the visible
 nodes. Carousel protects inactive slides with hidden/inert
@@ -449,6 +451,14 @@ position buttons; see [carousel source/API notes](../../docs/nic-carousel.md);
 with a track inside `.hw-carousel-viewport` a finger or a pen turns the slides
 (`swipe`, `data-hw-swipe="false"` for no), and an element with `data-hw-no-swipe`
 inside a slide keeps its own gestures;
+`slidesPerView` or `data-hw-slides-per-view="3"` (1 to 4, only with a track) shows several
+slides side by side: two from 40rem of the width of the carousel, three from 64rem, four from
+80rem. `index` is then the first one in view, and the arrows and a swipe turn a page. Write one dot
+for each slide: the first ones stand for the pages, and the controller hides the rest.
+`getPageLabel(page, pages)` or `data-hw-page-label="Page {page} of {pages}"` names them and is the
+status; it is required then. `peek` or `data-hw-peek` shows the start of the next slide, and a press
+on it turns a page. Write the two attributes in the markup as well, so that the row has its layout
+before the script starts;
 `index` or `data-hw-index` is the initial slide (zero-based), `onIndexChange(index)`
 and `hw:change` `{ index }` report a change, and `data-hw-loop="true"` (`loop`)
 makes the arrows wrap;

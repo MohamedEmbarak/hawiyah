@@ -69,7 +69,22 @@ vertical scrolling and zooming (`touch-action: pan-y pinch-zoom`), a press on a
 link works, and the click that ends a swipe is held back once. With reduced
 motion the row still follows the finger and settles without a transition. The
 length `--hw-carousel-drag` and the attribute `data-hw-swiping` exist during the
-movement only. Decision for 0.3.0: at a
+movement only.
+
+Since 2026-12-23 `slidesPerView` shows up to four slides side by side; the source has one.
+The stylesheet measures the carousel itself with a container query, not the window: two
+slides from 40rem, three from 64rem, four from 80rem, and never more than the application
+asks for. It writes the number on the track, and the script reads it there, so the widths
+exist once and the row has its layout without a script. A page has as many slides as are in
+view, and the last page ends with the last slide: seven slides with three in view start at
+0, 3 and 4. Another width keeps the first slide in view and reports a new `index` only at
+the end of the row, where it has to change. The slides of a row are as high as the tallest
+one, and a card that is alone in its slide fills it. With all slides in view the controls
+are not shown. `peek` keeps 2.5rem at the end of the row for the start of the next slide:
+that slide stays inert, and a press on the strip turns a page. For a row that never has to
+move, `Grid` with `as="ul"` is the better choice, because everything in it can be read.
+
+Decision for 0.3.0: at a
 bound the arrow carries `aria-disabled="true"`, stays focusable and ignores
 activation, so focus stays on the arrow just used; the native `disabled`
 attribute is kept for a carousel the application disables. A polite position announcement is
@@ -81,7 +96,8 @@ The carousel has no text of its own. The application supplies `label`,
 `previousLabel`, `nextLabel`, `emptyLabel`, `indicatorsLabel` (when indicators are
 shown), the optional `carouselDescription` and `slideDescription`, and
 `getSlideLabel(position, total)`, which receives a one-based position in every
-adapter and returns the whole slide name. Vanilla also reads
+adapter and returns the whole slide name. With `slidesPerView` above 1 it also supplies
+`getPageLabel(page, pages)`, the name of an indicator and the status of a page. Vanilla also reads
 `data-hw-slide-label="{position} / {total}"`. Digits remain Latin. React accepts renderable slide content; Vue supports named slide-ID
 slots; Angular adds optional `slideTemplate: TemplateRef<{$implicit: HwSlide;
 index: number}>`, retaining the existing image/title/content renderer as fallback.

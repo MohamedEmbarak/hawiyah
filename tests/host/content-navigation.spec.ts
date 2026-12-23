@@ -45,6 +45,8 @@ for (const adapter of ADAPTERS) {
     const at = (id: string) => new RegExp(`#${adapter}-${id}$`), current = (id: string) => expect(link(page, adapter, id)).toHaveAttribute('aria-current', 'location'), length = () => page.evaluate(() => history.length), start = await length();
     await current('conditions'); expect(new URL(page.url()).hash).toBe('');
     await link(page, adapter, 'documents').click(); await expect(page).toHaveURL(at('documents')); await stands(page, adapter, 'documents');
+    // The list has come along, so the next link is in view.
+    expect((await box(list(page, adapter))).top).toBe(145);
     await link(page, adapter, 'steps').click(); await expect(page).toHaveURL(at('steps')); await stands(page, adapter, 'steps'); expect(await length()).toBe(start + 2);
     // The reader scrolls: the address goes along, in the same entry.
     await page.evaluate((id) => { const node = document.getElementById(id)!; scrollBy({ top: node.getBoundingClientRect().top - 60, behavior: 'instant' }); }, `${adapter}-fees`); await current('fees'); await expect(page).toHaveURL(at('fees')); expect(await length()).toBe(start + 2);

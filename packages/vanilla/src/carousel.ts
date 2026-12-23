@@ -63,7 +63,7 @@ export function createCarousel(root: HTMLElement, options: CarouselOptions = {})
   requireText('Carousel','getSlideLabel',text(root,'getSlideLabel',options.getSlideLabel));requireText('Carousel','emptyLabel',text(root,'emptyLabel',options.emptyLabel));
   if(several)requireText('Carousel','getPageLabel',text(root,'getPageLabel',options.getPageLabel),'slidesPerView is above 1');
   // At a bound the arrow stays focusable: aria-disabled only; the native attribute is for unavailability the reader did not cause.
-  const disable=(button:HTMLElement|null,unavailable:boolean,bound=false)=>{if(!button)return;if(button.tagName==='BUTTON')(button as HTMLButtonElement).disabled=unavailable;button.setAttribute('aria-disabled',String(unavailable||bound));};
+  const disable=(button:HTMLElement|null,unavailable:boolean,bound=false)=>{if(!button)return;const native=button.tagName==='BUTTON';if(native)(button as HTMLButtonElement).disabled=unavailable;button.setAttribute('aria-disabled',String(native?bound&&!unavailable:unavailable||bound));};
   const render=()=>{
     const state=stateOf(index),end=state.index+state.visible,pages=state.starts.length;
     slides.forEach((slide,position)=>{const inactive=position<state.index||position>=end;slide.toggleAttribute('data-hw-peeking',peek&&position===end);slide.hidden=inactive;slide.toggleAttribute('inert',inactive);slide.setAttribute('aria-hidden',String(inactive));if(!authored.has(slide))writeText(slide,'aria-label','Carousel','getSlideLabel',label(position));});

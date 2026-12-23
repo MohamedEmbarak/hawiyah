@@ -23,7 +23,7 @@ const helpers: Record<string, () => () => void> = {
   observeOpenModal: () => observeOpenModal(document, () => {}),
   createHoverTimer: () => { const timer = createHoverTimer(document, { openDelay: 300, closeDelay: 100, onChange: () => {} }); timer.bind(trigger, body); pointer(trigger, 'pointerdown'); vi.advanceTimersByTime(500); pointer(trigger, 'pointerup'); return timer.destroy; },
   createSwipe: () => { const { destroy } = createSwipe(body, { getIndex: () => 0, getCount: () => 2, canMove: () => true, onMove: () => {}, onEnd: () => {} }); pointer(body, 'pointerdown'); pointer(body, 'pointermove', 50); return destroy; },
-  bindCarousel: () => { const { destroy } = bindCarousel(dialog, trigger, { getState: () => ({ index: 0, starts: [0, 1], page: 0, next: 1 }), canSwipe: () => true, onTurn: () => {} }); pointer(trigger, 'pointerdown'); pointer(trigger, 'pointermove', 50); return destroy; },
+  bindCarousel: () => { const { destroy } = bindCarousel(dialog, trigger, { getState: () => ({ index: 0, visible: 1, starts: [0, 1], page: 0, next: 1 }), canSwipe: () => true, onTurn: () => {}, onFit: () => {} }); pointer(trigger, 'pointerdown'); pointer(trigger, 'pointermove', 50); return destroy; },
   bindSwipeDismiss: () => { const stop = bindSwipeDismiss(body, { edge: () => 'end', onDismiss: () => true }); body.style.overflow = ''; pointer(body, 'pointerdown'); pointer(body, 'pointermove', 50); return stop; },
   observeVisibleArea: () => { const stop = observeVisibleArea(body); visualViewport!.dispatchEvent(new Event('resize')); return stop; },
   observeScrollableBody: () => { const stop = observeScrollableBody(body, 'title'); body.dispatchEvent(new Event('scroll')); return stop; },

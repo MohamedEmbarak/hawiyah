@@ -10,7 +10,7 @@ import { HwNamedRoot } from './root-name';
 import { observeHost } from './platform';
 
 export interface HwCarouselSlide { id?: string; title?: string; content?: string; src?: string; alt?: string; }
-@Component({selector: 'hw-carousel', standalone: true, imports: [NgTemplateOutlet], template: `
+@Component({selector: 'hw-carousel', exportAs: 'hwCarousel', standalone: true, imports: [NgTemplateOutlet], template: `
   @let view = state; @let end = view.index + view.visible;
   <section #root class="hw-carousel" data-hw-carousel-ready [attr.data-hw-swipe]="swipe ? null : 'false'" [attr.data-hw-slides-per-view]="most > 1 ? most : null" [attr.data-hw-peek]="peek ? '' : null" [style.--hw-carousel-index]="view.index" role="region" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby" [attr.aria-roledescription]="carouselDescription || null">
     <div class="hw-carousel-viewport hw-carousel-slides"><div #track class="hw-carousel-track">

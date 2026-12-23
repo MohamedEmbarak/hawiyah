@@ -30,7 +30,7 @@ const rows: [component: string, expected: string[], node: ReactNode, step?: () =
   ['AppliedFilters', ['getRemoveLabel'], <H.AppliedFilters label="f" items={[{ id: '1', label: 'City' }]} onRemove={nothing} />],
   ['AvatarGroup', ['getOverflowLabel'], <H.AvatarGroup label="p" max={1} items={[{ name: 'A' }, { name: 'B' }] as never} />],
   ['Calendar', ['previousLabel', 'nextLabel', 'rangeLabel', 'unsupportedMessage'], <H.Calendar label="c" value="1850-01-01" calendar="islamic-umalqura" />],
-  ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel'], <H.Carousel label="c" emptyLabel="e" slides={['a', 'b']} />],
+  ['Carousel', ['previousLabel', 'nextLabel', 'indicatorsLabel', 'getSlideLabel', 'getPageLabel'], <H.Carousel label="c" emptyLabel="e" slides={['a', 'b', 'c']} slidesPerView={2} />],
   ['CheckboxGroup', ['requiredMessage'], <H.CheckboxGroup label="c" required options={options} />],
   ['Chip', ['removeLabel'], <H.Chip onRemove={nothing}>x</H.Chip>],
   ['Combobox', ['requiredMessage', 'getResultsMessage'], <H.Combobox label="c" required options={options} emptyMessage="e" />, async () => type('.hw-combobox input', 'f')],

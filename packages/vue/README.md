@@ -54,13 +54,23 @@ A template ref of a component has the members in this table, and
 `InstanceType<typeof X>` has their types, as in
 `useTemplateRef<InstanceType<typeof TextField>>('name')`:
 
-| Components | Members |
-| --- | --- |
-| `Button`, `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `NumberField`, `PasswordField`, `SearchField`, `Slider`, `PinInput`, `TagInput`, `FileUpload`, `FileDropzone`, `DatePicker`, `DateFields`, `IdentifierField` | `element`, the native element that holds the control, and `focus()` |
-| `Combobox` | `element`, `focus()`, `show()`, `close()` |
-| `Dialog`, `Drawer`, `NavigationDrawer` | `element`, the native `dialog`, `show(trigger?)` and `close()` |
-| `Popover`, `Menu` | `show()`, `close()` |
-| `Calendar`, `ConfirmationPanel`, `CopyButton`, `ErrorSummary`, `IconButton`, `ResultsView` | `focus()` |
+| Components | Members | `focus()` goes to |
+| --- | --- | --- |
+| `Button`, `IconButton`, `CopyButton`, `Link`, `Card` with `href` | `element`, the `button` or the `a`, and `focus()` | the element |
+| `TextField`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch`, `PasswordField`, `NumberField`, `IdentifierField`, `SearchField`, `TagInput`, `PinInput`, `Slider`, `FileUpload`, `FileDropzone`, `DatePicker` | `element`, the `input`, `textarea` or `select`, and `focus()` | the element |
+| `Combobox` | `element`, the `input`, `focus()`, `show()` and `close()` | the element |
+| `RadioGroup`, `CheckboxGroup`, `ToggleGroup`, `Rating`, `RangeSlider`, `MultiSelect`, `DateFields` | `element`, the `fieldset`, and `focus()` | the checked radio, else the first enabled control: the filter input of `MultiSelect`, the day of `DateFields` |
+| `Calendar`, `TreeView`, `Tabs` | `element`, the root, and `focus()` | the day, the row or the tab in the tab order |
+| `Popover`, `Menu` | `element`, the root, `focus()`, `show()` and `close()` | the trigger |
+| `Collapsible`, `FilterGroup` | `element`, the `details`, and `focus()` | the summary |
+| `Feedback` | `element`, the root, and `focus()` | the first answer |
+| `PageHeader`, `ResultsView`, `ConfirmationPanel` | `element`, the root, and `focus()` | the title |
+| `ErrorSummary` | `element`, the root, and `focus()` | the element |
+| `Dialog`, `Drawer`, `NavigationDrawer` | `element`, the native `dialog`, `show(trigger?)` and `close()` | |
+
+Every other component has no members; its root is `$el`. A disabled control does not take
+the focus, and a list does not open: `Combobox` and `SearchField` open when the reader
+reaches the input with Tab or a click.
 
 Text inputs, select, combobox and tabs use `v-model`; omitting it
 uses internal state initialized by `defaultValue`. Every other state is named:
@@ -482,7 +492,7 @@ endorsement or a claim about religious moon-sighting determinations.
 | `ToastRegion` | `messages: {id,title?,message,tone?,urgent?,dismissible?}[]`, required `label`, `getDismissLabel(message)` (required when a message can be dismissed), `@dismiss="remove"`. Set `variant="banner"` and optionally `position="inline"` or a corner. A dismissal listener enables the close action. |
 | `Collapsible` | `label`, `v-model:open` / `defaultOpen`, `disabled` (`summary[aria-disabled=true]` stays focusable; click, Enter and Space change nothing; the application can still set the value); native details/summary with default content slot |
 | `TreeView` | `items: {id,label,disabled?,children?}[]`, `label` (or `aria-label` / `aria-labelledby`), selected-id `v-model`, `defaultValue`, `v-model:expanded`, `defaultExpanded`, `disabled`; required `getExpandLabel(node)` / `getCollapseLabel(node)` name `button.hw-tree-toggle` (outside the tab order, for pointer and screen-reader activation: it expands without selecting and focuses the item); each item is named by its label span (`aria-labelledby`); flattened visible tree with level/position, `--hw-tree-depth`, roving focus that stops at the first and last item, RTL expansion arrows and type-ahead over visible nodes. The tree does not submit a value with a native form |
-| `Carousel` | Required `label`, `slides: {id,content?}[]` (an array of your own slide type may have further fields; the slot receives them), `previousLabel`, `nextLabel`, `emptyLabel` and one-based `getSlideLabel(position,total)`, which names each slide and indicator and is the live status; `v-model:index` / `defaultIndex` (zero-based), `loop=false`; every slide is rendered by the slot `#slide="{ item, index }"`, else its `content`. Without `loop`, the arrow at the first or last slide is `aria-disabled="true"`, keeps focus and ignores activation; both arrows are `disabled` with fewer than two slides. `showIndicators=true` with `indicatorsLabel` required while indicators are shown; optional `carouselDescription` / `slideDescription` (`aria-roledescription`, omitted when absent); a finger or a pen turns the slides too (`swipe`, default `true`), and an element with `data-hw-no-swipe` inside a slide keeps its own gestures; inert inactive slides, explicit navigation and no autoplay. [Source and motion notes](../../docs/nic-carousel.md). |
+| `Carousel` | Required `label`, `slides: {id,content?}[]` (an array of your own slide type may have further fields; the slot receives them), `previousLabel`, `nextLabel`, `emptyLabel` and one-based `getSlideLabel(position,total)`, which names each slide and indicator and is the live status; `v-model:index` / `defaultIndex` (zero-based), `loop=false`; every slide is rendered by the slot `#slide="{ item, index }"`, else its `content`. Without `loop`, the arrow at the first or last slide is `aria-disabled="true"`, keeps focus and ignores activation; both arrows are `disabled` with fewer than two slides. `showIndicators=true` with `indicatorsLabel` required while indicators are shown; optional `carouselDescription` / `slideDescription` (`aria-roledescription`, omitted when absent); a finger or a pen turns the slides too (`swipe`, default `true`), and an element with `data-hw-no-swipe` inside a slide keeps its own gestures; inert inactive slides, explicit navigation and no autoplay. `slidesPerView` (1 to 4, default 1) is the largest number of slides side by side: two from 40rem of the width of the carousel, three from 64rem, four from 80rem. `index` is then the first one in view, the arrows, the indicators and a swipe turn a page, a change of the width keeps the first slide, and `getPageLabel(page,pages)` is required: it names the indicators and is the live status while several slides are in view. `peek` shows the start of the next slide, and a press on it turns a page. [Source and motion notes](../../docs/nic-carousel.md). |
 
 The `trigger` slot of `Popover` and `Menu` is the whole trigger: the packaged
 button is not rendered. Bind `attrs` to one focusable element. They hold

@@ -237,11 +237,37 @@ classes inside `hw-field`.
 The public members of a component class are its inputs, its outputs, the members
 of Angular Forms and these methods: `show()` and `close()` of Dialog, Drawer and
 NavigationDrawer; `show()`, `close()` and `toggle()` of Popover and Menu;
-`close()` of PortalHeader; and `focus()` of SearchField, DateFields,
-IdentifierField, IconButton, CopyButton, ErrorSummary, ConfirmationPanel and
-ResultsView. Every other member is `protected` or `private`, so a template
-reference or a `viewChild` cannot read it. To focus another control, focus the
-element whose id is its `controlId`.
+`close()` of PortalHeader; and `focus()`. Every other member is `protected` or
+`private`, so a template reference or a `viewChild` cannot read it.
+
+Every component and directive has a name for template references, the one of its
+selector in camel case: `hwCombobox`, `hwTextField`, and `hwButton` and `hwLink` for
+the directives, whose reference is otherwise the native element.
+
+```html
+<hw-combobox #city="hwCombobox" label="City" [options]="cities" emptyMessage="No matching city" [getResultsMessage]="results" />
+<button hwButton type="button" (click)="city.focus()">Change the city</button>
+```
+
+### Focus
+
+`focus(options?: FocusOptions)` moves the focus to the control of a component:
+
+| Components | `focus()` goes to |
+| --- | --- |
+| `hwButton`, `hwLink`, IconButton, CopyButton, Card with `href` | the `button` or the `a` |
+| every field with one control, DatePicker among them | the `input`, `textarea` or `select` |
+| RadioGroup, CheckboxGroup, ToggleGroup, Rating, RangeSlider, MultiSelect, DateFields | the checked radio, else the first enabled control: the filter input of MultiSelect, the day of DateFields |
+| Calendar, TreeView, Tabs | the day, the row or the tab in the tab order |
+| Popover, Menu | the trigger |
+| Collapsible, FilterGroup | the summary |
+| Feedback | the first answer |
+| PageHeader, ResultsView, ConfirmationPanel | the title |
+| ErrorSummary | the summary itself |
+
+A disabled control does not take the focus, and a list does not open: Combobox and
+SearchField open when the reader reaches the input with Tab or a click. Every other
+component gives its host element and nothing to focus.
 
 ### Attributes on wrapper hosts
 
@@ -929,7 +955,7 @@ behavior. Readonly controls retain submitted values where HTML permits it.
 | ToastRegion | `messages: {id,title?,message,tone?,urgent?,dismissible?}[]`, required `label`, `(dismissed)="remove($event)"`. Each toast renders `div.hw-toast-content > strong {title}, p {message}`. Set `variant="banner"` and optionally `position="inline"` or a corner. A dismissal listener enables the button, which is named by `getDismissLabel(message)`, required while messages can be dismissed. |
 | Collapsible | `label`, `[(open)]`, `disabled`; native details/summary and projected body. While disabled the summary has `aria-disabled="true"`, stays in the tab order and keeps its name; click, Enter and Space change nothing and notify nothing, and `open` still follows the application. |
 | TreeView | String selection; `items: {id,label,disabled?,children?}[]`, `[(expanded)]` (ids of the expanded branches; a value written once is the initial state), `dir`; `label` names the tree and is required unless `aria-label`, `aria-labelledby` or a surrounding `hw-field` names it. Required `getExpandLabel(node)` and `getCollapseLabel(node)` name `button.hw-tree-toggle`, the first child of a branch item: it is for pointer and screen-reader activation, has `tabindex="-1"`, expands or collapses without selecting and leaves focus on the tree item; it also works in a read-only tree. Each item is named by its label element (`aria-labelledby`) and carries `--hw-tree-depth` for its indentation. Roving focus that stops at the first and last item, RTL arrows, Home/End, Enter/Space selection, and type-ahead over the visible nodes (as in Menu). `name`, `form`, `readOnly`, `hint`, `error` and the native reset exist in Angular only in 0.3.0. Caller supplies unique IDs. |
-| Carousel | Required slides; `label` names the region (required unless `aria-label` or `aria-labelledby` is written on `hw-carousel`; both and `aria-describedby` reach `section.hw-carousel`); `[(index)]` (zero-based), `loop=false`, `slides` and optional `slideTemplate` with `{ $implicit: HwCarouselSlide, index }`, `headingLevel` (the slide titles, 3), required one-based `getSlideLabel(position,total)`, `previousLabel`, `nextLabel` and `emptyLabel`. `showIndicators=true` needs `indicatorsLabel`; `carouselDescription` and `slideDescription` (`aria-roledescription`) are optional and rendered only when supplied. On the first and the last slide of a carousel that does not loop the previous / next arrow has `aria-disabled="true"`, keeps focus and ignores activation; both arrows are natively disabled only with fewer than two slides. A finger or a pen turns the slides too (`swipe`, default `true`); an element with `data-hw-no-swipe` inside a slide keeps its own gestures. Inert inactive slides, explicit navigation and no autoplay. [Source and motion notes](../../docs/nic-carousel.md). |
+| Carousel | Required slides; `label` names the region (required unless `aria-label` or `aria-labelledby` is written on `hw-carousel`; both and `aria-describedby` reach `section.hw-carousel`); `[(index)]` (zero-based), `loop=false`, `slides` and optional `slideTemplate` with `{ $implicit: HwCarouselSlide, index }`, `headingLevel` (the slide titles, 3), required one-based `getSlideLabel(position,total)`, `previousLabel`, `nextLabel` and `emptyLabel`. `showIndicators=true` needs `indicatorsLabel`; `carouselDescription` and `slideDescription` (`aria-roledescription`) are optional and rendered only when supplied. On the first and the last slide of a carousel that does not loop the previous / next arrow has `aria-disabled="true"`, keeps focus and ignores activation; both arrows are natively disabled only with fewer than two slides. A finger or a pen turns the slides too (`swipe`, default `true`); an element with `data-hw-no-swipe` inside a slide keeps its own gestures. `slidesPerView` (1 to 4, default 1) is the largest number of slides side by side: two from 40rem of the width of the carousel, three from 64rem, four from 80rem. `index` is then the first one in view, the arrows, the indicators and a swipe turn a page, a change of the width keeps the first slide, and `getPageLabel(page,pages)` is required: it names the indicators and is the live status while several slides are in view. `peek` shows the start of the next slide, and a press on it turns a page. Inert inactive slides, explicit navigation and no autoplay. [Source and motion notes](../../docs/nic-carousel.md). |
 | `HwLinkDirective / a[hwLink]` | The link is the application's own anchor: `<a hwLink href="/x">Text</a>`. `href`, `routerLink`, `hreflang`, `download`, ARIA and every other native attribute and event stay on the real element, which gets the class `hw-link`. Inputs: `variant: default/neutral/standalone` (no `data-variant` unless given), `current` (writes `aria-current="page"`), `external` (writes `target="_blank"` and adds `noopener noreferrer` to the `rel` the anchor was written with), `disabled`. A disabled link has no `href`, `role="link"`, `aria-disabled="true"` and `tabindex="-1"`; click and auxclick are cancelled before the browser, a router directive or a listener of the application sees them, and the `href` the application last wrote is put back when `disabled` ends. Without these inputs the directive writes none of the attributes: an `aria-current="step"`, `target`, `rel`, `role` or `tabindex` of the application stays. Works with `routerLink` and with core `bindLinkNavigation` (see Client-side routing). The link is a directive only; the former link component is removed (migration under "Changed in 0.3.0 outside form controls"). [States](../../docs/nic-links.md). |
 | Icon — `HwIconComponent` | `hw-icon`; the host is the icon (`hw-icon.hw-icon`). `name: IconName` (required: a packaged name, or an own one), `size: sm/md/lg` (14, 20, 24px; without it the size that the component around it gives, 24px on its own), `label`, `directional`. Hidden from assistive technology; with `label` it is an image with that name. An `aria-label` on the host does the same and wins over `label`. The arrows to the left, to the right and out of the page turn in a right-to-left page; `[directional]="false"` keeps one that is meant physically, `directional` turns an own one. An own drawing is a CSS rule that sets `--hw-icon-image`; in development a warning names an icon without artwork. |
 | FeaturedIcon — `HwFeaturedIconComponent` | `hw-featured-icon`, for an icon larger than 24px; the host is the tile. `icon` (required), `size: sm/md/lg/xl` (32, 40, 48, 56px; `md`), `tone: neutral/primary/info/success/warning/danger` (`primary`), `iconStyle: light/outline/dark` (`light`), `shape: circle/square` (`circle`), `directional` as for the icon. Decoration beside a text; an `aria-label` on the host makes it an image. |

@@ -38,7 +38,8 @@ export default {
   vue(root, context) { return mountVue(layPage(root, context), { render: () => vh(VueContentNavigation, { ...content(context), collapsible: true, sticky: true, updateHash: true }) }); },
   angular(root, context) {
     const { label, items } = content(context);
-    @Component({ selector: 'fixture-content-navigation', standalone: true, imports: [HwContentNavigationComponent], template: '<hw-content-navigation [label]="label" [items]="items" collapsible sticky updateHash />' })
+    // The element of the application gives its place to the list, which could not stay in view inside a box of its own height.
+    @Component({ selector: 'fixture-content-navigation', standalone: true, imports: [HwContentNavigationComponent], host: { style: 'display: contents' }, template: '<hw-content-navigation [label]="label" [items]="items" collapsible sticky updateHash />' })
     class FixtureContentNavigation { label = label; items = items; }
     return mountAngular(layPage(root, context), FixtureContentNavigation);
   },
