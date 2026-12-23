@@ -2,11 +2,12 @@ import { Component, forwardRef, Input } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { setCheckboxGroupValidity, toggleOption } from '@hawiyah/core/internal';
 import { choiceGroupTemplate, HwChoiceGroup } from './choice-group';
+import { HwGroupFrameComponent } from './field';
 import { HwTexts } from './text';
 
 /** Any number of choices from a visible list, in a fieldset. `value` holds the checked values, reported in option order.
  * `required` means at least one; `requiredMessage` is then the custom validity message of a group without a choice. */
-@Component({ selector: 'hw-checkbox-group', standalone: true,
+@Component({ selector: 'hw-checkbox-group', standalone: true, imports: [HwGroupFrameComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwCheckboxGroupComponent), multi: true }],
   template: choiceGroupTemplate('checkbox') })
 export class HwCheckboxGroupComponent extends HwChoiceGroup<string[], readonly string[]> {
