@@ -180,7 +180,7 @@ export function createDataTable(root: HTMLElement, options: DataTableOptions = {
     for (const { row, value } of options) {
       const input = choiceOf(row)!, chosen = selected.includes(value);
       input.checked = chosen; if (chosen) row.dataset.selected = 'true'; else row.removeAttribute('data-selected');
-      if (selectionName) { if (!seen.has(input)) { seen.add(input); remember(scope, input, ['name', 'value']); } input.value = value; if (input.getAttribute('aria-disabled') !== 'true') input.name = selectionName; }
+      if (selectionName) { if (!seen.has(input)) { seen.add(input); remember(scope, input, ['name', 'value']); } input.value = value; if (!input.disabled && input.getAttribute('aria-disabled') !== 'true') input.name = selectionName; }
     }
     if (chooseAll) { const state = getSelectAllState(options, selected); chooseAll.checked = state === 'all'; chooseAll.indeterminate = state === 'some'; }
     if (bar) { if (selected.length) bar.dataset.active = 'true'; else bar.removeAttribute('data-active'); }

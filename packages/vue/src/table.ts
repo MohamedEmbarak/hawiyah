@@ -48,6 +48,8 @@ export interface TableRowsProps<Row> {
 }
 type TableInstance = InstanceType<typeof TableBase>;
 export type TableProps<Row> = Omit<TableInstance['$props'], 'columns' | keyof TableRowsProps<Row>> & TableRowsProps<Row> & { columns?: readonly TableColumn<Row>[] };
-// The type of a row follows `rows` and `columns`, so that a cell knows its fields.
-export const Table = TableBase as unknown as Pick<typeof TableBase, keyof typeof TableBase> &
-  (new <Row extends object = TableRow>(props: TableProps<Row>, ...rest: ConstructorParameters<typeof TableBase>) => Omit<TableInstance, '$props' | '$slots'> & { $props: TableProps<Row>; $slots: TableSlots<Row> });
+/** The component with a type of its rows, which follows `rows` and `columns`, so that a cell knows its fields. The guide reads
+ * the props of the component that is the first type argument. */
+type WithRowType<Base extends typeof TableBase> = Pick<Base, keyof Base> &
+  (new <Row extends object = TableRow>(props: TableProps<Row>, ...rest: ConstructorParameters<Base>) => Omit<TableInstance, '$props' | '$slots'> & { $props: TableProps<Row>; $slots: TableSlots<Row> });
+export const Table = TableBase as unknown as WithRowType<typeof TableBase>;

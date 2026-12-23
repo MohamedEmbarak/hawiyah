@@ -25,6 +25,7 @@ interface Case {
   view: Component; props: Record<string, unknown>; /** The bound state, `modelValue` or the name of the state. */ state: string; start: unknown;
   /** Two changes that a reader can make, what they report in one task, and what the second reports when it stands alone. */
   changes: [() => void, () => void]; reports: [unknown, unknown]; alone: unknown; shown: () => unknown;
+  slots?: Record<string, (scope: never) => unknown>;
 }
 const options = [{ value: 'sms', label: 'SMS' }, { value: 'mail', label: 'Email' }], answer = (comment: string, reasons: string[]): FeedbackValue => ({ helpful: true, comment, reasons });
 const cases: Record<string, Case> = {
@@ -49,10 +50,20 @@ const cases: Record<string, Case> = {
   Feedback: { view: Feedback, state: 'modelValue', start: answer('', []), props: { label: 'Useful?', yesLabel: 'Yes', noLabel: 'No', commentLabel: 'Comment', submitLabel: 'Send', successMessage: 'Thanks', reasonsLabel: 'Reasons', yesReasons: [{ value: 'clear', label: 'Clear' }] },
     changes: [click('input[type="checkbox"]'), type('textarea', 0, 'Thanks')], reports: [answer('', ['clear']), answer('Thanks', ['clear'])], alone: answer('Thanks', []), shown: () => answer(all<HTMLTextAreaElement>('textarea')[0]!.value, checked()) },
 };
-function mount({ view, props, state, start }: Case, controlled = true, accept = true) {
+/** Two requests, of which one row or several can be chosen, opened or folded away. */
+const requests = { caption: 'Requests', columns: [{ key: 'name', label: 'Name' }], rows: [{ name: 'a' }, { name: 'b' }], rowKey: (row: Record<string, unknown>) => String(row.name) };
+Object.assign(cases, {
+  'DataTable, choice': { view: DataTable, state: 'selectedKeys', start: [], props: { ...requests, selectionMode: 'multiple', getRowSelectionLabel: (row: Record<string, unknown>) => `Choose ${row.name}`, selectAllLabel: 'All' },
+    changes: [click('tbody input'), click('tbody input', 1)], reports: [['a'], ['a', 'b']], alone: ['b'], shown: () => all('tr[data-selected]').map(row => row.querySelector('th, td:last-child')!.textContent) },
+  'DataTable, details': { view: DataTable, state: 'expandedKeys', start: [], props: { ...requests, getRowDetailsLabel: (row: Record<string, unknown>) => `Details of ${row.name}`, rowDetailsLabel: 'Details' }, slots: { 'row-details': ({ row }: { row: Record<string, unknown> }) => String(row.name) },
+    changes: [click('tbody button'), click('tbody button', 1)], reports: [['a'], ['a', 'b']], alone: ['b'], shown: () => all('.hw-table-details:not([hidden])').map(row => row.textContent) },
+  'DataTable, groups': { view: DataTable, state: 'collapsedGroups', start: [], props: { ...requests, getRowGroup: (row: Record<string, unknown>) => String(row.name), collapsibleGroups: true },
+    changes: [click('[aria-expanded]'), click('[aria-expanded]', 1)], reports: [['a'], ['a', 'b']], alone: ['b'], shown: () => all('[aria-expanded="false"]').map(button => button.textContent) },
+} satisfies Record<string, Case>);
+function mount({ view, props, state, start, slots }: Case, controlled = true, accept = true) {
   const value = shallowRef(start), initial = state === 'modelValue' ? 'defaultValue' : `default${state[0]!.toUpperCase()}${state.slice(1)}`;
   container = document.createElement('div'); document.body.append(container);
-  const app = createApp({ render: () => h(view, { ...props, ...(controlled ? { [state]: value.value } : { [initial]: start }), [`onUpdate:${state}`]: (next: unknown) => { heard.push(next); if (accept) value.value = next; } }) });
+  const app = createApp({ render: () => h(view, { ...props, ...(controlled ? { [state]: value.value } : { [initial]: start }), [`onUpdate:${state}`]: (next: unknown) => { heard.push(next); if (accept) value.value = next; } }, slots) });
   apps.push(app); app.mount(container);
 }
 /** Waits for the render, and until the clock has moved: Vue drops an event of the millisecond in which a listener was attached

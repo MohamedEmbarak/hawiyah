@@ -56,6 +56,16 @@ const cases: Record<string, Case> = {
   Feedback: { start: answer('', []), changes: [click('input[type="checkbox"]'), type('textarea', 0, 'Thanks')], reports: [answer('', ['clear']), answer('Thanks', ['clear'])], alone: answer('Thanks', []), shown: () => answer(all<HTMLTextAreaElement>('textarea')[0]!.value, checked()),
     view: ({ value, initial }, changed) => <Feedback label="Useful?" yesLabel="Yes" noLabel="No" commentLabel="Comment" submitLabel="Send" successMessage="Thanks" reasonsLabel="Reasons" yesReasons={[{ value: 'clear', label: 'Clear' }]} value={value} defaultValue={initial} onValueChange={changed} /> },
 };
+/** Two requests, of which one row or several can be chosen, opened or folded away. */
+const requests = { caption: 'Requests', columns: [{ key: 'name', label: 'Name' }], rows: [{ name: 'a' }, { name: 'b' }], rowKey: (row: Record<string, unknown>) => String(row.name) };
+Object.assign(cases, {
+  'DataTable, choice': { start: [], changes: [click('tbody input'), click('tbody input', 1)], reports: [['a'], ['a', 'b']], alone: ['b'], shown: () => all('tr[data-selected]').map(row => row.querySelector('th, td:last-child')!.textContent),
+    view: ({ value, initial }, changed) => <DataTable {...requests} selectionMode="multiple" getRowSelectionLabel={row => `Choose ${row.name}`} selectAllLabel="All" selectedKeys={value} defaultSelectedKeys={initial} onSelectedKeysChange={changed} /> },
+  'DataTable, details': { start: [], changes: [click('tbody button'), click('tbody button', 1)], reports: [['a'], ['a', 'b']], alone: ['b'], shown: () => all('.hw-table-details:not([hidden])').map(row => row.textContent),
+    view: ({ value, initial }, changed) => <DataTable {...requests} renderRowDetails={row => String(row.name)} getRowDetailsLabel={row => `Details of ${row.name}`} rowDetailsLabel="Details" expandedKeys={value} defaultExpandedKeys={initial} onExpandedKeysChange={changed} /> },
+  'DataTable, groups': { start: [], changes: [click('[aria-expanded]'), click('[aria-expanded]', 1)], reports: [['a'], ['a', 'b']], alone: ['b'], shown: () => all('[aria-expanded="false"]').map(button => button.textContent),
+    view: ({ value, initial }, changed) => <DataTable {...requests} getRowGroup={row => String(row.name)} collapsibleGroups collapsedGroups={value} defaultCollapsedGroups={initial} onCollapsedGroupsChange={changed} /> },
+} satisfies Record<string, Case>);
 const heard: unknown[] = []; beforeEach(() => { heard.length = 0; });
 function Page({ item: { view, start, changes }, controlled = true, accept = true }: { item: Case; controlled?: boolean; accept?: boolean }) {
   const [value, setValue] = useState(start);

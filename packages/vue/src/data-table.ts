@@ -192,6 +192,7 @@ interface DataTableRowsProps<Row> extends TableRowsProps<Row> {
 }
 type DataTableInstance = InstanceType<typeof DataTableBase>;
 export type DataTableProps<Row> = Omit<DataTableInstance['$props'], keyof DataTableRowsProps<Row>> & DataTableRowsProps<Row>;
-// The type of a row follows `rows` and `columns`, so that a cell knows its fields.
-export const DataTable = DataTableBase as unknown as Pick<typeof DataTableBase, keyof typeof DataTableBase> &
-  (new <Row extends object = TableRow>(props: DataTableProps<Row>, ...rest: ConstructorParameters<typeof DataTableBase>) => Omit<DataTableInstance, '$props' | '$slots'> & { $props: DataTableProps<Row>; $slots: DataTableSlots<Row> });
+/** As WithRowType of Table. */
+type WithRowType<Base extends typeof DataTableBase> = Pick<Base, keyof Base> &
+  (new <Row extends object = TableRow>(props: DataTableProps<Row>, ...rest: ConstructorParameters<Base>) => Omit<DataTableInstance, '$props' | '$slots'> & { $props: DataTableProps<Row>; $slots: DataTableSlots<Row> });
+export const DataTable = DataTableBase as unknown as WithRowType<typeof DataTableBase>;
