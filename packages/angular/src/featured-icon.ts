@@ -7,7 +7,7 @@ import { injectIconCheck, injectIconRole } from './icon';
 
 /** The Featured icon of the Platforms Code, for an icon that is larger than 24px. It is decoration: the text beside it says
  * what it means. The host is the tile. */
-@Component({selector: 'hw-featured-icon', standalone: true, host: {class: 'hw-icon-background', 'data-variant': 'featured'}, template: `<span class="hw-icon" [attr.data-icon]="icon" [attr.data-directional]="turns ? 'true' : null"></span>`})
+@Component({selector: 'hw-featured-icon', exportAs: 'hwFeaturedIcon', standalone: true, host: {class: 'hw-icon-background', 'data-variant': 'featured'}, template: `<span class="hw-icon" [attr.data-icon]="icon" [attr.data-directional]="turns ? 'true' : null"></span>`})
 export class HwFeaturedIconComponent implements OnChanges, DoCheck {
   @Input({required: true}) icon: IconName = '';
   /** 32, 40, 48 or 56px; `md` without it. */

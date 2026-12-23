@@ -6,7 +6,7 @@ import { HwTexts } from './text';
 import { controlAria, fieldEnd, fieldLegend, groupFocus } from './field-templates';
 import { HwExpandedValueControl } from './value-control';
 
-@Component({selector: 'hw-rating', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwRatingComponent), multi: true}], template: `<fieldset class="hw-field hw-rating" [disabled]="disabled" [attr.data-hw-readonly]="readOnly || null" ${controlAria} ${groupFocus}>${fieldLegend}@for (rating of ratings; track rating) {<label><input type="radio" [name]="name || controlId" [attr.form]="form" [value]="rating" [checked]="currentInput === rating" [required]="required" [attr.aria-disabled]="readOnly || null" (click)="guardClick($event)" (keydown)="guardKey($event)" (change)="changed($event, rating)" (blur)="touch()"><span aria-hidden="true">★</span><span class="hw-sr-only">{{ texts.call('getRatingLabel', getRatingLabel, [rating, total]) }}</span></label>}${fieldEnd}</fieldset>`})
+@Component({selector: 'hw-rating', exportAs: 'hwRating', standalone: true, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwRatingComponent), multi: true}], template: `<fieldset class="hw-field hw-rating" [disabled]="disabled" [attr.data-hw-readonly]="readOnly || null" ${controlAria} ${groupFocus}>${fieldLegend}@for (rating of ratings; track rating) {<label><input type="radio" [name]="name || controlId" [attr.form]="form" [value]="rating" [checked]="currentInput === rating" [required]="required" [attr.aria-disabled]="readOnly || null" (click)="guardClick($event)" (keydown)="guardKey($event)" (change)="changed($event, rating)" (blur)="touch()"><span aria-hidden="true">★</span><span class="hw-sr-only">{{ texts.call('getRatingLabel', getRatingLabel, [rating, total]) }}</span></label>}${fieldEnd}</fieldset>`})
 export class HwRatingComponent extends HwExpandedValueControl<number> {
   override value = 0; protected emptyValue() { return 0; }
   @Input() max = 5;
@@ -24,7 +24,7 @@ export class HwRatingComponent extends HwExpandedValueControl<number> {
   protected changed(event: Event, rating: number) { const input = event.currentTarget as HTMLInputElement; if (this.readOnly || isDisabled(input)) { this.restore(input); return; } this.update(rating); }
 }
 /** Aggregate score with fractional fill; this component has no form controls. */
-@Component({selector: 'hw-rating-display', standalone: true, template: `<div class="hw-rating-display" role="img" [attr.aria-label]="texts.call('getValueLabel', getValueLabel, [score, total])"><span class="hw-rating-stars" aria-hidden="true">@for (star of stars; track star) {<span class="hw-rating-star">★<span class="hw-rating-fill" [style.--hw-rating-fill]="fill(star) + '%'"></span></span>}</span>@if (showValue) {<span class="hw-rating-score" aria-hidden="true">{{ score }}/{{ total }}</span>}</div>`})
+@Component({selector: 'hw-rating-display', exportAs: 'hwRatingDisplay', standalone: true, template: `<div class="hw-rating-display" role="img" [attr.aria-label]="texts.call('getValueLabel', getValueLabel, [score, total])"><span class="hw-rating-stars" aria-hidden="true">@for (star of stars; track star) {<span class="hw-rating-star">★<span class="hw-rating-fill" [style.--hw-rating-fill]="fill(star) + '%'"></span></span>}</span>@if (showValue) {<span class="hw-rating-score" aria-hidden="true">{{ score }}/{{ total }}</span>}</div>`})
 export class HwRatingDisplayComponent {
   @Input() value = 0;
   @Input() max = 5;

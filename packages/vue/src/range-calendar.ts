@@ -48,7 +48,7 @@ export const RangeCalendar = defineComponent({
     const model = useValue<DateRange>(() => props.modelValue, props.defaultValue, ([start, end]) => emit("update:modelValue", [start, end]));
     const pending = ref<string>(), reached = ref<string>();
     const drop = () => { pending.value = undefined; reached.value = undefined; };
-    const { render, rules, root, focus } = useCalendar(owner, props, { attrs, slots }, (value) => emit("update:month", value), {
+    const { render, rules, root, handle } = useCalendar(owner, props, { attrs, slots }, (value) => emit("update:month", value), {
       chosen: () => textOf(model.value.value),
       anchor: () => model.value.value[0] || model.value.value[1],
       range: () => ({ value: model.value.value, pending: pending.value }),
@@ -69,7 +69,7 @@ export const RangeCalendar = defineComponent({
     let observer: { destroy(): void } | undefined;
     onMounted(() => { observer = root.value && observeRangeChoice(root.value, { active: () => pending.value !== undefined, reach: (date) => { reached.value = date; }, drop }); });
     onBeforeUnmount(() => observer?.destroy());
-    expose({ focus });
+    expose(handle);
     return () => {
       // A form never submits a range that the calendar would not let the reader choose.
       const dates = getDateRangeViolation(model.value.value, rules()) === "" ? model.value.value : ["", ""];

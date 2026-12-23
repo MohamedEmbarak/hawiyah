@@ -8,7 +8,7 @@ import type { CalendarCell, CalendarMonthChoices, DateRangeChoice, DateRangeRule
 import { Button } from './button.js';
 import { Icon } from './icon.js';
 import { Tooltip } from './tooltip.js';
-import { cx, descriptionIds, headingTag, ownText, rootLabel, sharedText, text, useControllable, useControlRef } from './shared.js';
+import { cx, descriptionIds, headingTag, ownText, rootLabel, sharedText, text, useControllable, useRootRef } from './shared.js';
 import type { RootName } from './shared.js';
 import { useFormReset } from './expanded-shared.js';
 
@@ -64,6 +64,8 @@ export type CalendarProps = CalendarBaseProps & RootName & {
   visibleMonths?: 1 | 2;
 };
 
+/** Moves the focus to the day in the tab order. */
+const focusTabStop = (root: HTMLElement, options?: FocusOptions) => root.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')?.focus(options);
 interface CalendarPanelProps extends CalendarBaseProps, Omit<DateRangeRules, 'disabledDates' | 'disabledWeekdays'> {
   /** The component whose texts the calendar reads and reports, and the name of its text for the calendar. */
   component: string; label?: string; labelName?: string;
@@ -101,7 +103,7 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
     day: ownText(component, 'getDayLabel', getDayLabel),
   };
   const generated = useId(), id = props.id ?? generated, monthId = `${id}-month`;
-  const [root, assignRoot] = useControlRef<HTMLElement>(ref);
+  const [root, assignRoot] = useRootRef<HTMLElement>(ref, focusTabStop);
   const quiet = useRef(false);
   const firstMonth = (date: string) => defaultMonth ?? (isDateInRange(date, min, max) ? date : undefined);
   const [visibleMonth, setMonth] = useControllable<string | undefined>(month, firstMonth(anchor), next => { if (next && !quiet.current) onMonthChange?.(next); });
@@ -157,7 +159,7 @@ export function CalendarPanel({ component, label, labelName = 'label', chosen, a
     if (waiting?.asked) { waiting.asked = false; return; }
     // The day with the focus went with its month: the tab stop takes the focus, so that the keyboard stays in the calendar.
     const page = root.current?.ownerDocument;
-    if (inGrid.current && page && (!page.activeElement || page.activeElement === page.body)) { wanted.current = undefined; root.current!.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')?.focus(); }
+    if (inGrid.current && page && (!page.activeElement || page.activeElement === page.body)) { wanted.current = undefined; focusTabStop(root.current!); }
   });
   if (!view || tag === undefined) return <section {...props} ref={assignRoot} id={id} className={cx('hw-calendar', className)} aria-label={names.label} data-calendar={calendar}>{children}</section>;
   const fullDate = (date: string) => getCalendarDayName(date, { locale: tag, calendar });

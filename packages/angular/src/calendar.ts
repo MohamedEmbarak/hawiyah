@@ -100,7 +100,7 @@ export abstract class HwCalendarBase<T extends Given, Given = T> extends HwExpan
       if (count !== drawn) { drawn = count; months?.destroy(); months = observeDisplayedMonths(this.hostElement, displayed => { if (displayed !== this.shownMonths) { this.shownMonths = displayed; this.changeDetector.markForCheck(); } }); }
       // The day with the focus went with its month: the tab stop takes the focus, so that the keyboard stays in the calendar.
       const held = this.held, page = this.hostElement.ownerDocument; this.held = false;
-      if (held && (!page.activeElement || page.activeElement === page.body)) this.focusTabStop();
+      if (held && (!page.activeElement || page.activeElement === page.body)) this.focus();
     });
     inject(DestroyRef).onDestroy(() => months?.destroy());
   }
@@ -178,9 +178,10 @@ export abstract class HwCalendarBase<T extends Given, Given = T> extends HwExpan
   }
 
   private focusedDay(): Element | null { const page = this.hostElement.getRootNode?.() as Document | ShadowRoot | undefined, element = page?.activeElement; return element?.matches('.hw-calendar-day') && this.hostElement.contains(element) ? element : null; }
-  private focusTabStop() { this.hostElement.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')?.focus(); }
+  /** The day in the tab order. */
+  protected override focusTarget() { return this.hostElement.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]'); }
   /** @internal Called by a picker. Each opening starts from the selected day, else from today; the month follows only a value inside min and max. */
-  focusSelected() { const day = this.anchor; this.month = this.inLimits(day); this.focused = isDateInRange(day) ? day : ''; this.said = undefined; this.changeDetector.detectChanges(); this.focusTabStop(); }
+  focusSelected() { const day = this.anchor; this.month = this.inLimits(day); this.focused = isDateInRange(day) ? day : ''; this.said = undefined; this.changeDetector.detectChanges(); this.focus(); }
   /** Asks for another month, from the one asked for last: two presses in one task move two months. */
   private show(find: (shown: string) => string | undefined) {
     const shown = this.shown, next = shown ? find(shown) : undefined;
@@ -215,7 +216,7 @@ export abstract class HwCalendarBase<T extends Given, Given = T> extends HwExpan
   }
 }
 
-@Component({selector: 'hw-calendar', standalone: true, imports: calendarImports, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwCalendarComponent), multi: true}], template: calendarTemplate(`@if (name || form) {<input type="hidden" [name]="name" [attr.form]="form" [value]="submittedValue" [disabled]="disabled">}`)})
+@Component({selector: 'hw-calendar', exportAs: 'hwCalendar', standalone: true, imports: calendarImports, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwCalendarComponent), multi: true}], template: calendarTemplate(`@if (name || form) {<input type="hidden" [name]="name" [attr.form]="form" [value]="submittedValue" [disabled]="disabled">}`)})
 export class HwCalendarComponent extends HwCalendarBase<string> {
   protected readonly texts = new HwTexts(this.owner ?? 'hw-calendar');
   override value = ''; protected emptyValue() { return ''; }

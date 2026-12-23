@@ -6,7 +6,7 @@ import { fillText, getRefusalRule, hasText, isDisabled, normalizeHeadingLevel, s
 import { Button } from "./button.js";
 import { decorate } from "./field.js";
 import { Dialog } from "./dialog.js";
-import { appearanceProps, calendarOwner, decorationProps, dialogOwner, joinIds, needText, optionalText, sharedText, useField, useFormReset, useSettings, useValue, showHeldText, useFailedSubmission } from "./shared.js";
+import { appearanceProps, calendarOwner, controlHandle, decorationProps, dialogOwner, joinIds, needText, optionalText, sharedText, useField, useFormReset, useSettings, useValue, showHeldText, useFailedSubmission } from "./shared.js";
 import { calendarProps, Calendar, dateMessage } from "./calendar.js";
 import type { CalendarSlots } from "./calendar.js";
 
@@ -114,7 +114,7 @@ export const DatePicker = defineComponent({
       editing.value = false;
       open.value = false;
     }, () => { if (element.value) element.value.value = shown.value; });
-    expose({ element, focus: () => element.value?.focus() });
+    expose(controlHandle(element));
     return () => (needText("DatePicker", "locale", props.locale),
       getRefusalRule(refusal()) && needText("DatePicker", "unavailableMessage", props.unavailableMessage, getRefusalRule(refusal())),
       decorate(

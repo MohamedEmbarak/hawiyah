@@ -10,7 +10,7 @@ import { HwTexts } from './text';
 const textOf = ([start, end]: DateRange) => `${start}/${end}`;
 /** A calendar in which the reader chooses the first and the last day of a range. The value is ['', ''] while nothing is
  * chosen, and changes once for each complete range. */
-@Component({selector: 'hw-range-calendar', standalone: true, imports: calendarImports, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwRangeCalendarComponent), multi: true}], template: calendarTemplate(`@if (startName) {<input type="hidden" [name]="startName" [attr.form]="form" [value]="submitted[0]" [disabled]="disabled">}@if (endName) {<input type="hidden" [name]="endName" [attr.form]="form" [value]="submitted[1]" [disabled]="disabled">}`)})
+@Component({selector: 'hw-range-calendar', exportAs: 'hwRangeCalendar', standalone: true, imports: calendarImports, providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwRangeCalendarComponent), multi: true}], template: calendarTemplate(`@if (startName) {<input type="hidden" [name]="startName" [attr.form]="form" [value]="submitted[0]" [disabled]="disabled">}@if (endName) {<input type="hidden" [name]="endName" [attr.form]="form" [value]="submitted[1]" [disabled]="disabled">}`)})
 export class HwRangeCalendarComponent extends HwCalendarBase<[string, string], DateRange> {
   protected readonly texts = new HwTexts(this.owner ?? 'hw-range-calendar');
   override value: DateRange = ['', '']; protected emptyValue(): [string, string] { return ['', '']; }

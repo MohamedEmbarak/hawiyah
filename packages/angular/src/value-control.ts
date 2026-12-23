@@ -3,7 +3,7 @@ import type { DoCheck, OnInit } from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
 import { observeFormReset, sameValue } from '@hawiyah/core';
 import type { FormResetObserver } from '@hawiyah/core';
-import { observeFailedSubmission } from '@hawiyah/core/internal';
+import { getGroupControl, observeFailedSubmission } from '@hawiyah/core/internal';
 import type { FailedSubmissionObserver } from '@hawiyah/core/internal';
 import { observeAngularFieldPresence } from './field-presence';
 import { injectIsBrowser } from './platform';
@@ -93,6 +93,10 @@ export abstract class HwValueControl<T extends Given, Given = T> implements Cont
     const state = [field.controlId, field.label, field.labelId, field.descriptionIds, field.required, field.invalid].join('\n');
     if (state !== this.fieldState) { this.fieldState = state; this.changeDetector.markForCheck(); }
   }
+  /** The control that `focus()` reaches: the first enabled one, of a radio group the chosen one. */
+  protected focusTarget(): HTMLElement | null { return getGroupControl(this.hostElement); }
+  /** Moves the focus to the control. A disabled control does not take it, and a list does not open. */
+  focus(options?: FocusOptions): void { this.focusTarget()?.focus(options); }
   writeValue(value: Given): void { this.value = value; this.settle(); this.changeDetector.markForCheck(); }
   registerOnChange(fn: (value: T) => void): void { this.onChange = fn; this.formsBound = true; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }

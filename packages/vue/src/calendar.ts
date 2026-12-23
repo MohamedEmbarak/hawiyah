@@ -7,7 +7,7 @@ import type { CalendarCell, CalendarMonthChoices, DateRangeChoice, DateRangeRule
 import { Button } from "./button.js";
 import { Icon } from "./icon.js";
 import { Tooltip } from "./tooltip.js";
-import { calendarOwner, hasContent, headingTag, joinIds, needText, optionalText, ownText, rootLabel, sharedText, useFormReset, useSettings, useTextOwner, useValue } from "./shared.js";
+import { calendarOwner, controlHandle, hasContent, headingTag, joinIds, needText, optionalText, ownText, rootLabel, sharedText, useFormReset, useSettings, useTextOwner, useValue } from "./shared.js";
 
 export function dateMessage(message: string) {
   return message.split(/([0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2})/u).map(part =>
@@ -149,7 +149,7 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
   /** The element with the focus when it is a day of this calendar, and whether nothing in the page has the focus. */
   const active = () => (root.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
   const activeDay = () => { const element = active(); return element?.matches(".hw-calendar-day") && root.value!.contains(element) ? element : undefined; };
-  const focusTabStop = () => root.value?.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')?.focus();
+  const handle = controlHandle(root, (element) => element.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]'));
   // A day that gets the focus as soon as its month is there. The browser drops the focus of a day whose month goes.
   let wanted: string | undefined, held = false;
   onBeforeUpdate(() => { held ||= Boolean(activeDay()); });
@@ -157,7 +157,7 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
     watchMonths();
     const button = wanted && buttons.get(wanted), had = held, now = active(); held = false;
     if (button) { wanted = undefined; button.focus(); }
-    else if (had && (!now || now === now.ownerDocument.body)) focusTabStop();
+    else if (had && (!now || now === now.ownerDocument.body)) handle.focus();
   });
   function goTo(date: string) {
     const page = getCalendarPage(date, first.value, { calendar: system.value, displayed: displayed.value });
@@ -289,7 +289,7 @@ export function useCalendar(owner: string, props: CalendarViewValues, { attrs, s
       inputs,
     ]);
   }
-  return { render, rules, root, focus: () => focusTabStop() };
+  return { render, rules, root, handle };
 }
 
 export const Calendar = defineComponent({
@@ -312,7 +312,7 @@ export const Calendar = defineComponent({
   setup(props, { attrs, slots, emit, expose }) {
     const owner = useTextOwner(calendarOwner, "Calendar"), field = ref<HTMLInputElement>();
     const model = useValue(() => props.modelValue, props.defaultValue, (value) => emit("update:modelValue", value));
-    const { render, rules, focus } = useCalendar(owner, props, { attrs, slots }, (value) => emit("update:month", value), {
+    const { render, rules, handle } = useCalendar(owner, props, { attrs, slots }, (value) => emit("update:month", value), {
       chosen: () => model.value.value,
       anchor: () => model.value.value,
       // A picker hears a choice of the chosen day too, because it closes.
@@ -322,7 +322,7 @@ export const Calendar = defineComponent({
       reset: owner === "Calendar" ? () => model.set(props.defaultValue) : undefined,
       field,
     });
-    expose({ focus });
+    expose(handle);
     return () => render((props.name !== undefined || props.form !== undefined) && h("input", {
       ref: field,
       type: "hidden",

@@ -3,8 +3,9 @@ import type { CalendarDayState, CalendarSystem, HeadingLevel, WeekdayFormat } fr
 import { createCleanup, fillText, getCalendarDayName, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarStep, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, isDirectionalIcon, normalizeHeadingLevel, observeDisplayedMonths } from '@hawiyah/core/internal';
 import type { CalendarCell, CalendarView, CleanupScope, DateRangeChoice, DateRangeRules } from '@hawiyah/core/internal';
 import { createTooltip } from './tooltip.js';
-import { calendarSystem, emit, ensureId, eventElement, named, nameRoot, nativeChange, ownText, readOnly, remember, requireText, templated, text, writeOptional, writeText } from './dom.js';
+import { calendarSystem, emit, ensureId, eventElement, focusOn, named, nameRoot, nativeChange, ownText, readOnly, remember, requireText, templated, text, writeOptional, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
+import type { FocusableController } from './value-controller.js';
 
 // Isolate displayed ISO dates from surrounding RTL prose without changing values.
 export function appendDateMessage(node: HTMLElement, message: string) {
@@ -73,15 +74,13 @@ export interface CalendarOptions extends CalendarViewOptions {
   /** A day was chosen, also when it is the current value. */
   onSelect?: (value: string) => void;
 }
-export interface CalendarViewController {
+export interface CalendarViewController extends FocusableController {
   readonly calendar: CalendarSystem;
   /** An ISO date in the first shown month. */
   readonly month: string;
   setMonth(value: string): void; setCalendar(calendar: CalendarSystem): void;
   /** Tells that the application looks up which days are free, and that it is done. */
   setLoading(loading: boolean): void;
-  /** Moves the focus to the day that Tab reaches. */
-  focus(): void;
   destroy(): void;
 }
 export interface CalendarController extends CalendarViewController { readonly value: string; select(value: string): void; setValue(value: string): void }
@@ -174,7 +173,8 @@ export function drawCalendar(scope: CleanupScope, root: HTMLElement, options: Ca
   /** The day button that has the focus. */
   const activeDay = () => { const active = (root.getRootNode() as Document | ShadowRoot).activeElement; return parts?.months.contains(active) && active!.matches('.hw-calendar-day') ? active as HTMLButtonElement : undefined; };
   const buttonOf = (date: string) => parts?.columns.map(column => column.days.get(date)).find(Boolean);
-  const focusTabStop = () => parts?.months.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')?.focus();
+  /** The day in the tab order. */
+  const focus = focusOn(scope, () => parts?.months.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]'));
 
   function build() {
     remember(scope, root, ['id', 'role', 'aria-label', 'data-calendar', 'data-months']);
@@ -305,7 +305,7 @@ export function drawCalendar(scope: CleanupScope, root: HTMLElement, options: Ca
     rewrite(node, [message, busy], () => { appendDateMessage(node, message); if (busy && message) { const spinner = create('span', 'hw-spinner'); spinner.dataset.size = 'sm'; spinner.setAttribute('aria-hidden', 'true'); node.prepend(spinner); } });
     const dates = part.submitted(current); for (const { field, index } of fields) { field.value = dates[index]!; field.disabled = blocked; }
     // The day with the focus went with its month: the tab stop takes the focus, so that the keyboard stays in the calendar.
-    if (hadFocus && !activeDay()) focusTabStop();
+    if (hadFocus && !activeDay()) focus();
     if (starts && count === 2) { const observer = observeDisplayedMonths(root, now => { if (now !== displayed) { displayed = now; draw(); } }); scope.add(() => observer.destroy()); }
   }
 
@@ -377,7 +377,7 @@ export function drawCalendar(scope: CleanupScope, root: HTMLElement, options: Ca
       get calendar() { return calendar; }, get month() { return shownDay(); },
       setMonth(date: string) { if (scope.destroyed || !isDateInRange(date)) return; said = undefined; const asked = ask(() => date); month = date; draw(); report(asked); },
       setCalendar(system: CalendarSystem) { if (scope.destroyed) return; chosen = true; if (calendar === system) return; change(system); draw(); emit<'Calendar' | 'RangeCalendar'>(root, { calendar }); options.onCalendarChange?.(calendar); },
-      setLoading(next: boolean) { loading = next; draw(); }, focus: () => { focusTabStop(); }, destroy: () => scope.destroy(),
+      setLoading(next: boolean) { loading = next; draw(); }, focus, destroy: () => scope.destroy(),
     } satisfies CalendarViewController,
     /** Chooses a day as the reader does. */
     select(date: string) { if (!scope.destroyed && !disabled() && !readonly() && !waits() && date && getDateViolation(date, rules()) === '') press(date, false); },
