@@ -33,6 +33,7 @@ const everything = async (adapter: Adapter) => { const all: Rendered[] = []; for
 /** States that the stylesheet draws and that are not listed, because the four adapters do not write them alike yet. */
 const unsettled: Record<string, string> = {
   'hw-calendar-day[data-outside]': 'in part `data-outside=""`, in part `"true"`', 'hw-calendar-day[data-selected]': 'the same', 'hw-calendar-day[aria-selected]': 'on the cell of the day in all four',
+  'hw-calendar-day[data-today]': 'only without a framework, beside the `aria-current` of all four',
   'hw-pagination-gap-trigger[aria-disabled]': 'in a disabled fieldset, where the pagination without a framework has no such button',
   'hw-menu[data-side]': 'no component writes it, and no page explains it', 'hw-popover[data-side]': 'the same',
   'hw-pin-input[data-size]': 'on an input that has the class itself; the component has no size yet',
@@ -77,15 +78,6 @@ describe('The parts of the components', () => {
     for (const adapter of adapters) expect(besideReact(seen, adapter, fixtures[id]!), `${names[adapter]} renders what React renders`).toEqual(besideReact(seen, 'react', fixtures[id]!));
   });
 
-  it('[PARTS-09] an exception goes when the adapters agree without it', async () => {
-    const needless: string[] = [];
-    for (const [id, { apart = {} }] of Object.entries(fixtures)) for (const name of Object.keys(apart)) {
-      const seen = await four(id), rest = Object.fromEntries(Object.entries(apart).filter(([key]) => key !== name));
-      if (adapters.every(adapter => !unlisted(id, adapter, seen[adapter], rest).length && JSON.stringify(besideReact(seen, adapter, { apart: rest })) === JSON.stringify(besideReact(seen, 'react', { apart: rest })))) needless.push(`tests/parts/${id}.ts: ${name}`);
-    }
-    expect(needless, 'take these out of "apart"').toEqual([]);
-  });
-
   it('[PARTS-02] every listed part and every state of it shows in the four adapters', async () => {
     const problems: string[] = [];
     for (const adapter of adapters) {
@@ -116,7 +108,7 @@ describe('The parts of the components', () => {
 
   it('[PARTS-05] every state that the stylesheet draws is listed', async () => {
     const all: Rendered[] = [], problems = new Set<string>(), drawn = new Set<string>(); for (const adapter of adapters) all.push(...await everything(adapter));
-    for (const [, name, list] of css.matchAll(/\.(hw-[a-z0-9-]+)((?:\[[^\]]+\])+)/g)) for (const [, attribute, value] of list!.matchAll(/\[([\w-]+)(?:[~|^$*]?=['"]?([^'"\]]*)['"]?)?\]/g)) {
+    for (const [, name, list] of css.matchAll(/\.(hw-[a-z0-9-]+)((?:\[[^\]]+\]|:(?!has\()[a-z-]+(?:\([^()]*\))?)+)/g)) for (const [, attribute, value] of list!.matchAll(/\[([\w-]+)(?:[~|^$*]?=['"]?([^'"\]]*)['"]?)?\]/g)) {
       drawn.add(`${name}[${attribute}]`);
       const part = byClass.get(name!); if (!part || !isState(attribute!) || `${name}[${attribute}]` in unsettled) continue;
       const beside = new Set(all.filter(node => node.classes.includes(name!)).flatMap(node => node.classes));
@@ -156,5 +148,14 @@ describe('The parts of the components', () => {
     // Only the pages that wait for a release describe the lists of today.
     const folder = 'docs/unreleased/components', pages = existsSync(folder) ? readdirSync(folder).flatMap(name => /^([a-z-]+)\.md$/.exec(name)?.[1] ?? []) : [];
     expect(pages.flatMap(id => staleRows(readFileSync(`${folder}/${id}.md`, 'utf8'), files, id).map(line => `${folder}/${id}.md: ${line}`)), 'node scripts/parts.mjs --page <id> prints the tables of a page').toEqual([]);
+  });
+
+  it('[PARTS-09] an exception goes when the adapters agree without it', async () => {
+    const needless: string[] = [];
+    for (const [id, { apart = {} }] of Object.entries(fixtures)) for (const name of Object.keys(apart)) {
+      const seen = await four(id), rest = Object.fromEntries(Object.entries(apart).filter(([key]) => key !== name));
+      if (adapters.every(adapter => !unlisted(id, adapter, seen[adapter], rest).length && JSON.stringify(besideReact(seen, adapter, { apart: rest })) === JSON.stringify(besideReact(seen, 'react', { apart: rest })))) needless.push(`tests/parts/${id}.ts: ${name}`);
+    }
+    expect(needless, 'take these out of "apart"').toEqual([]);
   });
 });
