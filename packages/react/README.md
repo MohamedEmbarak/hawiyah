@@ -593,34 +593,44 @@ composable for those integrations.
 
 | Primitive | Native composition |
 | --- | --- |
-| `Container` | Div with optional maxWidth. |
-| `Stack` | Vertical flex div. |
-| `Inline` | Horizontal flex div with optional wrap. |
-| `Grid` | Div with responsive columns or minItemWidth. |
-| `Columns` | Div with responsive explicit columns. |
+| `Container` | The width of the page: `size` is `default`, `narrow` (52rem, for reading) or `fluid`; `maxWidth` wins over it. |
+| `Stack` | Children below each other, or side by side with `direction`; `dividers` draws a line in the middle of each gap. |
+| `Inline` | A row that wraps; `dividers` as in Stack, and then it does not wrap. |
+| `Grid` | Columns of equal width: `columns`, or `minItemWidth` for as many as fit. |
+| `GridItem` | A cell of a Grid: `span` (a number or `"full"`) and `start`, both responsive and never more than the grid has. |
+| `Columns` | Responsive columns, or `template="main-aside"` / `"aside-main"`: a wide and a narrow column from `collapseAt` (`lg`) on; `sticky` keeps the narrow one in view. |
 | `Sidebar` | Two child areas; side/sidebarWidth/collapseAt control responsive placement. |
-| `Center` | Centered content div. |
-| `Spacer` | Flexible space div. |
-| `AspectRatio` | Div with positive numeric ratio. |
-| `Section` | Semantic section with common layout props. |
+| `Center` | Centered content. |
+| `Spacer` | Flexible space, always `aria-hidden`; it takes no children. |
+| `AspectRatio` | A box of a positive numeric `ratio`; `fit="contain"` shows a document or a logo whole. |
+| `Section` | A `section` with padding; `tone` is `default`, `muted` or `brand`, `label` names a part without a visible heading. |
 | `AppShell` | Supply `header`, `sidebar` and `footer` content around the main landmark; sidebar and main are direct children of `.hw-app-shell`. The skip link, whose text is the required `skipLabel`, focuses main. Set `mainId` to choose its target ID. |
 | `PageHeader` | Native header with the required `title` (`headingLevel` 1), `meta` (state and facts between the title and the description, such as a `Badge` or a reference in `bdi`), `description`, `breadcrumb` and `actions` (the main action first); children follow the row of the title and the actions. Below 40rem the actions stand under the description, with `narrowLayout="stack"` below each other over the whole width. `focus()` of the `ref`, which is the `header`, focuses the title (`{id}-title`): call it after a change of the route. |
 
-The first ten primitives accept shared `LayoutProps` and native attributes/refs.
-`gap` and `padding` accept token numbers 0–16 or CSS lengths, including responsive
-objects `{base,sm,md,lg,xl}`. `columns` accepts positive integer values or the same
-responsive object. Common props also include align, justify and wrap. Styles come
-from `layoutStyles` CSS variables; there are no JS viewport measurements. Consumer
-`style` overrides can explicitly replace generated properties.
+The first eleven take the element in `as` (`div`, `section`, `article`, `header`,
+`footer`, `nav`, `aside`, `main`, `form`, `fieldset`, `ul`, `ol` or `dl`; not Spacer), and
+`ref` and the native attributes have the type of that element. A `ul` or `ol` gets
+`role="list"`, because the stylesheet removes its markers. A `nav`, `aside` or `form` takes
+its name from the application.
+
+They accept the shared `LayoutProps`, GridItem only the last three. `gap`, `rowGap`,
+`columnGap`, `padding`, `paddingBlock` and `paddingInline` accept token numbers 0–16 or CSS
+lengths; `columns` accepts positive integer values; `direction`, `align`, `justify` and
+`wrap` arrange the children. Each of them is one value or a responsive object
+`{base,sm,md,lg,xl}`. `hideBelow` and `hideFrom` take the layout from the page below or
+from a step, and `queryContainer` makes everything inside it count its width in place of
+the window. Styles come from `layoutStyles` CSS variables; there are no JS viewport
+measurements. Consumer `style` overrides can explicitly replace generated properties.
+See [the layout document](../../docs/layout.md).
 
 ```tsx
 <Container maxWidth="76rem" padding={{ base: 4, lg: 8 }}>
   <Stack gap={6}>
     <PageHeader title="الخدمات" description="اختر الخدمة المناسبة" />
     <Sidebar side="start" sidebarWidth="18rem" collapseAt="md" gap={6}>
-      <aside>مرشحات الخدمات</aside>
-      <Grid columns={{ base: 1, md: 2, xl: 3 }} gap={4}>
-        <ServiceCard title="تصريح نشاط" href="/services/permit" actionLabel="تفاصيل الخدمة" />
+      <aside aria-label="مرشحات الخدمات">…</aside>
+      <Grid as="ul" columns={{ base: 1, md: 2, xl: 3 }} gap={4}>
+        <GridItem as="li"><ServiceCard title="تصريح نشاط" href="/services/permit" actionLabel="تفاصيل الخدمة" /></GridItem>
       </Grid>
     </Sidebar>
   </Stack>

@@ -93,7 +93,7 @@ Calendar and DatePicker use Gregorian ISO `YYYY-MM-DD` values with independent `
 
 ## Responsive layout
 
-The 12 layout primitives share the pure `layoutStyles` helper. It maps spacing, alignment, columns, and sizing props to `--hw-layout-*` variables. Shared CSS resolves responsive `base`, `sm`, `md`, `lg`, and `xl` values at 40, 48, 64, and 80 rem breakpoints. No JavaScript viewport measurement is required, so the same layout configuration works during server rendering and in vanilla HTML. Read the [styles API](../packages/styles/README.md) for exact props and examples.
+The 12 layout primitives share the pure `layoutStyles` helper, and the cells of a grid `layoutItemStyles`. They map spacing, direction, alignment, columns, and sizing props to `--hw-layout-*` and `--hw-item-*` variables. Shared CSS resolves responsive `base`, `sm`, `md`, `lg`, and `xl` values at 40, 48, 64, and 80 rem, of the window or of the element with `queryContainer` around the layout. No JavaScript viewport measurement is required, so the same layout configuration works during server rendering and in vanilla HTML. Read the [styles API](../packages/styles/README.md) for exact props and examples.
 
 These responsive steps are Hawiyah's runtime contract. The supplied 1440px desktop and 430px mobile frames are comparison examples, not evidence for CSS breakpoint thresholds. Template implementation must also reflow at intermediate widths and at 320 CSS pixels; see [layout evidence](layout.md#supplied-layout-reference).
 

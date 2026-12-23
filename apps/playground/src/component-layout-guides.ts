@@ -1,10 +1,10 @@
 import type { GuideInput } from './component-guide-types';
 
 const layoutSource = 'packages/styles/src/layout.css';
-const gap = { name: 'gap / --hw-layout-gap', type: 'Responsive<0..16 | CSS length>', description: 'Space between children; numeric props use quarter-rem spacing tokens. Add -sm, -md, -lg or -xl to the CSS variable for responsive steps.' };
-const padding = { name: 'padding / --hw-layout-padding', type: 'Responsive<0..16 | CSS length>', description: 'Internal spacing. Responsive steps start at 40rem, 48rem, 64rem and 80rem; an omitted step inherits the nearest smaller value.' };
+const gap = { name: 'gap / --hw-layout-gap', type: 'Responsive<0..16 | CSS length>', description: 'Space between children; numeric props use quarter-rem spacing tokens. Add -sm, -md, -lg or -xl to the CSS variable for responsive steps. rowGap and columnGap (--hw-layout-row-gap, --hw-layout-column-gap) win over it.' };
+const padding = { name: 'padding / --hw-layout-padding', type: 'Responsive<0..16 | CSS length>', description: 'Internal spacing. Responsive steps start at 40rem, 48rem, 64rem and 80rem; an omitted step inherits the nearest smaller value. paddingBlock and paddingInline win over it.' };
 const noLayoutController = 'No enhance() call, event subscription or destroy() lifecycle is needed. CSS performs layout without viewport listeners.';
-const layoutFrameworks = 'React and Vue expose the named layout component; Angular exposes the matching hw-* selector. Shared layout props use layoutStyles from @hawiyah/core. Vue basic layouts also accept as; React uses div, except Section uses section. Set each nested layout explicitly; its layout variables reset locally. Angular inputs configure an internal wrapper; arbitrary attributes on the component host are not automatically forwarded to it.';
+const layoutFrameworks = 'React and Vue expose the named layout component and take its element in as (div, or section for Section); Angular exposes the matching hw-* selector and an attribute for a native element, such as ul[hwStack]. A ul or ol gets role="list". Shared layout props use layoutStyles from @hawiyah/core; hideBelow, hideFrom and queryContainer are data attributes. Set each nested layout explicitly; its layout variables reset locally. In Angular the host is the layout box, so the attributes written on it stand there.';
 
 export const layoutPlatformGuides: Record<string, GuideInput> = {
   'description-list': {
@@ -223,20 +223,20 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
     usage: `<div class="hw-container" style="--hw-layout-max-width:72rem; --hw-layout-padding:var(--hw-space-4)">
   <h2>Service directory</h2><p>Content stays centered as the viewport grows.</p>
 </div>`,
-    api: [{ name: 'maxWidth / --hw-layout-max-width', type: 'CSS length', description: 'Defaults to the content maximum token (78rem). Default inline size also leaves 1.5rem gutters on each side.' }, padding, { name: 'data-variant="fluid"', type: 'CSS variant', description: 'Uses the full available inline size without the default outer gutters.' }],
+    api: [{ name: 'maxWidth / --hw-layout-max-width', type: 'CSS length', description: 'Defaults to the content maximum of the theme (80rem). The theme also keeps 2rem on each side of the page and 1rem on a phone.' }, padding, { name: 'size / data-size', type: 'narrow | default | fluid', description: 'narrow is a width for reading (52rem); fluid uses the full available inline size without the default outer gutters. maxWidth wins over it.' }],
     lifecycle: ['CSS calculates the centered width on mount and whenever available space changes.', 'Update maxWidth or padding through framework props or CSS variables; no resize measurement is required.', noLayoutController],
     accessibility: ['A container has no landmark role. Put meaningful header, main, section and heading elements inside it.', 'Test zoom and long Arabic content; a maximum width does not fix overflow inside a child.'],
-    variants: ['Constrained', 'Fluid'], related: ['section', 'grid', 'app-shell'], frameworkNotes: layoutFrameworks, source: layoutSource,
+    variants: ['Constrained', 'Narrow', 'Fluid'], related: ['section', 'grid', 'app-shell'], frameworkNotes: layoutFrameworks, source: layoutSource,
   },
   stack: {
-    summary: 'Arrange a vertical sequence of fields, cards or content with consistent spacing between direct children.',
+    summary: 'Arrange fields, cards or content below each other, or side by side from a width on, with consistent spacing between direct children.',
     usage: `<div class="hw-stack" style="--hw-layout-gap:var(--hw-space-3); --hw-layout-gap-md:var(--hw-space-5)">
   <h2>Review your request</h2><p>Check the information below before submitting.</p><button class="hw-button" type="button">Continue</button>
 </div>`,
-    api: [gap, padding, { name: 'align / --hw-layout-align', type: 'start | center | end | stretch | baseline', description: 'Cross-axis alignment; defaults to stretch. The layout is a nonwrapping flex column.' }, { name: 'justify / --hw-layout-justify', type: 'start | center | end | between | around | evenly', description: 'Distributes children vertically when extra height exists. The helper maps between/around/evenly to CSS space-* values.' }],
-    lifecycle: ['Direct children form a flex column in DOM order.', 'Adding or removing children automatically recalculates gaps; avoid additional child margins that double the intended spacing.', noLayoutController],
-    accessibility: ['Keep DOM order equal to reading and keyboard order.', 'Use a semantic ol or ul with the class when the content is a list; the React Stack component itself renders a div.'],
-    variants: ['Start/center/end/stretch alignment', 'Responsive gap and padding'], related: ['inline', 'section', 'field'], frameworkNotes: layoutFrameworks, source: layoutSource,
+    api: [gap, padding, { name: 'align / --hw-layout-align', type: 'start | center | end | stretch | baseline', description: 'Cross-axis alignment; defaults to stretch. The layout is a nonwrapping flex column; direction (--hw-layout-direction with --hw-layout-row) makes it a row from a step on, and dividers (data-dividers="true") draws a line in the middle of each gap.' }, { name: 'justify / --hw-layout-justify', type: 'start | center | end | between | around | evenly', description: 'Distributes children vertically when extra height exists. The helper maps between/around/evenly to CSS space-* values.' }],
+    lifecycle: ['Direct children form a flex column in DOM order.', 'Adding or removing children automatically recalculates gaps. The margins that a browser gives to paragraphs, headings and lists are taken away, so the gap is the whole space.', noLayoutController],
+    accessibility: ['Keep DOM order equal to reading and keyboard order.', 'Use a semantic ol or ul with the class and role="list" when the content is a list; as="ul" of React and Vue does both.'],
+    variants: ['Start/center/end/stretch alignment', 'Responsive gap, padding and direction', 'Lines between the children'], related: ['inline', 'section', 'field'], frameworkNotes: layoutFrameworks, source: layoutSource,
   },
   inline: {
     summary: 'Group actions or short metadata in a horizontal flex row that wraps naturally when space is limited.',
@@ -256,12 +256,12 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
   <article class="hw-card"><div class="hw-card-body">Third service</div></article>
 </div>`,
     api: [{ name: 'columns / --hw-layout-columns', type: 'Responsive<positive integer>', description: 'Defaults to one. Example props: {base:1, sm:2, lg:3}; sm/md/lg/xl start at 40/48/64/80rem.' }, { name: 'minItemWidth / --hw-layout-min-item', type: 'CSS length', description: 'The helper also sets columns to auto-fit. In vanilla CSS set both --hw-layout-columns:auto-fit and --hw-layout-min-item:16rem.' }, gap, padding],
-    lifecycle: ['CSS Grid calculates columns and item widths without JavaScript viewport access.', 'Explicit columns follow viewport breakpoints. Adaptive minItemWidth responds to the actual available container width.', 'When updating layoutStyles() output manually, remove previously set variables before applying a new object so omitted options do not linger.', noLayoutController],
+    lifecycle: ['CSS Grid calculates columns and item widths without JavaScript viewport access.', 'Explicit columns follow the steps of the window, or of the nearest data-hw-query-container around the grid. Adaptive minItemWidth responds to the actual available container width.', 'When updating layoutStyles() output manually, remove previously set variables before applying a new object so omitted options do not linger.', noLayoutController],
     accessibility: ['The visual grid does not imply role="grid". Use ordinary document or list semantics for cards.', 'Keep logical DOM order and check narrow children, zoom and long unbroken content.'],
-    variants: ['Counted responsive columns', 'Adaptive auto-fit'], related: ['columns', 'container', 'service-card'], frameworkNotes: layoutFrameworks, limitations: ['minItemWidth takes precedence over columns; choose one strategy. Breakpoint props are viewport queries, not container queries.'], source: layoutSource,
+    variants: ['Counted responsive columns', 'Adaptive auto-fit'], related: ['columns', 'container', 'service-card'], frameworkNotes: layoutFrameworks, limitations: ['minItemWidth takes precedence over columns; choose one strategy. GridItem (hw-grid-item) takes several columns with span and begins in one with start; in an adaptive grid only span="full" counts.'], source: layoutSource,
   },
   columns: {
-    summary: 'Give an explicitly column-based composition the same responsive CSS Grid contract as Grid.',
+    summary: 'Give an explicitly column-based composition the same responsive CSS Grid contract as Grid, or a main column with a narrower one beside it.',
     usage: `<div class="hw-columns" style="--hw-layout-columns:1; --hw-layout-columns-md:2; --hw-layout-gap:var(--hw-space-6)">
   <section aria-labelledby="contact-title"><h2 id="contact-title">Contact details</h2><p>Contact information goes here.</p></section>
   <section aria-labelledby="address-title"><h2 id="address-title">Address</h2><p>Address information goes here.</p></section>
@@ -269,7 +269,7 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
     api: [{ name: 'columns', type: 'Responsive<positive integer>', description: 'Use explicit equal-width counts. Missing responsive steps inherit the nearest smaller specified count.' }, { name: 'minItemWidth', type: 'CSS length', description: 'Enables adaptive auto-fit in place of explicit counts. It is available here just as in Grid.' }, gap, padding],
     lifecycle: ['Sections remain in source order while CSS changes their column count.', 'Update columns or gap in the framework style contract; the rendered markup remains the same across SSR and browser rendering.', noLayoutController],
     accessibility: ['Group related fields or content semantically; column placement is presentation only.', 'Ensure the stacked mobile order is meaningful before choosing desktop placement.'],
-    variants: ['Equal responsive columns', 'Adaptive columns'], related: ['grid', 'sidebar', 'stack'], frameworkNotes: layoutFrameworks, limitations: ['There is no separate fractional track-size API. Use Sidebar for a narrow contextual column or application-owned CSS Grid for custom track templates.'], source: layoutSource,
+    variants: ['Equal responsive columns', 'Adaptive columns', 'Main column with a narrower one'], related: ['grid', 'sidebar', 'stack'], frameworkNotes: layoutFrameworks, limitations: ['template (data-template) knows main-aside and aside-main, two columns of 2 to 1 from collapseAt (lg) on; sticky keeps the narrow one in view. Use Sidebar for a column of a fixed width or application-owned CSS Grid for other track templates.'], source: layoutSource,
   },
   sidebar: {
     summary: 'Place contextual navigation or guidance beside primary content, with a predictable stacked layout at smaller widths.',
@@ -280,7 +280,7 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
     api: [{ name: 'side / data-side', type: 'start | end', description: 'Logical placement of the first child at wide widths; RTL changes which physical edge that means.' }, { name: 'sidebarWidth', type: 'CSS length', description: 'Defaults to 18rem and is capped at 40% of the available width.' }, { name: 'collapseAt / data-collapse-at', type: 'sm | md | lg', description: 'Two-column layout begins at 40rem, 48rem (default) or 64rem. Below it children stack.' }, gap],
     lifecycle: ['Supply exactly two direct children: sidebar first and primary content second.', 'CSS moves the first child to the logical end when requested. Below collapseAt both return to their original DOM order.', 'Stacking does not hide navigation or turn it into a drawer; add an explicit disclosure if that behavior is needed.', noLayoutController],
     accessibility: ['Name the aside or navigation where needed; use a meaningful source order before any visual rearrangement.', 'Keyboard focus follows DOM order even when side=end changes desktop placement.'],
-    variants: ['Start or end', 'sm/md/lg collapse'], related: ['drawer', 'app-shell', 'columns'], frameworkNotes: 'React and Vue Sidebar use two direct children. Angular hw-sidebar is the grid itself: the element marked [hwSidebar] and one content element are its two children, and no aside is added. All share side, collapseAt and sidebarWidth.', source: layoutSource,
+    variants: ['Start or end', 'sm/md/lg collapse'], related: ['drawer', 'app-shell', 'columns'], frameworkNotes: 'React and Vue Sidebar use two direct children. Angular hw-sidebar, or hwSidebarLayout on a native element, is the grid itself: the element marked [hwSidebar] and one content element are its two children, and no aside is added. All share side, collapseAt and sidebarWidth.', source: layoutSource,
   },
   center: {
     summary: 'Center a compact piece of content within available space using a flex column and centered text.',
@@ -297,7 +297,7 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
     usage: `<div class="hw-inline">
   <span>Request draft</span><div class="hw-spacer" aria-hidden="true"></div><button class="hw-button" type="button">Save draft</button>
 </div>`,
-    api: [{ name: 'flex', type: 'CSS default: 1 1 0%', description: 'The spacer grows into remaining flex space. It is useful inside Inline or Stack, not as a substitute for grid columns.' }, { name: 'gap / --hw-layout-gap', type: 'Responsive spacing', description: 'Optional minimum inline and block size. Defaults to zero for Spacer.' }, { name: 'aria-hidden', type: '"true"', description: 'Hide this empty decorative element from assistive technology; Angular supplies it automatically.' }],
+    api: [{ name: 'flex', type: 'CSS default: 1 1 0%', description: 'The spacer grows into remaining flex space. It is useful inside Inline or Stack, not as a substitute for grid columns.' }, { name: 'gap / --hw-layout-gap', type: 'Responsive spacing', description: 'Optional minimum inline and block size. Defaults to zero for Spacer.' }, { name: 'aria-hidden', type: '"true"', description: 'Hides this empty decorative element from assistive technology; React, Vue and Angular write it, authored HTML does it itself.' }],
     lifecycle: ['The flex parent distributes remaining space to the spacer.', 'When no space remains the spacer can shrink; use the optional minimum only when it will not force overflow.', noLayoutController],
     accessibility: ['Keep Spacer empty and unfocusable.', 'Do not use an empty labeled landmark or repeated spaces to achieve the same effect.'],
     variants: ['Flexible only', 'Minimum spacing'], related: ['inline', 'stack', 'button-group'], frameworkNotes: layoutFrameworks, source: layoutSource,
@@ -317,10 +317,10 @@ export const layoutPlatformGuides: Record<string, GuideInput> = {
     usage: `<section class="hw-section" data-tone="muted" aria-labelledby="requirements-title" style="--hw-layout-padding:var(--hw-space-4); --hw-layout-padding-lg:var(--hw-space-8)">
   <h2 id="requirements-title">Requirements</h2><p>Prepare your documents before starting.</p>
 </section>`,
-    api: [padding, { name: 'data-tone', type: 'muted | brand', description: 'Muted uses the subdued surface; brand uses the primary-subtle surface and matching text token.' }, { name: 'heading / accessible name', type: 'semantic HTML', description: 'Provide a meaningful heading; use aria-labelledby if the section should be a named region.' }],
+    api: [padding, { name: 'data-tone', type: 'muted | brand', description: 'Muted uses the subdued surface; brand uses the primary-subtle surface, with headings in the colour of links and text in the colour of text.' }, { name: 'heading / accessible name', type: 'semantic HTML', description: 'Provide a meaningful heading; use aria-labelledby if the section should be a named region.' }],
     lifecycle: ['Render a semantic section; its default padding is spacing token 6.', 'Update tone or responsive padding without altering the document structure.', noLayoutController],
     accessibility: ['Choose headings according to the document hierarchy, not visual size.', 'Do not create many unnecessary named regions; use a div for a purely decorative grouping.'],
-    variants: ['Default surface', 'Muted', 'Brand'], related: ['container', 'stack', 'page-header'], frameworkNotes: 'React Section renders section and accepts native attributes plus layout props. Vue Section can change its as tag. Angular hw-section is the layout box; its label input sets aria-label and role region, and section[hwSection] keeps the native element.', source: layoutSource,
+    variants: ['Default surface', 'Muted', 'Brand'], related: ['container', 'stack', 'page-header'], frameworkNotes: 'React and Vue render a section, or the element in as, with native attributes, layout props, tone and label, a name for a part without a visible heading. Angular hw-section is the layout box; its label input sets aria-label and role region, and section[hwSection] keeps the native element.', source: layoutSource,
   },
   'app-shell': {
     summary: 'Compose the persistent page frame around a main landmark: header, optional contextual sidebar and footer.',

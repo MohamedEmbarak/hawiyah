@@ -1,7 +1,7 @@
 import { Component, ElementRef, inject, Input, ViewChild } from '@angular/core';
 import { NgStyle } from '@angular/common';
 import type { HeadingLevel } from '@hawiyah/core';
-import { normalizeHeadingLevel } from '@hawiyah/core/internal';
+import { getLayoutAttributes, normalizeHeadingLevel } from '@hawiyah/core/internal';
 import { headingTemplate } from './heading-template';
 import { injectId } from './ids';
 import { HwLayout } from './layout';
@@ -16,7 +16,7 @@ const heading = headingTemplate('titleLevel', '{{ text }}', ' #heading class="hw
  * The host cannot be a header element, so the page header keeps its inner header; the stylesheet makes the host a block.
  * The input named title is not a native tooltip on the wrapper element. The regions are always rendered, without
  * whitespace, because projection cannot be detected; the stylesheet hides an empty one. */
-@Component({selector: 'hw-page-header', standalone: true, imports: [NgStyle], host: {'[attr.title]': 'null'}, template: `<header class="hw-page-header" [attr.data-narrow-layout]="narrowLayout === 'stack' ? 'stack' : null" [ngStyle]="styles"><ng-content select="[hwBreadcrumb]" /><div class="hw-page-header-main"><div>@if (texts.need('title', title); as text) {${heading}}<div class="hw-page-header-meta"><ng-content select="[hwPageHeaderMeta]" /></div>@if (description) {<p>{{ description }}</p>}</div><div class="hw-page-header-actions"><ng-content select="[hwPageHeaderActions]" /></div></div><ng-content /></header>`})
+@Component({selector: 'hw-page-header', standalone: true, imports: [NgStyle], host: {'[attr.title]': 'null'}, template: `<header class="hw-page-header" [attr.data-narrow-layout]="narrowLayout === 'stack' ? 'stack' : null" [attr.data-hw-query-container]="queryContainer ? '' : null" [ngStyle]="styles"><ng-content select="[hwBreadcrumb]" /><div class="hw-page-header-main"><div>@if (texts.need('title', title); as text) {${heading}}<div class="hw-page-header-meta"><ng-content select="[hwPageHeaderMeta]" /></div>@if (description) {<p>{{ description }}</p>}</div><div class="hw-page-header-actions"><ng-content select="[hwPageHeaderActions]" /></div></div><ng-content /></header>`})
 export class HwPageHeaderComponent extends HwLayout {
   @Input({required: true}) title = ''; @Input() description = '';
   /** Heading level of the title, 1 to 6. A page header inside a page that already has its h1 takes 2 or lower. */
@@ -29,6 +29,8 @@ export class HwPageHeaderComponent extends HwLayout {
   protected readonly texts = new HwTexts('hw-page-header');
   protected get titleId(): string { return `${this.host.getAttribute('id') || this.generatedId}-title`; }
   protected get titleLevel() { return normalizeHeadingLevel(this.headingLevel, 1); }
+  // The inner header is the container for what stands in it; the host is hidden with it.
+  protected override attributes() { return getLayoutAttributes({ hideBelow: this.hideBelow, hideFrom: this.hideFrom }); }
   /** Focuses the title. */
   focus(options?: FocusOptions): void { this.heading?.nativeElement.focus(options); }
 }

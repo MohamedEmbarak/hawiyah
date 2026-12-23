@@ -1,7 +1,7 @@
 import './fixtures/texts';
 import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { contentOf, page } from './fixtures/page';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
@@ -94,28 +94,66 @@ describe('Angular layout hosts', () => {
     update({ label: '' }); expect(named.hasAttribute('role')).toBe(false); expect(named.hasAttribute('aria-label')).toBe(false);
   });
 
-  it('[al-section-bound-attributes] keeps an aria-label or role the application binds on the host, and label takes its place only while it is set', () => {
+  it('[al-section-bound-attributes][LAYOUT-60] an aria-label or role that the application writes on the host comes before label', () => {
     const { root, update } = page(`<hw-section id="bound" [attr.aria-label]="name" [attr.role]="role"><p>Body</p></hw-section><section hwSection id="native" [attr.aria-label]="name"><p>Body</p></section><hw-section id="both" [attr.aria-label]="name" [attr.role]="role" [label]="label"><p>Body</p></hw-section><hw-section id="static" aria-label="Static name" role="group" [label]="label"><p>Body</p></hw-section>`, { name: 'Bound name' as string | null, role: 'group' as string | null, label: '' });
     const bound = root.querySelector('#bound')!, native = root.querySelector('#native')!, both = root.querySelector('#both')!, fixed = root.querySelector('#static')!;
     expect(bound.getAttribute('aria-label')).toBe('Bound name'); expect(bound.getAttribute('role')).toBe('group');
     expect(native.getAttribute('aria-label')).toBe('Bound name'); expect(native.hasAttribute('role')).toBe(false);
     expect(both.getAttribute('aria-label')).toBe('Bound name'); expect(fixed.getAttribute('aria-label')).toBe('Static name'); expect(fixed.getAttribute('role')).toBe('group');
     update({ name: 'Second name' }); expect(bound.getAttribute('aria-label')).toBe('Second name'); expect(native.getAttribute('aria-label')).toBe('Second name');
-    // label wins while it is set, also when the application binding changes underneath it.
-    update({ label: 'Label' }); expect(both.getAttribute('aria-label')).toBe('Label'); expect(both.getAttribute('role')).toBe('region'); expect(fixed.getAttribute('aria-label')).toBe('Label'); expect(fixed.getAttribute('role')).toBe('region');
-    update({ name: 'Third name' }); expect(both.getAttribute('aria-label')).toBe('Label'); expect(bound.getAttribute('aria-label')).toBe('Third name');
-    // Without label the application values are back: the latest bound ones and the static ones.
-    update({ label: '' }); expect(both.getAttribute('aria-label')).toBe('Third name'); expect(both.getAttribute('role')).toBe('group'); expect(fixed.getAttribute('aria-label')).toBe('Static name'); expect(fixed.getAttribute('role')).toBe('group');
-    update({ name: null, role: null }); expect(bound.hasAttribute('aria-label')).toBe(false); expect(bound.hasAttribute('role')).toBe(false); expect(both.hasAttribute('aria-label')).toBe(false);
+    // The name of the application comes first in every adapter (CONTRACT.md, Accessible names).
+    update({ label: 'Label' }); expect(both.getAttribute('aria-label')).toBe('Second name'); expect(both.getAttribute('role')).toBe('group'); expect(fixed.getAttribute('aria-label')).toBe('Static name'); expect(fixed.getAttribute('role')).toBe('group');
+    update({ name: 'Third name' }); expect(both.getAttribute('aria-label')).toBe('Third name'); expect(bound.getAttribute('aria-label')).toBe('Third name');
+    // label takes the place of a name that the application takes away, and gives it back.
+    update({ name: null, role: null }); expect(both.getAttribute('aria-label')).toBe('Label'); expect(both.getAttribute('role')).toBe('region'); expect(bound.hasAttribute('aria-label')).toBe(false); expect(bound.hasAttribute('role')).toBe(false);
+    update({ name: 'Fourth name', role: 'group' }); expect(both.getAttribute('aria-label')).toBe('Fourth name'); expect(both.getAttribute('role')).toBe('group');
+    update({ label: '', name: null, role: null }); expect(both.hasAttribute('aria-label')).toBe(false); expect(both.hasAttribute('role')).toBe(false);
   });
 
   it('[al-sidebar-children] makes the marked sidebar and the content the two children of the host grid', () => {
     const { root } = page(`<hw-sidebar><div id="main">Main</div><nav hwSidebar id="side" aria-label="Section">Side</nav></hw-sidebar><hw-sidebar side="end" collapseAt="lg"><aside hwSidebar>Side</aside><div>Main</div></hw-sidebar>`);
     const [first, second] = [...root.querySelectorAll('hw-sidebar')];
-    expect(first!.getAttribute('data-side')).toBe('start'); expect(first!.getAttribute('data-collapse-at')).toBe('md');
+    // The defaults, start and md, are in the stylesheet.
+    expect(first!.hasAttribute('data-side')).toBe(false); expect(first!.hasAttribute('data-collapse-at')).toBe(false);
     // The sidebar comes first whatever the source order; nothing is wrapped and no aside is added.
     expect([...first!.children].map(child => child.id)).toEqual(['side', 'main']); expect(first!.querySelector('aside')).toBeNull();
     expect(second!.getAttribute('data-side')).toBe('end'); expect(second!.getAttribute('data-collapse-at')).toBe('lg'); expect([...second!.children].map(child => child.localName)).toEqual(['aside', 'div']);
+  });
+
+  it('[LAYOUT-32][LAYOUT-33] a native element takes the layout, and a layout can be the cell of a grid', () => {
+    const { root, update } = page(`
+      <div hwSidebarLayout side="end"><p>Main</p><nav hwSidebar aria-label="Section">Side</nav></div>
+      <hw-grid><hw-stack hwGridItem [span]="span" [gap]="2" hideBelow="md" class="cell"><p>Body</p></hw-stack><li hwGridItem [start]="2"><p>Body</p></li><hw-grid-item span="full"><p>Body</p></hw-grid-item></hw-grid>
+      <ul hwStack><li>One</li></ul><ol hwGrid role="none"><li>One</li></ol><ul hwInline [attr.role]="role"><li>One</li></ul>`, { span: 2 as unknown, role: 'menu' as string | null });
+    const sidebar = root.querySelector('[hwSidebarLayout]')!, [cell, native, element] = [...root.querySelectorAll<HTMLElement>('.hw-grid-item')];
+    expect(sidebar.className).toBe('hw-sidebar'); expect(sidebar.getAttribute('data-side')).toBe('end'); expect([...sidebar.children].map(child => child.localName)).toEqual(['nav', 'p']);
+    // Both write on the one element: two classes, the custom properties of both and each attribute once.
+    expect([...cell!.classList].sort()).toEqual(['cell', 'hw-grid-item', 'hw-stack']); expect(cell!.getAttribute('data-hw-hide-below')).toBe('md');
+    expect(custom(cell!, '--hw-layout-gap')).toBe('var(--hw-space-2, 0.5rem)'); expect(custom(cell!, '--hw-item-column')).toBe('auto / span min(2, var(--hw-layout-grid-columns))');
+    update({ span: { base: 'full', lg: 3 } }); expect(custom(cell!, '--hw-item-column')).toBe('1 / -1'); expect(custom(cell!, '--hw-item-column-lg')).toBe('auto / span min(3, var(--hw-layout-grid-columns))');
+    expect(native!.localName).toBe('li'); expect(custom(native!, '--hw-item-column')).toMatch(/^min\(2, var\(--hw-layout-grid-columns\)\) \/ span /); expect(element!.localName).toBe('hw-grid-item'); expect(custom(element!, '--hw-item-column')).toBe('1 / -1');
+    // A list without markers says that it is one; what the application writes stays.
+    expect([...root.querySelectorAll('ul, ol')].map(list => list.getAttribute('role'))).toEqual(['list', 'none', 'menu']);
+  });
+
+  it('[LAYOUT-60][LAYOUT-63] writes each data attribute while its input has a value, and puts back what the application wrote', () => {
+    const { root, update } = page(`<hw-container id="page" data-size="narrow" [size]="size" [hideBelow]="hideBelow" [queryContainer]="queryContainer"><p>Body</p></hw-container><hw-stack id="lines" [dividers]="lines"><p>Body</p></hw-stack>`, { size: 'default', hideBelow: undefined as string | undefined, queryContainer: false, lines: true });
+    const container = root.querySelector('#page')!, stack = root.querySelector('#lines')!, read = () => ['data-size', 'data-hw-hide-below', 'data-hw-query-container'].map(name => container.getAttribute(name));
+    expect(read()).toEqual(['narrow', null, null]); expect(stack.getAttribute('data-dividers')).toBe('true');
+    update({ size: 'fluid', hideBelow: 'md', queryContainer: true, lines: false }); expect(read()).toEqual(['fluid', 'md', '']); expect(stack.hasAttribute('data-dividers')).toBe(false);
+    update({ size: 'default', hideBelow: undefined, queryContainer: false }); expect(read()).toEqual(['narrow', null, null]);
+  });
+
+  it('[LAYOUT-64] the container of a page header is its inner header, as in the other adapters', () => {
+    const { root } = page(`<hw-page-header title="Services" queryContainer hideFrom="xl" />`), host = root.querySelector('hw-page-header')!, header = host.querySelector('header')!;
+    expect(header.getAttribute('data-hw-query-container')).toBe(''); expect(host.hasAttribute('data-hw-query-container')).toBe(false); expect(host.getAttribute('data-hw-hide-from')).toBe('xl');
+  });
+
+  it('[LAYOUT-35][LAYOUT-62] reports inputs that cannot work together', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    page(`<hw-stack dividers><p>Body</p></hw-stack><hw-inline dividers [wrap]="false"><p>Body</p></hw-inline><hw-columns template="main-aside"><p>Body</p></hw-columns>`); expect(warn).not.toHaveBeenCalled();
+    page(`<hw-stack dividers [wrap]="{md: true}"><p>Body</p></hw-stack><hw-inline dividers wrap><p>Body</p></hw-inline><hw-columns template="aside-main" [columns]="3"><p>Body</p></hw-columns>`);
+    expect(warn.mock.calls.map(([message]) => String(message).split(' with ')[0])).toEqual(['Hawiyah: hw-stack does not wrap', 'Hawiyah: hw-inline does not wrap', 'Hawiyah: hw-columns has two columns']); warn.mockRestore();
   });
 
   it('[al-wrap-attribute] reads the bare wrap attribute as true and writes nothing when wrap is not set', () => {
@@ -124,6 +162,7 @@ describe('Angular layout hosts', () => {
     expect(wrap('bare')).toBe('wrap'); expect(wrap('bound')).toBe('wrap'); expect(wrap('unset')).toBe(''); expect(wrap('off')).toBe('nowrap');
     update({ wrap: false }); expect(wrap('bound')).toBe('nowrap');
     update({ wrap: undefined }); expect(wrap('bound')).toBe('');
+    update({ wrap: { base: false, md: true } as unknown as boolean }); expect(wrap('bound')).toBe('nowrap'); expect(custom(root.querySelector('#bound')!, '--hw-layout-wrap-md')).toBe('wrap');
   });
 
   it('[al-app-shell-regions] renders the regions as children of the host and leaves the landmarks to the application', () => {
@@ -131,7 +170,7 @@ describe('Angular layout hosts', () => {
     const full = root.querySelector('#full')!, bare = root.querySelector('#bare')!;
     const regions = (shell: Element) => [...shell.children].map(child => `${child.localName}.${child.className}`);
     expect(regions(full)).toEqual(['a.hw-skip-link', 'div.hw-app-shell-header', 'aside.hw-app-shell-sidebar', 'main.hw-app-shell-main', 'div.hw-app-shell-footer']); expect(regions(bare)).toEqual(regions(full));
-    expect(full.getAttribute('data-side')).toBe('end'); expect(bare.getAttribute('data-side')).toBe('start');
+    expect(full.getAttribute('data-side')).toBe('end'); expect(bare.hasAttribute('data-side')).toBe(false);
     // The shell renders no header and no footer element: the projected header is the only banner.
     expect([...full.querySelectorAll('header')]).toEqual([full.querySelector('.hw-app-shell-header > header[hwShellHeader]')]); expect([...full.querySelectorAll('footer')]).toEqual([full.querySelector('.hw-app-shell-footer > footer[hwShellFooter]')]);
     expect(full.querySelector('.hw-app-shell-sidebar > nav')!.textContent).toBe('Sidebar'); expect(full.querySelector('main')!.textContent).toBe('Body');

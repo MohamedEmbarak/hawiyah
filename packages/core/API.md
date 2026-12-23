@@ -138,7 +138,12 @@ The [versioning policy](../../docs/versioning.md) says what may change. The entr
 - `getStepProgress(index, total)` is the percentage at a zero-based step, that step
   included; 0 without steps.
 - `layoutStyles(props)` and its `LayoutProps`/`Responsive` types emit CSS variables
-  for the shared layout primitives, without browser or viewport reads.
+  for the shared layout primitives, and `layoutItemStyles({ span, start })` those for a
+  cell of a grid, without browser or viewport reads. A direction, a spacing, a column
+  count or a span that is not in its range throws. `LayoutElement` is the union of the
+  elements that a layout can be.
+- `layoutBreakpoints` is `{ sm: '40rem', md: '48rem', lg: '64rem', xl: '80rem' }`, the
+  widths at which the steps begin, for a media query of the application.
 
 ## Vanilla
 

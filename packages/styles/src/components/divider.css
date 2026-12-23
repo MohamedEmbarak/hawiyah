@@ -1,5 +1,8 @@
 .hw-divider { inline-size: 100%; block-size: 0; margin-block: var(--hw-space-5); border: 0; border-block-start: 1px solid var(--hw-color-border); }
 .hw-divider[aria-orientation='vertical'] { align-self: stretch; inline-size: 0; block-size: auto; margin-block: 0; margin-inline: var(--hw-space-3); border-block-start: 0; border-inline-start: 1px solid var(--hw-color-border); }
+/* Between the children of a layout and in a card the gap is the space at its two sides. */
+:where(.hw-stack, .hw-inline, .hw-grid, .hw-card, :is(.hw-stack, .hw-inline, .hw-grid, .hw-card) > hw-divider) > .hw-divider { margin-block: 0; }
+:where(.hw-stack, .hw-inline, .hw-grid, .hw-card, :is(.hw-stack, .hw-inline, .hw-grid, .hw-card) > hw-divider) > .hw-divider[aria-orientation='vertical'] { margin-inline: 0; }
 .hw-divider[data-tone='primary'] { --_hw-divider-color: var(--hw-color-primary); }
 .hw-divider[data-tone='gold'] { --_hw-divider-color: var(--hw-color-divider-gold); }
 .hw-divider[data-tone='tertiary'] { --_hw-divider-color: var(--hw-color-divider-tertiary); }

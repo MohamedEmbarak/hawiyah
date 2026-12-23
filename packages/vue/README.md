@@ -567,29 +567,39 @@ your own, and replace the whole container when the content arrives.
 
 ## Layout primitives
 
-All layout primitives forward native HTML attributes and accept `as` (default
-`div`, or `section` for Section). Shared `LayoutProps` includes:
+All layout primitives forward native HTML attributes and, except Spacer, accept `as`
+(`div`, or `section` for Section): `section`, `article`, `header`, `footer`, `nav`,
+`aside`, `main`, `form`, `fieldset`, `ul`, `ol` or `dl`. A `ul` or `ol` gets
+`role="list"`, because the stylesheet removes its markers; a `nav`, `aside` or `form`
+takes its name from the application. Shared `LayoutProps` includes:
 
-- `gap` and `padding`: token numbers 0–16 or CSS length strings, optionally
-  responsive `{base,sm,md,lg,xl}` objects.
-- `align: start|center|end|stretch|baseline`,
+- `gap`, `rowGap`, `columnGap`, `padding`, `paddingBlock` and `paddingInline`: token
+  numbers 0–16 or CSS length strings; the more exact one wins over `gap` and `padding`.
+- `direction: column|row` (Stack), `align: start|center|end|stretch|baseline`,
   `justify: start|center|end|between|around|evenly`, and `wrap`.
-- `columns`: a positive number or responsive object; `minItemWidth` opts into
-  adaptive auto-fit columns instead.
+- `columns`: a positive number; `minItemWidth` opts into adaptive auto-fit columns
+  instead.
 - `side: start|end`, `sidebarWidth`, `collapseAt: sm|md|lg`, `maxWidth`, `ratio`.
+- `hideBelow` and `hideFrom` (`sm|md|lg|xl`) take the layout from the page below or from
+  a step; with `queryContainer` everything inside it counts its width in place of the
+  window.
+
+Those of the first three points accept one value or a responsive
+`{base,sm,md,lg,xl}` object. See [the layout document](../../docs/layout.md).
 
 | Component     | Composition                                                                                                           |
 | ------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `Container`   | Constrained centered content, optional `maxWidth`                                                                     |
-| `Stack`       | Vertical flex layout                                                                                                  |
-| `Inline`      | Horizontal flex layout with optional wrapping                                                                         |
+| `Container`   | Constrained centered content: `size` (`default`, `narrow` for reading, `fluid`), optional `maxWidth`                   |
+| `Stack`       | Vertical flex layout, side by side with `direction`; `dividers` draws a line in the middle of each gap                |
+| `Inline`      | Horizontal flex layout that wraps; `dividers` as in Stack, and then it does not wrap                                  |
 | `Grid`        | Responsive explicit or adaptive grid                                                                                  |
-| `Columns`     | Same grid contract with a column-composition semantic name                                                            |
+| `GridItem`    | A cell of a Grid: `span` (a number or `full`) and `start`, both responsive and never more than the grid has           |
+| `Columns`     | Same grid contract, or `template="main-aside"` / `"aside-main"`: a wide and a narrow column from `collapseAt` (`lg`) on; `sticky` keeps the narrow one in view |
 | `Sidebar`     | First child is sidebar, second child is main content; `side` changes visual placement, `collapseAt` controls stacking |
 | `Center`      | Centered flex content                                                                                                 |
-| `Spacer`      | Flexible empty space; keep decorative                                                                                 |
-| `AspectRatio` | Media frame with positive `ratio`, e.g. `16 / 9`                                                                      |
-| `Section`     | Semantic section; name it with native `aria-label` or a heading                                                       |
+| `Spacer`      | Flexible empty space, always `aria-hidden`                                                                            |
+| `AspectRatio` | Media frame with positive `ratio`, e.g. `16 / 9`; `fit="contain"` shows a document or a logo whole                    |
+| `Section`     | Semantic section; `tone` (`default`, `muted`, `brand`); `label` names a part without a visible heading                |
 | `AppShell`    | Use `header`, `sidebar`, default main content and `footer` slots. The skip link (required `skipLabel`) focuses main; set `mainId` to choose its target ID. |
 | `PageHeader` | `title` (required unless the `#title` slot gives rich heading content), `description`, `headingLevel` (1; truncated and clamped to 1..6), `narrowLayout` (`wrap`; `stack` puts the actions below each other below 40rem, over the whole width); slots `title`, `breadcrumb`, `meta` (state and facts between the title and the description), `actions` (the main action first); the default slot follows the row of the title and the actions; outer element is always header. Exposes `focus()`, which focuses the title (`{id}-title`): call it after a change of the route |
 

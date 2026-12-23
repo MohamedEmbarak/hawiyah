@@ -972,45 +972,60 @@ service transactions. Strings are escaped Angular interpolation throughout.
 
 Container, Stack, Inline, Grid, Columns, Sidebar, Center, Spacer, AspectRatio,
 Section, AppShell and PageHeader are native layout components. Shared props:
-`gap`, `padding`, `align`, `justify`, `wrap`; spacing accepts token numbers 0–16
-or CSS lengths. `gap`/`padding` and `columns` accept `{base,sm,md,lg,xl}` objects.
-Breakpoints live in CSS (40/48/64/80rem), so server/client layout markup matches.
-`wrap` is a boolean: the bare attribute (`<hw-inline wrap>`) means true, and an
-unset input writes nothing.
+`gap`, `rowGap`, `columnGap`, `padding`, `paddingBlock`, `paddingInline`, `align`,
+`justify`, `wrap`; spacing accepts token numbers 0–16 or CSS lengths, and the more exact
+input wins over `gap` and `padding`. All of these, `direction` and `columns` accept
+`{base,sm,md,lg,xl}` objects. `hideBelow` and `hideFrom` (`sm`, `md`, `lg`, `xl`) take the
+layout from the page below or from a step; with `queryContainer` everything inside it
+counts its width in place of the window. Breakpoints live in CSS (40/48/64/80rem), so
+server/client layout markup matches. `wrap` is a boolean: the bare attribute
+(`<hw-inline wrap>`) means true, and an unset input writes nothing. See
+[the layout document](../../docs/layout.md).
 
 The host element is the layout box. `hw-container`, `hw-stack`, `hw-inline`,
 `hw-grid`, `hw-columns`, `hw-sidebar`, `hw-center`, `hw-spacer`,
 `hw-aspect-ratio`, `hw-section` and `hw-app-shell` carry their `hw-` class and
 the layout custom properties themselves, and their template is the projected
 content alone: there is no inner `div`. `class`, `id`, `style`, `aria-*` and
-`data-*` (`data-variant` on Container, `data-fit` on AspectRatio, `data-tone`
-on Section) written on the element therefore sit on the element the stylesheet
-styles, and the projected elements are the direct children of the flex or grid
+`data-*` written on the element therefore sit on the element the stylesheet styles, and the projected elements are the direct children of the flex or grid
 box. PageHeader is the exception: its host wraps `<header class="hw-page-header">`,
 because a host cannot be a `header` element.
 
-Each primitive whose attribute name is free also matches a native element, which
-then is the box and keeps its tag: `hwContainer`, `hwStack`, `hwInline`,
-`hwGrid`, `hwColumns`, `hwCenter`, `hwAspectRatio` and `hwSection`. Sidebar,
-Spacer, AppShell and PageHeader have the element selector only.
+Each primitive also matches a native element, which then is the box and keeps its
+tag: `hwContainer`, `hwStack`, `hwInline`, `hwGrid`, `hwGridItem`, `hwColumns`,
+`hwSidebarLayout`, `hwCenter`, `hwAspectRatio` and `hwSection`. Spacer, AppShell and
+PageHeader have the element selector only. A `ul` or `ol` gets `role="list"`, because
+the stylesheet removes its markers.
 
 ```html
 <ul hwStack [gap]="2"><li>الأول</li><li>الثاني</li></ul>
 <section hwSection label="ملخص الطلب" [padding]="4">…</section>
+<form hwGrid [columns]="{ base: 1, md: 4 }">
+  <hw-stack hwGridItem [span]="{ md: 3 }">…</hw-stack>
+  <hw-grid-item>…</hw-grid-item>
+</form>
 ```
 
-- Container: `maxWidth`.
+- Container: `size` (`default`, `narrow` for reading, `fluid`), `maxWidth`.
+- Stack: `direction` (`column`, `row`); Stack and Inline: `dividers`, a line in the middle
+  of each gap, with which a row does not wrap.
 - Grid/Columns: `columns`, `minItemWidth` (adaptive auto-fit).
+- GridItem (`hw-grid-item`, `[hwGridItem]`, `HwGridItemDirective`): `span` (a number or
+  `full`) and `start`, both responsive and never more than the grid has. It is a directive,
+  so another layout can be the cell itself.
+- Columns: `template="main-aside"` or `"aside-main"`, a wide and a narrow column from
+  `collapseAt` (`lg`) on; `sticky` keeps the narrow one in view.
 - Sidebar: `sidebarWidth`, `side: start/end`, `collapseAt: sm/md/lg`; project
   one element marked `[hwSidebar]` and one content element. They are the two
   children of the host grid, the sidebar first whatever the source order; no
   `aside` and no `div` is added, so use the element that fits (`nav`, `aside`).
-- AspectRatio: numeric `ratio`, default 16/9. Spacer is decorative.
-- Section: optional accessible `label`, written as `aria-label`. `hw-section`
-  with a label also gets `role="region"`; `<section hwSection label="…">` is a
-  native landmark and gets no role. An `aria-label` or `role` that the
-  application writes or binds on the element (`[attr.aria-label]`) is kept;
-  `label` takes its place only while it is set.
+- AspectRatio: numeric `ratio`, default 16/9; `fit="contain"` shows a document or a logo
+  whole. Spacer is decorative.
+- Section: `tone` (`default`, `muted`, `brand`) and an optional accessible `label`, written
+  as `aria-label`. `hw-section` with a label also gets `role="region"`;
+  `<section hwSection label="…">` is a native landmark and gets no role. An `aria-label`
+  or `role` that the application writes or binds on the element (`[attr.aria-label]`)
+  comes before `label`.
 - ResultsView (`hw-results-view`) always renders `div.hw-results-controls` and
   `div.hw-results-pagination`, and the stylesheet hides a region while it is empty.
 - AppShell accepts `mainId`, the required `skipLabel`, `sidebarWidth` and `side`. Project

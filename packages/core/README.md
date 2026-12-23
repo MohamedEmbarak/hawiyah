@@ -58,8 +58,9 @@ the published reference is not a certification of exact parity with every curren
 official service or a determination of religious moon-sighting dates.
 
 Other helpers normalize Arabic digits and sort records immutably with stable
-localized comparison. `layoutStyles` emits CSS variables without reading the
-viewport; responsive behavior stays in CSS.
+localized comparison. `layoutStyles` and `layoutItemStyles` emit CSS variables without
+reading the viewport; responsive behavior stays in CSS. `layoutBreakpoints` holds the widths
+of the steps for a media query of the application.
 
 `copyText(text)` writes to the clipboard when it is called, never before, and
 resolves to `copied`, `denied`, `unavailable`, `failed` or `empty`; it does not

@@ -31,7 +31,7 @@ describe('Angular wrapper hosts',()=>{
     for(const host of ['hw-popover','hw-menu']) expect(display(host),host).toEqual(['display: inline-block; max-inline-size: 100%;']);
     for(const host of ['hw-toggle-group','hw-content-navigation']) expect(display(host),host).toEqual(['display: contents;']);
     const added=rules.filter(rule=>!rule.hosts.includes('hw-container')&&!rule.hosts.includes('hw-card'));
-    expect(added).toHaveLength(4);
+    expect(added).toHaveLength(5); expect(display('hw-grid-item')).toEqual(['display: block;']);
     for(const rule of added) expect(rule.guarded,rule.hosts[0]).toBe(true);
     const every=rules.flatMap(rule=>rule.hosts);
     expect(new Set(every).size).toBe(every.length);

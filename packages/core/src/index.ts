@@ -18,8 +18,8 @@ export { normalizePinInput } from './pin-input.js';
 export { sortRows } from './sort.js';
 export { SaudiUmalquraCalendar, getCalendarDateParts, convertCalendarDate, isCalendarDateSupported, UMALQURA_MIN_DATE, UMALQURA_MAX_DATE } from './saudi-calendar.js';
 export type { CalendarDateParts } from './saudi-calendar.js';
-export { layoutStyles } from './layout.js';
-export type { LayoutBreakpoint, Responsive, LayoutSpaceToken, LayoutSpacing, LayoutAlign, LayoutJustify, LayoutSide, LayoutProps } from './layout.js';
+export { layoutBreakpoints, layoutItemStyles, layoutStyles } from './layout.js';
+export type { LayoutBreakpoint, Responsive, LayoutSpaceToken, LayoutSpacing, LayoutAlign, LayoutDirection, LayoutElement, LayoutJustify, LayoutSide, LayoutSharedProps, LayoutProps, LayoutOwnProps, LayoutItemProps } from './layout.js';
 
 /** The value of Feedback. `helpful` is null until the reader has chosen. `reasons` is present while Feedback offers
  * reasons for either answer: the values of the checked reasons of the current answer, in list order. Choosing another

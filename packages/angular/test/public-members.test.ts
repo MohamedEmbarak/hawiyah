@@ -56,5 +56,5 @@ it('[SURFACE-10] an input with a fixed set of values takes only these, as in Rea
   const options = { ...compiler, experimentalDecorators: true, strictTemplates: true }, fixture = resolve(import.meta.dirname, 'fixtures/closed-sets.ts');
   const program = new NgtscProgram([fixture], options, ts.createCompilerHost(options));
   expect([...program.getTsOptionDiagnostics(), ...program.getTsSyntacticDiagnostics(), ...program.getTsSemanticDiagnostics()].map(message)).toEqual([]);
-  expect(program.getNgSemanticDiagnostics().map(diagnostic => /^Type '"?(\w+)"?' is not assignable/.exec(message(diagnostic))?.[1])).toEqual(['round', 'xl', 'large', '7']);
+  expect(program.getNgSemanticDiagnostics().map(diagnostic => /^Type '"?(\w+)"?' is not assignable/.exec(message(diagnostic))?.[1])).toEqual(['round', 'xl', 'large', '7', 'wide', 'reverse', 'tablet']);
 }, 240_000);

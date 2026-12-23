@@ -148,7 +148,7 @@ export function expandedSample(
     case "center":
       return `<div class="hw-center" style="min-block-size:8rem">${cell(1)}</div>`;
     case "spacer":
-      return `<div class="hw-inline">${cell(1)}<span class="hw-spacer"></span>${cell(2)}</div>`;
+      return `<div class="hw-inline">${cell(1)}<span class="hw-spacer" aria-hidden="true"></span>${cell(2)}</div>`;
     case "aspect-ratio":
       return `<div class="hw-aspect-ratio layout-demo-tile" style="--hw-layout-ratio:1.77778"><span>16 : 9</span></div>`;
     case "section":

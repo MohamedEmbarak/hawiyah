@@ -26,12 +26,12 @@ it.each([
 });
 
 it('[CONTENT-POLICY-06] React and Vue set custom properties only, beside the style of the application', () => {
-  /** What a value of `style` sets under another name than --hw-…: `style` is what the application passes, `layoutStyles` and
-   * `cssValue` return custom properties, and `[name]` is the parameter of `cssValue`, which is typed as one. */
+  /** What a value of `style` sets under another name than --hw-…: `style` is what the application passes, `layoutStyles`,
+   * `layoutItemStyles` and `cssValue` return custom properties, and `[name]` is the parameter of `cssValue`, which is typed as one. */
   const others = (value: ts.Expression): string[] => {
     if (ts.isAsExpression(value) || ts.isParenthesizedExpression(value)) return others(value.expression);
     if (ts.isObjectLiteralExpression(value)) return value.properties.flatMap(property => ts.isSpreadAssignment(property) ? others(property.expression) : [property.name!.getText()].filter(name => !/^(?:['"]--hw-|\[name\]$)/u.test(name)));
-    return /^(?:style$|layoutStyles\(|cssValue\()/u.test(value.getText()) ? [] : [value.getText()];
+    return /^(?:style$|layout(?:Item)?Styles\(|cssValue\()/u.test(value.getText()) ? [] : [value.getText()];
   };
   let seen = 0;
   const found: string[] = [];
