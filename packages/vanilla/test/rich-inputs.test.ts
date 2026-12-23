@@ -2,6 +2,7 @@
 import { resetTextWarnings } from '@hawiyah/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCombobox, createFileDropzone, createFileUpload, createMultiSelect, createPasswordField, createPinInput, createSearchField, createTagInput } from '../src/index.js';
+import { reach } from '../../core/test/fixtures/reader-focus.js';
 
 // Vanilla fixtures of the cross-adapter cases of the rich inputs and the file dropzone, on the documented markup.
 let warn: ReturnType<typeof vi.spyOn>;
@@ -26,10 +27,10 @@ describe('combobox', () => {
   it('[COMBOBOX-05] focus on the input opens the popup and notifies open once, as in the framework adapters; a read-only input stays closed', () => {
     let form = mount(combobox()); let root = form.querySelector<HTMLElement>('[data-hw=combobox]')!; const opened = vi.fn(); let controller = createCombobox(root, { onOpenChange: opened });
     const input = root.querySelector<HTMLInputElement>('[data-hw-combobox-input]')!; const list = root.querySelector<HTMLElement>('[data-hw-combobox-list]')!;
-    expect(list.hidden).toBe(true); input.focus(); expect(list.hidden).toBe(false); expect(input.getAttribute('aria-expanded')).toBe('true'); expect(opened.mock.calls).toEqual([[true]]);
+    expect(list.hidden).toBe(true); reach(input); expect(list.hidden).toBe(false); expect(input.getAttribute('aria-expanded')).toBe('true'); expect(opened.mock.calls).toEqual([[true]]);
     input.dispatchEvent(new FocusEvent('focus')); expect(opened).toHaveBeenCalledTimes(1); controller.destroy();
     form = mount(combobox('', 'readonly')); root = form.querySelector<HTMLElement>('[data-hw=combobox]')!; controller = createCombobox(root);
-    root.querySelector<HTMLInputElement>('[data-hw-combobox-input]')!.focus(); expect(root.querySelector<HTMLElement>('[data-hw-combobox-list]')!.hidden).toBe(true); controller.destroy();
+    reach(root.querySelector<HTMLInputElement>('[data-hw-combobox-input]')!); expect(root.querySelector<HTMLElement>('[data-hw-combobox-list]')!.hidden).toBe(true); controller.destroy();
   });
   it('[COMBOBOX-06] an option chosen with the pointer while the input has no focus sets the value and leaves the list closed', () => {
     const form = mount(combobox() + '<button type="button" id="other">Other</button>'); const root = form.querySelector<HTMLElement>('[data-hw=combobox]')!; const opened = vi.fn(); const controller = createCombobox(root, { onOpenChange: opened });

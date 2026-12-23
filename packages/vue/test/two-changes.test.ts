@@ -3,6 +3,7 @@ import { createApp, h, nextTick, shallowRef } from 'vue';
 import type { App, Component } from 'vue';
 import { Accordion, Calendar, Carousel, CheckboxGroup, Collapsible, Combobox, ConfirmDialog, DataTable, DateFields, Dialog, DialogClose, DialogRoot, Drawer, Feedback, FilterGroup, FilterPanel, Menu, MultiSelect, Pagination, PasswordField, Popover, PortalHeader, RangeSlider, SiteVerification, TagInput, ToggleGroup, TreeView } from '../src/index.js';
 import type { FeedbackValue } from '../src/index.js';
+import { reach } from '../../core/test/fixtures/reader-focus.js';
 import { stubNativeDialog } from '../../../tests/helpers/native-dialog';
 
 // Two changes in one task: nothing renders between them, so the second one has to build on the value that the first asked for.
@@ -81,7 +82,7 @@ describe('a switch and a step', () => {
     DialogRoot: overlay(DialogRoot, { 'aria-label': 'Review' }, { default: () => h(DialogClose, () => 'Close') }), ConfirmDialog: overlay(ConfirmDialog, { title: 'Delete', confirmLabel: 'Delete', cancelLabel: 'Keep' }),
     Popover: { view: Popover, state: 'open', start: false, props: { label: 'Help', triggerLabel: 'Help' }, changes: [click('[aria-expanded]'), click('[aria-expanded]')], reports: [true, false], alone: true, shown: () => !all('.hw-popover-panel')[0]!.hidden },
     Menu: { view: Menu, state: 'open', start: false, props: { label: 'Actions', triggerLabel: 'Actions', items: [{ value: 'edit', label: 'Edit' }] }, changes: [click('[aria-expanded]'), click('[aria-expanded]')], reports: [true, false], alone: true, shown: () => !all('[role="menu"]')[0]!.hidden },
-    Combobox: { view: Combobox, state: 'open', start: false, props: { label: 'City', options, emptyMessage: 'None', getResultsMessage: String }, changes: [() => all('[role="combobox"]')[0]!.focus(), press('[role="combobox"]', 'Escape')], reports: [true, false], alone: true, shown: () => all('[role="combobox"]')[0]!.getAttribute('aria-expanded') === 'true' },
+    Combobox: { view: Combobox, state: 'open', start: false, props: { label: 'City', options, emptyMessage: 'None', getResultsMessage: String }, changes: [() => reach(all('[role="combobox"]')[0]!), press('[role="combobox"]', 'Escape')], reports: [true, false], alone: true, shown: () => all('[role="combobox"]')[0]!.getAttribute('aria-expanded') === 'true' },
     Collapsible: { view: Collapsible, state: 'open', start: false, props: { label: 'More' }, changes: [click('summary'), click('summary')], reports: [true, false], alone: true, shown: () => all<HTMLDetailsElement>('details')[0]!.open },
     SiteVerification: { view: SiteVerification, state: 'open', start: false, props: { label: 'Official', detailsLabel: 'How to check', domainLabel: 'Domain', domainDescription: 'Ends with gov.sa', httpsLabel: 'HTTPS', httpsDescription: 'Encrypted' }, changes: [click('summary'), click('summary')], reports: [true, false], alone: true, shown: () => all<HTMLDetailsElement>('details')[0]!.open },
     FilterGroup: { view: FilterGroup, state: 'open', start: false, props: { label: 'Status' }, changes: [click('summary'), click('summary')], reports: [true, false], alone: true, shown: () => all<HTMLDetailsElement>('details')[0]!.open },

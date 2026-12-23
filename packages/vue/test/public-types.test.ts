@@ -13,9 +13,9 @@ const control = ['element', 'focus'], overlay = ['close', 'show'];
 /** The members each component passes to expose(); a component that is not listed exposes none. */
 const exposed: Record<string, string[]> = {
   ...Object.fromEntries(['Button', 'Checkbox', 'DateFields', 'DatePicker', 'FileDropzone', 'FileUpload', 'IdentifierField', 'NumberField', 'PasswordField', 'PinInput', 'Radio', 'SearchField', 'Select', 'Slider', 'Switch', 'TagInput', 'TextField', 'Textarea'].map(name => [name, control])),
-  ...Object.fromEntries(['Calendar', 'ConfirmationPanel', 'CopyButton', 'ErrorSummary', 'IconButton', 'ResultsView'].map(name => [name, ['focus']])),
+  ...Object.fromEntries(['Calendar', 'Card', 'CheckboxGroup', 'Collapsible', 'ConfirmationPanel', 'CopyButton', 'DialogClose', 'ErrorSummary', 'Feedback', 'FilterGroup', 'IconButton', 'Link', 'MultiSelect', 'PageHeader', 'RadioGroup', 'RangeSlider', 'Rating', 'ResultsView', 'Tabs', 'ToggleGroup', 'TreeView'].map(name => [name, control])),
+  ...Object.fromEntries(['Combobox', 'Menu', 'Popover'].map(name => [name, [...overlay, ...control].sort()])),
   ...Object.fromEntries(['ConfirmDialog', 'Dialog', 'DialogRoot', 'Drawer', 'DrawerRoot', 'NavigationDrawer'].map(name => [name, ['close', 'element', 'show']])),
-  Combobox: ['close', 'element', 'focus', 'show'], Menu: overlay, Popover: overlay,
 };
 /** A value for each required prop, which is enough for every component to render. */
 const values = new Map<unknown, unknown>([[Array, []], [Function, String], [Number, 1], [Object, {}], [String, 'x']]), named: Record<string, string> = { locale: 'en-GB', format: 'iban' };

@@ -11,7 +11,7 @@ import { dialogGlyph, HwModalDirective, type DialogTone } from './modal';
 import { HwTexts } from './text';
 
 /** What the answer needs beside the button, such as one short field. The dialog has a form then, and stands outside of any other. */
-@Directive({selector: 'ng-template[hwConfirmDialogContent]', standalone: true})
+@Directive({selector: 'ng-template[hwConfirmDialogContent]', exportAs: 'hwConfirmDialogContent', standalone: true})
 export class HwConfirmDialogContentDirective {
   /** @internal */ readonly template = inject<TemplateRef<unknown>>(TemplateRef);
 }
@@ -22,7 +22,7 @@ const parts = `<div class="hw-dialog-body"><p [id]="titleId + '-description'">{{
  * beside the dialog does not close it, and there is no close button in its header. */
 // The input named title is not a native tooltip on the wrapper element.
 @Component({
-  selector: 'hw-confirm-dialog', standalone: true, imports: [HwFeaturedIconComponent, NgTemplateOutlet], host: {'[attr.title]': 'null'},
+  selector: 'hw-confirm-dialog', exportAs: 'hwConfirmDialog', standalone: true, imports: [HwFeaturedIconComponent, NgTemplateOutlet], host: {'[attr.title]': 'null'},
   providers: [{provide: HwModalDirective, useExisting: forwardRef(() => HwConfirmDialogComponent)}],
   template: `<dialog #dialog class="hw-dialog hw-confirm-dialog" role="alertdialog" data-variant="notification" [attr.data-tone]="shownTone" [attr.closedby]="loading ? 'none' : null" [attr.aria-labelledby]="titleId" [attr.aria-describedby]="titleId + '-description'"><header class="hw-dialog-header" [attr.data-icon]="shown.icon === false ? 'none' : null">@if (glyph; as name) {<hw-featured-icon class="hw-dialog-icon" [icon]="name" size="lg" [tone]="shownTone" />}${headingTemplate('titleLevel', "{{ read('title') }}", ' [id]="titleId"')}</header>@if (content()) {<form (submit)="submitted($event)"><ng-container [ngTemplateOutlet]="parts" /></form>} @else {<ng-container [ngTemplateOutlet]="parts" />}</dialog><ng-template #parts>${parts}</ng-template>`,
 })

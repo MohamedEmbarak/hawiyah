@@ -3,7 +3,7 @@ import type { PropType } from "vue";
 import { focusClickedTrigger, restoreFocus } from "@hawiyah/core/internal";
 import type { ButtonVariant } from "./button.js";
 import { mountProp, useContentMount } from "./content-mount.js";
-import { needText, rootLabel, useValue, withoutName } from "./shared.js";
+import { controlHandle, needText, rootLabel, useValue, withoutName } from "./shared.js";
 import { usePanelInView, usePanelMotion, useFocusReturn, useClosedWhileDisabled } from "./panel.js";
 
 export const Popover = defineComponent({
@@ -59,6 +59,7 @@ export const Popover = defineComponent({
       root.value?.ownerDocument.removeEventListener("pointerdown", outside),
     );
     expose({
+      ...controlHandle(root, trigger),
       close: () => close(),
       show: () => {
         if (!props.disabled) model.set(true);

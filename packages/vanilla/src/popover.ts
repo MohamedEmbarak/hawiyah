@@ -1,5 +1,6 @@
 import { afterMotion, createCleanup, focusClickedTrigger, keepPanelInView, isDisabled, restoreFocus } from '@hawiyah/core/internal';
-import { emit, ensureId, eventElement, remember, required } from './dom.js';
+import { emit, ensureId, eventElement, focusOn, remember, required } from './dom.js';
+import type { FocusableController } from './value-controller.js';
 
 export interface PopoverOptions {
   onOpenChange?: (open: boolean) => void; focusOnOpen?: boolean;
@@ -8,7 +9,7 @@ export interface PopoverOptions {
   /** The edge of the trigger that the panel lines up with (data-align on the root); 'start' without it. */
   align?: 'start' | 'end';
 }
-export interface PopoverController { readonly open: boolean; show(): void; /** Focus that is inside the panel returns to the trigger; `restore` true or false decides it instead. */ close(restore?: boolean): void; destroy(): void }
+export interface PopoverController extends FocusableController { readonly open: boolean; show(): void; /** Focus that is inside the panel returns to the trigger; `restore` true or false decides it instead. */ close(restore?: boolean): void; destroy(): void }
 export function createPopover(root: HTMLElement, options: PopoverOptions = {}): PopoverController {
   return createDisclosure(root, options, open => { emit<'Popover'>(root, { openChangeComplete: open }); options.onOpenChangeComplete?.(open); });
 }
@@ -38,5 +39,5 @@ export function createDisclosure(root: HTMLElement, options: Omit<PopoverOptions
   scope.listen(root.ownerDocument, 'pointerdown', event => { if (!root.contains(event.target as Node | null)) close(false); });
   scope.listen(root, 'focusout', event => { const next = (event as FocusEvent).relatedTarget as Node | null; if (next && !root.contains(next)) close(false); });
   render(); if (open) settle();
-  return { get open() { return open; }, show, close, destroy() { if (scope.destroyed) return; if (open && panel.contains(root.ownerDocument.activeElement)) restoreFocus(trigger); scope.destroy(); } };
+  return { get open() { return open; }, show, close, focus: focusOn(scope, () => trigger), destroy() { if (scope.destroyed) return; if (open && panel.contains(root.ownerDocument.activeElement)) restoreFocus(trigger); scope.destroy(); } };
 }
