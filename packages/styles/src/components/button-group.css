@@ -24,9 +24,10 @@
 .hw-button-group[data-variant='attached'][data-orientation='vertical'] > hw-icon-button:last-child > .hw-button { border-end-start-radius:var(--hw-profile-control-radius,var(--hw-radius-md)); border-end-end-radius:var(--hw-profile-control-radius,var(--hw-radius-md)); }
 .hw-button-group > hw-icon-button:has(:focus-visible) { position:relative; z-index:1; }
 .hw-button-group[data-variant='attached'] > :is([aria-pressed='true'],hw-icon-button:has(> [aria-pressed='true'])) { z-index:1; }
-/* The ring of a joined button lies inside its edge, in the colour of its label, so no neighbour covers it. */
+/* The ring of a joined button lies inside its edge, in the colour of its label, so no neighbour covers it. A button
+   inside a field is not joined with it: see control-states.css. */
 :is(.hw-button-group[data-variant='attached'],.hw-input-group) .hw-button:focus-visible { outline-offset:calc(-1 * (var(--hw-focus-offset) + var(--hw-focus-width))); }
-:is(.hw-button-group[data-variant='attached'],.hw-input-group) .hw-button:focus-visible:not([aria-disabled='true']) { outline-color:currentColor; }
+:is(.hw-button-group[data-variant='attached'],.hw-input-group) .hw-button:focus-visible:not([aria-disabled='true'],:is(.hw-date-picker-control,.hw-password-control,.hw-search-control) > *) { outline-color:currentColor; }
 @media (forced-colors:active) {
   :is(.hw-button-group[data-variant='attached'],.hw-input-group) .hw-button:focus-visible:not([aria-disabled='true']) { outline-color:Highlight; }
 }

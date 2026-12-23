@@ -62,10 +62,10 @@ export function createFeedback(root: HTMLElement, options: FeedbackOptions = {})
     if (input) { input.value = value.helpful === null ? '' : value.helpful ? 'yes' : 'no'; input.disabled = originalDisabled || off; }
     if (status) { const message = sent && requireText('Feedback', 'successMessage', success()) ? success()! : ''; if (status.textContent !== message) status.textContent = message; }
   };
-  const notify = () => { emit(root, { value: copy(value) }); options.onValueChange?.(copy(value)); };
+  const notify = () => { emit<'Feedback'>(root, { value: copy(value) }); options.onValueChange?.(copy(value)); };
   const submit = () => {
     if (scope.destroyed || blocked(root) || value.helpful === null || (send && isDisabled(send))) return;
-    sent = true; render(); emit(root, { feedback: copy(value) }); options.onFeedback?.(copy(value));
+    sent = true; render(); emit<'Feedback'>(root, { feedback: copy(value) }); options.onFeedback?.(copy(value));
   };
   const select = (helpful: boolean) => {
     const button = helpful ? yes : no;

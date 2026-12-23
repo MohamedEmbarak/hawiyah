@@ -4,8 +4,10 @@ import { observeFormEvent, owningForm } from './form-reset.js';
 export type FieldValidationIssue =
   | 'valueMissing' | 'typeMismatch' | 'patternMismatch' | 'tooLong' | 'tooShort' | 'rangeUnderflow' | 'rangeOverflow' | 'stepMismatch' | 'badInput';
 
-// One field has one message, so the order decides which it is.
-const issues: readonly FieldValidationIssue[] = ['valueMissing', 'typeMismatch', 'patternMismatch', 'tooLong', 'tooShort', 'rangeUnderflow', 'rangeOverflow', 'stepMismatch', 'badInput'];
+// One field has one message, so the order decides which it is. A text that the browser cannot read, such as "1e" in a number
+// field or one part of a date, leaves the value empty, so a required field fails both constraints. The reader has typed
+// something, and Chrome and Safari then speak of the text too.
+const issues: readonly FieldValidationIssue[] = ['badInput', 'valueMissing', 'typeMismatch', 'patternMismatch', 'tooLong', 'tooShort', 'rangeUnderflow', 'rangeOverflow', 'stepMismatch'];
 
 /** The first constraint that the native control fails, or undefined. A custom validity is none of them: it is a text already,
  * and the control has it in `validationMessage`. */

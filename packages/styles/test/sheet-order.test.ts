@@ -22,6 +22,7 @@ const later: Record<string, string> = {
   'password-field': 'button',
   'portal-header': 'link',
   'service-card': 'card',
+  slider: 'range-slider',
   stepper: 'step-progress',
   switch: 'choice-control',
   'toggle-group': 'button',

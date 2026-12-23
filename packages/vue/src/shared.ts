@@ -13,6 +13,9 @@ interface FieldContext { id: string; labelId?: string; describedby?: string; inv
 const fieldKey: InjectionKey<ComputedRef<FieldContext>> = Symbol('hawiyah-field');
 /** The element of a printed heading: the level the application asked for, else the component's own; `nested` as in core normalizeHeadingLevel. */
 export const headingTag = (level: HeadingLevel | undefined, fallback: HeadingLevel, nested = 0) => `h${normalizeHeadingLevel(level, fallback, nested)}`;
+/** The properties of an element that hands CSS a value: the `style` that a server writes, and the same value once more after
+ * mounting. A content policy may refuse the attribute, hydration leaves it as it is, and the style object is always allowed. */
+export const cssValue = (name: `--hw-${string}`, value: string | number) => ({ style: { [name]: value }, onVnodeMounted: ({ el }: VNode) => { (el as HTMLElement).style.setProperty(name, String(value)); } });
 export function provideField(value: ComputedRef<FieldContext>) { provide(fieldKey, value); }
 export function joinIds(...values: unknown[]): string | undefined {
   const ids = values.filter(Boolean).flatMap(value => String(value).trim().split(/\s+/)).filter(Boolean);
@@ -75,6 +78,16 @@ export function useValue<T>(read: () => T | undefined, initial: T, emit: (value:
     void nextTick(() => { pending = undefined; });
   };
   return { value, asked, set, sync };
+}
+/** The toggle listener of a details element. The browser opens one by itself, for example when it finds text in it. When the
+ * application keeps its value then, no render follows, so the element is given the value again. */
+export function nativeToggle({ value, set }: Pick<ReturnType<typeof useValue<boolean>>, 'value' | 'set'>) {
+  return (event: Event) => {
+    const details = event.currentTarget as HTMLDetailsElement;
+    if (details.open === value.value) return;
+    set(details.open);
+    void nextTick(() => { if (details.open !== value.value) details.open = value.value; });
+  };
 }
 /** The listeners that write the held text back when the application refuses what the reader typed: the bound value then
  * stays as it was, so no render does it. Text in composition waits for its end, because a write would break it off. */

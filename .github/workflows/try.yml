@@ -85,6 +85,27 @@ jobs:
         if: always()
         run: node .github/try-report.mjs unit-3
         env: { OUTCOME: '${{ job.status }}' }
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with: { name: built }
+      - run: tar xzf built.tgz
+      - name: Run
+        run: |
+          (pnpm typecheck:fixtures && pnpm typecheck:playground) 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs types
+        env: { OUTCOME: '${{ job.status }}' }
   host-chromium:
     runs-on: ubuntu-latest
     timeout-minutes: 30

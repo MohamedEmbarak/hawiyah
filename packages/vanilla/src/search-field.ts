@@ -1,5 +1,5 @@
 import { observeFormReset, observeFieldValue } from '@hawiyah/core';
-import { createCleanup, getSearchSuggestions, isDisabled, requestSearchDialogClose, type SearchSuggestionMatch } from '@hawiyah/core/internal';
+import { createCleanup, getSearchSuggestions, hasText, isDisabled, requestSearchDialogClose, type SearchSuggestionMatch } from '@hawiyah/core/internal';
 import { markFailedSubmission } from './failed-submission.js';
 import { emit, ensureId, eventElement, nativeChange, readOnly, remember, required, requireText, templated, text, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
@@ -35,7 +35,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
   // The icon replaces the button's children below, so authored text is read first and kept as the name.
   const authored = button.getAttribute('aria-label')?.trim() || button.textContent?.trim() || undefined;
   const write = bindSettings(scope, root, 'SearchField', () => { if (status?.textContent) announce(); });
-  write(() => writeText(button, 'aria-label', 'SearchField', 'clearLabel', options.clearLabel ?? authored ?? text(root, 'clearLabel')));
+  write(() => writeText(button, 'aria-label', 'SearchField', 'clearLabel', text(root, 'clearLabel', [options.clearLabel, authored].find(hasText))));
   const resultsMessage = templated(root, 'getResultsMessage', options.getResultsMessage, (count: number) => ({ count }));
   button.setAttribute('aria-controls', ensureId(scope, input, 'search'));
   const icon = input.ownerDocument.createElement('span'); icon.className = 'hw-search-clear-icon'; icon.setAttribute('aria-hidden', 'true'); button.replaceChildren(icon);
@@ -127,7 +127,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
       if ((event as InputEvent).isComposing || composing || suppressSuggestions) close(); else renderSuggestions();
     }
     if (input.value === previous) return;
-    previous = input.value; emit(root, { value: input.value }); options.onValueChange?.(input.value);
+    previous = input.value; emit<'SearchField'>(root, { value: input.value }); options.onValueChange?.(input.value);
   };
   const dispatchChange = () => {
     const EventType = input.ownerDocument.defaultView?.Event;
@@ -162,7 +162,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
       event.preventDefault(); active = key.key === 'ArrowDown' ? (active + 1) % matches.length : (active < 0 ? matches.length - 1 : (active + matches.length - 1) % matches.length); updateActive();
     } else if (key.key === 'Enter') {
       if (open && active >= 0 && !blocked()) { event.preventDefault(); choose(active); }
-      else { const query = input.value.trim(); close(); if (query) { emit(root, { search: query }); options.onSearch?.(query); } }
+      else { const query = input.value.trim(); close(); if (query) { emit<'SearchField'>(root, { search: query }); options.onSearch?.(query); } }
     }
   });
   const optionFrom = (event: Event) => {
@@ -183,7 +183,7 @@ export function createSearchField(root: HTMLElement, options: SearchFieldOptions
   const reset = observeFormReset(input, () => {
     if (scope.destroyed) return;
     const changedValue = input.value !== previous; previous = input.value; composing = false; close(); renderBase();
-    if (changedValue) { emit(root, { value: input.value }); options.onValueChange?.(input.value); }
+    if (changedValue) { emit<'SearchField'>(root, { value: input.value }); options.onValueChange?.(input.value); }
   });
   scope.add(() => reset.destroy());
   const Observer = input.ownerDocument.defaultView?.MutationObserver;

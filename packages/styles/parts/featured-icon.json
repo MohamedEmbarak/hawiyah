@@ -1,5 +1,6 @@
 {
   "name": "Featured icon",
+  "note": "`brand` and `error`, the words of the Platforms Code, mean `primary` and `danger`.",
   "parts": [
     {
       "class": "hw-icon-background",
@@ -11,6 +12,9 @@
         "data-tone": ["primary", "neutral", "info", "success", "warning", "danger"],
         "data-style": ["light", "outline", "dark"],
         "data-shape": ["circle", "square"]
+      },
+      "authored": {
+        "data-tone": ["brand", "error"]
       },
       "since": "0.2.0"
     },

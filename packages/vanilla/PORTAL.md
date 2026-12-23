@@ -90,7 +90,8 @@ controller writes the label on a brand that is not a link (`a[href]`) and has no
 ```
 
 The skip link text is required content of the link (`skipLabel` in the framework
-adapters). `createPortalHeader` binds every `a.hw-skip-link` inside the header as a
+adapters); a link without words shows its `data-hw-skip-label`, else the `skipLabel`
+of `enhance`. `createPortalHeader` binds every `a.hw-skip-link` inside the header as a
 packaged fragment link through `createSkipLink`; a skip link elsewhere is bound
 with `data-hw="skip-link"` or `createSkipLink(link)`. The markup keeps
 `href="#portal-content"`; on interaction the href resolves to the current

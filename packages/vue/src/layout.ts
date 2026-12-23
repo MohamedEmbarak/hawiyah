@@ -5,7 +5,6 @@ import type { LayoutProps } from "@hawiyah/core";
 import type { WithNativeAttributes } from "./native-attributes.js";
 
 export const layoutProps = {
-  as: { type: String, default: "div" },
   gap: [Number, String, Object] as PropType<LayoutProps["gap"]>,
   padding: [Number, String, Object] as PropType<LayoutProps["padding"]>,
   align: String as PropType<LayoutProps["align"]>,

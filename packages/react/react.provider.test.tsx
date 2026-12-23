@@ -55,6 +55,17 @@ it('[react-provider-owner] reads and reports the texts of a drawer and of a date
   expect(reports.some(report => report.startsWith('Calendar.'))).toBe(false);
 });
 
+it('[react-provider-owner] reads and reports the texts of the header and the footer in a page shell under the shell', async () => {
+  const texts: HawiyahTexts = { ...english, components: { PortalLayout: { skipLabel: 'Skip to the service', menuLabel: 'Sections', externalLabel: 'new tab' }, PortalHeader: { skipLabel: 'Not this one', menuLabel: 'Not this one' }, PortalFooter: { externalLabel: 'Not this one' } } };
+  const page = <PortalLayout brand="Portal" navigationLabel="Main" headerProps={{ links: [{ label: 'Home', href: '/' }] }} footerProps={{ groups: [{ title: 'More', links: [{ label: 'Terms', href: '/terms', external: true }] }] }}>Content</PortalLayout>;
+  await render(<HawiyahProvider texts={texts}>{page}</HawiyahProvider>);
+  expect(all('.hw-skip-link, .hw-portal-menu-toggle, .hw-portal-footer .hw-sr-only').map(part => part.textContent!.trim())).toEqual(['Skip to the service', 'Sections', 'new tab']);
+  expect(warnings()).toEqual([]);
+  await render(page);
+  const reports = warnings().map(message => message.match(/^Hawiyah: (\w+) requires "(\w+)"/)!.slice(1));
+  for (const text of ['skipLabel', 'menuLabel', 'externalLabel']) expect(reports.find(report => report[1] === text)![0], text).toBe('PortalLayout');
+});
+
 it('[react-provider-two-parts] speaks two languages in two parts of a page, and a part keeps what it does not replace', async () => {
   const parts = <><Pagination label="Results" totalPages={9} defaultPage={5} /><DateFields label="Birth date" incompleteMessage="x" invalidMessage="x" /></>;
   await render(<HawiyahProvider texts={english} locale="en-GB" calendar="islamic-umalqura">

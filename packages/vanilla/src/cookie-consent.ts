@@ -15,11 +15,11 @@ export function createCookieConsent(root: HTMLElement, options: CookieConsentOpt
   let open = options.open ?? true;
   const setOpen = (next: boolean) => {
     if (scope.destroyed || open === next) return;
-    open = next; root.hidden = !open; emit(root, { open }); options.onOpenChange?.(open);
+    open = next; root.hidden = !open; emit<'CookieConsent'>(root, { open }); options.onOpenChange?.(open);
   };
   const choose = (choice: ConsentChoice) => {
     if (scope.destroyed || blocked(root) || (choice !== 'accepted' && choice !== 'rejected')) return;
-    emit(root, { consent: choice }); options.onConsent?.(choice); setOpen(false);
+    emit<'CookieConsent'>(root, { consent: choice }); options.onConsent?.(choice); setOpen(false);
   };
   scope.listen(root, 'click', event => { const button = eventElement(event)?.closest<HTMLElement>('[data-hw-consent]'); if (!button || !buttons.includes(button) || isDisabled(button)) return; const choice = button.dataset.hwConsent; if (choice === 'accepted' || choice === 'rejected') { event.preventDefault(); choose(choice); } });
   root.hidden = !open;

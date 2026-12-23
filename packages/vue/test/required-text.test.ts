@@ -180,9 +180,7 @@ it('names the layout and drawer inputs in their warnings', async () => {
   ]) });
   await nextTick();
   const messages = hawiyahWarnings(warn);
-  for (const name of ['secondaryLabel', 'breadcrumbLabel', 'footerLabel']) expect(messages.some(message => message.startsWith(`Hawiyah: PortalLayout requires "${name}"`))).toBe(true);
-  // `footerProps` are the props of PortalFooter, which reports a text that is missing in them.
-  expect(messages.some(message => message.startsWith('Hawiyah: PortalFooter requires "externalLabel"'))).toBe(true);
+  for (const name of ['secondaryLabel', 'breadcrumbLabel', 'footerLabel', 'externalLabel']) expect(messages.some(message => message.startsWith(`Hawiyah: PortalLayout requires "${name}"`))).toBe(true);
   expect(messages.some(message => message.startsWith('Hawiyah: Drawer requires "closeLabel"'))).toBe(true);
 });
 
