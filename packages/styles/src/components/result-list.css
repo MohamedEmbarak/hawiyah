@@ -37,8 +37,8 @@
 /* The picture follows the width of the list, not that of the window: in a list under 30rem one that says something takes a row
    of its own, and a decorative one has no size. The factor turns the difference into all or nothing. A size container would
    take the width of its content from the list, and hold the fixed panels of an entry. */
-.hw-result-image { flex: none; inline-size: clamp(10rem, (30rem - 100%) * 999, 100%); margin-inline-start: clamp(0rem, (100% - 30rem) * 999, var(--hw-space-4)); aspect-ratio: 3 / 2; border-radius: var(--hw-radius-md); object-fit: cover; }
-.hw-result-image:is([alt=''], :not([alt])) { inline-size: clamp(0rem, (100% - 30rem) * 999, 10rem); }
+.hw-result-image { --_hw-result-room: (100% - 30rem + 1px) * 999; flex: none; inline-size: min(100%, max(10rem, -1 * var(--_hw-result-room))); margin-inline-start: clamp(0rem, var(--_hw-result-room), var(--hw-space-4)); aspect-ratio: 3 / 2; border-radius: var(--hw-radius-md); object-fit: cover; }
+.hw-result-image:is([alt=''], :not([alt])) { inline-size: clamp(0rem, var(--_hw-result-room), 10rem); }
 
 .hw-result-list[data-variant='compact'] > .hw-result { padding-block: var(--hw-space-3); }
 .hw-result-list[data-variant='compact'] > .hw-result:first-child { padding-block-start: 0; }
@@ -53,6 +53,6 @@
 
 .hw-result-sections, .hw-result-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hw-space-8); }
 .hw-result-section { gap: var(--hw-space-4); }
-.hw-result-section-title { margin: 0; font-size: var(--hw-text-xl); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); }
+.hw-result-section-title { margin: 0; font-size: var(--hw-text-xl); font-weight: var(--hw-weight-semibold); line-height: var(--hw-leading-heading); overflow-wrap: anywhere; }
 
 @media print { .hw-result { break-inside: avoid; } }

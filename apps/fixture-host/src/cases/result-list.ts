@@ -26,7 +26,7 @@ const texts = (t: FixtureContext['t']) => {
   };
 };
 /** The search shows what an application adds to an entry. */
-const ofPermit = (look: string, item: HwResultListItem) => look === 'search' && item.id === 'permit';
+const ofPermit = (look: string, item: { id: string }) => look === 'search' && item.id === 'permit';
 
 const fixture: FixtureCase = {
   vanilla(root, { t }) {
@@ -46,8 +46,8 @@ const fixture: FixtureCase = {
     const { note, start, startPermit, lists } = texts(t);
     return mountReact(root, lists.map(({ look, ...list }) => h('div', { key: look, 'data-look': look }, h(ResultList, {
       ...list as { label: string; items: readonly HwResultListItem[] },
-      renderItem: (item: HwResultListItem) => ofPermit(look, item) && h('p', null, note),
-      renderActions: (item: HwResultListItem) => ofPermit(look, item) && h('button', { type: 'button', className: 'hw-button', 'data-variant': 'secondary', 'data-size': 'sm', 'aria-label': startPermit }, start),
+      renderItem: (item) => ofPermit(look, item) && h('p', null, note),
+      renderActions: (item) => ofPermit(look, item) && h('button', { type: 'button', className: 'hw-button', 'data-variant': 'secondary', 'data-size': 'sm', 'aria-label': startPermit }, start),
     }))));
   },
   vue(root, { t }) {

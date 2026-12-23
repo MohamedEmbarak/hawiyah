@@ -45,8 +45,9 @@ for (const adapter of ADAPTERS) {
     for (const lang of ['en', 'ar'] as const) for (const mode of ['light', 'dark'] as const) {
       await openCase(page, 'code-snippet', { adapters: [adapter], lang, mode });
       const area = listing(page, adapter, 'address');
-      // The padding above the code holds no letters. The code runs from left to right on every page.
-      const sides = async () => { const { left, top, width } = await box(area), row = await middleRow(page, await page.screenshot({ clip: { x: left, y: top + 2, width, height: 3 } })), centre = row[Math.round(row.length / 2)]; return [row[1] !== centre, row.at(-2) !== centre]; };
+      // The padding above the code holds no letters, and the round corners end before the fifth pixel. The code runs from left to
+      // right on every page.
+      const sides = async () => { const { left, top, width } = await box(area), row = await middleRow(page, await page.screenshot({ clip: { x: left, y: top + 2, width, height: 3 } })), centre = row[Math.round(row.length / 2)]; return [row[4] !== centre, row.at(-5) !== centre]; };
       await area.scrollIntoViewIfNeeded(); await expect(area).toHaveAttribute('data-overflow', 'end'); expect(await sides(), `${lang} ${mode}: at the start`).toEqual([false, true]);
       await area.evaluate((node) => { node.scrollLeft = 80; }); await expect(area).toHaveAttribute('data-overflow', 'both'); expect(await sides(), `${lang} ${mode}: between`).toEqual([true, true]);
       await area.evaluate((node) => { node.scrollLeft = node.scrollWidth; }); await expect(area).toHaveAttribute('data-overflow', 'start'); expect(await sides(), `${lang} ${mode}: at the end`).toEqual([true, false]);
