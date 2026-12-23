@@ -285,7 +285,7 @@ the value in the DGA theme.
 | `--hw-profile-helper-size` | `var(--hw-text-xs)` | The text size of the hint. `var(--hw-text-sm)` in the theme hawiyah. |
 | `--hw-profile-error-size` | `.75rem` | The text size of the error. `var(--hw-text-sm)` in the theme hawiyah. |
 | `--hw-icon-size` | `1.5rem` | Width and height; in a button 1.25rem, in a small one 1rem. |
-| `--hw-icon-image` | `none` | The picture of an own icon: `url(…)` of a one-colour SVG or PNG. |
+| `--hw-icon-image` | `linear-gradient(transparent, transparent)` | The picture of an own icon: `url(…)` of a one-colour SVG or PNG. Without one, nothing is drawn. |
 | `--hw-gap` | `var(--hw-space-4)` | The space between the items of a layout. `var(--hw-space-3)` in `hw-cluster`. |
 | `--hw-layout-gap` | `var(--hw-gap, var(--hw-space-4))` | The same space, written on the element itself; the prop `gap` sets it. |
 | `--hw-layout-gap-sm` | `initial` | The same from a window of 40rem. |

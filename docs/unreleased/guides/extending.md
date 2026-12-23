@@ -208,7 +208,7 @@ Three rules keep such a selector inside what the packages document.
 
 - Colours, corner radii, spacing and the sizes of controls come from the tokens and the documented variants. A rule that writes another value for one of them on a part takes the part out of the theme, the mode and the density, so it no longer fits its neighbours when one of them changes.
 - A state attribute that the list names, such as `aria-current` on the link of the current section, is there to be selected. The component writes it from its props, and the application writes only the attributes that the list marks as its own.
-- A class of the application goes on the component: `className` in React, and `class` in Vue and on the host element in Angular. No component takes classes or styles for its inner parts, so a rule starts at the class of the application, `request-page` above, and reaches the part by its listed class, `hw-content-nav` above.
+- A class of the application goes on the component itself, and in Angular on its host element. No component takes classes or styles for its inner parts, so a rule starts at the class of the application and reaches the part by its listed class, `hw-content-nav` above.
 
 ## What the packages do not support
 

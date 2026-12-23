@@ -22,8 +22,8 @@
     },
     {
       "name": "--hw-icon-image",
-      "default": "none",
-      "description": "The picture of an own icon: `url(…)` of a one-colour SVG or PNG.",
+      "default": "linear-gradient(transparent, transparent)",
+      "description": "The picture of an own icon: `url(…)` of a one-colour SVG or PNG. Without one, nothing is drawn.",
       "since": "0.2.0"
     }
   ]
