@@ -87,6 +87,7 @@ it('Angular announces the current timeline step and moves that marker when the s
   const fixture = TestBed.createComponent(HwTimelineComponent);
   cleanups.push(() => fixture.destroy());
   fixture.componentRef.setInput('label', 'Application stages');
+  fixture.componentRef.setInput('completeLabel', 'Complete'); fixture.componentRef.setInput('upcomingLabel', 'Not started');
   const update = (current: number) => {
     fixture.componentRef.setInput('items', ['Received', 'Review', 'Decision'].map((title, index) => ({
       id: `stage-${index}`, title, status: index === current ? 'current' : index < current ? 'complete' : 'upcoming',

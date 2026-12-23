@@ -206,7 +206,11 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
     input('getRemoveLabel', '(tag: string) => string', ['Required (vanilla: data-hw-remove-label="… {tag}")', 'مطلوب دائمًا (في Vanilla: data-hw-remove-label="… {tag}")']),
     input('requiredMessage', text, when('required is set', 'يُضبط required')),
   ],
-  timeline: [input('label', text, always)],
+  timeline: [
+    input('label', text, always),
+    input('completeLabel', text, when('an item has the status complete', 'يحمل أحد العناصر الحالة complete')),
+    input('upcomingLabel', text, when('an item has the status upcoming', 'يحمل أحد العناصر الحالة upcoming')),
+  ],
   'toast-region': [
     input('label', text, ['Required, or aria-label on the region', 'مطلوب دائمًا، أو aria-label على المنطقة']),
     input('getDismissLabel', '(toast) => string', when('a message can be dismissed (vanilla: data-hw-dismiss-label="… {title}", unless the button is named)', 'يمكن إغلاق الرسالة (في Vanilla: data-hw-dismiss-label="… {title}" ما لم يُسمَّ الزر)')),

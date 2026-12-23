@@ -65,6 +65,7 @@ const rows: [component: string, expected: string[], node: () => VNodeChild, step
   ['Stepper', ['completeLabel', 'upcomingLabel'], () => c(H.Stepper, { label: 's', items: [...options, { value: 'c', label: 'c' }], activeIndex: 1 })],
   ['SummaryList', ['getActionLabel', 'missingMessage'], () => c(H.SummaryList, { items: [{ id: '1', term: 't', actions: [{ value: 'c', label: 'getActionLabel' }] }], onAction: nothing })],
   ['Tabs', ['overflowLabel'], () => c(H.Tabs, { label: 't', overflow: 'menu', items: [{ value: 'a', label: 'A', content: 'A' }] })],
+  ['Timeline', ['completeLabel', 'upcomingLabel'], () => c(H.Timeline, { label: 't', items: [{ id: 'a', title: 'A', status: 'complete' }, { id: 'b', title: 'B', status: 'upcoming' }] })],
   ['TagInput', ['getRemoveLabel'], () => c(H.TagInput, { label: 't', defaultValue: ['x'] })],
   ['TagInput', ['requiredMessage'], () => c(H.TagInput, { label: 't', required: true })],
   ['ToastRegion', ['getDismissLabel'], () => c(H.ToastRegion, { label: 't', messages: [{ id: '1', message: 'Saved' }], onDismiss: nothing })],

@@ -844,14 +844,17 @@ no `dl`.
 #### Timeline
 
 Every item is `li.hw-timeline-item` with `data-state="complete|current|upcoming"`;
-the current step also carries `aria-current="step"`. The date is a `time` with
-`datetime` and application text.
+the current step also carries `aria-current="step"`. The other two say their state in a
+hidden text at the end of the title, which starts with a space. The date is a `time` with
+`datetime` and application text. The list says `role="list"`, because Safari leaves a list
+without list markers out of the accessibility tree. The timeline announces nothing: say a
+new entry in a status text of the page.
 
 ```html
-<ol class="hw-timeline">
-  <li class="hw-timeline-item" data-state="complete"><h3>Submitted</h3><time datetime="2026-10-27">27 October 2026</time><p>Received.</p></li>
-  <li class="hw-timeline-item" data-state="current" aria-current="step"><h3>Review</h3></li>
-  <li class="hw-timeline-item" data-state="upcoming"><h3>Decision</h3></li>
+<ol class="hw-timeline" role="list" aria-label="Request history">
+  <li class="hw-timeline-item" data-state="complete"><h3>Received<span class="hw-sr-only" data-hw-timeline-status> Complete</span></h3><time datetime="2026-10-27">27 October 2026</time><p>We have your request.</p></li>
+  <li class="hw-timeline-item" data-state="current" aria-current="step"><h3>In review</h3></li>
+  <li class="hw-timeline-item" data-state="upcoming"><h3>Decision<span class="hw-sr-only" data-hw-timeline-status> Not started</span></h3></li>
 </ol>
 ```
 

@@ -406,8 +406,8 @@ export const arabicExpandedGuides: Record<string, GuideInput> = {
   }),
   timeline: localized('timeline', {
     summary: 'عرض أحداث أو سجل إجراءات بترتيب مفهوم، مع تواريخ وأوصاف وحالة حالية أو مكتملة عند الحاجة.',
-    usage: `<ol class="hw-timeline" aria-label="سجل الطلب">
-  <li class="hw-timeline-item" data-state="complete"><h3>استلام الطلب</h3><time datetime="2026-10-27">27 أكتوبر 2026</time></li>
+    usage: `<ol class="hw-timeline" role="list" aria-label="سجل الطلب">
+  <li class="hw-timeline-item" data-state="complete"><h3>استلام الطلب<span class="hw-sr-only" data-hw-timeline-status> مكتملة</span></h3><time datetime="2026-10-27">27 أكتوبر 2026</time></li>
   <li class="hw-timeline-item" data-state="current" aria-current="step"><h3>المراجعة جارية</h3><p>يجري فحص المستندات الداعمة.</p></li>
 </ol>`,
     lifecycle: ['اعرض أحداثًا ثابتة الهوية بترتيب زمني أو إجرائي مقصود.', 'أضف الأحداث أو حدّثها من بيانات التطبيق المعتمدة؛ لا يتابع المكوّن طلبًا عن بُعد بمفرده.', 'أزل العرض مع الواجهة ونظّف استطلاع التطبيق للبيانات بصورة مستقلة.'],

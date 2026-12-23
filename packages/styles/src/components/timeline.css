@@ -1,10 +1,36 @@
+/* Timeline: the entries of a history or of a plan, in their order. One markup in the four adapters; static HTML needs no
+   script:
+   <ol class="hw-timeline" role="list" aria-label="Request history">
+     <li class="hw-timeline-item" data-state="complete">
+       <h3>Received<span class="hw-sr-only" data-hw-timeline-status> Complete</span></h3>
+       <time datetime="2026-10-27">27 October 2026</time>
+       <p>We have your request.</p>
+     </li>
+     <li class="hw-timeline-item" data-state="current" aria-current="step"><h3>In review</h3></li>
+     <li class="hw-timeline-item" data-state="upcoming"><h3>Decision<span class="hw-sr-only" data-hw-timeline-status> Not started</span></h3></li>
+   </ol>
+   The marker is a drawing, so a hidden word after the title says the state; aria-current says the current one. The role is
+   written because Safari takes a list without list markers out of the accessibility tree. */
 .hw-timeline { margin: 0; padding: 0; color: var(--hw-color-text); list-style: none; }
 .hw-timeline > li { position: relative; padding-inline-start: var(--hw-space-8); padding-block-end: var(--hw-space-6); }
 .hw-timeline > li::before { content: ''; position: absolute; inset-inline-start: 0.3125rem; inset-block-start: 0.6rem; inline-size: 0.625rem; block-size: 0.625rem; border: 2px solid var(--hw-color-surface); border-radius: 50%; background: var(--hw-color-border-strong); box-shadow: 0 0 0 1px var(--hw-color-border-strong); }
-.hw-timeline > li:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: 0.5625rem; inset-block: 1.5rem 0.3rem; inline-size: 1px; background: var(--hw-color-border); }
-.hw-timeline > li[data-state='complete']::before { background: var(--hw-color-primary); box-shadow: 0 0 0 1px var(--hw-color-primary); }
+.hw-timeline > li:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: 0.5625rem; inset-block: 1.6875rem .0625rem; inline-size: 1px; background: var(--hw-color-border); }
+.hw-timeline > li:is([data-state='complete'], [data-state='current'], [aria-current='step'])::before { box-sizing: border-box; inset-inline-start: .0625rem; inset-block-start: .1875rem; inline-size: 1.125rem; block-size: 1.125rem; }
+.hw-timeline > li[data-state='complete']::before { border: 0; background: var(--hw-color-primary-text); box-shadow: none; mask: url('../assets/icons/tick-02.svg') center / .75rem no-repeat exclude, linear-gradient(#000 0 0); }
+.hw-timeline > li:is([data-state='current'], [aria-current='step'])::before { border: .3125rem solid var(--hw-color-primary-text); background: var(--hw-color-surface); box-shadow: 0 0 0 3px var(--hw-color-primary-subtle-hover); }
 .hw-timeline time { display: block; color: var(--hw-color-text-muted); font-size: var(--hw-text-xs); }
 .hw-timeline-item :is(h1, h2, h3, h4, h5, h6) { margin-block: 0 var(--hw-space-1); font-size: var(--hw-text-md); font-weight: var(--hw-weight-medium); }
+.hw-timeline-item:is([data-state='current'], [aria-current='step']) > :is(h1, h2, h3, h4, h5, h6) { font-weight: var(--hw-weight-semibold); }
 .hw-timeline-item p { margin: 0; color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
-.hw-timeline > li[data-state='current']::before { background: var(--hw-color-primary); box-shadow: 0 0 0 3px var(--hw-color-primary-subtle); }
-.hw-timeline-item[aria-current='step']::before { background: var(--hw-color-primary); box-shadow: 0 0 0 3px var(--hw-color-primary-subtle); }
+@media print {
+  /* The markers and the line are backgrounds, which a browser leaves out on paper unless it is told not to. Chromium prints no
+     mask that excludes a shape, so the check mark stands in a ring instead of being cut out of the disc. */
+  .hw-timeline > li::before, .hw-timeline > li::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hw-timeline > li[data-state='complete']::before { mask: url('../assets/icons/tick-02.svg') center / .75rem no-repeat, radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px)); }
+  .hw-timeline > li { break-inside: avoid; }
+}
+@media (forced-colors: active) {
+  /* Forced colours paint every background in the colour of the page, so the disc around the cut-out check mark and the line would be gone. */
+  .hw-timeline > li[data-state='complete']::before, .hw-timeline > li:not(:last-child)::after { background: CanvasText; forced-color-adjust: none; }
+  .hw-timeline > li:is([data-state='current'], [aria-current='step'])::before { border-color: CanvasText; }
+}

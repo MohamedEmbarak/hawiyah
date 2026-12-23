@@ -65,6 +65,7 @@ const rows: [component: string, expected: string[], node: ReactNode, step?: () =
   ['Stepper', ['completeLabel', 'upcomingLabel'], <H.Stepper label="s" items={[...options, { value: 'c', label: 'c' }]} activeIndex={1} />],
   ['SummaryList', ['getActionLabel', 'missingMessage'], <H.SummaryList items={[{ id: '1', term: 't', actions: [{ value: 'c', label: 'getActionLabel' }] }]} onAction={nothing} />],
   ['Tabs', ['overflowLabel'], <H.Tabs label="t" overflow="menu" items={[{ value: 'a', label: 'A', content: 'A' }]} />],
+  ['Timeline', ['completeLabel', 'upcomingLabel'], <H.Timeline label="t" items={[{ id: 'a', title: 'A', status: 'complete' }, { id: 'b', title: 'B', status: 'upcoming' }]} />],
   ['TagInput', ['getRemoveLabel'], <H.TagInput label="t" defaultValue={['x']} />],
   ['TagInput', ['requiredMessage'], <H.TagInput label="t" required />],
   ['ToastRegion', ['getDismissLabel'], <H.ToastRegion label="t" messages={[{ id: '1', message: 'Saved' }]} onDismiss={nothing} />],

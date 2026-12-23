@@ -66,6 +66,7 @@ const rows: [component: string, expected: string[], template: string, step?: () 
   ['Stepper', ['completeLabel', 'upcomingLabel'], `<hw-stepper label="s" [items]="three" [activeIndex]="1" />`],
   ['SummaryList', ['getActionLabel', 'missingMessage'], `<hw-summary-list [items]="[{ id: '1', term: 't', actions: [{ value: 'c', label: 'getActionLabel' }] }]" (action)="nothing()" />`],
   ['Tabs', ['overflowLabel'], `<hw-tabs label="t"><hw-tab value="a" label="A">A</hw-tab></hw-tabs>`],
+  ['Timeline', ['completeLabel', 'upcomingLabel'], `<hw-timeline label="t" [items]="[{ id: 'a', title: 'A', status: 'complete' }, { id: 'b', title: 'B', status: 'upcoming' }]" />`],
   ['TagInput', ['getRemoveLabel'], `<hw-tag-input label="t" [value]="['x']" />`],
   ['TagInput', ['requiredMessage'], `<hw-tag-input label="t" required />`],
   ['ToastRegion', ['getDismissLabel'], `<hw-toast-region label="t" [messages]="[{ id: '1', message: 'Saved' }]" (dismissed)="nothing()" />`],

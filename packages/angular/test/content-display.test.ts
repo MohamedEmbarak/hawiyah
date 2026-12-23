@@ -67,15 +67,15 @@ describe('Timeline', () => {
   const items = [{ id: 'received', title: 'Received', description: 'We have your request.', dateTime: '2026-10-27', dateLabel: '27 October 2026', status: 'complete' }, { id: 'review', title: 'In review', status: 'current' }, { id: 'decision', title: 'Decision', status: 'upcoming' }];
 
   it('[TIMELINE-01][content-display-16] every li has class hw-timeline-item; its children are h3, time, p in that order', () => {
-    const { root } = page(`<hw-timeline label="Request history" [items]="items" />`, { items });
+    const { root } = page(`<hw-timeline label="Request history" completeLabel="Complete" upcomingLabel="Not started" [items]="items" />`, { items });
     const entries = [...root.querySelectorAll('ol.hw-timeline > li')];
     expect(entries.map(entry => entry.className)).toEqual(['hw-timeline-item', 'hw-timeline-item', 'hw-timeline-item']);
     expect(contentOf(entries[0]!).map(node => (node as Element).localName)).toEqual(['h3', 'time', 'p']); expect(contentOf(entries[1]!).map(node => (node as Element).localName)).toEqual(['h3']);
   });
 
   it('[SHAPE-01] one fixture passed unchanged renders the text, the data-state values, aria-current on the current item and datetime', () => {
-    const { root } = page(`<hw-timeline label="Request history" [items]="items" />`, { items });
-    expect(markup(root.querySelector('ol')!)).toBe('<ol aria-label="Request history" class="hw-timeline"><li class="hw-timeline-item" data-state="complete"><h3>Received</h3><time datetime="2026-10-27">27 October 2026</time><p>We have your request.</p></li><li aria-current="step" class="hw-timeline-item" data-state="current"><h3>In review</h3></li><li class="hw-timeline-item" data-state="upcoming"><h3>Decision</h3></li></ol>');
+    const { root } = page(`<hw-timeline label="Request history" completeLabel="Complete" upcomingLabel="Not started" [items]="items" />`, { items });
+    expect(markup(root.querySelector('ol')!)).toBe('<ol aria-label="Request history" class="hw-timeline" role="list"><li class="hw-timeline-item" data-state="complete"><h3>Received<span class="hw-sr-only" data-hw-timeline-status=""> Complete</span></h3><time datetime="2026-10-27">27 October 2026</time><p>We have your request.</p></li><li aria-current="step" class="hw-timeline-item" data-state="current"><h3>In review</h3></li><li class="hw-timeline-item" data-state="upcoming"><h3>Decision<span class="hw-sr-only" data-hw-timeline-status=""> Not started</span></h3></li></ol>');
   });
 
   it('[TIMELINE-02] a dateTime without dateLabel renders no time element and no raw date; a dateLabel alone renders a time without datetime', () => {
@@ -86,7 +86,7 @@ describe('Timeline', () => {
   });
 
   it('[SHAPE-01] items are keyed by id: reordering moves the rendered elements', () => {
-    const { root, update } = page(`<hw-timeline label="History" [items]="items" />`, { items });
+    const { root, update } = page(`<hw-timeline label="History" completeLabel="Complete" upcomingLabel="Not started" [items]="items" />`, { items });
     const first = root.querySelector('li')!; update({ items: [items[1]!, items[0]!, items[2]!] });
     expect([...root.querySelectorAll('li')].indexOf(first)).toBe(1);
   });

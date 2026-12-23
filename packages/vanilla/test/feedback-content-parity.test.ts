@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCookieConsent, createFeedback, createToastRegion, enhance } from '../src/index.js';
+import { contentMarkup, requestHistoryMarkup } from '../../core/test/fixtures/content-markup.js';
 
 // Vanilla fixtures of the cross-adapter feedback, content and service-pattern cases: the documented authored markup and its controllers.
 let warn: ReturnType<typeof vi.spyOn>;
@@ -141,7 +142,7 @@ describe('content display (authored markup)', () => {
     const root = documented('Timeline').firstElementChild!;
     expect([root.localName, root.className]).toEqual(['ol', 'hw-timeline']);
     expect(shape(root.children[0]!)).toEqual(['h3', 'time', 'p']); expect([...root.children].map(node => [node.className, node.getAttribute('data-state'), node.getAttribute('aria-current')])).toEqual([['hw-timeline-item', 'complete', null], ['hw-timeline-item', 'current', 'step'], ['hw-timeline-item', 'upcoming', null]]);
-    expect(root.querySelector('time')!.getAttribute('datetime')).toBe('2026-10-27');
+    expect(contentMarkup(root)).toBe(requestHistoryMarkup);
     for (const state of ['complete', 'current']) expect(stylesheet).toMatch(new RegExp(`hw-timeline[^{]*\\[data-state='${state}'\\]`, 'u'));
   });
   it('[SHAPE-01] [NOTIFICATION-01] [NOTIFICATION-06] the documented NotificationList: labelled by its h2, h3 titles, data-state, one link, one time, the unread badge', () => {

@@ -105,14 +105,15 @@ function timelineRecipe(locale: Locale, typed: boolean): ContentProjectRecipe {
     {id: 'review', title: ar ? 'مراجعة المستندات' : 'Document review', description: ar ? 'هذه هي المرحلة الحالية.' : 'This is the current stage.', date: '2026-10-29'},
     {id: 'decision', title: ar ? 'إصدار القرار' : 'Decision', description: ar ? 'تبدأ بعد اكتمال المراجعة.' : 'Begins after the review is complete.', date: '2026-11-02'},
   ];
-  const states = ['complete', 'current', 'upcoming'];
+  const states = ['complete', 'current', 'upcoming'], complete = ar ? 'مكتملة' : 'Complete', upcoming = ar ? 'لم تبدأ' : 'Not started';
+  const words = [complete, '', upcoming].map(word => word && `<span class="hw-sr-only" data-hw-timeline-status> ${word}</span>`);
   const items = stages.map(({date, ...stage}, index) => ({...stage, dateTime: date, dateLabel: date, status: states[index]}));
   return {
     ...declarations('stages', items, typed),
-    vanilla: `<ol class="hw-timeline" aria-label="${label}">\n${stages.map((stage, index) => `  <li class="hw-timeline-item" data-state="${states[index]}"${index === 1 ? ' aria-current="step"' : ''}>\n    <h3>${stage.title}</h3><p>${stage.description}</p><time datetime="${stage.date}">${stage.date}</time>\n  </li>`).join('\n')}\n</ol>`,
-    react: `<Timeline label="${label}" items={stages} />`,
-    vue: `<Timeline label="${label}" :items="stages" />`,
-    angular: `<hw-timeline label="${label}" [items]="stages" />`,
+    vanilla: `<ol class="hw-timeline" role="list" aria-label="${label}">\n${stages.map((stage, index) => `  <li class="hw-timeline-item" data-state="${states[index]}"${index === 1 ? ' aria-current="step"' : ''}>\n    <h3>${stage.title}${words[index]}</h3><p>${stage.description}</p><time datetime="${stage.date}">${stage.date}</time>\n  </li>`).join('\n')}\n</ol>`,
+    react: `<Timeline label="${label}" completeLabel="${complete}" upcomingLabel="${upcoming}" items={stages} />`,
+    vue: `<Timeline label="${label}" complete-label="${complete}" upcoming-label="${upcoming}" :items="stages" />`,
+    angular: `<hw-timeline label="${label}" completeLabel="${complete}" upcomingLabel="${upcoming}" [items]="stages" />`,
   };
 }
 
