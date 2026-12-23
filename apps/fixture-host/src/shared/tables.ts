@@ -60,7 +60,7 @@ function markup(t: Translate, stack: boolean): string {
 <th scope="col" ${column(5)}>${text.alerts}</th>
 <th scope="col" ${column(6)}${end}><span class="hw-sr-only">${text.actions}</span></th></tr></thead>
 <tbody>${rows.map((row, index) => `<tr data-hw-row-key="${row.id}"><td class="hw-table-expand"${held}>${expander(text.details(row))}</td>
-<td class="hw-table-select"${held}><label class="hw-table-select-target"><input class="hw-checkbox" type="checkbox" value="${row.id}" aria-label="${text.select(row)}"${row.closed ? ` aria-disabled="true" aria-describedby="vanilla-reason-${index}"` : ''}></label></td>
+<td class="hw-table-select"${held}><label class="hw-table-select-target"><input class="hw-checkbox" type="checkbox" value="${row.id}" aria-label="${text.select(row)}"${row.id === 'REQ-1008' ? ' checked' : ''}${row.closed ? ` aria-disabled="true" aria-describedby="vanilla-reason-${index}"` : ''}></label></td>
 <th scope="row" id="vanilla-row-${index}"${held}>${row.id}${row.closed ? `<span class="hw-table-reason" id="vanilla-reason-${index}">${text.reason}</span>` : ''}</th><td>${row.service}</td><td>${row.place}</td>
 <td data-nowrap="true" data-hw-sort-value="${row.day}">${text.date(row.day)}</td>
 <td data-numeric="true"${row.fee === null ? '' : ` data-hw-sort-value="${row.fee}"`}>${row.fee === null ? `<span class="hw-table-missing">${text.missingMessage}</span>` : text.amount(row.fee)}</td>

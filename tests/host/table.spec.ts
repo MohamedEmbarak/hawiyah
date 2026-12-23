@@ -4,8 +4,9 @@ import { qualityCases } from './quality';
 import { ADAPTERS, box, computed, middleRow, openCase, section, type Adapter } from './support';
 
 const CASES = ['table', 'data-table', 'table-stack', 'data-table-choice'] as const;
-// The boxes and the radio of a row are pressed through the label that fills their cell.
-for (const id of CASES) qualityCases(id);
+// The icon button of Angular writes its shape and an empty value. Authored markup holds the closed details, which the other
+// adapters render when a reader opens them.
+for (const id of CASES) qualityCases(id, { ignoreAttributes: ['data-shape', 'value'], leaveOut: ['.hw-table-details[hidden]'] });
 
 const area = (page: Page, adapter: Adapter, index = 0) => section(page, adapter).locator('.hw-table-wrap').nth(index);
 const wide = { width: 900, height: 900 };

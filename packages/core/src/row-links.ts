@@ -25,12 +25,12 @@ const isEntry = ({ cells }: HTMLTableRowElement) => !(cells.length === 1 && cell
 export function bindRowLinks(table: HTMLElement): RowLinks {
   const view = getView(table); if (!view) return { destroy() {} };
   const own = () => table.localName === 'table' ? table : table.querySelector('table');
-  const report = (row: HTMLElement) => {
-    const text = row.textContent.replace(/\s+/g, ' ').trim().slice(0, 60);
+  const report = (row: HTMLTableRowElement) => {
+    const text = Array.from(row.cells, cell => cell.textContent).join(' ').replace(/\s+/g, ' ').trim().slice(0, 60);
     warnInDevelopment(`row-link\0${text}`, `Hawiyah: a press on a row of this table opens the entry of the row, but the row "${text}" has no link. Write one in its row header cell, or give the link data-hw-row-link.`);
   };
   /** The row that a press belongs to, unless something in the row is pressed for its own sake. */
-  const pressed = ({ target, defaultPrevented }: Event): HTMLElement | undefined => {
+  const pressed = ({ target, defaultPrevented }: Event): HTMLTableRowElement | undefined => {
     const node = target as Node | null; const element = node?.nodeType === 1 ? node as Element : node?.parentElement;
     const row = defaultPrevented ? undefined : element?.closest<HTMLTableRowElement>(ROW);
     if (!element || !row || row.closest('table') !== own() || !isEntry(row)) return undefined;

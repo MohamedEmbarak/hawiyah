@@ -69,11 +69,11 @@ for (const adapter of ADAPTERS) {
     await openCase(page, 'data-table', { adapters: [adapter], viewport: WIDE });
     const button = area(page, adapter).locator('[data-hw-sort="fee"]');
     await button.focus(); await page.keyboard.press('Enter');
-    expect(await order(page, adapter)).toEqual(['REQ-1022', 'REQ-1050', 'REQ-1015', 'REQ-1043', 'REQ-1029', 'REQ-1001', 'REQ-1036', 'REQ-1008']);
+    await expect.poll(() => order(page, adapter)).toEqual(['REQ-1022', 'REQ-1050', 'REQ-1015', 'REQ-1043', 'REQ-1029', 'REQ-1001', 'REQ-1036', 'REQ-1008']);
     await expect(button).toBeFocused(); await expect(area(page, adapter).locator('th[aria-sort="ascending"]')).toHaveCount(1);
     // The value without a fee stands last in both directions.
     await page.keyboard.press('Enter');
-    expect(await order(page, adapter)).toEqual(['REQ-1036', 'REQ-1001', 'REQ-1029', 'REQ-1043', 'REQ-1015', 'REQ-1050', 'REQ-1022', 'REQ-1008']);
+    await expect.poll(() => order(page, adapter)).toEqual(['REQ-1036', 'REQ-1001', 'REQ-1029', 'REQ-1043', 'REQ-1015', 'REQ-1050', 'REQ-1022', 'REQ-1008']);
     const open = area(page, adapter).locator('.hw-table-details').filter({ visible: true });
     await expect(open).toHaveCount(1); expect(await open.evaluate((row) => row.previousElementSibling!.querySelector('th')!.textContent)).toContain('REQ-1001');
     expect(await reported(page, adapter)).toEqual([{ sort: { sortKey: 'fee', sortDirection: 'ascending' } }, { sort: { sortKey: 'fee', sortDirection: 'descending' } }]);

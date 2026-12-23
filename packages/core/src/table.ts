@@ -3,6 +3,7 @@
 import { getView } from './browser-view.js';
 import { createCleanup } from './cleanup.js';
 import { pixels, removeProperties, writeProperty } from './custom-properties.js';
+import { focusedBeside } from './dialog.js';
 import type { Option } from './options.js';
 import { observeOverflow } from './overflow.js';
 import type { OverflowEdges, OverflowObserver } from './overflow.js';
@@ -199,7 +200,7 @@ export function observeTableArea(area: HTMLElement, onChange: (area: TableArea) 
   const scope = createCleanup(); let inline: OverflowEdges | undefined; let block: OverflowEdges | undefined; let last: TableArea | undefined;
   const report = () => {
     if (scope.destroyed || inline === undefined) return;
-    const holdsFocus = !!last?.scrolls && area.matches(':focus');
+    const holdsFocus = !!last?.scrolls && focusedBeside(area) === area;
     const scrolls = inline !== 'none' || (block !== undefined && block !== 'none') || holdsFocus;
     if (last && last.overflow === inline && last.scrolls === scrolls) return;
     last = { overflow: inline, scrolls }; onChange(last);

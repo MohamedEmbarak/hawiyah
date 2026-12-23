@@ -105,11 +105,12 @@ boundary, not a simulated implementation.
   content application-owned. Ordinary selection scrolls locally without changing
   the host route; disabled items, keyboard focus and reduced motion are preserved.
   Framework adapters own their DOM and observer cleanup.
-- DataTable: native table with sortable column headers and aria-sort. Columns
-  {key,label,cell?,sortable?,rowHeader?}; rows record values; the sort state is
-  `sortKey` and `sortDirection`. Sorting is stable and uses the
-  required `locale`; `emptyMessage` is required. No
-  virtualization/editing claim. Existing Table remains fully composable.
+- DataTable: native table with sortable column headers and aria-sort, chosen rows,
+  details, groups and totals. Columns {key,label,cell?,sortable?,rowHeader?} and
+  more, shared with Table; the sort state is `sortKey` and `sortDirection`, the lists
+  of keys are `selectedKeys`, `expandedKeys` and `collapsedGroups`. Sorting is stable
+  and uses the required `locale`; `emptyMessage` is required. No
+  virtualization/editing claim. Table remains fully composable.
 - National patterns are configurable ordinary content. Do not invent government
   seals, trust verification, actual identity verification or backend integrations.
 - PortalHeader: native page-link disclosure below 48rem; Escape closes with

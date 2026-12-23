@@ -59,7 +59,7 @@ th[aria-sort='descending'] .hw-table-sort-icon::before { mask-image: url('../ass
    stays in view has its own. */
 :where(.hw-table > * > tr > .hw-table-select) { position: relative; }
 .hw-table > * > tr > :is(.hw-table-expand, .hw-table-select) { inline-size: var(--hw-table-control-inline-size, 3rem); min-inline-size: var(--hw-table-control-inline-size, 3rem); padding: 0; text-align: center; }
-.hw-table-select > .hw-table-select-target { position: static; display: grid; place-items: center; cursor: pointer; }
+.hw-table-select > .hw-table-select-target { position: static; display: grid; place-items: center; min-block-size: 1.5rem; cursor: pointer; }
 .hw-table-select-target::after { content: ''; position: absolute; inset: 0; }
 .hw-table-expand > .hw-button { vertical-align: middle; }
 .hw-table-expand > .hw-button > .hw-icon { transition: transform var(--hw-duration-fast); }
