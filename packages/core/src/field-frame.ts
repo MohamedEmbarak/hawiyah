@@ -56,7 +56,7 @@ const written = <T>(content: T): T | undefined => hasText(content) ? content : u
 /** Whether the application writes a label, a hint or an error in `given`, an empty one included. The control then has its frame
  * from the first render on: one that came with the first message would replace the control and take its focus and its text.
  * Inside a Field an undefined label is none, because the Field names the control. */
-export const isDecorated = (given: FieldDecoration<unknown>, inField: boolean): boolean =>
+export const isDecorated = (given: object, inField: boolean): boolean =>
   'hint' in given || 'error' in given || 'label' in given && (given.label !== undefined || !inField);
 
 /** The one rule of a labelled control: from what stands around it, its own state and the Field around it follow its id, its
