@@ -1,10 +1,10 @@
 // Shared by the server-rendering test, the hydration test and the script that renders
 // the pages for hydration in a separate process. Plain erasable TypeScript: Node runs it as is.
 import '@angular/compiler';
+import { layoutCases } from '../../../core/test/fixtures/layout-cases.ts';
 import { Component, inject, PendingTasks, type Type } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import * as hawiyah from '@hawiyah/angular';
-import { layoutCases } from '../../../core/test/fixtures/layout-cases.ts';
 
 /** Every exported class that Angular can place in a template, keyed by export name. */
 export const declarations = Object.entries(hawiyah).flatMap(([name, value]) => {
@@ -14,6 +14,13 @@ export const declarations = Object.entries(hawiyah).flatMap(([name, value]) => {
   return definition?.selectors.length ? [{ name, type: value as unknown as Type<object> }] : [];
 });
 export const valueControls = declarations.filter(({ type }) => typeof type.prototype.writeValue === 'function').map(({ name }) => name);
+
+/** Every layout with the values that React and Vue are tested with. */
+const layoutTemplate = layoutCases.map(({ layout, props, attributes = {} }, index) => {
+  const tag = props.as ?? (layout === 'Section' ? 'section' : undefined), element = tag ?? `hw-${layout.replace(/\B[A-Z]/g, letter => `-${letter}`).toLowerCase()}`;
+  const own = Object.entries(attributes).map(([name, value]) => ` ${name}="${value}"`).join(''), inputs = Object.keys(props).filter(name => name !== 'as').map(name => ` [${name}]="cases[${index}].props.${name}"`).join('');
+  return `<${element}${tag ? ` ${layout === 'Sidebar' ? 'hwSidebarLayout' : `hw${layout}`}` : ''}${own}${inputs}></${element}>`;
+}).join('');
 
 const cities = [{ value: 'riyadh', label: 'Riyadh' }, { value: 'jeddah', label: 'Jeddah' }, { value: 'dammam', label: 'Dammam', disabled: true }];
 const links = [{ label: 'Home', href: 'https://example.org/', current: true }, { label: 'Services', href: 'https://example.org/services' }];
@@ -81,13 +88,6 @@ export const controlScenarios: Scenario[] = Object.entries(controls).flatMap(([n
     { name: `${control.tag} with formControl`, covers: [name], state, template: `${open} [formControl]="control" /><fieldset disabled>${open} [disabled]="true" /></fieldset>` },
   ];
 });
-
-/** Every layout with the values that React and Vue are tested with. */
-const layoutTemplate = layoutCases.map(({ layout, props, attributes = {} }, index) => {
-  const tag = props.as ?? (layout === 'Section' ? 'section' : undefined), element = tag ?? `hw-${layout.replace(/\B[A-Z]/g, letter => `-${letter}`).toLowerCase()}`;
-  const own = Object.entries(attributes).map(([name, value]) => ` ${name}="${value}"`).join(''), inputs = Object.keys(props).filter(name => name !== 'as').map(name => ` [${name}]="cases[${index}].props.${name}"`).join('');
-  return `<${element}${tag ? ` ${layout === 'Sidebar' ? 'hwSidebarLayout' : `hw${layout}`}` : ''}${own}${inputs}></${element}>`;
-}).join('');
 
 export const scenarios: Scenario[] = [
   ...controlScenarios,
