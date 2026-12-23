@@ -22,7 +22,6 @@
 .hw-icon[data-icon='checkmark-circle-02'] { --hw-icon-image: url('./assets/icons/checkmark-circle-02.svg'); }
 .hw-icon[data-icon='thumbs-up'] { --hw-icon-image: url('./assets/icons/thumbs-up.svg'); }
 .hw-icon[data-icon='thumbs-down'] { --hw-icon-image: url('./assets/icons/thumbs-down.svg'); }
-
 /* Opt in only for semantic forward/back; physical directions retain their meaning.
    The list matches directionalOptIn in assets/icons/provenance.json. */
 .hw-icon:is([data-icon='arrow-left-01'], [data-icon='arrow-right-01'], [data-icon='arrow-left-02'], [data-icon='arrow-right-02'], [data-icon='arrow-up-right-01'])[data-directional='true'] {
@@ -37,25 +36,15 @@
   :where(button, a)[aria-disabled='true'] .hw-icon,
   button:disabled .hw-icon { background-color: GrayText; }
 }
-
 .hw-icon[data-icon="link-04"] { --hw-icon-image: url("./assets/icons/link-04.svg"); }
-
 .hw-icon[data-icon="lock-password"] { --hw-icon-image: url("./assets/icons/lock-password.svg"); }
-
 .hw-icon[data-icon="arrow-up-01"] { --hw-icon-image: url("./assets/icons/arrow-up-01.svg"); }
-
 .hw-icon[data-icon="arrow-up-right-01"] { --hw-icon-image: url("./assets/icons/arrow-up-right-01.svg"); }
-
 .hw-icon[data-icon="link-square-02"] { --hw-icon-image: url("./assets/icons/link-square-02.svg"); }
-
 .hw-icon[data-icon="information-circle"] { --hw-icon-image: url("./assets/icons/information-circle.svg"); }
-
 .hw-icon[data-icon="alert-02"] { --hw-icon-image: url("./assets/icons/alert-02.svg"); }
-
 .hw-icon[data-icon="cancel-circle"] { --hw-icon-image: url("./assets/icons/cancel-circle.svg"); }
-
 .hw-icon[data-icon="minus-sign-circle"] { --hw-icon-image: url("./assets/icons/minus-sign-circle.svg"); }
-
 .hw-icon[data-icon="add-01"] { --hw-icon-image: url("./assets/icons/add-01.svg"); }
 .hw-icon[data-icon="minus-sign"] { --hw-icon-image: url("./assets/icons/minus-sign.svg"); }
 .hw-icon[data-icon="tick-02"] { --hw-icon-image: url("./assets/icons/tick-02.svg"); }
@@ -66,7 +55,6 @@
 .hw-icon[data-icon="arrow-right-02"] { --hw-icon-image: url("./assets/icons/arrow-right-02.svg"); }
 .hw-icon[data-icon="arrow-data-transfer-vertical"] { --hw-icon-image: url("./assets/icons/arrow-data-transfer-vertical.svg"); }
 .hw-icon[data-icon="star"] { --hw-icon-image: url("./assets/icons/star.svg"); }
-
 /* Every shipped icon file has a rule. Direction, media and brand artwork keep
    their physical orientation; none of these opts into mirroring. */
 .hw-icon[data-icon="calendar-03"] { --hw-icon-image: url("./assets/icons/calendar-03.svg"); }
@@ -100,3 +88,8 @@
 .hw-icon[data-icon="sun-03"] { --hw-icon-image: url("./assets/icons/sun-03.svg"); }
 .hw-icon[data-icon="translate"] { --hw-icon-image: url("./assets/icons/translate.svg"); }
 .hw-icon[data-icon="upload-01"] { --hw-icon-image: url("./assets/icons/upload-01.svg"); }
+.hw-icon[data-size='sm'] { --hw-icon-context-size:0.875rem; }
+.hw-icon[data-size='md'] { --hw-icon-context-size:1.25rem; }
+.hw-icon[data-size='lg'] { --hw-icon-context-size:1.5rem; }
+.hw-icon[data-size='xl'] { --hw-icon-context-size:1.875rem; }
+.hw-icon[data-size='2xl'] { --hw-icon-context-size:3rem; }

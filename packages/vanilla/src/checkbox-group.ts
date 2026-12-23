@@ -1,5 +1,5 @@
 import { createChoiceGroup } from './choice-group.js';
-import type { ValueController } from './controls.js';
+import type { ValueController } from './value-controller.js';
 import { text, validityMessage } from './dom.js';
 
 /** The name is the authored legend, an authored aria-label or aria-labelledby, or `label` (data-hw-label), written as

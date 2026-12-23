@@ -1,8 +1,8 @@
 'use client';
 import type { ComponentPropsWithRef, CSSProperties } from 'react';
 import { getStepProgressState } from '@hawiyah/core/internal';
-import { Stepper } from './display.js';
-import type { StepItem } from './display.js';
+import { Stepper } from './stepper.js';
+import type { StepItem } from './stepper.js';
 import { cx, rootLabel, StepperOwner, text } from './shared.js';
 import type { RootName } from './shared.js';
 

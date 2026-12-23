@@ -1,8 +1,8 @@
 import { afterEach, expect, it } from 'vitest';
 import { createApp, h, nextTick, ref } from 'vue';
 import type { App } from 'vue';
-import { Stepper } from '../src/display.js';
-import type { StepItem } from '../src/display.js';
+import { Stepper } from '../src/stepper.js';
+import type { StepItem } from '../src/stepper.js';
 import { stepperText } from './texts.js';
 
 const apps: App[] = [];

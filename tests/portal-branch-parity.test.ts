@@ -8,10 +8,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createApp, createSSRApp, h, nextTick } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { PortalHeader as ReactHeader } from '../packages/react/src/expanded-content';
+import { PortalHeader as ReactHeader } from '../packages/react/src/portal-header';
 import { PortalLayout as ReactLayout } from '../packages/react/src/portal';
-import { PortalLayout as VueLayout } from '../packages/vue/src/portal';
-import { PortalHeader as VueHeader } from '../packages/vue/src/patterns';
+import { PortalLayout as VueLayout } from '../packages/vue/src/portal-layout';
+import { PortalHeader as VueHeader } from '../packages/vue/src/portal-header';
 
 const items = [
   { label: 'الخدمات', href: '#services', current: true, groups: [

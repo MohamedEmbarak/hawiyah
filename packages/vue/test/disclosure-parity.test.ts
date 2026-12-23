@@ -3,8 +3,10 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, type App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
-import { Accordion, Pagination } from '../src/display.js';
-import { Carousel, Collapsible } from '../src/expansion-interactive.js';
+import { Accordion } from '../src/accordion.js';
+import { Pagination } from '../src/pagination.js';
+import { Carousel } from '../src/carousel.js';
+import { Collapsible } from '../src/collapsible.js';
 import { paginationText } from './texts.js';
 
 let app: App | undefined;

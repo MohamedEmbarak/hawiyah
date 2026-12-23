@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick } from 'vue';
 import type { App } from 'vue';
-import { Dialog } from '../src/interactive.js';
-import { Drawer } from '../src/expansion-interactive.js';
+import { Dialog } from '../src/dialog.js';
+import { Drawer } from '../src/drawer.js';
 
 const apps: App[] = [];
 beforeEach(() => {

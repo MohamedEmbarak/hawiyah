@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { sheet, sheets } from './cascade';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=(path:string)=>readFileSync(root+path,'utf8');
 const sha256=(path:string)=>createHash('sha256').update(readFileSync(root+path)).digest('hex');
@@ -64,7 +65,7 @@ describe('opt-in fonts stylesheet',()=>{
     }
   });
   it('is never part of the component stylesheet',()=>{
-    const sources=readdirSync(`${root}src`).filter(file=>file.endsWith('.css'));
+    const sources=readdirSync(`${root}src`,{encoding:'utf8',recursive:true}).filter(file=>file.endsWith('.css'));
     expect(read('src/styles.css')).not.toContain('fonts.css');
     for(const file of sources) if(file!=='fonts.css') {
       expect(read(`src/${file}`),file).not.toMatch(/@import\s+['"][^'"]*fonts\.css/);
@@ -86,7 +87,7 @@ describe('code and prose stylesheets',()=>{
   const roles=['comment','punctuation','keyword','property','string','constant','attribute','tag','type','function'];
   const tokenCss=readFileSync(`${root}../tokens/src/tokens.css`,'utf8');
   it('gives each syntax role one token and one zero-specificity class',()=>{
-    const code=read('src/code.css');
+    const code=sheets.filter(name=>/^code/.test(name)).map(sheet).join('\n');
     for(const role of roles) {
       expect(tokenCss,role).toContain(`--hw-color-code-${role}: var(--hw-color-`);
       expect(code,role).toContain(`:where(.hw-code-token-${role}) { color: var(--hw-color-code-${role}); }`);
@@ -96,8 +97,8 @@ describe('code and prose stylesheets',()=>{
     expect(code).not.toMatch(/\[data-token/);
   });
   it('uses declared tokens only and no physical side',()=>{
-    for(const file of ['code.css','prose.css']) {
-      const css=read(`src/${file}`).replace(/\/\*[\s\S]*?\*\//g,'');
+    for(const file of ['code.css','code-snippet.css','prose.css']) {
+      const css=sheet(file);
       for(const [,name,fallback] of css.matchAll(/var\((--hw-[a-z0-9-]+)(,)?/g)) if(!fallback) expect(tokenCss,`${file} ${name}`).toContain(`${name}:`);
       expect(css,file).not.toMatch(/(?:margin|padding|border)-(?:left|right)\b|[^-](?:left|right):|text-align:\s*(?:left|right)/);
       expect(css,file).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
@@ -112,6 +113,6 @@ describe('code and prose stylesheets',()=>{
     for(const selector of element) {expect(selector,selector).toContain(':not([class])');expect(selector,selector).toContain(':not(:where(.hw-prose [class] *))');}
     // Everything else is the container and the flow spacing of its direct children.
     for(const selector of flow) expect(selector,selector).toMatch(/^\.hw-prose(?: > [^{]+)?$/);
-    expect(read('src/styles.css').trimEnd().endsWith(`@import './prose.css';`)).toBe(true);
+    expect(sheets.at(-1)).toBe('prose.css');
   });
 });

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
-import { PortalHeader } from '../src/patterns.js';
+import { PortalHeader } from '../src/portal-header.js';
 
 let app: App | undefined;
 let warn: ReturnType<typeof vi.spyOn>;

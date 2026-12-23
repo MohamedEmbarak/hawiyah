@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@hawiyah/core';
 import type { IdentifierFormat } from '@hawiyah/core';
 import { getIdentifierInputMode, hasText, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
-import type { TextFieldProps } from './forms.js';
+import type { TextFieldProps } from './text-field.js';
 import { useFieldFocus, useFormReset } from './expanded-shared.js';
 import { assignRef, ControlField, cx, InputControl, text, useControllable, useFailedSubmission, useFieldControl } from './shared.js';
 import type { FieldName } from './shared.js';

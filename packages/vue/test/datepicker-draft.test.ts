@@ -2,7 +2,7 @@ import { createApp, h, nextTick } from 'vue';
 import type { App } from 'vue';
 import { afterEach, expect, it } from 'vitest';
 import { formatCalendarDate } from '@hawiyah/core';
-import { DatePicker } from '../src/calendar.js';
+import { DatePicker } from '../src/date-picker.js';
 import { datePickerText } from './texts.js';
 
 const apps: App[] = [];

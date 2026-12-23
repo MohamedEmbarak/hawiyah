@@ -1,8 +1,10 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Checkbox, Radio, Switch } from './src/forms.js';
-import { Slider } from './src/expanded-controls.js';
+import { Checkbox } from './src/checkbox.js';
+import { Radio } from './src/radio.js';
+import { Switch } from './src/switch.js';
+import { Slider } from './src/slider.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const roots: ReturnType<typeof createRoot>[] = [];

@@ -1,7 +1,8 @@
 import { afterEach, expect, it } from 'vitest';
 import { createApp, h, nextTick, ref } from 'vue';
 import type { App } from 'vue';
-import { Slider, RangeSlider } from '../src/controls.js';
+import { Slider } from '../src/slider.js';
+import { RangeSlider } from '../src/range-slider.js';
 import { rangeSliderText } from './texts.js';
 
 const apps: App[] = [];

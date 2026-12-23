@@ -2,8 +2,8 @@ import { defineComponent, h, mergeProps, nextTick, onBeforeUnmount, onMounted, o
 import type { PropType } from 'vue';
 import type { AppliedFilterItem } from '@hawiyah/core';
 import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocus, prepareFilterClearFocus } from '@hawiyah/core/internal';
-import { Chip } from './content.js';
-import { Button } from './forms.js';
+import { Chip } from './chip.js';
+import { Button } from './button.js';
 import { listener, listens, needText, rootLabel, textOf, useValue } from './shared.js';
 
 export type { AppliedFilterItem } from '@hawiyah/core';

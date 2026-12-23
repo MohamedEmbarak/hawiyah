@@ -1,8 +1,8 @@
 import { defineComponent, h, mergeProps, provide } from 'vue';
 import type { PropType } from 'vue';
 import { getStepProgressState } from '@hawiyah/core/internal';
-import { Stepper } from './display.js';
-import type { StepItem } from './display.js';
+import { Stepper } from './stepper.js';
+import type { StepItem } from './stepper.js';
 import { needText, optionalText, rootLabel, stepperOwner, textOf, withoutName } from './shared.js';
 
 /** Where the reader is in a sequence of steps: the Stepper list, or a ring with the current and the next step. It moves nothing by itself. */

@@ -1,0 +1,34 @@
+.hw-multi-select { display: flow-root; margin: 0; padding: var(--hw-space-4); border: 1px solid var(--hw-color-border); border-radius: var(--hw-profile-control-radius, var(--hw-radius-md)); background: var(--hw-color-surface); }
+/* A floated legend is an ordinary first row inside the frame, as near to the next row as the label of a field. The
+   rows are blocks, because a grid or a flex box ignores the float in some browsers and leaves the legend in the frame. */
+.hw-multi-select > legend:not(.hw-sr-only) { float: inline-start; inline-size: 100%; padding: 0; margin-block-end: var(--hw-space-2); }
+.hw-multi-select > legend + * { clear: both; }
+.hw-multi-select > .hw-input { display: block; }
+.hw-multi-select > * + :not(.hw-sr-only) { margin-block-start: var(--hw-space-3); }
+.hw-multi-select > legend + :not(.hw-sr-only) { margin-block-start: 0; }
+/* The label of the filter is second to the legend, which names the group. */
+.hw-multi-select > .hw-label:not(legend) { font-size: var(--hw-text-sm); font-weight: var(--hw-weight-medium); }
+/* The frame marks the group, not the filter: the choice is what has to be corrected. */
+.hw-multi-select[aria-invalid='true']:not(:disabled) { border-color: var(--hw-color-danger); }
+@media (forced-colors: none) {
+  .hw-multi-select[aria-invalid='true']:not(:disabled) > .hw-input[type='search'] { border-color: var(--hw-color-border-strong); background-image: linear-gradient(var(--hw-color-field-active), var(--hw-color-field-active)); }
+  .hw-multi-select[aria-invalid='true']:not(:disabled) > .hw-input[type='search']:is(:hover, :focus) { border-color: var(--hw-color-field-hover, var(--hw-color-primary)); }
+}
+.hw-multi-select-options, .hw-multi-select > [role='group'] { position: relative; display: grid; gap: var(--hw-space-1); max-block-size: 16rem; overflow: auto; overscroll-behavior: contain; margin: 0; margin-inline: calc(-3px - var(--hw-space-2)); padding: 3px; }
+.hw-multi-select-options > label { padding-inline: var(--hw-space-2); border-radius: var(--hw-radius-sm); font-size: var(--hw-text-sm); }
+.hw-multi-select-options > label:has(input:checked) { background: var(--hw-color-primary-subtle); color: var(--hw-color-primary-text); }
+@media (hover: hover) {
+  .hw-multi-select-options > label:hover:not(:has(input:is(:disabled, [aria-disabled='true']))) { background: var(--hw-color-surface-hover); }
+  .hw-multi-select-options > label:has(input:checked):hover:not(:has(input:is(:disabled, [aria-disabled='true']))) { background: var(--hw-color-primary-subtle-hover); color: var(--_hw-primary-text-deep); }
+}
+.hw-multi-select-options > label:has(input:disabled) { background: transparent; color: var(--hw-color-on-disabled); }
+.hw-multi-select-options > label:has(input:checked[aria-disabled='true']:not(:disabled)) { background: var(--hw-color-surface-hover); color: var(--hw-color-text); }
+.hw-multi-select > p { margin: 0; font-size: var(--hw-text-sm); color: var(--hw-color-text-muted); }
+.hw-multi-select-options > .hw-hint { padding-inline: var(--hw-space-2); }
+.hw-multi-select-options > label:has(input[aria-disabled='true']) { cursor: default; }
+.hw-multi-select > .hw-error { margin-block-start: calc(var(--hw-space-3) + var(--hw-profile-error-offset, 0px)); }
+@media (forced-colors: active) {
+  .hw-multi-select[aria-invalid='true'] { border-style: dashed; }
+  .hw-multi-select:disabled { border-color: GrayText; }
+  .hw-multi-select-options > label:has(input:disabled) { color: GrayText; }
+}

@@ -4,7 +4,12 @@ import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vitest';
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref, type App } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
-import { AvatarGroup, DescriptionList, Link, Stat, Timeline, type TimelineItem } from '../src/content.js';
+import { AvatarGroup } from '../src/avatar-group.js';
+import { DescriptionList } from '../src/description-list.js';
+import { Link } from '../src/link.js';
+import { Stat } from '../src/stat.js';
+import { Timeline } from '../src/timeline.js';
+import type { TimelineItem } from '../src/timeline.js';
 
 let app: App | undefined;
 let warn: ReturnType<typeof vi.spyOn>;
@@ -47,9 +52,9 @@ it('[RICH-01][content-display-14] a rich value and trend sit inside strong.hw-st
 
 it('[STAT-02][content-display-14] tone and trendTone declare the values the stylesheet and the other adapters have', async () => {
   const { readFileSync } = await import('node:fs'); const { join } = await import('node:path');
-  const source = readFileSync(join(process.cwd(), 'packages/vue/src/content.ts'), 'utf8'); const stat = source.slice(source.indexOf('name: "HwStat"')).split('setup(')[0]!;
+  const source = readFileSync(join(process.cwd(), 'packages/vue/src/stat.ts'), 'utf8'); const stat = source.slice(source.indexOf('name: "HwStat"')).split('setup(')[0]!;
   expect(stat).toContain('tone: String as PropType<"neutral" | "success" | "danger">'); expect(stat).toContain('trendTone: String as PropType<"success" | "danger">');
-  const react = readFileSync(join(process.cwd(), 'packages/react/src/expanded-content.tsx'), 'utf8');
+  const react = readFileSync(join(process.cwd(), 'packages/react/src/stat.tsx'), 'utf8');
   expect(react).toContain("tone?: 'neutral' | 'success' | 'danger'; variant?: 'plain'; trendTone?: 'success' | 'danger'");
 });
 

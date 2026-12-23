@@ -1,0 +1,23 @@
+:where(.hw-file-dropzone input):focus-visible {
+  outline: var(--hw-focus-width) solid var(--hw-color-focus);
+  outline-offset: var(--hw-focus-offset);
+}
+/* A minmax(0, 1fr) track lets the native file input shrink at 320px instead of widening the zone. */
+.hw-file-dropzone { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--hw-space-3); padding: var(--hw-space-8) var(--hw-space-5); border: 1.5px dashed var(--hw-color-border-strong); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); text-align: center; transition: background-color var(--hw-duration-fast), border-color var(--hw-duration-fast); }
+.hw-file-dropzone p { max-inline-size: 100%; margin: 0; overflow-wrap: anywhere; }
+.hw-file-dropzone > :is(svg, .hw-file-dropzone-icon) { color: var(--hw-color-primary); }
+.hw-file-dropzone input[type='file'] { min-inline-size: 0; max-inline-size: 100%; font-size: var(--hw-text-sm); }
+.hw-file-dropzone [role='status'], .hw-file-dropzone :where(.hw-hint) { color: var(--hw-color-text-muted); font-size: var(--hw-text-sm); }
+.hw-file-dropzone:focus-within:where(:not([data-hw-readonly='true'])), .hw-file-dropzone[data-state='dragging'] { border-color: var(--hw-color-primary); background: var(--hw-color-primary-subtle); }
+.hw-file-dropzone[data-state='error'], .hw-file-dropzone:has([aria-invalid='true']) { border-color: var(--hw-color-danger); }
+.hw-file-dropzone:has(input:disabled) { border-style: solid; background: var(--hw-color-disabled); color: var(--hw-color-on-disabled); }
+/* Read-only keeps the file input enabled and focusable; the zone only stops inviting a drop. */
+.hw-file-dropzone[data-hw-readonly='true'] { border-style: solid; }
+.hw-file-dropzone input[type='file'][aria-disabled='true'] { cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  .hw-file-dropzone { transition: none; }
+}
+.hw-file-dropzone:has(input[type='file']:disabled) { border-color: var(--hw-color-border); }
+@media (forced-colors: active) {
+  .hw-file-dropzone:has(input[type='file']:disabled) { border-color: GrayText; }
+}

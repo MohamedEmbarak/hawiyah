@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp, defineComponent, h, nextTick, type App } from 'vue';
-import { Rating } from '../src/controls.js';
+import { Rating } from '../src/rating.js';
 import { ratingText } from './texts.js';
 let app: App | undefined;
 afterEach(() => { app?.unmount(); document.body.replaceChildren(); });

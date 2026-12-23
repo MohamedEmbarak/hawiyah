@@ -1,7 +1,7 @@
 import { createApp, h, nextTick } from 'vue';
 import type { App } from 'vue';
 import { afterEach, expect, it, vi } from 'vitest';
-import { FileDropzone } from '../src/controls.js';
+import { FileDropzone } from '../src/file-dropzone.js';
 import { dropzoneText } from './texts.js';
 
 const apps: App[] = [];

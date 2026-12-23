@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 
-const source = readFileSync(resolve(import.meta.dirname, '../src/results-view.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const source = readFileSync(resolve(import.meta.dirname, '../src/components/results-view.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const message = '<div class="hw-empty"><h3>No requests</h3></div>';
 const show = (status: string, text = '', region = status === 'empty' ? message : '') => {
   document.body.innerHTML = `<style>${source.replace(/@media \(forced-colors: active\) \{[^{}]*\{[^{}]*\}\s*\}/g, '')}</style><section class="hw-results" data-status="${status}"><div class="hw-results-header"><p class="hw-results-status" role="status">${text}</p><div class="hw-results-controls"><!-- --></div></div>${region}<div class="hw-results-content"></div><div class="hw-results-pagination"><!-- --></div></section>`;

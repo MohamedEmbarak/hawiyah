@@ -1,0 +1,18 @@
+:where(.hw-upload input):focus-visible {
+  outline: var(--hw-focus-width) solid var(--hw-color-focus);
+  outline-offset: var(--hw-focus-offset);
+}
+.hw-upload { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--hw-space-3); padding: var(--hw-space-8) var(--hw-space-5); border: 1.5px dashed var(--hw-color-border-strong); border-radius: var(--hw-radius-lg); background: var(--hw-color-surface); color: var(--hw-color-text); text-align: center; }
+.hw-upload:focus-within, .hw-upload[data-state='dragging'] { border-color: var(--hw-color-primary); background: var(--hw-color-primary-subtle); }
+.hw-upload[data-state='error'] { border-color: var(--hw-color-danger); }
+.hw-upload input[type='file'] { min-inline-size: 0; max-inline-size: 100%; color: var(--hw-color-text-muted); font: inherit; font-size: var(--hw-text-sm); }
+.hw-upload input[type='file']::file-selector-button { min-block-size: var(--hw-control-height-sm); margin-inline-end: var(--hw-space-3); padding-inline: var(--hw-space-4); border: 1px solid var(--hw-color-border-strong); border-radius: var(--hw-radius-md); background: var(--hw-color-surface); color: var(--hw-color-text); font: inherit; font-weight: var(--hw-weight-medium); cursor: pointer; }
+/* The upload area has a file button with a frame and colours of its own: the field keeps the height of the others and
+   the one look of what is unavailable, and so does the frame of the area. */
+.hw-upload .hw-input[type='file'] { --_hw-file-button: max(1.5em, var(--hw-control-height-sm)); }
+.hw-upload input[type='file']:disabled { color: var(--hw-color-on-disabled); cursor: not-allowed; }
+.hw-upload input[type='file']:disabled::file-selector-button { border-color: var(--hw-color-border); background: transparent; color: inherit; cursor: inherit; }
+.hw-upload:has(input[type='file']:disabled) { border-color: var(--hw-color-border); }
+@media (forced-colors: active) {
+  .hw-upload:has(input[type='file']:disabled) { border-color: GrayText; }
+}

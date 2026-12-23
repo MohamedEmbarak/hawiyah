@@ -2,7 +2,7 @@ import { Component, ElementRef, forwardRef, Input, ViewChild, type AfterViewChec
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier, type IdentifierFormat, type IdentifierViolation } from '@hawiyah/core';
 import { getIdentifierInputMode, isDisabled, observeFieldFocus, resolveIdentifierFormat, rewriteInputText } from '@hawiyah/core/internal';
-import { HwExpandedValueControl } from './advanced-controls';
+import { HwExpandedValueControl } from './value-control';
 import { controlFocus, fieldEnd, fieldLabel } from './field-templates';
 import { observeHost, setConstraintValidity } from './platform';
 import { HwTexts } from './text';

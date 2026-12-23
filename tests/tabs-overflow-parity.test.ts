@@ -9,8 +9,8 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {createApp, createSSRApp, h, nextTick, reactive} from 'vue';
 import {renderToString} from 'vue/server-renderer';
 import {afterEach, beforeAll, beforeEach, expect, it, vi} from 'vitest';
-import {Tabs as ReactTabs} from '../packages/react/src/interactive';
-import {Tabs as VueTabs} from '../packages/vue/src/interactive';
+import { Tabs as ReactTabs } from '../packages/react/src/tabs';
+import { Tabs as VueTabs } from '../packages/vue/src/tabs';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const cleanups: Array<() => void | Promise<void>> = [];

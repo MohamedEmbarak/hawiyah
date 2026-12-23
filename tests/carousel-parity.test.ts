@@ -8,9 +8,9 @@ import {createRoot} from 'react-dom/client';
 import {createApp, createSSRApp, h, nextTick, reactive} from 'vue';
 import {renderToString} from 'vue/server-renderer';
 import {afterEach, beforeAll, expect, it, vi} from 'vitest';
-import {Carousel as ReactCarousel} from '../packages/react/src/expanded-interactive';
-import {Carousel as VueCarousel} from '../packages/vue/src/expansion-interactive';
-import {createCarousel} from '../packages/vanilla/src/content';
+import { Carousel as ReactCarousel } from '../packages/react/src/carousel';
+import { Carousel as VueCarousel } from '../packages/vue/src/carousel';
+import { createCarousel } from '../packages/vanilla/src/carousel';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const cleanup: Array<() => void | Promise<void>> = [];
