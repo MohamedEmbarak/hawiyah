@@ -71,9 +71,9 @@ export const Calendar = defineComponent({
       Boolean(props.isDateDisabled?.(value));
     // A form never submits a date that the calendar would not let the reader choose.
     const submitted = () => model.value.value && !blocked(model.value.value) ? model.value.value : "";
-    const page = computed(() =>
+    const pageOf = (date: string | undefined) =>
       getCalendarMonth({
-        month: valid(month.value.value),
+        month: valid(date),
         value: valid(model.value.value),
         min: props.min,
         max: props.max,
@@ -81,8 +81,13 @@ export const Calendar = defineComponent({
         calendar: props.calendar,
         weekStartsOn: props.weekStartsOn,
         fixedWeeks: true,
-      }),
-    );
+      });
+    const page = computed(() => pageOf(month.value.value));
+    // From the month asked for last: two presses in one task move two months, also when the month is bound.
+    const turn = (way: "previous" | "next") => {
+      const from = pageOf(month.asked());
+      if (way === "next" ? from.hasNext : from.hasPrevious) month.set(from[way]);
+    };
     const focusValue = computed(
       () =>
         page.value.days.find(
@@ -202,17 +207,18 @@ export const Calendar = defineComponent({
       focusDate(candidate);
     }
     return () => {
+      const { name, form, ...root } = attrs;
       // No built-in locale: without the application's locale nothing that Intl would produce is rendered (no toolbar, weekdays or grid).
-      if (!needText("Calendar", "locale", props.locale)) return h("div", mergeProps(attrs, { class: "hw-calendar" }), [h("input", { ref: hidden, type: "hidden", name: attrs.name, form: attrs.form, value: submitted(), disabled: props.disabled })]);
+      if (!needText("Calendar", "locale", props.locale)) return h("div", mergeProps(root, { class: "hw-calendar" }), [h("input", { ref: hidden, type: "hidden", name, form, value: submitted(), disabled: props.disabled })]);
       const unsupportedText = props.calendar === "islamic-umalqura" ? needText("Calendar", "unsupportedMessage", props.unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined;
       const previousAllowed = page.value.hasPrevious;
       const nextAllowed = page.value.hasNext;
-      return h("div", mergeProps(attrs, { class: "hw-calendar" }), [
+      return h("div", mergeProps(root, { class: "hw-calendar" }), [
         h("input", {
           ref: hidden,
           type: "hidden",
-          name: attrs.name,
-          form: attrs.form,
+          name,
+          form,
           value: submitted(),
           disabled: props.disabled,
         }),
@@ -224,7 +230,7 @@ export const Calendar = defineComponent({
               "aria-label": needText("Calendar", "previousLabel", props.previousLabel),
               class: "hw-calendar-prev",
               disabled: props.disabled || !previousAllowed,
-              onClick: () => month.set(page.value.previous),
+              onClick: () => turn("previous"),
             },
             () => optionalText(props.previousLabel),
           ),
@@ -239,7 +245,7 @@ export const Calendar = defineComponent({
               "aria-label": needText("Calendar", "nextLabel", props.nextLabel),
               class: "hw-calendar-next",
               disabled: props.disabled || !nextAllowed,
-              onClick: () => month.set(page.value.next),
+              onClick: () => turn("next"),
             },
             () => optionalText(props.nextLabel),
           ),

@@ -204,7 +204,7 @@ export function createCombobox(root: HTMLElement, options: ComboboxOptions = {})
     if (!target || !root.contains(target)) close();
   });
   const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
-  const reset = observeFormReset(input, () => { failed = false; applyInvalid(); send({ type: 'reset', value: initialValue }); });
+  const reset = observeFormReset(input, () => send({ type: 'reset', value: initialValue }));
   scope.add(() => reset.destroy());
   const Observer = input.ownerDocument.defaultView?.MutationObserver;
   if (Observer) {

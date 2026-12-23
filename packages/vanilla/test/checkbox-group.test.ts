@@ -91,6 +91,13 @@ it('[cg-reset] a form reset restores the default, reports it once and lifts the 
   await reset(); expect(onValueChange.mock.calls).toEqual([[['mail']]]); expect(checked()).toEqual(['mail']); expect(group().hasAttribute('aria-invalid')).toBe(false);
   await reset(); expect(onValueChange).toHaveBeenCalledTimes(1);
 });
+it('[cg-invalid-nested] a required text field inside the group says for itself that it is empty, and the group follows its own choices', async () => {
+  const html = `<form>${markup({ attributes: 'data-hw-required="true" data-hw-required-message="اختر قناة واحدة على الأقل"' }).replace('</fieldset>', '<input class="hw-input" aria-label="قناة أخرى" required></fieldset>')}</form>`;
+  const invalid = () => [group(), document.querySelector('.hw-input')!].map(element => element.getAttribute('aria-invalid'));
+  create(html); form().requestSubmit(); expect(invalid()[0]).toBe('true'); await click('mail'); expect(invalid()[0]).toBeNull(); form().requestSubmit(); expect(invalid()[0]).toBeNull();
+  controller!.destroy(); document.body.innerHTML = html; const release = enhance(); box('mail').click(); await settle(); form().requestSubmit(); expect(invalid()).toEqual([null, 'true']); release();
+});
+
 it('[cg-invalid-application] an aria-invalid that the application sets later stays through a change and a reset, until the application removes it', async () => {
   create(`<form>${markup()}</form>`, { required: true, requiredMessage: 'Choose one' }); group().setAttribute('aria-invalid', 'true');
   await click('mail'); expect(group().getAttribute('aria-invalid')).toBe('true'); await reset(); expect(group().getAttribute('aria-invalid')).toBe('true');

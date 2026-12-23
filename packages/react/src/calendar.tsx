@@ -33,25 +33,30 @@ export function Calendar({ value, defaultValue = '', onValueChange, month, defau
   const tag = text('Calendar', 'locale', locale); const names = { label: rootLabel('Calendar', props, label), previous: text('Calendar', 'previousLabel', previousLabel), next: text('Calendar', 'nextLabel', nextLabel), range: calendar === 'islamic-umalqura' ? text('Calendar', 'rangeLabel', rangeLabel, "calendar is 'islamic-umalqura'") : undefined, unsupported: calendar === 'islamic-umalqura' ? text('Calendar', 'unsupportedMessage', unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined };
   const id = useId(); const nativeValue = useRef<HTMLInputElement | null>(null); const [selected, select] = useControllable(value, defaultValue, onValueChange);
   // Only another month is reported, and not one that follows a value.
-  const following = useRef(false);
+  const quiet = useRef(false);
   const firstMonth = (date: string) => defaultMonth ?? (isDateInRange(date, min, max) ? date : undefined);
-  const [visibleMonth, setMonth] = useControllable<string | undefined>(month, firstMonth(selected), next => { if (next && model && !following.current && !model.days.some(day => day.value === next && !day.outside)) onMonthChange?.(next); });
+  const [visibleMonth, setMonth] = useControllable<string | undefined>(month, firstMonth(selected), next => { if (next && !quiet.current) onMonthChange?.(next); });
   const previousSelected = useRef(selected);
   useEffect(() => {
     if (previousSelected.current === selected) return;
     previousSelected.current = selected;
     // A new value is the new tab stop, also under a controlled month; the month follows only a value inside min and max.
     setFocused(isDateInRange(selected) ? selected : undefined);
-    if (month === undefined && isDateInRange(selected, min, max)) { following.current = true; setMonth(selected); following.current = false; }
+    if (month === undefined && isDateInRange(selected, min, max)) { quiet.current = true; setMonth(selected); quiet.current = false; }
   }, [selected, month]);
   const [focused, setFocused] = useState<string | undefined>(isDateInRange(selected) ? selected : undefined); const shouldFocus = useRef(false); const buttons = useRef(new Map<string, HTMLButtonElement>());
-  const model = tag === undefined ? undefined : getCalendarMonth({ month: visibleMonth && isDateInRange(visibleMonth) ? visibleMonth : undefined, value: isDateInRange(selected) ? selected : undefined, min, max, locale: tag, calendar, weekStartsOn, fixedWeeks: true });
+  const pageOf = (date: string | undefined) => tag === undefined ? undefined : getCalendarMonth({ month: date && isDateInRange(date) ? date : undefined, value: isDateInRange(selected) ? selected : undefined, min, max, locale: tag, calendar, weekStartsOn, fixedWeeks: true });
+  const model = pageOf(visibleMonth); const shown = (date: string | undefined) => model?.days.some(day => day.value === date && !day.outside);
+  // From the month asked for last: two presses in one task move two months.
+  const turn = (way: 'previous' | 'next') => { setMonth(held => { const page = pageOf(held); return (way === 'next' ? page?.hasNext : page?.hasPrevious) ? page![way] : held; }); setFocused(undefined); };
   const unavailable = (day: string) => Boolean(disabled || !isCalendarDateSupported(day, calendar) || !isDateInRange(day, min, max) || isDateDisabled?.(day));
   const focusValue = model?.days.find(day => day.value === focused && !unavailable(day.value))?.value ?? model?.days.find(day => day.selected && !unavailable(day.value))?.value ?? model?.days.find(day => day.today && !unavailable(day.value))?.value ?? model?.days.find(day => !day.outside && !unavailable(day.value))?.value ?? model?.days.find(day => !unavailable(day.value))?.value;
   useFormReset(nativeValue, () => {
     // The first month again, without one the month of today; a bound value that takes the default back does not move it.
     previousSelected.current = defaultValue; select(defaultValue); setFocused(defaultValue || undefined);
-    if (month === undefined) setMonth(firstMonth(defaultValue) ?? (tag === undefined ? undefined : getCalendarMonth({ min, max, locale: tag, calendar }).days.find(day => !day.outside)!.value));
+    if (month !== undefined) return;
+    const first = firstMonth(defaultValue) ?? (tag === undefined ? undefined : getCalendarMonth({ min, max, locale: tag, calendar }).days.find(day => !day.outside)!.value);
+    quiet.current = !model || Boolean(shown(first)); setMonth(first); quiet.current = false;
   });
   useEffect(() => { if (shouldFocus.current && focused) { const button = buttons.current.get(focused); if (button) { button.focus(); shouldFocus.current = false; } } }, [focused, model?.label]);
   const hidden = <input ref={nativeValue} type="hidden" name={name} form={form} value={isCalendarDateSupported(selected, calendar) && isDateInRange(selected, min, max) && !isDateDisabled?.(selected) ? selected : ''} disabled={disabled} />;
@@ -72,11 +77,11 @@ export function Calendar({ value, defaultValue = '', onValueChange, month, defau
     }
     if (unavailable(next)) return;
     shouldFocus.current = true; setFocused(next);
-    if (!model.days.some(day => day.value === next && !day.outside)) setMonth(next);
+    if (!shown(next)) setMonth(next);
     } catch (error) { if (!(error instanceof RangeError)) throw error; }
   }
   return <section {...props} className={cx('hw-calendar', className)} aria-label={names.label} data-calendar={calendar}>
-    <header className="hw-calendar-header"><Button variant="ghost" className="hw-calendar-prev" aria-label={names.previous} disabled={disabled || !model.hasPrevious} onClick={() => { setMonth(model.previous); setFocused(undefined); }}><span className="hw-icon" data-icon="arrow-left-01" data-directional="true" data-size="md" aria-hidden="true" /></Button><div className="hw-calendar-heading"><Heading id={`${id}-month`} aria-live="polite">{model.label}</Heading>{calendar === 'islamic-umalqura' && <Tooltip className="hw-calendar-info" content={[names.range, `\u2066${UMALQURA_MIN_DATE} – ${UMALQURA_MAX_DATE}\u2069`].filter(Boolean).join(' ')}><span tabIndex={0} role="img" className="hw-calendar-info-icon hw-tooltip-trigger" aria-label={names.range}>i</span></Tooltip>}</div><Button variant="ghost" className="hw-calendar-next" aria-label={names.next} disabled={disabled || !model.hasNext} onClick={() => { setMonth(model.next); setFocused(undefined); }}><span className="hw-icon" data-icon="arrow-right-01" data-directional="true" data-size="md" aria-hidden="true" /></Button></header>
+    <header className="hw-calendar-header"><Button variant="ghost" className="hw-calendar-prev" aria-label={names.previous} disabled={disabled || !model.hasPrevious} onClick={() => turn('previous')}><span className="hw-icon" data-icon="arrow-left-01" data-directional="true" data-size="md" aria-hidden="true" /></Button><div className="hw-calendar-heading"><Heading id={`${id}-month`} aria-live="polite">{model.label}</Heading>{calendar === 'islamic-umalqura' && <Tooltip className="hw-calendar-info" content={[names.range, `\u2066${UMALQURA_MIN_DATE} – ${UMALQURA_MAX_DATE}\u2069`].filter(Boolean).join(' ')}><span tabIndex={0} role="img" className="hw-calendar-info-icon hw-tooltip-trigger" aria-label={names.range}>i</span></Tooltip>}</div><Button variant="ghost" className="hw-calendar-next" aria-label={names.next} disabled={disabled || !model.hasNext} onClick={() => turn('next')}><span className="hw-icon" data-icon="arrow-right-01" data-directional="true" data-size="md" aria-hidden="true" /></Button></header>
     <table role="grid" aria-readonly={readOnly || undefined} aria-labelledby={`${id}-month`} className="hw-calendar-grid"><thead><tr>{model.weekdays.map((day, index) => <th key={index} scope="col">{day}</th>)}</tr></thead><tbody>{Array.from({ length: 6 }, (_, row) => <tr key={row}>{model.days.slice(row * 7, row * 7 + 7).map(day => <td key={day.value} role="gridcell" aria-selected={day.selected}><button type="button" className="hw-calendar-day" data-date={day.value} data-outside={day.outside || undefined} aria-label={fullLabel(day.value)} aria-current={day.today ? 'date' : undefined} disabled={unavailable(day.value)} tabIndex={focusValue === day.value ? 0 : -1} ref={node => { if (node) buttons.current.set(day.value, node); else buttons.current.delete(day.value); }} onFocus={() => setFocused(day.value)} onClick={() => { if (!readOnly) { select(day.value); setFocused(day.value); if (day.outside) setMonth(day.value); } }} onKeyDown={event => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) { event.preventDefault(); navigate(day.value, event.key, event.shiftKey, getDirection(event.currentTarget)); } }}>{day.label}</button></td>)}</tr>)}</tbody></table>
     <p role="status" className="hw-sr-only">{selected && !isCalendarDateSupported(selected, calendar) && names.unsupported ? dateMessage(names.unsupported) : null}</p>
     {hidden}

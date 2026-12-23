@@ -85,7 +85,7 @@ export function createTagInput(root: HTMLElement, options: TagInputOptions = {})
   const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
   const reset = observeFormReset(input, () => {
     if (scope.destroyed) return;
-    const previous = value; value = [...initial]; input.value = ''; failed = false; applyInvalid(); render();
+    const previous = value; value = [...initial]; input.value = ''; render();
     if (!sameValue(previous, value)) { emit(root, { value: [...value] }); options.onValueChange?.([...value]); }
   });
   scope.add(() => reset.destroy());
