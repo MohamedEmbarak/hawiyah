@@ -6,7 +6,7 @@ import { closeFilterPanel, hasText, observeFilterPanel, prepareAppliedFilterFocu
 import { Chip } from './chip.js';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
-import { assignRef, cx, rootLabel, text, useControllable } from './shared.js';
+import { assignRef, cx, focusSummary, rootLabel, text, useControllable, useRootRef } from './shared.js';
 import type { RootName } from './shared.js';
 
 export type { AppliedFilterItem } from '@hawiyah/core';
@@ -93,10 +93,11 @@ export interface FilterGroupProps extends Omit<ComponentPropsWithRef<'details'>,
 }
 /** A native disclosure around the controls of one filter: a group that `label` names, unless an aria-label or
  * aria-labelledby prop does. It opens when the browser reports an invalid control inside it. */
-export function FilterGroup({ label, open: controlled, defaultOpen = true, onOpenChange, onToggle, onInvalidCapture, children, className, ...props }: FilterGroupProps) {
+export function FilterGroup({ label, open: controlled, defaultOpen = true, onOpenChange, onToggle, onInvalidCapture, children, className, ref, ...props }: FilterGroupProps) {
   const generated = useId(), labelId = `${props.id ?? `hw-filter-group-${generated}`}-label`;
   const { open, setOpen, follow } = useDisclosure<HTMLDetailsElement>(controlled, defaultOpen, onOpenChange, (details, next) => { if (details.open !== next) details.open = next; });
-  return <details {...props} className={cx('hw-filter-group', className)} aria-labelledby={props['aria-labelledby'] ?? (hasText(props['aria-label']) || !hasText(label) ? undefined : labelId)} open={open}
+  const [, assign] = useRootRef(ref, focusSummary);
+  return <details {...props} ref={assign} className={cx('hw-filter-group', className)} aria-labelledby={props['aria-labelledby'] ?? (hasText(props['aria-label']) || !hasText(label) ? undefined : labelId)} open={open}
     onToggle={event => { onToggle?.(event); const details = event.currentTarget; if (details.open !== open) follow(details, details.open); }}
     onInvalidCapture={event => { onInvalidCapture?.(event); if (!event.currentTarget.open) follow(event.currentTarget, true); }}>
     <summary className="hw-filter-group-summary" id={labelId} onClick={event => { event.preventDefault(); setOpen(held => !held); }}>{text('FilterGroup', 'label', label)}</summary>
