@@ -196,7 +196,7 @@ it('[CHIP-01][feedback-status-12] the remove control is a type=button button wit
 it('[CHIP-02][feedback-status-12] Vue: removable is gone; variant and size are typed; disabled disables the button', () => {
   expect(Object.keys(Chip.props)).not.toContain('removable');
   expectTypeOf<InstanceType<typeof Chip>['$props']['variant']>().toEqualTypeOf<'soft' | 'outline' | undefined>();
-  expectTypeOf<InstanceType<typeof Chip>['$props']['size']>().toEqualTypeOf<'sm' | 'lg' | undefined>();
+  expectTypeOf<InstanceType<typeof Chip>['$props']['size']>().toEqualTypeOf<'sm' | 'md' | 'lg' | undefined>();
   const host = mount(() => h(Chip, { variant: 'outline', size: 'sm', tone: 'info', disabled: true, removeLabel: 'Remove', onRemove: () => {} }, () => 'A'));
   const chip = host.querySelector('.hw-chip')!;
   expect([chip.getAttribute('data-variant'), chip.getAttribute('data-size'), chip.getAttribute('data-tone')]).toEqual(['outline', 'sm', 'info']);

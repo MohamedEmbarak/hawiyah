@@ -1,0 +1,50 @@
+{
+  "name": "Mobile top bar",
+  "parts": [
+    {
+      "class": "hw-mobile-top-bar",
+      "element": "header",
+      "description": "The bar at the top of a page on a phone.",
+      "attributes": {
+        "data-variant": ["main", "internal"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-mobile-top-bar-leading",
+      "element": "div",
+      "description": "The start of the bar: the brand or the way back.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-mobile-top-bar-back",
+      "element": "a, button",
+      "description": "The way back.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-mobile-top-bar-copy",
+      "element": "div",
+      "description": "The title and the line under it.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-mobile-top-bar-title",
+      "element": "h1, h2, h3, h4, h5, h6",
+      "description": "The title.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-mobile-top-bar-subtitle",
+      "element": "p",
+      "description": "The line under the title.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-mobile-top-bar-actions",
+      "element": "div",
+      "description": "The buttons at the end.",
+      "since": "0.2.0"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Slider",
+  "parts": [
+    {
+      "class": "hw-slider",
+      "element": "input",
+      "description": "The native slider.",
+      "attributes": {
+        "aria-invalid": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-slider-value",
+      "element": "output",
+      "description": "The chosen value in words.",
+      "since": "0.3.0"
+    }
+  ]
+}

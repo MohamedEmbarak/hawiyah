@@ -1,0 +1,44 @@
+{
+  "name": "Calendar",
+  "parts": [
+    {
+      "class": "hw-calendar",
+      "element": "section, div",
+      "description": "The calendar of one month.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-prev",
+      "element": "button",
+      "description": "The button to the month before.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-heading",
+      "element": "div",
+      "description": "The name of the month.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-next",
+      "element": "button",
+      "description": "The button to the month after.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-grid",
+      "element": "table",
+      "description": "The days of the month.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-calendar-day",
+      "element": "button",
+      "description": "One day; today carries `aria-current=\"date\"`.",
+      "attributes": {
+        "aria-current": ["date"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

@@ -12,8 +12,8 @@ The native radio keyboard behavior remains: Tab enters/leaves the group and
 arrow keys move selection. Focus remains visible on the focused star.
 
 ```html
-<fieldset class="hw-rating" data-hw="rating">
-  <legend>قيّم الخدمة</legend>
+<fieldset class="hw-field hw-rating" data-hw="rating">
+  <legend class="hw-label">قيّم الخدمة</legend>
   <label><input type="radio" name="rating" value="1" required aria-label="١ من ٣"><span aria-hidden="true">★</span></label>
   <label><input type="radio" name="rating" value="2" checked aria-label="٢ من ٣"><span aria-hidden="true">★</span></label>
   <label><input type="radio" name="rating" value="3" aria-label="٣ من ٣"><span aria-hidden="true">★</span></label>

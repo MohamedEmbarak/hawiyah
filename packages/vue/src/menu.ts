@@ -113,7 +113,7 @@ export const Menu = defineComponent({
         [
           slots.trigger?.({ attrs: triggerAttrs(), open: shown.value }) ?? h(
             "button",
-            { type: "button", class: "hw-button", "data-variant": props.triggerVariant, ...triggerAttrs() },
+            { type: "button", class: "hw-button", "data-variant": props.triggerVariant, "data-size": "md", ...triggerAttrs() },
             needText("Menu", "triggerLabel", props.triggerLabel, "no trigger slot is given"),
           ),
           h(

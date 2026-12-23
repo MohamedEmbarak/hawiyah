@@ -1,0 +1,26 @@
+{
+  "name": "Collapsible",
+  "parts": [
+    {
+      "class": "hw-collapsible",
+      "element": "details",
+      "description": "Content that one heading opens and closes.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-collapsible-trigger",
+      "element": "summary",
+      "description": "The heading.",
+      "attributes": {
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-collapsible-content",
+      "element": "div",
+      "description": "What it shows while it is open.",
+      "since": "0.2.0"
+    }
+  ]
+}

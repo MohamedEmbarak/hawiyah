@@ -1,0 +1,20 @@
+{
+  "name": "Service card",
+  "parts": [
+    {
+      "class": "hw-service-card",
+      "element": "article",
+      "description": "A card for one service; it carries `hw-card` too and has the same parts.",
+      "attributes": {
+        "data-variant": ["featured", "compact"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-service-card-icon",
+      "element": "div",
+      "description": "The icon of the service.",
+      "since": "0.2.0"
+    }
+  ]
+}

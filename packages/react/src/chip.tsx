@@ -5,7 +5,7 @@ import { prepareRemovalFocus } from '@hawiyah/core';
 import { Icon } from './icon.js';
 import { cx, text } from './shared.js';
 
-interface ChipBaseProps extends ComponentPropsWithRef<'span'> { disabled?: boolean; tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info'; variant?: 'soft' | 'outline'; size?: 'sm' | 'lg' }
+interface ChipBaseProps extends ComponentPropsWithRef<'span'> { disabled?: boolean; tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info'; variant?: 'soft' | 'outline'; size?: 'sm' | 'md' | 'lg' }
 /** `removeLabel` names the remove button rendered with `onRemove`. */
 export type ChipProps = ChipBaseProps & { onRemove?: () => void; removeLabel?: string };
 /** Removing a chip whose button has focus moves focus to the next (else previous) chip's button; with no chip left the application places it. */

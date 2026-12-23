@@ -1,0 +1,11 @@
+{
+  "name": "Avatar group",
+  "parts": [
+    {
+      "class": "hw-avatar-group",
+      "element": "div, hw-avatar-group",
+      "description": "Avatars that overlap in a row.",
+      "since": "0.2.0"
+    }
+  ]
+}

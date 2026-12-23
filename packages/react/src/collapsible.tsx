@@ -8,5 +8,5 @@ export interface CollapsibleProps extends Omit<ComponentPropsWithRef<'details'>,
 export function Collapsible({ label, open: controlled, defaultOpen = false, onOpenChange, disabled, children, className, ref, ...props }: CollapsibleProps) {
   const id = useId(); const [open, setOpen] = useControllable(controlled, defaultOpen, onOpenChange); const toggled = useNativeToggle(open, setOpen);
   const [, assign] = useRootRef(ref, focusSummary);
-  return <details {...props} ref={assign} className={cx('hw-collapsible', className)} open={open} onToggle={event => { if (disabled) event.currentTarget.open = open; else toggled(event); }}><summary aria-disabled={disabled || undefined} aria-controls={`${id}-content`} onClick={event => { event.preventDefault(); if (!disabled) setOpen(held => !held); }}>{label}</summary><div id={`${id}-content`}>{children}</div></details>;
+  return <details {...props} ref={assign} className={cx('hw-collapsible', className)} open={open} onToggle={event => { if (disabled) event.currentTarget.open = open; else toggled(event); }}><summary className="hw-collapsible-trigger" aria-disabled={disabled || undefined} aria-controls={`${id}-content`} onClick={event => { event.preventDefault(); if (!disabled) setOpen(held => !held); }}>{label}</summary><div className="hw-collapsible-content" id={`${id}-content`}>{children}</div></details>;
 }

@@ -1,0 +1,11 @@
+{
+  "name": "Meter",
+  "parts": [
+    {
+      "class": "hw-meter",
+      "element": "meter",
+      "description": "A value within a known range.",
+      "since": "0.2.0"
+    }
+  ]
+}

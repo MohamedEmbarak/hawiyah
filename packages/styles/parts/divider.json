@@ -1,0 +1,15 @@
+{
+  "name": "Divider",
+  "parts": [
+    {
+      "class": "hw-divider",
+      "element": "hr",
+      "description": "A line between two parts.",
+      "attributes": {
+        "aria-orientation": ["horizontal", "vertical"],
+        "data-tone": ["neutral", "primary", "gold", "tertiary"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

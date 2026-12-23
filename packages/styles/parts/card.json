@@ -1,0 +1,67 @@
+{
+  "name": "Card",
+  "parts": [
+    {
+      "class": "hw-card",
+      "element": "article, section, a, hw-card",
+      "description": "A bounded surface for one thing.",
+      "attributes": {
+        "data-variant": ["default", "flat", "elevated", "outlined", "ghost"],
+        "data-disabled": ["true"],
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-card-header",
+      "element": "header",
+      "description": "The heading and what stands beside it.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-card-body",
+      "element": "div",
+      "description": "The content.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-card-footer",
+      "element": "footer",
+      "description": "The actions or the facts at the end.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-card-action",
+      "element": "a",
+      "description": "A card that is one link as a whole.",
+      "attributes": {
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-card-title",
+      "element": "h2, h3, h4, h5, h6, p",
+      "description": "The heading of a card outside `hw-card-header`.",
+      "recipe": true,
+      "note": "Markup only, until a component writes it.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-card-description",
+      "element": "p, div",
+      "description": "The text under the heading.",
+      "recipe": true,
+      "note": "Markup only, until a component writes it.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-card-image",
+      "element": "img",
+      "description": "A picture as wide as the card.",
+      "recipe": true,
+      "note": "Markup only, until a component writes it.",
+      "since": "0.2.0"
+    }
+  ]
+}
