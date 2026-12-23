@@ -1,0 +1,81 @@
+{
+  "name": "Tabs",
+  "note": "The component writes `data-hw-overflow-hidden` on a tab that stands in the menu.",
+  "parts": [
+    {
+      "class": "hw-tabs",
+      "element": "div",
+      "description": "The tabs and their panels.",
+      "authored": {
+        "data-variant": ["pills"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab-bar",
+      "element": "div",
+      "description": "The list and the menu beside it.",
+      "attributes": {
+        "data-orientation": ["horizontal", "vertical"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab-list",
+      "element": "div",
+      "description": "The list of tabs.",
+      "attributes": {
+        "aria-orientation": ["horizontal", "vertical"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab",
+      "element": "button",
+      "description": "One tab.",
+      "attributes": {
+        "aria-selected": ["true", "false"]
+      },
+      "authored": {
+        "aria-disabled": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab-panel",
+      "element": "section, div",
+      "description": "What the tab shows.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tabs-overflow",
+      "element": "details",
+      "description": "The menu of the tabs that find no room.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab-overflow-trigger",
+      "element": "summary",
+      "description": "Its button.",
+      "attributes": {
+        "data-active": ["true"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab-overflow-menu",
+      "element": "div",
+      "description": "Its list.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-tab-overflow-item",
+      "element": "button",
+      "description": "One of these tabs.",
+      "attributes": {
+        "aria-pressed": ["true", "false"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

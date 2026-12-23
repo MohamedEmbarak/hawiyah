@@ -1,0 +1,14 @@
+{
+  "name": "Skeleton",
+  "parts": [
+    {
+      "class": "hw-skeleton",
+      "element": "span, hw-skeleton",
+      "description": "The place of content that loads.",
+      "attributes": {
+        "data-variant": ["text", "circle"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

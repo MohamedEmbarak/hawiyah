@@ -1,0 +1,50 @@
+{
+  "name": "Toast region",
+  "parts": [
+    {
+      "class": "hw-toast-region",
+      "element": "section",
+      "description": "The place of the short messages.",
+      "attributes": {
+        "data-position": ["inline", "top-start", "top-end", "bottom-start", "bottom-end"],
+        "data-variant": ["default", "inline", "banner"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-toast",
+      "element": "article",
+      "description": "One message.",
+      "attributes": {
+        "data-tone": ["neutral", "info", "success", "warning", "danger"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-toast-icon",
+      "element": "span",
+      "description": "Its icon.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-toast-content",
+      "element": "div",
+      "description": "Its title, its text and its action.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-toast-dismiss",
+      "element": "button",
+      "description": "The button that closes it.",
+      "since": "0.2.0"
+    }
+  ],
+  "properties": [
+    {
+      "name": "--hw-toast-header-offset",
+      "default": "80px",
+      "description": "The distance of a banner to the upper edge of the window.",
+      "since": "0.2.0"
+    }
+  ]
+}

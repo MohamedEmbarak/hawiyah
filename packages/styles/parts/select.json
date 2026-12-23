@@ -1,0 +1,16 @@
+{
+  "name": "Select",
+  "parts": [
+    {
+      "class": "hw-select",
+      "element": "select",
+      "description": "The native select.",
+      "attributes": {
+        "data-size": ["sm", "md", "lg"],
+        "data-variant": ["outline", "filled"],
+        "aria-invalid": ["true"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

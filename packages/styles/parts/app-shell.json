@@ -1,0 +1,45 @@
+{
+  "name": "App shell",
+  "parts": [
+    {
+      "class": "hw-app-shell",
+      "element": "div, hw-app-shell",
+      "description": "The frame of an application: header, side area, main region and footer.",
+      "attributes": {
+        "data-side": ["start", "end"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-app-shell-header",
+      "element": "div",
+      "description": "The area above the others.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-app-shell-sidebar",
+      "element": "aside",
+      "description": "The area beside the main region.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-app-shell-main",
+      "element": "main",
+      "description": "The main region of the page.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-app-shell-footer",
+      "element": "div",
+      "description": "The area below the others.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-app-shell-body",
+      "element": "div",
+      "description": "A box around the side area and the main region that takes no part in the layout.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ]
+}

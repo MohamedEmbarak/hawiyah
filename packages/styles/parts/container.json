@@ -1,0 +1,14 @@
+{
+  "name": "Container",
+  "parts": [
+    {
+      "class": "hw-container",
+      "element": "div, main, hw-container",
+      "description": "Content in the middle of the page, no wider than the content of the platform.",
+      "attributes": {
+        "data-variant": ["fluid"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

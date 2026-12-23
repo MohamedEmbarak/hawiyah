@@ -1,0 +1,23 @@
+{
+  "name": "Filter group",
+  "parts": [
+    {
+      "class": "hw-filter-group",
+      "element": "details",
+      "description": "One group of filters that opens and closes.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-filter-group-summary",
+      "element": "summary",
+      "description": "Its name.",
+      "since": "1.0.0"
+    },
+    {
+      "class": "hw-filter-group-content",
+      "element": "div",
+      "description": "Its controls.",
+      "since": "1.0.0"
+    }
+  ]
+}

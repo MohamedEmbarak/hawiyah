@@ -1,0 +1,14 @@
+{
+  "name": "Drawer",
+  "parts": [
+    {
+      "class": "hw-drawer",
+      "element": "dialog",
+      "description": "A dialog at an edge of the window; it carries `hw-dialog` too and has the same parts.",
+      "attributes": {
+        "data-side": ["start", "end", "bottom"]
+      },
+      "since": "0.2.0"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "name": "Search field",
+  "parts": [
+    {
+      "class": "hw-search-field",
+      "element": "div",
+      "description": "The field.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-search-control",
+      "element": "div",
+      "description": "The input and the button that clears it.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-search-clear",
+      "element": "button",
+      "description": "The button that clears the input.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-search-clear-icon",
+      "element": "span",
+      "description": "Its icon.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-search-submit",
+      "element": "button",
+      "description": "The button that searches.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-search-submit-icon",
+      "element": "span",
+      "description": "Its icon.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-search-suggestions",
+      "element": "div",
+      "description": "The list of suggestions.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-search-option",
+      "element": "div",
+      "description": "One suggestion.",
+      "attributes": {
+        "aria-selected": ["true", "false"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-search-form",
+      "element": "form",
+      "description": "A search field beside its button.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-search-terms",
+      "element": "div",
+      "description": "Frequent searches under the field.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-search-term",
+      "element": "a, button",
+      "description": "One of them.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-search-advanced",
+      "element": "div",
+      "description": "The way to the advanced search.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ]
+}

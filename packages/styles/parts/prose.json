@@ -1,0 +1,12 @@
+{
+  "name": "Prose",
+  "parts": [
+    {
+      "class": "hw-prose",
+      "element": "article, div, section",
+      "description": "Text without classes, such as Markdown or the output of an editor; what has a class in it keeps its own look.",
+      "recipe": true,
+      "since": "0.3.0"
+    }
+  ]
+}

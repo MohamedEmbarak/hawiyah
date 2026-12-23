@@ -1,0 +1,33 @@
+{
+  "name": "Dialog",
+  "parts": [
+    {
+      "class": "hw-dialog",
+      "element": "dialog",
+      "description": "The dialog.",
+      "authored": {
+        "data-variant": ["notification"],
+        "data-tone": ["neutral", "info", "success", "warning", "danger"]
+      },
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-dialog-header",
+      "element": "header",
+      "description": "The title and the close button.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-dialog-body",
+      "element": "div",
+      "description": "The content.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-dialog-footer",
+      "element": "footer",
+      "description": "The buttons at the end.",
+      "since": "0.2.0"
+    }
+  ]
+}

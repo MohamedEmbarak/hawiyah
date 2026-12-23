@@ -1,0 +1,30 @@
+{
+  "name": "Page header",
+  "parts": [
+    {
+      "class": "hw-page-header",
+      "element": "header, hw-page-header",
+      "description": "The heading of a page and its actions.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-page-header-main",
+      "element": "div",
+      "description": "The way to the page, the heading and the text under it.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-page-header-actions",
+      "element": "div",
+      "description": "The buttons beside the heading.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-page-header-content",
+      "element": "div",
+      "description": "The heading and its text beside the actions, without a way to the page.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ]
+}

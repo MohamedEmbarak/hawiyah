@@ -1,0 +1,46 @@
+{
+  "name": "Service details",
+  "parts": [
+    {
+      "class": "hw-service-details",
+      "element": "article",
+      "description": "What a person has to know before a request.",
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-service-container",
+      "element": "div",
+      "description": "The content of a page in the width of the platform.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-service-layout",
+      "element": "div",
+      "description": "The text about a service beside its facts; one column below 60rem.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-service-main",
+      "element": "div",
+      "description": "The text.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-service-aside",
+      "element": "aside",
+      "description": "The facts and the button that starts the service.",
+      "recipe": true,
+      "since": "0.2.0"
+    },
+    {
+      "class": "hw-service-metadata",
+      "element": "dl",
+      "description": "The facts as names and values.",
+      "recipe": true,
+      "since": "0.2.0"
+    }
+  ]
+}
