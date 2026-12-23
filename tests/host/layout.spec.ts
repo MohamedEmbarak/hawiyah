@@ -215,14 +215,15 @@ test('layout-query: a layout inside a container counts the width of the containe
 for (const lang of ['en', 'ar'] as const)
   test(`layout-columns: a main column with a narrower one beside it (${lang})`, async ({ page }) => {
     await openCase(page, 'layout-columns', { lang });
-    for (const [size, both, second] of [[320, false, false], [767, false, false], [768, false, true], [1023, false, true], [1024, true, true], [1280, true, true], [1440, true, true]] as const) {
+    for (const [size, both, second] of [[320, false, false], [767, false, false], [768, false, true], [1023, false, true], [1024, true, true], [1280, true, true], [1312, true, true], [1440, true, true]] as const) {
       await width(page, size);
       const room = size - 32;
       for (const adapter of ADAPTERS) {
         const at = `[LAYOUT-35] ${adapter} at ${size}`, read = (name: string) => box(part(page, adapter, name));
         const [main, aside, first, last] = [await read('main'), await read('aside'), await read('aside-first'), await read('main-second')];
         if (both) {
-          expect.soft([main.width, aside.width].map(Math.round), at).toEqual([Math.round((room - 32) * 2 / 3), Math.round((room - 32) / 3)]);
+          // 832 and 416 pixels in the 1280 of the service template.
+          expect.soft([main.width, aside.width].map(Math.round), at).toEqual(room === 1280 ? [832, 416] : [Math.round((room - 32) * 2 / 3), Math.round((room - 32) / 3)]);
           expect.soft(lang === 'ar' ? main.right > aside.right : main.left < aside.left, `${at}, the main column first`).toBe(true);
         } else {
           expect.soft([main.width, aside.width], at).toEqual([room, room]); expect.soft(aside.top, at).toBeGreaterThanOrEqual(main.bottom);

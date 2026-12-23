@@ -123,7 +123,7 @@ describe('Angular layout hosts', () => {
   it('[LAYOUT-32][LAYOUT-33] a native element takes the layout, and a layout can be the cell of a grid', () => {
     const { root, update } = page(`
       <div hwSidebarLayout side="end"><p>Main</p><nav hwSidebar aria-label="Section">Side</nav></div>
-      <hw-grid><hw-stack hwGridItem [span]="span" [gap]="2" hideBelow="md" class="cell"><p>Body</p></hw-stack><li hwGridItem start="2"><p>Body</p></li><hw-grid-item span="full"><p>Body</p></hw-grid-item></hw-grid>
+      <hw-grid><hw-stack hwGridItem [span]="span" [gap]="2" hideBelow="md" class="cell"><p>Body</p></hw-stack><li hwGridItem [start]="2"><p>Body</p></li><hw-grid-item span="full"><p>Body</p></hw-grid-item></hw-grid>
       <ul hwStack><li>One</li></ul><ol hwGrid role="none"><li>One</li></ol><ul hwInline [attr.role]="role"><li>One</li></ul>`, { span: 2 as unknown, role: 'menu' as string | null });
     const sidebar = root.querySelector('[hwSidebarLayout]')!, [cell, native, element] = [...root.querySelectorAll<HTMLElement>('.hw-grid-item')];
     expect(sidebar.className).toBe('hw-sidebar'); expect(sidebar.getAttribute('data-side')).toBe('end'); expect([...sidebar.children].map(child => child.localName)).toEqual(['nav', 'p']);
@@ -131,7 +131,7 @@ describe('Angular layout hosts', () => {
     expect([...cell!.classList].sort()).toEqual(['cell', 'hw-grid-item', 'hw-stack']); expect(cell!.getAttribute('data-hw-hide-below')).toBe('md');
     expect(custom(cell!, '--hw-layout-gap')).toBe('var(--hw-space-2, 0.5rem)'); expect(custom(cell!, '--hw-item-column')).toBe('auto / span min(2, var(--hw-layout-grid-columns))');
     update({ span: { base: 'full', lg: 3 } }); expect(custom(cell!, '--hw-item-column')).toBe('1 / -1'); expect(custom(cell!, '--hw-item-column-lg')).toBe('auto / span min(3, var(--hw-layout-grid-columns))');
-    expect(native!.localName).toBe('li'); expect(element!.localName).toBe('hw-grid-item'); expect(custom(element!, '--hw-item-column')).toBe('1 / -1');
+    expect(native!.localName).toBe('li'); expect(custom(native!, '--hw-item-column')).toMatch(/^min\(2, var\(--hw-layout-grid-columns\)\) \/ span /); expect(element!.localName).toBe('hw-grid-item'); expect(custom(element!, '--hw-item-column')).toBe('1 / -1');
     // A list without markers says that it is one; what the application writes stays.
     expect([...root.querySelectorAll('ul, ol')].map(list => list.getAttribute('role'))).toEqual(['list', 'none', 'menu']);
   });

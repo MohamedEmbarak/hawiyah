@@ -1,6 +1,6 @@
 // One tree of layouts, dividers and plain elements for the four adapters, so that a case about layouts says once what stands where.
-// The vanilla rendering is authored markup: the class, the data attributes of the documentation and, in `style`, the custom
-// properties of layoutStyles() and layoutItemStyles().
+// The vanilla rendering is authored markup: the class, the data attributes of the documentation for what is not the default and,
+// in `style`, the custom properties of layoutStyles() and layoutItemStyles().
 import { Component } from '@angular/core';
 import * as angular from '@hawiyah/angular';
 import { layoutItemStyles, layoutStyles, type LayoutElement, type LayoutItemProps, type LayoutOwnProps, type LayoutProps } from '@hawiyah/core';
@@ -24,6 +24,7 @@ export const layout = (name: LayoutName, part: string, props: Props = {}, childr
 export const element = (tag: string, attributes: Record<string, string> = {}, ...children: Children): TreeNode => ({ tag, props: {}, attributes, children: children.filter((child) => child !== false) });
 
 const attribute = (name: string, value: string) => ` ${name}="${value.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"`;
+const unless = (usual: string, value: string | undefined) => value !== usual && value;
 const text = (value: string) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('{', '&#123;').replaceAll('}', '&#125;');
 
 function markup(node: TreeNode | string): string {
@@ -32,7 +33,8 @@ function markup(node: TreeNode | string): string {
   const { size, dividers, template, sticky, side, collapseAt, fit, tone, hideBelow, hideFrom, queryContainer, label, orientation } = props;
   const written: Record<string, string | false | undefined> = !name ? attributes : {
     class: [classes[name], attributes['class']].filter(Boolean).join(' '), role: attributes['role'] ?? (tag === 'ul' || tag === 'ol' ? 'list' : undefined), 'aria-label': label, 'aria-hidden': name === 'Spacer' && 'true', 'aria-orientation': orientation,
-    'data-size': size, 'data-dividers': dividers && 'true', 'data-template': template, 'data-sticky': sticky && 'true', 'data-side': side, 'data-collapse-at': collapseAt, 'data-fit': fit, 'data-tone': tone,
+    'data-size': unless('default', size), 'data-dividers': dividers && 'true', 'data-template': unless('equal', template), 'data-sticky': sticky && 'true',
+    'data-side': side, 'data-collapse-at': collapseAt, 'data-fit': unless('cover', fit), 'data-tone': unless('default', tone),
     'data-hw-hide-below': hideBelow, 'data-hw-hide-from': hideFrom,
     ...Object.fromEntries(Object.entries(attributes).filter(([key]) => key !== 'class')),
   };

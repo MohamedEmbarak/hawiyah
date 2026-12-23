@@ -561,7 +561,14 @@ form input is needed. See [rating evidence and API](../../docs/nic-rating.md).
 Collapsible uses details/summary. Link, IconButton, ButtonGroup, Chip,
 DescriptionList, Stat, Timeline, Meter, AvatarGroup, ServiceCard, ServiceDetails,
 PortalHeader/Footer and NotificationList use semantic HTML and matching CSS.
-Layout primitives use the documented core `layoutStyles` API and CSS variables.
+Layout primitives use the documented core `layoutStyles` and `layoutItemStyles` API,
+CSS variables and data attributes: `data-size` on `.hw-container`, `data-dividers="true"`
+on `.hw-stack` and `.hw-inline`, `data-template` and `data-sticky="true"` on
+`.hw-columns`, `data-side` and `data-collapse-at` on `.hw-sidebar`, `data-fit`,
+`data-tone`, and on any element `data-hw-hide-below`, `data-hw-hide-from` and
+`data-hw-query-container`. The class stands on the element that fits (`ul`, `form`,
+`main`); a `ul` or `ol` also takes `role="list"`. `.hw-grid-item` is a cell of a grid.
+See [the layout document](../../docs/layout.md).
 None of these static/native recipes needs enhancement or fabricated backend work.
 
 

@@ -31,7 +31,7 @@ one part alone:
 | File | What it holds |
 | --- | --- |
 | `components.css` | Every component: `styles.css` without the tokens |
-| `layout.css` | The layout components (Container, Stack, Grid and the others), AppShell and PageHeader |
+| `layout.css` | The layout components (Container, Stack, Grid, GridItem and the others), AppShell and PageHeader |
 | `icons.css` | The packaged icons |
 | `riyal.css` | The riyal sign and its font |
 | `code.css` | Inline code, keys and code blocks |
@@ -380,6 +380,7 @@ hands to it on the server stands in a `style` attribute, as custom properties on
 | Component | Custom properties |
 | --- | --- |
 | Layout components, AppShell and PageHeader | `--hw-layout-*` |
+| GridItem | `--hw-item-column` and its steps |
 | Carousel | `--hw-carousel-index` |
 | RatingDisplay | `--hw-rating-fill` |
 | StepProgress | `--hw-step-progress` |

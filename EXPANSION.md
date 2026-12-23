@@ -32,7 +32,7 @@ boundary, not a simulated implementation.
 
 - CSS uses the kebab-case name, e.g. `.hw-range-slider`, `.hw-service-card`.
 - Layout primitives use `.hw-container`, `.hw-stack`, `.hw-inline`, `.hw-grid`,
-  `.hw-columns`, `.hw-sidebar`, `.hw-center`, `.hw-spacer`, `.hw-aspect-ratio`,
+  `.hw-grid-item`, `.hw-columns`, `.hw-sidebar`, `.hw-center`, `.hw-spacer`, `.hw-aspect-ratio`,
   `.hw-section`, `.hw-app-shell`, `.hw-page-header`.
 - InputGroup uses `.hw-input-group` and `.hw-input-addon`; its regions are `start` and `end`.
 - ToggleGroup: native radio group for single selection; buttons with aria-pressed
@@ -204,17 +204,27 @@ actions container `hw-portal-header-actions`.
 Core exports `layoutStyles(props): Record<string,string|number>` and types from
 `src/layout.ts`. Gap/padding uses token space number 0..16 or CSS length string.
 `Responsive<T> = T | {base?:T,sm?:T,md?:T,lg?:T,xl?:T}`.
-Common props: gap, padding, align (start|center|end|stretch|baseline), justify
-(start|center|end|between|around|evenly), wrap boolean. Responsive gap/padding.
+Common props, each responsive: gap, rowGap, columnGap, padding, paddingBlock,
+paddingInline, align (start|center|end|stretch|baseline), justify
+(start|center|end|between|around|evenly), wrap boolean; and hideBelow, hideFrom
+(sm|md|lg|xl) and queryContainer. Stack direction=Responsive<column|row>;
 Grid/Columns columns=Responsive<number>, minItemWidth?:string; Sidebar
 side?:start|end, sidebarWidth?:string, collapseAt?:sm|md|lg; Container
-maxWidth?:string; AspectRatio ratio?:number; Stack/Inline use flex.
-Variables: --hw-layout-gap[-sm|-md|-lg|-xl], --hw-layout-padding[...],
---hw-layout-columns[...], --hw-layout-align, --hw-layout-justify,
---hw-layout-wrap, --hw-layout-min-item, --hw-layout-sidebar-width,
---hw-layout-max-width, --hw-layout-ratio. CSS breakpoints sm40rem md48rem
-lg64rem xl80rem with mobile-first fallbacks. Sidebar data-side and
-data-collapse-at control placement/breakpoint. No JS viewport measurements.
+size?:narrow|default|fluid, maxWidth?:string; Stack/Inline dividers; Columns
+template?:equal|main-aside|aside-main, sticky, collapseAt; AspectRatio
+ratio?:number, fit?:cover|contain; Section label, tone?:default|muted|brand;
+GridItem span=Responsive<number|'full'>, start=Responsive<number> through
+`layoutItemStyles(props)`. React and Vue take the element in `as` (LayoutElement).
+Variables with the suffixes -sm|-md|-lg|-xl: --hw-layout-gap, -row-gap,
+-column-gap, -padding, -padding-block, -padding-inline, -columns, -direction with
+-row, -align, -justify, -wrap, and --hw-item-column; without: --hw-layout-min-item,
+--hw-layout-sidebar-width, --hw-layout-max-width, --hw-layout-ratio. CSS breakpoints
+sm40rem md48rem lg64rem xl80rem with mobile-first fallbacks, of the window or of
+the [data-hw-query-container] element around the layout; `layoutBreakpoints` holds
+them. The other props are data attributes: data-size, data-dividers, data-template,
+data-sticky, data-side, data-collapse-at, data-fit, data-tone, data-hw-hide-below,
+data-hw-hide-from. An adapter writes one only for a value that is not the default.
+No JS viewport measurements.
 Every adapter renders a layout primitive as one element that carries the class,
 the variables and any native attribute the application writes. In Angular that
 element is the component host (`hw-stack`), or a native element through the
