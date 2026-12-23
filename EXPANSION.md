@@ -99,7 +99,8 @@ boundary, not a simulated implementation.
   drag/drop claim.
 - Carousel: previous/next buttons and current slide status, no autoplay by
   default. State `index` (zero-based); `loop` is false by default. At a bound the
-  arrow is `aria-disabled="true"` and keeps focus.
+  arrow is `aria-disabled="true"` and keeps focus. A finger or a pen turns the
+  slides too, unless `swipe` is false.
 - ContentNavigation: semantic nested section links with scroll-following current
   state, a configurable offset and an optional bounded scroll root. Keep IDs and
   content application-owned. Ordinary selection scrolls locally without changing

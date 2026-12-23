@@ -3,19 +3,7 @@ name: Publish packages to npm
 # Pushing a tag such as v0.2.0 publishes that commit's seven @hawiyah packages,
 # after the whole CI workflow has passed on it.
 # A manual run is a dry run unless "publish" is checked.
-on:
-  push:
-    tags: ['v*.*.*']
-  workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish for real (unchecked runs npm publish --dry-run)
-        type: boolean
-        default: false
-      dist-tag:
-        description: npm dist-tag (empty means latest, or next for a prerelease)
-        type: string
-        default: ''
+on: { workflow_dispatch: {} }
 
 permissions:
   contents: read

@@ -1,4 +1,4 @@
-import { createCleanup, isDisabled } from '@hawiyah/core/internal';
+import { bindCarousel, createCleanup, getCarouselState, isDisabled } from '@hawiyah/core/internal';
 import { emit, nameRoot, remember, requireText, templated, text, writeOptional, writeText, ownItems, buttonType, blocked, watchDisabled } from './dom.js';
 import { bindSettings } from './provider.js';
 
@@ -12,6 +12,8 @@ export interface CarouselOptions {
   emptyLabel?: string;
   /** Optional aria-roledescription of the root and of each slide; nothing is rendered without them. */
   carouselDescription?: string; slideDescription?: string;
+  /** Whether a finger or a pen turns the slides of `[data-hw-carousel-track]` (data-hw-swipe="false" for no). Default true. */
+  swipe?: boolean;
 }
 export interface CarouselController { readonly index: number; select(index: number): void; previous(): void; next(): void; destroy(): void }
 export function createCarousel(root: HTMLElement, options: CarouselOptions = {}): CarouselController {
@@ -24,18 +26,19 @@ export function createCarousel(root: HTMLElement, options: CarouselOptions = {})
   const dotIndexes = dots.map((dot, position) => Number(dot.dataset.hwCarouselDot || position));
   const scope = createCleanup(); const initialText = status?.textContent; bindSettings(scope, root, 'Carousel', () => render());
   const previousDisabled = !!previous && isDisabled(previous), nextDisabled = !!next && isDisabled(next);
-  const dotDisabled = dots.map(isDisabled), loop = options.loop ?? root.dataset.hwLoop === 'true';
+  const dotDisabled = dots.map(isDisabled), loop = options.loop ?? root.dataset.hwLoop === 'true', swipe = options.swipe ?? root.dataset.hwSwipe !== 'false';
   remember(scope, root, ['role', 'aria-roledescription', 'aria-label']);
   if (!root.hasAttribute('role')) root.setAttribute('role', 'region');
   nameRoot(root, 'Carousel', text(root, 'label', options.label));
   writeOptional(root, 'aria-roledescription', text(root, 'carouselDescription', options.carouselDescription));
-  if (track) {remember(scope, root, ['style', 'data-hw-carousel-ready']); root.setAttribute('data-hw-carousel-ready', '');}
+  if (track) {remember(scope, root, ['style', 'data-hw-carousel-ready', 'data-hw-swipe']); root.setAttribute('data-hw-carousel-ready', ''); if (swipe) root.removeAttribute('data-hw-swipe'); else root.dataset.hwSwipe = 'false';}
   slides.forEach(slide => {remember(scope, slide, ['hidden', 'inert', 'aria-hidden', 'role', 'aria-label', 'aria-roledescription']); if (!slide.hasAttribute('role') && slide.tagName !== 'ARTICLE') slide.setAttribute('role', 'group'); writeOptional(slide, 'aria-roledescription', text(root, 'slideDescription', options.slideDescription));});
   [previous, next, ...dots].forEach(button => {if(button){remember(scope, button, ['disabled', 'aria-disabled']); buttonType(scope, button);}});
   dots.forEach(dot => remember(scope, dot, ['aria-label', 'aria-current']));
   if(status){remember(scope, status, ['role', 'aria-live']); status.setAttribute('role','status');status.setAttribute('aria-live','polite');scope.add(()=>{status.textContent=initialText??'';});}
   const start=options.index ?? Number(root.dataset.hwIndex || 0);
-  let index=Number.isFinite(start)?Math.max(0, Math.min(slides.length-1, Math.floor(start))):0;
+  const stateOf=(at:number)=>getCarouselState(at,slides.length,1,loop);
+  let index=stateOf(start).index;
   const slideLabel=templated(root,'getSlideLabel',options.getSlideLabel,(position:number,total:number)=>({position,total}));
   const label=(position:number)=>slideLabel(position+1,slides.length);
   const authored=new Set([...slides,...dots].filter(node=>node.hasAttribute('aria-label')));
@@ -43,16 +46,19 @@ export function createCarousel(root: HTMLElement, options: CarouselOptions = {})
   // At a bound the arrow stays focusable: aria-disabled only; the native attribute is for unavailability the reader did not cause.
   const disable=(button:HTMLElement|null,unavailable:boolean,bound=false)=>{if(!button)return;if(button.tagName==='BUTTON')(button as HTMLButtonElement).disabled=unavailable;button.setAttribute('aria-disabled',String(unavailable||bound));};
   const render=()=>{
+    const state=stateOf(index);
     slides.forEach((slide,position)=>{const inactive=position!==index;slide.hidden=inactive;slide.toggleAttribute('inert',inactive);slide.setAttribute('aria-hidden',String(inactive));if(!authored.has(slide))writeText(slide,'aria-label','Carousel','getSlideLabel',label(position));});
     if(track)root.style.setProperty('--hw-carousel-index',String(index));
-    disable(previous,previousDisabled||blocked(root)||slides.length<2,!loop&&index===0);
-    disable(next,nextDisabled||blocked(root)||slides.length<2,!loop&&index===slides.length-1);
+    disable(previous,previousDisabled||blocked(root)||slides.length<2,state.previous===undefined);
+    disable(next,nextDisabled||blocked(root)||slides.length<2,state.next===undefined);
     dots.forEach((dot,position)=>{const target=dotIndexes[position] ?? -1;const valid=Number.isInteger(target)&&target>=0&&target<slides.length;disable(dot,dotDisabled[position]||blocked(root)||!valid);if(target===index&&valid)dot.setAttribute('aria-current','true');else dot.removeAttribute('aria-current');if(!authored.has(dot)){if(valid)writeText(dot,'aria-label','Carousel','getSlideLabel',label(target));else dot.removeAttribute('aria-label');}});
     if(status){const message=slides.length?label(index):text(root,'emptyLabel',options.emptyLabel);status.textContent=requireText('Carousel',slides.length?'getSlideLabel':'emptyLabel',message)?message!:'';}
   };
   const select=(nextIndex:number)=>{if(scope.destroyed||blocked(root)||!slides.length||!Number.isFinite(nextIndex))return;const rounded=Math.floor(nextIndex);const bounded=loop?((rounded%slides.length)+slides.length)%slides.length:Math.max(0,Math.min(slides.length-1,rounded));if(bounded===index)return;index=bounded;render();emit<'Carousel'>(root,{index});options.onIndexChange?.(index);};
-  if(previous)scope.listen(previous,'click',event=>{event.preventDefault();if(!isDisabled(previous))select(index-1);});
-  if(next)scope.listen(next,'click',event=>{event.preventDefault();if(!isDisabled(next))select(index+1);});
+  const turn=(direction:-1|1)=>{const state=stateOf(index);select((direction>0?state.next:state.previous)??index);};
+  if(previous)scope.listen(previous,'click',event=>{event.preventDefault();if(!isDisabled(previous))turn(-1);});
+  if(next)scope.listen(next,'click',event=>{event.preventDefault();if(!isDisabled(next))turn(1);});
+  if(track)scope.add(bindCarousel(root,track,{getState:()=>stateOf(index),canSwipe:()=>swipe&&!blocked(root),onTurn:turn}).destroy);
   dots.forEach((dot,position)=>scope.listen(dot,'click',event=>{event.preventDefault();if(!isDisabled(dot))select(dotIndexes[position] ?? Number.NaN);}));
-  watchDisabled(scope,root,render);render();return{get index(){return index;},select,previous:()=>select(index-1),next:()=>select(index+1),destroy:()=>scope.destroy()};
+  watchDisabled(scope,root,render);render();return{get index(){return index;},select,previous:()=>turn(-1),next:()=>turn(1),destroy:()=>scope.destroy()};
 }

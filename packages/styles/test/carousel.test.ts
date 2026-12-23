@@ -30,3 +30,15 @@ describe.each(palettes.map(look => [look.name, look] as const))('%s', (_, look) 
     const focused = arrow('aria-disabled="true" data-is="focus-visible focus"'); expect([...box(focused), look.style(focused, 'opacity'), look.style(focused, 'outline-style')]).toEqual([color('disabled'), color('on-disabled'), '1', 'solid']);
   });
 });
+
+describe('the row', () => {
+  const look = palettes[0]!;
+  const track = (attributes = '') => { document.body.innerHTML = `<section class="hw-carousel" data-hw-carousel-ready ${attributes}><div class="hw-carousel-viewport"><div class="hw-carousel-track"><div class="hw-carousel-slide">1</div><div class="hw-carousel-slide" aria-hidden="true" hidden inert>2</div></div></div></section>`; return ['.hw-carousel-viewport', '.hw-carousel-track', '.hw-carousel-slide:last-child'].map(selector => document.querySelector(selector)!); };
+  it('[carousel-swipe] leaves the sideways movement of a finger to the script, unless the application turns it off', () => {
+    expect(look.style(track()[0]!, 'touch-action')).toBe('pan-y pinch-zoom'); expect(look.style(track('data-hw-swipe="false"')[0]!, 'touch-action')).not.toContain('pan');
+  });
+  it('[carousel-swipe] follows the finger without a transition, with the slide beside it in sight', () => {
+    const shown = (attributes = '') => { const [, row, beside] = track(attributes); return [look.style(row!, 'transition').split(' ')[0], look.style(beside!, 'visibility')]; };
+    expect(shown()).toEqual(['transform', 'hidden']); expect(shown('data-hw-swiping')).toEqual(['none', 'visible']);
+  });
+});

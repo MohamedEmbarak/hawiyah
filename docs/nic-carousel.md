@@ -59,7 +59,17 @@ default is preserved for compatibility; examples set it explicitly.
 `showIndicators` is configurable in native adapters; vanilla omits the authored
 indicator group. All controls have accessible names and native Enter/Space
 activation. Indicators use `aria-current`, not tab semantics. Previous/next
-are unavailable at bounds unless looping is enabled. Decision for 0.3.0: at a
+are unavailable at bounds unless looping is enabled. A finger or a pen turns the
+slides as well (`swipe`, on by default): the row follows it from 8px on, when the
+movement is more horizontal than vertical, and turns one slide after a fifth of
+the width or a fast end; otherwise it returns, and at a bound it follows a third
+of the way. The transform of the source stays in place of a scroll area, because
+its motion, the hidden slides and looping depend on it. The browser keeps
+vertical scrolling and zooming (`touch-action: pan-y pinch-zoom`), a press on a
+link works, and the click that ends a swipe is held back once. With reduced
+motion the row still follows the finger and settles without a transition. The
+length `--hw-carousel-drag` and the attribute `data-hw-swiping` exist during the
+movement only. Decision for 0.3.0: at a
 bound the arrow carries `aria-disabled="true"`, stays focusable and ignores
 activation, so focus stays on the arrow just used; the native `disabled`
 attribute is kept for a carousel the application disables. A polite position announcement is

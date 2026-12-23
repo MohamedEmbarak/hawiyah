@@ -633,6 +633,8 @@ import from it. The comment of each function in `src/` is its reference.
   `observeVisibleArea` (the on-screen keyboard), `observeScrollableBody` (a stop for the
   keyboard) and `prepareAnnouncer` (the regions of `announce`, in advance).
 - Gestures: `createSwipe` turns pages, `bindSwipeDismiss` pushes an element over its edge.
+- Carousel: `getCarouselState` (the slide in view, the pages and where the arrows lead) and
+  `bindCarousel` (the finger on the slides).
 - Layout: `keepPanelInView`, `observeTabOverflow`, `getTabOverflowIndices`,
   `createAccordionMotion`, `revealNavigationCurrent`.
 - Rows that do not fit: `observeItemOverflow` says which entries belong into a menu and
