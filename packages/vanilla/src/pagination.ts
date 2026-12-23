@@ -173,7 +173,8 @@ export function createPagination(root: HTMLElement, options: PaginationOptions =
       const input = submit.closest('.hw-pagination-jump')?.querySelector<HTMLInputElement>('[data-hw-jump-input]'), wanted = input && jumpPage(input);
       if (wanted && links) { linkTo(submit as HTMLElement, wanted); return; }
       event.preventDefault();
-      if (wanted) { input.removeAttribute('aria-invalid'); select(wanted); } else if (input) { input.setAttribute('aria-invalid', 'true'); input.reportValidity(); }
+      // The browser reports first: `enhance` marks the field at its event, and gives the mark back that it found there.
+      if (wanted) { input.removeAttribute('aria-invalid'); select(wanted); } else if (input) { input.reportValidity(); input.setAttribute('aria-invalid', 'true'); }
       return;
     }
     const node = target.closest<HTMLElement>('[data-hw-page]'); if (!node || !owns(node)) return;

@@ -29,7 +29,7 @@ five-page edge branches. Hawiyah instead retains its documented `siblingCount` A
 
 ## Native behavior and composition
 
-React keeps `page/defaultPage/onPageChange`, Vue keeps `v-model/defaultValue`,
+React keeps `page/defaultPage/onPageChange`, Vue keeps `v-model:page/defaultPage`,
 and Angular keeps `page/pageChange`. The application supplies `label`,
 `previousLabel`, `nextLabel`, `getPageLabel(page)`, `getGapLabel(start, end)`,
 `jumpLabel` and `goLabel`; `formatPage` optionally formats visible numbers.
