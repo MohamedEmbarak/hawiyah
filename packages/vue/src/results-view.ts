@@ -6,8 +6,7 @@ import type { Option } from '@hawiyah/core';
 import { Alert } from './alert.js';
 import { Button } from './button.js';
 import { Select } from './select.js';
-import { controlHandle, listener, listens, needText, useValue } from './shared.js';
-import { headingTag } from './shared.js';
+import { controlHandle, headingTag, listener, listens, needText, useValue } from './shared.js';
 
 export type ResultsStatus = 'ready' | 'loading' | 'empty' | 'error';
 /** Whether a slot shows something: a v-if that is false leaves a comment. A <slot> with default content decides in the same way. */

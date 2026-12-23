@@ -4,8 +4,7 @@ import { observeFieldValue, parseDateFields } from '@hawiyah/core';
 import type { CalendarSystem, DateFieldPart, DateFieldParts, DateFieldsViolation } from '@hawiyah/core';
 import { bindGroupLabel, DATE_FIELD_PARTS, getDateFieldAutocomplete, getDateFieldsState, normalizeDateFieldText, rewriteInputText, setOwnValidity, splitDateMessage } from '@hawiyah/core/internal';
 import type { DateFieldsDraft } from '@hawiyah/core/internal';
-import { controlHandle, decorationProps, joinIds, needText, optionalText, requiredMarker, sharedText, useField, useFieldFocus, useFormReset, useSettings, useValue } from './shared.js';
-import { appearanceProps, useFailedSubmission } from './shared.js';
+import { appearanceProps, controlHandle, decorationProps, joinIds, needText, optionalText, requiredMarker, sharedText, useFailedSubmission, useField, useFieldFocus, useFormReset, useSettings, useValue } from './shared.js';
 
 /** A known date, such as a birth date, typed as day, month and year. Attributes reach the fieldset. */
 export const DateFields = defineComponent({

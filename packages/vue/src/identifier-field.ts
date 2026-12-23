@@ -3,8 +3,7 @@ import type { PropType } from 'vue';
 import { formatIdentifier, getIdentifierViolation, normalizeIdentifier } from '@hawiyah/core';
 import type { IdentifierFormat } from '@hawiyah/core';
 import { getIdentifierInputMode, resolveIdentifierFormat, rewriteInputText, setOwnValidity } from '@hawiyah/core/internal';
-import { controlHandle, decorationProps, joinIds, needText, optionalText, requiredMarker, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
-import { appearanceProps, useFailedSubmission } from './shared.js';
+import { appearanceProps, controlHandle, decorationProps, joinIds, needText, optionalText, requiredMarker, useFailedSubmission, useField, useFieldFocus, useFormReset, useValue } from './shared.js';
 
 /** An identity, registration or account number of a known format. Attributes reach the input. */
 export const IdentifierField = defineComponent({
