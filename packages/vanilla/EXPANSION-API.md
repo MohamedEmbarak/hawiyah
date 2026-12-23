@@ -448,15 +448,17 @@ position buttons; see [carousel source/API notes](../../docs/nic-carousel.md);
 `index` or `data-hw-index` is the initial slide (zero-based), `onIndexChange(index)`
 and `hw:change` `{ index }` report a change, and `data-hw-loop="true"` (`loop`)
 makes the arrows wrap;
-there is no autoplay. DataTable sorts existing tbody rows immutably and restores
+there is no autoplay. DataTable moves the authored rows and restores
 their original order on cleanup. `locale` (or `data-hw-locale`, else that of `enhance`) controls collation and is required when a
-column is sortable; without it the controller warns in development, updates
+column is sortable, unless a server sorts; without it the controller warns in development, updates
 `aria-sort` and emits as usual, and keeps the source order. A header activation
 sorts ascending, or descending when that column is already ascending;
 `onSortKeyChange(key)` fires when the column changed, then
-`onSortDirectionChange(direction)` when the direction changed, and `hw:change`
-carries `{ sortKey, sortDirection }`, each `''` while the table is unsorted. Optional
-cell `data-hw-sort-value` overrides displayed text.
+`onSortDirectionChange(direction)` when the direction changed, then
+`onSort({ sortKey, sortDirection })` once, and `hw:change`
+carries `{ sortKey, sortDirection, sort }`, the first two `''` while the table is unsorted. Optional
+cell `data-hw-sort-value` overrides displayed text. Choosing rows, details, groups, stacked
+rows, loading and sorting on a server are described in [README.md](README.md#data-tables).
 
 Feedback is a named group (`role="group"` labelled by its question) with two
 choices, `button[data-hw-value="yes|no"]` with `aria-pressed`; other values are
@@ -486,11 +488,14 @@ consent: the application stores the choice, and passes `open: false` or renders
 no banner while it has one. After it closes, send focus to
 the element the page continues with, such as the main heading.
 
-DataTable header buttons can include `<span class="hw-table-sort-icon" aria-hidden="true"></span>`
-for a visible unsorted/ascending/descending indicator. CSS follows the native
-header's `aria-sort` state. Use a named, focusable `.hw-table-wrap` for horizontal
-scrolling, a caption, `scope="col"` headings and `scope="row"` row headers.
-`data-variant="striped|bordered"` and `data-size="sm|lg"` belong on `.hw-table`.
+DataTable header buttons can include
+`<span class="hw-icon" data-size="sm" data-icon="arrow-data-transfer-vertical" aria-hidden="true"></span>`
+for a visible unsorted/ascending/descending indicator; the controller changes the icon.
+The older `<span class="hw-table-sort-icon" aria-hidden="true"></span>` follows the native
+header's `aria-sort` state by CSS and still works. Use a named, focusable `.hw-table-wrap`
+for horizontal scrolling, a caption, `scope="col"` headings and `scope="row"` row headers.
+`data-variant="striped"`, `data-dividers="columns|grid|none"` and `data-size="sm|lg"` belong
+on `.hw-table`.
 
 ## Pagination windows and hidden pages
 

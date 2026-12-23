@@ -118,9 +118,10 @@ export const resultsTexts = (t: Translate) => ({
   goLabel: t('Go', 'انتقال'),
 });
 
-/** The documented vanilla markup of a table, a pagination and the select of the results header. */
+/** The documented vanilla markup of a table, a pagination and the select of the results header. The hook of the table makes its
+ * area a tab stop only while a side hides something, as the adapters do. */
 export function tableMarkup(text: ReturnType<typeof resultsTexts>, rows: readonly RequestRow[], id: string): string {
-  return `<div class="hw-table-wrap" tabindex="0" role="region" aria-labelledby="${id}"><table class="hw-table"><caption id="${id}">${text.caption}</caption><thead><tr>${text.columns.map((column) => `<th scope="col">${column.label}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${text.columns.map((column) => (column.rowHeader ? `<th scope="row">${row[column.key as keyof RequestRow]}</th>` : `<td>${row[column.key as keyof RequestRow]}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="hw-table-wrap" data-hw="data-table" tabindex="0" role="region" aria-labelledby="${id}"><table class="hw-table"><caption id="${id}">${text.caption}</caption><thead><tr>${text.columns.map((column) => `<th scope="col">${column.label}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${text.columns.map((column) => (column.rowHeader ? `<th scope="row">${row[column.key as keyof RequestRow]}</th>` : `<td>${row[column.key as keyof RequestRow]}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 /** With a number of pages the page buttons are authored, else the controller renders them. */
 export function paginationMarkup(text: ReturnType<typeof resultsTexts>, pages?: number): string {

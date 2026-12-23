@@ -137,7 +137,7 @@ For coding assistants, begin with [AGENTS.md](AGENTS.md), [CONTRACT.md](CONTRACT
 
 ## Current boundaries
 
-Combobox is local and single-select; MultiSelect is a separate searchable checkbox list. DataTable sorts stably with the locale the application supplies; virtualization and editing need a specialist engine. FileUpload/FileDropzone select files; transport and storage belong to the application. Phone, IBAN, and national-identifier recipes collect data without claiming identity or account verification. [Coverage](docs/coverage.md) defines the component and input scope; [integrations](docs/integrations.md) explains maps, charts, editors, authentication, and payment boundaries.
+Combobox is local and single-select; MultiSelect is a separate searchable checkbox list. DataTable sorts stably with the locale the application supplies and lets people choose rows and open their details; virtualization and cell editing need a specialist engine. FileUpload/FileDropzone select files; transport and storage belong to the application. Phone, IBAN, and national-identifier recipes collect data without claiming identity or account verification. [Coverage](docs/coverage.md) defines the component and input scope; [integrations](docs/integrations.md) explains maps, charts, editors, authentication, and payment boundaries.
 
 Calendar/DatePicker store Gregorian ISO `YYYY-MM-DD` values and can display Gregorian or Umm al-Qura dates. Hijri conversion uses a pinned reference table with explicit limits. Read [calendar reliability](docs/date-calendars.md) before using derived dates in official records. The examples use fictional data and simulate service submission and request tracking.
 

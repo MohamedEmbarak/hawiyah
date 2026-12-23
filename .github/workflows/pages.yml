@@ -5,11 +5,7 @@ name: Deploy guide to GitHub Pages
 # build artifact as it was checked: nothing is built again here. The earlier
 # guide in guide/ is still checked by the workflow Guide (guide.yml) but is no
 # longer deployed.
-on:
-  workflow_run:
-    workflows: [Site]
-    types: [completed]
-    branches: [main]
+on: { workflow_dispatch: {} }
 
 permissions:
   contents: read
