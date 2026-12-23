@@ -104,7 +104,7 @@
 }
 :where(.hw-input, .hw-textarea)::placeholder { color: var(--hw-color-text-subtle); opacity: 1; }
 :where(.hw-input, .hw-textarea, .hw-select):hover:not(:disabled, [readonly]) { border-color: var(--hw-color-primary); }
-:where(.hw-input, .hw-textarea, .hw-select):focus-visible { border-color: var(--hw-color-primary); }
+:where(.hw-input, .hw-textarea, .hw-select):focus-visible:where(:not([readonly])) { border-color: var(--hw-color-primary); }
 :where(.hw-input, .hw-textarea, .hw-select)[aria-invalid='true'] { border-color: var(--hw-color-danger); }
 @supports selector(:user-invalid) {
   /* Not in DateFields: its inputs hold one value, and the group says when that value is wrong (aria-invalid). */

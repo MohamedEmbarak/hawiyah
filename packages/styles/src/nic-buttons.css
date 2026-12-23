@@ -121,9 +121,9 @@
 /* Retain a visible keyboard indicator even while the key is held down. */
 @media (forced-colors: active) {
   .hw-button { border: 1px solid ButtonText; }
-  .hw-button:focus-visible:not(:disabled, [aria-disabled='true']) { outline: 2px solid Highlight; outline-offset: 2px; }
+  .hw-button:focus-visible:not(:disabled, [aria-disabled='true']) { outline: var(--hw-focus-width) solid Highlight; outline-offset: var(--hw-focus-offset); }
   .hw-button:is(:disabled, [aria-disabled='true']) { border-color: GrayText; color: GrayText; }
-  .hw-button[aria-disabled='true']:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .hw-button[aria-disabled='true']:focus-visible { outline: var(--hw-focus-width) solid Highlight; outline-offset: var(--hw-focus-offset); }
   .hw-button[aria-busy='true'] { --_hw-busy-ring: ButtonText; }
   .hw-button[aria-busy='true']:is(:disabled, [aria-disabled='true']) { border-color: ButtonText; color: ButtonText; }
 }

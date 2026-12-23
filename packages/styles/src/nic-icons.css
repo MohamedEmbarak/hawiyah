@@ -26,7 +26,7 @@
 /* Pressed has an edge and a deeper tint under the pointer, so it does not look like a button that is only pointed at. */
 .hw-button:is(.hw-icon-button,[data-icon-only])[aria-pressed='true'] {
   --hw-button-bg:var(--hw-color-primary-subtle); --hw-button-fg:var(--hw-color-primary-text); --hw-button-border:var(--hw-color-primary);
-  --hw-button-hover:var(--hw-color-primary-subtle-hover); --hw-button-active:var(--hw-color-primary-subtle-hover);
+  --hw-button-hover:var(--hw-color-primary-subtle-hover); --hw-button-active:var(--hw-color-primary-subtle-hover); --hw-button-active-border:var(--hw-color-primary);
   --hw-button-disabled-bg:var(--hw-color-disabled); --hw-button-disabled-border:var(--hw-color-border);
   color:var(--hw-button-fg);
 }

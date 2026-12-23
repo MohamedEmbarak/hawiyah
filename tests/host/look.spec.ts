@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { looks, openLook, paintedEdge, ratio, rings, tokens, wear } from './look';
+import { like, looks, openLook, painted, paintedEdge, ratio, rings, tokens, wear, wording, type Look } from './look';
 import { ADAPTERS, computed, openCase, section, type Adapter } from './support';
 
 const modes = ['light', 'dark'] as const, themes = ['dga', 'hawiyah', 'custom'] as const, languages = ['en', 'ar'] as const;
@@ -16,7 +16,7 @@ test.describe('LOOK-01 buttons and links', () => {
     await openLook(page, 'LOOK-01', { mode });
     for (const theme of themes) {
       await wear(page, theme);
-      const quiet = await tokens(page, 'on-disabled', 'border'), reference = await looks(page, 'vanilla', 'button');
+      const quiet = await tokens(page, 'on-disabled', 'border'), reference = like(await looks(page, 'vanilla', 'button'));
       for (const adapter of ADAPTERS) {
         const all = await looks(page, adapter, 'button'); expect(all, `${theme} ${adapter} against vanilla`).toEqual(reference);
         for (const variant of variants) {
@@ -51,8 +51,8 @@ test.describe('LOOK-01 buttons and links', () => {
       for (const adapter of ADAPTERS) {
         const names = [...variants.map((variant) => `${variant} rest`), 'alone-md rest', 'pressed rest', 'external'];
         const { joined: inner, ...outer } = await rings(page, adapter, [...names.map((name) => [name, 'button, a'] as const), ['joined', 'button:nth-of-type(2)']]);
-        for (const [name, { around, inside: _inside, ...ring }] of Object.entries(outer)) { expect(ring, `${theme} ${adapter} ${name}`).toEqual(outside); expect(around, `${theme} ${adapter} ${name}`).toBeGreaterThanOrEqual(3); }
-        expect(inner, `${theme} ${adapter}`).toMatchObject(joined); expect(inner!.inside, `${theme} ${adapter}`).toBeGreaterThanOrEqual(3);
+        for (const [name, { ring, around }] of Object.entries(outer)) { expect(ring, `${theme} ${adapter} ${name}`).toEqual(outside); expect(around, `${theme} ${adapter} ${name}`).toBeGreaterThanOrEqual(3); }
+        expect(inner!.ring, `${theme} ${adapter}`).toEqual(joined); expect(inner!.inside, `${theme} ${adapter}`).toBeGreaterThanOrEqual(3);
       }
     }
   });
@@ -125,17 +125,19 @@ test.describe('LOOK-01 buttons and links', () => {
 test.describe('LOOK-02 fields', () => {
   /** The element that draws the box of each field. */
   const frame = '.hw-tag-input, .hw-multi-select, .hw-input, .hw-textarea, .hw-select';
-  const single = ['text', 'filled', 'select', 'amount', 'date', 'password', 'search'];
+  const single = ['text', 'filled', 'select', 'amount', 'date', 'password', 'search', 'search-joined', 'file'];
+  /** The fields with a button inside, and the element around both. */
+  const inside = { date: '.hw-date-picker-control', password: '.hw-password-control', search: '.hw-search-control', 'search-joined': '.hw-search-control' };
   for (const mode of modes) test(`LOOK-02 read-only, unavailable and in error differ from the field at rest (${mode})`, async ({ page }) => {
     await openLook(page, 'LOOK-02', { mode });
     for (const theme of themes) {
       await wear(page, theme);
-      const named = await tokens(page, 'on-disabled', 'border', 'border-strong', 'danger', 'surface-hover', 'text'), reference = await looks(page, 'vanilla', frame);
+      const named = await tokens(page, 'on-disabled', 'border', 'border-strong', 'danger', 'surface-hover', 'text'), reference = like(await looks(page, 'vanilla', frame));
       for (const adapter of ADAPTERS) {
         const all = await looks(page, adapter, frame), addons = await looks(page, adapter, '.hw-input-addon');
         for (const [name, look] of Object.entries(all)) {
           const [control, state] = name.split(' ') as [string, string], where = `${theme} ${adapter} ${name}`;
-          expect({ ...look, height: 0 }, `${where} against vanilla`).toEqual({ ...reference[name]!, height: 0 });
+          expect(look, `${where} against vanilla`).toEqual(reference[name]);
           if (state === 'disabled') { expect([look.text, look.edge], where).toEqual([control === 'multi' ? named.text : named['on-disabled'], named.border]); continue; }
           expect(ratio(look.text, look.fill), where).toBeGreaterThanOrEqual(4.5);
           if (state === 'error') { expect(look.edge, where).toBe(named.danger); expect(ratio(look.edge, look.around), where).toBeGreaterThanOrEqual(3); }
@@ -157,7 +159,22 @@ test.describe('LOOK-02 fields', () => {
           const where = `${theme} ${density} ${adapter} ${name}`; expect(look.radius, where).toBe(radius);
           // WebKit draws the select of a theme without a chevron itself, with a least height of its own.
           if (single.includes(name.split(' ')[0]!) && !(theme === 'hawiyah' && name.startsWith('select'))) expect(look.height, where).toBe(height);
+          // The digits of a code are large, so its field has the large size.
+          if (name.startsWith('code')) expect(look.height, where).toBe(density === 'compact' ? 40 : 44);
         }
+        // A field and the button that is joined with it are square where they meet.
+        const corners = await Promise.all(['input', '.hw-search-submit'].map((part) => computed(at(page, adapter, 'search-joined rest', part), ['border-start-start-radius', 'border-end-start-radius', 'border-start-end-radius', 'border-end-end-radius'])));
+        expect(corners.map((corner) => Object.values(corner)), `${theme} ${density} ${adapter}`).toEqual([[radius, radius, '0px', '0px'], ['0px', '0px', radius, radius]]);
+      }
+    }
+  });
+  for (const lang of languages) test(`LOOK-02 the icon of a button stands in its middle (${lang})`, async ({ page }) => {
+    await openLook(page, 'LOOK-02', { lang });
+    for (const theme of ['dga', 'hawiyah'] as const) {
+      await wear(page, theme);
+      for (const adapter of ADAPTERS) for (const [name, icon] of [['date', '.hw-date-picker-icon'], ['password', '.hw-password-icon'], ['search', '.hw-search-clear-icon'], ['search-joined', '.hw-search-submit-icon']] as const) {
+        const apart = await at(page, adapter, `${name} rest`, icon).evaluate((element) => { const own = element.getBoundingClientRect(), button = element.closest('button')!.getBoundingClientRect(); return [own.left + own.right - button.left - button.right, own.top + own.bottom - button.top - button.bottom].map((sum) => Math.abs(sum / 2)); });
+        expect(Math.max(...apart), `${theme} ${adapter} ${name}`).toBeLessThanOrEqual(0.5);
       }
     }
   });
@@ -178,42 +195,69 @@ test.describe('LOOK-02 fields', () => {
   });
   for (const mode of modes) test(`LOOK-02 a read-only field and the button in a field have the ring of the other controls (${mode})`, async ({ page }) => {
     await openLook(page, 'LOOK-02', { mode });
-    const trailing = '.hw-date-picker-control button, .hw-password-control button, .hw-search-control button';
+    const trailing = Object.values(inside).map((control) => `${control} button`).join(), locked = ['text', 'filled', 'textarea', 'amount', 'date', 'password', 'search', 'search-joined', 'tags', 'code', 'file'];
     for (const theme of themes) {
-      await wear(page, theme); const reference = await looks(page, 'vanilla', trailing);
+      await wear(page, theme); const reference = like(await looks(page, 'vanilla', trailing)), named = await tokens(page, 'border-strong', 'focus-contrast');
       for (const adapter of ADAPTERS) {
         expect(await looks(page, adapter, trailing), `${theme} ${adapter} against vanilla`).toEqual(reference);
-        const found = await rings(page, adapter, [['text read-only', 'input'], ['filled read-only', 'input'], ['textarea read-only', 'textarea'], ['code read-only', 'input'], ['amount read-only', 'input'], ['tags rest', 'input:not([type="hidden"])', '.hw-tag-input'], ['date rest', '.hw-date-picker-control button'], ['password rest', '.hw-password-control button'], ['search rest', '.hw-search-control button']]);
-        for (const [name, { around, inside, ...ring }] of Object.entries(found)) {
-          const along = /^(?:date|password|search)/.test(name), inner = along || name.startsWith('amount');
-          expect(ring, `${theme} ${adapter} ${name}`).toEqual(along ? { ...outside, offset: '-2px' } : inner ? joined : outside); expect(inner ? inside : around, `${theme} ${adapter} ${name}`).toBeGreaterThanOrEqual(3);
+        const area = like(await looks(page, adapter, '.hw-file-dropzone'))['file read-only'];
+        const fields = await rings(page, adapter, locked.map((name) => name === 'tags' ? ['tags read-only', 'input:not([type="hidden"])', '.hw-tag-input'] as const : [`${name} read-only`, name === 'textarea' ? 'textarea' : 'input'] as const));
+        for (const [name, found] of Object.entries(fields)) {
+          const meets = /^(?:amount|search-joined)/.test(name), where = `${theme} ${adapter} ${name}`;
+          expect(found.ring, where).toEqual(meets ? joined : outside); expect(meets ? found.inside : found.around, where).toBeGreaterThanOrEqual(3);
+          // The green edge of a focused field is for a value that can change.
+          expect(found.edge, where).toBe(named['border-strong']); expect(found.covers, where).toEqual([]);
         }
+        // The last field with the focus is the file field. Its area takes no file, so it does not answer.
+        expect((await looks(page, adapter, '.hw-file-dropzone'))['file read-only'], `${theme} ${adapter}`).toEqual(area);
+        const buttons = await rings(page, adapter, Object.entries(inside).map(([name, control]) => [`${name} rest`, `${control} button`] as const));
+        for (const [name, found] of Object.entries(buttons)) { const where = `${theme} ${adapter} ${name}`; expect(found.ring, where).toEqual({ ...outside, offset: '-2px' }); expect(found.color, where).toBe(named['focus-contrast']); expect(found.inside, where).toBeGreaterThanOrEqual(3); }
+        const { 'tags rest': tags, 'search-joined error': submit } = await rings(page, adapter, [['tags rest', 'input:not([type="hidden"])', '.hw-tag-input'], ['search-joined error', '.hw-search-submit']]);
+        expect(tags!.ring, `${theme} ${adapter} tags`).toEqual(outside); expect(submit!.ring, `${theme} ${adapter} submit`).toEqual(joined); expect(submit!.inside, `${theme} ${adapter} submit`).toBeGreaterThanOrEqual(3);
         // The ring of a button in a field stays inside the frame of the field.
-        for (const name of ['date', 'password', 'search']) expect(await at(page, adapter, `${name} rest`, `.hw-${name === 'date' ? 'date-picker' : name}-control button`).evaluate((button) => { const own = button.getBoundingClientRect(), field = button.parentElement!.querySelector('input')!.getBoundingClientRect(); return own.top >= field.top && own.bottom <= field.bottom && own.left >= field.left && own.right <= field.right; }), `${theme} ${adapter} ${name}`).toBe(true);
+        for (const [name, control] of Object.entries(inside)) expect(await at(page, adapter, `${name} rest`, `${control} button`).evaluate((button) => { const own = button.getBoundingClientRect(), field = button.parentElement!.querySelector('input')!.getBoundingClientRect(); return own.top >= field.top && own.bottom <= field.bottom && own.left >= field.left && own.right <= field.right; }), `${theme} ${adapter} ${name}`).toBe(true);
       }
     }
   });
 });
 
 test.describe('LOOK-03 choices and groups', () => {
+  /** The parts of every slider, which the sheet colours through these variables. */
+  const sliders = (page: Page, adapter: Adapter) => section(page, adapter).evaluate((root) => Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-look^="slider"], [data-look^="range"]')].map((holder) => [holder.dataset.look!, [...holder.querySelectorAll('input[type="range"]')].map((input) => ['edge', 'track', 'thumb', 'ring'].map((part) => getComputedStyle(input).getPropertyValue(`--_hw-slider-${part}`)).join())])));
   for (const mode of modes) test(`LOOK-03 a choice shows read-only, unavailable and an error in its own way (${mode})`, async ({ page }) => {
     await openLook(page, 'LOOK-03', { mode });
     for (const theme of themes) {
       await wear(page, theme);
-      const named = await tokens(page, 'on-disabled', 'border', 'border-strong', 'danger', 'surface-hover', 'text'), reference = await looks(page, 'vanilla', '.hw-choice > input', '.hw-choice');
+      const named = await tokens(page, 'on-disabled', 'border', 'border-strong', 'danger', 'surface-hover', 'text'), reference = like(await looks(page, 'vanilla', '.hw-choice > input', '.hw-choice'));
+      const star = ['.hw-rating label:has(:checked)', '.hw-rating label:has(:checked) > [aria-hidden]'] as const, stars = like(await looks(page, 'vanilla', ...star)), parts = await sliders(page, 'vanilla');
+      // A slider and a rating have a look of their own for each state.
+      for (const control of ['slider', 'range']) expect(new Set(Object.entries(parts).filter(([name]) => name.startsWith(control)).map(([, inputs]) => inputs.join())).size, `${theme} ${control}`).toBe(4);
+      expect(new Set(['rest', 'read-only', 'disabled'].map((state) => `${stars[`rating ${state}`]!.text} ${stars[`rating ${state}`]!.fill}`)).size, theme).toBe(3);
       for (const adapter of ADAPTERS) {
+        expect(await looks(page, adapter, ...star), `${theme} ${adapter} rating against vanilla`).toEqual(stars); expect(await sliders(page, adapter), `${theme} ${adapter} sliders against vanilla`).toEqual(parts);
         const all = await looks(page, adapter, '.hw-choice > input', '.hw-choice'); expect(all, `${theme} ${adapter} against vanilla`).toEqual(reference);
         for (const control of ['checkbox-off', 'checkbox-on', 'switch-off', 'switch-on', 'radio-group', 'checkbox-group']) {
           const [rest, locked, off, wrong] = ['rest', 'read-only', 'disabled', 'error'].map((state) => all[`${control} ${state}`]!), where = `${theme} ${adapter} ${control}`;
           expect([rest!.text, locked!.text, off!.text, wrong!.text], where).toEqual([named.text, named.text, named['on-disabled'], named.text]);
           expect([locked!.edge, locked!.fill], where).toEqual([named['border-strong'], named['surface-hover']]); expect(ratio(locked!.edge, locked!.around), where).toBeGreaterThanOrEqual(3);
-          // The platform draws the checkbox and the radio button of the hawiyah theme, except read-only.
+          expect(wrong!.edge, where).toBe(named.danger);
+          // The platform draws the checkbox and the radio button of the hawiyah theme, at rest and unavailable.
           if (theme === 'hawiyah' && !control.startsWith('switch')) continue;
-          expect(off!.edge, where).toBe(named.border); expect(wrong!.edge, where).toBe(named.danger);
+          expect(off!.edge, where).toBe(named.border);
           expect(Math.max(ratio(rest!.edge, rest!.around), ratio(rest!.fill, rest!.around)), where).toBeGreaterThanOrEqual(3);
           expect(new Set([rest, locked, off, wrong].map((look) => `${look!.edge} ${look!.fill}`)).size, where).toBe(4);
         }
         if (mode === 'dark' && theme === 'dga') expect(ratio(all['switch-off rest']!.fill, all['switch-off rest']!.around), adapter).toBeLessThanOrEqual(ratio(all['switch-on rest']!.fill, all['switch-on rest']!.around));
+      }
+    }
+  });
+  for (const mode of modes) test(`LOOK-03 the browser paints the edge of an invalid choice in every theme (${mode})`, async ({ page }) => {
+    await openLook(page, 'LOOK-03', { mode });
+    for (const theme of themes) {
+      await wear(page, theme); const { danger } = await tokens(page, 'danger');
+      for (const control of ['checkbox-off', 'checkbox-on', 'switch-off', 'switch-on', 'radio-group', 'checkbox-group']) {
+        expect(painted(await paintedEdge(page, at(page, 'vanilla', `${control} error`, 'input')), danger!), `${theme} ${control} in error`).toBe(true);
+        expect(painted(await paintedEdge(page, at(page, 'vanilla', `${control} rest`, 'input')), danger!), `${theme} ${control} at rest`).toBe(false);
       }
     }
   });
@@ -231,18 +275,36 @@ test.describe('LOOK-03 choices and groups', () => {
     await openLook(page, 'LOOK-03', { mode });
     for (const theme of themes) {
       await wear(page, theme);
-      const named = await tokens(page, 'on-disabled', 'danger', 'surface-hover', 'text');
+      const named = await tokens(page, 'on-disabled', 'disabled', 'danger', 'surface-hover', 'text');
       for (const adapter of ADAPTERS) for (const group of ['segments', 'segments-outline', 'several', 'several-outline']) {
         const where = `${theme} ${adapter} ${group}`, segments = (state: string) => section(page, adapter).locator(`[data-look="${group} ${state}"] fieldset > :is(label, button)`);
-        for (const [index, segment] of (await segments('read-only').evaluateAll((all) => all.map((element) => window.hwLook.look(element)))).entries()) {
-          const chosen = group.startsWith('several') ? index < 2 : index === 1;
-          expect(ratio(segment.text, segment.fill), `${where} ${index}`).toBeGreaterThanOrEqual(4.5); expect(segment.cursor, where).toBe('default');
-          if (chosen) expect([segment.text, segment.fill], `${where} ${index}`).toEqual([named.text, named['surface-hover']]);
+        const seen = async (state: string) => (await segments(state).evaluateAll((all) => all.map((element) => window.hwLook.look(element)))).map((look, index) => ({ look, chosen: group.startsWith('several') ? index < 2 : index === 1, name: `${where} ${state} ${index}` }));
+        for (const { look, chosen, name } of await seen('read-only')) {
+          expect(ratio(look.text, look.fill), name).toBeGreaterThanOrEqual(4.5); expect(look.cursor, name).toBe('default');
+          if (chosen) expect([look.text, look.fill], name).toEqual([named.text, named['surface-hover']]);
         }
-        for (const segment of await segments('disabled').evaluateAll((all) => all.map((element) => window.hwLook.look(element)))) expect(segment.text, where).toBe(named['on-disabled']);
+        // Only the chosen segment changes its fill.
+        const still = await seen('rest');
+        for (const [index, { look, chosen, name }] of (await seen('disabled')).entries()) expect([look.text, look.fill], name).toEqual([named['on-disabled'], chosen ? named.disabled : still[index]!.look.fill]);
         // The error is the frame of the group: on the segments, or on the box around them.
         const frames = await segments('error').evaluateAll((all) => all.map((element) => element.matches('[data-variant="outline"] > *') ? getComputedStyle(element) : getComputedStyle(element, '::after').content === 'none' ? getComputedStyle(element.parentElement!, '::before') : getComputedStyle(element, '::after')).map((style) => window.hwLook.flat(style.borderTopColor, 'white')));
         expect(new Set(frames), where).toEqual(new Set([named.danger]));
+      }
+    }
+  });
+  for (const mode of modes) test(`LOOK-03 a read-only calendar shows its day on a fill of its own, an unavailable one is quiet (${mode})`, async ({ page }) => {
+    await openLook(page, 'LOOK-03', { mode });
+    const chosen = '[aria-selected="true"] > .hw-calendar-day', next = '[aria-selected="true"] + td > .hw-calendar-day', states = ['calendar rest', 'calendar read-only', 'calendar disabled'], seen = (all: Record<string, Look>, ...parts: (keyof Look)[]) => states.map((state) => parts.map((part) => all[state]![part]));
+    for (const theme of themes) {
+      await wear(page, theme); const named = await tokens(page, 'text', 'on-primary', 'primary', 'surface-hover', 'border-strong', 'on-disabled', 'disabled');
+      for (const adapter of ADAPTERS) {
+        const where = `${theme} ${adapter}`, day = await looks(page, adapter, chosen), other = await looks(page, adapter, next), ground = other['calendar rest']!.around;
+        expect(seen(day, 'text', 'fill', 'cursor'), where).toEqual([[named['on-primary'], named.primary, 'pointer'], [named.text, named['surface-hover'], 'default'], [named['on-disabled'], named.disabled, 'not-allowed']]);
+        expect(day['calendar read-only']!.edge, where).toBe(named['border-strong']);
+        expect(seen(other, 'text', 'fill', 'edge', 'cursor'), where).toEqual([[named.text, ground, ground, 'pointer'], [named.text, ground, ground, 'default'], [named['on-disabled'], ground, ground, 'not-allowed']]);
+        // A read-only calendar can be read: no day of it is unavailable, and none answers the pointer.
+        await expect(at(page, adapter, 'calendar read-only', '[role="grid"]')).toHaveAttribute('aria-readonly', 'true'); await expect(section(page, adapter).locator('[data-look="calendar read-only"] :is(td, td button):is([aria-disabled], :disabled)')).toHaveCount(0);
+        for (const [state, fill] of [['rest', named['surface-hover']], ['read-only', ground]]) { await at(page, adapter, `calendar ${state}`, next).hover(); expect((await looks(page, adapter, next))[`calendar ${state}`]!.fill, `${where} ${state} under the pointer`).toBe(fill); }
       }
     }
   });
@@ -269,8 +331,7 @@ test.describe('LOOK-03 choices and groups', () => {
   });
   for (const lang of languages) test(`LOOK-03 a line stands between two segments, and none where a row begins (${lang})`, async ({ page }) => {
     await openLook(page, 'LOOK-03', { lang });
-    const { border } = await tokens(page, 'border'), channels = (color: string) => color.match(/\d+/g)!.map(Number);
-    const lined = async (segment: Locator) => (await paintedEdge(page, segment)).some((color) => channels(color).every((value, index) => Math.abs(value - channels(border!)[index]!) <= 3));
+    const { border } = await tokens(page, 'border'), lined = async (segment: Locator) => painted(await paintedEdge(page, segment), border!);
     for (const adapter of ADAPTERS) for (const name of ['segments rest', 'several rest']) {
       const group = at(page, adapter, name, 'fieldset'), segments = group.locator('> :is(label, button)'), third = segments.nth(2);
       // The chosen segment has no line beside it, so the first one is the only one chosen.
@@ -289,20 +350,39 @@ test.describe('LOOK-03 choices and groups', () => {
       await wear(page, theme);
       for (const adapter of ADAPTERS) {
         const outer = await rings(page, adapter, ['checkbox-off', 'checkbox-on', 'switch-off', 'switch-on', 'slider', 'range'].map((name) => [`${name} rest`, 'input'] as const));
-        for (const [name, { around, inside: _inside, ...ring }] of Object.entries(outer)) { expect(ring, `${theme} ${adapter} ${name}`).toEqual(outside); expect(around, `${theme} ${adapter} ${name}`).toBeGreaterThanOrEqual(3); }
+        for (const [name, { ring, around, covers }] of Object.entries(outer)) { expect(ring, `${theme} ${adapter} ${name}`).toEqual(outside); expect(around, `${theme} ${adapter} ${name}`).toBeGreaterThanOrEqual(3); expect(covers, `${theme} ${adapter} ${name}`).toEqual([]); }
         const inner = await rings(page, adapter, [['segments rest', 'input:checked', 'label'], ['segments-outline rest', 'input:checked', 'label'], ['segments read-only', 'input:checked', 'label'], ['several rest', 'button:last-of-type'], ['several-outline rest', 'button:last-of-type'], ['several-outline read-only', 'button:first-of-type']]);
-        for (const [name, { inside, around: _around, ...ring }] of Object.entries(inner)) { expect(ring, `${theme} ${adapter} ${name}`).toEqual(joined); expect(inside, `${theme} ${adapter} ${name}`).toBeGreaterThanOrEqual(3); }
+        for (const [name, { ring, inside }] of Object.entries(inner)) { expect(ring, `${theme} ${adapter} ${name}`).toEqual(joined); expect(inside, `${theme} ${adapter} ${name}`).toBeGreaterThanOrEqual(3); }
       }
     }
   });
 });
 
+for (const id of ['LOOK-02', 'LOOK-03']) for (const lang of languages) test(`${id} the label, the hint and the error have one size, one colour and one distance (${lang})`, async ({ page }) => {
+  await openLook(page, id, { lang });
+  for (const theme of themes) {
+    await wear(page, theme); const reference = await wording(page, 'vanilla', 'error'), standard = Object.values(reference).find((words) => words.label)!;
+    for (const adapter of ADAPTERS) {
+      const all = await wording(page, adapter, 'error'); expect(all, `${theme} ${adapter} against vanilla`).toEqual(reference);
+      for (const [name, { label, hint, error }] of Object.entries(all)) {
+        const where = `${theme} ${adapter} ${name}`; expect([(label ?? standard.label)!.text, hint!.text, error!.text], where).toEqual([standard.label!.text, standard.hint!.text, standard.error!.text]);
+        // The rows in the frame of a multi-select and of a file area stand 12px apart. DGA sets the error 4px nearer to the hint everywhere.
+        const control = name.split(' ')[0]!, framed = ['file', 'multi'].includes(control), row = framed ? 12 : 8;
+        expect([hint!.gap, error!.gap], where).toEqual([row, theme === 'hawiyah' ? row : row - 4]);
+        // The hawiyah theme draws a box around the default segments. Its edge and padding stand between them and the label.
+        if (label && !framed) expect(label.gap, where).toBe(theme === 'hawiyah' && ['segments', 'several'].includes(control) ? 13 : 8);
+      }
+    }
+  }
+});
+
 for (const id of ['LOOK-01', 'LOOK-02', 'LOOK-03']) {
   for (const mode of modes) test(`${id} the text of every state is readable for axe (${mode})`, async ({ page }) => {
     await openCase(page, id, { mode });
-    // WCAG leaves out what is unavailable. axe knows that of a control and its label, not of the tags in a field or of the unit
-    // beside it. Whether it measures the unit at all depends on the width of the group, which follows the fonts of the machine.
-    const { violations } = await new AxeBuilder({ page }).include('#fixture').exclude('[data-look="tags disabled"] li').exclude('[data-look="amount disabled"] .hw-input-addon').withRules(['color-contrast', 'target-size']).analyze();
+    // WCAG leaves out what is unavailable. axe knows that of a control and its label, not of the tags in a field, of the
+    // instruction in a file area or of the unit beside a field. Whether it measures the unit at all depends on the width of
+    // the group, which follows the fonts of the machine.
+    const { violations } = await new AxeBuilder({ page }).include('#fixture').exclude('[data-look="tags disabled"] li').exclude('[data-look="file disabled"] .hw-file-dropzone-instruction').exclude('[data-look="amount disabled"] .hw-input-addon').withRules(['color-contrast', 'target-size']).analyze();
     expect(violations.map((rule) => ({ rule: rule.id, nodes: rule.nodes.map((node) => `${node.target.join(' ')} ${node.failureSummary}`) }))).toEqual([]);
   });
   for (const lang of languages) test(`${id} fits 320 px in every theme and density (${lang})`, async ({ page }) => {
