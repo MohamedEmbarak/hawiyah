@@ -35,6 +35,18 @@ for (const lang of ['en', 'ar'] as const) {
   }
 }
 
+test('FEEDBACK-06 vanilla: the comment step takes no room before the answer', async ({ page }) => {
+  await openCase(page, 'FEEDBACK-06', { adapters: ['vanilla'], viewport: { width: 1280, height: 900 } });
+  for (const variant of ['text', 'icon', 'icon-text']) {
+    const feedback = section(page, 'vanilla').locator(`.hw-feedback[data-choice-variant="${variant}"]`), step = feedback.locator('.hw-feedback-comment');
+    expect((await computed(step, ['display'])).display, variant).toBe('none');
+    // One row with its padding: the question and the two answers.
+    expect((await box(feedback)).height, variant).toBeLessThan(120);
+    await feedback.locator('.hw-feedback-actions > button').first().click();
+    expect((await computed(step, ['display'])).display, variant).toBe('grid');
+  }
+});
+
 test('FEEDBACK-06 vanilla: the pressed choice keeps a visible outline in forced colours', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await openCase(page, 'FEEDBACK-06', { adapters: ['vanilla'] });

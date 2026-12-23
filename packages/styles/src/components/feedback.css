@@ -4,7 +4,10 @@
 .hw-feedback [aria-pressed='true'] { outline: 2px solid var(--hw-color-primary); outline-offset: 3px; }
 .hw-feedback [role='status'] { flex-basis: 100%; color: var(--hw-color-primary-text); }
 .hw-feedback [role='status']:empty { flex-basis: 0; }
-.hw-feedback > div:not(.hw-button-group, .hw-inline, .hw-feedback-actions) { display: grid; gap: var(--hw-space-3); flex-basis: 100%; }
+/* The step after the answer: reasons, comment and the button that sends. It is selected by its name, so that nothing else in
+   the component gets a display. */
+.hw-feedback-comment { display: grid; gap: var(--hw-space-3); flex-basis: 100%; }
+.hw-feedback-comment[hidden] { display: none; }
 @media (forced-colors: active) {
   .hw-feedback [aria-pressed='true'] { outline-color: Highlight; }
 }
