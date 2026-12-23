@@ -15,7 +15,8 @@ export const ToastRegion = defineComponent({
     label: String,
     getDismissLabel: [String, Function] as PropType<string | ((message: ToastMessage) => string)>,
     variant: String as PropType<'default' | 'inline' | 'banner'>,
-    position: String as PropType<'inline' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'>,
+    /** Where the messages stand in the window: `top-end` without it. `inline` leaves them in the flow of the page, as the variant `inline` does. A page with a header that stays at the top sets `--hw-toast-header-offset`. */
+    position: String as PropType<'inline' | 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end'>,
     /** Milliseconds after which a message leaves by itself, 5000 or more. A message can have a time of its own. Without one it stays, and so does
      * every message that is urgent, that has the tone `danger` or that cannot be dismissed. The time stops while the reader is at the messages
      * or away from the page. At the end @expire hears of it, and without a listener for it @dismiss. */
@@ -53,8 +54,8 @@ export const ToastRegion = defineComponent({
     return () => {
       const variant = props.variant ?? attrs['data-variant'];
       return h('section', mergeProps(attrs, {ref: region, class: 'hw-toast-region', tabindex: attrs.tabindex ?? -1, 'aria-label': rootLabel('ToastRegion', props.label, attrs), 'data-variant': variant, 'data-position': props.position ?? attrs['data-position']}), [
-        h('div', {role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false', 'aria-relevant': 'additions text', 'data-hw-live': 'polite'}, render(false, variant === 'banner')),
         h('div', {role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'false', 'aria-relevant': 'additions text', 'data-hw-live': 'assertive'}, render(true, variant === 'banner')),
+        h('div', {role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false', 'aria-relevant': 'additions text', 'data-hw-live': 'polite'}, render(false, variant === 'banner')),
       ]);
     };
   },

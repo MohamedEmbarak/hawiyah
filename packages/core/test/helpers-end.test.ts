@@ -28,7 +28,7 @@ const helpers: Record<string, () => () => void> = {
   observeScrollableBody: () => { const stop = observeScrollableBody(body, 'title'); body.dispatchEvent(new Event('scroll')); return stop; },
   reserveBottomSpace: () => reserveBottomSpace(body),
   observeOverflow: () => { const { refresh, destroy } = observeOverflow(body); refresh(); return destroy; },
-  observeToastRegion: () => { body.setAttribute('data-hw-toast', 'a'); const region = observeToastRegion(dialog, { getDuration: () => 6000, onExpire: () => {} }); region.sync(); trigger.focus(); trigger.blur(); return () => { region.destroy(); body.removeAttribute('data-hw-toast'); }; },
+  observeToastRegion: () => { body.setAttribute('data-hw-toast', 'a'); const region = observeToastRegion(dialog, { getDuration: () => 6000, onExpire: () => {} }); region.sync(); pointer(dialog, 'pointerenter'); pointer(dialog, 'pointerleave'); return () => { region.destroy(); body.removeAttribute('data-hw-toast'); }; },
   observeItemOverflow: () => { const { refresh, destroy } = observeItemOverflow(dialog, () => [trigger], 0); refresh(); return destroy; },
 };
 

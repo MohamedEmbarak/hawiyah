@@ -25,7 +25,8 @@ export type HwToastMessage = ToastMessage;
   </section>`})
 export class HwToastRegionComponent {
   @Input() variant: 'default' | 'inline' | 'banner' = 'default';
-  @Input() position?: 'inline' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
+  /** Where the messages stand in the window: `top-end` without it. `inline` leaves them in the flow of the page, as the variant `inline` does. A page with a header that stays at the top sets `--hw-toast-header-offset`. */
+  @Input() position?: 'inline' | 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
   @Input({required: true}) label = '';
   @Input() messages: readonly HwToastMessage[] = [];
   /** Accessible name of a toast's dismiss button. Required when (dismissed) is handled and a message is dismissible. */
@@ -39,7 +40,7 @@ export class HwToastRegionComponent {
   @Output() readonly dismissed: EventEmitter<string> = new HwObservedEmitter<string>(observed => this.hasDismissListener.set(observed));
   /** The time of a message is over. Without a listener for it (dismissed) hears of it. */
   @Output() readonly expired = new EventEmitter<string>();
-  protected readonly groups = ['polite', 'assertive'] as const;
+  protected readonly groups = ['assertive', 'polite'] as const;
   private observer?: ToastRegionObserver;
   constructor() {
     observeHost(host => this.observer = observeToastRegion(host.querySelector<HTMLElement>('.hw-toast-region')!, {

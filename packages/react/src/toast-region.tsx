@@ -13,7 +13,8 @@ export type ToastMessage = ToastMessageOf<ReactNode>;
 interface ToastRegionBaseProps extends ComponentPropsWithRef<'section'> {
   messages: readonly ToastMessage[];
   variant?: 'default' | 'inline' | 'banner';
-  position?: 'inline' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
+  /** Where the messages stand in the window: `top-end` without it. `inline` leaves them in the flow of the page, as the variant `inline` does. A page with a header that stays at the top sets `--hw-toast-header-offset`. */
+  position?: 'inline' | 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
   /** Milliseconds after which a message leaves by itself, 5000 or more. A message can have a time of its own. Without one it stays, and so does every
    * message that is urgent, that has the tone `danger` or that cannot be dismissed. The time stops while the reader is at the messages or away from the page. */
   duration?: number;
@@ -47,7 +48,7 @@ export function ToastRegion({ messages, onDismiss, onExpire, duration, label, ge
     {onDismiss && message.dismissible !== false && <Button type="button" variant="ghost" className="hw-toast-dismiss" data-hw-dismiss="" aria-label={dismissLabel?.(message) || undefined} onClick={event => { observer.current?.prepareFocus(event.currentTarget); onDismiss(message.id); }}><Icon name="cancel-01" size="md" /></Button>}
   </article>;
   return <section {...props} ref={element => {region.current = element; assignRef(ref, element);}} className={cx('hw-toast-region', className)} tabIndex={props.tabIndex ?? -1} aria-label={name} data-variant={presentation} data-position={position ?? data['data-position']}>
-    <div role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions text" data-hw-live="polite">{messages.filter(message => !message.urgent).map(render)}</div>
     <div role="alert" aria-live="assertive" aria-atomic="false" aria-relevant="additions text" data-hw-live="assertive">{messages.filter(message => message.urgent).map(render)}</div>
+    <div role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions text" data-hw-live="polite">{messages.filter(message => !message.urgent).map(render)}</div>
   </section>;
 }

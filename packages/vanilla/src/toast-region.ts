@@ -12,7 +12,8 @@ function toastTitle(toast: HTMLElement): string {
 const authoredDuration = (element: HTMLElement) => element.dataset.hwDuration === undefined ? undefined : Number(element.dataset.hwDuration || NaN);
 export interface ToastRegionOptions {
   variant?: 'default' | 'inline' | 'banner';
-  position?: 'inline' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end';
+  /** Where the messages stand in the window: `top-end` without it. `inline` leaves them in the flow of the page, as the variant `inline` does. A page with a header that stays at the top sets `--hw-toast-header-offset`. */
+  position?: 'inline' | 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
   /** Accessible name of the region (data-hw-label), unless the markup names it. Required. */
   label?: string;
   /** Accessible name of a toast's dismiss button that has no authored name (data-hw-dismiss-label="… {title}"). Required when a message can be dismissed. */

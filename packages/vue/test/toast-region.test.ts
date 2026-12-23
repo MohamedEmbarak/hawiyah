@@ -49,7 +49,7 @@ it('[TOAST-TIME-21] with a listener of its own the end of the time is told apart
 it('[TOAST-TIME-22] no time runs on the server, and none is left when the region goes', async () => {
   vi.useFakeTimers(); const onDismiss = vi.fn(); const messages = shallowRef([saved]); const render = () => h(ToastRegion, { ...texts, messages: messages.value, duration: 6000, onDismiss });
   const html = await renderToString(createSSRApp({ render })); expect(vi.getTimerCount()).toBe(0);
-  const container = document.createElement('div'); container.innerHTML = html; document.body.append(container); const app = createSSRApp({ render }); app.mount(container);
-  expect(container.innerHTML).toBe(html); expect(warn).not.toHaveBeenCalled(); vi.advanceTimersByTime(6000); expect(onDismiss.mock.calls).toEqual([['saved']]);
+  const container = document.createElement('div'); container.innerHTML = html; document.body.append(container); const before = container.innerHTML; const app = createSSRApp({ render }); app.mount(container);
+  expect(container.innerHTML).toBe(before); expect(warn).not.toHaveBeenCalled(); vi.advanceTimersByTime(6000); expect(onDismiss.mock.calls).toEqual([['saved']]);
   messages.value = [{ ...saved, message: 'Saved again.' }]; await nextTick(); expect(vi.getTimerCount()).toBe(1); app.unmount(); expect(vi.getTimerCount()).toBe(0);
 });
