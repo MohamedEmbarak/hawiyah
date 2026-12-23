@@ -1,0 +1,94 @@
+name: Try
+on: { push: { branches: ['feature/try-**'] } }
+permissions: { contents: read }
+concurrency: { group: 'try-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        id: build
+        run: pnpm build:packages 2>&1 | tee try.log
+      - name: Run
+        run: |
+          (pnpm typecheck:fixtures && pnpm typecheck:playground) 2>&1 | tee try.log
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs types
+        env: { OUTCOME: '${{ job.status }}' }
+  host-chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        id: build
+        run: pnpm build:packages 2>&1 | tee try.log
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium > /dev/null
+      - name: Run
+        run: |
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/link-on-color.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/navigation-drawer.spec.ts 2>&1 | tee try.log
+        env: { HAWIYAH_HOST_BROWSERS: chromium }
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs host-chromium
+        env: { OUTCOME: '${{ job.status }}' }
+  host-firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        id: build
+        run: pnpm build:packages 2>&1 | tee try.log
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps firefox > /dev/null
+      - name: Run
+        run: |
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/link-on-color.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/navigation-drawer.spec.ts 2>&1 | tee try.log
+        env: { HAWIYAH_HOST_BROWSERS: firefox }
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs host-firefox
+        env: { OUTCOME: '${{ job.status }}' }
+  host-webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        id: build
+        run: pnpm build:packages 2>&1 | tee try.log
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps webkit > /dev/null
+      - name: Run
+        run: |
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line tests/host/link-on-color.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/navigation-drawer.spec.ts 2>&1 | tee try.log
+        env: { HAWIYAH_HOST_BROWSERS: webkit }
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs host-webkit
+        env: { OUTCOME: '${{ job.status }}' }
