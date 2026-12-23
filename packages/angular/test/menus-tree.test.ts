@@ -187,6 +187,49 @@ describe('hw-menu', () => {
   });
 });
 
+describe('focus when a popup closes', () => {
+  /** A field beside a popup, which its methods, the bound state or a control of its content closes. */
+  function popup(tag: string) {
+    const content = tag === 'hw-menu' ? '' : '<button type="button" (click)="p.close()">Archive</button>';
+    const view = page(`<input id="field"><${tag} #p label="Actions" triggerLabel="Actions" [open]="open" (openChange)="open = $event" ${tag === 'hw-menu' ? '[items]="items"' : ''}>${content}</${tag}>
+      <button type="button" id="close" (click)="p.close()">Close</button><button type="button" id="keep" (click)="p.close(false)">Keep</button><button type="button" id="restore" (click)="p.close(true)">Restore</button>`, { open: false, items: [{ value: 'archive', label: 'Archive' }] });
+    const inside = view.root.querySelector<HTMLElement>('[role=menuitem], .hw-popover-panel button')!, find = (id: string) => view.root.querySelector<HTMLElement>('#' + id)!;
+    const enter = () => { view.update({ open: true }); inside.focus(); expect(active()).toBe(inside); };
+    // A click by script moves no focus, so the buttons stand for any code of the application.
+    return { ...view, inside, enter, field: find('field'), call: (id: string) => { find(id).click(); view.fixture.detectChanges(); }, hidden: () => inside.closest('[hidden]') !== null, focused: () => active().textContent!.trim() || active().id };
+  }
+  it.each(['hw-menu', 'hw-popover'])('[FOCUS-09] %s: focus inside returns to the trigger, whoever closes it', tag => {
+    const { enter, update, call, hidden, focused } = popup(tag);
+    enter(); update({ open: false }); expect(hidden()).toBe(true); expect(focused()).toBe('Actions');
+    for (const id of ['close', 'restore']) { enter(); call(id); expect(hidden()).toBe(true); expect(focused()).toBe('Actions'); }
+    enter(); call('keep'); expect(hidden()).toBe(true); expect(focused()).not.toBe('Actions');
+  });
+  it.each(['hw-menu', 'hw-popover'])('[FOCUS-10] %s: a press outside and Tab do not send the reader back to the trigger', tag => {
+    const { enter, fixture, hidden, focused } = popup(tag);
+    enter(); document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); fixture.detectChanges(); expect(hidden()).toBe(true); expect(focused()).not.toBe('Actions');
+    if (tag === 'hw-menu') { enter(); press(active(), 'Tab'); fixture.detectChanges(); expect(hidden()).toBe(true); expect(focused()).not.toBe('Actions'); }
+  });
+  it('[FOCUS-10] hw-popover: focus in another field stays there when the popover closes', () => {
+    const { field, update, call, hidden, focused } = popup('hw-popover'); field.focus();
+    update({ open: true }); update({ open: false }); expect(hidden()).toBe(true); expect(focused()).toBe('field');
+    update({ open: true }); call('close'); expect(hidden()).toBe(true); expect(focused()).toBe('field');
+    update({ open: true }); call('restore'); expect(hidden()).toBe(true); expect(focused()).toBe('Actions');
+  });
+  it('[FOCUS-10] focus that the application moves when the popup closes stays where it went', () => {
+    const { root, fixture } = page('<hw-popover label="Filters" triggerLabel="Filters" [open]="true" (openChange)="field.focus()"><button type="button" id="done">Done</button></hw-popover><input id="field" #field>', {});
+    const done = root.querySelector<HTMLElement>('#done')!; done.focus(); press(done, 'Escape'); fixture.detectChanges(); expect(active().id).toBe('field');
+  });
+  it('[MENU-10][MENU-11] a menu that the application opens starts at its first enabled item, also after another one was active; one that starts open takes no focus', () => {
+    const letters = ['one', 'two'].map(value => ({ value, label: value })), state = page('<input id="field" autofocus><hw-menu label="Actions" triggerLabel="Actions" [items]="letters" [(open)]="open" />', { letters, open: true });
+    expect(state.root.querySelector<HTMLElement>('[role=menu]')!.hidden).toBe(false); expect(active().getAttribute('role')).not.toBe('menuitem');
+    // The arrows of the trigger lead into the open menu too.
+    const trigger = state.root.querySelector<HTMLElement>('[aria-haspopup=menu]')!;
+    for (const [name, item] of [['ArrowDown', 'one'], ['ArrowUp', 'two']] as const) { trigger.focus(); press(trigger, name); state.fixture.detectChanges(); expect(active().textContent).toBe(item); }
+    state.update({ open: false }); state.update({ open: true }); expect(active().textContent).toBe('one'); press(active(), 'End'); state.fixture.detectChanges(); expect(active().textContent).toBe('two');
+    press(active(), 'Escape'); state.fixture.detectChanges(); state.update({ open: true }); expect(active().textContent).toBe('one');
+  });
+});
+
 describe('hw-popover', () => {
   function popover(attributes = '', state: Record<string, unknown> = {}) {
     const opened = vi.fn();

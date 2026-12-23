@@ -41,7 +41,7 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   const write = (next: readonly string[]) => { for (const input of inputs) input.checked = next.includes(input.value); guards.forEach(guard => guard.refresh()); };
   if (initial) write(initial);
   let values = read();
-  const mark = markFailedSubmission(root); scope.add(() => mark.destroy());
+  const mark = markFailedSubmission(root, inputs); scope.add(() => mark.destroy());
   const settle = () => { if (message !== undefined) setCheckboxGroupValidity(inputs, message()); mark.refresh(); };
   const report = () => {
     const next = read(); settle();

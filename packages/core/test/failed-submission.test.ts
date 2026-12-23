@@ -60,6 +60,17 @@ describe('observeFailedSubmission', () => {
     form.reset(); await Promise.resolve(); expect(seen.at(-1)).toBe(false);
   });
 
+  it('[FAILED-SUBMISSION-09] follows a list of controls, and no other control of the element around them', async () => {
+    const form = page('<form><fieldset><input type="radio" name="x" value="a" required><input type="radio" name="x" value="b" required><input name="other" required></fieldset></form>');
+    const [first, second, other] = [...form.querySelectorAll('input')], seen: boolean[] = [];
+    const observer = observeFailedSubmission([first!, second!], failed => seen.push(failed));
+    other!.checkValidity(); expect(seen).toEqual([]);
+    form.requestSubmit(); expect(seen.at(-1)).toBe(true); second!.click(); expect([seen.at(-1), other!.validity.valid]).toEqual([false, false]);
+    form.reset(); await Promise.resolve(); form.requestSubmit(); expect(seen.at(-1)).toBe(true); form.reset(); await Promise.resolve(); expect(seen.at(-1)).toBe(false);
+    observer.destroy(); form.requestSubmit(); expect(seen.at(-1)).toBe(false);
+    observeFailedSubmission([], () => { throw new Error('reported'); }).refresh();
+  });
+
   it('[FAILED-SUBMISSION-05] does nothing without a DOM that can listen', () => {
     const observer = observeFailedSubmission({} as Element, () => { throw new Error('reported'); }); observer.refresh(); observer.destroy();
   });
