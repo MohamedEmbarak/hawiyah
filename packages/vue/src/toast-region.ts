@@ -1,4 +1,4 @@
-import { defineComponent, h, mergeProps, onBeforeUnmount, onMounted, onUpdated, ref, useId } from "vue";
+import { defineComponent, h, mergeProps, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useId } from "vue";
 import type { PropType } from "vue";
 import type { ToastMessage } from "@hawiyah/core";
 import { getToastDuration, getToastIcon, observeToastRegion } from "@hawiyah/core/internal";
@@ -26,6 +26,9 @@ export const ToastRegion = defineComponent({
      * every message that is urgent, that has the tone `danger` or an action, or that cannot be dismissed. The time stops while the reader is
      * at the messages or away from the page. At the end @expire hears of it, and without a listener for it @dismiss. */
     duration: Number,
+    /** Keys that move the focus to the messages, and back from there, in the format of `aria-keyshortcuts`: "F8", "Alt+T". They work while a
+     * message is shown. Escape leads back as well. Tell people the keys, for example in the label: "Notifications, F8". */
+    shortcut: String,
     // A listener is also a rendering input: adding/removing it must update the action.
     onDismiss: listener<[id: string]>(),
     onDismissOnce: listener<[id: string]>(),
@@ -38,19 +41,23 @@ export const ToastRegion = defineComponent({
     const generated = `hw-${useId()}`;
     const region = ref<HTMLElement>();
     const onceUsed = ref(false);
-    let observer: ToastRegionObserver | undefined;
+    /** What stays while a modal dialog is in front of the region. */
+    const held = shallowRef<readonly ToastMessage[] | null>(null);
+    let observer: ToastRegionObserver<ToastMessage> | undefined;
     const dismisses = () => listens(props.onDismiss) || (!onceUsed.value && listens(props.onDismissOnce));
     const dismiss = (id: string) => { try { emit('dismiss', id); } finally { if (listens(props.onDismissOnce)) onceUsed.value = true; } };
     onMounted(() => {
-      observer = observeToastRegion(region.value!, {
+      observer = observeToastRegion<ToastMessage>(region.value!, {
         getDuration: id => { const message = props.messages.find(item => item.id === id); return message && (dismisses() || listens(props.onExpire)) ? getToastDuration(message, props.duration) : null; },
         onExpire: id => { if (listens(props.onExpire)) emit('expire', id); else dismiss(id); },
+        onHold: messages => { held.value = messages; },
+        getShortcut: () => props.shortcut,
       });
-      observer.sync();
+      observer.sync(props.messages);
     });
-    onUpdated(() => observer?.sync());
+    onUpdated(() => observer?.sync(props.messages));
     onBeforeUnmount(() => observer?.destroy());
-    const render = (urgent: boolean) => props.messages
+    const render = (urgent: boolean) => (held.value ?? props.messages)
       .filter(message => Boolean(message.urgent) === urgent)
       .map(message => {
         const tone = message.tone ?? 'info', icon = getToastIcon(message), word = ownText('ToastRegion', 'getToneLabel', props.getToneLabel)?.(tone);
@@ -71,7 +78,7 @@ export const ToastRegion = defineComponent({
       ]); });
     return () => {
       const variant = props.variant ?? attrs['data-variant'];
-      return h('section', mergeProps(attrs, {ref: region, class: 'hw-toast-region', tabindex: attrs.tabindex ?? -1, 'aria-label': rootLabel('ToastRegion', props.label, attrs), 'data-variant': variant, 'data-position': props.position ?? attrs['data-position']}), [
+      return h('section', mergeProps(attrs, {ref: region, class: 'hw-toast-region', tabindex: attrs.tabindex ?? -1, 'aria-label': rootLabel('ToastRegion', props.label, attrs), 'aria-keyshortcuts': props.shortcut || attrs['aria-keyshortcuts'], 'data-variant': variant, 'data-position': props.position ?? attrs['data-position']}), [
         h('div', {role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'false', 'aria-relevant': 'additions text', 'data-hw-live': 'assertive'}, render(true)),
         h('div', {role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false', 'aria-relevant': 'additions text', 'data-hw-live': 'polite'}, render(false)),
       ]);

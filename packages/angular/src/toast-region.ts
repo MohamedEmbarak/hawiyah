@@ -11,7 +11,7 @@ import { HwTexts } from './text';
 export type HwToastAction = ToastAction;
 export type HwToastMessage = ToastMessage;
 @Component({selector: 'hw-toast-region', exportAs: 'hwToastRegion', standalone: true, imports: [HwIconComponent, HwSpinnerComponent], template: `
-  <section class="hw-toast-region" tabindex="-1" [attr.data-variant]="variant || null" [attr.data-position]="position || null" [attr.aria-label]="texts.need('label', label)">
+  <section class="hw-toast-region" tabindex="-1" [attr.data-variant]="variant || null" [attr.data-position]="position || null" [attr.aria-label]="texts.need('label', label)" [attr.aria-keyshortcuts]="shortcut || null">
     @for (group of groups; track group) {
       <div [attr.role]="group === 'polite' ? 'status' : 'alert'" [attr.aria-live]="group" [attr.data-hw-live]="group" aria-atomic="false" aria-relevant="additions text">
         @for (toast of group === 'polite' ? polite : urgent; track toast.id) {
@@ -44,6 +44,9 @@ export class HwToastRegionComponent {
    * every message that is urgent, that has the tone `danger` or an action, or that cannot be dismissed. The time stops while the reader is
    * at the messages or away from the page. */
   @Input() duration?: number;
+  /** Keys that move the focus to the messages, and back from there, in the format of `aria-keyshortcuts`: "F8", "Alt+T". They work while a message
+   * is shown. Escape leads back as well. Tell people the keys, for example in the label: "Notifications, F8". */
+  @Input() shortcut?: string;
   protected readonly texts = new HwTexts('hw-toast-region');
   protected readonly hasDismissListener = signal(false);
   @Output() readonly dismissed: EventEmitter<string> = new HwObservedEmitter<string>(observed => this.hasDismissListener.set(observed));
@@ -55,18 +58,22 @@ export class HwToastRegionComponent {
   @Output() readonly action: EventEmitter<string> = new HwObservedEmitter<string>(observed => this.hasActionListener.set(observed));
   protected readonly groups = ['assertive', 'polite'] as const;
   private readonly id = injectId('hw-toast-region');
-  private observer?: ToastRegionObserver;
+  /** What stays while a modal dialog is in front of the region. */
+  private readonly held = signal<readonly HwToastMessage[] | null>(null);
+  private observer?: ToastRegionObserver<HwToastMessage>;
   constructor() {
-    observeHost(host => this.observer = observeToastRegion(host.querySelector<HTMLElement>('.hw-toast-region')!, {
+    observeHost(host => this.observer = observeToastRegion<HwToastMessage>(host.querySelector<HTMLElement>('.hw-toast-region')!, {
       getDuration: id => { const message = this.messages.find(item => item.id === id); return message && (this.dismissed.observed || this.expired.observed) ? getToastDuration(message, this.duration) : null; },
       onExpire: id => (this.expired.observed ? this.expired : this.dismissed).emit(id),
+      onHold: messages => this.held.set(messages),
+      getShortcut: () => this.shortcut,
     }));
     // Every render: the application may take a message away only after its server has answered.
-    afterEveryRender(() => this.observer?.sync());
+    afterEveryRender(() => this.observer?.sync(this.messages));
   }
   protected readonly iconOf = getToastIcon;
-  protected get polite() { return this.messages.filter(message => !message.urgent); }
-  protected get urgent() { return this.messages.filter(message => message.urgent); }
+  protected get polite() { return (this.held() ?? this.messages).filter(message => !message.urgent); }
+  protected get urgent() { return (this.held() ?? this.messages).filter(message => message.urgent); }
   protected actionOf({ action }: HwToastMessage): HwToastAction | null { return action && (action.href != null || this.hasActionListener()) ? action : null; }
   /** Two messages can have the same action, so each action is described by its message. */
   protected contentId(toast: HwToastMessage): string { return `${this.id}-${encodeURIComponent(toast.id)}`; }

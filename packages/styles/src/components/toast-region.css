@@ -37,6 +37,11 @@
   .hw-toast-region:is([data-variant='inline'], [data-position='inline']) > :not(:empty) + :not(:empty) { margin-block-start: var(--hw-space-3); }
 }
 .hw-toast-region > :is([role='status'], [role='alert'], [data-hw-live]) { display: grid; }
+/* The keys that lead to the messages put the focus on the region, and the first Tab reaches a control in it. */
+.hw-toast-region:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus-contrast); outline-offset: var(--hw-focus-offset); }
+@media (forced-colors: active) {
+  .hw-toast-region:focus-visible { outline-color: Highlight; }
+}
 /* The scrolling would cut the shadow under the last message. */
 .hw-toast-region:not([data-variant='inline'], [data-position='inline']):has(.hw-toast:not([hidden])) { padding-block-end: var(--hw-space-3); margin-block-end: calc(-1 * var(--hw-space-3)); }
 @media print {

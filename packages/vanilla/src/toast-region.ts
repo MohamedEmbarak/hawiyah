@@ -15,7 +15,8 @@ let nextId = 0;
 const authoredDuration = (element: HTMLElement) => element.dataset.hwDuration === undefined ? undefined : Number(element.dataset.hwDuration || NaN);
 export interface ToastRegionOptions {
   /** The messages come from a queue (`createToastQueue` of `@hawiyah/core`): the region writes them itself, with every text as text, and takes a
-   * message out of the queue when it is dismissed or its time is over. Without it the messages are the markup of the application. */
+   * message out of the queue when it is dismissed or its time is over. A message that is added while a modal dialog is in front waits until that
+   * has closed. Without a queue the messages are the markup of the application, which is in the page already and cannot wait. */
   queue?: ToastQueue;
   /** For the messages of a queue: a word for the tone, such as "Error:", which a screen reader hears before the message. Give it when the titles
    * and messages do not say it themselves. */
@@ -31,6 +32,9 @@ export interface ToastRegionOptions {
    * the message, without a number to keep it). Without one it stays, and so does every message that is urgent, that has data-tone="danger", that cannot be
    * dismissed or that holds an action or a link. The time stops while the reader is at the messages or away from the page. */
   duration?: number | null;
+  /** Keys that move the focus to the messages, and back from there, in the format of `aria-keyshortcuts` (data-hw-shortcut): "F8", "Alt+T". They work
+   * while a message is shown. Escape leads back as well. Tell people the keys, for example in the label: "Notifications, F8". */
+  shortcut?: string;
   onDismiss?: (id: string) => void;
   /** The time of a message is over. Without this option `onDismiss` hears of it. */
   onExpire?: (id: string) => void;
@@ -42,7 +46,7 @@ export interface ToastRegionController { dismiss(target: string | HTMLElement): 
 export function createToastRegion(root: HTMLElement, options: ToastRegionOptions = {}): ToastRegionController {
   const scope = createCleanup();
   bindSettings(scope, root, 'ToastRegion', () => sync());
-  remember(scope, root, ['role', 'aria-live', 'aria-atomic', 'aria-label', 'tabindex', 'data-variant', 'data-position']);
+  remember(scope, root, ['role', 'aria-live', 'aria-atomic', 'aria-label', 'aria-keyshortcuts', 'tabindex', 'data-variant', 'data-position']);
   const originalRole = root.getAttribute('role');
   const originalLive = root.getAttribute('aria-live');
   const own = (element: HTMLElement) => {
@@ -51,6 +55,8 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
   };
   if (options.variant) root.dataset.variant = options.variant;
   if (options.position) root.dataset.position = options.position;
+  const shortcut = options.shortcut ?? root.dataset.hwShortcut;
+  if (shortcut) root.setAttribute('aria-keyshortcuts', shortcut);
   if (hasText(options.label) || !named(root)) writeText(root, 'aria-label', 'ToastRegion', 'label', text(root, 'label', options.label));
   const dismissLabel = templated(root, 'getDismissLabel', options.getDismissLabel, (toast: HTMLElement) => ({ title: toastTitle(toast) }));
   if (!root.hasAttribute('tabindex')) root.tabIndex = -1;
@@ -102,6 +108,14 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
     if (button.getAttribute('aria-label') === generatedLabels.get(button)) button.removeAttribute('aria-label');
     generatedLabels.delete(button);
   };
+  // Before the first writing, so that an error in the middle of the start is undone as well.
+  scope.add(() => {
+    for (const button of protectedControls.keys()) restoreControl(button);
+    for (const button of generatedLabels.keys()) restoreLabel(button);
+    for (const notice of dismissedNotices) notice.hidden = false;
+    dismissedNotices.clear();
+    for (const element of [...written.keys()]) takeBack(element);
+  });
   const sync = () => {
     for (const button of protectedControls.keys()) if (!own(button)) restoreControl(button);
     for (const button of generatedLabels.keys()) if (!own(button)) restoreLabel(button);
@@ -137,7 +151,9 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
       generatedLabels.set(button, label!);
     }
   };
-  const region = observeToastRegion(root, {
+  /** What stays of a queue while a modal dialog is in front of the region. */
+  let held: readonly ToastMessage[] | null = null;
+  const region = observeToastRegion<ToastMessage>(root, {
     getDuration: (_id, toast) => {
       const usual = options.duration === undefined ? authoredDuration(root) : options.duration; const message = writer?.find(toast);
       if (message) return getToastDuration(message, usual);
@@ -146,24 +162,20 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
       return getToastDuration({ duration: authoredDuration(toast), tone: toast.dataset.tone as ToastMessage['tone'], urgent: !!live && root.contains(live), dismissible: toast.dataset.hwDismissible !== 'false' }, usual);
     },
     onExpire: (_id, toast) => close(toast, options.onExpire ? 'expire' : 'dismiss'),
+    onHold: queue && (messages => { held = messages; if (!scope.destroyed) show(); }),
+    getShortcut: () => shortcut,
   });
   scope.add(region.destroy);
-  const show = () => { if (queue) writer!.write(queue.messages); sync(); region.sync(); };
+  const update = () => { sync(); region.sync(queue?.messages); };
+  const show = () => { if (queue) writer!.write(held ?? queue.messages); update(); };
   if (queue) scope.add(queue.subscribe(show));
   show();
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) {
-    const observer = new Observer(() => { sync(); region.sync(); });
+    const observer = new Observer(update);
     observer.observe(root, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-hw-dismissible', 'data-hw-duration', 'data-tone', 'hidden']});
     scope.add(() => observer.disconnect());
   }
-  scope.add(() => {
-    for (const button of protectedControls.keys()) restoreControl(button);
-    for (const button of generatedLabels.keys()) restoreLabel(button);
-    for (const notice of dismissedNotices) notice.hidden = false;
-    dismissedNotices.clear();
-    for (const element of [...written.keys()]) takeBack(element);
-  });
   const close = (target: string | HTMLElement, reason: 'dismiss' | 'expire') => {
     if (scope.destroyed) return;
     const toast = typeof target === 'string' ? [...root.querySelectorAll<HTMLElement>('[data-hw-toast]')].find(node => own(node) && (node.id === target || node.dataset.hwToast === target)) : target;
@@ -173,7 +185,7 @@ export function createToastRegion(root: HTMLElement, options: ToastRegionOptions
     if (message) queue!.dismiss(id); else { dismissedNotices.add(toast); toast.hidden = true; }
     try {
       if (reason === 'expire') { emit<'ToastRegion'>(root, {expire: id}); options.onExpire?.(id); } else { emit<'ToastRegion'>(root, {dismiss: id}); options.onDismiss?.(id); }
-    } finally { region.sync(); }
+    } finally { region.sync(queue?.messages); }
   };
   scope.listen(root, 'click', event => {
     const button = eventElement(event)?.closest<HTMLElement>('[data-hw-dismiss], [data-hw-toast-action]:not(a[href])');

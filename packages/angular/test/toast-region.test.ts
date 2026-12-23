@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import type { HwToastMessage } from '@hawiyah/angular';
+import { lockPageScroll } from '@hawiyah/core/internal';
 import { page } from './fixtures/page';
 
 beforeAll(() => TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting()));
@@ -81,4 +82,32 @@ it('[TOAST-ICON-01] every variant shows the icon of the tone; a message names an
 it('[TOAST-ICON-02] a word for the tone is heard before the message, and nothing asks for it', () => {
   const { root } = page(`<hw-toast-region ${texts} [messages]="messages" [getToneLabel]="word" />`, { messages: [failed, { id: 'plain', message: 'Saved' }] as HwToastMessage[], word: (tone: string) => `${tone}:` });
   expect([...root.querySelectorAll('.hw-toast-content')].map(content => content.innerHTML.replace(/<!--.*?-->/g, ''))).toEqual(['<span class="hw-sr-only">danger: </span><strong>Payment failed</strong><p>Try again.</p>', '<span class="hw-sr-only">info: </span><p>Saved</p>']);
+});
+
+/** A dialog of the library that opens as a modal. The result closes it. */
+function openModal(content: Element | string = '') { const dialog = document.createElement('dialog'); dialog.append(content); document.body.append(dialog); dialog.open = true; const release = lockPageScroll(dialog); return () => { dialog.open = false; release(); }; }
+
+it('[TOAST-MODAL-10] a message that arrives while a dialog is open is shown one frame after it has closed, in the order of the list; the visible one stays as it was', () => {
+  vi.useFakeTimers(); const { root, update } = page(`<hw-toast-region ${texts} [messages]="messages" />`, { messages: [saved] }); const shown = () => [...root.querySelectorAll('.hw-toast strong')].map(title => title.textContent);
+  const close = openModal(); update({ messages: [failed, { ...saved, id: 'later', title: 'Later' }, { ...saved, title: 'Saved again' }] }); update(); expect(shown()).toEqual(['Saved']);
+  close(); update(); expect(shown()).toEqual(['Saved']); vi.advanceTimersToNextFrame(); update(); expect(shown()).toEqual(['Payment failed', 'Later', 'Saved again']);
+});
+
+it('[TOAST-MODAL-11] the time of a message that waited starts when it is shown, and a region inside the dialog does not wait', () => {
+  vi.useFakeTimers(); const dismissed: string[] = []; const template = `<hw-toast-region ${texts} [messages]="messages" [duration]="6000" (dismissed)="dismissed.push($event)" />`; const { root, update } = page(template, { messages: [] as HwToastMessage[], dismissed });
+  const close = openModal(); update({ messages: [saved] }); update(); vi.advanceTimersByTime(60_000); update(); expect(root.querySelector('.hw-toast')).toBeNull();
+  close(); vi.advanceTimersToNextFrame(); update(); vi.advanceTimersByTime(5999); expect(dismissed).toEqual([]); vi.advanceTimersByTime(1); expect(dismissed).toEqual(['saved']);
+  const inside = page(template, { messages: [] as HwToastMessage[], dismissed }); const closeAgain = openModal(inside.root); inside.update({ messages: [failed] }); inside.update(); expect(inside.root.querySelectorAll('.hw-toast')).toHaveLength(1); closeAgain();
+});
+
+/** A field of the page that has the focus, and a key pressed where the focus is. Returns whether the key was used. */
+const field = () => { const input = document.body.appendChild(document.createElement('input')); input.focus(); return input; };
+const key = (name: string) => !document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+
+it('[TOAST-KEY-20] the shortcut is written on the region and leads to the messages and back; after the last one the focus is where it was', () => {
+  const dismissed: string[] = []; const { root, update } = page(`<hw-toast-region ${texts} [messages]="messages" [shortcut]="shortcut" (dismissed)="dismissed.push($event)" />`, { messages: [saved, failed] as HwToastMessage[], shortcut: 'F8' as string | undefined, dismissed }); const region = root.querySelector('.hw-toast-region')!; const input = field();
+  expect(region.getAttribute('aria-keyshortcuts')).toBe('F8'); expect(key('F8')).toBe(true); expect(document.activeElement).toBe(region); expect(key('Escape')).toBe(true); expect(document.activeElement).toBe(input); expect(dismissed).toEqual([]); key('F8');
+  const press = (id: string, left: HwToastMessage[]) => { const button = root.querySelector<HTMLElement>(`[data-hw-toast="${id}"] button`)!; button.focus(); button.click(); update({ messages: left }); };
+  press('failed', [saved]); expect(document.activeElement).toBe(root.querySelector('[data-hw-toast="saved"] button')); press('saved', []); expect(document.activeElement).toBe(input); expect(key('F8')).toBe(false);
+  update({ messages: [saved], shortcut: undefined }); expect(region.hasAttribute('aria-keyshortcuts')).toBe(false); expect(key('F8')).toBe(false); expect(document.activeElement).toBe(input);
 });

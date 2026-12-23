@@ -1,5 +1,5 @@
 'use client';
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { getToastDuration, getToastIcon, observeToastRegion } from '@hawiyah/core/internal';
 import type { ToastRegionObserver } from '@hawiyah/core/internal';
@@ -28,29 +28,36 @@ interface ToastRegionBaseProps extends ComponentPropsWithRef<'section'> {
   /** A word for the tone, such as "Error:", which a screen reader hears before the message. Give it when the titles and messages do not say it
    * themselves. */
   getToneLabel?: (tone: NonNullable<ToastMessage['tone']>) => string;
+  /** Keys that move the focus to the messages, and back from there, in the format of `aria-keyshortcuts`: "F8", "Alt+T". They work while a message is
+   * shown. Escape leads back as well. Tell people the keys, for example in the label: "Notifications, F8". */
+  shortcut?: string;
 }
 /** `getDismissLabel` names a toast's dismiss button and is required with `onDismiss`. In a string `{title}` is the text of the title, or of the message without one. */
 export type ToastRegionProps = ToastRegionBaseProps & RootName & { onDismiss?: (id: string) => void; getDismissLabel?: string | ((message: ToastMessage) => string) };
-export function ToastRegion({ messages, onDismiss, onExpire, onAction, duration, getToneLabel, label, getDismissLabel, variant, position, className, ref, ...props }: ToastRegionProps) {
+export function ToastRegion({ messages, onDismiss, onExpire, onAction, duration, getToneLabel, shortcut, label, getDismissLabel, variant, position, className, ref, ...props }: ToastRegionProps) {
   const name = rootLabel('ToastRegion', props, label); const dismissLabel = onDismiss ? text('ToastRegion', 'getDismissLabel', getDismissLabel, 'onDismiss is given') : undefined;
   const generated = useId();
   const region = useRef<HTMLElement | null>(null);
-  const observer = useRef<ToastRegionObserver | undefined>(undefined);
-  const latest = useRef({ messages, duration, onDismiss, onExpire }); latest.current = { messages, duration, onDismiss, onExpire };
+  const observer = useRef<ToastRegionObserver<ToastMessage> | undefined>(undefined);
+  /** What stays while a modal dialog is in front of the region. */
+  const [held, setHeld] = useState<readonly ToastMessage[] | null>(null); const shown = held ?? messages;
+  const latest = useRef({ messages, duration, shortcut, onDismiss, onExpire }); latest.current = { messages, duration, shortcut, onDismiss, onExpire };
   const data = props as Record<string, unknown>;
   const presentation = variant ?? data['data-variant'];
   useLayoutEffect(() => {
-    const current = observer.current = observeToastRegion(region.current!, {
+    const current = observer.current = observeToastRegion<ToastMessage>(region.current!, {
       getDuration: id => {
         const { messages: list, duration: time, onDismiss: dismiss, onExpire: expire } = latest.current; const message = list.find(item => item.id === id);
         return message && (dismiss || expire) ? getToastDuration(message, time) : null;
       },
       onExpire: id => (latest.current.onExpire ?? latest.current.onDismiss)?.(id),
+      onHold: setHeld,
+      getShortcut: () => latest.current.shortcut,
     });
     return () => { current.destroy(); observer.current = undefined; };
   }, []);
   // Every render: the application may take a message away only after its server has answered.
-  useLayoutEffect(() => { observer.current?.sync(); });
+  useLayoutEffect(() => { observer.current?.sync(latest.current.messages); });
   const toneLabel = ownText('ToastRegion', 'getToneLabel', getToneLabel);
   const render = (message: ToastMessage) => {
     const tone = message.tone ?? 'info', icon = getToastIcon(message), word = toneLabel?.(tone);
@@ -66,8 +73,8 @@ export function ToastRegion({ messages, onDismiss, onExpire, onAction, duration,
     {onDismiss && message.dismissible !== false && <Button type="button" variant="ghost" className="hw-toast-dismiss" data-hw-dismiss="" aria-label={dismissLabel?.(message) || undefined} onClick={event => { observer.current?.prepareFocus(event.currentTarget); onDismiss(message.id); }}><Icon name="cancel-01" size="md" /></Button>}
   </article>;
   };
-  return <section {...props} ref={element => {region.current = element; assignRef(ref, element);}} className={cx('hw-toast-region', className)} tabIndex={props.tabIndex ?? -1} aria-label={name} data-variant={presentation} data-position={position ?? data['data-position']}>
-    <div role="alert" aria-live="assertive" aria-atomic="false" aria-relevant="additions text" data-hw-live="assertive">{messages.filter(message => message.urgent).map(render)}</div>
-    <div role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions text" data-hw-live="polite">{messages.filter(message => !message.urgent).map(render)}</div>
+  return <section {...props} ref={element => {region.current = element; assignRef(ref, element);}} className={cx('hw-toast-region', className)} tabIndex={props.tabIndex ?? -1} aria-label={name} aria-keyshortcuts={shortcut || props['aria-keyshortcuts']} data-variant={presentation} data-position={position ?? data['data-position']}>
+    <div role="alert" aria-live="assertive" aria-atomic="false" aria-relevant="additions text" data-hw-live="assertive">{shown.filter(message => message.urgent).map(render)}</div>
+    <div role="status" aria-live="polite" aria-atomic="false" aria-relevant="additions text" data-hw-live="polite">{shown.filter(message => !message.urgent).map(render)}</div>
   </section>;
 }

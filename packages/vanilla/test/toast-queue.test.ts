@@ -1,5 +1,6 @@
 import { createToastQueue, resetTextWarnings } from '@hawiyah/core';
 import type { ToastMessage } from '@hawiyah/core';
+import { lockPageScroll } from '@hawiyah/core/internal';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createToastRegion } from '../src/index.js';
 
@@ -60,4 +61,21 @@ it('[TOAST-QUEUE-17] groups and messages of the application stay beside those of
   const root = setup('<div class="hw-toast-region"><div data-hw-live="polite" data-own><article class="hw-toast" data-hw-toast="own" data-hw-dismissible="false"><div class="hw-toast-content"><p>Own</p></div></article></div></div>'); const before = root.outerHTML; const queue = createToastQueue(); const region = createToastRegion(root, { ...texts, queue });
   queue.add({ id: 'a', message: 'a' }); queue.add({ id: 'b', message: 'b' }); expect(ids(root)).toEqual(['b', 'a', 'own']); expect([...root.children].map(group => [group.getAttribute('role'), group.hasAttribute('data-own')])).toEqual([['alert', false], ['status', true]]); expect(root.getAttribute('role')).toBe('region');
   region.destroy(); expect(root.outerHTML).toBe(before);
+});
+
+/** A dialog of the library that opens as a modal. The result closes it. */
+function openModal(content: Element | string = '') { const dialog = document.createElement('dialog'); dialog.append(content); document.body.append(dialog); dialog.open = true; const release = lockPageScroll(dialog); return () => { dialog.open = false; release(); }; }
+
+it('[TOAST-MODAL-10] a message that arrives while a dialog is open is shown one frame after it has closed, in the order of the queue; the visible one stays as it was', () => {
+  vi.useFakeTimers(); const queue = createToastQueue(); const root = setup(); const region = createToastRegion(root, { ...texts, queue }); queue.add({ id: 'saved', message: 'Saved' }); const shown = () => [...root.querySelectorAll('.hw-toast p')].map(text => text.textContent);
+  const element = root.querySelector('.hw-toast'); const close = openModal(); queue.add({ id: 'later', message: 'Later' }); queue.add({ id: 'failed', message: 'Failed', urgent: true }); queue.update('saved', { message: 'Saved again' }); expect(shown()).toEqual(['Saved']);
+  close(); expect(shown()).toEqual(['Saved']); vi.advanceTimersToNextFrame(); expect(shown()).toEqual(['Failed', 'Later', 'Saved again']); expect(root.querySelector('[data-hw-toast="saved"]')).toBe(element);
+  const closeAgain = openModal(); queue.add({ id: 'never', message: 'Never' }); region.destroy(); expect(root.childElementCount).toBe(0); closeAgain(); vi.advanceTimersToNextFrame(); expect(root.childElementCount).toBe(0); expect(warn).not.toHaveBeenCalled();
+});
+
+it('[TOAST-MODAL-11] the time of a message that waited starts when it is shown; a region inside the dialog does not wait, and markup of the application cannot', async () => {
+  vi.useFakeTimers(); const onExpire = vi.fn(); const queue = createToastQueue(); const root = setup(); const region = createToastRegion(root, { ...texts, queue, duration: 6000, onExpire });
+  const close = openModal(); queue.add({ id: 'saved', message: 'Saved' }); vi.advanceTimersByTime(60_000); expect(root.querySelector('.hw-toast')).toBeNull(); close(); vi.advanceTimersToNextFrame(); vi.advanceTimersByTime(5999); expect(onExpire).not.toHaveBeenCalled(); vi.advanceTimersByTime(1); expect(onExpire.mock.calls).toEqual([['saved']]);
+  const closeAgain = openModal(root); queue.add({ id: 'copied', message: 'Copied' }); expect(ids(root)).toEqual(['copied']); closeAgain(); region.destroy();
+  const own = setup('<section class="hw-toast-region"><div data-hw-live="polite"></div></section>'); const authored = createToastRegion(own, texts); const closeOwn = openModal(); own.firstElementChild!.insertAdjacentHTML('beforeend', '<article class="hw-toast" data-hw-toast="a"></article>'); await Promise.resolve(); expect(ids(own)).toEqual(['a']); closeOwn(); authored.destroy();
 });

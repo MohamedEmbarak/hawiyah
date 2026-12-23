@@ -77,3 +77,16 @@ it('[TOAST-ACTION-02] when the application takes the message away after its acti
   const root = setup(`<section class="hw-toast-region"><div data-hw-live="polite">${withAction('one', undo)}${withAction('two', undo)}</div></section>`); const region = createToastRegion(root, { ...texts, onAction: id => root.querySelector(`[data-hw-toast="${id}"]`)!.remove() });
   const [first] = root.querySelectorAll<HTMLElement>('[data-hw-toast-action]'); first!.focus(); first!.click(); await Promise.resolve(); expect(document.activeElement).toBe(root.querySelector('[data-hw-toast="two"] [data-hw-dismiss]')); region.destroy();
 });
+
+/** A field of the page that has the focus, and a key pressed where the focus is. Returns whether the key was used. */
+const field = () => { const input = document.body.appendChild(document.createElement('input')); input.focus(); return input; };
+const key = (name: string) => !document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+
+it('[TOAST-KEY-20] the shortcut, as an option or an attribute, is written on the region and leads to the messages and back; after the last one the focus is where it was', () => {
+  const source = (attribute = '') => `<section class="hw-toast-region" ${attribute}><div data-hw-live="polite">${toast('one')}${toast('two')}</div></section>`; let root = setup(source('data-hw-shortcut="F9"')); const before = root.outerHTML;
+  const region = createToastRegion(root, { ...texts, shortcut: 'F8' }); const input = field(); const button = (id: string) => root.querySelector<HTMLElement>(`[data-hw-toast="${id}"] button`)!;
+  expect(root.getAttribute('aria-keyshortcuts')).toBe('F8'); expect(key('F8')).toBe(true); expect(document.activeElement).toBe(root); expect(key('Escape')).toBe(true); expect(document.activeElement).toBe(input); expect(button('one').closest<HTMLElement>('.hw-toast')!.hidden).toBe(false); key('F8');
+  button('one').focus(); button('one').click(); expect(document.activeElement).toBe(button('two')); button('two').click(); expect(document.activeElement).toBe(input); expect(key('F8')).toBe(false); region.destroy(); expect(root.outerHTML).toBe(before); expect(key('F8')).toBe(false);
+  root = setup(source('data-hw-shortcut="F9"')); const other = createToastRegion(root, texts); expect(root.getAttribute('aria-keyshortcuts')).toBe('F9'); expect(key('F9')).toBe(true); expect(document.activeElement).toBe(root); other.destroy();
+  root = setup(source()); const without = createToastRegion(root, texts); expect(root.hasAttribute('aria-keyshortcuts')).toBe(false); expect(key('F8')).toBe(false); without.destroy();
+});

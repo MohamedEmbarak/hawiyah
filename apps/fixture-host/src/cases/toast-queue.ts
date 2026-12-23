@@ -1,6 +1,7 @@
 // toast-queue: a page that adds its messages to one queue. Three are shown and the others wait. The buttons are those of the
 // page: a new message, an upload whose ring becomes its result, an error that comes again and again, and a text that looks
-// like markup. The page starts with a message that is loading, one with a link, one that fails and one that waits.
+// like markup. The page starts with a message that is loading, one with a link, one that fails and one that waits. The key F8
+// leads to the messages, and the name of the region says so.
 import { Component } from '@angular/core';
 import { createToastQueue as createAngularQueue, HwToastRegionComponent, toastMessages } from '@hawiyah/angular';
 import { createToastQueue, type ToastQueue } from '@hawiyah/core';
@@ -10,7 +11,7 @@ import { createToastQueue as createVueQueue, ToastRegion as VueToastRegion, useT
 import { h as vh } from 'vue';
 import { h, html, mountAngular, mountReact, mountVue, type FixtureCase, type FixtureContext } from '../host';
 
-const texts = (t: FixtureContext['t']) => ({ label: t('Notifications', 'الإشعارات'), getDismissLabel: t('Dismiss: {title}', 'إغلاق الإشعار: {title}'), getToneLabel: (tone: string) => tone === 'danger' ? t('Error:', 'خطأ:') : '' });
+const texts = (t: FixtureContext['t']) => ({ label: t('Notifications, F8', 'الإشعارات، F8'), shortcut: 'F8', getDismissLabel: t('Dismiss: {title}', 'إغلاق الإشعار: {title}'), getToneLabel: (tone: string) => tone === 'danger' ? t('Error:', 'خطأ:') : '' });
 
 /** The buttons of the page and the first messages. Returns the element for the region. */
 function page(root: HTMLElement, t: FixtureContext['t'], queue: ToastQueue): HTMLElement {
@@ -60,7 +61,7 @@ const fixture: FixtureCase = {
       selector: 'fixture-toast-queue',
       standalone: true,
       imports: [HwToastRegionComponent],
-      template: '<hw-toast-region variant="inline" [label]="text.label" [getDismissLabel]="text.getDismissLabel" [getToneLabel]="text.getToneLabel" [messages]="messages()" (dismissed)="queue.dismiss($event)" />',
+      template: '<hw-toast-region variant="inline" [label]="text.label" [getDismissLabel]="text.getDismissLabel" [getToneLabel]="text.getToneLabel" [shortcut]="text.shortcut" [messages]="messages()" (dismissed)="queue.dismiss($event)" />',
     })
     class FixtureToastQueue {
       text = texts(t);

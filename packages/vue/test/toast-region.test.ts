@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createApp, createSSRApp, h, nextTick, shallowRef } from 'vue';
+import { createApp, createSSRApp, h, nextTick, reactive, shallowRef } from 'vue';
 import type { App, VNodeChild } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { resetTextWarnings } from '@hawiyah/core';
+import { lockPageScroll } from '@hawiyah/core/internal';
 import { ToastRegion } from '../src/index.js';
 import type { ToastMessage } from '../src/index.js';
 
@@ -90,4 +91,33 @@ it('[TOAST-ICON-01] every variant shows the icon of the tone; a message names an
 it('[TOAST-ICON-02] a word for the tone is heard before the message, and nothing asks for it', () => {
   const container = mount(() => h(ToastRegion, { ...texts, messages: [failed, { id: 'plain', message: 'Saved' }], getToneLabel: (tone: string) => `${tone}:` }));
   expect([...container.querySelectorAll('.hw-toast-content')].map(content => content.innerHTML.replaceAll('<!---->', ''))).toEqual(['<span class="hw-sr-only">danger: </span><strong>Payment failed</strong><p>Try again.</p>', '<span class="hw-sr-only">info: </span><p>Saved</p>']); expect(warn).not.toHaveBeenCalled();
+});
+
+/** A dialog of the library that opens as a modal. The result closes it. */
+function openModal(content: Element | string = '') { const dialog = document.createElement('dialog'); dialog.append(content); document.body.append(dialog); dialog.open = true; const release = lockPageScroll(dialog); return () => { dialog.open = false; release(); }; }
+
+it('[TOAST-MODAL-10] a message that arrives while a dialog is open is shown one frame after it has closed, in the order of the list; the visible one stays as it was', async () => {
+  // The list and a message in it are changed in place, as Vue allows.
+  vi.useFakeTimers(); const messages = reactive<ToastMessage[]>([{ ...saved }]); const container = mount(() => h(ToastRegion, { ...texts, messages: [...messages] })); const shown = () => [...container.querySelectorAll('.hw-toast strong')].map(title => title.textContent);
+  const close = openModal(); messages.unshift(failed, { ...saved, id: 'later', title: 'Later' }); messages[2]!.title = 'Saved again'; await nextTick(); await nextTick(); expect(shown()).toEqual(['Saved']);
+  close(); await nextTick(); expect(shown()).toEqual(['Saved']); vi.advanceTimersToNextFrame(); await nextTick(); expect(shown()).toEqual(['Payment failed', 'Later', 'Saved again']); expect(warn).not.toHaveBeenCalled();
+});
+
+it('[TOAST-MODAL-11] the time of a message that waited starts when it is shown, and a region inside the dialog does not wait', async () => {
+  vi.useFakeTimers(); const onDismiss = vi.fn(); const messages = shallowRef<ToastMessage[]>([]); const container = mount(() => h(ToastRegion, { ...texts, messages: messages.value, duration: 6000, onDismiss }));
+  const close = openModal(); messages.value = [saved]; await nextTick(); await nextTick(); vi.advanceTimersByTime(60_000); await nextTick(); expect(container.querySelector('.hw-toast')).toBeNull();
+  close(); vi.advanceTimersToNextFrame(); await nextTick(); vi.advanceTimersByTime(5999); expect(onDismiss).not.toHaveBeenCalled(); vi.advanceTimersByTime(1); expect(onDismiss.mock.calls).toEqual([['saved']]);
+  const others = shallowRef<ToastMessage[]>([]); const inside = mount(() => h(ToastRegion, { ...texts, messages: others.value, onDismiss })); const closeAgain = openModal(inside); others.value = [failed]; await nextTick(); await nextTick(); expect(inside.querySelectorAll('.hw-toast')).toHaveLength(1); closeAgain();
+});
+
+/** A field of the page that has the focus, and a key pressed where the focus is. Returns whether the key was used. */
+const field = () => { const input = document.body.appendChild(document.createElement('input')); input.focus(); return input; };
+const key = (name: string) => !document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+
+it('[TOAST-KEY-20] the shortcut is written on the region and leads to the messages and back; after the last one the focus is where it was', async () => {
+  const onDismiss = vi.fn(); const state = shallowRef<{ messages: ToastMessage[]; shortcut?: string }>({ messages: [saved, failed], shortcut: 'F8' }); const container = mount(() => h(ToastRegion, { ...texts, ...state.value, onDismiss })); const region = container.querySelector('.hw-toast-region')!; const input = field();
+  expect(region.getAttribute('aria-keyshortcuts')).toBe('F8'); expect(key('F8')).toBe(true); expect(document.activeElement).toBe(region); expect(key('Escape')).toBe(true); expect(document.activeElement).toBe(input); expect(onDismiss).not.toHaveBeenCalled(); key('F8');
+  const press = async (id: string, left: ToastMessage[]) => { const button = container.querySelector<HTMLElement>(`[data-hw-toast="${id}"] button`)!; button.focus(); button.click(); state.value = { messages: left, shortcut: 'F8' }; await nextTick(); };
+  await press('failed', [saved]); expect(document.activeElement).toBe(container.querySelector('[data-hw-toast="saved"] button')); await press('saved', []); expect(document.activeElement).toBe(input); expect(key('F8')).toBe(false);
+  state.value = { messages: [saved] }; await nextTick(); expect(region.hasAttribute('aria-keyshortcuts')).toBe(false); expect(key('F8')).toBe(false); expect(document.activeElement).toBe(input);
 });
