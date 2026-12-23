@@ -1,0 +1,32 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { palette } from './look';
+
+/* The arrows, the dots and the slides of the carousel in every palette. */
+
+/** The smallest distance of two fills that is seen, see look.ts. */
+const seen = 3.9;
+const palettes = [palette('dga', 'light'), palette('dga', 'dark'), palette('hawiyah', 'light'), palette('hawiyah', 'dark'), palette('custom', 'light', [], { '--hw-color-primary': '#1d4ed8', '--hw-color-primary-hover': '#1e40af', '--hw-color-primary-active': '#1e3a8a', '--hw-color-primary-text': '#1e40af' })];
+const show = (html: string, selector: string) => { document.body.innerHTML = `<section class="hw-carousel" data-hw-carousel-ready>${html}</section>`; return document.querySelector(selector)!; };
+/** An arrow as the adapters render it, and one of authored markup without a variant. */
+const arrows = ['data-variant="secondary" data-size="md"', ''];
+const arrow = (state = '', more = arrows[0]!) => show(`<div class="hw-carousel-controls"><div class="hw-carousel-arrows"><button class="hw-button hw-carousel-arrow" data-hw-next ${more} ${state}></button></div></div>`, 'button');
+afterEach(() => { document.body.innerHTML = ''; });
+
+describe.each(palettes.map(look => [look.name, look] as const))('%s', (_, look) => {
+  const color = (name: string) => look.token(`color-${name}`);
+  const box = (element: Element) => ['background-color', 'color'].map(name => look.style(element, name));
+
+  it('[look-p6] an arrow keeps its colour when the keyboard reaches it, and shows the pointer and a press', () => {
+    // The Hawiyah theme gives a focused button the fill of the pointer.
+    const focused = color(look.name.startsWith('hawiyah') ? 'primary-hover' : 'primary');
+    for (const more of arrows) {
+      const states = [['', color('primary')], ['data-is="focus-visible focus"', focused], ['data-is="hover"', color('primary-hover')], ['data-is="hover active"', color('primary-active')], ['data-is="hover active focus-visible focus"', color('primary-active')]] as const;
+      for (const [state, fill] of states) { const [shown, glyph] = box(arrow(state, more)); expect([shown, glyph], `${more} ${state}`).toEqual([fill, color('on-primary')]); expect(look.ratio(glyph!, shown), `${more} ${state}`).toBeGreaterThanOrEqual(4.5); expect(look.distance(shown!), state).toBeGreaterThanOrEqual(seen); }
+      const ring = arrow('data-is="focus-visible focus"', more); expect(['outline-style', 'outline-width', 'outline-offset', 'outline-color'].map(name => look.style(ring, name)), more).toEqual(['solid', '2px', '2px', color('focus-contrast')]);
+    }
+  });
+  it('[look-p6] an arrow at the end keeps its green under the recorded opacity, and is seen at full strength while it has the focus', () => {
+    for (const more of arrows) for (const state of ['disabled', 'aria-disabled="true"', 'aria-disabled="true" data-is="hover active"']) { const end = arrow(state, more); expect([...box(end), look.style(end, 'opacity')], `${more} ${state}`).toEqual([color('primary'), color('on-primary'), '.3']); }
+    const focused = arrow('aria-disabled="true" data-is="focus-visible focus"'); expect([...box(focused), look.style(focused, 'opacity'), look.style(focused, 'outline-style')]).toEqual([color('disabled'), color('on-disabled'), '1', 'solid']);
+  });
+});

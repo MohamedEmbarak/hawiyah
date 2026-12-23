@@ -42,18 +42,23 @@
 }
 .hw-carousel-arrows { display: flex; flex: none; gap: .75rem; margin-inline-start: auto; }
 .hw-carousel-empty { margin: 0; padding: var(--hw-space-5); color: var(--hw-color-text-muted); }
+/* The colours are the variables of the button, so that the focus, the pointer and a press find them too. An arrow at the end
+   keeps its green under the recorded opacity. */
 .hw-button.hw-carousel-arrow {
+  --hw-button-bg: var(--hw-color-primary);
+  --hw-button-focus-bg: var(--hw-color-primary);
+  --hw-button-hover: var(--hw-color-primary-hover);
+  --hw-button-active: var(--hw-color-primary-active);
+  --hw-button-fg: var(--hw-color-on-primary);
+  --hw-button-disabled-bg: var(--hw-color-primary);
   inline-size: var(--hw-profile-carousel-arrow-size, var(--hw-control-height));
   min-inline-size: var(--hw-profile-carousel-arrow-size, var(--hw-control-height));
   block-size: var(--hw-profile-carousel-arrow-size, var(--hw-control-height));
   min-block-size: var(--hw-profile-carousel-arrow-size, var(--hw-control-height));
   padding: 0; border: 0; border-radius: var(--hw-profile-carousel-arrow-radius, var(--hw-radius-md));
-  background: var(--hw-color-primary); color: var(--hw-color-on-primary);
   transition: background-color var(--hw-duration-carousel-control) ease;
 }
-.hw-button.hw-carousel-arrow:hover:not(:disabled, [aria-disabled='true']) { background: var(--hw-color-primary-hover); }
-.hw-button.hw-carousel-arrow:active:not(:disabled, [aria-disabled='true']) { background: var(--hw-color-primary-active); }
-.hw-button.hw-carousel-arrow:is(:disabled, [aria-disabled='true']) { opacity: .3; cursor: not-allowed; }
+.hw-button.hw-carousel-arrow:is(:disabled, [aria-disabled='true']) { color: var(--hw-button-fg); opacity: .3; cursor: not-allowed; }
 /* An arrow at a bound stays focusable. Opacity would fade its focus ring too, so the focused state
    shows unavailability with the disabled colours at full opacity. */
 .hw-button.hw-carousel-arrow[aria-disabled='true']:focus-visible { opacity: 1; background: var(--hw-color-disabled); color: var(--hw-color-on-disabled); }
