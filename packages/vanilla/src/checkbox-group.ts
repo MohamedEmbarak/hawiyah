@@ -22,5 +22,5 @@ export interface CheckboxGroupController extends ValueController<string[]> {
 export function createCheckboxGroup(root: HTMLElement, options: CheckboxGroupOptions = {}): CheckboxGroupController {
   const message = options.required ?? root.dataset.hwRequired === 'true' ? () => validityMessage('CheckboxGroup', 'requiredMessage', text(root, 'requiredMessage', options.requiredMessage), 'required is set') : undefined;
   const group = createChoiceGroup(root, { component: 'CheckboxGroup', type: 'checkbox', label: options.label, initial: options.value, message, onChange: value => options.onValueChange?.(value) });
-  return { get value() { return group.values; }, setValue: value => group.setValues(value), destroy: () => group.destroy() };
+  return { get value() { return group.values; }, setValue: value => group.setValues(value), focus: group.focus, destroy: () => group.destroy() };
 }

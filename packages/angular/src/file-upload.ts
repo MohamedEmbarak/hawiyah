@@ -5,7 +5,7 @@ import { controlAria, controlFocus, fieldEnd, fieldLabel } from './field-templat
 import { HwValueControl } from './value-control';
 
 /** Content projected into hw-file-upload follows the input, for example an hw-file-upload-list. */
-@Component({ selector: 'hw-file-upload', standalone: true,
+@Component({ selector: 'hw-file-upload', exportAs: 'hwFileUpload', standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwFileUploadComponent), multi: true }],
   template: `<div class="hw-field hw-upload">${fieldLabel}<input #fileInput class="hw-input" type="file" [id]="controlId" [name]="name" [attr.accept]="accept || null" [multiple]="multiple" [disabled]="disabled" [required]="required" [attr.capture]="capture || null" [attr.form]="form || null" ${controlAria} (change)="filesChanged($event)" ${controlFocus}><ng-content />${fieldEnd}</div>` })
 export class HwFileUploadComponent extends HwValueControl<File[], readonly File[]> {

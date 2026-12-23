@@ -11,7 +11,7 @@ Table: What the stylesheet does with the parts of a page
 | On paper | Parts |
 | --- | --- |
 | Left out: navigation | Skip links, [Breadcrumb](../components/breadcrumb.md), [Secondary nav](../components/secondary-nav.md), [Side navigation](../components/side-navigation.md), [Navigation drawer](../components/navigation-drawer.md), [Mobile top bar](../components/mobile-top-bar.md) and [Pagination](../components/pagination.md). |
-| Left out: what asks, reports or lies over the page | [Site verification](../components/site-verification.md), [Cookie consent](../components/cookie-consent.md), [Toast region](../components/toast-region.md), [Feedback](../components/feedback.md), [Filter panel](../components/filter-panel.md), open menus, popovers and lists, a [Toolbar](../components/toolbar.md) and every button. |
+| Left out: what asks, reports or lies over the page | [Site verification](../components/site-verification.md), [Cookie consent](../components/cookie-consent.md), [Toast region](../components/toast-region.md), [Feedback](../components/feedback.md), [Filter panel](../components/filter-panel.md), open menus, popovers and lists, a toolbar and every button. |
 | Reduced | The [Portal header](../components/portal-header.md) to its brand, and the [Portal footer](../components/portal-footer.md) to its legal line. |
 | Printed in full | The closed questions of an [Accordion](../components/accordion.md), a closed [Collapsible](../components/collapsible.md), every slide of a [Carousel](../components/carousel.md), and a table, a text field or another area that scrolls on the screen. |
 | Moved | A sticky header stands at the top of the first page only, and a side column comes after the main column. |
@@ -25,11 +25,11 @@ The attribute `data-hw-print` works on any element, in all four ways of use.
 
 Table: Values of data-hw-print
 
-| Value | Purpose |
+| Attribute | Purpose |
 | --- | --- |
-| hide | The element is not printed. |
-| only | The element is printed and is not on the screen, for a sentence that only a reader of the paper needs. |
-| show | A part that the stylesheet leaves out is printed, for example a side navigation that serves as the table of contents. A button inside that part stays out. |
+| `data-hw-print="hide"` | The element is not printed. |
+| `data-hw-print="only"` | The element is printed and is not on the screen, for a sentence that only a reader of the paper needs. |
+| `data-hw-print="show"` | A part that the stylesheet leaves out is printed, for example a side navigation that serves as the table of contents. A button inside that part stays out. |
 
 ```html title="opening-hours.html"
 <p data-hw-print="hide">Choose a branch to see its opening hours.</p>

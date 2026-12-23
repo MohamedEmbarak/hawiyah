@@ -226,6 +226,19 @@ about cookies and a floating button write their sizes to `html`: `--hw-sticky-of
 that a link leads to and the control that receives the focus then stop beside them, not under
 them (`scroll-padding`). Each is 0 until something writes it.
 
+**A page on paper.** `styles.css` ends with the rules for print. They leave out navigation, site
+verification, notices, open menus and buttons, print closed questions, slides and scrolling
+tables in full, take the light colors in dark mode and put no fill behind text. An open dialog
+prints alone. `data-hw-print` on any element decides otherwise: `hide` leaves it out, `only` is
+for paper alone, and `show` prints a part that is left out:
+
+```html
+<p data-hw-print="only">The current version is on www.example.gov.sa.</p>
+```
+
+A color that the application sets itself stays as it is on paper, so the dark values of a brand
+belong in `@media screen`.
+
 **The page behind a modal dialog.** `data-hw-scroll-locked` on `html` keeps it still on the
 screen and leaves it whole on paper; the value `gutter` keeps the place of a scroll bar that
 takes space.
@@ -298,17 +311,26 @@ commit recorded with its SHA-256 in `assets/icons/provenance.json`:
 | Display preferences | `sun-03`, `moon-02`, `translate`, `left-to-right-list-bullet`, `right-to-left-list-bullet` |
 | Brand | `github` |
 
+`saudi-riyal` is the sign of the currency. It comes with `riyal.css`, not from Hugeicons, and
+is used in the same way.
+
 An icon mirrors in right-to-left only with `data-directional="true"`. The components
 write it for `arrow-left-01`, `arrow-right-01`, `arrow-left-02`, `arrow-right-02` and
 `arrow-up-right-01` (their `directionalOptIn` in the provenance file). The two
 text-direction icons, `play` and the brand mark keep their physical orientation.
 
+A name without artwork draws nothing; in development React, Vue and Angular say so in the console.
+
 An icon of the application is a CSS rule that sets `--hw-icon-image`. Any single-colour
 SVG or PNG with a transparent ground serves; the mask draws it in the colour of the text:
 
 ```css
-.hw-icon[data-icon='stamp'] { --hw-icon-image: url('./stamp.svg'); }
+.hw-icon[data-icon='stamp'] { --hw-icon-image: url('/icons/stamp.svg'); }
 ```
+
+Write the address from the root of the site, as here. The browser looks for a relative one
+beside the stylesheet of Hawiyah, where the mask stands; it is right only when a bundler
+rewrites it.
 
 An own arrow that means forward or back takes `data-directional="true"` too.
 

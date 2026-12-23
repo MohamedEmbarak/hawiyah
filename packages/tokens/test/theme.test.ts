@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createThemeVariables, cssVariableNames, tokens } from '../src/index';
 
@@ -44,6 +46,22 @@ describe('DGA default and explicit legacy theme contracts', () => {
     }
     expect(createThemeVariables({}, {density:'compact'})['--hw-control-field-min-height']).toBe('0px');
     expect(createThemeVariables({'--hw-control-height':'3rem'}, {density:'mobile'})['--hw-control-height']).toBe('3rem');
+  });
+  it('refuses the automatic density, which one object cannot hold, and names the attribute', () => {
+    expect(() => createThemeVariables({}, {density:'auto'})).toThrow(/createThemeVariables.*data-hw-density="auto"/u);
+  });
+  it('writes the automatic density from the tables of comfortable and mobile, with no more weight than any other', () => {
+    const css = readFileSync(resolve(__dirname, '../src/tokens.css'), 'utf8');
+    const table = (selector: string) => Object.fromEntries([...css.split(`${selector} {\n`)[1]!.split('}')[0]!.matchAll(/(--hw-[\w-]+): ([^;]+);/gu)].map(([, name, value]) => [name, value]));
+    const names = Object.keys(table(':where([data-hw-density="compact"])'));
+    const values = (density: 'comfortable' | 'mobile') => { const all = createThemeVariables({}, {density}) as Record<string, string>; return Object.fromEntries(names.map(name => [name, all[name]])); };
+    expect(names).toContain('--hw-control-field-min-font-size');
+    expect(table(':where([data-hw-density="comfortable"], [data-hw-density="auto"])')).toEqual(values('comfortable'));
+    // A field with a text below 16px makes Safari on iOS enlarge the page. The fixed densities keep the text they had.
+    const phone = '@media (pointer: coarse), (max-width: 39.999rem) {\n  :where([data-hw-density="auto"])';
+    expect(table(phone)).toEqual({...values('mobile'), '--hw-control-field-min-font-size': '16px'});
+    // A part with a density of its own keeps it, because no rule of "auto" weighs more than its rule.
+    expect(css.match(/^.*data-hw-density.*$/gmu)!.filter(line => !/^\s*:where\([^()]*\) \{$/u.test(line))).toEqual([]);
   });
   it('makes the large size larger than the default one and draws one focus ring in every theme', () => {
     for (const theme of ['dga', 'hawiyah', 'custom'] as const) for (const mode of ['light', 'dark'] as const) {

@@ -17,7 +17,7 @@ export interface ErrorSummaryController {
   /** Shows these errors instead of the current ones; an empty list hides the summary. */
   update(items: readonly ErrorSummaryItem[]): void;
   /** For a repeated failed submission with the same errors. Shows the summary from its title on. */
-  focus(): void;
+  focus(options?: FocusOptions): void;
   destroy(): void;
 }
 /** Whether a link leads to a place in its own page, also under a `<base href>`. */
@@ -86,5 +86,5 @@ export function createErrorSummary(root: HTMLElement, options: ErrorSummaryOptio
   };
   if (options.items) update(options.items);
   else show(hasText(host.textContent));
-  return { update, focus: () => { if (!scope.destroyed) focusErrorSummary(root); }, destroy: () => scope.destroy() };
+  return { update, focus: options => { if (!scope.destroyed) focusErrorSummary(root, options); }, destroy: () => scope.destroy() };
 }

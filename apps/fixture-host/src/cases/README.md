@@ -7,12 +7,13 @@ branch, not the published ones, and it is not the public guide.
 
 ## Page
 
-`/?case=<id>&lang=ar|en&dir=rtl|ltr&mode=light|dark&adapters=vanilla,react,vue,angular`
+`/?case=<id>&lang=ar|en&dir=rtl|ltr&mode=light|dark&density=comfortable|compact|mobile|auto&adapters=vanilla,react,vue,angular`
 
 - `case` names a module in this folder (`<id>.ts`).
 - `lang` sets the language; `dir` defaults to `rtl` for Arabic and `ltr` for
   English and can be set on its own.
-- `mode` sets `data-hw-mode`; the theme is `dga` and the density `comfortable`.
+- `mode` sets `data-hw-mode` and `density` sets `data-hw-density`, which is
+  `comfortable` without it; the theme is `dga`.
 - `adapters` limits the adapters rendered, in the order given.
 
 Each adapter renders into

@@ -40,6 +40,9 @@ Theme (`hawiyah | dga | custom`), mode (`light | dark`), and density
 remain independent native HTML attributes. The CSS does not automatically follow
 system dark mode: applications choose and persist the mode explicitly.
 
+Paper is always light: the dark values stand in `@media screen`, and an application writes the
+dark values of its brand in the same way.
+
 Nested themes and modes use CSS `light-dark()` and `color-scheme`, supported by
 Chrome/Edge 123+, Firefox 120+, and Safari 17.5+. Older browsers receive light and
 explicit dark fallbacks but do not support every nested combination. Internal

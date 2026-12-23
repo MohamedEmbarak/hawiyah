@@ -1,8 +1,8 @@
 import { h, mergeProps, nextTick, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue';
-import type { PropType, VNode } from 'vue';
+import type { PropType, SetupContext, VNode } from 'vue';
 import type { Option, Orientation } from '@hawiyah/core';
-import { hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
-import { decorationProps, needText, optionalText, requiredMarker, useFailedSubmission, useField, useFormReset } from './shared.js';
+import { getGroupControl, hasText, observeReadonlyChoice, setCheckboxGroupValidity } from '@hawiyah/core/internal';
+import { controlHandle, decorationProps, needText, optionalText, requiredMarker, useFailedSubmission, useField, useFormReset } from './shared.js';
 
 /** Props shared by RadioGroup and CheckboxGroup. Native attributes go to the fieldset. */
 export const choiceGroupProps = {
@@ -31,10 +31,11 @@ interface ChoiceGroupState {
   message?: (required: boolean | undefined) => string;
 }
 /** The one fieldset of RadioGroup and CheckboxGroup, as a render function. Internal: not exported from index.ts. */
-export function useChoiceGroup(props: ChoiceGroupProps, attrs: Record<string, unknown>, { component, type, selected, choose, restore, message }: ChoiceGroupState): () => VNode {
+export function useChoiceGroup(props: ChoiceGroupProps, { attrs, expose }: Pick<SetupContext, 'attrs' | 'expose'>, { component, type, selected, choose, restore, message }: ChoiceGroupState): () => VNode {
   // Without the label: useField would name the control by a label element, and here the legend does that.
   const field = useField({ get hint() { return props.hint; }, get error() { return props.error; }, get required() { return props.required; } }, attrs, true);
   const group = ref<HTMLFieldSetElement>();
+  expose(controlHandle(group, getGroupControl));
   const inputs = () => [...group.value?.querySelectorAll<HTMLInputElement>(`input[type="${type}"]`) ?? []];
   // Read while rendering, so that another text of the provider renders the group and reaches the inputs.
   let validityText: string | undefined;

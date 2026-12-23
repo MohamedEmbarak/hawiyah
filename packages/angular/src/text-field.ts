@@ -4,7 +4,7 @@ import { InputValueSync } from './input-value';
 import { controlAria, controlFocus, fieldEnd, fieldLabel } from './field-templates';
 import { HwValueControl } from './value-control';
 
-@Component({ selector: 'hw-text-field', standalone: true,
+@Component({ selector: 'hw-text-field', exportAs: 'hwTextField', standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => HwTextFieldComponent), multi: true }],
   template: `<div class="hw-field">${fieldLabel}<input #input class="hw-input" [attr.data-size]="size" [attr.data-variant]="variant" [id]="controlId" [type]="type" [name]="name" [attr.form]="form" [disabled]="disabled" [required]="required" [readOnly]="readOnly" [attr.placeholder]="placeholder || null" [attr.autocomplete]="autocomplete || null" [attr.inputmode]="inputmode || null" [attr.min]="min" [attr.max]="max" [attr.step]="step" [attr.minlength]="minLength" [attr.maxlength]="maxLength" [attr.pattern]="pattern" ${controlAria} (input)="typed($any($event.target).value)" ${controlFocus}>${fieldEnd}</div>` })
 export class HwTextFieldComponent extends HwValueControl<string> {

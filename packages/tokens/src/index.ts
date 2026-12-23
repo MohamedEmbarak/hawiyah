@@ -4,7 +4,8 @@ export { cssVariableNames, densities, themes, tokenNames, tokens } from './gener
 
 export type Theme = keyof typeof themes | 'custom';
 export type ColorMode = 'light' | 'dark';
-export type Density = keyof typeof densities;
+/** `auto` is for the attribute `data-hw-density`: the browser takes the sizes of `mobile` for a finger or a narrow window, else those of `comfortable`. */
+export type Density = keyof typeof densities | 'auto';
 export type TokenName = (typeof cssVariableNames)[number];
 type Paths<T> = { [K in keyof T & string]: T[K] extends object ? `${K}.${Paths<T[K]>}` : K }[keyof T & string];
 export type TokenPath = Paths<typeof tokens>;
@@ -15,6 +16,7 @@ export interface ThemeOptions {
   /** Custom starts with DGA reference defaults; supply overrides for your brand. */
   theme?: Theme;
   mode?: ColorMode;
+  /** One of the fixed densities: `auto` throws, because one object cannot hold the sizes of two screens. */
   density?: Density;
 }
 
@@ -30,6 +32,7 @@ function flatten(value: object, path: string[] = []): Record<string, string> {
 /** Plain CSS variables for SSR, style objects, documentation, and agency themes. */
 export function createThemeVariables(overrides: ThemeOverrides = {}, options: ThemeOptions = {}): ThemeVariables {
   const { theme = 'dga', mode = 'light', density = 'comfortable' } = options;
+  if (density === 'auto') throw new Error('Hawiyah: createThemeVariables has no density "auto", because one object cannot hold the sizes of two screens. Set data-hw-density="auto" on the element.');
   const values = {
     ...flatten(tokens),
     ...flatten(themeFoundations[theme === 'custom' ? 'dga' : theme]),

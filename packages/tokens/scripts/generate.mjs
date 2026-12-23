@@ -65,9 +65,14 @@ for (const [themeName, theme] of Object.entries(themes)) {
 css += `:where([data-hw-mode="light"], [data-hw-mode="dark"]) {\n  color-scheme: light;\n${declarations(modeAliases('light'))}\n}\n\n`;
 css += `@media screen {\n  :where([data-hw-mode="dark"]) {\n    color-scheme: dark;\n${indent(declarations(modeAliases('dark')))}\n  }\n}\n\n`;
 css += `@supports (color: light-dark(white, black)) {\n  :where(:root, [data-hw-theme], [data-hw-mode]) {\n${colorKeys.map(key => `    --hw-color-${key}: ${key in aliases ? aliasValue(key) : `light-dark(var(--hw-palette-light-${key}), var(--hw-palette-dark-${key}))`};`).join('\n')}\n  }\n}\n\n`;
+// "auto" has the sizes of comfortable, and those of mobile for a finger or in a narrow window. An element inside it with a
+// density of its own keeps that one. On a phone the text of a field has at least 16px too: Safari on iOS enlarges the page
+// for a smaller one.
+const phone = { ...densities.mobile, control: { ...densities.mobile.control, 'field-min-font-size': '16px' } };
 for (const [densityName, density] of Object.entries(densities)) {
-  css += `:where([data-hw-density="${densityName}"]) {\n${declarations(density)}\n}\n\n`;
+  css += `:where([data-hw-density="${densityName}"]${densityName === 'comfortable' ? ', [data-hw-density="auto"]' : ''}) {\n${declarations(density)}\n}\n\n`;
 }
+css += `@media (pointer: coarse), (max-width: 39.999rem) {\n  :where([data-hw-density="auto"]) {\n${indent(declarations(phone))}\n  }\n}\n\n`;
 const tokenNames = names(tokens);
 const variableNames = Object.keys(flatten(tokens)).map(key => `--hw-${key}`);
 const generated = `// Generated from tokens.json. Do not edit by hand.\nexport const tokens = ${JSON.stringify(tokens, null, 2)} as const;\n\nexport const themes = ${JSON.stringify(themes, null, 2)} as const;\n\nexport const themeFoundations = ${JSON.stringify(themeFoundations, null, 2)} as const;\n\nexport const densities = ${JSON.stringify(densities, null, 2)} as const;\n\nexport const tokenNames = ${JSON.stringify(tokenNames, null, 2)} as const;\n\nexport const cssVariableNames = ${JSON.stringify(variableNames, null, 2)} as const;\n`;

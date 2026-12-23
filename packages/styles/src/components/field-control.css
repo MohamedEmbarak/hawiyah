@@ -32,7 +32,8 @@
 @media (prefers-reduced-motion: reduce) {
   .hw-input, .hw-textarea, .hw-select { transition: none; }
 }
-:is(.hw-input, .hw-textarea, .hw-select)[data-size='sm'] { min-block-size: var(--hw-control-height-sm); padding-block: var(--hw-space-1); font-size: var(--hw-text-sm); }
+/* On a phone the density gives the text of a small field at least 16px: Safari on iOS enlarges the page for a smaller one. */
+:is(.hw-input, .hw-textarea, .hw-select)[data-size='sm'] { min-block-size: var(--hw-control-height-sm); padding-block: var(--hw-space-1); font-size: max(var(--hw-text-sm), var(--hw-control-field-min-font-size, 0px)); }
 :is(.hw-input, .hw-textarea, .hw-select)[data-size='lg'] { padding-inline: var(--hw-space-4); font-size: var(--hw-text-lg); }
 :is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled'] { border-color: transparent; background: var(--hw-color-surface-hover); }
 :is(.hw-input, .hw-textarea, .hw-select)[data-variant='filled']:focus-visible { border-color: var(--hw-color-primary); }

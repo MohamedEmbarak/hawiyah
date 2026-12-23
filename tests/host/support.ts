@@ -10,6 +10,7 @@ export interface OpenOptions {
   lang?: 'ar' | 'en';
   dir?: 'rtl' | 'ltr';
   mode?: 'light' | 'dark';
+  density?: 'comfortable' | 'compact' | 'mobile' | 'auto';
   adapters?: readonly Adapter[];
   viewport?: { width: number; height: number };
 }
@@ -22,6 +23,7 @@ export async function openCase(page: Page, id: string, options: OpenOptions = {}
     lang,
     dir: options.dir ?? (lang === 'ar' ? 'rtl' : 'ltr'),
     mode: options.mode ?? 'light',
+    density: options.density ?? 'comfortable',
     adapters: (options.adapters ?? ADAPTERS).join(','),
   });
   if (options.viewport) await page.setViewportSize(options.viewport);

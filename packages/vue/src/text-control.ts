@@ -1,14 +1,16 @@
 import { onMounted, defineComponent, h, mergeProps, nextTick, ref } from 'vue';
 import type { PropType, Ref } from 'vue';
 import type { Option } from '@hawiyah/core';
-import { appearanceProps, decorationProps, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
+import { appearanceProps, controlHandle, decorationProps, showHeldText, useFailedSubmission, useField, useFormReset, useValue } from './shared.js';
 import { decorate } from './field.js';
 
 const valueProps = { ...decorationProps, modelValue: String, defaultValue: String, placeholder: String } as const;
+/** What only one member of a family has. native-attributes.ts takes it out of the types of the others. */
+const selectProps = { options: { type: Array as PropType<readonly Option[]>, default: () => [] } } as const;
 export function textControl(tag: 'input' | 'textarea' | 'select', className: string, name: string) {
   return defineComponent({
     name, inheritAttrs: false,
-    props: { ...valueProps, ...appearanceProps, options: { type: Array as PropType<readonly Option[]>, default: () => [] } },
+    props: { ...valueProps, ...appearanceProps, ...(tag === 'select' ? selectProps : {}) as typeof selectProps },
     emits: { 'update:modelValue': (_value: string) => true },
     setup(props, { attrs, slots, emit, expose }) {
       const field = useField(props, attrs, true);
@@ -34,11 +36,11 @@ export function textControl(tag: 'input' | 'textarea' | 'select', className: str
         if (tag === 'select') void syncSelect();
         else if (element.value) element.value.value = model.value.value ?? '';
       });
-      expose({ element, focus: () => element.value?.focus() });
+      expose(controlHandle(element));
       const heldText = tag === 'select' ? {} : showHeldText(element as Ref<HTMLInputElement | undefined>, () => model.value.value ?? '');
       return () => {
         const slotOptions = tag === 'select' ? slots.default?.() : undefined;
-        const hasEmptyOption = props.options.some(option => option.value === '') || slotOptions?.some(node => node.type === 'option' && node.props?.value === '');
+        const hasEmptyOption = props.options?.some(option => option.value === '') || slotOptions?.some(node => node.type === 'option' && node.props?.value === '');
         const prompt = props.placeholder && !hasEmptyOption && (attrs.multiple == null || attrs.multiple === false) ? h('option', {value: ''}, props.placeholder) : null;
         const options = tag === 'select' ? [prompt, ...props.options.map(option => h('option', {
           key: option.value, value: option.value, disabled: option.disabled,

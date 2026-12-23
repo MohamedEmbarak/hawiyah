@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Option } from '@hawiyah/core';
 import { Combobox } from '../src/combobox.js';
 import { comboboxText } from './texts.js';
+import { reach } from '../../core/test/fixtures/reader-focus.js';
 
 const apps: App[] = [];
 afterEach(() => { vi.restoreAllMocks(); apps.splice(0).forEach(app => app.unmount()); document.body.replaceChildren(); });
@@ -38,7 +39,7 @@ describe('Vue Combobox keys', () => {
   it('commits the top visible match with Enter when no option is active', async () => {
     const changed = vi.fn();
     const { input, form } = mount(changed);
-    input.focus(); await nextTick(); await type(input, 'cert');
+    reach(input); await nextTick(); await type(input, 'cert');
     expect(await press(input, 'Enter')).toBe(true);
     expect(changed).toHaveBeenLastCalledWith('copy');
     expect(input.value).toBe('Copy of birth certificate'); expect(input.getAttribute('aria-expanded')).toBe('false');
@@ -48,7 +49,7 @@ describe('Vue Combobox keys', () => {
   it('leaves Enter to the form without a typed query, a match or with a committed value', async () => {
     const changed = vi.fn();
     const { input } = mount(changed);
-    input.focus(); await nextTick();
+    reach(input); await nextTick();
     expect(await press(input, 'Enter')).toBe(false);
     await type(input, 'missing'); expect(await press(input, 'Enter')).toBe(false);
     await type(input, 'drawer'); await press(input, 'Enter'); input.click(); await nextTick();
@@ -60,7 +61,7 @@ describe('Vue Combobox keys', () => {
     (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView = function (this: Element) { scrolled.push(this.textContent ?? ''); };
     try {
       const { container, input, list } = mount();
-      input.focus(); await nextTick();
+      reach(input); await nextTick();
       expect(await press(input, 'PageDown')).toBe(true); expect(active(container)).toBe('Item 4');
       layout(list, 4);
       expect(await press(input, 'PageDown')).toBe(true); expect(active(container)).toBe('Item 8');
@@ -74,7 +75,7 @@ describe('Vue Combobox keys', () => {
   });
   it('leaves Home and End to the caret and returns visual focus to the input', async () => {
     const { container, input } = mount();
-    input.focus(); await nextTick();
+    reach(input); await nextTick();
     expect(await press(input, 'Home')).toBe(false);
     await press(input, 'ArrowDown'); expect(active(container)).toBe('Dialog');
     expect(await press(input, 'End')).toBe(false);
@@ -84,7 +85,7 @@ describe('Vue Combobox keys', () => {
   });
   it('filters by keywords without rendering them, and folds Arabic letter variants', async () => {
     const { container, input } = mount();
-    input.focus(); await nextTick();
+    reach(input); await nextTick();
     await type(input, 'Modal'); expect(shown(container)).toEqual(['Dialog']);
     await type(input, 'popup win'); expect(shown(container)).toEqual(['Dialog']);
     await type(input, 'نافذه'); expect(shown(container)).toEqual(['Dialog']);
