@@ -1,0 +1,31 @@
+name: Try
+on: { push: { branches: ['feature/try-**'] } }
+permissions: { contents: read }
+concurrency: { group: 'try-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: '24', cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build:packages 2>&1 | tee try.log
+      - name: Pack the packages
+        run: pnpm check:packages > /dev/null
+      - run: npm ci
+        working-directory: guide
+      - run: npx playwright install --with-deps chromium > /dev/null
+        working-directory: guide
+      - name: Run
+        run: |
+          bash .github/try-preview.sh
+        env: { HAWIYAH_BASE_PATH: /hawiyah/ }
+      - name: Report
+        if: always()
+        run: node .github/try-report.mjs preview
+        env: { OUTCOME: '${{ job.status }}' }
