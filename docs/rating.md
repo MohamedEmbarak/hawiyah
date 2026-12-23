@@ -12,13 +12,25 @@ The native radio keyboard behavior remains: Tab enters/leaves the group and
 arrow keys move selection. Focus remains visible on the focused star.
 
 ```html
-<fieldset class="hw-rating" data-hw="rating">
-  <legend>قيّم الخدمة</legend>
-  <label><input type="radio" name="rating" value="1" required aria-label="١ من ٣"><span aria-hidden="true">★</span></label>
-  <label><input type="radio" name="rating" value="2" checked aria-label="٢ من ٣"><span aria-hidden="true">★</span></label>
-  <label><input type="radio" name="rating" value="3" aria-label="٣ من ٣"><span aria-hidden="true">★</span></label>
+<fieldset class="hw-field hw-rating" role="radiogroup" aria-labelledby="rating-legend" data-hw="rating"
+  data-hw-clear-label="مسح الإجابة" data-hw-cleared-message="مسحت الإجابة">
+  <legend class="hw-label" id="rating-legend">قيّم الخدمة</legend>
+  <label data-selected="true"><input type="radio" name="rating" value="1" aria-label="1 من 3"><span aria-hidden="true">★</span></label>
+  <label data-selected="true"><input type="radio" name="rating" value="2" checked aria-label="2 من 3"><span aria-hidden="true">★</span></label>
+  <label><input type="radio" name="rating" value="3" aria-label="3 من 3"><span aria-hidden="true">★</span></label>
 </fieldset>
 ```
+
+The fieldset is a `radiogroup` with the name of its legend, and `aria-required="true"`
+when an answer is required. `data-selected="true"` marks the stars up to the answer for a
+browser without `:has()`; the scripts write it, and the others read the radio buttons.
+
+A radio button cannot be unchecked. `clearLabel` (`data-hw-clear-label`) gives a small
+button after the stars that takes the answer back: the value becomes 0, the change is
+reported once, and the focus moves to the first star. `clearedMessage` is then said to a
+screen reader. The button shows while there is an answer and the group is neither
+required, disabled nor read-only. `requiredMessage` (`data-hw-required-message`) replaces
+the words of the browser for a missing answer.
 
 Keep labels as siblings, either directly in the fieldset or in one wrapper.
 Do not reverse DOM order for RTL; inherited direction handles placement.

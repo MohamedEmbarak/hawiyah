@@ -175,6 +175,9 @@ export const componentTextInputs: Partial<Record<string, readonly TextInput[]>> 
   rating: [
     input('getRatingLabel', '(value: number, max: number) => string', always),
     input('getValueLabel', '(value: number, max: number) => string', ['Required for the rating display; the whole text alternative', 'مطلوب دائمًا لعرض التقييم؛ وهو النص البديل كاملًا']),
+    input('clearLabel', text, ['Optional; adds the button that takes the answer back (vanilla: data-hw-clear-label)', 'اختياري؛ يضيف الزر الذي يسحب الإجابة (في Vanilla: data-hw-clear-label)']),
+    input('clearedMessage', text, ['Optional; what a screen reader hears after the answer was taken back', 'اختياري؛ ما يسمعه مستخدم قارئ الشاشة بعد سحب الإجابة']),
+    input('requiredMessage', text, ['Optional; the words for a missing answer in place of those of the browser', 'اختياري؛ نص طلب الإجابة الناقصة بدل نص المتصفح']),
   ],
   'search-field': [
     input('label', text, ['Required, or aria-label / aria-labelledby on the input (Vue: or a parent Field; vanilla: a label in markup)', 'مطلوب دائمًا، أو aria-label / aria-labelledby على الحقل (في Vue: أو مكوّن Field يحيط به؛ في Vanilla: تسمية في البنية)']),

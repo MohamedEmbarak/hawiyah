@@ -578,7 +578,12 @@ use password/search/number inputs (NumberField delegates step/min/max/empty).
 `data-variant="outline|filled"`; write the same `data-size` on a button inside the field.
 Slider is a labelled range input; Rating is a labelled native radio group.
 
-Rating selection uses authored integer radio values. A non-interactive fractional
+`data-size="sm"` on `.hw-slider` or `.hw-range-slider` makes the row lower and keeps the thumb.
+
+Rating selection uses authored integer radio values. `createRating` marks the stars up to
+the answer with `data-selected="true"`, gives the fieldset `role="radiogroup"`, its name and
+`aria-required` where the markup has none, and reads `data-hw-clear-label`,
+`data-hw-cleared-message` and `data-hw-required-message`. A non-interactive fractional
 score uses `.hw-rating-display[role="img"]` with an accessible label including the
 score, an `aria-hidden="true"` `.hw-rating-stars` group and `.hw-rating-star` cells.
 Each cell contains `★` and a `.hw-rating-fill` span with `--hw-rating-fill: 50%`

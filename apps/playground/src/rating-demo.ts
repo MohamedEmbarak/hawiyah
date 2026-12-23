@@ -21,6 +21,7 @@ function ratingCopy(locale: Locale,kind: RatingDemoKind) {
     label:`${t('Rate this experience','قيّم التجربة')} · ${item.title}`,
     hint:t('Choose a whole-number rating from 1 to 5.','اختر تقييمًا صحيحًا من 1 إلى 5.'),
     error:t('Choose a rating before continuing.','اختر تقييمًا قبل المتابعة.'),
+    clear:t('Clear the rating','مسح التقييم'),cleared:t('The rating is cleared','مسح التقييم المختار'),
     valueLabel:(value:number,total:number)=>t(`${value} of ${total}`,`${value} من ${total}`),
     valueExpression:locale==='ar'?"value + ' من ' + total":"value + ' of ' + total",
     scoreLabel:(value:number)=>t(`Average experience score ${value}`,`متوسط تقييم التجربة ${value}`),
@@ -38,7 +39,7 @@ export function ratingDemoMarkup(locale: Locale,kind: RatingDemoKind='selected',
   const copy=ratingCopy(locale,kind);
   if(kind==='scores')return `<div class="hw-stack">${[0,3.5,5].map(value=>ratingDisplayMarkup(locale,value)).join('')}</div>`;
   const description=kind==='empty'?`${prefix}-hint`:kind==='invalid'?`${prefix}-error`:'';
-  return `<fieldset class="hw-rating" data-hw="rating" ${kind==='readonly'?'data-hw-readonly="true" ':''}${kind==='disabled'?'disabled ':''}${kind==='invalid'?'aria-invalid="true" ':''}${description?`aria-describedby="${description}"`:''}><legend class="hw-label">${copy.label}</legend>${[1,2,3,4,5].map(value=>`<label><input type="radio" class="hw-radio" name="${prefix}" value="${value}" ${value===copy.value?'checked ':''}${kind==='invalid'?'required ':''}aria-label="${copy.valueLabel(value,5)}"><span aria-hidden="true">★</span></label>`).join('')}${kind==='empty'?`<p class="hw-hint" id="${description}">${copy.hint}</p>`:kind==='invalid'?`<p class="hw-error" id="${description}">${copy.error}</p>`:''}</fieldset>`;
+  return `<fieldset class="hw-field hw-rating" role="radiogroup" aria-labelledby="${prefix}-legend" data-hw="rating" ${kind==='selected'?`data-hw-clear-label="${copy.clear}" data-hw-cleared-message="${copy.cleared}" `:''}${kind==='readonly'?'data-hw-readonly="true" ':''}${kind==='disabled'?'disabled ':''}${kind==='invalid'?'aria-required="true" aria-invalid="true" ':''}${description?`aria-describedby="${description}"`:''}><legend class="hw-label" id="${prefix}-legend">${copy.label}</legend>${[1,2,3,4,5].map(value=>`<label${value<=copy.value?' data-selected="true"':''}><input type="radio" name="${prefix}" value="${value}" ${value===copy.value?'checked ':''}${kind==='invalid'?'required ':''}aria-label="${copy.valueLabel(value,5)}"><span aria-hidden="true">★</span></label>`).join('')}${kind==='empty'?`<p class="hw-hint" id="${description}">${copy.hint}</p>`:kind==='invalid'?`<p class="hw-error" id="${description}">${copy.error}</p>`:''}</fieldset>`;
 }
 
 export function ratingNativeMarkup(locale: Locale,kind: RatingDemoKind='selected',controlled=false) {
@@ -51,10 +52,11 @@ export function ratingNativeMarkup(locale: Locale,kind: RatingDemoKind='selected
     angularMember:`\n  scoreLabel = (value: number, total: number) => ${copy.scoreExpression};`,
   };
   const common=`label="${copy.label}"${kind==='empty'?` hint="${copy.hint}"`:kind==='invalid'?` required error="${copy.error}"`:''}${kind==='disabled'?' disabled':''}`;
+  const clear=kind==='selected'&&!controlled?{html:` clear-label="${copy.clear}" cleared-message="${copy.cleared}"`,props:` clearLabel="${copy.clear}" clearedMessage="${copy.cleared}"`}:{html:'',props:''};
   return {
-    react:`<Rating ${common} ${controlled?'value={value} onValueChange={setValue}':`defaultValue={${copy.value}}`} ${kind==='readonly'?'readOnly ':''}getRatingLabel={(value, total) => ${expression}} />`,
-    vue:`<Rating ${common} ${controlled?'v-model="value"':`:default-value="${copy.value}"`} ${kind==='readonly'?'readonly ':''}:get-rating-label="(value, total) => ${expression}" />`,
-    angular:`<hw-rating ${common} ${controlled?'[(value)]="value"':`[value]="${copy.value}"`} ${kind==='readonly'?'[readOnly]="true" ':''}[getRatingLabel]="ratingLabel" />`,
+    react:`<Rating ${common}${clear.props} ${controlled?'value={value} onValueChange={setValue}':`defaultValue={${copy.value}}`} ${kind==='readonly'?'readOnly ':''}getRatingLabel={(value, total) => ${expression}} />`,
+    vue:`<Rating ${common}${clear.html} ${controlled?'v-model="value"':`:default-value="${copy.value}"`} ${kind==='readonly'?'readonly ':''}:get-rating-label="(value, total) => ${expression}" />`,
+    angular:`<hw-rating ${common}${clear.props} ${controlled?'[(value)]="value"':`[value]="${copy.value}"`} ${kind==='readonly'?'[readOnly]="true" ':''}[getRatingLabel]="ratingLabel" />`,
     angularMember:`\n  ratingLabel = (value: number, total: number) => ${expression};`,
   };
 }

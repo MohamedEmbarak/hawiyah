@@ -1,9 +1,9 @@
-/* RangeSlider: two native range inputs, each limited by the other. slider.css draws them.
+/* RangeSlider: two native range inputs in the order of their values. The scripts limit each by the other. slider.css draws them.
 
      <fieldset class="hw-field hw-range-slider" data-size="md">
        <legend class="hw-label">Price</legend>
-       <label class="hw-label">From<input class="hw-slider" type="range" id="{id}-lower" min="0" max="80" value="20"></label>
-       <label class="hw-label">To<input class="hw-slider" type="range" id="{id}-upper" min="20" max="100" value="80"></label>
+       <label class="hw-label">From<input class="hw-slider" type="range" id="{id}-lower" min="0" max="100" value="20"></label>
+       <label class="hw-label">To<input class="hw-slider" type="range" id="{id}-upper" min="0" max="100" value="80"></label>
        <output class="hw-range-slider-value" for="{id}-lower {id}-upper">SAR 20 to SAR 80</output>
      </fieldset> */
 .hw-range-slider { display: grid; gap: var(--hw-density-gap); margin: 0; padding: 0; border: 0; }

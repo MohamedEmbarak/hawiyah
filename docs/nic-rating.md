@@ -74,6 +74,15 @@ Changed on 2026-12-23: in dark mode an empty star is `#4D5761` with an edge in `
 so that it is quieter than a chosen one. Before, it was `#F3F4F6`, brighter than the green
 of the chosen stars. `--hw-color-rating-pressed` is the color of a pressed star.
 
+Recorded decisions for 1.0:
+
+- The four adapters write one markup: `fieldset.hw-field.hw-rating[role="radiogroup"]`,
+  named by the id of its legend, the name of a star in the `aria-label` of its radio
+  button, and `data-selected="true"` on the stars up to the answer. The sheet reads that
+  attribute only where the browser has no `:has()`, as Firefox 120.
+- The button that takes the answer back is a small link button after the stars. The
+  source has none; a radio button gives no way back without it.
+
 ## Validation
 
 Twenty-six focused helper, adapter, form, reset and SSR checks pass, including

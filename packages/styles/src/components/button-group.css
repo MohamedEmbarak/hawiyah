@@ -11,6 +11,9 @@
 .hw-button-group[data-variant='attached'] > .hw-button:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; }
 .hw-button-group[data-variant='attached'] > .hw-button:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
 .hw-button-group[data-variant='attached'] > [aria-pressed='true'] { z-index: 1; }
+/* A joined row has no second row, whose corners would be broken: its labels wrap instead. Icon buttons keep their size, so a
+   row of icons alone wraps when it has no room. */
+.hw-button-group[data-variant='attached']:not([data-orientation='vertical']):has(> .hw-button:not(.hw-icon-button, [data-icon-only])) { flex-wrap: nowrap; align-items: stretch; }
 /* In a column they share one width, icon buttons included. */
 .hw-button-group[data-variant='attached'][data-orientation='vertical'] > .hw-button { margin-inline: 0; border-radius: 0; }
 .hw-button-group[data-variant='attached'][data-orientation='vertical'] > .hw-icon-button { inline-size: auto; }

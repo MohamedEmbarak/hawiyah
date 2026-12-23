@@ -111,14 +111,14 @@
 /* Without :has() a label does not know its radio button: data-selected says the answer, and the radio button fills its label and
    draws the ring itself. No other rule reads the attribute, because a browser that restores an answer tells no script of it. */
 @supports not selector(:has(*)) {
-  .hw-rating > label > input { appearance: none; inset: 0; inline-size: 100%; block-size: 100%; border: 0; border-radius: inherit; background: none; clip-path: none; cursor: inherit; }
-  .hw-rating > label > input:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
-  .hw-rating > label[data-selected='true'] { background: var(--hw-color-primary-subtle); }
-  .hw-rating > label[data-selected='true'] > span[aria-hidden='true'] { color: var(--hw-color-rating-fill); -webkit-text-stroke-color: currentColor; }
-  .hw-rating:is([data-hw-readonly='true'], [aria-readonly='true']) > label[data-selected='true'] { background: var(--hw-color-surface-hover); }
-  .hw-rating:disabled > label { background: transparent; cursor: not-allowed; }
-  .hw-rating:disabled > label > span[aria-hidden='true'] { color: transparent; -webkit-text-stroke-color: var(--hw-color-on-disabled); }
-  .hw-rating:disabled > label[data-selected='true'] > span[aria-hidden='true'] { color: var(--hw-color-on-disabled); }
-  .hw-rating[aria-invalid='true']:not(:disabled) > label > span[aria-hidden='true'] { -webkit-text-stroke: 1px var(--hw-color-danger); }
-  @media (forced-colors: active) { .hw-rating > label[data-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; } }
+  .hw-rating label > input { appearance: none; inset: 0; inline-size: 100%; block-size: 100%; border: 0; border-radius: inherit; background: none; clip-path: none; cursor: inherit; }
+  .hw-rating label > input:focus-visible { outline: var(--hw-focus-width) solid var(--hw-color-focus); outline-offset: var(--hw-focus-offset); }
+  .hw-rating label[data-selected='true'] { background: var(--hw-color-primary-subtle); }
+  .hw-rating label[data-selected='true'] > span[aria-hidden='true'] { color: var(--hw-color-rating-fill); -webkit-text-stroke-color: currentColor; }
+  .hw-rating:is([data-hw-readonly='true'], [aria-readonly='true']) label[data-selected='true'] { background: var(--hw-color-surface-hover); }
+  .hw-rating:disabled label { background: transparent; cursor: not-allowed; }
+  .hw-rating:disabled label > span[aria-hidden='true'] { color: transparent; -webkit-text-stroke-color: var(--hw-color-on-disabled); }
+  .hw-rating:disabled label[data-selected='true'] > span[aria-hidden='true'] { color: var(--hw-color-on-disabled); }
+  .hw-rating[aria-invalid='true']:not(:disabled) label > span[aria-hidden='true'] { -webkit-text-stroke: 1px var(--hw-color-danger); }
+  @media (forced-colors: active) { .hw-rating label[data-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; } }
 }

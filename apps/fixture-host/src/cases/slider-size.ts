@@ -18,7 +18,7 @@ const fixture: FixtureCase = {
       const id = `vanilla-${size}`;
       return [
         [`one ${size}`, `<div class="hw-field"><label class="hw-label" for="${id}">${text.distance}</label><input class="hw-slider" data-size="${size}" type="range" id="${id}" min="0" max="100" step="1" value="40" aria-describedby="${id}-hint"><output class="hw-slider-value" for="${id}">40</output><p class="hw-hint" id="${id}-hint">${text.hint}</p></div>`],
-        [`two ${size}`, `<fieldset class="hw-field hw-range-slider" data-size="${size}" data-hw="range-slider"><legend class="hw-label">${text.price}</legend><label class="hw-label">${text.lower}<input class="hw-slider" type="range" id="${id}-lower" min="0" max="80" step="1" value="20" data-hw-lower></label><label class="hw-label">${text.upper}<input class="hw-slider" type="range" id="${id}-upper" min="20" max="100" step="1" value="80" data-hw-upper></label><output class="hw-range-slider-value" for="${id}-lower ${id}-upper">${text.range.replace('{lower}', '20').replace('{upper}', '80')}</output></fieldset>`],
+        [`two ${size}`, `<fieldset class="hw-field hw-range-slider" data-size="${size}" data-hw="range-slider"><legend class="hw-label">${text.price}</legend><label class="hw-label">${text.lower}<input class="hw-slider" type="range" id="${id}-lower" min="0" max="100" step="1" value="20" data-hw-lower></label><label class="hw-label">${text.upper}<input class="hw-slider" type="range" id="${id}-upper" min="0" max="100" step="1" value="80" data-hw-upper></label><output class="hw-range-slider-value" for="${id}-lower ${id}-upper">${text.range.replace('{lower}', '20').replace('{upper}', '80')}</output></fieldset>`],
       ] as const;
     })));
     return enhance(root);

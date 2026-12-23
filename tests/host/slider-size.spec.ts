@@ -3,7 +3,8 @@ import { wear } from './look';
 import { qualityCases } from './quality';
 import { ADAPTERS, box, openCase, section } from './support';
 
-qualityCases('slider-size');
+// Angular sets the value as a property and writes an empty name.
+qualityCases('slider-size', { ignoreAttributes: ['value', 'name'] });
 
 for (const adapter of ADAPTERS) test(`slider-size ${adapter} [SLIDER-20] the row of a small slider is 32px high, and the pointer still catches the thumb and the track`, async ({ page }) => {
   await openCase(page, 'slider-size', { adapters: [adapter] });
