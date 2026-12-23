@@ -6,7 +6,7 @@ import { Button } from "./button.js";
 import { Icon } from "./icon.js";
 import { sendingProps, useSending } from "./sending.js";
 import { Textarea } from "./textarea.js";
-import { needText, optionalText, useValue } from "./shared.js";
+import { controlHandle, needText, optionalText, useValue } from "./shared.js";
 export type { FeedbackStatus, FeedbackValue } from "@hawiyah/core";
 
 export const Feedback = defineComponent({
@@ -35,9 +35,9 @@ export const Feedback = defineComponent({
     "update:modelValue": (_value: FeedbackValue) => true,
     feedback: (_value: FeedbackValue) => true,
   },
-  setup(props, { attrs, emit, slots }) {
-    const id = useId();
-    const root = ref<HTMLElement>();
+  setup(props, { attrs, emit, slots, expose }) {
+    const id = useId(), root = ref<HTMLElement>();
+    expose(controlHandle(root, group => group.querySelector<HTMLElement>(".hw-feedback-actions button, .hw-feedback-success")));
     const model = useValue<FeedbackValue>(
       () => props.modelValue,
       props.defaultValue,

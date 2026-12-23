@@ -4,7 +4,7 @@ import { HwNamedRoot } from './root-name';
 
 /** `current` marks the page the reader is on; without it the last item is the current one. */
 export interface HwBreadcrumbItem { label: string; href?: string; current?: boolean; disabled?: boolean }
-@Component({ selector: 'hw-breadcrumb', standalone: true, template: `<nav class="hw-breadcrumb" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby"><ol>@for (item of items; track $index; let i = $index) {<li>@if (i === currentIndex) {<span aria-current="page">{{ item.label }}</span>} @else if (item.href && !item.disabled) {<a [href]="item.href">{{ item.label }}</a>} @else {<span [attr.role]="item.disabled ? 'link' : null" [attr.aria-disabled]="item.disabled || null">{{ item.label }}</span>}</li>}</ol></nav>` })
+@Component({ selector: 'hw-breadcrumb', exportAs: 'hwBreadcrumb', standalone: true, template: `<nav class="hw-breadcrumb" [attr.aria-label]="rootName" [attr.aria-labelledby]="ariaLabelledby" [attr.aria-describedby]="ariaDescribedby"><ol>@for (item of items; track $index; let i = $index) {<li>@if (i === currentIndex) {<span aria-current="page">{{ item.label }}</span>} @else if (item.href && !item.disabled) {<a [href]="item.href">{{ item.label }}</a>} @else {<span [attr.role]="item.disabled ? 'link' : null" [attr.aria-disabled]="item.disabled || null">{{ item.label }}</span>}</li>}</ol></nav>` })
 export class HwBreadcrumbComponent extends HwNamedRoot {
   @Input() items: readonly HwBreadcrumbItem[] = [];
   protected readonly texts = new HwTexts('hw-breadcrumb');

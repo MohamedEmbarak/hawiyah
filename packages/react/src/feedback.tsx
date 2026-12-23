@@ -8,7 +8,7 @@ import { Icon } from './icon.js';
 import { useSending } from './sending.js';
 import type { SendingProps } from './sending.js';
 import { Textarea } from './textarea.js';
-import { cx, text, useControllable, useControlRef } from './shared.js';
+import { cx, text, useControllable, useRootRef } from './shared.js';
 import type { FieldName } from './shared.js';
 export type { FeedbackStatus, FeedbackValue } from '@hawiyah/core';
 
@@ -21,7 +21,7 @@ interface FeedbackBaseProps extends Omit<ComponentPropsWithRef<'div'>, 'onChange
 export type FeedbackProps = FeedbackBaseProps & FieldName;
 const noFeedback: FeedbackValue = { helpful: null, comment: '' };
 export function Feedback({ label, value, defaultValue = noFeedback, onValueChange, onFeedback, yesLabel, noLabel, commentLabel, submitLabel, status, loadingMessage, successMessage, errorMessage, yesReasons, noReasons, reasonsLabel, choiceVariant = 'text', disabled, children, className, ref, ...props }: FeedbackProps) {
-  const id = useId(), [root, assign] = useControlRef(ref);
+  const id = useId(), [root, assign] = useRootRef(ref, (node, options) => node.querySelector<HTMLElement>('.hw-feedback-actions button, .hw-feedback-success')?.focus(options));
   const [current, setCurrent] = useControllable(value, defaultValue, onValueChange);
   const sending = useSending('Feedback', root, '.hw-feedback-actions, .hw-feedback-comment', { status, loadingMessage, successMessage, errorMessage });
   // While the answer is on its way every control keeps its place and its focus, and a press waits.

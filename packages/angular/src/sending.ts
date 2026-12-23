@@ -32,7 +32,7 @@ export abstract class HwSendingRoot extends HwNamedRoot implements OnChanges, Af
   protected place?: 'focus' | 'status';
   private reported = false; private settle?: () => void;
   private readonly browser = injectIsBrowser();
-  private readonly root: HTMLElement = inject(ElementRef).nativeElement;
+  protected readonly root: HTMLElement = inject(ElementRef).nativeElement;
   protected get state(): FeedbackStatus { return this.status ?? (this.reported ? 'success' : 'idle'); }
   /** For data-status: nothing while the application uses no `status` and nothing has been sent. */
   protected get shownStatus(): FeedbackStatus | null { return this.status ?? (this.reported ? 'success' : null); }

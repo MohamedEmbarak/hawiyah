@@ -77,6 +77,8 @@ export function createSending(scope: CleanupScope, root: HTMLElement, component:
   requireText(component, 'successMessage', text(root, 'successMessage', options.successMessage));
   return {
     get status() { return status; },
+    /** The thanks while they are shown. */
+    get thanks() { return thanks.isConnected ? thanks : undefined; },
     /** The status and its texts, after the value or the texts of the page have changed. */
     refresh() { show(false); },
     setStatus(next: FeedbackStatus, words?: string) { if (scope.destroyed) return; changes++; if (words !== undefined) texts[next] = words; change(next); },

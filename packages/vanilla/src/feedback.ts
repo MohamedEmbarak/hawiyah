@@ -1,10 +1,11 @@
 import type { FeedbackStatus, FeedbackValue } from '@hawiyah/core';
 import { observeFormReset, sameValue } from '@hawiyah/core';
 import { createCleanup, isDisabled } from '@hawiyah/core/internal';
-import { emit, eventElement, nativeChange, readOnly, remember, ownItems, buttonType, blocked, watchDisabled } from './dom.js';
+import { emit, eventElement, focusOn, nativeChange, readOnly, remember, ownItems, buttonType, blocked, watchDisabled } from './dom.js';
 import { bindSettings } from './provider.js';
 import { createSending, whileBusy } from './sending.js';
 import type { SendingOptions } from './sending.js';
+import type { FocusableController } from './value-controller.js';
 export type { FeedbackStatus, FeedbackValue } from '@hawiyah/core';
 
 export interface FeedbackOptions extends SendingOptions {
@@ -17,7 +18,8 @@ export interface FeedbackOptions extends SendingOptions {
 /** Reasons are optional authored fieldsets inside [data-hw-feedback-comment], marked data-hw-feedback-reasons="yes" or "no" and
  * holding checkboxes: the one for the current answer is shown. While either is authored the value carries `reasons`, the
  * values of its checked boxes in document order, emptied when the answer changes. */
-export interface FeedbackController {
+/** `focus()` goes to the first answer, or to the thanks that stand in its place. */
+export interface FeedbackController extends FocusableController {
   readonly value: FeedbackValue;
   readonly status: FeedbackStatus;
   /** Says where the reported answer is. "success" replaces the question, the answers and the comment step by the thanks, and
@@ -120,5 +122,5 @@ export function createFeedback(root: HTMLElement, options: FeedbackOptions = {})
     scope.add(() => reset.destroy());
   }
   watchDisabled(scope, root, render); render();
-  return { get value() { return copy(value); }, get status() { return sending.status; }, setStatus: sending.setStatus, select, setComment, setReasons, submit, destroy: () => scope.destroy() };
+  return { get value() { return copy(value); }, get status() { return sending.status; }, setStatus: sending.setStatus, select, setComment, setReasons, submit, focus: focusOn(scope, () => sending.thanks ?? choices.find(button => !button.disabled)), destroy: () => scope.destroy() };
 }

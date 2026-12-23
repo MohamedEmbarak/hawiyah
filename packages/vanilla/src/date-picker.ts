@@ -2,7 +2,7 @@ import { formatCalendarDate, getDateViolation, isCalendarDateSupported, isDateIn
 import type { CalendarSystem, HeadingLevel } from '@hawiyah/core';
 import { createCleanup, hasText, isDisabled, normalizeHeadingLevel, observeFailedSubmission, setOwnValidity } from '@hawiyah/core/internal';
 import { createDialog } from './dialog.js';
-import { calendarSystem, emit, ensureId, eventElement, named, nativeChange, ownText, remember, rememberValidity, required, requireText, text, validityMessage, writeContent, writeText } from './dom.js';
+import { calendarSystem, emit, ensureId, eventElement, focusOn, named, nativeChange, ownText, remember, rememberValidity, required, requireText, text, validityMessage, writeContent, writeText } from './dom.js';
 import { bindSettings } from './provider.js';
 import type { CalendarTexts, CalendarController } from './calendar.js';
 import { calendarLocale, appendDateMessage, pickerCalendars, createCalendar, pickerOpenings, pickerUpdates } from './calendar.js';
@@ -150,7 +150,7 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
   scope.listen(input, 'blur', () => { editing = false; validate(); });
   const resets = observeFormReset(input, () => {
     if (scope.destroyed) return;
-    draft = input.defaultValue; value = isDateInRange(draft) ? draft : ''; failed = false;
+    draft = input.defaultValue; value = isDateInRange(draft) ? draft : '';
     calendar.setValue(value); validate(); modal.close();
     if (lastNotifiedValue !== value) { lastNotifiedValue = value; emit<'DatePicker'>(root, { value }); options.onValueChange?.(value); }
   });
@@ -172,5 +172,5 @@ export function createDatePicker(root: HTMLElement, options: DatePickerOptions =
     scope.add(() => observer.disconnect());
   }
   validate();
-  return { get value() { return value; }, get calendar() { return calendar.calendar; }, select: calendar.select, setValue(next) { if (!next || isDateInRange(next)) { value = next; draft = next; lastNotifiedValue = next; calendar.setValue(next); validate(); } }, setMonth: calendar.setMonth, setCalendar: calendar.setCalendar, show: () => show(), close: () => modal.close(), destroy: () => scope.destroy() };
+  return { get value() { return value; }, get calendar() { return calendar.calendar; }, select: calendar.select, setValue(next) { if (!next || isDateInRange(next)) { value = next; draft = next; lastNotifiedValue = next; calendar.setValue(next); validate(); } }, setMonth: calendar.setMonth, setCalendar: calendar.setCalendar, show: () => show(), close: () => modal.close(), focus: focusOn(scope, () => input), destroy: () => scope.destroy() };
 }
