@@ -112,7 +112,8 @@ const factories: Record<string, (element: HTMLElement) => Controller> = {
 const selector = Object.keys(factories).map(name => `[data-hw="${name}"]`).join(', ');
 
 /** Controllers that expose a failed submission themselves, on the root of a group or together with their own constraint. */
-const ownValidity = ['checkbox-group', 'combobox', 'date-fields', 'date-picker', 'file-dropzone', 'identifier-field', 'multi-select', 'pin-input', 'radio-group', 'range-slider', 'rating', 'tag-input', 'toggle-group'].map(name => `[data-hw="${name}"]`).join(', ');
+const ownValidity = ['combobox', 'date-fields', 'date-picker', 'file-dropzone', 'identifier-field', 'multi-select', 'pin-input', 'range-slider', 'rating', 'tag-input', 'toggle-group'].map(name => `[data-hw="${name}"]`)
+  .concat('[data-hw="checkbox-group"] input[type="checkbox"]', '[data-hw="radio-group"] input[type="radio"]').join(', ');
 const nativeControls = '.hw-input, .hw-textarea, .hw-select, .hw-checkbox, .hw-radio, .hw-switch, .hw-slider';
 
 /** Enhance existing semantic HTML; call the returned function before removing it. */

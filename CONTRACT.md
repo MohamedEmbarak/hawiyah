@@ -299,8 +299,9 @@ An `error`, a failed submission and a violation win over an explicit
 Reason 3 holds for every form control, whether or not the component checks a
 constraint itself: a native constraint and a custom validity the application sets
 count alike, the value can become valid through the reader or through the
-application, and a group ends with its last invalid control. Core
-`observeFailedSubmission` is the shared observer.
+application, and a group ends with its last invalid control. A text field that the
+markup of a vanilla RadioGroup or CheckboxGroup also holds counts for itself, not
+for the group. Core `observeFailedSubmission` is the shared observer.
 
 A rule the component checks itself blocks the submission through the custom
 validity of its input. While the rule is broken, its message stands in place of

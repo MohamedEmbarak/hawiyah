@@ -86,6 +86,14 @@ it('[rg-describe] keeps the authored descriptions and an authored aria-invalid',
   create(`<form>${markup({ input: 'required', attributes: 'aria-describedby="note delivery-error" aria-invalid="true"', end: '<p class="hw-error" id="delivery-error">Error</p>' })}</form>`);
   await click(1); expect(group().getAttribute('aria-describedby')).toBe('note delivery-error'); expect(group().getAttribute('aria-invalid')).toBe('true');
 });
+it('[rg-invalid-nested] a required text field inside the group says for itself that it is empty, and the group follows its own choice', async () => {
+  const html = `<form>${markup({ input: 'required', end: '<input class="hw-input" aria-label="طريقة أخرى" required>' })}</form>`;
+  const invalid = () => [group(), document.querySelector('.hw-input')!].map(element => element.getAttribute('aria-invalid'));
+  create(html); form().requestSubmit(); expect(invalid()[0]).toBe('true'); await click(0); expect(invalid()[0]).toBeNull(); form().requestSubmit(); expect(invalid()[0]).toBeNull();
+  controller!.destroy(); document.body.innerHTML = html; const release = enhance(); radios()[0]!.click(); form().requestSubmit(); expect(invalid()).toEqual([null, 'true']);
+  const text = document.querySelector<HTMLInputElement>('.hw-input')!; text.value = 'بالبريد السريع'; text.dispatchEvent(new Event('input', { bubbles: true })); expect(invalid()).toEqual([null, null]); release();
+});
+
 it('[rg-invalid-application] an aria-invalid that the application sets later stays through a change and a reset, until the application removes it', async () => {
   create(`<form>${markup()}</form>`); group().setAttribute('aria-invalid', 'true');
   await click(0); expect(group().getAttribute('aria-invalid')).toBe('true'); await reset(); expect(group().getAttribute('aria-invalid')).toBe('true');
