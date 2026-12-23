@@ -1,6 +1,7 @@
 // Pages on paper (packages/styles/src/components/print.css and the light values of tokens.css). Chromium writes the PDF of a
 // confirmation, the page of a service, a table of one hundred rows and an article; the three browsers show the same rules
 // in print emulation at the width of a sheet of A4 with its margins.
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { notOnPaper, onPaper } from '../../apps/fixture-host/src/shared/print';
 import { pdfPages } from './pdf';
@@ -90,8 +91,9 @@ const sheet = (root: Locator) => root.evaluate((element) => {
   }
   return { texts: texts.join('\n'), cut: [...new Set(cut)], filled: [...new Set(filled)], fixed };
 });
-/** The page as paper shows it. Transitions run in the emulation, but not on paper. */
+/** The page as paper shows it. On paper no transition runs, and in the emulation one that has begun goes on. */
 async function onSheet(page: Page, id: string, options: OpenOptions = {}): Promise<void> {
+  await page.emulateMedia({ media: null, reducedMotion: 'reduce' });
   await openCase(page, id, { viewport: SHEET, ...options });
   await page.emulateMedia({ media: 'print', reducedMotion: 'reduce' });
 }
@@ -109,14 +111,45 @@ for (const id of shown) {
 }
 
 test('[print-service] paper leaves out the controls of the page and opens what is closed', async ({ page }) => {
+  await openCase(page, 'print-service', { viewport: SHEET });
+  for (const adapter of ADAPTERS) await expect(section(page, adapter).locator('.hw-portal-masthead'), adapter).toHaveCSS('position', 'sticky');
   await onSheet(page, 'print-service');
   for (const adapter of ADAPTERS) {
     const { texts } = await sheet(section(page, adapter));
     // The text of a field is no text of the page; the PDF holds it.
     expect(missing(texts.replaceAll(/\s/gu, ''), onPaper.filter((entry) => entry !== 'REMARKS-END')), adapter).toEqual([]);
     expect(notOnPaper.filter((entry) => texts.includes(entry)), adapter).toEqual([]);
-    await expect(section(page, adapter).locator('.hw-portal-header'), adapter).toHaveCSS('position', 'static');
+    await expect(section(page, adapter).locator('.hw-portal-masthead'), adapter).toHaveCSS('position', 'static');
     await expect(section(page, adapter).locator('button.hw-button:visible'), adapter).toHaveCount(0);
+  }
+});
+
+// The guide moves from docs/unreleased to docs with the release.
+const guide = ['unreleased/guides', 'guides'].map((folder) => new URL(`../../docs/${folder}/printing.md`, import.meta.url)).find((file) => existsSync(file))!;
+const recipe = /title="print-page\.js"\n([^]*?)```/u.exec(readFileSync(guide, 'utf8'))![1]!.replace('export ', '');
+test('[print-service] the function of the guide opens what an older browser prints closed, and the page is as before', async ({ page }) => {
+  await openCase(page, 'print-service');
+  for (const adapter of ADAPTERS) {
+    const parts = section(page, adapter).locator('.hw-accordion-item, .hw-collapsible');
+    const open = () => parts.evaluateAll((list) => list.map((part) => (part as HTMLDetailsElement).open));
+    await section(page, adapter).locator('.hw-accordion-trigger').first().click();
+    await expect.poll(open, adapter).toEqual([true, false, false]);
+    const printed = await parts.evaluateAll(async (list, code) => {
+      const { supports } = CSS, { print } = window;
+      let state: boolean[] = [];
+      CSS.supports = () => false;
+      // As on a phone, where the page goes on while it is printed: the parts report that they opened.
+      window.print = () => { setTimeout(() => { state = list.map((part) => (part as HTMLDetailsElement).open); dispatchEvent(new Event('afterprint')); }, 200); };
+      new Function(`${code} printPage();`)();
+      await new Promise((done) => { setTimeout(done, 500); });
+      Object.assign(CSS, { supports }); Object.assign(window, { print });
+      return state;
+    }, recipe);
+    expect(printed, adapter).toEqual([true, true, true]);
+    expect(await open(), adapter).toEqual([true, false, false]);
+    // The parts still answer the reader.
+    await section(page, adapter).locator('.hw-accordion-trigger').nth(1).click();
+    await expect.poll(open, adapter).toEqual([true, true, false]);
   }
 });
 

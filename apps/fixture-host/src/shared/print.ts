@@ -80,18 +80,20 @@ const button = (label: string, attributes = '', variant = 'secondary') => `<butt
 
 /** The service page in the documented vanilla markup. */
 export const serviceMarkup = (text: ServicePage) => `
+<div class="hw-portal-masthead" data-variant="sticky">
 <aside class="hw-site-verification" aria-label="${text.verification.label}"><details open><summary><span>${text.verification.label}</span><span class="hw-verification-toggle">${text.verification.detailsLabel}${icon('arrow-down-01')}</span></summary><div class="hw-verification-content"><div class="hw-verification-checks">
   <section>${icon('link-04')}<div><h2>${text.verification.domainLabel} <bdi>${text.verification.domain}</bdi></h2><p>${text.verification.domainDescription}</p></div></section>
   <section>${icon('lock-password')}<div><h2>${text.verification.httpsLabel}</h2><p>${text.verification.httpsDescription}</p></div></section>
 </div></div></details></aside>
 <nav class="hw-secondary-nav" aria-label="${text.area.label}"><ul>${text.area.items.map((item) => `<li><a href="${item.href}"${item.current ? ' aria-current="page"' : ''}><span>${item.label}</span></a></li>`).join('')}</ul></nav>
-<header class="hw-portal-header" data-hw="portal-header" data-variant="sticky">
+<header class="hw-portal-header" data-hw="portal-header">
   <a class="hw-skip-link" href="#${text.header.mainId}">${text.header.skipLabel}</a>
   <a class="hw-portal-brand" href="#home">${text.header.brand}</a>
   <button class="hw-button hw-portal-menu-toggle" type="button" aria-expanded="false" aria-controls="vanilla-navigation" data-hw-portal-toggle>${icon('menu-01')}${text.header.menuLabel}</button>
   <nav id="vanilla-navigation" aria-label="${text.header.navigationLabel}" data-hw-portal-navigation><ul>${vanillaList(text.header.links)}</ul></nav>
   <div class="hw-portal-header-actions">${button(text.signIn)}</div>
 </header>
+</div>
 <header class="hw-page-header">
   <nav class="hw-breadcrumb" aria-label="${text.breadcrumb.label}"><ol>${text.breadcrumb.items.map((item) => `<li>${item.href ? `<a href="${item.href}">${item.label}</a>` : `<span aria-current="page">${item.label}</span>`}</li>`).join('')}</ol></nav>
   <div class="hw-page-header-main"><div><h1>${text.page.title}</h1><p>${text.page.description}</p></div><div class="hw-page-header-actions">${button(text.start, '', 'primary')}</div></div>

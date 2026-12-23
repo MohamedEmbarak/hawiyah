@@ -23,9 +23,11 @@ const fixture: FixtureCase = {
   react(root, { t }) {
     const text = servicePage(t);
     return mountReact(root, h('div', null,
-      h(React.SiteVerification, { ...text.verification, defaultOpen: true }),
-      h(React.SecondaryNav, text.area),
-      h(React.PortalHeader, { ...text.header, homeHref: '#home', 'data-variant': 'sticky', actions: h(React.Button, { variant: 'secondary' }, text.signIn) } as React.PortalHeaderProps),
+      h('div', { className: 'hw-portal-masthead', 'data-variant': 'sticky' },
+        h(React.SiteVerification, { ...text.verification, defaultOpen: true }),
+        h(React.SecondaryNav, text.area),
+        h(React.PortalHeader, { ...text.header, homeHref: '#home', actions: h(React.Button, { variant: 'secondary' }, text.signIn) }),
+      ),
       h(React.PageHeader, { ...text.page, breadcrumb: h(React.Breadcrumb, text.breadcrumb), actions: h(React.Button, null, text.start) }),
       h(React.Sidebar, null,
         h(React.SideNavigation, text.sections),
@@ -57,9 +59,11 @@ const fixture: FixtureCase = {
     const paragraph = (content: string) => () => vh('p', content);
     return mountVue(root, {
       render: () => [
-        vh(Vue.SiteVerification, { ...text.verification, defaultOpen: true }),
-        vh(Vue.SecondaryNav, text.area),
-        vh(Vue.PortalHeader, { ...text.header, homeHref: '#home', 'data-variant': 'sticky' }, { actions: () => vh(Vue.Button, { variant: 'secondary' }, () => text.signIn) }),
+        vh('div', { class: 'hw-portal-masthead', 'data-variant': 'sticky' }, [
+          vh(Vue.SiteVerification, { ...text.verification, defaultOpen: true }),
+          vh(Vue.SecondaryNav, text.area),
+          vh(Vue.PortalHeader, { ...text.header, homeHref: '#home' }, { actions: () => vh(Vue.Button, { variant: 'secondary' }, () => text.signIn) }),
+        ]),
         vh(Vue.PageHeader, text.page, { breadcrumb: () => vh(Vue.Breadcrumb, text.breadcrumb), actions: () => vh(Vue.Button, () => text.start) }),
         vh(Vue.Sidebar, () => [
           vh(Vue.SideNavigation, text.sections),
@@ -100,9 +104,11 @@ const fixture: FixtureCase = {
         HwSidebarComponent, HwSideNavigationComponent, HwSiteVerificationComponent, HwStackComponent, HwTabComponent, HwTabsComponent, HwTextareaComponent, HwTimelineComponent, HwToastRegionComponent,
       ],
       template: `
+        <div class="hw-portal-masthead" data-variant="sticky">
         <hw-site-verification [label]="text.verification.label" [detailsLabel]="text.verification.detailsLabel" [domain]="text.verification.domain" [domainLabel]="text.verification.domainLabel" [domainDescription]="text.verification.domainDescription" [httpsLabel]="text.verification.httpsLabel" [httpsDescription]="text.verification.httpsDescription" [open]="true" />
         <hw-secondary-nav [label]="text.area.label" [items]="text.area.items" />
         <hw-portal-header [brand]="text.header.brand" homeHref="#home" [mainId]="text.header.mainId" [skipLabel]="text.header.skipLabel" [links]="text.header.links" [navigationLabel]="text.header.navigationLabel" [menuLabel]="text.header.menuLabel"><button hwButton variant="secondary">{{ text.signIn }}</button></hw-portal-header>
+        </div>
         <hw-page-header [title]="text.page.title" [description]="text.page.description"><hw-breadcrumb hwBreadcrumb [label]="text.breadcrumb.label" [items]="text.breadcrumb.items" /><button hwButton>{{ text.start }}</button></hw-page-header>
         <hw-sidebar>
           <nav hwSideNavigation hwSidebar [label]="text.sections.label" [items]="text.sections.items"></nav>
