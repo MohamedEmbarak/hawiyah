@@ -14,11 +14,12 @@ The published `styles.css` is one flat stylesheet: the build inlines the tokens
 from `@hawiyah/tokens/tokens.css` and every component file in source order, so it
 contains no `@import` and a page can link it directly, without a bundler. Fonts
 and icons are referenced relative to the file, so serve the package's `dist`
-directory as it is (for example, copy `dist/styles.css` together with
-`dist/assets/`):
+directory as it is (for example, copy `dist/styles.min.css` together with
+`dist/assets/`). `styles.min.css` has the rules of `styles.css` without its comments
+and spaces, for a page that no build step makes smaller:
 
 ```html
-<link rel="stylesheet" href="/vendor/hawiyah/styles.css">
+<link rel="stylesheet" href="/vendor/hawiyah/styles.min.css">
 <!-- Optional, only for a new application whose base styling you own: -->
 <link rel="stylesheet" href="/vendor/hawiyah/reset.css">
 ```
@@ -433,10 +434,10 @@ A state looks the same in every control, in both modes and in the three themes:
 
 | State | Look | Set by |
 | --- | --- | --- |
-| Under the pointer | A fill in `--hw-color-surface-hover`, or in `--hw-color-primary-subtle-hover` where the fill at rest is `--hw-color-primary-subtle`. | `:hover` |
+| Under the pointer | A row, a day or a button without a fill gets `--hw-color-surface-hover`, and a soft or selected one `--hw-color-primary-subtle-hover`. A filled button takes the next step of its color, a text field changes its edge, and a checkbox or a radio button shows a round halo. | `:hover` |
 | Focused | A ring of `--hw-focus-width` (2px) that stands `--hw-focus-offset` (2px) away from the control. Where controls are joined, as in a toggle group, it lies inside the edge. A text field that can be edited shows a line at its bottom edge instead in the DGA theme. | `:focus-visible` |
 | Unavailable | Text in `--hw-color-on-disabled`, the label of a choice too, and an edge in `--hw-color-border`. No opacity, and no box around a variant that has none, such as `ghost`. | `disabled`; `aria-disabled="true"` on a button |
-| Read-only | Text at full strength, the edge of an active field and a fill in `--hw-color-surface-hover`. Nothing answers the pointer. | `readonly` on a field or a choice, `aria-readonly="true"` on a slider, `data-hw-readonly="true"` on a toggle group, a rating or a drop zone |
+| Read-only | Text at full strength, the edge of an active field and a fill in `--hw-color-surface-hover`. Nothing answers the pointer. | `readonly` on a field or a choice, `aria-disabled="true"` on a file input, `aria-readonly="true"` on a slider or a calendar grid, `data-hw-readonly="true"` on a toggle group, a rating, a multi-select or a drop zone |
 | Invalid | An edge in `--hw-color-danger`, which is dashed in forced colors. | `aria-invalid="true"` on the control, or on the `fieldset` of a group |
 | Busy | The colors of the button at rest and a turning ring, which stands still and fades under reduced motion. The ring takes the place of the first icon, so nothing moves; without an icon it follows the text. | `aria-busy="true"` on a button |
 
@@ -567,10 +568,15 @@ commit recorded with its SHA-256 in `assets/icons/provenance.json`:
 | Display preferences | `sun-03`, `moon-02`, `translate`, `left-to-right-list-bullet`, `right-to-left-list-bullet` |
 | Brand | `github` |
 
+`saudi-riyal` is the sign of the currency. It comes with `riyal.css`, not from Hugeicons, and
+is used in the same way.
+
 An icon mirrors in right-to-left only with `data-directional="true"`. The components
 write it for `arrow-left-01`, `arrow-right-01`, `arrow-left-02`, `arrow-right-02` and
 `arrow-up-right-01` (their `directionalOptIn` in the provenance file). The two
 text-direction icons, `play` and the brand mark keep their physical orientation.
+
+A name without artwork draws nothing; in development React, Vue and Angular say so in the console.
 
 An icon of the application is a CSS rule that sets `--hw-icon-image`. Any single-colour
 SVG or PNG with a transparent ground serves; the mask draws it in the colour of the text:
@@ -634,6 +640,24 @@ Portal headers/footers retain their public `hw-portal-*` classes. The adapters
 provide responsive disclosure behavior; vanilla uses `createPortalHeader` or
 `enhance`. Template content, validation and integrations remain application responsibilities.
 The Figma-derived examples are available in the guide's template gallery.
+
+### Content policy
+
+A content security policy needs no exception for the stylesheet: it is a file, its icons
+and fonts are files beside it, and it holds no address with data in it. What a component
+hands to it on the server stands in a `style` attribute, as custom properties only:
+
+| Component | Custom properties |
+| --- | --- |
+| Layout components, AppShell and PageHeader | `--hw-layout-*` |
+| Carousel | `--hw-carousel-index` |
+| RatingDisplay | `--hw-rating-fill` |
+| StepProgress | `--hw-step-progress` |
+| TreeView | `--hw-tree-depth` |
+
+The smallest header is `default-src 'self'; style-src 'self'; style-src-attr
+'unsafe-inline'`. A site that refuses attributes as well sets the layout values in its own
+stylesheet, on a class of its own: `.request-cards { --hw-layout-columns: 3; }`.
 
 ### Opt-in mobile control sizing
 

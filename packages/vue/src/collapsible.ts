@@ -1,5 +1,5 @@
-import { defineComponent, h, mergeProps, nextTick } from "vue";
-import { useValue } from "./shared.js";
+import { defineComponent, h, mergeProps } from "vue";
+import { nativeToggle, useValue } from "./shared.js";
 
 export const Collapsible = defineComponent({
   name: "HwCollapsible",
@@ -17,6 +17,7 @@ export const Collapsible = defineComponent({
       props.defaultOpen,
       (v) => emit("update:open", v),
     );
+    const toggled = nativeToggle(model);
     return () =>
       h(
         "details",
@@ -24,11 +25,8 @@ export const Collapsible = defineComponent({
           class: "hw-collapsible",
           open: model.value.value,
           onToggle: (event: Event) => {
-            const element = event.target as HTMLDetailsElement;
-            if (element.open === model.value.value) return;
-            model.set(element.open);
-            // An application that keeps its value changes no prop, so no render closes the element again.
-            void nextTick(() => { if (element.open !== model.value.value) element.open = model.value.value; });
+            if (props.disabled) (event.currentTarget as HTMLDetailsElement).open = model.value.value;
+            else toggled(event);
           },
         }),
         [
@@ -38,7 +36,8 @@ export const Collapsible = defineComponent({
               class: "hw-collapsible-trigger",
               "aria-disabled": props.disabled || undefined,
               onClick: (event: MouseEvent) => {
-                if (props.disabled) event.preventDefault();
+                event.preventDefault();
+                if (!props.disabled) model.set(!model.asked());
               },
             },
             props.label,

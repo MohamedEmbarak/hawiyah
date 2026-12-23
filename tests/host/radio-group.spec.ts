@@ -21,7 +21,11 @@ for (const adapter of ADAPTERS) {
       await openCase(page, 'radio-group', { lang, adapters: [adapter] });
       const [first, second, third] = [0, 1, 2].map((index) => option(page, adapter, 'language', index)) as [Locator, Locator, Locator];
       const chosen = async (value: string) => expect((await choices(page, adapter)).language).toEqual([value]);
-      await first.focus();
+      // A group without a choice is one stop too: its first option on the way down the page.
+      await page.keyboard.press('Tab');
+      await expect(option(page, adapter, 'delivery', 0)).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(first).toBeFocused();
       await page.keyboard.press('ArrowDown');
       await expect(second).toBeFocused();
       await chosen('en');
@@ -65,8 +69,8 @@ for (const adapter of ADAPTERS) {
     await button(page, adapter, 'Send the request').focus();
     await page.keyboard.press('Enter');
     await expect(option(page, adapter, 'delivery', 0)).toBeFocused();
-    // The browser scrolls no further than it must. The question comes into view with the first answer.
-    expect([await view(delivery.locator('legend')), await view(option(page, adapter, 'delivery', 0))]).toEqual(['seen', 'seen']);
+    // The browser scrolls no further than it must, WebKit a moment after it has set the focus. The question comes into view with the first answer.
+    await expect.poll(async () => [await view(delivery.locator('legend')), await view(option(page, adapter, 'delivery', 0))]).toEqual(['seen', 'seen']);
     await expect(delivery).toHaveAttribute('aria-invalid', 'true');
     expect(await sent()).toBeNull();
     // Where a browser finds no place for its message, it says so in the console.

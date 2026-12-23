@@ -25,16 +25,16 @@ export function createPinInput(root: HTMLElement, options: PinInputOptions = {})
   slots.forEach(slot => { remember(scope, slot, ['aria-hidden']); const text = slot.textContent; scope.add(() => { slot.textContent = text; }); slot.setAttribute('aria-hidden', 'true'); });
   let composing = false;
   let last = '';
-  const notify = () => { if (input.value === last) return; last = input.value; emit(root, { value: last }); options.onValueChange?.(last); };
+  const notify = () => { if (input.value === last) return; last = input.value; emit<'PinInput'>(root, { value: last }); options.onValueChange?.(last); };
   const render = (announce = false, inputType?: string) => { input.value = normalizePinInput(input.value, length, last, inputType); presence.refresh(); slots.forEach((slot, index) => { slot.textContent = input.value[index] || ''; }); settleInvalid(); if (announce) notify(); else last = input.value; };
   scope.listen(input, 'compositionstart', () => { composing = true; });
   // The reader's own change: a reset reports the value and completes nothing.
-  const enter = (inputType?: string) => { const previous = last; render(true, inputType); if (last !== previous && last.length === length) { emit(root, { complete: last }); options.onComplete?.(last); } };
+  const enter = (inputType?: string) => { const previous = last; render(true, inputType); if (last !== previous && last.length === length) { emit<'PinInput'>(root, { complete: last }); options.onComplete?.(last); } };
   scope.listen(input, 'compositionend', () => { composing = false; if (!isDisabled(input) && !input.readOnly) enter(); });
   scope.listen(input, 'input', event => { if (!composing && !isDisabled(input) && !input.readOnly) enter((event as InputEvent).inputType); });
   scope.listen(input, 'blur', () => { const size = input.value.length; incomplete = size > 0 && size < length; applyInvalid(); });
   const submission = observeFailedSubmission(input, next => { failed = next; applyInvalid(); }); scope.add(() => submission.destroy());
-  const reset = observeFormReset(input, () => { if (scope.destroyed) return; incomplete = false; failed = false; render(true); });
+  const reset = observeFormReset(input, () => { if (scope.destroyed) return; incomplete = false; render(true); });
   scope.add(() => reset.destroy());
   render(); return { get value() { return input.value; }, destroy: () => scope.destroy() };
 }

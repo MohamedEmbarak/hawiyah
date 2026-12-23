@@ -41,12 +41,12 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   const write = (next: readonly string[]) => { for (const input of inputs) input.checked = next.includes(input.value); guards.forEach(guard => guard.refresh()); };
   if (initial) write(initial);
   let values = read();
-  const mark = markFailedSubmission(root); scope.add(() => mark.destroy());
+  const mark = markFailedSubmission(root, inputs); scope.add(() => mark.destroy());
   const settle = () => { if (message !== undefined) setCheckboxGroupValidity(inputs, message()); mark.refresh(); };
   const report = () => {
     const next = read(); settle();
     if (sameValue(next, values)) return;
-    values = next; emit(root, { value: type === 'radio' ? values[0] ?? '' : [...values] }); onChange([...values]);
+    values = next; emit<'RadioGroup' | 'CheckboxGroup'>(root, type === 'radio' ? { value: values[0] ?? '' } : { value: [...values] }); onChange([...values]);
   };
   const availability = () => {
     for (const [input, original] of authored) {
@@ -64,5 +64,5 @@ export function createChoiceGroup(root: HTMLElement, { component, type, label, i
   const Observer = root.ownerDocument.defaultView?.MutationObserver;
   if (Observer) { const observer = new Observer(availability); observer.observe(root, { attributes: true, subtree: true, attributeFilter: ['disabled', 'data-hw-readonly', 'aria-readonly'] }); scope.add(() => observer.disconnect()); }
   availability();
-  return { get values() { return [...values]; }, setValues(next) { if (!scope.destroyed) { write(next); report(); } }, destroy: () => scope.destroy() };
+  return { get values() { return [...values]; }, setValues(next) { if (!scope.destroyed) { write(next); values = read(); settle(); } }, destroy: () => scope.destroy() };
 }

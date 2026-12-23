@@ -49,9 +49,11 @@ it('[rg-keyboard] leaves the arrow keys and Space to the native radios, which sh
   for (const key of ['ArrowDown', 'ArrowLeft', ' ']) { const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }); radios()[0]!.dispatchEvent(event); expect(event.defaultPrevented).toBe(false); }
   await click(0); await click(1); expect(checked()).toEqual(['branch']); controller!.destroy(); expect(radios().some(radio => radio.hasAttribute('name'))).toBe(false);
 });
-it('[rg-controlled] value and setValue() replace the choice and report a change once', () => {
-  const onValueChange = vi.fn(); create(markup({ checked: 'checked' }), { value: 'post', onValueChange }); expect(checked()).toEqual(['post']); expect(onValueChange).not.toHaveBeenCalled();
-  controller!.setValue('branch'); controller!.setValue('branch'); controller!.setValue(''); expect(checked()).toEqual([]); expect(onValueChange.mock.calls).toEqual([['branch'], ['']]);
+it('[rg-controlled] value and setValue() replace the choice without a notification, and the next choice is compared with it', async () => {
+  const onValueChange = vi.fn(), changed = vi.fn(); create(markup({ checked: 'checked' }), { value: 'post', onValueChange }); group().addEventListener('hw:change', changed); expect(checked()).toEqual(['post']);
+  controller!.setValue('branch'); expect(controller!.value).toBe('branch'); expect(checked()).toEqual(['branch']); controller!.setValue('unknown'); expect(controller!.value).toBe(''); expect(checked()).toEqual([]);
+  controller!.setValue('post'); expect(onValueChange).not.toHaveBeenCalled(); expect(changed).not.toHaveBeenCalled();
+  await click(1); expect(onValueChange.mock.calls).toEqual([['branch']]); expect(changed).toHaveBeenCalledTimes(1);
   controller!.destroy(); expect(checked()).toEqual(['branch']); controller!.setValue('post'); expect(checked()).toEqual(['branch']);
 });
 it('[rg-form] follows the form that the radios name by form, and submits nothing while the fieldset is disabled', async () => {
@@ -86,6 +88,14 @@ it('[rg-describe] keeps the authored descriptions and an authored aria-invalid',
   create(`<form>${markup({ input: 'required', attributes: 'aria-describedby="note delivery-error" aria-invalid="true"', end: '<p class="hw-error" id="delivery-error">Error</p>' })}</form>`);
   await click(1); expect(group().getAttribute('aria-describedby')).toBe('note delivery-error'); expect(group().getAttribute('aria-invalid')).toBe('true');
 });
+it('[rg-invalid-nested] a required text field inside the group says for itself that it is empty, and the group follows its own choice', async () => {
+  const html = `<form>${markup({ input: 'required', end: '<input class="hw-input" aria-label="طريقة أخرى" required>' })}</form>`;
+  const invalid = () => [group(), document.querySelector('.hw-input')!].map(element => element.getAttribute('aria-invalid'));
+  create(html); form().requestSubmit(); expect(invalid()[0]).toBe('true'); await click(0); expect(invalid()[0]).toBeNull(); form().requestSubmit(); expect(invalid()[0]).toBeNull();
+  controller!.destroy(); document.body.innerHTML = html; const release = enhance(); radios()[0]!.click(); form().requestSubmit(); expect(invalid()).toEqual([null, 'true']);
+  const text = document.querySelector<HTMLInputElement>('.hw-input')!; text.value = 'بالبريد السريع'; text.dispatchEvent(new Event('input', { bubbles: true })); expect(invalid()).toEqual([null, null]); release();
+});
+
 it('[rg-invalid-application] an aria-invalid that the application sets later stays through a change and a reset, until the application removes it', async () => {
   create(`<form>${markup()}</form>`); group().setAttribute('aria-invalid', 'true');
   await click(0); expect(group().getAttribute('aria-invalid')).toBe('true'); await reset(); expect(group().getAttribute('aria-invalid')).toBe('true');

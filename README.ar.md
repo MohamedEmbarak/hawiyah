@@ -96,7 +96,7 @@ pnpm --filter @hawiyah/example-angular dev
 import '@hawiyah/styles/styles.css';
 ```
 
-ملف `styles.css` ملف واحد مسطّح يتضمن رموز التصميم، فيمكن أيضًا ربطه مباشرة في الصفحة دون أداة تجميع. ملف `@hawiyah/styles/reset.css` اختياري، ويُحمَّل قبل تنسيقات المكونات عند الحاجة. يوثق [عقد التفاعل](packages/core/API.md) و[دليل توسعة vanilla](packages/vanilla/EXPANSION-API.md) بنية HTML وواجهات التفعيل. يتولى كل إطار إدارة عناصره؛ لذلك لا يُفعَّل متحكم vanilla فوق شجرة مكونات يديرها React أو Vue أو Angular.
+ملف `styles.css` ملف واحد مسطّح يتضمن رموز التصميم، فيمكن أيضًا ربطه مباشرة في الصفحة دون أداة تجميع. والصفحة التي لا تمر بخطوة بناء تربط `styles.min.css`، وهو القواعد نفسها في حجم أصغر، والملف البرمجي [`hawiyah.min.js`](packages/vanilla/README.md#without-a-build-step)؛ ويتضمن كل إصدار على GitHub الملفين في ملف zip واحد. ملف `@hawiyah/styles/reset.css` اختياري، ويُحمَّل قبل تنسيقات المكونات عند الحاجة. يوثق [عقد التفاعل](packages/core/API.md) و[دليل توسعة vanilla](packages/vanilla/EXPANSION-API.md) بنية HTML وواجهات التفعيل. يتولى كل إطار إدارة عناصره؛ لذلك لا يُفعَّل متحكم vanilla فوق شجرة مكونات يديرها React أو Vue أو Angular.
 
 ## النصوص واللغة المحلية
 

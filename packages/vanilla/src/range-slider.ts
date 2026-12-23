@@ -41,7 +41,7 @@ export function createRangeSlider(root: HTMLElement, options: RangeSliderOptions
   };
   const update = (changed: 'lower' | 'upper') => {
     if (readOnly(root) || isDisabled(changed === 'lower' ? lower : upper)) { render(); return; }
-    value = clampRange([lower.valueAsNumber, upper.valueAsNumber], min, max, changed); render(); emit(root, { value: [...value] }); options.onValueChange?.([...value]);
+    value = clampRange([lower.valueAsNumber, upper.valueAsNumber], min, max, changed); render(); emit<'RangeSlider'>(root, { value: [...value] }); options.onValueChange?.([...value]);
   };
   for (const [input, changed] of [[lower, 'lower'], [upper, 'upper']] as const) {
     scope.listen(input, 'input', () => update(changed));
@@ -62,7 +62,7 @@ export function createRangeSlider(root: HTMLElement, options: RangeSliderOptions
     upper.value = upper.defaultValue;
     value = clampRange([lower.valueAsNumber, upper.valueAsNumber], min, max, 'lower');
     render();
-    if (!sameValue(previous, value)) { emit(root, { value: [...value] }); options.onValueChange?.([...value]); }
+    if (!sameValue(previous, value)) { emit<'RangeSlider'>(root, { value: [...value] }); options.onValueChange?.([...value]); }
   });
   scope.add(() => reset.destroy());
   const Observer = root.ownerDocument.defaultView?.MutationObserver;

@@ -11,9 +11,10 @@ const plain = /^[\u0020-\u007E\u0621\u0627\u0628\u062A-\u063A\u0641-\u0648\u064A
  */
 export function foldCharacters(value: string): string {
   if (plain.test(value)) return value;
-  // NFKD parts a letter from its hamza or its madda, and they go with the other marks.
+  // NFKD parts a letter from its hamza or its madda, and they go with the other marks. So do the signs that nobody sees
+  // or types, such as the direction marks that Intl writes into an Arabic date.
   return normalizeDigits(value.normalize('NFKD')
-    .replace(/[\p{M}\u0640\u06D6-\u06ED]/gu, '')
+    .replace(/[\p{M}\p{Cf}\u0640\u06D6-\u06ED]/gu, '')
     .replace(/\u0671/gu, '\u0627')
     .replace(/[\u0649\u06CC]/gu, '\u064A')
     .replace(/\u0629/gu, '\u0647')
@@ -24,7 +25,8 @@ export function foldCharacters(value: string): string {
  * Fold search text only; never apply to user-visible labels or stored values.
  *
  * Compatibility forms are decomposed; combining marks (Arabic harakat, Quranic marks, Latin
- * accents), tatweel and letter case are removed; whitespace is trimmed and collapsed. Arabic
+ * accents), tatweel, signs without a shape (direction marks, joiners, soft hyphens) and letter
+ * case are removed; whitespace is trimmed and collapsed. Arabic
  * letter variants fold to one letter: alef with hamza or madda and alef wasla (أ إ آ ٱ) to alef
  * (ا), waw with hamza (ؤ) to waw (و), yeh with hamza (ئ), alef maksura (ى) and Farsi yeh (ی) to
  * yeh (ي), teh marbuta (ة) to heh (ه), and keheh (ک) to kaf (ك). Arabic-Indic (١) and Persian (۱)

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, relative, resolve, sep } from "node:path";
 import { readParts } from "./parts.mjs";
 import { hashTree, manifestPath, manifestRoot } from "./dist-manifest.mjs";
+import { minifyCss } from "./minify-css.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 function run(command, args, cwd = root) {
   const result = spawnSync(command, args, {
@@ -116,7 +117,17 @@ for (const name of packageNames.filter((name) => !only || only.includes(name))) 
         if (!existsSync(resolve(cwd, "dist", url.replace(/[?#].*$/, ""))))
           throw new Error(`styles: dist/${file} references missing ${url}`);
       writeFileSync(resolve(cwd, "dist", file), flat);
+      // The same rules for a page that links the file itself. It stays beside the assets that it names.
+      if (file === "styles.css") {
+        const { version } = JSON.parse(readFileSync(resolve(cwd, "package.json"), "utf8"));
+        writeFileSync(resolve(cwd, "dist", "styles.min.css"), `/*! Hawiyah ${version}: styles.css without comments and spaces. Apache License 2.0. The fonts and icons in assets keep their own licences. */\n${minifyCss(flat)}\n`);
+      }
     }
+  }
+  // The script for pages without a build step is made from the modules that were just written.
+  if (name === "vanilla") {
+    run("pnpm", ["exec", "tsc", "-p", "browser/tsconfig.json"], cwd);
+    run("node", ["scripts/build-browser.mjs"]);
   }
   // Record the clean output; scripts/check-packages.mjs packs nothing else.
   mkdirSync(manifestRoot, { recursive: true });

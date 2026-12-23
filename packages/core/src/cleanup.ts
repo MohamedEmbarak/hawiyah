@@ -6,6 +6,25 @@ export interface CleanupScope {
   destroy(): void;
 }
 
+/** The scopes opened while undoOnError() runs a factory. */
+let opened: CleanupScope[] | undefined;
+
+/** Runs a factory. When it throws, every scope that it has opened is destroyed first, so what it had already changed is
+ * as it was. The error is passed on. */
+export function undoOnError<T>(create: () => T): T {
+  const outer = opened;
+  const scopes: CleanupScope[] = opened = [];
+  try {
+    const created = create();
+    outer?.push(...scopes);
+    return created;
+  } catch (error) {
+    // The error of the factory is the one to report, not one that follows from it.
+    for (const scope of scopes.reverse()) try { scope.destroy(); } catch { continue; }
+    throw error;
+  } finally { opened = outer; }
+}
+
 /** A per-instance cleanup bag. No browser access occurs until listen is called. */
 export function createCleanup(): CleanupScope {
   let destroyed = false;
@@ -21,7 +40,7 @@ export function createCleanup(): CleanupScope {
     if (destroyed) once(); else cleanups.add(once);
     return once;
   };
-  return {
+  const scope: CleanupScope = {
     get destroyed() { return destroyed; },
     add,
     listen(target, type, listener, options) {
@@ -40,4 +59,6 @@ export function createCleanup(): CleanupScope {
       if (failed) throw firstError;
     },
   };
+  opened?.push(scope);
+  return scope;
 }
