@@ -9,7 +9,7 @@ The guide is an Angular application that is prerendered as static files
 under `/hawiyah/`. It is a standalone npm project outside the pnpm workspace
 and consumes only the published `@hawiyah/*` packages. GitHub Pages now serves
 the simple guide in [`site/`](../site/README.md) instead; the Guide workflow
-still builds and checks this one, and nothing deploys it.
+builds and checks this one when it is started by hand, and nothing deploys it.
 
 ## The honest-render rule
 
@@ -35,8 +35,8 @@ this repository. The rule is enforced as follows:
   `CHANGELOG.md`, `pnpm-workspace.yaml` and the workflow file: every input of
   the build and its tests), and fails if `packages/`, `apps/` or `examples/`
   exist; a read of them fails on the runner. `build-inputs.json` is the single
-  source of that list: `scripts/test/build-inputs.test.mjs` requires the two path
-  filters and the sparse checkout of `guide.yml` to equal it, and step 20 accepts
+  source of that list: `scripts/test/build-inputs.test.mjs` requires the sparse
+  checkout of `guide.yml` to equal it, and step 20 accepts
   a link to a repository file outside it only when `link-targets.json` lists the
   file (`tests/guide-link-targets.test.ts` at the repository root checks in the
   full checkout that each listed file exists), so a page builds the same way on a
@@ -1211,7 +1211,7 @@ the registry rule of the deployed guide.
 
 Every preview page shows a notice with the first seven characters of the
 commit, carries a `noindex, nofollow` robots meta, and the output contains
-`preview.json` and `robots.txt`. In CI, the `guide-preview.yml` workflow
+`preview.json` and `robots.txt`. In CI, the `guide-preview.yml` workflow, started by hand,
 publishes the preview only as a workflow artifact; it has no path to GitHub
 Pages.
 

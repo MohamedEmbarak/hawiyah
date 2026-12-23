@@ -33,8 +33,9 @@ under `docs/`, and the guide links to them. [site/README.md](../site/README.md)
 describes its commands.
 
 The earlier Angular guide in `guide/`, with a page for each component, guide
-and template, is still built and checked by the
-[Guide workflow](../.github/workflows/guide.yml) but is no longer deployed;
+and template, is no longer deployed. The
+[Guide workflow](../.github/workflows/guide.yml) builds and checks it when it is
+started by hand;
 [guide/README.md](../guide/README.md) describes its checks. The guide in
 `apps/playground` remains a local development entry point.
 

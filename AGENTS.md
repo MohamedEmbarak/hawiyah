@@ -35,8 +35,8 @@ behavior changes, typecheck changed adapters, and build real consumers when
 exports or packaging change. The public guide is `site/`, built from the
 published packages: in `site/`, `npm ci`, `npm run typecheck`, then
 `HAWIYAH_BASE_PATH=/hawiyah/ npm run build` checks the GitHub Pages deployment
-path (site/README.md describes it). The Angular guide in `guide/` is still
-built and checked by the Guide workflow but is no longer deployed;
+path (site/README.md describes it). The Angular guide in `guide/` is no
+longer deployed, and the Guide workflow checks it only when started by hand;
 guide/README.md lists its checks. `pnpm build:docs` builds the earlier guide in
 `apps/playground`, kept for local development only.
 `pnpm check:packages` creates and verifies local tarballs without publishing.
