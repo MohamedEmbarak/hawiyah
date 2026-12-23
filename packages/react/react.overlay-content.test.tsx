@@ -1,4 +1,4 @@
-import { act, StrictMode } from 'react';
+import { act, StrictMode, useState } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -28,7 +28,12 @@ popoverMotionCases('React', mount);
 
 it('[OVERLAY-CONTENT-09] a control that comes with the opening can ask for the first focus, also in a dialog without a title', async () => {
   stubNativeDialog(); const container = document.createElement('div'); document.body.append(container); const root = createRoot(container);
-  await act(() => root.render(<DialogRoot aria-label="Search" mount="visited" trigger={<button id="opener">Open</button>}><button>First</button><input id="field" autoFocus /></DialogRoot>));
+  // The application renders with the opening and gives another ref, which React attaches while the content comes.
+  function Application() {
+    const [open, setOpen] = useState(false);
+    return <DialogRoot ref={() => {}} open={open} onOpenChange={setOpen} aria-label="Search" mount="visited" trigger={<button id="opener">Open</button>}><button>First</button><input id="field" autoFocus /></DialogRoot>;
+  }
+  await act(() => root.render(<Application />));
   const opener = container.querySelector<HTMLButtonElement>('#opener')!; opener.focus();
   expect((await focusPath(() => act(() => opener.click()))).map(({ id }) => id)).toEqual(['field']); await act(() => root.unmount()); container.remove();
 });

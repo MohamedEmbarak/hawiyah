@@ -6,7 +6,7 @@ import type { ButtonHTMLAttributes, ComponentPropsWithRef, ReactElement, ReactNo
 import type { CloseRequest, ContentMount, FocusTarget } from '@hawiyah/core';
 import { createModal, type Modal, type ModalSettings } from '@hawiyah/core/internal';
 import { useContentMount } from './content-mount.js';
-import { assignRef, cx, useControllable } from './shared.js';
+import { cx, useControllable, useControlRef } from './shared.js';
 
 /** What the content of a dialog receives when it is a function. `close` closes without `onCloseRequest`: the application has decided. */
 export interface DialogContentContext { close: () => void }
@@ -66,7 +66,7 @@ type Reference = 'aria-labelledby' | 'aria-describedby';
 interface DialogContextValue {
   /** Lets the dialog refer to a part by its id until the returned function is called. */
   refer(attribute: Reference, id: string): () => void;
-  /** For the ref of a part: notes which control after it asks for the focus with `autoFocus`. */
+  /** For a layout effect of a part: notes which control after it asks for the focus with `autoFocus`. */
   watch(part: HTMLElement | null): void;
   requestClose(event: Event): void;
   tone: ModalProps['tone'];
@@ -82,8 +82,8 @@ export function useDialogPart(part: string): DialogContextValue {
 }
 
 /** React answers `autoFocus` with a call to `focus()` when the control mounts, which has no effect inside a closed
- * dialog, and writes no autofocus attribute that the browser could follow later. `watch` notes that call: it runs in the
- * ref of a part, before what stands after the part mounts, or before any control does, and the watching ends with the commit. */
+ * dialog, and writes no autofocus attribute that the browser could follow later. `watch` notes that call: it runs in a layout
+ * effect of a part, before what stands after the part mounts, or before any control does, and the watching ends with the commit. */
 function useAutoFocus() {
   const target = useRef<HTMLElement | null>(null); const known = useRef(new WeakSet<Element>()); const watched = useRef<HTMLElement[]>([]);
   const end = () => { for (const control of watched.current.splice(0)) delete (control as Partial<HTMLElement>).focus; };
@@ -117,7 +117,10 @@ export function DialogFrame({ component, open: controlled, defaultOpen = false, 
   const [open, setOpen] = useControllable(controlled, defaultOpen, onOpenChange);
   const [present, ended] = useContentMount(mount, open);
   const [nativeCloseVersion, setNativeCloseVersion] = useState(0);
-  const dialog = useRef<HTMLDialogElement | null>(null); const modal = useRef<Modal | undefined>(undefined);
+  const [element, assign] = useControlRef(ref); const modal = useRef<Modal | undefined>(undefined);
+  /** The same element, known also while React attaches a ref anew that the application makes with each render: the content
+   * comes at that moment. */
+  const dialog = useRef<HTMLDialogElement | null>(null);
   const autoFocus = useAutoFocus(); const close = () => setOpen(false);
   const settings = useRef<() => ModalSettings>(undefined!);
   settings.current = () => {
@@ -134,7 +137,7 @@ export function DialogFrame({ component, open: controlled, defaultOpen = false, 
       if (parts.current[name].length) dialog.current.setAttribute(name, parts.current[name].join(' ')); else dialog.current.removeAttribute(name);
     }
   };
-  useLayoutEffect(writeReferences);
+  useLayoutEffect(() => { dialog.current = element.current; writeReferences(); });
   // Content that comes with the opening is in the page by now, and has not asked for the focus yet.
   useInsertionEffect(() => { if (present) autoFocus.watch(dialog.current); }, [present]);
   // The style sheet reads the look from attributes, so the server writes the same page. What is not given is not written:
@@ -159,7 +162,7 @@ export function DialogFrame({ component, open: controlled, defaultOpen = false, 
   useEffect(() => { modal.current?.refresh(); });
   return <DialogContext value={context}>
     {trigger && cloneElement(trigger, { onClick: event => { trigger.props.onClick?.(event); if (event.defaultPrevented) return; if (modal.current) modal.current.opener = event.currentTarget; setOpen(true); }, 'aria-haspopup': 'dialog' })}
-    <dialog {...props} {...look} ref={node => { dialog.current = node; assignRef(ref, node); }} className={cx('hw-dialog', side && 'hw-drawer', className)} closedby={closeOnEscape ? props.closedby : 'none'}
+    <dialog {...props} {...look} ref={assign} className={cx('hw-dialog', side && 'hw-drawer', className)} closedby={closeOnEscape ? props.closedby : 'none'}
       // The handlers of the application come first, so it can prevent the event.
       onCancel={event => { onCancel?.(event); if (modal.current?.cancel(event.nativeEvent)) { event.preventDefault(); close(); } }}
       onClose={event => { onClose?.(event); if (modal.current?.closed(event.nativeEvent)) { close(); setNativeCloseVersion(version => version + 1); } }}
