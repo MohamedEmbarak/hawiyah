@@ -1,348 +1,330 @@
-import { computed, defineComponent, h, mergeProps, nextTick, ref, watch } from "vue";
-import type { PropType } from "vue";
-import { formatCalendarDate, getCalendarMonth, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate, UMALQURA_MAX_DATE, UMALQURA_MIN_DATE } from "@hawiyah/core";
-import type { CalendarDay, CalendarSystem, HeadingLevel } from "@hawiyah/core";
+import { computed, defineComponent, h, mergeProps, nextTick, onBeforeUpdate, onMounted, onBeforeUnmount, onUpdated, ref, useId, watch } from "vue";
+import type { PropType, Ref, SetupContext, SlotsType, VNodeChild } from "vue";
+import { formatCalendarDate, getDateViolation, getDirection, isCalendarDateSupported, isDateInRange, moveCalendarDate } from "@hawiyah/core";
+import type { CalendarDayState, CalendarSystem, HeadingLevel, WeekdayFormat } from "@hawiyah/core";
+import { fillText, getCalendarKeyTarget, getCalendarMonthChoices, getCalendarPage, getCalendarView, getRefusalRule, getSupportedRangeText, hasText, observeDisplayedMonths, requireText } from "@hawiyah/core/internal";
+import type { CalendarCell, CalendarMonthChoices, DateRangeChoice, DateRangeRules } from "@hawiyah/core/internal";
 import { Button } from "./button.js";
+import { Icon } from "./icon.js";
 import { Tooltip } from "./tooltip.js";
-import { calendarOwner, headingTag, needText, optionalText, ownText, rootLabel, sharedText, useFormReset, useSettings, useTextOwner, useValue } from "./shared.js";
+import { calendarOwner, hasContent, headingTag, joinIds, needText, optionalText, ownText, rootLabel, sharedText, useFormReset, useSettings, useTextOwner, useValue } from "./shared.js";
 
 export function dateMessage(message: string) {
   return message.split(/([0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2})/u).map(part =>
     /^[0-9٠-٩]{4}-[0-9٠-٩]{2}-[0-9٠-٩]{2}$/u.test(part) ? h("bdi", { dir: "ltr" }, part) : part);
 }
 
-export const calendarProps = {
-  modelValue: String,
-  defaultValue: { type: String, default: "" },
+/** What a calendar takes alone, for a range and in a picker. */
+export const calendarViewProps = {
   min: String,
   max: String,
   locale: String,
   /** Without it the calendar of the provider, else the Gregorian. */
   calendar: String as PropType<CalendarSystem>,
   weekStartsOn: { type: Number, default: 0 },
+  /** Length of the weekday names above the days (default 'short'). A screen reader always gets the full names. */
+  weekdayFormat: String as PropType<WeekdayFormat>,
   disabled: Boolean,
   readonly: Boolean,
   label: String,
   previousLabel: String,
   nextLabel: String,
+  /** Names of a select for the month and of one for the year. The two are shown when both names are given. */
+  monthLabel: String,
+  yearLabel: String,
   unsupportedMessage: String,
-  rangeLabel: String,
-  getDayLabel: [String, Function] as PropType<string | ((value: string) => string)>,
-  isDateDisabled: Function as PropType<(value: string) => boolean>,
+  supportedRangeLabel: String,
+  /** Accessible name of a day. Without it the full date. */
+  getDayLabel: [String, Function] as PropType<string | ((value: string, day: CalendarDayState) => string)>,
+  /** Days that cannot be chosen, beside those of `isDateDisabled`: Gregorian ISO dates, and days of the week from 0 for Sunday. */
+  disabledDates: Array as PropType<readonly string[]>,
+  disabledWeekdays: Array as PropType<readonly number[]>,
+  /** Why a day cannot be chosen, shown when the reader tries to; `{date}` stands for the full date. Required as soon as a day can be unavailable. */
+  unavailableMessage: String,
+  /** The application still looks up which days are free: no day can be chosen, and `loadingMessage` says so. */
+  loading: Boolean,
+  loadingMessage: String,
   /** Level of the month heading, 1 to 6. */
   headingLevel: { type: Number as PropType<HeadingLevel>, default: 3 },
 } as const;
+/** What Calendar takes and DatePicker hands on. */
+export const calendarProps = {
+  ...calendarViewProps,
+  modelValue: String,
+  defaultValue: { type: String, default: "" },
+  isDateDisabled: Function as PropType<(value: string) => boolean>,
+  /** The reason for one day. It is used instead of `unavailableMessage` when it returns a text. */
+  getUnavailableMessage: Function as PropType<(value: string) => string>,
+  /** One month, or two side by side (default 1). */
+  visibleMonths: { type: Number as PropType<1 | 2>, default: 1 },
+} as const;
+/** The month of a calendar that stands in a page. */
+export const calendarMonthProps = {
+  /** An ISO date in the first shown month. */
+  month: String,
+  defaultMonth: String,
+} as const;
+/** `day` is content below the number of a day; it is not interactive and no part of the name of the day. `footer` is a legend or another text below the days. */
+export type CalendarSlots = SlotsType<{ day?: { day: CalendarDayState }; footer?: Record<string, never> }>;
+
+type CalendarViewValues = Readonly<{
+  min?: string; max?: string; locale?: string; calendar?: CalendarSystem; weekStartsOn: number; weekdayFormat?: WeekdayFormat; disabled: boolean; readonly: boolean;
+  label?: string; previousLabel?: string; nextLabel?: string; monthLabel?: string; yearLabel?: string; unsupportedMessage?: string; supportedRangeLabel?: string;
+  getDayLabel?: string | ((value: string, day: CalendarDayState) => string); disabledDates?: readonly string[]; disabledWeekdays?: readonly number[]; unavailableMessage?: string;
+  loading: boolean; loadingMessage?: string; headingLevel: HeadingLevel; visibleMonths: 1 | 2; month?: string; defaultMonth?: string;
+  isDateDisabled?: (value: string, start?: string) => boolean; getUnavailableMessage?: (value: string, start?: string) => string;
+}>;
+/** What differs between a calendar for a day and one for a range. */
+export interface CalendarSelection {
+  /** What is chosen, as one text, and the day of it that the months and the tab stop follow. */
+  chosen: () => string;
+  anchor: () => string;
+  /** In a range calendar the choice, the day up to which it is shown, and the limits of a range. */
+  range?: () => DateRangeChoice;
+  reached?: () => string | undefined;
+  limits?: () => Pick<DateRangeRules, "minDays" | "maxDays" | "allowUnavailable">;
+  /** A free day was pressed. Returns what is chosen then, nothing while a range waits for its last day, and false when the day is not possible after all. */
+  choose: (date: string) => string | undefined | false;
+  /** What the status says about the choice the reader made, and what it asks for while one is under way. */
+  chosenMessage?: () => string | undefined;
+  prompt?: () => string | undefined;
+  /** Puts the value back with the form. */
+  reset?: () => void;
+  /** The hidden input, for the form it belongs to. */
+  field: Ref<HTMLInputElement | undefined>;
+}
+
+/** The calendar of Calendar, RangeCalendar and the pickers. Called in setup; returns what the component renders with. Internal: not exported from index.ts. */
+export function useCalendar(owner: string, props: CalendarViewValues, { attrs, slots }: Pick<SetupContext, "attrs"> & { slots: { day?: (scope: { day: CalendarDayState }) => VNodeChild; footer?: (scope: Record<string, never>) => VNodeChild } }, reportMonth: (value: string) => void, selection: CalendarSelection) {
+  const settings = useSettings();
+  const locale = computed(() => sharedText(owner, "locale", props.locale, settings));
+  const system = computed(() => sharedText(owner, "calendar", props.calendar, settings) ?? "gregory");
+  const rules = () => ({ calendar: system.value, min: props.min, max: props.max, isDateDisabled: props.isDateDisabled, disabledDates: props.disabledDates, disabledWeekdays: props.disabledWeekdays, ...selection.limits?.() });
+  const root = ref<HTMLElement>(), buttons = new Map<string, HTMLButtonElement>();
+  // The months follow only a day inside min and max.
+  const inLimits = (value: string) => isDateInRange(value, props.min, props.max) ? value : undefined;
+  const firstMonth = (value: string) => props.defaultMonth ?? inLimits(value);
+  const month = useValue<string | undefined>(() => props.month, firstMonth(selection.anchor()), (value) => { if (value) reportMonth(value); });
+  const focused = ref<string | undefined>(isDateInRange(selection.anchor()) ? selection.anchor() : undefined);
+  const shownMonths = ref(2), displayed = computed(() => props.visibleMonths === 2 ? shownMonths.value : 1);
+  const view = computed(() => getCalendarView({ ...rules(), locale: locale.value!, month: month.value.value, value: selection.anchor(), range: selection.range?.(), reached: selection.reached?.(), weekStartsOn: props.weekStartsOn, weekdayFormat: props.weekdayFormat, months: props.visibleMonths, displayed: displayed.value, focused: focused.value, disabled: props.disabled, loading: props.loading }));
+  const first = computed(() => view.value.months[0]!.first);
+  // Only another month is reported.
+  const show = (date: string) => { if (locale.value && getCalendarPage(date, first.value, { calendar: system.value }) !== undefined) month.set(date); else month.sync(date); };
+  // What the status says about one press. It goes with another value, another month and the end of a choice of two days.
+  const message = ref<{ reason?: string; chosen?: string; month: string; start?: string }>();
+  const said = computed(() => {
+    const held = message.value;
+    return held && held.start === selection.range?.().pending && (held.chosen ?? selection.chosen()) === selection.chosen() && getCalendarPage(held.month, first.value, { calendar: system.value }) === undefined ? held : undefined;
+  });
+  watch([() => selection.chosen(), () => locale.value && first.value, () => selection.range?.().pending], () => { if (message.value && !said.value) message.value = undefined; });
+  let known = selection.chosen();
+  watch(() => selection.chosen(), (value) => {
+    if (value === known) return;
+    known = value;
+    // A value of the application is the new tab stop; the months follow only a day that they do not show.
+    const day = selection.anchor(); focused.value = isDateInRange(day) ? day : undefined;
+    if (inLimits(day) && (!locale.value || displayed.value === 1 || getCalendarPage(day, first.value, { calendar: system.value, displayed: displayed.value }) !== undefined)) month.sync(day);
+  });
+  const resetNode = computed(() => selection.reset && (selection.field.value ?? root.value));
+  useFormReset(resetNode, () => {
+    selection.reset!(); message.value = undefined;
+    const day = selection.anchor(), start = firstMonth(day) ?? (locale.value ? getCalendarView({ min: props.min, max: props.max, locale: locale.value, calendar: system.value }).months[0]!.first : undefined);
+    known = selection.chosen(); focused.value = undefined;
+    // The first month again, without one the month of today.
+    if (props.month === undefined && start) show(start);
+  });
+  let watched: { destroy(): void } | undefined, drawn = 0;
+  const watchMonths = () => {
+    const count = root.value?.querySelectorAll(".hw-calendar-month").length ?? 0;
+    if (count === drawn) return;
+    drawn = count; watched?.destroy(); watched = root.value && observeDisplayedMonths(root.value, (count) => { shownMonths.value = count; });
+  };
+  onMounted(watchMonths); onBeforeUnmount(() => watched?.destroy());
+
+  /** The element with the focus when it is a day of this calendar, and whether nothing in the page has the focus. */
+  const active = () => (root.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
+  const activeDay = () => { const element = active(); return element?.matches(".hw-calendar-day") && root.value!.contains(element) ? element : undefined; };
+  const focusTabStop = () => root.value?.querySelector<HTMLElement>('.hw-calendar-day[tabindex="0"]')?.focus();
+  // A day that gets the focus as soon as its month is there. The browser drops the focus of a day whose month goes.
+  let wanted: string | undefined, held = false;
+  onBeforeUpdate(() => { held ||= Boolean(activeDay()); });
+  onUpdated(() => {
+    watchMonths();
+    const button = wanted && buttons.get(wanted), had = held, now = active(); held = false;
+    if (button) { wanted = undefined; button.focus(); }
+    else if (had && (!now || now === now.ownerDocument.body)) focusTabStop();
+  });
+  function goTo(date: string) {
+    const page = getCalendarPage(date, first.value, { calendar: system.value, displayed: displayed.value });
+    if (page === undefined) { buttons.get(date)?.focus(); return; }
+    message.value = undefined; wanted = date; month.set(page);
+  }
+  // Another calendar system shows other days: the one that has the focus stays in view and keeps it.
+  watch(system, () => { if (locale.value && focused.value && activeDay()) { wanted = focused.value; goTo(focused.value); } });
+
+  const fullDate = (value: string) => formatCalendarDate(value, { locale: locale.value!, calendar: system.value, dateStyle: "full" });
+  function turn(date: string) { focused.value = undefined; message.value = undefined; show(date); }
+  function press({ day, refused }: CalendarCell, button: HTMLElement) {
+    // Safari gives a pressed button no focus.
+    button.focus();
+    if (props.readonly || props.loading) return;
+    const start = selection.range?.().pending, next = refused ? false : selection.choose(day.value);
+    if (next === false) { message.value = { reason: day.value, month: first.value, start }; return; }
+    if (next !== undefined) { known = next; message.value = { chosen: next, month: day.outside ? day.value : first.value }; }
+    if (day.outside) show(day.value);
+  }
+  function dayButton(cell: CalendarCell, column: number, dayLabel: ((value: string, day: CalendarDayState) => string) | undefined) {
+    const { day, refused, tabStop } = cell, content = slots.day?.({ day }), filled = hasContent(content);
+    return h("button", {
+      ref: (element: unknown) => {
+        if (element) buttons.set(day.value, element as HTMLButtonElement);
+        else buttons.delete(day.value);
+      },
+      type: "button",
+      class: "hw-calendar-day",
+      "data-date": day.value,
+      "data-outside": day.outside ? "true" : undefined,
+      "data-content": filled ? "true" : undefined,
+      "aria-label": dayLabel ? optionalText(dayLabel(day.value, day)) : fullDate(day.value),
+      "aria-current": day.today ? "date" : undefined,
+      "aria-disabled": refused && !day.disabled ? "true" : undefined,
+      disabled: day.disabled,
+      tabindex: tabStop ? 0 : -1,
+      onFocus: () => {
+        focused.value = day.value; wanted = undefined;
+        if (message.value?.reason !== undefined && message.value.reason !== day.value) message.value = undefined;
+        // The month is remembered by the day, so that another calendar system shows the month of this day.
+        if (!day.outside) month.sync(column ? moveCalendarDate(day.value, -column, "month", system.value) : day.value);
+      },
+      onBlur: (event: FocusEvent) => { if (event.relatedTarget) wanted = undefined; },
+      onKeydown: (event: KeyboardEvent) => {
+        const target = getCalendarKeyTarget(day.value, event, { calendar: system.value, min: props.min, max: props.max, weekStartsOn: props.weekStartsOn, rtl: getDirection(event.currentTarget as Element) === "rtl" });
+        if (target === undefined) return;
+        event.preventDefault(); goTo(target);
+      },
+      onClick: (event: MouseEvent) => press(cell, event.currentTarget as HTMLElement),
+    }, filled ? [h("span", { class: "hw-calendar-day-number" }, day.label), h("span", { class: "hw-calendar-day-content" }, [content])] : day.label);
+  }
+  const generated = `hw-${useId()}`;
+  const labelName = owner.endsWith("Picker") ? "calendarLabel" : "label";
+  /** The calendar with `inputs`, the hidden inputs of the component, as its last children. */
+  function render(inputs: VNodeChild) {
+    const { "aria-labelledby": labelledBy } = attrs, id = String(attrs.id ?? generated), monthId = `${id}-month`;
+    const label = rootLabel(owner, props.label, attrs, labelName), hijri = system.value === "islamic-umalqura", whenHijri = "calendar is 'islamic-umalqura'";
+    const section = mergeProps(attrs, { ref: root, id, class: ["hw-calendar", selection.range && "hw-range-calendar"], "aria-label": label, "data-calendar": system.value });
+    // No built-in locale: without the application's locale nothing that Intl would produce is rendered (no header, weekdays or grid).
+    if (!needText(owner, "locale", props.locale)) return h("section", section, [inputs]);
+    const unsupportedText = hijri ? needText(owner, "unsupportedMessage", props.unsupportedMessage, whenHijri) : undefined;
+    const rangeText = hijri ? needText(owner, "supportedRangeLabel", props.supportedRangeLabel, whenHijri) : undefined;
+    const rule = getRefusalRule(rules()), unavailableText = rule ? needText(owner, "unavailableMessage", props.unavailableMessage, rule) : undefined;
+    const loadingText = props.loading ? needText(owner, "loadingMessage", props.loadingMessage, "loading is true") : undefined;
+    const monthText = ownText(owner, "monthLabel", props.monthLabel), yearText = ownText(owner, "yearLabel", props.yearLabel);
+    if (monthText !== undefined && yearText === undefined) requireText(owner, "yearLabel", undefined, "monthLabel is given");
+    if (yearText !== undefined && monthText === undefined) requireText(owner, "monthLabel", undefined, "yearLabel is given");
+    const dayLabel = ownText(owner, "getDayLabel", props.getDayLabel), names = { prev: needText(owner, "previousLabel", props.previousLabel), next: needText(owner, "nextLabel", props.nextLabel) };
+    const { weekdays, months, previous, next, hasPrevious, hasNext } = view.value;
+    const choices = monthText !== undefined && yearText !== undefined ? getCalendarMonthChoices({ month: first.value, locale: locale.value!, calendar: system.value, min: props.min, max: props.max }) : undefined;
+    const chooser = (part: "month" | "year", name: string | undefined, options: (CalendarMonthChoices["years"][number] & { disabled?: boolean })[]) => h("select", {
+      class: `hw-select hw-calendar-${part}-select`, "data-size": "sm", "aria-label": name, form: "", value: first.value, disabled: props.disabled,
+      onChange: (event: Event) => {
+        const select = event.currentTarget as HTMLSelectElement;
+        turn(select.value);
+        // An application that keeps its month renders nothing, so the select is put back here.
+        void nextTick(() => { select.value = first.value; });
+      },
+    }, options.map((option) => h("option", { key: option.label, value: option.value, selected: option.selected, disabled: option.disabled }, option.label)));
+    // `disabled` would take the focus from the button that has just shown the last month.
+    const monthButton = (part: "prev" | "next", target: string, allowed: boolean) => h(Button, {
+      variant: "ghost",
+      class: `hw-calendar-${part}`,
+      "aria-label": names[part],
+      disabled: props.disabled,
+      "aria-disabled": !props.disabled && !allowed ? "true" : undefined,
+      onClick: () => { if (allowed) turn(target); },
+    }, () => h(Icon, { name: part === "prev" ? "arrow-left-01" : "arrow-right-01", size: "md" }));
+    const reason = said.value?.reason, own = reason === undefined ? undefined : props.getUnavailableMessage?.(reason, selection.range?.().pending);
+    const unsupported = (selection.range?.().value ?? [selection.anchor()]).some((date) => isDateInRange(date) && !isCalendarDateSupported(date, system.value));
+    const news = props.loading ? loadingText
+      : reason !== undefined ? hasText(own) ? own : unavailableText && fillText(owner, "unavailableMessage", unavailableText, { date: fullDate(reason) })
+      : selection.prompt?.() ?? (said.value?.chosen !== undefined ? selection.chosenMessage?.() : undefined) ?? (unsupported ? unsupportedText : undefined);
+    const footer = slots.footer?.({});
+    return h("section", mergeProps(section, { "data-months": props.visibleMonths }), [
+      // The name of the region for keys is the name of the calendar and the month. Inside it there are only controls and
+      // live regions, because a screen reader reads no other text there.
+      h("div", { class: "hw-calendar-months", role: "application", "aria-labelledby": joinIds(labelledBy ?? (label ? id : undefined), monthId) },
+        months.map((shown, index) => {
+          const headingId = index ? `${monthId}-${index + 1}` : monthId;
+          return h("div", { key: index, class: "hw-calendar-month" }, [
+            h("header", { class: "hw-calendar-header" }, [
+              index === 0 && monthButton("prev", previous, hasPrevious),
+              h("div", { class: "hw-calendar-heading" }, [
+                h(headingTag(props.headingLevel, 3), { id: headingId, class: choices && index === 0 ? "hw-sr-only" : undefined, "aria-live": "polite", "aria-atomic": "true" }, shown.label),
+                choices && index === 0 && chooser("month", monthText, choices.months),
+                choices && index === 0 && chooser("year", yearText, choices.years),
+                hijri && index === 0 && h(Tooltip, { class: "hw-calendar-info", content: getSupportedRangeText(rangeText) }, () => h("span", { tabindex: 0, role: "img", class: "hw-calendar-info-icon hw-tooltip-trigger", "aria-label": rangeText }, h(Icon, { name: "information-circle" }))),
+              ]),
+              index === 0 && monthButton("next", next, hasNext),
+            ]),
+            h("table", { class: "hw-calendar-grid", role: "grid", "aria-multiselectable": selection.range ? "true" : undefined, "aria-readonly": props.readonly || undefined, "aria-busy": props.loading ? "true" : undefined, "aria-labelledby": headingId }, [
+              h("thead", {}, h("tr", {}, weekdays.map(({ text, compact, name }) => h("th", { key: name, scope: "col" }, text === name && !compact ? text : [
+                h("span", { class: "hw-calendar-weekday", "aria-hidden": "true" }, text),
+                compact && h("span", { class: "hw-calendar-weekday-compact", "aria-hidden": "true" }, compact),
+                h("span", { class: "hw-sr-only" }, name),
+              ])))),
+              // A week is keyed by its first day, so that a day which stays keeps its element, and the focus with it.
+              h("tbody", {}, shown.weeks.map((week) => h("tr", { key: week[0]!.day.value }, week.map((cell) => cell.empty ? h("td", { key: cell.day.value, role: "gridcell" })
+                : h("td", { key: cell.day.value, role: "gridcell", "aria-selected": cell.day.selected, "data-range": cell.day.range, "data-preview": cell.preview }, dayButton(cell, index, dayLabel)))))),
+            ]),
+          ]);
+        })),
+      // One status element from the first render, so a later message is announced and a month change repeats nothing.
+      h("p", { class: "hw-calendar-message", role: "status" }, news ? [props.loading && h("span", { class: "hw-spinner", "data-size": "sm", "aria-hidden": "true" }), dateMessage(news)] : undefined),
+      hasContent(footer) && h("div", { class: "hw-calendar-footer" }, [footer]),
+      inputs,
+    ]);
+  }
+  return { render, rules, root, focus: () => focusTabStop() };
+}
+
 export const Calendar = defineComponent({
   name: "HwCalendar",
   inheritAttrs: false,
   props: {
     ...calendarProps,
-    /** An ISO date in the shown month. */
-    month: String,
-    defaultMonth: String,
+    ...calendarMonthProps,
+    /** The name under which the form submits the ISO date, and the id of a form that is not around the calendar. */
+    name: String,
+    form: String,
+    /** Said once after the reader chose a day. */
+    getSelectedMessage: Function as PropType<(value: string) => string>,
   },
   emits: {
     "update:modelValue": (_value: string) => true,
     "update:month": (_value: string) => true,
   },
-  setup(props, { attrs, emit, expose }) {
-    const owner = useTextOwner(calendarOwner, "Calendar"), settings = useSettings();
-    const locale = computed(() => sharedText(owner, "locale", props.locale, settings));
-    const system = computed(() => sharedText(owner, "calendar", props.calendar, settings) ?? "gregory");
-    const model = useValue(
-      () => props.modelValue,
-      props.defaultValue,
-      (v) => emit("update:modelValue", v),
-    );
-    const valid = (value: string | undefined) =>
-      value && isDateInRange(value) ? value : undefined;
-    // The month follows only a value inside min and max.
-    const shown = (value: string | undefined) =>
-      value && isDateInRange(value, props.min, props.max) ? value : undefined;
-    const firstMonth = (value: string) => props.defaultMonth ?? shown(value);
-    const month = useValue<string | undefined>(
-      () => props.month,
-      firstMonth(model.value.value),
-      (v) => { if (v) emit("update:month", v); },
-    );
-    const focused = ref<string>();
-    const buttons = new Map<string, HTMLButtonElement>();
-    const hidden = ref<HTMLInputElement>();
-    const blocked = (value: string) =>
-      !isCalendarDateSupported(value, system.value) ||
-      !isDateInRange(value, props.min, props.max) ||
-      Boolean(props.isDateDisabled?.(value));
-    // A form never submits a date that the calendar would not let the reader choose.
-    const submitted = () => model.value.value && !blocked(model.value.value) ? model.value.value : "";
-    const page = computed(() =>
-      getCalendarMonth({
-        month: valid(month.value.value),
-        value: valid(model.value.value),
-        min: props.min,
-        max: props.max,
-        locale: locale.value!,
-        calendar: system.value,
-        weekStartsOn: props.weekStartsOn,
-        fixedWeeks: true,
-      }),
-    );
-    const focusValue = computed(
-      () =>
-        page.value.days.find(
-          (day) => day.value === focused.value && !blocked(day.value),
-        )?.value ??
-        page.value.days.find((day) => day.selected && !blocked(day.value))
-          ?.value ??
-        page.value.days.find((day) => day.today && !blocked(day.value))
-          ?.value ??
-        page.value.days.find((day) => !day.outside && !blocked(day.value))
-          ?.value ??
-        page.value.days.find((day) => !blocked(day.value))?.value,
-    );
-    const inShownMonth = (value: string) =>
-      page.value.days.some((day) => day.value === value && !day.outside);
-    function focusDate(value: string) {
-      if (props.min && value < props.min) value = props.min;
-      if (props.max && value > props.max) value = props.max;
-      if (blocked(value)) return;
-      focused.value = value;
-      if (!inShownMonth(value)) month.set(value);
-      void nextTick(() => buttons.get(value)?.focus());
-    }
-    let restored: string | undefined;
-    watch(
-      () => props.modelValue,
-      (value) => {
-        // A new value is the new tab stop. An uncontrolled month follows it and reports nothing,
-        // unless a bound value only takes back the default that a reset restored.
-        focused.value = valid(value);
-        if (shown(value) && value !== restored) month.sync(value);
-        restored = undefined;
-      },
-    );
-    useFormReset(hidden, () => {
-      // The first month again, without one the month of today; compared before the value changes.
-      const first = firstMonth(props.defaultValue) ?? (locale.value ? getCalendarMonth({ min: props.min, max: props.max, locale: locale.value, calendar: system.value }).days.find((day) => !day.outside)!.value : undefined);
-      const moved = first && locale.value && !inShownMonth(first);
-      restored = props.defaultValue;
-      model.set(props.defaultValue);
-      if (props.month === undefined) { if (moved) month.set(first); else month.sync(first); }
-      focused.value = undefined;
+  slots: Object as CalendarSlots,
+  setup(props, { attrs, slots, emit, expose }) {
+    const owner = useTextOwner(calendarOwner, "Calendar"), field = ref<HTMLInputElement>();
+    const model = useValue(() => props.modelValue, props.defaultValue, (value) => emit("update:modelValue", value));
+    const { render, rules, focus } = useCalendar(owner, props, { attrs, slots }, (value) => emit("update:month", value), {
+      chosen: () => model.value.value,
+      anchor: () => model.value.value,
+      choose: (date) => { model.set(date); return date; },
+      chosenMessage: () => model.value.value ? optionalText(props.getSelectedMessage?.(model.value.value)) : undefined,
+      // The calendar of a picker is no control of the form around it: the picker resets it.
+      reset: owner === "Calendar" ? () => model.set(props.defaultValue) : undefined,
+      field,
     });
-    expose({
-      focus: () => {
-        if (locale.value && focusValue.value) buttons.get(focusValue.value)?.focus();
-      },
-    });
-    function move(
-      value: string,
-      amount: number,
-      unit: "day" | "month" | "year",
-    ) {
-      try {
-        return moveCalendarDate(value, amount, unit, system.value);
-      } catch (error) {
-        if (error instanceof RangeError) return undefined;
-        throw error;
-      }
-    }
-    function dateLabel(day: CalendarDay) {
-      const get = ownText(owner, "getDayLabel", props.getDayLabel);
-      if (get) return optionalText(get(day.value));
-      return isCalendarDateSupported(day.value, system.value)
-        ? formatCalendarDate(day.value, {
-            locale: locale.value!,
-            calendar: system.value,
-            dateStyle: "full",
-          })
-        : day.value;
-    }
-    function keyboard(event: KeyboardEvent, value: string, index: number) {
-      if (props.disabled) return;
-      let amount = 0;
-      let unit: "day" | "month" | "year" = "day";
-      switch (event.key) {
-        case "ArrowRight":
-          amount =
-            getDirection(event.currentTarget as Element) === "rtl" ? -1 : 1;
-          break;
-        case "ArrowLeft":
-          amount =
-            getDirection(event.currentTarget as Element) === "rtl" ? 1 : -1;
-          break;
-        case "ArrowDown":
-          amount = 7;
-          break;
-        case "ArrowUp":
-          amount = -7;
-          break;
-        case "Home":
-          amount = -(index % 7);
-          break;
-        case "End":
-          amount = 6 - (index % 7);
-          break;
-        case "PageUp":
-          amount = -1;
-          unit = event.shiftKey ? "year" : "month";
-          break;
-        case "PageDown":
-          amount = 1;
-          unit = event.shiftKey ? "year" : "month";
-          break;
-        default:
-          return;
-      }
-      event.preventDefault();
-      let candidate = move(value, amount, unit);
-      if (!candidate) return;
-      if (props.min && candidate < props.min) candidate = props.min;
-      if (props.max && candidate > props.max) candidate = props.max;
-      for (let attempt = 0; attempt < 366 && blocked(candidate); attempt++) {
-        const next = move(candidate, amount < 0 ? -1 : 1, "day");
-        if (!next || !isDateInRange(next, props.min, props.max)) return;
-        candidate = next;
-      }
-      focusDate(candidate);
-    }
-    return () => {
-      // No built-in locale: without the application's locale nothing that Intl would produce is rendered (no toolbar, weekdays or grid).
-      if (!needText(owner, "locale", props.locale)) return h("div", mergeProps(attrs, { class: "hw-calendar" }), [h("input", { ref: hidden, type: "hidden", name: attrs.name, form: attrs.form, value: submitted(), disabled: props.disabled })]);
-      const hijri = system.value === "islamic-umalqura";
-      const unsupportedText = hijri ? needText(owner, "unsupportedMessage", props.unsupportedMessage, "calendar is 'islamic-umalqura'") : undefined;
-      const rangeText = hijri ? needText(owner, "rangeLabel", props.rangeLabel, "calendar is 'islamic-umalqura'") : undefined;
-      const previousText = needText(owner, "previousLabel", props.previousLabel), nextText = needText(owner, "nextLabel", props.nextLabel);
-      const previousAllowed = page.value.hasPrevious;
-      const nextAllowed = page.value.hasNext;
-      return h("div", mergeProps(attrs, { class: "hw-calendar" }), [
-        h("input", {
-          ref: hidden,
-          type: "hidden",
-          name: attrs.name,
-          form: attrs.form,
-          value: submitted(),
-          disabled: props.disabled,
-        }),
-        h("div", { class: "hw-calendar-toolbar" }, [
-          h(
-            Button,
-            {
-              variant: "ghost",
-              "aria-label": previousText,
-              class: "hw-calendar-prev",
-              disabled: props.disabled || !previousAllowed,
-              onClick: () => month.set(page.value.previous),
-            },
-            () => previousText,
-          ),
-          h("div", { class: "hw-calendar-heading" }, [
-            h(headingTag(props.headingLevel, 3), { "aria-live": "polite", "aria-atomic": "true" }, page.value.label),
-            hijri && h(Tooltip, { class: "hw-calendar-info", content: [rangeText, `\u2066${UMALQURA_MIN_DATE} – ${UMALQURA_MAX_DATE}\u2069`].filter(Boolean).join(" ") }, () => h("span", { tabindex: 0, role: "img", class: "hw-calendar-info-icon hw-tooltip-trigger", "aria-label": rangeText }, h("span", { "aria-hidden": "true" }, "i"))),
-          ]),
-          h(
-            Button,
-            {
-              variant: "ghost",
-              "aria-label": nextText,
-              class: "hw-calendar-next",
-              disabled: props.disabled || !nextAllowed,
-              onClick: () => month.set(page.value.next),
-            },
-            () => nextText,
-          ),
-        ]),
-        h(
-          "table",
-          {
-            class: "hw-calendar-grid",
-            role: "grid",
-            "aria-label": rootLabel(owner, props.label, attrs, owner === "Calendar" ? "label" : "calendarLabel"),
-            "aria-readonly": props.readonly || undefined,
-          },
-          [
-            h(
-              "thead",
-              {},
-              h(
-                "tr",
-                {},
-                page.value.weekdays.map((day, index) =>
-                  h("th", { key: index, scope: "col" }, day),
-                ),
-              ),
-            ),
-            h(
-              "tbody",
-              {},
-              Array.from({ length: 6 }, (_, week) =>
-                h(
-                  "tr",
-                  // Keep overlapping weeks keyed by date when the visible month changes.
-                  // A positional row key can mount then remove the same date ref.
-                  { key: page.value.days[week * 7]?.value ?? week },
-                  page.value.days
-                    .slice(week * 7, week * 7 + 7)
-                    .map((day, dayIndex) =>
-                      h(
-                        "td",
-                        {
-                          key: day.value,
-                          role: "gridcell",
-                          "aria-selected": day.selected,
-                        },
-                        h(
-                          "button",
-                          {
-                            ref: (element: unknown) => {
-                              if (element)
-                                buttons.set(
-                                  day.value,
-                                  element as HTMLButtonElement,
-                                );
-                              else buttons.delete(day.value);
-                            },
-                            type: "button",
-                            class: "hw-calendar-day",
-                            "data-outside": day.outside ? "true" : undefined,
-                            "data-selected": day.selected ? "true" : undefined,
-                            "aria-current": day.today ? "date" : undefined,
-                            "aria-label": dateLabel(day),
-                            disabled:
-                              props.disabled ||
-                              day.disabled ||
-                              blocked(day.value),
-                            tabindex: focusValue.value === day.value ? 0 : -1,
-                            onFocus: () => {
-                              focused.value = day.value;
-                              // Another calendar shows the month of this day, so that it keeps the focus.
-                              if (!day.outside) month.sync(day.value);
-                            },
-                            onKeydown: (event: KeyboardEvent) =>
-                              keyboard(event, day.value, week * 7 + dayIndex),
-                            onClick: () => {
-                              if (
-                                !props.disabled &&
-                                !props.readonly &&
-                                !blocked(day.value)
-                              ) {
-                                model.set(day.value);
-                                focused.value = day.value;
-                                if (day.outside) month.set(day.value);
-                              }
-                            },
-                          },
-                          day.label,
-                        ),
-                      ),
-                    ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        // One status element from the first render, so a later message is announced and a month change repeats nothing.
-        h("p", { role: "status", class: "hw-sr-only" }, unsupportedText && model.value.value && !isCalendarDateSupported(model.value.value, system.value) ? dateMessage(unsupportedText) : undefined),
-      ]);
-    };
+    expose({ focus });
+    return () => render((props.name !== undefined || props.form !== undefined) && h("input", {
+      ref: field,
+      type: "hidden",
+      name: props.name,
+      form: props.form,
+      // A form never submits a date that the calendar would not let the reader choose.
+      value: getDateViolation(model.value.value, rules()) === "" ? model.value.value : "",
+      disabled: props.disabled,
+    }));
   },
 });

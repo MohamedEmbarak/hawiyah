@@ -101,8 +101,6 @@ export interface HawiyahCommonTexts {
   pageSizeLabel?: string;
   /** Button that moves to the previous month, page or slide. */
   previousLabel?: string;
-  /** Text that introduces the first and the last date the calendar supports. */
-  rangeLabel?: string;
   /** Button that removes one entry. */
   removeLabel?: string;
   /** Message of a required field that was left empty. */
@@ -121,6 +119,8 @@ export interface HawiyahCommonTexts {
   sortLabel?: string;
   /** Button that sends a feedback form. */
   submitLabel?: string;
+  /** Text that introduces the first and the last date the calendar supports. */
+  supportedRangeLabel?: string;
   /** Message for a date that cannot be chosen. */
   unavailableMessage?: string;
   /** Marks a notification that was not read yet. */
@@ -203,7 +203,6 @@ const commonNames: Readonly<Record<keyof HawiyahCommonTexts, true>> = {
   overflowLabel: true,
   pageSizeLabel: true,
   previousLabel: true,
-  rangeLabel: true,
   removeLabel: true,
   requiredMessage: true,
   retryLabel: true,
@@ -213,6 +212,7 @@ const commonNames: Readonly<Record<keyof HawiyahCommonTexts, true>> = {
   skipLabel: true,
   sortLabel: true,
   submitLabel: true,
+  supportedRangeLabel: true,
   unavailableMessage: true,
   unreadLabel: true,
   unsupportedMessage: true,
