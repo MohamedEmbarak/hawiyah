@@ -21,7 +21,7 @@ for (const lang of ['en', 'ar'] as const) {
       expect.soft((await box(navigation(page, adapter, 'wrap'))).height, `${adapter} wrap`).toBeGreaterThan(97);
       // The ring runs inside the link, where the edge of the row cannot cut it, also for the first and the last one.
       const found = await rings(page, adapter, ['default', 'scroll', 'wrap'].flatMap((name) => ['first', 'last'].map((place) => [name, `li:${place}-child a`] as const)));
-      for (const [name, ring] of Object.entries(found)) { expect.soft([ring.style, ring.width, ring.offset], `${adapter} ${name}`).toEqual(['solid', '2px', '-2px']); expect.soft(ring.inside, `${adapter} ${name}`).toBeGreaterThanOrEqual(3); }
+      for (const [name, { ring, inside, covers }] of Object.entries(found)) { expect.soft([ring, covers], `${adapter} ${name}`).toEqual([{ style: 'solid', width: '2px', offset: '-2px' }, []]); expect.soft(inside, `${adapter} ${name}`).toBeGreaterThanOrEqual(3); }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });

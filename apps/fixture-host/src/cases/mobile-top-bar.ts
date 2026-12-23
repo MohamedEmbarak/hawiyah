@@ -12,7 +12,7 @@ import { recorder } from '../shared/requests';
 const texts = (t: FixtureContext['t']) => ({
   title: t('My requests', 'طلباتي'),
   subtitle: t('Open and closed ones', 'المفتوحة والمغلقة'),
-  long: t('Licence for the renovation of a shop front', 'رخصة ترميم واجهة محل تجاري'),
+  long: t('Licence for the renovation of a shop front and its sign', 'رخصة ترميم واجهة محل تجاري وتغيير لوحته الخارجية'),
   back: t('Back', 'رجوع'),
   search: t('Search', 'بحث'),
   more: t('Notifications', 'التنبيهات'),

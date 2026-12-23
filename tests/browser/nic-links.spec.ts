@@ -7,10 +7,10 @@ async function externalIndicator(link: Locator) {
     const url = getComputedStyle(element, '::after').maskImage.match(/url\("([^"]+)"\)/)?.[1];
     if (!url) throw new Error('External destination indicator is missing');
     const image = new Image(); image.src = url; await image.decode();
-    const supplied = document.createElement('span');
-    supplied.dataset.hwExternalIcon = ''; element.append(supplied);
+    // A link that draws its own arrow says so on itself.
+    element.setAttribute('data-hw-external-icon', 'none');
     if (getComputedStyle(element, '::after').content !== 'none') throw new Error('External indicator is duplicated');
-    supplied.remove();
+    element.removeAttribute('data-hw-external-icon');
   });
 }
 async function states(link:Locator,neutral=false){

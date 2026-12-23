@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { openLook, ratio, rings, wear } from './look';
 import { qualityCases } from './quality';
-import { ADAPTERS, box, computed, openCase, section } from './support';
+import { ADAPTERS, box, openCase, section } from './support';
 
 // Links on the brand colour, on a dark surface, on the colour of the footer, on a light card inside the first and on the page.
 qualityCases('link-on-color');
@@ -11,30 +11,32 @@ const COLOURED = ['primary', 'inverse', 'footer'], KINDS = ['default', 'neutral'
 for (const theme of ['dga', 'hawiyah']) for (const mode of ['light', 'dark'] as const)
   test(`[link-on-color] a link is readable in every state on every surface (${theme}, ${mode})`, async ({ page }) => {
     await openLook(page, 'link-on-color', { mode }); await wear(page, theme);
-    const read = (adapter: (typeof ADAPTERS)[number], name: string, kind: string) => section(page, adapter).locator(`[data-look="${name}"] [data-kind="${kind}"]`).evaluate((link) => {
-      const surface = link.closest('[data-look]')!, { text, around } = window.hwLook.look(link);
-      return { text, around, on: window.hwLook.flat(getComputedStyle(surface).color, around), link: window.hwLook.token(surface, 'link'), line: getComputedStyle(link).textDecorationLine };
-    });
+    // All links of one adapter at once, by the name of their surface and their kind.
+    const read = (adapter: (typeof ADAPTERS)[number], selector = '[data-kind]') => section(page, adapter).evaluate((root, wanted) => Object.fromEntries([...root.querySelectorAll<HTMLElement>(wanted)].map((link) => {
+      const surface = link.closest<HTMLElement>('[data-look]')!, { text, around } = window.hwLook.look(link), { textDecorationLine, textDecorationThickness } = getComputedStyle(link);
+      return [`${surface.dataset.look} ${link.dataset.kind}`, { text, around, on: window.hwLook.flat(getComputedStyle(surface).color, around), link: window.hwLook.token(surface, 'link'), line: [textDecorationLine, textDecorationThickness] }];
+    })), selector);
     for (const adapter of ADAPTERS) {
+      const links = await read(adapter);
       for (const name of COLOURED) for (const kind of KINDS) {
-        const { text, around, on } = await read(adapter, name, kind);
+        const { text, around, on } = links[`${name} ${kind}`]!;
         expect.soft(text, `${adapter} ${name} ${kind}`).toBe(on); expect.soft(ratio(text, around), `${adapter} ${name} ${kind}`).toBeGreaterThanOrEqual(4.5);
       }
       // A link that says it by itself, and a light card that takes the colour back.
-      const self = await read(adapter, 'self', 'self'); expect.soft(self.text, `${adapter} self`).toBe(self.on);
-      for (const name of ['card', 'page']) { const link = await read(adapter, name, 'default'); expect.soft(link.text, `${adapter} ${name}`).toBe(link.link); expect.soft(ratio(link.text, link.around), `${adapter} ${name}`).toBeGreaterThanOrEqual(4.5); }
+      const self = links['self self']!; expect.soft(self.text, `${adapter} self`).toBe(self.on);
+      for (const name of ['card', 'page']) { const link = links[`${name} default`]!; expect.soft(link.text, `${adapter} ${name}`).toBe(link.link); expect.soft(ratio(link.text, link.around), `${adapter} ${name}`).toBeGreaterThanOrEqual(4.5); }
       const found = await rings(page, adapter, [...COLOURED, 'card', 'page'].map((name) => [name, '[data-kind="default"]'] as const));
-      for (const [name, ring] of Object.entries(found)) { expect.soft([ring.style, ring.width, ring.offset], `${adapter} ${name}`).toEqual(['solid', '2px', '2px']); expect.soft(ring.around, `${adapter} ${name}`).toBeGreaterThanOrEqual(3); }
+      for (const [name, { ring, around, covers }] of Object.entries(found)) { expect.soft([ring, covers], `${adapter} ${name}`).toEqual([{ style: 'solid', width: '2px', offset: '2px' }, []]); expect.soft(around, `${adapter} ${name}`).toBeGreaterThanOrEqual(3); }
     }
     // The pointer and the press are the same rules in every adapter. On colour they show in the line, which is 2px thick.
     for (const name of [...COLOURED, 'card', 'page']) for (const kind of KINDS.slice(0, 3)) {
-      const link = section(page, 'vanilla').locator(`[data-look="${name}"] [data-kind="${kind}"]`), on = COLOURED.includes(name);
-      await link.hover();
-      const hover = await read('vanilla', name, kind);
+      const link = `[data-look="${name}"] [data-kind="${kind}"]`, on = COLOURED.includes(name), state = async () => (await read('vanilla', link))[`${name} ${kind}`]!;
+      await section(page, 'vanilla').locator(link).hover();
+      const hover = await state();
       expect.soft(ratio(hover.text, hover.around), `${name} ${kind} hover`).toBeGreaterThanOrEqual(4.5);
-      if (on) expect.soft([hover.text, hover.line, (await computed(link, ['text-decoration-thickness']))['text-decoration-thickness']], `${name} ${kind} hover`).toEqual([hover.on, 'underline', '2px']);
+      if (on) expect.soft([hover.text, ...hover.line], `${name} ${kind} hover`).toEqual([hover.on, 'underline', '2px']);
       await page.mouse.down();
-      const pressed = await read('vanilla', name, kind);
+      const pressed = await state();
       expect.soft(ratio(pressed.text, pressed.around), `${name} ${kind} pressed`).toBeGreaterThanOrEqual(4.5);
       if (on) expect.soft(pressed.text, `${name} ${kind} pressed`).toBe(pressed.on);
       // Let go where it was pressed: elsewhere the pointer would drag the link.
