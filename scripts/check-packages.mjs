@@ -312,7 +312,7 @@ const newHtml = [
 for (const html of newHtml) {
   assert.ok(html.includes('class="hw-copy"') && html.includes('data-state="idle"') && html.includes('data-icon="copy-01"'));
   assert.ok(html.includes('class="hw-side-navigation hw-navigation-drawer-nav"') && html.includes('aria-current="page"'));
-  assert.ok(/<details class="hw-navigation-drawer-group" open(="")?>/.test(html), 'the group of the current page is open in the server markup');
+  assert.ok(/<details class="hw-navigation-drawer-group"(?=[^>]* data-current="true")[^>]* open(?:=""|(?=[ >]))/.test(html), 'the group of the current page is open and marked in the server markup');
 }
 assert.ok(renderToString(React.createElement(react.PortalLayout,{brand:'هوية',mainId:'portal-main',...layoutText},React.createElement('h1',null,'الخدمات'))).includes('href="#portal-main"'));
 assert.ok((await renderVue(createSSRApp({render:()=>h(vue.PortalLayout,{brand:'هوية',mainId:'portal-main',...layoutText},()=>h('h1',{},'الخدمات'))}))).includes('href="#portal-main"'));

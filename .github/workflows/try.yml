@@ -15,7 +15,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build
         run: pnpm build:packages 2>&1 | tee try.log
-      - run: tar czf built.tgz packages/*/dist .artifacts/build-manifest
+      - run: tar czf built.tgz packages/*/dist .artifacts/build-manifest apps/playground/src/generated
       - uses: actions/upload-artifact@v7
         with: { name: built, path: built.tgz, retention-days: 1, compression-level: 0 }
       - name: Report
@@ -124,7 +124,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/link-on-color.spec.ts tests/host/side-navigation.spec.ts tests/host/navigation-drawer.spec.ts tests/host/secondary-nav.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/skip-link.spec.ts tests/host/portal-links.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/link-on-color.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/navigation-drawer.spec.ts tests/host/portal-links.spec.ts tests/host/secondary-nav.spec.ts tests/host/side-navigation.spec.ts tests/host/skip-link.spec.ts tests/host/look.spec.ts tests/host/portal.spec.ts tests/host/service.spec.ts tests/host/shared-rules.spec.ts tests/host/confirmation-panel.spec.ts tests/host/error-summary.spec.ts tests/host/summary-list.spec.ts tests/host/content-policy.spec.ts tests/host/browser-file.spec.ts tests/host/provider.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: chromium }
       - name: Report
         if: always()
@@ -148,7 +148,7 @@ jobs:
         run: pnpm exec playwright install --with-deps firefox > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/link-on-color.spec.ts tests/host/side-navigation.spec.ts tests/host/navigation-drawer.spec.ts tests/host/secondary-nav.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/skip-link.spec.ts tests/host/portal-links.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/link-on-color.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/navigation-drawer.spec.ts tests/host/portal-links.spec.ts tests/host/secondary-nav.spec.ts tests/host/side-navigation.spec.ts tests/host/skip-link.spec.ts tests/host/look.spec.ts tests/host/portal.spec.ts tests/host/service.spec.ts tests/host/shared-rules.spec.ts tests/host/confirmation-panel.spec.ts tests/host/error-summary.spec.ts tests/host/summary-list.spec.ts tests/host/content-policy.spec.ts tests/host/browser-file.spec.ts tests/host/provider.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: firefox }
       - name: Report
         if: always()
@@ -172,7 +172,7 @@ jobs:
         run: pnpm exec playwright install --with-deps webkit > /dev/null
       - name: Run
         run: |
-          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/link-on-color.spec.ts tests/host/side-navigation.spec.ts tests/host/navigation-drawer.spec.ts tests/host/secondary-nav.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/skip-link.spec.ts tests/host/portal-links.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --config playwright.host.config.ts --reporter=line --workers=3 tests/host/link-on-color.spec.ts tests/host/mobile-top-bar.spec.ts tests/host/navigation-drawer.spec.ts tests/host/portal-links.spec.ts tests/host/secondary-nav.spec.ts tests/host/side-navigation.spec.ts tests/host/skip-link.spec.ts tests/host/look.spec.ts tests/host/portal.spec.ts tests/host/service.spec.ts tests/host/shared-rules.spec.ts tests/host/confirmation-panel.spec.ts tests/host/error-summary.spec.ts tests/host/summary-list.spec.ts tests/host/content-policy.spec.ts tests/host/browser-file.spec.ts tests/host/provider.spec.ts 2>&1 | tee try.log
         env: { HAWIYAH_HOST_BROWSERS: webkit }
       - name: Report
         if: always()
@@ -197,7 +197,7 @@ jobs:
       - run: node scripts/prepare-demo.mjs
       - name: Run
         run: |
-          pnpm exec playwright test --reporter=line tests/browser/side-navigation.spec.ts tests/browser/navigation-drawer.spec.ts tests/browser/mobile-top-bar.spec.ts tests/browser/mobile-tab-bar.spec.ts tests/browser/mobile-navigation.spec.ts tests/browser/portal-branches.spec.ts tests/browser/portal-identity.spec.ts tests/browser/portal-layout.spec.ts tests/browser/portal-shell-projects.spec.ts tests/browser/nic-links.spec.ts tests/browser/style-defects.spec.ts 2>&1 | tee try.log
+          pnpm exec playwright test --reporter=line tests/browser/dga-templates.spec.ts tests/browser/discovery-templates.spec.ts tests/browser/drawer-spacing.spec.ts tests/browser/feedback-composition.spec.ts tests/browser/feedback-status.spec.ts tests/browser/mobile-tab-bar.spec.ts tests/browser/mobile-top-bar.spec.ts tests/browser/mobile-navigation.spec.ts tests/browser/native-layout-projects.spec.ts tests/browser/navigation-drawer.spec.ts tests/browser/nic-buttons.spec.ts tests/browser/nic-links.spec.ts tests/browser/portal-branches.spec.ts tests/browser/portal-identity.spec.ts tests/browser/portal-layout.spec.ts tests/browser/portal-shell-projects.spec.ts tests/browser/project-editor.spec.ts tests/browser/prose.spec.ts tests/browser/ready-examples.spec.ts tests/browser/service-pattern-projects.spec.ts tests/browser/side-navigation.spec.ts tests/browser/style-defects.spec.ts --workers=4 2>&1 | tee try.log
       - name: Report
         if: always()
         run: node .github/try-report.mjs browser

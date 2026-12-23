@@ -51,8 +51,8 @@ for (const lang of ['en', 'ar'] as const)
 for (const theme of ['dga', 'hawiyah']) for (const mode of ['light', 'dark'] as const)
   test(`[mobile-top-bar-look] back and the buttons react alike and show the focus (${theme}, ${mode})`, async ({ page }) => {
     await openLook(page, 'mobile-top-bar', { mode, viewport: NARROW }); await wear(page, theme);
-    for (const adapter of ADAPTERS) for (const [name, ring] of Object.entries(await rings(page, adapter, [['link', '.hw-mobile-top-bar-back'], ['button', '.hw-mobile-top-bar-back'], ['own', '.hw-mobile-top-bar-actions button']]))) {
-      expect.soft([ring.style, ring.width, ring.offset], `${adapter} ${name}`).toEqual(['solid', '2px', '2px']); expect.soft(ring.around, `${adapter} ${name}`).toBeGreaterThanOrEqual(3);
+    for (const adapter of ADAPTERS) for (const [name, { ring, around, covers }] of Object.entries(await rings(page, adapter, [['link', '.hw-mobile-top-bar-back'], ['button', '.hw-mobile-top-bar-back'], ['own', '.hw-mobile-top-bar-actions button']]))) {
+      expect.soft([ring, covers], `${adapter} ${name}`).toEqual([{ style: 'solid', width: '2px', offset: '2px' }, []]); expect.soft(around, `${adapter} ${name}`).toBeGreaterThanOrEqual(3);
     }
     // The button is let go where it was pressed: elsewhere it would drag the link.
     const controls = { back: back(page, 'vanilla', 'link'), action: bar(page, 'vanilla', 'own').locator('.hw-mobile-top-bar-actions button') }, seen: Record<string, string[]> = {};
